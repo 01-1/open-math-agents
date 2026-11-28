@@ -16,8 +16,9 @@ Erdos142.erdos_142.variants.lower.R1.H2.R3.H1.R2, commit 6a62abd9.
 The Ramsey comparison is an open hypothesis. The lemmas after main prove
 it with constant one on a quasipolynomial range of lengths. They also
 construct a cover by splitting arbitrary color classes by binary digits.
-The final theorem restricts the remaining work to inputs for which both
-constructions exceed the budget.
+The later lemmas also give a bound at any interval length using the common
+differences of monochromatic triples through each point. Only the subset
+with many such differences needs a further coloring argument.
 -/
 namespace OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1
 
@@ -588,5 +589,343 @@ theorem ramsey_of_remaining
   obtain ⟨t,cov,ht⟩ := hard n q hn long f bound proper
     (fun g hg depth => lt_of_not_ge fun h => cheap ⟨g,hg,depth,h⟩)
   exact finish t cov (min_le_left ..) (le_max_left ..) ht
+
+/-- The three-uniform case of the Wanless–Wood elementary counting bound
+(arXiv:2008.00775, Theorem 2).
+For each lost coloring, forget two equal colors on a monochromatic edge.
+The third color determines both forgotten colors. -/
+theorem color_triples {V : Type*} [Fintype V] [DecidableEq V]
+    (E : Finset (Finset V)) (k : ℕ) (hk : 0 < k)
+    (three : ∀ e ∈ E, e.card = 3)
+    (degree : ∀ x : V, (E.filter (fun e => x ∈ e)).card ≤ k^2) :
+    ∃ c : V → Fin (2*k), ∀ e ∈ E, ¬ ∃ a, ∀ v ∈ e, c v = a := by
+  classical
+  let C := Fin (2*k)
+  let mono (e : Finset V) (c : V → C) := ∃ a, ∀ v ∈ e, c v = a
+  let P (S : Finset V) := univ.filter (fun c : V → C => ∀ e ∈ E, e ⊆ S → ¬ mono e c)
+  have memP {S : Finset V} {c : V → C} :
+      c ∈ P S ↔ ∀ e ∈ E, e ⊆ S → ¬ mono e c := by simp [P]
+  have subP {S T : Finset V} (h : T ⊆ S) : P S ⊆ P T :=
+    fun _ hc => memP.mpr (fun e he heT => memP.mp hc e he (heT.trans h))
+  have growth (S : Finset V) : ∀ x ∈ S, (P (S.erase x)).card ≤ 2*(P S).card := by
+    induction S using Finset.strongInductionOn
+    rename_i S ih
+    intro x hx
+    let T := S.erase x
+    let I := E.filter (fun e => x ∈ e ∧ e ⊆ S)
+    let bad (e : Finset V) := (P T).filter (mono e)
+    have perEdge (e : Finset V) (he : e ∈ I) : (2*k^2)*(bad e).card ≤ (P T).card := by
+      obtain ⟨hE,hxE,hS⟩ := mem_filter.mp he
+      have hpair : (e.erase x).card = 2 := by rw [card_erase_of_mem hxE, three e hE]
+      obtain ⟨y,z,hyz,hyzEq⟩ := card_eq_two.mp hpair
+      have hy : y ∈ e.erase x := by rw [hyzEq]; simp
+      have hz : z ∈ e.erase x := by rw [hyzEq]; simp
+      obtain ⟨hyx,hye⟩ := mem_erase.mp hy
+      obtain ⟨hzx,hze⟩ := mem_erase.mp hz
+      have hyT : y ∈ T := mem_erase.mpr ⟨hyx,hS hye⟩
+      let changeTwo (p : (V → C) × (C × C)) :=
+        Function.update (Function.update p.1 x p.2.1) y p.2.2
+      have unchanged (p : (V → C) × (C × C)) (v : V) (hvx : v ≠ x) (hvy : v ≠ y) :
+          changeTwo p v = p.1 v := by simp [changeTwo, Function.update_of_ne, hvx, hvy]
+      have maps : Set.MapsTo changeTwo ((bad e ×ˢ (univ : Finset (C × C))) : Finset _)
+          (P (T.erase y)) := by
+        intro p hp
+        have hold := (mem_filter.mp (mem_product.mp hp).1).1
+        apply memP.mpr
+        intro edge hedge hsubset hm
+        apply memP.mp hold edge hedge (hsubset.trans (erase_subset ..))
+        obtain ⟨a,ha⟩ := hm
+        refine ⟨a,fun v hv => ?_⟩
+        obtain ⟨hvy,hvT⟩ := mem_erase.mp (hsubset hv)
+        have hvx := (mem_erase.mp hvT).1
+        rw [← unchanged p v hvx hvy]
+        exact ha v hv
+      have inj : Set.InjOn changeTwo ((bad e ×ˢ (univ : Finset (C × C))) : Finset _) := by
+        intro p hp q hq heq
+        obtain ⟨a,ha⟩ := (mem_filter.mp (mem_product.mp hp).1).2
+        obtain ⟨b,hb⟩ := (mem_filter.mp (mem_product.mp hq).1).2
+        have same : a = b := by
+          simpa [unchanged p z hzx hyz.symm, unchanged q z hzx hyz.symm, ha z hze, hb z hze]
+            using congrFun heq z
+        apply Prod.ext
+        · funext v
+          by_cases vx : v = x
+          · subst v; exact (ha x hxE).trans (same.trans (hb x hxE).symm)
+          by_cases vy : v = y
+          · subst v; exact (ha y hye).trans (same.trans (hb y hye).symm)
+          simpa [unchanged p v vx vy, unchanged q v vx vy] using congrFun heq v
+        · apply Prod.ext
+          · simpa [changeTwo,Function.update_of_ne hyx.symm] using congrFun heq x
+          · simpa [changeTwo] using congrFun heq y
+      have count := card_le_card_of_injOn changeTwo maps inj
+      have count' : (bad e).card * ((2*k)*(2*k)) ≤ (P (T.erase y)).card := by
+        simpa [C] using count
+      have shrink := ih T (erase_ssubset hx) y hyT
+      nlinarith only [count',shrink]
+    have lost : P T \ P S ⊆ I.biUnion bad := by
+      intro c hc
+      obtain ⟨hcT,hcS⟩ := mem_sdiff.mp hc
+      have hnot := mt memP.mpr hcS
+      push Not at hnot
+      obtain ⟨e,he,hes,hm⟩ := hnot
+      have hxe : x ∈ e := by
+        by_contra h
+        exact (memP.mp hcT e he (fun v hv => mem_erase.mpr
+          ⟨fun hvx => h (hvx ▸ hv),hes hv⟩)) hm
+      exact mem_biUnion.mpr ⟨e,mem_filter.mpr ⟨he,hxe,hes⟩,mem_filter.mpr ⟨hcT,hm⟩⟩
+    have hi : I.card ≤ k^2 := (card_mono (show I ⊆ E.filter (fun e => x ∈ e) from
+      fun _ h => mem_filter.mpr ⟨(mem_filter.mp h).1,(mem_filter.mp h).2.1⟩)).trans (degree x)
+    have mass : (2*k^2)*(P T \ P S).card ≤ k^2*(P T).card := calc
+      _ ≤ (2*k^2) * ∑ e ∈ I, (bad e).card :=
+        Nat.mul_le_mul_left _ ((card_mono lost).trans (card_biUnion_le ..))
+      _ = ∑ e ∈ I, (2*k^2)*(bad e).card := Finset.mul_sum ..
+      _ ≤ ∑ _e ∈ I, (P T).card := sum_le_sum perEdge
+      _ = I.card * (P T).card := by simp
+      _ ≤ _ := Nat.mul_le_mul_right _ hi
+    have twoLost : 2*(P T \ P S).card ≤ (P T).card := by
+      apply Nat.le_of_mul_le_mul_left (by simpa only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using mass) (show 0 < k^2 by positivity)
+
+    have hsub : P S ⊆ P T := subP (erase_subset ..)
+    have hdiff := card_sdiff_add_card_eq_card hsub
+    change (P T).card ≤ 2*(P S).card
+    omega
+  have pos (S : Finset V) : 0 < (P S).card := by
+    induction S using Finset.induction_on with
+    | empty =>
+      apply card_pos.mpr
+      refine ⟨fun _ => ⟨0,by omega⟩, memP.mpr ?_⟩
+      intro e he hsub
+      have := three e he
+      simp_all
+    | @insert x S hx ih =>
+      have h := growth (insert x S) x (mem_insert_self ..)
+      rw [erase_insert hx] at h
+      omega
+  obtain ⟨c,hc⟩ := card_pos.mp (pos univ)
+  exact ⟨c,fun e he => memP.mp hc e he (subset_univ _)⟩
+
+/-- Two monochromatic triples through one point with the same positive step
+must coincide in any coloring with no monochromatic four-term progression. -/
+private theorem starts_eq {n a b d x : ℕ} {f : ℕ → ℕ} (hd : 0 < d)
+    (noFour : ¬ ∃ s r : ℕ, 0 < r ∧ ∀ i < 4,
+      s+i*r ∈ Icc 1 n ∧ f (s+i*r) = f s)
+    (A : ∀ i < 3, a+i*d ∈ Icc 1 n ∧ f (a+i*d) = f x)
+    (B : ∀ i < 3, b+i*d ∈ Icc 1 n ∧ f (b+i*d) = f x)
+    (ax : x = a ∨ x = a+d ∨ x = a+2*d)
+    (bx : x = b ∨ x = b+d ∨ x = b+2*d) : a = b := by
+  have exclude (u v : ℕ)
+      (U : ∀ i < 3, u+i*d ∈ Icc 1 n ∧ f (u+i*d) = f x)
+      (V : ∀ i < 3, v+i*d ∈ Icc 1 n ∧ f (v+i*d) = f x)
+      (ux : x = u ∨ x = u+d ∨ x = u+2*d)
+      (vx : x = v ∨ x = v+d ∨ x = v+2*d) : ¬ u < v := by
+    intro hlt
+    apply noFour
+    refine ⟨u,d,hd,fun i hi => ?_⟩
+    have hu : f u = f x := by simpa using (U 0 (by decide)).2
+    by_cases h : i < 3
+    · exact ⟨(U i h).1,(U i h).2.trans hu.symm⟩
+    have h3 : i = 3 := by omega
+    have hit : u+i*d = v+d ∨ u+i*d = v+2*d := by subst i; omega
+    have hlast : u+i*d ∈ Icc 1 n ∧ f (u+i*d) = f x := by
+      rcases hit with h | h
+      · simpa [h] using V 1 (by decide)
+      · simpa [h] using V 2 (by decide)
+    exact ⟨hlast.1,hlast.2.trans hu.symm⟩
+  exact le_antisymm (le_of_not_gt (exclude b a B A bx ax)) (le_of_not_gt (exclude a b A B ax bx))
+
+/-- Outside any exceptional set, at most k² common differences per point
+give a three-term-progression-free cover costing 2qk at any interval length. -/
+theorem cover_outside_exceptions (n q k : ℕ) (hk : 0 < k) (f : ℕ → ℕ)
+    (bound : ∀ x ∈ Icc 1 n, f x < q)
+    (noFour : ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < 4, a+i*d ∈ Icc 1 n ∧ f (a+i*d) = f a)
+    (U : Finset ℕ) (D : ℕ → Finset ℕ) (size : ∀ x ∈ Icc 1 n, x ∉ U → (D x).card ≤ k^2)
+    (steps : ∀ a d : ℕ, 0 < d → 1 ≤ a → a+2*d ≤ n →
+      f a = f (a+d) → f (a+d) = f (a+2*d) → ∀ x ∈ ({a,a+d,a+2*d} : Finset ℕ), d ∈ D x) :
+    ∃ B : Fin (q*(2*k)) → Finset ℕ, Icc 1 n \ U ⊆ univ.biUnion B ∧
+      ∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3 := by
+  classical
+  let V := ↥(Icc 1 n)
+  let pairs := ((Icc 1 n) ×ˢ (Icc 1 n)).filter (fun p : ℕ × ℕ =>
+    (p.1+2*p.2 ≤ n ∧ f p.1 = f (p.1+p.2) ∧ f (p.1+p.2) = f (p.1+2*p.2)) ∧
+    (p.1 ∉ U ∧ p.1+p.2 ∉ U ∧ p.1+2*p.2 ∉ U))
+  let edge (p : ℕ × ℕ) := (univ : Finset V).filter (fun v =>
+    v.val = p.1 ∨ v.val = p.1+p.2 ∨ v.val = p.1+2*p.2)
+  let E := pairs.image edge
+  have info {a d : ℕ} (h : (a,d) ∈ pairs) :
+      1 ≤ a ∧ 0 < d ∧ a+2*d ≤ n ∧ f a = f (a+d) ∧ f (a+d) = f (a+2*d) := by
+    obtain ⟨hu,hs⟩ := mem_filter.mp h
+    obtain ⟨ha,hd⟩ := mem_product.mp hu
+    exact ⟨(mem_Icc.mp ha).1,(mem_Icc.mp hd).1,hs.1⟩
+  have atEdge (p : ℕ × ℕ) (v : V) :
+      v ∈ edge p ↔ v.val = p.1 ∨ v.val = p.1+p.2 ∨ v.val = p.1+2*p.2 := by simp [edge]
+  have three : ∀ e ∈ E, e.card = 3 := by
+    intro e he
+    obtain ⟨⟨a,d⟩,hp,rfl⟩ := mem_image.mp he
+    obtain ⟨ha,hd,hn,-,-⟩ := info hp
+    let u : V := ⟨a,mem_Icc.mpr ⟨ha,by omega⟩⟩
+    let v : V := ⟨a+d,mem_Icc.mpr ⟨by omega,by omega⟩⟩
+    let w : V := ⟨a+2*d,mem_Icc.mpr ⟨by omega,hn⟩⟩
+    apply card_eq_three.mpr
+    refine ⟨u,v,w,?_,?_,?_,?_⟩
+    · intro h; have : a = a+d := congrArg Subtype.val h; omega
+    · intro h; have : a = a+2*d := congrArg Subtype.val h; omega
+    · intro h; have : a+d = a+2*d := congrArg Subtype.val h; omega
+    · ext y
+      simp only [atEdge,mem_insert,mem_singleton]
+      constructor
+      · rintro (h | h | h)
+        · exact Or.inl (Subtype.ext h)
+        · exact Or.inr (Or.inl (Subtype.ext h))
+        · exact Or.inr (Or.inr (Subtype.ext h))
+      · rintro (rfl | rfl | rfl) <;> simp [u,v,w]
+  have degree (x : V) : (E.filter (fun e => x ∈ e)).card ≤ k^2 := by
+    let I := pairs.filter (fun p => x ∈ edge p)
+    have hit {a d : ℕ} (h : (a,d) ∈ I) :
+        x.val = a ∨ x.val = a+d ∨ x.val = a+2*d := (atEdge _ _).mp (mem_filter.mp h).2
+    have outside {a d : ℕ} (h : (a,d) ∈ I) : x.val ∉ U := by
+      obtain ⟨h₀,h₁,h₂⟩ := (mem_filter.mp (mem_filter.mp h).1).2.2
+      rcases hit h with t | t | t
+      · simpa only [t] using h₀
+      · simpa only [t] using h₁
+      · simpa only [t] using h₂
+    have entire {a d : ℕ} (h : (a,d) ∈ I) :
+        ∀ i < 3, a+i*d ∈ Icc 1 n ∧ f (a+i*d) = f x.val := by
+      obtain ⟨ha,hd,hn,h₁,h₂⟩ := info (mem_filter.mp h).1
+      have hx : f a = f x.val := by rcases hit h with t | t | t <;> rw [t] <;> grind
+      intro i hi
+      interval_cases i <;> simp only [Nat.zero_mul,Nat.one_mul,Nat.add_zero,mem_Icc] <;> grind
+    have bounds : I.card ≤ (D x.val).card := by
+      apply card_le_card_of_injOn Prod.snd
+      · rintro ⟨a,d⟩ h
+        obtain ⟨ha,hd,hn,h₁,h₂⟩ := info (mem_filter.mp h).1
+        exact steps a d hd ha hn h₁ h₂ _ (by simpa only [mem_insert,mem_singleton] using hit h)
+      · rintro ⟨a,d⟩ h ⟨b,d'⟩ h' rfl'
+        change d = d' at rfl'
+        subst d'
+        exact Prod.ext (starts_eq (info (mem_filter.mp h).1).2.1 noFour
+          (entire h) (entire h') (hit h) (hit h')) rfl
+    have sub : E.filter (fun e => x ∈ e) ⊆ I.image edge := by
+      intro e he
+      obtain ⟨hE,hx⟩ := mem_filter.mp he
+      obtain ⟨p,hp,rfl⟩ := mem_image.mp hE
+      exact mem_image.mpr ⟨p,mem_filter.mpr ⟨hp,hx⟩,rfl⟩
+    apply (card_mono sub).trans (card_image_le.trans ?_)
+    by_cases hI : I.Nonempty
+    · obtain ⟨⟨a,d⟩,hp⟩ := hI
+      exact bounds.trans (size _ x.property (outside hp))
+    · simp [not_nonempty_iff_eq_empty.mp hI]
+  obtain ⟨c,hc⟩ := color_triples E k hk three degree
+  let L := Fin q × Fin (2*k)
+  let index := Fintype.equivFinOfCardEq (α := L) (n := q*(2*k)) (by simp [L])
+  let label (x : V) : L := (⟨f x.val,bound _ x.property⟩,c x)
+  let B (i : Fin (q*(2*k))) := ((univ : Finset V).filter
+      (fun x => x.val ∉ U ∧ index (label x) = i)).image Subtype.val
+  have cell {x : ℕ} {i : Fin (q*(2*k))} (h : x ∈ B i) :
+      ∃ hx : x ∈ Icc 1 n, x ∉ U ∧ label ⟨x,hx⟩ = index.symm i := by
+    obtain ⟨v,hv,rfl⟩ := mem_image.mp h
+    exact ⟨v.property,(mem_filter.mp hv).2.1,index.eq_symm_apply.mpr (mem_filter.mp hv).2.2⟩
+  refine ⟨B,?_,fun i => ⟨fun x hx => (cell hx).choose,?_⟩⟩
+  · intro x hx
+    let v : V := ⟨x,(mem_sdiff.mp hx).1⟩
+    exact mem_biUnion.mpr ⟨index (label v),mem_univ _,mem_image.mpr
+      ⟨v,mem_filter.mpr ⟨mem_univ _,(mem_sdiff.mp hx).2,rfl⟩,rfl⟩⟩
+  apply OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1.free_of_noAP (by decide)
+  rintro ⟨a,d,hd,hm⟩
+  have h0 : a ∈ B i := by simpa using hm 0 (by decide)
+  have h1 : a+d ∈ B i := by simpa using hm 1 (by decide)
+  have h2 : a+2*d ∈ B i := hm 2 (by decide)
+  obtain ⟨hA,hAu,ha⟩ := cell h0
+  obtain ⟨hB,hBu,hb⟩ := cell h1
+  obtain ⟨hC,hCu,hw⟩ := cell h2
+  have f1 : f a = f (a+d) := congrArg (fun (t : L) => t.1.val) (ha.trans hb.symm)
+  have f2 : f (a+d) = f (a+2*d) := congrArg (fun (t : L) => t.1.val) (hb.trans hw.symm)
+  have hp : (a,d) ∈ pairs := mem_filter.mpr ⟨mem_product.mpr ⟨hA,mem_Icc.mpr
+    ⟨hd,by have := (mem_Icc.mp hC).2; omega⟩⟩,⟨(mem_Icc.mp hC).2,f1,f2⟩,hAu,hBu,hCu⟩
+  apply hc (edge (a,d)) (mem_image.mpr ⟨_,hp,rfl⟩)
+  refine ⟨(index.symm i).2,fun v hv => ?_⟩
+  rcases (atEdge _ _).mp hv with h | h | h
+  · have eq : v = ⟨a,hA⟩ := Subtype.ext h
+    exact eq ▸ congrArg Prod.snd ha
+  · have eq : v = ⟨a+d,hB⟩ := Subtype.ext h
+    exact eq ▸ congrArg Prod.snd hb
+  · have eq : v = ⟨a+2*d,hC⟩ := Subtype.ext h
+    exact eq ▸ congrArg Prod.snd hw
+
+private theorem combine_covers {n u v : ℕ} {U : Finset ℕ}
+    (B : Fin u → Finset ℕ) (F : Fin v → Finset ℕ)
+    (bc : Icc 1 n \ U ⊆ univ.biUnion B) (fc : U ⊆ univ.biUnion F)
+    (bf : ∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3)
+    (ff : ∀ i, F i ⊆ Icc 1 n ∧ ((F i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) :
+    ∃ G : Fin (u+v) → Finset ℕ, Icc 1 n ⊆ univ.biUnion G ∧
+      ∀ i, G i ⊆ Icc 1 n ∧ ((G i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3 := by
+  classical
+  let G (i : Fin (u+v)) := Sum.elim B F (finSumFinEquiv.symm i)
+  refine ⟨G,fun x hx => ?_,fun i => ?_⟩
+  · by_cases h : x ∈ U
+    · obtain ⟨j,-,hj⟩ := mem_biUnion.mp (fc h)
+      exact mem_biUnion.mpr ⟨finSumFinEquiv (Sum.inr j),mem_univ _,by simpa [G] using hj⟩
+    · obtain ⟨j,-,hj⟩ := mem_biUnion.mp (bc (mem_sdiff.mpr ⟨hx,h⟩))
+      exact mem_biUnion.mpr ⟨finSumFinEquiv (Sum.inl j),mem_univ _,by simpa [G] using hj⟩
+  · cases h : finSumFinEquiv.symm i with
+    | inl j => simpa [G,h] using bf j
+    | inr j => simpa [G,h] using ff j
+
+/-- Only the high-incidence points need a further coloring argument.
+At each eligible k the remaining case requires that these points alone
+cannot be covered by qk three-term-progression-free colors. -/
+theorem ramsey_of_concentrated_steps
+    (hard : ∃ σ D : ℝ, 1/2 < σ ∧ 0 < D ∧ ∀ n q : ℕ, 2 ≤ n →
+      ∀ f : ℕ → ℕ, (∀ x ∈ Icc 1 n, f x < q) →
+      (¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < 4, a+i*d ∈ Icc 1 n ∧ f (a+i*d) = f a) →
+      (∀ k : ℕ, 0 < k → k^3 ≤ q^2 →
+        let hot := (Icc 1 n).filter (fun x => k^2 <
+        ((Icc 1 n).filter (fun d => ∃ a ∈ Icc 1 n, a+2*d ≤ n ∧
+          f a = f (a+d) ∧ f (a+d) = f (a+2*d) ∧ x ∈ ({a,a+d,a+2*d} : Finset ℕ))).card)
+        ¬ ∃ F : Fin (q*k) → Finset ℕ, hot ⊆ univ.biUnion F ∧
+          ∀ i, F i ⊆ Icc 1 n ∧ ((F i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) →
+      ∃ t : ℕ, ∃ B : Fin t → Finset ℕ, Icc 1 n ⊆ univ.biUnion B ∧
+        (∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) ∧
+        (t:ℝ)^σ ≤ D*q) :
+    H2 := by
+  classical
+  obtain ⟨σ,D,hσ,hD,hard⟩ := hard
+  refine ⟨min σ (3/5),max D 3,lt_min hσ (by norm_num),lt_max_of_lt_left hD,?_⟩
+  intro n q hn f bound noFour
+  let diffs (x : ℕ) := (Icc 1 n).filter (fun d => ∃ a ∈ Icc 1 n, a+2*d ≤ n ∧
+    f a = f (a+d) ∧ f (a+d) = f (a+2*d) ∧ x ∈ ({a,a+d,a+2*d} : Finset ℕ))
+  have finish {s K : ℝ} {t : ℕ} (B : Fin t → Finset ℕ) (cov : Icc 1 n ⊆ univ.biUnion B)
+      (free : ∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3)
+      (hs : min σ (3/5) ≤ s) (hK : K ≤ max D 3) (price : (t:ℝ)^s ≤ K*q) :
+      ∃ u : ℕ, ∃ F : Fin u → Finset ℕ, Icc 1 n ⊆ univ.biUnion F ∧
+        (∀ i, F i ⊆ Icc 1 n ∧ ((F i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) ∧
+        (u:ℝ)^(min σ (3/5)) ≤ max D 3*q := by
+    obtain ⟨i,-,-⟩ := mem_biUnion.mp (cov (mem_Icc.mpr ⟨le_rfl,by omega⟩ : 1 ∈ Icc 1 n))
+    have ht : (1:ℝ) ≤ t := by exact_mod_cast (show 1 ≤ t by have := i.isLt; omega)
+    exact ⟨t,B,cov,free,(Real.rpow_le_rpow_of_exponent_le ht hs).trans
+      (price.trans (mul_le_mul_of_nonneg_right hK (Nat.cast_nonneg q)))⟩
+  let hot (k : ℕ) := (Icc 1 n).filter (fun x => k^2 < (diffs x).card)
+  let cheap (k : ℕ) := ∃ F : Fin (q*k) → Finset ℕ, hot k ⊆ univ.biUnion F ∧
+    ∀ i, F i ⊆ Icc 1 n ∧ ((F i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3
+  by_cases low : ∃ k : ℕ, 0 < k ∧ k^3 ≤ q^2 ∧ cheap k
+  · obtain ⟨k,hk,hscale,F,hfc,hff⟩ := low
+    obtain ⟨B,bc,bf⟩ := cover_outside_exceptions n q k hk f bound noFour (hot k) diffs
+      (fun x hx exc => le_of_not_gt (fun h => exc (mem_filter.mpr ⟨hx,h⟩)))
+      (fun a d hd ha hn' hf hg x hx => mem_filter.mpr ⟨mem_Icc.mpr ⟨hd,by omega⟩,a,mem_Icc.mpr ⟨ha,by omega⟩,hn',hf,hg,hx⟩)
+    obtain ⟨G,cov,free⟩ := combine_covers B F bc hfc bf hff
+    apply finish G cov free (min_le_right ..) (le_max_right ..)
+    have cube : (q*(2*k)+q*k)^3 ≤ (3*q)^5 := calc
+      _ = 27*q^3*k^3 := by ring
+      _ ≤ 27*q^3*q^2 := Nat.mul_le_mul_left _ hscale
+      _ ≤ (3*q)^5 := by ring_nf; omega
+    have rCube : ((q*(2*k)+q*k : ℕ) : ℝ)^3 ≤ (3*(q:ℝ))^5 := by exact_mod_cast cube
+    have hpow : ((((q*(2*k)+q*k : ℕ) : ℝ)^(3/5:ℝ))^5) ≤ (3*(q:ℝ))^5 := by
+      rw [← Real.rpow_natCast (n := 5), ← Real.rpow_mul (Nat.cast_nonneg _)]
+      norm_num
+      simpa only [Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat] using rCube
+    by_contra! h
+    exact (not_lt_of_ge hpow) (pow_lt_pow_left₀ h (by positivity) (by decide))
+  · push Not at low
+    obtain ⟨t,B,cov,free,price⟩ := hard n q hn f bound noFour low
+    exact finish B cov free (min_le_left ..) (le_max_left ..) price
 
 end OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1
