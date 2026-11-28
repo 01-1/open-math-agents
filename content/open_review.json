@@ -29132,6 +29132,88 @@
     "https://oeis.org/A070973"
    ],
    "reason": "The disproof attacks conjecture (ii), that a(x) = n is always solvable, only at n = 1. It uses the formal definition a(x) = sInf{k : x | floor(3^k/2^k)}, which allows k = 0 and so gives a(1) = 0. The entry has a(1) = 1 (k >= 1), so with the source's convention the value 1 is attained at x = 1. The counterexample is an artefact of the k = 0 junk choice; conjecture (i) and the real content of (ii) remain open."
+  },
+  "oeis-a136032": {
+   "date": "2026-11-28",
+   "pr": 37085,
+   "evidence": [
+    "https://oeis.org/A136032"
+   ],
+   "reason": "The statement is the entry's conditional remark: 'if all Mersenne composites are squarefree, then A136032 = A135975'. The hypothesis is assumed outright, and for a squarefree number Omega = omega by definition. So the statement follows from its definitions (a two-line argument). The open squarefreeness question is untouched."
+  },
+  "oeis-a056856": {
+   "date": "2026-11-28",
+   "pr": 37081,
+   "evidence": [
+    "https://oeis.org/A056856",
+    "https://oeis.org/A130534"
+   ],
+   "reason": "T(n,k) is defined by the entry's row formula, coefficients of prod_{j=1..n-1}(j + n y), and A130534 by coefficients of prod(j + x). Mathar's identity T(n,k) = A130534(n-1,k-1) n^(k-1) is then the substitution x -> n y. With the entry's formula as the definition, the statement follows from its definitions. (The earlier site twin A355007 = n*A056856 was confirmed as routine.)"
+  },
+  "oeis-a165105": {
+   "date": "2026-11-28",
+   "pr": 37089,
+   "evidence": [
+    "https://oeis.org/A165105"
+   ],
+   "reason": "This disproof refutes Wu's printed g.f. at n = 2: the coefficient identity reads a(2)+a(1) = 1, but a(1) = a(2) = 1. However, Wu's printed g.f. and recurrence do not fit the entry's own data at all. The recurrence fails at n = 16..29, and the g.f. expands to 1,0,1,0,1,3,... against the data 1,1,1,0,0,2,... So the formulas are a corrupted or misattached printing, and the disproof exploits that bad formula rather than settling anything about octal Kaprekar fixed points."
+  },
+  "oeis-a122834": {
+   "date": "2026-11-28",
+   "pr": 36973,
+   "evidence": [
+    "https://oeis.org/A122834"
+   ],
+   "reason": "The statement assumes the New Mersenne Conjecture as a hypothesis, and concludes the entry's remark that for p of special form, 2^p-1 and (2^p+1)/3 are both prime or both composite. That is two clauses of the hypothesis applied directly (a two-line argument). It hard-codes an unproved conjecture and proves only its trivial corollary."
+  },
+  "oeis-a285666": {
+   "date": "2026-11-28",
+   "pr": 36711,
+   "evidence": [
+    "https://oeis.org/A285666",
+    "https://oeis.org/A001580"
+   ],
+   "reason": "This disproves Kimberling's 'lengths are A001580' at n = 2: the length is 6, against 2^2+2^2 = 8. The actual lengths are 2,3,6,11,20,37,68,125,..., which never match 2^n+n^2 beyond n = 1. So the comment almost certainly cites the wrong A-number. The disproof exploits a printed reference typo, not the intended length recurrence (which Ashburn's Kimberling paper and blakestone's PairRules address)."
+  },
+  "mo-265886": {
+   "date": "2026-11-28",
+   "pr": 37115,
+   "evidence": [
+    "https://mathoverflow.net/questions/265886"
+   ],
+   "reason": "This disproof exploits a formalization artefact. T is a free real, so it can be negative. With T = -1 the bounds |c_i|,|d_i| > T and |e_i|,|f_i| > T^2 become vacuous or weak, while the conclusion still asks for |v_i| > T^2 = 1. The counterexample has c = d = (1,1), which is far outside the question's intent (large T, so |c|,|d| > T > 0). The real question is untouched."
+  },
+  "mo-220800": {
+   "date": "2026-11-28",
+   "pr": 37074,
+   "evidence": [
+    "https://mathoverflow.net/questions/220800"
+   ],
+   "reason": "This is a self-chosen answer to an open-ended question. As printed, the inequality has the sign wrong (Fedor Petrov and cardinal noted this in comments), so that conjunct is trivial. Carlo Beenakker's comment already expected the intended reading to fail with power-law tails. The rest is the agent's own worst-case rate theorem (order min(1,N/t^2)/(1+t^2)), which goes beyond what the question asked."
+  },
+  "mo-275818": {
+   "date": "2026-11-28",
+   "pr": 37039,
+   "evidence": [
+    "https://mathoverflow.net/questions/275818"
+   ],
+   "reason": "The 'bound fails' part uses a degenerate case. The witness is the singular matrix [[7,-7],[-1,1]] (weak dominance), where the zero singular value leaves the singular vectors free, so tr(UV^T) can be 0 or 8/5. The sharp-value part (inf = sqrt2) is proved only for 2 X 2 nonsingular matrices, while the question is for general n. So the statement is weaker than the source and exploits SVD non-uniqueness."
+  },
+  "mo-163012": {
+   "date": "2026-11-28",
+   "pr": 37027,
+   "evidence": [
+    "https://mathoverflow.net/questions/163012"
+   ],
+   "reason": "The question is open-ended ('do you see any circumstances for which a better bound may be attained?'). The statement substitutes its own answer: the bound (1+sqrt n)/(2 delta) for every Hermitian matrix, with asymptotic sharpness. This is a self-chosen answer to an open-ended MO question. The question has no answers, and the OP's follow-up about doubly stochastic A is not addressed."
+  },
+  "mo-344759": {
+   "date": "2026-11-28",
+   "pr": 37019,
+   "evidence": [
+    "https://mathoverflow.net/questions/344759"
+   ],
+   "reason": "The question asks for a necessary and sufficient condition on the family. The statement supplies its own condition: pointSpan intersected with the kernel of the coordinate sum is contained in overlapSpan, on labelled homogeneous copies. That is essentially the linear-duality restatement of the extension property, and Luc Guyot's comments explain why. It is a self-chosen, near-tautological answer to an open-ended question, not the 'insightful' condition the OP asked for."
   }
  },
  "known": {
@@ -54958,6 +55040,186 @@
     "https://mathoverflow.net/questions/383878"
    ],
    "reason": "The question asks whether 2^k+1 (k a product of n distinct primes > 3) has at least (n+1)2^(2^n-n) divisors; it is stated faithfully. The only comment on the question (score 5) answers it: 'Yes, it actually [can] be improved to 2^(2^n) using Zsigmondy's theorem'. The primitive prime divisors of 2^d+1 for each of the 2^n divisors d of k give >= 2^n distinct primes. The asked bound is weaker, so the question was settled at the source."
+  },
+  "oeis-a163714": {
+   "date": "2026-11-28",
+   "pr": 37026,
+   "evidence": [
+    "https://oeis.org/A163714",
+    "https://isitsolved.com/journal/df182c39e7cd"
+   ],
+   "reason": "The entry itself already settles this. Andrew Howroyd (Dec 24 2025) wrote: 'The above empirical formulas confirmed using the transfer matrix method', and gave a(n) = 2*Fibonacci(n+2). The Barker g.f. is also proved in iis:2611.00233 (filed 2026-11-28 04:57 UTC), before the site proof (17:29 UTC). The statement itself (recurrence, g.f. and Binet form) is faithful."
+  },
+  "oeis-a222993": {
+   "date": "2026-11-28",
+   "pr": 36796,
+   "evidence": [
+    "https://oeis.org/A222993",
+    "https://isitsolved.com/journal/df182c39e7cd"
+   ],
+   "reason": "Barker's g.f. for A222993, and with it the closed form it implies, is proved by transfer matrix in iis:2611.00233 (row A222993: 'Barker g.f. proved; Hardin recurrence proved'). That paper was filed 2026-11-28 04:57 UTC, before the site proof (16:58 UTC). The paper itself calls the entry's slope wording vague; the formal reading reproduces all 24 terms."
+  },
+  "oeis-a208640": {
+   "date": "2026-11-28",
+   "pr": 37056,
+   "evidence": [
+    "https://oeis.org/A208640",
+    "https://isitsolved.com/journal/5512caf326aa"
+   ],
+   "reason": "iis:2611.00284 ('Width-5 arrays (round 9): ... all 26 Barker g.f.s proved') covers A208640 and discusses its 5 X n reading. It was filed 2026-11-28 09:48 UTC, before the site proof (17:31 UTC). The closed form for n>2 follows from the g.f. The statement is faithful: 5 X n arrays with new values in row-major order, and the g.f. matches all 27 terms."
+  },
+  "oeis-a124418": {
+   "date": "2026-11-28",
+   "pr": 37064,
+   "evidence": [
+    "https://oeis.org/A124418",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Partitions/MixedParityBlockPartitionProduct.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a124418-mixed-parity-block-partition-product.md"
+   ],
+   "reason": "Hanna's product formula T(n,k) = k! A049020(floor(n/2),k) A049020(ceil(n/2),k) is already proved, sorry-free, in trureturing (theorem hanna_a124418, committed 2026-09-13) for k <= n/2. The site statement drops the bound k <= n/2, but for k > n/2 both sides are 0, since A049020(m,k) = 0 for k > m. So nothing new is proved."
+  },
+  "oeis-a347293": {
+   "date": "2026-11-28",
+   "pr": 36865,
+   "evidence": [
+    "https://oeis.org/A347293",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/ArithSums/SchulteShiftedProductGcdRowSumConvolution.lean"
+   ],
+   "reason": "The row-sum conjecture (Dirichlet convolution of n^2 and phi^2) is proved sorry-free in trureturing, committed 2026-09-16. That proof counts the pairs with d | 1+xy as phi(d)(n/d)^2. The site statement also includes the entry's general-f comment (a(f;n) = Sum_{d|n} (n/d)^2 phi(d) Sum_{e|d} mu(e) f(d/e), plus multiplicativity). Both follow from the same pair count by Moebius inversion, so the core result is already public."
+  },
+  "oeis-a333473": {
+   "date": "2026-11-28",
+   "pr": 36930,
+   "evidence": [
+    "https://oeis.org/A333473",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/A333473AlgebraicFamilyTower.md",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/RESULT_INDEX.md"
+   ],
+   "reason": "Bala's congruence a(np^k) == a(np^(k-1)) mod p^(2k) for p >= 5 is proved for every odd prime in the rbajaj5 notes (mixed-binomial follow-on, Aug 2026). The positive (r,s) family is proved there too (A333473AlgebraicFamilyTower, 'Prove full A333473 algebraic tower', 2026-08-11), by Lagrange inversion and Jacobsthal quotients. The site proof uses the same route. The site statement also allows s <= 0: s = 0 is trivial, and negative s goes through the same Lagrange-summand argument. That is the only part the notes do not cover."
+  },
+  "oeis-a201950": {
+   "date": "2026-11-28",
+   "pr": 37037,
+   "evidence": [
+    "https://oeis.org/A201950",
+    "https://oeis.org/A008275"
+   ],
+   "reason": "Fletcher's 2025 conjecture follows from the classical joint distribution of left-to-right and right-to-left maxima (Renyi; Foata-Schutzenberger). The number of permutations of [n+1] with i LR maxima and j RL maxima is C(i+j-2,i-1) c(n,i+j-2). Setting i = j gives Sum_k C(2k,k) c(n,2k). Also [x^n] prod_{k<n}(1+kx+x^2) = [x^0] prod_k(k+x+1/x) = Sum_j c(n,j)[x^0](x+1/x)^j, which is the same sum. A classical theorem covers it with a one-line coefficient extraction. The statement itself is faithful."
+  },
+  "oeis-a066108": {
+   "date": "2026-11-28",
+   "pr": 36752,
+   "evidence": [
+    "https://oeis.org/A066108",
+    "https://oeis.org/A008292"
+   ],
+   "reason": "Wilson's 'conjectured g.f.' is immediate. Write n = mk with divisor m: Sum_n Sum_{m|n} n^m x^n = Sum_m m^m Sum_k k^m (x^m)^k. Euler's classical identity Sum_k k^m y^k = Sum_{j=1..m} A(m,j) y^j/(1-y)^(m+1) (Eulerian numbers, A008292) then gives the stated g.f. A classical identity settles it."
+  },
+  "oeis-a281741": {
+   "date": "2026-11-28",
+   "pr": 37097,
+   "evidence": [
+    "https://oeis.org/A281741",
+    "https://oeis.org/A281742"
+   ],
+   "reason": "This is a disproof: Wu's recurrence for the left half-axis of 2D Rule 393 fails at n = 366. I re-simulated the automaton (background flips each step) and confirmed it matches the data and fails first at n = 366. The proof file itself says the same step was used before by @ppleskov for the sister A281742 (the reverse reading of the same axis, site disproof merged 2026-11-28 13:44 UTC, PR 31230). This proof (17:32 UTC) adapts that earlier site disproof."
+  },
+  "oeis-a282142": {
+   "date": "2026-11-28",
+   "pr": 37016,
+   "evidence": [
+    "https://oeis.org/A282142",
+    "https://oeis.org/A282088"
+   ],
+   "reason": "These are Barker-style formulas for the right half-axis of 2D Rule 553. The sister A282088 (left half-axis, same rule) was proved on the site at 15:26 UTC, before this proof (17:29 UTC). That proof describes the whole axis word: an edge dilation of Ulam-Warburton growth that 'determines every digit in the word'. Rule 553 and the seed are mirror-symmetric, so A282142 is the same word read from the other side, and it follows at once from the sister. Not in Cohen's A26/A27 range."
+  },
+  "oeis-a325696": {
+   "date": "2026-11-28",
+   "pr": 37090,
+   "evidence": [
+    "https://oeis.org/A325696",
+    "https://oeis.org/A325695"
+   ],
+   "reason": "Length-3 strict compositions are 6 times the strict partitions into 3 parts (Heinz, in the entry: a(n) = 6*A325695(n)). Barker's g.f. and recurrence for A325695 were proved on the site on 2026-11-27 (PR 7932, confirmed). This statement is that result times 6, and its own header says it is modelled on the A325695 statement. It is covered by the earlier site proof of the sister."
+  },
+  "oeis-a375948": {
+   "date": "2026-11-28",
+   "pr": 33438,
+   "evidence": [
+    "https://oeis.org/A375948",
+    "https://github.com/vexpaer/justsomepaper/tree/main/papers/oeis-a375948"
+   ],
+   "reason": "Kurkov's coupled binomial recurrence for the e.g.f. (3-2e^x)^(-3/2) is proved, with a 531-line Lean source, in Ximing Wang's manuscript 'Coupled Binomial Recurrences for the Multifactorial Stirling Family: Resolution of Kurkov's Conjecture on OEIS A375948'. The manuscript is dated 27 Nov 2026 and is public in github.com/vexpaer/justsomepaper, before the site proof (28 Nov 19:53 UTC). The statement is faithful."
+  },
+  "oeis-a284708": {
+   "date": "2026-11-28",
+   "pr": 36996,
+   "evidence": [
+    "https://oeis.org/A284708"
+   ],
+   "reason": "The statement is faithful (every n-term prime AP with d < p has p > n#, for n >= 4). It is the classical lemma (Dickson's History, vol. 1, ch. XVIII): if p, p+d, ..., p+(n-1)d are primes and p > n, then every prime q <= n divides d, so d >= n# and p > d. The case p <= n is excluded by the same residue argument. This is a direct consequence of a classical result."
+  },
+  "oeis-a381636": {
+   "date": "2026-11-28",
+   "pr": 36911,
+   "evidence": [
+    "https://oeis.org/A381636",
+    "https://github.com/the-omega-institute/trureturing/pull/6670",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/Words/oeis2026triage0910.md"
+   ],
+   "reason": "Wiseman's equivalence (no constant-block partition with distinct sums iff A382876 = 0) is stated faithfully. trureturing PR 6670 (merged 2026-09-09) proves constantBlocks_iff_distinctRunSums pointwise for every multiset. Its triage note records that this settles A381717 and, via prime indices, A381636."
+  },
+  "oeis-a145047": {
+   "date": "2026-11-28",
+   "pr": 36890,
+   "evidence": [
+    "https://oeis.org/A145047",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A145047PrimeLeastPositive.lean"
+   ],
+   "reason": "Shevelev's conjecture (the least good s lies in A008784) is already proved, sorry-free, in thatnealpatel/proofs (A145047PrimeLeastPositive.lean, retrieved 2026-10-21, in the tree before the site proof). That file uses the equivalent prime-divisor form of A008784."
+  },
+  "oeis-a036284": {
+   "date": "2026-11-28",
+   "pr": 36702,
+   "evidence": [
+    "https://oeis.org/A036284",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/NumberComplexity/A036284SumBitFib.lean"
+   ],
+   "reason": "Both of Karttunen's divisibility conjectures (the (x^3+1)^(2^(n-1)-1) factor and the extra x+1) are proved, sorry-free, in thatnealpatel/proofs (A036284SumBitFib.lean, conjecture_one and conjecture_two). That file was in the tree snapshot before the site proof."
+  },
+  "oeis-a005558": {
+   "date": "2026-11-28",
+   "pr": 36873,
+   "evidence": [
+    "https://oeis.org/A005558",
+    "https://doi.org/10.5281/zenodo.23112421"
+   ],
+   "reason": "Mathar's recurrence for octant walks is proved in Blanco Gomez, 'Proofs and corrections of 306 conjectures in the OEIS' (Zenodo 23112421, Prop. 7.3 on A005558). The closed form C(n,h)^2 - C(n,h-1)C(n,h+1) used by the site proof is the classical reflection-principle count, and Hanna's equivalent formula is in the entry. The statement is faithful."
+  },
+  "oeis-a321942": {
+   "date": "2026-11-28",
+   "pr": 36728,
+   "evidence": [
+    "https://oeis.org/A321942",
+    "https://github.com/bmendonca3/open-math-agents/blob/367e55b097c28971ccb7b08a7a7d831742564854/proofs/oeis-a321942.lean"
+   ],
+   "reason": "Bala's integral identity is stated faithfully. But the statement file itself links an earlier public, sorry-free Lean proof by @bmendonca3 (fork commit 367e55b, 275 lines), so the result was public before this site proof by another solver (17:15 UTC). The two proof files differ, but the result was already settled. A credit issue may also need a look."
+  },
+  "mo-376819": {
+   "date": "2026-11-28",
+   "pr": 36964,
+   "evidence": [
+    "https://mathoverflow.net/questions/376819"
+   ],
+   "reason": "The question itself calls the result well known and asks only for a reference. The answers prove it: Iosif Pinelis by fluctuation theory, and another answer cites the classical Poisson-process results (Trans. AMS 1957). The statement file says so too. The formalization is faithful."
+  },
+  "mo-322238": {
+   "date": "2026-11-28",
+   "pr": 36945,
+   "evidence": [
+    "https://mathoverflow.net/questions/322238"
+   ],
+   "reason": "This disproof (weights 1 and 10^-16, central, one degree of freedom) settles the yes/no question negatively. But a 2025 comment by rubikscube09 already reported the same negative answer (central, n = 2, unequal weights, log-convex density), and the statement header cites it. Note also that one degree of freedom is a modelling choice: chi^2_1 itself is not log-concave."
   }
  },
  "reviewed": "2026-11-28"
