@@ -19,7 +19,7 @@ Reading of the source:
   listed terms (and 44 terms agree with the conjectured g.f.). So `a n` below is the least
   positive integer that is not a previous term and that is divisible by exactly `n - 2` of the
   `n - 1` previous terms. (Another repair, used by the jOEIS implementation, counts the previous
-  terms that divide m and are different from m. It gives the same 44 terms.)
+  terms that divide m and are different from m. That reading was not checked separately here.)
 * Sign. As printed, the g.f. has the wrong overall sign: its expansion starts -x - 2x^2 - 3x^3,
   while the terms are positive. The intended series is the negative of the printed one,
     A(x) = -x (6x^6 - 6x^5 - 4x^3 - 3x^2 - 2x - 1) / (1 - 6x^4)
