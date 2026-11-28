@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos23_erdos_23_variants_n5_R2_H1_R1_H1_R3
 import Mathlib.Tactic
-
 /-!
 Finite weighted-cut proof of the three-exception path step.
 Parent reduction and reusable lemmas: @YOHSUKE-TAKAHASHI, PR21505.
@@ -10,21 +9,15 @@ Large independent set argument used by the parent degree lemma:
 The finite tables, exact certificates and graph-counting bridge below
 were written independently for this step.
 -/
-
 -- NativeTables
-
 namespace ThreeExceptions
 open SimpleGraph
-
 abbrev Near (a b : Fin 5) : Prop := b=a+1 ∨ a=b+1
-
 abbrev Regular := Fin 5 × (Fin 3 → Bool)
 abbrev Slot := Regular ⊕ Fin 3
-
 abbrev Valid (t : Fin 3 → Fin 5) (a : Regular) : Prop :=
   (∀ x, a.2 x=true → ¬ Near a.1 (t x)) ∧
   ¬(a.2 0=true ∧ a.2 1=true) ∧ ¬(a.2 0=true ∧ a.2 2=true)
-
 def Allowed (t : Fin 3 → Fin 5) (a b : Slot) : Prop :=
   match a,b with
   | .inl u,.inl v => Valid t u ∧ Valid t v ∧ Near u.1 v.1 ∧
@@ -32,15 +25,12 @@ def Allowed (t : Fin 3 → Fin 5) (a b : Slot) : Prop :=
   | .inl u,.inr x => Valid t u ∧ u.2 x=true
   | .inr x,.inl u => Valid t u ∧ u.2 x=true
   | .inr x,.inr y => x≠y ∧ (x=0 ∨ y=0)
-
 variable {V : Type*}
-
 noncomputable def label (G : SimpleGraph V) (ex : Fin 3 → V) (g : V → Fin 5)
     (a : V) : Slot := by
   classical
   exact if h : ∃ x, a=ex x then .inr h.choose
     else .inl (g a, fun x => decide (G.Adj (ex x) a))
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem label_exception (G : SimpleGraph V) (ex : Fin 3 → V)
@@ -50,7 +40,6 @@ theorem label_exception (G : SimpleGraph V) (ex : Fin 3 → V)
   have h : ∃ y, ex x=ex y := ⟨x,rfl⟩
   have hc : h.choose=x := (inj h.choose_spec).symm
   simp [label,h,hc]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem label_exception_iff (G : SimpleGraph V) (ex : Fin 3 → V)
@@ -65,7 +54,6 @@ theorem label_exception_iff (G : SimpleGraph V) (ex : Fin 3 → V)
     · simp [label,h] at hh
   · rintro rfl
     exact label_exception G ex inj g x
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem label_regular (G : SimpleGraph V) (ex : Fin 3 → V) (g : V → Fin 5)
@@ -81,7 +69,6 @@ theorem label_regular (G : SimpleGraph V) (ex : Fin 3 → V) (g : V → Fin 5)
     have hm := congrFun (congrArg Prod.snd he) x
     rw [←hm]
     simp
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem label_valid (G : SimpleGraph V) (ex : Fin 3 → V) (g : V → Fin 5)
@@ -103,7 +90,6 @@ theorem label_valid (G : SimpleGraph V) (ex : Fin 3 → V) (g : V → Fin 5)
     exact tri _ _ _ ((exedge 0 1).mpr (by decide)) (edge 0 hp) (edge 1 hq)
   · rintro ⟨hp,hr⟩
     exact tri _ _ _ ((exedge 0 2).mpr (by decide)) (edge 0 hp) (edge 2 hr)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem label_hom (G : SimpleGraph V) (ex : Fin 3 → V)
@@ -146,18 +132,16 @@ theorem label_hom (G : SimpleGraph V) (ex : Fin 3 → V)
       have hb' := (label_exception_iff G ex inj g b y).mp hb
       subst b
       exact (exedge x y).mp hab
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem near_irrefl : ∀ i : Fin 5, ¬Near i i := by decide +kernel
+def near_irrefl : ∀ i : Fin 5, ¬Near i i := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem near_cycle_center : ∀ a i : Fin 5, Near a (i+1) → Near a (i+4) → a=i := by
+def near_cycle_center : ∀ a i : Fin 5, Near a (i+1) → Near a (i+4) → a=i := by
   decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem cycle_arithmetic : ∀ i : Fin 5, (i+4)+1=i ∧ i+1≠i+4 := by decide +kernel
-
+def cycle_arithmetic : ∀ i : Fin 5, (i+4)+1=i ∧ i+1≠i+4 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem cycle_regular (G : SimpleGraph V) (ex : Fin 3 → V) (v : Fin 5 → V)
@@ -170,7 +154,6 @@ theorem cycle_regular (G : SimpleGraph V) (ex : Fin 3 → V) (v : Fin 5 → V)
   rw [(cycle_arithmetic i).1] at right
   rw [hx] at left right
   exact (cycle_arithmetic i).2 (((single x _).mp left).trans ((single x _).mp right).symm)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem cycle_profile (G : SimpleGraph V) (ex : Fin 3 → V) (g : V → Fin 5)
@@ -185,10 +168,7 @@ theorem cycle_profile (G : SimpleGraph V) (ex : Fin 3 → V) (g : V → Fin 5)
   · apply (profile _ regular _).mp
     have h := (cyc (i+4)).symm
     rwa [(cycle_arithmetic i).1] at h
-
 end ThreeExceptions
-
-
 namespace FiniteCutTemplate
 open ThreeExceptions
 def ordered {n e : ℕ} (ends : Fin e → Fin n × Fin n) (o : Fin e × Bool) : Fin n × Fin n :=
@@ -206,7 +186,6 @@ structure Table (t : Fin 3 → Fin 5) (n e : ℕ) where
       ∃ o, ordered ends o=(a,b)
   cycle_spec : ∀ i, slot (cycle i)=(i,fun x => decide (i=t x))
 end FiniteCutTemplate
-
 namespace NativeCutTemplate.C011
 open ThreeExceptions FiniteCutTemplate
 def t : Fin 3 → Fin 5 := fun x => if x=0 then 0 else if x=1 then 1 else 1
@@ -306,7 +285,6 @@ def table : Table t 17 46 where
   ordered_covers := by decide +kernel
   cycle_spec := by decide +kernel
 end NativeCutTemplate.C011
-
 namespace NativeCutTemplate.C012
 open ThreeExceptions FiniteCutTemplate
 def t : Fin 3 → Fin 5 := fun x => if x=0 then 0 else if x=1 then 1 else 2
@@ -398,7 +376,6 @@ def table : Table t 15 40 where
   ordered_covers := by decide +kernel
   cycle_spec := by decide +kernel
 end NativeCutTemplate.C012
-
 namespace NativeCutTemplate.C013
 open ThreeExceptions FiniteCutTemplate
 def t : Fin 3 → Fin 5 := fun x => if x=0 then 0 else if x=1 then 1 else 3
@@ -492,7 +469,6 @@ def table : Table t 16 41 where
   ordered_covers := by decide +kernel
   cycle_spec := by decide +kernel
 end NativeCutTemplate.C013
-
 namespace NativeCutTemplate.C014
 open ThreeExceptions FiniteCutTemplate
 def t : Fin 3 → Fin 5 := fun x => if x=0 then 0 else if x=1 then 1 else 4
@@ -589,7 +565,6 @@ def table : Table t 16 44 where
   ordered_covers := by decide +kernel
   cycle_spec := by decide +kernel
 end NativeCutTemplate.C014
-
 namespace NativeCutTemplate.C022
 open ThreeExceptions FiniteCutTemplate
 def t : Fin 3 → Fin 5 := fun x => if x=0 then 0 else if x=1 then 2 else 2
@@ -683,7 +658,6 @@ def table : Table t 17 40 where
   ordered_covers := by decide +kernel
   cycle_spec := by decide +kernel
 end NativeCutTemplate.C022
-
 namespace NativeCutTemplate.C023
 open ThreeExceptions FiniteCutTemplate
 def t : Fin 3 → Fin 5 := fun x => if x=0 then 0 else if x=1 then 2 else 3
@@ -771,18 +745,13 @@ def table : Table t 15 36 where
   ordered_covers := by decide +kernel
   cycle_spec := by decide +kernel
 end NativeCutTemplate.C023
-
 -- Mass
-
 namespace FiniteMass
 open Finset
-
 variable {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
-
 noncomputable def mass (f : X → Y) (w : X → ℤ) (y : Y) : ℤ := by
   classical
   exact ∑ x, if f x=y then w x else 0
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem nonneg (f : X → Y) (w : X → ℤ) (positive : ∀ x, 0  ≤  w x) (y : Y) :
@@ -790,7 +759,6 @@ theorem nonneg (f : X → Y) (w : X → ℤ) (positive : ∀ x, 0  ≤  w x) (y 
   classical
   unfold mass
   exact sum_nonneg fun x _ => by split <;> first | exact positive x | exact le_rfl
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem push (f : X → Y) (w : X → ℤ) (g : Y → ℤ) :
@@ -802,27 +770,23 @@ theorem push (f : X → Y) (w : X → ℤ) (g : Y → ℤ) :
   apply sum_congr rfl
   intro x _
   simp
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem total (f : X → Y) (w : X → ℤ) :
     (∑ y, mass f w y) = ∑ x, w x := by
   simpa using push f w (fun _ => 1)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem comp (f : X → Y) (g : Y → Z) (w : X → ℤ) (z : Z) :
     mass g (mass f w) z = mass (g ∘ f) w z := by
   classical
   simpa [mass, Function.comp_def, mul_ite] using push f w (fun y => if g y=z then 1 else 0)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem singleton (f : X → Y) (w : X → ℤ) (y : Y) (x : X)
     (fiber : ∀ a, f a=y ↔ a=x) : mass f w y = w x := by
   classical
   simp [mass, fiber]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem fst (w : X × Y → ℤ) (x : X) : mass Prod.fst w x = ∑ y, w (x,y) := by
@@ -832,7 +796,6 @@ theorem fst (w : X × Y → ℤ) (x : X) : mass Prod.fst w x = ∑ y, w (x,y) :=
   apply sum_congr rfl
   intro y _
   simp
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem row (f : X → Y) (w : X × X → ℤ) (y : Y) :
@@ -845,7 +808,6 @@ theorem row (f : X → Y) (w : X × X → ℤ) (y : Y) :
   congr 2
   funext x
   exact fst w x
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem symmetric (f : X → Y) (w : X × X → ℤ)
@@ -861,15 +823,11 @@ theorem symmetric (f : X → Y) (w : X × X → ℤ)
   simp only [Prod.map_apply, Prod.mk.injEq]
   rw [sym b a]
   simp only [and_comm]
-
 end FiniteMass
-
 -- MassMore
-
 namespace FiniteMass
 open Finset
 variable {X Y : Type*} [Fintype X] [Fintype Y]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem mono (f : X → Y) (u v : X → ℤ) (h : ∀ x, u x  ≤  v x) (y : Y) :
@@ -879,7 +837,6 @@ theorem mono (f : X → Y) (u v : X → ℤ) (h : ∀ x, u x  ≤  v x) (y : Y) 
   apply sum_le_sum
   intro x _
   by_cases hx : f x=y <;> simp [hx,h x]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem fiber_const (f : X → Y) (w : X → ℤ) (y : Y) (c : ℤ)
@@ -892,13 +849,11 @@ theorem fiber_const (f : X → Y) (w : X → ℤ) (y : Y) (c : ℤ)
   by_cases hx : f x=y
   · simp [hx,h x hx]
   · simp [hx]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem zero_of (f : X → Y) (w : X → ℤ) (y : Y)
     (h : ∀ x, f x=y → w x=0) : mass f w y=0 := by
   rw [fiber_const f w y 0 h,zero_mul]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem hit (f : X → Y) (x : X) : 1  ≤  mass f (fun _ => 1) (f x) := by
@@ -907,7 +862,6 @@ theorem hit (f : X → Y) (x : X) : 1  ≤  mass f (fun _ => 1) (f x) := by
   have h := single_le_sum (s:=univ) (f:=fun a : X => if f a=f x then (1:ℤ) else 0)
     (fun a _ => by split <;> norm_num) (mem_univ x)
   simpa using h
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem pair_right (f : X → Y) (w : X × X → ℤ) (i j : Y) (z : X)
@@ -920,21 +874,17 @@ theorem pair_right (f : X → Y) (w : X × X → ℤ) (i j : Y) (z : X)
   intro x _
   simp only [Prod.map_apply,Prod.mk.injEq,fiber]
   by_cases h : f x=i <;> simp [h]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem pair_push (f : X → Y) (w : X × X → ℤ) (F : Y → Y → ℤ) :
     (∑ i, ∑ j, mass (Prod.map f f) w (i,j)*F i j) =
       ∑ x, ∑ y, w (x,y)*F (f x) (f y) := by
   simpa only [Fintype.sum_prod_type,Prod.map_apply] using push (Prod.map f f) w (fun p => F p.1 p.2)
-
 end FiniteMass
-
 -- MassExtra
 namespace FiniteMass
 open Finset
 variable {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem mono_on (f : X → Y) (u v : X → ℤ) (y : Y)
@@ -945,7 +895,6 @@ theorem mono_on (f : X → Y) (u v : X → ℤ) (y : Y)
   by_cases hx : f x=y
   · simpa only [if_pos hx] using h x hx
   · simp [hx]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem add (f : X → Y) (u v : X → ℤ) (y : Y) :
@@ -955,7 +904,6 @@ theorem add (f : X → Y) (u v : X → ℤ) (y : Y) :
   apply sum_congr rfl
   intro x _
   by_cases h : f x=y <;> simp [h]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem sub (f : X → Y) (u v : X → ℤ) (y : Y) :
@@ -965,7 +913,6 @@ theorem sub (f : X → Y) (u v : X → ℤ) (y : Y) :
   apply sum_congr rfl
   intro x _
   by_cases h : f x=y <;> simp [h]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem delta (f : X → Y) (z : X) (c : ℤ) (y : Y) :
@@ -976,7 +923,6 @@ theorem delta (f : X → Y) (z : X) (c : ℤ) (y : Y) :
   · intro x _ hx
     simp [hx]
   · simp
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem delta_left (f : X → Y) (w : X → ℤ) (z : X) (i j : Y) :
@@ -995,7 +941,6 @@ theorem delta_left (f : X → Y) (w : X → ℤ) (z : X) (i j : Y) :
     intro y _
     simp [hx]
   · simp
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem delta_right (f : X → Y) (w : X → ℤ) (z : X) (i j : Y) :
@@ -1014,14 +959,10 @@ theorem delta_right (f : X → Y) (w : X → ℤ) (z : X) (i j : Y) :
     intro x _
     simp [hy]
   · simp
-
 end FiniteMass
-
 -- MatrixDecomp
-
 namespace CutMatrix
 open Finset
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem reindex_support {X Y : Type*} [Fintype X] [Fintype Y]
@@ -1037,12 +978,9 @@ theorem reindex_support {X Y : Type*} [Fintype X] [Fintype Y]
       apply support y
       rintro ⟨x,rfl⟩
       exact hy (mem_image_of_mem f (mem_univ x))
-
 def orient {A E : Type*} (ends : E → A × A) (o : E × Bool) : A × A :=
   if o.2 then ((ends o.1).2,(ends o.1).1) else ends o.1
-
 variable {A E : Type*} [Fintype A] [Fintype E]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem core_sum (ends : E → A × A) (inj : Function.Injective (orient ends))
@@ -1066,8 +1004,6 @@ theorem core_sum (ends : E → A × A) (inj : Function.Injective (orient ends))
   simp_rw [point] at reindex
   rw [←mul_sum] at reindex
   simpa only [w,Fintype.sum_prod_type] using reindex.symm
-
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem decompose (ends : E → A × A) (inj : Function.Injective (orient ends))
@@ -1112,23 +1048,17 @@ theorem decompose (ends : E → A × A) (inj : Function.Injective (orient ends))
   simp_rw [Fintype.sum_sum_type,sum_add_distrib]
   rw [core,forward,backward,inside]
   ring
-
 end CutMatrix
-
 -- Compressed
-
 namespace FiniteCutTemplate
 open ThreeExceptions
 variable {n e : ℕ} {t : Fin 3 → Fin 5}
-
 def embed (T : Table t n e) : Fin n ⊕ Fin 3 → Slot := Sum.map T.slot id
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem embed_injective (T : Table t n e) : Function.Injective (embed T) := by
   intro a b h
   cases a <;> cases b <;> simp_all [embed,T.injective.eq_iff]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem embed_covers (T : Table t n e) (s : Slot)
@@ -1136,18 +1066,14 @@ theorem embed_covers (T : Table t n e) (s : Slot)
   cases s with
   | inl u => obtain ⟨a,ha⟩ := T.covers u (h u rfl); exact ⟨.inl a,congrArg Sum.inl ha⟩
   | inr x => exact ⟨.inr x,rfl⟩
-
 noncomputable def compress (T : Table t n e) (s : Slot)
     (h : ∀ u, s=.inl u → Valid t u) : Fin n ⊕ Fin 3 := (embed_covers T s h).choose
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem compress_spec (T : Table t n e) (s : Slot)
     (h : ∀ u, s=.inl u → Valid t u) : embed T (compress T s h)=s :=
   (embed_covers T s h).choose_spec
-
 variable {V : Type*}
-
 structure Representation (G : SimpleGraph V) (ex : Fin 3 → V) (v : Fin 5 → V)
     (T : Table t n e) where
   label : V → Fin n ⊕ Fin 3
@@ -1158,7 +1084,6 @@ structure Representation (G : SimpleGraph V) (ex : Fin 3 → V) (v : Fin 5 → V
   cycle_adj : ∀ a u, label a=.inl u → ∀ i, G.Adj a (v i) ↔ Near (T.slot u).1 i
   single : ∀ x i, G.Adj (ex x) (v i) ↔ i=t x
   exedge : ∀ x y, G.Adj (ex x) (ex y) ↔ x≠y ∧ (x=0 ∨ y=0)
-
 noncomputable def represent (G : SimpleGraph V) (ex : Fin 3 → V)
     (inj : Function.Injective ex) (g : V → Fin 5)
     (v : Fin 5 → V) (T : Table t n e)
@@ -1199,16 +1124,12 @@ noncomputable def represent (G : SimpleGraph V) (ex : Fin 3 → V)
   · intro a u ha i
     have hr := label_regular G ex g a (T.slot u) (regular a u ha)
     simpa only [hr.2.1] using profile a hr.1 i
-
 end FiniteCutTemplate
-
 -- GraphMass
-
 namespace GraphMass
 open Finset ThreeExceptions FiniteCutTemplate
 variable {V : Type*} [Fintype V] {n e : ℕ} {t : Fin 3 → Fin 5}
 variable {G : SimpleGraph V} {ex : Fin 3 → V} {v : Fin 5 → V} {T : Table t n e}
-
 noncomputable def W (G : SimpleGraph V) (p : V × V) : ℤ := by
   classical
   exact if G.Adj p.1 p.2 then 1 else 0
@@ -1219,18 +1140,15 @@ noncomputable def R (S : Representation G ex v T) (a b : Fin n ⊕ Fin 3) : ℤ 
   FiniteMass.mass (Prod.map S.label S.label) (W G) (a,b)
 noncomputable def E (S : Representation G ex v T) (k : Fin e) : ℤ :=
   R S (.inl (T.ends k).1) (.inl (T.ends k).2)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem W_sym (G : SimpleGraph V) (a b : V) : W G (a,b)=W G (b,a) := by
   classical
   simp only [W,G.adj_comm]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem R_sym (S : Representation G ex v T) (a b) : R S a b=R S b a :=
   FiniteMass.symmetric S.label (W G) (W_sym G) a b
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem R_nonneg (S : Representation G ex v T) (a b) : 0 ≤ R S a b := by
@@ -1238,12 +1156,10 @@ theorem R_nonneg (S : Representation G ex v T) (a b) : 0 ≤ R S a b := by
   intro p
   unfold W
   split <;> norm_num
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem N_nonneg (S : Representation G ex v T) (a) : 0 ≤ N S a :=
   FiniteMass.nonneg S.label (fun _ => 1) (fun _ => by norm_num) (.inl a)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem R_support (S : Representation G ex v T) (a b : Fin n)
@@ -1260,7 +1176,6 @@ theorem R_support (S : Representation G ex v T) (a b : Fin n)
     have hc := (T.ordered_covers a b).mp ⟨hh.2.2.1,hh.2.2.2⟩
     exact False.elim (h hc)
   next => rfl
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem R_boundary (S : Representation G ex v T) (a : Fin n) (x : Fin 3) :
@@ -1272,7 +1187,6 @@ theorem R_boundary (S : Representation G ex v T) (a : Fin n) (x : Fin 3) :
     simp only [W,S.boundary y a hy x]
   rw [FiniteMass.fiber_const S.label _ (.inl a) _ hc]
   by_cases h : (T.slot a).2 x=true <;> simp [h,N]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem R_inner (S : Representation G ex v T) (x y : Fin 3) :
@@ -1281,26 +1195,21 @@ theorem R_inner (S : Representation G ex v T) (x y : Fin 3) :
   rw [R,FiniteMass.pair_right S.label (W G) (.inr x) (.inr y) (ex y) (fun a => S.singleton a y),
     FiniteMass.singleton S.label _ (.inr x) (ex x) (fun a => S.singleton a x)]
   simp only [W,S.exedge]
-
 noncomputable def half (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ)
     (F : (Fin n ⊕ Fin 3) → (Fin n ⊕ Fin 3) → ℤ) : ℤ :=
   (∑ k, E k*F (.inl (T.ends k).1) (.inl (T.ends k).2)) +
   (∑ a, ∑ x, if (T.slot a).2 x then N a*F (.inl a) (.inr x) else 0) +
   F (.inr 0) (.inr 1)+F (.inr 0) (.inr 2)
-
 noncomputable def edgeCount (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) : ℤ :=
   half T N E (fun _ _ => 1)
-
 noncomputable def regularDegree (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ)
     (a : Fin n) : ℤ := by
   classical
   exact (∑k, ((if (T.ends k).1=a then E k else 0)+(if (T.ends k).2=a then E k else 0))) +
     ∑x, if (T.slot a).2 x then N a else 0
-
 noncomputable def exceptionDegree (T : Table t n e) (N : Fin n → ℤ) (x : Fin 3) : ℤ := by
   classical
   exact (if x=0 then 2 else 1)+(∑a, if (T.slot a).2 x then N a else 0)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem statistic (S : Representation G ex v T)
@@ -1311,7 +1220,6 @@ theorem statistic (S : Representation G ex v T)
   rw [←FiniteMass.pair_push S.label (W G) F]
   exact CutMatrix.decompose T.ends T.ordered_inj (R S) F (N S) (fun a => (T.slot a).2)
     (R_sym S) fsym (R_support S) (R_boundary S) (R_inner S)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem vertex_total (S : Representation G ex v T) :
@@ -1323,7 +1231,6 @@ theorem vertex_total (S : Representation G ex v T) :
     FiniteMass.singleton S.label (fun _ => 1) _ (ex x) (fun a => S.singleton a x)
   simpa only [N,one,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one,
     Nat.cast_ofNat] using ht
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem core_row (S : Representation G ex v T) (a : Fin n) :
@@ -1340,7 +1247,6 @@ theorem core_row (S : Representation G ex v T) (a : Fin n) :
     simp [w,CutMatrix.orient,E,R_sym S (.inl (T.ends k).2) (.inl (T.ends k).1),add_comm]
   simp_rw [point] at h
   simpa [w] using h.symm
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem regular_degree (S : Representation G ex v T) (a : Fin n) :
@@ -1353,13 +1259,11 @@ theorem regular_degree (S : Representation G ex v T) (a : Fin n) :
   unfold regularDegree
   rw [←core_row S a]
   exact row
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem path_degree : ∀x : Fin 3,
+def path_degree : ∀x : Fin 3,
     (∑y : Fin 3,if x≠y∧(x=0∨y=0) then (1:ℤ) else 0)=if x=0 then 2 else 1 := by
   decide +kernel
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem exception_degree (S : Representation G ex v T) (x : Fin 3) :
@@ -1373,13 +1277,11 @@ theorem exception_degree (S : Representation G ex v T) (x : Fin 3) :
     exact path_degree x
   rw [hinner] at row
   simpa only [exceptionDegree,R_sym S (.inr x),R_boundary S,deg,add_comm] using row
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem cycle_exists (S : Representation G ex v T) (i : Fin 5) : 1 ≤ N S (T.cycle i) := by
   have h := FiniteMass.hit S.label (v i)
   simpa only [S.cycle_label,N] using h
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem degree_bound (S : Representation G ex v T) (C : ℤ) (h : ∀x, deg G x ≤ C) (a : Fin n) :
@@ -1388,21 +1290,17 @@ theorem degree_bound (S : Representation G ex v T) (C : ℤ) (h : ∀x, deg G x 
   calc
     _  ≤  FiniteMass.mass S.label (fun _ => C) (.inl a) := FiniteMass.mono _ _ _ h _
     _ = _ := FiniteMass.fiber_const _ _ _ _ (fun _ _ => rfl)
-
 end GraphMass
-
 -- GraphStars
 namespace GraphMass
 open Finset ThreeExceptions FiniteCutTemplate
 variable {V : Type*} [Fintype V] {n e : ℕ} {t : Fin 3 → Fin 5}
 variable {G : SimpleGraph V} {ex : Fin 3 → V} {v : Fin 5 → V} {T : Table t n e}
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem edge_near (T : Table t n e) (k : Fin e) :
     Near (T.slot (T.ends k).1).1 (T.slot (T.ends k).2).1 := by
   exact ((T.ordered_covers (T.ends k).1 (T.ends k).2).mpr ⟨(k,false),rfl⟩).1
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem cycle_star_left (S : Representation G ex v T) (k : Fin e) (i : Fin 5)
@@ -1427,7 +1325,6 @@ theorem cycle_star_left (S : Representation G ex v T) (k : Fin e) (i : Fin 5)
         split <;> norm_num)
   rw [FiniteMass.delta_left S.label (fun _ : V => 1) (v i) (.inl A) (.inl B)] at h
   simpa [S.cycle_label,←ha,A,B,N,E,R] using h
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem cycle_star_right (S : Representation G ex v T) (k : Fin e) (j : Fin 5)
@@ -1452,7 +1349,6 @@ theorem cycle_star_right (S : Representation G ex v T) (k : Fin e) (j : Fin 5)
         split <;> norm_num)
   rw [FiniteMass.delta_right S.label (fun _ : V => 1) (v j) (.inl A) (.inl B)] at h
   simpa [S.cycle_label,←hb,A,B,N,E,R] using h
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem cycle_star_both (S : Representation G ex v T) (k : Fin e) (i j : Fin 5)
@@ -1493,18 +1389,13 @@ theorem cycle_star_both (S : Representation G ex v T) (k : Fin e) (i j : Fin 5)
     FiniteMass.delta_left S.label (fun x : V => if x=v j then 1 else 0) (v i) (.inl A) (.inl B)] at h
   simp only [S.cycle_label,←ha,←hb,if_pos rfl,FiniteMass.delta] at h
   simpa [A,B,N,E,R,add_comm] using h
-
 end GraphMass
-
 -- Summary
-
 namespace CutSummary
 open Finset ThreeExceptions FiniteCutTemplate GraphMass
 variable {n e : ℕ} {t : Fin 3 → Fin 5}
-
 def properAway (T : Table t n e) (r : Fin 3) (c : Fin n ⊕ Fin 3 → Fin 5) : Prop :=
   ∀a b, Allowed t (embed T a) (embed T b) → a≠.inr r → b≠.inr r → c a≠c b
-
 noncomputable def cutWeight (b : Fin n ⊕ Fin 3 → Bool) (a a' : Fin n ⊕ Fin 3) : ℤ := by
   classical
   exact if b a=b a' then 1 else 0
@@ -1517,7 +1408,6 @@ noncomputable def rootCycle (T : Table t n e) (N : Fin n → ℤ) (E : Fin e →
   classical
   exact (∑a,if Near (T.slot a).1 i then regularDegree T N E a else 0)+
     ∑x,if i=t x then exceptionDegree T N x else 0
-
 structure Feasible (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) (cap upper : ℤ) : Prop where
   npos : ∀a, 0 ≤ N a
   epos : ∀k, 0 ≤ E k
@@ -1533,23 +1423,18 @@ structure Feasible (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) (ca
   repairs : ∀r c,properAway T r c → 130 ≤ edgeCount T N E+2*half T N E (errorWeight r c)
   root : ∀i,rootCycle T N E i ≤ edgeCount T N E-26
   obstruction : 134 ≤ edgeCount T N E+exceptionDegree T N 0+exceptionDegree T N 2
-
 end CutSummary
-
 -- FeasibleGraph
-
 namespace CutSummary
 open scoped Classical
 open Finset ThreeExceptions FiniteCutTemplate GraphMass
 variable {V : Type*} [Fintype V] {n e : ℕ} {t : Fin 3 → Fin 5}
 variable {G : SimpleGraph V} {ex : Fin 3 → V} {v : Fin 5 → V} {T : Table t n e}
-
 noncomputable def cycleMask (T : Table t n e) (i : Fin 5) (s : Fin n ⊕ Fin 3) : ℤ := by
   classical
   exact match s with
   | .inl a => if Near (T.slot a).1 i then 1 else 0
   | .inr x => if i=t x then 1 else 0
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem cycleMask_spec (S : Representation G ex v T) (i : Fin 5) (a : V) :
@@ -1564,7 +1449,6 @@ theorem cycleMask_spec (S : Representation G ex v T) (i : Fin 5) (a : V) :
     subst a
     rw [W_sym G (v i) (ex x)]
     simp only [cycleMask,W,S.single]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem root_identity (S : Representation G ex v T) (i : Fin 5) :
@@ -1578,7 +1462,6 @@ theorem root_identity (S : Representation G ex v T) (i : Fin 5) :
     exact (exception_degree S x).symm
   simp only [←regular_degree S,anchor,cycleMask,mul_ite,mul_one,mul_zero] at h
   simpa only [rootCycle,mul_comm] using h
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem feasible [DecidableEq V] (S : Representation G ex v T) (M cap upper : ℤ)
@@ -1639,16 +1522,11 @@ theorem feasible [DecidableEq V] (S : Representation G ex v T) (M cap upper : �
     exact root (v i)
   · rw [countEq,exception_degree S 0,exception_degree S 2]
     exact ob
-
 end CutSummary
-
 -- Canonical
-
 namespace CutCanonical
-
 def turn (s : Fin 10) (i : Fin 5) : Fin 5 :=
   if s.val<5 then Fin.ofNat 5 (i.val+s.val) else Fin.ofNat 5 (s.val+5-i.val)
-
 def pair (k : Fin 6) : Fin 5 × Fin 5 :=
   match k.val with
   | 0 => (1,1)
@@ -1657,35 +1535,30 @@ def pair (k : Fin 6) : Fin 5 × Fin 5 :=
   | 3 => (1,4)
   | 4 => (2,2)
   | _ => (2,3)
-
 def types (k : Fin 6) : Fin 3 → Fin 5 :=
   fun x => if x=0 then 0 else if x=1 then (pair k).1 else (pair k).2
-
 def swap (b : Bool) (x : Fin 3) : Fin 3 :=
   if b then (if x=0 then 0 else if x=1 then 2 else 1) else x
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem turn_injective : ∀ s : Fin 10, Function.Injective (turn s) := by decide +kernel
+def turn_injective : ∀ s : Fin 10, Function.Injective (turn s) := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem turn_cycle : ∀ (s : Fin 10) (i : Fin 5),
+def turn_cycle : ∀ (s : Fin 10) (i : Fin 5),
     turn s (i+1)=turn s i+1 ∨ turn s i=turn s (i+1)+1 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem swap_injective : ∀ b : Bool, Function.Injective (swap b) := by decide +kernel
+def swap_injective : ∀ b : Bool, Function.Injective (swap b) := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem swap_path : ∀ (b : Bool) (x y : Fin 3),
+def swap_path : ∀ (b : Bool) (x y : Fin 3),
     (swap b x≠swap b y ∧ (swap b x=0 ∨ swap b y=0)) ↔ (x≠y ∧ (x=0 ∨ y=0)) := by
   decide +kernel
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem classify : ∀ t : Fin 3 → Fin 5, t 0≠t 1 → t 0≠t 2 →
+def classify : ∀ t : Fin 3 → Fin 5, t 0≠t 1 → t 0≠t 2 →
     ∃ (s : Fin 10) (k : Fin 6) (b : Bool), ∀ x, turn s (types k x)=t (swap b x) := by
   decide +kernel
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem unique_reindex {X Y : Type*} (f : X → Y) (hf : Function.Bijective f) (P : Y → Prop) :
@@ -1701,21 +1574,17 @@ theorem unique_reindex {X Y : Type*} (f : X → Y) (hf : Function.Bijective f) (
     refine ⟨x,hy,?_⟩
     intro z hz
     exact hf.1 (hu (f z) hz)
-
 end CutCanonical
-
 -- Normalize
 namespace CutCanonical
 open ThreeExceptions
 variable {V : Type*}
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem swap_zero : ∀b,swap b 0=0 := by decide +kernel
+def swap_zero : ∀b,swap b 0=0 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem swap_nonzero : ∀b,swap b 2=1 ∨ swap b 2=2 := by decide +kernel
-
+def swap_nonzero : ∀b,swap b 2=1 ∨ swap b 2=2 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem change_frame (G : SimpleGraph V) (ex : Fin 3 → V) (v : Fin 5 → V)
@@ -1749,14 +1618,10 @@ theorem change_frame (G : SimpleGraph V) (ex : Fin 3 → V) (v : Fin 5 → V)
     exact (exedge _ _).trans (swap_path b x y)
   · intro a
     exact unique_reindex (turn s) bij (fun i => G.Adj a (v i))
-
 end CutCanonical
-
 -- DegreeCap
-
 namespace CutDegree
 open Finset
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 lemma tangent_seven (x : ℤ) : 15*x - 56  ≤  x*x := by
@@ -1767,7 +1632,6 @@ lemma tangent_seven (x : ℤ) : 15*x - 56  ≤  x*x := by
   · have a : 0  ≤  x-7 := by omega
     have b : 0  ≤  x-8 := by omega
     nlinarith [mul_nonneg a b]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 lemma tangent_ten (x : ℤ) : 21*x - 110  ≤  x*x := by
@@ -1778,8 +1642,6 @@ lemma tangent_ten (x : ℤ) : 21*x - 110  ≤  x*x := by
   · have a : 0  ≤  x-10 := by omega
     have b : 0  ≤  x-11 := by omega
     nlinarith [mul_nonneg a b]
-
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem maximum_eleven (D : Fin 25 → ℤ) (W : Fin 25 → Fin 25 → ℤ) (M : ℤ)
@@ -1825,15 +1687,10 @@ theorem maximum_eleven (D : Fin 25 → ℤ) (W : Fin 25 → Fin 25 → ℤ) (M :
   have big : 12  ≤  D i := by omega
   have square : 144  ≤  D i*D i := by nlinarith [sq_nonneg (D i-12)]
   linarith only [numeric, dense, big, square]
-
 end CutDegree
-
 -- CertificatesIntLookup
-
 namespace CertifiedLinear
 open Finset
-
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem contradiction {n m : ℕ} (A : Fin m → Fin n → ℤ) (b : Fin m → ℤ)
@@ -1852,10 +1709,7 @@ theorem contradiction {n m : ℕ} (A : Fin m → Fin n → ℤ) (b : Fin m → �
   have pos : 0  ≤  ∑ j, (∑ i, weight i * A i j) * v j :=
     sum_nonneg fun j _ => mul_nonneg (coeff_nonneg j) (v_nonneg j)
   exact (not_le_of_gt rhs_negative) (pos.trans bound)
-
 end CertifiedLinear
-
-
 namespace IndependentCutLP.C011
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
@@ -2662,20 +2516,212 @@ private def w (i : Fin 48) : ℤ :=
   | _ => 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_weights : ∀ i : Fin 48, 0  ≤  w i := by decide +kernel
+private def nonneg_weights : ∀ i : Fin 48, 0  ≤  w i := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_coeff : ∀ j : Fin 63, 0  ≤  ∑ i : Fin 48, w i * A i j := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc0 : 0 ≤ ∑ i : Fin 48, w i * A i 0 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc1 : 0 ≤ ∑ i : Fin 48, w i * A i 1 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc2 : 0 ≤ ∑ i : Fin 48, w i * A i 2 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc3 : 0 ≤ ∑ i : Fin 48, w i * A i 3 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc4 : 0 ≤ ∑ i : Fin 48, w i * A i 4 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc5 : 0 ≤ ∑ i : Fin 48, w i * A i 5 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc6 : 0 ≤ ∑ i : Fin 48, w i * A i 6 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc7 : 0 ≤ ∑ i : Fin 48, w i * A i 7 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc8 : 0 ≤ ∑ i : Fin 48, w i * A i 8 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc9 : 0 ≤ ∑ i : Fin 48, w i * A i 9 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc10 : 0 ≤ ∑ i : Fin 48, w i * A i 10 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc11 : 0 ≤ ∑ i : Fin 48, w i * A i 11 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc12 : 0 ≤ ∑ i : Fin 48, w i * A i 12 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc13 : 0 ≤ ∑ i : Fin 48, w i * A i 13 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc14 : 0 ≤ ∑ i : Fin 48, w i * A i 14 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc15 : 0 ≤ ∑ i : Fin 48, w i * A i 15 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc16 : 0 ≤ ∑ i : Fin 48, w i * A i 16 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc17 : 0 ≤ ∑ i : Fin 48, w i * A i 17 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc18 : 0 ≤ ∑ i : Fin 48, w i * A i 18 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc19 : 0 ≤ ∑ i : Fin 48, w i * A i 19 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc20 : 0 ≤ ∑ i : Fin 48, w i * A i 20 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc21 : 0 ≤ ∑ i : Fin 48, w i * A i 21 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc22 : 0 ≤ ∑ i : Fin 48, w i * A i 22 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc23 : 0 ≤ ∑ i : Fin 48, w i * A i 23 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc24 : 0 ≤ ∑ i : Fin 48, w i * A i 24 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc25 : 0 ≤ ∑ i : Fin 48, w i * A i 25 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc26 : 0 ≤ ∑ i : Fin 48, w i * A i 26 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc27 : 0 ≤ ∑ i : Fin 48, w i * A i 27 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc28 : 0 ≤ ∑ i : Fin 48, w i * A i 28 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc29 : 0 ≤ ∑ i : Fin 48, w i * A i 29 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc30 : 0 ≤ ∑ i : Fin 48, w i * A i 30 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc31 : 0 ≤ ∑ i : Fin 48, w i * A i 31 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc32 : 0 ≤ ∑ i : Fin 48, w i * A i 32 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc33 : 0 ≤ ∑ i : Fin 48, w i * A i 33 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc34 : 0 ≤ ∑ i : Fin 48, w i * A i 34 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc35 : 0 ≤ ∑ i : Fin 48, w i * A i 35 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc36 : 0 ≤ ∑ i : Fin 48, w i * A i 36 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc37 : 0 ≤ ∑ i : Fin 48, w i * A i 37 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc38 : 0 ≤ ∑ i : Fin 48, w i * A i 38 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc39 : 0 ≤ ∑ i : Fin 48, w i * A i 39 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc40 : 0 ≤ ∑ i : Fin 48, w i * A i 40 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc41 : 0 ≤ ∑ i : Fin 48, w i * A i 41 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc42 : 0 ≤ ∑ i : Fin 48, w i * A i 42 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc43 : 0 ≤ ∑ i : Fin 48, w i * A i 43 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc44 : 0 ≤ ∑ i : Fin 48, w i * A i 44 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc45 : 0 ≤ ∑ i : Fin 48, w i * A i 45 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc46 : 0 ≤ ∑ i : Fin 48, w i * A i 46 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc47 : 0 ≤ ∑ i : Fin 48, w i * A i 47 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc48 : 0 ≤ ∑ i : Fin 48, w i * A i 48 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc49 : 0 ≤ ∑ i : Fin 48, w i * A i 49 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc50 : 0 ≤ ∑ i : Fin 48, w i * A i 50 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc51 : 0 ≤ ∑ i : Fin 48, w i * A i 51 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc52 : 0 ≤ ∑ i : Fin 48, w i * A i 52 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc53 : 0 ≤ ∑ i : Fin 48, w i * A i 53 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc54 : 0 ≤ ∑ i : Fin 48, w i * A i 54 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc55 : 0 ≤ ∑ i : Fin 48, w i * A i 55 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc56 : 0 ≤ ∑ i : Fin 48, w i * A i 56 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc57 : 0 ≤ ∑ i : Fin 48, w i * A i 57 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc58 : 0 ≤ ∑ i : Fin 48, w i * A i 58 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc59 : 0 ≤ ∑ i : Fin 48, w i * A i 59 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc60 : 0 ≤ ∑ i : Fin 48, w i * A i 60 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc61 : 0 ≤ ∑ i : Fin 48, w i * A i 61 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc62 : 0 ≤ ∑ i : Fin 48, w i * A i 62 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem negative_rhs : (∑ i : Fin 48, w i * B i) < 0 := by decide +kernel
+private theorem nonneg_coeff : ∀ j : Fin 63, 0 ≤ ∑ i : Fin 48, w i * A i j := by
+  intro j
+  fin_cases j
+  · exact pc0
+  · exact pc1
+  · exact pc2
+  · exact pc3
+  · exact pc4
+  · exact pc5
+  · exact pc6
+  · exact pc7
+  · exact pc8
+  · exact pc9
+  · exact pc10
+  · exact pc11
+  · exact pc12
+  · exact pc13
+  · exact pc14
+  · exact pc15
+  · exact pc16
+  · exact pc17
+  · exact pc18
+  · exact pc19
+  · exact pc20
+  · exact pc21
+  · exact pc22
+  · exact pc23
+  · exact pc24
+  · exact pc25
+  · exact pc26
+  · exact pc27
+  · exact pc28
+  · exact pc29
+  · exact pc30
+  · exact pc31
+  · exact pc32
+  · exact pc33
+  · exact pc34
+  · exact pc35
+  · exact pc36
+  · exact pc37
+  · exact pc38
+  · exact pc39
+  · exact pc40
+  · exact pc41
+  · exact pc42
+  · exact pc43
+  · exact pc44
+  · exact pc45
+  · exact pc46
+  · exact pc47
+  · exact pc48
+  · exact pc49
+  · exact pc50
+  · exact pc51
+  · exact pc52
+  · exact pc53
+  · exact pc54
+  · exact pc55
+  · exact pc56
+  · exact pc57
+  · exact pc58
+  · exact pc59
+  · exact pc60
+  · exact pc61
+  · exact pc62
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 20000000 in
+private def negative_rhs : (∑ i : Fin 48, w i * B i) < 0 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem impossible (v : Fin 63 → ℤ) (positive : ∀ j, 0  ≤  v j)
     (valid : ∀ i : Fin 48, ∑ j, A i j * v j  ≤  B i) : False :=
   CertifiedLinear.contradiction A B w v valid nonneg_weights positive nonneg_coeff negative_rhs
 end IndependentCutLP.C011
-
 namespace IndependentCutLP.C012
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
@@ -3362,20 +3408,188 @@ private def w (i : Fin 47) : ℤ :=
   | _ => 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_weights : ∀ i : Fin 47, 0  ≤  w i := by decide +kernel
+private def nonneg_weights : ∀ i : Fin 47, 0  ≤  w i := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_coeff : ∀ j : Fin 55, 0  ≤  ∑ i : Fin 47, w i * A i j := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc0 : 0 ≤ ∑ i : Fin 47, w i * A i 0 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc1 : 0 ≤ ∑ i : Fin 47, w i * A i 1 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc2 : 0 ≤ ∑ i : Fin 47, w i * A i 2 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc3 : 0 ≤ ∑ i : Fin 47, w i * A i 3 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc4 : 0 ≤ ∑ i : Fin 47, w i * A i 4 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc5 : 0 ≤ ∑ i : Fin 47, w i * A i 5 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc6 : 0 ≤ ∑ i : Fin 47, w i * A i 6 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc7 : 0 ≤ ∑ i : Fin 47, w i * A i 7 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc8 : 0 ≤ ∑ i : Fin 47, w i * A i 8 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc9 : 0 ≤ ∑ i : Fin 47, w i * A i 9 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc10 : 0 ≤ ∑ i : Fin 47, w i * A i 10 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc11 : 0 ≤ ∑ i : Fin 47, w i * A i 11 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc12 : 0 ≤ ∑ i : Fin 47, w i * A i 12 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc13 : 0 ≤ ∑ i : Fin 47, w i * A i 13 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc14 : 0 ≤ ∑ i : Fin 47, w i * A i 14 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc15 : 0 ≤ ∑ i : Fin 47, w i * A i 15 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc16 : 0 ≤ ∑ i : Fin 47, w i * A i 16 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc17 : 0 ≤ ∑ i : Fin 47, w i * A i 17 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc18 : 0 ≤ ∑ i : Fin 47, w i * A i 18 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc19 : 0 ≤ ∑ i : Fin 47, w i * A i 19 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc20 : 0 ≤ ∑ i : Fin 47, w i * A i 20 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc21 : 0 ≤ ∑ i : Fin 47, w i * A i 21 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc22 : 0 ≤ ∑ i : Fin 47, w i * A i 22 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc23 : 0 ≤ ∑ i : Fin 47, w i * A i 23 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc24 : 0 ≤ ∑ i : Fin 47, w i * A i 24 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc25 : 0 ≤ ∑ i : Fin 47, w i * A i 25 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc26 : 0 ≤ ∑ i : Fin 47, w i * A i 26 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc27 : 0 ≤ ∑ i : Fin 47, w i * A i 27 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc28 : 0 ≤ ∑ i : Fin 47, w i * A i 28 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc29 : 0 ≤ ∑ i : Fin 47, w i * A i 29 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc30 : 0 ≤ ∑ i : Fin 47, w i * A i 30 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc31 : 0 ≤ ∑ i : Fin 47, w i * A i 31 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc32 : 0 ≤ ∑ i : Fin 47, w i * A i 32 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc33 : 0 ≤ ∑ i : Fin 47, w i * A i 33 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc34 : 0 ≤ ∑ i : Fin 47, w i * A i 34 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc35 : 0 ≤ ∑ i : Fin 47, w i * A i 35 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc36 : 0 ≤ ∑ i : Fin 47, w i * A i 36 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc37 : 0 ≤ ∑ i : Fin 47, w i * A i 37 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc38 : 0 ≤ ∑ i : Fin 47, w i * A i 38 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc39 : 0 ≤ ∑ i : Fin 47, w i * A i 39 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc40 : 0 ≤ ∑ i : Fin 47, w i * A i 40 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc41 : 0 ≤ ∑ i : Fin 47, w i * A i 41 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc42 : 0 ≤ ∑ i : Fin 47, w i * A i 42 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc43 : 0 ≤ ∑ i : Fin 47, w i * A i 43 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc44 : 0 ≤ ∑ i : Fin 47, w i * A i 44 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc45 : 0 ≤ ∑ i : Fin 47, w i * A i 45 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc46 : 0 ≤ ∑ i : Fin 47, w i * A i 46 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc47 : 0 ≤ ∑ i : Fin 47, w i * A i 47 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc48 : 0 ≤ ∑ i : Fin 47, w i * A i 48 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc49 : 0 ≤ ∑ i : Fin 47, w i * A i 49 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc50 : 0 ≤ ∑ i : Fin 47, w i * A i 50 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc51 : 0 ≤ ∑ i : Fin 47, w i * A i 51 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc52 : 0 ≤ ∑ i : Fin 47, w i * A i 52 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc53 : 0 ≤ ∑ i : Fin 47, w i * A i 53 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc54 : 0 ≤ ∑ i : Fin 47, w i * A i 54 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem negative_rhs : (∑ i : Fin 47, w i * B i) < 0 := by decide +kernel
+private theorem nonneg_coeff : ∀ j : Fin 55, 0 ≤ ∑ i : Fin 47, w i * A i j := by
+  intro j
+  fin_cases j
+  · exact pc0
+  · exact pc1
+  · exact pc2
+  · exact pc3
+  · exact pc4
+  · exact pc5
+  · exact pc6
+  · exact pc7
+  · exact pc8
+  · exact pc9
+  · exact pc10
+  · exact pc11
+  · exact pc12
+  · exact pc13
+  · exact pc14
+  · exact pc15
+  · exact pc16
+  · exact pc17
+  · exact pc18
+  · exact pc19
+  · exact pc20
+  · exact pc21
+  · exact pc22
+  · exact pc23
+  · exact pc24
+  · exact pc25
+  · exact pc26
+  · exact pc27
+  · exact pc28
+  · exact pc29
+  · exact pc30
+  · exact pc31
+  · exact pc32
+  · exact pc33
+  · exact pc34
+  · exact pc35
+  · exact pc36
+  · exact pc37
+  · exact pc38
+  · exact pc39
+  · exact pc40
+  · exact pc41
+  · exact pc42
+  · exact pc43
+  · exact pc44
+  · exact pc45
+  · exact pc46
+  · exact pc47
+  · exact pc48
+  · exact pc49
+  · exact pc50
+  · exact pc51
+  · exact pc52
+  · exact pc53
+  · exact pc54
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 20000000 in
+private def negative_rhs : (∑ i : Fin 47, w i * B i) < 0 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem impossible (v : Fin 55 → ℤ) (positive : ∀ j, 0  ≤  v j)
     (valid : ∀ i : Fin 47, ∑ j, A i j * v j  ≤  B i) : False :=
   CertifiedLinear.contradiction A B w v valid nonneg_weights positive nonneg_coeff negative_rhs
 end IndependentCutLP.C012
-
 namespace IndependentCutLP.C013
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
@@ -4124,20 +4338,194 @@ private def w (i : Fin 41) : ℤ :=
   | _ => 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_weights : ∀ i : Fin 41, 0  ≤  w i := by decide +kernel
+private def nonneg_weights : ∀ i : Fin 41, 0  ≤  w i := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_coeff : ∀ j : Fin 57, 0  ≤  ∑ i : Fin 41, w i * A i j := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc0 : 0 ≤ ∑ i : Fin 41, w i * A i 0 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc1 : 0 ≤ ∑ i : Fin 41, w i * A i 1 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc2 : 0 ≤ ∑ i : Fin 41, w i * A i 2 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc3 : 0 ≤ ∑ i : Fin 41, w i * A i 3 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc4 : 0 ≤ ∑ i : Fin 41, w i * A i 4 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc5 : 0 ≤ ∑ i : Fin 41, w i * A i 5 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc6 : 0 ≤ ∑ i : Fin 41, w i * A i 6 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc7 : 0 ≤ ∑ i : Fin 41, w i * A i 7 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc8 : 0 ≤ ∑ i : Fin 41, w i * A i 8 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc9 : 0 ≤ ∑ i : Fin 41, w i * A i 9 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc10 : 0 ≤ ∑ i : Fin 41, w i * A i 10 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc11 : 0 ≤ ∑ i : Fin 41, w i * A i 11 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc12 : 0 ≤ ∑ i : Fin 41, w i * A i 12 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc13 : 0 ≤ ∑ i : Fin 41, w i * A i 13 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc14 : 0 ≤ ∑ i : Fin 41, w i * A i 14 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc15 : 0 ≤ ∑ i : Fin 41, w i * A i 15 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc16 : 0 ≤ ∑ i : Fin 41, w i * A i 16 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc17 : 0 ≤ ∑ i : Fin 41, w i * A i 17 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc18 : 0 ≤ ∑ i : Fin 41, w i * A i 18 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc19 : 0 ≤ ∑ i : Fin 41, w i * A i 19 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc20 : 0 ≤ ∑ i : Fin 41, w i * A i 20 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc21 : 0 ≤ ∑ i : Fin 41, w i * A i 21 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc22 : 0 ≤ ∑ i : Fin 41, w i * A i 22 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc23 : 0 ≤ ∑ i : Fin 41, w i * A i 23 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc24 : 0 ≤ ∑ i : Fin 41, w i * A i 24 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc25 : 0 ≤ ∑ i : Fin 41, w i * A i 25 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc26 : 0 ≤ ∑ i : Fin 41, w i * A i 26 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc27 : 0 ≤ ∑ i : Fin 41, w i * A i 27 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc28 : 0 ≤ ∑ i : Fin 41, w i * A i 28 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc29 : 0 ≤ ∑ i : Fin 41, w i * A i 29 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc30 : 0 ≤ ∑ i : Fin 41, w i * A i 30 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc31 : 0 ≤ ∑ i : Fin 41, w i * A i 31 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc32 : 0 ≤ ∑ i : Fin 41, w i * A i 32 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc33 : 0 ≤ ∑ i : Fin 41, w i * A i 33 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc34 : 0 ≤ ∑ i : Fin 41, w i * A i 34 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc35 : 0 ≤ ∑ i : Fin 41, w i * A i 35 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc36 : 0 ≤ ∑ i : Fin 41, w i * A i 36 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc37 : 0 ≤ ∑ i : Fin 41, w i * A i 37 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc38 : 0 ≤ ∑ i : Fin 41, w i * A i 38 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc39 : 0 ≤ ∑ i : Fin 41, w i * A i 39 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc40 : 0 ≤ ∑ i : Fin 41, w i * A i 40 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc41 : 0 ≤ ∑ i : Fin 41, w i * A i 41 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc42 : 0 ≤ ∑ i : Fin 41, w i * A i 42 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc43 : 0 ≤ ∑ i : Fin 41, w i * A i 43 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc44 : 0 ≤ ∑ i : Fin 41, w i * A i 44 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc45 : 0 ≤ ∑ i : Fin 41, w i * A i 45 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc46 : 0 ≤ ∑ i : Fin 41, w i * A i 46 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc47 : 0 ≤ ∑ i : Fin 41, w i * A i 47 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc48 : 0 ≤ ∑ i : Fin 41, w i * A i 48 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc49 : 0 ≤ ∑ i : Fin 41, w i * A i 49 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc50 : 0 ≤ ∑ i : Fin 41, w i * A i 50 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc51 : 0 ≤ ∑ i : Fin 41, w i * A i 51 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc52 : 0 ≤ ∑ i : Fin 41, w i * A i 52 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc53 : 0 ≤ ∑ i : Fin 41, w i * A i 53 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc54 : 0 ≤ ∑ i : Fin 41, w i * A i 54 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc55 : 0 ≤ ∑ i : Fin 41, w i * A i 55 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc56 : 0 ≤ ∑ i : Fin 41, w i * A i 56 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem negative_rhs : (∑ i : Fin 41, w i * B i) < 0 := by decide +kernel
+private theorem nonneg_coeff : ∀ j : Fin 57, 0 ≤ ∑ i : Fin 41, w i * A i j := by
+  intro j
+  fin_cases j
+  · exact pc0
+  · exact pc1
+  · exact pc2
+  · exact pc3
+  · exact pc4
+  · exact pc5
+  · exact pc6
+  · exact pc7
+  · exact pc8
+  · exact pc9
+  · exact pc10
+  · exact pc11
+  · exact pc12
+  · exact pc13
+  · exact pc14
+  · exact pc15
+  · exact pc16
+  · exact pc17
+  · exact pc18
+  · exact pc19
+  · exact pc20
+  · exact pc21
+  · exact pc22
+  · exact pc23
+  · exact pc24
+  · exact pc25
+  · exact pc26
+  · exact pc27
+  · exact pc28
+  · exact pc29
+  · exact pc30
+  · exact pc31
+  · exact pc32
+  · exact pc33
+  · exact pc34
+  · exact pc35
+  · exact pc36
+  · exact pc37
+  · exact pc38
+  · exact pc39
+  · exact pc40
+  · exact pc41
+  · exact pc42
+  · exact pc43
+  · exact pc44
+  · exact pc45
+  · exact pc46
+  · exact pc47
+  · exact pc48
+  · exact pc49
+  · exact pc50
+  · exact pc51
+  · exact pc52
+  · exact pc53
+  · exact pc54
+  · exact pc55
+  · exact pc56
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 20000000 in
+private def negative_rhs : (∑ i : Fin 41, w i * B i) < 0 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem impossible (v : Fin 57 → ℤ) (positive : ∀ j, 0  ≤  v j)
     (valid : ∀ i : Fin 41, ∑ j, A i j * v j  ≤  B i) : False :=
   CertifiedLinear.contradiction A B w v valid nonneg_weights positive nonneg_coeff negative_rhs
 end IndependentCutLP.C013
-
 namespace IndependentCutLP.C014
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
@@ -4986,20 +5374,203 @@ private def w (i : Fin 48) : ℤ :=
   | _ => 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_weights : ∀ i : Fin 48, 0  ≤  w i := by decide +kernel
+private def nonneg_weights : ∀ i : Fin 48, 0  ≤  w i := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_coeff : ∀ j : Fin 60, 0  ≤  ∑ i : Fin 48, w i * A i j := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc0 : 0 ≤ ∑ i : Fin 48, w i * A i 0 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc1 : 0 ≤ ∑ i : Fin 48, w i * A i 1 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc2 : 0 ≤ ∑ i : Fin 48, w i * A i 2 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc3 : 0 ≤ ∑ i : Fin 48, w i * A i 3 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc4 : 0 ≤ ∑ i : Fin 48, w i * A i 4 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc5 : 0 ≤ ∑ i : Fin 48, w i * A i 5 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc6 : 0 ≤ ∑ i : Fin 48, w i * A i 6 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc7 : 0 ≤ ∑ i : Fin 48, w i * A i 7 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc8 : 0 ≤ ∑ i : Fin 48, w i * A i 8 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc9 : 0 ≤ ∑ i : Fin 48, w i * A i 9 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc10 : 0 ≤ ∑ i : Fin 48, w i * A i 10 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc11 : 0 ≤ ∑ i : Fin 48, w i * A i 11 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc12 : 0 ≤ ∑ i : Fin 48, w i * A i 12 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc13 : 0 ≤ ∑ i : Fin 48, w i * A i 13 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc14 : 0 ≤ ∑ i : Fin 48, w i * A i 14 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc15 : 0 ≤ ∑ i : Fin 48, w i * A i 15 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc16 : 0 ≤ ∑ i : Fin 48, w i * A i 16 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc17 : 0 ≤ ∑ i : Fin 48, w i * A i 17 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc18 : 0 ≤ ∑ i : Fin 48, w i * A i 18 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc19 : 0 ≤ ∑ i : Fin 48, w i * A i 19 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc20 : 0 ≤ ∑ i : Fin 48, w i * A i 20 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc21 : 0 ≤ ∑ i : Fin 48, w i * A i 21 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc22 : 0 ≤ ∑ i : Fin 48, w i * A i 22 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc23 : 0 ≤ ∑ i : Fin 48, w i * A i 23 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc24 : 0 ≤ ∑ i : Fin 48, w i * A i 24 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc25 : 0 ≤ ∑ i : Fin 48, w i * A i 25 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc26 : 0 ≤ ∑ i : Fin 48, w i * A i 26 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc27 : 0 ≤ ∑ i : Fin 48, w i * A i 27 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc28 : 0 ≤ ∑ i : Fin 48, w i * A i 28 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc29 : 0 ≤ ∑ i : Fin 48, w i * A i 29 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc30 : 0 ≤ ∑ i : Fin 48, w i * A i 30 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc31 : 0 ≤ ∑ i : Fin 48, w i * A i 31 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc32 : 0 ≤ ∑ i : Fin 48, w i * A i 32 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc33 : 0 ≤ ∑ i : Fin 48, w i * A i 33 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc34 : 0 ≤ ∑ i : Fin 48, w i * A i 34 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc35 : 0 ≤ ∑ i : Fin 48, w i * A i 35 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc36 : 0 ≤ ∑ i : Fin 48, w i * A i 36 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc37 : 0 ≤ ∑ i : Fin 48, w i * A i 37 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc38 : 0 ≤ ∑ i : Fin 48, w i * A i 38 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc39 : 0 ≤ ∑ i : Fin 48, w i * A i 39 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc40 : 0 ≤ ∑ i : Fin 48, w i * A i 40 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc41 : 0 ≤ ∑ i : Fin 48, w i * A i 41 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc42 : 0 ≤ ∑ i : Fin 48, w i * A i 42 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc43 : 0 ≤ ∑ i : Fin 48, w i * A i 43 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc44 : 0 ≤ ∑ i : Fin 48, w i * A i 44 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc45 : 0 ≤ ∑ i : Fin 48, w i * A i 45 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc46 : 0 ≤ ∑ i : Fin 48, w i * A i 46 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc47 : 0 ≤ ∑ i : Fin 48, w i * A i 47 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc48 : 0 ≤ ∑ i : Fin 48, w i * A i 48 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc49 : 0 ≤ ∑ i : Fin 48, w i * A i 49 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc50 : 0 ≤ ∑ i : Fin 48, w i * A i 50 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc51 : 0 ≤ ∑ i : Fin 48, w i * A i 51 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc52 : 0 ≤ ∑ i : Fin 48, w i * A i 52 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc53 : 0 ≤ ∑ i : Fin 48, w i * A i 53 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc54 : 0 ≤ ∑ i : Fin 48, w i * A i 54 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc55 : 0 ≤ ∑ i : Fin 48, w i * A i 55 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc56 : 0 ≤ ∑ i : Fin 48, w i * A i 56 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc57 : 0 ≤ ∑ i : Fin 48, w i * A i 57 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc58 : 0 ≤ ∑ i : Fin 48, w i * A i 58 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc59 : 0 ≤ ∑ i : Fin 48, w i * A i 59 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem negative_rhs : (∑ i : Fin 48, w i * B i) < 0 := by decide +kernel
+private theorem nonneg_coeff : ∀ j : Fin 60, 0 ≤ ∑ i : Fin 48, w i * A i j := by
+  intro j
+  fin_cases j
+  · exact pc0
+  · exact pc1
+  · exact pc2
+  · exact pc3
+  · exact pc4
+  · exact pc5
+  · exact pc6
+  · exact pc7
+  · exact pc8
+  · exact pc9
+  · exact pc10
+  · exact pc11
+  · exact pc12
+  · exact pc13
+  · exact pc14
+  · exact pc15
+  · exact pc16
+  · exact pc17
+  · exact pc18
+  · exact pc19
+  · exact pc20
+  · exact pc21
+  · exact pc22
+  · exact pc23
+  · exact pc24
+  · exact pc25
+  · exact pc26
+  · exact pc27
+  · exact pc28
+  · exact pc29
+  · exact pc30
+  · exact pc31
+  · exact pc32
+  · exact pc33
+  · exact pc34
+  · exact pc35
+  · exact pc36
+  · exact pc37
+  · exact pc38
+  · exact pc39
+  · exact pc40
+  · exact pc41
+  · exact pc42
+  · exact pc43
+  · exact pc44
+  · exact pc45
+  · exact pc46
+  · exact pc47
+  · exact pc48
+  · exact pc49
+  · exact pc50
+  · exact pc51
+  · exact pc52
+  · exact pc53
+  · exact pc54
+  · exact pc55
+  · exact pc56
+  · exact pc57
+  · exact pc58
+  · exact pc59
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 20000000 in
+private def negative_rhs : (∑ i : Fin 48, w i * B i) < 0 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem impossible (v : Fin 60 → ℤ) (positive : ∀ j, 0  ≤  v j)
     (valid : ∀ i : Fin 48, ∑ j, A i j * v j  ≤  B i) : False :=
   CertifiedLinear.contradiction A B w v valid nonneg_weights positive nonneg_coeff negative_rhs
 end IndependentCutLP.C014
-
 namespace IndependentCutLP.C022low
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
@@ -5878,20 +6449,194 @@ private def w (i : Fin 53) : ℤ :=
   | _ => 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_weights : ∀ i : Fin 53, 0  ≤  w i := by decide +kernel
+private def nonneg_weights : ∀ i : Fin 53, 0  ≤  w i := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_coeff : ∀ j : Fin 57, 0  ≤  ∑ i : Fin 53, w i * A i j := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc0 : 0 ≤ ∑ i : Fin 53, w i * A i 0 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc1 : 0 ≤ ∑ i : Fin 53, w i * A i 1 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc2 : 0 ≤ ∑ i : Fin 53, w i * A i 2 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc3 : 0 ≤ ∑ i : Fin 53, w i * A i 3 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc4 : 0 ≤ ∑ i : Fin 53, w i * A i 4 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc5 : 0 ≤ ∑ i : Fin 53, w i * A i 5 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc6 : 0 ≤ ∑ i : Fin 53, w i * A i 6 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc7 : 0 ≤ ∑ i : Fin 53, w i * A i 7 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc8 : 0 ≤ ∑ i : Fin 53, w i * A i 8 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc9 : 0 ≤ ∑ i : Fin 53, w i * A i 9 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc10 : 0 ≤ ∑ i : Fin 53, w i * A i 10 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc11 : 0 ≤ ∑ i : Fin 53, w i * A i 11 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc12 : 0 ≤ ∑ i : Fin 53, w i * A i 12 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc13 : 0 ≤ ∑ i : Fin 53, w i * A i 13 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc14 : 0 ≤ ∑ i : Fin 53, w i * A i 14 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc15 : 0 ≤ ∑ i : Fin 53, w i * A i 15 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc16 : 0 ≤ ∑ i : Fin 53, w i * A i 16 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc17 : 0 ≤ ∑ i : Fin 53, w i * A i 17 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc18 : 0 ≤ ∑ i : Fin 53, w i * A i 18 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc19 : 0 ≤ ∑ i : Fin 53, w i * A i 19 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc20 : 0 ≤ ∑ i : Fin 53, w i * A i 20 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc21 : 0 ≤ ∑ i : Fin 53, w i * A i 21 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc22 : 0 ≤ ∑ i : Fin 53, w i * A i 22 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc23 : 0 ≤ ∑ i : Fin 53, w i * A i 23 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc24 : 0 ≤ ∑ i : Fin 53, w i * A i 24 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc25 : 0 ≤ ∑ i : Fin 53, w i * A i 25 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc26 : 0 ≤ ∑ i : Fin 53, w i * A i 26 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc27 : 0 ≤ ∑ i : Fin 53, w i * A i 27 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc28 : 0 ≤ ∑ i : Fin 53, w i * A i 28 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc29 : 0 ≤ ∑ i : Fin 53, w i * A i 29 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc30 : 0 ≤ ∑ i : Fin 53, w i * A i 30 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc31 : 0 ≤ ∑ i : Fin 53, w i * A i 31 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc32 : 0 ≤ ∑ i : Fin 53, w i * A i 32 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc33 : 0 ≤ ∑ i : Fin 53, w i * A i 33 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc34 : 0 ≤ ∑ i : Fin 53, w i * A i 34 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc35 : 0 ≤ ∑ i : Fin 53, w i * A i 35 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc36 : 0 ≤ ∑ i : Fin 53, w i * A i 36 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc37 : 0 ≤ ∑ i : Fin 53, w i * A i 37 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc38 : 0 ≤ ∑ i : Fin 53, w i * A i 38 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc39 : 0 ≤ ∑ i : Fin 53, w i * A i 39 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc40 : 0 ≤ ∑ i : Fin 53, w i * A i 40 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc41 : 0 ≤ ∑ i : Fin 53, w i * A i 41 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc42 : 0 ≤ ∑ i : Fin 53, w i * A i 42 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc43 : 0 ≤ ∑ i : Fin 53, w i * A i 43 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc44 : 0 ≤ ∑ i : Fin 53, w i * A i 44 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc45 : 0 ≤ ∑ i : Fin 53, w i * A i 45 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc46 : 0 ≤ ∑ i : Fin 53, w i * A i 46 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc47 : 0 ≤ ∑ i : Fin 53, w i * A i 47 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc48 : 0 ≤ ∑ i : Fin 53, w i * A i 48 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc49 : 0 ≤ ∑ i : Fin 53, w i * A i 49 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc50 : 0 ≤ ∑ i : Fin 53, w i * A i 50 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc51 : 0 ≤ ∑ i : Fin 53, w i * A i 51 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc52 : 0 ≤ ∑ i : Fin 53, w i * A i 52 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc53 : 0 ≤ ∑ i : Fin 53, w i * A i 53 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc54 : 0 ≤ ∑ i : Fin 53, w i * A i 54 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc55 : 0 ≤ ∑ i : Fin 53, w i * A i 55 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc56 : 0 ≤ ∑ i : Fin 53, w i * A i 56 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem negative_rhs : (∑ i : Fin 53, w i * B i) < 0 := by decide +kernel
+private theorem nonneg_coeff : ∀ j : Fin 57, 0 ≤ ∑ i : Fin 53, w i * A i j := by
+  intro j
+  fin_cases j
+  · exact pc0
+  · exact pc1
+  · exact pc2
+  · exact pc3
+  · exact pc4
+  · exact pc5
+  · exact pc6
+  · exact pc7
+  · exact pc8
+  · exact pc9
+  · exact pc10
+  · exact pc11
+  · exact pc12
+  · exact pc13
+  · exact pc14
+  · exact pc15
+  · exact pc16
+  · exact pc17
+  · exact pc18
+  · exact pc19
+  · exact pc20
+  · exact pc21
+  · exact pc22
+  · exact pc23
+  · exact pc24
+  · exact pc25
+  · exact pc26
+  · exact pc27
+  · exact pc28
+  · exact pc29
+  · exact pc30
+  · exact pc31
+  · exact pc32
+  · exact pc33
+  · exact pc34
+  · exact pc35
+  · exact pc36
+  · exact pc37
+  · exact pc38
+  · exact pc39
+  · exact pc40
+  · exact pc41
+  · exact pc42
+  · exact pc43
+  · exact pc44
+  · exact pc45
+  · exact pc46
+  · exact pc47
+  · exact pc48
+  · exact pc49
+  · exact pc50
+  · exact pc51
+  · exact pc52
+  · exact pc53
+  · exact pc54
+  · exact pc55
+  · exact pc56
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 20000000 in
+private def negative_rhs : (∑ i : Fin 53, w i * B i) < 0 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem impossible (v : Fin 57 → ℤ) (positive : ∀ j, 0  ≤  v j)
     (valid : ∀ i : Fin 53, ∑ j, A i j * v j  ≤  B i) : False :=
   CertifiedLinear.contradiction A B w v valid nonneg_weights positive nonneg_coeff negative_rhs
 end IndependentCutLP.C022low
-
 namespace IndependentCutLP.C022high
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
@@ -6644,20 +7389,194 @@ private def w (i : Fin 53) : ℤ :=
   | _ => 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_weights : ∀ i : Fin 53, 0  ≤  w i := by decide +kernel
+private def nonneg_weights : ∀ i : Fin 53, 0  ≤  w i := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_coeff : ∀ j : Fin 57, 0  ≤  ∑ i : Fin 53, w i * A i j := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc0 : 0 ≤ ∑ i : Fin 53, w i * A i 0 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc1 : 0 ≤ ∑ i : Fin 53, w i * A i 1 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc2 : 0 ≤ ∑ i : Fin 53, w i * A i 2 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc3 : 0 ≤ ∑ i : Fin 53, w i * A i 3 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc4 : 0 ≤ ∑ i : Fin 53, w i * A i 4 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc5 : 0 ≤ ∑ i : Fin 53, w i * A i 5 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc6 : 0 ≤ ∑ i : Fin 53, w i * A i 6 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc7 : 0 ≤ ∑ i : Fin 53, w i * A i 7 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc8 : 0 ≤ ∑ i : Fin 53, w i * A i 8 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc9 : 0 ≤ ∑ i : Fin 53, w i * A i 9 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc10 : 0 ≤ ∑ i : Fin 53, w i * A i 10 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc11 : 0 ≤ ∑ i : Fin 53, w i * A i 11 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc12 : 0 ≤ ∑ i : Fin 53, w i * A i 12 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc13 : 0 ≤ ∑ i : Fin 53, w i * A i 13 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc14 : 0 ≤ ∑ i : Fin 53, w i * A i 14 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc15 : 0 ≤ ∑ i : Fin 53, w i * A i 15 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc16 : 0 ≤ ∑ i : Fin 53, w i * A i 16 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc17 : 0 ≤ ∑ i : Fin 53, w i * A i 17 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc18 : 0 ≤ ∑ i : Fin 53, w i * A i 18 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc19 : 0 ≤ ∑ i : Fin 53, w i * A i 19 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc20 : 0 ≤ ∑ i : Fin 53, w i * A i 20 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc21 : 0 ≤ ∑ i : Fin 53, w i * A i 21 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc22 : 0 ≤ ∑ i : Fin 53, w i * A i 22 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc23 : 0 ≤ ∑ i : Fin 53, w i * A i 23 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc24 : 0 ≤ ∑ i : Fin 53, w i * A i 24 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc25 : 0 ≤ ∑ i : Fin 53, w i * A i 25 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc26 : 0 ≤ ∑ i : Fin 53, w i * A i 26 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc27 : 0 ≤ ∑ i : Fin 53, w i * A i 27 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc28 : 0 ≤ ∑ i : Fin 53, w i * A i 28 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc29 : 0 ≤ ∑ i : Fin 53, w i * A i 29 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc30 : 0 ≤ ∑ i : Fin 53, w i * A i 30 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc31 : 0 ≤ ∑ i : Fin 53, w i * A i 31 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc32 : 0 ≤ ∑ i : Fin 53, w i * A i 32 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc33 : 0 ≤ ∑ i : Fin 53, w i * A i 33 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc34 : 0 ≤ ∑ i : Fin 53, w i * A i 34 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc35 : 0 ≤ ∑ i : Fin 53, w i * A i 35 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc36 : 0 ≤ ∑ i : Fin 53, w i * A i 36 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc37 : 0 ≤ ∑ i : Fin 53, w i * A i 37 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc38 : 0 ≤ ∑ i : Fin 53, w i * A i 38 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc39 : 0 ≤ ∑ i : Fin 53, w i * A i 39 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc40 : 0 ≤ ∑ i : Fin 53, w i * A i 40 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc41 : 0 ≤ ∑ i : Fin 53, w i * A i 41 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc42 : 0 ≤ ∑ i : Fin 53, w i * A i 42 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc43 : 0 ≤ ∑ i : Fin 53, w i * A i 43 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc44 : 0 ≤ ∑ i : Fin 53, w i * A i 44 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc45 : 0 ≤ ∑ i : Fin 53, w i * A i 45 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc46 : 0 ≤ ∑ i : Fin 53, w i * A i 46 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc47 : 0 ≤ ∑ i : Fin 53, w i * A i 47 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc48 : 0 ≤ ∑ i : Fin 53, w i * A i 48 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc49 : 0 ≤ ∑ i : Fin 53, w i * A i 49 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc50 : 0 ≤ ∑ i : Fin 53, w i * A i 50 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc51 : 0 ≤ ∑ i : Fin 53, w i * A i 51 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc52 : 0 ≤ ∑ i : Fin 53, w i * A i 52 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc53 : 0 ≤ ∑ i : Fin 53, w i * A i 53 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc54 : 0 ≤ ∑ i : Fin 53, w i * A i 54 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc55 : 0 ≤ ∑ i : Fin 53, w i * A i 55 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc56 : 0 ≤ ∑ i : Fin 53, w i * A i 56 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem negative_rhs : (∑ i : Fin 53, w i * B i) < 0 := by decide +kernel
+private theorem nonneg_coeff : ∀ j : Fin 57, 0 ≤ ∑ i : Fin 53, w i * A i j := by
+  intro j
+  fin_cases j
+  · exact pc0
+  · exact pc1
+  · exact pc2
+  · exact pc3
+  · exact pc4
+  · exact pc5
+  · exact pc6
+  · exact pc7
+  · exact pc8
+  · exact pc9
+  · exact pc10
+  · exact pc11
+  · exact pc12
+  · exact pc13
+  · exact pc14
+  · exact pc15
+  · exact pc16
+  · exact pc17
+  · exact pc18
+  · exact pc19
+  · exact pc20
+  · exact pc21
+  · exact pc22
+  · exact pc23
+  · exact pc24
+  · exact pc25
+  · exact pc26
+  · exact pc27
+  · exact pc28
+  · exact pc29
+  · exact pc30
+  · exact pc31
+  · exact pc32
+  · exact pc33
+  · exact pc34
+  · exact pc35
+  · exact pc36
+  · exact pc37
+  · exact pc38
+  · exact pc39
+  · exact pc40
+  · exact pc41
+  · exact pc42
+  · exact pc43
+  · exact pc44
+  · exact pc45
+  · exact pc46
+  · exact pc47
+  · exact pc48
+  · exact pc49
+  · exact pc50
+  · exact pc51
+  · exact pc52
+  · exact pc53
+  · exact pc54
+  · exact pc55
+  · exact pc56
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 20000000 in
+private def negative_rhs : (∑ i : Fin 53, w i * B i) < 0 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem impossible (v : Fin 57 → ℤ) (positive : ∀ j, 0  ≤  v j)
     (valid : ∀ i : Fin 53, ∑ j, A i j * v j  ≤  B i) : False :=
   CertifiedLinear.contradiction A B w v valid nonneg_weights positive nonneg_coeff negative_rhs
 end IndependentCutLP.C022high
-
 namespace IndependentCutLP.C023
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
@@ -7160,62 +8079,210 @@ private def w (i : Fin 42) : ℤ :=
   | _ => 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_weights : ∀ i : Fin 42, 0  ≤  w i := by decide +kernel
+private def nonneg_weights : ∀ i : Fin 42, 0  ≤  w i := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem nonneg_coeff : ∀ j : Fin 51, 0  ≤  ∑ i : Fin 42, w i * A i j := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc0 : 0 ≤ ∑ i : Fin 42, w i * A i 0 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc1 : 0 ≤ ∑ i : Fin 42, w i * A i 1 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc2 : 0 ≤ ∑ i : Fin 42, w i * A i 2 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc3 : 0 ≤ ∑ i : Fin 42, w i * A i 3 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc4 : 0 ≤ ∑ i : Fin 42, w i * A i 4 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc5 : 0 ≤ ∑ i : Fin 42, w i * A i 5 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc6 : 0 ≤ ∑ i : Fin 42, w i * A i 6 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc7 : 0 ≤ ∑ i : Fin 42, w i * A i 7 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc8 : 0 ≤ ∑ i : Fin 42, w i * A i 8 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc9 : 0 ≤ ∑ i : Fin 42, w i * A i 9 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc10 : 0 ≤ ∑ i : Fin 42, w i * A i 10 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc11 : 0 ≤ ∑ i : Fin 42, w i * A i 11 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc12 : 0 ≤ ∑ i : Fin 42, w i * A i 12 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc13 : 0 ≤ ∑ i : Fin 42, w i * A i 13 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc14 : 0 ≤ ∑ i : Fin 42, w i * A i 14 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc15 : 0 ≤ ∑ i : Fin 42, w i * A i 15 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc16 : 0 ≤ ∑ i : Fin 42, w i * A i 16 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc17 : 0 ≤ ∑ i : Fin 42, w i * A i 17 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc18 : 0 ≤ ∑ i : Fin 42, w i * A i 18 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc19 : 0 ≤ ∑ i : Fin 42, w i * A i 19 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc20 : 0 ≤ ∑ i : Fin 42, w i * A i 20 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc21 : 0 ≤ ∑ i : Fin 42, w i * A i 21 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc22 : 0 ≤ ∑ i : Fin 42, w i * A i 22 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc23 : 0 ≤ ∑ i : Fin 42, w i * A i 23 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc24 : 0 ≤ ∑ i : Fin 42, w i * A i 24 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc25 : 0 ≤ ∑ i : Fin 42, w i * A i 25 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc26 : 0 ≤ ∑ i : Fin 42, w i * A i 26 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc27 : 0 ≤ ∑ i : Fin 42, w i * A i 27 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc28 : 0 ≤ ∑ i : Fin 42, w i * A i 28 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc29 : 0 ≤ ∑ i : Fin 42, w i * A i 29 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc30 : 0 ≤ ∑ i : Fin 42, w i * A i 30 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc31 : 0 ≤ ∑ i : Fin 42, w i * A i 31 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc32 : 0 ≤ ∑ i : Fin 42, w i * A i 32 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc33 : 0 ≤ ∑ i : Fin 42, w i * A i 33 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc34 : 0 ≤ ∑ i : Fin 42, w i * A i 34 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc35 : 0 ≤ ∑ i : Fin 42, w i * A i 35 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc36 : 0 ≤ ∑ i : Fin 42, w i * A i 36 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc37 : 0 ≤ ∑ i : Fin 42, w i * A i 37 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc38 : 0 ≤ ∑ i : Fin 42, w i * A i 38 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc39 : 0 ≤ ∑ i : Fin 42, w i * A i 39 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc40 : 0 ≤ ∑ i : Fin 42, w i * A i 40 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc41 : 0 ≤ ∑ i : Fin 42, w i * A i 41 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc42 : 0 ≤ ∑ i : Fin 42, w i * A i 42 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc43 : 0 ≤ ∑ i : Fin 42, w i * A i 43 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc44 : 0 ≤ ∑ i : Fin 42, w i * A i 44 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc45 : 0 ≤ ∑ i : Fin 42, w i * A i 45 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc46 : 0 ≤ ∑ i : Fin 42, w i * A i 46 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc47 : 0 ≤ ∑ i : Fin 42, w i * A i 47 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc48 : 0 ≤ ∑ i : Fin 42, w i * A i 48 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc49 : 0 ≤ ∑ i : Fin 42, w i * A i 49 := by decide +kernel
+set_option maxRecDepth 4000 in
+private def pc50 : 0 ≤ ∑ i : Fin 42, w i * A i 50 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-private theorem negative_rhs : (∑ i : Fin 42, w i * B i) < 0 := by decide +kernel
+private theorem nonneg_coeff : ∀ j : Fin 51, 0 ≤ ∑ i : Fin 42, w i * A i j := by
+  intro j
+  fin_cases j
+  · exact pc0
+  · exact pc1
+  · exact pc2
+  · exact pc3
+  · exact pc4
+  · exact pc5
+  · exact pc6
+  · exact pc7
+  · exact pc8
+  · exact pc9
+  · exact pc10
+  · exact pc11
+  · exact pc12
+  · exact pc13
+  · exact pc14
+  · exact pc15
+  · exact pc16
+  · exact pc17
+  · exact pc18
+  · exact pc19
+  · exact pc20
+  · exact pc21
+  · exact pc22
+  · exact pc23
+  · exact pc24
+  · exact pc25
+  · exact pc26
+  · exact pc27
+  · exact pc28
+  · exact pc29
+  · exact pc30
+  · exact pc31
+  · exact pc32
+  · exact pc33
+  · exact pc34
+  · exact pc35
+  · exact pc36
+  · exact pc37
+  · exact pc38
+  · exact pc39
+  · exact pc40
+  · exact pc41
+  · exact pc42
+  · exact pc43
+  · exact pc44
+  · exact pc45
+  · exact pc46
+  · exact pc47
+  · exact pc48
+  · exact pc49
+  · exact pc50
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 20000000 in
+private def negative_rhs : (∑ i : Fin 42, w i * B i) < 0 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem impossible (v : Fin 51 → ℤ) (positive : ∀ j, 0  ≤  v j)
     (valid : ∀ i : Fin 42, ∑ j, A i j * v j  ≤  B i) : False :=
   CertifiedLinear.contradiction A B w v valid nonneg_weights positive nonneg_coeff negative_rhs
 end IndependentCutLP.C023
-
 -- DecideAllowed
-
 namespace ThreeExceptions
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 instance allowedDecidable (t : Fin 3 → Fin 5) (a b : Slot) : Decidable (Allowed t a b) := by
   cases a <;> cases b <;> unfold Allowed <;> infer_instance
 end ThreeExceptions
-
 -- Affine
-
 namespace CertifiedAffine
 open Finset
-
 inductive Form (n : ℕ) where
   | c : ℤ → Form n
   | var : Fin n → Form n
   | plus : Form n → Form n → Form n
   | scale : ℤ → Form n → Form n
   | fsum : (m : ℕ) → (Fin m → Form n) → Form n
-
 def Form.eval {n : ℕ} (v : Fin n → ℤ) : Form n → ℤ
   | .c z => z
   | .var j => v j
   | .plus a b => a.eval v+b.eval v
   | .scale z a => z*a.eval v
   | .fsum _ f => ∑i,(f i).eval v
-
 def Form.constant {n : ℕ} : Form n → ℤ
   | .c z => z
   | .var _ => 0
   | .plus a b => a.constant+b.constant
   | .scale z a => z*a.constant
   | .fsum _ f => ∑i,(f i).constant
-
 def Form.coeff {n : ℕ} : Form n → Fin n → ℤ
   | .c _,_ => 0
   | .var i,j => if i=j then 1 else 0
   | .plus a b,j => a.coeff j+b.coeff j
   | .scale z a,j => z*a.coeff j
   | .fsum _ f,j => ∑i,(f i).coeff j
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem Form.sound {n : ℕ} (t : Form n) (v : Fin n → ℤ) :
@@ -7236,7 +8303,6 @@ theorem Form.sound {n : ℕ} (t : Form n) (v : Fin n → ℤ) :
     congr 1
     simp_rw [sum_mul]
     exact sum_comm
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem of_eval_le {n : ℕ} (t : Form n) (A : Fin n → ℤ) (B r : ℤ) (v : Fin n → ℤ)
@@ -7245,15 +8311,11 @@ theorem of_eval_le {n : ℕ} (t : Form n) (A : Fin n → ℤ) (B r : ℤ) (v : F
   rw [t.sound] at h
   simp_rw [coefficient] at h
   omega
-
 end CertifiedAffine
-
 -- AffineModel
-
 namespace AffineCut
 open Finset CertifiedAffine ThreeExceptions FiniteCutTemplate GraphMass CutSummary
 variable {n e : ℕ} {t : Fin 3 → Fin 5}
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_plus {q : ℕ} (v : Fin q → ℤ) (a b : Form q) :
@@ -7262,13 +8324,10 @@ set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_scale {q : ℕ} (v : Fin q → ℤ) (z : ℤ) (a : Form q) :
     (Form.scale z a).eval v=z*a.eval v := rfl
-
 def flat (N : Fin n → ℤ) (E : Fin e → ℤ) (j : Fin (n+e)) : ℤ :=
   Fin.addCases (motive:=fun _ => ℤ) N E j
-
 def nv (a : Fin n) : Form (n+e) := .var (Fin.castAdd e a)
 def ev (k : Fin e) : Form (n+e) := .var (Fin.natAdd n k)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_nv (N : Fin n → ℤ) (E : Fin e → ℤ) (a : Fin n) :
@@ -7277,22 +8336,18 @@ set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_ev (N : Fin n → ℤ) (E : Fin e → ℤ) (k : Fin e) :
     (ev (n:=n) k).eval (flat N E)=E k := by simp [ev,Form.eval,flat]
-
 def verticesForm : Form (n+e) := .fsum n (fun a => nv a)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_vertices (N : Fin n → ℤ) (E : Fin e → ℤ) :
     (verticesForm (n:=n) (e:=e)).eval (flat N E)=∑a,N a := by
   simp only [verticesForm,Form.eval,eval_nv]
-
 def halfForm (T : Table t n e) (F : (Fin n ⊕ Fin 3) → (Fin n ⊕ Fin 3) → ℤ) : Form (n+e) :=
   .plus (.plus
     (.fsum e (fun k => .scale (F (.inl (T.ends k).1) (.inl (T.ends k).2)) (ev k)))
     (.fsum n (fun a => .fsum 3 (fun x => if (T.slot a).2 x then
       .scale (F (.inl a) (.inr x)) (nv a) else .c 0))))
     (.c (F (.inr 0) (.inr 1)+F (.inr 0) (.inr 2)))
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_half (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) (F) :
@@ -7301,54 +8356,44 @@ theorem eval_half (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) (F) 
   simp only [halfForm,Form.eval,apply_ite,eval_nv,eval_ev,half]
   simp_rw [mul_comm]
   ring
-
 def mForm (T : Table t n e) : Form (n+e) := halfForm T (fun _ _ => 1)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_m (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) :
     (mForm T).eval (flat N E)=edgeCount T N E := eval_half T N E _
-
 def degreeForm (T : Table t n e) (a : Fin n) : Form (n+e) :=
   .plus (.fsum e (fun k => .plus
     (if (T.ends k).1=a then ev k else .c 0)
     (if (T.ends k).2=a then ev k else .c 0)))
     (.fsum 3 (fun x => if (T.slot a).2 x then nv a else .c 0))
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_degree (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) (a : Fin n) :
     (degreeForm T a).eval (flat N E)=regularDegree T N E a := by
   classical
   simp only [degreeForm,Form.eval,apply_ite,eval_nv,eval_ev,regularDegree]
-
 def exceptionForm (T : Table t n e) (x : Fin 3) : Form (n+e) :=
   .plus (.c (if x=0 then 2 else 1))
     (.fsum n (fun a => if (T.slot a).2 x then nv a else .c 0))
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_exception (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) (x : Fin 3) :
     (exceptionForm T x).eval (flat N E)=exceptionDegree T N x := by
   classical
   simp only [exceptionForm,Form.eval,apply_ite,eval_nv,exceptionDegree]
-
 def rootForm (T : Table t n e) (i : Fin 5) : Form (n+e) :=
   .plus (.fsum n (fun a => if Near (T.slot a).1 i then degreeForm T a else .c 0))
     (.fsum 3 (fun x => if i=t x then exceptionForm T x else .c 0))
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_root (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) (i : Fin 5) :
     (rootForm T i).eval (flat N E)=rootCycle T N E i := by
   classical
   simp only [rootForm,Form.eval,apply_ite,eval_degree,eval_exception,rootCycle]
-
 def cutF (b : Fin n ⊕ Fin 3 → Bool) (a a' : Fin n ⊕ Fin 3) : ℤ :=
   if b a=b a' then 1 else 0
-
 def errorF (r : Fin 3) (c : Fin n ⊕ Fin 3 → Fin 5) (a b : Fin n ⊕ Fin 3) : ℤ :=
   if a≠.inr r ∧ b≠.inr r ∧ ¬Near (c a) (c b) then 1 else 0
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem cutF_eq (b : Fin n ⊕ Fin 3 → Bool) : cutF b=cutWeight b := by
@@ -7359,10 +8404,8 @@ set_option maxHeartbeats 20000000 in
 theorem errorF_eq (r : Fin 3) (c : Fin n ⊕ Fin 3 → Fin 5) : errorF r c=errorWeight r c := by
   funext a b
   by_cases h : a≠.inr r ∧ b≠.inr r ∧ ¬Near (c a) (c b) <;> simp [errorF,errorWeight,h]
-
 def cutForm (T : Table t n e) (b : Fin n ⊕ Fin 3 → Bool) : Form (n+e) := halfForm T (cutF b)
 def errorForm (T : Table t n e) (r : Fin 3) (c : Fin n ⊕ Fin 3 → Fin 5) : Form (n+e) := halfForm T (errorF r c)
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem eval_cut (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) (b : Fin n ⊕ Fin 3 → Bool) :
@@ -7373,377 +8416,374 @@ set_option maxHeartbeats 20000000 in
 theorem eval_error (T : Table t n e) (N : Fin n → ℤ) (E : Fin e → ℤ) (r : Fin 3) (c : Fin n ⊕ Fin 3 → Fin 5) :
     (errorForm T r c).eval (flat N E)=half T N E (errorWeight r c) := by
   simpa only [errorForm,errorF_eq] using eval_half T N E (errorF r c)
-
 end AffineCut
-
 -- CaseFast011
-
 namespace FastCutCase.C011
 open Finset ThreeExceptions FiniteCutTemplate GraphMass CutSummary CertifiedAffine AffineCut
 abbrev T := NativeCutTemplate.C011.table
 def row_0 : Form 63 := (verticesForm (n:=17) (e:=46))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C011.A 0 j := by decide +kernel
+def coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C011.A 0 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C011.B 0 := by decide +kernel
+def const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C011.B 0 := by decide +kernel
 def row_1 : Form 63 := (mForm T)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C011.A 1 j := by decide +kernel
+def coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C011.A 1 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C011.B 1 := by decide +kernel
+def const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C011.B 1 := by decide +kernel
 def row_2 : Form 63 := (.scale (-1) (nv (n:=17) (e:=46) (T.cycle 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C011.A 2 j := by decide +kernel
+def coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C011.A 2 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C011.B 2 := by decide +kernel
+def const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C011.B 2 := by decide +kernel
 def row_3 : Form 63 := (.scale (-1) (nv (n:=17) (e:=46) (T.cycle 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C011.A 3 j := by decide +kernel
+def coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C011.A 3 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_3 : (-1:ℤ)-row_3.constant=IndependentCutLP.C011.B 3 := by decide +kernel
+def const_3 : (-1:ℤ)-row_3.constant=IndependentCutLP.C011.B 3 := by decide +kernel
 def row_4 : Form 63 := (.scale (-1) (nv (n:=17) (e:=46) (T.cycle 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C011.A 4 j := by decide +kernel
+def coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C011.A 4 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_4 : (-1:ℤ)-row_4.constant=IndependentCutLP.C011.B 4 := by decide +kernel
+def const_4 : (-1:ℤ)-row_4.constant=IndependentCutLP.C011.B 4 := by decide +kernel
 def row_5 : Form 63 := (.plus (degreeForm T 0) (.scale (-12) (nv (n:=17) (e:=46) 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C011.A 5 j := by decide +kernel
+def coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C011.A 5 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C011.B 5 := by decide +kernel
+def const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C011.B 5 := by decide +kernel
 def row_6 : Form 63 := (.plus (degreeForm T 1) (.scale (-12) (nv (n:=17) (e:=46) 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C011.A 6 j := by decide +kernel
+def coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C011.A 6 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C011.B 6 := by decide +kernel
+def const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C011.B 6 := by decide +kernel
 def row_7 : Form 63 := (.plus (degreeForm T 2) (.scale (-12) (nv (n:=17) (e:=46) 2)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C011.A 7 j := by decide +kernel
+def coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C011.A 7 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C011.B 7 := by decide +kernel
+def const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C011.B 7 := by decide +kernel
 def row_8 : Form 63 := (.plus (degreeForm T 3) (.scale (-12) (nv (n:=17) (e:=46) 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C011.A 8 j := by decide +kernel
+def coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C011.A 8 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C011.B 8 := by decide +kernel
+def const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C011.B 8 := by decide +kernel
 def row_9 : Form 63 := (.plus (degreeForm T 4) (.scale (-12) (nv (n:=17) (e:=46) 4)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C011.A 9 j := by decide +kernel
+def coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C011.A 9 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C011.B 9 := by decide +kernel
+def const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C011.B 9 := by decide +kernel
 def row_10 : Form 63 := (.plus (degreeForm T 5) (.scale (-12) (nv (n:=17) (e:=46) 5)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C011.A 10 j := by decide +kernel
+def coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C011.A 10 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C011.B 10 := by decide +kernel
+def const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C011.B 10 := by decide +kernel
 def row_11 : Form 63 := (.plus (degreeForm T 6) (.scale (-12) (nv (n:=17) (e:=46) 6)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C011.A 11 j := by decide +kernel
+def coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C011.A 11 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C011.B 11 := by decide +kernel
+def const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C011.B 11 := by decide +kernel
 def row_12 : Form 63 := (.plus (degreeForm T 8) (.scale (-12) (nv (n:=17) (e:=46) 8)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C011.A 12 j := by decide +kernel
+def coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C011.A 12 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C011.B 12 := by decide +kernel
+def const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C011.B 12 := by decide +kernel
 def row_13 : Form 63 := (.plus (degreeForm T 10) (.scale (-12) (nv (n:=17) (e:=46) 10)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C011.A 13 j := by decide +kernel
+def coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C011.A 13 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C011.B 13 := by decide +kernel
+def const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C011.B 13 := by decide +kernel
 def row_14 : Form 63 := (.plus (degreeForm T 11) (.scale (-12) (nv (n:=17) (e:=46) 11)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C011.A 14 j := by decide +kernel
+def coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C011.A 14 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C011.B 14 := by decide +kernel
+def const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C011.B 14 := by decide +kernel
 def row_15 : Form 63 := (.plus (degreeForm T 13) (.scale (-12) (nv (n:=17) (e:=46) 13)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C011.A 15 j := by decide +kernel
+def coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C011.A 15 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C011.B 15 := by decide +kernel
+def const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C011.B 15 := by decide +kernel
 def row_16 : Form 63 := (.plus (degreeForm T 14) (.scale (-12) (nv (n:=17) (e:=46) 14)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C011.A 16 j := by decide +kernel
+def coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C011.A 16 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_16 : (0:ℤ)-row_16.constant=IndependentCutLP.C011.B 16 := by decide +kernel
+def const_16 : (0:ℤ)-row_16.constant=IndependentCutLP.C011.B 16 := by decide +kernel
 def row_17 : Form 63 := (.plus (degreeForm T 15) (.scale (-12) (nv (n:=17) (e:=46) 15)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C011.A 17 j := by decide +kernel
+def coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C011.A 17 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_17 : (0:ℤ)-row_17.constant=IndependentCutLP.C011.B 17 := by decide +kernel
+def const_17 : (0:ℤ)-row_17.constant=IndependentCutLP.C011.B 17 := by decide +kernel
 def row_18 : Form 63 := (.plus (rootForm T 1) (.scale (-1) (mForm T)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C011.A 18 j := by decide +kernel
+def coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C011.A 18 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_18 : (-26:ℤ)-row_18.constant=IndependentCutLP.C011.B 18 := by decide +kernel
+def const_18 : (-26:ℤ)-row_18.constant=IndependentCutLP.C011.B 18 := by decide +kernel
 def colors_19 : Fin 17 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 0 else if x=1 then 2 else 2)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_19 : properAway T 0 colors_19 := by unfold properAway; decide +kernel
+def proper_19 : properAway T 0 colors_19 := by unfold properAway; decide +kernel
 def row_19 : Form 63 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 0 colors_19))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C011.A 19 j := by decide +kernel
+def coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C011.A 19 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_19 : (-130:ℤ)-row_19.constant=IndependentCutLP.C011.B 19 := by decide +kernel
+def const_19 : (-130:ℤ)-row_19.constant=IndependentCutLP.C011.B 19 := by decide +kernel
 def colors_20 : Fin 17 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 4 else if x=1 then 0 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_20 : properAway T 1 colors_20 := by unfold properAway; decide +kernel
+def proper_20 : properAway T 1 colors_20 := by unfold properAway; decide +kernel
 def row_20 : Form 63 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 1 colors_20))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C011.A 20 j := by decide +kernel
+def coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C011.A 20 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_20 : (-130:ℤ)-row_20.constant=IndependentCutLP.C011.B 20 := by decide +kernel
+def const_20 : (-130:ℤ)-row_20.constant=IndependentCutLP.C011.B 20 := by decide +kernel
 def colors_21 : Fin 17 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 4 else if x=1 then 0 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_21 : properAway T 2 colors_21 := by unfold properAway; decide +kernel
+def proper_21 : properAway T 2 colors_21 := by unfold properAway; decide +kernel
 def row_21 : Form 63 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 2 colors_21))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C011.A 21 j := by decide +kernel
+def coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C011.A 21 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_21 : (-130:ℤ)-row_21.constant=IndependentCutLP.C011.B 21 := by decide +kernel
+def const_21 : (-130:ℤ)-row_21.constant=IndependentCutLP.C011.B 21 := by decide +kernel
 def row_22 : Form 63 := (.plus (.plus (nv (n:=17) (e:=46) (T.ends 16).1) (nv (n:=17) (e:=46) (T.ends 16).2)) (.scale (-1) (ev (n:=17) (e:=46) 16)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C011.A 22 j := by decide +kernel
+def coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C011.A 22 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_22 : (1:ℤ)-row_22.constant=IndependentCutLP.C011.B 22 := by decide +kernel
+def const_22 : (1:ℤ)-row_22.constant=IndependentCutLP.C011.B 22 := by decide +kernel
 def row_23 : Form 63 := (.plus (nv (n:=17) (e:=46) (T.ends 19).1) (.scale (-1) (ev (n:=17) (e:=46) 19)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C011.A 23 j := by decide +kernel
+def coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C011.A 23 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C011.B 23 := by decide +kernel
+def const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C011.B 23 := by decide +kernel
 def row_24 : Form 63 := (.plus (nv (n:=17) (e:=46) (T.ends 21).1) (.scale (-1) (ev (n:=17) (e:=46) 21)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C011.A 24 j := by decide +kernel
+def coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C011.A 24 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_24 : (0:ℤ)-row_24.constant=IndependentCutLP.C011.B 24 := by decide +kernel
+def const_24 : (0:ℤ)-row_24.constant=IndependentCutLP.C011.B 24 := by decide +kernel
 def row_25 : Form 63 := (.plus (nv (n:=17) (e:=46) (T.ends 23).1) (.scale (-1) (ev (n:=17) (e:=46) 23)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C011.A 25 j := by decide +kernel
+def coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C011.A 25 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_25 : (0:ℤ)-row_25.constant=IndependentCutLP.C011.B 25 := by decide +kernel
+def const_25 : (0:ℤ)-row_25.constant=IndependentCutLP.C011.B 25 := by decide +kernel
 def row_26 : Form 63 := (.plus (.plus (nv (n:=17) (e:=46) (T.ends 27).1) (nv (n:=17) (e:=46) (T.ends 27).2)) (.scale (-1) (ev (n:=17) (e:=46) 27)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C011.A 26 j := by decide +kernel
+def coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C011.A 26 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_26 : (1:ℤ)-row_26.constant=IndependentCutLP.C011.B 26 := by decide +kernel
+def const_26 : (1:ℤ)-row_26.constant=IndependentCutLP.C011.B 26 := by decide +kernel
 def row_27 : Form 63 := (.plus (nv (n:=17) (e:=46) (T.ends 28).2) (.scale (-1) (ev (n:=17) (e:=46) 28)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C011.A 27 j := by decide +kernel
+def coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C011.A 27 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_27 : (0:ℤ)-row_27.constant=IndependentCutLP.C011.B 27 := by decide +kernel
+def const_27 : (0:ℤ)-row_27.constant=IndependentCutLP.C011.B 27 := by decide +kernel
 def row_28 : Form 63 := (.plus (nv (n:=17) (e:=46) (T.ends 29).2) (.scale (-1) (ev (n:=17) (e:=46) 29)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C011.A 28 j := by decide +kernel
+def coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C011.A 28 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_28 : (0:ℤ)-row_28.constant=IndependentCutLP.C011.B 28 := by decide +kernel
+def const_28 : (0:ℤ)-row_28.constant=IndependentCutLP.C011.B 28 := by decide +kernel
 def row_29 : Form 63 := (.plus (nv (n:=17) (e:=46) (T.ends 30).2) (.scale (-1) (ev (n:=17) (e:=46) 30)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C011.A 29 j := by decide +kernel
+def coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C011.A 29 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_29 : (0:ℤ)-row_29.constant=IndependentCutLP.C011.B 29 := by decide +kernel
+def const_29 : (0:ℤ)-row_29.constant=IndependentCutLP.C011.B 29 := by decide +kernel
 def row_30 : Form 63 := (.plus (nv (n:=17) (e:=46) (T.ends 34).1) (.scale (-1) (ev (n:=17) (e:=46) 34)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C011.A 30 j := by decide +kernel
+def coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C011.A 30 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_30 : (0:ℤ)-row_30.constant=IndependentCutLP.C011.B 30 := by decide +kernel
+def const_30 : (0:ℤ)-row_30.constant=IndependentCutLP.C011.B 30 := by decide +kernel
 def row_31 : Form 63 := (.plus (nv (n:=17) (e:=46) (T.ends 39).1) (.scale (-1) (ev (n:=17) (e:=46) 39)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C011.A 31 j := by decide +kernel
+def coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C011.A 31 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_31 : (0:ℤ)-row_31.constant=IndependentCutLP.C011.B 31 := by decide +kernel
+def const_31 : (0:ℤ)-row_31.constant=IndependentCutLP.C011.B 31 := by decide +kernel
 def row_32 : Form 63 := (.plus (nv (n:=17) (e:=46) (T.ends 43).1) (.scale (-1) (ev (n:=17) (e:=46) 43)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C011.A 32 j := by decide +kernel
+def coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C011.A 32 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_32 : (0:ℤ)-row_32.constant=IndependentCutLP.C011.B 32 := by decide +kernel
+def const_32 : (0:ℤ)-row_32.constant=IndependentCutLP.C011.B 32 := by decide +kernel
 def bits_33 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (1040576 : ℕ).testBit a.val) (fun x => (1040576 : ℕ).testBit (17+x.val))
 def row_33 : Form 63 := (.scale (-1) (cutForm T bits_33))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C011.A 33 j := by decide +kernel
+def coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C011.A 33 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_33 : (-26:ℤ)-row_33.constant=IndependentCutLP.C011.B 33 := by decide +kernel
+def const_33 : (-26:ℤ)-row_33.constant=IndependentCutLP.C011.B 33 := by decide +kernel
 def bits_34 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (139068 : ℕ).testBit a.val) (fun x => (139068 : ℕ).testBit (17+x.val))
 def row_34 : Form 63 := (.scale (-1) (cutForm T bits_34))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C011.A 34 j := by decide +kernel
+def coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C011.A 34 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C011.B 34 := by decide +kernel
+def const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C011.B 34 := by decide +kernel
 def bits_35 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (909504 : ℕ).testBit a.val) (fun x => (909504 : ℕ).testBit (17+x.val))
 def row_35 : Form 63 := (.scale (-1) (cutForm T bits_35))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C011.A 35 j := by decide +kernel
+def coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C011.A 35 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C011.B 35 := by decide +kernel
+def const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C011.B 35 := by decide +kernel
 def bits_36 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (254204 : ℕ).testBit a.val) (fun x => (254204 : ℕ).testBit (17+x.val))
 def row_36 : Form 63 := (.scale (-1) (cutForm T bits_36))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C011.A 36 j := by decide +kernel
+def coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C011.A 36 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C011.B 36 := by decide +kernel
+def const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C011.B 36 := by decide +kernel
 def bits_37 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (204604 : ℕ).testBit a.val) (fun x => (204604 : ℕ).testBit (17+x.val))
 def row_37 : Form 63 := (.scale (-1) (cutForm T bits_37))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C011.A 37 j := by decide +kernel
+def coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C011.A 37 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C011.B 37 := by decide +kernel
+def const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C011.B 37 := by decide +kernel
 def bits_38 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (258364 : ℕ).testBit a.val) (fun x => (258364 : ℕ).testBit (17+x.val))
 def row_38 : Form 63 := (.scale (-1) (cutForm T bits_38))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C011.A 38 j := by decide +kernel
+def coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C011.A 38 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C011.B 38 := by decide +kernel
+def const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C011.B 38 := by decide +kernel
 def bits_39 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (844596 : ℕ).testBit a.val) (fun x => (844596 : ℕ).testBit (17+x.val))
 def row_39 : Form 63 := (.scale (-1) (cutForm T bits_39))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C011.A 39 j := by decide +kernel
+def coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C011.A 39 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C011.B 39 := by decide +kernel
+def const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C011.B 39 := by decide +kernel
 def bits_40 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (259132 : ℕ).testBit a.val) (fun x => (259132 : ℕ).testBit (17+x.val))
 def row_40 : Form 63 := (.scale (-1) (cutForm T bits_40))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C011.A 40 j := by decide +kernel
+def coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C011.A 40 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C011.B 40 := by decide +kernel
+def const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C011.B 40 := by decide +kernel
 def bits_41 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (254076 : ℕ).testBit a.val) (fun x => (254076 : ℕ).testBit (17+x.val))
 def row_41 : Form 63 := (.scale (-1) (cutForm T bits_41))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C011.A 41 j := by decide +kernel
+def coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C011.A 41 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C011.B 41 := by decide +kernel
+def const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C011.B 41 := by decide +kernel
 def bits_42 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (253756 : ℕ).testBit a.val) (fun x => (253756 : ℕ).testBit (17+x.val))
 def row_42 : Form 63 := (.scale (-1) (cutForm T bits_42))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_42 : ∀j,row_42.coeff j=IndependentCutLP.C011.A 42 j := by decide +kernel
+def coeff_42 : ∀j,row_42.coeff j=IndependentCutLP.C011.A 42 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_42 : (-26:ℤ)-row_42.constant=IndependentCutLP.C011.B 42 := by decide +kernel
+def const_42 : (-26:ℤ)-row_42.constant=IndependentCutLP.C011.B 42 := by decide +kernel
 def bits_43 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (260156 : ℕ).testBit a.val) (fun x => (260156 : ℕ).testBit (17+x.val))
 def row_43 : Form 63 := (.scale (-1) (cutForm T bits_43))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_43 : ∀j,row_43.coeff j=IndependentCutLP.C011.A 43 j := by decide +kernel
+def coeff_43 : ∀j,row_43.coeff j=IndependentCutLP.C011.A 43 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_43 : (-26:ℤ)-row_43.constant=IndependentCutLP.C011.B 43 := by decide +kernel
+def const_43 : (-26:ℤ)-row_43.constant=IndependentCutLP.C011.B 43 := by decide +kernel
 def bits_44 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (437036 : ℕ).testBit a.val) (fun x => (437036 : ℕ).testBit (17+x.val))
 def row_44 : Form 63 := (.scale (-1) (cutForm T bits_44))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_44 : ∀j,row_44.coeff j=IndependentCutLP.C011.A 44 j := by decide +kernel
+def coeff_44 : ∀j,row_44.coeff j=IndependentCutLP.C011.A 44 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_44 : (-26:ℤ)-row_44.constant=IndependentCutLP.C011.B 44 := by decide +kernel
+def const_44 : (-26:ℤ)-row_44.constant=IndependentCutLP.C011.B 44 := by decide +kernel
 def bits_45 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (929596 : ℕ).testBit a.val) (fun x => (929596 : ℕ).testBit (17+x.val))
 def row_45 : Form 63 := (.scale (-1) (cutForm T bits_45))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_45 : ∀j,row_45.coeff j=IndependentCutLP.C011.A 45 j := by decide +kernel
+def coeff_45 : ∀j,row_45.coeff j=IndependentCutLP.C011.A 45 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_45 : (-26:ℤ)-row_45.constant=IndependentCutLP.C011.B 45 := by decide +kernel
+def const_45 : (-26:ℤ)-row_45.constant=IndependentCutLP.C011.B 45 := by decide +kernel
 def bits_46 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (437052 : ℕ).testBit a.val) (fun x => (437052 : ℕ).testBit (17+x.val))
 def row_46 : Form 63 := (.scale (-1) (cutForm T bits_46))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_46 : ∀j,row_46.coeff j=IndependentCutLP.C011.A 46 j := by decide +kernel
+def coeff_46 : ∀j,row_46.coeff j=IndependentCutLP.C011.A 46 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_46 : (-26:ℤ)-row_46.constant=IndependentCutLP.C011.B 46 := by decide +kernel
+def const_46 : (-26:ℤ)-row_46.constant=IndependentCutLP.C011.B 46 := by decide +kernel
 def bits_47 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (681788 : ℕ).testBit a.val) (fun x => (681788 : ℕ).testBit (17+x.val))
 def row_47 : Form 63 := (.scale (-1) (cutForm T bits_47))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_47 : ∀j,row_47.coeff j=IndependentCutLP.C011.A 47 j := by decide +kernel
+def coeff_47 : ∀j,row_47.coeff j=IndependentCutLP.C011.A 47 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_47 : (-26:ℤ)-row_47.constant=IndependentCutLP.C011.B 47 := by decide +kernel
+def const_47 : (-26:ℤ)-row_47.constant=IndependentCutLP.C011.B 47 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem valid_0 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
@@ -7922,7 +8962,7 @@ theorem valid_21 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_22 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_22 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 22 j*flat N E j) ≤ IndependentCutLP.C011.B 22 := by
   apply of_eval_le row_22 _ _ (1:ℤ) (flat N E) coeff_22 const_22
   have h := S.cycle_both 16 3 2 (by decide +kernel) (by decide +kernel)
@@ -7930,7 +8970,7 @@ theorem valid_22 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_23 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_23 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 23 j*flat N E j) ≤ IndependentCutLP.C011.B 23 := by
   apply of_eval_le row_23 _ _ (0:ℤ) (flat N E) coeff_23 const_23
   have h := S.cycle_right 19 2 (by decide +kernel)
@@ -7938,7 +8978,7 @@ theorem valid_23 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_24 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_24 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 24 j*flat N E j) ≤ IndependentCutLP.C011.B 24 := by
   apply of_eval_le row_24 _ _ (0:ℤ) (flat N E) coeff_24 const_24
   have h := S.cycle_right 21 2 (by decide +kernel)
@@ -7946,7 +8986,7 @@ theorem valid_24 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_25 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_25 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 25 j*flat N E j) ≤ IndependentCutLP.C011.B 25 := by
   apply of_eval_le row_25 _ _ (0:ℤ) (flat N E) coeff_25 const_25
   have h := S.cycle_right 23 2 (by decide +kernel)
@@ -7954,7 +8994,7 @@ theorem valid_25 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_26 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_26 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 26 j*flat N E j) ≤ IndependentCutLP.C011.B 26 := by
   apply of_eval_le row_26 _ _ (1:ℤ) (flat N E) coeff_26 const_26
   have h := S.cycle_both 27 4 3 (by decide +kernel) (by decide +kernel)
@@ -7962,7 +9002,7 @@ theorem valid_26 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_27 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_27 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 27 j*flat N E j) ≤ IndependentCutLP.C011.B 27 := by
   apply of_eval_le row_27 _ _ (0:ℤ) (flat N E) coeff_27 const_27
   have h := S.cycle_left 28 4 (by decide +kernel)
@@ -7970,7 +9010,7 @@ theorem valid_27 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_28 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_28 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 28 j*flat N E j) ≤ IndependentCutLP.C011.B 28 := by
   apply of_eval_le row_28 _ _ (0:ℤ) (flat N E) coeff_28 const_28
   have h := S.cycle_left 29 4 (by decide +kernel)
@@ -7978,7 +9018,7 @@ theorem valid_28 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_29 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_29 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 29 j*flat N E j) ≤ IndependentCutLP.C011.B 29 := by
   apply of_eval_le row_29 _ _ (0:ℤ) (flat N E) coeff_29 const_29
   have h := S.cycle_left 30 4 (by decide +kernel)
@@ -7986,7 +9026,7 @@ theorem valid_29 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_30 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_30 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 30 j*flat N E j) ≤ IndependentCutLP.C011.B 30 := by
   apply of_eval_le row_30 _ _ (0:ℤ) (flat N E) coeff_30 const_30
   have h := S.cycle_right 34 3 (by decide +kernel)
@@ -7994,7 +9034,7 @@ theorem valid_30 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_31 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_31 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 31 j*flat N E j) ≤ IndependentCutLP.C011.B 31 := by
   apply of_eval_le row_31 _ _ (0:ℤ) (flat N E) coeff_31 const_31
   have h := S.cycle_right 39 3 (by decide +kernel)
@@ -8002,7 +9042,7 @@ theorem valid_31 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_32 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
+def valid_32 (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C011.A 32 j*flat N E j) ≤ IndependentCutLP.C011.B 32 := by
   apply of_eval_le row_32 _ _ (0:ℤ) (flat N E) coeff_32 const_32
   have h := S.cycle_right 43 0 (by decide +kernel)
@@ -8187,368 +9227,366 @@ theorem impossible (N : Fin 17 → ℤ) (E : Fin 46 → ℤ) (S : Feasible T N E
     · exact valid_46 N E S
     · exact valid_47 N E S
 end FastCutCase.C011
-
 -- CaseFast012
-
 namespace FastCutCase.C012
 open Finset ThreeExceptions FiniteCutTemplate GraphMass CutSummary CertifiedAffine AffineCut
 abbrev T := NativeCutTemplate.C012.table
 def row_0 : Form 55 := (verticesForm (n:=15) (e:=40))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C012.A 0 j := by decide +kernel
+def coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C012.A 0 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C012.B 0 := by decide +kernel
+def const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C012.B 0 := by decide +kernel
 def row_1 : Form 55 := (mForm T)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C012.A 1 j := by decide +kernel
+def coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C012.A 1 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C012.B 1 := by decide +kernel
+def const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C012.B 1 := by decide +kernel
 def row_2 : Form 55 := (.scale (-1) (nv (n:=15) (e:=40) (T.cycle 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C012.A 2 j := by decide +kernel
+def coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C012.A 2 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C012.B 2 := by decide +kernel
+def const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C012.B 2 := by decide +kernel
 def row_3 : Form 55 := (.scale (-1) (nv (n:=15) (e:=40) (T.cycle 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C012.A 3 j := by decide +kernel
+def coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C012.A 3 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_3 : (-1:ℤ)-row_3.constant=IndependentCutLP.C012.B 3 := by decide +kernel
+def const_3 : (-1:ℤ)-row_3.constant=IndependentCutLP.C012.B 3 := by decide +kernel
 def row_4 : Form 55 := (.scale (-1) (nv (n:=15) (e:=40) (T.cycle 2)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C012.A 4 j := by decide +kernel
+def coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C012.A 4 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_4 : (-1:ℤ)-row_4.constant=IndependentCutLP.C012.B 4 := by decide +kernel
+def const_4 : (-1:ℤ)-row_4.constant=IndependentCutLP.C012.B 4 := by decide +kernel
 def row_5 : Form 55 := (.scale (-1) (nv (n:=15) (e:=40) (T.cycle 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C012.A 5 j := by decide +kernel
+def coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C012.A 5 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_5 : (-1:ℤ)-row_5.constant=IndependentCutLP.C012.B 5 := by decide +kernel
+def const_5 : (-1:ℤ)-row_5.constant=IndependentCutLP.C012.B 5 := by decide +kernel
 def row_6 : Form 55 := (.plus (degreeForm T 0) (.scale (-12) (nv (n:=15) (e:=40) 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C012.A 6 j := by decide +kernel
+def coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C012.A 6 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C012.B 6 := by decide +kernel
+def const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C012.B 6 := by decide +kernel
 def row_7 : Form 55 := (.plus (degreeForm T 1) (.scale (-12) (nv (n:=15) (e:=40) 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C012.A 7 j := by decide +kernel
+def coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C012.A 7 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C012.B 7 := by decide +kernel
+def const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C012.B 7 := by decide +kernel
 def row_8 : Form 55 := (.plus (degreeForm T 3) (.scale (-12) (nv (n:=15) (e:=40) 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C012.A 8 j := by decide +kernel
+def coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C012.A 8 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C012.B 8 := by decide +kernel
+def const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C012.B 8 := by decide +kernel
 def row_9 : Form 55 := (.plus (degreeForm T 4) (.scale (-12) (nv (n:=15) (e:=40) 4)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C012.A 9 j := by decide +kernel
+def coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C012.A 9 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C012.B 9 := by decide +kernel
+def const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C012.B 9 := by decide +kernel
 def row_10 : Form 55 := (.plus (degreeForm T 5) (.scale (-12) (nv (n:=15) (e:=40) 5)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C012.A 10 j := by decide +kernel
+def coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C012.A 10 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C012.B 10 := by decide +kernel
+def const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C012.B 10 := by decide +kernel
 def row_11 : Form 55 := (.plus (degreeForm T 7) (.scale (-12) (nv (n:=15) (e:=40) 7)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C012.A 11 j := by decide +kernel
+def coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C012.A 11 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C012.B 11 := by decide +kernel
+def const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C012.B 11 := by decide +kernel
 def row_12 : Form 55 := (.plus (degreeForm T 8) (.scale (-12) (nv (n:=15) (e:=40) 8)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C012.A 12 j := by decide +kernel
+def coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C012.A 12 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C012.B 12 := by decide +kernel
+def const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C012.B 12 := by decide +kernel
 def row_13 : Form 55 := (.plus (degreeForm T 9) (.scale (-12) (nv (n:=15) (e:=40) 9)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C012.A 13 j := by decide +kernel
+def coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C012.A 13 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C012.B 13 := by decide +kernel
+def const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C012.B 13 := by decide +kernel
 def row_14 : Form 55 := (.plus (degreeForm T 11) (.scale (-12) (nv (n:=15) (e:=40) 11)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C012.A 14 j := by decide +kernel
+def coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C012.A 14 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C012.B 14 := by decide +kernel
+def const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C012.B 14 := by decide +kernel
 def row_15 : Form 55 := (.plus (degreeForm T 12) (.scale (-12) (nv (n:=15) (e:=40) 12)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C012.A 15 j := by decide +kernel
+def coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C012.A 15 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C012.B 15 := by decide +kernel
+def const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C012.B 15 := by decide +kernel
 def row_16 : Form 55 := (.plus (degreeForm T 13) (.scale (-12) (nv (n:=15) (e:=40) 13)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C012.A 16 j := by decide +kernel
+def coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C012.A 16 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_16 : (0:ℤ)-row_16.constant=IndependentCutLP.C012.B 16 := by decide +kernel
+def const_16 : (0:ℤ)-row_16.constant=IndependentCutLP.C012.B 16 := by decide +kernel
 def colors_17 : Fin 15 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 1 else if x=1 then 2 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_17 : properAway T 2 colors_17 := by unfold properAway; decide +kernel
+def proper_17 : properAway T 2 colors_17 := by unfold properAway; decide +kernel
 def row_17 : Form 55 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 2 colors_17))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C012.A 17 j := by decide +kernel
+def coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C012.A 17 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_17 : (-130:ℤ)-row_17.constant=IndependentCutLP.C012.B 17 := by decide +kernel
+def const_17 : (-130:ℤ)-row_17.constant=IndependentCutLP.C012.B 17 := by decide +kernel
 def colors_18 : Fin 15 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 1 else if x=1 then 0 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_18 : properAway T 2 colors_18 := by unfold properAway; decide +kernel
+def proper_18 : properAway T 2 colors_18 := by unfold properAway; decide +kernel
 def row_18 : Form 55 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 2 colors_18))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C012.A 18 j := by decide +kernel
+def coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C012.A 18 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_18 : (-130:ℤ)-row_18.constant=IndependentCutLP.C012.B 18 := by decide +kernel
+def const_18 : (-130:ℤ)-row_18.constant=IndependentCutLP.C012.B 18 := by decide +kernel
 def row_19 : Form 55 := (.plus (nv (n:=15) (e:=40) (T.ends 12).2) (.scale (-1) (ev (n:=15) (e:=40) 12)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C012.A 19 j := by decide +kernel
+def coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C012.A 19 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_19 : (0:ℤ)-row_19.constant=IndependentCutLP.C012.B 19 := by decide +kernel
+def const_19 : (0:ℤ)-row_19.constant=IndependentCutLP.C012.B 19 := by decide +kernel
 def row_20 : Form 55 := (.plus (.plus (nv (n:=15) (e:=40) (T.ends 14).1) (nv (n:=15) (e:=40) (T.ends 14).2)) (.scale (-1) (ev (n:=15) (e:=40) 14)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C012.A 20 j := by decide +kernel
+def coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C012.A 20 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_20 : (1:ℤ)-row_20.constant=IndependentCutLP.C012.B 20 := by decide +kernel
+def const_20 : (1:ℤ)-row_20.constant=IndependentCutLP.C012.B 20 := by decide +kernel
 def row_21 : Form 55 := (.plus (nv (n:=15) (e:=40) (T.ends 19).1) (.scale (-1) (ev (n:=15) (e:=40) 19)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C012.A 21 j := by decide +kernel
+def coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C012.A 21 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_21 : (0:ℤ)-row_21.constant=IndependentCutLP.C012.B 21 := by decide +kernel
+def const_21 : (0:ℤ)-row_21.constant=IndependentCutLP.C012.B 21 := by decide +kernel
 def row_22 : Form 55 := (.plus (nv (n:=15) (e:=40) (T.ends 20).2) (.scale (-1) (ev (n:=15) (e:=40) 20)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C012.A 22 j := by decide +kernel
+def coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C012.A 22 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_22 : (0:ℤ)-row_22.constant=IndependentCutLP.C012.B 22 := by decide +kernel
+def const_22 : (0:ℤ)-row_22.constant=IndependentCutLP.C012.B 22 := by decide +kernel
 def row_23 : Form 55 := (.plus (.plus (nv (n:=15) (e:=40) (T.ends 21).1) (nv (n:=15) (e:=40) (T.ends 21).2)) (.scale (-1) (ev (n:=15) (e:=40) 21)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C012.A 23 j := by decide +kernel
+def coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C012.A 23 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_23 : (1:ℤ)-row_23.constant=IndependentCutLP.C012.B 23 := by decide +kernel
+def const_23 : (1:ℤ)-row_23.constant=IndependentCutLP.C012.B 23 := by decide +kernel
 def row_24 : Form 55 := (.plus (.plus (nv (n:=15) (e:=40) (T.ends 23).1) (nv (n:=15) (e:=40) (T.ends 23).2)) (.scale (-1) (ev (n:=15) (e:=40) 23)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C012.A 24 j := by decide +kernel
+def coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C012.A 24 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_24 : (1:ℤ)-row_24.constant=IndependentCutLP.C012.B 24 := by decide +kernel
+def const_24 : (1:ℤ)-row_24.constant=IndependentCutLP.C012.B 24 := by decide +kernel
 def row_25 : Form 55 := (.plus (nv (n:=15) (e:=40) (T.ends 24).2) (.scale (-1) (ev (n:=15) (e:=40) 24)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C012.A 25 j := by decide +kernel
+def coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C012.A 25 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_25 : (0:ℤ)-row_25.constant=IndependentCutLP.C012.B 25 := by decide +kernel
+def const_25 : (0:ℤ)-row_25.constant=IndependentCutLP.C012.B 25 := by decide +kernel
 def row_26 : Form 55 := (.plus (nv (n:=15) (e:=40) (T.ends 27).1) (.scale (-1) (ev (n:=15) (e:=40) 27)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C012.A 26 j := by decide +kernel
+def coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C012.A 26 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_26 : (0:ℤ)-row_26.constant=IndependentCutLP.C012.B 26 := by decide +kernel
+def const_26 : (0:ℤ)-row_26.constant=IndependentCutLP.C012.B 26 := by decide +kernel
 def row_27 : Form 55 := (.plus (nv (n:=15) (e:=40) (T.ends 33).1) (.scale (-1) (ev (n:=15) (e:=40) 33)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C012.A 27 j := by decide +kernel
+def coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C012.A 27 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_27 : (0:ℤ)-row_27.constant=IndependentCutLP.C012.B 27 := by decide +kernel
+def const_27 : (0:ℤ)-row_27.constant=IndependentCutLP.C012.B 27 := by decide +kernel
 def bits_28 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (227552 : ℕ).testBit a.val) (fun x => (227552 : ℕ).testBit (15+x.val))
 def row_28 : Form 55 := (.scale (-1) (cutForm T bits_28))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C012.A 28 j := by decide +kernel
+def coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C012.A 28 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_28 : (-26:ℤ)-row_28.constant=IndependentCutLP.C012.B 28 := by decide +kernel
+def const_28 : (-26:ℤ)-row_28.constant=IndependentCutLP.C012.B 28 := by decide +kernel
 def bits_29 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (63712 : ℕ).testBit a.val) (fun x => (63712 : ℕ).testBit (15+x.val))
 def row_29 : Form 55 := (.scale (-1) (cutForm T bits_29))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C012.A 29 j := by decide +kernel
+def coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C012.A 29 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_29 : (-26:ℤ)-row_29.constant=IndependentCutLP.C012.B 29 := by decide +kernel
+def const_29 : (-26:ℤ)-row_29.constant=IndependentCutLP.C012.B 29 := by decide +kernel
 def bits_30 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (63736 : ℕ).testBit a.val) (fun x => (63736 : ℕ).testBit (15+x.val))
 def row_30 : Form 55 := (.scale (-1) (cutForm T bits_30))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C012.A 30 j := by decide +kernel
+def coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C012.A 30 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_30 : (-26:ℤ)-row_30.constant=IndependentCutLP.C012.B 30 := by decide +kernel
+def const_30 : (-26:ℤ)-row_30.constant=IndependentCutLP.C012.B 30 := by decide +kernel
 def bits_31 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (96480 : ℕ).testBit a.val) (fun x => (96480 : ℕ).testBit (15+x.val))
 def row_31 : Form 55 := (.scale (-1) (cutForm T bits_31))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C012.A 31 j := by decide +kernel
+def coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C012.A 31 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_31 : (-26:ℤ)-row_31.constant=IndependentCutLP.C012.B 31 := by decide +kernel
+def const_31 : (-26:ℤ)-row_31.constant=IndependentCutLP.C012.B 31 := by decide +kernel
 def bits_32 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (136986 : ℕ).testBit a.val) (fun x => (136986 : ℕ).testBit (15+x.val))
 def row_32 : Form 55 := (.scale (-1) (cutForm T bits_32))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C012.A 32 j := by decide +kernel
+def coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C012.A 32 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_32 : (-26:ℤ)-row_32.constant=IndependentCutLP.C012.B 32 := by decide +kernel
+def const_32 : (-26:ℤ)-row_32.constant=IndependentCutLP.C012.B 32 := by decide +kernel
 def bits_33 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (195608 : ℕ).testBit a.val) (fun x => (195608 : ℕ).testBit (15+x.val))
 def row_33 : Form 55 := (.scale (-1) (cutForm T bits_33))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C012.A 33 j := by decide +kernel
+def coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C012.A 33 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_33 : (-26:ℤ)-row_33.constant=IndependentCutLP.C012.B 33 := by decide +kernel
+def const_33 : (-26:ℤ)-row_33.constant=IndependentCutLP.C012.B 33 := by decide +kernel
 def bits_34 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (63672 : ℕ).testBit a.val) (fun x => (63672 : ℕ).testBit (15+x.val))
 def row_34 : Form 55 := (.scale (-1) (cutForm T bits_34))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C012.A 34 j := by decide +kernel
+def coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C012.A 34 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C012.B 34 := by decide +kernel
+def const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C012.B 34 := by decide +kernel
 def bits_35 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (129252 : ℕ).testBit a.val) (fun x => (129252 : ℕ).testBit (15+x.val))
 def row_35 : Form 55 := (.scale (-1) (cutForm T bits_35))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C012.A 35 j := by decide +kernel
+def coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C012.A 35 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C012.B 35 := by decide +kernel
+def const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C012.B 35 := by decide +kernel
 def bits_36 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (50972 : ℕ).testBit a.val) (fun x => (50972 : ℕ).testBit (15+x.val))
 def row_36 : Form 55 := (.scale (-1) (cutForm T bits_36))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C012.A 36 j := by decide +kernel
+def coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C012.A 36 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C012.B 36 := by decide +kernel
+def const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C012.B 36 := by decide +kernel
 def bits_37 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (171800 : ℕ).testBit a.val) (fun x => (171800 : ℕ).testBit (15+x.val))
 def row_37 : Form 55 := (.scale (-1) (cutForm T bits_37))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C012.A 37 j := by decide +kernel
+def coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C012.A 37 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C012.B 37 := by decide +kernel
+def const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C012.B 37 := by decide +kernel
 def bits_38 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (177944 : ℕ).testBit a.val) (fun x => (177944 : ℕ).testBit (15+x.val))
 def row_38 : Form 55 := (.scale (-1) (cutForm T bits_38))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C012.A 38 j := by decide +kernel
+def coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C012.A 38 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C012.B 38 := by decide +kernel
+def const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C012.B 38 := by decide +kernel
 def bits_39 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (207640 : ℕ).testBit a.val) (fun x => (207640 : ℕ).testBit (15+x.val))
 def row_39 : Form 55 := (.scale (-1) (cutForm T bits_39))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C012.A 39 j := by decide +kernel
+def coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C012.A 39 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C012.B 39 := by decide +kernel
+def const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C012.B 39 := by decide +kernel
 def bits_40 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (187672 : ℕ).testBit a.val) (fun x => (187672 : ℕ).testBit (15+x.val))
 def row_40 : Form 55 := (.scale (-1) (cutForm T bits_40))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C012.A 40 j := by decide +kernel
+def coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C012.A 40 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C012.B 40 := by decide +kernel
+def const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C012.B 40 := by decide +kernel
 def bits_41 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (162392 : ℕ).testBit a.val) (fun x => (162392 : ℕ).testBit (15+x.val))
 def row_41 : Form 55 := (.scale (-1) (cutForm T bits_41))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C012.A 41 j := by decide +kernel
+def coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C012.A 41 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C012.B 41 := by decide +kernel
+def const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C012.B 41 := by decide +kernel
 def bits_42 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (179480 : ℕ).testBit a.val) (fun x => (179480 : ℕ).testBit (15+x.val))
 def row_42 : Form 55 := (.scale (-1) (cutForm T bits_42))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_42 : ∀j,row_42.coeff j=IndependentCutLP.C012.A 42 j := by decide +kernel
+def coeff_42 : ∀j,row_42.coeff j=IndependentCutLP.C012.A 42 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_42 : (-26:ℤ)-row_42.constant=IndependentCutLP.C012.B 42 := by decide +kernel
+def const_42 : (-26:ℤ)-row_42.constant=IndependentCutLP.C012.B 42 := by decide +kernel
 def bits_43 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (64792 : ℕ).testBit a.val) (fun x => (64792 : ℕ).testBit (15+x.val))
 def row_43 : Form 55 := (.scale (-1) (cutForm T bits_43))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_43 : ∀j,row_43.coeff j=IndependentCutLP.C012.A 43 j := by decide +kernel
+def coeff_43 : ∀j,row_43.coeff j=IndependentCutLP.C012.A 43 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_43 : (-26:ℤ)-row_43.constant=IndependentCutLP.C012.B 43 := by decide +kernel
+def const_43 : (-26:ℤ)-row_43.constant=IndependentCutLP.C012.B 43 := by decide +kernel
 def bits_44 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (92390 : ℕ).testBit a.val) (fun x => (92390 : ℕ).testBit (15+x.val))
 def row_44 : Form 55 := (.scale (-1) (cutForm T bits_44))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_44 : ∀j,row_44.coeff j=IndependentCutLP.C012.A 44 j := by decide +kernel
+def coeff_44 : ∀j,row_44.coeff j=IndependentCutLP.C012.A 44 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_44 : (-26:ℤ)-row_44.constant=IndependentCutLP.C012.B 44 := by decide +kernel
+def const_44 : (-26:ℤ)-row_44.constant=IndependentCutLP.C012.B 44 := by decide +kernel
 def bits_45 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (211544 : ℕ).testBit a.val) (fun x => (211544 : ℕ).testBit (15+x.val))
 def row_45 : Form 55 := (.scale (-1) (cutForm T bits_45))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_45 : ∀j,row_45.coeff j=IndependentCutLP.C012.A 45 j := by decide +kernel
+def coeff_45 : ∀j,row_45.coeff j=IndependentCutLP.C012.A 45 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_45 : (-26:ℤ)-row_45.constant=IndependentCutLP.C012.B 45 := by decide +kernel
+def const_45 : (-26:ℤ)-row_45.constant=IndependentCutLP.C012.B 45 := by decide +kernel
 def bits_46 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (169752 : ℕ).testBit a.val) (fun x => (169752 : ℕ).testBit (15+x.val))
 def row_46 : Form 55 := (.scale (-1) (cutForm T bits_46))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_46 : ∀j,row_46.coeff j=IndependentCutLP.C012.A 46 j := by decide +kernel
+def coeff_46 : ∀j,row_46.coeff j=IndependentCutLP.C012.A 46 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_46 : (-26:ℤ)-row_46.constant=IndependentCutLP.C012.B 46 := by decide +kernel
+def const_46 : (-26:ℤ)-row_46.constant=IndependentCutLP.C012.B 46 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem valid_0 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
@@ -8703,7 +9741,7 @@ theorem valid_18 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_19 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
+def valid_19 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C012.A 19 j*flat N E j) ≤ IndependentCutLP.C012.B 19 := by
   apply of_eval_le row_19 _ _ (0:ℤ) (flat N E) coeff_19 const_19
   have h := S.cycle_left 12 3 (by decide +kernel)
@@ -8711,7 +9749,7 @@ theorem valid_19 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_20 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
+def valid_20 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C012.A 20 j*flat N E j) ≤ IndependentCutLP.C012.B 20 := by
   apply of_eval_le row_20 _ _ (1:ℤ) (flat N E) coeff_20 const_20
   have h := S.cycle_both 14 3 2 (by decide +kernel) (by decide +kernel)
@@ -8719,7 +9757,7 @@ theorem valid_20 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_21 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
+def valid_21 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C012.A 21 j*flat N E j) ≤ IndependentCutLP.C012.B 21 := by
   apply of_eval_le row_21 _ _ (0:ℤ) (flat N E) coeff_21 const_21
   have h := S.cycle_right 19 2 (by decide +kernel)
@@ -8727,7 +9765,7 @@ theorem valid_21 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_22 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
+def valid_22 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C012.A 22 j*flat N E j) ≤ IndependentCutLP.C012.B 22 := by
   apply of_eval_le row_22 _ _ (0:ℤ) (flat N E) coeff_22 const_22
   have h := S.cycle_left 20 4 (by decide +kernel)
@@ -8735,7 +9773,7 @@ theorem valid_22 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_23 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
+def valid_23 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C012.A 23 j*flat N E j) ≤ IndependentCutLP.C012.B 23 := by
   apply of_eval_le row_23 _ _ (1:ℤ) (flat N E) coeff_23 const_23
   have h := S.cycle_both 21 4 0 (by decide +kernel) (by decide +kernel)
@@ -8743,7 +9781,7 @@ theorem valid_23 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_24 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
+def valid_24 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C012.A 24 j*flat N E j) ≤ IndependentCutLP.C012.B 24 := by
   apply of_eval_le row_24 _ _ (1:ℤ) (flat N E) coeff_24 const_24
   have h := S.cycle_both 23 4 3 (by decide +kernel) (by decide +kernel)
@@ -8751,7 +9789,7 @@ theorem valid_24 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_25 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
+def valid_25 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C012.A 25 j*flat N E j) ≤ IndependentCutLP.C012.B 25 := by
   apply of_eval_le row_25 _ _ (0:ℤ) (flat N E) coeff_25 const_25
   have h := S.cycle_left 24 4 (by decide +kernel)
@@ -8759,7 +9797,7 @@ theorem valid_25 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_26 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
+def valid_26 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C012.A 26 j*flat N E j) ≤ IndependentCutLP.C012.B 26 := by
   apply of_eval_le row_26 _ _ (0:ℤ) (flat N E) coeff_26 const_26
   have h := S.cycle_right 27 0 (by decide +kernel)
@@ -8767,7 +9805,7 @@ theorem valid_26 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_27 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
+def valid_27 (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C012.A 27 j*flat N E j) ≤ IndependentCutLP.C012.B 27 := by
   apply of_eval_le row_27 _ _ (0:ℤ) (flat N E) coeff_27 const_27
   have h := S.cycle_right 33 3 (by decide +kernel)
@@ -8983,331 +10021,329 @@ theorem impossible (N : Fin 15 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E
     · exact valid_45 N E S
     · exact valid_46 N E S
 end FastCutCase.C012
-
 -- CaseFast013
-
 namespace FastCutCase.C013
 open Finset ThreeExceptions FiniteCutTemplate GraphMass CutSummary CertifiedAffine AffineCut
 abbrev T := NativeCutTemplate.C013.table
 def row_0 : Form 57 := (verticesForm (n:=16) (e:=41))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C013.A 0 j := by decide +kernel
+def coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C013.A 0 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C013.B 0 := by decide +kernel
+def const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C013.B 0 := by decide +kernel
 def row_1 : Form 57 := (mForm T)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C013.A 1 j := by decide +kernel
+def coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C013.A 1 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C013.B 1 := by decide +kernel
+def const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C013.B 1 := by decide +kernel
 def row_2 : Form 57 := (.scale (-1) (nv (n:=16) (e:=41) (T.cycle 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C013.A 2 j := by decide +kernel
+def coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C013.A 2 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C013.B 2 := by decide +kernel
+def const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C013.B 2 := by decide +kernel
 def row_3 : Form 57 := (.scale (-1) (nv (n:=16) (e:=41) (T.cycle 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C013.A 3 j := by decide +kernel
+def coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C013.A 3 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_3 : (-1:ℤ)-row_3.constant=IndependentCutLP.C013.B 3 := by decide +kernel
+def const_3 : (-1:ℤ)-row_3.constant=IndependentCutLP.C013.B 3 := by decide +kernel
 def row_4 : Form 57 := (.scale (-1) (nv (n:=16) (e:=41) (T.cycle 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C013.A 4 j := by decide +kernel
+def coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C013.A 4 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_4 : (-1:ℤ)-row_4.constant=IndependentCutLP.C013.B 4 := by decide +kernel
+def const_4 : (-1:ℤ)-row_4.constant=IndependentCutLP.C013.B 4 := by decide +kernel
 def row_5 : Form 57 := (.plus (degreeForm T 0) (.scale (-12) (nv (n:=16) (e:=41) 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C013.A 5 j := by decide +kernel
+def coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C013.A 5 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C013.B 5 := by decide +kernel
+def const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C013.B 5 := by decide +kernel
 def row_6 : Form 57 := (.plus (degreeForm T 1) (.scale (-12) (nv (n:=16) (e:=41) 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C013.A 6 j := by decide +kernel
+def coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C013.A 6 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C013.B 6 := by decide +kernel
+def const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C013.B 6 := by decide +kernel
 def row_7 : Form 57 := (.plus (degreeForm T 3) (.scale (-12) (nv (n:=16) (e:=41) 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C013.A 7 j := by decide +kernel
+def coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C013.A 7 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C013.B 7 := by decide +kernel
+def const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C013.B 7 := by decide +kernel
 def row_8 : Form 57 := (.plus (degreeForm T 4) (.scale (-12) (nv (n:=16) (e:=41) 4)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C013.A 8 j := by decide +kernel
+def coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C013.A 8 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C013.B 8 := by decide +kernel
+def const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C013.B 8 := by decide +kernel
 def row_9 : Form 57 := (.plus (degreeForm T 5) (.scale (-12) (nv (n:=16) (e:=41) 5)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C013.A 9 j := by decide +kernel
+def coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C013.A 9 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C013.B 9 := by decide +kernel
+def const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C013.B 9 := by decide +kernel
 def row_10 : Form 57 := (.plus (degreeForm T 6) (.scale (-12) (nv (n:=16) (e:=41) 6)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C013.A 10 j := by decide +kernel
+def coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C013.A 10 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C013.B 10 := by decide +kernel
+def const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C013.B 10 := by decide +kernel
 def row_11 : Form 57 := (.plus (degreeForm T 7) (.scale (-12) (nv (n:=16) (e:=41) 7)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C013.A 11 j := by decide +kernel
+def coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C013.A 11 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C013.B 11 := by decide +kernel
+def const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C013.B 11 := by decide +kernel
 def row_12 : Form 57 := (.plus (degreeForm T 9) (.scale (-12) (nv (n:=16) (e:=41) 9)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C013.A 12 j := by decide +kernel
+def coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C013.A 12 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C013.B 12 := by decide +kernel
+def const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C013.B 12 := by decide +kernel
 def row_13 : Form 57 := (.plus (degreeForm T 11) (.scale (-12) (nv (n:=16) (e:=41) 11)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C013.A 13 j := by decide +kernel
+def coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C013.A 13 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C013.B 13 := by decide +kernel
+def const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C013.B 13 := by decide +kernel
 def row_14 : Form 57 := (.plus (degreeForm T 12) (.scale (-12) (nv (n:=16) (e:=41) 12)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C013.A 14 j := by decide +kernel
+def coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C013.A 14 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C013.B 14 := by decide +kernel
+def const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C013.B 14 := by decide +kernel
 def row_15 : Form 57 := (.plus (degreeForm T 14) (.scale (-12) (nv (n:=16) (e:=41) 14)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C013.A 15 j := by decide +kernel
+def coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C013.A 15 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C013.B 15 := by decide +kernel
+def const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C013.B 15 := by decide +kernel
 def colors_16 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 0 else if x=1 then 2 else 4)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_16 : properAway T 0 colors_16 := by unfold properAway; decide +kernel
+def proper_16 : properAway T 0 colors_16 := by unfold properAway; decide +kernel
 def row_16 : Form 57 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 0 colors_16))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C013.A 16 j := by decide +kernel
+def coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C013.A 16 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_16 : (-130:ℤ)-row_16.constant=IndependentCutLP.C013.B 16 := by decide +kernel
+def const_16 : (-130:ℤ)-row_16.constant=IndependentCutLP.C013.B 16 := by decide +kernel
 def colors_17 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 1 else if x=1 then 0 else 4)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_17 : properAway T 1 colors_17 := by unfold properAway; decide +kernel
+def proper_17 : properAway T 1 colors_17 := by unfold properAway; decide +kernel
 def row_17 : Form 57 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 1 colors_17))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C013.A 17 j := by decide +kernel
+def coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C013.A 17 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_17 : (-130:ℤ)-row_17.constant=IndependentCutLP.C013.B 17 := by decide +kernel
+def const_17 : (-130:ℤ)-row_17.constant=IndependentCutLP.C013.B 17 := by decide +kernel
 def colors_18 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 1 else if x=1 then 0 else 2)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_18 : properAway T 1 colors_18 := by unfold properAway; decide +kernel
+def proper_18 : properAway T 1 colors_18 := by unfold properAway; decide +kernel
 def row_18 : Form 57 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 1 colors_18))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C013.A 18 j := by decide +kernel
+def coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C013.A 18 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_18 : (-130:ℤ)-row_18.constant=IndependentCutLP.C013.B 18 := by decide +kernel
+def const_18 : (-130:ℤ)-row_18.constant=IndependentCutLP.C013.B 18 := by decide +kernel
 def colors_19 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 1 else if x=1 then 2 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_19 : properAway T 2 colors_19 := by unfold properAway; decide +kernel
+def proper_19 : properAway T 2 colors_19 := by unfold properAway; decide +kernel
 def row_19 : Form 57 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 2 colors_19))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C013.A 19 j := by decide +kernel
+def coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C013.A 19 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_19 : (-130:ℤ)-row_19.constant=IndependentCutLP.C013.B 19 := by decide +kernel
+def const_19 : (-130:ℤ)-row_19.constant=IndependentCutLP.C013.B 19 := by decide +kernel
 def colors_20 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 4 else if x=1 then 0 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_20 : properAway T 2 colors_20 := by unfold properAway; decide +kernel
+def proper_20 : properAway T 2 colors_20 := by unfold properAway; decide +kernel
 def row_20 : Form 57 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 2 colors_20))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C013.A 20 j := by decide +kernel
+def coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C013.A 20 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_20 : (-130:ℤ)-row_20.constant=IndependentCutLP.C013.B 20 := by decide +kernel
+def const_20 : (-130:ℤ)-row_20.constant=IndependentCutLP.C013.B 20 := by decide +kernel
 def row_21 : Form 57 := (.plus (nv (n:=16) (e:=41) (T.ends 1).1) (.scale (-1) (ev (n:=16) (e:=41) 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C013.A 21 j := by decide +kernel
+def coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C013.A 21 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_21 : (0:ℤ)-row_21.constant=IndependentCutLP.C013.B 21 := by decide +kernel
+def const_21 : (0:ℤ)-row_21.constant=IndependentCutLP.C013.B 21 := by decide +kernel
 def row_22 : Form 57 := (.plus (.plus (nv (n:=16) (e:=41) (T.ends 4).1) (nv (n:=16) (e:=41) (T.ends 4).2)) (.scale (-1) (ev (n:=16) (e:=41) 4)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C013.A 22 j := by decide +kernel
+def coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C013.A 22 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_22 : (1:ℤ)-row_22.constant=IndependentCutLP.C013.B 22 := by decide +kernel
+def const_22 : (1:ℤ)-row_22.constant=IndependentCutLP.C013.B 22 := by decide +kernel
 def row_23 : Form 57 := (.plus (nv (n:=16) (e:=41) (T.ends 18).1) (.scale (-1) (ev (n:=16) (e:=41) 18)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C013.A 23 j := by decide +kernel
+def coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C013.A 23 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C013.B 23 := by decide +kernel
+def const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C013.B 23 := by decide +kernel
 def row_24 : Form 57 := (.plus (nv (n:=16) (e:=41) (T.ends 21).1) (.scale (-1) (ev (n:=16) (e:=41) 21)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C013.A 24 j := by decide +kernel
+def coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C013.A 24 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_24 : (0:ℤ)-row_24.constant=IndependentCutLP.C013.B 24 := by decide +kernel
+def const_24 : (0:ℤ)-row_24.constant=IndependentCutLP.C013.B 24 := by decide +kernel
 def row_25 : Form 57 := (.plus (.plus (nv (n:=16) (e:=41) (T.ends 23).1) (nv (n:=16) (e:=41) (T.ends 23).2)) (.scale (-1) (ev (n:=16) (e:=41) 23)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C013.A 25 j := by decide +kernel
+def coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C013.A 25 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_25 : (1:ℤ)-row_25.constant=IndependentCutLP.C013.B 25 := by decide +kernel
+def const_25 : (1:ℤ)-row_25.constant=IndependentCutLP.C013.B 25 := by decide +kernel
 def row_26 : Form 57 := (.plus (nv (n:=16) (e:=41) (T.ends 30).2) (.scale (-1) (ev (n:=16) (e:=41) 30)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C013.A 26 j := by decide +kernel
+def coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C013.A 26 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_26 : (0:ℤ)-row_26.constant=IndependentCutLP.C013.B 26 := by decide +kernel
+def const_26 : (0:ℤ)-row_26.constant=IndependentCutLP.C013.B 26 := by decide +kernel
 def row_27 : Form 57 := (.plus (nv (n:=16) (e:=41) (T.ends 31).2) (.scale (-1) (ev (n:=16) (e:=41) 31)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C013.A 27 j := by decide +kernel
+def coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C013.A 27 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_27 : (0:ℤ)-row_27.constant=IndependentCutLP.C013.B 27 := by decide +kernel
+def const_27 : (0:ℤ)-row_27.constant=IndependentCutLP.C013.B 27 := by decide +kernel
 def row_28 : Form 57 := (.plus (.plus (nv (n:=16) (e:=41) (T.ends 33).1) (nv (n:=16) (e:=41) (T.ends 33).2)) (.scale (-1) (ev (n:=16) (e:=41) 33)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C013.A 28 j := by decide +kernel
+def coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C013.A 28 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_28 : (1:ℤ)-row_28.constant=IndependentCutLP.C013.B 28 := by decide +kernel
+def const_28 : (1:ℤ)-row_28.constant=IndependentCutLP.C013.B 28 := by decide +kernel
 def bits_29 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (81528 : ℕ).testBit a.val) (fun x => (81528 : ℕ).testBit (16+x.val))
 def row_29 : Form 57 := (.scale (-1) (cutForm T bits_29))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C013.A 29 j := by decide +kernel
+def coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C013.A 29 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_29 : (-26:ℤ)-row_29.constant=IndependentCutLP.C013.B 29 := by decide +kernel
+def const_29 : (-26:ℤ)-row_29.constant=IndependentCutLP.C013.B 29 := by decide +kernel
 def bits_30 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (442752 : ℕ).testBit a.val) (fun x => (442752 : ℕ).testBit (16+x.val))
 def row_30 : Form 57 := (.scale (-1) (cutForm T bits_30))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C013.A 30 j := by decide +kernel
+def coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C013.A 30 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_30 : (-26:ℤ)-row_30.constant=IndependentCutLP.C013.B 30 := by decide +kernel
+def const_30 : (-26:ℤ)-row_30.constant=IndependentCutLP.C013.B 30 := by decide +kernel
 def bits_31 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (130680 : ℕ).testBit a.val) (fun x => (130680 : ℕ).testBit (16+x.val))
 def row_31 : Form 57 := (.scale (-1) (cutForm T bits_31))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C013.A 31 j := by decide +kernel
+def coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C013.A 31 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_31 : (-26:ℤ)-row_31.constant=IndependentCutLP.C013.B 31 := by decide +kernel
+def const_31 : (-26:ℤ)-row_31.constant=IndependentCutLP.C013.B 31 := by decide +kernel
 def bits_32 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (377336 : ℕ).testBit a.val) (fun x => (377336 : ℕ).testBit (16+x.val))
 def row_32 : Form 57 := (.scale (-1) (cutForm T bits_32))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C013.A 32 j := by decide +kernel
+def coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C013.A 32 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_32 : (-26:ℤ)-row_32.constant=IndependentCutLP.C013.B 32 := by decide +kernel
+def const_32 : (-26:ℤ)-row_32.constant=IndependentCutLP.C013.B 32 := by decide +kernel
 def bits_33 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (129080 : ℕ).testBit a.val) (fun x => (129080 : ℕ).testBit (16+x.val))
 def row_33 : Form 57 := (.scale (-1) (cutForm T bits_33))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C013.A 33 j := by decide +kernel
+def coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C013.A 33 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_33 : (-26:ℤ)-row_33.constant=IndependentCutLP.C013.B 33 := by decide +kernel
+def const_33 : (-26:ℤ)-row_33.constant=IndependentCutLP.C013.B 33 := by decide +kernel
 def bits_34 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (147046 : ℕ).testBit a.val) (fun x => (147046 : ℕ).testBit (16+x.val))
 def row_34 : Form 57 := (.scale (-1) (cutForm T bits_34))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C013.A 34 j := by decide +kernel
+def coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C013.A 34 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C013.B 34 := by decide +kernel
+def const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C013.B 34 := by decide +kernel
 def bits_35 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (379512 : ℕ).testBit a.val) (fun x => (379512 : ℕ).testBit (16+x.val))
 def row_35 : Form 57 := (.scale (-1) (cutForm T bits_35))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C013.A 35 j := by decide +kernel
+def coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C013.A 35 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C013.B 35 := by decide +kernel
+def const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C013.B 35 := by decide +kernel
 def bits_36 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (123128 : ℕ).testBit a.val) (fun x => (123128 : ℕ).testBit (16+x.val))
 def row_36 : Form 57 := (.scale (-1) (cutForm T bits_36))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C013.A 36 j := by decide +kernel
+def coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C013.A 36 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C013.B 36 := by decide +kernel
+def const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C013.B 36 := by decide +kernel
 def bits_37 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (113272 : ℕ).testBit a.val) (fun x => (113272 : ℕ).testBit (16+x.val))
 def row_37 : Form 57 := (.scale (-1) (cutForm T bits_37))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C013.A 37 j := by decide +kernel
+def coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C013.A 37 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C013.B 37 := by decide +kernel
+def const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C013.B 37 := by decide +kernel
 def bits_38 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (442754 : ℕ).testBit a.val) (fun x => (442754 : ℕ).testBit (16+x.val))
 def row_38 : Form 57 := (.scale (-1) (cutForm T bits_38))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C013.A 38 j := by decide +kernel
+def coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C013.A 38 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C013.B 38 := by decide +kernel
+def const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C013.B 38 := by decide +kernel
 def bits_39 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (113784 : ℕ).testBit a.val) (fun x => (113784 : ℕ).testBit (16+x.val))
 def row_39 : Form 57 := (.scale (-1) (cutForm T bits_39))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C013.A 39 j := by decide +kernel
+def coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C013.A 39 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C013.B 39 := by decide +kernel
+def const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C013.B 39 := by decide +kernel
 def bits_40 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (129144 : ℕ).testBit a.val) (fun x => (129144 : ℕ).testBit (16+x.val))
 def row_40 : Form 57 := (.scale (-1) (cutForm T bits_40))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C013.A 40 j := by decide +kernel
+def coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C013.A 40 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C013.B 40 := by decide +kernel
+def const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C013.B 40 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem valid_0 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
@@ -9478,7 +10514,7 @@ theorem valid_20 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_21 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
+def valid_21 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C013.A 21 j*flat N E j) ≤ IndependentCutLP.C013.B 21 := by
   apply of_eval_le row_21 _ _ (0:ℤ) (flat N E) coeff_21 const_21
   have h := S.cycle_right 1 0 (by decide +kernel)
@@ -9486,7 +10522,7 @@ theorem valid_21 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_22 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
+def valid_22 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C013.A 22 j*flat N E j) ≤ IndependentCutLP.C013.B 22 := by
   apply of_eval_le row_22 _ _ (1:ℤ) (flat N E) coeff_22 const_22
   have h := S.cycle_both 4 1 0 (by decide +kernel) (by decide +kernel)
@@ -9494,7 +10530,7 @@ theorem valid_22 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_23 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
+def valid_23 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C013.A 23 j*flat N E j) ≤ IndependentCutLP.C013.B 23 := by
   apply of_eval_le row_23 _ _ (0:ℤ) (flat N E) coeff_23 const_23
   have h := S.cycle_right 18 2 (by decide +kernel)
@@ -9502,7 +10538,7 @@ theorem valid_23 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_24 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
+def valid_24 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C013.A 24 j*flat N E j) ≤ IndependentCutLP.C013.B 24 := by
   apply of_eval_le row_24 _ _ (0:ℤ) (flat N E) coeff_24 const_24
   have h := S.cycle_right 21 2 (by decide +kernel)
@@ -9510,7 +10546,7 @@ theorem valid_24 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_25 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
+def valid_25 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C013.A 25 j*flat N E j) ≤ IndependentCutLP.C013.B 25 := by
   apply of_eval_le row_25 _ _ (1:ℤ) (flat N E) coeff_25 const_25
   have h := S.cycle_both 23 3 2 (by decide +kernel) (by decide +kernel)
@@ -9518,7 +10554,7 @@ theorem valid_25 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_26 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
+def valid_26 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C013.A 26 j*flat N E j) ≤ IndependentCutLP.C013.B 26 := by
   apply of_eval_le row_26 _ _ (0:ℤ) (flat N E) coeff_26 const_26
   have h := S.cycle_left 30 4 (by decide +kernel)
@@ -9526,7 +10562,7 @@ theorem valid_26 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_27 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
+def valid_27 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C013.A 27 j*flat N E j) ≤ IndependentCutLP.C013.B 27 := by
   apply of_eval_le row_27 _ _ (0:ℤ) (flat N E) coeff_27 const_27
   have h := S.cycle_left 31 4 (by decide +kernel)
@@ -9534,7 +10570,7 @@ theorem valid_27 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_28 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
+def valid_28 (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C013.A 28 j*flat N E j) ≤ IndependentCutLP.C013.B 28 := by
   apply of_eval_le row_28 _ _ (1:ℤ) (flat N E) coeff_28 const_28
   have h := S.cycle_both 33 4 3 (by decide +kernel) (by decide +kernel)
@@ -9688,382 +10724,380 @@ theorem impossible (N : Fin 16 → ℤ) (E : Fin 41 → ℤ) (S : Feasible T N E
     · exact valid_39 N E S
     · exact valid_40 N E S
 end FastCutCase.C013
-
 -- CaseFast014
-
 namespace FastCutCase.C014
 open Finset ThreeExceptions FiniteCutTemplate GraphMass CutSummary CertifiedAffine AffineCut
 abbrev T := NativeCutTemplate.C014.table
 def row_0 : Form 60 := (verticesForm (n:=16) (e:=44))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C014.A 0 j := by decide +kernel
+def coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C014.A 0 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C014.B 0 := by decide +kernel
+def const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C014.B 0 := by decide +kernel
 def row_1 : Form 60 := (mForm T)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C014.A 1 j := by decide +kernel
+def coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C014.A 1 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C014.B 1 := by decide +kernel
+def const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C014.B 1 := by decide +kernel
 def row_2 : Form 60 := (.scale (-1) (nv (n:=16) (e:=44) (T.cycle 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C014.A 2 j := by decide +kernel
+def coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C014.A 2 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C014.B 2 := by decide +kernel
+def const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C014.B 2 := by decide +kernel
 def row_3 : Form 60 := (.scale (-1) (nv (n:=16) (e:=44) (T.cycle 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C014.A 3 j := by decide +kernel
+def coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C014.A 3 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_3 : (-1:ℤ)-row_3.constant=IndependentCutLP.C014.B 3 := by decide +kernel
+def const_3 : (-1:ℤ)-row_3.constant=IndependentCutLP.C014.B 3 := by decide +kernel
 def row_4 : Form 60 := (.scale (-1) (nv (n:=16) (e:=44) (T.cycle 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C014.A 4 j := by decide +kernel
+def coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C014.A 4 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_4 : (-1:ℤ)-row_4.constant=IndependentCutLP.C014.B 4 := by decide +kernel
+def const_4 : (-1:ℤ)-row_4.constant=IndependentCutLP.C014.B 4 := by decide +kernel
 def row_5 : Form 60 := (.plus (degreeForm T 0) (.scale (-12) (nv (n:=16) (e:=44) 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C014.A 5 j := by decide +kernel
+def coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C014.A 5 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C014.B 5 := by decide +kernel
+def const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C014.B 5 := by decide +kernel
 def row_6 : Form 60 := (.plus (degreeForm T 1) (.scale (-12) (nv (n:=16) (e:=44) 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C014.A 6 j := by decide +kernel
+def coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C014.A 6 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C014.B 6 := by decide +kernel
+def const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C014.B 6 := by decide +kernel
 def row_7 : Form 60 := (.plus (degreeForm T 2) (.scale (-12) (nv (n:=16) (e:=44) 2)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C014.A 7 j := by decide +kernel
+def coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C014.A 7 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C014.B 7 := by decide +kernel
+def const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C014.B 7 := by decide +kernel
 def row_8 : Form 60 := (.plus (degreeForm T 3) (.scale (-12) (nv (n:=16) (e:=44) 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C014.A 8 j := by decide +kernel
+def coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C014.A 8 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C014.B 8 := by decide +kernel
+def const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C014.B 8 := by decide +kernel
 def row_9 : Form 60 := (.plus (degreeForm T 4) (.scale (-12) (nv (n:=16) (e:=44) 4)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C014.A 9 j := by decide +kernel
+def coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C014.A 9 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C014.B 9 := by decide +kernel
+def const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C014.B 9 := by decide +kernel
 def row_10 : Form 60 := (.plus (degreeForm T 5) (.scale (-12) (nv (n:=16) (e:=44) 5)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C014.A 10 j := by decide +kernel
+def coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C014.A 10 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C014.B 10 := by decide +kernel
+def const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C014.B 10 := by decide +kernel
 def row_11 : Form 60 := (.plus (degreeForm T 6) (.scale (-12) (nv (n:=16) (e:=44) 6)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C014.A 11 j := by decide +kernel
+def coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C014.A 11 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C014.B 11 := by decide +kernel
+def const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C014.B 11 := by decide +kernel
 def row_12 : Form 60 := (.plus (degreeForm T 9) (.scale (-12) (nv (n:=16) (e:=44) 9)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C014.A 12 j := by decide +kernel
+def coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C014.A 12 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C014.B 12 := by decide +kernel
+def const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C014.B 12 := by decide +kernel
 def row_13 : Form 60 := (.plus (degreeForm T 12) (.scale (-12) (nv (n:=16) (e:=44) 12)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C014.A 13 j := by decide +kernel
+def coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C014.A 13 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C014.B 13 := by decide +kernel
+def const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C014.B 13 := by decide +kernel
 def row_14 : Form 60 := (.plus (degreeForm T 13) (.scale (-12) (nv (n:=16) (e:=44) 13)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C014.A 14 j := by decide +kernel
+def coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C014.A 14 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C014.B 14 := by decide +kernel
+def const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C014.B 14 := by decide +kernel
 def row_15 : Form 60 := (.plus (degreeForm T 14) (.scale (-12) (nv (n:=16) (e:=44) 14)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C014.A 15 j := by decide +kernel
+def coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C014.A 15 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C014.B 15 := by decide +kernel
+def const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C014.B 15 := by decide +kernel
 def row_16 : Form 60 := (.plus (degreeForm T 15) (.scale (-12) (nv (n:=16) (e:=44) 15)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C014.A 16 j := by decide +kernel
+def coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C014.A 16 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_16 : (0:ℤ)-row_16.constant=IndependentCutLP.C014.B 16 := by decide +kernel
+def const_16 : (0:ℤ)-row_16.constant=IndependentCutLP.C014.B 16 := by decide +kernel
 def colors_17 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 0 else if x=1 then 2 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_17 : properAway T 0 colors_17 := by unfold properAway; decide +kernel
+def proper_17 : properAway T 0 colors_17 := by unfold properAway; decide +kernel
 def row_17 : Form 60 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 0 colors_17))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C014.A 17 j := by decide +kernel
+def coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C014.A 17 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_17 : (-130:ℤ)-row_17.constant=IndependentCutLP.C014.B 17 := by decide +kernel
+def const_17 : (-130:ℤ)-row_17.constant=IndependentCutLP.C014.B 17 := by decide +kernel
 def colors_18 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 0 else if x=1 then 2 else 3)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_18 : properAway T 0 colors_18 := by unfold properAway; decide +kernel
+def proper_18 : properAway T 0 colors_18 := by unfold properAway; decide +kernel
 def row_18 : Form 60 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 0 colors_18))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C014.A 18 j := by decide +kernel
+def coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C014.A 18 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_18 : (-130:ℤ)-row_18.constant=IndependentCutLP.C014.B 18 := by decide +kernel
+def const_18 : (-130:ℤ)-row_18.constant=IndependentCutLP.C014.B 18 := by decide +kernel
 def colors_19 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 0 else if x=1 then 0 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_19 : properAway T 0 colors_19 := by unfold properAway; decide +kernel
+def proper_19 : properAway T 0 colors_19 := by unfold properAway; decide +kernel
 def row_19 : Form 60 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 0 colors_19))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C014.A 19 j := by decide +kernel
+def coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C014.A 19 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_19 : (-130:ℤ)-row_19.constant=IndependentCutLP.C014.B 19 := by decide +kernel
+def const_19 : (-130:ℤ)-row_19.constant=IndependentCutLP.C014.B 19 := by decide +kernel
 def colors_20 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 4 else if x=1 then 0 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_20 : properAway T 1 colors_20 := by unfold properAway; decide +kernel
+def proper_20 : properAway T 1 colors_20 := by unfold properAway; decide +kernel
 def row_20 : Form 60 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 1 colors_20))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C014.A 20 j := by decide +kernel
+def coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C014.A 20 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_20 : (-130:ℤ)-row_20.constant=IndependentCutLP.C014.B 20 := by decide +kernel
+def const_20 : (-130:ℤ)-row_20.constant=IndependentCutLP.C014.B 20 := by decide +kernel
 def colors_21 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 1 else if x=1 then 0 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_21 : properAway T 2 colors_21 := by unfold properAway; decide +kernel
+def proper_21 : properAway T 2 colors_21 := by unfold properAway; decide +kernel
 def row_21 : Form 60 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 2 colors_21))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C014.A 21 j := by decide +kernel
+def coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C014.A 21 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_21 : (-130:ℤ)-row_21.constant=IndependentCutLP.C014.B 21 := by decide +kernel
+def const_21 : (-130:ℤ)-row_21.constant=IndependentCutLP.C014.B 21 := by decide +kernel
 def colors_22 : Fin 16 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 4 else if x=1 then 0 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_22 : properAway T 2 colors_22 := by unfold properAway; decide +kernel
+def proper_22 : properAway T 2 colors_22 := by unfold properAway; decide +kernel
 def row_22 : Form 60 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 2 colors_22))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C014.A 22 j := by decide +kernel
+def coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C014.A 22 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_22 : (-130:ℤ)-row_22.constant=IndependentCutLP.C014.B 22 := by decide +kernel
+def const_22 : (-130:ℤ)-row_22.constant=IndependentCutLP.C014.B 22 := by decide +kernel
 def row_23 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 8).2) (.scale (-1) (ev (n:=16) (e:=44) 8)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C014.A 23 j := by decide +kernel
+def coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C014.A 23 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C014.B 23 := by decide +kernel
+def const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C014.B 23 := by decide +kernel
 def row_24 : Form 60 := (.plus (.plus (nv (n:=16) (e:=44) (T.ends 9).1) (nv (n:=16) (e:=44) (T.ends 9).2)) (.scale (-1) (ev (n:=16) (e:=44) 9)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C014.A 24 j := by decide +kernel
+def coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C014.A 24 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_24 : (1:ℤ)-row_24.constant=IndependentCutLP.C014.B 24 := by decide +kernel
+def const_24 : (1:ℤ)-row_24.constant=IndependentCutLP.C014.B 24 := by decide +kernel
 def row_25 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 13).1) (.scale (-1) (ev (n:=16) (e:=44) 13)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C014.A 25 j := by decide +kernel
+def coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C014.A 25 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_25 : (0:ℤ)-row_25.constant=IndependentCutLP.C014.B 25 := by decide +kernel
+def const_25 : (0:ℤ)-row_25.constant=IndependentCutLP.C014.B 25 := by decide +kernel
 def row_26 : Form 60 := (.plus (.plus (nv (n:=16) (e:=44) (T.ends 18).1) (nv (n:=16) (e:=44) (T.ends 18).2)) (.scale (-1) (ev (n:=16) (e:=44) 18)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C014.A 26 j := by decide +kernel
+def coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C014.A 26 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_26 : (1:ℤ)-row_26.constant=IndependentCutLP.C014.B 26 := by decide +kernel
+def const_26 : (1:ℤ)-row_26.constant=IndependentCutLP.C014.B 26 := by decide +kernel
 def row_27 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 19).2) (.scale (-1) (ev (n:=16) (e:=44) 19)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C014.A 27 j := by decide +kernel
+def coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C014.A 27 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_27 : (0:ℤ)-row_27.constant=IndependentCutLP.C014.B 27 := by decide +kernel
+def const_27 : (0:ℤ)-row_27.constant=IndependentCutLP.C014.B 27 := by decide +kernel
 def row_28 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 20).2) (.scale (-1) (ev (n:=16) (e:=44) 20)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C014.A 28 j := by decide +kernel
+def coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C014.A 28 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_28 : (0:ℤ)-row_28.constant=IndependentCutLP.C014.B 28 := by decide +kernel
+def const_28 : (0:ℤ)-row_28.constant=IndependentCutLP.C014.B 28 := by decide +kernel
 def row_29 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 21).1) (.scale (-1) (ev (n:=16) (e:=44) 21)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C014.A 29 j := by decide +kernel
+def coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C014.A 29 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_29 : (0:ℤ)-row_29.constant=IndependentCutLP.C014.B 29 := by decide +kernel
+def const_29 : (0:ℤ)-row_29.constant=IndependentCutLP.C014.B 29 := by decide +kernel
 def row_30 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 23).1) (.scale (-1) (ev (n:=16) (e:=44) 23)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C014.A 30 j := by decide +kernel
+def coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C014.A 30 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_30 : (0:ℤ)-row_30.constant=IndependentCutLP.C014.B 30 := by decide +kernel
+def const_30 : (0:ℤ)-row_30.constant=IndependentCutLP.C014.B 30 := by decide +kernel
 def row_31 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 27).1) (.scale (-1) (ev (n:=16) (e:=44) 27)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C014.A 31 j := by decide +kernel
+def coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C014.A 31 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_31 : (0:ℤ)-row_31.constant=IndependentCutLP.C014.B 31 := by decide +kernel
+def const_31 : (0:ℤ)-row_31.constant=IndependentCutLP.C014.B 31 := by decide +kernel
 def row_32 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 28).1) (.scale (-1) (ev (n:=16) (e:=44) 28)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C014.A 32 j := by decide +kernel
+def coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C014.A 32 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_32 : (0:ℤ)-row_32.constant=IndependentCutLP.C014.B 32 := by decide +kernel
+def const_32 : (0:ℤ)-row_32.constant=IndependentCutLP.C014.B 32 := by decide +kernel
 def row_33 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 35).2) (.scale (-1) (ev (n:=16) (e:=44) 35)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C014.A 33 j := by decide +kernel
+def coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C014.A 33 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_33 : (0:ℤ)-row_33.constant=IndependentCutLP.C014.B 33 := by decide +kernel
+def const_33 : (0:ℤ)-row_33.constant=IndependentCutLP.C014.B 33 := by decide +kernel
 def row_34 : Form 60 := (.plus (.plus (nv (n:=16) (e:=44) (T.ends 36).1) (nv (n:=16) (e:=44) (T.ends 36).2)) (.scale (-1) (ev (n:=16) (e:=44) 36)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C014.A 34 j := by decide +kernel
+def coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C014.A 34 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_34 : (1:ℤ)-row_34.constant=IndependentCutLP.C014.B 34 := by decide +kernel
+def const_34 : (1:ℤ)-row_34.constant=IndependentCutLP.C014.B 34 := by decide +kernel
 def row_35 : Form 60 := (.plus (.plus (nv (n:=16) (e:=44) (T.ends 37).1) (nv (n:=16) (e:=44) (T.ends 37).2)) (.scale (-1) (ev (n:=16) (e:=44) 37)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C014.A 35 j := by decide +kernel
+def coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C014.A 35 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_35 : (1:ℤ)-row_35.constant=IndependentCutLP.C014.B 35 := by decide +kernel
+def const_35 : (1:ℤ)-row_35.constant=IndependentCutLP.C014.B 35 := by decide +kernel
 def row_36 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 38).2) (.scale (-1) (ev (n:=16) (e:=44) 38)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C014.A 36 j := by decide +kernel
+def coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C014.A 36 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_36 : (0:ℤ)-row_36.constant=IndependentCutLP.C014.B 36 := by decide +kernel
+def const_36 : (0:ℤ)-row_36.constant=IndependentCutLP.C014.B 36 := by decide +kernel
 def row_37 : Form 60 := (.plus (nv (n:=16) (e:=44) (T.ends 42).1) (.scale (-1) (ev (n:=16) (e:=44) 42)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C014.A 37 j := by decide +kernel
+def coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C014.A 37 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_37 : (0:ℤ)-row_37.constant=IndependentCutLP.C014.B 37 := by decide +kernel
+def const_37 : (0:ℤ)-row_37.constant=IndependentCutLP.C014.B 37 := by decide +kernel
 def bits_38 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (127484 : ℕ).testBit a.val) (fun x => (127484 : ℕ).testBit (16+x.val))
 def row_38 : Form 60 := (.scale (-1) (cutForm T bits_38))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C014.A 38 j := by decide +kernel
+def coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C014.A 38 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C014.B 38 := by decide +kernel
+def const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C014.B 38 := by decide +kernel
 def bits_39 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (130620 : ℕ).testBit a.val) (fun x => (130620 : ℕ).testBit (16+x.val))
 def row_39 : Form 60 := (.scale (-1) (cutForm T bits_39))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C014.A 39 j := by decide +kernel
+def coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C014.A 39 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C014.B 39 := by decide +kernel
+def const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C014.B 39 := by decide +kernel
 def bits_40 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (331324 : ℕ).testBit a.val) (fun x => (331324 : ℕ).testBit (16+x.val))
 def row_40 : Form 60 := (.scale (-1) (cutForm T bits_40))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C014.A 40 j := by decide +kernel
+def coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C014.A 40 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C014.B 40 := by decide +kernel
+def const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C014.B 40 := by decide +kernel
 def bits_41 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (258496 : ℕ).testBit a.val) (fun x => (258496 : ℕ).testBit (16+x.val))
 def row_41 : Form 60 := (.scale (-1) (cutForm T bits_41))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C014.A 41 j := by decide +kernel
+def coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C014.A 41 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C014.B 41 := by decide +kernel
+def const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C014.B 41 := by decide +kernel
 def bits_42 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (125208 : ℕ).testBit a.val) (fun x => (125208 : ℕ).testBit (16+x.val))
 def row_42 : Form 60 := (.scale (-1) (cutForm T bits_42))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_42 : ∀j,row_42.coeff j=IndependentCutLP.C014.A 42 j := by decide +kernel
+def coeff_42 : ∀j,row_42.coeff j=IndependentCutLP.C014.A 42 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_42 : (-26:ℤ)-row_42.constant=IndependentCutLP.C014.B 42 := by decide +kernel
+def const_42 : (-26:ℤ)-row_42.constant=IndependentCutLP.C014.B 42 := by decide +kernel
 def bits_43 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (127356 : ℕ).testBit a.val) (fun x => (127356 : ℕ).testBit (16+x.val))
 def row_43 : Form 60 := (.scale (-1) (cutForm T bits_43))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_43 : ∀j,row_43.coeff j=IndependentCutLP.C014.A 43 j := by decide +kernel
+def coeff_43 : ∀j,row_43.coeff j=IndependentCutLP.C014.A 43 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_43 : (-26:ℤ)-row_43.constant=IndependentCutLP.C014.B 43 := by decide +kernel
+def const_43 : (-26:ℤ)-row_43.constant=IndependentCutLP.C014.B 43 := by decide +kernel
 def bits_44 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (124988 : ℕ).testBit a.val) (fun x => (124988 : ℕ).testBit (16+x.val))
 def row_44 : Form 60 := (.scale (-1) (cutForm T bits_44))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_44 : ∀j,row_44.coeff j=IndependentCutLP.C014.A 44 j := by decide +kernel
+def coeff_44 : ∀j,row_44.coeff j=IndependentCutLP.C014.A 44 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_44 : (-26:ℤ)-row_44.constant=IndependentCutLP.C014.B 44 := by decide +kernel
+def const_44 : (-26:ℤ)-row_44.constant=IndependentCutLP.C014.B 44 := by decide +kernel
 def bits_45 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (129596 : ℕ).testBit a.val) (fun x => (129596 : ℕ).testBit (16+x.val))
 def row_45 : Form 60 := (.scale (-1) (cutForm T bits_45))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_45 : ∀j,row_45.coeff j=IndependentCutLP.C014.A 45 j := by decide +kernel
+def coeff_45 : ∀j,row_45.coeff j=IndependentCutLP.C014.A 45 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_45 : (-26:ℤ)-row_45.constant=IndependentCutLP.C014.B 45 := by decide +kernel
+def const_45 : (-26:ℤ)-row_45.constant=IndependentCutLP.C014.B 45 := by decide +kernel
 def bits_46 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (127472 : ℕ).testBit a.val) (fun x => (127472 : ℕ).testBit (16+x.val))
 def row_46 : Form 60 := (.scale (-1) (cutForm T bits_46))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_46 : ∀j,row_46.coeff j=IndependentCutLP.C014.A 46 j := by decide +kernel
+def coeff_46 : ∀j,row_46.coeff j=IndependentCutLP.C014.A 46 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_46 : (-26:ℤ)-row_46.constant=IndependentCutLP.C014.B 46 := by decide +kernel
+def const_46 : (-26:ℤ)-row_46.constant=IndependentCutLP.C014.B 46 := by decide +kernel
 def bits_47 : Fin 16 ⊕ Fin 3 → Bool := Sum.elim (fun a => (339516 : ℕ).testBit a.val) (fun x => (339516 : ℕ).testBit (16+x.val))
 def row_47 : Form 60 := (.scale (-1) (cutForm T bits_47))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_47 : ∀j,row_47.coeff j=IndependentCutLP.C014.A 47 j := by decide +kernel
+def coeff_47 : ∀j,row_47.coeff j=IndependentCutLP.C014.A 47 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_47 : (-26:ℤ)-row_47.constant=IndependentCutLP.C014.B 47 := by decide +kernel
+def const_47 : (-26:ℤ)-row_47.constant=IndependentCutLP.C014.B 47 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem valid_0 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
@@ -10250,7 +11284,7 @@ theorem valid_22 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_23 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_23 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 23 j*flat N E j) ≤ IndependentCutLP.C014.B 23 := by
   apply of_eval_le row_23 _ _ (0:ℤ) (flat N E) coeff_23 const_23
   have h := S.cycle_left 8 2 (by decide +kernel)
@@ -10258,7 +11292,7 @@ theorem valid_23 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_24 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_24 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 24 j*flat N E j) ≤ IndependentCutLP.C014.B 24 := by
   apply of_eval_le row_24 _ _ (1:ℤ) (flat N E) coeff_24 const_24
   have h := S.cycle_both 9 2 1 (by decide +kernel) (by decide +kernel)
@@ -10266,7 +11300,7 @@ theorem valid_24 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_25 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_25 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 25 j*flat N E j) ≤ IndependentCutLP.C014.B 25 := by
   apply of_eval_le row_25 _ _ (0:ℤ) (flat N E) coeff_25 const_25
   have h := S.cycle_right 13 1 (by decide +kernel)
@@ -10274,7 +11308,7 @@ theorem valid_25 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_26 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_26 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 26 j*flat N E j) ≤ IndependentCutLP.C014.B 26 := by
   apply of_eval_le row_26 _ _ (1:ℤ) (flat N E) coeff_26 const_26
   have h := S.cycle_both 18 3 2 (by decide +kernel) (by decide +kernel)
@@ -10282,7 +11316,7 @@ theorem valid_26 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_27 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_27 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 27 j*flat N E j) ≤ IndependentCutLP.C014.B 27 := by
   apply of_eval_le row_27 _ _ (0:ℤ) (flat N E) coeff_27 const_27
   have h := S.cycle_left 19 3 (by decide +kernel)
@@ -10290,7 +11324,7 @@ theorem valid_27 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_28 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_28 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 28 j*flat N E j) ≤ IndependentCutLP.C014.B 28 := by
   apply of_eval_le row_28 _ _ (0:ℤ) (flat N E) coeff_28 const_28
   have h := S.cycle_left 20 3 (by decide +kernel)
@@ -10298,7 +11332,7 @@ theorem valid_28 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_29 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_29 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 29 j*flat N E j) ≤ IndependentCutLP.C014.B 29 := by
   apply of_eval_le row_29 _ _ (0:ℤ) (flat N E) coeff_29 const_29
   have h := S.cycle_right 21 2 (by decide +kernel)
@@ -10306,7 +11340,7 @@ theorem valid_29 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_30 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_30 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 30 j*flat N E j) ≤ IndependentCutLP.C014.B 30 := by
   apply of_eval_le row_30 _ _ (0:ℤ) (flat N E) coeff_30 const_30
   have h := S.cycle_right 23 2 (by decide +kernel)
@@ -10314,7 +11348,7 @@ theorem valid_30 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_31 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_31 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 31 j*flat N E j) ≤ IndependentCutLP.C014.B 31 := by
   apply of_eval_le row_31 _ _ (0:ℤ) (flat N E) coeff_31 const_31
   have h := S.cycle_right 27 0 (by decide +kernel)
@@ -10322,7 +11356,7 @@ theorem valid_31 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_32 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_32 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 32 j*flat N E j) ≤ IndependentCutLP.C014.B 32 := by
   apply of_eval_le row_32 _ _ (0:ℤ) (flat N E) coeff_32 const_32
   have h := S.cycle_right 28 3 (by decide +kernel)
@@ -10330,7 +11364,7 @@ theorem valid_32 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_33 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_33 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 33 j*flat N E j) ≤ IndependentCutLP.C014.B 33 := by
   apply of_eval_le row_33 _ _ (0:ℤ) (flat N E) coeff_33 const_33
   have h := S.cycle_left 35 4 (by decide +kernel)
@@ -10338,7 +11372,7 @@ theorem valid_33 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_34 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_34 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 34 j*flat N E j) ≤ IndependentCutLP.C014.B 34 := by
   apply of_eval_le row_34 _ _ (1:ℤ) (flat N E) coeff_34 const_34
   have h := S.cycle_both 36 4 0 (by decide +kernel) (by decide +kernel)
@@ -10346,7 +11380,7 @@ theorem valid_34 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_35 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_35 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 35 j*flat N E j) ≤ IndependentCutLP.C014.B 35 := by
   apply of_eval_le row_35 _ _ (1:ℤ) (flat N E) coeff_35 const_35
   have h := S.cycle_both 37 4 3 (by decide +kernel) (by decide +kernel)
@@ -10354,7 +11388,7 @@ theorem valid_35 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_36 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_36 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 36 j*flat N E j) ≤ IndependentCutLP.C014.B 36 := by
   apply of_eval_le row_36 _ _ (0:ℤ) (flat N E) coeff_36 const_36
   have h := S.cycle_left 38 4 (by decide +kernel)
@@ -10362,7 +11396,7 @@ theorem valid_36 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_37 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
+def valid_37 (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C014.A 37 j*flat N E j) ≤ IndependentCutLP.C014.B 37 := by
   apply of_eval_le row_37 _ _ (0:ℤ) (flat N E) coeff_37 const_37
   have h := S.cycle_right 42 3 (by decide +kernel)
@@ -10507,418 +11541,416 @@ theorem impossible (N : Fin 16 → ℤ) (E : Fin 44 → ℤ) (S : Feasible T N E
     · exact valid_46 N E S
     · exact valid_47 N E S
 end FastCutCase.C014
-
 -- CaseFast022low
-
 namespace FastCutCase.C022low
 open Finset ThreeExceptions FiniteCutTemplate GraphMass CutSummary CertifiedAffine AffineCut
 abbrev T := NativeCutTemplate.C022.table
 def row_0 : Form 57 := (verticesForm (n:=17) (e:=40))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C022low.A 0 j := by decide +kernel
+def coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C022low.A 0 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C022low.B 0 := by decide +kernel
+def const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C022low.B 0 := by decide +kernel
 def row_1 : Form 57 := (mForm T)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C022low.A 1 j := by decide +kernel
+def coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C022low.A 1 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_1 : (117:ℤ)-row_1.constant=IndependentCutLP.C022low.B 1 := by decide +kernel
+def const_1 : (117:ℤ)-row_1.constant=IndependentCutLP.C022low.B 1 := by decide +kernel
 def row_2 : Form 57 := (.scale (-1) (nv (n:=17) (e:=40) (T.cycle 2)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C022low.A 2 j := by decide +kernel
+def coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C022low.A 2 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C022low.B 2 := by decide +kernel
+def const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C022low.B 2 := by decide +kernel
 def row_3 : Form 57 := (.plus (degreeForm T 0) (.scale (-12) (nv (n:=17) (e:=40) 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C022low.A 3 j := by decide +kernel
+def coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C022low.A 3 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_3 : (0:ℤ)-row_3.constant=IndependentCutLP.C022low.B 3 := by decide +kernel
+def const_3 : (0:ℤ)-row_3.constant=IndependentCutLP.C022low.B 3 := by decide +kernel
 def row_4 : Form 57 := (.plus (degreeForm T 1) (.scale (-12) (nv (n:=17) (e:=40) 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C022low.A 4 j := by decide +kernel
+def coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C022low.A 4 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_4 : (0:ℤ)-row_4.constant=IndependentCutLP.C022low.B 4 := by decide +kernel
+def const_4 : (0:ℤ)-row_4.constant=IndependentCutLP.C022low.B 4 := by decide +kernel
 def row_5 : Form 57 := (.plus (degreeForm T 2) (.scale (-12) (nv (n:=17) (e:=40) 2)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C022low.A 5 j := by decide +kernel
+def coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C022low.A 5 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C022low.B 5 := by decide +kernel
+def const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C022low.B 5 := by decide +kernel
 def row_6 : Form 57 := (.plus (degreeForm T 3) (.scale (-12) (nv (n:=17) (e:=40) 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C022low.A 6 j := by decide +kernel
+def coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C022low.A 6 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C022low.B 6 := by decide +kernel
+def const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C022low.B 6 := by decide +kernel
 def row_7 : Form 57 := (.plus (degreeForm T 5) (.scale (-12) (nv (n:=17) (e:=40) 5)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C022low.A 7 j := by decide +kernel
+def coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C022low.A 7 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C022low.B 7 := by decide +kernel
+def const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C022low.B 7 := by decide +kernel
 def row_8 : Form 57 := (.plus (degreeForm T 6) (.scale (-12) (nv (n:=17) (e:=40) 6)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C022low.A 8 j := by decide +kernel
+def coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C022low.A 8 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C022low.B 8 := by decide +kernel
+def const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C022low.B 8 := by decide +kernel
 def row_9 : Form 57 := (.plus (degreeForm T 8) (.scale (-12) (nv (n:=17) (e:=40) 8)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C022low.A 9 j := by decide +kernel
+def coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C022low.A 9 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C022low.B 9 := by decide +kernel
+def const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C022low.B 9 := by decide +kernel
 def row_10 : Form 57 := (.plus (degreeForm T 9) (.scale (-12) (nv (n:=17) (e:=40) 9)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C022low.A 10 j := by decide +kernel
+def coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C022low.A 10 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C022low.B 10 := by decide +kernel
+def const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C022low.B 10 := by decide +kernel
 def row_11 : Form 57 := (.plus (degreeForm T 10) (.scale (-12) (nv (n:=17) (e:=40) 10)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C022low.A 11 j := by decide +kernel
+def coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C022low.A 11 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C022low.B 11 := by decide +kernel
+def const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C022low.B 11 := by decide +kernel
 def row_12 : Form 57 := (.plus (degreeForm T 11) (.scale (-12) (nv (n:=17) (e:=40) 11)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C022low.A 12 j := by decide +kernel
+def coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C022low.A 12 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C022low.B 12 := by decide +kernel
+def const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C022low.B 12 := by decide +kernel
 def row_13 : Form 57 := (.plus (degreeForm T 12) (.scale (-12) (nv (n:=17) (e:=40) 12)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C022low.A 13 j := by decide +kernel
+def coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C022low.A 13 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C022low.B 13 := by decide +kernel
+def const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C022low.B 13 := by decide +kernel
 def row_14 : Form 57 := (.plus (degreeForm T 13) (.scale (-12) (nv (n:=17) (e:=40) 13)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C022low.A 14 j := by decide +kernel
+def coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C022low.A 14 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C022low.B 14 := by decide +kernel
+def const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C022low.B 14 := by decide +kernel
 def row_15 : Form 57 := (.plus (degreeForm T 14) (.scale (-12) (nv (n:=17) (e:=40) 14)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C022low.A 15 j := by decide +kernel
+def coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C022low.A 15 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C022low.B 15 := by decide +kernel
+def const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C022low.B 15 := by decide +kernel
 def row_16 : Form 57 := (.plus (degreeForm T 15) (.scale (-12) (nv (n:=17) (e:=40) 15)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C022low.A 16 j := by decide +kernel
+def coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C022low.A 16 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_16 : (0:ℤ)-row_16.constant=IndependentCutLP.C022low.B 16 := by decide +kernel
+def const_16 : (0:ℤ)-row_16.constant=IndependentCutLP.C022low.B 16 := by decide +kernel
 def row_17 : Form 57 := (.scale (-1) (.plus (.plus (mForm T) (exceptionForm T 0)) (exceptionForm T 2)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C022low.A 17 j := by decide +kernel
+def coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C022low.A 17 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_17 : (-134:ℤ)-row_17.constant=IndependentCutLP.C022low.B 17 := by decide +kernel
+def const_17 : (-134:ℤ)-row_17.constant=IndependentCutLP.C022low.B 17 := by decide +kernel
 def colors_18 : Fin 17 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 0 else if x=1 then 1 else 1)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_18 : properAway T 0 colors_18 := by unfold properAway; decide +kernel
+def proper_18 : properAway T 0 colors_18 := by unfold properAway; decide +kernel
 def row_18 : Form 57 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 0 colors_18))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C022low.A 18 j := by decide +kernel
+def coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C022low.A 18 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_18 : (-130:ℤ)-row_18.constant=IndependentCutLP.C022low.B 18 := by decide +kernel
+def const_18 : (-130:ℤ)-row_18.constant=IndependentCutLP.C022low.B 18 := by decide +kernel
 def colors_19 : Fin 17 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 4 else if x=1 then 0 else 3)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_19 : properAway T 1 colors_19 := by unfold properAway; decide +kernel
+def proper_19 : properAway T 1 colors_19 := by unfold properAway; decide +kernel
 def row_19 : Form 57 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 1 colors_19))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C022low.A 19 j := by decide +kernel
+def coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C022low.A 19 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_19 : (-130:ℤ)-row_19.constant=IndependentCutLP.C022low.B 19 := by decide +kernel
+def const_19 : (-130:ℤ)-row_19.constant=IndependentCutLP.C022low.B 19 := by decide +kernel
 def colors_20 : Fin 17 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 1 else if x=1 then 3 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_20 : properAway T 2 colors_20 := by unfold properAway; decide +kernel
+def proper_20 : properAway T 2 colors_20 := by unfold properAway; decide +kernel
 def row_20 : Form 57 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 2 colors_20))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C022low.A 20 j := by decide +kernel
+def coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C022low.A 20 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_20 : (-130:ℤ)-row_20.constant=IndependentCutLP.C022low.B 20 := by decide +kernel
+def const_20 : (-130:ℤ)-row_20.constant=IndependentCutLP.C022low.B 20 := by decide +kernel
 def colors_21 : Fin 17 ⊕ Fin 3 → Fin 5 := Sum.elim (fun a => (T.slot a).1) (fun x => if x=0 then 4 else if x=1 then 3 else 0)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem proper_21 : properAway T 2 colors_21 := by unfold properAway; decide +kernel
+def proper_21 : properAway T 2 colors_21 := by unfold properAway; decide +kernel
 def row_21 : Form 57 := (.scale (-1) (.plus (mForm T) (.scale (2) (errorForm T 2 colors_21))))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C022low.A 21 j := by decide +kernel
+def coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C022low.A 21 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_21 : (-130:ℤ)-row_21.constant=IndependentCutLP.C022low.B 21 := by decide +kernel
+def const_21 : (-130:ℤ)-row_21.constant=IndependentCutLP.C022low.B 21 := by decide +kernel
 def row_22 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 4).2) (.scale (-1) (ev (n:=17) (e:=40) 4)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C022low.A 22 j := by decide +kernel
+def coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C022low.A 22 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_22 : (0:ℤ)-row_22.constant=IndependentCutLP.C022low.B 22 := by decide +kernel
+def const_22 : (0:ℤ)-row_22.constant=IndependentCutLP.C022low.B 22 := by decide +kernel
 def row_23 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 10).2) (.scale (-1) (ev (n:=17) (e:=40) 10)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C022low.A 23 j := by decide +kernel
+def coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C022low.A 23 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C022low.B 23 := by decide +kernel
+def const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C022low.B 23 := by decide +kernel
 def row_24 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 12).2) (.scale (-1) (ev (n:=17) (e:=40) 12)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C022low.A 24 j := by decide +kernel
+def coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C022low.A 24 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_24 : (0:ℤ)-row_24.constant=IndependentCutLP.C022low.B 24 := by decide +kernel
+def const_24 : (0:ℤ)-row_24.constant=IndependentCutLP.C022low.B 24 := by decide +kernel
 def row_25 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 13).2) (.scale (-1) (ev (n:=17) (e:=40) 13)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C022low.A 25 j := by decide +kernel
+def coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C022low.A 25 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_25 : (0:ℤ)-row_25.constant=IndependentCutLP.C022low.B 25 := by decide +kernel
+def const_25 : (0:ℤ)-row_25.constant=IndependentCutLP.C022low.B 25 := by decide +kernel
 def row_26 : Form 57 := (.plus (.plus (nv (n:=17) (e:=40) (T.ends 14).1) (nv (n:=17) (e:=40) (T.ends 14).2)) (.scale (-1) (ev (n:=17) (e:=40) 14)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C022low.A 26 j := by decide +kernel
+def coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C022low.A 26 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_26 : (1:ℤ)-row_26.constant=IndependentCutLP.C022low.B 26 := by decide +kernel
+def const_26 : (1:ℤ)-row_26.constant=IndependentCutLP.C022low.B 26 := by decide +kernel
 def row_27 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 19).2) (.scale (-1) (ev (n:=17) (e:=40) 19)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C022low.A 27 j := by decide +kernel
+def coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C022low.A 27 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_27 : (0:ℤ)-row_27.constant=IndependentCutLP.C022low.B 27 := by decide +kernel
+def const_27 : (0:ℤ)-row_27.constant=IndependentCutLP.C022low.B 27 := by decide +kernel
 def row_28 : Form 57 := (.plus (.plus (nv (n:=17) (e:=40) (T.ends 20).1) (nv (n:=17) (e:=40) (T.ends 20).2)) (.scale (-1) (ev (n:=17) (e:=40) 20)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C022low.A 28 j := by decide +kernel
+def coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C022low.A 28 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_28 : (1:ℤ)-row_28.constant=IndependentCutLP.C022low.B 28 := by decide +kernel
+def const_28 : (1:ℤ)-row_28.constant=IndependentCutLP.C022low.B 28 := by decide +kernel
 def row_29 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 21).2) (.scale (-1) (ev (n:=17) (e:=40) 21)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C022low.A 29 j := by decide +kernel
+def coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C022low.A 29 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_29 : (0:ℤ)-row_29.constant=IndependentCutLP.C022low.B 29 := by decide +kernel
+def const_29 : (0:ℤ)-row_29.constant=IndependentCutLP.C022low.B 29 := by decide +kernel
 def row_30 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 22).2) (.scale (-1) (ev (n:=17) (e:=40) 22)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C022low.A 30 j := by decide +kernel
+def coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C022low.A 30 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_30 : (0:ℤ)-row_30.constant=IndependentCutLP.C022low.B 30 := by decide +kernel
+def const_30 : (0:ℤ)-row_30.constant=IndependentCutLP.C022low.B 30 := by decide +kernel
 def row_31 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 27).1) (.scale (-1) (ev (n:=17) (e:=40) 27)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C022low.A 31 j := by decide +kernel
+def coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C022low.A 31 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_31 : (0:ℤ)-row_31.constant=IndependentCutLP.C022low.B 31 := by decide +kernel
+def const_31 : (0:ℤ)-row_31.constant=IndependentCutLP.C022low.B 31 := by decide +kernel
 def row_32 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 32).1) (.scale (-1) (ev (n:=17) (e:=40) 32)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C022low.A 32 j := by decide +kernel
+def coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C022low.A 32 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_32 : (0:ℤ)-row_32.constant=IndependentCutLP.C022low.B 32 := by decide +kernel
+def const_32 : (0:ℤ)-row_32.constant=IndependentCutLP.C022low.B 32 := by decide +kernel
 def row_33 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 38).1) (.scale (-1) (ev (n:=17) (e:=40) 38)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C022low.A 33 j := by decide +kernel
+def coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C022low.A 33 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_33 : (0:ℤ)-row_33.constant=IndependentCutLP.C022low.B 33 := by decide +kernel
+def const_33 : (0:ℤ)-row_33.constant=IndependentCutLP.C022low.B 33 := by decide +kernel
 def bits_34 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255968 : ℕ).testBit a.val) (fun x => (255968 : ℕ).testBit (17+x.val))
 def row_34 : Form 57 := (.scale (-1) (cutForm T bits_34))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C022low.A 34 j := by decide +kernel
+def coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C022low.A 34 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C022low.B 34 := by decide +kernel
+def const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C022low.B 34 := by decide +kernel
 def bits_35 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (977184 : ℕ).testBit a.val) (fun x => (977184 : ℕ).testBit (17+x.val))
 def row_35 : Form 57 := (.scale (-1) (cutForm T bits_35))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C022low.A 35 j := by decide +kernel
+def coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C022low.A 35 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C022low.B 35 := by decide +kernel
+def const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C022low.B 35 := by decide +kernel
 def bits_36 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (948256 : ℕ).testBit a.val) (fun x => (948256 : ℕ).testBit (17+x.val))
 def row_36 : Form 57 := (.scale (-1) (cutForm T bits_36))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C022low.A 36 j := by decide +kernel
+def coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C022low.A 36 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C022low.B 36 := by decide +kernel
+def const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C022low.B 36 := by decide +kernel
 def bits_37 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255964 : ℕ).testBit a.val) (fun x => (255964 : ℕ).testBit (17+x.val))
 def row_37 : Form 57 := (.scale (-1) (cutForm T bits_37))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C022low.A 37 j := by decide +kernel
+def coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C022low.A 37 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C022low.B 37 := by decide +kernel
+def const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C022low.B 37 := by decide +kernel
 def bits_38 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (964640 : ℕ).testBit a.val) (fun x => (964640 : ℕ).testBit (17+x.val))
 def row_38 : Form 57 := (.scale (-1) (cutForm T bits_38))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C022low.A 38 j := by decide +kernel
+def coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C022low.A 38 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C022low.B 38 := by decide +kernel
+def const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C022low.B 38 := by decide +kernel
 def bits_39 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (792622 : ℕ).testBit a.val) (fun x => (792622 : ℕ).testBit (17+x.val))
 def row_39 : Form 57 := (.scale (-1) (cutForm T bits_39))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C022low.A 39 j := by decide +kernel
+def coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C022low.A 39 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C022low.B 39 := by decide +kernel
+def const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C022low.B 39 := by decide +kernel
 def bits_40 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (71582 : ℕ).testBit a.val) (fun x => (71582 : ℕ).testBit (17+x.val))
 def row_40 : Form 57 := (.scale (-1) (cutForm T bits_40))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C022low.A 40 j := by decide +kernel
+def coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C022low.A 40 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C022low.B 40 := by decide +kernel
+def const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C022low.B 40 := by decide +kernel
 def bits_41 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255072 : ℕ).testBit a.val) (fun x => (255072 : ℕ).testBit (17+x.val))
 def row_41 : Form 57 := (.scale (-1) (cutForm T bits_41))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C022low.A 41 j := by decide +kernel
+def coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C022low.A 41 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C022low.B 41 := by decide +kernel
+def const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C022low.B 41 := by decide +kernel
 def bits_42 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (913568 : ℕ).testBit a.val) (fun x => (913568 : ℕ).testBit (17+x.val))
 def row_42 : Form 57 := (.scale (-1) (cutForm T bits_42))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_42 : ∀j,row_42.coeff j=IndependentCutLP.C022low.A 42 j := by decide +kernel
+def coeff_42 : ∀j,row_42.coeff j=IndependentCutLP.C022low.A 42 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_42 : (-26:ℤ)-row_42.constant=IndependentCutLP.C022low.B 42 := by decide +kernel
+def const_42 : (-26:ℤ)-row_42.constant=IndependentCutLP.C022low.B 42 := by decide +kernel
 def bits_43 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255776 : ℕ).testBit a.val) (fun x => (255776 : ℕ).testBit (17+x.val))
 def row_43 : Form 57 := (.scale (-1) (cutForm T bits_43))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_43 : ∀j,row_43.coeff j=IndependentCutLP.C022low.A 43 j := by decide +kernel
+def coeff_43 : ∀j,row_43.coeff j=IndependentCutLP.C022low.A 43 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_43 : (-26:ℤ)-row_43.constant=IndependentCutLP.C022low.B 43 := by decide +kernel
+def const_43 : (-26:ℤ)-row_43.constant=IndependentCutLP.C022low.B 43 := by decide +kernel
 def bits_44 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (1042464 : ℕ).testBit a.val) (fun x => (1042464 : ℕ).testBit (17+x.val))
 def row_44 : Form 57 := (.scale (-1) (cutForm T bits_44))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_44 : ∀j,row_44.coeff j=IndependentCutLP.C022low.A 44 j := by decide +kernel
+def coeff_44 : ∀j,row_44.coeff j=IndependentCutLP.C022low.A 44 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_44 : (-26:ℤ)-row_44.constant=IndependentCutLP.C022low.B 44 := by decide +kernel
+def const_44 : (-26:ℤ)-row_44.constant=IndependentCutLP.C022low.B 44 := by decide +kernel
 def bits_45 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255952 : ℕ).testBit a.val) (fun x => (255952 : ℕ).testBit (17+x.val))
 def row_45 : Form 57 := (.scale (-1) (cutForm T bits_45))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_45 : ∀j,row_45.coeff j=IndependentCutLP.C022low.A 45 j := by decide +kernel
+def coeff_45 : ∀j,row_45.coeff j=IndependentCutLP.C022low.A 45 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_45 : (-26:ℤ)-row_45.constant=IndependentCutLP.C022low.B 45 := by decide +kernel
+def const_45 : (-26:ℤ)-row_45.constant=IndependentCutLP.C022low.B 45 := by decide +kernel
 def bits_46 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (910048 : ℕ).testBit a.val) (fun x => (910048 : ℕ).testBit (17+x.val))
 def row_46 : Form 57 := (.scale (-1) (cutForm T bits_46))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_46 : ∀j,row_46.coeff j=IndependentCutLP.C022low.A 46 j := by decide +kernel
+def coeff_46 : ∀j,row_46.coeff j=IndependentCutLP.C022low.A 46 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_46 : (-26:ℤ)-row_46.constant=IndependentCutLP.C022low.B 46 := by decide +kernel
+def const_46 : (-26:ℤ)-row_46.constant=IndependentCutLP.C022low.B 46 := by decide +kernel
 def bits_47 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (235576 : ℕ).testBit a.val) (fun x => (235576 : ℕ).testBit (17+x.val))
 def row_47 : Form 57 := (.scale (-1) (cutForm T bits_47))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_47 : ∀j,row_47.coeff j=IndependentCutLP.C022low.A 47 j := by decide +kernel
+def coeff_47 : ∀j,row_47.coeff j=IndependentCutLP.C022low.A 47 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_47 : (-26:ℤ)-row_47.constant=IndependentCutLP.C022low.B 47 := by decide +kernel
+def const_47 : (-26:ℤ)-row_47.constant=IndependentCutLP.C022low.B 47 := by decide +kernel
 def bits_48 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (849952 : ℕ).testBit a.val) (fun x => (849952 : ℕ).testBit (17+x.val))
 def row_48 : Form 57 := (.scale (-1) (cutForm T bits_48))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_48 : ∀j,row_48.coeff j=IndependentCutLP.C022low.A 48 j := by decide +kernel
+def coeff_48 : ∀j,row_48.coeff j=IndependentCutLP.C022low.A 48 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_48 : (-26:ℤ)-row_48.constant=IndependentCutLP.C022low.B 48 := by decide +kernel
+def const_48 : (-26:ℤ)-row_48.constant=IndependentCutLP.C022low.B 48 := by decide +kernel
 def bits_49 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (219188 : ℕ).testBit a.val) (fun x => (219188 : ℕ).testBit (17+x.val))
 def row_49 : Form 57 := (.scale (-1) (cutForm T bits_49))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_49 : ∀j,row_49.coeff j=IndependentCutLP.C022low.A 49 j := by decide +kernel
+def coeff_49 : ∀j,row_49.coeff j=IndependentCutLP.C022low.A 49 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_49 : (-26:ℤ)-row_49.constant=IndependentCutLP.C022low.B 49 := by decide +kernel
+def const_49 : (-26:ℤ)-row_49.constant=IndependentCutLP.C022low.B 49 := by decide +kernel
 def bits_50 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (909536 : ℕ).testBit a.val) (fun x => (909536 : ℕ).testBit (17+x.val))
 def row_50 : Form 57 := (.scale (-1) (cutForm T bits_50))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_50 : ∀j,row_50.coeff j=IndependentCutLP.C022low.A 50 j := by decide +kernel
+def coeff_50 : ∀j,row_50.coeff j=IndependentCutLP.C022low.A 50 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_50 : (-26:ℤ)-row_50.constant=IndependentCutLP.C022low.B 50 := by decide +kernel
+def const_50 : (-26:ℤ)-row_50.constant=IndependentCutLP.C022low.B 50 := by decide +kernel
 def bits_51 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255840 : ℕ).testBit a.val) (fun x => (255840 : ℕ).testBit (17+x.val))
 def row_51 : Form 57 := (.scale (-1) (cutForm T bits_51))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_51 : ∀j,row_51.coeff j=IndependentCutLP.C022low.A 51 j := by decide +kernel
+def coeff_51 : ∀j,row_51.coeff j=IndependentCutLP.C022low.A 51 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_51 : (-26:ℤ)-row_51.constant=IndependentCutLP.C022low.B 51 := by decide +kernel
+def const_51 : (-26:ℤ)-row_51.constant=IndependentCutLP.C022low.B 51 := by decide +kernel
 def bits_52 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (247772 : ℕ).testBit a.val) (fun x => (247772 : ℕ).testBit (17+x.val))
 def row_52 : Form 57 := (.scale (-1) (cutForm T bits_52))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_52 : ∀j,row_52.coeff j=IndependentCutLP.C022low.A 52 j := by decide +kernel
+def coeff_52 : ∀j,row_52.coeff j=IndependentCutLP.C022low.A 52 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_52 : (-26:ℤ)-row_52.constant=IndependentCutLP.C022low.B 52 := by decide +kernel
+def const_52 : (-26:ℤ)-row_52.constant=IndependentCutLP.C022low.B 52 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem valid_0 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
@@ -11097,7 +12129,7 @@ theorem valid_21 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_22 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_22 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 22 j*flat N E j) ≤ IndependentCutLP.C022low.B 22 := by
   apply of_eval_le row_22 _ _ (0:ℤ) (flat N E) coeff_22 const_22
   have h := S.cycle_left 4 1 (by decide +kernel)
@@ -11105,7 +12137,7 @@ theorem valid_22 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_23 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_23 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 23 j*flat N E j) ≤ IndependentCutLP.C022low.B 23 := by
   apply of_eval_le row_23 _ _ (0:ℤ) (flat N E) coeff_23 const_23
   have h := S.cycle_left 10 3 (by decide +kernel)
@@ -11113,7 +12145,7 @@ theorem valid_23 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_24 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_24 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 24 j*flat N E j) ≤ IndependentCutLP.C022low.B 24 := by
   apply of_eval_le row_24 _ _ (0:ℤ) (flat N E) coeff_24 const_24
   have h := S.cycle_left 12 3 (by decide +kernel)
@@ -11121,7 +12153,7 @@ theorem valid_24 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_25 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_25 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 25 j*flat N E j) ≤ IndependentCutLP.C022low.B 25 := by
   apply of_eval_le row_25 _ _ (0:ℤ) (flat N E) coeff_25 const_25
   have h := S.cycle_left 13 3 (by decide +kernel)
@@ -11129,7 +12161,7 @@ theorem valid_25 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_26 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_26 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 26 j*flat N E j) ≤ IndependentCutLP.C022low.B 26 := by
   apply of_eval_le row_26 _ _ (1:ℤ) (flat N E) coeff_26 const_26
   have h := S.cycle_both 14 3 2 (by decide +kernel) (by decide +kernel)
@@ -11137,7 +12169,7 @@ theorem valid_26 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_27 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_27 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 27 j*flat N E j) ≤ IndependentCutLP.C022low.B 27 := by
   apply of_eval_le row_27 _ _ (0:ℤ) (flat N E) coeff_27 const_27
   have h := S.cycle_left 19 4 (by decide +kernel)
@@ -11145,7 +12177,7 @@ theorem valid_27 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_28 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_28 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 28 j*flat N E j) ≤ IndependentCutLP.C022low.B 28 := by
   apply of_eval_le row_28 _ _ (1:ℤ) (flat N E) coeff_28 const_28
   have h := S.cycle_both 20 4 0 (by decide +kernel) (by decide +kernel)
@@ -11153,7 +12185,7 @@ theorem valid_28 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_29 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_29 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 29 j*flat N E j) ≤ IndependentCutLP.C022low.B 29 := by
   apply of_eval_le row_29 _ _ (0:ℤ) (flat N E) coeff_29 const_29
   have h := S.cycle_left 21 4 (by decide +kernel)
@@ -11161,7 +12193,7 @@ theorem valid_29 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_30 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_30 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 30 j*flat N E j) ≤ IndependentCutLP.C022low.B 30 := by
   apply of_eval_le row_30 _ _ (0:ℤ) (flat N E) coeff_30 const_30
   have h := S.cycle_left 22 4 (by decide +kernel)
@@ -11169,7 +12201,7 @@ theorem valid_30 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_31 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_31 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 31 j*flat N E j) ≤ IndependentCutLP.C022low.B 31 := by
   apply of_eval_le row_31 _ _ (0:ℤ) (flat N E) coeff_31 const_31
   have h := S.cycle_right 27 0 (by decide +kernel)
@@ -11177,7 +12209,7 @@ theorem valid_31 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_32 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_32 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 32 j*flat N E j) ≤ IndependentCutLP.C022low.B 32 := by
   apply of_eval_le row_32 _ _ (0:ℤ) (flat N E) coeff_32 const_32
   have h := S.cycle_right 32 0 (by decide +kernel)
@@ -11185,7 +12217,7 @@ theorem valid_32 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_33 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
+def valid_33 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 12 117) :
     (∑j,IndependentCutLP.C022low.A 33 j*flat N E j) ≤ IndependentCutLP.C022low.B 33 := by
   apply of_eval_le row_33 _ _ (0:ℤ) (flat N E) coeff_33 const_33
   have h := S.cycle_right 38 3 (by decide +kernel)
@@ -11407,412 +12439,410 @@ theorem impossible (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E
     · exact valid_51 N E S
     · exact valid_52 N E S
 end FastCutCase.C022low
-
 -- CaseFast022high
-
 namespace FastCutCase.C022high
 open Finset ThreeExceptions FiniteCutTemplate GraphMass CutSummary CertifiedAffine AffineCut
 abbrev T := NativeCutTemplate.C022.table
 def row_0 : Form 57 := (verticesForm (n:=17) (e:=40))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C022high.A 0 j := by decide +kernel
+def coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C022high.A 0 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C022high.B 0 := by decide +kernel
+def const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C022high.B 0 := by decide +kernel
 def row_1 : Form 57 := (mForm T)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C022high.A 1 j := by decide +kernel
+def coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C022high.A 1 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C022high.B 1 := by decide +kernel
+def const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C022high.B 1 := by decide +kernel
 def row_2 : Form 57 := (.scale (-1) (nv (n:=17) (e:=40) (T.cycle 2)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C022high.A 2 j := by decide +kernel
+def coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C022high.A 2 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C022high.B 2 := by decide +kernel
+def const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C022high.B 2 := by decide +kernel
 def row_3 : Form 57 := (.plus (degreeForm T 0) (.scale (-11) (nv (n:=17) (e:=40) 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C022high.A 3 j := by decide +kernel
+def coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C022high.A 3 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_3 : (0:ℤ)-row_3.constant=IndependentCutLP.C022high.B 3 := by decide +kernel
+def const_3 : (0:ℤ)-row_3.constant=IndependentCutLP.C022high.B 3 := by decide +kernel
 def row_4 : Form 57 := (.plus (degreeForm T 1) (.scale (-11) (nv (n:=17) (e:=40) 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C022high.A 4 j := by decide +kernel
+def coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C022high.A 4 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_4 : (0:ℤ)-row_4.constant=IndependentCutLP.C022high.B 4 := by decide +kernel
+def const_4 : (0:ℤ)-row_4.constant=IndependentCutLP.C022high.B 4 := by decide +kernel
 def row_5 : Form 57 := (.plus (degreeForm T 5) (.scale (-11) (nv (n:=17) (e:=40) 5)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C022high.A 5 j := by decide +kernel
+def coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C022high.A 5 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C022high.B 5 := by decide +kernel
+def const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C022high.B 5 := by decide +kernel
 def row_6 : Form 57 := (.plus (degreeForm T 6) (.scale (-11) (nv (n:=17) (e:=40) 6)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C022high.A 6 j := by decide +kernel
+def coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C022high.A 6 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C022high.B 6 := by decide +kernel
+def const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C022high.B 6 := by decide +kernel
 def row_7 : Form 57 := (.plus (degreeForm T 8) (.scale (-11) (nv (n:=17) (e:=40) 8)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C022high.A 7 j := by decide +kernel
+def coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C022high.A 7 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C022high.B 7 := by decide +kernel
+def const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C022high.B 7 := by decide +kernel
 def row_8 : Form 57 := (.plus (degreeForm T 9) (.scale (-11) (nv (n:=17) (e:=40) 9)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C022high.A 8 j := by decide +kernel
+def coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C022high.A 8 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C022high.B 8 := by decide +kernel
+def const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C022high.B 8 := by decide +kernel
 def row_9 : Form 57 := (.plus (degreeForm T 10) (.scale (-11) (nv (n:=17) (e:=40) 10)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C022high.A 9 j := by decide +kernel
+def coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C022high.A 9 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C022high.B 9 := by decide +kernel
+def const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C022high.B 9 := by decide +kernel
 def row_10 : Form 57 := (.plus (degreeForm T 11) (.scale (-11) (nv (n:=17) (e:=40) 11)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C022high.A 10 j := by decide +kernel
+def coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C022high.A 10 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C022high.B 10 := by decide +kernel
+def const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C022high.B 10 := by decide +kernel
 def row_11 : Form 57 := (.plus (degreeForm T 13) (.scale (-11) (nv (n:=17) (e:=40) 13)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C022high.A 11 j := by decide +kernel
+def coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C022high.A 11 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C022high.B 11 := by decide +kernel
+def const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C022high.B 11 := by decide +kernel
 def row_12 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 4).2) (.scale (-1) (ev (n:=17) (e:=40) 4)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C022high.A 12 j := by decide +kernel
+def coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C022high.A 12 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C022high.B 12 := by decide +kernel
+def const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C022high.B 12 := by decide +kernel
 def row_13 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 10).2) (.scale (-1) (ev (n:=17) (e:=40) 10)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C022high.A 13 j := by decide +kernel
+def coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C022high.A 13 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C022high.B 13 := by decide +kernel
+def const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C022high.B 13 := by decide +kernel
 def row_14 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 12).2) (.scale (-1) (ev (n:=17) (e:=40) 12)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C022high.A 14 j := by decide +kernel
+def coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C022high.A 14 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C022high.B 14 := by decide +kernel
+def const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C022high.B 14 := by decide +kernel
 def row_15 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 13).2) (.scale (-1) (ev (n:=17) (e:=40) 13)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C022high.A 15 j := by decide +kernel
+def coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C022high.A 15 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C022high.B 15 := by decide +kernel
+def const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C022high.B 15 := by decide +kernel
 def row_16 : Form 57 := (.plus (.plus (nv (n:=17) (e:=40) (T.ends 14).1) (nv (n:=17) (e:=40) (T.ends 14).2)) (.scale (-1) (ev (n:=17) (e:=40) 14)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C022high.A 16 j := by decide +kernel
+def coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C022high.A 16 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_16 : (1:ℤ)-row_16.constant=IndependentCutLP.C022high.B 16 := by decide +kernel
+def const_16 : (1:ℤ)-row_16.constant=IndependentCutLP.C022high.B 16 := by decide +kernel
 def row_17 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 19).2) (.scale (-1) (ev (n:=17) (e:=40) 19)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C022high.A 17 j := by decide +kernel
+def coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C022high.A 17 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_17 : (0:ℤ)-row_17.constant=IndependentCutLP.C022high.B 17 := by decide +kernel
+def const_17 : (0:ℤ)-row_17.constant=IndependentCutLP.C022high.B 17 := by decide +kernel
 def row_18 : Form 57 := (.plus (.plus (nv (n:=17) (e:=40) (T.ends 20).1) (nv (n:=17) (e:=40) (T.ends 20).2)) (.scale (-1) (ev (n:=17) (e:=40) 20)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C022high.A 18 j := by decide +kernel
+def coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C022high.A 18 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_18 : (1:ℤ)-row_18.constant=IndependentCutLP.C022high.B 18 := by decide +kernel
+def const_18 : (1:ℤ)-row_18.constant=IndependentCutLP.C022high.B 18 := by decide +kernel
 def row_19 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 21).2) (.scale (-1) (ev (n:=17) (e:=40) 21)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C022high.A 19 j := by decide +kernel
+def coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C022high.A 19 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_19 : (0:ℤ)-row_19.constant=IndependentCutLP.C022high.B 19 := by decide +kernel
+def const_19 : (0:ℤ)-row_19.constant=IndependentCutLP.C022high.B 19 := by decide +kernel
 def row_20 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 22).2) (.scale (-1) (ev (n:=17) (e:=40) 22)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C022high.A 20 j := by decide +kernel
+def coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C022high.A 20 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_20 : (0:ℤ)-row_20.constant=IndependentCutLP.C022high.B 20 := by decide +kernel
+def const_20 : (0:ℤ)-row_20.constant=IndependentCutLP.C022high.B 20 := by decide +kernel
 def row_21 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 27).1) (.scale (-1) (ev (n:=17) (e:=40) 27)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C022high.A 21 j := by decide +kernel
+def coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C022high.A 21 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_21 : (0:ℤ)-row_21.constant=IndependentCutLP.C022high.B 21 := by decide +kernel
+def const_21 : (0:ℤ)-row_21.constant=IndependentCutLP.C022high.B 21 := by decide +kernel
 def row_22 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 32).1) (.scale (-1) (ev (n:=17) (e:=40) 32)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C022high.A 22 j := by decide +kernel
+def coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C022high.A 22 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_22 : (0:ℤ)-row_22.constant=IndependentCutLP.C022high.B 22 := by decide +kernel
+def const_22 : (0:ℤ)-row_22.constant=IndependentCutLP.C022high.B 22 := by decide +kernel
 def row_23 : Form 57 := (.plus (nv (n:=17) (e:=40) (T.ends 38).1) (.scale (-1) (ev (n:=17) (e:=40) 38)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C022high.A 23 j := by decide +kernel
+def coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C022high.A 23 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C022high.B 23 := by decide +kernel
+def const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C022high.B 23 := by decide +kernel
 def bits_24 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255968 : ℕ).testBit a.val) (fun x => (255968 : ℕ).testBit (17+x.val))
 def row_24 : Form 57 := (.scale (-1) (cutForm T bits_24))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C022high.A 24 j := by decide +kernel
+def coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C022high.A 24 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_24 : (-26:ℤ)-row_24.constant=IndependentCutLP.C022high.B 24 := by decide +kernel
+def const_24 : (-26:ℤ)-row_24.constant=IndependentCutLP.C022high.B 24 := by decide +kernel
 def bits_25 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255188 : ℕ).testBit a.val) (fun x => (255188 : ℕ).testBit (17+x.val))
 def row_25 : Form 57 := (.scale (-1) (cutForm T bits_25))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C022high.A 25 j := by decide +kernel
+def coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C022high.A 25 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_25 : (-26:ℤ)-row_25.constant=IndependentCutLP.C022high.B 25 := by decide +kernel
+def const_25 : (-26:ℤ)-row_25.constant=IndependentCutLP.C022high.B 25 := by decide +kernel
 def bits_26 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (977184 : ℕ).testBit a.val) (fun x => (977184 : ℕ).testBit (17+x.val))
 def row_26 : Form 57 := (.scale (-1) (cutForm T bits_26))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C022high.A 26 j := by decide +kernel
+def coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C022high.A 26 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_26 : (-26:ℤ)-row_26.constant=IndependentCutLP.C022high.B 26 := by decide +kernel
+def const_26 : (-26:ℤ)-row_26.constant=IndependentCutLP.C022high.B 26 := by decide +kernel
 def bits_27 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (948256 : ℕ).testBit a.val) (fun x => (948256 : ℕ).testBit (17+x.val))
 def row_27 : Form 57 := (.scale (-1) (cutForm T bits_27))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C022high.A 27 j := by decide +kernel
+def coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C022high.A 27 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_27 : (-26:ℤ)-row_27.constant=IndependentCutLP.C022high.B 27 := by decide +kernel
+def const_27 : (-26:ℤ)-row_27.constant=IndependentCutLP.C022high.B 27 := by decide +kernel
 def bits_28 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255964 : ℕ).testBit a.val) (fun x => (255964 : ℕ).testBit (17+x.val))
 def row_28 : Form 57 := (.scale (-1) (cutForm T bits_28))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C022high.A 28 j := by decide +kernel
+def coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C022high.A 28 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_28 : (-26:ℤ)-row_28.constant=IndependentCutLP.C022high.B 28 := by decide +kernel
+def const_28 : (-26:ℤ)-row_28.constant=IndependentCutLP.C022high.B 28 := by decide +kernel
 def bits_29 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (202812 : ℕ).testBit a.val) (fun x => (202812 : ℕ).testBit (17+x.val))
 def row_29 : Form 57 := (.scale (-1) (cutForm T bits_29))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C022high.A 29 j := by decide +kernel
+def coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C022high.A 29 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_29 : (-26:ℤ)-row_29.constant=IndependentCutLP.C022high.B 29 := by decide +kernel
+def const_29 : (-26:ℤ)-row_29.constant=IndependentCutLP.C022high.B 29 := by decide +kernel
 def bits_30 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (964640 : ℕ).testBit a.val) (fun x => (964640 : ℕ).testBit (17+x.val))
 def row_30 : Form 57 := (.scale (-1) (cutForm T bits_30))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C022high.A 30 j := by decide +kernel
+def coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C022high.A 30 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_30 : (-26:ℤ)-row_30.constant=IndependentCutLP.C022high.B 30 := by decide +kernel
+def const_30 : (-26:ℤ)-row_30.constant=IndependentCutLP.C022high.B 30 := by decide +kernel
 def bits_31 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (792622 : ℕ).testBit a.val) (fun x => (792622 : ℕ).testBit (17+x.val))
 def row_31 : Form 57 := (.scale (-1) (cutForm T bits_31))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C022high.A 31 j := by decide +kernel
+def coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C022high.A 31 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_31 : (-26:ℤ)-row_31.constant=IndependentCutLP.C022high.B 31 := by decide +kernel
+def const_31 : (-26:ℤ)-row_31.constant=IndependentCutLP.C022high.B 31 := by decide +kernel
 def bits_32 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255072 : ℕ).testBit a.val) (fun x => (255072 : ℕ).testBit (17+x.val))
 def row_32 : Form 57 := (.scale (-1) (cutForm T bits_32))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C022high.A 32 j := by decide +kernel
+def coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C022high.A 32 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_32 : (-26:ℤ)-row_32.constant=IndependentCutLP.C022high.B 32 := by decide +kernel
+def const_32 : (-26:ℤ)-row_32.constant=IndependentCutLP.C022high.B 32 := by decide +kernel
 def bits_33 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (1042976 : ℕ).testBit a.val) (fun x => (1042976 : ℕ).testBit (17+x.val))
 def row_33 : Form 57 := (.scale (-1) (cutForm T bits_33))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C022high.A 33 j := by decide +kernel
+def coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C022high.A 33 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_33 : (-26:ℤ)-row_33.constant=IndependentCutLP.C022high.B 33 := by decide +kernel
+def const_33 : (-26:ℤ)-row_33.constant=IndependentCutLP.C022high.B 33 := by decide +kernel
 def bits_34 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (616390 : ℕ).testBit a.val) (fun x => (616390 : ℕ).testBit (17+x.val))
 def row_34 : Form 57 := (.scale (-1) (cutForm T bits_34))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C022high.A 34 j := by decide +kernel
+def coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C022high.A 34 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C022high.B 34 := by decide +kernel
+def const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C022high.B 34 := by decide +kernel
 def bits_35 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (913568 : ℕ).testBit a.val) (fun x => (913568 : ℕ).testBit (17+x.val))
 def row_35 : Form 57 := (.scale (-1) (cutForm T bits_35))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C022high.A 35 j := by decide +kernel
+def coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C022high.A 35 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C022high.B 35 := by decide +kernel
+def const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C022high.B 35 := by decide +kernel
 def bits_36 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (743476 : ℕ).testBit a.val) (fun x => (743476 : ℕ).testBit (17+x.val))
 def row_36 : Form 57 := (.scale (-1) (cutForm T bits_36))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C022high.A 36 j := by decide +kernel
+def coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C022high.A 36 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C022high.B 36 := by decide +kernel
+def const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C022high.B 36 := by decide +kernel
 def bits_37 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255776 : ℕ).testBit a.val) (fun x => (255776 : ℕ).testBit (17+x.val))
 def row_37 : Form 57 := (.scale (-1) (cutForm T bits_37))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C022high.A 37 j := by decide +kernel
+def coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C022high.A 37 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C022high.B 37 := by decide +kernel
+def const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C022high.B 37 := by decide +kernel
 def bits_38 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (1042464 : ℕ).testBit a.val) (fun x => (1042464 : ℕ).testBit (17+x.val))
 def row_38 : Form 57 := (.scale (-1) (cutForm T bits_38))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C022high.A 38 j := by decide +kernel
+def coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C022high.A 38 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C022high.B 38 := by decide +kernel
+def const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C022high.B 38 := by decide +kernel
 def bits_39 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255952 : ℕ).testBit a.val) (fun x => (255952 : ℕ).testBit (17+x.val))
 def row_39 : Form 57 := (.scale (-1) (cutForm T bits_39))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C022high.A 39 j := by decide +kernel
+def coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C022high.A 39 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C022high.B 39 := by decide +kernel
+def const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C022high.B 39 := by decide +kernel
 def bits_40 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (235576 : ℕ).testBit a.val) (fun x => (235576 : ℕ).testBit (17+x.val))
 def row_40 : Form 57 := (.scale (-1) (cutForm T bits_40))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C022high.A 40 j := by decide +kernel
+def coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C022high.A 40 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C022high.B 40 := by decide +kernel
+def const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C022high.B 40 := by decide +kernel
 def bits_41 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (800800 : ℕ).testBit a.val) (fun x => (800800 : ℕ).testBit (17+x.val))
 def row_41 : Form 57 := (.scale (-1) (cutForm T bits_41))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C022high.A 41 j := by decide +kernel
+def coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C022high.A 41 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C022high.B 41 := by decide +kernel
+def const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C022high.B 41 := by decide +kernel
 def bits_42 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (849952 : ℕ).testBit a.val) (fun x => (849952 : ℕ).testBit (17+x.val))
 def row_42 : Form 57 := (.scale (-1) (cutForm T bits_42))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_42 : ∀j,row_42.coeff j=IndependentCutLP.C022high.A 42 j := by decide +kernel
+def coeff_42 : ∀j,row_42.coeff j=IndependentCutLP.C022high.A 42 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_42 : (-26:ℤ)-row_42.constant=IndependentCutLP.C022high.B 42 := by decide +kernel
+def const_42 : (-26:ℤ)-row_42.constant=IndependentCutLP.C022high.B 42 := by decide +kernel
 def bits_43 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (219188 : ℕ).testBit a.val) (fun x => (219188 : ℕ).testBit (17+x.val))
 def row_43 : Form 57 := (.scale (-1) (cutForm T bits_43))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_43 : ∀j,row_43.coeff j=IndependentCutLP.C022high.A 43 j := by decide +kernel
+def coeff_43 : ∀j,row_43.coeff j=IndependentCutLP.C022high.A 43 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_43 : (-26:ℤ)-row_43.constant=IndependentCutLP.C022high.B 43 := by decide +kernel
+def const_43 : (-26:ℤ)-row_43.constant=IndependentCutLP.C022high.B 43 := by decide +kernel
 def bits_44 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (432184 : ℕ).testBit a.val) (fun x => (432184 : ℕ).testBit (17+x.val))
 def row_44 : Form 57 := (.scale (-1) (cutForm T bits_44))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_44 : ∀j,row_44.coeff j=IndependentCutLP.C022high.A 44 j := by decide +kernel
+def coeff_44 : ∀j,row_44.coeff j=IndependentCutLP.C022high.A 44 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_44 : (-26:ℤ)-row_44.constant=IndependentCutLP.C022high.B 44 := by decide +kernel
+def const_44 : (-26:ℤ)-row_44.constant=IndependentCutLP.C022high.B 44 := by decide +kernel
 def bits_45 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (909536 : ℕ).testBit a.val) (fun x => (909536 : ℕ).testBit (17+x.val))
 def row_45 : Form 57 := (.scale (-1) (cutForm T bits_45))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_45 : ∀j,row_45.coeff j=IndependentCutLP.C022high.A 45 j := by decide +kernel
+def coeff_45 : ∀j,row_45.coeff j=IndependentCutLP.C022high.A 45 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_45 : (-26:ℤ)-row_45.constant=IndependentCutLP.C022high.B 45 := by decide +kernel
+def const_45 : (-26:ℤ)-row_45.constant=IndependentCutLP.C022high.B 45 := by decide +kernel
 def bits_46 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255328 : ℕ).testBit a.val) (fun x => (255328 : ℕ).testBit (17+x.val))
 def row_46 : Form 57 := (.scale (-1) (cutForm T bits_46))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_46 : ∀j,row_46.coeff j=IndependentCutLP.C022high.A 46 j := by decide +kernel
+def coeff_46 : ∀j,row_46.coeff j=IndependentCutLP.C022high.A 46 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_46 : (-26:ℤ)-row_46.constant=IndependentCutLP.C022high.B 46 := by decide +kernel
+def const_46 : (-26:ℤ)-row_46.constant=IndependentCutLP.C022high.B 46 := by decide +kernel
 def bits_47 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (256032 : ℕ).testBit a.val) (fun x => (256032 : ℕ).testBit (17+x.val))
 def row_47 : Form 57 := (.scale (-1) (cutForm T bits_47))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_47 : ∀j,row_47.coeff j=IndependentCutLP.C022high.A 47 j := by decide +kernel
+def coeff_47 : ∀j,row_47.coeff j=IndependentCutLP.C022high.A 47 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_47 : (-26:ℤ)-row_47.constant=IndependentCutLP.C022high.B 47 := by decide +kernel
+def const_47 : (-26:ℤ)-row_47.constant=IndependentCutLP.C022high.B 47 := by decide +kernel
 def bits_48 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (792634 : ℕ).testBit a.val) (fun x => (792634 : ℕ).testBit (17+x.val))
 def row_48 : Form 57 := (.scale (-1) (cutForm T bits_48))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_48 : ∀j,row_48.coeff j=IndependentCutLP.C022high.A 48 j := by decide +kernel
+def coeff_48 : ∀j,row_48.coeff j=IndependentCutLP.C022high.A 48 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_48 : (-26:ℤ)-row_48.constant=IndependentCutLP.C022high.B 48 := by decide +kernel
+def const_48 : (-26:ℤ)-row_48.constant=IndependentCutLP.C022high.B 48 := by decide +kernel
 def bits_49 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (255840 : ℕ).testBit a.val) (fun x => (255840 : ℕ).testBit (17+x.val))
 def row_49 : Form 57 := (.scale (-1) (cutForm T bits_49))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_49 : ∀j,row_49.coeff j=IndependentCutLP.C022high.A 49 j := by decide +kernel
+def coeff_49 : ∀j,row_49.coeff j=IndependentCutLP.C022high.A 49 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_49 : (-26:ℤ)-row_49.constant=IndependentCutLP.C022high.B 49 := by decide +kernel
+def const_49 : (-26:ℤ)-row_49.constant=IndependentCutLP.C022high.B 49 := by decide +kernel
 def bits_50 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (550854 : ℕ).testBit a.val) (fun x => (550854 : ℕ).testBit (17+x.val))
 def row_50 : Form 57 := (.scale (-1) (cutForm T bits_50))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_50 : ∀j,row_50.coeff j=IndependentCutLP.C022high.A 50 j := by decide +kernel
+def coeff_50 : ∀j,row_50.coeff j=IndependentCutLP.C022high.A 50 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_50 : (-26:ℤ)-row_50.constant=IndependentCutLP.C022high.B 50 := by decide +kernel
+def const_50 : (-26:ℤ)-row_50.constant=IndependentCutLP.C022high.B 50 := by decide +kernel
 def bits_51 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (267998 : ℕ).testBit a.val) (fun x => (267998 : ℕ).testBit (17+x.val))
 def row_51 : Form 57 := (.scale (-1) (cutForm T bits_51))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_51 : ∀j,row_51.coeff j=IndependentCutLP.C022high.A 51 j := by decide +kernel
+def coeff_51 : ∀j,row_51.coeff j=IndependentCutLP.C022high.A 51 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_51 : (-26:ℤ)-row_51.constant=IndependentCutLP.C022high.B 51 := by decide +kernel
+def const_51 : (-26:ℤ)-row_51.constant=IndependentCutLP.C022high.B 51 := by decide +kernel
 def bits_52 : Fin 17 ⊕ Fin 3 → Bool := Sum.elim (fun a => (529886 : ℕ).testBit a.val) (fun x => (529886 : ℕ).testBit (17+x.val))
 def row_52 : Form 57 := (.scale (-1) (cutForm T bits_52))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_52 : ∀j,row_52.coeff j=IndependentCutLP.C022high.A 52 j := by decide +kernel
+def coeff_52 : ∀j,row_52.coeff j=IndependentCutLP.C022high.A 52 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_52 : (-26:ℤ)-row_52.constant=IndependentCutLP.C022high.B 52 := by decide +kernel
+def const_52 : (-26:ℤ)-row_52.constant=IndependentCutLP.C022high.B 52 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem valid_0 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
@@ -11911,7 +12941,7 @@ theorem valid_11 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_12 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_12 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 12 j*flat N E j) ≤ IndependentCutLP.C022high.B 12 := by
   apply of_eval_le row_12 _ _ (0:ℤ) (flat N E) coeff_12 const_12
   have h := S.cycle_left 4 1 (by decide +kernel)
@@ -11919,7 +12949,7 @@ theorem valid_12 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_13 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_13 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 13 j*flat N E j) ≤ IndependentCutLP.C022high.B 13 := by
   apply of_eval_le row_13 _ _ (0:ℤ) (flat N E) coeff_13 const_13
   have h := S.cycle_left 10 3 (by decide +kernel)
@@ -11927,7 +12957,7 @@ theorem valid_13 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_14 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_14 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 14 j*flat N E j) ≤ IndependentCutLP.C022high.B 14 := by
   apply of_eval_le row_14 _ _ (0:ℤ) (flat N E) coeff_14 const_14
   have h := S.cycle_left 12 3 (by decide +kernel)
@@ -11935,7 +12965,7 @@ theorem valid_14 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_15 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_15 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 15 j*flat N E j) ≤ IndependentCutLP.C022high.B 15 := by
   apply of_eval_le row_15 _ _ (0:ℤ) (flat N E) coeff_15 const_15
   have h := S.cycle_left 13 3 (by decide +kernel)
@@ -11943,7 +12973,7 @@ theorem valid_15 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_16 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_16 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 16 j*flat N E j) ≤ IndependentCutLP.C022high.B 16 := by
   apply of_eval_le row_16 _ _ (1:ℤ) (flat N E) coeff_16 const_16
   have h := S.cycle_both 14 3 2 (by decide +kernel) (by decide +kernel)
@@ -11951,7 +12981,7 @@ theorem valid_16 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_17 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_17 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 17 j*flat N E j) ≤ IndependentCutLP.C022high.B 17 := by
   apply of_eval_le row_17 _ _ (0:ℤ) (flat N E) coeff_17 const_17
   have h := S.cycle_left 19 4 (by decide +kernel)
@@ -11959,7 +12989,7 @@ theorem valid_17 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_18 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_18 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 18 j*flat N E j) ≤ IndependentCutLP.C022high.B 18 := by
   apply of_eval_le row_18 _ _ (1:ℤ) (flat N E) coeff_18 const_18
   have h := S.cycle_both 20 4 0 (by decide +kernel) (by decide +kernel)
@@ -11967,7 +12997,7 @@ theorem valid_18 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_19 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_19 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 19 j*flat N E j) ≤ IndependentCutLP.C022high.B 19 := by
   apply of_eval_le row_19 _ _ (0:ℤ) (flat N E) coeff_19 const_19
   have h := S.cycle_left 21 4 (by decide +kernel)
@@ -11975,7 +13005,7 @@ theorem valid_19 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_20 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_20 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 20 j*flat N E j) ≤ IndependentCutLP.C022high.B 20 := by
   apply of_eval_le row_20 _ _ (0:ℤ) (flat N E) coeff_20 const_20
   have h := S.cycle_left 22 4 (by decide +kernel)
@@ -11983,7 +13013,7 @@ theorem valid_20 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_21 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_21 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 21 j*flat N E j) ≤ IndependentCutLP.C022high.B 21 := by
   apply of_eval_le row_21 _ _ (0:ℤ) (flat N E) coeff_21 const_21
   have h := S.cycle_right 27 0 (by decide +kernel)
@@ -11991,7 +13021,7 @@ theorem valid_21 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_22 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_22 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 22 j*flat N E j) ≤ IndependentCutLP.C022high.B 22 := by
   apply of_eval_le row_22 _ _ (0:ℤ) (flat N E) coeff_22 const_22
   have h := S.cycle_right 32 0 (by decide +kernel)
@@ -11999,7 +13029,7 @@ theorem valid_22 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_23 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
+def valid_23 (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E 11 121) :
     (∑j,IndependentCutLP.C022high.A 23 j*flat N E j) ≤ IndependentCutLP.C022high.B 23 := by
   apply of_eval_le row_23 _ _ (0:ℤ) (flat N E) coeff_23 const_23
   have h := S.cycle_right 38 3 (by decide +kernel)
@@ -12301,322 +13331,320 @@ theorem impossible (N : Fin 17 → ℤ) (E : Fin 40 → ℤ) (S : Feasible T N E
     · exact valid_51 N E S
     · exact valid_52 N E S
 end FastCutCase.C022high
-
 -- CaseFast023
-
 namespace FastCutCase.C023
 open Finset ThreeExceptions FiniteCutTemplate GraphMass CutSummary CertifiedAffine AffineCut
 abbrev T := NativeCutTemplate.C023.table
 def row_0 : Form 51 := (verticesForm (n:=15) (e:=36))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C023.A 0 j := by decide +kernel
+def coeff_0 : ∀j,row_0.coeff j=IndependentCutLP.C023.A 0 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C023.B 0 := by decide +kernel
+def const_0 : (22:ℤ)-row_0.constant=IndependentCutLP.C023.B 0 := by decide +kernel
 def row_1 : Form 51 := (mForm T)
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C023.A 1 j := by decide +kernel
+def coeff_1 : ∀j,row_1.coeff j=IndependentCutLP.C023.A 1 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C023.B 1 := by decide +kernel
+def const_1 : (121:ℤ)-row_1.constant=IndependentCutLP.C023.B 1 := by decide +kernel
 def row_2 : Form 51 := (.scale (-1) (nv (n:=15) (e:=36) (T.cycle 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C023.A 2 j := by decide +kernel
+def coeff_2 : ∀j,row_2.coeff j=IndependentCutLP.C023.A 2 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C023.B 2 := by decide +kernel
+def const_2 : (-1:ℤ)-row_2.constant=IndependentCutLP.C023.B 2 := by decide +kernel
 def row_3 : Form 51 := (.scale (-1) (nv (n:=15) (e:=36) (T.cycle 2)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C023.A 3 j := by decide +kernel
+def coeff_3 : ∀j,row_3.coeff j=IndependentCutLP.C023.A 3 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_3 : (-1:ℤ)-row_3.constant=IndependentCutLP.C023.B 3 := by decide +kernel
+def const_3 : (-1:ℤ)-row_3.constant=IndependentCutLP.C023.B 3 := by decide +kernel
 def row_4 : Form 51 := (.scale (-1) (nv (n:=15) (e:=36) (T.cycle 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C023.A 4 j := by decide +kernel
+def coeff_4 : ∀j,row_4.coeff j=IndependentCutLP.C023.A 4 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_4 : (-1:ℤ)-row_4.constant=IndependentCutLP.C023.B 4 := by decide +kernel
+def const_4 : (-1:ℤ)-row_4.constant=IndependentCutLP.C023.B 4 := by decide +kernel
 def row_5 : Form 51 := (.plus (degreeForm T 0) (.scale (-12) (nv (n:=15) (e:=36) 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C023.A 5 j := by decide +kernel
+def coeff_5 : ∀j,row_5.coeff j=IndependentCutLP.C023.A 5 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C023.B 5 := by decide +kernel
+def const_5 : (0:ℤ)-row_5.constant=IndependentCutLP.C023.B 5 := by decide +kernel
 def row_6 : Form 51 := (.plus (degreeForm T 1) (.scale (-12) (nv (n:=15) (e:=36) 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C023.A 6 j := by decide +kernel
+def coeff_6 : ∀j,row_6.coeff j=IndependentCutLP.C023.A 6 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C023.B 6 := by decide +kernel
+def const_6 : (0:ℤ)-row_6.constant=IndependentCutLP.C023.B 6 := by decide +kernel
 def row_7 : Form 51 := (.plus (degreeForm T 2) (.scale (-12) (nv (n:=15) (e:=36) 2)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C023.A 7 j := by decide +kernel
+def coeff_7 : ∀j,row_7.coeff j=IndependentCutLP.C023.A 7 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C023.B 7 := by decide +kernel
+def const_7 : (0:ℤ)-row_7.constant=IndependentCutLP.C023.B 7 := by decide +kernel
 def row_8 : Form 51 := (.plus (degreeForm T 3) (.scale (-12) (nv (n:=15) (e:=36) 3)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C023.A 8 j := by decide +kernel
+def coeff_8 : ∀j,row_8.coeff j=IndependentCutLP.C023.A 8 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C023.B 8 := by decide +kernel
+def const_8 : (0:ℤ)-row_8.constant=IndependentCutLP.C023.B 8 := by decide +kernel
 def row_9 : Form 51 := (.plus (degreeForm T 5) (.scale (-12) (nv (n:=15) (e:=36) 5)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C023.A 9 j := by decide +kernel
+def coeff_9 : ∀j,row_9.coeff j=IndependentCutLP.C023.A 9 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C023.B 9 := by decide +kernel
+def const_9 : (0:ℤ)-row_9.constant=IndependentCutLP.C023.B 9 := by decide +kernel
 def row_10 : Form 51 := (.plus (degreeForm T 7) (.scale (-12) (nv (n:=15) (e:=36) 7)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C023.A 10 j := by decide +kernel
+def coeff_10 : ∀j,row_10.coeff j=IndependentCutLP.C023.A 10 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C023.B 10 := by decide +kernel
+def const_10 : (0:ℤ)-row_10.constant=IndependentCutLP.C023.B 10 := by decide +kernel
 def row_11 : Form 51 := (.plus (degreeForm T 8) (.scale (-12) (nv (n:=15) (e:=36) 8)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C023.A 11 j := by decide +kernel
+def coeff_11 : ∀j,row_11.coeff j=IndependentCutLP.C023.A 11 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C023.B 11 := by decide +kernel
+def const_11 : (0:ℤ)-row_11.constant=IndependentCutLP.C023.B 11 := by decide +kernel
 def row_12 : Form 51 := (.plus (degreeForm T 9) (.scale (-12) (nv (n:=15) (e:=36) 9)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C023.A 12 j := by decide +kernel
+def coeff_12 : ∀j,row_12.coeff j=IndependentCutLP.C023.A 12 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C023.B 12 := by decide +kernel
+def const_12 : (0:ℤ)-row_12.constant=IndependentCutLP.C023.B 12 := by decide +kernel
 def row_13 : Form 51 := (.plus (degreeForm T 10) (.scale (-12) (nv (n:=15) (e:=36) 10)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C023.A 13 j := by decide +kernel
+def coeff_13 : ∀j,row_13.coeff j=IndependentCutLP.C023.A 13 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C023.B 13 := by decide +kernel
+def const_13 : (0:ℤ)-row_13.constant=IndependentCutLP.C023.B 13 := by decide +kernel
 def row_14 : Form 51 := (.plus (degreeForm T 11) (.scale (-12) (nv (n:=15) (e:=36) 11)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C023.A 14 j := by decide +kernel
+def coeff_14 : ∀j,row_14.coeff j=IndependentCutLP.C023.A 14 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C023.B 14 := by decide +kernel
+def const_14 : (0:ℤ)-row_14.constant=IndependentCutLP.C023.B 14 := by decide +kernel
 def row_15 : Form 51 := (.plus (degreeForm T 12) (.scale (-12) (nv (n:=15) (e:=36) 12)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C023.A 15 j := by decide +kernel
+def coeff_15 : ∀j,row_15.coeff j=IndependentCutLP.C023.A 15 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C023.B 15 := by decide +kernel
+def const_15 : (0:ℤ)-row_15.constant=IndependentCutLP.C023.B 15 := by decide +kernel
 def row_16 : Form 51 := (.plus (degreeForm T 13) (.scale (-12) (nv (n:=15) (e:=36) 13)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C023.A 16 j := by decide +kernel
+def coeff_16 : ∀j,row_16.coeff j=IndependentCutLP.C023.A 16 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_16 : (0:ℤ)-row_16.constant=IndependentCutLP.C023.B 16 := by decide +kernel
+def const_16 : (0:ℤ)-row_16.constant=IndependentCutLP.C023.B 16 := by decide +kernel
 def row_17 : Form 51 := (.plus (nv (n:=15) (e:=36) (T.ends 0).2) (.scale (-1) (ev (n:=15) (e:=36) 0)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C023.A 17 j := by decide +kernel
+def coeff_17 : ∀j,row_17.coeff j=IndependentCutLP.C023.A 17 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_17 : (0:ℤ)-row_17.constant=IndependentCutLP.C023.B 17 := by decide +kernel
+def const_17 : (0:ℤ)-row_17.constant=IndependentCutLP.C023.B 17 := by decide +kernel
 def row_18 : Form 51 := (.plus (.plus (nv (n:=15) (e:=36) (T.ends 1).1) (nv (n:=15) (e:=36) (T.ends 1).2)) (.scale (-1) (ev (n:=15) (e:=36) 1)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C023.A 18 j := by decide +kernel
+def coeff_18 : ∀j,row_18.coeff j=IndependentCutLP.C023.A 18 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_18 : (1:ℤ)-row_18.constant=IndependentCutLP.C023.B 18 := by decide +kernel
+def const_18 : (1:ℤ)-row_18.constant=IndependentCutLP.C023.B 18 := by decide +kernel
 def row_19 : Form 51 := (.plus (nv (n:=15) (e:=36) (T.ends 4).2) (.scale (-1) (ev (n:=15) (e:=36) 4)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C023.A 19 j := by decide +kernel
+def coeff_19 : ∀j,row_19.coeff j=IndependentCutLP.C023.A 19 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_19 : (0:ℤ)-row_19.constant=IndependentCutLP.C023.B 19 := by decide +kernel
+def const_19 : (0:ℤ)-row_19.constant=IndependentCutLP.C023.B 19 := by decide +kernel
 def row_20 : Form 51 := (.plus (nv (n:=15) (e:=36) (T.ends 16).1) (.scale (-1) (ev (n:=15) (e:=36) 16)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C023.A 20 j := by decide +kernel
+def coeff_20 : ∀j,row_20.coeff j=IndependentCutLP.C023.A 20 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_20 : (0:ℤ)-row_20.constant=IndependentCutLP.C023.B 20 := by decide +kernel
+def const_20 : (0:ℤ)-row_20.constant=IndependentCutLP.C023.B 20 := by decide +kernel
 def row_21 : Form 51 := (.plus (nv (n:=15) (e:=36) (T.ends 19).2) (.scale (-1) (ev (n:=15) (e:=36) 19)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C023.A 21 j := by decide +kernel
+def coeff_21 : ∀j,row_21.coeff j=IndependentCutLP.C023.A 21 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_21 : (0:ℤ)-row_21.constant=IndependentCutLP.C023.B 21 := by decide +kernel
+def const_21 : (0:ℤ)-row_21.constant=IndependentCutLP.C023.B 21 := by decide +kernel
 def row_22 : Form 51 := (.plus (.plus (nv (n:=15) (e:=36) (T.ends 21).1) (nv (n:=15) (e:=36) (T.ends 21).2)) (.scale (-1) (ev (n:=15) (e:=36) 21)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C023.A 22 j := by decide +kernel
+def coeff_22 : ∀j,row_22.coeff j=IndependentCutLP.C023.A 22 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_22 : (1:ℤ)-row_22.constant=IndependentCutLP.C023.B 22 := by decide +kernel
+def const_22 : (1:ℤ)-row_22.constant=IndependentCutLP.C023.B 22 := by decide +kernel
 def row_23 : Form 51 := (.plus (nv (n:=15) (e:=36) (T.ends 22).2) (.scale (-1) (ev (n:=15) (e:=36) 22)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C023.A 23 j := by decide +kernel
+def coeff_23 : ∀j,row_23.coeff j=IndependentCutLP.C023.A 23 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C023.B 23 := by decide +kernel
+def const_23 : (0:ℤ)-row_23.constant=IndependentCutLP.C023.B 23 := by decide +kernel
 def row_24 : Form 51 := (.plus (.plus (nv (n:=15) (e:=36) (T.ends 23).1) (nv (n:=15) (e:=36) (T.ends 23).2)) (.scale (-1) (ev (n:=15) (e:=36) 23)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C023.A 24 j := by decide +kernel
+def coeff_24 : ∀j,row_24.coeff j=IndependentCutLP.C023.A 24 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_24 : (1:ℤ)-row_24.constant=IndependentCutLP.C023.B 24 := by decide +kernel
+def const_24 : (1:ℤ)-row_24.constant=IndependentCutLP.C023.B 24 := by decide +kernel
 def row_25 : Form 51 := (.plus (nv (n:=15) (e:=36) (T.ends 26).2) (.scale (-1) (ev (n:=15) (e:=36) 26)))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C023.A 25 j := by decide +kernel
+def coeff_25 : ∀j,row_25.coeff j=IndependentCutLP.C023.A 25 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_25 : (0:ℤ)-row_25.constant=IndependentCutLP.C023.B 25 := by decide +kernel
+def const_25 : (0:ℤ)-row_25.constant=IndependentCutLP.C023.B 25 := by decide +kernel
 def bits_26 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (254048 : ℕ).testBit a.val) (fun x => (254048 : ℕ).testBit (15+x.val))
 def row_26 : Form 51 := (.scale (-1) (cutForm T bits_26))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C023.A 26 j := by decide +kernel
+def coeff_26 : ∀j,row_26.coeff j=IndependentCutLP.C023.A 26 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_26 : (-26:ℤ)-row_26.constant=IndependentCutLP.C023.B 26 := by decide +kernel
+def const_26 : (-26:ℤ)-row_26.constant=IndependentCutLP.C023.B 26 := by decide +kernel
 def bits_27 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (189152 : ℕ).testBit a.val) (fun x => (189152 : ℕ).testBit (15+x.val))
 def row_27 : Form 51 := (.scale (-1) (cutForm T bits_27))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C023.A 27 j := by decide +kernel
+def coeff_27 : ∀j,row_27.coeff j=IndependentCutLP.C023.A 27 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_27 : (-26:ℤ)-row_27.constant=IndependentCutLP.C023.B 27 := by decide +kernel
+def const_27 : (-26:ℤ)-row_27.constant=IndependentCutLP.C023.B 27 := by decide +kernel
 def bits_28 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (222112 : ℕ).testBit a.val) (fun x => (222112 : ℕ).testBit (15+x.val))
 def row_28 : Form 51 := (.scale (-1) (cutForm T bits_28))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C023.A 28 j := by decide +kernel
+def coeff_28 : ∀j,row_28.coeff j=IndependentCutLP.C023.A 28 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_28 : (-26:ℤ)-row_28.constant=IndependentCutLP.C023.B 28 := by decide +kernel
+def const_28 : (-26:ℤ)-row_28.constant=IndependentCutLP.C023.B 28 := by decide +kernel
 def bits_29 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (58328 : ℕ).testBit a.val) (fun x => (58328 : ℕ).testBit (15+x.val))
 def row_29 : Form 51 := (.scale (-1) (cutForm T bits_29))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C023.A 29 j := by decide +kernel
+def coeff_29 : ∀j,row_29.coeff j=IndependentCutLP.C023.A 29 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_29 : (-26:ℤ)-row_29.constant=IndependentCutLP.C023.B 29 := by decide +kernel
+def const_29 : (-26:ℤ)-row_29.constant=IndependentCutLP.C023.B 29 := by decide +kernel
 def bits_30 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (56436 : ℕ).testBit a.val) (fun x => (56436 : ℕ).testBit (15+x.val))
 def row_30 : Form 51 := (.scale (-1) (cutForm T bits_30))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C023.A 30 j := by decide +kernel
+def coeff_30 : ∀j,row_30.coeff j=IndependentCutLP.C023.A 30 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_30 : (-26:ℤ)-row_30.constant=IndependentCutLP.C023.B 30 := by decide +kernel
+def const_30 : (-26:ℤ)-row_30.constant=IndependentCutLP.C023.B 30 := by decide +kernel
 def bits_31 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (212064 : ℕ).testBit a.val) (fun x => (212064 : ℕ).testBit (15+x.val))
 def row_31 : Form 51 := (.scale (-1) (cutForm T bits_31))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C023.A 31 j := by decide +kernel
+def coeff_31 : ∀j,row_31.coeff j=IndependentCutLP.C023.A 31 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_31 : (-26:ℤ)-row_31.constant=IndependentCutLP.C023.B 31 := by decide +kernel
+def const_31 : (-26:ℤ)-row_31.constant=IndependentCutLP.C023.B 31 := by decide +kernel
 def bits_32 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (223584 : ℕ).testBit a.val) (fun x => (223584 : ℕ).testBit (15+x.val))
 def row_32 : Form 51 := (.scale (-1) (cutForm T bits_32))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C023.A 32 j := by decide +kernel
+def coeff_32 : ∀j,row_32.coeff j=IndependentCutLP.C023.A 32 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_32 : (-26:ℤ)-row_32.constant=IndependentCutLP.C023.B 32 := by decide +kernel
+def const_32 : (-26:ℤ)-row_32.constant=IndependentCutLP.C023.B 32 := by decide +kernel
 def bits_33 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (128096 : ℕ).testBit a.val) (fun x => (128096 : ℕ).testBit (15+x.val))
 def row_33 : Form 51 := (.scale (-1) (cutForm T bits_33))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C023.A 33 j := by decide +kernel
+def coeff_33 : ∀j,row_33.coeff j=IndependentCutLP.C023.A 33 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_33 : (-26:ℤ)-row_33.constant=IndependentCutLP.C023.B 33 := by decide +kernel
+def const_33 : (-26:ℤ)-row_33.constant=IndependentCutLP.C023.B 33 := by decide +kernel
 def bits_34 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (113768 : ℕ).testBit a.val) (fun x => (113768 : ℕ).testBit (15+x.val))
 def row_34 : Form 51 := (.scale (-1) (cutForm T bits_34))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C023.A 34 j := by decide +kernel
+def coeff_34 : ∀j,row_34.coeff j=IndependentCutLP.C023.A 34 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C023.B 34 := by decide +kernel
+def const_34 : (-26:ℤ)-row_34.constant=IndependentCutLP.C023.B 34 := by decide +kernel
 def bits_35 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (189348 : ℕ).testBit a.val) (fun x => (189348 : ℕ).testBit (15+x.val))
 def row_35 : Form 51 := (.scale (-1) (cutForm T bits_35))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C023.A 35 j := by decide +kernel
+def coeff_35 : ∀j,row_35.coeff j=IndependentCutLP.C023.A 35 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C023.B 35 := by decide +kernel
+def const_35 : (-26:ℤ)-row_35.constant=IndependentCutLP.C023.B 35 := by decide +kernel
 def bits_36 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (72810 : ℕ).testBit a.val) (fun x => (72810 : ℕ).testBit (15+x.val))
 def row_36 : Form 51 := (.scale (-1) (cutForm T bits_36))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C023.A 36 j := by decide +kernel
+def coeff_36 : ∀j,row_36.coeff j=IndependentCutLP.C023.A 36 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C023.B 36 := by decide +kernel
+def const_36 : (-26:ℤ)-row_36.constant=IndependentCutLP.C023.B 36 := by decide +kernel
 def bits_37 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (189344 : ℕ).testBit a.val) (fun x => (189344 : ℕ).testBit (15+x.val))
 def row_37 : Form 51 := (.scale (-1) (cutForm T bits_37))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C023.A 37 j := by decide +kernel
+def coeff_37 : ∀j,row_37.coeff j=IndependentCutLP.C023.A 37 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C023.B 37 := by decide +kernel
+def const_37 : (-26:ℤ)-row_37.constant=IndependentCutLP.C023.B 37 := by decide +kernel
 def bits_38 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (156550 : ℕ).testBit a.val) (fun x => (156550 : ℕ).testBit (15+x.val))
 def row_38 : Form 51 := (.scale (-1) (cutForm T bits_38))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C023.A 38 j := by decide +kernel
+def coeff_38 : ∀j,row_38.coeff j=IndependentCutLP.C023.A 38 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C023.B 38 := by decide +kernel
+def const_38 : (-26:ℤ)-row_38.constant=IndependentCutLP.C023.B 38 := by decide +kernel
 def bits_39 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (58320 : ℕ).testBit a.val) (fun x => (58320 : ℕ).testBit (15+x.val))
 def row_39 : Form 51 := (.scale (-1) (cutForm T bits_39))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C023.A 39 j := by decide +kernel
+def coeff_39 : ∀j,row_39.coeff j=IndependentCutLP.C023.A 39 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C023.B 39 := by decide +kernel
+def const_39 : (-26:ℤ)-row_39.constant=IndependentCutLP.C023.B 39 := by decide +kernel
 def bits_40 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (113760 : ℕ).testBit a.val) (fun x => (113760 : ℕ).testBit (15+x.val))
 def row_40 : Form 51 := (.scale (-1) (cutForm T bits_40))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C023.A 40 j := by decide +kernel
+def coeff_40 : ∀j,row_40.coeff j=IndependentCutLP.C023.A 40 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C023.B 40 := by decide +kernel
+def const_40 : (-26:ℤ)-row_40.constant=IndependentCutLP.C023.B 40 := by decide +kernel
 def bits_41 : Fin 15 ⊕ Fin 3 → Bool := Sum.elim (fun a => (56432 : ℕ).testBit a.val) (fun x => (56432 : ℕ).testBit (15+x.val))
 def row_41 : Form 51 := (.scale (-1) (cutForm T bits_41))
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C023.A 41 j := by decide +kernel
+def coeff_41 : ∀j,row_41.coeff j=IndependentCutLP.C023.A 41 j := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C023.B 41 := by decide +kernel
+def const_41 : (-26:ℤ)-row_41.constant=IndependentCutLP.C023.B 41 := by decide +kernel
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem valid_0 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
@@ -12755,7 +13783,7 @@ theorem valid_16 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_17 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
+def valid_17 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C023.A 17 j*flat N E j) ≤ IndependentCutLP.C023.B 17 := by
   apply of_eval_le row_17 _ _ (0:ℤ) (flat N E) coeff_17 const_17
   have h := S.cycle_left 0 1 (by decide +kernel)
@@ -12763,7 +13791,7 @@ theorem valid_17 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_18 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
+def valid_18 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C023.A 18 j*flat N E j) ≤ IndependentCutLP.C023.B 18 := by
   apply of_eval_le row_18 _ _ (1:ℤ) (flat N E) coeff_18 const_18
   have h := S.cycle_both 1 1 0 (by decide +kernel) (by decide +kernel)
@@ -12771,7 +13799,7 @@ theorem valid_18 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_19 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
+def valid_19 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C023.A 19 j*flat N E j) ≤ IndependentCutLP.C023.B 19 := by
   apply of_eval_le row_19 _ _ (0:ℤ) (flat N E) coeff_19 const_19
   have h := S.cycle_left 4 1 (by decide +kernel)
@@ -12779,7 +13807,7 @@ theorem valid_19 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_20 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
+def valid_20 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C023.A 20 j*flat N E j) ≤ IndependentCutLP.C023.B 20 := by
   apply of_eval_le row_20 _ _ (0:ℤ) (flat N E) coeff_20 const_20
   have h := S.cycle_right 16 2 (by decide +kernel)
@@ -12787,7 +13815,7 @@ theorem valid_20 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_21 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
+def valid_21 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C023.A 21 j*flat N E j) ≤ IndependentCutLP.C023.B 21 := by
   apply of_eval_le row_21 _ _ (0:ℤ) (flat N E) coeff_21 const_21
   have h := S.cycle_left 19 3 (by decide +kernel)
@@ -12795,7 +13823,7 @@ theorem valid_21 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_22 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
+def valid_22 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C023.A 22 j*flat N E j) ≤ IndependentCutLP.C023.B 22 := by
   apply of_eval_le row_22 _ _ (1:ℤ) (flat N E) coeff_22 const_22
   have h := S.cycle_both 21 3 2 (by decide +kernel) (by decide +kernel)
@@ -12803,7 +13831,7 @@ theorem valid_22 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_23 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
+def valid_23 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C023.A 23 j*flat N E j) ≤ IndependentCutLP.C023.B 23 := by
   apply of_eval_le row_23 _ _ (0:ℤ) (flat N E) coeff_23 const_23
   have h := S.cycle_left 22 4 (by decide +kernel)
@@ -12811,7 +13839,7 @@ theorem valid_23 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_24 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
+def valid_24 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C023.A 24 j*flat N E j) ≤ IndependentCutLP.C023.B 24 := by
   apply of_eval_le row_24 _ _ (1:ℤ) (flat N E) coeff_24 const_24
   have h := S.cycle_both 23 4 0 (by decide +kernel) (by decide +kernel)
@@ -12819,7 +13847,7 @@ theorem valid_24 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 1
   omega
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem valid_25 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
+def valid_25 (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E 12 121) :
     (∑j,IndependentCutLP.C023.A 25 j*flat N E j) ≤ IndependentCutLP.C023.B 25 := by
   apply of_eval_le row_25 _ _ (0:ℤ) (flat N E) coeff_25 const_25
   have h := S.cycle_left 26 4 (by decide +kernel)
@@ -13006,29 +14034,23 @@ theorem impossible (N : Fin 15 → ℤ) (E : Fin 36 → ℤ) (S : Feasible T N E
     · exact valid_40 N E S
     · exact valid_41 N E S
 end FastCutCase.C023
-
 -- ParentFacts
-
 namespace ErdosPathFacts
 open scoped Classical
 open Finset SimpleGraph ThreeExceptions GraphMass
-
 noncomputable def nd (G : SimpleGraph (Fin 25)) (a : Fin 25) : ℕ := by
   classical
   exact ∑b,if G.Adj a b then 1 else 0
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem cast_degree (G : SimpleGraph (Fin 25)) (a : Fin 25) : (nd G a:ℤ)=deg G a := by
   classical
   simp [nd,deg,W]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem nd_degree (G : SimpleGraph (Fin 25)) (a : Fin 25) : nd G a=G.degree a := by
   classical
   simp [nd,←G.card_neighborFinset_eq_degree,neighborFinset_eq_filter,Finset.sum_boole]
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem total (G : SimpleGraph (Fin 25)) :
@@ -13040,7 +14062,6 @@ theorem total (G : SimpleGraph (Fin 25)) :
     simp_rw [←cast_degree]
     exact_mod_cast hn
   simpa only [deg] using hi
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem maximum_twelve (G : SimpleGraph (Fin 25))
@@ -13056,7 +14077,6 @@ theorem maximum_twelve (G : SimpleGraph (Fin 25))
     exact (not_lt_of_ge hf) (bad f)
   rw [←cast_degree,nd_degree]
   exact_mod_cast cap
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem roots (G : SimpleGraph (Fin 25))
@@ -13072,7 +14092,6 @@ theorem roots (G : SimpleGraph (Fin 25))
   simp only [Nat.cast_sum,Nat.cast_mul,Nat.cast_ite,Nat.cast_one,Nat.cast_zero,cast_degree] at hi
   change (∑b,W G (a,b)*deg G b)+26 ≤ (G.edgeFinset.card:ℤ) at hi
   omega
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem maximum_eleven (G : SimpleGraph (Fin 25))
@@ -13090,18 +14109,14 @@ theorem maximum_eleven (G : SimpleGraph (Fin 25))
   · simpa only [deg] using total G
   · exact root
   · exact_mod_cast dense
-
 end ErdosPathFacts
-
 -- CastBounds
 namespace ErdosPathCasts
 open scoped Classical
 open Finset SimpleGraph GraphMass ErdosPathFacts
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem upper (m k : ℕ) (h : m  ≤  k) : (m:ℤ)  ≤  (k:ℤ) := by exact_mod_cast h
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem cut (G : SimpleGraph (Fin 25)) (f : Fin 25 → Bool)
@@ -13109,14 +14124,12 @@ theorem cut (G : SimpleGraph (Fin 25)) (f : Fin 25 → Bool)
     51  ≤  ∑a,∑b,if G.Adj a b∧f a=f b then (1:ℤ) else 0 := by
   have hn : 51  ≤  ∑a,∑b,if G.Adj a b∧f a=f b then (1:ℕ) else 0 := by omega
   exact_mod_cast hn
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem repair (G : SimpleGraph (Fin 25)) (m : ℕ) (r : Fin 25) (c : Fin 25 → Fin 5)
     (h : 130  ≤  m+∑a,∑z,if G.Adj a z∧a≠r∧z≠r∧¬ThreeExceptions.Near (c a) (c z) then (1:ℕ) else 0) :
     130  ≤  (m:ℤ)+(∑a,∑z,if G.Adj a z∧a≠r∧z≠r∧¬ThreeExceptions.Near (c a) (c z) then (1:ℤ) else 0) := by
   exact_mod_cast h
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
 theorem obstruction (G : SimpleGraph (Fin 25)) (m : ℕ) (a b : Fin 25)
@@ -13124,16 +14137,13 @@ theorem obstruction (G : SimpleGraph (Fin 25)) (m : ℕ) (a b : Fin 25)
   rw [←cast_degree,←cast_degree]
   exact_mod_cast h
 end ErdosPathCasts
-
 -- Assembly
-
 namespace ErdosPathProof
 open Finset SimpleGraph ThreeExceptions FiniteCutTemplate GraphMass CutSummary ErdosPathFacts
 open OMA.R_Erdos23_erdos_23_variants_n5_R2_H1_R1_H1_R3
-
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
-theorem assemble
+def assemble
     (case011 : ∀(N : Fin 17 → ℤ)(E : Fin 46 → ℤ),Feasible NativeCutTemplate.C011.table N E 12 121 → False)
     (case012 : ∀(N : Fin 15 → ℤ)(E : Fin 40 → ℤ),Feasible NativeCutTemplate.C012.table N E 12 121 → False)
     (case013 : ∀(N : Fin 16 → ℤ)(E : Fin 41 → ℤ),Feasible NativeCutTemplate.C013.table N E 12 121 → False)
@@ -13226,7 +14236,7 @@ theorem assemble
     exact ErdosPathCasts.repair G m (ex' x) c h
   have ob : 134  ≤  M+deg G (ex' 0)+deg G (ex' 2) := by
     rcases CutCanonical.swap_nonzero b with h|h
-    · simp only [ex',CutCanonical.swap_zero,h] 
+    · simp only [ex',CutCanonical.swap_zero,h]
       change 134  ≤  M+deg G p+deg G q
       exact ErdosPathCasts.obstruction G m p q obstruction
     · simp only [ex',CutCanonical.swap_zero,h]
@@ -13254,11 +14264,8 @@ theorem assemble
       exact case022high N E S
   · obtain ⟨N,E,S⟩ := models 15 36 NativeCutTemplate.C023.table 12 121 cap12 up
     exact case023 N E S
-
 end ErdosPathProof
-
 -- MainProof
-
 namespace ErdosPathProof
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 20000000 in
@@ -13272,6 +14279,5 @@ theorem solution : OMA.R_Erdos23_erdos_23_variants_n5_R2_H1_R1_H1_R3.H3 :=
     FastCutCase.C022high.impossible
     FastCutCase.C023.impossible
 end ErdosPathProof
-
 theorem OMA.solution : OMA.R_Erdos23_erdos_23_variants_n5_R2_H1_R1_H1_R3.H3 :=
   ErdosPathProof.solution
