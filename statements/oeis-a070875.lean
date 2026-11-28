@@ -34,13 +34,13 @@ states. `A` and `s` are any functions satisfying the recurrences above (they det
 namespace OMA.S_oeis_a070875
 
 /-- The conjecture: A309019(m) - A002487(m) = 1 exactly when m is a term of A070875. -/
-theorem main (A s : ℕ → ℕ)
-    (hA0 : A 0 = 0) (hA1 : A 1 = 1)
-    (hAe : ∀ n : ℕ, A (2 * n) = A n)
-    (hAo : ∀ n : ℕ, 1 ≤ n → A (2 * n + 1) = A (n - 1) + A n + A (n + 1))
-    (hs0 : s 0 = 0) (hs1 : s 1 = 1)
-    (hse : ∀ n : ℕ, s (2 * n) = s n)
-    (hso : ∀ n : ℕ, s (2 * n + 1) = s n + s (n + 1)) :
+theorem main : ∀ A s : ℕ → ℕ,
+    A 0 = 0 → A 1 = 1 →
+    (∀ n : ℕ, A (2 * n) = A n) →
+    (∀ n : ℕ, 1 ≤ n → A (2 * n + 1) = A (n - 1) + A n + A (n + 1)) →
+    s 0 = 0 → s 1 = 1 →
+    (∀ n : ℕ, s (2 * n) = s n) →
+    (∀ n : ℕ, s (2 * n + 1) = s n + s (n + 1)) →
     ∀ m : ℕ, (A m : ℤ) - (s m : ℤ) = 1 ↔ ∃ x k : ℕ, x ≤ 1 ∧ m = (5 + 2 * x) * 2 ^ k := by
   sorry
 
