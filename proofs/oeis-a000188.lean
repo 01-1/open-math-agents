@@ -1,84 +1,56 @@
 import OMAStatements.S_oeis_a000188
 
+/-! The same divisibility criterion parameterizes both sets. For squarefree r,
+q²r divides a square x² exactly when qr divides x. -/
+
+private theorem squareDvd {q r x : ℕ} (hq : 0 < q) (hr : Squarefree r) :
+    q^2*r ∣ x^2 ↔ q*r ∣ x := by
+  constructor
+  · intro h
+    have hx := (Nat.pow_dvd_pow_iff (by decide : 2 ≠ 0)).mp ((dvd_mul_right _ r).trans h)
+    obtain ⟨y,rfl⟩ := hx
+    have hy : r ∣ y^2 := (Nat.mul_dvd_mul_iff_left (pow_pos hq 2)).mp (by simpa only [mul_pow] using h)
+    obtain ⟨z,rfl⟩ := (hr.dvd_pow_iff_dvd (by decide : 2 ≠ 0)).mp hy
+    exact ⟨z, by ring⟩
+  · rintro ⟨y,rfl⟩
+    exact ⟨r*y^2, by ring⟩
+
+open Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a000188.main := by
   intro n hn
-  obtain ⟨r, q, hnqr, hr⟩ := Nat.sq_mul_squarefree n
-  have hnpos : 0 < n := hn
-  have hq : 0 < q := by
-    rcases Nat.eq_zero_or_pos q with h | h
-    · subst h; simp at hnqr; omega
-    · exact h
+  obtain ⟨r,q,rfl,hr⟩ := Nat.sq_mul_squarefree n
+  have hq : 0 < q := by by_contra! h; interval_cases q; simp at hn
   have hr0 : 0 < r := hr.ne_zero.bot_lt
-  have hnr : n = q ^ 2 * r := hnqr.symm
-  have L : ((Finset.range n).filter (fun x => x * x % n = 0)) =
-      (Finset.range q).image (fun y => q * r * y) := by
+  have hqr := Nat.mul_pos hq hr0
+  have L : ((range (q^2*r)).filter (fun x => x*x%(q^2*r)=0)) =
+      (range q).image (fun y => q*r*y) := by
     ext x
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_image]
+    simp only [mem_filter,mem_range,mem_image,← Nat.dvd_iff_mod_eq_zero,← pow_two,squareDvd hq hr]
     constructor
-    · rintro ⟨hx, h⟩
-      have hd : n ∣ x ^ 2 := by rw [pow_two]; exact Nat.dvd_of_mod_eq_zero h
-      rw [hnr] at hd
-      have h1 : q ^ 2 ∣ x ^ 2 := Dvd.dvd.trans (Dvd.intro _ rfl) hd
-      have h2 : q ∣ x := (Nat.pow_dvd_pow_iff (by norm_num)).mp h1
-      obtain ⟨y, rfl⟩ := h2
-      have h3 : r ∣ y ^ 2 := by
-        have : q ^ 2 * r ∣ q ^ 2 * y ^ 2 := by rw [← mul_pow]; exact hd
-        exact (Nat.mul_dvd_mul_iff_left (by positivity)).mp this
-      have h4 : r ∣ y := (hr.dvd_pow_iff_dvd (by norm_num)).mp h3
-      obtain ⟨z, rfl⟩ := h4
-      refine ⟨z, ?_, by ring⟩
-      rw [hnr] at hx
-      have : q * r * z * 1 < q * r * q := by nlinarith
-      nlinarith
-    · rintro ⟨y, hy, rfl⟩
-      refine ⟨?_, ?_⟩
-      · rw [hnr]; nlinarith
-      · apply Nat.mod_eq_zero_of_dvd
-        exact ⟨r * y ^ 2, by rw [hnr]; ring⟩
-  have R : ((Finset.Icc 1 n).filter (fun k => IsSquare (n * k))) =
-      (Finset.Icc 1 q).image (fun m => r * m ^ 2) := by
+    · rintro ⟨hx,y,rfl⟩
+      exact ⟨y, Nat.lt_of_mul_lt_mul_left (show q*r*y < q*r*q by nlinarith only [hx]), rfl⟩
+    · rintro ⟨y,hy,rfl⟩
+      exact ⟨by nlinarith, dvd_mul_right _ _⟩
+  have R : ((Icc 1 (q^2*r)).filter (fun k => IsSquare ((q^2*r)*k))) =
+      (Icc 1 q).image (fun y => r*y^2) := by
     ext k
-    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_image]
+    simp only [mem_filter,mem_Icc,mem_image]
     constructor
-    · rintro ⟨⟨hk1, hk2⟩, u, hu⟩
-      rw [hnr] at hu
-      have h1 : r * k = (u / q) ^ 2 := by
-        have hqd : q ∣ u := by
-          have : q ^ 2 ∣ u ^ 2 := ⟨r * k, by rw [pow_two u, ← hu]; ring⟩
-          exact (Nat.pow_dvd_pow_iff (by norm_num : 2 ≠ 0)).mp this
-        obtain ⟨w, rfl⟩ := hqd
-        rw [Nat.mul_div_cancel_left _ hq]
-        have : q ^ 2 * (r * k) = q ^ 2 * w ^ 2 := by rw [show q ^ 2 * (r * k) = q ^ 2 * r * k by ring, hu]; ring
-        exact Nat.eq_of_mul_eq_mul_left (by positivity) this
-      set w := u / q
-      have h3 : r ∣ w ^ 2 := ⟨k, by rw [← h1]⟩
-      have h4 : r ∣ w := (hr.dvd_pow_iff_dvd (by norm_num)).mp h3
-      obtain ⟨v, hv⟩ := h4
-      have hk : k = r * v ^ 2 := by
-        rw [hv] at h1
-        have : r * k = r * (r * v ^ 2) := by rw [h1]; ring
-        exact Nat.eq_of_mul_eq_mul_left hr0 this
-      refine ⟨v, ⟨?_, ?_⟩, hk.symm⟩
-      · rcases Nat.eq_zero_or_pos v with h | h
-        · subst h; simp at hk; omega
-        · exact h
-      · rw [hnr, hk] at hk2
-        have : r * v ^ 2 ≤ r * q ^ 2 := by nlinarith
-        have h5 : v ^ 2 ≤ q ^ 2 := Nat.le_of_mul_le_mul_left this hr0
-        exact (Nat.pow_le_pow_iff_left (by norm_num)).mp h5
-    · rintro ⟨m, ⟨hm1, hm2⟩, rfl⟩
-      refine ⟨⟨?_, ?_⟩, q * m * r, ?_⟩
-      · exact Nat.mul_pos hr0 (by positivity)
-      · rw [hnr]
-        have : m ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hm2 2
-        nlinarith
-      · rw [hnr]; ring
-  rw [L, R, Finset.card_image_of_injective, Finset.card_image_of_injective]
+    · rintro ⟨⟨hk1,hk2⟩,u,hu⟩
+      have hd : q^2*r ∣ u^2 := ⟨k, by simpa only [pow_two] using hu.symm⟩
+      obtain ⟨y,rfl⟩ := (squareDvd hq hr).mp hd
+      have hk : k = r*y^2 := Nat.eq_of_mul_eq_mul_left (show 0 < q^2*r by positivity) (by nlinarith only [hu])
+      subst k
+      refine ⟨y,⟨?_,(Nat.pow_le_pow_iff_left (by decide : 2 ≠ 0)).mp ?_⟩,rfl⟩
+      · by_contra! h
+        interval_cases y
+        simp at hk1
+      · exact Nat.le_of_mul_le_mul_left (show r*y^2 ≤ r*q^2 by nlinarith only [hk2]) hr0
+    · rintro ⟨y,⟨hy,h⟩,rfl⟩
+      exact ⟨⟨Nat.mul_pos hr0 (pow_pos hy 2),by nlinarith [Nat.pow_le_pow_left h 2]⟩, q*r*y, by ring⟩
+  rw [L,R,card_image_of_injective,card_image_of_injective]
   · simp
   · intro a b h
-    simp only at h
-    have : a ^ 2 = b ^ 2 := Nat.eq_of_mul_eq_mul_left hr0 h
-    exact (Nat.pow_left_injective (by norm_num)) this
+    exact Nat.pow_left_injective (by decide : 2 ≠ 0) (Nat.eq_of_mul_eq_mul_left hr0 h)
   · intro a b h
-    simp only at h
-    exact Nat.eq_of_mul_eq_mul_left (by positivity) h
+    exact Nat.eq_of_mul_eq_mul_left hqr h
