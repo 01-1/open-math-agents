@@ -1,10 +1,5 @@
 import OMAStatements.S_oeis_a363151
-import Mathlib.NumberTheory.BernoulliPolynomials
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import Mathlib
 
 /-! The Bernoulli convolutions in OEIS A363151 have cubefree denominators. -/
 
