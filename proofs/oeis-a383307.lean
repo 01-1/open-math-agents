@@ -225,20 +225,13 @@ private lemma winProb (n : ℕ) (d e : Digit) :
   have hf (w : Word n) (a : Digit) : freq (E w) (σ a) = freq w a := by
     simp [freq,E]
   have hw (w : Word n) : Wins (E w) (σ d) ↔ Wins w d := by
-    constructor
-    · intro h z hz
-      simpa only [hf] using h (σ z) (σ.injective.ne hz)
-    · intro h z hz
-      obtain ⟨u,rfl⟩ := σ.surjective z
-      simpa only [hf] using h u (fun he => hz (congrArg σ he))
-  have he : σ d = e := Equiv.swap_apply_left d e
-  rw [he] at hw
+    unfold Wins
+    rw [← σ.forall_congr_right]
+    simp only [hf, ne_eq, Equiv.apply_eq_iff_eq]
+  rw [Equiv.swap_apply_left] at hw
   unfold prob
   congr 1
-  calc
-    _ = ∑ w : Word n, if Wins (E w) e then (1:ℝ) else 0 := by simp_rw [hw]
-    _ = _ := E.sum_comp (fun w => if Wins w e then (1:ℝ) else 0)
-
+  exact Fintype.sum_equiv E _ _ fun w => by simp [hw]
 private lemma winLimit : Tendsto (fun n => prob (fun w : Word n => Wins w 9)) atTop (𝓝 (1/10:ℝ)) := by
   have hrare : Rare (fun _ w => ¬ ∃ d, Wins w d) :=
     subRare exceptions (fun _ _ h hg => h (winnerExists hg))
@@ -276,7 +269,13 @@ private lemma digitsBound {n : ℕ} (h : Fin 9) (w : Word n) {i : ℕ} (hi : i �
   rcases hi with rfl | ⟨j,rfl⟩ <;> omega
 
 private lemma countTail {n : ℕ} (w : Word n) (d : Digit) : (tail w).count d.val = freq w d := by
-  simp [tail, freq, List.count_ofFn, Fin.val_inj]
+  induction n with
+  | zero => simp [tail, freq]
+  | succ n ih =>
+    rw [tail, List.ofFn_succ, List.count_cons, freq, Fin.sum_univ_succ]
+    change (tail (fun i : Fin n => w i.succ)).count d.val + _ = _ + _
+    rw [ih]
+    simp [freq, beq_iff_eq, Fin.val_inj, Nat.add_comm]
 private lemma goodQualifies {n : ℕ} (h : Fin 9) (w : Word n) (hg : Good w) :
     (qualifies (digits h w) = true) ↔ Wins w 9 := by
   have hd (d : Digit) : d.val ∈ digits h w := by
