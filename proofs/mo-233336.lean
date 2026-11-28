@@ -11,7 +11,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_233336.main) := by
     (by intro a b hab; fin_cases a <;> fin_cases b <;> simp_all)
     (by intro i hi; fin_cases i <;> simp_all)
     (by simp [Fin.sum_univ_two]; positivity)
-    (by simp [Fin.sum_univ_two, ← le_sub_iff_add_le']; exact inv_le_one_of_one_le₀ (by simp))
+    (by simp [Fin.sum_univ_two, ← le_sub_iff_add_le']; exact inv_le_one_of_one_le₀ (by exact_mod_cast Nat.le_add_left 1 bound))
   have key' : bound + 1 ≤ bound := key
   omega
 
