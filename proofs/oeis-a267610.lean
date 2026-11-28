@@ -8,8 +8,8 @@ Credit: @ddanila
 This proof targets @ppleskov’s merged GF-only statement. It works directly with
 the statement's Rule 182 cells. Even cropped positions are ON; the OFF indicator
 at odd position 2k+1 is the parity of choose(n+1,k+1), by Pascal's recurrence.
-Summing those residues directly matches the statement's count of odd Pascal
-entries. The two omitted endpoints supply the linear correction. The generating
+Counting the odd interior entries gives the OFF count directly in terms of
+the statement’s A006046. The two omitted endpoints supply the linear correction. The generating
 function is then proved over ℚ, without a binary-weight formula or a ring map.
 
 Prior mathematics: Hwang, Janson and Tsai, arXiv:2210.10968, section 4.3,
@@ -26,12 +26,8 @@ def offCount (t : ℕ) : ℕ :=
 /-- Total OFF cells through row n, including the initial row. -/
 def a (n : ℕ) : ℕ := ∑ t ∈ Finset.range (n+1), offCount t
 
-/-- Total odd Pascal entries, counted by residues modulo two. -/
-def pascalTotal (n : ℕ) : ℕ := ∑ k ∈ Finset.range n,
-  ∑ j ∈ Finset.range (k+1), Nat.choose k j % 2
-
 def series : PowerSeries ℚ := PowerSeries.mk (fun n => (a n : ℚ))
-def pascalSeries : PowerSeries ℚ := PowerSeries.mk (fun n => (pascalTotal n : ℚ))
+def pascalSeries : PowerSeries ℚ := PowerSeries.mk (fun n => (A006046 n : ℚ))
 
 /-- Cells outside the light cone remain OFF. -/
 lemma outside (n : ℕ) (x : ℤ) (h : x < -(n:ℤ) ∨ (n:ℤ) < x) : (cell 182) n x = false := by
@@ -103,7 +99,7 @@ lemma sum_pairs (f : ℕ → ℕ) (m : ℕ) :
 
 /-- Pair cropped positions, using the all-ON even cells. -/
 lemma off_sum (n : ℕ) : offCount n =
-    ∑ k ∈ Finset.range n, Nat.choose (n+1) (k+1) % 2 := by
+    ∑ k ∈ Finset.range n, if Odd ((n+1).choose (k+1)) then 1 else 0 := by
   unfold offCount
   rw [Finset.sum_range_succ, sum_pairs]
   have he := (rows n).1 n (by omega)
@@ -118,21 +114,21 @@ lemma off_sum (n : ℕ) : offCount n =
   rw [show 2*((k+1:ℕ):ℤ)-n-1 = 2*(k:ℤ)+1-n by omega] at ho
   simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
   rw [he,ho]
-  have h := Nat.mod_lt (Nat.choose (n+1) (k+1)) (by decide : 0<2)
-  interval_cases Nat.choose (n+1) (k+1) % 2 <;> decide
+  simp [Nat.odd_iff]
+  split_ifs <;> omega
 
 /-- Row t has two fewer OFF cells than the number of odd entries in Pascal row t+1. -/
-lemma row_count (n : ℕ) : offCount n + 2 = ∑ k ∈ Finset.range (n+2), Nat.choose (n+1) k % 2 := by
-  rw [off_sum]
+lemma row_count (n : ℕ) : offCount n + 2 = ((Finset.range (n+2)).filter (fun k => Odd ((n+1).choose k))).card := by
+  rw [off_sum, Finset.card_eq_sum_ones, Finset.sum_filter]
   rw [show n+2 = (n+1)+1 by omega, Finset.sum_range_succ' _ (n+1), Finset.sum_range_succ]
   simp [Nat.add_assoc]
 
 /-- Accumulating row counts gives the Pascal total with its linear correction. -/
-lemma total_count (n : ℕ) : a n + 2*(n+1)+1 = pascalTotal (n+2) := by
+lemma total_count (n : ℕ) : a n + 2*(n+1)+1 = A006046 (n+2) := by
   induction n with
   | zero => decide
   | succ n ih =>
-    unfold a pascalTotal at ih ⊢
+    unfold a A006046 at ih ⊢
     rw [Finset.sum_range_succ _ (n+1), Finset.sum_range_succ _ (n+2)]
     have hr := row_count (n+1)
     simp only [Nat.add_assoc, Nat.reduceAdd] at *
@@ -145,15 +141,12 @@ lemma series_decomposition : pascalSeries = PowerSeries.X^2 * series + PowerSeri
   ext n
   simp only [map_add, pascalSeries, PowerSeries.coeff_mk, PowerSeries.coeff_X_pow_mul']
   rcases n with _ | _ | n
-  · simp [linearSeries, pascalTotal]
-  · simp [linearSeries, pascalTotal]
+  · simp [linearSeries, A006046]
+  · simp [linearSeries, A006046]
+    decide
   · rw [PowerSeries.coeff_succ_X_mul]
-    simp only [series, linearSeries, PowerSeries.coeff_mk]
-    simp only [show 2 ≤ n+1+1 by omega, ↓reduceIte, show n+1+1-2=n by omega]
-    have h := total_count n
-    simp only [show n+1+1=n+2 by omega]
-    push_cast
-    exact_mod_cast h.symm
+    simp [series, linearSeries]
+    exact_mod_cast (total_count n).symm
 
 lemma linear_gf : linearSeries * (1-PowerSeries.X)^2 = 1+PowerSeries.X := by
   have expansion : linearSeries * (1-PowerSeries.X)^2 =
@@ -180,21 +173,10 @@ lemma count_eq (n : ℕ) : (2*n+1 : ℤ) - onCount 182 n = (offCount n : ℤ) :=
 lemma a_eq (n : ℕ) : OMA.S_oeis_a267610.a n = (a n : ℤ) := by
   simp only [OMA.S_oeis_a267610.a, a, Nat.cast_sum, count_eq]
 
-lemma pascal_eq (n : ℕ) : A006046 n = pascalTotal n := by
-  unfold A006046 pascalTotal
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Finset.card_eq_sum_ones, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have h := Nat.mod_lt (k.choose j) (by decide : 0<2)
-  simp only [Nat.odd_iff]
-  split_ifs <;> omega
-
 end A267610
 
 open A267610 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267610.main := by
-  simp only [a_eq, pascal_eq, Int.cast_natCast]
+  simp only [a_eq, Int.cast_natCast]
   change X^2 * (1-X)^2 * series = (1-X)^2 * pascalSeries - X*(1+X)
   linear_combination -(1-X)^2 * series_decomposition - X * linear_gf
