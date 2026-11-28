@@ -1,6 +1,9 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R1
 import Mathlib
 
+/-! The four-term generalized von Neumann proof follows @Mapika's PR 37531.
+Each Cauchy–Schwarz stage and the final estimate use the same intermediate sums. -/
+
 namespace E142W
 
 variable {p : ℕ} [Fact p.Prime]
@@ -96,10 +99,20 @@ theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃
     (hf₂ : ∀ x, |f₂ x| ≤ 1) :
     (∑ x, ∑ d, f₀ (x + c₀ * d) * f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d)) ^ 8 ≤
       (p : ℝ) ^ 12 * ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cube f₃ x h₁ h₂ h₃ := by
-  have e1 : (∑ x, ∑ d, f₀ (x + c₀ * d) * f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d)) ^ 2
-      ≤ p * ∑ h, ∑ x, ∑ d, (f₁ (x + c₁ * d) * f₁ (x + c₁ * d + (c₁ - c₀) * h)) *
+  set L := ∑ x, ∑ d, f₀ (x + c₀ * d) * f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d)
+  set S1 := ∑ h, ∑ x, ∑ d, (f₁ (x + c₁ * d) * f₁ (x + c₁ * d + (c₁ - c₀) * h)) *
         ((f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * h)) *
-          (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * h))) := by
+          (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * h)))
+  set S2 := ∑ hh : ZMod p × ZMod p, ∑ x, ∑ d,
+        (f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * hh.1) *
+          (f₂ (x + c₂ * d + (c₂ - c₁) * hh.2) *
+            f₂ (x + c₂ * d + (c₂ - c₁) * hh.2 + (c₂ - c₀) * hh.1))) *
+        (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * hh.1) *
+          (f₃ (x + c₃ * d + (c₃ - c₁) * hh.2) *
+            f₃ (x + c₃ * d + (c₃ - c₁) * hh.2 + (c₃ - c₀) * hh.1)))
+  set T := ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cube f₃ x h₁ h₂ h₃
+  have e1 : L ^ 2 ≤ p * S1 := by
+    dsimp only [L, S1]
     have e := step (ι := Unit) (fun _ => f₀) (fun _ => hf₀) c₀
       (fun _ x d => f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d))
     simp only [Fintype.sum_unique, Fintype.card_unit, Nat.cast_one, one_mul, shift_eq] at e
@@ -108,16 +121,8 @@ theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃
       exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun d _ => by ring
     · congr 1
       exact sum3_congr fun h x d => by ring
-  have e2 : (∑ h, ∑ x, ∑ d, (f₁ (x + c₁ * d) * f₁ (x + c₁ * d + (c₁ - c₀) * h)) *
-        ((f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * h)) *
-          (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * h)))) ^ 2 ≤
-      p * p * ∑ hh : ZMod p × ZMod p, ∑ x, ∑ d,
-        (f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * hh.1) *
-          (f₂ (x + c₂ * d + (c₂ - c₁) * hh.2) *
-            f₂ (x + c₂ * d + (c₂ - c₁) * hh.2 + (c₂ - c₀) * hh.1))) *
-        (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * hh.1) *
-          (f₃ (x + c₃ * d + (c₃ - c₁) * hh.2) *
-            f₃ (x + c₃ * d + (c₃ - c₁) * hh.2 + (c₃ - c₀) * hh.1))) := by
+  have e2 : S1 ^ 2 ≤ p * p * S2 := by
+    dsimp only [S1, S2]
     have e := step (fun h y => f₁ y * f₁ (y + (c₁ - c₀) * h))
       (fun h y => abs_mul_le_one' (hf₁ _) (hf₁ _)) c₁
       (fun h x d => (f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * h)) *
@@ -127,15 +132,10 @@ theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃
     simp only [Fintype.sum_prod_type]
     congr 1
     exact Finset.sum_congr rfl fun h _ => sum3_congr fun h' x d => by ring
-  have e3 : (∑ hh : ZMod p × ZMod p, ∑ x, ∑ d,
-        (f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * hh.1) *
-          (f₂ (x + c₂ * d + (c₂ - c₁) * hh.2) *
-            f₂ (x + c₂ * d + (c₂ - c₁) * hh.2 + (c₂ - c₀) * hh.1))) *
-        (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * hh.1) *
-          (f₃ (x + c₃ * d + (c₃ - c₁) * hh.2) *
-            f₃ (x + c₃ * d + (c₃ - c₁) * hh.2 + (c₃ - c₀) * hh.1)))) ^ 2 ≤
+  have e3 : S2 ^ 2 ≤
       p * p * p * ∑ hh : ZMod p × ZMod p, ∑ h₃, ∑ x, ∑ d,
         Cube f₃ (x + c₃ * d) ((c₃ - c₀) * hh.1) ((c₃ - c₁) * hh.2) ((c₃ - c₂) * h₃) := by
+    dsimp only [S2]
     have e := step (fun (hh : ZMod p × ZMod p) y => f₂ y * f₂ (y + (c₂ - c₀) * hh.1) *
           (f₂ (y + (c₂ - c₁) * hh.2) * f₂ (y + (c₂ - c₁) * hh.2 + (c₂ - c₀) * hh.1)))
       (fun hh y => abs_mul_le_one' (abs_mul_le_one' (hf₂ _) (hf₂ _))
@@ -176,18 +176,6 @@ theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃
                 Cube f₃ x h₁ h₂ h₃ :=
                 Finset.sum_congr rfl fun h₁ _ => Finset.sum_comm
             _ = _ := Finset.sum_comm
-  set L := ∑ x, ∑ d, f₀ (x + c₀ * d) * f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d)
-  set S1 := ∑ h, ∑ x, ∑ d, (f₁ (x + c₁ * d) * f₁ (x + c₁ * d + (c₁ - c₀) * h)) *
-        ((f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * h)) *
-          (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * h)))
-  set S2 := ∑ hh : ZMod p × ZMod p, ∑ x, ∑ d,
-        (f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * hh.1) *
-          (f₂ (x + c₂ * d + (c₂ - c₁) * hh.2) *
-            f₂ (x + c₂ * d + (c₂ - c₁) * hh.2 + (c₂ - c₀) * hh.1))) *
-        (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * hh.1) *
-          (f₃ (x + c₃ * d + (c₃ - c₁) * hh.2) *
-            f₃ (x + c₃ * d + (c₃ - c₁) * hh.2 + (c₃ - c₀) * hh.1)))
-  set T := ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cube f₃ x h₁ h₂ h₃
   rw [q4] at e3
   have hp : (0 : ℝ) ≤ p := Nat.cast_nonneg p
   have a1 : L ^ 4 ≤ (p : ℝ) ^ 4 * S2 := by
