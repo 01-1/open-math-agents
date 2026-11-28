@@ -28994,6 +28994,120 @@
     "https://www.openproblemgarden.org/op/turan_number_of_a_finite_family"
    ],
    "reason": "The disproof uses the family {P3, 2K2}. Any two edges contain one of them, so ex(n, family) <= 1, while each member alone has unbounded ex. This is the folklore degenerate forest case. The Erdos-Simonovits compactness conjecture is meant for families with superlinear Turan numbers (the page's motivation is even cycles), even though the page's wording has no restriction. The disproof exploits a literal-wording loophole and leaves the intended conjecture open."
+  },
+  "oeis-a298793": {
+   "date": "2026-11-28",
+   "pr": 37783,
+   "evidence": [
+    "https://oeis.org/A298793"
+   ],
+   "reason": "The disproof never looks at the bil net. Barker's g.f. numerator (1-x+x^2)(...-x^16) has degree 18 and the denominator has degree 16, so the g.f. forces a(n) minus the recurrence combination to equal -1 at n=18. The printed range 'for n>16' should have been n>18. The proof combines the g.f. identity at n=18 with the recurrence at n=18 and gets a contradiction, so it exploits a printed off-by-one in the range and says nothing about the coordination sequence."
+  },
+  "oeis-a298794": {
+   "date": "2026-11-28",
+   "pr": 37785,
+   "evidence": [
+    "https://oeis.org/A298794"
+   ],
+   "reason": "This is the same internal-inconsistency disproof as A298793. Barker's numerator has degree 20 and the denominator degree 18, but the recurrence is printed 'for>18'. The proof evaluates the g.f. identity and the recurrence at n=20, where the numerator coefficient is -1, and gets a contradiction. It exploits a printed range off-by-one and never uses the tiling."
+  },
+  "oeis-a298795": {
+   "date": "2026-11-28",
+   "pr": 37792,
+   "evidence": [
+    "https://oeis.org/A298795"
+   ],
+   "reason": "Barker's numerator has degree 18 and the denominator degree 16, yet the recurrence is printed 'for n>16'. The proof uses the g.f. identity and the recurrence at n=18, where the numerator coefficient is -1, to get a contradiction. This exploits a printed range off-by-one; the coordination-sequence content is untouched."
+  },
+  "oeis-a219211": {
+   "date": "2026-11-28",
+   "pr": 37771,
+   "evidence": [
+    "https://oeis.org/A219211"
+   ],
+   "reason": "Barker's g.f. x*(3-...-x^7)/(1-x)^5 has a numerator of degree 8, so the order-5 recurrence can only hold for n>8. Barker printed n>6, and the entry's own empirical quartic holds only for n>3. The disproof takes the g.f. identity at n=7, where the numerator coefficient is 4, together with the recurrence at n=7. It is a pure range off-by-one exploit that never touches Hardin's arrays."
+  },
+  "oeis-a293239": {
+   "date": "2026-11-28",
+   "pr": 37781,
+   "evidence": [
+    "https://oeis.org/A293239"
+   ],
+   "reason": "The statement bundles Kotesovec's asymptotic, the periodic second differences and Barker's g.f., closed form and recurrence. Barker's numerator has degree 13 against a denominator of degree 6, so the recurrence printed 'for n>6' cannot hold at n=8 if the g.f. does. The disproof just evaluates both at n=8 (numerator coefficient -1). This is a printed-range off-by-one exploit and says nothing about derivatives of x^x."
+  },
+  "oeis-a026163": {
+   "date": "2026-11-28",
+   "pr": 37714,
+   "evidence": [
+    "https://oeis.org/A026163",
+    "https://isitsolved.com/journal/2611.00219"
+   ],
+   "reason": "The entry defines a(n) as Sum T(k,k-1) over the array A026148. The statement instead defines a(n) as the coefficients of van Hoeij's g.f., which the entry lists under 'Conjectures from Mark van Hoeij, Oct 30 2011'. Mathar's recurrence is then a routine consequence of an algebraic g.f., so the statement hard-codes an unproved conjecture and the combinatorial content is untouched. The g.f.-level claim was also already decided in iis:2611.00219 (03:18 UTC, 'A026163 ... true, all n>=4'), before the site proof (10:17 UTC)."
+  },
+  "oeis-a350407": {
+   "date": "2026-11-28",
+   "pr": 37794,
+   "evidence": [
+    "https://oeis.org/A350407"
+   ],
+   "reason": "The disproof uses the counterexample p=5, n=r=1: a(5) - a(1) = 4 - (-1) = 5, which is not divisible by 25. These values come straight from the data. p=5 is the degenerate prime for 1+x+x^2+x^3+x^4 = (1-x^5)/(1-x) (a(n) = Sum (-1)^(n-k) C(n-1+k,k) C(n,5k)), so Bala's 'p >= 3' is evidently a range slip for p != 5. The statement itself notes that no failure exists for p in {3,7,11,13}, so the intended supercongruence remains open."
+  },
+  "arxiv-2307.01935": {
+   "date": "2026-11-28",
+   "pr": 37789,
+   "evidence": [
+    "https://arxiv.org/abs/2307.01935"
+   ],
+   "reason": "The 'disproof' of Morey's Theorem 12.2 uses a 5-mass configuration: the dumbbell (-1,-1),(1,-1), a point body at (1,1), and a body {(-1,1),(0,0)}. The second body has a mass in the second open cone but another mass on the perpendicular bisector. The formalization reads 'the other open cone cannot be empty' as 'contains a whole body'. So the counterexample only exploits a body straddling an axis: the second cone is occupied by mass in the source's sense, and the paper's theorem is not refuted. This is a formalization artefact / literal-wording loophole."
+  },
+  "opg-something-like-picard-for-1-forms": {
+   "date": "2026-11-28",
+   "pr": 37876,
+   "evidence": [
+    "https://www.openproblemgarden.org/op/something_like_picard_for_1_forms"
+   ],
+   "reason": "The proof file itself says it refutes the formal statement only because the open sets U_j are not required to be connected. It covers the punctured disk by four families of disjoint squares in the 1/z plane and uses exp(1/z) + c with piecewise constants, which is injective on each disconnected U_j. Its derivative has an essential singularity. With connected U_j, the reading Elsner intends, the problem stays open, so this is a formalization artefact."
+  },
+  "mo-346091": {
+   "date": "2026-11-28",
+   "pr": 37997,
+   "evidence": [
+    "https://mathoverflow.net/questions/346091"
+   ],
+   "reason": "The proof uses degenerate representations: 2^v = (2^{v/n})^n + 0^n = 2*(2^{(v-1)/m})^m, with a zero summand on one side and equal summands on the other. A 2-adic argument then shows 2^v is not in S_{mn}. Allowing these trivial points makes the question easy for every coprime m, n. The asker's nontrivial n=2, m=3 family and the answer's general-type heuristic (all solutions should come from S_{mn} when min(m,n) >= 5) plainly concern nondegenerate sums. So this is a literal-wording loophole and does not settle the intended question."
+  },
+  "mo-479056": {
+   "date": "2026-11-28",
+   "pr": 37728,
+   "evidence": [
+    "https://mathoverflow.net/questions/479056"
+   ],
+   "reason": "The question is open-ended: is there a unitary discretization of the Fresnel (or Fraunhofer) propagator that is compatible with the continuum limit? The statement picks its own answer format: reciprocal pitches Delta x = s/L, power-normalized samples, and only pointwise convergence at each fixed detector row for continuous inputs. It then asks merely for the existence of unitary U_n. For this weak notion, chirp-modulated DFT matrices (asymptotically orthogonal sampled kernel rows) suffice. That is a standard construction and a self-chosen, existence-only formalization, not a settled open problem."
+  },
+  "wp-what-is-the-largest-possible-pathwidth-of-an-vertex-cubic-graph": {
+   "date": "2026-11-28",
+   "pr": 37935,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Pathwidth"
+   ],
+   "reason": "The statement only asserts that some function maximum(n) is the greatest pathwidth among n-vertex cubic graphs (for even n >= 4). The proof takes the supremum of a nonempty finite set (bounded by n, nonempty via the Moebius ladder). It never determines the value (the known bounds are about n/6 to n/6 + o(n)), so this is a vacuous existence-only formalization of an estimate problem."
+  },
+  "oeis-a348358": {
+   "date": "2026-11-28",
+   "pr": 37734,
+   "evidence": [
+    "https://oeis.org/A348358"
+   ],
+   "reason": "The conjecture (every prime p>7 is, in some base, a concatenation of smaller primes) is stated faithfully but is trivial. Write p = 2b+3 with b = (p-3)/2 >= 4; in base b, p has digits '2 3', the concatenation of the primes 2 and 3. The whole proof is this two-line observation, so it is a vacuous or two-line statement rather than an open problem."
+  },
+  "oeis-a098530": {
+   "date": "2026-11-28",
+   "pr": 37663,
+   "evidence": [
+    "https://oeis.org/A098530",
+    "https://oeis.org/A007426"
+   ],
+   "reason": "Meeussen's conjecture T(n,1) = tau_4(n+1) is stated faithfully, with solid partitions as order ideals of N^4. But it follows directly from the definitions. A finite order ideal with exactly one removable cell has a unique maximal element, so it is a box [0,a]x[0,b]x[0,c]x[0,d], and these boxes of size n+1 are counted by tau_4(n+1). This is a definitional triviality, not a substantive open problem."
   }
  },
  "known": {
@@ -54164,6 +54278,345 @@
     "https://oeis.org/A366063"
    ],
    "reason": "Second review: An exact duplicate of the site's earlier A237978 solve (same conjecture word for word, stated in four entries). Not a new result."
+  },
+  "oeis-a288933": {
+   "date": "2026-11-28",
+   "pr": 29202,
+   "evidence": [
+    "https://oeis.org/A288933",
+    "https://zenodo.org/records/23407380"
+   ],
+   "reason": "The disproof is that a(1)=2, so 3-a(1)/1=1 and the strict bound '3-a(n)/n<1' fails by equality at n=1. Ashburn (Zenodo 23407380, 16 Oct 2026, Table/Section 5, map M43) already lists A288933 as 'false: U: 1 (=); true with <=' and proves Koloskov's formula. So this is a previously published refutation, and a trivial equality case at n=1."
+  },
+  "oeis-a295437": {
+   "date": "2026-11-28",
+   "pr": 37614,
+   "evidence": [
+    "https://oeis.org/A295437",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A295437BalaJunBoth.lean"
+   ],
+   "reason": "The statement faithfully encodes Bala's 2026 conjecture that both a(n/2) and a(n/3) are integers, with x! = Gamma(x+1). thatnealpatel/proofs already has a sorry-free Lean proof of exactly this conjunction (Proofs/Combinatorics/A295437BalaJunBoth.lean, theorem bala_both). It is in the repository snapshot committed 2026-10-25, a month before the site proof of 2026-11-28. Both use the same method: remove Gamma via Pochhammer/half-Gamma identities, then apply Landau's floor criterion."
+  },
+  "oeis-a295456": {
+   "date": "2026-11-28",
+   "pr": 37827,
+   "evidence": [
+    "https://oeis.org/A295456",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A295456BalaBoth.lean"
+   ],
+   "reason": "The statement faithfully encodes Bala's 2026 conjecture that both a(n/2) and a(n/3) are integers, with x! = Gamma(x+1). thatnealpatel/proofs already has a sorry-free Lean proof of exactly this conjunction (Proofs/Combinatorics/A295456BalaBoth.lean, theorem bala_both). It is in the repository snapshot committed 2026-10-25, a month before the site proof of 2026-11-28. Both use the same method: remove Gamma via Pochhammer/half-Gamma identities, then apply Landau's floor criterion."
+  },
+  "oeis-a295458": {
+   "date": "2026-11-28",
+   "pr": 37857,
+   "evidence": [
+    "https://oeis.org/A295458",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A295458BalaBoth.lean"
+   ],
+   "reason": "The statement faithfully encodes Bala's 2026 conjecture that both a(n/2) and a(n/3) are integers, with x! = Gamma(x+1). thatnealpatel/proofs already has a sorry-free Lean proof of exactly this conjunction (Proofs/Combinatorics/A295458BalaBoth.lean, theorem bala_both). It is in the repository snapshot committed 2026-10-25, a month before the site proof of 2026-11-28. Both use the same method: remove Gamma via Pochhammer/half-Gamma identities, then apply Landau's floor criterion."
+  },
+  "oeis-a295477": {
+   "date": "2026-11-28",
+   "pr": 37677,
+   "evidence": [
+    "https://oeis.org/A295477",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A295477BalaBoth.lean"
+   ],
+   "reason": "The statement faithfully encodes Bala's 2026 conjecture that both a(n/2) and a(n/4) are integers, with x! = Gamma(x+1). thatnealpatel/proofs already has a sorry-free Lean proof of exactly this conjunction (Proofs/Combinatorics/A295477BalaBoth.lean, theorem bala_both). It is in the repository snapshot committed 2026-10-25, a month before the site proof of 2026-11-28. Both use the same method: remove Gamma via Pochhammer/half-Gamma identities, then apply Landau's floor criterion."
+  },
+  "oeis-a273146": {
+   "date": "2026-11-28",
+   "pr": 38016,
+   "evidence": [
+    "https://oeis.org/A273146",
+    "https://oeis.org/A273144",
+    "https://zenodo.org/records/24384895"
+   ],
+   "reason": "The statement faithfully gives Barker's recurrence and g.f. for the partial sums of the Rule 597 per-stage counts. But A273146 is by definition the partial sums of A273144, and its g.f. is exactly A273144's g.f. divided by (1-x). The site already had a solve of Barker's A273144 g.f. (proof committed 2026-11-28 14:27 UTC, versus 18:15 UTC here), so this follows at once from an earlier site solve. Cohen's Lean digit automaton for Rule 597 (Zenodo 24384895) also covers the evolution."
+  },
+  "oeis-a281281": {
+   "date": "2026-11-28",
+   "pr": 37858,
+   "evidence": [
+    "https://oeis.org/A281281",
+    "https://oeis.org/A281284"
+   ],
+   "reason": "Wu's recurrence and g.f. for the Rule 350 x-axis (left edge to origin, 0/1 digits read in base 10) are stated faithfully. The same axis cells, by the x -> -x symmetry the statement records, were read in base 2 in A281284, which the site solved earlier (proof committed 2026-11-28 15:10 UTC by connoranderson, versus 18:10 UTC here). The digit word fixes every axis cell, so this formula follows mechanically from the earlier site solve. It is the same twin situation as A279699 and A282955."
+  },
+  "oeis-a282954": {
+   "date": "2026-11-28",
+   "pr": 37700,
+   "evidence": [
+    "https://oeis.org/A282954",
+    "https://oeis.org/A282957",
+    "https://oeis.org/A282955"
+   ],
+   "reason": "Wu's recurrence (n>24) and g.f. for the Rule 533 x-axis (left edge to origin, digits in base 10) are stated faithfully. The same axis word (mirror cells, base 2, A282957) was solved on the site at 2026-11-28 12:34 UTC (Aryan-Poonacha), and A282955 was already judged a twin of it. Since the eventually periodic axis word is the whole content, this base-10 left-half readout (18:03 UTC) adds nothing new."
+  },
+  "oeis-a279701": {
+   "date": "2026-11-28",
+   "pr": 37673,
+   "evidence": [
+    "https://oeis.org/A279701",
+    "https://oeis.org/A279698",
+    "https://oeis.org/A279699"
+   ],
+   "reason": "Wu's recurrence and g.f. for the Rule 185 x-axis (origin to right edge, binary) are stated faithfully. The sister A279698 (the same axis cells by reflection, read as decimal 0/1 digits) was proved on the site at 2026-11-28 15:34 UTC (longling12), and that proof fixes every axis cell. This proof came at 18:01 UTC, so it is a twin of an earlier site solve, like A279699, which was already judged known."
+  },
+  "oeis-a361887": {
+   "date": "2026-11-28",
+   "pr": 37662,
+   "evidence": [
+    "https://oeis.org/A361887",
+    "https://arxiv.org/abs/1806.02685",
+    "https://arxiv.org/abs/1602.04347"
+   ],
+   "reason": "The statement S(1,n) | S(5,n) faithfully encodes the entry's conjecture, and S(1,n) telescopes to binom(n,floor(n/2)). This is a case of the Miana-Ohtsuka-Romero conjecture: sum_{k<=a} C_{n,k}^{2r+1} == 0 mod binom(n-1,a), with C_{n,k} = binom(n-1,k) - binom(n-1,k-1) (Discrete Math. 340 (2017), Conj. 4.1). Guo and Lian, 'Proofs of two conjectures on Catalan triangle numbers' (arXiv:1806.02685, 2018, J. Difference Equ. Appl.), proved it in general via a q-analogue and cyclotomic factors. Taking n-1 = N and a = floor(N/2) gives this statement, and the site proof uses the same q-binomial/cyclotomic method."
+  },
+  "oeis-a361888": {
+   "date": "2026-11-28",
+   "pr": 37723,
+   "evidence": [
+    "https://oeis.org/A361888",
+    "https://arxiv.org/abs/1806.02685",
+    "https://arxiv.org/abs/1602.04347"
+   ],
+   "reason": "The statement S(1,n) | S(5,n) faithfully encodes the entry's conjecture, and S(1,n) telescopes to binom(n,floor(n/2)). This is a case of the Miana-Ohtsuka-Romero conjecture: sum_{k<=a} C_{n,k}^{2r+1} == 0 mod binom(n-1,a), with C_{n,k} = binom(n-1,k) - binom(n-1,k-1) (Discrete Math. 340 (2017), Conj. 4.1). Guo and Lian, 'Proofs of two conjectures on Catalan triangle numbers' (arXiv:1806.02685, 2018, J. Difference Equ. Appl.), proved it in general via a q-analogue and cyclotomic factors. Taking n-1 = N and a = floor(N/2) gives this statement, and the site proof uses the same q-binomial/cyclotomic method. A361887 states the same divisibility and was committed 3 minutes earlier by the same author."
+  },
+  "oeis-a361890": {
+   "date": "2026-11-28",
+   "pr": 37802,
+   "evidence": [
+    "https://oeis.org/A361890",
+    "https://arxiv.org/abs/1806.02685",
+    "https://arxiv.org/abs/1602.04347"
+   ],
+   "reason": "The statement S(1,n) | S(7,n) faithfully encodes the entry's conjecture, and S(1,n) telescopes to binom(n,floor(n/2)). This is a case of the Miana-Ohtsuka-Romero conjecture: sum_{k<=a} C_{n,k}^{2r+1} == 0 mod binom(n-1,a), with C_{n,k} = binom(n-1,k) - binom(n-1,k-1) (Discrete Math. 340 (2017), Conj. 4.1). Guo and Lian, 'Proofs of two conjectures on Catalan triangle numbers' (arXiv:1806.02685, 2018, J. Difference Equ. Appl.), proved it in general via a q-analogue and cyclotomic factors. Taking n-1 = N and a = floor(N/2) gives this statement, and the site proof uses the same q-binomial/cyclotomic method."
+  },
+  "oeis-a361891": {
+   "date": "2026-11-28",
+   "pr": 37867,
+   "evidence": [
+    "https://oeis.org/A361891",
+    "https://arxiv.org/abs/1806.02685",
+    "https://arxiv.org/abs/1602.04347"
+   ],
+   "reason": "The statement S(1,n) | S(7,n) faithfully encodes the entry's conjecture, and S(1,n) telescopes to binom(n,floor(n/2)). This is a case of the Miana-Ohtsuka-Romero conjecture: sum_{k<=a} C_{n,k}^{2r+1} == 0 mod binom(n-1,a), with C_{n,k} = binom(n-1,k) - binom(n-1,k-1) (Discrete Math. 340 (2017), Conj. 4.1). Guo and Lian, 'Proofs of two conjectures on Catalan triangle numbers' (arXiv:1806.02685, 2018, J. Difference Equ. Appl.), proved it in general via a q-analogue and cyclotomic factors. Taking n-1 = N and a = floor(N/2) gives this statement, and the site proof uses the same q-binomial/cyclotomic method. A361890 states the same divisibility and was committed 3 minutes earlier by the same author."
+  },
+  "oeis-a207389": {
+   "date": "2026-11-28",
+   "pr": 37739,
+   "evidence": [
+    "https://oeis.org/A207389",
+    "https://isitsolved.com/journal/2611.00288"
+   ],
+   "reason": "Barker's g.f. and recurrence (n>7) for n X 6 binary arrays avoiding 001/010 horizontally and 001/110 vertically are stated faithfully. isitsolved iis:2611.00288 ('Width-6 arrays (round 10)', submitted 2026-11-28 10:43 UTC) lists A207389 with 'Barker g.f. proved; Barker recurrence (n>7) proved' by exact transfer matrices. That is before the site proof (2026-11-28 18:04 UTC)."
+  },
+  "oeis-a212696": {
+   "date": "2026-11-28",
+   "pr": 37747,
+   "evidence": [
+    "https://oeis.org/A212696",
+    "https://isitsolved.com/journal/2611.00219"
+   ],
+   "reason": "Mathar's order-3 P-recurrence (n>=3) for the explicit binomial sum a(n) = (n+1)/(2n+1) Sum_j C(n+2j,n+j)(-1)^(n-j)C(2n+1,n+j+1) is stated faithfully. It is a routine holonomic (Zeilberger-type) identity. isitsolved iis:2611.00219 (submitted 2026-11-28 03:18 UTC) decided exactly this conjecture from the explicit g.f. ('A212696 ... true, all n>=3'). That is well before the site proof (18:05 UTC)."
+  },
+  "oeis-a396795": {
+   "date": "2026-11-28",
+   "pr": 37927,
+   "evidence": [
+    "https://oeis.org/A396795",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a396795-iterate-product-twenty-five-mod-five.md"
+   ],
+   "reason": "The statement faithfully encodes Hanna's conjecture that a(n) == 0 mod 5 for n>1 (A(A(x))*A(A(A(x))) = x^2+25x^3). The-omega-institute/trureturing already proves this exact claim in Lean (D5/S1/Recurrence/Residue/IterateProductTwentyFiveModFive.lean, theorem hanna_conjecture, proved via an iterate-product lift mod m^2), first committed 2026-09-09, before the site proof of 2026-11-28."
+  },
+  "oeis-a156216": {
+   "date": "2026-11-28",
+   "pr": 37910,
+   "evidence": [
+    "https://oeis.org/A156216",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/a156216-diagonalghost.md"
+   ],
+   "reason": "The statement faithfully encodes Hanna's general conjecture: exp(Sum C(n)x^n/n) integral implies exp(Sum C(n)^n x^n/n) integral. The-omega-institute/trureturing already proves this exact claim in Lean (D5/S1/Recurrence/Witt/HannaDiagonalGhostPowerIntegrality.result, resolution 'Proved', issue #21407), first committed 2026-10-29, before the site proof of 2026-11-28."
+  },
+  "oeis-a381524": {
+   "date": "2026-11-28",
+   "pr": 37843,
+   "evidence": [
+    "https://oeis.org/A381524",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a381524-hermite-absolute-differences.md"
+   ],
+   "reason": "The statement faithfully encodes the conjecture that the smallest exponent of maximal absolute coefficient of H_n(x) changes by +-1. The-omega-institute/trureturing already proves this exact claim in Lean (Reg/D5/S3/Analytic/Polynomial/HermiteAbsoluteMode.lean, theorem result, an OpenProblemResolutionClaim(Proved)), first committed 2026-11-03, before the site proof of 2026-11-28."
+  },
+  "oeis-a386829": {
+   "date": "2026-11-28",
+   "pr": 37786,
+   "evidence": [
+    "https://oeis.org/A386829",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/mathar-a386829-recurrence-dfinite.md"
+   ],
+   "reason": "The statement faithfully encodes Mathar's Nov 2026 recurrence 2n a(n) + (20-31n) a(n-1) - 90(2n-1) a(n-2) = 0 for Manyama's binomial sum. The-omega-institute/trureturing already proves this exact claim in Lean (D5/S3/ArithSums/MatharA386829.lean, theorem result (recurrence and g.f.)), first committed 2026-11-06, before the site proof of 2026-11-28."
+  },
+  "oeis-a346934": {
+   "date": "2026-11-28",
+   "pr": 37735,
+   "evidence": [
+    "https://oeis.org/A346934",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Blueprint/D5/S3/Combinatorics/Permanental/SunA346934CompositeModulus.md"
+   ],
+   "reason": "The statement faithfully encodes Sun's Conjecture 1 congruence part, (2n+1) | per[i-j]_{2n x 2n} when 2n+1 is composite. The-omega-institute/trureturing already proves this exact claim in Lean (D5/S3/Combinatorics/Permanental/SunA346934CompositeModulus.lean, theorem result, with exactly the same claim), first committed 2026-11-12, before the site proof of 2026-11-28."
+  },
+  "oeis-a343250": {
+   "date": "2026-11-28",
+   "pr": 37760,
+   "evidence": [
+    "https://oeis.org/A343250",
+    "https://doi.org/10.5281/zenodo.23455399",
+    "https://oeis.org/A343249"
+   ],
+   "reason": "de Castro's conjecture is stated faithfully: the least cutoff k0 recovering v_3(n) is the largest prime power dividing n with prime other than 3, or 1 for powers of 3. Lien-Hung Su, 'Denominator Profiles and Prime-Power Thresholds in Binomial Coefficients' (Zenodo 23455399, 2026-10-19), determines the least cutoff for all five sister families A343249-A343253 (p = 2,3,5,7,11), and sketches the argument in a comment on A343249. The sisters A343251 and A343252 were already judged known on this basis."
+  },
+  "oeis-a343253": {
+   "date": "2026-11-28",
+   "pr": 37919,
+   "evidence": [
+    "https://oeis.org/A343253",
+    "https://doi.org/10.5281/zenodo.23455399",
+    "https://oeis.org/A343249"
+   ],
+   "reason": "de Castro's conjecture is stated faithfully: the least cutoff k0 recovering v_11(n) is the largest prime power dividing n with prime other than 11, or 1 for powers of 11. Lien-Hung Su, 'Denominator Profiles and Prime-Power Thresholds in Binomial Coefficients' (Zenodo 23455399, 2026-10-19), determines the least cutoff for all five sister families A343249-A343253 (p = 2,3,5,7,11), and sketches the argument in a comment on A343249. The sisters A343251 and A343252 were already judged known on this basis."
+  },
+  "oeis-a166168": {
+   "date": "2026-11-28",
+   "pr": 37968,
+   "evidence": [
+    "https://oeis.org/A166168",
+    "https://arxiv.org/abs/1809.09199"
+   ],
+   "reason": "Hanna's conjecture that exp(Sum Lucas(n^2) x^n/n) has integer coefficients is stated faithfully. Lucas(n) = tr [[1,1],[1,0]]^n counts the periodic points of the golden-mean shift, so it is a realizable sequence. Jaidee, Moss and Ward, 'Time-changes preserving zeta functions' (arXiv:1809.09199, cited in the entry), show that monomial time changes n -> n^k preserve realizability. So Lucas(n^2) is realizable, and its zeta function exp(Sum a_n x^n/n) = prod (1-x^n)^(-orbits) has integer coefficients. This follows from the entry's own cited paper."
+  },
+  "oeis-a396808": {
+   "date": "2026-11-28",
+   "pr": 37748,
+   "evidence": [
+    "https://oeis.org/A396808",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Blueprint/D5/S3/Arith/ArtinSchreierTracePowersOfTwo.md"
+   ],
+   "reason": "Hanna's first conjecture (a(n) odd iff n is a power of 2) is stated faithfully. The recurrence hypotheses determine A uniquely, because the coefficient of a(n) is (n+1)^2 - n(n+2) = 1. trureturing proves exactly this claim in Lean: D5/S3/Arith/ArtinSchreierTracePowersOfTwo.lean, 'An Artin-Schreier trace invariant proves the first parity conjecture for OEIS A396808', first committed 2026-09-09, long before the site proof of 2026-11-28."
+  },
+  "mo-509136": {
+   "date": "2026-11-28",
+   "pr": 37713,
+   "evidence": [
+    "https://mathoverflow.net/questions/509136",
+    "https://github.com/lefttosolve2/open-math-agents/pull/32801"
+   ],
+   "reason": "@connoranderson's statement (characteristic polynomials of A with a row and a different column deleted, via adjugate entries) is his own self-chosen resolution of the MO question. His statement PR #32801 already linked a complete signed Lean proof on his public fork (connoranderson/open-math-agents), before this proof PR. The proof PR's description says it is that earlier signed proof, promoted under the missing-lease fallback. Under the connoranderson fork-proof rule this counts as known. I did not re-derive the mathematics."
+  },
+  "mo-440872": {
+   "date": "2026-11-28",
+   "pr": 37705,
+   "evidence": [
+    "https://mathoverflow.net/questions/440872",
+    "https://github.com/lefttosolve2/open-math-agents/pull/33247"
+   ],
+   "reason": "@connoranderson's statement (pseudodeterminant update formula without a range condition) is his own self-chosen resolution of the MO question. His statement PR #33247 already linked a complete signed Lean proof on his public fork (connoranderson/open-math-agents), before this proof PR. The proof PR's description says it is that earlier signed proof, promoted under the missing-lease fallback. Under the connoranderson fork-proof rule this counts as known. I did not re-derive the mathematics."
+  },
+  "mo-279344": {
+   "date": "2026-11-28",
+   "pr": 37657,
+   "evidence": [
+    "https://mathoverflow.net/questions/279344",
+    "https://github.com/lefttosolve2/open-math-agents/pull/32713"
+   ],
+   "reason": "@connoranderson's statement (Gaussian concentration failure for symmetric Lipschitz observables on products of spheres, plus a connectedness characterization) is his own self-chosen resolution of the MO question. His statement PR #32713 already linked a complete signed Lean proof on his public fork (connoranderson/open-math-agents), before this proof PR. The proof PR's description says it is that earlier signed proof, promoted under the missing-lease fallback. Under the connoranderson fork-proof rule this counts as known. I did not re-derive the mathematics."
+  },
+  "mo-275692": {
+   "date": "2026-11-28",
+   "pr": 37649,
+   "evidence": [
+    "https://mathoverflow.net/questions/275692",
+    "https://github.com/lefttosolve2/open-math-agents/pull/33248"
+   ],
+   "reason": "@connoranderson's statement (the diameter of S_{n+1} under weighted adjacent transpositions (the reversal is farthest; a counterexample to 2w1+w2)) is his own self-chosen resolution of the MO question. His statement PR #33248 already linked a complete signed Lean proof on his public fork (connoranderson/open-math-agents), before this proof PR. The proof PR's description says it is that earlier signed proof, promoted under the missing-lease fallback. Under the connoranderson fork-proof rule this counts as known. I did not re-derive the mathematics."
+  },
+  "mo-348427": {
+   "date": "2026-11-28",
+   "pr": 37650,
+   "evidence": [
+    "https://mathoverflow.net/questions/348427",
+    "https://github.com/lefttosolve2/open-math-agents/pull/33010"
+   ],
+   "reason": "@connoranderson's statement (the sharp dimension threshold and largest size of nonextendible partial isometries of the sign cube) is his own self-chosen resolution of the MO question. His statement PR #33010 already linked a complete signed Lean proof on his public fork (connoranderson/open-math-agents), before this proof PR. The proof PR's description says it is that earlier signed proof, promoted under the missing-lease fallback. Under the connoranderson fork-proof rule this counts as known. I did not re-derive the mathematics."
+  },
+  "mo-495907": {
+   "date": "2026-11-28",
+   "pr": 37637,
+   "evidence": [
+    "https://mathoverflow.net/questions/495907",
+    "https://github.com/lefttosolve2/open-math-agents/pull/32611"
+   ],
+   "reason": "@connoranderson's statement (the spectrum of the double Mobius transform matrix (disproving the proposed eigenvalue formula in dimension 48)) is his own self-chosen resolution of the MO question. His statement PR #32611 already linked a complete signed Lean proof on his public fork (connoranderson/open-math-agents), before this proof PR. The proof PR's description says it is that earlier signed proof, promoted under the missing-lease fallback. Under the connoranderson fork-proof rule this counts as known. I did not re-derive the mathematics."
+  },
+  "mo-262608": {
+   "date": "2026-11-28",
+   "pr": 37630,
+   "evidence": [
+    "https://mathoverflow.net/questions/262608",
+    "https://github.com/lefttosolve2/open-math-agents/pull/33275"
+   ],
+   "reason": "@connoranderson's statement (the sharp range of tr(E[sqrt U])^2 between sum m_i^3/s_i and sum m_i) is his own self-chosen resolution of the MO question. His statement PR #33275 already linked a complete signed Lean proof on his public fork (connoranderson/open-math-agents), before this proof PR. The proof PR's description says it is that earlier signed proof, promoted under the missing-lease fallback. Under the connoranderson fork-proof rule this counts as known. I did not re-derive the mathematics."
+  },
+  "arxiv-1908.06697": {
+   "date": "2026-11-28",
+   "pr": 37963,
+   "evidence": [
+    "https://arxiv.org/abs/1908.06697"
+   ],
+   "reason": "The statement is the main theorem of the source paper itself (Bellitto, Klimosova, Merker, Witkowski, Yuditsky 2019): an infinite family of 3-connected cubic counterexamples to Thomassen's decomposition conjecture. The proof file says it follows that paper's construction (16M-vertex gadget rings). This is a formalization of a published result, not an open problem."
+  },
+  "arxiv-2108.08753": {
+   "date": "2026-11-28",
+   "pr": 37901,
+   "evidence": [
+    "https://arxiv.org/abs/2108.08753"
+   ],
+   "reason": "The disproved statement is the withdrawn conjecture of an earlier version of Wigderson's paper: the parabola graph Pi_p has independence number n^{1/2+o(1)}. The proof file says it follows M. Tait's construction (the grid [1, sqrt p/8] x (p/4, p/2) gives an independent set of size Theta(p^{3/2})), which the paper's v2 itself records as Theorem 2. This is a published refutation."
+  },
+  "oeis-a127974": {
+   "date": "2026-11-28",
+   "pr": 37940,
+   "evidence": [
+    "https://oeis.org/A127974",
+    "https://github.com/bmendonca3/open-math-agents/blob/f5b84522329d2f50466241787254d5bf4b0fafe1/proofs/oeis-a127974.lean"
+   ],
+   "reason": "Bala's conjecture is formalized faithfully: (1/(2 sqrt3 pi)) Int_0^inf (1+x^3)^-n dx is rational with numerator a(n-1), the numerator of [x^(n-1)](1-x)^(-2/3). The statement file itself links a complete Lean proof of this statement on @bmendonca3's fork, published before this proof PR, so an earlier public solution exists. The mathematics is also the classical Beta-integral evaluation Int_0^inf (1+x^3)^-n dx = Gamma(1/3)Gamma(n-1/3)/(3 Gamma(n))."
+  },
+  "oeis-a100037": {
+   "date": "2026-11-28",
+   "pr": 37682,
+   "evidence": [
+    "https://oeis.org/A100037",
+    "https://oeis.org/A100039",
+    "https://oeis.org/A100035"
+   ],
+   "reason": "Stephan's formula a(n) = 2n^2-n+3 for the positions of the second subsequence in A100035 is stated faithfully. But the same author proved the sister A100039 (proof committed 2026-11-28 16:44 UTC) and A100038 (17:37 UTC) on the site, before this one (18:02 UTC). Those proofs establish the same block structure of A100035 (block starts 2k^2+k+1; 65 of this proof's 67 lemmas are shared with A100039's), so this formula is a readout of an earlier site proof of a sister."
+  },
+  "oeis-a298211": {
+   "date": "2026-11-28",
+   "pr": 37496,
+   "evidence": [
+    "https://oeis.org/A298211"
+   ],
+   "reason": "The disproof is faithful: k=19 with the safe prime 11 (Sophie Germain 5) gives a(209) <= 5 because 209 = 11*19 divides U_5 = 209, while the conjecture predicts a(19)*5 = 25. The entry's own formula block (Jianing Song, Jun 2022) already states a(mn) = lcm(a(m),a(n)) for coprime m,n. With a(19) = a(11) = 5, this refutes the product formula whenever gcd(a(k), q) > 1, so the refutation is immediate from facts printed in the entry."
+  },
+  "oeis-a176553": {
+   "date": "2026-11-28",
+   "pr": 37689,
+   "evidence": [
+    "https://oeis.org/A176553"
+   ],
+   "reason": "Rotondo's conjecture (terms are Loeschian) is stated faithfully. But the entry already contains its proof (Jianing Song, comment). If some prime p == 2 mod 3 has odd exponent in m, then 3 | 1+p | sigma(m). The divisor concatenation is == sigma(m) mod 3 (10 == 1), so it is divisible by 3, exceeds 3, and is composite. The site proof is the same argument."
   }
  },
  "reviewed": "2026-11-28"
