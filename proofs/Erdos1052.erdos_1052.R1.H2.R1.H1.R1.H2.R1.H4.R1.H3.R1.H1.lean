@@ -10,8 +10,6 @@ If `a` is even, a prime divisor `c = 2 mod 3` of `2^a+1` cannot be `11`, and
 `4` modulo the respective prime.
 -/
 
-namespace OMA
-
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 hiding H1 H2 H3 H4 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1 hiding H1 H2 H3 H4 main
@@ -43,7 +41,7 @@ private theorem not_11_dvd_two_pow_even {k : ℕ} : ¬ 11 ∣ 2 ^ (2 * k) + 1 :=
   have h2d : 11 ∣ 2 := (ZMod.natCast_eq_zero_iff 2 11).mp (by simpa using h2z)
   norm_num at h2d
 
-theorem solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H3_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H3_R1.H1 := by
   refine ⟨0, fun n hn hrep he _ _ _ _ _ _ _ => ?_⟩
   exfalso
   have h11 : Nat.Prime 11 := by norm_num
@@ -78,5 +76,3 @@ theorem solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H3_R1.H
     exact S4 131 (by norm_num) (by norm_num) (by decide) (by rwa [hk]) 523 g523 (by norm_num)
   · have h3m : 3 ∣ 2 ^ padicValNat 2 n + 1 := three_dvd_two_pow_add_one (by omega)
     exact S4 3 Nat.prime_three (by norm_num) (by decide) h3m 131 g131 (by norm_num)
-
-end OMA
