@@ -26453,6 +26453,22 @@
     "https://oeis.org/A131626"
    ],
    "reason": "Second review: Correctly formalized, but Hilliard's 'conjecture' is trivially true (the run always stops by the 9th prime, by divisibility by 3). It is not a genuine open problem, and the solve should not be announced as one."
+  },
+  "oeis-a238873": {
+   "date": "2026-11-28",
+   "pr": 31124,
+   "evidence": [
+    "https://oeis.org/A238873"
+   ],
+   "reason": "Faithful but trivial. Listing the parts in increasing order, distinct z_i <= y_i exist iff y_(i) >= i for all i: take z_i = i, and conversely the i smallest parts need i distinct values <= y_(i). This is Hall's condition for nested intervals, a two-line pigeonhole, so the 'conjecture' is the superdiagonal definition restated. The Lean proof is 51 lines."
+  },
+  "mse-1197076": {
+   "date": "2026-11-28",
+   "pr": 31104,
+   "evidence": [
+    "https://math.stackexchange.com/questions/1197076"
+   ],
+   "reason": "The MSE question is open-ended: it asks for the most general conditions under which E -> E/G is a principal bundle. The formal statement instead asks only whether this is always so, which is folklore-false (e.g. Q acting on R, as the header itself says). The disproof uses a degenerate witness: Z/2 acting on a two-point indiscrete space. This is a self-chosen easy sub-question that is weaker than the source and resolves nothing."
   }
  },
  "known": {
@@ -49691,6 +49707,142 @@
     "https://oeis.org/A380902"
    ],
    "reason": "Second review: Correct disproof, but the very same all-prime example was published in 2020 on Prime Puzzles (Puzzle 625). Not new."
+  },
+  "oeis-a128607": {
+   "date": "2026-11-28",
+   "pr": 31201,
+   "evidence": [
+    "https://oeis.org/A128607",
+    "https://oeis.org/A008849",
+    "https://oeis.org/A008850"
+   ],
+   "reason": "Both questions are answered by classical sister sequences. A008849 (n with sigma(n^3) a square) lists 751530, the proof's first witness, so 751530^3 has egcd 3. A008850 (n with sigma(n^2) a cube) lists 43098 (whose square is the excluded 1857437604) and then 20746664124, ..., 30519275171 (the proof's second witness). The proof just verifies two OEIS-listed witnesses."
+  },
+  "mo-230766": {
+   "date": "2026-11-28",
+   "pr": 31171,
+   "evidence": [
+    "https://mathoverflow.net/questions/230766"
+   ],
+   "reason": "The MO answer by Steffen Kionke already gives explicit solutions under the literal reading of 'distinct' (u=e1, v=-e1, w=e2, x=-e2, y=(-1/2,-1/2,1/sqrt2)). It also notes many solutions in d>=4. The proof is a rational variant of that same antipodal example. The interesting reading (no antipodal pairs, where the answer in R^3 is no) is not formalized."
+  },
+  "oeis-a293013": {
+   "date": "2026-11-28",
+   "pr": 31153,
+   "evidence": [
+    "https://oeis.org/A293013",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A293013ExpModPeter.lean"
+   ],
+   "reason": "Bala's congruence a(n+k) == a(n) (mod k) was already proved sorry-free in thatnealpatel/proofs (Proofs/Enumerative/A293013ExpModPeter.lean, via the same closed form sum C(n,i)(n(n-i))^(i)). That file is in our crawl of the repo taken at 13:47 UTC on Nov 28, before this proof merged at 16:43 UTC. The statement itself is faithful."
+  },
+  "oeis-a068012": {
+   "date": "2026-11-28",
+   "pr": 31148,
+   "evidence": [
+    "https://oeis.org/A068012",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a068012-subset-sum-doubling.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a068012-correction-recurrence.md"
+   ],
+   "reason": "Both of Corneth's identities, a(n)=2a(n-1) for n>2 with 3 not dividing n-1, and a(3k+1)=2a(3k)-2^(k-1), were proved in Lean in trureturing on 2026-09-08 (SubsetSumModSixDoubling and ModSixResidueCounts.corneth_step). That is long before this PR. The statement is faithful."
+  },
+  "oeis-a134357": {
+   "date": "2026-11-28",
+   "pr": 31150,
+   "evidence": [
+    "https://oeis.org/A134357",
+    "https://oeis.org/A005156",
+    "https://arxiv.org/abs/math/0008184"
+   ],
+   "reason": "The comment is Robbins' VSASM conjecture (Bressoud (6.18)), proved by Kuperberg (Ann. Math. 2002); the product formula is recorded in A005156. The statement defines a005156 by that very product, so the claim is a one-factor telescoping identity. It also silently shifts the index: the printed A005156(n+1)/A005156(n) is off by one against A005156's offset, and the statement uses A005156(n)/A005156(n-1)."
+  },
+  "mo-182409": {
+   "date": "2026-11-28",
+   "pr": 31141,
+   "evidence": [
+    "https://mathoverflow.net/questions/182409"
+   ],
+   "reason": "The proof header says it is 'Adapted from @connoranderson's earlier complete proof, pin ef8173d6', linked by statement #27443, with all transform and zero-free-strip arguments retained from that proof. Per the review rules, a port of an earlier public fork proof counts as known."
+  },
+  "mo-309133": {
+   "date": "2026-11-28",
+   "pr": 31132,
+   "evidence": [
+    "https://mathoverflow.net/questions/309133"
+   ],
+   "reason": "The proof header says 'Verified port of @connoranderson's complete companion proof, commit 0d23cd6e', accompanying statement #27069. The Smith-determinant argument was also pointed out in the MO comments by Grinberg and Alekseyev. A port of an earlier public fork proof counts as known."
+  },
+  "mo-486704": {
+   "date": "2026-11-28",
+   "pr": 31130,
+   "evidence": [
+    "https://mathoverflow.net/questions/486704",
+    "https://github.com/connoranderson/open-math-agents/blob/d0737db4a9c33695504d37c12b3ae9fe3936de97/proofs/mo-486704.lean"
+   ],
+   "reason": "The proof header says it is a 'Credited port of the complete proof by @connoranderson', pinned at the connoranderson fork commit d0737db4. A port of an earlier public fork proof counts as known. The geometric arguments are also due to Pietro Majer in the MO discussion."
+  },
+  "oeis-a300734": {
+   "date": "2026-11-28",
+   "pr": 31090,
+   "evidence": [
+    "https://oeis.org/A300734",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a300734-diagonal-index-divisibility.md"
+   ],
+   "reason": "Hanna's conjecture n^2 | a(n) for A(x) with [x^n]A(x/A(x)^(2n^2))=0 (n>1) was proved in Lean in trureturing (DiagonalVanishingIndexDivisibility, Library/ArithSums/hanna2018a300734) on 2026-09-11. It is also listed in trureturing-pages problem-resolutions.json. The statement here is faithful."
+  },
+  "mo-478375": {
+   "date": "2026-11-28",
+   "pr": 31085,
+   "evidence": [
+    "https://mathoverflow.net/questions/478375",
+    "https://www.symmetricfunctions.com/q-analogues.htm"
+   ],
+   "reason": "This is Chari-Pressley Lemma 9.3.6, i.e. the q-Lucas theorem at an odd root of unity, a textbook result. In the MO comments Sam Hopkins identifies it as the q-Lucas theorem and Fedor Petrov resolves the asker's confusion (q-binomials are Laurent polynomials). The Lean proof formalizes a known lemma."
+  },
+  "oeis-a193236": {
+   "date": "2026-11-28",
+   "pr": 31084,
+   "evidence": [
+    "https://oeis.org/A193236",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Residue/BalaA193236ModFiveSeven.lean"
+   ],
+   "reason": "Bala's congruences 5 | a(5n+4) and 7 | a(7n+5) were proved in Lean in trureturing (D5/S1/Recurrence/Residue/BalaA193236ModFiveSeven, first committed 2026-10-27). That covers both parts, before this PR. The statement is faithful and not vacuous (the integral cube-root series exists)."
+  },
+  "oeis-a309717": {
+   "date": "2026-11-28",
+   "pr": 31080,
+   "evidence": [
+    "https://oeis.org/A309717",
+    "https://oeis.org/A117936"
+   ],
+   "reason": "By definition A117936(n,3) = F_n(3) - 2F_n(2) + F_n(1) = A006190(n) - 2A000129(n) + A000045(n). The entry already states 2a(n) = A006190(n)+A000045(n)-2A000129(n) as a formula (Mathar 2023, typo corrected by Wang and Dresden 2024). So the 'conjecture' is identical to an established formula line of the same entry; a partial-fraction exercise."
+  },
+  "oeis-a000436": {
+   "date": "2026-11-28",
+   "pr": 31070,
+   "evidence": [
+    "https://oeis.org/A000436",
+    "https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S1/Recurrence/Periodic/IntegralEgfTotientPeriod.html",
+    "https://github.com/blakestone-x/math/blob/main/A354242/README.md",
+    "https://doi.org/10.33774/coe-2026-4d6jr"
+   ],
+   "reason": "Bala's conjecture (eventual period dividing phi(k) mod k) is stated faithfully. Writing u = e^{2ix}-1 gives cos x/cos 3x = G(u) with G(u) = (1+u)/(1+u+u^2) integral, so a(n) = (-4)^n b(2n) where b is the G(e^y-1) sequence. The general theorem that every integral G(e^x-1) is eventually phi(k)-periodic mod k was already in trureturing (IntegralEgfTotientPeriod, Nov 15), Danesh (Aug 2026) and blakestone-x A354242, and was solved on this site as oeis-a354242 (merged 14:28 UTC Nov 28). The proof uses the same j!-kills-terms/Euler argument, so this is a one-line corollary."
+  },
+  "oeis-a231280": {
+   "date": "2026-11-28",
+   "pr": 30921,
+   "evidence": [
+    "https://isitsolved.com/journal/df182c39e7cd",
+    "https://oeis.org/A231280"
+   ],
+   "reason": "isitsolved paper iis:2611.00233 ('86 array-counting sequences: all of Colin Barker's g.f. conjectures ...', filed 2026-11-28 04:57 UTC) lists A231280 with the Barker g.f. and the Hardin recurrence proved by transfer matrices. That was before this proof merged at 16:39 UTC. The closed form is the Binet form of that g.f. The statement itself is faithful (offset 1, a(1)=0)."
+  },
+  "mo-218348": {
+   "date": "2026-11-28",
+   "pr": 31061,
+   "evidence": [
+    "https://mathoverflow.net/questions/218348"
+   ],
+   "reason": "The proposition, that Phi_m(x)/(x-a) mod p has no zero coefficients, was already refuted in the MO comments. Felipe Voloch gave p=211, m=105 (the coefficient of x^20 of Phi_105/(x-16) is 0), and the asker replied 'Yes, it fails when m=105'. The site's counterexample (p=67, m=33, coefficient 13) is a different but equally finite witness against an already-refuted claim."
   }
  },
  "reviewed": "2026-11-28"
