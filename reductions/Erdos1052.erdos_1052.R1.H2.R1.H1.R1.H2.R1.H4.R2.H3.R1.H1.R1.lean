@@ -2510,7 +2510,8 @@ theorem reduce_of_core11
     · exact (closed n hn hs special.1 special.2.1 special.2.2).trans (le_max_left _ _)
     · exact (hB n hn 11 (by simp) hs he h7 h6 h10 h14 h35 h20 h28 h8 h16 h4096 hhi good special).trans
         ((le_max_right A B).trans (le_max_right _ _))
-  · have other : z∈({7,17,19,31}:Finset ℕ) := by simp_all
+  · have other : z∈({7,17,19,31}:Finset ℕ) := by
+      simpa only [Finset.mem_insert, Finset.mem_singleton, z11, false_or] using hz
     exact (hA n hn z other hs he h7 h6 h10 h14 h35 h20 h28 h8 h16 h4096 hhi good).trans
       ((le_max_left A B).trans (le_max_right _ _))
 
