@@ -412,6 +412,271 @@ lemma bound_after_descent (M : ℕ)
       have := le_max_right 9 M
       omega
 
+lemma primes_in_support :
+  let roots (a : ℕ) := (2^a+1).primeFactors.filter (3 < ·)
+  let support (a : ℕ) := (fun s : Finset ℕ =>
+    s ∪ s.biUnion (fun p => (p+1).primeFactors.filter (3 < ·)))^[a+1] (roots a)
+  ∀ (a p : ℕ) (hp : p ∈ support a),
+    p.Prime ∧ 3 < p := by
+  intro roots support a p hp
+  let step := fun s : Finset ℕ => s ∪ s.biUnion (fun q => (q+1).primeFactors.filter (3 < ·))
+  suffices ∀ i, ∀ q ∈ step^[i] (roots a), q.Prime ∧ 3 < q from this _ _ hp
+  intro i
+  induction i with
+  | zero =>
+    intro q h
+    obtain ⟨hm, hq⟩ := Finset.mem_filter.mp (show q ∈ roots a from h)
+    exact ⟨Nat.prime_of_mem_primeFactors hm,hq⟩
+  | succ i ih =>
+    intro q h
+    rw [Function.iterate_succ_apply'] at h
+    rcases Finset.mem_union.mp h with h | h
+    · exact ih _ h
+    · obtain ⟨p, _, hq⟩ := Finset.mem_biUnion.mp h
+      obtain ⟨hm,hbig⟩ := Finset.mem_filter.mp hq
+      exact ⟨Nat.prime_of_mem_primeFactors hm,hbig⟩
+
+lemma simple_of_balance :
+  let roots (a : ℕ) := (2^a+1).primeFactors.filter (3 < ·)
+  let simple (a : ℕ) := ∀ q : ℕ, q.Prime → 3 < q → ¬ q*q ∣ 2^a+1
+  let balance (a : ℕ) (Q : Finset ℕ) :=
+    (2^a+1)*8192*(∏ p ∈ Q, (p+1)) = 2^(a+1)*6561*(∏ p ∈ Q, p)
+  let support (a : ℕ) := (fun s : Finset ℕ =>
+    s ∪ s.biUnion (fun p => (p+1).primeFactors.filter (3 < ·)))^[a+1] (roots a)
+  ∀ {a : ℕ} (h : balance a (support a)),
+    simple a := by
+  intro roots simple balance support a h
+  have hP := fun p hp => And.intro (primes_in_support a p hp).1
+    (show p ≠ 2 by have := (primes_in_support a p hp).2; omega)
+  obtain ⟨_, _, _, _, ns, _⟩ := facts hP (prime_dvd_prime_pow (e := 8) Nat.prime_three) h
+  exact fun p hp hb => ns p hp (by omega) (by simp; omega)
+
+lemma old_seed {d r : ℕ} (hr : Odd r) : 2^d+1 ∣ 2^(d*r)+1 := by
+  rw [pow_mul]
+  simpa using hr.nat_add_dvd_pow_add_pow (2^d) 1
+
+lemma inherit_simple :
+  let simple (a : ℕ) := ∀ q : ℕ, q.Prime → 3 < q → ¬ q*q ∣ 2^a+1
+  ∀ {a b : ℕ} (h : simple a) (dv : 2^b+1 ∣ 2^a+1),
+    simple b := by
+  intro simple a b h dv
+  exact fun q hp hb hd => h q hp hb (hd.trans dv)
+
+lemma roots_mono :
+  let roots (a : ℕ) := (2^a+1).primeFactors.filter (3 < ·)
+  ∀ {a b : ℕ} (dv : 2^a+1 ∣ 2^b+1),
+    roots a ⊆ roots b := by
+  intro roots a b dv
+  intro p h
+  obtain ⟨hm, hg⟩ := Finset.mem_filter.mp h
+  exact Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hm,
+    (Nat.dvd_of_mem_primeFactors hm).trans dv, by positivity⟩, hg⟩
+
+lemma quotient_large {x r : ℕ} (hx : 2 ≤ x) (hr : 3 ≤ r) (away : 3 ≤ x ∨ 5 ≤ r) :
+    r*(x+1) < x^r+1 := by
+  have increase (j : ℕ) (hj : 1 ≤ j) (h : j*(x+1) < x^j+1) :
+      (j+1)*(x+1) < x^(j+1)+1 := by
+    rw [pow_succ]
+    have hh := Nat.mul_le_mul_right (x+1) hj
+    nlinarith [Nat.mul_le_mul (show 2 ≤ x by omega) (show j*(x+1) ≤ x^j by omega)]
+  rcases away with x3 | r5
+  · induction r, hr using Nat.le_induction with
+    | base => nlinarith [Nat.pow_le_pow_left x3 2, Nat.mul_le_mul_left (x^2) x3]
+    | succ i hi ih => exact increase i (by omega) ih
+  · clear hr
+    induction r, r5 using Nat.le_induction with
+    | base =>
+      have h4 := Nat.pow_le_pow_left hx 4
+      nlinarith [Nat.mul_le_mul_right x h4]
+    | succ i hi ih => exact increase i (by omega) ih
+
+lemma new_root :
+  let roots (a : ℕ) := (2^a+1).primeFactors.filter (3 < ·)
+  let simple (a : ℕ) := ∀ q : ℕ, q.Prime → 3 < q → ¬ q*q ∣ 2^a+1
+  ∀ {d r : ℕ} (hd : 0 < d) (hr : Odd r) (r3 : 3 ≤ r) (away : 2 ≤ d ∨ 5 ≤ r) (sq : simple (d*r)),
+    (roots d).card < (roots (d*r)).card := by
+  intro roots simple d r hd hr r3 away sq
+  let x := 2^d
+  let w := (x^r+1)/(x+1)
+  have hx : 2 ≤ x := by dsimp [x]; exact Nat.le_self_pow (by omega) 2
+  have dv : x+1 ∣ x^r+1 := by simpa using hr.nat_add_dvd_pow_add_pow x 1
+  have eqw : (x+1)*w = x^r+1 := Nat.mul_div_cancel' dv
+  have rootEq : 2^(d*r)+1 = (x+1)*w := by rw [pow_mul]; exact eqw.symm
+  have wbig : r < w := by
+    have hx3 : 3 ≤ x ∨ 5 ≤ r := away.imp (fun h => (by decide : 3 ≤ 2^2).trans
+      (Nat.pow_le_pow_right (by decide) h)) id
+    have h := quotient_large hx r3 hx3
+    by_contra! small
+    have := Nat.mul_le_mul_left (x+1) small
+    nlinarith only [this,h,eqw]
+  have weven : Even x := Even.pow_of_ne_zero (by decide : Even 2) (by omega : d ≠ 0)
+  have wodd : Odd w := Odd.of_dvd_nat ((weven.pow_of_ne_zero (by omega : r ≠ 0)).add_one)
+    (by rw [← eqw]; exact dvd_mul_left ..)
+  have low : 3^(padicValNat 3 w) < w := by
+    by_cases three : 3 ∣ x+1
+    · have nx : ¬ 3 ∣ x := fun h => by have := Nat.dvd_sub three h; simp at this
+      have lift := padicValNat.pow_add_pow (p:=3) (x:=x) (y:=1) (by decide : Odd 3) three nx hr
+      rw [one_pow] at lift
+      have v : padicValNat 3 w = padicValNat 3 r := by
+        dsimp [w]
+        rw [padicValNat.div_of_dvd dv,lift]
+        omega
+      rw [v]
+      exact (Nat.le_of_dvd (by omega) pow_padicValNat_dvd).trans_lt wbig
+    · have xm : x % 3 = 1 := by
+        have nx : ¬3 ∣ x := fun h => (by decide : ¬3 ∣ 2)
+          (Nat.prime_three.dvd_of_dvd_pow (show 3 ∣ 2^d from h))
+        omega
+      have modpow := (show Nat.ModEq 3 x 1 from xm).pow r
+      rw [one_pow] at modpow
+      change x^r % 3 = 1 at modpow
+      have no : ¬ 3 ∣ w := fun h => by
+        have hl : 3 ∣ x^r+1 := eqw ▸ h.mul_left (x+1)
+        omega
+      rw [padicValNat.eq_zero_of_not_dvd no, pow_zero]
+      omega
+  obtain ⟨q,qp,hbig,qd⟩ := other_prime wodd low
+  have fresh : q ∉ roots d := by
+    intro hm
+    apply sq q qp hbig
+    rw [rootEq]
+    exact Nat.mul_dvd_mul (Nat.dvd_of_mem_primeFactors (Finset.mem_filter.mp hm).1) qd
+  have present : q ∈ roots (d*r) := Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr
+    ⟨qp,rootEq ▸ qd.mul_left _, by positivity⟩, hbig⟩
+  exact Finset.card_lt_card ((Finset.ssubset_iff_of_subset (roots_mono (old_seed hr))).2 ⟨q,present,fresh⟩)
+
+lemma roots_pos :
+  let roots (a : ℕ) := (2^a+1).primeFactors.filter (3 < ·)
+  let simple (a : ℕ) := ∀ q : ℕ, q.Prime → 3 < q → ¬ q*q ∣ 2^a+1
+  ∀ {d : ℕ} (hd : 2 ≤ d) (hne : d ≠ 3) (sq : simple d),
+    0 < (roots d).card := by
+  intro roots simple d hd hne sq
+  rcases Nat.even_or_odd d with ⟨j,rfl⟩ | odd
+  · have modpow := (show Nat.ModEq 3 (2^2) 1 by decide).pow j
+    rw [one_pow, ← pow_mul, two_mul] at modpow
+    change 2^(j+j)%3 = 1 at modpow
+    have no : ¬3 ∣ 2^(j+j)+1 := by omega
+    have even : Even (2^(j+j)) := Even.pow_of_ne_zero (by decide : Even 2) (by omega)
+    obtain ⟨q,hq,large,dv⟩ := other_prime even.add_one (by
+      rw [padicValNat.eq_zero_of_not_dvd no,pow_zero]
+      have : 0 < (2:ℕ)^(j+j) := by positivity
+      omega)
+    exact Finset.card_pos.mpr ⟨q, Finset.mem_filter.mpr
+      ⟨Nat.mem_primeFactors.mpr ⟨hq,dv,by positivity⟩,large⟩⟩
+  · have d5 : 5 ≤ d := by have := Nat.odd_iff.mp odd; omega
+    have grow := new_root (d:=1) (r:=d) (by decide) odd (by omega) (Or.inr d5) (by simpa using sq)
+    simp only [one_mul] at grow
+    dsimp only [roots] at *
+    omega
+
+lemma three_roots_of_split :
+  let roots (a : ℕ) := (2^a+1).primeFactors.filter (3 < ·)
+  let simple (a : ℕ) := ∀ q : ℕ, q.Prime → 3 < q → ¬ q*q ∣ 2^a+1
+  ∀ {d r s : ℕ} (hd : 2 ≤ d) (hne : d ≠ 3) (hr : Odd r) (hs : Odd s) (r3 : 3 ≤ r) (s3 : 3 ≤ s) (sq : simple (d*r*s)),
+    3 ≤ (roots (d*r*s)).card := by
+  intro roots simple d r s hd hne hr hs r3 s3 sq
+  have sq' := inherit_simple sq (old_seed hs)
+  have start := roots_pos hd hne (inherit_simple sq' (old_seed hr))
+  have first := new_root (by omega : 0 < d) hr r3 (Or.inl hd) sq'
+  have dr := Nat.mul_le_mul hd r3
+  have second := new_root (by omega : 0 < d*r) hs s3 (Or.inl (by omega)) sq
+  dsimp only [roots] at *
+  omega
+
+/-- An even exponent with two seed primes has at most one odd factor counted with multiplicity. -/
+lemma two_roots_even :
+  let roots (a : ℕ) := (2^a+1).primeFactors.filter (3 < ·)
+  let balance (a : ℕ) (Q : Finset ℕ) :=
+    (2^a+1)*8192*(∏ p ∈ Q, (p+1)) = 2^(a+1)*6561*(∏ p ∈ Q, p)
+  let support (a : ℕ) := (fun s : Finset ℕ =>
+    s ∪ s.biUnion (fun p => (p+1).primeFactors.filter (3 < ·)))^[a+1] (roots a)
+  ∀ {d m : ℕ} (d2 : 2 ≤ d) (even : Even d) (odd : Odd m) (two : (roots (d*m)).card = 2) (bal : balance (d*m) (support (d*m))),
+    m = 1 ∨ m.Prime := by
+  intro roots balance support d m d2 even odd two bal
+  by_contra! neg
+  have mh := odd.pos
+  obtain ⟨r, dvd, rn, rs⟩ := Nat.exists_dvd_of_not_prime (by omega) neg.2
+  obtain ⟨s, eq⟩ := dvd
+  have rpos : 0 < r := by by_contra! h; simp [show r=0 by omega] at eq; omega
+  have spos : 0 < s := by by_contra! h; simp [show s=0 by omega] at eq; omega
+  have s1 : s ≠ 1 := by rintro rfl; simp at eq; omega
+  rw [eq] at odd
+  obtain ⟨ro,so⟩ := Nat.odd_mul.mp odd
+  have ro' := Nat.odd_iff.mp ro
+  have so' := Nat.odd_iff.mp so
+  rw [eq, ← Nat.mul_assoc] at two bal
+  have := three_roots_of_split d2 (by have := Nat.even_iff.mp even; omega) ro so
+    (by omega) (by omega) (simple_of_balance bal)
+  dsimp only [roots] at *
+  omega
+
+/-- The Fermat factor on the power-of-two side of a mixed even exponent is prime. -/
+lemma even_smaller_seed_prime :
+  let roots (a : ℕ) := (2^a+1).primeFactors.filter (3 < ·)
+  let balance (a : ℕ) (Q : Finset ℕ) :=
+    (2^a+1)*8192*(∏ p ∈ Q, (p+1)) = 2^(a+1)*6561*(∏ p ∈ Q, p)
+  let support (a : ℕ) := (fun s : Finset ℕ =>
+    s ∪ s.biUnion (fun p => (p+1).primeFactors.filter (3 < ·)))^[a+1] (roots a)
+  ∀ {d r : ℕ} (hd : 0 < d) (even : Even d) (hr : Odd r) (r3 : 3 ≤ r) (two : (roots (d*r)).card = 2) (bal : balance (d*r) (support (d*r))),
+    (2^d+1).Prime := by
+  intro roots balance support d r hd even hr r3 two bal
+  obtain ⟨j,ej⟩ := even
+  have d2 : 2 ≤ d := by omega
+  have sq := simple_of_balance bal
+  have sq' := inherit_simple sq (old_seed hr)
+  have pos := roots_pos d2 (by omega) sq'
+  have grow := new_root hd hr r3 (Or.inl d2) sq
+  obtain ⟨q,unique⟩ := Finset.card_eq_one.mp (show (roots d).card=1 by dsimp only [roots] at *; omega)
+  obtain ⟨hm,hq⟩ := Finset.mem_filter.mp (show q ∈ roots d by simp [unique])
+  have qp := Nat.prime_of_mem_primeFactors hm
+  have oddseed := (Even.pow_of_ne_zero (by decide : Even 2) hd.ne').add_one
+  have form := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R3.seed_singleton_form
+    oddseed unique (by simpa [pow_two] using sq' q qp hq)
+  have v := (show Nat.ModEq 3 (2^2) 1 by decide).pow j
+  rw [one_pow, ← pow_mul,two_mul,← ej] at v
+  change 2^d%3=1 at v
+  rw [padicValNat.eq_zero_of_not_dvd (by omega : ¬ 3 ∣ 2^d+1),pow_zero,one_mul] at form
+  rwa [form]
+
+/-- When four divides the two-adic valuation of a mixed exponent, the Fermat factor forces the forbidden prime 331. -/
+lemma mixed_even_fermat_obstruction :
+  let roots (a : ℕ) := (2^a+1).primeFactors.filter (3 < ·)
+  let balance (a : ℕ) (Q : Finset ℕ) :=
+    (2^a+1)*8192*(∏ p ∈ Q, (p+1)) = 2^(a+1)*6561*(∏ p ∈ Q, p)
+  let support (a : ℕ) := (fun s : Finset ℕ =>
+    s ∪ s.biUnion (fun p => (p+1).primeFactors.filter (3 < ·)))^[a+1] (roots a)
+  ∀ {k r : ℕ} (kp : 0 < k) (k4 : 4 ∣ k) (odd : Odd r) (r3 : 3 ≤ r) (two : (roots (2^k*r)).card = 2) (bal : balance (2^k*r) (support (2^k*r))) (dis : Disjoint (support (2^k*r)) {7,17,67,83,331,661}),
+    False := by
+  intro roots balance support k r kp k4 odd r3 two bal dis
+  let d := 2^k
+  let F := 2^d+1
+  have de : Even d := Even.pow_of_ne_zero (by decide : Even 2) kp.ne'
+  have fp : F.Prime := even_smaller_seed_prime (by dsimp [d]; positivity) de odd r3 two bal
+  have hp := fun p hh => And.intro (primes_in_support (d*r) p hh).1
+    (show p ≠ 2 by have := (primes_in_support (d*r) p hh).2; omega)
+  obtain ⟨follow,start,_⟩ := facts hp (prime_dvd_prime_pow (e:=8) Nat.prime_three) bal
+  have d2 : 2 ≤ d := Nat.le_self_pow kp.ne' _
+  have f5 : 5 ≤ F := by dsimp [F]; have := Nat.pow_le_pow_right (by decide : 0<2) d2; omega
+  have fm := start F fp (by omega) (by simp; omega) (old_seed odd)
+  obtain ⟨j,ej⟩ := k4
+  have h := (show Nat.ModEq 15 (2^4) 1 by decide).pow j
+  rw [← pow_mul,← ej,one_pow] at h
+  change d%15=1 at h
+  have oddD := Nat.even_iff.mp de
+  let u := (d-1)/15
+  have du : d = 15*u+1 := by dsimp [u]; omega
+  have ou : Odd u := Nat.odd_iff.mpr (by omega)
+  have qdv : 331 ∣ 2^(15*u)+1 :=
+    (by decide : 331 ∣ 2^15+1).trans (old_seed ou)
+  have final : 331 ∣ F+1 := by
+    change 331 ∣ 2^d+1+1
+    rw [du,pow_succ]
+    have e : 2^(15*u)*2+1+1 = (2^(15*u)+1)*2 := by ring
+    rw [e]
+    exact qdv.mul_right 2
+  exact Finset.disjoint_left.mp dis
+    (follow 331 (by norm_num) (by decide) (by decide) F fm final) (by decide)
+
 def H1 : Prop :=
   ∃ A : ℕ, ∀ a : ℕ,
     let roots := (2^a+1).primeFactors.filter (3 < ·)
@@ -420,6 +685,8 @@ def H1 : Prop :=
       (fun p => (p+1).primeFactors.filter (3 < ·)))^[a+1] roots
     Disjoint Q {7,17,67,83,331,661} →
     (2^a+1)*8192*(∏ p ∈ Q, (p+1)) = 2^(a+1)*6561*(∏ p ∈ Q, p) →
+    (∀ k r : ℕ, 0 < k → Odd r → a = 2^k*r →
+      r = 1 ∨ (r.Prime ∧ (2^(2^k)+1).Prime ∧ ¬4 ∣ k)) →
     a ≤ A
 
 def H2 : Prop :=
@@ -445,7 +712,17 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_
   have eq := reconstruct b Q hp hbal
   rw [← eq] at hdis hbal
   by_cases h : ((2^b+1).primeFactors.filter (3 < ·)).card = 2
-  · exact (two b h hdis hbal).trans (le_max_left A B)
+  · apply le_trans _ (le_max_left A B)
+    apply two b h hdis hbal
+    intro k r kp odd eqb
+    subst b
+    have de := Even.pow_of_ne_zero (by decide : Even 2) kp.ne'
+    have d2 : 2 ≤ 2^k := Nat.le_self_pow kp.ne' _
+    rcases two_roots_even d2 de odd h hbal with one | prime
+    · exact Or.inl one
+    · have r3 : 3 ≤ r := by have := prime.two_le; have := Nat.odd_iff.mp odd; omega
+      exact Or.inr ⟨prime,even_smaller_seed_prime (by positivity) de odd r3 h hbal,
+        fun hk => mixed_even_fermat_obstruction kp hk odd r3 h hbal hdis⟩
   · exact (many b (by omega) hdis hbal).trans (le_max_right A B)
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R3
