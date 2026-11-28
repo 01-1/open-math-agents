@@ -26469,6 +26469,88 @@
     "https://math.stackexchange.com/questions/1197076"
    ],
    "reason": "The MSE question is open-ended: it asks for the most general conditions under which E -> E/G is a principal bundle. The formal statement instead asks only whether this is always so, which is folklore-false (e.g. Q acting on R, as the header itself says). The disproof uses a degenerate witness: Z/2 acting on a two-point indiscrete space. This is a self-chosen easy sub-question that is weaker than the source and resolves nothing."
+  },
+  "oeis-a398563": {
+   "date": "2026-11-28",
+   "pr": 30635,
+   "evidence": [
+    "https://oeis.org/A398563"
+   ],
+   "reason": "The comment is an assertion, not marked as a conjecture: if twin primes are finite then semiprimes p^3-q^3 are finite. It is immediate from p^3-q^3 = (p-q)(p^2+pq+q^2): semiprimality forces p-q prime, so p-q = 2 (twin pair) or q = 2. The Lean proof is this few-line factorization; trivial observation, not an open problem."
+  },
+  "mo-107600": {
+   "date": "2026-11-28",
+   "pr": 30610,
+   "evidence": [
+    "https://mathoverflow.net/questions/107600"
+   ],
+   "reason": "The disproof uses the degenerate case n = 1: 1x1 matrices all commute, so A(1,p) = 1 and A(1,p)/p -> 0. This exploits a trivial parameter the question (inspired by Putnam 1990 B3, about n >= 2 matrix rings) obviously does not intend. The substantive question for n >= 2 is not addressed (the MO answer citing Azad-Iranmanesh-Praeger-Spiga already suggests the ratio is about p^-n, i.e. the limit is not 1)."
+  },
+  "mo-281163": {
+   "date": "2026-11-28",
+   "pr": 30577,
+   "evidence": [
+    "https://mathoverflow.net/questions/281163"
+   ],
+   "reason": "The question is open-ended ('can we think of constraints on M so the problem is non-trivially convex, and what is the SDP translation?'). The formal statement chooses its own answer: a homogeneous feasible set is a symmetric cone, so if convex it is a subspace (a few-line argument) with a trivial diagonal LMI, plus a self-chosen Gram-factorization sufficient condition. Elementary, and an answer the formalizer picked rather than a stated open claim."
+  },
+  "mo-488756": {
+   "date": "2026-11-28",
+   "pr": 30569,
+   "evidence": [
+    "https://mathoverflow.net/questions/488756"
+   ],
+   "reason": "The conjecture (adding an element to an unfragmented set keeps it unfragmented) is the contrapositive of 'fragmented is hereditary', which follows directly from the definition: follow the deletion sequence of the larger set, since the deletion test for v only gets weaker on a subset. The Lean proof is this short structural induction. Faithful but trivial; also the existential deletion sequence differs from the OP's deterministic sort-with-ties procedure only under ties."
+  },
+  "mo-485413": {
+   "date": "2026-11-28",
+   "pr": 30520,
+   "evidence": [
+    "https://mathoverflow.net/questions/485413"
+   ],
+   "reason": "The question asks for an explanation of an empirical observation (lower bound always, upper bound for large d or s, i.e. typically). The statement bundles self-chosen claims: the lower bound (Nathaniel Johnston's Cauchy-Schwarz in the comments), that the upper bound fails with positive probability for odd s (does not contradict the OP's high-probability/large-d observation), and expectation formulas. Self-chosen answer to an open-ended question; the proof header itself says no new discovery is claimed."
+  },
+  "oeis-a365847": {
+   "date": "2026-11-28",
+   "pr": 30567,
+   "evidence": [
+    "https://oeis.org/A365847",
+    "https://oeis.org/A260332"
+   ],
+   "reason": "The conjecture says the g.f. is B^4 with B the g.f. of A260332, which the OEIS defines combinatorially (231-avoiding labelings of diamond posets). The formal statement replaces A260332 by the assumed functional equation B = 1 + xB^4 + xB^5, which is exactly the unproved part (Bala's 2023 conjecture 1 in A260332 is the same claim). Given that equation, the result is a few lines of algebra (B^4 satisfies the same reversion equation, uniqueness). The genuine content is assumed, not proved."
+  },
+  "oeis-a378840": {
+   "date": "2026-11-28",
+   "pr": 30543,
+   "evidence": [
+    "https://oeis.org/A378840",
+    "https://oeis.org/A260332"
+   ],
+   "reason": "Conjecture: g.f. is B^3 with B the g.f. of A260332 (a combinatorially defined sequence). The statement replaces A260332 by the assumed equation B = 1 + xB^4 + xB^5, which is exactly the unproved part (Bala's 2023 conjecture in A260332); with it, the claim is immediate since C = A^(1/3) satisfies C = 1 + xC^4(1+C) by the defining equation. Definitional once the real content is assumed."
+  },
+  "oeis-a256007": {
+   "date": "2026-11-28",
+   "pr": 26315,
+   "evidence": [
+    "https://oeis.org/A256007"
+   ],
+   "reason": "Only Barker's recurrence a(n) = 2a(n-3) - a(n-9) (n>12) is formalized; the entry's main conjecture (Kimberling: the iterate set S(r,n) for r = golden ratio is bounded iff n is a term) and Barker's g.f. are not addressed. The recurrence is immediate from the explicit enumeration 2F_k-2, 2F_k-1, 2F_k and F_k = 2F_(k-1) - F_(k-3). Partial and trivial relative to the entry."
+  },
+  "oeis-a341723": {
+   "date": "2026-11-28",
+   "pr": 30511,
+   "evidence": [
+    "https://oeis.org/A341723"
+   ],
+   "reason": "The triangle is defined via Tebni's formula T(n,k) = (-1)^(n-k) C(n,k) A000556(n-k) (from the same entry), not via the Shannon-Ollerton definition. With that definition both conjectures (p | T(p,k), 2^m | T(2^m,k) for odd k) are immediate from p | C(p,k) and 2^m | C(2^m,k); the Lean proof is these two lines. Trivial consequence of a formula in the entry."
+  },
+  "oeis-a366133": {
+   "date": "2026-11-28",
+   "pr": 30509,
+   "evidence": [
+    "https://oeis.org/A366133"
+   ],
+   "reason": "Same as A341723: the triangle is taken as T(n,k) = C(n,k)*A005444(n-k) (the entry's own formula), and the two divisibility conjectures follow at once from p | C(p,k) and 2^m | C(2^m,k) for odd k. Trivial once the entry's formula is used as the definition."
   }
  },
  "known": {
@@ -49843,6 +49925,177 @@
     "https://mathoverflow.net/questions/218348"
    ],
    "reason": "The proposition, that Phi_m(x)/(x-a) mod p has no zero coefficients, was already refuted in the MO comments. Felipe Voloch gave p=211, m=105 (the coefficient of x^20 of Phi_105/(x-16) is 0), and the asker replied 'Yes, it fails when m=105'. The site's counterexample (p=67, m=33, coefficient 13) is a different but equally finite witness against an already-refuted claim."
+  },
+  "oeis-a340527": {
+   "date": "2026-11-28",
+   "pr": 30647,
+   "evidence": [
+    "https://oeis.org/A340527",
+    "https://oeis.org/A066186",
+    "https://oeis.org/A176206"
+   ],
+   "reason": "Only Conjectures 1 and 2 of the three in the entry are formalized; Conjecture 3 (symmetric tower volumes) is untouched. Conjecture 1 is definitional once the k-th block of row m of A176206 is p(k-1) copies of m-k+1 (summing over m gives p(k-1)*A024916(n-k+1) at once). Conjecture 2 is the partial sum of the classical identity n*p(n) = Sum_{k=1..n} sigma(k)*p(n-k), already a formula in A066186; so nothing new is proved."
+  },
+  "oeis-a207480": {
+   "date": "2026-11-28",
+   "pr": 30641,
+   "evidence": [
+    "https://oeis.org/A207480",
+    "https://doi.org/10.3792/pja/1195570997"
+   ],
+   "reason": "a(n) > 0 means p(n+1) < (3/2)(p(n)+1). This follows from Nagura (1952): for x >= 25 there is a prime in (x, 6x/5], so p(n+1) < 1.2 p(n) for p(n) >= 25, with a finite check below. The site proof re-derives Chebyshev-type bounds (ported from PrimeNumberTheoremAnd via the A119659 site proof). Faithful, but a corollary of a classical Bertrand-type result."
+  },
+  "oeis-a371710": {
+   "date": "2026-11-28",
+   "pr": 30633,
+   "evidence": [
+    "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-16-000006&version=1",
+    "https://oeis.org/A371710"
+   ],
+   "reason": "Statement faithfully encodes Hanna's mod-3 pattern a(6n+k) == [2,0,2,1,2,2] for n>0 (with the e.g.f. functional equation, truncation harmless since (A^n-x)^n has order n). But Wentao Li registered a Lean proof of exactly this conjecture (and a stronger pattern) on Palomar, PALOMAR-2026-11-16-000006, published 2026-11-16, before the site merge on 2026-11-28."
+  },
+  "oeis-a115038": {
+   "date": "2026-11-28",
+   "pr": 30621,
+   "evidence": [
+    "https://oeis.org/A115038",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/NumberComplexity/A115038PrimeThereExist.lean"
+   ],
+   "reason": "Statement: every prime p has x^2+p = y^n with n>=2. Trivial: for odd p=2k+1, k^2+p=(k+1)^2, and 5^2+2=3^3; the Lean proof is exactly these two lines. thatnealpatel/proofs already has Proofs/NumberComplexity/A115038PrimeThereExist.lean. Known and trivial."
+  },
+  "oeis-a380056": {
+   "date": "2026-11-28",
+   "pr": 30619,
+   "evidence": [
+    "https://oeis.org/A380056",
+    "https://doi.org/10.5281/zenodo.23918621",
+    "https://palomar-registry.org/entry.html?id=PALOMAR-2026-10-27-000006&version=1"
+   ],
+   "reason": "Both Hanna conjectures (a(n)==1 mod 4; 5 | a(4n)) are implied by Lien-Hung Su's comment in the entry (Nov 04 2026: a(n) == 5,1,1,13 mod 20 by n mod 4) with Zenodo 23918621. A380056 is also in trureturing and in a 29-entry Palomar package (PALOMAR-2026-10-27-000006). Site proof merged 2026-11-28, after these."
+  },
+  "mo-346020": {
+   "date": "2026-11-28",
+   "pr": 17057,
+   "evidence": [
+    "https://mathoverflow.net/questions/346020"
+   ],
+   "reason": "Disproof by f(x) = x^3 - 3x on R (fibres of size 3 near 0, size 1 for |x| > 2), faithful to the question as asked (cardinality of fibres). The same counterexample (x^3 - x) was already given in the MO comments by Willie Wong in 2019, and the OP acknowledged it."
+  },
+  "mo-225439": {
+   "date": "2026-11-28",
+   "pr": 30573,
+   "evidence": [
+    "https://mathoverflow.net/questions/225439"
+   ],
+   "reason": "Disproof: a triangle in the 2-simplex whose extreme point p has the radial hyperplane <p,x> = <p,p> cutting through H. The MO answer already gave essentially this counterexample (vertices (1,0,0), (0,0,1), (2/3,1/6,1/6)) and the OP accepted it in a comment ('Indeed, you are right')."
+  },
+  "oeis-a344810": {
+   "date": "2026-11-28",
+   "pr": 30598,
+   "evidence": [
+    "https://oeis.org/A344810",
+    "https://oeis.org/A345477"
+   ],
+   "reason": "Faithful (multisets of six positive squares, Nat.nth offset 1, Wu's recurrence n>24 and g.f.); the content is 'every large m is a term' plus a finite check. The earlier site proof of A345477 (merged 2026-11-28 16:00 UTC, before this one at 16:22) already shows every m >= 116 has at least 10 such representations, hence at least 6; what remains is a finite computation below that bound. Same family of routine Consiglio/Wu entries."
+  },
+  "oeis-a345476": {
+   "date": "2026-11-28",
+   "pr": 30552,
+   "evidence": [
+    "https://oeis.org/A345476",
+    "https://oeis.org/A345477"
+   ],
+   "reason": "Faithful (six positive squares in >= 9 ways, Wu's recurrence n>20 and g.f.). The tail claim is covered by the earlier site proof of A345477 (merged 16:00 UTC vs 16:21 for this), which shows every m >= 116 has >= 10 representations; only a finite check below that remains. Routine family member."
+  },
+  "oeis-a269470": {
+   "date": "2026-11-28",
+   "pr": 30581,
+   "evidence": [
+    "https://oeis.org/A269470",
+    "https://oeis.org/A269467",
+    "https://arxiv.org/abs/2410.07237"
+   ],
+   "reason": "Row 6 of Hardin's A269467. The parent entry records (Sela Fried, Oct 2024) that its conjectures are proved: Fried, arXiv:2410.07237, Theorem 10 gives the generating function of words with no repeat equal to the previous repeat for every alphabet size, from which every fixed-length row polynomial (and Barker's g.f.) follows. The site already marked the sister rows/columns A269461-A269469 known on the same basis."
+  },
+  "oeis-a269471": {
+   "date": "2026-11-28",
+   "pr": 30587,
+   "evidence": [
+    "https://oeis.org/A269471",
+    "https://oeis.org/A269467",
+    "https://arxiv.org/abs/2410.07237"
+   ],
+   "reason": "Row 7 of A269467; same as A269470: Fried's arXiv:2410.07237 Theorem 10 (cited in the parent entry, Oct 2024) gives the counts for every length and alphabet size, so Barker's g.f. for row 7 is a consequence. Sister entries A269461-A269469 are already marked known on this basis."
+  },
+  "oeis-a230179": {
+   "date": "2026-11-28",
+   "pr": 30480,
+   "evidence": [
+    "https://isitsolved.com/journal/df182c39e7cd",
+    "https://oeis.org/A230179"
+   ],
+   "reason": "Faithful (n X 3 arrays, horizontal/antidiagonal neighbour with value 2-x; closed form and e.g.f. follow from the g.f.). isitsolved iis:2611.00233 (filed 2026-11-28 04:57 UTC) lists A230179 with Barker's g.f. and Hardin's recurrence proved by transfer matrix. The site proof was authored 13:14 UTC and merged 16:22 UTC the same day, after it."
+  },
+  "oeis-a190302": {
+   "date": "2026-11-28",
+   "pr": 30323,
+   "evidence": [
+    "https://oeis.org/A190302",
+    "https://oeis.org/A187285"
+   ],
+   "reason": "Faithful (least h with h*n starting with 1 is < 6). The sister entry A187285 has stated since 2011 that the least multiple of n beginning with 1 is in {n,2n,3n,4n,5n} (Greathouse), which is the same claim; the proof is a four-case leading-digit split (1, 5, 4 or 2). Known and trivial."
+  },
+  "arxiv-2609.10148": {
+   "date": "2026-11-28",
+   "pr": 30548,
+   "evidence": [
+    "https://arxiv.org/abs/2609.10148"
+   ],
+   "reason": "The statement is Liu-Qian's conjecture on critical pairs for restricted sumsets, and the source paper (Jiantao Li, Xinyi Liang, arXiv:2609.10148, Sep 2026) itself refutes it with non-arithmetic critical pairs for every p >= 11. The site disproof (p = 11, A = {0,1,2,4}, B = {0,...,4}) is a correct small counterexample, but the conjecture was already refuted in the source."
+  },
+  "arxiv-2609.00462": {
+   "date": "2026-11-28",
+   "pr": 30537,
+   "evidence": [
+    "https://arxiv.org/abs/2609.00462"
+   ],
+   "reason": "The formal statement is Marashdeh's Theorem D from arXiv:2609.00462 itself (C_31(2,4,8,15) and C_41(4,10,16,18) have no quantum symmetry; classification for type <= 10), which the paper proves (its abstract: 'four certificates ... settle ... and complete the classification'). This is a formalization of a published result, not an open problem."
+  },
+  "arxiv-2211.14630": {
+   "date": "2026-11-28",
+   "pr": 15901,
+   "evidence": [
+    "https://arxiv.org/abs/2211.14630",
+    "https://github.com/openai/math"
+   ],
+   "reason": "Berezovik-Karasev Conjecture 1.1 (vol >= 2^n/n! for symplectically self-polar bodies) is stated faithfully. The proof ports openai/math's 'Symplectic Balls in Symmetric Polar Products' (Sep 2026; Gromov width 4, giving the symmetric Mahler conjecture) and then applies Mahler in dimension 2n: vol(X) = vol(X polar) via the rotation J, so vol(X)^2 >= 4^(2n)/(2n)! >= (2^n/n!)^2. The proof file says the embedding is adapted from openai/math; the conjecture is a short corollary of that earlier public result."
+  },
+  "oeis-a340526": {
+   "date": "2026-11-28",
+   "pr": 30521,
+   "evidence": [
+    "https://oeis.org/A340526",
+    "https://oeis.org/A006128",
+    "https://oeis.org/A284870"
+   ],
+   "reason": "Twin of A340527 with d(n) in place of sigma(n). Conjecture 1 is definitional (the k-th block of row m of A176206 is p(k-1) copies of m-k+1, so the sum is p(k-1)*A006218(n-k+1)). Conjecture 2 is the partial sum of the classical identity A006128(n) = Sum_{m=1..n} d(m) p(n-m), recorded in A006128 (from the g.f. Sum x^i/(1-x^i) * Prod 1/(1-x^j), also given in A284870)."
+  },
+  "oeis-a334501": {
+   "date": "2026-11-28",
+   "pr": 30531,
+   "evidence": [
+    "https://oeis.org/A334501",
+    "https://github.com/kinoyu-ai/rule190-period"
+   ],
+   "reason": "Disproof of Barker's g.f./recurrence for the Rule 190 cyclic period by finite certificates. The proof file itself says kinoyu-ai published the full width classification, the g.f. and counterexamples at widths 10 and 11 on 27 Nov 2026 (github.com/kinoyu-ai/rule190-period), before this site proof. Also, the formal 'period' is of cell 0's bit sequence, one reading of the entry's 'eventual period of a single cell'."
+  },
+  "oeis-a268554": {
+   "date": "2026-11-28",
+   "pr": 30524,
+   "evidence": [
+    "https://oeis.org/A268554"
+   ],
+   "reason": "The statement takes Kotesovec's closed form a(n) = (4n)!(3n)!/((n!)^3 (2n)!^2), recorded in the entry since 2016 (and Bala's binomial product form), as the definition; Mathar's first-order recurrence is then the ratio a(n)/a(n-1), proved by field_simp; ring. The closed form is itself immediate since the diagonal of a product in disjoint variables is the product of the two diagonals. Known/trivial."
   }
  },
  "reviewed": "2026-11-28"
