@@ -634,7 +634,6 @@ private lemma permCount_eq_card4 (E : ℕ → ℕ → Prop) [DecidableRel E] :
         apply Subtype.ext; apply Equiv.ext; intro i; fin_cases i <;> rfl
       right_inv := fun ⟨⟨a, b, c, d⟩, _, _, _, _, _, _, _, _, _, _⟩ => rfl }
 
-attribute [irreducible] permCount
 
 -- Base counts (instant via expanded Fin.sum_univ_two / Fin.sum_univ_three + bridge_split!)
 private lemma pc_m0_1 : permCount (compAdj 0) 1 = 1 := permCount_one _ (Or.inl rfl)
