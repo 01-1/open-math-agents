@@ -1498,14 +1498,21 @@ theorem v12 : a 12 = 194314 := hval 11 (by decide)
 
 theorem v13 : a 13 = 295659 := hval 12 (by decide)
 
-theorem recA (M : ℕ) :
-  1 * a (M + 13) + 21 * a (M + 11) + 35 * a (M + 9) + 7 * a (M + 7) =
-  7 * a (M + 12) + 35 * a (M + 10) + 21 * a (M + 8) + 1 * a (M + 6) := by
-  have hh := hid M
+set_option maxHeartbeats 4000000 in
+theorem recAbstract (f G : ℕ → ℕ) (ha : ∀ n, f (n+1) = G n)
+    (hhid : ∀ M, Lin LC G (5 + M) = Lin RC G (5 + M)) (M : ℕ) :
+  1 * f (M + 13) + 21 * f (M + 11) + 35 * f (M + 9) + 7 * f (M + 7) =
+  7 * f (M + 12) + 35 * f (M + 10) + 21 * f (M + 8) + 1 * f (M + 6) := by
+  have hh := hhid M
   simp only [LC, RC, Lin, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at hh
-  rw [show M + 6 = (5 + M + 0) + 1 by omega, a_eq (5 + M + 0), show M + 7 = (5 + M + 1) + 1 by omega, a_eq (5 + M + 1), show M + 8 = (5 + M + 2) + 1 by omega, a_eq (5 + M + 2), show M + 9 = (5 + M + 3) + 1 by omega, a_eq (5 + M + 3), show M + 10 = (5 + M + 4) + 1 by omega, a_eq (5 + M + 4), show M + 11 = (5 + M + 5) + 1 by omega, a_eq (5 + M + 5), show M + 12 = (5 + M + 6) + 1 by omega, a_eq (5 + M + 6), show M + 13 = (5 + M + 7) + 1 by omega, a_eq (5 + M + 7)]
+  rw [show M + 6 = (5 + M + 0) + 1 by omega, ha (5 + M + 0), show M + 7 = (5 + M + 1) + 1 by omega, ha (5 + M + 1), show M + 8 = (5 + M + 2) + 1 by omega, ha (5 + M + 2), show M + 9 = (5 + M + 3) + 1 by omega, ha (5 + M + 3), show M + 10 = (5 + M + 4) + 1 by omega, ha (5 + M + 4), show M + 11 = (5 + M + 5) + 1 by omega, ha (5 + M + 5), show M + 12 = (5 + M + 6) + 1 by omega, ha (5 + M + 6), show M + 13 = (5 + M + 7) + 1 by omega, ha (5 + M + 7)]
   simp only [Nat.add_zero] at hh ⊢
   omega
+
+theorem recA (M : ℕ) :
+  1 * a (M + 13) + 21 * a (M + 11) + 35 * a (M + 9) + 7 * a (M + 7) =
+  7 * a (M + 12) + 35 * a (M + 10) + 21 * a (M + 8) + 1 * a (M + 6) :=
+  recAbstract a (Ac 6 2 COc true [1,2]) a_eq hid M
 
 theorem recurrence (n : ℕ) (hn : 11 < n) : (a n : ℤ) = 7 * (a (n - 1) : ℤ) - 21 * (a (n - 2) : ℤ) + 35 * (a (n - 3) : ℤ) - 35 * (a (n - 4) : ℤ) + 21 * (a (n - 5) : ℤ) - 7 * (a (n - 6) : ℤ) + (a (n - 7) : ℤ) := by
   by_cases hb : 13 ≤ n
