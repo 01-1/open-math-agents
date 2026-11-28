@@ -65,3 +65,4 @@ end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R1.H1 :=
   fun p n hp hr => OMA.Helpers.digitshift396_card p n hp hr
+-- Re-run after the statement or reduction merged upstream.
