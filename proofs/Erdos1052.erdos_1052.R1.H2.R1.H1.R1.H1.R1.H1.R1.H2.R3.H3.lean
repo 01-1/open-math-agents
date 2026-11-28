@@ -828,5 +828,5 @@ end X1Seven
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R3.H3 := by
   refine ⟨261,?_⟩
-  intro n hn hp he large _ _ _ h1 h2 h13
+  intro n hn hp he large _ _ _ h1 h2 h13 _
   exact (X1Seven.missing_thirteen_impossible hn hp he large h1 h2 h13).elim
