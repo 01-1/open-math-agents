@@ -24937,6 +24937,41 @@
     "https://oeis.org/A282482/b282482.txt"
    ],
    "reason": "Second review: The disproof exploits an off-by-range typo ('n>6' should be 'n>10') and is contradicted by data already printed in the entry; the g.f., the actual conjecture, matches every known term. Not a genuine disproof of an open problem."
+  },
+  "mo-79461": {
+   "date": "2026-11-28",
+   "pr": 32152,
+   "evidence": [
+    "https://mathoverflow.net/questions/79461"
+   ],
+   "reason": "The question asks whether any subset of M_n(C) other than conjugates tPt^-1 of the cone P of nonzero PSD matrices has properties (i)-(iv). The formal 'yes' uses the positive-definite cone, the interior of P, which is not similar to P because it omits rank-one projectors. That is a literal-wording loophole: dropping a few extreme rays of P works equally well, so the answer says nothing about the intended characterization (the MO answer only discusses 3-of-4 examples). The proof also retains @iancbaer's earlier site proofs (statement #18493)."
+  },
+  "oeis-a183978": {
+   "date": "2026-11-28",
+   "pr": 32110,
+   "evidence": [
+    "https://oeis.org/A183978"
+   ],
+   "reason": "Disproof exploits a printed index slip. Gibone's formula (2^ceil(n/2)+1)(2^floor(n/2)+1) 'for n >= 1' is off by one against the offset-1 data (it gives 6, 9, 15, ... = a(n+1)); the proof only checks n=1 (a(1)=4 vs 6). The shifted formula holds, and Israel (2019) verified the empirical formulas. The statement file itself notes this. Not a real counterexample."
+  },
+  "oeis-a140427": {
+   "date": "2026-11-28",
+   "pr": 32145,
+   "evidence": [
+    "https://oeis.org/A140427",
+    "https://oeis.org/A169675",
+    "https://arxiv.org/abs/0806.0051"
+   ],
+   "reason": "Trivial once formalized. The statement takes A140427 to be the period-8 recursion kappa(n+8) = kappa(n)+4 (eq. 13 of Doran et al., also the entry's own formula line), not the doubly-even-code definition. A169675 is 00010111 repeated, with block sum 4. So the conjecture reduces to checking 8 values, and the proof is exactly a decide on the first 8 terms plus periodicity. Irvine's 'verified for n <= 10000' already amounted to this."
+  },
+  "oeis-a034171": {
+   "date": "2026-11-28",
+   "pr": 32065,
+   "evidence": [
+    "https://oeis.org/A034171",
+    "https://oeis.org/A298799"
+   ],
+   "reason": "Literal disproof of Bala's conjecture at p=7, n=50 (50 = 7*7+1 lies outside the printed exceptions 0<=m<=2). I computed the true failing set for p=7: n == m*7+k (mod 49) with m<=2, 1<=k<=2 (1,2,8,9,15,16,50,51,57,...). For p=13 it is likewise periodic mod p^2. So the exception set is just under-specified (it should be read mod p^2), and n=50 sits exactly in that periodic extension. The corrected congruence is untouched."
   }
  },
  "known": {
@@ -46391,6 +46426,245 @@
     "https://oeis.org/A396491"
    ],
    "reason": "Second review: The disproof is correct, but the conjectured formula is already refuted by the computed terms of the sister entry A396491, which the formula itself references. It is a stale formula, not an open problem: settled in a sister entry."
+  },
+  "oeis-a200788": {
+   "date": "2026-11-28",
+   "pr": 32201,
+   "evidence": [
+    "https://oeis.org/A200788",
+    "https://oeis.org/A200785",
+    "https://arxiv.org/abs/math/0112281"
+   ],
+   "reason": "Faithful statement of Barker's g.f. and order-7 recurrence for row 4 of A200785 (no two consecutive ascents). But A200785 says (N. J. A. Sloane, May 21 2013) that all its conjectured formulas are true and follow from Burstein-Mansour (Ann. Combin. 7 (2003), Th. 3.13), and Alekseyev's formula there makes every row a polynomial, with T(4,k) listed. Barker's g.f. and recurrence are immediate from that polynomial; same verdict as A200786/A200787."
+  },
+  "oeis-a200789": {
+   "date": "2026-11-28",
+   "pr": 32230,
+   "evidence": [
+    "https://oeis.org/A200789",
+    "https://oeis.org/A200785",
+    "https://arxiv.org/abs/math/0112281"
+   ],
+   "reason": "Faithful (row 5 of A200785; closed form, g.f. and recurrence n>8). A200785 records that all its conjectured formulas are true by Burstein-Mansour (Sloane 2013) and lists the row polynomial T(5,k); the g.f. and recurrence follow at once. Known, like siblings A200786/A200787."
+  },
+  "oeis-a200790": {
+   "date": "2026-11-28",
+   "pr": 32250,
+   "evidence": [
+    "https://oeis.org/A200790",
+    "https://oeis.org/A200785",
+    "https://arxiv.org/abs/math/0112281"
+   ],
+   "reason": "Faithful (row 6 of A200785, g.f. over (1-x)^9 and recurrence n>9). Settled in the parent table: Sloane (May 2013) notes all conjectured formulas follow from Burstein-Mansour, and Alekseyev's explicit formula gives the row polynomial T(6,k). Known."
+  },
+  "oeis-a200791": {
+   "date": "2026-11-28",
+   "pr": 32265,
+   "evidence": [
+    "https://oeis.org/A200791",
+    "https://oeis.org/A200785",
+    "https://arxiv.org/abs/math/0112281"
+   ],
+   "reason": "Faithful (row 7 of A200785, g.f. over (1-x)^10 and recurrence n>10). The parent A200785 states that all its conjectured formulas are true (Burstein-Mansour Th. 3.13; Alekseyev's formula), listing T(7,k); Barker's g.f./recurrence are direct consequences. Known."
+  },
+  "oeis-a200889": {
+   "date": "2026-11-28",
+   "pr": 32296,
+   "evidence": [
+    "https://oeis.org/A200889",
+    "https://oeis.org/A200886"
+   ],
+   "reason": "Faithful (row 4 of A200886, no interior element greater than both neighbours; g.f. and recurrence n>7). A200886 carries Robert Israel's comment (Mar 21 2021) that each row counts lattice points in k*P for a lattice polytope, an Ehrhart polynomial of degree n+2, confirming the empirical row formulas; Barker's g.f. and recurrence follow. Same verdict as siblings A200887/A200888."
+  },
+  "oeis-a200890": {
+   "date": "2026-11-28",
+   "pr": 32300,
+   "evidence": [
+    "https://oeis.org/A200890",
+    "https://oeis.org/A200886"
+   ],
+   "reason": "Faithful (row 5 of A200886; g.f. over (1-x)^8, recurrence n>8). Settled in the parent: Israel (2021) proves via Ehrhart theory that each row is the stated degree n+2 polynomial, which gives Barker's g.f. and recurrence. Known, as for A200887/A200888."
+  },
+  "oeis-a393856": {
+   "date": "2026-11-28",
+   "pr": 32264,
+   "evidence": [
+    "https://oeis.org/A393856",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a393856-scaled-reversion-mod-five.md",
+    "https://github.com/dvgyl/oeis-proofs/tree/main/preprints/A393856-Congruences-for-a-scaled-inverse-series-q-4"
+   ],
+   "reason": "Faithful (both Hanna conjectures: a(n)==1 mod 5, a(n) odd iff n a power of 2). Already proved: trureturing added a parametric-q Lean proof of the mod 5 claim on 2026-09-08 (ScaledReversionCongruence), and Dev D. Goyal's dvgyl/oeis-proofs preprint (Oct 2026) proves both conjectures for all q (mod q+1, and Catalan parity for even q) with Lean. Known."
+  },
+  "oeis-a393857": {
+   "date": "2026-11-28",
+   "pr": 32275,
+   "evidence": [
+    "https://oeis.org/A393857",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a393857-scaled-reversion-mod-six.md",
+    "https://github.com/dvgyl/oeis-proofs/tree/main/preprints/A393857-Congruences-for-a-scaled-inverse-series-q-5"
+   ],
+   "reason": "Faithful (a(n)==1 mod 6). Proved earlier in trureturing (Problems/oeis-a393857-scaled-reversion-mod-six.md, added 2026-09-08) and in Goyal's dvgyl/oeis-proofs preprint for A393857 (Oct 2026), both via the general mod q+1 theorem. Known."
+  },
+  "oeis-a393859": {
+   "date": "2026-11-28",
+   "pr": 32284,
+   "evidence": [
+    "https://oeis.org/A393859",
+    "https://github.com/dvgyl/oeis-proofs/tree/main/preprints/A393859-Congruences-for-a-scaled-inverse-series-q-7"
+   ],
+   "reason": "Faithful (a(n)==1 mod 8). Goyal's dvgyl/oeis-proofs has a dedicated A393859 preprint and Lean entry (Oct 2026) proving it, and the general theorem (mod q+1 for every q>=1) is also in trureturing's parametric ScaledReversionCongruence (Sep 2026). Known."
+  },
+  "oeis-a393172": {
+   "date": "2026-11-28",
+   "pr": 32200,
+   "evidence": [
+    "https://oeis.org/A393172",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a393172-catalan-shift-square-mod-four.md",
+    "https://github.com/dvgyl/oeis-proofs/tree/main/preprints/A393172-The-Catalan-numbers-inside-a-functional-equation"
+   ],
+   "reason": "Faithful mod-4 conjecture with the entry's recurrence. Proved in trureturing (added 2026-09-09) and in Goyal's dvgyl/oeis-proofs preprint (Oct 2026: A = 2C(x)-x mod 4). Same as the earlier verdict for A393171. Known."
+  },
+  "oeis-a378576": {
+   "date": "2026-11-28",
+   "pr": 32189,
+   "evidence": [
+    "https://oeis.org/A378576",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a378576-shifted-iterate-fixed-point-mod-five.md"
+   ],
+   "reason": "Faithful (A = x + x A^6(x), a(n)==1 mod 5). trureturing proved it in Lean on 2026-09-09 (ShiftedIterateFixedPointCongruence, parametrised by the iterate count r, with the sibling A378575 the r=5 case), long before this PR. Known."
+  },
+  "oeis-a365771": {
+   "date": "2026-11-28",
+   "pr": 32224,
+   "evidence": [
+    "https://oeis.org/A365771",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/hanna365771-mod5.md"
+   ],
+   "reason": "Faithful statement of Hanna's three mod-5 conjectures. trureturing proved all three in Lean on 2026-10-28 (D5/S1/Recurrence/Residue/HannaA365771*.lean, issues #18656-#18658), and thatnealpatel/proofs also lists A365771. Same Lucas-theorem route; known."
+  },
+  "oeis-a268553": {
+   "date": "2026-11-28",
+   "pr": 32094,
+   "evidence": [
+    "https://oeis.org/A268553"
+   ],
+   "reason": "The entry already has Kotesovec's closed form a(n) = (3n)!^2/n!^6 (2016) and Irwin's remark 'Mathar's conjecture above is true' (Oct 2016, via the 4F3 g.f.); with the closed form the recurrence is a two-line factorial identity. The statement models a(n) directly as the squared diagonal coefficient. Known."
+  },
+  "oeis-a266587": {
+   "date": "2026-11-28",
+   "pr": 32287,
+   "evidence": [
+    "https://oeis.org/A266587",
+    "https://www.fq.math.ca/Scanned/33-3/lengyel.pdf"
+   ],
+   "reason": "Faithful: the index simplifies to a p^(m-1)(2i+1), and the claim p^m | L(a p^(m-1)(2i+1)) is Lucas's classical 'law of repetition' for Lucas sequences (if p odd divides V_n then v_p(V_np) = v_p(V_n)+1, and V_n | V_nk for odd k). See e.g. Lengyel, 'The order of the Fibonacci and Lucas numbers', Fib. Quart. 33 (1995). The proof is exactly that LTE argument, and minimality of a is not used. Known classical result."
+  },
+  "oeis-a183886": {
+   "date": "2026-11-28",
+   "pr": 32226,
+   "evidence": [
+    "https://oeis.org/A183892",
+    "https://github.com/mindscanlabs/NAI-track-record/blob/main/hardin-sumsets/hardin-sumsets.pdf"
+   ],
+   "reason": "Faithful (Kotesovec's closed form for n>=2, Barker's g.f. and order-7 recurrence). But M. Smirnov's preprint 'Hardin's arrangements in which every number is a sum of others' (Oct 2026, linked from the parent A183892 with a Nov 2026 comment) proves this exact closed form as Theorem 10. It also states that Kotesovec's form and Barker's g.f./recurrence for A183886 are all true. Known."
+  },
+  "mo-104224": {
+   "date": "2026-11-28",
+   "pr": 32238,
+   "evidence": [
+    "https://mathoverflow.net/questions/104224"
+   ],
+   "reason": "The question asks whether every upper+lower hemicontinuous correspondence between compact metric spaces has a continuous selection. The formal answer (no: z -> square roots of z on the circle, a continuous two-valued correspondence with no continuous branch) is the textbook counterexample of covering theory, the standard illustration that Michael's theorem needs convex values. The extra Hausdorff-Lipschitz bound is a bonus. The question is unanswered on MO, but the content is classical."
+  },
+  "mo-218321": {
+   "date": "2026-11-28",
+   "pr": 32046,
+   "evidence": [
+    "https://mathoverflow.net/questions/218321",
+    "https://arxiv.org/abs/2304.12029"
+   ],
+   "reason": "The question is open-ended ('what conditions on the v^(j) suffice?'). The statement answers it with a self-chosen sufficient condition (more than N(n-1) directions in general position) plus moment-curve directions. Reconstructing an N-atom configuration from enough generic 1D projections is classical (Renyi 1952 and Heppes 1956 for N+1 directions), and the proof itself cites Tanguy-Flamary-Delon (arXiv:2304.12029, which builds on Heppes 1956). So it is not new, and the open-ended question is answered only with the author's own condition."
+  },
+  "erdos-486": {
+   "date": "2026-11-28",
+   "pr": 32229,
+   "evidence": [
+    "https://www.erdosproblems.com/486",
+    "https://www.erdosproblems.com/forum/thread/486/proof-claims",
+    "https://github.com/ShouqiaoW/erdos/blob/main/486/paper.pdf"
+   ],
+   "reason": "Faithful (includes the m > n activation threshold, log-density over 1..x). The disproof uses a delayed-congruence counterexample, and every section of the proof says 'Ported to Lean ... see README.md for source'. erdosproblems.com lists a proof claim by Shouqiao Wang (2026-07-16, GPT-5.6) with exactly this construction (groups activated at growing scales make the log average oscillate). Known."
+  },
+  "oeis-a066488": {
+   "date": "2026-11-28",
+   "pr": 32198,
+   "evidence": [
+    "https://oeis.org/A066488",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/NumberComplexity/A066488EldarOrdowskiDec.lean"
+   ],
+   "reason": "Faithful statement of the Eldar-Ordowski criterion. thatnealpatel/proofs proved it in Lean on 2026-10-21 (A066488EldarOrdowskiDec.lean), well before this proof (2026-11-28), using the same argument: the order of 2 modulo Phi_6(2^k) = M^2+M+1 is 6k, plus a parity analysis of J(k-1). Known."
+  },
+  "oeis-a145920": {
+   "date": "2026-11-28",
+   "pr": 32138,
+   "evidence": [
+    "https://oeis.org/A145920",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A145920CommonValuesPentagonal.lean"
+   ],
+   "reason": "thatnealpatel/proofs proved Mathar's recurrence and g.f. for A145920 in Lean on 2026-10-21 (A145920CommonValuesPentagonal.lean, via Tedeschi's C(floor((3k+5)/2),4) formula), before this proof (2026-11-28). Known."
+  },
+  "oeis-a225603": {
+   "date": "2026-11-28",
+   "pr": 32140,
+   "evidence": [
+    "https://oeis.org/A225603",
+    "https://web.iitd.ac.in/~atripath/publications/palindromic.pdf"
+   ],
+   "reason": "Faithful (Wu: palindromic primes > 3 with palindromic squares have only digits 0,1). Tripathi, Rocky Mountain J. Math. 50 (2020) 1115-1124, Theorem 4, characterizes all palindromes n with n^2 palindromic: digits in {0,1,2}, a 2 only at the ends or as a lone centre digit with at most one other pair of 1s. For primes the remaining 2-cases are even, divisible by 3, or (10^m+1)^2. Known."
+  },
+  "oeis-a189450": {
+   "date": "2026-11-28",
+   "pr": 32120,
+   "evidence": [
+    "https://oeis.org/A189450",
+    "https://isitsolved.com/journal/df182c39e7cd"
+   ],
+   "reason": "Faithful (one diagonal direction, which the data fix). But iis:2611.00233, filed 2026-11-28 04:57 UTC, lists A189450 'Barker g.f. proved; Hardin recurrence (n>4) proved' by transfer matrix, and the parity closed forms follow from the g.f. That is before the site's first commit (12:53 UTC). The statement also links an earlier proof on @bmendonca3's fork. Known."
+  },
+  "oeis-a226896": {
+   "date": "2026-11-28",
+   "pr": 32051,
+   "evidence": [
+    "https://oeis.org/A226896",
+    "https://arxiv.org/abs/math/0306233"
+   ],
+   "reason": "Faithful (lim 1/(H_n - gamma - log n) - 2n = 1/3). Classical: H_n - log n - gamma = 1/(2n) - 1/(12n^2) + O(n^-4) by Euler-Maclaurin. Chen-Qi ('The best bounds of harmonic sequence', arXiv math/0306233, 2003) prove 1/(2n+a) <= H_n - ln n - gamma < 1/(2n+1/3) with 1/3 best possible, which is this limit. Known."
+  },
+  "oeis-a104117": {
+   "date": "2026-11-28",
+   "pr": 32038,
+   "evidence": [
+    "https://oeis.org/A104117",
+    "https://oeis.org/A103994",
+    "https://oeis.org/A209635"
+   ],
+   "reason": "The 'row sums of A103994' conjecture follows from formulas already in OEIS. Howroyd (2018) gives A103994 T(n,k) = A209635(n/k), and Mathar (2012) gives A209635 = Moebius transform of A104117, so row n sums to A104117(n). The statement models A103994 as D(mu*P*P) by an informal matrix-product argument in its docstring, consistent with these formulas. Trivial and known."
+  },
+  "oeis-a007384": {
+   "date": "2026-11-28",
+   "pr": 32033,
+   "evidence": [
+    "https://oeis.org/A007384"
+   ],
+   "reason": "The statement does not model 'strict 3rd-order maximal independent sets in a path'. It takes Irvine's 2018 formula a(n) = A001687(n+6) - b(n), printed in the entry as a formula, as the definition. Given that formula, Mathar's recurrence and g.f. are immediate (the operator factors as (1-S^2-S^5)(1-S^2)^2). So the conjecture was effectively settled by the entry's own 2018 formula, and the proof adds nothing beyond it."
+  },
+  "oeis-a183897": {
+   "date": "2026-11-28",
+   "pr": 33535,
+   "evidence": [
+    "https://github.com/mindscanlabs/NAI-track-record"
+   ],
+   "reason": "Smirnov's Oct 2026 preprint (hardin-sumsets.pdf in mindscanlabs/NAI-track-record, linked from parent A183892) proves the whole family A183877-A183911, including this entry; found by the batch-157 review."
   }
  },
  "reviewed": "2026-11-28"
