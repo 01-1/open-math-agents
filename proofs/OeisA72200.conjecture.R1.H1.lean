@@ -1,5 +1,6 @@
 import OMAReductions.R_OeisA72200_conjecture_R1
 import Mathlib.Data.Nat.Digits.Lemmas
+import Mathlib.Tactic.IntervalCases
 
 -- Step OeisA72200.conjecture.R1.H1: no k! with k ≤ 10000 has exactly 24 sixes.
 -- Credit: @WhiteNoiseGuy
@@ -137,9 +138,73 @@ set_option maxRecDepth 100000 in
 lemma small : ∀ k < 195, k.factorial / 10 ^ 400 = 0 ∧ cnt 400 k.factorial ≠ 24 := by
   decide +kernel
 
+def go : ℕ → ℕ → ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ b => b)
+    (fun _ ih k b => let b' := strip 8 (b * (k + 1)); bif Nat.beq b' 0 then 0 else ih (k + 1) b')
+
+lemma go_sound (n : ℕ) : ∀ k b, (∃ z, b * 10 ^ z = k.factorial) →
+    ∃ z, go n k b * 10 ^ z = (k + n).factorial := by
+  induction n with
+  | zero => intro k b h; exact h
+  | succ n ih =>
+    intro k b ⟨z, hz⟩
+    change ∃ z, (bif Nat.beq (strip 8 (b * (k + 1))) 0 then 0
+      else go n (k + 1) (strip 8 (b * (k + 1)))) * 10 ^ z = (k + (n + 1)).factorial
+    obtain ⟨w, hw⟩ := strip_sound 8 (b * (k + 1))
+    have hinv : strip 8 (b * (k + 1)) * 10 ^ (w + z) = (k + 1).factorial := by
+      rw [pow_add, ← Nat.mul_assoc, hw, Nat.factorial_succ, ← hz]; ring
+    cases h0 : Nat.beq (strip 8 (b * (k + 1))) 0
+    · rw [cond_false, show k + (n + 1) = k + 1 + n by omega]; exact ih _ _ ⟨_, hinv⟩
+    · rw [Nat.eq_of_beq_eq_true h0, zero_mul] at hinv; exact absurd hinv.symm (Nat.factorial_ne_zero _)
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma big : run 10000 0 1 = true := by
+lemma b0 : run 1000 0 (go 0 0 1) = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b1 : run 1000 1000 (go 1000 0 1) = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b2 : run 1000 2000 (go 2000 0 1) = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b3 : run 1000 3000 (go 3000 0 1) = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b4 : run 1000 4000 (go 4000 0 1) = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b5 : run 1000 5000 (go 5000 0 1) = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b6 : run 1000 6000 (go 6000 0 1) = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b7 : run 1000 7000 (go 7000 0 1) = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b8 : run 1000 8000 (go 8000 0 1) = true := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b9 : run 1000 9000 (go 9000 0 1) = true := by
   decide +kernel
 
 end SixCount
@@ -151,5 +216,11 @@ theorem OMA.solution : OMA.R_OeisA72200_conjecture_R1.H1 := by
   · obtain ⟨h1, h2⟩ := SixCount.small k h
     rw [SixCount.cnt_sound 400, h1]
     simpa [SixCount.c] using h2
-  · have := SixCount.run_sound 10000 0 1 SixCount.big ⟨0, by simp⟩ k (by omega) (by omega) (by omega)
+  · have hs : ∀ i < 10, SixCount.run 1000 (1000 * i) (SixCount.go (1000 * i) 0 1) = true := by
+      intro i hi; interval_cases i
+      exacts [SixCount.b0, SixCount.b1, SixCount.b2, SixCount.b3, SixCount.b4,
+        SixCount.b5, SixCount.b6, SixCount.b7, SixCount.b8, SixCount.b9]
+    have := SixCount.run_sound 1000 _ _ (hs ((k - 1) / 1000) (by omega))
+      (by simpa using SixCount.go_sound (1000 * ((k - 1) / 1000)) 0 1 ⟨0, by simp⟩) k
+      (by omega) (by omega) (by omega)
     omega
