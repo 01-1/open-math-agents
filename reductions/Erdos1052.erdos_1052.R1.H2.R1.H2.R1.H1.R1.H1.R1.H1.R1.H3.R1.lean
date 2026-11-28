@@ -34,7 +34,7 @@ namespace Erdos1052C22
 
 open OMA.R_Erdos1052_erdos_1052_R1 (sum_udiv_of_isUnitaryPerfect sum_udiv_eq_prod)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 (facts exists_prime_mod3)
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7 (setup7 adm_ge_2100)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7 (setup7)
 
 -- Elementary product bounds for unconditional kernel constraints.
 
@@ -130,8 +130,9 @@ theorem thick_kernel_bounds {S : Finset ℕ}
         (f := fun w : ℕ => ((w : ℚ) + 1) / ((w : ℚ) - 2 - (S.card : ℚ)))
         (Finset.singleton_subset_iff.mpr hz)
         (fun w hw => by
-          have hw1 : (128 : ℚ) ≤ w := by exact_mod_cast (hadm1 w hw).1
-          have hwk : (S.card : ℚ) + 3 ≤ w := by exact_mod_cast (hadm1 w hw).2
+          have hwS : w ∈ S := (Finset.mem_singleton.mp hw) ▸ hz
+          have hw1 : (128 : ℚ) ≤ w := by exact_mod_cast (hadm1 w hwS).1
+          have hwk : (S.card : ℚ) + 3 ≤ w := by exact_mod_cast (hadm1 w hwS).2
           exact div_nonneg (by linarith) (by linarith))
         (fun w hw _ => by
           have hwk : (S.card : ℚ) + 3 ≤ w := by exact_mod_cast (hadm1 w hw).2
@@ -262,14 +263,22 @@ lemma dvd_pow_add_one_of_eq {q b k : ℕ} (hq : 1 ≤ q)
     (h : (b : ZMod q) ^ k = ((q - 1 : ℕ) : ZMod q)) : q ∣ b ^ k + 1 := by
   rw [← ZMod.natCast_eq_zero_iff]
   push_cast
-  rw [h, ← Nat.cast_one, ← Nat.cast_add, Nat.sub_add_cancel hq, ZMod.natCast_self]
+  rw [h]
+  have e : (((q - 1 : ℕ) : ZMod q) + 1) = (((q - 1 + 1 : ℕ) : ZMod q)) := by push_cast; rfl
+  rw [e, Nat.sub_add_cancel hq, ZMod.natCast_self]
 
 lemma dvd_pow_add_one_mod {q b r k : ℕ} (hq : 1 ≤ q) (hr : b % q = r)
     (h : (r : ZMod q) ^ k = ((q - 1 : ℕ) : ZMod q)) : q ∣ b ^ k + 1 := by
   rw [← ZMod.natCast_eq_zero_iff]
   push_cast
-  rw [← ZMod.natCast_mod b q, hr, h, ← Nat.cast_one, ← Nat.cast_add, Nat.sub_add_cancel hq,
-    ZMod.natCast_self]
+  rw [← ZMod.natCast_mod b q, hr, h]
+  have e : (((q - 1 : ℕ) : ZMod q) + 1) = (((q - 1 + 1 : ℕ) : ZMod q)) := by push_cast; rfl
+  rw [e, Nat.sub_add_cancel hq, ZMod.natCast_self]
+
+lemma dvd_1024_of_128 {a : ℕ} (h128 : 128 ∣ a) (h1 : a % 256 ≠ 128) (h2 : a % 512 ≠ 256)
+    (h3 : a % 1024 ≠ 512) : 1024 ∣ a := by
+  obtain ⟨m, rfl⟩ := h128
+  exact ⟨m / 8, by omega⟩
 
 lemma natCast_ne_one_zmod {P R : ℕ} (hR1 : 1 < R) (hRP : R < P) :
     ((R : ℕ) : ZMod P) ≠ 1 := by
@@ -816,12 +825,7 @@ theorem main : H1 → H2 → H3 → H4 →
         exact (hA3 n h hsq S hS hadm1 hadm2 h4 h3 h5 h7 h19 hres h16 h64 h31 hl h223 h607 h48
           hthick hc2 hc44 hge2626 hexsmall ha3 hF hFm).trans
           (le_trans (le_max_left _ _) (le_max_right _ _))
-      · have h1024 : 1024 ∣ padicValNat 2 n := by
-          obtain ⟨m, hm⟩ := h128
-          have h1 : m % 2 ≠ 1 := fun h => ha1 (by rw [hm]; omega)
-          have h2' : m % 4 ≠ 2 := fun h => ha2 (by rw [hm]; omega)
-          have h3' : m % 8 ≠ 4 := fun h => ha3 (by rw [hm]; omega)
-          exact ⟨m / 8, by rw [hm]; omega⟩
+      · have h1024 : 1024 ∣ padicValNat 2 n := Erdos1052C22.dvd_1024_of_128 h128 ha1 ha2 ha3
         have hferm := Erdos1052C22.high_fermat_factor_10 h hS hge2626 h2 h5 h1024 ha0
         exact (hA4 n h hsq S hS hadm1 hadm2 h4 h3 h5 h7 h19 hres h16 h64 h31 hl h223 h607 h48
           hthick hc2 hc44 hge2626 hexsmall h1024 hferm).trans
