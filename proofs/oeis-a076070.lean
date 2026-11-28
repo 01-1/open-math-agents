@@ -483,6 +483,7 @@ private theorem explicit_witness (n m f : ℕ) (h : 0 < m ∧ n ∣ m ∧ m < 10
       exact hd (Nat.digits_lt_base (by decide) h)
     simp [List.count_eq_zero_of_not_mem l,List.count_eq_zero_of_not_mem r]
 set_option maxRecDepth 20000 in
+section
 set_option maxHeartbeats 3000000 in
 section
 
@@ -772,6 +773,8 @@ private theorem exact_block (n : ℕ) (hn : 0 < n) :
   change _ = ((m+1)*(m+1+1)/2+1)-((m+1)*m/2+1)
   rw [e]
   omega
+end
+
 end
 
 end A76070
