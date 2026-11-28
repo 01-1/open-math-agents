@@ -144,12 +144,92 @@ theorem mixed_screen {a b n r : ℕ}
   · exact CriticalHigher.Blocks.tangent_swap_last
       (mixed_third a n h m s r hslot hm hma hmb hmr hp hsa hsb hsr hs)
 
-/-- A format missed by all the uniform pencil tests. -/
-theorem rank_4_8_11 : IsGenericRank [4,8,11] 17 := by
-  exact CriticalLastSlice.TwoPlanes.generic_rank_of_witness (by decide) (by decide)
-    (by decide) (by decide)
-    (mixed_third 4 8 5 3 2 17 (by decide) (by decide) (by decide) (by decide)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide))
+/-- A family of odd endpoints supplied by one singleton and (5t) pencils. -/
+theorem rank_odd_family (t : ℕ) (ht : 1 ≤ t) :
+    IsGenericRank [4,6*t+2,10*t+1] (15*t+2) := by
+  let b := 6*t+2
+  let N := 10*t+1
+  let r := 15*t+2
+  have ha : 3 ≤ (4 : ℕ) := by decide
+  have hab : 4 ≤ b := by dsimp [b]; omega
+  have hbn : b ≤ N := by dsimp [b,N]; omega
+  have hd : 0 < 4+b-2 := by omega
+  have hr : 0 < r := by dsimp [r]; omega
+  have hproper : r < 4*b := by dsimp [r,b]; omega
+  have hden : 4*b-r = 9*t+6 := by dsimp [b,r]; omega
+  have hprev : 4*b-(r-1) = 9*t+7 := by dsimp [b,r]; omega
+  have hd' : 4+b-2 = 6*t+4 := by dsimp [b]; omega
+  have up : N ≤ r*(4+b-2)/(4*b-r) := by
+    rw [hden, hd', Nat.le_div_iff_mul_le (by omega : 0 < 9*t+6)]
+    dsimp [N,r]
+    nlinarith
+  have lo : (r-1)*(4+b-2)/(4*b-(r-1)) < N := by
+    rw [hprev, hd', Nat.div_lt_iff_lt_mul (by omega : 0 < 9*t+7)]
+    have hr' : r-1 = 15*t+1 := rfl
+    rw [hr']
+    dsimp [N]
+    nlinarith
+  have count := (CriticalHigher.count_interval hd hr hproper).mpr ⟨lo,up⟩
+  have hsum : (4+b-2)+N = 4+b+N-2 := by omega
+  rw [hsum] at count
+  have witness := mixed_third 4 b (5*t) 3 2 r
+    (by dsimp [r]; omega) (by decide) (by decide) (by omega)
+    (by dsimp [r]; omega) (by rw [hden,hd']; omega) (by decide) (by omega)
+    (by dsimp [r]; omega) (by dsimp [b,r]; omega)
+  have hn : 2*(5*t)+1 = N := by dsimp [N]; omega
+  rw [hn] at witness
+  exact CriticalLastSlice.TwoPlanes.generic_rank_of_witness ha hab hbn count.symm witness
+
+/-- The family lies in the registered endpoint range and is missed by every
+uniform pencil test. -/
+theorem odd_family_endpoints (t : ℕ) (ht : 1 ≤ t) :
+    let a := 4
+    let b := 6*t+2
+    let N := 10*t+1
+    let r := 15*t+2
+    let pencil (u v w : ℕ) := ∃ h m : ℕ, w=2*h ∧ h*m ≤ r ∧ 2 ≤ m ∧
+      m ≤ u ∧ m ≤ v ∧ m ≤ r ∧ 2*(u*v-r) ≤ m*(u+v-2)
+    r+1 < (a-1)*(b-1) ∧ b+2 ≤ N ∧
+      (r-1)*(a+b-2)/(a*b-(r-1)) < N ∧ r*(a+b-2)/(a*b-r) = N ∧
+      ¬(pencil a b N ∨ pencil b N a ∨ pencil a N b) := by
+  intro a b N r pencil
+  have hd : a+b-2 = 6*t+4 := by dsimp [a,b]; omega
+  have hden : a*b-r = 9*t+6 := by dsimp [a,b,r]; omega
+  have hprev : a*b-(r-1) = 9*t+7 := by dsimp [a,b,r]; omega
+  have hr' : r-1 = 15*t+1 := rfl
+  refine ⟨by dsimp [a,b,r]; omega, by dsimp [b,N]; omega, ?_, ?_, ?_⟩
+  · rw [hprev, hd, hr', Nat.div_lt_iff_lt_mul (by omega : 0 < 9*t+7)]
+    dsimp [N]
+    nlinarith
+  · rw [hd, hden]
+    apply Nat.le_antisymm
+    · apply Nat.lt_succ_iff.mp
+      rw [Nat.div_lt_iff_lt_mul (by omega : 0 < 9*t+6)]
+      dsimp [r,N]
+      nlinarith
+    · rw [Nat.le_div_iff_mul_le (by omega : 0 < 9*t+6)]
+      dsimp [r,N]
+      nlinarith
+  · rintro (⟨h,m,hw,_,_,_,_,_,_⟩ | ⟨h,m,_,_,_,hm,_,_,hP⟩ | ⟨h,m,_,_,_,hm,_,_,hP⟩)
+    · dsimp [N] at hw
+      omega
+    · have he : b+N-2 = 16*t+1 := by dsimp [b,N]; omega
+      have hrb : r ≤ b*N := by dsimp [r,b,N]; nlinarith
+      have sub := Nat.sub_add_cancel hrb
+      have hprod := Nat.mul_le_mul_right (16*t+1) hm
+      rw [he] at hP
+      have sq : t ≤ t*t := by simpa using Nat.mul_le_mul_left t ht
+      dsimp [r,b,N] at sub hprod hP
+      nlinarith only [sub,hprod,hP,sq,ht]
+    · have hright : a+N-2 = 10*t+3 := by dsimp [a,N]; omega
+      have hleft : a*N-r = 25*t+2 := by dsimp [a,N,r]; omega
+      rw [hright, hleft] at hP
+      have hprod := Nat.mul_le_mul_right (10*t+3) hm
+      dsimp [a] at hprod
+      omega
+
+/-- The first endpoint of the family. -/
+theorem rank_4_8_11 : IsGenericRank [4,8,11] 17 := rank_odd_family 1 (by decide)
 
 theorem criterion_equiv : (H1 ∧ H2) ↔
     OMA.R_Arxiv_0805_3777_isGenericRank_of_le_critical_R1_H2_R1_H3_R1_H2_R1_H2_R2.H4 := by
