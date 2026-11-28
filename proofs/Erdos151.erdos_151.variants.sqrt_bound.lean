@@ -9,8 +9,8 @@ theorem OMA.solution : type_of% @Erdos151.erdos_151.variants.sqrt_bound := by
   intro n G
   have key (s : Finset (Fin n)) (hs : n.sqrt ≤ #s) (ht : G.IsCliqueTransversal sᶜ) :
       G.cliqueTransversalNumber ≤ n - n.sqrt :=
-    calc G.cliqueTransversalNumber ≤ #sᶜ := csInf_le' ⟨sᶜ, ht, rfl⟩
-      _ ≤ _ := by rw [card_compl, Fintype.card_fin]; omega
+    calc _ ≤ #sᶜ := Nat.sInf_le ⟨sᶜ, ht, rfl⟩
+         _ ≤ _ := by rw [card_compl, Fintype.card_fin]; omega
   by_cases h : ∃ v, n.sqrt ≤ #(G.neighborFinset v)
   · obtain ⟨v, hv⟩ := h
     refine key _ hv fun t ht => by_contra fun hm => ?_
@@ -28,7 +28,7 @@ theorem OMA.solution : type_of% @Erdos151.erdos_151.variants.sqrt_bound := by
       simpa using (card_le_card hc).trans
         (card_biUnion_le_card_mul _ _ _ fun v _ => (card_insert_le v _).trans (h v))
     refine key s (by by_contra! hlt; nlinarith [Nat.sqrt_le n]) fun t ht => ?_
-    obtain ⟨a, ha, b, hb, hab⟩ := one_lt_card.mp ht.2
-    by_cases hsa : a ∈ s
-    · exact ⟨b, hb, mem_compl.mpr fun hsb => hs.isIndepSet hsa hsb hab (ht.1.1 ha hb hab)⟩
-    · exact ⟨a, ha, mem_compl.mpr hsa⟩
+    simp
+    by_contra! h
+    obtain ⟨a, ha, b, hb, hab⟩ := one_lt_card.1 ht.2
+    exact hs.isIndepSet (h a ha) (h b hb) hab (ht.1.1 ha hb hab)
