@@ -58,3 +58,4 @@ theorem OMA.solution : OMA.R_Erdos643_erdos_643_parts_ii_R3.H1 := by
   refine ⟨?_, erdos643Star_noRepeat n t v⟩
   intro A hA
   exact Finset.mem_powersetCard.2 ⟨Finset.subset_univ _, erdos643Star_card_mem ht hA⟩
+-- Re-run after the statement or reduction merged upstream.
