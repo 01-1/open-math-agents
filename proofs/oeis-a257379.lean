@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a257379
 import Mathlib
 
+-- Shorter proof: @midnitefox.
 /-!
 # Proof of OEIS A257379 conjecture
 
@@ -23,6 +24,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a257379.main := by
       (2 * m + 1) * t = (2 * t) * m + t := by ring
       _ = p + 1 := by omega
   refine ⟨2 * m + 1, odd_iff_exists_bit1.mpr ⟨m, rfl⟩, ?_⟩
-  rw [mul_assoc]
-  change ((2 * m + 1) * t - 1).Prime
-  rwa [heq, Nat.add_sub_cancel]
+  grind
