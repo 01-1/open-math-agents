@@ -57,11 +57,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a104625.main := by
     show k + 6 - 4 = k + 2 by omega,
     show k + 6 - 5 = k + 1 by omega,
     show k + 6 - 6 = k by omega] at hc
-  simp only [show k + 6 - 1 = k + 5 by omega,
-    show k + 6 - 2 = k + 4 by omega,
-    show k + 6 - 3 = k + 3 by omega,
-    show k + 6 - 4 = k + 2 by omega,
-    show k + 6 - 5 = k + 1 by omega,
-    show k + 6 - 6 = k by omega]
+  simp only [Nat.reduceSubDiff]
   push_cast at hc ⊢
   linear_combination hc

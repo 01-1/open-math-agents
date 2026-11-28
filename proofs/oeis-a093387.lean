@@ -34,10 +34,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a093387.main := by
   · rw [show 2 * m + 4 - 1 = 2 * m + 3 by omega, show 2 * m + 4 - 2 = 2 * m + 2 by omega,
       show 2 * m + 4 - 3 = 2 * m + 1 by omega]
     unfold OMA.S_oeis_a093387.a
-    rw [show 2 * m + 4 - 1 = 2 * m + 3 by omega, show 2 * m + 3 - 1 = 2 * m + 2 by omega,
-      show 2 * m + 2 - 1 = 2 * m + 1 by omega, show 2 * m + 1 - 1 = 2 * m by omega,
-      show (2 * m + 4) / 2 = m + 2 by omega, show (2 * m + 3) / 2 = m + 1 by omega,
-      show (2 * m + 2) / 2 = m + 1 by omega, show (2 * m + 1) / 2 = m by omega]
+    simp only [Nat.reduceSubDiff]
+    rw [show (2 * m + 4) / 2 = m + 2 by omega, show (2 * m + 3) / 2 = m + 1 by omega, show (2 * m + 2) / 2 = m + 1 by omega, show (2 * m + 1) / 2 = m by omega]
     have hb0 : ((2 * m + 4).choose (m + 2) : ℤ) = (Nat.centralBinom (m + 2) : ℤ) := by
       rw [show 2 * m + 4 = 2 * (m + 2) by ring]
       exact key1 (m + 2)
@@ -54,10 +52,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a093387.main := by
   · rw [show 2 * m + 5 - 1 = 2 * m + 4 by omega, show 2 * m + 5 - 2 = 2 * m + 3 by omega,
       show 2 * m + 5 - 3 = 2 * m + 2 by omega]
     unfold OMA.S_oeis_a093387.a
-    rw [show 2 * m + 5 - 1 = 2 * m + 4 by omega, show 2 * m + 4 - 1 = 2 * m + 3 by omega,
-      show 2 * m + 3 - 1 = 2 * m + 2 by omega, show 2 * m + 2 - 1 = 2 * m + 1 by omega,
-      show (2 * m + 5) / 2 = m + 2 by omega, show (2 * m + 4) / 2 = m + 2 by omega,
-      show (2 * m + 3) / 2 = m + 1 by omega, show (2 * m + 2) / 2 = m + 1 by omega]
+    simp only [Nat.reduceSubDiff]
+    rw [show (2 * m + 5) / 2 = m + 2 by omega, show (2 * m + 4) / 2 = m + 2 by omega, show (2 * m + 3) / 2 = m + 1 by omega, show (2 * m + 2) / 2 = m + 1 by omega]
     have h0 : 2 * ((2 * m + 5).choose (m + 2) : ℤ) = (Nat.centralBinom (m + 3) : ℤ) := by
       rw [show 2 * m + 5 = 2 * (m + 2) + 1 by ring]
       exact key2 (m + 2)
