@@ -250,3 +250,4 @@ end OMA.Helpers
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a271092.main :=
   ⟨OMA.Helpers.r275_closed, OMA.Helpers.r275_rec, OMA.Helpers.r275_gf⟩
+-- Re-run after the statement or reduction merged upstream.
