@@ -4,7 +4,7 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_
 The first two cases force high powers of explicit odd primes. In the third case a
 prime from the exact Fermat number occurs in the repeated part of n. The modular
 sieves exclude whole odd-multiple classes of a in all three cases. In the first
-case a finite support certificate rules out 65537 as the sole repeated odd prime. -/
+case the finite support certificate gives an explicit upper bound on another repeated odd prime. -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1
 
@@ -372,6 +372,97 @@ lemma no_second_source {n p d r s : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
 
 namespace Window1052
 
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7 (smooth_recip)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1.Erdos1052C18 (prod_one_add_le_inv_one_sub)
+
+/-- The product of the geometric series at 2, 65537 and the other primes stays
+below 2.1 whenever the reciprocal sum of the other primes is at most a billionth. -/
+lemma extraEuler (E : Finset ℕ) (ep : ∀ r ∈ E, r.Prime) (et : 2 ∉ E) (ez : 65537 ∉ E)
+    (mass : ∑ r ∈ E, 1/(r:ℚ) ≤ 1/1000000000) :
+    (∏ r ∈ insert 2 (insert 65537 E), (r:ℚ)/((r:ℚ)-1)) ≤ 21/10 := by
+  have pos (r : ℕ) (hr : r∈E) : (1:ℚ)<r := by exact_mod_cast (ep r hr).one_lt
+  have per (r : ℕ) (hr : r∈E) : 1/((r:ℚ)-1) ≤ 2*(1/(r:ℚ)) := by
+    have h : (2:ℚ) ≤ r := by exact_mod_cast (ep r hr).two_le
+    rw [mul_one_div]
+    apply (div_le_div_iff₀ (by linarith) (by linarith)).mpr
+    linarith
+  have sum : (∑ r ∈ E, 1/((r:ℚ)-1)) ≤ 2/1000000000 := by
+    have h := Finset.sum_le_sum per
+    rw [←Finset.mul_sum] at h
+    linarith
+  have prod := prod_one_add_le_inv_one_sub E (fun r => 1/((r:ℚ)-1))
+    (fun r hr => one_div_nonneg.mpr (sub_nonneg.mpr (pos r hr).le)) (by linarith)
+  have up : (∏r∈E,(r:ℚ)/((r:ℚ)-1)) ≤ 1/(1-2/1000000000) := by
+    calc
+      _ = ∏r∈E,(1+1/((r:ℚ)-1)) := by
+        apply Finset.prod_congr rfl
+        intro r hr
+        have h := pos r hr
+        field_simp [show (r:ℚ)-1 ≠ 0 by linarith]
+        ring
+      _ ≤ _ := prod.trans (one_div_le_one_div_of_le (by norm_num) (by linarith))
+  rw [Finset.prod_insert (by simp [et] : 2 ∉ insert 65537 E), Finset.prod_insert ez]
+  norm_num at up ⊢
+  linarith
+
+/-- Assign each exceptional leaf to one of its large repeated divisors. For
+a fixed divisor t, the quotients (p+1)/t are distinct smooth numbers. -/
+theorem additionalCharge (T E : Finset ℕ) (ep : ∀ r ∈ E, r.Prime)
+    (et : 2 ∉ E) (ez : 65537 ∉ E)
+    (mass : ∑ r ∈ E, 1/(r:ℚ) ≤ 1/1000000000)
+    (hit : ∀ p ∈ T, ∃ t ∈ E, t ∣ p+1)
+    (smooth : ∀ p ∈ T, ∀ q : ℕ, q.Prime → q ∣ p+1 → q ∈ insert 2 (insert 65537 E)) :
+    ∑ p ∈ T, 2/((p:ℚ)+1) ≤ (21/5)*(1/1000000000) := by
+  classical
+  let f (p : ℕ) := if hp : p∈T then (hit p hp).choose else 1
+  have hf (p : ℕ) (hp : p ∈ T) : f p ∈ E ∧ f p ∣ p+1 := by simpa [f,hp] using (hit p hp).choose_spec
+  let N := insert 2 (insert 65537 E)
+  have nprime (r : ℕ) (hr : r ∈ N) : r.Prime := by
+    rcases Finset.mem_insert.mp hr with h|h
+    · subst r; decide
+    rcases Finset.mem_insert.mp h with h|h
+    · subst r; norm_num
+    · exact ep r h
+  have fiber (t : ℕ) (ht : t ∈ E) :
+      (∑p∈T.filter (fun p => f p=t), 2/((p:ℚ)+1)) ≤ (21/5)*(1/(t:ℚ)) := by
+    let F := T.filter (fun p => f p=t)
+    let v := fun p : ℕ => (p+1)/t
+    have ht0 := (ep t ht).pos
+    have eq (p : ℕ) (hp : p∈F) : t*v p=p+1 := by
+      obtain ⟨hpT,he⟩ := Finset.mem_filter.mp hp
+      have hd := (hf p hpT).2
+      rw [he] at hd
+      exact Nat.mul_div_cancel' hd
+    have inj : Set.InjOn v F := by
+      intro p hp q hq hv
+      have he := congrArg (t*·) hv
+      simpa [eq p hp,eq q hq] using he
+    have vu (u : ℕ) (hu : u∈F.image v) : u≠0 ∧ ∀ r : ℕ, r.Prime → r∣u → r∈N := by
+      obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hu
+      have he := eq p hp
+      constructor
+      · intro h; rw [h,mul_zero] at he; omega
+      · intro r hr hd
+        exact smooth p (Finset.mem_filter.mp hp).1 r hr (he ▸ dvd_mul_of_dvd_right hd t)
+    have sm := (smooth_recip N nprime _ vu).trans (extraEuler E ep et ez mass)
+    have heq (p : ℕ) (hp : p ∈ F) : 2/((p:ℚ)+1) = (2/(t:ℚ))*(1/(v p:ℚ)) := by
+      have eql : (t:ℚ)*(v p:ℚ)=(p:ℚ)+1 := by exact_mod_cast eq p hp
+      rw [←eql]; ring
+    change (∑p∈F, _) ≤ _
+    calc
+      _ = (2/(t:ℚ))*∑u∈F.image v, 1/(u:ℚ) := by
+        rw [Finset.sum_image inj,Finset.mul_sum]
+        exact Finset.sum_congr rfl heq
+      _ ≤ (2/(t:ℚ))*(21/10) := mul_le_mul_of_nonneg_left sm (by positivity)
+      _ = _ := by ring
+  rw [← Finset.sum_fiberwise_of_maps_to (g:=f) (t:=E) (fun p hp => (hf p hp).1)]
+  calc
+    _ ≤ ∑t∈E,(21/5)*(1/(t:ℚ)) := Finset.sum_le_sum fiber
+    _ = _ := (Finset.mul_sum ..).symm
+    _ ≤ _ := mul_le_mul_of_nonneg_left mass (by norm_num)
+
+
+
 /-- The supplier-forest estimate of @computerfreak97 (note 201774). -/
 theorem forestLeafBound (P I : Finset ℕ) (sub : I⊆P) (g : ℕ→ℕ)
     (members : ∀p∈P,2≤p) (child : ∀p∈I,g p∈P) (inj : Set.InjOn g I)
@@ -706,16 +797,122 @@ theorem numericalExclusion (X : Finset ℕ) (sub : X ⊆ ([63463,131071,155383,2
     · exact tooLow [63463,131071] [155383,262147,524287,1015423,1048573,4194271,8123383,8662657,16777183,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863] (by simp [m63463, m131071]) (by decide) (by decide) (by norm_num [listRatioCons,listRatioNil,weight,lowerGap])
 
 
-/- The first Fermat case in the reduction requires at least two distinct repeated odd primes. -/
+
+/-- One factor of the existing product bound already limits the cardinality
+of the entire set when any one repeated prime is known. -/
+theorem card_at_member {S : Finset ℕ} {z : ℕ} (hz : z ∈ S)
+    (admissible : ∀ p ∈ S, S.card + 3 ≤ p)
+    (budget : (∏ p ∈ S, ((p:ℚ)+1)/((p:ℚ)-2-S.card)) ≤ 2101/2097) :
+    2101*S.card + 6299 ≤ 4*z := by
+  let f := fun p : ℕ => ((p:ℚ)+1)/((p:ℚ)-2-S.card)
+  have den (p : ℕ) (hp : p ∈ S) : 0 < (p:ℚ)-2-S.card := by
+    have hh : (S.card:ℚ)+3 ≤ p := by exact_mod_cast admissible p hp
+    linarith
+  have unit (p : ℕ) (hp : p ∈ S) : 1 ≤ f p := by
+    apply (one_le_div (den p hp)).mpr
+    have hs : (0:ℚ) ≤ S.card := Nat.cast_nonneg _
+    linarith
+  have one : ({z} : Finset ℕ) ⊆ S := Finset.singleton_subset_iff.mpr hz
+  have part := Finset.prod_le_prod_of_subset_of_one_le (f:=f) one
+    (fun p hp => zero_le_one.trans (unit p (one hp))) (fun p hp _ => unit p hp)
+  rw [Finset.prod_singleton] at part
+  have rel : f z ≤ (2101:ℚ)/2097 := part.trans budget
+  have mul := (div_le_div_iff₀ (den z hz) (by norm_num : (0:ℚ)<2097)).mp rel
+  exact_mod_cast (by linarith : 2101*(S.card:ℚ)+6299 ≤ 4*z)
+
+theorem card_fixed {S : Finset ℕ} (hz : 65537 ∈ S)
+    (admissible : ∀ p ∈ S, S.card + 3 ≤ p)
+    (budget : (∏ p ∈ S, ((p:ℚ)+1)/((p:ℚ)-2-S.card)) ≤ 2101/2097) :
+    S.card ≤ 121 := by
+  have h := card_at_member hz admissible budget
+  omega
+
+
+theorem small_from_mass (T : Finset ℕ)
+    (mass : (1:ℚ)/1000000000 < ∑ p ∈ T, 1/(p:ℚ)) :
+    ∃ r ∈ T, r < 1000000000*T.card := by
+  have nonempty : T.Nonempty := by
+    by_contra h
+    rw [Finset.not_nonempty_iff_eq_empty.mp h,Finset.sum_empty] at mass
+    norm_num at mass
+  have ck : (0:ℚ) < T.card := by exact_mod_cast Finset.card_pos.mpr nonempty
+  by_contra! noneSmall
+  have per (p : ℕ) (hp : p∈T) : 1/(p:ℚ) ≤ 1/(1000000000*(T.card:ℚ)) := by
+    apply one_div_le_one_div_of_le (mul_pos (by norm_num) ck)
+    exact_mod_cast noneSmall p hp
+  have upper := Finset.sum_le_sum per
+  simp only [Finset.sum_const,nsmul_eq_mul] at upper
+  have eq : (T.card:ℚ)*(1/(1000000000*(T.card:ℚ))) = 1/1000000000 := by
+    field_simp [ck.ne']
+  linarith
+
+
+/-- Each further repeated prime must fit alongside 65537 in the thin-product budget. -/
+theorem otherPrimeFloor {S : Finset ℕ} {p : ℕ} (hz : 65537 ∈ S) (hp : p ∈ S)
+    (ne : p ≠ 65537) (positive : 0 < p)
+    (thin : (∏r∈S,(1+5/(r:ℚ))) ≤ 5001/5000) : 40422 ≤ p := by
+  let f (r : ℕ) : ℚ := 1+5/(r:ℚ)
+  have one (r : ℕ) : 1 ≤ f r := le_add_of_nonneg_right (div_nonneg (by norm_num) (Nat.cast_nonneg _))
+  have incl : ({p,65537}:Finset ℕ) ⊆ S := by
+    simp only [Finset.insert_subset_iff,Finset.singleton_subset_iff]
+    exact ⟨hp,hz⟩
+  have part := Finset.prod_le_prod_of_subset_of_one_le (f:=f) incl
+    (fun r _ => zero_le_one.trans (one r)) (fun r _ _ => one r)
+  have both := part.trans thin
+  rw [Finset.prod_insert (by simpa using ne),Finset.prod_singleton] at both
+  change (1+5/(p:ℚ))*(1+5/65537) ≤ 5001/5000 at both
+  have pos : (0:ℚ) < p := by exact_mod_cast positive
+  have step := (le_div_iff₀ (by norm_num : (0:ℚ)<1+5/65537)).mpr both
+  have h : 5/(p:ℚ) ≤ (5001/5000)/(1+5/65537)-1 := by linarith
+  have hc := (div_le_iff₀ pos).mp h
+  norm_num at hc
+  have le : (327710:ℚ)*5000 ≤ 40537*p := by linarith [hc]
+  have hn : 327710*5000 ≤ 40537*p := by exact_mod_cast le
+  omega
+
+/-- Under the parent budget there are at most 121 repeated odd primes. The
+lower bound on the mass of the remaining primes gives an explicit upper
+bound for one of them in terms of the actual cardinality. -/
+theorem additionalPrimeBounds {S : Finset ℕ} (hz : 65537 ∈ S)
+    (primes : ∀ p ∈ S, p.Prime)
+    (thin : (∏ r ∈ S, (1+5/(r:ℚ))) ≤ 5001/5000)
+    (admissible : ∀ p ∈ S, S.card+3 ≤ p)
+    (budget : (∏ p ∈ S, ((p:ℚ)+1)/((p:ℚ)-2-S.card)) ≤ 2101/2097)
+    (mass : (1:ℚ)/1000000000 < ∑ p ∈ S.erase 65537, 1/(p:ℚ)) :
+    2 ≤ S.card ∧ S.card ≤ 121 ∧
+    ∃ p ∈ S, p ≠ 65537 ∧ 40423 ≤ p ∧ p < 1000000000*(S.card-1) ∧ p < 120000000000 := by
+  obtain ⟨p,hp,bound⟩ := small_from_mass (S.erase 65537) mass
+  rw [Finset.card_erase_of_mem hz] at bound
+  obtain ⟨ne,inS⟩ := Finset.mem_erase.mp hp
+  have card := card_fixed hz admissible budget
+  have lo := otherPrimeFloor hz inS ne (primes p inS).pos thin
+  have odd := (primes p inS).eq_two_or_odd
+  exact ⟨by omega,card,p,inS,ne,by omega,bound,by omega⟩
+
 set_option maxHeartbeats 2500000 in
 set_option maxRecDepth 4500 in
-theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+theorem otherRepeatedMass {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ q, q ∈ S ↔ q.Prime ∧ q ≠ 2 ∧ q^2 ∣ n) (hz : 65537 ∈ S)
     (hcore : ∀ t ∈ ([3,5,7,19,31,223,607,3967,7933,19423] : List ℕ), t ∣ n) (ha : 48 ≤ padicValNat 2 n)
     (gap : ∀ q : ℕ, q.Prime → q ∣ n → ¬ q^2 ∣ n → q < 49468 →
       q=2 ∨ q=3 ∨ q=5 ∨ q=7 ∨ q=19 ∨ q=31 ∨ q=223 ∨ q=607 ∨ q=3967 ∨ q=7933 ∨ q=19423) :
-    2 ≤ S.card := by
+    (1:ℚ)/1000000000 < ∑ q ∈ S.erase 65537, 1/(q:ℚ) := by
   classical
+  by_contra! mass
+  let E := S.erase 65537
+  have eData (r : ℕ) (hr : r ∈ E) : r.Prime ∧ r ≠ 2 ∧ r^2 ∣ n :=
+    (hS r).mp (Finset.mem_erase.mp hr).2
+  have et : 2 ∉ E := fun h => (eData 2 h).2.1 rfl
+  have ez : 65537 ∉ E := Finset.notMem_erase _ _
+  have huge (r : ℕ) (hr : r ∈ E) : 1000000000 < r := by
+    have sq := (eData r hr).1
+    have pos : (0:ℚ)<r := by exact_mod_cast sq.pos
+    have h : 1/(r:ℚ) ≤ ∑ t ∈ E, 1/(t:ℚ) :=
+      Finset.single_le_sum (f:=fun t : ℕ => 1/(t:ℚ)) (fun t _ => div_nonneg zero_le_one (Nat.cast_nonneg t)) hr
+    have u := (div_le_div_iff₀ pos (by norm_num : (0:ℚ)<1000000000)).mp (h.trans mass)
+    have lo : 1000000000 ≤ r := by exact_mod_cast (by linarith : (1000000000:ℚ) ≤ r)
+    have ne : r ≠ 1000000000 := by rintro rfl; norm_num at sq
+    omega
 
   let wt (p : ℕ) : ℚ := ((p:ℚ)+1)/p
   let charge (p : ℕ) : ℚ := 2/((p:ℚ)+1)
@@ -733,11 +930,11 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
 
   let Branch (n : ℕ) : Prop :=
     Erdos1052.IsUnitaryPerfect n ∧
-    (∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 65537 → ¬q^2 ∣ n) ∧
+    (∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 65537 → q ≤ 1000000000 → ¬q^2 ∣ n) ∧
     (∀ t ∈ core, t ∣ n) ∧
     (∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ n → ¬q^2 ∣ n → q < 49468 → q ∈ core)
 
-  let Simple (n q : ℕ) : Prop := q.Prime ∧ q ≠ 2 ∧ q ≠ 65537 ∧ q ∣ n
+  let Simple (n q : ℕ) : Prop := q.Prime ∧ q ≠ 2 ∧ (q ≠ 65537 ∧ ¬q^2 ∣ n) ∧ q ∣ n
 
   have coreData : ∀ t ∈ core, t.Prime ∧ t ≠ 2 ∧ t ≠ 65537 ∧ t ≤ 19423 := by
     intro t ht
@@ -745,13 +942,15 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
     rcases ht with h|h|h|h|h|h|h|h|h|h <;> subst t <;> norm_num
 
   have coreSimple {n t : ℕ} (b : Branch n) (ht : t ∈ core) : Simple n t :=
-    ⟨(coreData t ht).1,(coreData t ht).2.1,(coreData t ht).2.2.1,b.2.2.1 t ht⟩
+    by
+    obtain ⟨pr,odd,ne,small⟩ := coreData t ht
+    exact ⟨pr,odd,⟨ne,b.2.1 t pr odd ne (by clear * - small; omega)⟩,b.2.2.1 t ht⟩
 
   have simpleExponent {n q : ℕ} (b : Branch n) (h : Simple n q) : n.factorization q = 1 := by
-    obtain ⟨hq,h2,hz,hd⟩ := h
+    obtain ⟨hq,_,⟨_,sq⟩,hd⟩ := h
     have hn := (OMA.R_Erdos1052_erdos_1052_R1.sum_udiv_of_isUnitaryPerfect b.1).1.ne'
     have lo := hq.factorization_pos_of_dvd hn hd
-    have hi := mt (hq.pow_dvd_iff_le_factorization hn).mpr (b.2.1 q hq h2 hz)
+    have hi := mt (hq.pow_dvd_iff_le_factorization hn).mpr sq
     omega
 
   have oddCoprime {q : ℕ} (hq : q.Prime) (h2 : q ≠ 2) : q.Coprime 2 :=
@@ -763,12 +962,12 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
     component_divisor b.1 hp.1 hp.2.2.2 hc (by simpa [simpleExponent b hp] using hd)
 
   have uniqueConsumer {n r p q : ℕ} (b : Branch n) (hr : r.Prime)
-      (h2 : r ≠ 2) (hz : r ≠ 65537) (hp : Simple n p) (hq : Simple n q)
+      (h2 : r ≠ 2) (sq : ¬r^2 ∣ n) (hp : Simple n p) (hq : Simple n q)
       (dp : r ∣ p+1) (dq : r ∣ q+1) : p = q := by
     by_contra ne
     have no := no_second_source b.1 hp.1 hp.2.2.2 ne hq.1 hq.2.2.2
-      (b.2.1 q hq.1 hq.2.1 hq.2.2.1) ((oddCoprime hr h2).pow_left 2)
-      (by rwa [add_comm]) (b.2.1 r hr h2 hz) (d:=1) (by simpa only [pow_one] using dp)
+      hq.2.2.1.2 ((oddCoprime hr h2).pow_left 2)
+      (by rwa [add_comm]) sq (d:=1) (by simpa only [pow_one] using dp)
     exact no (by simp [simpleExponent b hp])
 
   /- The primes outside the core are 1 modulo 3 because 5 already supplies 3. -/
@@ -779,7 +978,7 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
       omega
     have hnd' : ¬ 3 ∣ p+1 := by
       intro hd
-      have h := uniqueConsumer b Nat.prime_three (by decide) (by decide) hp
+      have h := uniqueConsumer b Nat.prime_three (by decide) (b.2.1 3 Nat.prime_three (by decide) (by decide) (by decide)) hp
         (coreSimple b (show 5 ∈ core by decide)) hd (by decide)
       omega
     omega
@@ -951,7 +1150,7 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
     induction p using Nat.strong_induction_on with
     | h p ih =>
       by_cases small : p < 49468
-      · exact Or.inl (b.2.2.2 p hp.1 hp.2.1 hp.2.2.2 (b.2.1 p hp.1 hp.2.1 hp.2.2.1) small)
+      · exact Or.inl (b.2.2.2 p hp.1 hp.2.1 hp.2.2.2 hp.2.2.1.2 small)
       right
       let u := (p+1)/2
       let k := u.factorization 2
@@ -979,7 +1178,9 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
           norm_num at hl
           clear * - hl cap hu hmle
           omega
-        exact b.2.1 r hr h2 hz (successor b hp ((oddCoprime hr h2).pow_left 2)
+        have hrm := (dvd_mul_right r r).trans hd
+        have hl := Nat.le_of_dvd hm0 hrm
+        exact b.2.1 r hr h2 hz (by clear * - hl hmle hu cap; omega) (successor b hp ((oddCoprime hr h2).pow_left 2)
           (by simpa [pow_two] using hd.trans hshift))
       have allow (r : ℕ) (hrm : r ∈ m.primeFactors) : r ∈ bases := by
         obtain ⟨hr,hd,-⟩ := Nat.mem_primeFactors.mp hrm
@@ -987,13 +1188,14 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
         have rshift := hd.trans hshift
         by_cases hz : r=65537
         · simp [bases,hz]
-        have hrn : Simple n r := ⟨hr,h2,hz,successor b hp (oddCoprime hr h2) rshift⟩
         have hl := Nat.le_of_dvd hm0 hd
+        have rsq := b.2.1 r hr h2 hz (by clear * - hl hmle hu cap; omega)
+        have hrn : Simple n r := ⟨hr,h2,⟨hz,rsq⟩,successor b hp (oddCoprime hr h2) rshift⟩
         rcases ih r (by clear * - hu hmle hl small; omega) hrn (by clear * - hu hmle hl cap; omega) with hc|hc
         · have openSlot : r ∈ slots := by
             by_contra h
             obtain ⟨t,ht,hrt⟩ := spent r hc h
-            have eq := uniqueConsumer b hr h2 hz hp (coreSimple b ht) rshift hrt
+            have eq := uniqueConsumer b hr h2 rsq hp (coreSimple b ht) rshift hrt
             have smallt := (coreData t ht).2.2.2
             clear * - eq small smallt
             omega
@@ -1037,33 +1239,42 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
 
   /- The admissible subsets cannot meet the interval forced by a small tail.
   Each numerical leaf compares a product of exact rational numbers. -/
+  have candidateData : ∀ p ∈ candidates, 49467 < p ∧ p ≤ 1000000000 ∧ p ≠ 65537 := by
+    intro p hp
+    simp only [candidates,List.mem_cons,List.not_mem_nil,or_false] at hp
+    rcases hp with h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h <;> subst p <;> decide
+
   have finiteGap {n : ℕ} (b : Branch n) (X : Finset ℕ)
       (sub : X ⊆ candidates.toFinset) (real : ∀ p ∈ X, Simple n p)
       (completeX : ∀ p ∈ candidates, Simple n p → p ∈ X) :
       ¬ (lowerGap ≤ ratio X ∧ ratio X ≤ upperGap) := by
     rintro ⟨hlo,hhi⟩
     have clash {p q r : ℕ} (hp : p ∈ X) (hne : p ≠ q) (hr : r.Prime)
-        (h2 : r ≠ 2) (hz : r ≠ 65537) (dp : r ∣ p+1) (dq : r ∣ q+1) : q ∉ X :=
-      fun hq => hne (uniqueConsumer b hr h2 hz (real p hp) (real q hq) dp dq)
+        (h2 : r ≠ 2) (hz : r ≠ 65537) (dp : r ∣ p+1) (dq : r ∣ q+1) : q ∉ X := by
+      intro hq
+      have cap := (candidateData p (List.mem_toFinset.mp (sub hp))).2.1
+      have ps := real p hp
+      have le := OMA.R_Erdos1052_erdos_1052_R1_H2_R1.two_mul_le hr h2 ps.1 ps.2.1 dp
+      exact hne (uniqueConsumer b hr h2 (b.2.1 r hr h2 hz (by clear * - le cap; omega)) ps (real q hq) dp dq)
     have requiresChild {p r : ℕ} (no : r ∉ X) (rs : r ∈ candidates) (hr : r.Prime)
         (h2 : r ≠ 2) (hz : r ≠ 65537) (dr : r ∣ p+1) : p ∉ X :=
-      fun hp => no (completeX r rs ⟨hr,h2,hz,successor b (real p hp) (oddCoprime hr h2) dr⟩)
+      fun hp => no (completeX r rs ⟨hr,h2,⟨hz,b.2.1 r hr h2 hz (candidateData r rs).2.1⟩,successor b (real p hp) (oddCoprime hr h2) dr⟩)
     exact (numericalExclusion X sub clash requiresChild) ⟨hlo,hhi⟩
 
-  let large (n : ℕ) := n.primeFactors.filter (1000000000 < ·)
+  let large (n : ℕ) := n.primeFactors.filter (fun p => 1000000000 < p ∧ ¬p^2 ∣ n)
   let pool := (core ++ candidates).toFinset
 
   have largeData {n p : ℕ} (hp : p ∈ large n) : Simple n p ∧ 1000000000 < p := by
-    obtain ⟨hmem,hbig⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hmem,hbig,hsq⟩ := Finset.mem_filter.mp hp
     change 1000000000 < p at hbig
     obtain ⟨hprime,hd,-⟩ := Nat.mem_primeFactors.mp hmem
-    exact ⟨⟨hprime,by omega,by omega,hd⟩,hbig⟩
+    exact ⟨⟨hprime,by omega,⟨by omega,hsq⟩,hd⟩,hbig⟩
 
   have hpos {n : ℕ} (b : Branch n) : 0 < n :=
     (OMA.R_Erdos1052_erdos_1052_R1.sum_udiv_of_isUnitaryPerfect b.1).1
 
   have memLarge {n p : ℕ} (b : Branch n) (hp : Simple n p) (big : 1000000000 < p) :
-      p ∈ large n := Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hp.1,hp.2.2.2,(hpos b).ne'⟩,big⟩
+      p ∈ large n := Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hp.1,hp.2.2.2,(hpos b).ne'⟩,big,hp.2.2.1.2⟩
 
   let HasChild (n : ℕ) (S : Finset ℕ) (p : ℕ) : Prop := ∃ r ∈ S, Simple n r ∧ r ∣ p+1
 
@@ -1081,12 +1292,12 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
   have sameChild {n p q : ℕ} {S : Finset ℕ} (b : Branch n) (hp : Simple n p) (hq : Simple n q)
       (cs : HasChild n S p) (ct : HasChild n S q) (eq : childPick n S p = childPick n S q) : p=q := by
     obtain ⟨_,hr,hd⟩ := childSpec cs
-    apply uniqueConsumer b hr.1 hr.2.1 hr.2.2.1 hp hq hd
+    apply uniqueConsumer b hr.1 hr.2.1 hr.2.2.1.2 hp hq hd
     rw [eq]
     exact (childSpec ct).2.2
 
   have pureShape {n p : ℕ} (b : Branch n) (hp : Simple n p)
-      (no : ∀ r : ℕ, Simple n r → ¬r ∣ p+1) :
+      (no : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 65537 → ¬r ∣ p+1) :
       ∃ i j : ℕ, 1 ≤ i ∧ p+1=2^i*65537^j := by
     let u := (p+1)/2
     let k := u.factorization 2
@@ -1107,16 +1318,16 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
       by_contra hz
       have h2 : r≠2 := fun e => hm2 (e ▸ hd)
       have hs := hd.trans hshift
-      exact no r ⟨hr,h2,hz,successor b hp (oddCoprime hr h2) hs⟩ hs
+      exact no r hr h2 hz hs
     refine ⟨k+1, m.primeFactorsList.length, by omega, ?_⟩
     calc
       p+1 = 2^(k+1)*m := by rw [pow_succ',mul_assoc,fac,hu]
       _ = _ := congrArg (fun x => 2^(k+1)*x) primePower
 
   /- The full product over all the large simple factors is at most the
-  reciprocal of 1 - 69/10^9. This bound is uniform in the exponents and in n. -/
-  have tailBound {n : ℕ} (b : Branch n) :
-      ratio (large n) * (1-69/1000000000) ≤ 1 := by
+  reciprocal of 1 - 73.5/10^9. This bound is uniform in the exponents and in n. -/
+  have tailBound (b : Branch n) :
+      ratio (large n) * (1-735/10000000000) ≤ 1 := by
     classical
     let P := large n
     let I := P.filter (HasChild n P)
@@ -1147,18 +1358,43 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
         _ = (K.card:ℚ)*(2/1000000000) := by simp
         _ ≤ _ := by have hh : (K.card:ℚ) ≤ 30 := by exact_mod_cast smallCard
                     linarith
-    have shape (p : ℕ) (hp : p ∈ H) : ∃ i j : ℕ, 1 ≤ i ∧ p+1=2^i*65537^j := by
+    have noSimple (p : ℕ) (hp : p ∈ H) (r : ℕ) (hr : Simple n r) (hd : r ∣ p+1) : False := by
       obtain ⟨hpL,hpK⟩ := Finset.mem_sdiff.mp hp
       obtain ⟨hpP,hpI⟩ := Finset.mem_sdiff.mp hpL
-      apply pureShape b (real p hpP)
-      intro r hr hd
+
       by_cases high : 1000000000 < r
       · exact hpI (Finset.mem_filter.mpr ⟨hpP,r,memLarge b hr high,hr,hd⟩)
       have cover := supportBound b r hr (Nat.le_of_not_gt high)
       have inpool : r ∈ pool := List.mem_toFinset.mpr (List.mem_append.mpr cover)
       exact hpK (Finset.mem_filter.mpr ⟨hpL,r,inpool,hr,hd⟩)
-    have hcBound := pureCharge H (fun p hp => big p (sL (sH hp))) shape
-    have tot : ∑ p ∈ L, charge p ≤ 69/1000000000 := by
+    let J := H.filter (fun p => ∃ t ∈ E, t ∣ p+1)
+    let G := H.filter (fun p => ¬ ∃ t ∈ E, t ∣ p+1)
+    have allowed (p : ℕ) (hp : p ∈ H) (r : ℕ) (hr : r.Prime) (hd : r ∣ p+1) :
+        r ∈ insert 2 (insert 65537 E) := by
+      by_cases h2 : r=2
+      · exact Finset.mem_insert.mpr (Or.inl h2)
+      by_cases hz : r=65537
+      · exact Finset.mem_insert_of_mem (Finset.mem_insert.mpr (Or.inl hz))
+      have rn := successor b (real p (sL (sH hp))) (oddCoprime hr h2) hd
+      have sq : r^2 ∣ n := by
+        by_contra neg
+        exact noSimple p hp r ⟨hr,h2,⟨hz,neg⟩,rn⟩ hd
+      exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨hz,(hS r).mpr ⟨hr,h2,sq⟩⟩))
+    have jc := additionalCharge J E (fun t ht => (eData t ht).1) et ez mass
+      (fun _ hp => (Finset.mem_filter.mp hp).2) (fun p hp => allowed p (Finset.mem_filter.mp hp).1)
+    have gc := pureCharge G (fun p hp => big p (sL (sH (Finset.mem_filter.mp hp).1))) (by
+      intro p hp
+      obtain ⟨hpH,hpJ⟩ := Finset.mem_filter.mp hp
+      apply pureShape b (real p (sL (sH hpH)))
+      intro r hr h2 hz hd
+      have hh := allowed p hpH r hr hd
+      have he := (Finset.mem_insert.mp ((Finset.mem_insert.mp hh).resolve_left h2)).resolve_left hz
+      exact hpJ ⟨r,he,hd⟩)
+    have split : (∑p∈J,charge p)+(∑p∈G,charge p)=∑p∈H,charge p :=
+      Finset.sum_filter_add_sum_filter_not H _ charge
+    change (∑p∈J,charge p) ≤ _ at jc
+    change (∑p∈G,charge p) ≤ _ at gc
+    have tot : ∑ p ∈ L, charge p ≤ 735/10000000000 := by
       have eq : (∑p∈H,charge p)+(∑p∈K,charge p)=∑p∈L,charge p := Finset.sum_sdiff sK
       linarith
     have f := forestLeafBound P I sI (childPick n P) (fun p hp => (real p hp).1.two_le)
@@ -1198,11 +1434,6 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
 
   have coreRatio : ratio core.toFinset = 68719476736/34360432957 := coreRatioValue
 
-  have candidateData : ∀ p ∈ candidates, 49467 < p ∧ p ≤ 1000000000 ∧ p ≠ 65537 := by
-    intro p hp
-    simp only [candidates,List.mem_cons,List.not_mem_nil,or_false] at hp
-    rcases hp with h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h <;> subst p <;> decide
-
   have compMonotone {n p : ℕ} {e : ℕ} (hp : 2 ≤ p) (he : e ≤ n.factorization p) :
       component n p ≤ 1 + 1/(p:ℚ)^e := by
     have oneP : (1:ℚ) ≤ p := by exact_mod_cast (by omega : 1≤p)
@@ -1210,9 +1441,8 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
     apply add_le_add (le_refl (1:ℚ))
     exact one_div_le_one_div_of_le (pow_pos pos _) (pow_le_pow_right₀ oneP he)
 
-  /- No such unitary perfect number exists. The two exponent bounds suffice
-  without any extra residue or valuation restrictions on either exponent. -/
-  have noSingleton {n : ℕ} (b : Branch n) (ha : 48 ≤ n.factorization 2)
+  /- The exact divisor sum contradicts the assumed small reciprocal mass. -/
+  have noSmallMass (b : Branch n) (ha : 48 ≤ n.factorization 2)
       (hz : 2 ≤ n.factorization 65537) : False := by
     classical
     let X := candidates.toFinset.filter (· ∈ n.primeFactors)
@@ -1222,7 +1452,7 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
     have realX (p : ℕ) (hp : p ∈ X) : Simple n p := by
       obtain ⟨hq,hd,_⟩ := Nat.mem_primeFactors.mp (Finset.mem_filter.mp hp).2
       obtain ⟨lo,_,ne⟩ := modX p hp
-      exact ⟨hq,by omega,ne,hd⟩
+      exact ⟨hq,by omega,⟨ne,b.2.1 p hq (by omega) ne (modX p hp).2.1⟩,hd⟩
     have allX (p : ℕ) (hp : p ∈ candidates) (h : Simple n p) : p ∈ X :=
       Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hp,Nat.mem_primeFactors.mpr ⟨h.1,h.2.2.2,(hpos b).ne'⟩⟩
     have dXP : Disjoint X P := Finset.disjoint_left.mpr (fun p hx hP =>
@@ -1245,7 +1475,7 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
       ⟨zprime,Nat.dvd_of_factorization_pos (by clear * - hz; omega : n.factorization 65537 ≠ 0),(hpos b).ne'⟩
     have tmem : 2 ∈ n.primeFactors := Nat.mem_primeFactors.mpr
       ⟨Nat.prime_two,Nat.dvd_of_factorization_pos (by clear * - ha; omega : n.factorization 2 ≠ 0),(hpos b).ne'⟩
-    have sEq : n.primeFactors = insert 2 (insert 65537 (C ∪ (X ∪ P))) := by
+    have sEq : n.primeFactors = insert 2 (insert 65537 (E ∪ (C ∪ (X ∪ P)))) := by
       ext p
       simp only [Finset.mem_insert]
       constructor
@@ -1256,7 +1486,10 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
         · exact Or.inr (Or.inl h65537)
         apply Or.inr; apply Or.inr
         obtain ⟨hq,hd,_⟩ := Nat.mem_primeFactors.mp hp
-        have sim : Simple n p := ⟨hq,h2,h65537,hd⟩
+        by_cases sq : p^2 ∣ n
+        · exact Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨h65537,(hS p).mpr ⟨hq,h2,sq⟩⟩)
+        apply Finset.mem_union_right
+        have sim : Simple n p := ⟨hq,h2,⟨h65537,sq⟩,hd⟩
         by_cases high : 1000000000 < p
         · exact Finset.mem_union_right _ (Finset.mem_union_right _ (memLarge b sim high))
         rcases supportBound b p sim (Nat.le_of_not_gt high) with hc|hx
@@ -1265,22 +1498,30 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
       · rintro (rfl|rfl|h)
         · exact tmem
         · exact zmem
+        rcases Finset.mem_union.mp h with he|h
+        · have h := eData p he
+          exact Nat.mem_primeFactors.mpr ⟨h.1,(dvd_pow_self p (by decide : 2 ≠ 0)).trans h.2.2,(hpos b).ne'⟩
         have h := justSimple h
         exact Nat.mem_primeFactors.mpr ⟨h.1,h.2.2.2,(hpos b).ne'⟩
-    have znew : 65537 ∉ C ∪ (X ∪ P) := fun h => (justSimple h).2.2.1 rfl
-    have tnew : 2 ∉ insert 65537 (C ∪ (X ∪ P)) := by
+    have znew : 65537 ∉ E ∪ (C ∪ (X ∪ P)) := by
       intro h
-      exact (justSimple ((Finset.mem_insert.mp h).resolve_left (by decide))).2.1 rfl
+      exact (justSimple ((Finset.mem_union.mp h).resolve_left ez)).2.2.1.1 rfl
+    have tnew : 2 ∉ insert 65537 (E ∪ (C ∪ (X ∪ P))) := by
+      intro h
+      exact (justSimple ((Finset.mem_union.mp ((Finset.mem_insert.mp h).resolve_left (by decide))).resolve_left et)).2.1 rfl
+    have dE : Disjoint E (C ∪ (X ∪ P)) :=
+      Finset.disjoint_left.mpr (fun p he hp => (justSimple hp).2.2.1.2 (eData p he).2.2)
     have eqR (F : Finset ℕ) (h : ∀ p ∈ F, Simple n p) : ∏p∈F,component n p = ratio F := by
       apply Finset.prod_congr rfl
       intro p hp
       simp [component,weight,simpleExponent b (h p hp)]
     have bal := unitBalance b
-    rw [sEq,Finset.prod_insert tnew,Finset.prod_insert znew,Finset.prod_union dC,
+    rw [sEq,Finset.prod_insert tnew,Finset.prod_insert znew,Finset.prod_union dE,Finset.prod_union dC,
       Finset.prod_union dXP,eqR C (fun _ hc => coreSimple b (List.mem_toFinset.mp hc)),
       eqR X realX,eqR P (fun _ hp => (largeData hp).1),coreRatio] at bal
-    have exactGap : component n 2*component n 65537*ratio X*ratio P = upperGap := by
-      unfold upperGap
+    let R := ∏ p ∈ E, component n p
+    have exactGap : component n 2*component n 65537*ratio X*ratio P*R = upperGap := by
+      unfold upperGap R
       linear_combination (34360432957/68719476736:ℚ)*bal
     have ratioOne (F : Finset ℕ) : 1 ≤ ratio F := by
       have mono := ratio_mono (Finset.empty_subset F)
@@ -1288,14 +1529,28 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
     have cpOne (p : ℕ) : 1 ≤ component n p := by
       unfold component
       exact le_add_of_nonneg_right (div_nonneg zero_le_one (pow_nonneg (Nat.cast_nonneg p) _))
+    have rOne : 1 ≤ R := by
+      have single := Finset.prod_le_prod_of_subset_of_one_le (f:=component n) (Finset.empty_subset E)
+        (fun p _ => zero_le_one.trans (cpOne p)) (fun p _ _ => cpOne p)
+      simpa [R] using single
+    have rb : R ≤ 1/(1-1/1000000000) := by
+      have per (p : ℕ) (hp : p ∈ E) : component n p ≤ 1+1/(p:ℚ) := by
+        have data := eData p hp
+        have pow := (data.1.pow_dvd_iff_le_factorization (hpos b).ne').mp data.2.2
+        simpa only [pow_one] using compMonotone data.1.two_le (by clear * - pow; omega : 1 ≤ n.factorization p)
+      have tot := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1.Erdos1052C18.prod_one_add_le_inv_one_sub E
+        (fun p : ℕ => 1/(p:ℚ)) (fun p _ => div_nonneg zero_le_one (Nat.cast_nonneg p)) (by change (∑p∈E,1/(p:ℚ)) < 1; exact lt_of_le_of_lt mass (by norm_num))
+      exact (Finset.prod_le_prod (fun p _ => zero_le_one.trans (cpOne p)) per).trans
+        (tot.trans (one_div_le_one_div_of_le (by norm_num : (0:ℚ)<1-1/1000000000) (sub_le_sub_left mass 1)))
     apply finiteGap b X (Finset.filter_subset _ _) realX allX
     constructor
     · by_contra! hsmall
       have ct := compMonotone (p:=2) (by decide) ha
       have cz := compMonotone (p:=65537) (by decide) hz
-      have tail : ratio P ≤ 1/(1-69/1000000000) := (le_div_iff₀ (by norm_num)).mpr (tailBound b)
-      have bad : component n 2 * component n 65537 * ratio X * ratio P ≤
-          (1+1/(2:ℚ)^48)*(1+1/(65537:ℚ)^2)*lowerGap*(1/(1-69/1000000000)) := by
+      have tail : ratio P ≤ 1/(1-735/10000000000) := (le_div_iff₀ (by norm_num)).mpr (tailBound b)
+      have bad : component n 2 * component n 65537 * ratio X * ratio P * R ≤
+          (1+1/(2:ℚ)^48)*(1+1/(65537:ℚ)^2)*lowerGap*(1/(1-735/10000000000))*(1/(1-1/1000000000)) := by
+        apply mul_le_mul _ rb (zero_le_one.trans rOne) (by norm_num [lowerGap])
         apply mul_le_mul _ tail (zero_le_one.trans (ratioOne P)) (by norm_num [lowerGap])
         apply mul_le_mul _ hsmall.le (zero_le_one.trans (ratioOne X)) (by norm_num)
         exact mul_le_mul ct cz (zero_le_one.trans (cpOne 65537)) (by norm_num)
@@ -1303,26 +1558,36 @@ theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfe
       norm_num [lowerGap,upperGap] at bad
     · have le : 1 ≤ component n 2*component n 65537*ratio P :=
         one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (cpOne 2) (cpOne 65537)) (ratioOne P)
+      have leR : 1 ≤ component n 2*component n 65537*ratio P*R := one_le_mul_of_one_le_of_one_le le rOne
       calc
         ratio X = ratio X*1 := by ring
-        _ ≤ ratio X*(component n 2*component n 65537*ratio P) :=
-          mul_le_mul_of_nonneg_left le (zero_le_one.trans (ratioOne X))
+        _ ≤ ratio X*(component n 2*component n 65537*ratio P*R) :=
+          mul_le_mul_of_nonneg_left leR (zero_le_one.trans (ratioOne X))
         _ = upperGap := by rw [←exactGap]; ring
 
-  by_contra! small
-  have hsq (q : ℕ) (hq : q.Prime) (h2 : q ≠ 2) (hne : q ≠ 65537) (d : q^2 ∣ n) : False := by
-    have hqS := (hS q).mpr ⟨hq,h2,d⟩
-    have incl : ({q,65537} : Finset ℕ) ⊆ S := by
-      simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]; exact ⟨hqS,hz⟩
-    have cnt := Finset.card_le_card incl
-    rw [Finset.card_insert_of_notMem (by simpa using hne), Finset.card_singleton] at cnt
-    omega
+  have hsq (q : ℕ) (hq : q.Prime) (h2 : q ≠ 2) (hne : q ≠ 65537) (bound : q ≤ 1000000000)
+      (d : q^2 ∣ n) : False := by
+    have hqE : q ∈ E := Finset.mem_erase.mpr ⟨hne,(hS q).mpr ⟨hq,h2,d⟩⟩
+    exact Nat.not_lt_of_ge bound (huge q hqE)
   have b : Branch n := ⟨hn,hsq,hcore,by
     intro q hq h2 qn sq le
     simpa only [core,List.mem_cons,List.not_mem_nil,or_false] using (gap q hq qn sq le).resolve_left h2⟩
   have hpower := (hS 65537).mp hz
-  exact noSingleton b (by simpa [Nat.factorization_def _ Nat.prime_two] using ha)
+  exact noSmallMass b (by simpa [Nat.factorization_def _ Nat.prime_two] using ha)
     ((hpower.1.pow_dvd_iff_le_factorization (hpos b).ne').mp hpower.2.2)
+
+
+theorem secondRepeater {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ q, q ∈ S ↔ q.Prime ∧ q ≠ 2 ∧ q^2 ∣ n) (hz : 65537 ∈ S)
+    (hcore : ∀ t ∈ ([3,5,7,19,31,223,607,3967,7933,19423] : List ℕ), t ∣ n) (ha : 48 ≤ padicValNat 2 n)
+    (gap : ∀ q : ℕ, q.Prime → q ∣ n → ¬ q^2 ∣ n → q < 49468 →
+      q=2 ∨ q=3 ∨ q=5 ∨ q=7 ∨ q=19 ∨ q=31 ∨ q=223 ∨ q=607 ∨ q=3967 ∨ q=7933 ∨ q=19423) :
+    2 ≤ S.card := by
+  have m := otherRepeatedMass hn hS hz hcore ha gap
+  by_contra! small
+  have empty : S.erase 65537 = ∅ := Finset.card_eq_zero.mp (by rw [Finset.card_erase_of_mem hz]; omega)
+  rw [empty,Finset.sum_empty] at m
+  norm_num at m
 
 end Window1052
 
@@ -1347,7 +1612,10 @@ def H1 : Prop :=
     65537 ^ 16 ∣ n → (n.factorization 65537 % 32 = 16 ∨ 128 ∣ n.factorization 65537) →
     (∀ d ∈ ([3,7,17,31,41,43] : List ℕ), ¬ d ∣ padicValNat 2 n / 16) →
     (∏ z ∈ S.erase 65537, (1 + 5 / (z : ℚ))) ≤ 5001/5000 / (1 + 5/(65537:ℚ)) →
-    2 ≤ S.card → padicValNat 2 n ≤ A
+    2 ≤ S.card → S.card ≤ 121 →
+    (1:ℚ)/1000000000 < (∑ p ∈ S.erase 65537, 1/(p:ℚ)) →
+    (∃ p ∈ S, p ≠ 65537 ∧ 40423 ≤ p ∧ p < 1000000000*(S.card-1) ∧ p < 120000000000) →
+    padicValNat 2 n ≤ A
 
 def H2 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → ¬ Squarefree (n / 2 ^ padicValNat 2 n) →
@@ -1420,9 +1688,11 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1
       intro t ht
       simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
       rcases ht with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption
-    have card := Window1052.secondRepeater hn hS hs known h48 hgap
+    have mass := Window1052.otherRepeatedMass hn hS hs known h48 hgap
+    obtain ⟨card,upper,second⟩ := Window1052.additionalPrimeBounds hs (fun p hp => ((hS p).mp hp).1) hthin
+      (fun p hp => (hadm p hp).2) hweight mass
     exact (hA hm4 hpow he (odd_part_16 hn h2 hm4 (sublist _ (by decide)))
-      (budget_without_fermat hs hthin) card).trans (le_max_left _ _)
+      (budget_without_fermat hs hthin) card upper mass second).trans (le_max_left _ _)
   by_cases hm6 : padicValNat 2 n % 128 = 64
   · obtain ⟨hbig, hmore⟩ := valuation_six hn h2 hm6 (sublist _ (by decide))
     exact (hB hm6 hbig hmore (two_repeated hS hbig hmore)
