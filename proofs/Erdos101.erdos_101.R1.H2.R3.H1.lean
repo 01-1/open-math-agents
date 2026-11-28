@@ -255,3 +255,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R3.H1 := by
     _ ≤ ∑ L ∈ M, (S.filter (fun p => p ∈ L)).card := Finset.card_biUnion_le
     _ ≤ M.card • 4 := Finset.sum_le_card_nsmul _ _ _ hfour
     _ ≤ 4 * d := by rw [smul_eq_mul]; omega
+-- Re-run after the statement or reduction merged upstream.
