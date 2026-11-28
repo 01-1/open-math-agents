@@ -26598,6 +26598,47 @@
     "https://oeis.org/A203533"
    ],
    "reason": "The disproof exploits an index off-by-one. The comment says each term is divisible by 'the corresponding superfactorial, A000178(n); as in A203533', and A203533 defines a(n) = A203530(n)/A000178(n-1), i.e. the intended divisor is sf(n-1) (A000178 has offset 0, A203530 offset 1). The Lean refutation (288 does not divide 5569200 at n=4) uses sf(n) and leaves the intended conjecture untouched."
+  },
+  "arxiv-2610.07102": {
+   "date": "2026-11-28",
+   "pr": 25516,
+   "evidence": [
+    "https://arxiv.org/abs/2610.07102"
+   ],
+   "reason": "Problem 1.2 of the paper is open-ended: 'For which odd integers n does T_n admit a cyclic Hamilton cycle decomposition?'. The authors never conjecture 'all odd n'; they prove primes and pq with 7<=p<q, and say all other composite orders remain open. The formal statement is a self-chosen yes/no reading ('every odd n>=3'), and the disproof only shows T_9 has none (a short pigeonhole/stabilizer argument that in fact rules out every p^2). That is a correct and nice partial result, but it does not answer Problem 1.2, e.g. 15, 21, 25... remain."
+  },
+  "mo-442224": {
+   "date": "2026-11-28",
+   "pr": 30768,
+   "evidence": [
+    "https://mathoverflow.net/questions/442224"
+   ],
+   "reason": "The MO post asks for (1) a 'direct proof' of Polya's inequality from AMM Problem 230 (1957), and (2) 'some generalisations'. The first conjunct of main is Polya's inequality itself, a known theorem whose proof is in the cited book. The second conjunct is a generalization chosen by the formalizer, a self-chosen answer to an open-ended request. Neither is an open problem, and 'find a direct proof' is not formalized. No answers on MO."
+  },
+  "oeis-a274139": {
+   "date": "2026-11-28",
+   "pr": 30723,
+   "evidence": [
+    "https://oeis.org/A274139",
+    "https://oeis.org/A082392"
+   ],
+   "reason": "The disproof exploits an off-by-one in the printed formula 'a(n) = 2*A082392(n)^2'. A082392 has offset 0 (1,1,2,1,4,2,8,1,16,...) and A274139 offset 1 (2,2,8,2,32,8,...), so the intended identity is a(n) = 2*A082392(n-1)^2. It matches term by term and is trivially true, since A082392(n-1) = 2^((oddpart(n)-1)/2). The site 'disproof' at n=2 only refutes the literal index alignment."
+  },
+  "oeis-a127925": {
+   "date": "2026-11-28",
+   "pr": 30727,
+   "evidence": [
+    "https://oeis.org/A127925"
+   ],
+   "reason": "The disproof uses the degenerate case q=2. The formal IsTerm makes 2 a term vacuously (pi(2)=1, so there is no i), but the entry's data (3,7,19,23,...) excludes 2, and Ordowski's own equivalent form (2pi(k) > pi(k-m)+pi(k+m) for every 0<m<k) also excludes 2, since m=1 gives equality. So for the actual sequence the conjecture is consistent at q=2, and the refutation is an empty-range loophole, not a counterexample to Ordowski's conjecture."
+  },
+  "oeis-a085928": {
+   "date": "2026-11-28",
+   "pr": 20305,
+   "evidence": [
+    "https://oeis.org/A085928"
+   ],
+   "reason": "The comment conjectures 'finitely many nonzero terms', explaining that this 'would happen when the concatenation of two successive terms becomes a palindrome and the next term is 0', i.e. that the sequence eventually hits 0 and terminates. The disproof only uses the literal wording: after (x, 0) the concatenation is 10x, whose reversal is smaller, so a 0 is always followed by a nonzero term, and 'all but finitely many terms are 0' is trivially impossible. Whether a 0 (a palindromic concatenation) ever occurs, the intended question, is untouched."
   }
  },
  "known": {
@@ -50517,6 +50558,207 @@
     "https://oeis.org/A363482"
    ],
    "reason": "Bouras's conjecture (except 49, every term is 1 or a prime) was publicly proved in trureturing issue #18620 (2026-10-18), with a full written argument and compiled Lean conventions: |D| = n^2+3n-5 < (n+2)^2, so at most one prime factor above n survives, and n=6 gives 49. The site proof (merged 2026-11-28) uses the same size argument. Statement faithful."
+  },
+  "oeis-a023864": {
+   "date": "2026-11-28",
+   "pr": 30850,
+   "evidence": [
+    "https://oeis.org/A023864",
+    "https://oeis.org/A024857"
+   ],
+   "reason": "Statement faithfully encodes Voznyy's conjectured g.f. (numerator and denominator signs match). But A023864 says it is 'essentially the same as A024857 with different indexing', and A024857 states the same g.f. (without the leading x, for its shifted offset) as an unconditional formula (G.f. (-1-x^5-2x^2-x)/((x^2+x-1)(x^4+x^2-1)^2), with a linear recurrence index entry). The result is thus already stated in a sister entry; the proof is also a routine Fibonacci-sum telescoping."
+  },
+  "mo-200356": {
+   "date": "2026-11-28",
+   "pr": 30824,
+   "evidence": [
+    "https://mathoverflow.net/questions/200356",
+    "https://mathoverflow.net/a/239136"
+   ],
+   "reason": "The formal statement (d_TV(P^n,Q^n) is a function of k, n, d_TV(P,Q)) is a self-chosen reading of an open-ended question, and its negation is exactly what the only MO answer (Aryeh Kontorovich, 2016) already states with an explicit counterexample (P=(0,1), Q=(0.1,0.9), P'=(0.2,0.8); 0.38 vs 0.34). The Lean disproof is just another two-point counterexample; the statement header even says it follows Kontorovich's answer."
+  },
+  "oeis-a231103": {
+   "date": "2026-11-28",
+   "pr": 30738,
+   "evidence": [
+    "https://oeis.org/A231103",
+    "https://isitsolved.com/journal/df182c39e7cd"
+   ],
+   "reason": "isitsolved iis:2611.00233 ('86 array-counting sequences: all of Colin Barker's g.f. conjectures ...'), submitted 2026-11-28 04:57 UTC, lists A231103 with Barker's g.f. and Hardin's recurrence 'proved', using the same horizontal/antidiagonal adjacency reading. The site proof was merged at 16:32 UTC the same day. The closed forms follow immediately from the g.f."
+  },
+  "oeis-a301432": {
+   "date": "2026-11-28",
+   "pr": 30809,
+   "evidence": [
+    "https://oeis.org/A301432",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/ArithSums/HannaA301432Divisibility.lean"
+   ],
+   "reason": "trureturing (branch dev) has D5/S3/ArithSums/HannaA301432Divisibility.lean, last changed 2026-11-05. Its theorem `result` proves exactly the claim that for every n>=1 the real series sum 3^k C(k^2,n)/4^(k+1) equals 21q for an integer q. Problems/h301432-divisibility.md marks it Proved (issue #21834). That predates the site merge of 2026-11-28."
+  },
+  "oeis-a111942": {
+   "date": "2026-11-28",
+   "pr": 30789,
+   "evidence": [
+    "https://oeis.org/A111942",
+    "https://isitsolved.com/journal/b382529bbe9f"
+   ],
+   "reason": "isitsolved iis:2611.00228 (submitted 2026-11-28 04:10 UTC) settles A111942's Mathar recurrence as 'true as stated (n>2)', via the e.g.f. with arccos treated as a transcendental symbol. The site proof merged at 16:31 UTC. Moreover, with the entry's factorial closed form taken as the definition, the recurrence is a two-line parity-case check, so it is trivial as well."
+  },
+  "oeis-a159771": {
+   "date": "2026-11-28",
+   "pr": 19701,
+   "evidence": [
+    "https://oeis.org/A159771",
+    "https://isitsolved.com/journal/376c7d060532"
+   ],
+   "reason": "isitsolved iis:2611.00219 (submitted 2026-11-28 03:18 UTC) decides Mathar's recurrence for A159771 from Hanna's explicit algebraic g.f.: 'true for n>4; false at n=4', exactly the site's n>=5 statement. The site proof merged at 16:31 UTC the same day."
+  },
+  "mo-385160": {
+   "date": "2026-11-28",
+   "pr": 30787,
+   "evidence": [
+    "https://mathoverflow.net/questions/385160",
+    "https://mathoverflow.net/a/453929",
+    "https://mathoverflow.net/a/409860"
+   ],
+   "reason": "The question asks under which condition such a matrix exists; the formal statement is itself a chosen answer, namely majorization (equal sums and prefix-sum inequalities, Hardy-Littlewood-Polya) iff a doubly stochastic M with stochastically ordered rows and My=x exists, for any strictly increasing y. Toni Mhax's MO answer (2023) already states exactly this positive answer, with a proof sketch: products preserve the ordering condition, then reduce by majorization chains to T-transforms and build an explicit matrix. Chris Ramsey's answer gives the HLP half. So the result is in the source; the Lean proof (compactness plus a T-transform argument) formalizes it."
+  },
+  "oeis-a089001": {
+   "date": "2026-11-28",
+   "pr": 20182,
+   "evidence": [
+    "https://oeis.org/A089001",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Sorry/Enumerative/A089001PrimeNotExist.lean"
+   ],
+   "reason": "Israel's Mar 2026 conjecture (2k^2+1 prime iff k is not d+t/d with t>0 triangular, d|t). thatnealpatel/proofs already contains Proofs/Sorry/Enumerative/A089001PrimeNotExist.lean, whose theorem israel_conjecture proves both directions with no sorry (Israel's factorization, plus Thue's lemma for u^2+2v^2 / 2 being idoneal). That file was in our tree snapshot of 2026-11-28 13:47 UTC, before the 16:31 site merge, and its header says it was retrieved 2026-10-21. Both formalizations make the same, necessary choice t>0."
+  },
+  "oeis-a288467": {
+   "date": "2026-11-28",
+   "pr": 30765,
+   "evidence": [
+    "https://oeis.org/A288467",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "reason": "Covered by name in A. Ashburn, 'Iterated string replacements from 00 ...', Zenodo 23407380 (2026-10-16). Its Table 2 lists A288467 (map M28: 00->0101, 1->010, limiting word A288466, letter 0, m=1.5651977, -1 < m - a(n)/n < 1) as 'true', proved via token morphism, Dumont-Thomas decomposition and interval arithmetic. This is the same limit (root of 2x^3-4x^2+2x-1) and bound as the site statement, which also uses the odd-iterate limit, as Ashburn does."
+  },
+  "oeis-a141170": {
+   "date": "2026-11-28",
+   "pr": 30755,
+   "evidence": [
+    "https://oeis.org/A141170",
+    "https://oeis.org/A002476",
+    "https://oeis.org/A033203"
+   ],
+   "reason": "Seidov's conjecture follows directly from classical results. Primes x^2+2y^2 are p=2 or p=1,3 mod 8 (Fermat/Euler); x^2+3y^2 are p=3 or p=1 mod 3; and x^2+4xy-2y^2 ~ u^2-6v^2 represents exactly p=3 and p=1,19 mod 24, as the entry's own comment (Alcover 2016) records (genus theory, discriminant 24). Intersecting the congruences gives the claim. The Lean proof re-derives these via Thue's lemma; it is correct but formalizes classical knowledge."
+  },
+  "oeis-a339669": {
+   "date": "2026-11-28",
+   "pr": 30758,
+   "evidence": [
+    "https://oeis.org/A339669",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a339669-odd-lucas-square-fibonacci-divisors.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Arith/Primes/LucasSquareClassification.lean"
+   ],
+   "reason": "trureturing (dev; problem file dated 2026-09-14) settles both Lagneau conjectures with a full written proof: F(3n) = F(n)(L_n^2+1) for odd n, gcd(F_n, L_n^2+1)=1, strong divisibility, and parity, giving the divisor set {1} if 3|n and {1,2} otherwise. It also reports a sorry-free compiled Lean module (OddLucasSquareFibonacciDivisors / LucasSquareClassification). Its distinct-divisor-values reading matches the site's Set.ncard. This predates the 2026-11-28 site merge."
+  },
+  "oeis-a322598": {
+   "date": "2026-11-28",
+   "pr": 30749,
+   "evidence": [
+    "https://oeis.org/A322598"
+   ],
+   "reason": "The entry itself settles it. Robert Israel (Dec 19 2018) gives the six quasi-polynomial forms a(6m+r) and notes 'These imply the conjectured G.f. and recursion'. The site statement defines a(n) by the floor formula and proves Barker's g.f. and recurrence by a six-case residue check; this is the same trivial argument."
+  },
+  "mo-437602": {
+   "date": "2026-11-28",
+   "pr": 30736,
+   "evidence": [
+    "https://mathoverflow.net/questions/437602",
+    "https://mathoverflow.net/a/437629",
+    "https://mathoverflow.net/a/437785"
+   ],
+   "reason": "The MO question (extend the Ky Fan-type partial-sum inequality to p>=1) was answered on MO itself. The OP's update (answer 437629) gives exactly the pointwise bound sigma_j(M1^T A M2) <= ||M1|| ||M2|| sigma_j(A) = sigma_j(A), and Toni Mhax gives the unitarily-invariant-norm proof. The first conjunct of main is this classical singular-value inequality (Horn-Johnson). The second, for all p>=0, follows immediately from the pointwise bound. Nothing new."
+  },
+  "oeis-a296516": {
+   "date": "2026-11-28",
+   "pr": 30725,
+   "evidence": [
+    "https://oeis.org/A296516"
+   ],
+   "reason": "The site statement takes Rousseau's closed form a(n) = (F(2n+1)+F(n+2)-n^2+n-2)/2 as the definition and proves Barker's g.f. and order-7 recurrence from it. The entry records that Zabolotskii proved this closed form (Jul 19 2026, link 'Unions and Minkowski sums'), and passing from the closed form to the g.f./recurrence is immediate (the characteristic roots are visible). So the conjecture is already settled in the source, and the formal content is a routine annihilator check."
+  },
+  "mo-378228": {
+   "date": "2026-11-28",
+   "pr": 30721,
+   "evidence": [
+    "https://mathoverflow.net/questions/378228",
+    "https://mathoverflow.net/a/391959"
+   ],
+   "reason": "The question (is min ||x||^2 over the convex hull of rational points rational?) was answered yes by Fedor Petrov on MO. He shows the minimizer x0 is rational: the active vertices lie on the supporting hyperplane orthogonal to x0, and their affine independence gives a rational linear system. The site statement generalizes to a rational target q and adds the Pythagorean variational inequality, both immediate from the same argument; the header itself says it uses Petrov's observation."
+  },
+  "mo-360301": {
+   "date": "2026-11-28",
+   "pr": 30679,
+   "evidence": [
+    "https://mathoverflow.net/questions/360301",
+    "https://mathoverflow.net/a/360307",
+    "https://mathoverflow.net/a/360373"
+   ],
+   "reason": "The MO question (does a metric, i.e. nonexpansive, selector exist on bounded regular open subsets of R?) was answered negatively on MO. Ethan Dlugie removes a small closed interval around s(G) from G=(-1,1), giving a two-interval H. Ville Salo proves that no uniformly continuous choice function exists on any space containing an arc, via a sliding-intervals argument. The site statement is a self-chosen strengthening/variant (no continuous and no C-Lipschitz selector even on unions of <=2 intervals) proved by the same 'moving gap' idea; the header credits both answers."
+  },
+  "mo-364097": {
+   "date": "2026-11-28",
+   "pr": 30699,
+   "evidence": [
+    "https://mathoverflow.net/questions/364097"
+   ],
+   "reason": "The question is open-ended ('are there sufficient conditions...?'), and the formal statement is a self-chosen package of facts already in the MO comments. Pierre PC gives upper semicontinuity and the set of attainable volumes [0, lambda(K)] near K; Ville Salo notes that density of finite sets forces lambda(K)=0 for continuity. The comments also say the parallel math.SE answers are 'rather detailed already'. The proof header says it is adapted from @connoranderson's earlier complete proof (pinned commit, statement #27108) and also read #30699."
+  },
+  "opg-antichains-in-the-cycle-continuous-order": {
+   "date": "2026-11-28",
+   "pr": 30713,
+   "evidence": [
+    "https://www.openproblemgarden.org/op/antichains_in_the_cycle_continuous_order",
+    "https://arxiv.org/abs/1212.6909"
+   ],
+   "reason": "DeVos's OPG question (is there an infinite set of graphs with no cycle-continuous mapping between any two?) was answered affirmatively by R. Samal, 'Cycle-continuous mappings - order structure', arXiv:1212.6909, J. Graph Theory (2017). The abstract says: 'Answering a question of DeVos, Nesetril, and Raspaud, we prove that there exists an infinite set of graphs with no cycle-continuous mapping between them.' The site statement (finite multigraphs with at least one edge) is the same existence claim; OPG's status page is simply stale."
+  },
+  "oeis-a366063": {
+   "date": "2026-11-28",
+   "pr": 30666,
+   "evidence": [
+    "https://oeis.org/A366063",
+    "https://oeis.org/A237978",
+    "https://oeis.org/A237685"
+   ],
+   "reason": "Site twin. Kimberling's conjecture (2^d is the least n with a partition of depth d) is repeated verbatim in A237685, A237750, A237978 and A366063, and the formal statement here is identical to oeis-a237978. That one was merged at 2026-11-28 10:56 UTC (PR #22817, same author @agchua, same doubling argument) and is already confirmed in open_review.json; this merge was at 16:27 UTC."
+  },
+  "oeis-a237750": {
+   "date": "2026-11-28",
+   "pr": 30662,
+   "evidence": [
+    "https://oeis.org/A237750",
+    "https://oeis.org/A237978"
+   ],
+   "reason": "Site twin of oeis-a237978 (merged 2026-11-28 10:56 UTC, PR #22817, confirmed in open_review.json): the same Kimberling depth conjecture, an identical formal statement, and the same doubling argument. The proof header says it reuses @agchua's proof from PR #30662 (oeis-a366063). Merged at 16:27 UTC."
+  },
+  "oeis-a162311": {
+   "date": "2026-11-28",
+   "pr": 30660,
+   "evidence": [
+    "https://oeis.org/A162311",
+    "https://arxiv.org/abs/1401.3727",
+    "https://github.com/joaquimmj/oeis-conjectures"
+   ],
+   "reason": "Shevelev's alternation conjecture (for odd k, consecutive n with t(n)=t(n+k) alternate between evil and odious) is Theorem 3.1 of J.-P. Allouche, arXiv:1401.3727 (JTNB). The joaquimmj/oeis-conjectures README also lists A161580 (A161579, A161817, A162311) as proved by Walnut. Site twins with the identical statement: oeis-a161579 (11:41 UTC) and oeis-a161817 are already 'known' in open_review.json, and oeis-a161580 merged 15:57 UTC, all before this 16:27 merge."
+  },
+  "oeis-a005165": {
+   "date": "2026-11-28",
+   "pr": 17661,
+   "evidence": [
+    "https://oeis.org/A005165"
+   ],
+   "reason": "McGarvey's 2004 conjecture (for n>2 the smallest prime factor of a(n) exceeds n) is already rebutted in the entry itself. Paul Jobling's comment cites Zivkovic, Math. Comp. 68 (1999) 403-409: 3612703 divides a(n) for all n >= 3612702, so n=3612703 is a counterexample. The Lean disproof certifies exactly this modulus-3612703 residue computation."
   }
  },
  "reviewed": "2026-11-28"
