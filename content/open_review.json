@@ -20217,6 +20217,218 @@
     "https://oeis.org/A193231"
    ],
    "note": "Faithful: the blue code via a(2n)=a(n) XOR 2a(n), a(2n+1)=a(n) XOR (2a(n)+1), f = 2^floor(log2 n), and g as in the question (checked against the asker's PARI code); both identities for n>1. The question has no answers, and A193231 lists XOR-linearity but not these recurrences. Routine from XOR-linearity of the blue code. Second review: Kurkov's two recursions for the blue code are proved. Faithful; routine."
+  },
+  "oeis-a382122": {
+   "date": "2026-11-28",
+   "pr": 35041,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A382122",
+    "https://oeis.org/A000108",
+    "https://oeis.org/A382122"
+   ],
+   "note": "The statement quantifies over every A with A(0)=1 satisfying formula (2). This is the right choice: the absolute values allow two sign choices at each step, but both give the same parity, so the claim is robust and not vacuous. Modulo 2 the absolute values disappear, so A = 1/C = 1 - xC mod 2, and Catalan parity (c(m) odd iff m = 2^k - 1) gives a(n) odd iff n = 2^k. Correct; short. Second review: Faithful. The parity follows from a mod-2 power-series computation, since absolute values vanish mod 2. Routine."
+  },
+  "oeis-a249986": {
+   "date": "2026-11-28",
+   "pr": 35000,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A249986",
+    "https://oeis.org/A249982",
+    "https://oeis.org/A249986",
+    "https://oeis.org/A249982"
+   ],
+   "note": "Faithful: it counts length-7 arrays over 0..2n with total adjacent variation 6n, and the header's brute force matches 466, 7138, 43068. Barker's degree-6 g.f. and order-7 recurrence (n > 7) follow from a polynomial count. I found no proof in the parent A249982 (live text from Nov 2024) or in the Lean id lists. Routine Hardin-row count. Second review: A faithful polynomial count with nothing prior. Routine."
+  },
+  "oeis-a250271": {
+   "date": "2026-11-28",
+   "pr": 34993,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A250271",
+    "https://oeis.org/A250277",
+    "https://oeis.org/A250271",
+    "https://oeis.org/A250277"
+   ],
+   "note": "Faithful: it counts 0..2 arrays of length n+1 for which some ±1 signing of the squared adjacent differences sums to 0, and the header's brute force matches the first 8 terms. Barker's g.f. and the closed form 5*3^(n-1) - (2^n-2)n for n > 1 are proved; Hardin's order-5 recurrence follows from the g.f. I found no proof in the parent A250277 or elsewhere. Routine. Second review: Faithful and true. Nothing prior. Routine."
+  },
+  "oeis-a208600": {
+   "date": "2026-11-28",
+   "pr": 29970,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A208600",
+    "https://oeis.org/A208597",
+    "https://oeis.org/A208600",
+    "https://oeis.org/A208597"
+   ],
+   "note": "Statement is faithful (rotation classes of sum-zero labelings Fin 6 -> -n..n, offset 1, g.f. with zero constant term, recurrence n>6). Burnside gives a degree-5 polynomial in n, so Barker's g.f. over (1-x)^6 follows; the parent A208597 has Howroyd's Burnside formula T(n,k)=Sum_{d|n} phi(n/d)A201552(d,k)/n but no one had stated the row-6 polynomial/g.f. as proved. Routine. Second review: A faithful Burnside-type quasi-polynomial count. Nothing prior. Routine."
+  },
+  "oeis-a370691": {
+   "date": "2026-11-28",
+   "pr": 29693,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A370691",
+    "https://oeis.org/A128507",
+    "https://oeis.org/A128507/b128507.txt",
+    "https://oeis.org/A370691",
+    "https://oeis.org/A128507"
+   ],
+   "note": "Disproof of Scheuerle's 'Conjectured: T(n,2)=A128507(n)'. The literal offset fails at n=1 only because of an index slip, but the statement takes the disjunction with the shifted reading T(n+1,2)=A128507(n), and that also fails from n=57 on (23^3 cancels in the signed sum 1+1/27-1/125 = 0 mod 23 but not in the unsigned one); I recomputed both denominators exactly and they first differ at n=57. Not merely a range exploit; finite computation, routine. Second review: A valid disproof under both readings of the offset. The intended shifted identity first fails at n=57, beyond the listed terms. Routine finite check."
+  },
+  "oeis-a233020": {
+   "date": "2026-11-28",
+   "pr": 14842,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A233020",
+    "https://isitsolved.com/journal/df182c39e7cd",
+    "https://oeis.org/A233020",
+    "https://isitsolved.com/journal/df182c39e7cd"
+   ],
+   "note": "Faithful (n X 2 arrays over 0..3, king adjacency, x(0,0)=0, offset 1; recurrence n>=3, g.f., closed form and 3*A015535). Transfer-matrix proof on row types. isitsolved iis:2611.00233 (which covers A233020) was filed 2026-11-28 04:57 UTC, after the site proof commit 2026-11-27 22:16 UTC, so the site is first. Routine. Second review: Faithful and true. The only other proof (iis 2611.00233) was filed after the site proof. Routine."
+  },
+  "oeis-a338276": {
+   "date": "2026-11-28",
+   "pr": 29962,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A338276",
+    "https://oeis.org/A334016",
+    "https://oeis.org/A338276",
+    "https://oeis.org/A334016"
+   ],
+   "note": "Faithful: queenPaths reproduces A334016's recurrence (moves right, up-right, up-left; the three sums are the entry's formula), oddCount counts rows with odd entry in column k, and the claim is Kagey's a(2^n-1)=2^n for n>0. Proof is a generating-function argument over ZMod 2. No proof found in the entry, its companion A334001/A279212, Blanco Gomez, Palomar, isitsolved or the GitHub libraries checked (GitHub code search returned 429, not retried). Second review: Faithful and true. The proof works with the column generating polynomials mod 2; it is a genuine structural argument. Nothing prior found."
+  },
+  "oeis-a289260": {
+   "date": "2026-11-28",
+   "pr": 29942,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A289260",
+    "https://oeis.org/A289260",
+    "https://oeis.org/A078140"
+   ],
+   "note": "Faithful (coefficients of 1/Sum_k (-1)^k floor(8(k+1)/5) x^k over Z; Kimberling's strictly-increasing conjecture). The quasi-linear floor series gives the rational g.f. (1+x)^2(1-x+x^2-x^3+x^4)/((1-x)(1-x-2x^3)) that Barker listed in 2017, and the first differences satisfy d(n)=d(n-1)+2d(n-3) with positive start, so the claim is short once the g.f. is proved (the site proves the g.f. too). No earlier proof found (Ashburn/joaquimmj cover other Kimberling families). Routine. Second review: Faithful. It follows from the rational g.f.: the differences have g.f. N(x)/(1-x-2x^3) with positive coefficients. Routine."
+  },
+  "oeis-a100311": {
+   "date": "2026-11-28",
+   "pr": 29940,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A100311",
+    "https://oeis.org/A100311",
+    "https://oeis.org/A001317",
+    "https://oeis.org/A038183"
+   ],
+   "note": "Faithful (a(n)=Sum binom(n,k) mod 2 * 8^k, offset 0; Ratushnyak's a(n+1)=(8a(n)) XOR a(n)). It follows at once from Pascal's rule mod 2, since the base-8 digits are 0/1 so XOR is digitwise addition mod 2 (the classical Sierpinski/Rule 60 argument for A001317). No proof written in the entry; routine and nearly trivial. Second review: Faithful. It is an immediate analogue of known XOR formulas for the mod-2 binomial transforms of 2^n and 4^n. Routine (near-trivial)."
+  },
+  "oeis-a187156": {
+   "date": "2026-11-28",
+   "pr": 29892,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A187156",
+    "https://oeis.org/A187155",
+    "https://oeis.org/A187156",
+    "https://oeis.org/A187155"
+   ],
+   "note": "Faithful (directed paths of 3 distinct squares joined by one-step diagonal moves on an n X n board; data 0,0,20,64,132,224). The proof counts translates of the coordinate patterns, giving 12n^2-40n+32 for n>1, hence Barker's recurrence and g.f. The parent table A187155 has only the empirical row formulas. Routine. Second review: Faithful and elementary. Routine."
+  },
+  "oeis-a363152": {
+   "date": "2026-11-28",
+   "pr": 25387,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A363152",
+    "https://oeis.org/A363151",
+    "https://oeis.org/A363152",
+    "https://oeis.org/A363151"
+   ],
+   "note": "Faithful (denominator of Sum_{j<=2n} B'_j B'_{2n-j} with B_1=+1/2; Luschny's cubefree conjecture). Proof via von Staudt-Clausen: the product P of primes below 2n+2 clears every B'_j, so a(n) | P^2 with P squarefree. The companion A363151 (whose even terms are this sequence) was proved on the site later (09:33 UTC vs 01:49 UTC for this one); no external proof found. Routine. Second review: Faithful. A short von Staudt-Clausen argument. Routine. (Note: the later site solve of A363151 subsumes this one, not the other way round.)"
+  },
+  "oeis-a270917": {
+   "date": "2026-11-28",
+   "pr": 17085,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A270917",
+    "https://oeis.org/A252782",
+    "https://oeis.org/A270917",
+    "https://oeis.org/A252782"
+   ],
+   "note": "Disproof of Kotesovec's lim a(n)^(1/n^2) = exp(exp(-1)). The statement's coefficient formula (multiplicity vectors, binom(k^n, m_k)) is exactly [x^n] Prod(1+x^k)^(k^n). The proof bounds binom(k^n,m)<=k^(nm) and uses that log(k)/k over integers is maximal at k=3, giving limsup <= 3^(1/3) = 1.44225 < e^(1/e) = 1.44467. Elementary but a genuine refutation. The same conjecture in A252782 is not on the site as proved; no prior refutation found. Second review: A correct disproof: the true growth is at most 3^(1/3) because parts are integers, and the proof bounds the limsup by 3^(1/3) < e^(1/e). The sister conjecture A252782 is presumably false for the same reason, a follow-up worth noting. Not routine."
+  },
+  "mo-258852": {
+   "date": "2026-11-28",
+   "pr": 29875,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/258852",
+    "https://homes.cerias.purdue.edu/~ssw/cun/pmain1126.txt",
+    "https://mathoverflow.net/questions/258852",
+    "https://homes.cerias.purdue.edu/~ssw/cun/pmain1126.txt"
+   ],
+   "note": "Faithful (term(k)=2^(4k+2)+1; if term n | term m and the largest prime of term m divides term n, must they be equal?). The site gives a counterexample n=53, m=160 (exponents 214 and 642 = 3*214), with Cunningham-table factors and primality certificates checked in Lean. The comments' counterexamples ((17,51) and (58,174)) are for the variants 2^n+1 and 2^(2n)+1, not the 4k+2 form asked. Routine search plus certificate. Second review: A genuine counterexample to the question as posed, distinct from the comment counterexamples to the weaker variants. Routine finite certificate."
+  },
+  "oeis-a377729": {
+   "date": "2026-11-28",
+   "pr": 29866,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A377729",
+    "https://oeis.org/A377729"
+   ],
+   "note": "Faithful (P(n,k)=(n-2)k(k-1)/2+k; least m with exactly 2 sets of n distinct nonzero n-gonal numbers summing to m; Corneth's closed form for n>=5 and the g.f. with a(3)=19, a(4)=90). Corneth's comment proves only the upper bound (an explicit pair of equal sums). The site proves minimality and that the multiplicity is exactly 2, then derives the g.f. No earlier proof found. Second review: Faithful, and the matching lower bound (minimality) is new. Not routine."
+  },
+  "oeis-a252178": {
+   "date": "2026-11-28",
+   "pr": 29863,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A252178",
+    "https://oeis.org/A252177",
+    "https://oeis.org/A252178",
+    "https://oeis.org/A252177"
+   ],
+   "note": "Faithful (length-4 arrays over 0..n with s*spread(x0,x1,x2)+t*spread(x1,x2,x3)=0 for some signs, i.e. equal spreads of the two adjacent triples; offset 1; Barker's g.f. and recurrence n>5). Proved by an exact count giving the quartic. The parent A252177 has only empirical rows; isitsolved/iis_amap has no entry. Routine. Second review: Faithful and elementary. Routine."
+  },
+  "oeis-a289398": {
+   "date": "2026-11-28",
+   "pr": 29839,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A289398",
+    "https://oeis.org/A042999",
+    "https://oeis.org/A289398",
+    "https://oeis.org/A042999"
+   ],
+   "note": "Faithful (least m>n with (n^2+m^2)/2 a square; Israel's conjecture a(n)=7n iff all prime factors of n are 2 or ==3,5 mod 8). Israel's comment proves the 'if' direction. The site also proves the converse: a prime p == +-1 mod 8 dividing n yields a smaller solution, through representations by the form 2k^2 - m^2. No earlier proof found in the entry, its cross-references (A306236, A075892) or the proof collections. Second review: Faithful. The new direction uses Thue's lemma to write q = 2y^2-x^2 for q = +-1 mod 8 and build a smaller witness. A short number-theory argument, not purely mechanical."
+  },
+  "oeis-a229338": {
+   "date": "2026-11-28",
+   "pr": 29836,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A229338",
+    "https://oeis.org/A229338",
+    "https://oeis.org/A007955"
+   ],
+   "note": "Faithful (product over all subsets of divisors of the subset product, empty product 1; n^(tau 2^(tau-2)), with truncated subtraction harmless at n=1). Proof by double counting: each divisor lies in 2^(tau-1) subsets and the product of the divisors is n^(tau/2). An easy exercise but not definitional. No proof in the entry or its siblings A229335-A229337. Routine. Second review: Faithful, and a two-line consequence of the classical product-of-divisors formula. Routine (trivial); low announcement value."
+  },
+  "oeis-a110707": {
+   "date": "2026-11-28",
+   "pr": 35409,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A110707",
+    "https://oeis.org/A000172",
+    "https://oeis.org/A110707",
+    "https://oeis.org/A000172"
+   ],
+   "note": "Mathar's 3rd-order recurrence is proved for a(n)=2*Franel(n-1)+2*Franel(n). That is van Hoeij's 2010 formula, stated in the entry with no conjecture tag, and the statement uses it as the definition. Given the formula, the recurrence follows from the classical Franel recurrence by a creative-telescoping certificate. I found no earlier proof of this recurrence. Routine; it is only as good as van Hoeij's formula. Second review: Faithful. It is a holonomic consequence of the Franel recurrence (WZ certificate). Routine."
   }
  },
  "flagged": {
@@ -46162,6 +46374,23 @@
     "https://oeis.org/A373308"
    ],
    "reason": "Second review: Same mathematical statement as the zero-set half of the site's earlier A373308 solve, rephrased via A001196=3*A000695. Correct, but a near-duplicate."
+  },
+  "oeis-a375179": {
+   "date": "2026-11-28",
+   "evidence": [
+    "https://oeis.org/A375179",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaOeisSupercongruenceQueue.md",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/A375179A375180SignedOddPowerTowers.md"
+   ],
+   "reason": "Second review: Nearly all of the statement was publicly proved (informally) more than a month before the site proof. The only residual is part 2 for p=5. Treat it as known; the new parts are the p=5 tower case and the formal verification."
+  },
+  "oeis-a395546": {
+   "date": "2026-11-28",
+   "evidence": [
+    "https://oeis.org/A395546",
+    "https://oeis.org/A396491"
+   ],
+   "reason": "Second review: The disproof is correct, but the conjectured formula is already refuted by the computed terms of the sister entry A396491, which the formula itself references. It is a stale formula, not an open problem: settled in a sister entry."
   }
  },
  "reviewed": "2026-11-28"
