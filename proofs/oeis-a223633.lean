@@ -766,9 +766,6 @@ theorem rec_poly (x : ℕ → ℤ) (D J n0 : ℕ) (cc : ℕ → ℤ) (Pz : ℤ �
     linarith
 
 end TMLib
-  linarith
-
-end TMLib
 
 
 /-! Our own formulation (Fin-function arrays, no-valley conditions) and its proof. -/
@@ -1190,7 +1187,7 @@ theorem sol_iff : IsSolution (List.ofFn x) ↔
       OMAOurA223633.AntidiagonalsUnimodal x) := by
   unfold IsSolution
   rw [rows_iff, colsU_iff, ← anti_iff]
-  tauto
+  try tauto
 
 end arr
 
