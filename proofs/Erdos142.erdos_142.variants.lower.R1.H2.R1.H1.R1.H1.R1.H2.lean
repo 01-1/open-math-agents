@@ -1,8 +1,7 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R1
 import Mathlib
 
-/-! The four-term generalized von Neumann proof follows @Mapika's PR 37531.
-Each Cauchy–Schwarz stage and the final estimate use the same intermediate sums. -/
+-- Builds on Mapika’s three Cauchy–Schwarz steps in the merged proof (PR #37531).
 
 namespace E142W
 
@@ -68,17 +67,18 @@ lemma abs_mul_le_one' {u v : ℝ} (hu : |u| ≤ 1) (hv : |v| ≤ 1) : |u * v| �
   rw [abs_mul]
   exact mul_le_one₀ hu (abs_nonneg _) hv
 
-def Cube (f : ZMod p → ℝ) (y a b c : ZMod p) : ℝ :=
-  f y * f (y + a) * f (y + b) * f (y + a + b) *
-    f (y + c) * f (y + a + c) * f (y + b + c) * f (y + a + b + c)
+def deriv (f : ZMod p → ℝ) (h y : ZMod p) : ℝ := f y * f (y + h)
 
-lemma cube_alt (f : ZMod p → ℝ) (y a b c : ZMod p) : Cube f y a b c =
-    f y * f (y + a) * f (y + b) * f (y + b + a) *
-      (f (y + c) * f (y + c + a) * f (y + c + b) * f (y + c + b + a)) := by
-  unfold Cube
-  rw [show y + c + b + a = y + a + b + c by ring, show y + b + a = y + a + b by ring,
-    show y + c + a = y + a + c by ring, show y + c + b = y + b + c by ring]
-  ring
+def Cube (f : ZMod p → ℝ) (y a b c : ZMod p) : ℝ :=
+  deriv (deriv (deriv f a) b) c y
+
+lemma deriv_bound {f : ZMod p → ℝ} (hf : ∀ y, |f y| ≤ 1) (h y : ZMod p) :
+    |deriv f h y| ≤ 1 := abs_mul_le_one' (hf _) (hf _)
+
+lemma deriv_shift (f : ZMod p → ℝ) (a b h x d : ZMod p) :
+    f (x + b * d) * f (x - a * h + b * (d + h)) =
+      deriv f ((b - a) * h) (x + b * d) := by
+  rw [deriv, shift_eq]
 
 lemma sum3_congr {ι : Type*} [Fintype ι] {F G : ι → ZMod p → ZMod p → ℝ}
     (H : ∀ i x d, F i x d = G i x d) :
@@ -99,75 +99,54 @@ theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃
     (hf₂ : ∀ x, |f₂ x| ≤ 1) :
     (∑ x, ∑ d, f₀ (x + c₀ * d) * f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d)) ^ 8 ≤
       (p : ℝ) ^ 12 * ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cube f₃ x h₁ h₂ h₃ := by
-  set L := ∑ x, ∑ d, f₀ (x + c₀ * d) * f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d)
-  set S1 := ∑ h, ∑ x, ∑ d, (f₁ (x + c₁ * d) * f₁ (x + c₁ * d + (c₁ - c₀) * h)) *
-        ((f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * h)) *
-          (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * h)))
-  set S2 := ∑ hh : ZMod p × ZMod p, ∑ x, ∑ d,
-        (f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * hh.1) *
-          (f₂ (x + c₂ * d + (c₂ - c₁) * hh.2) *
-            f₂ (x + c₂ * d + (c₂ - c₁) * hh.2 + (c₂ - c₀) * hh.1))) *
-        (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * hh.1) *
-          (f₃ (x + c₃ * d + (c₃ - c₁) * hh.2) *
-            f₃ (x + c₃ * d + (c₃ - c₁) * hh.2 + (c₃ - c₀) * hh.1)))
-  set T := ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cube f₃ x h₁ h₂ h₃
+  let F (c h : ZMod p) (f : ZMod p → ℝ) := deriv f ((c - c₀) * h)
+  let G (c : ZMod p) (hh : ZMod p × ZMod p) (f : ZMod p → ℝ) := deriv (F c hh.1 f) ((c - c₁) * hh.2)
+  let S1 := ∑ h, ∑ x, ∑ d, F c₁ h f₁ (x + c₁ * d) * (F c₂ h f₂ (x + c₂ * d) * F c₃ h f₃ (x + c₃ * d))
+  let S2 := ∑ hh, ∑ x, ∑ d, G c₂ hh f₂ (x + c₂ * d) * G c₃ hh f₃ (x + c₃ * d)
+  let T := ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cube f₃ x h₁ h₂ h₃
+  let L := ∑ x, ∑ d, f₀ (x + c₀ * d) * f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d)
   have e1 : L ^ 2 ≤ p * S1 := by
-    dsimp only [L, S1]
     have e := step (ι := Unit) (fun _ => f₀) (fun _ => hf₀) c₀
       (fun _ x d => f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d))
-    simp only [Fintype.sum_unique, Fintype.card_unit, Nat.cast_one, one_mul, shift_eq] at e
+    simp only [Fintype.sum_unique, Fintype.card_unit, Nat.cast_one, one_mul] at e
     refine Eq.trans_le ?_ (e.trans_eq ?_)
     · congr 1
       exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun d _ => by ring
     · congr 1
-      exact sum3_congr fun h x d => by ring
+      exact sum3_congr fun h x d => by
+        simp only [F, ← deriv_shift _ c₀]
+        ring
   have e2 : S1 ^ 2 ≤ p * p * S2 := by
-    dsimp only [S1, S2]
-    have e := step (fun h y => f₁ y * f₁ (y + (c₁ - c₀) * h))
-      (fun h y => abs_mul_le_one' (hf₁ _) (hf₁ _)) c₁
-      (fun h x d => (f₂ (x + c₂ * d) * f₂ (x + c₂ * d + (c₂ - c₀) * h)) *
-          (f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * h)))
-    simp only [ZMod.card, shift_eq] at e
-    refine e.trans_eq ?_
-    simp only [Fintype.sum_prod_type]
-    congr 1
-    exact Finset.sum_congr rfl fun h _ => sum3_congr fun h' x d => by ring
-  have e3 : S2 ^ 2 ≤
-      p * p * p * ∑ hh : ZMod p × ZMod p, ∑ h₃, ∑ x, ∑ d,
-        Cube f₃ (x + c₃ * d) ((c₃ - c₀) * hh.1) ((c₃ - c₁) * hh.2) ((c₃ - c₂) * h₃) := by
-    dsimp only [S2]
-    have e := step (fun (hh : ZMod p × ZMod p) y => f₂ y * f₂ (y + (c₂ - c₀) * hh.1) *
-          (f₂ (y + (c₂ - c₁) * hh.2) * f₂ (y + (c₂ - c₁) * hh.2 + (c₂ - c₀) * hh.1)))
-      (fun hh y => abs_mul_le_one' (abs_mul_le_one' (hf₂ _) (hf₂ _))
-        (abs_mul_le_one' (hf₂ _) (hf₂ _))) c₂
-      (fun hh x d => f₃ (x + c₃ * d) * f₃ (x + c₃ * d + (c₃ - c₀) * hh.1) *
-          (f₃ (x + c₃ * d + (c₃ - c₁) * hh.2) *
-            f₃ (x + c₃ * d + (c₃ - c₁) * hh.2 + (c₃ - c₀) * hh.1)))
-    simp only [Fintype.card_prod, ZMod.card, Nat.cast_mul, shift_eq] at e
+    have e := step (fun h => F c₁ h f₁) (fun h => deriv_bound hf₁ _) c₁
+      (fun h x d => F c₂ h f₂ (x + c₂ * d) * F c₃ h f₃ (x + c₃ * d))
+    simp only [ZMod.card] at e
     refine e.trans_eq ?_
     congr 1
-    exact Finset.sum_congr rfl fun hh _ => sum3_congr fun h x d => by rw [cube_alt]; ring
-  have q4 : ∑ hh : ZMod p × ZMod p, ∑ h₃, ∑ x, ∑ d,
-        Cube f₃ (x + c₃ * d) ((c₃ - c₀) * hh.1) ((c₃ - c₁) * hh.2) ((c₃ - c₂) * h₃) =
-      p * ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cube f₃ x h₁ h₂ h₃ := by
+    simp only [S2, Fintype.sum_prod_type]
+    exact Finset.sum_congr rfl fun h _ => sum3_congr fun h' x d => by
+      simp only [G, ← deriv_shift _ c₁]
+      ring
+  have e3 : S2 ^ 2 ≤ p * p * p * (p * T) := by
+    have e := step (fun hh => G c₂ hh f₂) (fun hh => deriv_bound (deriv_bound hf₂ _) _) c₂
+      (fun hh x d => G c₃ hh f₃ (x + c₃ * d))
+    simp only [Fintype.card_prod, ZMod.card, Nat.cast_mul, deriv_shift] at e
+    refine e.trans_eq ?_
+    congr 1
     simp only [Fintype.sum_prod_type]
-    calc _ = ∑ h₁, ∑ h₂, ∑ h₃, (p : ℝ) *
+    calc
+      _ = ∑ h₁, ∑ h₂, ∑ h₃, (p : ℝ) *
           ∑ x, Cube f₃ x ((c₃ - c₀) * h₁) ((c₃ - c₁) * h₂) ((c₃ - c₂) * h₃) :=
-          Finset.sum_congr rfl fun h₁ _ => Finset.sum_congr rfl fun h₂ _ =>
-            Finset.sum_congr rfl fun h₃ _ => sum_lin
-              (fun y => Cube f₃ y ((c₃ - c₀) * h₁) ((c₃ - c₁) * h₂) ((c₃ - c₂) * h₃)) c₃
+        sum3_congr fun h₁ h₂ h₃ => sum_lin _ c₃
       _ = p * ∑ h₁, ∑ h₂, ∑ h₃,
           ∑ x, Cube f₃ x ((c₃ - c₀) * h₁) ((c₃ - c₁) * h₂) ((c₃ - c₂) * h₃) := by
-          simp only [Finset.mul_sum]
+        simp only [Finset.mul_sum]
       _ = p * ∑ h₁, ∑ h₂, ∑ h₃, ∑ x, Cube f₃ x h₁ h₂ h₃ := by
-          congr 1
-          rw [rescale _ hu0 (fun a => ∑ h₂, ∑ h₃,
-            ∑ x, Cube f₃ x a ((c₃ - c₁) * h₂) ((c₃ - c₂) * h₃))]
-          refine Finset.sum_congr rfl fun h₁ _ => ?_
-          rw [rescale _ hu1 (fun b => ∑ h₃, ∑ x, Cube f₃ x h₁ b ((c₃ - c₂) * h₃))]
-          refine Finset.sum_congr rfl fun h₂ _ => ?_
-          exact rescale _ hu2 (fun c => ∑ x, Cube f₃ x h₁ h₂ c)
-      _ = p * ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cube f₃ x h₁ h₂ h₃ := by
+        congr 1
+        rw [rescale _ hu0 (fun a => ∑ h₂, ∑ h₃, ∑ x, Cube f₃ x a ((c₃ - c₁) * h₂) ((c₃ - c₂) * h₃))]
+        refine Finset.sum_congr rfl fun h₁ _ => ?_
+        rw [rescale _ hu1 (fun b => ∑ h₃, ∑ x, Cube f₃ x h₁ b ((c₃ - c₂) * h₃))]
+        exact Finset.sum_congr rfl fun h₂ _ => rescale _ hu2 (fun c => ∑ x, Cube f₃ x h₁ h₂ c)
+      _ = p * T := by
           congr 1
           calc _ = ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ x : ZMod p, ∑ h₃ : ZMod p,
                 Cube f₃ x h₁ h₂ h₃ :=
@@ -176,8 +155,6 @@ theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃
                 Cube f₃ x h₁ h₂ h₃ :=
                 Finset.sum_congr rfl fun h₁ _ => Finset.sum_comm
             _ = _ := Finset.sum_comm
-  rw [q4] at e3
-  have hp : (0 : ℝ) ≤ p := Nat.cast_nonneg p
   have a1 : L ^ 4 ≤ (p : ℝ) ^ 4 * S2 := by
     calc L ^ 4 = (L ^ 2) ^ 2 := by ring
       _ ≤ (p * S1) ^ 2 := pow_le_pow_left₀ (sq_nonneg L) e1 2
@@ -194,5 +171,11 @@ end E142W
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R1.H2 := by
   intro p _ c₀ c₁ c₂ c₃ _ _ h03 _ h13 h23 f₀ f₁ f₂ f₃ hf₀ hf₁ hf₂
-  exact E142W.gvn c₀ c₁ c₂ c₃ (sub_ne_zero.mpr h03.symm) (sub_ne_zero.mpr h13.symm)
+  have h := E142W.gvn c₀ c₁ c₂ c₃ (sub_ne_zero.mpr h03.symm) (sub_ne_zero.mpr h13.symm)
     (sub_ne_zero.mpr h23.symm) f₀ f₁ f₂ f₃ hf₀ hf₁ hf₂
+  refine h.trans_eq ?_
+  congr 1
+  exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun a _ =>
+    Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => by
+      simp only [E142W.Cube, E142W.deriv]
+      ring
