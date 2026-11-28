@@ -12,6 +12,11 @@ for m >= 5, which gives the recurrence.
 namespace OMAA195237Helpers
 open OMA.S_oeis_a195237
 
+/-- Decidability of adjacency, so that adjacency goals are closed by `decide`. -/
+private instance adjDecidable (p q : Cell) : Decidable (Adj p q) := by
+  unfold Adj
+  infer_instance
+
 /-- The cell in row 0, column 0. -/
 def c00 : Cell := ⟨(0, 0), by decide⟩
 
@@ -105,788 +110,788 @@ theorem span {n : ℕ} (f : Cell → Fin (n + 1)) (hf : Good f) (p q : Cell) :
     (f p : ℤ) ≤ f q + 6 := by
   rcases cells p with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rcases cells q with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · omega
-  · have := (abs_le.mp (hf c00 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c00 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c00 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c10 (by decide))).2; have := (abs_le.mp (hf c10 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c10 (by decide))).2; have := (abs_le.mp (hf c10 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c10 (by decide))).2; have := (abs_le.mp (hf c10 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c10 (by decide))).2; have := (abs_le.mp (hf c10 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c10 (by decide))).2; have := (abs_le.mp (hf c10 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c54 (by decide))).2; have := (abs_le.mp (hf c54 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; have := (abs_le.mp (hf c55 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c00 c11 (by decide))).2; have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; have := (abs_le.mp (hf c55 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c10 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c10 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c10 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c10 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c10 c21 (by decide))).2; have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c10 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c11 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c11 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c11 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c11 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c20 (by decide))).2; have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c21 (by decide))).2; have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c54 (by decide))).2; have := (abs_le.mp (hf c54 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; have := (abs_le.mp (hf c55 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c11 c22 (by decide))).2; have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; have := (abs_le.mp (hf c55 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c11 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c20 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c20 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c20 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c20 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c21 (by decide))).2; have := (abs_le.mp (hf c21 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c32 (by decide))).2; have := (abs_le.mp (hf c32 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c20 c31 (by decide))).2; have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c20 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c21 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c21 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c21 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c21 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c30 (by decide))).2; have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c21 c32 (by decide))).2; have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c11 (by decide))).2; have := (abs_le.mp (hf c11 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c11 (by decide))).2; have := (abs_le.mp (hf c11 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c21 (by decide))).2; have := (abs_le.mp (hf c21 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c21 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c22 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c22 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c22 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c22 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c31 (by decide))).2; have := (abs_le.mp (hf c31 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c31 (by decide))).2; have := (abs_le.mp (hf c31 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c31 (by decide))).2; have := (abs_le.mp (hf c31 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c31 (by decide))).2; have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c32 (by decide))).2; have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c54 (by decide))).2; have := (abs_le.mp (hf c54 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; have := (abs_le.mp (hf c55 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c22 c33 (by decide))).2; have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; have := (abs_le.mp (hf c55 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c21 (by decide))).2; have := (abs_le.mp (hf c21 c22 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c30 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c30 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c30 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c31 (by decide))).2; have := (abs_le.mp (hf c31 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c31 (by decide))).2; have := (abs_le.mp (hf c31 c32 (by decide))).2; have := (abs_le.mp (hf c32 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c30 c41 (by decide))).2; have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c31 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c31 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c31 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c32 (by decide))).2; have := (abs_le.mp (hf c32 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c40 (by decide))).2; have := (abs_le.mp (hf c40 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c31 c42 (by decide))).2; have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c31 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c32 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c32 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c32 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c41 (by decide))).2; have := (abs_le.mp (hf c41 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c41 (by decide))).2; have := (abs_le.mp (hf c41 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c41 (by decide))).2; have := (abs_le.mp (hf c41 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c32 c43 (by decide))).2; have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; have := (abs_le.mp (hf c11 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; have := (abs_le.mp (hf c11 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c21 (by decide))).2; have := (abs_le.mp (hf c21 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c32 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c33 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c33 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c33 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c33 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c42 (by decide))).2; have := (abs_le.mp (hf c42 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c42 (by decide))).2; have := (abs_le.mp (hf c42 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c42 (by decide))).2; have := (abs_le.mp (hf c42 c51 (by decide))).2; have := (abs_le.mp (hf c51 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c42 (by decide))).2; have := (abs_le.mp (hf c42 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c42 (by decide))).2; have := (abs_le.mp (hf c42 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c43 (by decide))).2; have := (abs_le.mp (hf c43 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c54 (by decide))).2; have := (abs_le.mp (hf c54 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; have := (abs_le.mp (hf c55 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c33 c44 (by decide))).2; have := (abs_le.mp (hf c44 c55 (by decide))).2; have := (abs_le.mp (hf c55 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c31 (by decide))).2; have := (abs_le.mp (hf c31 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c31 (by decide))).2; have := (abs_le.mp (hf c31 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c31 (by decide))).2; have := (abs_le.mp (hf c31 c32 (by decide))).2; have := (abs_le.mp (hf c32 c33 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c40 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c40 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c40 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c41 (by decide))).2; have := (abs_le.mp (hf c41 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c41 (by decide))).2; have := (abs_le.mp (hf c41 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c41 (by decide))).2; have := (abs_le.mp (hf c41 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; have := (abs_le.mp (hf c51 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; have := (abs_le.mp (hf c51 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; have := (abs_le.mp (hf c51 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; have := (abs_le.mp (hf c51 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c40 c51 (by decide))).2; have := (abs_le.mp (hf c51 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c32 (by decide))).2; have := (abs_le.mp (hf c32 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c41 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c41 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c50 (by decide))).2; have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c41 c52 (by decide))).2; have := (abs_le.mp (hf c52 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c41 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c42 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c42 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c51 (by decide))).2; have := (abs_le.mp (hf c51 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c51 (by decide))).2; have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c42 c53 (by decide))).2; have := (abs_le.mp (hf c53 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c42 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c43 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c52 (by decide))).2; have := (abs_le.mp (hf c52 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c52 (by decide))).2; have := (abs_le.mp (hf c52 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c52 (by decide))).2; have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c43 c54 (by decide))).2; have := (abs_le.mp (hf c54 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; have := (abs_le.mp (hf c11 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; have := (abs_le.mp (hf c11 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c21 (by decide))).2; have := (abs_le.mp (hf c21 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c43 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c44 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c44 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c44 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c53 (by decide))).2; have := (abs_le.mp (hf c53 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c53 (by decide))).2; have := (abs_le.mp (hf c53 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c53 (by decide))).2; have := (abs_le.mp (hf c53 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c53 (by decide))).2; have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c54 (by decide))).2; have := (abs_le.mp (hf c54 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c55 (by decide))).2; have := (abs_le.mp (hf c55 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c44 c55 (by decide))).2; have := (abs_le.mp (hf c55 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c41 (by decide))).2; have := (abs_le.mp (hf c41 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c41 (by decide))).2; have := (abs_le.mp (hf c41 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c41 (by decide))).2; have := (abs_le.mp (hf c41 c32 (by decide))).2; have := (abs_le.mp (hf c32 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c41 (by decide))).2; have := (abs_le.mp (hf c41 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c41 (by decide))).2; have := (abs_le.mp (hf c41 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c41 (by decide))).2; have := (abs_le.mp (hf c41 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c50 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c50 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c50 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c61 (by decide))).2; have := (abs_le.mp (hf c61 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c61 (by decide))).2; have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c61 (by decide))).2; have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c61 (by decide))).2; have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c50 c61 (by decide))).2; have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c42 (by decide))).2; have := (abs_le.mp (hf c42 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c51 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c51 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c51 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c43 (by decide))).2; have := (abs_le.mp (hf c43 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c51 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c52 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c52 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c52 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c43 (by decide))).2; have := (abs_le.mp (hf c43 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c52 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c53 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c53 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c53 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c54 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c54 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c54 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; have := (abs_le.mp (hf c11 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; have := (abs_le.mp (hf c11 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c21 (by decide))).2; have := (abs_le.mp (hf c21 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c54 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c55 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c55 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c55 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c55 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c50 (by decide))).2; have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c50 (by decide))).2; have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c50 (by decide))).2; have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c50 (by decide))).2; have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c42 (by decide))).2; have := (abs_le.mp (hf c42 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c50 (by decide))).2; have := (abs_le.mp (hf c50 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c42 (by decide))).2; have := (abs_le.mp (hf c42 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c51 (by decide))).2; have := (abs_le.mp (hf c51 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c60 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c60 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c50 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c50 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c60 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c61 (by decide))).2; have := (abs_le.mp (hf c61 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c61 (by decide))).2; have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c61 (by decide))).2; have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c61 (by decide))).2; have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c60 c61 (by decide))).2; have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c50 (by decide))).2; have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c50 (by decide))).2; have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c50 (by decide))).2; have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c52 (by decide))).2; have := (abs_le.mp (hf c52 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c50 (by decide))).2; have := (abs_le.mp (hf c50 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c52 (by decide))).2; have := (abs_le.mp (hf c52 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c52 (by decide))).2; have := (abs_le.mp (hf c52 c43 (by decide))).2; have := (abs_le.mp (hf c43 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c50 (by decide))).2; have := (abs_le.mp (hf c50 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c52 (by decide))).2; have := (abs_le.mp (hf c52 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c52 (by decide))).2; have := (abs_le.mp (hf c52 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c52 (by decide))).2; have := (abs_le.mp (hf c52 c43 (by decide))).2; have := (abs_le.mp (hf c43 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c52 (by decide))).2; have := (abs_le.mp (hf c52 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c61 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c40 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c40 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c61 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c61 c62 (by decide))).2; have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; have := (abs_le.mp (hf c51 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; have := (abs_le.mp (hf c51 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; have := (abs_le.mp (hf c51 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c52 (by decide))).2; have := (abs_le.mp (hf c52 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; have := (abs_le.mp (hf c51 c40 (by decide))).2; have := (abs_le.mp (hf c40 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c52 (by decide))).2; have := (abs_le.mp (hf c52 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c53 (by decide))).2; have := (abs_le.mp (hf c53 c43 (by decide))).2; have := (abs_le.mp (hf c43 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; have := (abs_le.mp (hf c51 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; have := (abs_le.mp (hf c51 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c52 (by decide))).2; have := (abs_le.mp (hf c52 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c53 (by decide))).2; have := (abs_le.mp (hf c53 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c53 (by decide))).2; have := (abs_le.mp (hf c53 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c53 (by decide))).2; have := (abs_le.mp (hf c53 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c61 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c62 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c30 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c62 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c62 c63 (by decide))).2; have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c30 (by decide))).2; have := (abs_le.mp (hf c30 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c53 (by decide))).2; have := (abs_le.mp (hf c53 c43 (by decide))).2; have := (abs_le.mp (hf c43 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c53 (by decide))).2; have := (abs_le.mp (hf c53 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c54 (by decide))).2; have := (abs_le.mp (hf c54 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c54 (by decide))).2; have := (abs_le.mp (hf c54 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c62 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c63 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c20 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c63 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c63 c64 (by decide))).2; have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c20 (by decide))).2; have := (abs_le.mp (hf c20 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c43 (by decide))).2; have := (abs_le.mp (hf c43 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c54 (by decide))).2; have := (abs_le.mp (hf c54 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c63 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c64 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c10 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c10 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c65 c64 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c64 c65 (by decide))).2; omega
+  · have := (abs_le.mp (hf c64 c65 (by decide))).2; have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c10 (by decide))).2; have := (abs_le.mp (hf c10 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; have := (abs_le.mp (hf c21 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c65 c64 (by decide))).2; omega
   · omega
-  · have := (abs_le.mp (hf c65 c66 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c00 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c11 c10 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c11 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c21 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c21 c20 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c22 c21 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c22 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c31 c30 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c32 c31 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c33 c32 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c33 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c41 c40 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c42 c41 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c43 c42 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c44 c43 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c44 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c51 c50 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c52 c51 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c53 c52 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c54 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c54 c53 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c55 c54 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c55 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c61 c60 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c62 c61 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c63 c62 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c64 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c64 c63 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c65 (by unfold Adj; decide))).2; have := (abs_le.mp (hf c65 c64 (by unfold Adj; decide))).2; omega
-  · have := (abs_le.mp (hf c66 c65 (by unfold Adj; decide))).2; omega
+  · have := (abs_le.mp (hf c65 c66 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; have := (abs_le.mp (hf c11 c00 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; have := (abs_le.mp (hf c11 c10 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c11 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c21 (by decide))).2; have := (abs_le.mp (hf c21 c20 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; have := (abs_le.mp (hf c22 c21 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c22 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; have := (abs_le.mp (hf c31 c30 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c32 (by decide))).2; have := (abs_le.mp (hf c32 c31 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; have := (abs_le.mp (hf c33 c32 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c33 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; have := (abs_le.mp (hf c41 c40 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; have := (abs_le.mp (hf c42 c41 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c43 (by decide))).2; have := (abs_le.mp (hf c43 c42 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; have := (abs_le.mp (hf c44 c43 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c44 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; have := (abs_le.mp (hf c51 c50 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; have := (abs_le.mp (hf c52 c51 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; have := (abs_le.mp (hf c53 c52 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c54 (by decide))).2; have := (abs_le.mp (hf c54 c53 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; have := (abs_le.mp (hf c55 c54 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c55 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c65 (by decide))).2; have := (abs_le.mp (hf c65 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; have := (abs_le.mp (hf c61 c60 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c65 (by decide))).2; have := (abs_le.mp (hf c65 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; have := (abs_le.mp (hf c62 c61 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c65 (by decide))).2; have := (abs_le.mp (hf c65 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; have := (abs_le.mp (hf c63 c62 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c65 (by decide))).2; have := (abs_le.mp (hf c65 c64 (by decide))).2; have := (abs_le.mp (hf c64 c63 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c65 (by decide))).2; have := (abs_le.mp (hf c65 c64 (by decide))).2; omega
+  · have := (abs_le.mp (hf c66 c65 (by decide))).2; omega
   · omega
 
 open Classical in
