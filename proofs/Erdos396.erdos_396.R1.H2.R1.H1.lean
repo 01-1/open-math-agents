@@ -1,6 +1,10 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1
 import Mathlib
 
+-- Certificate by @Genbox, using Justin Dehorty's k = 16 witness.
+-- Shortening: use Mathlib's descending-factorial product identity and
+-- simplify the finite primality certificate directly.
+
 open Finset
 
 private def witness : ℕ := 20021368432952099
@@ -26,18 +30,7 @@ private def carries (p : ℕ) : ℕ :=
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 4000 in
 private theorem factorsPrime : ∀ pe ∈ factors, pe.1.Prime := by
-  intro pe hpe
-  simp only [factors, mem_insert, mem_singleton] at hpe
-  rcases hpe with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl
-    <;> norm_num
+  norm_num [factors]
 
 set_option maxHeartbeats 2000000 in
 private theorem factorsValid : ∀ pe ∈ factors,
@@ -63,13 +56,6 @@ private theorem witnessDivides : witness.descFactorial 17 ∣ witness.centralBin
   rw [Nat.centralBinom_eq_two_mul_choose, two_mul, Nat.factorization_choose' hp hlog]
   exact hcarry
 
-private theorem descDivides (n k l : ℕ) (h : k ≤ l) : n.descFactorial k ∣ n.descFactorial l := by
-  induction l, h using Nat.le_induction with
-  | base => exact dvd_rfl
-  | succ l _ ih =>
-    rw [Nat.descFactorial_succ]
-    exact ih.trans (dvd_mul_left _ _)
-
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1.H1 := by
   intro k _ hk
-  exact ⟨witness, (descDivides witness (k + 1) 17 (by omega)).trans witnessDivides⟩
+  exact ⟨witness, (Dvd.intro_left _ (Nat.descFactorial_mul_descFactorial (by omega))).trans witnessDivides⟩
