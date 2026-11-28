@@ -111,10 +111,8 @@ theorem mersenne_gap {q : ℕ} (hq : q.Prime) (hge : 262145 ≤ q)
   have he : q = 2 ^ k - 1 := by omega
   rw [he] at hq hne
   interval_cases k
-  all_goals
-    first
-    | exact hne (by norm_num)
-    | norm_num at hq
+  · exact hne (by norm_num)
+  all_goals norm_num at hq
 
 /-- The remaining forest has a rational contribution below the gap between
 Wall's exponent18 and every exponent at least22. -/
