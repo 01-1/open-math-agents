@@ -89,14 +89,14 @@ private lemma L_X_pow (p : ℕ) (k : ℕ) :
 private lemma L_finset_sum {ι : Type*} (p : ℕ) (s : Finset ι) (f : ι → Polynomial (ZMod p)) :
     L p (∑ i ∈ s, f i) = ∑ i ∈ s, L p (f i) := by
   classical
-  induction s using induction_on with
+  induction s using Finset.induction_on with
   | empty => simp [L]
   | insert a s ha ih =>
     rw [sum_insert ha, L_add, ih, sum_insert ha]
 
 private lemma L_X_mul_eq_comp_add_one (p : ℕ) (P : Polynomial (ZMod p)) :
     L p (X * P) = L p (P.comp (X + 1)) := by
-  induction P using induction_on' with
+  induction P using Polynomial.induction_on' with
   | add P Q ihP ihQ =>
     rw [mul_add, add_comp, L_add, L_add, ihP, ihQ]
   | monomial k c =>
