@@ -626,77 +626,17 @@ private lemma differentiable_GN (N : ℕ) : Differentiable ℂ (GN N) := by
 
 private lemma sum_rpow_tail_le (N M : ℕ) (hN : 1 ≤ N) {x : ℝ} (hx : 0 < x) :
     (∑ n ∈ Finset.Icc (N + 1) M, (n : ℝ) ^ (-(1 + x))) ≤ (N : ℝ) ^ (-x) / x := by
-  by_cases hNM : N + 1 ≤ M
-  · have hstep : ∀ n ∈ Finset.Icc (N + 1) M,
-        (n : ℝ) ^ (-(1 + x)) ≤ ∫ u in ((n - 1 : ℕ) : ℝ)..(n : ℝ), u ^ (-(1 + x)) := by
-      intro n hn
-      have hn2 : 2 ≤ n := by have := (Finset.mem_Icc.mp hn).1; omega
-      have hn1_pos : (0 : ℝ) < ((n - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < n - 1)
-      have hle : ((n - 1 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast (Nat.sub_le n 1)
-      have hsub1 : (n : ℝ) - ((n - 1 : ℕ) : ℝ) = 1 := by
-        have h1 : 1 ≤ n := by omega
-        rw [Nat.cast_sub h1, Nat.cast_one]; ring
-      have hcont : ContinuousOn (fun u : ℝ => u ^ (-(1 + x))) (Set.uIcc ((n - 1 : ℕ) : ℝ) n) := by
-        refine ContinuousOn.rpow_const continuousOn_id fun u hu => Or.inl ?_
-        rw [Set.uIcc_of_le hle] at hu
-        linarith [hu.1]
-      calc (n : ℝ) ^ (-(1 + x))
-          = ∫ _ in ((n - 1 : ℕ) : ℝ)..(n : ℝ), (n : ℝ) ^ (-(1 + x)) := by
-            rw [intervalIntegral.integral_const, hsub1, one_smul]
-        _ ≤ ∫ u in ((n - 1 : ℕ) : ℝ)..(n : ℝ), u ^ (-(1 + x)) := by
-            refine intervalIntegral.integral_mono_on hle intervalIntegrable_const hcont.intervalIntegrable
-              fun u hu => ?_
-            exact Real.rpow_le_rpow_of_nonpos (by linarith [hu.1]) hu.2 (by linarith)
-    have hsum_le : (∑ n ∈ Finset.Icc (N + 1) M, (n : ℝ) ^ (-(1 + x))) ≤
-        ∑ n ∈ Finset.Icc (N + 1) M, ∫ u in ((n - 1 : ℕ) : ℝ)..(n : ℝ), u ^ (-(1 + x)) :=
-      Finset.sum_le_sum hstep
-    have htelescope : (∑ n ∈ Finset.Icc (N + 1) M, ∫ u in ((n - 1 : ℕ) : ℝ)..(n : ℝ), u ^ (-(1 + x))) =
-        ∫ u in (N : ℝ)..(M : ℝ), u ^ (-(1 + x)) := by
-      have hshift : ∀ k : ℕ,
-          (∑ n ∈ Finset.Icc (N + 1) (N + k), ∫ u in ((n - 1 : ℕ) : ℝ)..(n : ℝ), u ^ (-(1 + x))) =
-          ∫ u in (N : ℝ)..((N + k : ℕ) : ℝ), u ^ (-(1 + x)) := by
-        intro k
-        induction k with
-        | zero => simp
-        | succ k ih =>
-          have hIcc : Finset.Icc (N + 1) (N + (k + 1)) = insert (N + k + 1) (Finset.Icc (N + 1) (N + k)) := by
-            ext m; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-          have hnotmem : N + k + 1 ∉ Finset.Icc (N + 1) (N + k) := by simp
-          rw [hIcc, Finset.sum_insert hnotmem, ih, Nat.add_sub_cancel]
-          have hcont1 : ContinuousOn (fun u : ℝ => u ^ (-(1 + x))) (Set.uIcc (N : ℝ) ((N + k : ℕ) : ℝ)) := by
-            refine ContinuousOn.rpow_const continuousOn_id fun u hu => Or.inl ?_
-            rw [Set.uIcc_of_le (by exact_mod_cast Nat.le_add_right N k)] at hu
-            have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
-            linarith [hu.1]
-          have hcont2 : ContinuousOn (fun u : ℝ => u ^ (-(1 + x))) (Set.uIcc ((N + k : ℕ) : ℝ) ((N + k + 1 : ℕ) : ℝ)) := by
-            refine ContinuousOn.rpow_const continuousOn_id fun u hu => Or.inl ?_
-            rw [Set.uIcc_of_le (by exact_mod_cast Nat.le_succ (N + k))] at hu
-            have hNpos : (0 : ℝ) < ((N + k : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < N + k)
-            linarith [hu.1]
-          rw [add_comm]
-          exact intervalIntegral.integral_add_adjacent_intervals hcont1.intervalIntegrable hcont2.intervalIntegrable
-      have hM : M = N + (M - N) := (Nat.add_sub_of_le (by omega)).symm
-      rw [hM, hshift (M - N)]
-    have hint : ∫ u in (N : ℝ)..(M : ℝ), u ^ (-(1 + x)) =
-        ((M : ℝ) ^ (-x) - (N : ℝ) ^ (-x)) / (-x) := by
-      have h0not : (0 : ℝ) ∉ Set.uIcc (N : ℝ) (M : ℝ) := by
-        rw [Set.uIcc_of_le (by exact_mod_cast (by omega : N ≤ M))]
-        simp only [Set.mem_Icc, not_and_or, not_le]
-        left
-        exact_mod_cast (by omega : 0 < N)
-      rw [integral_rpow (Or.inr ⟨by linarith, h0not⟩)]
-      have hpow : -(1 + x) + 1 = -x := by ring
-      rw [hpow]
-    calc (∑ n ∈ Finset.Icc (N + 1) M, (n : ℝ) ^ (-(1 + x)))
-        ≤ ∫ u in (N : ℝ)..(M : ℝ), u ^ (-(1 + x)) := htelescope ▸ hsum_le
-      _ = ((M : ℝ) ^ (-x) - (N : ℝ) ^ (-x)) / (-x) := hint
-      _ = ((N : ℝ) ^ (-x) - (M : ℝ) ^ (-x)) / x := by field_simp [hx.ne']; ring
-      _ ≤ (N : ℝ) ^ (-x) / x := by
-          gcongr
-          linarith [Real.rpow_nonneg (Nat.cast_nonneg M) (-x)]
-  · have hemp : Finset.Icc (N + 1) M = ∅ := Finset.Icc_eq_empty (by omega)
-    rw [hemp, Finset.sum_empty]
-    exact div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg N) (-x)) hx.le
+  have h0 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  rcases le_or_gt N M with h | h
+  · have h1 : (N : ℝ) ≤ M := by exact_mod_cast h
+    have := AntitoneOn.sum_le_integral_Ico h (f := fun u : ℝ => u ^ (-(1 + x)))
+      fun a ha b _ hab => Real.rpow_le_rpow_of_nonpos (by linarith [ha.1]) hab (by linarith)
+    rw [integral_rpow (Or.inr ⟨by linarith, fun h0 => by
+      rcases Set.mem_uIcc.1 h0 with h0 | h0 <;> linarith [h0.1, h0.2]⟩),
+      show -(1 + x) + 1 = -x by ring, div_neg, ← neg_div, neg_sub] at this
+    rw [← Finset.Ico_add_one_right_eq_Icc, ← Finset.sum_Ico_add' (c := 1)]
+    exact this.trans (by gcongr; linarith [Real.rpow_nonneg (Nat.cast_nonneg M) (-x)])
+  · rw [Finset.Icc_eq_empty (by omega), Finset.sum_empty]; positivity
 
 private lemma norm_G_sub_GN_mul_cpow_le (N : ℕ) (hN : 1 ≤ N) {z : ℂ} (hz : 0 < z.re) :
     ‖(G z - GN N z) * (N : ℂ) ^ z‖ ≤ 1 / z.re := by
@@ -751,125 +691,24 @@ private lemma norm_G_sub_GN_mul_cpow_le (N : ℕ) (hN : 1 ≤ N) {z : ℂ} (hz :
 
 private lemma sum_rpow_left_le (N : ℕ) (hN : 1 ≤ N) {x : ℝ} (hx : 0 < x) :
     (∑ n ∈ Finset.Icc 1 N, (n : ℝ) ^ (x - 1)) ≤ (N : ℝ) ^ x / x + (N : ℝ) ^ (x - 1) := by
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
-  have hint : ∫ u in (1 : ℝ)..(N : ℝ), u ^ (x - 1) = ((N : ℝ) ^ x - 1) / x := by
-    have h0not : (0 : ℝ) ∉ Set.uIcc (1 : ℝ) (N : ℝ) := by
-      rw [Set.uIcc_of_le (by exact_mod_cast hN)]
-      simp only [Set.mem_Icc, not_and_or, not_le]; left; norm_num
-    rw [integral_rpow (Or.inl (by linarith))]
-    have hpow : x - 1 + 1 = x := by ring
-    rw [hpow, Real.one_rpow]
-  by_cases hx1 : x ≤ 1
-  · -- Antitone on [1, N]: split off n = 1, integrate n = 2..N
-    have hIcc : Finset.Icc 1 N = insert 1 (Finset.Icc 2 N) := by
-      ext m; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-    have h1not : 1 ∉ Finset.Icc 2 N := by simp
-    rw [hIcc, Finset.sum_insert h1not, Nat.cast_one, Real.one_rpow]
-    have hsum2 : (∑ n ∈ Finset.Icc 2 N, (n : ℝ) ^ (x - 1)) ≤ ∫ u in (1 : ℝ)..(N : ℝ), u ^ (x - 1) := by
-      have hstep : ∀ n ∈ Finset.Icc 2 N,
-          (n : ℝ) ^ (x - 1) ≤ ∫ u in ((n - 1 : ℕ) : ℝ)..(n : ℝ), u ^ (x - 1) := by
-        intro n hn
-        have hn2 : 2 ≤ n := (Finset.mem_Icc.mp hn).1
-        have hle : ((n - 1 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast (Nat.sub_le n 1)
-        have hsub1 : (n : ℝ) - ((n - 1 : ℕ) : ℝ) = 1 := by
-          rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]; ring
-        have hcont : ContinuousOn (fun u : ℝ => u ^ (x - 1)) (Set.uIcc ((n - 1 : ℕ) : ℝ) n) := by
-          refine ContinuousOn.rpow_const continuousOn_id fun u hu => Or.inl ?_
-          rw [Set.uIcc_of_le hle] at hu
-          have hpos : (0 : ℝ) < ((n - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < n - 1)
-          linarith [hu.1]
-        calc (n : ℝ) ^ (x - 1)
-            = ∫ _ in ((n - 1 : ℕ) : ℝ)..(n : ℝ), (n : ℝ) ^ (x - 1) := by
-              rw [intervalIntegral.integral_const, hsub1, one_smul]
-          _ ≤ ∫ u in ((n - 1 : ℕ) : ℝ)..(n : ℝ), u ^ (x - 1) := by
-              refine intervalIntegral.integral_mono_on hle intervalIntegrable_const hcont.intervalIntegrable
-                fun u hu => ?_
-              have hpos : (0 : ℝ) < ((n - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < n - 1)
-              exact Real.rpow_le_rpow_of_nonpos (by linarith [hu.1]) hu.2 (by linarith)
-      have htel : ∀ M : ℕ, 1 ≤ M →
-          (∑ n ∈ Finset.Icc 2 M, ∫ u in ((n - 1 : ℕ) : ℝ)..(n : ℝ), u ^ (x - 1)) =
-          ∫ u in (1 : ℝ)..(M : ℝ), u ^ (x - 1) := by
-        intro M hM
-        induction M with
-        | zero => omega
-        | succ M ih =>
-          by_cases hM0 : M = 0
-          · subst hM0; simp
-          · have hM1 : 1 ≤ M := by omega
-            have hIcc' : Finset.Icc 2 (M + 1) = insert (M + 1) (Finset.Icc 2 M) := by
-              ext m; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-            have hnm : M + 1 ∉ Finset.Icc 2 M := by simp
-            rw [hIcc', Finset.sum_insert hnm, ih hM1, Nat.add_sub_cancel, add_comm]
-            have hc1 : ContinuousOn (fun u : ℝ => u ^ (x - 1)) (Set.uIcc (1 : ℝ) (M : ℝ)) := by
-              refine ContinuousOn.rpow_const continuousOn_id fun u hu => Or.inl ?_
-              rw [Set.uIcc_of_le (by exact_mod_cast hM1)] at hu; linarith [hu.1]
-            have hc2 : ContinuousOn (fun u : ℝ => u ^ (x - 1)) (Set.uIcc (M : ℝ) ((M + 1 : ℕ) : ℝ)) := by
-              refine ContinuousOn.rpow_const continuousOn_id fun u hu => Or.inl ?_
-              rw [Set.uIcc_of_le (by exact_mod_cast Nat.le_succ M)] at hu
-              have hMp : (0 : ℝ) < M := by exact_mod_cast (by omega : 0 < M)
-              linarith [hu.1]
-            exact intervalIntegral.integral_add_adjacent_intervals hc1.intervalIntegrable hc2.intervalIntegrable
-      exact (htel N hN) ▸ Finset.sum_le_sum hstep
-    have hcalc : 1 + ((N : ℝ) ^ x - 1) / x ≤ (N : ℝ) ^ x / x := by
-      rw [← sub_nonneg]
-      have : (N : ℝ) ^ x / x - (1 + ((N : ℝ) ^ x - 1) / x) = (1 - x) / x := by
-        field_simp [hx.ne']; ring
-      rw [this]
-      exact div_nonneg (by linarith) hx.le
-    linarith [hsum2, hint, hcalc, Real.rpow_nonneg (Nat.cast_nonneg N) (x - 1)]
-  · -- Monotone on [1, N]: split off n = N, integrate n = 1..N-1
-    push Not at hx1
-    have hIcc : Finset.Icc 1 N = insert N (Finset.Icc 1 (N - 1)) := by
-      ext m; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-    have hNnot : N ∉ Finset.Icc 1 (N - 1) := by simp; omega
-    rw [hIcc, Finset.sum_insert hNnot, add_comm]
-    have hsum1 : (∑ n ∈ Finset.Icc 1 (N - 1), (n : ℝ) ^ (x - 1)) ≤
-        ∫ u in (1 : ℝ)..(N : ℝ), u ^ (x - 1) := by
-      have hstep : ∀ n ∈ Finset.Icc 1 (N - 1),
-          (n : ℝ) ^ (x - 1) ≤ ∫ u in (n : ℝ)..((n + 1 : ℕ) : ℝ), u ^ (x - 1) := by
-        intro n hn
-        have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
-        have hle : (n : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_succ n
-        have hsub1 : ((n + 1 : ℕ) : ℝ) - (n : ℝ) = 1 := by push_cast; ring
-        have hcont : ContinuousOn (fun u : ℝ => u ^ (x - 1)) (Set.uIcc (n : ℝ) ((n + 1 : ℕ) : ℝ)) := by
-          refine ContinuousOn.rpow_const continuousOn_id fun u hu => Or.inl ?_
-          rw [Set.uIcc_of_le hle] at hu
-          have hnp : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-          linarith [hu.1]
-        calc (n : ℝ) ^ (x - 1)
-            = ∫ _ in (n : ℝ)..((n + 1 : ℕ) : ℝ), (n : ℝ) ^ (x - 1) := by
-              rw [intervalIntegral.integral_const, hsub1, one_smul]
-          _ ≤ ∫ u in (n : ℝ)..((n + 1 : ℕ) : ℝ), u ^ (x - 1) := by
-              refine intervalIntegral.integral_mono_on hle intervalIntegrable_const hcont.intervalIntegrable
-                fun u hu => ?_
-              exact Real.rpow_le_rpow (Nat.cast_nonneg n) hu.1 (by linarith)
-      have htel : ∀ M : ℕ, 1 ≤ M →
-          (∑ n ∈ Finset.Icc 1 (M - 1), ∫ u in (n : ℝ)..((n + 1 : ℕ) : ℝ), u ^ (x - 1)) =
-          ∫ u in (1 : ℝ)..(M : ℝ), u ^ (x - 1) := by
-        intro M hM
-        induction M with
-        | zero => omega
-        | succ M ih =>
-          by_cases hM0 : M = 0
-          · subst hM0; simp
-          · have hM1 : 1 ≤ M := by omega
-            have hIcc' : Finset.Icc 1 M = insert M (Finset.Icc 1 (M - 1)) := by
-              ext m; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-            have hnm : M ∉ Finset.Icc 1 (M - 1) := by simp; omega
-            rw [Nat.add_sub_cancel, hIcc', Finset.sum_insert hnm, ih hM1, add_comm]
-            have hc1 : ContinuousOn (fun u : ℝ => u ^ (x - 1)) (Set.uIcc (1 : ℝ) (M : ℝ)) := by
-              refine ContinuousOn.rpow_const continuousOn_id fun u hu => Or.inl ?_
-              rw [Set.uIcc_of_le (by exact_mod_cast hM1)] at hu; linarith [hu.1]
-            have hc2 : ContinuousOn (fun u : ℝ => u ^ (x - 1)) (Set.uIcc (M : ℝ) ((M + 1 : ℕ) : ℝ)) := by
-              refine ContinuousOn.rpow_const continuousOn_id fun u hu => Or.inl ?_
-              rw [Set.uIcc_of_le (by exact_mod_cast Nat.le_succ M)] at hu
-              have hMp : (0 : ℝ) < M := by exact_mod_cast (by omega : 0 < M)
-              linarith [hu.1]
-            exact intervalIntegral.integral_add_adjacent_intervals hc1.intervalIntegrable hc2.intervalIntegrable
-      exact (htel N hN) ▸ Finset.sum_le_sum hstep
-    have hdiv : ((N : ℝ) ^ x - 1) / x ≤ (N : ℝ) ^ x / x := by
-      gcongr; linarith
-    linarith [hsum1, hint, hdiv]
+  have hI : ∫ u in ((1 : ℕ) : ℝ)..(N : ℝ), u ^ (x - 1) = ((N : ℝ) ^ x - 1) / x := by
+    rw [Nat.cast_one, integral_rpow (Or.inl (by linarith))]; norm_num
+  have hd : ((N : ℝ) ^ x - 1) / x ≤ (N : ℝ) ^ x / x := by gcongr; linarith
+  have hp := Real.rpow_nonneg (Nat.cast_nonneg N) (x - 1)
+  rw [← Finset.Ico_add_one_right_eq_Icc]
+  rcases le_or_gt x 1 with h | h
+  · rw [Finset.sum_eq_sum_Ico_succ_bot (by omega), ← Finset.sum_Ico_add' (c := 1)]
+    have h1 := AntitoneOn.sum_le_integral_Ico hN (f := fun u : ℝ => u ^ (x - 1))
+      fun a ha b _ hab => Real.rpow_le_rpow_of_nonpos (by simp at ha; linarith [ha.1]) hab (by linarith)
+    have : 1 ≤ 1 / x := by rw [le_div_iff₀ hx]; linarith
+    rw [hI, sub_div] at h1
+    rw [Nat.cast_one, Real.one_rpow]
+    linarith
+  · rw [Finset.sum_Ico_succ_top hN]
+    have := MonotoneOn.sum_le_integral_Ico hN (f := fun u : ℝ => u ^ (x - 1))
+      fun a ha b _ hab => Real.rpow_le_rpow (by simp at ha; linarith [ha.1]) hab (by linarith)
+    rw [hI] at this
+    linarith
 
 private lemma norm_GN_mul_cpow_le (N : ℕ) (hN : 1 ≤ N) {z : ℂ} (hz : z.re < 0) :
     ‖GN N z * (N : ℂ) ^ z‖ ≤ 1 / (-z.re) + 1 / (N : ℝ) := by
