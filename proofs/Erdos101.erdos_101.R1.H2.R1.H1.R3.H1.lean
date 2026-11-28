@@ -108,3 +108,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R1_H1_R3.H1 := by
       exact h1
     · rw [renameEquiv_apply, eval_rename, hσ]
       exact h2
+-- Re-run after the statement or reduction merged upstream.
