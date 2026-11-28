@@ -10,7 +10,10 @@ and y≤m≤x has mass equal to half the total plus m, with m=⌊N/2⌋.
 Thus opposite coefficients of x,y can never bisect. For positive coefficients, comparison with a reference set of columns excludes
 a≤b. A hockey-stick identity and a bound for the first third of a row exclude
 a²+4Nab≥(Nb)² via telescoping adjacent binomial coefficients. Reflection and sign reversal
-reduce all other cuts to the two parity cases below.
+reduce all other cuts to the two parity cases below. For the interior direction
+2a=3b, the closed mass for score 3r+2k crosses half the total at 4(N-1).
+Reflection within rows, growth estimates for central binomial coefficients,
+and exact rational bounds for ten terminal rows prove this for both parities.
 -/
 
 namespace OMA.R_mse_4815847_R1_H2_R1
@@ -19,16 +22,389 @@ open OMA.S_mse_4815847
 def H1 : Prop :=
   ∀ n : ℕ, 250 < n → n % 2 = 0 → ∀ a b d : ℤ,
     0 < a → 0 < b → a ≤ 2*(n:ℤ) → b ≤ 2*(n:ℤ) → |d| ≤ 4*(n:ℤ)^2+1 →
-    b < a → a^2 + 4*n*a*b < ((n:ℤ)*b)^2 →
+    2*a ≠ 3*b → b < a → a^2 + 4*n*a*b < ((n:ℤ)*b)^2 →
     (∑ p ∈ (entries n).filter (fun p => d < a*(p.1:ℤ)+b*p.2), p.1.choose p.2) ≠
       ∑ p ∈ (entries n).filter (fun p => a*(p.1:ℤ)+b*p.2 ≤ d), p.1.choose p.2
 
 def H2 : Prop :=
   ∀ n : ℕ, 250 < n → n % 2 = 1 → ∀ a b d : ℤ,
     0 < a → 0 < b → a ≤ 2*(n:ℤ) → b ≤ 2*(n:ℤ) → |d| ≤ 4*(n:ℤ)^2+1 →
-    b < a → a^2 + 4*n*a*b < ((n:ℤ)*b)^2 →
+    2*a ≠ 3*b → b < a → a^2 + 4*n*a*b < ((n:ℤ)*b)^2 →
     (∑ p ∈ (entries n).filter (fun p => d < a*(p.1:ℤ)+b*p.2), p.1.choose p.2) ≠
       ∑ p ∈ (entries n).filter (fun p => a*(p.1:ℤ)+b*p.2 ≤ d), p.1.choose p.2
+
+open Finset
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 100000000 in
+theorem cut_ratio_three_two (N : ℕ) (hn : 251 ≤ N) (a b d : ℤ) (hb : 0 < b)
+    (ratio : 2*a=3*b) :
+    (∑ p ∈ (entries N).filter (fun p => d < a*(p.1:ℤ)+b*p.2), p.1.choose p.2) ≠
+     ∑ p ∈ (entries N).filter (fun p => a*(p.1:ℤ)+b*p.2 ≤ d), p.1.choose p.2 := by
+  let B (r k : ℕ) : ℚ := r.choose k
+  let M (r : ℕ) := B r (r/2)
+  have mpos (r : ℕ) : 0 < M r := by
+    unfold M B
+    exact_mod_cast Nat.choose_pos (Nat.div_le_self r 2)
+  have bnonneg (r k : ℕ) : 0 ≤ B r k := by unfold B; positivity
+  have bmax (r k : ℕ) : B r k ≤ M r := by unfold M B; exact_mod_cast Nat.choose_le_middle k r
+
+  have boost (r k : ℕ) (hk : k ≤ r) :
+      B (r+2) (k+1) * ((k:ℚ)+1) * ((r:ℚ)-k+1) =
+      B r k * ((r:ℚ)+1) * ((r:ℚ)+2) := by
+    have h := congrArg (fun n : ℕ => (n:ℚ)) (Nat.add_one_mul_choose_eq r k)
+    have g := congrArg (fun n : ℕ => (n:ℚ)) (Nat.choose_mul_succ_eq (r+1) (k+1))
+    push_cast [Nat.cast_sub (by omega : k+1 ≤ r+1+1)] at h g
+    push_cast [Nat.cast_sub (by omega : k ≤ r+1)] at g
+    unfold B
+    linear_combination ((r:ℚ)+2)*(-h) - ((k:ℚ)+1)*g
+
+  have denom_max (r k : ℕ) (hk : k ≤ r) :
+      ((k:ℚ)+1)*((r:ℚ)-k+1) ≤ (((r/2:ℕ):ℚ)+1)*((r:ℚ)-(r/2:ℕ)+1) := by
+    let m := r / 2
+    change _ ≤ ((m:ℚ)+1)*((r:ℚ)-m+1)
+    have par : r = m+m ∨ r=m+m+1 := by dsimp [m]; omega
+    rcases par with h|h
+    · have hr : (r:ℚ)=m+m := by exact_mod_cast h
+      rw [hr]; nlinarith only [sq_nonneg ((k:ℚ)-m)]
+    · have hr : (r:ℚ)=m+m+1 := by exact_mod_cast h
+      rw [hr]
+      rcases le_or_gt k m with a|a
+      · have a' : (k:ℚ) ≤ m := by exact_mod_cast a
+        nlinarith only [mul_nonneg (show 0 ≤ (m:ℚ)-k by linarith) (show 0 ≤ (m:ℚ)-k+1 by linarith)]
+      · have a' : (m:ℚ)+1 ≤ k := by exact_mod_cast a
+        nlinarith only [mul_nonneg (show 0 ≤ (k:ℚ)-m by linarith) (show 0 ≤ (k:ℚ)-m-1 by linarith)]
+
+  have relative_step (r k : ℕ) (hk : k ≤ r) :
+      B r k / M r ≤ B (r+2) (k+1) / M (r+2) := by
+    let m := r/2
+    let c : ℚ := ((r:ℚ)+1)*((r:ℚ)+2)
+    let den (j : ℕ) : ℚ := ((j:ℚ)+1)*((r:ℚ)-j+1)
+    have fac (j : ℕ) (hj : j ≤ r) : B (r+2) (j+1) * den j = B r j * c := by
+      simpa [den,c,mul_assoc] using boost r j hj
+    have hm : (r+2)/2=m+1 := by dsimp [m]; omega
+    have he : 0 < c := by dsimp [c]; positivity
+    apply (div_le_div_iff₀ (mpos r) (mpos (r+2))).mpr
+    change B r k * B (r+2) ((r+2)/2) ≤ B (r+2) (k+1) * B r m
+    rw [hm, ← mul_le_mul_iff_left₀ he]
+    calc
+      _ = B (r+2) (k+1)*B (r+2) (m+1)*den k := by linear_combination -B (r+2) (m+1) * (fac k hk)
+      _ ≤ B (r+2) (k+1)*B (r+2) (m+1)*den m :=
+        mul_le_mul_of_nonneg_left (denom_max r k hk) (mul_nonneg (bnonneg _ _) (bnonneg _ _))
+      _ = _ := by rw [mul_assoc, fac m (Nat.div_le_self _ _)]; ring
+
+  have relative (r k x : ℕ) (hk : k ≤ r) :
+      B r k / M r ≤ B (2*x+r) (x+k) / M (2*x+r) := by
+    induction x with
+    | zero => simp
+    | succ x ih =>
+      convert ih.trans (relative_step (2*x+r) (x+k) (by omega)) using 2 <;> congr 1 <;> omega
+
+  have mid_even (m : ℕ) : M (2*m+1) * ((m:ℚ)+1) = M (2*m) * (2*m+1) := by
+    simp only [M, B, show (2*m+1)/2=m by omega, show (2*m)/2=m by omega]
+    have g := congrArg (fun n : ℕ => (n:ℚ)) (Nat.choose_mul_succ_eq (2*m) m)
+    push_cast [Nat.cast_sub (by omega : m ≤ 2*m+1)] at g
+    linarith
+
+  have mid_odd (m : ℕ) : M (2*m+2) = 2*M (2*m+1) := by
+    simp only [M, B, show (2*m+2)/2=m+1 by omega, show (2*m+1)/2=m by omega]
+    rw [Nat.choose_succ_succ]
+    have e : (2*m+1).choose (m+1) = (2*m+1).choose m := by
+      simpa [show 2*m+1-m=m+1 by omega] using Nat.choose_symm (by omega : m ≤ 2*m+1)
+    rw [e]; push_cast; ring
+
+  have vertical (r : ℕ) : M (r+1) ≤ 2*M r ∧
+      (1 ≤ r → 3*M r ≤ 2*M (r+1)) ∧ (200 ≤ r → 199*M r ≤ 100*M (r+1)) := by
+    let m := r/2
+    have par : r=2*m ∨ r=2*m+1 := by dsimp [m]; omega
+    rcases par with h|h <;> rw [h]
+    · have eq := mid_even m
+      have mp := mpos (2*m)
+      have fac : 0 < (m:ℚ)+1 := by positivity
+      refine ⟨?_,?_,?_⟩
+      · apply le_of_mul_le_mul_right _ fac; nlinarith only [eq,mp]
+      · intro hh
+        have hm : 1 ≤ (m:ℚ) := by exact_mod_cast (show 1 ≤ m by omega)
+        apply le_of_mul_le_mul_right _ fac
+        nlinarith only [eq,mul_nonneg (sub_nonneg.mpr hm) mp.le]
+      · intro hh
+        have hm : 99 ≤ (m:ℚ) := by exact_mod_cast (show 99 ≤ m by omega)
+        apply le_of_mul_le_mul_right _ fac
+        nlinarith only [eq,mul_nonneg (sub_nonneg.mpr hm) mp.le]
+    · rw [show 2*m+1+1=2*m+2 by omega,mid_odd]
+      have mp := mpos (2*m+1)
+      exact ⟨le_rfl,fun _ => by linarith,fun _ => by linarith⟩
+
+  have scaling (r j : ℕ) (hr : 200 ≤ r) :
+      M (r+j) / 2^j ≤ M r ∧ M r ≤ (100/199:ℚ)^j * M (r+j) := by
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      obtain ⟨h,_,g⟩ := vertical (r+j)
+      specialize g (by omega)
+      have e : r+(j+1)=r+j+1 := by omega
+      rw [e,pow_succ,pow_succ]
+      constructor
+      · rw [div_le_iff₀ (by positivity)] at ih ⊢
+        nlinarith only [ih.1,h]
+      · apply ih.2.trans
+        calc
+          _ ≤ (100/199:ℚ)^j*((100/199:ℚ)*M (r+j+1)) := by
+            apply mul_le_mul_of_nonneg_left _ (by positivity); linarith
+          _ = _ := by ring
+
+
+
+  let box (r : ℕ) := Ioo 0 r
+  let lo (r c : ℕ) := (box r).filter fun k => 3*r+2*k ≤ c ∧ 3*r+2*(r-k) ≤ c
+  let hi (r c : ℕ) := (box r).filter fun k => c < 3*r+2*k ∧ c < 3*r+2*(r-k)
+  let W (r : ℕ) (s : Finset ℕ) := ∑ k ∈ s, B r k
+  let D (r c : ℕ) := W r (lo r c) - W r (hi r c)
+
+  have signed_row (r c : ℕ) : (∑ k ∈ box r, if 3*r+2*k ≤ c then B r k else -B r k) = D r c := by
+    let f (k : ℕ) : ℚ := if 3*r+2*k ≤ c then B r k else -B r k
+    have reflected : (∑ k ∈ box r, f (r-k)) = ∑ k ∈ box r, f k := by
+      apply sum_nbij' (fun k => r-k) (fun k => r-k)
+      all_goals first | (intro k hk; simp only [box,mem_Ioo] at *; omega) | (intros; rfl)
+    change (∑ k ∈ box r, f k) = _
+    have both : (∑ k ∈ box r, f k) + (∑ k ∈ box r, f (r-k)) = 2*D r c := by
+      rw [← sum_add_distrib]; unfold D W lo hi
+      simp only [sum_filter, mul_sub, mul_sum]
+      rw [← sum_sub_distrib]
+      apply sum_congr rfl
+      intro k hk
+      have hkr : k ≤ r := by simp only [box,mem_Ioo] at hk; omega
+      have hb : B r (r-k) = B r k := by unfold B; rw [Nat.choose_symm hkr]
+      simp only [f,hb]
+      split_ifs <;> first | omega | ring
+    rw [reflected] at both
+    linarith
+
+  have earlier_pos (r j : ℕ) (hj : 1 ≤ j) : 0 ≤ D r (4*(r+j-1)) := by
+    have he : hi r (4*(r+j-1)) = ∅ := by
+      ext k; simp only [hi,box,mem_filter,mem_Ioo,notMem_empty,iff_false]; omega
+    simp [D,W,he]; exact sum_nonneg fun k _ => bnonneg r k
+
+  have earlier_upper (r j : ℕ) (hj : 1 ≤ j) :
+      D r (4*(r+j-1)-1) ≤ 4*(j:ℚ)*M r := by
+    let s := lo r (4*(r+j-1)-1)
+    have upper : s ⊆ Ioc (r/2-2*j) (r/2+2*j) := by
+      intro k hk
+      simp only [s,lo,box,mem_filter,mem_Ioo,mem_Ioc] at *
+      omega
+    have card : s.card ≤ 4*j := (card_le_card upper).trans (by rw [Nat.card_Ioc]; omega)
+    have h0 : 0 ≤ W r (hi r (4*(r+j-1)-1)) := sum_nonneg fun i _ => bnonneg _ _
+    change W r s - _ ≤ _
+    have hw : W r s ≤ (s.card:ℚ)*M r := by
+      calc
+        _ ≤ ∑ _k ∈ s, M r := sum_le_sum (fun k _ => bmax r k)
+        _ = _ := by simp
+    have hcard : (s.card:ℚ) ≤ 4*(j:ℚ) := by exact_mod_cast card
+    linarith only [h0,hw,mul_le_mul_of_nonneg_right hcard (mpos r).le]
+
+  have tail_upper (R j : ℕ) (hj : 1 ≤ j) :
+      (∑ r ∈ range (R+1), D r (4*(R+j-1)-1)) ≤ (12*(j:ℚ)+24)*M R := by
+    induction R generalizing j with
+    | zero =>
+      simp [D,W,lo,hi,box,M,B]; positivity
+    | succ R ih =>
+      have e : R+1+j=R+(j+1) := by omega
+      have h := ih (j+1) (by omega)
+      have top := earlier_upper (R+1) j hj
+      rw [sum_range_succ]
+      by_cases hr : R=0
+      · subst R
+        have em : Ioo 0 1 = (∅ : Finset ℕ) := by ext k; simp only [mem_Ioo,notMem_empty,iff_false]; omega
+        simp [D,W,lo,hi,box,M,B,em]; positivity
+      · rw [← e] at h
+        push_cast at h
+        obtain ⟨_,g,_⟩ := vertical R
+        have hg := g (by omega)
+        have fac := mul_le_mul_of_nonneg_left hg (show 0 ≤ 4*(j:ℚ)+12 by positivity)
+        nlinarith only [h,top,fac]
+
+  have shift_lo (r c x : ℕ) (hc : 3*r ≤ c) (hf : c < 5*r) :
+      lo (2*x+r) (8*x+c) = (lo r c).image (fun k => x+k) := by
+    ext k; simp only [lo,box,mem_filter,mem_Ioo,mem_image]
+    constructor
+    · intro h; refine ⟨k-x, ?_, by omega⟩; omega
+    · rintro ⟨i,hi,rfl⟩; omega
+
+  have shift_hi (r c x : ℕ) (hc : 3*r ≤ c) (hf : c < 5*r) :
+      hi (2*x+r) (8*x+c) = (hi r c).image (fun k => x+k) := by
+    ext k; simp only [hi,box,mem_filter,mem_Ioo,mem_image]
+    constructor
+    · intro h; refine ⟨k-x, ?_, by omega⟩; omega
+    · rintro ⟨i,hi,rfl⟩; omega
+
+
+
+
+  let fB (r k : ℕ) : ℚ := (r.factorial / (k.factorial*(r-k).factorial) : ℕ)
+  let fM (r : ℕ) := fB r (r/2)
+  let fW (r : ℕ) (s : Finset ℕ) := ∑ k ∈ s, fB r k
+  let K (j : ℕ) : ℚ := (100/199:ℚ)^j
+
+  have fast_eq (r k : ℕ) (hk : k ≤ r) : fB r k = B r k := by
+    unfold fB B; rw [Nat.choose_eq_factorial_div_factorial hk]
+  have fm_eq (r : ℕ) : fM r = M r := fast_eq _ _ (Nat.div_le_self r 2)
+
+  let L (r j c : ℕ) := fW r (lo r c) / fM r / 2^j - ((hi r c).card:ℚ)*K j
+  let U (r j c : ℕ) := ((lo r c).card:ℚ)*K j - fW r (hi r c) / fM r / 2^j
+
+  have moved_sum (r j x : ℕ) (hr : 200 ≤ r) (s : Finset ℕ) (hs : s ⊆ box r) :
+      (fW r s / fM r / 2^j)*M (2*x+r+j) ≤ W (2*x+r) (s.image (fun k => x+k)) ∧
+       W (2*x+r) (s.image (fun k => x+k)) ≤ ((s.card:ℚ)*K j)*M (2*x+r+j) := by
+    obtain ⟨small,large⟩ := scaling (2*x+r) j (by omega)
+    change M (2*x+r) ≤ K j * M (2*x+r+j) at large
+    unfold W fW
+    rw [sum_image (by intro a ha b hb e; exact Nat.add_left_cancel e),fm_eq]
+    simp only [div_eq_mul_inv, Finset.sum_mul]
+    constructor
+    · apply sum_le_sum
+      intro k hk
+      have hkr : k ≤ r := by have := hs hk; simp only [box,mem_Ioo] at this; omega
+      rw [fast_eq _ _ hkr]
+      have rel := (div_le_div_iff₀ (mpos r) (mpos (2*x+r))).mp (relative r k x hkr)
+      calc
+        _ = (B r k * (M (2*x+r+j)/2^j)) / M r := by ring
+        _ ≤ (B r k * M (2*x+r)) / M r := by
+          apply div_le_div_of_nonneg_right _ (mpos r).le
+          exact mul_le_mul_of_nonneg_left small (bnonneg _ _)
+        _ ≤ _ := (div_le_iff₀ (mpos r)).mpr rel
+    · calc
+        _ ≤ ∑ _k ∈ s, (K j*M (2*x+r+j)) := sum_le_sum (fun k _ => (bmax _ _).trans large)
+        _ = _ := by simp [mul_assoc]
+
+  have local_bounds (r j c x : ℕ) (hr : 200 ≤ r) (hc : 3*r ≤ c) (hf : c < 5*r) :
+      L r j c * M (2*x+r+j) ≤ D (2*x+r) (8*x+c) ∧
+      D (2*x+r) (8*x+c) ≤ U r j c * M (2*x+r+j) := by
+    have a := moved_sum r j x hr (lo r c) (filter_subset _ _)
+    have b := moved_sum r j x hr (hi r c) (filter_subset _ _)
+    unfold D L U
+    rw [shift_lo r c x hc hf,shift_hi r c x hc hf]
+    constructor <;> linarith only [a.1,a.2,b.1,b.2]
+
+  let lower10 (n : ℕ) := ∑ j ∈ range 10, L (n-j) j (4*(n-1))
+  let upper10 (n : ℕ) := (∑ j ∈ range 10, U (n-j) j (4*(n-1)-1)) + 144*K 10
+
+
+
+  have checked_bounds (n : ℕ) (hn : n=251 ∨ n=252) :
+      (0 : ℚ) < lower10 n ∧ upper10 n < 0 := by
+    dsimp only [lower10,upper10,L,U,fW,fM,fB,K,lo,hi,box]
+    rcases hn with h|h <;> subst n <;> decide +kernel
+
+
+
+
+  have split10 (f : ℕ → ℚ) (N : ℕ) (hn : 10 ≤ N) :
+      ∑ r ∈ range (N+1), f r =
+      (∑ r ∈ range (N-10+1), f r) + ∑ j ∈ range 10, f (N-j) := by
+    rw [show N+1=(N-10+1)+10 by omega,sum_range_add]
+    congr 1
+    apply sum_nbij' (fun i => 9-i) (fun i => 9-i)
+    all_goals first | (intro i hi; simp only [mem_range] at *; omega) |
+      (intro i hi; simp only [mem_range] at hi; congr 1; omega)
+
+  have brackets (N : ℕ) (hN : 251 ≤ N) :
+      0 < ∑ r ∈ range (N+1), D r (4*(N-1)) ∧
+      (∑ r ∈ range (N+1), D r (4*(N-1)-1)) < 0 := by
+    let n := 251+(N-251)%2
+    let x := (N-251)/2
+    have size : N=2*x+n := by dsimp [n,x]; omega
+    have parity : n=251 ∨ n=252 := by dsimp [n]; omega
+    obtain ⟨s,t⟩ := checked_bounds n parity
+    have h0 := mul_pos s (mpos N)
+    have h1 := mul_neg_of_neg_of_pos t (mpos N)
+    unfold lower10 at h0; rw [sum_mul] at h0
+    unfold upper10 at h1; rw [add_mul,sum_mul] at h1
+    have near (j : ℕ) (hj : j ∈ range 10) (i : ℕ) (hi : i ≤ 1) :
+        L (n-j) j (4*(n-1)-i)*M N ≤ D (N-j) (4*(N-1)-i) ∧
+        D (N-j) (4*(N-1)-i) ≤ U (n-j) j (4*(n-1)-i)*M N := by
+      simp only [mem_range] at hj
+      have h := local_bounds (n-j) j (4*(n-1)-i) x (by omega) (by omega) (by omega)
+      rwa [show 2*x+(n-j)+j=N by omega,show 2*x+(n-j)=N-j by omega,
+        show 8*x+(4*(n-1)-i)=4*(N-1)-i by omega] at h
+    have lower := sum_le_sum (s := range 10) (fun j hj => (near j hj 0 (by decide)).1)
+    have upper := sum_le_sum (s := range 10) (fun j hj => (near j hj 1 (by decide)).2)
+    simp only [Nat.sub_zero] at lower
+    have tail₀ : 0 ≤ ∑ r ∈ range (N-10+1), D r (4*(N-1)) := by
+      apply sum_nonneg
+      intro r hr
+      simp only [mem_range] at hr
+      simpa only [show r+(N-r)=N by omega] using earlier_pos r (N-r) (by omega)
+    have tail₁ := tail_upper (N-10) 10 (by decide)
+    have sc := (scaling (N-10) 10 (by omega)).2
+    rw [show N-10+10=N by omega] at tail₁ sc
+    change M (N-10) ≤ K 10*M N at sc
+    norm_num only [Nat.cast_ofNat, Nat.reduceAdd, Nat.reduceMul] at tail₁
+    rw [split10 (fun r => D r (4*(N-1))) N (by omega),
+        split10 (fun r => D r (4*(N-1)-1)) N (by omega)]
+    constructor <;> linarith only [h0,h1,lower,upper,tail₀,tail₁,sc]
+
+  let score (p : ℕ × ℕ) : ℤ := 3*(p.1:ℤ)+2*p.2
+  let signed (N : ℕ) (d : ℤ) : ℚ :=
+    ∑ p ∈ entries N, if score p ≤ d then B p.1 p.2 else -B p.1 p.2
+
+  have signed_rows (N c : ℕ) : signed N c = ∑ r ∈ range (N+1), D r c := by
+    unfold signed entries
+    rw [sum_filter,sum_product]
+    apply sum_congr rfl
+    intro r hr
+    rw [← signed_row]
+    have boxeq : box r = (range (N+1)).filter (fun k => 1 ≤ k ∧ k+1 ≤ r) := by
+      ext k; simp only [box,mem_Ioo,mem_range,mem_filter] at *; omega
+    rw [boxeq,sum_filter]
+    apply sum_congr rfl
+    intro k hk
+    simp only [score]
+    have cond : 3*(r:ℤ)+2*k ≤ c ↔ 3*r+2*k ≤ c := by omega
+    simp only [cond]
+
+  have signed_mono (N : ℕ) {a b : ℤ} (h : a ≤ b) : signed N a ≤ signed N b := by
+    unfold signed
+    apply sum_le_sum
+    intro p hp
+    have h0 := bnonneg p.1 p.2
+    split_ifs <;> first | rfl | omega | linarith
+
+  have cut_three_two (N : ℕ) (hn : 251 ≤ N) (d : ℤ) :
+      (∑ p ∈ (entries N).filter (fun p => d < 3*(p.1:ℤ)+2*p.2), p.1.choose p.2) ≠
+       ∑ p ∈ (entries N).filter (fun p => 3*(p.1:ℤ)+2*p.2 ≤ d), p.1.choose p.2 := by
+    intro he
+    have he' : (∑ p ∈ (entries N).filter (fun p => d < score p), B p.1 p.2) =
+            ∑ p ∈ (entries N).filter (fun p => score p ≤ d), B p.1 p.2 := by
+      unfold B score; exact_mod_cast he
+    have zero : signed N d = 0 := by
+      have e : signed N d =
+          (∑ p ∈ (entries N).filter (fun p => score p ≤ d), B p.1 p.2) -
+          (∑ p ∈ (entries N).filter (fun p => d < score p), B p.1 p.2) := by
+        unfold signed
+        rw [sum_filter,sum_filter,←sum_sub_distrib]
+        apply sum_congr rfl; intro p hp
+        split_ifs <;> first | omega | ring
+      rw [e,he',sub_self]
+    obtain ⟨hlo,hhi⟩ := brackets N hn
+    rw [← signed_rows] at hlo hhi
+    by_cases h : (4*(N-1):ℕ) ≤ d
+    · linarith only [hlo,zero,signed_mono N h]
+    · have g : d ≤ ((4*(N-1)-1:ℕ):ℤ) := by omega
+      linarith only [hhi,zero,signed_mono N g]
+  let t := b/2
+  have ht : 0<t := by dsimp [t]; omega
+  have ha : a=3*t := by dsimp [t]; omega
+  have hbb : b=2*t := by dsimp [t]; omega
+  have cmp (p : ℕ × ℕ) : (3*(p.1:ℤ)+2*p.2 ≤ d/t) ↔ a*(p.1:ℤ)+b*p.2 ≤ d := by
+    rw [Int.le_ediv_iff_mul_le ht,ha,hbb]; ring_nf
+  have uc : (entries N).filter (fun p => d < a*(p.1:ℤ)+b*p.2) =
+      (entries N).filter (fun p => d/t < 3*(p.1:ℤ)+2*p.2) := by
+    apply filter_congr; intro p hp; simpa only [not_le] using (not_congr (cmp p)).symm
+  have lc : (entries N).filter (fun p => a*(p.1:ℤ)+b*p.2 ≤ d) =
+      (entries N).filter (fun p => 3*(p.1:ℤ)+2*p.2 ≤ d/t) := by
+    apply filter_congr; intro p hp; exact (cmp p).symm
+  rw [uc,lc]
+  exact cut_three_two N hn (d/t)
+
 
 /-- All interior entries are at least their row index. -/
 theorem entry_lower : ∀ n j : ℕ, 0 < j → j < n → n ≤ n.choose j
@@ -1038,12 +1414,14 @@ theorem main : H1 → H2 → OMA.R_mse_4815847_R1.H2 := by
     rw [hf]
     exact (row_dominant n (by omega) a 0 t ha.le le_rfl (by simp; omega)).symm
   have bp : 0 < b := by omega
+  by_cases ray : 2*a=3*b
+  · exact cut_ratio_three_two n (by omega) a b t bp ray
   by_cases col : a ≤ b
   · exact column_dominant n (by omega) a b t ha col
   by_cases rowBound : ((n:ℤ)*b)^2 ≤ a^2+4*n*a*b
   · exact quadratic_slope n (by omega) a b t ha bp rowBound
   rcases (show n%2=0 ∨ n%2=1 by omega) with hp | hp
-  · exact evenCase n hn hp a b t ha bp hau hbu ht (by omega) (by omega)
-  · exact oddCase n hn hp a b t ha bp hau hbu ht (by omega) (by omega)
+  · exact evenCase n hn hp a b t ha bp hau hbu ht ray (by omega) (by omega)
+  · exact oddCase n hn hp a b t ha bp hau hbu ht ray (by omega) (by omega)
 
 end OMA.R_mse_4815847_R1_H2_R1
