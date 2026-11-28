@@ -2,6 +2,103 @@ import OMAReductions.R_Erdos67_erdos_67_variants_complex_R1_H2_R1_H1_R1
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.ModEq
+import Mathlib
+
+-- Three helper lemmas copied verbatim from the merged reduction reductions/Erdos67.erdos_67.R1.lean
+-- (lines 690-774), which the reused proof calls as OMA.R_Erdos67_erdos_67_R1.sum_inv_sqrt_bounds.
+section CopiedErdos67R1
+open Filter Finset MeasureTheory Complex
+open scoped Topology Classical BigOperators
+namespace OMA.R_Erdos67_erdos_67_R1
+
+lemma sum_inv_Icc_two_le_log (N : ℕ) :
+    ∑ n ∈ Finset.Icc 2 N, (1 / (n : ℝ)) ≤ Real.log (N : ℝ) := by
+  induction N with
+  | zero => simp
+  | succ m ih =>
+    cases m with
+    | zero => simp
+    | succ k =>
+      have hsub : Finset.Icc 2 (k + 2) = insert (k + 2) (Finset.Icc 2 (k + 1)) := by
+        ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+      rw [hsub, Finset.sum_insert (by simp)]
+      have hk1 : (0 : ℝ) < (k + 1 : ℕ) := by positivity
+      have hk2 : (0 : ℝ) < (k + 2 : ℕ) := by positivity
+      have hlog := Real.log_le_sub_one_of_pos (div_pos hk1 hk2)
+      rw [Real.log_div hk1.ne' hk2.ne'] at hlog
+      have h1 : ((k + 1 : ℕ) : ℝ) / ((k + 2 : ℕ) : ℝ) - 1 = -(1 / ((k + 2 : ℕ) : ℝ)) := by
+        push_cast; field_simp; ring
+      linarith
+
+lemma sum_inv_Icc_ge_log_sub (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) :
+    Real.log ((b + 1 : ℕ) : ℝ) - Real.log (a : ℝ) ≤ ∑ n ∈ Finset.Icc a b, (1 / (n : ℝ)) := by
+  induction b, hab using Nat.le_induction with
+  | base =>
+    simp only [Finset.Icc_self, Finset.sum_singleton]
+    have hapos : (0 : ℝ) < a := by exact_mod_cast (show 0 < a by omega)
+    have ha1pos : (0 : ℝ) < (a + 1 : ℕ) := by positivity
+    have hlog := Real.log_le_sub_one_of_pos (div_pos ha1pos hapos)
+    rw [Real.log_div ha1pos.ne' hapos.ne'] at hlog
+    have h1 : ((a + 1 : ℕ) : ℝ) / (a : ℝ) - 1 = 1 / (a : ℝ) := by push_cast; field_simp; ring
+    linarith
+  | succ k hka ih =>
+    have hsub : Finset.Icc a (k + 1) = insert (k + 1) (Finset.Icc a k) := by
+      ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+    rw [hsub, Finset.sum_insert (by simp)]
+    have hk1pos : (0 : ℝ) < (k + 1 : ℕ) := by positivity
+    have hk2pos : (0 : ℝ) < (k + 2 : ℕ) := by positivity
+    have hlog := Real.log_le_sub_one_of_pos (div_pos hk2pos hk1pos)
+    rw [Real.log_div hk2pos.ne' hk1pos.ne'] at hlog
+    have h1 : ((k + 2 : ℕ) : ℝ) / ((k + 1 : ℕ) : ℝ) - 1 = 1 / ((k + 1 : ℕ) : ℝ) := by
+      push_cast; field_simp; ring
+    linarith
+
+lemma sum_inv_sqrt_bounds {X : ℕ} (hX : 100 ≤ X) :
+    (1 / 3 : ℝ) * Real.log (X : ℝ) ≤ ∑ n ∈ Finset.Icc (Nat.sqrt X + 1) X, (1 / (n : ℝ)) ∧
+    ∑ n ∈ Finset.Icc (Nat.sqrt X + 1) X, (1 / (n : ℝ)) ≤ Real.log (X : ℝ) := by
+  have hsqrt_le : Nat.sqrt X + 1 ≤ X := by
+    have h1 : Nat.sqrt X ≤ 10 → Nat.sqrt X + 1 ≤ X := by omega
+    have h2 : Nat.sqrt X * Nat.sqrt X ≤ X := Nat.sqrt_le X
+    nlinarith
+  constructor
+  · have h1 := sum_inv_Icc_ge_log_sub (Nat.sqrt X + 1) X (by omega) hsqrt_le
+    have hXpos : (0 : ℝ) < X := by positivity
+    have hlog_ge : Real.log (X : ℝ) ≤ Real.log ((X + 1 : ℕ) : ℝ) :=
+      Real.log_le_log hXpos (by exact_mod_cast Nat.le_succ X)
+    have hs_le : ((Nat.sqrt X + 1 : ℕ) : ℝ) ≤ 2 * Real.sqrt (X : ℝ) := by
+      have hsq : (Nat.sqrt X : ℝ) ≤ Real.sqrt (X : ℝ) := by
+        rw [← Real.sqrt_sq (Nat.cast_nonneg (Nat.sqrt X))]
+        exact Real.sqrt_le_sqrt (by rw [sq]; exact_mod_cast Nat.sqrt_le X)
+      have h1le : (1 : ℝ) ≤ Real.sqrt (X : ℝ) := by
+        rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by exact_mod_cast (show 1 ≤ X by omega))
+      push_cast; linarith
+    have hlog_s : Real.log ((Nat.sqrt X + 1 : ℕ) : ℝ) ≤ Real.log 2 + (1 / 2 : ℝ) * Real.log (X : ℝ) := by
+      calc
+        Real.log ((Nat.sqrt X + 1 : ℕ) : ℝ)
+            ≤ Real.log (2 * Real.sqrt (X : ℝ)) := Real.log_le_log (by positivity) hs_le
+        _ = Real.log 2 + Real.log (Real.sqrt (X : ℝ)) :=
+              Real.log_mul (by norm_num) (Real.sqrt_pos.mpr hXpos).ne'
+        _ = Real.log 2 + (1 / 2 : ℝ) * Real.log (X : ℝ) := by
+              rw [Real.log_sqrt hXpos.le]; ring
+    have hlog2 : 6 * Real.log 2 ≤ Real.log (X : ℝ) := by
+      have h64 : (2 : ℝ) ^ 6 ≤ (X : ℝ) := by
+        have : 64 ≤ X := by omega
+        have : (64 : ℝ) ≤ X := by exact_mod_cast this
+        linarith
+      calc 6 * Real.log 2 = Real.log ((2 : ℝ) ^ 6) := by rw [Real.log_pow]; ring
+        _ ≤ Real.log (X : ℝ) := Real.log_le_log (by norm_num) h64
+    linarith
+  · have hsub : Finset.Icc (Nat.sqrt X + 1) X ⊆ Finset.Icc 2 X := by
+      intro n hn
+      obtain ⟨h1, h2⟩ := Finset.mem_Icc.mp hn
+      have hs1 : 1 ≤ Nat.sqrt X := Nat.le_sqrt.mpr (by omega)
+      exact Finset.mem_Icc.mpr ⟨by omega, h2⟩
+    exact (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity).trans
+      (sum_inv_Icc_two_le_log X)
+
+end OMA.R_Erdos67_erdos_67_R1
+end CopiedErdos67R1
+
 
 -- Step Erdos67.erdos_67.variants.complex.R1.H2.R1.H1.R1.H2: its statement is word for word that of Erdos67.erdos_67.R1.H1.R1.H2,
 -- whose merged proof (proofs/Erdos67.erdos_67.R1.H1.R1.H2.lean) is reused here unchanged except for the import and the target.
