@@ -38,13 +38,11 @@ private theorem forbidden_pair (k : ℕ) :
 theorem no_five (n : ℕ) : ¬ (∀ i : ℕ, i < 5 → equalDigitSums (n + i)) := by
   intro run
   let k := (n + 2) / 4
-  have start : n ≤ 4 * k + 1 := by dsimp [k]; omega
-  have finish : 4 * k + 2 < n + 5 := by dsimp [k]; omega
   apply forbidden_pair k
+  dsimp [k]
   constructor
-  · simpa only [Nat.add_sub_of_le start] using run (4 * k + 1 - n) (by omega)
-  · have h : n ≤ 4 * k + 2 := by omega
-    simpa only [Nat.add_sub_of_le h] using run (4 * k + 2 - n) (by omega)
+  · convert run (4 * ((n + 2) / 4) + 1 - n) (by omega) using 1 <;> omega
+  · convert run (4 * ((n + 2) / 4) + 2 - n) (by omega) using 1 <;> omega
 
 end EqualDigitSumRuns
 
