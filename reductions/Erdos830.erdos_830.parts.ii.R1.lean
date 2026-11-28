@@ -243,11 +243,12 @@ def H1 : Prop :=
 
 open scoped Classical in
 /-- A large common fiber near its divisor sum supplies straddling
-candidates. The two fixed coprime multipliers have the same divisor sum. -/
+candidates. Both fixed multipliers have the same divisor sum, and each
+is coprime to every member of the fiber. -/
 theorem candidate_count_of_fiber (x : ℝ) (s : ℕ) (F : Finset ℕ)
     (cap : 504*s ≤ ⌊x⌋₊)
-    (fiber : ∀ n ∈ F, 0<n ∧ n≤s ∧ 9*s<10*n ∧
-      n.Coprime 220 ∧ n.Coprime 284 ∧ σ 1 n=s) :
+    (fiber : ∀ n ∈ F, 0 < n ∧ n ≤ s ∧ 9 * s < 10 * n ∧
+      n.Coprime 220 ∧ n.Coprime 284 ∧ σ 1 n = s) :
     F.card * F.card ≤ ((Finset.Icc 1 ⌊x⌋₊ ×ˢ Finset.Icc 1 ⌊x⌋₊).filter fun (a,b) =>
       σ 1 a = σ 1 b ∧ 2*a < σ 1 a ∧ σ 1 a < 2*b ∧ σ 1 a ≤ 2*⌊x⌋₊).card := by
   classical
