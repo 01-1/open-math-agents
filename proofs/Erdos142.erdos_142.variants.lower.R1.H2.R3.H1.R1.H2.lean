@@ -2,8 +2,9 @@ import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1
 import Mathlib
 
 -- Step Erdos142.erdos_142.variants.lower.R1.H2.R3.H1.R1.H2: hypothesis H2 of reduction Erdos142.erdos_142.variants.lower.R1.H2.R3.H1.R1 (@eilamc14)
--- Credit: @MattGaiser. The two bridge lemmas apFree_iff and exists_maximizer are copied from the merged reduction
+-- Credit: @MattGaiser. The bridge lemmas use the corresponding facts from the merged reduction
 -- Erdos142.erdos_142.variants.lower.R3 (credit @mucoucah).
+-- This version only carries the direction of the progression bridge used below.
 -- Idea: Bertrand gives a prime p with 2N < p <= 4N; embed an extremal set S of [1, N] in ZMod p. A k-term progression
 -- mod p with nonzero step gives x_i + x_(i+2) = 2 x_(i+1) mod p, hence in the integers since both sides are below p,
 -- so the lifts form an integer progression with nonzero step inside S (reverse it if the step is negative).
@@ -12,42 +13,24 @@ namespace E142step
 
 noncomputable abbrev r := Set.IsAPOfLengthFree.maxCard
 
-lemma apFree_iff {A : Set ℕ} {k : ℕ} (hk : 1 < k) :
-    A.IsAPOfLengthFree k ↔ ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ A := by
+lemma no_positive_step {A : Set ℕ} {k : ℕ} (hk : 1 < k)
+    (hA : A.IsAPOfLengthFree k) :
+    ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ A := by
   have hk' : (1 : ℕ∞) < (k : ℕ∞) := by exact_mod_cast hk
-  constructor
-  · rintro hA ⟨a, d, hd, hterms⟩
-    let f (i : ℕ) := a + i * d
-    let T := (Finset.range k).image f
-    have hf : Function.Injective f := fun i j hij =>
-      Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel hij)
-    have hT : ((T : Finset ℕ) : Set ℕ) = {a + n • d | (n : ℕ) (_ : n < (k : ℕ∞))} := by
-      ext x
-      simp [T, f]
-    have hcard : T.card = k := by simp [T, Finset.card_image_of_injective _ hf]
-    have hsub : (T : Set ℕ) ⊆ A := by
-      intro x hx
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
-      exact hterms i (Finset.mem_range.mp hi)
-    exact hk'.not_ge (hA _ hsub ⟨a, d, by simp [hcard], hT⟩)
-  · intro hno T hsub hT
-    obtain ⟨a, d, hcard, hterms⟩ := hT
-    have hmem (i : ℕ) (hi : i < k) : a + i * d ∈ T := by
-      rw [hterms]
-      exact ⟨i, by exact_mod_cast hi, by simp⟩
-    have hd : 0 < d := by
-      by_contra! h
-      have he : d = 0 := Nat.eq_zero_of_le_zero h
-      have hs : T = {a} := by
-        apply Set.Subset.antisymm
-        · rw [hterms, he]
-          rintro _ ⟨i, -, rfl⟩
-          simp
-        · apply Set.singleton_subset_iff.mpr
-          simpa using hmem 0 (by omega)
-      rw [hs] at hcard
-      exact hk'.ne (by simpa using hcard)
-    exact (hno ⟨a, d, hd, fun i hi => hsub (hmem i hi)⟩).elim
+  rintro ⟨a, d, hd, hterms⟩
+  let f (i : ℕ) := a + i * d
+  let T := (Finset.range k).image f
+  have hf : Function.Injective f := fun i j hij =>
+    Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel hij)
+  have hT : ((T : Finset ℕ) : Set ℕ) = {a + n • d | (n : ℕ) (_ : n < (k : ℕ∞))} := by
+    ext x
+    simp [T, f]
+  have hcard : T.card = k := by simp [T, Finset.card_image_of_injective _ hf]
+  have hsub : (T : Set ℕ) ⊆ A := by
+    intro x hx
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
+    exact hterms i (Finset.mem_range.mp hi)
+  exact hk'.not_ge (hA _ hsub ⟨a, d, by simp [hcard], hT⟩)
 
 lemma exists_maximizer {k : ℕ} (hk : 1 < k) (N : ℕ) :
     ∃ S : Finset ℕ, S ⊆ Finset.Icc 1 N ∧ (S : Set ℕ).IsAPOfLengthFree k ∧
@@ -55,9 +38,14 @@ lemma exists_maximizer {k : ℕ} (hk : 1 < k) (N : ℕ) :
   let C : Set ℕ := {m | ∃ S : Finset ℕ, ∃ _ : S ⊆ Finset.Icc 1 N,
     ∃ _ : (S : Set ℕ).IsAPOfLengthFree k, S.card = m}
   have hz : 0 ∈ C := by
-    refine ⟨∅, Finset.empty_subset _, (apFree_iff hk).mpr ?_, rfl⟩
-    rintro ⟨a, d, -, h⟩
-    simpa using h 0 (by omega)
+    refine ⟨∅, Finset.empty_subset _, ?_, rfl⟩
+    intro T hT hAP
+    obtain ⟨a, d, _, hseq⟩ := hAP
+    have ha : a ∈ T := by
+      rw [hseq]
+      exact ⟨0, by exact_mod_cast (show 0 < k by omega), by simp⟩
+    exfalso
+    simpa using hT ha
   have hb : BddAbove C := by
     refine ⟨N, ?_⟩
     rintro _ ⟨S, hS, -, rfl⟩
@@ -72,7 +60,7 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1.H2
   classical
   obtain ⟨p, hp, hlo, hhi⟩ := Nat.exists_prime_lt_and_le_two_mul (2 * N) (by omega)
   obtain ⟨S, hS, hf, hc⟩ := E142step.exists_maximizer (k := k) (by omega) N
-  have hfree := (E142step.apFree_iff (A := (S : Set ℕ)) (k := k) (by omega)).mp hf
+  have hfree := E142step.no_positive_step (by omega) hf
   refine ⟨p, hp, S.image (fun x : ℕ => (x : ZMod p)), hlo, by omega, ?_, ?_⟩
   · rw [Finset.card_image_of_injOn]
     · exact hc
