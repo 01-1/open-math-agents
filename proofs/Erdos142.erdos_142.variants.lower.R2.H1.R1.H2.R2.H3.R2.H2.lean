@@ -8,5 +8,5 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3
   refine ((summable_nat_rpow.2 (neg_lt_neg one_lt_two)).mul_right
     (log 4 ^ (-2 : ℝ))).congr fun j ↦ ?_
   dsimp
-  rw [← rpow_mul (by positivity), mul_div_cancel₀ _ v.ne',
-    mul_rpow (by positivity) h.le]
+  rw [← rpow_mul (by positivity), mul_rpow (by positivity) h.le]
+  field_simp
