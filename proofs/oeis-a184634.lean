@@ -199,48 +199,36 @@ theorem closed (n : ℕ) (hn : 4 ≤ n) : 5 * a n = 2 * (n : ℤ) ^ 3 - c n := b
   · subst h
     have hc : c (5 * k + 1) = 2 := by
       unfold c
-      rw [if_neg (show ¬ ((5 * k + 1) % 5 = 0) by omega),
-        if_pos (show (5 * k + 1) % 5 = 1 by omega)]
+      simp (disch := omega) only [if_neg, if_pos]
     rw [f1 k (by omega), hc]
     push_cast
     ring
   · subst h
     have hc : c (5 * k + 2) = 1 := by
       unfold c
-      rw [if_neg (show ¬ ((5 * k + 2) % 5 = 0) by omega),
-        if_neg (show ¬ ((5 * k + 2) % 5 = 1) by omega),
-        if_pos (show (5 * k + 2) % 5 = 2 by omega)]
+      simp (disch := omega) only [if_neg, if_pos]
     rw [f2 k, hc]
     push_cast
     ring
   · subst h
     have hc : c (5 * k + 3) = 4 := by
       unfold c
-      rw [if_neg (show ¬ ((5 * k + 3) % 5 = 0) by omega),
-        if_neg (show ¬ ((5 * k + 3) % 5 = 1) by omega),
-        if_neg (show ¬ ((5 * k + 3) % 5 = 2) by omega),
-        if_pos (show (5 * k + 3) % 5 = 3 by omega)]
+      simp (disch := omega) only [if_neg, if_pos]
     rw [f3 k (by omega), hc]
     push_cast
     ring
   · subst h
     have hc : c (5 * k + 4) = 3 := by
       unfold c
-      rw [if_neg (show ¬ ((5 * k + 4) % 5 = 0) by omega),
-        if_neg (show ¬ ((5 * k + 4) % 5 = 1) by omega),
-        if_neg (show ¬ ((5 * k + 4) % 5 = 2) by omega),
-        if_neg (show ¬ ((5 * k + 4) % 5 = 3) by omega)]
+      simp (disch := omega) only [if_neg]
     rw [f4 k, hc]
     push_cast
     ring
 
 theorem recur (n : ℕ) (hn : 12 ≤ n) : a n = 3 * a (n - 1) - 3 * a (n - 2) + a (n - 3) +
     a (n - 5) - 3 * a (n - 6) + 3 * a (n - 7) - a (n - 8) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 12 := ⟨n - 12, by omega⟩
-  rw [show m + 12 - 1 = m + 11 by omega, show m + 12 - 2 = m + 10 by omega,
-    show m + 12 - 3 = m + 9 by omega, show m + 12 - 5 = m + 7 by omega,
-    show m + 12 - 6 = m + 6 by omega, show m + 12 - 7 = m + 5 by omega,
-    show m + 12 - 8 = m + 4 by omega]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 12 ≤ n)
+  simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
   have h12 := closed (m + 12) (by omega)
   have h11 := closed (m + 11) (by omega)
   have h10 := closed (m + 10) (by omega)
