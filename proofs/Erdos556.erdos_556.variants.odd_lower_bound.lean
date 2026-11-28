@@ -103,10 +103,8 @@ lemma oddCycleBadColoring (n N : ℕ) (hn : 3 ≤ n) (hodd : Odd n)
     intro x y h
     exact (hij (h.1.2.symm.trans h.2.2)).elim
   · have twoColorImpossible (f : (cycleGraph n).Coloring Bool) : False := by
-      have hle : (cycleGraph n).chromaticNumber ≤ 2 := by
-        simpa using f.colorable.chromaticNumber_le
-      rw [chromaticNumber_cycleGraph_of_odd n (by omega) hodd] at hle
-      norm_num at hle
+      have hle := f.colorable.chromaticNumber_le
+      norm_num [chromaticNumber_cycleGraph_of_odd n (by omega) hodd] at hle
     intro i
     rintro ⟨f⟩
     have adjacency_color {a b : Fin n} (hab : (cycleGraph n).Adj a b) :
@@ -116,19 +114,17 @@ lemma oddCycleBadColoring (n N : ℕ) (hn : 3 ≤ n) (hodd : Odd n)
       apply Coloring.mk fun a => (e (f a)).1
       intro a b hab h
       have heq : color (f a) (f b) = 0 := adjacency_color hab
-      dsimp [color] at heq
-      split_ifs at heq <;> simp_all
+      simp [color,h] at heq <;> split_ifs at heq <;> simp at heq
     · apply twoColorImpossible
       apply Coloring.mk fun a => (e (f a)).2.1
       intro a b hab h
       have heq : color (f a) (f b) = 1 := adjacency_color hab
-      dsimp [color] at heq
-      split_ifs at heq <;> simp_all
+      simp [color,h] at heq <;> split_ifs at heq <;> simp at heq
     · let block (a : Fin n) := ((e (f a)).1, (e (f a)).2.1)
       have edge_block {a b : Fin n} (hab : (cycleGraph n).Adj a b) : block a = block b := by
         have heq : color (f a) (f b) = 2 := adjacency_color hab
         dsimp [color] at heq
-        split_ifs at heq <;> simp_all [block]
+        split_ifs at heq with h₁ h₂ <;> first | exact Prod.ext h₁ h₂ | simp at heq
       have walk_block {a b : Fin n} (w : (cycleGraph n).Walk a b) : block a = block b := by
         induction w with
         | nil => rfl
