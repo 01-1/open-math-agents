@@ -99,26 +99,115 @@ private def representative (i : Fin 192) : SL(2, ℤ) :=
 private def chart (m p j : ℕ) : ℕ × ℕ :=
   if j < m then (1, j) else (p * (j - m), 1)
 
-/-- The first direction with vanishing cross product modulo the local modulus. -/
-private def localIndex (m p a c : ℕ) : ℕ :=
-  ((List.range (m + m / p)).find? fun j =>
+private def localIndex (m p : ℕ) (hm : 0 < m) (a c : Fin m) : Fin (m + m / p) :=
+  let j := ((List.range (m + m / p)).find? fun j =>
     let (u, v) := chart m p j
-    (a * v) % m == (c * u) % m).getD 0
+    (a.val * v) % m == (c.val * u) % m).getD 0
+  ⟨j % (m + m / p), Nat.mod_lt _ (hm.trans_le (Nat.le_add_right m (m / p)))⟩
 
-private def representativeIndex (a c : Fin 96) : Fin 192 :=
-  ⟨(4 * localIndex 32 2 a.val c.val + localIndex 3 3 a.val c.val) % 192, by omega⟩
+private def smallCross (m p : ℕ) (a c : ℤ) (j : ℕ) : ℤ :=
+  a * (chart m p j).2 - c * (chart m p j).1
 
-set_option maxHeartbeats 0 in
+private def chartCross (m p i j : ℕ) : ℤ :=
+  smallCross m p (chart m p i).1 (chart m p i).2 j
+
+private def part32 (i : Fin 192) : Fin 48 := ⟨i.val / 4, by omega⟩
+private def part3 (i : Fin 192) : Fin 4 := ⟨i.val % 4, by omega⟩
+private def combine (i : Fin 48) (j : Fin 4) : Fin 192 := ⟨4 * i.val + j.val, by omega⟩
+
+private theorem part32_combine (i : Fin 48) (j : Fin 4) : part32 (combine i j) = i := by
+  apply Fin.ext
+  change (4 * i.val + j.val) / 4 = i.val
+  omega
+
+private theorem part3_combine (i : Fin 48) (j : Fin 4) : part3 (combine i j) = j := by
+  apply Fin.ext
+  change (4 * i.val + j.val) % 4 = j.val
+  omega
+
 set_option maxRecDepth 32768 in
-private theorem covers : ∀ a c : Fin 96,
-    cross (a.val : ℤ) (c.val : ℤ) (representativeIndex a c) = 0 := by
+set_option maxHeartbeats 0 in
+private theorem coordinates : ∀ i : Fin 192,
+    let r := chart 32 2 (part32 i).val
+    let s := chart 3 3 (part3 i).val
+    (entries i).a ≡ (r.1 : ℤ) [ZMOD 32] ∧ (entries i).c ≡ (r.2 : ℤ) [ZMOD 32] ∧
+    (entries i).a ≡ (s.1 : ℤ) [ZMOD 3] ∧ (entries i).c ≡ (s.2 : ℤ) [ZMOD 3] := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
 set_option maxRecDepth 32768 in
-private theorem distinct : ∀ i j : Fin 192,
-    cross (entries i).a (entries i).c j = 0 → i = j := by
+set_option maxHeartbeats 0 in
+private theorem covers32 : ∀ a c : Fin 32,
+    (32 : ℤ) ∣ smallCross 32 2 a.val c.val (localIndex 32 2 (by decide) a c).val := by
   decide +kernel
+
+private theorem covers3 : ∀ a c : Fin 3,
+    (3 : ℤ) ∣ smallCross 3 3 a.val c.val (localIndex 3 3 (by decide) a c).val := by
+  decide +kernel
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+private theorem distinct32 : ∀ i j : Fin 48, (32 : ℤ) ∣ chartCross 32 2 i.val j.val → i = j := by
+  decide +kernel
+
+private theorem distinct3 : ∀ i j : Fin 4, (3 : ℤ) ∣ chartCross 3 3 i.val j.val → i = j := by
+  decide +kernel
+
+private theorem cross_zero_iff (a c : ℤ) (i : Fin 192) :
+    cross a c i = 0 ↔ (96 : ℤ) ∣ a * (entries i).c - c * (entries i).a := by
+  have hlevel : ((96 : ℕ) : ℤ) = (96 : ℤ) := by norm_num
+  simpa only [cross, Int.cast_sub, Int.cast_mul, hlevel] using
+    (ZMod.intCast_zmod_eq_zero_iff_dvd (a * (entries i).c - c * (entries i).a) 96)
+
+private def reduce (m : ℕ) (hm : 0 < m) (a : ℕ) : Fin m :=
+  ⟨a % m, Nat.mod_lt _ hm⟩
+
+private theorem reduce_congr (m : ℕ) (hm : 0 < m) (a : ℕ) :
+    (a : ℤ) ≡ ((reduce m hm a).val : ℤ) [ZMOD m] := by
+  rw [Int.natCast_modEq_iff]
+  change a % m = (a % m) % m
+  rw [Nat.mod_mod]
+
+set_option maxRecDepth 32768 in
+private theorem covers (a c : Fin 96) : ∃ i : Fin 192, cross a.val c.val i = 0 := by
+  let a32 := reduce 32 (by decide) a.val
+  let c32 := reduce 32 (by decide) c.val
+  let a3 := reduce 3 (by decide) a.val
+  let c3 := reduce 3 (by decide) c.val
+  let r := localIndex 32 2 (by decide) a32 c32
+  let s := localIndex 3 3 (by decide) a3 c3
+  let i := combine r s
+  refine ⟨i, (cross_zero_iff _ _ _).mpr ?_⟩
+  have hi := coordinates i
+  dsimp only at hi
+  rw [show part32 i = r from part32_combine r s,
+      show part3 i = s from part3_combine r s] at hi
+  have h32 : (32 : ℤ) ∣ (a.val : ℤ) * (entries i).c - (c.val : ℤ) * (entries i).a := by
+    have h := ((reduce_congr 32 (by decide) a.val).mul hi.2.1).sub
+      ((reduce_congr 32 (by decide) c.val).mul hi.1)
+    exact h.dvd_iff.mpr (covers32 a32 c32)
+  have h3 : (3 : ℤ) ∣ (a.val : ℤ) * (entries i).c - (c.val : ℤ) * (entries i).a := by
+    have h := ((reduce_congr 3 (by decide) a.val).mul hi.2.2.2).sub
+      ((reduce_congr 3 (by decide) c.val).mul hi.2.2.1)
+    exact h.dvd_iff.mpr (covers3 a3 c3)
+  omega
+
+set_option maxRecDepth 32768 in
+private theorem distinct (i j : Fin 192) (h : cross (entries i).a (entries i).c j = 0) : i = j := by
+  have h96 := (cross_zero_iff _ _ _).mp h
+  have hi := coordinates i
+  have hj := coordinates j
+  dsimp only at hi hj
+  have h32 := (hi.1.mul hj.2.1).sub (hi.2.1.mul hj.1)
+  have h3 := (hi.2.2.1.mul hj.2.2.2).sub (hi.2.2.2.mul hj.2.2.1)
+  have e32 := distinct32 (part32 i) (part32 j)
+    (h32.dvd_iff.mp (dvd_trans (by decide : (32 : ℤ) ∣ 96) h96))
+  have e3 := distinct3 (part3 i) (part3 j)
+    (h3.dvd_iff.mp (dvd_trans (by decide : (3 : ℤ) ∣ 96) h96))
+  have hdiv := congrArg Fin.val e32
+  have hmod := congrArg Fin.val e3
+  change i.val / 4 = j.val / 4 at hdiv
+  change i.val % 4 = j.val % 4 at hmod
+  exact Fin.ext (by omega)
 
 private lemma coset_eq (g h : SL(2, ℤ)) :
     (QuotientGroup.mk g : SL(2, ℤ) ⧸ Gamma0 96) = QuotientGroup.mk h ↔
@@ -147,11 +236,11 @@ theorem index : (Gamma0 96).index = 192 := by
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
     let a := residue (g 0 0)
     let c := residue (g 1 0)
-    refine ⟨representativeIndex a c, ?_⟩
+    obtain ⟨i, hi⟩ := covers a c
+    refine ⟨i, ?_⟩
     symm
-    apply (coset_eq g (representative (representativeIndex a c))).mpr
-    have hcover := covers a c
-    simpa [cross, a, c, cast_residue, representative] using hcover
+    apply (coset_eq g (representative i)).mpr
+    simpa [cross, a, c, cast_residue, representative] using hi
   rw [Subgroup.index_eq_card, ← Nat.card_congr (Equiv.ofBijective toCoset ⟨hinj, hsurj⟩)]
   simp
 
