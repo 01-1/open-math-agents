@@ -10,8 +10,6 @@ Santos Cruz and Luca used the same parity method for cubes in their 2015
 paper (https://doi.org/10.2140/involve.2015.8.745).
 -/
 
-namespace OddDivisorSum
-
 open OMA.S_oeis_a011257
 
 private def k : ℕ := 2^3 * 29^2 * 37^2 * 59^2 * 313^2 * 3541^2
@@ -45,7 +43,7 @@ private theorem values : Values k 18122928246178169057280 8023841864867130873889
   have h₃₁₃ := combine h₅₉ (square_values 313 (by norm_num)) (by decide)
   exact combine h₃₁₃ (square_values 3541 (by norm_num)) (by decide)
 
-theorem counterexample : ¬ (type_of% @OMA.S_oeis_a011257.main) := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a011257.main) := by
   intro h
   have sigma_value : sigma k = 80238418648671308738895 := by
     rw [sigma, ← ArithmeticFunction.sigma_one_apply]
@@ -57,6 +55,3 @@ theorem counterexample : ¬ (type_of% @OMA.S_oeis_a011257.main) := by
   rw [sigma_value] at he
   norm_num at he
 
-end OddDivisorSum
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a011257.main) := OddDivisorSum.counterexample
