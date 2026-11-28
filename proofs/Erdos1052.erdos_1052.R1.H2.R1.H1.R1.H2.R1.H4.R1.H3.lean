@@ -512,7 +512,7 @@ private theorem kill_11 {m e : ℕ} {P : Finset ℕ}
       have h2d : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
       have hbad : 2 ∣ 1 := (Nat.dvd_add_right h2d).mp hqd
       norm_num at hbad
-    have hq4 : q % 4 = 1 := mod_four_of_dvd_one_add_pow_even hqp hq2 hmEven
+    have hq4 : q % 4 = 1 := mod_four_of_dvd_one_add_pow_even (p := 2) hqp hq2 hmEven
       (by simpa [add_comm] using hqd)
     have hq11 : q ≠ 11 := by intro h; subst q; norm_num at hq4
     have hqP : q ∈ P := S2 q hqp hq2 (by simpa using hq11) hqd
