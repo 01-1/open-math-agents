@@ -1,5 +1,12 @@
 import OMAStatements.S_oeis_a203775
 
+/-!
+Proof of Yanev's formula for OEIS A203775.
+Both sides equal Q n, the product of k^2 + n^2 over k < n: the left side because
+v(2n+1) = v(2n) * 2 * Q(n)^2 (pair the factors with equal floor(i/2)), the right side by the
+functional equation and the reflection formula of the Gamma function at z = i * n.
+-/
+
 namespace OMAx
 
 open Finset
