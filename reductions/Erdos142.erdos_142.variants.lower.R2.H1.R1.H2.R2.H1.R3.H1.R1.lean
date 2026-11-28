@@ -1,5 +1,6 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3
 import Mathlib.Combinatorics.Additive.AP.Three.Behrend
+import Mathlib.Analysis.SpecialFunctions.Pow.NthRootLemmas
 
 /-!
 At a first crossing write x = n / r₃(n). Separate the quantitative
@@ -19,12 +20,14 @@ construct a cover by splitting arbitrary color classes by binary digits.
 The later lemmas also give a bound at any interval length using the common
 differences of monochromatic triples through each point. Only the subset
 with many such differences needs a further coloring argument.
-The last reduction iterates this removal. Any persistent obstruction
+One reduction iterates this removal. Any persistent obstruction
 contains a critical subset in one original color, with disjoint triples
 through every point. The set realizes many distinct common differences.
 Splitting the interval in half ensures that a monochromatic triple in one
 half extends at one end. Many different steps must extend a triple of
 the critical set to a fourth point of the same fixed second color.
+The endpoint-list lemma colors the concentrated case. Combining the two
+halves of every original color reduces H2 to the dispersed half-classes.
 -/
 namespace OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1
 
@@ -1572,5 +1575,304 @@ theorem ramsey_of_fourth_color_steps :
   have mono (x : ℕ) (hx : x ∈ S) : f x = j.val := (mem_filter.mp (sub hx)).2
   intro d M hd hbudget cap
   exact critical_fourth_color f j S inside mono bound noFour resists hd hbudget cap
+
+/-- Each prescribed fourth point forbids at most one earlier label at x.
+If the point lies below x, the earlier neighbor is the midpoint. If it
+lies above x, the earlier neighbor is its reflection in x. -/
+theorem local_endpoint_labels (n M : ℕ) (Y : ℕ → Finset ℕ) (size : ∀ x ≤ n, (Y x).card ≤ M) :
+    ∃ c : ℕ → Fin (M+1), ∀ a s : ℕ, 0 < s → a+2*s ≤ n →
+      (a+3*s ∈ Y (a+2*s) ∨ ∃ y ∈ Y (a+s), y+s=a) →
+      c a = c (a+s) → c (a+s) = c (a+2*s) → False := by
+  classical
+  let prev (x y : ℕ) := if y < x then (x+y)/2 else 2*x-y
+  have build (N : ℕ) : N ≤ n → ∃ c : ℕ → Fin (M+1),
+      ∀ x ≤ N, ∀ y ∈ Y x, prev x y < x → c x ≠ c (prev x y) := by
+    induction N with
+    | zero => exact fun _ => ⟨fun _ => 0,fun x hx y _ h => by omega⟩
+    | succ N ih =>
+      intro hN
+      obtain ⟨c,hc⟩ := ih (by omega)
+      let used := (Y (N+1)).image (fun y => c (prev (N+1) y))
+      have count : used.card < (univ : Finset (Fin (M+1))).card := by
+        simpa only [card_univ,Fintype.card_fin] using
+          (card_image_le (s := Y (N+1)) (f := fun y => c (prev (N+1) y))).trans_lt
+            (Nat.lt_succ_of_le (size _ hN))
+      obtain ⟨i,-,fresh⟩ := exists_mem_notMem_of_card_lt_card count
+      refine ⟨fun x => if x=N+1 then i else c x,?_⟩
+      intro x hx y hy hprev
+      by_cases top : x=N+1
+      · subst x
+        simp only [if_neg (by omega : prev (N+1) y ≠ N+1)]
+        intro eq
+        exact fresh (mem_image.mpr ⟨y,hy,eq.symm⟩)
+      · simp only [if_neg top,if_neg (by omega : prev x y ≠ N+1)]
+        exact hc x (by omega) y hy hprev
+  obtain ⟨c,hc⟩ := build n le_rfl
+  refine ⟨c,?_⟩
+  intro a s hs hn hit eq₁ eq₂
+  rcases hit with h | ⟨y,hy,hy'⟩
+  · have pre : prev (a+2*s) (a+3*s) = a+s := by
+      simp only [prev,if_neg (by omega : ¬ a+3*s < a+2*s)]
+      omega
+    have ne := hc _ hn _ h (by rw [pre]; omega)
+    rw [pre] at ne
+    exact ne eq₂.symm
+  · have pre : prev (a+s) y = a := by
+      simp only [prev,if_pos (by omega : y < a+s)]
+      omega
+    have ne := hc _ (by omega : a+s ≤ n) _ hy (by rw [pre]; omega)
+    rw [pre] at ne
+    exact ne eq₁.symm
+
+/-- For a common endpoint set Y, one extra color beyond its cardinality
+breaks every triple that one of these points extends in either direction. -/
+theorem endpoint_labels (n : ℕ) (Y : Finset ℕ) :
+    ∃ c : ℕ → Fin (Y.card+1), ∀ a s : ℕ, 0 < s → a+2*s ≤ n →
+      (a+3*s ∈ Y ∨ ∃ y ∈ Y, y+s=a) →
+      c a = c (a+s) → c (a+s) = c (a+2*s) → False :=
+  local_endpoint_labels n Y.card (fun _ => Y) (fun _ _ => le_rfl)
+
+/-- It suffices to hit triples with both ends in the same half. An endpoint
+outside the left boundary is excluded by requiring y+s=a in the backward
+orientation and taking Y inside the interval when that restriction is needed. -/
+theorem endpoint_half_cover {n : ℕ} (S Y : Finset ℕ) (inside : S ⊆ Icc 1 n)
+    (hit : ∀ a s : ℕ, 0 < s → ({a,a+s,a+2*s} : Finset ℕ) ⊆ S →
+      (2*a ≤ n ↔ 2*(a+2*s) ≤ n) → (a+3*s ∈ Y ∨ ∃ y ∈ Y, y+s=a)) :
+    ∃ c : ℕ → Fin (2*(Y.card+1)), ∀ a s : ℕ, 0 < s → ({a,a+s,a+2*s} : Finset ℕ) ⊆ S →
+      c a = c (a+s) → c (a+s) = c (a+2*s) → False := by
+  classical
+  obtain ⟨col,good⟩ := endpoint_labels n Y
+  let idx := Fintype.equivFinOfCardEq (α := Bool × Fin (Y.card+1)) (n := 2*(Y.card+1)) (by simp)
+  let tag (x : ℕ) := (decide (2*x ≤ n),col x)
+  refine ⟨fun x => idx (tag x),?_⟩
+  intro a s hs sub eq₁ eq₂
+  have p := idx.injective eq₁
+  have q := idx.injective eq₂
+  have side : decide (2*a ≤ n) = decide (2*(a+2*s) ≤ n) := congrArg Prod.fst (p.trans q)
+  have same : 2*a ≤ n ↔ 2*(a+2*s) ≤ n := by simpa using side
+  have end_mem : a+2*s ∈ S := sub (by simp)
+  exact good a s hs (mem_Icc.mp (inside end_mem)).2 (hit a s hs sub same)
+    (congrArg Prod.snd p) (congrArg Prod.snd q)
+
+private def place (x a s : ℕ) : Fin 3 :=
+  if x = a then 0 else if x = a+s then 1 else 2
+
+/-- A vertex, its position in a triple, and one fourth endpoint determine the triple. -/
+private theorem recover_incidence {x a b s t y : ℕ} (hs : 0 < s) (ht : 0 < t)
+    (hx : x=a ∨ x=a+s ∨ x=a+2*s) (hx' : x=b ∨ x=b+t ∨ x=b+2*t)
+    (ha : y=a+3*s ∨ y+s=a) (hb : y=b+3*t ∨ y+t=b)
+    (hp : place x a s = place x b t) : (a,s) = (b,t) := by
+  have aligned : (x=a ∧ x=b) ∨ (x=a+s ∧ x=b+t) ∨ (x=a+2*s ∧ x=b+2*t) := by
+    unfold place at hp
+    split_ifs at hp <;> try norm_num at hp <;> omega
+  rcases aligned with ⟨u,v⟩ | ⟨u,v⟩ | ⟨u,v⟩ <;> rcases ha with u' | u' <;>
+    rcases hb with v' | v' <;> exact Prod.ext (by dsimp; omega) (by dsimp; omega)
+
+/-- The possible fourth endpoints may be chosen separately at every vertex.
+If every triple through x meets its endpoint list and that list has at most
+h²/3 entries, the whole set admits a coloring with 2h colors. -/
+theorem color_of_endpoint_lists (S : Finset ℕ) (Y : ℕ → Finset ℕ) (h : ℕ) (hh : 0 < h)
+    (size : ∀ x ∈ S, 3*(Y x).card ≤ h^2)
+    (hit : ∀ a s : ℕ, 0 < s → ({a,a+s,a+2*s} : Finset ℕ) ⊆ S →
+      ∀ x ∈ ({a,a+s,a+2*s} : Finset ℕ), ∃ y ∈ Y x, y=a+3*s ∨ y+s=a) :
+    ∃ c : ℕ → Fin (2*h), ∀ a s : ℕ, 0 < s → ({a,a+s,a+2*s} : Finset ℕ) ⊆ S →
+      c a = c (a+s) → c (a+s) = c (a+2*s) → False := by
+  classical
+  let triple (p : ℕ × ℕ) : Finset ℕ := {p.1,p.1+p.2,p.1+2*p.2}
+  let pairs := (S ×ˢ Icc 1 (S.sup id)).filter (fun p => triple p ⊆ S)
+  let edge (p : ℕ × ℕ) := (univ : Finset ↥S).filter (fun v => v.val ∈ triple p)
+  let E := pairs.image edge
+  have hpairs {p : ℕ × ℕ} (hp : p ∈ pairs) : 0 < p.2 ∧ triple p ⊆ S :=
+    ⟨(mem_Icc.mp (mem_product.mp (mem_filter.mp hp).1).2).1,(mem_filter.mp hp).2⟩
+  have hpairs' {a s : ℕ} (hs : 0 < s) (sub : triple (a,s) ⊆ S) : (a,s) ∈ pairs := by
+    have ht : a+2*s ∈ S := sub (by simp [triple])
+    have hb : a+2*s ≤ S.sup id := le_sup (f := id) ht
+    exact mem_filter.mpr ⟨mem_product.mpr ⟨sub (by simp [triple]),mem_Icc.mpr ⟨hs,by omega⟩⟩,sub⟩
+  have memEdge (p : ℕ × ℕ) (v : ↥S) : v ∈ edge p ↔ v.val ∈ triple p := by simp [edge]
+  have three (e : Finset ↥S) (he : e ∈ E) : e.card = 3 := by
+    obtain ⟨⟨a,s⟩,hs,rfl⟩ := mem_image.mp he
+    obtain ⟨positive,sub⟩ := hpairs hs
+    change 0 < s at positive
+    have imageTriple : (edge (a,s)).image Subtype.val = triple (a,s) := by
+      ext x
+      constructor
+      · rintro hx
+        obtain ⟨v,hv,rfl⟩ := mem_image.mp hx
+        exact (memEdge _ _).mp hv
+      · intro hx
+        exact mem_image.mpr ⟨⟨x,sub hx⟩,(memEdge _ _).mpr hx,rfl⟩
+    rw [← card_image_of_injective _ Subtype.val_injective,imageTriple]
+    exact card_eq_three.mpr ⟨a,a+s,a+2*s,by omega,by omega,by omega,rfl⟩
+  have degree (x : ↥S) : (E.filter (fun e => x ∈ e)).card ≤ h^2 := by
+    let I := pairs.filter (fun p => x ∈ edge p)
+    have pre : E.filter (fun e => x ∈ e) ⊆ I.image edge := by
+      intro e he
+      obtain ⟨⟨p,hp,rfl⟩,hx⟩ := (show (∃ p ∈ pairs, edge p=e) ∧ x ∈ e from
+        ⟨mem_image.mp (mem_filter.mp he).1,(mem_filter.mp he).2⟩)
+      exact mem_image.mpr ⟨p,mem_filter.mpr ⟨hp,hx⟩,rfl⟩
+    have info (p : ↥I) : 0 < p.val.2 ∧ triple p.val ⊆ S ∧ x.val ∈ triple p.val := by
+      obtain ⟨hp,hx⟩ := mem_filter.mp p.property
+      exact ⟨(hpairs hp).1,(hpairs hp).2,(memEdge _ _).mp hx⟩
+    have witness (p : ↥I) : ∃ y ∈ Y x.val, y=p.val.1+3*p.val.2 ∨ y+p.val.2=p.val.1 :=
+      hit p.val.1 p.val.2 (info p).1 (info p).2.1 x.val (info p).2.2
+    let code (p : ↥I) : ↥(Y x.val) × Fin 3 :=
+      (⟨(witness p).choose,(witness p).choose_spec.1⟩,place x.val p.val.1 p.val.2)
+    have inject : Function.Injective code := by
+      intro p r eq
+      have left := congrArg (fun z : ↥(Y x.val) × Fin 3 => z.1.val) eq
+      change (witness p).choose = (witness r).choose at left
+      have hp := (witness p).choose_spec.2
+      rw [left] at hp
+      apply Subtype.ext
+      apply recover_incidence (info p).1 (info r).1 _ _ hp (witness r).choose_spec.2 (congrArg Prod.snd eq)
+      · simpa only [triple,mem_insert,mem_singleton] using (info p).2.2
+      · simpa only [triple,mem_insert,mem_singleton] using (info r).2.2
+    have count := Fintype.card_le_of_injective code inject
+    have small : I.card ≤ 3*(Y x.val).card := by simpa [Nat.mul_comm] using count
+    exact (card_mono pre).trans (card_image_le.trans (small.trans (size x.val x.property)))
+  obtain ⟨c,hc⟩ := color_triples E h hh three degree
+  let label (x : ℕ) : Fin (2*h) := if hx : x ∈ S then c ⟨x,hx⟩ else ⟨0,by omega⟩
+  refine ⟨label,fun a s hs sub eq₁ eq₂ => ?_⟩
+  apply hc (edge (a,s)) (mem_image.mpr ⟨(a,s),hpairs' hs sub,rfl⟩)
+  refine ⟨label (a+s),fun v hv => ?_⟩
+  have cases := (memEdge _ _).mp hv
+  change v.val ∈ ({a,a+s,a+2*s} : Finset ℕ) at cases
+  have hy : label v.val = c v := by simp [label,v.property]
+  rw [← hy]
+  rcases (by simpa only [mem_insert,mem_singleton] using cases : v.val=a ∨ v.val=a+s ∨ v.val=a+2*s) with e | e | e
+  · exact e ▸ eq₁
+  · rw [e]
+  · exact e ▸ eq₂.symm
+
+/-- Additive accounting for independently colored cells. The support of a
+cell can be arbitrary. Distinct cells receive disjoint palettes. -/
+
+theorem cover_with_local_palettes {I : Type*} [Fintype I] [DecidableEq I]
+    {n : ℕ} (cell : I → Finset ℕ) (m : I → ℕ)
+    (inside : ∀ i, cell i ⊆ Icc 1 n) (cover : Icc 1 n ⊆ univ.biUnion cell)
+    (colors : ∀ i, ∃ c : ℕ → Fin (m i), ∀ a s : ℕ, 0 < s →
+      ({a,a+s,a+2*s} : Finset ℕ) ⊆ cell i →
+      c a = c (a+s) → c (a+s) = c (a+2*s) → False) :
+    ∃ B : Fin (∑ i, m i) → Finset ℕ, Icc 1 n ⊆ univ.biUnion B ∧
+      ∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3 := by
+  classical
+  choose c good using colors
+  let index := Fintype.equivFinOfCardEq (α := (i : I) × Fin (m i)) (n := ∑ i, m i) (by simp)
+  let B (t : Fin (∑ i, m i)) := (cell (index.symm t).1).filter
+    (fun x => c (index.symm t).1 x = (index.symm t).2)
+  refine ⟨B,?_,fun t => ⟨(filter_subset ..).trans (inside _),?_⟩⟩
+  · intro x hx
+    obtain ⟨i,-,hi⟩ := mem_biUnion.mp (cover hx)
+    refine mem_biUnion.mpr ⟨index ⟨i,c i x⟩,mem_univ _,?_⟩
+    dsimp only [B]
+    rw [index.symm_apply_apply]
+    exact mem_filter.mpr ⟨hi,rfl⟩
+  · apply OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1.free_of_noAP (by decide)
+    rintro ⟨a,s,hs,hm⟩
+    have h₀ := mem_filter.mp (show a ∈ B t by simpa using hm 0 (by decide))
+    have h₁ := mem_filter.mp (show a+s ∈ B t by simpa using hm 1 (by decide))
+    have h₂ := mem_filter.mp (hm 2 (by decide) : a+2*s ∈ B t)
+    exact good (index.symm t).1 a s hs
+      (insert_subset h₀.1 (insert_subset h₁.1 (singleton_subset_iff.mpr h₂.1)))
+      (h₀.2.trans h₁.2.symm) (h₁.2.trans h₂.2.symm)
+
+/-- A local criterion available at cost 2h in each half suffices for H2
+if every dispersed vertex-critical set can be excluded there. The integer
+h is exactly the floor of q^(2/3), also for the small positive q. -/
+theorem ramsey_of_dispersed_half_classes (P : ℕ → Finset ℕ → Prop) :
+    let valid (k : ℕ) (S : Finset ℕ) := ∃ c : ℕ → Fin k, ∀ a s : ℕ, 0 < s →
+      ({a,a+s,a+2*s} : Finset ℕ) ⊆ S → c a = c (a+s) → c (a+s) = c (a+2*s) → False
+    (∀ h S, 0 < h → P h S → valid (2*h) S) →
+    (∀ n q : ℕ, 2 ≤ n → ∀ f : ℕ → ℕ, (∀ x ∈ Icc 1 n, f x < q) →
+      (¬ ∃ a s : ℕ, 0 < s ∧ ∀ i < 4, a+i*s ∈ Icc 1 n ∧ f (a+i*s) = f a) →
+      let h := Nat.nthRoot 3 (q^2)
+      ∀ (j : Fin q) (b : Bool) (S : Finset ℕ), S ⊆ Icc 1 n → S.Nonempty →
+        (∀ x ∈ S, f x = j.val ∧ decide (2*x ≤ n) = b) →
+        (∀ x ∈ S, valid (2*h) (S.erase x)) → ¬ P h S → ¬ valid (2*h) S → False) → H2 := by
+  classical
+  intro valid cheap dispersed
+  refine ⟨3/5,4,by norm_num,by norm_num,?_⟩
+  intro n q hn f bound noFour
+  have hq : 0 < q := (Nat.zero_le (f 1)).trans_lt (bound 1 (mem_Icc.mpr ⟨by decide,by omega⟩))
+  let h := Nat.nthRoot 3 (q^2)
+  have hpos : 0 < h := (Nat.le_nthRoot_iff (by decide : 3 ≠ 0)).mpr
+    (by change (1:ℕ)^3 ≤ q^2; simpa only [one_pow] using (show 1 ≤ q^2 from pow_pos hq 2))
+  have hscale : h^3 ≤ q^2 := Nat.pow_nthRoot_le_iff.mpr (Or.inl (by decide))
+  let cell (i : Fin q × Bool) := (Icc 1 n).filter (fun x => f x = i.1.val ∧ decide (2*x ≤ n) = i.2)
+  have allCells : Icc 1 n ⊆ univ.biUnion cell := by
+    intro x hx
+    exact mem_biUnion.mpr ⟨(⟨f x,bound x hx⟩,decide (2*x ≤ n)),mem_univ _,mem_filter.mpr ⟨hx,rfl,rfl⟩⟩
+  have good (i : Fin q × Bool) : valid (2*h) (cell i) := by
+    by_contra bad
+    obtain ⟨S,sub,ne,hard,fan⟩ := critical_fan (cell i) (2*h) (by omega) bad
+    have homogeneous (x : ℕ) (hx : x ∈ S) : f x = i.1.val ∧ decide (2*x ≤ n) = i.2 :=
+      (mem_filter.mp (sub hx)).2
+    exact dispersed n q hn f bound noFour i.1 i.2 S (sub.trans (filter_subset ..)) ne homogeneous
+      (fun x hx => (fan x hx).1) (fun admits => hard (cheap h S hpos admits)) hard
+  obtain ⟨B,cover,free⟩ := cover_with_local_palettes cell (fun _ => 2*h) (fun _ => filter_subset ..) allCells good
+  refine ⟨_,B,cover,free,?_⟩
+  simp only [sum_const,card_univ,Fintype.card_prod,Fintype.card_fin,Fintype.card_bool,smul_eq_mul]
+  have cube : ((q*2)*(2*h))^3 ≤ (4*q)^5 := calc
+    _ = 64*q^3*h^3 := by ring
+    _ ≤ 64*q^3*q^2 := Nat.mul_le_mul_left _ hscale
+    _ ≤ (4*q)^5 := by ring_nf; omega
+  have cast : (((q*2)*(2*h) : ℕ) : ℝ)^3 ≤ (4*(q:ℝ))^5 := by exact_mod_cast cube
+  have hh : ((((q*2)*(2*h) : ℕ) : ℝ)^(3/5:ℝ))^5 ≤ (4*(q:ℝ))^5 := by
+    rw [← Real.rpow_natCast (n := 5), ← Real.rpow_mul (Nat.cast_nonneg _)]
+    norm_num
+    simpa using cast
+  by_contra! larger
+  exact (not_lt_of_ge hh) (pow_lt_pow_left₀ larger (by positivity) (by decide))
+
+/-- Another route to H2 permits a different refinement budget for every
+original color and half. Any positive fixed power saving in the sum suffices. -/
+theorem ramsey_of_weighted_half_refinements {ε C : ℝ} (hε : 0 < ε) (h₂ : ε < 2) (hC : 0 < C)
+    (localBound : ∀ n q : ℕ, 2 ≤ n → ∀ f : ℕ → ℕ, (∀ x ∈ Icc 1 n, f x < q) →
+      (¬ ∃ a s : ℕ, 0 < s ∧ ∀ i < 4, a+i*s ∈ Icc 1 n ∧ f (a+i*s) = f a) →
+      let cell (i : Fin q × Bool) := (Icc 1 n).filter
+        (fun x => f x = i.1.val ∧ decide (2*x ≤ n) = i.2)
+      ∃ m : Fin q × Bool → ℕ, ((∑ i, m i : ℕ) : ℝ) ≤ C*(q:ℝ)^(2-ε) ∧
+        ∀ i, ∃ c : ℕ → Fin (m i), ∀ a s : ℕ, 0 < s → ({a,a+s,a+2*s} : Finset ℕ) ⊆ cell i →
+          c a = c (a+s) → c (a+s) = c (a+2*s) → False) : H2 := by
+  classical
+  have he : 0 < 2-ε := sub_pos.mpr h₂
+  have hσ : (1:ℝ)/2 < 1/(2-ε) := (div_lt_div_iff₀ (by norm_num) he).mpr (by linarith)
+  refine ⟨1/(2-ε),C^(1/(2-ε)),hσ,Real.rpow_pos_of_pos hC _,?_⟩
+  intro n q hn f bound noFour
+  let cell (i : Fin q × Bool) := (Icc 1 n).filter (fun x => f x = i.1.val ∧ decide (2*x ≤ n) = i.2)
+  have allCells : Icc 1 n ⊆ univ.biUnion cell := by
+    intro x hx
+    exact mem_biUnion.mpr ⟨(⟨f x,bound x hx⟩,decide (2*x ≤ n)),mem_univ _,mem_filter.mpr ⟨hx,rfl,rfl⟩⟩
+  obtain ⟨m,price,colors⟩ := localBound n q hn f bound noFour
+  obtain ⟨B,cover,free⟩ := cover_with_local_palettes cell m (fun _ => filter_subset ..) allCells colors
+  refine ⟨_,B,cover,free,?_⟩
+  calc
+    _ ≤ (C*(q:ℝ)^(2-ε))^(1/(2-ε)) :=
+      Real.rpow_le_rpow (Nat.cast_nonneg _) price (by positivity)
+    _ = _ := by
+      rw [Real.mul_rpow hC.le (by positivity),← Real.rpow_mul (Nat.cast_nonneg _)]
+      rw [show (2-ε)*(1/(2-ε))=1 by field_simp,Real.rpow_one]
+
+/-- A sufficient remaining input for H2 is to color each deletion-minimal
+half-class for which no small pointwise lists of fourth endpoints suffice. -/
+theorem ramsey_of_missing_endpoint_lists :
+    let admits (h : ℕ) (S : Finset ℕ) := ∃ Y : ℕ → Finset ℕ,
+      (∀ x ∈ S, 3*(Y x).card ≤ h^2) ∧ ∀ a s : ℕ, 0 < s →
+        ({a,a+s,a+2*s} : Finset ℕ) ⊆ S → ∀ x ∈ ({a,a+s,a+2*s} : Finset ℕ),
+          ∃ y ∈ Y x, y=a+3*s ∨ y+s=a
+    let valid (k : ℕ) (S : Finset ℕ) := ∃ c : ℕ → Fin k, ∀ a s : ℕ, 0 < s →
+      ({a,a+s,a+2*s} : Finset ℕ) ⊆ S → c a=c (a+s) → c (a+s)=c (a+2*s) → False
+    (∀ n q : ℕ, 2 ≤ n → ∀ f : ℕ → ℕ, (∀ x ∈ Icc 1 n, f x < q) →
+      (¬ ∃ a s : ℕ, 0 < s ∧ ∀ i < 4, a+i*s ∈ Icc 1 n ∧ f (a+i*s)=f a) →
+      let h := Nat.nthRoot 3 (q^2)
+      ∀ (j : Fin q) (b : Bool) (S : Finset ℕ), S ⊆ Icc 1 n → S.Nonempty →
+        (∀ x ∈ S, f x=j.val ∧ decide (2*x ≤ n)=b) →
+        (∀ x ∈ S, valid (2*h) (S.erase x)) → ¬ admits h S → valid (2*h) S) → H2 := by
+  intro admits valid remaining
+  apply ramsey_of_dispersed_half_classes admits
+  · rintro h S hh ⟨Y,size,hit⟩
+    exact color_of_endpoint_lists S Y h hh size hit
+  · intro n q hn f bound noFour h j b S inside ne mono erased dispersed hard
+    exact hard (remaining n q hn f bound noFour j b S inside ne mono erased dispersed)
 
 end OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1
