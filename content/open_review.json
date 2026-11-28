@@ -28372,6 +28372,40 @@
     "https://mathoverflow.net/questions/179372"
    ],
    "reason": "The question is open-ended: estimate the infimal density delta_0 of a hitting set for k-term progressions with steps in D. The statement chooses its own 'answer': the infimum over sets with a density is attained by a periodic set with period at most 2^((k-1) max D), i.e. a finite minimization. That is the standard finite-state (minimum mean cycle on windows of length (k-1)max D) reduction. It gives no estimate or formula for delta_0, so it does not resolve what was asked."
+  },
+  "oeis-a233766": {
+   "date": "2026-11-28",
+   "pr": 38154,
+   "evidence": [
+    "https://oeis.org/A233766",
+    "https://oeis.org/A030133",
+    "https://oeis.org/A007775"
+   ],
+   "reason": "This is a disproof of Barker's a(n)=a(n-24) and g.f., shown by a(25)=A030133(90)=9 != 2. But Barker only fitted the entry's data, and the data is wrong from term 25 on: it repeats the first 24 terms, while the entry's own comment says '32-beat repeating sequence'. A030133 has period 24 and A007775 steps by 30, so the true period is 32 under every index alignment (checked). The refutation is a one-term finite check that exposes a data error the entry already contradicts. It is not a solved open problem."
+  },
+  "oeis-a270414": {
+   "date": "2026-11-28",
+   "pr": 38041,
+   "evidence": [
+    "https://oeis.org/A270414"
+   ],
+   "reason": "This is a formalization artefact. The statement is written 'forall m, 2 <= m -> (P) <-> (Q)', which Lean parses as '((2 <= m -> P) <-> Q)', because -> binds tighter than <->. The disproof takes m=0: the left side holds vacuously, and Q (m=10 or m prime) fails. Nothing about the conjecture (that 10 is the only nonprime term) is decided."
+  },
+  "mo-486510": {
+   "date": "2026-11-28",
+   "pr": 38199,
+   "evidence": [
+    "https://mathoverflow.net/questions/486510"
+   ],
+   "reason": "The counterexample s=5, uc=1, nL=1, nR=2 is degenerate: s-uc=4 exceeds uc(nL+nR)=3, so every eta product vanishes and D=0. It lies inside the literal domain 0<nL,nR<=s-uc, but not in the nontrivial range the asker's tables explore. I computed all s<40 and found that every failure of sgn D = sgn(nL-nR) is of this empty-support kind (10772 cases), with no nondegenerate counterexample. The question's substance is untouched. (I could not locate the statement PR page to check for linked fork proofs.)"
+  },
+  "opg-turan-number-of-a-finite-family": {
+   "date": "2026-11-28",
+   "pr": 38093,
+   "evidence": [
+    "https://www.openproblemgarden.org/op/turan_number_of_a_finite_family"
+   ],
+   "reason": "The disproof uses the family {P3, 2K2}. Any two edges contain one of them, so ex(n, family) <= 1, while each member alone has unbounded ex. This is the folklore degenerate forest case. The Erdos-Simonovits compactness conjecture is meant for families with superlinear Turan numbers (the page's motivation is even cycles), even though the page's wording has no restriction. The disproof exploits a literal-wording loophole and leaves the intended conjecture open."
   }
  },
  "known": {
@@ -53398,6 +53432,123 @@
     "https://arxiv.org/abs/1612.08697"
    ],
    "reason": "Second review: Already proved in 2016-2019 by Yaqubi et al., a paper linked from the entry itself. The OEIS formula line was never updated, but the result is known."
+  },
+  "oeis-a181316": {
+   "date": "2026-11-28",
+   "pr": 38163,
+   "evidence": [
+    "https://oeis.org/A181316",
+    "https://github.com/the-omega-institute/trureturing/blob/main/D5/S1/Recurrence/Algebraic/HannaA181316Integrality.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/main/Problems/hanna181316.md"
+   ],
+   "reason": "Hanna's conjecture (exp(Sum (q-1)((q^n-1)/(q-1))^(n-1) x^n/n) is integral for every integer q>1) is formalized faithfully. trureturing proved exactly this full statement for all q>1 and all coefficients, in commit 3aa52eff0aa of 2026-11-14 (HannaA181316Integrality). The site proof is from 2026-11-28."
+  },
+  "oeis-a369255": {
+   "date": "2026-11-28",
+   "pr": 38168,
+   "evidence": [
+    "https://oeis.org/A369255",
+    "https://github.com/the-omega-institute/trureturing/blob/main/D5/S3/Factorization/Combinatorics/KarttunenParityDirichletConvolutions.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/main/Problems/a369255-dirichlet.md"
+   ],
+   "reason": "Both Sequence Machine convolution formulas for A369255 are stated faithfully. trureturing's KarttunenParityDirichletConvolutions proves exactly these two identities for all n>=1, in commit 32b999d42aa (2026-11-28 09:02 UTC). That is before the site statement (14:29 UTC) and the site proof (18:20 UTC)."
+  },
+  "oeis-a277548": {
+   "date": "2026-11-28",
+   "pr": 38150,
+   "evidence": [
+    "https://oeis.org/A277548",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A277548WhoseLastNonzero.lean"
+   ],
+   "reason": "Corneth's conjecture a(n)=4n iff n is in A033042 is stated faithfully (Nat.nth with the 1-based offset; Digits01 means base-5 digits in {0,1}). thatnealpatel/proofs already holds A277548WhoseLastNonzero.lean, which proves this same iff. The file was in the repo tree captured at 2026-11-28 13:47 UTC, before the site proof (18:21 UTC)."
+  },
+  "oeis-a367175": {
+   "date": "2026-11-28",
+   "pr": 38137,
+   "evidence": [
+    "https://oeis.org/A367175",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/NumberComplexity/A367175SumDivisorsPrime.lean"
+   ],
+   "reason": "Luschny's conjecture {k: a(k) | sigma(k)} = {1,2,3,6,14,15,35} is stated faithfully, with divisibility in Z. thatnealpatel/proofs has A367175SumDivisorsPrime.lean proving exactly this characterization (sigma = a + 2 sopf, a bound k<78, then decide). The file was in the repo tree captured at 2026-11-28 13:47 UTC, before the site proof (18:27 UTC). The argument is elementary."
+  },
+  "oeis-a282123": {
+   "date": "2026-11-28",
+   "pr": 38213,
+   "evidence": [
+    "https://oeis.org/A282123",
+    "https://oeis.org/A282124",
+    "https://oeis.org/A282121"
+   ],
+   "reason": "Barker's closed form, recurrence and g.f. for the left x-axis (cells (-n,0)..(0,0), binary read as decimal) of 2D Rule 430 are faithful, and my simulation confirms them. But the mirror sister A282124 (Rule 430, origin to right edge) was proved on the site with an explicit all-n closed form (PR 27053, 2026-11-28 10:54 UTC), and A282121 (the same left word in binary) at 16:44 UTC. Both are before this proof (18:24 UTC). By x -> -x symmetry the axis states, and hence these formulas, follow directly."
+  },
+  "oeis-a207969": {
+   "date": "2026-11-28",
+   "pr": 38116,
+   "evidence": [
+    "https://oeis.org/A207969",
+    "https://arxiv.org/abs/2611.16283"
+   ],
+   "reason": "The statement is Hanna's full family conjecture: exp(Sum 5 F(n)^(2k) x^n/n) is integral for all k>=0, with coefficients via the standard recursion. Li, Zhong and Zhou (arXiv:2611.16283, submitted 2026-11-12) characterize the P in Z[T] for which exp(Sum P(F_n)x^n/n) is integral (P even, P(0)=P(1)=P(2) mod 5). They state explicitly that this proves the conjectures in A207969 and A207970. The site proof is from 2026-11-28."
+  },
+  "oeis-a207970": {
+   "date": "2026-11-28",
+   "pr": 38148,
+   "evidence": [
+    "https://oeis.org/A207970",
+    "https://arxiv.org/abs/2611.16283"
+   ],
+   "reason": "The statement is word for word the same family statement as oeis-a207969 (same author, proved about a minute later, 18:21 vs 18:20 UTC), so it is a site twin. It is also settled by Li-Zhong-Zhou, arXiv:2611.16283 (2026-11-12), which names A207969 and A207970 explicitly."
+  },
+  "oeis-a237666": {
+   "date": "2026-11-28",
+   "pr": 38132,
+   "evidence": [
+    "https://oeis.org/A237666",
+    "https://oeis.org/A116931"
+   ],
+   "reason": "Kotesovec's a(n)=A000041(n)-A116931(n) is stated faithfully: partitions coded by successive differences and multiplicities, with A116931 taken in its 'each part except the largest occurs at least twice' form. A116931's own comment already says it equals the number of partitions whose distinct parts differ by at least 2 (conjugation). The complement of that set is exactly the partitions containing two consecutive part sizes. So the identity is a restatement of the sister entry's comment."
+  },
+  "oeis-a078535": {
+   "date": "2026-11-28",
+   "pr": 38191,
+   "evidence": [
+    "https://oeis.org/A078535"
+   ],
+   "reason": "The statement is the family conjecture: if A^n - n^2 x A^(n+1) = 1 then a(n-1)=n^(2n-3) and a(2n-1)=n^(4n-2). The entry itself already settles it: Deutsch's comment of Dec 10 2002 gives the closed form a(k)=n^(2k) binomial(k/n+1/n+k-1,k)/(k+1) (standard Lagrange inversion) and states that the conjectured values follow from it."
+  },
+  "oeis-a100036": {
+   "date": "2026-11-28",
+   "pr": 37853,
+   "evidence": [
+    "https://oeis.org/A100036",
+    "https://oeis.org/A100035"
+   ],
+   "reason": "Stephan's partial-sum description of the first occurrences in A100035 is faithful, and my simulation confirms it for n<400 and against the data. However, the same author's earlier site proof of the sister A100039 (2026-11-28 16:44 UTC, on main before this 18:10 UTC proof) already proves a complete block description of A100035: block k at P(k)=2k^2+k+1 with the new values 2k+2 and 2k+3 at offsets 1 and 3. The first occurrences follow at once from it. If same-author family proofs should count separately, read this as confirmed and routine."
+  },
+  "mo-165168": {
+   "date": "2026-11-28",
+   "pr": 38050,
+   "evidence": [
+    "https://mathoverflow.net/questions/165168"
+   ],
+   "reason": "The question asks whether the sum of insphere radii is independent of the tetrahedralization of a convex polyhedron with cospherical vertices. The asker's own addendum on MO already settles it negatively: for the cube, the 5-tetrahedron partition gives 1.334 and the 6-tetrahedron partition 1.242. The Lean disproof uses a different explicit bipyramid (2 vs 3 tetrahedra) and is a formalization of a known negative answer."
+  },
+  "arxiv-2509.19940": {
+   "date": "2026-11-28",
+   "pr": 38188,
+   "evidence": [
+    "https://arxiv.org/abs/2509.19940"
+   ],
+   "reason": "The statement is the theorem that no nonempty finite functional digraph is prime under the direct product, encoded faithfully, with the empty digraph excluded as the zero. Seifert proved it in 1971, and Richard (arXiv:2509.19940) gives a self-contained revisited proof. The proof file says it formalizes Seifert's theorem following Richard's presentation."
+  },
+  "oeis-a322069": {
+   "date": "2026-11-28",
+   "pr": 38056,
+   "evidence": [
+    "https://oeis.org/A322069",
+    "https://arxiv.org/pdf/2606.18311"
+   ],
+   "reason": "Only Sun's Conjecture 1 is formalized: for n>5 some permutation with f(1)<f(n) has Sum 1/(f(k)f(k+1)) = 1. Conjecture 2 (circular) is omitted. Conjecture 1 was proved by Guoniu Han, 'On the existence of permutations conditioned by certain rational functions', Electron. Res. Arch. 28 (2020) 149-156, as cited by She-Luo arXiv:2606.18311. f(1)<f(n) is free by reversal. Han's paper is cited secondhand; I did not open it."
   }
  },
  "reviewed": "2026-11-28"
