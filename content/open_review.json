@@ -25140,6 +25140,73 @@
     "https://mathoverflow.net/questions/20466"
    ],
    "reason": "The question (continuous section of a linear map on an arbitrary compact set) was already answered negatively in its comments, with the two-segment example. The formal statement is a self-chosen variant: a compact convex counterexample for a projection R^3 -> R^2, plus a positive result for functionals to R. It formalizes neither the posed question nor a question with a definite answer in the source. The proof file also says it adapts @connoranderson's earlier complete proof from a fork (linked from statement PR #27913), which predates this PR by Solfanbtc."
+  },
+  "mo-108500": {
+   "date": "2026-11-28",
+   "pr": 31336,
+   "evidence": [
+    "https://mathoverflow.net/questions/108500"
+   ],
+   "reason": "The question ('is there a simple description of the convex hull?') is open-ended. The statement supplies a self-chosen answer: a generic moment lift, namely the projection of an affine slice of the cone of symmetric fourth powers cut out by an 'energy = 0' equation. That holds for any such quadratic variety and is not a 'simple description'. The extra part is substantive: an explicit 3x3 pair that is an extreme point of the PSD relaxation but lies outside the hull, which answers Mikael de la Salle's comment question negatively. It is not the main question."
+  },
+  "oeis-a202438": {
+   "date": "2026-11-28",
+   "pr": 31312,
+   "evidence": [
+    "https://oeis.org/A202438"
+   ],
+   "reason": "Bala's line on A202438 states two conjectures: a(25n+24) == 0 (mod 25) and a(7n+5) == 0 (mod 7). The formal statement and proof cover only the mod-7 one, via Frobenius in (Z/7)[[x]]. Its encoding of A as the integer cube root of 1/B is exact. The mod-25 conjecture is not addressed. Weaker than the source, as with oeis-a188572. The mod-7 half itself looks correct and new."
+  },
+  "mo-149350": {
+   "date": "2026-11-28",
+   "pr": 31305,
+   "evidence": [
+    "https://mathoverflow.net/questions/149350"
+   ],
+   "reason": "The question asks whether there is an 'elegant closed form' for argmin over orthogonal M of sum (a_i^T M b_i)^2, 'or a reason that it cannot'. That is open-ended. The statement picks its own answer: a 2x2 eigenvalue formula plus a gap reduction from 2-colourability of 3-uniform hypergraphs. The latter is a reasonable hardness answer, but the formalization is self-chosen and does not state any complexity-class consequence."
+  },
+  "mo-246858": {
+   "date": "2026-11-28",
+   "pr": 31302,
+   "evidence": [
+    "https://mathoverflow.net/questions/246858"
+   ],
+   "reason": "Open-ended request ('find the smallest T with int_0^T e^{tA}e^{tB} dt singular'). The statement bundles Van Loan's classical 1978 block-exponential identity, the existence of a first singular time, and two hand-picked 6x6 examples. Self-chosen answer and mostly classical content. There is no general characterization of the first singular time."
+  },
+  "mo-357943": {
+   "date": "2026-11-28",
+   "pr": 31272,
+   "evidence": [
+    "https://mathoverflow.net/questions/357943"
+   ],
+   "reason": "The question asks for 'a good estimate' of the largest eigenvalue of E[UU^T], which is open-ended. The statement self-chooses an answer: angular matrices are exactly the PSD matrices with trace <= 1, plus the 1/d identity for rotation-invariant laws. The first claim is near-trivial, since direction is scale-invariant and tiny scaled atoms are subgaussian for any sigma. It relies on the convention direction(0)=0. Self-chosen and trivial content."
+  },
+  "oeis-a072901": {
+   "date": "2026-11-28",
+   "pr": 31261,
+   "evidence": [
+    "https://oeis.org/A072901"
+   ],
+   "reason": "Trivial: disc(Q(sqrt n)) is 4d or d, where d is the squarefree part of n, so disc = 4n forces n = d, which is squarefree. The 'conjecture' follows at once from the standard formula for quadratic field discriminants. The Lean work is only formalization overhead, not an open problem."
+  },
+  "mo-247107": {
+   "date": "2026-11-28",
+   "pr": 31251,
+   "evidence": [
+    "https://mathoverflow.net/questions/247107",
+    "https://oeis.org/A275801"
+   ],
+   "reason": "The question asks for 'any explicit formula ... or any recursion formula' for up-down arrangements of 1,1,...,n,n. The formal 'answer' is a memoized recursion over the remaining multiplicities, last letter and direction, which counts the words by enumerating them letter by letter. Proving that it counts them is definitional. A self-chosen answer to an open-ended question, with no new formula (Alekseyev's counts are in A275801)."
+  },
+  "oeis-a298023": {
+   "date": "2026-11-28",
+   "pr": 31238,
+   "evidence": [
+    "https://oeis.org/A298023",
+    "https://oeis.org/A298022",
+    "https://github.com/the-omega-institute/trureturing/tree/dev/Problems/sloane298022.md"
+   ],
+   "reason": "A disproof that exploits a printed off-by-one. Barker's g.f. is true (the numerator has a -2x^8 term), and that makes his recurrence fail only at n=8. It holds for n > 8, not n > 5 as printed. The proof just reads off coefficient 8. The substantive g.f. half is in effect known: trureturing proved the A298022 g.f. on 2026-11-08, and dividing by 1-x gives this one."
   }
  },
  "known": {
@@ -47689,6 +47756,134 @@
     "https://oeis.org/A308190"
    ],
    "reason": "The entry already proves Ali Sada's conjecture: 'It is easy to show that every number n >= 5 eventually reaches 5', with the full argument (composites drop, primes drop in two steps, nothing >= 5 goes below 5). The statement header itself says 'We state this proved result'."
+  },
+  "oeis-a269438": {
+   "date": "2026-11-28",
+   "pr": 31335,
+   "evidence": [
+    "https://oeis.org/A269438",
+    "https://oeis.org/A269435"
+   ],
+   "reason": "Faithful: Barker's g.f. for row 6 of A269435. Robert Israel's 2019 comment in the parent A269435 shows that each row T(n,k) is a monic degree-n polynomial in k (a sum over set partitions), so the 210 listed terms fix Hardin's degree-6 polynomial, and the g.f. follows. This is the same decision as the sister rows A269436, A269427, A269461 already marked known."
+  },
+  "oeis-a156554": {
+   "date": "2026-11-28",
+   "pr": 31328,
+   "evidence": [
+    "https://oeis.org/A156554",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/A156554LegendreCoefficientTower.md"
+   ],
+   "reason": "Faithful: Bala's p^(3k) supercongruence for p >= 5, with a(n) given by his binomial sum. The rbajaj5 public notes (repo dated before 2026-10-15) prove it as the (A,B;c,s)=(0,0;1,2) case of the full integral-parameter Legendre coefficient tower [x^(cN)](1+x)^(AN)(1-x)^(BN)P_(sN)((1+x)/(1-x)). That is Bala's generalized conjecture on this entry. The Lean proof is a formalization of a known result."
+  },
+  "oeis-a262732": {
+   "date": "2026-11-28",
+   "pr": 31311,
+   "evidence": [
+    "https://oeis.org/A262732",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/OddUnitBlockFrobeniusTowers.md"
+   ],
+   "reason": "Faithful: Bala's 2021 conjecture a(np^k) == a(np^(k-1)) mod p^(3k) for p >= 5, with a(n) given by Manyama's binomial sum (which equals [x^n]((1+x)^5/(1-x)^3)^n). The rbajaj5 public notes ('Odd-unit block towers', before 2026-10-15) prove A_m(N) = [x^N]((1+x)^m/(1-x)^(m-2))^N for every m >= 2. They name A262732 (m=5) and A091527 (m=3) as the closed cases. Known."
+  },
+  "oeis-a274719": {
+   "date": "2026-11-28",
+   "pr": 31297,
+   "evidence": [
+    "https://oeis.org/A274719",
+    "https://oeis.org/A089806",
+    "https://oeis.org/A080995"
+   ],
+   "reason": "Faithful, but classical. Product (1-q^(2k)) has only even powers, with a(2m) = A010815(m) (Euler's pentagonal theorem). A089806(n) = b(12n+1) is 1 exactly when 12n+1 is a square prime to 3. For odd n, 12n+1 = 13 (mod 24) is never a square, and for n=2m it is a square exactly when m is a generalized pentagonal number. So the conjecture is Euler's pentagonal number theorem restated (cf. A080995 = A089806(2n))."
+  },
+  "mo-501245": {
+   "date": "2026-11-28",
+   "pr": 31299,
+   "evidence": [
+    "https://mathoverflow.net/questions/501245"
+   ],
+   "reason": "The question asks for 'an expression ... or even a recurrence' for the characteristic polynomial of a symmetric block-tridiagonal matrix. The statement is the standard block Schur-complement pivot recurrence over R(X), with invertible pivots because characteristic polynomials are monic. Fred Hucht's comment on the question already points to Salkuyeh's 2006 recurrence, and Remling's comment covers singular blocks by approximation. The proof header cites the same. A self-chosen formalization of a known textbook recurrence."
+  },
+  "oeis-a217319": {
+   "date": "2026-11-28",
+   "pr": 31295,
+   "evidence": [
+    "https://oeis.org/A217319",
+    "https://oeis.org/A171949",
+    "https://www.combinatorics.org/ojs/index.php/eljc/article/view/v18i2p19"
+   ],
+   "reason": "Faithful: the Mark-4 P-positions (moves to n-1, n-2, n-3, floor(n/4)) with Nat.nth indexing, and the exponent of 2 being 2 or 3 mod 4. But Fraenkel, 'Aperiodic subtraction games' (EJC 18(2) P19, 2011, Section 6) states that the P-positions of Mark-t are the t-ary dopey numbers (an odd number of trailing zeros in base t), with the proof 'very similar' to t=2. He also tabulates t=4 as A171949. For t=4 that is exactly A217319, so Shevelev's 2013 conjecture was already settled."
+  },
+  "mo-323473": {
+   "date": "2026-11-28",
+   "pr": 31283,
+   "evidence": [
+    "https://mathoverflow.net/questions/323473"
+   ],
+   "reason": "The question asks whether the smallest eigenvalue of the Gram matrix decays like k/f(n/k) for k <= n <= k^2. Mikael de la Salle answered in the comments: no. Tensor powers of the four 2x2 orthogonal matrices give Gram matrix k*I at k = 2^r, and the asker replied 'Sounds great ... turn these comments into an answer'. The statement formalizes that construction, restricted to symmetric members up to the symmetric dimension, plus the rank bound. The proof header credits de la Salle. Known."
+  },
+  "oeis-a233099": {
+   "date": "2026-11-28",
+   "pr": 31274,
+   "evidence": [
+    "https://oeis.org/A233099",
+    "https://isitsolved.com/journal/df182c39e7cd"
+   ],
+   "reason": "Faithful (2 x n 0..3 arrays, no horizontal, diagonal or antidiagonal x / 3-x adjacency, top-left 0, 1 before 2). Barker's g.f. and the parity closed forms are stated with correct ranges. But isitsolved iis:2611.00233 (filed 2026-11-28 04:57 UTC, before the 16:47 UTC merge) proves Barker's g.f. for A233099 by transfer matrices. The closed forms follow from it by partial fractions."
+  },
+  "oeis-a233083": {
+   "date": "2026-11-28",
+   "pr": 31267,
+   "evidence": [
+    "https://oeis.org/A233083",
+    "https://isitsolved.com/journal/df182c39e7cd"
+   ],
+   "reason": "Faithful (2 x n 0..3 arrays, horizontal and antidiagonal adjacency only, top-left 0, 1 before 2), with Barker's g.f. and the closed form for n >= 2. But isitsolved iis:2611.00233 (filed 2026-11-28 04:57 UTC, before the 16:47 UTC merge) proves Barker's g.f. for A233083 by transfer matrices, and the closed form is its partial-fraction expansion."
+  },
+  "oeis-a115801": {
+   "date": "2026-11-28",
+   "pr": 31249,
+   "evidence": [
+    "https://oeis.org/A115801",
+    "https://github.com/the-omega-institute/trureturing/tree/dev/Problems/oeis-a115801-carryless-multiplier-equivalence.md"
+   ],
+   "reason": "Faithful: clmul matches A048720 and the equivalence is stated for all k >= 0. But trureturing (Problems/oeis-a115801-carryless-multiplier-equivalence.md and Library/Digit/oeis2026a115801.md, added 2026-10-29) states and settles the same equivalence as a theorem, a month before this merge."
+  },
+  "oeis-a115770": {
+   "date": "2026-11-28",
+   "pr": 31242,
+   "evidence": [
+    "https://oeis.org/A115770",
+    "https://github.com/the-omega-institute/trureturing/tree/dev/Problems/oeis-a115770-carryless-seven-five-equivalence.md"
+   ],
+   "reason": "Faithful: 7k = A048720(11,k) iff 5k = A048720(13,k), for all k >= 0. trureturing (Problems/oeis-a115770-carryless-seven-five-equivalence.md and Library/Digit/oeis2025a115770.md, added 2026-10-29) already states and settles exactly this equivalence."
+  },
+  "oeis-a246437": {
+   "date": "2026-11-28",
+   "pr": 31248,
+   "evidence": [
+    "https://oeis.org/A246437",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/MixedStepCoefficientQuadraticTower.md"
+   ],
+   "reason": "Faithful: a(n) = ((-1)^n + T(n))/2, with an exact division since T(n) is odd. Bala's p^(2k) supercongruence is stated for p >= 5. The rbajaj5 public notes ('Mixed-step coefficient tower', before 2026-10-15) prove it: a(N) = [x^N]((1+x^3)/(1-x^2))^N = A_{3,2,1}(N), and their p^(2r) theorem holds for all p not dividing 6. Known."
+  },
+  "oeis-a287530": {
+   "date": "2026-11-28",
+   "pr": 31233,
+   "evidence": [
+    "https://oeis.org/A287530",
+    "https://oeis.org/A287525",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "reason": "Faithful: the StringReplace semantics for 00->1000, 10->001 starting at 00, with the length equal to A287525(n). Ashburn, 'Iterated string replacements from 00' (Zenodo 23407380, Oct 2026), Table 4, map M9, proves 'A287530 M9 A287525 true'. This is also a site twin of oeis-a287382 (same statement, merged 14 s earlier, #31224)."
+  },
+  "oeis-a287382": {
+   "date": "2026-11-28",
+   "pr": 31224,
+   "evidence": [
+    "https://oeis.org/A287382",
+    "https://oeis.org/A287525",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "reason": "Faithful: the StringReplace semantics for 00->1000, 10->001 from 00, with |w(n)| = A287525(n). Ashburn (Zenodo 23407380, Oct 2026), Table 4, map M9, proves 'A287382 M9 A287525 true', and the sister position entries (A287440, A287448) are already known by the same paper. The site twin oeis-a287530 has an identical statement."
   }
  },
  "reviewed": "2026-11-28"
