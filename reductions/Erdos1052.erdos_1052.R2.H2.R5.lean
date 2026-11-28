@@ -135,7 +135,7 @@ theorem prime_pow_witness {l : ℕ} (hl : l.Prime) (hl6 : l % 6 = 5) (j : ℕ) :
     exact base_prime_not_dvd hl (by omega) (j + 1) (hmatch ▸ hupp)
   have hq2 : q ≠ 2 := by
     rintro rfl
-    have he : 2 ∣ (2 : ℕ) ^ (l ^ (j + 1)) := dvd_pow_self 2 (by positivity)
+    have he : 2 ∣ (2 : ℕ) ^ (l ^ (j + 1)) := dvd_pow_self 2 (pow_ne_zero _ hl.ne_zero)
     exact absurd ((Nat.dvd_add_right he).mp hupp) (by decide)
   letI : Fact q.Prime := ⟨hq⟩
   have hn : orderOf (-2 : ZMod q) = l ^ (j + 1) :=
