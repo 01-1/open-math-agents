@@ -194,6 +194,7 @@ theorem forced_three_of_large_source {a e : ℕ} {P : Finset ℕ}
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (setup hK5)
 
+set_option maxRecDepth 4096 in
 theorem five_residues_68_86 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hrepeated : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 5) :
     n.factorization 5 % 136 ≠ 68 ∧ n.factorization 5 % 172 ≠ 86 := by
