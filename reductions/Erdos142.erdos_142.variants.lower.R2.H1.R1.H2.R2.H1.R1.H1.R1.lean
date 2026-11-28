@@ -11,7 +11,9 @@ Section 4. The proof needs its existence only when there is an obstruction.
 H1 places the obstruction and a maximum-size four-term-free set in separated
 intervals. H2 asks for a density estimate only at first obstruction lengths,
 on dense sets attaining at least a quarter of the maximum size at 4L.
-Subadditivity transports that estimate to every larger interval.
+If L is the first obstruction to q colors, its enlarged witness has
+at least r 4 L points. Hence H2 gives q² r₄(L) ≤ K L at that length.
+Subadditivity then gives q² r₄(N) ≤ 2 K N for every N at least L.
 
 Credit: @kaleidoKurt.
 -/
