@@ -35,12 +35,12 @@ def phi (L : List ℕ) : List ℕ := L.flatMap (fun x => if x = 0 then [1, 1] el
 def psi (L : List ℕ) : List ℕ := L.flatMap (fun x => if x = 0 then [0, 1] else [0, 0])
 
 /-- Yanev's conjecture: A285385(n+1) = A285385(n) + A096268(A285385(n) - 1) + 1, n ≥ 1. -/
-theorem main (W D : ℕ → ℕ)
-    (hW1 : W 1 = 1)
-    (hW : ∀ i : ℕ, 1 ≤ i →
-      [W (4 * i - 3), W (4 * i - 2), W (4 * i - 1), W (4 * i)] = phi (phi [W i]))
-    (hD0 : D 0 = 0)
-    (hD : ∀ i : ℕ, [D (2 * i), D (2 * i + 1)] = psi [D i]) :
+theorem main : ∀ W D : ℕ → ℕ,
+    W 1 = 1 →
+    (∀ i : ℕ, 1 ≤ i →
+      [W (4 * i - 3), W (4 * i - 2), W (4 * i - 1), W (4 * i)] = phi (phi [W i])) →
+    D 0 = 0 →
+    (∀ i : ℕ, [D (2 * i), D (2 * i + 1)] = psi [D i]) →
     ∀ n : ℕ, 1 ≤ n →
       Nat.nth (fun m => 1 ≤ m ∧ W m = 1) n =
         Nat.nth (fun m => 1 ≤ m ∧ W m = 1) (n - 1) +
