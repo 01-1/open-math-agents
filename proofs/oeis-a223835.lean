@@ -991,7 +991,7 @@ theorem unimodal_iff (s : List ℕ) : Unimodal s ↔ NoValley s := by
     rcases Nat.eq_zero_or_pos s.length with h0 | hpos
     · refine ⟨0, ?_, ?_⟩ <;> simp [List.length_eq_zero_iff.mp h0]
     · haveI : Nonempty (Fin s.length) := ⟨⟨0, hpos⟩⟩
-      obtain ⟨p, -, hp⟩ := Finset.exists_max_image Finset.univ (fun i : Fin s.length => s[i])
+      obtain ⟨⟨p, hpl⟩, -, hp⟩ := Finset.exists_max_image Finset.univ (fun i : Fin s.length => s[i])
         Finset.univ_nonempty
       have hmax : ∀ i (hi : i < s.length), s[i] ≤ s[p] := fun i hi => hp ⟨i, hi⟩ (Finset.mem_univ _)
       refine ⟨p, ?_, ?_⟩
@@ -1001,7 +1001,7 @@ theorem unimodal_iff (s : List ℕ) : Unimodal s ↔ NoValley s := by
         simp only [List.getElem_take]
         by_contra hlt
         have h3 := hmax i (by omega)
-        exact hnv i j p p.2 hij (by omega) ⟨by omega, by omega⟩
+        exact hnv i j p hpl hij (by omega) ⟨by omega, by omega⟩
       · rw [List.pairwise_iff_getElem]
         intro t u ht hu htu
         simp only [List.length_drop] at ht hu
@@ -1116,7 +1116,7 @@ theorem rows_iff :
   apply forall_congr'
   intro i
   rw [unimodal_iff, novalley_iff _ (fun t => if h : t < 5 then (x i ⟨t, h⟩ : ℕ) else 0)
-    (fun t ht => by simp at ht; simp [ht])]
+    (fun t ht => by rw [List.getElem_ofFn, dif_pos (by simpa using ht)])]
   simp only [List.length_ofFn]
   constructor
   · intro h j1 j2 j3 h12 h23 hv
@@ -1137,7 +1137,7 @@ theorem cols_iff :
   constructor
   · intro h i1 i2 j hle
     rcases lt_or_eq_of_le hle with hlt | rfl
-    · exact h i1 i2 hlt j
+    · exact h hlt j
     · exact le_refl _
   · intro h i1 i2 hlt j
     exact h i1 i2 j (le_of_lt hlt)
