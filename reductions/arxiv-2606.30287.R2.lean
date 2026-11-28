@@ -1,0 +1,708 @@
+import OMAStatements.S_arxiv_2606_30287
+
+/-!
+Reduction for Milojević and Sudakov's weighted Bernoulli conjecture.
+Credit: @Ico-NLE
+
+A counterexample would give one with 1/4 < p < 1/3 and a partition into four
+classes, each strictly below the quota. The two remaining cases distinguish
+whether some two coordinates can reach the quota together. In each dimension
+an explicit interval immediately below 1/3 is also excluded. The reduction
+uses thinning on the complement of a random reserve and a monotone-event
+comparison between two biases.
+-/
+
+namespace OMA.R_arxiv_2606_30287_R2
+
+open Finset OMA.S_arxiv_2606_30287
+
+def H1 : Prop :=
+  ∀ p : ℝ, 1/4 < p → p < 1/3 →
+    ∀ (m : ℕ) (w : Fin m → ℝ), 1 ≤ m → (∀ i, 0 < w i) → ∑ i, w i = 1 →
+      ((3 : ℝ)^m+1)*p^m < 3*p →
+      (∃ x : Fin m → Fin 4, ∀ c, (∑ i, if x i = c then w i else 0) < p) →
+      (∃ i j, i ≠ j ∧ p ≤ w i + w j) → p ≤ probAboveMean m w p
+
+def H2 : Prop :=
+  ∀ p : ℝ, 1/4 < p → p < 1/3 →
+    ∀ (m : ℕ) (w : Fin m → ℝ), 1 ≤ m → (∀ i, 0 < w i) → ∑ i, w i = 1 →
+      ((3 : ℝ)^m+1)*p^m < 3*p →
+      (∃ x : Fin m → Fin 4, ∀ c, (∑ i, if x i = c then w i else 0) < p) →
+      (∀ i j, i ≠ j → w i + w j < p) → p ≤ probAboveMean m w p
+
+
+lemma product_pushforward {I A B : Type*} [Fintype I] [Fintype A] [Fintype B]
+    [DecidableEq I] [DecidableEq B] (f : A → B) (d : A → ℝ) (g : (I → B) → ℝ) :
+    ∑ y : I → B, (∏ i, ∑ a, if f a = y i then d a else 0) * g y =
+      ∑ x : I → A, (∏ i, d (x i)) * g (f ∘ x) := by
+  classical
+  simp_rw [Fintype.prod_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro x _
+  rw [Finset.sum_eq_single (f ∘ x)]
+  · simp
+  · intro y _ hy
+    obtain ⟨i, hi⟩ : ∃ i, f (x i) ≠ y i := by
+      by_contra! h
+      exact hy (funext (fun i => (h i).symm))
+    rw [Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi), zero_mul]
+  · simp
+
+lemma colouring_law {A : Type*} [Fintype A] (f : A → Bool) (d : A → ℝ)
+    (p : ℝ) (hf : ∀ b : Bool, (∑ a, if f a = b then d a else 0) = if b then p else 1-p)
+    (m : ℕ) (w : Fin m → ℝ) :
+    probAboveMean m w p =
+      ∑ x : Fin m → A, (∏ i, d (x i)) *
+        (if p ≤ ∑ i, w i * (if f (x i) then 1 else 0) then 1 else 0) := by
+  classical
+  unfold probAboveMean
+  simpa only [hf, Function.comp_apply] using
+    product_pushforward (I := Fin m) f d
+      (fun y => if p ≤ ∑ i, w i * (if y i then 1 else 0) then 1 else 0)
+
+theorem test_family {A T : Type*} [Fintype A] [Fintype T] [Nonempty T]
+    (d : A → ℝ) (hd : ∀ a, 0 ≤ d a) (hd₁ : ∑ a, d a = 1)
+    (test : T → A → Bool) (p : ℝ)
+    (hbal : ∀ t (b : Bool), (∑ a, if test t a = b then d a else 0) = if b then p else 1-p)
+    (m : ℕ) (w : Fin m → ℝ)
+    (hgood : ∀ x : Fin m → A, (Fintype.card T : ℝ) * p ≤
+      ∑ t, (if p ≤ ∑ i, w i * (if test t (x i) then 1 else 0) then (1 : ℝ) else 0)) :
+    p ≤ probAboveMean m w p := by
+  classical
+  have total : (∑ x : Fin m → A, ∏ i, d (x i)) = 1 := by
+    rw [← Fintype.prod_sum, hd₁]
+    simp
+  have h := Finset.sum_le_sum (s := Finset.univ) fun x _ =>
+    mul_le_mul_of_nonneg_left (hgood x) (Finset.prod_nonneg (s := Finset.univ) (fun i _ => hd (x i)))
+  simp_rw [Finset.mul_sum] at h
+  rw [← Finset.sum_mul, total, one_mul, Finset.sum_comm] at h
+  simp_rw [← colouring_law _ _ _ (hbal _) m w] at h
+  simpa using (le_of_mul_le_mul_left (by simpa using h) (Nat.cast_pos.mpr (Fintype.card_pos (α := T)) : (0 : ℝ) < Fintype.card T))
+
+lemma balanced_of_true {A : Type*} [Fintype A] (d : A → ℝ) (f : A → Bool)
+    (p : ℝ) (hs : ∑ a, d a = 1) (ht : (∑ a, if f a = true then d a else 0) = p) :
+    ∀ b : Bool, (∑ a, if f a = b then d a else 0) = if b then p else 1-p := by
+  intro b
+  cases b with
+  | true => exact ht
+  | false =>
+    have h : (∑ a, if f a = false then d a else 0) + p = 1 := by
+      rw [← ht, ← Finset.sum_add_distrib, ← hs]
+      apply Finset.sum_congr rfl
+      intro a _
+      cases f a <;> simp
+    simpa using eq_sub_of_add_eq h
+
+theorem erase_zero {m : ℕ} (i : Fin (m+1)) (w : Fin (m+1) → ℝ) (hi : w i = 0)
+    (p : ℝ) : probAboveMean (m+1) w p = probAboveMean m (fun j => w (i.succAbove j)) p := by
+  classical
+  unfold probAboveMean
+  rw [← Equiv.sum_comp (Fin.insertNthEquiv (fun _ : Fin (m+1) => Bool) i), Fintype.sum_prod_type]
+  simp only [Fin.insertNthEquiv_apply]
+  conv_lhs =>
+    enter [2,b,2,x]
+    rw [Fin.prod_univ_succAbove _ i, Fin.sum_univ_succAbove _ i]
+    simp only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove, hi, zero_mul, zero_add,
+      mul_assoc]
+  simp only [Fintype.sum_bool, if_true, Bool.false_eq_true, if_false, ← Finset.mul_sum]
+  ring
+
+theorem allow_zero (p : ℝ)
+    (h : ∀ (m : ℕ) (w : Fin m → ℝ), 1 ≤ m → (∀ i, 0 < w i) → ∑ i, w i = 1 →
+      p ≤ probAboveMean m w p)
+    (m : ℕ) (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (hsum : ∑ i, w i = 1) :
+    p ≤ probAboveMean m w p := by
+  induction m with
+  | zero => simp at hsum
+  | succ m ih =>
+    by_cases pos : ∀ i, 0 < w i
+    · exact h _ w (by omega) pos hsum
+    · push Not at pos
+      obtain ⟨i, hi⟩ := pos
+      have hzero := le_antisymm hi (hw i)
+      rw [erase_zero i w hzero]
+      apply ih _ (fun j => hw (i.succAbove j))
+      simpa only [Fin.sum_univ_succAbove w i, hzero, zero_add] using hsum
+
+theorem reciprocal (n : ℕ) (hn : 0 < n) (m : ℕ) (w : Fin m → ℝ) (hw : ∑ i, w i = 1) :
+    1 / (n : ℝ) ≤ probAboveMean m w (1 / n) := by
+  classical
+  let bucket {A : Type} [DecidableEq A] {m : ℕ} (x : Fin m → A)
+      (w : Fin m → ℝ) (a : A) : ℝ := ∑ i, if x i = a then w i else 0
+
+  have bucket_sum {A : Type} [DecidableEq A] {m : ℕ} (x : Fin m → A)
+      (w : Fin m → ℝ) (s : Finset A) :
+      ∑ a ∈ s, bucket x w a = ∑ i, w i * (if x i ∈ s then 1 else 0) := by
+    unfold bucket
+    rw [Finset.sum_comm]
+    simp [Finset.sum_ite_eq, mul_ite]
+  classical
+  have : NeZero n := ⟨hn.ne'⟩
+  have hpos : (0 : ℝ) < n := by exact_mod_cast hn
+  have hd : (∑ _ : Fin n, 1 / (n : ℝ)) = 1 := by simp [hn.ne']
+  apply test_family (fun _ : Fin n => 1 / (n : ℝ)) (fun _ => by positivity) hd
+    (fun t a : Fin n => decide (a = t))
+  · intro t
+    apply balanced_of_true _ _ _ hd
+    simp
+  · intro x
+    have hs : ∑ t, bucket x w t = 1 := by simpa [hw] using bucket_sum x w univ
+    obtain ⟨t, ht⟩ : ∃ t, 1 / (n : ℝ) ≤ bucket x w t := by
+      by_contra! contra
+      have hlt := Finset.sum_lt_sum_of_nonempty (s := univ) Finset.univ_nonempty (fun a _ => contra a)
+      linarith
+    simp [bucket, mul_ite, hn.ne'] at ht ⊢
+    exact ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ht⟩⟩
+
+theorem upper_strip_iff :
+    (∀ p : ℝ, 1/4 < p → p ≤ 1/3 →
+        ∀ (m : ℕ) (w : Fin m → ℝ), 1 ≤ m → (∀ i, 0 < w i) → ∑ i, w i = 1 →
+          p ≤ probAboveMean m w p) ↔ (type_of% @OMA.S_arxiv_2606_30287.main) := by
+  classical
+  let coin (r : ℝ) (b : Bool) : ℝ := if b then r else 1-r
+
+  let outcomeMass {m : ℕ} (r : ℝ) (x : Fin m → Bool) : ℝ := ∏ i, coin r (x i)
+
+  let selected {m : ℕ} (w : Fin m → ℝ) (x : Fin m → Bool) : ℝ :=
+    ∑ i, w i * (if x i then 1 else 0)
+
+  let remaining {m : ℕ} (w : Fin m → ℝ) (x : Fin m → Bool) (i : Fin m) : ℝ :=
+    if x i then 0 else w i
+
+  have disjoint_sample (p r : ℝ) (he : (1-r)*p = r) (m : ℕ) (w : Fin m → ℝ) :
+      probAboveMean m w r =
+        ∑ x : Fin m → Bool, outcomeMass r x * ∑ y : Fin m → Bool, outcomeMass p y *
+          (if r ≤ selected (remaining w x) y then 1 else 0) := by
+    classical
+    let d (a : Bool × Bool) := coin r a.1 * coin p a.2
+    let f (a : Bool × Bool) := !a.1 && a.2
+    have hd : ∑ a, d a = 1 := by
+      simp [Fintype.sum_prod_type, d, coin]
+      ring
+    rw [colouring_law f d r (balanced_of_true d f r hd (by
+      simpa [Fintype.sum_prod_type, f, d, coin] using he)) m w]
+    let e := Equiv.arrowProdEquivProdArrow (Fin m) (fun _ => Bool) (fun _ => Bool)
+    rw [← Equiv.sum_comp e.symm, Fintype.sum_prod_type]
+    apply Finset.sum_congr rfl
+    intro x _
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro y _
+    change (∏ i, coin r (x i) * coin p (y i)) *
+      (if r ≤ ∑ i, w i * (if (!x i && y i) then 1 else 0) then 1 else 0) = _
+    rw [Finset.prod_mul_distrib, mul_assoc]
+    have h : (∑ i, w i * (if (!x i && y i) then 1 else 0)) = selected (remaining w x) y := by
+      apply Finset.sum_congr rfl
+      intro i _
+      cases h : x i <;> simp [remaining, h]
+    rw [h]
+
+  have lift_remainder {p : ℝ} (hp : 0 < p) (hp₁ : p ≤ 1)
+      (m : ℕ) (w : Fin m → ℝ) (hw : ∑ i, w i = 1)
+      (good : ∀ x : Fin m → Bool, let v := remaining w x
+        let s := ∑ i, v i
+        0 < s → p ≤ probAboveMean m (fun i => v i / s) p) :
+      p / (1+p) ≤ probAboveMean m w (p / (1+p)) := by
+    classical
+    let r := p / (1+p)
+    have hd : 0 < 1+p := by linarith
+    have hr : 0 < r := div_pos hp hd
+    have hr₁ : r < 1 := (div_lt_one hd).mpr (by linarith)
+    have he : (1-r)*p = r := by dsimp [r]; field_simp; ring
+    let P := probAboveMean m w r
+    let second (x : Fin m → Bool) := ∑ y : Fin m → Bool, outcomeMass p y *
+      (if r ≤ selected (remaining w x) y then (1 : ℝ) else 0)
+    have nonneg {a : ℝ} (ha : 0 ≤ a) (ha₁ : a ≤ 1) (x : Fin m → Bool) : 0 ≤ outcomeMass a x :=
+      Finset.prod_nonneg (fun i _ => by unfold coin; split <;> linarith)
+    have bound (x : Fin m → Bool) : (if r ≤ selected w x then 0 else p) ≤ second x := by
+      split_ifs with hx
+      · apply Finset.sum_nonneg
+        intro y _
+        exact mul_nonneg (nonneg hp.le hp₁ y) (by split <;> norm_num)
+      · let v := remaining w x
+        let s := ∑ i, v i
+        have hs : s + selected w x = 1 := by
+          dsimp only [s, selected]
+          refine Eq.trans ?_ hw
+          rw [← Finset.sum_add_distrib]
+          apply Finset.sum_congr rfl
+          intro i _
+          cases h : x i <;> simp [v, remaining, h]
+        have hs₀ : 0 < s := by linarith
+        apply (good x hs₀).trans
+        apply Finset.sum_le_sum
+        intro y _
+        apply mul_le_mul_of_nonneg_left _ (nonneg hp.le hp₁ y)
+        have hy : selected (fun i => v i / s) y = selected v y / s := by
+          unfold selected
+          rw [Finset.sum_div]
+          apply Finset.sum_congr rfl
+          intro i _
+          ring
+        change (if p ≤ selected (fun i => v i / s) y then (1 : ℝ) else 0) ≤
+          (if r ≤ selected v y then 1 else 0)
+        rw [hy]
+        by_cases h : p ≤ selected v y / s
+        · have h₁ := (le_div_iff₀ hs₀).mp h
+          have h₂ := mul_le_mul_of_nonneg_left (show 1-r ≤ s by linarith) hp.le
+          have : r ≤ selected v y := by linarith
+          simp [h, this]
+        · simp only [if_neg h]
+          split <;> norm_num
+    have mass_one : (∑ x : Fin m → Bool, outcomeMass r x) = 1 := by
+      unfold outcomeMass
+      rw [← Fintype.prod_sum (fun (_ : Fin m) b => coin r b)]
+      simp [coin]
+    have split_mass : ∑ x : Fin m → Bool, outcomeMass r x *
+        (if r ≤ selected w x then 0 else p) = p * (1-P) := by
+      rw [← mass_one]
+      dsimp only [P, probAboveMean]
+      rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro x _
+      change outcomeMass r x * (if r ≤ selected w x then 0 else p) =
+        p * (outcomeMass r x - outcomeMass r x * if r ≤ selected w x then 1 else 0)
+      split <;> ring
+    have h : p * (1-P) ≤ P := by
+      rw [← split_mass]
+      change _ ≤ probAboveMean m w r
+      rw [disjoint_sample p r he]
+      exact Finset.sum_le_sum (fun x _ => mul_le_mul_of_nonneg_left (bound x) (nonneg hr.le hr₁.le x))
+    apply (div_le_iff₀ hd).mpr
+    change p ≤ P * (1+p)
+    linarith
+
+  have lift_nonnegative {p : ℝ} (hp : 0 < p) (hp₁ : p ≤ 1)
+      (good : ∀ (m : ℕ) (w : Fin m → ℝ), (∀ i, 0 ≤ w i) → ∑ i, w i = 1 →
+        p ≤ probAboveMean m w p)
+      (m : ℕ) (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (hsum : ∑ i, w i = 1) :
+      p / (1+p) ≤ probAboveMean m w (p / (1+p)) := by
+    apply lift_remainder hp hp₁ m w hsum
+    intro x
+    dsimp only
+    intro hs
+    apply good
+    · intro i
+      apply div_nonneg _ hs.le
+      unfold remaining
+      split <;> simp [hw i]
+    · rw [← Finset.sum_div, div_self hs.ne']
+  constructor
+  · intro strip p hp hp₃ m w hm hw hsum
+    rcases eq_or_lt_of_le hp with he | hp
+    · subst p
+      unfold probAboveMean
+      apply Finset.sum_nonneg
+      intro v _
+      exact mul_nonneg (Finset.prod_nonneg (fun i _ => by split <;> norm_num))
+        (by split <;> norm_num)
+    have hrec : 3 ≤ 1/p := (le_div_iff₀ hp).mpr (by linarith)
+    let n := ⌊1/p-3⌋₊
+    let a := 1/p-(n : ℝ)
+    have ha : 3 ≤ a := by
+      have h : (n : ℝ) ≤ 1/p-3 := Nat.floor_le (by linarith)
+      dsimp [a]; linarith
+    have ha' : a < 4 := by
+      have h : 1/p-3 < (n : ℝ)+1 := Nat.lt_floor_add_one _
+      dsimp [a]; linarith
+    have ha₀ : 0 < a := by linarith
+    have iter (j : ℕ) : ∀ (m : ℕ) (u : Fin m → ℝ), (∀ i, 0 ≤ u i) → ∑ i, u i = 1 →
+        1/(a+j) ≤ probAboveMean m u (1/(a+j)) := by
+      induction j with
+      | zero =>
+        simpa only [Nat.cast_zero, add_zero] using
+          allow_zero (1/a) (strip (1/a) ((div_lt_div_iff₀ (by norm_num : (0:ℝ)<4) ha₀).mpr (by linarith))
+            ((one_div_le_one_div_of_le (by norm_num) ha)))
+      | succ j ih =>
+        intro m u hu hs
+        have hd : 0 < a+j := by positivity
+        have h₁ : 1/(a+(j:ℝ)) ≤ 1 := (div_le_one hd).mpr (by linarith [Nat.cast_nonneg j (α := ℝ)])
+        have hh := lift_nonnegative (one_div_pos.mpr hd) h₁ ih m u hu hs
+        have eq : (1/(a+(j:ℝ)))/(1+1/(a+j)) = 1/(a+(j+1)) := by
+          field_simp
+          ring
+        simpa only [Nat.cast_succ, eq] using hh
+    have he : 1/(a+(n:ℝ)) = p := by simp [a]
+    simpa only [he] using iter n m w (fun i => (hw i).le) hsum
+  · intro full p hp
+    exact full p (by linarith)
+
+theorem forced_colour {m : ℕ} (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (p : ℝ)
+    (hp : 1/4 ≤ p) (hp' : p < 1)
+    (h : ∀ x : Fin m → Fin 4, ∃ c : Fin 4, p ≤ ∑ i, if x i = c then w i else 0) :
+    p ≤ probAboveMean m w p := by
+  classical
+  let average {m : ℕ} (p : ℝ) (f : (Fin m → Bool) → ℝ) : ℝ :=
+    ∑ x, (∏ i, if x i then p else 1-p) * f x
+
+  have split_average {m : ℕ} (p : ℝ) (f : (Fin (m+1) → Bool) → ℝ) :
+      average p f = (1-p) * average p (fun x => f (Fin.cons false x)) +
+        p * average p (fun x => f (Fin.cons true x)) := by
+    unfold average
+    rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (m+1) => Bool)), Fintype.sum_prod_type]
+    simp only [Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
+      Fintype.sum_bool, Finset.mul_sum, mul_assoc]
+    simp only [Bool.false_eq_true, if_false, if_true]
+    exact add_comm _ _
+
+  have average_mono {m : ℕ} {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1)
+      {f g : (Fin m → Bool) → ℝ} (h : ∀ x, f x ≤ g x) : average p f ≤ average p g :=
+    Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (h x)
+      (Finset.prod_nonneg (fun i _ => by split <;> linarith))
+
+  have average_const {m : ℕ} (p c : ℝ) :
+      average p (fun _ : Fin m → Bool => c) = c := by
+    unfold average
+    rw [← Finset.sum_mul, ← Fintype.prod_sum (fun (_ : Fin m) (b : Bool) => if b then p else 1-p)]
+    simp
+
+  let eventProb {m : ℕ} (p : ℝ) (f : (Fin m → Bool) → Bool) : ℝ :=
+    average p (fun x => if f x then 1 else 0)
+
+  have event_bounds {m : ℕ} {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1)
+      (f : (Fin m → Bool) → Bool) : eventProb p f ∈ Set.Icc 0 1 := by
+    constructor
+    · rw [← average_const (m := m) p 0]
+      exact average_mono hp hp' fun x => by split <;> norm_num
+    · rw [← average_const (m := m) p 1]
+      exact average_mono hp hp' fun x => by split <;> norm_num
+
+  let boost (c x : ℝ) := (1+c)*x/(1+c*x)
+
+  have boost_mono {c a b : ℝ} (hc : 0 ≤ c) (ha : 0 ≤ a) (hab : a ≤ b) :
+      boost c a ≤ boost c b := by
+    have hb := ha.trans hab
+    apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+    nlinarith [mul_nonneg (show 0 ≤ 1+c by linarith) (sub_nonneg.mpr hab)]
+
+  have boost_mix {p q c a b : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (hq : p ≤ q)
+      (hc : 0 ≤ c) (hrel : q-p = c*p*(1-q)) (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1) :
+      boost c ((1-p)*a+p*b) ≤ (1-q)*boost c a+q*boost c b := by
+    let x := (1-p)*a+p*b
+    have hb₀ := ha.trans hab
+    have hx : 0 ≤ x := add_nonneg (mul_nonneg (sub_nonneg.mpr hp') ha) (mul_nonneg hp hb₀)
+    have hqp := sub_nonneg.mpr hq
+    have hqb := hp.trans hq
+    have hp1 := sub_nonneg.mpr hp'
+    have hb1 := sub_nonneg.mpr hb
+    have hcross : 0 ≤ q*(1+c*x)-p*(1+c*b) := by
+      calc 0 ≤ (q-p)*(1-b) + c*q*(1-p)*a := by positivity
+           _ = q*(1+c*x)-p*(1+c*b) := by dsimp [x]; linear_combination -b*hrel
+    have da : 0 < 1+c*a := by positivity
+    have db : 0 < 1+c*b := by positivity
+    have dx : 0 < 1+c*x := by positivity
+    apply sub_nonneg.mp
+    change 0 ≤ (1-q)*boost c a+q*boost c b-boost c x
+    calc 0 ≤ (1+c)*(b-a)*(q*(1+c*x)-p*(1+c*b))/((1+c*a)*(1+c*b)*(1+c*x)) := by positivity
+         _ = _ := by
+           unfold boost
+           field_simp
+           dsimp [x]
+           ring
+
+  have bias_comparison {p q c : ℝ} (hp : 0 ≤ p) (hpq : p ≤ q) (hq : q ≤ 1)
+      (hc : 0 ≤ c) (hrel : q-p = c*p*(1-q)) (m : ℕ) (f : (Fin m → Bool) → Bool)
+      (hf : Monotone f) : boost c (eventProb p f) ≤ eventProb q f := by
+    induction m with
+    | zero =>
+      have h0 (r : ℝ) : eventProb r f = (if f default then 1 else 0) := by
+        calc eventProb r f = average r (fun _ : Fin 0 → Bool => if f default then 1 else 0) := by
+               unfold eventProb
+               congr 1
+               funext x
+               rw [Subsingleton.elim x (default : Fin 0 → Bool)]
+             _ = _ := average_const _ _
+      simp only [h0]
+      cases f default <;> simp [boost, (show (1+c) ≠ 0 by positivity)]
+    | succ m ih =>
+      let f₀ (x : Fin m → Bool) := f (Fin.cons false x)
+      let f₁ (x : Fin m → Bool) := f (Fin.cons true x)
+      have hcons {b b' : Bool} {x x' : Fin m → Bool} (h₁ : b ≤ b') (h₂ : x ≤ x') :
+          Fin.cons (α := fun _ : Fin (m+1) => Bool) b x ≤ Fin.cons b' x' :=
+        (Fin.consOrderIso (fun _ : Fin (m+1) => Bool)).monotone (show (b,x) ≤ (b',x') from ⟨h₁,h₂⟩)
+      have h₀ := ih f₀ (fun _ _ h => hf (hcons le_rfl h))
+      have h₁ := ih f₁ (fun _ _ h => hf (hcons le_rfl h))
+      have hab : eventProb p f₀ ≤ eventProb p f₁ := by
+        apply average_mono hp (hpq.trans hq)
+        intro x
+        have h : f₀ x ≤ f₁ x := hf (hcons (by decide : false ≤ true) (le_refl x))
+        cases h0 : f₀ x <;> cases h1 : f₁ x <;> simp_all
+        exact False.elim ((by decide : ¬true ≤ false) h)
+      have hsplit (r : ℝ) : eventProb r f = (1-r)*eventProb r f₀ + r*eventProb r f₁ :=
+        split_average r _
+      rw [hsplit, hsplit]
+      apply (boost_mix hp (hpq.trans hq) hpq hc hrel (event_bounds hp (hpq.trans hq) f₀).1
+        hab (event_bounds hp (hpq.trans hq) f₁).2).trans
+      exact add_le_add (mul_le_mul_of_nonneg_left h₀ (sub_nonneg.mpr hq))
+        (mul_le_mul_of_nonneg_left h₁ (hp.trans hpq))
+
+  have propagate {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (hq : q < 1)
+      {m : ℕ} (f : (Fin m → Bool) → Bool) (hf : Monotone f) (h : p ≤ eventProb p f) :
+      q ≤ eventProb q f := by
+    let c := (q-p)/(p*(1-q))
+    have hc : 0 ≤ c := div_nonneg (sub_nonneg.mpr hpq) (by positivity)
+    have hrel : q-p = c*p*(1-q) := by dsimp [c]; field_simp [sub_ne_zero.mpr hq.ne']
+    have hfix : boost c p = q := by
+      unfold boost
+      apply (div_eq_iff (by positivity : 1+c*p ≠ 0)).mpr
+      linarith
+    exact hfix.ge.trans ((boost_mono hc hp.le h).trans (bias_comparison hp.le hpq hq.le hc hrel m f hf))
+
+  let load {m : ℕ} (w : Fin m → ℝ) (x : Fin m → Bool) := ∑ i, if x i then w i else 0
+
+  have load_monotone {m : ℕ} (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) :
+      Monotone (load w) := by
+    intro x y h
+    apply Finset.sum_le_sum
+    intro i _
+    have hi := h i
+    cases hx : x i <;> cases hy : y i <;> simp_all
+    exact False.elim ((by decide : ¬true ≤ false) hi)
+  classical
+  let f (v : Fin m → Bool) := decide (p ≤ load w v)
+  have hf : Monotone f := by
+    intro x y hxy
+    by_cases hwin : p ≤ load w x
+    · simp [f, hwin, hwin.trans (load_monotone w hw hxy)]
+    · simp [f, hwin]
+  have scalePos : 0 < (1/4 : ℝ)/p := by apply div_pos (by norm_num) (by linarith)
+  let z (i : Fin m) := ((1/4 : ℝ)/p)*w i
+  have scale (v : Fin m → Bool) :
+      (1/4 : ℝ) ≤ ∑ i, z i * (if v i then 1 else 0) ↔ p ≤ load w v := by
+    have eq : (∑ i, z i * (if v i then 1 else 0)) = ((1/4 : ℝ)/p)*load w v := by
+      unfold load
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      cases v i <;> simp [z]
+    rw [eq, ← mul_le_mul_iff_right₀ scalePos]
+    field_simp [show p ≠ 0 by linarith] 
+  have base : (1/4 : ℝ) ≤ probAboveMean m z (1/4) := by
+    have hd : (∑ _ : Fin 4, (1/4 : ℝ)) = 1 := by norm_num
+    apply test_family (fun _ : Fin 4 => (1/4 : ℝ)) (fun _ => by norm_num) hd
+      (fun t a : Fin 4 => decide (a = t))
+    · intro t
+      apply balanced_of_true _ _ _ hd
+      simp
+    · intro x
+      obtain ⟨t, ht⟩ := h x
+      have won : (1/4 : ℝ) ≤ ∑ i, z i * (if decide (x i = t) then 1 else 0) :=
+        (scale _).mpr (by simpa [load] using ht)
+      have term := Finset.single_le_sum (f := fun c : Fin 4 =>
+        if (1/4 : ℝ) ≤ ∑ i, z i * (if decide (x i = c) then 1 else 0) then (1:ℝ) else 0)
+        (fun c _ => by split <;> norm_num) (Finset.mem_univ t)
+      rw [if_pos won] at term
+      rw [show (Fintype.card (Fin 4) : ℝ)*(1/4) = 1 by norm_num]
+      exact term
+  have eql : probAboveMean m z (1/4) = eventProb (1/4) f := by
+    unfold probAboveMean eventProb average
+    apply Finset.sum_congr rfl
+    intro v _
+    simp only [scale, f, decide_eq_true_eq]
+  have eqp : probAboveMean m w p = eventProb p f := by
+    unfold probAboveMean eventProb average
+    apply Finset.sum_congr rfl
+    intro v _
+    have hs : (∑ i, w i * (if v i then 1 else 0)) = load w v := by simp [load, mul_ite]
+    rw [hs]
+    by_cases hc : p ≤ load w v <;> simp [f, hc]
+  rw [eqp]
+  exact propagate (by norm_num) hp hp' f hf (base.trans_eq eql)
+
+theorem four_class_reduction :
+    (∀ (p : ℝ), 1/4 < p → p < 1/3 →
+      ∀ (m : ℕ) (w : Fin m → ℝ), 1 ≤ m → (∀ i, 0 < w i) → ∑ i, w i = 1 →
+        (∃ x : Fin m → Fin 4, ∀ c : Fin 4, (∑ i, if x i = c then w i else 0) < p) →
+          p ≤ probAboveMean m w p) ↔ (type_of% @OMA.S_arxiv_2606_30287.main) := by
+  constructor
+  · intro packed
+    apply upper_strip_iff.mp
+    intro p hp hthird m w hm hw hsum
+    rcases hthird.eq_or_lt with h | h
+    · subst p
+      simpa using reciprocal 3 (by decide) m w hsum
+    by_cases small : ∃ x : Fin m → Fin 4, ∀ c : Fin 4, (∑ i, if x i = c then w i else 0) < p
+    · exact packed p hp h m w hm hw hsum small
+    · push Not at small
+      exact forced_colour w (fun i => (hw i).le) p hp.le (by linarith) small
+  · intro full p hp hp' m w hm hw hsum _
+    exact full p (by linarith) hp'.le m w hm hw hsum
+
+theorem of_large_weight {m : ℕ} (w : Fin m → ℝ) (p : ℝ) (hp : 0 ≤ p) (hp₁ : p ≤ 1)
+    (hw : ∀ i, 0 ≤ w i) (a : Fin m) (ha : p ≤ w a) : p ≤ probAboveMean m w p := by
+  classical
+  let d (i : Fin m) (b : Bool) : ℝ := if b then p else if i = a then 0 else 1-p
+  have marg : (∑ v : Fin m → Bool, ∏ i, d i (v i)) = p := by
+    rw [← Fintype.prod_sum]
+    calc ∏ i, ∑ b, d i b = ∏ i : Fin m, (if i = a then p else 1) := by
+          apply Finset.prod_congr rfl
+          intro i _
+          by_cases h : i = a <;> simp [d, h]
+         _ = p := by simp
+  apply marg.ge.trans
+  unfold probAboveMean
+  apply Finset.sum_le_sum
+  intro v _
+  by_cases hva : v a = true
+  · have hsum : p ≤ ∑ i, w i * (if v i then 1 else 0) := ha.trans (by
+      have hh := Finset.single_le_sum (f := fun i => w i * (if v i then 1 else 0))
+        (fun i _ => mul_nonneg (hw i) (by split <;> norm_num)) (Finset.mem_univ a)
+      simpa [hva] using hh)
+    rw [if_pos hsum, mul_one]
+    apply le_of_eq
+    apply Finset.prod_congr rfl
+    intro i _
+    by_cases h : i = a
+    · subst i
+      simp [d, hva]
+    · simp [d, h]
+  · have h0 : d a (v a) = 0 := by simp [d, hva]
+    rw [Finset.prod_eq_zero (Finset.mem_univ a) h0]
+    apply mul_nonneg
+    · apply Finset.prod_nonneg
+      intro i _
+      split <;> linarith
+    · split <;> norm_num
+
+lemma disjoint_winners {m : ℕ} (w : Fin m → ℝ) {p : ℝ} (hp : 0 < p)
+    (hp' : p ≤ 1/3) (hw : ∑ i, w i = 1) (light : ∀ i, w i < p) :
+    ∃ S : Finset (Fin m), p ≤ ∑ i ∈ S, w i ∧ p ≤ ∑ i ∈ Sᶜ, w i := by
+  classical
+  let wins : Finset (Finset (Fin m)) := univ.filter (fun S => p ≤ ∑ i ∈ S, w i)
+  have U : univ ∈ wins := mem_filter.mpr ⟨mem_univ _, by rw [hw]; linarith⟩
+  obtain ⟨S, Sw, least⟩ := exists_min_image wins Finset.card ⟨_,U⟩
+  have hS := (mem_filter.mp Sw).2
+  have hne : S.Nonempty := by
+    by_contra! e
+    simp [e] at hS
+    linarith
+  obtain ⟨i,hi⟩ := hne
+  have small : (∑ j ∈ S.erase i, w j) < p := by
+    by_contra! h
+    have bound := least _ (mem_filter.mpr ⟨mem_univ _,h⟩)
+    exact (not_lt_of_ge bound) (card_erase_lt_of_mem hi)
+  have add := Finset.add_sum_erase S w hi
+  have comp := Finset.sum_add_sum_compl S w
+  exact ⟨S, hS, by linarith [light i]⟩
+
+theorem near_one_third {m : ℕ} (w : Fin m → ℝ) {p : ℝ} (hp : 0 < p)
+    (hp' : p ≤ 1/3) (hw : ∀ i, 0 ≤ w i) (ht : ∑ i, w i = 1)
+    (hband : 3*p ≤ ((3:ℝ)^m+1)*p^m) : p ≤ probAboveMean m w p := by
+  classical
+  let bucket {A : Type} [DecidableEq A] {m : ℕ} (x : Fin m → A)
+      (w : Fin m → ℝ) (a : A) : ℝ := ∑ i, if x i = a then w i else 0
+
+  have bucket_sum {A : Type} [DecidableEq A] {m : ℕ} (x : Fin m → A)
+      (w : Fin m → ℝ) (s : Finset A) :
+      ∑ a ∈ s, bucket x w a = ∑ i, w i * (if x i ∈ s then 1 else 0) := by
+    unfold bucket
+    rw [Finset.sum_comm]
+    simp [Finset.sum_ite_eq, mul_ite]
+
+  let load {m : ℕ} (w : Fin m → ℝ) (x : Fin m → Bool) := ∑ i, if x i then w i else 0
+  by_cases heavy : ∃ i, p ≤ w i
+  · obtain ⟨i,hi⟩ := heavy
+    exact of_large_weight w p hp.le (by linarith) hw i hi
+  push Not at heavy
+  obtain ⟨S, hs, hcompl⟩ := disjoint_winners w hp hp' ht heavy
+  let W (x : Fin m → Fin 3) (c : Fin 3) : ℝ := if p ≤ bucket x w c then 1 else 0
+  have cover (x : Fin m → Fin 3) : 1 ≤ ∑ c, W x c := by
+    have sum : ∑ c, bucket x w c = 1 := by simpa [ht] using bucket_sum x w univ
+    obtain ⟨j,hj⟩ : ∃ j, p ≤ bucket x w j := by
+      by_contra! h
+      have hsum := Finset.sum_lt_sum_of_nonempty (s := univ) Finset.univ_nonempty (fun c _ => h c)
+      simp [sum] at hsum
+      linarith
+    have h := Finset.single_le_sum (f := W x) (fun i _ => by dsimp [W]; split <;> norm_num)
+      (mem_univ j)
+    simpa only [W, if_pos hj] using h
+  let xstar (i : Fin m) : Fin 3 := if i ∈ S then 0 else 1
+  have h0 : bucket xstar w 0 = ∑ i ∈ S, w i := by
+    unfold bucket
+    rw [← Finset.sum_filter]
+    congr 1
+    ext i
+    by_cases hi : i ∈ S <;> simp [xstar, hi]
+  have h1 : bucket xstar w 1 = ∑ i ∈ Sᶜ, w i := by
+    unfold bucket
+    rw [← Finset.sum_filter]
+    congr 1
+    ext i
+    by_cases hi : i ∈ S <;> simp [xstar, hi]
+  have star : 2 ≤ ∑ c, W xstar c := by
+    rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ]
+    change 2 ≤ W xstar 0 + (W xstar 1 + (W xstar 2 + 0))
+    have h2 : 0 ≤ W xstar 2 := by dsimp [W]; split <;> norm_num
+    have h₀ : W xstar 0 = 1 := if_pos (hs.trans_eq h0.symm)
+    have h₁ : W xstar 1 = 1 := if_pos (hcompl.trans_eq h1.symm)
+    linarith
+  have all : (3:ℝ)^m+1 ≤ ∑ x, ∑ c, W x c := by
+    have hh := Finset.sum_le_sum (s := univ) (f := fun x => (1:ℝ) + if x = xstar then 1 else 0)
+      (g := fun x => ∑ c, W x c) (fun x _ => by
+        by_cases h : x=xstar
+        · subst x; norm_num; exact star
+        · simpa [h] using cover x)
+    simpa [Finset.sum_add_distrib] using hh
+  have per (c : Fin 3) : p^m * (∑ x, W x c) ≤ probAboveMean m w p := by
+    let f (a : Fin 3) := decide (a=c)
+    have marg (b : Bool) : (∑ a : Fin 3, if f a = b then p else 0) = if b then p else 2*p := by
+      have one : (∑ a : Fin 3, if f a=true then p else 0) = p := by simp [f]
+      cases b with
+      | true => exact one
+      | false =>
+        have h : (∑ a : Fin 3, if f a=false then p else 0)+p = 3*p := by
+          conv_lhs => rhs; rw [← one]
+          rw [← Finset.sum_add_distrib]
+          calc _ = ∑ _ : Fin 3, p := by
+                 apply Finset.sum_congr rfl
+                 intro i _
+                 cases f i <;> simp
+               _ = _ := by simp
+        simp only [Bool.false_eq_true, if_false]; linarith
+    let G (y : Fin m → Bool) : ℝ := if p ≤ load w y then 1 else 0
+    have push := product_pushforward (I := Fin m) f (fun _ => p) G
+    have equals : p^m * (∑ x, W x c) =
+        ∑ y : Fin m → Bool, (∏ i, if y i then p else 2*p)*G y := by
+      calc _ = ∑ x, (∏ _ : Fin m, p) * G (f ∘ x) := by
+             rw [Finset.mul_sum]
+             apply Finset.sum_congr rfl
+             intro x _
+             apply congrArg₂ (· * ·)
+             · simp
+             · by_cases win : p ≤ ∑ i, if x i = c then w i else 0 <;>
+                 simp [G, W, bucket, load, f, Function.comp_def, win]
+           _ = _ := by simpa only [marg] using push.symm
+    rw [equals]
+    unfold probAboveMean
+    apply Finset.sum_le_sum
+    intro y _
+    have eq : (∑ i, w i * (if y i then 1 else 0)) = load w y := by simp [load, mul_ite]
+    rw [eq]
+    apply mul_le_mul_of_nonneg_right _ (show 0 ≤ G y by dsimp [G]; split <;> norm_num)
+    apply Finset.prod_le_prod
+    · intro i _
+      split <;> linarith
+    · intro i _
+      cases y i <;> simp
+      linarith
+  have lower := mul_le_mul_of_nonneg_left all (pow_nonneg hp.le m)
+  have both := Finset.sum_le_sum (s := univ) (fun c _ => per c)
+  rw [← Finset.mul_sum, Finset.sum_comm] at both
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat] at both
+  rw [mul_comm _ (p^m)] at hband
+  linarith
+
+theorem main : H1 → H2 → type_of% @OMA.S_arxiv_2606_30287.main := by
+  intro pairCase threeCase
+  apply four_class_reduction.mp
+  intro p hp hp' m w hm hw hsum packed
+  by_cases band : 3*p ≤ ((3:ℝ)^m+1)*p^m
+  · exact near_one_third w (by linarith) hp'.le (fun i => (hw i).le) hsum band
+  have far := lt_of_not_ge band
+  by_cases hpair : ∃ i j, i ≠ j ∧ p ≤ w i + w j
+  · exact pairCase p hp hp' m w hm hw hsum far packed hpair
+  · push Not at hpair
+    exact threeCase p hp hp' m w hm hw hsum far packed hpair
+
+end OMA.R_arxiv_2606_30287_R2
