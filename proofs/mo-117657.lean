@@ -69,20 +69,28 @@ private lemma curveX_hasDerivAt (n : ℕ) (a t : ℝ)
     HasDerivAt (curveX n a) (-(baseRadius ((n : ℝ) * t) * sin t)) t := by
   have h := ((wave_hasDerivAt n a t).mul (hasDerivAt_cos t)).sub
     ((waveSlope_hasDerivAt n a t).mul (hasDerivAt_sin t))
-  convert h using 1
-  · rfl
-  · rw [← supportRadius_formula n a t ha]
+  have hvalue :
+      (waveSlope n a t * cos t + wave n a t * -sin t) -
+          (waveSlopeDeriv n a t * sin t + waveSlope n a t * cos t) =
+        -(baseRadius ((n : ℝ) * t) * sin t) := by
+    rw [← supportRadius_formula n a t ha]
     ring
+  rw [hvalue] at h
+  exact h
 
 private lemma curveY_hasDerivAt (n : ℕ) (a t : ℝ)
     (ha : a * (1 - (n : ℝ)^2) = -1 / 2) :
     HasDerivAt (curveY n a) (baseRadius ((n : ℝ) * t) * cos t) t := by
   have h := ((wave_hasDerivAt n a t).mul (hasDerivAt_sin t)).add
     ((waveSlope_hasDerivAt n a t).mul (hasDerivAt_cos t))
-  convert h using 1
-  · rfl
-  · rw [← supportRadius_formula n a t ha]
+  have hvalue :
+      (waveSlope n a t * sin t + wave n a t * cos t) +
+          (waveSlopeDeriv n a t * cos t + waveSlope n a t * -sin t) =
+        baseRadius ((n : ℝ) * t) * cos t := by
+    rw [← supportRadius_formula n a t ha]
     ring
+  rw [hvalue] at h
+  exact h
 
 private lemma speed_formula (n : ℕ) (a : ℝ)
     (ha : a * (1 - (n : ℝ)^2) = -1 / 2) :
@@ -246,9 +254,14 @@ private lemma support_strict (n : ℕ) (a s t : ℝ)
       HasDerivAt F (-(baseRadius ((n : ℝ) * u) * sin (u - s))) u := by
     have h := ((curveX_hasDerivAt n a u ha).mul_const (cos s)).add
       ((curveY_hasDerivAt n a u ha).mul_const (sin s))
-    convert h using 1
-    rw [sin_sub]
-    ring
+    have hvalue :
+        -(baseRadius ((n : ℝ) * u) * sin u) * cos s +
+            (baseRadius ((n : ℝ) * u) * cos u) * sin s =
+          -(baseRadius ((n : ℝ) * u) * sin (u - s)) := by
+      rw [sin_sub]
+      ring
+    rw [hvalue] at h
+    exact h
   have hFc : Continuous F := continuous_iff_continuousAt.mpr fun u => (hF u).continuousAt
   change F t < F s
   by_cases ht : t ≤ s + π
