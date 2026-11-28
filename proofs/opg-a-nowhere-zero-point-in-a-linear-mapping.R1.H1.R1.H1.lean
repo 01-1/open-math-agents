@@ -563,40 +563,38 @@ namespace JaegerRowElimination
 
 variable {p : ℕ} [Fact p.Prime] {n : ℕ}
 
-local notation "V" => (Fin n → ZMod p)
-local notation "RingOfVectors" => AddMonoidAlgebra (ZMod p) V
 
-private noncomputable def difference (v : V) : RingOfVectors :=
+private noncomputable def difference (v : (Fin n → ZMod p)) : (AddMonoidAlgebra (ZMod p) (Fin n → ZMod p)) :=
   1 - AddMonoidAlgebra.single v 1
 
-private theorem difference_smul_dvd (v : V) (c : ZMod p) :
+private theorem difference_smul_dvd (v : (Fin n → ZMod p)) (c : ZMod p) :
     difference v ∣ difference (c • v) := by
   have hm : c.val • v = c • v := by
     rw [← Nat.cast_smul_eq_nsmul (ZMod p), ZMod.natCast_zmod_val]
   have hd := binomial_dvd_nsmul (R := ZMod p) v c.val
   simpa only [difference, hm] using hd
 
-private theorem dvd_difference_smul {v : V} {c : ZMod p} (hc : c ≠ 0) :
+private theorem dvd_difference_smul {v : (Fin n → ZMod p)} {c : ZMod p} (hc : c ≠ 0) :
     difference (c • v) ∣ difference v := by
   have hd := difference_smul_dvd (c • v) c⁻¹
   simpa only [smul_smul, inv_mul_cancel₀ hc, one_smul] using hd
 
-private noncomputable def column (e a : V ≃ₗ[ZMod p] V)
-    (c : Fin n ⊕ Fin n) : V :=
+private noncomputable def column (e a : (Fin n → ZMod p) ≃ₗ[ZMod p] (Fin n → ZMod p))
+    (c : Fin n ⊕ Fin n) : (Fin n → ZMod p) :=
   Sum.elim (fun i => e (Pi.single i 1)) (fun i => a (Pi.single i 1)) c
 
-private noncomputable def scaled (e a : V ≃ₗ[ZMod p] V)
-    (stepsE stepsA : V) (c : Fin n ⊕ Fin n) : V :=
+private noncomputable def scaled (e a : (Fin n → ZMod p) ≃ₗ[ZMod p] (Fin n → ZMod p))
+    (stepsE stepsA : (Fin n → ZMod p)) (c : Fin n ⊕ Fin n) : (Fin n → ZMod p) :=
   Sum.elim (fun i => e (Pi.single i (stepsE i))) (fun i => a (Pi.single i (stepsA i))) c
 
-private noncomputable def scalarAt (stepsE stepsA : V) : Fin n ⊕ Fin n → ZMod p :=
+private noncomputable def scalarAt (stepsE stepsA : (Fin n → ZMod p)) : Fin n ⊕ Fin n → ZMod p :=
   Sum.elim stepsE stepsA
 
-private theorem scaled_eq_smul (e a : V ≃ₗ[ZMod p] V) (stepsE stepsA : V) (c : Fin n ⊕ Fin n) :
+private theorem scaled_eq_smul (e a : (Fin n → ZMod p) ≃ₗ[ZMod p] (Fin n → ZMod p)) (stepsE stepsA : (Fin n → ZMod p)) (c : Fin n ⊕ Fin n) :
     scaled e a stepsE stepsA c = scalarAt stepsE stepsA c • column e a c := by
   classical
   have hs (i : Fin n) (r : ZMod p) :
-      (Pi.single i r : V) = r • (Pi.single i 1 : V) := by
+      (Pi.single i r : (Fin n → ZMod p)) = r • (Pi.single i 1 : (Fin n → ZMod p)) := by
     funext j
     by_cases hij : i = j
     · subst j
@@ -610,21 +608,21 @@ private theorem scaled_eq_smul (e a : V ≃ₗ[ZMod p] V) (stepsE stepsA : V) (c
     change a (Pi.single i (stepsA i)) = stepsA i • a (Pi.single i 1)
     rw [← a.map_smul, ← hs i (stepsA i)]
 
-private noncomputable def bitE (stepsE : V) (t : Finset (Fin n ⊕ Fin n)) : V :=
+private noncomputable def bitE (stepsE : (Fin n → ZMod p)) (t : Finset (Fin n ⊕ Fin n)) : (Fin n → ZMod p) :=
   fun i => if Sum.inl i ∈ t then stepsE i else 0
 
-private noncomputable def bitA (stepsA : V) (t : Finset (Fin n ⊕ Fin n)) : V :=
+private noncomputable def bitA (stepsA : (Fin n → ZMod p)) (t : Finset (Fin n ⊕ Fin n)) : (Fin n → ZMod p) :=
   fun i => if Sum.inr i ∈ t then stepsA i else 0
 
-private theorem sum_single_bitE (stepsE : V) (t : Finset (Fin n ⊕ Fin n)) :
-    (∑ i : Fin n, if Sum.inl i ∈ t then Pi.single i (stepsE i) else (0 : V)) =
+private theorem sum_single_bitE (stepsE : (Fin n → ZMod p)) (t : Finset (Fin n ⊕ Fin n)) :
+    (∑ i : Fin n, if Sum.inl i ∈ t then Pi.single i (stepsE i) else (0 : (Fin n → ZMod p))) =
       bitE stepsE t := by
   classical
   funext j
   simp only [Finset.sum_apply, bitE]
   rw [← sum_erase_add _ _ (mem_univ j)]
   have hz : (∑ i ∈ univ.erase j,
-      ((if Sum.inl i ∈ t then Pi.single i (stepsE i) else (0 : V)) j)) = 0 := by
+      ((if Sum.inl i ∈ t then Pi.single i (stepsE i) else (0 : (Fin n → ZMod p))) j)) = 0 := by
     apply sum_eq_zero
     intro i hi
     have hij := (mem_erase.mp hi).1
@@ -632,15 +630,15 @@ private theorem sum_single_bitE (stepsE : V) (t : Finset (Fin n ⊕ Fin n)) :
   rw [hz, zero_add]
   split <;> simp
 
-private theorem sum_single_bitA (stepsA : V) (t : Finset (Fin n ⊕ Fin n)) :
-    (∑ i : Fin n, if Sum.inr i ∈ t then Pi.single i (stepsA i) else (0 : V)) =
+private theorem sum_single_bitA (stepsA : (Fin n → ZMod p)) (t : Finset (Fin n ⊕ Fin n)) :
+    (∑ i : Fin n, if Sum.inr i ∈ t then Pi.single i (stepsA i) else (0 : (Fin n → ZMod p))) =
       bitA stepsA t := by
   classical
   funext j
   simp only [Finset.sum_apply, bitA]
   rw [← sum_erase_add _ _ (mem_univ j)]
   have hz : (∑ i ∈ univ.erase j,
-      ((if Sum.inr i ∈ t then Pi.single i (stepsA i) else (0 : V)) j)) = 0 := by
+      ((if Sum.inr i ∈ t then Pi.single i (stepsA i) else (0 : (Fin n → ZMod p))) j)) = 0 := by
     apply sum_eq_zero
     intro i hi
     have hij := (mem_erase.mp hi).1
@@ -648,7 +646,7 @@ private theorem sum_single_bitA (stepsA : V) (t : Finset (Fin n ⊕ Fin n)) :
   rw [hz, zero_add]
   split <;> simp
 
-private theorem sum_scaled (e a : V ≃ₗ[ZMod p] V) (stepsE stepsA : V)
+private theorem sum_scaled (e a : (Fin n → ZMod p) ≃ₗ[ZMod p] (Fin n → ZMod p)) (stepsE stepsA : (Fin n → ZMod p))
     (t : Finset (Fin n ⊕ Fin n)) :
     (∑ c ∈ t, scaled e a stepsE stepsA c) = e (bitE stepsE t) + a (bitA stepsA t) := by
   classical
@@ -669,22 +667,22 @@ private theorem mem_of_add_bit_sub_bit {B : Finset (ZMod p)} {x d : ZMod p}
   · simpa [ha, hb, sub_eq_add_neg] using hm
   · simpa [ha, hb] using hx
 
-private noncomputable def goodPositions (a : V ≃ₗ[ZMod p] V)
-    (B : Fin n → Finset (ZMod p)) (u : V) : Finset (Fin n) :=
+private noncomputable def goodPositions (a : (Fin n → ZMod p) ≃ₗ[ZMod p] (Fin n → ZMod p))
+    (B : Fin n → Finset (ZMod p)) (u : (Fin n → ZMod p)) : Finset (Fin n) :=
   univ.filter (fun i => a.symm u i ∈ B i)
 
 /-- Two disjoint boxes with midpoint sets allow one factor indexed by the
 second basis to be deleted from a vanishing product. -/
 theorem exists_erased_product_eq_zero
-    (e a : V ≃ₗ[ZMod p] V) (A B : Fin n → Finset (ZMod p))
+    (e a : (Fin n → ZMod p) ≃ₗ[ZMod p] (Fin n → ZMod p)) (A B : Fin n → Finset (ZMod p))
     (hA : ∀ i, (A i).Nonempty) (hB : ∀ i, (B i).Nonempty)
     (mA : ∀ i x, x ∈ A i → ∃ d ≠ 0, x + d ∈ A i ∧ x - d ∈ A i)
     (mB : ∀ i x, x ∈ B i → ∃ d ≠ 0, x + d ∈ B i ∧ x - d ∈ B i)
-    (disjoint : ∀ u : V, (∀ i, e.symm u i ∈ A i) → ∃ j, a.symm u j ∉ B j)
+    (disjoint : ∀ u : (Fin n → ZMod p), (∀ i, e.symm u i ∈ A i) → ∃ j, a.symm u j ∉ B j)
     (hzero : (∏ c, difference (column e a c)) = 0) :
     ∃ j, (∏ c ∈ univ.erase (Sum.inr j), difference (column e a c)) = 0 := by
   classical
-  let box : Finset V := univ.filter (fun u => ∀ i, e.symm u i ∈ A i)
+  let box : Finset (Fin n → ZMod p) := univ.filter (fun u => ∀ i, e.symm u i ∈ A i)
   have box_nonempty : box.Nonempty := by
     choose x hx using hA
     exact ⟨e x, by simp [box, hx]⟩
@@ -722,8 +720,8 @@ theorem exists_erased_product_eq_zero
     rw [hzero, zero_dvd_iff] at hd
     exact hd
   let S : Finset (Fin n ⊕ Fin n) := univ.erase (Sum.inr j)
-  let q : RingOfVectors := ∏ c ∈ S, difference (scaled e a stepsE stepsA c)
-  let b : V := a (Pi.single j (stepsA j))
+  let q : (AddMonoidAlgebra (ZMod p) (Fin n → ZMod p)) := ∏ c ∈ S, difference (scaled e a stepsE stepsA c)
+  let b : (Fin n → ZMod p) := a (Pi.single j (stepsA j))
   have hqb : q * difference b = 0 := by
     rw [← prod_erase_mul _ _ (mem_univ (Sum.inr j))] at hfull
     exact hfull
@@ -731,19 +729,19 @@ theorem exists_erased_product_eq_zero
     apply eq_zero_of_mul_sub_eq_zero_of_support q b hqb
     intro w hw
     by_contra hw'
-    have hsupport (x : V) (hx : q.coeff x ≠ 0) :
+    have hsupport (x : (Fin n → ZMod p)) (hx : q.coeff x ≠ 0) :
         ∃ t ⊆ S, x = e (bitE stepsE t) + a (bitA stepsA t) := by
       obtain ⟨t, ht, hsum⟩ := exists_subset_sum_of_coeff_ne_zero
         (scaled e a stepsE stepsA) S x hx
       exact ⟨t, ht, hsum.trans (sum_scaled e a stepsE stepsA t)⟩
     obtain ⟨t, ht, hwt⟩ := hsupport w hw
     obtain ⟨t', ht', hwt'⟩ := hsupport (w - b) hw'
-    let u' : V := u + (e (bitE stepsE t) - e (bitE stepsE t'))
+    let u' : (Fin n → ZMod p) := u + (e (bitE stepsE t) - e (bitE stepsE t'))
     have hu'e : e.symm u' = e.symm u + (bitE stepsE t - bitE stepsE t') := by simp [u']
     have hu'a : a.symm u' = a.symm u + (bitA stepsA t' - bitA stepsA t + Pi.single j (stepsA j)) := by
       have hr : e (bitE stepsE t) - e (bitE stepsE t') =
           a (bitA stepsA t') - a (bitA stepsA t) + b := by
-        have heq := congrArg (fun x : V => x + b) hwt'
+        have heq := congrArg (fun x : (Fin n → ZMod p) => x + b) hwt'
         rw [sub_add_cancel, hwt] at heq
         calc
           _ = (e (bitE stepsE t) + a (bitA stepsA t)) - e (bitE stepsE t') -
@@ -793,22 +791,19 @@ namespace JaegerGroupProjection
 
 variable {p : ℕ} [Fact p.Prime] {n : ℕ}
 
-local notation "V" => (Fin (n + 1) → ZMod p)
-local notation "Vsmall" => (Fin n → ZMod p)
-local notation "RingOfVectors" => AddMonoidAlgebra (ZMod p) V
 
 /-- Dropping one standard coordinate. -/
-def removeCoordinate (i : Fin (n + 1)) : V →+ Vsmall where
+def removeCoordinate (i : Fin (n + 1)) : (Fin (n + 1) → ZMod p) →+ (Fin n → ZMod p) where
   toFun x j := x (i.succAbove j)
   map_zero' := rfl
   map_add' _ _ := rfl
 
-private theorem removeCoordinate_insertNth (i : Fin (n + 1)) (t : ZMod p) (x : Vsmall) :
+private theorem removeCoordinate_insertNth (i : Fin (n + 1)) (t : ZMod p) (x : (Fin n → ZMod p)) :
     removeCoordinate i (i.insertNth t x) = x := by
   funext j
   simp [removeCoordinate]
 
-private def insertEquiv (i : Fin (n + 1)) : ZMod p × Vsmall ≃ V where
+private def insertEquiv (i : Fin (n + 1)) : ZMod p × (Fin n → ZMod p) ≃ (Fin (n + 1) → ZMod p) where
   toFun x := i.insertNth x.1 x.2
   invFun x := (x i, removeCoordinate i x)
   left_inv x := by ext <;> simp [removeCoordinate]
@@ -816,14 +811,14 @@ private def insertEquiv (i : Fin (n + 1)) : ZMod p × Vsmall ≃ V where
     change i.insertNth (x i) (i.removeNth x) = x
     rw [Fin.insertNth_removeNth, Function.update_eq_self]
 
-private theorem coeff_eq_insert_zero (f : RingOfVectors) (i : Fin (n + 1))
-    (h : f * (1 - AddMonoidAlgebra.single (Pi.single i 1 : V) 1) = 0)
-    (t : ZMod p) (x : Vsmall) : f.coeff (i.insertNth t x) = f.coeff (i.insertNth 0 x) := by
+private theorem coeff_eq_insert_zero (f : (AddMonoidAlgebra (ZMod p) (Fin (n + 1) → ZMod p))) (i : Fin (n + 1))
+    (h : f * (1 - AddMonoidAlgebra.single (Pi.single i 1 : (Fin (n + 1) → ZMod p)) 1) = 0)
+    (t : ZMod p) (x : (Fin n → ZMod p)) : f.coeff (i.insertNth t x) = f.coeff (i.insertNth 0 x) := by
   classical
-  let b : V := Pi.single i 1
-  have hmove (v : V) : f.coeff v = f.coeff (v - b) :=
+  let b : (Fin (n + 1) → ZMod p) := Pi.single i 1
+  have hmove (v : (Fin (n + 1) → ZMod p)) : f.coeff v = f.coeff (v - b) :=
     coeff_eq_coeff_sub_of_mul_sub_eq_zero f b h v
-  have hpow (k : ℕ) (v : V) : f.coeff v = f.coeff (v - k • b) := by
+  have hpow (k : ℕ) (v : (Fin (n + 1) → ZMod p)) : f.coeff v = f.coeff (v - k • b) := by
     induction k generalizing v with
     | zero => simp
     | succ k ih =>
@@ -842,8 +837,8 @@ private theorem coeff_eq_insert_zero (f : RingOfVectors) (i : Fin (n + 1))
 
 /-- If multiplication by a standard-coordinate binomial kills an element,
 its projection to the remaining coordinates is zero in characteristic p. -/
-theorem map_removeCoordinate_eq_zero (f : RingOfVectors) (i : Fin (n + 1))
-    (h : f * (1 - AddMonoidAlgebra.single (Pi.single i 1 : V) 1) = 0) :
+theorem map_removeCoordinate_eq_zero (f : (AddMonoidAlgebra (ZMod p) (Fin (n + 1) → ZMod p))) (i : Fin (n + 1))
+    (h : f * (1 - AddMonoidAlgebra.single (Pi.single i 1 : (Fin (n + 1) → ZMod p)) 1) = 0) :
     AddMonoidAlgebra.mapDomainRingHom (ZMod p) (removeCoordinate (p := p) i) f = 0 := by
   classical
   let project := AddMonoidAlgebra.mapDomainRingHom (ZMod p) (removeCoordinate (p := p) i)
@@ -852,13 +847,13 @@ theorem map_removeCoordinate_eq_zero (f : RingOfVectors) (i : Fin (n + 1))
     simp [AddMonoidAlgebra.coeff_single]
   have hsum :
       (∑ w, project (AddMonoidAlgebra.single w (f.coeff w))) =
-        ∑ z : ZMod p × Vsmall, project (AddMonoidAlgebra.single
+        ∑ z : ZMod p × (Fin n → ZMod p), project (AddMonoidAlgebra.single
           (i.insertNth z.1 z.2) (f.coeff (i.insertNth z.1 z.2))) := by
     exact ((insertEquiv i).sum_comp (fun w => project (AddMonoidAlgebra.single w (f.coeff w)))).symm
   change project f = 0
   rw [← hdec, map_sum, hsum, Fintype.sum_prod_type]
   simp only [coeff_eq_insert_zero f i h]
-  have hterm (t : ZMod p) (x : Vsmall) :
+  have hterm (t : ZMod p) (x : (Fin n → ZMod p)) :
       project (AddMonoidAlgebra.single (i.insertNth t x) (f.coeff (i.insertNth 0 x))) =
         AddMonoidAlgebra.single x (f.coeff (i.insertNth 0 x)) := by
     simp [project, removeCoordinate_insertNth]
