@@ -61,7 +61,7 @@ def cornerCost (B : Corner) (a : Mask) : ℕ :=
   2 * (∑ r : Fin 5, ∑ j : Fin 6, bit (B r.castSucc j) * bit (B r.succ j)) +
   2 * (∑ j : Fin 6, bit (a j) * bit (B 5 j))
 
-lemma bit_le_one (b : Bool) : bit b ≤ 1 := by cases b <;> decide
+lemma bit_le_one (b : Bool) : bit b ≤  1 := by cases b <;> decide
 
 
 end A344719Local
@@ -74,11 +74,11 @@ section
 
 namespace A344719Local
 
-lemma neg_mod_bounds (x : ℕ) : (-7 : ℤ) ≤ -((x % 8 : ℕ) : ℤ) ∧ -((x % 8 : ℕ) : ℤ) ≤ 0 := by
+lemma neg_mod_bounds (x : ℕ) : (-7 : ℤ) ≤  -((x % 8 : ℕ) : ℤ) ∧ -((x % 8 : ℕ) : ℤ) ≤  0 := by
   have h := Nat.mod_lt x (by decide : 0 < 8)
   constructor <;> omega
 
-lemma potential_bounds (a b : Mask) : -7 ≤ potential a b ∧ potential a b ≤ 0 :=
+lemma potential_bounds (a b : Mask) : -7 ≤  potential a b ∧ potential a b ≤  0 :=
   neg_mod_bounds _
 
 def decode (m : ℕ) : Mask := fun r => m.testBit r.val
@@ -115,453 +115,453 @@ set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_0 : ∀ b c : Fin 64,
     stripValid (decode 0) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 0) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 0) (decode b.val) ≤ 
       (stripCost (decode 0) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_1 : ∀ b c : Fin 64,
     stripValid (decode 1) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 1) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 1) (decode b.val) ≤ 
       (stripCost (decode 1) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_2 : ∀ b c : Fin 64,
     stripValid (decode 2) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 2) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 2) (decode b.val) ≤ 
       (stripCost (decode 2) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_3 : ∀ b c : Fin 64,
     stripValid (decode 3) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 3) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 3) (decode b.val) ≤ 
       (stripCost (decode 3) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_4 : ∀ b c : Fin 64,
     stripValid (decode 4) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 4) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 4) (decode b.val) ≤ 
       (stripCost (decode 4) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_5 : ∀ b c : Fin 64,
     stripValid (decode 5) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 5) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 5) (decode b.val) ≤ 
       (stripCost (decode 5) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_6 : ∀ b c : Fin 64,
     stripValid (decode 6) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 6) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 6) (decode b.val) ≤ 
       (stripCost (decode 6) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_7 : ∀ b c : Fin 64,
     stripValid (decode 7) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 7) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 7) (decode b.val) ≤ 
       (stripCost (decode 7) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_8 : ∀ b c : Fin 64,
     stripValid (decode 8) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 8) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 8) (decode b.val) ≤ 
       (stripCost (decode 8) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_9 : ∀ b c : Fin 64,
     stripValid (decode 9) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 9) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 9) (decode b.val) ≤ 
       (stripCost (decode 9) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_10 : ∀ b c : Fin 64,
     stripValid (decode 10) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 10) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 10) (decode b.val) ≤ 
       (stripCost (decode 10) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_11 : ∀ b c : Fin 64,
     stripValid (decode 11) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 11) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 11) (decode b.val) ≤ 
       (stripCost (decode 11) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_12 : ∀ b c : Fin 64,
     stripValid (decode 12) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 12) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 12) (decode b.val) ≤ 
       (stripCost (decode 12) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_13 : ∀ b c : Fin 64,
     stripValid (decode 13) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 13) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 13) (decode b.val) ≤ 
       (stripCost (decode 13) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_14 : ∀ b c : Fin 64,
     stripValid (decode 14) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 14) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 14) (decode b.val) ≤ 
       (stripCost (decode 14) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_15 : ∀ b c : Fin 64,
     stripValid (decode 15) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 15) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 15) (decode b.val) ≤ 
       (stripCost (decode 15) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_16 : ∀ b c : Fin 64,
     stripValid (decode 16) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 16) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 16) (decode b.val) ≤ 
       (stripCost (decode 16) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_17 : ∀ b c : Fin 64,
     stripValid (decode 17) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 17) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 17) (decode b.val) ≤ 
       (stripCost (decode 17) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_18 : ∀ b c : Fin 64,
     stripValid (decode 18) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 18) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 18) (decode b.val) ≤ 
       (stripCost (decode 18) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_19 : ∀ b c : Fin 64,
     stripValid (decode 19) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 19) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 19) (decode b.val) ≤ 
       (stripCost (decode 19) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_20 : ∀ b c : Fin 64,
     stripValid (decode 20) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 20) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 20) (decode b.val) ≤ 
       (stripCost (decode 20) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_21 : ∀ b c : Fin 64,
     stripValid (decode 21) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 21) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 21) (decode b.val) ≤ 
       (stripCost (decode 21) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_22 : ∀ b c : Fin 64,
     stripValid (decode 22) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 22) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 22) (decode b.val) ≤ 
       (stripCost (decode 22) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_23 : ∀ b c : Fin 64,
     stripValid (decode 23) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 23) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 23) (decode b.val) ≤ 
       (stripCost (decode 23) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_24 : ∀ b c : Fin 64,
     stripValid (decode 24) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 24) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 24) (decode b.val) ≤ 
       (stripCost (decode 24) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_25 : ∀ b c : Fin 64,
     stripValid (decode 25) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 25) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 25) (decode b.val) ≤ 
       (stripCost (decode 25) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_26 : ∀ b c : Fin 64,
     stripValid (decode 26) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 26) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 26) (decode b.val) ≤ 
       (stripCost (decode 26) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_27 : ∀ b c : Fin 64,
     stripValid (decode 27) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 27) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 27) (decode b.val) ≤ 
       (stripCost (decode 27) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_28 : ∀ b c : Fin 64,
     stripValid (decode 28) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 28) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 28) (decode b.val) ≤ 
       (stripCost (decode 28) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_29 : ∀ b c : Fin 64,
     stripValid (decode 29) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 29) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 29) (decode b.val) ≤ 
       (stripCost (decode 29) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_30 : ∀ b c : Fin 64,
     stripValid (decode 30) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 30) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 30) (decode b.val) ≤ 
       (stripCost (decode 30) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_31 : ∀ b c : Fin 64,
     stripValid (decode 31) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 31) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 31) (decode b.val) ≤ 
       (stripCost (decode 31) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_32 : ∀ b c : Fin 64,
     stripValid (decode 32) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 32) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 32) (decode b.val) ≤ 
       (stripCost (decode 32) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_33 : ∀ b c : Fin 64,
     stripValid (decode 33) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 33) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 33) (decode b.val) ≤ 
       (stripCost (decode 33) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_34 : ∀ b c : Fin 64,
     stripValid (decode 34) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 34) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 34) (decode b.val) ≤ 
       (stripCost (decode 34) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_35 : ∀ b c : Fin 64,
     stripValid (decode 35) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 35) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 35) (decode b.val) ≤ 
       (stripCost (decode 35) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_36 : ∀ b c : Fin 64,
     stripValid (decode 36) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 36) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 36) (decode b.val) ≤ 
       (stripCost (decode 36) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_37 : ∀ b c : Fin 64,
     stripValid (decode 37) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 37) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 37) (decode b.val) ≤ 
       (stripCost (decode 37) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_38 : ∀ b c : Fin 64,
     stripValid (decode 38) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 38) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 38) (decode b.val) ≤ 
       (stripCost (decode 38) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_39 : ∀ b c : Fin 64,
     stripValid (decode 39) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 39) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 39) (decode b.val) ≤ 
       (stripCost (decode 39) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_40 : ∀ b c : Fin 64,
     stripValid (decode 40) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 40) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 40) (decode b.val) ≤ 
       (stripCost (decode 40) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_41 : ∀ b c : Fin 64,
     stripValid (decode 41) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 41) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 41) (decode b.val) ≤ 
       (stripCost (decode 41) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_42 : ∀ b c : Fin 64,
     stripValid (decode 42) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 42) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 42) (decode b.val) ≤ 
       (stripCost (decode 42) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_43 : ∀ b c : Fin 64,
     stripValid (decode 43) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 43) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 43) (decode b.val) ≤ 
       (stripCost (decode 43) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_44 : ∀ b c : Fin 64,
     stripValid (decode 44) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 44) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 44) (decode b.val) ≤ 
       (stripCost (decode 44) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_45 : ∀ b c : Fin 64,
     stripValid (decode 45) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 45) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 45) (decode b.val) ≤ 
       (stripCost (decode 45) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_46 : ∀ b c : Fin 64,
     stripValid (decode 46) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 46) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 46) (decode b.val) ≤ 
       (stripCost (decode 46) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_47 : ∀ b c : Fin 64,
     stripValid (decode 47) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 47) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 47) (decode b.val) ≤ 
       (stripCost (decode 47) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_48 : ∀ b c : Fin 64,
     stripValid (decode 48) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 48) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 48) (decode b.val) ≤ 
       (stripCost (decode 48) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_49 : ∀ b c : Fin 64,
     stripValid (decode 49) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 49) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 49) (decode b.val) ≤ 
       (stripCost (decode 49) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_50 : ∀ b c : Fin 64,
     stripValid (decode 50) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 50) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 50) (decode b.val) ≤ 
       (stripCost (decode 50) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_51 : ∀ b c : Fin 64,
     stripValid (decode 51) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 51) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 51) (decode b.val) ≤ 
       (stripCost (decode 51) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_52 : ∀ b c : Fin 64,
     stripValid (decode 52) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 52) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 52) (decode b.val) ≤ 
       (stripCost (decode 52) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_53 : ∀ b c : Fin 64,
     stripValid (decode 53) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 53) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 53) (decode b.val) ≤ 
       (stripCost (decode 53) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_54 : ∀ b c : Fin 64,
     stripValid (decode 54) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 54) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 54) (decode b.val) ≤ 
       (stripCost (decode 54) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_55 : ∀ b c : Fin 64,
     stripValid (decode 55) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 55) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 55) (decode b.val) ≤ 
       (stripCost (decode 55) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_56 : ∀ b c : Fin 64,
     stripValid (decode 56) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 56) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 56) (decode b.val) ≤ 
       (stripCost (decode 56) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_57 : ∀ b c : Fin 64,
     stripValid (decode 57) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 57) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 57) (decode b.val) ≤ 
       (stripCost (decode 57) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_58 : ∀ b c : Fin 64,
     stripValid (decode 58) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 58) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 58) (decode b.val) ≤ 
       (stripCost (decode 58) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_59 : ∀ b c : Fin 64,
     stripValid (decode 59) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 59) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 59) (decode b.val) ≤ 
       (stripCost (decode 59) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_60 : ∀ b c : Fin 64,
     stripValid (decode 60) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 60) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 60) (decode b.val) ≤ 
       (stripCost (decode 60) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_61 : ∀ b c : Fin 64,
     stripValid (decode 61) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 61) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 61) (decode b.val) ≤ 
       (stripCost (decode 61) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_62 : ∀ b c : Fin 64,
     stripValid (decode 62) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 62) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 62) (decode b.val) ≤ 
       (stripCost (decode 62) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 def strip_row_63 : ∀ b c : Fin 64,
     stripValid (decode 63) (decode b.val) (decode c.val) →
-    potential (decode b.val) (decode c.val) - potential (decode 63) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode 63) (decode b.val) ≤ 
       (stripCost (decode 63) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 lemma strip_certificate_encoded (a b c : Fin 64)
     (h : stripValid (decode a.val) (decode b.val) (decode c.val)) :
-    potential (decode b.val) (decode c.val) - potential (decode a.val) (decode b.val) ≤
+    potential (decode b.val) (decode c.val) - potential (decode a.val) (decode b.val) ≤ 
       (stripCost (decode a.val) (decode b.val) : ℤ) - 2 := by
   fin_cases a
   · exact strip_row_0 b c h
@@ -630,7 +630,7 @@ lemma strip_certificate_encoded (a b c : Fin 64)
   · exact strip_row_63 b c h
 
 lemma strip_certificate (a b c : Mask) (h : stripValid a b c) :
-    potential b c - potential a b ≤ (stripCost a b : ℤ) - 2 := by
+    potential b c - potential a b ≤  (stripCost a b : ℤ) - 2 := by
   have H := strip_certificate_encoded
     ⟨encode a, encode_lt a⟩ ⟨encode b, encode_lt b⟩ ⟨encode c, encode_lt c⟩
     (by simpa only [decode_encode] using h)
@@ -664,45 +664,45 @@ def leafCheck (v0 v1 v2 v3 v4 v5 cost : ℕ) : Bool :=
         if stripValid col4 col5 (decode c) then
           if (decode v5) 5 = true ∨
               bit ((decode v4) 5) + bit ((decode v5) 4) + bit ((decode a) 5) + bit ((decode c) 5) = 2 then
-            decide (potential col5 (decode c) - potential (decode a) (decode v5) ≤
+            decide (potential col5 (decode c) - potential (decode a) (decode v5) ≤ 
               ((cost + 2 * dot (decode a) (decode v5) : ℕ) : ℤ) - 17)
           else true
         else true
     else true
 
 def check6 (v0 v1 v2 v3 v4 v5 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else leafCheck v0 v1 v2 v3 v4 v5 cost
+  if 24 ≤  cost then true else leafCheck v0 v1 v2 v3 v4 v5 cost
 
 def check5 (v0 v1 v2 v3 v4 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else
+  if 24 ≤  cost then true else
     (List.range 64).all fun v5 =>
       if stripValid (decode v3) (decode v4) (decode v5) then
         check6 v0 v1 v2 v3 v4 v5 (cost + stripCost (decode v4) (decode v5))
       else true
 
 def check4 (v0 v1 v2 v3 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else
+  if 24 ≤  cost then true else
     (List.range 64).all fun v4 =>
       if stripValid (decode v2) (decode v3) (decode v4) then
         check5 v0 v1 v2 v3 v4 (cost + stripCost (decode v3) (decode v4))
       else true
 
 def check3 (v0 v1 v2 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else
+  if 24 ≤  cost then true else
     (List.range 64).all fun v3 =>
       if stripValid (decode v1) (decode v2) (decode v3) then
         check4 v0 v1 v2 v3 (cost + stripCost (decode v2) (decode v3))
       else true
 
 def check2 (v0 v1 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else
+  if 24 ≤  cost then true else
     (List.range 64).all fun v2 =>
       if stripValid (decode v0) (decode v1) (decode v2) then
         check3 v0 v1 v2 (cost + stripCost (decode v1) (decode v2))
       else true
 
 def check1 (v0 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else
+  if 24 ≤  cost then true else
     (List.range 64).all fun v1 =>
       if stripValid (decode 0) (decode v0) (decode v1) then
         check2 v0 v1 (cost + stripCost (decode v0) (decode v1))
@@ -907,13 +907,13 @@ def stripValid (height : ℕ) (bottomFree : Bool) (left cur right : ℕ) : Prop 
     let s := bit left i + bit right i + (if 0 < i then bit cur (i-1) else 0) +
       (if i+1 < height then bit cur (i+1) else 0)
     let f := (if i = 0 then 1 else 0) + (if i+1 = height ∧ bottomFree = true then 1 else 0)
-    s ≤ 2 ∧ 2 ≤ s+f
+    s ≤  2 ∧ 2 ≤  s+f
 
 /-- A row sequence has zero exterior rows and is locally fair. -/
 def RowsFair (width : ℕ) (rows : List ℕ) : Prop :=
   ∀ k < rows.length,
     rowValid width (if k=0 then 0 else rows[k-1]!) rows[k]!
-      (if k+1<rows.length then rows[k+1]! else 0)
+      (if k+1< rows.length then rows[k+1]! else 0)
 
 def RowsBounded (width : ℕ) (rows : List ℕ) : Prop :=
   ∀ x ∈ rows, x < 2^width
@@ -1006,7 +1006,7 @@ instance (height : ℕ) (bottomFree : Bool) (left cur right : ℕ) :
 def stripAllow (height : ℕ) (bottomFree : Bool) (left cur i : ℕ) (b : Bool) : Bool :=
   let s := visible height left cur i + (if b then 1 else 0)
   let f := (if i=0 then 1 else 0) + (if i+1=height ∧ bottomFree=true then 1 else 0)
-  cur.testBit i || decide (s≤2 ∧ 2≤s+f)
+  cur.testBit i || decide (s≤ 2 ∧ 2≤ s+f)
 
 def nextColumns (height : ℕ) (bottomFree : Bool) (left cur : ℕ) : List ℕ :=
   choices (stripAllow height bottomFree left cur) height
@@ -1054,39 +1054,39 @@ def choiceLeaf (v0 v1 v2 v3 v4 v5 cost : ℕ) : Bool :=
   (nextMasks v4 v5).all fun a =>
     (nextMasks col4 col5).all fun c =>
       if rawBit v5 5 = 1 ∨ rawBit v4 5 + rawBit v5 4 + rawBit a 5 + rawBit c 5 = 2 then
-        decide (rawPot col5 c - rawPot a v5 ≤
+        decide (rawPot col5 c - rawPot a v5 ≤ 
           ((cost + 2*rawDot a v5 : ℕ) : ℤ) - 17)
       else true
 
 def choice6 (v0 v1 v2 v3 v4 v5 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else choiceLeaf v0 v1 v2 v3 v4 v5 cost
+  if 24 ≤  cost then true else choiceLeaf v0 v1 v2 v3 v4 v5 cost
 
 def choice5 (v0 v1 v2 v3 v4 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else
+  if 24 ≤  cost then true else
     (nextMasks v3 v4).all fun v5 =>
       choice6 v0 v1 v2 v3 v4 v5 (cost + rawCost v4 v5)
 
 
 def choice4 (v0 v1 v2 v3 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else
+  if 24 ≤  cost then true else
     (nextMasks v2 v3).all fun v4 =>
       choice5 v0 v1 v2 v3 v4 (cost + rawCost v3 v4)
 
 
 def choice3 (v0 v1 v2 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else
+  if 24 ≤  cost then true else
     (nextMasks v1 v2).all fun v3 =>
       choice4 v0 v1 v2 v3 (cost + rawCost v2 v3)
 
 
 def choice2 (v0 v1 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else
+  if 24 ≤  cost then true else
     (nextMasks v0 v1).all fun v2 =>
       choice3 v0 v1 v2 (cost + rawCost v1 v2)
 
 
 def choice1 (v0 cost : ℕ) : Bool :=
-  if 24 ≤ cost then true else
+  if 24 ≤  cost then true else
     (nextMasks 0 v0).all fun v1 =>
       choice2 v0 v1 (cost + rawCost v0 v1)
 
@@ -1521,7 +1521,7 @@ section
 
 namespace A344719Local
 
-theorem mem_nextMasks {a b c : ℕ} (hc : c<64)
+theorem mem_nextMasks {a b c : ℕ} (hc : c< 64)
     (h : stripValid (decode a) (decode b) (decode c)) : c∈nextMasks a b := by
   unfold nextMasks
   apply A344719Small.mem_choices hc
@@ -1532,14 +1532,14 @@ theorem mem_nextMasks {a b c : ℕ} (hc : c<64)
     by_cases hb : b.testBit j=true
     · simp [A344719Small.rowAllow, hb]
     · have hb' : b.testBit j=false := by cases he : b.testBit j <;> simp_all
-      have hj' : j<5 := by omega
+      have hj' : j< 5 := by omega
       have hh := h ⟨j, hj'⟩ hb'
       change (if a.testBit j then 1 else 0)+(if c.testBit j then 1 else 0)+
-        (if 0<j then (if b.testBit (j-1) then 1 else 0) else 0)+
+        (if 0< j then (if b.testBit (j-1) then 1 else 0) else 0)+
         (if b.testBit (j+1) then 1 else 0)=2 at hh
       simp only [A344719Small.rowAllow, hb', Bool.false_or, decide_eq_true_eq]
       unfold A344719Small.visible A344719Small.bit
-      simp only [show j+1<6 from by omega, if_true]
+      simp only [show j+1< 6 from by omega, if_true]
       omega
 
 theorem mem_nextMasks_encode (a b c : Mask) (h : stripValid a b c) :
@@ -1577,25 +1577,25 @@ namespace A344719Local
 
 theorem choice_certificate_of_check (hcheck : choiceCheck=true)
     (B : Corner) (a c : Mask) (h : cornerValid B a c) :
-    potential (fun r => B r 5) c-potential a (B 5)≤(cornerCost B a : ℤ)-17 := by
-  by_cases hlarge : 24≤cornerCost B a
+    potential (fun r => B r 5) c-potential a (B 5)≤ (cornerCost B a : ℤ)-17 := by
+  by_cases hlarge : 24≤ cornerCost B a
   · have H₁ := potential_bounds (fun r => B r 5) c
     have H₂ := potential_bounds a (B 5)
     omega
-  have hsmall : rowCost B<24 := by
+  have hsmall : rowCost B< 24 := by
     rw [cornerCost_rows] at hlarge
     omega
-  have hc0 : ¬24≤startCost (B 0) := by unfold rowCost at hsmall; omega
-  have hc1 : ¬24≤startCost (B 0)+stripCost (B 0) (B 1) := by
+  have hc0 : ¬24≤ startCost (B 0) := by unfold rowCost at hsmall; omega
+  have hc1 : ¬24≤ startCost (B 0)+stripCost (B 0) (B 1) := by
     unfold rowCost at hsmall; omega
-  have hc2 : ¬24≤startCost (B 0)+stripCost (B 0) (B 1)+stripCost (B 1) (B 2) := by
+  have hc2 : ¬24≤ startCost (B 0)+stripCost (B 0) (B 1)+stripCost (B 1) (B 2) := by
     unfold rowCost at hsmall; omega
-  have hc3 : ¬24≤startCost (B 0)+stripCost (B 0) (B 1)+
+  have hc3 : ¬24≤ startCost (B 0)+stripCost (B 0) (B 1)+
       stripCost (B 1) (B 2)+stripCost (B 2) (B 3) := by unfold rowCost at hsmall; omega
-  have hc4 : ¬24≤startCost (B 0)+stripCost (B 0) (B 1)+
+  have hc4 : ¬24≤ startCost (B 0)+stripCost (B 0) (B 1)+
       stripCost (B 1) (B 2)+stripCost (B 2) (B 3)+stripCost (B 3) (B 4) := by
     unfold rowCost at hsmall; omega
-  have hc5 : ¬24≤rowCost B := by omega
+  have hc5 : ¬24≤ rowCost B := by omega
   have hv1 : stripValid (B 0) (B 1) (B 2) := corner_row_next B a c h 0
   have hv2 : stripValid (B 1) (B 2) (B 3) := corner_row_next B a c h 1
   have hv3 : stripValid (B 2) (B 3) (B 4) := corner_row_next B a c h 2
@@ -1648,7 +1648,7 @@ open Finset
 /-- `false` is a horizontal edge; `true` is a vertical edge. -/
 abbrev Edge := Bool × ℤ × ℤ
 
-def edgeUniverse (n : ℤ) : Finset Edge :=
+noncomputable def edgeUniverse (n : ℤ) : Finset Edge :=
   univ ×ˢ (Ico 0 n ×ˢ Ico 0 n)
 
 def turn (n : ℤ) : Edge → Edge
@@ -1660,22 +1660,22 @@ def turn3 (n : ℤ) (e : Edge) := turn n (turn2 n e)
 
 def sidePredicate (n : ℤ) : Edge → Prop
   | (false, r, c) => r < 6 ∧ c < n - 7
-  | (true, r, c) => (r < 6 ∧ c < 6) ∨ (r < 5 ∧ 6 ≤ c ∧ c < n - 6)
+  | (true, r, c) => (r < 6 ∧ c < 6) ∨ (r < 5 ∧ 6 ≤  c ∧ c < n - 6)
 
 instance (n : ℤ) (e : Edge) : Decidable (sidePredicate n e) := by
   unfold sidePredicate
   split <;> infer_instance
 
-def sideEdges (n : ℤ) : Finset Edge :=
+noncomputable def sideEdges (n : ℤ) : Finset Edge :=
   (edgeUniverse n).filter (sidePredicate n)
 
 @[simp] lemma mem_edgeUniverse (n : ℤ) (b : Bool) (r c : ℤ) :
-    (b,r,c) ∈ edgeUniverse n ↔ 0 ≤ r ∧ r < n ∧ 0 ≤ c ∧ c < n := by
+    (b,r,c) ∈ edgeUniverse n ↔ 0 ≤  r ∧ r < n ∧ 0 ≤  c ∧ c < n := by
   simp [edgeUniverse, and_assoc]
 
 @[simp] lemma mem_sideEdges (n : ℤ) (b : Bool) (r c : ℤ) :
     (b,r,c) ∈ sideEdges n ↔
-      0 ≤ r ∧ r < n ∧ 0 ≤ c ∧ c < n ∧ sidePredicate n (b,r,c) := by
+      0 ≤  r ∧ r < n ∧ 0 ≤  c ∧ c < n ∧ sidePredicate n (b,r,c) := by
   simp [sideEdges, and_assoc]
 
 lemma turn_injective (n : ℤ) : Function.Injective (turn n) := by
@@ -1691,7 +1691,7 @@ lemma turn_four (n : ℤ) (e : Edge) : turn n (turn3 n e) = e := by
   rcases e with ⟨b,r,c⟩
   cases b <;> simp [turn3, turn2, turn]
 
-lemma side_disjoint_turn (n : ℤ) (hn : 12 ≤ n) :
+lemma side_disjoint_turn (n : ℤ) (hn : 12 ≤  n) :
     Disjoint (sideEdges n) ((sideEdges n).image (turn n)) := by
   apply disjoint_left.mpr
   rintro ⟨b,r,c⟩ h₀ h₁
@@ -1699,7 +1699,7 @@ lemma side_disjoint_turn (n : ℤ) (hn : 12 ≤ n) :
   cases b <;> cases B <;>
     simp [mem_sideEdges, sidePredicate, turn] at h₀ h₁ he <;> omega
 
-lemma side_disjoint_turn2 (n : ℤ) (hn : 12 ≤ n) :
+lemma side_disjoint_turn2 (n : ℤ) (hn : 12 ≤  n) :
     Disjoint (sideEdges n) ((sideEdges n).image (turn2 n)) := by
   apply disjoint_left.mpr
   rintro ⟨b,r,c⟩ h₀ h₁
@@ -1707,7 +1707,7 @@ lemma side_disjoint_turn2 (n : ℤ) (hn : 12 ≤ n) :
   cases b <;> cases B <;>
     simp [mem_sideEdges, sidePredicate, turn2, turn] at h₀ h₁ he <;> omega
 
-lemma side_disjoint_turn3 (n : ℤ) (hn : 12 ≤ n) :
+lemma side_disjoint_turn3 (n : ℤ) (hn : 12 ≤  n) :
     Disjoint (sideEdges n) ((sideEdges n).image (turn3 n)) := by
   apply disjoint_left.mpr
   rintro ⟨b,r,c⟩ h₀ h₁
@@ -1715,46 +1715,46 @@ lemma side_disjoint_turn3 (n : ℤ) (hn : 12 ≤ n) :
   cases b <;> cases B <;>
     simp [mem_sideEdges, sidePredicate, turn3, turn2, turn] at h₀ h₁ he <;> omega
 
-lemma image_turn_disjoint_turn2 (n : ℤ) (hn : 12 ≤ n) :
+lemma image_turn_disjoint_turn2 (n : ℤ) (hn : 12 ≤  n) :
     Disjoint ((sideEdges n).image (turn n)) ((sideEdges n).image (turn2 n)) := by
   rw [show (sideEdges n).image (turn2 n) =
     ((sideEdges n).image (turn n)).image (turn n) by rw [image_image]; rfl]
   exact (Finset.disjoint_image (turn_injective n)).mpr (side_disjoint_turn n hn)
 
-lemma image_turn_disjoint_turn3 (n : ℤ) (hn : 12 ≤ n) :
+lemma image_turn_disjoint_turn3 (n : ℤ) (hn : 12 ≤  n) :
     Disjoint ((sideEdges n).image (turn n)) ((sideEdges n).image (turn3 n)) := by
   rw [show (sideEdges n).image (turn3 n) =
     ((sideEdges n).image (turn2 n)).image (turn n) by rw [image_image]; rfl]
   exact (Finset.disjoint_image (turn_injective n)).mpr (side_disjoint_turn2 n hn)
 
-lemma image_turn2_disjoint_turn3 (n : ℤ) (hn : 12 ≤ n) :
+lemma image_turn2_disjoint_turn3 (n : ℤ) (hn : 12 ≤  n) :
     Disjoint ((sideEdges n).image (turn2 n)) ((sideEdges n).image (turn3 n)) := by
   have h := Finset.disjoint_image (turn2_injective n) |>.mpr (side_disjoint_turn n hn)
   rw [image_image] at h
   exact h
 
-lemma side_turn_subset (n : ℤ) (hn : 12 ≤ n) :
+lemma side_turn_subset (n : ℤ) (hn : 12 ≤  n) :
     (sideEdges n).image (turn n) ⊆ edgeUniverse n := by
   rintro e he
   obtain ⟨⟨b,r,c⟩,h,rfl⟩ := mem_image.mp he
   cases b <;> simp [mem_sideEdges, sidePredicate, turn] at h ⊢ <;> omega
 
-lemma side_turn2_subset (n : ℤ) (hn : 12 ≤ n) :
+lemma side_turn2_subset (n : ℤ) (hn : 12 ≤  n) :
     (sideEdges n).image (turn2 n) ⊆ edgeUniverse n := by
   rintro e he
   obtain ⟨⟨b,r,c⟩,h,rfl⟩ := mem_image.mp he
   cases b <;> simp [mem_sideEdges, sidePredicate, turn2, turn] at h ⊢ <;> omega
 
-lemma side_turn3_subset (n : ℤ) (_hn : 12 ≤ n) :
+lemma side_turn3_subset (n : ℤ) (_hn : 12 ≤  n) :
     (sideEdges n).image (turn3 n) ⊆ edgeUniverse n := by
   rintro e he
   obtain ⟨⟨b,r,c⟩,h,rfl⟩ := mem_image.mp he
   cases b <;> simp [mem_sideEdges, sidePredicate, turn3, turn2, turn] at h ⊢ <;> omega
 
-lemma four_edge_sums_le (n : ℤ) (hn : 12 ≤ n) (w : Edge → ℤ)
-    (hw : ∀ e ∈ edgeUniverse n, 0 ≤ w e) :
+lemma four_edge_sums_le (n : ℤ) (hn : 12 ≤  n) (w : Edge → ℤ)
+    (hw : ∀ e ∈ edgeUniverse n, 0 ≤  w e) :
     (∑ e ∈ sideEdges n, w e) + (∑ e ∈ sideEdges n, w (turn n e)) +
-    (∑ e ∈ sideEdges n, w (turn2 n e)) + (∑ e ∈ sideEdges n, w (turn3 n e)) ≤
+    (∑ e ∈ sideEdges n, w (turn2 n e)) + (∑ e ∈ sideEdges n, w (turn3 n e)) ≤ 
       ∑ e ∈ edgeUniverse n, w e := by
   have h₁ := side_disjoint_turn n hn
   have h₂ := side_disjoint_turn2 n hn
@@ -1833,10 +1833,10 @@ def neighborCount {n : ℕ} (B : Board n) (i j : ℕ) : ℕ :=
     value B r.val c.val = (B r c).toNat := by
   simp [value]
 
-lemma value_row_outside {n : ℕ} (B : Board n) {i : ℕ} (hi : n ≤ i) (j : ℕ) :
+lemma value_row_outside {n : ℕ} (B : Board n) {i : ℕ} (hi : n ≤  i) (j : ℕ) :
     value B i j = 0 := by simp [value, Nat.not_lt.mpr hi]
 
-lemma value_col_outside {n : ℕ} (B : Board n) (i : ℕ) {j : ℕ} (hj : n ≤ j) :
+lemma value_col_outside {n : ℕ} (B : Board n) (i : ℕ) {j : ℕ} (hj : n ≤  j) :
     value B i j = 0 := by simp [value, Nat.not_lt.mpr hj]
 
 lemma sum_nat_indicator {n : ℕ} (f : Fin n → ℕ) (k : ℕ) :
@@ -1950,10 +1950,10 @@ abbrev ZBoard := ℤ → ℤ → Bool
 def pixel (B : ZBoard) (r c : ℤ) : ℤ := (bit (B r c) : ℤ)
 
 def Outside (n : ℤ) (B : ZBoard) : Prop :=
-  ∀ r c, r < 0 ∨ n ≤ r ∨ c < 0 ∨ n ≤ c → B r c = false
+  ∀ r c, r < 0 ∨ n ≤  r ∨ c < 0 ∨ n ≤  c → B r c = false
 
 def Fair (n : ℤ) (B : ZBoard) : Prop :=
-  ∀ r c, 0 ≤ r → r < n → 0 ≤ c → c < n → B r c = false →
+  ∀ r c, 0 ≤  r → r < n → 0 ≤  c → c < n → B r c = false →
     pixel B (r-1) c + pixel B (r+1) c + pixel B r (c-1) + pixel B r (c+1) = 2
 
 def rotate (n : ℤ) (B : ZBoard) : ZBoard := fun r c => B c (n-1-r)
@@ -1962,7 +1962,7 @@ def corner (B : ZBoard) : Corner := fun r c => B r.val c.val
 def column (B : ZBoard) (c : ℤ) : Mask := fun r => B r.val c
 def row (B : ZBoard) (r : ℤ) : Mask := fun c => B r c.val
 
-lemma pixel_nonneg (B : ZBoard) (r c : ℤ) : 0 ≤ pixel B r c := by
+lemma pixel_nonneg (B : ZBoard) (r c : ℤ) : 0 ≤  pixel B r c := by
   exact Int.natCast_nonneg _
 
 lemma pixel_zero_one (B : ZBoard) (r c : ℤ) : pixel B r c = 0 ∨ pixel B r c = 1 := by
@@ -1998,7 +1998,7 @@ lemma rotate_four (n : ℤ) (B : ZBoard) :
   funext r c
   simp [rotate]
 
-lemma corner_valid {n : ℤ} (hn : 12 ≤ n) {B : ZBoard}
+lemma corner_valid {n : ℤ} (hn : 12 ≤  n) {B : ZBoard}
     (ho : Outside n B) (hf : Fair n B) :
     cornerValid (corner B) (row B 6) (column B 6) := by
   intro r c hB
@@ -2037,8 +2037,8 @@ lemma corner_valid {n : ℤ} (hn : 12 ≤ n) {B : ZBoard}
   unfold pixel at h
   omega
 
-lemma strip_valid {n : ℤ} (_hn : 12 ≤ n) {B : ZBoard}
-    (ho : Outside n B) (hf : Fair n B) (j : ℤ) (hj : 6 ≤ j) (hjn : j < n-6) :
+lemma strip_valid {n : ℤ} (_hn : 12 ≤  n) {B : ZBoard}
+    (ho : Outside n B) (hf : Fair n B) (j : ℤ) (hj : 6 ≤  j) (hjn : j < n-6) :
     stripValid (column B (j-1)) (column B j) (column B (j+1)) := by
   intro r hB
   have h := hf r.val j (by omega) (by omega) (by omega) (by omega) hB
@@ -2087,10 +2087,10 @@ def leftHead (B : ZBoard) : ℤ := ∑ r ∈ range 6, pixel B r 0
 def sideBoundary (n : ℕ) (B : ZBoard) : ℤ :=
   (∑ c ∈ range (n-6), pixel B 0 c) + leftHead B
 
-def sideEdgeSum (n : ℕ) (B : ZBoard) : ℤ :=
+noncomputable def sideEdgeSum (n : ℕ) (B : ZBoard) : ℤ :=
   ∑ e ∈ sideEdges n, edgeWeight B e
 
-lemma edgeWeight_nonneg (B : ZBoard) (e : Edge) : 0 ≤ edgeWeight B e := by
+lemma edgeWeight_nonneg (B : ZBoard) (e : Edge) : 0 ≤  edgeWeight B e := by
   rcases e with ⟨b,r,c⟩
   cases b <;> exact mul_nonneg (pixel_nonneg _ _ _) (pixel_nonneg _ _ _)
 
@@ -2115,7 +2115,7 @@ lemma edgeWeight_rotate3 (n : ℤ) (B : ZBoard) (e : Edge) :
   rw [edgeWeight_rotate,edgeWeight_rotate,edgeWeight_rotate]
   rfl
 
-lemma sideBoundary_eq (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) :
+lemma sideBoundary_eq (n : ℕ) (hn : 12 ≤  n) (B : ZBoard) :
     sideBoundary n B = topSum n B + leftHead B - leftHead (rotate n B) := by
   have hsplit := sum_range_add (fun c => pixel B 0 c) (n-6) 6
   have hn6 : n-6+6 = n := by omega
@@ -2135,7 +2135,7 @@ lemma sideBoundary_eq (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) :
   unfold sideBoundary topSum
   linarith
 
-lemma four_sideBoundary_eq (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) :
+lemma four_sideBoundary_eq (n : ℕ) (hn : 12 ≤  n) (B : ZBoard) :
     sideBoundary n B + sideBoundary n (rotate n B) +
       sideBoundary n (rotate n (rotate n B)) + sideBoundary n (rotate n (rotate n (rotate n B))) =
     topSum n B + topSum n (rotate n B) +
@@ -2144,19 +2144,19 @@ lemma four_sideBoundary_eq (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) :
     rotate_four]
   ring
 
-lemma four_sideEdgeSum_le (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) :
+lemma four_sideEdgeSum_le (n : ℕ) (hn : 12 ≤  n) (B : ZBoard) :
     sideEdgeSum n B + sideEdgeSum n (rotate n B) +
-      sideEdgeSum n (rotate n (rotate n B)) + sideEdgeSum n (rotate n (rotate n (rotate n B))) ≤
+      sideEdgeSum n (rotate n (rotate n B)) + sideEdgeSum n (rotate n (rotate n (rotate n B))) ≤ 
       ∑ e ∈ edgeUniverse n, edgeWeight B e := by
   unfold sideEdgeSum
   simp_rw [edgeWeight_rotate]
   exact four_edge_sums_le n (by omega) (edgeWeight B) (fun e _ => edgeWeight_nonneg B e)
 
 /-- A rectangular collection of edges, used only for reindexing finite sums. -/
-def edgeRectangle (b : Bool) (R C D : ℤ) : Finset Edge :=
+noncomputable def edgeRectangle (b : Bool) (R C D : ℤ) : Finset Edge :=
   {b} ×ˢ (Ico 0 R ×ˢ Ico C D)
 
-lemma sideEdges_eq (n : ℤ) (hn : 12 ≤ n) :
+lemma sideEdges_eq (n : ℤ) (hn : 12 ≤  n) :
     sideEdges n = edgeRectangle false 6 0 (n-7) ∪
       edgeRectangle true 6 0 6 ∪ edgeRectangle true 5 6 (n-6) := by
   ext ⟨b,r,c⟩
@@ -2185,7 +2185,7 @@ lemma sum_edgeRectangle (w : Edge → ℤ) (b : Bool) (R C D : ℤ) :
     (∑ e ∈ edgeRectangle b R C D, w e) = ∑ r ∈ Ico 0 R, ∑ c ∈ Ico C D, w (b,r,c) := by
   simp [edgeRectangle, sum_product]
 
-lemma sideEdgeSum_eq (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) :
+lemma sideEdgeSum_eq (n : ℕ) (hn : 12 ≤  n) (B : ZBoard) :
     sideEdgeSum n B =
       (∑ r ∈ range 6, ∑ c ∈ range (n-7), pixel B r c * pixel B r (c+1)) +
       (∑ r ∈ range 6, ∑ c ∈ range 6, pixel B r c * pixel B (r+1) c) +
@@ -2233,16 +2233,16 @@ lemma telescope_sum (f : ℕ → ℤ) (m : ℕ) :
   | succ m ih => rw [sum_range_succ,ih]; ring
 
 lemma side_potential_bound (F : Mask → Mask → ℤ)
-    (hs : ∀ a b c, stripValid a b c → F b c-F a b ≤ (stripCost a b:ℤ)-2)
+    (hs : ∀ a b c, stripValid a b c → F b c-F a b ≤  (stripCost a b:ℤ)-2)
     (hc : ∀ B a c, cornerValid B a c →
-      F (fun r => B r 5) c-F a (B 5) ≤ (cornerCost B a:ℤ)-17)
-    (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) (ho : Outside n B) (hf : Fair n B) :
-    F (row (rotate n B) 6) (row (rotate n B) 5)-F (row B 6) (row B 5) ≤
+      F (fun r => B r 5) c-F a (B 5) ≤  (cornerCost B a:ℤ)-17)
+    (n : ℕ) (hn : 12 ≤  n) (B : ZBoard) (ho : Outside n B) (hf : Fair n B) :
+    F (row (rotate n B) 6) (row (rotate n B) 5)-F (row B 6) (row B 5) ≤ 
       sideCost n B - (2*(n:ℤ)-7) := by
   have hcorner := hc (corner B) (row B 6) (column B 6) (corner_valid (by omega) ho hf)
-  change F (column B 5) (column B 6)-F (row B 6) (row B 5) ≤ _ at hcorner
+  change F (column B 5) (column B 6)-F (row B 6) (row B 5) ≤  _ at hcorner
   have hstrip : ∀ k ∈ range (n-12),
-      F (column B (6+k)) (column B (7+k))-F (column B (5+k)) (column B (6+k)) ≤
+      F (column B (6+k)) (column B (7+k))-F (column B (5+k)) (column B (6+k)) ≤ 
         (stripCost (column B (5+k)) (column B (6+k)):ℤ)-2 := by
     intro k hk
     have hj : (6:ℤ)+k < (n:ℤ)-6 := by have := mem_range.mp hk; omega
@@ -2277,11 +2277,11 @@ lemma side_potential_bound (F : Mask → Mask → ℤ)
   linarith
 
 lemma frame_cost_lower (F : Mask → Mask → ℤ)
-    (hs : ∀ a b c, stripValid a b c → F b c-F a b ≤ (stripCost a b:ℤ)-2)
+    (hs : ∀ a b c, stripValid a b c → F b c-F a b ≤  (stripCost a b:ℤ)-2)
     (hc : ∀ B a c, cornerValid B a c →
-      F (fun r => B r 5) c-F a (B 5) ≤ (cornerCost B a:ℤ)-17)
-    (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) (ho : Outside n B) (hf : Fair n B) :
-    8*(n:ℤ)-28 ≤ frameCost n B := by
+      F (fun r => B r 5) c-F a (B 5) ≤  (cornerCost B a:ℤ)-17)
+    (n : ℕ) (hn : 12 ≤  n) (B : ZBoard) (ho : Outside n B) (hf : Fair n B) :
+    8*(n:ℤ)-28 ≤  frameCost n B := by
   have h0 := side_potential_bound F hs hc n hn B ho hf
   have h1 := side_potential_bound F hs hc n hn (rotate n B) (outside_rotate ho) (fair_rotate hf)
   have h2 := side_potential_bound F hs hc n hn (rotate n (rotate n B))
@@ -2482,7 +2482,7 @@ lemma stripCost_eq (B : ZBoard) (k : ℕ) :
   simp_rw [← Fin.sum_univ_eq_sum_range]
   simp only [Nat.cast_zero,Nat.cast_one]
 
-lemma sideCost_eq (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) :
+lemma sideCost_eq (n : ℕ) (hn : 12 ≤  n) (B : ZBoard) :
     sideCost n B = sideBoundary n B + 2*sideEdgeSum n B := by
   rw [sideEdgeSum_eq n hn]
   unfold sideCost stripSum sideBoundary leftHead
@@ -2548,8 +2548,8 @@ lemma allEdges_eq (n : ℕ) (B : ZBoard) :
   unfold A344719Energy.edges
   simp only [Nat.cast_add, Nat.cast_one, sum_add_distrib]
 
-lemma frameCost_le_energy (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) :
-    frameCost n B ≤ A344719Energy.boundary n (fun i j => pixel B i j) +
+lemma frameCost_le_energy (n : ℕ) (hn : 12 ≤  n) (B : ZBoard) :
+    frameCost n B ≤  A344719Energy.boundary n (fun i j => pixel B i j) +
       2*A344719Energy.edges n (fun i j => pixel B i j) := by
   have he := four_sideEdgeSum_le n hn B
   rw [allEdges_eq] at he
@@ -2557,7 +2557,7 @@ lemma frameCost_le_energy (n : ℕ) (hn : 12 ≤ n) (B : ZBoard) :
   rw [topSum_rotate2,topSum_rotate3] at hb
   simp only [topSum, pixel_rotate, sub_zero] at hb
   unfold A344719Energy.boundary
-  simp only [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one, Nat.cast_zero, sum_add_distrib]
+  simp only [Nat.cast_sub (by omega : 1 ≤  n), Nat.cast_one, Nat.cast_zero, sum_add_distrib]
   unfold frameCost
   rw [sideCost_eq n hn,sideCost_eq n hn,sideCost_eq n hn,sideCost_eq n hn]
   linarith
@@ -2575,8 +2575,8 @@ namespace A344719ZBoard
 open Finset A344719Local A344719Grid
 
 def extend {n : ℕ} (B : Board n) (r c : ℤ) : Bool :=
-  if hr : 0 ≤ r ∧ r < n then
-    if hc : 0 ≤ c ∧ c < n then
+  if hr : 0 ≤  r ∧ r < n then
+    if hc : 0 ≤  c ∧ c < n then
       B ⟨r.toNat,by omega⟩ ⟨c.toNat,by omega⟩
     else false
   else false
@@ -2686,12 +2686,12 @@ open A344719Local A344719ZBoard A344719Grid
 /-- The finite height-six strip and corner certificates imply a uniform bound
 for every fair painting on a square of side at least twelve. -/
 theorem loss_lower (F : Mask → Mask → ℤ)
-    (hs : ∀ a b c, stripValid a b c → F b c-F a b ≤ (stripCost a b:ℤ)-2)
+    (hs : ∀ a b c, stripValid a b c → F b c-F a b ≤  (stripCost a b:ℤ)-2)
     (hc : ∀ B a c, cornerValid B a c →
-      F (fun r => B r 5) c-F a (B 5) ≤ (cornerCost B a:ℤ)-17)
-    (n : ℕ) (hn : 12 ≤ n) (D : Finset (OMA.S_oeis_a344719.Cell n))
+      F (fun r => B r 5) c-F a (B 5) ≤  (cornerCost B a:ℤ)-17)
+    (n : ℕ) (hn : 12 ≤  n) (D : Finset (OMA.S_oeis_a344719.Cell n))
     (hD : OMA.S_oeis_a344719.Fair D) :
-    8*(n:ℤ)-28 ≤ 6*(D.card:ℤ)-2*(n:ℤ)^2 := by
+    8*(n:ℤ)-28 ≤  6*(D.card:ℤ)-2*(n:ℤ)^2 := by
   let B := ofPainted D
   have hf : OMA.S_oeis_a344719.Fair (toPainted B) := by
     simpa only [B,toPainted_ofPainted] using hD
@@ -2705,17 +2705,17 @@ theorem loss_lower (F : Mask → Mask → ℤ)
 
 /-- Integer rounding of the energy bound gives the conjectured minimum. -/
 theorem cardinal_lower (F : Mask → Mask → ℤ)
-    (hs : ∀ a b c, stripValid a b c → F b c-F a b ≤ (stripCost a b:ℤ)-2)
+    (hs : ∀ a b c, stripValid a b c → F b c-F a b ≤  (stripCost a b:ℤ)-2)
     (hc : ∀ B a c, cornerValid B a c →
-      F (fun r => B r 5) c-F a (B 5) ≤ (cornerCost B a:ℤ)-17)
-    (n : ℕ) (hn : 12 ≤ n) (D : Finset (OMA.S_oeis_a344719.Cell n))
+      F (fun r => B r 5) c-F a (B 5) ≤  (cornerCost B a:ℤ)-17)
+    (n : ℕ) (hn : 12 ≤  n) (D : Finset (OMA.S_oeis_a344719.Cell n))
     (hD : OMA.S_oeis_a344719.Fair D) :
-    ((n+2)^2+2)/3-6 ≤ D.card := by
+    ((n+2)^2+2)/3-6 ≤  D.card := by
   have h := loss_lower F hs hc n hn D hD
-  have hbound : (((n+2)^2+2:ℕ):ℤ) ≤ 3*(D.card:ℤ)+20 := by
+  have hbound : (((n+2)^2+2:ℕ):ℤ) ≤  3*(D.card:ℤ)+20 := by
     push_cast
     nlinarith
-  have hnat : (n+2)^2+2 ≤ 3*D.card+20 := by exact_mod_cast hbound
+  have hnat : (n+2)^2+2 ≤  3*D.card+20 := by exact_mod_cast hbound
   omega
 
 end A344719Global
@@ -2762,8 +2762,8 @@ theorem finite_fair : ∀ (s q : Fin 3) (r c : Fin (size s q)),
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem finite_striped : ∀ (s : Fin 3) (r : Fin (15+s.val)),
-    2 ≤ r.val → r.val+2 < 15+s.val → ∃ t : Fin 3,
-      ∀ c : Fin (15+s.val), 2 ≤ c.val → c.val+2 < 15+s.val →
+    2 ≤  r.val → r.val+2 < 15+s.val → ∃ t : Fin 3,
+      ∀ c : Fin (15+s.val), 2 ≤  c.val → c.val+2 < 15+s.val →
         (tile s r c = true ↔ c.val%3=t.val) := by
   decide
 
@@ -2779,23 +2779,23 @@ theorem fold_mod (q i : ℕ) : fold q i % 3 = i % 3 := by
   unfold fold
   split_ifs <;> omega
 
-theorem fold_inner {s q i : ℕ} (hi : 2 ≤ i) (hi' : i+2 < size s q) :
-    2 ≤ fold q i ∧ fold q i+2 < 15+s := by
+theorem fold_inner {s q i : ℕ} (hi : 2 ≤  i) (hi' : i+2 < size s q) :
+    2 ≤  fold q i ∧ fold q i+2 < 15+s := by
   unfold fold size at *
   split_ifs <;> omega
 
 def representative (q i : ℕ) : ℕ :=
-  if i < 6 then i else if 6+3*q ≤ i then i-3*(q-2)
+  if i < 6 then i else if 6+3*q ≤  i then i-3*(q-2)
   else if i = 6 then 6 else if i+1 = 6+3*q then 11
   else if i%3=0 then 9 else if i%3=1 then 7 else 8
 
-theorem representative_lt {s q i : ℕ} (hq : 2 ≤ q) (hi : i < size s q) :
+theorem representative_lt {s q i : ℕ} (hq : 2 ≤  q) (hi : i < size s q) :
     representative q i < size s 2 := by
   unfold representative size at *
   split_ifs <;> omega
 
 set_option maxHeartbeats 2000000 in
-theorem triple_representative {s q i : ℕ} (hs : s < 3) (hq : 2 ≤ q)
+theorem triple_representative {s q i : ℕ} (hs : s < 3) (hq : 2 ≤  q)
     (hi : i < size s q) :
     triple s q i = triple s 2 (representative q i) := by
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
@@ -2810,7 +2810,7 @@ theorem fair_counts (s q r c : ℕ) (hs : s < 3)
     count s (triple s q r) (triple s q c) = 2 := by
   by_cases hq : q < 3
   · exact finite_fair ⟨s, hs⟩ ⟨q, hq⟩ ⟨r, hr⟩ ⟨c, hc⟩ hp
-  · have hq' : 2 ≤ q := by omega
+  · have hq' : 2 ≤  q := by omega
     have htr := triple_representative hs hq' hr
     have htc := triple_representative hs hq' hc
     have hfr : fold q r = fold 2 (representative q r) :=
@@ -3015,7 +3015,7 @@ theorem board_card (s q : ℕ) : (toPainted (board s q)).card = boardCount s q :
   simp only [board, boardCount]
   simp_rw [← Fin.sum_univ_eq_sum_range]
 
-theorem large_upper (n : ℕ) (hn : 12 ≤ n) :
+theorem large_upper (n : ℕ) (hn : 12 ≤  n) :
     ∃ painted : Finset (Cell n), Fair painted ∧ Striped painted ∧
       painted.card = ((n+2)^2+2)/3-6 := by
   obtain ⟨q, s, hs, rfl⟩ : ∃ q s : ℕ, s < 3 ∧ n = size s q := by
@@ -3067,7 +3067,7 @@ theorem six_upper : ∃ painted : Finset (Cell 6),
     Fair painted ∧ Striped painted ∧ painted.card = 17 := by
   simpa using small_upper ⟨0, by decide⟩
 
-theorem upper (n : ℕ) (hn : 7 ≤ n) :
+theorem upper (n : ℕ) (hn : 7 ≤  n) :
     ∃ painted : Finset (Cell n), Fair painted ∧ Striped painted ∧
       painted.card = ((n+2)^2+2)/3-6 := by
   by_cases h : n < 12
@@ -3089,7 +3089,7 @@ open OMA.S_oeis_a344719
 namespace A344719Minimum
 
 lemma minimum_eq (n k : ℕ)
-    (hl : ∀ D : Finset (Cell n), Fair D → k ≤ D.card)
+    (hl : ∀ D : Finset (Cell n), Fair D → k ≤  D.card)
     (hu : ∃ D : Finset (Cell n), Fair D ∧ D.card = k) : a n = k := by
   obtain ⟨D, hD, hk⟩ := hu
   have hmem : k ∈ {j | ∃ E : Finset (Cell n), Fair E ∧ j = E.card} :=
@@ -3097,14 +3097,14 @@ lemma minimum_eq (n k : ℕ)
   apply le_antisymm
   · exact Nat.sInf_le hmem
   · obtain ⟨E, hE, he⟩ := Nat.sInf_mem (Set.nonempty_of_mem hmem)
-    change k ≤ sInf {j | ∃ E : Finset (Cell n), Fair E ∧ j = E.card}
+    change k ≤  sInf {j | ∃ E : Finset (Cell n), Fair E ∧ j = E.card}
     rw [he]
     exact hl E hE
 
 lemma formula_lower (n k : ℕ)
-    (h : 2 * (n : ℤ)^2 + 8*n ≤ 6*k+28) : ((n+2)^2+2)/3-6 ≤ k := by
-  have h' : (n : ℤ)^2+4*n ≤ 3*k+14 := by omega
-  have hn : n^2+4*n ≤ 3*k+14 := by exact_mod_cast h'
+    (h : 2 * (n : ℤ)^2 + 8*n ≤  6*k+28) : ((n+2)^2+2)/3-6 ≤  k := by
+  have h' : (n : ℤ)^2+4*n ≤  3*k+14 := by omega
+  have hn : n^2+4*n ≤  3*k+14 := by exact_mod_cast h'
   have he : (n+2)^2+2 = n^2+4*n+6 := by ring
   rw [he]
   omega
@@ -3120,7 +3120,7 @@ section
 namespace A344719Local
 
 lemma corner_certificate (B : Corner) (a c : Mask) (h : cornerValid B a c) :
-    potential (fun r => B r 5) c - potential a (B 5) ≤ (cornerCost B a : ℤ) - 17 :=
+    potential (fun r => B r 5) c - potential a (B 5) ≤  (cornerCost B a : ℤ) - 17 :=
   choice_certificate_of_check choice_check_passes B a c h
 
 end A344719Local
@@ -3128,11 +3128,11 @@ end A344719Local
 namespace A344719Concrete
 open OMA.S_oeis_a344719 A344719Local
 
-lemma lower (n : ℕ) (hn : 12 ≤ n) (D : Finset (Cell n)) (hD : Fair D) :
-    ((n+2)^2+2)/3-6 ≤ D.card :=
+lemma lower (n : ℕ) (hn : 12 ≤  n) (D : Finset (Cell n)) (hD : Fair D) :
+    ((n+2)^2+2)/3-6 ≤  D.card :=
   A344719Global.cardinal_lower potential strip_certificate corner_certificate n hn D hD
 
-lemma formula (n : ℕ) (hn : 12 ≤ n) : a n = ((n+2)^2+2)/3-6 := by
+lemma formula (n : ℕ) (hn : 12 ≤  n) : a n = ((n+2)^2+2)/3-6 := by
   apply A344719Minimum.minimum_eq n _ (lower n hn)
   obtain ⟨D, hD, _, hc⟩ := A344719UpperTemplate.upper n (by omega)
   exact ⟨D, hD, hc⟩
@@ -3175,13 +3175,13 @@ theorem encodeRow_testBit : ∀ {n : ℕ} (f : Fin n → Bool) (j : Fin n),
     · simpa only [encodeRow, Fin.val_succ, Nat.testBit_bit_succ] using
         ih (fun i : Fin n => f i.succ) k
 
-theorem encodeRow_testBit_outside {n j : ℕ} (f : Fin n → Bool) (hj : n≤j) :
+theorem encodeRow_testBit_outside {n j : ℕ} (f : Fin n → Bool) (hj : n≤ j) :
     (encodeRow f).testBit j = false :=
   Nat.testBit_lt_two_pow ((encodeRow_lt f).trans_le
-    (Nat.pow_le_pow_right (by decide : 0<2) hj))
+    (Nat.pow_le_pow_right (by decide : 0< 2) hj))
 
 def rowMask {n : ℕ} (B : Board n) (r : ℕ) : ℕ :=
-  if hr : r<n then encodeRow (B ⟨r, hr⟩) else 0
+  if hr : r< n then encodeRow (B ⟨r, hr⟩) else 0
 
 theorem rowMask_lt {n : ℕ} (B : Board n) (r : ℕ) : rowMask B r < 2^n := by
   unfold rowMask
@@ -3198,12 +3198,12 @@ theorem rowMask_lt {n : ℕ} (B : Board n) (r : ℕ) : rowMask B r < 2^n := by
 
 theorem rowMask_testBit_value {n : ℕ} (B : Board n) (r c : ℕ) :
     ((rowMask B r).testBit c).toNat = value B r c := by
-  by_cases hr : r<n
-  · by_cases hc : c<n
+  by_cases hr : r< n
+  · by_cases hc : c< n
     · simpa only [rowMask, dif_pos hr, value, dif_pos hc] using
         congrArg Bool.toNat (encodeRow_testBit (B ⟨r, hr⟩) ⟨c, hc⟩)
     · simp [rowMask, hr, value, hc,
-        encodeRow_testBit_outside (B ⟨r, hr⟩) (by omega : n≤c)]
+        encodeRow_testBit_outside (B ⟨r, hr⟩) (by omega : n≤ c)]
   · simp [rowMask, value, hr]
 
 @[simp] theorem bit_eq_toNat (r c : ℕ) :
@@ -3232,7 +3232,7 @@ def rows {n : ℕ} (B : Board n) : List ℕ :=
   simp [rows]
 
 theorem rows_get {n : ℕ} (B : Board n) (r : ℕ) : (rows B)[r]! = rowMask B r := by
-  by_cases hr : r<n
+  by_cases hr : r< n
   · rw [getElem!_pos (rows B) r (by simpa using hr)]
     simp [rows, rowMask, hr]
   · rw [getElem!_neg (rows B) r (by simpa using hr)]
@@ -3264,7 +3264,7 @@ theorem rows_cost {n : ℕ} (B : Board n) : cost n (rows B)=(toPainted B).card :
 theorem rows_fair {n : ℕ} (B : Board n) (hB : Fair (toPainted B)) :
     RowsFair n (rows B) := by
   intro r hr c hc hp
-  have hrn : r<n := by simpa using hr
+  have hrn : r< n := by simpa using hr
   simp only [rows_get] at hp
   have hfalse : B ⟨r, hrn⟩ ⟨c, hc⟩=false := by
     exact (rowMask_testBit_fin B ⟨r, hrn⟩ ⟨c, hc⟩).symm.trans hp
@@ -3273,21 +3273,21 @@ theorem rows_fair {n : ℕ} (B : Board n) (hB : Fair (toPainted B)) :
   have hup : bit (if r=0 then 0 else rowMask B (r-1)) c =
       if r=0 then 0 else value B (r-1) c := by
     split_ifs <;> simp [rowMask_testBit_value]
-  have hdown : bit (if r+1<n then rowMask B (r+1) else 0) c =
+  have hdown : bit (if r+1< n then rowMask B (r+1) else 0) c =
       value B (r+1) c := by
     split_ifs with hr'
     · simp [rowMask_testBit_value]
-    · simp [value_row_outside B (by omega : n≤r+1) c]
-  have hleft : (if 0<c then bit (rowMask B r) (c-1) else 0) =
+    · simp [value_row_outside B (by omega : n≤ r+1) c]
+  have hleft : (if 0< c then bit (rowMask B r) (c-1) else 0) =
       if c=0 then 0 else value B r (c-1) := by
     by_cases hc0 : c=0
     · simp [hc0]
-    · simp [hc0, show 0<c from by omega, rowMask_testBit_value]
-  have hright : (if c+1<n then bit (rowMask B r) (c+1) else 0) =
+    · simp [hc0, show 0< c from by omega, rowMask_testBit_value]
+  have hright : (if c+1< n then bit (rowMask B r) (c+1) else 0) =
       value B r (c+1) := by
     split_ifs with hc'
     · simp [rowMask_testBit_value]
-    · simp [value_col_outside B r (by omega : n≤c+1)]
+    · simp [value_col_outside B r (by omega : n≤ c+1)]
   rw [hup, hdown, hleft, hright]
   exact h
 
@@ -3322,19 +3322,19 @@ theorem blockColumns_bounded (w s h : ℕ) (rs : List ℕ) :
   exact encodeRow_lt _
 
 theorem blockColumns_testBit (w s h : ℕ) (rs : List ℕ)
-    {c i : ℕ} (hc : c<w) (hi : i<h) :
+    {c i : ℕ} (hc : c< w) (hi : i< h) :
     ((blockColumns w s h rs)[c]!).testBit i = (rs[s+i]!).testBit c := by
   rw [getElem!_pos _ c (by simpa using hc)]
   simp only [blockColumns, List.getElem_ofFn]
   exact encodeRow_testBit _ ⟨i, hi⟩
 
 theorem blockColumns_bit (w s h : ℕ) (rs : List ℕ)
-    {c i : ℕ} (hc : c<w) (hi : i<h) :
+    {c i : ℕ} (hc : c< w) (hi : i< h) :
     bit ((blockColumns w s h rs)[c]!) i = bit (rs[s+i]!) c := by
   simp only [bit, blockColumns_testBit w s h rs hc hi]
 
 theorem blockColumns_outside (w s h : ℕ) (rs : List ℕ)
-    {c : ℕ} (hc : w≤c) : (blockColumns w s h rs)[c]! = 0 := by
+    {c : ℕ} (hc : w≤ c) : (blockColumns w s h rs)[c]! = 0 := by
   rw [getElem!_neg _ c (by simpa using not_lt.mpr hc)]
   rfl
 
@@ -3387,7 +3387,7 @@ theorem blockCost_drop (w : ℕ) (rs : List ℕ) (s : ℕ) :
     List.getElem!_eq_getElem?_getD, List.getElem?_drop]
 
 theorem columnPath_of_local (h : ℕ) (bf : Bool) (left : ℕ) (cs : List ℕ)
-    (hv : ∀ j<cs.length,
+    (hv : ∀ j< cs.length,
       stripValid h bf (if j=0 then left else cs[j-1]!) cs[j]! cs[j+1]!) :
     ColumnPath h bf left cs := by
   induction cs generalizing left with
@@ -3404,62 +3404,62 @@ theorem columnPath_of_local (h : ℕ) (bf : Bool) (left : ℕ) (cs : List ℕ)
       cases j <;> simpa using h1
 
 theorem blockColumns_path (w s h : ℕ) (rs : List ℕ) (bf : Bool)
-    (hfair : RowsFair w rs) (hfit : s+h≤rs.length)
+    (hfair : RowsFair w rs) (hfit : s+h≤ rs.length)
     (hend : bf=false → s+h=rs.length) :
     ColumnPath h bf 0 (blockColumns w s h rs) := by
   apply columnPath_of_local
   intro c hc
-  have hcw : c<w := by simpa using hc
+  have hcw : c< w := by simpa using hc
   intro i hi hp
   have hp' : (rs[s+i]!).testBit c=false := by
     rw [← blockColumns_testBit w s h rs hcw hi]
     exact hp
   have hfull := hfair (s+i) (by omega) c hcw hp'
   let U := bit (if s+i=0 then 0 else rs[s+i-1]!) c
-  let D := bit (if s+i+1<rs.length then rs[s+i+1]! else 0) c
-  let L := if 0<c then bit (rs[s+i]!) (c-1) else 0
-  let R := if c+1<w then bit (rs[s+i]!) (c+1) else 0
-  let u := if 0<i then bit (rs[s+i-1]!) c else 0
-  let d := if i+1<h then bit (rs[s+i+1]!) c else 0
+  let D := bit (if s+i+1< rs.length then rs[s+i+1]! else 0) c
+  let L := if 0< c then bit (rs[s+i]!) (c-1) else 0
+  let R := if c+1< w then bit (rs[s+i]!) (c+1) else 0
+  let u := if 0< i then bit (rs[s+i-1]!) c else 0
+  let d := if i+1< h then bit (rs[s+i+1]!) c else 0
   have htotal : U+D+L+R=2 := hfull
   have hL : bit (if c=0 then 0 else (blockColumns w s h rs)[c-1]!) i=L := by
     by_cases hc0 : c=0
     · simp [L, hc0]
-    · simp only [hc0, if_false, L, show 0<c from by omega, if_true]
+    · simp only [hc0, if_false, L, show 0< c from by omega, if_true]
       exact blockColumns_bit w s h rs (by omega) hi
   have hR : bit ((blockColumns w s h rs)[c+1]!) i=R := by
-    by_cases hc' : c+1<w
+    by_cases hc' : c+1< w
     · simp only [R, hc', if_true]
       exact blockColumns_bit w s h rs hc' hi
     · rw [blockColumns_outside w s h rs (by omega)]
       simp [R, hc']
-  have hu : (if 0<i then bit ((blockColumns w s h rs)[c]!) (i-1) else 0)=u := by
-    by_cases hi0 : 0<i
+  have hu : (if 0< i then bit ((blockColumns w s h rs)[c]!) (i-1) else 0)=u := by
+    by_cases hi0 : 0< i
     · simp only [hi0, if_true, u]
       rw [blockColumns_bit w s h rs hcw (by omega)]
       congr 2
       omega
     · simp [hi0, u]
-  have hd : (if i+1<h then bit ((blockColumns w s h rs)[c]!) (i+1) else 0)=d := by
-    by_cases hi' : i+1<h
+  have hd : (if i+1< h then bit ((blockColumns w s h rs)[c]!) (i+1) else 0)=d := by
+    by_cases hi' : i+1< h
     · simp only [hi', if_true, d]
       rw [blockColumns_bit w s h rs hcw hi']
       simp only [Nat.add_assoc]
     · simp [hi', d]
-  have hU : u≤U ∧ U≤u+(if i=0 then 1 else 0) := by
+  have hU : u≤ U ∧ U≤ u+(if i=0 then 1 else 0) := by
     by_cases hi0 : i=0
     · simp [u, U, hi0, Bool.toNat_le]
-    · simp [u, U, hi0, show 0<i from by omega]
-  have hD : d≤D ∧ D≤d+(if i+1=h ∧ bf=true then 1 else 0) := by
-    by_cases hi' : i+1<h
-    · simp [d, D, hi', show s+i+1<rs.length from by omega,
+    · simp [u, U, hi0, show 0< i from by omega]
+  have hD : d≤ D ∧ D≤ d+(if i+1=h ∧ bf=true then 1 else 0) := by
+    by_cases hi' : i+1< h
+    · simp [d, D, hi', show s+i+1< rs.length from by omega,
         show i+1≠h from by omega]
     · have he : i+1=h := by omega
       by_cases hb : bf=true
       · simp [d, D, he, hb, Bool.toNat_le]
       · have hb' : bf=false := by cases bf <;> simp_all
         have hlast := hend hb'
-        simp [d, D, show ¬s+i+1<rs.length from by omega, he, hb]
+        simp [d, D, show ¬s+i+1< rs.length from by omega, he, hb]
   dsimp only
   rw [hL, hR, hu, hd]
   omega
@@ -3690,14 +3690,14 @@ lemma lowerBound_zero (width : ℕ) : lowerBound width 0 = 0 := by
 
 set_option maxRecDepth 100000 in
 def parts_valid_data : ∀ w h : Fin 12,
-    (parts w h).sum = (h : ℕ) ∧ ∀ x ∈ parts w h, 1≤x ∧ x≤5 := by
+    (parts w h).sum = (h : ℕ) ∧ ∀ x ∈ parts w h, 1≤ x ∧ x≤ 5 := by
   decide +kernel
 
-lemma parts_sum {w h : ℕ} (hw : w≤11) (hh : h≤11) : (parts w h).sum = h :=
+lemma parts_sum {w h : ℕ} (hw : w≤ 11) (hh : h≤ 11) : (parts w h).sum = h :=
   (parts_valid_data ⟨w, by omega⟩ ⟨h, by omega⟩).1
 
-lemma parts_range {w h x : ℕ} (hw : w≤11) (hh : h≤11) (hx : x ∈ parts w h) :
-    1≤x ∧ x≤5 :=
+lemma parts_range {w h x : ℕ} (hw : w≤ 11) (hh : h≤ 11) (hx : x ∈ parts w h) :
+    1≤ x ∧ x≤ 5 :=
   (parts_valid_data ⟨w, by omega⟩ ⟨h, by omega⟩).2 x hx
 end A344719Small
 
@@ -3715,12 +3715,12 @@ def RowPath (width : ℕ) : ℕ → List ℕ → Prop
 
 def SuffixBounds (width : ℕ) : List ℕ → Prop
   | [] => True
-  | cur::rest => lowerBound width (cur::rest).length ≤ cost width (cur::rest) ∧
+  | cur::rest => lowerBound width (cur::rest).length ≤  cost width (cur::rest) ∧
       SuffixBounds width rest
 
 lemma foldl_bit_mono (xs : List ℕ) (f g : ℕ → ℕ)
-    (h : ∀ j ∈ xs, f j ≤ g j) (a b : ℕ) (hab : a≤b) :
-    xs.foldl (fun s j => s+f j) a ≤ xs.foldl (fun s j => s+g j) b := by
+    (h : ∀ j ∈ xs, f j ≤  g j) (a b : ℕ) (hab : a≤ b) :
+    xs.foldl (fun s j => s+f j) a ≤  xs.foldl (fun s j => s+g j) b := by
   induction xs generalizing a b with
   | nil => exact hab
   | cons j tail ih =>
@@ -3732,10 +3732,10 @@ def mandatory (width up cur : ℕ) : ℕ :=
   (List.range width).foldl (fun s j => s + if rowAllow width up cur j false then 0 else 1) 0
 
 lemma mandatory_le {width up cur down : ℕ} (h : rowValid width up cur down) :
-    mandatory width up cur ≤ weight width down := by
+    mandatory width up cur ≤  weight width down := by
   apply foldl_bit_mono
   · intro j hj
-    have hj' : j<width := List.mem_range.mp hj
+    have hj' : j< width := List.mem_range.mp hj
     by_cases hd : down.testBit j = true
     · simp only [bit, hd, ↓reduceIte]
       split <;> omega
@@ -3753,18 +3753,18 @@ lemma mandatory_le {width up cur down : ℕ} (h : rowValid width up cur down) :
   · rfl
 
 lemma SuffixBounds.bound {width : ℕ} {rows : List ℕ} (h : SuffixBounds width rows) :
-    lowerBound width rows.length ≤ cost width rows := by
+    lowerBound width rows.length ≤  cost width rows := by
   cases rows with
   | nil => simp [lowerBound_zero, cost]
   | cons cur rest => exact h.1
 
 def dfs (width : ℕ) : ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, up, cur, budget => decide (weight width cur ≤ budget ∧ rowValid width up cur 0)
+  | 0, up, cur, budget => decide (weight width cur ≤  budget ∧ rowValid width up cur 0)
   | k+1, up, cur, budget =>
       if weight width cur + max (lowerBound width (k+1))
-          (mandatory width up cur + lowerBound width k) ≤ budget then
+          (mandatory width up cur + lowerBound width k) ≤  budget then
         (nextRows width up cur).any fun down =>
-          if weight width down + lowerBound width k ≤ budget - weight width cur then
+          if weight width down + lowerBound width k ≤  budget - weight width cur then
             dfs width k cur down (budget - weight width cur)
           else false
       else false
@@ -3778,33 +3778,33 @@ lemma dfs_complete {width budget up cur : ℕ} {rest : List ℕ}
     (hp : RowPath width up (cur::rest))
     (hb : RowsBounded width (cur::rest))
     (hs : SuffixBounds width (cur::rest))
-    (hc : cost width (cur::rest) ≤ budget) :
+    (hc : cost width (cur::rest) ≤  budget) :
     dfs width rest.length up cur budget = true := by
   induction rest generalizing up cur budget with
   | nil =>
     have hv : rowValid width up cur 0 := hp.1
-    have hw : weight width cur ≤ budget := by simpa [cost] using hc
+    have hw : weight width cur ≤  budget := by simpa [cost] using hc
     simp only [List.length_nil, dfs, hw, hv, and_self, decide_true]
   | cons next tail ih =>
-    have hr : lowerBound width (tail.length+1) ≤ cost width (next::tail) := by
+    have hr : lowerBound width (tail.length+1) ≤  cost width (next::tail) := by
       simpa only [List.length_cons] using hs.2.1
     have hcost : cost width (cur::next::tail) =
         weight width cur + cost width (next::tail) := by simp [cost]
-    have htail : lowerBound width tail.length ≤ cost width tail := hs.2.2.bound
+    have htail : lowerBound width tail.length ≤  cost width tail := hs.2.2.bound
     have hforce := mandatory_le hp.1
-    change mandatory width up cur ≤ weight width next at hforce
+    change mandatory width up cur ≤  weight width next at hforce
     have hcost2 : cost width (next::tail) = weight width next + cost width tail := by simp [cost]
     have hguard : weight width cur + max (lowerBound width (tail.length+1))
-        (mandatory width up cur + lowerBound width tail.length) ≤ budget := by
+        (mandatory width up cur + lowerBound width tail.length) ≤  budget := by
       have hm : max (lowerBound width (tail.length+1))
-          (mandatory width up cur + lowerBound width tail.length) ≤ budget - weight width cur :=
+          (mandatory width up cur + lowerBound width tail.length) ≤  budget - weight width cur :=
         max_le (by omega) (by omega)
       omega
-    have hnext : weight width next + lowerBound width tail.length ≤ budget - weight width cur := by omega
+    have hnext : weight width next + lowerBound width tail.length ≤  budget - weight width cur := by omega
     have hm : next ∈ nextRows width up cur :=
       row_mem_next (hb next (by simp)) hp.1
     have hrb : RowsBounded width (next::tail) := fun x hx => hb x (by simp [hx])
-    have hc' : cost width (next::tail) ≤ budget - weight width cur := by omega
+    have hc' : cost width (next::tail) ≤  budget - weight width cur := by omega
     have hi := ih hp.2 hrb hs.2 hc'
     simp only [List.length_cons, dfs, hguard, ↓reduceIte]
     exact List.any_eq_true.mpr ⟨next, hm, by simpa only [hnext, ↓reduceIte] using hi⟩
@@ -3813,7 +3813,7 @@ lemma search_complete {width budget : ℕ} {rows : List ℕ}
     (hp : RowPath width 0 rows)
     (hb : RowsBounded width rows)
     (hs : SuffixBounds width rows)
-    (hc : cost width rows ≤ budget) :
+    (hc : cost width rows ≤  budget) :
     search width rows.length budget = true := by
   cases rows with
   | nil => rfl
@@ -3825,7 +3825,7 @@ lemma rowPath_of_rowsFair {width : ℕ} {rows : List ℕ} (h : RowsFair width ro
     RowPath width 0 rows := by
   suffices ∀ (xs : List ℕ) (up : ℕ),
       (∀ k < xs.length, rowValid width (if k=0 then up else xs[k-1]!) xs[k]!
-        (if k+1<xs.length then xs[k+1]! else 0)) → RowPath width up xs from this rows 0 h
+        (if k+1< xs.length then xs[k+1]! else 0)) → RowPath width up xs from this rows 0 h
   intro xs
   induction xs with
   | nil => simp [RowPath]
@@ -3844,7 +3844,7 @@ lemma rowPath_of_rowsFair {width : ℕ} {rows : List ℕ} (h : RowsFair width ro
       | succ k => simpa [Nat.add_assoc, show (k+3 < rest.length+1) ↔ (k+2 < rest.length) by omega] using hh
 
 lemma suffixBounds_of_drop {width : ℕ} {rows : List ℕ}
-    (h : ∀ k ≤ rows.length, lowerBound width (rows.length-k) ≤ cost width (rows.drop k)) :
+    (h : ∀ k ≤  rows.length, lowerBound width (rows.length-k) ≤  cost width (rows.drop k)) :
     SuffixBounds width rows := by
   induction rows with
   | nil => trivial
@@ -3871,35 +3871,35 @@ namespace A344719SmallBridge
 
 def StripBoundCertificate : Prop :=
   ∀ {h : ℕ} {bf : Bool} {columns : List ℕ},
-    1≤h → h≤5 → columns.length≤11 → RowsBounded h columns →
-    ColumnPath h bf 0 columns → stripBound h bf columns.length ≤ cost h columns
+    1≤ h → h≤ 5 → columns.length≤ 11 → RowsBounded h columns →
+    ColumnPath h bf 0 columns → stripBound h bf columns.length ≤  cost h columns
 
 variable (hstrip : StripBoundCertificate)
 include hstrip
 
-theorem parts_bound (w : ℕ) (rs : List ℕ) (hfair : RowsFair w rs) (hw : w≤11)
+theorem parts_bound (w : ℕ) (rs : List ℕ) (hfair : RowsFair w rs) (hw : w≤ 11)
     (s : ℕ) (bf : Bool) (ps : List ℕ)
-    (hparts : ∀ p∈ps, 1≤p ∧ p≤5)
-    (hfit : s+ps.sum≤rs.length) (hend : bf=false → s+ps.sum=rs.length) :
-    partBound w bf ps ≤ blockCost w rs s ps.sum := by
+    (hparts : ∀ p∈ps, 1≤ p ∧ p≤ 5)
+    (hfit : s+ps.sum≤ rs.length) (hend : bf=false → s+ps.sum=rs.length) :
+    partBound w bf ps ≤  blockCost w rs s ps.sum := by
   induction ps generalizing s bf with
   | nil => simp [partBound, blockCost]
   | cons p ps ih =>
     have hp := hparts p (by simp)
-    have hs : ∀ q∈ps, 1≤q ∧ q≤5 := fun q hq => hparts q (by simp [hq])
-    have hblock : stripBound p bf w ≤ blockCost w rs (s+ps.sum) p := by
-      have hfit' : s+ps.sum+p≤rs.length := by simpa [List.sum_cons, Nat.add_assoc,
+    have hs : ∀ q∈ps, 1≤ q ∧ q≤ 5 := fun q hq => hparts q (by simp [hq])
+    have hblock : stripBound p bf w ≤  blockCost w rs (s+ps.sum) p := by
+      have hfit' : s+ps.sum+p≤ rs.length := by simpa [List.sum_cons, Nat.add_assoc,
         Nat.add_left_comm, Nat.add_comm] using hfit
       have hend' : bf=false → s+ps.sum+p=rs.length := by
         intro hb
         have he := hend hb
         simpa [List.sum_cons, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using he
       have hb := hstrip hp.1 hp.2
-        (by simpa using hw : (blockColumns w (s+ps.sum) p rs).length≤11)
+        (by simpa using hw : (blockColumns w (s+ps.sum) p rs).length≤ 11)
         (blockColumns_bounded w (s+ps.sum) p rs)
         (blockColumns_path w (s+ps.sum) p rs bf hfair hfit' hend')
       simpa only [blockColumns_length, blockColumns_cost] using hb
-    have hfits : s+ps.sum≤rs.length := by
+    have hfits : s+ps.sum≤ rs.length := by
       simp only [List.sum_cons] at hfit
       omega
     have hrest := ih s true hs hfits (by simp)
@@ -3908,10 +3908,10 @@ theorem parts_bound (w : ℕ) (rs : List ℕ) (hfair : RowsFair w rs) (hw : w≤
     omega
 
 theorem lowerBound_suffix_rows (w : ℕ) (rs : List ℕ)
-    (hfair : RowsFair w rs) (hw : w≤11) (hlen : rs.length≤11)
-    (m : ℕ) (hm : m≤rs.length) :
-    lowerBound w m ≤ cost w (rs.drop (rs.length-m)) := by
-  have hm11 : m≤11 := by omega
+    (hfair : RowsFair w rs) (hw : w≤ 11) (hlen : rs.length≤ 11)
+    (m : ℕ) (hm : m≤ rs.length) :
+    lowerBound w m ≤  cost w (rs.drop (rs.length-m)) := by
+  have hm11 : m≤ 11 := by omega
   have hp := parts_sum hw hm11
   have hb := parts_bound hstrip w rs hfair hw (rs.length-m) false (parts w m)
     (fun p hp' => parts_range hw hm11 hp')
@@ -3924,13 +3924,13 @@ theorem lowerBound_suffix_rows (w : ℕ) (rs : List ℕ)
   exact hb
 
 theorem suffix_bound {n : ℕ} (B : Board n) (hB : Fair (toPainted B))
-    (hn : n≤11) (m : ℕ) (hm : m≤n) :
-    lowerBound n m ≤ cost n ((rows B).drop (n-m)) := by
+    (hn : n≤ 11) (m : ℕ) (hm : m≤ n) :
+    lowerBound n m ≤  cost n ((rows B).drop (n-m)) := by
   simpa only [rows_length] using lowerBound_suffix_rows hstrip n (rows B)
     (rows_fair B hB) hn (by simpa using hn) m (by simpa using hm)
 
 theorem suffixBounds_rows (w : ℕ) (rs : List ℕ)
-    (hfair : RowsFair w rs) (hw : w≤11) (hlen : rs.length≤11) :
+    (hfair : RowsFair w rs) (hw : w≤ 11) (hlen : rs.length≤ 11) :
     SuffixBounds w rs := by
   apply suffixBounds_of_drop
   intro k hk
@@ -3939,7 +3939,7 @@ theorem suffixBounds_rows (w : ℕ) (rs : List ℕ)
   simpa only [he] using hb
 
 theorem suffixBounds_board {n : ℕ} (B : Board n) (hB : Fair (toPainted B))
-    (hn : n≤11) : SuffixBounds n (rows B) :=
+    (hn : n≤ 11) : SuffixBounds n (rows B) :=
   suffixBounds_rows hstrip n (rows B) (rows_fair B hB) hn (by simpa using hn)
 
 end A344719SmallBridge
@@ -3955,7 +3955,7 @@ namespace A344719Small
 def boundCode : ℕ := 89657841375016080621910898703842131578788781955693457559478857877893886639657284960123278534500803612516304001988561629598107259856903056839799820817088703091013804775471320527124270752710334577829253069355215630498188093052321442742196277807814896846305755136
 
 def fastBound (width height : ℕ) : ℕ :=
-  if width≤11 ∧ height≤11 then
+  if width≤ 11 ∧ height≤ 11 then
     (boundCode >>> (6*(12*width+height))) % 64
   else lowerBound width height
 
@@ -3963,19 +3963,19 @@ set_option maxRecDepth 100000 in
 def fastBound_eq_data : ∀ w h : Fin 12, fastBound w h = lowerBound w h := by decide +kernel
 
 lemma fastBound_eq (w h : ℕ) : fastBound w h = lowerBound w h := by
-  by_cases hw : w≤11
-  · by_cases hh : h≤11
+  by_cases hw : w≤ 11
+  · by_cases hh : h≤ 11
     · exact fastBound_eq_data ⟨w, by omega⟩ ⟨h, by omega⟩
     · simp [fastBound, hh]
   · simp [fastBound, hw]
 
 def fastDfs (width : ℕ) : ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, up, cur, budget => decide (weight width cur ≤ budget ∧ rowValid width up cur 0)
+  | 0, up, cur, budget => decide (weight width cur ≤  budget ∧ rowValid width up cur 0)
   | k+1, up, cur, budget =>
       if weight width cur + max (fastBound width (k+1))
-          (mandatory width up cur + fastBound width k) ≤ budget then
+          (mandatory width up cur + fastBound width k) ≤  budget then
         (nextRows width up cur).any fun down =>
-          if weight width down + fastBound width k ≤ budget - weight width cur then
+          if weight width down + fastBound width k ≤  budget - weight width cur then
             fastDfs width k cur down (budget - weight width cur)
           else false
       else false
@@ -4016,17 +4016,17 @@ def choicesBudget (allow : ℕ → Bool → Bool) : ℕ → ℕ → List ℕ
   | k+1, budget =>
       (if allow 0 false then
         (choicesBudget (fun j => allow (j+1)) k budget).map (fun x => 2*x) else []) ++
-      (if allow 0 true && decide (0<budget) then
+      (if allow 0 true && decide (0< budget) then
         (choicesBudget (fun j => allow (j+1)) k (budget-1)).map (fun x => 2*x+1) else [])
 
 theorem mem_choicesBudget {allow : ℕ → Bool → Bool} {k x budget : ℕ}
-    (hx : x<2^k) (ha : ∀ j<k, allow j (x.testBit j)=true)
-    (hw : weight k x≤budget) : x∈choicesBudget allow k budget := by
+    (hx : x< 2^k) (ha : ∀ j< k, allow j (x.testBit j)=true)
+    (hw : weight k x≤ budget) : x∈choicesBudget allow k budget := by
   induction k generalizing x budget allow with
   | zero => simp_all [choicesBudget]
   | succ k ih =>
-    have hdiv : x/2<2^k := by rw [pow_succ] at hx; omega
-    have ha' : ∀ j<k, allow (j+1) ((x/2).testBit j)=true := by
+    have hdiv : x/2< 2^k := by rw [pow_succ] at hx; omega
+    have ha' : ∀ j< k, allow (j+1) ((x/2).testBit j)=true := by
       intro j hj
       simpa only [Nat.testBit_div_two] using ha (j+1) (by omega)
     have hw' := weight_succ_div k x
@@ -4034,7 +4034,7 @@ theorem mem_choicesBudget {allow : ℕ → Bool → Bool} {k x budget : ℕ}
     · have hz := Nat.mod_two_eq_zero_iff_testBit_zero.mp hmod
       have hal := ha 0 (by omega)
       rw [hz] at hal
-      have ht := ih hdiv ha' (show weight k (x/2)≤budget from by omega)
+      have ht := ih hdiv ha' (show weight k (x/2)≤ budget from by omega)
       rw [choicesBudget]
       apply List.mem_append.mpr
       apply Or.inl
@@ -4043,9 +4043,9 @@ theorem mem_choicesBudget {allow : ℕ → Bool → Bool} {k x budget : ℕ}
     · have hz := Nat.mod_two_eq_one_iff_testBit_zero.mp hmod
       have hal := ha 0 (by omega)
       rw [hz] at hal
-      have hb : 0<budget := by omega
-      have ht := ih hdiv ha' (show weight k (x/2)≤budget-1 from by omega)
-      have hal' : (allow 0 true && decide (0<budget))=true := by simp [hal, hb]
+      have hb : 0< budget := by omega
+      have ht := ih hdiv ha' (show weight k (x/2)≤ budget-1 from by omega)
+      have hal' : (allow 0 true && decide (0< budget))=true := by simp [hal, hb]
       rw [choicesBudget]
       apply List.mem_append.mpr
       apply Or.inr
@@ -4070,31 +4070,31 @@ def maskChoices : ℕ → ℕ → ℕ → ℕ → List ℕ
   | zeros, ones, k+1, budget =>
       (if zeros.testBit 0 then
         (maskChoices (zeros/2) (ones/2) k budget).map (fun x => 2*x) else []) ++
-      (if ones.testBit 0 && decide (0<budget) then
+      (if ones.testBit 0 && decide (0< budget) then
         (maskChoices (zeros/2) (ones/2) k (budget-1)).map (fun x => 2*x+1) else [])
 
 lemma mem_maskChoices {zeros ones k x budget : ℕ}
-    (hx : x<2^k) (ha : ∀ j<k, maskAllow zeros ones j (x.testBit j)=true)
-    (hw : weight k x≤budget) : x∈maskChoices zeros ones k budget := by
+    (hx : x< 2^k) (ha : ∀ j< k, maskAllow zeros ones j (x.testBit j)=true)
+    (hw : weight k x≤ budget) : x∈maskChoices zeros ones k budget := by
   induction k generalizing zeros ones x budget with
   | zero => simp_all [maskChoices]
   | succ k ih =>
-    have hdiv : x/2<2^k := by rw [pow_succ] at hx; omega
-    have ha' : ∀ j<k, maskAllow (zeros/2) (ones/2) j ((x/2).testBit j)=true := by
+    have hdiv : x/2< 2^k := by rw [pow_succ] at hx; omega
+    have ha' : ∀ j< k, maskAllow (zeros/2) (ones/2) j ((x/2).testBit j)=true := by
       intro j hj
       simpa only [maskAllow, Nat.testBit_div_two] using ha (j+1) (by omega)
     have hw' := weight_succ_div k x
     rcases Nat.mod_two_eq_zero_or_one x with hmod | hmod
     · have hz := Nat.mod_two_eq_zero_iff_testBit_zero.mp hmod
       have hal : zeros.testBit 0=true := by simpa [maskAllow, hz] using ha 0 (by omega)
-      have ht := ih hdiv ha' (show weight k (x/2)≤budget from by omega)
+      have ht := ih hdiv ha' (show weight k (x/2)≤ budget from by omega)
       simp only [maskChoices, hal, ↓reduceIte, List.mem_append]
       exact Or.inl (List.mem_map.mpr ⟨x/2, ht, by omega⟩)
     · have hz := Nat.mod_two_eq_one_iff_testBit_zero.mp hmod
       have hal : ones.testBit 0=true := by simpa [maskAllow, hz] using ha 0 (by omega)
-      have hb : 0<budget := by omega
-      have ht := ih hdiv ha' (show weight k (x/2)≤budget-1 from by omega)
-      have hal' : (ones.testBit 0 && decide (0<budget))=true := by simp [hal, hb]
+      have hb : 0< budget := by omega
+      have ht := ih hdiv ha' (show weight k (x/2)≤ budget-1 from by omega)
+      have hal' : (ones.testBit 0 && decide (0< budget))=true := by simp [hal, hb]
       simp only [maskChoices, hal', ↓reduceIte, List.mem_append]
       exact Or.inr (List.mem_map.mpr ⟨x/2, ht, by omega⟩)
 
@@ -4117,15 +4117,15 @@ def zeroMask (up cur : ℕ) : ℕ :=
   cur ||| (((up &&& (cur <<< 1)) ||| (up &&& (cur >>> 1)) |||
     ((cur <<< 1) &&& (cur >>> 1))) ^^^ allThree up cur)
 
-theorem mask_allow_eq {width up cur j : ℕ} (hcur : cur<2^width) (hj : j<width)
+theorem mask_allow_eq {width up cur j : ℕ} (hcur : cur< 2^width) (hj : j< width)
     (b : Bool) :
     (if b then oneMask up cur else zeroMask up cur).testBit j = rowAllow width up cur j b := by
-  have hl : (if 0<j then bit cur (j-1) else 0)=bit (cur <<< 1) j := by
-    by_cases hj0 : 0<j
-    · simp [bit, Nat.testBit_shiftLeft, hj0, show j≥1 from by omega]
-    · simp [bit, Nat.testBit_shiftLeft, hj0, show ¬j≥1 from by omega]
-  have hr : (if j+1<width then bit cur (j+1) else 0)=bit (cur >>> 1) j := by
-    by_cases hj' : j+1<width
+  have hl : (if 0< j then bit cur (j-1) else 0)=bit (cur <<< 1) j := by
+    by_cases hj0 : 0< j
+    · simp [bit, Nat.testBit_shiftLeft, hj0, show j≥ 1 from by omega]
+    · simp [bit, Nat.testBit_shiftLeft, hj0, show ¬j≥ 1 from by omega]
+  have hr : (if j+1< width then bit cur (j+1) else 0)=bit (cur >>> 1) j := by
+    by_cases hj' : j+1< width
     · simp [bit, Nat.testBit_shiftRight, hj', Nat.add_comm]
     · have he : j+1=width := by omega
       have hz : cur.testBit (j+1)=false := by rw [he]; exact Nat.testBit_lt_two_pow hcur
@@ -4139,8 +4139,8 @@ theorem mask_allow_eq {width up cur j : ℕ} (hcur : cur<2^width) (hj : j<width)
     cases cur.testBit j <;> cases up.testBit j <;>
       cases (cur <<< 1).testBit j <;> cases (cur >>> 1).testBit j <;> decide
 
-theorem mask_allow_of_valid {width up cur down j : ℕ} (hcur : cur<2^width)
-    (hj : j<width) (h : rowValid width up cur down) :
+theorem mask_allow_of_valid {width up cur down j : ℕ} (hcur : cur< 2^width)
+    (hj : j< width) (h : rowValid width up cur down) :
     (if down.testBit j then oneMask up cur else zeroMask up cur).testBit j=true := by
   rw [mask_allow_eq hcur hj]
   by_cases hc : cur.testBit j=true
@@ -4162,7 +4162,7 @@ section
 namespace A344719Small
 
 lemma rowAllow_of_valid {width up cur down : ℕ} (h : rowValid width up cur down)
-    {j : ℕ} (hj : j<width) : rowAllow width up cur j (down.testBit j) = true := by
+    {j : ℕ} (hj : j< width) : rowAllow width up cur j (down.testBit j) = true := by
   by_cases hc : cur.testBit j = true
   · simp [rowAllow, hc]
   · have hc' : cur.testBit j = false := by cases hh : cur.testBit j <;> simp_all
@@ -4172,10 +4172,10 @@ lemma rowAllow_of_valid {width up cur down : ℕ} (h : rowValid width up cur dow
     omega
 
 def budgetDfs (width : ℕ) : ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, up, cur, budget => decide (weight width cur ≤ budget ∧ rowValid width up cur 0)
+  | 0, up, cur, budget => decide (weight width cur ≤  budget ∧ rowValid width up cur 0)
   | k+1, up, cur, budget =>
       if weight width cur + max (fastBound width (k+1))
-          (mandatory width up cur + fastBound width k) ≤ budget then
+          (mandatory width up cur + fastBound width k) ≤  budget then
         (maskChoices (zeroMask up cur) (oneMask up cur) width
           (budget - weight width cur - fastBound width k)).any fun down =>
             budgetDfs width k cur down (budget - weight width cur)
@@ -4193,30 +4193,30 @@ lemma budgetDfs_complete {width budget up cur : ℕ} {rest : List ℕ}
     (hp : RowPath width up (cur::rest))
     (hb : RowsBounded width (cur::rest))
     (hs : SuffixBounds width (cur::rest))
-    (hc : cost width (cur::rest) ≤ budget) :
+    (hc : cost width (cur::rest) ≤  budget) :
     budgetDfs width rest.length up cur budget = true := by
   induction rest generalizing up cur budget with
   | nil =>
     have hv : rowValid width up cur 0 := hp.1
-    have hw : weight width cur ≤ budget := by simpa [cost] using hc
+    have hw : weight width cur ≤  budget := by simpa [cost] using hc
     simp only [List.length_nil, budgetDfs, hw, hv, and_self, decide_true]
   | cons next tail ih =>
-    have hr : lowerBound width (tail.length+1) ≤ cost width (next::tail) := by
+    have hr : lowerBound width (tail.length+1) ≤  cost width (next::tail) := by
       simpa only [List.length_cons] using hs.2.1
-    have htail : lowerBound width tail.length ≤ cost width tail := hs.2.2.bound
+    have htail : lowerBound width tail.length ≤  cost width tail := hs.2.2.bound
     have hforce := mandatory_le hp.1
-    change mandatory width up cur ≤ weight width next at hforce
+    change mandatory width up cur ≤  weight width next at hforce
     have hcost : cost width (cur::next::tail) =
         weight width cur + cost width (next::tail) := by simp [cost]
     have hcost2 : cost width (next::tail) = weight width next + cost width tail := by simp [cost]
     have hguard : weight width cur + max (fastBound width (tail.length+1))
-        (mandatory width up cur + fastBound width tail.length) ≤ budget := by
+        (mandatory width up cur + fastBound width tail.length) ≤  budget := by
       simp only [fastBound_eq]
       have hm : max (lowerBound width (tail.length+1))
-          (mandatory width up cur + lowerBound width tail.length) ≤ budget - weight width cur :=
+          (mandatory width up cur + lowerBound width tail.length) ≤  budget - weight width cur :=
         max_le (by omega) (by omega)
       omega
-    have hnext : weight width next ≤ budget - weight width cur - fastBound width tail.length := by
+    have hnext : weight width next ≤  budget - weight width cur - fastBound width tail.length := by
       rw [fastBound_eq]
       omega
     have hm : next ∈ maskChoices (zeroMask up cur) (oneMask up cur) width
@@ -4226,7 +4226,7 @@ lemma budgetDfs_complete {width budget up cur : ℕ} {rest : List ℕ}
           (show rowValid width up cur next from hp.1)
         cases hd : next.testBit j <;> simpa [maskAllow, hd] using hm) hnext
     have hrb : RowsBounded width (next::tail) := fun x hx => hb x (by simp [hx])
-    have hc' : cost width (next::tail) ≤ budget - weight width cur := by omega
+    have hc' : cost width (next::tail) ≤  budget - weight width cur := by omega
     have hi := ih hp.2 hrb hs.2 hc'
     simp only [List.length_cons, budgetDfs, hguard, ↓reduceIte]
     exact List.any_eq_true.mpr ⟨next, hm, hi⟩
@@ -4235,7 +4235,7 @@ lemma budgetSearch_complete {width budget : ℕ} {rows : List ℕ}
     (hp : RowPath width 0 rows)
     (hb : RowsBounded width rows)
     (hs : SuffixBounds width rows)
-    (hc : cost width rows ≤ budget) :
+    (hc : cost width rows ≤  budget) :
     budgetSearch width rows.length budget = true := by
   cases rows with
   | nil => rfl
@@ -4249,15 +4249,15 @@ lemma budgetChunk_add {width height budget offset a b : ℕ}
     budgetChunk width height budget offset (a+b) = false := by
   apply List.any_eq_false.mpr
   intro j hj
-  have hj' : j<a+b := List.mem_range.mp hj
-  by_cases hja : j<a
+  have hj' : j< a+b := List.mem_range.mp hj
+  by_cases hja : j< a
   · exact List.any_eq_false.mp ha j (List.mem_range.mpr hja)
-  · have hjb : j-a<b := by omega
+  · have hjb : j-a< b := by omega
     have hh := List.any_eq_false.mp hb (j-a) (List.mem_range.mpr hjb)
     have he : offset+a+(j-a)=offset+j := by omega
     simpa only [he] using hh
 
-lemma budgetSearch_eq_chunk {width height budget : ℕ} (hh : 0<height) :
+lemma budgetSearch_eq_chunk {width height budget : ℕ} (hh : 0< height) :
     budgetSearch width height budget = budgetChunk width height budget 0 (2^width) := by
   cases height with
   | zero => omega
@@ -7773,7 +7773,7 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma search_negative : ∀ {n : ℕ}, 1≤n → n≤11 → budgetSearch n n (expected n-1) = false := by
+lemma search_negative : ∀ {n : ℕ}, 1≤ n → n≤ 11 → budgetSearch n n (expected n-1) = false := by
   intro n hn hn11
   interval_cases n
   · exact search_negative_1
@@ -7790,7 +7790,7 @@ lemma search_negative : ∀ {n : ℕ}, 1≤n → n≤11 → budgetSearch n n (ex
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma expected_pos : ∀ {n : ℕ}, 1≤n → n≤11 → 0<expected n := by
+lemma expected_pos : ∀ {n : ℕ}, 1≤ n → n≤ 11 → 0< expected n := by
   intro n hn hn11
   interval_cases n <;> decide
 
@@ -7804,17 +7804,17 @@ section
 
 namespace A344719Small
 
-theorem rows_lower {n : ℕ} (hn : n≤11) {rs : List ℕ}
+theorem rows_lower {n : ℕ} (hn : n≤ 11) {rs : List ℕ}
     (hlen : rs.length=n)
     (hf : RowsFair n rs)
     (hb : RowsBounded n rs)
     (hs : SuffixBounds n rs) :
-    expected n ≤ cost n rs := by
+    expected n ≤  cost n rs := by
   by_cases hn0 : n=0
   · simp [hn0, expected]
-  · have hn1 : 1≤n := by omega
+  · have hn1 : 1≤ n := by omega
     by_contra hbad
-    have hc : cost n rs ≤ expected n-1 := by
+    have hc : cost n rs ≤  expected n-1 := by
       have hp := expected_pos hn1 hn
       omega
     have hp := budgetSearch_complete (rowPath_of_rowsFair hf) hb hs hc
@@ -7835,7 +7835,7 @@ def stepCheck (height : ℕ) (bottomFree : Bool) (k : ℕ) : Bool :=
   (List.range (2^height)).all fun left =>
     (List.range (2^height)).all fun cur =>
       (nextColumns height bottomFree left cur).all fun right =>
-        decide (potential height bottomFree (k+1) left cur ≤
+        decide (potential height bottomFree (k+1) left cur ≤ 
           weight height right + potential height bottomFree k cur right)
 
 def endCheck (height : ℕ) (bottomFree : Bool) : Bool :=
@@ -7847,14 +7847,14 @@ def endCheck (height : ℕ) (bottomFree : Bool) : Bool :=
 
 def startCheck (height : ℕ) (bottomFree : Bool) (width : ℕ) : Bool :=
   (List.range (2^height)).all fun cur =>
-    decide (stripBound height bottomFree width ≤
+    decide (stripBound height bottomFree width ≤ 
       weight height cur + potential height bottomFree (width-1) 0 cur)
 
 lemma stepCheck_sound {height : ℕ} {bottomFree : Bool} {k left cur right : ℕ}
     (hc : stepCheck height bottomFree k = true)
     (hl : left < 2^height) (hb : cur < 2^height) (hr : right < 2^height)
     (hv : stripValid height bottomFree left cur right) :
-    potential height bottomFree (k+1) left cur ≤
+    potential height bottomFree (k+1) left cur ≤ 
       weight height right + potential height bottomFree k cur right := by
   have h1 := List.all_eq_true.mp hc left (List.mem_range.mpr hl)
   have h2 := List.all_eq_true.mp h1 cur (List.mem_range.mpr hb)
@@ -7872,7 +7872,7 @@ lemma endCheck_sound {height : ℕ} {bottomFree : Bool} {left cur : ℕ}
 lemma startCheck_sound {height : ℕ} {bottomFree : Bool} {width cur : ℕ}
     (hc : startCheck height bottomFree width = true)
     (hb : cur < 2^height) :
-    stripBound height bottomFree width ≤
+    stripBound height bottomFree width ≤ 
       weight height cur + potential height bottomFree (width-1) 0 cur := by
   exact of_decide_eq_true (List.all_eq_true.mp hc cur (List.mem_range.mpr hb))
 
@@ -7897,7 +7897,7 @@ lemma potential_path {height : ℕ} {bottomFree : Bool} {left cur : ℕ} {rest :
     (hl : left < 2^height)
     (hb : RowsBounded height (cur::rest))
     (hp : ColumnPath height bottomFree left (cur::rest)) :
-    potential height bottomFree rest.length left cur ≤ cost height rest := by
+    potential height bottomFree rest.length left cur ≤  cost height rest := by
   induction rest generalizing left cur with
   | nil =>
     have hv : stripValid height bottomFree left cur 0 := hp.1
@@ -7920,7 +7920,7 @@ lemma strip_bound_of_checks {height : ℕ} {bottomFree : Bool} {columns : List �
     (hn : columns ≠ [])
     (hb : RowsBounded height columns)
     (hp : ColumnPath height bottomFree 0 columns) :
-    stripBound height bottomFree columns.length ≤ cost height columns := by
+    stripBound height bottomFree columns.length ≤  cost height columns := by
   cases columns with
   | nil => contradiction
   | cons cur rest =>
@@ -8304,7 +8304,7 @@ def strip_start_51 : ∀ w : Fin 12, startCheck 5 true w = true := by decide +ke
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma all_end {h : ℕ} (hh : 1≤h) (hh5 : h≤5) (bf : Bool) : endCheck h bf = true := by
+lemma all_end {h : ℕ} (hh : 1≤ h) (hh5 : h≤ 5) (bf : Bool) : endCheck h bf = true := by
   interval_cases h <;> cases bf
   · exact strip_end_10
   · exact strip_end_11
@@ -8319,7 +8319,7 @@ lemma all_end {h : ℕ} (hh : 1≤h) (hh5 : h≤5) (bf : Bool) : endCheck h bf =
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma all_step {h k : ℕ} (hh : 1≤h) (hh5 : h≤5) (hk : k<10) (bf : Bool) : stepCheck h bf k = true := by
+lemma all_step {h k : ℕ} (hh : 1≤ h) (hh5 : h≤ 5) (hk : k< 10) (bf : Bool) : stepCheck h bf k = true := by
   interval_cases h <;> cases bf <;> interval_cases k
   · exact strip_step_10_0
   · exact strip_step_10_1
@@ -8424,7 +8424,7 @@ lemma all_step {h k : ℕ} (hh : 1≤h) (hh5 : h≤5) (hk : k<10) (bf : Bool) : 
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma all_start {h w : ℕ} (hh : 1≤h) (hh5 : h≤5) (hw : w≤11) (bf : Bool) : startCheck h bf w = true := by
+lemma all_start {h w : ℕ} (hh : 1≤ h) (hh5 : h≤ 5) (hw : w≤ 11) (bf : Bool) : startCheck h bf w = true := by
   interval_cases h <;> cases bf
   · exact strip_start_10 ⟨w, by omega⟩
   · exact strip_start_11 ⟨w, by omega⟩
@@ -8440,9 +8440,9 @@ lemma all_start {h w : ℕ} (hh : 1≤h) (hh5 : h≤5) (hw : w≤11) (bf : Bool)
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem strip_bound {h : ℕ} {bf : Bool} {columns : List ℕ}
-    (hh : 1≤h) (hh5 : h≤5) (hw : columns.length≤11)
+    (hh : 1≤ h) (hh5 : h≤ 5) (hw : columns.length≤ 11)
     (hb : RowsBounded h columns) (hp : ColumnPath h bf 0 columns) :
-    stripBound h bf columns.length ≤ cost h columns := by
+    stripBound h bf columns.length ≤  cost h columns := by
   by_cases hn : columns = []
   · subst columns
     interval_cases h <;> cases bf <;> decide
@@ -8486,7 +8486,7 @@ def card : ∀ i : Fin 6, (toPainted (board i.val)).card = value i.val := by
 lemma upper (i : Fin 6) : ∃ D : Finset (Cell i.val), Fair D ∧ D.card = value i.val :=
   ⟨toPainted (board i.val), (fair_iff _).mpr (neighbors i), card i⟩
 
-lemma minimum (hl : ∀ (i : Fin 6) (D : Finset (Cell i.val)), Fair D → value i.val ≤ D.card) :
+lemma minimum (hl : ∀ (i : Fin 6) (D : Finset (Cell i.val)), Fair D → value i.val ≤  D.card) :
     ∀ i : Fin 6, a i.val = value i.val := by
   intro i
   exact A344719Minimum.minimum_eq i.val (value i.val) (hl i) (upper i)
@@ -8503,8 +8503,8 @@ open OMA.S_oeis_a344719 A344719Grid A344719Small A344719RowEncoding
 
 namespace A344719SmallFinal
 
-theorem painting_lower {n : ℕ} (hn : n≤11) (D : Finset (Cell n)) (hD : Fair D) :
-    expected n≤D.card := by
+theorem painting_lower {n : ℕ} (hn : n≤ 11) (D : Finset (Cell n)) (hD : Fair D) :
+    expected n≤ D.card := by
   let B := ofPainted D
   have hB : Fair (toPainted B) := by simpa [B] using hD
   have hr := rows_lower hn (rows_length B) (rows_fair B hB) (rows_bounded B)
@@ -8512,23 +8512,23 @@ theorem painting_lower {n : ℕ} (hn : n≤11) (D : Finset (Cell n)) (hD : Fair 
   rw [rows_cost] at hr
   simpa [B] using hr
 
-theorem painting_upper (n : ℕ) (hn : n≤11) :
+theorem painting_upper (n : ℕ) (hn : n≤ 11) :
     ∃ D : Finset (Cell n), Fair D ∧ D.card=expected n := by
-  by_cases h : n<6
+  by_cases h : n< 6
   · obtain ⟨D, hD, hc⟩ := A344719Tiny.upper ⟨n, h⟩
     have he : A344719Tiny.value n=expected n := by interval_cases n <;> rfl
     exact ⟨D, hD, hc.trans he⟩
-  · obtain ⟨i, hi, rfl⟩ : ∃ i : ℕ, i<6 ∧ n=i+6 :=
+  · obtain ⟨i, hi, rfl⟩ : ∃ i : ℕ, i< 6 ∧ n=i+6 :=
       ⟨n-6, by omega, by omega⟩
     obtain ⟨D, hD, _, hc⟩ := A344719UpperTemplate.small_upper ⟨i, hi⟩
     have he : (if i=0 then 17 else ((i+6+2)^2+2)/3-6)=expected (i+6) := by
       interval_cases i <;> rfl
     exact ⟨D, hD, hc.trans he⟩
 
-theorem minimum (n : ℕ) (hn : n≤11) : a n=expected n :=
+theorem minimum (n : ℕ) (hn : n≤ 11) : a n=expected n :=
   A344719Minimum.minimum_eq n (expected n) (painting_lower hn) (painting_upper n hn)
 
-theorem formula (n : ℕ) (hn7 : 7≤n) (hn11 : n≤11) :
+theorem formula (n : ℕ) (hn7 : 7≤ n) (hn11 : n≤ 11) :
     a n=((n+2)^2+2)/3-6 := by
   rw [minimum n hn11]
   interval_cases n <;> rfl
@@ -8547,15 +8547,15 @@ namespace A344719GF
 
 def closed (n : ℕ) : ℕ := ((n+2)^2+2)/3-6
 
-theorem scaled_closed (n : ℕ) (hn : 7 ≤ n) :
+theorem scaled_closed (n : ℕ) (hn : 7 ≤  n) :
     3*(closed n : ℤ) = (n : ℤ)^2+4*n-12-
       if n%3=1 then 2 else 0 := by
   have hmod : ((n+2)^2+2)%3 = if n%3=1 then 2 else 0 := by
     have h : n%3=0 ∨ n%3=1 ∨ n%3=2 := by omega
     rcases h with h | h | h <;> norm_num [Nat.add_mod, Nat.pow_mod, h]
   have hdiv := Nat.mod_add_div ((n+2)^2+2) 3
-  have hrem := Nat.mod_lt ((n+2)^2+2) (by decide : 0<3)
-  have hq : 6 ≤ ((n+2)^2+2)/3 := by nlinarith
+  have hrem := Nat.mod_lt ((n+2)^2+2) (by decide : 0< 3)
+  have hq : 6 ≤  ((n+2)^2+2)/3 := by nlinarith
   have hz : ((((n+2)^2+2)%3 : ℕ) : ℤ) + 3*(((n+2)^2+2)/3 : ℕ) =
       ((n : ℤ)+2)^2+2 := by exact_mod_cast hdiv
   rw [hmod] at hz
@@ -8563,7 +8563,7 @@ theorem scaled_closed (n : ℕ) (hn : 7 ≤ n) :
   rw [Nat.cast_sub hq]
   by_cases hm : n%3=1 <;> simp [hm] at hz ⊢ <;> nlinarith
 
-theorem closed_recurrence (n : ℕ) (hn : 7 ≤ n) :
+theorem closed_recurrence (n : ℕ) (hn : 7 ≤  n) :
     (closed (n+5) : ℤ) - 2*closed (n+4) + closed (n+3) -
       closed (n+2) + 2*closed (n+1) - closed n = 0 := by
   have h0 := scaled_closed n hn
@@ -8582,13 +8582,13 @@ theorem closed_recurrence (n : ℕ) (hn : 7 ≤ n) :
   nlinarith
 
 theorem coeff_X_mul' (F : PowerSeries ℤ) (n : ℕ) :
-    coeff n (X*F) = if 1≤n then coeff (n-1) F else 0 := by
+    coeff n (X*F) = if 1≤ n then coeff (n-1) F else 0 := by
   simpa using coeff_X_pow_mul' F 1 n
 
 theorem generating_function (f : ℕ → ℕ)
     (h0 : f 0=0) (h1 : f 1=1) (h2 : f 2=2) (h3 : f 3=5)
     (h4 : f 4=8) (h5 : f 5=11) (h6 : f 6=17)
-    (hf : ∀ n, 7≤n → f n=((n+2)^2+2)/3-6) :
+    (hf : ∀ n, 7≤ n → f n=((n+2)^2+2)/3-6) :
     (((1-X)^3*(1+X+X^2) : PowerSeries ℤ) *
        PowerSeries.mk (fun n => (f n : ℤ)) =
      X*(1+2*X^2-X^3+X^5-2*X^6+3*X^7-3*X^8+2*X^9-X^10)) := by
@@ -8607,7 +8607,7 @@ theorem generating_function (f : ℕ → ℕ)
   ext n
   simp only [map_add, map_sub, coeff_C_mul, coeff_X_mul', coeff_X_pow_mul',
     coeff_mk, coeff_X, coeff_X_pow]
-  by_cases hn : n<12
+  by_cases hn : n< 12
   · have h7 := hf 7 (by decide)
     have h8 := hf 8 (by decide)
     have h9 := hf 9 (by decide)
@@ -8641,25 +8641,25 @@ namespace A344719Conclusion
 
 theorem striped_optimal
     (h6 : a 6=17)
-    (hf : ∀ n, 7≤n → a n=((n+2)^2+2)/3-6) :
-    ∀ n, 6≤n → ∃ painted : Finset (Cell n),
+    (hf : ∀ n, 7≤ n → a n=((n+2)^2+2)/3-6) :
+    ∀ n, 6≤ n → ∃ painted : Finset (Cell n),
       Fair painted ∧ Striped painted ∧ painted.card=a n := by
   intro n hn
   by_cases h : n=6
   · subst n
     obtain ⟨painted, hfair, hstriped, hcard⟩ := A344719UpperTemplate.six_upper
     exact ⟨painted, hfair, hstriped, hcard.trans h6.symm⟩
-  · have hn7 : 7≤n := by omega
+  · have hn7 : 7≤ n := by omega
     obtain ⟨painted, hfair, hstriped, hcard⟩ := A344719UpperTemplate.upper n hn7
     exact ⟨painted, hfair, hstriped, hcard.trans (hf n hn7).symm⟩
 
 theorem solution
     (h0 : a 0=0) (h1 : a 1=1) (h2 : a 2=2) (h3 : a 3=5)
     (h4 : a 4=8) (h5 : a 5=11) (h6 : a 6=17)
-    (hf : ∀ n, 7≤n → a n=((n+2)^2+2)/3-6) :
-    (∀ n, 6≤n → ∃ painted : Finset (Cell n),
+    (hf : ∀ n, 7≤ n → a n=((n+2)^2+2)/3-6) :
+    (∀ n, 6≤ n → ∃ painted : Finset (Cell n),
       Fair painted ∧ Striped painted ∧ painted.card=a n) ∧
-    (∀ n, 7≤n → a n=((n+2)^2+2)/3-6) ∧
+    (∀ n, 7≤ n → a n=((n+2)^2+2)/3-6) ∧
     (((1-X)^3*(1+X+X^2) : PowerSeries ℤ) *
        PowerSeries.mk (fun n => (a n : ℤ)) =
      X*(1+2*X^2-X^3+X^5-2*X^6+3*X^7-3*X^8+2*X^9-X^10)) :=
@@ -8677,15 +8677,15 @@ section
 namespace A344719Complete
 open OMA.S_oeis_a344719 PowerSeries
 
-lemma formula (n : ℕ) (hn : 7 ≤ n) : a n = ((n+2)^2+2)/3-6 := by
-  by_cases h : 12 ≤ n
+lemma formula (n : ℕ) (hn : 7 ≤  n) : a n = ((n+2)^2+2)/3-6 := by
+  by_cases h : 12 ≤  n
   · exact A344719Concrete.formula n h
   · exact A344719SmallFinal.formula n hn (by omega)
 
 theorem result :
-    (∀ n, 6≤n → ∃ painted : Finset (Cell n),
+    (∀ n, 6≤ n → ∃ painted : Finset (Cell n),
       Fair painted ∧ Striped painted ∧ painted.card=a n) ∧
-    (∀ n, 7≤n → a n=((n+2)^2+2)/3-6) ∧
+    (∀ n, 7≤ n → a n=((n+2)^2+2)/3-6) ∧
     (((1-X)^3*(1+X+X^2) : PowerSeries ℤ) *
        PowerSeries.mk (fun n => (a n : ℤ)) =
      X*(1+2*X^2-X^3+X^5-2*X^6+3*X^7-3*X^8+2*X^9-X^10)) := by
