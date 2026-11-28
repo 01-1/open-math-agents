@@ -84,12 +84,12 @@ lemma potential_bounds (a b : Mask) : -7 ≤ potential a b ∧ potential a b ≤
 def decode (m : ℕ) : Mask := fun r => m.testBit r.val
 
 set_option maxRecDepth 10000 in
-lemma encode_lt_all : ∀ a : Mask, encode a < 64 := by decide +kernel
+def encode_lt_all : ∀ a : Mask, encode a < 64 := by decide +kernel
 
 lemma encode_lt (a : Mask) : encode a < 64 := encode_lt_all a
 
 set_option maxRecDepth 10000 in
-lemma decode_encode_all : ∀ a : Mask, decode (encode a) = a := by decide +kernel
+def decode_encode_all : ∀ a : Mask, decode (encode a) = a := by decide +kernel
 
 lemma decode_encode (a : Mask) : decode (encode a) = a := decode_encode_all a
 
@@ -113,448 +113,448 @@ namespace A344719Local
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_0 : ∀ b c : Fin 64,
+def strip_row_0 : ∀ b c : Fin 64,
     stripValid (decode 0) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 0) (decode b.val) ≤
       (stripCost (decode 0) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_1 : ∀ b c : Fin 64,
+def strip_row_1 : ∀ b c : Fin 64,
     stripValid (decode 1) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 1) (decode b.val) ≤
       (stripCost (decode 1) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_2 : ∀ b c : Fin 64,
+def strip_row_2 : ∀ b c : Fin 64,
     stripValid (decode 2) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 2) (decode b.val) ≤
       (stripCost (decode 2) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_3 : ∀ b c : Fin 64,
+def strip_row_3 : ∀ b c : Fin 64,
     stripValid (decode 3) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 3) (decode b.val) ≤
       (stripCost (decode 3) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_4 : ∀ b c : Fin 64,
+def strip_row_4 : ∀ b c : Fin 64,
     stripValid (decode 4) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 4) (decode b.val) ≤
       (stripCost (decode 4) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_5 : ∀ b c : Fin 64,
+def strip_row_5 : ∀ b c : Fin 64,
     stripValid (decode 5) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 5) (decode b.val) ≤
       (stripCost (decode 5) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_6 : ∀ b c : Fin 64,
+def strip_row_6 : ∀ b c : Fin 64,
     stripValid (decode 6) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 6) (decode b.val) ≤
       (stripCost (decode 6) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_7 : ∀ b c : Fin 64,
+def strip_row_7 : ∀ b c : Fin 64,
     stripValid (decode 7) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 7) (decode b.val) ≤
       (stripCost (decode 7) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_8 : ∀ b c : Fin 64,
+def strip_row_8 : ∀ b c : Fin 64,
     stripValid (decode 8) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 8) (decode b.val) ≤
       (stripCost (decode 8) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_9 : ∀ b c : Fin 64,
+def strip_row_9 : ∀ b c : Fin 64,
     stripValid (decode 9) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 9) (decode b.val) ≤
       (stripCost (decode 9) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_10 : ∀ b c : Fin 64,
+def strip_row_10 : ∀ b c : Fin 64,
     stripValid (decode 10) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 10) (decode b.val) ≤
       (stripCost (decode 10) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_11 : ∀ b c : Fin 64,
+def strip_row_11 : ∀ b c : Fin 64,
     stripValid (decode 11) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 11) (decode b.val) ≤
       (stripCost (decode 11) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_12 : ∀ b c : Fin 64,
+def strip_row_12 : ∀ b c : Fin 64,
     stripValid (decode 12) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 12) (decode b.val) ≤
       (stripCost (decode 12) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_13 : ∀ b c : Fin 64,
+def strip_row_13 : ∀ b c : Fin 64,
     stripValid (decode 13) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 13) (decode b.val) ≤
       (stripCost (decode 13) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_14 : ∀ b c : Fin 64,
+def strip_row_14 : ∀ b c : Fin 64,
     stripValid (decode 14) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 14) (decode b.val) ≤
       (stripCost (decode 14) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_15 : ∀ b c : Fin 64,
+def strip_row_15 : ∀ b c : Fin 64,
     stripValid (decode 15) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 15) (decode b.val) ≤
       (stripCost (decode 15) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_16 : ∀ b c : Fin 64,
+def strip_row_16 : ∀ b c : Fin 64,
     stripValid (decode 16) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 16) (decode b.val) ≤
       (stripCost (decode 16) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_17 : ∀ b c : Fin 64,
+def strip_row_17 : ∀ b c : Fin 64,
     stripValid (decode 17) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 17) (decode b.val) ≤
       (stripCost (decode 17) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_18 : ∀ b c : Fin 64,
+def strip_row_18 : ∀ b c : Fin 64,
     stripValid (decode 18) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 18) (decode b.val) ≤
       (stripCost (decode 18) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_19 : ∀ b c : Fin 64,
+def strip_row_19 : ∀ b c : Fin 64,
     stripValid (decode 19) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 19) (decode b.val) ≤
       (stripCost (decode 19) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_20 : ∀ b c : Fin 64,
+def strip_row_20 : ∀ b c : Fin 64,
     stripValid (decode 20) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 20) (decode b.val) ≤
       (stripCost (decode 20) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_21 : ∀ b c : Fin 64,
+def strip_row_21 : ∀ b c : Fin 64,
     stripValid (decode 21) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 21) (decode b.val) ≤
       (stripCost (decode 21) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_22 : ∀ b c : Fin 64,
+def strip_row_22 : ∀ b c : Fin 64,
     stripValid (decode 22) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 22) (decode b.val) ≤
       (stripCost (decode 22) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_23 : ∀ b c : Fin 64,
+def strip_row_23 : ∀ b c : Fin 64,
     stripValid (decode 23) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 23) (decode b.val) ≤
       (stripCost (decode 23) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_24 : ∀ b c : Fin 64,
+def strip_row_24 : ∀ b c : Fin 64,
     stripValid (decode 24) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 24) (decode b.val) ≤
       (stripCost (decode 24) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_25 : ∀ b c : Fin 64,
+def strip_row_25 : ∀ b c : Fin 64,
     stripValid (decode 25) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 25) (decode b.val) ≤
       (stripCost (decode 25) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_26 : ∀ b c : Fin 64,
+def strip_row_26 : ∀ b c : Fin 64,
     stripValid (decode 26) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 26) (decode b.val) ≤
       (stripCost (decode 26) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_27 : ∀ b c : Fin 64,
+def strip_row_27 : ∀ b c : Fin 64,
     stripValid (decode 27) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 27) (decode b.val) ≤
       (stripCost (decode 27) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_28 : ∀ b c : Fin 64,
+def strip_row_28 : ∀ b c : Fin 64,
     stripValid (decode 28) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 28) (decode b.val) ≤
       (stripCost (decode 28) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_29 : ∀ b c : Fin 64,
+def strip_row_29 : ∀ b c : Fin 64,
     stripValid (decode 29) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 29) (decode b.val) ≤
       (stripCost (decode 29) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_30 : ∀ b c : Fin 64,
+def strip_row_30 : ∀ b c : Fin 64,
     stripValid (decode 30) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 30) (decode b.val) ≤
       (stripCost (decode 30) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_31 : ∀ b c : Fin 64,
+def strip_row_31 : ∀ b c : Fin 64,
     stripValid (decode 31) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 31) (decode b.val) ≤
       (stripCost (decode 31) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_32 : ∀ b c : Fin 64,
+def strip_row_32 : ∀ b c : Fin 64,
     stripValid (decode 32) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 32) (decode b.val) ≤
       (stripCost (decode 32) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_33 : ∀ b c : Fin 64,
+def strip_row_33 : ∀ b c : Fin 64,
     stripValid (decode 33) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 33) (decode b.val) ≤
       (stripCost (decode 33) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_34 : ∀ b c : Fin 64,
+def strip_row_34 : ∀ b c : Fin 64,
     stripValid (decode 34) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 34) (decode b.val) ≤
       (stripCost (decode 34) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_35 : ∀ b c : Fin 64,
+def strip_row_35 : ∀ b c : Fin 64,
     stripValid (decode 35) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 35) (decode b.val) ≤
       (stripCost (decode 35) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_36 : ∀ b c : Fin 64,
+def strip_row_36 : ∀ b c : Fin 64,
     stripValid (decode 36) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 36) (decode b.val) ≤
       (stripCost (decode 36) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_37 : ∀ b c : Fin 64,
+def strip_row_37 : ∀ b c : Fin 64,
     stripValid (decode 37) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 37) (decode b.val) ≤
       (stripCost (decode 37) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_38 : ∀ b c : Fin 64,
+def strip_row_38 : ∀ b c : Fin 64,
     stripValid (decode 38) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 38) (decode b.val) ≤
       (stripCost (decode 38) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_39 : ∀ b c : Fin 64,
+def strip_row_39 : ∀ b c : Fin 64,
     stripValid (decode 39) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 39) (decode b.val) ≤
       (stripCost (decode 39) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_40 : ∀ b c : Fin 64,
+def strip_row_40 : ∀ b c : Fin 64,
     stripValid (decode 40) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 40) (decode b.val) ≤
       (stripCost (decode 40) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_41 : ∀ b c : Fin 64,
+def strip_row_41 : ∀ b c : Fin 64,
     stripValid (decode 41) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 41) (decode b.val) ≤
       (stripCost (decode 41) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_42 : ∀ b c : Fin 64,
+def strip_row_42 : ∀ b c : Fin 64,
     stripValid (decode 42) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 42) (decode b.val) ≤
       (stripCost (decode 42) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_43 : ∀ b c : Fin 64,
+def strip_row_43 : ∀ b c : Fin 64,
     stripValid (decode 43) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 43) (decode b.val) ≤
       (stripCost (decode 43) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_44 : ∀ b c : Fin 64,
+def strip_row_44 : ∀ b c : Fin 64,
     stripValid (decode 44) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 44) (decode b.val) ≤
       (stripCost (decode 44) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_45 : ∀ b c : Fin 64,
+def strip_row_45 : ∀ b c : Fin 64,
     stripValid (decode 45) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 45) (decode b.val) ≤
       (stripCost (decode 45) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_46 : ∀ b c : Fin 64,
+def strip_row_46 : ∀ b c : Fin 64,
     stripValid (decode 46) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 46) (decode b.val) ≤
       (stripCost (decode 46) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_47 : ∀ b c : Fin 64,
+def strip_row_47 : ∀ b c : Fin 64,
     stripValid (decode 47) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 47) (decode b.val) ≤
       (stripCost (decode 47) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_48 : ∀ b c : Fin 64,
+def strip_row_48 : ∀ b c : Fin 64,
     stripValid (decode 48) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 48) (decode b.val) ≤
       (stripCost (decode 48) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_49 : ∀ b c : Fin 64,
+def strip_row_49 : ∀ b c : Fin 64,
     stripValid (decode 49) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 49) (decode b.val) ≤
       (stripCost (decode 49) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_50 : ∀ b c : Fin 64,
+def strip_row_50 : ∀ b c : Fin 64,
     stripValid (decode 50) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 50) (decode b.val) ≤
       (stripCost (decode 50) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_51 : ∀ b c : Fin 64,
+def strip_row_51 : ∀ b c : Fin 64,
     stripValid (decode 51) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 51) (decode b.val) ≤
       (stripCost (decode 51) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_52 : ∀ b c : Fin 64,
+def strip_row_52 : ∀ b c : Fin 64,
     stripValid (decode 52) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 52) (decode b.val) ≤
       (stripCost (decode 52) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_53 : ∀ b c : Fin 64,
+def strip_row_53 : ∀ b c : Fin 64,
     stripValid (decode 53) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 53) (decode b.val) ≤
       (stripCost (decode 53) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_54 : ∀ b c : Fin 64,
+def strip_row_54 : ∀ b c : Fin 64,
     stripValid (decode 54) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 54) (decode b.val) ≤
       (stripCost (decode 54) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_55 : ∀ b c : Fin 64,
+def strip_row_55 : ∀ b c : Fin 64,
     stripValid (decode 55) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 55) (decode b.val) ≤
       (stripCost (decode 55) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_56 : ∀ b c : Fin 64,
+def strip_row_56 : ∀ b c : Fin 64,
     stripValid (decode 56) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 56) (decode b.val) ≤
       (stripCost (decode 56) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_57 : ∀ b c : Fin 64,
+def strip_row_57 : ∀ b c : Fin 64,
     stripValid (decode 57) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 57) (decode b.val) ≤
       (stripCost (decode 57) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_58 : ∀ b c : Fin 64,
+def strip_row_58 : ∀ b c : Fin 64,
     stripValid (decode 58) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 58) (decode b.val) ≤
       (stripCost (decode 58) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_59 : ∀ b c : Fin 64,
+def strip_row_59 : ∀ b c : Fin 64,
     stripValid (decode 59) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 59) (decode b.val) ≤
       (stripCost (decode 59) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_60 : ∀ b c : Fin 64,
+def strip_row_60 : ∀ b c : Fin 64,
     stripValid (decode 60) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 60) (decode b.val) ≤
       (stripCost (decode 60) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_61 : ∀ b c : Fin 64,
+def strip_row_61 : ∀ b c : Fin 64,
     stripValid (decode 61) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 61) (decode b.val) ≤
       (stripCost (decode 61) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_62 : ∀ b c : Fin 64,
+def strip_row_62 : ∀ b c : Fin 64,
     stripValid (decode 62) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 62) (decode b.val) ≤
       (stripCost (decode 62) (decode b.val) : ℤ) - 2 := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_row_63 : ∀ b c : Fin 64,
+def strip_row_63 : ∀ b c : Fin 64,
     stripValid (decode 63) (decode b.val) (decode c.val) →
     potential (decode b.val) (decode c.val) - potential (decode 63) (decode b.val) ≤
       (stripCost (decode 63) (decode b.val) : ℤ) - 2 := by decide +kernel
@@ -818,7 +818,7 @@ def rawCol (v0 v1 v2 v3 v4 v5 j : ℕ) : ℕ :=
     8*rawBit v3 j + 16*rawBit v4 j + 32*rawBit v5 j
 
 set_option maxRecDepth 10000 in
-lemma encode_decode_all : ∀ a : Fin 64, encode (decode a.val) = a.val := by decide +kernel
+def encode_decode_all : ∀ a : Fin 64, encode (decode a.val) = a.val := by decide +kernel
 
 lemma rawPot_encode (a b : Mask) : rawPot (encode a) (encode b) = potential a b := rfl
 
@@ -830,7 +830,7 @@ lemma rawBit_encode (a : Mask) (j : Fin 6) : rawBit (encode a) j.val = bit (a j)
 lemma bit_eq_one (b : Bool) : bit b = 1 ↔ b = true := by cases b <;> decide
 
 set_option maxRecDepth 10000 in
-lemma rawWeight_decode : ∀ a : Fin 64,
+def rawWeight_decode : ∀ a : Fin 64,
     rawWeight a.val = ∑ j : Fin 6, bit (decode a.val j) := by decide +kernel
 
 lemma rawWeight_encode (a : Mask) : rawWeight (encode a) = ∑ j : Fin 6, bit (a j) := by
@@ -839,7 +839,7 @@ lemma rawWeight_encode (a : Mask) : rawWeight (encode a) = ∑ j : Fin 6, bit (a
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma rawCost_decode : ∀ a b : Fin 64,
+def rawCost_decode : ∀ a b : Fin 64,
     rawCost a.val b.val = stripCost (decode a.val) (decode b.val) := by decide +kernel
 
 lemma rawCost_encode (a b : Mask) : rawCost (encode a) (encode b) = stripCost a b := by
@@ -848,14 +848,14 @@ lemma rawCost_encode (a b : Mask) : rawCost (encode a) (encode b) = stripCost a 
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma rawDot_decode : ∀ a b : Fin 64,
+def rawDot_decode : ∀ a b : Fin 64,
     rawDot a.val b.val = dot (decode a.val) (decode b.val) := by decide +kernel
 
 lemma rawDot_encode (a b : Mask) : rawDot (encode a) (encode b) = dot a b := by
   have h := rawDot_decode ⟨encode a, encode_lt a⟩ ⟨encode b, encode_lt b⟩
   simpa only [decode_encode] using h
 
-lemma decode_zero : decode 0 = (fun _ => false) := by decide +kernel
+def decode_zero : decode 0 = (fun _ => false) := by decide +kernel
 
 lemma rawStart_encode (b : Mask) : rawStart (encode b) = startCost b := by
   unfold rawStart startCost
@@ -1105,35 +1105,35 @@ namespace A344719Local
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_0 : choice1 0 (rawStart 0)=true := by decide +kernel
+def choice_check_row_0 : choice1 0 (rawStart 0)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_1 : choice1 1 (rawStart 1)=true := by decide +kernel
+def choice_check_row_1 : choice1 1 (rawStart 1)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_2 : choice1 2 (rawStart 2)=true := by decide +kernel
+def choice_check_row_2 : choice1 2 (rawStart 2)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_3 : choice1 3 (rawStart 3)=true := by decide +kernel
+def choice_check_row_3 : choice1 3 (rawStart 3)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_4 : choice1 4 (rawStart 4)=true := by decide +kernel
+def choice_check_row_4 : choice1 4 (rawStart 4)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_5 : choice1 5 (rawStart 5)=true := by decide +kernel
+def choice_check_row_5 : choice1 5 (rawStart 5)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_6 : choice1 6 (rawStart 6)=true := by decide +kernel
+def choice_check_row_6 : choice1 6 (rawStart 6)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_7 : choice1 7 (rawStart 7)=true := by decide +kernel
+def choice_check_row_7 : choice1 7 (rawStart 7)=true := by decide +kernel
 
 end A344719Local
 
@@ -1147,35 +1147,35 @@ namespace A344719Local
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_8 : choice1 8 (rawStart 8)=true := by decide +kernel
+def choice_check_row_8 : choice1 8 (rawStart 8)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_9 : choice1 9 (rawStart 9)=true := by decide +kernel
+def choice_check_row_9 : choice1 9 (rawStart 9)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_10 : choice1 10 (rawStart 10)=true := by decide +kernel
+def choice_check_row_10 : choice1 10 (rawStart 10)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_11 : choice1 11 (rawStart 11)=true := by decide +kernel
+def choice_check_row_11 : choice1 11 (rawStart 11)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_12 : choice1 12 (rawStart 12)=true := by decide +kernel
+def choice_check_row_12 : choice1 12 (rawStart 12)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_13 : choice1 13 (rawStart 13)=true := by decide +kernel
+def choice_check_row_13 : choice1 13 (rawStart 13)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_14 : choice1 14 (rawStart 14)=true := by decide +kernel
+def choice_check_row_14 : choice1 14 (rawStart 14)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_15 : choice1 15 (rawStart 15)=true := by decide +kernel
+def choice_check_row_15 : choice1 15 (rawStart 15)=true := by decide +kernel
 
 end A344719Local
 
@@ -1189,35 +1189,35 @@ namespace A344719Local
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_16 : choice1 16 (rawStart 16)=true := by decide +kernel
+def choice_check_row_16 : choice1 16 (rawStart 16)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_17 : choice1 17 (rawStart 17)=true := by decide +kernel
+def choice_check_row_17 : choice1 17 (rawStart 17)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_18 : choice1 18 (rawStart 18)=true := by decide +kernel
+def choice_check_row_18 : choice1 18 (rawStart 18)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_19 : choice1 19 (rawStart 19)=true := by decide +kernel
+def choice_check_row_19 : choice1 19 (rawStart 19)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_20 : choice1 20 (rawStart 20)=true := by decide +kernel
+def choice_check_row_20 : choice1 20 (rawStart 20)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_21 : choice1 21 (rawStart 21)=true := by decide +kernel
+def choice_check_row_21 : choice1 21 (rawStart 21)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_22 : choice1 22 (rawStart 22)=true := by decide +kernel
+def choice_check_row_22 : choice1 22 (rawStart 22)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_23 : choice1 23 (rawStart 23)=true := by decide +kernel
+def choice_check_row_23 : choice1 23 (rawStart 23)=true := by decide +kernel
 
 end A344719Local
 
@@ -1231,35 +1231,35 @@ namespace A344719Local
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_24 : choice1 24 (rawStart 24)=true := by decide +kernel
+def choice_check_row_24 : choice1 24 (rawStart 24)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_25 : choice1 25 (rawStart 25)=true := by decide +kernel
+def choice_check_row_25 : choice1 25 (rawStart 25)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_26 : choice1 26 (rawStart 26)=true := by decide +kernel
+def choice_check_row_26 : choice1 26 (rawStart 26)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_27 : choice1 27 (rawStart 27)=true := by decide +kernel
+def choice_check_row_27 : choice1 27 (rawStart 27)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_28 : choice1 28 (rawStart 28)=true := by decide +kernel
+def choice_check_row_28 : choice1 28 (rawStart 28)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_29 : choice1 29 (rawStart 29)=true := by decide +kernel
+def choice_check_row_29 : choice1 29 (rawStart 29)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_30 : choice1 30 (rawStart 30)=true := by decide +kernel
+def choice_check_row_30 : choice1 30 (rawStart 30)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_31 : choice1 31 (rawStart 31)=true := by decide +kernel
+def choice_check_row_31 : choice1 31 (rawStart 31)=true := by decide +kernel
 
 end A344719Local
 
@@ -1273,35 +1273,35 @@ namespace A344719Local
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_32 : choice1 32 (rawStart 32)=true := by decide +kernel
+def choice_check_row_32 : choice1 32 (rawStart 32)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_33 : choice1 33 (rawStart 33)=true := by decide +kernel
+def choice_check_row_33 : choice1 33 (rawStart 33)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_34 : choice1 34 (rawStart 34)=true := by decide +kernel
+def choice_check_row_34 : choice1 34 (rawStart 34)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_35 : choice1 35 (rawStart 35)=true := by decide +kernel
+def choice_check_row_35 : choice1 35 (rawStart 35)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_36 : choice1 36 (rawStart 36)=true := by decide +kernel
+def choice_check_row_36 : choice1 36 (rawStart 36)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_37 : choice1 37 (rawStart 37)=true := by decide +kernel
+def choice_check_row_37 : choice1 37 (rawStart 37)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_38 : choice1 38 (rawStart 38)=true := by decide +kernel
+def choice_check_row_38 : choice1 38 (rawStart 38)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_39 : choice1 39 (rawStart 39)=true := by decide +kernel
+def choice_check_row_39 : choice1 39 (rawStart 39)=true := by decide +kernel
 
 end A344719Local
 
@@ -1315,35 +1315,35 @@ namespace A344719Local
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_40 : choice1 40 (rawStart 40)=true := by decide +kernel
+def choice_check_row_40 : choice1 40 (rawStart 40)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_41 : choice1 41 (rawStart 41)=true := by decide +kernel
+def choice_check_row_41 : choice1 41 (rawStart 41)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_42 : choice1 42 (rawStart 42)=true := by decide +kernel
+def choice_check_row_42 : choice1 42 (rawStart 42)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_43 : choice1 43 (rawStart 43)=true := by decide +kernel
+def choice_check_row_43 : choice1 43 (rawStart 43)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_44 : choice1 44 (rawStart 44)=true := by decide +kernel
+def choice_check_row_44 : choice1 44 (rawStart 44)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_45 : choice1 45 (rawStart 45)=true := by decide +kernel
+def choice_check_row_45 : choice1 45 (rawStart 45)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_46 : choice1 46 (rawStart 46)=true := by decide +kernel
+def choice_check_row_46 : choice1 46 (rawStart 46)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_47 : choice1 47 (rawStart 47)=true := by decide +kernel
+def choice_check_row_47 : choice1 47 (rawStart 47)=true := by decide +kernel
 
 end A344719Local
 
@@ -1357,35 +1357,35 @@ namespace A344719Local
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_48 : choice1 48 (rawStart 48)=true := by decide +kernel
+def choice_check_row_48 : choice1 48 (rawStart 48)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_49 : choice1 49 (rawStart 49)=true := by decide +kernel
+def choice_check_row_49 : choice1 49 (rawStart 49)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_50 : choice1 50 (rawStart 50)=true := by decide +kernel
+def choice_check_row_50 : choice1 50 (rawStart 50)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_51 : choice1 51 (rawStart 51)=true := by decide +kernel
+def choice_check_row_51 : choice1 51 (rawStart 51)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_52 : choice1 52 (rawStart 52)=true := by decide +kernel
+def choice_check_row_52 : choice1 52 (rawStart 52)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_53 : choice1 53 (rawStart 53)=true := by decide +kernel
+def choice_check_row_53 : choice1 53 (rawStart 53)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_54 : choice1 54 (rawStart 54)=true := by decide +kernel
+def choice_check_row_54 : choice1 54 (rawStart 54)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_55 : choice1 55 (rawStart 55)=true := by decide +kernel
+def choice_check_row_55 : choice1 55 (rawStart 55)=true := by decide +kernel
 
 end A344719Local
 
@@ -1399,35 +1399,35 @@ namespace A344719Local
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_56 : choice1 56 (rawStart 56)=true := by decide +kernel
+def choice_check_row_56 : choice1 56 (rawStart 56)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_57 : choice1 57 (rawStart 57)=true := by decide +kernel
+def choice_check_row_57 : choice1 57 (rawStart 57)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_58 : choice1 58 (rawStart 58)=true := by decide +kernel
+def choice_check_row_58 : choice1 58 (rawStart 58)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_59 : choice1 59 (rawStart 59)=true := by decide +kernel
+def choice_check_row_59 : choice1 59 (rawStart 59)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_60 : choice1 60 (rawStart 60)=true := by decide +kernel
+def choice_check_row_60 : choice1 60 (rawStart 60)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_61 : choice1 61 (rawStart 61)=true := by decide +kernel
+def choice_check_row_61 : choice1 61 (rawStart 61)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_62 : choice1 62 (rawStart 62)=true := by decide +kernel
+def choice_check_row_62 : choice1 62 (rawStart 62)=true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma choice_check_row_63 : choice1 63 (rawStart 63)=true := by decide +kernel
+def choice_check_row_63 : choice1 63 (rawStart 63)=true := by decide +kernel
 
 end A344719Local
 
@@ -3689,7 +3689,7 @@ lemma lowerBound_zero (width : ℕ) : lowerBound width 0 = 0 := by
   simp [lowerBound, parts, partBound]
 
 set_option maxRecDepth 100000 in
-lemma parts_valid_data : ∀ w h : Fin 12,
+def parts_valid_data : ∀ w h : Fin 12,
     (parts w h).sum = (h : ℕ) ∧ ∀ x ∈ parts w h, 1≤x ∧ x≤5 := by
   decide +kernel
 
@@ -3960,7 +3960,7 @@ def fastBound (width height : ℕ) : ℕ :=
   else lowerBound width height
 
 set_option maxRecDepth 100000 in
-lemma fastBound_eq_data : ∀ w h : Fin 12, fastBound w h = lowerBound w h := by decide +kernel
+def fastBound_eq_data : ∀ w h : Fin 12, fastBound w h = lowerBound w h := by decide +kernel
 
 lemma fastBound_eq (w h : ℕ) : fastBound w h = lowerBound w h := by
   by_cases hw : w≤11
@@ -4300,7 +4300,7 @@ def expected (n : ℕ) : ℕ := (#[0, 1, 2, 5, 8, 11, 17, 21, 28, 35, 42, 51] : 
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_1_0_2 : budgetChunk 1 1 0 0 2 = false := by
+def chunk_1_0_2 : budgetChunk 1 1 0 0 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -4311,7 +4311,7 @@ lemma search_negative_1 : budgetSearch 1 1 0 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_2_0_4 : budgetChunk 2 2 1 0 4 = false := by
+def chunk_2_0_4 : budgetChunk 2 2 1 0 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -4322,7 +4322,7 @@ lemma search_negative_2 : budgetSearch 2 2 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_3_0_8 : budgetChunk 3 3 4 0 8 = false := by
+def chunk_3_0_8 : budgetChunk 3 3 4 0 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -4333,7 +4333,7 @@ lemma search_negative_3 : budgetSearch 3 3 4 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_4_0_16 : budgetChunk 4 4 7 0 16 = false := by
+def chunk_4_0_16 : budgetChunk 4 4 7 0 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -4344,7 +4344,7 @@ lemma search_negative_4 : budgetSearch 4 4 7 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_5_0_32 : budgetChunk 5 5 10 0 32 = false := by
+def chunk_5_0_32 : budgetChunk 5 5 10 0 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -4355,7 +4355,7 @@ lemma search_negative_5 : budgetSearch 5 5 10 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_6_0_64 : budgetChunk 6 6 16 0 64 = false := by
+def chunk_6_0_64 : budgetChunk 6 6 16 0 64 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -4366,7 +4366,7 @@ lemma search_negative_6 : budgetSearch 6 6 16 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_7_0_128 : budgetChunk 7 7 20 0 128 = false := by
+def chunk_7_0_128 : budgetChunk 7 7 20 0 128 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -4377,22 +4377,22 @@ lemma search_negative_7 : budgetSearch 7 7 20 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_8_0_64 : budgetChunk 8 8 27 0 64 = false := by
+def chunk_8_0_64 : budgetChunk 8 8 27 0 64 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_8_64_64 : budgetChunk 8 8 27 64 64 = false := by
+def chunk_8_64_64 : budgetChunk 8 8 27 64 64 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_8_128_64 : budgetChunk 8 8 27 128 64 = false := by
+def chunk_8_128_64 : budgetChunk 8 8 27 128 64 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_8_192_64 : budgetChunk 8 8 27 192 64 = false := by
+def chunk_8_192_64 : budgetChunk 8 8 27 192 64 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -4403,27 +4403,27 @@ lemma search_negative_8 : budgetSearch 8 8 27 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_0_128 : budgetChunk 9 9 34 0 128 = false := by
+def chunk_9_0_128 : budgetChunk 9 9 34 0 128 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_128_32 : budgetChunk 9 9 34 128 32 = false := by
+def chunk_9_128_32 : budgetChunk 9 9 34 128 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_160_4 : budgetChunk 9 9 34 160 4 = false := by
+def chunk_9_160_4 : budgetChunk 9 9 34 160 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_164_1 : budgetChunk 9 9 34 164 1 = false := by
+def chunk_9_164_1 : budgetChunk 9 9 34 164 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_9_8_0_165_34 : budgetDfs 9 8 0 165 34 = false := by
+def state_9_8_0_165_34 : budgetDfs 9 8 0 165 34 = false := by
   apply (@budgetDfs_false_of_children 9 7 0 165 34)
   intro down hd
   have he : maskChoices (zeroMask 0 165) (oneMask 0 165) 9
@@ -4454,17 +4454,17 @@ lemma chunk_9_165_1 : budgetChunk 9 9 34 165 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_166_2 : budgetChunk 9 9 34 166 2 = false := by
+def chunk_9_166_2 : budgetChunk 9 9 34 166 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_168_1 : budgetChunk 9 9 34 168 1 = false := by
+def chunk_9_168_1 : budgetChunk 9 9 34 168 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_9_8_0_169_34 : budgetDfs 9 8 0 169 34 = false := by
+def state_9_8_0_169_34 : budgetDfs 9 8 0 169 34 = false := by
   apply (@budgetDfs_false_of_children 9 7 0 169 34)
   intro down hd
   have he : maskChoices (zeroMask 0 169) (oneMask 0 169) 9
@@ -4495,7 +4495,7 @@ lemma chunk_9_169_1 : budgetChunk 9 9 34 169 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_9_8_0_170_34 : budgetDfs 9 8 0 170 34 = false := by
+def state_9_8_0_170_34 : budgetDfs 9 8 0 170 34 = false := by
   apply (@budgetDfs_false_of_children 9 7 0 170 34)
   intro down hd
   have he : maskChoices (zeroMask 0 170) (oneMask 0 170) 9
@@ -4527,52 +4527,52 @@ lemma chunk_9_170_1 : budgetChunk 9 9 34 170 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_171_1 : budgetChunk 9 9 34 171 1 = false := by
+def chunk_9_171_1 : budgetChunk 9 9 34 171 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_172_2 : budgetChunk 9 9 34 172 2 = false := by
+def chunk_9_172_2 : budgetChunk 9 9 34 172 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_174_2 : budgetChunk 9 9 34 174 2 = false := by
+def chunk_9_174_2 : budgetChunk 9 9 34 174 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_176_4 : budgetChunk 9 9 34 176 4 = false := by
+def chunk_9_176_4 : budgetChunk 9 9 34 176 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_180_2 : budgetChunk 9 9 34 180 2 = false := by
+def chunk_9_180_2 : budgetChunk 9 9 34 180 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_182_2 : budgetChunk 9 9 34 182 2 = false := by
+def chunk_9_182_2 : budgetChunk 9 9 34 182 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_184_4 : budgetChunk 9 9 34 184 4 = false := by
+def chunk_9_184_4 : budgetChunk 9 9 34 184 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_188_4 : budgetChunk 9 9 34 188 4 = false := by
+def chunk_9_188_4 : budgetChunk 9 9 34 188 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_192_8 : budgetChunk 9 9 34 192 8 = false := by
+def chunk_9_192_8 : budgetChunk 9 9 34 192 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_200_4 : budgetChunk 9 9 34 200 4 = false := by
+def chunk_9_200_4 : budgetChunk 9 9 34 200 4 = false := by
   decide +kernel
 
 end A344719Small
@@ -4587,72 +4587,72 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_204_4 : budgetChunk 9 9 34 204 4 = false := by
+def chunk_9_204_4 : budgetChunk 9 9 34 204 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_208_4 : budgetChunk 9 9 34 208 4 = false := by
+def chunk_9_208_4 : budgetChunk 9 9 34 208 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_212_4 : budgetChunk 9 9 34 212 4 = false := by
+def chunk_9_212_4 : budgetChunk 9 9 34 212 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_216_4 : budgetChunk 9 9 34 216 4 = false := by
+def chunk_9_216_4 : budgetChunk 9 9 34 216 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_220_4 : budgetChunk 9 9 34 220 4 = false := by
+def chunk_9_220_4 : budgetChunk 9 9 34 220 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_224_8 : budgetChunk 9 9 34 224 8 = false := by
+def chunk_9_224_8 : budgetChunk 9 9 34 224 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_232_4 : budgetChunk 9 9 34 232 4 = false := by
+def chunk_9_232_4 : budgetChunk 9 9 34 232 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_236_4 : budgetChunk 9 9 34 236 4 = false := by
+def chunk_9_236_4 : budgetChunk 9 9 34 236 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_240_8 : budgetChunk 9 9 34 240 8 = false := by
+def chunk_9_240_8 : budgetChunk 9 9 34 240 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_248_8 : budgetChunk 9 9 34 248 8 = false := by
+def chunk_9_248_8 : budgetChunk 9 9 34 248 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_256_32 : budgetChunk 9 9 34 256 32 = false := by
+def chunk_9_256_32 : budgetChunk 9 9 34 256 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_288_8 : budgetChunk 9 9 34 288 8 = false := by
+def chunk_9_288_8 : budgetChunk 9 9 34 288 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_296_2 : budgetChunk 9 9 34 296 2 = false := by
+def chunk_9_296_2 : budgetChunk 9 9 34 296 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_9_8_0_298_34 : budgetDfs 9 8 0 298 34 = false := by
+def state_9_8_0_298_34 : budgetDfs 9 8 0 298 34 = false := by
   apply (@budgetDfs_false_of_children 9 7 0 298 34)
   intro down hd
   have he : maskChoices (zeroMask 0 298) (oneMask 0 298) 9
@@ -4683,47 +4683,47 @@ lemma chunk_9_298_1 : budgetChunk 9 9 34 298 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_299_1 : budgetChunk 9 9 34 299 1 = false := by
+def chunk_9_299_1 : budgetChunk 9 9 34 299 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_300_2 : budgetChunk 9 9 34 300 2 = false := by
+def chunk_9_300_2 : budgetChunk 9 9 34 300 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_302_2 : budgetChunk 9 9 34 302 2 = false := by
+def chunk_9_302_2 : budgetChunk 9 9 34 302 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_304_8 : budgetChunk 9 9 34 304 8 = false := by
+def chunk_9_304_8 : budgetChunk 9 9 34 304 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_312_4 : budgetChunk 9 9 34 312 4 = false := by
+def chunk_9_312_4 : budgetChunk 9 9 34 312 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_316_4 : budgetChunk 9 9 34 316 4 = false := by
+def chunk_9_316_4 : budgetChunk 9 9 34 316 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_320_8 : budgetChunk 9 9 34 320 8 = false := by
+def chunk_9_320_8 : budgetChunk 9 9 34 320 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_328_2 : budgetChunk 9 9 34 328 2 = false := by
+def chunk_9_328_2 : budgetChunk 9 9 34 328 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_9_8_0_330_34 : budgetDfs 9 8 0 330 34 = false := by
+def state_9_8_0_330_34 : budgetDfs 9 8 0 330 34 = false := by
   apply (@budgetDfs_false_of_children 9 7 0 330 34)
   intro down hd
   have he : maskChoices (zeroMask 0 330) (oneMask 0 330) 9
@@ -4754,22 +4754,22 @@ lemma chunk_9_330_1 : budgetChunk 9 9 34 330 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_331_1 : budgetChunk 9 9 34 331 1 = false := by
+def chunk_9_331_1 : budgetChunk 9 9 34 331 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_332_2 : budgetChunk 9 9 34 332 2 = false := by
+def chunk_9_332_2 : budgetChunk 9 9 34 332 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_334_2 : budgetChunk 9 9 34 334 2 = false := by
+def chunk_9_334_2 : budgetChunk 9 9 34 334 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_336_4 : budgetChunk 9 9 34 336 4 = false := by
+def chunk_9_336_4 : budgetChunk 9 9 34 336 4 = false := by
   decide +kernel
 
 end A344719Small
@@ -4784,142 +4784,142 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_340_2 : budgetChunk 9 9 34 340 2 = false := by
+def chunk_9_340_2 : budgetChunk 9 9 34 340 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_342_2 : budgetChunk 9 9 34 342 2 = false := by
+def chunk_9_342_2 : budgetChunk 9 9 34 342 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_344_2 : budgetChunk 9 9 34 344 2 = false := by
+def chunk_9_344_2 : budgetChunk 9 9 34 344 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_346_2 : budgetChunk 9 9 34 346 2 = false := by
+def chunk_9_346_2 : budgetChunk 9 9 34 346 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_348_4 : budgetChunk 9 9 34 348 4 = false := by
+def chunk_9_348_4 : budgetChunk 9 9 34 348 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_352_8 : budgetChunk 9 9 34 352 8 = false := by
+def chunk_9_352_8 : budgetChunk 9 9 34 352 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_360_2 : budgetChunk 9 9 34 360 2 = false := by
+def chunk_9_360_2 : budgetChunk 9 9 34 360 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_362_1 : budgetChunk 9 9 34 362 1 = false := by
+def chunk_9_362_1 : budgetChunk 9 9 34 362 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_363_1 : budgetChunk 9 9 34 363 1 = false := by
+def chunk_9_363_1 : budgetChunk 9 9 34 363 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_364_4 : budgetChunk 9 9 34 364 4 = false := by
+def chunk_9_364_4 : budgetChunk 9 9 34 364 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_368_8 : budgetChunk 9 9 34 368 8 = false := by
+def chunk_9_368_8 : budgetChunk 9 9 34 368 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_376_8 : budgetChunk 9 9 34 376 8 = false := by
+def chunk_9_376_8 : budgetChunk 9 9 34 376 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_384_16 : budgetChunk 9 9 34 384 16 = false := by
+def chunk_9_384_16 : budgetChunk 9 9 34 384 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_400_4 : budgetChunk 9 9 34 400 4 = false := by
+def chunk_9_400_4 : budgetChunk 9 9 34 400 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_404_4 : budgetChunk 9 9 34 404 4 = false := by
+def chunk_9_404_4 : budgetChunk 9 9 34 404 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_408_8 : budgetChunk 9 9 34 408 8 = false := by
+def chunk_9_408_8 : budgetChunk 9 9 34 408 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_416_8 : budgetChunk 9 9 34 416 8 = false := by
+def chunk_9_416_8 : budgetChunk 9 9 34 416 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_424_2 : budgetChunk 9 9 34 424 2 = false := by
+def chunk_9_424_2 : budgetChunk 9 9 34 424 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_426_2 : budgetChunk 9 9 34 426 2 = false := by
+def chunk_9_426_2 : budgetChunk 9 9 34 426 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_428_4 : budgetChunk 9 9 34 428 4 = false := by
+def chunk_9_428_4 : budgetChunk 9 9 34 428 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_432_8 : budgetChunk 9 9 34 432 8 = false := by
+def chunk_9_432_8 : budgetChunk 9 9 34 432 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_440_8 : budgetChunk 9 9 34 440 8 = false := by
+def chunk_9_440_8 : budgetChunk 9 9 34 440 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_448_16 : budgetChunk 9 9 34 448 16 = false := by
+def chunk_9_448_16 : budgetChunk 9 9 34 448 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_464_8 : budgetChunk 9 9 34 464 8 = false := by
+def chunk_9_464_8 : budgetChunk 9 9 34 464 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_472_8 : budgetChunk 9 9 34 472 8 = false := by
+def chunk_9_472_8 : budgetChunk 9 9 34 472 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_480_8 : budgetChunk 9 9 34 480 8 = false := by
+def chunk_9_480_8 : budgetChunk 9 9 34 480 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_488_8 : budgetChunk 9 9 34 488 8 = false := by
+def chunk_9_488_8 : budgetChunk 9 9 34 488 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_9_496_16 : budgetChunk 9 9 34 496 16 = false := by
+def chunk_9_496_16 : budgetChunk 9 9 34 496 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -4930,12 +4930,12 @@ lemma search_negative_9 : budgetSearch 9 9 34 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_0_128 : budgetChunk 10 10 41 0 128 = false := by
+def chunk_10_0_128 : budgetChunk 10 10 41 0 128 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_128_128 : budgetChunk 10 10 41 128 128 = false := by
+def chunk_10_128_128 : budgetChunk 10 10 41 128 128 = false := by
   decide +kernel
 
 end A344719Small
@@ -4950,167 +4950,167 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_256_64 : budgetChunk 10 10 41 256 64 = false := by
+def chunk_10_256_64 : budgetChunk 10 10 41 256 64 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_320_8 : budgetChunk 10 10 41 320 8 = false := by
+def chunk_10_320_8 : budgetChunk 10 10 41 320 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_328_4 : budgetChunk 10 10 41 328 4 = false := by
+def chunk_10_328_4 : budgetChunk 10 10 41 328 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_332_4 : budgetChunk 10 10 41 332 4 = false := by
+def chunk_10_332_4 : budgetChunk 10 10 41 332 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_336_4 : budgetChunk 10 10 41 336 4 = false := by
+def chunk_10_336_4 : budgetChunk 10 10 41 336 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_340_4 : budgetChunk 10 10 41 340 4 = false := by
+def chunk_10_340_4 : budgetChunk 10 10 41 340 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_344_8 : budgetChunk 10 10 41 344 8 = false := by
+def chunk_10_344_8 : budgetChunk 10 10 41 344 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_352_8 : budgetChunk 10 10 41 352 8 = false := by
+def chunk_10_352_8 : budgetChunk 10 10 41 352 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_360_4 : budgetChunk 10 10 41 360 4 = false := by
+def chunk_10_360_4 : budgetChunk 10 10 41 360 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_364_4 : budgetChunk 10 10 41 364 4 = false := by
+def chunk_10_364_4 : budgetChunk 10 10 41 364 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_368_16 : budgetChunk 10 10 41 368 16 = false := by
+def chunk_10_368_16 : budgetChunk 10 10 41 368 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_384_32 : budgetChunk 10 10 41 384 32 = false := by
+def chunk_10_384_32 : budgetChunk 10 10 41 384 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_416_16 : budgetChunk 10 10 41 416 16 = false := by
+def chunk_10_416_16 : budgetChunk 10 10 41 416 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_432_16 : budgetChunk 10 10 41 432 16 = false := by
+def chunk_10_432_16 : budgetChunk 10 10 41 432 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_448_32 : budgetChunk 10 10 41 448 32 = false := by
+def chunk_10_448_32 : budgetChunk 10 10 41 448 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_480_32 : budgetChunk 10 10 41 480 32 = false := by
+def chunk_10_480_32 : budgetChunk 10 10 41 480 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_512_64 : budgetChunk 10 10 41 512 64 = false := by
+def chunk_10_512_64 : budgetChunk 10 10 41 512 64 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_576_16 : budgetChunk 10 10 41 576 16 = false := by
+def chunk_10_576_16 : budgetChunk 10 10 41 576 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_592_8 : budgetChunk 10 10 41 592 8 = false := by
+def chunk_10_592_8 : budgetChunk 10 10 41 592 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_600_8 : budgetChunk 10 10 41 600 8 = false := by
+def chunk_10_600_8 : budgetChunk 10 10 41 600 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_608_32 : budgetChunk 10 10 41 608 32 = false := by
+def chunk_10_608_32 : budgetChunk 10 10 41 608 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_640_32 : budgetChunk 10 10 41 640 32 = false := by
+def chunk_10_640_32 : budgetChunk 10 10 41 640 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_672_8 : budgetChunk 10 10 41 672 8 = false := by
+def chunk_10_672_8 : budgetChunk 10 10 41 672 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_680_4 : budgetChunk 10 10 41 680 4 = false := by
+def chunk_10_680_4 : budgetChunk 10 10 41 680 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_684_4 : budgetChunk 10 10 41 684 4 = false := by
+def chunk_10_684_4 : budgetChunk 10 10 41 684 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_688_16 : budgetChunk 10 10 41 688 16 = false := by
+def chunk_10_688_16 : budgetChunk 10 10 41 688 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_704_16 : budgetChunk 10 10 41 704 16 = false := by
+def chunk_10_704_16 : budgetChunk 10 10 41 704 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_720_16 : budgetChunk 10 10 41 720 16 = false := by
+def chunk_10_720_16 : budgetChunk 10 10 41 720 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_736_32 : budgetChunk 10 10 41 736 32 = false := by
+def chunk_10_736_32 : budgetChunk 10 10 41 736 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_768_32 : budgetChunk 10 10 41 768 32 = false := by
+def chunk_10_768_32 : budgetChunk 10 10 41 768 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_800_32 : budgetChunk 10 10 41 800 32 = false := by
+def chunk_10_800_32 : budgetChunk 10 10 41 800 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_832_16 : budgetChunk 10 10 41 832 16 = false := by
+def chunk_10_832_16 : budgetChunk 10 10 41 832 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_848_16 : budgetChunk 10 10 41 848 16 = false := by
+def chunk_10_848_16 : budgetChunk 10 10 41 848 16 = false := by
   decide +kernel
 
 end A344719Small
@@ -5125,12 +5125,12 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_864_32 : budgetChunk 10 10 41 864 32 = false := by
+def chunk_10_864_32 : budgetChunk 10 10 41 864 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_10_896_128 : budgetChunk 10 10 41 896 128 = false := by
+def chunk_10_896_128 : budgetChunk 10 10 41 896 128 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -5141,77 +5141,77 @@ lemma search_negative_10 : budgetSearch 10 10 41 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_0_128 : budgetChunk 11 11 50 0 128 = false := by
+def chunk_11_0_128 : budgetChunk 11 11 50 0 128 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_128_128 : budgetChunk 11 11 50 128 128 = false := by
+def chunk_11_128_128 : budgetChunk 11 11 50 128 128 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_256_128 : budgetChunk 11 11 50 256 128 = false := by
+def chunk_11_256_128 : budgetChunk 11 11 50 256 128 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_384_128 : budgetChunk 11 11 50 384 128 = false := by
+def chunk_11_384_128 : budgetChunk 11 11 50 384 128 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_512_64 : budgetChunk 11 11 50 512 64 = false := by
+def chunk_11_512_64 : budgetChunk 11 11 50 512 64 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_576_16 : budgetChunk 11 11 50 576 16 = false := by
+def chunk_11_576_16 : budgetChunk 11 11 50 576 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_592_8 : budgetChunk 11 11 50 592 8 = false := by
+def chunk_11_592_8 : budgetChunk 11 11 50 592 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_600_4 : budgetChunk 11 11 50 600 4 = false := by
+def chunk_11_600_4 : budgetChunk 11 11 50 600 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_604_4 : budgetChunk 11 11 50 604 4 = false := by
+def chunk_11_604_4 : budgetChunk 11 11 50 604 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_608_16 : budgetChunk 11 11 50 608 16 = false := by
+def chunk_11_608_16 : budgetChunk 11 11 50 608 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_624_16 : budgetChunk 11 11 50 624 16 = false := by
+def chunk_11_624_16 : budgetChunk 11 11 50 624 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_640_16 : budgetChunk 11 11 50 640 16 = false := by
+def chunk_11_640_16 : budgetChunk 11 11 50 640 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_656_4 : budgetChunk 11 11 50 656 4 = false := by
+def chunk_11_656_4 : budgetChunk 11 11 50 656 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_660_1 : budgetChunk 11 11 50 660 1 = false := by
+def chunk_11_660_1 : budgetChunk 11 11 50 660 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_661_50 : budgetDfs 11 10 0 661 50 = false := by
+def state_11_10_0_661_50 : budgetDfs 11 10 0 661 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 661 50)
   intro down hd
   have he : maskChoices (zeroMask 0 661) (oneMask 0 661) 11
@@ -5258,7 +5258,7 @@ lemma chunk_11_661_1 : budgetChunk 11 11 50 661 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_662_50 : budgetDfs 11 10 0 662 50 = false := by
+def state_11_10_0_662_50 : budgetDfs 11 10 0 662 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 662 50)
   intro down hd
   have he : maskChoices (zeroMask 0 662) (oneMask 0 662) 11
@@ -5300,7 +5300,7 @@ lemma chunk_11_662_1 : budgetChunk 11 11 50 662 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_663_50 : budgetDfs 11 10 0 663 50 = false := by
+def state_11_10_0_663_50 : budgetDfs 11 10 0 663 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 663 50)
   intro down hd
   have he : maskChoices (zeroMask 0 663) (oneMask 0 663) 11
@@ -5358,12 +5358,12 @@ lemma chunk_11_663_1 : budgetChunk 11 11 50 663 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_664_2 : budgetChunk 11 11 50 664 2 = false := by
+def chunk_11_664_2 : budgetChunk 11 11 50 664 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_666_50 : budgetDfs 11 10 0 666 50 = false := by
+def state_11_10_0_666_50 : budgetDfs 11 10 0 666 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 666 50)
   intro down hd
   have he : maskChoices (zeroMask 0 666) (oneMask 0 666) 11
@@ -5415,27 +5415,27 @@ lemma chunk_11_666_1 : budgetChunk 11 11 50 666 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_667_1 : budgetChunk 11 11 50 667 1 = false := by
+def chunk_11_667_1 : budgetChunk 11 11 50 667 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_668_4 : budgetChunk 11 11 50 668 4 = false := by
+def chunk_11_668_4 : budgetChunk 11 11 50 668 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_672_4 : budgetChunk 11 11 50 672 4 = false := by
+def chunk_11_672_4 : budgetChunk 11 11 50 672 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_676_1 : budgetChunk 11 11 50 676 1 = false := by
+def chunk_11_676_1 : budgetChunk 11 11 50 676 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_677_50 : budgetDfs 11 10 0 677 50 = false := by
+def state_11_10_0_677_50 : budgetDfs 11 10 0 677 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 677 50)
   intro down hd
   have he : maskChoices (zeroMask 0 677) (oneMask 0 677) 11
@@ -5482,17 +5482,17 @@ lemma chunk_11_677_1 : budgetChunk 11 11 50 677 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_678_2 : budgetChunk 11 11 50 678 2 = false := by
+def chunk_11_678_2 : budgetChunk 11 11 50 678 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_680_1 : budgetChunk 11 11 50 680 1 = false := by
+def chunk_11_680_1 : budgetChunk 11 11 50 680 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_9_681_1190_45 : budgetDfs 11 9 681 1190 45 = false := by
+def state_11_9_681_1190_45 : budgetDfs 11 9 681 1190 45 = false := by
   apply (@budgetDfs_false_of_children 11 8 681 1190 45)
   intro down hd
   have he : maskChoices (zeroMask 681 1190) (oneMask 681 1190) 11
@@ -5529,7 +5529,7 @@ lemma state_11_9_681_1190_45 : budgetDfs 11 9 681 1190 45 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_681_50 : budgetDfs 11 10 0 681 50 = false := by
+def state_11_10_0_681_50 : budgetDfs 11 10 0 681 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 681 50)
   intro down hd
   have he : maskChoices (zeroMask 0 681) (oneMask 0 681) 11
@@ -5576,7 +5576,7 @@ lemma chunk_11_681_1 : budgetChunk 11 11 50 681 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_9_682_1193_45 : budgetDfs 11 9 682 1193 45 = false := by
+def state_11_9_682_1193_45 : budgetDfs 11 9 682 1193 45 = false := by
   apply (@budgetDfs_false_of_children 11 8 682 1193 45)
   intro down hd
   have he : maskChoices (zeroMask 682 1193) (oneMask 682 1193) 11
@@ -5623,7 +5623,7 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_682_50 : budgetDfs 11 10 0 682 50 = false := by
+def state_11_10_0_682_50 : budgetDfs 11 10 0 682 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 682 50)
   intro down hd
   have he : maskChoices (zeroMask 0 682) (oneMask 0 682) 11
@@ -5671,67 +5671,67 @@ lemma chunk_11_682_1 : budgetChunk 11 11 50 682 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_683_1 : budgetChunk 11 11 50 683 1 = false := by
+def chunk_11_683_1 : budgetChunk 11 11 50 683 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_684_2 : budgetChunk 11 11 50 684 2 = false := by
+def chunk_11_684_2 : budgetChunk 11 11 50 684 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_686_2 : budgetChunk 11 11 50 686 2 = false := by
+def chunk_11_686_2 : budgetChunk 11 11 50 686 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_688_4 : budgetChunk 11 11 50 688 4 = false := by
+def chunk_11_688_4 : budgetChunk 11 11 50 688 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_692_2 : budgetChunk 11 11 50 692 2 = false := by
+def chunk_11_692_2 : budgetChunk 11 11 50 692 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_694_2 : budgetChunk 11 11 50 694 2 = false := by
+def chunk_11_694_2 : budgetChunk 11 11 50 694 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_696_2 : budgetChunk 11 11 50 696 2 = false := by
+def chunk_11_696_2 : budgetChunk 11 11 50 696 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_698_1 : budgetChunk 11 11 50 698 1 = false := by
+def chunk_11_698_1 : budgetChunk 11 11 50 698 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_699_1 : budgetChunk 11 11 50 699 1 = false := by
+def chunk_11_699_1 : budgetChunk 11 11 50 699 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_700_4 : budgetChunk 11 11 50 700 4 = false := by
+def chunk_11_700_4 : budgetChunk 11 11 50 700 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_704_8 : budgetChunk 11 11 50 704 8 = false := by
+def chunk_11_704_8 : budgetChunk 11 11 50 704 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_712_2 : budgetChunk 11 11 50 712 2 = false := by
+def chunk_11_712_2 : budgetChunk 11 11 50 712 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_714_50 : budgetDfs 11 10 0 714 50 = false := by
+def state_11_10_0_714_50 : budgetDfs 11 10 0 714 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 714 50)
   intro down hd
   have he : maskChoices (zeroMask 0 714) (oneMask 0 714) 11
@@ -5783,27 +5783,27 @@ lemma chunk_11_714_1 : budgetChunk 11 11 50 714 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_715_1 : budgetChunk 11 11 50 715 1 = false := by
+def chunk_11_715_1 : budgetChunk 11 11 50 715 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_716_4 : budgetChunk 11 11 50 716 4 = false := by
+def chunk_11_716_4 : budgetChunk 11 11 50 716 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_720_2 : budgetChunk 11 11 50 720 2 = false := by
+def chunk_11_720_2 : budgetChunk 11 11 50 720 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_722_1 : budgetChunk 11 11 50 722 1 = false := by
+def chunk_11_722_1 : budgetChunk 11 11 50 722 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_9_723_1612_44 : budgetDfs 11 9 723 1612 44 = false := by
+def state_11_9_723_1612_44 : budgetDfs 11 9 723 1612 44 = false := by
   apply (@budgetDfs_false_of_children 11 8 723 1612 44)
   intro down hd
   have he : maskChoices (zeroMask 723 1612) (oneMask 723 1612) 11
@@ -5820,7 +5820,7 @@ lemma state_11_9_723_1612_44 : budgetDfs 11 9 723 1612 44 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_723_50 : budgetDfs 11 10 0 723 50 = false := by
+def state_11_10_0_723_50 : budgetDfs 11 10 0 723 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 723 50)
   intro down hd
   have he : maskChoices (zeroMask 0 723) (oneMask 0 723) 11
@@ -5878,12 +5878,12 @@ lemma chunk_11_723_1 : budgetChunk 11 11 50 723 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_724_1 : budgetChunk 11 11 50 724 1 = false := by
+def chunk_11_724_1 : budgetChunk 11 11 50 724 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_725_50 : budgetDfs 11 10 0 725 50 = false := by
+def state_11_10_0_725_50 : budgetDfs 11 10 0 725 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 725 50)
   intro down hd
   have he : maskChoices (zeroMask 0 725) (oneMask 0 725) 11
@@ -5962,22 +5962,22 @@ lemma chunk_11_725_1 : budgetChunk 11 11 50 725 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_726_1 : budgetChunk 11 11 50 726 1 = false := by
+def chunk_11_726_1 : budgetChunk 11 11 50 726 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_727_1 : budgetChunk 11 11 50 727 1 = false := by
+def chunk_11_727_1 : budgetChunk 11 11 50 727 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_728_2 : budgetChunk 11 11 50 728 2 = false := by
+def chunk_11_728_2 : budgetChunk 11 11 50 728 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_8_1609_292_39 : budgetDfs 11 8 1609 292 39 = false := by
+def state_11_8_1609_292_39 : budgetDfs 11 8 1609 292 39 = false := by
   apply (@budgetDfs_false_of_children 11 7 1609 292 39)
   intro down hd
   have he : maskChoices (zeroMask 1609 292) (oneMask 1609 292) 11
@@ -5992,7 +5992,7 @@ lemma state_11_8_1609_292_39 : budgetDfs 11 8 1609 292 39 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_9_730_1609_44 : budgetDfs 11 9 730 1609 44 = false := by
+def state_11_9_730_1609_44 : budgetDfs 11 9 730 1609 44 = false := by
   apply (@budgetDfs_false_of_children 11 8 730 1609 44)
   intro down hd
   have he : maskChoices (zeroMask 730 1609) (oneMask 730 1609) 11
@@ -6019,7 +6019,7 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_8_1171_292_39 : budgetDfs 11 8 1171 292 39 = false := by
+def state_11_8_1171_292_39 : budgetDfs 11 8 1171 292 39 = false := by
   apply (@budgetDfs_false_of_children 11 7 1171 292 39)
   intro down hd
   have he : maskChoices (zeroMask 1171 292) (oneMask 1171 292) 11
@@ -6034,7 +6034,7 @@ lemma state_11_8_1171_292_39 : budgetDfs 11 8 1171 292 39 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_9_730_1171_44 : budgetDfs 11 9 730 1171 44 = false := by
+def state_11_9_730_1171_44 : budgetDfs 11 9 730 1171 44 = false := by
   apply (@budgetDfs_false_of_children 11 8 730 1171 44)
   intro down hd
   have he : maskChoices (zeroMask 730 1171) (oneMask 730 1171) 11
@@ -6051,7 +6051,7 @@ lemma state_11_9_730_1171_44 : budgetDfs 11 9 730 1171 44 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_730_50 : budgetDfs 11 10 0 730 50 = false := by
+def state_11_10_0_730_50 : budgetDfs 11 10 0 730 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 730 50)
   intro down hd
   have he : maskChoices (zeroMask 0 730) (oneMask 0 730) 11
@@ -6124,22 +6124,22 @@ lemma chunk_11_730_1 : budgetChunk 11 11 50 730 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_731_1 : budgetChunk 11 11 50 731 1 = false := by
+def chunk_11_731_1 : budgetChunk 11 11 50 731 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_732_4 : budgetChunk 11 11 50 732 4 = false := by
+def chunk_11_732_4 : budgetChunk 11 11 50 732 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_736_8 : budgetChunk 11 11 50 736 8 = false := by
+def chunk_11_736_8 : budgetChunk 11 11 50 736 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_744_2 : budgetChunk 11 11 50 744 2 = false := by
+def chunk_11_744_2 : budgetChunk 11 11 50 744 2 = false := by
   decide +kernel
 
 end A344719Small
@@ -6154,82 +6154,82 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_746_1 : budgetChunk 11 11 50 746 1 = false := by
+def chunk_11_746_1 : budgetChunk 11 11 50 746 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_747_1 : budgetChunk 11 11 50 747 1 = false := by
+def chunk_11_747_1 : budgetChunk 11 11 50 747 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_748_4 : budgetChunk 11 11 50 748 4 = false := by
+def chunk_11_748_4 : budgetChunk 11 11 50 748 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_752_8 : budgetChunk 11 11 50 752 8 = false := by
+def chunk_11_752_8 : budgetChunk 11 11 50 752 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_760_4 : budgetChunk 11 11 50 760 4 = false := by
+def chunk_11_760_4 : budgetChunk 11 11 50 760 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_764_4 : budgetChunk 11 11 50 764 4 = false := by
+def chunk_11_764_4 : budgetChunk 11 11 50 764 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_768_32 : budgetChunk 11 11 50 768 32 = false := by
+def chunk_11_768_32 : budgetChunk 11 11 50 768 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_800_8 : budgetChunk 11 11 50 800 8 = false := by
+def chunk_11_800_8 : budgetChunk 11 11 50 800 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_808_2 : budgetChunk 11 11 50 808 2 = false := by
+def chunk_11_808_2 : budgetChunk 11 11 50 808 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_810_2 : budgetChunk 11 11 50 810 2 = false := by
+def chunk_11_810_2 : budgetChunk 11 11 50 810 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_812_4 : budgetChunk 11 11 50 812 4 = false := by
+def chunk_11_812_4 : budgetChunk 11 11 50 812 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_816_8 : budgetChunk 11 11 50 816 8 = false := by
+def chunk_11_816_8 : budgetChunk 11 11 50 816 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_824_8 : budgetChunk 11 11 50 824 8 = false := by
+def chunk_11_824_8 : budgetChunk 11 11 50 824 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_832_8 : budgetChunk 11 11 50 832 8 = false := by
+def chunk_11_832_8 : budgetChunk 11 11 50 832 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_840_2 : budgetChunk 11 11 50 840 2 = false := by
+def chunk_11_840_2 : budgetChunk 11 11 50 840 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_842_50 : budgetDfs 11 10 0 842 50 = false := by
+def state_11_10_0_842_50 : budgetDfs 11 10 0 842 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 842 50)
   intro down hd
   have he : maskChoices (zeroMask 0 842) (oneMask 0 842) 11
@@ -6271,77 +6271,77 @@ lemma chunk_11_842_1 : budgetChunk 11 11 50 842 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_843_1 : budgetChunk 11 11 50 843 1 = false := by
+def chunk_11_843_1 : budgetChunk 11 11 50 843 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_844_4 : budgetChunk 11 11 50 844 4 = false := by
+def chunk_11_844_4 : budgetChunk 11 11 50 844 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_848_4 : budgetChunk 11 11 50 848 4 = false := by
+def chunk_11_848_4 : budgetChunk 11 11 50 848 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_852_4 : budgetChunk 11 11 50 852 4 = false := by
+def chunk_11_852_4 : budgetChunk 11 11 50 852 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_856_2 : budgetChunk 11 11 50 856 2 = false := by
+def chunk_11_856_2 : budgetChunk 11 11 50 856 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_858_2 : budgetChunk 11 11 50 858 2 = false := by
+def chunk_11_858_2 : budgetChunk 11 11 50 858 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_860_4 : budgetChunk 11 11 50 860 4 = false := by
+def chunk_11_860_4 : budgetChunk 11 11 50 860 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_864_8 : budgetChunk 11 11 50 864 8 = false := by
+def chunk_11_864_8 : budgetChunk 11 11 50 864 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_872_2 : budgetChunk 11 11 50 872 2 = false := by
+def chunk_11_872_2 : budgetChunk 11 11 50 872 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_874_2 : budgetChunk 11 11 50 874 2 = false := by
+def chunk_11_874_2 : budgetChunk 11 11 50 874 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_876_4 : budgetChunk 11 11 50 876 4 = false := by
+def chunk_11_876_4 : budgetChunk 11 11 50 876 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_880_8 : budgetChunk 11 11 50 880 8 = false := by
+def chunk_11_880_8 : budgetChunk 11 11 50 880 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_888_8 : budgetChunk 11 11 50 888 8 = false := by
+def chunk_11_888_8 : budgetChunk 11 11 50 888 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_896_16 : budgetChunk 11 11 50 896 16 = false := by
+def chunk_11_896_16 : budgetChunk 11 11 50 896 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_912_8 : budgetChunk 11 11 50 912 8 = false := by
+def chunk_11_912_8 : budgetChunk 11 11 50 912 8 = false := by
   decide +kernel
 
 end A344719Small
@@ -6356,102 +6356,102 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_920_8 : budgetChunk 11 11 50 920 8 = false := by
+def chunk_11_920_8 : budgetChunk 11 11 50 920 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_928_8 : budgetChunk 11 11 50 928 8 = false := by
+def chunk_11_928_8 : budgetChunk 11 11 50 928 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_936_2 : budgetChunk 11 11 50 936 2 = false := by
+def chunk_11_936_2 : budgetChunk 11 11 50 936 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_938_2 : budgetChunk 11 11 50 938 2 = false := by
+def chunk_11_938_2 : budgetChunk 11 11 50 938 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_940_4 : budgetChunk 11 11 50 940 4 = false := by
+def chunk_11_940_4 : budgetChunk 11 11 50 940 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_944_8 : budgetChunk 11 11 50 944 8 = false := by
+def chunk_11_944_8 : budgetChunk 11 11 50 944 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_952_8 : budgetChunk 11 11 50 952 8 = false := by
+def chunk_11_952_8 : budgetChunk 11 11 50 952 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_960_16 : budgetChunk 11 11 50 960 16 = false := by
+def chunk_11_960_16 : budgetChunk 11 11 50 960 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_976_8 : budgetChunk 11 11 50 976 8 = false := by
+def chunk_11_976_8 : budgetChunk 11 11 50 976 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_984_4 : budgetChunk 11 11 50 984 4 = false := by
+def chunk_11_984_4 : budgetChunk 11 11 50 984 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_988_4 : budgetChunk 11 11 50 988 4 = false := by
+def chunk_11_988_4 : budgetChunk 11 11 50 988 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_992_8 : budgetChunk 11 11 50 992 8 = false := by
+def chunk_11_992_8 : budgetChunk 11 11 50 992 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1000_4 : budgetChunk 11 11 50 1000 4 = false := by
+def chunk_11_1000_4 : budgetChunk 11 11 50 1000 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1004_4 : budgetChunk 11 11 50 1004 4 = false := by
+def chunk_11_1004_4 : budgetChunk 11 11 50 1004 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1008_16 : budgetChunk 11 11 50 1008 16 = false := by
+def chunk_11_1008_16 : budgetChunk 11 11 50 1008 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1024_128 : budgetChunk 11 11 50 1024 128 = false := by
+def chunk_11_1024_128 : budgetChunk 11 11 50 1024 128 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1152_32 : budgetChunk 11 11 50 1152 32 = false := by
+def chunk_11_1152_32 : budgetChunk 11 11 50 1152 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1184_4 : budgetChunk 11 11 50 1184 4 = false := by
+def chunk_11_1184_4 : budgetChunk 11 11 50 1184 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1188_1 : budgetChunk 11 11 50 1188 1 = false := by
+def chunk_11_1188_1 : budgetChunk 11 11 50 1188 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_1189_50 : budgetDfs 11 10 0 1189 50 = false := by
+def state_11_10_0_1189_50 : budgetDfs 11 10 0 1189 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 1189 50)
   intro down hd
   have he : maskChoices (zeroMask 0 1189) (oneMask 0 1189) 11
@@ -6493,17 +6493,17 @@ lemma chunk_11_1189_1 : budgetChunk 11 11 50 1189 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1190_2 : budgetChunk 11 11 50 1190 2 = false := by
+def chunk_11_1190_2 : budgetChunk 11 11 50 1190 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1192_1 : budgetChunk 11 11 50 1192 1 = false := by
+def chunk_11_1192_1 : budgetChunk 11 11 50 1192 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_1193_50 : budgetDfs 11 10 0 1193 50 = false := by
+def state_11_10_0_1193_50 : budgetDfs 11 10 0 1193 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 1193 50)
   intro down hd
   have he : maskChoices (zeroMask 0 1193) (oneMask 0 1193) 11
@@ -6555,7 +6555,7 @@ lemma chunk_11_1193_1 : budgetChunk 11 11 50 1193 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_9_1194_809_45 : budgetDfs 11 9 1194 809 45 = false := by
+def state_11_9_1194_809_45 : budgetDfs 11 9 1194 809 45 = false := by
   apply (@budgetDfs_false_of_children 11 8 1194 809 45)
   intro down hd
   have he : maskChoices (zeroMask 1194 809) (oneMask 1194 809) 11
@@ -6592,7 +6592,7 @@ lemma state_11_9_1194_809_45 : budgetDfs 11 9 1194 809 45 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_1194_50 : budgetDfs 11 10 0 1194 50 = false := by
+def state_11_10_0_1194_50 : budgetDfs 11 10 0 1194 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 1194 50)
   intro down hd
   have he : maskChoices (zeroMask 0 1194) (oneMask 0 1194) 11
@@ -6639,82 +6639,82 @@ lemma chunk_11_1194_1 : budgetChunk 11 11 50 1194 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1195_1 : budgetChunk 11 11 50 1195 1 = false := by
+def chunk_11_1195_1 : budgetChunk 11 11 50 1195 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1196_2 : budgetChunk 11 11 50 1196 2 = false := by
+def chunk_11_1196_2 : budgetChunk 11 11 50 1196 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1198_2 : budgetChunk 11 11 50 1198 2 = false := by
+def chunk_11_1198_2 : budgetChunk 11 11 50 1198 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1200_4 : budgetChunk 11 11 50 1200 4 = false := by
+def chunk_11_1200_4 : budgetChunk 11 11 50 1200 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1204_2 : budgetChunk 11 11 50 1204 2 = false := by
+def chunk_11_1204_2 : budgetChunk 11 11 50 1204 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1206_1 : budgetChunk 11 11 50 1206 1 = false := by
+def chunk_11_1206_1 : budgetChunk 11 11 50 1206 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1207_1 : budgetChunk 11 11 50 1207 1 = false := by
+def chunk_11_1207_1 : budgetChunk 11 11 50 1207 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1208_2 : budgetChunk 11 11 50 1208 2 = false := by
+def chunk_11_1208_2 : budgetChunk 11 11 50 1208 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1210_2 : budgetChunk 11 11 50 1210 2 = false := by
+def chunk_11_1210_2 : budgetChunk 11 11 50 1210 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1212_4 : budgetChunk 11 11 50 1212 4 = false := by
+def chunk_11_1212_4 : budgetChunk 11 11 50 1212 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1216_8 : budgetChunk 11 11 50 1216 8 = false := by
+def chunk_11_1216_8 : budgetChunk 11 11 50 1216 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1224_2 : budgetChunk 11 11 50 1224 2 = false := by
+def chunk_11_1224_2 : budgetChunk 11 11 50 1224 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1226_1 : budgetChunk 11 11 50 1226 1 = false := by
+def chunk_11_1226_1 : budgetChunk 11 11 50 1226 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1227_1 : budgetChunk 11 11 50 1227 1 = false := by
+def chunk_11_1227_1 : budgetChunk 11 11 50 1227 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1228_4 : budgetChunk 11 11 50 1228 4 = false := by
+def chunk_11_1228_4 : budgetChunk 11 11 50 1228 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1232_8 : budgetChunk 11 11 50 1232 8 = false := by
+def chunk_11_1232_8 : budgetChunk 11 11 50 1232 8 = false := by
   decide +kernel
 
 end A344719Small
@@ -6729,57 +6729,57 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1240_4 : budgetChunk 11 11 50 1240 4 = false := by
+def chunk_11_1240_4 : budgetChunk 11 11 50 1240 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1244_4 : budgetChunk 11 11 50 1244 4 = false := by
+def chunk_11_1244_4 : budgetChunk 11 11 50 1244 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1248_8 : budgetChunk 11 11 50 1248 8 = false := by
+def chunk_11_1248_8 : budgetChunk 11 11 50 1248 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1256_4 : budgetChunk 11 11 50 1256 4 = false := by
+def chunk_11_1256_4 : budgetChunk 11 11 50 1256 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1260_4 : budgetChunk 11 11 50 1260 4 = false := by
+def chunk_11_1260_4 : budgetChunk 11 11 50 1260 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1264_8 : budgetChunk 11 11 50 1264 8 = false := by
+def chunk_11_1264_8 : budgetChunk 11 11 50 1264 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1272_8 : budgetChunk 11 11 50 1272 8 = false := by
+def chunk_11_1272_8 : budgetChunk 11 11 50 1272 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1280_32 : budgetChunk 11 11 50 1280 32 = false := by
+def chunk_11_1280_32 : budgetChunk 11 11 50 1280 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1312_8 : budgetChunk 11 11 50 1312 8 = false := by
+def chunk_11_1312_8 : budgetChunk 11 11 50 1312 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1320_1 : budgetChunk 11 11 50 1320 1 = false := by
+def chunk_11_1320_1 : budgetChunk 11 11 50 1320 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_1321_50 : budgetDfs 11 10 0 1321 50 = false := by
+def state_11_10_0_1321_50 : budgetDfs 11 10 0 1321 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 1321 50)
   intro down hd
   have he : maskChoices (zeroMask 0 1321) (oneMask 0 1321) 11
@@ -6821,7 +6821,7 @@ lemma chunk_11_1321_1 : budgetChunk 11 11 50 1321 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_1322_50 : budgetDfs 11 10 0 1322 50 = false := by
+def state_11_10_0_1322_50 : budgetDfs 11 10 0 1322 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 1322 50)
   intro down hd
   have he : maskChoices (zeroMask 0 1322) (oneMask 0 1322) 11
@@ -6868,42 +6868,42 @@ lemma chunk_11_1322_1 : budgetChunk 11 11 50 1322 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1323_1 : budgetChunk 11 11 50 1323 1 = false := by
+def chunk_11_1323_1 : budgetChunk 11 11 50 1323 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1324_4 : budgetChunk 11 11 50 1324 4 = false := by
+def chunk_11_1324_4 : budgetChunk 11 11 50 1324 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1328_8 : budgetChunk 11 11 50 1328 8 = false := by
+def chunk_11_1328_8 : budgetChunk 11 11 50 1328 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1336_4 : budgetChunk 11 11 50 1336 4 = false := by
+def chunk_11_1336_4 : budgetChunk 11 11 50 1336 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1340_4 : budgetChunk 11 11 50 1340 4 = false := by
+def chunk_11_1340_4 : budgetChunk 11 11 50 1340 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1344_8 : budgetChunk 11 11 50 1344 8 = false := by
+def chunk_11_1344_8 : budgetChunk 11 11 50 1344 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1352_2 : budgetChunk 11 11 50 1352 2 = false := by
+def chunk_11_1352_2 : budgetChunk 11 11 50 1352 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_1354_50 : budgetDfs 11 10 0 1354 50 = false := by
+def state_11_10_0_1354_50 : budgetDfs 11 10 0 1354 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 1354 50)
   intro down hd
   have he : maskChoices (zeroMask 0 1354) (oneMask 0 1354) 11
@@ -6960,32 +6960,32 @@ lemma chunk_11_1354_1 : budgetChunk 11 11 50 1354 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1355_1 : budgetChunk 11 11 50 1355 1 = false := by
+def chunk_11_1355_1 : budgetChunk 11 11 50 1355 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1356_4 : budgetChunk 11 11 50 1356 4 = false := by
+def chunk_11_1356_4 : budgetChunk 11 11 50 1356 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1360_4 : budgetChunk 11 11 50 1360 4 = false := by
+def chunk_11_1360_4 : budgetChunk 11 11 50 1360 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1364_4 : budgetChunk 11 11 50 1364 4 = false := by
+def chunk_11_1364_4 : budgetChunk 11 11 50 1364 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1368_2 : budgetChunk 11 11 50 1368 2 = false := by
+def chunk_11_1368_2 : budgetChunk 11 11 50 1368 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_1370_50 : budgetDfs 11 10 0 1370 50 = false := by
+def state_11_10_0_1370_50 : budgetDfs 11 10 0 1370 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 1370 50)
   intro down hd
   have he : maskChoices (zeroMask 0 1370) (oneMask 0 1370) 11
@@ -7064,72 +7064,72 @@ lemma chunk_11_1370_1 : budgetChunk 11 11 50 1370 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1371_1 : budgetChunk 11 11 50 1371 1 = false := by
+def chunk_11_1371_1 : budgetChunk 11 11 50 1371 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1372_4 : budgetChunk 11 11 50 1372 4 = false := by
+def chunk_11_1372_4 : budgetChunk 11 11 50 1372 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1376_8 : budgetChunk 11 11 50 1376 8 = false := by
+def chunk_11_1376_8 : budgetChunk 11 11 50 1376 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1384_2 : budgetChunk 11 11 50 1384 2 = false := by
+def chunk_11_1384_2 : budgetChunk 11 11 50 1384 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1386_2 : budgetChunk 11 11 50 1386 2 = false := by
+def chunk_11_1386_2 : budgetChunk 11 11 50 1386 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1388_4 : budgetChunk 11 11 50 1388 4 = false := by
+def chunk_11_1388_4 : budgetChunk 11 11 50 1388 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1392_4 : budgetChunk 11 11 50 1392 4 = false := by
+def chunk_11_1392_4 : budgetChunk 11 11 50 1392 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1396_4 : budgetChunk 11 11 50 1396 4 = false := by
+def chunk_11_1396_4 : budgetChunk 11 11 50 1396 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1400_4 : budgetChunk 11 11 50 1400 4 = false := by
+def chunk_11_1400_4 : budgetChunk 11 11 50 1400 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1404_4 : budgetChunk 11 11 50 1404 4 = false := by
+def chunk_11_1404_4 : budgetChunk 11 11 50 1404 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1408_16 : budgetChunk 11 11 50 1408 16 = false := by
+def chunk_11_1408_16 : budgetChunk 11 11 50 1408 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1424_8 : budgetChunk 11 11 50 1424 8 = false := by
+def chunk_11_1424_8 : budgetChunk 11 11 50 1424 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1432_8 : budgetChunk 11 11 50 1432 8 = false := by
+def chunk_11_1432_8 : budgetChunk 11 11 50 1432 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1440_8 : budgetChunk 11 11 50 1440 8 = false := by
+def chunk_11_1440_8 : budgetChunk 11 11 50 1440 8 = false := by
   decide +kernel
 
 end A344719Small
@@ -7144,122 +7144,122 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1448_2 : budgetChunk 11 11 50 1448 2 = false := by
+def chunk_11_1448_2 : budgetChunk 11 11 50 1448 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1450_1 : budgetChunk 11 11 50 1450 1 = false := by
+def chunk_11_1450_1 : budgetChunk 11 11 50 1450 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1451_1 : budgetChunk 11 11 50 1451 1 = false := by
+def chunk_11_1451_1 : budgetChunk 11 11 50 1451 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1452_4 : budgetChunk 11 11 50 1452 4 = false := by
+def chunk_11_1452_4 : budgetChunk 11 11 50 1452 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1456_4 : budgetChunk 11 11 50 1456 4 = false := by
+def chunk_11_1456_4 : budgetChunk 11 11 50 1456 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1460_4 : budgetChunk 11 11 50 1460 4 = false := by
+def chunk_11_1460_4 : budgetChunk 11 11 50 1460 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1464_4 : budgetChunk 11 11 50 1464 4 = false := by
+def chunk_11_1464_4 : budgetChunk 11 11 50 1464 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1468_4 : budgetChunk 11 11 50 1468 4 = false := by
+def chunk_11_1468_4 : budgetChunk 11 11 50 1468 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1472_16 : budgetChunk 11 11 50 1472 16 = false := by
+def chunk_11_1472_16 : budgetChunk 11 11 50 1472 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1488_4 : budgetChunk 11 11 50 1488 4 = false := by
+def chunk_11_1488_4 : budgetChunk 11 11 50 1488 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1492_4 : budgetChunk 11 11 50 1492 4 = false := by
+def chunk_11_1492_4 : budgetChunk 11 11 50 1492 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1496_4 : budgetChunk 11 11 50 1496 4 = false := by
+def chunk_11_1496_4 : budgetChunk 11 11 50 1496 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1500_4 : budgetChunk 11 11 50 1500 4 = false := by
+def chunk_11_1500_4 : budgetChunk 11 11 50 1500 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1504_8 : budgetChunk 11 11 50 1504 8 = false := by
+def chunk_11_1504_8 : budgetChunk 11 11 50 1504 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1512_4 : budgetChunk 11 11 50 1512 4 = false := by
+def chunk_11_1512_4 : budgetChunk 11 11 50 1512 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1516_4 : budgetChunk 11 11 50 1516 4 = false := by
+def chunk_11_1516_4 : budgetChunk 11 11 50 1516 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1520_8 : budgetChunk 11 11 50 1520 8 = false := by
+def chunk_11_1520_8 : budgetChunk 11 11 50 1520 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1528_8 : budgetChunk 11 11 50 1528 8 = false := by
+def chunk_11_1528_8 : budgetChunk 11 11 50 1528 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1536_64 : budgetChunk 11 11 50 1536 64 = false := by
+def chunk_11_1536_64 : budgetChunk 11 11 50 1536 64 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1600_16 : budgetChunk 11 11 50 1600 16 = false := by
+def chunk_11_1600_16 : budgetChunk 11 11 50 1600 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1616_4 : budgetChunk 11 11 50 1616 4 = false := by
+def chunk_11_1616_4 : budgetChunk 11 11 50 1616 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1620_4 : budgetChunk 11 11 50 1620 4 = false := by
+def chunk_11_1620_4 : budgetChunk 11 11 50 1620 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1624_2 : budgetChunk 11 11 50 1624 2 = false := by
+def chunk_11_1624_2 : budgetChunk 11 11 50 1624 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_9_1626_403_44 : budgetDfs 11 9 1626 403 44 = false := by
+def state_11_9_1626_403_44 : budgetDfs 11 9 1626 403 44 = false := by
   apply (@budgetDfs_false_of_children 11 8 1626 403 44)
   intro down hd
   have he : maskChoices (zeroMask 1626 403) (oneMask 1626 403) 11
@@ -7276,7 +7276,7 @@ lemma state_11_9_1626_403_44 : budgetDfs 11 9 1626 403 44 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_1626_50 : budgetDfs 11 10 0 1626 50 = false := by
+def state_11_10_0_1626_50 : budgetDfs 11 10 0 1626 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 1626 50)
   intro down hd
   have he : maskChoices (zeroMask 0 1626) (oneMask 0 1626) 11
@@ -7344,147 +7344,147 @@ lemma chunk_11_1626_1 : budgetChunk 11 11 50 1626 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1627_1 : budgetChunk 11 11 50 1627 1 = false := by
+def chunk_11_1627_1 : budgetChunk 11 11 50 1627 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1628_4 : budgetChunk 11 11 50 1628 4 = false := by
+def chunk_11_1628_4 : budgetChunk 11 11 50 1628 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1632_8 : budgetChunk 11 11 50 1632 8 = false := by
+def chunk_11_1632_8 : budgetChunk 11 11 50 1632 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1640_8 : budgetChunk 11 11 50 1640 8 = false := by
+def chunk_11_1640_8 : budgetChunk 11 11 50 1640 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1648_8 : budgetChunk 11 11 50 1648 8 = false := by
+def chunk_11_1648_8 : budgetChunk 11 11 50 1648 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1656_8 : budgetChunk 11 11 50 1656 8 = false := by
+def chunk_11_1656_8 : budgetChunk 11 11 50 1656 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1664_16 : budgetChunk 11 11 50 1664 16 = false := by
+def chunk_11_1664_16 : budgetChunk 11 11 50 1664 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1680_8 : budgetChunk 11 11 50 1680 8 = false := by
+def chunk_11_1680_8 : budgetChunk 11 11 50 1680 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1688_4 : budgetChunk 11 11 50 1688 4 = false := by
+def chunk_11_1688_4 : budgetChunk 11 11 50 1688 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1692_4 : budgetChunk 11 11 50 1692 4 = false := by
+def chunk_11_1692_4 : budgetChunk 11 11 50 1692 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1696_4 : budgetChunk 11 11 50 1696 4 = false := by
+def chunk_11_1696_4 : budgetChunk 11 11 50 1696 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1700_4 : budgetChunk 11 11 50 1700 4 = false := by
+def chunk_11_1700_4 : budgetChunk 11 11 50 1700 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1704_2 : budgetChunk 11 11 50 1704 2 = false := by
+def chunk_11_1704_2 : budgetChunk 11 11 50 1704 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1706_1 : budgetChunk 11 11 50 1706 1 = false := by
+def chunk_11_1706_1 : budgetChunk 11 11 50 1706 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1707_1 : budgetChunk 11 11 50 1707 1 = false := by
+def chunk_11_1707_1 : budgetChunk 11 11 50 1707 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1708_2 : budgetChunk 11 11 50 1708 2 = false := by
+def chunk_11_1708_2 : budgetChunk 11 11 50 1708 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1710_2 : budgetChunk 11 11 50 1710 2 = false := by
+def chunk_11_1710_2 : budgetChunk 11 11 50 1710 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1712_4 : budgetChunk 11 11 50 1712 4 = false := by
+def chunk_11_1712_4 : budgetChunk 11 11 50 1712 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1716_4 : budgetChunk 11 11 50 1716 4 = false := by
+def chunk_11_1716_4 : budgetChunk 11 11 50 1716 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1720_4 : budgetChunk 11 11 50 1720 4 = false := by
+def chunk_11_1720_4 : budgetChunk 11 11 50 1720 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1724_4 : budgetChunk 11 11 50 1724 4 = false := by
+def chunk_11_1724_4 : budgetChunk 11 11 50 1724 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1728_16 : budgetChunk 11 11 50 1728 16 = false := by
+def chunk_11_1728_16 : budgetChunk 11 11 50 1728 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1744_4 : budgetChunk 11 11 50 1744 4 = false := by
+def chunk_11_1744_4 : budgetChunk 11 11 50 1744 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1748_2 : budgetChunk 11 11 50 1748 2 = false := by
+def chunk_11_1748_2 : budgetChunk 11 11 50 1748 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1750_2 : budgetChunk 11 11 50 1750 2 = false := by
+def chunk_11_1750_2 : budgetChunk 11 11 50 1750 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1752_2 : budgetChunk 11 11 50 1752 2 = false := by
+def chunk_11_1752_2 : budgetChunk 11 11 50 1752 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1754_1 : budgetChunk 11 11 50 1754 1 = false := by
+def chunk_11_1754_1 : budgetChunk 11 11 50 1754 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1755_1 : budgetChunk 11 11 50 1755 1 = false := by
+def chunk_11_1755_1 : budgetChunk 11 11 50 1755 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1756_4 : budgetChunk 11 11 50 1756 4 = false := by
+def chunk_11_1756_4 : budgetChunk 11 11 50 1756 4 = false := by
   decide +kernel
 
 end A344719Small
@@ -7499,67 +7499,67 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1760_8 : budgetChunk 11 11 50 1760 8 = false := by
+def chunk_11_1760_8 : budgetChunk 11 11 50 1760 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1768_4 : budgetChunk 11 11 50 1768 4 = false := by
+def chunk_11_1768_4 : budgetChunk 11 11 50 1768 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1772_4 : budgetChunk 11 11 50 1772 4 = false := by
+def chunk_11_1772_4 : budgetChunk 11 11 50 1772 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1776_8 : budgetChunk 11 11 50 1776 8 = false := by
+def chunk_11_1776_8 : budgetChunk 11 11 50 1776 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1784_8 : budgetChunk 11 11 50 1784 8 = false := by
+def chunk_11_1784_8 : budgetChunk 11 11 50 1784 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1792_32 : budgetChunk 11 11 50 1792 32 = false := by
+def chunk_11_1792_32 : budgetChunk 11 11 50 1792 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1824_8 : budgetChunk 11 11 50 1824 8 = false := by
+def chunk_11_1824_8 : budgetChunk 11 11 50 1824 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1832_4 : budgetChunk 11 11 50 1832 4 = false := by
+def chunk_11_1832_4 : budgetChunk 11 11 50 1832 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1836_4 : budgetChunk 11 11 50 1836 4 = false := by
+def chunk_11_1836_4 : budgetChunk 11 11 50 1836 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1840_16 : budgetChunk 11 11 50 1840 16 = false := by
+def chunk_11_1840_16 : budgetChunk 11 11 50 1840 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1856_8 : budgetChunk 11 11 50 1856 8 = false := by
+def chunk_11_1856_8 : budgetChunk 11 11 50 1856 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1864_2 : budgetChunk 11 11 50 1864 2 = false := by
+def chunk_11_1864_2 : budgetChunk 11 11 50 1864 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma state_11_10_0_1866_50 : budgetDfs 11 10 0 1866 50 = false := by
+def state_11_10_0_1866_50 : budgetDfs 11 10 0 1866 50 = false := by
   apply (@budgetDfs_false_of_children 11 9 0 1866 50)
   intro down hd
   have he : maskChoices (zeroMask 0 1866) (oneMask 0 1866) 11
@@ -7617,72 +7617,72 @@ lemma chunk_11_1866_1 : budgetChunk 11 11 50 1866 1 = false := by
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1867_1 : budgetChunk 11 11 50 1867 1 = false := by
+def chunk_11_1867_1 : budgetChunk 11 11 50 1867 1 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1868_4 : budgetChunk 11 11 50 1868 4 = false := by
+def chunk_11_1868_4 : budgetChunk 11 11 50 1868 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1872_4 : budgetChunk 11 11 50 1872 4 = false := by
+def chunk_11_1872_4 : budgetChunk 11 11 50 1872 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1876_2 : budgetChunk 11 11 50 1876 2 = false := by
+def chunk_11_1876_2 : budgetChunk 11 11 50 1876 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1878_2 : budgetChunk 11 11 50 1878 2 = false := by
+def chunk_11_1878_2 : budgetChunk 11 11 50 1878 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1880_2 : budgetChunk 11 11 50 1880 2 = false := by
+def chunk_11_1880_2 : budgetChunk 11 11 50 1880 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1882_2 : budgetChunk 11 11 50 1882 2 = false := by
+def chunk_11_1882_2 : budgetChunk 11 11 50 1882 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1884_4 : budgetChunk 11 11 50 1884 4 = false := by
+def chunk_11_1884_4 : budgetChunk 11 11 50 1884 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1888_8 : budgetChunk 11 11 50 1888 8 = false := by
+def chunk_11_1888_8 : budgetChunk 11 11 50 1888 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1896_2 : budgetChunk 11 11 50 1896 2 = false := by
+def chunk_11_1896_2 : budgetChunk 11 11 50 1896 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1898_2 : budgetChunk 11 11 50 1898 2 = false := by
+def chunk_11_1898_2 : budgetChunk 11 11 50 1898 2 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1900_4 : budgetChunk 11 11 50 1900 4 = false := by
+def chunk_11_1900_4 : budgetChunk 11 11 50 1900 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1904_8 : budgetChunk 11 11 50 1904 8 = false := by
+def chunk_11_1904_8 : budgetChunk 11 11 50 1904 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1912_8 : budgetChunk 11 11 50 1912 8 = false := by
+def chunk_11_1912_8 : budgetChunk 11 11 50 1912 8 = false := by
   decide +kernel
 
 end A344719Small
@@ -7697,62 +7697,62 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1920_32 : budgetChunk 11 11 50 1920 32 = false := by
+def chunk_11_1920_32 : budgetChunk 11 11 50 1920 32 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1952_8 : budgetChunk 11 11 50 1952 8 = false := by
+def chunk_11_1952_8 : budgetChunk 11 11 50 1952 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1960_4 : budgetChunk 11 11 50 1960 4 = false := by
+def chunk_11_1960_4 : budgetChunk 11 11 50 1960 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1964_4 : budgetChunk 11 11 50 1964 4 = false := by
+def chunk_11_1964_4 : budgetChunk 11 11 50 1964 4 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1968_8 : budgetChunk 11 11 50 1968 8 = false := by
+def chunk_11_1968_8 : budgetChunk 11 11 50 1968 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1976_8 : budgetChunk 11 11 50 1976 8 = false := by
+def chunk_11_1976_8 : budgetChunk 11 11 50 1976 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_1984_16 : budgetChunk 11 11 50 1984 16 = false := by
+def chunk_11_1984_16 : budgetChunk 11 11 50 1984 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_2000_8 : budgetChunk 11 11 50 2000 8 = false := by
+def chunk_11_2000_8 : budgetChunk 11 11 50 2000 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_2008_8 : budgetChunk 11 11 50 2008 8 = false := by
+def chunk_11_2008_8 : budgetChunk 11 11 50 2008 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_2016_8 : budgetChunk 11 11 50 2016 8 = false := by
+def chunk_11_2016_8 : budgetChunk 11 11 50 2016 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_2024_8 : budgetChunk 11 11 50 2024 8 = false := by
+def chunk_11_2024_8 : budgetChunk 11 11 50 2024 8 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma chunk_11_2032_16 : budgetChunk 11 11 50 2032 16 = false := by
+def chunk_11_2032_16 : budgetChunk 11 11 50 2032 16 = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -7943,364 +7943,364 @@ namespace A344719Small
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_end_10 : endCheck 1 false = true := by decide +kernel
+def strip_end_10 : endCheck 1 false = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_10_0 : stepCheck 1 false 0 = true := by decide +kernel
+def strip_step_10_0 : stepCheck 1 false 0 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_10_1 : stepCheck 1 false 1 = true := by decide +kernel
+def strip_step_10_1 : stepCheck 1 false 1 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_10_2 : stepCheck 1 false 2 = true := by decide +kernel
+def strip_step_10_2 : stepCheck 1 false 2 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_10_3 : stepCheck 1 false 3 = true := by decide +kernel
+def strip_step_10_3 : stepCheck 1 false 3 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_10_4 : stepCheck 1 false 4 = true := by decide +kernel
+def strip_step_10_4 : stepCheck 1 false 4 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_10_5 : stepCheck 1 false 5 = true := by decide +kernel
+def strip_step_10_5 : stepCheck 1 false 5 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_10_6 : stepCheck 1 false 6 = true := by decide +kernel
+def strip_step_10_6 : stepCheck 1 false 6 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_10_7 : stepCheck 1 false 7 = true := by decide +kernel
+def strip_step_10_7 : stepCheck 1 false 7 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_10_8 : stepCheck 1 false 8 = true := by decide +kernel
+def strip_step_10_8 : stepCheck 1 false 8 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_10_9 : stepCheck 1 false 9 = true := by decide +kernel
+def strip_step_10_9 : stepCheck 1 false 9 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_start_10 : ∀ w : Fin 12, startCheck 1 false w = true := by decide +kernel
+def strip_start_10 : ∀ w : Fin 12, startCheck 1 false w = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_end_11 : endCheck 1 true = true := by decide +kernel
+def strip_end_11 : endCheck 1 true = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_11_0 : stepCheck 1 true 0 = true := by decide +kernel
+def strip_step_11_0 : stepCheck 1 true 0 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_11_1 : stepCheck 1 true 1 = true := by decide +kernel
+def strip_step_11_1 : stepCheck 1 true 1 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_11_2 : stepCheck 1 true 2 = true := by decide +kernel
+def strip_step_11_2 : stepCheck 1 true 2 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_11_3 : stepCheck 1 true 3 = true := by decide +kernel
+def strip_step_11_3 : stepCheck 1 true 3 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_11_4 : stepCheck 1 true 4 = true := by decide +kernel
+def strip_step_11_4 : stepCheck 1 true 4 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_11_5 : stepCheck 1 true 5 = true := by decide +kernel
+def strip_step_11_5 : stepCheck 1 true 5 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_11_6 : stepCheck 1 true 6 = true := by decide +kernel
+def strip_step_11_6 : stepCheck 1 true 6 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_11_7 : stepCheck 1 true 7 = true := by decide +kernel
+def strip_step_11_7 : stepCheck 1 true 7 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_11_8 : stepCheck 1 true 8 = true := by decide +kernel
+def strip_step_11_8 : stepCheck 1 true 8 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_11_9 : stepCheck 1 true 9 = true := by decide +kernel
+def strip_step_11_9 : stepCheck 1 true 9 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_start_11 : ∀ w : Fin 12, startCheck 1 true w = true := by decide +kernel
+def strip_start_11 : ∀ w : Fin 12, startCheck 1 true w = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_end_20 : endCheck 2 false = true := by decide +kernel
+def strip_end_20 : endCheck 2 false = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_20_0 : stepCheck 2 false 0 = true := by decide +kernel
+def strip_step_20_0 : stepCheck 2 false 0 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_20_1 : stepCheck 2 false 1 = true := by decide +kernel
+def strip_step_20_1 : stepCheck 2 false 1 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_20_2 : stepCheck 2 false 2 = true := by decide +kernel
+def strip_step_20_2 : stepCheck 2 false 2 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_20_3 : stepCheck 2 false 3 = true := by decide +kernel
+def strip_step_20_3 : stepCheck 2 false 3 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_20_4 : stepCheck 2 false 4 = true := by decide +kernel
+def strip_step_20_4 : stepCheck 2 false 4 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_20_5 : stepCheck 2 false 5 = true := by decide +kernel
+def strip_step_20_5 : stepCheck 2 false 5 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_20_6 : stepCheck 2 false 6 = true := by decide +kernel
+def strip_step_20_6 : stepCheck 2 false 6 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_20_7 : stepCheck 2 false 7 = true := by decide +kernel
+def strip_step_20_7 : stepCheck 2 false 7 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_20_8 : stepCheck 2 false 8 = true := by decide +kernel
+def strip_step_20_8 : stepCheck 2 false 8 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_20_9 : stepCheck 2 false 9 = true := by decide +kernel
+def strip_step_20_9 : stepCheck 2 false 9 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_start_20 : ∀ w : Fin 12, startCheck 2 false w = true := by decide +kernel
+def strip_start_20 : ∀ w : Fin 12, startCheck 2 false w = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_end_21 : endCheck 2 true = true := by decide +kernel
+def strip_end_21 : endCheck 2 true = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_21_0 : stepCheck 2 true 0 = true := by decide +kernel
+def strip_step_21_0 : stepCheck 2 true 0 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_21_1 : stepCheck 2 true 1 = true := by decide +kernel
+def strip_step_21_1 : stepCheck 2 true 1 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_21_2 : stepCheck 2 true 2 = true := by decide +kernel
+def strip_step_21_2 : stepCheck 2 true 2 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_21_3 : stepCheck 2 true 3 = true := by decide +kernel
+def strip_step_21_3 : stepCheck 2 true 3 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_21_4 : stepCheck 2 true 4 = true := by decide +kernel
+def strip_step_21_4 : stepCheck 2 true 4 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_21_5 : stepCheck 2 true 5 = true := by decide +kernel
+def strip_step_21_5 : stepCheck 2 true 5 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_21_6 : stepCheck 2 true 6 = true := by decide +kernel
+def strip_step_21_6 : stepCheck 2 true 6 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_21_7 : stepCheck 2 true 7 = true := by decide +kernel
+def strip_step_21_7 : stepCheck 2 true 7 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_21_8 : stepCheck 2 true 8 = true := by decide +kernel
+def strip_step_21_8 : stepCheck 2 true 8 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_21_9 : stepCheck 2 true 9 = true := by decide +kernel
+def strip_step_21_9 : stepCheck 2 true 9 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_start_21 : ∀ w : Fin 12, startCheck 2 true w = true := by decide +kernel
+def strip_start_21 : ∀ w : Fin 12, startCheck 2 true w = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_end_30 : endCheck 3 false = true := by decide +kernel
+def strip_end_30 : endCheck 3 false = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_30_0 : stepCheck 3 false 0 = true := by decide +kernel
+def strip_step_30_0 : stepCheck 3 false 0 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_30_1 : stepCheck 3 false 1 = true := by decide +kernel
+def strip_step_30_1 : stepCheck 3 false 1 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_30_2 : stepCheck 3 false 2 = true := by decide +kernel
+def strip_step_30_2 : stepCheck 3 false 2 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_30_3 : stepCheck 3 false 3 = true := by decide +kernel
+def strip_step_30_3 : stepCheck 3 false 3 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_30_4 : stepCheck 3 false 4 = true := by decide +kernel
+def strip_step_30_4 : stepCheck 3 false 4 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_30_5 : stepCheck 3 false 5 = true := by decide +kernel
+def strip_step_30_5 : stepCheck 3 false 5 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_30_6 : stepCheck 3 false 6 = true := by decide +kernel
+def strip_step_30_6 : stepCheck 3 false 6 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_30_7 : stepCheck 3 false 7 = true := by decide +kernel
+def strip_step_30_7 : stepCheck 3 false 7 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_30_8 : stepCheck 3 false 8 = true := by decide +kernel
+def strip_step_30_8 : stepCheck 3 false 8 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_30_9 : stepCheck 3 false 9 = true := by decide +kernel
+def strip_step_30_9 : stepCheck 3 false 9 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_start_30 : ∀ w : Fin 12, startCheck 3 false w = true := by decide +kernel
+def strip_start_30 : ∀ w : Fin 12, startCheck 3 false w = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_end_31 : endCheck 3 true = true := by decide +kernel
+def strip_end_31 : endCheck 3 true = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_31_0 : stepCheck 3 true 0 = true := by decide +kernel
+def strip_step_31_0 : stepCheck 3 true 0 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_31_1 : stepCheck 3 true 1 = true := by decide +kernel
+def strip_step_31_1 : stepCheck 3 true 1 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_31_2 : stepCheck 3 true 2 = true := by decide +kernel
+def strip_step_31_2 : stepCheck 3 true 2 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_31_3 : stepCheck 3 true 3 = true := by decide +kernel
+def strip_step_31_3 : stepCheck 3 true 3 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_31_4 : stepCheck 3 true 4 = true := by decide +kernel
+def strip_step_31_4 : stepCheck 3 true 4 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_31_5 : stepCheck 3 true 5 = true := by decide +kernel
+def strip_step_31_5 : stepCheck 3 true 5 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_31_6 : stepCheck 3 true 6 = true := by decide +kernel
+def strip_step_31_6 : stepCheck 3 true 6 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_31_7 : stepCheck 3 true 7 = true := by decide +kernel
+def strip_step_31_7 : stepCheck 3 true 7 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_31_8 : stepCheck 3 true 8 = true := by decide +kernel
+def strip_step_31_8 : stepCheck 3 true 8 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_31_9 : stepCheck 3 true 9 = true := by decide +kernel
+def strip_step_31_9 : stepCheck 3 true 9 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_start_31 : ∀ w : Fin 12, startCheck 3 true w = true := by decide +kernel
+def strip_start_31 : ∀ w : Fin 12, startCheck 3 true w = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_end_40 : endCheck 4 false = true := by decide +kernel
+def strip_end_40 : endCheck 4 false = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_40_0 : stepCheck 4 false 0 = true := by decide +kernel
+def strip_step_40_0 : stepCheck 4 false 0 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_40_1 : stepCheck 4 false 1 = true := by decide +kernel
+def strip_step_40_1 : stepCheck 4 false 1 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_40_2 : stepCheck 4 false 2 = true := by decide +kernel
+def strip_step_40_2 : stepCheck 4 false 2 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_40_3 : stepCheck 4 false 3 = true := by decide +kernel
+def strip_step_40_3 : stepCheck 4 false 3 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_40_4 : stepCheck 4 false 4 = true := by decide +kernel
+def strip_step_40_4 : stepCheck 4 false 4 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_40_5 : stepCheck 4 false 5 = true := by decide +kernel
+def strip_step_40_5 : stepCheck 4 false 5 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_40_6 : stepCheck 4 false 6 = true := by decide +kernel
+def strip_step_40_6 : stepCheck 4 false 6 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_40_7 : stepCheck 4 false 7 = true := by decide +kernel
+def strip_step_40_7 : stepCheck 4 false 7 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_40_8 : stepCheck 4 false 8 = true := by decide +kernel
+def strip_step_40_8 : stepCheck 4 false 8 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_40_9 : stepCheck 4 false 9 = true := by decide +kernel
+def strip_step_40_9 : stepCheck 4 false 9 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_start_40 : ∀ w : Fin 12, startCheck 4 false w = true := by decide +kernel
+def strip_start_40 : ∀ w : Fin 12, startCheck 4 false w = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_end_41 : endCheck 4 true = true := by decide +kernel
+def strip_end_41 : endCheck 4 true = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_41_0 : stepCheck 4 true 0 = true := by decide +kernel
+def strip_step_41_0 : stepCheck 4 true 0 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_41_1 : stepCheck 4 true 1 = true := by decide +kernel
+def strip_step_41_1 : stepCheck 4 true 1 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_41_2 : stepCheck 4 true 2 = true := by decide +kernel
+def strip_step_41_2 : stepCheck 4 true 2 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_41_3 : stepCheck 4 true 3 = true := by decide +kernel
+def strip_step_41_3 : stepCheck 4 true 3 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_41_4 : stepCheck 4 true 4 = true := by decide +kernel
+def strip_step_41_4 : stepCheck 4 true 4 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_41_5 : stepCheck 4 true 5 = true := by decide +kernel
+def strip_step_41_5 : stepCheck 4 true 5 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_41_6 : stepCheck 4 true 6 = true := by decide +kernel
+def strip_step_41_6 : stepCheck 4 true 6 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_41_7 : stepCheck 4 true 7 = true := by decide +kernel
+def strip_step_41_7 : stepCheck 4 true 7 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_41_8 : stepCheck 4 true 8 = true := by decide +kernel
+def strip_step_41_8 : stepCheck 4 true 8 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_41_9 : stepCheck 4 true 9 = true := by decide +kernel
+def strip_step_41_9 : stepCheck 4 true 9 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_start_41 : ∀ w : Fin 12, startCheck 4 true w = true := by decide +kernel
+def strip_start_41 : ∀ w : Fin 12, startCheck 4 true w = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_end_50 : endCheck 5 false = true := by decide +kernel
+def strip_end_50 : endCheck 5 false = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_50_0 : stepCheck 5 false 0 = true := by decide +kernel
+def strip_step_50_0 : stepCheck 5 false 0 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_50_1 : stepCheck 5 false 1 = true := by decide +kernel
+def strip_step_50_1 : stepCheck 5 false 1 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_50_2 : stepCheck 5 false 2 = true := by decide +kernel
+def strip_step_50_2 : stepCheck 5 false 2 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_50_3 : stepCheck 5 false 3 = true := by decide +kernel
+def strip_step_50_3 : stepCheck 5 false 3 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_50_4 : stepCheck 5 false 4 = true := by decide +kernel
+def strip_step_50_4 : stepCheck 5 false 4 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_50_5 : stepCheck 5 false 5 = true := by decide +kernel
+def strip_step_50_5 : stepCheck 5 false 5 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_50_6 : stepCheck 5 false 6 = true := by decide +kernel
+def strip_step_50_6 : stepCheck 5 false 6 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_50_7 : stepCheck 5 false 7 = true := by decide +kernel
+def strip_step_50_7 : stepCheck 5 false 7 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_50_8 : stepCheck 5 false 8 = true := by decide +kernel
+def strip_step_50_8 : stepCheck 5 false 8 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_50_9 : stepCheck 5 false 9 = true := by decide +kernel
+def strip_step_50_9 : stepCheck 5 false 9 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_start_50 : ∀ w : Fin 12, startCheck 5 false w = true := by decide +kernel
+def strip_start_50 : ∀ w : Fin 12, startCheck 5 false w = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_end_51 : endCheck 5 true = true := by decide +kernel
+def strip_end_51 : endCheck 5 true = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_51_0 : stepCheck 5 true 0 = true := by decide +kernel
+def strip_step_51_0 : stepCheck 5 true 0 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_51_1 : stepCheck 5 true 1 = true := by decide +kernel
+def strip_step_51_1 : stepCheck 5 true 1 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_51_2 : stepCheck 5 true 2 = true := by decide +kernel
+def strip_step_51_2 : stepCheck 5 true 2 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_51_3 : stepCheck 5 true 3 = true := by decide +kernel
+def strip_step_51_3 : stepCheck 5 true 3 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_51_4 : stepCheck 5 true 4 = true := by decide +kernel
+def strip_step_51_4 : stepCheck 5 true 4 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_51_5 : stepCheck 5 true 5 = true := by decide +kernel
+def strip_step_51_5 : stepCheck 5 true 5 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_51_6 : stepCheck 5 true 6 = true := by decide +kernel
+def strip_step_51_6 : stepCheck 5 true 6 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_51_7 : stepCheck 5 true 7 = true := by decide +kernel
+def strip_step_51_7 : stepCheck 5 true 7 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_51_8 : stepCheck 5 true 8 = true := by decide +kernel
+def strip_step_51_8 : stepCheck 5 true 8 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_step_51_9 : stepCheck 5 true 9 = true := by decide +kernel
+def strip_step_51_9 : stepCheck 5 true 9 = true := by decide +kernel
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-lemma strip_start_51 : ∀ w : Fin 12, startCheck 5 true w = true := by decide +kernel
+def strip_start_51 : ∀ w : Fin 12, startCheck 5 true w = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -8475,12 +8475,12 @@ def value (n : ℕ) : ℕ := [0, 1, 2, 5, 8, 11].getD n 0
 def board (n : ℕ) : Board n := fun r c => ((masks n).getD r.val 0).testBit c.val
 
 set_option maxRecDepth 10000 in
-lemma neighbors : ∀ (i : Fin 6) (r c : Fin i.val),
+def neighbors : ∀ (i : Fin 6) (r c : Fin i.val),
     board i.val r c = false → neighborCount (board i.val) r.val c.val = 2 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-lemma card : ∀ i : Fin 6, (toPainted (board i.val)).card = value i.val := by
+def card : ∀ i : Fin 6, (toPainted (board i.val)).card = value i.val := by
   decide +kernel
 
 lemma upper (i : Fin 6) : ∃ D : Finset (Cell i.val), Fair D ∧ D.card = value i.val :=
