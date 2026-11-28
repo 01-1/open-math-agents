@@ -155,3 +155,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_95244.main) := by
   rcases hcond with hD | hI
   · exact key _ (Ghigh j2 (h1 + P) hj2a hj2b hdiv2) (hD (j1 + 1) j2 (by omega) (by omega))
   · exact key _ (Ghigh j1 h1 hj1a hj1b hdiv1) (hI j1 (j1 + 1) (by omega) (by omega))
+-- Re-run after the statement or reduction merged upstream.
