@@ -628,3 +628,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a251135.main := by
   rw [PowerSeries.eq_mul_inv_iff_mul_eq (by simp)]
 
   exact gen_fun
+-- Re-run after the statement or reduction merged upstream.
