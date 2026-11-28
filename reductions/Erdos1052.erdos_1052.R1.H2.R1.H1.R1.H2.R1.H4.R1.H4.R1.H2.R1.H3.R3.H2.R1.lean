@@ -16,10 +16,12 @@ Write `P` for the simple odd primes of `n` (every odd prime but `257`). In this 
    the chains `3 ← 5 ← 19 ← 37 ← …`, `7 ← …`, `127 ← …`) or by `lower_kill` (a subset with
    abundancy `≥ 2`).
 2. `31 ∈ P` forces `37, 61, 127, 151 ∉ P` (each would push the abundancy of `{3, 5, 7, 19, 31, ·}`
-   to `≥ 2`). What is left is split on the kept parent `223` of `7`:
-   H1 (`223 ∣ n`) and H2 (`¬ 223 ∣ n`).
-   Near this branch the abundancy comes within `0.002` of `2`, so the closing bound needs finer
-   constants than `close257` (for the Mersenne and `257`-type leaves) or more case splits.
+   to `≥ 2`). Then `223 ∉ P` (no kept parent `223` of `7`) is impossible too: a generated case
+   tree on `433, 607, 1213, 3463, 991` with seven `close257` leaves (Section 3b).
+   What is left is `223 ∈ P`, split on its first possible kept parent `1783`:
+   H1 (`1783 ∣ n`) and H2 (`¬ 1783 ∣ n`). There the abundancy of known primes comes within
+   `4·10⁻⁷` of `2` (e.g. `{3, 5, 7, 19, 31, 223, 991, 1783, 4111, 7927, 8191, 32887, 228223}`),
+   so the closing bound needs finer constants than `close257` or a different argument.
 -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H3_R3_H2_R1
@@ -30,7 +32,8 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (lower_kill
   far_step zleaves_one)
 
-/-- `31 ∣ n` and `223 ∣ n` (the kept parent of `7` is `223`). -/
+/-- `31 ∣ n`, `223 ∣ n` (the kept parent of `7`) and `1783 ∣ n` (the first possible kept parent of
+`223`). -/
 def H1 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 257) →
@@ -38,10 +41,10 @@ def H1 : Prop :=
     padicValNat 2 n % 16 = 8 →
     24 ≤ padicValNat 2 n →
     3 ∣ n → 5 ∣ n → 7 ∣ n → ¬ 13 ∣ n → 19 ∣ n → 31 ∣ n →
-    ¬ 37 ∣ n → ¬ 61 ∣ n → ¬ 127 ∣ n → ¬ 151 ∣ n → 223 ∣ n →
+    ¬ 37 ∣ n → ¬ 61 ∣ n → ¬ 127 ∣ n → ¬ 151 ∣ n → 223 ∣ n → 1783 ∣ n →
     padicValNat 2 n ≤ A
 
-/-- `31 ∣ n` and `¬ 223 ∣ n`. -/
+/-- `31 ∣ n`, `223 ∣ n` and `¬ 1783 ∣ n`. -/
 def H2 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 257) →
@@ -49,7 +52,7 @@ def H2 : Prop :=
     padicValNat 2 n % 16 = 8 →
     24 ≤ padicValNat 2 n →
     3 ∣ n → 5 ∣ n → 7 ∣ n → ¬ 13 ∣ n → 19 ∣ n → 31 ∣ n →
-    ¬ 37 ∣ n → ¬ 61 ∣ n → ¬ 127 ∣ n → ¬ 151 ∣ n → ¬ 223 ∣ n →
+    ¬ 37 ∣ n → ¬ 61 ∣ n → ¬ 127 ∣ n → ¬ 151 ∣ n → 223 ∣ n → ¬ 1783 ∣ n →
     padicValNat 2 n ≤ A
 
 -- Section 1. The closing bound for `z = 257` (copied from the parent reduction, where it is private).
@@ -1284,6 +1287,1982 @@ theorem no31 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2
     · exact leafC hP hm he E h5P h19P h13P h31P h37P
     · exact leafA hP hm he E h5P h19P h13P h31P h127P h37P
 
+-- Section 3b. The branch `31 ∈ P`, `223 ∉ P` (generated case tree).
+
+theorem b223_nx1 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 1213 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 1213 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    : 14761 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 14 := by omega
+  obtain rfl : p = 1213 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · omega
+
+theorem b223_nx2 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 3463 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 3463 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    : 22162 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 8 := by omega
+  obtain rfl : p = 3463 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · omega
+
+theorem b223_leaf1 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hm : 24 ≤ m) (he : 2 ≤ e)
+    (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 257 ^ e * ∏ p ∈ P, p)
+    (hI_3 : 3 ∈ P) (hI_5 : 5 ∈ P) (hI_7 : 7 ∈ P) (hI_19 : 19 ∈ P) (hI_31 : 31 ∈ P) (hI_433 : 433 ∈ P) (hI_607 : 607 ∈ P) (hI_1213 : 1213 ∈ P) (hI_3463 : 3463 ∈ P) (hX_13 : 13 ∉ P) (hX_37 : 37 ∉ P) (hX_61 : 61 ∉ P) (hX_127 : 127 ∉ P) (hX_151 : 151 ∉ P) (hX_223 : 223 ∉ P) : False := by
+  classical
+  obtain ⟨-, -, hmod, hbad, hsq, hF1, hF3⟩ := base_facts hP E hI_5 hI_19
+  let β : ℕ → ℚ := fun x =>
+    if x = 3 then (3779072 / 2237985)
+    else if x = 5 then (944768 / 745995)
+    else if x = 7 then (87942784 / 76743543)
+    else if x = 19 then (472384 / 447597)
+    else if x = 31 then (32 / 31)
+    else if x = 433 then (76949936 / 76743543)
+    else if x = 607 then (2243824 / 2237985)
+    else if x = 1213 then (4480267 / 4475970)
+    else if x = 3463 then (76772632 / 76743543)
+    else if x = 127 then 1
+    else ((x : ℚ) + 1) / ((x : ℚ) - 1)
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+    intro p hp
+    have hp127 : p ≠ 127 := fun h => hX_127 (h ▸ hp)
+    by_cases e3 : p = 3; · subst e3; simp [β]; norm_num
+    by_cases e5 : p = 5; · subst e5; simp [β]; norm_num
+    by_cases e7 : p = 7; · subst e7; simp [β]; norm_num
+    by_cases e19 : p = 19; · subst e19; simp [β]; norm_num
+    by_cases e31 : p = 31; · subst e31; simp [β]; norm_num
+    by_cases e433 : p = 433; · subst e433; simp [β]; norm_num
+    by_cases e607 : p = 607; · subst e607; simp [β]; norm_num
+    by_cases e1213 : p = 1213; · subst e1213; simp [β]; norm_num
+    by_cases e3463 : p = 3463; · subst e3463; simp [β]; norm_num
+    simp only [β, e3, e5, e7, e19, e31, e433, e607, e1213, e3463, hp127, ↓reduceIte]
+    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
+  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
+      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
+    intro p hp c hc hd hl hne
+    have hc127 : c ≠ 127 := fun h => hX_127 (h ▸ hc)
+    have hc' : c = 3 ∨ c = 5 ∨ c = 7 ∨ c = 19 ∨ c = 31 ∨ c = 433 ∨ c = 607 ∨ c = 1213 ∨ c = 3463 := by
+      by_contra hcon; push Not at hcon
+      obtain ⟨n3, n5, n7, n19, n31, n433, n607, n1213, n3463⟩ := hcon
+      simp only [β, n3, n5, n7, n19, n31, n433, n607, n1213, n3463, hc127, ↓reduceIte] at hne
+      exact hne rfl
+    rcases hc' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · have e := hF3 p hp 5 hI_5 3 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 19 hI_19 5 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 433 hI_433 7 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 607 hI_607 19 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 433 hI_433 31 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      exact absurd (hl 7 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num)
+    · have e := hF3 p hp 3463 hI_3463 433 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 1213 hI_1213 607 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx1 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+      exact far_step (c := 1213) (N := 14761) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx2 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+      exact far_step (c := 3463) (N := 22162) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+  exact close257 hP hm he E β hBd h4 (by simp [β]; norm_num) (by simp [β]; norm_num)
+
+theorem b223_nx3 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 1213 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 1213 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    : 7235 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 7 := by omega
+  obtain rfl : p = 1213 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+
+theorem b223_nx4 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 433 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 433 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    (hne : p ∉ ({3463} : Finset ℕ))
+    : 8403 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 21 := by omega
+  obtain rfl : p = 433 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · omega
+  · omega
+
+theorem b223_leaf2 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hm : 24 ≤ m) (he : 2 ≤ e)
+    (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 257 ^ e * ∏ p ∈ P, p)
+    (hI_3 : 3 ∈ P) (hI_5 : 5 ∈ P) (hI_7 : 7 ∈ P) (hI_19 : 19 ∈ P) (hI_31 : 31 ∈ P) (hI_433 : 433 ∈ P) (hI_607 : 607 ∈ P) (hI_1213 : 1213 ∈ P) (hX_13 : 13 ∉ P) (hX_37 : 37 ∉ P) (hX_61 : 61 ∉ P) (hX_127 : 127 ∉ P) (hX_151 : 151 ∉ P) (hX_223 : 223 ∉ P) (hX_3463 : 3463 ∉ P) : False := by
+  classical
+  obtain ⟨-, -, hmod, hbad, hsq, hF1, hF3⟩ := base_facts hP E hI_5 hI_19
+  let β : ℕ → ℚ := fun x =>
+    if x = 3 then (7409664 / 4387421)
+    else if x = 5 then (5557248 / 4387421)
+    else if x = 7 then (2084192 / 1819033)
+    else if x = 19 then (4631040 / 4387421)
+    else if x = 31 then (32 / 31)
+    else if x = 433 then (1823668 / 1819033)
+    else if x = 607 then (4399488 / 4387421)
+    else if x = 1213 then (4392252 / 4387421)
+    else if x = 127 then 1
+    else ((x : ℚ) + 1) / ((x : ℚ) - 1)
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+    intro p hp
+    have hp127 : p ≠ 127 := fun h => hX_127 (h ▸ hp)
+    by_cases e3 : p = 3; · subst e3; simp [β]; norm_num
+    by_cases e5 : p = 5; · subst e5; simp [β]; norm_num
+    by_cases e7 : p = 7; · subst e7; simp [β]; norm_num
+    by_cases e19 : p = 19; · subst e19; simp [β]; norm_num
+    by_cases e31 : p = 31; · subst e31; simp [β]; norm_num
+    by_cases e433 : p = 433; · subst e433; simp [β]; norm_num
+    by_cases e607 : p = 607; · subst e607; simp [β]; norm_num
+    by_cases e1213 : p = 1213; · subst e1213; simp [β]; norm_num
+    simp only [β, e3, e5, e7, e19, e31, e433, e607, e1213, hp127, ↓reduceIte]
+    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
+  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
+      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
+    intro p hp c hc hd hl hne
+    have hc127 : c ≠ 127 := fun h => hX_127 (h ▸ hc)
+    have hc' : c = 3 ∨ c = 5 ∨ c = 7 ∨ c = 19 ∨ c = 31 ∨ c = 433 ∨ c = 607 ∨ c = 1213 := by
+      by_contra hcon; push Not at hcon
+      obtain ⟨n3, n5, n7, n19, n31, n433, n607, n1213⟩ := hcon
+      simp only [β, n3, n5, n7, n19, n31, n433, n607, n1213, hc127, ↓reduceIte] at hne
+      exact hne rfl
+    rcases hc' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · have e := hF3 p hp 5 hI_5 3 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 19 hI_19 5 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 433 hI_433 7 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 607 hI_607 19 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 433 hI_433 31 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      exact absurd (hl 7 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num)
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx4 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+        (by
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rintro (rfl)
+          · exact hX_3463 hp)
+      exact far_step (c := 433) (N := 8403) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+    · have e := hF3 p hp 1213 hI_1213 607 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx3 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+      exact far_step (c := 1213) (N := 7235) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+  exact close257 hP hm he E β hBd h4 (by simp [β]; norm_num) (by simp [β]; norm_num)
+
+theorem b223_nx5 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 607 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 607 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    (hne : p ∉ ({1213} : Finset ℕ))
+    : 2629 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 6 := by omega
+  obtain rfl : p = 607 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · omega
+  · omega
+
+theorem b223_nx6 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 433 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 433 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    : 3462 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 9 := by omega
+  obtain rfl : p = 433 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · omega
+  · omega
+
+theorem b223_leaf3 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hm : 24 ≤ m) (he : 2 ≤ e)
+    (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 257 ^ e * ∏ p ∈ P, p)
+    (hI_3 : 3 ∈ P) (hI_5 : 5 ∈ P) (hI_7 : 7 ∈ P) (hI_19 : 19 ∈ P) (hI_31 : 31 ∈ P) (hI_433 : 433 ∈ P) (hI_607 : 607 ∈ P) (hX_13 : 13 ∉ P) (hX_37 : 37 ∉ P) (hX_61 : 61 ∉ P) (hX_127 : 127 ∉ P) (hX_151 : 151 ∉ P) (hX_223 : 223 ∉ P) (hX_1213 : 1213 ∉ P) : False := by
+  classical
+  obtain ⟨-, -, hmod, hbad, hsq, hF1, hF3⟩ := base_facts hP E hI_5 hI_19
+  let β : ℕ → ℚ := fun x =>
+    if x = 3 then (673280 / 398799)
+    else if x = 5 then (168320 / 132933)
+    else if x = 7 then (1717648 / 1498613)
+    else if x = 19 then (420800 / 398799)
+    else if x = 31 then (32 / 31)
+    else if x = 433 then (1502942 / 1498613)
+    else if x = 607 then (399760 / 398799)
+    else if x = 127 then 1
+    else ((x : ℚ) + 1) / ((x : ℚ) - 1)
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+    intro p hp
+    have hp127 : p ≠ 127 := fun h => hX_127 (h ▸ hp)
+    by_cases e3 : p = 3; · subst e3; simp [β]; norm_num
+    by_cases e5 : p = 5; · subst e5; simp [β]; norm_num
+    by_cases e7 : p = 7; · subst e7; simp [β]; norm_num
+    by_cases e19 : p = 19; · subst e19; simp [β]; norm_num
+    by_cases e31 : p = 31; · subst e31; simp [β]; norm_num
+    by_cases e433 : p = 433; · subst e433; simp [β]; norm_num
+    by_cases e607 : p = 607; · subst e607; simp [β]; norm_num
+    simp only [β, e3, e5, e7, e19, e31, e433, e607, hp127, ↓reduceIte]
+    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
+  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
+      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
+    intro p hp c hc hd hl hne
+    have hc127 : c ≠ 127 := fun h => hX_127 (h ▸ hc)
+    have hc' : c = 3 ∨ c = 5 ∨ c = 7 ∨ c = 19 ∨ c = 31 ∨ c = 433 ∨ c = 607 := by
+      by_contra hcon; push Not at hcon
+      obtain ⟨n3, n5, n7, n19, n31, n433, n607⟩ := hcon
+      simp only [β, n3, n5, n7, n19, n31, n433, n607, hc127, ↓reduceIte] at hne
+      exact hne rfl
+    rcases hc' with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · have e := hF3 p hp 5 hI_5 3 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 19 hI_19 5 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 433 hI_433 7 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 607 hI_607 19 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 433 hI_433 31 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      exact absurd (hl 7 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num)
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx6 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+      exact far_step (c := 433) (N := 3462) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx5 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+        (by
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rintro (rfl)
+          · exact hX_1213 hp)
+      exact far_step (c := 607) (N := 2629) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+  exact close257 hP hm he E β hBd h4 (by simp [β]; norm_num) (by simp [β]; norm_num)
+
+theorem b223_nx7 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 19 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 19 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    (hne : p ∉ ({37, 151, 607} : Finset ℕ))
+    : 1094 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 59 := by omega
+  obtain rfl : p = 19 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 7 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · omega
+
+theorem b223_nx8 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 433 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 433 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    : 1730 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 5 := by omega
+  obtain rfl : p = 433 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · omega
+
+theorem b223_leaf4 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hm : 24 ≤ m) (he : 2 ≤ e)
+    (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 257 ^ e * ∏ p ∈ P, p)
+    (hI_3 : 3 ∈ P) (hI_5 : 5 ∈ P) (hI_7 : 7 ∈ P) (hI_19 : 19 ∈ P) (hI_31 : 31 ∈ P) (hI_433 : 433 ∈ P) (hX_13 : 13 ∉ P) (hX_37 : 37 ∉ P) (hX_61 : 61 ∉ P) (hX_127 : 127 ∉ P) (hX_151 : 151 ∉ P) (hX_223 : 223 ∉ P) (hX_607 : 607 ∉ P) : False := by
+  classical
+  obtain ⟨-, -, hmod, hbad, hsq, hF1, hF3⟩ := base_facts hP E hI_5 hI_19
+  let β : ℕ → ℚ := fun x =>
+    if x = 3 then (35040 / 20767)
+    else if x = 5 then (26280 / 20767)
+    else if x = 7 then (858576 / 748657)
+    else if x = 19 then (21900 / 20767)
+    else if x = 31 then (32 / 31)
+    else if x = 433 then (107322 / 106951)
+    else if x = 127 then 1
+    else ((x : ℚ) + 1) / ((x : ℚ) - 1)
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+    intro p hp
+    have hp127 : p ≠ 127 := fun h => hX_127 (h ▸ hp)
+    by_cases e3 : p = 3; · subst e3; simp [β]; norm_num
+    by_cases e5 : p = 5; · subst e5; simp [β]; norm_num
+    by_cases e7 : p = 7; · subst e7; simp [β]; norm_num
+    by_cases e19 : p = 19; · subst e19; simp [β]; norm_num
+    by_cases e31 : p = 31; · subst e31; simp [β]; norm_num
+    by_cases e433 : p = 433; · subst e433; simp [β]; norm_num
+    simp only [β, e3, e5, e7, e19, e31, e433, hp127, ↓reduceIte]
+    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
+  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
+      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
+    intro p hp c hc hd hl hne
+    have hc127 : c ≠ 127 := fun h => hX_127 (h ▸ hc)
+    have hc' : c = 3 ∨ c = 5 ∨ c = 7 ∨ c = 19 ∨ c = 31 ∨ c = 433 := by
+      by_contra hcon; push Not at hcon
+      obtain ⟨n3, n5, n7, n19, n31, n433⟩ := hcon
+      simp only [β, n3, n5, n7, n19, n31, n433, hc127, ↓reduceIte] at hne
+      exact hne rfl
+    rcases hc' with rfl | rfl | rfl | rfl | rfl | rfl
+    · have e := hF3 p hp 5 hI_5 3 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 19 hI_19 5 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 433 hI_433 7 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx7 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+        (by
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rintro (rfl | rfl | rfl)
+          · exact hX_37 hp
+          · exact hX_151 hp
+          · exact hX_607 hp)
+      exact far_step (c := 19) (N := 1094) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+    · have e := hF3 p hp 433 hI_433 31 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      exact absurd (hl 7 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num)
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx8 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+      exact far_step (c := 433) (N := 1730) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+  exact close257 hP hm he E β hBd h4 (by simp [β]; norm_num) (by simp [β]; norm_num)
+
+theorem b223_nx9 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 607 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 607 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    : 1213 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 3 := by omega
+  obtain rfl : p = 607 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · omega
+  · omega
+
+theorem b223_nx10 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 7 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 7 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    (hne : p ∉ ({13, 181, 223, 433, 601, 727, 853, 937, 1021, 1063, 1777, 2113, 2281, 2953, 3121} : Finset ℕ))
+    : 3188 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 457 := by omega
+  obtain rfl : p = 7 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hsq 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 23 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 29 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 53 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hsq 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hsq 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hsq 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 71 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hsq 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 113 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+
+theorem b223_nx11 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 991 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 991 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    : 5547 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 7 := by omega
+  obtain rfl : p = 991 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+
+theorem b223_leaf5 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hm : 24 ≤ m) (he : 2 ≤ e)
+    (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 257 ^ e * ∏ p ∈ P, p)
+    (hI_3 : 3 ∈ P) (hI_5 : 5 ∈ P) (hI_7 : 7 ∈ P) (hI_19 : 19 ∈ P) (hI_31 : 31 ∈ P) (hI_607 : 607 ∈ P) (hI_991 : 991 ∈ P) (hX_13 : 13 ∉ P) (hX_37 : 37 ∉ P) (hX_61 : 61 ∉ P) (hX_127 : 127 ∉ P) (hX_151 : 151 ∉ P) (hX_223 : 223 ∉ P) (hX_433 : 433 ∉ P) : False := by
+  classical
+  obtain ⟨-, -, hmod, hbad, hsq, hF1, hF3⟩ := base_facts hP E hI_5 hI_19
+  have hn_181 : 181 ∉ P := fun hq => hX_13 (hF1 181 hq 13 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_11 : 11 ∉ P := fun hq => by have := hmod 11 hq (by norm_num) (by norm_num); norm_num at this
+  have hn_43 : 43 ∉ P := fun hq => hn_11 (hF1 43 hq 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_601 : 601 ∉ P := fun hq => hn_43 (hF1 601 hq 43 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_727 : 727 ∉ P := fun hq => hX_13 (hF1 727 hq 13 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_853 : 853 ∉ P := fun hq => hX_61 (hF1 853 hq 61 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_17 : 17 ∉ P := fun hq => by have := hmod 17 hq (by norm_num) (by norm_num); norm_num at this
+  have hn_67 : 67 ∉ P := fun hq => hn_17 (hF1 67 hq 17 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_937 : 937 ∉ P := fun hq => hn_67 (hF1 937 hq 67 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_73 : 73 ∉ P := fun hq => hX_37 (hF1 73 hq 37 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_1021 : 1021 ∉ P := fun hq => hn_73 (hF1 1021 hq 73 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_1063 : 1063 ∉ P := fun hq => by have := hF3 1063 hq 607 hI_607 19 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num); norm_num at this
+  have hn_1777 : 1777 ∉ P := fun hq => hX_127 (hF1 1777 hq 127 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_2113 : 2113 ∉ P := fun hq => hX_151 (hF1 2113 hq 151 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_41 : 41 ∉ P := fun hq => by have := hmod 41 hq (by norm_num) (by norm_num); norm_num at this
+  have hn_163 : 163 ∉ P := fun hq => hn_41 (hF1 163 hq 41 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_2281 : 2281 ∉ P := fun hq => hn_163 (hF1 2281 hq 163 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_53 : 53 ∉ P := fun hq => by have := hmod 53 hq (by norm_num) (by norm_num); norm_num at this
+  have hn_211 : 211 ∉ P := fun hq => hn_53 (hF1 211 hq 53 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_2953 : 2953 ∉ P := fun hq => hn_211 (hF1 2953 hq 211 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_3121 : 3121 ∉ P := fun hq => hX_223 (hF1 3121 hq 223 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  let β : ℕ → ℚ := fun x =>
+    if x = 3 then (512 / 303)
+    else if x = 5 then (128 / 101)
+    else if x = 7 then (25512 / 22309)
+    else if x = 19 then (320 / 303)
+    else if x = 31 then (2840576 / 2748043)
+    else if x = 607 then (304 / 303)
+    else if x = 991 then (2751808 / 2748043)
+    else if x = 127 then 1
+    else ((x : ℚ) + 1) / ((x : ℚ) - 1)
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+    intro p hp
+    have hp127 : p ≠ 127 := fun h => hX_127 (h ▸ hp)
+    by_cases e3 : p = 3; · subst e3; simp [β]; norm_num
+    by_cases e5 : p = 5; · subst e5; simp [β]; norm_num
+    by_cases e7 : p = 7; · subst e7; simp [β]; norm_num
+    by_cases e19 : p = 19; · subst e19; simp [β]; norm_num
+    by_cases e31 : p = 31; · subst e31; simp [β]; norm_num
+    by_cases e607 : p = 607; · subst e607; simp [β]; norm_num
+    by_cases e991 : p = 991; · subst e991; simp [β]; norm_num
+    simp only [β, e3, e5, e7, e19, e31, e607, e991, hp127, ↓reduceIte]
+    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
+  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
+      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
+    intro p hp c hc hd hl hne
+    have hc127 : c ≠ 127 := fun h => hX_127 (h ▸ hc)
+    have hc' : c = 3 ∨ c = 5 ∨ c = 7 ∨ c = 19 ∨ c = 31 ∨ c = 607 ∨ c = 991 := by
+      by_contra hcon; push Not at hcon
+      obtain ⟨n3, n5, n7, n19, n31, n607, n991⟩ := hcon
+      simp only [β, n3, n5, n7, n19, n31, n607, n991, hc127, ↓reduceIte] at hne
+      exact hne rfl
+    rcases hc' with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · have e := hF3 p hp 5 hI_5 3 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 19 hI_19 5 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx10 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+        (by
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+          · exact hX_13 hp
+          · exact hn_181 hp
+          · exact hX_223 hp
+          · exact hX_433 hp
+          · exact hn_601 hp
+          · exact hn_727 hp
+          · exact hn_853 hp
+          · exact hn_937 hp
+          · exact hn_1021 hp
+          · exact hn_1063 hp
+          · exact hn_1777 hp
+          · exact hn_2113 hp
+          · exact hn_2281 hp
+          · exact hn_2953 hp
+          · exact hn_3121 hp)
+      exact far_step (c := 7) (N := 3188) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+    · have e := hF3 p hp 607 hI_607 19 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 991 hI_991 31 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx9 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+      exact far_step (c := 607) (N := 1213) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx11 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+      exact far_step (c := 991) (N := 5547) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+  exact close257 hP hm he E β hBd h4 (by simp [β]; norm_num) (by simp [β]; norm_num)
+
+theorem b223_nx12 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 607 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 607 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    : 1213 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 3 := by omega
+  obtain rfl : p = 607 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · omega
+  · omega
+
+theorem b223_nx13 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 7 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 7 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    (hne : p ∉ ({13, 181, 223, 433, 601, 727, 853, 937, 1021, 1063} : Finset ℕ))
+    : 1568 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 226 := by omega
+  obtain rfl : p = 7 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hsq 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 23 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 29 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 53 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hsq 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+
+theorem b223_nx14 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 31 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 31 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    (hne : p ∉ ({61, 991, 2293} : Finset ℕ))
+    : 2774 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 91 := by omega
+  obtain rfl : p = 31 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 7 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+
+theorem b223_leaf6 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hm : 24 ≤ m) (he : 2 ≤ e)
+    (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 257 ^ e * ∏ p ∈ P, p)
+    (hI_3 : 3 ∈ P) (hI_5 : 5 ∈ P) (hI_7 : 7 ∈ P) (hI_19 : 19 ∈ P) (hI_31 : 31 ∈ P) (hI_607 : 607 ∈ P) (hX_13 : 13 ∉ P) (hX_37 : 37 ∉ P) (hX_61 : 61 ∉ P) (hX_127 : 127 ∉ P) (hX_151 : 151 ∉ P) (hX_223 : 223 ∉ P) (hX_433 : 433 ∉ P) (hX_991 : 991 ∉ P) : False := by
+  classical
+  obtain ⟨-, -, hmod, hbad, hsq, hF1, hF3⟩ := base_facts hP E hI_5 hI_19
+  have hn_181 : 181 ∉ P := fun hq => hX_13 (hF1 181 hq 13 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_11 : 11 ∉ P := fun hq => by have := hmod 11 hq (by norm_num) (by norm_num); norm_num at this
+  have hn_43 : 43 ∉ P := fun hq => hn_11 (hF1 43 hq 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_601 : 601 ∉ P := fun hq => hn_43 (hF1 601 hq 43 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_727 : 727 ∉ P := fun hq => hX_13 (hF1 727 hq 13 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_853 : 853 ∉ P := fun hq => hX_61 (hF1 853 hq 61 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_17 : 17 ∉ P := fun hq => by have := hmod 17 hq (by norm_num) (by norm_num); norm_num at this
+  have hn_67 : 67 ∉ P := fun hq => hn_17 (hF1 67 hq 17 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_937 : 937 ∉ P := fun hq => hn_67 (hF1 937 hq 67 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_73 : 73 ∉ P := fun hq => hX_37 (hF1 73 hq 37 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_1021 : 1021 ∉ P := fun hq => hn_73 (hF1 1021 hq 73 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_1063 : 1063 ∉ P := fun hq => by have := hF3 1063 hq 607 hI_607 19 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num); norm_num at this
+  have hn_2293 : 2293 ∉ P := fun hq => hX_37 (hF1 2293 hq 37 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  let β : ℕ → ℚ := fun x =>
+    if x = 3 then (512 / 303)
+    else if x = 5 then (128 / 101)
+    else if x = 7 then (12552 / 10969)
+    else if x = 19 then (320 / 303)
+    else if x = 31 then (88800 / 85963)
+    else if x = 607 then (304 / 303)
+    else if x = 127 then 1
+    else ((x : ℚ) + 1) / ((x : ℚ) - 1)
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+    intro p hp
+    have hp127 : p ≠ 127 := fun h => hX_127 (h ▸ hp)
+    by_cases e3 : p = 3; · subst e3; simp [β]; norm_num
+    by_cases e5 : p = 5; · subst e5; simp [β]; norm_num
+    by_cases e7 : p = 7; · subst e7; simp [β]; norm_num
+    by_cases e19 : p = 19; · subst e19; simp [β]; norm_num
+    by_cases e31 : p = 31; · subst e31; simp [β]; norm_num
+    by_cases e607 : p = 607; · subst e607; simp [β]; norm_num
+    simp only [β, e3, e5, e7, e19, e31, e607, hp127, ↓reduceIte]
+    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
+  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
+      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
+    intro p hp c hc hd hl hne
+    have hc127 : c ≠ 127 := fun h => hX_127 (h ▸ hc)
+    have hc' : c = 3 ∨ c = 5 ∨ c = 7 ∨ c = 19 ∨ c = 31 ∨ c = 607 := by
+      by_contra hcon; push Not at hcon
+      obtain ⟨n3, n5, n7, n19, n31, n607⟩ := hcon
+      simp only [β, n3, n5, n7, n19, n31, n607, hc127, ↓reduceIte] at hne
+      exact hne rfl
+    rcases hc' with rfl | rfl | rfl | rfl | rfl | rfl
+    · have e := hF3 p hp 5 hI_5 3 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 19 hI_19 5 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx13 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+        (by
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+          · exact hX_13 hp
+          · exact hn_181 hp
+          · exact hX_223 hp
+          · exact hX_433 hp
+          · exact hn_601 hp
+          · exact hn_727 hp
+          · exact hn_853 hp
+          · exact hn_937 hp
+          · exact hn_1021 hp
+          · exact hn_1063 hp)
+      exact far_step (c := 7) (N := 1568) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+    · have e := hF3 p hp 607 hI_607 19 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx14 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+        (by
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rintro (rfl | rfl | rfl)
+          · exact hX_61 hp
+          · exact hX_991 hp
+          · exact hn_2293 hp)
+      exact far_step (c := 31) (N := 2774) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx12 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+      exact far_step (c := 607) (N := 1213) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+  exact close257 hP hm he E β hBd h4 (by simp [β]; norm_num) (by simp [β]; norm_num)
+
+theorem b223_nx15 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 19 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 19 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    (hne : p ∉ ({37, 151, 607} : Finset ℕ))
+    : 1437 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 77 := by omega
+  obtain rfl : p = 19 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 7 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 17 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · omega
+
+theorem b223_nx16 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 7 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 7 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    (hne : p ∉ ({13, 181, 223, 433, 601, 727, 853, 937, 1021} : Finset ℕ))
+    : 1063 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 153 := by omega
+  obtain rfl : p = 7 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hsq 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 23 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact hbad 29 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · omega
+  · omega
+
+theorem b223_nx17 {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) (hd : 31 ∣ p + 1)
+    (hl : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → 31 ≤ c')
+    (hbad : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → q % 3 = 2 → q ≠ 5 → ¬ q ∣ p + 1)
+    (hsq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ≠ 257 → ¬ q * q ∣ p + 1)
+    (hne : p ∉ ({61} : Finset ℕ))
+    : 991 ≤ p := by
+  by_contra hlt
+  obtain ⟨k, hk⟩ := hd
+  have hkK : k ≤ 33 := by omega
+  obtain rfl : p = 31 * k - 1 := by omega
+  clear hk
+  interval_cases k
+  · omega
+  · omega
+  · (exact absurd (by decide) hne)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 7 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (exact absurd (hl 5 (by norm_num) (by norm_num) (by decide) (by norm_num)) (by norm_num))
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · (norm_num at hp)
+  · omega
+  · omega
+  · omega
+  · omega
+
+theorem b223_leaf7 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hm : 24 ≤ m) (he : 2 ≤ e)
+    (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 257 ^ e * ∏ p ∈ P, p)
+    (hI_3 : 3 ∈ P) (hI_5 : 5 ∈ P) (hI_7 : 7 ∈ P) (hI_19 : 19 ∈ P) (hI_31 : 31 ∈ P) (hX_13 : 13 ∉ P) (hX_37 : 37 ∉ P) (hX_61 : 61 ∉ P) (hX_127 : 127 ∉ P) (hX_151 : 151 ∉ P) (hX_223 : 223 ∉ P) (hX_433 : 433 ∉ P) (hX_607 : 607 ∉ P) : False := by
+  classical
+  obtain ⟨-, -, hmod, hbad, hsq, hF1, hF3⟩ := base_facts hP E hI_5 hI_19
+  have hn_181 : 181 ∉ P := fun hq => hX_13 (hF1 181 hq 13 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_11 : 11 ∉ P := fun hq => by have := hmod 11 hq (by norm_num) (by norm_num); norm_num at this
+  have hn_43 : 43 ∉ P := fun hq => hn_11 (hF1 43 hq 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_601 : 601 ∉ P := fun hq => hn_43 (hF1 601 hq 43 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_727 : 727 ∉ P := fun hq => hX_13 (hF1 727 hq 13 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_853 : 853 ∉ P := fun hq => hX_61 (hF1 853 hq 61 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_17 : 17 ∉ P := fun hq => by have := hmod 17 hq (by norm_num) (by norm_num); norm_num at this
+  have hn_67 : 67 ∉ P := fun hq => hn_17 (hF1 67 hq 17 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_937 : 937 ∉ P := fun hq => hn_67 (hF1 937 hq 67 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_73 : 73 ∉ P := fun hq => hX_37 (hF1 73 hq 37 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  have hn_1021 : 1021 ∉ P := fun hq => hn_73 (hF1 1021 hq 73 (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  let β : ℕ → ℚ := fun x =>
+    if x = 3 then (11504 / 6821)
+    else if x = 5 then (8628 / 6821)
+    else if x = 7 then (608 / 531)
+    else if x = 19 then (7190 / 6821)
+    else if x = 31 then (512 / 495)
+    else if x = 127 then 1
+    else ((x : ℚ) + 1) / ((x : ℚ) - 1)
+  have hBd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+    intro p hp
+    have hp127 : p ≠ 127 := fun h => hX_127 (h ▸ hp)
+    by_cases e3 : p = 3; · subst e3; simp [β]; norm_num
+    by_cases e5 : p = 5; · subst e5; simp [β]; norm_num
+    by_cases e7 : p = 7; · subst e7; simp [β]; norm_num
+    by_cases e19 : p = 19; · subst e19; simp [β]; norm_num
+    by_cases e31 : p = 31; · subst e31; simp [β]; norm_num
+    simp only [β, e3, e5, e7, e19, e31, hp127, ↓reduceIte]
+    exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
+  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p + 1 →
+      (∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ∉ ({257} : Finset ℕ) → c' ∣ p + 1 → c ≤ c') →
+      β c ≠ ((c : ℚ) + 1) / ((c : ℚ) - 1) → (1 + 1 / (c : ℚ)) * β p ≤ β c := by
+    intro p hp c hc hd hl hne
+    have hc127 : c ≠ 127 := fun h => hX_127 (h ▸ hc)
+    have hc' : c = 3 ∨ c = 5 ∨ c = 7 ∨ c = 19 ∨ c = 31 := by
+      by_contra hcon; push Not at hcon
+      obtain ⟨n3, n5, n7, n19, n31⟩ := hcon
+      simp only [β, n3, n5, n7, n19, n31, hc127, ↓reduceIte] at hne
+      exact hne rfl
+    rcases hc' with rfl | rfl | rfl | rfl | rfl
+    · have e := hF3 p hp 5 hI_5 3 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · have e := hF3 p hp 19 hI_19 5 (by norm_num) (by norm_num) (by norm_num) hd (by norm_num)
+      subst e
+      simp [β]; norm_num
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx16 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+        (by
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+          · exact hX_13 hp
+          · exact hn_181 hp
+          · exact hX_223 hp
+          · exact hX_433 hp
+          · exact hn_601 hp
+          · exact hn_727 hp
+          · exact hn_853 hp
+          · exact hn_937 hp
+          · exact hn_1021 hp)
+      exact far_step (c := 7) (N := 1063) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx15 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+        (by
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rintro (rfl | rfl | rfl)
+          · exact hX_37 hp
+          · exact hX_151 hp
+          · exact hX_607 hp)
+      exact far_step (c := 19) (N := 1437) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+    · obtain ⟨hp3, hp5⟩ := ne35_of_dvd (by norm_num) hd
+      have hfar := b223_nx17 (hP p hp).1 (hmod p hp hp3 hp5) hd hl (hbad p hp) (hsq p hp)
+        (by
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rintro (rfl)
+          · exact hX_61 hp)
+      exact far_step (c := 31) (N := 991) (by norm_num) hfar (hBd p hp).2 (by simp [β]; norm_num)
+  exact close257 hP hm he E β hBd h4 (by simp [β]; norm_num) (by simp [β]; norm_num)
+
+theorem no223 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hm : 24 ≤ m) (he : 2 ≤ e)
+    (E : (2 ^ m + 1) * (1 + 257 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 257 ^ e * ∏ p ∈ P, p)
+    (hI_3 : 3 ∈ P) (hI_5 : 5 ∈ P) (hI_7 : 7 ∈ P) (hI_19 : 19 ∈ P) (hI_31 : 31 ∈ P) (hX_13 : 13 ∉ P) (hX_37 : 37 ∉ P) (hX_61 : 61 ∉ P) (hX_127 : 127 ∉ P) (hX_151 : 151 ∉ P) (hX_223 : 223 ∉ P) : False := by
+  classical
+  obtain ⟨-, -, hmod, hbad, hsq, hF1, hF3⟩ := base_facts hP E hI_5 hI_19
+  by_cases hI_433 : 433 ∈ P
+  · by_cases hI_607 : 607 ∈ P
+    · by_cases hI_1213 : 1213 ∈ P
+      · by_cases hI_3463 : 3463 ∈ P
+        · exact b223_leaf1 hP hm he E hI_3 hI_5 hI_7 hI_19 hI_31 hI_433 hI_607 hI_1213 hI_3463 hX_13 hX_37 hX_61 hX_127 hX_151 hX_223
+        · have hX_3463 : 3463 ∉ P := hI_3463
+          exact b223_leaf2 hP hm he E hI_3 hI_5 hI_7 hI_19 hI_31 hI_433 hI_607 hI_1213 hX_13 hX_37 hX_61 hX_127 hX_151 hX_223 hX_3463
+      · have hX_1213 : 1213 ∉ P := hI_1213
+        exact b223_leaf3 hP hm he E hI_3 hI_5 hI_7 hI_19 hI_31 hI_433 hI_607 hX_13 hX_37 hX_61 hX_127 hX_151 hX_223 hX_1213
+    · have hX_607 : 607 ∉ P := hI_607
+      exact b223_leaf4 hP hm he E hI_3 hI_5 hI_7 hI_19 hI_31 hI_433 hX_13 hX_37 hX_61 hX_127 hX_151 hX_223 hX_607
+  · have hX_433 : 433 ∉ P := hI_433
+    by_cases hI_607 : 607 ∈ P
+    · by_cases hI_991 : 991 ∈ P
+      · exact b223_leaf5 hP hm he E hI_3 hI_5 hI_7 hI_19 hI_31 hI_607 hI_991 hX_13 hX_37 hX_61 hX_127 hX_151 hX_223 hX_433
+      · have hX_991 : 991 ∉ P := hI_991
+        exact b223_leaf6 hP hm he E hI_3 hI_5 hI_7 hI_19 hI_31 hI_607 hX_13 hX_37 hX_61 hX_127 hX_151 hX_223 hX_433 hX_991
+    · have hX_607 : 607 ∉ P := hI_607
+      exact b223_leaf7 hP hm he E hI_3 hI_5 hI_7 hI_19 hI_31 hX_13 hX_37 hX_61 hX_127 hX_151 hX_223 hX_433 hX_607
+
 -- Section 4. Assembly.
 
 theorem main : H1 → H2 →
@@ -1339,10 +3318,16 @@ theorem main : H1 → H2 →
     have h127 := hkill 127 (by decide)
     have h151 := hkill 151 (by decide)
     by_cases h223 : 223 ∣ n
-    · exact (hA1 n hn hS he32 ha16 ha24 h3 h5 h7 h13 h19 h31 h37 h61 h127 h151 h223).trans
-        (le_max_left _ _)
-    · exact (hA2 n hn hS he32 ha16 ha24 h3 h5 h7 h13 h19 h31 h37 h61 h127 h151 h223).trans
-        (le_max_right _ _)
+    · by_cases h1783 : 1783 ∣ n
+      · exact (hA1 n hn hS he32 ha16 ha24 h3 h5 h7 h13 h19 h31 h37 h61 h127 h151 h223
+          h1783).trans (le_max_left _ _)
+      · exact (hA2 n hn hS he32 ha16 ha24 h3 h5 h7 h13 h19 h31 h37 h61 h127 h151 h223
+          h1783).trans (le_max_right _ _)
+    · have hX : ∀ q, ¬ q ∣ n →
+          q ∉ (n.primeFactors.erase 2).filter (fun r => r ∉ ({257} : Finset ℕ)) :=
+        fun q hq h => hq (hmem_dvd q h)
+      exact (no223 hP ha24 he2 E h3P h5P h7P h19P h31P h13P (hX 37 h37) (hX 61 h61)
+        (hX 127 h127) (hX 151 h151) (hX 223 h223)).elim
   · exact (no31 hP ha24 he2 E h3P h5P h7P h19P h13P (fun h => h31 (hmem_dvd 31 h))).elim
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H3_R3_H2_R1
