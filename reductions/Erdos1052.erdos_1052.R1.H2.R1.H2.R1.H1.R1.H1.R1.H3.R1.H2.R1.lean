@@ -19,7 +19,10 @@ case 274177 occurs once and 8192 divides the multiplicity of 137089.
 Every prime dividing a/64 is at least 41 in both cases. The third prime p
 also forces a prime of multiplicity one: 2p-1 if p is 1 modulo 3, and 4p-1
 if p is 2 modulo 3. The small upper bounds on this companion in H1 and H2
-come from bounding the contribution of all other odd parts.
+come from bounding the contribution of all other odd parts. When exactly
+three odd primes repeat, 7927 also occurs exactly once in both branches.
+The finite exclusions bound the product of all high primes and exhaust the
+possible low factors.
 -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H2_R1
@@ -2039,6 +2042,1470 @@ theorem triple_consequences {n p b : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnit
 
 end Triple
 
+namespace Erdos1052Cutoff
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
+
+private theorem geom_tail (J : Finset ℕ) (m : ℕ) (lo : ∀ j ∈ J, m ≤ j) :
+    ∑ j ∈ J, (1 / 2 : ℚ)^j ≤ 2 * (1 / 2 : ℚ)^m := by
+  let M := J.sup id + 1
+  have sub : J ⊆ Finset.Ico m M := fun j hj ↦ Finset.mem_Ico.mpr
+    ⟨lo j hj, Nat.lt_succ_of_le (Finset.le_sup (f := id) hj)⟩
+  calc
+    _ ≤ ∑ j ∈ Finset.Ico m M, (1 / 2 : ℚ)^j :=
+      Finset.sum_le_sum_of_subset_of_nonneg sub (fun _ _ _ ↦ by positivity)
+    _ ≤ (1 / 2 : ℚ)^m / (1 - 1/2) := geom_sum_Ico_le_of_lt_one (by norm_num) (by norm_num)
+    _ = _ := by ring
+
+private def oddPart (q : ℕ) := (q+1) / 2^(q+1).factorization 2
+
+private theorem exp_eq {q u : ℕ} (h : oddPart q = u) :
+    2^(q+1).factorization 2 * u = q+1 := by
+  rw [← h]
+  exact Nat.ordProj_mul_ordCompl_eq_self _ _
+
+theorem dyadic_fiber (L : Finset ℕ) {u X : ℕ} (u0 : 0 < u) (X0 : 0 < X)
+    (shape : ∀ q ∈ L, oddPart q = u ∧ X < q ∧ 2 ∣ q+1) :
+    ∑ q ∈ L, 1 / ((q : ℚ)+1) ≤ 2 / (X : ℚ) ∧
+    ∑ q ∈ L, 1 / ((q : ℚ)+1) ≤ 1 / (u : ℚ) := by
+  classical
+  rcases L.eq_empty_or_nonempty with rfl | hL
+  · simp [div_nonneg, Nat.cast_nonneg]
+  let k := fun q : ℕ ↦ (q+1).factorization 2
+  let J := L.image k
+  have hJ : J.Nonempty := hL.image _
+  let m := J.min' hJ
+  have hm : m ∈ J := J.min'_mem _
+  obtain ⟨v,hv,he⟩ := Finset.mem_image.mp hm
+  have ev : 2^m*u = v+1 := he ▸ exp_eq (shape v hv).1
+  have evq : (2 : ℚ)^m*u = (v : ℚ)+1 := by exact_mod_cast ev
+  have vX : (X : ℚ) ≤ v+1 := by exact_mod_cast (show X ≤ v+1 by have := (shape v hv).2.1; omega)
+  have m1 : 1 ≤ m := he ▸ Nat.prime_two.factorization_pos_of_dvd (by omega) (shape v hv).2.2
+  have u2 : 2*u ≤ v+1 := by
+    rw [← ev]
+    exact Nat.mul_le_mul_right _ (show 2^1 ≤ 2^m from Nat.pow_le_pow_right (by decide) m1)
+  have uq : (0 : ℚ) < u := by exact_mod_cast u0
+  have Xq : (0 : ℚ) < X := by exact_mod_cast X0
+  have u2q : 2*(u : ℚ) ≤ v+1 := by exact_mod_cast u2
+  have inj : Set.InjOn k (↑L : Set ℕ) := by
+    intro x hx y hy hxy
+    have ex := exp_eq (shape x hx).1
+    have ey := exp_eq (shape y hy).1
+    change (x+1).factorization 2 = (y+1).factorization 2 at hxy
+    rw [hxy] at ex
+    omega
+  have bound : ∑ q ∈ L, 1 / ((q : ℚ)+1) ≤ 2 / ((v : ℚ)+1) := by
+    calc
+      _ = ∑ q ∈ L, (1 / 2 : ℚ)^(k q) * (1 / (u : ℚ)) := by
+        apply Finset.sum_congr rfl
+        intro q hq
+        have h : (2 : ℚ)^(k q)*u = (q : ℚ)+1 := by exact_mod_cast exp_eq (shape q hq).1
+        rw [one_div_pow, ← h]
+        ring
+      _ = (∑ j ∈ J, (1 / 2 : ℚ)^j) * (1 / (u : ℚ)) := by
+        rw [Finset.sum_mul, Finset.sum_image inj]
+      _ ≤ (2 * (1 / 2 : ℚ)^m) * (1 / (u : ℚ)) :=
+        mul_le_mul_of_nonneg_right (geom_tail J m (fun j hj ↦ J.min'_le j hj)) (by positivity)
+      _ = _ := by rw [one_div_pow, ← evq]; ring
+  exact ⟨bound.trans (div_le_div_of_nonneg_left (by norm_num) Xq vX),
+    bound.trans ((div_le_div_iff₀ (by positivity) uq).mpr (by linarith))⟩
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
+
+private def Supported (S : Finset ℕ) (u : ℕ) : Prop :=
+  u ≠ 0 ∧ ∀ r : ℕ, r.Prime → r ∣ u → r ∈ S
+
+theorem smooth_tail (L S D : Finset ℕ) {X : ℕ} (hX : 2 ≤ X)
+    (hs : ∀ r ∈ S, r.Prime) (hD : ∀ u ∈ D, Supported S u)
+    (hL : ∀ q ∈ L, X < q ∧ 2 ∣ q+1 ∧
+      ∀ r : ℕ, r.Prime → r ≠ 2 → r ∣ q+1 → r ∈ S) :
+    ∑ q ∈ L, 2 / ((q : ℚ)-1) ≤
+      4 * ((D.card : ℚ)*(2 / X) +
+        (∏ r ∈ S, (r : ℚ)/((r : ℚ)-1) - ∑ u ∈ D, 1/(u : ℚ))) := by
+  classical
+  let U := L.image oddPart ∪ D
+  have dsub : D ⊆ U := Finset.subset_union_right
+  have maps (q) (hq : q ∈ L) : oddPart q ∈ U :=
+    Finset.mem_union_left _ (Finset.mem_image_of_mem _ hq)
+  have supp (u) (hu : u ∈ U) : Supported S u := by
+    rcases Finset.mem_union.mp hu with hu | hu
+    · obtain ⟨q,hq,rfl⟩ := Finset.mem_image.mp hu
+      have neq : q+1 ≠ 0 := by omega
+      refine ⟨(Nat.ordCompl_pos 2 neq).ne', fun r hr hd ↦ ?_⟩
+      exact (hL q hq).2.2 r hr (fun eq ↦ by subst r; exact Nat.not_dvd_ordCompl Nat.prime_two neq hd)
+        (hd.trans (Nat.ordCompl_dvd _ _))
+    · exact hD u hu
+  let F := fun u : ℕ ↦ ∑ q ∈ L.filter (fun q ↦ oddPart q = u), 1/((q : ℚ)+1)
+  have fiber (u) (hu : u ∈ U) : F u ≤ 2/(X : ℚ) ∧ F u ≤ 1/(u : ℚ) :=
+    dyadic_fiber _ (Nat.pos_of_ne_zero (supp u hu).1) (by omega) (fun q hq ↦ by
+      obtain ⟨hqL,he⟩ := Finset.mem_filter.mp hq
+      exact ⟨he,(hL _ hqL).1,(hL _ hqL).2.1⟩)
+  have small : ∑ u ∈ D, F u ≤ (D.card : ℚ)*(2 / X) := by
+    simpa [nsmul_eq_mul] using Finset.sum_le_card_nsmul D F (2/(X : ℚ))
+      (fun u hu ↦ (fiber u (dsub hu)).1)
+  have large : ∑ u ∈ U \ D, F u ≤
+      ∏ r ∈ S, (r : ℚ)/((r : ℚ)-1) - ∑ u ∈ D, 1/(u : ℚ) := by
+    refine (Finset.sum_le_sum (fun u hu ↦ (fiber u (Finset.sdiff_subset hu)).2)).trans ?_
+    rw [Finset.sum_sdiff_eq_sub dsub]
+    exact sub_le_sub_right (smooth_recip S hs U supp) _
+  have total : ∑ q ∈ L, 1/((q : ℚ)+1) ≤ (D.card : ℚ)*(2/X) +
+      (∏ r ∈ S, (r : ℚ)/((r : ℚ)-1) - ∑ u ∈ D, 1/(u : ℚ)) := by
+    rw [← Finset.sum_fiberwise_of_maps_to maps]
+    change ∑ u ∈ U, F u ≤ _
+    rw [← Finset.sum_sdiff (f := F) dsub]
+    linarith
+  calc
+    _ ≤ ∑ q ∈ L, 4 * (1 / ((q : ℚ)+1)) := by
+      refine Finset.sum_le_sum fun q hq ↦ ?_
+      have hq3 : (3 : ℚ) ≤ q := by exact_mod_cast (show 3 ≤ q by have := (hL _ hq).1; omega)
+      rw [mul_one_div, div_le_div_iff₀ (by linarith) (by linarith)]
+      linarith
+    _ = 4 * ∑ q ∈ L, 1 / ((q : ℚ)+1) := (Finset.mul_sum ..).symm
+    _ ≤ _ := by linarith
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
+
+private def tailMass (S D : Finset ℕ) (N X : ℕ) : ℚ :=
+  (N : ℚ)*(2/X) + 4*((D.card : ℚ)*(2/X) +
+    (∏ r ∈ S, (r : ℚ)/((r : ℚ)-1) - ∑ u ∈ D, 1/(u : ℚ)))
+
+theorem high_product {P S D C : Finset ℕ} {a K K' X : ℕ}
+    (hX : 2 ≤ X) (hS : ∀ r ∈ S, r.Prime) (hD : ∀ u ∈ D, Supported S u)
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (hK : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ S)
+    (balance : (2^a+1)*K'*∏ q ∈ P,(q+1) = 2^(a+1)*K*∏ q ∈ P,q)
+    (low : ∀ q ∈ P, q ≤ X → q ∈ C)
+    (mass : tailMass S D C.card X < 1) :
+    ∏ q ∈ P.filter (fun q ↦ X < q), (1+1/(q : ℚ)) ≤
+      1/(1-tailMass S D C.card X) := by
+  classical
+  obtain ⟨closed,_,unique,_⟩ := facts hP hK balance
+  obtain ⟨g,hg⟩ := exists_child S
+  let H := P.filter (fun q ↦ X < q)
+  let R := H.filter (fun q ↦ g q ∉ H)
+  have memP {q} (hq : q ∈ H) : q ∈ P := (Finset.mem_filter.mp hq).1
+  have isprime {q} (hq : q ∈ H) := hP q (memP hq)
+  have nonone {q} (hq : g q ∈ H) : g q ≠ 1 := (isprime hq).1.ne_one
+  have edge {q} (hq : q ∈ H) (h : g q ≠ 1) : g q ∈ P := by
+    obtain ⟨hr,h2,hs⟩ := (hg q).2.2.1 h
+    exact closed _ hr h2 hs _ (memP hq) (hg q).1
+  have inj {q q'} (hq : q ∈ H) (hq' : q' ∈ H) (h : g q ≠ 1) (he : g q = g q') :
+      q = q' := by
+    obtain ⟨hr,h2,hs⟩ := (hg q).2.2.1 h
+    exact unique _ hr h2 hs q (memP hq) q' (memP hq') (hg q).1 (he ▸ (hg q').1)
+  have twice {q} (hq : q ∈ H) (hc : g q ∈ H) : 2*g q ≤ q+1 :=
+    two_mul_le (isprime hc).1 (isprime hc).2 (isprime hq).1 (isprime hq).2 (hg q).1
+  let β := fun q : ℕ ↦ ((q : ℚ)+1)/((q : ℚ)-1)
+  have path : ∏ q ∈ H, (1+1/(q : ℚ)) ≤ ∏ q ∈ R, β q :=
+    path_bound g β H.card H rfl (fun _ h ↦ (isprime h).1.pos)
+      (fun q h hc ↦ by have := twice h hc; have := (isprime hc).1.two_le; omega)
+      (fun _ h _ h' hc he ↦ inj h h' (nonone hc) he)
+      (fun _ h ↦ one_add_le_B (isprime h).1.two_le)
+      (fun _ h hc ↦ B_step (isprime hc).1.two_le (twice h hc))
+  let w := fun q : ℕ ↦ 2/((q : ℚ)-1)
+  let T := R.filter (fun q ↦ g q ≠ 1)
+  let L := R.filter (fun q ↦ ¬g q ≠ 1)
+  have rH {q} (h : q ∈ R) : q ∈ H := (Finset.mem_filter.mp h).1
+  have size : T.card ≤ C.card := by
+    apply Finset.card_le_card_of_injOn g
+    · intro q h
+      obtain ⟨hr,hn⟩ := Finset.mem_filter.mp h
+      have hp := edge (rH hr) hn
+      have out : g q ∉ H := (Finset.mem_filter.mp hr).2
+      exact low _ hp (by by_contra! hlt; exact out (Finset.mem_filter.mpr ⟨hp,hlt⟩))
+    · intro q h q' h' he
+      exact inj (rH (Finset.mem_filter.mp h).1) (rH (Finset.mem_filter.mp h').1)
+        (Finset.mem_filter.mp h).2 he
+  have large {q} (hq : q ∈ R) : X < q := (Finset.mem_filter.mp (rH hq)).2
+  have Xpos : (0 : ℚ) < X := by exact_mod_cast (show 0 < X by omega)
+  have ws : ∑ q ∈ T, w q ≤ (C.card : ℚ)*(2/X) := by
+    calc
+      _ ≤ T.card • (2/(X : ℚ)) := Finset.sum_le_card_nsmul _ _ _ (fun q hq ↦ by
+        have hn : X+1 ≤ q := large (Finset.mem_filter.mp hq).1
+        have hh : (X : ℚ)+1 ≤ q := by exact_mod_cast hn
+        exact div_le_div_of_nonneg_left (by norm_num) Xpos (by linarith))
+      _ ≤ _ := by
+        rw [nsmul_eq_mul]
+        exact mul_le_mul_of_nonneg_right (by exact_mod_cast size) (by positivity)
+  have wl := smooth_tail L S D hX hS hD (fun q hq ↦ by
+    obtain ⟨hr,he⟩ := Finset.mem_filter.mp hq
+    have odd := (isprime (rH hr)).1.eq_two_or_odd.resolve_left (isprime (rH hr)).2
+    exact ⟨large hr, by omega, (hg q).2.1 (not_not.mp he)⟩)
+  have sumBound : ∑ q ∈ R, w q ≤ tailMass S D C.card X := by
+    have he := Finset.sum_filter_add_sum_filter_not R (fun q ↦ g q ≠ 1) w
+    change ∑ q ∈ T, w q + ∑ q ∈ L, w q = _ at he
+    unfold tailMass
+    change ∑ q ∈ L, w q ≤ _ at wl
+    linarith
+  have pos {q} (hq : q ∈ R) : (1 : ℚ) < q := by exact_mod_cast (show 1 < q by have := large hq; omega)
+  have wn (q) (hq : q ∈ R) : 0 ≤ w q := div_nonneg (by norm_num) (by linarith [pos hq])
+  have eq : ∏ q ∈ R, β q = ∏ q ∈ R, (1+w q) := by
+    apply Finset.prod_congr rfl
+    intro q hq
+    dsimp [β,w]
+    field_simp [ne_of_gt (sub_pos.mpr (pos hq))]
+    ring
+  have prod0 : 0 ≤ ∏ q ∈ R, (1+w q) :=
+    Finset.prod_nonneg fun q hq ↦ by linarith [wn q hq]
+  refine path.trans ?_
+  rw [eq,le_div_iff₀ (by linarith : 0 < 1-tailMass S D C.card X)]
+  have hs := one_sub_sum_mul_prod_le R w wn
+  nlinarith [mul_nonneg (sub_nonneg.mpr sumBound) prod0]
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
+
+private def simple (n : ℕ) (S : Finset ℕ) := (n.primeFactors.erase 2).filter (fun r ↦ r ∉ S)
+private def low (n : ℕ) (S : Finset ℕ) (X : ℕ) := (simple n S).filter (fun r ↦ r ≤ X)
+private def high (n : ℕ) (S : Finset ℕ) (X : ℕ) := (simple n S).filter (fun r ↦ X < r)
+private def budget (n : ℕ) (S : Finset ℕ) (X : ℕ) :=
+  padicValNat 2 n + 1 - S.card - ∑ q ∈ low n S X, (q+1).factorization 2
+
+theorem mem_simple {n q : ℕ} {S : Finset ℕ} (hn : n ≠ 0) :
+    q ∈ simple n S ↔ q.Prime ∧ q ≠ 2 ∧ q ∣ n ∧ q ∉ S := by
+  simp only [simple, Finset.mem_filter, Finset.mem_erase, Nat.mem_primeFactors]
+  tauto
+
+theorem two_budget {n X : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ r, r ∈ S ↔ r.Prime ∧ r ≠ 2 ∧ r^2 ∣ n) :
+    S.card + ∑ q ∈ low n S X, (q+1).factorization 2 + (high n S X).card ≤ padicValNat 2 n+1 := by
+  classical
+  let w := fun q : ℕ ↦ (1+q^n.factorization q).factorization 2
+  let O := n.primeFactors.erase 2
+  have oddweight {q : ℕ} (hq : q ∈ O) : 1 ≤ w q := by
+    obtain ⟨ne,mem⟩ := Finset.mem_erase.mp hq
+    have odd := (Nat.prime_of_mem_primeFactors mem).odd_of_ne_two ne
+    apply Nat.prime_two.factorization_pos_of_dvd (by omega)
+    rw [add_comm, ← even_iff_two_dvd]
+    exact (odd.pow).add_one
+  have one {q} (hq : q ∈ simple n S) : w q = (q+1).factorization 2 := by
+    obtain ⟨pr,ne,dv,ns⟩ := (mem_simple h.2.ne').mp hq
+    have pos := pr.factorization_pos_of_dvd h.2.ne' dv
+    have lt : ¬ 2 ≤ n.factorization q := fun he ↦
+      ns ((hs q).mpr ⟨pr,ne,(pr.pow_dvd_iff_le_factorization h.2.ne').mpr he⟩)
+    dsimp [w]
+    rw [show n.factorization q = 1 by omega, pow_one, add_comm]
+  have sumAll : ∑ q ∈ O, w q ≤ padicValNat 2 n+1 := by
+    have he := congrArg (fun t : ℕ ↦ t.factorization 2) (prod_eq_two_mul h)
+    change (∏ q ∈ n.primeFactors, (1+q^n.factorization q)).factorization 2 = (2*n).factorization 2 at he
+    rw [Nat.factorization_prod (fun _ _ ↦ by positivity), Nat.factorization_mul (by decide) h.2.ne'] at he
+    simp only [Finsupp.finsetSum_apply, Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+      Nat.factorization_def n Nat.prime_two] at he
+    refine (Finset.sum_le_sum_of_subset (Finset.erase_subset 2 n.primeFactors)).trans ?_
+    change (∑ q ∈ n.primeFactors, (1+q^n.factorization q).factorization 2) ≤ _
+    omega
+  have rep : O.filter (fun q ↦ q ∈ S) = S := by
+    ext q
+    simp only [Finset.mem_filter, and_iff_right_iff_imp]
+    intro hq
+    obtain ⟨pr,ne,dv⟩ := (hs q).mp hq
+    exact Finset.mem_erase.mpr ⟨ne,Nat.mem_primeFactors.mpr
+      ⟨pr,(dvd_pow_self q (by decide : 2 ≠ 0)).trans dv,h.2.ne'⟩⟩
+  have sw : S.card ≤ ∑ q ∈ S, w q := by
+    calc
+      _ = ∑ _q ∈ S, 1 := by simp
+      _ ≤ _ := Finset.sum_le_sum fun q hq ↦ oddweight ((by
+        rw [← rep] at hq
+        exact (Finset.mem_filter.mp hq).1) : q ∈ O)
+  have lh : ∑ q ∈ low n S X, (q+1).factorization 2 = ∑ q ∈ low n S X, w q :=
+    Finset.sum_congr rfl fun q hq ↦ (one (Finset.mem_filter.mp hq).1).symm
+  have hw : (high n S X).card ≤ ∑ q ∈ high n S X, w q := by
+    calc
+      _ = ∑ _q ∈ high n S X, 1 := by simp
+      _ ≤ _ := Finset.sum_le_sum fun q hq ↦ oddweight (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).1
+  have split := Finset.sum_filter_add_sum_filter_not O (fun q ↦ q ∈ S) w
+  rw [rep] at split
+  change ∑ q ∈ S, w q + ∑ q ∈ simple n S, w q = _ at split
+  have parts := Finset.sum_filter_add_sum_filter_not (simple n S) (fun q ↦ q ≤ X) w
+  simp only [not_le] at parts
+  change ∑ q ∈ low n S X, w q + ∑ q ∈ high n S X, w q = _ at parts
+  omega
+
+theorem cardinal_tail {n X : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ r, r ∈ S ↔ r.Prime ∧ r ≠ 2 ∧ r^2 ∣ n) (hX : 0 < X)
+    (room : budget n S X < X) :
+    ∏ q ∈ high n S X, (1+1/(q : ℚ)) ≤ 1/(1-(budget n S X : ℚ)/X) := by
+  have Xq : (0 : ℚ) < X := by exact_mod_cast hX
+  have cap : (high n S X).card ≤ budget n S X := by
+    have := two_budget (X := X) h hs
+    unfold budget
+    omega
+  have bound : (∑ q ∈ high n S X, 1/(q : ℚ)) ≤ (budget n S X : ℚ)/X := by
+    calc
+      _ ≤ (high n S X).card • (1/(X : ℚ)) := Finset.sum_le_card_nsmul _ _ _
+        (fun q hq ↦ one_div_le_one_div_of_le Xq (by exact_mod_cast (Finset.mem_filter.mp hq).2.le))
+      _ ≤ _ := by
+        rw [nsmul_eq_mul, mul_one_div]
+        exact div_le_div_of_nonneg_right (by exact_mod_cast cap) Xq.le
+  have pos : 0 < 1-(budget n S X : ℚ)/X := by
+    have : (budget n S X : ℚ)/X < 1 := (div_lt_one Xq).mpr (by exact_mod_cast room)
+    linarith
+  rw [le_div_iff₀ pos]
+  have e := one_sub_sum_mul_prod_le (high n S X) (fun q : ℕ ↦ 1/(q : ℚ)) (fun _ _ ↦ by positivity)
+  have nonneg : 0 ≤ ∏ q ∈ high n S X, (1+1/(q : ℚ)) := Finset.prod_nonneg fun _ _ ↦ by positivity
+  nlinarith [mul_nonneg (sub_nonneg.mpr bound) nonneg]
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
+
+private def abundance (T : Finset ℕ) : ℚ := ∏ q ∈ T, (1+1/(q : ℚ))
+private def boost (n : ℕ) (S : Finset ℕ) : ℚ :=
+  (1+1/(2 : ℚ)^(padicValNat 2 n)) * ∏ r ∈ S, (1+1/(r : ℚ)^2)
+
+/-- The actual low simple factors must attain the stated lower abundance thresholds. -/
+private def Window (n : ℕ) (S : Finset ℕ) : Prop :=
+  ∀ X : ℕ, 2 ≤ X →
+    abundance (low n S X) ≤ 2 ∧
+    (S.card + (∑ q ∈ low n S X, (q+1).factorization 2) + (high n S X).card ≤ padicValNat 2 n+1) ∧
+    (∀ C D : Finset ℕ, low n S X ⊆ C → (∀ u ∈ D, Supported S u) →
+      tailMass S D C.card X < 1 →
+      2*(1-tailMass S D C.card X) ≤ boost n S * abundance (low n S X)) ∧
+    (budget n S X < X →
+      2*(1-(budget n S X : ℚ)/X) ≤ boost n S * abundance (low n S X))
+
+theorem window_of_perfect {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ q, q ∈ S ↔ q.Prime ∧ q ≠ 2 ∧ q^2 ∣ n) (h2 : 2 ∣ n) : Window n S := by
+  classical
+  obtain ⟨K,K',P,hP,hK,KK,ratio,E,mem⟩ := setup7 h hs h2
+  have link : P = simple n S := Finset.ext fun q ↦ (mem q).trans (mem_simple h.2.ne').symm
+  subst P
+  have K0 : K ≠ 0 := fun e ↦ ((hs 2).mp (hK 2 Nat.prime_two (e ▸ dvd_zero 2))).2.1 rfl
+  have Kq : (0 : ℚ) < K := by exact_mod_cast Nat.pos_of_ne_zero K0
+  let a := padicValNat 2 n
+  let P := simple n S
+  have hpos (q) (hq : q ∈ P) : 0 < q := (hP q hq).1.pos
+  have hEq : (1+1/(2 : ℚ)^a) * ((K' : ℚ) / K) * abundance P = 2 := by
+    have hY : (0 : ℚ) < ∏ q ∈ P, (q : ℚ) :=
+      Finset.prod_pos fun q hq ↦ by exact_mod_cast hpos q hq
+    have hcast : ((2 : ℚ)^a+1)*K'*∏ q ∈ P, ((q : ℚ)+1) =
+        2^(a+1)*K*∏ q ∈ P,(q : ℚ) := by
+      have e := congrArg (Nat.cast : ℕ → ℚ) E
+      push_cast at e
+      exact e
+    have e : abundance P = (∏ q ∈ P, ((q : ℚ)+1)) / ∏ q ∈ P, (q : ℚ) := by
+      rw [abundance,← Finset.prod_div_distrib]
+      refine Finset.prod_congr rfl fun q hq ↦ ?_
+      have : (0 : ℚ) < q := by exact_mod_cast hpos q hq
+      field_simp
+    have powpos : (0 : ℚ) < (2 : ℚ)^a := by positivity
+    rw [e]
+    field_simp
+    rw [pow_succ] at hcast
+    linarith
+  intro X X2
+  have split : abundance (low n S X) * abundance (high n S X) = abundance P := by
+    simpa only [abundance,low,high,not_le] using
+      Finset.prod_filter_mul_prod_filter_not P (fun q ↦ q ≤ X) (fun q : ℕ ↦ 1+1/(q : ℚ))
+  have base1 : (1 : ℚ) ≤ 1+1/(2 : ℚ)^a := by
+    have : (0 : ℚ) ≤ 1/(2 : ℚ)^a := by positivity
+    linarith
+  have ratio1 : (1 : ℚ) ≤ (K' : ℚ)/K := (one_le_div Kq).mpr (by exact_mod_cast KK)
+  have fac1 : (1 : ℚ) ≤ (1+1/(2 : ℚ)^a)*((K' : ℚ)/K) := one_le_mul_of_one_le_of_one_le base1 ratio1
+  have abund1 (T : Finset ℕ) : 1 ≤ abundance T := one_le_prod_one_add T _ (fun _ _ ↦ by positivity)
+  have bnd : (1+1/(2 : ℚ)^a)*((K' : ℚ)/K) ≤ boost n S := mul_le_mul_of_nonneg_left ratio (by positivity)
+  have value : (1+1/(2 : ℚ)^a)*((K' : ℚ)/K)*abundance (low n S X)*abundance (high n S X) = 2 := by
+    rw [mul_assoc,split,hEq]
+  have lim (d : ℚ) (hd : d < 1) (hh : abundance (high n S X) ≤ 1/(1-d)) :
+      2*(1-d) ≤ boost n S * abundance (low n S X) := by
+    have l := mul_le_mul_of_nonneg_right bnd (by linarith [abund1 (low n S X)] : 0 ≤ abundance (low n S X))
+    have v := mul_le_mul l hh (by linarith [abund1 (high n S X)]) (by nlinarith [abund1 (low n S X)])
+    rw [value, mul_one_div] at v
+    exact (le_div_iff₀ (by linarith)).mp v
+  refine ⟨?_,two_budget h hs,?_,?_⟩
+  · calc
+      abundance (low n S X) ≤ abundance (low n S X) * ((1+1/(2 : ℚ)^a)*((K' : ℚ)/K)) :=
+        le_mul_of_one_le_right (by linarith [abund1 (low n S X)]) fac1
+      _ = (1+1/(2 : ℚ)^a)*((K' : ℚ)/K)*abundance (low n S X) := mul_comm _ _
+      _ ≤ _ := (le_mul_of_one_le_right (by exact mul_nonneg (by linarith : 0 ≤ (1+1/(2 : ℚ)^a)*((K' : ℚ)/K)) (by linarith [abund1 (low n S X)])) (abund1 (high n S X))).trans_eq value
+  · intro C D cover smooth hm
+    exact lim _ hm (high_product X2 (fun r hr ↦ ((hs r).mp hr).1) smooth hP hK E
+      (fun q hq small ↦ cover (Finset.mem_filter.mpr ⟨hq,small⟩)) hm)
+  · intro room
+    have Xpos : (0 : ℚ) < X := by exact_mod_cast (show 0 < X by omega)
+    exact lim _ ((div_lt_one Xpos).mpr (by exact_mod_cast room)) (cardinal_tail h hs (by omega) room)
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
+
+/-- All bounded products of the indicated prime powers. The first coordinate
+is the prime and the second coordinate is its largest allowed exponent. -/
+private def products (V : ℕ) : List (ℕ × ℕ) → List ℕ
+  | [] => [1]
+  | (r,e) :: rest =>
+    let smaller := products V rest
+    (List.range (e+1)).flatMap fun k ↦
+      (smaller.map (fun u ↦ r^k*u)).filter (fun t ↦ t ≤ V)
+
+/-- Every positive bounded integer supported by the listed primes appears.
+Repeating a base in the list only enlarges the set of generated products. -/
+theorem products_complete (V : ℕ) (G : List (ℕ × ℕ)) {t : ℕ} (ht : 0 < t) (small : t ≤ V)
+    (allowed : ∀ f : ℕ, f.Prime → f ∣ t → ∃ e, (f,e) ∈ G ∧ t.factorization f ≤ e) :
+    t ∈ products V G := by
+  induction G generalizing t with
+  | nil =>
+    by_cases he : t = 1
+    · simp [he,products]
+    · obtain ⟨_,im,_⟩ := allowed t.minFac (Nat.minFac_prime he) (Nat.minFac_dvd _)
+      simp at im
+  | cons head rest ih =>
+    obtain ⟨r,e⟩ := head
+    by_cases useHead : r.Prime ∧ r ∣ t ∧ t.factorization r ≤ e
+    · obtain ⟨pr,dv,le⟩ := useHead
+      let u := t / r^t.factorization r
+      have up : 0 < u := Nat.ordCompl_pos r ht.ne'
+      have du : u ∣ t := Nat.ordCompl_dvd _ _
+      have recombine : r^t.factorization r * u = t := Nat.ordProj_mul_ordCompl_eq_self _ _
+      have inside : u ∈ products V rest := by
+        apply ih up ((Nat.le_of_dvd ht du).trans small)
+        intro f pf fd
+        have ne : f ≠ r := fun h ↦ by subst f; exact Nat.not_dvd_ordCompl pr ht.ne' fd
+        obtain ⟨a,mem,cap⟩ := allowed f pf (fd.trans du)
+        refine ⟨a,?_,(Nat.factorization_le_iff_dvd up.ne' ht.ne').mpr du f |>.trans cap⟩
+        rcases List.mem_cons.mp mem with h | h
+        · exact (ne (congrArg Prod.fst h)).elim
+        · exact h
+      apply List.mem_flatMap.mpr
+      refine ⟨t.factorization r,List.mem_range.mpr (by omega),List.mem_filter.mpr ⟨?_,by simpa using small⟩⟩
+      exact List.mem_map.mpr ⟨u,inside,recombine⟩
+    · have inside : t ∈ products V rest := by
+        apply ih ht small
+        intro f pf fd
+        obtain ⟨a,mem,cap⟩ := allowed f pf fd
+        rcases List.mem_cons.mp mem with he | he
+        · cases he
+          exact (useHead ⟨pf,fd,cap⟩).elim
+        · exact ⟨a,he,cap⟩
+      apply List.mem_flatMap.mpr
+      refine ⟨0,List.mem_range.mpr (by omega),List.mem_filter.mpr ⟨?_,by simpa using small⟩⟩
+      exact List.mem_map.mpr ⟨t,inside,by simp⟩
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
+
+private def generators (s spent c : List ℕ) (h : ℕ) : List (ℕ × ℕ) :=
+  ((2 :: s).map (fun r ↦ (r,h))) ++ ((c.filter (fun r ↦ r ∉ spent)).map (fun r ↦ (r,1)))
+
+theorem closed_cover {P : Finset ℕ} {s spent c : List ℕ} {a K K' X h : ℕ}
+    (height : X+1 < 2^(h+1))
+    (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
+    (hK : ∀ r : ℕ, r.Prime → r ∣ K → r ∈ s.toFinset)
+    (E : (2^a+1)*K'*∏ q ∈ P,(q+1) = 2^(a+1)*K*∏ q ∈ P,q)
+    (spentParent : ∀ r ∈ spent, ∃ m ∈ P, m ∈ c ∧ r ∣ m+1)
+    (eligible : ℕ → Prop) (necessary : ∀ q ∈ P, q ≤ X → q ∉ c → eligible q)
+    (closed : ∀ t ∈ products (X+1) (generators s spent c h),
+      (t-1).Prime → eligible (t-1) → t-1 ∈ c) :
+    ∀ q ∈ P, q ≤ X → q ∈ c := by
+  obtain ⟨cl,_,uni,_,_,sq,_⟩ := facts hP hK E
+  intro q
+  induction q using Nat.strong_induction_on with
+  | h q ih =>
+    intro hq small
+    by_contra nc
+    have pos : 0 < q+1 := by omega
+    have member : q+1 ∈ products (X+1) (generators s spent c h) := by
+      apply products_complete _ _ pos (by omega)
+      intro r pr dv
+      by_cases big : r = 2 ∨ r ∈ s
+      · refine ⟨h,List.mem_append_left _ (List.mem_map.mpr ⟨r,List.mem_cons.mpr big,rfl⟩),?_⟩
+        by_contra! tooLarge
+        have power : 2^(h+1) ≤ r^(q+1).factorization r := by
+          calc
+            2^(h+1) ≤ r^(h+1) := Nat.pow_le_pow_left pr.two_le _
+            _ ≤ _ := Nat.pow_le_pow_right pr.pos tooLarge
+        have le := Nat.le_of_dvd pos (Nat.ordProj_dvd (q+1) r)
+        omega
+      · push Not at big
+        have ns : r ∉ s.toFinset := by simpa using big.2
+        have rp := cl r pr big.1 ns q hq dv
+        have twice := two_mul_le pr big.1 (hP q hq).1 (hP q hq).2 dv
+        have rc := ih r (by have := pr.two_le; omega) rp (by have := pr.two_le; omega)
+        have free : r ∉ spent := by
+          intro used
+          obtain ⟨m,hm,hmc,edge⟩ := spentParent r used
+          exact nc (uni r pr big.1 ns q hq m hm dv edge ▸ hmc)
+        refine ⟨1,List.mem_append_right _ (List.mem_map.mpr
+          ⟨r,List.mem_filter.mpr ⟨rc,by simpa using free⟩,rfl⟩),?_⟩
+        by_contra! large
+        exact sq r pr big.1 ns q hq (by simpa only [pow_two] using
+          (pr.pow_dvd_iff_le_factorization pos.ne').mpr (show 2 ≤ (q+1).factorization r from large))
+    have answer := closed (q+1) member (by simpa using (hP q hq).1) (by simpa using necessary q hq small nc)
+    exact nc (by simpa using answer)
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
+
+private def core : List ℕ := [3,5,7,19,31,223,991,1783]
+private def spent : List ℕ := [3,5,7,31,223]
+private def support (p b : ℕ) := [p,b,67280421310721]
+private def special (p b : ℕ) : Finset ℕ := {1,p,b}
+
+private def wheel : ℕ := 47627803207274453619963653825415154198868504558788460306577031095690996304833866367853846554459837743042494582533182406897119126001431157676093742699129145211825537313906204004496951856874480902011541778167678448172335706365891574629246095092690412384818482374147632159071698831569502331749042841444805614514123485534720656630761789931262880928748635612684026600101676149174250561675478326645695928409486293774932426506138252092846319788855403795522097478498584726963004980878593001434507958074120208490719784192904561100600871187255774657425702183486710721464891585160294197787846590956039933993827485455477808046724102962858996216259571434141551832717031614623477118189968288374019119906300018606924708900172580225074366991513258360488732182849722778777906376311846616276205088366955473657367965910
+
+set_option maxRecDepth 8192 in
+private theorem wheel_factorial : wheel ∣ Nat.factorial 1898 := by decide
+
+theorem wheel_prime {q : ℕ} (qprime : q.Prime) (qlo : 1899 ≤ q) : Nat.gcd q wheel = 1 := by
+  change q.Coprime wheel
+  apply qprime.coprime_iff_not_dvd.mpr
+  intro dv
+  have := (Nat.Prime.dvd_factorial qprime).mp (dv.trans wheel_factorial)
+  omega
+
+private def eligible (p b : ℕ) (once : Bool) (q : ℕ) : Bool :=
+  1899 ≤ q && q % 3 == 1 && !(support p b).contains q &&
+    (once || q != 7927) && q.gcd wheel == 1
+
+private structure Trial where
+  cutoff : ℕ
+  height : ℕ
+  pool : List ℕ
+
+private def covers (p b : ℕ) (once : Bool) (t : Trial) : Bool :=
+  (products (t.cutoff+1) (generators (support p b) spent t.pool t.height)).all
+    (fun k ↦ !(eligible p b once (k-1)) || t.pool.contains (k-1))
+
+private structure Conditions (n p b : ℕ) (once : Bool) : Prop where
+  perfect : Erdos1052.IsUnitaryPerfect n
+  evenN : 2 ∣ n
+  large : 64 ≤ padicValNat 2 n
+  repeats : ∀ r, r ∈ (support p b).toFinset ↔ r.Prime ∧ r ≠ 2 ∧ r^2 ∣ n
+  coreIn : ∀ r ∈ core, r ∈ simple n (support p b).toFinset
+  small : ∀ r ∈ simple n (support p b).toFinset, r < 1899 → r ∈ core
+  modThree : ∀ r ∈ simple n (support p b).toFinset, 1899 ≤ r → r % 3 = 1
+  flag : 7927 ∈ simple n (support p b).toFinset → once = true
+
+theorem listed {n p b : ℕ} {once : Bool} (actual : Conditions n p b once) (t : Trial)
+    (ht : t.cutoff+1 < 2^(t.height+1))
+    (base : ∀ r ∈ core, r ∈ t.pool) (test : covers p b once t = true) :
+    low n (support p b).toFinset t.cutoff ⊆ t.pool.toFinset := by
+  obtain ⟨K,K',P,hP,hK,_,_,E,pm⟩ := setup7 actual.perfect actual.repeats actual.evenN
+  have link : P = simple n (support p b).toFinset := Finset.ext fun q ↦ (pm q).trans (mem_simple actual.perfect.2.ne').symm
+  subst P
+  have parents (r) (hr : r ∈ spent) : ∃ m ∈ simple n (support p b).toFinset, m ∈ t.pool ∧ r ∣ m+1 := by
+    have get (m) (hm : m ∈ core) (dvd : r ∣ m+1) : ∃ j ∈ simple n (support p b).toFinset, j ∈ t.pool ∧ r ∣ j+1 :=
+      Exists.intro m (And.intro (actual.coreIn m hm) (And.intro (base m hm) dvd))
+    simp only [spent,List.mem_cons,List.mem_nil_iff,or_false] at hr
+    rcases hr with rfl | rfl | rfl | rfl | rfl
+    · exact get 5 (by decide) (by decide)
+    · exact get 19 (by decide) (by decide)
+    · exact get 223 (by decide) (by decide)
+    · exact get 991 (by decide) (by decide)
+    · exact get 1783 (by decide) (by decide)
+  have necessary (q) (hq : q ∈ simple n (support p b).toFinset) (_ : q ≤ t.cutoff) (nc : q ∉ t.pool) :
+      eligible p b once q = true := by
+    have lo : 1899 ≤ q := by by_contra! v; exact nc (base q (actual.small q hq v))
+    have neq := ((mem_simple actual.perfect.2.ne').mp hq).2.2.2
+    have ns : q ∉ support p b := by simpa using neq
+    have flag : once = true ∨ q ≠ 7927 := by by_cases eq : q = 7927; exact Or.inl (actual.flag (eq ▸ hq)); exact Or.inr eq
+    simpa [eligible,lo,actual.modThree q hq lo,ns,wheel_prime (hP q hq).1 lo] using flag
+  have closed (k) (hk : k ∈ products (t.cutoff+1) (generators (support p b) spent t.pool t.height))
+      (_ : (k-1).Prime) (ok : eligible p b once (k-1) = true) : k-1 ∈ t.pool := by
+    unfold covers at test
+    have := List.all_eq_true.mp test k hk
+    simpa [ok] using this
+  intro r hr
+  obtain ⟨rp,rX⟩ := Finset.mem_filter.mp hr
+  exact List.mem_toFinset.mpr (closed_cover ht hP hK E parents (fun q ↦ eligible p b once q = true)
+    necessary closed r rp rX)
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+
+private def upperBoost (p b : ℕ) : ℚ :=
+  (1+1/(2 : ℚ)^64) * ∏ r ∈ (support p b).toFinset, (1+1/(r : ℚ)^2)
+
+private def separated (p b : ℕ) (t : Trial) : Prop :=
+  let d := tailMass (support p b).toFinset (special p b) t.pool.toFinset.card t.cutoff
+  d < 1 ∧ upperBoost p b * abundance t.pool.toFinset < 2*(1-d)
+
+private instance (p b : ℕ) (t : Trial) : Decidable (separated p b t) := by
+  unfold separated
+  infer_instance
+
+private def validTrial (p b : ℕ) (o : Bool) (t : Trial) : Bool :=
+  2 ≤ t.cutoff && t.cutoff+1 < 2^(t.height+1) &&
+  core.all (fun q ↦ t.pool.contains q) && covers p b o t && decide (separated p b t)
+
+theorem exclude_trial {n p b : ℕ} {once : Bool} (actual : Conditions n p b once) (t : Trial)
+    (cert : validTrial p b once t = true) : False := by
+  simp only [validTrial,Bool.and_eq_true,decide_eq_true_eq] at cert
+  obtain ⟨⟨⟨⟨X2,ht⟩,base⟩,test⟩,hm,sep⟩ := cert
+  have cover := listed actual t ht (fun r hr ↦ by simpa using List.all_eq_true.mp base r hr) test
+  let S := (support p b).toFinset
+  have supported (r) (hr : r ∈ S) : Supported S r := by
+    have prime := ((actual.repeats r).mp hr).1
+    exact ⟨prime.ne_zero,fun d hd dv ↦ (Nat.prime_dvd_prime_iff_eq hd prime).mp dv ▸ hr⟩
+  have dOk : ∀ d ∈ special p b, Supported S d := by
+    intro d member
+    simp only [special,Finset.mem_insert,Finset.mem_singleton] at member
+    rcases member with rfl | rfl | rfl
+    · exact ⟨by decide,fun r hr dv ↦ absurd (Nat.dvd_one.mp dv) hr.ne_one⟩
+    · exact supported _ (by simp [S,support])
+    · exact supported _ (by simp [S,support])
+  have w := window_of_perfect actual.perfect actual.repeats actual.evenN t.cutoff X2
+  have bound := w.2.2.1 t.pool.toFinset (special p b) cover dOk hm
+  have cap : boost n S ≤ upperBoost p b := by
+    have le : (2 : ℚ)^64 ≤ (2 : ℚ)^(padicValNat 2 n) := pow_le_pow_right₀ (by norm_num) actual.large
+    have f : (1+1/(2 : ℚ)^(padicValNat 2 n)) ≤ 1+1/(2 : ℚ)^64 := by linarith [one_div_le_one_div_of_le (by positivity) le]
+    apply mul_le_mul_of_nonneg_right f
+    exact Finset.prod_nonneg fun _ _ ↦ by positivity
+  have full : abundance (low n S t.cutoff) ≤ abundance t.pool.toFinset := by
+    apply Finset.prod_le_prod_of_subset_of_one_le cover
+    · intro q _; positivity
+    · intro q _ _; exact le_add_of_nonneg_right (by positivity)
+  have upper0 : 0 ≤ upperBoost p b := by
+    apply mul_nonneg (by positivity)
+    exact Finset.prod_nonneg fun _ _ ↦ by positivity
+  have low0 : 0 ≤ abundance (low n S t.cutoff) := Finset.prod_nonneg fun _ _ ↦ by positivity
+  exact (not_lt_of_ge (bound.trans (mul_le_mul cap full low0 upper0))) sep
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
+
+private theorem coreFacts {q : ℕ} (hq : q ∈ core) : q.Prime ∧ q ≠ 2 ∧ q < 1899 := by
+  simp only [core,List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
+
+private theorem outsideSmall {q p b : ℕ} (lt : q < 1899) (lo : 3151 ≤ p) (hb : b = 137089 ∨ b = 274177) :
+    q ∉ ({p,b,67280421310721} : Finset ℕ) := by
+  simp only [Finset.mem_insert,Finset.mem_singleton]
+  omega
+
+private theorem threeRemainder {q : ℕ} (h1 : ¬ 3 ∣ q+1) (h0 : ¬ 3 ∣ q) : q % 3 = 1 := by omega
+
+theorem actual_conditions {n p b : ℕ} {S : Finset ℕ} {flag : Bool} (h : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ r, r ∈ S ↔ r.Prime ∧ r ≠ 2 ∧ r^2 ∣ n) (shape : S = {p,b,67280421310721})
+    (lo : 3151 ≤ p) (fixed : b = 137089 ∨ b = 274177)
+    (a64 : 64 ≤ padicValNat 2 n)
+    (small : ∀ q, q.Prime → q ∣ n → q < 1899 → q = 2 ∨ q ∈ core)
+    (anchor : ∀ q ∈ core, q ∣ n)
+    (once : (7927 ∣ n ∧ ¬7927^2 ∣ n) → flag = true) :
+    Conditions n p b flag := by
+  have equal : S = (support p b).toFinset := by simpa [support] using shape
+  have two : 2 ∣ n := dvd_of_one_le_padicValNat (by omega : 1 ≤ padicValNat 2 n)
+  have lowMem (q) (hq : q ∈ core) : q ∈ simple n S := by
+    obtain ⟨pr,ne,lt⟩ := coreFacts hq
+    exact (mem_simple h.2.ne').mpr ⟨pr,ne,anchor q hq,shape ▸ outsideSmall lt lo fixed⟩
+  obtain ⟨K,K',P,hP,hK,_,_,E,pm⟩ := setup7 h hs two
+  have pp : P = simple n S := Finset.ext fun q ↦ (pm q).trans (mem_simple h.2.ne').symm
+  subst P
+  obtain ⟨_,_,unique,_⟩ := facts hP hK E
+  have threeP := lowMem 3 (by decide)
+  have fiveP := lowMem 5 (by decide)
+  have ns := ((mem_simple h.2.ne').mp threeP).2.2.2
+  constructor
+  · exact h
+  · exact two
+  · exact a64
+  · simpa only [← equal] using hs
+  · simpa only [← equal] using lowMem
+  · rw [← equal]
+    intro q hq qlo
+    obtain ⟨pr,ne,dv,_⟩ := (mem_simple h.2.ne').mp hq
+    exact (small q pr dv qlo).resolve_left ne
+  · rw [← equal]
+    intro q hq qlo
+    have no3 : ¬3 ∣ q+1 := by
+      intro dvd
+      have e := unique 3 (by decide) (by decide) ns q hq 5 fiveP dvd (by decide)
+      omega
+    have no3q : ¬3 ∣ q := by
+      intro dvd
+      have e := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 3) (hP q hq).1).mp dvd
+      omega
+    exact threeRemainder no3 no3q
+  · rw [← equal]
+    intro hq
+    obtain ⟨prime,ne,dv,out⟩ := (mem_simple h.2.ne').mp hq
+    exact once ⟨dv,fun sq ↦ out ((hs _).mpr ⟨prime,ne,sq⟩)⟩
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+private def no7927Candidates : List ℕ := [3319, 3331, 3391, 3499, 3529, 3607, 3697, 3709, 3739, 3769, 3877, 3967, 4027, 4051, 4111, 4159, 4177, 4231, 4261, 4339, 4357, 4447, 4507, 4567, 4591, 4621, 4639, 4801, 4831, 4861, 4909, 4951, 4987, 5167, 5179, 5227, 5419, 5431, 5479, 5557, 5581, 5659, 5749, 5839, 5851, 6037, 6079]
+
+private def pairListed (p : ℕ) : Bool :=
+  p % 3 != 1 || p.gcd wheel != 1 || (2*p-1).gcd wheel != 1 || no7927Candidates.contains p
+
+set_option maxRecDepth 4096 in
+private theorem pass3188 : ((List.range' 3188 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass3316 : ((List.range' 3316 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass3444 : ((List.range' 3444 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass3572 : ((List.range' 3572 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass3700 : ((List.range' 3700 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass3828 : ((List.range' 3828 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass3956 : ((List.range' 3956 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass4084 : ((List.range' 4084 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass4212 : ((List.range' 4212 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass4340 : ((List.range' 4340 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass4468 : ((List.range' 4468 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass4596 : ((List.range' 4596 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass4724 : ((List.range' 4724 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass4852 : ((List.range' 4852 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass4980 : ((List.range' 4980 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass5108 : ((List.range' 5108 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass5236 : ((List.range' 5236 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass5364 : ((List.range' 5364 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass5492 : ((List.range' 5492 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass5620 : ((List.range' 5620 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass5748 : ((List.range' 5748 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass5876 : ((List.range' 5876 128).all pairListed) = true := by decide
+set_option maxRecDepth 4096 in
+private theorem pass6004 : ((List.range' 6004 108).all pairListed) = true := by decide
+
+theorem no7927_list {p : ℕ} (pLo : 3188 ≤ p) (pHi : p ≤ 6111)
+    (mod3 : p % 3 = 1) (pr : p.Prime) (qr : (2*p-1).Prime) : p ∈ no7927Candidates := by
+  have test {i k : ℕ} (h : (List.range' i k).all pairListed = true) (lo : i ≤ p) (hi : p < i+k) :
+      pairListed p = true := by
+    apply List.all_eq_true.mp h
+    exact List.mem_range'_1.mpr ⟨lo,hi⟩
+  have good : pairListed p = true := by
+    by_cases bound3188 : p < 3316
+    · exact test pass3188 (by omega) (by omega)
+    by_cases bound3316 : p < 3444
+    · exact test pass3316 (by omega) (by omega)
+    by_cases bound3444 : p < 3572
+    · exact test pass3444 (by omega) (by omega)
+    by_cases bound3572 : p < 3700
+    · exact test pass3572 (by omega) (by omega)
+    by_cases bound3700 : p < 3828
+    · exact test pass3700 (by omega) (by omega)
+    by_cases bound3828 : p < 3956
+    · exact test pass3828 (by omega) (by omega)
+    by_cases bound3956 : p < 4084
+    · exact test pass3956 (by omega) (by omega)
+    by_cases bound4084 : p < 4212
+    · exact test pass4084 (by omega) (by omega)
+    by_cases bound4212 : p < 4340
+    · exact test pass4212 (by omega) (by omega)
+    by_cases bound4340 : p < 4468
+    · exact test pass4340 (by omega) (by omega)
+    by_cases bound4468 : p < 4596
+    · exact test pass4468 (by omega) (by omega)
+    by_cases bound4596 : p < 4724
+    · exact test pass4596 (by omega) (by omega)
+    by_cases bound4724 : p < 4852
+    · exact test pass4724 (by omega) (by omega)
+    by_cases bound4852 : p < 4980
+    · exact test pass4852 (by omega) (by omega)
+    by_cases bound4980 : p < 5108
+    · exact test pass4980 (by omega) (by omega)
+    by_cases bound5108 : p < 5236
+    · exact test pass5108 (by omega) (by omega)
+    by_cases bound5236 : p < 5364
+    · exact test pass5236 (by omega) (by omega)
+    by_cases bound5364 : p < 5492
+    · exact test pass5364 (by omega) (by omega)
+    by_cases bound5492 : p < 5620
+    · exact test pass5492 (by omega) (by omega)
+    by_cases bound5620 : p < 5748
+    · exact test pass5620 (by omega) (by omega)
+    by_cases bound5748 : p < 5876
+    · exact test pass5748 (by omega) (by omega)
+    by_cases bound5876 : p < 6004
+    · exact test pass5876 (by omega) (by omega)
+    exact test pass6004 (by omega) (by omega)
+  simpa [pairListed,mod3,wheel_prime pr (by omega),wheel_prime qr (by omega)] using good
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+
+
+
+private def trial_274177_3319 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 6637, 8191, 16381, 37657, 106207, 131071, 212383, 228223, 262111, 524221, 524287]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3319 {n : ℕ} (h : Conditions n 3319 274177 false) : False :=
+  exclude_trial h trial_274177_3319 (by decide +kernel)
+
+private def trial_274177_3331 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 6661, 8191, 16381, 26647, 37657, 106591, 131071, 213181, 228223, 262111, 524221, 524287, 622477]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3331 {n : ℕ} (h : Conditions n 3331 274177 false) : False :=
+  exclude_trial h trial_274177_3331 (by decide +kernel)
+
+private def trial_274177_3391 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 6781, 8191, 16381, 27127, 37657, 128857, 131071, 216991, 228223, 257713, 262111, 433981, 524221, 524287, 622477]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3391 {n : ℕ} (h : Conditions n 3391 274177 false) : False :=
+  exclude_trial h trial_274177_3391 (by decide +kernel)
+
+private def trial_274177_3499 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 6997, 8191, 16381, 37657, 131071, 132961, 223903, 228223, 262111, 265921, 524221, 524287, 531841, 531847]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3499 {n : ℕ} (h : Conditions n 3499 274177 false) : False :=
+  exclude_trial h trial_274177_3499 (by decide +kernel)
+
+private def trial_274177_3529 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7057, 8191, 16381, 37657, 112927, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3529 {n : ℕ} (h : Conditions n 3529 274177 false) : False :=
+  exclude_trial h trial_274177_3529 (by decide +kernel)
+
+private def trial_274177_3607 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7213, 8191, 16381, 37657, 131071, 228223, 262111, 274093]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3607 {n : ℕ} (h : Conditions n 3607 274177 false) : False :=
+  exclude_trial h trial_274177_3607 (by decide +kernel)
+
+private def trial_274177_3697 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7393, 8191, 16381, 37657, 131071, 228223, 262111, 280933]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3697 {n : ℕ} (h : Conditions n 3697 274177 false) : False :=
+  exclude_trial h trial_274177_3697 (by decide +kernel)
+
+private def trial_274177_3709 : Trial := ⟨1500000,20,[3, 5, 7, 19, 31, 223, 991, 1783, 7417, 8191, 16381, 29671, 37657, 59341, 118681, 118687, 131071, 228223, 237343, 237361, 237373, 262111, 474751, 524221, 524287, 622477, 949471, 1048447, 1048573, 1127383, 1244953]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3709 {n : ℕ} (h : Conditions n 3709 274177 false) : False :=
+  exclude_trial h trial_274177_3709 (by decide +kernel)
+
+private def trial_274177_3739 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7477, 8191, 16381, 37657, 131071, 228223, 239263, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3739 {n : ℕ} (h : Conditions n 3739 274177 false) : False :=
+  exclude_trial h trial_274177_3739 (by decide +kernel)
+
+private def trial_274177_3769 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 7537, 8191, 15073, 16381, 37657, 120607, 131071, 228223, 241183, 262111, 524221, 524287, 622477]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3769 {n : ℕ} (h : Conditions n 3769 274177 false) : False :=
+  exclude_trial h trial_274177_3769 (by decide +kernel)
+
+private def trial_274177_3877 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7753, 8191, 16381, 37657, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3877 {n : ℕ} (h : Conditions n 3877 274177 false) : False :=
+  exclude_trial h trial_274177_3877 (by decide +kernel)
+
+private def trial_274177_3967 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7933, 8191, 16381, 37657, 63463, 126943, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_3967 {n : ℕ} (h : Conditions n 3967 274177 false) : False :=
+  exclude_trial h trial_274177_3967 (by decide +kernel)
+
+private def trial_274177_4027 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8053, 8191, 16381, 37657, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4027 {n : ℕ} (h : Conditions n 4027 274177 false) : False :=
+  exclude_trial h trial_274177_4027 (by decide +kernel)
+
+private def trial_274177_4051 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8101, 8191, 16381, 37657, 129631, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4051 {n : ℕ} (h : Conditions n 4051 274177 false) : False :=
+  exclude_trial h trial_274177_4051 (by decide +kernel)
+
+private def trial_274177_4111 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8221, 16381, 32887, 37657, 131071, 156217, 228223, 262111, 263071, 312397, 524221, 524287]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4111 {n : ℕ} (h : Conditions n 4111 274177 false) : False :=
+  exclude_trial h trial_274177_4111 (by decide +kernel)
+
+private def trial_274177_4159 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8317, 16381, 16633, 37657, 131071, 133087, 228223, 262111, 524221, 524287]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4159 {n : ℕ} (h : Conditions n 4159 274177 false) : False :=
+  exclude_trial h trial_274177_4159 (by decide +kernel)
+
+private def trial_274177_4177 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8353, 16381, 37657, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4177 {n : ℕ} (h : Conditions n 4177 274177 false) : False :=
+  exclude_trial h trial_274177_4177 (by decide +kernel)
+
+private def trial_274177_4231 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8461, 16381, 16921, 37657, 131071, 135367, 135391, 228223, 262111, 524221, 524287, 622477, 642997]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4231 {n : ℕ} (h : Conditions n 4231 274177 false) : False :=
+  exclude_trial h trial_274177_4231 (by decide +kernel)
+
+private def trial_274177_4261 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8521, 16381, 17041, 37657, 131071, 136327, 136351, 228223, 262111, 323797, 524221, 524287, 622477, 647557, 647593]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4261 {n : ℕ} (h : Conditions n 4261 274177 false) : False :=
+  exclude_trial h trial_274177_4261 (by decide +kernel)
+
+private def trial_274177_4339 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8677, 16381, 37657, 131071, 164881, 228223, 262111, 277663, 329761]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4339 {n : ℕ} (h : Conditions n 4339 274177 false) : False :=
+  exclude_trial h trial_274177_4339 (by decide +kernel)
+
+private def trial_274177_4357 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8713, 16381, 37657, 131071, 139423, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4357 {n : ℕ} (h : Conditions n 4357 274177 false) : False :=
+  exclude_trial h trial_274177_4357 (by decide +kernel)
+
+private def trial_274177_4447 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8893, 16381, 37657, 71143, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4447 {n : ℕ} (h : Conditions n 4447 274177 false) : False :=
+  exclude_trial h trial_274177_4447 (by decide +kernel)
+
+private def trial_274177_4507 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9013, 16381, 37657, 72103, 131071, 144223, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4507 {n : ℕ} (h : Conditions n 4507 274177 false) : False :=
+  exclude_trial h trial_274177_4507 (by decide +kernel)
+
+private def trial_274177_4567 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9133, 16381, 37657, 73063, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4567 {n : ℕ} (h : Conditions n 4567 274177 false) : False :=
+  exclude_trial h trial_274177_4567 (by decide +kernel)
+
+private def trial_274177_4591 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9181, 16381, 37657, 131071, 174457, 228223, 262111, 293791]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4591 {n : ℕ} (h : Conditions n 4591 274177 false) : False :=
+  exclude_trial h trial_274177_4591 (by decide +kernel)
+
+private def trial_274177_4621 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9241, 16381, 18481, 37657, 131071, 228223, 262111, 351157, 524221, 524287, 591391]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4621 {n : ℕ} (h : Conditions n 4621 274177 false) : False :=
+  exclude_trial h trial_274177_4621 (by decide +kernel)
+
+private def trial_274177_4639 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9277, 16381, 18553, 37657, 131071, 228223, 262111, 524221, 524287]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4639 {n : ℕ} (h : Conditions n 4639 274177 false) : False :=
+  exclude_trial h trial_274177_4639 (by decide +kernel)
+
+private def trial_274177_4801 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9601, 16381, 37657, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4801 {n : ℕ} (h : Conditions n 4801 274177 false) : False :=
+  exclude_trial h trial_274177_4801 (by decide +kernel)
+
+private def trial_274177_4831 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9661, 16381, 37657, 131071, 154591, 183577, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4831 {n : ℕ} (h : Conditions n 4831 274177 false) : False :=
+  exclude_trial h trial_274177_4831 (by decide +kernel)
+
+private def trial_274177_4861 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9721, 16381, 19441, 37657, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4861 {n : ℕ} (h : Conditions n 4861 274177 false) : False :=
+  exclude_trial h trial_274177_4861 (by decide +kernel)
+
+private def trial_274177_4909 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9817, 16381, 37657, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4909 {n : ℕ} (h : Conditions n 4909 274177 false) : False :=
+  exclude_trial h trial_274177_4909 (by decide +kernel)
+
+private def trial_274177_4951 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9901, 16381, 19801, 37657, 39607, 131071, 158407, 188137, 228223, 262111, 376237, 524221, 524287, 622477]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4951 {n : ℕ} (h : Conditions n 4951 274177 false) : False :=
+  exclude_trial h trial_274177_4951 (by decide +kernel)
+
+private def trial_274177_4987 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9973, 16381, 37657, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_4987 {n : ℕ} (h : Conditions n 4987 274177 false) : False :=
+  exclude_trial h trial_274177_4987 (by decide +kernel)
+
+private def trial_274177_5167 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10333, 16381, 37657, 131071, 165343, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5167 {n : ℕ} (h : Conditions n 5167 274177 false) : False :=
+  exclude_trial h trial_274177_5167 (by decide +kernel)
+
+private def trial_274177_5179 : Trial := ⟨250000,17,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10357, 16381, 37657, 131071, 228223]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5179 {n : ℕ} (h : Conditions n 5179 274177 false) : False :=
+  exclude_trial h trial_274177_5179 (by decide +kernel)
+
+private def trial_274177_5227 : Trial := ⟨250000,17,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10453, 16381, 37657, 131071, 228223]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5227 {n : ℕ} (h : Conditions n 5227 274177 false) : False :=
+  exclude_trial h trial_274177_5227 (by decide +kernel)
+
+private def trial_274177_5419 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10837, 16381, 21673, 37657, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5419 {n : ℕ} (h : Conditions n 5419 274177 false) : False :=
+  exclude_trial h trial_274177_5419 (by decide +kernel)
+
+private def trial_274177_5431 : Trial := ⟨250000,17,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10861, 16381, 37657, 131071, 228223]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5431 {n : ℕ} (h : Conditions n 5431 274177 false) : False :=
+  exclude_trial h trial_274177_5431 (by decide +kernel)
+
+private def trial_274177_5479 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10957, 16381, 37657, 131071, 175327, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5479 {n : ℕ} (h : Conditions n 5479 274177 false) : False :=
+  exclude_trial h trial_274177_5479 (by decide +kernel)
+
+private def trial_274177_5557 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11113, 16381, 37657, 88903, 131071, 177823, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5557 {n : ℕ} (h : Conditions n 5557 274177 false) : False :=
+  exclude_trial h trial_274177_5557 (by decide +kernel)
+
+private def trial_274177_5581 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11161, 16381, 37657, 44647, 89293, 131071, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5581 {n : ℕ} (h : Conditions n 5581 274177 false) : False :=
+  exclude_trial h trial_274177_5581 (by decide +kernel)
+
+private def trial_274177_5659 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11317, 16381, 37657, 131071, 181087, 228223, 262111, 362143]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5659 {n : ℕ} (h : Conditions n 5659 274177 false) : False :=
+  exclude_trial h trial_274177_5659 (by decide +kernel)
+
+private def trial_274177_5749 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11497, 16381, 22993, 37657, 131071, 183943, 218461, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5749 {n : ℕ} (h : Conditions n 5749 274177 false) : False :=
+  exclude_trial h trial_274177_5749 (by decide +kernel)
+
+private def trial_274177_5839 : Trial := ⟨250000,17,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11677, 16381, 37657, 131071, 228223]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5839 {n : ℕ} (h : Conditions n 5839 274177 false) : False :=
+  exclude_trial h trial_274177_5839 (by decide +kernel)
+
+private def trial_274177_5851 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11701, 16381, 37657, 46807, 93607, 131071, 222337, 228223, 262111]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_5851 {n : ℕ} (h : Conditions n 5851 274177 false) : False :=
+  exclude_trial h trial_274177_5851 (by decide +kernel)
+
+private def trial_137089_3319 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 6637, 8191, 16381, 37657, 106207, 131071, 212383, 228223, 262111, 274177, 524221, 524287]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3319 {n : ℕ} (h : Conditions n 3319 137089 false) : False :=
+  exclude_trial h trial_137089_3319 (by decide +kernel)
+
+private def trial_137089_3331 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 6661, 8191, 16381, 26647, 37657, 106591, 131071, 213181, 228223, 262111, 274177, 524221, 524287, 622477]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3331 {n : ℕ} (h : Conditions n 3331 137089 false) : False :=
+  exclude_trial h trial_137089_3331 (by decide +kernel)
+
+private def trial_137089_3391 : Trial := ⟨1000000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 6781, 8191, 16381, 27127, 37657, 128857, 131071, 216991, 228223, 257713, 262111, 274177, 433981, 524221, 524287, 622477]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3391 {n : ℕ} (h : Conditions n 3391 137089 false) : False :=
+  exclude_trial h trial_137089_3391 (by decide +kernel)
+
+private def trial_137089_3499 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 6997, 8191, 16381, 37657, 131071, 132961, 223903, 228223, 262111, 265921, 274177, 524221, 524287, 531841, 531847]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3499 {n : ℕ} (h : Conditions n 3499 137089 false) : False :=
+  exclude_trial h trial_137089_3499 (by decide +kernel)
+
+private def trial_137089_3529 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7057, 8191, 16381, 37657, 112927, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3529 {n : ℕ} (h : Conditions n 3529 137089 false) : False :=
+  exclude_trial h trial_137089_3529 (by decide +kernel)
+
+private def trial_137089_3607 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7213, 8191, 16381, 37657, 131071, 228223, 262111, 274093, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3607 {n : ℕ} (h : Conditions n 3607 137089 false) : False :=
+  exclude_trial h trial_137089_3607 (by decide +kernel)
+
+private def trial_137089_3697 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7393, 8191, 16381, 37657, 131071, 228223, 262111, 274177, 280933]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3697 {n : ℕ} (h : Conditions n 3697 137089 false) : False :=
+  exclude_trial h trial_137089_3697 (by decide +kernel)
+
+private def trial_137089_3709 : Trial := ⟨1500000,20,[3, 5, 7, 19, 31, 223, 991, 1783, 7417, 8191, 16381, 29671, 37657, 59341, 118681, 118687, 131071, 228223, 237343, 237361, 237373, 262111, 274177, 474751, 524221, 524287, 622477, 949471, 1048447, 1048573, 1127383, 1244953]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3709 {n : ℕ} (h : Conditions n 3709 137089 false) : False :=
+  exclude_trial h trial_137089_3709 (by decide +kernel)
+
+private def trial_137089_3739 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7477, 8191, 16381, 37657, 131071, 228223, 239263, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3739 {n : ℕ} (h : Conditions n 3739 137089 false) : False :=
+  exclude_trial h trial_137089_3739 (by decide +kernel)
+
+private def trial_137089_3769 : Trial := ⟨1000000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 7537, 8191, 15073, 16381, 37657, 120607, 131071, 228223, 241183, 262111, 274177, 524221, 524287, 622477]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3769 {n : ℕ} (h : Conditions n 3769 137089 false) : False :=
+  exclude_trial h trial_137089_3769 (by decide +kernel)
+
+private def trial_137089_3877 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 7753, 8191, 16381, 37657, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3877 {n : ℕ} (h : Conditions n 3877 137089 false) : False :=
+  exclude_trial h trial_137089_3877 (by decide +kernel)
+
+private def trial_137089_3967 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 7933, 8191, 16381, 37657, 63463, 126943, 131071, 228223, 262111, 274177, 524221, 524287]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_3967 {n : ℕ} (h : Conditions n 3967 137089 false) : False :=
+  exclude_trial h trial_137089_3967 (by decide +kernel)
+
+private def trial_137089_4027 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8053, 8191, 16381, 37657, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4027 {n : ℕ} (h : Conditions n 4027 137089 false) : False :=
+  exclude_trial h trial_137089_4027 (by decide +kernel)
+
+private def trial_137089_4051 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8101, 8191, 16381, 37657, 129631, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4051 {n : ℕ} (h : Conditions n 4051 137089 false) : False :=
+  exclude_trial h trial_137089_4051 (by decide +kernel)
+
+private def trial_137089_4111 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8221, 16381, 32887, 37657, 131071, 156217, 228223, 262111, 263071, 274177, 312397, 524221, 524287]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4111 {n : ℕ} (h : Conditions n 4111 137089 false) : False :=
+  exclude_trial h trial_137089_4111 (by decide +kernel)
+
+private def trial_137089_4159 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8317, 16381, 16633, 37657, 131071, 133087, 228223, 262111, 274177, 524221, 524287, 622477, 632053]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4159 {n : ℕ} (h : Conditions n 4159 137089 false) : False :=
+  exclude_trial h trial_137089_4159 (by decide +kernel)
+
+private def trial_137089_4177 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8353, 16381, 37657, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4177 {n : ℕ} (h : Conditions n 4177 137089 false) : False :=
+  exclude_trial h trial_137089_4177 (by decide +kernel)
+
+private def trial_137089_4231 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8461, 16381, 16921, 37657, 131071, 135367, 135391, 228223, 262111, 274177, 524221, 524287, 622477, 642997]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4231 {n : ℕ} (h : Conditions n 4231 137089 false) : False :=
+  exclude_trial h trial_137089_4231 (by decide +kernel)
+
+private def trial_137089_4261 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8521, 16381, 17041, 37657, 131071, 136327, 136351, 228223, 262111, 274177, 323797, 524221, 524287, 622477, 647557, 647593]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4261 {n : ℕ} (h : Conditions n 4261 137089 false) : False :=
+  exclude_trial h trial_137089_4261 (by decide +kernel)
+
+private def trial_137089_4339 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8677, 16381, 37657, 131071, 164881, 228223, 262111, 274177, 277663, 329761]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4339 {n : ℕ} (h : Conditions n 4339 137089 false) : False :=
+  exclude_trial h trial_137089_4339 (by decide +kernel)
+
+private def trial_137089_4357 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8713, 16381, 37657, 131071, 139423, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4357 {n : ℕ} (h : Conditions n 4357 137089 false) : False :=
+  exclude_trial h trial_137089_4357 (by decide +kernel)
+
+private def trial_137089_4447 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 8893, 16381, 37657, 71143, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4447 {n : ℕ} (h : Conditions n 4447 137089 false) : False :=
+  exclude_trial h trial_137089_4447 (by decide +kernel)
+
+private def trial_137089_4507 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9013, 16381, 37657, 72103, 131071, 144223, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4507 {n : ℕ} (h : Conditions n 4507 137089 false) : False :=
+  exclude_trial h trial_137089_4507 (by decide +kernel)
+
+private def trial_137089_4567 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9133, 16381, 37657, 73063, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4567 {n : ℕ} (h : Conditions n 4567 137089 false) : False :=
+  exclude_trial h trial_137089_4567 (by decide +kernel)
+
+private def trial_137089_4591 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9181, 16381, 37657, 131071, 174457, 228223, 262111, 274177, 293791]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4591 {n : ℕ} (h : Conditions n 4591 137089 false) : False :=
+  exclude_trial h trial_137089_4591 (by decide +kernel)
+
+private def trial_137089_4621 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9241, 16381, 18481, 37657, 131071, 228223, 262111, 274177, 351157, 524221, 524287, 591391]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4621 {n : ℕ} (h : Conditions n 4621 137089 false) : False :=
+  exclude_trial h trial_137089_4621 (by decide +kernel)
+
+private def trial_137089_4639 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9277, 16381, 18553, 37657, 131071, 228223, 262111, 274177, 524221, 524287]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4639 {n : ℕ} (h : Conditions n 4639 137089 false) : False :=
+  exclude_trial h trial_137089_4639 (by decide +kernel)
+
+private def trial_137089_4801 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9601, 16381, 37657, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4801 {n : ℕ} (h : Conditions n 4801 137089 false) : False :=
+  exclude_trial h trial_137089_4801 (by decide +kernel)
+
+private def trial_137089_4831 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9661, 16381, 37657, 131071, 154591, 183577, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4831 {n : ℕ} (h : Conditions n 4831 137089 false) : False :=
+  exclude_trial h trial_137089_4831 (by decide +kernel)
+
+private def trial_137089_4861 : Trial := ⟨600000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9721, 16381, 19441, 37657, 131071, 228223, 262111, 274177, 524221, 524287]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4861 {n : ℕ} (h : Conditions n 4861 137089 false) : False :=
+  exclude_trial h trial_137089_4861 (by decide +kernel)
+
+private def trial_137089_4909 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9817, 16381, 37657, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4909 {n : ℕ} (h : Conditions n 4909 137089 false) : False :=
+  exclude_trial h trial_137089_4909 (by decide +kernel)
+
+private def trial_137089_4951 : Trial := ⟨800000,19,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9901, 16381, 19801, 37657, 39607, 131071, 158407, 188137, 228223, 262111, 274177, 376237, 524221, 524287, 622477]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4951 {n : ℕ} (h : Conditions n 4951 137089 false) : False :=
+  exclude_trial h trial_137089_4951 (by decide +kernel)
+
+private def trial_137089_4987 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 9973, 16381, 37657, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_4987 {n : ℕ} (h : Conditions n 4987 137089 false) : False :=
+  exclude_trial h trial_137089_4987 (by decide +kernel)
+
+private def trial_137089_5167 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10333, 16381, 37657, 131071, 165343, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5167 {n : ℕ} (h : Conditions n 5167 137089 false) : False :=
+  exclude_trial h trial_137089_5167 (by decide +kernel)
+
+private def trial_137089_5179 : Trial := ⟨250000,17,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10357, 16381, 37657, 131071, 228223]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5179 {n : ℕ} (h : Conditions n 5179 137089 false) : False :=
+  exclude_trial h trial_137089_5179 (by decide +kernel)
+
+private def trial_137089_5227 : Trial := ⟨250000,17,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10453, 16381, 37657, 131071, 228223]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5227 {n : ℕ} (h : Conditions n 5227 137089 false) : False :=
+  exclude_trial h trial_137089_5227 (by decide +kernel)
+
+private def trial_137089_5419 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10837, 16381, 21673, 37657, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5419 {n : ℕ} (h : Conditions n 5419 137089 false) : False :=
+  exclude_trial h trial_137089_5419 (by decide +kernel)
+
+private def trial_137089_5431 : Trial := ⟨250000,17,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10861, 16381, 37657, 131071, 228223]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5431 {n : ℕ} (h : Conditions n 5431 137089 false) : False :=
+  exclude_trial h trial_137089_5431 (by decide +kernel)
+
+private def trial_137089_5479 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 10957, 16381, 37657, 131071, 175327, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5479 {n : ℕ} (h : Conditions n 5479 137089 false) : False :=
+  exclude_trial h trial_137089_5479 (by decide +kernel)
+
+private def trial_137089_5557 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11113, 16381, 37657, 88903, 131071, 177823, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5557 {n : ℕ} (h : Conditions n 5557 137089 false) : False :=
+  exclude_trial h trial_137089_5557 (by decide +kernel)
+
+private def trial_137089_5581 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11161, 16381, 37657, 44647, 89293, 131071, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5581 {n : ℕ} (h : Conditions n 5581 137089 false) : False :=
+  exclude_trial h trial_137089_5581 (by decide +kernel)
+
+private def trial_137089_5659 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11317, 16381, 37657, 131071, 181087, 228223, 262111, 274177, 362143]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5659 {n : ℕ} (h : Conditions n 5659 137089 false) : False :=
+  exclude_trial h trial_137089_5659 (by decide +kernel)
+
+private def trial_137089_5749 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11497, 16381, 22993, 37657, 131071, 183943, 218461, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5749 {n : ℕ} (h : Conditions n 5749 137089 false) : False :=
+  exclude_trial h trial_137089_5749 (by decide +kernel)
+
+private def trial_137089_5839 : Trial := ⟨250000,17,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11677, 16381, 37657, 131071, 228223]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5839 {n : ℕ} (h : Conditions n 5839 137089 false) : False :=
+  exclude_trial h trial_137089_5839 (by decide +kernel)
+
+private def trial_137089_5851 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 11701, 16381, 37657, 46807, 93607, 131071, 222337, 228223, 262111, 274177]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_5851 {n : ℕ} (h : Conditions n 5851 137089 false) : False :=
+  exclude_trial h trial_137089_5851 (by decide +kernel)
+
+private def trial_137089_6037 : Trial := ⟨250000,17,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 12073, 16381, 37657, 131071, 193183, 228223]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_6037 {n : ℕ} (h : Conditions n 6037 137089 false) : False :=
+  exclude_trial h trial_137089_6037 (by decide +kernel)
+
+private def trial_137089_6079 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 12157, 16381, 37657, 131071, 194527, 228223, 231001, 262111, 274177, 389023]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_137089_6079 {n : ℕ} (h : Conditions n 6079 137089 false) : False :=
+  exclude_trial h trial_137089_6079 (by decide +kernel)
+
+private def trial_274177_6037 : Trial := ⟨250000,17,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 12073, 16381, 37657, 131071, 193183, 228223]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_6037 {n : ℕ} (h : Conditions n 6037 274177 false) : False :=
+  exclude_trial h trial_274177_6037 (by decide +kernel)
+
+private def trial_274177_6079 : Trial := ⟨400000,18,[3, 5, 7, 19, 31, 223, 991, 1783, 8191, 12157, 16381, 37657, 131071, 194527, 228223, 231001, 262111, 389023]⟩
+set_option maxRecDepth 16384 in
+theorem ruled_274177_6079 {n : ℕ} (h : Conditions n 6079 274177 false) : False :=
+  exclude_trial h trial_274177_6079 (by decide +kernel)
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+
+private theorem all_absent_274177 {p n : ℕ} (h : Conditions n p 274177 false)
+    (hp : p ∈ no7927Candidates) : False := by
+  simp only [no7927Candidates,List.mem_cons,List.mem_nil_iff,or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact ruled_274177_3319 h
+  · exact ruled_274177_3331 h
+  · exact ruled_274177_3391 h
+  · exact ruled_274177_3499 h
+  · exact ruled_274177_3529 h
+  · exact ruled_274177_3607 h
+  · exact ruled_274177_3697 h
+  · exact ruled_274177_3709 h
+  · exact ruled_274177_3739 h
+  · exact ruled_274177_3769 h
+  · exact ruled_274177_3877 h
+  · exact ruled_274177_3967 h
+  · exact ruled_274177_4027 h
+  · exact ruled_274177_4051 h
+  · exact ruled_274177_4111 h
+  · exact ruled_274177_4159 h
+  · exact ruled_274177_4177 h
+  · exact ruled_274177_4231 h
+  · exact ruled_274177_4261 h
+  · exact ruled_274177_4339 h
+  · exact ruled_274177_4357 h
+  · exact ruled_274177_4447 h
+  · exact ruled_274177_4507 h
+  · exact ruled_274177_4567 h
+  · exact ruled_274177_4591 h
+  · exact ruled_274177_4621 h
+  · exact ruled_274177_4639 h
+  · exact ruled_274177_4801 h
+  · exact ruled_274177_4831 h
+  · exact ruled_274177_4861 h
+  · exact ruled_274177_4909 h
+  · exact ruled_274177_4951 h
+  · exact ruled_274177_4987 h
+  · exact ruled_274177_5167 h
+  · exact ruled_274177_5179 h
+  · exact ruled_274177_5227 h
+  · exact ruled_274177_5419 h
+  · exact ruled_274177_5431 h
+  · exact ruled_274177_5479 h
+  · exact ruled_274177_5557 h
+  · exact ruled_274177_5581 h
+  · exact ruled_274177_5659 h
+  · exact ruled_274177_5749 h
+  · exact ruled_274177_5839 h
+  · exact ruled_274177_5851 h
+  · exact ruled_274177_6037 h
+  · exact ruled_274177_6079 h
+
+private theorem all_absent_137089 {p n : ℕ} (h : Conditions n p 137089 false)
+    (hp : p ∈ no7927Candidates) : False := by
+  simp only [no7927Candidates,List.mem_cons,List.mem_nil_iff,or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact ruled_137089_3319 h
+  · exact ruled_137089_3331 h
+  · exact ruled_137089_3391 h
+  · exact ruled_137089_3499 h
+  · exact ruled_137089_3529 h
+  · exact ruled_137089_3607 h
+  · exact ruled_137089_3697 h
+  · exact ruled_137089_3709 h
+  · exact ruled_137089_3739 h
+  · exact ruled_137089_3769 h
+  · exact ruled_137089_3877 h
+  · exact ruled_137089_3967 h
+  · exact ruled_137089_4027 h
+  · exact ruled_137089_4051 h
+  · exact ruled_137089_4111 h
+  · exact ruled_137089_4159 h
+  · exact ruled_137089_4177 h
+  · exact ruled_137089_4231 h
+  · exact ruled_137089_4261 h
+  · exact ruled_137089_4339 h
+  · exact ruled_137089_4357 h
+  · exact ruled_137089_4447 h
+  · exact ruled_137089_4507 h
+  · exact ruled_137089_4567 h
+  · exact ruled_137089_4591 h
+  · exact ruled_137089_4621 h
+  · exact ruled_137089_4639 h
+  · exact ruled_137089_4801 h
+  · exact ruled_137089_4831 h
+  · exact ruled_137089_4861 h
+  · exact ruled_137089_4909 h
+  · exact ruled_137089_4951 h
+  · exact ruled_137089_4987 h
+  · exact ruled_137089_5167 h
+  · exact ruled_137089_5179 h
+  · exact ruled_137089_5227 h
+  · exact ruled_137089_5419 h
+  · exact ruled_137089_5431 h
+  · exact ruled_137089_5479 h
+  · exact ruled_137089_5557 h
+  · exact ruled_137089_5581 h
+  · exact ruled_137089_5659 h
+  · exact ruled_137089_5749 h
+  · exact ruled_137089_5839 h
+  · exact ruled_137089_5851 h
+  · exact ruled_137089_6037 h
+  · exact ruled_137089_6079 h
+
+theorem force_7927 {n p b : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ r, r ∈ S ↔ r.Prime ∧ r ≠ 2 ∧ r^2 ∣ n) (shape : S = {p,b,67280421310721})
+    (lo : 3188 ≤ p) (pr : p.Prime) (fixed : b = 137089 ∨ b = 274177)
+    (a64 : 64 ≤ padicValNat 2 n)
+    (small : ∀ q : ℕ, q.Prime → q ∣ n → q < 1899 → q = 2 ∨ q ∈ core)
+    (anchor : ∀ q ∈ core, q ∣ n)
+    (pair : let q := if p % 3 = 1 then 2*p-1 else 4*p-1
+            q.Prime ∧ (¬ (7927 ∣ n ∧ ¬7927^2 ∣ n) → q+1 < 12223)) :
+    7927 ∣ n ∧ ¬7927^2 ∣ n := by
+  by_contra no
+  have actual : Conditions n p b false := actual_conditions h hs shape (by omega) fixed a64 small
+    anchor (fun yes ↦ (no yes).elim)
+  change (if p % 3 = 1 then 2*p-1 else 4*p-1).Prime ∧ _ at pair
+  rcases pair with ⟨qr,cap⟩
+  specialize cap no
+  by_cases mod3 : p % 3 = 1
+  · simp only [if_pos mod3] at qr cap
+    have candidate := no7927_list lo (by omega) mod3 pr qr
+    rcases fixed with rfl | rfl
+    · exact all_absent_137089 actual candidate
+    · exact all_absent_274177 actual candidate
+  · simp only [if_neg mod3] at cap
+    omega
+
+end Erdos1052Cutoff
+
+namespace Erdos1052Cutoff
+
+theorem floor_base {p b : ℕ} (h : (if b = 137089 then 3225 else 3188) ≤ p) : 3188 ≤ p := by
+  split at h <;> omega
+
+private theorem valuation_ge {a : ℕ} (h : a % 128 = 64) : 64 ≤ a := by omega
+
+private theorem missing_cap {q b : ℕ} {Z : Prop} [Decidable Z] (no : ¬Z)
+    (cap : q+1 < (if Z then (if b=137089 then 25179 else 24073) else (if b=137089 then 12222 else 11955))) :
+    q+1 < 12223 := by
+  rw [if_neg no] at cap
+  split at cap <;> omega
+
+private theorem core_divisors {n : ℕ}
+    (hd : 3 ∣ n ∧ 5 ∣ n ∧ 7 ∣ n ∧ 19 ∣ n ∧ 31 ∣ n ∧ 223 ∣ n ∧ 991 ∣ n ∧ 1783 ∣ n) :
+    ∀ r ∈ core, r ∣ n := by
+  simpa only [core,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true] using hd
+
+private theorem core_member {q : ℕ}
+    (h : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783) :
+    q = 2 ∨ q ∈ core := by
+  simpa only [core,List.mem_cons,List.mem_nil_iff,or_false] using h
+
+theorem simple_from_partner {n p b : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hs : ∀ r, r ∈ S ↔ r.Prime ∧ r ≠ 2 ∧ r^2 ∣ n) (shape : S = {p,b,67280421310721})
+    (lo : 3188 ≤ p) (pr : p.Prime) (fixed : b = 137089 ∨ b = 274177)
+    (a : padicValNat 2 n % 128 = 64)
+    (small : ∀ q : ℕ, q.Prime → q ∣ n → q < 1899 → q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783)
+    (known : 3 ∣ n ∧ 5 ∣ n ∧ 7 ∣ n ∧ 19 ∣ n ∧ 31 ∣ n ∧ 223 ∣ n ∧ 991 ∣ n ∧ 1783 ∣ n)
+    (pair : let q := if p%3 = 1 then 2*p-1 else 4*p-1
+            q.Prime ∧ q ∣ n ∧ ¬ q^2 ∣ n ∧
+            q+1 < (if 7927 ∣ n ∧ ¬7927^2 ∣ n then
+              (if b = 137089 then 25179 else 24073) else (if b = 137089 then 12222 else 11955))) :
+    7927 ∣ n ∧ ¬7927^2 ∣ n := by
+  let q := if p%3 = 1 then 2*p-1 else 4*p-1
+  have qr : q.Prime := pair.1
+  have cap : ¬ (7927 ∣ n ∧ ¬7927^2 ∣ n) → q+1 < 12223 :=
+    fun no ↦ missing_cap (q := q) (b := b) no pair.2.2.2
+  exact force_7927 h hs shape lo pr fixed (valuation_ge a)
+    (fun _ pr dv lt ↦ core_member (small _ pr dv lt)) (core_divisors known) ⟨qr,cap⟩
+
+end Erdos1052Cutoff
+
 -- Fixed p when 274177 occurs to positive multiplicity divisible by eight.
 def H1 : Prop :=
   ∀ p ∈ (Finset.Icc 3151 201259).filter (fun p : ℕ ↦ p.Prime ∧ p ≠ 137089),
@@ -2061,9 +3528,9 @@ def H1 : Prop :=
     (67280421310721 ^ 8 ∣ n ∧ 8 ∣ n.factorization 67280421310721) →
     (274177 ^ 8 ∣ n ∧ 8 ∣ n.factorization 274177) →
     (S.card = 3 → (∀ r : ℕ, r.Prime → r ∣ padicValNat 2 n / 64 → 41 ≤ r) ∧
-      256 ∣ n.factorization 67280421310721 ∧ 2048 ∣ n.factorization 274177 ∧ 3188 ≤ p ∧
+      256 ∣ n.factorization 67280421310721 ∧ 2048 ∣ n.factorization 274177 ∧ 3188 ≤ p ∧ (7927 ∣ n ∧ ¬7927^2 ∣ n) ∧
       (let q := if p % 3 = 1 then 2*p-1 else 4*p-1
-       q.Prime ∧ q ∣ n ∧ ¬ q^2 ∣ n ∧ q+1 < (if 7927 ∣ n ∧ ¬ 7927^2 ∣ n then 24073 else 11955))) → padicValNat 2 n ≤ A
+       q.Prime ∧ q ∣ n ∧ ¬ q^2 ∣ n ∧ q+1 < 24073)) → padicValNat 2 n ≤ A
 
 -- Fixed p when 274177 has odd multiplicity and 137089 has positive multiplicity divisible by eight.
 def H2 : Prop :=
@@ -2087,11 +3554,12 @@ def H2 : Prop :=
     (67280421310721 ^ 8 ∣ n ∧ 8 ∣ n.factorization 67280421310721) →
     (137089 ^ 8 ∣ n ∧ 8 ∣ n.factorization 137089 ∧ Odd (n.factorization 274177)) →
     (S.card = 3 → (∀ r : ℕ, r.Prime → r ∣ padicValNat 2 n / 64 → 41 ≤ r) ∧
-      256 ∣ n.factorization 67280421310721 ∧ n.factorization 274177 = 1 ∧ 8192 ∣ n.factorization 137089 ∧ 3225 ≤ p ∧
+      256 ∣ n.factorization 67280421310721 ∧ n.factorization 274177 = 1 ∧ 8192 ∣ n.factorization 137089 ∧ 3225 ≤ p ∧ (7927 ∣ n ∧ ¬7927^2 ∣ n) ∧
       (let q := if p % 3 = 1 then 2*p-1 else 4*p-1
-       q.Prime ∧ q ∣ n ∧ ¬ q^2 ∣ n ∧ q+1 < (if 7927 ∣ n ∧ ¬ 7927^2 ∣ n then 25179 else 12222))) →
+       q.Prime ∧ q ∣ n ∧ ¬ q^2 ∣ n ∧ q+1 < 25179)) →
     padicValNat 2 n ≤ A
 
+set_option maxHeartbeats 2000000 in
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1.H2 := by
   classical
   intro h1 h2
@@ -2119,25 +3587,30 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
       pl pu pne fixed lower hQ.2 e8
   have companion {b : ℕ} (fixed : b = 137089 ∨ b = 274177) (mem : b ∈ S) (size : S.card = 3) := by
     obtain ⟨shape, cap⟩ := Triple.triple_shape pS hQmem mem size pl pu pne fixed lower
-    exact And.intro (PrimeKernelBudget.third_prime_floor shape pl cap fixed upper)
-      (PrimeKernelBudget.partner_test hn hS hz upper small ⟨h5,h19,h223,h991,h1783⟩
-        (le_trans (by decide : 20 ≤ 48) a48) shape pl cap fixed)
+    have floor := PrimeKernelBudget.third_prime_floor shape pl cap fixed upper
+    have pair := PrimeKernelBudget.partner_test hn hS hz upper small ⟨h5,h19,h223,h991,h1783⟩
+      (le_trans (by decide : 20 ≤ 48) a48) shape pl cap fixed
+    have p3188 := Erdos1052Cutoff.floor_base floor
+    have once := Erdos1052Cutoff.simple_from_partner hn hS shape p3188 ((hS p).mp pS).1 fixed ha
+      small ⟨h3,h5,h7,h19,h31,h223,h991,h1783⟩ pair
+    simp only [if_pos once] at pair
+    exact And.intro floor (And.intro once pair)
   rcases cases with evenCase | oddCase
   · have hbnd := HB1 t n hn S hS hz upper residue small ⟨h3,h5,h7,h19,h31,h223,h991,h1783⟩
       lower ha sieve size3 size whenOut pS least hQ evenCase (fun count ↦ by
         have mem := (hS 274177).mpr ⟨by norm_num, by decide,
           (pow_dvd_pow 274177 (by decide : 2 ≤ 8)).trans evenCase.1⟩
         obtain ⟨rough, largeQ, evenResult, oddResult⟩ := triple (Or.inr rfl) mem evenCase.2 count
-        obtain ⟨floor, pair⟩ := companion (Or.inr rfl) mem count
-        exact ⟨rough, largeQ, evenResult rfl, floor, pair⟩)
+        obtain ⟨floor, once, pair⟩ := companion (Or.inr rfl) mem count
+        exact ⟨rough, largeQ, evenResult rfl, floor, once, pair⟩)
     exact hbnd.trans ((Finset.le_sup (f := B1) (Finset.mem_univ t)).trans (le_max_left _ _))
   · have hbnd := HB2 t n hn S hS hz upper residue small ⟨h3,h5,h7,h19,h31,h223,h991,h1783⟩
       lower ha sieve size3 size whenOut pS least hQ oddCase (fun count ↦ by
         have mem := (hS 137089).mpr ⟨by norm_num, by decide,
           (pow_dvd_pow 137089 (by decide : 2 ≤ 8)).trans oddCase.1⟩
         obtain ⟨rough, largeQ, evenResult, oddResult⟩ := triple (Or.inl rfl) mem oddCase.2.1 count
-        obtain ⟨floor, pair⟩ := companion (Or.inl rfl) mem count
-        exact ⟨rough, largeQ, (oddResult rfl).1, (oddResult rfl).2, floor, pair⟩)
+        obtain ⟨floor, once, pair⟩ := companion (Or.inl rfl) mem count
+        exact ⟨rough, largeQ, (oddResult rfl).1, (oddResult rfl).2, floor, once, pair⟩)
     exact hbnd.trans ((Finset.le_sup (f := B2) (Finset.mem_univ t)).trans (le_max_right _ _))
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H2_R1
