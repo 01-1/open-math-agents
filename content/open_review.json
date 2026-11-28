@@ -25232,6 +25232,14 @@
     "https://oeis.org/A270211"
    ],
    "reason": "The site proves a disproof of Blomberg's formula as printed, (14*4^(n-1) + 124*3^(n-3) - 159*2^(n-2) + 615)/3, which is not even an integer (n=6 gives 15755/3 against the true 14809). My Rule 123 simulation reproduces the data, and the terms fit exactly (n=6..11) the formula with 42*4^(n-1) in place of 14*4^(n-1), i.e. 14*4^(n-1) is a printed typo (the /3 should not apply to that term). The disproof exploits the typo; the intended conjecture is untouched (Rule 123 is not among Cohen's proved rules)."
+  },
+  "oeis-a297741": {
+   "date": "2026-11-28",
+   "pr": 31673,
+   "evidence": [
+    "https://oeis.org/A297741"
+   ],
+   "reason": "The disproof exploits a printed off-by-one. With the entry's own data (offset 0), a(10..13) = 5233, 6445, 7777, 9233, while 62n^2+30n-55 gives 6445, 7777, 9233, 10813 at n = 10..13: the quadratic is just a(n+1). The proof only uses the clash between this index-shifted quadratic and Barker's g.f. at n = 13, so it settles nothing about the leaper ball's growth."
   }
  },
  "known": {
@@ -48101,6 +48109,222 @@
     "https://oeis.org/A376484"
    ],
    "reason": "Integrality of 2^k sum_{j=1..n} cos((2j-1)pi/(2n+1))^k is stated faithfully. Writing 2cos as w^h + w^(-h) for (2n+1)-th roots and multisecting gives the classical closed form of cosine power sums (Merca, JIS 15 (2012)); equivalently the values are the roots of a monic integer polynomial (A108299). The site already marked the sine sister A376484 known for this reason."
+  },
+  "erdos-341": {
+   "date": "2026-11-28",
+   "pr": 31644,
+   "evidence": [
+    "https://www.erdosproblems.com/forum/thread/341/proof-claims",
+    "https://github.com/LiAlreadyExists/Erdos-341/blob/main/paper/Erdos341.pdf",
+    "https://github.com/LiAlreadyExists/Erdos-341/blob/main/LeanProject/Erdos341.lean"
+   ],
+   "reason": "The statement (Dickson's greedy extension, i=j allowed, eventually periodic differences) is faithful, and the proof is a disproof by the 21-element seed with a modulus-49 shield and a nonperiodic controller. That is exactly Zhiheng Li's proof claim on erdosproblems.com (submitted 2026-08-09, with paper and Lean formalization on GitHub); the site file even calls itself a prototype of 'the paper' and uses the same residues/seed. Known."
+  },
+  "oeis-a092067": {
+   "date": "2026-11-28",
+   "pr": 31660,
+   "evidence": [
+    "https://oeis.org/A092067"
+   ],
+   "reason": "Conjecture 1 (all terms prime) is faithfully stated, but the entry itself contains Charlie Neder's 2019 theorem and proof that a(n) = A020639(n+1) (least prime factor of n+1), which gives primality at once. Known."
+  },
+  "oeis-a378575": {
+   "date": "2026-11-28",
+   "pr": 31652,
+   "evidence": [
+    "https://oeis.org/A378575",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a378575-shifted-iterate-fixed-point-mod-four.md"
+   ],
+   "reason": "Hanna's conjecture a(n) == 1 (mod 4) for A = x + x A^5(x) is stated faithfully. trureturing proved it in Lean on 2026-09-09 (ShiftedIterateFixedPointCongruence, anchor hanna_conjecture_five, r=5, m=4), the same module behind the site's known verdict on sister A378576. Known."
+  },
+  "oeis-a380392": {
+   "date": "2026-11-28",
+   "pr": 31634,
+   "evidence": [
+    "https://oeis.org/A380392",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/Words/rascoe2025a380392.md"
+   ],
+   "reason": "Rascoe's average-path conjecture A001790(n-1)/A101926(n-1) is stated faithfully (including the 1x1 case). trureturing recorded and proved it in Lean on 2026-09-10 (D5/S3/Arith/Paths/MonotoneOnePaths, double counting giving C(2n-2,n-1)/2^(2n-1)), long before this PR. It is also a short double-counting argument. Known."
+  },
+  "oeis-a382124": {
+   "date": "2026-11-28",
+   "pr": 31568,
+   "evidence": [
+    "https://oeis.org/A382124",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/RecurrenceComposition/hanna2025a382124a382125.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a382124-hanna-sigma-exponential-mod-three.md"
+   ],
+   "reason": "Hanna's congruence A382124(n) == A382125(3n) (mod 3), with integrality, is stated faithfully. trureturing proved it in Lean on 2026-10-24 (HannaSigmaProductExpModThree, via Dold congruences and cubing in characteristic 3), before this PR. Known."
+  },
+  "oeis-a381363": {
+   "date": "2026-11-28",
+   "pr": 31509,
+   "evidence": [
+    "https://oeis.org/A381363",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/ArithSums/hanna2025a381363.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a381363-bilateral-product-cubic-mod-four.md"
+   ],
+   "reason": "Hanna's a(n) == 2 (mod 4) for the bilateral-sum g.f. is stated faithfully, after clearing the denominator 2(1+x)(1+A). trureturing proved it in Lean on 2026-09-10 (BilateralProductModFour, for every c >= 2), with the same argument: 1+A is even, then reduce mod 4. Known."
+  },
+  "oeis-a245926": {
+   "date": "2026-11-28",
+   "pr": 31580,
+   "evidence": [
+    "https://oeis.org/A245926",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/A245926AlgebraicCoefficientTower.md"
+   ],
+   "reason": "Bala's supercongruence a(np^k) == a(np^(k-1)) (mod p^(2k)), p >= 5, is stated faithfully with his binomial-sum formula. The public rbajaj5/a183068-supercongruence repository (commit of 2026-10-15) has a complete proof (a(N) = [x^N] Phi(x)^N, then the quadratic tower (4)) of exactly this congruence, before this PR. Known."
+  },
+  "oeis-a289098": {
+   "date": "2026-11-28",
+   "pr": 31654,
+   "evidence": [
+    "https://oeis.org/A289098",
+    "https://oeis.org/A289096",
+    "https://oeis.org/A289099"
+   ],
+   "reason": "Wu's recurrence/g.f. and Spezia's e.g.f. for the Rule 545 corner-to-origin diagonal read in base 2 are stated faithfully (following %N and the data, not the buggy %t line). But this is a base-change twin of A289096 (the same diagonal read in base 10), and A289097/A289099 (origin-to-corner) were proved on this site earlier (PRs 27545-27644), from the same diagonal pattern. Known as a site twin."
+  },
+  "mo-16041": {
+   "date": "2026-11-28",
+   "pr": 31629,
+   "evidence": [
+    "https://mathoverflow.net/questions/16041",
+    "https://mks.mff.cuni.cz/kalva/putnam/psoln/psol934.html"
+   ],
+   "reason": "The statement is the asker's question for general n, m. The MO comments identify it as Putnam 1993 A4 (19 and 93), and the standard published solution (partial sums plus pigeonhole), which the site proof follows, works for arbitrary n and m. Known."
+  },
+  "mo-453669": {
+   "date": "2026-11-28",
+   "pr": 31579,
+   "evidence": [
+    "https://mathoverflow.net/questions/453669",
+    "https://arxiv.org/abs/0901.0288"
+   ],
+   "reason": "Negative answer: four unit vectors in C^2 whose Gram matrix is not realised by unitaries in any dimension. The statement header itself says this obstruction is Corollary 2.11 of Dykema-Juschenko, 'Matrices of unitary moments' (2009). Known."
+  },
+  "mo-138446": {
+   "date": "2026-11-28",
+   "pr": 31520,
+   "evidence": [
+    "https://mathoverflow.net/questions/138446"
+   ],
+   "reason": "The question (are x-coordinates squares mod k for squarefree k with k^2 == 1 mod 24) was answered on MO: joro's comment and the posted answer show that y^2 == x^3 forces x to be a square modulo each odd prime factor, and Elkies' comment covers rational x with denominator prime to k. The formal statement is that elementary fact. Known."
+  },
+  "oeis-a364179": {
+   "date": "2026-11-28",
+   "pr": 31617,
+   "evidence": [
+    "https://oeis.org/A364179",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BoberSporadicFactorialRatioPacket.md",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/RationalGammaRatioCubicTowers.md"
+   ],
+   "reason": "Bala's p^(3r) tower for a(n) = A295471(n/2) (half-integer factorials, stated p-adically since integrality is conjectural) is stated faithfully. The rbajaj5/a183068-supercongruence repository (commit 2026-10-15) proves the congruence in Q_p for every record of the A364172-A364184 packet (rational gamma-ratio theorem) and lists A295471 at N/2 as 'integral and its full tower proved by the uniform half-index theorem'. The site's sister A364177 was ruled known on the same basis. Known."
+  },
+  "oeis-a242736": {
+   "date": "2026-11-28",
+   "pr": 31608,
+   "evidence": [
+    "https://oeis.org/A242736",
+    "https://mathoverflow.net/questions/171602"
+   ],
+   "reason": "The question 'is this sequence nondecreasing?' is stated faithfully. But the entry links MO 171602, whose accepted 2014 answer says 'The answer is yes' and gives the count floor((p+5)/8) (+1 if p == 1 mod 8) via the conic a^2+b^2+c^2=0, i.e. ceiling(p/8) as in the entry's formula line. Monotonicity follows at once. Known."
+  },
+  "oeis-a069917": {
+   "date": "2026-11-28",
+   "pr": 31577,
+   "evidence": [
+    "https://oeis.org/A069917"
+   ],
+   "reason": "Ganson's conjecture (every base-6 picture-perfect number has base-10 digit sum 10) is refuted by n = 1749715, digit sum 34. That is the entry's own a(5), added by Amiram Eldar in 2019 (and a(6)-a(8) also fail). The proof only checks this listed term, so the counterexample was public. Known."
+  },
+  "oeis-a377000": {
+   "date": "2026-11-28",
+   "pr": 31491,
+   "evidence": [
+    "https://oeis.org/A377000",
+    "https://www.labmath.uqam.ca/~annales/volumes/33-2/PDF/155-164.pdf"
+   ],
+   "reason": "Wu's Conjecture 2 (each row satisfies a linear recurrence, plus the seven listed ones) is stated faithfully. But the entry's formula section prints De Koninck-Doyon's closed form T(n,k) = 2^k/(n+1) Sum_{m odd, m != (n+1)/2} cos(pi m/(n+1))^k (...)^2, a finite exponential sum in k. That gives every row's recurrence at once, with characteristic roots 2cos(pi m/(n+1)), e.g. x^3-x^2-2x+1 for n = 6. The general part is also the Cayley-Hamilton theorem for the path adjacency matrix. Known (immediate from the published formula)."
+  },
+  "oeis-a110666": {
+   "date": "2026-11-28",
+   "pr": 31569,
+   "evidence": [
+    "https://oeis.org/A110666",
+    "https://oeis.org/A110665"
+   ],
+   "reason": "Mathar's g.f. x(2x-1)/((x-1)(x^2-x+1)^2) for row 1 of the A110665 array is stated faithfully. Row 1 is the partial-sum sequence of row 0 (a(1,n) = a(0,n) + a(1,n-1)), and A110665 already gives row 0's g.f. (x-2x^2)/(1-x+x^2)^2 (Adams-Watters 2006, not marked conjectural). Dividing by 1-x gives Mathar's g.f., and the A010892/A165202 form is its partial-fraction split. This is a partial-sum twin. Known."
+  },
+  "oeis-a288510": {
+   "date": "2026-11-28",
+   "pr": 31565,
+   "evidence": [
+    "https://oeis.org/A288510",
+    "https://zenodo.org/records/23407380"
+   ],
+   "reason": "Kimberling's conjecture (positions of 1 in the 0-limiting word of 00->0101, 10->001; a(n)/n -> m = 2.91..., -1 < m - a(n)/n < 1 for n >= 2) is stated faithfully. Ashburn, 'Iterated string replacements from 00' (Zenodo 23407380, 16 Oct 2026), map M31, lists A288510 with m = 2.9179879 (root of 2x^3-8x^2+7x-2) and the bound for n >= 2 as proved ('true'), six weeks before this PR. The length sister A288511 was also ruled known. Known."
+  },
+  "oeis-a230495": {
+   "date": "2026-11-28",
+   "pr": 31556,
+   "evidence": [
+    "https://oeis.org/A230495",
+    "https://github.com/lefttosolve2/open-math-agents/pull/28915"
+   ],
+   "reason": "Faithful existence form of a(n) > 0 (odd k with k, k^2, ..., k^n all evil). But the site's earlier proof of sister A230498 (PR 28915, committed about two hours before this one) contains A230498Proof.realize_parities, which realizes any prescribed parity pattern for the binary weights of k^1..k^n with k odd. A230495 is the all-even instance of that lemma; this PR only gives a second construction. Known from an earlier solve on this site."
+  },
+  "oeis-a081567": {
+   "date": "2026-11-28",
+   "pr": 31561,
+   "evidence": [
+    "https://oeis.org/A081567",
+    "https://oeis.org/A039717"
+   ],
+   "reason": "Van der Zander's identity a(n) = 2a(n-1) + A039717(n) is stated faithfully. It is a one-line consequence of the two g.f.s printed in the entries: (1-2x)(1-2x)/(1-5x+5x^2) - 1 = x(1-x)/(1-5x+5x^2), which is A039717's g.f. (equivalently, both sides satisfy a(n) = 5a(n-1) - 5a(n-2) with matching initial terms). Known/trivial."
+  },
+  "arxiv-2610.18636": {
+   "date": "2026-11-28",
+   "pr": 31588,
+   "evidence": [
+    "https://arxiv.org/abs/2610.18636"
+   ],
+   "reason": "The statement is the Abdollahi-Zakeri conjecture (K_{n-1,n,n+1} minimises the l1 and l2 spectral distance to K_{n,n,n}), and its own docstring says it was 'disproved in arXiv:2610.18636'. The site proof just checks the paper's counterexample H_4 = 3K_1 join (K_1 u K_{4,4}) at n = 4. The paper (13 Oct 2026) already disproves both conjectures for every n >= 4. Known."
+  },
+  "arxiv-2607.23462": {
+   "date": "2026-11-28",
+   "pr": 31549,
+   "evidence": [
+    "https://arxiv.org/abs/2607.23462"
+   ],
+   "reason": "The statement is Kardos's question (Problem 4.1, Cycles and Colourings workshop), labelled in the file as 'disproved in arXiv:2607.23462'. The site proof formalises that paper's 18-vertex diamond-free claw-free cubic graph H with strong chromatic index 7. Tanwar's paper (26 Jul 2026) already gives this exact counterexample. Known."
+  },
+  "arxiv-2608.22635": {
+   "date": "2026-11-28",
+   "pr": 31530,
+   "evidence": [
+    "https://arxiv.org/abs/2608.22635"
+   ],
+   "reason": "The statement is Dujella's conjecture on the integral x-coordinates of y^2 = (ax+1)(bx+1)(cx+1) for a Diophantine triple. The paper itself, 'Counterexamples to Dujella's conjecture ...' (23 Aug 2026), builds infinitely many triples {5,115,c} with extra integral points. The site proof is a disproof by such a counterexample, so it formalises the source's result. Known."
+  },
+  "oeis-a084015": {
+   "date": "2026-11-28",
+   "pr": 30709,
+   "evidence": [
+    "https://zenodo.org/records/24589127",
+    "https://zenodo.org/records/24076141",
+    "https://oeis.org/A084015"
+   ],
+   "reason": "The Murthy-Srikanth conjecture (no entry of A084015 is zero) is stated faithfully. The proof file says it is a 'port of the kernel-verified proof' from the author's DemosMathNT project (A084013 existence plus the A084015 maximum). The same author's Zenodo record 24589127 (2026-11-27) settles A084013 'and siblings A084014-A084016' with Lean archives, before this PR, as for the site's known verdict on A084017. Known."
+  },
+  "oeis-a187235": {
+   "date": "2026-11-28",
+   "pr": 31525,
+   "evidence": [
+    "https://oeis.org/A187235",
+    "https://oeis.org/wiki/User:Vaclav_Kotesovec"
+   ],
+   "reason": "Luschny's conjecture (semi-bishop placements = parity-preserving permutations of {1..2n+1} with n+1 cycles) is stated faithfully. It follows at once from the entry's own explicit formula: Kotesovec (2011) gives a(n) = [x^(n-1)] (x+1)...(x+n)(x+1)...(x+n-1), the classical rook-polynomial (Goldman-Joichi-White) count for the diagonal board. Parity-preserving permutations split as S_(n+1) x S_n, whose cycle g.f. is x(x+1)...(x+n) * x(x+1)...(x+n-1). Known."
   }
  },
  "reviewed": "2026-11-28"
