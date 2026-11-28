@@ -62,9 +62,9 @@ private theorem after_three (m : ℕ) (x y : ℤ) :
     change step (state (m + 3)) x y = _
     rw [hp]
     by_cases hh : m % 2 = 0
-    · simp only [hh, if_true, if_neg (show (m + 1) % 2 ≠ 0 by omega)]
+    · simp (disch := omega) only [if_neg, hh, if_true]
       exact (transitions x y).2.2.2.1
-    · simp only [hh, if_false, if_pos (show (m + 1) % 2 = 0 by omega)]
+    · simp (disch := omega) only [if_pos, hh, if_false]
       exact (transitions x y).2.2.2.2
 
 
@@ -102,7 +102,7 @@ private theorem closed (n : ℕ) (hn : 3 ≤ n) :
       ∑ i ∈ Finset.range (n + 1), (10 : ℤ) ^ i by
         simpa using Finset.sum_range_reflect (fun i => (10 : ℤ) ^ i) (n + 1)]
     simpa [mul_comm] using geom_sum_mul (10 : ℤ) (n + 1)
-  simp only [Finset.sum_ite_eq', Finset.mem_range, if_pos (show 1 < n + 1 by omega)]
+  simp (disch := omega) only [if_pos, Finset.sum_ite_eq', Finset.mem_range]
   have hp₁ : (10 : ℤ) ^ n = 10 ^ (n - 1) * 10 := by
     conv_lhs => rw [show n = (n - 1) + 1 by omega]
     rw [pow_succ]
@@ -126,13 +126,11 @@ private theorem recurrence (n : ℕ) (hn : 5 < n) :
   rw [show n - 1 - 1 = ((n - 3) - 1) + 2 by omega, pow_add] at h1
   rw [show n - 2 - 1 = ((n - 3) - 1) + 1 by omega, pow_add] at h2
   by_cases h : n % 2 = 0
-  · simp only [h, if_true, if_neg (show (n - 1) % 2 ≠ 0 by omega),
-      if_pos (show (n - 2) % 2 = 0 by omega), if_neg (show (n - 3) % 2 ≠ 0 by omega)]
+  · simp (disch := omega) only [if_pos, if_neg, h, if_true]
       at h0 h1 h2 h3
     norm_num at h0 h1 h2 h3
     linarith only [h0, h1, h2, h3]
-  · simp only [if_neg h, if_pos (show (n - 1) % 2 = 0 by omega),
-      if_neg (show (n - 2) % 2 ≠ 0 by omega), if_pos (show (n - 3) % 2 = 0 by omega)]
+  · simp (disch := omega) only [if_pos, if_neg, if_neg h]
       at h0 h1 h2 h3
     norm_num at h0 h1 h2 h3
     linarith only [h0, h1, h2, h3]
@@ -157,10 +155,7 @@ private theorem generating :
   simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', coeff_X_pow, coeff_one, F,
     coeff_mk]
   by_cases hn : 5 < n
-  · simp only [if_pos (show 1 ≤ n by omega), if_pos (show 2 ≤ n by omega),
-      if_pos (show 3 ≤ n by omega), if_neg (show n ≠ 3 by omega),
-      if_neg (show n ≠ 4 by omega), if_neg (show n ≠ 5 by omega),
-      if_neg (show n ≠ 0 by omega), mul_zero, sub_zero, add_zero]
+  · simp (disch := omega) only [if_pos, if_neg, mul_zero, sub_zero, add_zero]
     linarith [recurrence n hn]
   · obtain ⟨h0,h1,h2,h3,h4,h5⟩ := values
     interval_cases n <;> norm_num [h0,h1,h2,h3,h4,h5]
