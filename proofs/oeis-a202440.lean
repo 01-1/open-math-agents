@@ -23,11 +23,9 @@ open OMA.S_oeis_a202440 in
 def T (l : List Int) (s : Fin 64) : Int := l.getD s.val 0
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma c0 : ∀ s : Fin 64, count 0 s = T L0 s := by decide
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma key1 : ∀ s : Fin 64, step (T L0) s = T L1 s := by decide
 
 open OMA.S_oeis_a202440 in
@@ -39,7 +37,6 @@ lemma c1 : ∀ s : Fin 64, count 1 s = T L1 s := by
   exact key1 s
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma key2 : ∀ s : Fin 64, step (T L1) s = T L2 s := by decide
 
 open OMA.S_oeis_a202440 in
@@ -51,7 +48,6 @@ lemma c2 : ∀ s : Fin 64, count 2 s = T L2 s := by
   exact key2 s
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma key3 : ∀ s : Fin 64, step (T L2) s = T L3 s := by decide
 
 open OMA.S_oeis_a202440 in
@@ -63,7 +59,6 @@ lemma c3 : ∀ s : Fin 64, count 3 s = T L3 s := by
   exact key3 s
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma key4 : ∀ s : Fin 64, step (T L3) s = T L4 s := by decide
 
 open OMA.S_oeis_a202440 in
@@ -75,7 +70,6 @@ lemma c4 : ∀ s : Fin 64, count 4 s = T L4 s := by
   exact key4 s
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma key5 : ∀ s : Fin 64, step (T L4) s = T L5 s := by decide
 
 open OMA.S_oeis_a202440 in
@@ -87,7 +81,6 @@ lemma c5 : ∀ s : Fin 64, count 5 s = T L5 s := by
   exact key5 s
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma key6 : ∀ s : Fin 64, step (T L5) s = T L6 s := by decide
 
 open OMA.S_oeis_a202440 in
@@ -99,7 +92,6 @@ lemma c6 : ∀ s : Fin 64, count 6 s = T L6 s := by
   exact key6 s
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma key7 : ∀ s : Fin 64, step (T L6) s = T L7 s := by decide
 
 open OMA.S_oeis_a202440 in
@@ -111,7 +103,6 @@ lemma c7 : ∀ s : Fin 64, count 7 s = T L7 s := by
   exact key7 s
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma sumT1 : ∑ s : Fin 64, T L1 s = 80 := by decide
 
 open OMA.S_oeis_a202440 in
@@ -122,7 +113,6 @@ lemma tot1 : total 1 = 80 := by
   exact sumT1
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma sumT2 : ∑ s : Fin 64, T L2 s = 138 := by decide
 
 open OMA.S_oeis_a202440 in
@@ -133,7 +123,6 @@ lemma tot2 : total 2 = 138 := by
   exact sumT2
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma sumT3 : ∑ s : Fin 64, T L3 s = 224 := by decide
 
 open OMA.S_oeis_a202440 in
@@ -144,7 +133,6 @@ lemma tot3 : total 3 = 224 := by
   exact sumT3
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma sumT4 : ∑ s : Fin 64, T L4 s = 338 := by decide
 
 open OMA.S_oeis_a202440 in
@@ -155,7 +143,6 @@ lemma tot4 : total 4 = 338 := by
   exact sumT4
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma sumT5 : ∑ s : Fin 64, T L5 s = 484 := by decide
 
 open OMA.S_oeis_a202440 in
@@ -166,7 +153,6 @@ lemma tot5 : total 5 = 484 := by
   exact sumT5
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma sumT6 : ∑ s : Fin 64, T L6 s = 666 := by decide
 
 open OMA.S_oeis_a202440 in
@@ -191,7 +177,6 @@ lemma G_succ (n : Nat) (s : Fin 64) : G (n + 1) s = step (G n) s := by
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
 
 open OMA.S_oeis_a202440 in
-set_option maxRecDepth 100000 in
 lemma G_tab : ∀ s : Fin 64, T L7 s - 3 * T L6 s + 2 * T L5 s + 2 * T L4 s - 3 * T L3 s + T L2 s = 0 := by
   decide
 
