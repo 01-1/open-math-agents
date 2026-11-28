@@ -195,3 +195,32 @@ end Erdos1052FiveNoSeven
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R2.H1 :=
   ⟨9, fun _ h unique he _ _ hseven =>
     Erdos1052FiveNoSeven.valuation_le_nine h unique he hseven⟩
+
+namespace Erdos1052FiveNoSeven
+
+/-- Seven divides every unitary perfect number whose only repeated odd prime
+is 3 and whose exponent of 3 is five. The lower bound on the exponent of 2
+is due to @adammcarter's ancestor reduction. -/
+theorem seven_dvd {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (unique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
+    (he : n.factorization 3 = 5) : 7 ∣ n := by
+  by_contra hseven
+  have upper := valuation_le_nine h unique he hseven
+  have hn0 := h.2.ne'
+  have hs : ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ 3 → n.factorization r = 1 := by
+    intro r hr hr2 hr3
+    have hrp := Nat.prime_of_mem_primeFactors hr
+    have positive := hrp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hr)
+    have simple : ¬ 2 ≤ n.factorization r := fun exponent =>
+      hr3 ((unique r).mp ⟨hrp, hr2, (hrp.pow_dvd_iff_le_factorization hn0).mpr exponent⟩)
+    omega
+  have h3n : 3 ∣ n := Nat.dvd_of_factorization_pos (by omega)
+  have h3pf := Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hn0⟩
+  obtain ⟨hP, balance⟩ :=
+    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.kernel_balance_one h h3pf (by decide) hs
+  rw [he, Nat.factorization_def n Nat.prime_two] at balance
+  have lower :=
+    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1.lower_e5 hP (by simp) balance
+  omega
+
+end Erdos1052FiveNoSeven
