@@ -4,6 +4,7 @@ import OMAReductions.R_oeis_a048819_R1
 Five distinct fixed points of Minkowski's question-mark function on the unit interval.
 The reflection equation supplies three rational fixed points and pairs the other two.
 To locate a fixed point below one half, compare the values at two explicit rationals.
+The graph crosses the diagonal because f(2/5) = 3/8 and f(3/7) = 7/16.
 First project proof by @grp06. Shorter proof by @RabeaZr.
 See Gayfulin and Shulga, arXiv:1811.10139, for the fixed-point conjecture.
 -/
