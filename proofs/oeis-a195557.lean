@@ -1,7 +1,7 @@
 import OMAStatements.S_oeis_a195557
 
 namespace MSL195557
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open OMA.S_oeis_a195557
 
 def T (z : Pair) : Pair := (4*z.1+3*z.2,3*z.1+2*z.2)
