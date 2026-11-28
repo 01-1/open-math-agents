@@ -31010,6 +31010,97 @@
     "https://oeis.org/A001109"
    ],
    "reason": "The disproof uses only the degenerate first case n=1 (prime(1)=2, M=3 prime, a(1)=b(1)=1 not divisible by 3). Ramsey's original A001109 comment says 'Tested for 2<p<27'. The substantive conjecture for odd primes p (composite 2^p-1 never divides) is untouched. The disproof exploits literal wording at a trivial edge case."
+  },
+  "oeis-a375231": {
+   "date": "2026-11-28",
+   "pr": 40989,
+   "evidence": [
+    "https://oeis.org/A375231",
+    "https://oeis.org/A006040",
+    "https://oeis.org/A228229"
+   ],
+   "reason": "The disproof uses n = 1: the statement's interleaving gives a(1) = A006040(1) = 2, while the 1x1 permanent is 1. But the entry is internally inconsistent: its data has a(1) = 1, contradicting its own %F/%t interleaving. The permanents are 1,1,2,3,9,19,82,229,1313,..., which is exactly A006040(m) at 2m and A228229(m) at 2m+1. The intended conjecture holds with an index shift, so the disproof exploits an off-by-one in the entry. Flagged."
+  },
+  "oeis-a395149": {
+   "date": "2026-11-28",
+   "pr": 40993,
+   "evidence": [
+    "https://oeis.org/A395149"
+   ],
+   "reason": "The disproof is at n=1: charpoly(-1) of the 2x2 matrix is 1-5+1 = -3, while the formula gives +3. I computed n = 0..5: the alternating row sums are 1, -3, 125, -49392, 170772624, -5009157818379, equal to (-1)^n * A266091(n)^4/3^(2n)/(2n+1) for every n. So the conjecture is true up to the sign (-1)^n, and the counterexample exploits a missing sign in the printed formula (its example n=2 has the + sign). Flagged."
+  },
+  "oeis-a395454": {
+   "date": "2026-11-28",
+   "pr": 40998,
+   "evidence": [
+    "https://oeis.org/A395454"
+   ],
+   "reason": "The disproof is at n=2: P(1)=0 and 2n-4=0, so the right side is 0 while P(2)=2t. I checked the literal recurrence: it fails at every n=2..9 with rows numbered from 0. With n replaced by n+1 in the coefficients, P(n) = (n-1+(n-1)t)P(n-1) + (t-t^2)P'(n-1) + t(2n-2)P(n-2) holds for all n=3..8. So Alexandersson's recurrence is true up to an index offset in the printed formula, and the disproof exploits that off-by-one. Flagged."
+  },
+  "mo-57550": {
+   "date": "2026-11-28",
+   "pr": 35876,
+   "evidence": [
+    "https://mathoverflow.net/questions/57550"
+   ],
+   "reason": "The question is open-ended ('how to tackle' maximizing ||A D_R D_b||_2 over rotations R). The statement is a self-chosen answer: existence of a maximizer, an attained nuclear-norm dual formula, and an epsilon-net/Procrustes approximation scheme. None of this settles a precise open problem (the MO comments already suggest critical points/subgradients), so it is not an open problem solved."
+  },
+  "mo-248693": {
+   "date": "2026-11-28",
+   "pr": 35880,
+   "evidence": [
+    "https://mathoverflow.net/questions/248693"
+   ],
+   "reason": "The question is open-ended ('How can I determine a solution for X?' of X(X^T o A) + (X o A)X^T = B). The statement is a self-chosen answer: a reformulation via rank-one Gram matrices and a recursive Cholesky-like solver for a special class (symmetric A with positive diagonal, B positive definite). It answers no precise yes/no question; not an open problem solved."
+  },
+  "mo-256385": {
+   "date": "2026-11-28",
+   "pr": 35878,
+   "evidence": [
+    "https://mathoverflow.net/questions/256385"
+   ],
+   "reason": "The question is open-ended ('Do there exist explicit bounds ...? Any references?'). The statement gives self-chosen bounds: interlacing-type products e_i d_{n-1-i} (Ostrowski/Horn-Johnson-style, classical), attainment examples and a 2x2 example showing the elementary bounds can be far off. This is a reasonable answer but not the settlement of a precise open problem, and the main bounds are classical. Flagged."
+  },
+  "mo-321567": {
+   "date": "2026-11-28",
+   "pr": 41066,
+   "evidence": [
+    "https://mathoverflow.net/questions/321567"
+   ],
+   "reason": "The main question ('what is the set of w with at least k even directions?') is open-ended. The statement gives a self-chosen description: the standard Fourier/line-intercept decomposition, restating evenness as vanishing components plus pointwise nonnegativity. It also gives non-convexity of the union over direction sets, which answers 'is it a matching polytope?' only in a trivial way, and an order-5 example against the convex-hull-of-transversals idea from the comments. Not a settled precise problem."
+  },
+  "mo-355729": {
+   "date": "2026-11-28",
+   "pr": 35882,
+   "evidence": [
+    "https://mathoverflow.net/questions/355729"
+   ],
+   "reason": "The question asks for 'a numerically converging algorithm' for min sum ||Q_i X_i - Y_i||^2 subject to Q_M...Q_1 = I. The statement's answer is brute-force exhaustive enumeration of rational prefixes, completed by the inverse product, with best-so-far values converging to the global minimum. It is a self-chosen, trivially convergent answer to an open-ended request with no efficiency content; not an open problem solved."
+  },
+  "mo-363983": {
+   "date": "2026-11-28",
+   "pr": 35867,
+   "evidence": [
+    "https://mathoverflow.net/questions/363983"
+   ],
+   "reason": "The question asks for an upper bound on cond(D + alpha I) in terms of alpha, epsilon and f. The statement's negative part is trivial: the constant kernel f = 1 gives cond = (alpha+n)/alpha, unbounded in n, so no n-independent bound exists. Its positive part is a self-chosen characterization for 1-D monotone radial kernels (bounded iff summable on the epsilon-grid). Self-chosen answer with a trivial core; not a settled open problem."
+  },
+  "mse-1250537": {
+   "date": "2026-11-28",
+   "pr": 35779,
+   "evidence": [
+    "https://math.stackexchange.com/questions/1250537",
+    "http://www.math.rutgers.edu/~zeilberg/fp09.pdf"
+   ],
+   "reason": "The disproof shows the first continued-fraction coefficient d_1 = 10880/13 conflicts with the lattice sums. But that value is a typo in Flajolet's gift as copied: a 2015 comment on the MSE question notes the source should read d_1 = 10800/13 and d_2 = 3810240/247, consistent with the general d_n formula, and that with these the conjecture holds up to d_99. The statement deliberately kept the misprinted d_1, d_2, so the disproof exploits a printed typo. Flagged."
+  },
+  "wp-kobon-triangle-problem-on-triangles-in-line-arrangements": {
+   "date": "2026-11-28",
+   "pr": 41041,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Kobon_triangle_problem"
+   ],
+   "reason": "The statement 'there exists N with N(k) the greatest achievable number of triangular faces for every k' is an existence-only placeholder answer. It is proved by noting that the counts are bounded (by 2^k sign vectors) and that the set is nonempty. It says nothing about the actual Kobon numbers, which remain open for most k. Vacuous/existence-only; not a solve."
   }
  },
  "known": {
@@ -57264,6 +57355,151 @@
     "https://github.com/vexpaer/oeis-a326602"
    ],
    "reason": "Second review: Fidelity: Odd a(n) <-> IsSquare n for a(k)=[x^(2k)] of Hanna's series; faithful. Prior: GitHub code search found vexpaer/oeis-a326602 (Ximing Wang, 27 Nov 2026, Lean 4 formalization of exactly this theorem, Zenodo preprint), which credits the proof posted 1 Nov 2026 in trureturing issue #25051 (WebFetch: triple-sum expansion, (l,j,k)->(k,j,l) involution, central binomial parity, giving A(x) == sum x^(2j^2) mod 2). Site proof added 2026-11-28T16:30Z, after both. Triviality: none."
+  },
+  "oeis-a183898": {
+   "date": "2026-11-28",
+   "pr": 36026,
+   "evidence": [
+    "https://oeis.org/A183898",
+    "https://oeis.org/A183892",
+    "https://github.com/mindscanlabs/NAI-track-record/blob/main/hardin-sumsets/hardin-sumsets.pdf"
+   ],
+   "reason": "Faithful (sorted words of length n+3 over Z/4, each entry the sum mod 4 of three other positions; cubic times 6, Barker's g.f. and recurrence). But M. Smirnov's preprint (Oct 2026, linked from the parent family entry A183892) proves this exact polynomial in Theorem 11: A183898 (q=4, s=3, n0=2) a(n) = (n^3+15n^2+50n-84)/6. He notes that the recurrences/g.f.s follow from it. Known."
+  },
+  "oeis-a133306": {
+   "date": "2026-11-28",
+   "pr": 35780,
+   "evidence": [
+    "https://oeis.org/A133306",
+    "https://isitsolved.com/journal/376c7d060532"
+   ],
+   "reason": "Mathar's P-recurrence for the Narayana-polynomial values (g.f. (1-z-sqrt(z^2-22z+1))/(10z)) is stated faithfully for n>=2. It is the classical three-term recurrence of Narayana polynomials, routine from the algebraic g.f. Also isitsolved iis:2611.00219 (submitted 2026-11-28 03:18 UTC) lists A133306 as decided true from the explicit g.f. That is before this site proof (16:32 UTC)."
+  },
+  "oeis-a133308": {
+   "date": "2026-11-28",
+   "pr": 35782,
+   "evidence": [
+    "https://oeis.org/A133308",
+    "https://isitsolved.com/journal/376c7d060532"
+   ],
+   "reason": "Same family as A133306 (weights 7^i 8^(n-i), g.f. (1-z-sqrt(z^2-30z+1))/(14z)). Mathar's recurrence is stated faithfully and is the classical Narayana-polynomial recurrence. isitsolved iis:2611.00219 (2026-11-28 03:18 UTC) lists A133308 as true for all n>=2. That is before this site proof (16:33 UTC)."
+  },
+  "oeis-a085588": {
+   "date": "2026-11-28",
+   "pr": 40955,
+   "evidence": [
+    "https://oeis.org/A085588",
+    "https://github.com/blakestone-x/math/tree/main/A085588"
+   ],
+   "reason": "Khrabrov's conjecture (period n = n implies n in A115770) is stated faithfully. The single-seed period is a least positive return, and A115770 is the carryless *1011 test. But Blake Stone's public note blakestone-x/math/A085588 (committed Nov 27, 2026, before this Nov 28 proof) proves the full characterization: P(n)=n iff n = 2^a(2^k-1) with k>=3. That implies the conjecture."
+  },
+  "oeis-a282121": {
+   "date": "2026-11-28",
+   "pr": 36017,
+   "evidence": [
+    "https://oeis.org/A282121",
+    "https://oeis.org/A282124",
+    "https://github.com/lefttosolve2/open-math-agents/blob/e7fda8779112d1cac5dee29c8e17504a48d8c581/proofs/oeis-a282124.lean"
+   ],
+   "reason": "Faithful Barker formulas for the left half x-axis of 2D Rule 430. But the proof header says the automaton, transition certificate and axis invariant are adapted from @longling12's earlier site proof of A282124. A282124 is the same rule and axis, origin to right edge; it was merged ~10:55 UTC and confirmed, and this proof came at 16:44 UTC. By x -> -x symmetry the left half is determined by that axis pattern. Known (companion-coordinate twin)."
+  },
+  "oeis-a288661": {
+   "date": "2026-11-28",
+   "pr": 35777,
+   "evidence": [
+    "https://oeis.org/A288661",
+    "https://oeis.org/A288663"
+   ],
+   "reason": "Barker's g.f. and recurrence for the Rule 493 corner-to-origin diagonal, read as base-10 digits, are stated faithfully. But A288663 is the same diagonal digit string read in base 2. It was solved and confirmed on this site earlier (~10:22 UTC vs 16:33 UTC here), and A288664 (opposite order) was already marked known as its adaptation. The diagonal cells are fixed by that result, so this is a base-change twin. Known."
+  },
+  "oeis-a039671": {
+   "date": "2026-11-28",
+   "pr": 35889,
+   "evidence": [
+    "https://oeis.org/A039671",
+    "https://oeis.org/A007059",
+    "https://oeis.org/A126198"
+   ],
+   "reason": "Jeffery's conjecture a(n) = Sum_{k=1..n} A126198(n,k) is essentially definitional. Ollerton's postage-stamp array in A007059 is described there as F(n,m) = number of ordered ways to write n with parts in {1..m}, i.e. compositions with parts <= m, which is A126198(n,m). The column-0 term is 0 for n>0. The OEIS already states the identification as fact, so nothing open remains."
+  },
+  "oeis-a047926": {
+   "date": "2026-11-28",
+   "pr": 40997,
+   "evidence": [
+    "https://oeis.org/A047926"
+   ],
+   "reason": "Seidov's conjecture: the number of 0<a<=b<=c with a^2+b^2+c^2 = 9^(n+1) is (3^(n+1)+2n+1)/4. The 0-based offset fix is right and the statement is faithful. It follows from classical theory: Hurwitz's formula r_3(m^2) = 6 Prod_p (sigma(p^k) - (-1/p) sigma(p^(k-1))) gives r_3(9^m) = 6(2*3^m - 1). The zero and repeated-entry corrections come from the classical counts for x^2+y^2 and x^2+2y^2 at 9^m. A formalization of a known result."
+  },
+  "oeis-a071306": {
+   "date": "2026-11-28",
+   "pr": 35920,
+   "evidence": [
+    "https://oeis.org/A071306",
+    "https://doi.org/10.2307/2317262"
+   ],
+   "reason": "Hadjicostas' conjectures (b(n) = number of solutions of Sum x_i^2 = 1 over F_7 satisfies b(n)=7b(n-1)-7b(n-2)+49b(n-3), and a(n+1)=a(n)b(n+1)) are stated faithfully. Both are classical. b(n) has the textbook closed form for quadratic forms over finite fields (Lidl-Niederreiter Thms 6.26-6.27), and a(n+1)=a(n)b(n+1) is orbit-stabilizer for O_{n+1}(F_7) acting transitively on the unit sphere (Witt). The entry itself cites MacWilliams (1969) with the closed form of |O_n(F_7)|/2. Known."
+  },
+  "oeis-a079278": {
+   "date": "2026-11-28",
+   "pr": 35921,
+   "evidence": [
+    "https://oeis.org/A079278",
+    "https://github.com/the-omega-institute/trureturing"
+   ],
+   "reason": "Quet's recurrence a(m+1) = a(m)^2 + a(m)^3/a(m-1)^2 - a(m)a(m-1)^2 for the denominators of b(n) = b(n-1) + 1/(1+1/b(n-1)) is stated faithfully. But trureturing already has 'theory: prove Quet's A079278 denominator recurrence' (Library/Recurrence/quet2003a079278.md and Problems/oeis-a079278-quet-rational-iteration-denominator-recurrence.md, committed 2026-09-16), before this Nov 28 proof. Known."
+  },
+  "oeis-a179100": {
+   "date": "2026-11-28",
+   "pr": 35986,
+   "evidence": [
+    "https://oeis.org/A179100",
+    "http://maths.nju.edu.cn/~zwsun/ArithMean.pdf"
+   ],
+   "reason": "Sun's conjectures (n | Sum_{k<n}(8k+5)T_k^2, and a(p) == 3(p/3) mod p) are stated faithfully. Sun's 2016 survey 'Arithmetic means' says Y.-P. Mu and Z.-W. Sun proved both: the integrality for all n, and Sum_{k<p}(8k+5)T_k^2 == 3p(p/3) mod p^2 for p>3, which gives the mod-p claim; p=2,3 are trivial checks. Known."
+  },
+  "arxiv-2404.04039": {
+   "date": "2026-11-28",
+   "pr": 35954,
+   "evidence": [
+    "https://arxiv.org/abs/2404.04039",
+    "https://arxiv.org/abs/2506.02652"
+   ],
+   "reason": "Faithful statement of Caceres-Pelayo's conjecture: a connected graph is determined by its order, boundary and boundary distance matrix. But the statement header itself notes it was refuted by the same authors in arXiv:2506.02652 ('Not every graph can be reconstructed from its boundary distance matrix'), who give counterexamples among distance-hereditary graphs of order >= 8. The 8-vertex Lean counterexample formalizes a known refutation."
+  },
+  "arxiv-2210.09447": {
+   "date": "2026-11-28",
+   "pr": 35868,
+   "evidence": [
+    "https://arxiv.org/abs/2210.09447"
+   ],
+   "reason": "The statement asks whether every pure O-sequence is log-concave. As its own header says, this was answered in the negative by Zanello in the source paper arXiv:2210.09447 itself: Iarrobino's question 2 fails for (r,t) = (3,4) and larger r. The Lean counterexample (7 variables, (1,7,10,11,10,7,5)) formalizes an already known negative answer. Known."
+  },
+  "mo-264599": {
+   "date": "2026-11-28",
+   "pr": 40981,
+   "evidence": [
+    "https://mathoverflow.net/questions/264599",
+    "https://math.stackexchange.com/questions/169714"
+   ],
+   "reason": "Faithful (a partition of [0,1] indexed by [0,1] into pieces of full outer measure). But a 2017 MO comment (score 11) already answered it: continuum many pairwise disjoint sets of full outer measure exist via Bernstein sets, with a pointer to MSE 169714 (answer by tomasz). The Lean proof is a formalization of that known construction."
+  },
+  "mo-456166": {
+   "date": "2026-11-28",
+   "pr": 35906,
+   "evidence": [
+    "https://mathoverflow.net/questions/456166",
+    "https://arxiv.org/abs/2611.20947"
+   ],
+   "reason": "Faithful statement of the Prowse-Woodall conjecture (every k-colourable finite circular-arc graph is k-choosable) as the MO question asks. But the statement and proof headers say this formalizes R. Tao, 'List colouring of circular-arc graphs', arXiv:2611.20947 (16 Nov 2026), Theorem 1.1, and 'the mathematics is Tao's'. Known (formalization of a published result)."
+  },
+  "mo-471969": {
+   "date": "2026-11-28",
+   "pr": 35831,
+   "evidence": [
+    "https://mathoverflow.net/questions/471969",
+    "https://doi.org/10.46793/match.93-2.379B"
+   ],
+   "reason": "Faithful (odd n, symmetric 0-1, zero diagonal, nonsingular implies some diagonal cofactor nonzero), and the 15-vertex disproof is sound: the certificate H has zero diagonal with AH = 4I. But the graph is Figure 2 of Birkinshaw-Fowler-Goedgebeur-Jooken, 'On graphs isomorphic with their conduction graph', MATCH 93 (2025), House of Graphs 35457. A nonsingular graph isomorphic to its conduction graph has an inverse with zero diagonal, so the published example already answers the 2024 MO question. Known, with credit to those authors."
   }
  },
  "reviewed": "2026-11-28"
