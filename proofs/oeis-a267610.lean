@@ -9,8 +9,9 @@ This proof targets @ppleskov’s merged GF-only statement. It works directly wit
 the statement's Rule 182 cells. Even cropped positions are ON; the OFF indicator
 at odd position 2k+1 is the parity of choose(n+1,k+1), by Pascal's recurrence.
 Counting the odd interior entries gives the OFF count directly in terms of
-the statement’s A006046. The two omitted endpoints supply the linear correction. The generating
-function is then proved over ℚ, without a binary-weight formula or a ring map.
+the statement’s A006046. The two endpoints supply the linear correction. Multiplication by (1−X)²
+takes second differences, so two consecutive row counts prove the coefficient
+identity in every degree from four onward.
 
 Prior mathematics: Hwang, Janson and Tsai, arXiv:2210.10968, section 4.3,
 Example 4.9, explicitly gives the cumulative identity. This formalizes known
@@ -32,42 +33,25 @@ lemma odd_rule : ∀ l r : Bool, ruleOut 182 l true r = !(xor l r) := by decide
 /-- Even cells are ON. The odd-cell formula includes the OFF cell at each end
 of the crop, corresponding to the two endpoint entries of the Pascal row. -/
 lemma rows (n : ℕ) :
-    (∀ k : ℕ, k ≤ n → cell 182 n (2*(k:ℤ)-n) = true) ∧
-    (∀ k : ℕ, k ≤ n+1 → cell 182 n (2*(k:ℤ)-n-1) = decide (Nat.choose (n+1) k % 2 = 0)) := by
+    (∀ (k : ℕ) (x : ℤ), k ≤ n → x=2*k-n → cell 182 n x = true) ∧
+    (∀ (k : ℕ) (x : ℤ), k ≤ n+1 → x=2*k-n-1 → cell 182 n x = decide ((n+1).choose k % 2 = 0)) := by
   induction n with
-  | zero => constructor <;> intro k hk <;> interval_cases k <;> decide
+  | zero => constructor <;> intro k x hk hx <;> subst x <;> interval_cases k <;> decide
   | succ n ih =>
-    constructor
-    · intro k hk
-      simp only [cell]
-      by_cases h : k=0 ∨ k=n+1
-      · have e := ih.1 (min k n) (min_le_right ..)
-        rcases h with rfl | rfl <;> simp at e <;>
-          simp (disch := omega) only [outside] <;>
-          push_cast <;> ring_nf at e ⊢ <;> rw [e] <;> decide
-      · cases k with
-        | zero => omega
-        | succ j =>
-          have l := ih.1 j (by omega)
-          have r := ih.1 (j+1) (by omega)
-          push_cast at *
-          ring_nf at l r ⊢
-          rw [l,r,even_rule]
-    · intro k hk
-      by_cases h : k=0 ∨ k=n+2
-      · rcases h with rfl | rfl <;> rw [outside _ _ (by omega)] <;> simp
-      · cases k with
-        | zero => omega
-        | succ k =>
-          have e := ih.1 k (by omega)
-          have l := ih.2 k (by omega)
-          have r := ih.2 (k+1) (by omega)
-          conv_rhs => rw [Nat.choose_succ_succ]
-          simp only [cell]
-          push_cast at *
-          ring_nf at e l r ⊢
-          rw [e,l,r,odd_rule,Bool.eq_iff_iff]
-          simp [Nat.add_comm k 1]
+    constructor <;> intro k x hk hx
+    · rcases k with _ | k
+      · simp (disch := omega) only [cell, outside, ih.1 0]; decide
+      · by_cases h : k=n
+        · simp (disch := omega) only [cell, outside, ih.1 k]; decide
+        · simp (disch := omega) only [cell, ih.1 k, ih.1 (k+1), even_rule]
+    · rcases k with _ | k
+      · rw [outside _ _ (by omega)]; simp
+      · by_cases h : k=n+1
+        · subst k; rw [outside _ _ (by omega)]; simp
+        · conv_rhs => rw [Nat.choose_succ_succ]
+          simp (disch := omega) only [cell, ih.1 k, ih.2 k, ih.2 (k+1), odd_rule]
+          rw [Bool.eq_iff_iff]
+          simp
           omega
 
 /-- Splitting a prefix into consecutive pairs. -/
@@ -85,14 +69,13 @@ lemma row_count (n : ℕ) : onCount 182 n +
   rw [sum_range_succ, sum_pairs, card_eq_sum_ones, sum_filter,
     sum_range_succ' _ (n+1), sum_range_succ]
   push_cast
-  simp [(rows n).1 n le_rfl, -sum_boole]
+  simp [(rows n).1 n _ le_rfl rfl, -sum_boole]
   rw [show ∀ u v : ℕ, u+1+(v+1+1)=u+v+3 by omega,
     ← sum_add_distrib, sum_congr rfl (g := fun _ => 2) ?_]
   · simp [Nat.mul_comm]
   · intro k hk
     have h := mem_range.mp hk
-    rw [show 2*(k:ℤ)+1-n = 2*((k+1:ℕ):ℤ)-n-1 by omega,
-      (rows n).2 (k+1) (by omega), (rows n).1 k (by omega)]
+    simp (disch := omega) only [(rows n).2 (k+1), (rows n).1 k]
     simp [Nat.odd_iff]; split_ifs <;> omega
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a267610.main := by
