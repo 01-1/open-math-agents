@@ -32,167 +32,135 @@ lemma a_it (k : ℕ) : ∀ n m : ℕ, 1 ≤ n → n + k = m → a m = it k n (a 
     rw [ih (n + 1) m (by omega) (by omega), a_succ n hn]
     rfl
 
-lemma c0 : it 20000 1 2 = 39141 := by decide +kernel
 
-lemma c1 : it 20000 20001 39141 = 78569 := by decide +kernel
 
-lemma c2 : it 20000 40001 78569 = 98569 := by decide +kernel
 
-lemma c3 : it 20000 60001 98569 = 157419 := by decide +kernel
 
-lemma c4 : it 20000 80001 157419 = 177419 := by decide +kernel
 
-lemma c5 : it 20000 100001 177419 = 197419 := by decide +kernel
 
-lemma c6 : it 20000 120001 197419 = 217419 := by decide +kernel
 
-lemma c7 : it 20000 140001 217419 = 314873 := by decide +kernel
 
-lemma c8 : it 20000 160001 314873 = 334873 := by decide +kernel
 
-lemma c9 : it 20000 180001 334873 = 354873 := by decide +kernel
 
-lemma c10 : it 20000 200001 354873 = 374873 := by decide +kernel
 
-lemma c11 : it 20000 220001 374873 = 394873 := by decide +kernel
 
-lemma c12 : it 20000 240001 394873 = 414873 := by decide +kernel
 
-lemma c13 : it 20000 260001 414873 = 434873 := by decide +kernel
 
-lemma c14 : it 20000 280001 434873 = 454873 := by decide +kernel
 
-lemma c15 : it 20000 300001 454873 = 630231 := by decide +kernel
 
-lemma c16 : it 20000 320001 630231 = 650231 := by decide +kernel
 
-lemma c17 : it 20000 340001 650231 = 670231 := by decide +kernel
 
-lemma c18 : it 20000 360001 670231 = 690231 := by decide +kernel
 
-lemma c19 : it 20000 380001 690231 = 710231 := by decide +kernel
 
-lemma c20 : it 20000 400001 710231 = 730231 := by decide +kernel
 
-lemma c21 : it 20000 420001 730231 = 750231 := by decide +kernel
 
-lemma c22 : it 20000 440001 750231 = 770231 := by decide +kernel
 
-lemma c23 : it 20000 460001 770231 = 790231 := by decide +kernel
 
-lemma c24 : it 20000 480001 790231 = 810231 := by decide +kernel
 
-lemma c25 : it 20000 500001 810231 = 830231 := by decide +kernel
 
-lemma c26 : it 20000 520001 830231 = 850231 := by decide +kernel
 
-lemma c27 : it 20000 540001 850231 = 870231 := by decide +kernel
 
-lemma c28 : it 20000 560001 870231 = 890231 := by decide +kernel
 
-lemma c29 : it 20000 580001 890231 = 910231 := by decide +kernel
 
-lemma c30 : it 20000 600001 910231 = 930231 := by decide +kernel
 
-lemma c31 : it 755 620001 930231 = 1241460 := by decide +kernel
 
 lemma v0 : a 1 = 2 := rfl
 
 lemma v1 : a 20001 = 39141 := by
-  rw [a_it 20000 1 20001 (by norm_num) (by norm_num), v0, c0]
+  rw [a_it 20000 1 20001 (by norm_num) (by norm_num), v0]; decide +kernel
 
 lemma v2 : a 40001 = 78569 := by
-  rw [a_it 20000 20001 40001 (by norm_num) (by norm_num), v1, c1]
+  rw [a_it 20000 20001 40001 (by norm_num) (by norm_num), v1]; decide +kernel
 
 lemma v3 : a 60001 = 98569 := by
-  rw [a_it 20000 40001 60001 (by norm_num) (by norm_num), v2, c2]
+  rw [a_it 20000 40001 60001 (by norm_num) (by norm_num), v2]; decide +kernel
 
 lemma v4 : a 80001 = 157419 := by
-  rw [a_it 20000 60001 80001 (by norm_num) (by norm_num), v3, c3]
+  rw [a_it 20000 60001 80001 (by norm_num) (by norm_num), v3]; decide +kernel
 
 lemma v5 : a 100001 = 177419 := by
-  rw [a_it 20000 80001 100001 (by norm_num) (by norm_num), v4, c4]
+  rw [a_it 20000 80001 100001 (by norm_num) (by norm_num), v4]; decide +kernel
 
 lemma v6 : a 120001 = 197419 := by
-  rw [a_it 20000 100001 120001 (by norm_num) (by norm_num), v5, c5]
+  rw [a_it 20000 100001 120001 (by norm_num) (by norm_num), v5]; decide +kernel
 
 lemma v7 : a 140001 = 217419 := by
-  rw [a_it 20000 120001 140001 (by norm_num) (by norm_num), v6, c6]
+  rw [a_it 20000 120001 140001 (by norm_num) (by norm_num), v6]; decide +kernel
 
 lemma v8 : a 160001 = 314873 := by
-  rw [a_it 20000 140001 160001 (by norm_num) (by norm_num), v7, c7]
+  rw [a_it 20000 140001 160001 (by norm_num) (by norm_num), v7]; decide +kernel
 
 lemma v9 : a 180001 = 334873 := by
-  rw [a_it 20000 160001 180001 (by norm_num) (by norm_num), v8, c8]
+  rw [a_it 20000 160001 180001 (by norm_num) (by norm_num), v8]; decide +kernel
 
 lemma v10 : a 200001 = 354873 := by
-  rw [a_it 20000 180001 200001 (by norm_num) (by norm_num), v9, c9]
+  rw [a_it 20000 180001 200001 (by norm_num) (by norm_num), v9]; decide +kernel
 
 lemma v11 : a 220001 = 374873 := by
-  rw [a_it 20000 200001 220001 (by norm_num) (by norm_num), v10, c10]
+  rw [a_it 20000 200001 220001 (by norm_num) (by norm_num), v10]; decide +kernel
 
 lemma v12 : a 240001 = 394873 := by
-  rw [a_it 20000 220001 240001 (by norm_num) (by norm_num), v11, c11]
+  rw [a_it 20000 220001 240001 (by norm_num) (by norm_num), v11]; decide +kernel
 
 lemma v13 : a 260001 = 414873 := by
-  rw [a_it 20000 240001 260001 (by norm_num) (by norm_num), v12, c12]
+  rw [a_it 20000 240001 260001 (by norm_num) (by norm_num), v12]; decide +kernel
 
 lemma v14 : a 280001 = 434873 := by
-  rw [a_it 20000 260001 280001 (by norm_num) (by norm_num), v13, c13]
+  rw [a_it 20000 260001 280001 (by norm_num) (by norm_num), v13]; decide +kernel
 
 lemma v15 : a 300001 = 454873 := by
-  rw [a_it 20000 280001 300001 (by norm_num) (by norm_num), v14, c14]
+  rw [a_it 20000 280001 300001 (by norm_num) (by norm_num), v14]; decide +kernel
 
 lemma v16 : a 320001 = 630231 := by
-  rw [a_it 20000 300001 320001 (by norm_num) (by norm_num), v15, c15]
+  rw [a_it 20000 300001 320001 (by norm_num) (by norm_num), v15]; decide +kernel
 
 lemma v17 : a 340001 = 650231 := by
-  rw [a_it 20000 320001 340001 (by norm_num) (by norm_num), v16, c16]
+  rw [a_it 20000 320001 340001 (by norm_num) (by norm_num), v16]; decide +kernel
 
 lemma v18 : a 360001 = 670231 := by
-  rw [a_it 20000 340001 360001 (by norm_num) (by norm_num), v17, c17]
+  rw [a_it 20000 340001 360001 (by norm_num) (by norm_num), v17]; decide +kernel
 
 lemma v19 : a 380001 = 690231 := by
-  rw [a_it 20000 360001 380001 (by norm_num) (by norm_num), v18, c18]
+  rw [a_it 20000 360001 380001 (by norm_num) (by norm_num), v18]; decide +kernel
 
 lemma v20 : a 400001 = 710231 := by
-  rw [a_it 20000 380001 400001 (by norm_num) (by norm_num), v19, c19]
+  rw [a_it 20000 380001 400001 (by norm_num) (by norm_num), v19]; decide +kernel
 
 lemma v21 : a 420001 = 730231 := by
-  rw [a_it 20000 400001 420001 (by norm_num) (by norm_num), v20, c20]
+  rw [a_it 20000 400001 420001 (by norm_num) (by norm_num), v20]; decide +kernel
 
 lemma v22 : a 440001 = 750231 := by
-  rw [a_it 20000 420001 440001 (by norm_num) (by norm_num), v21, c21]
+  rw [a_it 20000 420001 440001 (by norm_num) (by norm_num), v21]; decide +kernel
 
 lemma v23 : a 460001 = 770231 := by
-  rw [a_it 20000 440001 460001 (by norm_num) (by norm_num), v22, c22]
+  rw [a_it 20000 440001 460001 (by norm_num) (by norm_num), v22]; decide +kernel
 
 lemma v24 : a 480001 = 790231 := by
-  rw [a_it 20000 460001 480001 (by norm_num) (by norm_num), v23, c23]
+  rw [a_it 20000 460001 480001 (by norm_num) (by norm_num), v23]; decide +kernel
 
 lemma v25 : a 500001 = 810231 := by
-  rw [a_it 20000 480001 500001 (by norm_num) (by norm_num), v24, c24]
+  rw [a_it 20000 480001 500001 (by norm_num) (by norm_num), v24]; decide +kernel
 
 lemma v26 : a 520001 = 830231 := by
-  rw [a_it 20000 500001 520001 (by norm_num) (by norm_num), v25, c25]
+  rw [a_it 20000 500001 520001 (by norm_num) (by norm_num), v25]; decide +kernel
 
 lemma v27 : a 540001 = 850231 := by
-  rw [a_it 20000 520001 540001 (by norm_num) (by norm_num), v26, c26]
+  rw [a_it 20000 520001 540001 (by norm_num) (by norm_num), v26]; decide +kernel
 
 lemma v28 : a 560001 = 870231 := by
-  rw [a_it 20000 540001 560001 (by norm_num) (by norm_num), v27, c27]
+  rw [a_it 20000 540001 560001 (by norm_num) (by norm_num), v27]; decide +kernel
 
 lemma v29 : a 580001 = 890231 := by
-  rw [a_it 20000 560001 580001 (by norm_num) (by norm_num), v28, c28]
+  rw [a_it 20000 560001 580001 (by norm_num) (by norm_num), v28]; decide +kernel
 
 lemma v30 : a 600001 = 910231 := by
-  rw [a_it 20000 580001 600001 (by norm_num) (by norm_num), v29, c29]
+  rw [a_it 20000 580001 600001 (by norm_num) (by norm_num), v29]; decide +kernel
 
 lemma v31 : a 620001 = 930231 := by
-  rw [a_it 20000 600001 620001 (by norm_num) (by norm_num), v30, c30]
+  rw [a_it 20000 600001 620001 (by norm_num) (by norm_num), v30]; decide +kernel
 
 lemma v32 : a 620756 = 1241460 := by
-  rw [a_it 755 620001 620756 (by norm_num) (by norm_num), v31, c31]
+  rw [a_it 755 620001 620756 (by norm_num) (by norm_num), v31]; decide +kernel
 
 lemma vlast : a 620757 = 1241487 := by
   rw [a_it 1 620756 620757 (by norm_num) (by norm_num), v32]
