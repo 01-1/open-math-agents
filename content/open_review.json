@@ -25098,6 +25098,48 @@
     "https://oeis.org/A284182"
    ],
    "reason": "Range slip: the g.f. numerator has degree 14 and the denominator degree 5, so the recurrence only holds for n>14, while the entry prints 'n>10'. On the data it fails exactly at n=13,14 and the g.f. matches. The disproof is the g.f./recurrence inconsistency at n=13, which exploits the printed index slip, not a property of Rule 813."
+  },
+  "mo-434958": {
+   "date": "2026-11-28",
+   "pr": 31839,
+   "evidence": [
+    "https://mathoverflow.net/questions/434958"
+   ],
+   "reason": "The question is open-ended: find a lower bound on E[<Z,v> | <Z,u> >= c2] in terms of c1, c2, ideally positive for small c1, c2. The formal statement is a self-chosen package: a 2D example (u=(3/5,4/5), v=(12/13,-5/13), giving -5/13), dimension-free bounds of the solver's own choosing for t<1 and t=1, and non-existence for t>1. It does not formalize a question posed in the source with a definite answer. The 2D example does show that no positive bound exists for c1 <= 16/65 and small c2."
+  },
+  "oeis-a203470": {
+   "date": "2026-11-28",
+   "pr": 31824,
+   "evidence": [
+    "https://oeis.org/A203470",
+    "https://oeis.org/A203471",
+    "https://oeis.org/A102693"
+   ],
+   "reason": "Part 1 (a(n) | a(n+1)) follows from the definition: a(n+1) = a(n) * prod_{i=2}^{n+1}(i+n+2), which is A102693. Part 2 (A000178(n-1) | a(n)) is immediate: a(n) = prod_{j=2}^{n+1} (2j-1)!/(j+1)!, so a(n)/sf(n-1) = prod_j binom(2j-1, j+1) is a product of binomials (Greubel 2023, A203471 formula line). Using sf(n-1) matches A203471's program, whereas the A203470 comment's literal 'A000178(n)' fails at n=2."
+  },
+  "wp-cap-set": {
+   "date": "2026-11-28",
+   "pr": 31778,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Cap_set"
+   ],
+   "reason": "The cap set problem asks for the size of the largest cap set as a function of n, which is an open-ended quantity. The formal statement only asserts that the maximum of a finite nonempty set of sizes is attained and bounds every cap set. That holds trivially for any finite space and says nothing about r(n), so it is a vacuous placeholder formalization."
+  },
+  "oeis-a082662": {
+   "date": "2026-11-28",
+   "pr": 25928,
+   "evidence": [
+    "https://oeis.org/A082662"
+   ],
+   "reason": "The statement is only the 'arithmetic core' of (P1) <=> (P7): for odd s, s^2 < 2^(m+1)s iff s <= sigma(2^m) = 2^(m+1)-1. That is a one-line triviality. The entry already states it as part of a theorem and gives exactly this proof hint ('write k as 2^m*s'). Nothing open is resolved."
+  },
+  "mo-20466": {
+   "date": "2026-11-28",
+   "pr": 31702,
+   "evidence": [
+    "https://mathoverflow.net/questions/20466"
+   ],
+   "reason": "The question (continuous section of a linear map on an arbitrary compact set) was already answered negatively in its comments, with the two-segment example. The formal statement is a self-chosen variant: a compact convex counterexample for a projection R^3 -> R^2, plus a positive result for functionals to R. It formalizes neither the posed question nor a question with a definite answer in the source. The proof file also says it adapts @connoranderson's earlier complete proof from a fork (linked from statement PR #27913), which predates this PR by Solfanbtc."
   }
  },
  "known": {
@@ -47541,6 +47583,112 @@
     "https://github.com/mindscanlabs/NAI-track-record"
    ],
    "reason": "Smirnov's Oct 2026 preprint (hardin-sumsets.pdf in mindscanlabs/NAI-track-record, linked from parent A183892) proves the whole family A183877-A183911, including this entry."
+  },
+  "oeis-a396846": {
+   "date": "2026-11-28",
+   "pr": 31860,
+   "evidence": [
+    "https://oeis.org/A396846",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Parity/LogarithmicQuarterNormalizationModEight.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a396846-logarithmic-quarter-normalization-mod-eight.md"
+   ],
+   "reason": "Hanna's mod-8 conjecture [1,7,5,7] was already proved in Lean in trureturing (theorem hanna_conjecture, file first committed 2026-09-09, 0 sorry), long before this PR. Site statement matches the OEIS recurrence."
+  },
+  "oeis-a116184": {
+   "date": "2026-11-28",
+   "pr": 31855,
+   "evidence": [
+    "https://oeis.org/A116184",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/ArithSums/AdamchukGeneralizedHarmonicThirtySevenCubeProgression.lean"
+   ],
+   "reason": "Adamchuk's progression 3+36k (37^3 | num H(36,3+36k)) was proved in trureturing as theorem adamchuk_a116184 (first committed 2026-09-13, 0 sorry), with the identical statement."
+  },
+  "mo-315652": {
+   "date": "2026-11-28",
+   "pr": 31841,
+   "evidence": [
+    "https://mathoverflow.net/questions/315652"
+   ],
+   "reason": "Glasby states in the question that 'We proved' the equivalence of (a)/(b)/(c) with f^(k)(alpha) == 0 mod n (a 3-page proof). The question only asks whether it is easily deduced or known, so the formalized statement is the poser's own proved result."
+  },
+  "mo-462989": {
+   "date": "2026-11-28",
+   "pr": 31836,
+   "evidence": [
+    "https://mathoverflow.net/questions/462989",
+    "https://en.wikipedia.org/wiki/Pseudo-similar_vertices"
+   ],
+   "reason": "The question already has a 2024 MO answer giving finite counterexamples (a vertex-transitive but not generously transitive graph with pendant vertices), and a commenter links an MSE answer. Such 'pseudo-similar' vertices are classical (Harary-Palmer 1966). The site proof also uses an infinite graph (clique on N plus isolated negatives), which exploits the formalization's lack of a finiteness assumption."
+  },
+  "oeis-a126474": {
+   "date": "2026-11-28",
+   "pr": 31827,
+   "evidence": [
+    "https://oeis.org/A126474"
+   ],
+   "reason": "The entry already contains Robert Israel's 2018 explanation: a(n) = e^T M^(n-1) e, and (M^3-5M^2-M+2I)e = 0 implies Barker's recurrence and g.f. That is a complete transfer-matrix proof. The formalization is faithful."
+  },
+  "oeis-a082031": {
+   "date": "2026-11-28",
+   "pr": 31789,
+   "evidence": [
+    "https://oeis.org/A082031"
+   ],
+   "reason": "The entry itself settles Mathar's recurrence: Peter Bala (Sep 2013) derives the first-order recurrence (n^2-3n+4)a(n) = 2^(n+2) + n(n^2-n+2)a(n-1) from his sum and writes 'Using this it is easy to verify the second-order recurrence conjectured above by Mathar'. It is also a routine D-finite consequence of the e.g.f. exp(2x)/(1-x)^3."
+  },
+  "mo-402743": {
+   "date": "2026-11-28",
+   "pr": 31773,
+   "evidence": [
+    "https://mathoverflow.net/questions/402743"
+   ],
+   "reason": "The question asks whether the convexity/multiplicity/continuity/surjectivity conditions characterise the derivative (for n>=2). In the comments Gabriel C. Drummond-Cole already gave a non-derivative example for n=2 (a biased midpoint), and fedja agreed it answers the question as posed. The proof file credits this. The all-degree extension, conjugating the derivative by an anisotropic real-linear map, is a routine generalization."
+  },
+  "oeis-a288509": {
+   "date": "2026-11-28",
+   "pr": 31758,
+   "evidence": [
+    "https://oeis.org/A288509",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "reason": "Ashburn, 'Iterated string replacements from 00' (Zenodo 23407380, 16 Oct 2026), map M31 (00->0101, 10->001), lists A288509 with m = 1.5213797 (real root of x^3-x-2) and -1 < m - a(n)/n < 1 as proved true. The site statement (m in [1.52,1.53), limit and two-sided bound) matches."
+  },
+  "oeis-a288512": {
+   "date": "2026-11-28",
+   "pr": 31710,
+   "evidence": [
+    "https://oeis.org/A288512",
+    "https://doi.org/10.5281/zenodo.23407380",
+    "https://github.com/blakestone-x/math/blob/main/A288511/README.md"
+   ],
+   "reason": "Kimberling's conjecture is that the n-th iterate of 00->0101, 10->001 from 00 has length A288511(n). Ashburn (Zenodo 23407380, 16 Oct 2026), map M31, lists A288512 with target A288511 as proved true. The site statement, with StringReplace semantics and the A288511 recurrence plus 16 seeds, matches. blakestone-x/math also has a complete Lean proof that the literal replacement-word lengths satisfy the 13-term A288511 recurrence."
+  },
+  "oeis-a288508": {
+   "date": "2026-11-28",
+   "pr": 31701,
+   "evidence": [
+    "https://oeis.org/A288508",
+    "https://doi.org/10.5281/zenodo.23407380",
+    "https://github.com/blakestone-x/math/blob/main/A288511/README.md"
+   ],
+   "reason": "This is the same length conjecture as A288512: the n-th iterate of 00->0101, 10->001 has length A288511(n). Ashburn (Zenodo 23407380, 16 Oct 2026), map M31, lists A288508 -> A288511 as proved true. It is also a site twin of oeis-a288512 (the same author's PRs, identical statement). blakestone-x/math also has a complete Lean proof that the literal replacement-word lengths satisfy the 13-term A288511 recurrence."
+  },
+  "oeis-a189733": {
+   "date": "2026-11-28",
+   "pr": 31697,
+   "evidence": [
+    "https://oeis.org/A189733",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Residue/OEISA189733DenominatorConjecture.lean"
+   ],
+   "reason": "Curtz's six closed forms for denominators of B(0,n) were proved in trureturing as theorem 'result' (file first committed 2026-11-02, 0 sorry), with the same triangle and denominators including den(0)=1. The site's extra recurrence a(n) = 2a(n-6) - a(n-12) follows immediately from the closed forms."
+  },
+  "oeis-a308190": {
+   "date": "2026-11-28",
+   "pr": 31687,
+   "evidence": [
+    "https://oeis.org/A308190"
+   ],
+   "reason": "The entry already proves Ali Sada's conjecture: 'It is easy to show that every number n >= 5 eventually reaches 5', with the full argument (composites drop, primes drop in two steps, nothing >= 5 goes below 5). The statement header itself says 'We state this proved result'."
   }
  },
  "reviewed": "2026-11-28"
