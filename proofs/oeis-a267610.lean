@@ -27,7 +27,7 @@ lemma outside (n : ℕ) (x : ℤ) (h : x < -(n:ℤ) ∨ (n:ℤ) < x) : (cell 182
   induction n generalizing x with
   | zero => simp [cell, show x ≠ 0 by omega]
   | succ n ih =>
-    simp only [cell, ih (x-1) (by omega), ih x (by omega), ih (x+1) (by omega)]
+    simp (disch := omega) only [cell, ih]
     decide
 
 lemma even_rule : ∀ c : Bool, (ruleOut 182) true c true = true := by decide
@@ -44,26 +44,20 @@ lemma rows (n : ℕ) :
     constructor
     · intro k hk
       simp only [cell]
-      cases k with
-      | zero =>
-        have e := ih.1 0 (by omega)
-        simp (disch := omega) only [outside]
+      by_cases h : k=0 ∨ k=n+1
+      · rcases h with rfl | rfl
+        · have e := ih.1 0 (by omega)
+          simp (disch := omega) only [outside]
+          push_cast; ring_nf at e ⊢; rw [e]; decide
+        · have e := ih.1 n (by omega)
+          simp (disch := omega) only [outside]
+          push_cast; ring_nf at e ⊢; rw [e]; decide
+      · obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+        have l := ih.1 j (by omega)
+        have r := ih.1 (j+1) (by omega)
         push_cast at *
-        ring_nf at e ⊢
-        rw [e]; decide
-      | succ k =>
-        have e := ih.1 k (by omega)
-        by_cases h : k < n
-        · have r := ih.1 (k+1) (by omega)
-          simp +arith at e r ⊢
-          simp only [neg_one_mul] at *
-          rw [e,r,even_rule]
-        · simp (disch := omega) only [outside]
-          have : k = n := by omega
-          subst k
-          push_cast at *
-          ring_nf at e ⊢
-          rw [e]; decide
+        ring_nf at l r ⊢
+        rw [l,r,even_rule]
     · intro k hk
       cases k with
       | zero => rw [outside n.succ _ (by omega)]; simp
@@ -74,9 +68,9 @@ lemma rows (n : ℕ) :
             ih.1 k h, ih.2 k (by omega),
             show 2*(k:ℤ)-n+1 = 2*((k+1:ℕ):ℤ)-n-1 by omega, ih.2 (k+1) (by omega), odd_rule]
           conv_rhs => rw [Nat.choose_succ_succ]
-          generalize (n+1).choose k = u
-          generalize (n+1).choose (k+1) = v
-          by_cases hu : u%2=0 <;> by_cases hv : v%2=0 <;> simp [hu,hv] <;> omega
+          rw [Bool.eq_iff_iff]
+          simp
+          omega
         · have : k = n+1 := by omega
           subst k
           rw [outside n.succ _ (by omega)]
