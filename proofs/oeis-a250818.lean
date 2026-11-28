@@ -319,3 +319,4 @@ end OMA.Helpers
 theorem OMA.solution : type_of% @OMA.S_oeis_a250818.main :=
   ⟨fun n _ => OMA.Helpers.a_closed818 n, fun n hn => OMA.Helpers.rec818 n hn,
     OMA.Helpers.gen_fun818⟩
+-- Re-run after the statement or reduction merged upstream.
