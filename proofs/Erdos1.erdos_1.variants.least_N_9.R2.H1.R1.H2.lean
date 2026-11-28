@@ -759,89 +759,89 @@ private def dd_149_146_143_137_123 : ℕ := extend dd_149_146_143_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_123 : search 4 123 dd_149_146_143_137_123 = false := by
+private def reject_149_146_143_137_123 : search 4 123 dd_149_146_143_137_123 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_124 : ℕ := extend dd_149_146_143_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_124 : search 4 124 dd_149_146_143_137_124 = false := by
+private def reject_149_146_143_137_124 : search 4 124 dd_149_146_143_137_124 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_125 : ℕ := extend dd_149_146_143_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_125 : search 4 125 dd_149_146_143_137_125 = false := by
+private def reject_149_146_143_137_125 : search 4 125 dd_149_146_143_137_125 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_126 : ℕ := extend dd_149_146_143_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_126 : search 4 126 dd_149_146_143_137_126 = false := by
+private def reject_149_146_143_137_126 : search 4 126 dd_149_146_143_137_126 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_127 : ℕ := extend dd_149_146_143_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_127 : search 4 127 dd_149_146_143_137_127 = false := by
+private def reject_149_146_143_137_127 : search 4 127 dd_149_146_143_137_127 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_128 : ℕ := extend dd_149_146_143_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_128 : search 4 128 dd_149_146_143_137_128 = false := by
+private def reject_149_146_143_137_128 : search 4 128 dd_149_146_143_137_128 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_129 : ℕ := extend dd_149_146_143_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_129 : search 4 129 dd_149_146_143_137_129 = false := by
+private def reject_149_146_143_137_129 : search 4 129 dd_149_146_143_137_129 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_130 : ℕ := extend dd_149_146_143_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_130 : search 4 130 dd_149_146_143_137_130 = false := by
+private def reject_149_146_143_137_130 : search 4 130 dd_149_146_143_137_130 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_132 : ℕ := extend dd_149_146_143_137 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_132 : search 4 132 dd_149_146_143_137_132 = false := by
+private def reject_149_146_143_137_132 : search 4 132 dd_149_146_143_137_132 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_133 : ℕ := extend dd_149_146_143_137 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_133 : search 4 133 dd_149_146_143_137_133 = false := by
+private def reject_149_146_143_137_133 : search 4 133 dd_149_146_143_137_133 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_135 : ℕ := extend dd_149_146_143_137 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_135 : search 4 135 dd_149_146_143_137_135 = false := by
+private def reject_149_146_143_137_135 : search 4 135 dd_149_146_143_137_135 = false := by
   decide +kernel
 
 private def dd_149_146_143_137_136 : ℕ := extend dd_149_146_143_137 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137_136 : search 4 136 dd_149_146_143_137_136 = false := by
+private def reject_149_146_143_137_136 : search 4 136 dd_149_146_143_137_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_137 : search 5 137 dd_149_146_143_137 = false := by
+private def reject_149_146_143_137 : search 5 137 dd_149_146_143_137 = false := by
   change (search 4 123 dd_149_146_143_137_123 || (search 4 124 dd_149_146_143_137_124 || (search 4 125 dd_149_146_143_137_125 || (search 4 126 dd_149_146_143_137_126 || (search 4 127 dd_149_146_143_137_127 || (search 4 128 dd_149_146_143_137_128 || (search 4 129 dd_149_146_143_137_129 || (search 4 130 dd_149_146_143_137_130 || (search 4 132 dd_149_146_143_137_132 || (search 4 133 dd_149_146_143_137_133 || (search 4 135 dd_149_146_143_137_135 || (search 4 136 dd_149_146_143_137_136 || (false))))))))))))) = false
   rw [reject_149_146_143_137_123, reject_149_146_143_137_124, reject_149_146_143_137_125, reject_149_146_143_137_126, reject_149_146_143_137_127, reject_149_146_143_137_128, reject_149_146_143_137_129, reject_149_146_143_137_130, reject_149_146_143_137_132, reject_149_146_143_137_133, reject_149_146_143_137_135, reject_149_146_143_137_136]
   rfl
@@ -852,96 +852,96 @@ private def dd_149_146_143_138_123 : ℕ := extend dd_149_146_143_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_123 : search 4 123 dd_149_146_143_138_123 = false := by
+private def reject_149_146_143_138_123 : search 4 123 dd_149_146_143_138_123 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_124 : ℕ := extend dd_149_146_143_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_124 : search 4 124 dd_149_146_143_138_124 = false := by
+private def reject_149_146_143_138_124 : search 4 124 dd_149_146_143_138_124 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_125 : ℕ := extend dd_149_146_143_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_125 : search 4 125 dd_149_146_143_138_125 = false := by
+private def reject_149_146_143_138_125 : search 4 125 dd_149_146_143_138_125 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_126 : ℕ := extend dd_149_146_143_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_126 : search 4 126 dd_149_146_143_138_126 = false := by
+private def reject_149_146_143_138_126 : search 4 126 dd_149_146_143_138_126 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_127 : ℕ := extend dd_149_146_143_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_127 : search 4 127 dd_149_146_143_138_127 = false := by
+private def reject_149_146_143_138_127 : search 4 127 dd_149_146_143_138_127 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_128 : ℕ := extend dd_149_146_143_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_128 : search 4 128 dd_149_146_143_138_128 = false := by
+private def reject_149_146_143_138_128 : search 4 128 dd_149_146_143_138_128 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_129 : ℕ := extend dd_149_146_143_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_129 : search 4 129 dd_149_146_143_138_129 = false := by
+private def reject_149_146_143_138_129 : search 4 129 dd_149_146_143_138_129 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_130 : ℕ := extend dd_149_146_143_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_130 : search 4 130 dd_149_146_143_138_130 = false := by
+private def reject_149_146_143_138_130 : search 4 130 dd_149_146_143_138_130 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_131 : ℕ := extend dd_149_146_143_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_131 : search 4 131 dd_149_146_143_138_131 = false := by
+private def reject_149_146_143_138_131 : search 4 131 dd_149_146_143_138_131 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_133 : ℕ := extend dd_149_146_143_138 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_133 : search 4 133 dd_149_146_143_138_133 = false := by
+private def reject_149_146_143_138_133 : search 4 133 dd_149_146_143_138_133 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_134 : ℕ := extend dd_149_146_143_138 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_134 : search 4 134 dd_149_146_143_138_134 = false := by
+private def reject_149_146_143_138_134 : search 4 134 dd_149_146_143_138_134 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_136 : ℕ := extend dd_149_146_143_138 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_136 : search 4 136 dd_149_146_143_138_136 = false := by
+private def reject_149_146_143_138_136 : search 4 136 dd_149_146_143_138_136 = false := by
   decide +kernel
 
 private def dd_149_146_143_138_137 : ℕ := extend dd_149_146_143_138 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138_137 : search 4 137 dd_149_146_143_138_137 = false := by
+private def reject_149_146_143_138_137 : search 4 137 dd_149_146_143_138_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_138 : search 5 138 dd_149_146_143_138 = false := by
+private def reject_149_146_143_138 : search 5 138 dd_149_146_143_138 = false := by
   change (search 4 123 dd_149_146_143_138_123 || (search 4 124 dd_149_146_143_138_124 || (search 4 125 dd_149_146_143_138_125 || (search 4 126 dd_149_146_143_138_126 || (search 4 127 dd_149_146_143_138_127 || (search 4 128 dd_149_146_143_138_128 || (search 4 129 dd_149_146_143_138_129 || (search 4 130 dd_149_146_143_138_130 || (search 4 131 dd_149_146_143_138_131 || (search 4 133 dd_149_146_143_138_133 || (search 4 134 dd_149_146_143_138_134 || (search 4 136 dd_149_146_143_138_136 || (search 4 137 dd_149_146_143_138_137 || (false)))))))))))))) = false
   rw [reject_149_146_143_138_123, reject_149_146_143_138_124, reject_149_146_143_138_125, reject_149_146_143_138_126, reject_149_146_143_138_127, reject_149_146_143_138_128, reject_149_146_143_138_129, reject_149_146_143_138_130, reject_149_146_143_138_131, reject_149_146_143_138_133, reject_149_146_143_138_134, reject_149_146_143_138_136, reject_149_146_143_138_137]
   rfl
@@ -952,103 +952,103 @@ private def dd_149_146_143_139_123 : ℕ := extend dd_149_146_143_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_123 : search 4 123 dd_149_146_143_139_123 = false := by
+private def reject_149_146_143_139_123 : search 4 123 dd_149_146_143_139_123 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_124 : ℕ := extend dd_149_146_143_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_124 : search 4 124 dd_149_146_143_139_124 = false := by
+private def reject_149_146_143_139_124 : search 4 124 dd_149_146_143_139_124 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_125 : ℕ := extend dd_149_146_143_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_125 : search 4 125 dd_149_146_143_139_125 = false := by
+private def reject_149_146_143_139_125 : search 4 125 dd_149_146_143_139_125 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_126 : ℕ := extend dd_149_146_143_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_126 : search 4 126 dd_149_146_143_139_126 = false := by
+private def reject_149_146_143_139_126 : search 4 126 dd_149_146_143_139_126 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_127 : ℕ := extend dd_149_146_143_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_127 : search 4 127 dd_149_146_143_139_127 = false := by
+private def reject_149_146_143_139_127 : search 4 127 dd_149_146_143_139_127 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_128 : ℕ := extend dd_149_146_143_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_128 : search 4 128 dd_149_146_143_139_128 = false := by
+private def reject_149_146_143_139_128 : search 4 128 dd_149_146_143_139_128 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_129 : ℕ := extend dd_149_146_143_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_129 : search 4 129 dd_149_146_143_139_129 = false := by
+private def reject_149_146_143_139_129 : search 4 129 dd_149_146_143_139_129 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_130 : ℕ := extend dd_149_146_143_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_130 : search 4 130 dd_149_146_143_139_130 = false := by
+private def reject_149_146_143_139_130 : search 4 130 dd_149_146_143_139_130 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_131 : ℕ := extend dd_149_146_143_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_131 : search 4 131 dd_149_146_143_139_131 = false := by
+private def reject_149_146_143_139_131 : search 4 131 dd_149_146_143_139_131 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_132 : ℕ := extend dd_149_146_143_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_132 : search 4 132 dd_149_146_143_139_132 = false := by
+private def reject_149_146_143_139_132 : search 4 132 dd_149_146_143_139_132 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_134 : ℕ := extend dd_149_146_143_139 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_134 : search 4 134 dd_149_146_143_139_134 = false := by
+private def reject_149_146_143_139_134 : search 4 134 dd_149_146_143_139_134 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_135 : ℕ := extend dd_149_146_143_139 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_135 : search 4 135 dd_149_146_143_139_135 = false := by
+private def reject_149_146_143_139_135 : search 4 135 dd_149_146_143_139_135 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_137 : ℕ := extend dd_149_146_143_139 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_137 : search 4 137 dd_149_146_143_139_137 = false := by
+private def reject_149_146_143_139_137 : search 4 137 dd_149_146_143_139_137 = false := by
   decide +kernel
 
 private def dd_149_146_143_139_138 : ℕ := extend dd_149_146_143_139 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139_138 : search 4 138 dd_149_146_143_139_138 = false := by
+private def reject_149_146_143_139_138 : search 4 138 dd_149_146_143_139_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_139 : search 5 139 dd_149_146_143_139 = false := by
+private def reject_149_146_143_139 : search 5 139 dd_149_146_143_139 = false := by
   change (search 4 123 dd_149_146_143_139_123 || (search 4 124 dd_149_146_143_139_124 || (search 4 125 dd_149_146_143_139_125 || (search 4 126 dd_149_146_143_139_126 || (search 4 127 dd_149_146_143_139_127 || (search 4 128 dd_149_146_143_139_128 || (search 4 129 dd_149_146_143_139_129 || (search 4 130 dd_149_146_143_139_130 || (search 4 131 dd_149_146_143_139_131 || (search 4 132 dd_149_146_143_139_132 || (search 4 134 dd_149_146_143_139_134 || (search 4 135 dd_149_146_143_139_135 || (search 4 137 dd_149_146_143_139_137 || (search 4 138 dd_149_146_143_139_138 || (false))))))))))))))) = false
   rw [reject_149_146_143_139_123, reject_149_146_143_139_124, reject_149_146_143_139_125, reject_149_146_143_139_126, reject_149_146_143_139_127, reject_149_146_143_139_128, reject_149_146_143_139_129, reject_149_146_143_139_130, reject_149_146_143_139_131, reject_149_146_143_139_132, reject_149_146_143_139_134, reject_149_146_143_139_135, reject_149_146_143_139_137, reject_149_146_143_139_138]
   rfl
@@ -1059,110 +1059,110 @@ private def dd_149_146_143_141_123 : ℕ := extend dd_149_146_143_141 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_123 : search 4 123 dd_149_146_143_141_123 = false := by
+private def reject_149_146_143_141_123 : search 4 123 dd_149_146_143_141_123 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_124 : ℕ := extend dd_149_146_143_141 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_124 : search 4 124 dd_149_146_143_141_124 = false := by
+private def reject_149_146_143_141_124 : search 4 124 dd_149_146_143_141_124 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_125 : ℕ := extend dd_149_146_143_141 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_125 : search 4 125 dd_149_146_143_141_125 = false := by
+private def reject_149_146_143_141_125 : search 4 125 dd_149_146_143_141_125 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_126 : ℕ := extend dd_149_146_143_141 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_126 : search 4 126 dd_149_146_143_141_126 = false := by
+private def reject_149_146_143_141_126 : search 4 126 dd_149_146_143_141_126 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_127 : ℕ := extend dd_149_146_143_141 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_127 : search 4 127 dd_149_146_143_141_127 = false := by
+private def reject_149_146_143_141_127 : search 4 127 dd_149_146_143_141_127 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_128 : ℕ := extend dd_149_146_143_141 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_128 : search 4 128 dd_149_146_143_141_128 = false := by
+private def reject_149_146_143_141_128 : search 4 128 dd_149_146_143_141_128 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_129 : ℕ := extend dd_149_146_143_141 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_129 : search 4 129 dd_149_146_143_141_129 = false := by
+private def reject_149_146_143_141_129 : search 4 129 dd_149_146_143_141_129 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_130 : ℕ := extend dd_149_146_143_141 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_130 : search 4 130 dd_149_146_143_141_130 = false := by
+private def reject_149_146_143_141_130 : search 4 130 dd_149_146_143_141_130 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_131 : ℕ := extend dd_149_146_143_141 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_131 : search 4 131 dd_149_146_143_141_131 = false := by
+private def reject_149_146_143_141_131 : search 4 131 dd_149_146_143_141_131 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_132 : ℕ := extend dd_149_146_143_141 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_132 : search 4 132 dd_149_146_143_141_132 = false := by
+private def reject_149_146_143_141_132 : search 4 132 dd_149_146_143_141_132 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_133 : ℕ := extend dd_149_146_143_141 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_133 : search 4 133 dd_149_146_143_141_133 = false := by
+private def reject_149_146_143_141_133 : search 4 133 dd_149_146_143_141_133 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_134 : ℕ := extend dd_149_146_143_141 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_134 : search 4 134 dd_149_146_143_141_134 = false := by
+private def reject_149_146_143_141_134 : search 4 134 dd_149_146_143_141_134 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_136 : ℕ := extend dd_149_146_143_141 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_136 : search 4 136 dd_149_146_143_141_136 = false := by
+private def reject_149_146_143_141_136 : search 4 136 dd_149_146_143_141_136 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_137 : ℕ := extend dd_149_146_143_141 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_137 : search 4 137 dd_149_146_143_141_137 = false := by
+private def reject_149_146_143_141_137 : search 4 137 dd_149_146_143_141_137 = false := by
   decide +kernel
 
 private def dd_149_146_143_141_139 : ℕ := extend dd_149_146_143_141 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141_139 : search 4 139 dd_149_146_143_141_139 = false := by
+private def reject_149_146_143_141_139 : search 4 139 dd_149_146_143_141_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_141 : search 5 141 dd_149_146_143_141 = false := by
+private def reject_149_146_143_141 : search 5 141 dd_149_146_143_141 = false := by
   change (search 4 123 dd_149_146_143_141_123 || (search 4 124 dd_149_146_143_141_124 || (search 4 125 dd_149_146_143_141_125 || (search 4 126 dd_149_146_143_141_126 || (search 4 127 dd_149_146_143_141_127 || (search 4 128 dd_149_146_143_141_128 || (search 4 129 dd_149_146_143_141_129 || (search 4 130 dd_149_146_143_141_130 || (search 4 131 dd_149_146_143_141_131 || (search 4 132 dd_149_146_143_141_132 || (search 4 133 dd_149_146_143_141_133 || (search 4 134 dd_149_146_143_141_134 || (search 4 136 dd_149_146_143_141_136 || (search 4 137 dd_149_146_143_141_137 || (search 4 139 dd_149_146_143_141_139 || (false)))))))))))))))) = false
   rw [reject_149_146_143_141_123, reject_149_146_143_141_124, reject_149_146_143_141_125, reject_149_146_143_141_126, reject_149_146_143_141_127, reject_149_146_143_141_128, reject_149_146_143_141_129, reject_149_146_143_141_130, reject_149_146_143_141_131, reject_149_146_143_141_132, reject_149_146_143_141_133, reject_149_146_143_141_134, reject_149_146_143_141_136, reject_149_146_143_141_137, reject_149_146_143_141_139]
   rfl
@@ -1173,124 +1173,124 @@ private def dd_149_146_143_142_123 : ℕ := extend dd_149_146_143_142 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_123 : search 4 123 dd_149_146_143_142_123 = false := by
+private def reject_149_146_143_142_123 : search 4 123 dd_149_146_143_142_123 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_124 : ℕ := extend dd_149_146_143_142 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_124 : search 4 124 dd_149_146_143_142_124 = false := by
+private def reject_149_146_143_142_124 : search 4 124 dd_149_146_143_142_124 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_125 : ℕ := extend dd_149_146_143_142 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_125 : search 4 125 dd_149_146_143_142_125 = false := by
+private def reject_149_146_143_142_125 : search 4 125 dd_149_146_143_142_125 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_126 : ℕ := extend dd_149_146_143_142 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_126 : search 4 126 dd_149_146_143_142_126 = false := by
+private def reject_149_146_143_142_126 : search 4 126 dd_149_146_143_142_126 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_127 : ℕ := extend dd_149_146_143_142 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_127 : search 4 127 dd_149_146_143_142_127 = false := by
+private def reject_149_146_143_142_127 : search 4 127 dd_149_146_143_142_127 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_128 : ℕ := extend dd_149_146_143_142 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_128 : search 4 128 dd_149_146_143_142_128 = false := by
+private def reject_149_146_143_142_128 : search 4 128 dd_149_146_143_142_128 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_129 : ℕ := extend dd_149_146_143_142 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_129 : search 4 129 dd_149_146_143_142_129 = false := by
+private def reject_149_146_143_142_129 : search 4 129 dd_149_146_143_142_129 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_130 : ℕ := extend dd_149_146_143_142 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_130 : search 4 130 dd_149_146_143_142_130 = false := by
+private def reject_149_146_143_142_130 : search 4 130 dd_149_146_143_142_130 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_131 : ℕ := extend dd_149_146_143_142 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_131 : search 4 131 dd_149_146_143_142_131 = false := by
+private def reject_149_146_143_142_131 : search 4 131 dd_149_146_143_142_131 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_132 : ℕ := extend dd_149_146_143_142 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_132 : search 4 132 dd_149_146_143_142_132 = false := by
+private def reject_149_146_143_142_132 : search 4 132 dd_149_146_143_142_132 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_133 : ℕ := extend dd_149_146_143_142 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_133 : search 4 133 dd_149_146_143_142_133 = false := by
+private def reject_149_146_143_142_133 : search 4 133 dd_149_146_143_142_133 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_134 : ℕ := extend dd_149_146_143_142 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_134 : search 4 134 dd_149_146_143_142_134 = false := by
+private def reject_149_146_143_142_134 : search 4 134 dd_149_146_143_142_134 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_135 : ℕ := extend dd_149_146_143_142 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_135 : search 4 135 dd_149_146_143_142_135 = false := by
+private def reject_149_146_143_142_135 : search 4 135 dd_149_146_143_142_135 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_137 : ℕ := extend dd_149_146_143_142 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_137 : search 4 137 dd_149_146_143_142_137 = false := by
+private def reject_149_146_143_142_137 : search 4 137 dd_149_146_143_142_137 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_138 : ℕ := extend dd_149_146_143_142 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_138 : search 4 138 dd_149_146_143_142_138 = false := by
+private def reject_149_146_143_142_138 : search 4 138 dd_149_146_143_142_138 = false := by
   decide +kernel
 
 private def dd_149_146_143_142_141 : ℕ := extend dd_149_146_143_142 141
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142_141 : search 4 141 dd_149_146_143_142_141 = false := by
+private def reject_149_146_143_142_141 : search 4 141 dd_149_146_143_142_141 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143_142 : search 5 142 dd_149_146_143_142 = false := by
+private def reject_149_146_143_142 : search 5 142 dd_149_146_143_142 = false := by
   change (search 4 123 dd_149_146_143_142_123 || (search 4 124 dd_149_146_143_142_124 || (search 4 125 dd_149_146_143_142_125 || (search 4 126 dd_149_146_143_142_126 || (search 4 127 dd_149_146_143_142_127 || (search 4 128 dd_149_146_143_142_128 || (search 4 129 dd_149_146_143_142_129 || (search 4 130 dd_149_146_143_142_130 || (search 4 131 dd_149_146_143_142_131 || (search 4 132 dd_149_146_143_142_132 || (search 4 133 dd_149_146_143_142_133 || (search 4 134 dd_149_146_143_142_134 || (search 4 135 dd_149_146_143_142_135 || (search 4 137 dd_149_146_143_142_137 || (search 4 138 dd_149_146_143_142_138 || (search 4 141 dd_149_146_143_142_141 || (false))))))))))))))))) = false
   rw [reject_149_146_143_142_123, reject_149_146_143_142_124, reject_149_146_143_142_125, reject_149_146_143_142_126, reject_149_146_143_142_127, reject_149_146_143_142_128, reject_149_146_143_142_129, reject_149_146_143_142_130, reject_149_146_143_142_131, reject_149_146_143_142_132, reject_149_146_143_142_133, reject_149_146_143_142_134, reject_149_146_143_142_135, reject_149_146_143_142_137, reject_149_146_143_142_138, reject_149_146_143_142_141]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_143 : search 6 143 dd_149_146_143 = false := by
+private def reject_149_146_143 : search 6 143 dd_149_146_143 = false := by
   change (search 5 137 dd_149_146_143_137 || (search 5 138 dd_149_146_143_138 || (search 5 139 dd_149_146_143_139 || (search 5 141 dd_149_146_143_141 || (search 5 142 dd_149_146_143_142 || (false)))))) = false
   rw [reject_149_146_143_137, reject_149_146_143_138, reject_149_146_143_139, reject_149_146_143_141, reject_149_146_143_142]
   rfl
@@ -1303,82 +1303,82 @@ private def dd_149_146_144_137_123 : ℕ := extend dd_149_146_144_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_123 : search 4 123 dd_149_146_144_137_123 = false := by
+private def reject_149_146_144_137_123 : search 4 123 dd_149_146_144_137_123 = false := by
   decide +kernel
 
 private def dd_149_146_144_137_124 : ℕ := extend dd_149_146_144_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_124 : search 4 124 dd_149_146_144_137_124 = false := by
+private def reject_149_146_144_137_124 : search 4 124 dd_149_146_144_137_124 = false := by
   decide +kernel
 
 private def dd_149_146_144_137_125 : ℕ := extend dd_149_146_144_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_125 : search 4 125 dd_149_146_144_137_125 = false := by
+private def reject_149_146_144_137_125 : search 4 125 dd_149_146_144_137_125 = false := by
   decide +kernel
 
 private def dd_149_146_144_137_126 : ℕ := extend dd_149_146_144_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_126 : search 4 126 dd_149_146_144_137_126 = false := by
+private def reject_149_146_144_137_126 : search 4 126 dd_149_146_144_137_126 = false := by
   decide +kernel
 
 private def dd_149_146_144_137_127 : ℕ := extend dd_149_146_144_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_127 : search 4 127 dd_149_146_144_137_127 = false := by
+private def reject_149_146_144_137_127 : search 4 127 dd_149_146_144_137_127 = false := by
   decide +kernel
 
 private def dd_149_146_144_137_128 : ℕ := extend dd_149_146_144_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_128 : search 4 128 dd_149_146_144_137_128 = false := by
+private def reject_149_146_144_137_128 : search 4 128 dd_149_146_144_137_128 = false := by
   decide +kernel
 
 private def dd_149_146_144_137_129 : ℕ := extend dd_149_146_144_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_129 : search 4 129 dd_149_146_144_137_129 = false := by
+private def reject_149_146_144_137_129 : search 4 129 dd_149_146_144_137_129 = false := by
   decide +kernel
 
 private def dd_149_146_144_137_130 : ℕ := extend dd_149_146_144_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_130 : search 4 130 dd_149_146_144_137_130 = false := by
+private def reject_149_146_144_137_130 : search 4 130 dd_149_146_144_137_130 = false := by
   decide +kernel
 
 private def dd_149_146_144_137_131 : ℕ := extend dd_149_146_144_137 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_131 : search 4 131 dd_149_146_144_137_131 = false := by
+private def reject_149_146_144_137_131 : search 4 131 dd_149_146_144_137_131 = false := by
   decide +kernel
 
 private def dd_149_146_144_137_133 : ℕ := extend dd_149_146_144_137 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_133 : search 4 133 dd_149_146_144_137_133 = false := by
+private def reject_149_146_144_137_133 : search 4 133 dd_149_146_144_137_133 = false := by
   decide +kernel
 
 private def dd_149_146_144_137_136 : ℕ := extend dd_149_146_144_137 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137_136 : search 4 136 dd_149_146_144_137_136 = false := by
+private def reject_149_146_144_137_136 : search 4 136 dd_149_146_144_137_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_137 : search 5 137 dd_149_146_144_137 = false := by
+private def reject_149_146_144_137 : search 5 137 dd_149_146_144_137 = false := by
   change (search 4 123 dd_149_146_144_137_123 || (search 4 124 dd_149_146_144_137_124 || (search 4 125 dd_149_146_144_137_125 || (search 4 126 dd_149_146_144_137_126 || (search 4 127 dd_149_146_144_137_127 || (search 4 128 dd_149_146_144_137_128 || (search 4 129 dd_149_146_144_137_129 || (search 4 130 dd_149_146_144_137_130 || (search 4 131 dd_149_146_144_137_131 || (search 4 133 dd_149_146_144_137_133 || (search 4 136 dd_149_146_144_137_136 || (false)))))))))))) = false
   rw [reject_149_146_144_137_123, reject_149_146_144_137_124, reject_149_146_144_137_125, reject_149_146_144_137_126, reject_149_146_144_137_127, reject_149_146_144_137_128, reject_149_146_144_137_129, reject_149_146_144_137_130, reject_149_146_144_137_131, reject_149_146_144_137_133, reject_149_146_144_137_136]
   rfl
@@ -1389,89 +1389,89 @@ private def dd_149_146_144_138_123 : ℕ := extend dd_149_146_144_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_123 : search 4 123 dd_149_146_144_138_123 = false := by
+private def reject_149_146_144_138_123 : search 4 123 dd_149_146_144_138_123 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_124 : ℕ := extend dd_149_146_144_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_124 : search 4 124 dd_149_146_144_138_124 = false := by
+private def reject_149_146_144_138_124 : search 4 124 dd_149_146_144_138_124 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_125 : ℕ := extend dd_149_146_144_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_125 : search 4 125 dd_149_146_144_138_125 = false := by
+private def reject_149_146_144_138_125 : search 4 125 dd_149_146_144_138_125 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_126 : ℕ := extend dd_149_146_144_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_126 : search 4 126 dd_149_146_144_138_126 = false := by
+private def reject_149_146_144_138_126 : search 4 126 dd_149_146_144_138_126 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_127 : ℕ := extend dd_149_146_144_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_127 : search 4 127 dd_149_146_144_138_127 = false := by
+private def reject_149_146_144_138_127 : search 4 127 dd_149_146_144_138_127 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_128 : ℕ := extend dd_149_146_144_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_128 : search 4 128 dd_149_146_144_138_128 = false := by
+private def reject_149_146_144_138_128 : search 4 128 dd_149_146_144_138_128 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_129 : ℕ := extend dd_149_146_144_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_129 : search 4 129 dd_149_146_144_138_129 = false := by
+private def reject_149_146_144_138_129 : search 4 129 dd_149_146_144_138_129 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_130 : ℕ := extend dd_149_146_144_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_130 : search 4 130 dd_149_146_144_138_130 = false := by
+private def reject_149_146_144_138_130 : search 4 130 dd_149_146_144_138_130 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_131 : ℕ := extend dd_149_146_144_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_131 : search 4 131 dd_149_146_144_138_131 = false := by
+private def reject_149_146_144_138_131 : search 4 131 dd_149_146_144_138_131 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_132 : ℕ := extend dd_149_146_144_138 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_132 : search 4 132 dd_149_146_144_138_132 = false := by
+private def reject_149_146_144_138_132 : search 4 132 dd_149_146_144_138_132 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_134 : ℕ := extend dd_149_146_144_138 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_134 : search 4 134 dd_149_146_144_138_134 = false := by
+private def reject_149_146_144_138_134 : search 4 134 dd_149_146_144_138_134 = false := by
   decide +kernel
 
 private def dd_149_146_144_138_137 : ℕ := extend dd_149_146_144_138 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138_137 : search 4 137 dd_149_146_144_138_137 = false := by
+private def reject_149_146_144_138_137 : search 4 137 dd_149_146_144_138_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_138 : search 5 138 dd_149_146_144_138 = false := by
+private def reject_149_146_144_138 : search 5 138 dd_149_146_144_138 = false := by
   change (search 4 123 dd_149_146_144_138_123 || (search 4 124 dd_149_146_144_138_124 || (search 4 125 dd_149_146_144_138_125 || (search 4 126 dd_149_146_144_138_126 || (search 4 127 dd_149_146_144_138_127 || (search 4 128 dd_149_146_144_138_128 || (search 4 129 dd_149_146_144_138_129 || (search 4 130 dd_149_146_144_138_130 || (search 4 131 dd_149_146_144_138_131 || (search 4 132 dd_149_146_144_138_132 || (search 4 134 dd_149_146_144_138_134 || (search 4 137 dd_149_146_144_138_137 || (false))))))))))))) = false
   rw [reject_149_146_144_138_123, reject_149_146_144_138_124, reject_149_146_144_138_125, reject_149_146_144_138_126, reject_149_146_144_138_127, reject_149_146_144_138_128, reject_149_146_144_138_129, reject_149_146_144_138_130, reject_149_146_144_138_131, reject_149_146_144_138_132, reject_149_146_144_138_134, reject_149_146_144_138_137]
   rfl
@@ -1482,96 +1482,96 @@ private def dd_149_146_144_139_123 : ℕ := extend dd_149_146_144_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_123 : search 4 123 dd_149_146_144_139_123 = false := by
+private def reject_149_146_144_139_123 : search 4 123 dd_149_146_144_139_123 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_124 : ℕ := extend dd_149_146_144_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_124 : search 4 124 dd_149_146_144_139_124 = false := by
+private def reject_149_146_144_139_124 : search 4 124 dd_149_146_144_139_124 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_125 : ℕ := extend dd_149_146_144_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_125 : search 4 125 dd_149_146_144_139_125 = false := by
+private def reject_149_146_144_139_125 : search 4 125 dd_149_146_144_139_125 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_126 : ℕ := extend dd_149_146_144_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_126 : search 4 126 dd_149_146_144_139_126 = false := by
+private def reject_149_146_144_139_126 : search 4 126 dd_149_146_144_139_126 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_127 : ℕ := extend dd_149_146_144_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_127 : search 4 127 dd_149_146_144_139_127 = false := by
+private def reject_149_146_144_139_127 : search 4 127 dd_149_146_144_139_127 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_128 : ℕ := extend dd_149_146_144_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_128 : search 4 128 dd_149_146_144_139_128 = false := by
+private def reject_149_146_144_139_128 : search 4 128 dd_149_146_144_139_128 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_129 : ℕ := extend dd_149_146_144_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_129 : search 4 129 dd_149_146_144_139_129 = false := by
+private def reject_149_146_144_139_129 : search 4 129 dd_149_146_144_139_129 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_130 : ℕ := extend dd_149_146_144_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_130 : search 4 130 dd_149_146_144_139_130 = false := by
+private def reject_149_146_144_139_130 : search 4 130 dd_149_146_144_139_130 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_131 : ℕ := extend dd_149_146_144_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_131 : search 4 131 dd_149_146_144_139_131 = false := by
+private def reject_149_146_144_139_131 : search 4 131 dd_149_146_144_139_131 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_132 : ℕ := extend dd_149_146_144_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_132 : search 4 132 dd_149_146_144_139_132 = false := by
+private def reject_149_146_144_139_132 : search 4 132 dd_149_146_144_139_132 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_133 : ℕ := extend dd_149_146_144_139 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_133 : search 4 133 dd_149_146_144_139_133 = false := by
+private def reject_149_146_144_139_133 : search 4 133 dd_149_146_144_139_133 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_135 : ℕ := extend dd_149_146_144_139 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_135 : search 4 135 dd_149_146_144_139_135 = false := by
+private def reject_149_146_144_139_135 : search 4 135 dd_149_146_144_139_135 = false := by
   decide +kernel
 
 private def dd_149_146_144_139_138 : ℕ := extend dd_149_146_144_139 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139_138 : search 4 138 dd_149_146_144_139_138 = false := by
+private def reject_149_146_144_139_138 : search 4 138 dd_149_146_144_139_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_139 : search 5 139 dd_149_146_144_139 = false := by
+private def reject_149_146_144_139 : search 5 139 dd_149_146_144_139 = false := by
   change (search 4 123 dd_149_146_144_139_123 || (search 4 124 dd_149_146_144_139_124 || (search 4 125 dd_149_146_144_139_125 || (search 4 126 dd_149_146_144_139_126 || (search 4 127 dd_149_146_144_139_127 || (search 4 128 dd_149_146_144_139_128 || (search 4 129 dd_149_146_144_139_129 || (search 4 130 dd_149_146_144_139_130 || (search 4 131 dd_149_146_144_139_131 || (search 4 132 dd_149_146_144_139_132 || (search 4 133 dd_149_146_144_139_133 || (search 4 135 dd_149_146_144_139_135 || (search 4 138 dd_149_146_144_139_138 || (false)))))))))))))) = false
   rw [reject_149_146_144_139_123, reject_149_146_144_139_124, reject_149_146_144_139_125, reject_149_146_144_139_126, reject_149_146_144_139_127, reject_149_146_144_139_128, reject_149_146_144_139_129, reject_149_146_144_139_130, reject_149_146_144_139_131, reject_149_146_144_139_132, reject_149_146_144_139_133, reject_149_146_144_139_135, reject_149_146_144_139_138]
   rfl
@@ -1582,103 +1582,103 @@ private def dd_149_146_144_140_123 : ℕ := extend dd_149_146_144_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_123 : search 4 123 dd_149_146_144_140_123 = false := by
+private def reject_149_146_144_140_123 : search 4 123 dd_149_146_144_140_123 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_124 : ℕ := extend dd_149_146_144_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_124 : search 4 124 dd_149_146_144_140_124 = false := by
+private def reject_149_146_144_140_124 : search 4 124 dd_149_146_144_140_124 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_125 : ℕ := extend dd_149_146_144_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_125 : search 4 125 dd_149_146_144_140_125 = false := by
+private def reject_149_146_144_140_125 : search 4 125 dd_149_146_144_140_125 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_126 : ℕ := extend dd_149_146_144_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_126 : search 4 126 dd_149_146_144_140_126 = false := by
+private def reject_149_146_144_140_126 : search 4 126 dd_149_146_144_140_126 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_127 : ℕ := extend dd_149_146_144_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_127 : search 4 127 dd_149_146_144_140_127 = false := by
+private def reject_149_146_144_140_127 : search 4 127 dd_149_146_144_140_127 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_128 : ℕ := extend dd_149_146_144_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_128 : search 4 128 dd_149_146_144_140_128 = false := by
+private def reject_149_146_144_140_128 : search 4 128 dd_149_146_144_140_128 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_129 : ℕ := extend dd_149_146_144_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_129 : search 4 129 dd_149_146_144_140_129 = false := by
+private def reject_149_146_144_140_129 : search 4 129 dd_149_146_144_140_129 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_130 : ℕ := extend dd_149_146_144_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_130 : search 4 130 dd_149_146_144_140_130 = false := by
+private def reject_149_146_144_140_130 : search 4 130 dd_149_146_144_140_130 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_131 : ℕ := extend dd_149_146_144_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_131 : search 4 131 dd_149_146_144_140_131 = false := by
+private def reject_149_146_144_140_131 : search 4 131 dd_149_146_144_140_131 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_132 : ℕ := extend dd_149_146_144_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_132 : search 4 132 dd_149_146_144_140_132 = false := by
+private def reject_149_146_144_140_132 : search 4 132 dd_149_146_144_140_132 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_133 : ℕ := extend dd_149_146_144_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_133 : search 4 133 dd_149_146_144_140_133 = false := by
+private def reject_149_146_144_140_133 : search 4 133 dd_149_146_144_140_133 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_134 : ℕ := extend dd_149_146_144_140 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_134 : search 4 134 dd_149_146_144_140_134 = false := by
+private def reject_149_146_144_140_134 : search 4 134 dd_149_146_144_140_134 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_136 : ℕ := extend dd_149_146_144_140 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_136 : search 4 136 dd_149_146_144_140_136 = false := by
+private def reject_149_146_144_140_136 : search 4 136 dd_149_146_144_140_136 = false := by
   decide +kernel
 
 private def dd_149_146_144_140_139 : ℕ := extend dd_149_146_144_140 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140_139 : search 4 139 dd_149_146_144_140_139 = false := by
+private def reject_149_146_144_140_139 : search 4 139 dd_149_146_144_140_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_140 : search 5 140 dd_149_146_144_140 = false := by
+private def reject_149_146_144_140 : search 5 140 dd_149_146_144_140 = false := by
   change (search 4 123 dd_149_146_144_140_123 || (search 4 124 dd_149_146_144_140_124 || (search 4 125 dd_149_146_144_140_125 || (search 4 126 dd_149_146_144_140_126 || (search 4 127 dd_149_146_144_140_127 || (search 4 128 dd_149_146_144_140_128 || (search 4 129 dd_149_146_144_140_129 || (search 4 130 dd_149_146_144_140_130 || (search 4 131 dd_149_146_144_140_131 || (search 4 132 dd_149_146_144_140_132 || (search 4 133 dd_149_146_144_140_133 || (search 4 134 dd_149_146_144_140_134 || (search 4 136 dd_149_146_144_140_136 || (search 4 139 dd_149_146_144_140_139 || (false))))))))))))))) = false
   rw [reject_149_146_144_140_123, reject_149_146_144_140_124, reject_149_146_144_140_125, reject_149_146_144_140_126, reject_149_146_144_140_127, reject_149_146_144_140_128, reject_149_146_144_140_129, reject_149_146_144_140_130, reject_149_146_144_140_131, reject_149_146_144_140_132, reject_149_146_144_140_133, reject_149_146_144_140_134, reject_149_146_144_140_136, reject_149_146_144_140_139]
   rfl
@@ -1689,110 +1689,110 @@ private def dd_149_146_144_142_123 : ℕ := extend dd_149_146_144_142 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_123 : search 4 123 dd_149_146_144_142_123 = false := by
+private def reject_149_146_144_142_123 : search 4 123 dd_149_146_144_142_123 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_124 : ℕ := extend dd_149_146_144_142 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_124 : search 4 124 dd_149_146_144_142_124 = false := by
+private def reject_149_146_144_142_124 : search 4 124 dd_149_146_144_142_124 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_125 : ℕ := extend dd_149_146_144_142 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_125 : search 4 125 dd_149_146_144_142_125 = false := by
+private def reject_149_146_144_142_125 : search 4 125 dd_149_146_144_142_125 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_126 : ℕ := extend dd_149_146_144_142 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_126 : search 4 126 dd_149_146_144_142_126 = false := by
+private def reject_149_146_144_142_126 : search 4 126 dd_149_146_144_142_126 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_127 : ℕ := extend dd_149_146_144_142 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_127 : search 4 127 dd_149_146_144_142_127 = false := by
+private def reject_149_146_144_142_127 : search 4 127 dd_149_146_144_142_127 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_128 : ℕ := extend dd_149_146_144_142 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_128 : search 4 128 dd_149_146_144_142_128 = false := by
+private def reject_149_146_144_142_128 : search 4 128 dd_149_146_144_142_128 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_129 : ℕ := extend dd_149_146_144_142 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_129 : search 4 129 dd_149_146_144_142_129 = false := by
+private def reject_149_146_144_142_129 : search 4 129 dd_149_146_144_142_129 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_130 : ℕ := extend dd_149_146_144_142 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_130 : search 4 130 dd_149_146_144_142_130 = false := by
+private def reject_149_146_144_142_130 : search 4 130 dd_149_146_144_142_130 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_131 : ℕ := extend dd_149_146_144_142 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_131 : search 4 131 dd_149_146_144_142_131 = false := by
+private def reject_149_146_144_142_131 : search 4 131 dd_149_146_144_142_131 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_132 : ℕ := extend dd_149_146_144_142 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_132 : search 4 132 dd_149_146_144_142_132 = false := by
+private def reject_149_146_144_142_132 : search 4 132 dd_149_146_144_142_132 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_133 : ℕ := extend dd_149_146_144_142 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_133 : search 4 133 dd_149_146_144_142_133 = false := by
+private def reject_149_146_144_142_133 : search 4 133 dd_149_146_144_142_133 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_134 : ℕ := extend dd_149_146_144_142 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_134 : search 4 134 dd_149_146_144_142_134 = false := by
+private def reject_149_146_144_142_134 : search 4 134 dd_149_146_144_142_134 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_135 : ℕ := extend dd_149_146_144_142 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_135 : search 4 135 dd_149_146_144_142_135 = false := by
+private def reject_149_146_144_142_135 : search 4 135 dd_149_146_144_142_135 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_136 : ℕ := extend dd_149_146_144_142 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_136 : search 4 136 dd_149_146_144_142_136 = false := by
+private def reject_149_146_144_142_136 : search 4 136 dd_149_146_144_142_136 = false := by
   decide +kernel
 
 private def dd_149_146_144_142_138 : ℕ := extend dd_149_146_144_142 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142_138 : search 4 138 dd_149_146_144_142_138 = false := by
+private def reject_149_146_144_142_138 : search 4 138 dd_149_146_144_142_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_142 : search 5 142 dd_149_146_144_142 = false := by
+private def reject_149_146_144_142 : search 5 142 dd_149_146_144_142 = false := by
   change (search 4 123 dd_149_146_144_142_123 || (search 4 124 dd_149_146_144_142_124 || (search 4 125 dd_149_146_144_142_125 || (search 4 126 dd_149_146_144_142_126 || (search 4 127 dd_149_146_144_142_127 || (search 4 128 dd_149_146_144_142_128 || (search 4 129 dd_149_146_144_142_129 || (search 4 130 dd_149_146_144_142_130 || (search 4 131 dd_149_146_144_142_131 || (search 4 132 dd_149_146_144_142_132 || (search 4 133 dd_149_146_144_142_133 || (search 4 134 dd_149_146_144_142_134 || (search 4 135 dd_149_146_144_142_135 || (search 4 136 dd_149_146_144_142_136 || (search 4 138 dd_149_146_144_142_138 || (false)))))))))))))))) = false
   rw [reject_149_146_144_142_123, reject_149_146_144_142_124, reject_149_146_144_142_125, reject_149_146_144_142_126, reject_149_146_144_142_127, reject_149_146_144_142_128, reject_149_146_144_142_129, reject_149_146_144_142_130, reject_149_146_144_142_131, reject_149_146_144_142_132, reject_149_146_144_142_133, reject_149_146_144_142_134, reject_149_146_144_142_135, reject_149_146_144_142_136, reject_149_146_144_142_138]
   rfl
@@ -1803,131 +1803,131 @@ private def dd_149_146_144_143_123 : ℕ := extend dd_149_146_144_143 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_123 : search 4 123 dd_149_146_144_143_123 = false := by
+private def reject_149_146_144_143_123 : search 4 123 dd_149_146_144_143_123 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_124 : ℕ := extend dd_149_146_144_143 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_124 : search 4 124 dd_149_146_144_143_124 = false := by
+private def reject_149_146_144_143_124 : search 4 124 dd_149_146_144_143_124 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_125 : ℕ := extend dd_149_146_144_143 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_125 : search 4 125 dd_149_146_144_143_125 = false := by
+private def reject_149_146_144_143_125 : search 4 125 dd_149_146_144_143_125 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_126 : ℕ := extend dd_149_146_144_143 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_126 : search 4 126 dd_149_146_144_143_126 = false := by
+private def reject_149_146_144_143_126 : search 4 126 dd_149_146_144_143_126 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_127 : ℕ := extend dd_149_146_144_143 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_127 : search 4 127 dd_149_146_144_143_127 = false := by
+private def reject_149_146_144_143_127 : search 4 127 dd_149_146_144_143_127 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_128 : ℕ := extend dd_149_146_144_143 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_128 : search 4 128 dd_149_146_144_143_128 = false := by
+private def reject_149_146_144_143_128 : search 4 128 dd_149_146_144_143_128 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_129 : ℕ := extend dd_149_146_144_143 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_129 : search 4 129 dd_149_146_144_143_129 = false := by
+private def reject_149_146_144_143_129 : search 4 129 dd_149_146_144_143_129 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_130 : ℕ := extend dd_149_146_144_143 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_130 : search 4 130 dd_149_146_144_143_130 = false := by
+private def reject_149_146_144_143_130 : search 4 130 dd_149_146_144_143_130 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_131 : ℕ := extend dd_149_146_144_143 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_131 : search 4 131 dd_149_146_144_143_131 = false := by
+private def reject_149_146_144_143_131 : search 4 131 dd_149_146_144_143_131 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_132 : ℕ := extend dd_149_146_144_143 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_132 : search 4 132 dd_149_146_144_143_132 = false := by
+private def reject_149_146_144_143_132 : search 4 132 dd_149_146_144_143_132 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_133 : ℕ := extend dd_149_146_144_143 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_133 : search 4 133 dd_149_146_144_143_133 = false := by
+private def reject_149_146_144_143_133 : search 4 133 dd_149_146_144_143_133 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_134 : ℕ := extend dd_149_146_144_143 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_134 : search 4 134 dd_149_146_144_143_134 = false := by
+private def reject_149_146_144_143_134 : search 4 134 dd_149_146_144_143_134 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_135 : ℕ := extend dd_149_146_144_143 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_135 : search 4 135 dd_149_146_144_143_135 = false := by
+private def reject_149_146_144_143_135 : search 4 135 dd_149_146_144_143_135 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_136 : ℕ := extend dd_149_146_144_143 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_136 : search 4 136 dd_149_146_144_143_136 = false := by
+private def reject_149_146_144_143_136 : search 4 136 dd_149_146_144_143_136 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_137 : ℕ := extend dd_149_146_144_143 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_137 : search 4 137 dd_149_146_144_143_137 = false := by
+private def reject_149_146_144_143_137 : search 4 137 dd_149_146_144_143_137 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_139 : ℕ := extend dd_149_146_144_143 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_139 : search 4 139 dd_149_146_144_143_139 = false := by
+private def reject_149_146_144_143_139 : search 4 139 dd_149_146_144_143_139 = false := by
   decide +kernel
 
 private def dd_149_146_144_143_142 : ℕ := extend dd_149_146_144_143 142
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143_142 : search 4 142 dd_149_146_144_143_142 = false := by
+private def reject_149_146_144_143_142 : search 4 142 dd_149_146_144_143_142 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144_143 : search 5 143 dd_149_146_144_143 = false := by
+private def reject_149_146_144_143 : search 5 143 dd_149_146_144_143 = false := by
   change (search 4 123 dd_149_146_144_143_123 || (search 4 124 dd_149_146_144_143_124 || (search 4 125 dd_149_146_144_143_125 || (search 4 126 dd_149_146_144_143_126 || (search 4 127 dd_149_146_144_143_127 || (search 4 128 dd_149_146_144_143_128 || (search 4 129 dd_149_146_144_143_129 || (search 4 130 dd_149_146_144_143_130 || (search 4 131 dd_149_146_144_143_131 || (search 4 132 dd_149_146_144_143_132 || (search 4 133 dd_149_146_144_143_133 || (search 4 134 dd_149_146_144_143_134 || (search 4 135 dd_149_146_144_143_135 || (search 4 136 dd_149_146_144_143_136 || (search 4 137 dd_149_146_144_143_137 || (search 4 139 dd_149_146_144_143_139 || (search 4 142 dd_149_146_144_143_142 || (false)))))))))))))))))) = false
   rw [reject_149_146_144_143_123, reject_149_146_144_143_124, reject_149_146_144_143_125, reject_149_146_144_143_126, reject_149_146_144_143_127, reject_149_146_144_143_128, reject_149_146_144_143_129, reject_149_146_144_143_130, reject_149_146_144_143_131, reject_149_146_144_143_132, reject_149_146_144_143_133, reject_149_146_144_143_134, reject_149_146_144_143_135, reject_149_146_144_143_136, reject_149_146_144_143_137, reject_149_146_144_143_139, reject_149_146_144_143_142]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_144 : search 6 144 dd_149_146_144 = false := by
+private def reject_149_146_144 : search 6 144 dd_149_146_144 = false := by
   change (search 5 137 dd_149_146_144_137 || (search 5 138 dd_149_146_144_138 || (search 5 139 dd_149_146_144_139 || (search 5 140 dd_149_146_144_140 || (search 5 142 dd_149_146_144_142 || (search 5 143 dd_149_146_144_143 || (false))))))) = false
   rw [reject_149_146_144_137, reject_149_146_144_138, reject_149_146_144_139, reject_149_146_144_140, reject_149_146_144_142, reject_149_146_144_143]
   rfl
@@ -1940,82 +1940,82 @@ private def dd_149_146_145_137_123 : ℕ := extend dd_149_146_145_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_123 : search 4 123 dd_149_146_145_137_123 = false := by
+private def reject_149_146_145_137_123 : search 4 123 dd_149_146_145_137_123 = false := by
   decide +kernel
 
 private def dd_149_146_145_137_124 : ℕ := extend dd_149_146_145_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_124 : search 4 124 dd_149_146_145_137_124 = false := by
+private def reject_149_146_145_137_124 : search 4 124 dd_149_146_145_137_124 = false := by
   decide +kernel
 
 private def dd_149_146_145_137_125 : ℕ := extend dd_149_146_145_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_125 : search 4 125 dd_149_146_145_137_125 = false := by
+private def reject_149_146_145_137_125 : search 4 125 dd_149_146_145_137_125 = false := by
   decide +kernel
 
 private def dd_149_146_145_137_126 : ℕ := extend dd_149_146_145_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_126 : search 4 126 dd_149_146_145_137_126 = false := by
+private def reject_149_146_145_137_126 : search 4 126 dd_149_146_145_137_126 = false := by
   decide +kernel
 
 private def dd_149_146_145_137_127 : ℕ := extend dd_149_146_145_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_127 : search 4 127 dd_149_146_145_137_127 = false := by
+private def reject_149_146_145_137_127 : search 4 127 dd_149_146_145_137_127 = false := by
   decide +kernel
 
 private def dd_149_146_145_137_128 : ℕ := extend dd_149_146_145_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_128 : search 4 128 dd_149_146_145_137_128 = false := by
+private def reject_149_146_145_137_128 : search 4 128 dd_149_146_145_137_128 = false := by
   decide +kernel
 
 private def dd_149_146_145_137_129 : ℕ := extend dd_149_146_145_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_129 : search 4 129 dd_149_146_145_137_129 = false := by
+private def reject_149_146_145_137_129 : search 4 129 dd_149_146_145_137_129 = false := by
   decide +kernel
 
 private def dd_149_146_145_137_130 : ℕ := extend dd_149_146_145_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_130 : search 4 130 dd_149_146_145_137_130 = false := by
+private def reject_149_146_145_137_130 : search 4 130 dd_149_146_145_137_130 = false := by
   decide +kernel
 
 private def dd_149_146_145_137_131 : ℕ := extend dd_149_146_145_137 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_131 : search 4 131 dd_149_146_145_137_131 = false := by
+private def reject_149_146_145_137_131 : search 4 131 dd_149_146_145_137_131 = false := by
   decide +kernel
 
 private def dd_149_146_145_137_132 : ℕ := extend dd_149_146_145_137 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_132 : search 4 132 dd_149_146_145_137_132 = false := by
+private def reject_149_146_145_137_132 : search 4 132 dd_149_146_145_137_132 = false := by
   decide +kernel
 
 private def dd_149_146_145_137_135 : ℕ := extend dd_149_146_145_137 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137_135 : search 4 135 dd_149_146_145_137_135 = false := by
+private def reject_149_146_145_137_135 : search 4 135 dd_149_146_145_137_135 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_137 : search 5 137 dd_149_146_145_137 = false := by
+private def reject_149_146_145_137 : search 5 137 dd_149_146_145_137 = false := by
   change (search 4 123 dd_149_146_145_137_123 || (search 4 124 dd_149_146_145_137_124 || (search 4 125 dd_149_146_145_137_125 || (search 4 126 dd_149_146_145_137_126 || (search 4 127 dd_149_146_145_137_127 || (search 4 128 dd_149_146_145_137_128 || (search 4 129 dd_149_146_145_137_129 || (search 4 130 dd_149_146_145_137_130 || (search 4 131 dd_149_146_145_137_131 || (search 4 132 dd_149_146_145_137_132 || (search 4 135 dd_149_146_145_137_135 || (false)))))))))))) = false
   rw [reject_149_146_145_137_123, reject_149_146_145_137_124, reject_149_146_145_137_125, reject_149_146_145_137_126, reject_149_146_145_137_127, reject_149_146_145_137_128, reject_149_146_145_137_129, reject_149_146_145_137_130, reject_149_146_145_137_131, reject_149_146_145_137_132, reject_149_146_145_137_135]
   rfl
@@ -2026,89 +2026,89 @@ private def dd_149_146_145_138_123 : ℕ := extend dd_149_146_145_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_123 : search 4 123 dd_149_146_145_138_123 = false := by
+private def reject_149_146_145_138_123 : search 4 123 dd_149_146_145_138_123 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_124 : ℕ := extend dd_149_146_145_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_124 : search 4 124 dd_149_146_145_138_124 = false := by
+private def reject_149_146_145_138_124 : search 4 124 dd_149_146_145_138_124 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_125 : ℕ := extend dd_149_146_145_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_125 : search 4 125 dd_149_146_145_138_125 = false := by
+private def reject_149_146_145_138_125 : search 4 125 dd_149_146_145_138_125 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_126 : ℕ := extend dd_149_146_145_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_126 : search 4 126 dd_149_146_145_138_126 = false := by
+private def reject_149_146_145_138_126 : search 4 126 dd_149_146_145_138_126 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_127 : ℕ := extend dd_149_146_145_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_127 : search 4 127 dd_149_146_145_138_127 = false := by
+private def reject_149_146_145_138_127 : search 4 127 dd_149_146_145_138_127 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_128 : ℕ := extend dd_149_146_145_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_128 : search 4 128 dd_149_146_145_138_128 = false := by
+private def reject_149_146_145_138_128 : search 4 128 dd_149_146_145_138_128 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_129 : ℕ := extend dd_149_146_145_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_129 : search 4 129 dd_149_146_145_138_129 = false := by
+private def reject_149_146_145_138_129 : search 4 129 dd_149_146_145_138_129 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_130 : ℕ := extend dd_149_146_145_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_130 : search 4 130 dd_149_146_145_138_130 = false := by
+private def reject_149_146_145_138_130 : search 4 130 dd_149_146_145_138_130 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_131 : ℕ := extend dd_149_146_145_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_131 : search 4 131 dd_149_146_145_138_131 = false := by
+private def reject_149_146_145_138_131 : search 4 131 dd_149_146_145_138_131 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_132 : ℕ := extend dd_149_146_145_138 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_132 : search 4 132 dd_149_146_145_138_132 = false := by
+private def reject_149_146_145_138_132 : search 4 132 dd_149_146_145_138_132 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_133 : ℕ := extend dd_149_146_145_138 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_133 : search 4 133 dd_149_146_145_138_133 = false := by
+private def reject_149_146_145_138_133 : search 4 133 dd_149_146_145_138_133 = false := by
   decide +kernel
 
 private def dd_149_146_145_138_136 : ℕ := extend dd_149_146_145_138 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138_136 : search 4 136 dd_149_146_145_138_136 = false := by
+private def reject_149_146_145_138_136 : search 4 136 dd_149_146_145_138_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_138 : search 5 138 dd_149_146_145_138 = false := by
+private def reject_149_146_145_138 : search 5 138 dd_149_146_145_138 = false := by
   change (search 4 123 dd_149_146_145_138_123 || (search 4 124 dd_149_146_145_138_124 || (search 4 125 dd_149_146_145_138_125 || (search 4 126 dd_149_146_145_138_126 || (search 4 127 dd_149_146_145_138_127 || (search 4 128 dd_149_146_145_138_128 || (search 4 129 dd_149_146_145_138_129 || (search 4 130 dd_149_146_145_138_130 || (search 4 131 dd_149_146_145_138_131 || (search 4 132 dd_149_146_145_138_132 || (search 4 133 dd_149_146_145_138_133 || (search 4 136 dd_149_146_145_138_136 || (false))))))))))))) = false
   rw [reject_149_146_145_138_123, reject_149_146_145_138_124, reject_149_146_145_138_125, reject_149_146_145_138_126, reject_149_146_145_138_127, reject_149_146_145_138_128, reject_149_146_145_138_129, reject_149_146_145_138_130, reject_149_146_145_138_131, reject_149_146_145_138_132, reject_149_146_145_138_133, reject_149_146_145_138_136]
   rfl
@@ -2119,96 +2119,96 @@ private def dd_149_146_145_139_123 : ℕ := extend dd_149_146_145_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_123 : search 4 123 dd_149_146_145_139_123 = false := by
+private def reject_149_146_145_139_123 : search 4 123 dd_149_146_145_139_123 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_124 : ℕ := extend dd_149_146_145_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_124 : search 4 124 dd_149_146_145_139_124 = false := by
+private def reject_149_146_145_139_124 : search 4 124 dd_149_146_145_139_124 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_125 : ℕ := extend dd_149_146_145_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_125 : search 4 125 dd_149_146_145_139_125 = false := by
+private def reject_149_146_145_139_125 : search 4 125 dd_149_146_145_139_125 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_126 : ℕ := extend dd_149_146_145_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_126 : search 4 126 dd_149_146_145_139_126 = false := by
+private def reject_149_146_145_139_126 : search 4 126 dd_149_146_145_139_126 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_127 : ℕ := extend dd_149_146_145_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_127 : search 4 127 dd_149_146_145_139_127 = false := by
+private def reject_149_146_145_139_127 : search 4 127 dd_149_146_145_139_127 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_128 : ℕ := extend dd_149_146_145_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_128 : search 4 128 dd_149_146_145_139_128 = false := by
+private def reject_149_146_145_139_128 : search 4 128 dd_149_146_145_139_128 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_129 : ℕ := extend dd_149_146_145_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_129 : search 4 129 dd_149_146_145_139_129 = false := by
+private def reject_149_146_145_139_129 : search 4 129 dd_149_146_145_139_129 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_130 : ℕ := extend dd_149_146_145_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_130 : search 4 130 dd_149_146_145_139_130 = false := by
+private def reject_149_146_145_139_130 : search 4 130 dd_149_146_145_139_130 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_131 : ℕ := extend dd_149_146_145_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_131 : search 4 131 dd_149_146_145_139_131 = false := by
+private def reject_149_146_145_139_131 : search 4 131 dd_149_146_145_139_131 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_132 : ℕ := extend dd_149_146_145_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_132 : search 4 132 dd_149_146_145_139_132 = false := by
+private def reject_149_146_145_139_132 : search 4 132 dd_149_146_145_139_132 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_133 : ℕ := extend dd_149_146_145_139 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_133 : search 4 133 dd_149_146_145_139_133 = false := by
+private def reject_149_146_145_139_133 : search 4 133 dd_149_146_145_139_133 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_134 : ℕ := extend dd_149_146_145_139 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_134 : search 4 134 dd_149_146_145_139_134 = false := by
+private def reject_149_146_145_139_134 : search 4 134 dd_149_146_145_139_134 = false := by
   decide +kernel
 
 private def dd_149_146_145_139_137 : ℕ := extend dd_149_146_145_139 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139_137 : search 4 137 dd_149_146_145_139_137 = false := by
+private def reject_149_146_145_139_137 : search 4 137 dd_149_146_145_139_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_139 : search 5 139 dd_149_146_145_139 = false := by
+private def reject_149_146_145_139 : search 5 139 dd_149_146_145_139 = false := by
   change (search 4 123 dd_149_146_145_139_123 || (search 4 124 dd_149_146_145_139_124 || (search 4 125 dd_149_146_145_139_125 || (search 4 126 dd_149_146_145_139_126 || (search 4 127 dd_149_146_145_139_127 || (search 4 128 dd_149_146_145_139_128 || (search 4 129 dd_149_146_145_139_129 || (search 4 130 dd_149_146_145_139_130 || (search 4 131 dd_149_146_145_139_131 || (search 4 132 dd_149_146_145_139_132 || (search 4 133 dd_149_146_145_139_133 || (search 4 134 dd_149_146_145_139_134 || (search 4 137 dd_149_146_145_139_137 || (false)))))))))))))) = false
   rw [reject_149_146_145_139_123, reject_149_146_145_139_124, reject_149_146_145_139_125, reject_149_146_145_139_126, reject_149_146_145_139_127, reject_149_146_145_139_128, reject_149_146_145_139_129, reject_149_146_145_139_130, reject_149_146_145_139_131, reject_149_146_145_139_132, reject_149_146_145_139_133, reject_149_146_145_139_134, reject_149_146_145_139_137]
   rfl
@@ -2219,103 +2219,103 @@ private def dd_149_146_145_140_123 : ℕ := extend dd_149_146_145_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_123 : search 4 123 dd_149_146_145_140_123 = false := by
+private def reject_149_146_145_140_123 : search 4 123 dd_149_146_145_140_123 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_124 : ℕ := extend dd_149_146_145_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_124 : search 4 124 dd_149_146_145_140_124 = false := by
+private def reject_149_146_145_140_124 : search 4 124 dd_149_146_145_140_124 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_125 : ℕ := extend dd_149_146_145_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_125 : search 4 125 dd_149_146_145_140_125 = false := by
+private def reject_149_146_145_140_125 : search 4 125 dd_149_146_145_140_125 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_126 : ℕ := extend dd_149_146_145_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_126 : search 4 126 dd_149_146_145_140_126 = false := by
+private def reject_149_146_145_140_126 : search 4 126 dd_149_146_145_140_126 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_127 : ℕ := extend dd_149_146_145_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_127 : search 4 127 dd_149_146_145_140_127 = false := by
+private def reject_149_146_145_140_127 : search 4 127 dd_149_146_145_140_127 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_128 : ℕ := extend dd_149_146_145_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_128 : search 4 128 dd_149_146_145_140_128 = false := by
+private def reject_149_146_145_140_128 : search 4 128 dd_149_146_145_140_128 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_129 : ℕ := extend dd_149_146_145_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_129 : search 4 129 dd_149_146_145_140_129 = false := by
+private def reject_149_146_145_140_129 : search 4 129 dd_149_146_145_140_129 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_130 : ℕ := extend dd_149_146_145_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_130 : search 4 130 dd_149_146_145_140_130 = false := by
+private def reject_149_146_145_140_130 : search 4 130 dd_149_146_145_140_130 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_131 : ℕ := extend dd_149_146_145_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_131 : search 4 131 dd_149_146_145_140_131 = false := by
+private def reject_149_146_145_140_131 : search 4 131 dd_149_146_145_140_131 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_132 : ℕ := extend dd_149_146_145_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_132 : search 4 132 dd_149_146_145_140_132 = false := by
+private def reject_149_146_145_140_132 : search 4 132 dd_149_146_145_140_132 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_133 : ℕ := extend dd_149_146_145_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_133 : search 4 133 dd_149_146_145_140_133 = false := by
+private def reject_149_146_145_140_133 : search 4 133 dd_149_146_145_140_133 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_134 : ℕ := extend dd_149_146_145_140 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_134 : search 4 134 dd_149_146_145_140_134 = false := by
+private def reject_149_146_145_140_134 : search 4 134 dd_149_146_145_140_134 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_135 : ℕ := extend dd_149_146_145_140 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_135 : search 4 135 dd_149_146_145_140_135 = false := by
+private def reject_149_146_145_140_135 : search 4 135 dd_149_146_145_140_135 = false := by
   decide +kernel
 
 private def dd_149_146_145_140_138 : ℕ := extend dd_149_146_145_140 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140_138 : search 4 138 dd_149_146_145_140_138 = false := by
+private def reject_149_146_145_140_138 : search 4 138 dd_149_146_145_140_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_140 : search 5 140 dd_149_146_145_140 = false := by
+private def reject_149_146_145_140 : search 5 140 dd_149_146_145_140 = false := by
   change (search 4 123 dd_149_146_145_140_123 || (search 4 124 dd_149_146_145_140_124 || (search 4 125 dd_149_146_145_140_125 || (search 4 126 dd_149_146_145_140_126 || (search 4 127 dd_149_146_145_140_127 || (search 4 128 dd_149_146_145_140_128 || (search 4 129 dd_149_146_145_140_129 || (search 4 130 dd_149_146_145_140_130 || (search 4 131 dd_149_146_145_140_131 || (search 4 132 dd_149_146_145_140_132 || (search 4 133 dd_149_146_145_140_133 || (search 4 134 dd_149_146_145_140_134 || (search 4 135 dd_149_146_145_140_135 || (search 4 138 dd_149_146_145_140_138 || (false))))))))))))))) = false
   rw [reject_149_146_145_140_123, reject_149_146_145_140_124, reject_149_146_145_140_125, reject_149_146_145_140_126, reject_149_146_145_140_127, reject_149_146_145_140_128, reject_149_146_145_140_129, reject_149_146_145_140_130, reject_149_146_145_140_131, reject_149_146_145_140_132, reject_149_146_145_140_133, reject_149_146_145_140_134, reject_149_146_145_140_135, reject_149_146_145_140_138]
   rfl
@@ -2326,110 +2326,110 @@ private def dd_149_146_145_141_123 : ℕ := extend dd_149_146_145_141 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_123 : search 4 123 dd_149_146_145_141_123 = false := by
+private def reject_149_146_145_141_123 : search 4 123 dd_149_146_145_141_123 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_124 : ℕ := extend dd_149_146_145_141 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_124 : search 4 124 dd_149_146_145_141_124 = false := by
+private def reject_149_146_145_141_124 : search 4 124 dd_149_146_145_141_124 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_125 : ℕ := extend dd_149_146_145_141 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_125 : search 4 125 dd_149_146_145_141_125 = false := by
+private def reject_149_146_145_141_125 : search 4 125 dd_149_146_145_141_125 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_126 : ℕ := extend dd_149_146_145_141 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_126 : search 4 126 dd_149_146_145_141_126 = false := by
+private def reject_149_146_145_141_126 : search 4 126 dd_149_146_145_141_126 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_127 : ℕ := extend dd_149_146_145_141 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_127 : search 4 127 dd_149_146_145_141_127 = false := by
+private def reject_149_146_145_141_127 : search 4 127 dd_149_146_145_141_127 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_128 : ℕ := extend dd_149_146_145_141 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_128 : search 4 128 dd_149_146_145_141_128 = false := by
+private def reject_149_146_145_141_128 : search 4 128 dd_149_146_145_141_128 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_129 : ℕ := extend dd_149_146_145_141 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_129 : search 4 129 dd_149_146_145_141_129 = false := by
+private def reject_149_146_145_141_129 : search 4 129 dd_149_146_145_141_129 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_130 : ℕ := extend dd_149_146_145_141 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_130 : search 4 130 dd_149_146_145_141_130 = false := by
+private def reject_149_146_145_141_130 : search 4 130 dd_149_146_145_141_130 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_131 : ℕ := extend dd_149_146_145_141 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_131 : search 4 131 dd_149_146_145_141_131 = false := by
+private def reject_149_146_145_141_131 : search 4 131 dd_149_146_145_141_131 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_132 : ℕ := extend dd_149_146_145_141 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_132 : search 4 132 dd_149_146_145_141_132 = false := by
+private def reject_149_146_145_141_132 : search 4 132 dd_149_146_145_141_132 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_133 : ℕ := extend dd_149_146_145_141 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_133 : search 4 133 dd_149_146_145_141_133 = false := by
+private def reject_149_146_145_141_133 : search 4 133 dd_149_146_145_141_133 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_134 : ℕ := extend dd_149_146_145_141 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_134 : search 4 134 dd_149_146_145_141_134 = false := by
+private def reject_149_146_145_141_134 : search 4 134 dd_149_146_145_141_134 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_135 : ℕ := extend dd_149_146_145_141 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_135 : search 4 135 dd_149_146_145_141_135 = false := by
+private def reject_149_146_145_141_135 : search 4 135 dd_149_146_145_141_135 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_136 : ℕ := extend dd_149_146_145_141 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_136 : search 4 136 dd_149_146_145_141_136 = false := by
+private def reject_149_146_145_141_136 : search 4 136 dd_149_146_145_141_136 = false := by
   decide +kernel
 
 private def dd_149_146_145_141_139 : ℕ := extend dd_149_146_145_141 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141_139 : search 4 139 dd_149_146_145_141_139 = false := by
+private def reject_149_146_145_141_139 : search 4 139 dd_149_146_145_141_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_141 : search 5 141 dd_149_146_145_141 = false := by
+private def reject_149_146_145_141 : search 5 141 dd_149_146_145_141 = false := by
   change (search 4 123 dd_149_146_145_141_123 || (search 4 124 dd_149_146_145_141_124 || (search 4 125 dd_149_146_145_141_125 || (search 4 126 dd_149_146_145_141_126 || (search 4 127 dd_149_146_145_141_127 || (search 4 128 dd_149_146_145_141_128 || (search 4 129 dd_149_146_145_141_129 || (search 4 130 dd_149_146_145_141_130 || (search 4 131 dd_149_146_145_141_131 || (search 4 132 dd_149_146_145_141_132 || (search 4 133 dd_149_146_145_141_133 || (search 4 134 dd_149_146_145_141_134 || (search 4 135 dd_149_146_145_141_135 || (search 4 136 dd_149_146_145_141_136 || (search 4 139 dd_149_146_145_141_139 || (false)))))))))))))))) = false
   rw [reject_149_146_145_141_123, reject_149_146_145_141_124, reject_149_146_145_141_125, reject_149_146_145_141_126, reject_149_146_145_141_127, reject_149_146_145_141_128, reject_149_146_145_141_129, reject_149_146_145_141_130, reject_149_146_145_141_131, reject_149_146_145_141_132, reject_149_146_145_141_133, reject_149_146_145_141_134, reject_149_146_145_141_135, reject_149_146_145_141_136, reject_149_146_145_141_139]
   rfl
@@ -2440,124 +2440,124 @@ private def dd_149_146_145_143_123 : ℕ := extend dd_149_146_145_143 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_123 : search 4 123 dd_149_146_145_143_123 = false := by
+private def reject_149_146_145_143_123 : search 4 123 dd_149_146_145_143_123 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_124 : ℕ := extend dd_149_146_145_143 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_124 : search 4 124 dd_149_146_145_143_124 = false := by
+private def reject_149_146_145_143_124 : search 4 124 dd_149_146_145_143_124 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_125 : ℕ := extend dd_149_146_145_143 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_125 : search 4 125 dd_149_146_145_143_125 = false := by
+private def reject_149_146_145_143_125 : search 4 125 dd_149_146_145_143_125 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_126 : ℕ := extend dd_149_146_145_143 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_126 : search 4 126 dd_149_146_145_143_126 = false := by
+private def reject_149_146_145_143_126 : search 4 126 dd_149_146_145_143_126 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_127 : ℕ := extend dd_149_146_145_143 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_127 : search 4 127 dd_149_146_145_143_127 = false := by
+private def reject_149_146_145_143_127 : search 4 127 dd_149_146_145_143_127 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_128 : ℕ := extend dd_149_146_145_143 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_128 : search 4 128 dd_149_146_145_143_128 = false := by
+private def reject_149_146_145_143_128 : search 4 128 dd_149_146_145_143_128 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_129 : ℕ := extend dd_149_146_145_143 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_129 : search 4 129 dd_149_146_145_143_129 = false := by
+private def reject_149_146_145_143_129 : search 4 129 dd_149_146_145_143_129 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_130 : ℕ := extend dd_149_146_145_143 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_130 : search 4 130 dd_149_146_145_143_130 = false := by
+private def reject_149_146_145_143_130 : search 4 130 dd_149_146_145_143_130 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_131 : ℕ := extend dd_149_146_145_143 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_131 : search 4 131 dd_149_146_145_143_131 = false := by
+private def reject_149_146_145_143_131 : search 4 131 dd_149_146_145_143_131 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_132 : ℕ := extend dd_149_146_145_143 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_132 : search 4 132 dd_149_146_145_143_132 = false := by
+private def reject_149_146_145_143_132 : search 4 132 dd_149_146_145_143_132 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_133 : ℕ := extend dd_149_146_145_143 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_133 : search 4 133 dd_149_146_145_143_133 = false := by
+private def reject_149_146_145_143_133 : search 4 133 dd_149_146_145_143_133 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_134 : ℕ := extend dd_149_146_145_143 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_134 : search 4 134 dd_149_146_145_143_134 = false := by
+private def reject_149_146_145_143_134 : search 4 134 dd_149_146_145_143_134 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_135 : ℕ := extend dd_149_146_145_143 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_135 : search 4 135 dd_149_146_145_143_135 = false := by
+private def reject_149_146_145_143_135 : search 4 135 dd_149_146_145_143_135 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_136 : ℕ := extend dd_149_146_145_143 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_136 : search 4 136 dd_149_146_145_143_136 = false := by
+private def reject_149_146_145_143_136 : search 4 136 dd_149_146_145_143_136 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_137 : ℕ := extend dd_149_146_145_143 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_137 : search 4 137 dd_149_146_145_143_137 = false := by
+private def reject_149_146_145_143_137 : search 4 137 dd_149_146_145_143_137 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_138 : ℕ := extend dd_149_146_145_143 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_138 : search 4 138 dd_149_146_145_143_138 = false := by
+private def reject_149_146_145_143_138 : search 4 138 dd_149_146_145_143_138 = false := by
   decide +kernel
 
 private def dd_149_146_145_143_141 : ℕ := extend dd_149_146_145_143 141
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143_141 : search 4 141 dd_149_146_145_143_141 = false := by
+private def reject_149_146_145_143_141 : search 4 141 dd_149_146_145_143_141 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_143 : search 5 143 dd_149_146_145_143 = false := by
+private def reject_149_146_145_143 : search 5 143 dd_149_146_145_143 = false := by
   change (search 4 123 dd_149_146_145_143_123 || (search 4 124 dd_149_146_145_143_124 || (search 4 125 dd_149_146_145_143_125 || (search 4 126 dd_149_146_145_143_126 || (search 4 127 dd_149_146_145_143_127 || (search 4 128 dd_149_146_145_143_128 || (search 4 129 dd_149_146_145_143_129 || (search 4 130 dd_149_146_145_143_130 || (search 4 131 dd_149_146_145_143_131 || (search 4 132 dd_149_146_145_143_132 || (search 4 133 dd_149_146_145_143_133 || (search 4 134 dd_149_146_145_143_134 || (search 4 135 dd_149_146_145_143_135 || (search 4 136 dd_149_146_145_143_136 || (search 4 137 dd_149_146_145_143_137 || (search 4 138 dd_149_146_145_143_138 || (search 4 141 dd_149_146_145_143_141 || (false)))))))))))))))))) = false
   rw [reject_149_146_145_143_123, reject_149_146_145_143_124, reject_149_146_145_143_125, reject_149_146_145_143_126, reject_149_146_145_143_127, reject_149_146_145_143_128, reject_149_146_145_143_129, reject_149_146_145_143_130, reject_149_146_145_143_131, reject_149_146_145_143_132, reject_149_146_145_143_133, reject_149_146_145_143_134, reject_149_146_145_143_135, reject_149_146_145_143_136, reject_149_146_145_143_137, reject_149_146_145_143_138, reject_149_146_145_143_141]
   rfl
@@ -2568,138 +2568,138 @@ private def dd_149_146_145_144_123 : ℕ := extend dd_149_146_145_144 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_123 : search 4 123 dd_149_146_145_144_123 = false := by
+private def reject_149_146_145_144_123 : search 4 123 dd_149_146_145_144_123 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_124 : ℕ := extend dd_149_146_145_144 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_124 : search 4 124 dd_149_146_145_144_124 = false := by
+private def reject_149_146_145_144_124 : search 4 124 dd_149_146_145_144_124 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_125 : ℕ := extend dd_149_146_145_144 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_125 : search 4 125 dd_149_146_145_144_125 = false := by
+private def reject_149_146_145_144_125 : search 4 125 dd_149_146_145_144_125 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_126 : ℕ := extend dd_149_146_145_144 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_126 : search 4 126 dd_149_146_145_144_126 = false := by
+private def reject_149_146_145_144_126 : search 4 126 dd_149_146_145_144_126 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_127 : ℕ := extend dd_149_146_145_144 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_127 : search 4 127 dd_149_146_145_144_127 = false := by
+private def reject_149_146_145_144_127 : search 4 127 dd_149_146_145_144_127 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_128 : ℕ := extend dd_149_146_145_144 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_128 : search 4 128 dd_149_146_145_144_128 = false := by
+private def reject_149_146_145_144_128 : search 4 128 dd_149_146_145_144_128 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_129 : ℕ := extend dd_149_146_145_144 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_129 : search 4 129 dd_149_146_145_144_129 = false := by
+private def reject_149_146_145_144_129 : search 4 129 dd_149_146_145_144_129 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_130 : ℕ := extend dd_149_146_145_144 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_130 : search 4 130 dd_149_146_145_144_130 = false := by
+private def reject_149_146_145_144_130 : search 4 130 dd_149_146_145_144_130 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_131 : ℕ := extend dd_149_146_145_144 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_131 : search 4 131 dd_149_146_145_144_131 = false := by
+private def reject_149_146_145_144_131 : search 4 131 dd_149_146_145_144_131 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_132 : ℕ := extend dd_149_146_145_144 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_132 : search 4 132 dd_149_146_145_144_132 = false := by
+private def reject_149_146_145_144_132 : search 4 132 dd_149_146_145_144_132 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_133 : ℕ := extend dd_149_146_145_144 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_133 : search 4 133 dd_149_146_145_144_133 = false := by
+private def reject_149_146_145_144_133 : search 4 133 dd_149_146_145_144_133 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_134 : ℕ := extend dd_149_146_145_144 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_134 : search 4 134 dd_149_146_145_144_134 = false := by
+private def reject_149_146_145_144_134 : search 4 134 dd_149_146_145_144_134 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_135 : ℕ := extend dd_149_146_145_144 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_135 : search 4 135 dd_149_146_145_144_135 = false := by
+private def reject_149_146_145_144_135 : search 4 135 dd_149_146_145_144_135 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_136 : ℕ := extend dd_149_146_145_144 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_136 : search 4 136 dd_149_146_145_144_136 = false := by
+private def reject_149_146_145_144_136 : search 4 136 dd_149_146_145_144_136 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_137 : ℕ := extend dd_149_146_145_144 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_137 : search 4 137 dd_149_146_145_144_137 = false := by
+private def reject_149_146_145_144_137 : search 4 137 dd_149_146_145_144_137 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_138 : ℕ := extend dd_149_146_145_144 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_138 : search 4 138 dd_149_146_145_144_138 = false := by
+private def reject_149_146_145_144_138 : search 4 138 dd_149_146_145_144_138 = false := by
   decide +kernel
 
 private def dd_149_146_145_144_139 : ℕ := extend dd_149_146_145_144 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144_139 : search 4 139 dd_149_146_145_144_139 = false := by
+private def reject_149_146_145_144_139 : search 4 139 dd_149_146_145_144_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145_144 : search 5 144 dd_149_146_145_144 = false := by
+private def reject_149_146_145_144 : search 5 144 dd_149_146_145_144 = false := by
   change (search 4 123 dd_149_146_145_144_123 || (search 4 124 dd_149_146_145_144_124 || (search 4 125 dd_149_146_145_144_125 || (search 4 126 dd_149_146_145_144_126 || (search 4 127 dd_149_146_145_144_127 || (search 4 128 dd_149_146_145_144_128 || (search 4 129 dd_149_146_145_144_129 || (search 4 130 dd_149_146_145_144_130 || (search 4 131 dd_149_146_145_144_131 || (search 4 132 dd_149_146_145_144_132 || (search 4 133 dd_149_146_145_144_133 || (search 4 134 dd_149_146_145_144_134 || (search 4 135 dd_149_146_145_144_135 || (search 4 136 dd_149_146_145_144_136 || (search 4 137 dd_149_146_145_144_137 || (search 4 138 dd_149_146_145_144_138 || (search 4 139 dd_149_146_145_144_139 || (false)))))))))))))))))) = false
   rw [reject_149_146_145_144_123, reject_149_146_145_144_124, reject_149_146_145_144_125, reject_149_146_145_144_126, reject_149_146_145_144_127, reject_149_146_145_144_128, reject_149_146_145_144_129, reject_149_146_145_144_130, reject_149_146_145_144_131, reject_149_146_145_144_132, reject_149_146_145_144_133, reject_149_146_145_144_134, reject_149_146_145_144_135, reject_149_146_145_144_136, reject_149_146_145_144_137, reject_149_146_145_144_138, reject_149_146_145_144_139]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146_145 : search 6 145 dd_149_146_145 = false := by
+private def reject_149_146_145 : search 6 145 dd_149_146_145 = false := by
   change (search 5 137 dd_149_146_145_137 || (search 5 138 dd_149_146_145_138 || (search 5 139 dd_149_146_145_139 || (search 5 140 dd_149_146_145_140 || (search 5 141 dd_149_146_145_141 || (search 5 143 dd_149_146_145_143 || (search 5 144 dd_149_146_145_144 || (false)))))))) = false
   rw [reject_149_146_145_137, reject_149_146_145_138, reject_149_146_145_139, reject_149_146_145_140, reject_149_146_145_141, reject_149_146_145_143, reject_149_146_145_144]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_146 : search 7 146 dd_149_146 = false := by
+private def reject_149_146 : search 7 146 dd_149_146 = false := by
   change (search 6 143 dd_149_146_143 || (search 6 144 dd_149_146_144 || (search 6 145 dd_149_146_145 || (false)))) = false
   rw [reject_149_146_143, reject_149_146_144, reject_149_146_145]
   rfl
@@ -2714,82 +2714,82 @@ private def dd_149_147_143_137_123 : ℕ := extend dd_149_147_143_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_123 : search 4 123 dd_149_147_143_137_123 = false := by
+private def reject_149_147_143_137_123 : search 4 123 dd_149_147_143_137_123 = false := by
   decide +kernel
 
 private def dd_149_147_143_137_124 : ℕ := extend dd_149_147_143_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_124 : search 4 124 dd_149_147_143_137_124 = false := by
+private def reject_149_147_143_137_124 : search 4 124 dd_149_147_143_137_124 = false := by
   decide +kernel
 
 private def dd_149_147_143_137_125 : ℕ := extend dd_149_147_143_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_125 : search 4 125 dd_149_147_143_137_125 = false := by
+private def reject_149_147_143_137_125 : search 4 125 dd_149_147_143_137_125 = false := by
   decide +kernel
 
 private def dd_149_147_143_137_126 : ℕ := extend dd_149_147_143_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_126 : search 4 126 dd_149_147_143_137_126 = false := by
+private def reject_149_147_143_137_126 : search 4 126 dd_149_147_143_137_126 = false := by
   decide +kernel
 
 private def dd_149_147_143_137_127 : ℕ := extend dd_149_147_143_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_127 : search 4 127 dd_149_147_143_137_127 = false := by
+private def reject_149_147_143_137_127 : search 4 127 dd_149_147_143_137_127 = false := by
   decide +kernel
 
 private def dd_149_147_143_137_128 : ℕ := extend dd_149_147_143_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_128 : search 4 128 dd_149_147_143_137_128 = false := by
+private def reject_149_147_143_137_128 : search 4 128 dd_149_147_143_137_128 = false := by
   decide +kernel
 
 private def dd_149_147_143_137_129 : ℕ := extend dd_149_147_143_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_129 : search 4 129 dd_149_147_143_137_129 = false := by
+private def reject_149_147_143_137_129 : search 4 129 dd_149_147_143_137_129 = false := by
   decide +kernel
 
 private def dd_149_147_143_137_130 : ℕ := extend dd_149_147_143_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_130 : search 4 130 dd_149_147_143_137_130 = false := by
+private def reject_149_147_143_137_130 : search 4 130 dd_149_147_143_137_130 = false := by
   decide +kernel
 
 private def dd_149_147_143_137_132 : ℕ := extend dd_149_147_143_137 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_132 : search 4 132 dd_149_147_143_137_132 = false := by
+private def reject_149_147_143_137_132 : search 4 132 dd_149_147_143_137_132 = false := by
   decide +kernel
 
 private def dd_149_147_143_137_134 : ℕ := extend dd_149_147_143_137 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_134 : search 4 134 dd_149_147_143_137_134 = false := by
+private def reject_149_147_143_137_134 : search 4 134 dd_149_147_143_137_134 = false := by
   decide +kernel
 
 private def dd_149_147_143_137_136 : ℕ := extend dd_149_147_143_137 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137_136 : search 4 136 dd_149_147_143_137_136 = false := by
+private def reject_149_147_143_137_136 : search 4 136 dd_149_147_143_137_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_137 : search 5 137 dd_149_147_143_137 = false := by
+private def reject_149_147_143_137 : search 5 137 dd_149_147_143_137 = false := by
   change (search 4 123 dd_149_147_143_137_123 || (search 4 124 dd_149_147_143_137_124 || (search 4 125 dd_149_147_143_137_125 || (search 4 126 dd_149_147_143_137_126 || (search 4 127 dd_149_147_143_137_127 || (search 4 128 dd_149_147_143_137_128 || (search 4 129 dd_149_147_143_137_129 || (search 4 130 dd_149_147_143_137_130 || (search 4 132 dd_149_147_143_137_132 || (search 4 134 dd_149_147_143_137_134 || (search 4 136 dd_149_147_143_137_136 || (false)))))))))))) = false
   rw [reject_149_147_143_137_123, reject_149_147_143_137_124, reject_149_147_143_137_125, reject_149_147_143_137_126, reject_149_147_143_137_127, reject_149_147_143_137_128, reject_149_147_143_137_129, reject_149_147_143_137_130, reject_149_147_143_137_132, reject_149_147_143_137_134, reject_149_147_143_137_136]
   rfl
@@ -2800,89 +2800,89 @@ private def dd_149_147_143_138_123 : ℕ := extend dd_149_147_143_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_123 : search 4 123 dd_149_147_143_138_123 = false := by
+private def reject_149_147_143_138_123 : search 4 123 dd_149_147_143_138_123 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_124 : ℕ := extend dd_149_147_143_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_124 : search 4 124 dd_149_147_143_138_124 = false := by
+private def reject_149_147_143_138_124 : search 4 124 dd_149_147_143_138_124 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_125 : ℕ := extend dd_149_147_143_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_125 : search 4 125 dd_149_147_143_138_125 = false := by
+private def reject_149_147_143_138_125 : search 4 125 dd_149_147_143_138_125 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_126 : ℕ := extend dd_149_147_143_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_126 : search 4 126 dd_149_147_143_138_126 = false := by
+private def reject_149_147_143_138_126 : search 4 126 dd_149_147_143_138_126 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_127 : ℕ := extend dd_149_147_143_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_127 : search 4 127 dd_149_147_143_138_127 = false := by
+private def reject_149_147_143_138_127 : search 4 127 dd_149_147_143_138_127 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_128 : ℕ := extend dd_149_147_143_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_128 : search 4 128 dd_149_147_143_138_128 = false := by
+private def reject_149_147_143_138_128 : search 4 128 dd_149_147_143_138_128 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_129 : ℕ := extend dd_149_147_143_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_129 : search 4 129 dd_149_147_143_138_129 = false := by
+private def reject_149_147_143_138_129 : search 4 129 dd_149_147_143_138_129 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_130 : ℕ := extend dd_149_147_143_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_130 : search 4 130 dd_149_147_143_138_130 = false := by
+private def reject_149_147_143_138_130 : search 4 130 dd_149_147_143_138_130 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_131 : ℕ := extend dd_149_147_143_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_131 : search 4 131 dd_149_147_143_138_131 = false := by
+private def reject_149_147_143_138_131 : search 4 131 dd_149_147_143_138_131 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_133 : ℕ := extend dd_149_147_143_138 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_133 : search 4 133 dd_149_147_143_138_133 = false := by
+private def reject_149_147_143_138_133 : search 4 133 dd_149_147_143_138_133 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_135 : ℕ := extend dd_149_147_143_138 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_135 : search 4 135 dd_149_147_143_138_135 = false := by
+private def reject_149_147_143_138_135 : search 4 135 dd_149_147_143_138_135 = false := by
   decide +kernel
 
 private def dd_149_147_143_138_137 : ℕ := extend dd_149_147_143_138 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138_137 : search 4 137 dd_149_147_143_138_137 = false := by
+private def reject_149_147_143_138_137 : search 4 137 dd_149_147_143_138_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_138 : search 5 138 dd_149_147_143_138 = false := by
+private def reject_149_147_143_138 : search 5 138 dd_149_147_143_138 = false := by
   change (search 4 123 dd_149_147_143_138_123 || (search 4 124 dd_149_147_143_138_124 || (search 4 125 dd_149_147_143_138_125 || (search 4 126 dd_149_147_143_138_126 || (search 4 127 dd_149_147_143_138_127 || (search 4 128 dd_149_147_143_138_128 || (search 4 129 dd_149_147_143_138_129 || (search 4 130 dd_149_147_143_138_130 || (search 4 131 dd_149_147_143_138_131 || (search 4 133 dd_149_147_143_138_133 || (search 4 135 dd_149_147_143_138_135 || (search 4 137 dd_149_147_143_138_137 || (false))))))))))))) = false
   rw [reject_149_147_143_138_123, reject_149_147_143_138_124, reject_149_147_143_138_125, reject_149_147_143_138_126, reject_149_147_143_138_127, reject_149_147_143_138_128, reject_149_147_143_138_129, reject_149_147_143_138_130, reject_149_147_143_138_131, reject_149_147_143_138_133, reject_149_147_143_138_135, reject_149_147_143_138_137]
   rfl
@@ -2893,96 +2893,96 @@ private def dd_149_147_143_139_123 : ℕ := extend dd_149_147_143_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_123 : search 4 123 dd_149_147_143_139_123 = false := by
+private def reject_149_147_143_139_123 : search 4 123 dd_149_147_143_139_123 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_124 : ℕ := extend dd_149_147_143_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_124 : search 4 124 dd_149_147_143_139_124 = false := by
+private def reject_149_147_143_139_124 : search 4 124 dd_149_147_143_139_124 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_125 : ℕ := extend dd_149_147_143_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_125 : search 4 125 dd_149_147_143_139_125 = false := by
+private def reject_149_147_143_139_125 : search 4 125 dd_149_147_143_139_125 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_126 : ℕ := extend dd_149_147_143_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_126 : search 4 126 dd_149_147_143_139_126 = false := by
+private def reject_149_147_143_139_126 : search 4 126 dd_149_147_143_139_126 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_127 : ℕ := extend dd_149_147_143_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_127 : search 4 127 dd_149_147_143_139_127 = false := by
+private def reject_149_147_143_139_127 : search 4 127 dd_149_147_143_139_127 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_128 : ℕ := extend dd_149_147_143_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_128 : search 4 128 dd_149_147_143_139_128 = false := by
+private def reject_149_147_143_139_128 : search 4 128 dd_149_147_143_139_128 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_129 : ℕ := extend dd_149_147_143_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_129 : search 4 129 dd_149_147_143_139_129 = false := by
+private def reject_149_147_143_139_129 : search 4 129 dd_149_147_143_139_129 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_130 : ℕ := extend dd_149_147_143_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_130 : search 4 130 dd_149_147_143_139_130 = false := by
+private def reject_149_147_143_139_130 : search 4 130 dd_149_147_143_139_130 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_131 : ℕ := extend dd_149_147_143_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_131 : search 4 131 dd_149_147_143_139_131 = false := by
+private def reject_149_147_143_139_131 : search 4 131 dd_149_147_143_139_131 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_132 : ℕ := extend dd_149_147_143_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_132 : search 4 132 dd_149_147_143_139_132 = false := by
+private def reject_149_147_143_139_132 : search 4 132 dd_149_147_143_139_132 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_134 : ℕ := extend dd_149_147_143_139 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_134 : search 4 134 dd_149_147_143_139_134 = false := by
+private def reject_149_147_143_139_134 : search 4 134 dd_149_147_143_139_134 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_136 : ℕ := extend dd_149_147_143_139 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_136 : search 4 136 dd_149_147_143_139_136 = false := by
+private def reject_149_147_143_139_136 : search 4 136 dd_149_147_143_139_136 = false := by
   decide +kernel
 
 private def dd_149_147_143_139_138 : ℕ := extend dd_149_147_143_139 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139_138 : search 4 138 dd_149_147_143_139_138 = false := by
+private def reject_149_147_143_139_138 : search 4 138 dd_149_147_143_139_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_139 : search 5 139 dd_149_147_143_139 = false := by
+private def reject_149_147_143_139 : search 5 139 dd_149_147_143_139 = false := by
   change (search 4 123 dd_149_147_143_139_123 || (search 4 124 dd_149_147_143_139_124 || (search 4 125 dd_149_147_143_139_125 || (search 4 126 dd_149_147_143_139_126 || (search 4 127 dd_149_147_143_139_127 || (search 4 128 dd_149_147_143_139_128 || (search 4 129 dd_149_147_143_139_129 || (search 4 130 dd_149_147_143_139_130 || (search 4 131 dd_149_147_143_139_131 || (search 4 132 dd_149_147_143_139_132 || (search 4 134 dd_149_147_143_139_134 || (search 4 136 dd_149_147_143_139_136 || (search 4 138 dd_149_147_143_139_138 || (false)))))))))))))) = false
   rw [reject_149_147_143_139_123, reject_149_147_143_139_124, reject_149_147_143_139_125, reject_149_147_143_139_126, reject_149_147_143_139_127, reject_149_147_143_139_128, reject_149_147_143_139_129, reject_149_147_143_139_130, reject_149_147_143_139_131, reject_149_147_143_139_132, reject_149_147_143_139_134, reject_149_147_143_139_136, reject_149_147_143_139_138]
   rfl
@@ -2993,103 +2993,103 @@ private def dd_149_147_143_140_123 : ℕ := extend dd_149_147_143_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_123 : search 4 123 dd_149_147_143_140_123 = false := by
+private def reject_149_147_143_140_123 : search 4 123 dd_149_147_143_140_123 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_124 : ℕ := extend dd_149_147_143_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_124 : search 4 124 dd_149_147_143_140_124 = false := by
+private def reject_149_147_143_140_124 : search 4 124 dd_149_147_143_140_124 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_125 : ℕ := extend dd_149_147_143_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_125 : search 4 125 dd_149_147_143_140_125 = false := by
+private def reject_149_147_143_140_125 : search 4 125 dd_149_147_143_140_125 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_126 : ℕ := extend dd_149_147_143_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_126 : search 4 126 dd_149_147_143_140_126 = false := by
+private def reject_149_147_143_140_126 : search 4 126 dd_149_147_143_140_126 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_127 : ℕ := extend dd_149_147_143_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_127 : search 4 127 dd_149_147_143_140_127 = false := by
+private def reject_149_147_143_140_127 : search 4 127 dd_149_147_143_140_127 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_128 : ℕ := extend dd_149_147_143_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_128 : search 4 128 dd_149_147_143_140_128 = false := by
+private def reject_149_147_143_140_128 : search 4 128 dd_149_147_143_140_128 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_129 : ℕ := extend dd_149_147_143_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_129 : search 4 129 dd_149_147_143_140_129 = false := by
+private def reject_149_147_143_140_129 : search 4 129 dd_149_147_143_140_129 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_130 : ℕ := extend dd_149_147_143_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_130 : search 4 130 dd_149_147_143_140_130 = false := by
+private def reject_149_147_143_140_130 : search 4 130 dd_149_147_143_140_130 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_131 : ℕ := extend dd_149_147_143_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_131 : search 4 131 dd_149_147_143_140_131 = false := by
+private def reject_149_147_143_140_131 : search 4 131 dd_149_147_143_140_131 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_132 : ℕ := extend dd_149_147_143_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_132 : search 4 132 dd_149_147_143_140_132 = false := by
+private def reject_149_147_143_140_132 : search 4 132 dd_149_147_143_140_132 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_133 : ℕ := extend dd_149_147_143_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_133 : search 4 133 dd_149_147_143_140_133 = false := by
+private def reject_149_147_143_140_133 : search 4 133 dd_149_147_143_140_133 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_135 : ℕ := extend dd_149_147_143_140 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_135 : search 4 135 dd_149_147_143_140_135 = false := by
+private def reject_149_147_143_140_135 : search 4 135 dd_149_147_143_140_135 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_137 : ℕ := extend dd_149_147_143_140 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_137 : search 4 137 dd_149_147_143_140_137 = false := by
+private def reject_149_147_143_140_137 : search 4 137 dd_149_147_143_140_137 = false := by
   decide +kernel
 
 private def dd_149_147_143_140_139 : ℕ := extend dd_149_147_143_140 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140_139 : search 4 139 dd_149_147_143_140_139 = false := by
+private def reject_149_147_143_140_139 : search 4 139 dd_149_147_143_140_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_140 : search 5 140 dd_149_147_143_140 = false := by
+private def reject_149_147_143_140 : search 5 140 dd_149_147_143_140 = false := by
   change (search 4 123 dd_149_147_143_140_123 || (search 4 124 dd_149_147_143_140_124 || (search 4 125 dd_149_147_143_140_125 || (search 4 126 dd_149_147_143_140_126 || (search 4 127 dd_149_147_143_140_127 || (search 4 128 dd_149_147_143_140_128 || (search 4 129 dd_149_147_143_140_129 || (search 4 130 dd_149_147_143_140_130 || (search 4 131 dd_149_147_143_140_131 || (search 4 132 dd_149_147_143_140_132 || (search 4 133 dd_149_147_143_140_133 || (search 4 135 dd_149_147_143_140_135 || (search 4 137 dd_149_147_143_140_137 || (search 4 139 dd_149_147_143_140_139 || (false))))))))))))))) = false
   rw [reject_149_147_143_140_123, reject_149_147_143_140_124, reject_149_147_143_140_125, reject_149_147_143_140_126, reject_149_147_143_140_127, reject_149_147_143_140_128, reject_149_147_143_140_129, reject_149_147_143_140_130, reject_149_147_143_140_131, reject_149_147_143_140_132, reject_149_147_143_140_133, reject_149_147_143_140_135, reject_149_147_143_140_137, reject_149_147_143_140_139]
   rfl
@@ -3100,117 +3100,117 @@ private def dd_149_147_143_142_123 : ℕ := extend dd_149_147_143_142 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_123 : search 4 123 dd_149_147_143_142_123 = false := by
+private def reject_149_147_143_142_123 : search 4 123 dd_149_147_143_142_123 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_124 : ℕ := extend dd_149_147_143_142 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_124 : search 4 124 dd_149_147_143_142_124 = false := by
+private def reject_149_147_143_142_124 : search 4 124 dd_149_147_143_142_124 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_125 : ℕ := extend dd_149_147_143_142 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_125 : search 4 125 dd_149_147_143_142_125 = false := by
+private def reject_149_147_143_142_125 : search 4 125 dd_149_147_143_142_125 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_126 : ℕ := extend dd_149_147_143_142 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_126 : search 4 126 dd_149_147_143_142_126 = false := by
+private def reject_149_147_143_142_126 : search 4 126 dd_149_147_143_142_126 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_127 : ℕ := extend dd_149_147_143_142 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_127 : search 4 127 dd_149_147_143_142_127 = false := by
+private def reject_149_147_143_142_127 : search 4 127 dd_149_147_143_142_127 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_128 : ℕ := extend dd_149_147_143_142 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_128 : search 4 128 dd_149_147_143_142_128 = false := by
+private def reject_149_147_143_142_128 : search 4 128 dd_149_147_143_142_128 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_129 : ℕ := extend dd_149_147_143_142 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_129 : search 4 129 dd_149_147_143_142_129 = false := by
+private def reject_149_147_143_142_129 : search 4 129 dd_149_147_143_142_129 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_130 : ℕ := extend dd_149_147_143_142 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_130 : search 4 130 dd_149_147_143_142_130 = false := by
+private def reject_149_147_143_142_130 : search 4 130 dd_149_147_143_142_130 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_131 : ℕ := extend dd_149_147_143_142 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_131 : search 4 131 dd_149_147_143_142_131 = false := by
+private def reject_149_147_143_142_131 : search 4 131 dd_149_147_143_142_131 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_132 : ℕ := extend dd_149_147_143_142 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_132 : search 4 132 dd_149_147_143_142_132 = false := by
+private def reject_149_147_143_142_132 : search 4 132 dd_149_147_143_142_132 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_133 : ℕ := extend dd_149_147_143_142 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_133 : search 4 133 dd_149_147_143_142_133 = false := by
+private def reject_149_147_143_142_133 : search 4 133 dd_149_147_143_142_133 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_134 : ℕ := extend dd_149_147_143_142 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_134 : search 4 134 dd_149_147_143_142_134 = false := by
+private def reject_149_147_143_142_134 : search 4 134 dd_149_147_143_142_134 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_135 : ℕ := extend dd_149_147_143_142 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_135 : search 4 135 dd_149_147_143_142_135 = false := by
+private def reject_149_147_143_142_135 : search 4 135 dd_149_147_143_142_135 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_137 : ℕ := extend dd_149_147_143_142 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_137 : search 4 137 dd_149_147_143_142_137 = false := by
+private def reject_149_147_143_142_137 : search 4 137 dd_149_147_143_142_137 = false := by
   decide +kernel
 
 private def dd_149_147_143_142_139 : ℕ := extend dd_149_147_143_142 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142_139 : search 4 139 dd_149_147_143_142_139 = false := by
+private def reject_149_147_143_142_139 : search 4 139 dd_149_147_143_142_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143_142 : search 5 142 dd_149_147_143_142 = false := by
+private def reject_149_147_143_142 : search 5 142 dd_149_147_143_142 = false := by
   change (search 4 123 dd_149_147_143_142_123 || (search 4 124 dd_149_147_143_142_124 || (search 4 125 dd_149_147_143_142_125 || (search 4 126 dd_149_147_143_142_126 || (search 4 127 dd_149_147_143_142_127 || (search 4 128 dd_149_147_143_142_128 || (search 4 129 dd_149_147_143_142_129 || (search 4 130 dd_149_147_143_142_130 || (search 4 131 dd_149_147_143_142_131 || (search 4 132 dd_149_147_143_142_132 || (search 4 133 dd_149_147_143_142_133 || (search 4 134 dd_149_147_143_142_134 || (search 4 135 dd_149_147_143_142_135 || (search 4 137 dd_149_147_143_142_137 || (search 4 139 dd_149_147_143_142_139 || (false)))))))))))))))) = false
   rw [reject_149_147_143_142_123, reject_149_147_143_142_124, reject_149_147_143_142_125, reject_149_147_143_142_126, reject_149_147_143_142_127, reject_149_147_143_142_128, reject_149_147_143_142_129, reject_149_147_143_142_130, reject_149_147_143_142_131, reject_149_147_143_142_132, reject_149_147_143_142_133, reject_149_147_143_142_134, reject_149_147_143_142_135, reject_149_147_143_142_137, reject_149_147_143_142_139]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_143 : search 6 143 dd_149_147_143 = false := by
+private def reject_149_147_143 : search 6 143 dd_149_147_143 = false := by
   change (search 5 137 dd_149_147_143_137 || (search 5 138 dd_149_147_143_138 || (search 5 139 dd_149_147_143_139 || (search 5 140 dd_149_147_143_140 || (search 5 142 dd_149_147_143_142 || (false)))))) = false
   rw [reject_149_147_143_137, reject_149_147_143_138, reject_149_147_143_139, reject_149_147_143_140, reject_149_147_143_142]
   rfl
@@ -3223,82 +3223,82 @@ private def dd_149_147_144_137_123 : ℕ := extend dd_149_147_144_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_123 : search 4 123 dd_149_147_144_137_123 = false := by
+private def reject_149_147_144_137_123 : search 4 123 dd_149_147_144_137_123 = false := by
   decide +kernel
 
 private def dd_149_147_144_137_124 : ℕ := extend dd_149_147_144_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_124 : search 4 124 dd_149_147_144_137_124 = false := by
+private def reject_149_147_144_137_124 : search 4 124 dd_149_147_144_137_124 = false := by
   decide +kernel
 
 private def dd_149_147_144_137_125 : ℕ := extend dd_149_147_144_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_125 : search 4 125 dd_149_147_144_137_125 = false := by
+private def reject_149_147_144_137_125 : search 4 125 dd_149_147_144_137_125 = false := by
   decide +kernel
 
 private def dd_149_147_144_137_126 : ℕ := extend dd_149_147_144_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_126 : search 4 126 dd_149_147_144_137_126 = false := by
+private def reject_149_147_144_137_126 : search 4 126 dd_149_147_144_137_126 = false := by
   decide +kernel
 
 private def dd_149_147_144_137_127 : ℕ := extend dd_149_147_144_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_127 : search 4 127 dd_149_147_144_137_127 = false := by
+private def reject_149_147_144_137_127 : search 4 127 dd_149_147_144_137_127 = false := by
   decide +kernel
 
 private def dd_149_147_144_137_128 : ℕ := extend dd_149_147_144_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_128 : search 4 128 dd_149_147_144_137_128 = false := by
+private def reject_149_147_144_137_128 : search 4 128 dd_149_147_144_137_128 = false := by
   decide +kernel
 
 private def dd_149_147_144_137_129 : ℕ := extend dd_149_147_144_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_129 : search 4 129 dd_149_147_144_137_129 = false := by
+private def reject_149_147_144_137_129 : search 4 129 dd_149_147_144_137_129 = false := by
   decide +kernel
 
 private def dd_149_147_144_137_130 : ℕ := extend dd_149_147_144_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_130 : search 4 130 dd_149_147_144_137_130 = false := by
+private def reject_149_147_144_137_130 : search 4 130 dd_149_147_144_137_130 = false := by
   decide +kernel
 
 private def dd_149_147_144_137_131 : ℕ := extend dd_149_147_144_137 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_131 : search 4 131 dd_149_147_144_137_131 = false := by
+private def reject_149_147_144_137_131 : search 4 131 dd_149_147_144_137_131 = false := by
   decide +kernel
 
 private def dd_149_147_144_137_133 : ℕ := extend dd_149_147_144_137 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_133 : search 4 133 dd_149_147_144_137_133 = false := by
+private def reject_149_147_144_137_133 : search 4 133 dd_149_147_144_137_133 = false := by
   decide +kernel
 
 private def dd_149_147_144_137_136 : ℕ := extend dd_149_147_144_137 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137_136 : search 4 136 dd_149_147_144_137_136 = false := by
+private def reject_149_147_144_137_136 : search 4 136 dd_149_147_144_137_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_137 : search 5 137 dd_149_147_144_137 = false := by
+private def reject_149_147_144_137 : search 5 137 dd_149_147_144_137 = false := by
   change (search 4 123 dd_149_147_144_137_123 || (search 4 124 dd_149_147_144_137_124 || (search 4 125 dd_149_147_144_137_125 || (search 4 126 dd_149_147_144_137_126 || (search 4 127 dd_149_147_144_137_127 || (search 4 128 dd_149_147_144_137_128 || (search 4 129 dd_149_147_144_137_129 || (search 4 130 dd_149_147_144_137_130 || (search 4 131 dd_149_147_144_137_131 || (search 4 133 dd_149_147_144_137_133 || (search 4 136 dd_149_147_144_137_136 || (false)))))))))))) = false
   rw [reject_149_147_144_137_123, reject_149_147_144_137_124, reject_149_147_144_137_125, reject_149_147_144_137_126, reject_149_147_144_137_127, reject_149_147_144_137_128, reject_149_147_144_137_129, reject_149_147_144_137_130, reject_149_147_144_137_131, reject_149_147_144_137_133, reject_149_147_144_137_136]
   rfl
@@ -3309,89 +3309,89 @@ private def dd_149_147_144_138_123 : ℕ := extend dd_149_147_144_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_123 : search 4 123 dd_149_147_144_138_123 = false := by
+private def reject_149_147_144_138_123 : search 4 123 dd_149_147_144_138_123 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_124 : ℕ := extend dd_149_147_144_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_124 : search 4 124 dd_149_147_144_138_124 = false := by
+private def reject_149_147_144_138_124 : search 4 124 dd_149_147_144_138_124 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_125 : ℕ := extend dd_149_147_144_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_125 : search 4 125 dd_149_147_144_138_125 = false := by
+private def reject_149_147_144_138_125 : search 4 125 dd_149_147_144_138_125 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_126 : ℕ := extend dd_149_147_144_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_126 : search 4 126 dd_149_147_144_138_126 = false := by
+private def reject_149_147_144_138_126 : search 4 126 dd_149_147_144_138_126 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_127 : ℕ := extend dd_149_147_144_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_127 : search 4 127 dd_149_147_144_138_127 = false := by
+private def reject_149_147_144_138_127 : search 4 127 dd_149_147_144_138_127 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_128 : ℕ := extend dd_149_147_144_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_128 : search 4 128 dd_149_147_144_138_128 = false := by
+private def reject_149_147_144_138_128 : search 4 128 dd_149_147_144_138_128 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_129 : ℕ := extend dd_149_147_144_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_129 : search 4 129 dd_149_147_144_138_129 = false := by
+private def reject_149_147_144_138_129 : search 4 129 dd_149_147_144_138_129 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_130 : ℕ := extend dd_149_147_144_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_130 : search 4 130 dd_149_147_144_138_130 = false := by
+private def reject_149_147_144_138_130 : search 4 130 dd_149_147_144_138_130 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_131 : ℕ := extend dd_149_147_144_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_131 : search 4 131 dd_149_147_144_138_131 = false := by
+private def reject_149_147_144_138_131 : search 4 131 dd_149_147_144_138_131 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_132 : ℕ := extend dd_149_147_144_138 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_132 : search 4 132 dd_149_147_144_138_132 = false := by
+private def reject_149_147_144_138_132 : search 4 132 dd_149_147_144_138_132 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_134 : ℕ := extend dd_149_147_144_138 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_134 : search 4 134 dd_149_147_144_138_134 = false := by
+private def reject_149_147_144_138_134 : search 4 134 dd_149_147_144_138_134 = false := by
   decide +kernel
 
 private def dd_149_147_144_138_137 : ℕ := extend dd_149_147_144_138 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138_137 : search 4 137 dd_149_147_144_138_137 = false := by
+private def reject_149_147_144_138_137 : search 4 137 dd_149_147_144_138_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_138 : search 5 138 dd_149_147_144_138 = false := by
+private def reject_149_147_144_138 : search 5 138 dd_149_147_144_138 = false := by
   change (search 4 123 dd_149_147_144_138_123 || (search 4 124 dd_149_147_144_138_124 || (search 4 125 dd_149_147_144_138_125 || (search 4 126 dd_149_147_144_138_126 || (search 4 127 dd_149_147_144_138_127 || (search 4 128 dd_149_147_144_138_128 || (search 4 129 dd_149_147_144_138_129 || (search 4 130 dd_149_147_144_138_130 || (search 4 131 dd_149_147_144_138_131 || (search 4 132 dd_149_147_144_138_132 || (search 4 134 dd_149_147_144_138_134 || (search 4 137 dd_149_147_144_138_137 || (false))))))))))))) = false
   rw [reject_149_147_144_138_123, reject_149_147_144_138_124, reject_149_147_144_138_125, reject_149_147_144_138_126, reject_149_147_144_138_127, reject_149_147_144_138_128, reject_149_147_144_138_129, reject_149_147_144_138_130, reject_149_147_144_138_131, reject_149_147_144_138_132, reject_149_147_144_138_134, reject_149_147_144_138_137]
   rfl
@@ -3402,96 +3402,96 @@ private def dd_149_147_144_139_123 : ℕ := extend dd_149_147_144_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_123 : search 4 123 dd_149_147_144_139_123 = false := by
+private def reject_149_147_144_139_123 : search 4 123 dd_149_147_144_139_123 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_124 : ℕ := extend dd_149_147_144_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_124 : search 4 124 dd_149_147_144_139_124 = false := by
+private def reject_149_147_144_139_124 : search 4 124 dd_149_147_144_139_124 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_125 : ℕ := extend dd_149_147_144_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_125 : search 4 125 dd_149_147_144_139_125 = false := by
+private def reject_149_147_144_139_125 : search 4 125 dd_149_147_144_139_125 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_126 : ℕ := extend dd_149_147_144_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_126 : search 4 126 dd_149_147_144_139_126 = false := by
+private def reject_149_147_144_139_126 : search 4 126 dd_149_147_144_139_126 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_127 : ℕ := extend dd_149_147_144_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_127 : search 4 127 dd_149_147_144_139_127 = false := by
+private def reject_149_147_144_139_127 : search 4 127 dd_149_147_144_139_127 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_128 : ℕ := extend dd_149_147_144_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_128 : search 4 128 dd_149_147_144_139_128 = false := by
+private def reject_149_147_144_139_128 : search 4 128 dd_149_147_144_139_128 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_129 : ℕ := extend dd_149_147_144_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_129 : search 4 129 dd_149_147_144_139_129 = false := by
+private def reject_149_147_144_139_129 : search 4 129 dd_149_147_144_139_129 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_130 : ℕ := extend dd_149_147_144_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_130 : search 4 130 dd_149_147_144_139_130 = false := by
+private def reject_149_147_144_139_130 : search 4 130 dd_149_147_144_139_130 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_131 : ℕ := extend dd_149_147_144_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_131 : search 4 131 dd_149_147_144_139_131 = false := by
+private def reject_149_147_144_139_131 : search 4 131 dd_149_147_144_139_131 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_132 : ℕ := extend dd_149_147_144_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_132 : search 4 132 dd_149_147_144_139_132 = false := by
+private def reject_149_147_144_139_132 : search 4 132 dd_149_147_144_139_132 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_133 : ℕ := extend dd_149_147_144_139 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_133 : search 4 133 dd_149_147_144_139_133 = false := by
+private def reject_149_147_144_139_133 : search 4 133 dd_149_147_144_139_133 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_135 : ℕ := extend dd_149_147_144_139 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_135 : search 4 135 dd_149_147_144_139_135 = false := by
+private def reject_149_147_144_139_135 : search 4 135 dd_149_147_144_139_135 = false := by
   decide +kernel
 
 private def dd_149_147_144_139_138 : ℕ := extend dd_149_147_144_139 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139_138 : search 4 138 dd_149_147_144_139_138 = false := by
+private def reject_149_147_144_139_138 : search 4 138 dd_149_147_144_139_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_139 : search 5 139 dd_149_147_144_139 = false := by
+private def reject_149_147_144_139 : search 5 139 dd_149_147_144_139 = false := by
   change (search 4 123 dd_149_147_144_139_123 || (search 4 124 dd_149_147_144_139_124 || (search 4 125 dd_149_147_144_139_125 || (search 4 126 dd_149_147_144_139_126 || (search 4 127 dd_149_147_144_139_127 || (search 4 128 dd_149_147_144_139_128 || (search 4 129 dd_149_147_144_139_129 || (search 4 130 dd_149_147_144_139_130 || (search 4 131 dd_149_147_144_139_131 || (search 4 132 dd_149_147_144_139_132 || (search 4 133 dd_149_147_144_139_133 || (search 4 135 dd_149_147_144_139_135 || (search 4 138 dd_149_147_144_139_138 || (false)))))))))))))) = false
   rw [reject_149_147_144_139_123, reject_149_147_144_139_124, reject_149_147_144_139_125, reject_149_147_144_139_126, reject_149_147_144_139_127, reject_149_147_144_139_128, reject_149_147_144_139_129, reject_149_147_144_139_130, reject_149_147_144_139_131, reject_149_147_144_139_132, reject_149_147_144_139_133, reject_149_147_144_139_135, reject_149_147_144_139_138]
   rfl
@@ -3502,103 +3502,103 @@ private def dd_149_147_144_140_123 : ℕ := extend dd_149_147_144_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_123 : search 4 123 dd_149_147_144_140_123 = false := by
+private def reject_149_147_144_140_123 : search 4 123 dd_149_147_144_140_123 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_124 : ℕ := extend dd_149_147_144_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_124 : search 4 124 dd_149_147_144_140_124 = false := by
+private def reject_149_147_144_140_124 : search 4 124 dd_149_147_144_140_124 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_125 : ℕ := extend dd_149_147_144_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_125 : search 4 125 dd_149_147_144_140_125 = false := by
+private def reject_149_147_144_140_125 : search 4 125 dd_149_147_144_140_125 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_126 : ℕ := extend dd_149_147_144_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_126 : search 4 126 dd_149_147_144_140_126 = false := by
+private def reject_149_147_144_140_126 : search 4 126 dd_149_147_144_140_126 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_127 : ℕ := extend dd_149_147_144_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_127 : search 4 127 dd_149_147_144_140_127 = false := by
+private def reject_149_147_144_140_127 : search 4 127 dd_149_147_144_140_127 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_128 : ℕ := extend dd_149_147_144_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_128 : search 4 128 dd_149_147_144_140_128 = false := by
+private def reject_149_147_144_140_128 : search 4 128 dd_149_147_144_140_128 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_129 : ℕ := extend dd_149_147_144_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_129 : search 4 129 dd_149_147_144_140_129 = false := by
+private def reject_149_147_144_140_129 : search 4 129 dd_149_147_144_140_129 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_130 : ℕ := extend dd_149_147_144_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_130 : search 4 130 dd_149_147_144_140_130 = false := by
+private def reject_149_147_144_140_130 : search 4 130 dd_149_147_144_140_130 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_131 : ℕ := extend dd_149_147_144_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_131 : search 4 131 dd_149_147_144_140_131 = false := by
+private def reject_149_147_144_140_131 : search 4 131 dd_149_147_144_140_131 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_132 : ℕ := extend dd_149_147_144_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_132 : search 4 132 dd_149_147_144_140_132 = false := by
+private def reject_149_147_144_140_132 : search 4 132 dd_149_147_144_140_132 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_133 : ℕ := extend dd_149_147_144_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_133 : search 4 133 dd_149_147_144_140_133 = false := by
+private def reject_149_147_144_140_133 : search 4 133 dd_149_147_144_140_133 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_134 : ℕ := extend dd_149_147_144_140 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_134 : search 4 134 dd_149_147_144_140_134 = false := by
+private def reject_149_147_144_140_134 : search 4 134 dd_149_147_144_140_134 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_136 : ℕ := extend dd_149_147_144_140 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_136 : search 4 136 dd_149_147_144_140_136 = false := by
+private def reject_149_147_144_140_136 : search 4 136 dd_149_147_144_140_136 = false := by
   decide +kernel
 
 private def dd_149_147_144_140_139 : ℕ := extend dd_149_147_144_140 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140_139 : search 4 139 dd_149_147_144_140_139 = false := by
+private def reject_149_147_144_140_139 : search 4 139 dd_149_147_144_140_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_140 : search 5 140 dd_149_147_144_140 = false := by
+private def reject_149_147_144_140 : search 5 140 dd_149_147_144_140 = false := by
   change (search 4 123 dd_149_147_144_140_123 || (search 4 124 dd_149_147_144_140_124 || (search 4 125 dd_149_147_144_140_125 || (search 4 126 dd_149_147_144_140_126 || (search 4 127 dd_149_147_144_140_127 || (search 4 128 dd_149_147_144_140_128 || (search 4 129 dd_149_147_144_140_129 || (search 4 130 dd_149_147_144_140_130 || (search 4 131 dd_149_147_144_140_131 || (search 4 132 dd_149_147_144_140_132 || (search 4 133 dd_149_147_144_140_133 || (search 4 134 dd_149_147_144_140_134 || (search 4 136 dd_149_147_144_140_136 || (search 4 139 dd_149_147_144_140_139 || (false))))))))))))))) = false
   rw [reject_149_147_144_140_123, reject_149_147_144_140_124, reject_149_147_144_140_125, reject_149_147_144_140_126, reject_149_147_144_140_127, reject_149_147_144_140_128, reject_149_147_144_140_129, reject_149_147_144_140_130, reject_149_147_144_140_131, reject_149_147_144_140_132, reject_149_147_144_140_133, reject_149_147_144_140_134, reject_149_147_144_140_136, reject_149_147_144_140_139]
   rfl
@@ -3609,110 +3609,110 @@ private def dd_149_147_144_141_123 : ℕ := extend dd_149_147_144_141 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_123 : search 4 123 dd_149_147_144_141_123 = false := by
+private def reject_149_147_144_141_123 : search 4 123 dd_149_147_144_141_123 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_124 : ℕ := extend dd_149_147_144_141 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_124 : search 4 124 dd_149_147_144_141_124 = false := by
+private def reject_149_147_144_141_124 : search 4 124 dd_149_147_144_141_124 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_125 : ℕ := extend dd_149_147_144_141 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_125 : search 4 125 dd_149_147_144_141_125 = false := by
+private def reject_149_147_144_141_125 : search 4 125 dd_149_147_144_141_125 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_126 : ℕ := extend dd_149_147_144_141 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_126 : search 4 126 dd_149_147_144_141_126 = false := by
+private def reject_149_147_144_141_126 : search 4 126 dd_149_147_144_141_126 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_127 : ℕ := extend dd_149_147_144_141 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_127 : search 4 127 dd_149_147_144_141_127 = false := by
+private def reject_149_147_144_141_127 : search 4 127 dd_149_147_144_141_127 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_128 : ℕ := extend dd_149_147_144_141 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_128 : search 4 128 dd_149_147_144_141_128 = false := by
+private def reject_149_147_144_141_128 : search 4 128 dd_149_147_144_141_128 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_129 : ℕ := extend dd_149_147_144_141 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_129 : search 4 129 dd_149_147_144_141_129 = false := by
+private def reject_149_147_144_141_129 : search 4 129 dd_149_147_144_141_129 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_130 : ℕ := extend dd_149_147_144_141 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_130 : search 4 130 dd_149_147_144_141_130 = false := by
+private def reject_149_147_144_141_130 : search 4 130 dd_149_147_144_141_130 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_131 : ℕ := extend dd_149_147_144_141 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_131 : search 4 131 dd_149_147_144_141_131 = false := by
+private def reject_149_147_144_141_131 : search 4 131 dd_149_147_144_141_131 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_132 : ℕ := extend dd_149_147_144_141 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_132 : search 4 132 dd_149_147_144_141_132 = false := by
+private def reject_149_147_144_141_132 : search 4 132 dd_149_147_144_141_132 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_133 : ℕ := extend dd_149_147_144_141 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_133 : search 4 133 dd_149_147_144_141_133 = false := by
+private def reject_149_147_144_141_133 : search 4 133 dd_149_147_144_141_133 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_134 : ℕ := extend dd_149_147_144_141 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_134 : search 4 134 dd_149_147_144_141_134 = false := by
+private def reject_149_147_144_141_134 : search 4 134 dd_149_147_144_141_134 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_135 : ℕ := extend dd_149_147_144_141 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_135 : search 4 135 dd_149_147_144_141_135 = false := by
+private def reject_149_147_144_141_135 : search 4 135 dd_149_147_144_141_135 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_137 : ℕ := extend dd_149_147_144_141 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_137 : search 4 137 dd_149_147_144_141_137 = false := by
+private def reject_149_147_144_141_137 : search 4 137 dd_149_147_144_141_137 = false := by
   decide +kernel
 
 private def dd_149_147_144_141_140 : ℕ := extend dd_149_147_144_141 140
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141_140 : search 4 140 dd_149_147_144_141_140 = false := by
+private def reject_149_147_144_141_140 : search 4 140 dd_149_147_144_141_140 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_141 : search 5 141 dd_149_147_144_141 = false := by
+private def reject_149_147_144_141 : search 5 141 dd_149_147_144_141 = false := by
   change (search 4 123 dd_149_147_144_141_123 || (search 4 124 dd_149_147_144_141_124 || (search 4 125 dd_149_147_144_141_125 || (search 4 126 dd_149_147_144_141_126 || (search 4 127 dd_149_147_144_141_127 || (search 4 128 dd_149_147_144_141_128 || (search 4 129 dd_149_147_144_141_129 || (search 4 130 dd_149_147_144_141_130 || (search 4 131 dd_149_147_144_141_131 || (search 4 132 dd_149_147_144_141_132 || (search 4 133 dd_149_147_144_141_133 || (search 4 134 dd_149_147_144_141_134 || (search 4 135 dd_149_147_144_141_135 || (search 4 137 dd_149_147_144_141_137 || (search 4 140 dd_149_147_144_141_140 || (false)))))))))))))))) = false
   rw [reject_149_147_144_141_123, reject_149_147_144_141_124, reject_149_147_144_141_125, reject_149_147_144_141_126, reject_149_147_144_141_127, reject_149_147_144_141_128, reject_149_147_144_141_129, reject_149_147_144_141_130, reject_149_147_144_141_131, reject_149_147_144_141_132, reject_149_147_144_141_133, reject_149_147_144_141_134, reject_149_147_144_141_135, reject_149_147_144_141_137, reject_149_147_144_141_140]
   rfl
@@ -3723,124 +3723,124 @@ private def dd_149_147_144_143_123 : ℕ := extend dd_149_147_144_143 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_123 : search 4 123 dd_149_147_144_143_123 = false := by
+private def reject_149_147_144_143_123 : search 4 123 dd_149_147_144_143_123 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_124 : ℕ := extend dd_149_147_144_143 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_124 : search 4 124 dd_149_147_144_143_124 = false := by
+private def reject_149_147_144_143_124 : search 4 124 dd_149_147_144_143_124 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_125 : ℕ := extend dd_149_147_144_143 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_125 : search 4 125 dd_149_147_144_143_125 = false := by
+private def reject_149_147_144_143_125 : search 4 125 dd_149_147_144_143_125 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_126 : ℕ := extend dd_149_147_144_143 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_126 : search 4 126 dd_149_147_144_143_126 = false := by
+private def reject_149_147_144_143_126 : search 4 126 dd_149_147_144_143_126 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_127 : ℕ := extend dd_149_147_144_143 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_127 : search 4 127 dd_149_147_144_143_127 = false := by
+private def reject_149_147_144_143_127 : search 4 127 dd_149_147_144_143_127 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_128 : ℕ := extend dd_149_147_144_143 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_128 : search 4 128 dd_149_147_144_143_128 = false := by
+private def reject_149_147_144_143_128 : search 4 128 dd_149_147_144_143_128 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_129 : ℕ := extend dd_149_147_144_143 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_129 : search 4 129 dd_149_147_144_143_129 = false := by
+private def reject_149_147_144_143_129 : search 4 129 dd_149_147_144_143_129 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_130 : ℕ := extend dd_149_147_144_143 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_130 : search 4 130 dd_149_147_144_143_130 = false := by
+private def reject_149_147_144_143_130 : search 4 130 dd_149_147_144_143_130 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_131 : ℕ := extend dd_149_147_144_143 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_131 : search 4 131 dd_149_147_144_143_131 = false := by
+private def reject_149_147_144_143_131 : search 4 131 dd_149_147_144_143_131 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_132 : ℕ := extend dd_149_147_144_143 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_132 : search 4 132 dd_149_147_144_143_132 = false := by
+private def reject_149_147_144_143_132 : search 4 132 dd_149_147_144_143_132 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_133 : ℕ := extend dd_149_147_144_143 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_133 : search 4 133 dd_149_147_144_143_133 = false := by
+private def reject_149_147_144_143_133 : search 4 133 dd_149_147_144_143_133 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_134 : ℕ := extend dd_149_147_144_143 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_134 : search 4 134 dd_149_147_144_143_134 = false := by
+private def reject_149_147_144_143_134 : search 4 134 dd_149_147_144_143_134 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_135 : ℕ := extend dd_149_147_144_143 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_135 : search 4 135 dd_149_147_144_143_135 = false := by
+private def reject_149_147_144_143_135 : search 4 135 dd_149_147_144_143_135 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_136 : ℕ := extend dd_149_147_144_143 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_136 : search 4 136 dd_149_147_144_143_136 = false := by
+private def reject_149_147_144_143_136 : search 4 136 dd_149_147_144_143_136 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_137 : ℕ := extend dd_149_147_144_143 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_137 : search 4 137 dd_149_147_144_143_137 = false := by
+private def reject_149_147_144_143_137 : search 4 137 dd_149_147_144_143_137 = false := by
   decide +kernel
 
 private def dd_149_147_144_143_139 : ℕ := extend dd_149_147_144_143 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143_139 : search 4 139 dd_149_147_144_143_139 = false := by
+private def reject_149_147_144_143_139 : search 4 139 dd_149_147_144_143_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144_143 : search 5 143 dd_149_147_144_143 = false := by
+private def reject_149_147_144_143 : search 5 143 dd_149_147_144_143 = false := by
   change (search 4 123 dd_149_147_144_143_123 || (search 4 124 dd_149_147_144_143_124 || (search 4 125 dd_149_147_144_143_125 || (search 4 126 dd_149_147_144_143_126 || (search 4 127 dd_149_147_144_143_127 || (search 4 128 dd_149_147_144_143_128 || (search 4 129 dd_149_147_144_143_129 || (search 4 130 dd_149_147_144_143_130 || (search 4 131 dd_149_147_144_143_131 || (search 4 132 dd_149_147_144_143_132 || (search 4 133 dd_149_147_144_143_133 || (search 4 134 dd_149_147_144_143_134 || (search 4 135 dd_149_147_144_143_135 || (search 4 136 dd_149_147_144_143_136 || (search 4 137 dd_149_147_144_143_137 || (search 4 139 dd_149_147_144_143_139 || (false))))))))))))))))) = false
   rw [reject_149_147_144_143_123, reject_149_147_144_143_124, reject_149_147_144_143_125, reject_149_147_144_143_126, reject_149_147_144_143_127, reject_149_147_144_143_128, reject_149_147_144_143_129, reject_149_147_144_143_130, reject_149_147_144_143_131, reject_149_147_144_143_132, reject_149_147_144_143_133, reject_149_147_144_143_134, reject_149_147_144_143_135, reject_149_147_144_143_136, reject_149_147_144_143_137, reject_149_147_144_143_139]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_144 : search 6 144 dd_149_147_144 = false := by
+private def reject_149_147_144 : search 6 144 dd_149_147_144 = false := by
   change (search 5 137 dd_149_147_144_137 || (search 5 138 dd_149_147_144_138 || (search 5 139 dd_149_147_144_139 || (search 5 140 dd_149_147_144_140 || (search 5 141 dd_149_147_144_141 || (search 5 143 dd_149_147_144_143 || (false))))))) = false
   rw [reject_149_147_144_137, reject_149_147_144_138, reject_149_147_144_139, reject_149_147_144_140, reject_149_147_144_141, reject_149_147_144_143]
   rfl
@@ -3853,89 +3853,89 @@ private def dd_149_147_145_137_123 : ℕ := extend dd_149_147_145_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_123 : search 4 123 dd_149_147_145_137_123 = false := by
+private def reject_149_147_145_137_123 : search 4 123 dd_149_147_145_137_123 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_124 : ℕ := extend dd_149_147_145_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_124 : search 4 124 dd_149_147_145_137_124 = false := by
+private def reject_149_147_145_137_124 : search 4 124 dd_149_147_145_137_124 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_125 : ℕ := extend dd_149_147_145_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_125 : search 4 125 dd_149_147_145_137_125 = false := by
+private def reject_149_147_145_137_125 : search 4 125 dd_149_147_145_137_125 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_126 : ℕ := extend dd_149_147_145_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_126 : search 4 126 dd_149_147_145_137_126 = false := by
+private def reject_149_147_145_137_126 : search 4 126 dd_149_147_145_137_126 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_127 : ℕ := extend dd_149_147_145_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_127 : search 4 127 dd_149_147_145_137_127 = false := by
+private def reject_149_147_145_137_127 : search 4 127 dd_149_147_145_137_127 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_128 : ℕ := extend dd_149_147_145_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_128 : search 4 128 dd_149_147_145_137_128 = false := by
+private def reject_149_147_145_137_128 : search 4 128 dd_149_147_145_137_128 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_129 : ℕ := extend dd_149_147_145_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_129 : search 4 129 dd_149_147_145_137_129 = false := by
+private def reject_149_147_145_137_129 : search 4 129 dd_149_147_145_137_129 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_130 : ℕ := extend dd_149_147_145_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_130 : search 4 130 dd_149_147_145_137_130 = false := by
+private def reject_149_147_145_137_130 : search 4 130 dd_149_147_145_137_130 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_131 : ℕ := extend dd_149_147_145_137 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_131 : search 4 131 dd_149_147_145_137_131 = false := by
+private def reject_149_147_145_137_131 : search 4 131 dd_149_147_145_137_131 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_132 : ℕ := extend dd_149_147_145_137 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_132 : search 4 132 dd_149_147_145_137_132 = false := by
+private def reject_149_147_145_137_132 : search 4 132 dd_149_147_145_137_132 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_134 : ℕ := extend dd_149_147_145_137 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_134 : search 4 134 dd_149_147_145_137_134 = false := by
+private def reject_149_147_145_137_134 : search 4 134 dd_149_147_145_137_134 = false := by
   decide +kernel
 
 private def dd_149_147_145_137_136 : ℕ := extend dd_149_147_145_137 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137_136 : search 4 136 dd_149_147_145_137_136 = false := by
+private def reject_149_147_145_137_136 : search 4 136 dd_149_147_145_137_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_137 : search 5 137 dd_149_147_145_137 = false := by
+private def reject_149_147_145_137 : search 5 137 dd_149_147_145_137 = false := by
   change (search 4 123 dd_149_147_145_137_123 || (search 4 124 dd_149_147_145_137_124 || (search 4 125 dd_149_147_145_137_125 || (search 4 126 dd_149_147_145_137_126 || (search 4 127 dd_149_147_145_137_127 || (search 4 128 dd_149_147_145_137_128 || (search 4 129 dd_149_147_145_137_129 || (search 4 130 dd_149_147_145_137_130 || (search 4 131 dd_149_147_145_137_131 || (search 4 132 dd_149_147_145_137_132 || (search 4 134 dd_149_147_145_137_134 || (search 4 136 dd_149_147_145_137_136 || (false))))))))))))) = false
   rw [reject_149_147_145_137_123, reject_149_147_145_137_124, reject_149_147_145_137_125, reject_149_147_145_137_126, reject_149_147_145_137_127, reject_149_147_145_137_128, reject_149_147_145_137_129, reject_149_147_145_137_130, reject_149_147_145_137_131, reject_149_147_145_137_132, reject_149_147_145_137_134, reject_149_147_145_137_136]
   rfl
@@ -3946,96 +3946,96 @@ private def dd_149_147_145_138_123 : ℕ := extend dd_149_147_145_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_123 : search 4 123 dd_149_147_145_138_123 = false := by
+private def reject_149_147_145_138_123 : search 4 123 dd_149_147_145_138_123 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_124 : ℕ := extend dd_149_147_145_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_124 : search 4 124 dd_149_147_145_138_124 = false := by
+private def reject_149_147_145_138_124 : search 4 124 dd_149_147_145_138_124 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_125 : ℕ := extend dd_149_147_145_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_125 : search 4 125 dd_149_147_145_138_125 = false := by
+private def reject_149_147_145_138_125 : search 4 125 dd_149_147_145_138_125 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_126 : ℕ := extend dd_149_147_145_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_126 : search 4 126 dd_149_147_145_138_126 = false := by
+private def reject_149_147_145_138_126 : search 4 126 dd_149_147_145_138_126 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_127 : ℕ := extend dd_149_147_145_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_127 : search 4 127 dd_149_147_145_138_127 = false := by
+private def reject_149_147_145_138_127 : search 4 127 dd_149_147_145_138_127 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_128 : ℕ := extend dd_149_147_145_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_128 : search 4 128 dd_149_147_145_138_128 = false := by
+private def reject_149_147_145_138_128 : search 4 128 dd_149_147_145_138_128 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_129 : ℕ := extend dd_149_147_145_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_129 : search 4 129 dd_149_147_145_138_129 = false := by
+private def reject_149_147_145_138_129 : search 4 129 dd_149_147_145_138_129 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_130 : ℕ := extend dd_149_147_145_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_130 : search 4 130 dd_149_147_145_138_130 = false := by
+private def reject_149_147_145_138_130 : search 4 130 dd_149_147_145_138_130 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_131 : ℕ := extend dd_149_147_145_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_131 : search 4 131 dd_149_147_145_138_131 = false := by
+private def reject_149_147_145_138_131 : search 4 131 dd_149_147_145_138_131 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_132 : ℕ := extend dd_149_147_145_138 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_132 : search 4 132 dd_149_147_145_138_132 = false := by
+private def reject_149_147_145_138_132 : search 4 132 dd_149_147_145_138_132 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_133 : ℕ := extend dd_149_147_145_138 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_133 : search 4 133 dd_149_147_145_138_133 = false := by
+private def reject_149_147_145_138_133 : search 4 133 dd_149_147_145_138_133 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_135 : ℕ := extend dd_149_147_145_138 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_135 : search 4 135 dd_149_147_145_138_135 = false := by
+private def reject_149_147_145_138_135 : search 4 135 dd_149_147_145_138_135 = false := by
   decide +kernel
 
 private def dd_149_147_145_138_137 : ℕ := extend dd_149_147_145_138 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138_137 : search 4 137 dd_149_147_145_138_137 = false := by
+private def reject_149_147_145_138_137 : search 4 137 dd_149_147_145_138_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_138 : search 5 138 dd_149_147_145_138 = false := by
+private def reject_149_147_145_138 : search 5 138 dd_149_147_145_138 = false := by
   change (search 4 123 dd_149_147_145_138_123 || (search 4 124 dd_149_147_145_138_124 || (search 4 125 dd_149_147_145_138_125 || (search 4 126 dd_149_147_145_138_126 || (search 4 127 dd_149_147_145_138_127 || (search 4 128 dd_149_147_145_138_128 || (search 4 129 dd_149_147_145_138_129 || (search 4 130 dd_149_147_145_138_130 || (search 4 131 dd_149_147_145_138_131 || (search 4 132 dd_149_147_145_138_132 || (search 4 133 dd_149_147_145_138_133 || (search 4 135 dd_149_147_145_138_135 || (search 4 137 dd_149_147_145_138_137 || (false)))))))))))))) = false
   rw [reject_149_147_145_138_123, reject_149_147_145_138_124, reject_149_147_145_138_125, reject_149_147_145_138_126, reject_149_147_145_138_127, reject_149_147_145_138_128, reject_149_147_145_138_129, reject_149_147_145_138_130, reject_149_147_145_138_131, reject_149_147_145_138_132, reject_149_147_145_138_133, reject_149_147_145_138_135, reject_149_147_145_138_137]
   rfl
@@ -4046,103 +4046,103 @@ private def dd_149_147_145_139_123 : ℕ := extend dd_149_147_145_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_123 : search 4 123 dd_149_147_145_139_123 = false := by
+private def reject_149_147_145_139_123 : search 4 123 dd_149_147_145_139_123 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_124 : ℕ := extend dd_149_147_145_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_124 : search 4 124 dd_149_147_145_139_124 = false := by
+private def reject_149_147_145_139_124 : search 4 124 dd_149_147_145_139_124 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_125 : ℕ := extend dd_149_147_145_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_125 : search 4 125 dd_149_147_145_139_125 = false := by
+private def reject_149_147_145_139_125 : search 4 125 dd_149_147_145_139_125 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_126 : ℕ := extend dd_149_147_145_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_126 : search 4 126 dd_149_147_145_139_126 = false := by
+private def reject_149_147_145_139_126 : search 4 126 dd_149_147_145_139_126 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_127 : ℕ := extend dd_149_147_145_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_127 : search 4 127 dd_149_147_145_139_127 = false := by
+private def reject_149_147_145_139_127 : search 4 127 dd_149_147_145_139_127 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_128 : ℕ := extend dd_149_147_145_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_128 : search 4 128 dd_149_147_145_139_128 = false := by
+private def reject_149_147_145_139_128 : search 4 128 dd_149_147_145_139_128 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_129 : ℕ := extend dd_149_147_145_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_129 : search 4 129 dd_149_147_145_139_129 = false := by
+private def reject_149_147_145_139_129 : search 4 129 dd_149_147_145_139_129 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_130 : ℕ := extend dd_149_147_145_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_130 : search 4 130 dd_149_147_145_139_130 = false := by
+private def reject_149_147_145_139_130 : search 4 130 dd_149_147_145_139_130 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_131 : ℕ := extend dd_149_147_145_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_131 : search 4 131 dd_149_147_145_139_131 = false := by
+private def reject_149_147_145_139_131 : search 4 131 dd_149_147_145_139_131 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_132 : ℕ := extend dd_149_147_145_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_132 : search 4 132 dd_149_147_145_139_132 = false := by
+private def reject_149_147_145_139_132 : search 4 132 dd_149_147_145_139_132 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_133 : ℕ := extend dd_149_147_145_139 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_133 : search 4 133 dd_149_147_145_139_133 = false := by
+private def reject_149_147_145_139_133 : search 4 133 dd_149_147_145_139_133 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_134 : ℕ := extend dd_149_147_145_139 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_134 : search 4 134 dd_149_147_145_139_134 = false := by
+private def reject_149_147_145_139_134 : search 4 134 dd_149_147_145_139_134 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_136 : ℕ := extend dd_149_147_145_139 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_136 : search 4 136 dd_149_147_145_139_136 = false := by
+private def reject_149_147_145_139_136 : search 4 136 dd_149_147_145_139_136 = false := by
   decide +kernel
 
 private def dd_149_147_145_139_138 : ℕ := extend dd_149_147_145_139 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139_138 : search 4 138 dd_149_147_145_139_138 = false := by
+private def reject_149_147_145_139_138 : search 4 138 dd_149_147_145_139_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_139 : search 5 139 dd_149_147_145_139 = false := by
+private def reject_149_147_145_139 : search 5 139 dd_149_147_145_139 = false := by
   change (search 4 123 dd_149_147_145_139_123 || (search 4 124 dd_149_147_145_139_124 || (search 4 125 dd_149_147_145_139_125 || (search 4 126 dd_149_147_145_139_126 || (search 4 127 dd_149_147_145_139_127 || (search 4 128 dd_149_147_145_139_128 || (search 4 129 dd_149_147_145_139_129 || (search 4 130 dd_149_147_145_139_130 || (search 4 131 dd_149_147_145_139_131 || (search 4 132 dd_149_147_145_139_132 || (search 4 133 dd_149_147_145_139_133 || (search 4 134 dd_149_147_145_139_134 || (search 4 136 dd_149_147_145_139_136 || (search 4 138 dd_149_147_145_139_138 || (false))))))))))))))) = false
   rw [reject_149_147_145_139_123, reject_149_147_145_139_124, reject_149_147_145_139_125, reject_149_147_145_139_126, reject_149_147_145_139_127, reject_149_147_145_139_128, reject_149_147_145_139_129, reject_149_147_145_139_130, reject_149_147_145_139_131, reject_149_147_145_139_132, reject_149_147_145_139_133, reject_149_147_145_139_134, reject_149_147_145_139_136, reject_149_147_145_139_138]
   rfl
@@ -4153,110 +4153,110 @@ private def dd_149_147_145_140_123 : ℕ := extend dd_149_147_145_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_123 : search 4 123 dd_149_147_145_140_123 = false := by
+private def reject_149_147_145_140_123 : search 4 123 dd_149_147_145_140_123 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_124 : ℕ := extend dd_149_147_145_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_124 : search 4 124 dd_149_147_145_140_124 = false := by
+private def reject_149_147_145_140_124 : search 4 124 dd_149_147_145_140_124 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_125 : ℕ := extend dd_149_147_145_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_125 : search 4 125 dd_149_147_145_140_125 = false := by
+private def reject_149_147_145_140_125 : search 4 125 dd_149_147_145_140_125 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_126 : ℕ := extend dd_149_147_145_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_126 : search 4 126 dd_149_147_145_140_126 = false := by
+private def reject_149_147_145_140_126 : search 4 126 dd_149_147_145_140_126 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_127 : ℕ := extend dd_149_147_145_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_127 : search 4 127 dd_149_147_145_140_127 = false := by
+private def reject_149_147_145_140_127 : search 4 127 dd_149_147_145_140_127 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_128 : ℕ := extend dd_149_147_145_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_128 : search 4 128 dd_149_147_145_140_128 = false := by
+private def reject_149_147_145_140_128 : search 4 128 dd_149_147_145_140_128 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_129 : ℕ := extend dd_149_147_145_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_129 : search 4 129 dd_149_147_145_140_129 = false := by
+private def reject_149_147_145_140_129 : search 4 129 dd_149_147_145_140_129 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_130 : ℕ := extend dd_149_147_145_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_130 : search 4 130 dd_149_147_145_140_130 = false := by
+private def reject_149_147_145_140_130 : search 4 130 dd_149_147_145_140_130 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_131 : ℕ := extend dd_149_147_145_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_131 : search 4 131 dd_149_147_145_140_131 = false := by
+private def reject_149_147_145_140_131 : search 4 131 dd_149_147_145_140_131 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_132 : ℕ := extend dd_149_147_145_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_132 : search 4 132 dd_149_147_145_140_132 = false := by
+private def reject_149_147_145_140_132 : search 4 132 dd_149_147_145_140_132 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_133 : ℕ := extend dd_149_147_145_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_133 : search 4 133 dd_149_147_145_140_133 = false := by
+private def reject_149_147_145_140_133 : search 4 133 dd_149_147_145_140_133 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_134 : ℕ := extend dd_149_147_145_140 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_134 : search 4 134 dd_149_147_145_140_134 = false := by
+private def reject_149_147_145_140_134 : search 4 134 dd_149_147_145_140_134 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_135 : ℕ := extend dd_149_147_145_140 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_135 : search 4 135 dd_149_147_145_140_135 = false := by
+private def reject_149_147_145_140_135 : search 4 135 dd_149_147_145_140_135 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_137 : ℕ := extend dd_149_147_145_140 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_137 : search 4 137 dd_149_147_145_140_137 = false := by
+private def reject_149_147_145_140_137 : search 4 137 dd_149_147_145_140_137 = false := by
   decide +kernel
 
 private def dd_149_147_145_140_139 : ℕ := extend dd_149_147_145_140 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140_139 : search 4 139 dd_149_147_145_140_139 = false := by
+private def reject_149_147_145_140_139 : search 4 139 dd_149_147_145_140_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_140 : search 5 140 dd_149_147_145_140 = false := by
+private def reject_149_147_145_140 : search 5 140 dd_149_147_145_140 = false := by
   change (search 4 123 dd_149_147_145_140_123 || (search 4 124 dd_149_147_145_140_124 || (search 4 125 dd_149_147_145_140_125 || (search 4 126 dd_149_147_145_140_126 || (search 4 127 dd_149_147_145_140_127 || (search 4 128 dd_149_147_145_140_128 || (search 4 129 dd_149_147_145_140_129 || (search 4 130 dd_149_147_145_140_130 || (search 4 131 dd_149_147_145_140_131 || (search 4 132 dd_149_147_145_140_132 || (search 4 133 dd_149_147_145_140_133 || (search 4 134 dd_149_147_145_140_134 || (search 4 135 dd_149_147_145_140_135 || (search 4 137 dd_149_147_145_140_137 || (search 4 139 dd_149_147_145_140_139 || (false)))))))))))))))) = false
   rw [reject_149_147_145_140_123, reject_149_147_145_140_124, reject_149_147_145_140_125, reject_149_147_145_140_126, reject_149_147_145_140_127, reject_149_147_145_140_128, reject_149_147_145_140_129, reject_149_147_145_140_130, reject_149_147_145_140_131, reject_149_147_145_140_132, reject_149_147_145_140_133, reject_149_147_145_140_134, reject_149_147_145_140_135, reject_149_147_145_140_137, reject_149_147_145_140_139]
   rfl
@@ -4267,117 +4267,117 @@ private def dd_149_147_145_141_123 : ℕ := extend dd_149_147_145_141 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_123 : search 4 123 dd_149_147_145_141_123 = false := by
+private def reject_149_147_145_141_123 : search 4 123 dd_149_147_145_141_123 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_124 : ℕ := extend dd_149_147_145_141 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_124 : search 4 124 dd_149_147_145_141_124 = false := by
+private def reject_149_147_145_141_124 : search 4 124 dd_149_147_145_141_124 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_125 : ℕ := extend dd_149_147_145_141 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_125 : search 4 125 dd_149_147_145_141_125 = false := by
+private def reject_149_147_145_141_125 : search 4 125 dd_149_147_145_141_125 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_126 : ℕ := extend dd_149_147_145_141 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_126 : search 4 126 dd_149_147_145_141_126 = false := by
+private def reject_149_147_145_141_126 : search 4 126 dd_149_147_145_141_126 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_127 : ℕ := extend dd_149_147_145_141 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_127 : search 4 127 dd_149_147_145_141_127 = false := by
+private def reject_149_147_145_141_127 : search 4 127 dd_149_147_145_141_127 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_128 : ℕ := extend dd_149_147_145_141 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_128 : search 4 128 dd_149_147_145_141_128 = false := by
+private def reject_149_147_145_141_128 : search 4 128 dd_149_147_145_141_128 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_129 : ℕ := extend dd_149_147_145_141 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_129 : search 4 129 dd_149_147_145_141_129 = false := by
+private def reject_149_147_145_141_129 : search 4 129 dd_149_147_145_141_129 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_130 : ℕ := extend dd_149_147_145_141 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_130 : search 4 130 dd_149_147_145_141_130 = false := by
+private def reject_149_147_145_141_130 : search 4 130 dd_149_147_145_141_130 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_131 : ℕ := extend dd_149_147_145_141 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_131 : search 4 131 dd_149_147_145_141_131 = false := by
+private def reject_149_147_145_141_131 : search 4 131 dd_149_147_145_141_131 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_132 : ℕ := extend dd_149_147_145_141 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_132 : search 4 132 dd_149_147_145_141_132 = false := by
+private def reject_149_147_145_141_132 : search 4 132 dd_149_147_145_141_132 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_133 : ℕ := extend dd_149_147_145_141 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_133 : search 4 133 dd_149_147_145_141_133 = false := by
+private def reject_149_147_145_141_133 : search 4 133 dd_149_147_145_141_133 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_134 : ℕ := extend dd_149_147_145_141 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_134 : search 4 134 dd_149_147_145_141_134 = false := by
+private def reject_149_147_145_141_134 : search 4 134 dd_149_147_145_141_134 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_135 : ℕ := extend dd_149_147_145_141 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_135 : search 4 135 dd_149_147_145_141_135 = false := by
+private def reject_149_147_145_141_135 : search 4 135 dd_149_147_145_141_135 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_136 : ℕ := extend dd_149_147_145_141 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_136 : search 4 136 dd_149_147_145_141_136 = false := by
+private def reject_149_147_145_141_136 : search 4 136 dd_149_147_145_141_136 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_138 : ℕ := extend dd_149_147_145_141 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_138 : search 4 138 dd_149_147_145_141_138 = false := by
+private def reject_149_147_145_141_138 : search 4 138 dd_149_147_145_141_138 = false := by
   decide +kernel
 
 private def dd_149_147_145_141_140 : ℕ := extend dd_149_147_145_141 140
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141_140 : search 4 140 dd_149_147_145_141_140 = false := by
+private def reject_149_147_145_141_140 : search 4 140 dd_149_147_145_141_140 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_141 : search 5 141 dd_149_147_145_141 = false := by
+private def reject_149_147_145_141 : search 5 141 dd_149_147_145_141 = false := by
   change (search 4 123 dd_149_147_145_141_123 || (search 4 124 dd_149_147_145_141_124 || (search 4 125 dd_149_147_145_141_125 || (search 4 126 dd_149_147_145_141_126 || (search 4 127 dd_149_147_145_141_127 || (search 4 128 dd_149_147_145_141_128 || (search 4 129 dd_149_147_145_141_129 || (search 4 130 dd_149_147_145_141_130 || (search 4 131 dd_149_147_145_141_131 || (search 4 132 dd_149_147_145_141_132 || (search 4 133 dd_149_147_145_141_133 || (search 4 134 dd_149_147_145_141_134 || (search 4 135 dd_149_147_145_141_135 || (search 4 136 dd_149_147_145_141_136 || (search 4 138 dd_149_147_145_141_138 || (search 4 140 dd_149_147_145_141_140 || (false))))))))))))))))) = false
   rw [reject_149_147_145_141_123, reject_149_147_145_141_124, reject_149_147_145_141_125, reject_149_147_145_141_126, reject_149_147_145_141_127, reject_149_147_145_141_128, reject_149_147_145_141_129, reject_149_147_145_141_130, reject_149_147_145_141_131, reject_149_147_145_141_132, reject_149_147_145_141_133, reject_149_147_145_141_134, reject_149_147_145_141_135, reject_149_147_145_141_136, reject_149_147_145_141_138, reject_149_147_145_141_140]
   rfl
@@ -4388,124 +4388,124 @@ private def dd_149_147_145_142_123 : ℕ := extend dd_149_147_145_142 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_123 : search 4 123 dd_149_147_145_142_123 = false := by
+private def reject_149_147_145_142_123 : search 4 123 dd_149_147_145_142_123 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_124 : ℕ := extend dd_149_147_145_142 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_124 : search 4 124 dd_149_147_145_142_124 = false := by
+private def reject_149_147_145_142_124 : search 4 124 dd_149_147_145_142_124 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_125 : ℕ := extend dd_149_147_145_142 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_125 : search 4 125 dd_149_147_145_142_125 = false := by
+private def reject_149_147_145_142_125 : search 4 125 dd_149_147_145_142_125 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_126 : ℕ := extend dd_149_147_145_142 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_126 : search 4 126 dd_149_147_145_142_126 = false := by
+private def reject_149_147_145_142_126 : search 4 126 dd_149_147_145_142_126 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_127 : ℕ := extend dd_149_147_145_142 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_127 : search 4 127 dd_149_147_145_142_127 = false := by
+private def reject_149_147_145_142_127 : search 4 127 dd_149_147_145_142_127 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_128 : ℕ := extend dd_149_147_145_142 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_128 : search 4 128 dd_149_147_145_142_128 = false := by
+private def reject_149_147_145_142_128 : search 4 128 dd_149_147_145_142_128 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_129 : ℕ := extend dd_149_147_145_142 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_129 : search 4 129 dd_149_147_145_142_129 = false := by
+private def reject_149_147_145_142_129 : search 4 129 dd_149_147_145_142_129 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_130 : ℕ := extend dd_149_147_145_142 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_130 : search 4 130 dd_149_147_145_142_130 = false := by
+private def reject_149_147_145_142_130 : search 4 130 dd_149_147_145_142_130 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_131 : ℕ := extend dd_149_147_145_142 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_131 : search 4 131 dd_149_147_145_142_131 = false := by
+private def reject_149_147_145_142_131 : search 4 131 dd_149_147_145_142_131 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_132 : ℕ := extend dd_149_147_145_142 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_132 : search 4 132 dd_149_147_145_142_132 = false := by
+private def reject_149_147_145_142_132 : search 4 132 dd_149_147_145_142_132 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_133 : ℕ := extend dd_149_147_145_142 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_133 : search 4 133 dd_149_147_145_142_133 = false := by
+private def reject_149_147_145_142_133 : search 4 133 dd_149_147_145_142_133 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_134 : ℕ := extend dd_149_147_145_142 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_134 : search 4 134 dd_149_147_145_142_134 = false := by
+private def reject_149_147_145_142_134 : search 4 134 dd_149_147_145_142_134 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_135 : ℕ := extend dd_149_147_145_142 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_135 : search 4 135 dd_149_147_145_142_135 = false := by
+private def reject_149_147_145_142_135 : search 4 135 dd_149_147_145_142_135 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_136 : ℕ := extend dd_149_147_145_142 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_136 : search 4 136 dd_149_147_145_142_136 = false := by
+private def reject_149_147_145_142_136 : search 4 136 dd_149_147_145_142_136 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_137 : ℕ := extend dd_149_147_145_142 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_137 : search 4 137 dd_149_147_145_142_137 = false := by
+private def reject_149_147_145_142_137 : search 4 137 dd_149_147_145_142_137 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_139 : ℕ := extend dd_149_147_145_142 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_139 : search 4 139 dd_149_147_145_142_139 = false := by
+private def reject_149_147_145_142_139 : search 4 139 dd_149_147_145_142_139 = false := by
   decide +kernel
 
 private def dd_149_147_145_142_141 : ℕ := extend dd_149_147_145_142 141
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142_141 : search 4 141 dd_149_147_145_142_141 = false := by
+private def reject_149_147_145_142_141 : search 4 141 dd_149_147_145_142_141 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_142 : search 5 142 dd_149_147_145_142 = false := by
+private def reject_149_147_145_142 : search 5 142 dd_149_147_145_142 = false := by
   change (search 4 123 dd_149_147_145_142_123 || (search 4 124 dd_149_147_145_142_124 || (search 4 125 dd_149_147_145_142_125 || (search 4 126 dd_149_147_145_142_126 || (search 4 127 dd_149_147_145_142_127 || (search 4 128 dd_149_147_145_142_128 || (search 4 129 dd_149_147_145_142_129 || (search 4 130 dd_149_147_145_142_130 || (search 4 131 dd_149_147_145_142_131 || (search 4 132 dd_149_147_145_142_132 || (search 4 133 dd_149_147_145_142_133 || (search 4 134 dd_149_147_145_142_134 || (search 4 135 dd_149_147_145_142_135 || (search 4 136 dd_149_147_145_142_136 || (search 4 137 dd_149_147_145_142_137 || (search 4 139 dd_149_147_145_142_139 || (search 4 141 dd_149_147_145_142_141 || (false)))))))))))))))))) = false
   rw [reject_149_147_145_142_123, reject_149_147_145_142_124, reject_149_147_145_142_125, reject_149_147_145_142_126, reject_149_147_145_142_127, reject_149_147_145_142_128, reject_149_147_145_142_129, reject_149_147_145_142_130, reject_149_147_145_142_131, reject_149_147_145_142_132, reject_149_147_145_142_133, reject_149_147_145_142_134, reject_149_147_145_142_135, reject_149_147_145_142_136, reject_149_147_145_142_137, reject_149_147_145_142_139, reject_149_147_145_142_141]
   rfl
@@ -4516,138 +4516,138 @@ private def dd_149_147_145_144_123 : ℕ := extend dd_149_147_145_144 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_123 : search 4 123 dd_149_147_145_144_123 = false := by
+private def reject_149_147_145_144_123 : search 4 123 dd_149_147_145_144_123 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_124 : ℕ := extend dd_149_147_145_144 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_124 : search 4 124 dd_149_147_145_144_124 = false := by
+private def reject_149_147_145_144_124 : search 4 124 dd_149_147_145_144_124 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_125 : ℕ := extend dd_149_147_145_144 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_125 : search 4 125 dd_149_147_145_144_125 = false := by
+private def reject_149_147_145_144_125 : search 4 125 dd_149_147_145_144_125 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_126 : ℕ := extend dd_149_147_145_144 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_126 : search 4 126 dd_149_147_145_144_126 = false := by
+private def reject_149_147_145_144_126 : search 4 126 dd_149_147_145_144_126 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_127 : ℕ := extend dd_149_147_145_144 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_127 : search 4 127 dd_149_147_145_144_127 = false := by
+private def reject_149_147_145_144_127 : search 4 127 dd_149_147_145_144_127 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_128 : ℕ := extend dd_149_147_145_144 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_128 : search 4 128 dd_149_147_145_144_128 = false := by
+private def reject_149_147_145_144_128 : search 4 128 dd_149_147_145_144_128 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_129 : ℕ := extend dd_149_147_145_144 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_129 : search 4 129 dd_149_147_145_144_129 = false := by
+private def reject_149_147_145_144_129 : search 4 129 dd_149_147_145_144_129 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_130 : ℕ := extend dd_149_147_145_144 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_130 : search 4 130 dd_149_147_145_144_130 = false := by
+private def reject_149_147_145_144_130 : search 4 130 dd_149_147_145_144_130 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_131 : ℕ := extend dd_149_147_145_144 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_131 : search 4 131 dd_149_147_145_144_131 = false := by
+private def reject_149_147_145_144_131 : search 4 131 dd_149_147_145_144_131 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_132 : ℕ := extend dd_149_147_145_144 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_132 : search 4 132 dd_149_147_145_144_132 = false := by
+private def reject_149_147_145_144_132 : search 4 132 dd_149_147_145_144_132 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_133 : ℕ := extend dd_149_147_145_144 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_133 : search 4 133 dd_149_147_145_144_133 = false := by
+private def reject_149_147_145_144_133 : search 4 133 dd_149_147_145_144_133 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_134 : ℕ := extend dd_149_147_145_144 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_134 : search 4 134 dd_149_147_145_144_134 = false := by
+private def reject_149_147_145_144_134 : search 4 134 dd_149_147_145_144_134 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_135 : ℕ := extend dd_149_147_145_144 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_135 : search 4 135 dd_149_147_145_144_135 = false := by
+private def reject_149_147_145_144_135 : search 4 135 dd_149_147_145_144_135 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_136 : ℕ := extend dd_149_147_145_144 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_136 : search 4 136 dd_149_147_145_144_136 = false := by
+private def reject_149_147_145_144_136 : search 4 136 dd_149_147_145_144_136 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_137 : ℕ := extend dd_149_147_145_144 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_137 : search 4 137 dd_149_147_145_144_137 = false := by
+private def reject_149_147_145_144_137 : search 4 137 dd_149_147_145_144_137 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_138 : ℕ := extend dd_149_147_145_144 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_138 : search 4 138 dd_149_147_145_144_138 = false := by
+private def reject_149_147_145_144_138 : search 4 138 dd_149_147_145_144_138 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_139 : ℕ := extend dd_149_147_145_144 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_139 : search 4 139 dd_149_147_145_144_139 = false := by
+private def reject_149_147_145_144_139 : search 4 139 dd_149_147_145_144_139 = false := by
   decide +kernel
 
 private def dd_149_147_145_144_141 : ℕ := extend dd_149_147_145_144 141
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144_141 : search 4 141 dd_149_147_145_144_141 = false := by
+private def reject_149_147_145_144_141 : search 4 141 dd_149_147_145_144_141 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145_144 : search 5 144 dd_149_147_145_144 = false := by
+private def reject_149_147_145_144 : search 5 144 dd_149_147_145_144 = false := by
   change (search 4 123 dd_149_147_145_144_123 || (search 4 124 dd_149_147_145_144_124 || (search 4 125 dd_149_147_145_144_125 || (search 4 126 dd_149_147_145_144_126 || (search 4 127 dd_149_147_145_144_127 || (search 4 128 dd_149_147_145_144_128 || (search 4 129 dd_149_147_145_144_129 || (search 4 130 dd_149_147_145_144_130 || (search 4 131 dd_149_147_145_144_131 || (search 4 132 dd_149_147_145_144_132 || (search 4 133 dd_149_147_145_144_133 || (search 4 134 dd_149_147_145_144_134 || (search 4 135 dd_149_147_145_144_135 || (search 4 136 dd_149_147_145_144_136 || (search 4 137 dd_149_147_145_144_137 || (search 4 138 dd_149_147_145_144_138 || (search 4 139 dd_149_147_145_144_139 || (search 4 141 dd_149_147_145_144_141 || (false))))))))))))))))))) = false
   rw [reject_149_147_145_144_123, reject_149_147_145_144_124, reject_149_147_145_144_125, reject_149_147_145_144_126, reject_149_147_145_144_127, reject_149_147_145_144_128, reject_149_147_145_144_129, reject_149_147_145_144_130, reject_149_147_145_144_131, reject_149_147_145_144_132, reject_149_147_145_144_133, reject_149_147_145_144_134, reject_149_147_145_144_135, reject_149_147_145_144_136, reject_149_147_145_144_137, reject_149_147_145_144_138, reject_149_147_145_144_139, reject_149_147_145_144_141]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_145 : search 6 145 dd_149_147_145 = false := by
+private def reject_149_147_145 : search 6 145 dd_149_147_145 = false := by
   change (search 5 137 dd_149_147_145_137 || (search 5 138 dd_149_147_145_138 || (search 5 139 dd_149_147_145_139 || (search 5 140 dd_149_147_145_140 || (search 5 141 dd_149_147_145_141 || (search 5 142 dd_149_147_145_142 || (search 5 144 dd_149_147_145_144 || (false)))))))) = false
   rw [reject_149_147_145_137, reject_149_147_145_138, reject_149_147_145_139, reject_149_147_145_140, reject_149_147_145_141, reject_149_147_145_142, reject_149_147_145_144]
   rfl
@@ -4660,82 +4660,82 @@ private def dd_149_147_146_137_123 : ℕ := extend dd_149_147_146_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_123 : search 4 123 dd_149_147_146_137_123 = false := by
+private def reject_149_147_146_137_123 : search 4 123 dd_149_147_146_137_123 = false := by
   decide +kernel
 
 private def dd_149_147_146_137_124 : ℕ := extend dd_149_147_146_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_124 : search 4 124 dd_149_147_146_137_124 = false := by
+private def reject_149_147_146_137_124 : search 4 124 dd_149_147_146_137_124 = false := by
   decide +kernel
 
 private def dd_149_147_146_137_125 : ℕ := extend dd_149_147_146_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_125 : search 4 125 dd_149_147_146_137_125 = false := by
+private def reject_149_147_146_137_125 : search 4 125 dd_149_147_146_137_125 = false := by
   decide +kernel
 
 private def dd_149_147_146_137_126 : ℕ := extend dd_149_147_146_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_126 : search 4 126 dd_149_147_146_137_126 = false := by
+private def reject_149_147_146_137_126 : search 4 126 dd_149_147_146_137_126 = false := by
   decide +kernel
 
 private def dd_149_147_146_137_127 : ℕ := extend dd_149_147_146_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_127 : search 4 127 dd_149_147_146_137_127 = false := by
+private def reject_149_147_146_137_127 : search 4 127 dd_149_147_146_137_127 = false := by
   decide +kernel
 
 private def dd_149_147_146_137_128 : ℕ := extend dd_149_147_146_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_128 : search 4 128 dd_149_147_146_137_128 = false := by
+private def reject_149_147_146_137_128 : search 4 128 dd_149_147_146_137_128 = false := by
   decide +kernel
 
 private def dd_149_147_146_137_129 : ℕ := extend dd_149_147_146_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_129 : search 4 129 dd_149_147_146_137_129 = false := by
+private def reject_149_147_146_137_129 : search 4 129 dd_149_147_146_137_129 = false := by
   decide +kernel
 
 private def dd_149_147_146_137_130 : ℕ := extend dd_149_147_146_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_130 : search 4 130 dd_149_147_146_137_130 = false := by
+private def reject_149_147_146_137_130 : search 4 130 dd_149_147_146_137_130 = false := by
   decide +kernel
 
 private def dd_149_147_146_137_131 : ℕ := extend dd_149_147_146_137 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_131 : search 4 131 dd_149_147_146_137_131 = false := by
+private def reject_149_147_146_137_131 : search 4 131 dd_149_147_146_137_131 = false := by
   decide +kernel
 
 private def dd_149_147_146_137_132 : ℕ := extend dd_149_147_146_137 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_132 : search 4 132 dd_149_147_146_137_132 = false := by
+private def reject_149_147_146_137_132 : search 4 132 dd_149_147_146_137_132 = false := by
   decide +kernel
 
 private def dd_149_147_146_137_133 : ℕ := extend dd_149_147_146_137 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137_133 : search 4 133 dd_149_147_146_137_133 = false := by
+private def reject_149_147_146_137_133 : search 4 133 dd_149_147_146_137_133 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_137 : search 5 137 dd_149_147_146_137 = false := by
+private def reject_149_147_146_137 : search 5 137 dd_149_147_146_137 = false := by
   change (search 4 123 dd_149_147_146_137_123 || (search 4 124 dd_149_147_146_137_124 || (search 4 125 dd_149_147_146_137_125 || (search 4 126 dd_149_147_146_137_126 || (search 4 127 dd_149_147_146_137_127 || (search 4 128 dd_149_147_146_137_128 || (search 4 129 dd_149_147_146_137_129 || (search 4 130 dd_149_147_146_137_130 || (search 4 131 dd_149_147_146_137_131 || (search 4 132 dd_149_147_146_137_132 || (search 4 133 dd_149_147_146_137_133 || (false)))))))))))) = false
   rw [reject_149_147_146_137_123, reject_149_147_146_137_124, reject_149_147_146_137_125, reject_149_147_146_137_126, reject_149_147_146_137_127, reject_149_147_146_137_128, reject_149_147_146_137_129, reject_149_147_146_137_130, reject_149_147_146_137_131, reject_149_147_146_137_132, reject_149_147_146_137_133]
   rfl
@@ -4746,89 +4746,89 @@ private def dd_149_147_146_138_123 : ℕ := extend dd_149_147_146_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_123 : search 4 123 dd_149_147_146_138_123 = false := by
+private def reject_149_147_146_138_123 : search 4 123 dd_149_147_146_138_123 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_124 : ℕ := extend dd_149_147_146_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_124 : search 4 124 dd_149_147_146_138_124 = false := by
+private def reject_149_147_146_138_124 : search 4 124 dd_149_147_146_138_124 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_125 : ℕ := extend dd_149_147_146_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_125 : search 4 125 dd_149_147_146_138_125 = false := by
+private def reject_149_147_146_138_125 : search 4 125 dd_149_147_146_138_125 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_126 : ℕ := extend dd_149_147_146_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_126 : search 4 126 dd_149_147_146_138_126 = false := by
+private def reject_149_147_146_138_126 : search 4 126 dd_149_147_146_138_126 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_127 : ℕ := extend dd_149_147_146_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_127 : search 4 127 dd_149_147_146_138_127 = false := by
+private def reject_149_147_146_138_127 : search 4 127 dd_149_147_146_138_127 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_128 : ℕ := extend dd_149_147_146_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_128 : search 4 128 dd_149_147_146_138_128 = false := by
+private def reject_149_147_146_138_128 : search 4 128 dd_149_147_146_138_128 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_129 : ℕ := extend dd_149_147_146_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_129 : search 4 129 dd_149_147_146_138_129 = false := by
+private def reject_149_147_146_138_129 : search 4 129 dd_149_147_146_138_129 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_130 : ℕ := extend dd_149_147_146_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_130 : search 4 130 dd_149_147_146_138_130 = false := by
+private def reject_149_147_146_138_130 : search 4 130 dd_149_147_146_138_130 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_131 : ℕ := extend dd_149_147_146_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_131 : search 4 131 dd_149_147_146_138_131 = false := by
+private def reject_149_147_146_138_131 : search 4 131 dd_149_147_146_138_131 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_132 : ℕ := extend dd_149_147_146_138 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_132 : search 4 132 dd_149_147_146_138_132 = false := by
+private def reject_149_147_146_138_132 : search 4 132 dd_149_147_146_138_132 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_133 : ℕ := extend dd_149_147_146_138 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_133 : search 4 133 dd_149_147_146_138_133 = false := by
+private def reject_149_147_146_138_133 : search 4 133 dd_149_147_146_138_133 = false := by
   decide +kernel
 
 private def dd_149_147_146_138_134 : ℕ := extend dd_149_147_146_138 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138_134 : search 4 134 dd_149_147_146_138_134 = false := by
+private def reject_149_147_146_138_134 : search 4 134 dd_149_147_146_138_134 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_138 : search 5 138 dd_149_147_146_138 = false := by
+private def reject_149_147_146_138 : search 5 138 dd_149_147_146_138 = false := by
   change (search 4 123 dd_149_147_146_138_123 || (search 4 124 dd_149_147_146_138_124 || (search 4 125 dd_149_147_146_138_125 || (search 4 126 dd_149_147_146_138_126 || (search 4 127 dd_149_147_146_138_127 || (search 4 128 dd_149_147_146_138_128 || (search 4 129 dd_149_147_146_138_129 || (search 4 130 dd_149_147_146_138_130 || (search 4 131 dd_149_147_146_138_131 || (search 4 132 dd_149_147_146_138_132 || (search 4 133 dd_149_147_146_138_133 || (search 4 134 dd_149_147_146_138_134 || (false))))))))))))) = false
   rw [reject_149_147_146_138_123, reject_149_147_146_138_124, reject_149_147_146_138_125, reject_149_147_146_138_126, reject_149_147_146_138_127, reject_149_147_146_138_128, reject_149_147_146_138_129, reject_149_147_146_138_130, reject_149_147_146_138_131, reject_149_147_146_138_132, reject_149_147_146_138_133, reject_149_147_146_138_134]
   rfl
@@ -4839,96 +4839,96 @@ private def dd_149_147_146_139_123 : ℕ := extend dd_149_147_146_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_123 : search 4 123 dd_149_147_146_139_123 = false := by
+private def reject_149_147_146_139_123 : search 4 123 dd_149_147_146_139_123 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_124 : ℕ := extend dd_149_147_146_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_124 : search 4 124 dd_149_147_146_139_124 = false := by
+private def reject_149_147_146_139_124 : search 4 124 dd_149_147_146_139_124 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_125 : ℕ := extend dd_149_147_146_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_125 : search 4 125 dd_149_147_146_139_125 = false := by
+private def reject_149_147_146_139_125 : search 4 125 dd_149_147_146_139_125 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_126 : ℕ := extend dd_149_147_146_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_126 : search 4 126 dd_149_147_146_139_126 = false := by
+private def reject_149_147_146_139_126 : search 4 126 dd_149_147_146_139_126 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_127 : ℕ := extend dd_149_147_146_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_127 : search 4 127 dd_149_147_146_139_127 = false := by
+private def reject_149_147_146_139_127 : search 4 127 dd_149_147_146_139_127 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_128 : ℕ := extend dd_149_147_146_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_128 : search 4 128 dd_149_147_146_139_128 = false := by
+private def reject_149_147_146_139_128 : search 4 128 dd_149_147_146_139_128 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_129 : ℕ := extend dd_149_147_146_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_129 : search 4 129 dd_149_147_146_139_129 = false := by
+private def reject_149_147_146_139_129 : search 4 129 dd_149_147_146_139_129 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_130 : ℕ := extend dd_149_147_146_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_130 : search 4 130 dd_149_147_146_139_130 = false := by
+private def reject_149_147_146_139_130 : search 4 130 dd_149_147_146_139_130 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_131 : ℕ := extend dd_149_147_146_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_131 : search 4 131 dd_149_147_146_139_131 = false := by
+private def reject_149_147_146_139_131 : search 4 131 dd_149_147_146_139_131 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_132 : ℕ := extend dd_149_147_146_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_132 : search 4 132 dd_149_147_146_139_132 = false := by
+private def reject_149_147_146_139_132 : search 4 132 dd_149_147_146_139_132 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_133 : ℕ := extend dd_149_147_146_139 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_133 : search 4 133 dd_149_147_146_139_133 = false := by
+private def reject_149_147_146_139_133 : search 4 133 dd_149_147_146_139_133 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_134 : ℕ := extend dd_149_147_146_139 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_134 : search 4 134 dd_149_147_146_139_134 = false := by
+private def reject_149_147_146_139_134 : search 4 134 dd_149_147_146_139_134 = false := by
   decide +kernel
 
 private def dd_149_147_146_139_135 : ℕ := extend dd_149_147_146_139 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139_135 : search 4 135 dd_149_147_146_139_135 = false := by
+private def reject_149_147_146_139_135 : search 4 135 dd_149_147_146_139_135 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_139 : search 5 139 dd_149_147_146_139 = false := by
+private def reject_149_147_146_139 : search 5 139 dd_149_147_146_139 = false := by
   change (search 4 123 dd_149_147_146_139_123 || (search 4 124 dd_149_147_146_139_124 || (search 4 125 dd_149_147_146_139_125 || (search 4 126 dd_149_147_146_139_126 || (search 4 127 dd_149_147_146_139_127 || (search 4 128 dd_149_147_146_139_128 || (search 4 129 dd_149_147_146_139_129 || (search 4 130 dd_149_147_146_139_130 || (search 4 131 dd_149_147_146_139_131 || (search 4 132 dd_149_147_146_139_132 || (search 4 133 dd_149_147_146_139_133 || (search 4 134 dd_149_147_146_139_134 || (search 4 135 dd_149_147_146_139_135 || (false)))))))))))))) = false
   rw [reject_149_147_146_139_123, reject_149_147_146_139_124, reject_149_147_146_139_125, reject_149_147_146_139_126, reject_149_147_146_139_127, reject_149_147_146_139_128, reject_149_147_146_139_129, reject_149_147_146_139_130, reject_149_147_146_139_131, reject_149_147_146_139_132, reject_149_147_146_139_133, reject_149_147_146_139_134, reject_149_147_146_139_135]
   rfl
@@ -4939,103 +4939,103 @@ private def dd_149_147_146_140_123 : ℕ := extend dd_149_147_146_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_123 : search 4 123 dd_149_147_146_140_123 = false := by
+private def reject_149_147_146_140_123 : search 4 123 dd_149_147_146_140_123 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_124 : ℕ := extend dd_149_147_146_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_124 : search 4 124 dd_149_147_146_140_124 = false := by
+private def reject_149_147_146_140_124 : search 4 124 dd_149_147_146_140_124 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_125 : ℕ := extend dd_149_147_146_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_125 : search 4 125 dd_149_147_146_140_125 = false := by
+private def reject_149_147_146_140_125 : search 4 125 dd_149_147_146_140_125 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_126 : ℕ := extend dd_149_147_146_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_126 : search 4 126 dd_149_147_146_140_126 = false := by
+private def reject_149_147_146_140_126 : search 4 126 dd_149_147_146_140_126 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_127 : ℕ := extend dd_149_147_146_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_127 : search 4 127 dd_149_147_146_140_127 = false := by
+private def reject_149_147_146_140_127 : search 4 127 dd_149_147_146_140_127 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_128 : ℕ := extend dd_149_147_146_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_128 : search 4 128 dd_149_147_146_140_128 = false := by
+private def reject_149_147_146_140_128 : search 4 128 dd_149_147_146_140_128 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_129 : ℕ := extend dd_149_147_146_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_129 : search 4 129 dd_149_147_146_140_129 = false := by
+private def reject_149_147_146_140_129 : search 4 129 dd_149_147_146_140_129 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_130 : ℕ := extend dd_149_147_146_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_130 : search 4 130 dd_149_147_146_140_130 = false := by
+private def reject_149_147_146_140_130 : search 4 130 dd_149_147_146_140_130 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_131 : ℕ := extend dd_149_147_146_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_131 : search 4 131 dd_149_147_146_140_131 = false := by
+private def reject_149_147_146_140_131 : search 4 131 dd_149_147_146_140_131 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_132 : ℕ := extend dd_149_147_146_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_132 : search 4 132 dd_149_147_146_140_132 = false := by
+private def reject_149_147_146_140_132 : search 4 132 dd_149_147_146_140_132 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_133 : ℕ := extend dd_149_147_146_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_133 : search 4 133 dd_149_147_146_140_133 = false := by
+private def reject_149_147_146_140_133 : search 4 133 dd_149_147_146_140_133 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_134 : ℕ := extend dd_149_147_146_140 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_134 : search 4 134 dd_149_147_146_140_134 = false := by
+private def reject_149_147_146_140_134 : search 4 134 dd_149_147_146_140_134 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_135 : ℕ := extend dd_149_147_146_140 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_135 : search 4 135 dd_149_147_146_140_135 = false := by
+private def reject_149_147_146_140_135 : search 4 135 dd_149_147_146_140_135 = false := by
   decide +kernel
 
 private def dd_149_147_146_140_136 : ℕ := extend dd_149_147_146_140 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140_136 : search 4 136 dd_149_147_146_140_136 = false := by
+private def reject_149_147_146_140_136 : search 4 136 dd_149_147_146_140_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_140 : search 5 140 dd_149_147_146_140 = false := by
+private def reject_149_147_146_140 : search 5 140 dd_149_147_146_140 = false := by
   change (search 4 123 dd_149_147_146_140_123 || (search 4 124 dd_149_147_146_140_124 || (search 4 125 dd_149_147_146_140_125 || (search 4 126 dd_149_147_146_140_126 || (search 4 127 dd_149_147_146_140_127 || (search 4 128 dd_149_147_146_140_128 || (search 4 129 dd_149_147_146_140_129 || (search 4 130 dd_149_147_146_140_130 || (search 4 131 dd_149_147_146_140_131 || (search 4 132 dd_149_147_146_140_132 || (search 4 133 dd_149_147_146_140_133 || (search 4 134 dd_149_147_146_140_134 || (search 4 135 dd_149_147_146_140_135 || (search 4 136 dd_149_147_146_140_136 || (false))))))))))))))) = false
   rw [reject_149_147_146_140_123, reject_149_147_146_140_124, reject_149_147_146_140_125, reject_149_147_146_140_126, reject_149_147_146_140_127, reject_149_147_146_140_128, reject_149_147_146_140_129, reject_149_147_146_140_130, reject_149_147_146_140_131, reject_149_147_146_140_132, reject_149_147_146_140_133, reject_149_147_146_140_134, reject_149_147_146_140_135, reject_149_147_146_140_136]
   rfl
@@ -5046,110 +5046,110 @@ private def dd_149_147_146_141_123 : ℕ := extend dd_149_147_146_141 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_123 : search 4 123 dd_149_147_146_141_123 = false := by
+private def reject_149_147_146_141_123 : search 4 123 dd_149_147_146_141_123 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_124 : ℕ := extend dd_149_147_146_141 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_124 : search 4 124 dd_149_147_146_141_124 = false := by
+private def reject_149_147_146_141_124 : search 4 124 dd_149_147_146_141_124 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_125 : ℕ := extend dd_149_147_146_141 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_125 : search 4 125 dd_149_147_146_141_125 = false := by
+private def reject_149_147_146_141_125 : search 4 125 dd_149_147_146_141_125 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_126 : ℕ := extend dd_149_147_146_141 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_126 : search 4 126 dd_149_147_146_141_126 = false := by
+private def reject_149_147_146_141_126 : search 4 126 dd_149_147_146_141_126 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_127 : ℕ := extend dd_149_147_146_141 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_127 : search 4 127 dd_149_147_146_141_127 = false := by
+private def reject_149_147_146_141_127 : search 4 127 dd_149_147_146_141_127 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_128 : ℕ := extend dd_149_147_146_141 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_128 : search 4 128 dd_149_147_146_141_128 = false := by
+private def reject_149_147_146_141_128 : search 4 128 dd_149_147_146_141_128 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_129 : ℕ := extend dd_149_147_146_141 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_129 : search 4 129 dd_149_147_146_141_129 = false := by
+private def reject_149_147_146_141_129 : search 4 129 dd_149_147_146_141_129 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_130 : ℕ := extend dd_149_147_146_141 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_130 : search 4 130 dd_149_147_146_141_130 = false := by
+private def reject_149_147_146_141_130 : search 4 130 dd_149_147_146_141_130 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_131 : ℕ := extend dd_149_147_146_141 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_131 : search 4 131 dd_149_147_146_141_131 = false := by
+private def reject_149_147_146_141_131 : search 4 131 dd_149_147_146_141_131 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_132 : ℕ := extend dd_149_147_146_141 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_132 : search 4 132 dd_149_147_146_141_132 = false := by
+private def reject_149_147_146_141_132 : search 4 132 dd_149_147_146_141_132 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_133 : ℕ := extend dd_149_147_146_141 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_133 : search 4 133 dd_149_147_146_141_133 = false := by
+private def reject_149_147_146_141_133 : search 4 133 dd_149_147_146_141_133 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_134 : ℕ := extend dd_149_147_146_141 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_134 : search 4 134 dd_149_147_146_141_134 = false := by
+private def reject_149_147_146_141_134 : search 4 134 dd_149_147_146_141_134 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_135 : ℕ := extend dd_149_147_146_141 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_135 : search 4 135 dd_149_147_146_141_135 = false := by
+private def reject_149_147_146_141_135 : search 4 135 dd_149_147_146_141_135 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_136 : ℕ := extend dd_149_147_146_141 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_136 : search 4 136 dd_149_147_146_141_136 = false := by
+private def reject_149_147_146_141_136 : search 4 136 dd_149_147_146_141_136 = false := by
   decide +kernel
 
 private def dd_149_147_146_141_137 : ℕ := extend dd_149_147_146_141 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141_137 : search 4 137 dd_149_147_146_141_137 = false := by
+private def reject_149_147_146_141_137 : search 4 137 dd_149_147_146_141_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_141 : search 5 141 dd_149_147_146_141 = false := by
+private def reject_149_147_146_141 : search 5 141 dd_149_147_146_141 = false := by
   change (search 4 123 dd_149_147_146_141_123 || (search 4 124 dd_149_147_146_141_124 || (search 4 125 dd_149_147_146_141_125 || (search 4 126 dd_149_147_146_141_126 || (search 4 127 dd_149_147_146_141_127 || (search 4 128 dd_149_147_146_141_128 || (search 4 129 dd_149_147_146_141_129 || (search 4 130 dd_149_147_146_141_130 || (search 4 131 dd_149_147_146_141_131 || (search 4 132 dd_149_147_146_141_132 || (search 4 133 dd_149_147_146_141_133 || (search 4 134 dd_149_147_146_141_134 || (search 4 135 dd_149_147_146_141_135 || (search 4 136 dd_149_147_146_141_136 || (search 4 137 dd_149_147_146_141_137 || (false)))))))))))))))) = false
   rw [reject_149_147_146_141_123, reject_149_147_146_141_124, reject_149_147_146_141_125, reject_149_147_146_141_126, reject_149_147_146_141_127, reject_149_147_146_141_128, reject_149_147_146_141_129, reject_149_147_146_141_130, reject_149_147_146_141_131, reject_149_147_146_141_132, reject_149_147_146_141_133, reject_149_147_146_141_134, reject_149_147_146_141_135, reject_149_147_146_141_136, reject_149_147_146_141_137]
   rfl
@@ -5160,117 +5160,117 @@ private def dd_149_147_146_142_123 : ℕ := extend dd_149_147_146_142 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_123 : search 4 123 dd_149_147_146_142_123 = false := by
+private def reject_149_147_146_142_123 : search 4 123 dd_149_147_146_142_123 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_124 : ℕ := extend dd_149_147_146_142 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_124 : search 4 124 dd_149_147_146_142_124 = false := by
+private def reject_149_147_146_142_124 : search 4 124 dd_149_147_146_142_124 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_125 : ℕ := extend dd_149_147_146_142 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_125 : search 4 125 dd_149_147_146_142_125 = false := by
+private def reject_149_147_146_142_125 : search 4 125 dd_149_147_146_142_125 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_126 : ℕ := extend dd_149_147_146_142 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_126 : search 4 126 dd_149_147_146_142_126 = false := by
+private def reject_149_147_146_142_126 : search 4 126 dd_149_147_146_142_126 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_127 : ℕ := extend dd_149_147_146_142 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_127 : search 4 127 dd_149_147_146_142_127 = false := by
+private def reject_149_147_146_142_127 : search 4 127 dd_149_147_146_142_127 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_128 : ℕ := extend dd_149_147_146_142 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_128 : search 4 128 dd_149_147_146_142_128 = false := by
+private def reject_149_147_146_142_128 : search 4 128 dd_149_147_146_142_128 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_129 : ℕ := extend dd_149_147_146_142 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_129 : search 4 129 dd_149_147_146_142_129 = false := by
+private def reject_149_147_146_142_129 : search 4 129 dd_149_147_146_142_129 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_130 : ℕ := extend dd_149_147_146_142 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_130 : search 4 130 dd_149_147_146_142_130 = false := by
+private def reject_149_147_146_142_130 : search 4 130 dd_149_147_146_142_130 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_131 : ℕ := extend dd_149_147_146_142 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_131 : search 4 131 dd_149_147_146_142_131 = false := by
+private def reject_149_147_146_142_131 : search 4 131 dd_149_147_146_142_131 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_132 : ℕ := extend dd_149_147_146_142 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_132 : search 4 132 dd_149_147_146_142_132 = false := by
+private def reject_149_147_146_142_132 : search 4 132 dd_149_147_146_142_132 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_133 : ℕ := extend dd_149_147_146_142 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_133 : search 4 133 dd_149_147_146_142_133 = false := by
+private def reject_149_147_146_142_133 : search 4 133 dd_149_147_146_142_133 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_134 : ℕ := extend dd_149_147_146_142 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_134 : search 4 134 dd_149_147_146_142_134 = false := by
+private def reject_149_147_146_142_134 : search 4 134 dd_149_147_146_142_134 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_135 : ℕ := extend dd_149_147_146_142 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_135 : search 4 135 dd_149_147_146_142_135 = false := by
+private def reject_149_147_146_142_135 : search 4 135 dd_149_147_146_142_135 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_136 : ℕ := extend dd_149_147_146_142 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_136 : search 4 136 dd_149_147_146_142_136 = false := by
+private def reject_149_147_146_142_136 : search 4 136 dd_149_147_146_142_136 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_137 : ℕ := extend dd_149_147_146_142 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_137 : search 4 137 dd_149_147_146_142_137 = false := by
+private def reject_149_147_146_142_137 : search 4 137 dd_149_147_146_142_137 = false := by
   decide +kernel
 
 private def dd_149_147_146_142_138 : ℕ := extend dd_149_147_146_142 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142_138 : search 4 138 dd_149_147_146_142_138 = false := by
+private def reject_149_147_146_142_138 : search 4 138 dd_149_147_146_142_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_142 : search 5 142 dd_149_147_146_142 = false := by
+private def reject_149_147_146_142 : search 5 142 dd_149_147_146_142 = false := by
   change (search 4 123 dd_149_147_146_142_123 || (search 4 124 dd_149_147_146_142_124 || (search 4 125 dd_149_147_146_142_125 || (search 4 126 dd_149_147_146_142_126 || (search 4 127 dd_149_147_146_142_127 || (search 4 128 dd_149_147_146_142_128 || (search 4 129 dd_149_147_146_142_129 || (search 4 130 dd_149_147_146_142_130 || (search 4 131 dd_149_147_146_142_131 || (search 4 132 dd_149_147_146_142_132 || (search 4 133 dd_149_147_146_142_133 || (search 4 134 dd_149_147_146_142_134 || (search 4 135 dd_149_147_146_142_135 || (search 4 136 dd_149_147_146_142_136 || (search 4 137 dd_149_147_146_142_137 || (search 4 138 dd_149_147_146_142_138 || (false))))))))))))))))) = false
   rw [reject_149_147_146_142_123, reject_149_147_146_142_124, reject_149_147_146_142_125, reject_149_147_146_142_126, reject_149_147_146_142_127, reject_149_147_146_142_128, reject_149_147_146_142_129, reject_149_147_146_142_130, reject_149_147_146_142_131, reject_149_147_146_142_132, reject_149_147_146_142_133, reject_149_147_146_142_134, reject_149_147_146_142_135, reject_149_147_146_142_136, reject_149_147_146_142_137, reject_149_147_146_142_138]
   rfl
@@ -5281,124 +5281,124 @@ private def dd_149_147_146_143_123 : ℕ := extend dd_149_147_146_143 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_123 : search 4 123 dd_149_147_146_143_123 = false := by
+private def reject_149_147_146_143_123 : search 4 123 dd_149_147_146_143_123 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_124 : ℕ := extend dd_149_147_146_143 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_124 : search 4 124 dd_149_147_146_143_124 = false := by
+private def reject_149_147_146_143_124 : search 4 124 dd_149_147_146_143_124 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_125 : ℕ := extend dd_149_147_146_143 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_125 : search 4 125 dd_149_147_146_143_125 = false := by
+private def reject_149_147_146_143_125 : search 4 125 dd_149_147_146_143_125 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_126 : ℕ := extend dd_149_147_146_143 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_126 : search 4 126 dd_149_147_146_143_126 = false := by
+private def reject_149_147_146_143_126 : search 4 126 dd_149_147_146_143_126 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_127 : ℕ := extend dd_149_147_146_143 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_127 : search 4 127 dd_149_147_146_143_127 = false := by
+private def reject_149_147_146_143_127 : search 4 127 dd_149_147_146_143_127 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_128 : ℕ := extend dd_149_147_146_143 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_128 : search 4 128 dd_149_147_146_143_128 = false := by
+private def reject_149_147_146_143_128 : search 4 128 dd_149_147_146_143_128 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_129 : ℕ := extend dd_149_147_146_143 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_129 : search 4 129 dd_149_147_146_143_129 = false := by
+private def reject_149_147_146_143_129 : search 4 129 dd_149_147_146_143_129 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_130 : ℕ := extend dd_149_147_146_143 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_130 : search 4 130 dd_149_147_146_143_130 = false := by
+private def reject_149_147_146_143_130 : search 4 130 dd_149_147_146_143_130 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_131 : ℕ := extend dd_149_147_146_143 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_131 : search 4 131 dd_149_147_146_143_131 = false := by
+private def reject_149_147_146_143_131 : search 4 131 dd_149_147_146_143_131 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_132 : ℕ := extend dd_149_147_146_143 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_132 : search 4 132 dd_149_147_146_143_132 = false := by
+private def reject_149_147_146_143_132 : search 4 132 dd_149_147_146_143_132 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_133 : ℕ := extend dd_149_147_146_143 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_133 : search 4 133 dd_149_147_146_143_133 = false := by
+private def reject_149_147_146_143_133 : search 4 133 dd_149_147_146_143_133 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_134 : ℕ := extend dd_149_147_146_143 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_134 : search 4 134 dd_149_147_146_143_134 = false := by
+private def reject_149_147_146_143_134 : search 4 134 dd_149_147_146_143_134 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_135 : ℕ := extend dd_149_147_146_143 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_135 : search 4 135 dd_149_147_146_143_135 = false := by
+private def reject_149_147_146_143_135 : search 4 135 dd_149_147_146_143_135 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_136 : ℕ := extend dd_149_147_146_143 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_136 : search 4 136 dd_149_147_146_143_136 = false := by
+private def reject_149_147_146_143_136 : search 4 136 dd_149_147_146_143_136 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_137 : ℕ := extend dd_149_147_146_143 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_137 : search 4 137 dd_149_147_146_143_137 = false := by
+private def reject_149_147_146_143_137 : search 4 137 dd_149_147_146_143_137 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_138 : ℕ := extend dd_149_147_146_143 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_138 : search 4 138 dd_149_147_146_143_138 = false := by
+private def reject_149_147_146_143_138 : search 4 138 dd_149_147_146_143_138 = false := by
   decide +kernel
 
 private def dd_149_147_146_143_139 : ℕ := extend dd_149_147_146_143 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143_139 : search 4 139 dd_149_147_146_143_139 = false := by
+private def reject_149_147_146_143_139 : search 4 139 dd_149_147_146_143_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_143 : search 5 143 dd_149_147_146_143 = false := by
+private def reject_149_147_146_143 : search 5 143 dd_149_147_146_143 = false := by
   change (search 4 123 dd_149_147_146_143_123 || (search 4 124 dd_149_147_146_143_124 || (search 4 125 dd_149_147_146_143_125 || (search 4 126 dd_149_147_146_143_126 || (search 4 127 dd_149_147_146_143_127 || (search 4 128 dd_149_147_146_143_128 || (search 4 129 dd_149_147_146_143_129 || (search 4 130 dd_149_147_146_143_130 || (search 4 131 dd_149_147_146_143_131 || (search 4 132 dd_149_147_146_143_132 || (search 4 133 dd_149_147_146_143_133 || (search 4 134 dd_149_147_146_143_134 || (search 4 135 dd_149_147_146_143_135 || (search 4 136 dd_149_147_146_143_136 || (search 4 137 dd_149_147_146_143_137 || (search 4 138 dd_149_147_146_143_138 || (search 4 139 dd_149_147_146_143_139 || (false)))))))))))))))))) = false
   rw [reject_149_147_146_143_123, reject_149_147_146_143_124, reject_149_147_146_143_125, reject_149_147_146_143_126, reject_149_147_146_143_127, reject_149_147_146_143_128, reject_149_147_146_143_129, reject_149_147_146_143_130, reject_149_147_146_143_131, reject_149_147_146_143_132, reject_149_147_146_143_133, reject_149_147_146_143_134, reject_149_147_146_143_135, reject_149_147_146_143_136, reject_149_147_146_143_137, reject_149_147_146_143_138, reject_149_147_146_143_139]
   rfl
@@ -5409,152 +5409,152 @@ private def dd_149_147_146_145_123 : ℕ := extend dd_149_147_146_145 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_123 : search 4 123 dd_149_147_146_145_123 = false := by
+private def reject_149_147_146_145_123 : search 4 123 dd_149_147_146_145_123 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_124 : ℕ := extend dd_149_147_146_145 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_124 : search 4 124 dd_149_147_146_145_124 = false := by
+private def reject_149_147_146_145_124 : search 4 124 dd_149_147_146_145_124 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_125 : ℕ := extend dd_149_147_146_145 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_125 : search 4 125 dd_149_147_146_145_125 = false := by
+private def reject_149_147_146_145_125 : search 4 125 dd_149_147_146_145_125 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_126 : ℕ := extend dd_149_147_146_145 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_126 : search 4 126 dd_149_147_146_145_126 = false := by
+private def reject_149_147_146_145_126 : search 4 126 dd_149_147_146_145_126 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_127 : ℕ := extend dd_149_147_146_145 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_127 : search 4 127 dd_149_147_146_145_127 = false := by
+private def reject_149_147_146_145_127 : search 4 127 dd_149_147_146_145_127 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_128 : ℕ := extend dd_149_147_146_145 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_128 : search 4 128 dd_149_147_146_145_128 = false := by
+private def reject_149_147_146_145_128 : search 4 128 dd_149_147_146_145_128 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_129 : ℕ := extend dd_149_147_146_145 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_129 : search 4 129 dd_149_147_146_145_129 = false := by
+private def reject_149_147_146_145_129 : search 4 129 dd_149_147_146_145_129 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_130 : ℕ := extend dd_149_147_146_145 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_130 : search 4 130 dd_149_147_146_145_130 = false := by
+private def reject_149_147_146_145_130 : search 4 130 dd_149_147_146_145_130 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_131 : ℕ := extend dd_149_147_146_145 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_131 : search 4 131 dd_149_147_146_145_131 = false := by
+private def reject_149_147_146_145_131 : search 4 131 dd_149_147_146_145_131 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_132 : ℕ := extend dd_149_147_146_145 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_132 : search 4 132 dd_149_147_146_145_132 = false := by
+private def reject_149_147_146_145_132 : search 4 132 dd_149_147_146_145_132 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_133 : ℕ := extend dd_149_147_146_145 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_133 : search 4 133 dd_149_147_146_145_133 = false := by
+private def reject_149_147_146_145_133 : search 4 133 dd_149_147_146_145_133 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_134 : ℕ := extend dd_149_147_146_145 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_134 : search 4 134 dd_149_147_146_145_134 = false := by
+private def reject_149_147_146_145_134 : search 4 134 dd_149_147_146_145_134 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_135 : ℕ := extend dd_149_147_146_145 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_135 : search 4 135 dd_149_147_146_145_135 = false := by
+private def reject_149_147_146_145_135 : search 4 135 dd_149_147_146_145_135 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_136 : ℕ := extend dd_149_147_146_145 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_136 : search 4 136 dd_149_147_146_145_136 = false := by
+private def reject_149_147_146_145_136 : search 4 136 dd_149_147_146_145_136 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_137 : ℕ := extend dd_149_147_146_145 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_137 : search 4 137 dd_149_147_146_145_137 = false := by
+private def reject_149_147_146_145_137 : search 4 137 dd_149_147_146_145_137 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_138 : ℕ := extend dd_149_147_146_145 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_138 : search 4 138 dd_149_147_146_145_138 = false := by
+private def reject_149_147_146_145_138 : search 4 138 dd_149_147_146_145_138 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_139 : ℕ := extend dd_149_147_146_145 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_139 : search 4 139 dd_149_147_146_145_139 = false := by
+private def reject_149_147_146_145_139 : search 4 139 dd_149_147_146_145_139 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_140 : ℕ := extend dd_149_147_146_145 140
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_140 : search 4 140 dd_149_147_146_145_140 = false := by
+private def reject_149_147_146_145_140 : search 4 140 dd_149_147_146_145_140 = false := by
   decide +kernel
 
 private def dd_149_147_146_145_141 : ℕ := extend dd_149_147_146_145 141
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145_141 : search 4 141 dd_149_147_146_145_141 = false := by
+private def reject_149_147_146_145_141 : search 4 141 dd_149_147_146_145_141 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146_145 : search 5 145 dd_149_147_146_145 = false := by
+private def reject_149_147_146_145 : search 5 145 dd_149_147_146_145 = false := by
   change (search 4 123 dd_149_147_146_145_123 || (search 4 124 dd_149_147_146_145_124 || (search 4 125 dd_149_147_146_145_125 || (search 4 126 dd_149_147_146_145_126 || (search 4 127 dd_149_147_146_145_127 || (search 4 128 dd_149_147_146_145_128 || (search 4 129 dd_149_147_146_145_129 || (search 4 130 dd_149_147_146_145_130 || (search 4 131 dd_149_147_146_145_131 || (search 4 132 dd_149_147_146_145_132 || (search 4 133 dd_149_147_146_145_133 || (search 4 134 dd_149_147_146_145_134 || (search 4 135 dd_149_147_146_145_135 || (search 4 136 dd_149_147_146_145_136 || (search 4 137 dd_149_147_146_145_137 || (search 4 138 dd_149_147_146_145_138 || (search 4 139 dd_149_147_146_145_139 || (search 4 140 dd_149_147_146_145_140 || (search 4 141 dd_149_147_146_145_141 || (false)))))))))))))))))))) = false
   rw [reject_149_147_146_145_123, reject_149_147_146_145_124, reject_149_147_146_145_125, reject_149_147_146_145_126, reject_149_147_146_145_127, reject_149_147_146_145_128, reject_149_147_146_145_129, reject_149_147_146_145_130, reject_149_147_146_145_131, reject_149_147_146_145_132, reject_149_147_146_145_133, reject_149_147_146_145_134, reject_149_147_146_145_135, reject_149_147_146_145_136, reject_149_147_146_145_137, reject_149_147_146_145_138, reject_149_147_146_145_139, reject_149_147_146_145_140, reject_149_147_146_145_141]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147_146 : search 6 146 dd_149_147_146 = false := by
+private def reject_149_147_146 : search 6 146 dd_149_147_146 = false := by
   change (search 5 137 dd_149_147_146_137 || (search 5 138 dd_149_147_146_138 || (search 5 139 dd_149_147_146_139 || (search 5 140 dd_149_147_146_140 || (search 5 141 dd_149_147_146_141 || (search 5 142 dd_149_147_146_142 || (search 5 143 dd_149_147_146_143 || (search 5 145 dd_149_147_146_145 || (false))))))))) = false
   rw [reject_149_147_146_137, reject_149_147_146_138, reject_149_147_146_139, reject_149_147_146_140, reject_149_147_146_141, reject_149_147_146_142, reject_149_147_146_143, reject_149_147_146_145]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_147 : search 7 147 dd_149_147 = false := by
+private def reject_149_147 : search 7 147 dd_149_147 = false := by
   change (search 6 143 dd_149_147_143 || (search 6 144 dd_149_147_144 || (search 6 145 dd_149_147_145 || (search 6 146 dd_149_147_146 || (false))))) = false
   rw [reject_149_147_143, reject_149_147_144, reject_149_147_145, reject_149_147_146]
   rfl
@@ -5569,82 +5569,82 @@ private def dd_149_148_143_137_123 : ℕ := extend dd_149_148_143_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_123 : search 4 123 dd_149_148_143_137_123 = false := by
+private def reject_149_148_143_137_123 : search 4 123 dd_149_148_143_137_123 = false := by
   decide +kernel
 
 private def dd_149_148_143_137_124 : ℕ := extend dd_149_148_143_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_124 : search 4 124 dd_149_148_143_137_124 = false := by
+private def reject_149_148_143_137_124 : search 4 124 dd_149_148_143_137_124 = false := by
   decide +kernel
 
 private def dd_149_148_143_137_125 : ℕ := extend dd_149_148_143_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_125 : search 4 125 dd_149_148_143_137_125 = false := by
+private def reject_149_148_143_137_125 : search 4 125 dd_149_148_143_137_125 = false := by
   decide +kernel
 
 private def dd_149_148_143_137_126 : ℕ := extend dd_149_148_143_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_126 : search 4 126 dd_149_148_143_137_126 = false := by
+private def reject_149_148_143_137_126 : search 4 126 dd_149_148_143_137_126 = false := by
   decide +kernel
 
 private def dd_149_148_143_137_127 : ℕ := extend dd_149_148_143_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_127 : search 4 127 dd_149_148_143_137_127 = false := by
+private def reject_149_148_143_137_127 : search 4 127 dd_149_148_143_137_127 = false := by
   decide +kernel
 
 private def dd_149_148_143_137_128 : ℕ := extend dd_149_148_143_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_128 : search 4 128 dd_149_148_143_137_128 = false := by
+private def reject_149_148_143_137_128 : search 4 128 dd_149_148_143_137_128 = false := by
   decide +kernel
 
 private def dd_149_148_143_137_129 : ℕ := extend dd_149_148_143_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_129 : search 4 129 dd_149_148_143_137_129 = false := by
+private def reject_149_148_143_137_129 : search 4 129 dd_149_148_143_137_129 = false := by
   decide +kernel
 
 private def dd_149_148_143_137_130 : ℕ := extend dd_149_148_143_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_130 : search 4 130 dd_149_148_143_137_130 = false := by
+private def reject_149_148_143_137_130 : search 4 130 dd_149_148_143_137_130 = false := by
   decide +kernel
 
 private def dd_149_148_143_137_133 : ℕ := extend dd_149_148_143_137 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_133 : search 4 133 dd_149_148_143_137_133 = false := by
+private def reject_149_148_143_137_133 : search 4 133 dd_149_148_143_137_133 = false := by
   decide +kernel
 
 private def dd_149_148_143_137_134 : ℕ := extend dd_149_148_143_137 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_134 : search 4 134 dd_149_148_143_137_134 = false := by
+private def reject_149_148_143_137_134 : search 4 134 dd_149_148_143_137_134 = false := by
   decide +kernel
 
 private def dd_149_148_143_137_135 : ℕ := extend dd_149_148_143_137 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137_135 : search 4 135 dd_149_148_143_137_135 = false := by
+private def reject_149_148_143_137_135 : search 4 135 dd_149_148_143_137_135 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_137 : search 5 137 dd_149_148_143_137 = false := by
+private def reject_149_148_143_137 : search 5 137 dd_149_148_143_137 = false := by
   change (search 4 123 dd_149_148_143_137_123 || (search 4 124 dd_149_148_143_137_124 || (search 4 125 dd_149_148_143_137_125 || (search 4 126 dd_149_148_143_137_126 || (search 4 127 dd_149_148_143_137_127 || (search 4 128 dd_149_148_143_137_128 || (search 4 129 dd_149_148_143_137_129 || (search 4 130 dd_149_148_143_137_130 || (search 4 133 dd_149_148_143_137_133 || (search 4 134 dd_149_148_143_137_134 || (search 4 135 dd_149_148_143_137_135 || (false)))))))))))) = false
   rw [reject_149_148_143_137_123, reject_149_148_143_137_124, reject_149_148_143_137_125, reject_149_148_143_137_126, reject_149_148_143_137_127, reject_149_148_143_137_128, reject_149_148_143_137_129, reject_149_148_143_137_130, reject_149_148_143_137_133, reject_149_148_143_137_134, reject_149_148_143_137_135]
   rfl
@@ -5655,89 +5655,89 @@ private def dd_149_148_143_138_123 : ℕ := extend dd_149_148_143_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_123 : search 4 123 dd_149_148_143_138_123 = false := by
+private def reject_149_148_143_138_123 : search 4 123 dd_149_148_143_138_123 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_124 : ℕ := extend dd_149_148_143_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_124 : search 4 124 dd_149_148_143_138_124 = false := by
+private def reject_149_148_143_138_124 : search 4 124 dd_149_148_143_138_124 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_125 : ℕ := extend dd_149_148_143_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_125 : search 4 125 dd_149_148_143_138_125 = false := by
+private def reject_149_148_143_138_125 : search 4 125 dd_149_148_143_138_125 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_126 : ℕ := extend dd_149_148_143_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_126 : search 4 126 dd_149_148_143_138_126 = false := by
+private def reject_149_148_143_138_126 : search 4 126 dd_149_148_143_138_126 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_127 : ℕ := extend dd_149_148_143_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_127 : search 4 127 dd_149_148_143_138_127 = false := by
+private def reject_149_148_143_138_127 : search 4 127 dd_149_148_143_138_127 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_128 : ℕ := extend dd_149_148_143_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_128 : search 4 128 dd_149_148_143_138_128 = false := by
+private def reject_149_148_143_138_128 : search 4 128 dd_149_148_143_138_128 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_129 : ℕ := extend dd_149_148_143_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_129 : search 4 129 dd_149_148_143_138_129 = false := by
+private def reject_149_148_143_138_129 : search 4 129 dd_149_148_143_138_129 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_130 : ℕ := extend dd_149_148_143_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_130 : search 4 130 dd_149_148_143_138_130 = false := by
+private def reject_149_148_143_138_130 : search 4 130 dd_149_148_143_138_130 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_131 : ℕ := extend dd_149_148_143_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_131 : search 4 131 dd_149_148_143_138_131 = false := by
+private def reject_149_148_143_138_131 : search 4 131 dd_149_148_143_138_131 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_134 : ℕ := extend dd_149_148_143_138 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_134 : search 4 134 dd_149_148_143_138_134 = false := by
+private def reject_149_148_143_138_134 : search 4 134 dd_149_148_143_138_134 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_135 : ℕ := extend dd_149_148_143_138 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_135 : search 4 135 dd_149_148_143_138_135 = false := by
+private def reject_149_148_143_138_135 : search 4 135 dd_149_148_143_138_135 = false := by
   decide +kernel
 
 private def dd_149_148_143_138_136 : ℕ := extend dd_149_148_143_138 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138_136 : search 4 136 dd_149_148_143_138_136 = false := by
+private def reject_149_148_143_138_136 : search 4 136 dd_149_148_143_138_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_138 : search 5 138 dd_149_148_143_138 = false := by
+private def reject_149_148_143_138 : search 5 138 dd_149_148_143_138 = false := by
   change (search 4 123 dd_149_148_143_138_123 || (search 4 124 dd_149_148_143_138_124 || (search 4 125 dd_149_148_143_138_125 || (search 4 126 dd_149_148_143_138_126 || (search 4 127 dd_149_148_143_138_127 || (search 4 128 dd_149_148_143_138_128 || (search 4 129 dd_149_148_143_138_129 || (search 4 130 dd_149_148_143_138_130 || (search 4 131 dd_149_148_143_138_131 || (search 4 134 dd_149_148_143_138_134 || (search 4 135 dd_149_148_143_138_135 || (search 4 136 dd_149_148_143_138_136 || (false))))))))))))) = false
   rw [reject_149_148_143_138_123, reject_149_148_143_138_124, reject_149_148_143_138_125, reject_149_148_143_138_126, reject_149_148_143_138_127, reject_149_148_143_138_128, reject_149_148_143_138_129, reject_149_148_143_138_130, reject_149_148_143_138_131, reject_149_148_143_138_134, reject_149_148_143_138_135, reject_149_148_143_138_136]
   rfl
@@ -5748,96 +5748,96 @@ private def dd_149_148_143_139_123 : ℕ := extend dd_149_148_143_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_123 : search 4 123 dd_149_148_143_139_123 = false := by
+private def reject_149_148_143_139_123 : search 4 123 dd_149_148_143_139_123 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_124 : ℕ := extend dd_149_148_143_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_124 : search 4 124 dd_149_148_143_139_124 = false := by
+private def reject_149_148_143_139_124 : search 4 124 dd_149_148_143_139_124 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_125 : ℕ := extend dd_149_148_143_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_125 : search 4 125 dd_149_148_143_139_125 = false := by
+private def reject_149_148_143_139_125 : search 4 125 dd_149_148_143_139_125 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_126 : ℕ := extend dd_149_148_143_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_126 : search 4 126 dd_149_148_143_139_126 = false := by
+private def reject_149_148_143_139_126 : search 4 126 dd_149_148_143_139_126 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_127 : ℕ := extend dd_149_148_143_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_127 : search 4 127 dd_149_148_143_139_127 = false := by
+private def reject_149_148_143_139_127 : search 4 127 dd_149_148_143_139_127 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_128 : ℕ := extend dd_149_148_143_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_128 : search 4 128 dd_149_148_143_139_128 = false := by
+private def reject_149_148_143_139_128 : search 4 128 dd_149_148_143_139_128 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_129 : ℕ := extend dd_149_148_143_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_129 : search 4 129 dd_149_148_143_139_129 = false := by
+private def reject_149_148_143_139_129 : search 4 129 dd_149_148_143_139_129 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_130 : ℕ := extend dd_149_148_143_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_130 : search 4 130 dd_149_148_143_139_130 = false := by
+private def reject_149_148_143_139_130 : search 4 130 dd_149_148_143_139_130 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_131 : ℕ := extend dd_149_148_143_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_131 : search 4 131 dd_149_148_143_139_131 = false := by
+private def reject_149_148_143_139_131 : search 4 131 dd_149_148_143_139_131 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_132 : ℕ := extend dd_149_148_143_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_132 : search 4 132 dd_149_148_143_139_132 = false := by
+private def reject_149_148_143_139_132 : search 4 132 dd_149_148_143_139_132 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_135 : ℕ := extend dd_149_148_143_139 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_135 : search 4 135 dd_149_148_143_139_135 = false := by
+private def reject_149_148_143_139_135 : search 4 135 dd_149_148_143_139_135 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_136 : ℕ := extend dd_149_148_143_139 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_136 : search 4 136 dd_149_148_143_139_136 = false := by
+private def reject_149_148_143_139_136 : search 4 136 dd_149_148_143_139_136 = false := by
   decide +kernel
 
 private def dd_149_148_143_139_137 : ℕ := extend dd_149_148_143_139 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139_137 : search 4 137 dd_149_148_143_139_137 = false := by
+private def reject_149_148_143_139_137 : search 4 137 dd_149_148_143_139_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_139 : search 5 139 dd_149_148_143_139 = false := by
+private def reject_149_148_143_139 : search 5 139 dd_149_148_143_139 = false := by
   change (search 4 123 dd_149_148_143_139_123 || (search 4 124 dd_149_148_143_139_124 || (search 4 125 dd_149_148_143_139_125 || (search 4 126 dd_149_148_143_139_126 || (search 4 127 dd_149_148_143_139_127 || (search 4 128 dd_149_148_143_139_128 || (search 4 129 dd_149_148_143_139_129 || (search 4 130 dd_149_148_143_139_130 || (search 4 131 dd_149_148_143_139_131 || (search 4 132 dd_149_148_143_139_132 || (search 4 135 dd_149_148_143_139_135 || (search 4 136 dd_149_148_143_139_136 || (search 4 137 dd_149_148_143_139_137 || (false)))))))))))))) = false
   rw [reject_149_148_143_139_123, reject_149_148_143_139_124, reject_149_148_143_139_125, reject_149_148_143_139_126, reject_149_148_143_139_127, reject_149_148_143_139_128, reject_149_148_143_139_129, reject_149_148_143_139_130, reject_149_148_143_139_131, reject_149_148_143_139_132, reject_149_148_143_139_135, reject_149_148_143_139_136, reject_149_148_143_139_137]
   rfl
@@ -5848,103 +5848,103 @@ private def dd_149_148_143_140_123 : ℕ := extend dd_149_148_143_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_123 : search 4 123 dd_149_148_143_140_123 = false := by
+private def reject_149_148_143_140_123 : search 4 123 dd_149_148_143_140_123 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_124 : ℕ := extend dd_149_148_143_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_124 : search 4 124 dd_149_148_143_140_124 = false := by
+private def reject_149_148_143_140_124 : search 4 124 dd_149_148_143_140_124 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_125 : ℕ := extend dd_149_148_143_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_125 : search 4 125 dd_149_148_143_140_125 = false := by
+private def reject_149_148_143_140_125 : search 4 125 dd_149_148_143_140_125 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_126 : ℕ := extend dd_149_148_143_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_126 : search 4 126 dd_149_148_143_140_126 = false := by
+private def reject_149_148_143_140_126 : search 4 126 dd_149_148_143_140_126 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_127 : ℕ := extend dd_149_148_143_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_127 : search 4 127 dd_149_148_143_140_127 = false := by
+private def reject_149_148_143_140_127 : search 4 127 dd_149_148_143_140_127 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_128 : ℕ := extend dd_149_148_143_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_128 : search 4 128 dd_149_148_143_140_128 = false := by
+private def reject_149_148_143_140_128 : search 4 128 dd_149_148_143_140_128 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_129 : ℕ := extend dd_149_148_143_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_129 : search 4 129 dd_149_148_143_140_129 = false := by
+private def reject_149_148_143_140_129 : search 4 129 dd_149_148_143_140_129 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_130 : ℕ := extend dd_149_148_143_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_130 : search 4 130 dd_149_148_143_140_130 = false := by
+private def reject_149_148_143_140_130 : search 4 130 dd_149_148_143_140_130 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_131 : ℕ := extend dd_149_148_143_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_131 : search 4 131 dd_149_148_143_140_131 = false := by
+private def reject_149_148_143_140_131 : search 4 131 dd_149_148_143_140_131 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_132 : ℕ := extend dd_149_148_143_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_132 : search 4 132 dd_149_148_143_140_132 = false := by
+private def reject_149_148_143_140_132 : search 4 132 dd_149_148_143_140_132 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_133 : ℕ := extend dd_149_148_143_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_133 : search 4 133 dd_149_148_143_140_133 = false := by
+private def reject_149_148_143_140_133 : search 4 133 dd_149_148_143_140_133 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_136 : ℕ := extend dd_149_148_143_140 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_136 : search 4 136 dd_149_148_143_140_136 = false := by
+private def reject_149_148_143_140_136 : search 4 136 dd_149_148_143_140_136 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_137 : ℕ := extend dd_149_148_143_140 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_137 : search 4 137 dd_149_148_143_140_137 = false := by
+private def reject_149_148_143_140_137 : search 4 137 dd_149_148_143_140_137 = false := by
   decide +kernel
 
 private def dd_149_148_143_140_138 : ℕ := extend dd_149_148_143_140 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140_138 : search 4 138 dd_149_148_143_140_138 = false := by
+private def reject_149_148_143_140_138 : search 4 138 dd_149_148_143_140_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_140 : search 5 140 dd_149_148_143_140 = false := by
+private def reject_149_148_143_140 : search 5 140 dd_149_148_143_140 = false := by
   change (search 4 123 dd_149_148_143_140_123 || (search 4 124 dd_149_148_143_140_124 || (search 4 125 dd_149_148_143_140_125 || (search 4 126 dd_149_148_143_140_126 || (search 4 127 dd_149_148_143_140_127 || (search 4 128 dd_149_148_143_140_128 || (search 4 129 dd_149_148_143_140_129 || (search 4 130 dd_149_148_143_140_130 || (search 4 131 dd_149_148_143_140_131 || (search 4 132 dd_149_148_143_140_132 || (search 4 133 dd_149_148_143_140_133 || (search 4 136 dd_149_148_143_140_136 || (search 4 137 dd_149_148_143_140_137 || (search 4 138 dd_149_148_143_140_138 || (false))))))))))))))) = false
   rw [reject_149_148_143_140_123, reject_149_148_143_140_124, reject_149_148_143_140_125, reject_149_148_143_140_126, reject_149_148_143_140_127, reject_149_148_143_140_128, reject_149_148_143_140_129, reject_149_148_143_140_130, reject_149_148_143_140_131, reject_149_148_143_140_132, reject_149_148_143_140_133, reject_149_148_143_140_136, reject_149_148_143_140_137, reject_149_148_143_140_138]
   rfl
@@ -5955,117 +5955,117 @@ private def dd_149_148_143_141_123 : ℕ := extend dd_149_148_143_141 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_123 : search 4 123 dd_149_148_143_141_123 = false := by
+private def reject_149_148_143_141_123 : search 4 123 dd_149_148_143_141_123 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_124 : ℕ := extend dd_149_148_143_141 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_124 : search 4 124 dd_149_148_143_141_124 = false := by
+private def reject_149_148_143_141_124 : search 4 124 dd_149_148_143_141_124 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_125 : ℕ := extend dd_149_148_143_141 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_125 : search 4 125 dd_149_148_143_141_125 = false := by
+private def reject_149_148_143_141_125 : search 4 125 dd_149_148_143_141_125 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_126 : ℕ := extend dd_149_148_143_141 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_126 : search 4 126 dd_149_148_143_141_126 = false := by
+private def reject_149_148_143_141_126 : search 4 126 dd_149_148_143_141_126 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_127 : ℕ := extend dd_149_148_143_141 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_127 : search 4 127 dd_149_148_143_141_127 = false := by
+private def reject_149_148_143_141_127 : search 4 127 dd_149_148_143_141_127 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_128 : ℕ := extend dd_149_148_143_141 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_128 : search 4 128 dd_149_148_143_141_128 = false := by
+private def reject_149_148_143_141_128 : search 4 128 dd_149_148_143_141_128 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_129 : ℕ := extend dd_149_148_143_141 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_129 : search 4 129 dd_149_148_143_141_129 = false := by
+private def reject_149_148_143_141_129 : search 4 129 dd_149_148_143_141_129 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_130 : ℕ := extend dd_149_148_143_141 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_130 : search 4 130 dd_149_148_143_141_130 = false := by
+private def reject_149_148_143_141_130 : search 4 130 dd_149_148_143_141_130 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_131 : ℕ := extend dd_149_148_143_141 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_131 : search 4 131 dd_149_148_143_141_131 = false := by
+private def reject_149_148_143_141_131 : search 4 131 dd_149_148_143_141_131 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_132 : ℕ := extend dd_149_148_143_141 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_132 : search 4 132 dd_149_148_143_141_132 = false := by
+private def reject_149_148_143_141_132 : search 4 132 dd_149_148_143_141_132 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_133 : ℕ := extend dd_149_148_143_141 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_133 : search 4 133 dd_149_148_143_141_133 = false := by
+private def reject_149_148_143_141_133 : search 4 133 dd_149_148_143_141_133 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_134 : ℕ := extend dd_149_148_143_141 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_134 : search 4 134 dd_149_148_143_141_134 = false := by
+private def reject_149_148_143_141_134 : search 4 134 dd_149_148_143_141_134 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_137 : ℕ := extend dd_149_148_143_141 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_137 : search 4 137 dd_149_148_143_141_137 = false := by
+private def reject_149_148_143_141_137 : search 4 137 dd_149_148_143_141_137 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_138 : ℕ := extend dd_149_148_143_141 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_138 : search 4 138 dd_149_148_143_141_138 = false := by
+private def reject_149_148_143_141_138 : search 4 138 dd_149_148_143_141_138 = false := by
   decide +kernel
 
 private def dd_149_148_143_141_139 : ℕ := extend dd_149_148_143_141 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141_139 : search 4 139 dd_149_148_143_141_139 = false := by
+private def reject_149_148_143_141_139 : search 4 139 dd_149_148_143_141_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143_141 : search 5 141 dd_149_148_143_141 = false := by
+private def reject_149_148_143_141 : search 5 141 dd_149_148_143_141 = false := by
   change (search 4 123 dd_149_148_143_141_123 || (search 4 124 dd_149_148_143_141_124 || (search 4 125 dd_149_148_143_141_125 || (search 4 126 dd_149_148_143_141_126 || (search 4 127 dd_149_148_143_141_127 || (search 4 128 dd_149_148_143_141_128 || (search 4 129 dd_149_148_143_141_129 || (search 4 130 dd_149_148_143_141_130 || (search 4 131 dd_149_148_143_141_131 || (search 4 132 dd_149_148_143_141_132 || (search 4 133 dd_149_148_143_141_133 || (search 4 134 dd_149_148_143_141_134 || (search 4 137 dd_149_148_143_141_137 || (search 4 138 dd_149_148_143_141_138 || (search 4 139 dd_149_148_143_141_139 || (false)))))))))))))))) = false
   rw [reject_149_148_143_141_123, reject_149_148_143_141_124, reject_149_148_143_141_125, reject_149_148_143_141_126, reject_149_148_143_141_127, reject_149_148_143_141_128, reject_149_148_143_141_129, reject_149_148_143_141_130, reject_149_148_143_141_131, reject_149_148_143_141_132, reject_149_148_143_141_133, reject_149_148_143_141_134, reject_149_148_143_141_137, reject_149_148_143_141_138, reject_149_148_143_141_139]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_143 : search 6 143 dd_149_148_143 = false := by
+private def reject_149_148_143 : search 6 143 dd_149_148_143 = false := by
   change (search 5 137 dd_149_148_143_137 || (search 5 138 dd_149_148_143_138 || (search 5 139 dd_149_148_143_139 || (search 5 140 dd_149_148_143_140 || (search 5 141 dd_149_148_143_141 || (false)))))) = false
   rw [reject_149_148_143_137, reject_149_148_143_138, reject_149_148_143_139, reject_149_148_143_140, reject_149_148_143_141]
   rfl
@@ -6078,82 +6078,82 @@ private def dd_149_148_144_137_123 : ℕ := extend dd_149_148_144_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_123 : search 4 123 dd_149_148_144_137_123 = false := by
+private def reject_149_148_144_137_123 : search 4 123 dd_149_148_144_137_123 = false := by
   decide +kernel
 
 private def dd_149_148_144_137_124 : ℕ := extend dd_149_148_144_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_124 : search 4 124 dd_149_148_144_137_124 = false := by
+private def reject_149_148_144_137_124 : search 4 124 dd_149_148_144_137_124 = false := by
   decide +kernel
 
 private def dd_149_148_144_137_125 : ℕ := extend dd_149_148_144_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_125 : search 4 125 dd_149_148_144_137_125 = false := by
+private def reject_149_148_144_137_125 : search 4 125 dd_149_148_144_137_125 = false := by
   decide +kernel
 
 private def dd_149_148_144_137_126 : ℕ := extend dd_149_148_144_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_126 : search 4 126 dd_149_148_144_137_126 = false := by
+private def reject_149_148_144_137_126 : search 4 126 dd_149_148_144_137_126 = false := by
   decide +kernel
 
 private def dd_149_148_144_137_127 : ℕ := extend dd_149_148_144_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_127 : search 4 127 dd_149_148_144_137_127 = false := by
+private def reject_149_148_144_137_127 : search 4 127 dd_149_148_144_137_127 = false := by
   decide +kernel
 
 private def dd_149_148_144_137_128 : ℕ := extend dd_149_148_144_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_128 : search 4 128 dd_149_148_144_137_128 = false := by
+private def reject_149_148_144_137_128 : search 4 128 dd_149_148_144_137_128 = false := by
   decide +kernel
 
 private def dd_149_148_144_137_129 : ℕ := extend dd_149_148_144_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_129 : search 4 129 dd_149_148_144_137_129 = false := by
+private def reject_149_148_144_137_129 : search 4 129 dd_149_148_144_137_129 = false := by
   decide +kernel
 
 private def dd_149_148_144_137_130 : ℕ := extend dd_149_148_144_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_130 : search 4 130 dd_149_148_144_137_130 = false := by
+private def reject_149_148_144_137_130 : search 4 130 dd_149_148_144_137_130 = false := by
   decide +kernel
 
 private def dd_149_148_144_137_131 : ℕ := extend dd_149_148_144_137 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_131 : search 4 131 dd_149_148_144_137_131 = false := by
+private def reject_149_148_144_137_131 : search 4 131 dd_149_148_144_137_131 = false := by
   decide +kernel
 
 private def dd_149_148_144_137_134 : ℕ := extend dd_149_148_144_137 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_134 : search 4 134 dd_149_148_144_137_134 = false := by
+private def reject_149_148_144_137_134 : search 4 134 dd_149_148_144_137_134 = false := by
   decide +kernel
 
 private def dd_149_148_144_137_135 : ℕ := extend dd_149_148_144_137 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137_135 : search 4 135 dd_149_148_144_137_135 = false := by
+private def reject_149_148_144_137_135 : search 4 135 dd_149_148_144_137_135 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_137 : search 5 137 dd_149_148_144_137 = false := by
+private def reject_149_148_144_137 : search 5 137 dd_149_148_144_137 = false := by
   change (search 4 123 dd_149_148_144_137_123 || (search 4 124 dd_149_148_144_137_124 || (search 4 125 dd_149_148_144_137_125 || (search 4 126 dd_149_148_144_137_126 || (search 4 127 dd_149_148_144_137_127 || (search 4 128 dd_149_148_144_137_128 || (search 4 129 dd_149_148_144_137_129 || (search 4 130 dd_149_148_144_137_130 || (search 4 131 dd_149_148_144_137_131 || (search 4 134 dd_149_148_144_137_134 || (search 4 135 dd_149_148_144_137_135 || (false)))))))))))) = false
   rw [reject_149_148_144_137_123, reject_149_148_144_137_124, reject_149_148_144_137_125, reject_149_148_144_137_126, reject_149_148_144_137_127, reject_149_148_144_137_128, reject_149_148_144_137_129, reject_149_148_144_137_130, reject_149_148_144_137_131, reject_149_148_144_137_134, reject_149_148_144_137_135]
   rfl
@@ -6164,89 +6164,89 @@ private def dd_149_148_144_138_123 : ℕ := extend dd_149_148_144_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_123 : search 4 123 dd_149_148_144_138_123 = false := by
+private def reject_149_148_144_138_123 : search 4 123 dd_149_148_144_138_123 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_124 : ℕ := extend dd_149_148_144_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_124 : search 4 124 dd_149_148_144_138_124 = false := by
+private def reject_149_148_144_138_124 : search 4 124 dd_149_148_144_138_124 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_125 : ℕ := extend dd_149_148_144_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_125 : search 4 125 dd_149_148_144_138_125 = false := by
+private def reject_149_148_144_138_125 : search 4 125 dd_149_148_144_138_125 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_126 : ℕ := extend dd_149_148_144_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_126 : search 4 126 dd_149_148_144_138_126 = false := by
+private def reject_149_148_144_138_126 : search 4 126 dd_149_148_144_138_126 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_127 : ℕ := extend dd_149_148_144_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_127 : search 4 127 dd_149_148_144_138_127 = false := by
+private def reject_149_148_144_138_127 : search 4 127 dd_149_148_144_138_127 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_128 : ℕ := extend dd_149_148_144_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_128 : search 4 128 dd_149_148_144_138_128 = false := by
+private def reject_149_148_144_138_128 : search 4 128 dd_149_148_144_138_128 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_129 : ℕ := extend dd_149_148_144_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_129 : search 4 129 dd_149_148_144_138_129 = false := by
+private def reject_149_148_144_138_129 : search 4 129 dd_149_148_144_138_129 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_130 : ℕ := extend dd_149_148_144_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_130 : search 4 130 dd_149_148_144_138_130 = false := by
+private def reject_149_148_144_138_130 : search 4 130 dd_149_148_144_138_130 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_131 : ℕ := extend dd_149_148_144_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_131 : search 4 131 dd_149_148_144_138_131 = false := by
+private def reject_149_148_144_138_131 : search 4 131 dd_149_148_144_138_131 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_132 : ℕ := extend dd_149_148_144_138 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_132 : search 4 132 dd_149_148_144_138_132 = false := by
+private def reject_149_148_144_138_132 : search 4 132 dd_149_148_144_138_132 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_135 : ℕ := extend dd_149_148_144_138 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_135 : search 4 135 dd_149_148_144_138_135 = false := by
+private def reject_149_148_144_138_135 : search 4 135 dd_149_148_144_138_135 = false := by
   decide +kernel
 
 private def dd_149_148_144_138_136 : ℕ := extend dd_149_148_144_138 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138_136 : search 4 136 dd_149_148_144_138_136 = false := by
+private def reject_149_148_144_138_136 : search 4 136 dd_149_148_144_138_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_138 : search 5 138 dd_149_148_144_138 = false := by
+private def reject_149_148_144_138 : search 5 138 dd_149_148_144_138 = false := by
   change (search 4 123 dd_149_148_144_138_123 || (search 4 124 dd_149_148_144_138_124 || (search 4 125 dd_149_148_144_138_125 || (search 4 126 dd_149_148_144_138_126 || (search 4 127 dd_149_148_144_138_127 || (search 4 128 dd_149_148_144_138_128 || (search 4 129 dd_149_148_144_138_129 || (search 4 130 dd_149_148_144_138_130 || (search 4 131 dd_149_148_144_138_131 || (search 4 132 dd_149_148_144_138_132 || (search 4 135 dd_149_148_144_138_135 || (search 4 136 dd_149_148_144_138_136 || (false))))))))))))) = false
   rw [reject_149_148_144_138_123, reject_149_148_144_138_124, reject_149_148_144_138_125, reject_149_148_144_138_126, reject_149_148_144_138_127, reject_149_148_144_138_128, reject_149_148_144_138_129, reject_149_148_144_138_130, reject_149_148_144_138_131, reject_149_148_144_138_132, reject_149_148_144_138_135, reject_149_148_144_138_136]
   rfl
@@ -6257,96 +6257,96 @@ private def dd_149_148_144_139_123 : ℕ := extend dd_149_148_144_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_123 : search 4 123 dd_149_148_144_139_123 = false := by
+private def reject_149_148_144_139_123 : search 4 123 dd_149_148_144_139_123 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_124 : ℕ := extend dd_149_148_144_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_124 : search 4 124 dd_149_148_144_139_124 = false := by
+private def reject_149_148_144_139_124 : search 4 124 dd_149_148_144_139_124 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_125 : ℕ := extend dd_149_148_144_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_125 : search 4 125 dd_149_148_144_139_125 = false := by
+private def reject_149_148_144_139_125 : search 4 125 dd_149_148_144_139_125 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_126 : ℕ := extend dd_149_148_144_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_126 : search 4 126 dd_149_148_144_139_126 = false := by
+private def reject_149_148_144_139_126 : search 4 126 dd_149_148_144_139_126 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_127 : ℕ := extend dd_149_148_144_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_127 : search 4 127 dd_149_148_144_139_127 = false := by
+private def reject_149_148_144_139_127 : search 4 127 dd_149_148_144_139_127 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_128 : ℕ := extend dd_149_148_144_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_128 : search 4 128 dd_149_148_144_139_128 = false := by
+private def reject_149_148_144_139_128 : search 4 128 dd_149_148_144_139_128 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_129 : ℕ := extend dd_149_148_144_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_129 : search 4 129 dd_149_148_144_139_129 = false := by
+private def reject_149_148_144_139_129 : search 4 129 dd_149_148_144_139_129 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_130 : ℕ := extend dd_149_148_144_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_130 : search 4 130 dd_149_148_144_139_130 = false := by
+private def reject_149_148_144_139_130 : search 4 130 dd_149_148_144_139_130 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_131 : ℕ := extend dd_149_148_144_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_131 : search 4 131 dd_149_148_144_139_131 = false := by
+private def reject_149_148_144_139_131 : search 4 131 dd_149_148_144_139_131 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_132 : ℕ := extend dd_149_148_144_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_132 : search 4 132 dd_149_148_144_139_132 = false := by
+private def reject_149_148_144_139_132 : search 4 132 dd_149_148_144_139_132 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_133 : ℕ := extend dd_149_148_144_139 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_133 : search 4 133 dd_149_148_144_139_133 = false := by
+private def reject_149_148_144_139_133 : search 4 133 dd_149_148_144_139_133 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_136 : ℕ := extend dd_149_148_144_139 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_136 : search 4 136 dd_149_148_144_139_136 = false := by
+private def reject_149_148_144_139_136 : search 4 136 dd_149_148_144_139_136 = false := by
   decide +kernel
 
 private def dd_149_148_144_139_137 : ℕ := extend dd_149_148_144_139 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139_137 : search 4 137 dd_149_148_144_139_137 = false := by
+private def reject_149_148_144_139_137 : search 4 137 dd_149_148_144_139_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_139 : search 5 139 dd_149_148_144_139 = false := by
+private def reject_149_148_144_139 : search 5 139 dd_149_148_144_139 = false := by
   change (search 4 123 dd_149_148_144_139_123 || (search 4 124 dd_149_148_144_139_124 || (search 4 125 dd_149_148_144_139_125 || (search 4 126 dd_149_148_144_139_126 || (search 4 127 dd_149_148_144_139_127 || (search 4 128 dd_149_148_144_139_128 || (search 4 129 dd_149_148_144_139_129 || (search 4 130 dd_149_148_144_139_130 || (search 4 131 dd_149_148_144_139_131 || (search 4 132 dd_149_148_144_139_132 || (search 4 133 dd_149_148_144_139_133 || (search 4 136 dd_149_148_144_139_136 || (search 4 137 dd_149_148_144_139_137 || (false)))))))))))))) = false
   rw [reject_149_148_144_139_123, reject_149_148_144_139_124, reject_149_148_144_139_125, reject_149_148_144_139_126, reject_149_148_144_139_127, reject_149_148_144_139_128, reject_149_148_144_139_129, reject_149_148_144_139_130, reject_149_148_144_139_131, reject_149_148_144_139_132, reject_149_148_144_139_133, reject_149_148_144_139_136, reject_149_148_144_139_137]
   rfl
@@ -6357,103 +6357,103 @@ private def dd_149_148_144_140_123 : ℕ := extend dd_149_148_144_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_123 : search 4 123 dd_149_148_144_140_123 = false := by
+private def reject_149_148_144_140_123 : search 4 123 dd_149_148_144_140_123 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_124 : ℕ := extend dd_149_148_144_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_124 : search 4 124 dd_149_148_144_140_124 = false := by
+private def reject_149_148_144_140_124 : search 4 124 dd_149_148_144_140_124 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_125 : ℕ := extend dd_149_148_144_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_125 : search 4 125 dd_149_148_144_140_125 = false := by
+private def reject_149_148_144_140_125 : search 4 125 dd_149_148_144_140_125 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_126 : ℕ := extend dd_149_148_144_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_126 : search 4 126 dd_149_148_144_140_126 = false := by
+private def reject_149_148_144_140_126 : search 4 126 dd_149_148_144_140_126 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_127 : ℕ := extend dd_149_148_144_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_127 : search 4 127 dd_149_148_144_140_127 = false := by
+private def reject_149_148_144_140_127 : search 4 127 dd_149_148_144_140_127 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_128 : ℕ := extend dd_149_148_144_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_128 : search 4 128 dd_149_148_144_140_128 = false := by
+private def reject_149_148_144_140_128 : search 4 128 dd_149_148_144_140_128 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_129 : ℕ := extend dd_149_148_144_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_129 : search 4 129 dd_149_148_144_140_129 = false := by
+private def reject_149_148_144_140_129 : search 4 129 dd_149_148_144_140_129 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_130 : ℕ := extend dd_149_148_144_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_130 : search 4 130 dd_149_148_144_140_130 = false := by
+private def reject_149_148_144_140_130 : search 4 130 dd_149_148_144_140_130 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_131 : ℕ := extend dd_149_148_144_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_131 : search 4 131 dd_149_148_144_140_131 = false := by
+private def reject_149_148_144_140_131 : search 4 131 dd_149_148_144_140_131 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_132 : ℕ := extend dd_149_148_144_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_132 : search 4 132 dd_149_148_144_140_132 = false := by
+private def reject_149_148_144_140_132 : search 4 132 dd_149_148_144_140_132 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_133 : ℕ := extend dd_149_148_144_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_133 : search 4 133 dd_149_148_144_140_133 = false := by
+private def reject_149_148_144_140_133 : search 4 133 dd_149_148_144_140_133 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_134 : ℕ := extend dd_149_148_144_140 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_134 : search 4 134 dd_149_148_144_140_134 = false := by
+private def reject_149_148_144_140_134 : search 4 134 dd_149_148_144_140_134 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_137 : ℕ := extend dd_149_148_144_140 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_137 : search 4 137 dd_149_148_144_140_137 = false := by
+private def reject_149_148_144_140_137 : search 4 137 dd_149_148_144_140_137 = false := by
   decide +kernel
 
 private def dd_149_148_144_140_138 : ℕ := extend dd_149_148_144_140 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140_138 : search 4 138 dd_149_148_144_140_138 = false := by
+private def reject_149_148_144_140_138 : search 4 138 dd_149_148_144_140_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_140 : search 5 140 dd_149_148_144_140 = false := by
+private def reject_149_148_144_140 : search 5 140 dd_149_148_144_140 = false := by
   change (search 4 123 dd_149_148_144_140_123 || (search 4 124 dd_149_148_144_140_124 || (search 4 125 dd_149_148_144_140_125 || (search 4 126 dd_149_148_144_140_126 || (search 4 127 dd_149_148_144_140_127 || (search 4 128 dd_149_148_144_140_128 || (search 4 129 dd_149_148_144_140_129 || (search 4 130 dd_149_148_144_140_130 || (search 4 131 dd_149_148_144_140_131 || (search 4 132 dd_149_148_144_140_132 || (search 4 133 dd_149_148_144_140_133 || (search 4 134 dd_149_148_144_140_134 || (search 4 137 dd_149_148_144_140_137 || (search 4 138 dd_149_148_144_140_138 || (false))))))))))))))) = false
   rw [reject_149_148_144_140_123, reject_149_148_144_140_124, reject_149_148_144_140_125, reject_149_148_144_140_126, reject_149_148_144_140_127, reject_149_148_144_140_128, reject_149_148_144_140_129, reject_149_148_144_140_130, reject_149_148_144_140_131, reject_149_148_144_140_132, reject_149_148_144_140_133, reject_149_148_144_140_134, reject_149_148_144_140_137, reject_149_148_144_140_138]
   rfl
@@ -6464,110 +6464,110 @@ private def dd_149_148_144_141_123 : ℕ := extend dd_149_148_144_141 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_123 : search 4 123 dd_149_148_144_141_123 = false := by
+private def reject_149_148_144_141_123 : search 4 123 dd_149_148_144_141_123 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_124 : ℕ := extend dd_149_148_144_141 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_124 : search 4 124 dd_149_148_144_141_124 = false := by
+private def reject_149_148_144_141_124 : search 4 124 dd_149_148_144_141_124 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_125 : ℕ := extend dd_149_148_144_141 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_125 : search 4 125 dd_149_148_144_141_125 = false := by
+private def reject_149_148_144_141_125 : search 4 125 dd_149_148_144_141_125 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_126 : ℕ := extend dd_149_148_144_141 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_126 : search 4 126 dd_149_148_144_141_126 = false := by
+private def reject_149_148_144_141_126 : search 4 126 dd_149_148_144_141_126 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_127 : ℕ := extend dd_149_148_144_141 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_127 : search 4 127 dd_149_148_144_141_127 = false := by
+private def reject_149_148_144_141_127 : search 4 127 dd_149_148_144_141_127 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_128 : ℕ := extend dd_149_148_144_141 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_128 : search 4 128 dd_149_148_144_141_128 = false := by
+private def reject_149_148_144_141_128 : search 4 128 dd_149_148_144_141_128 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_129 : ℕ := extend dd_149_148_144_141 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_129 : search 4 129 dd_149_148_144_141_129 = false := by
+private def reject_149_148_144_141_129 : search 4 129 dd_149_148_144_141_129 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_130 : ℕ := extend dd_149_148_144_141 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_130 : search 4 130 dd_149_148_144_141_130 = false := by
+private def reject_149_148_144_141_130 : search 4 130 dd_149_148_144_141_130 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_131 : ℕ := extend dd_149_148_144_141 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_131 : search 4 131 dd_149_148_144_141_131 = false := by
+private def reject_149_148_144_141_131 : search 4 131 dd_149_148_144_141_131 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_132 : ℕ := extend dd_149_148_144_141 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_132 : search 4 132 dd_149_148_144_141_132 = false := by
+private def reject_149_148_144_141_132 : search 4 132 dd_149_148_144_141_132 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_133 : ℕ := extend dd_149_148_144_141 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_133 : search 4 133 dd_149_148_144_141_133 = false := by
+private def reject_149_148_144_141_133 : search 4 133 dd_149_148_144_141_133 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_134 : ℕ := extend dd_149_148_144_141 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_134 : search 4 134 dd_149_148_144_141_134 = false := by
+private def reject_149_148_144_141_134 : search 4 134 dd_149_148_144_141_134 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_135 : ℕ := extend dd_149_148_144_141 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_135 : search 4 135 dd_149_148_144_141_135 = false := by
+private def reject_149_148_144_141_135 : search 4 135 dd_149_148_144_141_135 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_138 : ℕ := extend dd_149_148_144_141 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_138 : search 4 138 dd_149_148_144_141_138 = false := by
+private def reject_149_148_144_141_138 : search 4 138 dd_149_148_144_141_138 = false := by
   decide +kernel
 
 private def dd_149_148_144_141_139 : ℕ := extend dd_149_148_144_141 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141_139 : search 4 139 dd_149_148_144_141_139 = false := by
+private def reject_149_148_144_141_139 : search 4 139 dd_149_148_144_141_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_141 : search 5 141 dd_149_148_144_141 = false := by
+private def reject_149_148_144_141 : search 5 141 dd_149_148_144_141 = false := by
   change (search 4 123 dd_149_148_144_141_123 || (search 4 124 dd_149_148_144_141_124 || (search 4 125 dd_149_148_144_141_125 || (search 4 126 dd_149_148_144_141_126 || (search 4 127 dd_149_148_144_141_127 || (search 4 128 dd_149_148_144_141_128 || (search 4 129 dd_149_148_144_141_129 || (search 4 130 dd_149_148_144_141_130 || (search 4 131 dd_149_148_144_141_131 || (search 4 132 dd_149_148_144_141_132 || (search 4 133 dd_149_148_144_141_133 || (search 4 134 dd_149_148_144_141_134 || (search 4 135 dd_149_148_144_141_135 || (search 4 138 dd_149_148_144_141_138 || (search 4 139 dd_149_148_144_141_139 || (false)))))))))))))))) = false
   rw [reject_149_148_144_141_123, reject_149_148_144_141_124, reject_149_148_144_141_125, reject_149_148_144_141_126, reject_149_148_144_141_127, reject_149_148_144_141_128, reject_149_148_144_141_129, reject_149_148_144_141_130, reject_149_148_144_141_131, reject_149_148_144_141_132, reject_149_148_144_141_133, reject_149_148_144_141_134, reject_149_148_144_141_135, reject_149_148_144_141_138, reject_149_148_144_141_139]
   rfl
@@ -6578,124 +6578,124 @@ private def dd_149_148_144_142_123 : ℕ := extend dd_149_148_144_142 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_123 : search 4 123 dd_149_148_144_142_123 = false := by
+private def reject_149_148_144_142_123 : search 4 123 dd_149_148_144_142_123 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_124 : ℕ := extend dd_149_148_144_142 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_124 : search 4 124 dd_149_148_144_142_124 = false := by
+private def reject_149_148_144_142_124 : search 4 124 dd_149_148_144_142_124 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_125 : ℕ := extend dd_149_148_144_142 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_125 : search 4 125 dd_149_148_144_142_125 = false := by
+private def reject_149_148_144_142_125 : search 4 125 dd_149_148_144_142_125 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_126 : ℕ := extend dd_149_148_144_142 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_126 : search 4 126 dd_149_148_144_142_126 = false := by
+private def reject_149_148_144_142_126 : search 4 126 dd_149_148_144_142_126 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_127 : ℕ := extend dd_149_148_144_142 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_127 : search 4 127 dd_149_148_144_142_127 = false := by
+private def reject_149_148_144_142_127 : search 4 127 dd_149_148_144_142_127 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_128 : ℕ := extend dd_149_148_144_142 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_128 : search 4 128 dd_149_148_144_142_128 = false := by
+private def reject_149_148_144_142_128 : search 4 128 dd_149_148_144_142_128 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_129 : ℕ := extend dd_149_148_144_142 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_129 : search 4 129 dd_149_148_144_142_129 = false := by
+private def reject_149_148_144_142_129 : search 4 129 dd_149_148_144_142_129 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_130 : ℕ := extend dd_149_148_144_142 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_130 : search 4 130 dd_149_148_144_142_130 = false := by
+private def reject_149_148_144_142_130 : search 4 130 dd_149_148_144_142_130 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_131 : ℕ := extend dd_149_148_144_142 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_131 : search 4 131 dd_149_148_144_142_131 = false := by
+private def reject_149_148_144_142_131 : search 4 131 dd_149_148_144_142_131 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_132 : ℕ := extend dd_149_148_144_142 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_132 : search 4 132 dd_149_148_144_142_132 = false := by
+private def reject_149_148_144_142_132 : search 4 132 dd_149_148_144_142_132 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_133 : ℕ := extend dd_149_148_144_142 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_133 : search 4 133 dd_149_148_144_142_133 = false := by
+private def reject_149_148_144_142_133 : search 4 133 dd_149_148_144_142_133 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_134 : ℕ := extend dd_149_148_144_142 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_134 : search 4 134 dd_149_148_144_142_134 = false := by
+private def reject_149_148_144_142_134 : search 4 134 dd_149_148_144_142_134 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_135 : ℕ := extend dd_149_148_144_142 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_135 : search 4 135 dd_149_148_144_142_135 = false := by
+private def reject_149_148_144_142_135 : search 4 135 dd_149_148_144_142_135 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_136 : ℕ := extend dd_149_148_144_142 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_136 : search 4 136 dd_149_148_144_142_136 = false := by
+private def reject_149_148_144_142_136 : search 4 136 dd_149_148_144_142_136 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_139 : ℕ := extend dd_149_148_144_142 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_139 : search 4 139 dd_149_148_144_142_139 = false := by
+private def reject_149_148_144_142_139 : search 4 139 dd_149_148_144_142_139 = false := by
   decide +kernel
 
 private def dd_149_148_144_142_140 : ℕ := extend dd_149_148_144_142 140
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142_140 : search 4 140 dd_149_148_144_142_140 = false := by
+private def reject_149_148_144_142_140 : search 4 140 dd_149_148_144_142_140 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144_142 : search 5 142 dd_149_148_144_142 = false := by
+private def reject_149_148_144_142 : search 5 142 dd_149_148_144_142 = false := by
   change (search 4 123 dd_149_148_144_142_123 || (search 4 124 dd_149_148_144_142_124 || (search 4 125 dd_149_148_144_142_125 || (search 4 126 dd_149_148_144_142_126 || (search 4 127 dd_149_148_144_142_127 || (search 4 128 dd_149_148_144_142_128 || (search 4 129 dd_149_148_144_142_129 || (search 4 130 dd_149_148_144_142_130 || (search 4 131 dd_149_148_144_142_131 || (search 4 132 dd_149_148_144_142_132 || (search 4 133 dd_149_148_144_142_133 || (search 4 134 dd_149_148_144_142_134 || (search 4 135 dd_149_148_144_142_135 || (search 4 136 dd_149_148_144_142_136 || (search 4 139 dd_149_148_144_142_139 || (search 4 140 dd_149_148_144_142_140 || (false))))))))))))))))) = false
   rw [reject_149_148_144_142_123, reject_149_148_144_142_124, reject_149_148_144_142_125, reject_149_148_144_142_126, reject_149_148_144_142_127, reject_149_148_144_142_128, reject_149_148_144_142_129, reject_149_148_144_142_130, reject_149_148_144_142_131, reject_149_148_144_142_132, reject_149_148_144_142_133, reject_149_148_144_142_134, reject_149_148_144_142_135, reject_149_148_144_142_136, reject_149_148_144_142_139, reject_149_148_144_142_140]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_144 : search 6 144 dd_149_148_144 = false := by
+private def reject_149_148_144 : search 6 144 dd_149_148_144 = false := by
   change (search 5 137 dd_149_148_144_137 || (search 5 138 dd_149_148_144_138 || (search 5 139 dd_149_148_144_139 || (search 5 140 dd_149_148_144_140 || (search 5 141 dd_149_148_144_141 || (search 5 142 dd_149_148_144_142 || (false))))))) = false
   rw [reject_149_148_144_137, reject_149_148_144_138, reject_149_148_144_139, reject_149_148_144_140, reject_149_148_144_141, reject_149_148_144_142]
   rfl
@@ -6708,82 +6708,82 @@ private def dd_149_148_145_137_123 : ℕ := extend dd_149_148_145_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_123 : search 4 123 dd_149_148_145_137_123 = false := by
+private def reject_149_148_145_137_123 : search 4 123 dd_149_148_145_137_123 = false := by
   decide +kernel
 
 private def dd_149_148_145_137_124 : ℕ := extend dd_149_148_145_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_124 : search 4 124 dd_149_148_145_137_124 = false := by
+private def reject_149_148_145_137_124 : search 4 124 dd_149_148_145_137_124 = false := by
   decide +kernel
 
 private def dd_149_148_145_137_125 : ℕ := extend dd_149_148_145_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_125 : search 4 125 dd_149_148_145_137_125 = false := by
+private def reject_149_148_145_137_125 : search 4 125 dd_149_148_145_137_125 = false := by
   decide +kernel
 
 private def dd_149_148_145_137_126 : ℕ := extend dd_149_148_145_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_126 : search 4 126 dd_149_148_145_137_126 = false := by
+private def reject_149_148_145_137_126 : search 4 126 dd_149_148_145_137_126 = false := by
   decide +kernel
 
 private def dd_149_148_145_137_127 : ℕ := extend dd_149_148_145_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_127 : search 4 127 dd_149_148_145_137_127 = false := by
+private def reject_149_148_145_137_127 : search 4 127 dd_149_148_145_137_127 = false := by
   decide +kernel
 
 private def dd_149_148_145_137_128 : ℕ := extend dd_149_148_145_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_128 : search 4 128 dd_149_148_145_137_128 = false := by
+private def reject_149_148_145_137_128 : search 4 128 dd_149_148_145_137_128 = false := by
   decide +kernel
 
 private def dd_149_148_145_137_129 : ℕ := extend dd_149_148_145_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_129 : search 4 129 dd_149_148_145_137_129 = false := by
+private def reject_149_148_145_137_129 : search 4 129 dd_149_148_145_137_129 = false := by
   decide +kernel
 
 private def dd_149_148_145_137_130 : ℕ := extend dd_149_148_145_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_130 : search 4 130 dd_149_148_145_137_130 = false := by
+private def reject_149_148_145_137_130 : search 4 130 dd_149_148_145_137_130 = false := by
   decide +kernel
 
 private def dd_149_148_145_137_131 : ℕ := extend dd_149_148_145_137 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_131 : search 4 131 dd_149_148_145_137_131 = false := by
+private def reject_149_148_145_137_131 : search 4 131 dd_149_148_145_137_131 = false := by
   decide +kernel
 
 private def dd_149_148_145_137_132 : ℕ := extend dd_149_148_145_137 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_132 : search 4 132 dd_149_148_145_137_132 = false := by
+private def reject_149_148_145_137_132 : search 4 132 dd_149_148_145_137_132 = false := by
   decide +kernel
 
 private def dd_149_148_145_137_135 : ℕ := extend dd_149_148_145_137 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137_135 : search 4 135 dd_149_148_145_137_135 = false := by
+private def reject_149_148_145_137_135 : search 4 135 dd_149_148_145_137_135 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_137 : search 5 137 dd_149_148_145_137 = false := by
+private def reject_149_148_145_137 : search 5 137 dd_149_148_145_137 = false := by
   change (search 4 123 dd_149_148_145_137_123 || (search 4 124 dd_149_148_145_137_124 || (search 4 125 dd_149_148_145_137_125 || (search 4 126 dd_149_148_145_137_126 || (search 4 127 dd_149_148_145_137_127 || (search 4 128 dd_149_148_145_137_128 || (search 4 129 dd_149_148_145_137_129 || (search 4 130 dd_149_148_145_137_130 || (search 4 131 dd_149_148_145_137_131 || (search 4 132 dd_149_148_145_137_132 || (search 4 135 dd_149_148_145_137_135 || (false)))))))))))) = false
   rw [reject_149_148_145_137_123, reject_149_148_145_137_124, reject_149_148_145_137_125, reject_149_148_145_137_126, reject_149_148_145_137_127, reject_149_148_145_137_128, reject_149_148_145_137_129, reject_149_148_145_137_130, reject_149_148_145_137_131, reject_149_148_145_137_132, reject_149_148_145_137_135]
   rfl
@@ -6794,89 +6794,89 @@ private def dd_149_148_145_138_123 : ℕ := extend dd_149_148_145_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_123 : search 4 123 dd_149_148_145_138_123 = false := by
+private def reject_149_148_145_138_123 : search 4 123 dd_149_148_145_138_123 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_124 : ℕ := extend dd_149_148_145_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_124 : search 4 124 dd_149_148_145_138_124 = false := by
+private def reject_149_148_145_138_124 : search 4 124 dd_149_148_145_138_124 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_125 : ℕ := extend dd_149_148_145_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_125 : search 4 125 dd_149_148_145_138_125 = false := by
+private def reject_149_148_145_138_125 : search 4 125 dd_149_148_145_138_125 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_126 : ℕ := extend dd_149_148_145_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_126 : search 4 126 dd_149_148_145_138_126 = false := by
+private def reject_149_148_145_138_126 : search 4 126 dd_149_148_145_138_126 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_127 : ℕ := extend dd_149_148_145_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_127 : search 4 127 dd_149_148_145_138_127 = false := by
+private def reject_149_148_145_138_127 : search 4 127 dd_149_148_145_138_127 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_128 : ℕ := extend dd_149_148_145_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_128 : search 4 128 dd_149_148_145_138_128 = false := by
+private def reject_149_148_145_138_128 : search 4 128 dd_149_148_145_138_128 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_129 : ℕ := extend dd_149_148_145_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_129 : search 4 129 dd_149_148_145_138_129 = false := by
+private def reject_149_148_145_138_129 : search 4 129 dd_149_148_145_138_129 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_130 : ℕ := extend dd_149_148_145_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_130 : search 4 130 dd_149_148_145_138_130 = false := by
+private def reject_149_148_145_138_130 : search 4 130 dd_149_148_145_138_130 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_131 : ℕ := extend dd_149_148_145_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_131 : search 4 131 dd_149_148_145_138_131 = false := by
+private def reject_149_148_145_138_131 : search 4 131 dd_149_148_145_138_131 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_132 : ℕ := extend dd_149_148_145_138 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_132 : search 4 132 dd_149_148_145_138_132 = false := by
+private def reject_149_148_145_138_132 : search 4 132 dd_149_148_145_138_132 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_133 : ℕ := extend dd_149_148_145_138 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_133 : search 4 133 dd_149_148_145_138_133 = false := by
+private def reject_149_148_145_138_133 : search 4 133 dd_149_148_145_138_133 = false := by
   decide +kernel
 
 private def dd_149_148_145_138_136 : ℕ := extend dd_149_148_145_138 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138_136 : search 4 136 dd_149_148_145_138_136 = false := by
+private def reject_149_148_145_138_136 : search 4 136 dd_149_148_145_138_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_138 : search 5 138 dd_149_148_145_138 = false := by
+private def reject_149_148_145_138 : search 5 138 dd_149_148_145_138 = false := by
   change (search 4 123 dd_149_148_145_138_123 || (search 4 124 dd_149_148_145_138_124 || (search 4 125 dd_149_148_145_138_125 || (search 4 126 dd_149_148_145_138_126 || (search 4 127 dd_149_148_145_138_127 || (search 4 128 dd_149_148_145_138_128 || (search 4 129 dd_149_148_145_138_129 || (search 4 130 dd_149_148_145_138_130 || (search 4 131 dd_149_148_145_138_131 || (search 4 132 dd_149_148_145_138_132 || (search 4 133 dd_149_148_145_138_133 || (search 4 136 dd_149_148_145_138_136 || (false))))))))))))) = false
   rw [reject_149_148_145_138_123, reject_149_148_145_138_124, reject_149_148_145_138_125, reject_149_148_145_138_126, reject_149_148_145_138_127, reject_149_148_145_138_128, reject_149_148_145_138_129, reject_149_148_145_138_130, reject_149_148_145_138_131, reject_149_148_145_138_132, reject_149_148_145_138_133, reject_149_148_145_138_136]
   rfl
@@ -6887,96 +6887,96 @@ private def dd_149_148_145_139_123 : ℕ := extend dd_149_148_145_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_123 : search 4 123 dd_149_148_145_139_123 = false := by
+private def reject_149_148_145_139_123 : search 4 123 dd_149_148_145_139_123 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_124 : ℕ := extend dd_149_148_145_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_124 : search 4 124 dd_149_148_145_139_124 = false := by
+private def reject_149_148_145_139_124 : search 4 124 dd_149_148_145_139_124 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_125 : ℕ := extend dd_149_148_145_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_125 : search 4 125 dd_149_148_145_139_125 = false := by
+private def reject_149_148_145_139_125 : search 4 125 dd_149_148_145_139_125 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_126 : ℕ := extend dd_149_148_145_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_126 : search 4 126 dd_149_148_145_139_126 = false := by
+private def reject_149_148_145_139_126 : search 4 126 dd_149_148_145_139_126 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_127 : ℕ := extend dd_149_148_145_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_127 : search 4 127 dd_149_148_145_139_127 = false := by
+private def reject_149_148_145_139_127 : search 4 127 dd_149_148_145_139_127 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_128 : ℕ := extend dd_149_148_145_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_128 : search 4 128 dd_149_148_145_139_128 = false := by
+private def reject_149_148_145_139_128 : search 4 128 dd_149_148_145_139_128 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_129 : ℕ := extend dd_149_148_145_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_129 : search 4 129 dd_149_148_145_139_129 = false := by
+private def reject_149_148_145_139_129 : search 4 129 dd_149_148_145_139_129 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_130 : ℕ := extend dd_149_148_145_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_130 : search 4 130 dd_149_148_145_139_130 = false := by
+private def reject_149_148_145_139_130 : search 4 130 dd_149_148_145_139_130 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_131 : ℕ := extend dd_149_148_145_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_131 : search 4 131 dd_149_148_145_139_131 = false := by
+private def reject_149_148_145_139_131 : search 4 131 dd_149_148_145_139_131 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_132 : ℕ := extend dd_149_148_145_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_132 : search 4 132 dd_149_148_145_139_132 = false := by
+private def reject_149_148_145_139_132 : search 4 132 dd_149_148_145_139_132 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_133 : ℕ := extend dd_149_148_145_139 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_133 : search 4 133 dd_149_148_145_139_133 = false := by
+private def reject_149_148_145_139_133 : search 4 133 dd_149_148_145_139_133 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_134 : ℕ := extend dd_149_148_145_139 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_134 : search 4 134 dd_149_148_145_139_134 = false := by
+private def reject_149_148_145_139_134 : search 4 134 dd_149_148_145_139_134 = false := by
   decide +kernel
 
 private def dd_149_148_145_139_137 : ℕ := extend dd_149_148_145_139 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139_137 : search 4 137 dd_149_148_145_139_137 = false := by
+private def reject_149_148_145_139_137 : search 4 137 dd_149_148_145_139_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_139 : search 5 139 dd_149_148_145_139 = false := by
+private def reject_149_148_145_139 : search 5 139 dd_149_148_145_139 = false := by
   change (search 4 123 dd_149_148_145_139_123 || (search 4 124 dd_149_148_145_139_124 || (search 4 125 dd_149_148_145_139_125 || (search 4 126 dd_149_148_145_139_126 || (search 4 127 dd_149_148_145_139_127 || (search 4 128 dd_149_148_145_139_128 || (search 4 129 dd_149_148_145_139_129 || (search 4 130 dd_149_148_145_139_130 || (search 4 131 dd_149_148_145_139_131 || (search 4 132 dd_149_148_145_139_132 || (search 4 133 dd_149_148_145_139_133 || (search 4 134 dd_149_148_145_139_134 || (search 4 137 dd_149_148_145_139_137 || (false)))))))))))))) = false
   rw [reject_149_148_145_139_123, reject_149_148_145_139_124, reject_149_148_145_139_125, reject_149_148_145_139_126, reject_149_148_145_139_127, reject_149_148_145_139_128, reject_149_148_145_139_129, reject_149_148_145_139_130, reject_149_148_145_139_131, reject_149_148_145_139_132, reject_149_148_145_139_133, reject_149_148_145_139_134, reject_149_148_145_139_137]
   rfl
@@ -6987,103 +6987,103 @@ private def dd_149_148_145_140_123 : ℕ := extend dd_149_148_145_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_123 : search 4 123 dd_149_148_145_140_123 = false := by
+private def reject_149_148_145_140_123 : search 4 123 dd_149_148_145_140_123 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_124 : ℕ := extend dd_149_148_145_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_124 : search 4 124 dd_149_148_145_140_124 = false := by
+private def reject_149_148_145_140_124 : search 4 124 dd_149_148_145_140_124 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_125 : ℕ := extend dd_149_148_145_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_125 : search 4 125 dd_149_148_145_140_125 = false := by
+private def reject_149_148_145_140_125 : search 4 125 dd_149_148_145_140_125 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_126 : ℕ := extend dd_149_148_145_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_126 : search 4 126 dd_149_148_145_140_126 = false := by
+private def reject_149_148_145_140_126 : search 4 126 dd_149_148_145_140_126 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_127 : ℕ := extend dd_149_148_145_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_127 : search 4 127 dd_149_148_145_140_127 = false := by
+private def reject_149_148_145_140_127 : search 4 127 dd_149_148_145_140_127 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_128 : ℕ := extend dd_149_148_145_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_128 : search 4 128 dd_149_148_145_140_128 = false := by
+private def reject_149_148_145_140_128 : search 4 128 dd_149_148_145_140_128 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_129 : ℕ := extend dd_149_148_145_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_129 : search 4 129 dd_149_148_145_140_129 = false := by
+private def reject_149_148_145_140_129 : search 4 129 dd_149_148_145_140_129 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_130 : ℕ := extend dd_149_148_145_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_130 : search 4 130 dd_149_148_145_140_130 = false := by
+private def reject_149_148_145_140_130 : search 4 130 dd_149_148_145_140_130 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_131 : ℕ := extend dd_149_148_145_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_131 : search 4 131 dd_149_148_145_140_131 = false := by
+private def reject_149_148_145_140_131 : search 4 131 dd_149_148_145_140_131 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_132 : ℕ := extend dd_149_148_145_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_132 : search 4 132 dd_149_148_145_140_132 = false := by
+private def reject_149_148_145_140_132 : search 4 132 dd_149_148_145_140_132 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_133 : ℕ := extend dd_149_148_145_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_133 : search 4 133 dd_149_148_145_140_133 = false := by
+private def reject_149_148_145_140_133 : search 4 133 dd_149_148_145_140_133 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_134 : ℕ := extend dd_149_148_145_140 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_134 : search 4 134 dd_149_148_145_140_134 = false := by
+private def reject_149_148_145_140_134 : search 4 134 dd_149_148_145_140_134 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_135 : ℕ := extend dd_149_148_145_140 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_135 : search 4 135 dd_149_148_145_140_135 = false := by
+private def reject_149_148_145_140_135 : search 4 135 dd_149_148_145_140_135 = false := by
   decide +kernel
 
 private def dd_149_148_145_140_138 : ℕ := extend dd_149_148_145_140 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140_138 : search 4 138 dd_149_148_145_140_138 = false := by
+private def reject_149_148_145_140_138 : search 4 138 dd_149_148_145_140_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_140 : search 5 140 dd_149_148_145_140 = false := by
+private def reject_149_148_145_140 : search 5 140 dd_149_148_145_140 = false := by
   change (search 4 123 dd_149_148_145_140_123 || (search 4 124 dd_149_148_145_140_124 || (search 4 125 dd_149_148_145_140_125 || (search 4 126 dd_149_148_145_140_126 || (search 4 127 dd_149_148_145_140_127 || (search 4 128 dd_149_148_145_140_128 || (search 4 129 dd_149_148_145_140_129 || (search 4 130 dd_149_148_145_140_130 || (search 4 131 dd_149_148_145_140_131 || (search 4 132 dd_149_148_145_140_132 || (search 4 133 dd_149_148_145_140_133 || (search 4 134 dd_149_148_145_140_134 || (search 4 135 dd_149_148_145_140_135 || (search 4 138 dd_149_148_145_140_138 || (false))))))))))))))) = false
   rw [reject_149_148_145_140_123, reject_149_148_145_140_124, reject_149_148_145_140_125, reject_149_148_145_140_126, reject_149_148_145_140_127, reject_149_148_145_140_128, reject_149_148_145_140_129, reject_149_148_145_140_130, reject_149_148_145_140_131, reject_149_148_145_140_132, reject_149_148_145_140_133, reject_149_148_145_140_134, reject_149_148_145_140_135, reject_149_148_145_140_138]
   rfl
@@ -7094,110 +7094,110 @@ private def dd_149_148_145_141_123 : ℕ := extend dd_149_148_145_141 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_123 : search 4 123 dd_149_148_145_141_123 = false := by
+private def reject_149_148_145_141_123 : search 4 123 dd_149_148_145_141_123 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_124 : ℕ := extend dd_149_148_145_141 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_124 : search 4 124 dd_149_148_145_141_124 = false := by
+private def reject_149_148_145_141_124 : search 4 124 dd_149_148_145_141_124 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_125 : ℕ := extend dd_149_148_145_141 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_125 : search 4 125 dd_149_148_145_141_125 = false := by
+private def reject_149_148_145_141_125 : search 4 125 dd_149_148_145_141_125 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_126 : ℕ := extend dd_149_148_145_141 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_126 : search 4 126 dd_149_148_145_141_126 = false := by
+private def reject_149_148_145_141_126 : search 4 126 dd_149_148_145_141_126 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_127 : ℕ := extend dd_149_148_145_141 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_127 : search 4 127 dd_149_148_145_141_127 = false := by
+private def reject_149_148_145_141_127 : search 4 127 dd_149_148_145_141_127 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_128 : ℕ := extend dd_149_148_145_141 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_128 : search 4 128 dd_149_148_145_141_128 = false := by
+private def reject_149_148_145_141_128 : search 4 128 dd_149_148_145_141_128 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_129 : ℕ := extend dd_149_148_145_141 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_129 : search 4 129 dd_149_148_145_141_129 = false := by
+private def reject_149_148_145_141_129 : search 4 129 dd_149_148_145_141_129 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_130 : ℕ := extend dd_149_148_145_141 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_130 : search 4 130 dd_149_148_145_141_130 = false := by
+private def reject_149_148_145_141_130 : search 4 130 dd_149_148_145_141_130 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_131 : ℕ := extend dd_149_148_145_141 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_131 : search 4 131 dd_149_148_145_141_131 = false := by
+private def reject_149_148_145_141_131 : search 4 131 dd_149_148_145_141_131 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_132 : ℕ := extend dd_149_148_145_141 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_132 : search 4 132 dd_149_148_145_141_132 = false := by
+private def reject_149_148_145_141_132 : search 4 132 dd_149_148_145_141_132 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_133 : ℕ := extend dd_149_148_145_141 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_133 : search 4 133 dd_149_148_145_141_133 = false := by
+private def reject_149_148_145_141_133 : search 4 133 dd_149_148_145_141_133 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_134 : ℕ := extend dd_149_148_145_141 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_134 : search 4 134 dd_149_148_145_141_134 = false := by
+private def reject_149_148_145_141_134 : search 4 134 dd_149_148_145_141_134 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_135 : ℕ := extend dd_149_148_145_141 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_135 : search 4 135 dd_149_148_145_141_135 = false := by
+private def reject_149_148_145_141_135 : search 4 135 dd_149_148_145_141_135 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_136 : ℕ := extend dd_149_148_145_141 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_136 : search 4 136 dd_149_148_145_141_136 = false := by
+private def reject_149_148_145_141_136 : search 4 136 dd_149_148_145_141_136 = false := by
   decide +kernel
 
 private def dd_149_148_145_141_139 : ℕ := extend dd_149_148_145_141 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141_139 : search 4 139 dd_149_148_145_141_139 = false := by
+private def reject_149_148_145_141_139 : search 4 139 dd_149_148_145_141_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_141 : search 5 141 dd_149_148_145_141 = false := by
+private def reject_149_148_145_141 : search 5 141 dd_149_148_145_141 = false := by
   change (search 4 123 dd_149_148_145_141_123 || (search 4 124 dd_149_148_145_141_124 || (search 4 125 dd_149_148_145_141_125 || (search 4 126 dd_149_148_145_141_126 || (search 4 127 dd_149_148_145_141_127 || (search 4 128 dd_149_148_145_141_128 || (search 4 129 dd_149_148_145_141_129 || (search 4 130 dd_149_148_145_141_130 || (search 4 131 dd_149_148_145_141_131 || (search 4 132 dd_149_148_145_141_132 || (search 4 133 dd_149_148_145_141_133 || (search 4 134 dd_149_148_145_141_134 || (search 4 135 dd_149_148_145_141_135 || (search 4 136 dd_149_148_145_141_136 || (search 4 139 dd_149_148_145_141_139 || (false)))))))))))))))) = false
   rw [reject_149_148_145_141_123, reject_149_148_145_141_124, reject_149_148_145_141_125, reject_149_148_145_141_126, reject_149_148_145_141_127, reject_149_148_145_141_128, reject_149_148_145_141_129, reject_149_148_145_141_130, reject_149_148_145_141_131, reject_149_148_145_141_132, reject_149_148_145_141_133, reject_149_148_145_141_134, reject_149_148_145_141_135, reject_149_148_145_141_136, reject_149_148_145_141_139]
   rfl
@@ -7208,117 +7208,117 @@ private def dd_149_148_145_142_123 : ℕ := extend dd_149_148_145_142 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_123 : search 4 123 dd_149_148_145_142_123 = false := by
+private def reject_149_148_145_142_123 : search 4 123 dd_149_148_145_142_123 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_124 : ℕ := extend dd_149_148_145_142 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_124 : search 4 124 dd_149_148_145_142_124 = false := by
+private def reject_149_148_145_142_124 : search 4 124 dd_149_148_145_142_124 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_125 : ℕ := extend dd_149_148_145_142 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_125 : search 4 125 dd_149_148_145_142_125 = false := by
+private def reject_149_148_145_142_125 : search 4 125 dd_149_148_145_142_125 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_126 : ℕ := extend dd_149_148_145_142 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_126 : search 4 126 dd_149_148_145_142_126 = false := by
+private def reject_149_148_145_142_126 : search 4 126 dd_149_148_145_142_126 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_127 : ℕ := extend dd_149_148_145_142 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_127 : search 4 127 dd_149_148_145_142_127 = false := by
+private def reject_149_148_145_142_127 : search 4 127 dd_149_148_145_142_127 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_128 : ℕ := extend dd_149_148_145_142 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_128 : search 4 128 dd_149_148_145_142_128 = false := by
+private def reject_149_148_145_142_128 : search 4 128 dd_149_148_145_142_128 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_129 : ℕ := extend dd_149_148_145_142 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_129 : search 4 129 dd_149_148_145_142_129 = false := by
+private def reject_149_148_145_142_129 : search 4 129 dd_149_148_145_142_129 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_130 : ℕ := extend dd_149_148_145_142 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_130 : search 4 130 dd_149_148_145_142_130 = false := by
+private def reject_149_148_145_142_130 : search 4 130 dd_149_148_145_142_130 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_131 : ℕ := extend dd_149_148_145_142 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_131 : search 4 131 dd_149_148_145_142_131 = false := by
+private def reject_149_148_145_142_131 : search 4 131 dd_149_148_145_142_131 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_132 : ℕ := extend dd_149_148_145_142 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_132 : search 4 132 dd_149_148_145_142_132 = false := by
+private def reject_149_148_145_142_132 : search 4 132 dd_149_148_145_142_132 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_133 : ℕ := extend dd_149_148_145_142 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_133 : search 4 133 dd_149_148_145_142_133 = false := by
+private def reject_149_148_145_142_133 : search 4 133 dd_149_148_145_142_133 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_134 : ℕ := extend dd_149_148_145_142 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_134 : search 4 134 dd_149_148_145_142_134 = false := by
+private def reject_149_148_145_142_134 : search 4 134 dd_149_148_145_142_134 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_135 : ℕ := extend dd_149_148_145_142 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_135 : search 4 135 dd_149_148_145_142_135 = false := by
+private def reject_149_148_145_142_135 : search 4 135 dd_149_148_145_142_135 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_136 : ℕ := extend dd_149_148_145_142 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_136 : search 4 136 dd_149_148_145_142_136 = false := by
+private def reject_149_148_145_142_136 : search 4 136 dd_149_148_145_142_136 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_137 : ℕ := extend dd_149_148_145_142 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_137 : search 4 137 dd_149_148_145_142_137 = false := by
+private def reject_149_148_145_142_137 : search 4 137 dd_149_148_145_142_137 = false := by
   decide +kernel
 
 private def dd_149_148_145_142_140 : ℕ := extend dd_149_148_145_142 140
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142_140 : search 4 140 dd_149_148_145_142_140 = false := by
+private def reject_149_148_145_142_140 : search 4 140 dd_149_148_145_142_140 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_142 : search 5 142 dd_149_148_145_142 = false := by
+private def reject_149_148_145_142 : search 5 142 dd_149_148_145_142 = false := by
   change (search 4 123 dd_149_148_145_142_123 || (search 4 124 dd_149_148_145_142_124 || (search 4 125 dd_149_148_145_142_125 || (search 4 126 dd_149_148_145_142_126 || (search 4 127 dd_149_148_145_142_127 || (search 4 128 dd_149_148_145_142_128 || (search 4 129 dd_149_148_145_142_129 || (search 4 130 dd_149_148_145_142_130 || (search 4 131 dd_149_148_145_142_131 || (search 4 132 dd_149_148_145_142_132 || (search 4 133 dd_149_148_145_142_133 || (search 4 134 dd_149_148_145_142_134 || (search 4 135 dd_149_148_145_142_135 || (search 4 136 dd_149_148_145_142_136 || (search 4 137 dd_149_148_145_142_137 || (search 4 140 dd_149_148_145_142_140 || (false))))))))))))))))) = false
   rw [reject_149_148_145_142_123, reject_149_148_145_142_124, reject_149_148_145_142_125, reject_149_148_145_142_126, reject_149_148_145_142_127, reject_149_148_145_142_128, reject_149_148_145_142_129, reject_149_148_145_142_130, reject_149_148_145_142_131, reject_149_148_145_142_132, reject_149_148_145_142_133, reject_149_148_145_142_134, reject_149_148_145_142_135, reject_149_148_145_142_136, reject_149_148_145_142_137, reject_149_148_145_142_140]
   rfl
@@ -7329,131 +7329,131 @@ private def dd_149_148_145_143_123 : ℕ := extend dd_149_148_145_143 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_123 : search 4 123 dd_149_148_145_143_123 = false := by
+private def reject_149_148_145_143_123 : search 4 123 dd_149_148_145_143_123 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_124 : ℕ := extend dd_149_148_145_143 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_124 : search 4 124 dd_149_148_145_143_124 = false := by
+private def reject_149_148_145_143_124 : search 4 124 dd_149_148_145_143_124 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_125 : ℕ := extend dd_149_148_145_143 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_125 : search 4 125 dd_149_148_145_143_125 = false := by
+private def reject_149_148_145_143_125 : search 4 125 dd_149_148_145_143_125 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_126 : ℕ := extend dd_149_148_145_143 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_126 : search 4 126 dd_149_148_145_143_126 = false := by
+private def reject_149_148_145_143_126 : search 4 126 dd_149_148_145_143_126 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_127 : ℕ := extend dd_149_148_145_143 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_127 : search 4 127 dd_149_148_145_143_127 = false := by
+private def reject_149_148_145_143_127 : search 4 127 dd_149_148_145_143_127 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_128 : ℕ := extend dd_149_148_145_143 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_128 : search 4 128 dd_149_148_145_143_128 = false := by
+private def reject_149_148_145_143_128 : search 4 128 dd_149_148_145_143_128 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_129 : ℕ := extend dd_149_148_145_143 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_129 : search 4 129 dd_149_148_145_143_129 = false := by
+private def reject_149_148_145_143_129 : search 4 129 dd_149_148_145_143_129 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_130 : ℕ := extend dd_149_148_145_143 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_130 : search 4 130 dd_149_148_145_143_130 = false := by
+private def reject_149_148_145_143_130 : search 4 130 dd_149_148_145_143_130 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_131 : ℕ := extend dd_149_148_145_143 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_131 : search 4 131 dd_149_148_145_143_131 = false := by
+private def reject_149_148_145_143_131 : search 4 131 dd_149_148_145_143_131 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_132 : ℕ := extend dd_149_148_145_143 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_132 : search 4 132 dd_149_148_145_143_132 = false := by
+private def reject_149_148_145_143_132 : search 4 132 dd_149_148_145_143_132 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_133 : ℕ := extend dd_149_148_145_143 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_133 : search 4 133 dd_149_148_145_143_133 = false := by
+private def reject_149_148_145_143_133 : search 4 133 dd_149_148_145_143_133 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_134 : ℕ := extend dd_149_148_145_143 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_134 : search 4 134 dd_149_148_145_143_134 = false := by
+private def reject_149_148_145_143_134 : search 4 134 dd_149_148_145_143_134 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_135 : ℕ := extend dd_149_148_145_143 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_135 : search 4 135 dd_149_148_145_143_135 = false := by
+private def reject_149_148_145_143_135 : search 4 135 dd_149_148_145_143_135 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_136 : ℕ := extend dd_149_148_145_143 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_136 : search 4 136 dd_149_148_145_143_136 = false := by
+private def reject_149_148_145_143_136 : search 4 136 dd_149_148_145_143_136 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_137 : ℕ := extend dd_149_148_145_143 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_137 : search 4 137 dd_149_148_145_143_137 = false := by
+private def reject_149_148_145_143_137 : search 4 137 dd_149_148_145_143_137 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_138 : ℕ := extend dd_149_148_145_143 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_138 : search 4 138 dd_149_148_145_143_138 = false := by
+private def reject_149_148_145_143_138 : search 4 138 dd_149_148_145_143_138 = false := by
   decide +kernel
 
 private def dd_149_148_145_143_141 : ℕ := extend dd_149_148_145_143 141
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143_141 : search 4 141 dd_149_148_145_143_141 = false := by
+private def reject_149_148_145_143_141 : search 4 141 dd_149_148_145_143_141 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145_143 : search 5 143 dd_149_148_145_143 = false := by
+private def reject_149_148_145_143 : search 5 143 dd_149_148_145_143 = false := by
   change (search 4 123 dd_149_148_145_143_123 || (search 4 124 dd_149_148_145_143_124 || (search 4 125 dd_149_148_145_143_125 || (search 4 126 dd_149_148_145_143_126 || (search 4 127 dd_149_148_145_143_127 || (search 4 128 dd_149_148_145_143_128 || (search 4 129 dd_149_148_145_143_129 || (search 4 130 dd_149_148_145_143_130 || (search 4 131 dd_149_148_145_143_131 || (search 4 132 dd_149_148_145_143_132 || (search 4 133 dd_149_148_145_143_133 || (search 4 134 dd_149_148_145_143_134 || (search 4 135 dd_149_148_145_143_135 || (search 4 136 dd_149_148_145_143_136 || (search 4 137 dd_149_148_145_143_137 || (search 4 138 dd_149_148_145_143_138 || (search 4 141 dd_149_148_145_143_141 || (false)))))))))))))))))) = false
   rw [reject_149_148_145_143_123, reject_149_148_145_143_124, reject_149_148_145_143_125, reject_149_148_145_143_126, reject_149_148_145_143_127, reject_149_148_145_143_128, reject_149_148_145_143_129, reject_149_148_145_143_130, reject_149_148_145_143_131, reject_149_148_145_143_132, reject_149_148_145_143_133, reject_149_148_145_143_134, reject_149_148_145_143_135, reject_149_148_145_143_136, reject_149_148_145_143_137, reject_149_148_145_143_138, reject_149_148_145_143_141]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_145 : search 6 145 dd_149_148_145 = false := by
+private def reject_149_148_145 : search 6 145 dd_149_148_145 = false := by
   change (search 5 137 dd_149_148_145_137 || (search 5 138 dd_149_148_145_138 || (search 5 139 dd_149_148_145_139 || (search 5 140 dd_149_148_145_140 || (search 5 141 dd_149_148_145_141 || (search 5 142 dd_149_148_145_142 || (search 5 143 dd_149_148_145_143 || (false)))))))) = false
   rw [reject_149_148_145_137, reject_149_148_145_138, reject_149_148_145_139, reject_149_148_145_140, reject_149_148_145_141, reject_149_148_145_142, reject_149_148_145_143]
   rfl
@@ -7466,82 +7466,82 @@ private def dd_149_148_146_137_123 : ℕ := extend dd_149_148_146_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_123 : search 4 123 dd_149_148_146_137_123 = false := by
+private def reject_149_148_146_137_123 : search 4 123 dd_149_148_146_137_123 = false := by
   decide +kernel
 
 private def dd_149_148_146_137_124 : ℕ := extend dd_149_148_146_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_124 : search 4 124 dd_149_148_146_137_124 = false := by
+private def reject_149_148_146_137_124 : search 4 124 dd_149_148_146_137_124 = false := by
   decide +kernel
 
 private def dd_149_148_146_137_125 : ℕ := extend dd_149_148_146_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_125 : search 4 125 dd_149_148_146_137_125 = false := by
+private def reject_149_148_146_137_125 : search 4 125 dd_149_148_146_137_125 = false := by
   decide +kernel
 
 private def dd_149_148_146_137_126 : ℕ := extend dd_149_148_146_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_126 : search 4 126 dd_149_148_146_137_126 = false := by
+private def reject_149_148_146_137_126 : search 4 126 dd_149_148_146_137_126 = false := by
   decide +kernel
 
 private def dd_149_148_146_137_127 : ℕ := extend dd_149_148_146_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_127 : search 4 127 dd_149_148_146_137_127 = false := by
+private def reject_149_148_146_137_127 : search 4 127 dd_149_148_146_137_127 = false := by
   decide +kernel
 
 private def dd_149_148_146_137_128 : ℕ := extend dd_149_148_146_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_128 : search 4 128 dd_149_148_146_137_128 = false := by
+private def reject_149_148_146_137_128 : search 4 128 dd_149_148_146_137_128 = false := by
   decide +kernel
 
 private def dd_149_148_146_137_129 : ℕ := extend dd_149_148_146_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_129 : search 4 129 dd_149_148_146_137_129 = false := by
+private def reject_149_148_146_137_129 : search 4 129 dd_149_148_146_137_129 = false := by
   decide +kernel
 
 private def dd_149_148_146_137_130 : ℕ := extend dd_149_148_146_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_130 : search 4 130 dd_149_148_146_137_130 = false := by
+private def reject_149_148_146_137_130 : search 4 130 dd_149_148_146_137_130 = false := by
   decide +kernel
 
 private def dd_149_148_146_137_131 : ℕ := extend dd_149_148_146_137 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_131 : search 4 131 dd_149_148_146_137_131 = false := by
+private def reject_149_148_146_137_131 : search 4 131 dd_149_148_146_137_131 = false := by
   decide +kernel
 
 private def dd_149_148_146_137_132 : ℕ := extend dd_149_148_146_137 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_132 : search 4 132 dd_149_148_146_137_132 = false := by
+private def reject_149_148_146_137_132 : search 4 132 dd_149_148_146_137_132 = false := by
   decide +kernel
 
 private def dd_149_148_146_137_133 : ℕ := extend dd_149_148_146_137 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137_133 : search 4 133 dd_149_148_146_137_133 = false := by
+private def reject_149_148_146_137_133 : search 4 133 dd_149_148_146_137_133 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_137 : search 5 137 dd_149_148_146_137 = false := by
+private def reject_149_148_146_137 : search 5 137 dd_149_148_146_137 = false := by
   change (search 4 123 dd_149_148_146_137_123 || (search 4 124 dd_149_148_146_137_124 || (search 4 125 dd_149_148_146_137_125 || (search 4 126 dd_149_148_146_137_126 || (search 4 127 dd_149_148_146_137_127 || (search 4 128 dd_149_148_146_137_128 || (search 4 129 dd_149_148_146_137_129 || (search 4 130 dd_149_148_146_137_130 || (search 4 131 dd_149_148_146_137_131 || (search 4 132 dd_149_148_146_137_132 || (search 4 133 dd_149_148_146_137_133 || (false)))))))))))) = false
   rw [reject_149_148_146_137_123, reject_149_148_146_137_124, reject_149_148_146_137_125, reject_149_148_146_137_126, reject_149_148_146_137_127, reject_149_148_146_137_128, reject_149_148_146_137_129, reject_149_148_146_137_130, reject_149_148_146_137_131, reject_149_148_146_137_132, reject_149_148_146_137_133]
   rfl
@@ -7552,89 +7552,89 @@ private def dd_149_148_146_138_123 : ℕ := extend dd_149_148_146_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_123 : search 4 123 dd_149_148_146_138_123 = false := by
+private def reject_149_148_146_138_123 : search 4 123 dd_149_148_146_138_123 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_124 : ℕ := extend dd_149_148_146_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_124 : search 4 124 dd_149_148_146_138_124 = false := by
+private def reject_149_148_146_138_124 : search 4 124 dd_149_148_146_138_124 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_125 : ℕ := extend dd_149_148_146_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_125 : search 4 125 dd_149_148_146_138_125 = false := by
+private def reject_149_148_146_138_125 : search 4 125 dd_149_148_146_138_125 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_126 : ℕ := extend dd_149_148_146_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_126 : search 4 126 dd_149_148_146_138_126 = false := by
+private def reject_149_148_146_138_126 : search 4 126 dd_149_148_146_138_126 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_127 : ℕ := extend dd_149_148_146_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_127 : search 4 127 dd_149_148_146_138_127 = false := by
+private def reject_149_148_146_138_127 : search 4 127 dd_149_148_146_138_127 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_128 : ℕ := extend dd_149_148_146_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_128 : search 4 128 dd_149_148_146_138_128 = false := by
+private def reject_149_148_146_138_128 : search 4 128 dd_149_148_146_138_128 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_129 : ℕ := extend dd_149_148_146_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_129 : search 4 129 dd_149_148_146_138_129 = false := by
+private def reject_149_148_146_138_129 : search 4 129 dd_149_148_146_138_129 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_130 : ℕ := extend dd_149_148_146_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_130 : search 4 130 dd_149_148_146_138_130 = false := by
+private def reject_149_148_146_138_130 : search 4 130 dd_149_148_146_138_130 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_131 : ℕ := extend dd_149_148_146_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_131 : search 4 131 dd_149_148_146_138_131 = false := by
+private def reject_149_148_146_138_131 : search 4 131 dd_149_148_146_138_131 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_132 : ℕ := extend dd_149_148_146_138 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_132 : search 4 132 dd_149_148_146_138_132 = false := by
+private def reject_149_148_146_138_132 : search 4 132 dd_149_148_146_138_132 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_133 : ℕ := extend dd_149_148_146_138 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_133 : search 4 133 dd_149_148_146_138_133 = false := by
+private def reject_149_148_146_138_133 : search 4 133 dd_149_148_146_138_133 = false := by
   decide +kernel
 
 private def dd_149_148_146_138_134 : ℕ := extend dd_149_148_146_138 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138_134 : search 4 134 dd_149_148_146_138_134 = false := by
+private def reject_149_148_146_138_134 : search 4 134 dd_149_148_146_138_134 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_138 : search 5 138 dd_149_148_146_138 = false := by
+private def reject_149_148_146_138 : search 5 138 dd_149_148_146_138 = false := by
   change (search 4 123 dd_149_148_146_138_123 || (search 4 124 dd_149_148_146_138_124 || (search 4 125 dd_149_148_146_138_125 || (search 4 126 dd_149_148_146_138_126 || (search 4 127 dd_149_148_146_138_127 || (search 4 128 dd_149_148_146_138_128 || (search 4 129 dd_149_148_146_138_129 || (search 4 130 dd_149_148_146_138_130 || (search 4 131 dd_149_148_146_138_131 || (search 4 132 dd_149_148_146_138_132 || (search 4 133 dd_149_148_146_138_133 || (search 4 134 dd_149_148_146_138_134 || (false))))))))))))) = false
   rw [reject_149_148_146_138_123, reject_149_148_146_138_124, reject_149_148_146_138_125, reject_149_148_146_138_126, reject_149_148_146_138_127, reject_149_148_146_138_128, reject_149_148_146_138_129, reject_149_148_146_138_130, reject_149_148_146_138_131, reject_149_148_146_138_132, reject_149_148_146_138_133, reject_149_148_146_138_134]
   rfl
@@ -7645,96 +7645,96 @@ private def dd_149_148_146_139_123 : ℕ := extend dd_149_148_146_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_123 : search 4 123 dd_149_148_146_139_123 = false := by
+private def reject_149_148_146_139_123 : search 4 123 dd_149_148_146_139_123 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_124 : ℕ := extend dd_149_148_146_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_124 : search 4 124 dd_149_148_146_139_124 = false := by
+private def reject_149_148_146_139_124 : search 4 124 dd_149_148_146_139_124 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_125 : ℕ := extend dd_149_148_146_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_125 : search 4 125 dd_149_148_146_139_125 = false := by
+private def reject_149_148_146_139_125 : search 4 125 dd_149_148_146_139_125 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_126 : ℕ := extend dd_149_148_146_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_126 : search 4 126 dd_149_148_146_139_126 = false := by
+private def reject_149_148_146_139_126 : search 4 126 dd_149_148_146_139_126 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_127 : ℕ := extend dd_149_148_146_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_127 : search 4 127 dd_149_148_146_139_127 = false := by
+private def reject_149_148_146_139_127 : search 4 127 dd_149_148_146_139_127 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_128 : ℕ := extend dd_149_148_146_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_128 : search 4 128 dd_149_148_146_139_128 = false := by
+private def reject_149_148_146_139_128 : search 4 128 dd_149_148_146_139_128 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_129 : ℕ := extend dd_149_148_146_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_129 : search 4 129 dd_149_148_146_139_129 = false := by
+private def reject_149_148_146_139_129 : search 4 129 dd_149_148_146_139_129 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_130 : ℕ := extend dd_149_148_146_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_130 : search 4 130 dd_149_148_146_139_130 = false := by
+private def reject_149_148_146_139_130 : search 4 130 dd_149_148_146_139_130 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_131 : ℕ := extend dd_149_148_146_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_131 : search 4 131 dd_149_148_146_139_131 = false := by
+private def reject_149_148_146_139_131 : search 4 131 dd_149_148_146_139_131 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_132 : ℕ := extend dd_149_148_146_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_132 : search 4 132 dd_149_148_146_139_132 = false := by
+private def reject_149_148_146_139_132 : search 4 132 dd_149_148_146_139_132 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_133 : ℕ := extend dd_149_148_146_139 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_133 : search 4 133 dd_149_148_146_139_133 = false := by
+private def reject_149_148_146_139_133 : search 4 133 dd_149_148_146_139_133 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_134 : ℕ := extend dd_149_148_146_139 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_134 : search 4 134 dd_149_148_146_139_134 = false := by
+private def reject_149_148_146_139_134 : search 4 134 dd_149_148_146_139_134 = false := by
   decide +kernel
 
 private def dd_149_148_146_139_135 : ℕ := extend dd_149_148_146_139 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139_135 : search 4 135 dd_149_148_146_139_135 = false := by
+private def reject_149_148_146_139_135 : search 4 135 dd_149_148_146_139_135 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_139 : search 5 139 dd_149_148_146_139 = false := by
+private def reject_149_148_146_139 : search 5 139 dd_149_148_146_139 = false := by
   change (search 4 123 dd_149_148_146_139_123 || (search 4 124 dd_149_148_146_139_124 || (search 4 125 dd_149_148_146_139_125 || (search 4 126 dd_149_148_146_139_126 || (search 4 127 dd_149_148_146_139_127 || (search 4 128 dd_149_148_146_139_128 || (search 4 129 dd_149_148_146_139_129 || (search 4 130 dd_149_148_146_139_130 || (search 4 131 dd_149_148_146_139_131 || (search 4 132 dd_149_148_146_139_132 || (search 4 133 dd_149_148_146_139_133 || (search 4 134 dd_149_148_146_139_134 || (search 4 135 dd_149_148_146_139_135 || (false)))))))))))))) = false
   rw [reject_149_148_146_139_123, reject_149_148_146_139_124, reject_149_148_146_139_125, reject_149_148_146_139_126, reject_149_148_146_139_127, reject_149_148_146_139_128, reject_149_148_146_139_129, reject_149_148_146_139_130, reject_149_148_146_139_131, reject_149_148_146_139_132, reject_149_148_146_139_133, reject_149_148_146_139_134, reject_149_148_146_139_135]
   rfl
@@ -7745,103 +7745,103 @@ private def dd_149_148_146_140_123 : ℕ := extend dd_149_148_146_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_123 : search 4 123 dd_149_148_146_140_123 = false := by
+private def reject_149_148_146_140_123 : search 4 123 dd_149_148_146_140_123 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_124 : ℕ := extend dd_149_148_146_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_124 : search 4 124 dd_149_148_146_140_124 = false := by
+private def reject_149_148_146_140_124 : search 4 124 dd_149_148_146_140_124 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_125 : ℕ := extend dd_149_148_146_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_125 : search 4 125 dd_149_148_146_140_125 = false := by
+private def reject_149_148_146_140_125 : search 4 125 dd_149_148_146_140_125 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_126 : ℕ := extend dd_149_148_146_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_126 : search 4 126 dd_149_148_146_140_126 = false := by
+private def reject_149_148_146_140_126 : search 4 126 dd_149_148_146_140_126 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_127 : ℕ := extend dd_149_148_146_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_127 : search 4 127 dd_149_148_146_140_127 = false := by
+private def reject_149_148_146_140_127 : search 4 127 dd_149_148_146_140_127 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_128 : ℕ := extend dd_149_148_146_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_128 : search 4 128 dd_149_148_146_140_128 = false := by
+private def reject_149_148_146_140_128 : search 4 128 dd_149_148_146_140_128 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_129 : ℕ := extend dd_149_148_146_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_129 : search 4 129 dd_149_148_146_140_129 = false := by
+private def reject_149_148_146_140_129 : search 4 129 dd_149_148_146_140_129 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_130 : ℕ := extend dd_149_148_146_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_130 : search 4 130 dd_149_148_146_140_130 = false := by
+private def reject_149_148_146_140_130 : search 4 130 dd_149_148_146_140_130 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_131 : ℕ := extend dd_149_148_146_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_131 : search 4 131 dd_149_148_146_140_131 = false := by
+private def reject_149_148_146_140_131 : search 4 131 dd_149_148_146_140_131 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_132 : ℕ := extend dd_149_148_146_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_132 : search 4 132 dd_149_148_146_140_132 = false := by
+private def reject_149_148_146_140_132 : search 4 132 dd_149_148_146_140_132 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_133 : ℕ := extend dd_149_148_146_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_133 : search 4 133 dd_149_148_146_140_133 = false := by
+private def reject_149_148_146_140_133 : search 4 133 dd_149_148_146_140_133 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_134 : ℕ := extend dd_149_148_146_140 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_134 : search 4 134 dd_149_148_146_140_134 = false := by
+private def reject_149_148_146_140_134 : search 4 134 dd_149_148_146_140_134 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_135 : ℕ := extend dd_149_148_146_140 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_135 : search 4 135 dd_149_148_146_140_135 = false := by
+private def reject_149_148_146_140_135 : search 4 135 dd_149_148_146_140_135 = false := by
   decide +kernel
 
 private def dd_149_148_146_140_136 : ℕ := extend dd_149_148_146_140 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140_136 : search 4 136 dd_149_148_146_140_136 = false := by
+private def reject_149_148_146_140_136 : search 4 136 dd_149_148_146_140_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_140 : search 5 140 dd_149_148_146_140 = false := by
+private def reject_149_148_146_140 : search 5 140 dd_149_148_146_140 = false := by
   change (search 4 123 dd_149_148_146_140_123 || (search 4 124 dd_149_148_146_140_124 || (search 4 125 dd_149_148_146_140_125 || (search 4 126 dd_149_148_146_140_126 || (search 4 127 dd_149_148_146_140_127 || (search 4 128 dd_149_148_146_140_128 || (search 4 129 dd_149_148_146_140_129 || (search 4 130 dd_149_148_146_140_130 || (search 4 131 dd_149_148_146_140_131 || (search 4 132 dd_149_148_146_140_132 || (search 4 133 dd_149_148_146_140_133 || (search 4 134 dd_149_148_146_140_134 || (search 4 135 dd_149_148_146_140_135 || (search 4 136 dd_149_148_146_140_136 || (false))))))))))))))) = false
   rw [reject_149_148_146_140_123, reject_149_148_146_140_124, reject_149_148_146_140_125, reject_149_148_146_140_126, reject_149_148_146_140_127, reject_149_148_146_140_128, reject_149_148_146_140_129, reject_149_148_146_140_130, reject_149_148_146_140_131, reject_149_148_146_140_132, reject_149_148_146_140_133, reject_149_148_146_140_134, reject_149_148_146_140_135, reject_149_148_146_140_136]
   rfl
@@ -7852,110 +7852,110 @@ private def dd_149_148_146_141_123 : ℕ := extend dd_149_148_146_141 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_123 : search 4 123 dd_149_148_146_141_123 = false := by
+private def reject_149_148_146_141_123 : search 4 123 dd_149_148_146_141_123 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_124 : ℕ := extend dd_149_148_146_141 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_124 : search 4 124 dd_149_148_146_141_124 = false := by
+private def reject_149_148_146_141_124 : search 4 124 dd_149_148_146_141_124 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_125 : ℕ := extend dd_149_148_146_141 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_125 : search 4 125 dd_149_148_146_141_125 = false := by
+private def reject_149_148_146_141_125 : search 4 125 dd_149_148_146_141_125 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_126 : ℕ := extend dd_149_148_146_141 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_126 : search 4 126 dd_149_148_146_141_126 = false := by
+private def reject_149_148_146_141_126 : search 4 126 dd_149_148_146_141_126 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_127 : ℕ := extend dd_149_148_146_141 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_127 : search 4 127 dd_149_148_146_141_127 = false := by
+private def reject_149_148_146_141_127 : search 4 127 dd_149_148_146_141_127 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_128 : ℕ := extend dd_149_148_146_141 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_128 : search 4 128 dd_149_148_146_141_128 = false := by
+private def reject_149_148_146_141_128 : search 4 128 dd_149_148_146_141_128 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_129 : ℕ := extend dd_149_148_146_141 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_129 : search 4 129 dd_149_148_146_141_129 = false := by
+private def reject_149_148_146_141_129 : search 4 129 dd_149_148_146_141_129 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_130 : ℕ := extend dd_149_148_146_141 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_130 : search 4 130 dd_149_148_146_141_130 = false := by
+private def reject_149_148_146_141_130 : search 4 130 dd_149_148_146_141_130 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_131 : ℕ := extend dd_149_148_146_141 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_131 : search 4 131 dd_149_148_146_141_131 = false := by
+private def reject_149_148_146_141_131 : search 4 131 dd_149_148_146_141_131 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_132 : ℕ := extend dd_149_148_146_141 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_132 : search 4 132 dd_149_148_146_141_132 = false := by
+private def reject_149_148_146_141_132 : search 4 132 dd_149_148_146_141_132 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_133 : ℕ := extend dd_149_148_146_141 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_133 : search 4 133 dd_149_148_146_141_133 = false := by
+private def reject_149_148_146_141_133 : search 4 133 dd_149_148_146_141_133 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_134 : ℕ := extend dd_149_148_146_141 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_134 : search 4 134 dd_149_148_146_141_134 = false := by
+private def reject_149_148_146_141_134 : search 4 134 dd_149_148_146_141_134 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_135 : ℕ := extend dd_149_148_146_141 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_135 : search 4 135 dd_149_148_146_141_135 = false := by
+private def reject_149_148_146_141_135 : search 4 135 dd_149_148_146_141_135 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_136 : ℕ := extend dd_149_148_146_141 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_136 : search 4 136 dd_149_148_146_141_136 = false := by
+private def reject_149_148_146_141_136 : search 4 136 dd_149_148_146_141_136 = false := by
   decide +kernel
 
 private def dd_149_148_146_141_137 : ℕ := extend dd_149_148_146_141 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141_137 : search 4 137 dd_149_148_146_141_137 = false := by
+private def reject_149_148_146_141_137 : search 4 137 dd_149_148_146_141_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_141 : search 5 141 dd_149_148_146_141 = false := by
+private def reject_149_148_146_141 : search 5 141 dd_149_148_146_141 = false := by
   change (search 4 123 dd_149_148_146_141_123 || (search 4 124 dd_149_148_146_141_124 || (search 4 125 dd_149_148_146_141_125 || (search 4 126 dd_149_148_146_141_126 || (search 4 127 dd_149_148_146_141_127 || (search 4 128 dd_149_148_146_141_128 || (search 4 129 dd_149_148_146_141_129 || (search 4 130 dd_149_148_146_141_130 || (search 4 131 dd_149_148_146_141_131 || (search 4 132 dd_149_148_146_141_132 || (search 4 133 dd_149_148_146_141_133 || (search 4 134 dd_149_148_146_141_134 || (search 4 135 dd_149_148_146_141_135 || (search 4 136 dd_149_148_146_141_136 || (search 4 137 dd_149_148_146_141_137 || (false)))))))))))))))) = false
   rw [reject_149_148_146_141_123, reject_149_148_146_141_124, reject_149_148_146_141_125, reject_149_148_146_141_126, reject_149_148_146_141_127, reject_149_148_146_141_128, reject_149_148_146_141_129, reject_149_148_146_141_130, reject_149_148_146_141_131, reject_149_148_146_141_132, reject_149_148_146_141_133, reject_149_148_146_141_134, reject_149_148_146_141_135, reject_149_148_146_141_136, reject_149_148_146_141_137]
   rfl
@@ -7966,117 +7966,117 @@ private def dd_149_148_146_142_123 : ℕ := extend dd_149_148_146_142 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_123 : search 4 123 dd_149_148_146_142_123 = false := by
+private def reject_149_148_146_142_123 : search 4 123 dd_149_148_146_142_123 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_124 : ℕ := extend dd_149_148_146_142 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_124 : search 4 124 dd_149_148_146_142_124 = false := by
+private def reject_149_148_146_142_124 : search 4 124 dd_149_148_146_142_124 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_125 : ℕ := extend dd_149_148_146_142 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_125 : search 4 125 dd_149_148_146_142_125 = false := by
+private def reject_149_148_146_142_125 : search 4 125 dd_149_148_146_142_125 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_126 : ℕ := extend dd_149_148_146_142 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_126 : search 4 126 dd_149_148_146_142_126 = false := by
+private def reject_149_148_146_142_126 : search 4 126 dd_149_148_146_142_126 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_127 : ℕ := extend dd_149_148_146_142 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_127 : search 4 127 dd_149_148_146_142_127 = false := by
+private def reject_149_148_146_142_127 : search 4 127 dd_149_148_146_142_127 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_128 : ℕ := extend dd_149_148_146_142 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_128 : search 4 128 dd_149_148_146_142_128 = false := by
+private def reject_149_148_146_142_128 : search 4 128 dd_149_148_146_142_128 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_129 : ℕ := extend dd_149_148_146_142 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_129 : search 4 129 dd_149_148_146_142_129 = false := by
+private def reject_149_148_146_142_129 : search 4 129 dd_149_148_146_142_129 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_130 : ℕ := extend dd_149_148_146_142 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_130 : search 4 130 dd_149_148_146_142_130 = false := by
+private def reject_149_148_146_142_130 : search 4 130 dd_149_148_146_142_130 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_131 : ℕ := extend dd_149_148_146_142 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_131 : search 4 131 dd_149_148_146_142_131 = false := by
+private def reject_149_148_146_142_131 : search 4 131 dd_149_148_146_142_131 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_132 : ℕ := extend dd_149_148_146_142 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_132 : search 4 132 dd_149_148_146_142_132 = false := by
+private def reject_149_148_146_142_132 : search 4 132 dd_149_148_146_142_132 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_133 : ℕ := extend dd_149_148_146_142 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_133 : search 4 133 dd_149_148_146_142_133 = false := by
+private def reject_149_148_146_142_133 : search 4 133 dd_149_148_146_142_133 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_134 : ℕ := extend dd_149_148_146_142 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_134 : search 4 134 dd_149_148_146_142_134 = false := by
+private def reject_149_148_146_142_134 : search 4 134 dd_149_148_146_142_134 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_135 : ℕ := extend dd_149_148_146_142 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_135 : search 4 135 dd_149_148_146_142_135 = false := by
+private def reject_149_148_146_142_135 : search 4 135 dd_149_148_146_142_135 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_136 : ℕ := extend dd_149_148_146_142 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_136 : search 4 136 dd_149_148_146_142_136 = false := by
+private def reject_149_148_146_142_136 : search 4 136 dd_149_148_146_142_136 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_137 : ℕ := extend dd_149_148_146_142 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_137 : search 4 137 dd_149_148_146_142_137 = false := by
+private def reject_149_148_146_142_137 : search 4 137 dd_149_148_146_142_137 = false := by
   decide +kernel
 
 private def dd_149_148_146_142_138 : ℕ := extend dd_149_148_146_142 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142_138 : search 4 138 dd_149_148_146_142_138 = false := by
+private def reject_149_148_146_142_138 : search 4 138 dd_149_148_146_142_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_142 : search 5 142 dd_149_148_146_142 = false := by
+private def reject_149_148_146_142 : search 5 142 dd_149_148_146_142 = false := by
   change (search 4 123 dd_149_148_146_142_123 || (search 4 124 dd_149_148_146_142_124 || (search 4 125 dd_149_148_146_142_125 || (search 4 126 dd_149_148_146_142_126 || (search 4 127 dd_149_148_146_142_127 || (search 4 128 dd_149_148_146_142_128 || (search 4 129 dd_149_148_146_142_129 || (search 4 130 dd_149_148_146_142_130 || (search 4 131 dd_149_148_146_142_131 || (search 4 132 dd_149_148_146_142_132 || (search 4 133 dd_149_148_146_142_133 || (search 4 134 dd_149_148_146_142_134 || (search 4 135 dd_149_148_146_142_135 || (search 4 136 dd_149_148_146_142_136 || (search 4 137 dd_149_148_146_142_137 || (search 4 138 dd_149_148_146_142_138 || (false))))))))))))))))) = false
   rw [reject_149_148_146_142_123, reject_149_148_146_142_124, reject_149_148_146_142_125, reject_149_148_146_142_126, reject_149_148_146_142_127, reject_149_148_146_142_128, reject_149_148_146_142_129, reject_149_148_146_142_130, reject_149_148_146_142_131, reject_149_148_146_142_132, reject_149_148_146_142_133, reject_149_148_146_142_134, reject_149_148_146_142_135, reject_149_148_146_142_136, reject_149_148_146_142_137, reject_149_148_146_142_138]
   rfl
@@ -8087,124 +8087,124 @@ private def dd_149_148_146_143_123 : ℕ := extend dd_149_148_146_143 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_123 : search 4 123 dd_149_148_146_143_123 = false := by
+private def reject_149_148_146_143_123 : search 4 123 dd_149_148_146_143_123 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_124 : ℕ := extend dd_149_148_146_143 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_124 : search 4 124 dd_149_148_146_143_124 = false := by
+private def reject_149_148_146_143_124 : search 4 124 dd_149_148_146_143_124 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_125 : ℕ := extend dd_149_148_146_143 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_125 : search 4 125 dd_149_148_146_143_125 = false := by
+private def reject_149_148_146_143_125 : search 4 125 dd_149_148_146_143_125 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_126 : ℕ := extend dd_149_148_146_143 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_126 : search 4 126 dd_149_148_146_143_126 = false := by
+private def reject_149_148_146_143_126 : search 4 126 dd_149_148_146_143_126 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_127 : ℕ := extend dd_149_148_146_143 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_127 : search 4 127 dd_149_148_146_143_127 = false := by
+private def reject_149_148_146_143_127 : search 4 127 dd_149_148_146_143_127 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_128 : ℕ := extend dd_149_148_146_143 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_128 : search 4 128 dd_149_148_146_143_128 = false := by
+private def reject_149_148_146_143_128 : search 4 128 dd_149_148_146_143_128 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_129 : ℕ := extend dd_149_148_146_143 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_129 : search 4 129 dd_149_148_146_143_129 = false := by
+private def reject_149_148_146_143_129 : search 4 129 dd_149_148_146_143_129 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_130 : ℕ := extend dd_149_148_146_143 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_130 : search 4 130 dd_149_148_146_143_130 = false := by
+private def reject_149_148_146_143_130 : search 4 130 dd_149_148_146_143_130 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_131 : ℕ := extend dd_149_148_146_143 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_131 : search 4 131 dd_149_148_146_143_131 = false := by
+private def reject_149_148_146_143_131 : search 4 131 dd_149_148_146_143_131 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_132 : ℕ := extend dd_149_148_146_143 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_132 : search 4 132 dd_149_148_146_143_132 = false := by
+private def reject_149_148_146_143_132 : search 4 132 dd_149_148_146_143_132 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_133 : ℕ := extend dd_149_148_146_143 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_133 : search 4 133 dd_149_148_146_143_133 = false := by
+private def reject_149_148_146_143_133 : search 4 133 dd_149_148_146_143_133 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_134 : ℕ := extend dd_149_148_146_143 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_134 : search 4 134 dd_149_148_146_143_134 = false := by
+private def reject_149_148_146_143_134 : search 4 134 dd_149_148_146_143_134 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_135 : ℕ := extend dd_149_148_146_143 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_135 : search 4 135 dd_149_148_146_143_135 = false := by
+private def reject_149_148_146_143_135 : search 4 135 dd_149_148_146_143_135 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_136 : ℕ := extend dd_149_148_146_143 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_136 : search 4 136 dd_149_148_146_143_136 = false := by
+private def reject_149_148_146_143_136 : search 4 136 dd_149_148_146_143_136 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_137 : ℕ := extend dd_149_148_146_143 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_137 : search 4 137 dd_149_148_146_143_137 = false := by
+private def reject_149_148_146_143_137 : search 4 137 dd_149_148_146_143_137 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_138 : ℕ := extend dd_149_148_146_143 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_138 : search 4 138 dd_149_148_146_143_138 = false := by
+private def reject_149_148_146_143_138 : search 4 138 dd_149_148_146_143_138 = false := by
   decide +kernel
 
 private def dd_149_148_146_143_139 : ℕ := extend dd_149_148_146_143 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143_139 : search 4 139 dd_149_148_146_143_139 = false := by
+private def reject_149_148_146_143_139 : search 4 139 dd_149_148_146_143_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_143 : search 5 143 dd_149_148_146_143 = false := by
+private def reject_149_148_146_143 : search 5 143 dd_149_148_146_143 = false := by
   change (search 4 123 dd_149_148_146_143_123 || (search 4 124 dd_149_148_146_143_124 || (search 4 125 dd_149_148_146_143_125 || (search 4 126 dd_149_148_146_143_126 || (search 4 127 dd_149_148_146_143_127 || (search 4 128 dd_149_148_146_143_128 || (search 4 129 dd_149_148_146_143_129 || (search 4 130 dd_149_148_146_143_130 || (search 4 131 dd_149_148_146_143_131 || (search 4 132 dd_149_148_146_143_132 || (search 4 133 dd_149_148_146_143_133 || (search 4 134 dd_149_148_146_143_134 || (search 4 135 dd_149_148_146_143_135 || (search 4 136 dd_149_148_146_143_136 || (search 4 137 dd_149_148_146_143_137 || (search 4 138 dd_149_148_146_143_138 || (search 4 139 dd_149_148_146_143_139 || (false)))))))))))))))))) = false
   rw [reject_149_148_146_143_123, reject_149_148_146_143_124, reject_149_148_146_143_125, reject_149_148_146_143_126, reject_149_148_146_143_127, reject_149_148_146_143_128, reject_149_148_146_143_129, reject_149_148_146_143_130, reject_149_148_146_143_131, reject_149_148_146_143_132, reject_149_148_146_143_133, reject_149_148_146_143_134, reject_149_148_146_143_135, reject_149_148_146_143_136, reject_149_148_146_143_137, reject_149_148_146_143_138, reject_149_148_146_143_139]
   rfl
@@ -8215,138 +8215,138 @@ private def dd_149_148_146_144_123 : ℕ := extend dd_149_148_146_144 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_123 : search 4 123 dd_149_148_146_144_123 = false := by
+private def reject_149_148_146_144_123 : search 4 123 dd_149_148_146_144_123 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_124 : ℕ := extend dd_149_148_146_144 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_124 : search 4 124 dd_149_148_146_144_124 = false := by
+private def reject_149_148_146_144_124 : search 4 124 dd_149_148_146_144_124 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_125 : ℕ := extend dd_149_148_146_144 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_125 : search 4 125 dd_149_148_146_144_125 = false := by
+private def reject_149_148_146_144_125 : search 4 125 dd_149_148_146_144_125 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_126 : ℕ := extend dd_149_148_146_144 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_126 : search 4 126 dd_149_148_146_144_126 = false := by
+private def reject_149_148_146_144_126 : search 4 126 dd_149_148_146_144_126 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_127 : ℕ := extend dd_149_148_146_144 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_127 : search 4 127 dd_149_148_146_144_127 = false := by
+private def reject_149_148_146_144_127 : search 4 127 dd_149_148_146_144_127 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_128 : ℕ := extend dd_149_148_146_144 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_128 : search 4 128 dd_149_148_146_144_128 = false := by
+private def reject_149_148_146_144_128 : search 4 128 dd_149_148_146_144_128 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_129 : ℕ := extend dd_149_148_146_144 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_129 : search 4 129 dd_149_148_146_144_129 = false := by
+private def reject_149_148_146_144_129 : search 4 129 dd_149_148_146_144_129 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_130 : ℕ := extend dd_149_148_146_144 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_130 : search 4 130 dd_149_148_146_144_130 = false := by
+private def reject_149_148_146_144_130 : search 4 130 dd_149_148_146_144_130 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_131 : ℕ := extend dd_149_148_146_144 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_131 : search 4 131 dd_149_148_146_144_131 = false := by
+private def reject_149_148_146_144_131 : search 4 131 dd_149_148_146_144_131 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_132 : ℕ := extend dd_149_148_146_144 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_132 : search 4 132 dd_149_148_146_144_132 = false := by
+private def reject_149_148_146_144_132 : search 4 132 dd_149_148_146_144_132 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_133 : ℕ := extend dd_149_148_146_144 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_133 : search 4 133 dd_149_148_146_144_133 = false := by
+private def reject_149_148_146_144_133 : search 4 133 dd_149_148_146_144_133 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_134 : ℕ := extend dd_149_148_146_144 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_134 : search 4 134 dd_149_148_146_144_134 = false := by
+private def reject_149_148_146_144_134 : search 4 134 dd_149_148_146_144_134 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_135 : ℕ := extend dd_149_148_146_144 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_135 : search 4 135 dd_149_148_146_144_135 = false := by
+private def reject_149_148_146_144_135 : search 4 135 dd_149_148_146_144_135 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_136 : ℕ := extend dd_149_148_146_144 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_136 : search 4 136 dd_149_148_146_144_136 = false := by
+private def reject_149_148_146_144_136 : search 4 136 dd_149_148_146_144_136 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_137 : ℕ := extend dd_149_148_146_144 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_137 : search 4 137 dd_149_148_146_144_137 = false := by
+private def reject_149_148_146_144_137 : search 4 137 dd_149_148_146_144_137 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_138 : ℕ := extend dd_149_148_146_144 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_138 : search 4 138 dd_149_148_146_144_138 = false := by
+private def reject_149_148_146_144_138 : search 4 138 dd_149_148_146_144_138 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_139 : ℕ := extend dd_149_148_146_144 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_139 : search 4 139 dd_149_148_146_144_139 = false := by
+private def reject_149_148_146_144_139 : search 4 139 dd_149_148_146_144_139 = false := by
   decide +kernel
 
 private def dd_149_148_146_144_140 : ℕ := extend dd_149_148_146_144 140
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144_140 : search 4 140 dd_149_148_146_144_140 = false := by
+private def reject_149_148_146_144_140 : search 4 140 dd_149_148_146_144_140 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146_144 : search 5 144 dd_149_148_146_144 = false := by
+private def reject_149_148_146_144 : search 5 144 dd_149_148_146_144 = false := by
   change (search 4 123 dd_149_148_146_144_123 || (search 4 124 dd_149_148_146_144_124 || (search 4 125 dd_149_148_146_144_125 || (search 4 126 dd_149_148_146_144_126 || (search 4 127 dd_149_148_146_144_127 || (search 4 128 dd_149_148_146_144_128 || (search 4 129 dd_149_148_146_144_129 || (search 4 130 dd_149_148_146_144_130 || (search 4 131 dd_149_148_146_144_131 || (search 4 132 dd_149_148_146_144_132 || (search 4 133 dd_149_148_146_144_133 || (search 4 134 dd_149_148_146_144_134 || (search 4 135 dd_149_148_146_144_135 || (search 4 136 dd_149_148_146_144_136 || (search 4 137 dd_149_148_146_144_137 || (search 4 138 dd_149_148_146_144_138 || (search 4 139 dd_149_148_146_144_139 || (search 4 140 dd_149_148_146_144_140 || (false))))))))))))))))))) = false
   rw [reject_149_148_146_144_123, reject_149_148_146_144_124, reject_149_148_146_144_125, reject_149_148_146_144_126, reject_149_148_146_144_127, reject_149_148_146_144_128, reject_149_148_146_144_129, reject_149_148_146_144_130, reject_149_148_146_144_131, reject_149_148_146_144_132, reject_149_148_146_144_133, reject_149_148_146_144_134, reject_149_148_146_144_135, reject_149_148_146_144_136, reject_149_148_146_144_137, reject_149_148_146_144_138, reject_149_148_146_144_139, reject_149_148_146_144_140]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_146 : search 6 146 dd_149_148_146 = false := by
+private def reject_149_148_146 : search 6 146 dd_149_148_146 = false := by
   change (search 5 137 dd_149_148_146_137 || (search 5 138 dd_149_148_146_138 || (search 5 139 dd_149_148_146_139 || (search 5 140 dd_149_148_146_140 || (search 5 141 dd_149_148_146_141 || (search 5 142 dd_149_148_146_142 || (search 5 143 dd_149_148_146_143 || (search 5 144 dd_149_148_146_144 || (false))))))))) = false
   rw [reject_149_148_146_137, reject_149_148_146_138, reject_149_148_146_139, reject_149_148_146_140, reject_149_148_146_141, reject_149_148_146_142, reject_149_148_146_143, reject_149_148_146_144]
   rfl
@@ -8359,89 +8359,89 @@ private def dd_149_148_147_137_123 : ℕ := extend dd_149_148_147_137 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_123 : search 4 123 dd_149_148_147_137_123 = false := by
+private def reject_149_148_147_137_123 : search 4 123 dd_149_148_147_137_123 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_124 : ℕ := extend dd_149_148_147_137 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_124 : search 4 124 dd_149_148_147_137_124 = false := by
+private def reject_149_148_147_137_124 : search 4 124 dd_149_148_147_137_124 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_125 : ℕ := extend dd_149_148_147_137 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_125 : search 4 125 dd_149_148_147_137_125 = false := by
+private def reject_149_148_147_137_125 : search 4 125 dd_149_148_147_137_125 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_126 : ℕ := extend dd_149_148_147_137 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_126 : search 4 126 dd_149_148_147_137_126 = false := by
+private def reject_149_148_147_137_126 : search 4 126 dd_149_148_147_137_126 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_127 : ℕ := extend dd_149_148_147_137 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_127 : search 4 127 dd_149_148_147_137_127 = false := by
+private def reject_149_148_147_137_127 : search 4 127 dd_149_148_147_137_127 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_128 : ℕ := extend dd_149_148_147_137 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_128 : search 4 128 dd_149_148_147_137_128 = false := by
+private def reject_149_148_147_137_128 : search 4 128 dd_149_148_147_137_128 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_129 : ℕ := extend dd_149_148_147_137 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_129 : search 4 129 dd_149_148_147_137_129 = false := by
+private def reject_149_148_147_137_129 : search 4 129 dd_149_148_147_137_129 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_130 : ℕ := extend dd_149_148_147_137 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_130 : search 4 130 dd_149_148_147_137_130 = false := by
+private def reject_149_148_147_137_130 : search 4 130 dd_149_148_147_137_130 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_131 : ℕ := extend dd_149_148_147_137 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_131 : search 4 131 dd_149_148_147_137_131 = false := by
+private def reject_149_148_147_137_131 : search 4 131 dd_149_148_147_137_131 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_132 : ℕ := extend dd_149_148_147_137 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_132 : search 4 132 dd_149_148_147_137_132 = false := by
+private def reject_149_148_147_137_132 : search 4 132 dd_149_148_147_137_132 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_133 : ℕ := extend dd_149_148_147_137 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_133 : search 4 133 dd_149_148_147_137_133 = false := by
+private def reject_149_148_147_137_133 : search 4 133 dd_149_148_147_137_133 = false := by
   decide +kernel
 
 private def dd_149_148_147_137_134 : ℕ := extend dd_149_148_147_137 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137_134 : search 4 134 dd_149_148_147_137_134 = false := by
+private def reject_149_148_147_137_134 : search 4 134 dd_149_148_147_137_134 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_137 : search 5 137 dd_149_148_147_137 = false := by
+private def reject_149_148_147_137 : search 5 137 dd_149_148_147_137 = false := by
   change (search 4 123 dd_149_148_147_137_123 || (search 4 124 dd_149_148_147_137_124 || (search 4 125 dd_149_148_147_137_125 || (search 4 126 dd_149_148_147_137_126 || (search 4 127 dd_149_148_147_137_127 || (search 4 128 dd_149_148_147_137_128 || (search 4 129 dd_149_148_147_137_129 || (search 4 130 dd_149_148_147_137_130 || (search 4 131 dd_149_148_147_137_131 || (search 4 132 dd_149_148_147_137_132 || (search 4 133 dd_149_148_147_137_133 || (search 4 134 dd_149_148_147_137_134 || (false))))))))))))) = false
   rw [reject_149_148_147_137_123, reject_149_148_147_137_124, reject_149_148_147_137_125, reject_149_148_147_137_126, reject_149_148_147_137_127, reject_149_148_147_137_128, reject_149_148_147_137_129, reject_149_148_147_137_130, reject_149_148_147_137_131, reject_149_148_147_137_132, reject_149_148_147_137_133, reject_149_148_147_137_134]
   rfl
@@ -8452,96 +8452,96 @@ private def dd_149_148_147_138_123 : ℕ := extend dd_149_148_147_138 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_123 : search 4 123 dd_149_148_147_138_123 = false := by
+private def reject_149_148_147_138_123 : search 4 123 dd_149_148_147_138_123 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_124 : ℕ := extend dd_149_148_147_138 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_124 : search 4 124 dd_149_148_147_138_124 = false := by
+private def reject_149_148_147_138_124 : search 4 124 dd_149_148_147_138_124 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_125 : ℕ := extend dd_149_148_147_138 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_125 : search 4 125 dd_149_148_147_138_125 = false := by
+private def reject_149_148_147_138_125 : search 4 125 dd_149_148_147_138_125 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_126 : ℕ := extend dd_149_148_147_138 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_126 : search 4 126 dd_149_148_147_138_126 = false := by
+private def reject_149_148_147_138_126 : search 4 126 dd_149_148_147_138_126 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_127 : ℕ := extend dd_149_148_147_138 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_127 : search 4 127 dd_149_148_147_138_127 = false := by
+private def reject_149_148_147_138_127 : search 4 127 dd_149_148_147_138_127 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_128 : ℕ := extend dd_149_148_147_138 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_128 : search 4 128 dd_149_148_147_138_128 = false := by
+private def reject_149_148_147_138_128 : search 4 128 dd_149_148_147_138_128 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_129 : ℕ := extend dd_149_148_147_138 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_129 : search 4 129 dd_149_148_147_138_129 = false := by
+private def reject_149_148_147_138_129 : search 4 129 dd_149_148_147_138_129 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_130 : ℕ := extend dd_149_148_147_138 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_130 : search 4 130 dd_149_148_147_138_130 = false := by
+private def reject_149_148_147_138_130 : search 4 130 dd_149_148_147_138_130 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_131 : ℕ := extend dd_149_148_147_138 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_131 : search 4 131 dd_149_148_147_138_131 = false := by
+private def reject_149_148_147_138_131 : search 4 131 dd_149_148_147_138_131 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_132 : ℕ := extend dd_149_148_147_138 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_132 : search 4 132 dd_149_148_147_138_132 = false := by
+private def reject_149_148_147_138_132 : search 4 132 dd_149_148_147_138_132 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_133 : ℕ := extend dd_149_148_147_138 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_133 : search 4 133 dd_149_148_147_138_133 = false := by
+private def reject_149_148_147_138_133 : search 4 133 dd_149_148_147_138_133 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_134 : ℕ := extend dd_149_148_147_138 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_134 : search 4 134 dd_149_148_147_138_134 = false := by
+private def reject_149_148_147_138_134 : search 4 134 dd_149_148_147_138_134 = false := by
   decide +kernel
 
 private def dd_149_148_147_138_135 : ℕ := extend dd_149_148_147_138 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138_135 : search 4 135 dd_149_148_147_138_135 = false := by
+private def reject_149_148_147_138_135 : search 4 135 dd_149_148_147_138_135 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_138 : search 5 138 dd_149_148_147_138 = false := by
+private def reject_149_148_147_138 : search 5 138 dd_149_148_147_138 = false := by
   change (search 4 123 dd_149_148_147_138_123 || (search 4 124 dd_149_148_147_138_124 || (search 4 125 dd_149_148_147_138_125 || (search 4 126 dd_149_148_147_138_126 || (search 4 127 dd_149_148_147_138_127 || (search 4 128 dd_149_148_147_138_128 || (search 4 129 dd_149_148_147_138_129 || (search 4 130 dd_149_148_147_138_130 || (search 4 131 dd_149_148_147_138_131 || (search 4 132 dd_149_148_147_138_132 || (search 4 133 dd_149_148_147_138_133 || (search 4 134 dd_149_148_147_138_134 || (search 4 135 dd_149_148_147_138_135 || (false)))))))))))))) = false
   rw [reject_149_148_147_138_123, reject_149_148_147_138_124, reject_149_148_147_138_125, reject_149_148_147_138_126, reject_149_148_147_138_127, reject_149_148_147_138_128, reject_149_148_147_138_129, reject_149_148_147_138_130, reject_149_148_147_138_131, reject_149_148_147_138_132, reject_149_148_147_138_133, reject_149_148_147_138_134, reject_149_148_147_138_135]
   rfl
@@ -8552,103 +8552,103 @@ private def dd_149_148_147_139_123 : ℕ := extend dd_149_148_147_139 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_123 : search 4 123 dd_149_148_147_139_123 = false := by
+private def reject_149_148_147_139_123 : search 4 123 dd_149_148_147_139_123 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_124 : ℕ := extend dd_149_148_147_139 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_124 : search 4 124 dd_149_148_147_139_124 = false := by
+private def reject_149_148_147_139_124 : search 4 124 dd_149_148_147_139_124 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_125 : ℕ := extend dd_149_148_147_139 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_125 : search 4 125 dd_149_148_147_139_125 = false := by
+private def reject_149_148_147_139_125 : search 4 125 dd_149_148_147_139_125 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_126 : ℕ := extend dd_149_148_147_139 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_126 : search 4 126 dd_149_148_147_139_126 = false := by
+private def reject_149_148_147_139_126 : search 4 126 dd_149_148_147_139_126 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_127 : ℕ := extend dd_149_148_147_139 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_127 : search 4 127 dd_149_148_147_139_127 = false := by
+private def reject_149_148_147_139_127 : search 4 127 dd_149_148_147_139_127 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_128 : ℕ := extend dd_149_148_147_139 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_128 : search 4 128 dd_149_148_147_139_128 = false := by
+private def reject_149_148_147_139_128 : search 4 128 dd_149_148_147_139_128 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_129 : ℕ := extend dd_149_148_147_139 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_129 : search 4 129 dd_149_148_147_139_129 = false := by
+private def reject_149_148_147_139_129 : search 4 129 dd_149_148_147_139_129 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_130 : ℕ := extend dd_149_148_147_139 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_130 : search 4 130 dd_149_148_147_139_130 = false := by
+private def reject_149_148_147_139_130 : search 4 130 dd_149_148_147_139_130 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_131 : ℕ := extend dd_149_148_147_139 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_131 : search 4 131 dd_149_148_147_139_131 = false := by
+private def reject_149_148_147_139_131 : search 4 131 dd_149_148_147_139_131 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_132 : ℕ := extend dd_149_148_147_139 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_132 : search 4 132 dd_149_148_147_139_132 = false := by
+private def reject_149_148_147_139_132 : search 4 132 dd_149_148_147_139_132 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_133 : ℕ := extend dd_149_148_147_139 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_133 : search 4 133 dd_149_148_147_139_133 = false := by
+private def reject_149_148_147_139_133 : search 4 133 dd_149_148_147_139_133 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_134 : ℕ := extend dd_149_148_147_139 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_134 : search 4 134 dd_149_148_147_139_134 = false := by
+private def reject_149_148_147_139_134 : search 4 134 dd_149_148_147_139_134 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_135 : ℕ := extend dd_149_148_147_139 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_135 : search 4 135 dd_149_148_147_139_135 = false := by
+private def reject_149_148_147_139_135 : search 4 135 dd_149_148_147_139_135 = false := by
   decide +kernel
 
 private def dd_149_148_147_139_136 : ℕ := extend dd_149_148_147_139 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139_136 : search 4 136 dd_149_148_147_139_136 = false := by
+private def reject_149_148_147_139_136 : search 4 136 dd_149_148_147_139_136 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_139 : search 5 139 dd_149_148_147_139 = false := by
+private def reject_149_148_147_139 : search 5 139 dd_149_148_147_139 = false := by
   change (search 4 123 dd_149_148_147_139_123 || (search 4 124 dd_149_148_147_139_124 || (search 4 125 dd_149_148_147_139_125 || (search 4 126 dd_149_148_147_139_126 || (search 4 127 dd_149_148_147_139_127 || (search 4 128 dd_149_148_147_139_128 || (search 4 129 dd_149_148_147_139_129 || (search 4 130 dd_149_148_147_139_130 || (search 4 131 dd_149_148_147_139_131 || (search 4 132 dd_149_148_147_139_132 || (search 4 133 dd_149_148_147_139_133 || (search 4 134 dd_149_148_147_139_134 || (search 4 135 dd_149_148_147_139_135 || (search 4 136 dd_149_148_147_139_136 || (false))))))))))))))) = false
   rw [reject_149_148_147_139_123, reject_149_148_147_139_124, reject_149_148_147_139_125, reject_149_148_147_139_126, reject_149_148_147_139_127, reject_149_148_147_139_128, reject_149_148_147_139_129, reject_149_148_147_139_130, reject_149_148_147_139_131, reject_149_148_147_139_132, reject_149_148_147_139_133, reject_149_148_147_139_134, reject_149_148_147_139_135, reject_149_148_147_139_136]
   rfl
@@ -8659,110 +8659,110 @@ private def dd_149_148_147_140_123 : ℕ := extend dd_149_148_147_140 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_123 : search 4 123 dd_149_148_147_140_123 = false := by
+private def reject_149_148_147_140_123 : search 4 123 dd_149_148_147_140_123 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_124 : ℕ := extend dd_149_148_147_140 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_124 : search 4 124 dd_149_148_147_140_124 = false := by
+private def reject_149_148_147_140_124 : search 4 124 dd_149_148_147_140_124 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_125 : ℕ := extend dd_149_148_147_140 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_125 : search 4 125 dd_149_148_147_140_125 = false := by
+private def reject_149_148_147_140_125 : search 4 125 dd_149_148_147_140_125 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_126 : ℕ := extend dd_149_148_147_140 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_126 : search 4 126 dd_149_148_147_140_126 = false := by
+private def reject_149_148_147_140_126 : search 4 126 dd_149_148_147_140_126 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_127 : ℕ := extend dd_149_148_147_140 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_127 : search 4 127 dd_149_148_147_140_127 = false := by
+private def reject_149_148_147_140_127 : search 4 127 dd_149_148_147_140_127 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_128 : ℕ := extend dd_149_148_147_140 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_128 : search 4 128 dd_149_148_147_140_128 = false := by
+private def reject_149_148_147_140_128 : search 4 128 dd_149_148_147_140_128 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_129 : ℕ := extend dd_149_148_147_140 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_129 : search 4 129 dd_149_148_147_140_129 = false := by
+private def reject_149_148_147_140_129 : search 4 129 dd_149_148_147_140_129 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_130 : ℕ := extend dd_149_148_147_140 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_130 : search 4 130 dd_149_148_147_140_130 = false := by
+private def reject_149_148_147_140_130 : search 4 130 dd_149_148_147_140_130 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_131 : ℕ := extend dd_149_148_147_140 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_131 : search 4 131 dd_149_148_147_140_131 = false := by
+private def reject_149_148_147_140_131 : search 4 131 dd_149_148_147_140_131 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_132 : ℕ := extend dd_149_148_147_140 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_132 : search 4 132 dd_149_148_147_140_132 = false := by
+private def reject_149_148_147_140_132 : search 4 132 dd_149_148_147_140_132 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_133 : ℕ := extend dd_149_148_147_140 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_133 : search 4 133 dd_149_148_147_140_133 = false := by
+private def reject_149_148_147_140_133 : search 4 133 dd_149_148_147_140_133 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_134 : ℕ := extend dd_149_148_147_140 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_134 : search 4 134 dd_149_148_147_140_134 = false := by
+private def reject_149_148_147_140_134 : search 4 134 dd_149_148_147_140_134 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_135 : ℕ := extend dd_149_148_147_140 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_135 : search 4 135 dd_149_148_147_140_135 = false := by
+private def reject_149_148_147_140_135 : search 4 135 dd_149_148_147_140_135 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_136 : ℕ := extend dd_149_148_147_140 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_136 : search 4 136 dd_149_148_147_140_136 = false := by
+private def reject_149_148_147_140_136 : search 4 136 dd_149_148_147_140_136 = false := by
   decide +kernel
 
 private def dd_149_148_147_140_137 : ℕ := extend dd_149_148_147_140 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140_137 : search 4 137 dd_149_148_147_140_137 = false := by
+private def reject_149_148_147_140_137 : search 4 137 dd_149_148_147_140_137 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_140 : search 5 140 dd_149_148_147_140 = false := by
+private def reject_149_148_147_140 : search 5 140 dd_149_148_147_140 = false := by
   change (search 4 123 dd_149_148_147_140_123 || (search 4 124 dd_149_148_147_140_124 || (search 4 125 dd_149_148_147_140_125 || (search 4 126 dd_149_148_147_140_126 || (search 4 127 dd_149_148_147_140_127 || (search 4 128 dd_149_148_147_140_128 || (search 4 129 dd_149_148_147_140_129 || (search 4 130 dd_149_148_147_140_130 || (search 4 131 dd_149_148_147_140_131 || (search 4 132 dd_149_148_147_140_132 || (search 4 133 dd_149_148_147_140_133 || (search 4 134 dd_149_148_147_140_134 || (search 4 135 dd_149_148_147_140_135 || (search 4 136 dd_149_148_147_140_136 || (search 4 137 dd_149_148_147_140_137 || (false)))))))))))))))) = false
   rw [reject_149_148_147_140_123, reject_149_148_147_140_124, reject_149_148_147_140_125, reject_149_148_147_140_126, reject_149_148_147_140_127, reject_149_148_147_140_128, reject_149_148_147_140_129, reject_149_148_147_140_130, reject_149_148_147_140_131, reject_149_148_147_140_132, reject_149_148_147_140_133, reject_149_148_147_140_134, reject_149_148_147_140_135, reject_149_148_147_140_136, reject_149_148_147_140_137]
   rfl
@@ -8773,117 +8773,117 @@ private def dd_149_148_147_141_123 : ℕ := extend dd_149_148_147_141 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_123 : search 4 123 dd_149_148_147_141_123 = false := by
+private def reject_149_148_147_141_123 : search 4 123 dd_149_148_147_141_123 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_124 : ℕ := extend dd_149_148_147_141 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_124 : search 4 124 dd_149_148_147_141_124 = false := by
+private def reject_149_148_147_141_124 : search 4 124 dd_149_148_147_141_124 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_125 : ℕ := extend dd_149_148_147_141 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_125 : search 4 125 dd_149_148_147_141_125 = false := by
+private def reject_149_148_147_141_125 : search 4 125 dd_149_148_147_141_125 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_126 : ℕ := extend dd_149_148_147_141 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_126 : search 4 126 dd_149_148_147_141_126 = false := by
+private def reject_149_148_147_141_126 : search 4 126 dd_149_148_147_141_126 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_127 : ℕ := extend dd_149_148_147_141 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_127 : search 4 127 dd_149_148_147_141_127 = false := by
+private def reject_149_148_147_141_127 : search 4 127 dd_149_148_147_141_127 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_128 : ℕ := extend dd_149_148_147_141 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_128 : search 4 128 dd_149_148_147_141_128 = false := by
+private def reject_149_148_147_141_128 : search 4 128 dd_149_148_147_141_128 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_129 : ℕ := extend dd_149_148_147_141 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_129 : search 4 129 dd_149_148_147_141_129 = false := by
+private def reject_149_148_147_141_129 : search 4 129 dd_149_148_147_141_129 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_130 : ℕ := extend dd_149_148_147_141 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_130 : search 4 130 dd_149_148_147_141_130 = false := by
+private def reject_149_148_147_141_130 : search 4 130 dd_149_148_147_141_130 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_131 : ℕ := extend dd_149_148_147_141 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_131 : search 4 131 dd_149_148_147_141_131 = false := by
+private def reject_149_148_147_141_131 : search 4 131 dd_149_148_147_141_131 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_132 : ℕ := extend dd_149_148_147_141 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_132 : search 4 132 dd_149_148_147_141_132 = false := by
+private def reject_149_148_147_141_132 : search 4 132 dd_149_148_147_141_132 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_133 : ℕ := extend dd_149_148_147_141 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_133 : search 4 133 dd_149_148_147_141_133 = false := by
+private def reject_149_148_147_141_133 : search 4 133 dd_149_148_147_141_133 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_134 : ℕ := extend dd_149_148_147_141 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_134 : search 4 134 dd_149_148_147_141_134 = false := by
+private def reject_149_148_147_141_134 : search 4 134 dd_149_148_147_141_134 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_135 : ℕ := extend dd_149_148_147_141 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_135 : search 4 135 dd_149_148_147_141_135 = false := by
+private def reject_149_148_147_141_135 : search 4 135 dd_149_148_147_141_135 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_136 : ℕ := extend dd_149_148_147_141 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_136 : search 4 136 dd_149_148_147_141_136 = false := by
+private def reject_149_148_147_141_136 : search 4 136 dd_149_148_147_141_136 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_137 : ℕ := extend dd_149_148_147_141 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_137 : search 4 137 dd_149_148_147_141_137 = false := by
+private def reject_149_148_147_141_137 : search 4 137 dd_149_148_147_141_137 = false := by
   decide +kernel
 
 private def dd_149_148_147_141_138 : ℕ := extend dd_149_148_147_141 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141_138 : search 4 138 dd_149_148_147_141_138 = false := by
+private def reject_149_148_147_141_138 : search 4 138 dd_149_148_147_141_138 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_141 : search 5 141 dd_149_148_147_141 = false := by
+private def reject_149_148_147_141 : search 5 141 dd_149_148_147_141 = false := by
   change (search 4 123 dd_149_148_147_141_123 || (search 4 124 dd_149_148_147_141_124 || (search 4 125 dd_149_148_147_141_125 || (search 4 126 dd_149_148_147_141_126 || (search 4 127 dd_149_148_147_141_127 || (search 4 128 dd_149_148_147_141_128 || (search 4 129 dd_149_148_147_141_129 || (search 4 130 dd_149_148_147_141_130 || (search 4 131 dd_149_148_147_141_131 || (search 4 132 dd_149_148_147_141_132 || (search 4 133 dd_149_148_147_141_133 || (search 4 134 dd_149_148_147_141_134 || (search 4 135 dd_149_148_147_141_135 || (search 4 136 dd_149_148_147_141_136 || (search 4 137 dd_149_148_147_141_137 || (search 4 138 dd_149_148_147_141_138 || (false))))))))))))))))) = false
   rw [reject_149_148_147_141_123, reject_149_148_147_141_124, reject_149_148_147_141_125, reject_149_148_147_141_126, reject_149_148_147_141_127, reject_149_148_147_141_128, reject_149_148_147_141_129, reject_149_148_147_141_130, reject_149_148_147_141_131, reject_149_148_147_141_132, reject_149_148_147_141_133, reject_149_148_147_141_134, reject_149_148_147_141_135, reject_149_148_147_141_136, reject_149_148_147_141_137, reject_149_148_147_141_138]
   rfl
@@ -8894,124 +8894,124 @@ private def dd_149_148_147_142_123 : ℕ := extend dd_149_148_147_142 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_123 : search 4 123 dd_149_148_147_142_123 = false := by
+private def reject_149_148_147_142_123 : search 4 123 dd_149_148_147_142_123 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_124 : ℕ := extend dd_149_148_147_142 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_124 : search 4 124 dd_149_148_147_142_124 = false := by
+private def reject_149_148_147_142_124 : search 4 124 dd_149_148_147_142_124 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_125 : ℕ := extend dd_149_148_147_142 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_125 : search 4 125 dd_149_148_147_142_125 = false := by
+private def reject_149_148_147_142_125 : search 4 125 dd_149_148_147_142_125 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_126 : ℕ := extend dd_149_148_147_142 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_126 : search 4 126 dd_149_148_147_142_126 = false := by
+private def reject_149_148_147_142_126 : search 4 126 dd_149_148_147_142_126 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_127 : ℕ := extend dd_149_148_147_142 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_127 : search 4 127 dd_149_148_147_142_127 = false := by
+private def reject_149_148_147_142_127 : search 4 127 dd_149_148_147_142_127 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_128 : ℕ := extend dd_149_148_147_142 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_128 : search 4 128 dd_149_148_147_142_128 = false := by
+private def reject_149_148_147_142_128 : search 4 128 dd_149_148_147_142_128 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_129 : ℕ := extend dd_149_148_147_142 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_129 : search 4 129 dd_149_148_147_142_129 = false := by
+private def reject_149_148_147_142_129 : search 4 129 dd_149_148_147_142_129 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_130 : ℕ := extend dd_149_148_147_142 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_130 : search 4 130 dd_149_148_147_142_130 = false := by
+private def reject_149_148_147_142_130 : search 4 130 dd_149_148_147_142_130 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_131 : ℕ := extend dd_149_148_147_142 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_131 : search 4 131 dd_149_148_147_142_131 = false := by
+private def reject_149_148_147_142_131 : search 4 131 dd_149_148_147_142_131 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_132 : ℕ := extend dd_149_148_147_142 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_132 : search 4 132 dd_149_148_147_142_132 = false := by
+private def reject_149_148_147_142_132 : search 4 132 dd_149_148_147_142_132 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_133 : ℕ := extend dd_149_148_147_142 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_133 : search 4 133 dd_149_148_147_142_133 = false := by
+private def reject_149_148_147_142_133 : search 4 133 dd_149_148_147_142_133 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_134 : ℕ := extend dd_149_148_147_142 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_134 : search 4 134 dd_149_148_147_142_134 = false := by
+private def reject_149_148_147_142_134 : search 4 134 dd_149_148_147_142_134 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_135 : ℕ := extend dd_149_148_147_142 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_135 : search 4 135 dd_149_148_147_142_135 = false := by
+private def reject_149_148_147_142_135 : search 4 135 dd_149_148_147_142_135 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_136 : ℕ := extend dd_149_148_147_142 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_136 : search 4 136 dd_149_148_147_142_136 = false := by
+private def reject_149_148_147_142_136 : search 4 136 dd_149_148_147_142_136 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_137 : ℕ := extend dd_149_148_147_142 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_137 : search 4 137 dd_149_148_147_142_137 = false := by
+private def reject_149_148_147_142_137 : search 4 137 dd_149_148_147_142_137 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_138 : ℕ := extend dd_149_148_147_142 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_138 : search 4 138 dd_149_148_147_142_138 = false := by
+private def reject_149_148_147_142_138 : search 4 138 dd_149_148_147_142_138 = false := by
   decide +kernel
 
 private def dd_149_148_147_142_139 : ℕ := extend dd_149_148_147_142 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142_139 : search 4 139 dd_149_148_147_142_139 = false := by
+private def reject_149_148_147_142_139 : search 4 139 dd_149_148_147_142_139 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_142 : search 5 142 dd_149_148_147_142 = false := by
+private def reject_149_148_147_142 : search 5 142 dd_149_148_147_142 = false := by
   change (search 4 123 dd_149_148_147_142_123 || (search 4 124 dd_149_148_147_142_124 || (search 4 125 dd_149_148_147_142_125 || (search 4 126 dd_149_148_147_142_126 || (search 4 127 dd_149_148_147_142_127 || (search 4 128 dd_149_148_147_142_128 || (search 4 129 dd_149_148_147_142_129 || (search 4 130 dd_149_148_147_142_130 || (search 4 131 dd_149_148_147_142_131 || (search 4 132 dd_149_148_147_142_132 || (search 4 133 dd_149_148_147_142_133 || (search 4 134 dd_149_148_147_142_134 || (search 4 135 dd_149_148_147_142_135 || (search 4 136 dd_149_148_147_142_136 || (search 4 137 dd_149_148_147_142_137 || (search 4 138 dd_149_148_147_142_138 || (search 4 139 dd_149_148_147_142_139 || (false)))))))))))))))))) = false
   rw [reject_149_148_147_142_123, reject_149_148_147_142_124, reject_149_148_147_142_125, reject_149_148_147_142_126, reject_149_148_147_142_127, reject_149_148_147_142_128, reject_149_148_147_142_129, reject_149_148_147_142_130, reject_149_148_147_142_131, reject_149_148_147_142_132, reject_149_148_147_142_133, reject_149_148_147_142_134, reject_149_148_147_142_135, reject_149_148_147_142_136, reject_149_148_147_142_137, reject_149_148_147_142_138, reject_149_148_147_142_139]
   rfl
@@ -9022,131 +9022,131 @@ private def dd_149_148_147_143_123 : ℕ := extend dd_149_148_147_143 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_123 : search 4 123 dd_149_148_147_143_123 = false := by
+private def reject_149_148_147_143_123 : search 4 123 dd_149_148_147_143_123 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_124 : ℕ := extend dd_149_148_147_143 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_124 : search 4 124 dd_149_148_147_143_124 = false := by
+private def reject_149_148_147_143_124 : search 4 124 dd_149_148_147_143_124 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_125 : ℕ := extend dd_149_148_147_143 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_125 : search 4 125 dd_149_148_147_143_125 = false := by
+private def reject_149_148_147_143_125 : search 4 125 dd_149_148_147_143_125 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_126 : ℕ := extend dd_149_148_147_143 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_126 : search 4 126 dd_149_148_147_143_126 = false := by
+private def reject_149_148_147_143_126 : search 4 126 dd_149_148_147_143_126 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_127 : ℕ := extend dd_149_148_147_143 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_127 : search 4 127 dd_149_148_147_143_127 = false := by
+private def reject_149_148_147_143_127 : search 4 127 dd_149_148_147_143_127 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_128 : ℕ := extend dd_149_148_147_143 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_128 : search 4 128 dd_149_148_147_143_128 = false := by
+private def reject_149_148_147_143_128 : search 4 128 dd_149_148_147_143_128 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_129 : ℕ := extend dd_149_148_147_143 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_129 : search 4 129 dd_149_148_147_143_129 = false := by
+private def reject_149_148_147_143_129 : search 4 129 dd_149_148_147_143_129 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_130 : ℕ := extend dd_149_148_147_143 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_130 : search 4 130 dd_149_148_147_143_130 = false := by
+private def reject_149_148_147_143_130 : search 4 130 dd_149_148_147_143_130 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_131 : ℕ := extend dd_149_148_147_143 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_131 : search 4 131 dd_149_148_147_143_131 = false := by
+private def reject_149_148_147_143_131 : search 4 131 dd_149_148_147_143_131 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_132 : ℕ := extend dd_149_148_147_143 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_132 : search 4 132 dd_149_148_147_143_132 = false := by
+private def reject_149_148_147_143_132 : search 4 132 dd_149_148_147_143_132 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_133 : ℕ := extend dd_149_148_147_143 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_133 : search 4 133 dd_149_148_147_143_133 = false := by
+private def reject_149_148_147_143_133 : search 4 133 dd_149_148_147_143_133 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_134 : ℕ := extend dd_149_148_147_143 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_134 : search 4 134 dd_149_148_147_143_134 = false := by
+private def reject_149_148_147_143_134 : search 4 134 dd_149_148_147_143_134 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_135 : ℕ := extend dd_149_148_147_143 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_135 : search 4 135 dd_149_148_147_143_135 = false := by
+private def reject_149_148_147_143_135 : search 4 135 dd_149_148_147_143_135 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_136 : ℕ := extend dd_149_148_147_143 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_136 : search 4 136 dd_149_148_147_143_136 = false := by
+private def reject_149_148_147_143_136 : search 4 136 dd_149_148_147_143_136 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_137 : ℕ := extend dd_149_148_147_143 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_137 : search 4 137 dd_149_148_147_143_137 = false := by
+private def reject_149_148_147_143_137 : search 4 137 dd_149_148_147_143_137 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_138 : ℕ := extend dd_149_148_147_143 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_138 : search 4 138 dd_149_148_147_143_138 = false := by
+private def reject_149_148_147_143_138 : search 4 138 dd_149_148_147_143_138 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_139 : ℕ := extend dd_149_148_147_143 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_139 : search 4 139 dd_149_148_147_143_139 = false := by
+private def reject_149_148_147_143_139 : search 4 139 dd_149_148_147_143_139 = false := by
   decide +kernel
 
 private def dd_149_148_147_143_140 : ℕ := extend dd_149_148_147_143 140
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143_140 : search 4 140 dd_149_148_147_143_140 = false := by
+private def reject_149_148_147_143_140 : search 4 140 dd_149_148_147_143_140 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_143 : search 5 143 dd_149_148_147_143 = false := by
+private def reject_149_148_147_143 : search 5 143 dd_149_148_147_143 = false := by
   change (search 4 123 dd_149_148_147_143_123 || (search 4 124 dd_149_148_147_143_124 || (search 4 125 dd_149_148_147_143_125 || (search 4 126 dd_149_148_147_143_126 || (search 4 127 dd_149_148_147_143_127 || (search 4 128 dd_149_148_147_143_128 || (search 4 129 dd_149_148_147_143_129 || (search 4 130 dd_149_148_147_143_130 || (search 4 131 dd_149_148_147_143_131 || (search 4 132 dd_149_148_147_143_132 || (search 4 133 dd_149_148_147_143_133 || (search 4 134 dd_149_148_147_143_134 || (search 4 135 dd_149_148_147_143_135 || (search 4 136 dd_149_148_147_143_136 || (search 4 137 dd_149_148_147_143_137 || (search 4 138 dd_149_148_147_143_138 || (search 4 139 dd_149_148_147_143_139 || (search 4 140 dd_149_148_147_143_140 || (false))))))))))))))))))) = false
   rw [reject_149_148_147_143_123, reject_149_148_147_143_124, reject_149_148_147_143_125, reject_149_148_147_143_126, reject_149_148_147_143_127, reject_149_148_147_143_128, reject_149_148_147_143_129, reject_149_148_147_143_130, reject_149_148_147_143_131, reject_149_148_147_143_132, reject_149_148_147_143_133, reject_149_148_147_143_134, reject_149_148_147_143_135, reject_149_148_147_143_136, reject_149_148_147_143_137, reject_149_148_147_143_138, reject_149_148_147_143_139, reject_149_148_147_143_140]
   rfl
@@ -9157,138 +9157,138 @@ private def dd_149_148_147_144_123 : ℕ := extend dd_149_148_147_144 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_123 : search 4 123 dd_149_148_147_144_123 = false := by
+private def reject_149_148_147_144_123 : search 4 123 dd_149_148_147_144_123 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_124 : ℕ := extend dd_149_148_147_144 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_124 : search 4 124 dd_149_148_147_144_124 = false := by
+private def reject_149_148_147_144_124 : search 4 124 dd_149_148_147_144_124 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_125 : ℕ := extend dd_149_148_147_144 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_125 : search 4 125 dd_149_148_147_144_125 = false := by
+private def reject_149_148_147_144_125 : search 4 125 dd_149_148_147_144_125 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_126 : ℕ := extend dd_149_148_147_144 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_126 : search 4 126 dd_149_148_147_144_126 = false := by
+private def reject_149_148_147_144_126 : search 4 126 dd_149_148_147_144_126 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_127 : ℕ := extend dd_149_148_147_144 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_127 : search 4 127 dd_149_148_147_144_127 = false := by
+private def reject_149_148_147_144_127 : search 4 127 dd_149_148_147_144_127 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_128 : ℕ := extend dd_149_148_147_144 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_128 : search 4 128 dd_149_148_147_144_128 = false := by
+private def reject_149_148_147_144_128 : search 4 128 dd_149_148_147_144_128 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_129 : ℕ := extend dd_149_148_147_144 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_129 : search 4 129 dd_149_148_147_144_129 = false := by
+private def reject_149_148_147_144_129 : search 4 129 dd_149_148_147_144_129 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_130 : ℕ := extend dd_149_148_147_144 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_130 : search 4 130 dd_149_148_147_144_130 = false := by
+private def reject_149_148_147_144_130 : search 4 130 dd_149_148_147_144_130 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_131 : ℕ := extend dd_149_148_147_144 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_131 : search 4 131 dd_149_148_147_144_131 = false := by
+private def reject_149_148_147_144_131 : search 4 131 dd_149_148_147_144_131 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_132 : ℕ := extend dd_149_148_147_144 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_132 : search 4 132 dd_149_148_147_144_132 = false := by
+private def reject_149_148_147_144_132 : search 4 132 dd_149_148_147_144_132 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_133 : ℕ := extend dd_149_148_147_144 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_133 : search 4 133 dd_149_148_147_144_133 = false := by
+private def reject_149_148_147_144_133 : search 4 133 dd_149_148_147_144_133 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_134 : ℕ := extend dd_149_148_147_144 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_134 : search 4 134 dd_149_148_147_144_134 = false := by
+private def reject_149_148_147_144_134 : search 4 134 dd_149_148_147_144_134 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_135 : ℕ := extend dd_149_148_147_144 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_135 : search 4 135 dd_149_148_147_144_135 = false := by
+private def reject_149_148_147_144_135 : search 4 135 dd_149_148_147_144_135 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_136 : ℕ := extend dd_149_148_147_144 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_136 : search 4 136 dd_149_148_147_144_136 = false := by
+private def reject_149_148_147_144_136 : search 4 136 dd_149_148_147_144_136 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_137 : ℕ := extend dd_149_148_147_144 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_137 : search 4 137 dd_149_148_147_144_137 = false := by
+private def reject_149_148_147_144_137 : search 4 137 dd_149_148_147_144_137 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_138 : ℕ := extend dd_149_148_147_144 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_138 : search 4 138 dd_149_148_147_144_138 = false := by
+private def reject_149_148_147_144_138 : search 4 138 dd_149_148_147_144_138 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_139 : ℕ := extend dd_149_148_147_144 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_139 : search 4 139 dd_149_148_147_144_139 = false := by
+private def reject_149_148_147_144_139 : search 4 139 dd_149_148_147_144_139 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_140 : ℕ := extend dd_149_148_147_144 140
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_140 : search 4 140 dd_149_148_147_144_140 = false := by
+private def reject_149_148_147_144_140 : search 4 140 dd_149_148_147_144_140 = false := by
   decide +kernel
 
 private def dd_149_148_147_144_141 : ℕ := extend dd_149_148_147_144 141
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144_141 : search 4 141 dd_149_148_147_144_141 = false := by
+private def reject_149_148_147_144_141 : search 4 141 dd_149_148_147_144_141 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_144 : search 5 144 dd_149_148_147_144 = false := by
+private def reject_149_148_147_144 : search 5 144 dd_149_148_147_144 = false := by
   change (search 4 123 dd_149_148_147_144_123 || (search 4 124 dd_149_148_147_144_124 || (search 4 125 dd_149_148_147_144_125 || (search 4 126 dd_149_148_147_144_126 || (search 4 127 dd_149_148_147_144_127 || (search 4 128 dd_149_148_147_144_128 || (search 4 129 dd_149_148_147_144_129 || (search 4 130 dd_149_148_147_144_130 || (search 4 131 dd_149_148_147_144_131 || (search 4 132 dd_149_148_147_144_132 || (search 4 133 dd_149_148_147_144_133 || (search 4 134 dd_149_148_147_144_134 || (search 4 135 dd_149_148_147_144_135 || (search 4 136 dd_149_148_147_144_136 || (search 4 137 dd_149_148_147_144_137 || (search 4 138 dd_149_148_147_144_138 || (search 4 139 dd_149_148_147_144_139 || (search 4 140 dd_149_148_147_144_140 || (search 4 141 dd_149_148_147_144_141 || (false)))))))))))))))))))) = false
   rw [reject_149_148_147_144_123, reject_149_148_147_144_124, reject_149_148_147_144_125, reject_149_148_147_144_126, reject_149_148_147_144_127, reject_149_148_147_144_128, reject_149_148_147_144_129, reject_149_148_147_144_130, reject_149_148_147_144_131, reject_149_148_147_144_132, reject_149_148_147_144_133, reject_149_148_147_144_134, reject_149_148_147_144_135, reject_149_148_147_144_136, reject_149_148_147_144_137, reject_149_148_147_144_138, reject_149_148_147_144_139, reject_149_148_147_144_140, reject_149_148_147_144_141]
   rfl
@@ -9299,166 +9299,166 @@ private def dd_149_148_147_145_123 : ℕ := extend dd_149_148_147_145 123
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_123 : search 4 123 dd_149_148_147_145_123 = false := by
+private def reject_149_148_147_145_123 : search 4 123 dd_149_148_147_145_123 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_124 : ℕ := extend dd_149_148_147_145 124
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_124 : search 4 124 dd_149_148_147_145_124 = false := by
+private def reject_149_148_147_145_124 : search 4 124 dd_149_148_147_145_124 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_125 : ℕ := extend dd_149_148_147_145 125
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_125 : search 4 125 dd_149_148_147_145_125 = false := by
+private def reject_149_148_147_145_125 : search 4 125 dd_149_148_147_145_125 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_126 : ℕ := extend dd_149_148_147_145 126
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_126 : search 4 126 dd_149_148_147_145_126 = false := by
+private def reject_149_148_147_145_126 : search 4 126 dd_149_148_147_145_126 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_127 : ℕ := extend dd_149_148_147_145 127
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_127 : search 4 127 dd_149_148_147_145_127 = false := by
+private def reject_149_148_147_145_127 : search 4 127 dd_149_148_147_145_127 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_128 : ℕ := extend dd_149_148_147_145 128
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_128 : search 4 128 dd_149_148_147_145_128 = false := by
+private def reject_149_148_147_145_128 : search 4 128 dd_149_148_147_145_128 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_129 : ℕ := extend dd_149_148_147_145 129
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_129 : search 4 129 dd_149_148_147_145_129 = false := by
+private def reject_149_148_147_145_129 : search 4 129 dd_149_148_147_145_129 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_130 : ℕ := extend dd_149_148_147_145 130
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_130 : search 4 130 dd_149_148_147_145_130 = false := by
+private def reject_149_148_147_145_130 : search 4 130 dd_149_148_147_145_130 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_131 : ℕ := extend dd_149_148_147_145 131
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_131 : search 4 131 dd_149_148_147_145_131 = false := by
+private def reject_149_148_147_145_131 : search 4 131 dd_149_148_147_145_131 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_132 : ℕ := extend dd_149_148_147_145 132
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_132 : search 4 132 dd_149_148_147_145_132 = false := by
+private def reject_149_148_147_145_132 : search 4 132 dd_149_148_147_145_132 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_133 : ℕ := extend dd_149_148_147_145 133
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_133 : search 4 133 dd_149_148_147_145_133 = false := by
+private def reject_149_148_147_145_133 : search 4 133 dd_149_148_147_145_133 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_134 : ℕ := extend dd_149_148_147_145 134
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_134 : search 4 134 dd_149_148_147_145_134 = false := by
+private def reject_149_148_147_145_134 : search 4 134 dd_149_148_147_145_134 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_135 : ℕ := extend dd_149_148_147_145 135
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_135 : search 4 135 dd_149_148_147_145_135 = false := by
+private def reject_149_148_147_145_135 : search 4 135 dd_149_148_147_145_135 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_136 : ℕ := extend dd_149_148_147_145 136
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_136 : search 4 136 dd_149_148_147_145_136 = false := by
+private def reject_149_148_147_145_136 : search 4 136 dd_149_148_147_145_136 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_137 : ℕ := extend dd_149_148_147_145 137
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_137 : search 4 137 dd_149_148_147_145_137 = false := by
+private def reject_149_148_147_145_137 : search 4 137 dd_149_148_147_145_137 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_138 : ℕ := extend dd_149_148_147_145 138
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_138 : search 4 138 dd_149_148_147_145_138 = false := by
+private def reject_149_148_147_145_138 : search 4 138 dd_149_148_147_145_138 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_139 : ℕ := extend dd_149_148_147_145 139
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_139 : search 4 139 dd_149_148_147_145_139 = false := by
+private def reject_149_148_147_145_139 : search 4 139 dd_149_148_147_145_139 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_140 : ℕ := extend dd_149_148_147_145 140
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_140 : search 4 140 dd_149_148_147_145_140 = false := by
+private def reject_149_148_147_145_140 : search 4 140 dd_149_148_147_145_140 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_141 : ℕ := extend dd_149_148_147_145 141
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_141 : search 4 141 dd_149_148_147_145_141 = false := by
+private def reject_149_148_147_145_141 : search 4 141 dd_149_148_147_145_141 = false := by
   decide +kernel
 
 private def dd_149_148_147_145_142 : ℕ := extend dd_149_148_147_145 142
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145_142 : search 4 142 dd_149_148_147_145_142 = false := by
+private def reject_149_148_147_145_142 : search 4 142 dd_149_148_147_145_142 = false := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147_145 : search 5 145 dd_149_148_147_145 = false := by
+private def reject_149_148_147_145 : search 5 145 dd_149_148_147_145 = false := by
   change (search 4 123 dd_149_148_147_145_123 || (search 4 124 dd_149_148_147_145_124 || (search 4 125 dd_149_148_147_145_125 || (search 4 126 dd_149_148_147_145_126 || (search 4 127 dd_149_148_147_145_127 || (search 4 128 dd_149_148_147_145_128 || (search 4 129 dd_149_148_147_145_129 || (search 4 130 dd_149_148_147_145_130 || (search 4 131 dd_149_148_147_145_131 || (search 4 132 dd_149_148_147_145_132 || (search 4 133 dd_149_148_147_145_133 || (search 4 134 dd_149_148_147_145_134 || (search 4 135 dd_149_148_147_145_135 || (search 4 136 dd_149_148_147_145_136 || (search 4 137 dd_149_148_147_145_137 || (search 4 138 dd_149_148_147_145_138 || (search 4 139 dd_149_148_147_145_139 || (search 4 140 dd_149_148_147_145_140 || (search 4 141 dd_149_148_147_145_141 || (search 4 142 dd_149_148_147_145_142 || (false))))))))))))))))))))) = false
   rw [reject_149_148_147_145_123, reject_149_148_147_145_124, reject_149_148_147_145_125, reject_149_148_147_145_126, reject_149_148_147_145_127, reject_149_148_147_145_128, reject_149_148_147_145_129, reject_149_148_147_145_130, reject_149_148_147_145_131, reject_149_148_147_145_132, reject_149_148_147_145_133, reject_149_148_147_145_134, reject_149_148_147_145_135, reject_149_148_147_145_136, reject_149_148_147_145_137, reject_149_148_147_145_138, reject_149_148_147_145_139, reject_149_148_147_145_140, reject_149_148_147_145_141, reject_149_148_147_145_142]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148_147 : search 6 147 dd_149_148_147 = false := by
+private def reject_149_148_147 : search 6 147 dd_149_148_147 = false := by
   change (search 5 137 dd_149_148_147_137 || (search 5 138 dd_149_148_147_138 || (search 5 139 dd_149_148_147_139 || (search 5 140 dd_149_148_147_140 || (search 5 141 dd_149_148_147_141 || (search 5 142 dd_149_148_147_142 || (search 5 143 dd_149_148_147_143 || (search 5 144 dd_149_148_147_144 || (search 5 145 dd_149_148_147_145 || (false)))))))))) = false
   rw [reject_149_148_147_137, reject_149_148_147_138, reject_149_148_147_139, reject_149_148_147_140, reject_149_148_147_141, reject_149_148_147_142, reject_149_148_147_143, reject_149_148_147_144, reject_149_148_147_145]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149_148 : search 7 148 dd_149_148 = false := by
+private def reject_149_148 : search 7 148 dd_149_148 = false := by
   change (search 6 143 dd_149_148_143 || (search 6 144 dd_149_148_144 || (search 6 145 dd_149_148_145 || (search 6 146 dd_149_148_146 || (search 6 147 dd_149_148_147 || (false)))))) = false
   rw [reject_149_148_143, reject_149_148_144, reject_149_148_145, reject_149_148_146, reject_149_148_147]
   rfl
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem reject_149 : search 8 149 start149 = false := by
+private def reject_149 : search 8 149 start149 = false := by
   change (search 7 146 dd_149_146 || (search 7 147 dd_149_147 || (search 7 148 dd_149_148 || (false)))) = false
   rw [reject_149_146, reject_149_147, reject_149_148]
   rfl
