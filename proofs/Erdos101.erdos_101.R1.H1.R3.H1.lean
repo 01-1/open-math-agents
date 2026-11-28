@@ -280,3 +280,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R3.H1 := by
     Finset.filter_subset _ _, ht, ?_⟩
   intro p hp
   exact (Finset.mem_filter.mp hp).2.2
+-- Re-run after the statement or reduction merged upstream.
