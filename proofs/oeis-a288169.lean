@@ -44,3 +44,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a288169.main) := by
   have hlt := (hb 1 le_rfl).2
   rw [ha] at hlt
   norm_num at hlt
+-- Re-run after the statement or reduction merged upstream.
