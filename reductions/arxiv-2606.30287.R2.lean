@@ -10,7 +10,9 @@ weight inside it. The two remaining steps have respectively two and at least
 three coordinates in the designated subset. Four-colour packings, a bound near
 1/3, and an upper bound on the weight of all winning partners restrict both steps.
 The comparison is strict because it records the event immediately to the right
-of a subset sum. The original conjecture counts ties as successes.
+of a subset sum. The original conjecture counts ties as successes. The file
+also proves the strict bound on dimension-dependent right neighbourhoods of
+every reciprocal bias 1/n for n ≥ 4.
 -/
 
 namespace OMA.R_arxiv_2606_30287_R2
@@ -20,7 +22,7 @@ open Finset OMA.S_arxiv_2606_30287
 def H1 : Prop :=
   ∀ (m : ℕ) (w : Fin m → ℝ), 1 ≤ m → (∀ i, 0 < w i) → ∑ i, w i = 1 →
       ∀ S : Finset (Fin m), let s := ∑ i ∈ S, w i
-        1/4 ≤ s → s < 1/3 → ((3 : ℝ)^m+1)*s^m < 3*s → (∀ i, w i < s) →
+        1/4 < s → s < 1/3 → ((3 : ℝ)^m+1)*s^m < 3*s → (∀ i, w i < s) →
         (∀ i, (∑ j, if j ≠ i ∧ s < w i+w j then w j else 0) ≤ 2*s) →
         (∃ y : Fin m → Fin 4, ∀ c, (∑ i, if y i=c then w i else 0) ≤ s) →
         S.card = 2 →
@@ -30,7 +32,7 @@ def H1 : Prop :=
 def H2 : Prop :=
   ∀ (m : ℕ) (w : Fin m → ℝ), 1 ≤ m → (∀ i, 0 < w i) → ∑ i, w i = 1 →
       ∀ S : Finset (Fin m), let s := ∑ i ∈ S, w i
-        1/4 ≤ s → s < 1/3 → ((3 : ℝ)^m+1)*s^m < 3*s → (∀ i, w i < s) →
+        1/4 < s → s < 1/3 → ((3 : ℝ)^m+1)*s^m < 3*s → (∀ i, w i < s) →
         (∀ i, (∑ j, if j ≠ i ∧ s < w i+w j then w j else 0) ≤ 2*s) →
         (∃ y : Fin m → Fin 4, ∀ c, (∑ i, if y i=c then w i else 0) ≤ s) →
         3 ≤ S.card →
@@ -334,10 +336,11 @@ theorem upper_strip_iff :
   · intro full p hp
     exact full p (by linarith)
 
-theorem forced_colour {m : ℕ} (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (p : ℝ)
-    (hp : 1/4 ≤ p) (hp' : p < 1)
-    (h : ∀ x : Fin m → Fin 4, ∃ c : Fin 4, p ≤ ∑ i, if x i = c then w i else 0) :
-    p ≤ probAboveMean m w p := by
+/-- If an increasing event has probability at least p under bias p, it has probability
+at least q under any larger bias q below one. -/
+theorem increasing_event_bound {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (hq : q < 1)
+    {m : ℕ} (f : (Fin m → Bool) → Bool) (hf : Monotone f) (h : p ≤ (∑ x : Fin m → Bool, (∏ i, if x i then p else 1-p) * (if f x then (1:ℝ) else 0))) :
+    q ≤ (∑ x : Fin m → Bool, (∏ i, if x i then q else 1-q) * (if f x then (1:ℝ) else 0)) := by
   classical
   let average {m : ℕ} (p : ℝ) (f : (Fin m → Bool) → ℝ) : ℝ :=
     ∑ x, (∏ i, if x i then p else 1-p) * f x
@@ -454,6 +457,376 @@ theorem forced_colour {m : ℕ} (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (p :
       apply (div_eq_iff (by positivity : 1+c*p ≠ 0)).mpr
       linarith
     exact hfix.ge.trans ((boost_mono hc hp.le h).trans (bias_comparison hp.le hpq hq.le hc hrel m f hf))
+  exact propagate hp hpq hq f hf h
+
+/-- In each fixed dimension, all normalized nonnegative weight vectors satisfy the
+strict-tail inequality on a common right neighbourhood of every reciprocal 1/n, n ≥ 4. -/
+theorem reciprocal_right_band {n : ℕ} (hn : 4 ≤ n) (m : ℕ) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ p : ℝ, 1/n ≤ p → p ≤ 1/n+ε →
+      ∀ w : Fin m → ℝ, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 →
+        p ≤ (∑ x : Fin m → Bool, (∏ i, if x i then p else 1-p) * (if p < ∑ i, if x i then w i else 0 then (1:ℝ) else 0)) := by
+  classical
+  let average {m : ℕ} (p : ℝ) (f : (Fin m → Bool) → ℝ) : ℝ :=
+    ∑ x, (∏ i, if x i then p else 1-p) * f x
+
+  have split_average {m : ℕ} (p : ℝ) (f : (Fin (m+1) → Bool) → ℝ) :
+      average p f = (1-p) * average p (fun x => f (Fin.cons false x)) +
+        p * average p (fun x => f (Fin.cons true x)) := by
+    unfold average
+    rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (m+1) => Bool)), Fintype.sum_prod_type]
+    simp only [Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
+      Fintype.sum_bool, Finset.mul_sum, mul_assoc]
+    simp only [Bool.false_eq_true, if_false, if_true]
+    exact add_comm _ _
+
+  have average_mono {m : ℕ} {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1)
+      {f g : (Fin m → Bool) → ℝ} (h : ∀ x, f x ≤ g x) : average p f ≤ average p g :=
+    Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (h x)
+      (Finset.prod_nonneg (fun i _ => by split <;> linarith))
+
+  have average_const {m : ℕ} (p c : ℝ) :
+      average p (fun _ : Fin m → Bool => c) = c := by
+    unfold average
+    rw [← Finset.sum_mul, ← Fintype.prod_sum (fun (_ : Fin m) (b : Bool) => if b then p else 1-p)]
+    simp
+
+  let eventProb {m : ℕ} (p : ℝ) (f : (Fin m → Bool) → Bool) : ℝ :=
+    average p (fun x => if f x then 1 else 0)
+
+  have avg_add {m : ℕ} (p : ℝ) (f g : (Fin m → Bool) → ℝ) :
+      average p (fun x => f x + g x) = average p f + average p g := by
+    simp [average, mul_add, Finset.sum_add_distrib]
+
+  have avg_scale {m : ℕ} (p a : ℝ) (f : (Fin m → Bool) → ℝ) :
+      average p (fun x => a * f x) = a * average p f := by
+    unfold average
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro x _
+    ring
+
+  let load {m : ℕ} (w : Fin m → ℝ) (x : Fin m → Bool) := ∑ i, if x i then w i else 0
+
+  have load_monotone {m : ℕ} (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) :
+      Monotone (load w) := by
+    intro x y h
+    apply Finset.sum_le_sum
+    intro i _
+    have hi := h i
+    cases hx : x i <;> cases hy : y i <;> simp_all
+    exact False.elim ((by decide : ¬true ≤ false) hi)
+
+  let strictTail {m : ℕ} (p : ℝ) (w : Fin m → ℝ) (u : ℝ) :=
+    average p (fun x => if u < load w x then 1 else 0)
+
+  have strictTail_split {m : ℕ} (p a : ℝ) (w : Fin m → ℝ) (u : ℝ) :
+      strictTail p (Fin.cons a w) u = (1-p)*strictTail p w u + p*strictTail p w (u-a) := by
+    have e (v : ℝ) : u < a+v ↔ u-a < v := by constructor <;> intro h <;> linarith
+    unfold strictTail
+    rw [split_average]
+    simp only [load, Fin.sum_univ_succ, Fin.cons_succ, Fin.cons_zero, Bool.false_eq_true,
+      if_false, if_true, zero_add, e]
+
+  have fair_two_cuts (m : ℕ) (w : Fin m → ℝ) (u v : ℝ)
+      (h : u+v < ∑ i, w i) :
+      1 ≤ strictTail (1/2) w u + strictTail (1/2) w v := by
+    induction m generalizing u v with
+    | zero =>
+      simp only [Finset.univ_eq_empty, Finset.sum_empty] at h
+      simp [strictTail, average, load]
+      split_ifs <;> norm_num at *
+      linarith
+    | succ m ih =>
+      let z (i : Fin m) := w i.succ
+      have E : w = Fin.cons (w 0) z := by ext i; refine Fin.cases ?_ (fun _ => ?_) i <;> rfl
+      rw [Fin.sum_univ_succ] at h
+      have A := ih z (u-w 0) v (by dsimp [z]; linarith)
+      have B := ih z u (v-w 0) (by dsimp [z]; linarith)
+      rw [E, strictTail_split, strictTail_split]
+      linarith
+
+  have fair_half_cut {m : ℕ} (w : Fin m → ℝ) (u : ℝ) (h : 2*u < ∑ i, w i) :
+      1/2 ≤ strictTail (1/2) w u := by
+    linarith [fair_two_cuts m w u u (by linarith)]
+
+  have strictTail_nonneg {m : ℕ} (w : Fin m → ℝ) (u p : ℝ) (hp : 0 ≤ p) (hq : p ≤ 1) :
+      0 ≤ strictTail p w u := by
+    rw [← average_const (m := m) p 0]
+    exact average_mono hp hq fun x => by split <;> norm_num
+
+  have fair_half_tie (m : ℕ) (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i)
+      (u : ℝ) (hu : 0 < u) (ht : ∑ i, w i = 2*u) : 1/4 ≤ strictTail (1/2) w u := by
+    induction m with
+    | zero => simp at ht; linarith
+    | succ m ih =>
+      let z (i : Fin m) := w i.succ
+      have E : w = Fin.cons (w 0) z := by ext i; refine Fin.cases ?_ (fun _ => ?_) i <;> rfl
+      rw [Fin.sum_univ_succ] at ht
+      rw [E, strictTail_split]
+      by_cases h0 : 0 < w 0
+      · have H := fair_half_cut z (u-w 0) (by dsimp [z]; linarith)
+        linarith [strictTail_nonneg z u (1/2) (by norm_num) (by norm_num)]
+      · have eq := le_antisymm (le_of_not_gt h0) (hw 0)
+        rw [eq, sub_zero]
+        have H := ih z (fun j => hw j.succ) (by dsimp [z]; linarith)
+        linarith
+
+  let masked {m : ℕ} (w : Fin m → ℝ) (x : Fin m → Bool) (i : Fin m) :=
+    if x i then w i else 0
+
+  have strict_thinning (r p : ℝ) (m : ℕ) (w : Fin m → ℝ) (u : ℝ) :
+      strictTail (r*p) w u = average r (fun x => strictTail p (masked w x) u) := by
+    induction m generalizing u with
+    | zero => simp [strictTail, average, load]
+    | succ m ih =>
+      let z (i : Fin m) := w i.succ
+      have E : w = Fin.cons (w 0) z := by ext i; refine Fin.cases ?_ (fun _ => ?_) i <;> rfl
+      have M (b : Bool) (x : Fin m → Bool) : masked w (Fin.cons b x) =
+          Fin.cons (if b then w 0 else 0) (masked z x) := by
+        ext i
+        refine Fin.cases ?_ (fun j => ?_) i <;> simp [masked, z]
+      conv_lhs => rw [E, strictTail_split]
+      conv_rhs => rw [split_average]
+      simp only [M, strictTail_split, Bool.false_eq_true, if_false, if_true, sub_zero, avg_add, avg_scale]
+      rw [ih z u, ih z (u-w 0)]
+      ring
+
+  have average_flip {m : ℕ} (r : ℝ) (f : (Fin m → Bool) → ℝ) :
+      average r (fun x => f (fun i => !(x i))) = average (1-r) f := by
+    classical
+    let e := (Equiv.refl (Fin m)).arrowCongr Equiv.boolNot
+    have E (x : Fin m → Bool) : e x = fun i => !(x i) := rfl
+    let mass (x : Fin m → Bool) := ∏ i, if x i then 1-r else 1-(1-r)
+    have weight (x : Fin m → Bool) : (∏ i, if x i then r else 1-r) = mass (e x) := by
+      apply Finset.prod_congr rfl
+      intro i _
+      cases h : x i <;> simp [E, h]
+    unfold average
+    simpa only [weight, E, mass] using (e.sum_comp (fun x => mass x * f x))
+
+  have fair_flip {m : ℕ} (f : (Fin m → Bool) → ℝ) :
+      average (1/2) (fun x => f (fun i => !(x i))) = average (1/2) f := by
+    convert average_flip (1/2) f using 1
+    norm_num
+
+  have strict_one_quarter {m : ℕ} (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i)
+      (ht : ∑ i, w i = 1) :
+      1/4 ≤ eventProb (1/4) (fun x => decide ((1/4:ℝ) < ∑ i, if x i then w i else 0)) := by
+    simp only [eventProb, decide_eq_true_eq]
+    change 1/4 ≤ strictTail (1/4) w (1/4)
+    rw [show (1/4:ℝ) = (1/2)*(1/2) by norm_num, strict_thinning]
+    norm_num1
+    let F (x : Fin m → Bool) := strictTail (1/2) (masked w x) (1/4)
+    have point (x : Fin m → Bool) : 1/2 ≤ F x + F (fun i => !(x i)) := by
+      let y (i : Fin m) := !(x i)
+      have total : (∑ i, masked w x i) + (∑ i, masked w y i) = 1 := by
+        rw [← ht, ← Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl
+        intro i _
+        cases h : x i <;> simp [masked, y, h]
+      have pos (v : Fin m → Bool) (i : Fin m) : 0 ≤ masked w v i := by
+        unfold masked
+        split <;> simp [hw]
+      change 1/2 ≤ strictTail (1/2) (masked w x) (1/4) + strictTail (1/2) (masked w y) (1/4)
+      rcases lt_trichotomy (∑ i, masked w x i) (1/2) with small | same | big
+      · linarith [fair_half_cut (masked w y) (1/4) (by linarith),
+          strictTail_nonneg (masked w x) (1/4) (1/2) (by norm_num) (by norm_num)]
+      · linarith [fair_half_tie m (masked w x) (pos x) (1/4) (by norm_num) (by linarith),
+          fair_half_tie m (masked w y) (pos y) (1/4) (by norm_num) (by linarith)]
+      · linarith [fair_half_cut (masked w x) (1/4) (by linarith),
+          strictTail_nonneg (masked w y) (1/4) (1/2) (by norm_num) (by norm_num)]
+    have avg := average_mono (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num) point
+    rw [average_const, avg_add, fair_flip F] at avg
+    change 1/4 ≤ average (1/2) F
+    linarith
+
+  have strict_lift {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1)
+      (good : ∀ (m : ℕ) (w : Fin m → ℝ), (∀ i, 0 ≤ w i) → ∑ i, w i = 1 → p ≤ strictTail p w p)
+      (m : ℕ) (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (ht : ∑ i, w i = 1) :
+      p/(1+p) ≤ strictTail (p/(1+p)) w (p/(1+p)) := by
+    let r := p/(1+p)
+    have D : 0 < 1+p := by linarith
+    have R : 0 < r := div_pos hp D
+    have R' : r < 1 := (div_lt_one D).mpr (by linarith)
+    have coeff : (1-r)*p = r := by dsimp [r]; field_simp; ring
+    let rest (x : Fin m → Bool) := masked w (fun i => !(x i))
+    let P := strictTail r w r
+    let F (x : Fin m → Bool) : ℝ := if r < load w x then 1 else 0
+    have point (x : Fin m → Bool) :
+        p + (-p)*F x ≤ strictTail p (rest x) r := by
+      by_cases hit : r < load w x
+      · simpa [F, hit] using strictTail_nonneg (rest x) r p hp.le hp'
+      let s := ∑ i, rest x i
+      have total : s+load w x = 1 := by
+        unfold s load
+        rw [← ht, ← Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl
+        intro i _
+        cases b : x i <;> simp [rest, masked, b]
+      have S : 0 < s := by linarith
+      have nonneg (i) : 0 ≤ rest x i := by
+        cases b : x i <;> simp [rest, masked, b, hw]
+      have H := good m (fun i => rest x i / s) (fun i => div_nonneg (nonneg i) S.le)
+        (by rw [← Finset.sum_div]; exact div_self (ne_of_gt S))
+      simp only [F, if_neg hit, mul_zero, add_zero]
+      apply H.trans
+      apply average_mono hp.le hp'
+      intro y
+      have scale : load (fun i => rest x i / s) y = load (rest x) y / s := by
+        unfold load
+        rw [Finset.sum_div]
+        apply Finset.sum_congr rfl
+        intro i _
+        cases y i <;> simp
+      have inc (h : p < load (fun i => rest x i / s) y) : r < load (rest x) y := by
+        rw [scale, lt_div_iff₀ S] at h
+        have bound := mul_le_mul_of_nonneg_right (show 1-r ≤ s by linarith) hp.le
+        linarith
+      by_cases h : p < load (fun i => rest x i / s) y
+      · simp only [h, inc h, if_true, le_refl]
+      · simp only [if_neg h]; split <;> norm_num
+    have lower := average_mono R.le R'.le point
+    rw [avg_add, average_const, avg_scale] at lower
+    have second : average r (fun x => strictTail p (rest x) r) = P := by
+      calc _ = average (1-r) (fun x => strictTail p (masked w x) r) :=
+             average_flip r (fun x => strictTail p (masked w x) r)
+           _ = strictTail ((1-r)*p) w r := (strict_thinning _ _ _ _ _).symm
+           _ = _ := by rw [coeff]
+    rw [second] at lower
+    change p + (-p)*P ≤ P at lower
+    change p/(1+p) ≤ P
+    apply (div_le_iff₀ D).mpr
+    linarith
+
+  have strict_reciprocal {n : ℕ} (hn : 4 ≤ n) (m : ℕ) (w : Fin m → ℝ)
+      (hw : ∀ i, 0 ≤ w i) (ht : ∑ i, w i = 1) :
+      1/(n:ℝ) ≤ eventProb (1/n) (fun x => decide (1/(n:ℝ) < ∑ i, if x i then w i else 0)) := by
+    have aux (k : ℕ) (m : ℕ) (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (ht : ∑ i, w i = 1) :
+        1/(4+(k:ℝ)) ≤ strictTail (1/(4+k)) w (1/(4+k)) := by
+      induction k generalizing m with
+      | zero =>
+        have Q := strict_one_quarter w hw ht
+        simpa only [Nat.cast_zero, add_zero, eventProb, decide_eq_true_eq, strictTail, load] using Q
+      | succ k ih =>
+        have K : (0:ℝ) < 4+k := by positivity
+        have H := strict_lift (p := 1/(4+(k:ℝ))) (by positivity) (by rw [div_le_one K]; linarith [Nat.cast_nonneg (α := ℝ) k])
+          ih m w hw ht
+        have e : (1/(4+(k:ℝ)))/(1+1/(4+k)) = 1/(4+(k+1)) := by field_simp; ring
+        simpa only [Nat.cast_succ, e] using H
+    obtain ⟨k,hk⟩ : ∃ k, n=4+k := ⟨n-4, by omega⟩
+    subst n
+    simp only [Nat.cast_add, Nat.cast_ofNat, eventProb, decide_eq_true_eq]
+    exact aux k m w hw ht
+
+  have propagate {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (hq : q < 1)
+      {m : ℕ} (f : (Fin m → Bool) → Bool) (hf : Monotone f) (h : p ≤ eventProb p f) :
+      q ≤ eventProb q f := increasing_event_bound hp hpq hq f hf h
+  have right_band_of_strict (m : ℕ) {r : ℝ} (hr : 0 < r) (hr' : r < 1)
+      (good : ∀ w : Fin m → ℝ, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 →
+        r ≤ eventProb r (fun x => decide (r < ∑ i, if x i then w i else 0))) :
+      ∃ ε : ℝ, 0 < ε ∧ ∀ (p : ℝ), r ≤ p → p ≤ r+ε →
+        ∀ w : Fin m → ℝ, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 →
+          p ≤ eventProb p (fun x => decide (p < ∑ i, if x i then w i else 0)) := by
+    classical
+    let K : Set (Fin m → ℝ) := Set.Icc 0 1 ∩ {w | ∑ i, w i = 1}
+    have compact : IsCompact K := isCompact_Icc.inter_right
+      (isClosed_eq (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const)
+    let C (f : (Fin m → Bool) → Bool) : Set (ℝ × (Fin m → ℝ)) :=
+      {z | ∀ x, f x = true → z.1 < load z.2 x}
+    have Copen (f : (Fin m → Bool) → Bool) : IsOpen (C f) := by
+      have eq : C f = ⋂ x : {x // f x = true}, {z : ℝ × (Fin m → ℝ) | z.1 < load z.2 x.val} := by
+        ext z
+        simp [C]
+      rw [eq]
+      apply isOpen_iInter_of_finite
+      intro x
+      apply isOpen_lt continuous_fst
+      unfold load
+      apply continuous_finsetSum
+      intro i _
+      cases x.val i <;> simp <;> fun_prop
+    let methods := {f : (Fin m → Bool) → Bool // Monotone f ∧ r ≤ eventProb r f}
+    let U := ⋃ f : methods, C f.val
+    have subset : ({r} : Set ℝ) ×ˢ K ⊆ U := by
+      intro z hz
+      obtain ⟨rfl, hz⟩ : z.1 = r ∧ z.2 ∈ K := hz
+      let f (x : Fin m → Bool) := decide (z.1 < load z.2 x)
+      have mono : Monotone f := by
+        intro x y h
+        by_cases h' : z.1 < load z.2 x
+        · simp [f, h', h'.trans_le (load_monotone z.2 hz.1.1 h)]
+        · simp [f, h']
+      apply Set.mem_iUnion.mpr
+      refine ⟨⟨f,mono,good z.2 hz.1.1 hz.2⟩,?_⟩
+      intro x hx
+      exact of_decide_eq_true hx
+    obtain ⟨v, W, Vo, _, rv, KW, rect⟩ := generalized_tube_lemma isCompact_singleton compact
+      (isOpen_iUnion fun f : methods => Copen f.val) subset
+    obtain ⟨d, dpos, ball⟩ := Metric.isOpen_iff.mp Vo r (rv (Set.mem_singleton r))
+    refine ⟨min (d/2) ((1-r)/2), lt_min (by positivity) (by linarith), ?_⟩
+    intro p rp pp w hw ht
+    have pd : p-r < d := by linarith [min_le_left (d/2) ((1-r)/2)]
+    have p1 : p < 1 := by linarith [min_le_right (d/2) ((1-r)/2)]
+    have pv : p ∈ v := ball (by simpa only [Metric.mem_ball, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr rp)] using pd)
+    have wk : w ∈ K := ⟨⟨hw,fun i => (Finset.single_le_sum (f := w) (fun j _ => hw j) (mem_univ i)).trans_eq ht⟩,ht⟩
+    obtain ⟨f, member⟩ := Set.mem_iUnion.mp (rect (show (p,w) ∈ v ×ˢ W from ⟨pv,KW wk⟩))
+    have lower := propagate hr rp p1 f.val f.property.1 f.property.2
+    apply lower.trans
+    apply average_mono (hr.le.trans rp) p1.le
+    intro x
+    by_cases h : f.val x = true
+    · have e : p < ∑ i, if x i then w i else 0 := member x h
+      simp only [decide_eq_true_eq, if_pos e, if_pos h, le_refl]
+    · simp only [decide_eq_true_eq, if_neg h]
+      split_ifs <;> norm_num
+
+  have reciprocal_right_band {n : ℕ} (hn : 4 ≤ n) (m : ℕ) :
+      ∃ ε : ℝ, 0 < ε ∧ ∀ p : ℝ, 1/n ≤ p → p ≤ 1/n+ε →
+        ∀ w : Fin m → ℝ, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 →
+          p ≤ eventProb p (fun x => decide (p < ∑ i, if x i then w i else 0)) := by
+    have N : (4:ℝ) ≤ n := by exact_mod_cast hn
+    exact right_band_of_strict m (by positivity) ((div_lt_one (by linarith)).mpr (by linarith))
+      (strict_reciprocal hn m)
+  obtain ⟨ε,hε,H⟩ := reciprocal_right_band hn m
+  refine ⟨ε,hε,?_⟩
+  intro p hp hp' w hw ht
+  simpa only [eventProb, average, decide_eq_true_eq] using H p hp hp' w hw ht
+
+theorem forced_colour {m : ℕ} (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (p : ℝ)
+    (hp : 1/4 ≤ p) (hp' : p < 1)
+    (h : ∀ x : Fin m → Fin 4, ∃ c : Fin 4, p ≤ ∑ i, if x i = c then w i else 0) :
+    p ≤ probAboveMean m w p := by
+  classical
+  let average {m : ℕ} (p : ℝ) (f : (Fin m → Bool) → ℝ) : ℝ :=
+    ∑ x, (∏ i, if x i then p else 1-p) * f x
+
+  have split_average {m : ℕ} (p : ℝ) (f : (Fin (m+1) → Bool) → ℝ) :
+      average p f = (1-p) * average p (fun x => f (Fin.cons false x)) +
+        p * average p (fun x => f (Fin.cons true x)) := by
+    unfold average
+    rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (m+1) => Bool)), Fintype.sum_prod_type]
+    simp only [Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
+      Fintype.sum_bool, Finset.mul_sum, mul_assoc]
+    simp only [Bool.false_eq_true, if_false, if_true]
+    exact add_comm _ _
+
+  have average_mono {m : ℕ} {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1)
+      {f g : (Fin m → Bool) → ℝ} (h : ∀ x, f x ≤ g x) : average p f ≤ average p g :=
+    Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (h x)
+      (Finset.prod_nonneg (fun i _ => by split <;> linarith))
+
+  have average_const {m : ℕ} (p c : ℝ) :
+      average p (fun _ : Fin m → Bool => c) = c := by
+    unfold average
+    rw [← Finset.sum_mul, ← Fintype.prod_sum (fun (_ : Fin m) (b : Bool) => if b then p else 1-p)]
+    simp
+
+  let eventProb {m : ℕ} (p : ℝ) (f : (Fin m → Bool) → Bool) : ℝ :=
+    average p (fun x => if f x then 1 else 0)
+
+  have propagate {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (hq : q < 1)
+      {m : ℕ} (f : (Fin m → Bool) → Bool) (hf : Monotone f) (h : p ≤ eventProb p f) :
+      q ≤ eventProb q f := increasing_event_bound hp hpq hq f hf h
 
   let load {m : ℕ} (w : Fin m → ℝ) (x : Fin m → Bool) := ∑ i, if x i then w i else 0
 
@@ -940,7 +1313,7 @@ theorem of_partner_weight {m : ℕ} (w : Fin m → ℝ) (hw : ∀ k, 0 ≤ w k) 
 theorem of_critical_subsets :
     (∀ (m : ℕ) (w : Fin m → ℝ), 1 ≤ m → (∀ i, 0 < w i) → ∑ i, w i = 1 →
       ∀ S : Finset (Fin m), let s := ∑ i ∈ S, w i
-        1/4 ≤ s → s < 1/3 → ((3 : ℝ)^m+1)*s^m < 3*s → (∀ i, w i < s) →
+        1/4 < s → s < 1/3 → ((3 : ℝ)^m+1)*s^m < 3*s → (∀ i, w i < s) →
         (∀ i, (∑ j, if j ≠ i ∧ s < w i+w j then w j else 0) ≤ 2*s) →
         (∃ y : Fin m → Fin 4, ∀ c, (∑ i, if y i=c then w i else 0) ≤ s) →
         s ≤ ∑ x : Fin m → Bool, (∏ i, if x i then s else 1-s) *
@@ -974,94 +1347,9 @@ theorem of_critical_subsets :
   let eventProb {m : ℕ} (p : ℝ) (f : (Fin m → Bool) → Bool) : ℝ :=
     average p (fun x => if f x then 1 else 0)
 
-  have event_bounds {m : ℕ} {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1)
-      (f : (Fin m → Bool) → Bool) : eventProb p f ∈ Set.Icc 0 1 := by
-    constructor
-    · rw [← average_const (m := m) p 0]
-      exact average_mono hp hp' fun x => by split <;> norm_num
-    · rw [← average_const (m := m) p 1]
-      exact average_mono hp hp' fun x => by split <;> norm_num
-
-  let boost (c x : ℝ) := (1+c)*x/(1+c*x)
-
-  have boost_mono {c a b : ℝ} (hc : 0 ≤ c) (ha : 0 ≤ a) (hab : a ≤ b) :
-      boost c a ≤ boost c b := by
-    have hb := ha.trans hab
-    apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-    nlinarith [mul_nonneg (show 0 ≤ 1+c by linarith) (sub_nonneg.mpr hab)]
-
-  have boost_mix {p q c a b : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (hq : p ≤ q)
-      (hc : 0 ≤ c) (hrel : q-p = c*p*(1-q)) (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1) :
-      boost c ((1-p)*a+p*b) ≤ (1-q)*boost c a+q*boost c b := by
-    let x := (1-p)*a+p*b
-    have hb₀ := ha.trans hab
-    have hx : 0 ≤ x := add_nonneg (mul_nonneg (sub_nonneg.mpr hp') ha) (mul_nonneg hp hb₀)
-    have hqp := sub_nonneg.mpr hq
-    have hqb := hp.trans hq
-    have hp1 := sub_nonneg.mpr hp'
-    have hb1 := sub_nonneg.mpr hb
-    have hcross : 0 ≤ q*(1+c*x)-p*(1+c*b) := by
-      calc 0 ≤ (q-p)*(1-b) + c*q*(1-p)*a := by positivity
-           _ = q*(1+c*x)-p*(1+c*b) := by dsimp [x]; linear_combination -b*hrel
-    have da : 0 < 1+c*a := by positivity
-    have db : 0 < 1+c*b := by positivity
-    have dx : 0 < 1+c*x := by positivity
-    apply sub_nonneg.mp
-    change 0 ≤ (1-q)*boost c a+q*boost c b-boost c x
-    calc 0 ≤ (1+c)*(b-a)*(q*(1+c*x)-p*(1+c*b))/((1+c*a)*(1+c*b)*(1+c*x)) := by positivity
-         _ = _ := by
-           unfold boost
-           field_simp
-           dsimp [x]
-           ring
-
-  have bias_comparison {p q c : ℝ} (hp : 0 ≤ p) (hpq : p ≤ q) (hq : q ≤ 1)
-      (hc : 0 ≤ c) (hrel : q-p = c*p*(1-q)) (m : ℕ) (f : (Fin m → Bool) → Bool)
-      (hf : Monotone f) : boost c (eventProb p f) ≤ eventProb q f := by
-    induction m with
-    | zero =>
-      have h0 (r : ℝ) : eventProb r f = (if f default then 1 else 0) := by
-        calc eventProb r f = average r (fun _ : Fin 0 → Bool => if f default then 1 else 0) := by
-               unfold eventProb
-               congr 1
-               funext x
-               rw [Subsingleton.elim x (default : Fin 0 → Bool)]
-             _ = _ := average_const _ _
-      simp only [h0]
-      cases f default <;> simp [boost, (show (1+c) ≠ 0 by positivity)]
-    | succ m ih =>
-      let f₀ (x : Fin m → Bool) := f (Fin.cons false x)
-      let f₁ (x : Fin m → Bool) := f (Fin.cons true x)
-      have hcons {b b' : Bool} {x x' : Fin m → Bool} (h₁ : b ≤ b') (h₂ : x ≤ x') :
-          Fin.cons (α := fun _ : Fin (m+1) => Bool) b x ≤ Fin.cons b' x' :=
-        (Fin.consOrderIso (fun _ : Fin (m+1) => Bool)).monotone (show (b,x) ≤ (b',x') from ⟨h₁,h₂⟩)
-      have h₀ := ih f₀ (fun _ _ h => hf (hcons le_rfl h))
-      have h₁ := ih f₁ (fun _ _ h => hf (hcons le_rfl h))
-      have hab : eventProb p f₀ ≤ eventProb p f₁ := by
-        apply average_mono hp (hpq.trans hq)
-        intro x
-        have h : f₀ x ≤ f₁ x := hf (hcons (by decide : false ≤ true) (le_refl x))
-        cases h0 : f₀ x <;> cases h1 : f₁ x <;> simp_all
-        exact False.elim ((by decide : ¬true ≤ false) h)
-      have hsplit (r : ℝ) : eventProb r f = (1-r)*eventProb r f₀ + r*eventProb r f₁ :=
-        split_average r _
-      rw [hsplit, hsplit]
-      apply (boost_mix hp (hpq.trans hq) hpq hc hrel (event_bounds hp (hpq.trans hq) f₀).1
-        hab (event_bounds hp (hpq.trans hq) f₁).2).trans
-      exact add_le_add (mul_le_mul_of_nonneg_left h₀ (sub_nonneg.mpr hq))
-        (mul_le_mul_of_nonneg_left h₁ (hp.trans hpq))
-
   have propagate {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (hq : q < 1)
       {m : ℕ} (f : (Fin m → Bool) → Bool) (hf : Monotone f) (h : p ≤ eventProb p f) :
-      q ≤ eventProb q f := by
-    let c := (q-p)/(p*(1-q))
-    have hc : 0 ≤ c := div_nonneg (sub_nonneg.mpr hpq) (by positivity)
-    have hrel : q-p = c*p*(1-q) := by dsimp [c]; field_simp [sub_ne_zero.mpr hq.ne']
-    have hfix : boost c p = q := by
-      unfold boost
-      apply (div_eq_iff (by positivity : 1+c*p ≠ 0)).mpr
-      linarith
-    exact hfix.ge.trans ((boost_mono hc hp.le h).trans (bias_comparison hp.le hpq hq.le hc hrel m f hf))
+      q ≤ eventProb q f := increasing_event_bound hp hpq hq f hf h
 
   let load {m : ℕ} (w : Fin m → ℝ) (x : Fin m → Bool) := ∑ i, if x i then w i else 0
 
@@ -1115,7 +1403,7 @@ theorem of_critical_subsets :
   have critical_subset_reduction :
       (∀ (m : ℕ) (w : Fin m → ℝ), 1 ≤ m → (∀ i, 0 < w i) → ∑ i, w i = 1 →
         ∀ S : Finset (Fin m), let s := ∑ i ∈ S, w i
-          1/4 ≤ s → s < 1/3 → ((3 : ℝ)^m+1)*s^m < 3*s → (∀ i, w i < s) →
+          1/4 < s → s < 1/3 → ((3 : ℝ)^m+1)*s^m < 3*s → (∀ i, w i < s) →
           (∀ i, (∑ j, if j ≠ i ∧ s < w i+w j then w j else 0) ≤ 2*s) →
           (∃ y : Fin m → Fin 4, ∀ c, (∑ i, if y i=c then w i else 0) ≤ s) →
           s ≤ eventProb s (fun x => decide
@@ -1156,18 +1444,17 @@ theorem of_critical_subsets :
         funext x
         simp only [f, decide_eq_true_eq, same]
       rw [eq]
-      by_cases lo : s < 1/4
+      by_cases lo : s ≤ 1/4
       · apply propagate (by norm_num : (0:ℝ) < 1/4) hp.le (by linarith) f hf
-        have h := reciprocal 4 (by decide) m w ht
-        rw [target_tail] at h
-        change (1/4 : ℝ) ≤ tailAt (1/4) w (1/4) at h
+        obtain ⟨ε,hε,B⟩ := reciprocal_right_band (n := 4) (by decide) m
+        have h := B (1/4) (by norm_num) (by norm_num; linarith) w (fun i => (hw i).le) ht
         apply h.trans
         apply average_mono (by norm_num) (by norm_num)
         intro x
-        by_cases hx : (1/4:ℝ) ≤ load w x
-        · simp only [f, hx, lo.trans_le hx, decide_true, if_true, le_refl]
-        · simp only [f, if_neg hx, decide_eq_true_eq]
-          split <;> norm_num
+        change (if 1/4 < load w x then (1:ℝ) else 0) ≤ (if f x then 1 else 0)
+        by_cases hx : 1/4 < load w x
+        · simp only [f, hx, lo.trans_lt hx, decide_true, if_true, le_refl]
+        · simp only [if_neg hx]; split <;> norm_num
       by_cases heavy : ∃ i, s ≤ w i
       · obtain ⟨i,hi⟩ := heavy
         rw [← eq]
@@ -1243,7 +1530,7 @@ theorem of_critical_subsets :
       rw [hS] at hc
       have he (x : Fin m → Bool) := exchange_event w S x
       simp only [hS] at he
-      simpa only [he, f] using hc (le_of_not_gt lo) (sp.trans hthird) far heavy high packS
+      simpa only [he, f] using hc (lt_of_not_ge lo) (sp.trans hthird) far heavy high packS
     · intro full m w hm hw ht S
       dsimp only
       let s := ∑ i ∈ S, w i
