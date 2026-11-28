@@ -27223,6 +27223,15 @@
     "https://www.erdosproblems.com/531"
    ],
    "reason": "Erdős 531 asks for estimates of the Folkman number F(k). The statement only proves that F(k) exists (Folkman's theorem, classical) plus a definitional equivalence: bounds hold iff the lower end fails and the upper end forces, which follows from monotonicity. No estimate is given. It is an unformalized open question, so the statement is trivial relative to the problem."
+  },
+  "oeis-a323712": {
+   "date": "2026-11-28",
+   "pr": 38113,
+   "evidence": [
+    "https://oeis.org/A323712",
+    "https://oeis.org/A373416"
+   ],
+   "reason": "Weaker than the source. The entry lists several conjectures: a(n)<=n; a(p)=a(p-1) with a(p)|p-1 for primes p>=5; the pseudoprime cases 341 and 22369621; the fixed points (A373416) being exactly p-1 or 3^i; a(2n+1) in {a(2n), 3a(2n)}. The statement covers only the first two. The shuffle encoding is right (my simulation matches all listed terms, and both claims hold for n<1500) and the ZMod (-2)-order proof is valid, but the fixed-point characterization is left open, as with the A395726 precedent of covering one of several conjectures."
   }
  },
  "known": {
@@ -51865,6 +51874,89 @@
     "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mo-426935.lean"
    ],
    "reason": "The statement of Kozerenko–Skochko's imbalance conjecture is faithful: if no edge joins vertices of equal degree, the imbalances form a degree sequence. But the proof file says its core is copied unchanged from the site's earlier merged proof of the equivalent problem mo-426935 (authored 2026-11-28 15:26Z), with only a new bridge. It is a duplicate of an earlier site solve."
+  },
+  "oeis-a229581": {
+   "date": "2026-11-28",
+   "pr": 38436,
+   "evidence": [
+    "https://oeis.org/A229581",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/StatisticalMechanics/Potts/StripDefects/HardinA229581Strip.lean"
+   ],
+   "reason": "The statement (Barker's g.f. 2x(1+2x)/(1-6x)^2 and the closed form 6^n(4n-1)/9) matches the entry and my transfer-matrix count reproduces the data. But trureturing's HardinA229581Strip.lean (sorry-free, first committed 2026-11-15, before the site proof of 2026-11-28) proves Hardin's recurrence a(n)=12a(n-1)-36a(n-2) for this exact count for all n, and with a(1), a(2) that gives Barker's g.f. and closed form directly."
+  },
+  "oeis-a229582": {
+   "date": "2026-11-28",
+   "pr": 38530,
+   "evidence": [
+    "https://oeis.org/A229582",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/StatisticalMechanics/Potts/StripDefects/HardinA229582Strip.lean"
+   ],
+   "reason": "The statement (Barker's g.f. 2x(3+4x+9x^2)/(1-9x)^2 and a(n)=4*9^(n-2)(16n-3) for n>1) matches the entry and my count reproduces the data. trureturing's HardinA229582Strip.lean (sorry-free, first committed 2026-11-15, before the site proof of 2026-11-28) proves Hardin's recurrence a(n+4)=18a(n+3)-81a(n+2) for the same count, and with the first terms that gives Barker's g.f. and closed form."
+  },
+  "oeis-a308815": {
+   "date": "2026-11-28",
+   "pr": 38521,
+   "evidence": [
+    "https://oeis.org/A308815",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/A308815DFiniteRecurrence.lean"
+   ],
+   "reason": "Mathar's order-3 D-finite recurrence, stated for the data-matching sum with (-2)^i (the name's 2^i is a known erratum; the data 1,0,512,... fit (-2)^i, so this is the right reading, not a loophole). trureturing's A308815DFiniteRecurrence.lean, sorry-free and first committed 2026-10-13, states the identical a308815 and claim and proves it, well before the site proof of 2026-11-28."
+  },
+  "oeis-a077866": {
+   "date": "2026-11-28",
+   "pr": 38486,
+   "evidence": [
+    "https://oeis.org/A077866",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A077866SubsetsWhoseTwo.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a077866-least-two-subset-count.md"
+   ],
+   "reason": "Kimberling's 2022 conjecture b(n+3)=A077866(n) for subsets whose least two elements sum to the maximum is stated faithfully. thatnealpatel/proofs has a sorry-free Lean proof of exactly this (A077866SubsetsWhoseTwo.lean, s_add_three via the same {x,y,x+y} u T decomposition), and trureturing recorded a proof of it in a problem entry first committed 2026-09-30, before the site proof of 2026-11-28."
+  },
+  "oeis-a009101": {
+   "date": "2026-11-28",
+   "pr": 38546,
+   "evidence": [
+    "https://oeis.org/A009101"
+   ],
+   "reason": "The statement (iterating x -> x + digit product always reaches a fixed point) is a faithful reading of the entry's conjecture, but the entry itself already proves it: Adam Kabela's and N. J. A. Sloane's comments of Nov 19 2013 (from the XKCD forum) give the argument that once the orbit passes 10^D the added digit product is below 10^(D-1), forcing a 0 digit. The site proof is exactly that argument."
+  },
+  "mo-345339": {
+   "date": "2026-11-28",
+   "pr": 38563,
+   "evidence": [
+    "https://mathoverflow.net/questions/345339",
+    "https://github.com/lefttosolve2/open-math-agents/pull/33810",
+    "https://github.com/connoranderson/open-math-agents/blob/5785aff7917df6bac9af916c55a7c31a25f591e2/proofs/mo-345339.lean"
+   ],
+   "reason": "The statement correctly refutes loup blanc's 'm_n = n(n+2) for every n>=5'. For n=4m+7 it gives a positive integer matrix with integer eigenvalues 1, r, n+2 that is not diagonalizable over Q and has entry sum n^2+n+3r < n(n+2), e.g. 62 < 63 at n=7. But the statement PR #33810 by @connoranderson already linked a complete checked proof on his fork (commit 5785aff7) before this proof PR #38563. A different proof text, but an earlier public fork proof counts as known."
+  },
+  "mo-354351": {
+   "date": "2026-11-28",
+   "pr": 38564,
+   "evidence": [
+    "https://mathoverflow.net/questions/354351",
+    "https://github.com/lefttosolve2/open-math-agents/pull/33543",
+    "https://github.com/connoranderson/open-math-agents/blob/ea68d6aa2ab7bfa887dba82b93eee82b6be06a4a/proofs/mo-354351.lean"
+   ],
+   "reason": "The statement answers the MO question (is S_{d,T} = O(poly(d) log T)?) negatively: cost^2 <= 2dT in every dimension, a d=2 sequence with cost >= sqrt(T)/9, and no C log(T+1) bound. That is a fair formalization. But the statement PR #33543 by @connoranderson already linked a complete checked proof on his fork (commit ea68d6aa, Sherman-Morrison plus alternating near-parallel vectors) before Genbox's proof PR #38564. An earlier public fork proof counts as known."
+  },
+  "oeis-a039598": {
+   "date": "2026-11-28",
+   "pr": 38438,
+   "evidence": [
+    "https://oeis.org/A039598"
+   ],
+   "reason": "Schulte's 2015 conjecture Sum_k T(n,k)/(k+1)^2 = H(n+1) C_n (2n+1)/(n+1) is stated faithfully with T(n,k)=2(k+1)/(n+k+2)*C(2n+1,n-k). But the entry already records in that very formula line: 'Maple's sum command can be used to verify this identity. - Peter Bala, Nov 25 2025'. Site precedent (A217596, A268543, A156894, A026019) treats such Maple/Zeilberger confirmations in the entry as settling the claim. The identity is also a routine harmonic-binomial sum via partial fractions."
+  },
+  "oeis-a005408": {
+   "date": "2026-11-28",
+   "pr": 38433,
+   "evidence": [
+    "https://oeis.org/A005408",
+    "https://oeis.org/A216371",
+    "https://oeis.org/A135303"
+   ],
+   "reason": "Adamson's 2012 'one coach' conjecture is formalized faithfully: p in A216371 (phi(p)=2*sord(2,p)) iff p=4q+-1 and the top row of p's coach, the orbit of 1 under a -> odd part of p-a, is {1,3,...,2q-1}. But this is a direct corollary of the Hilton-Pedersen coach theory cited in A216371/A135303 (A Mathematical Tapestry, 2010, pp. 260-264). There the coaches of b partition the odd a<b/2 coprime to b, and phi(b)=2ck, so a single coach's top row is that whole set. For a composite p the set {1,...,2q-1} contains a factor of p. The site proof (squares versus powers of 4 in ZMod p) re-derives this classical fact."
   }
  },
  "reviewed": "2026-11-28"
