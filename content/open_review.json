@@ -26639,6 +26639,82 @@
     "https://oeis.org/A085928"
    ],
    "reason": "The comment conjectures 'finitely many nonzero terms', explaining that this 'would happen when the concatenation of two successive terms becomes a palindrome and the next term is 0', i.e. that the sequence eventually hits 0 and terminates. The disproof only uses the literal wording: after (x, 0) the concatenation is 10x, whose reversal is smaller, so a 0 is always followed by a nonzero term, and 'all but finitely many terms are 0' is trivially impossible. Whether a 0 (a palindromic concatenation) ever occurs, the intended question, is untouched."
+  },
+  "oeis-a324036": {
+   "date": "2026-11-28",
+   "pr": 30486,
+   "evidence": [
+    "https://oeis.org/A324036"
+   ],
+   "reason": "The statement defines a(n) by the entry's own explicit formula (linear in n on each residue class mod 4, keyword 'easy'), and Barker's recurrence a(n)=2a(n-4)-a(n-8) is then immediate: each residue class mod 4 is an arithmetic progression in n. Definitional/trivial, not an open problem being solved."
+  },
+  "oeis-a267882": {
+   "date": "2026-11-28",
+   "pr": 30469,
+   "evidence": [
+    "https://oeis.org/A267882",
+    "https://doi.org/10.5281/zenodo.24552741"
+   ],
+   "reason": "The 'disproof' only uses the printed range of Barker's recurrence: the g.f. numerator has degree 5, so the recurrence can only hold for n>5, and at n=5 it gives 31 instead of a(5)=30. That is an off-by-one in the printed range ('n>2'), not a refutation of the conjectured behaviour; the corrected claim holds. Munoz (Zenodo 24552741, 26 Nov 2026, claims.json) already records A267882 as 'false-as-stated, holds exactly for n>=6'."
+  },
+  "oeis-a267589": {
+   "date": "2026-11-28",
+   "pr": 30464,
+   "evidence": [
+    "https://oeis.org/A267589"
+   ],
+   "reason": "The disproof exploits the printed range of Barker's recurrence for the Rule 169 middle column (decimal): the g.f. numerator has degree 5, so a(n)=3a(n-1)-2a(n-2) can only hold from n=6; at n=5 it gives 40 vs a(5)=41. The listed data satisfy the recurrence for n>5 and the g.f. itself is not refuted. An off-by-one in the printed range, not a real counterexample."
+  },
+  "oeis-a267588": {
+   "date": "2026-11-28",
+   "pr": 30461,
+   "evidence": [
+    "https://oeis.org/A267588"
+   ],
+   "reason": "Same as A267589 in base 10: the g.f. numerator has degree 5, so a(n)=11a(n-1)-10a(n-2) can only hold from n=6, and at n=5 it gives 101000 vs a(5)=101001. The disproof exploits the off-by-one in the printed range 'n>3'; the g.f. and the corrected recurrence are not refuted."
+  },
+  "oeis-a195415": {
+   "date": "2026-11-28",
+   "pr": 30435,
+   "evidence": [
+    "https://oeis.org/A195415"
+   ],
+   "reason": "The disproof uses only p=2: a(1)=1 and a(2)=2 have different parities, so 'period p-1 = 1' fails. That is the degenerate prime. I computed a(n) for n<=60 and Bala's period-(p-1) claim holds for every odd prime p<=23 checked, so the substance of the conjecture (his example is p=7) is untouched. Literal-wording/degenerate-parameter disproof."
+  },
+  "oeis-a051159": {
+   "date": "2026-11-28",
+   "pr": 30431,
+   "evidence": [
+    "https://oeis.org/A051159",
+    "https://oeis.org/A057077"
+   ],
+   "reason": "The disproof uses the literal U(n,k)=e_k(-1,2,-3,...), giving (UV)(1,1)=-1 vs T(1,1)=1. But that literal U has entries like 6 and -5 in row 3, so |T|=|U| fails trivially; Beck plainly meant the arguments (-1)^j, i.e. e_k(-1,1,-1,...). With that reading (and V = A057077 shifted by one) I checked U^2=I, T=UV, T^-1=VU and |T|=|U| for 12x12. The refutation exploits a printed typo, not the conjecture."
+  },
+  "oeis-a137777": {
+   "date": "2026-11-28",
+   "pr": 30410,
+   "evidence": [
+    "https://oeis.org/A137777",
+    "https://oeis.org/A129825"
+   ],
+   "reason": "Mathar's row-sum conjecture is definitional: row n is 2(n+2)! times the coefficients of B_{n+1}(x) (Luschny/Pein description in the entry), so the row sum is 2(n+2)! B_{n+1}(1), and A129825(m) is defined as m!*Bernoulli(m-1). The proof is just 'sum of coefficients = value at 1' plus B_m(1)=B_m for m>=2. Trivial, not an open problem."
+  },
+  "oeis-a081658": {
+   "date": "2026-11-28",
+   "pr": 30399,
+   "evidence": [
+    "https://oeis.org/A081658"
+   ],
+   "reason": "Luschny's conjecture is trivial: with the entry's own integer form T(n,k) = C(n,k)*E(k), a prime n divides C(n,k) for 0<k<n, so it divides T(n,k). The whole proof is that one line. Faithful, but not an open problem."
+  },
+  "oeis-a070251": {
+   "date": "2026-11-28",
+   "pr": 30401,
+   "evidence": [
+    "https://oeis.org/A070251",
+    "https://oeis.org/A070251/b070251.txt"
+   ],
+   "reason": "The statement conjoins De Vlieger's three 2025 conjectures and the disproof kills only the first: a(35) = 2^7*3^3*5^6*7^3 is powerful (I also find n = 77, 143, 221 below 300), which can be read off the entry's own b-file. The squarefree conjecture (only 6) and 'n | a(n) for composite n > 9 not 2p' are untouched, so the entry is not settled. Also, a(6) is the only prime-power or perfect-power value below 300, which suggests 'powerful' was a slip of wording."
   }
  },
  "known": {
@@ -50759,6 +50835,156 @@
     "https://oeis.org/A005165"
    ],
    "reason": "McGarvey's 2004 conjecture (for n>2 the smallest prime factor of a(n) exceeds n) is already rebutted in the entry itself. Paul Jobling's comment cites Zivkovic, Math. Comp. 68 (1999) 403-409: 3612703 divides a(n) for all n >= 3612702, so n=3612703 is a counterexample. The Lean disproof certifies exactly this modulus-3612703 residue computation."
+  },
+  "oeis-a115026": {
+   "date": "2026-11-28",
+   "pr": 30496,
+   "evidence": [
+    "https://oeis.org/A115026",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A115026Refutation.lean",
+    "https://oeis.org/A005188"
+   ],
+   "reason": "Dale's 'no term exceeds 370' is refuted at once by any narcissistic number above 370 (371, 407, 1634 are fixed points of A101337, listed in A005188); the site uses a(1634)=1634. The same refutation (a(371)=371) was already in thatnealpatel/proofs, Proofs/Enumerative/A115026Refutation.lean, with the identical sInf/periodicPts definition. Faithful but trivial and prior."
+  },
+  "mo-165884": {
+   "date": "2026-11-28",
+   "pr": 30498,
+   "evidence": [
+    "https://mathoverflow.net/q/165884",
+    "https://github.com/lefttosolve2/open-math-agents/pull/20704"
+   ],
+   "reason": "The disproof is mathematically genuine: for the triangle (0,0),(1/2,0),(0,1/2) (N=2) the residual count - (u^2+v^2)/8 equals 7/8+K/2 at (2K+1,+-2K) and 7/8 at (4K+1,2K) for even K (I checked K<=10), which no a*u+b*v+c with a,b,c periodic can match, for any period. MO has no answers. But the proof file says it is the 'complete companion disproof by @Gh0stBlock, published in statement PR #20704' (merged 10:28 UTC), rechecked and reassembled by @CubeJerry with no novelty claim, so it adapts an earlier public solution; credit belongs to Gh0stBlock."
+  },
+  "arxiv-2609.29392": {
+   "date": "2026-11-28",
+   "pr": 30481,
+   "evidence": [
+    "https://arxiv.org/abs/2609.29392"
+   ],
+   "reason": "The formal statement is Theorems 3.1 and 3.2 of the source paper itself (Zhou-Yu, Sep 2026), whose abstract says it resolves the cases (12;3->3) and (21;3->3) left open by Archer and Laudone and gives this derangement-sum formula. The Lean proof formalizes a published result; the paper's remaining open case (32;1->3) is not what is stated."
+  },
+  "arxiv-2504.14475": {
+   "date": "2026-11-28",
+   "pr": 30400,
+   "evidence": [
+    "https://arxiv.org/abs/2504.14475"
+   ],
+   "reason": "The formal statement is Proposition 1 and Theorem 3 of the source paper itself (Bowron 2025), whose abstract says it resolves the two diagram-completeness problems left open by Ciraulo. The Lean proof formalizes those published results (soundness and completeness of the 31-operator and 21-operator Hasse diagrams); nothing open in the paper is stated."
+  },
+  "oeis-a175385": {
+   "date": "2026-11-28",
+   "pr": 30451,
+   "evidence": [
+    "https://oeis.org/A175385",
+    "https://oeis.org/A005845",
+    "https://www.fq.math.ca/Scanned/32-2/bruckman2.pdf"
+   ],
+   "reason": "Faithful (S(n) = Sum_{i<=n} C(2n-i-1,i-1)/i is not an integer for n>1). But the classical Lucas binomial formula gives 2n*S(n) = L(2n) - 1 (I checked n<=11), so S(n) integral means the even number 2n divides L(2n)-1, which P. S. Bruckman, 'Lucas pseudoprimes are odd', Fib. Quart. 32 (1994) 155-157 (linked from A005845) rules out for 2n>2. The site proof re-derives exactly this parity argument."
+  },
+  "oeis-a078251": {
+   "date": "2026-11-28",
+   "pr": 30434,
+   "evidence": [
+    "https://oeis.org/A078251"
+   ],
+   "reason": "The conjecture 'no entry is zero for n>3' is proved in the entry itself: Sascha Kurz (Jan 04 2003) notes that for n>3 the n-th prime is coprime to 10, so the (p-1)-fold repetition of n is divisible by p. The site proof is exactly this Fermat argument. Faithful but settled in the source."
+  },
+  "oeis-a102341": {
+   "date": "2026-11-28",
+   "pr": 30442,
+   "evidence": [
+    "https://oeis.org/A102341",
+    "https://projecteuler.net/problem=94"
+   ],
+   "reason": "The 'weak conjecture' of finiteness is refuted by the classical Pell-equation family (5,5,6), (65,65,66), (901,901,902), ...; the entry itself says 'This is an infinite series' (Sanders 2005), gives the Pell derivation and a g.f., and links Project Euler 94. The site proof is that Pell recursion. Faithful, but settled long ago."
+  },
+  "oeis-a182160": {
+   "date": "2026-11-28",
+   "pr": 30429,
+   "evidence": [
+    "https://oeis.org/A182160",
+    "https://oeis.org/A115026"
+   ],
+   "reason": "Lagneau's 'generalization' (for each fixed exponent e every orbit of the digit-power-sum map is eventually periodic) is the classical observation that f(v) <= 9^e*(digits of v) < v once v is large, so orbits are bounded and repeat by pigeonhole; the same argument is written in A115026 ('Since k*9^k < 10^k ... every number reaches a constant or a cycle') and is textbook for perfect digital invariants. Faithful but classical and elementary."
+  },
+  "oeis-a330466": {
+   "date": "2026-11-28",
+   "pr": 30427,
+   "evidence": [
+    "https://oeis.org/A330466",
+    "https://oeis.org/A066839"
+   ],
+   "reason": "Pol's conjecture (row sums of A330466 equal A066839, the sum of divisors <= sqrt(n)) is stated faithfully, but it was already proved: A066839 records 'This conjecture is true (the g.f. for these partitions agrees with the g.f. given below by Michael Somos). - N. J. A. Sloane, Dec 02 2020', and the statement header itself cites this."
+  },
+  "oeis-a340524": {
+   "date": "2026-11-28",
+   "pr": 30428,
+   "evidence": [
+    "https://oeis.org/A340524",
+    "https://oeis.org/A006128",
+    "https://oeis.org/A138137"
+   ],
+   "reason": "Faithful (row sums Sum_k d(n-k+1)*A002865(k-1) equal A138137(n) = A006128(n)-A006128(n-1)). This follows at once from the classical identity A006128(n) = Sum_m d(m) p(n-m) recorded in A006128, by differencing (A002865(j) = p(j)-p(j-1)); A138137 itself lists 'Convolution of A000005 and A002865'. The proof file says it adapts the author's A340426 proof, which this site already marked known for the same reason."
+  },
+  "oeis-a378444": {
+   "date": "2026-11-28",
+   "pr": 30422,
+   "evidence": [
+    "https://oeis.org/A378444",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Arith/Divisors/OeisA378444DivisorNumeratorParity.lean"
+   ],
+   "reason": "Karttunen's a(n) = ceil(A174273(n)/2) is stated faithfully, but trureturing proved the same identity (D5/S3/Arith/Divisors/OeisA378444DivisorNumeratorParity.lean, added 2026-11-03 UTC, 'open-problem-resolution, Proved'), weeks before this site's proof (2026-11-28)."
+  },
+  "oeis-a236043": {
+   "date": "2026-11-28",
+   "pr": 14477,
+   "evidence": [
+    "https://oeis.org/A236043"
+   ],
+   "reason": "Faithful (for n>=1 every a(n) other than 5 begins with 1 or 4, and the strict count b(n) always does). But the entry itself answers it: Robert G. Wilson v, 2015, 'This is not a conjecture, it is a fact', since a(n) = floor(sqrt(2*10^n+1/4)+1/2) (Boyd/Tanton formula in the entry) begins with the digits of sqrt(2) or sqrt(20). Settled in the source; elementary."
+  },
+  "oeis-a002966": {
+   "date": "2026-11-28",
+   "pr": 30423,
+   "evidence": [
+    "https://oeis.org/A002966",
+    "https://oeis.org/A003167"
+   ],
+   "reason": "McNeil's conjecture T(2,m) = A003167(m) is definitional: dividing 'volume = surface area', Prod x_i = 2 Sum_i Prod_{j!=i} x_j, by Prod x_i gives exactly Sum 1/x_i = 1/2. A003167 already records this (Lewis Chen, Dec 2019: 'Number of nondecreasing tuples ... such that 1/2 = 1/x_1+...+1/x_n'). Faithful but immediate and already stated."
+  },
+  "oeis-a039692": {
+   "date": "2026-11-28",
+   "pr": 25469,
+   "evidence": [
+    "https://oeis.org/A039692"
+   ],
+   "reason": "Mathar's row-sum conjecture (Sum_m T(n,m) = n!*F(n+1)) follows in one line from the entry's own e.g.f. (1-z-z^2)^(-x) for the row polynomials, evaluated at x=1, since 1/(1-z-z^2) = Sum F(n+1) z^n. The site proof (column sums of Stirling numbers give k!, then the Pascal diagonal sum) is equally immediate. Faithful but settled by the entry."
+  },
+  "mo-206157": {
+   "date": "2026-11-28",
+   "pr": 30350,
+   "evidence": [
+    "https://mathoverflow.net/q/206157"
+   ],
+   "reason": "Faithful (none of floor((p^2-1)/2^k), k=1..4, is prime for primes p>=13). But it is answered in the MO comments: one says it 'follows easily by just dividing p into the possible residue classes mod 8, and doing some simple algebra', and the OP then spells out exactly that case split. The site proof is the same two-line factorization."
+  },
+  "oeis-a273447": {
+   "date": "2026-11-28",
+   "pr": 27923,
+   "evidence": [
+    "https://oeis.org/A273447",
+    "https://oeis.org/A273443"
+   ],
+   "reason": "Faithful (partial sums of the 2D Rule 721 ON counts). But it is the partial-sum twin of the earlier site solve oeis-a273443 (PR #15160, confirmed: count 4n(n+1) for n>3), from which the cubic (4n^3+12n^2+8n-39)/3, the recurrence and the g.f. follow by summation; the difference twin A273448 was already marked known for the same reason, and Cohen (Zenodo 24384895) treats Rule 721 as well."
+  },
+  "mo-395730": {
+   "date": "2026-11-28",
+   "pr": 30468,
+   "evidence": [
+    "https://mathoverflow.net/q/395730",
+    "https://github.com/connoranderson/open-math-agents/blob/933b148f48fb07f7f4a2860b2d5617edaea2fce5/proofs/mo-395730.lean"
+   ],
+   "reason": "Faithful (for distinct real points and sigma>0, log det K is differentiable with non-positive derivative in the lengthscale and antitone on (0,inf)). MO has no answers. But the proof file says it is @CubeJerry's 'independent audit and proof-stage assembly' of @connoranderson's proof, with source his fork commit 933b148, and credits connoranderson. By the brief's rule (and this site's earlier practice for such ports) it adapts an earlier public solution."
   }
  },
  "reviewed": "2026-11-28"
