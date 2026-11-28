@@ -893,7 +893,9 @@ private theorem step {p c : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hc3 : c ≠ 3) 
       have check : ∀ i : Fin 19, (i : ℕ).Prime → ¬ 5 ∣ (i : ℕ)+1 := by decide +kernel
       exact check ⟨p,by omega⟩ hp hd
     have hh := hb.trans (B_anti (by norm_num) bound)
-    norm_num [beta] at hh ⊢ <;> linarith
+    calc
+      _ ≤ (1 + 1 / (5 : ℚ)) * _ := mul_le_mul_of_nonneg_left hh (by positivity)
+      _ ≤ _ := by norm_num [beta]
   · by_cases he : p = 13
     · subst p; norm_num [beta]
     have bound : 23 ≤ p := by
@@ -901,38 +903,48 @@ private theorem step {p c : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hc3 : c ≠ 3) 
       have check : ∀ i : Fin 23, (i : ℕ).Prime → 7 ∣ (i : ℕ)+1 → (i : ℕ)=13 := by decide +kernel
       exact he (check ⟨p,by omega⟩ hp hd)
     have hh := hb.trans (B_anti (by norm_num) bound)
-    norm_num [beta] at hh ⊢ <;> linarith
+    calc
+      _ ≤ (1 + 1 / (7 : ℚ)) * _ := mul_le_mul_of_nonneg_left hh (by positivity)
+      _ ≤ _ := by norm_num [beta]
   · have bound : 43 ≤ p := by
       by_contra! h
       have check : ∀ i : Fin 43, (i : ℕ).Prime → ¬ 11 ∣ (i : ℕ)+1 := by decide +kernel
       exact check ⟨p,by omega⟩ hp hd
     have hh := hb.trans (B_anti (by norm_num) bound)
-    norm_num [beta] at hh ⊢ <;> linarith
+    calc
+      _ ≤ (1 + 1 / (11 : ℚ)) * _ := mul_le_mul_of_nonneg_left hh (by positivity)
+      _ ≤ _ := by norm_num [beta]
   · have bound : 103 ≤ p := by
       by_contra! h
       have check : ∀ i : Fin 103, (i : ℕ).Prime → ¬ 13 ∣ (i : ℕ)+1 := by decide +kernel
       exact check ⟨p,by omega⟩ hp hd
     have hh := hb.trans (B_anti (by norm_num) bound)
-    norm_num [beta] at hh ⊢ <;> linarith
+    calc
+      _ ≤ (1 + 1 / (13 : ℚ)) * _ := mul_le_mul_of_nonneg_left hh (by positivity)
+      _ ≤ _ := by norm_num [beta]
   · have bound : 67 ≤ p := by
       by_contra! h
       have check : ∀ i : Fin 67, (i : ℕ).Prime → ¬ 17 ∣ (i : ℕ)+1 := by decide +kernel
       exact check ⟨p,by omega⟩ hp hd
     have hh := hb.trans (B_anti (by norm_num) bound)
-    norm_num [beta] at hh ⊢ <;> linarith
+    calc
+      _ ≤ (1 + 1 / (17 : ℚ)) * _ := mul_le_mul_of_nonneg_left hh (by positivity)
+      _ ≤ _ := by norm_num [beta]
   · have bound : 137 ≤ p := by
       by_contra! h
       have check : ∀ i : Fin 137, (i : ℕ).Prime → ¬ 23 ∣ (i : ℕ)+1 := by decide +kernel
       exact check ⟨p,by omega⟩ hp hd
     have hh := hb.trans (B_anti (by norm_num) bound)
-    norm_num [beta] at hh ⊢ <;> linarith
+    calc
+      _ ≤ (1 + 1 / (23 : ℚ)) * _ := mul_le_mul_of_nonneg_left hh (by positivity)
+      _ ≤ _ := by norm_num [beta]
 
 private def w (q : ℕ) := if q = 17 then 2 else 1
 private def C : ℚ := 24/23
 private def d (q : ℕ) : ℚ := beta q / C^(w q)
 
 private theorem z_bound (Z : Finset ℕ)
-    (hp : ∀ q ∈ Z, q.Prime ∧ q ≠ 3 ∧ 3 ∣ q+1)
+    (hp : ∀ q ∈ Z, q.Prime ∧ q ≠ 2 ∧ q ≠ 3 ∧ 3 ∣ q+1)
     (only3 : ∀ q ∈ Z, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ q+1 → c = 3)
     (budget : ∑ q ∈ Z, w q ≤ 6) :
     ∏ q ∈ Z, beta q ≤ C^6 * (if 5∈Z then d 5 else 1) * d 11 * d 17 * d 23 := by
@@ -946,7 +958,7 @@ private theorem z_bound (Z : Finset ℕ)
   have hpos (p : ℕ) (h : p ∈ ({5,11,17,23} : Finset ℕ)) : 0 ≤ ∏ q ∈ Z, corr p q := by
     apply prod_nonneg; intro q _; unfold corr; split <;> first | exact zero_le_one | exact zero_le_one.trans (dd p h)
   have hq (q : ℕ) (hq : q ∈ Z) : beta q ≤ C^(w q)*corr 5 q*corr 11 q*corr 17 q*corr 23 q := by
-    obtain ⟨hpr,h3,h3d⟩ := hp q hq
+    obtain ⟨hpr,h2,h3,h3d⟩ := hp q hq
     by_cases h5 : q=5
     · subst q; norm_num [C,w,corr,d,beta]
     by_cases a : q=11
@@ -957,9 +969,9 @@ private theorem z_bound (Z : Finset ℕ)
     · subst q; norm_num [C,w,corr,d,beta]
     have ge : 47 ≤ q := by
       by_contra! h
-      have check : ∀ i : Fin 47, (i : ℕ).Prime → 3 ∣ (i : ℕ)+1 →
+      have check : ∀ i : Fin 47, (i : ℕ).Prime → (i : ℕ) ≠ 2 → 3 ∣ (i : ℕ)+1 →
           (i : ℕ) ≠ 5 → (i : ℕ) ≠ 11 → (i : ℕ) ≠ 17 → (i : ℕ) ≠ 23 → (i : ℕ)=29 ∨ (i : ℕ)=41 := by decide +kernel
-      rcases check ⟨q,by omega⟩ hpr h3d h5 a b e with hq'|hq'
+      rcases check ⟨q,by omega⟩ hpr h2 h3d h5 a b e with hq'|hq'
       · change q=29 at hq'; subst q
         exact absurd (only3 29 hq 5 (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
       · change q=41 at hq'; subst q
@@ -968,7 +980,7 @@ private theorem z_bound (Z : Finset ℕ)
     norm_num [w,corr,h5,a,b,e,C] at hh ⊢
     exact hh
   have bdd := Finset.prod_le_prod (fun q hq => (by
-    have hh := (shape (hp q hq).1 (hp q hq).2.1).1
+    have hh := (shape (hp q hq).1 (hp q hq).2.2.1).1
     have : (0 : ℚ) ≤ 1/(q : ℚ) := by positivity
     linarith : 0 ≤ beta q)) hq
   simp only [prod_mul_distrib,prod_pow_eq_pow_sum] at bdd
@@ -1015,7 +1027,7 @@ theorem small_mem {a : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
     intro h; exact absurd (only3 137 h 23 (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
   have budget : ∑ q ∈ Z, w q ≤ 6 := by
     by_contra! bad
-    have ad : 3^(∑ q ∈ Z, w q) ∣ ∏ q ∈ Z,q+1 := by
+    have ad : 3^(∑ q ∈ Z, w q) ∣ ∏ q ∈ Z, (q+1) := by
       rw [← prod_pow_eq_pow_sum]
       apply prod_dvd_prod_of_dvd (fun q => 3 ^ w q) (fun q => q + 1)
       intro q h; by_cases eq : q=17
@@ -1025,10 +1037,10 @@ theorem small_mem {a : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
     apply budget_kernel3 hP h3 E sub
     rw [prod_insert h137Z]
     apply dvd_mul_of_dvd_right
-    have h7 : 3^7 ∣ ∏ q ∈ Z,q+1 := (pow_dvd_pow 3 (by omega : 7 ≤ ∑ q ∈ Z,w q)).trans ad
+    have h7 : 3^7 ∣ ∏ q ∈ Z, (q+1) := (pow_dvd_pow 3 (by omega : 7 ≤ ∑ q ∈ Z,w q)).trans ad
     rw [show (3 : ℕ) ^ (7 + 1) = 3 * 3^7 by decide]
     exact mul_dvd_mul (by norm_num : 3 ∣ 137+1) h7
-  have zb := z_bound Z (fun q h => ⟨(hP q (hLP (inZ q h))).1,ne3 q (hLP (inZ q h)),hZd q h⟩) only3 budget
+  have zb := z_bound Z (fun q h => ⟨(hP q (hLP (inZ q h))).1,(hP q (hLP (inZ q h))).2,ne3 q (hLP (inZ q h)),hZd q h⟩) only3 budget
   let mu := fun q : ℕ => if q=7 ∧ 7∉P then (1:ℚ) else beta q
   have same (q : ℕ) (h : q∈M) : mu q=beta q := by
     have hq := hLP (mem_filter.mp h).1
