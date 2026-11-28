@@ -1,89 +1,62 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1
-import Mathlib
 
-/-! The prime-embedding reduction and its earlier proof are documented in PR #32923. The extremizer and natural progression criterion follow the merged lower.R2 reduction. Orient the cyclic progression first so each step lifts without wrapping. -/
-namespace OMA.E142.HalfStep
-open Finset Erdos142
+/-! The modular difference has a unique representative in the centered interval.
+All consecutive differences of the lifted points lie in that interval, so the
+integer lifts form a progression by ordinary induction. The extremizer and
+final reversal construction are adapted from @ChristFollower873461 (#38669); the merged proof credits
+@MattGaiser, @mucoucah and @eilamc14. -/
 
-private lemma no_positive_step {A : Set ℕ} {k : ℕ} (hk : 1 < k)
-    (hfree : A.IsAPOfLengthFree k) :
-    ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ A := by
-  rintro ⟨a, d, hd, hmem⟩
-  let T := (range k).image fun i => a + i * d
-  have hinj : Function.Injective (fun i : ℕ => a + i * d) :=
-    fun _ _ h => Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel h)
-  have hsub : (T : Set ℕ) ⊆ A := by
-    intro x hx
-    obtain ⟨i, hi, rfl⟩ := mem_image.mp hx
-    exact hmem i (mem_range.mp hi)
-  have hap : (T : Set ℕ).IsAPOfLength k := by
-    refine ⟨a, d, by simp [T, card_image_of_injective _ hinj], ?_⟩
-    ext x
-    simp [T]
-  exact (not_le_of_gt hk) (by exact_mod_cast hfree T hsub hap)
-
-private lemma extremizer {k : ℕ} (hk : 1 < k) (N : ℕ) :
-    ∃ S : Finset ℕ, S ⊆ Icc 1 N ∧ (S : Set ℕ).IsAPOfLengthFree k ∧ S.card = r k N := by
-  let c : Set ℕ := {Finset.card S | (S) (_ : S ⊆ Icc 1 N) (_ : (S : Set ℕ).IsAPOfLengthFree k)}
-  have hn : c.Nonempty := by
-    refine ⟨0, ∅, by simp, ?_, by simp⟩
-    intro t ht hp
-    have ht' : t = ∅ := Set.subset_empty_iff.mp (by simpa using ht)
-    have hpos : 0 < (k : ℕ∞) := by exact_mod_cast (show 0 < k by omega)
-    exact (Set.not_isAPOfLength_empty hpos (ht' ▸ hp)).elim
-  have hb : BddAbove c := by
-    refine ⟨N, ?_⟩
-    rintro _ ⟨S, hs, _, rfl⟩
-    simpa using card_le_card hs
-  obtain ⟨S, hS, hf, hc⟩ := Nat.sSup_mem hn hb
-  exact ⟨S, hS, hf, hc⟩
-
--- A step in the positive half of ZMod p never wraps from a representative in [1,N].
-private lemma small_step {N p k : ℕ} [NeZero p] {S : Finset ℕ}
-    (hN : 2*N < p) (hk : 1 < k) (hb : S ⊆ Icc 1 N) (hf : (S : Set ℕ).IsAPOfLengthFree k)
-    (a d : ZMod p) (hd : d ≠ 0) (hs : 2*d.val ≤ p)
-    (h : ∀ i : Fin k, a+(i.val : ZMod p)*d ∈ S.image (fun x : ℕ => (x : ZMod p))) : False := by
-  let x (i : ℕ) := a+(i : ZMod p)*d
-  have mem (i : ℕ) (hi : i < k) : (x i).val ∈ S := by
-    obtain ⟨y, hy, he⟩ := mem_image.mp (h ⟨i,hi⟩)
-    change (y : ZMod p) = x i at he
-    rw [← he, ZMod.val_natCast_of_lt (by have := (mem_Icc.mp (hb hy)).2; omega)]
-    exact hy
-  have lift (i : ℕ) (hi : i < k) : (x i).val = a.val + i*d.val := by
-    induction i with
-    | zero => simp [x]
-    | succ i ih =>
-      have e : x (i+1) = x i + d := by simp [x, add_mul, add_assoc]
-      have bound := (mem_Icc.mp (hb (mem i (by omega)))).2
-      rw [e, ZMod.val_add_of_lt (by omega), ih (by omega), Nat.succ_mul, Nat.add_assoc]
-  exact no_positive_step hk hf ⟨a.val, d.val, ZMod.val_pos.mpr hd, fun i hi => lift i hi ▸ mem i hi⟩
-
-end OMA.E142.HalfStep
-
-open Finset Erdos142 OMA.E142.HalfStep in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1.H2 := by
-  classical
   intro k N hk hN
-  obtain ⟨S,hb,hf,hs⟩ := extremizer (show 1 < k by omega) N
-  obtain ⟨p,hp,hlo,hhi⟩ := Nat.exists_prime_lt_and_le_two_mul (2*N) (by omega)
-  let : NeZero p := ⟨hp.ne_zero⟩
-  refine ⟨p,hp,S.image (fun x : ℕ => (x : ZMod p)),hlo,by omega,?_,?_⟩
-  · rw [← hs, Finset.card_image_of_injOn]
-    intro x hx y hy he
-    have small (t) (ht : t ∈ S) : t < p := by have := (mem_Icc.mp (hb ht)).2; omega
-    simpa only [ZMod.val_natCast_of_lt (small x hx), ZMod.val_natCast_of_lt (small y hy)]
-      using congrArg ZMod.val he
-  · intro a d h
+  obtain ⟨p, hp, hp1, hp2⟩ := Nat.exists_prime_lt_and_le_two_mul (2 * N) (by omega)
+  let _ : NeZero p := ⟨hp.ne_zero⟩
+  obtain ⟨S, hSI, hSF, hSc⟩ : Erdos142.r k N ∈ _ := Nat.sSup_mem
+    ⟨0, ∅, by simp, fun t ht h =>
+      (Set.not_isAPOfLength_empty (by norm_cast; omega) ((by simpa using ht : t = ∅) ▸ h)).elim, rfl⟩
+    ⟨N, by rintro _ ⟨S, hS, _, rfl⟩; exact (S.card_mono hS).trans (by simp)⟩
+  have val_s {s} (hs : s ∈ S) : (s : ZMod p).val = s :=
+    have := Finset.mem_Icc.mp (hSI hs); ZMod.val_natCast_of_lt (by omega)
+  refine ⟨p, hp, S.image Nat.cast, hp1, by omega, ?_, ?_⟩
+  · rw [← hSc, Finset.card_image_of_injOn fun x hx y hy h => by
+      simpa [val_s hx, val_s hy] using congrArg ZMod.val h]
+  · intro a d had
+    let x (n : ℕ) := (a + n * d).val
+    have hxS {n} (hn : n < k) : x n ∈ S ∧ 1 ≤ x n ∧ x n ≤ N := by
+      rcases Finset.mem_image.mp (had ⟨n, hn⟩) with ⟨s, hs, e⟩
+      simpa [x, ← e, val_s hs] using ⟨hs, Finset.mem_Icc.mp (hSI hs)⟩
+    have step {n : ℕ} (hn : n+1 < k) : d.valMinAbs = (x (n+1):ℤ)-x n := by
+      apply (ZMod.valMinAbs_spec _ _).2
+      constructor
+      · push_cast [x,ZMod.natCast_zmod_val]
+        ring
+      · have := (hxS hn).2
+        have := (hxS (show n < k by omega)).2
+        constructor <;> omega
+    have hlin (n : ℕ) (hn : n < k) : (x n : ℤ) = x 0 + n*((x 1:ℤ)-x 0) := by
+      induction n with
+      | zero => simp
+      | succ n ih =>
+        have hnext := step hn
+        have hfirst := step (n := 0) (by omega)
+        have hprev := ih (by omega)
+        push_cast
+        nlinarith only [hnext,hfirst,hprev]
     by_contra hd
-    by_cases hhalf : 2*d.val ≤ p
-    · exact small_step hlo (by omega) hb hf a d hd hhalf h
-    · apply small_step hlo (by omega) hb hf (a + ((k-1 : ℕ) : ZMod p)*d) (-d) (neg_ne_zero.mpr hd)
-      · rw [ZMod.neg_val, if_neg hd]
-        omega
-      · intro i
-        have e : a + ((k-1 : ℕ) : ZMod p)*d + (i.val : ZMod p)*(-d) =
-            a + ((k-1-i.val : ℕ) : ZMod p)*d := by
-          rw [Nat.cast_sub (by have := i.isLt; omega : i.val ≤ k-1)]
-          ring
-        rw [e]
-        exact h ⟨k-1-i.val, by omega⟩
+    have h01 : x 0 ≠ x 1 := fun h => hd <| by
+      have : (x 0 : ZMod p) = x 1 := congrArg _ h
+      simpa [x, ZMod.natCast_zmod_val] using this.symm
+    obtain ⟨a₀, b, hb, hm⟩ : ∃ a₀ b, 0 < b ∧ ∀ n < k, a₀ + n * b ∈ S := by
+      rcases lt_or_gt_of_ne h01 with hlt | hgt
+      · refine ⟨x 0, x 1 - x 0, by omega, fun n hn => ?_⟩
+        convert (hxS hn).1 using 1; have := hlin n hn; zify [hlt.le]; linarith
+      · refine ⟨x (k - 1), x 0 - x 1, by omega, fun n hn => ?_⟩
+        convert (hxS (by omega : k - 1 - n < k)).1 using 1
+        have h1 := hlin (k - 1) (by omega); have h2 := hlin (k - 1 - n) (by omega)
+        rw [Nat.cast_sub (by omega)] at h2; zify [hgt.le]; nlinarith
+    let T := (Finset.range k).image fun n => a₀ + n * b
+    have hc : ENat.card (T : Set ℕ) = k := by
+      simp [T, Finset.card_image_of_injective _ fun u v (h : a₀ + u * b = a₀ + v * b) => by nlinarith]
+    have hle := hSF T (fun z hz => by
+      rcases Finset.mem_image.mp hz with ⟨n, hn, rfl⟩
+      exact hm n (Finset.mem_range.mp hn)) ⟨a₀, b, hc, by ext; simp [T, Nat.cast_lt]⟩
+    norm_cast at hle; omega
