@@ -2,14 +2,14 @@ import OMAStatements.S_oeis_a183879
 import Mathlib
 
 /-!
-Proof of the conjectures of OEIS A183878 (closed form of V. Kotesovec, g.f. and recurrence of
+Proof of the conjectures of OEIS A183879 (closed form of V. Kotesovec, g.f. and recurrence of
 C. Barker).
 
 Method: whether a word over Z/5 is valid depends only on how often each letter occurs, capped at
 3 for the letter 0 and at 2 for the others. A word is therefore tracked by its capped count vector, a
-state among 324; the words of each
-length are counted by the corresponding transfer matrix, the order-7 recurrence is checked on the
-row vectors by kernel evaluation, and the closed form and g.f. follow from it and the first values.
+state among 324; the words of each length are counted by the corresponding transfer matrix, the
+order-8 recurrence is checked on the row vectors by kernel evaluation, and the closed form and g.f.
+follow from it and the first values.
 -/
 
 namespace OMA.Helpers_a183879
