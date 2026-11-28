@@ -73,12 +73,7 @@ private lemma erdos21_exists_high_degree {n d : ℕ} (hd : 2 ≤ d)
           refine Finset.sum_le_sum (fun v hv => ?_)
           have hdeg := hcon v
           have hmem : A₀ ∈ H.filter (fun A => v ∈ A) := Finset.mem_filter.mpr ⟨hA₀, hv⟩
-          have herase : (H.filter (fun A => v ∈ A)).erase A₀ =
-              (H.erase A₀).filter (fun A => v ∈ A) := by
-            ext A
-            simp only [Finset.mem_erase, Finset.mem_filter]
-            tauto
-          rw [← herase, Finset.card_erase_of_mem hmem]
+          rw [Finset.filter_erase, Finset.card_erase_of_mem hmem]
           omega
       _ = n * (d - 2) := by
           rw [Finset.sum_const, smul_eq_mul, hcard A₀ hA₀]
@@ -97,20 +92,8 @@ private lemma erdos21_exists_high_degree {n d : ℕ} (hd : 2 ≤ d)
           simpa [hx.2] using hsingle
       _ = ∑ v ∈ A₀, ∑ A ∈ H.erase A₀, (if v ∈ A then 1 else 0) := Finset.sum_comm
       _ = ∑ v ∈ A₀, ((H.erase A₀).filter (fun A => v ∈ A)).card := by
-          refine Finset.sum_congr rfl (fun v _ => ?_)
-          rw [Finset.card_filter]
+          simp only [Finset.card_filter]
   omega
-
-private lemma erdos21_filter_not_add_filter_card {α : Type*} [DecidableEq α] (s : Finset α)
-    (p : α → Prop) [DecidablePred p] :
-    (s.filter (fun x => ¬ p x)).card + (s.filter p).card = s.card := by
-  have hdisj : Disjoint (s.filter (fun x => ¬ p x)) (s.filter p) :=
-    Finset.disjoint_left.mpr (fun _ h1 h2 => (Finset.mem_filter.mp h1).2 (Finset.mem_filter.mp h2).2)
-  have hunion : s.filter (fun x => ¬ p x) ∪ s.filter p = s := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_filter]
-    tauto
-  rw [← Finset.card_union_of_disjoint hdisj, hunion]
 
 private lemma erdos21_exists_hitting_set {n : ℕ} (hn : 3 ≤ n) :
     ∀ m : ℕ, ∀ H : Finset (Finset ℕ),
@@ -127,7 +110,7 @@ private lemma erdos21_exists_hitting_set {n : ℕ} (hn : 3 ≤ n) :
         ∃ S : Finset ℕ, (∀ A ∈ H, (S ∩ A).Nonempty) ∧ (S.card : ℝ) ≤ erdos21Phi n m := by
       intro v d hd hdeg hphi
       have hsum : (H.filter (fun A => v ∉ A)).card + (H.filter (fun A => v ∈ A)).card = m := by
-        rw [erdos21_filter_not_add_filter_card H (fun A => v ∈ A), hm]
+        rw [Nat.add_comm, Finset.card_filter_add_card_filter_not, hm]
       have hlt : (H.filter (fun A => v ∉ A)).card < m := by omega
       have hle : (H.filter (fun A => v ∉ A)).card + d ≤ m := by omega
       rcases IH (H.filter (fun A => v ∉ A)).card hlt (H.filter (fun A => v ∉ A)) rfl
@@ -183,7 +166,7 @@ private lemma erdos21_exists_hitting_set {n : ℕ} (hn : 3 ≤ n) :
           · rcases erdos21_exists_high_degree (d := 2) (by omega) hcard hinter (by rw [hm]; omega) with
               ⟨v, hv⟩
             have hsum : (H.filter (fun C => v ∉ C)).card + (H.filter (fun C => v ∈ C)).card = m := by
-              rw [erdos21_filter_not_add_filter_card H (fun C => v ∈ C), hm]
+              rw [Nat.add_comm, Finset.card_filter_add_card_filter_not, hm]
             have hH'le : (H.filter (fun C => v ∉ C)).card ≤ 2 := by omega
             have hH'lt : (H.filter (fun C => v ∉ C)).card < m := by omega
             rcases IH (H.filter (fun C => v ∉ C)).card hH'lt (H.filter (fun C => v ∉ C)) rfl
