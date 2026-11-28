@@ -24980,6 +24980,23 @@
     "https://oeis.org/A257889"
    ],
    "reason": "Faithful to Hanna's comment '5 divides a(3*2^n)', but the claim follows straight from the defining recurrence. a(3) = a(1)b(2) = 5, and a(2m) = a(m)b(m) gives a(3*2^(k+1)) = a(3*2^k)b(3*2^k), so it is a two-line induction (the whole Lean proof is 20 lines). It counts as solving nothing beyond reading the definition, so it is flagged as trivial. The companion conjecture (5 does not divide a(3*2^n-1)) and the growth-rate question, which carry the real content, are not addressed."
+  },
+  "oeis-a207872": {
+   "date": "2026-11-28",
+   "pr": 32378,
+   "evidence": [
+    "https://oeis.org/A207872",
+    "https://oeis.org/A207873"
+   ],
+   "reason": "The site disproof refutes the comment as placed in A207872 (denominators of Z(n,1/2)): at n=2, bs=[0,1] gives Z(2,1/2)=1/2 with denominator 2, but the reversed binary word is 1. The comment is evidently misfiled: its own example concludes '= 5 = A207873(11)', and A207873 holds the numerators. For 11 = 10100 (Fibonacci base), Z(1/2) = 1/4+1/16 = 5/16, and the reversed binarization 00101 = 5 is the numerator. So the disproof exploits a misplaced conjecture about numerators; the intended claim (numerator = reversed binary) was not addressed."
+  },
+  "mo-495589": {
+   "date": "2026-11-28",
+   "pr": 32374,
+   "evidence": [
+    "https://mathoverflow.net/questions/495589"
+   ],
+   "reason": "The disproof uses the degenerate weight k=0: then w(2) = (l + l^0)/2 = (4+1)/2 is not an integer, so M_{0,4} = 2, while the first equivalence predicts 3 (k even, l == 1 mod 3). The question does say 'non-negative integers', but k=0 kills the Gobel power structure, and it is the only k for which l + l^k can be odd. The conjecture's literal form also fails trivially at l=1 (constant sequence 1). Commenters note the n=3 and n=5 cases are routine congruence checks; the substantive claims for k>=1 and the unbounded-M conjecture were not refuted. This is a literal-wording or degenerate-case loophole."
   }
  },
  "known": {
@@ -46890,6 +46907,200 @@
     "https://oeis.org/A146564/a146564.pdf"
    ],
    "reason": "Faithful: Mathar's a(n) = d(n^2) + A063647(n), with a(n) counting k>0, k != n with (k-n) | kn, as the entry's comment specifies. But the entry itself links Umberto Cerruti's 'Percorsi tra i numeri', whose Corollario 4 states exactly that A146564(n) = A048691(n) + A063647(n) for all n>0. It adds that this 'resolves a conjecture posed by R. J. Mathar on Nov 21 2008', and the conjecture line says '(See Corollary 4 in Cerruti's paper.)'. Already proved."
+  },
+  "oeis-a298024": {
+   "date": "2026-11-28",
+   "pr": 32589,
+   "evidence": [
+    "https://oeis.org/A298024"
+   ],
+   "reason": "The entry itself marks the recurrence as settled: 'Conjectured, correctly, by Colin Barker' and 'Linear recurrence and g.f. confirmed by Shutov/Maleev link' (Ray Chandler, 2023). Besides, the formal a(n) is defined as the coefficients of the g.f. with denominator (1-x)(1-x^3) = 1-x-x^3+x^4, so the recurrence for n>4 follows at once from the definition (the proof just multiplies out)."
+  },
+  "oeis-a333562": {
+   "date": "2026-11-28",
+   "pr": 32592,
+   "evidence": [
+    "https://oeis.org/A333562",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/RESULT_INDEX.md",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaAugustCoefficientPacket.md"
+   ],
+   "reason": "Bala's supercongruence a(n p^k) == a(n p^(k-1)) mod p^(3k), p>=5, is stated faithfully. But the rbajaj5/a183068-supercongruence repository (last commit 15 Oct 2026, before this PR) lists A333562 by name among the records closed by its 'Bala August coefficient packet' theorem (Claim 3, every p>=5), with a written proof and exact checker. The site proof (binomial convolution plus Jacobsthal-Kazandzidis congruences) is a different write-up of an already public result."
+  },
+  "oeis-a179194": {
+   "date": "2026-11-28",
+   "pr": 32554,
+   "evidence": [
+    "https://oeis.org/A179194",
+    "https://oeis.org/A217948",
+    "https://oeis.org/A001122",
+    "https://en.wikipedia.org/wiki/Full_reptend_prime"
+   ],
+   "reason": "The statement (a(n) = A001122(n) + 2 wherever A001122(n) exists) is faithful. But it is the folklore full-reptend fact: the period of 1/m in base b is ord_m(b), here b = m+2 == 2 mod m, and ord_m(2) = m-1 forces m prime with primitive root 2 (for composite m the order is at most phi(m) < m-1). The site already marked the companion conjecture A217948 (the same identification via shuffles) as known for this reason; the conjecture itself cites 'via formula at A217948'."
+  },
+  "oeis-a269512": {
+   "date": "2026-11-28",
+   "pr": 32542,
+   "evidence": [
+    "https://oeis.org/A269512",
+    "https://oeis.org/A264797",
+    "https://github.com/lefttosolve2/open-math-agents/pull/27761"
+   ],
+   "reason": "A269512 is by definition the first differences of A264797 (Rule 342 ON counts), and the data agree (5-1, 8-5, 24-8, 17-24, ...). Barker's recurrence and g.f. for A264797 were proved on this site in PR #27761, merged 14:56 UTC, before this PR (17:30 UTC). Multiplying that g.f. by (1-x)/x gives this g.f. and the order-7 recurrence, so it is a differenced sister of an earlier site solve."
+  },
+  "oeis-a278897": {
+   "date": "2026-11-28",
+   "pr": 32490,
+   "evidence": [
+    "https://oeis.org/A278897",
+    "https://arxiv.org/abs/quant-ph/0303030"
+   ],
+   "reason": "The positivity of the Hankel determinants det[Bell((i+j)^2)] is formalized faithfully. But the paper the entry itself cites (Blasiak, Penson, Solomon 2003) shows that B(n^2) is the n-th moment of a positive function on (0,inf): a weighted infinite sum of log-normal densities, via Dobinski's formula and k^(n^2) = E[X^n] for a log-normal X. The Hankel matrix of moments of a positive density with infinite support is positive definite, so every a(n) > 0 at once. The site proof is the same Dobinski kernel argument."
+  },
+  "oeis-a289076": {
+   "date": "2026-11-28",
+   "pr": 32477,
+   "evidence": [
+    "https://oeis.org/A289076",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "reason": "The site proof is a disproof: it shows the bound m - a(n)/n < 0 fails (a(4676) = 9598 against m ~ 2.0528670). Ashburn, 'Iterated string replacements from 00' (Zenodo 23407380, 16 Oct 2026), already refutes exactly this conjecture (map M55, A289074): 'A289076 first fails at n = 4675', with a(4675)=9597 and m - a(n)/n ~ 3.28e-5. The formalization (limit 2.05..., two-sided bound) is faithful, so this is a correct but previously published refutation."
+  },
+  "oeis-a064796": {
+   "date": "2026-11-28",
+   "pr": 32471,
+   "evidence": [
+    "https://oeis.org/A064796",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A064796MinCyclicArrangements.lean"
+   ],
+   "reason": "McCranie's formula for n>=3 is stated faithfully (restricted to n>2 as in Wasserman's 2002 formula line). thatnealpatel/proofs already has a complete Lean proof, Proofs/Combinatorics/A064796MinCyclicArrangements.lean. It has the same encoding (Equiv.Perm (Fin n), finRotate) and the same lower-bound counting and zigzag upper bound, and its theorem a_eq_formula is for n>=3. The file was in a tree listing captured at 13:47 UTC, before this PR merged (17:27 UTC)."
+  },
+  "oeis-a101424": {
+   "date": "2026-11-28",
+   "pr": 32452,
+   "evidence": [
+    "https://oeis.org/A101424",
+    "https://oeis.org/A034836",
+    "https://doi.org/10.2478/auom-2014-0001"
+   ],
+   "reason": "Barker's closed form (29+3(-1)^n+36n+10n^2)/8 for A034836(p^4 q^n) is stated faithfully. But it is a direct instance of the published parent formula A034836(V) = (d3(V) + 3*#square divisors + 2*[V cube])/6 (Andrica-Ionascu 2013, credited in A034836; the site already marked A034836 known). With d3 = 15(n+1)(n+2)/2, 3(floor(n/2)+1) square divisors and no cube, it gives Chai Wah Wu's formula 5(n+1)(n+2)/4 + 3(floor(n/2)+1)/2, which is Barker's."
+  },
+  "wp-nagata-s-conjecture-on-curves": {
+   "date": "2026-11-28",
+   "pr": 13240,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Nagata%27s_conjecture_on_curves",
+    "https://github.com/openai/math"
+   ],
+   "reason": "The statement's own header names the prior formalization and proof: openai/math commit 3344da59, OAI.Nagata.nagata_conjecture_coordinates. The merged proof files (proofs/wp-nagata-s-conjecture-on-curves.R1.H2 and R1.H3.*) say 'adapted from OpenAI openai/math 3344da59...' and reuse its OAI.Nagata namespaces. Only the affine-chart reduction and the Baire-category avoidance lemma are new. So this ports an earlier public proof."
+  },
+  "oeis-a016744": {
+   "date": "2026-11-28",
+   "pr": 32438,
+   "evidence": [
+    "https://oeis.org/A016744",
+    "https://en.wikipedia.org/wiki/Basel_problem"
+   ],
+   "reason": "The statement is Sum 1/(2n)^4 = pi^4/1440 and Sum (-1)^(n+1)/(2n)^4 = 7pi^4/11520. These are zeta(4)/16 and eta(4)/16 = (7/8)zeta(4)/16, classical since Euler. The entry's word 'conjecturally' only qualifies the identification with the decimal-expansion entry A258945, not the sums. Nothing open was settled."
+  },
+  "oeis-a376499": {
+   "date": "2026-11-28",
+   "pr": 32436,
+   "evidence": [
+    "https://oeis.org/A376499",
+    "https://oeis.org/A376484",
+    "https://cs.uwaterloo.ca/journals/JIS/VOL15/Merca1/merca6.html"
+   ],
+   "reason": "Integrality of A376484(n,k)/(2n+1) is stated faithfully. It follows at once from the classical multisection closed form the site already used to mark the parent A376484 known (Merca, JIS 15, 2012). 4^k Sum_j sin^(2k) = (2n+1)/2 * Sum_r (-1)^r C(2k, k+r(2n+1)), and the inner sum is C(2k,k) plus twice an integer, hence even, so the quotient is an integer. The site proof is this roots-of-unity argument with the same parity step."
+  },
+  "arxiv-2608.07262": {
+   "date": "2026-11-28",
+   "pr": 32405,
+   "evidence": [
+    "https://arxiv.org/abs/2608.07262"
+   ],
+   "reason": "The statement is Awasthi-Sharma Conjecture 1.2 (for every field of size q^2 some primitive alpha makes x^3+x^2+x+alpha primitive), which the statement itself labels as disproved in arXiv:2608.07262. That paper's abstract says it establishes non-existence for x^3+x^2+x+lambda in characteristics 2 and 3, giving counterexamples to the conjecture. The site disproof is the F_9 (characteristic 3) case, where the cubic has a root for every primitive alpha, i.e. the paper's counterexample."
+  },
+  "arxiv-2607.15305": {
+   "date": "2026-11-28",
+   "pr": 32391,
+   "evidence": [
+    "https://arxiv.org/abs/2607.15305"
+   ],
+   "reason": "Thakur's question (in odd characteristic p every Carlitz-Wieferich prime has degree divisible by p) is stated faithfully. arXiv:2607.15305 (July 2026), named in the statement, is titled 'A counterexample to a conjecture of Thakur on Carlitz-Wieferich primes' and exhibits an irreducible c-Wieferich prime of degree 5 over F_{19^3}. The site disproof certifies exactly such a degree-5 example over (ZMod 19)[X]/(X^3-2), so it formalizes the published counterexample."
+  },
+  "oeis-a258454": {
+   "date": "2026-11-28",
+   "pr": 32385,
+   "evidence": [
+    "https://oeis.org/A258454",
+    "https://oeis.org/A050474"
+   ],
+   "reason": "The site proof is a disproof with p = 83623937, which is prime, not a Fermat prime, and has phi(p) = 2 phi(p-2). The entry already says the conjecture 'is not correct: the first non-Fermat prime term is 83623937 = 2^18*11*29 + 1' (Joerg Arndt, Oct 11 2015). The proof uses the same counterexample, so the refutation is published in the entry."
+  },
+  "oeis-a200892": {
+   "date": "2026-11-28",
+   "pr": 32380,
+   "evidence": [
+    "https://oeis.org/A200892",
+    "https://oeis.org/A200886"
+   ],
+   "reason": "A200892 is row 7 of A200886. Robert Israel's 2021 comment there shows each row T(n,.) is an Ehrhart polynomial of degree n+2, which 'confirms the empirical formulas for the rows'. Barker's g.f. and order-10 recurrence for this row follow from that degree-9 polynomial (a(0)=0 as in the g.f.). The site marked the sister rows A200887/A200888 known on the same grounds."
+  },
+  "arxiv-2105.06777": {
+   "date": "2026-11-28",
+   "pr": 32370,
+   "evidence": [
+    "https://arxiv.org/abs/2105.06777"
+   ],
+   "reason": "The universality conjecture for the generalized blow-up (every tree becomes betweenness-uniform for some block sizes) is stated faithfully, and the statement itself cites its disproof. arXiv:2105.06777 (May 2021) proves that trees of diameter at least three cannot be made betweenness-uniform by the blow-up. The site disproof uses the path P4 (diameter 3), a special case of that published theorem."
+  },
+  "oeis-a066897": {
+   "date": "2026-11-28",
+   "pr": 32327,
+   "evidence": [
+    "https://oeis.org/A066897",
+    "https://oeis.org/A206563"
+   ],
+   "reason": "Kimberling's 2019 conjecture (the sum over partitions of n of the alternating sums p1-p2+p3-... equals the total number of odd parts) is stated faithfully. But Omar E. Pol had already recorded it in the entry in 2012 ('also sum of all odd-indexed parts minus the sum of all even-indexed parts', column 1 of A206563). It is the classical fact that the alternating sum of a partition equals the number of odd parts of its conjugate, summed over all partitions."
+  },
+  "oeis-a200891": {
+   "date": "2026-11-28",
+   "pr": 32320,
+   "evidence": [
+    "https://oeis.org/A200891",
+    "https://oeis.org/A200886"
+   ],
+   "reason": "A200891 is row 6 of A200886. Robert Israel's 2021 comment there shows each row is an Ehrhart polynomial of degree n+2, which 'confirms the empirical formulas for the rows'. Barker's g.f. and order-9 recurrence follow from that degree-8 polynomial (a(0)=0 matches the g.f.'s factor x). Same grounds as the site's known verdicts for the sister rows A200887/A200888."
+  },
+  "oeis-a190640": {
+   "date": "2026-11-28",
+   "pr": 32318,
+   "evidence": [
+    "https://oeis.org/A190640",
+    "https://oeis.org/A055246",
+    "https://oeis.org/A005823"
+   ],
+   "reason": "Marcus's conjecture a(n) = A055246(n)+1 is stated faithfully (Cantor gap numerators via an inductive parent predicate). But it is immediate from two formula lines already in the entries. Greathouse's a(n) = A005823(2n) gives 3*A005823(n)+2 (append the ternary digit 2), and A055246's own formula is a(n) = 1+3*A005823(n). Their difference is 1. The site proof is a direct induction re-deriving this."
+  },
+  "oeis-a279557": {
+   "date": "2026-11-28",
+   "pr": 32310,
+   "evidence": [
+    "https://oeis.org/A279557",
+    "https://cs.uwaterloo.ca/journals/JIS/VOL21/Martinez/mart2.pdf",
+    "https://arxiv.org/abs/2512.21943"
+   ],
+   "reason": "The Catalan formula a(n) = C(n+1) - Sum_{i=1..n} C(i) for inversion sequences avoiding 110, 120, 021 is stated faithfully in additive form. The statement's own header says Martinez and Savage proved it (Theorem 58, 'Patterns in Inversion Sequences II', JIS 21 (2018), Article 18.2.2). The entry's 'Conjecture' label is simply stale, so this is a published result."
+  },
+  "oeis-a005598": {
+   "date": "2026-11-28",
+   "pr": 32314,
+   "evidence": [
+    "https://oeis.org/A005598",
+    "https://oeis.org/A360042",
+    "https://doi.org/10.1142/S0218196793000238"
+   ],
+   "reason": "Shannon's conjecture that the Farey fan of order n has A005598(n) regions is formalized as the components of the open unit (slope, intercept) square minus the lines b + i*m = k (1<=k<=i<=n). These are exactly the parameter lines whose arrangement faces correspond to the length-n Sturmian factors / digital straight segments. Berstel and Pocchiola (IJAC 3 (1993) 349-355), cited in the entry, prove 1 + Sum (n-i+1)phi(i) by counting the faces of this dual line arrangement with Euler's formula (cf. McIlroy 1985 on the Farey fan). The site proof recounts the same arrangement by sweeping."
   }
  },
  "reviewed": "2026-11-28"
