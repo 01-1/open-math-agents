@@ -23,21 +23,21 @@ def series : PowerSeries ℚ := mk (fun n => (a n : ℚ))
 def pascalSeries : PowerSeries ℚ := mk (fun n => (A006046 n : ℚ))
 
 /-- Cells outside the light cone remain OFF. -/
-lemma outside (n : ℕ) (x : ℤ) (h : x < -(n:ℤ) ∨ (n:ℤ) < x) : (cell 182) n x = false := by
+lemma outside (n : ℕ) (x : ℤ) (h : x < -(n:ℤ) ∨ (n:ℤ) < x) : cell 182 n x = false := by
   induction n generalizing x with
   | zero => simp [cell, show x ≠ 0 by omega]
   | succ n ih =>
     simp (disch := omega) only [cell, ih]
     decide
 
-lemma even_rule : ∀ c : Bool, (ruleOut 182) true c true = true := by decide
-lemma odd_rule : ∀ l r : Bool, (ruleOut 182) l true r = !(xor l r) := by decide
+lemma even_rule : ∀ c : Bool, ruleOut 182 true c true = true := by decide
+lemma odd_rule : ∀ l r : Bool, ruleOut 182 l true r = !(xor l r) := by decide
 
 /-- Even cells are ON. The odd-cell formula includes the OFF cell at each end
 of the crop, corresponding to the two endpoint entries of the Pascal row. -/
 lemma rows (n : ℕ) :
-    (∀ k : ℕ, k ≤ n → (cell 182) n (2*(k:ℤ)-n) = true) ∧
-    (∀ k : ℕ, k ≤ n+1 → (cell 182) n (2*(k:ℤ)-n-1) = decide (Nat.choose (n+1) k % 2 = 0)) := by
+    (∀ k : ℕ, k ≤ n → cell 182 n (2*(k:ℤ)-n) = true) ∧
+    (∀ k : ℕ, k ≤ n+1 → cell 182 n (2*(k:ℤ)-n-1) = decide (Nat.choose (n+1) k % 2 = 0)) := by
   induction n with
   | zero => constructor <;> intro k hk <;> interval_cases k <;> decide
   | succ n ih =>
@@ -45,13 +45,10 @@ lemma rows (n : ℕ) :
     · intro k hk
       simp only [cell]
       by_cases h : k=0 ∨ k=n+1
-      · rcases h with rfl | rfl
-        · have e := ih.1 0 (by omega)
-          simp (disch := omega) only [outside]
-          push_cast; ring_nf at e ⊢; rw [e]; decide
-        · have e := ih.1 n (by omega)
-          simp (disch := omega) only [outside]
-          push_cast; ring_nf at e ⊢; rw [e]; decide
+      · have e := ih.1 (min k n) (min_le_right ..)
+        rcases h with rfl | rfl <;> simp at e <;>
+          simp (disch := omega) only [outside] <;>
+          push_cast <;> ring_nf at e ⊢ <;> rw [e] <;> decide
       · obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
         have l := ih.1 j (by omega)
         have r := ih.1 (j+1) (by omega)
@@ -64,12 +61,15 @@ lemma rows (n : ℕ) :
       | succ k =>
         by_cases h : k ≤ n
         · simp only [cell]
-          rw [show 2*((k+1:ℕ):ℤ)-((n+1:ℕ):ℤ)-1 = 2*(k:ℤ)-n by omega,
-            ih.1 k h, ih.2 k (by omega),
-            show 2*(k:ℤ)-n+1 = 2*((k+1:ℕ):ℤ)-n-1 by omega, ih.2 (k+1) (by omega), odd_rule]
+          have e := ih.1 k h
+          have l := ih.2 k (by omega)
+          have r := ih.2 (k+1) (by omega)
           conv_rhs => rw [Nat.choose_succ_succ]
+          push_cast at *
+          ring_nf at e l r ⊢
+          rw [e,l,r,odd_rule]
           rw [Bool.eq_iff_iff]
-          simp
+          simp [Nat.add_comm k 1]
           omega
         · have : k = n+1 := by omega
           subst k
@@ -81,10 +81,7 @@ lemma sum_pairs (f : ℕ → ℕ) (m : ℕ) :
     (∑ k ∈ range (2*m), f k) = ∑ k ∈ range m, (f (2*k)+f (2*k+1)) := by
   induction m with
   | zero => simp
-  | succ m ih =>
-    rw [show 2*(m+1) = (2*m+1)+1 by omega, sum_range_succ,
-      sum_range_succ, ih, sum_range_succ]
-    omega
+  | succ m ih => simp [Nat.mul_succ, sum_range_succ, ih, Nat.add_assoc]
 
 /-- Each interior odd position contributes once to the ON count or Pascal count.
 The last even cell and the two endpoints of the Pascal row contribute three. -/
