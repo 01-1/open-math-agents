@@ -3892,17 +3892,6 @@
    ],
    "note": "p(n,x) is expanded correctly from (1/2)((x+d)^n+(x-d)^n) with d^2=x+2, and the reduction mod x^2-x-1 reproduces the data (checked to n=19). Barker's order-4 recurrence follows from a linear recurrence on the reduced pair. Routine. Second review: Faithful and true. Modulo x^2-x-1 the map x -> phi or psi turns p(n,x) into a combination of four geometric sequences, giving the order-4 recurrence. Routine."
   },
-  "oeis-a193656": {
-   "date": "2026-11-28",
-   "pr": 19360,
-   "routine": true,
-   "evidence": [
-    "https://oeis.org/A193656",
-    "https://oeis.org/A193656",
-    "https://oeis.org/A193649"
-   ],
-   "note": "The Q-residue and downstep follow the A193649 definition literally, and the closed form 3*5^n - 2*4^n matches the data. Mathar's closed form and g.f. follow by computing the residue of a geometric row. Routine. Second review: Faithful and true; a routine closed-form evaluation."
-  },
   "oeis-a122122": {
    "date": "2026-11-28",
    "pr": 19325,
@@ -4036,19 +4025,6 @@
     "https://arxiv.org/abs/2111.08641"
    ],
    "note": "Sun's 2016 conjecture: for p > 5, (a(pn)-a(n))/(pn)^3 is a p-adic integer, where a(n) = Sum C(n,k)^2 C(n-k,k). The entry notes that Sun proved only the p^3 n^2 version. The statement is faithful (p does not divide the denominator of the rational quotient), and I spot-checked p = 7, 11, 13, 17. The 1300-line q-analogue proof uses cyclotomic root multiplicities and a q-WZ identity of Tauraso, reusing Gaussian-binomial lemmas from the site's A179524 proof. No prior proof of the full (pn)^3 statement was found. Second review: Faithful and apparently new: the closest literature result (Wang-Sun 2012.05121) treats a sibling sequence. Proof reuses Gaussian-binomial lemmas from another site proof (OeisA179524), which is internal reuse, and cites Tauraso for a q-identity it uses as a tool."
-  },
-  "oeis-a193661": {
-   "date": "2026-11-28",
-   "pr": 19361,
-   "routine": true,
-   "evidence": [
-    "https://oeis.org/A193661",
-    "https://oeis.org/A193673",
-    "https://oeis.org/A193661",
-    "https://oeis.org/A193649",
-    "https://oeis.org/A193673"
-   ],
-   "note": "Mathar's rational g.f. for the Q-residue sequence. The statement follows A193673's data and formula, binomial(n,k)(1+3^(n-k))/2 as the coefficient of x^k, rather than its inconsistent name, and says so; that reading reproduces the data. The proof shows 2*residue(p) = p(2)+p(0), giving 4a(n) = 7^n+3^n+2, which I checked on all listed terms. Routine. Second review: Faithful to the data and definition chain; true. Routine."
   },
   "oeis-a364114": {
    "date": "2026-11-28",
@@ -17887,7 +17863,8 @@
     "https://oeis.org/A193662",
     "https://oeis.org/A193649"
    ],
-   "note": "Mathar's recurrence a(n)=2a(n-1)+3a(n-2)-4a(n-3) (n>3) is stated faithfully. The Q-residue (all t(i,j)=1) of the Lucas polynomials reduces to a(n)=sum [x^k]L(n,x) r(n-k) with r(k)=2^(k-1); my computation reproduces the data and the recurrence through n=19. Proof via 2^n L(n,1/2) and the constant leading coefficient. The sister A193649 (solved on the site separately) does not imply it. Routine. Second review: Faithful. Routine rational g.f. identity."
+   "note": "Mathar's recurrence a(n)=2a(n-1)+3a(n-2)-4a(n-3) (n>3) is stated faithfully. The Q-residue (all t(i,j)=1) of the Lucas polynomials reduces to a(n)=sum [x^k]L(n,x) r(n-k) with r(k)=2^(k-1); my computation reproduces the data and the recurrence through n=19. Proof via 2^n L(n,1/2) and the constant leading coefficient. The sister A193649 (solved on the site separately) does not imply it. Routine. Second review: Faithful. Routine rational g.f. identity.",
+   "reason": "Note: blakestone-x/math's triangle-residues manuscript (dated 2026-11-27, time unknown) also derives this g.f.; the site proof was authored 2026-11-27 22:15 UTC, so priority is unresolved."
   },
   "oeis-a112290": {
    "date": "2026-11-28",
@@ -18594,30 +18571,6 @@
     "https://oeis.org/A224665"
    ],
    "note": "Barker's g.f. and recurrence (n>3) for 4x4 0..n matrices with every contiguous 2x2 subblock idempotent are faithful; my transfer-matrix count gives 78,108,142,180,222 = data, matching 2n^2+24n+52. Routine classification proof; no prior proof found (parent table empirical; site column solves A224668-A224670 are for fixed k; GitHub code search 429, gap). Second review: Same as A224667."
-  },
-  "oeis-a193665": {
-   "date": "2026-11-28",
-   "pr": 30210,
-   "routine": true,
-   "evidence": [
-    "https://oeis.org/A193665",
-    "https://oeis.org/A193649",
-    "https://oeis.org/A193665",
-    "https://oeis.org/A193649"
-   ],
-   "note": "Mathar's order-3 P-recurrence (n>=3) is stated faithfully, using the Q-residue as computed by the entry's Mathematica program with p=q=(k+1)(n+1) (the A075362 triangle; the name's 'A075392' is a one-digit typo, which the statement documents). The definition reproduces the data and I checked the recurrence to n=39. Routine; no earlier proof found (not in iis, BG, Fried, trureturing; GitHub code search 429, gap). Second review: Recurrence identity; routine. hoodbroskillson's repo proves other Q-residue entries (A193649, A193654-6) but not this one."
-  },
-  "oeis-a193663": {
-   "date": "2026-11-28",
-   "pr": 30205,
-   "routine": true,
-   "evidence": [
-    "https://oeis.org/A193663",
-    "https://oeis.org/A193649",
-    "https://oeis.org/A193663",
-    "https://oeis.org/A193649"
-   ],
-   "note": "Mathar's rational g.f. x(1-x+x^2)/(1-2x-6x^2+7x^3+x^4) is stated faithfully (denominator cleared over Z) for the Q-residue of the Fibonacci-polynomial triangle with q(n,k)=k+1, computed as in the entry's program; the definition reproduces the data and the identity checks to x^39. Routine generating-function computation; no prior proof found (GitHub code search 429, gap). Second review: G.f. identity; routine."
   },
   "oeis-a088659": {
    "date": "2026-11-28",
@@ -26551,6 +26504,40 @@
     "https://oeis.org/A366133"
    ],
    "reason": "Same as A341723: the triangle is taken as T(n,k) = C(n,k)*A005444(n-k) (the entry's own formula), and the two divisibility conjectures follow at once from p | C(p,k) and 2^m | C(2^m,k) for odd k. Trivial once the entry's formula is used as the definition."
+  },
+  "mo-275369": {
+   "date": "2026-11-28",
+   "pr": 30922,
+   "evidence": [
+    "https://mathoverflow.net/questions/275369"
+   ],
+   "reason": "The question is open-ended: are there constructions of Gassmann-Sunada triples via tensor products of groups, and are they 'trivial'? The statement header admits it substitutes its own reading: the external tensor product of permutation representations equals the permutation representation of the direct product, so products of triples are triples. That is a standard fact, and the asker already counts direct products as trivial; the likely intended nonabelian tensor product is not addressed. A self-chosen answer to an open-ended question."
+  },
+  "oeis-a056793": {
+   "date": "2026-11-28",
+   "pr": 30916,
+   "evidence": [
+    "https://oeis.org/A056793",
+    "https://oeis.org/A101207"
+   ],
+   "reason": "Irvine's 'conjecture' that d(lcm(1..n)) is the partial sum of A101207 (positive integers whose greatest prime-power factor is k) is a restatement of the definitions. m divides lcm(1..n) iff every prime power p^v_p(m) is <= n, i.e. iff m's greatest prime power is <= n; summing over k <= n counts exactly these divisors. The Lean proof is this one-line equivalence. Trivial."
+  },
+  "mo-316890": {
+   "date": "2026-11-28",
+   "pr": 30877,
+   "evidence": [
+    "https://mathoverflow.net/questions/316890",
+    "https://arxiv.org/abs/1507.05112"
+   ],
+   "reason": "The question is open-ended ('What lower and upper bounds are known about its singular values?'), and MO answers already give the basic bounds (Israel: max <= n, min >= n^{-(n+1)}). The statement is a self-chosen package: Hilbert-Schmidt-type bounds, a Fibonacci envelope for unit upper triangular inverses, and extremality of one alternating matrix. The header says that extremality was already proved by Altinisik, Keskin, Yildiz and Demirbuken (arXiv:1507.05112). A self-chosen answer whose main part is known; it does not settle the question."
+  },
+  "oeis-a395726": {
+   "date": "2026-11-28",
+   "pr": 30858,
+   "evidence": [
+    "https://oeis.org/A395726"
+   ],
+   "reason": "The entry lists three conjectures for the array (an explicit alternating sum, the column g.f.s, and A(n,k) = Sum_{j<=k} Stirling2(n+f(j)-1, f(j))). The statement and proof cover only Conjecture 3; the encoding of the recursion and of A002024 is faithful and the proof is valid. Conjectures 1 and 2 are not stated and do not follow trivially. Announcing A395726 as solved would overstate it; it is a partial result (1 of 3)."
   }
  },
  "known": {
@@ -50096,6 +50083,211 @@
     "https://oeis.org/A268554"
    ],
    "reason": "The statement takes Kotesovec's closed form a(n) = (4n)!(3n)!/((n!)^3 (2n)!^2), recorded in the entry since 2016 (and Bala's binomial product form), as the definition; Mathar's first-order recurrence is then the ratio a(n)/a(n-1), proved by field_simp; ring. The closed form is itself immediate since the diagonal of a product in disjoint variables is the product of the two diagonals. Known/trivial."
+  },
+  "oeis-a377278": {
+   "date": "2026-11-28",
+   "pr": 31035,
+   "evidence": [
+    "https://oeis.org/A377278",
+    "https://oeis.org/A204243"
+   ],
+   "reason": "Schulte's conjecture (row sums of the q=2 harmonic triangle = A204243(n)/A005329(n)) is stated faithfully: row n has 1/(d(k)d(k+1)) for k<n plus 1/d(n), and the numerator is the det of A204242's principal submatrix. The sister entry A204243 already has Robert Israel's formula det = (1 - Sum_{k=2..n} 1/(2^k-1)) Prod_{k=2..n}(2^k-1) (2015, matrix determinant lemma), and the row sum telescopes to the same 1 - Sum 1/d(k) because d(k+1) = 2d(k)+1. The site proof is exactly this telescoping. Known and routine."
+  },
+  "oeis-a002083": {
+   "date": "2026-11-28",
+   "pr": 31026,
+   "evidence": [
+    "https://oeis.org/A002083",
+    "https://oeis.org/A242729"
+   ],
+   "reason": "McGarvey's 2004 'conjecture' that a(n)/2^(n-3) tends to 0.633368... = 2*A242729. The entry already records Kotesovec's statement (2012) that the limit is 2*Atkinson-Negro-Santoro constant, citing Finch, Mathematical Constants, Sec. 2.28. The formal statement defines the constant as the infimum of u(n)/2^n for the very recurrence of A242729's program, so it reduces to a(n+2)=u(n+1)-u(n) plus monotone convergence (a(n)/2^n is nonincreasing). Known and essentially definitional."
+  },
+  "oeis-a091713": {
+   "date": "2026-11-28",
+   "pr": 30997,
+   "evidence": [
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A091713SumUniquePower.lean",
+    "https://oeis.org/A091713"
+   ],
+   "reason": "Hanna's conjecture (all a(n), n>=1, odd for A = x + x A(A(A(x)))) is stated faithfully, quantified over every integer solution of the coefficient recursion. thatnealpatel/proofs already proves it in Lean (A091713SumUniquePower.lean, in the repository by 2026-10-25): mod 2 the solution is x/(1-x), an involution, by uniqueness. Known."
+  },
+  "oeis-a109516": {
+   "date": "2026-11-28",
+   "pr": 31001,
+   "evidence": [
+    "https://oeis.org/A109516"
+   ],
+   "reason": "Schulte's formula a(n+1) = Sum_k C(n-k,k) n^(n-k) is stated faithfully (matrix [[0,1],[n,n]] to the power n+1, entry (1,2)). It is the direct binomial expansion of Hanna's formula a(n+1) = [x^n] 1/(1 - n x - n x^2) recorded in the entry since 2012 (and of Manyama's Chebyshev form): [x^n] sum_j n^j x^j (1+x)^j. A two-line identity from formulas already in the entry."
+  },
+  "oeis-a005313": {
+   "date": "2026-11-28",
+   "pr": 30990,
+   "evidence": [
+    "https://oeis.org/A005313"
+   ],
+   "reason": "Plouffe's g.f. for A005313. The entry itself says 'This is in fact the correct g.f.' (Sloane, Jan 2022), and the statement header labels it a known result. Moreover the sequence is defined here by the entry's formula a(n) = A064831(n-1) + n, not by anti-Hadamard matrices, so the theorem is a Fibonacci-product g.f. identity. Known."
+  },
+  "mo-322734": {
+   "date": "2026-11-28",
+   "pr": 30968,
+   "evidence": [
+    "https://mathoverflow.net/questions/322734"
+   ],
+   "reason": "Can adding an arc decrease the majority-colouring number? The statement is faithful. In the comments David Hackenger points to a paper with a 4-vertex example showing exactly this, and the asker asked him to post it as an answer to accept. The site example (directed triangle plus one arc: 3 colours drop to 2) is a trivial instance. Known."
+  },
+  "oeis-a386575": {
+   "date": "2026-11-28",
+   "pr": 30961,
+   "evidence": [
+    "https://oeis.org/A383111",
+    "https://oeis.org/A386575",
+    "https://oeis.org/A351294"
+   ],
+   "reason": "Wiseman's conjecture (a separable disjoint family of strict partitions of the exponents exists iff the prime-factor multiset has a permutation with distinct run lengths) is stated faithfully. Alper Ferudun's comment in A383111 (Jul 22 2026) proves it: a minimal disjoint family satisfies |P_i| <= 1 + sum of the others (the separability gap criterion), which yields a valid word, and a valid word gives a separable family from its runs. This is the same argument behind the site's known verdict on sister A386580. Known."
+  },
+  "oeis-a164848": {
+   "date": "2026-11-28",
+   "pr": 30945,
+   "evidence": [
+    "https://oeis.org/A164848"
+   ],
+   "reason": "The period-24 conjecture is stated faithfully from the definition A026741(n)/A051712(n+1). But the entry already has Andrew Howroyd's formula a(n) = gcd(12, n/gcd(2,n)) (Jul 2018), which is visibly 24-periodic. The site proof derives the same gcd formula. Known."
+  },
+  "oeis-a386566": {
+   "date": "2026-11-28",
+   "pr": 30940,
+   "evidence": [
+    "https://oeis.org/A386566"
+   ],
+   "reason": "Mathar's order-3 D-finite recurrence (expanded coefficients, n>=3) is stated faithfully; I checked it against the defining binomial sum for n<60. The entry already says 'Conjecture verified using differential equation ... satisfied by the G.f.' (Robert Israel, Nov 2025), and Kotesovec gives a proved order-2 recurrence. Known."
+  },
+  "oeis-a305499": {
+   "date": "2026-11-28",
+   "pr": 30924,
+   "evidence": [
+    "https://oeis.org/A305499",
+    "https://oeis.org/A211538"
+   ],
+   "reason": "The antidiagonal-sum conjecture Sum_i A(n+1-i,i) = A211538(n+3) is stated faithfully (A211538 via Etienne's closed form). It is immediate from the entry's own bivariate g.f. (1+x-2xy)/((1-x)(1-x^2)(1-y)(1-xy)): setting x=y=t gives (1+2t)/((1-t)(1-t^2)^2), which is Hurt's g.f. of A211538 shifted by 3. The entry's closed form A(n,k) also gives it by direct summation, which is the site proof. Known/trivial."
+  },
+  "oeis-a269879": {
+   "date": "2026-11-28",
+   "pr": 30928,
+   "evidence": [
+    "https://oeis.org/A269879",
+    "https://oeis.org/A269876"
+   ],
+   "reason": "Barker's formulas for the first differences of the Rule 43 (5-cell von Neumann) ON-cell count. A269876, the count itself with the same automaton encoding, was solved and confirmed on this site earlier (PR 15337, merged 2026-11-28 07:39 vs 16:35 here). Its closed forms (n^2+2n+2)/2 and (7n^2+4n-1)/2 give 3n^2+8n+4 and -3n^2+3 at once, and the g.f. and recurrence follow. Site twin; known."
+  },
+  "oeis-a060521": {
+   "date": "2026-11-28",
+   "pr": 30917,
+   "evidence": [
+    "https://oeis.org/A060521"
+   ],
+   "reason": "The recurrence a(n+4) = 2a(n+3) + 5a(n+2) - a(n) for 3 x n grids is stated faithfully. The entry itself has Hagen von Eitzen's 2009 comment 'The conjectured recursion is correct', with the transfer-matrix argument (char. poly x^4 - 2x^3 - 5x^2 + 1). The site proof is that transfer matrix. Known."
+  },
+  "mo-466940": {
+   "date": "2026-11-28",
+   "pr": 30920,
+   "evidence": [
+    "https://mathoverflow.net/questions/466940"
+   ],
+   "reason": "The two claimed high-probability bounds for bounded adapted sequences are stated faithfully. Marcus M's MO answer (March 2024) already refutes both with i.i.d. Rademacher variables, and the statement header says so. The site's deterministic Z = -1 counterexample is a simpler instance. Known."
+  },
+  "oeis-a193654": {
+   "date": "2026-11-28",
+   "pr": 30911,
+   "evidence": [
+    "https://raw.githubusercontent.com/blakestone-x/math/main/A193649/README.md",
+    "https://oeis.org/A193654",
+    "https://oeis.org/A193649"
+   ],
+   "reason": "Mathar's g.f. for the Q-residue of the rounded triangle floor((n+1)(n+k+2)/2). The statement correctly follows Kimberling's program; the name prints '/' for '*', which would make p identically 0. blakestone-x/math 'Ten formulas for triangular-array residues' (manuscript dated 2026-11-27, already the basis of the site's known verdict on A193649) lists A193654 and A193655 among the derived g.f.s, and flags the same quotient-for-product misprint. That predates this site proof (2026-11-28). Known."
+  },
+  "oeis-a193655": {
+   "date": "2026-11-28",
+   "pr": 30914,
+   "evidence": [
+    "https://raw.githubusercontent.com/blakestone-x/math/main/A193649/README.md",
+    "https://oeis.org/A193655"
+   ],
+   "reason": "The companion of A193654 with p(n,k) = floor(1/2 + (n+1)(n+k+2)/2), the program's reading. The statement and data agree. The blakestone-x/math triangle-residues manuscript (2026-11-27) derives this g.f. explicitly ('the two rounded row sums and their rational generating functions'), before the site proof. Known."
+  },
+  "oeis-a305214": {
+   "date": "2026-11-28",
+   "pr": 30902,
+   "evidence": [
+    "https://cs.uwaterloo.ca/journals/JIS/VOL6/Broughan/broughan25.html",
+    "https://oeis.org/A305214"
+   ],
+   "reason": "The conjecture (some residue mod n is not a sum of two cubes iff 7|n or 9|n) is stated faithfully. It is exactly a theorem of K. A. Broughan, 'Characterizing the sum of two cubes', J. Integer Seq. 6 (2003) 03.4.6: every residue is a sum of two cubes mod n iff 7 and 9 do not divide n. The site proof (Jacobi sums, Hensel lifting, CRT) is the standard route. Known."
+  },
+  "oeis-a078128": {
+   "date": "2026-11-28",
+   "pr": 30890,
+   "evidence": [
+    "https://oeis.org/A078128"
+   ],
+   "reason": "The 'lower bound conjecture' (for every k, a(n) > k for all large n) is stated faithfully. It follows from Kotesovec's asymptotic in the entry (Meinardus-type a(n) ~ C exp(c n^(1/4))/n^2 -> infinity). The site proof is also elementary: 8x + 27y = n has more than k solutions once n > 27(8k+7). Known and essentially trivial."
+  },
+  "oeis-a005522": {
+   "date": "2026-11-28",
+   "pr": 30884,
+   "evidence": [
+    "https://oeis.org/A005522"
+   ],
+   "reason": "Plouffe's g.f. for a(n) = 1 + L(n) + F(2n-1). Russell Jay Hendel's 2015 comment in the entry ('This settles the Plouffe conjecture', Comments IV-VI) derives exactly this g.f. from the annihilator (E-1)(E^2-3E+1)(E^2-E-1). Known."
+  },
+  "erdos-130": {
+   "date": "2026-11-28",
+   "pr": 30865,
+   "evidence": [
+    "https://www.erdosproblems.com/forum/thread/130/proof-claims",
+    "https://github.com/cat-stack-boop/erdos-130-lean"
+   ],
+   "reason": "The 'can the chromatic number be infinite?' part is stated faithfully. erdosproblems.com lists a proof claim by Lloyd.H (submitted 2026-07-17, with a formalization link): Johnson-graph seeds via containers, a rational parametrization, generic specialization and translation, giving chi = aleph_0. The site proof header says its architecture follows the public Lean development cat-stack-boop/erdos-130-lean ('read, not copied'). Known."
+  },
+  "oeis-a074724": {
+   "date": "2026-11-28",
+   "pr": 30859,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a074724-cloitre-fib-four-three-adic-valuation-sigma.md",
+    "https://oeis.org/A074724"
+   ],
+   "reason": "Both conjectures (Marcus: a(n) = 3^(v_3(n)+1); Bala: a(n) = (sigma(3n)-sigma(n))/(sigma(3n)-3sigma(n))) are stated faithfully. trureturing settled exactly this pair (CloitreFibFourThreeAdicValuationSigma, commit 2026-09-15), and the entry's own 2002 formula a(3^m k) = 3^(m+1) already gives Marcus's form. Known."
+  },
+  "oeis-a193656": {
+   "date": "2026-11-28",
+   "pr": 19360,
+   "evidence": [
+    "https://raw.githubusercontent.com/blakestone-x/math/main/A193649/README.md"
+   ],
+   "reason": "Second review: blakestone-x/math 'Ten formulas for triangular-array residues' (manuscript dated 2026-11-27, https://github.com/blakestone-x/math/tree/main/A193649) derives this g.f./recurrence (it lists A193649, A193656, A193661, A193662, A193663, A193665); the site proof came on 2026-11-28 by a different author. Found by the batch-164 review."
+  },
+  "oeis-a193661": {
+   "date": "2026-11-28",
+   "pr": 19361,
+   "evidence": [
+    "https://raw.githubusercontent.com/blakestone-x/math/main/A193649/README.md"
+   ],
+   "reason": "Second review: blakestone-x/math 'Ten formulas for triangular-array residues' (manuscript dated 2026-11-27, https://github.com/blakestone-x/math/tree/main/A193649) derives this g.f./recurrence (it lists A193649, A193656, A193661, A193662, A193663, A193665); the site proof came on 2026-11-28 by a different author. Found by the batch-164 review."
+  },
+  "oeis-a193663": {
+   "date": "2026-11-28",
+   "pr": 30205,
+   "evidence": [
+    "https://raw.githubusercontent.com/blakestone-x/math/main/A193649/README.md"
+   ],
+   "reason": "Second review: blakestone-x/math 'Ten formulas for triangular-array residues' (manuscript dated 2026-11-27, https://github.com/blakestone-x/math/tree/main/A193649) derives this g.f./recurrence (it lists A193649, A193656, A193661, A193662, A193663, A193665); the site proof came on 2026-11-28 by a different author. Found by the batch-164 review."
+  },
+  "oeis-a193665": {
+   "date": "2026-11-28",
+   "pr": 30210,
+   "evidence": [
+    "https://raw.githubusercontent.com/blakestone-x/math/main/A193649/README.md"
+   ],
+   "reason": "Second review: blakestone-x/math 'Ten formulas for triangular-array residues' (manuscript dated 2026-11-27, https://github.com/blakestone-x/math/tree/main/A193649) derives this g.f./recurrence (it lists A193649, A193656, A193661, A193662, A193663, A193665); the site proof came on 2026-11-28 by a different author. Found by the batch-164 review."
   }
  },
  "reviewed": "2026-11-28"
