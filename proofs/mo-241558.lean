@@ -301,8 +301,7 @@ private lemma poisson_mean (rate : ℝ≥0) :
     funext n
     simp [g, f, mul_comm]
   · rw [integral_poissonMeasure]
-    convert hsum'.tsum_eq using 2
-    simp [g, f, smul_eq_mul, mul_comm]
+    simpa only [g, f, smul_eq_mul, mul_comm] using hsum'.tsum_eq
 
 private lemma poisson_zero_observations {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {X : ℕ → Ω → ℕ}
@@ -330,7 +329,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_241558.main := by
     · let Y (n : ℕ) (ω : Ω) := (X n ω : ℝ)
       have hmeas : Measurable (Nat.cast : ℕ → ℝ) := Measurable.of_discrete
       have hm := poisson_mean rate
-      have hInt : Integrable (Y 0) μ := (hlaw 0).integrable_comp hm.1
+      have hInt : Integrable (Y 0) μ := by
+        have hmapped : Integrable (Nat.cast : ℕ → ℝ) (μ.map (X 0)) := by
+          rw [(hlaw 0).map_eq]
+          exact hm.1
+        exact (integrable_map_measure hmapped.aestronglyMeasurable (hlaw 0).aemeasurable).mp hmapped
       have hMean : (∫ ω, Y 0 ω ∂μ) = (rate : ℝ) := by
         change (∫ ω, (Nat.cast : ℕ → ℝ) (X 0 ω) ∂μ) = _
         rw [← integral_map (hlaw 0).aemeasurable hmeas.aestronglyMeasurable, (hlaw 0).map_eq]
