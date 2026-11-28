@@ -59,7 +59,7 @@ theorem special_prime_gt_five {p : ℕ} (hp : p.Prime) (hn : p ∉ small) : 5 < 
   have hlo := hp.two_le
   by_contra! hhi
   interval_cases p <;> norm_num [small] at hp hn
-  exact (by decide : ¬ Nat.Prime 4) hp
+  all_goals exact (by decide : ¬ Nat.Prime 4) hp
 
 set_option maxRecDepth 20000 in
 theorem fourth_mod_240_aux :
@@ -10599,7 +10599,7 @@ theorem boundary_of_checks
     OMA.R_oeis_a121571_R1.H1 := by
   change ¬ OMA.S_oeis_a121571.Rep 340250525752
   rintro ⟨s, hs, hx⟩
-  have hsum : total s = target := hx.symm
+  have hsum : total s = A121571H1.target := hx.symm
   have hpr : ∀ p ∈ s \ small, p.Prime ∧ 5 < p := by
     intro p hp
     obtain ⟨hm, hn⟩ := Finset.mem_sdiff.mp hp
