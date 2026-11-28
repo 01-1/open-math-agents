@@ -699,7 +699,7 @@ theorem high_fermat_factor_10 {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnita
     have heq := hsingle 3 (by decide) (by decide) (hout 3 (by decide)) z hzp' 5 hfive
       (by omega) (by decide)
     omega
-  exact ⟨k, t, z, hk, ht, he, hzS, hz3, hzF, ⟨b, by omega⟩⟩
+  exact ⟨k, t, z, hk, ht, he, hzS, hz3, hzF, ⟨b, by rw [hb, Nat.add_sub_cancel, mul_comm]⟩⟩
 
 end Erdos1052C22
 
