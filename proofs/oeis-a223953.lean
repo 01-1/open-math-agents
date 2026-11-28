@@ -1272,7 +1272,7 @@ theorem good {n : ℕ} (x : Fin n → Fin 6 → Fin 2) :
   have hXL : ∀ i < l.length, ∀ j < 6, PB.XL l i j = PB.XL l i j := by intros; rfl
   have hA := PB.anti_pb l _ hXL 5 rfl
   have hD := PB.diag_pb l _ hXL (by norm_num)
-  dsimp only [l, List.length_ofFn] at hA hD
+  simp only [l, List.length_ofFn] at hA hD
   rw [anti_uc] at hA
   rw [diag_uc] at hD
   have hR : (List.ofFn x).IsChain (fun u v => ∀ i : Fin 6, u i ≤ v i) ↔ RN x := by
@@ -1504,6 +1504,7 @@ theorem recA (M : ℕ) :
   have hh := hid M
   simp only [LC, RC, Lin, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at hh
   rw [show M + 6 = (5 + M + 0) + 1 by omega, a_eq (5 + M + 0), show M + 7 = (5 + M + 1) + 1 by omega, a_eq (5 + M + 1), show M + 8 = (5 + M + 2) + 1 by omega, a_eq (5 + M + 2), show M + 9 = (5 + M + 3) + 1 by omega, a_eq (5 + M + 3), show M + 10 = (5 + M + 4) + 1 by omega, a_eq (5 + M + 4), show M + 11 = (5 + M + 5) + 1 by omega, a_eq (5 + M + 5), show M + 12 = (5 + M + 6) + 1 by omega, a_eq (5 + M + 6), show M + 13 = (5 + M + 7) + 1 by omega, a_eq (5 + M + 7)]
+  simp only [Nat.add_zero] at hh ⊢
   omega
 
 theorem recurrence (n : ℕ) (hn : 11 < n) : (a n : ℤ) = 7 * (a (n - 1) : ℤ) - 21 * (a (n - 2) : ℤ) + 35 * (a (n - 3) : ℤ) - 35 * (a (n - 4) : ℤ) + 21 * (a (n - 5) : ℤ) - 7 * (a (n - 6) : ℤ) + (a (n - 7) : ℤ) := by
