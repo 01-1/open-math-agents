@@ -30279,6 +30279,71 @@
     "https://mathoverflow.net/questions/344759"
    ],
    "reason": "The question asks for a necessary and sufficient condition on the family. The statement supplies its own condition: pointSpan intersected with the kernel of the coordinate sum is contained in overlapSpan, on labelled homogeneous copies. That is essentially the linear-duality restatement of the extension property, and Luc Guyot's comments explain why. It is a self-chosen, near-tautological answer to an open-ended question, not the 'insightful' condition the OP asked for."
+  },
+  "wp-does-the-converse-of-wolstenholme-s-theorem-hold-for-all-natural-numbers": {
+   "date": "2026-11-28",
+   "pr": 36220,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Wolstenholme%27s_theorem"
+   ],
+   "reason": "The formal statement uses the hypothesis n^2 | C(2n-1,n-1), which is not Wolstenholme's congruence C(2n-1,n-1) == 1 (mod n^3); no prime satisfies the formal hypothesis. The disproof exhibits n=924 with 924^2 | C(1847,923), a formalization artefact; the proof file itself says it does not settle the converse of Wolstenholme's theorem."
+  },
+  "wp-pillai-s-conjecture": {
+   "date": "2026-11-28",
+   "pr": 36214,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Pillai%27s_conjecture"
+   ],
+   "reason": "The formal statement quantifies over all integers A,B,C including A=B=C=0, where every pair of positive integers is a solution. The disproof uses exactly this degenerate case (A=B=C=0, m=n=3); Pillai's conjecture requires nonzero (positive) A,B,C. Formalization artefact; the open problem is untouched."
+  },
+  "mo-340100": {
+   "date": "2026-11-28",
+   "pr": 36557,
+   "evidence": [
+    "https://mathoverflow.net/questions/340100"
+   ],
+   "reason": "The question is open-ended ('how many n-cycles have I(pi)<r, asymptotically?'). The statement picks its own answer: a candidate-enumeration identity, an exponential upper bound (r+2)^(2(n+1)), C^n*count/n!->0 and a 2^m lower bound. The key asymptotic answer (count = O(C^n) for fixed r) is already given in the question's comments via pattern avoidance and Stanley-Wilf/Marcus-Tardos. It also bakes in one endpoint convention. This is a self-chosen partial answer, not a resolution."
+  },
+  "mo-266203": {
+   "date": "2026-11-28",
+   "pr": 36503,
+   "evidence": [
+    "https://mathoverflow.net/questions/266203"
+   ],
+   "reason": "The main questions are open-ended ('what can be said about the maximizers / about b_n?'). The statement chooses partial answers: only for orders where a Hadamard matrix of order n+1 exists, the maximizers are normalized Hadamard cores with b_n/a_n=(n-1)/(n+1); this is the classical link between {1,x} and +-1 determinants. It adds one order-15 non-symmetrizable maximizer, which Paseman's comment already anticipated (max-det binary matrices need not be symmetrizable). A self-chosen partial answer to an open-ended question."
+  },
+  "mo-228204": {
+   "date": "2026-11-28",
+   "pr": 36496,
+   "evidence": [
+    "https://mathoverflow.net/questions/228204"
+   ],
+   "reason": "The question asks for a necessary and sufficient condition on P_XY (Y Gaussian) for rho_m^2 = rho^2, and whether near-equality forces X near Gaussian. The statement gives an abstract Hilbert-space criterion (a reformulation of linear attainment, not a condition on P_XY) plus one mixture example with equality and non-Gaussian X. The comments already agree that equality cannot imply Gaussianity. A self-chosen answer to an open-ended question."
+  },
+  "mo-123377": {
+   "date": "2026-11-28",
+   "pr": 36498,
+   "evidence": [
+    "https://mathoverflow.net/questions/123377"
+   ],
+   "reason": "The question is open-ended ('is it possible to characterize the singular values ... any pointers?'). The statement picks its own answer: the Gram matrix converges to an integral matrix as m->inf, a determinant asymptotic as K->0, and singular value i of order K^i for small aperture. That is a reasonable partial description but a self-chosen answer to a request for characterization or pointers, not a resolution of a definite question."
+  },
+  "mo-364611": {
+   "date": "2026-11-28",
+   "pr": 36526,
+   "evidence": [
+    "https://mathoverflow.net/questions/364611"
+   ],
+   "reason": "Vacuous solution: the 'proof' takes X = Y = Empty. The empty space is trivially Frechet-Urysohn, Tychonoff and 'not first countable at any point'. The statement lacks a nonemptiness (or non-first-countability witness) hypothesis, so Arhangel'skii's Problems 5.14-5.15 are untouched."
+  },
+  "oeis-a139474": {
+   "date": "2026-11-28",
+   "pr": 36250,
+   "evidence": [
+    "https://oeis.org/A139474",
+    "https://oeis.org/A001109"
+   ],
+   "reason": "The disproof uses only the degenerate first case n=1 (prime(1)=2, M=3 prime, a(1)=b(1)=1 not divisible by 3). Ramsey's original A001109 comment says 'Tested for 2<p<27'. The substantive conjecture for odd primes p (composite 2^p-1 never divides) is untouched. The disproof exploits literal wording at a trivial edge case."
   }
  },
  "known": {
@@ -56303,6 +56368,225 @@
     "https://arxiv.org/abs/2410.07237"
    ],
    "reason": "Second review: Fried's 2024 theorem (cited in the parent table) gives the generating function for every alphabet size, and row 4 is one coefficient of it. The site's result is an immediate corollary of a published theorem, not new."
+  },
+  "oeis-a330724": {
+   "date": "2026-11-28",
+   "pr": 36652,
+   "evidence": [
+    "https://oeis.org/A330724"
+   ],
+   "reason": "The statement faithfully encodes Grimm's conjecture that every even m>10 and odd m>15 is sopfr of a composite coprime to 6. The entry itself already contains a complete proof (Cara Bennett, Dec 29 2019: 15..19 are sums of >=2 primes >=5, then add 5s). The site proof is the same 5^a 7^b 11^c witness construction."
+  },
+  "oeis-a355987": {
+   "date": "2026-11-28",
+   "pr": 36640,
+   "evidence": [
+    "https://oeis.org/A355987",
+    "https://github.com/bmendonca3/open-math-agents/blob/fc99e76f3f41da57cf134f0c1c843e7f40ab493f/proofs/oeis-a355987.lean"
+   ],
+   "reason": "The statement (a(n) ~ S*n!*n and S = 2 - e - gamma + Ei(1), Ei(1) as a principal value) is a faithful encoding of Kotesovec's conjecture. However, the statement header itself links an earlier Lean proof of this exact statement in @bmendonca3's fork, so the site proof is a re-submission of an existing solution."
+  },
+  "oeis-a091915": {
+   "date": "2026-11-28",
+   "pr": 36616,
+   "evidence": [
+    "https://oeis.org/A091915",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Partitions/StephanEvenProductPartitionRecurrence.lean"
+   ],
+   "reason": "The statement faithfully encodes Stephan's a(n+3)=3a(n) for n>6 (max even partition product, with sup=0 for the empty case). trureturing proved the same claim in D5/S1/Recurrence/Partitions/StephanEvenProductPartitionRecurrence.lean (Problems/oeis-a091915-..., added 2026-09-15), before the site proof (2026-11-28)."
+  },
+  "oeis-a023110": {
+   "date": "2026-11-28",
+   "pr": 36593,
+   "evidence": [
+    "https://oeis.org/A023110",
+    "https://oeis.org/A031149"
+   ],
+   "reason": "The statement encodes Barker's order-21 recurrence (0-indexed n>=22 equals the entry's n>22), faithfully. The entry already records (Jianing Song, Nov 12 2026) that Barker's conjectures are all correct, by Robert Israel's comment in A031149 (the square roots satisfy a Pell-type structure). So the result was already settled in the source."
+  },
+  "mo-279894": {
+   "date": "2026-11-28",
+   "pr": 36320,
+   "evidence": [
+    "https://mathoverflow.net/questions/279894",
+    "https://oeis.org/A000670"
+   ],
+   "reason": "The statement formalizes only the asker's example perm M(1,2,n) = sum k^n/2^(k+1), which is weaker than the question. That case is classical: M(a,b,n) is a^n times the exceedance (Eulerian) polynomial, as Martin Rubey's comments note, and at b/a=2 this gives the Fubini numbers = sum k^n/2^(k+1). The asker also says in the comments that a proof was found."
+  },
+  "mo-320470": {
+   "date": "2026-11-28",
+   "pr": 36233,
+   "evidence": [
+    "https://mathoverflow.net/questions/320470",
+    "https://arxiv.org/abs/2407.04642"
+   ],
+   "reason": "The statement faithfully encodes Sun's Conjecture 1: (p-1)^2 | [c,d]_p when (d/p)=-1. It was already proved in 'Some determinants involving binary forms' (arXiv:2407.04642, July 2024). That paper shows phi(n)^2 | det[((i^2+cij+dj^2)/n)] for every odd n>1 with (d/n)=-1 and explicitly confirms Sun's conjecture."
+  },
+  "mse-5112273": {
+   "date": "2026-11-28",
+   "pr": 36178,
+   "evidence": [
+    "https://math.stackexchange.com/questions/5112273",
+    "http://matwbn.icm.edu.pl/ksiazki/aa/aa30/aa3033.pdf"
+   ],
+   "reason": "The statement (distinct p,q in (0,1/2) with sin(p pi)/sin(q pi) rational) is faithful, and the site proof refutes it. The answer 'no' is already given on MSE (an answer via vanishing sums of roots of unity). A comment points to Conway-Jones, 'Trigonometric diophantine equations' (Acta Arith. 30, 1976), which classifies such vanishing sums. The Lean proof is an integrality/Bezout version of the same argument."
+  },
+  "oeis-a392976": {
+   "date": "2026-11-28",
+   "pr": 36474,
+   "evidence": [
+    "https://oeis.org/A392976",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Algebraic/A392976InverseRecurrence.lean"
+   ],
+   "reason": "The statement encodes Mathar's six-term recurrence for n>=5, with a(n) = [x^(n+1)] of the compositional inverse. trureturing already proved the D-finiteness plus this exact recurrence in D5/S1/Recurrence/Algebraic/A392976InverseRecurrence.lean (added 2026-11-08; Problems/oeis-a392976-inverse-recurrence.md), before the site proof (2026-11-28). The site statement is the recurrence part of that."
+  },
+  "oeis-a226857": {
+   "date": "2026-11-28",
+   "pr": 36410,
+   "evidence": [
+    "https://oeis.org/A226857",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/BarkerFibonacciSumProductRecurrence.lean",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A226857FibonacciSumProduct.lean"
+   ],
+   "reason": "The statement faithfully encodes Barker's a(n)=a(n-3)+a(n-6) for n>12 via Nat.nth with offset 1. The same statement was proved in trureturing (D5/S1/Recurrence/BarkerFibonacciSumProductRecurrence.lean, 2026-09-14) and in thatnealpatel/proofs (A226857FibonacciSumProduct.lean, in the tree snapshot taken before the site proof)."
+  },
+  "oeis-a382427": {
+   "date": "2026-11-28",
+   "pr": 36122,
+   "evidence": [
+    "https://oeis.org/A382427",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Words/Compositions/ConstantBlocksDistinctRunSums.lean",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A381717PartitionFiniteMultiset.lean"
+   ],
+   "reason": "The statement is Wiseman's pointwise equivalence: a partition has a constant-block partition with distinct sums iff some permutation has distinct run-sums. It was already proved in trureturing (D5/S1/Words/Compositions/ConstantBlocksDistinctRunSums.lean, 2026-09-10) and in thatnealpatel/proofs (A381717PartitionFiniteMultiset.lean). It is also a site twin of oeis-a381717 (same equivalence, negated)."
+  },
+  "oeis-a381717": {
+   "date": "2026-11-28",
+   "pr": 36149,
+   "evidence": [
+    "https://oeis.org/A381717",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A381717PartitionFiniteMultiset.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Words/Compositions/ConstantBlocksDistinctRunSums.lean"
+   ],
+   "reason": "The statement is the negated form of the same Wiseman equivalence as oeis-a382427, a site twin committed a minute apart. It was already proved in thatnealpatel/proofs (A381717PartitionFiniteMultiset.lean, equivalence and counting form) and in trureturing (ConstantBlocksDistinctRunSums.lean, 2026-09-10)."
+  },
+  "oeis-a142591": {
+   "date": "2026-11-28",
+   "pr": 36177,
+   "evidence": [
+    "https://oeis.org/A142591",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/NumberComplexity/A142591BouhamidaSetLargest.lean"
+   ],
+   "reason": "The statement encodes Bouhamida's characterization: the composite members of A143578 are exactly the semiprimes pq with p+q | pq+1. thatnealpatel/proofs already proves this characterization (plus Hasler's two-prime-factor bound) in A142591BouhamidaSetLargest.lean, present in the tree snapshot taken before the site proof."
+  },
+  "oeis-a185376": {
+   "date": "2026-11-28",
+   "pr": 36271,
+   "evidence": [
+    "https://oeis.org/A185376",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A185376RotationClassesBinary.lean",
+    "https://github.com/blakestone-x/math/tree/main/A185376"
+   ],
+   "reason": "The statement encodes the conjectured count 2^(n-1)+2^((n-2^t)/2^(t+1)) of binary necklaces of length 2n with a palindromic cut, faithfully. It is already proved in thatnealpatel/proofs (A185376RotationClassesBinary.lean) and by Blake Stone (blakestone-x/math A185376, all alphabet sizes, using Guo-Shallit-Shur)."
+  },
+  "oeis-a195609": {
+   "date": "2026-11-28",
+   "pr": 36190,
+   "evidence": [
+    "https://oeis.org/A195609",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A195609SameThreeStructural.lean"
+   ],
+   "reason": "The statement encodes Shevelev's three conjectures: gaps {1,4,6}, runs of length 1 or 3, and A(m+1)-A(m-1)=5 at series starts. All three are proved in thatnealpatel/proofs A195609SameThreeStructural.lean, present in the tree snapshot taken before the site proof."
+  },
+  "oeis-a236326": {
+   "date": "2026-11-28",
+   "pr": 36077,
+   "evidence": [
+    "https://oeis.org/A236326",
+    "https://oeis.org/A236326/a236326_1.pdf"
+   ],
+   "reason": "The statement combines Barker's recurrence and g.f., the closed form a(n)=3n+4floor(n/5)+4floor((n+1)/5)+floor((n+2)/5), and periodicity of the curve for all 120 center orders. The entry already records (Sela Fried, May 2026, with linked paper) that the closed form holds and Barker's conjectures are true. The periodicity part is trivial: ten successive point reflections through a 5-cycle of centers compose to the identity."
+  },
+  "oeis-a364517": {
+   "date": "2026-11-28",
+   "pr": 36340,
+   "evidence": [
+    "https://oeis.org/A364517",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/RationalGammaRatioCubicTowers.md"
+   ],
+   "reason": "The statement faithfully encodes Bala's p^(3r) tower (p>=5) for the rational gamma ratio. The rbajaj5/a183068-supercongruence notes (RationalGammaRatioCubicTowers.md, repo HEAD 2026-10-15) give a complete elementary proof candidate and name A364515-A364517 (rows 4, 6, 7) as proved by it. That predates the site proof."
+  },
+  "oeis-a275654": {
+   "date": "2026-11-28",
+   "pr": 36371,
+   "evidence": [
+    "https://oeis.org/A275654",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/DixonLegendreHalfBinomialTowers.md"
+   ],
+   "reason": "The statement faithfully encodes Bala's a(np^k) == a(np^(k-1)) mod p^(3k), p>=5. rbajaj5/a183068-supercongruence (DixonLegendreHalfBinomialTowers.md, by 2026-10-15) proves the whole Dixon-Legendre family, with A275652 (a=3) and A275654 (a=5) by name. This is the same treatment as the earlier verdict for A275652."
+  },
+  "oeis-a362676": {
+   "date": "2026-11-28",
+   "pr": 36189,
+   "evidence": [
+    "https://oeis.org/A362676",
+    "https://data.palomar-registry.org/api/v1/results?q=A362676"
+   ],
+   "reason": "The statement faithfully encodes Bala's p^(3r) supercongruence for p>=5. Palomar PALOMAR-2026-11-16-000003 (published 2026-11-16, Lean) proves u_m(np^r) == u_m(np^(r-1)) mod p^(3r) for every integer m. It states A362676 (m=-1, up to the sign (-1)^n) as its own theorem a362676_tower, before the site proof (2026-11-28)."
+  },
+  "oeis-a363987": {
+   "date": "2026-11-28",
+   "pr": 36192,
+   "evidence": [
+    "https://oeis.org/A363987",
+    "https://data.palomar-registry.org/api/v1/results?q=A363987"
+   ],
+   "reason": "The statement faithfully encodes Bala's p^(3r) supercongruence for p>=5. It is proved as theorem a363987_tower (m=3) in Palomar PALOMAR-2026-11-16-000003 (Lean, 2026-11-16), before the site proof."
+  },
+  "oeis-a363989": {
+   "date": "2026-11-28",
+   "pr": 36194,
+   "evidence": [
+    "https://oeis.org/A363989",
+    "https://data.palomar-registry.org/api/v1/results?q=A363989"
+   ],
+   "reason": "The statement faithfully encodes Bala's p^(3r) supercongruence for p>=5. It is proved as theorem a363989_tower (m=4) in Palomar PALOMAR-2026-11-16-000003 (Lean, 2026-11-16), before the site proof."
+  },
+  "oeis-a364111": {
+   "date": "2026-11-28",
+   "pr": 36200,
+   "evidence": [
+    "https://oeis.org/A364111",
+    "https://data.palomar-registry.org/api/v1/results?q=A364111"
+   ],
+   "reason": "The statement faithfully encodes Bala's p^(3r) supercongruence for p>=5 and A364111 itself. Palomar PALOMAR-2026-11-16-000004 (Lean, 2026-11-16) proves the general (A,B,C) family and the case (2,1,1) = A364111 (theorem a_supercongruence), before the site proof."
+  },
+  "oeis-a352117": {
+   "date": "2026-11-28",
+   "pr": 36092,
+   "evidence": [
+    "https://oeis.org/A352117",
+    "https://zenodo.org/records/23726063"
+   ],
+   "reason": "The statement faithfully encodes Yanev-Kotesovec's a(n) = sum_{k>=1} 2^(n-3k-1/2) k^n C(2k,k) for n>0, via HasSum and derivatives of the e.g.f. Lien-Hung Su, Zenodo 23726063 (2026-10-29), Proposition 4.2 already proves exactly this series (with absolute convergence), together with Bala's S-fraction."
+  },
+  "oeis-a183885": {
+   "date": "2026-11-28",
+   "pr": 36361,
+   "evidence": [
+    "https://oeis.org/A183885",
+    "https://github.com/mindscanlabs/NAI-track-record/blob/main/hardin-sumsets/hardin-sumsets.pdf"
+   ],
+   "reason": "The statement is faithful: words of length n+3 over Z/3 where each letter is the sum mod 3 of three other positions. Brute force gives 1,121,631,2059,6399,19483,58807. But M. Smirnov's preprint 'Hardin's arrangements in which every number is a sum of others' (hardin-sumsets.pdf, Oct 2026, linked from parent A183892) covers A183885 (q=3, n0=3). It proves Kotesovec's closed form 3^(n+3)-2(n+4)^2 and hence Barker's g.f. and recurrence, the same treatment as the earlier A183886 verdict."
+  },
+  "oeis-a288478": {
+   "date": "2026-11-28",
+   "pr": 36256,
+   "evidence": [
+    "https://oeis.org/A288478",
+    "https://zenodo.org/records/23407381"
+   ],
+   "reason": "The statement faithfully encodes Kimberling's conjecture that the iterate lengths of 00->0101, 1->110 from 00 are A182780 (its recurrence and initial values). A. Ashburn, 'Iterated string replacements from 00 ...' (Zenodo 23407380/23407381, 2026-10-16), Table 4, lists A288478 (map M30, target A182780) among the length conjectures proved true by the token-morphism and Lemma 9 argument."
   }
  },
  "reviewed": "2026-11-28"
