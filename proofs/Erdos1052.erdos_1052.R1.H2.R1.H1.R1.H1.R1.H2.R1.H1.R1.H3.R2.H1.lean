@@ -409,18 +409,6 @@ lemma edge0_283 {p : ℕ} (hg : allowed false p) (hd : 283 ∣ p+1) :
     subst p
     exact False.elim ((by norm_num : ¬ Nat.Prime 565) hg.1)
 
-lemma edge0_421 {p : ℕ} (hg : allowed false1/(283:ℚ))*beta false p ≤ beta false 283 := by
-  by_cases hl : 1000 ≤ p
-  · exact edge_large hg.1.two_le (by norm_num) hl (by norm_num [beta,beta0,BB])
-  have hdiv := two_c_dvd (c := 283) (by norm_num) (by decide) hg.1 hg.2.1 hd
-  obtain ⟨k,hk⟩ := hdiv
-  have hklo : 1 ≤ k := by omega
-  have hkhi : k ≤ 1 := by omega
-  interval_cases k
-  · have he : p = 565 := by omega
-    subst p
-    exact False.elim ((by norm_num : ¬ Nat.Prime 565) hg.1)
-
 lemma edge0_421 {p : ℕ} (hg : allowed false p) (hd : 421 ∣ p+1) :
     (1+1/(421:ℚ))*beta false p ≤ beta false 421 := by
   by_cases hl : 1000 ≤ p
@@ -818,24 +806,6 @@ def exceptional : Finset ℕ := {5,23,47}
 def delta (b : Bool) (p : ℕ) : ℚ := if p ∈ exceptional then beta b p / t else 1
 
 lemma delta_ge (b : Bool) (p : ℕ) : 1 ≤ delta b p := by
-  by_cases h :  (hc2 : c ≠ 2) (hg : allowed b p) (hd : c ∣ p+1) :
-    (1+1/(c:ℚ))*beta b p ≤ beta b c := by
-  cases b
-  · exact edge0 hc hc2 hg hd
-  · exact edge1 hc hc2 hg hd
-
-end OMA.ElevenSieve
-
-
-open Finset
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
-namespace OMA.ElevenSieve
-
-def t : ℚ := 101/100
-def exceptional : Finset ℕ := {5,23,47}
-def delta (b : Bool) (p : ℕ) : ℚ := if p ∈ exceptional then beta b p / t else 1
-
-lemma delta_ge (b : Bool) (p : ℕ) : 1 ≤ delta b p := by
   by_cases h : p ∈ exceptional
   · simp only [exceptional,mem_insert,mem_singleton] at h
     rcases h with rfl|rfl|rfl <;> cases b <;> norm_num [delta,exceptional,beta,beta0,beta1,t]
@@ -1182,23 +1152,6 @@ lemma normalized_lower {a : ℕ} {R : Finset ℕ}
   simp at hf
   have ha17 : 17≤a := by omega
   have hY : 0<∏ p∈R,(p:ℚ) := prod_pos (fun p hp => by exact_mod_cast (hR p hp).1.pos)
-  have hcast := congrArg (Nat.cast : ℕ → ℚ) E
-  push_cast at hcast
-  norm_num at hcast
-  rw [pow_succ] at hcast
-  have he : ∏ p∈R,(1+1/(p:ℚ)) = (∏ p∈R,((p:ℚ)+1))/(∏ p∈R,(p:ℚ)) := by
-    rw [← prod_div_distrib]
-    apply prod_congr rfl
-    intro p hp
-    have hpos : (0:ℚ)<p := by exact_mod_cast (hR p hp).1.pos
-    field_simp
-  have hEq : (1+1/(2:ℚ)^a)*(∏ p∈R,(1+1/(p:ℚ)))=187353/131072 := by
-    rw [he]
-    field_simp
-    nlinarith only [hcast]
-  have hpow : (2:ℚ)^17≤(2:ℚ)^a := pow_le_pow_right₀ (by norm_num) ha17
-  have hT : (1:ℚ)+1/(2:ℚ)^a≤131073/131072 := by
-    have hh := one).1.pos)
   have hcast := congrArg (Nat.cast : ℕ → ℚ) E
   push_cast at hcast
   norm_num at hcast
