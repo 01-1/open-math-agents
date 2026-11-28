@@ -288,3 +288,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a124571.main := by
     exact subcritical_bound r hr (by nlinarith)
   · exact large_monomial
   · exact coefficient_power_bound
+
+-- The target is the golden-ratio limit in the merged statement.
