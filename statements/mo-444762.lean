@@ -13,7 +13,7 @@ is smaller than n. The two definitions below reproduce the source's a(n)
 and b(n), with n=0 handled separately and Iverson brackets as if expressions.
 
 transform c is exactly the source's modification replacing u(n)=b(s(n))
-by u(n)=c(s(n)), with integer arithmetic for v(n)=c(n)-auxiliary(n).
+by u(n)=c(s(n)), with integer arithmetic for v(n)=c(s(n))-auxiliary(s(n)).
 A resulting permutation of the nonnegative integers is expressed by a
 bijective natural-valued function whose cast equals this integer formula.
 The proof establishes nonnegative subtraction bounds for the original recursion.
