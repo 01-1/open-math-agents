@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos137_erdos_137_variants_perfect_power_R1
-import Mathlib.NumberTheory.Bertrand
 
 open Finset
 
