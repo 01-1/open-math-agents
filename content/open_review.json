@@ -27249,6 +27249,47 @@
     "https://mathoverflow.net/questions/282468"
    ],
    "reason": "The MO question asks how to find (an algorithm for) a least-degree monic polynomial in K*A+K*B over Mat_n(F[x]). The formal statement substitutes a self-chosen reading. It says the residue ring mod det A is finite, membership can be tested there, and a minimal monic element of degree <= min(deg A, deg B) exists. Existence and the degree bound are trivial because A and B are themselves monic members. The reduction mod det(A) is a standard adjugate fact. It is a brute-force decidability reformulation of an open-ended question, not an answer to it."
+  },
+  "mo-131288": {
+   "date": "2026-11-28",
+   "pr": 38386,
+   "evidence": [
+    "https://mathoverflow.net/questions/131288"
+   ],
+   "reason": "The MO question is open-ended. It asks for some, preferably minimal, conditions on a continuous f under which diam f(B(x,2r)) <= M diam f(B(x,r)), and it has no answers. The statement picks its own sufficient condition, polynomial of degree <= d on lines (Chebyshev bound, plus 4 for quadratics), and one hinge non-example. That is a self-chosen partial answer, not a resolution of the question."
+  },
+  "mse-5124478": {
+   "date": "2026-11-28",
+   "pr": 38385,
+   "evidence": [
+    "https://math.stackexchange.com/questions/5124478"
+   ],
+   "reason": "The witness is one unary operation c with c(x)=c(y), which is pointed sets plus the empty algebra. It escapes 'equivalent to pointed sets' only because the formal varieties admit an empty algebra while the PointedSet comparison category does not. With the usual convention (constant symbol, or no empty algebras) this is just the variety of pointed sets. The disproof exploits that empty-case technicality and does not answer the question as asked, which is about genuinely new ℵ0-categorical varieties and a classification. The question is also open-ended and has no answers."
+  },
+  "wp-exponent-pair-conjecture": {
+   "date": "2026-11-28",
+   "pr": 38315,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Van_der_Corput%27s_method#Exponent_pairs"
+   ],
+   "reason": "This disproves the formalization, not the exponent pair conjecture (which implies Lindelöf). In the formal IsExponentPair the constant C, delta and R are fixed before s, N and T, and s ranges over all positive reals. The proof takes eps=1/2, sigma=2, T=1 and phases f = -((m+1)/m) x^(-m) with s=m+1 large, so |f| <= 2/N and the sum is about N/2, which beats C. In the source s is a fixed parameter of the function class, so this exploits a quantifier error in the transcription."
+  },
+  "oeis-a174655": {
+   "date": "2026-11-28",
+   "pr": 38271,
+   "evidence": [
+    "https://oeis.org/A174655",
+    "https://oeis.org/A049486"
+   ],
+   "reason": "The statement does not define A049486 (the maximum length of a non-crossing path on an n X n lattice). It hard-codes Harvey Dale's LinearRecurrence program for it, signature (2,0,-2,1). That recurrence is itself Barker's conjecture in A049486, with only van der Sanden's informal Euler-path argument behind it. Given that encoding, Barker's closed form and g.f. for the partial sums are pure algebra. The statement assumes the unproved parent formula and drops the combinatorial content."
+  },
+  "mo-315485": {
+   "date": "2026-11-28",
+   "pr": 38265,
+   "evidence": [
+    "https://mathoverflow.net/questions/315485"
+   ],
+   "reason": "The MO question is open-ended. It asks whether such partitions were studied, for an efficient algorithm, and when f(x,k) is empty or non-unique, and it has no answers. The statement is a self-chosen package: correctness of a divisor recursion, a count, an existence cutoff, unbounded counts along multiples, and the minimal sum 2^k-1. The divisor recursion was already given in the MO comments (Paseman 2018, Taylor 2021), and the efficiency question is not addressed."
   }
  },
  "known": {
@@ -51992,6 +52033,89 @@
     "https://github.com/blakestone-x/math/blob/main/A104722/README.md"
    ],
    "reason": "The statement (Mathar's recurrence from n>=4, with the n=3 exception noted) is faithful. However, blakestone-x/math has an A104722 package (Batch 16) that proves exactly this recurrence with the same cutoff, with a Lean formalization. It was already public when fetched locally at 15:10 UTC on Nov 28, before the site proof commit at 18:21 UTC. Its method is the same parity split a(2r+1)=2C(r+1), a(2r+2)=C(r+2)+C(r+1). The underlying g.f. is in the entry (Sellers 2008), so this is a routine holonomic consequence."
+  },
+  "mo-101522": {
+   "date": "2026-11-28",
+   "pr": 38395,
+   "evidence": [
+    "https://mathoverflow.net/questions/101522"
+   ],
+   "reason": "The statement asks whether some order of sequential row-wise maximisation always reaches the global optimum, and the proof refutes it with a 3x3 counterexample. The only MO answer (2012) already gives a counterexample: a 2x2 instance with c_j=1, f=1, U=1 on the diagonal and 2 off it, where either order gives 3 against an optimum of 4. That settles the question negatively, so the disproof is a formalization of a known answer."
+  },
+  "oeis-a285649": {
+   "date": "2026-11-28",
+   "pr": 38372,
+   "evidence": [
+    "https://oeis.org/A285649",
+    "https://cdn.jsdelivr.net/gh/blakestone-x/math@main/Von-Neumann-diagonals/README.md",
+    "https://github.com/lefttosolve2/open-math-agents/pull/15157"
+   ],
+   "reason": "The statement is faithful (2D Rule 73 on Z^2 with the background flipping, diagonal from corner to origin in base 2), and my simulation confirms all four Barker conjectures. But blakestone-x/math/Von-Neumann-diagonals (Lean plus a manuscript, committed 27 Nov 2026) already proves the Rule 73 diagonals A285647-A285650. jleguina withdrew the earlier statement PR #15157 for that reason, and this statement's own header says it follows that result."
+  },
+  "oeis-a285650": {
+   "date": "2026-11-28",
+   "pr": 38371,
+   "evidence": [
+    "https://oeis.org/A285650",
+    "https://cdn.jsdelivr.net/gh/blakestone-x/math@main/Von-Neumann-diagonals/README.md",
+    "https://github.com/lefttosolve2/open-math-agents/pull/15312"
+   ],
+   "reason": "The statement is faithful (2D Rule 73, diagonal from origin to corner, origin least significant), and my simulation confirms the g.f., closed forms and recurrence. But blakestone-x/math/Von-Neumann-diagonals (committed 27 Nov 2026) already proves the Rule 73 diagonals A285647-A285650. jleguina withdrew the earlier statement PR #15312 for that reason, and the statement header says it follows that result."
+  },
+  "oeis-a098275": {
+   "date": "2026-11-28",
+   "pr": 38373,
+   "evidence": [
+    "https://oeis.org/A098275",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A098275DividesSumSum.lean"
+   ],
+   "reason": "The statement is faithful: the entry's double sum, with (n+1) | a(n) (Chapoton's first conjecture; the fourth-root conjecture is left out and stated as such). thatnealpatel/proofs already has a Lean proof of exactly this, A098275DividesSumSum.lean, with the same definition and the termwise Vandermonde argument. It was listed in my crawl at 13:47 UTC on 28 Nov, before the site statement (14:26 UTC) and proof (18:32 UTC)."
+  },
+  "oeis-a086205": {
+   "date": "2026-11-28",
+   "pr": 38269,
+   "evidence": [
+    "https://oeis.org/A086205",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A086205Refutation.lean"
+   ],
+   "reason": "The statement takes the 0-based reading of Bala's conjecture, det(binomial(i^2+z,j))_{0<=i,j<=n} = a(n), and notes that the literal 1-based reading fails at n=1. thatnealpatel/proofs (A086205Refutation.lean, in my crawl at 13:47 UTC on 28 Nov) already proves the same 0-based identity for all n and complex z, by a Vandermonde shift, and refutes the 1-based one. The site statement (17:48 UTC) and proof (18:27 UTC) came later."
+  },
+  "oeis-a339659": {
+   "date": "2026-11-28",
+   "pr": 38023,
+   "evidence": [
+    "https://oeis.org/A339659",
+    "https://oeis.org/A095268",
+    "https://oeis.org/A304787"
+   ],
+   "reason": "This is a disproof of Wiseman's conjecture that the column sums are A304787: column 6 sums to 71 against A304787(5)=67. The column sums are exactly A095268 (degree sequences of n-vertex graphs with no isolated vertex), which has listed 1,0,1,2,7,20,71,240,... since 2004. So the mismatch was already on record, and Wiseman's 67 apparently came from the truncated data of the triangle. The proof is a finite witness check of a fact already in the OEIS."
+  },
+  "oeis-a174470": {
+   "date": "2026-11-28",
+   "pr": 38304,
+   "evidence": [
+    "https://oeis.org/A174470",
+    "https://github.com/the-omega-institute/trureturing/blob/master/D5/S1/Recurrence/Algebraic/HannaThueRothExponentialIntegrality.lean"
+   ],
+   "reason": "The statement is faithful: exp(Sum A014578(n)(3x)^n/n), using the 3-adic valuation formula for A014578, and I reproduced the data. trureturing already proves exactly this integrality, sorry-free, in D5/S1/Recurrence/Algebraic/HannaThueRothExponentialIntegrality.lean, which names A174470 and gives issue #23128 as Proved. It uses Dold congruences, with Euler's theorem away from 3. The file was in the trureturing file list snapshot of 28 Nov 15:15 UTC, before the site statement (15:22 UTC) and proof (18:28 UTC)."
+  },
+  "oeis-a165940": {
+   "date": "2026-11-28",
+   "pr": 38292,
+   "evidence": [
+    "https://oeis.org/A165940",
+    "https://oeis.org/A174491",
+    "https://github.com/the-omega-institute/trureturing/blob/master/D5/S1/Recurrence/Algebraic/HannaQuadraticExponentialDyadicDenominator.lean"
+   ],
+   "reason": "The statement is faithful: 2^(n^2+n) [x^n] exp(Sum x^k/(k 2^(k^2))), with integer values checked to n=39. trureturing's HannaQuadraticExponentialDyadicDenominator.lean (sorry-free, for the sister entry A174491, issue #23621 Proved) proves that [x^n] of this same exponential has denominator exactly 2^(n^2+v_2(n)). Since v_2(n) <= n, the A165940 integrality follows at once. The file was in the 28 Nov 15:15 UTC snapshot, before the site statement and proof."
+  },
+  "mo-431129": {
+   "date": "2026-11-28",
+   "pr": 38259,
+   "evidence": [
+    "https://mathoverflow.net/questions/431129"
+   ],
+   "reason": "The statement is faithful to McKay's final question, liminf_n c_{n,k} > 0 for fixed k (uniform c and N over coefficient vectors with max|a|=1). The only MO answer (2022) already proves it: approximate the power-sum moments by k-point configurations, then use that pi(y) has image with nonempty interior and equivalence of norms on a finite-dimensional space. The site proof formalizes this known answer."
   }
  },
  "reviewed": "2026-11-28"
