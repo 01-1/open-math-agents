@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_515645
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.NormNum.Ineq
 
 /-!
 Giovanni Rossi (https://arxiv.org/abs/2611.34537, Section 5) describes the weighted quotient of adjacent
@@ -31,8 +32,12 @@ current. This tests the proposed fixed electrical correction independently of
 whether another flow exists.
 
 The exact tests cover all 496 adjacent rank pairs for n ≤ 32, including
-15 pairs requiring an electrical correction. At the tie (n,k) = (3,2)
-the uncorrected proportional loads work in both directions. Floating-point
+15 pairs requiring a rational residual certificate. The other 481 pairs
+use exact baseline comparisons with μ = 1 and q = 0, including both
+directions at the tie (3,2). An independent Fraction-only check covers
+all 66 adjacent pairs through n = 12. Only (10,7) requires a correction
+there. Direct rational elimination gives μ = 28/25 and strictly positive
+current on all 252 quotient edges. Floating-point
 checks also cover all 561 pairs for n ≤ 34 and the near-tie pair (35,25).
 
 For the upward baseline, set d = n - k and D(t) = ∑_i (2^(t_i) - 2)
@@ -76,6 +81,34 @@ charge and the second uniformly from the remaining blocks. The two
 charge identities below justify the cancellation of positions.
 Exact linear-program certificates pass all upward pairs through n = 64.
 This restricted family fails downward at (46,33), (57,41) and (64,46).
+Exact dual witnesses supported on profiles with at most one block of
+size at least three certify 137 first-descending rank pairs through n = 240.
+
+There is also an asymptotic obstruction to uniform partner choice.
+Write d = n - k, and consider the fine profile with one block of size j,
+d-j doubles, and k-d+j singletons. The capacity of the coarse profile
+with one block of size j+2 bounds each of its size-2 and size-j charges
+by k/((k+1) choose(j+2,2)). This uses the two ordered splits of the
+exceptional block into sizes 2 and j. The fine profile therefore needs
+singleton charge at least
+L_j = (1 - (d-j+1) k/((k+1) choose(j+2,2))) / (k-d+j).
+In the coarse profile with exception j, the splits 2 into (1,1)
+and j into (1,j-1) already require load at least
+(k+1)/k times (2(d-j+1)L_j + j L_(j-1)).
+If d/k tends to ρ in (1/3,1) and j/k tends to x in (0,(3ρ-1)/2),
+this lower bound tends to (2ρ-x)/(1-ρ+x), which is greater than one.
+In particular this applies at descending rank pairs near the mode.
+At (n,k,j) = (5000,3608,189) the same rational bound is already
+381705465452161/378506241599200.
+
+Even before this asymptotic obstruction, potentials depending only on a
+block-size profile can miss the variation among its orderings. At n = 10
+and k = 7, write x for the potential on the double-double profile minus
+that on the single-triple profile. For proportional baseline correction,
+isolated doubles at the two ends force 13/12 - x/16 ≤ 1 by their five
+singleton-singleton merges and two mixed merges. A triple at an end forces
+23/28 + (465/784) x ≤ 1 by its six singleton-singleton merges and one
+mixed merge. These inequalities are incompatible.
 -/
 
 namespace OMA.R_mo_515645_R1
@@ -1579,3 +1612,58 @@ lemma symmetric_split_charge {A : Type*} [Fintype A] (rev : A ≃ A)
     _ = _ := by rw [sum_add_distrib, ← mul_sum, ← mul_sum, hr, add_mul]
 
 end OMA.R_mo_515645_R1.SpernerProfileCharges
+
+namespace OMA.R_mo_515645_R1.SpernerObstructions
+
+open Finset
+
+/-- A potential constant on each block-size profile cannot correct both
+extremal column orders at n = 10 and k = 7. -/
+lemma impossible_two_profile_column_bounds (x : ℚ)
+    (hB : 13 / 12 - x / 16 ≤ 1)
+    (hA : 23 / 28 + (465 / 784) * x ≤ 1) : False := by
+  have hB' : (52 / 3 : ℚ) - x ≤ 16 := calc
+    _ = (13 / 12 - x / 16) * 16 := by ring
+    _ ≤ (1 : ℚ) * 16 := mul_le_mul_of_nonneg_right hB (by decide)
+    _ = _ := one_mul _
+  have hB'' : (52 / 3 : ℚ) - 16 ≤ x := (sub_le_iff_le_add).2
+    (by simpa [add_comm] using (sub_le_iff_le_add).1 hB')
+  have hlo : (4 / 3 : ℚ) ≤ x := by norm_num at hB'' ⊢; exact hB''
+  have ha' : x * (465 / 784 : ℚ) ≤ 1 - 23 / 28 := (le_sub_iff_add_le).2
+    (by simpa [mul_comm, add_comm] using hA)
+  have hhi : x ≤ (28 / 93 : ℚ) := calc
+    _ ≤ (1 - 23 / 28) / (465 / 784) := (le_div_iff₀ (by norm_num)).2 ha'
+    _ = _ := by norm_num
+  exact (show ¬ ((4 / 3 : ℚ) ≤ 28 / 93) by norm_num) (hlo.trans hhi)
+
+open scoped Classical in
+lemma transport_cost_ge_one_sub_overlap {X : Type*} [Fintype X]
+    (m c : X → X → ℚ) (p q : X → ℚ)
+    (hm : ∀ x y, 0 ≤ m x y) (hc : ∀ x y, 0 ≤ c x y)
+    (ha : ∀ x y, x ≠ y → 1 ≤ c x y)
+    (hp : ∀ x, ∑ y, m x y = p x) (hq : ∀ y, ∑ x, m x y = q y)
+    (h : ∑ x, p x = 1) :
+    1 - ∑ x, min (p x) (q x) ≤ ∑ x, ∑ y, m x y * c x y := by
+  have hdiag (x : X) : m x x ≤ min (p x) (q x) := by
+    apply le_min
+    · rw [← hp]
+      exact single_le_sum (fun y _ => hm x y) (mem_univ x)
+    · rw [← hq]
+      exact single_le_sum (fun y _ => hm y x) (mem_univ x)
+  have hoff (x : X) : p x - m x x ≤ ∑ y, m x y * c x y := by
+    rw [← hp]
+    have hsingle : (∑ y : X, if y = x then m x x else 0) = m x x := by simp
+    rw [← hsingle, ← sum_sub_distrib]
+    apply sum_le_sum
+    intro y _
+    by_cases hy : y = x
+    · subst y
+      simpa using mul_nonneg (hm x x) (hc x x)
+    · have h' := mul_le_mul_of_nonneg_left (ha x y (Ne.symm hy)) (hm x y)
+      simpa [hy] using h'
+  calc
+    _ ≤ 1 - ∑ x, m x x := sub_le_sub_left (sum_le_sum fun x _ => hdiag x) _
+    _ = ∑ x, (p x - m x x) := by rw [sum_sub_distrib, h]
+    _ ≤ _ := sum_le_sum fun x _ => hoff x
+
+end OMA.R_mo_515645_R1.SpernerObstructions
