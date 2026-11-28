@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3
+import Mathlib.Combinatorics.Additive.AP.Three.Behrend
 
 /-!
 At a first crossing write x = n / r₃(n). Separate the quantitative
@@ -12,7 +13,11 @@ covering loss into x^η for any η > 0, preserving an exponent above 1/2.
 
 The finite translate-cover argument below is taken from Pixelstorm44,
 Erdos142.erdos_142.variants.lower.R1.H2.R3.H1.R2, commit 6a62abd9.
-The new Ramsey comparison is an open hypothesis.
+The Ramsey comparison is an open hypothesis. The lemmas after main prove
+it with constant one on a quasipolynomial range of lengths. They also
+construct a cover by splitting arbitrary color classes by binary digits.
+The final theorem restricts the remaining work to inputs for which both
+constructions exceed the budget.
 -/
 namespace OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1
 
@@ -303,5 +308,285 @@ theorem main : H1 → H2 → OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2
     have hs' : (A.card:ℝ) ≤ 1 := by exact_mod_cast hs
     simp only [pow_zero, div_one, Real.one_rpow, Nat.cast_one, mul_one]
     nlinarith [mul_pos hD hK]
+
+
+open Finset
+
+private theorem free_of_three {A : Finset ℕ} (h : ThreeAPFree (A : Set ℕ)) :
+    (A : Set ℕ).IsAPOfLengthFree 3 := by
+  apply OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1.free_of_noAP (by decide)
+  rintro ⟨a,d,hd,mem⟩
+  have h₀ : a ∈ A := by simpa using mem 0 (by decide)
+  have h₁ : a+d ∈ A := by simpa using mem 1 (by decide)
+  have h₂ := mem 2 (by decide)
+  have := h h₀ h₁ h₂ (by omega)
+  omega
+
+/-- An explicit palette. Each base-(2b-1) digit is split into a high bit and
+a remainder below b. The high bits and the squared norm of the remainders
+determine a translated progression-free sphere. -/
+theorem sphere_cover (k b n : ℕ) (hb : 2 ≤ b) (hn : n ≤ (2*b-1)^k) :
+    ∃ B : Fin (2^k * (k*(b-1)^2 + 1)) → Finset ℕ, Icc 1 n ⊆ univ.biUnion B ∧
+      ∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3 := by
+  classical
+  let R := 2*b-1
+  let Colors := (Fin k → Fin 2) × Fin (k*(b-1)^2+1)
+  let offset (u : Fin k → Fin 2) := 1 + Behrend.map R (fun i => (u i : ℕ)*b)
+  let shell (w : ℕ) := (Behrend.sphere k b w).image (Behrend.map R)
+  let cells (c : Colors) := (Icc 1 n).filter (fun x => ∃ y ∈ shell c.2, x = offset c.1 + y)
+  have covers x (hx : x ∈ Icc 1 n) : ∃ c, x ∈ cells c := by
+    obtain ⟨hx₁,hxn⟩ := mem_Icc.mp hx
+    let v : Fin (R^k) := ⟨x-1,by dsimp [R]; omega⟩
+    let digits := finFunctionFinEquiv.symm v
+    let u (i : Fin k) : Fin 2 := ⟨(digits i : ℕ)/b, by
+      apply (Nat.div_lt_iff_lt_mul (by omega : 0 < b)).2
+      have h := (digits i).isLt
+      change (digits i : ℕ) < 2*b-1 at h
+      omega⟩
+    let low (i : Fin k) : ℕ := digits i % b
+    have lowBox : low ∈ Behrend.box k b := Behrend.mem_box.2 (fun i => Nat.mod_lt _ (by omega))
+    let w := ∑ i, low i ^ 2
+    let c : Colors := (u, ⟨w, Nat.lt_succ_of_le (Behrend.sum_sq_le_of_mem_box lowBox)⟩)
+    refine ⟨c,mem_filter.mpr ⟨hx, Behrend.map R low, ?_, ?_⟩⟩
+    · exact mem_image.mpr ⟨low,mem_filter.mpr ⟨lowBox,rfl⟩,rfl⟩
+    · have repr : Behrend.map R (fun i => (digits i : ℕ)) = x-1 := by
+        change (∑ i, (digits i : ℕ)*R^(i:ℕ)) = v.val
+        rw [← finFunctionFinEquiv_apply, Equiv.apply_symm_apply]
+      have split : (fun i => (digits i : ℕ)) = (fun i => (u i : ℕ)*b) + low := by
+        funext i
+        exact (Nat.div_add_mod' _ _).symm
+      rw [split, map_add] at repr
+      change x = (1 + Behrend.map R (fun i => (u i : ℕ)*b)) + Behrend.map R low
+      omega
+  have proper (c : Colors) : ThreeAPFree ((cells c : Finset ℕ) : Set ℕ) := by
+    intro x hx y hy z hz eq
+    obtain ⟨x',hx',ex⟩ := (mem_filter.mp hx).2
+    obtain ⟨y',hy',ey⟩ := (mem_filter.mp hy).2
+    obtain ⟨z',hz',ez⟩ := (mem_filter.mp hz).2
+    have H : ThreeAPFree ((shell c.2 : Finset ℕ) : Set ℕ) := Behrend.threeAPFree_image_sphere
+    have := H hx' hy' hz' (by omega)
+    omega
+  let e := Fintype.equivFinOfCardEq (α := Colors)
+    (show Fintype.card Colors = 2^k * (k*(b-1)^2+1) by simp [Colors])
+  refine ⟨fun i => cells (e.symm i), ?_, fun i => ⟨filter_subset _ _,free_of_three (proper _)⟩⟩
+  intro x hx
+  obtain ⟨c,hc⟩ := covers x hx
+  exact mem_biUnion.mpr ⟨e c,mem_univ _,by simpa using hc⟩
+
+private theorem two_d_le_pow (d : ℕ) (hd : 0 < d) : 2*d ≤ 2^d := by
+  induction d with
+  | zero => omega
+  | succ d ih =>
+    by_cases h : d=0
+    · subst d; decide
+    have := ih (by omega)
+    rw [pow_succ]
+    omega
+
+/-- Uniform, unconditional part of H2. The real exponent 3/5 is strictly
+above 1/2, and the multiplicative constant here is one. -/
+theorem short_range {d q n : ℕ} (hd : 0 < d) (hq : 2^(3*d) ≤ q)
+    (hn : n ≤ 2^(2*d^2)) :
+    ∃ t : ℕ, (∃ B : Fin (t) → Finset ℕ, Icc 1 n ⊆ univ.biUnion B ∧
+      ∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) ∧ (t:ℝ)^(3/5:ℝ) ≤ q := by
+  let b := 2^d
+  have hb : 2 ≤ b := (two_d_le_pow d hd).trans' (by omega)
+  have hn' : n ≤ (2*b-1)^(2*d) := calc
+    n ≤ 2^(2*d^2) := hn
+    _ = b^(2*d) := by dsimp [b]; rw [← pow_mul]; ring_nf
+    _ ≤ _ := Nat.pow_le_pow_left (by omega) _
+  let t := 2^(2*d) * ((2*d)*(b-1)^2+1)
+  have hr : (2*d)*(b-1)^2+1 ≤ (2*d)*b^2 := by
+    have hlt : (b-1)^2 < b^2 := Nat.pow_lt_pow_left (by omega) (by decide)
+    have := Nat.mul_lt_mul_of_pos_left hlt (show 0 < 2*d by omega)
+    omega
+  have ht : t ≤ 2^(5*d) := calc
+    t ≤ 2^(2*d) * ((2*d)*b^2) := Nat.mul_le_mul_left _ hr
+    _ ≤ 2^(2*d) * (b*b^2) := by gcongr; exact two_d_le_pow d hd
+    _ = _ := by dsimp [b]; rw [← pow_mul, ← pow_add, ← pow_add]; congr 1; ring
+  refine ⟨t,sphere_cover _ _ _ hb hn',?_⟩
+  have ht' : (t:ℝ) ≤ (2:ℝ)^(5*d) := by exact_mod_cast ht
+  calc
+    (t:ℝ)^(3/5:ℝ) ≤ ((2:ℝ)^(5*d))^(3/5:ℝ) :=
+      Real.rpow_le_rpow (Nat.cast_nonneg _) ht' (by norm_num)
+    _ = (2:ℝ)^(3*d) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 2), ← Real.rpow_natCast]
+      push_cast; congr 1; ring
+    _ ≤ q := by exact_mod_cast hq
+
+
+/-- Splitting each original color class by successive binary digits gives a
+cover. Add the child costs when a progression meets both. Otherwise the
+children can share labels, so only the larger cost is needed. -/
+theorem residue_tree_cover (n q : ℕ) (f : ℕ → ℕ) (bound : ∀ x ∈ Icc 1 n, f x < q)
+    (depth : Fin q → ℕ) :
+  let bitPart (A : Finset ℕ) (j : ℕ) (bit : Bool) :=
+    A.filter (fun x => x.testBit j = bit)
+  let crosses (A : Finset ℕ) (j : ℕ) := decide (∃ x : A, ∃ y : A, ∃ z : A,
+    x.val+z.val = y.val+y.val ∧
+    ¬ (x.val.testBit j = y.val.testBit j ∧ z.val.testBit j = y.val.testBit j))
+  let treeCost : ℕ → ℕ → Finset ℕ → ℕ := Nat.rec (fun _ A => A.card)
+    (fun _ child j A =>
+      let l := child (j+1) (bitPart A j false)
+      let r := child (j+1) (bitPart A j true)
+      if crosses A j then l+r else max l r)
+  ∃ B : Fin ((∑ i : Fin q, treeCost (depth i) 0 ((Icc 1 n).filter (fun x => f x = i.val)))) → Finset ℕ, Icc 1 n ⊆ univ.biUnion B ∧
+      ∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3 := by
+  intro bitPart crosses treeCost
+  classical
+  let HasPalette (A : Finset ℕ) (t : ℕ) : Prop :=
+    ∃ f : ℕ → ℕ, (∀ x ∈ A, f x < t) ∧
+      ∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ A, x + z = y + y → f x = f y → f z = f y → x = y
+  have singletonPalette (A : Finset ℕ) : HasPalette A A.card := by
+    classical
+    let e := Fintype.equivFinOfCardEq (α := ↥A) (n := A.card) (by simp)
+    let f (x : ℕ) := if hx : x ∈ A then (e ⟨x,hx⟩).val else 0
+    refine ⟨f,fun x hx => by simp [f,hx],?_⟩
+    intro x hx y hy z _ _ h _
+    have he : e ⟨x,hx⟩ = e ⟨y,hy⟩ := Fin.ext (by simpa [f,hx,hy] using h)
+    exact congrArg Subtype.val (e.injective he)
+  have tree_palette (h j : ℕ) (A : Finset ℕ) : HasPalette A (treeCost h j A) := by
+    induction h generalizing A j with
+    | zero => exact singletonPalette A
+    | succ h ih =>
+      let L := bitPart A j false
+      let R := bitPart A j true
+      let l := treeCost h (j+1) L
+      let r := treeCost h (j+1) R
+      obtain ⟨fl,bl,pl⟩ := ih (j+1) L
+      obtain ⟨fr,br,pr⟩ := ih (j+1) R
+      let offset := if crosses A j then l else 0
+      let f (x : ℕ) := if x.testBit j then offset + fr x else fl x
+      have leftMem {x} (hx : x ∈ A) (e : x.testBit j = false) : x ∈ L := mem_filter.mpr ⟨hx,e⟩
+      have rightMem {x} (hx : x ∈ A) (e : x.testBit j = true) : x ∈ R := mem_filter.mpr ⟨hx,e⟩
+      have bound x (hx : x ∈ A) : f x < treeCost (h+1) j A := by
+        change f x < (if crosses A j then l+r else max l r)
+        cases e : x.testBit j with
+        | false =>
+          have b : fl x < l := bl _ (leftMem hx e)
+          simp only [f,e,Bool.false_eq_true,if_false]
+          cases crosses A j <;> simp <;> omega
+        | true =>
+          have b : fr x < r := br _ (rightMem hx e)
+          simp only [f,e,if_true,offset]
+          cases crosses A j <;> simp <;> omega
+      refine ⟨f,bound,?_⟩
+      intro x hx y hy z hz eq xy zy
+      have sameAtCut {u v : ℕ} (hu : u ∈ A) (hv : v ∈ A) (equal : f u = f v)
+          (cut : crosses A j = true) : u.testBit j = v.testBit j := by
+        cases eu : u.testBit j <;> cases ev : v.testBit j <;> try rfl
+        · have b : fl u < l := bl _ (leftMem hu eu)
+          simp [f,offset,eu,ev,cut] at equal
+          omega
+        · have b : fl v < l := bl _ (leftMem hv ev)
+          simp [f,offset,eu,ev,cut] at equal
+          omega
+      have sides : x.testBit j = y.testBit j ∧ z.testBit j = y.testBit j := by
+        by_contra different
+        have cut : crosses A j = true := decide_eq_true
+          ⟨⟨x,hx⟩,⟨y,hy⟩,⟨z,hz⟩,eq,different⟩
+        exact different ⟨sameAtCut hx hy xy cut,sameAtCut hz hy zy cut⟩
+      cases ey : y.testBit j with
+      | false =>
+        have ex := sides.1.trans ey
+        have ez := sides.2.trans ey
+        exact pl x (leftMem hx ex) y (leftMem hy ey) z (leftMem hz ez) eq
+          (by simpa [f,ex,ey] using xy) (by simpa [f,ez,ey] using zy)
+      | true =>
+        have ex := sides.1.trans ey
+        have ez := sides.2.trans ey
+        exact pr x (rightMem hx ex) y (rightMem hy ey) z (rightMem hz ez) eq
+          (by simpa [f,ex,ey] using xy) (by simpa [f,ez,ey] using zy)
+  let paletteCost (n q : ℕ) (f : ℕ → ℕ) (depth : Fin q → ℕ) :=
+    (∑ i : Fin q, treeCost (depth i) 0 ((Icc 1 n).filter (fun x => f x = i.val)))
+  let A (i : Fin q) := (Icc 1 n).filter (fun x => f x = i.val)
+  let size (i : Fin q) := treeCost (depth i) 0 (A i)
+  choose col valid proper using (fun i : Fin q => tree_palette (depth i) 0 (A i))
+  let C := (i : Fin q) × Fin (size i)
+  let e := Fintype.equivFinOfCardEq (α := C) (n := paletteCost n q f depth)
+    (by simp [C,size,A,paletteCost,Fintype.card_sigma])
+  let cell (c : C) := (A c.1).filter (fun x => col c.1 x = c.2.val)
+  refine ⟨fun i => cell (e.symm i),?_,?_⟩
+  · intro x hx
+    let i : Fin q := ⟨f x,bound x hx⟩
+    have hi : x ∈ A i := mem_filter.mpr ⟨hx,rfl⟩
+    let c : C := ⟨i,⟨col i x,valid i x hi⟩⟩
+    exact mem_biUnion.mpr ⟨e c,mem_univ _,by simpa [cell,c] using
+      (show x ∈ cell c from mem_filter.mpr ⟨hi,rfl⟩)⟩
+  · intro i
+    let c := e.symm i
+    refine ⟨fun x hx => (mem_filter.mp (mem_filter.mp hx).1).1,free_of_three ?_⟩
+    intro x hx y hy z hz eq
+    obtain ⟨hx',ex⟩ := mem_filter.mp (show x ∈ cell c from hx)
+    obtain ⟨hy',ey⟩ := mem_filter.mp (show y ∈ cell c from hy)
+    obtain ⟨hz',ez⟩ := mem_filter.mp (show z ∈ cell c from hz)
+    exact proper c.1 x hx' y hy' z hz' eq (ex.trans ey.symm) (ez.trans ey.symm)
+
+
+/-- The remaining coloring problem can be restricted to intervals outside
+the digit range and colorings for which every tested residue tree exceeds
+the stated budget. The supplied exponent may differ from 3/5. -/
+theorem ramsey_of_remaining
+    (hard : ∃ σ D : ℝ, 1/2 < σ ∧ 0 < D ∧ ∀ n q : ℕ, 2 ≤ n →
+      (∀ k b : ℕ, 2 ≤ b →
+        ((2^k * (k*(b-1)^2+1) : ℕ) : ℝ)^(3/5:ℝ) ≤ q → (2*b-1)^k < n) →
+      ∀ f : ℕ → ℕ, (∀ x ∈ Icc 1 n, f x < q) →
+      (¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < 4, a+i*d ∈ Icc 1 n ∧ f (a+i*d) = f a) →
+      (let bitPart (A : Finset ℕ) (j : ℕ) (bit : Bool) :=
+          A.filter (fun x => x.testBit j = bit)
+        let crosses (A : Finset ℕ) (j : ℕ) := decide (∃ x : A, ∃ y : A, ∃ z : A,
+          x.val+z.val = y.val+y.val ∧
+          ¬ (x.val.testBit j = y.val.testBit j ∧ z.val.testBit j = y.val.testBit j))
+        let treeCost : ℕ → ℕ → Finset ℕ → ℕ := Nat.rec (fun _ A => A.card)
+          (fun _ child j A =>
+            let l := child (j+1) (bitPart A j false)
+            let r := child (j+1) (bitPart A j true)
+            if crosses A j then l+r else max l r)
+        ∀ g : ℕ → ℕ, (∀ x ∈ Icc 1 n, g x < q) → ∀ depth : Fin q → ℕ,
+        (q:ℝ) < (((∑ i : Fin q, treeCost (depth i) 0 ((Icc 1 n).filter (fun x => g x = i.val))) : ℕ) : ℝ)^(3/5:ℝ)) →
+      ∃ t : ℕ, (∃ B : Fin (t) → Finset ℕ, Icc 1 n ⊆ univ.biUnion B ∧
+      ∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) ∧ (t:ℝ)^σ ≤ D*q) : H2 := by
+  classical
+  obtain ⟨σ,D,hσ,hD,hard⟩ := hard
+  refine ⟨min σ (3/5),max D 1,lt_min hσ (by norm_num),lt_max_of_lt_left hD,?_⟩
+  intro n q hn f bound proper
+  have finish (t : ℕ) (cov : ∃ B : Fin (t) → Finset ℕ, Icc 1 n ⊆ univ.biUnion B ∧
+      ∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) {s C : ℝ} (hs : min σ (3/5) ≤ s)
+      (hC : C ≤ max D 1) (price : (t:ℝ)^s ≤ C*q) :
+      ∃ t : ℕ, ∃ B : Fin t → Finset ℕ, Icc 1 n ⊆ univ.biUnion B ∧
+        (∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) ∧
+        (t:ℝ)^(min σ (3/5)) ≤ max D 1*q := by
+    obtain ⟨B,hB,good⟩ := cov
+    obtain ⟨i,_,_⟩ := mem_biUnion.mp (hB (mem_Icc.mpr ⟨le_rfl,by omega⟩ : 1 ∈ Icc 1 n))
+    have ht : (1:ℝ) ≤ t := by exact_mod_cast (show 1 ≤ t by have := i.isLt; omega)
+    exact ⟨t,B,hB,good,(Real.rpow_le_rpow_of_exponent_le ht hs).trans
+      (price.trans (mul_le_mul_of_nonneg_right hC (Nat.cast_nonneg q)))⟩
+  by_cases small : ∃ k b : ℕ, 2 ≤ b ∧
+      ((2^k * (k*(b-1)^2+1) : ℕ) : ℝ)^(3/5:ℝ) ≤ q ∧ n ≤ (2*b-1)^k
+  · obtain ⟨k,b,hb,hq,hn'⟩ := small
+    exact finish _ (sphere_cover k b n hb hn') (min_le_right ..) (le_max_right ..)
+      (by rw [one_mul]; exact hq)
+  let bitPart (A : Finset ℕ) (j : ℕ) (bit : Bool) :=
+    A.filter (fun x => x.testBit j = bit)
+  let crosses (A : Finset ℕ) (j : ℕ) := decide (∃ x : A, ∃ y : A, ∃ z : A,
+    x.val+z.val = y.val+y.val ∧
+    ¬ (x.val.testBit j = y.val.testBit j ∧ z.val.testBit j = y.val.testBit j))
+  let treeCost : ℕ → ℕ → Finset ℕ → ℕ := Nat.rec (fun _ A => A.card)
+    (fun _ child j A =>
+      let l := child (j+1) (bitPart A j false)
+      let r := child (j+1) (bitPart A j true)
+      if crosses A j then l+r else max l r)
+  
+  let cost (g : ℕ → ℕ) (depth : Fin q → ℕ) := (∑ i : Fin q, treeCost (depth i) 0 ((Icc 1 n).filter (fun x => g x = i.val)))
+  by_cases cheap : ∃ g : ℕ → ℕ, (∀ x ∈ Icc 1 n, g x < q) ∧
+      ∃ depth : Fin q → ℕ, (cost g depth : ℝ)^(3/5:ℝ) ≤ q
+  · obtain ⟨g,hg,depth,hd⟩ := cheap
+    exact finish (cost g depth) (residue_tree_cover n q g hg depth)
+      (min_le_right ..) (le_max_right ..) (by rw [one_mul]; exact hd)
+  have long k b (hb : 2 ≤ b) (hq : ((2^k * (k*(b-1)^2+1) : ℕ) : ℝ)^(3/5:ℝ) ≤ q) :
+      (2*b-1)^k < n := lt_of_not_ge (fun h => small ⟨k,b,hb,hq,h⟩)
+  obtain ⟨t,cov,ht⟩ := hard n q hn long f bound proper
+    (fun g hg depth => lt_of_not_ge fun h => cheap ⟨g,hg,depth,h⟩)
+  exact finish t cov (min_le_left ..) (le_max_left ..) ht
 
 end OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1
