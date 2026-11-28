@@ -1,7 +1,7 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H2_R2
 import Mathlib
 
--- your proof below (helpers in a namespace of your own)
+-- Uses the induction of Mapika’s merged H2 proof (PR #38082) and Mathlib’s finite Hölder inequality.
 
 namespace E142W
 
@@ -44,37 +44,31 @@ lemma cube_succ (s : ℕ) (G : ZMod p → ℝ) (t : ZMod p) (ht : t ≠ 0) :
 lemma pm (n : ℕ) {ι : Type*} [Fintype ι] (a : ι → ℝ) :
     (Fintype.card ι : ℝ) * (∑ i, a i) ^ (2 ^ n) ≤
       (Fintype.card ι : ℝ) ^ (2 ^ n) * ∑ i, a i ^ (2 ^ n) := by
-  induction n generalizing a with
+  cases n with
   | zero => simp
-  | succ n ih =>
-    have h1 : (∑ i, a i) ^ 2 ≤ (Fintype.card ι : ℝ) * ∑ i, a i ^ 2 := by
-      simpa using sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := a)
-    have h2 := ih (fun i => a i ^ 2)
-    have hc : (0:ℝ) ≤ Fintype.card ι := Nat.cast_nonneg _
-    have e : ∀ x : ℝ, x ^ (2 ^ (n + 1)) = (x ^ 2) ^ (2 ^ n) := fun x => by
-      rw [← pow_mul, pow_succ, mul_comm]
-    calc (Fintype.card ι : ℝ) * (∑ i, a i) ^ (2 ^ (n + 1))
-        = (Fintype.card ι : ℝ) * ((∑ i, a i) ^ 2) ^ (2 ^ n) := by rw [e]
-      _ ≤ (Fintype.card ι : ℝ) * ((Fintype.card ι : ℝ) * ∑ i, a i ^ 2) ^ (2 ^ n) := by
-          gcongr
-      _ = (Fintype.card ι : ℝ) ^ (2 ^ n) * ((Fintype.card ι : ℝ) * (∑ i, a i ^ 2) ^ (2 ^ n)) := by
-          rw [mul_pow]; ring
-      _ ≤ (Fintype.card ι : ℝ) ^ (2 ^ n) *
-            ((Fintype.card ι : ℝ) ^ (2 ^ n) * ∑ i, (a i ^ 2) ^ (2 ^ n)) := by gcongr
-      _ = (Fintype.card ι : ℝ) ^ (2 ^ (n + 1)) * ∑ i, a i ^ (2 ^ (n + 1)) := by
-          simp only [e]; rw [sq]; ring
+  | succ n =>
+    let m := 2 ^ (n + 1)
+    have hm : 1 ≤ m := Nat.one_le_two_pow
+    have he : Even m := Nat.even_pow.mpr ⟨by decide, by omega⟩
+    have h := Real.rpow_sum_le_const_mul_sum_rpow (s := Finset.univ) (f := a)
+      (show (1 : ℝ) ≤ m by exact_mod_cast hm)
+    rw [← Nat.cast_one, ← Nat.cast_sub hm, Finset.card_univ] at h
+    simp_rw [Real.rpow_natCast, he.pow_abs] at h
+    calc
+      _ ≤ (Fintype.card ι : ℝ) * ((Fintype.card ι : ℝ) ^ (m - 1) * ∑ i, a i ^ m) := by
+        rw [← he.pow_abs (∑ i, a i)]
+        exact mul_le_mul_of_nonneg_left
+          ((pow_le_pow_left₀ (abs_nonneg _) (Finset.abs_sum_le_sum_abs _ _) _).trans h) (by positivity)
+      _ = _ := by rw [← mul_assoc, ← pow_succ', Nat.sub_add_cancel hm]
 
 lemma cs_weight (g S : ZMod p → ℝ) (hg : ∀ x, |g x| ≤ 1) :
     (∑ x, g x * S x) ^ 2 ≤ (p : ℝ) * ∑ x, S x ^ 2 := by
   refine (Finset.sum_mul_sq_le_sq_mul_sq _ g S).trans ?_
-  have h1 : ∑ x, g x ^ 2 ≤ (p : ℝ) := by
-    calc ∑ x, g x ^ 2 ≤ ∑ _x : ZMod p, (1 : ℝ) := by
-          apply Finset.sum_le_sum
-          intro x _
-          have := hg x
-          nlinarith [abs_nonneg (g x), sq_abs (g x)]
-      _ = p := by simp [Finset.card_univ, ZMod.card]
-  exact mul_le_mul_of_nonneg_right h1 (Finset.sum_nonneg fun x _ => sq_nonneg _)
+  gcongr
+  calc
+    _ ≤ ∑ _ : ZMod p, (1 : ℝ) := Finset.sum_le_sum fun x _ =>
+      (sq_abs (g x)) ▸ pow_le_one₀ (abs_nonneg _) (hg x)
+    _ = _ := by simp [ZMod.card]
 
 lemma sq_expand (F : ZMod p → ℝ) : (∑ d, F d) ^ 2 = ∑ h, ∑ d, F d * F (d + h) := by
   rw [sq, Finset.sum_mul_sum]
@@ -113,20 +107,13 @@ lemma step_sq (s : ℕ) (c : Fin (s + 2) → ZMod p) (f : Fin (s + 2) → ZMod p
     (∑ x, ∑ d, ∏ i, f i (x + c i * d)) ^ 2 ≤ (p : ℝ) * ∑ h, ∑ y, ∑ d,
       ∏ i : Fin (s + 1), (f i.succ (y + (c i.succ - c 0) * d) *
         f i.succ (y + (c i.succ - c 0) * d + (c i.succ - c 0) * h)) := by
-  have e : ∑ x, ∑ d, ∏ i, f i (x + c i * d) =
-      ∑ y, f 0 y * ∑ d, ∏ i : Fin (s + 1), f i.succ (y + (c i.succ - c 0) * d) := by
-    calc ∑ x, ∑ d, ∏ i, f i (x + c i * d)
-        = ∑ x, ∑ d, f 0 (x + c 0 * d) * ∏ i : Fin (s + 1), f i.succ (x + c i.succ * d) :=
-          Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun d _ => Fin.prod_univ_succ _
-      _ = ∑ y, f 0 y * ∑ d, ∏ i : Fin (s + 1), f i.succ (y - c 0 * d + c i.succ * d) :=
-          shift_id _ _ _
-      _ = _ := by
-          refine Finset.sum_congr rfl fun y _ => ?_
-          congr 1
-          refine Finset.sum_congr rfl fun d _ => Finset.prod_congr rfl fun i _ => ?_
-          congr 1
-          ring
-  rw [e]
+  have factor (x d : ZMod p) : (∏ i, f i (x + c i * d)) =
+      f 0 (x + c 0 * d) * ∏ i : Fin (s + 1), f i.succ (x + c i.succ * d) := Fin.prod_univ_succ _
+  have move (y d : ZMod p) (i : Fin (s + 1)) : y - c 0 * d + c i.succ * d =
+      y + (c i.succ - c 0) * d := by ring
+  simp_rw [factor]
+  rw [shift_id]
+  simp_rw [move]
   refine (cs_weight _ _ h0).trans_eq ?_
   congr 1
   exact expand_prod (fun i => f i.succ) (fun i => c i.succ - c 0)

@@ -1,294 +1,188 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R2
 import Mathlib
 
-namespace E142W
+/-! Divergent reciprocal mass supplies arbitrarily large blocks covered by
+translates of a block slice. The block reduction is by @stochastic-parrot-ftw
+(PR #36944). The slice argument follows PR #41340 and the direct finite
+union bound follows PR #37622, building on @Salofe and @weizj99. -/
+
+namespace Erdos142BlockCover
 
 open Finset
 
-lemma cover_step (N : ℕ) (S U : Finset ℕ) (hS : S ⊆ Icc 1 N) (hU : U ⊆ Icc (N + 1) (2 * N))
-    (hN : 1 ≤ N) :
-    ∃ s : ℕ, ((U.filter (fun y => ∀ b ∈ S, y ≠ s + b)).card : ℝ) ≤
-      U.card * (1 - S.card / (2 * N)) := by
-  classical
-  have hN' : (0 : ℝ) < 2 * N := by positivity
-  have hmap : ∀ p ∈ U ×ˢ S, (fun p : ℕ × ℕ => p.1 - p.2) p ∈ range (2 * N) := by
-    intro p hp
-    simp only [mem_product] at hp
-    have a1 := mem_Icc.1 (hU hp.1)
-    have a2 := mem_Icc.1 (hS hp.2)
-    simp only [mem_range]
-    omega
-  have hne : (range (2 * N)).Nonempty := ⟨0, by simp; omega⟩
-  have hb : (range (2 * N)).card • (((U.card : ℝ) * S.card) / (2 * N)) ≤ ((U ×ˢ S).card : ℝ) := by
-    rw [card_range, card_product, nsmul_eq_mul]
-    push_cast
-    field_simp
-    exact le_refl _
-  obtain ⟨s, -, hs⟩ := exists_le_card_fiber_of_nsmul_le_card_of_maps_to hmap hne hb
-  · refine ⟨s, ?_⟩
-    have h1 : ((U ×ˢ S).filter (fun p : ℕ × ℕ => p.1 - p.2 = s)).card ≤
-        (U.filter (fun y => ¬ ∀ b ∈ S, y ≠ s + b)).card := by
-      apply card_le_card_of_injOn Prod.fst
-      · intro p hp
-        simp only [coe_filter, mem_product, Set.mem_ofPred_eq] at hp
-        simp only [coe_filter, Set.mem_ofPred_eq, not_forall, not_not]
-        obtain ⟨⟨hp1, hp2⟩, hp3⟩ := hp
-        have a1 := mem_Icc.1 (hU hp1)
-        have a2 := mem_Icc.1 (hS hp2)
-        exact ⟨hp1, p.2, hp2, by omega⟩
-      · intro p hp r hr h
-        simp only [coe_filter, mem_product, Set.mem_ofPred_eq] at hp hr
-        have a1 := mem_Icc.1 (hU hp.1.1)
-        have a2 := mem_Icc.1 (hS hp.1.2)
-        have a3 := mem_Icc.1 (hS hr.1.2)
-        have h' : p.1 = r.1 := h
-        exact Prod.ext h' (by omega)
-    have h2 := card_filter_add_card_filter_not (s := U)
-      (p := fun y => ∀ b ∈ S, y ≠ s + b)
-    have h1' : (((U ×ˢ S).filter (fun p : ℕ × ℕ => p.1 - p.2 = s)).card : ℝ) ≤
-        ((U.filter (fun y => ¬ ∀ b ∈ S, y ≠ s + b)).card : ℝ) := by exact_mod_cast h1
-    have h2' : ((U.filter (fun y => ∀ b ∈ S, y ≠ s + b)).card : ℝ) +
-        ((U.filter (fun y => ¬ ∀ b ∈ S, y ≠ s + b)).card : ℝ) = U.card := by exact_mod_cast h2
-    have h3 : (U.card : ℝ) * (1 - S.card / (2 * N)) = U.card - (U.card * S.card) / (2 * N) := by
-      ring
-    rw [h3]
+lemma shift_tuple_bound {N q s : ℕ} (hN : 0 < N) (hs : s ≤ N)
+    (h : 2 * (N : ℝ) * Real.log N < q * (s : ℝ)) : N * (2 * N - s) ^ q < (2 * N) ^ q := by
+  have hNr : 0 < (N : ℝ) := by exact_mod_cast hN
+  have hm : 0 < 2 * (N : ℝ) := by positivity
+  let p : ℝ := (s : ℝ) / (2 * N)
+  have hp : p ≤ 1 := (div_le_one hm).2 (by
+    have : (s : ℝ) ≤ N := by exact_mod_cast hs
+    linarith)
+  have hlog : Real.log N < q * p := by
+    dsimp [p]
+    rw [mul_div_assoc', lt_div_iff₀ hm]
     linarith
-
-lemma cover_iter (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Icc 1 N) (hN : 1 ≤ N) :
-    ∀ m : ℕ, ∃ sh : Fin m → ℕ,
-      (((Icc (N + 1) (2 * N)).filter (fun y => ∀ t, ∀ b ∈ S, y ≠ sh t + b)).card : ℝ) ≤
-        N * (1 - S.card / (2 * N)) ^ m
-  | 0 => by
-    refine ⟨Fin.elim0, ?_⟩
-    have : (Icc (N + 1) (2 * N)).card = N := by rw [Nat.card_Icc]; omega
-    simp [this]
-  | m + 1 => by
-    classical
-    obtain ⟨sh, hsh⟩ := cover_iter N S hS hN m
-    obtain ⟨s, hs⟩ := cover_step N S
-      ((Icc (N + 1) (2 * N)).filter (fun y => ∀ t, ∀ b ∈ S, y ≠ sh t + b)) hS
-      (filter_subset _ _) hN
-    refine ⟨Fin.cons s sh, ?_⟩
-    have heq : (Icc (N + 1) (2 * N)).filter
-        (fun y => ∀ t, ∀ b ∈ S, y ≠ (Fin.cons s sh : Fin (m + 1) → ℕ) t + b) =
-        ((Icc (N + 1) (2 * N)).filter (fun y => ∀ t, ∀ b ∈ S, y ≠ sh t + b)).filter
-          (fun y => ∀ b ∈ S, y ≠ s + b) := by
-      ext y
-      simp only [mem_filter, Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ]
-      tauto
-    have hc : (S.card : ℝ) ≤ N := by
-      have := card_le_card hS
-      rw [Nat.card_Icc] at this
-      exact_mod_cast (by omega : S.card ≤ N)
-    have hNpos : (0 : ℝ) < 2 * N := by positivity
-    have h1c : 0 ≤ 1 - (S.card : ℝ) / (2 * N) := by
-      rw [sub_nonneg, div_le_one hNpos]
-      linarith
-    rw [heq, pow_succ, ← mul_assoc]
-    exact hs.trans (mul_le_mul_of_nonneg_right hsh h1c)
-
-lemma cover (N q : ℕ) (S : Finset ℕ) (hS : S ⊆ Icc 1 N)
-    (h : 2 * (N : ℝ) * Real.log N < q * S.card) :
-    ∃ shifts : Fin q → ℕ, ∀ x ∈ Icc 1 N, ∃ t, ∃ b ∈ S, x + N = shifts t + b := by
-  classical
-  rcases Nat.eq_zero_or_pos N with hN | hN
-  · subst hN
-    have : S = ∅ := by
-      apply subset_empty.1
-      simpa using hS
-    subst this
-    simp at h
-  obtain ⟨sh, hsh⟩ := cover_iter N S hS hN q
-  refine ⟨sh, ?_⟩
-  set c : ℝ := S.card / (2 * N) with hc_def
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
-  have hc : (S.card : ℝ) ≤ N := by
-    have := card_le_card hS
-    rw [Nat.card_Icc] at this
-    exact_mod_cast (by omega : S.card ≤ N)
-  have h1c : 0 ≤ 1 - c := by
-    rw [hc_def, sub_nonneg, div_le_one (by positivity)]
-    linarith
-  have hlt : (N : ℝ) * (1 - c) ^ q < 1 := by
-    have e1 : (1 - c) ^ q ≤ Real.exp (-c) ^ q := by
-      apply pow_le_pow_left₀ h1c
-      have := Real.add_one_le_exp (-c)
-      linarith
-    have e2 : Real.exp (-c) ^ q = Real.exp (-(c * q)) := by
-      rw [← Real.exp_nat_mul]
-      ring_nf
-    have e3 : Real.log N < c * q := by
-      rw [hc_def, div_mul_eq_mul_div, lt_div_iff₀ (by positivity)]
-      linarith
-    calc (N : ℝ) * (1 - c) ^ q ≤ N * Real.exp (-(c * q)) := by
-          rw [← e2]; exact mul_le_mul_of_nonneg_left e1 hNpos.le
-      _ = Real.exp (Real.log N - c * q) := by
-          rw [Real.exp_sub, Real.exp_log hNpos, Real.exp_neg, div_eq_mul_inv]
-      _ < Real.exp 0 := Real.exp_lt_exp.2 (by linarith)
+  have hpow : (1 - p) ^ q ≤ Real.exp (-(q * p)) := by
+    rw [show -(q * p) = q * (-p) by ring, Real.exp_nat_mul]
+    exact pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (-p)]) q
+  have hsmall : (N : ℝ) * (1 - p) ^ q < 1 := by
+    calc
+      _ ≤ (N : ℝ) * Real.exp (-(q * p)) := mul_le_mul_of_nonneg_left hpow hNr.le
+      _ = Real.exp (Real.log N - q * p) := by rw [sub_eq_add_neg, Real.exp_add, Real.exp_log hNr]
+      _ < Real.exp 0 := Real.exp_lt_exp.mpr (sub_neg.mpr hlog)
       _ = 1 := Real.exp_zero
-  have hempty : (Icc (N + 1) (2 * N)).filter (fun y => ∀ t, ∀ b ∈ S, y ≠ sh t + b) = ∅ := by
-    apply card_eq_zero.1
-    have := hsh.trans_lt hlt
-    exact_mod_cast (show ((Icc (N + 1) (2 * N)).filter
-      (fun y => ∀ t, ∀ b ∈ S, y ≠ sh t + b)).card < 1 by exact_mod_cast this) |> Nat.lt_one_iff.1
-  intro x hx
-  by_contra hcon
-  push Not at hcon
-  have hmem : x + N ∈ (Icc (N + 1) (2 * N)).filter (fun y => ∀ t, ∀ b ∈ S, y ≠ sh t + b) := by
-    have := mem_Icc.1 hx
-    rw [mem_filter, mem_Icc]
-    exact ⟨⟨by omega, by omega⟩, hcon⟩
-  rw [hempty] at hmem
-  simp at hmem
+  have hratio : ((2 * N - s : ℕ) : ℝ) / (2 * N) = 1 - p := by
+    rw [Nat.cast_sub (by omega), Nat.cast_mul, Nat.cast_ofNat, sub_div, div_self hm.ne']
+  have hfrac : (N : ℝ) * ((2 * N - s : ℕ) : ℝ) ^ q / (2 * N) ^ q < 1 := by
+    rwa [mul_div_assoc, ← div_pow, hratio]
+  have hreal := (div_lt_iff₀ (pow_pos hm q)).mp hfrac
+  rw [one_mul] at hreal
+  exact_mod_cast hreal
+
+lemma finite_cover : ∀ (N q : ℕ) (S : Finset ℕ), 0 < N → 0 < q → S ⊆ Icc 1 N →
+    2 * (N : ℝ) * Real.log N < q * (S.card : ℝ) →
+    ∃ shifts : Fin q → ℕ, ∀ x ∈ Icc 1 N, ∃ t : Fin q, ∃ b ∈ S, x + N = shifts t + b := by
+  intro N q S hN _ hS h
+  have hsN : S.card ≤ N := by simpa using card_le_card hS
+  let good (x : ℕ) := (univ : Finset (Fin (2 * N))).filter
+    (fun (r : Fin (2 * N)) => ∃ b ∈ S, x + N = r.val + b)
+  have goodCard (x : ℕ) (hx : x ∈ Icc 1 N) : S.card ≤ (good x).card := by
+    have hx' := mem_Icc.mp hx
+    let encode (b : S) : Fin (2 * N) :=
+      ⟨x + N - b.val, by have := mem_Icc.mp (hS b.prop); omega⟩
+    have hinj : Function.Injective encode := by
+      intro b b' heq
+      apply Subtype.ext
+      have := mem_Icc.mp (hS b.prop)
+      have := mem_Icc.mp (hS b'.prop)
+      have he := congrArg Fin.val heq
+      change x + N - b.val = x + N - b'.val at he
+      omega
+    have hsub : S.attach.image encode ⊆ good x := by
+      rintro r hr
+      obtain ⟨b, _, rfl⟩ := mem_image.mp hr
+      apply mem_filter.mpr
+      refine ⟨mem_univ _, b.val, b.prop, ?_⟩
+      have := mem_Icc.mp (hS b.prop)
+      change x + N = x + N - b.val + b.val
+      omega
+    rw [← card_attach, ← card_image_of_injective _ hinj]
+    exact card_le_card hsub
+  let bad x : Finset (Fin q → Fin (2 * N)) := Fintype.piFinset (fun _ => (good x)ᶜ)
+  have hbad : ((Icc 1 N).biUnion bad).card < Fintype.card (Fin q → Fin (2 * N)) := by
+    calc
+      _ ≤ ∑ x ∈ Icc 1 N, (bad x).card := card_biUnion_le
+      _ ≤ ∑ _x ∈ Icc 1 N, (2 * N - S.card) ^ q := by
+        apply sum_le_sum
+        intro x hx
+        dsimp [bad]
+        rw [Fintype.card_piFinset_const, card_compl, Fintype.card_fin]
+        exact Nat.pow_le_pow_left (Nat.sub_le_sub_left (goodCard x hx) _) q
+      _ = N * (2 * N - S.card) ^ q := by simp
+      _ < _ := by simpa using shift_tuple_bound hN hsN h
+  rw [← card_univ] at hbad
+  obtain ⟨f, _, hf⟩ := exists_mem_notMem_of_card_lt_card hbad
+  refine ⟨fun t => f t, fun x hx => ?_⟩
+  have hmiss : f ∉ bad x := fun hmem => hf (mem_biUnion.mpr ⟨x, hx, hmem⟩)
+  rw [Fintype.mem_piFinset] at hmiss
+  push Not at hmiss
+  obtain ⟨t, ht⟩ := hmiss
+  have hgood : f t ∈ good x := by simpa [mem_compl] using ht
+  obtain ⟨b, hb, heq⟩ := (mem_filter.mp hgood).2
+  exact ⟨t, b, hb, heq⟩
+
+open Filter Real
 
 noncomputable def slice (A : Set ℕ) (j : ℕ) : Finset ℕ := by
   classical
   exact (Icc 1 (4 ^ j)).filter (fun b => 4 * 4 ^ j + b ∈ A)
 
-lemma mem_slice (A : Set ℕ) (j b : ℕ) :
-    b ∈ slice A j ↔ b ∈ Icc 1 (4 ^ j) ∧ 4 * 4 ^ j + b ∈ A := by
-  unfold slice
-  simp only [mem_filter]
+lemma slice_mem {A : Set ℕ} {j b : ℕ} : b ∈ slice A j ↔ b ∈ Icc 1 (4 ^ j) ∧ 4 * 4 ^ j + b ∈ A := by
+  simp only [slice, mem_filter]
 
-lemma slice_subset (A : Set ℕ) (j : ℕ) : slice A j ⊆ Icc 1 (4 ^ j) := by
-  intro b hb
-  exact ((mem_slice A j b).1 hb).1
-
-lemma sum_biUnion_le' {ι : Type*} [DecidableEq ι] (s : Finset ι) (t : ι → Finset ℕ)
-    (f : ℕ → ℝ) (hf : ∀ n, 0 ≤ f n) :
-    ∑ x ∈ s.biUnion t, f x ≤ ∑ i ∈ s, ∑ x ∈ t i, f x := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [biUnion_insert, sum_insert ha]
-    have h := sum_union_inter (s₁ := t a) (s₂ := s.biUnion t) (f := f)
-    have h0 : 0 ≤ ∑ x ∈ t a ∩ s.biUnion t, f x := sum_nonneg (fun n _ => hf n)
-    linarith
-
-lemma slice_sum (A : Set ℕ) (j : ℕ) :
-    ∑ n ∈ (slice A j).image (fun b : ℕ => (4 * 4 ^ j + b : ℕ)), ((n : ℕ) : ℝ)⁻¹ ≤
-      ((slice A j).card : ℝ) / 4 ^ j := by
-  have hinj : ∀ a ∈ slice A j, ∀ b ∈ slice A j, 4 * 4 ^ j + a = 4 * 4 ^ j + b → a = b :=
-    fun a _ b _ h => Nat.add_left_cancel h
-  rw [sum_image hinj]
-  have hle : ∀ b ∈ slice A j, ((4 * 4 ^ j + b : ℕ) : ℝ)⁻¹ ≤ ((4 : ℝ) ^ j)⁻¹ := by
-    intro b _
-    apply inv_anti₀ (by positivity)
-    have h1 : (4 ^ j : ℕ) ≤ 4 * 4 ^ j + b := by omega
-    exact_mod_cast h1
-  calc ∑ b ∈ slice A j, ((4 * 4 ^ j + b : ℕ) : ℝ)⁻¹
-      ≤ ∑ b ∈ slice A j, ((4 : ℝ) ^ j)⁻¹ := sum_le_sum hle
-    _ = ((slice A j).card : ℝ) / 4 ^ j := by
-        rw [sum_const, nsmul_eq_mul, div_eq_mul_inv]
-
-lemma block_mass (A : Set ℕ) (hA : ∀ x ∈ A, ∃ j : ℕ, 4 * 4 ^ j < x ∧ x ≤ 5 * 4 ^ j)
-    (u : Finset ℕ) :
-    ∑ n ∈ u, A.indicator (fun n : ℕ ↦ (n : ℝ)⁻¹) n ≤
-      ∑ j ∈ range (u.sup id + 1), ((slice A j).card : ℝ) / 4 ^ j := by
+set_option maxHeartbeats 600000 in
+lemma reciprocals_of_slices (A : Set ℕ)
+    (hA : ∀ x ∈ A, ∃ j : ℕ, 4 * 4 ^ j < x ∧ x ≤ 5 * 4 ^ j)
+    (hs : Summable (fun j : ℕ => ((slice A j).card : ℝ) / 4 ^ j)) :
+    Summable (A.indicator (fun n : ℕ => (n : ℝ)⁻¹)) := by
   classical
-  have e1 : ∑ n ∈ u, A.indicator (fun n : ℕ ↦ (n : ℝ)⁻¹) n =
-      ∑ n ∈ u.filter (· ∈ A), ((n : ℕ) : ℝ)⁻¹ := by
-    rw [sum_filter]
-    apply sum_congr rfl
-    intro n _
-    simp only [Set.indicator_apply]
-  rw [e1]
-  have hsub : u.filter (· ∈ A) ⊆ (range (u.sup id + 1)).biUnion
-      (fun j => (slice A j).image (fun b : ℕ => (4 * 4 ^ j + b : ℕ))) := by
-    intro x hx
-    rw [mem_filter] at hx
-    obtain ⟨j, hj1, hj2⟩ := hA x hx.2
-    have hxle : x ≤ u.sup id := le_sup (f := id) hx.1
-    have hj : j < 4 ^ j := Nat.lt_pow_self (by norm_num)
-    rw [mem_biUnion]
-    refine ⟨j, by rw [mem_range]; omega, ?_⟩
-    rw [mem_image]
-    refine ⟨x - 4 * 4 ^ j, ?_, by omega⟩
-    rw [mem_slice, mem_Icc]
-    refine ⟨⟨by omega, by omega⟩, ?_⟩
-    have : 4 * 4 ^ j + (x - 4 * 4 ^ j) = x := by omega
-    rw [this]
-    exact hx.2
-  calc ∑ n ∈ u.filter (· ∈ A), ((n : ℕ) : ℝ)⁻¹
-      ≤ ∑ n ∈ (range (u.sup id + 1)).biUnion
-          (fun j => (slice A j).image (fun b : ℕ => (4 * 4 ^ j + b : ℕ))), ((n : ℕ) : ℝ)⁻¹ :=
-        sum_le_sum_of_subset_of_nonneg hsub (fun n _ _ => inv_nonneg.2 (Nat.cast_nonneg n))
-    _ ≤ ∑ j ∈ range (u.sup id + 1),
-          ∑ n ∈ (slice A j).image (fun b : ℕ => (4 * 4 ^ j + b : ℕ)), ((n : ℕ) : ℝ)⁻¹ :=
-        sum_biUnion_le' _ _ _ (fun n => inv_nonneg.2 (Nat.cast_nonneg n))
-    _ ≤ ∑ j ∈ range (u.sup id + 1), ((slice A j).card : ℝ) / 4 ^ j :=
-        sum_le_sum (fun j _ => slice_sum A j)
+  choose j hjmin hjmax using fun x : A => hA x x.property
+  let encode (x : A) : Σ i : ℕ, ↥(slice A i) :=
+    ⟨j x, ⟨x.val - 4 * 4 ^ j x, slice_mem.mpr ⟨mem_Icc.mpr ⟨by have := hjmin x; omega,
+      by have := hjmax x; omega⟩, by
+        rw [Nat.add_sub_of_le (show 4 * 4 ^ j x ≤ x.val by have := hjmin x; omega)]
+        exact x.property⟩⟩⟩
+  have decode (x : A) : 4 * 4 ^ (encode x).1 + (encode x).2.val = x.val := by
+    dsimp [encode]
+    have := hjmin x
+    omega
+  have hinj : Function.Injective encode := by
+    intro x y he
+    apply Subtype.ext
+    rw [← decode x, he, decode y]
+  let mass : (Σ i : ℕ, ↥(slice A i)) → ℝ := fun ij => ((4 : ℝ) ^ ij.1)⁻¹
+  have hmass : Summable mass := by
+    refine (summable_sigma_of_nonneg (fun ij => by dsimp [mass]; positivity)).2 ⟨fun _ => (hasSum_fintype _).summable, ?_⟩
+    simpa only [mass, tsum_fintype, sum_const, card_univ, Fintype.card_coe, nsmul_eq_mul, div_eq_mul_inv] using hs
+  apply summable_subtype_iff_indicator.mp
+  refine Summable.of_nonneg_of_le (f := mass ∘ encode) (g := fun x : A => (x.val : ℝ)⁻¹)
+    (fun x => inv_nonneg.mpr (Nat.cast_nonneg _)) (fun x => ?_) (hmass.comp_injective hinj)
+  change (x.val : ℝ)⁻¹ ≤ ((4 : ℝ) ^ j x)⁻¹
+  apply inv_anti₀ (by positivity)
+  exact_mod_cast (show 4 ^ j x ≤ x.val by have := hjmin x; omega)
 
-lemma log_four_gt_one : 1 < Real.log 4 := by
-  rw [Real.lt_log_iff_exp_lt (by norm_num)]
-  have := Real.exp_one_lt_d9
-  linarith
+/-! The block reduction and its palette size come from stochastic-parrot-ftw’s
+PR 36944. This proof groups reciprocal mass by an injection into the block slices. -/
 
-lemma main_aux (A : Set ℕ) (hA : ∀ x ∈ A, ∃ j : ℕ, 4 * 4 ^ j < x ∧ x ≤ 5 * 4 ^ j)
-    (hdiv : ¬ Summable (A.indicator (fun n : ℕ ↦ (n : ℝ)⁻¹))) (J : ℕ) :
-    ∃ j : ℕ, J ≤ j ∧
-      ∃ shifts : Fin ((⌈Real.log ((4 ^ j : ℕ) : ℝ)⌉₊ + 1) ^ 4) → ℕ,
-        ∀ x ∈ Finset.Icc 1 (4 ^ j),
-          ∃ t : Fin ((⌈Real.log ((4 ^ j : ℕ) : ℝ)⌉₊ + 1) ^ 4),
-            ∃ b ∈ Finset.Icc 1 (4 ^ j), 4 * 4 ^ j + b ∈ A ∧ x + 4 ^ j = shifts t + b := by
-  by_contra hcon
-  have hbound : ∀ j, J ≤ j →
-      (((⌈Real.log ((4 ^ j : ℕ) : ℝ)⌉₊ + 1) ^ 4 : ℕ) : ℝ) * ((slice A j).card : ℝ) ≤
-        2 * ((4 ^ j : ℕ) : ℝ) * Real.log ((4 ^ j : ℕ) : ℝ) := by
-    intro j hj
-    by_contra hlt
-    push Not at hlt
-    apply hcon
-    obtain ⟨sh, hsh⟩ := cover (4 ^ j) ((⌈Real.log ((4 ^ j : ℕ) : ℝ)⌉₊ + 1) ^ 4) (slice A j)
-      (slice_subset A j) hlt
+end Erdos142BlockCover
+
+open Erdos142BlockCover Finset Filter Real in
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R2.H1 := by
+  intro A hA hdiv J
+  classical
+  let palette (j : ℕ) := (⌈log ((4 ^ j : ℕ) : ℝ)⌉₊ + 1) ^ 4
+  by_contra hfail
+  have sparse (j : ℕ) (hj : J ≤ j) :
+      (palette j : ℝ) * (slice A j).card ≤ 2 * ((4 ^ j : ℕ) : ℝ) * log ((4 ^ j : ℕ) : ℝ) := by
+    by_contra! rich
+    apply hfail
+    obtain ⟨sh, hsh⟩ := finite_cover (4 ^ j) (palette j) (slice A j) (by positivity) (by dsimp [palette]; positivity)
+      (fun b hb => (slice_mem.mp hb).1) rich
     refine ⟨j, hj, sh, fun x hx => ?_⟩
-    obtain ⟨t, b, hb, he⟩ := hsh x hx
-    exact ⟨t, b, ((mem_slice A j b).1 hb).1, ((mem_slice A j b).1 hb).2, he⟩
-  have ha_nonneg : ∀ j, 0 ≤ ((slice A j).card : ℝ) / 4 ^ j := fun j => by positivity
-  have hev : ∀ j, max J 1 ≤ j → ((slice A j).card : ℝ) / 4 ^ j ≤ 2 * (1 / (j : ℝ) ^ 3) := by
-    intro j hj
-    have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast (le_of_max_le_right hj)
-    have hL : Real.log ((4 ^ j : ℕ) : ℝ) = j * Real.log 4 := by
-      push_cast
-      rw [Real.log_pow]
-    have hl4 := log_four_gt_one
-    have hb := hbound j (le_of_max_le_left hj)
-    set L := Real.log ((4 ^ j : ℕ) : ℝ) with hL_def
-    have hLj : (j : ℝ) ≤ L := by rw [hL]; nlinarith
-    have hLpos : 0 < L := by linarith
-    have hq : L ^ 4 ≤ (((⌈L⌉₊ + 1) ^ 4 : ℕ) : ℝ) := by
-      push_cast
-      apply pow_le_pow_left₀ hLpos.le
-      have := Nat.le_ceil L
-      linarith
-    have hS0 : (0 : ℝ) ≤ (slice A j).card := by positivity
-    have key : ((slice A j).card : ℝ) * L ^ 3 ≤ 2 * ((4 ^ j : ℕ) : ℝ) := by
-      have h1 : L * (((slice A j).card : ℝ) * L ^ 3) ≤ L * (2 * ((4 ^ j : ℕ) : ℝ)) := by
-        have := mul_le_mul_of_nonneg_right hq hS0
-        nlinarith
-      exact le_of_mul_le_mul_left h1 hLpos
-    have key2 : ((slice A j).card : ℝ) * (j : ℝ) ^ 3 ≤ 2 * (4 : ℝ) ^ j := by
-      have := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hLj 3) hS0
-      push_cast at key
-      linarith
-    rw [show 2 * (1 / (j : ℝ) ^ 3) = 2 / (j : ℝ) ^ 3 by ring,
-      div_le_div_iff₀ (by positivity) (by positivity)]
-    exact key2
-  have hsum : Summable (fun j => ((slice A j).card : ℝ) / 4 ^ j) := by
-    apply Summable.of_norm_bounded_eventually_nat
-      ((Real.summable_one_div_nat_pow.mpr (by norm_num : 1 < 3)).mul_left 2)
-    rw [Filter.eventually_atTop]
-    exact ⟨max J 1, fun j hj => by rw [Real.norm_of_nonneg (ha_nonneg j)]; exact hev j hj⟩
-  apply hdiv
-  apply summable_of_sum_le (c := ∑' j, ((slice A j).card : ℝ) / 4 ^ j)
-  · intro n
-    apply Set.indicator_nonneg
-    intro n _
-    positivity
-  · intro u
-    exact (block_mass A hA u).trans (hsum.sum_le_tsum _ (fun j _ => ha_nonneg j))
-
-end E142W
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R2.H1 :=
-  fun A hA hdiv J => E142W.main_aux A hA hdiv J
+    obtain ⟨t, b, hb, eq⟩ := hsh x hx
+    obtain ⟨hb₁, hb₂⟩ := slice_mem.mp hb
+    exact ⟨t, b, hb₁, hb₂, eq⟩
+  apply hdiv (reciprocals_of_slices A hA ?_)
+  refine Summable.of_norm_bounded_eventually_nat
+    ((Real.summable_nat_pow_inv.mpr (by decide : 1 < (2 : ℕ))).mul_left 2) ?_
+  filter_upwards [eventually_ge_atTop (max J 1)] with j hj
+  let L := log ((4 ^ j : ℕ) : ℝ)
+  have hj₁ : (1 : ℝ) ≤ j := by exact_mod_cast (le_of_max_le_right hj)
+  have log_four : 1 ≤ log 4 :=
+    ((lt_log_iff_exp_lt (by norm_num)).mpr (exp_one_lt_d9.trans (by norm_num))).le
+  have hLj : (j : ℝ) ≤ L := by
+    dsimp [L]
+    rw [Nat.cast_pow, Nat.cast_ofNat, log_pow]
+    exact le_mul_of_one_le_right (by positivity) log_four
+  have hL₁ : (1 : ℝ) ≤ L := hj₁.trans hLj
+  have hLpos : (0 : ℝ) < L := lt_of_lt_of_le zero_lt_one hL₁
+  have hq : L ^ 4 ≤ (palette j : ℝ) := by
+    change L ^ 4 ≤ (((⌈L⌉₊ + 1) ^ 4 : ℕ) : ℝ)
+    push_cast
+    exact pow_le_pow_left₀ hLpos.le ((Nat.le_ceil L).trans (by linarith)) _
+  have hq' : (j : ℝ) ^ 2 * L ≤ (palette j : ℝ) := by
+    calc
+      _ ≤ L ^ 2 * L := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hLj _) hLpos.le
+      _ = L ^ 3 := by ring
+      _ ≤ L ^ 4 := by rw [pow_succ]; exact le_mul_of_one_le_right (by positivity) hL₁
+      _ ≤ _ := hq
+  have hsparse := (mul_le_mul_of_nonneg_right hq' (show (0 : ℝ) ≤ (slice A j).card by positivity)).trans
+    (sparse j (le_of_max_le_left hj))
+  have hd : ((slice A j).card : ℝ) * (j : ℝ) ^ 2 ≤ 2 * (4 : ℝ) ^ j := by
+    apply le_of_mul_le_mul_left _ hLpos
+    dsimp [L] at hsparse ⊢
+    push_cast at hsparse ⊢
+    nlinarith only [hsparse]
+  rw [Real.norm_of_nonneg (by positivity), ← div_eq_mul_inv,
+    div_le_div_iff₀ (by positivity) (by positivity)]
+  exact hd

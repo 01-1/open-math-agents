@@ -1,6 +1,9 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R2
 import Mathlib
 
+/-! A shorter version of Mapika’s Fourier step in PR 37819. The Parseval
+calculation uses the Fourier inversion theorem from Mathlib. -/
+
 namespace E142W
 open Finset
 
@@ -17,33 +20,24 @@ lemma sq_norm_eq (z : ℂ) : ((‖z‖ ^ 2 : ℝ) : ℂ) = z * (starRingEnd ℂ)
 lemma parseval (u : ZMod p → ℝ) :
     ∑ ξ : ZMod p, ‖∑ t : ZMod p, (u t : ℂ) * ZMod.stdAddChar (t * ξ)‖ ^ 2 =
       (p : ℝ) * ∑ t : ZMod p, (u t) ^ 2 := by
-  classical
+  let F (t : ZMod p) : ℂ := u t
+  have hconj (ξ : ZMod p) :
+      (starRingEnd ℂ) (∑ t : ZMod p, (u t : ℂ) * ZMod.stdAddChar (t * ξ)) =
+        ZMod.dft F ξ := by
+    simp only [ZMod.dft_apply, F, map_sum, map_mul, Complex.conj_ofReal,
+      ← AddChar.map_neg_eq_conj, smul_eq_mul, mul_comm]
   apply Complex.ofReal_injective
   rw [Complex.ofReal_sum]
-  simp_rw [sq_norm_eq]
+  simp_rw [sq_norm_eq, hconj, Finset.sum_mul]
   push_cast
-  simp_rw [map_sum, map_mul, Complex.conj_ofReal, ← AddChar.map_neg_eq_conj,
-    Finset.sum_mul_sum]
-  have key : ∀ x i j : ZMod p, (u i : ℂ) * ZMod.stdAddChar (i * x) *
-      ((u j : ℂ) * ZMod.stdAddChar (-(j * x))) =
-      (u i : ℂ) * (u j : ℂ) * ZMod.stdAddChar (x * (i - j)) := by
-    intro x i j
-    rw [mul_mul_mul_comm, ← AddChar.map_add_eq_mul]
-    congr 2
-    ring
-  simp_rw [key]
-  rw [Finset.sum_comm]
-  refine (Finset.sum_congr rfl fun i _ => (Finset.sum_comm)).trans ?_
-  have h2 : ∀ i y : ZMod p, ∑ x : ZMod p, (u i : ℂ) * (u y : ℂ) * ZMod.stdAddChar (x * (i - y))
-      = if i = y then (u i : ℂ) * (u y : ℂ) * p else 0 := by
-    intro i y
-    rw [← Finset.mul_sum, AddChar.sum_mulShift _ (ZMod.isPrimitive_stdAddChar p), ZMod.card]
-    by_cases h : i = y
-    · simp [h]
-    · simp [h, sub_eq_zero]
-  simp_rw [h2, Finset.sum_ite_eq, Finset.mem_univ, if_true, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  ring
+  rw [Finset.sum_comm, Finset.mul_sum]
+  refine sum_congr rfl fun t _ => ?_
+  simp_rw [mul_assoc, ← Finset.mul_sum]
+  have hinv : (∑ ξ : ZMod p, (ZMod.stdAddChar (t * ξ) : ℂ) * ZMod.dft F ξ) =
+      ZMod.dft (ZMod.dft F) (-t) := by
+    simp only [ZMod.dft_apply, mul_neg, neg_neg, mul_comm t, smul_eq_mul]
+  rw [hinv]
+  simp [ZMod.dft_dft, F, smul_eq_mul] <;> ring
 
 noncomputable def G (g : ZMod p → ℝ) (ξ : ZMod p) : ℂ :=
   ∑ x : ZMod p, (g x : ℂ) * ZMod.stdAddChar (x * ξ)
@@ -97,7 +91,6 @@ lemma key (g : ZMod p → ℝ) (hg : ∀ x, |g x| ≤ 1) : ∃ ξ0 : ZMod p, U2 
           rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) (hg x)
       _ = p := by simp [ZMod.card]
   have hp : (0 : ℝ) < p := by exact_mod_cast NeZero.pos p
-  have hM : 0 ≤ ‖G g ξ0‖ ^ 2 := by positivity
   have hle : (p : ℝ) * U2 g ≤ p * (p * ‖G g ξ0‖ ^ 2) := by
     rw [← h4]
     calc ∑ ξ : ZMod p, (‖G g ξ‖ ^ 2) ^ 2 ≤ ∑ ξ : ZMod p, ‖G g ξ0‖ ^ 2 * ‖G g ξ‖ ^ 2 :=
