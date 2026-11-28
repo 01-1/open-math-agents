@@ -4,7 +4,7 @@ import Mathlib
 /-! The six-row array count. The UG generic automaton and certificate lemmas
 are reused from this project's five-row proof (PR 37309). The list and
 diagonal lemmas are reused from its A223834 proof. The six-row equivalence,
-transition certificate, starting values and power-series argument are
+transition certificate (474 states, 62 classes), starting values and power-series argument are
 specialized here to the original A223953 statement. -/
 
 namespace UG
