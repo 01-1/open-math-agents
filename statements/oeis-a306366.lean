@@ -28,16 +28,16 @@ These conditions determine K, p, q and a. ceiling(2n/3) is written (2n+2)/3 (nat
 namespace OMA.S_oeis_a306366
 
 /-- Maiga's conjecture: T(K)(n) = K(ceiling(2n/3)) for n ≥ 1. -/
-theorem main (K p q a : ℕ → ℕ)
-    (hval : ∀ m : ℕ, 1 ≤ m → K m = 1 ∨ K m = 2)
-    (hK1 : K 1 = 1)
-    (hp1 : p 1 = 1)
-    (hp : ∀ j : ℕ, 1 ≤ j → p (j + 1) = p j + K j)
-    (hconst : ∀ j : ℕ, 1 ≤ j → ∀ m : ℕ, p j ≤ m → m < p (j + 1) → K m = K (p j))
-    (hdiff : ∀ j : ℕ, 1 ≤ j → K (p (j + 1)) ≠ K (p j))
-    (hq1 : q 1 = 1)
-    (hq : ∀ j : ℕ, 1 ≤ j → q (j + 1) = q j + K (p j))
-    (ha : ∀ j : ℕ, 1 ≤ j → ∀ m : ℕ, q j ≤ m → m < q (j + 1) → a m = K j) :
+theorem main : ∀ K p q a : ℕ → ℕ,
+    (∀ m : ℕ, 1 ≤ m → K m = 1 ∨ K m = 2) →
+    K 1 = 1 →
+    p 1 = 1 →
+    (∀ j : ℕ, 1 ≤ j → p (j + 1) = p j + K j) →
+    (∀ j : ℕ, 1 ≤ j → ∀ m : ℕ, p j ≤ m → m < p (j + 1) → K m = K (p j)) →
+    (∀ j : ℕ, 1 ≤ j → K (p (j + 1)) ≠ K (p j)) →
+    q 1 = 1 →
+    (∀ j : ℕ, 1 ≤ j → q (j + 1) = q j + K (p j)) →
+    (∀ j : ℕ, 1 ≤ j → ∀ m : ℕ, q j ≤ m → m < q (j + 1) → a m = K j) →
     ∀ n : ℕ, 1 ≤ n → a n = K ((2 * n + 2) / 3) := by
   sorry
 
