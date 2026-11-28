@@ -1,4 +1,12 @@
 import OMAStatements.S_oeis_a088195
+
+/-!
+Disproof of the conjunction stated for OEIS A088195 (Adorjan).
+Counterexample: the consecutive primes q = 574003 and p = 574031.
+The largest quadratic residue modulo q is 574001 and modulo p it is 574000, so the first
+difference is -1, while p - 574000 = 31 is not 7. The non-residues are certified with Euler's
+criterion, evaluated in the kernel.
+-/
 namespace OMAx
 open OMA.S_oeis_a088195
 
