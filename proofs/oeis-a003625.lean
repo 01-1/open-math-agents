@@ -16,11 +16,8 @@ private theorem irreducible_quadratic_iff (p : ℕ) [Fact p.Prime] :
       ¬ ∃ x : ZMod p, x ^ 2 + x + 2 = 0 := by
   let f : (ZMod p)[X] := X ^ 2 + X + 2
   have hdegree : f.natDegree = 2 := by
-    have hconst : (2 : (ZMod p)[X]) = C 2 := rfl
-    dsimp [f]
-    rw [hconst, natDegree_add_C, natDegree_add_eq_left_of_natDegree_lt]
-    · simp
-    · simp
+    change (X^2+X+C (2 : ZMod p)).natDegree=2
+    rw [natDegree_add_C, natDegree_add_eq_left_of_natDegree_lt] <;> simp
   have hnonzero : f ≠ 0 := by
     intro h
     simp [h] at hdegree
@@ -32,26 +29,20 @@ private theorem irreducible_quadratic_iff (p : ℕ) [Fact p.Prime] :
 private theorem discriminant (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) :
     (∃ x : ZMod p, x ^ 2 + x + 2 = 0) ↔ IsSquare (-7 : ZMod p) := by
   rw [isSquare_iff_exists_sq]
-  have htwo : (2 : ZMod p) ≠ 0 := by
-    intro h
-    have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-    exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp hdvd)
+  letI : NeZero (2 : ZMod p) := ⟨fun h =>
+    hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp
+      ((ZMod.natCast_eq_zero_iff 2 p).mp h))⟩
   constructor
-  · rintro ⟨x, hx⟩
-    refine ⟨2 * x + 1, ?_⟩
-    linear_combination -4 * hx
-  · rintro ⟨y, hy⟩
-    let x := (y - 1) / 2
-    refine ⟨x, ?_⟩
-    have hxy : 2 * x + 1 = y := by
-      dsimp [x]
-      field_simp
-      ring
-    have hprod : (2 : ZMod p) ^ 2 * (x ^ 2 + x + 2) = 0 := by
-      calc
-        _ = (2 * x + 1) ^ 2 + 7 := by ring
-        _ = 0 := by rw [hxy, ← hy, neg_add_cancel]
-    exact (mul_eq_zero.mp hprod).resolve_left (pow_ne_zero _ htwo)
+  · rintro ⟨x,hx⟩
+    have h := discrim_eq_sq_of_quadratic_eq_zero (a := (1 : ZMod p)) (b := 1) (c := 2) (x := x)
+      (by simpa [pow_two] using hx)
+    refine ⟨2*x+1, ?_⟩
+    norm_num [discrim] at h
+    exact h
+  · rintro ⟨y,hy⟩
+    have e : ∃ z, discrim (1 : ZMod p) 1 2 = z*z :=
+      ⟨y, by norm_num [discrim, ← pow_two, ← hy]⟩
+    simpa [pow_two] using exists_quadratic_eq_zero (one_ne_zero : (1 : ZMod p) ≠ 0) e
 
 private theorem reciprocity_seven (p : ℕ) [Fact p.Prime] [Fact (Nat.Prime 7)]
     (hp : p ≠ 2) : legendreSym p (-7) = legendreSym 7 p := by
@@ -70,14 +61,11 @@ private theorem nonresidue_table : ∀ r : Fin 7,
 
 private theorem nonresidues_mod_seven (n : ℕ) [Fact (Nat.Prime 7)] :
     (n % 7 = 3 ∨ n % 7 = 5 ∨ n % 7 = 6) ↔ legendreSym 7 n = -1 := by
-  have hmod : legendreSym 7 n = legendreSym 7 (n % 7 : ℕ) := by
-    rw [legendreSym.mod 7 (n : ℤ), Int.natCast_emod]
-  rw [hmod, legendreSym.eq_neg_one_iff', isSquare_iff_exists_sq]
+  rw [legendreSym.mod 7 (n : ℤ), ← Int.natCast_emod,
+    legendreSym.eq_neg_one_iff', isSquare_iff_exists_sq]
   exact nonresidue_table ⟨n % 7, Nat.mod_lt n (by decide)⟩
 
 private theorem root_two : (0 : ZMod 2) + 0 + 2 = 0 := by decide
-
-private theorem root_seven : (3 : ZMod 7) ^ 2 + 3 + 2 = 0 := by decide
 
 end OMA
 
@@ -88,10 +76,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a003625.main := by
   · subst p
     norm_num
     exact ⟨0, OMA.root_two⟩
-  by_cases hseven : p = 7
-  · subst p
-    norm_num
-    exact ⟨3, OMA.root_seven⟩
   have : Fact (Nat.Prime 7) := ⟨by decide⟩
   rw [OMA.discriminant p htwo]
   have hsymbol : legendreSym p (-7) = -1 ↔ ¬ IsSquare (-7 : ZMod p) := by
