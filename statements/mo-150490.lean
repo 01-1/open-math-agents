@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Algebra.Group.Submonoid.Basic
 
 /-!
 # Products of mutual semigroup inverses
