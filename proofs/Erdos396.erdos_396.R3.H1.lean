@@ -50,3 +50,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3.H1 := by
   rw [OMA.Helpers.kummer396_falling p k n hp hkn, Nat.factorization_def _ hp,
     OMA.Helpers.kummer396_carries p n hp]
   exact h p hp
+-- Re-run after the statement or reduction merged upstream.
