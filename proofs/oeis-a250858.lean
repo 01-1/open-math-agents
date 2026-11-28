@@ -300,3 +300,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a250858.main := by
     rfl
   · intro X
     exact OMA.Helpers.gen_fun58
+-- Re-run after the statement or reduction merged upstream.
