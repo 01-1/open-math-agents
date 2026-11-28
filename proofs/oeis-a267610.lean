@@ -46,15 +46,16 @@ lemma outside (n : ℕ) (x : ℤ) (h : x < -(n:ℤ) ∨ (n:ℤ) < x) : (cell 182
 lemma even_rule : ∀ c : Bool, (ruleOut 182) true c true = true := by decide
 lemma odd_rule : ∀ l r : Bool, (ruleOut 182) l true r = !(xor l r) := by decide
 
-/-- Even cells are ON; odd cells are complements of Pascal-row parity. -/
+/-- Even cells are ON. The odd-cell formula includes the OFF cell at each end
+of the crop, corresponding to the two endpoint entries of the Pascal row. -/
 lemma rows (n : ℕ) :
     (∀ k : ℕ, k ≤ n → (cell 182) n (2*(k:ℤ)-n) = true) ∧
-    (∀ k : ℕ, k < n → (cell 182) n (2*(k:ℤ)+1-n) = decide (Nat.choose (n+1) (k+1) % 2 = 0)) := by
+    (∀ k : ℕ, k ≤ n+1 → (cell 182) n (2*(k:ℤ)-n-1) = decide (Nat.choose (n+1) k % 2 = 0)) := by
   induction n with
   | zero => constructor <;> intro k hk
             · have : k=0 := by omega
               subst k; rfl
-            · omega
+            · interval_cases k <;> decide
   | succ n ih =>
     constructor
     · intro k hk
@@ -75,24 +76,22 @@ lemma rows (n : ℕ) :
             ih.1 (k-1) (by omega), show 2*(k:ℤ)-((n+1:ℕ):ℤ)+1 = 2*(k:ℤ)-n by omega,
             ih.1 k (by omega), even_rule]
     · intro k hk
-      simp only [cell]
-      rw [show 2*(k:ℤ)+1-((n+1:ℕ):ℤ) = 2*(k:ℤ)-n by omega, ih.1 k (by omega)]
-      have left : (cell 182) n (2*(k:ℤ)-n-1) = decide (Nat.choose (n+1) k % 2 = 0) := by
-        cases k with
-        | zero => rw [outside n _ (by omega)]; simp
-        | succ k => simpa only [show 2*((k+1:ℕ):ℤ)-n-1 = 2*(k:ℤ)+1-n by omega] using ih.2 k (by omega)
-      have right : (cell 182) n (2*(k:ℤ)-n+1) = decide (Nat.choose (n+1) (k+1) % 2 = 0) := by
-        by_cases h : k<n
-        · simpa only [show 2*(k:ℤ)-n+1 = 2*(k:ℤ)+1-n by omega] using ih.2 k h
-        · have : k=n := by omega
+      cases k with
+      | zero => rw [outside n.succ _ (by omega)]; simp
+      | succ k =>
+        by_cases h : k ≤ n
+        · simp only [cell]
+          rw [show 2*((k+1:ℕ):ℤ)-((n+1:ℕ):ℤ)-1 = 2*(k:ℤ)-n by omega,
+            ih.1 k h, ih.2 k (by omega),
+            show 2*(k:ℤ)-n+1 = 2*((k+1:ℕ):ℤ)-n-1 by omega, ih.2 (k+1) (by omega), odd_rule]
+          conv_rhs => rw [Nat.choose_succ_succ, Nat.add_mod]
+          have h₁ := Nat.mod_lt (Nat.choose (n+1) k) (by decide : 0<2)
+          have h₂ := Nat.mod_lt (Nat.choose (n+1) (k+1)) (by decide : 0<2)
+          interval_cases Nat.choose (n+1) k % 2 <;> interval_cases Nat.choose (n+1) (k+1) % 2 <;> decide
+        · have : k = n+1 := by omega
           subst k
-          rw [outside n _ (by omega)]
+          rw [outside n.succ _ (by omega)]
           simp
-      rw [left, right, odd_rule]
-      conv_rhs => rw [Nat.choose_succ_succ, Nat.add_mod]
-      have h₁ := Nat.mod_lt (Nat.choose (n+1) k) (by decide : 0<2)
-      have h₂ := Nat.mod_lt (Nat.choose (n+1) (k+1)) (by decide : 0<2)
-      interval_cases Nat.choose (n+1) k % 2 <;> interval_cases Nat.choose (n+1) (k+1) % 2 <;> decide
 
 /-- Splitting a prefix into consecutive pairs. -/
 lemma sum_pairs (f : ℕ → ℕ) (m : ℕ) :
@@ -117,7 +116,8 @@ lemma off_sum (n : ℕ) : offCount n =
   intro k hk
   have hk' : k<n := Finset.mem_range.mp hk
   have he := (rows n).1 k (by omega)
-  have ho := (rows n).2 k hk'
+  have ho := (rows n).2 (k+1) (by omega)
+  rw [show 2*((k+1:ℕ):ℤ)-n-1 = 2*(k:ℤ)+1-n by omega] at ho
   simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
   rw [he,ho]
   have h := Nat.mod_lt (Nat.choose (n+1) (k+1)) (by decide : 0<2)
