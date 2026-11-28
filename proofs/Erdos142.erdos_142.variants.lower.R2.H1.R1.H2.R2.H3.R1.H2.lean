@@ -1,42 +1,36 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3_R1
-import Mathlib
 
-/-! With y = log (m log 2), y (c y^eta - 2) tends to infinity, so exp (-c y^(1+eta)) is eventually at most
-(log 2)^2 / exp(y)^2 = 1 / m^2, which is summable. -/
-
-open Filter Real Topology
-
-namespace OMA.E142Summ2
-
-theorem summ (c η : ℝ) (hc : 0 < c) (hη : 0 < η) :
-    Summable (fun m : ℕ ↦ Real.exp (-c * Real.log (Real.log ((2 : ℝ) ^ m)) ^ (1 + η))) := by
-  set L := Real.log 2 with hLdef
-  have hL : 0 < L := Real.log_pos (by norm_num)
-  have hy : Tendsto (fun m : ℕ => Real.log ((m : ℝ) * L)) atTop atTop :=
-    tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.atTop_mul_const hL)
-  have hg : Tendsto (fun y : ℝ => y * (c * y ^ η + (-2))) atTop atTop :=
-    tendsto_id.atTop_mul_atTop₀ (tendsto_atTop_add_const_right _ (-2) ((tendsto_rpow_atTop hη).const_mul_atTop hc))
-  have hev := (hg.comp hy).eventually (eventually_ge_atTop (-2 * Real.log L))
-  have hsum : Summable (fun m : ℕ => 1 / (m : ℝ) ^ 2) := Real.summable_one_div_nat_pow.mpr (by norm_num)
-  refine Summable.of_norm_bounded_eventually_nat hsum ?_
-  filter_upwards [hev, hy.eventually (eventually_gt_atTop 0), eventually_ge_atTop 1] with m hm hypos hm1
-  simp only [Function.comp] at hm
-  have hlog : Real.log ((2 : ℝ) ^ m) = (m : ℝ) * L := by rw [Real.log_pow]
-  rw [hlog]
-  set y := Real.log ((m : ℝ) * L) with hydef
-  have hmL : 0 < (m : ℝ) * L := mul_pos (by exact_mod_cast hm1) hL
-  have hexpy : Real.exp y = (m : ℝ) * L := Real.exp_log hmL
-  have hsplit : y ^ (1 + η) = y * y ^ η := by rw [Real.rpow_add hypos, Real.rpow_one]
-  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-  have hmpos : (0 : ℝ) < m := by exact_mod_cast hm1
-  have key : -c * y ^ (1 + η) ≤ 2 * Real.log L - 2 * y := by rw [hsplit]; nlinarith
-  calc Real.exp (-c * y ^ (1 + η)) ≤ Real.exp (2 * Real.log L - 2 * y) := Real.exp_le_exp.mpr key
-    _ = L ^ 2 / (Real.exp y) ^ 2 := by
-        rw [Real.exp_sub, show 2 * Real.log L = Real.log (L ^ 2) by rw [Real.log_pow]; norm_num,
-          Real.exp_log (by positivity), show 2 * y = (2 : ℕ) * y by norm_num, Real.exp_nat_mul]
-    _ = 1 / (m : ℝ) ^ 2 := by rw [hexpy]; field_simp
-
-end OMA.E142Summ2
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3_R1.H2 :=
-  fun c η hc hη => OMA.E142Summ2.summ c η hc hη
+open Real Filter in
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3_R1.H2 := by
+  intro c η hc hη
+  have L := tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have T := (tendsto_rpow_atTop hη).comp L
+  refine Summable.of_norm_bounded_eventually_nat (summable_nat_pow_inv.2 one_lt_two) ?_
+  filter_upwards [eventually_gt_atTop 1, L.eventually_gt_atTop 0,
+    L.eventually_ge_atTop (-2 * log (log 2)),
+    T.eventually_ge_atTop (2 * (2 : ℝ) ^ (1 + η) / c)] with m hm1 z zd hp
+  dsimp at z zd
+  have hm : (0 : ℝ) < m := by exact_mod_cast zero_lt_one.trans hm1
+  have h2 : 0 < log (2 : ℝ) := log_pos one_lt_two
+  have hyeq : log (log ((2 : ℝ) ^ m)) = log (m : ℝ) + log (log 2) := by
+    rw [log_pow, log_mul hm.ne' h2.ne']
+  have hyge : log (m : ℝ) / 2 ≤ log (log ((2 : ℝ) ^ m)) := by
+    rw [hyeq]
+    linarith
+  have hrpow : (log (m : ℝ) / 2) ^ (1 + η) ≤ log (log ((2 : ℝ) ^ m)) ^ (1 + η) :=
+    rpow_le_rpow (half_pos z).le hyge (by positivity)
+  have hd : (log (m : ℝ) / 2) ^ (1 + η) =
+      (log (m : ℝ)) ^ (1 + η) / (2 : ℝ) ^ (1 + η) := div_rpow z.le zero_le_two _
+  have zpow : (log (m : ℝ)) ^ (1 + η) = log (m : ℝ) * (log (m : ℝ)) ^ η := by
+    rw [rpow_add z, rpow_one]
+  have hkey : 2 * log (m : ℝ) ≤ c * log (log ((2 : ℝ) ^ m)) ^ (1 + η) := by
+    have hp' := mul_le_mul_of_nonneg_left hp (show 0 ≤ c * log (m : ℝ) / (2 : ℝ) ^ (1 + η) by positivity)
+    calc 2 * log (m : ℝ) = c * log (m : ℝ) / (2 : ℝ) ^ (1 + η) * (2 * (2 : ℝ) ^ (1 + η) / c) := by
+          field_simp [hc.ne']
+      _ ≤ c * log (m : ℝ) / (2 : ℝ) ^ (1 + η) * (log (m : ℝ)) ^ η := hp'
+      _ = c * (log (m : ℝ) / 2) ^ (1 + η) := by rw [hd, zpow]; ring
+      _ ≤ c * log (log ((2 : ℝ) ^ m)) ^ (1 + η) := mul_le_mul_of_nonneg_left hrpow hc.le
+  rw [norm_of_nonneg (exp_pos _).le, ← exp_log (pow_pos hm 2), ← exp_neg, log_pow (m : ℝ) 2]
+  refine exp_le_exp.2 ?_
+  push_cast
+  nlinarith
