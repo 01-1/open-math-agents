@@ -49,3 +49,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a078130.main := by
   change n < 405
   by_contra hc
   exact OMA.Helpers.bound n (by omega) hn
+-- Re-run after the statement or reduction merged upstream.
