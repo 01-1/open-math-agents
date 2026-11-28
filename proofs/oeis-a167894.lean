@@ -71,7 +71,7 @@ private lemma seriesB_rec (k : ℕ) :
       ring
 
 private lemma seriesB_mul_inv (k : ℕ) : seriesB k * (seriesB k)⁻¹ = 1 :=
-  mul_inv_cancel (seriesB k) (by rw [constantCoeff_seriesB]; exact one_ne_zero)
+  PowerSeries.mul_inv_cancel (seriesB k) (by rw [constantCoeff_seriesB]; exact one_ne_zero)
 
 private lemma inv_mul_seriesB (k : ℕ) : (seriesB k)⁻¹ * seriesB k = 1 := by
   rw [mul_comm]; exact seriesB_mul_inv k
@@ -100,7 +100,7 @@ private lemma seriesQ_inv (k : ℕ) : (seriesQ k)⁻¹ = seriesB (k + 1) * (seri
       _ = 1 := seriesB_mul_inv k
   have hQinv : (seriesQ k)⁻¹ * seriesQ k = 1 := by
     rw [mul_comm]
-    exact mul_inv_cancel (seriesQ k) (by rw [constantCoeff_seriesQ]; exact one_ne_zero)
+    exact PowerSeries.mul_inv_cancel (seriesQ k) (by rw [constantCoeff_seriesQ]; exact one_ne_zero)
   calc
     (seriesQ k)⁻¹ = (seriesQ k)⁻¹ * (seriesQ k * (seriesB (k + 1) * (seriesB k)⁻¹)) := by
       rw [hmul, mul_one]
@@ -136,8 +136,8 @@ private lemma coeff_inv_congr {f g : PowerSeries ℚ}
   intro m hfg n hn
   induction n using Nat.strong_induction_on with
   | h n ih =>
-    have hf_inv : f * f⁻¹ = 1 := mul_inv_cancel f (by rw [hf]; exact one_ne_zero)
-    have hg_inv : g * g⁻¹ = 1 := mul_inv_cancel g (by rw [hg]; exact one_ne_zero)
+    have hf_inv : f * f⁻¹ = 1 := PowerSeries.mul_inv_cancel f (by rw [hf]; exact one_ne_zero)
+    have hg_inv : g * g⁻¹ = 1 := PowerSeries.mul_inv_cancel g (by rw [hg]; exact one_ne_zero)
     have hfn := congr_arg (coeff n) hf_inv
     have hgn := congr_arg (coeff n) hg_inv
     rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
