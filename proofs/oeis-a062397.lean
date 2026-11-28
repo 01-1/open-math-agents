@@ -27,15 +27,8 @@ lemma OMA.a062397_not_prime_pow (n x q : ℕ) (hq : q.Prime) : 10 ^ n + 1 ≠ x 
     revert y h9
     decide
   have hq5 : 5 ≤ q := by
-    have := hq.two_le
-    rcases (show q = 4 ∨ 5 ≤ q by omega) with h4 | h4
-    · subst h4; exact absurd hq (by decide)
-    · exact h4
-  have hx2 : 2 ≤ x := by
-    rcases (show x = 0 ∨ x = 1 ∨ 2 ≤ x by omega) with h0 | h0 | h0
-    · subst h0; rw [zero_pow hq.ne_zero] at h; exact absurd h (Nat.succ_ne_zero _)
-    · subst h0; rw [one_pow] at h; have := Nat.one_le_pow n 10 (by norm_num); omega
-    · exact h0
+    have := hq.two_le; by_contra; interval_cases q <;> norm_num at *
+  have hx2 : 2 ≤ x := by rcases x with _ | _ | x <;> simp [hq.ne_zero] at h ⊢
   rcases Nat.eq_zero_or_pos n with hn | hn
   · subst hn
     have : 2 ^ q ≤ x ^ q := Nat.pow_le_pow_left hx2 q
@@ -71,11 +64,7 @@ lemma OMA.a062397_not_prime_pow (n x q : ℕ) (hq : q.Prime) : 10 ^ n + 1 ≠ x 
       (Finset.mem_range.mpr (by omega))
   have hpow4 : (y + 1) ^ 4 ≤ (y + 1) ^ (q - 1) := Nat.pow_le_pow_right (by omega) (by omega)
   have h16 : 2 ^ 4 ≤ (y + 1) ^ 4 := Nat.pow_le_pow_left hx2 4
-  have hj2 : 2 ≤ j := by
-    rcases (show j = 0 ∨ j = 1 ∨ 2 ≤ j by omega) with h0 | h0 | h0
-    · subst h0; simp at hj; omega
-    · subst h0; simp at hj; omega
-    · exact h0
+  have hj2 : 2 ≤ j := by by_contra; interval_cases j <;> simp at hj <;> omega
   have h25 : 25 ∣ Φ := by
     rw [hj]; exact (pow_dvd_pow 5 hj2 : 5 ^ 2 ∣ 5 ^ j)
   -- x ≡ 1 mod 5
