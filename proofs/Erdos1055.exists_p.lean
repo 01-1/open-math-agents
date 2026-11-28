@@ -70,10 +70,7 @@ private lemma prime_has_class (p : ℕ) (hp : p.Prime) : ∃ r, IsOfClass r p :=
       by_contra! h
       exact hnone 1 (small_prime_class hp h)
     let F := (p + 1).primeFactors
-    have hn : F.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
-      intro he
-      exact hnone 1 ((class_one p).mpr (by change F ⊆ _; simp [he]))
+    have hn : F.Nonempty := Nat.nonempty_primeFactors.mpr (by omega)
     have child (q : ℕ) (hq : q ∈ F) : ∃ r, IsOfClass r q :=
       ih q (factor_lt hp hp3 hq) (Nat.prime_of_mem_primeFactors hq)
     choose! c hc using child
