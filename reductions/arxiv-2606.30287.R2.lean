@@ -9,7 +9,9 @@ classes, each strictly below the quota. The two remaining cases distinguish
 whether some two coordinates can reach the quota together. In each dimension
 an explicit interval immediately below 1/3 is also excluded. The reduction
 uses thinning on the complement of a random reserve and a monotone-event
-comparison between two biases.
+comparison between two biases. For the winning-pair case, it also proves the
+claim whenever the partners of any distinguished coordinate have total
+weight at least twice the quota.
 -/
 
 namespace OMA.R_arxiv_2606_30287_R2
@@ -21,6 +23,7 @@ def H1 : Prop :=
     ∀ (m : ℕ) (w : Fin m → ℝ), 1 ≤ m → (∀ i, 0 < w i) → ∑ i, w i = 1 →
       ((3 : ℝ)^m+1)*p^m < 3*p →
       (∃ x : Fin m → Fin 4, ∀ c, (∑ i, if x i = c then w i else 0) < p) →
+      (∀ i, (∑ j, if j ≠ i ∧ p ≤ w i+w j then w j else 0) < 2*p) →
       (∃ i j, i ≠ j ∧ p ≤ w i + w j) → p ≤ probAboveMean m w p
 
 def H2 : Prop :=
@@ -693,6 +696,244 @@ theorem near_one_third {m : ℕ} (w : Fin m → ℝ) {p : ℝ} (hp : 0 < p)
   rw [mul_comm _ (p^m)] at hband
   linarith
 
+lemma move_to_front {m : ℕ} (w : Fin (m+1) → ℝ) (i : Fin (m+1)) (p : ℝ) :
+    probAboveMean (m+1) w p =
+      probAboveMean (m+1) (Fin.cons (w i) (fun j => w (i.succAbove j))) p := by
+  classical
+  unfold probAboveMean
+  conv_lhs => rw [← Equiv.sum_comp (Fin.insertNthEquiv (fun _ : Fin (m+1) => Bool) i)]
+  conv_rhs => rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (m+1) => Bool))]
+  apply Finset.sum_congr rfl
+  intro x _
+  simp only [Fin.insertNthEquiv_apply, Fin.consEquiv_apply]
+  conv_lhs => rw [Fin.prod_univ_succAbove _ i, Fin.sum_univ_succAbove _ i]
+  conv_rhs => rw [Fin.prod_univ_succ, Fin.sum_univ_succ]
+  simp only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove, Fin.cons_zero, Fin.cons_succ]
+
+theorem of_partner_weight {m : ℕ} (w : Fin m → ℝ) (hw : ∀ k, 0 ≤ w k) (i : Fin m)
+    {p : ℝ} (hp : 1/4 ≤ p) (hp' : p ≤ 1/3)
+    (weight : 2*p ≤ ∑ j, if j ≠ i ∧ p ≤ w i+w j then w j else 0) :
+    p ≤ probAboveMean m w p := by
+  classical
+  let average {m : ℕ} (p : ℝ) (f : (Fin m → Bool) → ℝ) : ℝ :=
+    ∑ x, (∏ i, if x i then p else 1-p) * f x
+
+  have split_average {m : ℕ} (p : ℝ) (f : (Fin (m+1) → Bool) → ℝ) :
+      average p f = (1-p) * average p (fun x => f (Fin.cons false x)) +
+        p * average p (fun x => f (Fin.cons true x)) := by
+    unfold average
+    rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (m+1) => Bool)), Fintype.sum_prod_type]
+    simp only [Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
+      Fintype.sum_bool, Finset.mul_sum, mul_assoc]
+    simp only [Bool.false_eq_true, if_false, if_true]
+    exact add_comm _ _
+
+  have average_mono {m : ℕ} {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1)
+      {f g : (Fin m → Bool) → ℝ} (h : ∀ x, f x ≤ g x) : average p f ≤ average p g :=
+    Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (h x)
+      (Finset.prod_nonneg (fun i _ => by split <;> linarith))
+
+  have average_const {m : ℕ} (p c : ℝ) :
+      average p (fun _ : Fin m → Bool => c) = c := by
+    unfold average
+    rw [← Finset.sum_mul, ← Fintype.prod_sum (fun (_ : Fin m) (b : Bool) => if b then p else 1-p)]
+    simp
+
+  let load {m : ℕ} (w : Fin m → ℝ) (x : Fin m → Bool) := ∑ i, if x i then w i else 0
+
+  let tailAt {m : ℕ} (p : ℝ) (w : Fin m → ℝ) (u : ℝ) :=
+    average p (fun x => if u ≤ load w x then 1 else 0)
+
+  have tailAt_split {m : ℕ} (p : ℝ) (w : Fin (m+1) → ℝ) (u : ℝ) :
+      tailAt p w u = (1-p)*tailAt p (fun i => w i.succ) u +
+        p*tailAt p (fun i => w i.succ) (u-w 0) := by
+    unfold tailAt
+    rw [split_average]
+    have eq (x : Fin m → Bool) : u ≤ w 0 + load (fun i => w i.succ) x ↔
+        u-w 0 ≤ load (fun i => w i.succ) x := by constructor <;> intro h <;> linarith
+    simp only [load] at eq ⊢
+    simp only [Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Bool.false_eq_true, if_false,
+      if_true, zero_add, eq]
+
+  have tailAt_nonneg {m : ℕ} (w : Fin m → ℝ) {p : ℝ} (hp : 0 ≤ p)
+      (hp' : p ≤ 1) (u : ℝ) : 0 ≤ tailAt p w u := by
+    rw [← average_const (m := m) p 0]
+    exact average_mono hp hp' fun x => by split <;> norm_num
+
+  have tailAt_antitone {m : ℕ} (w : Fin m → ℝ) {p : ℝ} (hp : 0 ≤ p)
+      (hp' : p ≤ 1) : Antitone (tailAt p w) := by
+    intro u v huv
+    apply average_mono hp hp'
+    intro x
+    by_cases h : v ≤ load w x
+    · simp [h, huv.trans h]
+    · simp [h]; split <;> norm_num
+
+  have tailAt_full {m : ℕ} (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i)
+      (p : ℝ) {u : ℝ} (hu : u ≤ 0) : tailAt p w u = 1 := by
+    have h (x : Fin m → Bool) : u ≤ load w x :=
+      hu.trans (Finset.sum_nonneg (fun i _ => by split <;> simp [hw i]))
+    simp only [tailAt, h, if_true, average_const]
+
+  let pairCost (t : ℝ) (i j : ℕ) : ℝ :=
+    if i = j then 2*t^(i+1) else t^(max i j)
+
+  have pairCost_symm (t : ℝ) (i j : ℕ) : pairCost t i j = pairCost t j i := by
+    by_cases h : i=j
+    · subst i; rfl
+    · simp [pairCost, h, Ne.symm h, max_comm]
+
+  have pairCost_le_left {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1/2) (i j : ℕ) :
+      pairCost t i j ≤ t^i := by
+    by_cases h : i=j
+    · simp only [pairCost, if_pos h, pow_succ]
+      nlinarith only [mul_nonneg (pow_nonneg ht i) (show 0 ≤ 1-2*t by linarith)]
+    · simp only [pairCost, if_neg h]
+      exact pow_le_pow_of_le_one ht (by linarith) (le_max_left _ _)
+
+  have pairCost_split {t : ℝ} (ht : 1/3 ≤ t) (i j : ℕ) :
+      pairCost t i j ≤ pairCost t (i+1) j + pairCost t i (j+1) := by
+    have ht0 : 0 ≤ t := by linarith
+    wlog hij : i ≤ j generalizing i j
+    · rw [pairCost_symm t i j, pairCost_symm t (i+1) j, pairCost_symm t i (j+1), add_comm]
+      exact this j i (by omega)
+    rcases eq_or_lt_of_le hij with rfl | hlt
+    · simp [pairCost, two_mul]
+    · by_cases adj : i+1=j
+      · subst j
+        simp only [pairCost, Nat.ne_of_lt hlt, if_false, if_true,
+          max_eq_right hlt.le, show i ≠ i+1+1 by omega, max_eq_right (show i ≤ i+1+1 by omega)]
+        rw [pow_succ t (i+1)]
+        nlinarith only [mul_nonneg (pow_nonneg ht0 (i+1)) (show 0 ≤ 3*t-1 by linarith)]
+      · have gap : i+1 < j := by omega
+        simp only [pairCost, Nat.ne_of_lt hlt, Nat.ne_of_lt gap, show i ≠ j+1 by omega,
+          if_false, max_eq_right hlt.le, max_eq_right gap.le, max_eq_right (show i ≤ j+1 by omega)]
+        linarith [pow_nonneg ht0 (j+1)]
+
+  let markedCount {m : ℕ} (b : Fin m → Bool) : ℕ := ∑ i, if b i then 1 else 0
+
+  have two_tail_lower {p t : ℝ} (hp : 1/4 ≤ p) (hp' : p ≤ 1/3)
+      (ht : 1/3 ≤ t) (ht' : t ≤ 1/2) (hrel : (1-p)*t=p)
+      (m : ℕ) (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (b : Fin m → Bool)
+      (u v : ℝ) (i j : ℕ) (hs : u+v ≤ ∑ k, if b k then w k else 0) :
+      (1-p)^(markedCount b) * pairCost t i j ≤ t^i*tailAt p w u + t^j*tailAt p w v := by
+    have P : 0 ≤ p := by linarith
+    have Q : 0 ≤ 1-p := by linarith
+    have T : 0 ≤ t := by linarith
+    induction m generalizing u v i j with
+    | zero =>
+      simp only [markedCount, Finset.univ_eq_empty, Finset.sum_empty, pow_zero, one_mul] at hs ⊢
+      by_cases U : u ≤ 0
+      · rw [tailAt_full w hw p U, mul_one]
+        exact (pairCost_le_left T ht' i j).trans (le_add_of_nonneg_right
+          (mul_nonneg (pow_nonneg T _) (tailAt_nonneg w P (by linarith) v)))
+      · rw [tailAt_full w hw p (show v ≤ 0 by linarith), mul_one, pairCost_symm t i j]
+        exact (pairCost_le_left T ht' j i).trans (le_add_of_nonneg_left
+          (mul_nonneg (pow_nonneg T _) (tailAt_nonneg w P (by linarith) u)))
+    | succ m ih =>
+      let z (k : Fin m) := w k.succ
+      let c (k : Fin m) := b k.succ
+      have hz (k) : 0 ≤ z k := hw _
+      rw [Fin.sum_univ_succ] at hs
+      have hc : markedCount b = (if b 0 then 1 else 0)+markedCount c := by
+        simp only [markedCount, Fin.sum_univ_succ, c]
+      rw [hc, tailAt_split p w u, tailAt_split p w v]
+      change _ ≤ t^i*((1-p)*tailAt p z u+p*tailAt p z (u-w 0)) +
+        t^j*((1-p)*tailAt p z v+p*tailAt p z (v-w 0))
+      cases h : b 0 with
+      | false =>
+        simp only [h, Bool.false_eq_true, if_false, zero_add] at hs ⊢
+        have H := ih z hz c u v i j hs
+        have A := tailAt_antitone z P (by linarith) (show u-w 0 ≤ u by linarith [hw 0])
+        have B := tailAt_antitone z P (by linarith) (show v-w 0 ≤ v by linarith [hw 0])
+        nlinarith only [H, mul_nonneg (mul_nonneg (pow_nonneg T i) P) (sub_nonneg.mpr A),
+          mul_nonneg (mul_nonneg (pow_nonneg T j) P) (sub_nonneg.mpr B)]
+      | true =>
+        simp only [h, if_true] at hs ⊢
+        have A := ih z hz c (u-w 0) v (i+1) j (by change _ ≤ ∑ k : Fin m, if b k.succ then w k.succ else 0; linarith)
+        have B := ih z hz c u (v-w 0) i (j+1) (by change _ ≤ ∑ k : Fin m, if b k.succ then w k.succ else 0; linarith)
+        have H := mul_le_mul_of_nonneg_left (pairCost_split ht i j) (pow_nonneg Q (markedCount c))
+        rw [mul_add] at H
+        have C := mul_le_mul_of_nonneg_left (H.trans (add_le_add A B)) Q
+        rw [Nat.add_comm 1, pow_succ]
+        simp only [pow_succ] at C
+        linear_combination C + (t^i*tailAt p z (u-w 0)+t^j*tailAt p z (v-w 0))*hrel
+
+  have half_total_tail {p : ℝ} (hp : 1/4 ≤ p) (hp' : p ≤ 1/3)
+      (m : ℕ) (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (b : Fin m → Bool)
+      (u : ℝ) (h : 2*u ≤ ∑ i, if b i then w i else 0) :
+      p/(1-p) * (1-p)^(∑ i, if b i then 1 else 0 : ℕ) ≤
+        average p (fun x => if u ≤ ∑ i, (if x i then w i else 0) then 1 else 0) := by
+    let t := p/(1-p)
+    have hq : 0 < 1-p := by linarith
+    have ht : 1/3 ≤ t := (le_div_iff₀ hq).mpr (by linarith)
+    have ht' : t ≤ 1/2 := (div_le_iff₀ hq).mpr (by linarith)
+    have hrel : (1-p)*t=p := by dsimp [t]; field_simp
+    have L := two_tail_lower hp hp' ht ht' hrel m w hw b u u 0 0 (by linarith)
+    simp only [pairCost, if_true, Nat.zero_add, pow_one, pow_zero, one_mul] at L
+    change t*(1-p)^(markedCount b) ≤ tailAt p w u
+    linarith
+
+  have one_marked_suffices {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1)
+      (m : ℕ) (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (b : Fin m → Bool)
+      (u : ℝ) (h : ∀ i, b i = true → u ≤ w i) :
+      1-(1-p)^(markedCount b) ≤ tailAt p w u := by
+    induction m with
+    | zero =>
+      simp only [markedCount, Finset.univ_eq_empty, Finset.sum_empty, pow_zero, sub_self]
+      exact tailAt_nonneg w hp hp' u
+    | succ m ih =>
+      let z (k : Fin m) := w k.succ
+      let c (k : Fin m) := b k.succ
+      have hz (k) : 0 ≤ z k := hw _
+      have ih' := ih z hz c (fun k => h k.succ)
+      have A := mul_le_mul_of_nonneg_left ih' (sub_nonneg.mpr hp')
+      have hc : markedCount b = (if b 0 then 1 else 0)+markedCount c := by
+        simp only [markedCount, Fin.sum_univ_succ, c]
+      rw [hc, tailAt_split]
+      change _ ≤ (1-p)*tailAt p z u+p*tailAt p z (u-w 0)
+      cases H : b 0 with
+      | true =>
+        simp only [if_true, Nat.add_comm 1, pow_succ]
+        rw [tailAt_full z hz p (show u-w 0 ≤ 0 by linarith [h 0 H])]
+        linarith
+      | false =>
+        simp only [Bool.false_eq_true, if_false, zero_add]
+        have hh := tailAt_antitone z hp hp' (show u-w 0 ≤ u by linarith [hw 0])
+        nlinarith only [ih', mul_nonneg hp (sub_nonneg.mpr hh)]
+
+  have partners_of_total {m : ℕ} {p : ℝ} (hp : 1/4 ≤ p) (hp' : p ≤ 1/3)
+      (a : ℝ) (w : Fin m → ℝ) (hw : ∀ i, 0 ≤ w i) (b : Fin m → Bool)
+      (partners : ∀ i, b i = true → p ≤ a+w i)
+      (weight : 2*p ≤ ∑ i, if b i then w i else 0) :
+      p ≤ probAboveMean (m+1) (Fin.cons a w) p := by
+    have qpos : 0 < 1-p := by linarith
+    have miss := one_marked_suffices (by linarith : 0 ≤ p) (by linarith : p ≤ 1) m w hw b (p-a)
+      (fun i hi => by linarith [partners i hi])
+    have win := half_total_tail hp hp' m w hw b p weight
+    change p/(1-p)*(1-p)^(markedCount b) ≤ tailAt p w p at win
+    have wcomp := mul_le_mul_of_nonneg_left win qpos.le
+    rw [← mul_assoc, show (1-p)*(p/(1-p))=p by field_simp] at wcomp
+    have mcomp := mul_le_mul_of_nonneg_left miss (show 0 ≤ p by linarith)
+    have eq : probAboveMean (m+1) (Fin.cons a w) p = tailAt p (Fin.cons a w) p := by
+      unfold probAboveMean tailAt average load
+      apply Finset.sum_congr rfl
+      intro x _
+      simp [mul_ite]
+    rw [eq, tailAt_split]
+    simpa only [Fin.cons_zero, Fin.cons_succ] using
+      (show p ≤ (1-p)*tailAt p w p + p*tailAt p w (p-a) by linarith)
+  cases m with
+  | zero => exact i.elim0
+  | succ m =>
+    rw [move_to_front w i p]
+    let b (k : Fin m) := decide (p ≤ w i + w (i.succAbove k))
+    apply partners_of_total hp hp' (w i) (fun k => w (i.succAbove k)) (fun k => hw _) b
+    · intro k hk
+      exact of_decide_eq_true hk
+    · rw [Fin.sum_univ_succAbove _ i] at weight
+      simpa [b, Fin.succAbove_ne] using weight
+
 theorem main : H1 → H2 → type_of% @OMA.S_arxiv_2606_30287.main := by
   intro pairCase threeCase
   apply four_class_reduction.mp
@@ -701,7 +942,11 @@ theorem main : H1 → H2 → type_of% @OMA.S_arxiv_2606_30287.main := by
   · exact near_one_third w (by linarith) hp'.le (fun i => (hw i).le) hsum band
   have far := lt_of_not_ge band
   by_cases hpair : ∃ i j, i ≠ j ∧ p ≤ w i + w j
-  · exact pairCase p hp hp' m w hm hw hsum far packed hpair
+  · by_cases large : ∃ i, 2*p ≤ ∑ j, if j ≠ i ∧ p ≤ w i+w j then w j else 0
+    · obtain ⟨i, hi⟩ := large
+      exact of_partner_weight w (fun k => (hw k).le) i hp.le hp'.le hi
+    · push Not at large
+      exact pairCase p hp hp' m w hm hw hsum far packed large hpair
   · push Not at hpair
     exact threeCase p hp hp' m w hm hw hsum far packed hpair
 
