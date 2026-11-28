@@ -40,10 +40,8 @@ private theorem similarity_det_eventually_ne {X : Type*} [Fintype X] [DecidableE
           fun t => by simp; ring
       simpa [Function.comp_def, Matrix.one_apply, hij] using Real.tendsto_exp_atBot.comp hneg
   have hlim : Tendsto f atTop (𝓝 1) := by
-    have hc : Continuous (fun M : Matrix X X ℝ => M.det) := continuous_id.matrix_det
-    have hmat' : Tendsto (similarityMatrix X) atTop (𝓝 (1 : Matrix X X ℝ)) := hmat
     simpa [f, Function.comp_def] using
-      (hc.continuousAt (x := (1 : Matrix X X ℝ))).tendsto.comp hmat'
+      (continuous_id.matrix_det.tendsto (1 : Matrix X X ℝ)).comp hmat
   have hnzero : ¬ Set.EqOn f 0 Set.univ := by
     intro h
     have hzero : Tendsto f atTop (𝓝 0) :=
@@ -58,9 +56,7 @@ private theorem exp_slope_right (d : ℝ) :
     Tendsto (fun t : ℝ => (Real.exp (-t * d) - 1) / t)
       (𝓝[>] 0) (𝓝 (-d)) := by
   have h : HasDerivAt (fun t : ℝ => Real.exp (-t * d)) (-d) 0 := by
-    have hlinear : HasDerivAt (fun t : ℝ => -t * d) (-d) 0 := by
-      simpa [Pi.neg_apply, id] using ((hasDerivAt_id (0 : ℝ)).neg.mul_const d)
-    simpa using hlinear.exp
+    simpa [Pi.neg_apply, id] using ((hasDerivAt_id (0 : ℝ)).neg.mul_const d).exp
   simpa [div_eq_mul_inv, mul_comm, smul_eq_mul] using h.tendsto_slope_zero_right
 
 theorem OMA.solution : type_of% @Arxiv.«2607.05349».hasFiniteConcentration_of_hasMicroscopicWeighting := by
@@ -80,15 +76,12 @@ theorem OMA.solution : type_of% @Arxiv.«2607.05349».hasFiniteConcentration_of_
       have hterm (j : X) : Tendsto (fun t => Real.exp (-t * dist i₀ j))
           (𝓝[>] 0) (𝓝 1) := by
         have hc : Continuous fun t : ℝ => Real.exp (-t * dist i₀ j) := by fun_prop
-        have hh := (hc.continuousAt (x := (0 : ℝ))).tendsto.mono_left
+        simpa using (hc.tendsto (0 : ℝ)).mono_left
           (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
-        simpa using hh
       simpa using tendsto_finsetSum Finset.univ (fun j _ => (hterm j).mul (hw' j))
     have hone : Tendsto (fun t => ∑ j, Real.exp (-t * dist i₀ j) * W t j)
         (𝓝[>] 0) (𝓝 1) := by
-      apply tendsto_const_nhds.congr'
-      filter_upwards [heq] with t ht
-      exact (congrFun ht i₀).symm
+      exact tendsto_const_nhds.congr' (heq.mono fun _ ht => (congrFun ht i₀).symm)
     exact tendsto_nhds_unique hlim hone
   let D := distanceMatrix X
   refine ⟨w, (D *ᵥ w) i₀, hsum, ?_⟩
