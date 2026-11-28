@@ -27096,6 +27096,99 @@
     "https://oeis.org/A070251/b070251.txt"
    ],
    "reason": "The statement conjoins De Vlieger's three 2025 conjectures and the disproof kills only the first: a(35) = 2^7*3^3*5^6*7^3 is powerful (I also find n = 77, 143, 221 below 300), which can be read off the entry's own b-file. The squarefree conjecture (only 6) and 'n | a(n) for composite n > 9 not 2p' are untouched, so the entry is not settled. Also, a(6) is the only prime-power or perfect-power value below 300, which suggests 'powerful' was a slip of wording."
+  },
+  "oeis-a173643": {
+   "date": "2026-11-28",
+   "pr": 25621,
+   "evidence": [
+    "https://oeis.org/A173643",
+    "https://oeis.org/A172233"
+   ],
+   "reason": "The disproof uses the third data term a(3)=3 (27 = 2^5-2^1-3*2^0): the odd part 3 is not ((1/6)(8^m-(-1)^m-3)4^k-1)/3 with k>0, but it is with k=0, m=2. I checked numerically: with k>=0 every term < 10^12 has an odd part of the conjectured form, while 'k>0' already fails at the data terms 3, 6, 12, 24, .... So the disproof exploits the evident misprint 'k,m>0' (the intended reading is k>=0) and does not touch the real conjecture."
+  },
+  "oeis-a335756": {
+   "date": "2026-11-28",
+   "pr": 30232,
+   "evidence": [
+    "https://oeis.org/A335756"
+   ],
+   "reason": "Trivial / weaker than the source. The cup-filling count is not formalized: a(n) is defined by the entry's explicit (unproved) case formula, 10*floor(n/3)+2 if 3|n, else 2(n-1). Barker's g.f. and the recurrence a(n)=2a(n-3)-a(n-6) then follow by substitution into a mod-3 quasi-linear formula. This follows the site precedent of flagging Barker g.f.s of an explicit closed form used as the definition (e.g. A253779, A309037). The closed form does match my BFS of the cup problem for n<300."
+  },
+  "oeis-a195673": {
+   "date": "2026-11-28",
+   "pr": 39122,
+   "evidence": [
+    "https://oeis.org/A195673",
+    "https://oeis.org/A053119"
+   ],
+   "reason": "Trivial. The recurrence T(n,k)=T(n-1,k)-T(n-2,k-2) is linear in the initial values, so p(n,x,p+1,q+1)-p(n,x,p,q) is the polynomial sequence with T(0,0)=T(1,0)=1. That sequence satisfies P_n = x P_{n-1} - P_{n-2} with P_0=1, P_1=x, which is the definition of the Chebyshev S polynomials. The 'conjecture' is a two-line induction from the definition."
+  },
+  "oeis-a328279": {
+   "date": "2026-11-28",
+   "pr": 39263,
+   "evidence": [
+    "https://oeis.org/A328279"
+   ],
+   "reason": "The disproof never looks at the sequence. Barker's g.f. numerator has degree 18 (top term -460 x^18) over a degree-9 denominator, so the g.f. itself says the order-9 recurrence first holds at n=19, while the printed recurrence says 'n>17'. The proof just plays these two printed claims off each other at n=18. The data agree: a(18)=17182, but the recurrence gives 17642 (difference -460). So 'n>17' is Barker's off-by-one misprint for 'n>18'. The real conjecture (the g.f., equivalently the recurrence for n>18, which needs that no other cycle families exist) is untouched."
+  },
+  "mo-228115": {
+   "date": "2026-11-28",
+   "pr": 39248,
+   "evidence": [
+    "https://mathoverflow.net/questions/228115"
+   ],
+   "reason": "The question is open-ended: how to compute argmin ||A - P (x) Q||_F over permutations P and orthogonal Q ('Does anyone have an idea for how to tackle this problem?'). The statement is a self-chosen package. It covers existence of a minimiser, reduction for fixed P to the classical orthogonal Procrustes problem (nuclear norm of the block sum, Schonemann 1966), the resulting characterisation, and a MaxCut encoding with entries in {-1,0,1}. This answers an open-ended request with self-selected claims, mostly classical, and no formal problem was posed. Per the brief, flagged."
+  },
+  "oeis-a160850": {
+   "date": "2026-11-28",
+   "pr": 39157,
+   "evidence": [
+    "https://oeis.org/A160850",
+    "https://oeis.org/A295707"
+   ],
+   "reason": "The statement does not define a(n) as the number of lines through 2+ points of a 10 x n grid. It defines a(n) by a second-difference recurrence (secondDiff) taken from the entry's Mathematica program, and the geometric reduction is only argued in a docstring. The Lean proof then only shows that a periodic second difference gives Barker's rational g.f. The defined sequence does match the b-file data and my brute-force line counts for n<25, but the formula used as the definition carries all of the content."
+  },
+  "oeis-a160848": {
+   "date": "2026-11-28",
+   "pr": 39054,
+   "evidence": [
+    "https://oeis.org/A160848",
+    "https://oeis.org/A295707"
+   ],
+   "reason": "Same construction as the solver's A160850. a(n) is defined by the second-difference recurrence of the entry's Mathematica program (secondDiff with m=8), not as the number of lines through an 8 x n grid, so the statement is definitional. The proof only verifies periodicity of that second difference. The defined sequence matches the data and my brute-force line counts for n<25."
+  },
+  "oeis-a113318": {
+   "date": "2026-11-28",
+   "pr": 39147,
+   "evidence": [
+    "https://oeis.org/A113318"
+   ],
+   "reason": "Completeness of the 26 numbers with distinct digits whose fourth powers are exclusionary is a finite problem, since m < 10^10. The proof is a kernel-evaluated pruned digit search, so this is a finite check rather than a mathematical result. The entry cites Ibstedt's solution of JRM Problem 2623 (2003-4), which very likely contains the same exhaustive search; I could not read it. The statement itself is faithful."
+  },
+  "mo-289024": {
+   "date": "2026-11-28",
+   "pr": 39138,
+   "evidence": [
+    "https://mathoverflow.net/questions/289024"
+   ],
+   "reason": "The MO question asks for which class of Galois fields a weak Minkowski unit with odd index exists. The statement picks the universal claim (every Galois field), which is a self-chosen reading. The disproof uses Q(sqrt 3): it has no unit of norm -1, so -1 never lies in the conjugate subgroup, which here is generated without torsion, and the index is always even. But the asker cites Marko's theorem that strong Minkowski units with index 1 (torsion included) exist for all totally real cyclic fields such as Q(sqrt 3). So the disproof exploits the torsion convention rather than answering the question."
+  },
+  "oeis-a260407": {
+   "date": "2026-11-28",
+   "pr": 38863,
+   "evidence": [
+    "https://oeis.org/A260407",
+    "https://github.com/the-omega-institute/trureturing"
+   ],
+   "reason": "Only Krizek's conjecture is formalized, and it is trivial: m | 2^x - 1 implies m | (2^k)^x - 1, since 2^x - 1 divides 2^(kx) - 1. The proof is three lines. Hasler's substantive conjecture in the entry (the Fermat numbers are exactly the intersection with A260406) is left out. The trivial claim was also already in trureturing (Problems/oeis-a260407-krizek-all-multiples-of-the-order.md, Library/Arith/hasler2016a260407.md)."
+  },
+  "arxiv-2610.05068": {
+   "date": "2026-11-28",
+   "pr": 39195,
+   "evidence": [
+    "https://arxiv.org/abs/2610.05068"
+   ],
+   "reason": "The disproof is a degenerate-case and encoding artefact. With n=2 and K_2, [0,1] and [1,0] are the same Hamiltonian path in the paper (a path and its reversal are identified). In the formalization they are related only through Move, and no backbite exists for n=2, so ReflTransGen fails. Conjecture 7.8 itself is untouched."
   }
  },
  "known": {
@@ -51481,6 +51574,159 @@
     "https://oeis.org/A204215"
    ],
    "reason": "Second review: Row 6 of A204213, already determined by the parent's Kruchinin formula; not new under the parent-table rule."
+  },
+  "oeis-a362086": {
+   "date": "2026-11-28",
+   "pr": 30255,
+   "evidence": [
+    "https://oeis.org/A362086",
+    "https://zenodo.org/records/23506866",
+    "https://arxiv.org/abs/2509.09745"
+   ],
+   "reason": "The statement is faithful: denominators of the n^2+n-3 Bouras continued fraction are 1 or prime except 9. But C. Gracia Llorente, 'Factorial Cancellation in Polynomial Continued Fractions' (Zenodo 23506866, 2026-10-20), lists A362086 as the c=3 quadratic family. Its Theorem 4.6 and Table 3 give (5,9) as the only composite value, and the text says 'The only composite denominator in the entire family is a3(5) = 9'. This predates the site proof by five weeks. Same source as the site's earlier 'known' verdict for A356360."
+  },
+  "oeis-a339258": {
+   "date": "2026-11-28",
+   "pr": 30244,
+   "evidence": [
+    "https://oeis.org/A339258",
+    "https://oeis.org/A006128",
+    "https://oeis.org/A176206"
+   ],
+   "reason": "Row n holds d(n-k) with multiplicity p(k), so the row sum is sum_m d(m)p(n-m). A006128 states this convolution as a formula ('Convolution of A000005 and A000041'; Pol, Jan 21 2013), and it is the classical identity. This is a twin of the site's earlier 'known' verdicts for A339304 and A340581."
+  },
+  "arxiv-2201.00788": {
+   "date": "2026-11-28",
+   "pr": 30246,
+   "evidence": [
+    "https://arxiv.org/abs/2201.00788"
+   ],
+   "reason": "The statement is Wilmshurst's conjecture (at most m(m-1)+3n-2 zeros of p + conj(q)), and its own docstring says it was disproved by Lee-Lerario-Lundberg (2015). The proof formalizes an explicit LLL-type counterexample with n=12, m=9 (m=n-3) and 108 > 106 zeros. This is a formalization of a known disproof."
+  },
+  "oeis-a125148": {
+   "date": "2026-11-28",
+   "pr": 30239,
+   "evidence": [
+    "https://oeis.org/A125148"
+   ],
+   "reason": "The conjecture says every odd x not divisible by 5 is p - z with p prime and z a positive multiple of 10. That is, some prime p > x has p == x (mod 10), with gcd(x,10)=1. This is an immediate case of Dirichlet's theorem on primes in arithmetic progressions, which Mathlib has; the proof is 8 lines. The formalization (z > 0) is faithful, but nothing open is settled."
+  },
+  "mo-167884": {
+   "date": "2026-11-28",
+   "pr": 30236,
+   "evidence": [
+    "https://mathoverflow.net/questions/167884"
+   ],
+   "reason": "The asker wants an upper bound on ||A^{-1}||_inf in terms of n for these weakly diagonally dominant Z-matrices. fedja's comment on the question already answers this: a small perturbation of [[1,-1,0],[-1,1,0],[0,0,1]] stays admissible and makes A nearly singular, so no such bound exists. Clause 1 is exactly that example (the proof header says 'following fedja's perturbation suggestion'). Clause 2, a Neumann-series bound k/(1-||(I-A)^k||), is a self-chosen standard estimate, not what was asked."
+  },
+  "mse-5120935": {
+   "date": "2026-11-28",
+   "pr": 30228,
+   "evidence": [
+    "https://math.stackexchange.com/questions/5120935",
+    "https://zenodo.org/records/23249934",
+    "https://mathoverflow.net/questions/507464"
+   ],
+   "reason": "The statement faithfully encodes the term-deletion root conjecture, and the proof disproves it with an explicit bounded-coefficient family. But 'A Counterexample to the Term-Deletion Root Conjecture' (Zenodo 23249934, 2026-10-09) already gave a Rouche-based counterexample with lower density >= 1/60 of far roots. It is linked in an MSE comment of 2026-10-08, seven weeks before the site merge (2026-11-28)."
+  },
+  "arxiv-2408.13346": {
+   "date": "2026-11-28",
+   "pr": 30227,
+   "evidence": [
+    "https://arxiv.org/abs/2408.13346",
+    "https://arxiv.org/abs/2508.00971",
+    "https://math.colgate.edu/~integers/aa16/aa16.pdf",
+    "https://arxiv.org/abs/2510.01100"
+   ],
+   "reason": "The statement is Conjecture 1(i), o2(n) >= d2(n), of Ballantine-Beck-Merca; the paper's Conjecture 1(ii) for pre3 is not stated. The paper itself shows (Sec. 4) that 1(i) follows from Conjecture 2, the injectivity of pre2 on P(n). That injectivity has since been proved: arXiv:2508.00971, Integers 26 (2026) aa16, and arXiv:2510.01100 citing Li. So 1(i) was settled before the site proof."
+  },
+  "oeis-a141771": {
+   "date": "2026-11-28",
+   "pr": 39349,
+   "evidence": [
+    "https://oeis.org/A141771",
+    "https://isitsolved.com/journal/64b8fcb12863"
+   ],
+   "reason": "Mathar's order-1 holonomic recurrence is stated faithfully for n>=3, with the algebraic g.f. encoded by a polynomial identity. But iis:2611.00211 ('71 open OEIS recurrence conjectures decided exactly', created 2026-11-28 02:37 UTC) lists A141771 as 'true for n>2; false at n=1,2', the same range, about 18 hours before the site merge (2026-11-28 21:00 UTC, PR 39349). It is also a routine creative-telescoping identity for an algebraic function."
+  },
+  "oeis-a282523": {
+   "date": "2026-11-28",
+   "pr": 39268,
+   "evidence": [
+    "https://oeis.org/A282523",
+    "https://isitsolved.com/journal/0f6811814620"
+   ],
+   "reason": "Hardin's order-8 recurrence (n>8) and Mathar's g.f. are stated faithfully. iis:2611.00258 ('178 more of R. H. Hardin's empirical recurrences proved by exact transfer matrices', created 2026-11-28 07:43 UTC) lists A282523 with 'Hardin recurrence (n>8) proved', 13 hours before the site merge (20:59 UTC, PR 39268). Given the initial terms, the g.f. is equivalent to the recurrence."
+  },
+  "arxiv-2609.13765": {
+   "date": "2026-11-28",
+   "pr": 39351,
+   "evidence": [
+    "https://arxiv.org/abs/2609.13765"
+   ],
+   "reason": "The formal statement is the paper's own Theorems 1 and 4, as its docstring says: the exact last-iterate proximal objective-gap constant eta||x0-x*||^2/(4 lam) for every positive s-composable schedule, with a matching 1-D example, and its specialisation to the silver schedule (rate rho^-m). Chikhi proves both in the paper (arXiv v2, 20 Sep 2026). The open items the paper mentions (the full Conjecture 3 curve of [7]) are not stated. This formalizes a published theorem."
+  },
+  "mo-107599": {
+   "date": "2026-11-28",
+   "pr": 39343,
+   "evidence": [
+    "https://mathoverflow.net/questions/107599"
+   ],
+   "reason": "The question asks whether convergence of probability measures on a countable 'standard' generating field implies convergence on the whole sigma-field. A comment on the question already answers no: finitely supported measures can converge on the clopen field of Cantor space to an atomless measure, failing on a countable set. The site disproof is the same idea in its simplest form: the clopen field of the one-point compactification of N, delta_n -> delta_0 on the field, but not on {0}. It is faithful (the standardness hypothesis is encoded and proved), but it is a formalization of the counterexample given in the source thread."
+  },
+  "oeis-a094336": {
+   "date": "2026-11-28",
+   "pr": 39244,
+   "evidence": [
+    "https://oeis.org/A094336",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A094336ProdProductBlock.lean"
+   ],
+   "reason": "The statement (for n>4 the triangular block product is not a factorial, i.e. a(n)>1) is faithful. But thatnealpatel/proofs already contains Proofs/Enumerative/A094336ProdProductBlock.lean, proving exactly this: finite certificates for 5<=n<=39 and Legendre bounds for n>=40. It is present in a snapshot of that repository's tree taken 2026-11-28 13:47 UTC, about 7 hours before the site merge (20:59 UTC, PR 39244). The commit date could not be fetched (GitHub API blocked)."
+  },
+  "oeis-a215944": {
+   "date": "2026-11-28",
+   "pr": 39229,
+   "evidence": [
+    "https://oeis.org/A215944",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A215944Refutation.lean"
+   ],
+   "reason": "The disproof (N = 3048841 = 61*151*331, a base-2 pseudoprime divisible by the pseudoprime 49981 = 151*331, in neither Coman form) is correct and faithful. But thatnealpatel/proofs, Proofs/Enumerative/A215944Refutation.lean, refutes the conjecture with the identical counterexample N = 3048841 and divisor 49981. That file is in the repository tree snapshot of 2026-11-28 13:47 UTC, about 7 hours before the site merge (20:59 UTC, PR 39229)."
+  },
+  "Erdos1221.erdos_1221.parts.i": {
+   "date": "2026-11-28",
+   "pr": 39166,
+   "evidence": [
+    "https://www.erdosproblems.com/1221",
+    "https://arxiv.org/abs/2609.07196"
+   ],
+   "reason": "The FC statement (Lambda_r - r -> infinity, the r-normalised reading of de Bruijn-Erdos) is faithful. The proof header says it follows Korsky, 'A Resolution of the de Bruijn-Erdos Consecutive-Gap Problem' (arXiv:2609.07196, Sept 2026), Sections 6-8. That paper proves limsup(n M_n^(r) - r) >= c sqrt(log r) via Halasz's L1 discrepancy bound. So this is a formalization of a published resolution."
+  },
+  "oeis-a374594": {
+   "date": "2026-11-28",
+   "pr": 39150,
+   "evidence": [
+    "https://oeis.org/A374594",
+    "https://arxiv.org/abs/2105.00919"
+   ],
+   "reason": "Huber's conjecture (exactly four equable trapezoids with integer sides, height and offsets, areas 18, 20, 24, 30) is stated faithfully with signed offsets. But Aebi and Cairns, 'Lattice equable quadrilaterals II' (arXiv:2105.00919, 2021), Theorem 1.2, already classify all equable trapezoids with integer sides and area: there are five, namely 6,4,3,5; 10,3,6,5; 8,5,2,5; 14,5,6,5; and 20,4,15,3. The fifth has non-integer height 12/5, so the four remaining ones are exactly the statement's. This is known since 2021."
+  },
+  "oeis-a232896": {
+   "date": "2026-11-28",
+   "pr": 39106,
+   "evidence": [
+    "https://oeis.org/A232896",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Combinatorics/A232896BuiltGenerationsObtained.lean"
+   ],
+   "reason": "Kimberling's conjecture (2n-1 sits at position a(n) of A232895) is stated faithfully. The un-deduplicated 'through' list gives the same first-occurrence order, and my check reproduces 1,3,5,8,...,1612. But thatnealpatel/proofs already has a sorry-free Lean proof of exactly this, a232896_position (and the Fibonacci form), in Proofs/Combinatorics/A232896BuiltGenerationsObtained.lean. That file is in our tree snapshot taken 2026-11-28 13:47 UTC; the site proof was authored 19:05 UTC."
+  },
+  "oeis-a332300": {
+   "date": "2026-11-28",
+   "pr": 39048,
+   "evidence": [
+    "https://oeis.org/A332300",
+    "https://en.wikipedia.org/wiki/Bernoulli_number"
+   ],
+   "reason": "Wu's conjecture that every prime p>3 divides the numerator of B_{2p} is stated faithfully. It is a special case of Adams' theorem (1878): if p^e | n and (p-1) does not divide n, then p^e divides the numerator of B_n. For n=2p, p-1 divides 2p only when p is 2 or 3. The Lean proof (Faulhaber plus von Staudt-Clausen, p-adically) formalizes this classical fact."
   }
  },
  "reviewed": "2026-11-28"
