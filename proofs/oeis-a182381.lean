@@ -32,29 +32,27 @@ theorem key (C p g : ℕ) (hp : p.Prime) (hC : IsCarmichael C) (hpC : p ∣ C) (
   push_cast at h3
   rw [← h4]; exact h3
 
-theorem d17 : ∀ r : Fin 16, (3 : ZMod 17) ^ (r : ℕ) = 1 → r = 0 := by decide +kernel
-
-theorem d29 : ∀ r : Fin 28, (2 : ZMod 29) ^ (r : ℕ) = 1 → r = 0 := by decide +kernel
+theorem order_from_table {G : Type*} [Monoid G] (g : G) {k : ℕ}
+    (hk : 0 < k) (h : g ^ k = 1) (table : ∀ j : Fin k, g ^ (j : ℕ) = 1 → (j : ℕ) = 0) :
+    orderOf g = k := by
+  refine (orderOf_eq_iff hk).2 ⟨h, ?_⟩
+  intro j hj hp he
+  exact hp.ne' (table ⟨j, hj⟩ he)
 
 end OMA.A182381
 
+open OMA.A182381 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a182381.main := by
   intro C hC h17 h29
-  have h1 : 1 < C := hC.1
-  have k17 := OMA.A182381.key C 17 3 (by norm_num) hC h17 (by norm_num)
-  have k29 := OMA.A182381.key C 29 2 (by norm_num) hC h29 (by norm_num)
-  have e17 : (C - 1) % 16 = 0 := by
-    have hd := Nat.div_add_mod (C - 1) 16
-    rw [← hd, pow_add, pow_mul] at k17
-    have h16 : ((3 : ℕ) : ZMod 17) ^ 16 = 1 := by decide +kernel
-    rw [h16, one_pow, one_mul] at k17
-    have := OMA.A182381.d17 ⟨(C - 1) % 16, Nat.mod_lt _ (by norm_num)⟩ (by simpa using k17)
-    simpa [Fin.ext_iff] using this
-  have e29 : (C - 1) % 28 = 0 := by
-    have hd := Nat.div_add_mod (C - 1) 28
-    rw [← hd, pow_add, pow_mul] at k29
-    have h28 : ((2 : ℕ) : ZMod 29) ^ 28 = 1 := by decide +kernel
-    rw [h28, one_pow, one_mul] at k29
-    have := OMA.A182381.d29 ⟨(C - 1) % 28, Nat.mod_lt _ (by norm_num)⟩ (by simpa using k29)
-    simpa [Fin.ext_iff] using this
+  have := hC.1
+  have k17 := orderOf_dvd_of_pow_eq_one (key C 17 3 (by decide) hC h17 (by decide))
+  have k29 := orderOf_dvd_of_pow_eq_one (key C 29 2 (by decide) hC h29 (by decide))
+  have e17 : orderOf (3 : ZMod 17) = 16 :=
+    order_from_table _ (by decide) (by decide) (by decide +kernel)
+  have e29 : orderOf (2 : ZMod 29) = 28 :=
+    order_from_table _ (by decide) (by decide) (by decide +kernel)
+  change orderOf (3 : ZMod 17) ∣ C-1 at k17
+  change orderOf (2 : ZMod 29) ∣ C-1 at k29
+  rw [e17] at k17
+  rw [e29] at k29
   exact ⟨C / 952, by omega⟩
