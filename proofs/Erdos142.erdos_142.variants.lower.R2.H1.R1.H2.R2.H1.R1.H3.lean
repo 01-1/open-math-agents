@@ -1,90 +1,82 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R1
 
-/-! Based on the greedy cover of @Mapika (#37407) and @rpinho (#41027,
-team notes 195318 and 195327). The image of the whole square accounts for
-accepted and rejected sites at once. Diagonal pairs cover the accepted sites. -/
-
--- uses note #195318
--- uses note #195327
-namespace OMA
+-- Adapt the greedy cover of PR #37407. Count skipped sites using ordered pairs.
 open Finset
+namespace OMA
 
-private def Free (B : Finset ℕ) := ∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B,
-  a < b → b < c → a+c ≠ 2*b
+private def Free (G : Finset ℕ) : Prop :=
+  ∀ a b c : ℕ, a ∈ G → b ∈ G → c ∈ G → a < b → b < c → a + c ≠ 2 * b
 
-private def span (B : Finset ℕ) := (B ×ˢ B).image fun p => 2*p.2-p.1
+private def rejected (G : Finset ℕ) :=
+  ((G ×ˢ G).filter fun p ↦ p.1 < p.2).image fun p ↦ 2 * p.2 - p.1
 
-private theorem pair_mem {B : Finset ℕ} {a b : ℕ} (ha : a ∈ B) (hb : b ∈ B) :
-    2*b-a ∈ span B := mem_image.mpr ⟨(a,b),mem_product.mpr ⟨ha,hb⟩,rfl⟩
-
-private theorem greedy (S : Finset ℕ) : ∃ B ⊆ S, Free B ∧ S ⊆ span B := by
+private theorem greedy (S : Finset ℕ) : ∃ G ⊆ S, Free G ∧ S \ G ⊆ rejected G := by
   induction S using Finset.induction_on_max with
-  | empty => exact ⟨∅,subset_rfl,by simp [Free],empty_subset _⟩
+  | empty => exact ⟨∅, by simp, by simp [Free], by simp⟩
   | insert x S hx ih =>
-    obtain ⟨B,hBS,hfree,hspan⟩ := ih
-    by_cases h : ∃ a ∈ B, ∃ b ∈ B, a<b ∧ b<x ∧ a+x=2*b
-    · obtain ⟨a,ha,b,hb,_,_,he⟩ := h
-      exact ⟨B,hBS.trans (subset_insert _ _),hfree,
-        insert_subset (by simpa only [show 2*b-a=x by omega] using pair_mem ha hb) hspan⟩
-    · have below {a b : ℕ} (ha : a ∈ insert x B) (hb : b ∈ insert x B)
-          (hab : a < b) : a ∈ B := by
-        rcases mem_insert.mp ha with rfl | ha
-        · rcases mem_insert.mp hb with rfl | hb
-          · omega
-          · exact ((hx _ (hBS hb)).not_gt hab).elim
-        · exact ha
-      refine ⟨insert x B,insert_subset_insert _ hBS,?_,insert_subset ?_ ?_⟩
-      · intro a ha b hb c hc hab hbc he
-        have ha' := below ha hb hab
-        have hb' := below hb hc hbc
+    obtain ⟨G, hG, hf, hs⟩ := ih
+    have hlt : ∀ a ∈ G, a < x := fun a ha ↦ hx a (hG ha)
+    by_cases h : x ∈ rejected G
+    · refine ⟨G, hG.trans (subset_insert _ _), hf, ?_⟩
+      intro a ha
+      simp only [mem_sdiff, mem_insert] at ha
+      rcases ha with ⟨rfl | ha, hn⟩
+      · exact h
+      · exact hs (mem_sdiff.mpr ⟨ha, hn⟩)
+    · refine ⟨insert x G, insert_subset_insert _ hG, ?_, ?_⟩
+      · intro a b c ha hb hc hab hbc eq
+        have ha' : a ∈ G := by grind
+        have hb' : b ∈ G := by grind
         rcases mem_insert.mp hc with rfl | hc
-        · exact h ⟨a,ha',b,hb',hab,hbc,he⟩
-        · exact hfree a ha' b hb' c hc hab hbc he
-      · simpa only [show 2*x-x=x by omega] using pair_mem (mem_insert_self x B) (mem_insert_self x B)
-      · exact hspan.trans (image_subset_image (product_subset_product (subset_insert _ _) (subset_insert _ _)))
+        · apply h
+          exact mem_image.mpr ⟨(a,b), by simp [ha', hb', hab], by dsimp; omega⟩
+        · exact hf a b c ha' hb' hc hab hbc eq
+      · intro a ha
+        have hi : a ∈ rejected G := hs (by grind)
+        exact image_subset_image (filter_subset_filter _ (product_subset_product (subset_insert _ _) (subset_insert _ _))) hi
 
-private theorem cover (S : Finset ℕ) : ∃ (q : ℕ) (B : Fin q → Finset ℕ),
-    S ⊆ univ.biUnion B ∧ (∀ i, B i ⊆ S ∧ Free (B i)) ∧ q^2 ≤ 4*S.card := by
-  induction S using Finset.strongInductionOn with
-  | _ S ih =>
-    obtain rfl | hS := S.eq_empty_or_nonempty
-    · exact ⟨0,Fin.elim0,empty_subset _,fun i => Fin.elim0 i,by simp⟩
-    obtain ⟨A,hAS,hf,hs⟩ := greedy S
-    obtain rfl | hA := A.eq_empty_or_nonempty
-    · simp [span,hS.ne_empty] at hs
-    have hcard : S.card ≤ A.card^2 := calc
-      _ ≤ (span A).card := card_le_card hs
-      _ ≤ (A ×ˢ A).card := card_image_le
-      _ = _ := by simp [pow_two]
-    obtain ⟨q,B,hcov,hB,hq⟩ := ih (S \ A) (sdiff_ssubset hAS hA)
-    have hsum := card_sdiff_add_card_eq_card hAS
-    have hpos := card_pos.mpr hA
-    have hb : q < 2*A.card := by
-      by_contra! hn
-      have := Nat.pow_le_pow_left hn 2
-      nlinarith
-    refine ⟨q+1,Fin.cases A B,?_,?_,?_⟩
-    · intro x hx
-      by_cases ha : x ∈ A
-      · exact mem_biUnion.mpr ⟨0,mem_univ _,ha⟩
-      · obtain ⟨i,_,hi⟩ := mem_biUnion.mp (hcov (mem_sdiff.mpr ⟨hx,ha⟩))
-        exact mem_biUnion.mpr ⟨i.succ,mem_univ _,hi⟩
-    · intro i
-      exact Fin.cases ⟨hAS,hf⟩ (fun j => ⟨(hB j).1.trans sdiff_subset,(hB j).2⟩) i
-    · have : 2*q+1 ≤ 4*A.card := by omega
-      nlinarith
+private theorem rounds (m : ℕ) (S : Finset ℕ) (hS : 2 * S.card ≤ m * (m + 1)) :
+    ∃ B : Fin m → Finset ℕ, S ⊆ univ.biUnion B ∧ ∀ i, B i ⊆ S ∧ Free (B i) := by
+  induction m generalizing S with
+  | zero =>
+    have : S = ∅ := card_eq_zero.mp (by omega)
+    subst S
+    exact ⟨Fin.elim0, empty_subset _, fun i ↦ i.elim0⟩
+  | succ m ih =>
+    obtain ⟨G, hG, hf, hs⟩ := greedy S
+    have hcount := (card_le_card hs).trans card_image_le
+    change (S \ G).card ≤ ((G ×ˢ G).filter fun p ↦ p.1 < p.2).card at hcount
+    rw [card_product_filter_lt, Nat.choose_two_right] at hcount
+    have hsum := card_sdiff_add_card_eq_card hG
+    obtain ⟨B, hB, hBs⟩ := ih (S \ G) (by
+      rcases le_or_gt G.card m with hm | hm
+      · have h := Nat.mul_le_mul hm (show G.card - 1 ≤ m + 1 by omega)
+        omega
+      · nlinarith)
+    refine ⟨Fin.cases G B, ?_, fun i ↦
+      Fin.cases ⟨hG, hf⟩ (fun j ↦ ⟨(hBs j).1.trans sdiff_subset, (hBs j).2⟩) i⟩
+    intro a ha
+    by_cases h : a ∈ G
+    · exact mem_biUnion.mpr ⟨0, mem_univ _, h⟩
+    · obtain ⟨i, _, hi⟩ := mem_biUnion.mp (hB (mem_sdiff.mpr ⟨ha,h⟩))
+      exact mem_biUnion.mpr ⟨i.succ, mem_univ _, hi⟩
 
 end OMA
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R1.H3 := by
   intro N S hS _ hN
-  obtain ⟨q,B,hcov,hB,hq⟩ := cover S
-  refine ⟨q,B,hcov,fun i => ⟨(hB i).1.trans hS,?_⟩,?_⟩
-  · apply R_Erdos142_erdos_142_variants_lower_R2_H1_R1.free_of_noAP (by decide)
-    rintro ⟨a,d,hd,H⟩
-    exact (hB i).2 a (by simpa using H 0 (by decide)) (a+d) (by simpa using H 1 (by decide))
-      (a+2*d) (H 2 (by decide)) (by omega) (by omega) (by omega)
-  · exact_mod_cast (calc
-      q^2*S.card ≤ (4*S.card)*S.card := Nat.mul_le_mul_right _ hq
-      _ = 4*S.card^2 := by ring
-      _ ≤ 4*N := Nat.mul_le_mul_left _ hN)
+  let q := Nat.sqrt (4 * S.card)
+  have hq : q ^ 2 ≤ 4 * S.card := Nat.sqrt_le' _
+  have ht : 4 * S.card < (q + 1)^2 := Nat.lt_succ_sqrt' _
+  have hcap : 2 * S.card ≤ q * (q + 1) := by
+    by_cases h : q = 0
+    · simp [h] at ht ⊢
+      omega
+    · nlinarith [Nat.le_mul_of_pos_left (q + 1) (show 0 < q by omega)]
+  obtain ⟨B, hcov, hB⟩ := rounds q S hcap
+  refine ⟨q, B, hcov, fun i ↦ ⟨(hB i).1.trans hS, ?_⟩, ?_⟩
+  · apply OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1.free_of_noAP (by decide)
+    rintro ⟨a,d,hd,ha⟩
+    exact (hB i).2 a (a+d) (a+2*d) (by simpa using ha 0 (by decide))
+      (by simpa using ha 1 (by decide)) (ha 2 (by decide)) (by omega) (by omega) (by omega)
+  · exact_mod_cast (show q ^ 2 * S.card ≤ 4*N by nlinarith [Nat.mul_le_mul_right S.card hq])
