@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_515645
+import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 Giovanni Rossi (https://arxiv.org/abs/2611.34537, Section 5) describes the weighted quotient of adjacent
@@ -31,7 +32,8 @@ whether another flow exists.
 
 The exact tests cover all 496 adjacent rank pairs for n ≤ 32, including
 15 pairs requiring an electrical correction. At the tie (n,k) = (3,2)
-the uncorrected proportional loads work in both directions.
+the uncorrected proportional loads work in both directions. Floating-point
+checks also cover all 561 pairs for n ≤ 34 and the near-tie pair (35,25).
 
 For the upward baseline, set d = n - k and D(t) = ∑_i (2^(t_i) - 2)
 on the finer shapes. The load-to-capacity ratio at t is
@@ -50,6 +52,30 @@ The initial rule that redistributed clipped excess proportional to absolute
 unused capacity failed at n = 28, k = 20. Its negative edge joins the coarser
 cuts {1,2,3,12,13,...,27} to the finer cuts obtained by adding 8. Scaling
 baseline loads before capping repairs this example.
+
+The column walk sends t to a row s with probability b(s,t)/L(t), then
+to a column j with probability b(s,j)/w(s). The lemmas at the end give
+the Poisson equation for this walk and its finite Green expansion.
+The forcing is constant on the uncapped shapes. A one-step contraction
+with unit cost for each cut swap is too strong. For n = 28 and k = 20,
+compare the finer shape (2,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,1,2,3)
+with the shape obtained by swapping cut 25 for cut 1. The two transition
+laws have overlap less than 0.140, whereas the forcing difference is
+greater than 0.420. In particular, even optimal one-step transport
+cannot bound the accumulated forcing by that unit swap cost.
+
+Another sufficient matching rule uses the multiplicity profile λ of the
+finer composition. Assign a charge u(λ,a) to each block of size a.
+At the merge slot i, indexed from zero, use the weight
+((k-i) u(λ,a) + (i+1) u(λ,b))/k for adjacent sizes a and b.
+The fine load is the sum of the block charges. Summing over all labeled
+splits of one coarse block gives a factor (k+1)/k by reversal of the
+split. Thus both level constraints can be checked on multiplicity
+profiles. In weighted mass terms this chooses the first block by its
+charge and the second uniformly from the remaining blocks. The two
+charge identities below justify the cancellation of positions.
+Exact linear-program certificates pass all upward pairs through n = 64.
+This restricted family fails downward at (46,33), (57,41) and (64,46).
 -/
 
 namespace OMA.R_mo_515645_R1
@@ -1423,3 +1449,133 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_515645.main := by
   exact card_le_card fun x hx => mem_filter.mpr ⟨mem_univ x, hBr x hx⟩
 
 end OMA.R_mo_515645_R1
+
+namespace OMA.R_mo_515645_R1.SpernerPotential
+
+open Finset
+
+/-- On a positive-load column, the electrical column equation is the
+Poisson equation for the column-to-row-to-column transition matrix. -/
+lemma column_balance_iff_poisson {S T : Type*} [Fintype S] [Fintype T]
+    (w : S → ℚ) (b : S → T → ℚ) (q : T → ℚ) (t : T) (target : ℚ)
+    (hL : (∑ s, b s t) ≠ 0) :
+    (∑ s : S, b s t * (1 + (∑ j : T, b s j * q j) / w s - q t)) = target ↔
+      q t - ∑ j : T, ((∑ s : S, (b s t * b s j) / w s) / (∑ s : S, b s t)) * q j =
+        1 - target / (∑ s : S, b s t) := by
+  let L := ∑ s : S, b s t
+  let E := ∑ s : S, b s t * ((∑ j : T, b s j * q j) / w s)
+  change (∑ s : S, b s t * (1 + (∑ j : T, b s j * q j) / w s - q t)) = target ↔
+      q t - ∑ j : T, ((∑ s : S, (b s t * b s j) / w s) / L) * q j =
+        1 - target / L
+  have hn : L ≠ 0 := hL
+  have hcol :
+      (∑ s : S, b s t * (1 + (∑ j : T, b s j * q j) / w s - q t)) =
+        L + E - L * q t := by
+    simp only [mul_sub, mul_add, mul_one, sum_sub_distrib, sum_add_distrib]
+    rw [← sum_mul]
+  have htransition :
+      (∑ j : T, ((∑ s : S, (b s t * b s j) / w s) / L) * q j) = E / L := by
+    calc
+      _ = (∑ j : T, (∑ s : S, (b s t * b s j) / w s) * q j) / L := by
+        rw [div_eq_mul_inv, sum_mul]
+        apply sum_congr rfl
+        intro j _
+        ring
+      _ = E / L := by
+        apply congrArg (fun z : ℚ => z / L)
+        simp only [sum_mul]
+        rw [sum_comm]
+        apply sum_congr rfl
+        intro s _
+        simp only [div_eq_mul_inv]
+        rw [mul_left_comm (b s t), sum_mul]
+        apply sum_congr rfl
+        intro j _
+        ring
+  rw [hcol, htransition]
+  constructor
+  · intro h
+    apply mul_right_cancel₀ hn
+    calc
+      (q t - E / L) * L = q t * L - E := by rw [sub_mul, div_mul_cancel₀ _ hn]
+      _ = L - target := by rw [← h]; ring
+      _ = (1 - target / L) * L := by rw [sub_mul, one_mul, div_mul_cancel₀ _ hn]
+  · intro h
+    have hh := congrArg (fun z : ℚ => z * L) h
+    change (q t - E / L) * L = (1 - target / L) * L at hh
+    simp only [sub_mul, one_mul, div_mul_cancel₀ _ hn] at hh
+    calc
+      L + E - L * q t = L - (q t * L - E) := by ring
+      _ = L - (L - target) := congrArg (fun z : ℚ => L - z) hh
+      _ = target := by ring
+
+/-- Exact finite Green-series expansion. A bound on the remaining iterated
+Markov term turns this identity into an edge-strain estimate. -/
+lemma green_prefix {T : Type*}
+    (P : (T → ℚ) → (T → ℚ)) (Padd : ∀ f g, P (f + g) = P f + P g)
+    (q drift : T → ℚ) (h : q = drift + P q) (N : ℕ) (t : T) :
+    q t = (∑ j ∈ range N, ((P^[j]) drift) t) + ((P^[N]) q) t := by
+  have hadd : ∀ n : ℕ, ∀ f g : T → ℚ, (P^[n]) (f + g) = (P^[n]) f + (P^[n]) g := by
+    intro n
+    induction n with
+    | zero => intro f g; rfl
+    | succ n ih =>
+      intro f g
+      simp only [Function.iterate_succ_apply', ih, Padd]
+  induction N with
+  | zero => simp
+  | succ n ih =>
+    have hq : ((P^[n]) q) t = ((P^[n]) drift) t + ((P^[n+1]) q) t := by
+      calc
+        _ = ((P^[n]) (drift + P q)) t := congrFun (congrArg (P^[n]) h) t
+        _ = _ := by rw [hadd, Function.iterate_succ_apply]; rfl
+    rw [sum_range_succ, add_assoc, ← hq]
+    exact ih
+
+end OMA.R_mo_515645_R1.SpernerPotential
+
+namespace OMA.R_mo_515645_R1.SpernerProfileCharges
+
+open Finset
+
+/-- With these positional coefficients the fine-level load depends only on
+the multiset of block charges. -/
+lemma positional_charge_sum {k : ℕ} (hk : 0 < k) (u : Fin (k + 1) → ℚ) :
+    (∑ i : Fin k, (((k : ℚ) - i.val) * u i.castSucc +
+      ((i.val : ℚ) + 1) * u i.succ) / (k : ℚ)) = ∑ j : Fin (k + 1), u j := by
+  have hl :
+      (∑ i : Fin k, ((k : ℚ) - i.val) * u i.castSucc) =
+        ∑ j : Fin (k + 1), ((k : ℚ) - j.val) * u j := by
+    rw [Fin.sum_univ_castSucc]
+    simp
+  have hr :
+      (∑ i : Fin k, ((i.val : ℚ) + 1) * u i.succ) =
+        ∑ j : Fin (k + 1), (j.val : ℚ) * u j := by
+    rw [Fin.sum_univ_succ]
+    simp [Nat.cast_add]
+  simp_rw [div_eq_mul_inv]
+  rw [← sum_mul, sum_add_distrib, hl, hr, ← sum_add_distrib]
+  have h (j : Fin (k + 1)) :
+      ((k : ℚ) - j.val) * u j + (j.val : ℚ) * u j = (k : ℚ) * u j := by ring
+  simp_rw [h, ← mul_sum]
+  have hkn : (k : ℚ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hk
+  field_simp
+
+/-- If the split involution preserves multiplicities, the two positional
+coefficients combine after summing all labeled splits. -/
+lemma symmetric_split_charge {A : Type*} [Fintype A] (rev : A ≃ A)
+    (mult weight : A → ℚ) (hsym : ∀ a, mult (rev a) = mult a) (c d : ℚ) :
+    (∑ a : A, mult a * (c * weight a + d * weight (rev a))) =
+      (c + d) * ∑ a : A, mult a * weight a := by
+  have hr : (∑ a : A, mult a * weight (rev a)) = ∑ a : A, mult a * weight a := by
+    calc
+      _ = ∑ a : A, mult (rev a) * weight (rev a) := by simp only [hsym]
+      _ = _ := Equiv.sum_comp rev (fun a => mult a * weight a)
+  calc
+    _ = ∑ a : A, (c * (mult a * weight a) + d * (mult a * weight (rev a))) := by
+      apply sum_congr rfl
+      intro a _
+      ring
+    _ = _ := by rw [sum_add_distrib, ← mul_sum, ← mul_sum, hr, add_mul]
+
+end OMA.R_mo_515645_R1.SpernerProfileCharges
