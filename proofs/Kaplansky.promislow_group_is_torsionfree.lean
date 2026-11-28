@@ -230,15 +230,17 @@ def flip (d : ℤ) : Equiv.Perm ℤ where
   left_inv := by intro t; change d - (d - t) = t; omega
   right_inv := by intro t; change d - (d - t) = t; omega
 
-theorem shift_apply (d t : ℤ) : shift d t = t + d := rfl
-theorem shift_inv_apply (d t : ℤ) : (shift d)⁻¹ t = t - d := rfl
-theorem flip_apply (d t : ℤ) : flip d t = d - t := rfl
-theorem flip_inv_apply (d t : ℤ) : (flip d)⁻¹ t = d - t := rfl
-
 section
 
-attribute [local simp] Equiv.Perm.mul_apply Equiv.Perm.one_apply
-  shift_apply shift_inv_apply flip_apply flip_inv_apply
+@[local simp] private theorem perm_mul_apply (f g : Equiv.Perm ℤ) (t : ℤ) :
+    (f * g) t = f (g t) := rfl
+
+@[local simp] private theorem perm_one_apply (t : ℤ) : (1 : Equiv.Perm ℤ) t = t := rfl
+
+@[local simp] theorem shift_apply (d t : ℤ) : shift d t = t + d := rfl
+@[local simp] theorem shift_inv_apply (d t : ℤ) : (shift d)⁻¹ t = t - d := rfl
+@[local simp] theorem flip_apply (d t : ℤ) : flip d t = d - t := rfl
+@[local simp] theorem flip_inv_apply (d t : ℤ) : (flip d)⁻¹ t = d - t := rfl
 
 @[simp] theorem shift_zero : shift 0 = 1 := by ext t; simp
 
@@ -256,11 +258,7 @@ def shiftHom : Multiplicative ℤ →* Equiv.Perm ℤ where
   map_mul' t u := (shift_mul t.toAdd u.toAdd).symm
 
 theorem shift_zpow (d k : ℤ) : shift d ^ k = shift (k * d) := by
-  calc
-    shift d ^ k = shiftHom ((Multiplicative.ofAdd d) ^ k) := (shiftHom.map_zpow _ _).symm
-    _ = shift (k * d) := by
-      change shift (((Multiplicative.ofAdd d) ^ k).toAdd) = _
-      simp
+  simpa [shiftHom] using (shiftHom.map_zpow (Multiplicative.ofAdd d) k).symm
 
 theorem shift_eq_zero_of_pow {d : ℤ} {n : ℕ} (hn : 0 < n) (h : shift d ^ n = 1) : d = 0 := by
   have he : shift d ^ n = shift ((n : ℤ) * d) := by simpa using shift_zpow d n
