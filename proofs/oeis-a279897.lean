@@ -1,6 +1,9 @@
 import OMAStatements.S_oeis_a279897
 import Mathlib
 
+/-! Credit: the colour-orbit lemma (renaming the three values, row-major canonical form) adapts the one used in
+the proofs of oeis-a275229 / oeis-a275505 / oeis-a276300 from the same team. -/
+
 namespace OMA.Helpers_a279897
 open OMA.S_oeis_a279897 Finset
 
