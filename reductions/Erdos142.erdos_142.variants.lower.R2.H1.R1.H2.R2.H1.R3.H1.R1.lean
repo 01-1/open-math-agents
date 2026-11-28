@@ -21,7 +21,10 @@ differences of monochromatic triples through each point. Only the subset
 with many such differences needs a further coloring argument.
 The last reduction iterates this removal. Any persistent obstruction
 contains a critical subset in one original color, with disjoint triples
-through every point and a cardinality bound independent of its diameter.
+through every point. The set realizes many distinct common differences.
+Splitting the interval in half ensures that a monochromatic triple in one
+half extends at one end. Many different steps must extend a triple of
+the critical set to a fourth point of the same fixed second color.
 -/
 namespace OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1
 
@@ -1100,23 +1103,21 @@ private theorem cover_by_original_classes {n q k : ℕ} (S : Finset ℕ) (hs : S
     exact insert_subset (mem_filter.mpr ⟨h₀.1,h₀.2.1⟩) (insert_subset
       (mem_filter.mpr ⟨h₁.1,h₁.2.1⟩) (singleton_subset_iff.mpr (mem_filter.mpr ⟨h₂.1,h₂.2.1⟩)))
 
-/-- Compress a finite set into an interval quadratic in its cardinality.
-Multiplication modulo a large prime separates the points into distinct
-bins. Two parity bits suffice to preserve midpoint equations inside each
-tag. This is a finite dilation argument of the type used for transferring
-progression-free sets to arbitrary integer sets (O'Bryant, 2013). -/
-theorem compress_midpoints (A : Finset ℕ) :
-    ∃ h : ℕ → ℕ, ∃ tag : ℕ → Fin 2 × Fin 2, Set.InjOn h (A : Set ℕ) ∧
-      (∀ x, h x < 8*(A.card+1)^2) ∧
+/-- A finite list of forbidden distances can be separated at every translate.
+The dilation only needs to avoid one short modular interval per distance.
+Two parity bits preserve midpoint equations within each tag. -/
+theorem compress_steps (D : Finset ℕ) (positive : ∀ s ∈ D, 0 < s) :
+    ∃ h : ℕ → ℕ, ∃ tag : ℕ → Fin 2 × Fin 2,
+      (∀ a s, s ∈ D → h a ≠ h (a+s)) ∧ (∀ x, h x < 8*(D.card+1)) ∧
       ∀ x y z : ℕ, x+z = y+y → tag x = tag y → tag z = tag y →
         h x+h z = h y+h y := by
   classical
-  let M := 4*(A.card+1)^2
+  let M := 4*(D.card+1)
   have hM : 0 < M := by dsimp [M]; positivity
-  obtain ⟨p,hl,hp⟩ := Nat.exists_infinite_primes (max (A.sup id+1) (2*M+3))
+  obtain ⟨p,hl,hp⟩ := Nat.exists_infinite_primes (max (D.sup id+1) (2*M+3))
   have hP : 2*M+3 ≤ p := le_trans (le_max_right ..) hl
-  have below (x : ℕ) (hx : x ∈ A) : x < p := by
-    have hx' : x ≤ A.sup id := le_sup (f := id) hx
+  have below (x : ℕ) (hx : x ∈ D) : x < p := by
+    have hx' : x ≤ D.sup id := le_sup (f := id) hx
     have := le_trans (le_max_left ..) hl
     omega
   let : Fact p.Prime := ⟨hp⟩
@@ -1136,28 +1137,23 @@ theorem compress_midpoints (A : Finset ℕ) :
     have h' := card_image_le (s := range w) (f := fun a : ℕ => -(a : ZMod p))
     simp only [card_range] at h h'
     omega
-  let pairs := (A ×ˢ A).filter (fun xy : ℕ × ℕ => xy.1 ≠ xy.2)
-  let bad (xy : ℕ × ℕ) := univ.filter (fun r : ZMod p => r*((xy.1:ZMod p)-(xy.2:ZMod p)) ∈ near)
-  have count (xy : ℕ × ℕ) (hxy : xy ∈ pairs) : (bad xy).card ≤ 2*w := by
-    obtain ⟨mem,hne⟩ := mem_filter.mp hxy
-    obtain ⟨ha,hb⟩ := mem_product.mp mem
-    have nonzero : (xy.1:ZMod p)-(xy.2:ZMod p) ≠ 0 := by
+  let bad (s : ℕ) := univ.filter (fun r : ZMod p => r*(s:ZMod p) ∈ near)
+  have count (s : ℕ) (hs : s ∈ D) : (bad s).card ≤ 2*w := by
+    have nonzero : (s:ZMod p) ≠ 0 := by
       intro eq
-      have he := (ZMod.natCast_eq_natCast_iff' ..).mp (sub_eq_zero.mp eq)
-      exact hne (by simpa only [Nat.mod_eq_of_lt (below _ ha),Nat.mod_eq_of_lt (below _ hb)] using he)
+      have he := (ZMod.natCast_eq_natCast_iff' s 0 p).mp (by simpa using eq)
+      have hs₀ := positive s hs
+      rw [Nat.mod_eq_of_lt (below s hs),Nat.zero_mod] at he
+      omega
     apply le_trans _ sizeNear
-    apply card_le_card_of_injOn (fun r : ZMod p => r*((xy.1:ZMod p)-(xy.2:ZMod p)))
+    apply card_le_card_of_injOn (fun r : ZMod p => r*(s:ZMod p))
     · exact fun r hr => (mem_filter.mp hr).2
     · exact fun _ _ _ _ eq => mul_right_cancel₀ nonzero eq
-  have nPairs : pairs.card ≤ A.card*A.card := (card_mono (filter_subset ..)).trans_eq (card_product ..)
-  have forbidden : (pairs.biUnion bad).card < (univ : Finset (ZMod p)).card := calc
-    _ ≤ ∑ xy ∈ pairs, (bad xy).card := card_biUnion_le
-    _ ≤ ∑ _ ∈ pairs, 2*w := sum_le_sum count
-    _ = pairs.card*(2*w) := by simp
-    _ ≤ (A.card*A.card)*(2*w) := Nat.mul_le_mul_right _ nPairs
-    _ < w*M := by
-      dsimp [M]
-      nlinarith only [hw,Nat.zero_le (w*A.card),Nat.zero_le (w*A.card*A.card)]
+  have forbidden : (D.biUnion bad).card < (univ : Finset (ZMod p)).card := calc
+    _ ≤ ∑ s ∈ D, (bad s).card := card_biUnion_le
+    _ ≤ ∑ _ ∈ D, 2*w := sum_le_sum count
+    _ = D.card*(2*w) := by simp
+    _ < w*M := by dsimp [M]; nlinarith only [hw,Nat.zero_le (w*D.card)]
     _ ≤ p := wm
     _ = _ := by simp
   obtain ⟨r,-,hr⟩ := Finset.exists_mem_notMem_of_card_lt_card forbidden
@@ -1177,17 +1173,14 @@ theorem compress_midpoints (A : Finset ℕ) :
     · exact mem_union_left _ (mem_image.mpr ⟨a-b,mem_range.mpr (by omega),Nat.cast_sub hab⟩)
     · exact mem_union_right _ (mem_image.mpr ⟨b-a,mem_range.mpr (by omega),by rw [Nat.cast_sub hab]; abel⟩)
   refine ⟨h,tag,?_,?_,?_⟩
-  · intro a ha b hb eq
-    by_contra ne
+  · intro a s hs eq
     apply hr
-    apply mem_biUnion.mpr
-    refine ⟨(a,b),mem_filter.mpr ⟨mem_product.mpr ⟨ha,hb⟩,ne⟩,mem_filter.mpr ⟨mem_univ _,?_⟩⟩
-    change r*((a:ZMod p)-(b:ZMod p)) ∈ near
-    rw [mul_sub,← castU,← castU]
-    exact dist eq
+    refine mem_biUnion.mpr ⟨s,hs,mem_filter.mpr ⟨mem_univ _,?_⟩⟩
+    have sep := dist (a := u (a+s)) (b := u a) eq.symm
+    simpa only [castU,Nat.cast_add,mul_add,add_sub_cancel_left] using sep
   · intro x
     have hw₁ : w+1 ≤ 2*w := by omega
-    have len : p < w*(8*(A.card+1)^2) := calc
+    have len : p < w*(8*(D.card+1)) := calc
       _ < (w+1)*M := large
       _ ≤ (2*w)*M := Nat.mul_le_mul_right _ hw₁
       _ = _ := by dsimp [M]; ring
@@ -1221,30 +1214,55 @@ theorem compress_midpoints (A : Finset ℕ) :
       have hg := Nat.mul_le_mul_left w gap
       nlinarith only [hg,eqU,rep x,rep y,rep z,rangeR y,Nat.zero_le (u x%w),Nat.zero_le (u z%w)]
 
-/-- Pull an interval cover back to an arbitrary finite set. The two parity
-bits increase the number of colors by a factor of four. -/
-theorem pull_back_interval_colors (A : Finset ℕ) {t k : ℕ} (budget : 4*t ≤ k)
-    (B : Fin t → Finset ℕ) (cover : Icc 1 (8*(A.card+1)^2) ⊆ univ.biUnion B)
-    (free : ∀ i, ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) :
-    ∃ c : ℕ → Fin k, ∀ a d : ℕ, 0 < d → ({a,a+d,a+2*d} : Finset ℕ) ⊆ A →
-      c a = c (a+d) → c (a+d) = c (a+2*d) → False := by
+/-- Compress a finite set into an interval quadratic in its cardinality.
+Multiplication modulo a large prime separates the points into distinct
+bins. Two parity bits suffice to preserve midpoint equations inside each
+tag. This is a finite dilation argument of the type used for transferring
+progression-free sets to arbitrary integer sets (O'Bryant, 2013). -/
+theorem compress_midpoints (A : Finset ℕ) :
+    ∃ h : ℕ → ℕ, ∃ tag : ℕ → Fin 2 × Fin 2, Set.InjOn h (A : Set ℕ) ∧
+      (∀ x, h x < 8*(A.card+1)^2) ∧
+      ∀ x y z : ℕ, x+z = y+y → tag x = tag y → tag z = tag y →
+        h x+h z = h y+h y := by
   classical
-  obtain ⟨h,tag,inj,below,mid⟩ := compress_midpoints A
+  let D := ((A ×ˢ A).image (fun p : ℕ × ℕ => p.2-p.1)).erase 0
+  have pos (s : ℕ) (hs : s ∈ D) : 0 < s := Nat.pos_of_ne_zero (mem_erase.mp hs).1
+  have size : D.card ≤ A.card*A.card :=
+    (card_le_card (erase_subset ..)).trans (card_image_le.trans_eq (card_product ..))
+  obtain ⟨h,tag,sep,below,mid⟩ := compress_steps D pos
+  have diff {a b : ℕ} (ha : a ∈ A) (hb : b ∈ A) (lt : a < b) : h a ≠ h b := by
+    have hd : b-a ∈ D := mem_erase.mpr ⟨by omega,
+      mem_image.mpr ⟨(a,b),mem_product.mpr ⟨ha,hb⟩,rfl⟩⟩
+    simpa only [show a+(b-a)=b by omega] using sep a (b-a) hd
+  refine ⟨h,tag,?_,fun x => (below x).trans_le (by nlinarith only [size,Nat.zero_le A.card]),mid⟩
+  intro a ha b hb eq
+  rcases lt_trichotomy a b with lt | rfl | gt
+  · exact (diff ha hb lt eq).elim
+  · rfl
+  · exact (diff hb ha gt eq.symm).elim
+
+private theorem pull_back_midpoint_map {N t k : ℕ} (P : ℕ → ℕ → Prop) (h : ℕ → ℕ)
+    (tag : ℕ → Fin 2 × Fin 2) (sep : ∀ a d, P a d → h a ≠ h (a+d))
+    (below : ∀ x, h x < N) (mid : ∀ x y z : ℕ, x+z=y+y → tag x=tag y → tag z=tag y →
+      h x+h z=h y+h y) (budget : 4*t ≤ k) (B : Fin t → Finset ℕ)
+    (cover : Icc 1 N ⊆ univ.biUnion B)
+    (free : ∀ i, ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) :
+    ∃ c : ℕ → Fin k, ∀ a d, P a d → c a = c (a+d) → c (a+d) = c (a+2*d) → False := by
+  classical
   have colors (x : ℕ) : ∃ i, h x+1 ∈ B i := by
     obtain ⟨i,-,hi⟩ := mem_biUnion.mp (cover (mem_Icc.mpr ⟨by omega,by have := below x; omega⟩ :
-      h x+1 ∈ Icc 1 (8*(A.card+1)^2)))
+      h x+1 ∈ Icc 1 (N)))
     exact ⟨i,hi⟩
   choose col mem using colors
   let idx := Fintype.equivFinOfCardEq (α := (Fin 2 × Fin 2) × Fin t) (n := 4*t) (by simp)
   let c (x : ℕ) := Fin.castLE budget (idx (tag x,col x))
   have labels {x y : ℕ} (hc : c x = c y) : (tag x,col x) = (tag y,col y) :=
     idx.injective (Fin.ext (congrArg (fun v : Fin k => v.val) hc))
-  refine ⟨c,fun a d hd subA h₁ h₂ => ?_⟩
+  refine ⟨c,fun a d hd h₁ h₂ => ?_⟩
   have t₁ := labels h₁
   have t₂ := labels h₂
   have hm := mid a (a+d) (a+2*d) (by omega) (congrArg Prod.fst t₁) (congrArg Prod.fst t₂.symm)
-  have injne : h a ≠ h (a+d) := fun eq => (show a ≠ a+d by omega)
-    (inj (subA (by simp)) (subA (by simp)) eq)
+  have injne := sep a d hd
   let i := col (a+d)
   have p₁ : h a+1 ∈ B i := by
     have hi : col a = i := congrArg Prod.snd t₁
@@ -1267,15 +1285,34 @@ theorem pull_back_interval_colors (A : Finset ℕ) {t k : ℕ} (budget : 4*t ≤
   · exact blocked _ _ _ p₁ p₂ p₃ (by omega) (by omega)
   · exact blocked _ _ _ p₃ p₂ p₁ (by omega) (by omega)
 
-/-- Even one surviving color-critical set must have quasipolynomially
-many elements as a function of its unavailable palette, regardless of
-how far apart those elements lie. -/
-theorem critical_cardinality {A : Finset ℕ} {k d : ℕ} (hd : 0 < d) (hk : 2^(5*d+2) ≤ k)
-    (hard : ¬ ∃ c : ℕ → Fin k, ∀ a s : ℕ, 0 < s → ({a,a+s,a+2*s} : Finset ℕ) ⊆ A →
-      c a = c (a+s) → c (a+s) = c (a+2*s) → False) :
-    2^(2*d^2) < 8*(A.card+1)^2 := by
-  by_contra! small
-  obtain ⟨t,⟨B,cover,free⟩,price⟩ := short_range (n := 8*(A.card+1)^2) (q := 2^(3*d)) hd le_rfl small
+/-- A palette for a short interval excludes every translate of every selected step. -/
+theorem color_selected_steps (D : Finset ℕ) (positive : ∀ s ∈ D, 0 < s) {t k : ℕ}
+    (budget : 4*t ≤ k) (B : Fin t → Finset ℕ) (cover : Icc 1 (8*(D.card+1)) ⊆ univ.biUnion B)
+    (free : ∀ i, ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) :
+    ∃ c : ℕ → Fin k, ∀ a s, s ∈ D → c a = c (a+s) → c (a+s) = c (a+2*s) → False := by
+  obtain ⟨h,tag,sep,below,mid⟩ := compress_steps D positive
+  exact pull_back_midpoint_map (fun _ s => s ∈ D) h tag sep below mid budget B cover free
+
+/-- Pull an interval cover back to an arbitrary finite set. The two parity
+bits increase the number of colors by a factor of four. -/
+theorem pull_back_interval_colors (A : Finset ℕ) {t k : ℕ} (budget : 4*t ≤ k)
+    (B : Fin t → Finset ℕ) (cover : Icc 1 (8*(A.card+1)^2) ⊆ univ.biUnion B)
+    (free : ∀ i, ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3) :
+    ∃ c : ℕ → Fin k, ∀ a d : ℕ, 0 < d → ({a,a+d,a+2*d} : Finset ℕ) ⊆ A →
+      c a = c (a+d) → c (a+d) = c (a+2*d) → False := by
+  classical
+  obtain ⟨h,tag,inj,below,mid⟩ := compress_midpoints A
+  let P (a d : ℕ) := 0 < d ∧ ({a,a+d,a+2*d} : Finset ℕ) ⊆ A
+  have sep (a d : ℕ) (hp : P a d) : h a ≠ h (a+d) := by
+    obtain ⟨hd,sub⟩ := hp
+    exact fun eq => (show a ≠ a+d by omega) (inj (sub (by simp)) (sub (by simp)) eq)
+  obtain ⟨c,hc⟩ := pull_back_midpoint_map P h tag sep below mid budget B cover free
+  exact ⟨c,fun a d hd sub => hc a d ⟨hd,sub⟩⟩
+
+private theorem short_palette {d N : ℕ} (hd : 0 < d) (small : N ≤ 2^(2*d^2)) :
+    ∃ t ≤ 2^(5*d), ∃ B : Fin t → Finset ℕ, Icc 1 N ⊆ univ.biUnion B ∧
+      ∀ i, ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3 := by
+  obtain ⟨t,⟨B,cover,free⟩,price⟩ := short_range (n := N) (q := 2^(3*d)) hd le_rfl small
   have identity : ((2:ℝ)^(5*d))^(3/5:ℝ) = (2:ℝ)^(3*d) := by
     rw [← Real.rpow_natCast,← Real.rpow_mul (by norm_num : (0:ℝ) ≤ 2),← Real.rpow_natCast]
     push_cast
@@ -1287,9 +1324,35 @@ theorem critical_cardinality {A : Finset ℕ} {k d : ℕ} (hd : 0 < d) (hk : 2^(
     have hh := Real.rpow_lt_rpow (by positivity : (0:ℝ) ≤ (2:ℝ)^(5*d)) lt (by norm_num : (0:ℝ) < 3/5)
     rw [identity] at hh
     exact hh.not_ge (by simpa using price)
+  exact ⟨t,bound,B,cover,fun i => (free i).2⟩
+
+/-- Even one surviving color-critical set must have quasipolynomially
+many elements as a function of its unavailable palette, regardless of
+how far apart those elements lie. -/
+theorem critical_cardinality {A : Finset ℕ} {k d : ℕ} (hd : 0 < d) (hk : 2^(5*d+2) ≤ k)
+    (hard : ¬ ∃ c : ℕ → Fin k, ∀ a s : ℕ, 0 < s → ({a,a+s,a+2*s} : Finset ℕ) ⊆ A →
+      c a = c (a+s) → c (a+s) = c (a+2*s) → False) :
+    2^(2*d^2) < 8*(A.card+1)^2 := by
+  by_contra! small
+  obtain ⟨t,bound,B,cover,free⟩ := short_palette hd small
   apply hard
-  apply pull_back_interval_colors A (le_trans (Nat.mul_le_mul_left 4 bound) ?_) B cover (fun i => (free i).2)
+  apply pull_back_interval_colors A (le_trans (Nat.mul_le_mul_left 4 bound) ?_) B cover free
   simpa [pow_add,Nat.mul_comm] using hk
+
+/-- A set that resists k colors must realize many different three-term progression steps. -/
+theorem critical_step_count {A D : Finset ℕ} {k d : ℕ} (hd : 0 < d) (hk : 2^(5*d+2) ≤ k)
+    (positive : ∀ s ∈ D, 0 < s)
+    (hits : ∀ a s : ℕ, 0 < s → ({a,a+s,a+2*s} : Finset ℕ) ⊆ A → s ∈ D)
+    (hard : ¬ ∃ c : ℕ → Fin k, ∀ a s : ℕ, 0 < s → ({a,a+s,a+2*s} : Finset ℕ) ⊆ A →
+      c a = c (a+s) → c (a+s) = c (a+2*s) → False) :
+    2^(2*d^2) < 8*(D.card+1) := by
+  by_contra! small
+  obtain ⟨t,bound,B,cover,free⟩ := short_palette hd small
+  have budget : 4*t ≤ k := (Nat.mul_le_mul_left 4 bound).trans (by simpa [pow_add,Nat.mul_comm] using hk)
+  obtain ⟨c,hc⟩ := color_selected_steps D positive budget B cover free
+  exact hard ⟨c,fun a s hs sub => hc a s (hits a s hs sub)⟩
+
+
 
 /-- The unresolved inputs persist through every finite peeling schedule
 within the same color budget. Each surviving obstruction includes a
@@ -1369,5 +1432,145 @@ theorem ramsey_of_persistent_fans :
     obtain ⟨j,hj⟩ := fail
     obtain ⟨S,sub,nonempty,resists,fans⟩ := critical_fan _ k hk hj
     exact ⟨j,S,sub,nonempty,resists,(fun _ hd hbudget' => critical_cardinality hd hbudget' resists),fans⟩
+
+/-- In a single original color class, a set that resists k colors forces
+many distinct four-term steps between it and one fixed second color.
+Three consecutive terms belong to the set and the fourth has that second
+color. The progression may extend in either direction. -/
+theorem critical_fourth_color {n q k d M : ℕ} (f : ℕ → ℕ) (j : Fin q) (S : Finset ℕ)
+    (inside : S ⊆ Icc 1 n) (mono : ∀ x ∈ S, f x = j.val)
+    (bound : ∀ x ∈ Icc 1 n, f x < q)
+    (noFour : ¬ ∃ a s : ℕ, 0 < s ∧ ∀ i < 4, a+i*s ∈ Icc 1 n ∧ f (a+i*s) = f a)
+    (hard : ¬ ∃ c : ℕ → Fin k, ∀ a s : ℕ, 0 < s → ({a,a+s,a+2*s} : Finset ℕ) ⊆ S →
+      c a = c (a+s) → c (a+s) = c (a+2*s) → False)
+    (hd : 0 < d) (hk : 2^(5*d+3) ≤ k) (hM : 8*((q-1)*M+1) ≤ 2^(2*d^2)) :
+    ∃ l : Fin q, l ≠ j ∧ M < ((Icc 1 n).filter (fun s => ∃ b ∈ Icc 1 n, b+3*s ≤ n ∧
+      ((b ∈ S ∧ b+s ∈ S ∧ b+2*s ∈ S ∧ f (b+3*s) = l.val) ∨
+       (b+s ∈ S ∧ b+2*s ∈ S ∧ b+3*s ∈ S ∧ f b = l.val)))).card := by
+  classical
+  let steps (l : Fin q) := (Icc 1 n).filter (fun s => ∃ b ∈ Icc 1 n, b+3*s ≤ n ∧
+    ((b ∈ S ∧ b+s ∈ S ∧ b+2*s ∈ S ∧ f (b+3*s) = l.val) ∨
+     (b+s ∈ S ∧ b+2*s ∈ S ∧ b+3*s ∈ S ∧ f b = l.val)))
+  change ∃ l : Fin q, l ≠ j ∧ M < (steps l).card
+  by_contra! few
+  let others := (univ : Finset (Fin q)).erase j
+  let D := others.biUnion steps
+  have pos (s : ℕ) (hs : s ∈ D) : 0 < s := by
+    obtain ⟨l,-,hl⟩ := mem_biUnion.mp hs
+    exact (mem_Icc.mp (mem_filter.mp hl).1).1
+  have size : D.card ≤ (q-1)*M := calc
+    _ ≤ ∑ l ∈ others, (steps l).card := card_biUnion_le
+    _ ≤ ∑ _ ∈ others, M := sum_le_sum (fun l hl => few l (mem_erase.mp hl).1)
+    _ = others.card*M := by simp
+    _ = (q-1)*M := by simp [others]
+  have different {b s : ℕ} (hs : 0 < s) (lo : 1 ≤ b) (hi : b+3*s ≤ n)
+      (h₀ : f b = j.val) (h₁ : f (b+s) = j.val) (h₂ : f (b+2*s) = j.val)
+      (h₃ : f (b+3*s) = j.val) : False := by
+    apply noFour
+    refine ⟨b,s,hs,fun i hi' => ⟨mem_Icc.mpr ?_,?_⟩⟩
+    · have := Nat.mul_le_mul_right s (show i ≤ 3 by omega)
+      omega
+    · interval_cases i <;> simp_all
+  let side (x : ℕ) := decide (2*x ≤ n)
+  have hits (a s : ℕ) (hs : 0 < s) (sub : ({a,a+s,a+2*s} : Finset ℕ) ⊆ S)
+      (same : side a = side (a+2*s)) : s ∈ D := by
+    have ha : a ∈ S := sub (by simp)
+    have hb : a+s ∈ S := sub (by simp)
+    have hc : a+2*s ∈ S := sub (by simp)
+    have alo := (mem_Icc.mp (inside ha)).1
+    have chi := (mem_Icc.mp (inside hc)).2
+    have si : s ∈ Icc 1 n := mem_Icc.mpr ⟨hs,by omega⟩
+    by_cases forward : a+3*s ≤ n
+    · have he : a+3*s ∈ Icc 1 n := mem_Icc.mpr ⟨by omega,forward⟩
+      let l : Fin q := ⟨f (a+3*s),bound _ he⟩
+      have ne : l ≠ j := fun eq =>
+        different hs alo forward (mono _ ha) (mono _ hb) (mono _ hc) (congrArg Fin.val eq)
+      exact mem_biUnion.mpr ⟨l,mem_erase.mpr ⟨ne,mem_univ _⟩,
+        mem_filter.mpr ⟨si,a,inside ha,forward,Or.inl ⟨ha,hb,hc,rfl⟩⟩⟩
+    · have back : s < a := by
+        by_cases left : 2*a ≤ n
+        · have right : 2*(a+2*s) ≤ n := by simpa [side,left] using same.symm
+          omega
+        · omega
+      let b := a-s
+      have h₁ : b+s = a := by dsimp [b]; omega
+      have h₂ : b+2*s = a+s := by omega
+      have h₃ : b+3*s = a+2*s := by omega
+      have he : b ∈ Icc 1 n := mem_Icc.mpr ⟨by dsimp [b]; omega,by omega⟩
+      let l : Fin q := ⟨f b,bound _ he⟩
+      have ne : l ≠ j := by
+        intro eq
+        apply different hs (mem_Icc.mp he).1 (h₃ ▸ chi) (congrArg Fin.val eq)
+        · simpa only [h₁] using mono _ ha
+        · simpa only [h₂] using mono _ hb
+        · simpa only [h₃] using mono _ hc
+      exact mem_biUnion.mpr ⟨l,mem_erase.mpr ⟨ne,mem_univ _⟩,mem_filter.mpr
+        ⟨si,b,he,h₃ ▸ chi,Or.inr ⟨h₁ ▸ ha,h₂ ▸ hb,h₃ ▸ hc,rfl⟩⟩⟩
+  have small : 8*(D.card+1) ≤ 2^(2*d^2) :=
+    (Nat.mul_le_mul_left 8 (Nat.add_le_add_right size 1)).trans hM
+  obtain ⟨t,price,B,cover,free⟩ := short_palette hd small
+  obtain ⟨c,hc⟩ := color_selected_steps D pos le_rfl B cover free
+  have budget : 2*(4*t) ≤ k := calc
+    _ ≤ 2*(4*2^(5*d)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ price)
+    _ = 2^(5*d+3) := by rw [pow_add]; ring
+    _ ≤ k := hk
+  let idx := Fintype.equivFinOfCardEq (α := Bool × Fin (4*t)) (n := 2*(4*t)) (by simp)
+  let label (x : ℕ) := Fin.castLE budget (idx (side x,c x))
+  have labels {x y : ℕ} (eq : label x = label y) : (side x,c x) = (side y,c y) :=
+    idx.injective (Fin.ext (congrArg (fun v : Fin k => v.val) eq))
+  apply hard
+  refine ⟨label,fun a s hs sub eq₁ eq₂ => ?_⟩
+  exact hc a s (hits a s hs sub (congrArg Prod.fst (labels (eq₁.trans eq₂))))
+    (congrArg Prod.snd (labels eq₁)) (congrArg Prod.snd (labels eq₂))
+
+
+/-- It suffices to handle persistent obstructions whose surviving critical
+sets generate many distinct four-term steps to a fixed second color. -/
+theorem ramsey_of_fourth_color_steps :
+    let covers (n : ℕ) (S : Finset ℕ) (t : ℕ) := ∃ B : Fin t → Finset ℕ,
+      S ⊆ univ.biUnion B ∧ ∀ i, B i ⊆ Icc 1 n ∧ ((B i : Finset ℕ) : Set ℕ).IsAPOfLengthFree 3
+    let valid (k : ℕ) (S : Finset ℕ) (c : ℕ → Fin k) := ∀ a d : ℕ, 0 < d →
+      ({a,a+d,a+2*d} : Finset ℕ) ⊆ S → c a = c (a+d) → c (a+d) = c (a+2*d) → False
+    let cut (n : ℕ) (f : ℕ → ℕ) (S : Finset ℕ) (j : ℕ) := S.filter (fun x => j^2 <
+      ((Icc 1 n).filter (fun d => ∃ a ∈ S, a+d ∈ S ∧ a+2*d ∈ S ∧
+        f a = f (a+d) ∧ f (a+d) = f (a+2*d) ∧ x ∈ ({a,a+d,a+2*d} : Finset ℕ))).card)
+    let steps (n : ℕ) (f : ℕ → ℕ) (S : Finset ℕ) (l : ℕ) := (Icc 1 n).filter (fun s =>
+      ∃ b ∈ Icc 1 n, b+3*s ≤ n ∧
+        ((b ∈ S ∧ b+s ∈ S ∧ b+2*s ∈ S ∧ f (b+3*s) = l) ∨
+         (b+s ∈ S ∧ b+2*s ∈ S ∧ b+3*s ∈ S ∧ f b = l)))
+    (∃ σ D : ℝ, 1/2 < σ ∧ 0 < D ∧ ∀ n q : ℕ, 2 ≤ n → ∀ f : ℕ → ℕ,
+      (∀ x ∈ Icc 1 n, f x < q) →
+      (¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < 4, a+i*d ∈ Icc 1 n ∧ f (a+i*d) = f a) →
+      (∀ k : ℕ, 0 < k → k^3 ≤ q^2 → ∀ ks : List ℕ, (∀ j ∈ ks, 0 < j) → ks.sum ≤ k →
+        let core := ks.foldl (cut n f) (Icc 1 n)
+        ¬ covers n core (q*k) ∧ ∃ j : Fin q, ∃ S ⊆ core.filter (fun x => f x = j.val),
+          S.Nonempty ∧ (¬ ∃ c, valid k S c) ∧
+          (∀ d : ℕ, 0 < d → 2^(5*d+2) ≤ k → 2^(2*d^2) < 8*(S.card+1)^2) ∧
+          (∀ d M : ℕ, 0 < d → 2^(5*d+3) ≤ k → 8*((q-1)*M+1) ≤ 2^(2*d^2) →
+            ∃ l : Fin q, l ≠ j ∧ M < (steps n f S l.val).card) ∧
+          ∀ x ∈ S, (∃ c, valid k (S.erase x) c) ∧
+          ∃ a d : Fin k → ℕ, (∀ i, 0 < d i ∧ x ∈ ({a i,a i+d i,a i+2*d i} : Finset ℕ) ∧
+            ({a i,a i+d i,a i+2*d i} : Finset ℕ) ⊆ S) ∧ ∀ i l, i ≠ l →
+            Disjoint (({a i,a i+d i,a i+2*d i} : Finset ℕ).erase x)
+              (({a l,a l+d l,a l+2*d l} : Finset ℕ).erase x)) →
+      ∃ t : ℕ, covers n (Icc 1 n) t ∧ (t:ℝ)^σ ≤ D*q) → H2 := by
+  classical
+  intro covers valid cut steps hard
+  obtain ⟨σ,D,hσ,hD,hard⟩ := hard
+  apply ramsey_of_persistent_fans
+  refine ⟨σ,D,hσ,hD,?_⟩
+  intro n q hn f bound noFour old
+  apply hard n q hn f bound noFour
+  intro k hk hscale ks pos sum
+  obtain ⟨noCover,j,S,sub,nonempty,resists,hcard,fans⟩ := old k hk hscale ks pos sum
+  refine ⟨noCover,j,S,sub,nonempty,resists,hcard,?_,fans⟩
+  have shrinks (l : List ℕ) (T : Finset ℕ) : l.foldl (cut n f) T ⊆ T := by
+    induction l generalizing T with
+    | nil => exact Subset.rfl
+    | cons i is ih => exact (ih (cut n f T i)).trans (filter_subset ..)
+  have inside : S ⊆ Icc 1 n := sub.trans ((filter_subset ..).trans (shrinks ks _))
+  have mono (x : ℕ) (hx : x ∈ S) : f x = j.val := (mem_filter.mp (sub hx)).2
+  intro d M hd hbudget cap
+  exact critical_fourth_color f j S inside mono bound noFour resists hd hbudget cap
 
 end OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1
