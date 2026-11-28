@@ -129,7 +129,7 @@ private lemma Good.prod_zero {ι : Type*} {p : ℕ} (hp : 0 < p) (s : Finset ι)
     (f : ι → PowerSeries (ZMod (p ^ 2))) (hf : ∀ i ∈ s, Good p (f i) 0) :
     Good p (∏ i ∈ s, f i) 0 := by
   classical
-  induction s using induction_on with
+  induction s using Finset.induction_on with
   | empty => simpa using Good.one
   | insert a s ha ih =>
     rw [prod_insert ha]
