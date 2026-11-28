@@ -1,6 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H1_R2
 
-/- The prime-factor balance excludes the first three possible 2-adic orders of
+/-! The prime-factor balance excludes the first three possible 2-adic orders of
    the exponent of 17, and 241 excludes multiples of 3 in the dyadic exponent.
    The small supplier split builds on ChristFollower873461's PR #45062.
    The analytic estimate uses DPS0340's parent reduction #40482. -/
@@ -161,7 +161,8 @@ lemma small_supplier {a e : ℕ} {P : Finset ℕ}
     (fun x hx => ⟨pos x (Finset.mem_filter.mp hx).1, (bounds x (sub (Finset.mem_filter.mp hx).1)).2⟩)
     (by norm_num [β])
   have sharp := zleaves_one (z := 17) (s := 3) (q0 := 67) (by norm_num) (by norm_num) (by norm_num)
-    (fun k h1 h2 hp => by interval_cases k <;> norm_num at hp ⊢)
+    (fun k h1 h2 hp => (by decide : ∀ j : Fin 4, 1 ≤ j.val →
+      (2 ^ j.val * 17 - 1).Prime → 2 ^ j.val * 17 - 1 = 67) ⟨k, by omega⟩ h1 hp)
     (L := L) (fun x hx => hP x (sub hx))
     (fun x hx c hc h2 hd => Finset.mem_singleton.mp (leaf x hx c hc h2 hd))
   have zw : (∏ x ∈ L.filter (fun x => 17 ∣ x + 1), β x) ≤
