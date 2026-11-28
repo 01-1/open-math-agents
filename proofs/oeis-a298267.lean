@@ -32,7 +32,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a298267.main := by
     · norm_num [a]
     · norm_num [a]
     · simp only [show n + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 = n + 10 by omega]
-      simp only [show n + 10 - 1 = n + 9 by omega, show n + 10 - 2 = n + 8 by omega, show n + 10 - 3 = n + 7 by omega, show n + 10 - 4 = n + 6 by omega, show n + 10 - 5 = n + 5 by omega, show n + 10 - 6 = n + 4 by omega, show n + 10 - 7 = n + 3 by omega, show n + 10 - 8 = n + 2 by omega, show n + 10 - 9 = n + 1 by omega]
+      simp only [Nat.reduceSubDiff]
       simp only [show (n + 10 = 0) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 10 = 1) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 10 = 2) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 10 = 3) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 10 = 4) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 10 = 5) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 10 = 6) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 10 = 7) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 10 = 8) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 10 = 9) = False by simp only [eq_iff_iff, iff_false]; omega, if_false]
       have h : ((a (n + 10) - 2 * a (n + 9) + a (n + 8) - a (n + 3) + 2 * a (n + 2) - a (n + 1) : ℤ) : ℚ) = 0 := by
         exact_mod_cast P298267.rec (n + 1)
@@ -41,6 +41,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a298267.main := by
       linarith [h]
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 9 := ⟨n - 9, by omega⟩
-    rw [show m + 9 - 1 = m + 8 by omega, show m + 9 - 2 = m + 7 by omega, show m + 9 - 7 = m + 2 by omega,
-      show m + 9 - 8 = m + 1 by omega, show m + 9 - 9 = m by omega]
+    simp only [Nat.reduceSubDiff]
     linarith [P298267.rec m]
