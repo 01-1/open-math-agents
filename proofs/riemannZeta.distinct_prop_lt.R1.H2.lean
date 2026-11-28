@@ -1,16 +1,4 @@
 import OMAReductions.R_riemannZeta_distinct_prop_lt_R1
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Algebra.Order.Floor.Semifield
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Equiv.Sum
-import Mathlib.Topology.Order.Compact
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 Finite packing for the Montgomery--Taylor kernel.
