@@ -27189,6 +27189,40 @@
     "https://arxiv.org/abs/2610.05068"
    ],
    "reason": "The disproof is a degenerate-case and encoding artefact. With n=2 and K_2, [0,1] and [1,0] are the same Hamiltonian path in the paper (a path and its reversal are identified). In the formalization they are related only through Move, and no backbite exists for n=2, so ReflTransGen fails. Conjecture 7.8 itself is untouched."
+  },
+  "oeis-a004171": {
+   "date": "2026-11-28",
+   "pr": 38978,
+   "evidence": [
+    "https://oeis.org/A004171"
+   ],
+   "reason": "The statement says a Collatz orbit reaching 2^(2n+1) at a step t>=1 has an earlier power of 2. That is a two-line fact: the term before is either 2^(2n+2) or an odd m with 3m+1=2^(2n+1), and the second is impossible because 2^(2n+1) = 2 mod 3. Del Arte's comment is an explanatory remark, not an open conjecture. The statement is trivial."
+  },
+  "oeis-a267610": {
+   "date": "2026-11-28",
+   "pr": 38793,
+   "evidence": [
+    "https://oeis.org/A267610",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A267610Refutation.lean",
+    "https://zenodo.org/records/24552741"
+   ],
+   "reason": "Rascoe's g.f. for Rule 182 OFF counts is stated faithfully and proved (via Rule 90 / Pascal mod 2). But the entry has two conjectures, and the statement leaves out Wiseman's a(n)=A267700(n)-n on purpose. thatnealpatel refutes that one only literally (an off-by-one at n=2), and its shifted form is still open. So only one of the entry's conjectures is settled. Muñoz lists both as no-certificate."
+  },
+  "mo-207139": {
+   "date": "2026-11-28",
+   "pr": 38985,
+   "evidence": [
+    "https://mathoverflow.net/questions/207139"
+   ],
+   "reason": "The question is open-ended: 'how to find the coordinates of the extremal points' of the intersection. The statement is a self-chosen answer: the section equals the hull of an explicit candidate set (layer points and pairwise cuts, with permutations). Its extreme-point clause ('a candidate exposed by some strict linear functional against all other candidates') is close to the definition of a vertex of a finite hull, not explicit coordinates. Flagged as a self-chosen answer to an open-ended question."
+  },
+  "erdos-531": {
+   "date": "2026-11-28",
+   "pr": 38965,
+   "evidence": [
+    "https://www.erdosproblems.com/531"
+   ],
+   "reason": "Erdős 531 asks for estimates of the Folkman number F(k). The statement only proves that F(k) exists (Folkman's theorem, classical) plus a definitional equivalence: bounds hold iff the lower end fails and the upper end forces, which follows from monotonicity. No estimate is given. It is an unformalized open question, so the statement is trivial relative to the problem."
   }
  },
  "known": {
@@ -51727,6 +51761,110 @@
     "https://en.wikipedia.org/wiki/Bernoulli_number"
    ],
    "reason": "Wu's conjecture that every prime p>3 divides the numerator of B_{2p} is stated faithfully. It is a special case of Adams' theorem (1878): if p^e | n and (p-1) does not divide n, then p^e divides the numerator of B_n. For n=2p, p-1 divides 2p only when p is 2 or 3. The Lean proof (Faulhaber plus von Staudt-Clausen, p-adically) formalizes this classical fact."
+  },
+  "oeis-a157675": {
+   "date": "2026-11-28",
+   "pr": 38996,
+   "evidence": [
+    "https://oeis.org/A157675",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Algebraic/HannaSelfSubstitutionIntegralityA157675.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/hannasubst-a157675.md"
+   ],
+   "reason": "Hanna's integrality conjecture for A(x)=exp(Sum A(2^n x)^n x^n/n) is stated faithfully through the coefficient recursion. But trureturing proved exactly this claim (existence and integrality of every solution) in HannaSelfSubstitutionIntegralityA157675.lean, added 2026-11-13. That is two weeks before this site's proof (2026-11-28)."
+  },
+  "oeis-a163138": {
+   "date": "2026-11-28",
+   "pr": 38979,
+   "evidence": [
+    "https://oeis.org/A163138",
+    "https://arxiv.org/abs/2611.16283",
+    "https://doi.org/10.5281/zenodo.24366920"
+   ],
+   "reason": "Hanna's conjecture that A(x,q)=exp(Sum (q^n+A)^n x^n/n) has integer coefficients for every integer q is stated faithfully. The entry itself now cites J. P. Li, Y. M. Zhong and Y. B. Zhou, arXiv:2611.16283 (12 Nov 2026), which proves it (R_n(y)=q^n+y with integer q gives the A163138 conjecture). Lien-Hung Su's paper is cited too. Both come before the site's proof."
+  },
+  "oeis-a249833": {
+   "date": "2026-11-28",
+   "pr": 38931,
+   "evidence": [
+    "https://oeis.org/A249833",
+    "https://oeis.org/A370382",
+    "https://doi.org/10.5281/zenodo.24366920"
+   ],
+   "reason": "Kurkov's conjecture a(n)=A370382(n-1,0) is stated faithfully: the array recurrence and the e.g.f. equation B'=B+B^2 log B. Lien-Hung Su, Zenodo 24366920 (created 2026-11-20, cited in the entry), Theorem 10.1 ('Formal transport equivalence') proves T(n,0)=f_{n+1} for all n by a formal-flow argument. That is before the site's proof."
+  },
+  "oeis-a097083": {
+   "date": "2026-11-28",
+   "pr": 39022,
+   "evidence": [
+    "https://oeis.org/A097083",
+    "https://data.palomar-registry.org/api/v1/results?q=A097083",
+    "https://mathdiscoveries.org/results/fibonacci-sum-permutations",
+    "https://doi.org/10.2478/ausm-2022-0015"
+   ],
+   "reason": "The statement is faithful: the k with a unique Fibonacci-sum permutation are exactly floor(F(n+4)/sqrt5), n>=0, which gives 1,2,3,5,9. Hajnal (2022) proved one direction. Palomar entry PALOMAR-2026-11-22-000029 (Tyler B. Hughes, mathdiscoveries/fibonacci-sum-permutations) gives a Lean proof of both directions and of Reshetnikov's floor formula. It is registered 2026-11-22, v2 published 2026-11-28 12:52Z. The site's proof was authored 2026-11-28 19:03Z, after it."
+  },
+  "oeis-a281737": {
+   "date": "2026-11-28",
+   "pr": 38828,
+   "evidence": [
+    "https://oeis.org/A281737",
+    "https://oeis.org/A281735",
+    "https://github.com/lefttosolve2/open-math-agents/pull/32902"
+   ],
+   "reason": "The statement is faithful: Rule 390, cells (-n..0,0) read in binary. My simulation matches the data, and the g.f. holds to n=128. But the site already solved the sister entry A281735 (the same Rule 390 left half-axis, read in base 10; connoranderson, proof authored 2026-11-28 14:46Z), which fixes every one of these cell states for all n. That was before this proof (18:54Z). The open_review list records the sister A281738 as known for the same reason."
+  },
+  "oeis-a280415": {
+   "date": "2026-11-28",
+   "pr": 38796,
+   "evidence": [
+    "https://oeis.org/A280415",
+    "https://oeis.org/A280414"
+   ],
+   "reason": "The statement is faithful: Rule 262, cells (-n..0,0) read in binary, background evolving. My simulation matches the data, and the g.f. holds to n=128 (checked in the same way as Rule 390). But the site already solved the sister entry A280414 (the same Rule 262 x-axis, origin to right edge; VestigeClub, proof authored 2026-11-28 16:36Z), which fixes every one of these cell states. That was before this proof (18:53Z), and the left half follows by the rule's reflection symmetry. The open_review list treats A281738 as known for the same reason."
+  },
+  "oeis-a086551": {
+   "date": "2026-11-28",
+   "pr": 38837,
+   "evidence": [
+    "https://oeis.org/A086551",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A086551Refutation.lean"
+   ],
+   "reason": "The disproof uses the degenerate value a(2)=2 (tau(2)=2*tau(1)), so a(2)-1=1 is not prime. The OEIS data itself lists a(2)=2. Conjecture (2) was already refuted in the entry by Wasserman (2005: a(17)-1=241*4079), and thatnealpatel/proofs has a Lean refutation. Part (1), that no term is zero, is not addressed."
+  },
+  "mo-178758": {
+   "date": "2026-11-28",
+   "pr": 38967,
+   "evidence": [
+    "https://mathoverflow.net/questions/178758",
+    "https://math.stackexchange.com/questions/901497"
+   ],
+   "reason": "The statement (the sum of pairwise chord lengths of n points on the unit circle is maximised by the regular n-gon) is faithful to the question. But this is L. Fejes Tóth's classical 1956 theorem on sums of distances. The MO comment points to the asker's own MSE answer (901497, 2014), which proves it by a Jensen / sub-picket-fence argument."
+  },
+  "arxiv-2611.19659": {
+   "date": "2026-11-28",
+   "pr": 38961,
+   "evidence": [
+    "https://arxiv.org/abs/2611.19659"
+   ],
+   "reason": "The statement formalizes the paper's own results: D. R. Wood, 'Associahedra are 8-colourable' (arXiv:2611.19659, 14 Nov 2026), Theorem 1 (chi(A_n)<=8, for triangulations and trees) and Theorem 2 (quasigroup colourings need at least 4 labels). These are proved in the source paper, so the Lean proof formalizes a known result."
+  },
+  "arxiv-2602.07467": {
+   "date": "2026-11-28",
+   "pr": 38888,
+   "evidence": [
+    "https://arxiv.org/abs/2602.07467"
+   ],
+   "reason": "The statement formalizes the classification theorems of Boroja–Kokol Bukovšek–Stopar (arXiv:2602.07467) on the unital compressed commuting graph of M_3(GF(p)): the type table counts, the Theorem 4.1 isomorphism of V_(B) and V_(E) with the point-line flag graph, and the Section 5 attachments. These are the paper's proved results, not an open problem."
+  },
+  "wp-imbalance-conjecture": {
+   "date": "2026-11-28",
+   "pr": 38848,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Imbalance_conjecture",
+    "https://mathoverflow.net/questions/426935",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mo-426935.lean"
+   ],
+   "reason": "The statement of Kozerenko–Skochko's imbalance conjecture is faithful: if no edge joins vertices of equal degree, the imbalances form a degree sequence. But the proof file says its core is copied unchanged from the site's earlier merged proof of the equivalent problem mo-426935 (authored 2026-11-28 15:26Z), with only a new bridge. It is a duplicate of an earlier site solve."
   }
  },
  "reviewed": "2026-11-28"
