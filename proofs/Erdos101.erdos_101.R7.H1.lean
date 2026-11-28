@@ -4,7 +4,10 @@ import OMAReductions.R_Erdos101_erdos_101_R7
 -- uses note #217841
 -- uses note #217842
 
-/-! Affine normalization for the four-pencil reduction in PR 44153. -/
+/-! Affine normalization for the four-pencil reduction in PR 44153.
+The prerequisite reduction merged at fca8876eedd4338969bc3f98f5941037d99d97b5.
+Revalidated against upstream 9fe3e66910717242f2a438b8966fffaf7b06a049 with the official checker:
+accepted, with only propext, Classical.choice, and Quot.sound. -/
 
 namespace Erdos101.FourPencils
 
