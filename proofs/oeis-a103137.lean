@@ -33,36 +33,16 @@ theorem ode (S A : PowerSeries ℚ) (hS : S ^ 2 = 1 + 6 * X + X ^ 2)
     (hL : (2) * A = (3 + X) + (-1) * S) :
     (-3 * X - X ^ 2) * (A) + (1 + 6 * X + X ^ 2) * (X * d⁄dX ℚ A) = -4 * X := by
   have hdD : d⁄dX ℚ (1 + 6 * X + X ^ 2 : PowerSeries ℚ) = 6 + 2 * X := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+      simp [nC, Derivation.leibniz, derivative_pow] <;> ring
   have hS1 := sq_step S _ hS
   rw [hdD] at hS1
   have L0 := hL
   have dP1 : d⁄dX ℚ (2 : PowerSeries ℚ) = 0 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+      simp [nC, Derivation.leibniz, derivative_pow] <;> ring
   have dU1 : d⁄dX ℚ (3 + X : PowerSeries ℚ) = 1 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+      simp [nC, Derivation.leibniz, derivative_pow] <;> ring
   have dV1 : d⁄dX ℚ (-1 : PowerSeries ℚ) = 0 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+      simp [nC, Derivation.leibniz, derivative_pow] <;> ring
   have E1 := th_step _ _ _ _ _ L0
   simp only [dP1, dU1, dV1] at E1
   have L1 : (2 + 12 * X + 2 * X ^ 2) * (X * d⁄dX ℚ A) = (X + 6 * X ^ 2 + X ^ 3) + (-3 * X - X ^ 2) * S := by
