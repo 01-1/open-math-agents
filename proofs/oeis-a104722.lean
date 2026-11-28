@@ -37,7 +37,7 @@ lemma a_odd (n : ℕ) : a (2*n+1) = 2 * (catalan (n+1) : ℤ) := by
     _ = ∑ i ∈ range (n+1), 2 * ((catalan i : ℤ) * catalan (n-i)) := by
       apply sum_congr rfl
       intro i hi
-      have hi' : i ≤ n := by simpa using hi
+      have hi' : i ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hi)
       have h0 : (2*n+1-2*i)/2 = n-i := by omega
       have h1 : (2*n+1-(2*i+1))/2 = n-i := by omega
       simp only [b, h0, h1, show (2*i)/2 = i by omega, show (2*i+1)/2 = i by omega]
@@ -56,7 +56,7 @@ lemma a_even (n : ℕ) :
     rw [← catalan_sum n, ← sum_add_distrib]
     apply sum_congr rfl
     intro i hi
-    have hi' : i ≤ n := by simpa using hi
+    have hi' : i ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hi)
     have h0 : (2*(n+1)-2*i)/2 = n+1-i := by omega
     have h1 : (2*(n+1)-(2*i+1))/2 = n-i := by omega
     simp [b, h0, h1, show (2*i+1)/2 = i by omega]
@@ -81,44 +81,22 @@ theorem candidate : ∀ n : ℕ, 4 ≤ n →
     ((n : ℤ) + 4) * a n + ((n : ℤ) + 1) * a (n - 1) - 4 * ((n : ℤ) + 1) * a (n - 2)
       + 4 * (2 - (n : ℤ)) * a (n - 3) = 0 := by
   intro n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k+4 := ⟨n-4, by omega⟩
-  have hc1 := catalan_rec (k/2+1)
-  have hc2 := catalan_rec (k/2+2)
-  rcases Nat.mod_two_eq_zero_or_one k with hk | hk
-  · have he : k = 2*(k/2) := by omega
-    have h0 : k+4 = 2*(k/2+2) := by omega
-    have h1 : k+4-1 = 2*(k/2+1)+1 := by omega
-    have h2 : k+4-2 = 2*(k/2+1) := by omega
-    have h3 : k+4-3 = 2*(k/2)+1 := by omega
-    have ha0 : a (k+4) = (catalan (k/2+3) : ℤ) + catalan (k/2+2) := by
-      simpa [h0, Nat.add_assoc] using a_even (k/2+1)
-    have ha1 : a (k+4-1) = 2*(catalan (k/2+2) : ℤ) := by
-      simpa [h1, Nat.add_assoc] using a_odd (k/2+1)
-    have ha2 : a (k+4-2) = (catalan (k/2+2) : ℤ) + catalan (k/2+1) := by
-      simpa [h2] using a_even (k/2)
-    have ha3 : a (k+4-3) = 2*(catalan (k/2+1) : ℤ) := by
-      simpa [h3] using a_odd (k/2)
-    rw [ha0, ha1, ha2, ha3]
-    have hez : (k : ℤ) = 2 * (k/2 : ℕ) := by exact_mod_cast he
-    push_cast at *
-    nlinarith
-  · have he : k = 2*(k/2)+1 := by omega
-    have h0 : k+4 = 2*(k/2+2)+1 := by omega
-    have h1 : k+4-1 = 2*(k/2+2) := by omega
-    have h2 : k+4-2 = 2*(k/2+1)+1 := by omega
-    have h3 : k+4-3 = 2*(k/2+1) := by omega
-    have ha0 : a (k+4) = 2*(catalan (k/2+3) : ℤ) := by
-      simpa [h0, Nat.add_assoc] using a_odd (k/2+2)
-    have ha1 : a (k+4-1) = (catalan (k/2+3) : ℤ) + catalan (k/2+2) := by
-      simpa [h1, Nat.add_assoc] using a_even (k/2+1)
-    have ha2 : a (k+4-2) = 2*(catalan (k/2+2) : ℤ) := by
-      simpa [h2, Nat.add_assoc] using a_odd (k/2+1)
-    have ha3 : a (k+4-3) = (catalan (k/2+2) : ℤ) + catalan (k/2+1) := by
-      simpa [h3] using a_even (k/2)
-    rw [ha0, ha1, ha2, ha3]
-    have hez : (k : ℤ) = 2 * (k/2 : ℕ) + 1 := by exact_mod_cast he
-    push_cast at *
-    nlinarith
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
+  obtain ⟨m, hm⟩ := Nat.even_or_odd' k
+  have hc1 := catalan_rec (m+1)
+  have hc2 := catalan_rec (m+2)
+  push_cast at hc1 hc2
+  rcases hm with rfl | rfl
+  · change (_ + 4) * a (2*(m+1+1)) + (_ + 1) * a (2*(m+1)+1)
+      - 4 * (_ + 1) * a (2*(m+1)) + 4 * (2 - _) * a (2*m+1) = 0
+    rw [a_even (m+1), a_odd (m+1), a_even m, a_odd m]
+    push_cast
+    linear_combination 2 * hc2 + 6 * hc1
+  · change (_ + 4) * a (2*(m+2)+1) + (_ + 1) * a (2*(m+1+1))
+      - 4 * (_ + 1) * a (2*(m+1)+1) + 4 * (2 - _) * a (2*(m+1)) = 0
+    rw [a_odd (m+2), a_even (m+1), a_odd (m+1), a_even m]
+    push_cast
+    linear_combination 6 * hc2 + 2 * hc1
 
 end A104722Proof
 
