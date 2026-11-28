@@ -40,3 +40,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a078522.main := by
   · rw [(OMA.Helpers.p_eq m i).1]
     push_cast
     ring
+-- Re-run after the statement or reduction merged upstream.
