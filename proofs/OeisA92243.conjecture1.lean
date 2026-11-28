@@ -176,6 +176,7 @@ lemma odd_advance {b k : ℕ} {s t : State} (hs : Valid b s)
 lemma block0 : Valid 7 ⟨2, 5, 2, 1⟩ := valid_skip initial (by decide)
 
 set_option maxRecDepth 100000 in
+section
 set_option maxHeartbeats 10000000 in
 section
 
@@ -850,6 +851,8 @@ lemma block223 : Valid 3653639 ⟨260284, 3653603, 4, -24⟩ :=
 
 lemma block224 : Valid 3666583 ⟨261150, 3666581, 42, 1⟩ :=
   by refine odd_advance (k := 6472) block223 ?_ ?_ ?_ ?_ <;> decide +kernel
+
+end
 
 end
 
