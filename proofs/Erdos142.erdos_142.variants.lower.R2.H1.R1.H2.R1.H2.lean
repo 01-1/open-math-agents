@@ -1,21 +1,12 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R1
 
 open Real Filter in
+
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R1.H2 := by
   intro c η hc hη
-  have L := tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  refine Summable.of_norm_bounded_eventually_nat (summable_nat_pow_inv.2 one_lt_two) ?_
-  filter_upwards [eventually_gt_atTop 0, L.eventually_gt_atTop 0,
-    ((tendsto_rpow_atTop hη).comp L).eventually_ge_atTop (2 / c)] with j hj0 hl hp
-  have hj : (0 : ℝ) < j := Nat.cast_pos.2 hj0
-  have h4 : 1 ≤ log 4 := by rw [le_log_iff_exp_le zero_lt_four]; linarith [exp_one_lt_d9]
-  have hg : log j ≤ log (log ((4 : ℝ) ^ j)) := by
-    rw [log_pow]; gcongr
-    nlinarith
-  have h0 := hl.trans_le hg
-  have h2 := (div_le_iff₀ hc).1 (hp.trans (rpow_le_rpow hl.le hg hη.le))
-  rw [norm_of_nonneg (exp_pos _).le, ← exp_log (pow_pos hj 2), ← exp_neg, log_pow (j : ℝ) 2]
-  refine exp_le_exp.2 ?_
-  rw [rpow_add h0, rpow_one]
-  push_cast
-  nlinarith [mul_le_mul_of_nonneg_left h2 h0.le]
+  have E := eventually_gt_atTop (0:ℝ)
+  have l : 0 < log 4 := by positivity
+  apply ((summable_nat_rpow.2 (neg_lt_neg one_lt_two)).mul_right _).of_norm_bounded_eventually_nat
+  filter_upwards [(tendsto_natCast_atTop_atTop.atTop_mul_const l).eventually (E.and (tendsto_log_atTop.eventually (E.and (((tendsto_rpow_atTop hη).const_mul_atTop hc).eventually_ge_atTop 2))))] with j ⟨hz,hy,hj⟩
+  rw [log_pow, norm_eq_abs, abs_exp, ← mul_rpow j.cast_nonneg l.le, rpow_def_of_pos hz, exp_le_exp, rpow_add hy, rpow_one]
+  nlinarith
