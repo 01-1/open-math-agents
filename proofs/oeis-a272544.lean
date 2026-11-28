@@ -1718,7 +1718,11 @@ theorem chk9 : allBelow (size 9) (local_ 9) = true := by
   exact ⟨by decide, (pairChecks (pairChecks (pairChecks (pairChecks (pairChecks (pairChecks (pairChecks row9_0 row9_64) (pairChecks row9_128 row9_192)) (pairChecks (pairChecks row9_256 row9_320) (pairChecks row9_384 row9_448))) (pairChecks (pairChecks (pairChecks row9_512 row9_576) (pairChecks row9_640 row9_704)) (pairChecks (pairChecks row9_768 row9_832) (pairChecks row9_896 row9_960)))) (pairChecks (pairChecks (pairChecks (pairChecks row9_1024 row9_1088) (pairChecks row9_1152 row9_1216)) (pairChecks (pairChecks row9_1280 row9_1344) (pairChecks row9_1408 row9_1472))) (pairChecks (pairChecks (pairChecks row9_1536 row9_1600) (pairChecks row9_1664 row9_1728)) (pairChecks (pairChecks row9_1792 (by decide +kernel)) (by decide +kernel))))) (by decide +kernel)) (by decide +kernel))⟩
 
 /-- Above level 9 every check is literally the level-9 check. -/
-theorem local_uniform (L s : Nat) : local_ (L+9) s = local_ 9 s := rfl
+theorem local_uniform (L s : Nat) : local_ (L+9) s = local_ 9 s := by
+  have field9 : field (L+9) = field 9 := rfl
+  have field8 : field (L+9-1) = field (9-1) := rfl
+  have size8 : size (L+9-1) = size (9-1) := rfl
+  simp only [local_, isNode, ch, tau, rho, res, field9, field8, size8]
 
 theorem chk (L : Nat) (h : 3 ≤ L) (s : Nat) (hs : s < size L) : local_ L s = true := by
   match L, h, hs with
