@@ -224,7 +224,7 @@ lemma mem_fiber {α ι κ : Type*} [Fintype (κ → α)] [DecidableEq (ι ⊕ κ
   simp [fiber]
 
 
-lemma average_density_fiber {α ι κ : Type*} [Fintype (ι → α)] [Fintype (κ → α)]
+lemma zz10 {α ι κ : Type*} [Fintype (ι → α)] [Fintype (κ → α)]
     [Fintype (ι ⊕ κ → α)] [DecidableEq (ι ⊕ κ → α)]
     (A : Finset (ι ⊕ κ → α)) :
     (𝔼 x : ι → α, ((fiber A x).dens : ℝ)) = (A.dens : ℝ) := by
@@ -243,7 +243,7 @@ lemma average_density_fiber {α ι κ : Type*} [Fintype (ι → α)] [Fintype (�
     · rw [Set.indicator_of_notMem (by simpa [hy] using h), Set.indicator_of_notMem h]
 
 
-lemma density_ge_threshold {X : Type*} [Fintype X] [Nonempty X]
+lemma zx16 {X : Type*} [Fintype X] [Nonempty X]
     (f : X → ℝ) (a b : ℝ) (hf₁ : ∀ x, f x ≤ 1)
     (hba : b < a) (havg : a ≤ 𝔼 x : X, f x) :
     (a - b) / (1 - b) ≤
@@ -325,7 +325,7 @@ lemma compose_apply (V : Subspace η α ι) (W : Subspace θ α η)
   · simp [compose, Subspace.coe_apply, hi]
 
 
-def repeatInitial {m M : ℕ} (α : Type*) (hm : 1 ≤ m) (hmM : m ≤ M) :
+def zz38 {m M : ℕ} (α : Type*) (hm : 1 ≤ m) (hmM : m ≤ M) :
     Subspace (Fin m) α (Fin M) where
   idxFun i := Sum.inr <|
     if hi : i.val < m then ⟨i.val, hi⟩ else ⟨0, Nat.zero_lt_of_lt hm⟩
@@ -334,12 +334,12 @@ def repeatInitial {m M : ℕ} (α : Type*) (hm : 1 ≤ m) (hmM : m ≤ M) :
     simp only [Fin.castLE, e.isLt, ↓reduceDIte]
 
 @[simp]
-lemma repeatInitial_map {β : Type*} {m M : ℕ} (α : Type*) (hm : 1 ≤ m) (hmM : m ≤ M)
+lemma zx125 {β : Type*} {m M : ℕ} (α : Type*) (hm : 1 ≤ m) (hmM : m ≤ M)
     (f : β → α) (x : Fin m → β) :
-    repeatInitial α hm hmM (f ∘ x) = f ∘ repeatInitial β hm hmM x := by
+    zz38 α hm hmM (f ∘ x) = f ∘ zz38 β hm hmM x := by
   funext i
   simp only [Function.comp_apply]
-  rw [(repeatInitial α hm hmM).apply_inr rfl, (repeatInitial β hm hmM).apply_inr rfl]
+  rw [(zz38 α hm hmM).apply_inr rfl, (zz38 β hm hmM).apply_inr rfl]
   rfl
 
 
@@ -373,20 +373,20 @@ lemma concat_apply (V : Subspace η α ι) (W : Subspace θ α κ)
       simp [concat, Subspace.coe_apply, hi]
 
 
-def lineToSubspaceFinOne (l : Line α ι) :
+def zz39 (l : Line α ι) :
     Subspace (Fin 1) α ι :=
   l.toSubspaceUnit.reindex finOneEquiv.symm (Equiv.refl _) (Equiv.refl _)
 
 @[simp]
-lemma lineToSubspaceFinOne_apply (l : Line α ι) (x : Fin 1 → α) :
-    lineToSubspaceFinOne l x = l (x 0) := by
+lemma zx34 (l : Line α ι) (x : Fin 1 → α) :
+    zz39 l x = l (x 0) := by
   funext i
-  simp only [lineToSubspaceFinOne, Subspace.reindex_apply, Equiv.refl_apply,
+  simp only [zz39, Subspace.reindex_apply, Equiv.refl_apply,
     Equiv.refl_symm, Function.comp_apply, Line.toSubspaceUnit_apply]
   exact congrArg (fun a ↦ l a i) (congrArg x (Fin.eq_zero _))
 
 
-def relativeDensity [Fintype (η → α)] [DecidableEq (ι → α)]
+def zz2 [Fintype (η → α)] [DecidableEq (ι → α)]
     (V : Subspace η α ι) (A : Finset (ι → α)) : ℚ≥0 :=
   (univ.filter fun x ↦ V x ∈ A).dens
 
@@ -396,7 +396,7 @@ def Lines [Fintype (η → α)] [DecidableEq (ι → α)]
   {l : Line α ι // ∀ a, l a ∈ range V}
 
 
-def composeLine (V : Subspace η α ι) (l : Line α η) :
+def zz17 (V : Subspace η α ι) (l : Line α η) :
     Line α ι where
   idxFun i := (V.idxFun i).elim some l.idxFun
   proper := by
@@ -406,40 +406,40 @@ def composeLine (V : Subspace η α ι) (l : Line α η) :
     simp only [hi, Sum.elim_inr, he]
 
 @[simp]
-lemma composeLine_apply (V : Subspace η α ι) (l : Line α η)
-    (a : α) : composeLine V l a = V (l a) := by
+lemma zz31 (V : Subspace η α ι) (l : Line α η)
+    (a : α) : zz17 V l a = V (l a) := by
   funext i
   cases hi : V.idxFun i
-  · simp [composeLine, Line.coe_apply, Subspace.coe_apply, hi]
-  · simp [composeLine, Line.coe_apply, Subspace.coe_apply, hi]
+  · simp [zz17, Line.coe_apply, Subspace.coe_apply, hi]
+  · simp [zz17, Line.coe_apply, Subspace.coe_apply, hi]
 
 
 def composeLineToLines [Fintype (η → α)] [DecidableEq (ι → α)]
     (V : Subspace η α ι) (l : Line α η) : Lines V :=
-  ⟨composeLine V l, fun a ↦ mem_range.2 ⟨l a, (composeLine_apply V l a).symm⟩⟩
+  ⟨zz17 V l, fun a ↦ mem_range.2 ⟨l a, (zz31 V l a).symm⟩⟩
 
 
 noncomputable def parameterWord [Fintype (η → α)] [DecidableEq (ι → α)]
     (V : Subspace η α ι) (q : Lines V) (a : α) : η → α :=
   Classical.choose <| mem_range.1 (q.2 a)
 
-lemma parameterWord_apply [Fintype (η → α)] [DecidableEq (ι → α)]
+lemma zx20 [Fintype (η → α)] [DecidableEq (ι → α)]
     (V : Subspace η α ι) (q : Lines V) (a : α) :
     V (parameterWord V q a) = q.1 a :=
   Classical.choose_spec <| mem_range.1 (q.2 a)
 
 
-noncomputable def properCoordinate (V : Subspace η α ι) (e : η) : ι :=
+noncomputable def zx21 (V : Subspace η α ι) (e : η) : ι :=
   Classical.choose <| V.proper e
 
-lemma properCoordinate_spec (V : Subspace η α ι) (e : η) :
-    V.idxFun (properCoordinate V e) = Sum.inr e :=
+lemma zx79 (V : Subspace η α ι) (e : η) :
+    V.idxFun (zx21 V e) = Sum.inr e :=
   Classical.choose_spec <| V.proper e
 
 
-noncomputable def uncomposeLine [Fintype (η → α)] [DecidableEq (ι → α)] [Nontrivial α]
+noncomputable def zx132 [Fintype (η → α)] [DecidableEq (ι → α)] [Nontrivial α]
     (V : Subspace η α ι) (q : Lines V) : Line α η where
-  idxFun e := q.1.idxFun (properCoordinate V e)
+  idxFun e := q.1.idxFun (zx21 V e)
   proper := by
     obtain ⟨j, hj⟩ := q.1.proper
     cases hVj : V.idxFun j with
@@ -447,34 +447,34 @@ noncomputable def uncomposeLine [Fintype (η → α)] [DecidableEq (ι → α)] 
       obtain ⟨a, hab⟩ := exists_ne b
       exfalso
       apply hab
-      rw [← q.1.apply_none a j hj, ← parameterWord_apply V q a]
+      rw [← q.1.apply_none a j hj, ← zx20 V q a]
       exact V.apply_inl hVj
     | inr e =>
-      cases hq : q.1.idxFun (properCoordinate V e) with
+      cases hq : q.1.idxFun (zx21 V e) with
       | none => exact ⟨e, hq⟩
       | some c =>
         obtain ⟨a, hac⟩ := exists_ne c
         exfalso
         apply hac
         rw [← q.1.apply_none a j hj, ← q.1.apply_some hq]
-        rw [← parameterWord_apply V q a]
-        rw [V.apply_inr (properCoordinate_spec V e), V.apply_inr hVj]
+        rw [← zx20 V q a]
+        rw [V.apply_inr (zx79 V e), V.apply_inr hVj]
 
-lemma uncomposeLine_apply [Fintype (η → α)] [DecidableEq (ι → α)] [Nontrivial α]
+lemma zx96 [Fintype (η → α)] [DecidableEq (ι → α)] [Nontrivial α]
     (V : Subspace η α ι) (q : Lines V) (a : α) :
-    V (uncomposeLine V q a) = q.1 a := by
+    V (zx132 V q a) = q.1 a := by
   funext i
   cases hi : V.idxFun i with
   | inl b =>
     rw [V.apply_inl hi]
-    rw [← parameterWord_apply V q a]
+    rw [← zx20 V q a]
     rw [V.apply_inl hi]
   | inr e =>
     rw [V.apply_inr hi]
-    change (q.1.idxFun (properCoordinate V e)).getD a = q.1 a i
-    change q.1 a (properCoordinate V e) = q.1 a i
-    rw [← parameterWord_apply V q a]
-    rw [V.apply_inr (properCoordinate_spec V e), V.apply_inr hi]
+    change (q.1.idxFun (zx21 V e)).getD a = q.1 a i
+    change q.1 a (zx21 V e) = q.1 a i
+    rw [← zx20 V q a]
+    rw [V.apply_inr (zx79 V e), V.apply_inr hi]
 
 
 noncomputable def linesEquiv [Fintype (η → α)] [DecidableEq (ι → α)]
@@ -482,22 +482,22 @@ noncomputable def linesEquiv [Fintype (η → α)] [DecidableEq (ι → α)]
     Line α η ≃ Lines V := by
   refine
     { toFun := composeLineToLines V
-      invFun := uncomposeLine V
+      invFun := zx132 V
       left_inv := ?_
       right_inv := ?_ }
   · intro l
     apply Line.coe_injective
     funext a
     apply injective V
-    rw [uncomposeLine_apply]
-    exact composeLine_apply V l a
+    rw [zx96]
+    exact zz31 V l a
   · intro q
     apply Subtype.ext
-    change composeLine V (uncomposeLine V q) = q.1
+    change zz17 V (zx132 V q) = q.1
     apply Line.coe_injective
     funext a
-    rw [composeLine_apply]
-    exact uncomposeLine_apply V q a
+    rw [zz31]
+    exact zx96 V q a
 
 
 noncomputable def mapLine [Fintype (η → α)] [DecidableEq (ι → α)]
@@ -505,19 +505,19 @@ noncomputable def mapLine [Fintype (η → α)] [DecidableEq (ι → α)]
     Line α ι :=
   (linesEquiv V l).1
 
-lemma mapLine_eq_composeLine [Fintype (η → α)] [DecidableEq (ι → α)]
+lemma zx134 [Fintype (η → α)] [DecidableEq (ι → α)]
     [Nontrivial α] (V : Subspace η α ι) (l : Line α η) :
-    mapLine V l = composeLine V l :=
+    mapLine V l = zz17 V l :=
   rfl
 
 @[simp]
-lemma mapLine_apply [Fintype (η → α)] [DecidableEq (ι → α)]
+lemma zx135 [Fintype (η → α)] [DecidableEq (ι → α)]
     [Nontrivial α] (V : Subspace η α ι) (l : Line α η)
     (a : α) : mapLine V l a = V (l a) := by
-  exact composeLine_apply V l a
+  exact zz31 V l a
 
 
-def restrictAlphabet {β : Type*} [Fintype (η → β)] [DecidableEq (ι → α)]
+def zz36 {β : Type*} [Fintype (η → β)] [DecidableEq (ι → α)]
     (V : Subspace η α ι) (e : β ↪ α) : Finset (ι → α) :=
   univ.image fun x ↦ V (e ∘ x)
 
@@ -531,21 +531,21 @@ open Combinatorics
 namespace DensityHalesJewett
 
 
-def SameSupport {α ι : Type*} (x y : ι → Option α) : Prop := ∀ i, x i = none ↔ y i = none
+def zx141 {α ι : Type*} (x y : ι → Option α) : Prop := ∀ i, x i = none ↔ y i = none
 
 namespace Line
 
 variable {α ι : Type*}
 
 
-def fillOption (l : Line α ι) (v : Option α) : ι → Option α :=
+def zx137 (l : Line α ι) (v : Option α) : ι → Option α :=
   fun i ↦ (l.idxFun i).elim v some
 
 @[simp]
-lemma fillOption_some (l : Line α ι) (a : α) :
-    fillOption l (some a) = some ∘ l a := by
+lemma zx149 (l : Line α ι) (a : α) :
+    zx137 l (some a) = some ∘ l a := by
   funext i
-  cases h : l.idxFun i <;> simp [fillOption, Line.coe_apply, h]
+  cases h : l.idxFun i <;> simp [zx137, Line.coe_apply, h]
 
 end Line
 
@@ -554,16 +554,16 @@ namespace Subspace
 variable {α η θ ι : Type*}
 
 
-def wordMap (V : Subspace η α ι) (x : η → Option α) : ι → Option α :=
+def zx28 (V : Subspace η α ι) (x : η → Option α) : ι → Option α :=
   fun i ↦ Sum.elim some x (V.idxFun i)
 
-lemma wordMap_compose (V : Subspace η α ι) (W : Subspace θ α η)
-    (x : θ → Option α) : wordMap (compose V W) x = wordMap V (wordMap W x) := by
+lemma zx98 (V : Subspace η α ι) (W : Subspace θ α η)
+    (x : θ → Option α) : zx28 (compose V W) x = zx28 V (zx28 W x) := by
   funext i
-  cases h : V.idxFun i <;> simp [wordMap, compose, h]
+  cases h : V.idxFun i <;> simp [zx28, compose, h]
 
 lemma composeLine_idxFun (V : Subspace η α ι) (l : Line α η) :
-    (composeLine V l).idxFun = wordMap V l.idxFun :=
+    (zz17 V l).idxFun = zx28 V l.idxFun :=
   rfl
 
 
@@ -580,14 +580,14 @@ def consLine {ℓ : ℕ} {B B' : Type*} (V : Subspace (Fin ℓ) α B)
       obtain ⟨b, hb⟩ := V.proper j
       exact ⟨Sum.inl b, by simp [hb]⟩
 
-lemma wordMap_consLine {ℓ : ℕ} {B B' : Type*} (V : Subspace (Fin ℓ) α B)
+lemma zx131 {ℓ : ℕ} {B B' : Type*} (V : Subspace (Fin ℓ) α B)
     (l : Line α B') (x : Fin (ℓ + 1) → Option α) :
-    wordMap (consLine V l) x
-      = Sum.elim (wordMap V fun i ↦ x i.succ) (Line.fillOption l (x 0)) := by
+    zx28 (consLine V l) x
+      = Sum.elim (zx28 V fun i ↦ x i.succ) (Line.zx137 l (x 0)) := by
   funext i
   cases i with
-  | inl b => cases h : V.idxFun b <;> simp [wordMap, consLine, h]
-  | inr i => cases h : l.idxFun i <;> simp [wordMap, consLine, Line.fillOption, h]
+  | inl b => cases h : V.idxFun b <;> simp [zx28, consLine, h]
+  | inr i => cases h : l.idxFun i <;> simp [zx28, consLine, Line.zx137, h]
 
 
 noncomputable def padInitial (α : Type*) [Nonempty α] {N n : ℕ} (h : N ≤ n) :
@@ -609,7 +609,7 @@ lemma exists_canonical_aux (α : Type*) [Finite α] (C : Type*) [Finite C] (ℓ 
       ∀ χ : (P → Option α) → (B → Option α) → (S → Option α) → C,
         ∃ V : Subspace (Fin ℓ) α B,
           ∀ (p : P → Option α) (s : S → Option α) (x y : Fin ℓ → Option α),
-            SameSupport x y → χ p (wordMap V x) s = χ p (wordMap V y) s := by
+            zx141 x y → χ p (zx28 V x) s = χ p (zx28 V y) s := by
   induction ℓ with
   | zero =>
     intro P S _ _
@@ -632,10 +632,10 @@ lemma exists_canonical_aux (α : Type*) [Finite α] (C : Type*) [Finite C] (ℓ 
         χ p (Sum.elim b (some ∘ l a)) s = prof p b s :=
       fun a p b s ↦ congrFun (congrFun (congrFun (hprof a) p) b) s
     obtain ⟨V, hV⟩ := hB fun p b q ↦
-      χ p (Sum.elim b (Line.fillOption l (q (Sum.inl ())))) fun s ↦ q (Sum.inr s)
+      χ p (Sum.elim b (Line.zx137 l (q (Sum.inl ())))) fun s ↦ q (Sum.inr s)
     refine ⟨consLine V l, ?_⟩
     intro p s x y hxy
-    rw [wordMap_consLine, wordMap_consLine]
+    rw [zx131, zx131]
     apply Eq.trans (hV p (Sum.elim (fun _ ↦ x 0) s) (fun i ↦ x i.succ) (fun i ↦ y i.succ)
       fun i ↦ hxy i.succ)
     simp only [Sum.elim_inl, Sum.elim_inr]
@@ -645,42 +645,42 @@ lemma exists_canonical_aux (α : Type*) [Finite α] (C : Type*) [Finite C] (ℓ 
       cases hy : y 0 with
       | none => simp [(hxy 0).2 hy] at hx
       | some b =>
-        rw [Line.fillOption_some, Line.fillOption_some, hprof' a, hprof' b]
+        rw [Line.zx149, Line.zx149, hprof' a, hprof' b]
 
 
 lemma exists_canonical (α : Type*) [Finite α] (C : Type*) [Finite C] (ℓ : ℕ) :
     ∃ N : ℕ, ∀ χ : (Fin N → Option α) → C,
       ∃ V : Subspace (Fin ℓ) α (Fin N),
-        ∀ x y : Fin ℓ → Option α, SameSupport x y → χ (wordMap V x) = χ (wordMap V y) := by
+        ∀ x y : Fin ℓ → Option α, zx141 x y → χ (zx28 V x) = χ (zx28 V y) := by
   obtain ⟨B, _, hB⟩ := exists_canonical_aux α C ℓ PEmpty PEmpty
   have := Fintype.ofFinite B
   refine ⟨Fintype.card B, ?_⟩
   intro χ
   obtain ⟨V, hV⟩ := hB fun _ w _ ↦ χ (w ∘ (Fintype.equivFin B).symm)
   have hw : ∀ z : Fin ℓ → Option α,
-      wordMap (V.reindex (Equiv.refl _) (Equiv.refl _) (Fintype.equivFin B)) z
-        = wordMap V z ∘ (Fintype.equivFin B).symm := by
+      zx28 (V.reindex (Equiv.refl _) (Equiv.refl _) (Fintype.equivFin B)) z
+        = zx28 V z ∘ (Fintype.equivFin B).symm := by
     intro z
     funext i
     cases h : V.idxFun ((Fintype.equivFin B).symm i) <;>
-      simp [wordMap, Subspace.reindex, h]
+      simp [zx28, Subspace.reindex, h]
   refine ⟨V.reindex (Equiv.refl _) (Equiv.refl _) (Fintype.equivFin B), ?_⟩
   intro x y hxy
   rw [hw x, hw y]
   exact hV PEmpty.elim PEmpty.elim x y hxy
 
 
-lemma exists_canonical_of_le (α : Type*) [Finite α] [Nonempty α] (C : Type*) [Finite C] (ℓ : ℕ) :
+lemma zx138 (α : Type*) [Finite α] [Nonempty α] (C : Type*) [Finite C] (ℓ : ℕ) :
     ∃ N : ℕ, ∀ n, N ≤ n → ∀ χ : (Fin n → Option α) → C,
       ∃ V : Subspace (Fin ℓ) α (Fin n),
-        ∀ x y : Fin ℓ → Option α, SameSupport x y → χ (wordMap V x) = χ (wordMap V y) := by
+        ∀ x y : Fin ℓ → Option α, zx141 x y → χ (zx28 V x) = χ (zx28 V y) := by
   obtain ⟨N, hN⟩ := exists_canonical α C ℓ
   refine ⟨N, ?_⟩
   intro n hn χ
-  obtain ⟨V, hV⟩ := hN fun w ↦ χ (wordMap (padInitial α hn) w)
+  obtain ⟨V, hV⟩ := hN fun w ↦ χ (zx28 (padInitial α hn) w)
   refine ⟨compose (padInitial α hn) V, ?_⟩
   intro x y hxy
-  rw [wordMap_compose, wordMap_compose]
+  rw [zx98, zx98]
   exact hV x y hxy
 
 end Canonization
@@ -694,7 +694,7 @@ namespace DensityHalesJewett
 namespace FiniteUnions
 
 
-lemma exists_translatedCube (C : Type*) [Finite C] (n : ℕ) :
+lemma zx144 (C : Type*) [Finite C] (n : ℕ) :
     ∃ M : ℕ, ∀ d : Finset (Fin M) → C,
       ∃ (E : Finset (Fin M)) (G : Fin n → Finset (Fin M)),
         E.Nonempty ∧ (∀ i, (G i).Nonempty) ∧ (∀ i, Disjoint E (G i)) ∧
@@ -770,7 +770,7 @@ lemma exists_minCanonical (C : Type*) [Finite C] (t : ℕ) :
     simp [eq_empty_of_isEmpty J] at hJ
   | succ t ih =>
     obtain ⟨D, hD⟩ := ih
-    obtain ⟨M, hM⟩ := exists_translatedCube C D
+    obtain ⟨M, hM⟩ := zx144 C D
     refine ⟨M, ?_⟩
     intro d
     obtain ⟨E₀, G, hE₀, hG, hE₀G, hGG, c, hc⟩ := hM d
@@ -843,7 +843,7 @@ lemma exists_minCanonical (C : Type*) [Finite C] (t : ℕ) :
         exact hf K hKne
 
 
-lemma exists_monochromaticUnions (C : Type*) [Finite C] (m : ℕ) :
+lemma zx105 (C : Type*) [Finite C] (m : ℕ) :
     ∃ D : ℕ, ∀ d : Finset (Fin D) → C, ∃ E : Fin m → Finset (Fin D),
       (∀ i, (E i).Nonempty) ∧ (∀ i j, i ≠ j → Disjoint (E i) (E j)) ∧
         ∃ c, ∀ J : Finset (Fin m), J.Nonempty → d (J.biUnion E) = c := by
@@ -900,7 +900,7 @@ noncomputable def ofBlocks (a₀ : α) (E : Fin m → Finset ι) (hE : ∀ j, (E
 variable {a₀ : α} {E : Fin m → Finset ι} {hE : ∀ j, (E j).Nonempty}
   {hEE : ∀ i j, i ≠ j → Disjoint (E i) (E j)}
 
-lemma ofBlocks_idxFun_of_mem {i : ι} {j : Fin m} (hij : i ∈ E j) :
+lemma zx133 {i : ι} {j : Fin m} (hij : i ∈ E j) :
     (ofBlocks a₀ E hE hEE).idxFun i = Sum.inr j := by
   simp only [ofBlocks]
   rw [dif_pos ⟨j, hij⟩]
@@ -908,25 +908,25 @@ lemma ofBlocks_idxFun_of_mem {i : ι} {j : Fin m} (hij : i ∈ E j) :
   by_contra hne
   exact disjoint_left.1 (hEE _ _ hne) (Exists.choose_spec (⟨j, hij⟩ : ∃ j, i ∈ E j)) hij
 
-lemma ofBlocks_idxFun_of_notMem {i : ι} (hi : ∀ j, i ∉ E j) :
+lemma zx111 {i : ι} (hi : ∀ j, i ∉ E j) :
     (ofBlocks a₀ E hE hEE).idxFun i = Sum.inl a₀ := by
   simp only [ofBlocks]
   rw [dif_neg (by simpa using hi)]
 
 
-lemma sameSupport_wordMap_ofBlocks (x : Fin m → Option α) (J : Finset (Fin m))
+lemma zx86 (x : Fin m → Option α) (J : Finset (Fin m))
     (hJ : ∀ j, j ∈ J ↔ x j = none) :
-    SameSupport (wordMap (ofBlocks a₀ E hE hEE) x)
+    zx141 (zx28 (ofBlocks a₀ E hE hEE) x)
       fun i ↦ if i ∈ J.biUnion E then none else some a₀ := by
   have hite : ∀ i : ι, ((if i ∈ J.biUnion E then none else some a₀ : Option α) = none)
       ↔ i ∈ J.biUnion E := by
     intro i
     split <;> simp [*]
   intro i
-  rw [wordMap]
+  rw [zx28]
   by_cases h : ∃ j, i ∈ E j
   · obtain ⟨j, hj⟩ := h
-    rw [ofBlocks_idxFun_of_mem hj, Sum.elim_inr, ← hJ j, hite i, mem_biUnion]
+    rw [zx133 hj, Sum.elim_inr, ← hJ j, hite i, mem_biUnion]
     constructor
     · intro hjJ
       exact ⟨j, hjJ, hj⟩
@@ -938,7 +938,7 @@ lemma sameSupport_wordMap_ofBlocks (x : Fin m → Option α) (J : Finset (Fin m)
       rw [hjj']
       exact hj'J
   · rw [not_exists] at h
-    rw [ofBlocks_idxFun_of_notMem h, Sum.elim_inl, hite i]
+    rw [zx111 h, Sum.elim_inl, hite i]
     simp only [reduceCtorEq, false_iff]
     intro hi
     obtain ⟨j, -, hij⟩ := mem_biUnion.1 hi
@@ -957,19 +957,19 @@ lemma extend_idxFun [Nonempty C] (χ : Line α (Fin n) → C)
 lemma exists_lines (α : Type*) [Finite α] [Nonempty α] (C : Type*) [Finite C] [Nonempty C]
     (m : ℕ) : ∃ N : ℕ, ∀ n, N ≤ n → ∀ χ : Line α (Fin n) → C,
       ∃ V : Subspace (Fin m) α (Fin n),
-        ∃ c, ∀ l : Line α (Fin m), χ (composeLine V l) = c := by
+        ∃ c, ∀ l : Line α (Fin m), χ (zz17 V l) = c := by
   classical
-  obtain ⟨L, hL⟩ := FiniteUnions.exists_monochromaticUnions C m
-  obtain ⟨N, hN⟩ := Canonization.exists_canonical_of_le α C L
+  obtain ⟨L, hL⟩ := FiniteUnions.zx105 C m
+  obtain ⟨N, hN⟩ := Canonization.zx138 α C L
   refine ⟨N, ?_⟩
   intro n hn χ
   obtain ⟨V, hV⟩ := hN n hn (extend χ)
   obtain ⟨E, hE, hEE, c, hc⟩ := hL fun I ↦
-    extend χ (wordMap V fun i ↦ if i ∈ I then none else some (Classical.arbitrary α))
+    extend χ (zx28 V fun i ↦ if i ∈ I then none else some (Classical.arbitrary α))
   refine ⟨compose V (ofBlocks (Classical.arbitrary α) E hE hEE), c, ?_⟩
   intro l
-  rw [← extend_idxFun χ, composeLine_idxFun, wordMap_compose,
-    hV _ _ (sameSupport_wordMap_ofBlocks l.idxFun {j | l.idxFun j = none} fun j ↦ by simp)]
+  rw [← extend_idxFun χ, composeLine_idxFun, zx98,
+    hV _ _ (zx86 l.idxFun {j | l.idxFun j = none} fun j ↦ by simp)]
   apply hc
   obtain ⟨j, hj⟩ := l.proper
   exact ⟨j, by simpa using hj⟩
@@ -978,13 +978,13 @@ lemma exists_lines (α : Type*) [Finite α] [Nonempty α] (C : Type*) [Finite C]
 def IsLineBound (k r m N : ℕ) : Prop :=
   ∀ χ : Line (Fin k) (Fin N) → Fin r,
     ∃ V : Subspace (Fin m) (Fin k) (Fin N),
-      ∃ c, ∀ l : Line (Fin k) (Fin m), χ (composeLine V l) = c
+      ∃ c, ∀ l : Line (Fin k) (Fin m), χ (zz17 V l) = c
 
 
 noncomputable def bound (alphabet colors dimension : ℕ) : ℕ :=
   sInf {N | ∀ n, N ≤ n → IsLineBound alphabet colors dimension n}
 
-lemma isLineBound_of_bound_le {k r m : ℕ} (hk : 1 ≤ k) (hr : 1 ≤ r) (n : ℕ)
+lemma zx126 {k r m : ℕ} (hk : 1 ≤ k) (hr : 1 ≤ r) (n : ℕ)
     (hn : bound k r m ≤ n) : IsLineBound k r m n := by
   have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
   have : Nonempty (Fin r) := ⟨⟨0, hr⟩⟩
@@ -993,13 +993,13 @@ lemma isLineBound_of_bound_le {k r m : ℕ} (hk : 1 ≤ k) (hr : 1 ≤ r) (n : �
 
 lemma composeLine_reindex {β : Type*} (e : α ≃ β)
     (V : Subspace (Fin m) β (Fin n)) (l : Line α (Fin m)) :
-    composeLine (V.reindex (Equiv.refl _) e.symm (Equiv.refl _)) l
-      = Line.map e.symm (composeLine V (l.map e)) := by
+    zz17 (V.reindex (Equiv.refl _) e.symm (Equiv.refl _)) l
+      = Line.map e.symm (zz17 V (l.map e)) := by
   apply Line.ext
   funext i
   cases h : V.idxFun i with
-  | inl b => simp [composeLine, Subspace.reindex, Line.map, h]
-  | inr j => simp [composeLine, Subspace.reindex, Line.map, h]
+  | inl b => simp [zz17, Subspace.reindex, Line.map, h]
+  | inr j => simp [zz17, Subspace.reindex, Line.map, h]
 
 
 lemma lines (α C : Type*) [Fintype α] [Nontrivial α] [Fintype C] [Nonempty C]
@@ -1009,13 +1009,13 @@ lemma lines (α C : Type*) [Fintype α] [Nontrivial α] [Fintype C] [Nonempty C]
     ∃ V : Subspace (Fin m) α (Fin n),
       ∃ c, ∀ l : Line α (Fin m), χ (Subspace.mapLine V l) = c := by
   obtain ⟨V, c, hc⟩ :=
-    isLineBound_of_bound_le (k := Fintype.card α) (r := Fintype.card C) (m := m)
+    zx126 (k := Fintype.card α) (r := Fintype.card C) (m := m)
       (le_trans one_le_two Fintype.one_lt_card) Fintype.card_pos n hn
       fun l ↦ Fintype.equivFin C (χ (l.map (Fintype.equivFin α).symm))
   refine ⟨V.reindex (Equiv.refl _) (Fintype.equivFin α).symm (Equiv.refl _),
     (Fintype.equivFin C).symm c, ?_⟩
   intro l
-  rw [Subspace.mapLine_eq_composeLine, composeLine_reindex, ← hc (l.map (Fintype.equivFin α)),
+  rw [Subspace.zx134, composeLine_reindex, ← hc (l.map (Fintype.equivFin α)),
     Equiv.symm_apply_apply]
 
 
@@ -1050,36 +1050,36 @@ open scoped BigOperators
 namespace DensityHalesJewett
 
 
-def HasDensityHJ (k : ℕ) : Prop :=
+def zz1 (k : ℕ) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ N, ∀ n, N ≤ n → ∀ A : Finset (Fin n → Fin k),
     δ * (k : ℝ) ^ n ≤ #A → ∃ l : Line (Fin k) (Fin n), ∀ a, l a ∈ A
 
 namespace Subspace
 
 
-noncomputable def densityOneBound (k : ℕ) (δ : ℝ) : ℕ := by
+noncomputable def zz11 (k : ℕ) (δ : ℝ) : ℕ := by
   classical
-  exact if h : 0 < δ ∧ HasDensityHJ k then
+  exact if h : 0 < δ ∧ zz1 k then
     Nat.find (h.2 δ h.1)
   else 0
 
-lemma densityOneBound_spec {k : ℕ} (hDHJ : HasDensityHJ k) (δ : ℝ) (hδ : 0 < δ)
-    (n : ℕ) (hn : densityOneBound k δ ≤ n) (A : Finset (Fin n → Fin k))
+lemma zx17 {k : ℕ} (hDHJ : zz1 k) (δ : ℝ) (hδ : 0 < δ)
+    (n : ℕ) (hn : zz11 k δ ≤ n) (A : Finset (Fin n → Fin k))
     (hA : δ * (k : ℝ) ^ n ≤ #A) :
     ∃ l : Line (Fin k) (Fin n), ∀ a, l a ∈ A := by
   classical
-  rw [densityOneBound, dif_pos ⟨hδ, hDHJ⟩] at hn
+  rw [zz11, dif_pos ⟨hδ, hDHJ⟩] at hn
   exact Nat.find_spec (hDHJ δ hδ) n hn A hA
 
 
-lemma exists_one_of_density {k : ℕ} (hDHJ : HasDensityHJ k)
-    (δ : ℝ) (hδ : 0 < δ) (n : ℕ) (hn : densityOneBound k δ ≤ n)
+lemma zx145 {k : ℕ} (hDHJ : zz1 k)
+    (δ : ℝ) (hδ : 0 < δ) (n : ℕ) (hn : zz11 k δ ≤ n)
     (A : Finset (Fin n → Fin k)) (hA : δ * (k : ℝ) ^ n ≤ #A) :
     ∃ V : Subspace (Fin 1) (Fin k) (Fin n), IsContained V A := by
-  obtain ⟨l, hl⟩ := densityOneBound_spec hDHJ δ hδ n hn A hA
-  refine ⟨lineToSubspaceFinOne l, ?_⟩
+  obtain ⟨l, hl⟩ := zx17 hDHJ δ hδ n hn A hA
+  refine ⟨zz39 l, ?_⟩
   intro x
-  rw [lineToSubspaceFinOne_apply]
+  rw [zx34]
   exact hl _
 
 
@@ -1157,7 +1157,7 @@ noncomputable abbrev lineFintype (k m : ℕ) : Fintype (Line (Fin k) (Fin m)) :=
     rfl
 
 
-def emptyAlphabetSubspace {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
+def zx31 {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
     Subspace (Fin m) (Fin 0) (Fin n) where
   idxFun i := Sum.inr ⟨i.val % m, Nat.mod_lt _ (Nat.zero_lt_of_lt hm)⟩
   proper e := by
@@ -1167,13 +1167,13 @@ def emptyAlphabetSubspace {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
     exact Nat.mod_eq_of_lt e.isLt
 
 
-lemma emptyAlphabetSubspace_isContained {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
-    (A : Finset (Fin n → Fin 0)) : IsContained (emptyAlphabetSubspace hm hmn) A := by
+lemma zx53 {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
+    (A : Finset (Fin n → Fin 0)) : IsContained (zx31 hm hmn) A := by
   intro x
   exact Fin.elim0 (x ⟨0, Nat.zero_lt_of_lt hm⟩)
 
 
-lemma density_le_of_card_le {k n : ℕ} (hk : 0 < k) (δ : ℝ)
+lemma zx32 {k n : ℕ} (hk : 0 < k) (δ : ℝ)
     (A : Finset (Fin n → Fin k)) (hA : δ * (k : ℝ) ^ n ≤ #A) :
     δ ≤ (A.dens : ℝ) := by
   rw [nnratCast_dens]
@@ -1183,7 +1183,7 @@ lemma density_le_of_card_le {k n : ℕ} (hk : 0 < k) (δ : ℝ)
   · simpa only [Fintype.card_pi_const, Fintype.card_fin, Nat.cast_pow] using hA
 
 
-lemma card_le_of_density_le {k n : ℕ} (hk : 0 < k) (δ : ℝ)
+lemma zz34 {k n : ℕ} (hk : 0 < k) (δ : ℝ)
     (A : Finset (Fin n → Fin k)) (hA : δ ≤ (A.dens : ℝ)) :
     δ * (k : ℝ) ^ n ≤ #A := by
   rw [nnratCast_dens] at hA
@@ -1194,7 +1194,7 @@ lemma card_le_of_density_le {k n : ℕ} (hk : 0 < k) (δ : ℝ)
   simpa only [Fintype.card_pi_const, Fintype.card_fin, Nat.cast_pow] using hcard
 
 
-lemma exists_fiber_density {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty Y] [DecidableEq Y]
+lemma zx89 {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty Y] [DecidableEq Y]
     (s : Finset X) (f : X → Y) :
     ∃ y, (s.filter fun x ↦ f x = y).dens ≥ (s.dens : ℝ) / Fintype.card Y := by
   classical
@@ -1216,38 +1216,38 @@ lemma exists_fiber_density {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty Y] [D
     div_le_div_of_nonneg_right hy (by positivity : 0 ≤ (Fintype.card X : ℝ))
 
 
-lemma half_density_prefixes {k p q : ℕ} (hk : 0 < k) (δ : ℝ) (hδ : 0 < δ)
+lemma zx143 {k p q : ℕ} (hk : 0 < k) (δ : ℝ) (hδ : 0 < δ)
     (A : Finset (Fin p ⊕ Fin q → Fin k)) (hA : δ ≤ (A.dens : ℝ)) :
     δ / 2 ≤
       ((univ.filter fun x : Fin p → Fin k ↦ δ / 2 ≤ ((fiber A x).dens : ℝ)).dens : ℝ) := by
   let : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
   let : Nonempty (Fin p → Fin k) := Pi.instNonempty
   have hδ₁ : δ ≤ 1 := hA.trans (by exact_mod_cast dens_le_one (s := A))
-  have hthreshold := density_ge_threshold (fun x : Fin p → Fin k ↦ ((fiber A x).dens : ℝ))
+  have hthreshold := zx16 (fun x : Fin p → Fin k ↦ ((fiber A x).dens : ℝ))
     δ (δ / 2)
     (fun x ↦ by exact_mod_cast dens_le_one (s := fiber A x))
-    (by linarith) (by simpa only [average_density_fiber] using hA)
+    (by linarith) (by simpa only [zz10] using hA)
   refine le_trans ?_ hthreshold
   refine (le_div_iff₀ ?_).2 ?_
   · linarith
   · nlinarith
 
 
-lemma exists_line_of_fiber_density {k p q : ℕ} (hk : 0 < k) (hDHJ : HasDensityHJ k)
-    (δ : ℝ) (hδ : 0 < δ) (hq : densityOneBound k δ ≤ q)
+lemma zx88 {k p q : ℕ} (hk : 0 < k) (hDHJ : zz1 k)
+    (δ : ℝ) (hδ : 0 < δ) (hq : zz11 k δ ≤ q)
     (A : Finset (Fin p ⊕ Fin q → Fin k)) (x : Fin p → Fin k)
     (hx : δ ≤ ((fiber A x).dens : ℝ)) :
     ∃ l : Line (Fin k) (Fin q), ∀ a, Sum.elim x (l a) ∈ A := by
   obtain ⟨l, hl⟩ :=
-    densityOneBound_spec hDHJ δ hδ q hq (fiber A x)
-      (card_le_of_density_le hk δ (fiber A x) hx)
+    zx17 hDHJ δ hδ q hq (fiber A x)
+      (zz34 hk δ (fiber A x) hx)
   refine ⟨l, ?_⟩
   intro a
   exact mem_fiber.1 (hl a)
 
 
-lemma exists_common_dense_line {k p q : ℕ} (hk : 0 < k) (hDHJ : HasDensityHJ k)
-    (δ : ℝ) (hδ : 0 < δ) (hq : densityOneBound k (δ / 2) ≤ q)
+lemma zx120 {k p q : ℕ} (hk : 0 < k) (hDHJ : zz1 k)
+    (δ : ℝ) (hδ : 0 < δ) (hq : zz11 k (δ / 2) ≤ q)
     (A : Finset (Fin p ⊕ Fin q → Fin k)) (hA : δ ≤ (A.dens : ℝ)) :
     letI := lineFintype k q
     ∃ l : Line (Fin k) (Fin q),
@@ -1258,7 +1258,7 @@ lemma exists_common_dense_line {k p q : ℕ} (hk : 0 < k) (hDHJ : HasDensityHJ k
   let := lineFintype k q
   let B := univ.filter fun x : Fin p → Fin k ↦
     δ / 2 ≤ ((fiber A x).dens : ℝ)
-  have hB : δ / 2 ≤ (B.dens : ℝ) := half_density_prefixes hk δ hδ A hA
+  have hB : δ / 2 ≤ (B.dens : ℝ) := zx143 hk δ hδ A hA
   have hBne : B.Nonempty := by
     by_contra h
     rw [not_nonempty_iff_eq_empty.1 h, dens_empty] at hB
@@ -1266,14 +1266,14 @@ lemma exists_common_dense_line {k p q : ℕ} (hk : 0 < k) (hDHJ : HasDensityHJ k
     linarith
   have existsLine (x : {x // x ∈ B}) : ∃ l : Line (Fin k) (Fin q),
       ∀ a, Sum.elim x (l a) ∈ A :=
-    exists_line_of_fiber_density hk hDHJ (δ / 2) (by linarith) hq A x
+    zx88 hk hDHJ (δ / 2) (by linarith) hq A x
       (by simpa only [B, mem_filter, mem_univ, true_and] using x.2)
   choose lineAt hlineAt using existsLine
   let l₀ := lineAt ⟨hBne.choose, hBne.choose_spec⟩
   let : Nonempty (Line (Fin k) (Fin q)) := ⟨l₀⟩
   let f : (Fin p → Fin k) → Line (Fin k) (Fin q) := fun x ↦
     if hx : x ∈ B then lineAt ⟨x, hx⟩ else l₀
-  obtain ⟨l, hl⟩ := exists_fiber_density B f
+  obtain ⟨l, hl⟩ := zx89 B f
   refine ⟨l, le_trans ?_ (le_trans hl ?_)⟩
   · simpa only [div_div] using
       div_le_div_of_nonneg_right hB
@@ -1288,7 +1288,7 @@ lemma exists_common_dense_line {k p q : ℕ} (hk : 0 < k) (hDHJ : HasDensityHJ k
       exact hlineAt ⟨x, hx.1⟩ a
 
 
-lemma exists_eventually_of_density {k : ℕ} (hDHJ : HasDensityHJ k)
+lemma zx23 {k : ℕ} (hDHJ : zz1 k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ) :
     ∃ N, ∀ n, N ≤ n → ∀ A : Finset (Fin n → Fin k),
       δ * (k : ℝ) ^ n ≤ #A →
@@ -1298,16 +1298,16 @@ lemma exists_eventually_of_density {k : ℕ} (hDHJ : HasDensityHJ k)
   · subst k
     refine ⟨m, ?_⟩
     intro n hmn A _
-    exact ⟨emptyAlphabetSubspace hm hmn, emptyAlphabetSubspace_isContained hm hmn A⟩
+    exact ⟨zx31 hm hmn, zx53 hm hmn A⟩
   have hk : 0 < k := Nat.pos_of_ne_zero hk₀
   induction m, hm using Nat.le_induction generalizing δ with
   | base =>
-      exact ⟨densityOneBound k δ, fun n hn A hA ↦
-        exists_one_of_density hDHJ δ hδ n hn A hA⟩
+      exact ⟨zz11 k δ, fun n hn A hA ↦
+        zx145 hDHJ δ hδ n hn A hA⟩
   | succ m hm ih =>
-      let q := max 1 (densityOneBound k (δ / 2))
+      let q := max 1 (zz11 k (δ / 2))
       have hqpos : 0 < q := lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)
-      have hq : densityOneBound k (δ / 2) ≤ q := le_max_right _ _
+      have hq : zz11 k (δ / 2) ≤ q := le_max_right _ _
       let : Nonempty (Fin q) := ⟨⟨0, hqpos⟩⟩
       let := lineFintype k q
       let ε := δ / (2 * Fintype.card (Line (Fin k) (Fin q)))
@@ -1328,15 +1328,15 @@ lemma exists_eventually_of_density {k : ℕ} (hDHJ : HasDensityHJ k)
         e.arrowCongr (Equiv.refl _)
       let A' := A.map wordEquiv.symm.toEmbedding
       have hA' : δ ≤ (A'.dens : ℝ) := by
-        simpa only [A', dens_map_equiv] using density_le_of_card_le hk δ A hA
-      obtain ⟨l, hl⟩ := exists_common_dense_line hk hDHJ δ hδ hq A' hA'
+        simpa only [A', dens_map_equiv] using zx32 hk δ A hA
+      obtain ⟨l, hl⟩ := zx120 hk hDHJ δ hδ hq A' hA'
       let C := univ.filter fun x : Fin p → Fin k ↦
         ∀ a, Sum.elim x (l a) ∈ A'
       have hC : ε ≤ (C.dens : ℝ) := by
         simpa only [ε, C] using hl
-      obtain ⟨V, hV⟩ := hP p hPp C (card_le_of_density_le hk ε C hC)
+      obtain ⟨V, hV⟩ := hP p hPp C (zz34 hk ε C hC)
       let W₀ : Subspace (Fin (m + 1)) (Fin k) (Fin p ⊕ Fin q) :=
-        (Subspace.concat V (lineToSubspaceFinOne l)).reindex finSumFinEquiv
+        (Subspace.concat V (zz39 l)).reindex finSumFinEquiv
           (Equiv.refl _) (Equiv.refl _)
       let W : Subspace (Fin (m + 1)) (Fin k) (Fin n) :=
         W₀.reindex (Equiv.refl _) (Equiv.refl _) e
@@ -1354,7 +1354,7 @@ lemma exists_eventually_of_density {k : ℕ} (hDHJ : HasDensityHJ k)
       funext i
       simp only [W, W₀, Subspace.reindex_apply, Equiv.refl_apply,
         Equiv.refl_symm]
-      change (Subspace.concat V (lineToSubspaceFinOne l)) (z ∘ finSumFinEquiv) (e.symm i) =
+      change (Subspace.concat V (zz39 l)) (z ∘ finSumFinEquiv) (e.symm i) =
         wordEquiv (Sum.elim (V x) (l a)) i
       have hz : z ∘ finSumFinEquiv =
           Sum.elim x (fun _ : Fin 1 ↦ a) := by
@@ -1362,66 +1362,66 @@ lemma exists_eventually_of_density {k : ℕ} (hDHJ : HasDensityHJ k)
         cases j with
         | inl j => rfl
         | inr j => exact congrArg z (congrArg finSumFinEquiv (congrArg Sum.inr (Fin.eq_zero j)))
-      rw [hz, Subspace.concat_apply, lineToSubspaceFinOne_apply]
+      rw [hz, Subspace.concat_apply, zx34]
       rfl
 
 
-noncomputable def densityBound (k m : ℕ) (δ : ℝ) : ℕ := by
+noncomputable def zx123 (k m : ℕ) (δ : ℝ) : ℕ := by
   classical
-  exact if h : 1 ≤ m ∧ 0 < δ ∧ HasDensityHJ k then
-    Nat.find (exists_eventually_of_density h.2.2 m h.1 δ h.2.1)
+  exact if h : 1 ≤ m ∧ 0 < δ ∧ zz1 k then
+    Nat.find (zx23 h.2.2 m h.1 δ h.2.1)
   else 0
 
-lemma densityBound_spec {k : ℕ} (hDHJ : HasDensityHJ k)
+lemma densityBound_spec {k : ℕ} (hDHJ : zz1 k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ)
-    (n : ℕ) (hn : densityBound k m δ ≤ n) (A : Finset (Fin n → Fin k))
+    (n : ℕ) (hn : zx123 k m δ ≤ n) (A : Finset (Fin n → Fin k))
     (hA : δ * (k : ℝ) ^ n ≤ #A) :
     ∃ V : Subspace (Fin m) (Fin k) (Fin n), IsContained V A := by
   classical
-  rw [densityBound, dif_pos ⟨hm, hδ, hDHJ⟩] at hn
-  exact Nat.find_spec (exists_eventually_of_density hDHJ m hm δ hδ) n hn A hA
+  rw [zx123, dif_pos ⟨hm, hδ, hDHJ⟩] at hn
+  exact Nat.find_spec (zx23 hDHJ m hm δ hδ) n hn A hA
 
 
-lemma exists_of_density {k : ℕ} (hDHJ : HasDensityHJ k)
+lemma exists_of_density {k : ℕ} (hDHJ : zz1 k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ)
-    (n : ℕ) (hn : densityBound k m δ ≤ n) (A : Finset (Fin n → Fin k))
+    (n : ℕ) (hn : zx123 k m δ ≤ n) (A : Finset (Fin n → Fin k))
     (hA : δ * (k : ℝ) ^ n ≤ #A) :
     ∃ V : Subspace (Fin m) (Fin k) (Fin n), IsContained V A := by
   exact densityBound_spec hDHJ m hm δ hδ n hn A hA
 
 
-def splitWords {alphabet p q n : ℕ} (e : Fin p ⊕ Fin q ≃ Fin n)
+def zz12 {alphabet p q n : ℕ} (e : Fin p ⊕ Fin q ≃ Fin n)
     (A : Finset (Fin n → Fin alphabet)) : Finset (Fin p ⊕ Fin q → Fin alphabet) :=
   A.map (e.arrowCongr (Equiv.refl (Fin alphabet))).symm.toEmbedding
 
 @[simp]
 lemma mem_splitWords {alphabet p q n : ℕ} {e : Fin p ⊕ Fin q ≃ Fin n}
     {A : Finset (Fin n → Fin alphabet)} {w : Fin p ⊕ Fin q → Fin alphabet} :
-    w ∈ splitWords e A ↔ w ∘ e.symm ∈ A := by
-  rw [splitWords, mem_map_equiv, Equiv.symm_symm]
+    w ∈ zz12 e A ↔ w ∘ e.symm ∈ A := by
+  rw [zz12, mem_map_equiv, Equiv.symm_symm]
   rfl
 
 @[simp]
-lemma dens_splitWords {alphabet p q n : ℕ} (e : Fin p ⊕ Fin q ≃ Fin n)
-    (A : Finset (Fin n → Fin alphabet)) : (splitWords e A).dens = A.dens := by
-  rw [splitWords, dens_map_equiv]
+lemma zx61 {alphabet p q n : ℕ} (e : Fin p ⊕ Fin q ≃ Fin n)
+    (A : Finset (Fin n → Fin alphabet)) : (zz12 e A).dens = A.dens := by
+  rw [zz12, dens_map_equiv]
 
 
-def cutEquiv {p q n : ℕ} (h : p + q = n) : Fin p ⊕ Fin q ≃ Fin n :=
+def zx107 {p q n : ℕ} (h : p + q = n) : Fin p ⊕ Fin q ≃ Fin n :=
   finSumFinEquiv.trans (finCongr h)
 
 
-def blockSubspace (α : Type*) (m : ℕ) : Subspace (Fin m) α (Fin m) where
+def zx140 (α : Type*) (m : ℕ) : Subspace (Fin m) α (Fin m) where
   idxFun i := Sum.inr i
   proper e := ⟨e, rfl⟩
 
 @[simp]
-lemma blockSubspace_apply {α : Type*} {m : ℕ} (x : Fin m → α) : blockSubspace α m x = x := by
+lemma blockSubspace_apply {α : Type*} {m : ℕ} (x : Fin m → α) : zx140 α m x = x := by
   funext i
-  exact (blockSubspace α m).apply_inr rfl
+  exact (zx140 α m).apply_inr rfl
 
 
-def prependFixed {α η : Type*} {m p : ℕ} (u : Fin m → α)
+def zx115 {α η : Type*} {m p : ℕ} (u : Fin m → α)
     (V : Subspace η α (Fin p)) : Subspace η α (Fin (m + p)) where
   idxFun i :=
     match finSumFinEquiv.symm i with
@@ -1434,16 +1434,17 @@ def prependFixed {α η : Type*} {m p : ℕ} (u : Fin m → α)
 @[simp]
 lemma prependFixed_apply {α η : Type*} {m p : ℕ} (u : Fin m → α)
     (V : Subspace η α (Fin p)) (x : η → α) :
-    prependFixed u V x = Sum.elim u (V x) ∘ finSumFinEquiv.symm := by
+    zx115 u V x = Sum.elim u (V x) ∘ finSumFinEquiv.symm := by
   funext i
-  simp only [Function.comp_apply, Subspace.coe_apply, prependFixed]
+  simp only [Function.comp_apply, Subspace.coe_apply, zx115]
   cases hi : finSumFinEquiv.symm i with
   | inl j => simp only [Sum.elim_inl, Sum.elim_inl, id_eq]
   | inr j =>
       rw [Sum.elim_inr, Subspace.coe_apply]
 
 
-def prependCoords {m p q r : ℕ} (e : Fin p ⊕ Fin q ≃ Fin r) :
+@[simp]
+def zx63 {m p q r : ℕ} (e : Fin p ⊕ Fin q ≃ Fin r) :
     Fin (m + p) ⊕ Fin q ≃ Fin m ⊕ Fin r :=
   ((finSumFinEquiv.symm.sumCongr (Equiv.refl (Fin q))).trans
       (Equiv.sumAssoc (Fin m) (Fin p) (Fin q))).trans ((Equiv.refl (Fin m)).sumCongr e)
@@ -1451,42 +1452,42 @@ def prependCoords {m p q r : ℕ} (e : Fin p ⊕ Fin q ≃ Fin r) :
 
 def prependCut {m p q r n : ℕ} (h : m + r = n) (e : Fin p ⊕ Fin q ≃ Fin r) :
     Fin (m + p) ⊕ Fin q ≃ Fin n :=
-  (prependCoords e).trans (cutEquiv h)
+  (zx63 e).trans (zx107 h)
 
 
 lemma concat_prependFixed {alphabet η m p q r : ℕ} (e : Fin p ⊕ Fin q ≃ Fin r)
     (u : Fin m → Fin alphabet) (V : Subspace (Fin η) (Fin alphabet) (Fin p))
     (x : Fin η → Fin alphabet) (y : Fin q → Fin alphabet) :
-    Sum.elim (prependFixed u V x) y ∘ (prependCoords e).symm =
+    Sum.elim (zx115 u V x) y ∘ (zx63 e).symm =
       Sum.elim u (Sum.elim (V x) y ∘ e.symm) := by
   funext s
   cases s with
-  | inl a => simp [prependCoords]
+  | inl a => simp [zx63]
   | inr b =>
       cases hb : e.symm b with
-      | inl c => simp [prependCoords, hb]
-      | inr d => simp [prependCoords, hb]
+      | inl c => simp [zx63, hb]
+      | inr d => simp [zx63, hb]
 
 
-lemma concat_prependFixed_cut {alphabet η m p q r n : ℕ} (h : m + r = n)
+lemma zx128 {alphabet η m p q r n : ℕ} (h : m + r = n)
     (e : Fin p ⊕ Fin q ≃ Fin r) (u : Fin m → Fin alphabet)
     (V : Subspace (Fin η) (Fin alphabet) (Fin p))
     (x : Fin η → Fin alphabet) (y : Fin q → Fin alphabet) :
-    Sum.elim (prependFixed u V x) y ∘ (prependCut h e).symm =
+    Sum.elim (zx115 u V x) y ∘ (prependCut h e).symm =
       Sum.elim u (Sum.elim (V x) y ∘ e.symm) ∘
-        (cutEquiv h).symm := by
+        (zx107 h).symm := by
   rw [← concat_prependFixed e u V x y]
   rfl
 
 
-lemma fiber_splitWords_prependCut {alphabet η m p q r n : ℕ} (h : m + r = n)
+lemma zx95 {alphabet η m p q r n : ℕ} (h : m + r = n)
     (e : Fin p ⊕ Fin q ≃ Fin r) (A : Finset (Fin n → Fin alphabet)) (u : Fin m → Fin alphabet)
     (V : Subspace (Fin η) (Fin alphabet) (Fin p)) (x : Fin η → Fin alphabet) :
-    fiber (splitWords (prependCut h e) A) (prependFixed u V x) =
-      fiber (splitWords e (fiber (splitWords (cutEquiv h) A) u)) (V x) := by
+    fiber (zz12 (prependCut h e) A) (zx115 u V x) =
+      fiber (zz12 e (fiber (zz12 (zx107 h) A) u)) (V x) := by
   ext y
   simp only [mem_fiber, mem_splitWords]
-  rw [concat_prependFixed_cut]
+  rw [zx128]
 
 
 lemma exists_denser_fiber {alphabet m q : ℕ} (halphabet : 0 < alphabet) {ε : ℝ} (hε : 0 < ε)
@@ -1501,7 +1502,7 @@ lemma exists_denser_fiber {alphabet m q : ℕ} (halphabet : 0 < alphabet) {ε : 
     simp only [Fintype.card_pi_const, Fintype.card_fin, Nat.cast_pow]
   have hsum : ∑ u : Fin m → Fin alphabet, ((fiber A u).dens : ℝ) =
       (alphabet : ℝ) ^ m * (A.dens : ℝ) := by
-    rw [← average_density_fiber A, ← hcard, ← card_univ, card_mul_expect]
+    rw [← zz10 A, ← hcard, ← card_univ, card_mul_expect]
   have hle : ∑ u : Fin m → Fin alphabet, ((fiber A u).dens : ℝ) ≤
       ∑ u : Fin m → Fin alphabet, (((A.dens : ℝ) + ε / (alphabet : ℝ) ^ m) +
         if u = u₀ then -(ε + ε / (alphabet : ℝ) ^ m) else 0) := by
@@ -1518,20 +1519,20 @@ lemma exists_denser_fiber {alphabet m q : ℕ} (halphabet : 0 < alphabet) {ε : 
   linarith [div_pos hε hpow]
 
 
-def VariableCutFibersSufficient (alphabet dimension : ℕ) (ε : ℝ) (n : ℕ) : Prop :=
+def zx30 (alphabet dimension : ℕ) (ε : ℝ) (n : ℕ) : Prop :=
   ∀ A : Finset (Fin n → Fin alphabet),
     ∃ p q : ℕ, ∃ e : Fin p ⊕ Fin q ≃ Fin n, 0 < q ∧
       ∃ V : Subspace (Fin dimension) (Fin alphabet) (Fin p),
-        ∀ x, (A.dens : ℝ) - ε ≤ ((fiber (splitWords e A) (V x)).dens : ℝ)
+        ∀ x, (A.dens : ℝ) - ε ≤ ((fiber (zz12 e A) (V x)).dens : ℝ)
 
 
-lemma exists_variableCut_of_fuel (alphabet dimension : ℕ) (halphabet : 0 < alphabet)
+lemma zx103 (alphabet dimension : ℕ) (halphabet : 0 < alphabet)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ t n : ℕ, dimension * (t + 1) < n → ∀ A : Finset (Fin n → Fin alphabet),
       1 ≤ (A.dens : ℝ) + t * (ε / (alphabet : ℝ) ^ dimension) →
       ∃ p q : ℕ, ∃ e : Fin p ⊕ Fin q ≃ Fin n, 0 < q ∧
         ∃ V : Subspace (Fin dimension) (Fin alphabet) (Fin p),
-          ∀ x, (A.dens : ℝ) - ε ≤ ((fiber (splitWords e A) (V x)).dens : ℝ) := by
+          ∀ x, (A.dens : ℝ) - ε ≤ ((fiber (zz12 e A) (V x)).dens : ℝ) := by
   intro t
   induction t using Nat.strong_induction_on with
   | _ t ih =>
@@ -1542,16 +1543,16 @@ lemma exists_variableCut_of_fuel (alphabet dimension : ℕ) (halphabet : 0 < alp
       have hεpos : 0 < ε / (alphabet : ℝ) ^ dimension :=
         div_pos hε (pow_pos (by exact_mod_cast halphabet) dimension)
       by_cases hsucc :
-          ∀ u, (A.dens : ℝ) - ε ≤ ((fiber (splitWords (cutEquiv hd) A) u).dens : ℝ)
-      · exact ⟨dimension, n - dimension, cutEquiv hd, by omega,
-          blockSubspace (Fin alphabet) dimension, by simpa only [blockSubspace_apply] using hsucc⟩
+          ∀ u, (A.dens : ℝ) - ε ≤ ((fiber (zz12 (zx107 hd) A) u).dens : ℝ)
+      · exact ⟨dimension, n - dimension, zx107 hd, by omega,
+          zx140 (Fin alphabet) dimension, by simpa only [blockSubspace_apply] using hsucc⟩
       push Not at hsucc
       obtain ⟨u₀, hu₀⟩ := hsucc
-      obtain ⟨u, hu⟩ := exists_denser_fiber halphabet hε (splitWords (cutEquiv hd) A) u₀
-        (by rwa [dens_splitWords])
-      rw [dens_splitWords] at hu
-      have hu₁ : ((fiber (splitWords (cutEquiv hd) A) u).dens : ℝ) ≤ 1 := by
-        exact_mod_cast dens_le_one (s := fiber (splitWords (cutEquiv hd) A) u)
+      obtain ⟨u, hu⟩ := exists_denser_fiber halphabet hε (zz12 (zx107 hd) A) u₀
+        (by rwa [zx61])
+      rw [zx61] at hu
+      have hu₁ : ((fiber (zz12 (zx107 hd) A) u).dens : ℝ) ≤ 1 := by
+        exact_mod_cast dens_le_one (s := fiber (zz12 (zx107 hd) A) u)
       have htR : (1 : ℝ) ≤ (t : ℝ) := by
         nlinarith [mul_pos hεpos hεpos]
       obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by
@@ -1559,24 +1560,24 @@ lemma exists_variableCut_of_fuel (alphabet dimension : ℕ) (halphabet : 0 < alp
         omega⟩
       have hstep : dimension * (s + 1 + 1) = dimension * (s + 1) + dimension := by ring
       obtain ⟨p, q, e, hq, V, hV⟩ := ih s (by omega) (n - dimension) (by omega)
-        (fiber (splitWords (cutEquiv hd) A) u)
+        (fiber (zz12 (zx107 hd) A) u)
         (by rw [Nat.cast_add, Nat.cast_one, add_mul, one_mul] at hfuel; linarith)
-      refine ⟨dimension + p, q, prependCut hd e, hq, prependFixed u V, ?_⟩
+      refine ⟨dimension + p, q, prependCut hd e, hq, zx115 u V, ?_⟩
       intro x
-      rw [fiber_splitWords_prependCut]
+      rw [zx95]
       linarith [hV x]
 
 
-lemma exists_eventually_variableCutFibersSufficient (alphabet dimension : ℕ)
+lemma zz22 (alphabet dimension : ℕ)
     (hdimension : 1 ≤ dimension) {ε : ℝ} (hε : 0 < ε) :
-    ∃ N, ∀ n ≥ N, VariableCutFibersSufficient alphabet dimension ε n := by
+    ∃ N, ∀ n ≥ N, zx30 alphabet dimension ε n := by
   classical
   by_cases halphabet : alphabet = 0
   · subst alphabet
     refine ⟨dimension + 1, ?_⟩
     intro n hn A
-    refine ⟨dimension, n - dimension, cutEquiv (by omega), by omega,
-      emptyAlphabetSubspace hdimension le_rfl, ?_⟩
+    refine ⟨dimension, n - dimension, zx107 (by omega), by omega,
+      zx31 hdimension le_rfl, ?_⟩
     intro x
     exact Fin.elim0 (x ⟨0, hdimension⟩)
   have halphabet₀ : 0 < alphabet := Nat.pos_of_ne_zero halphabet
@@ -1585,28 +1586,28 @@ lemma exists_eventually_variableCutFibersSufficient (alphabet dimension : ℕ)
   obtain ⟨t, ht⟩ := exists_nat_gt (1 / (ε / (alphabet : ℝ) ^ dimension))
   refine ⟨dimension * (t + 1) + 1, ?_⟩
   intro n hn A
-  apply exists_variableCut_of_fuel alphabet dimension halphabet₀ hε t n (by omega) A
+  apply zx103 alphabet dimension halphabet₀ hε t n (by omega) A
   rw [div_lt_iff₀ hεpos] at ht
   linarith [NNRat.cast_nonneg (α := ℝ) A.dens]
 
 
-noncomputable def variableCutFibersBound (alphabet dimension : ℕ) (ε : ℝ) : ℕ := by
+noncomputable def zz42 (alphabet dimension : ℕ) (ε : ℝ) : ℕ := by
   classical
   exact if h : 1 ≤ dimension ∧ 0 < ε then
-    Nat.find (exists_eventually_variableCutFibersSufficient alphabet dimension h.1 h.2)
+    Nat.find (zz22 alphabet dimension h.1 h.2)
   else 0
 
 
-lemma variableCutFibersBound_spec (alphabet dimension n : ℕ) (hdimension : 1 ≤ dimension)
-    {ε : ℝ} (hε : 0 < ε) (hn : variableCutFibersBound alphabet dimension ε ≤ n) :
-    VariableCutFibersSufficient alphabet dimension ε n := by
+lemma zx29 (alphabet dimension n : ℕ) (hdimension : 1 ≤ dimension)
+    {ε : ℝ} (hε : 0 < ε) (hn : zz42 alphabet dimension ε ≤ n) :
+    zx30 alphabet dimension ε n := by
   classical
-  rw [variableCutFibersBound, dif_pos ⟨hdimension, hε⟩] at hn
+  rw [zz42, dif_pos ⟨hdimension, hε⟩] at hn
   exact Nat.find_spec
-    (exists_eventually_variableCutFibersSufficient alphabet dimension hdimension hε) n hn
+    (zz22 alphabet dimension hdimension hε) n hn
 
 
-lemma average_restrictedParameterSlice {k M : ℕ}
+lemma zx11 {k M : ℕ}
     {ι κ : Type*} [Fintype (κ → Fin (k + 1))]
     [DecidableEq (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
@@ -1636,7 +1637,7 @@ lemma average_restrictedParameterSlice {k M : ℕ}
     rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hy]
 
 
-lemma exists_dense_suffix_of_restricted_fibers {k M : ℕ} (hk : 0 < k) (δ : ℝ)
+lemma zx26 {k M : ℕ} (hk : 0 < k) (δ : ℝ)
     {ι κ : Type*} [Fintype (κ → Fin (k + 1))]
     [DecidableEq (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
@@ -1652,7 +1653,7 @@ lemma exists_dense_suffix_of_restricted_fibers {k M : ℕ} (hk : 0 < k) (δ : �
       expect univ (fun y : κ → Fin (k + 1) ↦
         ((univ.filter fun x : Fin M → Fin k ↦
           Sum.elim (W (Fin.castSucc ∘ x)) y ∈ A).dens : ℝ)) := by
-    rw [average_restrictedParameterSlice]
+    rw [zx11]
     exact le_expect univ_nonempty fun x _ ↦ hW x
   by_contra! h
   apply (not_lt_of_ge havg)
@@ -1662,14 +1663,14 @@ lemma exists_dense_suffix_of_restricted_fibers {k M : ℕ} (hk : 0 < k) (δ : �
   · exact ⟨fun _ ↦ 0, mem_univ _, h (fun _ ↦ 0)⟩
 
 
-lemma extend_restricted_subspace {k m M : ℕ} {ι κ ζ : Type*}
+lemma zx101 {k m M : ℕ} {ι κ ζ : Type*}
     [DecidableEq (ζ → Fin (k + 1))] (e : ι ⊕ κ ≃ ζ)
     (A : Finset (ζ → Fin (k + 1)))
     (W : Subspace (Fin M) (Fin (k + 1)) ι) (y : κ → Fin (k + 1))
     (S : Subspace (Fin m) (Fin k) (Fin M))
     (hS : ∀ x, (Sum.elim (W (Fin.castSucc ∘ S x)) y) ∘ e.symm ∈ A) :
     ∃ V : Subspace (Fin m) (Fin (k + 1)) ζ,
-      restrictAlphabet V Fin.castSuccEmb ⊆ A := by
+      zz36 V Fin.castSuccEmb ⊆ A := by
   let lift_S : Subspace (Fin m) (Fin (k + 1)) (Fin M) :=
     { idxFun := fun i ↦ (S.idxFun i).map (Fin.castSuccEmb : Fin k → Fin (k + 1)) id
       proper := fun e ↦ by
@@ -1700,16 +1701,16 @@ lemma extend_restricted_subspace {k m M : ℕ} {ι κ ζ : Type*}
     compose concat_suffix lift_S
   refine ⟨V, ?_⟩
   intro w hw
-  rw [restrictAlphabet, mem_image] at hw
+  rw [zz36, mem_image] at hw
   rcases hw with ⟨x, _, rfl⟩
   rw [compose_apply, h_lift_eval x, h_concat_suffix_eval (Fin.castSucc ∘ S x)]
   exact hS x
 
 
-lemma exists_empty_restrictAlphabet_subset {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
+lemma zx41 {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
     (A : Finset (Fin n → Fin 1)) :
     ∃ V : Subspace (Fin m) (Fin 1) (Fin n),
-      restrictAlphabet V Fin.castSuccEmb ⊆ A := by
+      zz36 V Fin.castSuccEmb ⊆ A := by
   let V : Subspace (Fin m) (Fin 1) (Fin n) :=
     { idxFun := fun i ↦ if hi : i.val < m then Sum.inr ⟨i.val, hi⟩ else Sum.inl 0
       proper := fun e ↦ by
@@ -1717,74 +1718,74 @@ lemma exists_empty_restrictAlphabet_subset {m n : ℕ} (hm : 1 ≤ m) (hmn : m �
         simp only [Fin.castLE, e.isLt, ↓reduceDIte] }
   refine ⟨V, ?_⟩
   intro w hw
-  rw [restrictAlphabet] at hw
+  rw [zz36] at hw
   simp only [mem_image, mem_univ, true_and] at hw
   obtain ⟨x, _⟩ := hw
   exact Fin.elim0 (x ⟨0, Nat.zero_lt_of_lt hm⟩)
 
 
-lemma exists_eventually_restrictAlphabet_subset {k : ℕ} (hDHJ : HasDensityHJ k)
+lemma zz33 {k : ℕ} (hDHJ : zz1 k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ) :
     ∃ N, ∀ n, N ≤ n → ∀ A : Finset (Fin n → Fin (k + 1)),
       δ * (k + 1 : ℝ) ^ n ≤ #A →
         ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
-          restrictAlphabet V Fin.castSuccEmb ⊆ A := by
+          zz36 V Fin.castSuccEmb ⊆ A := by
   classical
   by_cases hk₀ : k = 0
   · subst k
     refine ⟨m, ?_⟩
     intro n hmn A _
-    exact exists_empty_restrictAlphabet_subset hm hmn A
+    exact zx41 hm hmn A
   have hk : 0 < k := Nat.pos_of_ne_zero hk₀
-  let M := max 1 (densityBound k m (δ / 2))
-  refine ⟨variableCutFibersBound (k + 1) M (δ / 2), ?_⟩
+  let M := max 1 (zx123 k m (δ / 2))
+  refine ⟨zz42 (k + 1) M (δ / 2), ?_⟩
   intro n hn A hA
   have hM : 1 ≤ M := le_max_left _ _
   have hA' : δ ≤ (A.dens : ℝ) := by
-    apply density_le_of_card_le (Nat.zero_lt_succ k) δ A
+    apply zx32 (Nat.zero_lt_succ k) δ A
     convert hA using 1
     norm_num
   obtain ⟨p, q, e, _hq, W, hW⟩ :=
-    variableCutFibersBound_spec (k + 1) M n hM (by linarith) hn A
+    zx29 (k + 1) M n hM (by linarith) hn A
   obtain ⟨y, hy⟩ :=
-    exists_dense_suffix_of_restricted_fibers hk δ (splitWords e A) W fun x ↦ by
+    zx26 hk δ (zz12 e A) W fun x ↦ by
       linarith [hW (Fin.castSucc ∘ x)]
   let B := univ.filter fun x : Fin M → Fin k ↦
-    Sum.elim (W (Fin.castSucc ∘ x)) y ∈ splitWords e A
+    Sum.elim (W (Fin.castSucc ∘ x)) y ∈ zz12 e A
   obtain ⟨S, hS⟩ :=
     exists_of_density hDHJ m hm (δ / 2) (by linarith) M (le_max_right _ _) B
-      (card_le_of_density_le hk (δ / 2) B (by simpa only [B] using hy))
-  apply extend_restricted_subspace e A W y S
+      (zz34 hk (δ / 2) B (by simpa only [B] using hy))
+  apply zx101 e A W y S
   intro x
   rw [← mem_splitWords]
   simpa only [B, mem_filter, mem_univ, true_and] using hS x
 
 
-noncomputable def restrictAlphabetBound (k m : ℕ) (δ : ℝ) : ℕ := by
+noncomputable def zz19 (k m : ℕ) (δ : ℝ) : ℕ := by
   classical
-  exact if h : 1 ≤ m ∧ 0 < δ ∧ HasDensityHJ k then
-    Nat.find (exists_eventually_restrictAlphabet_subset h.2.2 m h.1 δ h.2.1)
+  exact if h : 1 ≤ m ∧ 0 < δ ∧ zz1 k then
+    Nat.find (zz33 h.2.2 m h.1 δ h.2.1)
   else 0
 
-lemma restrictAlphabetBound_spec {k : ℕ} (hDHJ : HasDensityHJ k)
+lemma zx99 {k : ℕ} (hDHJ : zz1 k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ)
-    (n : ℕ) (hn : restrictAlphabetBound k m δ ≤ n)
+    (n : ℕ) (hn : zz19 k m δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) (hA : δ * (k + 1 : ℝ) ^ n ≤ #A) :
     ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
-      restrictAlphabet V Fin.castSuccEmb ⊆ A := by
+      zz36 V Fin.castSuccEmb ⊆ A := by
   classical
-  rw [restrictAlphabetBound, dif_pos ⟨hm, hδ, hDHJ⟩] at hn
-  exact Nat.find_spec (exists_eventually_restrictAlphabet_subset hDHJ m hm δ hδ) n hn A hA
+  rw [zz19, dif_pos ⟨hm, hδ, hDHJ⟩] at hn
+  exact Nat.find_spec (zz33 hDHJ m hm δ hδ) n hn A hA
 
 
-lemma exists_restrictAlphabet_subset {k : ℕ} (hDHJ : HasDensityHJ k)
+lemma zx74 {k : ℕ} (hDHJ : zz1 k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ)
-    (n : ℕ) (hn : restrictAlphabetBound k m δ ≤ n)
+    (n : ℕ) (hn : zz19 k m δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1)))
     (hA : δ * (k + 1 : ℝ) ^ n ≤ #A) :
     ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
-      restrictAlphabet V Fin.castSuccEmb ⊆ A := by
-  exact restrictAlphabetBound_spec hDHJ m hm δ hδ n hn A hA
+      zz36 V Fin.castSuccEmb ⊆ A := by
+  exact zx99 hDHJ m hm δ hδ n hn A hA
 
 end Subspace
 end DensityHalesJewett
@@ -1801,7 +1802,7 @@ namespace Parameters
 
 noncomputable def m₀ (k : ℕ) (δ : ℝ) : ℕ := by
   classical
-  exact if h : 0 < δ ∧ HasDensityHJ k then
+  exact if h : 0 < δ ∧ zz1 k then
     Nat.succ <| Nat.find <| h.2 (δ / 4) (by linarith)
   else 1
 
@@ -1811,7 +1812,7 @@ lemma m₀_pos (k : ℕ) (δ : ℝ) : 0 < m₀ k δ := by
   split <;> simp
 
 
-lemma m₀_antitone {k : ℕ} (hDHJ : HasDensityHJ k) {δ ρ : ℝ}
+lemma m₀_antitone {k : ℕ} (hDHJ : zz1 k) {δ ρ : ℝ}
     (hδ : 0 < δ) (hδρ : δ ≤ ρ) : m₀ k ρ ≤ m₀ k δ := by
   classical
   rw [m₀, dif_pos ⟨hδ.trans_le hδρ, hDHJ⟩, m₀, dif_pos ⟨hδ, hDHJ⟩]
@@ -1821,7 +1822,7 @@ lemma m₀_antitone {k : ℕ} (hDHJ : HasDensityHJ k) {δ ρ : ℝ}
   exact Nat.find_spec (hDHJ (δ / 4) (by linarith)) n hn A (le_trans (by gcongr) hA)
 
 
-lemma power_difference_mono (k : ℕ) {m n : ℕ} (hmn : m ≤ n) :
+lemma zx80 (k : ℕ) {m n : ℕ} (hmn : m ≤ n) :
     ((k + 1 : ℕ) : ℝ) ^ m - (k : ℝ) ^ m ≤
       ((k + 1 : ℕ) : ℝ) ^ n - (k : ℝ) ^ n := by
   induction n, hmn using Nat.le_induction with
@@ -1855,18 +1856,18 @@ noncomputable def θ (k : ℕ) (δ : ℝ) : ℝ :=
     (((k + 1 : ℕ) : ℝ) ^ m₀ k δ - (k : ℝ) ^ m₀ k δ)
 
 
-lemma θ_mono_of_dhj {k : ℕ} (hk : 2 ≤ k) (hDHJ : HasDensityHJ k) {δ ρ : ℝ}
+lemma θ_mono_of_dhj {k : ℕ} (hk : 2 ≤ k) (hDHJ : zz1 k) {δ ρ : ℝ}
     (hδ : 0 < δ) (hδρ : δ ≤ ρ) : θ k δ ≤ θ k ρ := by
   unfold θ
   refine div_le_div₀ ?_ (by linarith) (θ_denominator_pos hk ρ) ?_
   · exact div_nonneg (hδ.trans_le hδρ).le (by norm_num)
-  · exact power_difference_mono k <| m₀_antitone hDHJ hδ hδρ
+  · exact zx80 k <| m₀_antitone hDHJ hδ hδρ
 
 
 lemma θ_mono {k : ℕ} (hk : 2 ≤ k) {δ ρ : ℝ}
     (hδ : 0 < δ) (hδρ : δ ≤ ρ) : θ k δ ≤ θ k ρ := by
   classical
-  by_cases hDHJ : HasDensityHJ k
+  by_cases hDHJ : zz1 k
   · exact θ_mono_of_dhj hk hDHJ hδ hδρ
   · unfold θ
     rw [m₀, dif_neg (fun h ↦ hDHJ h.2), m₀, dif_neg (fun h ↦ hDHJ h.2)]
@@ -1963,12 +1964,12 @@ lemma θ_le_one {k : ℕ} (hk : 2 ≤ k) {δ : ℝ} (hδ₁ : δ ≤ 1) :
     θ_denominator_pos hk δ
   have h_one_le_diff : 1 ≤ ((k + 1 : ℕ) : ℝ) ^ m₀ k δ - (k : ℝ) ^ m₀ k δ := by
     have h1 : ((k + 1 : ℕ) : ℝ) ^ 1 - (k : ℝ) ^ 1 = (1 : ℝ) := by norm_num
-    simpa [h1] using power_difference_mono k (Nat.succ_le_of_lt (m₀_pos k δ))
+    simpa [h1] using zx80 k (Nat.succ_le_of_lt (m₀_pos k δ))
   apply (div_le_one hden_pos).2
   linarith [hδ₁, h_one_le_diff]
 
 
-lemma large_intersection_complement_gain {k : ℕ} (hk : 2 ≤ k)
+lemma zx44 {k : ℕ} (hk : 2 ≤ k)
     {δ : ℝ} (hδ₀ : 0 < δ) :
     (δ + 6 * η k δ) * (1 - θ k δ / 4) ≤ δ - 3 * η k δ := by
   have hη : η k δ ≤ δ * θ k δ / 48 :=
@@ -1989,32 +1990,32 @@ open scoped BigOperators
 namespace DensityHalesJewett
 
 
-def InsensitiveEquiv {α ι : Type*} (i j : α) (x y : ι → α) : Prop :=
+def zx94 {α ι : Type*} (i j : α) (x y : ι → α) : Prop :=
   ∀ a, a ≠ i → a ≠ j → ∀ c, (x c = a ↔ y c = a)
 
 
 def IsInsensitive {α ι : Type*} (i j : α) (D : Finset (ι → α)) : Prop :=
-  ∀ ⦃x y⦄, InsensitiveEquiv i j x y → (x ∈ D ↔ y ∈ D)
+  ∀ ⦃x y⦄, zx94 i j x y → (x ∈ D ↔ y ∈ D)
 
 
-def transportWords {α ι ι' : Type*}
+def zz3 {α ι ι' : Type*}
     (e : ι ≃ ι') (D : Finset (ι → α)) : Finset (ι' → α) :=
   D.map ((e.arrowCongr (Equiv.refl α)).toEmbedding)
 
 @[simp]
-lemma mem_transportWords {α ι ι' : Type*}
+lemma zz14 {α ι ι' : Type*}
     {e : ι ≃ ι'} {D : Finset (ι → α)} {w : ι' → α} :
-    w ∈ transportWords e D ↔ w ∘ e ∈ D := by
-  rw [transportWords, mem_map_equiv]
+    w ∈ zz3 e D ↔ w ∘ e ∈ D := by
+  rw [zz3, mem_map_equiv]
   rfl
 
 @[simp]
-lemma dens_transportWords {α ι ι' : Type*} [Fintype (ι → α)] [Fintype (ι' → α)]
-    (e : ι ≃ ι') (D : Finset (ι → α)) : (transportWords e D).dens = D.dens := by
-  rw [transportWords, dens_map_equiv]
+lemma zx97 {α ι ι' : Type*} [Fintype (ι → α)] [Fintype (ι' → α)]
+    (e : ι ≃ ι') (D : Finset (ι → α)) : (zz3 e D).dens = D.dens := by
+  rw [zz3, dens_map_equiv]
 
 
-def transportSubspace {α η ι ω ν : Type*} (e : ι ≃ ω ⊕ ν) (z : ω → α)
+def zx40 {α η ι ω ν : Type*} (e : ι ≃ ω ⊕ ν) (z : ω → α)
     (V : Subspace η α ν) : Subspace η α ι where
   idxFun c := Sum.elim (fun a ↦ Sum.inl (z a)) V.idxFun (e c)
   proper x := by
@@ -2022,11 +2023,11 @@ def transportSubspace {α η ι ω ν : Type*} (e : ι ≃ ω ⊕ ν) (z : ω �
     exact ⟨e.symm (Sum.inr c), by simp only [Equiv.apply_symm_apply, Sum.elim_inr, hc]⟩
 
 @[simp]
-lemma transportSubspace_apply {α η ι ω ν : Type*} (e : ι ≃ ω ⊕ ν) (z : ω → α)
+lemma zz18 {α η ι ω ν : Type*} (e : ι ≃ ω ⊕ ν) (z : ω → α)
     (V : Subspace η α ν) (x : η → α) :
-    transportSubspace e z V x = Sum.elim z (V x) ∘ e := by
+    zx40 e z V x = Sum.elim z (V x) ∘ e := by
   funext c
-  simp only [Subspace.coe_apply, transportSubspace, Function.comp_apply]
+  simp only [Subspace.coe_apply, zx40, Function.comp_apply]
   cases e c with
   | inl a => simp only [Sum.elim_inl, id_eq]
   | inr c =>
@@ -2037,9 +2038,9 @@ namespace IsInsensitive
 
 lemma reindex {α ι ι' : Type*}
     {i j : α} {D : Finset (ι → α)} (e : ι ≃ ι') (hD : IsInsensitive i j D) :
-    IsInsensitive i j (DensityHalesJewett.transportWords e D) := by
+    IsInsensitive i j (DensityHalesJewett.zz3 e D) := by
   intro x y hxy
-  simp only [mem_transportWords]
+  simp only [zz14]
   apply hD
   intro a hai haj c
   exact hxy a hai haj (e c)
@@ -2086,7 +2087,7 @@ lemma mem_intersection {r : ℕ} {X : Type*} [Fintype X]
   simp only [mem_univ, forall_const, singleton_subset_iff]
 
 
-def TilingSufficient (k m : ℕ) (β : ℝ) (n : ℕ) : Prop :=
+def zz26 (k m : ℕ) (β : ℝ) (n : ℕ) : Prop :=
   ∀ i : Fin k, ∀ D : Finset (Fin n → Fin (k + 1)),
     IsInsensitive i.castSucc (Fin.last k) D →
     2 * β ≤ (D.dens : ℝ) →
@@ -2107,7 +2108,7 @@ lemma sdiff {α ι : Type*} [DecidableEq (ι → α)]
 
 lemma fiber_congr {α ι κ : Type*} [Fintype (κ → α)] [DecidableEq (ι ⊕ κ → α)]
     {i j : α} {D : Finset (ι ⊕ κ → α)} (hD : IsInsensitive i j D) {v w : ι → α}
-    (hvw : InsensitiveEquiv i j v w) :
+    (hvw : zx94 i j v w) :
     DensityHalesJewett.fiber D v = DensityHalesJewett.fiber D w := by
   ext y
   simp only [mem_fiber]
@@ -2131,7 +2132,7 @@ lemma concat_comp_regroup {α ω ν ν₁ ν₂ : Type*} (s : ν ≃ ν₁ ⊕ �
   | inr n => cases hn : s n <;> simp [Equiv.sumAssoc, hn]
 
 
-lemma concat_comp_regroup_trans {α ι ω ν ν₁ ν₂ : Type*} (e : ι ≃ ω ⊕ ν)
+lemma zx10 {α ι ω ν ν₁ ν₂ : Type*} (e : ι ≃ ω ⊕ ν)
     (s : ν ≃ ν₁ ⊕ ν₂) (u : ω → α) (r : ν₁ → α) (x : ν₂ → α) :
     Sum.elim (Sum.elim u r) x ∘
         (e.trans (((Equiv.refl ω).sumCongr s).trans (Equiv.sumAssoc ω ν₁ ν₂).symm)) =
@@ -2140,17 +2141,17 @@ lemma concat_comp_regroup_trans {α ι ω ν ν₁ ν₂ : Type*} (e : ι ≃ ω
   rfl
 
 
-lemma fiber_transportWords_regroup {α ι ω ν ν₁ ν₂ : Type*}
+lemma zx22 {α ι ω ν ν₁ ν₂ : Type*}
     [Fintype α] [DecidableEq α] [Fintype ω]
     [Fintype ν] [DecidableEq ν] [Fintype ν₁] [Fintype ν₂] [DecidableEq ν₂]
     (e : ι ≃ ω ⊕ ν) (s : ν ≃ ν₁ ⊕ ν₂) (U : Finset (ι → α)) (u : ω → α) (r : ν₁ → α) :
     DensityHalesJewett.fiber
-        (transportWords (e.trans (((Equiv.refl ω).sumCongr s).trans
+        (zz3 (e.trans (((Equiv.refl ω).sumCongr s).trans
           (Equiv.sumAssoc ω ν₁ ν₂).symm)) U) (Sum.elim u r) =
       DensityHalesJewett.fiber
-        (transportWords s (DensityHalesJewett.fiber (transportWords e U) u)) r := by
+        (zz3 s (DensityHalesJewett.fiber (zz3 e U) u)) r := by
   ext x
-  simp only [mem_fiber, mem_transportWords, concat_comp_regroup_trans]
+  simp only [mem_fiber, zz14, zx10]
 
 
 lemma eq_concat_parts {α ι ω ν : Type*} (e : ι ≃ ω ⊕ ν) (w : ι → α) :
@@ -2159,15 +2160,15 @@ lemma eq_concat_parts {α ι ω ν : Type*} (e : ι ≃ ω ⊕ ν) (w : ι → �
   simpa [Function.comp_def] using congrArg (· ∘ e) (Sum.elim_comp_inl_inr (w ∘ e.symm))
 
 
-lemma fiber_transportWords_sdiff {α ι ω ν : Type*}
+lemma zx100 {α ι ω ν : Type*}
     [Fintype α] [DecidableEq α] [Fintype ι] [Fintype ω]
     [Fintype ν] [DecidableEq ν]
     (e : ι ≃ ω ⊕ ν) (A B : Finset (ι → α)) (v : ω → α) :
-    DensityHalesJewett.fiber (transportWords e (A \ B)) v =
-      DensityHalesJewett.fiber (transportWords e A) v \
-        DensityHalesJewett.fiber (transportWords e B) v := by
+    DensityHalesJewett.fiber (zz3 e (A \ B)) v =
+      DensityHalesJewett.fiber (zz3 e A) v \
+        DensityHalesJewett.fiber (zz3 e B) v := by
   ext y
-  simp only [mem_sdiff, mem_fiber, mem_transportWords]
+  simp only [mem_sdiff, mem_fiber, zz14]
 
 
 lemma dens_sdiff_of_subset {X : Type*} [Fintype X] [DecidableEq X] {A B : Finset X}
@@ -2183,15 +2184,15 @@ lemma one_div_card_le_dens {X : Type*} [Fintype X] {A : Finset X} (h : A.Nonempt
   exact_mod_cast h.card_pos
 
 
-lemma exists_isContained_of_insensitive {k m b : ℕ} (hDHJ : HasDensityHJ k) (hm : 1 ≤ m)
-    (i : Fin k) {β : ℝ} (hβ : 0 < β) (hb : Subspace.restrictAlphabetBound k m β ≤ b)
+lemma zx49 {k m b : ℕ} (hDHJ : zz1 k) (hm : 1 ≤ m)
+    (i : Fin k) {β : ℝ} (hβ : 0 < β) (hb : Subspace.zz19 k m β ≤ b)
     (E : Finset (Fin b → Fin (k + 1)))
     (hE : IsInsensitive i.castSucc (Fin.last k) E) (hdens : β ≤ (E.dens : ℝ)) :
     ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin b), Subspace.IsContained V E := by
   obtain ⟨V, hV⟩ :=
-    Subspace.exists_restrictAlphabet_subset hDHJ m hm β hβ b hb E
+    Subspace.zx74 hDHJ m hm β hβ b hb E
       (by
-        have hcard := Subspace.card_le_of_density_le (k := k + 1) (Nat.succ_pos k) β E hdens
+        have hcard := Subspace.zz34 (k := k + 1) (Nat.succ_pos k) β E hdens
         push_cast at hcard ⊢
         exact hcard)
   refine ⟨V, ?_⟩
@@ -2221,27 +2222,27 @@ lemma concat_comp_swap {α ι ω ν ν₁ ν₂ : Type*} (e : ι ≃ ω ⊕ ν) 
       Sum.elim (Sum.elim u x) y ∘
         (e.trans (((Equiv.refl ω).sumCongr (s.trans (Equiv.sumComm ν₁ ν₂))).trans
           (Equiv.sumAssoc ω ν₂ ν₁).symm)) := by
-  rw [concat_comp_regroup_trans, concat_comp_regroup_trans]
+  rw [zx10, zx10]
   refine congrArg (· ∘ e) (congrArg (Sum.elim u) ?_)
   funext n
   cases hn : s n <;> simp [hn]
 
 
-noncomputable def pickSubspace {k m b : ℕ} (hm : 1 ≤ m) (hmb : m ≤ b)
+noncomputable def zz28 {k m b : ℕ} (hm : 1 ≤ m) (hmb : m ≤ b)
     (E : Finset (Fin b → Fin (k + 1))) :
     Subspace (Fin m) (Fin (k + 1)) (Fin b) := by
   classical
   exact if h : ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin b),
       Subspace.IsContained V E then Classical.choose h
-    else Subspace.repeatInitial (Fin (k + 1)) hm hmb
+    else Subspace.zz38 (Fin (k + 1)) hm hmb
 
-lemma pickSubspace_isContained {k m b : ℕ} (hm : 1 ≤ m) (hmb : m ≤ b)
+lemma zx116 {k m b : ℕ} (hm : 1 ≤ m) (hmb : m ≤ b)
     {E : Finset (Fin b → Fin (k + 1))}
     (h : ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin b),
       Subspace.IsContained V E) :
-    Subspace.IsContained (pickSubspace hm hmb E) E := by
+    Subspace.IsContained (zz28 hm hmb E) E := by
   classical
-  rw [pickSubspace, dif_pos h]
+  rw [zz28, dif_pos h]
   exact Classical.choose_spec h
 
 namespace IsInsensitive
@@ -2255,7 +2256,7 @@ lemma uncovered_empty {η α ι : Type*} [Fintype (η → α)] [DecidableEq (ι 
     filter_true_of_mem]
 
 
-def padExtraSubspace {α η : Type*} {r N n : ℕ}
+def zz16 {α η : Type*} {r N n : ℕ}
     (e : Fin r ⊕ Fin N ≃ Fin n) (z : Fin r → α)
     (V : Subspace η α (Fin N)) :
     Subspace η α (Fin n) where
@@ -2269,22 +2270,22 @@ def padExtraSubspace {α η : Type*} {r N n : ℕ}
     simp only [Equiv.symm_apply_apply, hi]
 
 @[simp]
-lemma padExtraSubspace_apply {α η : Type*} {r N n : ℕ}
+lemma zx1 {α η : Type*} {r N n : ℕ}
     (e : Fin r ⊕ Fin N ≃ Fin n) (z : Fin r → α)
     (V : Subspace η α (Fin N)) (x : η → α) :
-    padExtraSubspace e z V x =
+    zz16 e z V x =
       Sum.elim z (V x) ∘ e.symm := by
   funext i
   cases hi : e.symm i with
   | inl j =>
-      simp [padExtraSubspace, Subspace.coe_apply, hi,
+      simp [zz16, Subspace.coe_apply, hi,
         Sum.elim, Function.comp_apply]
   | inr j =>
-      simp [padExtraSubspace, Subspace.coe_apply, hi,
+      simp [zz16, Subspace.coe_apply, hi,
         Sum.elim, Function.comp_apply]
 
 
-lemma padded_tiles_facts {α η : Type*} [Fintype α] [Fintype (η → α)]
+lemma zx110 {α η : Type*} [Fintype α] [Fintype (η → α)]
     [DecidableEq α] {r N n : ℕ}
     (e : Fin r ⊕ Fin N ≃ Fin n) (D : Finset (Fin n → α))
     (tiles : (Fin r → α) → Set (Subspace η α (Fin N)))
@@ -2295,19 +2296,19 @@ lemma padded_tiles_facts {α η : Type*} [Fintype α] [Fintype (η → α)]
     (hpairwise : ∀ z, (tiles z).PairwiseDisjoint fun V ↦
       (Subspace.range V : Set (Fin N → α))) :
     let global : Set (Subspace η α (Fin n)) :=
-      ⋃ z, padExtraSubspace e z '' tiles z
+      ⋃ z, zz16 e z '' tiles z
     global.Finite ∧
       (∀ V ∈ global, Subspace.IsContained V D) ∧
       (global.PairwiseDisjoint fun V ↦ (Subspace.range V : Set (Fin n → α))) := by
   classical
   dsimp only
-  refine ⟨Set.finite_iUnion fun z ↦ (hfinite z).image (padExtraSubspace e z), ?_, ?_⟩
+  refine ⟨Set.finite_iUnion fun z ↦ (hfinite z).image (zz16 e z), ?_, ?_⟩
   · intro U hU x
     simp only [Set.mem_iUnion, Set.mem_image] at hU
     obtain ⟨z, V, hV, rfl⟩ := hU
     have hx := hcontained z V hV x
     simp only [mem_fiber, mem_map_equiv, Equiv.symm_symm] at hx
-    simpa [padExtraSubspace_apply, Equiv.arrowCongr] using hx
+    simpa [zx1, Equiv.arrowCongr] using hx
   · rw [Set.pairwiseDisjoint_iff]
     intro U hU U' hU' hcommon
     simp only [Set.mem_iUnion, Set.mem_image] at hU hU'
@@ -2319,27 +2320,27 @@ lemma padded_tiles_facts {α η : Type*} [Fintype α] [Fintype (η → α)]
     have hzx : Sum.elim z (V x) = Sum.elim z' (V' x') := by
       funext c
       have hc := congrFun (hx.trans hx'.symm) (e c)
-      simpa only [padExtraSubspace_apply, Function.comp_apply,
+      simpa only [zx1, Function.comp_apply,
         Equiv.symm_apply_apply] using hc
     have hzz : z = z' := by
       funext j
       exact congrFun hzx (Sum.inl j)
     subst z'
-    apply congrArg (padExtraSubspace e z)
+    apply congrArg (zz16 e z)
     apply Set.pairwiseDisjoint_iff.1 (hpairwise z) hV hV'
     refine ⟨V x, Subspace.mem_range.2 ⟨x, rfl⟩,
       Subspace.mem_range.2 ⟨x', ?_⟩⟩
     exact funext fun j ↦ (congrFun hzx (Sum.inr j)).symm
 
 
-lemma fiber_uncovered_padded {α η : Type*} [Fintype α] [Fintype (η → α)]
+lemma zx69 {α η : Type*} [Fintype α] [Fintype (η → α)]
     [DecidableEq α] {r N n : ℕ}
     (e : Fin r ⊕ Fin N ≃ Fin n) (D : Finset (Fin n → α))
     (tiles : (Fin r → α) → Set (Subspace η α (Fin N)))
     (z : Fin r → α) :
     let wordEquiv := e.arrowCongr (Equiv.refl α)
     let global : Set (Subspace η α (Fin n)) :=
-      ⋃ z, padExtraSubspace e z '' tiles z
+      ⋃ z, zz16 e z '' tiles z
     fiber ((uncovered D global).map wordEquiv.symm.toEmbedding) z =
       uncovered (fiber (D.map wordEquiv.symm.toEmbedding) z) (tiles z) := by
   classical
@@ -2350,11 +2351,11 @@ lemma fiber_uncovered_padded {α η : Type*} [Fintype α] [Fintype (η → α)]
   · rintro ⟨hyD, hyfree⟩
     refine ⟨hyD, ?_⟩
     intro V hV hyV
-    apply hyfree (padExtraSubspace e z V)
+    apply hyfree (zz16 e z V)
     · exact Set.mem_iUnion_of_mem z <| Set.mem_image_of_mem _ hV
     · obtain ⟨x, hx⟩ := Subspace.mem_range.1 hyV
       exact Subspace.mem_range.2 ⟨x, by
-        simp [padExtraSubspace_apply, Equiv.arrowCongr, hx]⟩
+        simp [zx1, Equiv.arrowCongr, hx]⟩
   · rintro ⟨hyD, hyfree⟩
     refine ⟨hyD, ?_⟩
     intro U hU hyU
@@ -2363,7 +2364,7 @@ lemma fiber_uncovered_padded {α η : Type*} [Fintype α] [Fintype (η → α)]
     obtain ⟨x, hx⟩ := Subspace.mem_range.1 hyU
     have hconcat : Sum.elim z y = Sum.elim z' (V x) := by
       apply (e.arrowCongr (Equiv.refl α)).injective
-      simpa [padExtraSubspace_apply, Equiv.arrowCongr] using hx.symm
+      simpa [zx1, Equiv.arrowCongr] using hx.symm
     have hzz : z = z' := by
       funext j
       exact congrFun hconcat (Sum.inl j)
@@ -2439,23 +2440,23 @@ lemma combine_tiling_stage {ι : Type*} [Fintype ι] [DecidableEq ι]
       nlinarith
 
 
-lemma canonical_tiles_cover {k m b : ℕ} {ι ζ : Type*}
+lemma zx147 {k m b : ℕ} {ι ζ : Type*}
     [Fintype ι] [Fintype ζ]
     [DecidableEq (ζ → Fin (k + 1))]
     (hm : 1 ≤ m) (hmb : m ≤ b) (e : ι ≃ ζ ⊕ Fin b)
     (U : Finset (ι → Fin (k + 1)))
     (B : (ζ → Fin (k + 1)) → Finset (Fin b → Fin (k + 1)))
-    (hB : B = fun z ↦ fiber (transportWords e U) z)
+    (hB : B = fun z ↦ fiber (zz3 e U) z)
     (good : Finset (ζ → Fin (k + 1)))
     (tile : (ζ → Fin (k + 1)) →
       Subspace (Fin m) (Fin (k + 1)) ι)
-    (htile : tile = fun z ↦ transportSubspace e z (pickSubspace hm hmb (B z)))
-    (hpick : ∀ z ∈ good, Subspace.IsContained (pickSubspace hm hmb (B z)) (B z))
+    (htile : tile = fun z ↦ zx40 e z (zz28 hm hmb (B z)))
+    (hpick : ∀ z ∈ good, Subspace.IsContained (zz28 hm hmb (B z)) (B z))
     (R : Finset (ι → Fin (k + 1)))
     (hR : R = U.filter fun w ↦
       (fun a ↦ w (e.symm (Sum.inl a))) ∈ good ∧
         (fun j ↦ w (e.symm (Sum.inr j))) ∈
-          Subspace.range (pickSubspace hm hmb (B (fun a ↦ w (e.symm (Sum.inl a)))))) :
+          Subspace.range (zz28 hm hmb (B (fun a ↦ w (e.symm (Sum.inl a)))))) :
     (∀ z ∈ good, Subspace.IsContained (tile z) R) ∧
       (∀ w ∈ R, ∃ z ∈ good, w ∈ Subspace.range (tile z)) := by
   classical
@@ -2464,47 +2465,47 @@ lemma canonical_tiles_cover {k m b : ℕ} {ι ζ : Type*}
   · intro z hz x
     have hmemU : tile z x ∈ U := by
       have hx := hpick z hz x
-      rw [mem_fiber, mem_transportWords] at hx
-      simpa only [htile, transportSubspace_apply] using hx
+      rw [mem_fiber, zz14] at hx
+      simpa only [htile, zz18] using hx
     have hparts : (fun a ↦ tile z x (e.symm (Sum.inl a))) = z := by
       funext a
-      simp only [htile, transportSubspace_apply, Function.comp_apply,
+      simp only [htile, zz18, Function.comp_apply,
         Equiv.apply_symm_apply, Sum.elim_inl]
     rw [hR, mem_filter]
     refine ⟨hmemU, by rw [hparts]; exact hz, ?_⟩
     rw [hparts]
     refine Subspace.mem_range.2 ⟨x, ?_⟩
     funext j
-    simp only [htile, transportSubspace_apply, Function.comp_apply,
+    simp only [htile, zz18, Function.comp_apply,
       Equiv.apply_symm_apply, Sum.elim_inr]
   · intro w hw
     rw [hR, mem_filter] at hw
     obtain ⟨_, hz, hrange⟩ := hw
     obtain ⟨x, hx⟩ := Subspace.mem_range.1 hrange
     refine ⟨_, hz, Subspace.mem_range.2 ⟨x, ?_⟩⟩
-    rw [htile, transportSubspace_apply, hx]
+    rw [htile, zz18, hx]
     exact eq_concat_parts e w
 
 
-lemma density_of_nonempty_fibers {k b : ℕ} {ι ζ : Type*}
+lemma zx106 {k b : ℕ} {ι ζ : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype ζ]
     [Fintype (ζ → Fin (k + 1))]
     (e : ι ≃ ζ ⊕ Fin b) (R : Finset (ι → Fin (k + 1)))
     (good : Finset (ζ → Fin (k + 1))) {β : ℝ}
     (hgood : β ≤ (good.dens : ℝ))
-    (hnonempty : ∀ z ∈ good, (fiber (transportWords e R) z).Nonempty) :
+    (hnonempty : ∀ z ∈ good, (fiber (zz3 e R) z).Nonempty) :
     β / ((k : ℝ) + 1) ^ b ≤ (R.dens : ℝ) := by
   classical
   have hcard : (Fintype.card (Fin b → Fin (k + 1)) : ℝ) = ((k : ℝ) + 1) ^ b := by
     simp only [Fintype.card_pi_const, Fintype.card_fin, Nat.cast_pow, Nat.cast_add,
       Nat.cast_one]
   have hfiber (z : ζ → Fin (k + 1)) (hz : z ∈ good) :
-      1 / ((k : ℝ) + 1) ^ b ≤ ((fiber (transportWords e R) z).dens : ℝ) := by
+      1 / ((k : ℝ) + 1) ^ b ≤ ((fiber (zz3 e R) z).dens : ℝ) := by
     rw [← hcard]
     exact one_div_card_le_dens (hnonempty z hz)
   have haverage : (R.dens : ℝ) =
-      𝔼 z : (ζ → Fin (k + 1)), ((fiber (transportWords e R) z).dens : ℝ) := by
-    rw [average_density_fiber, dens_transportWords]
+      𝔼 z : (ζ → Fin (k + 1)), ((fiber (zz3 e R) z).dens : ℝ) := by
+    rw [zz10, zx97]
   rw [haverage, div_eq_mul_inv, mul_comm β (((k : ℝ) + 1) ^ b)⁻¹, ← one_div]
   apply le_trans (mul_le_mul_of_nonneg_left hgood (by positivity))
   rw [← expect_indicator_one (s := good), mul_expect]
@@ -2518,7 +2519,7 @@ lemma density_of_nonempty_fibers {k b : ℕ} {ι ζ : Type*}
     positivity
 
 
-lemma canonical_remainder_sections_insensitive {k m S b : ℕ} (i : Fin k)
+lemma zx27 {k m S b : ℕ} (i : Fin k)
     {ι ω : Type*} [Fintype ι] [Fintype ω]
     (hm : 1 ≤ m) (hmb : m ≤ b)
     (e₁ : ι ≃ (ω ⊕ Fin (S * b)) ⊕ Fin b)
@@ -2530,9 +2531,9 @@ lemma canonical_remainder_sections_insensitive {k m S b : ℕ} (i : Fin k)
     (hR : R = U.filter fun w ↦
       (fun a ↦ w (e₁.symm (Sum.inl a))) ∈ good ∧
         (fun j ↦ w (e₁.symm (Sum.inr j))) ∈
-          Subspace.range (pickSubspace hm hmb (B (fun a ↦ w (e₁.symm (Sum.inl a))))))
-    (hU : ∀ v, IsInsensitive i.castSucc (Fin.last k) (fiber (transportWords e₂ U) v))
-    (hBcongr : ∀ u y y', InsensitiveEquiv i.castSucc (Fin.last k) y y' →
+          Subspace.range (zz28 hm hmb (B (fun a ↦ w (e₁.symm (Sum.inl a))))))
+    (hU : ∀ v, IsInsensitive i.castSucc (Fin.last k) (fiber (zz3 e₂ U) v))
+    (hBcongr : ∀ u y y', zx94 i.castSucc (Fin.last k) y y' →
       B (Sum.elim u y) = B (Sum.elim u y'))
     (hgood : ∀ u y y', B (Sum.elim u y) = B (Sum.elim u y') →
       (Sum.elim u y ∈ good ↔ Sum.elim u y' ∈ good))
@@ -2540,10 +2541,10 @@ lemma canonical_remainder_sections_insensitive {k m S b : ℕ} (i : Fin k)
       Sum.elim v y ∘ e₂ =
         Sum.elim (Sum.elim (fun a ↦ v (Sum.inl a)) y)
           (fun j ↦ v (Sum.inr j)) ∘ e₁) :
-    ∀ v, IsInsensitive i.castSucc (Fin.last k) (fiber (transportWords e₂ (U \ R)) v) := by
+    ∀ v, IsInsensitive i.castSucc (Fin.last k) (fiber (zz3 e₂ (U \ R)) v) := by
   classical
   intro v
-  rw [fiber_transportWords_sdiff]
+  rw [zx100]
   let u : ω → Fin (k + 1) := fun a ↦ v (Sum.inl a)
   let x : Fin b → Fin (k + 1) := fun j ↦ v (Sum.inr j)
   have hv : v = Sum.elim u x := (Sum.elim_comp_inl_inr v).symm
@@ -2556,7 +2557,7 @@ lemma canonical_remainder_sections_insensitive {k m S b : ℕ} (i : Fin k)
   have hsection : B (Sum.elim u y) = B (Sum.elim u y') := hBcongr u y y' hyy'
   have hmemU : Sum.elim v y ∘ e₂ ∈ U ↔ Sum.elim v y' ∘ e₂ ∈ U := by
     have := hUpart (x := y) (y := y') hyy'
-    rwa [mem_fiber, mem_transportWords, mem_fiber, mem_transportWords] at this
+    rwa [mem_fiber, zz14, mem_fiber, zz14] at this
   have hout (z : Fin (S * b) → Fin (k + 1)) :
       (fun a ↦ (Sum.elim v z ∘ e₂) (e₁.symm (Sum.inl a))) = Sum.elim u z := by
     rw [hword z]
@@ -2568,21 +2569,21 @@ lemma canonical_remainder_sections_insensitive {k m S b : ℕ} (i : Fin k)
     funext j
     simp only [Function.comp_apply, Equiv.apply_symm_apply, Sum.elim_inr]
   have hmemR (z : Fin (S * b) → Fin (k + 1)) :
-      z ∈ fiber (transportWords e₂ R) v ↔
+      z ∈ fiber (zz3 e₂ R) v ↔
         Sum.elim v z ∘ e₂ ∈ U ∧ Sum.elim u z ∈ good ∧
-          x ∈ Subspace.range (pickSubspace hm hmb (B (Sum.elim u z))) := by
-    rw [mem_fiber, mem_transportWords, hR, mem_filter, hout z, hblock z]
+          x ∈ Subspace.range (zz28 hm hmb (B (Sum.elim u z))) := by
+    rw [mem_fiber, zz14, hR, mem_filter, hout z, hblock z]
   rw [hmemR y, hmemR y', hsection, hmemU]
   rw [hgood u y y' hsection]
 
 
-lemma exists_tiling_of_insensitive_sections {k : ℕ} (i : Fin k) (hDHJ : HasDensityHJ k)
+lemma zx36 {k : ℕ} (i : Fin k) (hDHJ : zz1 k)
     {m b : ℕ} (hm : 1 ≤ m) (hmb : m ≤ b) {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1)
-    (hb : Subspace.restrictAlphabetBound k m β ≤ b) :
+    (hb : Subspace.zz19 k m β ≤ b) :
     ∀ T : ℕ, ∀ ι ω : Type, ∀ [Fintype ι] [DecidableEq ι] [Fintype ω],
       ∀ e : ι ≃ ω ⊕ Fin (T * b), ∀ U : Finset (ι → Fin (k + 1)),
         (∀ v : ω → Fin (k + 1),
-          IsInsensitive i.castSucc (Fin.last k) (fiber (transportWords e U) v)) →
+          IsInsensitive i.castSucc (Fin.last k) (fiber (zz3 e U) v)) →
         ∃ 𝒱 : Set (Subspace (Fin m) (Fin (k + 1)) ι),
           𝒱.Finite ∧ (∀ V ∈ 𝒱, Subspace.IsContained V U) ∧
           (𝒱.PairwiseDisjoint fun V ↦ (Subspace.range V : Set (ι → Fin (k + 1)))) ∧
@@ -2610,21 +2611,21 @@ lemma exists_tiling_of_insensitive_sections {k : ℕ} (i : Fin k) (hDHJ : HasDen
         e.trans (((Equiv.refl ω).sumCongr (s.trans (Equiv.sumComm (Fin (S * b)) (Fin b)))).trans
           (Equiv.sumAssoc ω (Fin b) (Fin (S * b))).symm) with he₂
       set B : (ω ⊕ Fin (S * b) → Fin (k + 1)) → Finset (Fin b → Fin (k + 1)) :=
-        fun z ↦ fiber (transportWords e₁ U) z with hBdef
+        fun z ↦ fiber (zz3 e₁ U) z with hBdef
       have hB (u : ω → Fin (k + 1)) (r : Fin (S * b) → Fin (k + 1)) :
-          B (Sum.elim u r) = fiber (transportWords s (fiber (transportWords e U) u)) r :=
-        fiber_transportWords_regroup e s U u r
+          B (Sum.elim u r) = fiber (zz3 s (fiber (zz3 e U) u)) r :=
+        zx22 e s U u r
       have hBins (z : ω ⊕ Fin (S * b) → Fin (k + 1)) :
           IsInsensitive i.castSucc (Fin.last k) (B z) := by
         rw [← Sum.elim_comp_inl_inr z, hB]
         exact fiberSection (reindex s (hins _)) _
       have havg : (𝔼 z : (ω ⊕ Fin (S * b) → Fin (k + 1)), ((B z).dens : ℝ)) = (U.dens : ℝ) := by
         simp only [hBdef]
-        rw [average_density_fiber, dens_transportWords]
+        rw [zz10, zx97]
       have hgood :
           β ≤ ((univ.filter fun z : ω ⊕ Fin (S * b) → Fin (k + 1) ↦
             β ≤ ((B z).dens : ℝ)).dens : ℝ) := by
-        refine le_trans ?_ (density_ge_threshold (fun z ↦ ((B z).dens : ℝ)) (2 * β) β
+        refine le_trans ?_ (zx16 (fun z ↦ ((B z).dens : ℝ)) (2 * β) β
           (fun z ↦ by exact_mod_cast dens_le_one (s := B z))
           (by linarith) (by rw [havg]; exact hU))
         rw [le_div_iff₀ (by linarith)]
@@ -2633,36 +2634,36 @@ lemma exists_tiling_of_insensitive_sections {k : ℕ} (i : Fin k) (hDHJ : HasDen
         univ.filter fun z ↦ β ≤ ((B z).dens : ℝ) with hgooddef
       set tile : (ω ⊕ Fin (S * b) → Fin (k + 1)) →
           Subspace (Fin m) (Fin (k + 1)) ι :=
-        fun z ↦ transportSubspace e₁ z (pickSubspace hm hmb (B z)) with htiledef
+        fun z ↦ zx40 e₁ z (zz28 hm hmb (B z)) with htiledef
       have hpick (z : ω ⊕ Fin (S * b) → Fin (k + 1)) (hz : z ∈ good) :
-          Subspace.IsContained (pickSubspace hm hmb (B z)) (B z) :=
-        pickSubspace_isContained hm hmb
-          (exists_isContained_of_insensitive hDHJ hm i hβ₀ hb (B z) (hBins z)
+          Subspace.IsContained (zz28 hm hmb (B z)) (B z) :=
+        zx116 hm hmb
+          (zx49 hDHJ hm i hβ₀ hb (B z) (hBins z)
             (by simpa only [hgooddef, mem_filter, mem_univ, true_and] using hz))
       set R : Finset (ι → Fin (k + 1)) := U.filter (fun w ↦
         (fun a ↦ w (e₁.symm (Sum.inl a))) ∈ good ∧
           (fun j ↦ w (e₁.symm (Sum.inr j))) ∈
-            Subspace.range (pickSubspace hm hmb (B (fun a ↦ w (e₁.symm (Sum.inl a))))))
+            Subspace.range (zz28 hm hmb (B (fun a ↦ w (e₁.symm (Sum.inl a))))))
         with hRdef
       have hRU : R ⊆ U := filter_subset _ _
       obtain ⟨htileR, hRtile⟩ :=
-        canonical_tiles_cover hm hmb e₁ U B hBdef good tile htiledef hpick R hRdef
+        zx147 hm hmb e₁ U B hBdef good tile htiledef hpick R hRdef
       have hdensR : β / ((k : ℝ) + 1) ^ b ≤ (R.dens : ℝ) := by
-        apply density_of_nonempty_fibers e₁ R good
+        apply zx106 e₁ R good
           (by simpa only [hgooddef] using hgood)
         intro z hz
-        refine ⟨pickSubspace hm hmb (B z) (fun _ ↦ 0), ?_⟩
-        rw [mem_fiber, mem_transportWords]
-        simpa only [htiledef, transportSubspace_apply] using htileR z hz (fun _ ↦ 0)
+        refine ⟨zz28 hm hmb (B z) (fun _ ↦ 0), ?_⟩
+        rw [mem_fiber, zz14]
+        simpa only [htiledef, zz18] using htileR z hz (fun _ ↦ 0)
       have hins' : ∀ v : ω ⊕ Fin b → Fin (k + 1),
-          IsInsensitive i.castSucc (Fin.last k) (fiber (transportWords e₂ (U \ R)) v) := by
-        apply canonical_remainder_sections_insensitive i hm hmb e₁ e₂ U B good R hRdef
+          IsInsensitive i.castSucc (Fin.last k) (fiber (zz3 e₂ (U \ R)) v) := by
+        apply zx27 i hm hmb e₁ e₂ U B good R hRdef
         · intro v
           let u : ω → Fin (k + 1) := fun a ↦ v (Sum.inl a)
           let x : Fin b → Fin (k + 1) := fun j ↦ v (Sum.inr j)
           have hv : v = Sum.elim u x := (Sum.elim_comp_inl_inr v).symm
           rw [hv, he₂,
-            fiber_transportWords_regroup e
+            zx22 e
               (s.trans (Equiv.sumComm (Fin (S * b)) (Fin b))) U u x]
           exact fiberSection (reindex _ (hins _)) _
         · intro u y y' hyy'
@@ -2691,7 +2692,7 @@ lemma exists_tiling_of_insensitive_sections {k : ℕ} (i : Fin k) (hDHJ : HasDen
         have hzz : z = z' := by
           funext a
           have h := congrFun (hx.trans hx'.symm) (e₁.symm (Sum.inl a))
-          simpa only [htiledef, transportSubspace_apply, Function.comp_apply,
+          simpa only [htiledef, zz18, Function.comp_apply,
             Equiv.apply_symm_apply, Sum.elim_inl] using h
         rw [hzz]
       obtain ⟨hfinite, hcontained, hdisjoint, hdensity⟩ :=
@@ -2706,11 +2707,11 @@ lemma exists_tiling_of_insensitive_sections {k : ℕ} (i : Fin k) (hDHJ : HasDen
       simpa only [Nat.cast_add, Nat.cast_one] using hdensity
 
 
-lemma exists_tilingSufficient_dimension (k m : ℕ) (hDHJ : HasDensityHJ k) (hm : 1 ≤ m)
+lemma zx3 (k m : ℕ) (hDHJ : zz1 k) (hm : 1 ≤ m)
     {β : ℝ} (hβ₀ : 0 < β) :
-    ∃ N, TilingSufficient k m β N := by
+    ∃ N, zz26 k m β N := by
   by_cases hβ : β < 1
-  · set b := max m (Subspace.restrictAlphabetBound k m β) with hbdef
+  · set b := max m (Subspace.zz19 k m β) with hbdef
     have hc : 0 < β / ((k : ℝ) + 1) ^ b := by positivity
     obtain ⟨T, hT⟩ := exists_nat_gt (1 / (β / ((k : ℝ) + 1) ^ b))
     rw [div_lt_iff₀ hc] at hT
@@ -2718,15 +2719,15 @@ lemma exists_tilingSufficient_dimension (k m : ℕ) (hDHJ : HasDensityHJ k) (hm 
     intro i D hD hDβ
     have hsections : ∀ v : Fin 0 → Fin (k + 1),
         IsInsensitive i.castSucc (Fin.last k)
-          (fiber (transportWords (Equiv.emptySum (Fin 0) (Fin (T * b))).symm D) v) := by
+          (fiber (zz3 (Equiv.emptySum (Fin 0) (Fin (T * b))).symm D) v) := by
       intro v x y hxy
-      simp only [mem_fiber, mem_transportWords]
+      simp only [mem_fiber, zz14]
       apply hD
       intro a hai hal c
       simpa only [Function.comp_apply, Equiv.emptySum_symm_apply, Sum.elim_inr] using
         hxy a hai hal c
     obtain ⟨𝒱, hfinite, hcontained, hpairwise, hconclusion⟩ :=
-      exists_tiling_of_insensitive_sections i hDHJ hm (le_max_left _ _) hβ₀ hβ
+      zx36 i hDHJ hm (le_max_left _ _) hβ₀ hβ
         (le_max_right _ _) T (Fin (T * b)) (Fin 0)
         (Equiv.emptySum (Fin 0) (Fin (T * b))).symm D hsections
     refine ⟨𝒱, hfinite, hcontained, hpairwise, ?_⟩
@@ -2743,9 +2744,9 @@ lemma exists_tilingSufficient_dimension (k m : ℕ) (hDHJ : HasDensityHJ k) (hm 
     linarith
 
 
-lemma tilingSufficient_mono {k m N n : ℕ} {β : ℝ}
-    (hN : TilingSufficient k m β N) (hNn : N ≤ n) :
-    TilingSufficient k m β n := by
+lemma zx142 {k m N n : ℕ} {β : ℝ}
+    (hN : zz26 k m β N) (hNn : N ≤ n) :
+    zz26 k m β n := by
   classical
   intro i D hD hDβ
   let r := n - N
@@ -2787,8 +2788,8 @@ lemma tilingSufficient_mono {k m N n : ℕ} {β : ℝ}
         exact lt_of_not_ge hz
   choose tiles hlocalFinite hlocalContained hlocalDisjoint hlocalDensity using existsLocal
   let global : Set (Subspace (Fin m) (Fin (k + 1)) (Fin n)) :=
-    ⋃ z, padExtraSubspace e z '' tiles z
-  obtain ⟨hglobalFinite, hglobalContained, hglobalDisjoint⟩ := padded_tiles_facts e D tiles
+    ⋃ z, zz16 e z '' tiles z
+  obtain ⟨hglobalFinite, hglobalContained, hglobalDisjoint⟩ := zx110 e D tiles
     hlocalFinite
     (fun z V hV ↦ by simpa only [slice, D'] using hlocalContained z V hV)
     hlocalDisjoint
@@ -2797,11 +2798,11 @@ lemma tilingSufficient_mono {k m N n : ℕ} {β : ℝ}
     have hfiber (z : Fin r → Fin (k + 1)) :
         fiber E z = uncovered (slice z) (tiles z) := by
       simpa only [E, global, slice, D', wordEquiv] using
-        fiber_uncovered_padded e D tiles z
+        zx69 e D tiles z
     have hEdens :
         (E.dens : ℝ) = ((uncovered D global).dens : ℝ) := by
       simp only [E, dens_map_equiv]
-    rw [← hEdens, ← average_density_fiber]
+    rw [← hEdens, ← zz10]
     apply expect_lt
     · intro z _
       rw [hfiber]
@@ -2812,31 +2813,31 @@ lemma tilingSufficient_mono {k m N n : ℕ} {β : ℝ}
       exact hlocalDensity z
 
 
-lemma exists_eventually_tilingSufficient (k m : ℕ) (hDHJ : HasDensityHJ k) (hm : 1 ≤ m)
+lemma zx2 (k m : ℕ) (hDHJ : zz1 k) (hm : 1 ≤ m)
     {β : ℝ} (hβ₀ : 0 < β) :
-    ∃ N, ∀ n ≥ N, TilingSufficient k m β n := by
-  obtain ⟨N, hN⟩ := exists_tilingSufficient_dimension k m hDHJ hm hβ₀
+    ∃ N, ∀ n ≥ N, zz26 k m β n := by
+  obtain ⟨N, hN⟩ := zx3 k m hDHJ hm hβ₀
   refine ⟨N, ?_⟩
   intro _n hn
-  exact tilingSufficient_mono hN hn
+  exact zx142 hN hn
 
 
 noncomputable def tilingBound (k m : ℕ) (β : ℝ) : ℕ := by
   classical
-  exact if h : HasDensityHJ k ∧ 1 ≤ m ∧ 0 < β then
-    Nat.find (exists_eventually_tilingSufficient k m h.1 h.2.1 h.2.2)
+  exact if h : zz1 k ∧ 1 ≤ m ∧ 0 < β then
+    Nat.find (zx2 k m h.1 h.2.1 h.2.2)
   else 0
 
 
-lemma tilingBound_spec (k m n : ℕ) (hDHJ : HasDensityHJ k) (hm : 1 ≤ m)
+lemma tilingBound_spec (k m n : ℕ) (hDHJ : zz1 k) (hm : 1 ≤ m)
     {β : ℝ} (hβ₀ : 0 < β)
-    (hn : tilingBound k m β ≤ n) : TilingSufficient k m β n := by
+    (hn : tilingBound k m β ≤ n) : zz26 k m β n := by
   classical
   rw [tilingBound, dif_pos ⟨hDHJ, hm, hβ₀⟩] at hn
-  exact Nat.find_spec (exists_eventually_tilingSufficient k m hDHJ hm hβ₀) n hn
+  exact Nat.find_spec (zx2 k m hDHJ hm hβ₀) n hn
 
 
-noncomputable def parameterPreimage {η α ι : Type*} [Fintype (η → α)]
+noncomputable def zz30 {η α ι : Type*} [Fintype (η → α)]
     (V : Subspace η α ι) (D : Finset (ι → α)) : Finset (η → α) := by
   classical
   apply univ.filter
@@ -2844,12 +2845,12 @@ noncomputable def parameterPreimage {η α ι : Type*} [Fintype (η → α)]
   exact V x ∈ D
 
 
-lemma parameterPreimage_isInsensitive {α η ι : Type*}
+lemma zx64 {α η ι : Type*}
     [Fintype (η → α)] {a b : α} (V : Subspace η α ι) (D : Finset (ι → α))
-    (hD : IsInsensitive a b D) : IsInsensitive a b (parameterPreimage V D) := by
+    (hD : IsInsensitive a b D) : IsInsensitive a b (zz30 V D) := by
   classical
   intro x y hxy
-  simp only [parameterPreimage, mem_filter, mem_univ, true_and]
+  simp only [zz30, mem_filter, mem_univ, true_and]
   apply hD
   intro c hca hcb i
   cases hi : V.idxFun i with
@@ -2860,12 +2861,12 @@ lemma parameterPreimage_isInsensitive {α η ι : Type*}
       exact hxy c hca hcb e
 
 
-lemma composed_inner_tiles_facts {k d M n : ℕ}
+lemma zx109 {k d M n : ℕ}
     (D : Finset (Fin n → Fin (k + 1)))
     (V : Subspace (Fin M) (Fin (k + 1)) (Fin n))
     (𝒲 : Set (Subspace (Fin d) (Fin (k + 1)) (Fin M)))
     (h𝒲 : 𝒲.Finite)
-    (hcontained : ∀ W ∈ 𝒲, Subspace.IsContained W (parameterPreimage V D))
+    (hcontained : ∀ W ∈ 𝒲, Subspace.IsContained W (zz30 V D))
     (hpairwise : 𝒲.PairwiseDisjoint fun W ↦
       (Subspace.range W : Set (Fin M → Fin (k + 1)))) :
     let 𝒰 := Subspace.compose V '' 𝒲
@@ -2878,7 +2879,7 @@ lemma composed_inner_tiles_facts {k d M n : ℕ}
   · intro U hU x
     obtain ⟨W, hW, rfl⟩ := hU
     simp only [Subspace.compose_apply]
-    simpa only [parameterPreimage, mem_filter, mem_univ, true_and] using
+    simpa only [zz30, mem_filter, mem_univ, true_and] using
       hcontained W hW x
   · rw [Set.pairwiseDisjoint_iff]
     intro U hU U' hU' hcommon
@@ -2895,7 +2896,7 @@ lemma composed_inner_tiles_facts {k d M n : ℕ}
     simpa only [Subspace.compose_apply] using hy.trans hx.symm
 
 
-lemma dens_map_subspace_eq_mul_range {α η ι : Type*}
+lemma zx77 {α η ι : Type*}
     [Fintype (η → α)] [Fintype (ι → α)] [DecidableEq (ι → α)]
     (V : Subspace η α ι) (A : Finset (η → α)) :
     ((A.map ⟨V, Subspace.injective V⟩).dens : ℝ) =
@@ -2911,7 +2912,7 @@ lemma dens_map_subspace_eq_mul_range {α η ι : Type*}
     simp only [card_univ]
 
 
-def IntersectionTilingSufficient (k r m : ℕ) (β : ℝ) (n : ℕ) : Prop :=
+def zz5 (k r m : ℕ) (β : ℝ) (n : ℕ) : Prop :=
   ∀ (_ : 1 ≤ r), ∀ hrk : r ≤ k,
     ∀ D : Fin r → Finset (Fin n → Fin (k + 1)),
     (∀ i, IsInsensitive (Fin.castLE hrk i).castSucc (Fin.last k) (D i)) →
@@ -2923,9 +2924,9 @@ def IntersectionTilingSufficient (k r m : ℕ) (β : ℝ) (n : ℕ) : Prop :=
       ((uncovered (intersection D) 𝒱).dens : ℝ) < 2 * r * β
 
 
-lemma intersectionTilingSufficient_one {k m n : ℕ} {β : ℝ}
-    (h : TilingSufficient k m β n) :
-    IntersectionTilingSufficient k 1 m β n := by
+lemma zx56 {k m n : ℕ} {β : ℝ}
+    (h : zz26 k m β n) :
+    zz5 k 1 m β n := by
   intro _ hrk D hD hDβ
   have hintersection : intersection D = D 0 := by
     ext x
@@ -2950,7 +2951,7 @@ lemma intersectionTilingSufficient_one {k m n : ℕ} {β : ℝ}
     exact huncovered
 
 
-lemma mapped_inner_errors_density_le {k M n : ℕ} {β : ℝ} (hβ₀ : 0 < β)
+lemma zx72 {k M n : ℕ} {β : ℝ} (hβ₀ : 0 < β)
     (𝒱 : Set (Subspace (Fin M) (Fin (k + 1)) (Fin n)))
     (hfinite : 𝒱.Finite)
     (hpairwise : 𝒱.PairwiseDisjoint fun V ↦
@@ -2984,7 +2985,7 @@ lemma mapped_inner_errors_density_le {k M n : ℕ} {β : ℝ} (hβ₀ : 0 < β)
   have hsummand (V : Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
       ((innerError V).dens : ℝ) ≤ 2 * β * ((Subspace.range V).dens : ℝ) := by
     dsimp only [innerError]
-    rw [dens_map_subspace_eq_mul_range]
+    rw [zx77]
     exact mul_le_mul_of_nonneg_right (hlocal V) (by positivity)
   apply (sum_le_sum fun V _ ↦ hsummand V).trans
   rw [← mul_sum]
@@ -3010,7 +3011,7 @@ lemma mapped_inner_errors_density_le {k M n : ℕ} {β : ℝ} (hβ₀ : 0 < β)
     mul_le_mul_of_nonneg_left hsum (mul_nonneg (by norm_num) hβ₀.le)
 
 
-lemma uncovered_composed_tiles_subset {k r m M n : ℕ}
+lemma zx62 {k r m M n : ℕ}
     (D : Fin r.succ → Finset (Fin n → Fin (k + 1)))
     (D₀ : Fin r → Finset (Fin n → Fin (k + 1)))
     (hsubset : intersection D ⊆ intersection D₀)
@@ -3019,7 +3020,7 @@ lemma uncovered_composed_tiles_subset {k r m M n : ℕ}
     (tiles : Subspace (Fin M) (Fin (k + 1)) (Fin n) →
       Set (Subspace (Fin m) (Fin (k + 1)) (Fin M))) :
     let pullback := fun V : Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
-      parameterPreimage V (D (Fin.last r))
+      zz30 V (D (Fin.last r))
     let global := ⋃ V : 𝒱, Subspace.compose V.val '' tiles V
     let errors := hfinite.toFinset.biUnion fun V ↦
       (uncovered (pullback V) (tiles V)).map ⟨V, Subspace.injective V⟩
@@ -3038,7 +3039,7 @@ lemma uncovered_composed_tiles_subset {k r m M n : ℕ}
     refine ⟨x, ?_, hx⟩
     simp only [mem_filter]
     constructor
-    · simp only [parameterPreimage, mem_filter, mem_univ, true_and]
+    · simp only [zz30, mem_filter, mem_univ, true_and]
       exact hx ▸ (mem_intersection.1 hw.1 (Fin.last r))
     · intro W hW hxW
       apply hw.2 (Subspace.compose V W)
@@ -3052,7 +3053,7 @@ lemma uncovered_composed_tiles_subset {k r m M n : ℕ}
     exact hparent ⟨V, hV, hwV⟩
 
 
-lemma composed_outer_tiles_facts {k r m M n : ℕ}
+lemma zx108 {k r m M n : ℕ}
     (D : Fin (r + 1) → Finset (Fin n → Fin (k + 1)))
     (D₀ : Fin r → Finset (Fin n → Fin (k + 1)))
     (hD₀ : ∀ i, D₀ i = D (Fin.castSucc i))
@@ -3110,11 +3111,11 @@ lemma composed_outer_tiles_facts {k r m M n : ℕ}
     exact Set.pairwiseDisjoint_iff.1 (hinner V).2.2 hU hU' hcommon
 
 
-lemma extend_intersection_tiling {k r m M n : ℕ}
+lemma zx102 {k r m M n : ℕ}
     (hr₀ : 1 ≤ r) (hrk : r + 1 ≤ k) {β : ℝ} (hβ₀ : 0 < β)
-    (houter : IntersectionTilingSufficient k r M β n)
-    (hinner : TilingSufficient k m β M) :
-    IntersectionTilingSufficient k (r + 1) m β n := by
+    (houter : zz5 k r M β n)
+    (hinner : zz26 k m β M) :
+    zz5 k (r + 1) m β n := by
   intro _ hrk' D hD hDβ
   let D₀ : Fin r → Finset (Fin n → Fin (k + 1)) := fun i ↦
     D (Fin.castSucc i)
@@ -3144,10 +3145,10 @@ lemma extend_intersection_tiling {k r m M n : ℕ}
     convert hD (Fin.last r) using 1
     simp only [iLast, Fin.castLE, Fin.last, Fin.castSucc]
   let pullback := fun V : Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
-    parameterPreimage V DLast
+    zz30 V DLast
   have hPullback (V : Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
       IsInsensitive iLast.castSucc (Fin.last k) (pullback V) :=
-    parameterPreimage_isInsensitive V DLast hLast
+    zx64 V DLast hLast
   have existsInner (V : Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
       ∃ 𝒲 : Set (Subspace (Fin m) (Fin (k + 1)) (Fin M)),
         𝒲.Finite ∧
@@ -3172,12 +3173,12 @@ lemma extend_intersection_tiling {k r m M n : ℕ}
       (∀ U ∈ composed V, Subspace.IsContained U DLast) ∧
       ((composed V).PairwiseDisjoint fun U ↦
         (Subspace.range U : Set (Fin n → Fin (k + 1)))) := by
-    exact composed_inner_tiles_facts DLast V (tiles V)
+    exact zx109 DLast V (tiles V)
       (htilesFinite V) (htilesContained V) (htilesDisjoint V)
   let global : Set (Subspace (Fin m) (Fin (k + 1)) (Fin n)) :=
     ⋃ V : 𝒱, composed V
   obtain ⟨hglobalFinite, hglobalContained, hglobalDisjoint⟩ :=
-    composed_outer_tiles_facts D D₀ (fun _ ↦ rfl) 𝒱 hfinite
+    zx108 D D₀ (fun _ ↦ rfl) 𝒱 hfinite
       hcontained hpairwise tiles (fun V ↦ by simpa only [composed] using hcomposed V)
   refine ⟨global, ?_, ?_, ?_, ?_⟩
   · simpa only [global, composed] using hglobalFinite
@@ -3189,14 +3190,14 @@ lemma extend_intersection_tiling {k r m M n : ℕ}
     let errors := outer.biUnion innerError
     have herrors : (errors.dens : ℝ) ≤ 2 * β := by
       simpa only [errors, outer, innerError] using
-        mapped_inner_errors_density_le hβ₀ 𝒱 hfinite hpairwise
+        zx72 hβ₀ 𝒱 hfinite hpairwise
           (fun V ↦ uncovered (pullback V) (tiles V))
           (fun V ↦ (htilesDensity V).le)
     have huncovered_subset :
         uncovered (intersection D) global ⊆
           uncovered (intersection D₀) 𝒱 ∪ errors := by
       simpa only [global, composed, errors, outer, innerError, pullback, DLast] using
-        uncovered_composed_tiles_subset D D₀ hsubset 𝒱 hfinite tiles
+        zx62 D D₀ hsubset 𝒱 hfinite tiles
     have hdens :
         ((uncovered (intersection D) global).dens : ℝ) ≤
           ((uncovered (intersection D₀) 𝒱 ∪ errors).dens : ℝ) := by
@@ -3212,29 +3213,29 @@ lemma extend_intersection_tiling {k r m M n : ℕ}
     ring
 
 
-lemma exists_intersectionTilingSufficient_dimension (k r m : ℕ) (hDHJ : HasDensityHJ k)
+lemma zx12 (k r m : ℕ) (hDHJ : zz1 k)
     (hr₀ : 1 ≤ r) (hrk : r ≤ k) (hm : 1 ≤ m)
     {β : ℝ} (hβ₀ : 0 < β) :
-    ∃ N, IntersectionTilingSufficient k r m β N := by
+    ∃ N, zz5 k r m β N := by
   induction r using Nat.strong_induction_on generalizing m with
   | h r ih =>
       obtain rfl | hr := r
       · omega
       obtain rfl | s := hr
-      · obtain ⟨N, hN⟩ := exists_tilingSufficient_dimension k m hDHJ hm hβ₀
-        exact ⟨N, intersectionTilingSufficient_one hN⟩
+      · obtain ⟨N, hN⟩ := zx3 k m hDHJ hm hβ₀
+        exact ⟨N, zx56 hN⟩
       · let M := max 1 (tilingBound k m β)
         have hM : 1 ≤ M := le_max_left _ _
         obtain ⟨N, houter⟩ :=
           ih (s + 1) (by omega) M (by omega) (by omega) hM
-        have hinner : TilingSufficient k m β M :=
+        have hinner : zz26 k m β M :=
           tilingBound_spec k m M hDHJ hm hβ₀ (le_max_right _ _)
-        exact ⟨N, extend_intersection_tiling (by omega) (by omega) hβ₀ houter hinner⟩
+        exact ⟨N, zx102 (by omega) (by omega) hβ₀ houter hinner⟩
 
 
-lemma intersectionTilingSufficient_mono {k r m N n : ℕ} {β : ℝ}
-    (hN : IntersectionTilingSufficient k r m β N) (hNn : N ≤ n) :
-    IntersectionTilingSufficient k r m β n := by
+lemma zx46 {k r m N n : ℕ} {β : ℝ}
+    (hN : zz5 k r m β N) (hNn : N ≤ n) :
+    zz5 k r m β n := by
   classical
   intro hr₀ hrk D hD hDβ
   let q := n - N
@@ -3284,8 +3285,8 @@ lemma intersectionTilingSufficient_mono {k r m N n : ℕ} {β : ℝ}
         exact lt_of_not_ge hz
   choose tiles hlocalFinite hlocalContained hlocalDisjoint hlocalDensity using existsLocal
   let global : Set (Subspace (Fin m) (Fin (k + 1)) (Fin n)) :=
-    ⋃ z, padExtraSubspace e z '' tiles z
-  obtain ⟨hglobalFinite, hglobalContained, hglobalDisjoint⟩ := padded_tiles_facts e I tiles
+    ⋃ z, zz16 e z '' tiles z
+  obtain ⟨hglobalFinite, hglobalContained, hglobalDisjoint⟩ := zx110 e I tiles
     hlocalFinite
     (fun z V hV ↦ by
       have h := hlocalContained z V hV
@@ -3298,11 +3299,11 @@ lemma intersectionTilingSufficient_mono {k r m N n : ℕ} {β : ℝ}
     have hfiber (z : Fin q → Fin (k + 1)) :
         fiber E z = uncovered (intersection (slice z)) (tiles z) := by
       rw [← hfiberI z]
-      simpa only [E, global, I', wordEquiv] using fiber_uncovered_padded e I tiles z
+      simpa only [E, global, I', wordEquiv] using zx69 e I tiles z
     have hEdens :
         (E.dens : ℝ) = ((uncovered I global).dens : ℝ) := by
       simp only [E, dens_map_equiv]
-    rw [← hEdens, ← average_density_fiber]
+    rw [← hEdens, ← zz10]
     apply expect_lt
     · intro z _
       rw [hfiber]
@@ -3313,39 +3314,39 @@ lemma intersectionTilingSufficient_mono {k r m N n : ℕ} {β : ℝ}
       exact hlocalDensity z
 
 
-lemma exists_eventually_intersectionTilingSufficient (k r m : ℕ) (hDHJ : HasDensityHJ k)
+lemma zz21 (k r m : ℕ) (hDHJ : zz1 k)
     (hr₀ : 1 ≤ r) (hrk : r ≤ k) (hm : 1 ≤ m)
     {β : ℝ} (hβ₀ : 0 < β) :
-    ∃ N, ∀ n ≥ N, IntersectionTilingSufficient k r m β n := by
+    ∃ N, ∀ n ≥ N, zz5 k r m β n := by
   obtain ⟨N, hN⟩ :=
-    exists_intersectionTilingSufficient_dimension k r m hDHJ hr₀ hrk hm hβ₀
-  exact ⟨N, fun _n hn ↦ intersectionTilingSufficient_mono hN hn⟩
+    zx12 k r m hDHJ hr₀ hrk hm hβ₀
+  exact ⟨N, fun _n hn ↦ zx46 hN hn⟩
 
 
-noncomputable def intersectionTilingBound (k r m : ℕ) (β : ℝ) : ℕ := by
+noncomputable def zz8 (k r m : ℕ) (β : ℝ) : ℕ := by
   classical
-  exact if h : HasDensityHJ k ∧ 1 ≤ r ∧ r ≤ k ∧ 1 ≤ m ∧ 0 < β then
-    Nat.find (exists_eventually_intersectionTilingSufficient
+  exact if h : zz1 k ∧ 1 ≤ r ∧ r ≤ k ∧ 1 ≤ m ∧ 0 < β then
+    Nat.find (zz21
       k r m h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2)
   else 0
 
 
-lemma intersectionTilingBound_spec (k r m n : ℕ) (hDHJ : HasDensityHJ k)
+lemma zx87 (k r m n : ℕ) (hDHJ : zz1 k)
     (hr₀ : 1 ≤ r) (hrk : r ≤ k) (hm : 1 ≤ m)
     {β : ℝ} (hβ₀ : 0 < β)
-    (hn : intersectionTilingBound k r m β ≤ n) :
-    IntersectionTilingSufficient k r m β n := by
+    (hn : zz8 k r m β ≤ n) :
+    zz5 k r m β n := by
   classical
-  rw [intersectionTilingBound,
+  rw [zz8,
     dif_pos ⟨hDHJ, hr₀, hrk, hm, hβ₀⟩] at hn
   exact Nat.find_spec
-    (exists_eventually_intersectionTilingSufficient k r m hDHJ hr₀ hrk hm hβ₀) n hn
+    (zz21 k r m hDHJ hr₀ hrk hm hβ₀) n hn
 
 
-lemma exists_disjoint_subspaces_iInter {k : ℕ} (r m n : ℕ) (hDHJ : HasDensityHJ k)
+lemma zx58 {k : ℕ} (r m n : ℕ) (hDHJ : zz1 k)
     (hr₀ : 1 ≤ r) (hrk : r ≤ k) (hm : 1 ≤ m)
     (β : ℝ) (hβ₀ : 0 < β)
-    (hn : intersectionTilingBound k r m β ≤ n)
+    (hn : zz8 k r m β ≤ n)
     (D : Fin r → Finset (Fin n → Fin (k + 1)))
     (hD : ∀ i, IsInsensitive (Fin.castLE hrk i).castSucc (Fin.last k) (D i))
     (hDβ : 2 * r * β ≤ ((intersection D).dens : ℝ)) :
@@ -3354,7 +3355,7 @@ lemma exists_disjoint_subspaces_iInter {k : ℕ} (r m n : ℕ) (hDHJ : HasDensit
       (∀ V ∈ 𝒱, Subspace.IsContained V (intersection D)) ∧
       (𝒱.PairwiseDisjoint fun V ↦ (Subspace.range V : Set (Fin n → Fin (k + 1)))) ∧
       ((uncovered (intersection D) 𝒱).dens : ℝ) < 2 * r * β := by
-  exact intersectionTilingBound_spec k r m n hDHJ hr₀ hrk hm hβ₀ hn
+  exact zx87 k r m n hDHJ hr₀ hrk hm hβ₀ hn
     hr₀ hrk D hD hDβ
 
 end IsInsensitive
@@ -3368,7 +3369,7 @@ open scoped BigOperators
 namespace DensityHalesJewett
 
 
-def IsLineFree {α ι : Type*} (A : Finset (ι → α)) : Prop :=
+def zx114 {α ι : Type*} (A : Finset (ι → α)) : Prop :=
   ∀ l : Line α ι, ∃ a, l a ∉ A
 
 
@@ -3378,20 +3379,20 @@ def pullback {η α ι : Type*} [Fintype (η → α)] [DecidableEq (ι → α)]
   univ.filter fun x ↦ V x ∈ A
 
 
-noncomputable def correlatedFibersParameters (k m : ℕ) (δ : ℝ) : ℕ :=
+noncomputable def zx39 (k m : ℕ) (δ : ℝ) : ℕ :=
   max m (Parameters.m₀ k δ)
 
 
-noncomputable def correlatedFibersLines (k m : ℕ) (δ : ℝ) : ℕ :=
-  max 1 (GrahamRothschild.bound (k + 1) 2 (correlatedFibersParameters k m δ))
+noncomputable def zx33 (k m : ℕ) (δ : ℝ) : ℕ :=
+  max 1 (GrahamRothschild.bound (k + 1) 2 (zx39 k m δ))
 
 
-noncomputable def correlatedFibersBound (k m : ℕ) (δ : ℝ) : ℕ :=
-  Subspace.variableCutFibersBound (k + 1) (correlatedFibersLines k m δ)
+noncomputable def zx81 (k m : ℕ) (δ : ℝ) : ℕ :=
+  Subspace.zz42 (k + 1) (zx33 k m δ)
     (Parameters.η k δ ^ 2 / 2)
 
 
-lemma exists_uniform_fibers_and_homogeneous_lines {k M L : ℕ} (hk : 2 ≤ k)
+lemma zx18 {k M L : ℕ} (hk : 2 ≤ k)
     {δ : ℝ} (hδ₀ : 0 < δ)
     {ι κ : Type*} [Finite ι] [Fintype (κ → Fin (k + 1))]
     [Fintype (ι ⊕ κ → Fin (k + 1))]
@@ -3446,7 +3447,7 @@ lemma exists_uniform_fibers_and_homogeneous_lines {k M L : ℕ} (hk : 2 ≤ k)
       · intro l
         have hl := hgood (l.map Fin.castSucc)
         simpa only [goodLines, mem_filter, mem_univ, true_and,
-          Subspace.mapLine_apply, Line.map_apply,
+          Subspace.zx135, Line.map_apply,
           Subspace.compose_apply] using hl
     · refine ⟨Subspace.compose U R, ?_, Or.inr ?_⟩
       · intro x
@@ -3456,14 +3457,14 @@ lemma exists_uniform_fibers_and_homogeneous_lines {k M L : ℕ} (hk : 2 ≤ k)
       · intro l
         have hl := hbad (l.map Fin.castSucc)
         simp only [goodLines, mem_filter, mem_univ, true_and,
-          Subspace.mapLine_apply, Line.map_apply] at hl
+          Subspace.zx135, Line.map_apply] at hl
         simpa only [Subspace.compose_apply] using lt_of_not_ge hl
   · have hM₀ : M = 0 := by omega
     subst M
     let : Fintype (ι → Fin (k + 1)) := Fintype.ofFinite _
     have havg :
         δ ≤ 𝔼 x : ι → Fin (k + 1), ((fiber A x).dens : ℝ) := by
-      simpa only [average_density_fiber] using hA
+      simpa only [zz10] using hA
     obtain ⟨x, _, hx⟩ :=
       exists_le_of_le_expect univ_nonempty havg
     let W : Subspace (Fin 0) (Fin (k + 1)) ι := {
@@ -3482,7 +3483,7 @@ lemma exists_uniform_fibers_and_homogeneous_lines {k M L : ℕ} (hk : 2 ≤ k)
       exact Fin.elim0 l.proper.choose
 
 
-lemma restrict_correlated_fibers_subspace {k m M : ℕ} (hm : 1 ≤ m) (hmM : m ≤ M)
+lemma zx42 {k m M : ℕ} (hm : 1 ≤ m) (hmM : m ≤ M)
     {δ : ℝ} {ι κ : Type*} [Fintype (κ → Fin (k + 1))]
     [DecidableEq (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
@@ -3499,7 +3500,7 @@ lemma restrict_correlated_fibers_subspace {k m M : ℕ} (hm : 1 ≤ m) (hmM : m 
         Parameters.θ k δ ≤
           ((univ.filter fun y ↦
             ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) := by
-  let R := Subspace.repeatInitial (Fin (k + 1)) hm hmM
+  let R := Subspace.zz38 (Fin (k + 1)) hm hmM
   let V := Subspace.compose W R
   refine ⟨V, ?_, ?_⟩
   · intro x
@@ -3507,13 +3508,13 @@ lemma restrict_correlated_fibers_subspace {k m M : ℕ} (hm : 1 ≤ m) (hmM : m 
     rw [Subspace.compose_apply]
     exact hfibers (R x)
   · intro l
-    let Rk := Subspace.repeatInitial (Fin k) hm hmM
-    simpa only [V, R, Rk, Subspace.compose_apply, Subspace.composeLine_apply,
-      Subspace.repeatInitial_map] using
-        hlines (Subspace.composeLine Rk l)
+    let Rk := Subspace.zz38 (Fin k) hm hmM
+    simpa only [V, R, Rk, Subspace.compose_apply, Subspace.zz31,
+      Subspace.zx125] using
+        hlines (Subspace.zz17 Rk l)
 
 
-lemma exists_correlated_fibers_or_sparse_certificate {k M L : ℕ} (hk : 2 ≤ k)
+lemma zx9 {k M L : ℕ} (hk : 2 ≤ k)
     (m : ℕ) (hm : 1 ≤ m)
     (δ : ℝ) (hδ₀ : 0 < δ)
     {ι κ : Type*} [Finite ι] [Fintype (κ → Fin (k + 1))]
@@ -3539,13 +3540,13 @@ lemma exists_correlated_fibers_or_sparse_certificate {k M L : ℕ} (hk : 2 ≤ k
               ∀ a, Sum.elim (W (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) <
                 Parameters.θ k δ := by
   obtain ⟨W, hfibers, hgood | hsparse⟩ :=
-    exists_uniform_fibers_and_homogeneous_lines hk hδ₀ hGR A hA huniform
+    zx18 hk hδ₀ hGR A hA huniform
   · exact Or.inl <|
-      restrict_correlated_fibers_subspace hm hmM A W hfibers hgood
+      zx42 hm hmM A W hfibers hgood
   · exact Or.inr ⟨M, hm₀M, W, hfibers, hsparse⟩
 
 
-lemma dense_suffixes_of_uniform_fibers {k M : ℕ} (hk : 2 ≤ k)
+lemma zx60 {k M : ℕ} (hk : 2 ≤ k)
     {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     {ι κ : Type*} [Fintype (κ → Fin (k + 1))]
     [DecidableEq (ι ⊕ κ → Fin (k + 1))]
@@ -3566,10 +3567,10 @@ lemma dense_suffixes_of_uniform_fibers {k M : ℕ} (hk : 2 ≤ k)
   have hηδ := Parameters.η_le_δ_div_six k δ
   have havg : δ - Parameters.η k δ ^ 2 / 2 ≤
       expect univ f := by
-    rw [Subspace.average_restrictedParameterSlice]
+    rw [Subspace.zx11]
     exact le_expect univ_nonempty fun x _ ↦
       hfibers (Fin.castSucc ∘ x)
-  have hthreshold := density_ge_threshold f
+  have hthreshold := zx16 f
     (δ - Parameters.η k δ ^ 2 / 2) (δ / 4)
     (fun y ↦ by
       dsimp only [f]
@@ -3579,8 +3580,8 @@ lemma dense_suffixes_of_uniform_fibers {k M : ℕ} (hk : 2 ≤ k)
   nlinarith [sq_nonneg δ]
 
 
-lemma exists_popular_line_of_dense_suffixes {k M : ℕ} (hk : 2 ≤ k)
-    (hDHJ : HasDensityHJ k) {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
+lemma zx37 {k M : ℕ} (hk : 2 ≤ k)
+    (hDHJ : zz1 k) {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     (hM : Parameters.m₀ k δ ≤ M)
     {ι κ : Type*} [Fintype (κ → Fin (k + 1))]
     [DecidableEq (ι ⊕ κ → Fin (k + 1))]
@@ -3595,13 +3596,13 @@ lemma exists_popular_line_of_dense_suffixes {k M : ℕ} (hk : 2 ≤ k)
   classical
   let q := Parameters.m₀ k δ
   have hq₀ : 0 < q := Parameters.m₀_pos k δ
-  let R := Subspace.repeatInitial (Fin (k + 1)) (Nat.one_le_iff_ne_zero.2 hq₀.ne') hM
+  let R := Subspace.zz38 (Fin (k + 1)) (Nat.one_le_iff_ne_zero.2 hq₀.ne') hM
   let W₀ := Subspace.compose W R
   have hW₀ : ∀ x,
       δ - Parameters.η k δ ^ 2 / 2 ≤ ((fiber A (W₀ x)).dens : ℝ) := by
     intro x
     simpa only [W₀, Subspace.compose_apply] using hfibers (R x)
-  have hdense := dense_suffixes_of_uniform_fibers hk hδ₀ hδ₁ A W₀ hW₀
+  have hdense := zx60 hk hδ₀ hδ₁ A W₀ hW₀
   let := Subspace.lineFintype k q
   let B := univ.filter fun y : κ → Fin (k + 1) ↦
     δ / 4 ≤
@@ -3612,9 +3613,9 @@ lemma exists_popular_line_of_dense_suffixes {k M : ℕ} (hk : 2 ≤ k)
   have hBne : B.Nonempty := by
     apply dens_pos.1
     exact_mod_cast lt_of_lt_of_le (by linarith : 0 < δ / 4) hB
-  have hbound : Subspace.densityOneBound k (δ / 4) ≤ q := by
+  have hbound : Subspace.zz11 k (δ / 4) ≤ q := by
     dsimp only [q]
-    rw [Subspace.densityOneBound, dif_pos ⟨by linarith, hDHJ⟩,
+    rw [Subspace.zz11, dif_pos ⟨by linarith, hDHJ⟩,
       Parameters.m₀, dif_pos ⟨hδ₀, hDHJ⟩]
     omega
   have existsLine (y : κ → Fin (k + 1)) (hy : y ∈ B) :
@@ -3623,8 +3624,8 @@ lemma exists_popular_line_of_dense_suffixes {k M : ℕ} (hk : 2 ≤ k)
     let S := univ.filter fun x : Fin q → Fin k ↦
       Sum.elim (W₀ (Fin.castSucc ∘ x)) y ∈ A
     obtain ⟨l, hl⟩ :=
-      Subspace.densityOneBound_spec hDHJ (δ / 4) (by linarith) q hbound S <|
-        Subspace.card_le_of_density_le (by omega) (δ / 4) S
+      Subspace.zx17 hDHJ (δ / 4) (by linarith) q hbound S <|
+        Subspace.zz34 (by omega) (δ / 4) S
           (by simpa only [B, mem_filter, mem_univ, true_and, S] using hy)
     exact ⟨l, fun a ↦ by
       simpa only [S, mem_filter, mem_univ, true_and] using hl a⟩
@@ -3633,7 +3634,7 @@ lemma exists_popular_line_of_dense_suffixes {k M : ℕ} (hk : 2 ≤ k)
   let : Nonempty (Line (Fin k) (Fin q)) := ⟨l₀⟩
   let f : (κ → Fin (k + 1)) → Line (Fin k) (Fin q) := fun y ↦
     if hy : y ∈ B then lineAt ⟨y, hy⟩ else l₀
-  obtain ⟨l, hl⟩ := Subspace.exists_fiber_density B f
+  obtain ⟨l, hl⟩ := Subspace.zx89 B f
   have hcommon :
       (B.filter fun y ↦ f y = l) ⊆
         univ.filter fun y ↦
@@ -3657,15 +3658,15 @@ lemma exists_popular_line_of_dense_suffixes {k M : ℕ} (hk : 2 ≤ k)
     unfold Parameters.θ
     rw [← hcard]
     exact div_le_div_of_nonneg_right hB (by positivity)
-  let Rk := Subspace.repeatInitial (Fin k) (Nat.one_le_iff_ne_zero.2 hq₀.ne') hM
-  refine ⟨Subspace.composeLine Rk l, hθ.trans (hl.trans ?_)⟩
+  let Rk := Subspace.zz38 (Fin k) (Nat.one_le_iff_ne_zero.2 hq₀.ne') hM
+  refine ⟨Subspace.zz17 Rk l, hθ.trans (hl.trans ?_)⟩
   exact_mod_cast dens_le_dens <| by
-    simpa only [W₀, R, Rk, Subspace.compose_apply, Subspace.composeLine_apply,
-      Subspace.repeatInitial_map] using hcommon
+    simpa only [W₀, R, Rk, Subspace.compose_apply, Subspace.zz31,
+      Subspace.zx125] using hcommon
 
 
-lemma not_exists_sparse_correlated_fibers_certificate {k : ℕ} (hk : 2 ≤ k)
-    (hDHJ : HasDensityHJ k) (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
+lemma zx5 {k : ℕ} (hk : 2 ≤ k)
+    (hDHJ : zz1 k) (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     {ι κ : Type*} [Fintype (κ → Fin (k + 1))]
     [DecidableEq (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1))) :
@@ -3678,12 +3679,12 @@ lemma not_exists_sparse_correlated_fibers_certificate {k : ℕ} (hk : 2 ≤ k)
               Parameters.θ k δ := by
   rintro ⟨M, hM, W, hfibers, hsparse⟩
   obtain ⟨l, hl⟩ :=
-    exists_popular_line_of_dense_suffixes hk hDHJ hδ₀ hδ₁ hM A W hfibers
+    zx37 hk hDHJ hδ₀ hδ₁ hM A W hfibers
   exact (not_lt_of_ge hl) (hsparse l)
 
 
-lemma exists_subspace_correlated_fibers {k M L : ℕ} (hk : 2 ≤ k)
-    (hDHJ : HasDensityHJ k) (m : ℕ) (hm : 1 ≤ m)
+lemma zx47 {k M L : ℕ} (hk : 2 ≤ k)
+    (hDHJ : zz1 k) (m : ℕ) (hm : 1 ≤ m)
     (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     {ι κ : Type*} [Finite ι] [Fintype (κ → Fin (k + 1))]
     [Fintype (ι ⊕ κ → Fin (k + 1))]
@@ -3700,19 +3701,19 @@ lemma exists_subspace_correlated_fibers {k M L : ℕ} (hk : 2 ≤ k)
         Parameters.θ k δ ≤
           ((univ.filter fun y ↦ ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) := by
   obtain hV | hsparse :=
-    exists_correlated_fibers_or_sparse_certificate hk m hm δ hδ₀ hmM hm₀M hGR A hA huniform
+    zx9 hk m hm δ hδ₀ hmM hm₀M hGR A hA huniform
   · exact hV
-  · exact (not_exists_sparse_correlated_fibers_certificate hk hDHJ δ hδ₀ hδ₁ A
+  · exact (zx5 hk hDHJ δ hδ₀ hδ₁ A
       hsparse).elim
 
 
-def suffixPullback {α η ι κ : Type*} [Fintype (η → α)]
+def zz13 {α η ι κ : Type*} [Fintype (η → α)]
     [DecidableEq (ι ⊕ κ → α)] (V : Subspace η α ι)
     (A : Finset (ι ⊕ κ → α)) (y : κ → α) : Finset (η → α) :=
   univ.filter fun x ↦ Sum.elim (V x) y ∈ A
 
 
-def suffixLines {k m : ℕ} {ι κ : Type*}
+def zx19 {k m : ℕ} {ι κ : Type*}
     [Fintype (Line (Fin k) (Fin m))]
     [DecidableEq (ι ⊕ κ → Fin (k + 1))]
     (V : Subspace (Fin m) (Fin (k + 1)) ι)
@@ -3729,19 +3730,19 @@ def Subspace.fixSuffix {α η ι κ : Type*} (V : Subspace η α ι)
     exact ⟨Sum.inl i, hi⟩
 
 
-def Subspace.fixSuffixReindex {α η ι κ ζ : Type*} (e : ι ⊕ κ ≃ ζ)
+def Subspace.zz25 {α η ι κ ζ : Type*} (e : ι ⊕ κ ≃ ζ)
     (V : Subspace η α ι) (y : κ → α) :
     Subspace η α ζ :=
   (Subspace.fixSuffix V y).reindex (Equiv.refl _) (Equiv.refl _) e
 
 
-lemma average_suffixPullback_lower {α η ι κ : Type*} [Nonempty α] [Fintype (η → α)]
+lemma zx93 {α η ι κ : Type*} [Nonempty α] [Fintype (η → α)]
     [Fintype (κ → α)] [DecidableEq (ι ⊕ κ → α)]
     (V : Subspace η α ι) (A : Finset (ι ⊕ κ → α)) (r : ℝ)
     (hV : ∀ x, r ≤ ((fiber A (V x)).dens : ℝ)) :
-    r ≤ 𝔼 y : κ → α, ((suffixPullback V A y).dens : ℝ) := by
+    r ≤ 𝔼 y : κ → α, ((zz13 V A y).dens : ℝ) := by
   have h_expect_eq : 𝔼 x : η → α, ((fiber A (V x)).dens : ℝ) =
-      𝔼 y : κ → α, ((suffixPullback V A y).dens : ℝ) := by
+      𝔼 y : κ → α, ((zz13 V A y).dens : ℝ) := by
     calc
       𝔼 x : η → α, ((fiber A (V x)).dens : ℝ)
           = 𝔼 x : η → α, 𝔼 y : κ → α, (Set.indicator (fiber A (V x)) (1 : (κ → α) → ℝ) y : ℝ) := by
@@ -3749,23 +3750,23 @@ lemma average_suffixPullback_lower {α η ι κ : Type*} [Nonempty α] [Fintype 
       _ = 𝔼 y : κ → α, 𝔼 x : η → α, (Set.indicator (fiber A (V x)) (1 : (κ → α) → ℝ) y : ℝ) := by
         rw [expect_comm (univ : Finset (η → α)) (univ : Finset (κ → α))]
       _ = 𝔼 y : κ → α, 𝔼 x : η → α,
-          (Set.indicator (suffixPullback V A y) (1 : (η → α) → ℝ) x : ℝ) := by
+          (Set.indicator (zz13 V A y) (1 : (η → α) → ℝ) x : ℝ) := by
         apply expect_congr rfl
         intro y _
         apply expect_congr rfl
         intro x _
         by_cases h : Sum.elim (V x) y ∈ A
         · have hy : y ∈ fiber A (V x) := by simpa [fiber] using h
-          have hx : x ∈ suffixPullback V A y := by
-            dsimp [suffixPullback]
+          have hx : x ∈ zz13 V A y := by
+            dsimp [zz13]
             simp [h]
           simp [hy, hx]
         · have hy : y ∉ fiber A (V x) := by simpa [fiber] using h
-          have hx : x ∉ suffixPullback V A y := by
-            dsimp [suffixPullback]
+          have hx : x ∉ zz13 V A y := by
+            dsimp [zz13]
             simp [h]
           simp [hy, hx]
-      _ = 𝔼 y : κ → α, ((suffixPullback V A y).dens : ℝ) := by
+      _ = 𝔼 y : κ → α, ((zz13 V A y).dens : ℝ) := by
         simp
   have h_r_le_expect : r ≤ 𝔼 x : η → α, ((fiber A (V x)).dens : ℝ) :=
     le_expect (univ_nonempty (α := η → α)) fun x _ => hV x
@@ -3799,7 +3800,7 @@ lemma density_near_average {X : Type*} [Fintype X] [Nonempty X]
       mul_pos hη₀ hη₀, pow_pos hη₀ 3]
 
 
-lemma average_suffixLines_lower {k m : ℕ} {ι κ : Type*}
+lemma zx113 {k m : ℕ} {ι κ : Type*}
     [Fintype (κ → Fin (k + 1))]
     [Fintype (Line (Fin k) (Fin m))]
     [Nonempty (Line (Fin k) (Fin m))]
@@ -3809,11 +3810,11 @@ lemma average_suffixLines_lower {k m : ℕ} {ι κ : Type*}
     (hV : ∀ l : Line (Fin k) (Fin m),
       θ ≤ ((univ.filter fun y ↦
         ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ)) :
-    θ ≤ 𝔼 y : κ → Fin (k + 1), ((suffixLines V A y).dens : ℝ) := by
+    θ ≤ 𝔼 y : κ → Fin (k + 1), ((zx19 V A y).dens : ℝ) := by
   have h_expect_eq : 𝔼 l : Line (Fin k) (Fin m),
       ((univ.filter fun y ↦
         ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) =
-      𝔼 y : κ → Fin (k + 1), ((suffixLines V A y).dens : ℝ) := by
+      𝔼 y : κ → Fin (k + 1), ((zx19 V A y).dens : ℝ) := by
     calc
       𝔼 l : Line (Fin k) (Fin m),
           ((univ.filter fun y ↦
@@ -3835,17 +3836,17 @@ lemma average_suffixLines_lower {k m : ℕ} {ι κ : Type*}
           (univ : Finset (κ → Fin (k + 1)))]
       _ = 𝔼 y : κ → Fin (k + 1),
           𝔼 l : Line (Fin k) (Fin m),
-          (Set.indicator (suffixLines V A y)
+          (Set.indicator (zx19 V A y)
             (1 : Line (Fin k) (Fin m) → ℝ) l : ℝ) := by
         apply expect_congr rfl
         intro y _
         apply expect_congr rfl
         intro l _
-        dsimp [suffixLines]
+        dsimp [zx19]
         by_cases h : ∀ a : Fin k, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A
         · simp [h]
         · simp [h]
-      _ = 𝔼 y : κ → Fin (k + 1), ((suffixLines V A y).dens : ℝ) := by
+      _ = 𝔼 y : κ → Fin (k + 1), ((zx19 V A y).dens : ℝ) := by
         simp
   have h_θ_le_expect : θ ≤ 𝔼 l : Line (Fin k) (Fin m),
       ((univ.filter fun y ↦
@@ -3855,17 +3856,17 @@ lemma average_suffixLines_lower {k m : ℕ} {ι κ : Type*}
   exact h_θ_le_expect.trans h_expect_eq.le
 
 
-lemma density_half_threshold {X : Type*} [Fintype X] [Nonempty X]
+lemma zx139 {X : Type*} [Fintype X] [Nonempty X]
     (f : X → ℝ) (θ : ℝ) (hθ₀ : 0 < θ) (hθ₁ : θ ≤ 1)
     (hf₁ : ∀ x, f x ≤ 1) (havg : θ ≤ 𝔼 x : X, f x) :
     θ / 2 ≤ ((univ.filter fun x ↦ θ / 2 ≤ f x).dens : ℝ) := by
   refine le_trans ?_
-    (density_ge_threshold f θ (θ / 2) hf₁ (by linarith) havg)
+    (zx16 f θ (θ / 2) hf₁ (by linarith) havg)
   rw [le_div_iff₀ (by linarith : (0 : ℝ) < 1 - θ / 2)]
   nlinarith [sq_nonneg (θ / 2)]
 
 
-lemma exists_mem_inter_of_large_density {X : Type*} [Fintype X]
+lemma zx48 {X : Type*} [Fintype X]
     (S T : Finset X) (η θ : ℝ)
     (hS : 1 - η ≤ (S.dens : ℝ)) (hT : θ / 2 ≤ (T.dens : ℝ))
     (hηθ : η < θ / 2) : ∃ x, x ∈ S ∧ x ∈ T := by
@@ -3879,7 +3880,7 @@ lemma exists_mem_inter_of_large_density {X : Type*} [Fintype X]
   linarith [hunion, hle]
 
 
-lemma exists_suffix_many_lines {k m : ℕ} (hk : 2 ≤ k)
+lemma zx118 {k m : ℕ} (hk : 2 ≤ k)
     [Fintype (Line (Fin k) (Fin m))]
     [Nonempty (Line (Fin k) (Fin m))]
     (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
@@ -3894,12 +3895,12 @@ lemma exists_suffix_many_lines {k m : ℕ} (hk : 2 ≤ k)
         ((univ.filter fun y ↦
           ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ)) :
     (∃ y, δ + Parameters.η k δ ^ 2 / 2 ≤
-      ((suffixPullback V A y).dens : ℝ)) ∨
-    ∃ y, δ - 2 * Parameters.η k δ ≤ ((suffixPullback V A y).dens : ℝ) ∧
-      Parameters.θ k δ / 2 ≤ ((suffixLines V A y).dens : ℝ) := by
+      ((zz13 V A y).dens : ℝ)) ∨
+    ∃ y, δ - 2 * Parameters.η k δ ≤ ((zz13 V A y).dens : ℝ) ∧
+      Parameters.θ k δ / 2 ≤ ((zx19 V A y).dens : ℝ) := by
   classical
-  let f := fun y : κ → Fin (k + 1) ↦ ((suffixPullback V A y).dens : ℝ)
-  let g := fun y : κ → Fin (k + 1) ↦ ((suffixLines V A y).dens : ℝ)
+  let f := fun y : κ → Fin (k + 1) ↦ ((zz13 V A y).dens : ℝ)
+  let g := fun y : κ → Fin (k + 1) ↦ ((zx19 V A y).dens : ℝ)
   by_cases hinc : ∃ y, δ + Parameters.η k δ ^ 2 / 2 ≤ f y
   · exact Or.inl hinc
   apply Or.inr
@@ -3907,7 +3908,7 @@ lemma exists_suffix_many_lines {k m : ℕ} (hk : 2 ≤ k)
   have hη₁ : Parameters.η k δ ≤ 1 :=
     (Parameters.η_le_δ_div_six k δ).trans (by linarith)
   have havgf : δ - Parameters.η k δ ^ 2 / 2 ≤ 𝔼 y, f y := by
-    exact average_suffixPullback_lower V A _ hfiber
+    exact zx93 V A _ hfiber
   have hupper : ∀ y, f y < δ + Parameters.η k δ ^ 2 / 2 := by
     intro y
     exact lt_of_not_ge fun hy ↦ hinc ⟨y, hy⟩
@@ -3915,15 +3916,15 @@ lemma exists_suffix_many_lines {k m : ℕ} (hk : 2 ≤ k)
       ((univ.filter fun y ↦ δ - 2 * Parameters.η k δ ≤ f y).dens : ℝ) := by
     exact density_near_average f δ (Parameters.η k δ) hη₀ havgf hupper
   have havgg : Parameters.θ k δ ≤ 𝔼 y, g y := by
-    exact average_suffixLines_lower V A (Parameters.θ k δ) hlines
+    exact zx113 V A (Parameters.θ k δ) hlines
   have hmany : Parameters.θ k δ / 2 ≤
       ((univ.filter fun y ↦ Parameters.θ k δ / 2 ≤ g y).dens : ℝ) := by
-    refine density_half_threshold g (Parameters.θ k δ) (Parameters.θ_pos hk hδ₀)
+    refine zx139 g (Parameters.θ k δ) (Parameters.θ_pos hk hδ₀)
       (Parameters.θ_le_one hk hδ₁) ?_ havgg
     intro y
     dsimp only [g]
-    exact_mod_cast dens_le_one (s := suffixLines V A y)
-  obtain ⟨y, hy₁, hy₂⟩ := exists_mem_inter_of_large_density
+    exact_mod_cast dens_le_one (s := zx19 V A y)
+  obtain ⟨y, hy₁, hy₂⟩ := zx48
     (univ.filter fun y ↦ δ - 2 * Parameters.η k δ ≤ f y)
     (univ.filter fun y ↦ Parameters.θ k δ / 2 ≤ g y)
     (Parameters.η k δ) (Parameters.θ k δ) hmostly hmany
@@ -3933,7 +3934,7 @@ lemma exists_suffix_many_lines {k m : ℕ} (hk : 2 ≤ k)
   · simpa only [mem_filter, mem_univ, true_and, g] using hy₂
 
 
-lemma Subspace.fixSuffixReindex_statistics {k m : ℕ} {ι κ ζ : Type*}
+lemma Subspace.zx0 {k m : ℕ} {ι κ ζ : Type*}
     [Fintype (Fin m → Fin (k + 1))]
     [Fintype (Line (Fin k) (Fin m))]
     [DecidableEq (ζ → Fin (k + 1))]
@@ -3942,11 +3943,11 @@ lemma Subspace.fixSuffixReindex_statistics {k m : ℕ} {ι κ ζ : Type*}
     (V : Subspace (Fin m) (Fin (k + 1)) ι)
     (y : κ → Fin (k + 1)) :
     let A' := A.map ((e.arrowCongr (Equiv.refl _)).symm.toEmbedding)
-    (Subspace.relativeDensity (Subspace.fixSuffixReindex e V y) A : ℝ) =
-        ((suffixPullback V A' y).dens : ℝ) ∧
+    (Subspace.zz2 (Subspace.zz25 e V y) A : ℝ) =
+        ((zz13 V A' y).dens : ℝ) ∧
       ((univ.filter fun l : Line (Fin k) (Fin m) ↦
-        ∀ a, Subspace.fixSuffixReindex e V y (Fin.castSucc ∘ l a) ∈ A).dens : ℝ) =
-        ((suffixLines V A' y).dens : ℝ) := by
+        ∀ a, Subspace.zz25 e V y (Fin.castSucc ∘ l a) ∈ A).dens : ℝ) =
+        ((zx19 V A' y).dens : ℝ) := by
   intro A'
   have h_fixSuffix_eval (x : Fin m → Fin (k + 1)) :
       (Subspace.fixSuffix V y : (Fin m → Fin (k + 1)) → (ι ⊕ κ → Fin (k + 1))) x
@@ -3958,24 +3959,24 @@ lemma Subspace.fixSuffixReindex_statistics {k m : ℕ} {ι κ ζ : Type*}
     | inr k =>
       simp [Subspace.fixSuffix, Subspace.coe_apply]
   have h_eval (x : Fin m → Fin (k + 1)) :
-      Subspace.fixSuffixReindex e V y x = Sum.elim (V x) y ∘ e.symm := by
+      Subspace.zz25 e V y x = Sum.elim (V x) y ∘ e.symm := by
     calc
-      Subspace.fixSuffixReindex e V y x
+      Subspace.zz25 e V y x
           = (Subspace.fixSuffix V y) x ∘ e.symm := by
         ext i
-        simp [Subspace.fixSuffixReindex, Subspace.reindex_apply]
+        simp [Subspace.zz25, Subspace.reindex_apply]
       _ = Sum.elim (V x) y ∘ e.symm := by rw [h_fixSuffix_eval x]
   have h_mem_map (x : Fin m → Fin (k + 1)) :
-      Subspace.fixSuffixReindex e V y x ∈ A ↔ Sum.elim (V x) y ∈ A' := by
+      Subspace.zz25 e V y x ∈ A ↔ Sum.elim (V x) y ∈ A' := by
     rw [h_eval x]
     dsimp [A']
     simp [mem_map_equiv, Equiv.arrowCongr]
   constructor
-  · dsimp [Subspace.relativeDensity, suffixPullback]
+  · dsimp [Subspace.zz2, zz13]
     congr
     ext x
     simp [h_mem_map x]
-  · dsimp [suffixLines]
+  · dsimp [zx19]
     congr
     ext l
     constructor
@@ -3987,20 +3988,20 @@ lemma Subspace.fixSuffixReindex_statistics {k m : ℕ} {ι κ ζ : Type*}
       exact h a
 
 
-noncomputable def manyLinesBound (k m : ℕ) (δ : ℝ) : ℕ :=
-  correlatedFibersBound k m δ
+noncomputable def zx15 (k m : ℕ) (δ : ℝ) : ℕ :=
+  zx81 k m δ
 
 
-lemma exists_subspace_many_lines {k : ℕ} (hk : 2 ≤ k) (hDHJ : HasDensityHJ k)
+lemma zx104 {k : ℕ} (hk : 2 ≤ k) (hDHJ : zz1 k)
     (m : ℕ) [Fintype (Line (Fin k) (Fin m))]
     [Nonempty (Line (Fin k) (Fin m))]
     (hm : 1 ≤ m) (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (n : ℕ) (hn : manyLinesBound k m δ ≤ n)
+    (n : ℕ) (hn : zx15 k m δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ)) :
     (∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
-      δ + Parameters.η k δ ^ 2 / 2 ≤ (Subspace.relativeDensity V A : ℝ)) ∨
+      δ + Parameters.η k δ ^ 2 / 2 ≤ (Subspace.zz2 V A : ℝ)) ∨
     ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
-      δ - 2 * Parameters.η k δ ≤ (Subspace.relativeDensity V A : ℝ) ∧
+      δ - 2 * Parameters.η k δ ≤ (Subspace.zz2 V A : ℝ) ∧
       Parameters.θ k δ / 2 ≤
         ((univ.filter fun l : Line (Fin k) (Fin m) ↦
           ∀ a, V (Fin.castSucc ∘ l a) ∈ A).dens : ℝ) := by
@@ -4008,29 +4009,29 @@ lemma exists_subspace_many_lines {k : ℕ} (hk : 2 ≤ k) (hDHJ : HasDensityHJ k
   have hε₀ : 0 < Parameters.η k δ ^ 2 / 2 := by
     positivity [Parameters.η_pos hk hδ₀]
   obtain ⟨p, q, e, _hq, U, hU⟩ :=
-    Subspace.variableCutFibersBound_spec (k + 1) (correlatedFibersLines k m δ) n
-      (le_max_left _ _) hε₀ (by simpa only [manyLinesBound, correlatedFibersBound] using hn) A
-  let A' := Subspace.splitWords e A
+    Subspace.zx29 (k + 1) (zx33 k m δ) n
+      (le_max_left _ _) hε₀ (by simpa only [zx15, zx81] using hn) A
+  let A' := Subspace.zz12 e A
   have hA' : δ ≤ (A'.dens : ℝ) := by
-    simpa only [A', Subspace.dens_splitWords] using hA
+    simpa only [A', Subspace.zx61] using hA
   obtain ⟨W, hWfiber, hWlines⟩ :=
-    exists_subspace_correlated_fibers hk hDHJ m hm δ hδ₀ hδ₁
-      (ι := Fin p) (κ := Fin q) (M := correlatedFibersParameters k m δ)
-      (L := correlatedFibersLines k m δ) (le_max_left _ _) (le_max_right _ _)
+    zx47 hk hDHJ m hm δ hδ₀ hδ₁
+      (ι := Fin p) (κ := Fin q) (M := zx39 k m δ)
+      (L := zx33 k m δ) (le_max_left _ _) (le_max_right _ _)
       (le_max_right _ _) A' hA' (fun _ ↦ ⟨U, fun x ↦ by
-        simpa only [A', Subspace.dens_splitWords] using hU x⟩)
+        simpa only [A', Subspace.zx61] using hU x⟩)
   obtain ⟨y, hy⟩ | ⟨y, hy, hylines⟩ :=
-    exists_suffix_many_lines hk δ hδ₀ hδ₁ A' W hWfiber hWlines
+    zx118 hk δ hδ₀ hδ₁ A' W hWfiber hWlines
   · left
-    use Subspace.fixSuffixReindex e W y
-    rw [(Subspace.fixSuffixReindex_statistics e A W y).1]
-    simpa only [A', Subspace.splitWords] using hy
+    use Subspace.zz25 e W y
+    rw [(Subspace.zx0 e A W y).1]
+    simpa only [A', Subspace.zz12] using hy
   · right
-    refine ⟨Subspace.fixSuffixReindex e W y, ?_, ?_⟩
-    · rw [(Subspace.fixSuffixReindex_statistics e A W y).1]
-      simpa only [A', Subspace.splitWords] using hy
-    · rw [(Subspace.fixSuffixReindex_statistics e A W y).2]
-      simpa only [A', Subspace.splitWords] using hylines
+    refine ⟨Subspace.zz25 e W y, ?_, ?_⟩
+    · rw [(Subspace.zx0 e A W y).1]
+      simpa only [A', Subspace.zz12] using hy
+    · rw [(Subspace.zx0 e A W y).2]
+      simpa only [A', Subspace.zz12] using hylines
 
 end DensityHalesJewett
 end
@@ -4042,7 +4043,7 @@ open scoped BigOperators
 namespace DensityHalesJewett
 
 
-lemma exists_restrictedParameterWords_decay {k : ℕ} (hk : 2 ≤ k)
+lemma zz40 {k : ℕ} (hk : 2 ≤ k)
     {δ : ℝ} (hδ₀ : 0 < δ) :
     ∃ m : ℕ, ((k : ℝ) / (k + 1)) ^ m < Parameters.η k δ := by
   apply exists_pow_lt_of_lt_one (Parameters.η_pos hk hδ₀)
@@ -4050,46 +4051,46 @@ lemma exists_restrictedParameterWords_decay {k : ℕ} (hk : 2 ≤ k)
   norm_num
 
 
-noncomputable def insensitiveIntersectionDimension (k : ℕ) (δ : ℝ) : ℕ := by
+noncomputable def zz4 (k : ℕ) (δ : ℝ) : ℕ := by
   classical
   exact if h : 2 ≤ k ∧ 0 < δ then
-    Nat.find (exists_restrictedParameterWords_decay h.1 h.2)
+    Nat.find (zz40 h.1 h.2)
   else 0
 
 
-lemma insensitiveIntersectionDimension_spec {k m : ℕ} (hk : 2 ≤ k)
-    {δ : ℝ} (hδ₀ : 0 < δ) (hm : insensitiveIntersectionDimension k δ ≤ m) :
+lemma zx35 {k m : ℕ} (hk : 2 ≤ k)
+    {δ : ℝ} (hδ₀ : 0 < δ) (hm : zz4 k δ ≤ m) :
     ((k : ℝ) / (k + 1)) ^ m ≤ Parameters.η k δ := by
   classical
-  rw [insensitiveIntersectionDimension, dif_pos ⟨hk, hδ₀⟩] at hm
+  rw [zz4, dif_pos ⟨hk, hδ₀⟩] at hm
   refine (pow_le_pow_of_le_one (by positivity) ?_ hm).trans ?_
   · exact (div_le_one (by positivity : 0 < (k + 1 : ℝ))).2 (by norm_num)
-  · exact (Nat.find_spec (exists_restrictedParameterWords_decay hk hδ₀)).le
+  · exact (Nat.find_spec (zz40 hk hδ₀)).le
 
 
-def replaceLastLetter {k m : ℕ} (i : Fin k) (x : Fin m → Fin (k + 1)) :
+def zz6 {k m : ℕ} (i : Fin k) (x : Fin m → Fin (k + 1)) :
     Fin m → Fin (k + 1) :=
   fun c ↦ if x c = Fin.last k then i.castSucc else x c
 
 
-def endpointFamily {k m n : ℕ}
+def zz29 {k m n : ℕ}
     (A : Finset (Fin n → Fin (k + 1)))
     (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
     (i : Fin k) : Finset (Fin m → Fin (k + 1)) :=
-  univ.filter fun x ↦ V (replaceLastLetter i x) ∈ A
+  univ.filter fun x ↦ V (zz6 i x) ∈ A
 
 
-def restrictedParameterWords (k m : ℕ) : Finset (Fin m → Fin (k + 1)) :=
+def zz7 (k m : ℕ) : Finset (Fin m → Fin (k + 1)) :=
   univ.filter fun x ↦ ∀ c, x c ≠ Fin.last k
 
 
-lemma restrictedParameterWords_eq_map (k m : ℕ) :
-    restrictedParameterWords k m =
+lemma zx14 (k m : ℕ) :
+    zz7 k m =
       univ.map (Function.Embedding.piCongrRight fun _ : Fin m ↦
         (Fin.castSuccEmb : Fin k ↪ Fin (k + 1))) := by
   classical
   ext x
-  simp only [restrictedParameterWords, mem_filter, mem_univ, true_and,
+  simp only [zz7, mem_filter, mem_univ, true_and,
     mem_map]
   constructor
   · intro hx
@@ -4101,31 +4102,31 @@ lemma restrictedParameterWords_eq_map (k m : ℕ) :
     exact Fin.castSucc_ne_last (y c)
 
 
-lemma restrictedParameterWords_density (k m : ℕ) :
-    ((restrictedParameterWords k m).dens : ℝ) = ((k : ℝ) / (k + 1)) ^ m := by
-  rw [restrictedParameterWords_eq_map, nnratCast_dens, card_map,
+lemma zx55 (k m : ℕ) :
+    ((zz7 k m).dens : ℝ) = ((k : ℝ) / (k + 1)) ^ m := by
+  rw [zx14, nnratCast_dens, card_map,
     card_univ, Fintype.card_pi_const, Fintype.card_fin,
     Fintype.card_pi_const, Fintype.card_fin]
   rw [div_pow]
   simp only [Nat.cast_pow, Nat.cast_add, Nat.cast_one]
 
 
-lemma endpointFamily_isInsensitive {k m n : ℕ}
+lemma zx90 {k m n : ℕ}
     (A : Finset (Fin n → Fin (k + 1)))
     (V : Subspace (Fin m) (Fin (k + 1)) (Fin n)) (i : Fin k) :
-    IsInsensitive i.castSucc (Fin.last k) (endpointFamily A V i) := by
+    IsInsensitive i.castSucc (Fin.last k) (zz29 A V i) := by
   intro x y hxy
-  have hreplace : replaceLastLetter i x = replaceLastLetter i y := by
+  have hreplace : zz6 i x = zz6 i y := by
     funext c
     by_cases hx : x c = i.castSucc ∨ x c = Fin.last k
     · by_cases hy : y c = i.castSucc ∨ y c = Fin.last k
       · rcases hx with hxi | hxlast
         · rcases hy with hyi | hylast
-          · simp [replaceLastLetter, hxi, hyi]
-          · simp [replaceLastLetter, hxi, hylast]
+          · simp [zz6, hxi, hyi]
+          · simp [zz6, hxi, hylast]
         · rcases hy with hyi | hylast
-          · simp [replaceLastLetter, hxlast, hyi]
-          · simp [replaceLastLetter, hxlast, hylast]
+          · simp [zz6, hxlast, hyi]
+          · simp [zz6, hxlast, hylast]
       · have hyi : y c ≠ i.castSucc := fun h ↦ hy (Or.inl h)
         have hylast : y c ≠ Fin.last k := fun h ↦ hy (Or.inr h)
         have hxyc : x c = y c := (hxy (y c) hyi hylast c).2 rfl
@@ -4142,12 +4143,12 @@ lemma endpointFamily_isInsensitive {k m n : ℕ}
       · have hyi : y c ≠ i.castSucc := fun h ↦ hy (Or.inl h)
         have hylast : y c ≠ Fin.last k := fun h ↦ hy (Or.inr h)
         have hxyc : y c = x c := (hxy (x c) hxi hxlast c).1 rfl
-        simpa only [replaceLastLetter, if_neg hxlast, if_neg hylast] using hxyc.symm
-  simp only [endpointFamily, mem_filter, mem_univ, true_and]
+        simpa only [zz6, if_neg hxlast, if_neg hylast] using hxyc.symm
+  simp only [zz29, mem_filter, mem_univ, true_and]
   rw [hreplace]
 
 
-def lineEndpoint {k m : ℕ} (l : Line (Fin k) (Fin m)) :
+def zz41 {k m : ℕ} (l : Line (Fin k) (Fin m)) :
     Fin m → Fin (k + 1) :=
   fun c ↦
     match l.idxFun c with
@@ -4155,8 +4156,8 @@ def lineEndpoint {k m : ℕ} (l : Line (Fin k) (Fin m)) :
     | some a => a.castSucc
 
 
-lemma lineEndpoint_injective {k m : ℕ} :
-    Function.Injective (lineEndpoint : Line (Fin k) (Fin m) →
+lemma zx136 {k m : ℕ} :
+    Function.Injective (zz41 : Line (Fin k) (Fin m) →
       (Fin m → Fin (k + 1))) := by
   intro l l' hll
   cases l with
@@ -4171,62 +4172,62 @@ lemma lineEndpoint_injective {k m : ℕ} :
         | none => rfl
         | some a =>
           have hc := congrFun hll c
-          simp only [lineEndpoint, hfc, hgc] at hc
+          simp only [zz41, hfc, hgc] at hc
           exact (Fin.castSucc_ne_last a hc.symm).elim
       | some a =>
         cases hgc : g c with
         | none =>
           have hc := congrFun hll c
-          simp only [lineEndpoint, hfc, hgc] at hc
+          simp only [zz41, hfc, hgc] at hc
           exact (Fin.castSucc_ne_last a hc).elim
         | some b =>
           have hc := congrFun hll c
-          simp only [lineEndpoint, hfc, hgc] at hc
+          simp only [zz41, hfc, hgc] at hc
           exact congrArg some (Fin.castSucc_injective k hc)
 
 
-lemma endpointFamily_intersection_dense {k m n : ℕ} (hk : 2 ≤ k)
+lemma zx52 {k m n : ℕ} (hk : 2 ≤ k)
     [Fintype (Line (Fin k) (Fin m))]
     {δ : ℝ} (hδ₀ : 0 < δ)
     (A : Finset (Fin n → Fin (k + 1)))
     (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
-    (hrestricted : ((restrictedParameterWords k m).dens : ℝ) ≤ 1 / 2)
+    (hrestricted : ((zz7 k m).dens : ℝ) ≤ 1 / 2)
     (hlines : Parameters.θ k δ / 2 ≤
       ((univ.filter fun l : Line (Fin k) (Fin m) ↦
         ∀ a, V (Fin.castSucc ∘ l a) ∈ A).dens : ℝ)) :
     Parameters.θ k δ / 4 ≤
-      ((IsInsensitive.intersection (endpointFamily A V)).dens : ℝ) := by
+      ((IsInsensitive.intersection (zz29 A V)).dens : ℝ) := by
   classical
   let good := univ.filter fun l : Line (Fin k) (Fin m) ↦
     ∀ a, V (Fin.castSucc ∘ l a) ∈ A
   let endpointEmbedding :
       Line (Fin k) (Fin m) ↪ (Fin m → Fin (k + 1)) :=
-    ⟨lineEndpoint, lineEndpoint_injective⟩
+    ⟨zz41, zx136⟩
   have hsubset :
-      good.map endpointEmbedding ⊆ IsInsensitive.intersection (endpointFamily A V) := by
+      good.map endpointEmbedding ⊆ IsInsensitive.intersection (zz29 A V) := by
     intro x hx
     obtain ⟨l, hl, rfl⟩ := mem_map.1 hx
     apply IsInsensitive.mem_intersection.2
     intro i
-    simp only [endpointFamily, mem_filter, mem_univ, true_and]
+    simp only [zz29, mem_filter, mem_univ, true_and]
     have hgood :
         ∀ a, V (Fin.castSucc ∘ l a) ∈ A := by
       simpa only [good, mem_filter, mem_univ, true_and] using hl
     have heval :
-        replaceLastLetter i (lineEndpoint l) = Fin.castSucc ∘ l i := by
+        zz6 i (zz41 l) = Fin.castSucc ∘ l i := by
       funext c
       cases hc : l.idxFun c with
       | none =>
-          simp [lineEndpoint, replaceLastLetter, Line.coe_apply, hc]
+          simp [zz41, zz6, Line.coe_apply, hc]
       | some a =>
-          simp [lineEndpoint, replaceLastLetter, Line.coe_apply, hc,
+          simp [zz41, zz6, Line.coe_apply, hc,
             Fin.castSucc_ne_last]
-    change V (replaceLastLetter i (lineEndpoint l)) ∈ A
+    change V (zz6 i (zz41 l)) ∈ A
     rw [heval]
     exact hgood i
   have hmono :
       ((good.map endpointEmbedding).dens : ℝ) ≤
-        ((IsInsensitive.intersection (endpointFamily A V)).dens : ℝ) := by
+        ((IsInsensitive.intersection (zz29 A V)).dens : ℝ) := by
     exact_mod_cast dens_le_dens hsubset
   refine (le_trans ?_ hmono)
   have hgood :
@@ -4254,8 +4255,8 @@ lemma endpointFamily_intersection_dense {k m n : ℕ} (hk : 2 ≤ k)
         ((k + 1 : ℕ) : ℝ) ^ m := by
     simp only [Fintype.card_pi_const, Fintype.card_fin, Nat.cast_pow]
   have hrestrictedcard :
-      (restrictedParameterWords k m).card = k ^ m := by
-    rw [restrictedParameterWords_eq_map, card_map, card_univ,
+      (zz7 k m).card = k ^ m := by
+    rw [zx14, card_map, card_univ,
       Fintype.card_pi_const, Fintype.card_fin]
   rw [hlinecard] at hgood hlinepos
   rw [hwordcard] at ⊢
@@ -4271,15 +4272,15 @@ lemma endpointFamily_intersection_dense {k m n : ℕ} (hk : 2 ≤ k)
   nlinarith [hhalf, hgood, Parameters.θ_pos hk hδ₀]
 
 
-lemma pullback_inter_endpointFamily_subset_restricted {k m n : ℕ}
+lemma zx4 {k m n : ℕ}
     (A : Finset (Fin n → Fin (k + 1)))
     (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
-    (hfree : IsLineFree A) :
-    pullback V A ∩ IsInsensitive.intersection (endpointFamily A V) ⊆
-      restrictedParameterWords k m := by
+    (hfree : zx114 A) :
+    pullback V A ∩ IsInsensitive.intersection (zz29 A V) ⊆
+      zz7 k m := by
   intro x hx
   obtain ⟨hxpull, hxinter⟩ := mem_inter.1 hx
-  simp only [restrictedParameterWords, mem_filter, mem_univ, true_and]
+  simp only [zz7, mem_filter, mem_univ, true_and]
   intro c hc
   let p : Line (Fin (k + 1)) (Fin m) := {
     idxFun := fun i ↦ if x i = Fin.last k then none else some (x i)
@@ -4290,37 +4291,37 @@ lemma pullback_inter_endpointFamily_subset_restricted {k m n : ℕ}
     by_cases hi : x i = Fin.last k <;>
       simp only [p, Line.coe_apply, hi, ↓reduceIte, Option.getD_none,
         Option.getD_some]
-  have hp_cast (i : Fin k) : p i.castSucc = replaceLastLetter i x := by
+  have hp_cast (i : Fin k) : p i.castSucc = zz6 i x := by
     funext j
     by_cases hj : x j = Fin.last k <;>
-      simp only [p, replaceLastLetter, Line.coe_apply, hj, ↓reduceIte,
+      simp only [p, zz6, Line.coe_apply, hj, ↓reduceIte,
         Option.getD_none, Option.getD_some]
-  obtain ⟨a, ha⟩ := hfree (Subspace.composeLine V p)
+  obtain ⟨a, ha⟩ := hfree (Subspace.zz17 V p)
   apply ha
-  rw [Subspace.composeLine_apply]
+  rw [Subspace.zz31]
   obtain ⟨i, rfl⟩ | rfl := Fin.eq_castSucc_or_eq_last a
   · rw [hp_cast]
     have hi := IsInsensitive.mem_intersection.1 hxinter i
-    simpa only [endpointFamily, mem_filter, mem_univ, true_and] using hi
+    simpa only [zz29, mem_filter, mem_univ, true_and] using hi
   · rw [hp_last]
     simpa only [pullback, mem_filter, mem_univ, true_and] using hxpull
 
 
-lemma restrictedParameterWords_density_le_eta {k m : ℕ} (hk : 2 ≤ k)
+lemma zz37 {k m : ℕ} (hk : 2 ≤ k)
     {δ : ℝ} (hδ₀ : 0 < δ)
-    (hm_large : insensitiveIntersectionDimension k δ ≤ m) :
-    ((restrictedParameterWords k m).dens : ℝ) ≤ Parameters.η k δ := by
-  rw [restrictedParameterWords_density]
-  exact insensitiveIntersectionDimension_spec hk hδ₀ hm_large
+    (hm_large : zz4 k δ ≤ m) :
+    ((zz7 k m).dens : ℝ) ≤ Parameters.η k δ := by
+  rw [zx55]
+  exact zx35 hk hδ₀ hm_large
 
 
-lemma exists_endpoint_insensitive_intersection {k m n : ℕ} (hk : 2 ≤ k)
+lemma zx24 {k m n : ℕ} (hk : 2 ≤ k)
     [Fintype (Line (Fin k) (Fin m))]
     (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (hm_large : insensitiveIntersectionDimension k δ ≤ m)
+    (hm_large : zz4 k δ ≤ m)
     (A : Finset (Fin n → Fin (k + 1)))
     (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
-    (hfree : IsLineFree A)
+    (hfree : zx114 A)
     (hlines : Parameters.θ k δ / 2 ≤
       ((univ.filter fun l : Line (Fin k) (Fin m) ↦
         ∀ a, V (Fin.castSucc ∘ l a) ∈ A).dens : ℝ)) :
@@ -4329,17 +4330,17 @@ lemma exists_endpoint_insensitive_intersection {k m n : ℕ} (hk : 2 ≤ k)
       Parameters.θ k δ / 4 ≤ ((IsInsensitive.intersection C).dens : ℝ) ∧
       ((pullback V A ∩ IsInsensitive.intersection C).dens : ℝ) ≤
         Parameters.η k δ := by
-  refine ⟨endpointFamily A V, endpointFamily_isInsensitive A V, ?_, ?_⟩
-  · refine endpointFamily_intersection_dense hk hδ₀ A V ?_ hlines
-    apply (restrictedParameterWords_density_le_eta hk hδ₀ hm_large).trans
+  refine ⟨zz29 A V, zx90 A V, ?_, ?_⟩
+  · refine zx52 hk hδ₀ A V ?_ hlines
+    apply (zz37 hk hδ₀ hm_large).trans
     exact (Parameters.η_le_δ_div_six k δ).trans (by linarith)
   · refine le_trans ?_ <|
-      restrictedParameterWords_density_le_eta hk hδ₀ hm_large
+      zz37 hk hδ₀ hm_large
     exact_mod_cast dens_mono <|
-      pullback_inter_endpointFamily_subset_restricted A V hfree
+      zx4 A V hfree
 
 
-lemma density_complement_bounds {X : Type*} [Fintype X] [Nonempty X]
+lemma zx112 {X : Type*} [Fintype X] [Nonempty X]
     [DecidableEq X] (A C : Finset X) (δ η θ : ℝ)
     (hδ₀ : 0 ≤ δ) (hη₀ : 0 ≤ η) (hA : δ - 2 * η ≤ (A.dens : ℝ))
     (hC : θ / 4 ≤ (C.dens : ℝ))
@@ -4363,16 +4364,16 @@ lemma density_complement_bounds {X : Type*} [Fintype X] [Nonempty X]
   · exact houtside
 
 
-lemma exists_large_insensitive_intersection {k : ℕ} (hk : 2 ≤ k)
-    (hDHJ : HasDensityHJ k) (m n : ℕ) (hm : 1 ≤ m)
+lemma zx38 {k : ℕ} (hk : 2 ≤ k)
+    (hDHJ : zz1 k) (m n : ℕ) (hm : 1 ≤ m)
     [Nonempty (Line (Fin k) (Fin m))]
     (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (hm_large : insensitiveIntersectionDimension k δ ≤ m)
-    (hn : manyLinesBound k m δ ≤ n)
+    (hm_large : zz4 k δ ≤ m)
+    (hn : zx15 k m δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ))
-    (hfree : IsLineFree A)
+    (hfree : zx114 A)
     (hsmall : ∀ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
-      (Subspace.relativeDensity V A : ℝ) < δ + Parameters.η k δ ^ 2 / 2) :
+      (Subspace.zz2 V A : ℝ) < δ + Parameters.η k δ ^ 2 / 2) :
     ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       ∃ C : Fin k → Finset (Fin m → Fin (k + 1)),
         (∀ i, IsInsensitive i.castSucc (Fin.last k) (C i)) ∧
@@ -4385,37 +4386,37 @@ lemma exists_large_insensitive_intersection {k : ℕ} (hk : 2 ≤ k)
   let : Fintype (Line (Fin k) (Fin m)) :=
     Fintype.ofInjective (fun l ↦ l.idxFun) fun _ _ h ↦ Line.ext h
   obtain ⟨V, hV⟩ | ⟨V, hV, hlines⟩ :=
-    exists_subspace_many_lines hk hDHJ m hm δ hδ₀ hδ₁ n hn A hA
+    zx104 hk hDHJ m hm δ hδ₀ hδ₁ n hn A hA
   · exact ((not_lt_of_ge hV) (hsmall V)).elim
   obtain ⟨C, hC, hCdense, hAC⟩ :=
-    exists_endpoint_insensitive_intersection hk δ hδ₀ hδ₁ hm_large A V hfree hlines
+    zx24 hk δ hδ₀ hδ₁ hm_large A V hfree hlines
   refine ⟨V, C, hC, ?_⟩
-  apply density_complement_bounds
+  apply zx112
   · exact hδ₀.le
   · exact (Parameters.η_pos hk hδ₀).le
-  · simpa only [Subspace.relativeDensity, pullback] using hV
+  · simpa only [Subspace.zz2, pullback] using hV
   · exact hCdense
   · exact hAC
-  · exact Parameters.large_intersection_complement_gain hk hδ₀
+  · exact Parameters.zx44 hk hδ₀
 
 
-def firstFailurePiece {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
+def zz0 {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
     (C : Fin k → Finset X) (i : Fin k) : Finset X :=
   (C i)ᶜ ∩ univ.filter fun x ↦ ∀ j, j < i → x ∈ C j
 
 
-def firstFailureFamily {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
+def zz23 {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
     (C : Fin k → Finset X) (i : Fin k) : Fin k → Finset X :=
   fun j ↦ if j < i then C j else if j = i then (C j)ᶜ else univ
 
 
-lemma firstFailureFamily_isInsensitive {k : ℕ} {ι : Type*}
+lemma zx57 {k : ℕ} {ι : Type*}
     [Fintype (ι → Fin (k + 1))] [DecidableEq (ι → Fin (k + 1))]
     (C : Fin k → Finset (ι → Fin (k + 1)))
     (hC : ∀ i, IsInsensitive i.castSucc (Fin.last k) (C i)) (i : Fin k) :
-    ∀ j, IsInsensitive j.castSucc (Fin.last k) (firstFailureFamily C i j) := by
+    ∀ j, IsInsensitive j.castSucc (Fin.last k) (zz23 C i j) := by
   intro j
-  dsimp [firstFailureFamily]
+  dsimp [zz23]
   by_cases hij : j < i
   · simp [hij, hC j]
   · by_cases hej : j = i
@@ -4424,11 +4425,11 @@ lemma firstFailureFamily_isInsensitive {k : ℕ} {ι : Type*}
     · simp [hij, hej, IsInsensitive]
 
 
-lemma firstFailureFamily_intersection {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
+lemma zx68 {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
     (C : Fin k → Finset X) (i : Fin k) :
-    IsInsensitive.intersection (firstFailureFamily C i) = firstFailurePiece C i := by
+    IsInsensitive.intersection (zz23 C i) = zz0 C i := by
   ext x
-  simp only [IsInsensitive.mem_intersection, firstFailureFamily, firstFailurePiece,
+  simp only [IsInsensitive.mem_intersection, zz23, zz0,
     mem_inter, mem_compl, mem_filter, mem_univ, true_and]
   constructor
   · intro hx
@@ -4447,16 +4448,16 @@ lemma firstFailureFamily_intersection {k : ℕ} {X : Type*} [Fintype X] [Decidab
       · simp only [if_neg hij, if_neg hji, mem_univ]
 
 
-lemma firstFailurePiece_biUnion {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
+lemma zx7 {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
     (C : Fin k → Finset X) :
-    univ.biUnion (firstFailurePiece C) = (IsInsensitive.intersection C)ᶜ := by
+    univ.biUnion (zz0 C) = (IsInsensitive.intersection C)ᶜ := by
   classical
   ext x
   constructor
   · intro hx
     rw [mem_biUnion] at hx
     obtain ⟨i, _, hi⟩ := hx
-    rw [firstFailurePiece, mem_inter, mem_compl] at hi
+    rw [zz0, mem_inter, mem_compl] at hi
     rw [mem_compl]
     intro hinter
     exact hi.1 (IsInsensitive.mem_intersection.1 hinter i)
@@ -4472,7 +4473,7 @@ lemma firstFailurePiece_biUnion {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X
     let i := I.min' hI
     rw [mem_biUnion]
     refine ⟨i, mem_univ _, ?_⟩
-    rw [firstFailurePiece, mem_inter, mem_compl]
+    rw [zz0, mem_inter, mem_compl]
     constructor
     · exact (mem_filter.1 (I.min'_mem hI)).2
     · simp only [mem_filter, mem_univ, true_and]
@@ -4482,12 +4483,12 @@ lemma firstFailurePiece_biUnion {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X
       exact (not_lt_of_ge (I.min'_le j hjI)) hij
 
 
-lemma firstFailurePiece_disjoint_of_lt {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
+lemma zx6 {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
     (C : Fin k → Finset X) {i j : Fin k} (hij : i < j) :
-    Disjoint (firstFailurePiece C i : Set X) (firstFailurePiece C j : Set X) := by
+    Disjoint (zz0 C i : Set X) (zz0 C j : Set X) := by
   dsimp only [Disjoint]
   intro x hxi hxj
-  simp only [firstFailurePiece, coe_inter, coe_compl, coe_filter, mem_univ, true_and,
+  simp only [zz0, coe_inter, coe_compl, coe_filter, mem_univ, true_and,
     Set.subset_inter_iff] at *
   simp only [Set.bot_eq_empty, Set.subset_empty_iff]
   apply Set.eq_empty_of_forall_notMem
@@ -4495,44 +4496,44 @@ lemma firstFailurePiece_disjoint_of_lt {k : ℕ} {X : Type*} [Fintype X] [Decida
   exact (hxi.1 hy) (hxj.2 hy i hij)
 
 
-lemma firstFailurePiece_pairwiseDisjoint {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
+lemma zz24 {k : ℕ} {X : Type*} [Fintype X] [DecidableEq X]
     (C : Fin k → Finset X) :
-    (Set.univ : Set (Fin k)).PairwiseDisjoint fun i ↦ (firstFailurePiece C i : Set X) := by
+    (Set.univ : Set (Fin k)).PairwiseDisjoint fun i ↦ (zz0 C i : Set X) := by
   intro i _ j _ hij
   obtain hij | hji := lt_or_gt_of_ne hij
-  · exact firstFailurePiece_disjoint_of_lt C hij
-  · exact (firstFailurePiece_disjoint_of_lt C hji).symm
+  · exact zx6 C hij
+  · exact (zx6 C hji).symm
 
 
-lemma firstFailurePiece_density_sums {k : ℕ}
+lemma zx73 {k : ℕ}
     {X : Type*} [Fintype X] [DecidableEq X]
     (A : Finset X) (C : Fin k → Finset X) :
-    (∑ i, ((firstFailurePiece C i).dens : ℝ)) =
+    (∑ i, ((zz0 C i).dens : ℝ)) =
         (((IsInsensitive.intersection C)ᶜ).dens : ℝ) ∧
-      (∑ i, ((A ∩ firstFailurePiece C i).dens : ℝ)) =
+      (∑ i, ((A ∩ zz0 C i).dens : ℝ)) =
         ((A ∩ (IsInsensitive.intersection C)ᶜ).dens : ℝ) := by
   constructor
-  · have h := dens_biUnion (s := univ) (t := firstFailurePiece C) <|
+  · have h := dens_biUnion (s := univ) (t := zz0 C) <|
       pairwiseDisjoint_coe.1 <| by
-        simpa only [coe_univ] using firstFailurePiece_pairwiseDisjoint C
-    rw [firstFailurePiece_biUnion] at h
+        simpa only [coe_univ] using zz24 C
+    rw [zx7] at h
     rw [← NNRat.cast_sum]
     exact congrArg (fun q : ℚ≥0 ↦ (q : ℝ)) h.symm
   · have hpairwise :
         (Set.univ : Set (Fin k)).PairwiseDisjoint fun i ↦
-          (A ∩ firstFailurePiece C i : Set X) :=
-      (firstFailurePiece_pairwiseDisjoint C).mono_on fun _ _ ↦
+          (A ∩ zz0 C i : Set X) :=
+      (zz24 C).mono_on fun _ _ ↦
         Set.inter_subset_right
     have h := dens_biUnion (s := univ)
-      (t := fun i ↦ A ∩ firstFailurePiece C i) <|
+      (t := fun i ↦ A ∩ zz0 C i) <|
         pairwiseDisjoint_coe.1 <| by
           simpa only [coe_univ, coe_inter] using hpairwise
-    rw [← inter_biUnion, firstFailurePiece_biUnion] at h
+    rw [← inter_biUnion, zx7] at h
     rw [← NNRat.cast_sum]
     exact congrArg (fun q : ℚ≥0 ↦ (q : ℝ)) h.symm
 
 
-lemma exists_dense_firstFailurePiece_of_density_sums {k : ℕ} (hk : 2 ≤ k)
+lemma zx8 {k : ℕ} (hk : 2 ≤ k)
     {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     {X : Type*} [Fintype X] [DecidableEq X]
     (A : Finset X) (C : Fin k → Finset X)
@@ -4541,14 +4542,14 @@ lemma exists_dense_firstFailurePiece_of_density_sums {k : ℕ} (hk : 2 ≤ k)
       ((A ∩ (IsInsensitive.intersection C)ᶜ).dens : ℝ))
     (hlarge : δ - 3 * Parameters.η k δ ≤
       ((A ∩ (IsInsensitive.intersection C)ᶜ).dens : ℝ))
-    (hsumPieces : (∑ i, ((firstFailurePiece C i).dens : ℝ)) =
+    (hsumPieces : (∑ i, ((zz0 C i).dens : ℝ)) =
       (((IsInsensitive.intersection C)ᶜ).dens : ℝ))
-    (hsumIntersections : (∑ i, ((A ∩ firstFailurePiece C i).dens : ℝ)) =
+    (hsumIntersections : (∑ i, ((A ∩ zz0 C i).dens : ℝ)) =
       ((A ∩ (IsInsensitive.intersection C)ᶜ).dens : ℝ)) :
     ∃ i : Fin k,
-      Parameters.γ k δ ≤ ((firstFailurePiece C i).dens : ℝ) ∧
-      (δ + Parameters.γ k δ) * ((firstFailurePiece C i).dens : ℝ) ≤
-        ((A ∩ firstFailurePiece C i).dens : ℝ) := by
+      Parameters.γ k δ ≤ ((zz0 C i).dens : ℝ) ∧
+      (δ + Parameters.γ k δ) * ((zz0 C i).dens : ℝ) ≤
+        ((A ∩ zz0 C i).dens : ℝ) := by
   by_contra! h
   let g := Parameters.γ k δ
   let e := Parameters.η k δ
@@ -4558,20 +4559,20 @@ lemma exists_dense_firstFailurePiece_of_density_sums {k : ℕ} (hk : 2 ≤ k)
   have hg₀ : 0 < g := Parameters.γ_pos hk hδ₀
   have he₀ : 0 < e := Parameters.η_pos hk hδ₀
   have hsum_lt :
-      ∑ i, ((A ∩ firstFailurePiece C i).dens : ℝ) <
-        ∑ i, ((δ + g) * ((firstFailurePiece C i).dens : ℝ) + g) := by
+      ∑ i, ((A ∩ zz0 C i).dens : ℝ) <
+        ∑ i, ((δ + g) * ((zz0 C i).dens : ℝ) + g) := by
     apply sum_lt_sum_of_nonempty univ_nonempty
     intro i _
-    by_cases hi : g ≤ ((firstFailurePiece C i).dens : ℝ)
+    by_cases hi : g ≤ ((zz0 C i).dens : ℝ)
     · linarith [h i (by simpa only [g] using hi)]
     · have hinter :
-          ((A ∩ firstFailurePiece C i).dens : ℝ) ≤
-            ((firstFailurePiece C i).dens : ℝ) := by
+          ((A ∩ zz0 C i).dens : ℝ) ≤
+            ((zz0 C i).dens : ℝ) := by
         exact_mod_cast dens_le_dens inter_subset_right
       have hcoefficient : 0 ≤ δ + g := by
         linarith
       nlinarith [mul_nonneg hcoefficient
-        (by positivity : 0 ≤ ((firstFailurePiece C i).dens : ℝ))]
+        (by positivity : 0 ≤ ((zz0 C i).dens : ℝ))]
   have hupper : a < (δ + g) * c + (k : ℝ) * g := by
     rw [sum_add_distrib, ← mul_sum] at hsum_lt
     simp only [sum_const, card_univ, Fintype.card_fin,
@@ -4607,7 +4608,7 @@ lemma exists_dense_firstFailurePiece_of_density_sums {k : ℕ} (hk : 2 ≤ k)
   exact (not_lt_of_ge hleft) (hgap.trans_le hright |>.trans hstrict)
 
 
-lemma exists_dense_firstFailurePiece {k : ℕ} (hk : 2 ≤ k)
+lemma zx76 {k : ℕ} (hk : 2 ≤ k)
     {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     {X : Type*} [Fintype X] [DecidableEq X]
     (A : Finset X) (C : Fin k → Finset X)
@@ -4617,37 +4618,37 @@ lemma exists_dense_firstFailurePiece {k : ℕ} (hk : 2 ≤ k)
     (hlarge : δ - 3 * Parameters.η k δ ≤
       ((A ∩ (IsInsensitive.intersection C)ᶜ).dens : ℝ)) :
     ∃ i : Fin k,
-      Parameters.γ k δ ≤ ((firstFailurePiece C i).dens : ℝ) ∧
-      (δ + Parameters.γ k δ) * ((firstFailurePiece C i).dens : ℝ) ≤
-        ((A ∩ firstFailurePiece C i).dens : ℝ) := by
+      Parameters.γ k δ ≤ ((zz0 C i).dens : ℝ) ∧
+      (δ + Parameters.γ k δ) * ((zz0 C i).dens : ℝ) ≤
+        ((A ∩ zz0 C i).dens : ℝ) := by
   obtain ⟨hsumPieces, hsumIntersections⟩ :=
-    firstFailurePiece_density_sums A C
-  exact exists_dense_firstFailurePiece_of_density_sums hk hδ₀ hδ₁ A C hweighted
+    zx73 A C
+  exact zx8 hk hδ₀ hδ₁ A C hweighted
     hlarge hsumPieces hsumIntersections
 
 
-lemma firstFailureFamily_facts {k : ℕ} {ι : Type*}
+lemma zx117 {k : ℕ} {ι : Type*}
     [Fintype (ι → Fin (k + 1))] [DecidableEq (ι → Fin (k + 1))]
     (C : Fin k → Finset (ι → Fin (k + 1)))
     (hC : ∀ i, IsInsensitive i.castSucc (Fin.last k) (C i)) (i : Fin k) :
-    (∀ j, IsInsensitive j.castSucc (Fin.last k) (firstFailureFamily C i j)) ∧
-      IsInsensitive.intersection (firstFailureFamily C i) = firstFailurePiece C i ∧
-      univ.biUnion (firstFailurePiece C) = (IsInsensitive.intersection C)ᶜ ∧
+    (∀ j, IsInsensitive j.castSucc (Fin.last k) (zz23 C i j)) ∧
+      IsInsensitive.intersection (zz23 C i) = zz0 C i ∧
+      univ.biUnion (zz0 C) = (IsInsensitive.intersection C)ᶜ ∧
       (Set.univ : Set (Fin k)).PairwiseDisjoint fun j ↦
-        (firstFailurePiece C j : Set (ι → Fin (k + 1))) := by
-  exact ⟨firstFailureFamily_isInsensitive C hC i,
-    firstFailureFamily_intersection C i, firstFailurePiece_biUnion C,
-    firstFailurePiece_pairwiseDisjoint C⟩
+        (zz0 C j : Set (ι → Fin (k + 1))) := by
+  exact ⟨zx57 C hC i,
+    zx68 C i, zx7 C,
+    zz24 C⟩
 
 
-lemma exists_structured_correlation {k : ℕ} (hk : 2 ≤ k)
-    (hDHJ : HasDensityHJ k) (m n : ℕ) (hm : 1 ≤ m)
+lemma zx83 {k : ℕ} (hk : 2 ≤ k)
+    (hDHJ : zz1 k) (m n : ℕ) (hm : 1 ≤ m)
     [Nonempty (Line (Fin k) (Fin m))]
     (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (hm_large : insensitiveIntersectionDimension k δ ≤ m)
-    (hn : manyLinesBound k m δ ≤ n)
+    (hm_large : zz4 k δ ≤ m)
+    (hn : zx15 k m δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ))
-    (hfree : IsLineFree A) :
+    (hfree : zx114 A) :
     ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       ∃ D : Fin k → Finset (Fin m → Fin (k + 1)),
         (∀ i, IsInsensitive i.castSucc (Fin.last k) (D i)) ∧
@@ -4656,7 +4657,7 @@ lemma exists_structured_correlation {k : ℕ} (hk : 2 ≤ k)
           ((pullback V A ∩ IsInsensitive.intersection D).dens : ℝ) := by
   classical
   by_cases hlarge : ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
-      δ + Parameters.η k δ ^ 2 / 2 ≤ (Subspace.relativeDensity V A : ℝ)
+      δ + Parameters.η k δ ^ 2 / 2 ≤ (Subspace.zz2 V A : ℝ)
   · obtain ⟨V, hV⟩ := hlarge
     let : Nonempty (Fin k) := ⟨⟨0, by omega⟩⟩
     let : DecidableEq (Fin m → Fin (k + 1)) := Classical.decEq _
@@ -4675,21 +4676,21 @@ lemma exists_structured_correlation {k : ℕ} (hk : 2 ≤ k)
         sq_nonneg (1 - Parameters.η k δ)]
     · rw [hD]
       norm_num
-      change δ + Parameters.γ k δ ≤ (Subspace.relativeDensity V A : ℝ)
+      change δ + Parameters.γ k δ ≤ (Subspace.zz2 V A : ℝ)
       linarith [Parameters.γ_le_η_sq_div_two k δ]
   · have hsmall : ∀ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
-        (Subspace.relativeDensity V A : ℝ) <
+        (Subspace.zz2 V A : ℝ) <
           δ + Parameters.η k δ ^ 2 / 2 := by
       intro V
       exact lt_of_not_ge fun hV ↦ hlarge ⟨V, hV⟩
     obtain ⟨V, C, hC, hweighted, houtside⟩ :=
-      exists_large_insensitive_intersection hk hDHJ m n hm δ hδ₀ hδ₁ hm_large hn A hA
+      zx38 hk hDHJ m n hm δ hδ₀ hδ₁ hm_large hn A hA
         hfree hsmall
     obtain ⟨i, hidense, hicorrelation⟩ :=
-      exists_dense_firstFailurePiece hk hδ₀ hδ₁ (pullback V A) C hweighted
+      zx76 hk hδ₀ hδ₁ (pullback V A) C hweighted
         houtside
-    obtain ⟨hD, hintersection, _, _⟩ := firstFailureFamily_facts C hC i
-    refine ⟨V, firstFailureFamily C i, hD, ?_, ?_⟩
+    obtain ⟨hD, hintersection, _, _⟩ := zx117 C hC i
+    refine ⟨V, zz23 C i, hD, ?_, ?_⟩
     · rw [hintersection]
       exact hidense
     · rw [hintersection]
@@ -4705,48 +4706,48 @@ open scoped BigOperators
 namespace DensityHalesJewett
 
 
-def IncrementBoundSufficient (k d : ℕ) (δ : ℝ) (n : ℕ) : Prop :=
-  ∀ (_ : 2 ≤ k), HasDensityHJ k → 1 ≤ d → 0 < δ → δ ≤ 1 →
+def zx124 (k d : ℕ) (δ : ℝ) (n : ℕ) : Prop :=
+  ∀ (_ : 2 ≤ k), zz1 k → 1 ≤ d → 0 < δ → δ ≤ 1 →
     ∃ m, 1 ≤ m ∧
-      insensitiveIntersectionDimension k δ ≤ m ∧
-      manyLinesBound k m δ ≤ n ∧
-      IsInsensitive.intersectionTilingBound k k d
+      zz4 k δ ≤ m ∧
+      zx15 k m δ ≤ n ∧
+      IsInsensitive.zz8 k k d
         (Parameters.γ k δ ^ 2 / (4 * (k : ℝ))) ≤ m
 
 
-lemma exists_eventually_incrementBoundSufficient (k d : ℕ) (δ : ℝ) :
-    ∃ N, ∀ n ≥ N, IncrementBoundSufficient k d δ n := by
-  let m := max (max 1 (insensitiveIntersectionDimension k δ))
-    (IsInsensitive.intersectionTilingBound k k d
+lemma zz32 (k d : ℕ) (δ : ℝ) :
+    ∃ N, ∀ n ≥ N, zx124 k d δ n := by
+  let m := max (max 1 (zz4 k δ))
+    (IsInsensitive.zz8 k k d
       (Parameters.γ k δ ^ 2 / (4 * (k : ℝ))))
-  refine ⟨manyLinesBound k m δ, ?_⟩
+  refine ⟨zx15 k m δ, ?_⟩
   intro n hn _ _ _ _ _
   refine ⟨m, ?_, ?_, hn, ?_⟩ <;>
     dsimp only [m] <;> omega
 
 
-noncomputable def incrementBound (k d : ℕ) (δ : ℝ) : ℕ := by
+noncomputable def zz20 (k d : ℕ) (δ : ℝ) : ℕ := by
   classical
-  exact Nat.find (exists_eventually_incrementBoundSufficient k d δ)
+  exact Nat.find (zz32 k d δ)
 
 
-lemma incrementBound_spec {k d : ℕ} (hk : 2 ≤ k) (hDHJ : HasDensityHJ k) (hd : 1 ≤ d)
+lemma incrementBound_spec {k d : ℕ} (hk : 2 ≤ k) (hDHJ : zz1 k) (hd : 1 ≤ d)
     {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
-    {n : ℕ} (hn : incrementBound k d δ ≤ n) :
+    {n : ℕ} (hn : zz20 k d δ ≤ n) :
     ∃ m, 1 ≤ m ∧
-      insensitiveIntersectionDimension k δ ≤ m ∧
-      manyLinesBound k m δ ≤ n ∧
-      IsInsensitive.intersectionTilingBound k k d
+      zz4 k δ ≤ m ∧
+      zx15 k m δ ≤ n ∧
+      IsInsensitive.zz8 k k d
         (Parameters.γ k δ ^ 2 / (4 * (k : ℝ))) ≤ m := by
   classical
-  unfold incrementBound at hn
-  exact Nat.find_spec (exists_eventually_incrementBoundSufficient k d δ) n hn
+  unfold zz20 at hn
+  exact Nat.find_spec (zz32 k d δ) n hn
     hk hDHJ hd hδ₀ hδ₁
 
 
-lemma exists_finite_structured_tiling {k d m : ℕ}
-    (hk : 2 ≤ k) (hDHJ : HasDensityHJ k) (hd : 1 ≤ d) {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (hm_tiling : IsInsensitive.intersectionTilingBound k k d
+lemma zx70 {k d m : ℕ}
+    (hk : 2 ≤ k) (hDHJ : zz1 k) (hd : 1 ≤ d) {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
+    (hm_tiling : IsInsensitive.zz8 k k d
       (Parameters.γ k δ ^ 2 / (4 * (k : ℝ))) ≤ m)
     (D : Fin k → Finset (Fin m → Fin (k + 1)))
     (hD : ∀ i, IsInsensitive i.castSucc (Fin.last k) (D i))
@@ -4777,7 +4778,7 @@ lemma exists_finite_structured_tiling {k d m : ℕ}
     rw [hβ_simplify]
     nlinarith
   obtain ⟨𝒱, h𝒱finite, hcontained, hpairwise, huncovered⟩ :=
-    IsInsensitive.exists_disjoint_subspaces_iInter (k := k) k d m hDHJ (by omega) le_rfl hd
+    IsInsensitive.zx58 (k := k) k d m hDHJ (by omega) le_rfl hd
       β hβ₀ hm_tiling D (by
         simpa only [Fin.castLE_rfl, id_eq] using hD) hDβ
   have h𝒱nonempty : 𝒱.Nonempty := by
@@ -4798,7 +4799,7 @@ lemma exists_finite_structured_tiling {k d m : ℕ}
   · simpa only [h𝒱finite.coe_toFinset, hβ_simplify] using huncovered
 
 
-lemma structured_tiling_density_sum {k d m n : ℕ}
+lemma zx82 {k d m n : ℕ}
     (hk : 2 ≤ k) {δ : ℝ} (hδ₀ : 0 < δ)
     (A : Finset (Fin n → Fin (k + 1)))
     (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
@@ -4893,12 +4894,12 @@ lemma structured_tiling_density_sum {k d m n : ℕ}
   nlinarith
 
 
-lemma Subspace.dens_inter_range_eq_relativeDensity_mul_range
+lemma Subspace.zx13
     {η α ι : Type*} [Fintype (η → α)] [Fintype (ι → α)]
     [DecidableEq (ι → α)]
     (W : Subspace η α ι) (A : Finset (ι → α)) :
     ((A ∩ range W).dens : ℝ) =
-      (relativeDensity W A : ℝ) * ((range W).dens : ℝ) := by
+      (zz2 W A : ℝ) * ((range W).dens : ℝ) := by
   classical
   let B := univ.filter fun x : η → α ↦ W x ∈ A
   have hAB : A ∩ range W = B.image W := by
@@ -4911,7 +4912,7 @@ lemma Subspace.dens_inter_range_eq_relativeDensity_mul_range
     · rintro ⟨x, hx, hxy⟩
       exact ⟨hxy ▸ hx, x, hxy⟩
   rw [hAB]
-  simp only [nnratCast_dens, relativeDensity, range, B]
+  simp only [nnratCast_dens, zz2, range, B]
   rw [card_image_iff.2 (Subspace.injective W).injOn,
     card_image_iff.2 (Subspace.injective W).injOn]
   by_cases h : Fintype.card (η → α) = 0
@@ -4924,7 +4925,7 @@ lemma Subspace.dens_inter_range_eq_relativeDensity_mul_range
     simp only [card_univ]
 
 
-lemma exists_dense_tile_of_density_sum {k d m n : ℕ}
+lemma zx59 {k d m n : ℕ}
     {δ : ℝ} (A : Finset (Fin n → Fin (k + 1)))
     (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
     (𝒱 : Finset (Subspace (Fin d) (Fin (k + 1)) (Fin m)))
@@ -4934,7 +4935,7 @@ lemma exists_dense_tile_of_density_sum {k d m n : ℕ}
       ∑ W ∈ 𝒱, ((pullback V A ∩ Subspace.range W).dens : ℝ)) :
     ∃ W ∈ 𝒱,
       δ + Parameters.γ k δ / 2 ≤
-        (Subspace.relativeDensity W (pullback V A) : ℝ) := by
+        (Subspace.zz2 W (pullback V A) : ℝ) := by
   by_contra! h
   apply (not_lt_of_ge hsum)
   calc
@@ -4943,7 +4944,7 @@ lemma exists_dense_tile_of_density_sum {k d m n : ℕ}
           ((Subspace.range W).dens : ℝ) := by
       apply sum_lt_sum_of_nonempty h𝒱
       intro W hW
-      rw [Subspace.dens_inter_range_eq_relativeDensity_mul_range]
+      rw [Subspace.zx13]
       apply mul_lt_mul_of_pos_right (h W hW)
       exact_mod_cast dens_pos.2
         ⟨W (fun _ ↦ 0), Subspace.mem_range.2 ⟨fun _ ↦ 0, rfl⟩⟩
@@ -4952,20 +4953,20 @@ lemma exists_dense_tile_of_density_sum {k d m n : ℕ}
       rw [mul_sum]
 
 
-lemma Subspace.relativeDensity_compose {α η ζ ι : Type*}
+lemma Subspace.zx54 {α η ζ ι : Type*}
     [Fintype (η → α)] [Fintype (ζ → α)] [DecidableEq (η → α)]
     [DecidableEq (ι → α)]
     (V : Subspace η α ι) (W : Subspace ζ α η)
     (A : Finset (ι → α)) :
-    (relativeDensity (compose V W) A : ℝ) =
-      (relativeDensity W (pullback V A) : ℝ) := by
-  simp only [relativeDensity, pullback, mem_filter, mem_univ, true_and,
+    (zz2 (compose V W) A : ℝ) =
+      (zz2 W (pullback V A) : ℝ) := by
+  simp only [zz2, pullback, mem_filter, mem_univ, true_and,
     compose_apply]
 
 
-lemma exists_density_increment_subspace_of_structured_correlation {k d m n : ℕ}
-    (hk : 2 ≤ k) (hDHJ : HasDensityHJ k) (hd : 1 ≤ d) {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (hm_tiling : IsInsensitive.intersectionTilingBound k k d
+lemma zz35 {k d m n : ℕ}
+    (hk : 2 ≤ k) (hDHJ : zz1 k) (hd : 1 ≤ d) {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
+    (hm_tiling : IsInsensitive.zz8 k k d
       (Parameters.γ k δ ^ 2 / (4 * (k : ℝ))) ≤ m)
     (A : Finset (Fin n → Fin (k + 1)))
     (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
@@ -4976,38 +4977,38 @@ lemma exists_density_increment_subspace_of_structured_correlation {k d m n : ℕ
         ((IsInsensitive.intersection D).dens : ℝ) ≤
       ((pullback V A ∩ IsInsensitive.intersection D).dens : ℝ)) :
     ∃ W : Subspace (Fin d) (Fin (k + 1)) (Fin n),
-      δ + Parameters.γ k δ / 2 ≤ (Subspace.relativeDensity W A : ℝ) := by
+      δ + Parameters.γ k δ / 2 ≤ (Subspace.zz2 W A : ℝ) := by
   obtain ⟨𝒱, h𝒱, hcontained, hpairwise, huncovered⟩ :=
-    exists_finite_structured_tiling hk hDHJ hd hδ₀ hδ₁ hm_tiling D hD hDdense
+    zx70 hk hDHJ hd hδ₀ hδ₁ hm_tiling D hD hDdense
   obtain ⟨W, _, hW⟩ :=
-    exists_dense_tile_of_density_sum A V 𝒱 h𝒱 <|
-      structured_tiling_density_sum hk hδ₀ A V D hDdense hcorrelation 𝒱
+    zx59 A V 𝒱 h𝒱 <|
+      zx82 hk hδ₀ A V D hDdense hcorrelation 𝒱
         hcontained hpairwise huncovered
   refine ⟨Subspace.compose V W, ?_⟩
-  rw [Subspace.relativeDensity_compose]
+  rw [Subspace.zx54]
   exact hW
 
 
-lemma density_increment {k : ℕ} (hk : 2 ≤ k) (hDHJ : HasDensityHJ k)
+lemma density_increment {k : ℕ} (hk : 2 ≤ k) (hDHJ : zz1 k)
     (d : ℕ) (hd : 1 ≤ d) (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
-    (n : ℕ) (hn : incrementBound k d δ ≤ n)
+    (n : ℕ) (hn : zz20 k d δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ)) :
     (∃ l : Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
       ∃ V : Subspace (Fin d) (Fin (k + 1)) (Fin n),
-        δ + Parameters.γ k δ / 2 ≤ (Subspace.relativeDensity V A : ℝ) := by
+        δ + Parameters.γ k δ / 2 ≤ (Subspace.zz2 V A : ℝ) := by
   classical
-  by_cases hfree : IsLineFree A
+  by_cases hfree : zx114 A
   · obtain ⟨m, hm, hm_large, hmn, hm_tiling⟩ :=
       incrementBound_spec hk hDHJ hd hδ₀ hδ₁ hn
     let : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
     let : Nonempty (Line (Fin k) (Fin m)) :=
       ⟨Line.diagonal (Fin k) (Fin m)⟩
     obtain ⟨V, D, hD, hDdense, hcorrelation⟩ :=
-      exists_structured_correlation hk hDHJ m n hm δ hδ₀ hδ₁ hm_large hmn A hA hfree
+      zx83 hk hDHJ m n hm δ hδ₀ hδ₁ hm_large hmn A hA hfree
     exact Or.inr <|
-      exists_density_increment_subspace_of_structured_correlation hk hDHJ hd hδ₀ hδ₁ hm_tiling
+      zz35 hk hDHJ hd hδ₀ hδ₁ hm_tiling
         A V D hD hDdense hcorrelation
-  · rw [IsLineFree] at hfree
+  · rw [zx114] at hfree
     push Not at hfree
     exact Or.inl hfree
 
@@ -5020,20 +5021,20 @@ open Combinatorics
 namespace DensityHalesJewett
 
 
-def binarySupport {ι : Type*} [Fintype ι] (w : ι → Fin 2) : Finset ι :=
+def zz15 {ι : Type*} [Fintype ι] (w : ι → Fin 2) : Finset ι :=
   univ.filter fun i ↦ w i = 1
 
 
-lemma binary_line_iff_ssubset {ι : Type*} [Fintype ι] (x y : ι → Fin 2) :
+lemma zx129 {ι : Type*} [Fintype ι] (x y : ι → Fin 2) :
     (∃ l : Line (Fin 2) ι, l 0 = x ∧ l 1 = y) ↔
-      binarySupport x ⊂ binarySupport y := by
+      zz15 x ⊂ zz15 y := by
   constructor
   · rintro ⟨l, hlx, hly⟩
     refine ssubset_iff_of_subset ?_ |>.2 ?_
     · intro i hix
       rw [← hlx] at hix
       rw [← hly]
-      simp only [binarySupport, mem_filter, mem_univ, true_and] at hix ⊢
+      simp only [zz15, mem_filter, mem_univ, true_and] at hix ⊢
       change (l.idxFun i).getD 0 = 1 at hix
       change (l.idxFun i).getD 1 = 1
       cases hi : l.idxFun i
@@ -5045,12 +5046,12 @@ lemma binary_line_iff_ssubset {ι : Type*} [Fintype ι] (x y : ι → Fin 2) :
     · obtain ⟨i, hi⟩ := l.proper
       refine ⟨i, ?_, ?_⟩
       · rw [← hly]
-        simp only [binarySupport, mem_filter, mem_univ, true_and]
+        simp only [zz15, mem_filter, mem_univ, true_and]
         change (l.idxFun i).getD 1 = 1
         rw [hi]
         simp
       · rw [← hlx]
-        simp only [binarySupport, mem_filter, mem_univ, true_and]
+        simp only [zz15, mem_filter, mem_univ, true_and]
         change ¬ (l.idxFun i).getD 0 = 1
         rw [hi]
         simp
@@ -5058,14 +5059,14 @@ lemma binary_line_iff_ssubset {ι : Type*} [Fintype ι] (x y : ι → Fin 2) :
     intro h
     obtain ⟨i, hiy, hix⟩ := (ssubset_iff_of_subset h.1).1 h
     have hyi : y i = 1 := by
-      simpa [binarySupport] using hiy
+      simpa [zz15] using hiy
     have hxi₀ : x i = 0 := by
       obtain hxi₀ | ⟨j, hxi₀⟩ := (x i).eq_zero_or_eq_succ
       · exact hxi₀
       · rw [Fin.eq_zero j] at hxi₀
         exfalso
         apply hix
-        simp only [binarySupport, mem_filter, mem_univ, true_and]
+        simp only [zz15, mem_filter, mem_univ, true_and]
         exact hxi₀
     let l : Line (Fin 2) ι :=
       ⟨fun j ↦ if x j = 0 ∧ y j = 1 then none else some (x j), ⟨i, by simp [hxi₀, hyi]⟩⟩
@@ -5092,24 +5093,24 @@ lemma binary_line_iff_ssubset {ι : Type*} [Fintype ι] (x y : ι → Fin 2) :
           rw [hxj]
           symm
           change y j = 1
-          suffices j ∈ binarySupport y by
-            simpa only [binarySupport, mem_filter, mem_univ, true_and] using this
+          suffices j ∈ zz15 y by
+            simpa only [zz15, mem_filter, mem_univ, true_and] using this
           apply h.1
-          simp only [binarySupport, mem_filter, mem_univ, true_and]
+          simp only [zz15, mem_filter, mem_univ, true_and]
           exact hxj
 
 
-lemma binarySupport_injective {ι : Type*} [Fintype ι] :
-    Function.Injective (binarySupport : (ι → Fin 2) → Finset ι) := by
+lemma zx130 {ι : Type*} [Fintype ι] :
+    Function.Injective (zz15 : (ι → Fin 2) → Finset ι) := by
   intro x y hxy
   funext i
   apply Fin.ext
   have hi : x i = 1 ↔ y i = 1 := by
-    simpa only [binarySupport, mem_filter, mem_univ, true_and] using Finset.ext_iff.1 hxy i
+    simpa only [zz15, mem_filter, mem_univ, true_and] using Finset.ext_iff.1 hxy i
   grind
 
 
-lemma centralBinom_ratio_sq_mul_le (m : ℕ) :
+lemma zx92 (m : ℕ) :
     ((Nat.centralBinom m : ℝ) / 4 ^ m) ^ 2 * (3 * m + 1) ≤ 1 := by
   induction m with
   | zero => norm_num [Nat.centralBinom]
@@ -5133,26 +5134,26 @@ lemma centralBinom_ratio_sq_mul_le (m : ℕ) :
       nlinarith
 
 
-lemma centralBinom_ratio_le_inv_sqrt (m : ℕ) :
+lemma zx78 (m : ℕ) :
     (Nat.centralBinom m : ℝ) / 4 ^ m ≤ (√(3 * m + 1))⁻¹ := by
   rw [inv_eq_one_div, le_div_iff₀ (Real.sqrt_pos.2 (by positivity))]
   rw [← sq_le_sq₀ (by positivity) (by positivity), mul_pow, Real.sq_sqrt (by positivity)]
-  simpa only [one_pow] using centralBinom_ratio_sq_mul_le m
+  simpa only [one_pow] using zx92 m
 
 
-lemma two_pow_two_mul (m : ℕ) : (2 : ℝ) ^ (2 * m) = 4 ^ m := by
+lemma zx148 (m : ℕ) : (2 : ℝ) ^ (2 * m) = 4 ^ m := by
   rw [pow_mul]
   norm_num
 
 
-lemma middleBinomial_ratio_le_central (n : ℕ) :
+lemma zx65 (n : ℕ) :
     (n.choose (n / 2) : ℝ) / 2 ^ n ≤
       (Nat.centralBinom (n / 2) : ℝ) / 4 ^ (n / 2) := by
   obtain ⟨m, hm | hm⟩ := Nat.even_or_odd' n
   · subst n
     have hdiv : 2 * m / 2 = m := by grind
     rw [hdiv, Nat.centralBinom]
-    rw [two_pow_two_mul]
+    rw [zx148]
   · subst n
     have hdiv : (2 * m + 1) / 2 = m := by grind
     rw [hdiv, Nat.centralBinom]
@@ -5165,7 +5166,7 @@ lemma middleBinomial_ratio_le_central (n : ℕ) :
         simpa only [Nat.add_sub_cancel, two_mul] using
           add_le_add (Nat.choose_le_centralBinom m (m + 1))
             (Nat.choose_le_centralBinom (m + 1) (m + 1))
-      rw [pow_succ, two_pow_two_mul]
+      rw [pow_succ, zx148]
       rw [mul_comm (4 ^ (m + 1) : ℝ) 2]
       apply le_trans (b := (2 * Nat.centralBinom (m + 1) : ℝ) /
         (2 * 4 ^ (m + 1)))
@@ -5176,7 +5177,7 @@ lemma middleBinomial_ratio_le_central (n : ℕ) :
         rfl
 
 
-lemma exists_middleBinomial_lt (δ : ℝ) (hδ : 0 < δ) :
+lemma zx119 (δ : ℝ) (hδ : 0 < δ) :
     ∃ N, ∀ n, N ≤ n → (n.choose (n / 2) : ℝ) < δ * 2 ^ n := by
   have ht : Filter.Tendsto (fun m : ℕ ↦ (√(3 * (m : ℝ) + 1))⁻¹)
       Filter.atTop (nhds 0) := by
@@ -5191,18 +5192,18 @@ lemma exists_middleBinomial_lt (δ : ℝ) (hδ : 0 < δ) :
   intro n hn
   have hMn : M ≤ n / 2 := (Nat.le_div_iff_mul_le (by norm_num)).2 (by grind)
   apply (div_lt_iff₀ (by positivity : (0 : ℝ) < 2 ^ n)).1
-  apply (middleBinomial_ratio_le_central n).trans_lt
-  apply (centralBinom_ratio_le_inv_sqrt (n / 2)).trans_lt
+  apply (zx65 n).trans_lt
+  apply (zx78 (n / 2)).trans_lt
   exact hM (n / 2) hMn
 
 
-lemma dhj_two : HasDensityHJ 2 := by
+lemma dhj_two : zz1 2 := by
   intro δ hδ
-  obtain ⟨N, hN⟩ := exists_middleBinomial_lt δ hδ
+  obtain ⟨N, hN⟩ := zx119 δ hδ
   refine ⟨N, ?_⟩
   intro n hn A hA
   by_contra hline
-  let B := A.image binarySupport
+  let B := A.image zz15
   have hB : IsAntichain (· ⊆ ·) (B : Set (Finset (Fin n))) := by
     intro s hs t ht hst hsub
     change s ∈ B at hs
@@ -5210,7 +5211,7 @@ lemma dhj_two : HasDensityHJ 2 := by
     obtain ⟨x, hx, rfl⟩ := mem_image.1 hs
     obtain ⟨y, hy, rfl⟩ := mem_image.1 ht
     apply hline
-    obtain ⟨l, hlx, hly⟩ := (binary_line_iff_ssubset x y).2 <|
+    obtain ⟨l, hlx, hly⟩ := (zx129 x y).2 <|
       Finset.ssubset_iff_subset_ne.2 ⟨hsub, hst⟩
     refine ⟨l, ?_⟩
     intro a
@@ -5222,12 +5223,12 @@ lemma dhj_two : HasDensityHJ 2 := by
       rw [hly]
       exact hy
   have hcard : #A ≤ n.choose (n / 2) := by
-    rw [← card_image_of_injective A binarySupport_injective]
+    rw [← card_image_of_injective A zx130]
     simpa only [B, Fintype.card_fin] using hB.sperner
   exact (not_lt_of_ge (hA.trans <| by exact_mod_cast hcard)) (hN n hn)
 
 
-lemma exists_density_increment_steps {k : ℕ} (hk : 2 ≤ k) {δ : ℝ} (hδ : 0 < δ) :
+lemma zx75 {k : ℕ} (hk : 2 ≤ k) {δ : ℝ} (hδ : 0 < δ) :
     ∃ R : ℕ, 1 < δ + (R : ℝ) * (Parameters.γ k δ / 2) := by
   refine ⟨⌈2 / (Parameters.γ k δ)⌉₊ + 1, ?_⟩
   refine lt_trans (?_) (lt_add_of_pos_left _ hδ)
@@ -5239,18 +5240,18 @@ lemma exists_density_increment_steps {k : ℕ} (hk : 2 ≤ k) {δ : ℝ} (hδ : 
   apply lt_of_le_of_lt (Nat.ceil_le.1 le_rfl) (by grind)
 
 
-lemma exists_density_increment_schedule (k R : ℕ) (δ : ℝ) :
+lemma zx50 (k R : ℕ) (δ : ℝ) :
     ∃ d : ℕ → ℕ,
       d R = 1 ∧
       (∀ j, j ≤ R → 1 ≤ d j) ∧
       ∀ j, j < R →
-        incrementBound k (d (j + 1)) (δ + (j : ℝ) * (Parameters.γ k δ / 2)) ≤ d j := by
+        zz20 k (d (j + 1)) (δ + (j : ℝ) * (Parameters.γ k δ / 2)) ≤ d j := by
   let γ := Parameters.γ k δ
   let d_aux : ℕ → ℕ :=
-    Nat.rec 1 (fun t d_t => max 1 (incrementBound k d_t (δ + ((R - (t + 1) : ℕ) : ℝ) * (γ / 2))))
+    Nat.rec 1 (fun t d_t => max 1 (zz20 k d_t (δ + ((R - (t + 1) : ℕ) : ℝ) * (γ / 2))))
   let d : ℕ → ℕ := fun j => d_aux (R - j)
   have h_aux_succ (t : ℕ) : d_aux (t + 1) =
-      max 1 (incrementBound k (d_aux t) (δ + ((R - (t + 1) : ℕ) : ℝ) * (γ / 2))) := rfl
+      max 1 (zz20 k (d_aux t) (δ + ((R - (t + 1) : ℕ) : ℝ) * (γ / 2))) := rfl
   have h_aux_one (t : ℕ) : 1 ≤ d_aux t := by
     induction t with
     | zero => simp [d_aux]
@@ -5262,7 +5263,7 @@ lemma exists_density_increment_schedule (k R : ℕ) (δ : ℝ) :
     dsimp [d]
     exact h_aux_one (R - j)
   have h_d_step (j : ℕ) (hj : j < R) :
-      incrementBound k (d (j + 1)) (δ + (j : ℝ) * (γ / 2)) ≤ d j := by
+      zz20 k (d (j + 1)) (δ + (j : ℝ) * (γ / 2)) ≤ d j := by
     have h_sub : R - j = (R - (j + 1)) + 1 := by omega
     have h_index : (R - ((R - (j + 1) : ℕ) + 1) : ℕ) = j := by omega
     dsimp [d]
@@ -5272,39 +5273,39 @@ lemma exists_density_increment_schedule (k R : ℕ) (δ : ℝ) :
   exact ⟨d, h_d_R, h_d_one, h_d_step⟩
 
 
-def prefixCoordinateEquiv {m n : ℕ} (hmn : m ≤ n) : Fin m ⊕ Fin (n - m) ≃ Fin n :=
+def zz9 {m n : ℕ} (hmn : m ≤ n) : Fin m ⊕ Fin (n - m) ≃ Fin n :=
   finSumFinEquiv.trans (finCongr (Nat.add_sub_of_le hmn))
 
 
-def prefixCoordinateWord {α : Type*} {m n : ℕ} (hmn : m ≤ n)
+def zz27 {α : Type*} {m n : ℕ} (hmn : m ≤ n)
     (x : Fin m → α) (y : Fin (n - m) → α) : Fin n → α :=
-  Sum.elim x y ∘ (prefixCoordinateEquiv hmn).symm
+  Sum.elim x y ∘ (zz9 hmn).symm
 
 
-def prefixCoordinateSubspace {α : Type*} {m n : ℕ} (hmn : m ≤ n)
+def zx43 {α : Type*} {m n : ℕ} (hmn : m ≤ n)
     (y : Fin (n - m) → α) : Subspace (Fin m) α (Fin n) where
-  idxFun i := ((prefixCoordinateEquiv hmn).symm i).elim Sum.inr (Sum.inl ∘ y)
+  idxFun i := ((zz9 hmn).symm i).elim Sum.inr (Sum.inl ∘ y)
   proper e := by
-    refine ⟨prefixCoordinateEquiv hmn (Sum.inl e), ?_⟩
+    refine ⟨zz9 hmn (Sum.inl e), ?_⟩
     simp only [Equiv.symm_apply_apply, Sum.elim_inl]
 
 @[simp]
-lemma prefixCoordinateSubspace_apply {α : Type*} {m n : ℕ} (hmn : m ≤ n)
+lemma zx71 {α : Type*} {m n : ℕ} (hmn : m ≤ n)
     (y : Fin (n - m) → α) (x : Fin m → α) :
-    prefixCoordinateSubspace hmn y x = prefixCoordinateWord hmn x y := by
+    zx43 hmn y x = zz27 hmn x y := by
   funext i
-  change (((prefixCoordinateEquiv hmn).symm i).elim Sum.inr (Sum.inl ∘ y)).elim id x =
-    Sum.elim x y ((prefixCoordinateEquiv hmn).symm i)
-  cases (prefixCoordinateEquiv hmn).symm i <;> rfl
+  change (((zz9 hmn).symm i).elim Sum.inr (Sum.inl ∘ y)).elim id x =
+    Sum.elim x y ((zz9 hmn).symm i)
+  cases (zz9 hmn).symm i <;> rfl
 
 
-lemma exists_dense_prefixCoordinateWord {k m n : ℕ} (hmn : m ≤ n)
+lemma zx51 {k m n : ℕ} (hmn : m ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) :
     ∃ y : Fin (n - m) → Fin (k + 1),
       (A.dens : ℝ) ≤
         ((univ.filter fun x : Fin m → Fin (k + 1) ↦
-          prefixCoordinateWord hmn x y ∈ A).dens : ℝ) := by
-  let eCoord := (Equiv.sumComm (Fin (n - m)) (Fin m)).trans (prefixCoordinateEquiv hmn)
+          zz27 hmn x y ∈ A).dens : ℝ) := by
+  let eCoord := (Equiv.sumComm (Fin (n - m)) (Fin m)).trans (zz9 hmn)
   let eWord := eCoord.arrowCongr (Equiv.refl (Fin (k + 1)))
   let A' := A.map eWord.symm.toEmbedding
   have hA' : (A'.dens : ℝ) = (A.dens : ℝ) := by
@@ -5312,21 +5313,21 @@ lemma exists_dense_prefixCoordinateWord {k m n : ℕ} (hmn : m ≤ n)
   have havg :
       (A.dens : ℝ) ≤ expect univ (fun y : Fin (n - m) → Fin (k + 1) ↦
         ((fiber A' y).dens : ℝ)) := by
-    rw [average_density_fiber, hA']
+    rw [zz10, hA']
   obtain ⟨y, _, hy⟩ := exists_le_of_le_expect univ_nonempty havg
   refine ⟨y, ?_⟩
   have hword (x : Fin m → Fin (k + 1)) :
-      eWord (Sum.elim y x) = prefixCoordinateWord hmn x y := by
+      eWord (Sum.elim y x) = zz27 hmn x y := by
     funext i
-    cases h : (prefixCoordinateEquiv hmn).symm i with
+    cases h : (zz9 hmn).symm i with
     | inl j =>
-        simp [eWord, eCoord, prefixCoordinateWord, Equiv.arrowCongr,
+        simp [eWord, eCoord, zz27, Equiv.arrowCongr,
           Sum.elim, h, Function.comp_apply]
     | inr j =>
-        simp [eWord, eCoord, prefixCoordinateWord, Equiv.arrowCongr,
+        simp [eWord, eCoord, zz27, Equiv.arrowCongr,
           Sum.elim, h, Function.comp_apply]
   have hfiber : fiber A' y = univ.filter fun x : Fin m → Fin (k + 1) ↦
-      prefixCoordinateWord hmn x y ∈ A := by
+      zz27 hmn x y ∈ A := by
     ext x
     simp only [mem_fiber, mem_filter, mem_univ, true_and, A',
       mem_map_equiv]
@@ -5336,29 +5337,29 @@ lemma exists_dense_prefixCoordinateWord {k m n : ℕ} (hmn : m ≤ n)
   exact hy
 
 
-lemma exists_density_preserving_subspace_of_le {k m n : ℕ} (hmn : m ≤ n)
+lemma zx25 {k m n : ℕ} (hmn : m ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) :
     ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
-      (A.dens : ℝ) ≤ (Subspace.relativeDensity V A : ℝ) := by
-  obtain ⟨y, hy⟩ := exists_dense_prefixCoordinateWord hmn A
-  refine ⟨prefixCoordinateSubspace hmn y, ?_⟩
-  simpa only [Subspace.relativeDensity, prefixCoordinateSubspace_apply] using hy
+      (A.dens : ℝ) ≤ (Subspace.zz2 V A : ℝ) := by
+  obtain ⟨y, hy⟩ := zx51 hmn A
+  refine ⟨zx43 hmn y, ?_⟩
+  simpa only [Subspace.zz2, zx71] using hy
 
 
-lemma density_increment_chain_step {k R n j : ℕ} (hk : 2 ≤ k)
-    (hDHJ : HasDensityHJ k) {δ : ℝ} (hδ : 0 < δ)
+lemma zx91 {k R n j : ℕ} (hk : 2 ≤ k)
+    (hDHJ : zz1 k) {δ : ℝ} (hδ : 0 < δ)
     (d : ℕ → ℕ) (hd : ∀ t, t ≤ R → 1 ≤ d t)
     (hstep : ∀ t, t < R →
-      incrementBound k (d (t + 1))
+      zz20 k (d (t + 1))
         (δ + (t : ℝ) * (Parameters.γ k δ / 2)) ≤ d t)
     (hj : j < R) (A : Finset (Fin n → Fin (k + 1)))
     (V : Subspace (Fin (d j)) (Fin (k + 1)) (Fin n))
     (hV : δ + (j : ℝ) * (Parameters.γ k δ / 2) ≤
-      (Subspace.relativeDensity V A : ℝ)) :
+      (Subspace.zz2 V A : ℝ)) :
     (∃ l : Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
       ∃ W : Subspace (Fin (d (j + 1))) (Fin (k + 1)) (Fin n),
         δ + ((j + 1 : ℕ) : ℝ) * (Parameters.γ k δ / 2) ≤
-          (Subspace.relativeDensity W A : ℝ) := by
+          (Subspace.zz2 W A : ℝ) := by
   let : Nontrivial (Fin (k + 1)) :=
     Fintype.one_lt_card_iff_nontrivial.1 (by
       simp only [Fintype.card_fin]
@@ -5374,16 +5375,16 @@ lemma density_increment_chain_step {k R n j : ℕ} (hk : 2 ≤ k)
   have hinc := density_increment hk hDHJ (d (j + 1))
     (hd (j + 1) (Nat.succ_le_of_lt hj)) ρ hρ₀ hρ₁ (d j) (hstep j hj)
       (pullback V A) (by
-        simpa only [ρ, Subspace.relativeDensity, pullback] using hV)
+        simpa only [ρ, Subspace.zz2, pullback] using hV)
   obtain ⟨l, hl⟩ | ⟨U, hU⟩ := hinc
   · left
     use Subspace.mapLine V l
     intro a
-    simpa only [Subspace.mapLine_apply, pullback, mem_filter, mem_univ,
+    simpa only [Subspace.zx135, pullback, mem_filter, mem_univ,
       true_and] using hl a
   · right
     use Subspace.compose V U
-    rw [Subspace.relativeDensity_compose]
+    rw [Subspace.zx54]
     dsimp only [ρ] at hU
     have hδρ : δ ≤ δ + (j : ℝ) * (Parameters.γ k δ / 2) := by
       nlinarith [hγ.1, (Nat.cast_nonneg j : (0 : ℝ) ≤ (j : ℝ))]
@@ -5391,24 +5392,24 @@ lemma density_increment_chain_step {k R n j : ℕ} (hk : 2 ≤ k)
     linarith [hγ.2 _ hδρ]
 
 
-lemma line_or_density_increment_chain {k R n : ℕ} (hk : 2 ≤ k)
-    (hDHJ : HasDensityHJ k) {δ : ℝ} (hδ : 0 < δ)
+lemma zx67 {k R n : ℕ} (hk : 2 ≤ k)
+    (hDHJ : zz1 k) {δ : ℝ} (hδ : 0 < δ)
     (d : ℕ → ℕ) (hd : ∀ j, j ≤ R → 1 ≤ d j)
     (hstep : ∀ j, j < R →
-      incrementBound k (d (j + 1))
+      zz20 k (d (j + 1))
         (δ + (j : ℝ) * (Parameters.γ k δ / 2)) ≤ d j)
     (A : Finset (Fin n → Fin (k + 1)))
     (V₀ : Subspace (Fin (d 0)) (Fin (k + 1)) (Fin n))
-    (hV₀ : δ ≤ (Subspace.relativeDensity V₀ A : ℝ)) :
+    (hV₀ : δ ≤ (Subspace.zz2 V₀ A : ℝ)) :
     (∃ l : Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
       ∃ V : Subspace (Fin (d R)) (Fin (k + 1)) (Fin n),
         δ + (R : ℝ) * (Parameters.γ k δ / 2) ≤
-          (Subspace.relativeDensity V A : ℝ) := by
+          (Subspace.zz2 V A : ℝ) := by
   suffices ∀ j, j ≤ R →
       (∃ l : Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
         ∃ V : Subspace (Fin (d j)) (Fin (k + 1)) (Fin n),
           δ + (j : ℝ) * (Parameters.γ k δ / 2) ≤
-            (Subspace.relativeDensity V A : ℝ) by
+            (Subspace.zz2 V A : ℝ) by
     exact this R le_rfl
   intro j hj
   induction j with
@@ -5418,39 +5419,39 @@ lemma line_or_density_increment_chain {k R n : ℕ} (hk : 2 ≤ k)
   | succ j ih =>
       obtain hline | ⟨V, hV⟩ := ih (Nat.le_of_succ_le hj)
       · exact Or.inl hline
-      · exact density_increment_chain_step hk hDHJ hδ d hd hstep
+      · exact zx91 hk hDHJ hδ d hd hstep
           (Nat.lt_of_succ_le hj) A V hV
 
 
-lemma line_or_iterated_density_le_one {k R n : ℕ} (hk : 2 ≤ k) (hDHJ : HasDensityHJ k)
+lemma zx66 {k R n : ℕ} (hk : 2 ≤ k) (hDHJ : zz1 k)
     {δ : ℝ} (hδ : 0 < δ) (d : ℕ → ℕ)
     (hd : ∀ j, j ≤ R → 1 ≤ d j)
     (hstep : ∀ j, j < R →
-      incrementBound k (d (j + 1)) (δ + (j : ℝ) * (Parameters.γ k δ / 2)) ≤ d j)
+      zz20 k (d (j + 1)) (δ + (j : ℝ) * (Parameters.γ k δ / 2)) ≤ d j)
     (hn : d 0 ≤ n) (A : Finset (Fin n → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ)) :
     (∃ l : Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
       δ + (R : ℝ) * (Parameters.γ k δ / 2) ≤ 1 := by
   obtain ⟨V₀, hV₀⟩ :=
-    exists_density_preserving_subspace_of_le hn A
+    zx25 hn A
   obtain hline | ⟨V, hV⟩ :=
-    line_or_density_increment_chain hk hDHJ hδ d hd hstep A V₀ (hA.trans hV₀)
+    zx67 hk hDHJ hδ d hd hstep A V₀ (hA.trans hV₀)
   · exact Or.inl hline
   · apply Or.inr
     apply hV.trans
     exact_mod_cast dens_le_one (s := pullback V A)
 
 
-lemma density_hales_jewett_fin (k : ℕ) (hk : 2 ≤ k) : HasDensityHJ k := by
+lemma zx121 (k : ℕ) (hk : 2 ≤ k) : zz1 k := by
   induction k, hk using Nat.le_induction with
   | base => exact dhj_two
   | succ k hk hDHJ =>
       intro δ hδ
-      obtain ⟨R, hR⟩ := exists_density_increment_steps hk hδ
-      obtain ⟨d, _, hd, hstep⟩ := exists_density_increment_schedule k R δ
+      obtain ⟨R, hR⟩ := zx75 hk hδ
+      obtain ⟨d, _, hd, hstep⟩ := zx50 k R δ
       refine ⟨d 0, ?_⟩
       intro n hn A hA
-      refine (line_or_iterated_density_le_one hk hDHJ hδ d hd hstep hn A ?_).resolve_right ?_
-      · exact Subspace.density_le_of_card_le (Nat.zero_lt_succ k) δ A hA
+      refine (zx66 hk hDHJ hδ d hd hstep hn A ?_).resolve_right ?_
+      · exact Subspace.zx32 (Nat.zero_lt_succ k) δ A hA
       · exact not_le_of_gt hR
 
 end DensityHalesJewett
@@ -5459,10 +5460,10 @@ namespace Line
 
 
 noncomputable def densityTheoremBound (k : ℕ) (δ : ℝ) : ℕ :=
-  if 2 ≤ k then DensityHalesJewett.Subspace.densityOneBound k δ else 1
+  if 2 ≤ k then DensityHalesJewett.Subspace.zz11 k δ else 1
 
 
-lemma exists_of_density_card_le_one (α : Type*) [Fintype α]
+lemma zx84 (α : Type*) [Fintype α]
     (hα : Fintype.card α ≤ 1) (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : 1 ≤ n) (A : Finset (Fin n → α))
     (hAδ : δ * (Fintype.card α : ℝ) ^ n ≤ #A) :
@@ -5481,9 +5482,9 @@ lemma exists_of_density_card_le_one (α : Type*) [Fintype α]
   simpa only [Subsingleton.elim (Line.diagonal α (Fin n) x) w] using hw
 
 
-lemma exists_of_density_card_ge_two (α : Type*) [Fintype α]
+lemma zx85 (α : Type*) [Fintype α]
     (hα : 2 ≤ Fintype.card α) (δ : ℝ) (hδ : 0 < δ)
-    (n : ℕ) (hn : DensityHalesJewett.Subspace.densityOneBound (Fintype.card α) δ ≤ n)
+    (n : ℕ) (hn : DensityHalesJewett.Subspace.zz11 (Fintype.card α) δ ≤ n)
     (A : Finset (Fin n → α)) (hAδ : δ * (Fintype.card α : ℝ) ^ n ≤ #A) :
     ∃ l : Line α (Fin n), ∀ x : α, l x ∈ A := by
   classical
@@ -5493,8 +5494,8 @@ lemma exists_of_density_card_ge_two (α : Type*) [Fintype α]
   let B := A.map wordEquiv.toEmbedding
   have hB : δ * (Fintype.card α : ℝ) ^ n ≤ #B := by
     simpa only [B, card_map] using hAδ
-  obtain ⟨l, hl⟩ := DensityHalesJewett.Subspace.densityOneBound_spec
-    (DensityHalesJewett.density_hales_jewett_fin (Fintype.card α) hα)
+  obtain ⟨l, hl⟩ := DensityHalesJewett.Subspace.zx17
+    (DensityHalesJewett.zx121 (Fintype.card α) hα)
     δ hδ n hn B hB
   refine ⟨l.map e.symm, ?_⟩
   intro x
@@ -5504,21 +5505,21 @@ lemma exists_of_density_card_ge_two (α : Type*) [Fintype α]
   rw [← e.symm_apply_apply x, Line.map_apply]
   exact hl
 
-lemma densityTheoremBound_spec (α : Type*) [Fintype α] (δ : ℝ) (hδ : 0 < δ)
+lemma zx122 (α : Type*) [Fintype α] (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : densityTheoremBound (Fintype.card α) δ ≤ n)
     (A : Finset (Fin n → α)) (hAδ : δ * (Fintype.card α : ℝ) ^ n ≤ #A) :
     ∃ l : Line α (Fin n), ∀ x : α, l x ∈ A := by
   by_cases hα : 2 ≤ Fintype.card α
-  · refine exists_of_density_card_ge_two α hα δ hδ n ?_ A hAδ
+  · refine zx85 α hα δ hδ n ?_ A hAδ
     simpa only [densityTheoremBound, if_pos hα] using hn
-  · refine exists_of_density_card_le_one α (by grind) δ hδ n ?_ A hAδ
+  · refine zx84 α (by grind) δ hδ n ?_ A hAδ
     simpa only [densityTheoremBound, if_neg hα] using hn
 
 theorem exists_of_density (α : Type*) [Fintype α] (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : densityTheoremBound (Fintype.card α) δ ≤ n)
     (A : Finset (Fin n → α)) (hAδ : δ * (Fintype.card α : ℝ) ^ n ≤ #A) :
     ∃ l : Line α (Fin n), ∀ x : α, l x ∈ A := by
-  exact densityTheoremBound_spec α δ hδ n hn A hAδ
+  exact zx122 α δ hδ n hn A hAδ
 
 end Line
 end
@@ -5557,7 +5558,7 @@ namespace DensityHalesJewett
 namespace Line
 
 
-lemma baseEncode_isArithmeticProgression {k m : ℕ} (hk : 1 ≤ k)
+lemma zx45 {k m : ℕ} (hk : 1 ≤ k)
     (l : Line (Fin k) (Fin m)) :
     ∃ P : ArithmeticProgression ℕ k,
       ∀ a, P.term a = (finFunctionFinEquiv (l a) : ℕ) := by
@@ -5589,7 +5590,7 @@ lemma baseEncode_isArithmeticProgression {k m : ℕ} (hk : 1 ≤ k)
 end Line
 
 
-lemma exists_dense_digitBlock {K : ℕ} (hK : 1 ≤ K) {δ : ℝ} (hδ : 0 < δ)
+lemma zx127 {K : ℕ} (hK : 1 ≤ K) {δ : ℝ} (hδ : 0 < δ)
     {N : ℕ} (hN : 2 * K / δ ≤ N) (A : Finset ℕ) (hAN : A ⊆ range N)
     (hA : δ * N ≤ #A) :
     ∃ q : ℕ, (q + 1) * K ≤ N ∧
@@ -5671,7 +5672,7 @@ namespace ArithmeticProgression
 noncomputable def densityTheoremBound (k : ℕ) (δ : ℝ) : ℕ :=
   ⌈2 * (k ^ Line.densityTheoremBound k (δ / 2) : ℕ) / δ⌉₊
 
-theorem exists_of_density_nat (k : ℕ) (hk : 3 ≤ k) (δ : ℝ) (hδ : 0 < δ)
+theorem zx146 (k : ℕ) (hk : 3 ≤ k) (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : densityTheoremBound k δ ≤ n) (A : Finset ℕ)
     (hAn : A ⊆ range n) (hAδ : δ * n ≤ #A) :
     ∃ P : ArithmeticProgression ℕ k, P.IsSubset (A : Set ℕ) := by
@@ -5681,7 +5682,7 @@ theorem exists_of_density_nat (k : ℕ) (hk : 3 ≤ k) (δ : ℝ) (hδ : 0 < δ)
   let K := k ^ m
   obtain ⟨q, _, hqA⟩ : ∃ q : ℕ, (q + 1) * K ≤ n ∧
       δ / 2 * K ≤ #(A ∩ Ico (q * K) ((q + 1) * K)) := by
-    refine DensityHalesJewett.exists_dense_digitBlock (one_le_pow₀ hk_one) hδ ?_ A hAn hAδ
+    refine DensityHalesJewett.zx127 (one_le_pow₀ hk_one) hδ ?_ A hAn hAδ
     · apply Nat.le_of_ceil_le
       simpa only [densityTheoremBound, m, K] using hn
   let encode (x : Fin m → Fin k) := q * K + (finFunctionFinEquiv x : ℕ)
@@ -5720,7 +5721,7 @@ theorem exists_of_density_nat (k : ℕ) (hk : 3 ≤ k) (δ : ℝ) (hδ : 0 < δ)
     · simp [m]
     · rw [Fintype.card_fin, hBcard]
       simpa only [K, Nat.cast_pow] using hqA
-  obtain ⟨P, hP⟩ := DensityHalesJewett.Line.baseEncode_isArithmeticProgression hk_one l
+  obtain ⟨P, hP⟩ := DensityHalesJewett.Line.zx45 hk_one l
   refine ⟨
     { start := q * K + P.start
       diff := P.diff
@@ -5758,7 +5759,7 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R4.H3
       push_cast
       have h1 : (1:ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
       nlinarith only [hd,mul_le_mul_of_nonneg_left h1 hδ.le]
-    obtain ⟨P,hP⟩ := ArithmeticProgression.exists_of_density_nat k (by omega)
+    obtain ⟨P,hP⟩ := ArithmeticProgression.zx146 k (by omega)
       δ hδ (N+1) (hlarge.trans (Nat.le_succ _)) S
       (fun x hx => Finset.mem_range.2 (Nat.lt_succ_of_le (Finset.mem_Icc.1 (hsub hx)).2)) hsize
     exact hfree ⟨P.start,P.diff,Nat.pos_of_ne_zero P.diff_ne_zero,fun i hi => hP ⟨i,hi⟩⟩
