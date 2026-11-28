@@ -22,18 +22,12 @@ def blockGraph (n : ℕ) : SimpleGraph ((Fin 4 × Fin n) ⊕ (Fin 4 × Fin n)) w
     | .inl u, .inr v => blockAdj u v
     | .inr v, .inl u => blockAdj u v
     | _, _ => False
-  symm := by
-    constructor
-    intro u v h
-    cases u <;> cases v <;> exact h
-  loopless := by
-    constructor
-    intro u
-    cases u <;> exact id
+  symm := ⟨fun u v h => by cases u <;> cases v <;> exact h⟩
+  loopless := ⟨fun u => by cases u <;> exact id⟩
 
 lemma card_ge_index {n : ℕ} (i : Fin n) :
     (univ.filter fun j : Fin n ↦ i ≤ j).card = n - (i : ℕ) := by
-  simpa only [filter_le_eq_Ici] using Fin.card_Ici i
+  rw [filter_le_eq_Ici, Fin.card_Ici]
 
 def leftBase (b : Fin 4) : ℕ :=
   if b < 2 then 1 else 3
@@ -65,29 +59,17 @@ lemma blockGraph_degree_right {n : ℕ} [DecidableRel (blockGraph n).Adj]
   fin_cases b <;>
     simp [Fin.sum_univ_four, blockGraph, blockAdj, rightBase, h, card_ge_index, Fin.val_rev] <;> omega
 
-lemma blockGraph_bipartite (n : ℕ) : (blockGraph n).IsBipartite := by
-  refine isBipartite_iff_exists_isBipartiteWith.mpr
-    ⟨Set.range Sum.inl, Set.range Sum.inr, ?_, ?_⟩
-  · rw [Set.disjoint_left]
-    rintro _ ⟨x, rfl⟩ ⟨y, h⟩
-    cases h
-  · intro x y h
-    cases x <;> cases y <;> simp_all [blockGraph]
+lemma blockGraph_bipartite (n : ℕ) : (blockGraph n).IsBipartite :=
+  ⟨Coloring.mk (Sum.elim (fun _ => 0) fun _ => 1) (by
+    rintro (a|a) (b|b) h <;> simp [blockGraph] at h ⊢)⟩
 
 lemma sum_degree_interval (n base d : ℕ) :
     (∑ i : Fin n, if base + (i : ℕ) + 1 = d then 1 else 0) =
       if base < d ∧ d ≤ base + n then 1 else 0 := by
-  rw [Fintype.sum_ite_eq_ite_exists _ (by
-    intro i j hi hj
-    exact Fin.ext (by omega))]
-  have range : (∃ i : Fin n, base + (i : ℕ) + 1 = d) ↔ base < d ∧ d ≤ base + n := by
-    constructor
-    · rintro ⟨i, hi⟩
-      have := i.isLt
-      omega
-    · intro h
-      exact ⟨⟨d - base - 1, by omega⟩, by dsimp; omega⟩
-  simp only [range]
+  rw [Fintype.sum_ite_eq_ite_exists _ (fun i j hi hj => Fin.ext (by omega))]
+  congr 1
+  exact propext ⟨fun ⟨i, hi⟩ => by have := i.isLt; omega,
+    fun h => ⟨⟨d - base - 1, by omega⟩, by dsimp; omega⟩⟩
 
 lemma blockGraph_count {n : ℕ} [DecidableRel (blockGraph n).Adj] (d : ℕ) :
     countDegreeK (blockGraph n) d =
@@ -135,9 +117,7 @@ theorem OMA.solution : type_of% @SimpleGraph.lemma3 := by
 
   have hCount (d : ℕ) : countDegreeK G d = countDegreeK (OMA.blockGraph n) d := by
     simp only [countDegreeK, Finset.card_filter]
-    apply Fintype.sum_equiv e
-    intro v
-    simp [hDegree]
+    exact Fintype.sum_equiv e _ _ (by intro v; simp [hDegree])
   refine ⟨G, hDec, ?_, ?_, ?_⟩
   · exact (OMA.blockGraph_bipartite n).of_hom ⟨e, fun h ↦ h⟩
   · let : Nonempty (Fin (8 * n)) := ⟨⟨0, by omega⟩⟩
@@ -152,9 +132,5 @@ theorem OMA.solution : type_of% @SimpleGraph.lemma3 := by
         simp only [OMA.blockGraph_degree_left, OMA.blockGraph_degree_right,
           OMA.leftBase, OMA.rightBase] <;>
         split_ifs <;> omega
-  · refine OMA.multiplicity_eq_three G (d := n + 1) ?_ ?_
-    · rw [hCount, OMA.blockGraph_count]
-      split_ifs <;> omega
-    · intro d
-      rw [hCount, OMA.blockGraph_count]
-      split_ifs <;> omega
+  · refine OMA.multiplicity_eq_three G (d := n + 1) ?_ (fun d => ?_) <;>
+      rw [hCount, OMA.blockGraph_count] <;> split_ifs <;> omega
