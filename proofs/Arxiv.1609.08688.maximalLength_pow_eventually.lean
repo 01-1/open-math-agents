@@ -160,6 +160,8 @@ lemma oma_maximalLength_pow_nat (n k : ℕ) :
 
 end OMAHelpers
 
+open Arxiv.«1609.08688»
+
 theorem OMA.solution : type_of% @Arxiv.«1609.08688».maximalLength_pow_eventually := by
   intro n e hn h b hb
   have hn1 : (1 : ℝ) < (n : ℝ) := by exact_mod_cast hn
