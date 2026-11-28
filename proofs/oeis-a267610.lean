@@ -46,29 +46,31 @@ lemma rows (n : ℕ) :
     (∀ k : ℕ, k ≤ n → (cell 182) n (2*(k:ℤ)-n) = true) ∧
     (∀ k : ℕ, k ≤ n+1 → (cell 182) n (2*(k:ℤ)-n-1) = decide (Nat.choose (n+1) k % 2 = 0)) := by
   induction n with
-  | zero => constructor <;> intro k hk
-            · have : k=0 := by omega
-              subst k; rfl
-            · interval_cases k <;> decide
+  | zero => constructor <;> intro k hk <;> interval_cases k <;> decide
   | succ n ih =>
     constructor
     · intro k hk
       simp only [cell]
-      by_cases h0 : k=0
-      · subst k
-        rw [show 2*((0:ℕ):ℤ)-((n+1:ℕ):ℤ)-1 = -(n:ℤ)-2 by omega,
-          outside n _ (by omega), show 2*((0:ℕ):ℤ)-((n+1:ℕ):ℤ) = -(n:ℤ)-1 by omega,
-          outside n _ (by omega), show -(n:ℤ)-1+1 = 2*((0:ℕ):ℤ)-n by omega,
-          ih.1 0 (by omega)]
-        decide
-      · by_cases hn : k=n+1
-        · subst k
-          rw [show 2*((n+1:ℕ):ℤ)-((n+1:ℕ):ℤ)-1 = 2*(n:ℤ)-n by omega,
-            ih.1 n (by omega), outside n _ (by omega), outside n _ (by omega)]
-          decide
-        · rw [show 2*(k:ℤ)-((n+1:ℕ):ℤ)-1 = 2*((k-1:ℕ):ℤ)-n by omega,
-            ih.1 (k-1) (by omega), show 2*(k:ℤ)-((n+1:ℕ):ℤ)+1 = 2*(k:ℤ)-n by omega,
-            ih.1 k (by omega), even_rule]
+      cases k with
+      | zero =>
+        have e := ih.1 0 (by omega)
+        simp (disch := omega) only [outside]
+        push_cast at *
+        ring_nf at e ⊢
+        rw [e]; decide
+      | succ k =>
+        have e := ih.1 k (by omega)
+        by_cases h : k < n
+        · have r := ih.1 (k+1) (by omega)
+          simp +arith at e r ⊢
+          simp only [neg_one_mul] at *
+          rw [e,r,even_rule]
+        · simp (disch := omega) only [outside]
+          have : k = n := by omega
+          subst k
+          push_cast at *
+          ring_nf at e ⊢
+          rw [e]; decide
     · intro k hk
       cases k with
       | zero => rw [outside n.succ _ (by omega)]; simp
@@ -78,10 +80,10 @@ lemma rows (n : ℕ) :
           rw [show 2*((k+1:ℕ):ℤ)-((n+1:ℕ):ℤ)-1 = 2*(k:ℤ)-n by omega,
             ih.1 k h, ih.2 k (by omega),
             show 2*(k:ℤ)-n+1 = 2*((k+1:ℕ):ℤ)-n-1 by omega, ih.2 (k+1) (by omega), odd_rule]
-          conv_rhs => rw [Nat.choose_succ_succ, Nat.add_mod]
-          have h₁ := Nat.mod_lt (Nat.choose (n+1) k) (by decide : 0<2)
-          have h₂ := Nat.mod_lt (Nat.choose (n+1) (k+1)) (by decide : 0<2)
-          interval_cases Nat.choose (n+1) k % 2 <;> interval_cases Nat.choose (n+1) (k+1) % 2 <;> decide
+          conv_rhs => rw [Nat.choose_succ_succ]
+          generalize (n+1).choose k = u
+          generalize (n+1).choose (k+1) = v
+          by_cases hu : u%2=0 <;> by_cases hv : v%2=0 <;> simp [hu,hv] <;> omega
         · have : k = n+1 := by omega
           subst k
           rw [outside n.succ _ (by omega)]
