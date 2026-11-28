@@ -171,7 +171,8 @@ theorem sumD_s1_s2 {N : Finset ℕ} (hN : ∀ z ∈ N, z.Prime ∧ 25000 ≤ z)
       intro u hu
       obtain ⟨huin, hmod⟩ := Finset.mem_filter.mp hu
       exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp huin).2, hmod⟩
-    have hsum := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun z _ _ => by positivity)
+    have hsum := Finset.sum_le_sum_of_subset_of_nonneg (f := fun z : ℕ => 1 / (z : ℚ)) hsub
+      (fun z _ _ => by positivity)
     have := mul_le_mul_of_nonneg_left hsum (by norm_num : (0 : ℚ) ≤ 4 / 3 * (75000 / 74996))
     linarith
   have hin2_part : ∑ u ∈ Uin.filter (fun u => ¬ u % 3 = 1),
@@ -194,7 +195,8 @@ theorem sumD_s1_s2 {N : Finset ℕ} (hN : ∀ z ∈ N, z.Prime ∧ 25000 ≤ z)
       intro u hu
       obtain ⟨huin, hmod⟩ := Finset.mem_filter.mp hu
       exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp huin).2, hmod⟩
-    have hsum := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun z _ _ => by positivity)
+    have hsum := Finset.sum_le_sum_of_subset_of_nonneg (f := fun z : ℕ => 1 / (z : ℚ)) hsub
+      (fun z _ _ => by positivity)
     have := mul_le_mul_of_nonneg_left hsum (by norm_num : (0 : ℚ) ≤ 2 / 3 * (75000 / 74998))
     linarith
   linarith
@@ -652,7 +654,7 @@ theorem kernel_bounds_of_D {S : Finset ℕ}
     have hinv : 1 / ((Z2 - 1 : ℕ) : ℚ) ≤ 1 / (z : ℚ) := one_div_le_one_div_of_le hzpos hzq
     have hmem2 : z ∈ S.filter (fun w => ¬ w % 3 = 1) := Finset.mem_filter.mpr ⟨hz, by omega⟩
     have hs2_ge : 1 / (z : ℚ) ≤ s2 :=
-      Finset.single_le_sum (fun w _ => by positivity) hmem2
+      Finset.single_le_sum (f := fun w : ℕ => 1 / (w : ℚ)) (fun w _ => by positivity) hmem2
     have hdiff_nn : (0 : ℚ) ≤ 4 / 3 * (75000 / 74996) - 2 / 3 * (75000 / 74998) := by norm_num
     have hmul1 : (4 / 3 * (75000 / 74996) - 2 / 3 * (75000 / 74998)) * (1 / ((Z2 - 1 : ℕ) : ℚ)) ≤
         (4 / 3 * (75000 / 74996) - 2 / 3 * (75000 / 74998)) * s2 :=
@@ -672,7 +674,17 @@ theorem kernel_bounds_of_D {S : Finset ℕ}
     exact exists_small_s1 hcard hz2ex hs1_gt le_rfl
   exact ⟨hY, hcard, hZ2_out, hM_out⟩
 
+theorem dvd_64_of_16 {a : ℕ} (h16 : 16 ∣ a) (h64ne : a % 64 ≠ 32) (h32 : a % 32 ≠ 16) :
+    64 ∣ a := by
+  obtain ⟨k, hk⟩ := h16
+  exact ⟨k / 4, by omega⟩
+
+theorem le_64_of_dvd {a : ℕ} (h64 : 64 ∣ a) (h48 : 48 ≤ a) : 64 ≤ a := by
+  obtain ⟨k, hk⟩ := h64
+  omega
+
 -- Master classification theorem for H2.
+set_option maxHeartbeats 800000 in
 theorem h2_split {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
     (hadm1 : ∀ z ∈ S, 128 ≤ z ∧ S.card + 3 ≤ z)
@@ -753,7 +765,7 @@ theorem h2_split {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     · exact absurd (e ▸ hlt) (by norm_num)
     · exact absurd (e ▸ hlt) (by norm_num)
   have h11P : 11 ∉ P := fun hx => by
-    have := hs 11 hx (by norm_num); omega
+    rcases hs 11 hx (by norm_num) with e | e | e | e | e <;> norm_num at e
   have hz2ex : ∃ z ∈ S, z % 3 = 2 := by
     obtain ⟨z, hzS, _, hz3⟩ := hres
     exact ⟨z, hzS, hz3⟩
@@ -774,24 +786,17 @@ theorem h2_split {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
       (524288 / 524287 * (1048574 / 1048572)) (by norm_num) (fun _ => by norm_num)
       (fun h524 p hp hd _ => by
         have hgep : 1048573 ≤ p := by
-          have := two_mul_le (hP 524287 h524).1 (by norm_num) (hP p hp).1 (hP p hp).2 hd
-          omega
+          have hle := two_mul_le (hP 524287 h524).1 (by norm_num) (hP p hp).1 (hP p hp).2 hd
+          linarith
         exact step_ge (c := 524287) (t := 1048573) (by norm_num) hgep le_rfl (by norm_num))
       (by norm_num)
   obtain ⟨hY3, hcard3, hZ2_3, hM3⟩ := kernel_bounds_of_D hNS hadm2 hthin hz2ex
     (4357 / 100000000) hcontra3 (6123 / 6122) 55 68238 2130577
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have h64d : 64 ∣ padicValNat 2 n := by
-    have h32 : padicValNat 2 n % 32 ≠ 16 := fun h32 => by
-      have h65537 := fermat_65537 hP hK E hNb h11P h32
-      have := hZ2_3 65537 h65537 (by norm_num)
-      omega
-    obtain ⟨k, hk⟩ := h16
-    refine ⟨k / 4, ?_⟩
-    omega
-  have h64ge : 64 ≤ padicValNat 2 n := by
-    obtain ⟨k, hk⟩ := h64d
-    omega
+  have h64d : 64 ∣ padicValNat 2 n :=
+    dvd_64_of_16 h16 h64ne (fun h32 =>
+      absurd (hZ2_3 65537 (fermat_65537 hP hK E hNb h11P h32) (by norm_num)) (by norm_num))
+  have h64ge : 64 ≤ padicValNat 2 n := le_64_of_dvd h64d h48
   refine ⟨h64d, h64ge, ?_⟩
   by_cases m524 : 524287 ∈ P
   · have h524d : 524287 ∣ n := ((hmem 524287).mp m524).2.2.1
@@ -827,20 +832,19 @@ theorem h2_split {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
               (S4b 524287 (hP 524287 h524).1 (by norm_num) (hPN 524287 h524) p hp)
               (fun r hr hr2 hrd => by
                 by_cases hrS : r ∈ S
-                · have := hge r hrS; omega
+                · exact Or.inr (le_trans (by norm_num) (hge r hrS))
                 · have hrP := S1 r hr hr2 hrS p hp hrd
-                  have := hmin r hr hr2 hrS hrd
-                  by_cases e3 : r = 3; · omega
-                  by_cases e5 : r = 5; · omega
-                  by_cases e7 : r = 7; · omega
-                  by_cases e19 : r = 19; · omega
-                  by_cases e31 : r = 31; · omega
-                  by_cases e223 : r = 223; · omega
-                  by_cases e607 : r = 607; · omega
-                  by_cases e3967 : r = 3967; · omega
-                  by_cases e7933 : r = 7933; · omega
-                  have := gap r hrP e3 e5 e7 e19 e31 e223 e607 e3967 e7933
-                  omega)
+                  have hle524 := hmin r hr hr2 hrS hrd
+                  by_cases e3 : r = 3; · subst e3; exact absurd hle524 (by norm_num)
+                  by_cases e5 : r = 5; · subst e5; exact absurd hle524 (by norm_num)
+                  by_cases e7 : r = 7; · subst e7; exact absurd hle524 (by norm_num)
+                  by_cases e19 : r = 19; · subst e19; exact absurd hle524 (by norm_num)
+                  by_cases e31 : r = 31; · subst e31; exact absurd hle524 (by norm_num)
+                  by_cases e223 : r = 223; · subst e223; exact absurd hle524 (by norm_num)
+                  by_cases e607 : r = 607; · subst e607; exact absurd hle524 (by norm_num)
+                  by_cases e3967 : r = 3967; · subst e3967; exact absurd hle524 (by norm_num)
+                  by_cases e7933 : r = 7933; · subst e7933; exact absurd hle524 (by norm_num)
+                  exact Or.inr (gap r hrP e3 e5 e7 e19 e31 e223 e607 e3967 e7933))
               (fun h => m104 (h ▸ hp))
             exact step_ge (c := 524287) (t := 16777183) (by norm_num) hgep le_rfl (by norm_num))
           (by norm_num)
