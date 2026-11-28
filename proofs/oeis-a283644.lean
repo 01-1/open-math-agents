@@ -9,25 +9,26 @@ lemma coefficient_contradiction (a : ℕ → ℤ)
     (h0 : a 0 = 1)
     (h1 : a 1 = 11)
     (h2 : a 2 = 101) : False := by
-  have hp : (1 : ℤ) • (mk a * X ^ 0)
-      + (-10 : ℤ) • (mk a * X ^ 1)
-      + (-1 : ℤ) • (mk a * X ^ 8)
-      + (10 : ℤ) • (mk a * X ^ 9) =
-      (1 : ℤ) • (X ^ 0 : PowerSeries ℤ)
-      + (1 : ℤ) • (X ^ 1 : PowerSeries ℤ)
-      + (1 : ℤ) • (X ^ 2 : PowerSeries ℤ)
-      + (-99 : ℤ) • (X ^ 3 : PowerSeries ℤ)
-      + (1 : ℤ) • (X ^ 4 : PowerSeries ℤ)
-      + (-99 : ℤ) • (X ^ 5 : PowerSeries ℤ)
-      + (-9999 : ℤ) • (X ^ 6 : PowerSeries ℤ)
-      + (1009901 : ℤ) • (X ^ 7 : PowerSeries ℤ)
-      + (-100 : ℤ) • (X ^ 9 : PowerSeries ℤ)
-      + (-10000 : ℤ) • (X ^ 10 : PowerSeries ℤ)
-      + (1010000 : ℤ) • (X ^ 11 : PowerSeries ℤ)
-      + (-100000000 : ℤ) • (X ^ 12 : PowerSeries ℤ) := by
-    convert hg using 1 <;> simp only [zsmul_eq_mul] <;> push_cast <;> ring
-  have hc := congrArg (coeff (R := ℤ) 2) hp
-  simp only [map_add, map_zsmul, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at hc
+  let f := PowerSeries.mk a
+  have hp : (1 : ℤ) • (f * X ^ 0)
+      + (-10 : ℤ) • (f * X ^ 1)
+      + (-1 : ℤ) • (f * X ^ 8)
+      + (10 : ℤ) • (f * X ^ 9) =
+      (1 : ℤ) • X ^ 0
+      + (1 : ℤ) • X ^ 1
+      + (1 : ℤ) • X ^ 2
+      + (-99 : ℤ) • X ^ 3
+      + (1 : ℤ) • X ^ 4
+      + (-99 : ℤ) • X ^ 5
+      + (-9999 : ℤ) • X ^ 6
+      + (1009901 : ℤ) • X ^ 7
+      + (-100 : ℤ) • X ^ 9
+      + (-10000 : ℤ) • X ^ 10
+      + (1010000 : ℤ) • X ^ 11
+      + (-100000000 : ℤ) • X ^ 12 := by
+    convert hg using 1 <;> simp only [f, zsmul_eq_mul] <;> push_cast <;> ring
+  have hc := congrArg (coeff 2) hp
+  simp only [f, map_add, map_zsmul, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at hc
   norm_num [zsmul_eq_mul] at hc
 
   linarith
