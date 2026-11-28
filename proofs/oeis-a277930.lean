@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a277930
-import Mathlib
 
 /-!
 Proof of Schulte's August 2017 A277930 conjecture.
@@ -27,12 +26,9 @@ def Q (n : ℕ) (t : ℤ) : ℤ := ∑ s ∈ range (n+1), C n s * t^s
 lemma C_zero (n : ℕ) : C n 0 = 1 := by simp [C]
 
 lemma C_pascal (n s : ℕ) : C (n+1) (s+1) = C (n+1) s + C n (s+1) := by
-  have h₁ : (Nat.choose (n+s+2) (n+1) : ℤ) =
-      Nat.choose (n+s+1) n + Nat.choose (n+s+1) (n+1) := by
-    exact_mod_cast Nat.choose_succ_succ' (n+s+1) n
-  have h₂ : (Nat.choose (n+s+2) (n+2) : ℤ) =
-      Nat.choose (n+s+1) (n+1) + Nat.choose (n+s+1) (n+2) := by
-    exact_mod_cast Nat.choose_succ_succ' (n+s+1) (n+1)
+  have h₁ := Nat.choose_succ_succ' (n+s+1) n
+  have h₂ := Nat.choose_succ_succ' (n+s+1) (n+1)
+  zify at h₁ h₂
   simp only [C]
   rw [show n+1+(s+1) = n+s+2 by omega, show n+1+s = n+s+1 by omega,
     show n+(s+1) = n+s+1 by omega]
