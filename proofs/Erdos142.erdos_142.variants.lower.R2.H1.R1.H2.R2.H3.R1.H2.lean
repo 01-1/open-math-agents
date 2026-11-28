@@ -1,31 +1,21 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3_R1
 
-open Real Filter in
+/-! Compare at the natural scale j * log 2, so the logarithm is the same on both sides. -/
+
+open Filter Real
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3_R1.H2 := by
   intro c η hc hη
-  have L := tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  have T := (tendsto_rpow_atTop hη).comp L
-  refine Summable.of_norm_bounded_eventually_nat (summable_nat_pow_inv.2 one_lt_two) ?_
-  filter_upwards [eventually_gt_atTop 1, L.eventually_gt_atTop 0,
-    L.eventually_ge_atTop (-2 * log (log 2)),
-    T.eventually_ge_atTop (2 * (2 : ℝ) ^ (1 + η) / c)] with m hm1 z zd hp
-  dsimp at z zd
-  have hm : (0 : ℝ) < m := by exact_mod_cast zero_lt_one.trans hm1
-  have hyeq : log (log ((2 : ℝ) ^ m)) = log (m : ℝ) + log (log 2) := by
-    rw [log_pow, log_mul hm.ne' (log_pos one_lt_two).ne']
-  have hyge : log (m : ℝ) / 2 ≤ log (log ((2 : ℝ) ^ m)) := by
-    rw [hyeq]
-    linarith
-  have hrpow : (log (m : ℝ) / 2) ^ (1 + η) ≤ log (log ((2 : ℝ) ^ m)) ^ (1 + η) :=
-    rpow_le_rpow (half_pos z).le hyge (by positivity)
-  have hkey : 2 * log (m : ℝ) ≤ c * log (log ((2 : ℝ) ^ m)) ^ (1 + η) := by
-    have hp' := mul_le_mul_of_nonneg_left hp (show 0 ≤ c * log (m : ℝ) / (2 : ℝ) ^ (1 + η) by positivity)
-    calc 2 * log (m : ℝ) = c * log (m : ℝ) / (2 : ℝ) ^ (1 + η) * (2 * (2 : ℝ) ^ (1 + η) / c) := by
-          field_simp
-      _ ≤ c * log (m : ℝ) / (2 : ℝ) ^ (1 + η) * (log (m : ℝ)) ^ η := hp'
-      _ = c * (log (m : ℝ) / 2) ^ (1 + η) := by rw [div_rpow z.le zero_le_two _, rpow_add z, rpow_one]; ring
-      _ ≤ c * log (log ((2 : ℝ) ^ m)) ^ (1 + η) := mul_le_mul_of_nonneg_left hrpow hc.le
-  rw [norm_of_nonneg (exp_pos _).le, ← exp_log (pow_pos hm 2), ← exp_neg, log_pow (m : ℝ) 2]
-  refine exp_le_exp.2 ?_
-  push_cast
-  nlinarith
+  have hbase : 0 < log 2 := by positivity
+  have scale := tendsto_natCast_atTop_atTop.atTop_mul_const hbase
+  have logs := tendsto_log_atTop.comp scale
+  have powers := (tendsto_rpow_atTop hη).comp logs
+  have series : Summable (fun j : ℕ => ((j : ℝ) * log 2) ^ (-2 : ℝ)) := by
+    simpa only [mul_rpow (Nat.cast_nonneg _) hbase.le] using
+      (summable_nat_rpow.2 (by norm_num)).mul_right (log 2 ^ (-2 : ℝ))
+  apply series.of_norm_bounded_eventually_nat
+  filter_upwards [scale.eventually_gt_atTop 0, logs.eventually_gt_atTop 0,
+    powers.eventually_ge_atTop (2 / c)] with j hj hl hp
+  dsimp at hl hp
+  rw [norm_of_nonneg (exp_pos _).le, log_pow, rpow_def_of_pos hj, exp_le_exp,
+    rpow_add hl, rpow_one]
+  nlinarith only [mul_le_mul_of_nonneg_left ((div_le_iff₀ hc).1 hp) hl.le]
