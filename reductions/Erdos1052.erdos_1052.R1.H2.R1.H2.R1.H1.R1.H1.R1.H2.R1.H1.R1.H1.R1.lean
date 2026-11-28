@@ -538,7 +538,7 @@ theorem node_16381_H1 {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Pri
     exact absurd (bd c e3 e5 e19 e607 e7 e223 e31 e3967 e126 e127 e8191 e16 e131 e524) hne
   · rw [b3, b7, b31, b127]; norm_num
   · rw [b8191]; norm_num
-  · rw [b131071]; norm_num
+  · rw [b131071]
   · rw [b524287]; norm_num
   · rw [b3, b7, b31, b127, b8191, b131071, b524287]; norm_num
 
@@ -904,7 +904,7 @@ theorem node_16381_H3 {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Pri
     exact absurd (bd c e3 e5 e19 e607 e7 e223 e31 e3967 e127 e8191 e16 e131 e524) hne
   · rw [b3, b7, b31, b127]; norm_num
   · rw [b8191]; norm_num
-  · rw [b131071]; norm_num
+  · rw [b131071]
   · rw [b524287]; norm_num
   · rw [b3, b7, b31, b127, b8191, b131071, b524287]; norm_num
 
