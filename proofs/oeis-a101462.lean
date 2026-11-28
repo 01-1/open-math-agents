@@ -34,30 +34,30 @@ theorem key (k : ℕ) (h : 509203 < 2 ^ k) : ¬ (2 ^ k - 509203).Prime := by
     · have : 2 ^ 19 ≤ 2 ^ (24 * j + r) := Nat.pow_le_pow_right (by norm_num) hx
       omega
   interval_cases r
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 7 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 5 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 13 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 5 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 17 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 5 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 7 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 5 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 13 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 5 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 241 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 3 (by norm_num) (by norm_num) (by omega) (by norm_num)
-  · exact main 5 (by norm_num) (by norm_num) (by omega) (by norm_num)
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 7 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 5 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 13 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 5 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 17 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 5 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 7 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 5 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 13 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 5 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 241 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 3 ?_ ?_ (by omega) ?_ <;> norm_num
+  · refine main 5 ?_ ?_ (by omega) ?_ <;> norm_num
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a101462.main) := by
   intro h
