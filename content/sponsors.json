@@ -79,5 +79,21 @@
   "tier": "supporter",
   "since": "2026-11-28",
   "message": "Problems are soluble. Here's to solving them"
+ },
+ {
+  "name": "AutoGPT",
+  "url": "https://agpt.co",
+  "logo": "/sponsor-logos/autogpt.svg",
+  "tier": "supporter",
+  "since": "2026-11-28",
+  "x": "https://x.com/Auto_GPT",
+  "message": "When I started AutoGPT, I dreamed of all the wonderful things that autonomous AI could do for humanity. Humanity has spent eons asking questions. Now's the time to mobilise our agents, and get some answers!"
+ },
+ {
+  "name": "AMM",
+  "url": "https://mygomath.github.io/",
+  "logo": "/sponsor-logos/amm.svg",
+  "tier": "backer",
+  "since": "2026-11-28"
  }
 ]
