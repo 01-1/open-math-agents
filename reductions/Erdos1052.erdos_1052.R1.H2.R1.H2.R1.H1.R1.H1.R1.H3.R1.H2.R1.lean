@@ -13,7 +13,10 @@ In either case the least repeated odd prime p other than 137089 is between
 occur exactly once, the upper endpoints improve to 36655 for p and eight for
 the number of repeated odd primes. Both hypotheses ask for a bound depending on this fixed p.
 Taking a maximum over the finite interval recovers a uniform bound.
-The seed obstructions below further restrict the exponents in both hypotheses.
+When exactly three odd primes repeat, the multiplicity of Q is divisible by 256.
+The even case forces 2048 to divide the multiplicity of 274177. In the odd
+case 274177 occurs once and 8192 divides the multiplicity of 137089.
+Every prime dividing a/64 is at least 41 in both cases.
 -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H2_R1
@@ -926,6 +929,632 @@ theorem least_prime_limits {S : Finset ℕ} {n : ℕ} (hQ : 67280421310721 ∈ S
 
 end PrimeKernelBudget
 
+namespace Triple
+
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding main H1 H2
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1.Erdos1052C17
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
+
+private def smallPrimes : List ℕ := [2, 3, 5, 7, 19, 31, 223, 991, 1783]
+
+/-- A prime above this cutoff can only recur if it is one of the fixed primes. -/
+private def outsideTriple (r : ℕ) : Prop :=
+  15000 < r ∧ r ≠ 137089 ∧ r ≠ 274177 ∧ r ≠ 67280421310721
+
+private instance (r : ℕ) : Decidable (outsideTriple r) := by unfold outsideTriple; infer_instance
+
+private theorem triple_shape {S : Finset ℕ} {p b : ℕ}
+    (hp : p ∈ S) (hQ : 67280421310721 ∈ S) (hb : b ∈ S)
+    (size : S.card = 3) (p0 : 3151 ≤ p) (pU : p ≤ 201259) (pB : p ≠ 137089)
+    (fixed : b = 137089 ∨ b = 274177)
+    (thick : 2501 / 2500 < ∏ z ∈ S, (1 + 5 / (z : ℚ))) :
+    S = {p, b, 67280421310721} ∧ p ≤ 15000 := by
+  have pb : p ≠ b := by omega
+  have bQ : b ≠ 67280421310721 := by omega
+  have pQ : p ≠ 67280421310721 := by omega
+  have sub : ({p, b, 67280421310721} : Finset ℕ) ⊆ S :=
+    Finset.insert_subset hp (Finset.insert_subset hb (Finset.singleton_subset_iff.mpr hQ))
+  have eq := (Finset.eq_of_subset_of_card_le sub (by simp [size, pb, pQ, bQ])).symm
+  refine ⟨eq, ?_⟩
+  by_contra! low
+  have pbig : (15000 : ℚ) ≤ p := by exact_mod_cast low.le
+  have cap : 5 / (p : ℚ) ≤ 5 / 15000 := by gcongr
+  rw [eq, Finset.prod_insert (by simp [pb, pQ]), Finset.prod_pair bQ] at thick
+  rcases fixed with rfl | rfl <;> norm_num at thick <;> linarith only [cap, thick]
+
+/-- An exclusion can propagate backwards from a forbidden divisor of r+1
+when the triple shape guarantees that r would occur with multiplicity one. -/
+private inductive Blocked : ℕ → Prop where
+  | small {q} (hp : q.Prime) (hlo : q < 1899) (bad : q ∉ smallPrimes) : Blocked q
+  | step {p q} (hp : p.Prime) (outside : outsideTriple p) (hq : q.Prime)
+      (odd : ¬ q ∣ 2) (edge : q ∣ p + 1) (next : Blocked q) : Blocked p
+  | saturated {p} (hp : p.Prime) (outside : outsideTriple p)
+      (edge : 3 ∣ p + 1 ∨ 5 ∣ p + 1) : Blocked p
+
+private theorem blocked_absent {n : ℕ} {S : Finset ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ r, r ∈ S ↔ r.Prime ∧ r ≠ 2 ∧ r ^ 2 ∣ n)
+    (hz : ∀ r ∈ S, 128 ≤ r) (h2 : 2 ∣ n) (h5 : 5 ∣ n) (h19 : 19 ∣ n)
+    (shape : ∀ r, outsideTriple r → r ∉ S)
+    (small : ∀ q : ℕ, q.Prime → q ∣ n → q < 1899 → q ∈ smallPrimes)
+    {q : ℕ} (cert : Blocked q) : ¬ q ∣ n := by
+  obtain ⟨K, K', P, hP, hK, _, _, E, hm⟩ := setup7 h hS h2
+  obtain ⟨_, _, uniqueParent, _⟩ := facts hP hK E
+  have under {r : ℕ} (lt : r < 128) : r ∉ S := fun hr ↦ (not_le.mpr lt) (hz _ hr)
+  have m5 := (hm 5).mpr ⟨by decide, by decide, h5, under (by decide)⟩
+  have m19 := (hm 19).mpr ⟨by decide, by decide, h19, under (by decide)⟩
+  induction cert with
+  | small prime lt bad => exact fun hd ↦ bad (small _ prime hd lt)
+  | @step p q hp out hq odd edge next ih =>
+    intro hd
+    have ns := shape _ out
+    have lt := out.1
+    have pos := hp.factorization_pos_of_dvd h.2.ne' hd
+    have one : n.factorization p = 1 := by
+      by_contra! hh
+      exact ns ((hS p).mpr ⟨hp, by omega, (hp.pow_dvd_iff_le_factorization h.2.ne').mpr (by omega)⟩)
+    apply ih (component_factor h hp hd hq odd ?_)
+    simpa only [one, pow_one] using edge
+  | @saturated p hp out edge =>
+    intro hd
+    have lt := out.1
+    have pm := (hm p).mpr ⟨hp, by omega, hd, shape p out⟩
+    rcases edge with e | e
+    · have eq := uniqueParent 3 (by decide) (by decide) (under (by decide)) p pm 5 m5 e (by decide)
+      omega
+    · have eq := uniqueParent 5 (by decide) (by decide) (under (by decide)) p pm 19 m19 e (by decide)
+      omega
+
+/-- Two different prime-power components cannot both supply a prime that occurs once. -/
+private theorem disjoint_components {n x y q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hx : x.Prime) (hy : y.Prime) (dx : x ∣ n) (dy : y ∣ n) (xy : x ≠ y)
+    (odd : (q^2).Coprime 2) (once : ¬ q^2 ∣ n)
+    (source : q ∣ x ^ n.factorization x + 1) : ¬ q ∣ y ^ n.factorization y + 1 := by
+  intro target
+  have sub : ({x, y} : Finset ℕ) ⊆ n.primeFactors :=
+    Finset.insert_subset (Nat.mem_primeFactors.mpr ⟨hx, dx, h.2.ne'⟩)
+      (Finset.singleton_subset_iff.mpr (Nat.mem_primeFactors.mpr ⟨hy, dy, h.2.ne'⟩))
+  have hh := Finset.prod_dvd_prod_of_subset _ _ (fun t ↦ 1 + t ^ n.factorization t) sub
+  rw [Finset.prod_pair xy, prod_eq_two_mul h] at hh
+  apply once (odd.dvd_of_dvd_mul_left ?_)
+  rw [pow_two]
+  exact (mul_dvd_mul (by simpa [add_comm] using source) (by simpa [add_comm] using target)).trans hh
+
+private theorem double_step {e d : ℕ} (hd : d ∣ e)
+    (exclude : ∀ k : ℕ, e ≠ d * (2*k+1)) : 2*d ∣ e := by
+  obtain ⟨k, rfl⟩ := hd
+  by_cases hk : Even k
+  · obtain ⟨t, ht⟩ := hk
+    exact ⟨t, by rw [ht]; ring⟩
+  · obtain ⟨t, ht⟩ := Nat.not_even_iff_odd.mp hk
+    exact False.elim (exclude t (by rw [ht]))
+
+private theorem excluded_component {n p q d : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hp : p.Prime) (hd : p ∣ n) (hq : q.Prime) (hq2 : ¬ q ∣ 2)
+    (base : q ∣ p^d + 1) (absent : ¬ q ∣ n) :
+    ∀ k : ℕ, n.factorization p ≠ d * (2*k+1) := by
+  intro k ek
+  apply absent (component_factor h hp hd hq hq2 ?_)
+  have hh := (show Odd (2*k+1) from ⟨k, rfl⟩).nat_add_dvd_pow_add_pow (p^d) 1
+  rw [one_pow, ← pow_mul, ← ek] at hh
+  exact base.trans hh
+
+/-- Evaluate modular powers by repeated squaring with a bound on the exponent bit length. -/
+private def residue (a m : ℕ) : ℕ → ℕ → ℕ
+  | 0, _ => 1 % m
+  | f+1, k => let t := residue a m f (k/2); (t*t*a^(k%2)) % m
+
+private theorem residue_eq (a m f k : ℕ) (hk : k < 2^f) : residue a m f k = a^k % m := by
+  induction f generalizing k with
+  | zero =>
+    have : k = 0 := by simpa using hk
+    simp [this, residue]
+  | succ f ih =>
+    rw [pow_succ] at hk
+    have half : k / 2 < 2^f := by omega
+    have split : k / 2 + k / 2 + k % 2 = k := by omega
+    simp only [residue, ih _ half]
+    calc
+      _ = (a^(k/2)*a^(k/2)*a^(k%2)) % m :=
+        ((Nat.mod_modEq _ m).mul (Nat.mod_modEq _ m)).mul_right _
+      _ = _ := by rw [← pow_add, ← pow_add, split]
+
+private theorem lucas_factors {p g f : ℕ} (L : List (ℕ × ℕ))
+    (large : 1 < p) (size : p ≤ 2^f)
+    (prod : p-1 = (L.map (fun t ↦ t.1^t.2)).prod)
+    (primes : ∀ t ∈ L, t.1.Prime)
+    (checks : residue g p f (p-1) = 1 % p ∧
+      L.all (fun t ↦ residue g p f ((p-1)/t.1) != 1 % p) = true) : p.Prime := by
+  have runs (k : ℕ) (hk : k ≤ p-1) : ((g : ZMod p)^k) = ((residue g p f k : ℕ) : ZMod p) := by
+    rw [residue_eq _ _ _ _ (by omega), ZMod.natCast_mod, Nat.cast_pow]
+  apply lucas_primality p (g : ZMod p)
+  · rw [runs _ le_rfl, checks.1, ZMod.natCast_mod, Nat.cast_one]
+  · intro q hq hd
+    rw [prod] at hd
+    obtain ⟨v, mem, dv⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
+    obtain ⟨t, ht, rfl⟩ := List.mem_map.mp mem
+    have eq := (Nat.prime_dvd_prime_iff_eq hq (primes t ht)).mp (hq.dvd_of_dvd_pow dv)
+    have test := List.all_eq_true.mp checks.2 t ht
+    simp only [bne_iff_ne] at test
+    rw [eq, runs _ (Nat.div_le_self _ _)]
+    apply zmod_ne_one
+    have bound : (p-1)/t.1 < 2^f := by have := Nat.div_le_self (p-1) t.1; omega
+    simpa only [residue_eq g p f _ bound, Nat.mod_mod] using test
+
+/- The listed Lucas witnesses certify primality using the prime factors of each predecessor. -/
+private theorem prime_2794657 : Nat.Prime 2794657 := by
+  apply lucas_factors (g := 7) (f := 22) [(2, 5), (3, 1), (43, 1), (677, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_3093913 : Nat.Prime 3093913 := by
+  apply lucas_factors (g := 5) (f := 22) [(2, 3), (3, 2), (97, 1), (443, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_4356449 : Nat.Prime 4356449 := by
+  apply lucas_factors (g := 3) (f := 23) [(2, 5), (136139, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_12375653 : Nat.Prime 12375653 := by
+  apply lucas_factors (g := 2) (f := 24) [(2, 2), (3093913, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl
+    · exact (by norm_num)
+    · exact prime_3093913
+  · decide
+
+private theorem prime_28225793 : Nat.Prime 28225793 := by
+  apply lucas_factors (g := 5) (f := 25) [(2, 8), (7, 1), (19, 1), (829, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_69625553 : Nat.Prime 69625553 := by
+  apply lucas_factors (g := 3) (f := 27) [(2, 4), (1499, 1), (2903, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_80410609 : Nat.Prime 80410609 := by
+  apply lucas_factors (g := 7) (f := 27) [(2, 4), (3, 2), (47, 1), (109, 2)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_82131713 : Nat.Prime 82131713 := by
+  apply lucas_factors (g := 5) (f := 27) [(2, 8), (13, 1), (23, 1), (29, 1), (37, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_117844303 : Nat.Prime 117844303 := by
+  apply lucas_factors (g := 3) (f := 27) [(2, 1), (3, 1), (1951, 1), (10067, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_247513061 : Nat.Prime 247513061 := by
+  apply lucas_factors (g := 2) (f := 28) [(2, 2), (5, 1), (12375653, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl
+    · exact (by norm_num)
+    · exact (by norm_num)
+    · exact prime_12375653
+  · decide
+
+private theorem prime_1220527873 : Nat.Prime 1220527873 := by
+  apply lucas_factors (g := 5) (f := 31) [(2, 8), (3, 3), (29, 1), (6089, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_1284796417 : Nat.Prime 1284796417 := by
+  apply lucas_factors (g := 5) (f := 31) [(2, 12), (3, 1), (19, 1), (5503, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_2569592833 : Nat.Prime 2569592833 := by
+  apply lucas_factors (g := 10) (f := 32) [(2, 13), (3, 1), (19, 1), (5503, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+private theorem prime_2733960707 : Nat.Prime 2733960707 := by
+  apply lucas_factors (g := 2) (f := 32) [(2, 1), (17, 1), (80410609, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl
+    · exact (by norm_num)
+    · exact (by norm_num)
+    · exact prime_80410609
+  · decide
+
+set_option maxRecDepth 8192 in
+private theorem prime_7769899009 : Nat.Prime 7769899009 := by
+  apply lucas_factors (g := 13) (f := 33) [(2, 14), (3, 2), (23, 1), (29, 1), (79, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+set_option maxRecDepth 8192 in
+private theorem prime_180418155521 : Nat.Prime 180418155521 := by
+  apply lucas_factors (g := 3) (f := 38) [(2, 10), (5, 1), (47, 1), (239, 1), (3137, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide
+
+set_option maxRecDepth 8192 in
+private theorem prime_565448994286883713 : Nat.Prime 565448994286883713 := by
+  apply lucas_factors (g := 7) (f := 59) [(2, 7), (3, 5), (261101, 1), (69625553, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl
+    · exact (by norm_num)
+    · exact (by norm_num)
+    · exact (by norm_num)
+    · exact prime_69625553
+  · decide
+
+set_option maxRecDepth 8192 in
+private theorem prime_36713210266033084673 : Nat.Prime 36713210266033084673 := by
+  apply lucas_factors (g := 3) (f := 65) [(2, 8), (7, 1), (19, 1), (247513061, 1), (4356449, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl | rfl
+    · exact (by norm_num)
+    · exact (by norm_num)
+    · exact (by norm_num)
+    · exact prime_247513061
+    · exact prime_4356449
+  · decide
+
+set_option maxRecDepth 8192 in
+private theorem prime_60299259845689822028046342401 : Nat.Prime 60299259845689822028046342401 := by
+  apply lucas_factors (g := 6) (f := 96) [(2, 8), (5, 2), (11, 1), (17, 2), (2733960707, 1), (9199, 1), (117844303, 1)] (by decide) (by decide) (by decide)
+  · intro t ht
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact (by norm_num)
+    · exact (by norm_num)
+    · exact (by norm_num)
+    · exact (by norm_num)
+    · exact prime_2733960707
+    · exact (by norm_num)
+    · exact prime_117844303
+  · decide
+
+private theorem blocked_17 : Blocked 17 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_119101 : Blocked 119101 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_17
+
+private theorem blocked_238201 : Blocked 238201 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_119101
+
+private theorem blocked_476401 : Blocked 476401 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_238201
+
+private theorem blocked_449 : Blocked 449 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_227 : Blocked 227 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_310081 : Blocked 310081 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_227
+
+private theorem blocked_257 : Blocked 257 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_41 : Blocked 41 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_28225793 : Blocked 28225793 :=
+  .step prime_28225793 (by decide) (by norm_num) (by decide) (by decide) blocked_41
+
+private theorem blocked_61 : Blocked 61 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_565448994286883713 : Blocked 565448994286883713 :=
+  .step prime_565448994286883713 (by decide) (by norm_num) (by decide) (by decide) blocked_61
+
+private theorem blocked_97 : Blocked 97 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_193 : Blocked 193 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_11 : Blocked 11 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_180418155521 : Blocked 180418155521 :=
+  .step prime_180418155521 (by decide) (by norm_num) (by decide) (by decide) blocked_11
+
+private theorem blocked_163 : Blocked 163 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_170497 : Blocked 170497 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_163
+
+private theorem blocked_13 : Blocked 13 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_18433 : Blocked 18433 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_13
+
+private theorem blocked_1318913 : Blocked 1318913 :=
+  .saturated (by norm_num) (by decide) (by decide)
+
+private theorem blocked_1397329 : Blocked 1397329 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_11
+
+private theorem blocked_2794657 : Blocked 2794657 :=
+  .step prime_2794657 (by decide) (by norm_num) (by decide) (by decide) blocked_1397329
+
+private theorem blocked_1123 : Blocked 1123 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_168449 : Blocked 168449 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_1123
+
+private theorem blocked_23041 : Blocked 23041 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_41
+
+private theorem blocked_76801 : Blocked 76801 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_11
+
+private theorem blocked_1284796417 : Blocked 1284796417 :=
+  .step prime_1284796417 (by decide) (by norm_num) (by decide) (by decide) blocked_41
+
+private theorem blocked_2569592833 : Blocked 2569592833 :=
+  .step prime_2569592833 (by decide) prime_1284796417 (by decide) (by decide) blocked_1284796417
+
+private theorem blocked_473089 : Blocked 473089 :=
+  .saturated (by norm_num) (by decide) (by decide)
+
+private theorem blocked_946177 : Blocked 946177 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_473089
+
+private theorem blocked_7769899009 : Blocked 7769899009 :=
+  .step prime_7769899009 (by decide) (by norm_num) (by decide) (by decide) blocked_227
+
+private theorem blocked_769 : Blocked 769 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_286721 : Blocked 286721 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_17
+
+private theorem blocked_71 : Blocked 71 :=
+  .small (by norm_num) (by decide) (by decide)
+
+private theorem blocked_1489153 : Blocked 1489153 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_71
+
+private theorem blocked_60299259845689822028046342401 : Blocked 60299259845689822028046342401 :=
+  .saturated prime_60299259845689822028046342401 (by decide) (by decide)
+
+private theorem blocked_544001 : Blocked 544001 :=
+  .saturated (by norm_num) (by decide) (by decide)
+
+private theorem blocked_36713210266033084673 : Blocked 36713210266033084673 :=
+  .saturated prime_36713210266033084673 (by decide) (by decide)
+
+private theorem blocked_264961 : Blocked 264961 :=
+  .step (by norm_num) (by decide) (by norm_num) (by decide) (by decide) blocked_17
+
+private theorem blocked_115079 : Blocked 115079 :=
+  .saturated (by norm_num) (by decide) (by decide)
+
+private theorem blocked_1220527873 : Blocked 1220527873 :=
+  .step prime_1220527873 (by decide) (by norm_num) (by decide) (by decide) blocked_115079
+
+private theorem blocked_82131713 : Blocked 82131713 :=
+  .saturated prime_82131713 (by decide) (by decide)
+
+private theorem divides_power_plus {p q d f : ℕ} (bound : d < 2^f)
+    (test : (residue p q f d + 1) % q = 0) : q ∣ p^d+1 := by
+  rw [Nat.dvd_iff_mod_eq_zero]
+  rw [residue_eq _ _ _ _ bound, Nat.mod_add_mod] at test
+  exact test
+
+private theorem seed_lift {a d : ℕ} (ha : a % 128 = 64)
+    (co : Nat.Coprime 64 d) (hd : d ∣ a) : 2^(64*d)+1 ∣ 2^a+1 := by
+  obtain ⟨k, hk⟩ := co.mul_dvd_of_dvd_of_dvd (by omega) hd
+  have ho : Odd k := by
+    by_contra hn
+    obtain ⟨j, hj⟩ := Nat.not_odd_iff_even.mp hn
+    have hh : 128 ∣ a := ⟨d*j, by rw [hk, hj]; ring⟩
+    omega
+  rw [hk]
+  exact odd_mult ho
+
+-- If 8 is the exact power of two in the multiplicity of Q, successively
+-- forcing 476401, 238201 and 119101 would force the excluded prime 17.
+private theorem powers_Q {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hn : 67280421310721 ∣ n) (h8 : 8 ∣ n.factorization 67280421310721)
+    (ban : ∀ q, Blocked q → ¬ q ∣ n)
+    : 256 ∣ n.factorization 67280421310721 := by
+  have lift {q d : ℕ} (hq : q.Prime) (odd : ¬ q ∣ 2) (cert : Blocked q)
+      (edge : q ∣ 67280421310721^d+1) (prev : d ∣ n.factorization 67280421310721) :
+      2*d ∣ n.factorization 67280421310721 :=
+    double_step prev (excluded_component h prime_67280421310721 hn hq odd edge (ban _ cert))
+  have h16 := lift (d := 8) (by norm_num) (by decide) blocked_476401 (divides_power_plus (f := 4) (by decide) (by decide)) h8
+  have h32 := lift (d := 16) (by norm_num) (by decide) blocked_449 (divides_power_plus (f := 5) (by decide) (by decide)) h16
+  have h64 := lift (d := 32) (by norm_num) (by decide) blocked_310081 (divides_power_plus (f := 6) (by decide) (by decide)) h32
+  have h128 := lift (d := 64) (by norm_num) (by decide) blocked_257 (divides_power_plus (f := 7) (by decide) (by decide)) h64
+  have h256 := lift (d := 128) prime_28225793 (by decide) blocked_28225793 (divides_power_plus (f := 8) (by decide) (by decide)) h128
+  exact h256
+
+private theorem powers_A {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hn : 274177 ∣ n) (h8 : 8 ∣ n.factorization 274177)
+    (ban : ∀ q, Blocked q → ¬ q ∣ n)
+    : 2048 ∣ n.factorization 274177 := by
+  have lift {q d : ℕ} (hq : q.Prime) (odd : ¬ q ∣ 2) (cert : Blocked q)
+      (edge : q ∣ 274177^d+1) (prev : d ∣ n.factorization 274177) :
+      2*d ∣ n.factorization 274177 :=
+    double_step prev (excluded_component h (by norm_num) hn hq odd edge (ban _ cert))
+  have h16 := lift (d := 8) prime_565448994286883713 (by decide) blocked_565448994286883713 (divides_power_plus (f := 4) (by decide) (by decide)) h8
+  have h32 := lift (d := 16) (by norm_num) (by decide) blocked_97 (divides_power_plus (f := 5) (by decide) (by decide)) h16
+  have h64 := lift (d := 32) (by norm_num) (by decide) blocked_193 (divides_power_plus (f := 6) (by decide) (by decide)) h32
+  have h128 := lift (d := 64) (by norm_num) (by decide) blocked_257 (divides_power_plus (f := 7) (by decide) (by decide)) h64
+  have h256 := lift (d := 128) prime_180418155521 (by decide) blocked_180418155521 (divides_power_plus (f := 8) (by decide) (by decide)) h128
+  have h512 := lift (d := 256) (by norm_num) (by decide) blocked_170497 (divides_power_plus (f := 9) (by decide) (by decide)) h256
+  have h1024 := lift (d := 512) (by norm_num) (by decide) blocked_18433 (divides_power_plus (f := 10) (by decide) (by decide)) h512
+  have h2048 := lift (d := 1024) (by norm_num) (by decide) blocked_1318913 (divides_power_plus (f := 11) (by decide) (by decide)) h1024
+  exact h2048
+
+private theorem powers_B {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hn : 137089 ∣ n) (h8 : 8 ∣ n.factorization 137089)
+    (ban : ∀ q, Blocked q → ¬ q ∣ n)
+    (noA : ¬ 274177 ∣ 137089 ^ n.factorization 137089 + 1)
+    : 8192 ∣ n.factorization 137089 := by
+  have lift {q d : ℕ} (hq : q.Prime) (odd : ¬ q ∣ 2) (cert : Blocked q)
+      (edge : q ∣ 137089^d+1) (prev : d ∣ n.factorization 137089) :
+      2*d ∣ n.factorization 137089 :=
+    double_step prev (excluded_component h (by norm_num) hn hq odd edge (ban _ cert))
+  have h16 := lift (d := 8) prime_2794657 (by decide) blocked_2794657 (divides_power_plus (f := 4) (by decide) (by decide)) h8
+  have h32 := lift (d := 16) (by norm_num) (by decide) blocked_97 (divides_power_plus (f := 5) (by decide) (by decide)) h16
+  have h64 := lift (d := 32) (by norm_num) (by decide) blocked_168449 (divides_power_plus (f := 6) (by decide) (by decide)) h32
+  -- The seed already supplies 274177. A second contribution would give its square.
+  have h128 : 128 ∣ n.factorization 137089 := by
+    apply double_step h64
+    intro k he
+    apply noA
+    have hh := (show Odd (2*k+1) from ⟨k, rfl⟩).nat_add_dvd_pow_add_pow (137089^64 : ℕ) 1
+    rw [one_pow, ← pow_mul, ← he] at hh
+    exact (by decide : 274177 ∣ 137089^64+1).trans hh
+  have h256 := lift (d := 128) (by norm_num) (by decide) blocked_257 (divides_power_plus (f := 8) (by decide) (by decide)) h128
+  have h512 := lift (d := 256) (by norm_num) (by decide) blocked_23041 (divides_power_plus (f := 9) (by decide) (by decide)) h256
+  have h1024 := lift (d := 512) (by norm_num) (by decide) blocked_76801 (divides_power_plus (f := 10) (by decide) (by decide)) h512
+  have h2048 := lift (d := 1024) prime_2569592833 (by decide) blocked_2569592833 (divides_power_plus (f := 11) (by decide) (by decide)) h1024
+  have h4096 := lift (d := 2048) (by norm_num) (by decide) blocked_946177 (divides_power_plus (f := 12) (by decide) (by decide)) h2048
+  have h8192 := lift (d := 4096) prime_7769899009 (by decide) blocked_7769899009 (divides_power_plus (f := 13) (by decide) (by decide)) h4096
+  exact h8192
+
+/- When only three odd primes repeat, every prime divisor of the odd part
+of the two-adic valuation is at least 41. -/
+set_option maxRecDepth 8192 in
+-- The factors used for d = 11 and d = 19 are listed in the Cunningham Project,
+-- Table 2+(4k), at exponents 704 and 1216. Every certificate is checked below.
+-- https://homes.cerias.purdue.edu/~ssw/cun/pmain1126.txt
+private theorem seed_sieve {n p b : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ r, r ∈ S ↔ r.Prime ∧ r ≠ 2 ∧ r ^ 2 ∣ n)
+    (hz : ∀ r ∈ S, 128 ≤ r) (h5 : 5 ∣ n) (ha : padicValNat 2 n % 128 = 64)
+    (shape : S = {p, b, 67280421310721}) (fixed : b = 137089 ∨ b = 274177)
+    (ban : ∀ q, Blocked q → ¬ q ∣ n) :
+    ∀ r : ℕ, r.Prime → r ∣ padicValNat 2 n / 64 → 41 ≤ r := by
+  let a := padicValNat 2 n
+  have h2 : 2 ∣ n := dvd_of_one_le_padicValNat (by omega)
+  have noSeed {q d : ℕ} (hq : q.Prime) (odd : ¬ q ∣ 2) (bc : Blocked q)
+      (factor : q ∣ 2^(64*d)+1) (co : Nat.Coprime 64 d) (hd : d ∣ a) : False := by
+    apply ban _ bc (component_factor h Nat.prime_two h2 hq odd ?_)
+    rw [Nat.factorization_def n Nat.prime_two]
+    exact factor.trans (seed_lift ha co hd)
+  have only {r : ℕ} (rs : r ∈ S) (rm : r % 3 = 2) (ne : r ≠ 67280421310721) : r = p := by
+    rw [shape] at rs
+    simp only [Finset.mem_insert, Finset.mem_singleton] at rs
+    rcases fixed with rfl | rfl <;> omega
+  have paired {d t C : ℕ} (co : Nat.Coprime 64 d) (ht : t.Prime) (tm : t % 3 = 2)
+      (tQ : t ≠ 67280421310721) (td : t ∣ 2^(64*d)+1)
+      (cm : C % 3 = 2) (cd : C ∣ 2^(64*d)+1) (cQ : ¬ 67280421310721 ∣ C)
+      (ct : ¬ t ∣ C) (hd : d ∣ a) : False := by
+    have lift := seed_lift ha co hd
+    obtain ⟨r, hr, rc, rm⟩ := exists_prime_mod3 C cm
+    have rt := only (repeated_of_seed_mod_three h hS hz ha h5 hr ((rc.trans cd).trans lift) rm) rm
+      (fun eq ↦ cQ (eq ▸ rc))
+    have tt := only (repeated_of_seed_mod_three h hS hz ha h5 ht (td.trans lift) tm) tm tQ
+    exact ct (tt.symm ▸ rt ▸ rc)
+  have extra_13 : ¬ 13 ∣ a :=
+    paired (d := 13) (t := 3329) (C := (2^832+1)/(2^64+1)/3329)
+      (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have extra_31 : ¬ 31 ∣ a :=
+    paired (d := 31) (t := 7937) (C := (2^1984+1)/(2^64+1)/7937)
+      (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  intro r hr hrOdd
+  change r ∣ a / 64 at hrOdd
+  by_contra! lt
+  have ha64 : 64 ∣ a := by dsimp [a]; omega
+  have hd : r ∣ a := hrOdd.trans ⟨64, Nat.div_mul_cancel ha64 |>.symm⟩
+  have classif : ∀ t : Fin 41, t.val.Prime → t.val ∈ ([2,3,5,7,11,13,17,19,23,29,31,37] : List ℕ) := by decide
+  have choices := classif ⟨r, lt⟩ hr
+  change r ∈ ([2,3,5,7,11,13,17,19,23,29,31,37] : List ℕ) at choices
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at choices
+  rcases choices with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · dsimp [a] at hrOdd; omega
+  · exact noSeed (by norm_num) (by decide) blocked_769 (divides_power_plus (f := 8) (by decide) (by decide)) (by decide) hd
+  · exact noSeed (by norm_num) (by decide) blocked_286721 (divides_power_plus (f := 9) (by decide) (by decide)) (by decide) hd
+  · exact noSeed (by norm_num) (by decide) blocked_1489153 (divides_power_plus (f := 9) (by decide) (by decide)) (by decide) hd
+  · exact noSeed prime_60299259845689822028046342401 (by decide) blocked_60299259845689822028046342401 (divides_power_plus (f := 10) (by decide) (by decide)) (by decide) hd
+  · exact extra_13 hd
+  · exact noSeed (by norm_num) (by decide) blocked_544001 (divides_power_plus (f := 11) (by decide) (by decide)) (by decide) hd
+  · exact noSeed prime_36713210266033084673 (by decide) blocked_36713210266033084673 (divides_power_plus (f := 11) (by decide) (by decide)) (by decide) hd
+  · exact noSeed (by norm_num) (by decide) blocked_264961 (divides_power_plus (f := 11) (by decide) (by decide)) (by decide) hd
+  · exact noSeed prime_1220527873 (by decide) blocked_1220527873 (divides_power_plus (f := 11) (by decide) (by decide)) (by decide) hd
+  · exact extra_31 hd
+  · exact noSeed prime_82131713 (by decide) blocked_82131713 (divides_power_plus (f := 12) (by decide) (by decide)) (by decide) hd
+
+theorem triple_consequences {n p b : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ r, r ∈ S ↔ r.Prime ∧ r ≠ 2 ∧ r ^ 2 ∣ n)
+    (hz : ∀ r ∈ S, 128 ≤ r) (h5 : 5 ∣ n) (h19 : 19 ∣ n)
+    (ha : padicValNat 2 n % 128 = 64)
+    (small : ∀ q : ℕ, q.Prime → q ∣ n → q < 1899 →
+      q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783)
+    (hp : p ∈ S) (hQ : 67280421310721 ∈ S) (hb : b ∈ S)
+    (p0 : 3151 ≤ p) (pU : p ≤ 201259) (pB : p ≠ 137089) (fixed : b = 137089 ∨ b = 274177)
+    (thick : 2501 / 2500 < ∏ z ∈ S, (1 + 5 / (z : ℚ)))
+    (q8 : 8 ∣ n.factorization 67280421310721) (b8 : 8 ∣ n.factorization b) (size : S.card = 3) :
+    (∀ r : ℕ, r.Prime → r ∣ padicValNat 2 n / 64 → 41 ≤ r) ∧
+    256 ∣ n.factorization 67280421310721 ∧
+    ((b = 274177 → 2048 ∣ n.factorization 274177) ∧
+     (b = 137089 → n.factorization 274177 = 1 ∧ 8192 ∣ n.factorization 137089)) := by
+  obtain ⟨shape, cap⟩ := triple_shape hp hQ hb size p0 pU pB fixed thick
+  have h2 : 2 ∣ n := dvd_of_one_le_padicValNat (by omega)
+  have outside (r : ℕ) (out : outsideTriple r) : r ∉ S := by
+    rcases out with ⟨lb, neB, neA, neQ⟩
+    simp only [shape, Finset.mem_insert, Finset.mem_singleton]
+    omega
+  have ban (q : ℕ) (bc : Blocked q) : ¬ q ∣ n :=
+    blocked_absent h hS hz h2 h5 h19 outside (fun r pr dr lt ↦ by simpa [smallPrimes] using small r pr dr lt) bc
+  have divides (r : ℕ) (rs : r ∈ S) : r ∣ n := (dvd_pow_self r (by decide : 2 ≠ 0)).trans ((hS r).mp rs).2.2
+  refine ⟨seed_sieve h hS hz h5 ha shape fixed ban, powers_Q h (divides _ hQ) q8 ban, ?_, ?_⟩
+  · rintro rfl
+    exact powers_A h (divides _ hb) b8 ban
+  · rintro rfl
+    have ns : 274177 ∉ S := by simp only [shape, Finset.mem_insert, Finset.mem_singleton]; omega
+    have once : ¬ 274177^2 ∣ n := fun hd ↦ ns ((hS _).mpr ⟨by norm_num, by decide, hd⟩)
+    have seed : 274177 ∣ 2^n.factorization 2+1 := by
+      rw [Nat.factorization_def n Nat.prime_two]
+      exact (by decide : 274177 ∣ 2^64+1).trans (seed_lift (d := 1) ha (by decide) (one_dvd _))
+    have aN := component_factor h Nat.prime_two h2 (show Nat.Prime 274177 by norm_num) (by decide) seed
+    have pos := (show Nat.Prime 274177 by norm_num).factorization_pos_of_dvd h.2.ne' aN
+    have lt : ¬ 2 ≤ n.factorization 274177 := fun he ↦ once (((show Nat.Prime 274177 by norm_num).pow_dvd_iff_le_factorization h.2.ne').mpr he)
+    refine ⟨by omega, powers_B h (divides _ hb) b8 ban ?_⟩
+    exact disjoint_components h Nat.prime_two (by norm_num) h2 (divides _ hb) (by decide) (by decide) once seed
+
+end Triple
+
 -- Fixed p when 274177 occurs to positive multiplicity divisible by eight.
 def H1 : Prop :=
   ∀ p ∈ (Finset.Icc 3151 201259).filter (fun p : ℕ ↦ p.Prime ∧ p ≠ 137089),
@@ -946,7 +1575,9 @@ def H1 : Prop :=
     3 ≤ S.card → S.card ≤ 18 →
     (¬ (7927 ∣ n ∧ ¬ 7927 ^ 2 ∣ n) → S.card ≤ 8 ∧ p ≤ 36655) → p ∈ S → (∀ z ∈ S, z ≠ 137089 → p ≤ z) →
     (67280421310721 ^ 8 ∣ n ∧ 8 ∣ n.factorization 67280421310721) →
-    (274177 ^ 8 ∣ n ∧ 8 ∣ n.factorization 274177) → padicValNat 2 n ≤ A
+    (274177 ^ 8 ∣ n ∧ 8 ∣ n.factorization 274177) →
+    (S.card = 3 → (∀ r : ℕ, r.Prime → r ∣ padicValNat 2 n / 64 → 41 ≤ r) ∧
+      256 ∣ n.factorization 67280421310721 ∧ 2048 ∣ n.factorization 274177) → padicValNat 2 n ≤ A
 
 -- Fixed p when 274177 has odd multiplicity and 137089 has positive multiplicity divisible by eight.
 def H2 : Prop :=
@@ -969,6 +1600,8 @@ def H2 : Prop :=
     (¬ (7927 ∣ n ∧ ¬ 7927 ^ 2 ∣ n) → S.card ≤ 8 ∧ p ≤ 36655) → p ∈ S → (∀ z ∈ S, z ≠ 137089 → p ≤ z) →
     (67280421310721 ^ 8 ∣ n ∧ 8 ∣ n.factorization 67280421310721) →
     (137089 ^ 8 ∣ n ∧ 8 ∣ n.factorization 137089 ∧ Odd (n.factorization 274177)) →
+    (S.card = 3 → (∀ r : ℕ, r.Prime → r ∣ padicValNat 2 n / 64 → 41 ≤ r) ∧
+      256 ∣ n.factorization 67280421310721 ∧ n.factorization 274177 = 1 ∧ 8192 ∣ n.factorization 137089) →
     padicValNat 2 n ≤ A
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1.H2 := by
@@ -993,12 +1626,23 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
   have pc : p ∈ T := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨pl, pu⟩, ((hS p).mp pS).1, pne⟩
   let t : ↥T := ⟨p, pc⟩
   have sieve := exponent_sieve hn hS hz upper ha h5 small hb
+  have triple {b : ℕ} (fixed : b = 137089 ∨ b = 274177) (mem : b ∈ S) (e8 : 8 ∣ n.factorization b) :=
+    Triple.triple_consequences hn hS (fun r rs ↦ (hz r rs).1) h5 h19 ha small pS hQmem mem
+      pl pu pne fixed lower hQ.2 e8
   rcases cases with evenCase | oddCase
   · have hbnd := HB1 t n hn S hS hz upper residue small ⟨h3,h5,h7,h19,h31,h223,h991,h1783⟩
-      lower ha sieve size3 size whenOut pS least hQ evenCase
+      lower ha sieve size3 size whenOut pS least hQ evenCase (fun count ↦ by
+        have mem := (hS 274177).mpr ⟨by norm_num, by decide,
+          (pow_dvd_pow 274177 (by decide : 2 ≤ 8)).trans evenCase.1⟩
+        obtain ⟨rough, largeQ, evenResult, oddResult⟩ := triple (Or.inr rfl) mem evenCase.2 count
+        exact ⟨rough, largeQ, evenResult rfl⟩)
     exact hbnd.trans ((Finset.le_sup (f := B1) (Finset.mem_univ t)).trans (le_max_left _ _))
   · have hbnd := HB2 t n hn S hS hz upper residue small ⟨h3,h5,h7,h19,h31,h223,h991,h1783⟩
-      lower ha sieve size3 size whenOut pS least hQ oddCase
+      lower ha sieve size3 size whenOut pS least hQ oddCase (fun count ↦ by
+        have mem := (hS 137089).mpr ⟨by norm_num, by decide,
+          (pow_dvd_pow 137089 (by decide : 2 ≤ 8)).trans oddCase.1⟩
+        obtain ⟨rough, largeQ, evenResult, oddResult⟩ := triple (Or.inl rfl) mem oddCase.2.1 count
+        exact ⟨rough, largeQ, oddResult rfl⟩)
     exact hbnd.trans ((Finset.le_sup (f := B2) (Finset.mem_univ t)).trans (le_max_right _ _))
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H2_R1
