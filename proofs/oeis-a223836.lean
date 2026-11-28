@@ -1325,7 +1325,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a223836.main := by
       ext d
       cases d with
       | zero => simp
-      | succ d => simp [coeff_succ_X_mul]
+      | succ d =>
+        rw [coeff_succ_X_mul]
+        simp only [coeff_mk]
+        exact if_neg (Nat.succ_ne_zero d)
     rw [hmk, mul_assoc] at hgf
     exact mul_left_cancel₀ X_ne_zero hgf
   · intro n hn
