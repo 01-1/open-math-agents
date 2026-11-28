@@ -79,19 +79,16 @@ lemma key_bound (r : ℕ) (L : ℝ) (hL : 1 ≤ L)
 lemma bddAbove_range (n : ℕ) :
     BddAbove (Set.range fun k : ℕ =>
       (ω (n + k) : ℝ) * (Real.log (Real.log (k : ℝ)) / Real.log (k : ℝ))) := by
-  refine ⟨6 + ∑ j ∈ Finset.range (n + 3),
-    |(ω (n + j) : ℝ) * (Real.log (Real.log (j : ℝ)) / Real.log (j : ℝ))|, ?_⟩
+  let f (k : ℕ) := (ω (n + k) : ℝ) * (Real.log (Real.log (k : ℝ)) / Real.log (k : ℝ))
+  change BddAbove (Set.range f)
+  refine ⟨6 + ∑ j ∈ Finset.range (n + 3), |f j|, ?_⟩
   rintro _ ⟨k, rfl⟩
-  have hsum : 0 ≤ ∑ j ∈ Finset.range (n + 3),
-      |(ω (n + j) : ℝ) * (Real.log (Real.log (j : ℝ)) / Real.log (j : ℝ))| :=
+  have hsum : 0 ≤ ∑ j ∈ Finset.range (n + 3), |f j| :=
     Finset.sum_nonneg fun i _ => abs_nonneg _
   by_cases hk : k < n + 3
-  · have h1 := Finset.single_le_sum
-      (f := fun j : ℕ => |(ω (n + j) : ℝ) * (Real.log (Real.log (j : ℝ)) / Real.log (j : ℝ))|)
+  · have h1 := Finset.single_le_sum (f := fun j => |f j|)
       (fun i _ => abs_nonneg _) (Finset.mem_range.mpr hk)
-    have h2 := le_abs_self ((ω (n + k) : ℝ) * (Real.log (Real.log (k : ℝ)) / Real.log (k : ℝ)))
-    simp only at h1 ⊢
-    linarith
+    linarith [le_abs_self (f k)]
   · have hk' : n + 3 ≤ k := not_lt.mp hk
     have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast (by omega : 3 ≤ k)
     have hL : 1 ≤ Real.log (k : ℝ) := by
@@ -111,10 +108,10 @@ lemma bddAbove_range (n : ℕ) :
       linarith
     have key := key_bound (ω (n + k)) (Real.log (k : ℝ)) hL hfac
     have hLpos : 0 < Real.log (k : ℝ) := by linarith
-    have h6 : (ω (n + k) : ℝ) * (Real.log (Real.log (k : ℝ)) / Real.log (k : ℝ)) ≤ 6 := by
+    have h6 : f k ≤ 6 := by
+      dsimp [f]
       rw [← mul_div_assoc, div_le_iff₀ hLpos]
       exact key
-    simp only
     linarith
 
 /-- `(n + 1) * (n + 27) ≤ 2 ^ n` for `n ≥ 9`. -/
@@ -130,16 +127,17 @@ lemma witness (ε : ℝ) (n : ℕ) (hn : 9 ≤ n)
     (hlog : -Real.log (Real.log 2 / 2) ≤ ε * Real.log (n : ℝ)) :
     1 - ε ≤ (ω (n + (n.lcmUpto - n)) : ℝ) *
       (Real.log (Real.log ((n.lcmUpto - n : ℕ) : ℝ)) / Real.log ((n.lcmUpto - n : ℕ) : ℝ)) := by
+  set k := n.lcmUpto - n with hk
   have hp := pow_bound n hn
   -- `n + 27 ≤ lcm (1, …, n)`
   have hlcm : n + 27 ≤ n.lcmUpto := by
     have h := Chebyshev.two_pow_le_mul_lcmUpto n
     exact Nat.le_of_mul_le_mul_left (le_trans hp h) (Nat.succ_pos n)
-  have hadd : n + (n.lcmUpto - n) = n.lcmUpto := Nat.add_sub_of_le (by omega)
-  have hk27 : 27 ≤ n.lcmUpto - n := by omega
-  have hkle : n.lcmUpto - n ≤ n.lcmUpto := Nat.sub_le _ _
+  have hadd : n + k = n.lcmUpto := Nat.add_sub_of_le (by omega)
+  have hk27 : 27 ≤ k := by omega
+  have hkle : k ≤ n.lcmUpto := Nat.sub_le _ _
   -- `ω (lcm (1, …, n)) = π n`
-  have hω : ω (n + (n.lcmUpto - n)) = n.primeCounting := by
+  have hω : ω (n + k) = n.primeCounting := by
     rw [hadd, ArithmeticFunction.cardDistinctFactors_apply, ← List.card_toFinset]
     exact (congrArg Finset.card (Nat.primeFactors_lcmUpto n)).trans
       (Nat.primesLE_card_eq_primeCounting n)
@@ -164,8 +162,8 @@ lemma witness (ε : ℝ) (n : ℕ) (hn : 9 ≤ n)
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hTpos : 0 < Chebyshev.psi (n : ℝ) := lt_of_lt_of_le (by positivity) hTc
   -- `exp 1 ≤ log k ≤ ψ n`
-  have hkR : (27 : ℝ) ≤ ((n.lcmUpto - n : ℕ) : ℝ) := by exact_mod_cast hk27
-  have hkpos : (0 : ℝ) < ((n.lcmUpto - n : ℕ) : ℝ) := by linarith
+  have hkR : (27 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk27
+  have hkpos : (0 : ℝ) < (k : ℝ) := by linarith
   have hexp3 : Real.exp (Real.exp 1) < 27 := by
     have h1 : Real.exp (Real.exp 1) < Real.exp 3 := Real.exp_lt_exp.mpr Real.exp_one_lt_three
     have h2 : Real.exp 3 = Real.exp 1 ^ 3 := by
@@ -175,16 +173,16 @@ lemma witness (ε : ℝ) (n : ℕ) (hn : 9 ≤ n)
       pow_lt_pow_left₀ Real.exp_one_lt_three (Real.exp_pos 1).le (by norm_num)
     rw [h2] at h1
     linarith
-  have hL1 : Real.exp 1 ≤ Real.log ((n.lcmUpto - n : ℕ) : ℝ) := by
+  have hL1 : Real.exp 1 ≤ Real.log (k : ℝ) := by
     rw [Real.le_log_iff_exp_le hkpos]
     linarith
-  have hLT : Real.log ((n.lcmUpto - n : ℕ) : ℝ) ≤ Chebyshev.psi (n : ℝ) := by
+  have hLT : Real.log (k : ℝ) ≤ Chebyshev.psi (n : ℝ) := by
     rw [hTeq]
     exact Real.log_le_log hkpos (by exact_mod_cast hkle)
   have hT3 : Real.exp 1 ≤ Chebyshev.psi (n : ℝ) := le_trans hL1 hLT
   -- monotonicity of `log x / x`
   have hanti : Real.log (Chebyshev.psi (n : ℝ)) / Chebyshev.psi (n : ℝ) ≤
-      Real.log (Real.log ((n.lcmUpto - n : ℕ) : ℝ)) / Real.log ((n.lcmUpto - n : ℕ) : ℝ) :=
+      Real.log (Real.log (k : ℝ)) / Real.log (k : ℝ) :=
     Real.log_div_self_antitoneOn (Set.mem_Ici.mpr hL1) (Set.mem_Ici.mpr hT3) hLT
   -- `log (ψ n) ≥ (1 - ε) * log n`
   have hlogT : (1 - ε) * Real.log (n : ℝ) ≤ Real.log (Chebyshev.psi (n : ℝ)) := by
@@ -202,18 +200,16 @@ lemma witness (ε : ℝ) (n : ℕ) (hn : 9 ≤ n)
     _ ≤ (n.primeCounting : ℝ) * (Real.log (Chebyshev.psi (n : ℝ)) / Chebyshev.psi (n : ℝ)) := by
         rw [← mul_div_assoc, div_le_div_iff₀ hlogn hTpos]
         nlinarith
-    _ ≤ (n.primeCounting : ℝ) * (Real.log (Real.log ((n.lcmUpto - n : ℕ) : ℝ)) /
-          Real.log ((n.lcmUpto - n : ℕ) : ℝ)) :=
+    _ ≤ (n.primeCounting : ℝ) * (Real.log (Real.log (k : ℝ)) /
+          Real.log (k : ℝ)) :=
         mul_le_mul_of_nonneg_left hanti hπ
 
 end OMAaux
 
 theorem OMA.solution : type_of% @Erdos1203.erdos_1203.variants.lower_bound := by
   intro ε hε
-  have h1 : ∀ᶠ n : ℕ in atTop, -Real.log (Real.log 2 / 2) ≤ ε * Real.log (n : ℝ) := by
-    have ht : Tendsto (fun n : ℕ => ε * Real.log (n : ℝ)) atTop atTop :=
-      Tendsto.const_mul_atTop hε (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-    exact ht.eventually_ge_atTop _
+  have h1 : ∀ᶠ n : ℕ in atTop, -Real.log (Real.log 2 / 2) ≤ ε * Real.log (n : ℝ) :=
+    (Tendsto.const_mul_atTop hε (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)).eventually_ge_atTop _
   filter_upwards [h1, eventually_ge_atTop 9] with n hn1 hn9
   have hw := OMAaux.witness ε n hn9 hn1
   have hb := le_ciSup (OMAaux.bddAbove_range n) (n.lcmUpto - n)
