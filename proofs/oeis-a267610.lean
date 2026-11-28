@@ -45,32 +45,30 @@ lemma rows (n : ℕ) :
         rcases h with rfl | rfl <;> simp at e <;>
           simp (disch := omega) only [outside] <;>
           push_cast <;> ring_nf at e ⊢ <;> rw [e] <;> decide
-      · obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-        have l := ih.1 j (by omega)
-        have r := ih.1 (j+1) (by omega)
-        push_cast at *
-        ring_nf at l r ⊢
-        rw [l,r,even_rule]
+      · cases k with
+        | zero => omega
+        | succ j =>
+          have l := ih.1 j (by omega)
+          have r := ih.1 (j+1) (by omega)
+          push_cast at *
+          ring_nf at l r ⊢
+          rw [l,r,even_rule]
     · intro k hk
-      cases k with
-      | zero => rw [outside n.succ _ (by omega)]; simp
-      | succ k =>
-        by_cases h : k ≤ n
-        · simp only [cell]
-          have e := ih.1 k h
+      by_cases h : k=0 ∨ k=n+2
+      · rcases h with rfl | rfl <;> rw [outside _ _ (by omega)] <;> simp
+      · cases k with
+        | zero => omega
+        | succ k =>
+          have e := ih.1 k (by omega)
           have l := ih.2 k (by omega)
           have r := ih.2 (k+1) (by omega)
           conv_rhs => rw [Nat.choose_succ_succ]
+          simp only [cell]
           push_cast at *
           ring_nf at e l r ⊢
-          rw [e,l,r,odd_rule]
-          rw [Bool.eq_iff_iff]
+          rw [e,l,r,odd_rule,Bool.eq_iff_iff]
           simp [Nat.add_comm k 1]
           omega
-        · have : k = n+1 := by omega
-          subst k
-          rw [outside n.succ _ (by omega)]
-          simp
 
 /-- Splitting a prefix into consecutive pairs. -/
 lemma sum_pairs (f : ℕ → ℕ) (m : ℕ) :
@@ -86,10 +84,9 @@ lemma row_count (n : ℕ) : onCount 182 n +
   unfold onCount
   rw [sum_range_succ, sum_pairs, card_eq_sum_ones, sum_filter,
     sum_range_succ' _ (n+1), sum_range_succ]
-  have last := (rows n).1 n (by omega)
   push_cast
-  simp [last]
-  rw [card_eq_sum_ones, sum_filter, show ∀ u v : ℕ, u+1+(v+1+1)=u+v+3 by omega,
+  simp [(rows n).1 n le_rfl, -sum_boole]
+  rw [show ∀ u v : ℕ, u+1+(v+1+1)=u+v+3 by omega,
     ← sum_add_distrib, sum_congr rfl (g := fun _ => 2) ?_]
   · simp [Nat.mul_comm]
   · intro k hk
