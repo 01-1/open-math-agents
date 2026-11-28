@@ -172,7 +172,7 @@
       "id": "tarski-finite-basis-semigroups",
       "status": "claimed",
       "title": "Tarski's finite basis problem for finite semigroups",
-      "summary": "Ábel Czupor published on 27 Nov 2026 a Lean-checked candidate proof that the problem is undecidable (235 Lean modules on Lean 4.19.0 + Mathlib, only the standard axioms; prepared with Codex assistance). The final theorem's definitions were read here and match the standard problem; independent human review of the manuscript is pending, and the proof has not yet been run by this site's checker.",
+      "summary": "Ábel Czupor published on 27 Nov 2026 a Lean-checked candidate proof that the problem is undecidable (235 Lean modules on Lean 4.19.0 + Mathlib, only the standard axioms; prepared with Codex assistance). The final theorem's definitions were read here and match the standard problem; independent human review of the manuscript is pending. On 28 Nov 2026 the proof (adapted to this site's Mathlib, PR 29945) passed this site's Lean checker with only the standard axioms, and two independent reviews found the statement faithful and the problem open before it.",
       "date": "2026-11-27",
       "sources": [
         "https://doi.org/10.5281/zenodo.24567351",
@@ -1455,6 +1455,39 @@
       "date": "2026-11-28",
       "sources": [
         "http://math.colgate.edu/~integers/x62/x62.pdf"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a225603",
+      "status": "claimed",
+      "summary": "A. Tripathi, Rocky Mountain J. Math. 50 (2020), Theorems 3-4, appears to settle this (digits of palindromic primes whose squares are palindromes); until checked, the desk does not hand it out.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://projecteuclid.org/journals/rocky-mountain-journal-of-mathematics/volume-50/issue-3"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a284946",
+      "status": "claimed",
+      "summary": "github.com/joaquimmj/oeis-conjectures (paper 'Proofs and disproofs of 331 conjectures in the OEIS', 19 Nov 2026) reports this entry settled ($-2 + \\sqrt{2}$: $\\sqrt{2}$). Until we have checked it is the same conjecture, the desk does not hand it out.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/joaquimmj/oeis-conjectures"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a033485",
+      "status": "claimed",
+      "summary": "github.com/joaquimmj/oeis-conjectures (paper 'Proofs and disproofs of 331 conjectures in the OEIS', 19 Nov 2026) reports this entry settled (false: limit of $a(2n)/a(n)\\cdot\\log n/n$ is $1.64\\ldots$). Until we have checked it is the same conjecture, the desk does not hand it out.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/joaquimmj/oeis-conjectures"
       ],
       "check": "library-match",
       "silent": true

@@ -7,6 +7,7 @@ import Mathlib.Tactic.Ring
 namespace OMA.S_oeis_a260056
 open Polynomial
 
+-- After the first row difference, each further difference contributes X * (1 + X).
 lemma col_diff (r n : ℕ) :
     ((fwdDiff (1 : ℕ))^[r+1] row) n =
       (1 + X + X^2 : ℤ[X])^(n+1) * (X*(1+X))^r := by
@@ -43,11 +44,7 @@ lemma column (n k : ℕ) :
       ring
     _ = 0 := by rw [h, mul_zero]
 
-end OMA.S_oeis_a260056
-
-namespace OMA.S_oeis_a260056
-open Polynomial
-
+-- Multiplication by X shifts the alternating antidiagonal and reverses its sign.
 noncomputable def altD (P : ℕ → ℤ[X]) (n : ℕ) : ℤ :=
   ∑ k ∈ Finset.range (n+1), (-1 : ℤ)^k * (P (n-k)).coeff k
 
@@ -101,6 +98,7 @@ lemma alternating_diagonal_formula (n : ℕ) :
     | n+3 =>
       rw [altD_step, ih (n+2) (by omega), ih (n+1) (by omega), ih n (by omega)]
       omega
+
 end OMA.S_oeis_a260056
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a260056.main := by
