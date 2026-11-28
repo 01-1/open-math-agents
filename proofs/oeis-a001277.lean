@@ -146,3 +146,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a001277.main := by
     push_cast
     simp only [show k + 3 + 1 + 1 = k + 3 + 2 by rfl] at e5
     linear_combination e5 - ((k : ℤ) + 4) * e4 - ((k : ℤ) + 4) * e3 + hD'
+-- Re-run after the statement or reduction merged upstream.
