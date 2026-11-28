@@ -7,8 +7,15 @@ import Mathlib.Logic.Equiv.Fin.Basic
 -- The binary hypothesis asks only for a nearby odd leading minor. The
 -- 2-adic hypothesis tests a Schur complement of logarithmic dimension
 -- using logarithmic precision, with the unit denominator cleared.
+-- For an odd leading pivot A of order k < n, the cleared Schur block
+-- satisfies det S_scaled = (det A)^(n-k-1) * det H_n. The factor is odd,
+-- so the H2 test is pivot-independent. With H1, H2 is equivalent to
+-- v2(det H_n) < 2 * floor(log2 n) for every n > 176. If H1 chooses k = n,
+-- the full determinant is already odd.
 -- Both H1 and H2 remain open. Exact computations tested H1 through 2000000
--- and H2 through 350000. The largest observed valuation was 22 at order 248502.
+-- and audited all 5788408 eligible pairs through order 350000. No pair
+-- failed. The maximum valuation was 22 at order 248502 (precision 34).
+-- The tightest margin was 4 bits at order 398 (valuation 12, precision 16).
 -- H1 looks closer to a proof because it only asks for a gap bound over F2
 -- in the Hankel discrepancy recurrence. H2 must also control higher-order
 -- cancellation, which already occurs in Schur blocks of size one.
