@@ -121,19 +121,25 @@ private theorem total_by_gap (n : ℕ) {r : ℕ} (h : 0 < r) :
     (Finset.sum_fiberwise' Finset.univ (gap h)
       (fun d => (n + 1 - d.val) * (n + 1)^(5 - r))).symm
 
+private theorem gap_sub (n d : ℕ) (hd : 0 < d) : 1 + n - d = n - (d - 1) := by
+  omega
 private theorem total_three (n : ℕ) :
     totalBlocks n 3 = (n + 1)^2 * (3 * (n - 1) + 4 * (n - 2) + 3 * (n - 3)) := by
   rw [total_by_gap n (by decide : 0 < 3)]
-  norm_num [gap_counts (0 : Fin 3), Nat.choose, Fin.sum_univ_succ] <;> ring
+  norm_num [gap_counts (0 : Fin 3), Nat.choose, Fin.sum_univ_succ]
+  try simp (disch := decide) only [gap_sub]
+  ring
 
 private theorem total_four (n : ℕ) :
     totalBlocks n 4 = (n + 1) * (2 * (n - 2) + 3 * (n - 3)) := by
   rw [total_by_gap n (by decide : 0 < 4)]
-  norm_num [gap_counts (1 : Fin 3), Nat.choose, Fin.sum_univ_succ] <;> ring
+  norm_num [gap_counts (1 : Fin 3), Nat.choose, Fin.sum_univ_succ]
+  try simp (disch := decide) only [gap_sub]
+  ring
 
 private theorem total_five (n : ℕ) : totalBlocks n 5 = n - 3 := by
   rw [total_by_gap n (by decide : 0 < 5)]
-  norm_num [gap_counts (2 : Fin 3), Nat.choose, Fin.sum_univ_succ]
+  norm_num [gap_counts (2 : Fin 3), Nat.choose, Fin.sum_univ_succ] <;> omega
 
 private theorem pos_mem {n : ℕ} {w : ArrayChoice n} {t : ℕ} {i : Fin 5} :
     i ∈ positions w t ↔ value w i = t := by simp [positions]
