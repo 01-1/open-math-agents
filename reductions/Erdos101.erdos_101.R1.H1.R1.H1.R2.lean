@@ -14,6 +14,8 @@ product of the point and anchor counts. Lines meeting an anchor cost one
 more such product. A single coloring then puts the remaining witnesses
 into sixteen prescribed roles on at least one out of 16^16 of the lines.
 Both the finite exclusions and the coloring bound are proved below.
+In particular, the eight generating anchors attached to any two distinct
+points of a retained line form a configuration with no collinear triple.
 
 The directed count strengthens the fixed shared-endpoint estimate in
 notes 189769 and 189775 on the anchor problem. The five-point subset
