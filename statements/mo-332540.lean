@@ -18,7 +18,7 @@ namespace OMA.S_mo_332540
 
 noncomputable def gapCount (comparison : ℝ → ℝ → Prop) (exponent x : ℝ) : ℝ := by
   classical
-  exact ((range (⌊x⌋₊ + 1)).filter fun n =>
+  exact ↑((range (⌊x⌋₊ + 1)).filter fun n =>
     (Nat.nth Nat.Prime (n + 1) : ℝ) ≤ x ∧
       comparison ((Nat.nth Nat.Prime (n + 1) : ℝ) - Nat.nth Nat.Prime n)
         (Real.log x ^ exponent)).card
