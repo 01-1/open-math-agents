@@ -451,3 +451,4 @@ end OMA.Helpers
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a250761.main :=
   ⟨fun n _ => OMA.Helpers.a_closed n, OMA.Helpers.gen_fun761, OMA.Helpers.recurrence761⟩
+-- Re-run after the statement or reduction merged upstream.
