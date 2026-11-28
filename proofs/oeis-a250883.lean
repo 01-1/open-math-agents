@@ -867,3 +867,4 @@ end OMA.Helpers
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a250883.main :=
   ⟨OMA.Helpers.gen_fun883, OMA.Helpers.recurrence883⟩
+-- Re-run after the statement or reduction merged upstream.
