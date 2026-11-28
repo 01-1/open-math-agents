@@ -29108,6 +29108,30 @@
     "https://oeis.org/A007426"
    ],
    "reason": "Meeussen's conjecture T(n,1) = tau_4(n+1) is stated faithfully, with solid partitions as order ideals of N^4. But it follows directly from the definitions. A finite order ideal with exactly one removable cell has a unique maximal element, so it is a box [0,a]x[0,b]x[0,c]x[0,d], and these boxes of size n+1 are counted by tau_4(n+1). This is a definitional triviality, not a substantive open problem."
+  },
+  "oeis-a227054": {
+   "date": "2026-11-28",
+   "pr": 37168,
+   "evidence": [
+    "https://oeis.org/A227054"
+   ],
+   "reason": "The statement only claims that, for 1 <= n <= 729, a(n) = 0 iff n is one of the 20 listed indices. That is a finite check: an explicit witness for each nonzero n and a bounded factorization argument for each listed square. The real conjecture behind the list (a(n) = 0 iff n = m^2 with m >= 2, m not 2 mod 4) is not formalized. It follows from the classical Pell analysis of (2j+1)^2 - n(2k+1)^2 = 1-n."
+  },
+  "oeis-a343883": {
+   "date": "2026-11-28",
+   "pr": 37547,
+   "evidence": [
+    "https://oeis.org/A343883"
+   ],
+   "reason": "Formalization artefact. As written, main parses as forall k, ((1 <= k -> A340179(k) | A023896(k)) <-> k in {3,4,6,8,10,16,30,54}), since -> binds tighter than <->. The disproof just takes k = 0, where the implication is vacuously true and 0 is not in the set. The actual conjecture (only these 8 positive k qualify) is untouched."
+  },
+  "oeis-a070973": {
+   "date": "2026-11-28",
+   "pr": 37295,
+   "evidence": [
+    "https://oeis.org/A070973"
+   ],
+   "reason": "The disproof attacks conjecture (ii), that a(x) = n is always solvable, only at n = 1. It uses the formal definition a(x) = sInf{k : x | floor(3^k/2^k)}, which allows k = 0 and so gives a(1) = 0. The entry has a(1) = 1 (k >= 1), so with the source's convention the value 1 is attained at x = 1. The counterexample is an artefact of the k = 0 junk choice; conjecture (i) and the real content of (ii) remain open."
   }
  },
  "known": {
@@ -54617,6 +54641,323 @@
     "https://oeis.org/A176553"
    ],
    "reason": "Rotondo's conjecture (terms are Loeschian) is stated faithfully. But the entry already contains its proof (Jianing Song, comment). If some prime p == 2 mod 3 has odd exponent in m, then 3 | 1+p | sigma(m). The divisor concatenation is == sigma(m) mod 3 (10 == 1), so it is divisible by 3, exceeds 3, and is composite. The site proof is the same argument."
+  },
+  "oeis-a378495": {
+   "date": "2026-11-28",
+   "pr": 37141,
+   "evidence": [
+    "https://oeis.org/A378495",
+    "https://doi.org/10.5281/zenodo.23445724",
+    "https://doi.org/10.5281/zenodo.23903309",
+    "https://github.com/the-omega-institute/trureturing/blob/main/Problems/oeis-a378495-terminal-difference.md"
+   ],
+   "reason": "The statement is the entry's third conjecture, T(n,n-2) - T(n,n) = (n-3)!(n-4)(n-1)/2 for n >= 5, and it is stated faithfully. But this was already proved: L.-H. Su (Zenodo 23445724, 18 Oct 2026, Prop. 7.4 / Rem. 7.5) and A. Kallat (arXiv:2610.40342, Thm 4.1(c)). trureturing also has it as Problems/oeis-a378495-terminal-difference.md, committed 30 Oct 2026. The site proof dates from 28 Nov 2026."
+  },
+  "oeis-a137328": {
+   "date": "2026-11-28",
+   "pr": 37517,
+   "evidence": [
+    "https://oeis.org/A137328",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/NumberComplexity/A137328Refutation.lean"
+   ],
+   "reason": "The site disproves 'every prime appears' with the prime 2. For n >= 1 the subtracted primorial is even, and prime(n) - even = 2 is impossible. That is a degenerate case of the literal wording: the interesting question is about odd primes, which is left open. The same refutation at p = 2 is already in thatnealpatel/proofs (A137328Refutation.lean), in the 2026-11-28 13:47 UTC tree snapshot, before the site proof (17:53 UTC)."
+  },
+  "oeis-a128391": {
+   "date": "2026-11-28",
+   "pr": 37357,
+   "evidence": [
+    "https://oeis.org/A128391",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/NumberComplexity/A128391Refutation.lean"
+   ],
+   "reason": "The site disproves Adamson's 'only k=24 gives a zero' for A054523^k * tau. thatnealpatel/proofs has A128391Refutation.lean, in the 13:47 UTC 28 Nov tree snapshot, before the site proof (17:45 UTC). It uses Howroyd's Dirichlet-convolution view: tau(p) + k(p-1) = 0 at p = 59 for k = 89469030. Same refuted claim, so known. The reading of 'A018391' as A128391 is the same in both."
+  },
+  "oeis-a128392": {
+   "date": "2026-11-28",
+   "pr": 37362,
+   "evidence": [
+    "https://oeis.org/A128392",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/NumberComplexity/A128392Refutation.lean"
+   ],
+   "reason": "The site disproves Adamson's 'only k=12 gives a zero' for A126988^k * tau. thatnealpatel/proofs has A128392Refutation.lean (tau(7) + 2392*7 = 0, so k = 2392 vanishes at n = 7), in the 13:47 UTC 28 Nov tree snapshot, before the site proof (17:45 UTC). Same refuted claim, so known."
+  },
+  "oeis-a128381": {
+   "date": "2026-11-28",
+   "pr": 37355,
+   "evidence": [
+    "https://oeis.org/A128381",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/NumberComplexity/A128381Refutation.lean"
+   ],
+   "reason": "The site disproves Adamson's 'only k=6 and k=24 give a zero' for k binomial transforms of tau. thatnealpatel/proofs already has A128381Refutation.lean: B_k(2) = (k-6)(k-42), so k = 42 also gives a zero. It is in the 13:47 UTC 28 Nov tree snapshot, before the site proof (17:45 UTC). Same refutation, so known."
+  },
+  "oeis-a166103": {
+   "date": "2026-11-28",
+   "pr": 37493,
+   "evidence": [
+    "https://oeis.org/A166103",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/NumberComplexity/A166103SquaresWhosePrime.lean"
+   ],
+   "reason": "Karttunen's conjecture a(n) = A166102(n)/3 (every A166102 term is divisible by 3, and x is in A166103 iff 3x is in A166102) is stated faithfully. thatnealpatel/proofs already proves exactly this in A166103SquaresWhosePrime.lean, built on A166102OddJacobiSymbol. It is in the 13:47 UTC 28 Nov snapshot, before the site proof (17:52 UTC)."
+  },
+  "oeis-a135507": {
+   "date": "2026-11-28",
+   "pr": 28784,
+   "evidence": [
+    "https://oeis.org/A135507",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A135507LcmPrimeLies.lean",
+    "https://github.com/thatnealpatel/proofs/commits/main/Proofs/Enumerative/A135507LcmPrimeLies.lean"
+   ],
+   "reason": "McEachen's claim holds for a trivial reason: every prime p is a term of A140460 or 2 plus a term, so the hypothesis about A135507 is irrelevant. The site proof says so itself. thatnealpatel/proofs proved the same thing in A135507LcmPrimeLies.lean, committed 21 Oct 2026, so known. The statement is also near-trivial."
+  },
+  "oeis-a175287": {
+   "date": "2026-11-28",
+   "pr": 37160,
+   "evidence": [
+    "https://oeis.org/A175287",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A175287SumCeilPerimeter.lean"
+   ],
+   "reason": "The conjecture is that partial sums of ceil(n^2/4) count perimeter-magic order-3 triangles with magic sum n+2, up to rotation. thatnealpatel/proofs already proves exactly this (rotation orbits, entries not necessarily distinct) in A175287SumCeilPerimeter.lean. That file is in the 13:47 UTC 28 Nov snapshot, before the site proof (17:36 UTC)."
+  },
+  "oeis-a227051": {
+   "date": "2026-11-28",
+   "pr": 37343,
+   "evidence": [
+    "https://oeis.org/A227051",
+    "https://github.com/the-omega-institute/trureturing/blob/main/D5/S1/Recurrence/Residue/HannaMixedTrigHyperbolicModTen.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/main/Library/RecurrenceComposition/hanna2013a227051.md"
+   ],
+   "reason": "Hanna's conjecture a(n) == 3 (mod 10) for n > 0, for the e.g.f. 1/(cos x - sin x sinh x), is stated faithfully through the e.g.f. product identity. trureturing already has a sorry-free proof (D5/S1/Recurrence/Residue/HannaMixedTrigHyperbolicModTen.lean, theorem result, mod 2 and mod 5 combined), committed 2026-10-29. The site proof dates from 2026-11-28."
+  },
+  "oeis-a005926": {
+   "date": "2026-11-28",
+   "pr": 37312,
+   "evidence": [
+    "https://oeis.org/A005926",
+    "https://github.com/the-omega-institute/trureturing/blob/main/D5/S3/Analytic/Asymptotics/OeisA005926Diamond.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/main/Problems/oeis-a005926-diamond-summatory-asymptotic.md"
+   ],
+   "reason": "Kotesovec's summatory asymptotic Sum_{k<=n} a(k) ~ Pi n^(3/2)/48 for the diamond edge-midpoint theta series is stated faithfully (lattice definition 16|x-m|^2 = n). trureturing proved the same asymptotic, sorry-free, in D5/S3/Analytic/Asymptotics/OeisA005926Diamond.lean. That file was committed 2026-11-27 06:30 UTC, through Morris's g.f. (equivalent to the lattice count). The site proof is 2026-11-28 17:43 UTC."
+  },
+  "oeis-a003162": {
+   "date": "2026-11-28",
+   "pr": 37260,
+   "evidence": [
+    "https://oeis.org/A003162",
+    "https://arxiv.org/abs/1806.02685",
+    "https://github.com/VictorLiwentao/lean-oeis-proofs"
+   ],
+   "reason": "Both claims are stated faithfully: Bala's odd-r divisibility S(1,n) | S(r,n), and the p^(3k) supercongruence for b(n) = a(2n-1). The proof header says the divisibility is Guo–Lian (arXiv:1806.02685, eq. (1.4)). It also says the supercongruence certificates are taken from Wentao Li's public lean-oeis-proofs A003161.lean (commit 41f7b2b), where A003162(2n-1) = B_3(n) is the same cubic ballot tower. The site's own A003161 is already marked known. Proof adapted from earlier public work, so known."
+  },
+  "oeis-a163704": {
+   "date": "2026-11-28",
+   "pr": 37250,
+   "evidence": [
+    "https://oeis.org/A163704"
+   ],
+   "reason": "The site states Hardin's order-4 recurrence and Barker's g.f. and closed form for n X 2 arrays. The entry itself says 'Formulas confirmed using the transfer matrix method. - Andrew Howroyd, Dec 24 2025', so the formulas were settled before the site proof (2026-11-28). The statement reads the definition reasonably (orthogonal adjacency, at most two 1-neighbours, a path from the left column to the lower right corner)."
+  },
+  "oeis-a231104": {
+   "date": "2026-11-28",
+   "pr": 37335,
+   "evidence": [
+    "https://oeis.org/A231104",
+    "https://isitsolved.com/journal/216940add78a"
+   ],
+   "reason": "Barker's g.f. and closed form for Hardin's n X 4 0..3 arrays, stated faithfully. isitsolved iis:2611.00271 ('Width-4 arrays round 8', filed 2026-11-28 09:04 UTC) lists A231104 as 'Barker g.f. proved; Hardin recurrence (n>2) proved' by exact transfer matrices. That was before the site proof (2026-11-28 17:44 UTC), and the closed form is immediate from the g.f."
+  },
+  "oeis-a116385": {
+   "date": "2026-11-28",
+   "pr": 37354,
+   "evidence": [
+    "https://oeis.org/A116385",
+    "https://isitsolved.com/journal/64b8fcb12863"
+   ],
+   "reason": "Mathar's P-recurrence (n+4)a(n) - 2a(n-1) - (7n+8)a(n-2) + 6a(n-3) + 12(n-2)a(n-4) = 0 for n >= 4 is stated faithfully, using the Bessel-coefficient definition, which reproduces the data. isitsolved iis:2611.00211 (filed 2026-11-28 02:37 UTC) decided this exact recurrence true for all n >= 4 ('A116385 e.g.f. Bessel ... true, all n>=4'). That was before the site proof (17:45 UTC). It is also routine, since a(n) is an explicit combination of central binomials."
+  },
+  "oeis-a180319": {
+   "date": "2026-11-28",
+   "pr": 37337,
+   "evidence": [
+    "https://oeis.org/A180319",
+    "https://oeis.org/A035008",
+    "https://en.wikipedia.org/wiki/Knight%27s_graph"
+   ],
+   "reason": "Barker's closed form 4(4n^2-9n+4) (n>1), recurrence and g.f. for ordered knight moves on n X 2n are stated faithfully. But this is the classical edge count of the m X k knight's graph, 4mk - 6(m+k) + 8 (Wikipedia, 'Knight's graph'; also the analogous proved square case A035008): doubling at m=n, k=2n gives 16n^2-36n+16 at once. Known and essentially trivial."
+  },
+  "oeis-a269878": {
+   "date": "2026-11-28",
+   "pr": 37408,
+   "evidence": [
+    "https://oeis.org/A269878",
+    "https://oeis.org/A269876"
+   ],
+   "reason": "The site states Barker's formulas for the partial sums of the 2D Rule 43 (von Neumann) ON count. The count itself, A269876 with the same encoding, was proved and confirmed on this site earlier (proof 2026-11-28 07:39 UTC, PR 15337). This proof is 17:48 UTC. The partial-sum closed forms, recurrence and g.f. follow by summing A269876's parity closed forms. This is a site corollary, as with the already-known sister A269879."
+  },
+  "oeis-a269913": {
+   "date": "2026-11-28",
+   "pr": 37574,
+   "evidence": [
+    "https://oeis.org/A269913",
+    "https://oeis.org/A269910",
+    "https://doi.org/10.5281/zenodo.24384895"
+   ],
+   "reason": "The site states Barker's formulas for the first differences of the 2D Rule 3 (von Neumann) ON count. The count A269910 was proved and confirmed on this site earlier (proof 2026-11-28 07:35 UTC, PR 15001); this proof is 17:57 UTC. Cohen's Zenodo 24384895 (20 Nov 2026) also proves the Rule 3 counts. The differenced closed forms, recurrence and g.f. follow at once. Corollary, as with the already-known sister A269912."
+  },
+  "oeis-a283864": {
+   "date": "2026-11-28",
+   "pr": 37453,
+   "evidence": [
+    "https://oeis.org/A283864",
+    "https://oeis.org/A283849"
+   ],
+   "reason": "Wu's recurrence (n>25) and g.f. for the decimal value of the left x-axis row of 2D Rule 734. Sister A283849 is the same 0/1 row written in base 10, and it was proved and confirmed on this site earlier (proof 2026-11-28 11:10 UTC, PR 27489; this proof 17:50 UTC). That proof had to pin down the exact row pattern, so A283864(n) is the same digits read in base 2, and Wu's base-16 recurrence mirrors the base-10^4 one. A site twin rather than a new solve. Not covered by Cohen's 50 entries as far as I found."
+  },
+  "oeis-a215462": {
+   "date": "2026-11-28",
+   "pr": 37363,
+   "evidence": [
+    "https://oeis.org/A215462",
+    "https://oeis.org/A002372"
+   ],
+   "reason": "The conjecture 'a(n) is never zero for n > 19' says every even number >= 40 is a sum of two odd nonprimes. That is the classical olympiad fact that every even integer > 38 is a sum of two odd composites: use 9, 15 or 25 plus a multiple of 3 or 5 according to 2n mod 3 or 5. Here 1 also counts as a nonprime, which makes it easier still. The formalization is faithful, but nothing open is settled."
+  },
+  "oeis-a129150": {
+   "date": "2026-11-28",
+   "pr": 37238,
+   "evidence": [
+    "https://oeis.org/A129150"
+   ],
+   "reason": "Lowell's 2008 conjecture (the iterated arithmetic derivatives of 8 strictly increase) is stated faithfully. The entry itself proves it: 'The sequence is strictly increasing because (4*n)' = 4*n + 4*n'' (David Radcliffe, Aug 19 2014). Every term is a multiple of 4 (A129284), so a(n+1) = a(n) + 4*(a(n)/4)' > a(n). Already settled in the source."
+  },
+  "oeis-a089758": {
+   "date": "2026-11-28",
+   "pr": 37542,
+   "evidence": [
+    "https://oeis.org/A089758",
+    "https://oeis.org/A089757"
+   ],
+   "reason": "The conjecture that the greedy chain of multiples of 3 (each prepended to the current concatenation C, with C || ... || 1 prime) never stops is stated faithfully as existence of the greedy sequence. It follows at once from Dirichlet's theorem: C ends in 1 and C == 1 (mod 3) (digit sums of multiples of 3), so gcd(C, 3*10^L) = 1. The progression m*10^L + C with 3 | m therefore contains infinitely many primes. The site proof is exactly this Dirichlet argument. A standard consequence of a classical theorem, not an open problem."
+  },
+  "oeis-a267534": {
+   "date": "2026-11-28",
+   "pr": 37487,
+   "evidence": [
+    "https://oeis.org/A267534",
+    "https://www.fq.math.ca/Scanned/21-1/robbins.pdf"
+   ],
+   "reason": "Barker's g.f. and recurrence for the indices n with L(n) not a sum of three squares are stated faithfully (zero-based term k = a(k+1)). Robbins, Fibonacci Quart. 21 (1983), Theorem 1, already proves that L(n) is not a sum of three squares iff n = 4, 8, 11 (mod 12) or n = 21 (mod 24). The index set is thus a union of residue classes mod 24, and Barker's period-7 difference pattern, g.f. and recurrence follow at once. The statement header itself cites this theorem. Known."
+  },
+  "oeis-a165462": {
+   "date": "2026-11-28",
+   "pr": 37488,
+   "evidence": [
+    "https://oeis.org/A165462",
+    "https://oeis.org/A165460"
+   ],
+   "reason": "Karttunen's conjecture (A165462 = the terms of A165602 that are 1 mod 3; zeros of A165460 and A165605 coincide) is stated faithfully. I checked it numerically for k < 1200. The entry A165460 says its conjecture 'implies also the truth of conjecture in A165462'. That conjecture was proved on this site by the same author 10 minutes earlier (proof 17:42 vs 17:52 UTC, PR 37277), and this is the immediate corollary. A site corollary, not a separate open problem."
+  },
+  "oeis-a062208": {
+   "date": "2026-11-28",
+   "pr": 37218,
+   "evidence": [
+    "https://oeis.org/A062208",
+    "https://arxiv.org/abs/2609.07238",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Sorry/Enumerative/A062208EventuallyPeriodicPeriod.lean"
+   ],
+   "reason": "The statement formalizes only Bala's eventual-periodicity clause (period dividing phi(k)), using his finite A299041 formula; the mod-60 congruences are left out. It is covered by a published family result. Writing e^(tC(m,3)) = (1+y)^C(m,3) with y = e^t - 1, the e.g.f. is G(e^t - 1), where G has coefficients Sum_m C(C(m,3),j)/2^(m+1). These are integers, since Sum_m C(m,i)/2^(m+1) = 1. Kallat, arXiv:2609.07238 (7 Sep 2026), Prop. 2.1, proves that every such b(n) has eventual period lambda(k) | phi(k) mod k, for k >= 2 (k = 1 is trivial). A Cambridge Open Engage preprint (Aug 2026) on weighted Stirling transforms states the same. thatnealpatel/proofs has the statement only in its Sorry folder. The site proof is the same Stirling-basis argument."
+  },
+  "oeis-a025163": {
+   "date": "2026-11-28",
+   "pr": 37534,
+   "evidence": [
+    "https://oeis.org/A025163"
+   ],
+   "reason": "Mathar's three-term recurrence for 2^(3n/2-1) P_n^1(2^(-1/2)) is stated faithfully, with the Legendre recursion and P_n^1 = -(1-x^2)^(1/2) P_n'. The entry already records that 'This recurrence follows from the contiguous relation that relates the three Legendre Polynomials of the same order' (Wouter Meeussen, Feb 06 2013). That is the standard three-term recurrence for associated Legendre functions of fixed order. Settled in the source."
+  },
+  "mo-198221": {
+   "date": "2026-11-28",
+   "pr": 37598,
+   "evidence": [
+    "https://mathoverflow.net/questions/198221",
+    "https://github.com/lefttosolve2/open-math-agents/pull/33146",
+    "https://github.com/connoranderson/open-math-agents/blob/7c16827d718c51edebd3238147d94272daf523db/proofs/mo-198221.lean"
+   ],
+   "reason": "The statement PR #33146 (connoranderson) already linked a signed fork proof (connoranderson/open-math-agents@7c16827), and this proof PR says it is that previously signed proof. Per the review rule, known. It is also a self-chosen answer to an open-ended question ('How can we pick n points...?'). The formal statement is the author's own support-point reformulation plus a finite-net (1-eps) approximation scheme, not a solution of the maximization; it would be flagged otherwise."
+  },
+  "mo-248147": {
+   "date": "2026-11-28",
+   "pr": 37591,
+   "evidence": [
+    "https://mathoverflow.net/questions/248147",
+    "https://github.com/lefttosolve2/open-math-agents/pull/33263",
+    "https://github.com/connoranderson/open-math-agents/blob/8da21b9be842db541fd043171c80900a9171f543/proofs/mo-248147.lean"
+   ],
+   "reason": "The statement PR #33263 (connoranderson) already linked the fork proof (commit 8da21b9), the same one promoted here. Per the review rule, known. The question ('characterize the level sets' / 'say something about the distribution') is open-ended. The formal statement is a self-chosen generating-function identity counting level sets, which is close to definitional bookkeeping."
+  },
+  "mo-386651": {
+   "date": "2026-11-28",
+   "pr": 37510,
+   "evidence": [
+    "https://mathoverflow.net/questions/386651",
+    "https://github.com/lefttosolve2/open-math-agents/pull/32711",
+    "https://github.com/connoranderson/open-math-agents/blob/d81be84da6ccdd0095211cfbead47219964dad1f/proofs/mo-386651.lean"
+   ],
+   "reason": "The statement PR #32711 (connoranderson) already linked a kernel-checked fork proof (commit d81be84) before this artnoage proof PR. Known by the review rule. The question ('what order is the best rate?') is open-ended. The statement's answer is self-chosen: convergence for fixed data plus no universal rate via one singleton indicator, a weak reading of 'best rate'."
+  },
+  "mo-469696": {
+   "date": "2026-11-28",
+   "pr": 37169,
+   "evidence": [
+    "https://mathoverflow.net/questions/469696",
+    "https://github.com/lefttosolve2/open-math-agents/pull/32304",
+    "https://github.com/connoranderson/open-math-agents/blob/1797fac0e245675b9a048d35073e411dea0f4cb0/proofs/mo-469696.lean"
+   ],
+   "reason": "The statement PR #32304 (connoranderson) already linked the signed fork proof (commit 1797fac) that is promoted here, so it is known by the review rule. Mathematically the formalization is a fair and slightly stronger version of the asker's least-eigenvalue monotonicity (one-sided displacement, collisions allowed), plus a check that the sign condition is needed."
+  },
+  "mo-299643": {
+   "date": "2026-11-28",
+   "pr": 37162,
+   "evidence": [
+    "https://mathoverflow.net/questions/299643",
+    "https://github.com/lefttosolve2/open-math-agents/pull/31689",
+    "https://github.com/connoranderson/open-math-agents/blob/84b5300491b47649504b6138784fa6a072ebfcea/proofs/mo-299643.lean"
+   ],
+   "reason": "The statement PR #31689 (connoranderson) already linked the signed fork proof (commit 84b5300) promoted here. Known by the review rule. The questions ('polynomial or exponential rate?', 'a simple lower bound?') are open-ended. The statement bundles self-chosen answers: a lognormal example with eigenvalues >= 1/3, explicit upper bounds for the two sample densities, and a trace-power lower bound."
+  },
+  "mo-393176": {
+   "date": "2026-11-28",
+   "pr": 37507,
+   "evidence": [
+    "https://mathoverflow.net/questions/393176",
+    "https://github.com/lefttosolve2/open-math-agents/pull/22422",
+    "https://github.com/connoranderson/open-math-agents/blob/532578acd1c1601746c29a46bdae5ee550cbf1da/proofs/mo-393176.lean"
+   ],
+   "reason": "The disproof is correct and elementary. The proposed count is ceil(15/9) = 2 for n = 5, d = 2, but a product of two linear forms has rank <= 2, so x1^2+...+x5^2 (rank 5) is not a sum of 2 such products. This contradicts the (wrong) MO answer. However, the statement PR #22422 (connoranderson) already contained the same disproof in a linked fork file (commit 532578a), before this amtamaddon PR. Known."
+  },
+  "mo-492407": {
+   "date": "2026-11-28",
+   "pr": 37518,
+   "evidence": [
+    "https://mathoverflow.net/questions/492407",
+    "https://github.com/lefttosolve2/open-math-agents/pull/26930",
+    "https://github.com/connoranderson/open-math-agents/blob/fed33ef388257697a3163d74afc0585ed1324938/proofs/mo-492407.lean"
+   ],
+   "reason": "The statement PR #26930 (connoranderson) already linked a fork proof (commit fed33ef) of this mixed statement: non-attainment for rank-1 rectangular data, existence of minimizers and polynomial critical equations under left-inverse hypotheses, and a scalar Sylvester check. Known by the review rule. It is also a self-chosen answer to an open-ended 'Is there a way to generalize this?' question."
+  },
+  "mo-415722": {
+   "date": "2026-11-28",
+   "pr": 37557,
+   "evidence": [
+    "https://mathoverflow.net/questions/415722"
+   ],
+   "reason": "The formal statement (I(A) <= I([-1/2,1/2]) for every measurable A with |A| = 1) matches the question. But Terry Tao's comment settles it ('immediate from the Riesz rearrangement inequality'), and the question's only answer records that affirmative resolution. Known."
+  },
+  "mo-383878": {
+   "date": "2026-11-28",
+   "pr": 37183,
+   "evidence": [
+    "https://mathoverflow.net/questions/383878"
+   ],
+   "reason": "The question asks whether 2^k+1 (k a product of n distinct primes > 3) has at least (n+1)2^(2^n-n) divisors; it is stated faithfully. The only comment on the question (score 5) answers it: 'Yes, it actually [can] be improved to 2^(2^n) using Zsigmondy's theorem'. The primitive prime divisors of 2^d+1 for each of the 2^n divisors d of k give >= 2^n distinct primes. The asked bound is weaker, so the question was settled at the source."
   }
  },
  "reviewed": "2026-11-28"
