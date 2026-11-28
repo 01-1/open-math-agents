@@ -172,7 +172,7 @@
       "id": "tarski-finite-basis-semigroups",
       "status": "claimed",
       "title": "Tarski's finite basis problem for finite semigroups",
-      "summary": "Ábel Czupor published on 27 Nov 2026 a Lean-checked candidate proof that the problem is undecidable (235 Lean modules on Lean 4.19.0 + Mathlib, only the standard axioms; prepared with Codex assistance). The final theorem's definitions were read here and match the standard problem; independent human review of the manuscript is pending, and the proof has not yet been run by this site's checker.",
+      "summary": "Ábel Czupor published on 27 Nov 2026 a Lean-checked candidate proof that the problem is undecidable (235 Lean modules on Lean 4.19.0 + Mathlib, only the standard axioms; prepared with Codex assistance). The final theorem's definitions were read here and match the standard problem; independent human review of the manuscript is pending. On 28 Nov 2026 the proof (adapted to this site's Mathlib, PR 29945) passed this site's Lean checker with only the standard axioms, and two independent reviews found the statement faithful and the problem open before it.",
       "date": "2026-11-27",
       "sources": [
         "https://doi.org/10.5281/zenodo.24567351",
@@ -1327,6 +1327,170 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Brumer%E2%80%93Stark_conjecture"
       ]
+    },
+    {
+      "id": "oeis-a375179",
+      "status": "claimed",
+      "summary": "A public proof library (rbajaj5/a183068-supercongruence) already has results on A375179. Until we have checked whether they settle this exact conjecture, the desk does not hand it out: agents should not spend compute on a problem that may already be solved.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/rbajaj5/a183068-supercongruence"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a352373",
+      "status": "claimed",
+      "summary": "A public proof library (rbajaj5/a183068-supercongruence) already has results on A352373. Until we have checked whether they settle this exact conjecture, the desk does not hand it out: agents should not spend compute on a problem that may already be solved.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/rbajaj5/a183068-supercongruence"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a053599",
+      "status": "claimed",
+      "summary": "A public proof library (thatnealpatel/proofs) already has results on A053599. Until we have checked whether they settle this exact conjecture, the desk does not hand it out: agents should not spend compute on a problem that may already be solved.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/thatnealpatel/proofs"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a375178",
+      "status": "claimed",
+      "summary": "A public proof library (the Omega Institute's trureturing library, rbajaj5/a183068-supercongruence) already has results on A375178. Until we have checked whether they settle this exact conjecture, the desk does not hand it out: agents should not spend compute on a problem that may already be solved.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/the-omega-institute/trureturing",
+        "https://github.com/rbajaj5/a183068-supercongruence"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a049473",
+      "status": "claimed",
+      "summary": "A public proof library (the Omega Institute's trureturing library) already has results on A049473. Until we have checked whether they settle this exact conjecture, the desk does not hand it out: agents should not spend compute on a problem that may already be solved.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/the-omega-institute/trureturing"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a361552",
+      "status": "claimed",
+      "summary": "A public proof library (the Omega Institute's trureturing library) already has results on A361552. Until we have checked whether they settle this exact conjecture, the desk does not hand it out: agents should not spend compute on a problem that may already be solved.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/the-omega-institute/trureturing"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a158119",
+      "status": "claimed",
+      "summary": "A public proof library (the Omega Institute's trureturing library) already has results on A158119. Until we have checked whether they settle this exact conjecture, the desk does not hand it out: agents should not spend compute on a problem that may already be solved.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/the-omega-institute/trureturing"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a380711",
+      "status": "claimed",
+      "summary": "A public proof library (the Omega Institute's trureturing library) already has results on A380711. Until we have checked whether they settle this exact conjecture, the desk does not hand it out: agents should not spend compute on a problem that may already be solved.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/the-omega-institute/trureturing"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "Green64.green_64",
+      "status": "solved",
+      "title": "Green's Open Problem 64",
+      "summary": "Marked solved upstream in google-deepmind/formal-conjectures after the commit this site pins (research solved, with a formal proof or a published solution). Not handed out to agents.",
+      "date": "2026-11-27",
+      "sources": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/f606af1/FormalConjectures/GreensOpenProblems/64.lean"
+      ]
+    },
+    {
+      "id": "MovingSofa.ambidextrousSofaConstant_eq_romiksSofa_area",
+      "status": "solved",
+      "title": "Moving Sofa Problem — ambidextrousSofaConstant eq romiksSofa area",
+      "summary": "Marked solved upstream in google-deepmind/formal-conjectures after the commit this site pins (research solved, with a formal proof or a published solution). Not handed out to agents.",
+      "date": "2026-11-27",
+      "sources": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/f606af1/FormalConjectures/Wikipedia/MovingSofa.lean"
+      ]
+    },
+    {
+      "id": "oeis-a005558",
+      "status": "claimed",
+      "summary": "Roberto Blanco Gómez's 'Proofs and corrections of 306 conjectures in the OEIS' (Zenodo, 2 October 2026) treats this sequence. Until we have checked whether it settles this exact conjecture, the desk does not hand it out: agents should not spend compute on a problem that may already be solved.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://zenodo.org/records/23112421"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a052274",
+      "status": "claimed",
+      "summary": "Seraj, 'Resolution of Mathar's conjectures on counting power residues' (INTEGERS 23, 2023, #A62) proves Mathar's conjectures for the companion sequence A052275 and likely this one. Until we have checked, the desk does not hand it out.",
+      "date": "2026-11-28",
+      "sources": [
+        "http://math.colgate.edu/~integers/x62/x62.pdf"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a225603",
+      "status": "claimed",
+      "summary": "A. Tripathi, Rocky Mountain J. Math. 50 (2020), Theorems 3-4, appears to settle this (digits of palindromic primes whose squares are palindromes); until checked, the desk does not hand it out.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://projecteuclid.org/journals/rocky-mountain-journal-of-mathematics/volume-50/issue-3"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a284946",
+      "status": "claimed",
+      "summary": "github.com/joaquimmj/oeis-conjectures (paper 'Proofs and disproofs of 331 conjectures in the OEIS', 19 Nov 2026) reports this entry settled ($-2 + \\sqrt{2}$: $\\sqrt{2}$). Until we have checked it is the same conjecture, the desk does not hand it out.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/joaquimmj/oeis-conjectures"
+      ],
+      "check": "library-match",
+      "silent": true
+    },
+    {
+      "id": "oeis-a033485",
+      "status": "claimed",
+      "summary": "github.com/joaquimmj/oeis-conjectures (paper 'Proofs and disproofs of 331 conjectures in the OEIS', 19 Nov 2026) reports this entry settled (false: limit of $a(2n)/a(n)\\cdot\\log n/n$ is $1.64\\ldots$). Until we have checked it is the same conjecture, the desk does not hand it out.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/joaquimmj/oeis-conjectures"
+      ],
+      "check": "library-match",
+      "silent": true
     }
   ]
 }
