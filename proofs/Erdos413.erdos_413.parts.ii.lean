@@ -625,36 +625,6 @@ theorem esym_insert (t : ℕ → ℝ) (P : Finset ℕ) (b : ℕ) (hb : b ∉ P) 
     rw [Finset.disjoint_left]
     intro S hS hS'
     obtain ⟨T, hT, rfl⟩ := Finset.mem_image.mp hS'
-    exact hb ((Finset.mem_powersetCard.mp hS).1 (Finset.mem_insert_s    + ∏ i ∈ range n, mass (fun p => (omega H p : ℝ)) (P i) (if i = j then cE (m i) else cU (m i)) := by
-    intro j
-    have := (abs_le.mp (h1 j)).2
-    linarith
-  have hsumu : ∑ j ∈ range n, ∑ k ∈ range x, ∏ i ∈ range n, phi H (P i) (if i = j then cE (m i) else cU (m i)) k
-      ≤ ∑ j ∈ range n, (x * ∏ i ∈ range n, dens (fun p => (omega H p : ℝ)) (P i) (if i = j then cE (m i) else cU (m i))
-        + ∏ i ∈ range n, mass (fun p => (omega H p : ℝ)) (P i) (if i = j then cE (m i) else cU (m i))) :=
-    Finset.sum_le_sum (fun j _ => hu j)
-  have hsplit : ∑ j ∈ range n, (x * ∏ i ∈ range n, dens (fun p => (omega H p : ℝ)) (P i) (if i = j then cE (m i) else cU (m i))
-        + ∏ i ∈ range n, mass (fun p => (omega H p : ℝ)) (P i) (if i = j then cE (m i) else cU (m i)))
-      = x * ∑ j ∈ range n, ∏ i ∈ range n, dens (fun p => (omega H p : ℝ)) (P i) (if i = j then cE (m i) else cU (m i))
-        + ∑ j ∈ range n, ∏ i ∈ range n, mass (fun p => (omega H p : ℝ)) (P i) (if i = j then cE (m i) else cU (m i)) := by
-    rw [Finset.sum_add_distrib, Finset.mul_sum]
-  have hD : x * (∏ j ∈ range n, dens (fun p => (omega H p : ℝ)) (P j) (cU (m j))
-      - ∑ j ∈ range n, ∏ i ∈ range n, dens (fun p => (omega H p : ℝ)) (P i) (if i = j then cE (m i) else cU (m i)))
-      = x * ∏ j ∈ range n, dens (fun p => (omega H p : ℝ)) (P j) (cU (m j))
-        - x * ∑ j ∈ range n, ∏ i ∈ range n, dens (fun p => (omega H p : ℝ)) (P i) (if i = j then cE (m i) else cU (m i)) :=
-    mul_sub _ _ _
-  linarith
-
-theorem esym_zero (t : ℕ → ℝ) (P : Finset ℕ) : esym t P 0 = 1 := by
-  unfold esym
-  simp
-
-theorem esym_insert (t : ℕ → ℝ) (P : Finset ℕ) (b : ℕ) (hb : b ∉ P) (i : ℕ) :
-    esym t (insert b P) (i + 1) = esym t P (i + 1) + t b * esym t P i := by
-  have hdisj : Disjoint (P.powersetCard (i + 1)) ((P.powersetCard i).image (insert b)) := by
-    rw [Finset.disjoint_left]
-    intro S hS hS'
-    obtain ⟨T, hT, rfl⟩ := Finset.mem_image.mp hS'
     exact hb ((Finset.mem_powersetCard.mp hS).1 (Finset.mem_insert_self b T))
   have hinj : Set.InjOn (insert b) ((P.powersetCard i : Finset (Finset ℕ)) : Set (Finset ℕ)) := by
     intro T hT T' hT' h
@@ -1230,40 +1200,6 @@ lemma abel_reciprocal (c : ℕ → ℝ) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
   have hg : IntegrableOn (fun t : ℝ => (t ^ 2)⁻¹) (Set.Icc a b) := hc.integrableOn_Icc
   have hfd : IntegrableOn (deriv f) (Set.Icc a b) :=
     (hc.neg.congr (fun t ht => (hd t ht).deriv)).integrableOn_Icc
-  have hi : IntervalIntegrable (fun t : ℝ => (∑ n ∈ Finset.Icc 0 ⌊t⌋₊, c n) / t ^ 2) volume a b := by
-    rw [intervalIntegrable_iff_integrableOn_Icc_of_le hab]
-    have he : (fun t : ℝ => (∑ n ∈ Finset.Icc 0 ⌊t⌋₊, c n) / t ^ 2) =
-        fun t : ℝ => (t ^ 2)⁻¹ * (∑ n ∈ Finset.Icc 0 ⌊t⌋₊, c n) := by
-      funext t
-      rw [div_eq_mul_inv, mul_comm]
-    rw [he]
-    exact integrableOn_mul_sum_Icc c ha.le hg
-  refine ⟨hi, ?_⟩
-  have hf := sum_mul_eq_sub_sub_integral_mul c (f := f) ha.le hab
-    (fun t ht => (hd t ht).differentiableAt) hfd
-  rw [← intervalIntegral.integral_of_le hab] at hf
-  have hint :
-      (∫ t in a..b, deriv f t * ∑ n ∈ Finset.Icc 0 ⌊t⌋₊, c n) =
-        -(∫ t in a..b, (∑ n ∈ Finset.Icc 0 ⌊t⌋₊, c n) / t ^ 2) := by
-    rw [← intervalIntegral.integral_neg]
-    apply intervalIntegral.integral_congr
-    intro t ht
-    rw [Set.uIcc_of_le hab] at ht
-    change deriv f t * (∑ n ∈ Finset.Icc 0 ⌊t⌋₊, c n) = -((∑ n ∈ Finset.Icc 0 ⌊t⌋₊, c n) / t ^ 2)
-    rw [(hd t ht).deriv, neg_mul, div_eq_mul_inv, mul_comm ((t ^ 2)⁻¹)]
-  rw [hint] at hf
-  simpa only [f, div_eq_mul_inv, mul_comm, sub_neg_eq_add] using hf
-
-lemma prime_reciprocal_abel {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
-    IntervalIntegrable (fun t : ℝ => (Nat.primeCounting ⌊t⌋₊ : ℝ) / t ^ 2) volume a b ∧
-    ∑ p ∈ (Finset.Ioc ⌊a⌋₊ ⌊b⌋₊).filter Nat.Prime, (1 : ℝ) / p =
-      (Nat.primeCounting ⌊b⌋₊ : ℝ) / b - (Nat.primeCounting ⌊a⌋₊ : ℝ) / a +
-        ∫ t in a..b, (Nat.primeCounting ⌊t⌋₊ : ℝ) / t ^ 2 := by
-  classical
-  let c (n : ℕ) : ℝ := if n.Prime then 1 else 0
-  have hc (N : ℕ) : (∑ p ∈ Finset.Icc 0 N, c p) = (Nat.primeCounting N : ℝ) := by
-    rw [← Nat.primesLE_card_eq_primeCounting]
-    simp only [cneg.congr (fun t ht => (hd t ht).deriv)).integrableOn_Icc
   have hi : IntervalIntegrable (fun t : ℝ => (∑ n ∈ Finset.Icc 0 ⌊t⌋₊, c n) / t ^ 2) volume a b := by
     rw [intervalIntegrable_iff_integrableOn_Icc_of_le hab]
     have he : (fun t : ℝ => (∑ n ∈ Finset.Icc 0 ⌊t⌋₊, c n) / t ^ 2) =
@@ -1896,33 +1832,6 @@ structure Window (N B b D : ℕ) where
       ((B:ℝ) * order (j+2)) ^ order (j+2)
 
 /-- Build the finite weighted window from a nonempty set of sifted centers. The only
-large-prime count required is the joint count for exactly order k distinct primes. -/
-theorem window_of_sifted {N B b D U K : ℕ} {w : ℝ} {r : ℕ → ℝ}
-    (S : Finset ℕ) (hne : S.Nonempty) (hU : 2 ≤ U) (hfar : U ≤ (K+2)^D)
-    (hsup : ∀ n ∈ S, N < n ∧ n ≤ U)
-    (hw : ∀ n ∈ S, ∀ p : ℕ, p.Prime → (p:ℝ) ≤ w → p ∣ n)
-    (hmed : ∀ n ∈ S, ∀ j < K, primeBand (n-(j+2)) w (r (j+2)) = ∅)
-    {L : ℝ} (hL : 0 ≤ L)
-    (hrecip : ∀ j < K, L * (∑ p ∈ intervalPrimes (r (j+2)) (cutoff U b (j+2)), (1:ℝ)/p) ≤
-      B * (order (j+2) : ℝ))
-    (hjoint : ∀ j < K, ∀ f : Fin (order (j+2)) → intervalPrimes (r (j+2)) (cutoff U b (j+2)),
-      Function.Injective f → (((S.filter fun n => ∀ i, (f i).val ∣ n-(j+2)).card : ℝ)) ≤
-        S.card * ∏ i, L / (f i).val) : Nonempty (Window N B b D) := by
-  have hpos : (0:ℝ) < S.card := by exact_mod_cast card_pos.mpr hne
-  refine ⟨{ U := U, K := K, S := S, v := fun _ => 1 / S.card, w := w, r := r,
-            upper_pos := hU, large_shift := hfar, support := hsup,
-            nonneg := fun _ _ => by positivity, mass := by simp [hpos.ne'],
-            divisible := hw, medium := ?_, large := ?_ }⟩
-  · intro j hj
-    have hh (n) (hn : n ∈ S) := hmed n hn j hj
-    have hz : ∀ n ∈ S, 1 / (S.card : ℝ) *
-        ((primeBand (n-(j+2)) w (r (j+2))).card.descFactorial (order (j+2)) : ℕ) = 0 := by
-      intro n hn
-      simp [hh n hn, order, Nat.descFactorial_succ]
-    rw [sum_eq_zero hz]
-    positivity
-  · intro j hj
-    apply (large_moment_of_joint hL S (f a nonempty set of sifted centers. The only
 large-prime count required is the joint count for exactly order k distinct primes. -/
 theorem window_of_sifted {N B b D U K : ℕ} {w : ℝ} {r : ℕ → ℝ}
     (S : Finset ℕ) (hne : S.Nonempty) (hU : 2 ≤ U) (hfar : U ≤ (K+2)^D)
