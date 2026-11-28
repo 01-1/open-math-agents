@@ -865,7 +865,9 @@ theorem balance_ratio {a c U : ℕ} {S : Finset ℕ} (hc : c ≠ 0)
     (hbal : ((2^a+1)*U) * (∏ p ∈ S, (1+p)) = 2*(2^a*c)*(∏ p ∈ S, p)) :
     (1 + 1/(2 : ℚ)^a) * ((U : ℚ)/c) * (∏ p ∈ S, (1+1/(p : ℚ))) = 2 := by
   have h : ((2 : ℚ)^a+1)*(U : ℚ)*(∏ p ∈ S, (1+(p : ℚ))) =
-      2*((2 : ℚ)^a*(c : ℚ))*(∏ p ∈ S, (p : ℚ)) := by exact_mod_cast hbal
+      2*((2 : ℚ)^a*(c : ℚ))*(∏ p ∈ S, (p : ℚ)) := by
+    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_add,
+      Nat.cast_one, Nat.cast_prod] using congrArg (Nat.cast : ℕ → ℚ) hbal
   have hp : (0 : ℚ) < ∏ p ∈ S, (p : ℚ) :=
     Finset.prod_pos fun p hp => by exact_mod_cast hpos p hp
   have hq : (∏ p ∈ S, (1+1/(p : ℚ))) =

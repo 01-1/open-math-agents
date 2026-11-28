@@ -24997,6 +24997,107 @@
     "https://mathoverflow.net/questions/495589"
    ],
    "reason": "The disproof uses the degenerate weight k=0: then w(2) = (l + l^0)/2 = (4+1)/2 is not an integer, so M_{0,4} = 2, while the first equivalence predicts 3 (k even, l == 1 mod 3). The question does say 'non-negative integers', but k=0 kills the Gobel power structure, and it is the only k for which l + l^k can be odd. The conjecture's literal form also fails trivially at l=1 (constant sequence 1). Commenters note the n=3 and n=5 cases are routine congruence checks; the substantive claims for k>=1 and the unbounded-M conjecture were not refuted. This is a literal-wording or degenerate-case loophole."
+  },
+  "oeis-a007392": {
+   "date": "2026-11-28",
+   "pr": 32005,
+   "evidence": [
+    "https://oeis.org/A007392",
+    "https://oeis.org/A007387"
+   ],
+   "reason": "The statement does not formalize the combinatorial count (strict 3rd-order maximal independent sets in a cycle). It defines a(n) by Irvine's formula a(n) = A007387(n) - b(n) and takes A007387 from Jameson's recurrence a(n)=a(n-2)+a(n-5), both printed in the entries as formulas. From those, Mathar's g.f. and recurrence (corrected to n>=13) are pure rational-function algebra. The conjecture's real content is thus assumed in the definitions (definitional/weaker than source); if Irvine's formula is taken as established, the result follows directly from printed formulas."
+  },
+  "mo-140378": {
+   "date": "2026-11-28",
+   "pr": 31952,
+   "evidence": [
+    "https://mathoverflow.net/questions/140378"
+   ],
+   "reason": "The question asks open-endedly for 'a recurrence relation' for c_{m,0}, the zero-charge coefficients of Z(x,q)Z(1/x,q), and an answer already gives a Heine-transformation relation. The formal statement picks its own answer: the standard logarithmic-derivative recurrence m*c(m,z) = sum (d+1)[c(m-r-1, z -+ (r+1)/(d+1))], mixing all charges. That is a self-chosen answer to an open-ended question, and it is a routine generating-function identity, not something the question can be said to have asked for."
+  },
+  "mo-233932": {
+   "date": "2026-11-28",
+   "pr": 31937,
+   "evidence": [
+    "https://mathoverflow.net/questions/233932"
+   ],
+   "reason": "The question is open-ended: are there well-known metrics on permutations giving covering-radius bounds in terms of K? The statement picks its own answer for the Hamming metric: the sphere-covering lower bound n! <= K*V(n,r), and two sufficient conditions (prefix agreement, K >= n!/r!; random-centres counting). These are self-chosen, textbook covering-code bounds rather than a resolution of a precise question, and they do not address the regime K=(an)! the OP asks about with a sharp answer."
+  },
+  "mo-255146": {
+   "date": "2026-11-28",
+   "pr": 31866,
+   "evidence": [
+    "https://mathoverflow.net/questions/255146",
+    "https://math.stackexchange.com/questions/405670/regarding-a-paper-by-paul-a-clement-on-tridiagonal-matrices",
+    "https://arxiv.org/abs/1812.04992"
+   ],
+   "reason": "The question asks open-endedly for the eigenvalues of, or any lower/upper bound on, the r x r leading block of the Sylvester-Kac matrix. The statement picks its own answer: the characteristic polynomial is r! times the binary Krawtchouk polynomial K_r, and all eigenvalues satisfy |z| <= 2 sqrt(r(n-r)). The first is the classical fact that this tridiagonal matrix is the Jacobi matrix of the Krawtchouk recurrence. The bound is the standard Krawtchouk-zero window n/2 +- sqrt(r(n-r)), and also follows at once from Gershgorin on the symmetrized matrix (off-diagonals sqrt(i(n-i)) <= sqrt(r(n-r)) for r <= n/2). A self-chosen, essentially classical bound for an open-ended question."
+  },
+  "mo-173101": {
+   "date": "2026-11-28",
+   "pr": 34236,
+   "evidence": [
+    "https://mathoverflow.net/questions/173101"
+   ],
+   "reason": "The MO question is open-ended ('what is the condition under which union-intersection interchange?'). It has 0 answers and no definite conjecture. The formal 'answer' is Helly's theorem (compact version) applied to the fibers, plus an iff whose condition (separate ⊆ tests(k+1)) just restates the conclusion through Helly, plus a sharpness example. This is classical and close to tautological, and it does not settle a stated open problem."
+  },
+  "oeis-a322055": {
+   "date": "2026-11-28",
+   "pr": 34213,
+   "evidence": [
+    "https://oeis.org/A322055"
+   ],
+   "reason": "The disproof exploits a printed range slip. Barker's g.f. has a numerator of degree 12 over a denominator of degree 9, so the matching recurrence holds only for n>12, while the entry prints 'for n>8'. On the b-file data the recurrence fails exactly at n=10,11,12 and holds from n=13 to n=43 (the data checked). The g.f. agrees with the data. The proof shows only that the g.f. and the 'n>8' recurrence are mutually inconsistent, which settles nothing about the automaton."
+  },
+  "oeis-a282484": {
+   "date": "2026-11-28",
+   "pr": 34215,
+   "evidence": [
+    "https://oeis.org/A282484"
+   ],
+   "reason": "Range slip: the g.f. numerator has degree 10 and the denominator degree 6, so the recurrence only holds for n>10, while the entry prints 'n>6'. On the b-file data the recurrence fails only at n=10 and the g.f. matches. The disproof is the g.f./recurrence inconsistency at n=10, which exploits the printed index slip, not a property of Rule 478."
+  },
+  "oeis-a322056": {
+   "date": "2026-11-28",
+   "pr": 34212,
+   "evidence": [
+    "https://oeis.org/A322056",
+    "https://oeis.org/A322055"
+   ],
+   "reason": "Same range slip as A322055. The g.f. numerator has degree 12 and the denominator degree 8, so a(n)=2a(n-4)-a(n-8) can only hold for n>12, not the printed 'n>8'. On the data it fails at n=10,11,12 and holds afterwards. The disproof is the inconsistency at n=10, which exploits the index slip and says nothing about the automaton."
+  },
+  "oeis-a278665": {
+   "date": "2026-11-28",
+   "pr": 34208,
+   "evidence": [
+    "https://oeis.org/A278665"
+   ],
+   "reason": "Range slip: the g.f. numerator has degree 10 and the denominator degree 5, so the recurrence only holds for n>10, while the entry prints 'n>7'. On the data it fails only at n=10, and the g.f. matches. The disproof is the g.f./recurrence inconsistency at n=10, which exploits the printed index slip, not a property of Rule 62."
+  },
+  "oeis-a282801": {
+   "date": "2026-11-28",
+   "pr": 34200,
+   "evidence": [
+    "https://oeis.org/A282801"
+   ],
+   "reason": "Range slip: the g.f. numerator has degree 5 and the denominator degree 4, so a(n)=101a(n-2)-100a(n-4) only holds for n>5, while the entry prints 'n>3'. On the data it fails only at n=5. The disproof uses the inconsistency at n=5, which exploits the index slip. Barker's closed forms (n>1 even/odd) are not addressed."
+  },
+  "oeis-a239358": {
+   "date": "2026-11-28",
+   "pr": 34205,
+   "evidence": [
+    "https://oeis.org/A239358",
+    "https://isitsolved.com/journal"
+   ],
+   "reason": "Range slip: Barker's g.f. has a numerator of degree 12 over (1-x)^4 (Hardin's cubic holds only for n>8), so the order-4 recurrence can only hold for n>12, while the entry prints 'n>4'. On the data it fails at n=6..12 and holds afterwards. The disproof is the g.f./recurrence inconsistency at n=6, which exploits the printed range. The same failure is also reported in isitsolved iis:2611.00284 (28 Nov 2026, 'A239358's Barker recurrence is false as stated')."
+  },
+  "oeis-a284182": {
+   "date": "2026-11-28",
+   "pr": 30530,
+   "evidence": [
+    "https://oeis.org/A284182"
+   ],
+   "reason": "Range slip: the g.f. numerator has degree 14 and the denominator degree 5, so the recurrence only holds for n>14, while the entry prints 'n>10'. On the data it fails exactly at n=13,14 and the g.f. matches. The disproof is the g.f./recurrence inconsistency at n=13, which exploits the printed index slip, not a property of Rule 813."
   }
  },
  "known": {
@@ -47101,6 +47202,345 @@
     "https://doi.org/10.1142/S0218196793000238"
    ],
    "reason": "Shannon's conjecture that the Farey fan of order n has A005598(n) regions is formalized as the components of the open unit (slope, intercept) square minus the lines b + i*m = k (1<=k<=i<=n). These are exactly the parameter lines whose arrangement faces correspond to the length-n Sturmian factors / digital straight segments. Berstel and Pocchiola (IJAC 3 (1993) 349-355), cited in the entry, prove 1 + Sum (n-i+1)phi(i) by counting the faces of this dual line arrangement with Euler's formula (cf. McIlroy 1985 on the Farey fan). The site proof recounts the same arrangement by sweeping."
+  },
+  "oeis-a226838": {
+   "date": "2026-11-28",
+   "pr": 32014,
+   "evidence": [
+    "https://oeis.org/A226838",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Residue/HannaA226838Congruence.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/RecurrenceComposition/hanna2013a226838.md"
+   ],
+   "reason": "Statement (a(n) = 1 mod 6 for the e.g.f. exp(sum x^(k^2)/k^k)) is faithful; recursion matches OEIS data. But trureturing proved exactly this conjecture in Lean (HannaA226838Congruence.lean, sorry-free, first committed 2026-11-05) via 6*m^m | (m^2)!, the same route as the site proof merged 2026-11-28."
+  },
+  "oeis-a288513": {
+   "date": "2026-11-28",
+   "pr": 32006,
+   "evidence": [
+    "https://oeis.org/A288513",
+    "https://doi.org/10.5281/zenodo.23407380"
+   ],
+   "reason": "Faithful formalization of Kimberling's conjecture for map 00->0101, 10->001, with m = real root of x^3-x-2 = 1.5213797. Ashburn, 'Iterated string replacements from 00' (Zenodo 23407380, 16 Oct 2026), map M31, lists A288513 with -1 < m - a(n)/n < 1 as proved true (same m, same minimal polynomial). The site proof (merged 2026-11-28) re-proves a known result."
+  },
+  "oeis-a221464": {
+   "date": "2026-11-28",
+   "pr": 31986,
+   "evidence": [
+    "https://oeis.org/A221464",
+    "https://oeis.org/A221463"
+   ],
+   "reason": "Statement (row 5 of Hardin's table: length-5 0..n arrays starting at 0, each entry differing from some neighbour; Barker's g.f. and order-6 recurrence) is faithful. The parent table A221463 records that the general column recursion T(n,k) = k*T(n-1,k) + k*T(n-2,k) was 'proved by Robert Israel in the Sequence Fans Mailing List, Jan 17 2013'. With T(1,k)=0 and T(2,k)=k it gives T(5,k)=k^4+2k^3, from which the g.f. and recurrence follow at once. Also an elementary count."
+  },
+  "oeis-a392525": {
+   "date": "2026-11-28",
+   "pr": 31990,
+   "evidence": [
+    "https://oeis.org/A392525",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a392525-cubic-fifteen-substitution-parity.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/Arith/hanna2026a392525.md"
+   ],
+   "reason": "The statement takes both of Hanna's conjectures (a(n) odd iff n=2^k; a(n) = 5 mod 10 iff n=2^k with k>=1) for the cubed functional equation; it is faithful. The proof header says it is 'Adapted from The Omega Institute trureturing contributors', who proved the parity conjecture in Lean (first committed 2026-09-09). The only new part is the mod-10 clause, a routine add-on: 15 = 0 mod 5 forces A = X mod 5."
+  },
+  "oeis-a292034": {
+   "date": "2026-11-28",
+   "pr": 31978,
+   "evidence": [
+    "https://oeis.org/A292034",
+    "https://arxiv.org/abs/1709.01995"
+   ],
+   "reason": "The statement (a(n)=round(lambda(6) alpha(6)^n) satisfies Barker's order-4 recurrence with a(1..4)=1,6,29,144) is faithful. But the paper the entry cites (Abrate-Barbero-Cerruti-Murru, arXiv 1709.01995, Sec. 3) builds this very sequence as the standard linear divisibility sequence with characteristic polynomial x^4 - t x^3 + t x^2 - t x + 1 and shows it equals E(lambda alpha^n) via Binet and a <1/2 error bound. So the 'conjecture' is the source's own construction. Routine Binet-error proof."
+  },
+  "oeis-a233218": {
+   "date": "2026-11-28",
+   "pr": 31977,
+   "evidence": [
+    "https://oeis.org/A233218",
+    "https://isitsolved.com/journal/df182c39e7cd"
+   ],
+   "reason": "Faithful statement of Barker's g.f. and closed form (n>=2) for this Hardin 2 x n array count. isitsolved iis:2611.00233 ('86 array-counting sequences ... proved by transfer matrices'), filed 2026-11-28 04:57 UTC, lists A233218's Barker g.f. and Hardin recurrence as proved. That is before the site proof commit (2026-11-28 14:13 UTC). Routine transfer-matrix result."
+  },
+  "oeis-a233257": {
+   "date": "2026-11-28",
+   "pr": 31968,
+   "evidence": [
+    "https://oeis.org/A233257",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Combinatorics/TraceAvoidingArrays/HardinA233257Strip.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/Automata/hardin2013a233257.md",
+    "https://isitsolved.com/journal/df182c39e7cd"
+   ],
+   "reason": "Faithful statement of Barker's g.f. and closed form. trureturing proved Hardin's recurrence and both Barker formulas for A233257 in Lean (HardinA233257Strip.lean, sorry-free, first committed 2026-11-10). isitsolved iis:2611.00233 (2026-11-28 04:57 UTC) also lists it as proved."
+  },
+  "oeis-a091259": {
+   "date": "2026-11-28",
+   "pr": 31942,
+   "evidence": [
+    "https://oeis.org/A091259",
+    "https://oeis.org/A353816",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Factorization/A091259.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/ArithSums/oeis2024a091259.md"
+   ],
+   "reason": "Marcus's conjecture: numerator of sigma_3(n)/sigma(n) mod 3 = indicator of n = x^2+xy+y^2. trureturing proved it in Lean (D5/S3/Factorization/A091259.lean, sorry-free, first committed 2026-09-09), with the indicator taken via the printed prime-exponent criterion. The site statement uses the quadratic form directly; the extra step is the classical characterization of x^2+xy+y^2 (primes 2 mod 3 to even powers). Re-proof of a known result."
+  },
+  "oeis-a397356": {
+   "date": "2026-11-28",
+   "pr": 31924,
+   "evidence": [
+    "https://oeis.org/A397356",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/ArithSums/hanna2026a397356.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a397356-reciprocal-square-exponent-diagonal-parity.md"
+   ],
+   "reason": "The statement (for A with A(0)=A'(0)=1 and [x^n]A^{-n^2} = [x^n]A^{-(n^2-1)} for n>1, a(n) odd iff n+1 is a power of 2) is Hanna's parity conjecture. trureturing proved both the parity and the mod-3 conjectures of A397356 in Lean (ReciprocalSquareExponentDiagonalParity, library note first committed 2026-09-12), well before the site proof (2026-11-28)."
+  },
+  "oeis-a379202": {
+   "date": "2026-11-28",
+   "pr": 31910,
+   "evidence": [
+    "https://oeis.org/A379202",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/RecurrenceComposition/hanna2024a379202.md"
+   ],
+   "reason": "The site restates the bilateral equation by pairing n with -(n+2); I checked that the transformed recurrence reproduces the OEIS data 1,4,20,...,275774228. The claim is Hanna's 'a(n) even for n>1'. trureturing proved exactly this parity conjecture in Lean (HannaBilateralReversionParity, note first committed 2026-10-19) by the same pairing k <-> -k-2 mod 2."
+  },
+  "oeis-a386666": {
+   "date": "2026-11-28",
+   "pr": 31922,
+   "evidence": [
+    "https://oeis.org/A386666",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/Arith/hanna2025a386666.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a386666-signed-catalan-cubic-substitution-mod-three.md"
+   ],
+   "reason": "The statement is Hanna's mod-3 conjecture a(3n) = 2a(3n+1) = a(3n+2) = 2*A039966(n) (mod 3) for A^2 = A(x^2+4A^3). It is faithful, with composition defined coefficientwise. trureturing proved this conjecture in Lean (SignedCatalanCubicSubstitutionModThree, note first committed 2026-09-09) by identifying A mod 3 with the signed Catalan series."
+  },
+  "oeis-a030101": {
+   "date": "2026-11-28",
+   "pr": 31915,
+   "evidence": [
+    "https://oeis.org/A030101",
+    "https://oeis.org/A264596",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/Digit/yanev2017a030101.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a030101-yanev-binary-reversal-position-identity.md"
+   ],
+   "reason": "The statement is Yanev's identity a(n) = 2w(n) - 2w(A053645(n)) - 1 with w = A264596 taken literally (lex order of LSB-first binary digit lists). I checked that this w reproduces A264596 and that the identity holds to n=600. trureturing proved the identity in Lean (YanevBinaryReversalPositionIdentity, first committed 2026-09-16; 'settles the displayed A030101 identity for every positive natural input'), using Heinz's recurrence for w."
+  },
+  "oeis-a249938": {
+   "date": "2026-11-28",
+   "pr": 31880,
+   "evidence": [
+    "https://oeis.org/A249938",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/Certificates/provvedi2020a249938.md"
+   ],
+   "reason": "The statement combines both of Provvedi's conjectures: a(n+1) = a(n) mod m for all n>1 iff m | 288, and for every prime p the least period of a(n) mod p is the number of nonzero quadratic residues. trureturing proved the prime-period conjecture, periodicity and minimality for every prime (ProvvediEvenFubiniLeastPrimePeriod, note first committed 2026-11-07). The 288 clause is a routine add-on (a(n) = 75 mod 288 for n>=2 via k! vanishing mod 9 and 32, plus a gcd of two differences). Main content known."
+  },
+  "oeis-a397349": {
+   "date": "2026-11-28",
+   "pr": 31867,
+   "evidence": [
+    "https://oeis.org/A397349",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Library/ArithSums/hanna2026a397349.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a397349-logarithmic-weight-mod-three.md"
+   ],
+   "reason": "The statement is Hanna's mod-3 conjecture a(n) = 1,2,1,2,... for n>=1, via the derivative recurrence of the l.g.f. (I checked: L'B = B' gives a(n) = (3n^2-1) sum a(j) b(n-j)). trureturing proved the mod-3 alternation and the parity clause in Lean (LogarithmicWeightCatalanParity, note first committed 2026-09-12). Its constructed sequence satisfies exactly this recurrence (s(n) = a(n)/(3n^2-1)), so the identification is immediate."
+  },
+  "oeis-a384928": {
+   "date": "2026-11-28",
+   "pr": 31889,
+   "evidence": [
+    "https://oeis.org/A384928",
+    "https://oeis.org/A384149"
+   ],
+   "reason": "Conjecture: a(2k+1) is odd (number of 2-dense sublists of divisors of the triangular number t(2k+1)). The statement is faithful (maximal runs with ratio <= 2). But the entry itself carries a proof by Hartmut Hoft (Mar 25 2026): n=2k+1 is an odd divisor of t(n) at the diagonal, so the symmetric representation of sigma has an odd number of parts, and that number equals the count of 2-dense sublists (per A384149). The site proof re-derives a settled fact."
+  },
+  "oeis-a288569": {
+   "date": "2026-11-28",
+   "pr": 31886,
+   "evidence": [
+    "https://oeis.org/A288569",
+    "https://oeis.org/A087207"
+   ],
+   "reason": "The statement takes McEachen's Conjectures 2-4 (a(2^k)=2, a(p)=3 for odd primes p, odd step count for odd composites that reach 0) and is faithful. The entry already proves all three: von Brömssen (Sep 13 2026) notes they follow from A087207(2^k)=1, A087207(1)=0, A087207(p)=2^(pi(p)-1), and the parity flip of A087207 for odd k. Trivial and known."
+  },
+  "oeis-a128743": {
+   "date": "2026-11-28",
+   "pr": 31869,
+   "evidence": [
+    "https://oeis.org/A128743"
+   ],
+   "reason": "Mathar's recurrence for the g.f. (1-4z+z^2+(z-1)S)/(2zS), S^2 = 1-6z+5z^2. The expanded coefficients match the printed recurrence and the branch is fixed by S(0)=1. The entry records 'Conjecture verified using the differential equation ... satisfied by the G.f.' (Robert Israel, Dec 25 2017), and the statement file itself says 'Status: known result'."
+  },
+  "oeis-a109634": {
+   "date": "2026-11-28",
+   "pr": 34237,
+   "evidence": [
+    "https://oeis.org/A109634",
+    "https://oeis.org/A073388"
+   ],
+   "reason": "Mathar's a(n)=A073388(n-1) follows at once from formulas already in OEIS. The entry gives Grimaldi's proved closed form (Ars Combin. 89 (2008)): (sqrt3/18)((1+sqrt3)^n-(1-sqrt3)^n)+(n/12)(...), i.e. g.f. x/(1-2x-2x^2)^2. A073388 has g.f. 1/(1-2x(1+x))^2. Statement is faithful (combinatorial count; b matches A073388's binomial sum); checked by brute force n<=9."
+  },
+  "mo-487715": {
+   "date": "2026-11-28",
+   "pr": 34204,
+   "evidence": [
+    "https://mathoverflow.net/questions/487715",
+    "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/round-1/spec-files/haetae-spec-web.pdf"
+   ],
+   "reason": "The MO question (0 answers) asks for an explanation of the first identity in the proof of HAETAE Lemma 6. That identity is the standard Parseval identity for the negacyclic DFT, i.e. the canonical embedding of the power-of-two cyclotomic ring Z[X]/(X^n+1) is a sqrt(n)-scaled isometry. It is textbook material in lattice cryptography (e.g. Lyubashevsky-Peikert-Regev). The formal statement is faithful but proves a well-known fact, not an open problem."
+  },
+  "oeis-a370102": {
+   "date": "2026-11-28",
+   "pr": 34183,
+   "evidence": [
+    "https://oeis.org/A370102",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/CoefficientFramingCubicTower.md"
+   ],
+   "reason": "Bala's p^(3r) supercongruence for a(N)=[x^N]((1+x)^4/(1-x)^4)^N is the (alpha,beta)=(4,-4) case of the 'FRAMING-CUBIC' theorem. That theorem is proved, and A370102 is named, in the public repo rbajaj5/a183068-supercongruence (file added 2026-07-30), well before the site proof (2026-11-28). The statement is faithful (p>=5, n,r>0)."
+  },
+  "oeis-a182936": {
+   "date": "2026-11-28",
+   "pr": 34179,
+   "evidence": [
+    "https://oeis.org/A182936"
+   ],
+   "reason": "The entry itself already settles it: Luschny (Jan 31 2025) notes a(n)=A014963(n)-A061397(n) for n>1 and says 'This implies the above conjecture'. Adams-Watters' 2011 formula gives the same pointwise identity. The result is elementary and summing the pointwise identity is immediate. Statement is faithful."
+  },
+  "mo-85724": {
+   "date": "2026-11-28",
+   "pr": 34173,
+   "evidence": [
+    "https://mathoverflow.net/questions/85724",
+    "https://doi.org/10.13140/rg.2.2.14192.21763",
+    "https://raw.githubusercontent.com/openai/math/main/preprints/Finite-Congruence-Lattices-Characterization-and-Undecidability-September-24-2026/paper.pdf",
+    "https://universalalgebra.org/flrp/status/",
+    "https://williamdemeo.org/blog/openai-flrp-claim/"
+   ],
+   "reason": "DeMeo's exceptional 7-element lattice L7 was already shown to be the interval [PGL2(2),PGL2(64)] in PSL(2,64). C. Tian posted this on ResearchGate on 28 Aug 2026, and openai/math gave the same representation in its 24 Sep 2026 preprint, Prop. 3.2. DeMeo's own pages record L7 as representable since 2026. The site proof (2026-11-28) uses the same group SL(2,GF(64)). The statement's lattice order matches L7."
+  },
+  "oeis-a338632": {
+   "date": "2026-11-28",
+   "pr": 34163,
+   "evidence": [
+    "https://oeis.org/A338632",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Invariants/HannaA338632.lean"
+   ],
+   "reason": "Hanna's a(n)≡2 (mod 4) for n>1 was proved sorry-free in trureturing (D5/S1/Recurrence/Invariants/HannaA338632.lean, first commit 2026-10-19), before the site proof (2026-11-28). Side note on the site statement: it only assumes a solution A with integral tails R_k and never asserts that one exists. Such a solution does exist, so the statement is not vacuous, but it is weaker than trureturing's version, which includes existence."
+  },
+  "oeis-a077864": {
+   "date": "2026-11-28",
+   "pr": 34146,
+   "evidence": [
+    "https://oeis.org/A077864",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Invariants/TrinomialOddDiagonalRationalSeries.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a077864-trinomial-odd-diagonal-rational-series.md"
+   ],
+   "reason": "Schulte's trinomial odd-diagonal formula is proved sorry-free in trureturing (theorem schulte_a077864, TrinomialOddDiagonalRationalSeries.lean, 2026-09-13), before the site proof. The site statement is faithful: the order-4 recurrence with initial values equals the g.f. expansion, and the sum runs over j=0..floor(n/2)."
+  },
+  "oeis-a396659": {
+   "date": "2026-11-28",
+   "pr": 34121,
+   "evidence": [
+    "https://oeis.org/A396659",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Combinatorics/Graph/Walks/CollisionPrefix.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a396659-edge-collision-ratio.md"
+   ],
+   "reason": "The ratio T(n,n^2)/T(n,n^2+1)=(2n-1)/n is proved sorry-free in trureturing, theorem collision_ratio in CollisionPrefix.lean (first commit 2026-10-30), before the site proof. The site statement matches it (fixed start vertex, distinct first k-1 edges, last edge repeats one of them, all vertices visited)."
+  },
+  "oeis-a389475": {
+   "date": "2026-11-28",
+   "pr": 34115,
+   "evidence": [
+    "https://oeis.org/A389475",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Invariants/HannaTripleSquareFrobeniusModThree.lean",
+    "https://doi.org/10.5281/zenodo.24409051"
+   ],
+   "reason": "Hanna's A389475 FORMULA (4.a) and (4.b) mod-3 congruences are already settled twice. trureturing proves them sorry-free (HannaTripleSquareFrobeniusModThree.lean, theorems result and resultFourB, first commit 2026-11-06). Ma–Zhang Zenodo 24409051 (21 Nov 2026) proves 'A389475 FORMULA (4.a),(4.b)', and Palomar lists the result. The site statement (recursive coefficients, functional equation, integrality and both congruences) matches."
+  },
+  "oeis-a160191": {
+   "date": "2026-11-28",
+   "pr": 34113,
+   "evidence": [
+    "https://oeis.org/A160191",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Sorry/Enumerative/A160191LodumoTransformLucas.lean"
+   ],
+   "reason": "Mathar's a(n)=2a(n-6)-a(n-12) is proved without sorry in thatnealpatel/proofs, A160191LodumoTransformLucas.lean, theorem lodumo8_lucas_recurrence. That file was triaged 2026-10-21, and it proves both the Lodumo closed form and the period-12 argument. The site proof uses the same argument (period 12 mod 8). Side note: the site statement takes the Lodumo closed form r+8*(earlier count) as its definition, a provable lemma that the thatnealpatel file proves rather than assumes."
+  },
+  "mo-40662": {
+   "date": "2026-11-28",
+   "pr": 34102,
+   "evidence": [
+    "https://mathoverflow.net/questions/40662/symplectic-matrices",
+    "https://arxiv.org/abs/2501.15213"
+   ],
+   "reason": "The MO question has 0 answers, but the identity is classical. Sum_{i,j,k} a_ij b_ij c_ik d_ik = Sum_i (AB^T)_ii (CD^T)_ii = (CD')_0 · (AB')_0 over F_2, and this is the parity of the theta characteristic σ{0} = ((CD')_0,(AB')_0). The affine action of Sp(2g,F_2) on characteristics preserves parity (Igusa, Theta Functions, Ch. V; recalled in Freitag–Salvati Manni arXiv:2501.15213 §1), so σ{0} is even, i.e. the sum is 0. The statement is faithful (Mathlib's symplecticGroup over ZMod 2)."
+  },
+  "oeis-a396794": {
+   "date": "2026-11-28",
+   "pr": 34100,
+   "evidence": [
+    "https://oeis.org/A396794",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Invariants/TripleIterateProductModFour.lean"
+   ],
+   "reason": "Hanna's a(n)≡0 (mod 4) for n>1, for A(x)·A(A(A(x)))=x^2+16x^3, is proved sorry-free in trureturing (theorem hanna_conjecture, TripleIterateProductModFour.lean, first commit 2026-09-08), well before the site proof. The site statement is faithful, though it assumes a solution rather than asserting existence; uniqueness/existence is in the trureturing file."
+  },
+  "mo-349002": {
+   "date": "2026-11-28",
+   "pr": 34083,
+   "evidence": [
+    "https://mathoverflow.net/questions/349002",
+    "https://mathoverflow.net/a/349004"
+   ],
+   "reason": "MO answer 349004 (posted the same day, 2019) already gives the proof. There is a unique real root x0>=1, and the triangle inequality shows any root with |r|>=x0 equals x0. The site proof follows exactly this argument. The statement is faithful (odd q>1, dominant real root r>1, strictly larger in modulus than all other roots)."
+  },
+  "oeis-a316586": {
+   "date": "2026-11-28",
+   "pr": 34080,
+   "evidence": [
+    "https://oeis.org/A316586"
+   ],
+   "reason": "T(p,p)=p^2 counts the x in SL(2,F_p) with x^p=1. Since (x-1)^p=x^p-1 in characteristic p, these are exactly the unipotent elements. Their number is q^(2N)=p^2 by Steinberg's classical theorem (for SL2 it is the elementary count 1+(p^2-1)). So the result is classical. The statement is faithful (all primes, including p=2: S3 has 4 elements with x^2=1)."
+  },
+  "oeis-a306967": {
+   "date": "2026-11-28",
+   "pr": 34062,
+   "evidence": [
+    "https://oeis.org/A306967",
+    "https://doi.org/10.1016/j.disc.2011.03.019",
+    "https://users.fmf.uni-lj.si/klavzar/preprints/FibonacciCubesRevised.pdf"
+   ],
+   "reason": "Barker's g.f. follows in one step from the published degree-sequence g.f. of Fibonacci cubes (Klavžar–Mollard–Petkovšek, Discrete Math. 311 (2011), cited in the entry). Applying (y d/dy)^2 to a(x,y)+b(x,y) at y=1 gives exactly 2x(1+2x^2-x^3)/(1-x-x^2)^3, which I checked with sympy. The recurrence for n>6 is equivalent to that g.f. The statement is faithful (combinatorial Zagreb index)."
+  },
+  "oeis-a218832": {
+   "date": "2026-11-28",
+   "pr": 13472,
+   "evidence": [
+    "https://oeis.org/A218832",
+    "http://capone.mtsu.edu/dwalsh/DIOQUAD3.pdf"
+   ],
+   "reason": "The entry links Walsh's derivation of the count (the comment calls it 'straightforward'), and the entry's unconditional formula floor(n^4/4-n^2+1) is that result. Barker's closed form (7+(-1)^n-8n^2+2n^4)/8 equals that floor formula, and the g.f. follows. This is elementary and essentially already in the entry. The statement is faithful (positive solutions, n>=1)."
+  },
+  "mse-5011183": {
+   "date": "2026-11-28",
+   "pr": 25521,
+   "evidence": [
+    "https://math.stackexchange.com/questions/5011183",
+    "https://arxiv.org/abs/1505.03508"
+   ],
+   "reason": "The site disproves '∀p ∃ ring with unit group the p-Prüfer group' at p=5. Chebolu–Lockridge (J. Algebra 438 (2015); arXiv:1505.03508) already show that no unital ring, commutative or not, has a quasi-cyclic unit group for any p. Also the disproof only handles p=5. The asker had already noted that p≠2 forces characteristic 2 and was really asking about p=2, which the disproof leaves untouched. So the result is both known and weaker than the question."
+  },
+  "oeis-a385302": {
+   "date": "2026-11-28",
+   "pr": 34054,
+   "evidence": [
+    "https://oeis.org/A385302",
+    "https://arxiv.org/abs/1310.2416",
+    "https://mathoverflow.net/questions/168732"
+   ],
+   "reason": "Diep's conjecture lcm(n-1,...,n^n-1)=Prod_{k<=n} Phi_k(n) is the telescoped form of Ordowski's identity Phi_k(b)=lcm(b-1..b^k-1)/lcm(b-1..b^(k-1)-1) for integers b>=2. That identity is proved in Nowicki, arXiv:1310.2416 (2013), Cor. 2.3, and also follows from Niven 1948 (lcm of x^k-1 commutes with evaluation; see MO 168732). The A156291 re-indexing is bookkeeping, and the edge cases n=0,1 are trivial."
+  },
+  "oeis-a183905": {
+   "date": "2026-11-28",
+   "pr": 14178,
+   "evidence": [
+    "https://github.com/mindscanlabs/NAI-track-record"
+   ],
+   "reason": "Smirnov's Oct 2026 preprint (hardin-sumsets.pdf in mindscanlabs/NAI-track-record, linked from parent A183892) proves the whole family A183877-A183911, including this entry."
   }
  },
  "reviewed": "2026-11-28"
