@@ -1,8 +1,5 @@
 import OMAStatements.S_oeis_a290198
 
-namespace OMA.S_oeis_a290198
-
-open PowerSeries
 
 
 
@@ -95,9 +92,7 @@ theorem geom (n : ℕ) : ∑ k ∈ Finset.range n, (2 : ℤ) ^ (k + 1) = 2 ^ (n 
   | succ n ih => rw [Finset.sum_range_succ, ih]; ring
 
 /-- Corneth's conjecture, both parts. -/
-theorem conjecture :
-    (∀ n : ℕ, n ≤ 3 → a n = Nat.fib (2 * n + 1)) ∧
-    (∀ n : ℕ, 4 ≤ n → (a n : ℤ) = 2 ^ (n + 1) - 2) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a290198.main := by
   refine ⟨fun n hn => ?_, fun n hn => ?_⟩
   · have c := controls
     simp only [List.range_succ, List.range_zero, List.map_cons, List.map_nil,
@@ -112,7 +107,3 @@ theorem conjecture :
     push_cast
     rfl
 
-end OMA.S_oeis_a290198
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a290198.main :=
-  OMA.S_oeis_a290198.conjecture
