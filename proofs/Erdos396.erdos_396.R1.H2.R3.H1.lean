@@ -88,3 +88,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3.H1 := by
   by_cases hpk : p ≤ k
   · exact hs p hp hpk
   · exact OMA.Helpers.refined396_large p k n hp (by omega) hkn (hl p hp (by omega))
+-- Re-run after the statement or reduction merged upstream.
