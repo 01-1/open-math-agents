@@ -187,3 +187,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_350107.main := by
   · intro z hz
     simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hz ⊢
     exact (hfit z).mp hz
+-- Re-run after the statement or reduction merged upstream.
