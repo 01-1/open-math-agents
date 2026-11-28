@@ -1063,7 +1063,7 @@ theorem firstDouble_eq {b N i f : ℕ} (hf : i ≤ f)
 
 
 theorem mem_raw {N k j i z p : ℕ} {O : List ℕ}
-    (hN : N ≤ p) (hhi : p < 2*N-1) (hj : j ≤ k) (hi : 0<i)
+    (hN : N ≤ p) (hhi : p < 2*N-1) (hj : j ≤ k) (hi : 0 < i)
     (hz : z ∈ products N O) (eq : p+1=2^i*(3^j*z)) : p ∈ raw N k O := by
   obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
   have pos : 0 < 3^j*z := by by_contra! h; rw [show 3^j*z=0 from by omega, mul_zero] at eq; omega
@@ -1149,8 +1149,8 @@ theorem sound {Q : Finset ℕ} (R : Rules Q) (t : Cert) (X : List ℕ) (N : ℕ)
     (hN : 4≤N) (h : Prefix Q X N) (valid : check X N t = true) : False := by
   induction t generalizing X N with
   | cap => exact (Nat.not_lt_of_le (R.capacity X N h)) (of_decide_eq_true valid)
-  | over => exact (Nat.not_le.mpr (R.excess X N h)) (of_decide_eq_true valid)
-  | under => exact R.deficit X N hN h (of_decide_eq_true valid)
+  | «over» => exact (Nat.not_le.mpr (R.excess X N h)) (of_decide_eq_true valid)
+  | «under» => exact R.deficit X N hN h (of_decide_eq_true valid)
   | jump M fs t ih =>
     obtain ⟨⟨hm,table⟩,go⟩ := (show (_ ∧ _) ∧ _ by simpa only [check,Bool.and_eq_true] using valid)
     obtain ⟨hl,hu⟩ := of_decide_eq_true hm
