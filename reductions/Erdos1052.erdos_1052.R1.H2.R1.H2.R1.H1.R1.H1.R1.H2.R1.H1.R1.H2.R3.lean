@@ -380,6 +380,10 @@ private theorem singleWindow65537 {n : ℕ} {S : Finset ℕ}
   have := smallKernel65537 S pos thin h65537 hx hxB hy hyB
   omega
 
+private theorem high_of_residues {a : ℕ}
+    (h16 : 16 ∣ a) (h32 : a % 64 ≠ 32) (hn16 : a % 32 ≠ 16) : 64 ∣ a := by
+  omega
+
 def H1 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → ¬ Squarefree (n / 2 ^ padicValNat 2 n) →
     ∀ S : Finset ℕ, (∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n) →
@@ -453,6 +457,7 @@ def H3 : Prop :=
       ∀ c, window c → c=a ∨ c=b) →
     padicValNat 2 n ≤ A
 
+set_option maxHeartbeats 800000 in
 theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1.H2 := by
   intro h₁ h₂ h₃
   obtain ⟨A,hA⟩ := h₁
@@ -529,7 +534,7 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1
             intro hm
             have hs65537 := mem65537 hge fromTwo sq hm
             exact (ne_of_lt ab) (singleWindow65537 hge hthin hs65537 shapes ha hb)
-          omega
+          exact high_of_residues h16 h32 hn16
         apply hC h64
         refine ⟨a,b,known ha,known hb,ab,?_,?_⟩
         · by_contra! bl
