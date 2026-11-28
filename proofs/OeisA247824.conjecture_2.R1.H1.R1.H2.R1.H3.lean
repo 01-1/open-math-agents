@@ -107,6 +107,7 @@ private theorem join {f : ℕ → ℤ} {k lo : ℕ} {a b : ℤ}
 
 
 set_option maxRecDepth 10000 in
+section
 set_option maxHeartbeats 1800000 in
 section
 
@@ -238,6 +239,7 @@ private theorem chunk9_124 : treeSum term 9 63488 = (0 : ℤ) := by decide +kern
 private theorem chunk9_125 : treeSum term 9 64000 = (0 : ℤ) := by decide +kernel
 private theorem chunk9_126 : treeSum term 9 64512 = (0 : ℤ) := by decide +kernel
 private theorem chunk9_127 : treeSum term 9 65024 = (0 : ℤ) := by decide +kernel
+end
 end
 
 private theorem chunk10_0 : treeSum term 10 0 = (-122206487969 : ℤ) := join chunk9_0 chunk9_1
