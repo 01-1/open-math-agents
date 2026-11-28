@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a212797
-import Mathlib
 
 /-!
 Proof of both Mathar (2018) identities for A212797.
@@ -36,31 +35,24 @@ lemma g_c (n : ℕ) :
     by_cases hn : n < 4
     · interval_cases n <;> norm_num [g, c]
     · obtain ⟨k, rfl⟩ : ∃ k, n = k+4 := ⟨n-4, by omega⟩
-      have h0 := ih k (by omega)
-      have h1 := ih (k+1) (by omega)
-      have h2 := ih (k+2) (by omega)
-      have h3 := ih (k+3) (by omega)
-      simp only [g, c] at *
-      push_cast at *
-      linear_combination 12*h3 - 38*h2 + 12*h1 - h0
+      linear_combination (norm := (simp only [g, c]; push_cast; ring))
+        12*ih (k+3) (by omega) - 38*ih (k+2) (by omega) +
+          12*ih (k+1) (by omega) - ih k (by omega)
 
 lemma first_identity (k : ℕ) :
     a (k+1) = 16*c (k+2)+3*c (k+1)-16*(g (k+1)-6*g k)-((k : ℤ)+1) := by
-  have hb := square_c k
   have h0 := g_c k
   have h1 := g_c (k+1)
-  have hb' := congrArg (fun z : ℤ => ((k : ℤ)+1)*z) hb
   simp only [c, a] at *
   push_cast at *
-  nlinarith only [hb', h0, h1]
+  linear_combination ((k : ℤ)+1)*(square_c k) + h1 - 6*h0
 
 lemma second_identity (k : ℕ) :
     a (k+3) = 3*g (k+2)-2*g (k+1)+3*g k-((k : ℤ)+3) := by
-  have hb := square_c (k+2)
   have h0 := g_c k
   have h1 := g_c (k+1)
   have h2 := g_c (k+2)
-  have hb' := congrArg (fun z : ℤ => ((k : ℤ)+3)*z) hb
+  have hb' := congrArg (fun z : ℤ => ((k : ℤ)+3)*z) (square_c (k+2))
   simp only [c, a, squareTriIndex] at *
   push_cast at *
   nlinarith only [hb', h0, h1, h2]

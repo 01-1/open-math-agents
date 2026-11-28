@@ -1,12 +1,8 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R2
 
-/-! Shorter proof of step H2 of Erdos142.erdos_142.variants.lower.R1.H2.R2:
-for each x in [1, N], the shifts in [0, 2N) missing x + N are [0, 2N) \ (x + N - S),
-of size 2N - |S|. A union bound over q-tuples of shifts yields a covering tuple. -/
--- Original lineage: #5279, #32350, #36899; shorter tuple counting by @0xa2d in #38387.
--- Combines that argument with the direct logarithmic estimate from #37537.
-
-
+-- Credit: @midnitefox. Shortens the proof in #37537.
+-- Credits: @596050 (#37537), @0xa2d (#38387), @npnelson (#36899), @weizj99 (#32350), @Salofe (#5279).
+-- Their shift-count and logarithm arguments are retained.
 open Finset Real in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R2.H2 := by
   intro N q S hN _ hS h
@@ -41,9 +37,6 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R2.H2 := by
     _ < _ := by simpa [P] using hlt
   obtain ⟨f, hf, hfu⟩ := exists_mem_notMem_of_card_lt_card hU
   refine ⟨f, fun x hx => ?_⟩
-  simp only [P, mem_biUnion, Function.comp_apply, Fintype.mem_piFinset,
-    not_exists, not_and, not_forall] at hf hfu
-  obtain ⟨t, ht⟩ := hfu x hx
-  obtain ⟨b, hb, e⟩ := mem_image.mp (by simpa [A, hf t] using ht)
-  have := mem_Icc.mp (hS hb)
-  exact ⟨t, b, hb, by omega⟩
+  have B b (hb : b ∈ S) := mem_Icc.mp (hS hb)
+  simp [P, A, Fintype.mem_piFinset, mem_image, not_forall] at hf hfu
+  grind [mem_Icc]
