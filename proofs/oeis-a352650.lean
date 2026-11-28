@@ -15,9 +15,7 @@ namespace A352650Proof
 open OMA.S_oeis_a352650
 
 lemma above (n k : ℕ) (h : n < k) : T n k = 0 := by
-  cases n with
-  | zero => simp [T, show k ≠ 0 by omega]
-  | succ n => simp [T, show ¬ k ≤ n+1 by omega]
+  cases n <;> simp [T] <;> omega
 
 lemma diag (n : ℕ) : T n n = 1 := by
   cases n with
@@ -39,8 +37,7 @@ lemma second (n k : ℕ) (h : k ≤ n+1) :
     rw [show n+1+1-k = (n+1-k)+1 by omega, pow_succ]
     push_cast
     ring
-  · have ek : k = n+1 := by omega
-    subst k
+  · obtain rfl : k = n+1 := by omega
     rw [subdiag (n+1), diag, above n (n+1) (by omega)]
     push_cast
     ring
@@ -52,15 +49,10 @@ lemma R_step (m : ℕ) (x : ℚ) : (R (m+1)).eval x = 1+x*(R m).eval (x+1) := by
   ring
 
 lemma R_degree (m : ℕ) : (R m).natDegree ≤ m := by
-  apply natDegree_le_iff_coeff_eq_zero.mpr
-  intro i hi
-  simp only [R, finsetSum_coeff]
-  apply sum_eq_zero
+  apply natDegree_sum_le_of_forall_le
   intro j hj
-  apply coeff_eq_zero_of_natDegree_lt
   rw [ascPochhammer_natDegree]
-  have := mem_range.mp hj
-  omega
+  simpa using mem_range.mp hj
 
 lemma T_eval (n k : ℕ) (h : k ≤ n) :
     T n k = (-1)^(n-k) * (R (n-k)).eval (-(n:ℚ)) := by
@@ -84,9 +76,7 @@ lemma first (n k : ℕ) (h : k ≤ n) :
   apply sum_congr rfl
   intro i hi
   rw [show n+k+i = (n-k)+2*k+i by omega]
-  have hp : (-(n:ℚ))^i = (-1:ℚ)^i*(n:ℚ)^i := by
-    rw [show -(n:ℚ) = (-1)*(n:ℚ) by ring, mul_pow]
-  rw [hp]
+  rw [neg_pow]
   simp only [pow_add, pow_mul, B]
   norm_num
   ring
@@ -121,31 +111,23 @@ lemma conv_shift (k n : ℕ) : conv (forcing k) n = T (n+k) k := by
     rw [conv_rec, ih0, ih1]
     have hs := second (n+k) k (by omega)
     rw [show n+2+k = n+k+2 by omega, hs]
-    simp only [forcing, show n+2 ≠ 0 by omega, if_false, show n+2 ≠ 1 by omega,
-      show n+2-1+k = n+1+k by omega, show n+2-2+k = n+k by omega,
-      show n+k+1 = n+1+k by omega]
-    push_cast
+    simp (disch := omega) [forcing, Nat.add_comm, Nat.add_assoc]
     ring
 
 lemma forcing_eq (k i : ℕ) (hk : 0 < k) (hi : 0 < i) :
     forcing k i = T (i+k) k * k / (i+k-1 : ℚ) := by
   by_cases h1 : i = 1
   · subst i
-    have kne : (k : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hk)
+    have kne : (k : ℚ) ≠ 0 := by exact_mod_cast hk.ne'
     simp [forcing, show 1+k = k+1 by omega, subdiag, kne]
   · obtain ⟨m, rfl⟩ : ∃ m, i = m+2 := ⟨i-2, by omega⟩
     have den : ((m+2:ℕ):ℚ)+(k:ℚ)-1 ≠ 0 := by
-      have hm : (0:ℚ) ≤ m := Nat.cast_nonneg m
-      have hk' : (0:ℚ) ≤ k := Nat.cast_nonneg k
       push_cast
-      linarith
+      linarith [Nat.cast_nonneg (α := ℚ) m, Nat.cast_nonneg (α := ℚ) k]
     apply (eq_div_iff den).mpr
     have hs := second (m+k) k (by omega)
     rw [show m+2+k = m+k+2 by omega, hs]
-    simp only [forcing, show m+2 ≠ 0 by omega, if_false, show m+2 ≠ 1 by omega,
-      show m+2-1+k = m+1+k by omega, show m+2-2+k = m+k by omega,
-      show m+k+1 = m+1+k by omega]
-    push_cast
+    simp (disch := omega) [forcing, Nat.add_comm, Nat.add_assoc]
     ring
 
 lemma convolution (n k : ℕ) (hk : 0 < k) (hkn : k ≤ n) :
