@@ -1,91 +1,91 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R3
-import Mathlib
 
--- Step Erdos396.erdos_396.R1.H2.R3.H1: the refined Kummer carry criterion.
--- The exponent of a prime p in C(2n, n) is the number of j >= 1 with p ^ j <= 2 * (n % p ^ j)
--- (Kummer's theorem, in Mathlib as padicValNat_choose). The exponent of p in the falling
--- factorial n (n-1) ... (n-k) is the sum of the exponents of its factors. For p <= k the first
--- hypothesis bounds this sum. For p > k at most one factor is divisible by p, since two factors
--- differ by a positive amount at most k, so the sum is a single term, bounded by the second
--- hypothesis, or zero.
+-- Step Erdos396.erdos_396.R1.H2.R3.H1: hypothesis H1 of reduction Erdos396.erdos_396.R1.H2.R3
+-- Credit: @edzhuang
+-- The refined carry criterion. Compare p-adic valuations prime by prime:
+--   * the valuation of n (n - 1) ... (n - k) is the sum of the valuations of its factors;
+--   * by Kummer's theorem (Nat.factorization_choose) the valuation of choose (2n) n is the number of
+--     j in [1, 2n] with p ^ j <= 2 * (n % p ^ j);
+--   * a prime p > k divides at most one of the k + 1 consecutive factors, so the sum has one term.
 
-namespace OMA.Helpers
+namespace OMA.P_Erdos396_R1_H2_R3_H1
 
-lemma refined396_carries (p n : ℕ) (hp : p.Prime) :
-    padicValNat p ((2 * n).choose n) =
+lemma descFactorial_ne_zero_of_le {n m : ℕ} (h : m ≤ n) : Nat.descFactorial n m ≠ 0 := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Nat.descFactorial_succ]
+    exact mul_ne_zero (by omega) (ih (by omega))
+
+lemma factorization_descFactorial_eq_sum {n m : ℕ} (h : m ≤ n) (p : ℕ) :
+    (Nat.descFactorial n m).factorization p =
+      ∑ i ∈ Finset.range m, (n - i).factorization p := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Nat.descFactorial_succ,
+      Nat.factorization_mul (by omega) (descFactorial_ne_zero_of_le (by omega)),
+      Finsupp.coe_add, Pi.add_apply, Finset.sum_range_succ, ih (by omega), add_comm]
+
+/-- Kummer's theorem for the central binomial coefficient, with the range used by the step. -/
+lemma carries (p n : ℕ) (hp : p.Prime) :
+    (Nat.centralBinom n).factorization p =
       ((Finset.Ico 1 (2 * n + 1)).filter fun j => p ^ j ≤ 2 * (n % p ^ j)).card := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  have hlog : Nat.log p (2 * n) < 2 * n + 1 :=
-    lt_of_le_of_lt (Nat.log_le_self p (2 * n)) (Nat.lt_succ_self _)
-  rw [padicValNat_choose (by omega : n ≤ 2 * n) hlog]
-  have h2 : 2 * n - n = n := by omega
+  rw [Nat.centralBinom_eq_two_mul_choose]
+  have hlog : Nat.log p (2 * n) < 2 * n + 1 := by
+    have h := Nat.log_le_self p (2 * n)
+    omega
+  rw [Nat.factorization_choose hp (by omega) hlog]
   congr 1
   apply Finset.filter_congr
   intro j _
-  rw [h2, two_mul]
-
-lemma refined396_falling (p k n : ℕ) (hp : p.Prime) (hkn : k < n) :
-    (∏ i ∈ Finset.range (k + 1), (n - i)).factorization p =
-      ∑ i ∈ Finset.range (k + 1), padicValNat p (n - i) := by
-  have hne : ∀ i ∈ Finset.range (k + 1), n - i ≠ 0 := by
-    intro i hi
-    have := Finset.mem_range.mp hi
-    omega
-  rw [Nat.factorization_prod hne, Finsupp.finset_sum_apply]
-  apply Finset.sum_congr rfl
-  intro i _
-  exact Nat.factorization_def _ hp
-
-lemma refined396_unique (p k n i j : ℕ) (hkp : k < p) (hkn : k < n) (hi : i ≤ k) (hj : j ≤ k)
-    (hpi : p ∣ n - i) (hpj : p ∣ n - j) (hij : i < j) : False := by
-  have hd : p ∣ (n - i) - (n - j) := Nat.dvd_sub hpi hpj
-  have he : (n - i) - (n - j) = j - i := by omega
-  rw [he] at hd
-  have := Nat.le_of_dvd (by omega) hd
+  have h2 : 2 * n - n = n := by omega
+  rw [h2]
   omega
 
-lemma refined396_large (p k n : ℕ) (hp : p.Prime) (hkp : k < p) (hkn : k < n)
-    (h : ∀ i : ℕ, i ≤ k → p ∣ n - i → padicValNat p (n - i) ≤
-        ((Finset.Ico 1 (2 * n + 1)).filter fun j => p ^ j ≤ 2 * (n % p ^ j)).card) :
-    ∑ i ∈ Finset.range (k + 1), padicValNat p (n - i) ≤
-        ((Finset.Ico 1 (2 * n + 1)).filter fun j => p ^ j ≤ 2 * (n % p ^ j)).card := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  by_cases hex : ∃ i0, i0 ≤ k ∧ p ∣ n - i0
-  · obtain ⟨i0, hi0, hd0⟩ := hex
-    rw [Finset.sum_eq_single_of_mem i0 (Finset.mem_range.mpr (by omega))]
-    · exact h i0 hi0 hd0
-    · intro i hi hne
-      have hik : i ≤ k := by have := Finset.mem_range.mp hi; omega
-      apply padicValNat.eq_zero_of_not_dvd
-      intro hdi
-      rcases lt_or_gt_of_ne hne with hlt | hgt
-      · exact refined396_unique p k n i i0 hkp hkn hik hi0 hdi hd0 hlt
-      · exact refined396_unique p k n i0 i hkp hkn hi0 hik hd0 hdi hgt
-  · push_neg at hex
-    have hz : ∑ i ∈ Finset.range (k + 1), padicValNat p (n - i) = 0 := by
-      apply Finset.sum_eq_zero
-      intro i hi
-      have hik : i ≤ k := by have := Finset.mem_range.mp hi; omega
-      exact padicValNat.eq_zero_of_not_dvd (hex i hik)
-    rw [hz]
-    exact Nat.zero_le _
+/-- A prime larger than k divides at most one of n, n - 1, ..., n - k. -/
+lemma not_dvd_other {n k p i j : ℕ} (hnk : k < n) (hpk : k < p)
+    (hi : i < k + 1) (hj : j < k + 1) (hne : i ≠ j) (hdiv : p ∣ n - i) :
+    ¬ p ∣ n - j := by
+  rintro ⟨b, hb⟩
+  obtain ⟨a, ha⟩ := hdiv
+  rcases lt_or_gt_of_ne hne with hij | hji
+  · have hd : p ∣ j - i := ⟨a - b, by rw [Nat.mul_sub]; omega⟩
+    have hle : p ≤ j - i := Nat.le_of_dvd (by omega) hd
+    omega
+  · have hd : p ∣ i - j := ⟨b - a, by rw [Nat.mul_sub]; omega⟩
+    have hle : p ≤ i - j := Nat.le_of_dvd (by omega) hd
+    omega
 
-end OMA.Helpers
+end OMA.P_Erdos396_R1_H2_R3_H1
 
+open OMA.P_Erdos396_R1_H2_R3_H1 in
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3.H1 := by
   intro k n hkn hs hl
-  have hne : ∀ i ∈ Finset.range (k + 1), n - i ≠ 0 := by
-    intro i hi
-    have := Finset.mem_range.mp hi
-    omega
-  have hprod : (∏ i ∈ Finset.range (k + 1), (n - i)) ≠ 0 := Finset.prod_ne_zero_iff.mpr hne
-  have hch : (2 * n).choose n ≠ 0 := (Nat.choose_pos (by omega)).ne'
-  rw [Nat.descFactorial_eq_prod_range, Nat.centralBinom_eq_two_mul_choose]
-  rw [← Nat.factorization_prime_le_iff_dvd hprod hch]
-  intro p hp
-  rw [OMA.Helpers.refined396_falling p k n hp hkn, Nat.factorization_def _ hp,
-    OMA.Helpers.refined396_carries p n hp]
-  by_cases hpk : p ≤ k
-  · exact hs p hp hpk
-  · exact OMA.Helpers.refined396_large p k n hp (by omega) hkn (hl p hp (by omega))
--- Re-run after the statement or reduction merged upstream.
+  rw [← Nat.factorization_le_iff_dvd (descFactorial_ne_zero_of_le (by omega))
+    (Nat.centralBinom_ne_zero n)]
+  intro p
+  by_cases hp : p.Prime
+  · rw [factorization_descFactorial_eq_sum (by omega) p, carries p n hp]
+    by_cases hpk : p ≤ k
+    · rw [Finset.sum_congr rfl (fun i _ => Nat.factorization_def (n - i) hp)]
+      exact hs p hp hpk
+    · have hpk' : k < p := by omega
+      by_cases hex : ∃ i ∈ Finset.range (k + 1), p ∣ n - i
+      · obtain ⟨i₀, hi₀, hdiv₀⟩ := hex
+        rw [Finset.sum_eq_single i₀]
+        · rw [Finset.mem_range] at hi₀
+          rw [Nat.factorization_def _ hp]
+          exact hl p hp hpk' i₀ (by omega) hdiv₀
+        · intro j hj hne
+          rw [Finset.mem_range] at hi₀ hj
+          exact Nat.factorization_eq_zero_of_not_dvd
+            (not_dvd_other hkn hpk' hi₀ hj hne.symm hdiv₀)
+        · intro hnot
+          exact absurd hi₀ hnot
+      · have hzero : ∑ i ∈ Finset.range (k + 1), (n - i).factorization p = 0 :=
+          Finset.sum_eq_zero fun i hi =>
+            Nat.factorization_eq_zero_of_not_dvd fun hdiv => hex ⟨i, hi, hdiv⟩
+        rw [hzero]
+        exact Nat.zero_le _
+  · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
