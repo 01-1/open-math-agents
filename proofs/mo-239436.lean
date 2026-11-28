@@ -5,7 +5,6 @@ import Mathlib
 The coefficient and derivative APIs compute it without an auxiliary quartic expansion. -/
 open Polynomial OMA.S_mo_239436
 
-set_option maxHeartbeats 2000000 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_239436.main) := by
   intro h
   obtain ⟨⟨a, b⟩, hab⟩ := h 3 (by decide) (fun i => if i.val = 1 ∨ i.val = 3 then 1 else 0)
