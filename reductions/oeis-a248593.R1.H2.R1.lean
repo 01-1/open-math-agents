@@ -118,7 +118,7 @@ private theorem smooth_divides_fib_on_multiples {b r : ℕ} (hr : 0 < r)
     (hbase : b ∣ Nat.fib r) (n : ℕ) (hn : 0 < n)
     (hsmooth : ∀ q : ℕ, q.Prime → q ∣ n → q ∣ b) : b * n ∣ Nat.fib (r * n) := by
   induction n using Nat.strong_induction_on with
-  | ind n ih =>
+  | h n ih =>
     by_cases h1 : n = 1
     · simpa [h1] using hbase
     obtain ⟨q, hq, hqd⟩ := Nat.exists_prime_and_dvd h1
