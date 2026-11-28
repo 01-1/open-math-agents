@@ -4,20 +4,23 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1
 -- Credit: @nocluetoday
 
 /-!
-Let r be the largest prime factor of a unitary perfect n in this branch. If r = 2l + 1
-with l prime and l > 3, an odd prime source p of r has odd exponent e. The order
-of -p modulo r forces l to divide e. The prime factors of (1 + p ^ l)/(1 + p) are all
-1 modulo l and at most r, so the quotient is a power r ^ k. Applying the same
-order argument at r shows that r does not divide e. Thus the exact multiplicity
-of r in 1 + p ^ e is k.
+Write r = 2 * l + 1, with both r and l prime and l > 3. In the branch under
+consideration every such divisor r forces a prime divisor P ≥ 3 * r-4.
+H2 is the residual uniform bound on supports satisfying this inequality.
 
-H1 is the negative-base square case of Ljunggren's theorem (see Lemma 2.1 in
-N. Terai, Bull. Aust. Math. Soc., doi:10.1017/S0004972713000981). It forces k
-odd, and reducing the quotient identity modulo 3 forces p = 2 modulo 3.
-Consequently the unique odd-exponent prime of this residue class is the sole
-source of r, with odd multiplicity. This makes r itself the unique prime,
-contradicting the fact that a prime cannot divide one plus its own power.
-H2 is the remaining uniform bound when the largest prime avoids these values.
+The order of -p modulo r forces l to divide the exponent of any nonlinear
+source p of r. If every prime divisor is below 6 * l-1, the only possible
+primitive prime in the l-th quotient is r. The exceptional linear factor l
+occurs exactly once by lifting the exponent. Its only possible source in this
+range has p + 1 = 4 * l, which forces incompatible quotient residues modulo 4 and 3.
+An exponent divisible by r can only supply the further prime 2 * r + 1.
+Applying the same argument once more to this safe successor proves the gap.
+
+H1 is the prime-base case of W. Ljunggren (1943), Norsk Mat. Tidsskr. 25,
+17–20. A checked proof via Pell sequences is available in desk notes
+215142, 215186 and 215246. H1 forces an odd power of r in every surviving
+quotient. Reduction modulo 3 and the uniqueness assumption then make the
+only source of r equal to r itself, a contradiction.
 -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H3_R3
@@ -37,7 +40,7 @@ def H2 : Prop :=
       (n.factorization q % 6 = 5 → ∃ r ∈ S, r ≠ q ∧ r % 3 = 2 ∧ r ∣ 1 + q ^ n.factorization q) ∧
       ∀ q' ∈ n.primeFactors, q' % 3 = 2 → n.factorization q' % 2 = 1 → q' = q) →
     (∀ l : ℕ, l.Prime → 3 < l → 2 * l + 1 ∈ n.primeFactors →
-      ∃ p ∈ n.primeFactors, 2 * l + 1 < p) →
+      ∃ p ∈ n.primeFactors, 3 * (2 * l + 1) - 4 ≤ p) →
     padicValNat 2 n ≤ A
 
 theorem odd_exponent {r p e : ℕ} (hr : r.Prime) (hr4 : r % 4 = 3)
@@ -50,32 +53,6 @@ theorem odd_exponent {r p e : ℕ} (hr : r.Prime) (hr4 : r % 4 = 3)
   rw [he, pow_mul] at hz
   exact ZMod.mod_four_ne_three_of_sq_eq_neg_one (by linear_combination hz :
     ((p : ZMod r) ^ (e / 2)) ^ 2 = -1) hr4
-
-theorem no_linear_source {r p P : ℕ} (hr : r.Prime) (hr4 : r % 4 = 3)
-    (hodd : p % 2 = 1) (hp : p ≤ P) (hlarge : P + 1 < 2 * r) :
-    ¬ r ∣ 1 + p := by
-  intro hd
-  have hc : Nat.Coprime r 2 := hr.coprime_iff_not_dvd.mpr (by
-    intro h
-    have := Nat.le_of_dvd (by decide : 0 < 2) h
-    omega)
-  rw [show 1 + p = 2 * ((1 + p) / 2) by omega] at hd
-  have := Nat.le_of_dvd (by omega : 0 < (1 + p) / 2) (hc.dvd_of_dvd_mul_left hd)
-  omega
-
-theorem eligible {n P r p : ℕ} (hr : r.Prime) (hr4 : r % 4 = 3)
-    (hp : p ∈ n.primeFactors) (hpP : p ≤ P) (hlarge : P + 1 < 2 * r)
-    (ha : n.factorization 2 % 2 = 0) (hd : r ∣ 1 + p ^ n.factorization p) :
-    p ≠ 2 ∧ n.factorization p % 2 = 1 ∧ 3 ≤ n.factorization p := by
-  have hodd := odd_exponent hr hr4 hd
-  have hp2 : p ≠ 2 := by rintro rfl; omega
-  have hpo := (Nat.prime_of_mem_primeFactors hp).eq_two_or_odd'.resolve_left hp2
-  refine ⟨hp2, hodd, ?_⟩
-  by_contra! h
-  have he : n.factorization p = 1 := by omega
-  rw [he, pow_one] at hd
-  exact no_linear_source hr hr4 (Nat.odd_iff.mp hpo) hpP hlarge hd
-
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (exists_quot_mod)
 
@@ -141,86 +118,6 @@ theorem safe_mod_three {l r : ℕ} (hl : l.Prime) (hr : r.Prime)
     omega
   omega
 
-theorem half_no_linear {l r p : ℕ} (hl : l.Prime) (hr : r.Prime)
-    (hs : r = 2 * l + 1) (hlbig : 3 < l) (hp : p.Prime) (hp2 : p ≠ 2) (hpr : p ≤ r) :
-    ¬ l ∣ p + 1 := by
-  intro hd
-  have hpodd := Nat.odd_iff.mp (hp.eq_two_or_odd'.resolve_left hp2)
-  have hl2 : Nat.Coprime l 2 := (Nat.prime_two.coprime_iff_not_dvd.mpr (by
-    intro h; have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hl).mp h; omega)).symm
-  rw [show p + 1 = 2 * ((p + 1) / 2) by omega] at hd
-  obtain ⟨k, hk⟩ := hl2.dvd_of_dvd_mul_left hd
-  have hk1 : k = 1 := by
-    by_contra hh
-    by_cases hz : k = 0
-    · simp [hz] at hk; omega
-    · have hh2 : 2 ≤ k := by omega
-      have := Nat.mul_le_mul_left l hh2
-      omega
-  rw [hk1, mul_one] at hk
-  have hmod := (safe_mod_three hl hr hs hlbig).1
-  have hp3 : 3 ∣ p := Nat.dvd_of_mod_eq_zero (by omega)
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp hp3
-  omega
-
-theorem safe_stage {l r p e : ℕ} (hl : l.Prime) (hr : r.Prime) (hs : r = 2 * l + 1)
-    (hlbig : 3 < l) (hp : p.Prime) (hp2 : p ≠ 2) (hpr : p ≤ r) (ho : Odd e)
-    (hsupp : ∀ t, t.Prime → t ∣ 1 + p ^ e → t ≤ r) (hd : r ∣ 1 + p ^ e) :
-    ∃ k : ℕ, 1 + p ^ l = (p + 1) * r ^ k ∧ l ∣ e ∧ ¬r ∣ e := by
-  have hlo := Nat.odd_iff.mp (hl.eq_two_or_odd'.resolve_left (by omega))
-  have hr4 : r % 4 = 3 := by omega
-  have hpodd := Nat.odd_iff.mp (hp.eq_two_or_odd'.resolve_left hp2)
-  have hrlin : ¬r ∣ p + 1 := by
-    rw [add_comm p 1]
-    exact no_linear_source hr hr4 hpodd hpr (by omega)
-  have hel : l ∣ e := by
-    obtain ⟨m, hm1, hme, hmr⟩ := order_witness hr ho hd hrlin
-    have hm2 : Nat.Coprime m 2 := (Nat.prime_two.coprime_iff_not_dvd.mpr (by
-      intro h
-      obtain ⟨k, hk⟩ := h.trans hme
-      have := Nat.odd_iff.mp ho
-      omega)).symm
-    rw [show r - 1 = 2 * l by omega] at hmr
-    rcases (Nat.dvd_prime hl).mp (hm2.dvd_of_dvd_mul_left hmr) with hon | rfl
-    · exact (hm1 hon).elim
-    · exact hme
-  have her : ¬ r ∣ e := by
-    intro hre
-    obtain ⟨Q, hQ, hm⟩ := exists_quot_mod (z:=p) (hr.eq_two_or_odd'.resolve_left (by omega))
-    have hQbig : 1 < Q := by
-      have hgt := lt_self_pow₀ hp.one_lt (show 1 < r by omega)
-      by_contra! h
-      have hh := Nat.mul_le_mul_left (p + 1) h
-      rw [mul_one] at hh
-      omega
-    obtain ⟨t, ht, htQ⟩ := Nat.exists_prime_and_dvd hQbig.ne'
-    have hrt := quotient_order hr (hr.eq_two_or_odd'.resolve_left (by omega)) hrlin hQ hm ht htQ
-    have htout : t ∣ 1 + p ^ r := hQ ▸ dvd_mul_of_dvd_right htQ _
-    have hb := hsupp t ht (htout.trans (stage_dvd hre ho))
-    have := Nat.le_of_dvd (by have := ht.two_le; omega : 0 < t-1) hrt
-    omega
-  obtain ⟨Q, hQ, hm⟩ := exists_quot_mod (z:=p) (Nat.odd_iff.mpr hlo)
-  have hQne : Q ≠ 0 := by intro hz; simp [hz] at hQ
-  have hQpow := Nat.eq_prime_pow_of_unique_prime_dvd (p:=r) hQne (by
-    intro t ht htQ
-    have hlt := quotient_order hl (Nat.odd_iff.mpr hlo)
-      (half_no_linear hl hr hs hlbig hp hp2 hpr) hQ hm ht htQ
-    have htout : t ∣ 1 + p ^ l := hQ ▸ dvd_mul_of_dvd_right htQ _
-    have hb := hsupp t ht (htout.trans (stage_dvd hel ho))
-    have ht2 : t ≠ 2 := by
-      rintro rfl
-      norm_num at hlt
-      omega
-    have hto := Nat.odd_iff.mp (ht.eq_two_or_odd'.resolve_left ht2)
-    obtain ⟨j, hj⟩ := hlt
-    have hj2 : j ≤ 2 := by
-      by_contra! h
-      have := Nat.mul_le_mul_left l h
-      omega
-    have htmin := ht.two_le
-    interval_cases j <;> simp only [mul_zero, mul_one, mul_two] at hj <;> omega)
-  exact ⟨_, hQpow ▸ hQ, hel, her⟩
-
 theorem output_valuation {l r p e k : ℕ} (hr : r.Prime) (hp : p.Prime)
     (hlbig : 3 < l) (he : Odd e) (hle : l ∣ e) (hre : ¬ r ∣ e)
     (hlin : ¬ r ∣ p + 1) (hstage : 1 + p ^ l = (p + 1) * r ^ k) :
@@ -280,14 +177,197 @@ theorem residue_of_odd_stage {l r p k : ℕ} (hr3 : r % 3 = 2) (hl : l ≠ 0)
     change r ^ k % 3 = 2 at hrk
     simp [hp1, hpL, hrk] at hcompare
 
-theorem no_safe_maximum
-    (hnosquare : ∀ p l y : ℕ, p.Prime → 2 < p → l.Prime → 3 < l →
-      1 + p ^ l ≠ (p + 1) * y ^ 2)
-    {n r l q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hrn : r ∈ n.primeFactors) (hmax : ∀ p ∈ n.primeFactors, p ≤ r)
-    (hl : l.Prime) (hlbig : 3 < l) (hs : r = 2 * l + 1)
+theorem half_index {l r p e : ℕ} (hl : l.Prime) (hr : r.Prime) (hs : r = 2 * l + 1)
+    (ho : Odd e) (hd : r ∣ 1 + p ^ e) (hnlin : ¬r ∣ p + 1) : l ∣ e := by
+  obtain ⟨m, hm, hme, hmr⟩ := order_witness hr ho hd hnlin
+  have hm2 : Nat.Coprime m 2 := (Nat.prime_two.coprime_iff_not_dvd.mpr (by
+    intro h
+    obtain ⟨k, hk⟩ := h.trans hme
+    have := Nat.odd_iff.mp ho
+    omega)).symm
+  rw [show r-1 = 2 * l by omega] at hmr
+  rcases (Nat.dvd_prime hl).mp (hm2.dvd_of_dvd_mul_left hmr) with h | rfl
+  · exact (hm h).elim
+  · exact hme
+
+theorem prime_of_quotient {d p Q t : ℕ} (hd : d.Prime) (ho : Odd d)
+    (hQ : 1 + p ^ d = (p + 1) * Q) (hm : Q ≡ d [MOD p + 1]) (ht : t.Prime) (htQ : t ∣ Q) :
+    (t = d ∧ d ∣ p + 1) ∨ d ∣ t-1 := by
+  by_cases hlin : t ∣ p + 1
+  · have h := hm.of_dvd hlin
+    change Q % t = d % t at h
+    have he := (Nat.prime_dvd_prime_iff_eq ht hd).mp
+      (Nat.dvd_of_mod_eq_zero (h.symm.trans (Nat.mod_eq_zero_of_dvd htQ)))
+    exact Or.inl ⟨he, he ▸ hlin⟩
+  · have hout : t ∣ 1 + p ^ d := hQ ▸ dvd_mul_of_dvd_right htQ _
+    obtain ⟨m, hm1, hmd, hmt⟩ := order_witness ht ho hout hlin
+    rcases (Nat.dvd_prime hd).mp hmd with h | rfl
+    · exact (hm1 h).elim
+    · exact Or.inr hmt
+
+theorem prime_stage {d p e : ℕ} (hd : d.Prime) (ho : Odd d) (hp : p.Prime)
+    (he : Odd e) (hde : d ∣ e) (hnlin : ¬d ∣ p + 1) :
+    ∃ t : ℕ, t.Prime ∧ t ∣ 1 + p ^ e ∧ d ∣ t-1 := by
+  obtain ⟨Q, hQ, hm⟩ := exists_quot_mod (z:=p) ho
+  have hQbig : 1 < Q := by
+    have hgt := lt_self_pow₀ hp.one_lt hd.one_lt
+    by_contra! h
+    have hh := Nat.mul_le_mul_left (p + 1) h
+    rw [mul_one] at hh
+    omega
+  obtain ⟨t, ht, htQ⟩ := Nat.exists_prime_and_dvd hQbig.ne'
+  have hout : t ∣ 1 + p ^ d := hQ ▸ dvd_mul_of_dvd_right htQ _
+  exact ⟨t, ht, hout.trans (stage_dvd hde he), quotient_order hd ho hnlin hQ hm ht htQ⟩
+
+theorem primitive_interval {l r t : ℕ} (hl : l.Prime) (hr : r.Prime) (hs : r = 2 * l + 1)
+    (hlbig : 3 < l) (ht : t.Prime) (hd : l ∣ t-1) (hsmall : t < 6 * l + 1) : t = r := by
+  have hlodd := Nat.odd_iff.mp (hl.eq_two_or_odd'.resolve_left (by omega))
+  have h2 := ht.two_le
+  have ht2 : t ≠ 2 := by rintro rfl; norm_num at hd; omega
+  have hto := Nat.odd_iff.mp (ht.eq_two_or_odd'.resolve_left ht2)
+  obtain ⟨j, hj⟩ := hd
+  have hj6 : j < 6 := by
+    by_contra! h
+    have := Nat.mul_le_mul_left l h
+    omega
+  have hl3 := (safe_mod_three hl hr hs hlbig).1
+  have ht3 : t % 3 ≠ 0 ∨ t = 3 := by
+    by_cases h : t % 3 = 0
+    · exact Or.inr ((Nat.prime_dvd_prime_iff_eq Nat.prime_three ht).mp (Nat.dvd_of_mod_eq_zero h)).symm
+    · exact Or.inl h
+  interval_cases j <;> simp only [Nat.mul_zero, Nat.mul_succ] at hj <;> omega
+
+theorem small_multiple {l p : ℕ} (hl : l.Prime) (hlbig : 3 < l) (hl3 : l % 3 = 2)
+    (hp : p.Prime) (hpodd : Odd p) (hd : l ∣ p + 1) (hsmall : p < 6 * l-1) : p + 1 = 4 * l := by
+  obtain ⟨j, hj⟩ := hd
+  have hj6 : j < 6 := by
+    by_contra! h
+    have := Nat.mul_le_mul_left l h
+    omega
+  have hlo := Nat.odd_iff.mp (hl.eq_two_or_odd'.resolve_left (by omega))
+  have hpo := Nat.odd_iff.mp hpodd
+  have hp3 : p % 3 ≠ 0 ∨ p = 3 := by
+    by_cases h : p % 3 = 0
+    · exact Or.inr ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp (Nat.dvd_of_mod_eq_zero h)).symm
+    · exact Or.inl h
+  interval_cases j <;> simp only [Nat.mul_zero, Nat.mul_succ] at hj <;> omega
+
+theorem quotient_val_one {l p Q : ℕ} (hl : l.Prime) (hlo : Odd l) (hd : l ∣ p + 1)
+    (hQ : 1 + p ^ l = (p + 1) * Q) : padicValNat l Q = 1 := by
+  let : Fact l.Prime := ⟨hl⟩
+  have hnd : ¬l ∣ p := by
+    intro h
+    exact hl.not_dvd_one ((Nat.dvd_add_right h).mp hd)
+  have h := padicValNat.pow_add_pow hlo (y:=1) hd hnd hlo
+  have hQ0 : Q ≠ 0 := by intro hz; simp [hz] at hQ
+  rw [one_pow, add_comm (p ^ l) 1, hQ, padicValNat.mul (by positivity) hQ0,
+    padicValNat.self hl.one_lt] at h
+  omega
+
+theorem exceptional_stage_impossible {l r p k : ℕ} (hl : l.Prime) (hr : r.Prime)
+    (hlbig : 3 < l) (hs : r = 2 * l + 1) (hp4 : p + 1 = 4 * l)
+    (hstage : 1 + p ^ l = (p + 1) * (l * r ^ k)) (hmod : l * r ^ k ≡ l [MOD p + 1]) : False := by
+  have hres := safe_mod_three hl hr hs hlbig
+  have hlodd := Nat.odd_iff.mp (hl.eq_two_or_odd'.resolve_left (by omega))
+  have hr4 : r % 4 = 3 := by omega
+  have hmod4 : r ^ k ≡ 1 [MOD 4] := by
+    rw [hp4, mul_comm 4 l] at hmod
+    apply Nat.ModEq.mul_left_cancel' hl.ne_zero
+    simpa using hmod
+  have hk : Even k := by
+    by_contra hn
+    have hko := Nat.not_even_iff_odd.mp hn
+    obtain ⟨j, rfl⟩ := hko
+    have hj := (show r ≡ 3 [MOD 4] from hr4).pow (2 * j + 1)
+    have h3 : (3:ℕ) ^ (2 * j + 1) ≡ 3 [MOD 4] := by
+      rw [pow_succ, pow_mul]
+      simpa using ((show 3 ^ 2 ≡ 1 [MOD 4] by decide).pow j).mul_right 3
+    have he := (hj.trans h3).symm.trans hmod4
+    exact (by decide : ¬ (3:ℕ) ≡ 1 [MOD 4]) he
+  have hp3 : p ≡ 1 [MOD 3] := by change p % 3 = 1; omega
+  have hpow : r ^ k ≡ 1 [MOD 3] := by
+    obtain ⟨j, hj⟩ := hk
+    rw [hj, ← two_mul, pow_mul]
+    have hh : r ^ 2 ≡ 1 [MOD 3] :=
+      ((show r ≡ 2 [MOD 3] from hres.2).pow 2).trans (by decide)
+    simpa using hh.pow j
+  have hla : 1 + p ^ l ≡ 2 [MOD 3] := by simpa using (hp3.pow l).add_left 1
+  have hpplus : p + 1 ≡ 2 [MOD 3] := hp3.add_right 1
+  have hrhs := hpplus.mul ((show l ≡ 2 [MOD 3] from hres.1).mul hpow)
+  rw [hstage] at hla
+  have he := hla.symm.trans hrhs
+  exact (by decide : ¬ (2:ℕ) ≡ 2 * (2 * 1) [MOD 3]) he
+
+theorem restricted_stage {l r p e : ℕ} (hl : l.Prime) (hr : r.Prime) (hs : r = 2 * l + 1)
+    (hlbig : 3 < l) (hp : p.Prime) (hpodd : Odd p) (hpbound : p < 6 * l-1)
+    (he : Odd e) (hd : r ∣ 1 + p ^ e)
+    (hsupp : ∀ t, t.Prime → t ∣ 1 + p ^ e → t < 6 * l-1 ∧ t ≠ 2 * r + 1) :
+    ∃ k : ℕ, 1 + p ^ l = (p + 1) * r ^ k ∧ l ∣ e ∧ ¬r ∣ e ∧ ¬r ∣ p + 1 := by
+  have hres := safe_mod_three hl hr hs hlbig
+  have hlo := hl.eq_two_or_odd'.resolve_left (by omega)
+  have hro := hr.eq_two_or_odd'.resolve_left (by omega)
+  have hnlin : ¬r ∣ p + 1 := by
+    intro hd'
+    have := small_multiple hr (by omega) hres.2 hp hpodd hd' (by omega)
+    omega
+  have hle := half_index hl hr hs he hd hnlin
+  have hre : ¬r ∣ e := by
+    intro h
+    obtain ⟨t, ht, hout, hord⟩ := prime_stage hr hro hp he h hnlin
+    obtain ⟨htb, htne⟩ := hsupp t ht hout
+    have h2 := ht.two_le
+    have ht2 : t ≠ 2 := by rintro rfl; norm_num at hord; omega
+    have hto := Nat.odd_iff.mp (ht.eq_two_or_odd'.resolve_left ht2)
+    have hrod := Nat.odd_iff.mp hro
+    obtain ⟨j, hj⟩ := hord
+    have hj3 : j<3 := by
+      by_contra! hj'
+      have := Nat.mul_le_mul_left r hj'
+      omega
+    interval_cases j <;> simp only [Nat.mul_zero, Nat.mul_succ] at hj <;> omega
+  obtain ⟨Q, hQ, hm⟩ := exists_quot_mod (z:=p) hlo
+  have hQ0 : Q ≠ 0 := by intro hz; simp [hz] at hQ
+  have allQ : ∀ t, t.Prime → t ∣ Q → (t = l ∧ l ∣ p + 1) ∨ t = r := by
+    intro t ht htQ
+    rcases prime_of_quotient hl hlo hQ hm ht htQ with hex | hprim
+    · exact Or.inl hex
+    · have hto : t ∣ 1 + p ^ l := hQ ▸ dvd_mul_of_dvd_right htQ _
+      have hb := (hsupp t ht (hto.trans (stage_dvd hle he))).1
+      exact Or.inr (primitive_interval hl hr hs hlbig ht hprim (by omega))
+  by_cases hdlin : l ∣ p + 1
+  · let : Fact l.Prime := ⟨hl⟩
+    have hv := quotient_val_one hl hlo hdlin hQ
+    have hlQ : l ∣ Q := by
+      have h1 : l ^ 1 ∣ Q := (padicValNat_dvd_iff_le hQ0).mpr (by omega)
+      simpa using h1
+    obtain ⟨W, hW⟩ := hlQ
+    have hw0 : W ≠ 0 := by rintro rfl; simp at hW; omega
+    have hnW : ¬l ∣ W := by
+      intro h
+      have h2 : l ^ 2 ∣ Q := by rw [hW, sq]; exact Nat.mul_dvd_mul_left l h
+      have := (padicValNat_dvd_iff_le hQ0).mp h2
+      omega
+    have hpow := Nat.eq_prime_pow_of_unique_prime_dvd (p:=r) hw0 (by
+      intro t ht htw
+      have htQ : t ∣ Q := hW ▸ dvd_mul_of_dvd_right htw _
+      rcases allQ t ht htQ with ⟨rfl, _⟩ | h
+      · exact (hnW htw).elim
+      · exact h)
+    have hp4 := small_multiple hl hlbig hres.1 hp hpodd hdlin hpbound
+    rw [hW, hpow] at hQ hm
+    exact (exceptional_stage_impossible hl hr hlbig hs hp4 hQ hm).elim
+  · have hpow := Nat.eq_prime_pow_of_unique_prime_dvd (p:=r) hQ0 (by
+      intro t ht htQ
+      exact (allQ t ht htQ).resolve_left (fun h => hdlin h.2))
+    exact ⟨_, hpow ▸ hQ, hle, hre, hnlin⟩
+
+theorem gap_or_successor (hnosquare : H1) {n r l q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (hrn : r ∈ n.primeFactors) (hl : l.Prime) (hlbig : 3 < l) (hs : r = 2 * l + 1)
     (ha : n.factorization 2 % 2 = 0)
-    (huniq : ∀ p ∈ n.primeFactors, p % 3 = 2 → n.factorization p % 2 = 1 → p = q) : False := by
+    (huniq : ∀ p ∈ n.primeFactors, p % 3 = 2 → n.factorization p % 2 = 1 → p = q) :
+    (∃ P ∈ n.primeFactors, 6 * l-1 ≤ P) ∨ 2 * r + 1 ∈ n.primeFactors := by
+  by_contra! hfail
+  obtain ⟨hmax, hsucc⟩ := hfail
   have hr := Nat.prime_of_mem_primeFactors hrn
   have hr3 := (safe_mod_three hl hr hs hlbig).2
   have hlo := Nat.odd_iff.mp (hl.eq_two_or_odd'.resolve_left (by omega))
@@ -297,26 +377,25 @@ theorem no_safe_maximum
       p = q ∧ (1 + p ^ n.factorization p).factorization r % 2 = 1 := by
     intro p hp hd
     have hpp := Nat.prime_of_mem_primeFactors hp
-    obtain ⟨hp2, he, _⟩ := eligible hr hr4 hp (hmax p hp) (by omega) ha hd
-    have hsupp : ∀ t, t.Prime → t ∣ 1 + p ^ n.factorization p → t ≤ r := by
+    have he := odd_exponent hr hr4 hd
+    have hp2 : p ≠ 2 := by rintro rfl; omega
+    have hsupp : ∀ t, t.Prime → t ∣ 1 + p ^ n.factorization p → t < 6 * l-1 ∧ t ≠ 2 * r + 1 := by
       intro t ht htd
       have hdprod := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1.dvd_two_mul_of_src hn hp htd
       rcases ht.dvd_mul.mp hdprod with h2 | htn
-      · have := Nat.le_of_dvd (by decide : 0 < 2) h2; omega
-      · exact hmax t (Nat.mem_primeFactors.mpr ⟨ht, htn, hn.2.ne'⟩)
-    obtain ⟨k, hstage, hle, hre⟩ := safe_stage hl hr hs hlbig hpp hp2 (hmax p hp)
-      (Nat.odd_iff.mpr he) hsupp hd
+      · have := Nat.le_of_dvd (by decide : 0 < 2) h2
+        constructor <;> omega
+      · have hmem := Nat.mem_primeFactors.mpr ⟨ht, htn, hn.2.ne'⟩
+        exact ⟨hmax t hmem, fun hh => hsucc (hh ▸ hmem)⟩
+    obtain ⟨k, hstage, hle, hre, hlin⟩ := restricted_stage hl hr hs hlbig hpp
+      (hpp.eq_two_or_odd'.resolve_left hp2) (hmax p hp) (Nat.odd_iff.mpr he) hd hsupp
     have hk : Odd k := by
       apply Nat.odd_iff.mpr
       by_contra hh
       have hke : k = (k/2) * 2 := by omega
-      exact hnosquare p l (r ^ (k/2)) hpp (by have := hpp.two_le; omega) hl hlbig
-        (by simpa only [← pow_mul, ← hke] using hstage)
+      exact hnosquare p l (r ^ (k/2)) hpp (by have := hpp.two_le; omega)
+        hl hlbig (by simpa only [← pow_mul, ← hke] using hstage)
     have hp3 := residue_of_odd_stage hr3 (by omega) hk hstage
-    have hlin : ¬r ∣ p + 1 := by
-      rw [add_comm p 1]
-      exact no_linear_source hr hr4
-        (Nat.odd_iff.mp (hpp.eq_two_or_odd'.resolve_left hp2)) (hmax p hp) (by omega)
     exact ⟨huniq p hp hp3 he, by
       rw [output_valuation hr hpp hlbig (Nat.odd_iff.mpr he) hle hre hlin hstage]
       exact Nat.odd_iff.mp hk⟩
@@ -345,6 +424,19 @@ theorem no_safe_maximum
     exact Nat.factorization_eq_zero_of_not_dvd (fun h => htp (src t ht h).1)
   · exact fun h => (h hp).elim
 
+
+theorem safe_prime_gap (hnosquare : H1) {n r l q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (hrn : r ∈ n.primeFactors) (hl : l.Prime) (hlbig : 3 < l) (hs : r = 2 * l + 1)
+    (ha : n.factorization 2 % 2 = 0)
+    (huniq : ∀ p ∈ n.primeFactors, p % 3 = 2 → n.factorization p % 2 = 1 → p = q) :
+    ∃ P ∈ n.primeFactors, 3 * r-4 ≤ P := by
+  rcases gap_or_successor hnosquare hn hrn hl hlbig hs ha huniq with ⟨P, hP, hb⟩ | hnext
+  · exact ⟨P, hP, by omega⟩
+  · have hr := Nat.prime_of_mem_primeFactors hrn
+    rcases gap_or_successor hnosquare hn hnext hr (by omega) rfl ha huniq with ⟨P, hP, hb⟩ | h2
+    · exact ⟨P, hP, by omega⟩
+    · exact ⟨_, h2, by omega⟩
+
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1.H3 := by
   intro hSquare hResidual
   obtain ⟨A, hA⟩ := hResidual
@@ -353,9 +445,8 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1.H3 
   apply hA n hn S hS hcard hfail h3 ha hq
   obtain ⟨q, _, _, _, _, _, _, huniq⟩ := hq
   intro l hl hlbig hrn
-  by_contra! hall
   have ha' : n.factorization 2 % 2 = 0 := by
     rwa [OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1.fact2_eq]
-  exact no_safe_maximum hSquare hn hrn hall hl hlbig rfl ha' huniq
+  exact safe_prime_gap hSquare hn hrn hl hlbig rfl ha' huniq
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H3_R3
