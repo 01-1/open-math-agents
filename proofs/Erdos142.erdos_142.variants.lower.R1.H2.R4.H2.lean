@@ -1,49 +1,39 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R4
 
-/-!
-The first two points of a progression must share a block. A pair in different
-blocks would place the third point in a gap. Then the common difference is
-smaller than the next gap, so the whole progression stays in that block.
-Builds on Salofe's proof and weizj99's revision in PR 32324.
--/
+/-! Variations on the geometric block argument in PRs #5265 and #37307.
+The second and third terms have the same block because their ratio is at most two.
+Their separation then bounds the common difference by the first term. -/
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R4.H2 := by
-  intro k hk B hB hfree ⟨a, d, hd, h⟩
-  have gap {i j : ℕ} (hij : i < j) : 4 * 4 ^ i ≤ 4 ^ j := by
-    rw [← pow_succ']
-    exact Nat.pow_le_pow_right (by decide) hij
-  have separated (i j : ℕ) := (lt_trichotomy i j).imp gap (Or.imp id gap)
-  have bounds {j b : ℕ} (hb : b ∈ B j) := Finset.mem_Icc.mp (hB j hb)
-  obtain ⟨j0, b0, hb0, e0⟩ := h 0 (by omega)
-  obtain ⟨j1, b1, hb1, e1⟩ := h 1 (by omega)
-  obtain ⟨j2, b2, hb2, e2⟩ := h 2 (by omega)
-  have h0 := bounds hb0
-  have h1 := bounds hb1
-  have h2 := bounds hb2
-  simp only [zero_mul, add_zero, one_mul] at e0 e1
-  have same : j0 = j1 := by
-    rcases separated j0 j1 with hj | hj | hj
-    · rcases separated j1 j2 with hnext | rfl | hnext <;> omega
-    · exact hj
-    · omega
-  subst j0
-  have small : d < 4 ^ j1 := by omega
-  have inside : ∀ i < k, ∃ b ∈ B j1, a + i * d = 4 * 4 ^ j1 + b := by
-    intro i
+  intro k hk B hB hf ⟨a, d, hd, h⟩
+  choose! j b mem place using h
+  have gap {u v : ℕ} (h : u < v) : 4 * 4 ^ u ≤ 4 ^ v := by
+    simpa only [pow_succ'] using (Nat.pow_le_pow_right (by decide : 0 < 4) h)
+  have bounds i (hi : i < k) : 4 * 4 ^ j i < a + i * d ∧ a + i * d ≤ 5 * 4 ^ j i := by
+    have := Finset.mem_Icc.mp (hB _ (mem i hi))
+    have := place i hi
+    omega
+  have near i (hi : i + 1 < k) (h : d ≤ a + i * d) : j i = j (i + 1) := by
+    have := bounds i (by omega)
+    have next := bounds (i + 1) hi
+    rw [add_mul, one_mul] at next
+    rcases lt_trichotomy (j i) (j (i + 1)) with h | h | h
+    · have := gap h; omega
+    · exact h
+    · have := gap h; omega
+  have hsmall : d ≤ a := by
+    have h12 := near 1 (by omega) (by omega)
+    have := bounds 1 (by omega)
+    have third := bounds 2 (by omega)
+    rw [← h12] at third
+    omega
+  have same i (hi : i < k) : j i = j 0 := by
     induction i with
-    | zero => exact fun _ => ⟨b0, hb0, by simpa using e0⟩
-    | succ i ih =>
-      intro hi
-      obtain ⟨b, hb, e⟩ := ih (by omega)
-      obtain ⟨j, b', hb', e'⟩ := h (i + 1) hi
-      have := bounds hb
-      have := bounds hb'
-      rw [Nat.add_mul, one_mul] at e'
-      rcases separated j1 j with hj | rfl | hj
-      · omega
-      · exact ⟨b', hb', by simpa [Nat.add_mul] using e'⟩
-      · omega
-  apply hfree j1
-  refine ⟨a - 4 * 4 ^ j1, d, hd, fun i hi => ?_⟩
-  obtain ⟨b, hb, e⟩ := inside i hi
-  rwa [show a - 4 * 4 ^ j1 + i * d = b by omega]
+    | zero => rfl
+    | succ i ih => exact (near i hi (by omega)).symm.trans (ih (by omega))
+  refine hf (j 0) ⟨a - 4 * 4 ^ j 0, d, hd, fun i hi => ?_⟩
+  have := bounds 0 (by omega)
+  have eq := place i hi
+  rw [same i hi] at eq
+  rw [show a - 4 * 4 ^ j 0 + i * d = b i by omega, ← same i hi]
+  exact mem i hi
