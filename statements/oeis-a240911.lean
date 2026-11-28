@@ -38,8 +38,7 @@ def a : ℕ → ℕ
   | 1 => 1
   | n + 2 => step (a (n + 1))
 
-theorem main (n : ℕ) (hn : 0 < n) :
-    a n < 2 * n := by
+theorem main : ∀ n : ℕ, 0 < n → a n < 2 * n := by
   sorry
 
 end OMA.S_oeis_a240911
