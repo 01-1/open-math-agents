@@ -32,6 +32,7 @@ lemma mod_eq_one {p : ℕ} (hp : 2 ≤ p) (h : p ^ 3 ∣ 2 ^ (p - 1) - 1) : 2 ^ 
   rw [h2, Nat.mul_add_mod, Nat.mod_eq_of_lt h3]
 
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 20000000 in
 theorem table (i : ℕ) (hi : i < 49) : wf 20000 (2 + 20000 * i) = true := by
   interval_cases i <;> decide +kernel
 
