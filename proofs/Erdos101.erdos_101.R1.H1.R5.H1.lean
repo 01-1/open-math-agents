@@ -3,6 +3,8 @@ import OMAReductions.R_Erdos101_erdos_101_R1_H1_R5
 /-!
 # Step H1 of reduction Erdos101.erdos_101.R1.H1.R5 (Erdős Problem 101)
 
+AI-assisted: written with Claude Code. Credit: @timlantin. Reduction R1.H1.R5 by @mattdorman.
+
 General `x`-position by a horizontal shear `(x, y) ↦ (x + μ y, y)`.
 
 The shear is a linear bijection of the plane (its inverse is the shear with parameter
