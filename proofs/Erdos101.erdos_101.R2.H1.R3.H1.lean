@@ -228,3 +228,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R3.H1 := by
     obtain ⟨L, hL, rfl⟩ := hmemT e he
     obtain ⟨h12, h13, h23, hl, _⟩ := hf L hL
     exact ⟨h12, h13, h23, by rw [hl]; exact hL⟩
+-- Re-run after the statement or reduction merged upstream.
