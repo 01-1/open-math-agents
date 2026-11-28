@@ -162,3 +162,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R3.H1 := by
   have h2a : 2^a ≤ M := hM _ _ (2*c) hvpos (by omega) (by omega) hcardX hX heqX (2^a)
     (Finset.mem_insert_self _ _)
   exact le_trans (Nat.lt_two_pow_self).le h2a
+-- Re-run after the statement or reduction merged upstream.
