@@ -12,7 +12,8 @@ is its normalization by `sqrt (n * (n - 1))`. The double sum defining `gram` is
 exactly the Frobenius inner product of two feature matrices.
 
 The final source question allows a permutation of the columns of one Gram
-matrix. The counterexample also has identical Gram matrices with no permutation,
+matrix. We restrict to n ≥ 2, the domain of the nonzero normalization.
+The counterexample also has identical Gram matrices with no permutation,
 so it does not depend on this choice of relabeling convention.
 -/
 
@@ -34,7 +35,7 @@ def Isomorphic {n : ℕ} (G H : Group (Fin n)) : Prop :=
   ∃ e : Equiv.Perm (Fin n), ∀ a b, e (G.mul a b) = H.mul (e a) (e b)
 
 theorem main :
-    ∀ (n : ℕ) (G H : Group (Fin n)),
+    ∀ (n : ℕ) (G H : Group (Fin n)), 2 ≤ n →
       (∃ p : Equiv.Perm (Fin n), ∀ a b, gram G a b = gram H a (p b)) →
       Isomorphic G H := by
   sorry
