@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos1204_erdos_1204_variants_B_upper_R1
-import Mathlib.NumberTheory.Chebyshev
 
 /-! Chebyshev's upper bound implies the primes have density zero. -/
 
