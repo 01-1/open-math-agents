@@ -91,22 +91,21 @@ private lemma eventually_isUnit_det_similarityMatrix
       ext t
       simp [Matrix.det_apply, similarityMatrix, Units.smul_def]]
     fun_prop
-  have hmat : Tendsto (fun (t : ℝ) (i j : X) => Real.exp (-t * dist i j))
-      atTop (𝓝 (fun i j => (1 : Matrix X X ℝ) i j)) := by
+  have hmat : Tendsto (similarityMatrix X) atTop (𝓝 (1 : Matrix X X ℝ)) := by
     apply tendsto_pi_nhds.mpr
     intro i
     apply tendsto_pi_nhds.mpr
     intro j
     by_cases hij : i = j
     · subst j
-      simp
+      simp [similarityMatrix]
     · have hdist : 0 < dist i j := dist_pos.mpr hij
       have hneg : Tendsto (fun t : ℝ => -t * dist i j) atTop atBot :=
         (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop hdist)).congr
           fun t => by simp; ring
-      simpa [Function.comp_def, Matrix.one_apply, hij] using Real.tendsto_exp_atBot.comp hneg
+      simpa [similarityMatrix, Function.comp_def, Matrix.one_apply, hij] using Real.tendsto_exp_atBot.comp hneg
   have hlim : Tendsto f atTop (𝓝 1) := by
-    simpa [f, Function.comp_def] using
+    simpa only [f, Function.comp_def, id_eq, Matrix.det_one] using
       (continuous_id.matrix_det.tendsto (1 : Matrix X X ℝ)).comp hmat
   have hnzero : ¬ Set.EqOn f 0 Set.univ := by
     intro h
@@ -162,8 +161,7 @@ theorem OMA.solution : type_of% @Arxiv.«2607.05349».hasMicroscopicWeighting_if
   set D := distanceMatrix X
   set v := D⁻¹ *ᵥ (1 : X → ℝ)
   set s := ∑ i, v i
-  have hZ_unit : ∀ᶠ t in 𝓝[>] (0 : ℝ), IsUnit (similarityMatrix X t).det :=
-    eventually_isUnit_det_similarityMatrix
+  have hZ_unit := eventually_isUnit_det_similarityMatrix (X := X)
   have hA_lim := tendsto_scaledDiffMat (X := X)
   have hA_inv_lim := tendsto_scaledDiffMat_inv h
   have hA_unit : ∀ᶠ t in 𝓝[>] (0 : ℝ), IsUnit (scaledDiffMat X t).det := by
