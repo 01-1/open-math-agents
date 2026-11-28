@@ -47,16 +47,69 @@ private theorem beta_default {p : ℕ}
   rcases h with ⟨h3, h7, h13, h103, h823, h31, h61, h487, h127, h1777, h19, h37, h73, h1021, h199, h397, h79, h157, h313⟩
   simp only [beta, h3, h7, h13, h103, h823, h31, h61, h487, h127, h1777, h19, h37, h73, h1021, h199, h397, h79, h157, h313, if_false]
 
-set_option maxHeartbeats 2000000 in
+private def weightKeys : List ℕ :=
+  [3, 7, 13, 103, 823, 31, 61, 487, 127, 1777, 19, 37, 73, 1021, 199, 397, 79, 157, 313]
+
+private theorem bounds_table : ∀ i : Fin weightKeys.length,
+    let p := weightKeys.get i
+    1 + 1 / (p : ℚ) ≤ beta p ∧ beta p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+  decide +kernel
+
 theorem beta_bounds {p : ℕ} (hp : 2 ≤ p) :
     1 + 1 / (p : ℚ) ≤ beta p ∧ beta p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
-  by_cases h : p = 3 ∨ p = 7 ∨ p = 13 ∨ p = 103 ∨ p = 823 ∨ p = 31 ∨ p = 61 ∨ p = 487 ∨ p = 127 ∨ p = 1777 ∨ p = 19 ∨ p = 37 ∨ p = 73 ∨ p = 1021 ∨ p = 199 ∨ p = 397 ∨ p = 79 ∨ p = 157 ∨ p = 313
-  · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num [beta]
-  · rw [beta_default h]
+  by_cases hm : p ∈ weightKeys
+  · obtain ⟨i, hi⟩ := List.mem_iff_get.mp hm
+    exact hi ▸ bounds_table i
+  · rw [beta_default (by simpa [weightKeys] using hm)]
     exact ⟨one_add_le_B hp, le_rfl⟩
 
 theorem beta_pos {p : ℕ} (hp : 2 ≤ p) : 0 < beta p :=
   lt_of_lt_of_le (by positivity : (0 : ℚ) < 1 + 1 / (p : ℚ)) (beta_bounds hp).1
+
+private abbrev smallEdge (c i : ℕ) : Prop :=
+  let p := 2*c*i-1
+  (1 + 1/(c:ℚ))*beta p ≤ beta c ∨ p<2 ∨ (3 ∣ p+1 ∧ 3<c) ∨
+    ∃ f : Fin 30, 1<f.val ∧ f.val<p ∧ p%f.val=0
+
+private theorem tabulatedEdge {c p k N K : ℕ} (hn : 2 ≤ N)
+    (hstop : N ≤ 2*c*(K+1)-1)
+    (hfar : (1+1/(c:ℚ))*(((N:ℚ)+1)/((N:ℚ)-1)) ≤ beta c)
+    (hsmall : ∀ i : Fin (K+1), smallEdge c i.val) (hk : p+1=2*c*k)
+    (hp : p.Prime) (hp5 : p ≠ 5) (hmin : 3 ∣ p+1 → c ≤ 3)
+    (hB : beta p ≤ ((p:ℚ)+1)/((p:ℚ)-1)) :
+    (1+1/(c:ℚ))*beta p ≤ beta c := by
+  by_cases hge : N ≤ p
+  · exact step_ge (c := c) hn hge hB hfar
+  · have hlt : k < K+1 := by
+      by_contra! h
+      have hm := Nat.mul_le_mul_left (2*c) h
+      omega
+    have hs := hsmall ⟨k,hlt⟩
+    change (1+1/(c:ℚ))*beta (2*c*k-1) ≤ beta c ∨ (2*c*k-1)<2 ∨
+      (3 ∣ (2*c*k-1)+1 ∧ 3<c) ∨
+      ∃ f : Fin 30, 1<f.val ∧ f.val<(2*c*k-1) ∧ (2*c*k-1)%f.val=0 at hs
+    rw [show 2*c*k-1 = p by omega] at hs
+    rcases hs with h | h | ⟨hd, hc⟩ | ⟨f, hf, hfp, hd⟩
+    · exact h
+    · have := hp.two_le; omega
+    · have := hmin hd; omega
+    · rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero hd) with h | h <;> omega
+
+private theorem smallEdge_7 : ∀ i : Fin 2, smallEdge 7 i.val := by decide +kernel
+private theorem smallEdge_13 : ∀ i : Fin 7, smallEdge 13 i.val := by decide +kernel
+private theorem smallEdge_103 : ∀ i : Fin 7, smallEdge 103 i.val := by decide +kernel
+private theorem smallEdge_823 : ∀ i : Fin 7, smallEdge 823 i.val := by decide +kernel
+private theorem smallEdge_31 : ∀ i : Fin 2, smallEdge 31 i.val := by decide +kernel
+private theorem smallEdge_61 : ∀ i : Fin 7, smallEdge 61 i.val := by decide +kernel
+private theorem smallEdge_487 : ∀ i : Fin 10, smallEdge 487 i.val := by decide +kernel
+private theorem smallEdge_127 : ∀ i : Fin 10, smallEdge 127 i.val := by decide +kernel
+private theorem smallEdge_1777 : ∀ i : Fin 3, smallEdge 1777 i.val := by decide +kernel
+private theorem smallEdge_19 : ∀ i : Fin 2, smallEdge 19 i.val := by decide +kernel
+private theorem smallEdge_37 : ∀ i : Fin 2, smallEdge 37 i.val := by decide +kernel
+private theorem smallEdge_73 : ∀ i : Fin 10, smallEdge 73 i.val := by decide +kernel
+private theorem smallEdge_1021 : ∀ i : Fin 4, smallEdge 1021 i.val := by decide +kernel
+private theorem smallEdge_199 : ∀ i : Fin 2, smallEdge 199 i.val := by decide +kernel
+private theorem smallEdge_397 : ∀ i : Fin 7, smallEdge 397 i.val := by decide +kernel
 
 set_option maxHeartbeats 4000000 in
 theorem beta_edge {p c : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp5 : p ≠ 5)
@@ -73,172 +126,22 @@ theorem beta_edge {p c : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp5 : p ≠ 5)
   obtain ⟨k, hk⟩ := Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop h2 hd
   by_cases hs : c = 3 ∨ c = 7 ∨ c = 13 ∨ c = 103 ∨ c = 823 ∨ c = 31 ∨ c = 61 ∨ c = 487 ∨ c = 127 ∨ c = 1777 ∨ c = 19 ∨ c = 37 ∨ c = 73 ∨ c = 1021 ∨ c = 199 ∨ c = 397
   · rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact step_ge (c := 3) (t := 759) (by norm_num) (hlarge hd) hB (by norm_num [beta])
-    · by_cases hbig : 24 ≤ p
-      · exact step_ge (c := 7) (t := 24) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 1 := by omega
-        have hpeq : p = 14 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 181 ≤ p
-      · exact step_ge (c := 13) (t := 181) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 6 := by omega
-        have hpeq : p = 26 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 1415 ≤ p
-      · exact step_ge (c := 103) (t := 1415) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 6 := by omega
-        have hpeq : p = 206 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 10001 ≤ p
-      · exact step_ge (c := 823) (t := 10001) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 6 := by omega
-        have hpeq : p = 1646 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 108 ≤ p
-      · exact step_ge (c := 31) (t := 108) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 1 := by omega
-        have hpeq : p = 62 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 853 ≤ p
-      · exact step_ge (c := 61) (t := 853) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 6 := by omega
-        have hpeq : p = 122 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 9739 ≤ p
-      · exact step_ge (c := 487) (t := 9739) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 9 := by omega
-        have hpeq : p = 974 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 2539 ≤ p
-      · exact step_ge (c := 127) (t := 2539) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 9 := by omega
-        have hpeq : p = 254 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 10001 ≤ p
-      · exact step_ge (c := 1777) (t := 10001) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 2 := by omega
-        have hpeq : p = 3554 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 49 ≤ p
-      · exact step_ge (c := 19) (t := 49) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 1 := by omega
-        have hpeq : p = 38 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 134 ≤ p
-      · exact step_ge (c := 37) (t := 134) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 1 := by omega
-        have hpeq : p = 74 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 1459 ≤ p
-      · exact step_ge (c := 73) (t := 1459) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 9 := by omega
-        have hpeq : p = 146 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 8167 ≤ p
-      · exact step_ge (c := 1021) (t := 8167) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 3 := by omega
-        have hpeq : p = 2042 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 696 ≤ p
-      · exact step_ge (c := 199) (t := 696) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 1 := by omega
-        have hpeq : p = 398 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
-    · by_cases hbig : 5557 ≤ p
-      · exact step_ge (c := 397) (t := 5557) (by norm_num) hbig hB (by norm_num [beta])
-      · have hkl : 1 ≤ k := by omega
-        have hku : k ≤ 6 := by omega
-        have hpeq : p = 794 * k - 1 := by omega
-        interval_cases k <;> norm_num at hpeq <;> subst p
-        all_goals first
-          | (norm_num [beta]; done)
-          | (norm_num at hp; done)
-          | (norm_num at hp5; done)
-          | (have hbad := hmin3 (by norm_num); norm_num at hbad)
+    · exact step_ge (c := 3) (t := 759) (by decide) (hlarge hd) hB (by decide +kernel)
+    · exact tabulatedEdge (N := 24) (K := 1) (by decide) (by decide) (by decide +kernel) smallEdge_7 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 181) (K := 6) (by decide) (by decide) (by decide +kernel) smallEdge_13 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 1415) (K := 6) (by decide) (by decide) (by decide +kernel) smallEdge_103 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 10001) (K := 6) (by decide) (by decide) (by decide +kernel) smallEdge_823 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 108) (K := 1) (by decide) (by decide) (by decide +kernel) smallEdge_31 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 853) (K := 6) (by decide) (by decide) (by decide +kernel) smallEdge_61 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 9739) (K := 9) (by decide) (by decide) (by decide +kernel) smallEdge_487 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 2539) (K := 9) (by decide) (by decide) (by decide +kernel) smallEdge_127 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 10001) (K := 2) (by decide) (by decide) (by decide +kernel) smallEdge_1777 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 49) (K := 1) (by decide) (by decide) (by decide +kernel) smallEdge_19 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 134) (K := 1) (by decide) (by decide) (by decide +kernel) smallEdge_37 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 1459) (K := 9) (by decide) (by decide) (by decide +kernel) smallEdge_73 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 8167) (K := 3) (by decide) (by decide) (by decide +kernel) smallEdge_1021 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 696) (K := 1) (by decide) (by decide) (by decide +kernel) smallEdge_199 hk hp hp5 hmin3 hB
+    · exact tabulatedEdge (N := 5557) (K := 6) (by decide) (by decide) (by decide +kernel) smallEdge_397 hk hp hp5 hmin3 hB
   · have he : beta c = ((c : ℚ) + 1) / ((c : ℚ) - 1) := by
       apply beta_default
       push_neg at hs ⊢
@@ -247,8 +150,7 @@ theorem beta_edge {p c : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp5 : p ≠ 5)
     rw [he]
     exact (mul_le_mul_of_nonneg_left hB (by positivity)).trans (B_step hc.two_le (two_mul_le hc hc2 hp hp2 hd))
 
--- Paste inside namespace FiveFourSupplier, after beta, beta_bounds, beta_pos.
--- Assumes the same opens as the core proof.
+
 private theorem beta_ge_one625 {q : ℕ} (hq : q.Prime) : (1 : ℚ) ≤ beta q := by
   have h : (0 : ℚ) ≤ 1 / (q : ℚ) := by positivity
   linarith [(beta_bounds hq.two_le).1]
@@ -261,7 +163,7 @@ private theorem v5_sum_budget625 {m : ℕ} {P T : Finset ℕ}
   have hb := budget5 hP hP5 E hT
   have hn : (∏ p ∈ T, (p + 1)) ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr (fun p _ => by omega)
-  rw [Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 5) hn,
+  rw [Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 5) hn,
     Nat.factorization_prod (fun p _ => by omega), Finsupp.finsetSum_apply] at hb
   omega
 
@@ -274,20 +176,20 @@ private theorem beta_smooth625 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     rw [he]
     exact (pow_dvd_pow 5 hj).mul_left _
   have hv : 1 ≤ (q+1).factorization 5 :=
-    (by norm_num : Nat.Prime 5).factorization_pos_of_dvd (by omega) hd
+    (by decide : Nat.Prime 5).factorization_pos_of_dvd (by omega) hd
   rcases zleaf_cases hq (fun c hc hc2 hcd => Finset.mem_singleton.mp (hl c hc hc2 hcd)) hd
     with h | h | h | h | h
   · exact (h19 h).elim
   · exact (h79 h).elim
   · subst q
     have hv2 : 2 ≤ (199+1 : ℕ).factorization 5 :=
-      (Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 5) (by norm_num)).mp (by decide)
-    calc beta 199 ≤ (251/250 : ℚ)^2 := by norm_num [beta]
+      (Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 5) (by norm_num)).mp (by decide)
+    calc beta 199 ≤ (251/250 : ℚ)^2 := by decide +kernel
       _ ≤ _ := pow_le_pow_right₀ (by norm_num) hv2
   · subst q
     have hv2 : 2 ≤ (499+1 : ℕ).factorization 5 :=
-      (Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 5) (by norm_num)).mp (by decide)
-    calc beta 499 ≤ (251/250 : ℚ)^2 := by norm_num [beta]
+      (Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 5) (by norm_num)).mp (by decide)
+    calc beta 499 ≤ (251/250 : ℚ)^2 := by decide +kernel
       _ ≤ _ := pow_le_pow_right₀ (by norm_num) hv2
   · have hB : beta q ≤ ((q : ℚ) + 1) / ((q : ℚ) - 1) := (beta_bounds hq.two_le).2
     calc beta q ≤ ((q : ℚ) + 1) / ((q : ℚ) - 1) := hB
@@ -332,11 +234,11 @@ private theorem nonmersenne_budget625 {m : ℕ} {P L : Finset ℕ}
       (fun q hq _ => beta_ge_one625 (hP q (hTP hq)).1)
   have hb := v5_sum_budget625 hP hP5 E hTP
   have h80 : (79+1 : ℕ).factorization 5 = 1 := by
-    have h1 := (Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 5)
+    have h1 := (Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 5)
       (by norm_num : (79+1 : ℕ) ≠ 0)).mp (by decide : 5^1 ∣ 79+1)
     have h2 : ¬ 2 ≤ (79+1 : ℕ).factorization 5 := by
       intro h
-      have hd := (Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 5)
+      have hd := (Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 5)
         (by norm_num : (79+1 : ℕ) ≠ 0)).mpr h
       norm_num at hd
     omega
@@ -344,7 +246,7 @@ private theorem nonmersenne_budget625 {m : ℕ} {P L : Finset ℕ}
   have hUbudget : ∑ q ∈ U, (q+1).factorization 5 ≤ 3 := by omega
   have hp79 : (0 : ℚ) ≤ beta 79 := (beta_pos (by norm_num : 2 ≤ 79)).le
   have hp19 : (0 : ℚ) ≤ beta 19 := (beta_pos (by norm_num : 2 ≤ 19)).le
-  have halpha19 : (251/250 : ℚ) ≤ beta 19 := by norm_num [beta]
+  have halpha19 : (251/250 : ℚ) ≤ beta 19 := by decide +kernel
   have hpoint : ∀ q ∈ U, q ≠ 19 →
       0 ≤ beta q ∧ beta q ≤ (251/250 : ℚ)^(q+1).factorization 5 := by
     intro q hq hq19
@@ -360,11 +262,11 @@ private theorem nonmersenne_budget625 {m : ℕ} {P L : Finset ℕ}
     have hV19 : 19 ∉ V := Finset.notMem_erase _ _
     have hUV : insert 19 V = U := Finset.insert_erase h19
     have h20 : (19+1 : ℕ).factorization 5 = 1 := by
-      have h1 := (Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 5)
+      have h1 := (Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 5)
         (by norm_num : (19+1 : ℕ) ≠ 0)).mp (by decide : 5^1 ∣ 19+1)
       have h2 : ¬ 2 ≤ (19+1 : ℕ).factorization 5 := by
         intro h
-        have hd := (Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 5)
+        have hd := (Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 5)
           (by norm_num : (19+1 : ℕ) ≠ 0)).mpr h
         norm_num at hd
       omega
@@ -406,12 +308,12 @@ theorem supplier_le {a : ℕ} {P : Finset ℕ}
     · subst c
       have he := S3 79 (by norm_num) (by norm_num) (by decide) p hp 157 h157 hd (by norm_num)
       subst p
-      norm_num [beta]
+      decide +kernel
     by_cases hc157 : c = 157
     · subst c
       have he := S3 157 (by norm_num) (by norm_num) (by decide) p hp 313 h313 hd (by norm_num)
       subst p
-      norm_num [beta]
+      decide +kernel
     by_cases hc313 : c = 313
     · subst c
       exact (S8 313 (by norm_num) (by norm_num) (by decide) (by norm_num) p hp hd).elim
@@ -425,7 +327,7 @@ theorem supplier_le {a : ℕ} {P : Finset ℕ}
   have hm := mersenne_bound beta M (fun q hq => (hP q (hLP (Finset.mem_filter.mp hq).1)).1)
     (fun q hq => (Finset.mem_filter.mp hq).2)
     (fun q hq => ⟨beta_pos (hP q (hLP (Finset.mem_filter.mp hq).1)).1.two_le,
-      (beta_bounds (hP q (hLP (Finset.mem_filter.mp hq).1)).1.two_le).2⟩) (by norm_num [beta])
+      (beta_bounds (hP q (hLP (Finset.mem_filter.mp hq).1)).1.two_le).2⟩) (by decide +kernel)
   have hZP : Z ⊆ P := (Finset.filter_subset _ _).trans hLP
   have hz := nonmersenne_budget625 hP h5 E hZP h79
     (fun q hq => hL q (Finset.mem_filter.mp hq).1) (fun q hq => (Finset.mem_filter.mp hq).2)
@@ -434,7 +336,7 @@ theorem supplier_le {a : ℕ} {P : Finset ℕ}
       (beta 79 * beta 19 * (251/250)^2) := by
     rw [← Finset.prod_filter_mul_prod_filter_not L (fun q => ∃ k : ℕ, q + 1 = 2 ^ k) beta]
     exact mul_le_mul hm hz (Finset.prod_nonneg fun q hq =>
-      (beta_pos (hP q (hLP (Finset.mem_filter.mp hq).1)).1.two_le).le) (by norm_num [beta])
+      (beta_pos (hP q (hLP (Finset.mem_filter.mp hq).1)).1.two_le).le) (by decide +kernel)
   have hmain' : (2 : ℚ) ≤ (1 + 1 / (2 : ℚ)^a) * (626/625) * ∏ q ∈ L, beta q := by
     norm_num at hmain ⊢
     exact hmain
@@ -446,26 +348,12 @@ theorem supplier_le {a : ℕ} {P : Finset ℕ}
     (mul_le_mul hcoefficient hprod
       (Finset.prod_nonneg fun q hq => (beta_pos (hP q (hLP hq)).1.two_le).le)
       (by positivity))
-  norm_num [beta] at htotal
-
-theorem supplier_of_unitaryPerfect_le {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 5)
-    (he : n.factorization 5 = 4) (ha : 20 ≤ padicValNat 2 n)
-    (hq : q.Prime) (hqd : q ∣ n) (hq2 : q ≠ 2) (hq5 : q ≠ 5) (hq3 : 3 ∣ q + 1) :
-    q ≤ 758 := by
-  obtain ⟨hzn, hs⟩ := simple_of_unique_repeated h.2.ne' hS
-  have hzpf : 5 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨by norm_num, hzn, h.2.ne'⟩
-  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf (by norm_num) hs
-  rw [Nat.factorization_def n Nat.prime_two, he] at E
-  have h5 : 5 ∉ (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({5} : Finset ℕ)) := by simp
-  have hqP : q ∈ (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({5} : Finset ℕ)) := by
-    simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_singleton]
-    exact ⟨⟨hq2, Nat.mem_primeFactors.mpr ⟨hq, hqd, h.2.ne'⟩⟩, hq5⟩
-  exact supplier_le hP h5 E ha hqP hq3
+  exact (by decide +kernel : ¬ (2 : ℚ) ≤ (1 + 1 / (2 : ℚ)^20) * (626/625) *
+    (((beta 3 * beta 7 * beta 31 * beta 127) * (2048 / 2047)) *
+      (beta 79 * beta 19 * (251/250)^2))) htotal
 
 end FiveFourSupplier
 
-/-! Generic finite certificate checker adapted from MatriX- (PR #42675). -/
 namespace FiveEvent
 def products (H : Nat) : List Nat → List Nat
   | [] => if 1 ≤ H then [1] else []
@@ -1737,8 +1625,8 @@ end FiveBridge
 
 namespace FiveLarge
 open FivePreorder
-set_option maxHeartbeats 0
-set_option maxRecDepth 100000
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps41 : List Step := [
 .node 3 33 [⟨19,2,1,[]⟩,⟨31,5,0,[]⟩],
 .node 19 31 [⟨31,5,0,[]⟩],
@@ -1749,16 +1637,24 @@ private def steps41 : List Step := [
 .node 73 86 [],
 .node 31 34 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_41 : ¬ Viable (fiveCfg [3,7,41,79,157,313]) (fiveRoot [3,7,41,79,157,313] [41] 2) :=
-  close_chunk (fiveCfg [3,7,41,79,157,313]) (fiveRoot [3,7,41,79,157,313] [41] 2) steps41 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,7,41,79,157,313]) (fiveRoot [3,7,41,79,157,313] [41] 2) steps41 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps83 : List Step := [
 .node 3 27 [⟨19,2,1,[]⟩],
 .node 19 31 [⟨31,5,0,[]⟩],
 .node 31 44 [⟨37,1,0,[19]⟩],
 .node 37 52 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_83 : ¬ Viable (fiveCfg [3,7,79,83,157,313]) (fiveRoot [3,7,79,83,157,313] [83] 2) :=
-  close_chunk (fiveCfg [3,7,79,83,157,313]) (fiveRoot [3,7,79,83,157,313] [83] 2) steps83 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,7,79,83,157,313]) (fiveRoot [3,7,79,83,157,313] [83] 2) steps83 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps113 : List Step := [
 .node 3 8 [⟨7,3,0,[]⟩],
 .node 7 31 [⟨13,1,0,[7]⟩,⟨31,5,0,[]⟩],
@@ -1771,16 +1667,24 @@ private def steps113 : List Step := [
 .node 103 109 [],
 .node 31 40 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_113 : ¬ Viable (fiveCfg [3,19,79,113,157,313]) (fiveRoot [3,19,79,113,157,313] [113] 1) :=
-  close_chunk (fiveCfg [3,19,79,113,157,313]) (fiveRoot [3,19,79,113,157,313] [113] 1) steps113 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,19,79,113,157,313]) (fiveRoot [3,19,79,113,157,313] [113] 1) steps113 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps167 : List Step := [
 .node 3 25 [⟨19,2,1,[]⟩],
 .node 19 31 [⟨31,5,0,[]⟩],
 .node 31 38 [⟨37,1,0,[19]⟩],
 .node 37 39 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_167 : ¬ Viable (fiveCfg [3,7,79,157,167,313]) (fiveRoot [3,7,79,157,167,313] [167] 2) :=
-  close_chunk (fiveCfg [3,7,79,157,167,313]) (fiveRoot [3,7,79,157,167,313] [167] 2) steps167 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,7,79,157,167,313]) (fiveRoot [3,7,79,157,167,313] [167] 2) steps167 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps227 : List Step := [
 .node 3 8 [⟨7,3,0,[]⟩],
 .node 7 31 [⟨13,1,0,[7]⟩,⟨31,5,0,[]⟩],
@@ -1791,8 +1695,12 @@ private def steps227 : List Step := [
 .node 127 134 [],
 .node 31 38 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_227 : ¬ Viable (fiveCfg [3,19,79,157,227,313]) (fiveRoot [3,19,79,157,227,313] [227] 1) :=
-  close_chunk (fiveCfg [3,19,79,157,227,313]) (fiveRoot [3,19,79,157,227,313] [227] 1) steps227 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,19,79,157,227,313]) (fiveRoot [3,19,79,157,227,313] [227] 1) steps227 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps311 : List Step := [
 .node 5 31 [⟨19,2,1,[]⟩,⟨31,5,0,[]⟩],
 .node 19 40 [⟨31,5,0,[]⟩,⟨37,1,0,[19]⟩],
@@ -1809,8 +1717,12 @@ private def steps311 : List Step := [
 .node 37 43 [],
 .node 31 46 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_311 : ¬ Viable (fiveCfg [3,7,13,79,157,311,313]) (fiveRoot [3,7,13,79,157,311,313] [311] 2) :=
-  close_chunk (fiveCfg [3,7,13,79,157,311,313]) (fiveRoot [3,7,13,79,157,311,313] [311] 2) steps311 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,7,13,79,157,311,313]) (fiveRoot [3,7,13,79,157,311,313] [311] 2) steps311 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps389 : List Step := [
 .node 5 22 [⟨19,2,1,[]⟩],
 .node 19 31 [⟨31,5,0,[]⟩],
@@ -1823,13 +1735,21 @@ private def steps389 : List Step := [
 .node 73 127 [⟨127,7,0,[]⟩],
 .node 127 127 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_389 : ¬ Viable (fiveCfg [3,7,13,79,157,313,389]) (fiveRoot [3,7,13,79,157,313,389] [389] 1) :=
-  close_chunk (fiveCfg [3,7,13,79,157,313,389]) (fiveRoot [3,7,13,79,157,313,389] [389] 1) steps389 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,7,13,79,157,313,389]) (fiveRoot [3,7,13,79,157,313,389] [389] 1) steps389 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps419 : List Step := [
 .node 3 12 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_419 : ¬ Viable (fiveCfg [3,7,79,157,313,419]) (fiveRoot [3,7,79,157,313,419] [419] 1) :=
-  close_chunk (fiveCfg [3,7,79,157,313,419]) (fiveRoot [3,7,79,157,313,419] [419] 1) steps419 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,7,79,157,313,419]) (fiveRoot [3,7,79,157,313,419] [419] 1) steps419 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps443 : List Step := [
 .node 3 9 [⟨7,3,0,[]⟩],
 .node 7 31 [⟨13,1,0,[7]⟩,⟨31,5,0,[]⟩],
@@ -1844,16 +1764,24 @@ private def steps443 : List Step := [
 .node 127 142 [],
 .node 31 46 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_443 : ¬ Viable (fiveCfg [3,19,37,79,157,313,443]) (fiveRoot [3,19,37,79,157,313,443] [443] 1) :=
-  close_chunk (fiveCfg [3,19,37,79,157,313,443]) (fiveRoot [3,19,37,79,157,313,443] [443] 1) steps443 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,19,37,79,157,313,443]) (fiveRoot [3,19,37,79,157,313,443] [443] 1) steps443 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps569 : List Step := [
 .node 3 7 [⟨7,3,0,[]⟩],
 .node 7 17 [⟨13,1,0,[7]⟩],
 .node 13 32 [⟨31,5,0,[]⟩],
 .node 31 52 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_569 : ¬ Viable (fiveCfg [3,19,79,157,313,569]) (fiveRoot [3,19,79,157,313,569] [569] 0) :=
-  close_chunk (fiveCfg [3,19,79,157,313,569]) (fiveRoot [3,19,79,157,313,569] [569] 0) steps569 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,19,79,157,313,569]) (fiveRoot [3,19,79,157,313,569] [569] 0) steps569 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps617 : List Step := [
 .node 5 31 [⟨19,2,1,[]⟩,⟨31,5,0,[]⟩],
 .node 19 43 [⟨31,5,0,[]⟩,⟨37,1,0,[19]⟩],
@@ -1872,8 +1800,12 @@ private def steps617 : List Step := [
 .node 37 50 [],
 .node 31 50 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_617 : ¬ Viable (fiveCfg [3,7,13,79,103,157,313,617]) (fiveRoot [3,7,13,79,103,157,313,617] [617] 2) :=
-  close_chunk (fiveCfg [3,7,13,79,103,157,313,617]) (fiveRoot [3,7,13,79,103,157,313,617] [617] 2) steps617 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,7,13,79,103,157,313,617]) (fiveRoot [3,7,13,79,103,157,313,617] [617] 2) steps617 [] (by decide +kernel) (closed_nil _)
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 private def steps743 : List Step := [
 .node 3 15 [⟨7,3,0,[]⟩],
 .node 7 31 [⟨13,1,0,[7]⟩,⟨19,2,1,[]⟩],
@@ -1890,8 +1822,10 @@ private def steps743 : List Step := [
 .node 19 40 [⟨37,1,0,[19]⟩],
 .node 37 43 []
 ]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 theorem closed_743 : ¬ Viable (fiveCfg [3,31,79,157,313,743]) (fiveRoot [3,31,79,157,313,743] [743] 2) :=
-  close_chunk (fiveCfg [3,31,79,157,313,743]) (fiveRoot [3,31,79,157,313,743] [743] 2) steps743 [] (by decide) (closed_nil _)
+  close_chunk (fiveCfg [3,31,79,157,313,743]) (fiveRoot [3,31,79,157,313,743] [743] 2) steps743 [] (by decide +kernel) (closed_nil _)
 end FiveLarge
 
 namespace FiveBridge
@@ -2228,9 +2162,29 @@ private theorem case_743 {P : Finset ℕ} (fam : Family P 743) : Viable (fiveCfg
   simp only [List.toFinset_cons, List.toFinset_nil, insert_subset_iff, empty_subset, and_true]
   exact ⟨h3,h31,h79,h157,h313,h743⟩
 
-set_option maxRecDepth 4096 in
-private theorem suppliers : ∀ i : Fin 759, i.val.Prime → i.val ≠ 2 → i.val ≠ 5 →
-    3 ∣ i.val+1 → i.val ∈ ([11,17,23,29,41,47,53,59,71,83,89,101,107,113,131,137,149,167,173,179,191,197,227,233,239,251,257,263,269,281,293,311,317,347,353,359,383,389,401,419,431,443,449,461,467,479,491,503,509,521,557,563,569,587,593,599,617,641,647,653,659,677,683,701,719,743] : List ℕ) := by decide +kernel
+private def screenedSuppliers : List ℕ := [11,17,23,29,41,47,53,59,71,83,89,101,107,113,131,137,149,167,173,179,191,197,227,233,239,251,257,263,269,281,293,311,317,347,353,359,383,389,401,419,431,443,449,461,467,479,491,503,509,521,557,563,569,587,593,599,617,641,647,653,659,677,683,701,719,743]
+
+private theorem screenedTable : ∀ i : Fin 126, let p := 6*i.val+5
+    p = 5 ∨ p ∈ screenedSuppliers ∨
+      ([5,7,11,13,17,19,23] : List ℕ).any (fun k => decide (1<k ∧ k<p ∧ p%k=0)) = true := by decide +kernel
+
+private theorem suppliers (i : Fin 759) (hp : i.val.Prime) (h2 : i.val ≠ 2)
+    (h5 : i.val ≠ 5) (h3 : 3 ∣ i.val+1) : i.val ∈ ([11,17,23,29,41,47,53,59,71,83,89,101,107,113,131,137,149,167,173,179,191,197,227,233,239,251,257,263,269,281,293,311,317,347,353,359,383,389,401,419,431,443,449,461,467,479,491,503,509,521,557,563,569,587,593,599,617,641,647,653,659,677,683,701,719,743] : List ℕ) := by
+  have ho := hp.eq_two_or_odd
+  have hodd : i.val%2 = 1 := by omega
+  have he : 6*(i.val/6)+5 = i.val := by omega
+  have hb : i.val/6 < 126 := by omega
+  have ht := screenedTable ⟨i.val/6,hb⟩
+  change 6*(i.val/6)+5 = 5 ∨ 6*(i.val/6)+5 ∈ screenedSuppliers ∨ _ at ht
+  rw [he] at ht
+  rcases ht with h | h | h
+  · exact (h5 h).elim
+  · exact h
+  · obtain ⟨k,_,hk⟩ := List.any_eq_true.mp h
+    simp only [decide_eq_true_eq] at hk
+    obtain ⟨hl,hr,hd⟩ := hk
+    have hfactor := hp.eq_one_or_self_of_dvd k (Nat.dvd_of_mod_eq_zero hd)
+    omega
 
 theorem nonSmooth_false {q : ℕ} {P : Finset ℕ} (fam : Family P q)
     (smooth : ∀ m : ℕ, m ≤ 599 → m+1 ∣ 9600 → q ≠ m)
@@ -2314,12 +2268,17 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R2_H2_
   intro n hn hs he hm ha hqn _ _ _ _ _ _ _
   exfalso
   obtain ⟨c,hc,hd,hnot⟩ := hex
-  have factors : ∀ b : Fin 601, b.val.Prime → b.val ∣ 9600 → b.val=2 ∨ b.val=3 ∨ b.val=5 := by decide +kernel
-  have non (m : ℕ) (hm : m ≤ 599) (smooth : m+1 ∣ 9600) : q ≠ m := by
+  have non (m : ℕ) (_hm : m ≤ 599) (smooth : m+1 ∣ 9600) : q ≠ m := by
     rintro rfl
-    have hle := Nat.le_of_dvd (Nat.succ_pos _) hd
-    have hcsmall := factors ⟨c,by omega⟩ hc (hd.trans smooth)
-    exact hnot (by simpa only [Finset.mem_insert,Finset.mem_singleton] using hcsmall)
+    have hfac : c ∣ 2^7*3*5^2 := hd.trans smooth
+    rcases hc.dvd_mul.mp hfac with h | h
+    · rcases hc.dvd_mul.mp h with h | h
+      · have he := (Nat.prime_dvd_prime_iff_eq hc Nat.prime_two).mp (hc.dvd_of_dvd_pow h)
+        exact hnot (by simp [he])
+      · have he := (Nat.prime_dvd_prime_iff_eq hc Nat.prime_three).mp h
+        exact hnot (by simp [he])
+    · have he := (Nat.prime_dvd_prime_iff_eq hc (by decide : Nat.Prime 5)).mp (hc.dvd_of_dvd_pow h)
+      exact hnot (by simp [he])
   obtain ⟨hP,no5,E⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.setup hn hs
   rw [he] at E
   have hqP : q ∈ (n.primeFactors.erase 2).filter (fun r => r ∉ ({5}:Finset ℕ)) := by
