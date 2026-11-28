@@ -26538,6 +26538,66 @@
     "https://oeis.org/A395726"
    ],
    "reason": "The entry lists three conjectures for the array (an explicit alternating sum, the column g.f.s, and A(n,k) = Sum_{j<=k} Stirling2(n+f(j)-1, f(j))). The statement and proof cover only Conjecture 3; the encoding of the recursion and of A002024 is faithful and the proof is valid. Conjectures 1 and 2 are not stated and do not follow trivially. Announcing A395726 as solved would overstate it; it is a partial result (1 of 3)."
+  },
+  "oeis-a085887": {
+   "date": "2026-11-28",
+   "pr": 22943,
+   "evidence": [
+    "https://oeis.org/A085887"
+   ],
+   "reason": "Disproof exploits the literal wording of a self-inconsistent comment. The comment's sentences 'a(p+1)=3 if p is prime' and 'a(n)=4 if n is the sum of two primes' contradict each other at n=4 (=2+2=3+1), and the entry's own data has a(4)=a(6)=a(8)=3; the evident intended claim is a(n)<=4. Refuting the conjunction at n=4 (tau(1)+tau(3)=3) settles nothing open."
+  },
+  "oeis-a082207": {
+   "date": "2026-11-28",
+   "pr": 17685,
+   "evidence": [
+    "https://oeis.org/A082207"
+   ],
+   "reason": "Trivial. The family 1...1 777 1...1 (k ones each side) are palindromes with digit product 343, a palindrome >10, giving infinitely many terms at once; the conjecture's own hint 'of the type 777' is the whole proof. Statement faithful, but the content is a one-line construction."
+  },
+  "oeis-a227784": {
+   "date": "2026-11-28",
+   "pr": 30392,
+   "evidence": [
+    "https://oeis.org/A227784",
+    "https://oeis.org/A227784/b227784.txt"
+   ],
+   "reason": "The disproof exploits a printed typo. The conjecture says a(n)=15 for n == 9 (mod 16), but the entry's own data has a(9)=2 and a(16)=a(32)=15, so the intended residue is 0 (mod 16), where 15 fourth powers are needed (16 | n). The Lean proof only shows a(9)<=2 (1+16 = -1 mod 9); the actual conjecture is untouched."
+  },
+  "oeis-a384162": {
+   "date": "2026-11-28",
+   "pr": 30388,
+   "evidence": [
+    "https://oeis.org/A384162",
+    "https://oeis.org/A342168",
+    "https://github.com/umaia1234/agentic-conjectures/pull/2"
+   ],
+   "reason": "The disproof exploits an off-by-one in the cited A-number. A342168(m)=U_m((m+3)/2) gives n*A342168(n-1)=8 at n=2, while a(2)=6 is in the data. The entry's own g.f. a(n) = [x^n] n x/(1-(n+1)x+x^2) gives a(n) = n*U_{n-1}((n+1)/2) at once, so the evident intended claim (argument shifted by one) is true and trivial. Refuting the misprint settles nothing. The same n=2 refutation was also posted earlier in umaia1234/agentic-conjectures PR #2 (2026-08-11)."
+  },
+  "mo-415488": {
+   "date": "2026-11-28",
+   "pr": 30311,
+   "evidence": [
+    "https://mathoverflow.net/questions/415488"
+   ],
+   "reason": "An open-ended question ('what can we say ... at least statistically with some sharp estimates?'). The formal statement self-chooses its answer: a 4*min bound, Remling's block-sum example (taken from his comment: A, B, [A,B] all of HS norm ~sqrt(N)), and an average over coordinate permutations in a self-chosen sampling model that the source never specifies. The proof file says 'no new discovery claimed'."
+  },
+  "mo-271853": {
+   "date": "2026-11-28",
+   "pr": 30294,
+   "evidence": [
+    "https://mathoverflow.net/questions/271853"
+   ],
+   "reason": "An open-ended question ('is there a closed form and/or efficient solution? Is this approximation decent?'). The formal statement packages a self-chosen answer: Suvrit's SDP from the comments, a sharp Frobenius-projection loss factor (1+sqrt(min(m,n)))/2 refining fedja's comment that it can be about sqrt(n) off, and the trivial X=I, Y>0 optimizer that the comments already called trivial. The proof file says it 'claims no new mathematical discovery'."
+  },
+  "oeis-a203530": {
+   "date": "2026-11-28",
+   "pr": 27637,
+   "evidence": [
+    "https://oeis.org/A203530",
+    "https://oeis.org/A203533"
+   ],
+   "reason": "The disproof exploits an index off-by-one. The comment says each term is divisible by 'the corresponding superfactorial, A000178(n); as in A203533', and A203533 defines a(n) = A203530(n)/A000178(n-1), i.e. the intended divisor is sf(n-1) (A000178 has offset 0, A203530 offset 1). The Lean refutation (288 does not divide 5569200 at n=4) uses sf(n) and leaves the intended conjecture untouched."
   }
  },
  "known": {
@@ -50288,6 +50348,175 @@
     "https://raw.githubusercontent.com/blakestone-x/math/main/A193649/README.md"
    ],
    "reason": "Second review: blakestone-x/math 'Ten formulas for triangular-array residues' (manuscript dated 2026-11-27, https://github.com/blakestone-x/math/tree/main/A193649) derives this g.f./recurrence (it lists A193649, A193656, A193661, A193662, A193663, A193665); the site proof came on 2026-11-28 by a different author. Found by the batch-164 review."
+  },
+  "oeis-a309291": {
+   "date": "2026-11-28",
+   "pr": 23003,
+   "evidence": [
+    "https://oeis.org/A309291"
+   ],
+   "reason": "The entry itself says 'It is easily proved that if q is the prime in the interval [k!-k^2, k!-k] for k>4, then k!-q is always a prime number.' The proof is the one-line argument: a composite p=k!-q in [k,k^2] has a prime factor <=k dividing k!, hence q. Statement faithful but settled (and trivial) in the source."
+  },
+  "mo-451681": {
+   "date": "2026-11-28",
+   "pr": 16627,
+   "evidence": [
+    "https://mathoverflow.net/questions/451681"
+   ],
+   "reason": "Asks whether the image of an open set under a real-analytic map is Borel. A comment on the question already gives the proof: on these (second countable) manifolds an open set is a countable union of compacts, and continuous images of compacts are compact. The Lean proof is exactly this sigma-compactness argument, using only continuity."
+  },
+  "oeis-a337209": {
+   "date": "2026-11-28",
+   "pr": 30389,
+   "evidence": [
+    "https://oeis.org/A337209",
+    "https://oeis.org/A066186",
+    "https://oeis.org/A221529"
+   ],
+   "reason": "Faithful (row n is sigma over A176206 row n, i.e. sigma(n-k) repeated p(k) times), so the row sum is Sum_k p(k) sigma(n-k). The sister entry A066186 already states 'Convolution of A000203 and A000041' and a(n) = Sum_{k=1..n} sigma(k) p(n-k), and A221529 says the same. This is the classical identity n p(n) = Sum sigma(k) p(n-k), from the logarithmic derivative of the partition generating function."
+  },
+  "oeis-a097406": {
+   "date": "2026-11-28",
+   "pr": 30369,
+   "evidence": [
+    "https://oeis.org/A097406",
+    "https://en.wikipedia.org/wiki/Zsigmondy%27s_theorem"
+   ],
+   "reason": "Conjectures (1) and (3) are formalized; conjecture (2) is omitted. Both follow from the textbook fact that a prime p | 2^n-1 with ord_p(2)=n has n | p-1 (Fermat), which is the classical statement that primitive prime divisors of 2^n-1, and all prime divisors of Mersenne numbers 2^q-1 (q prime), are 1 mod n. The entry's own comment that a(n) is the largest prime with ord_p(2)=n makes (1) immediate. Not new."
+  },
+  "oeis-a397241": {
+   "date": "2026-11-28",
+   "pr": 30363,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a397241-diagonal-power-ratio-all-odd.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Residue/DiagonalPowerRatioAllOdd.lean",
+    "https://oeis.org/A397241"
+   ],
+   "reason": "Hanna's all-terms-odd conjecture was already proved in Lean in trureturing (DiagonalPowerRatioAllOdd, problem dossier added 2026-09-09), well before the site PR (merged 2026-11-28). The method is the same: uniqueness of the normalized solution mod 2 and checking that the all-ones series solves the reduced equation. Statement faithful."
+  },
+  "oeis-a188647": {
+   "date": "2026-11-28",
+   "pr": 30340,
+   "evidence": [
+    "https://oeis.org/A188647",
+    "https://oeis.org/A188646"
+   ],
+   "reason": "Faithful (both y=1 and y=-1). Already settled in the entries: Manyama's 2019 comments identify the arrays as T_{2k+1}(sqrt(n^2+1))/sqrt(n^2+1) (A188647) and T_{2k+1}(n)/n (A188646), with explicit integer binomial sums. It is also elementary: k+1/k = 2(2x^2+y) gives the integer recurrence a(n+2) = 2(2x^2+y)a(n+1) - a(n), which is the Lean proof."
+  },
+  "oeis-a174525": {
+   "date": "2026-11-28",
+   "pr": 30329,
+   "evidence": [
+    "https://oeis.org/A174525"
+   ],
+   "reason": "The entry itself settles it. Michael R Peake's comment (Mar 21 2017) gives N=(2n+1)^2, a=n^2, b=4n^2+2n+1, which is exactly the witness used in the 9-line Lean proof. Statement faithful (nonzero digits, different squares)."
+  },
+  "mo-332533": {
+   "date": "2026-11-28",
+   "pr": 30316,
+   "evidence": [
+    "https://mathoverflow.net/questions/332533"
+   ],
+   "reason": "The question (is the energy positive under the constraint, for either the u_{x1}^2 or the |grad u|^2 version?) already has an answer: N=1, T=1, u=1/2, v=1/2-x on [h,1-h] makes the constraint positive and the energy negative. In dimension one both versions coincide. The Lean disproof (n=1 counterexample to both disjuncts) formalizes that answer."
+  },
+  "mo-35207": {
+   "date": "2026-11-28",
+   "pr": 16303,
+   "evidence": [
+    "https://mathoverflow.net/questions/35207",
+    "https://arxiv.org/abs/2611.20690"
+   ],
+   "reason": "Statement faithful to the MO yes/no question, and the Lean proof gives a counterexample. The proof file says the construction follows Yang, Hou and Fang, 'Kadison's Open Problem and R*-Algebras', arXiv:2611.20690 (16 Nov 2026), Section 4: an infinite-dimensional *-algebra generated by projections in which every element has finite spectrum, embedded in a II_1 factor. That paper predates the merge (2026-11-28), so this is a formalization of a published result (adapted to four unitaries)."
+  },
+  "mo-515446": {
+   "date": "2026-11-28",
+   "pr": 15296,
+   "evidence": [
+    "https://mathoverflow.net/questions/515446",
+    "https://mathoverflow.net/a/515857",
+    "https://mathoverflow.net/a/515447"
+   ],
+   "reason": "The question was already answered 'yes' on MO before the PR. Answer 515857 sketches a proof of the stronger statement (prime values for a positive proportion of d with n ~ d^(1/2+c)), and answer 515447 notes it follows from Iwaniec's P_2 theorem since theta may be taken large. The proof file itself cites answer 515857. The formalization (alpha=1/2 prime-factor branch, elementary sieve) is faithful, but the question is settled."
+  },
+  "mse-4107563": {
+   "date": "2026-11-28",
+   "pr": 14014,
+   "evidence": [
+    "https://math.stackexchange.com/questions/4107563"
+   ],
+   "reason": "The question (an infinite Frankl analogue for intersection-closed families that are not finite unions of chains) already has two answers giving counterexamples by stacking finite levels. The second answer uses disjoint A_i with |A_i|=i+1, families of initial segments plus singletons, which is essentially the construction in the Lean disproof (A = Sigma n, Fin(n+1), downward-closed-by-level sets). Statement faithful, result known."
+  },
+  "oeis-a178294": {
+   "date": "2026-11-28",
+   "pr": 23133,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a178294-four-grid-collinear-triples.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Arith/Lattices/FourGridCollinearTriples.lean",
+    "https://oeis.org/A178294"
+   ],
+   "reason": "Mathar's closed form (8^n + 2*6^n - 3*4^n)/2 for collinear triples in {0..3}^n was proved in Lean in trureturing (FourGridCollinearTriples; dossier added 2026-09-13), before the site PR merged 2026-11-28. The recurrence and g.f. follow from the closed form. The site proof also says it follows the earlier site proof for the sibling A178295. Statement faithful."
+  },
+  "oeis-a184634": {
+   "date": "2026-11-28",
+   "pr": 25630,
+   "evidence": [
+    "https://oeis.org/A184634"
+   ],
+   "reason": "The statement formalizes Robert Israel's Feb 2019 formula lines, which already settle the matter in the entry: the bounds 2n^3/5 < 1/{(10+n^4)^(1/4)} < 2n^3/5 + 3/(2n), the five residue-class formulas, and 'This implies the conjectured recurrence for n >= 12.' The proof file says it follows Israel's argument. Faithful, but not open."
+  },
+  "oeis-a080277": {
+   "date": "2026-11-28",
+   "pr": 30192,
+   "evidence": [
+    "https://oeis.org/A080277"
+   ],
+   "reason": "Brockhaus's 2003 asymptotic a(n) ~ n log2 n is settled in the entry itself. Sloane notes '[See Bannister et al., 2013]', and Eppstein's formula line gives n log2 n - 2n < a(n) <= n log2 n + n (Bannister et al. 2013), which implies the asymptotic at once. The Lean proof proves essentially these bounds via a(n) = n + 2a(floor(n/2)) (also in the entry)."
+  },
+  "OeisA160324.conjecture5": {
+   "date": "2026-11-28",
+   "pr": 15250,
+   "evidence": [
+    "https://github.com/TheJustinSunPrize/awards/issues/4916",
+    "https://github.com/JENW1N/complete-math-solutions/blob/8b9db1d8c0ded5398d5e4e4bbdf8f2ec14ce5c23/papers/sun-conjecture-5.pdf",
+    "https://oeis.org/A160324"
+   ],
+   "reason": "The same disproof (m=33, witnesses (1019^(160k+2) - 392089)/35904, using the parity of prime valuations in norms from Q(sqrt(-2))) was posted publicly by Kohlmeyer and Kruer. Their paper and companion Lean file prove the negation of exactly OeisA160324.conjecture5, and were filed as TheJustinSunPrize/awards issue #4916 on 2026-10-10, before the site PR merged on 2026-11-28. The FC statement is faithful."
+  },
+  "arxiv-2512.20494": {
+   "date": "2026-11-28",
+   "pr": 30267,
+   "evidence": [
+    "https://arxiv.org/abs/2512.20494",
+    "https://arxiv.org/abs/2610.24631"
+   ],
+   "reason": "Statement faithful to Conjecture 6 of Bastien and Khormali (the directed link of v in a tournament is the subtournament on V minus v). Settled before the merge: Lily Zhang, arXiv:2610.24631 (Oct 2026), proves link-irregular tournaments exist for all n>=9 (random tournaments are a.a.s. link-irregular), and the source paper covers n<=8, including non-existence for n<=5, and verifies n<=100. The site gives an explicit construction, but the result is known."
+  },
+  "oeis-a290745": {
+   "date": "2026-11-28",
+   "pr": 30260,
+   "evidence": [
+    "https://oeis.org/A290745",
+    "https://doi.org/10.37236/6915"
+   ],
+   "reason": "The formal statement replaces the combinatorial definition (maximum number of distinct Lyndon factors over 10 letters) with Howroyd's closed form, as the docstring admits. Barker's g.f. is then a mechanical consequence (a(n+10) = a(n) + 9n + 45). The closed form is the theorem of Glen, Simpson and Smyth, 'Counting Lyndon Factors', EJC 24(3) (2017) P3.28, cited in the entry, so the g.f. is settled by known results. The formal content is only the algebra."
+  },
+  "oeis-a076552": {
+   "date": "2026-11-28",
+   "pr": 30259,
+   "evidence": [
+    "https://oeis.org/A076552",
+    "https://mathworld.wolfram.com/EulerPolynomial.html"
+   ],
+   "reason": "Bala's 2016 conjecture a(n) = -(1/3)(-4)^n E_{2n}(-1/2) is equivalent to his 2013 formula a(n) = (A000364(n) - 2(-1)^n)/3, using E_{2n}(-1/2) = 2/4^n - E_{2n}(1/2) and E_{2n}(1/2) = E_{2n}/4^n. That formula is the e.g.f. (2 - cos^2 x + 2cos^4 x)/(3cos^3 x), which the entry marks '[added 24 Aug 2026: this is correct.]', and Bala's Aug 2026 lines give closed forms via Bernoulli polynomials. So it is settled in the entry, up to standard Euler-polynomial identities."
+  },
+  "oeis-a363482": {
+   "date": "2026-11-28",
+   "pr": 30256,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/issues/18620",
+    "https://oeis.org/A363482"
+   ],
+   "reason": "Bouras's conjecture (except 49, every term is 1 or a prime) was publicly proved in trureturing issue #18620 (2026-10-18), with a full written argument and compiled Lean conventions: |D| = n^2+3n-5 < (n+2)^2, so at most one prime factor above n survives, and n=6 gives 49. The site proof (merged 2026-11-28) uses the same size argument. Statement faithful."
   }
  },
  "reviewed": "2026-11-28"
