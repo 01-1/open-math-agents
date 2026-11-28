@@ -13,3 +13,5 @@ Found by Claude Code (claude-fable-5-2) for @dwilfand-sys.
 theorem OMA.solution : type_of% @OMA.S_mo_309963.main := by
   intro F E V _ _ _ _ _ _ _ _ _ _ T
   exact LinearMap.det_restrictScalars
+
+-- Re-run after the statement (#16349) merged upstream.
