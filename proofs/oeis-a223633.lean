@@ -766,8 +766,42 @@ theorem rec_poly (x : ℕ → ℤ) (D J n0 : ℕ) (cc : ℕ → ℤ) (Pz : ℤ �
     linarith
 
 end TMLib
+  linarith
 
-namespace OMA.S_oeis_a223633
+end TMLib
+
+
+/-! Our own formulation (Fin-function arrays, no-valley conditions) and its proof. -/
+namespace OMAOurA223633
+
+open PowerSeries
+
+/-- Every row is unimodal. -/
+def RowsUnimodal {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Prop :=
+  ∀ i : Fin n, ∀ j1 j2 j3 : Fin 4, j1 < j2 → j2 < j3 → ¬ (x i j2 < x i j1 ∧ x i j2 < x i j3)
+
+instance {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Decidable (RowsUnimodal x) := by
+  unfold RowsUnimodal; infer_instance
+
+/-- Every column is unimodal. -/
+def ColumnsUnimodal {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Prop :=
+  ∀ i1 i2 i3 : Fin n, ∀ j : Fin 4, i1 < i2 → i2 < i3 → ¬ (x i2 j < x i1 j ∧ x i2 j < x i3 j)
+
+instance {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Decidable (ColumnsUnimodal x) := by
+  unfold ColumnsUnimodal; infer_instance
+
+/-- Every antidiagonal (cells with `i + j` constant, read by increasing `i`) is unimodal. -/
+def AntidiagonalsUnimodal {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Prop :=
+  ∀ i1 i2 i3 : Fin n, ∀ j1 j2 j3 : Fin 4, i1 < i2 → i2 < i3 → (i1 : ℕ) + j1 = i2 + j2 →
+    (i2 : ℕ) + j2 = i3 + j3 → ¬ (x i2 j2 < x i1 j1 ∧ x i2 j2 < x i3 j3)
+
+instance {n : ℕ} (x : Fin n → Fin 4 → Fin 2) : Decidable (AntidiagonalsUnimodal x) := by
+  unfold AntidiagonalsUnimodal; infer_instance
+
+/-- A223633(n): the number of `n X 4` arrays with entries 0..1 whose rows, columns and antidiagonals are unimodal. -/
+def a (n : ℕ) : ℕ :=
+  (Finset.univ.filter (fun x : Fin n → Fin 4 → Fin 2 => RowsUnimodal x ∧ ColumnsUnimodal x ∧ AntidiagonalsUnimodal x)).card
+
 
 open UniLib Finset PowerSeries
 
@@ -924,6 +958,280 @@ theorem main_proof :
     ∀ n : ℕ, 11 < n → (a n : ℤ) = 9 * a (n - 1) - 36 * a (n - 2) + 84 * a (n - 3) - 126 * a (n - 4) + 126 * a (n - 5) - 84 * a (n - 6) + 36 * a (n - 7) - 9 * a (n - 8) + a (n - 9) :=
   ⟨fun n hn => cast_count n (by omega), gf, recurrence⟩
 
-end OMA.S_oeis_a223633
+end OMAOurA223633
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a223633.main := OMA.S_oeis_a223633.main_proof
+/-!
+Bridge to the merged statement (statements/oeis-a223633.lean): it counts arrays given as LISTS of rows, with
+unimodality defined by `take`/`drop`, and diagonals produced by `diagFrom`/`adiagFrom`. We show it counts exactly
+the arrays counted by `OMAOurA223633.a` (functions `Fin n → Fin 4 → Fin 2`, "no valley" conditions).
+-/
+
+namespace OMABridgeA223633
+
+open OMA.S_oeis_a223633 (Unimodal adiagFrom IsSolution)
+
+/-- No valley: no `i < j < k` with `s[j] < s[i]` and `s[j] < s[k]`. -/
+def NoValley (s : List ℕ) : Prop :=
+  ∀ i j k (hk : k < s.length) (hij : i < j) (hjk : j < k),
+    ¬ (s[j]'(by omega) < s[i]'(by omega) ∧ s[j]'(by omega) < s[k])
+
+theorem unimodal_iff (s : List ℕ) : Unimodal s ↔ NoValley s := by
+  constructor
+  · rintro ⟨m, h1, h2⟩ i j k hk hij hjk ⟨hji, hjk'⟩
+    by_cases hjm : j < m
+    · have hle := List.pairwise_iff_getElem.mp h1 i j (by simp; omega) (by simp; omega) hij
+      simp only [List.getElem_take] at hle
+      omega
+    · obtain ⟨t, rfl⟩ : ∃ t, j = m + t := ⟨j - m, by omega⟩
+      obtain ⟨u, rfl⟩ : ∃ u, k = m + u := ⟨k - m, by omega⟩
+      have hge := List.pairwise_iff_getElem.mp h2 t u (by simp; omega) (by simp; omega) (by omega)
+      simp only [List.getElem_drop] at hge
+      omega
+  · intro hnv
+    rcases Nat.eq_zero_or_pos s.length with h0 | hpos
+    · refine ⟨0, ?_, ?_⟩ <;> simp [List.length_eq_zero_iff.mp h0]
+    · haveI : Nonempty (Fin s.length) := ⟨⟨0, hpos⟩⟩
+      obtain ⟨⟨p, hpl⟩, -, hp⟩ := Finset.exists_max_image Finset.univ (fun i : Fin s.length => s[i])
+        Finset.univ_nonempty
+      have hmax : ∀ i (hi : i < s.length), s[i] ≤ s[p] := fun i hi => hp ⟨i, hi⟩ (Finset.mem_univ _)
+      refine ⟨p, ?_, ?_⟩
+      · rw [List.pairwise_iff_getElem]
+        intro i j hi hj hij
+        simp only [List.length_take] at hi hj
+        simp only [List.getElem_take]
+        by_contra hlt
+        have h3 := hmax i (by omega)
+        exact hnv i j p hpl hij (by omega) ⟨by omega, by omega⟩
+      · rw [List.pairwise_iff_getElem]
+        intro t u ht hu htu
+        simp only [List.length_drop] at ht hu
+        simp only [List.getElem_drop]
+        by_contra hlt
+        have h3 := hmax (p + t) (by omega)
+        have h4 := hmax (p + u) (by omega)
+        rcases Nat.eq_zero_or_pos t with rfl | htpos
+        · simp only [Nat.add_zero] at hlt h3
+          omega
+        · exact hnv p (p + t) (p + u) (by omega) (by omega) (by omega) ⟨by omega, by omega⟩
+
+/-- Cell `(i, j)` of a list of rows, as a natural number (`0` outside). -/
+def cell (L : List (Fin 4 → Fin 2)) (i j : ℕ) : ℕ :=
+  if h : i < L.length then (if h' : j < 4 then ((L[i]'h) ⟨j, h'⟩ : ℕ) else 0) else 0
+
+theorem cell_cons_zero (r : Fin 4 → Fin 2) (l : List (Fin 4 → Fin 2)) (j : ℕ) (h : j < 4) :
+    cell (r :: l) 0 j = (r ⟨j, h⟩ : ℕ) := by
+  simp [cell, h]
+
+theorem cell_cons_succ (r : Fin 4 → Fin 2) (l : List (Fin 4 → Fin 2)) (t j : ℕ) :
+    cell (r :: l) (t + 1) j = cell l t j := by
+  simp [cell]
+
+theorem cell_drop (L : List (Fin 4 → Fin 2)) (i t j : ℕ) : cell (L.drop i) t j = cell L (i + t) j := by
+  unfold cell
+  by_cases h : i + t < L.length
+  · have h' : t < (L.drop i).length := by simp; omega
+    rw [dif_pos h', dif_pos h]
+    simp [List.getElem_drop]
+  · have h' : ¬ t < (L.drop i).length := by simp; omega
+    rw [dif_neg h', dif_neg h]
+
+theorem adiag_len : ∀ (L : List (Fin 4 → Fin 2)) (j : ℕ),
+    (adiagFrom L j).length = if j < 4 then min L.length (j + 1) else 0
+  | [], j => by simp [adiagFrom]
+  | r :: l, j => by
+    unfold adiagFrom
+    split_ifs with h h0
+    · subst h0; simp only [List.length_cons, List.length_nil, if_pos (show (0 : ℕ) < 4 by norm_num)]; omega
+    · simp only [List.length_cons, adiag_len l (j - 1), if_pos (show j - 1 < 4 by omega), if_pos h]; omega
+    · simp only [List.length_nil, if_neg h]
+
+theorem adiag_get : ∀ (L : List (Fin 4 → Fin 2)) (j t : ℕ) (ht : t < (adiagFrom L j).length),
+    (adiagFrom L j)[t] = cell L t (j - t)
+  | [], j, t, ht => by simp [adiagFrom] at ht
+  | r :: l, j, t, ht => by
+    unfold adiagFrom at ht ⊢
+    split_ifs at ht ⊢ with h h0
+    · cases t with
+      | zero => simp [cell_cons_zero r l j h]
+      | succ t => simp at ht
+    · cases t with
+      | zero => simp [cell_cons_zero r l j h]
+      | succ t =>
+        simp only [List.getElem_cons_succ, cell_cons_succ]
+        rw [adiag_get l (j - 1) t (by simp at ht; omega)]
+        congr 1; omega
+    · simp at ht
+
+/-- Cells of `List.ofFn x`. -/
+theorem cell_ofFn {n : ℕ} (x : Fin n → Fin 4 → Fin 2) (i j : ℕ) (hi : i < n) (hj : j < 4) :
+    cell (List.ofFn x) i j = (x ⟨i, hi⟩ ⟨j, hj⟩ : ℕ) := by
+  simp [cell, hi, hj]
+
+theorem novalley_iff (s : List ℕ) (f : ℕ → ℕ) (hf : ∀ t (ht : t < s.length), s[t] = f t) :
+    NoValley s ↔ ∀ t1 t2 t3, t1 < t2 → t2 < t3 → t3 < s.length → ¬ (f t2 < f t1 ∧ f t2 < f t3) := by
+  unfold NoValley
+  constructor
+  · intro h t1 t2 t3 h12 h23 h3
+    have := h t1 t2 t3 h3 h12 h23
+    rwa [hf, hf, hf] at this
+  · intro h i j k hk hij hjk
+    rw [hf, hf, hf]
+    exact h i j k hij hjk hk
+
+section arr
+variable {n : ℕ} (x : Fin n → Fin 4 → Fin 2)
+
+/-- The array as a function on `ℕ × ℕ` (`0` outside). -/
+def C (i j : ℕ) : ℕ := cell (List.ofFn x) i j
+
+theorem C_eq (i j : ℕ) (hi : i < n) (hj : j < 4) : C x i j = (x ⟨i, hi⟩ ⟨j, hj⟩ : ℕ) :=
+  cell_ofFn x i j hi hj
+
+theorem rows_iff :
+    (∀ r ∈ List.ofFn x, Unimodal (List.ofFn fun j => (r j : ℕ))) ↔ OMAOurA223633.RowsUnimodal x := by
+  rw [List.forall_mem_ofFn_iff]
+  unfold OMAOurA223633.RowsUnimodal
+  apply forall_congr'
+  intro i
+  rw [unimodal_iff, novalley_iff _ (fun t => if h : t < 4 then (x i ⟨t, h⟩ : ℕ) else 0)
+    (fun t ht => by rw [List.getElem_ofFn, dif_pos (by simpa using ht)])]
+  simp only [List.length_ofFn]
+  constructor
+  · intro h j1 j2 j3 h12 h23 hv
+    have := h j1 j2 j3 h12 h23 j3.2
+    simp only [j1.2, j2.2, j3.2, dif_pos] at this
+    exact this ⟨Fin.lt_def.mp hv.1, Fin.lt_def.mp hv.2⟩
+  · intro h t1 t2 t3 h12 h23 h3 hv
+    simp only [show t1 < 4 by omega, show t2 < 4 by omega, h3, dif_pos] at hv
+    exact h ⟨t1, by omega⟩ ⟨t2, by omega⟩ ⟨t3, h3⟩ (Fin.mk_lt_mk.mpr h12) (Fin.mk_lt_mk.mpr h23)
+      ⟨Fin.lt_def.mpr hv.1, Fin.lt_def.mpr hv.2⟩
+
+def AntiNV : Prop :=
+  ∀ i1 i2 i3 j1 j2 j3 : ℕ, i1 < i2 → i2 < i3 → i3 < n → j1 < 4 → j2 < 4 → j3 < 4 →
+    i1 + j1 = i2 + j2 → i2 + j2 = i3 + j3 → ¬ (C x i2 j2 < C x i1 j1 ∧ C x i2 j2 < C x i3 j3)
+
+theorem anti_ours : OMAOurA223633.AntidiagonalsUnimodal x ↔ AntiNV x := by
+  unfold OMAOurA223633.AntidiagonalsUnimodal AntiNV
+  constructor
+  · intro h i1 i2 i3 j1 j2 j3 h12 h23 h3 hj1 hj2 hj3 e1 e2 hv
+    rw [C_eq x i1 j1 (by omega) hj1, C_eq x i2 j2 (by omega) hj2, C_eq x i3 j3 h3 hj3] at hv
+    exact h ⟨i1, by omega⟩ ⟨i2, by omega⟩ ⟨i3, h3⟩ ⟨j1, hj1⟩ ⟨j2, hj2⟩ ⟨j3, hj3⟩
+      (Fin.mk_lt_mk.mpr h12) (Fin.mk_lt_mk.mpr h23) e1 e2 ⟨Fin.lt_def.mpr hv.1, Fin.lt_def.mpr hv.2⟩
+  · intro h i1 i2 i3 j1 j2 j3 h12 h23 e1 e2 hv
+    have := h i1 i2 i3 j1 j2 j3 h12 h23 i3.2 j1.2 j2.2 j3.2 e1 e2
+    rw [C_eq x i1 j1 i1.2 j1.2, C_eq x i2 j2 i2.2 j2.2, C_eq x i3 j3 i3.2 j3.2] at this
+    exact this ⟨Fin.lt_def.mp hv.1, Fin.lt_def.mp hv.2⟩
+
+theorem adiagFrom_nv (i0 j0 : ℕ) (hj0 : j0 < 4) :
+    Unimodal (adiagFrom ((List.ofFn x).drop i0) j0) ↔
+      ∀ t1 t2 t3, t1 < t2 → t2 < t3 → i0 + t3 < n → t3 ≤ j0 →
+        ¬ (C x (i0 + t2) (j0 - t2) < C x (i0 + t1) (j0 - t1) ∧ C x (i0 + t2) (j0 - t2) < C x (i0 + t3) (j0 - t3)) := by
+  rw [unimodal_iff, novalley_iff _ (fun t => C x (i0 + t) (j0 - t))
+    (fun t ht => by rw [adiag_get]; unfold C; rw [cell_drop])]
+  rw [adiag_len, if_pos hj0]
+  simp only [List.length_drop, List.length_ofFn]
+  constructor
+  · intro h t1 t2 t3 h12 h23 h3 h3'; exact h t1 t2 t3 h12 h23 (by omega)
+  · intro h t1 t2 t3 h12 h23 h3; exact h t1 t2 t3 h12 h23 (by omega) (by omega)
+
+theorem anti_iff :
+    ((∀ j < 4, Unimodal (adiagFrom (List.ofFn x) j)) ∧ (∀ i, Unimodal (adiagFrom ((List.ofFn x).drop i) 3)))
+      ↔ OMAOurA223633.AntidiagonalsUnimodal x := by
+  rw [anti_ours]
+  have top : ∀ j, Unimodal (adiagFrom (List.ofFn x) j) ↔ Unimodal (adiagFrom ((List.ofFn x).drop 0) j) := by
+    intro j; rw [List.drop_zero]
+  unfold AntiNV
+  constructor
+  · rintro ⟨hT, hR⟩ i1 i2 i3 j1 j2 j3 h12 h23 h3 hj1 hj2 hj3 e1 e2
+    by_cases hc : i1 + j1 ≤ 3
+    · -- start on the top row, at column i1 + j1
+      have := (adiagFrom_nv x 0 (i1 + j1) (by omega)).mp ((top _).mp (hT (i1 + j1) (by omega)))
+        i1 i2 i3 h12 h23 (by omega) (by omega)
+      simp only [Nat.zero_add] at this
+      rwa [show i1 + j1 - i1 = j1 by omega, show i1 + j1 - i2 = j2 by omega,
+        show i1 + j1 - i3 = j3 by omega] at this
+    · -- start on the right column, at row i1 + j1 - 3
+      have := (adiagFrom_nv x (i1 + j1 - 3) 3 (by omega)).mp (hR (i1 + j1 - 3))
+        (i1 - (i1 + j1 - 3)) (i2 - (i1 + j1 - 3)) (i3 - (i1 + j1 - 3)) (by omega) (by omega) (by omega) (by omega)
+      rwa [show i1 + j1 - 3 + (i1 - (i1 + j1 - 3)) = i1 by omega,
+        show i1 + j1 - 3 + (i2 - (i1 + j1 - 3)) = i2 by omega,
+        show i1 + j1 - 3 + (i3 - (i1 + j1 - 3)) = i3 by omega,
+        show 3 - (i1 - (i1 + j1 - 3)) = j1 by omega, show 3 - (i2 - (i1 + j1 - 3)) = j2 by omega,
+        show 3 - (i3 - (i1 + j1 - 3)) = j3 by omega] at this
+  · intro h
+    refine ⟨fun j hj => (top j).mpr ((adiagFrom_nv x 0 j hj).mpr ?_),
+      fun i => (adiagFrom_nv x i 3 (by norm_num)).mpr ?_⟩
+    · intro t1 t2 t3 h12 h23 h3 h3'
+      simp only [Nat.zero_add]
+      exact h t1 t2 t3 (j - t1) (j - t2) (j - t3) h12 h23 (by omega) (by omega) (by omega) (by omega)
+        (by omega) (by omega)
+    · intro t1 t2 t3 h12 h23 h3 h3'
+      exact h (i + t1) (i + t2) (i + t3) (3 - t1) (3 - t2) (3 - t3) (by omega) (by omega) h3
+        (by omega) (by omega) (by omega) (by omega) (by omega)
+
+theorem colsU_iff :
+    (∀ j : Fin 4, Unimodal ((List.ofFn x).map fun r => (r j : ℕ))) ↔ OMAOurA223633.ColumnsUnimodal x := by
+  unfold OMAOurA223633.ColumnsUnimodal
+  constructor
+  · intro h i1 i2 i3 j h12 h23 hv
+    have := (unimodal_iff _).mp (h j) i1.1 i2.1 i3.1 (by simpa using i3.2) (Fin.lt_def.mp h12) (Fin.lt_def.mp h23)
+    simp only [List.getElem_map, List.getElem_ofFn, Fin.eta] at this
+    exact this ⟨Fin.lt_def.mp hv.1, Fin.lt_def.mp hv.2⟩
+  · intro h j
+    rw [unimodal_iff]
+    intro t1 t2 t3 h3 h12 h23 hv
+    simp only [List.length_map, List.length_ofFn] at h3
+    simp only [List.getElem_map, List.getElem_ofFn] at hv
+    exact h ⟨t1, by omega⟩ ⟨t2, by omega⟩ ⟨t3, h3⟩ j (Fin.mk_lt_mk.mpr h12) (Fin.mk_lt_mk.mpr h23)
+      ⟨Fin.lt_def.mpr hv.1, Fin.lt_def.mpr hv.2⟩
+
+theorem sol_iff : IsSolution (List.ofFn x) ↔
+    (OMAOurA223633.RowsUnimodal x ∧ OMAOurA223633.ColumnsUnimodal x ∧
+      OMAOurA223633.AntidiagonalsUnimodal x) := by
+  unfold IsSolution
+  rw [rows_iff, colsU_iff, ← anti_iff]
+  tauto
+
+end arr
+
+/-- Lists of `n` rows are functions `Fin n → row`. -/
+def e (n : ℕ) : {l : List (Fin 4 → Fin 2) // l.length = n ∧ IsSolution l} ≃
+    {x : Fin n → Fin 4 → Fin 2 // IsSolution (List.ofFn x)} where
+  toFun l := ⟨fun i => l.1[i.1]'(by rw [l.2.1]; exact i.2), by
+    have h : List.ofFn (fun i : Fin n => l.1[i.1]'(by rw [l.2.1]; exact i.2)) = l.1 := by
+      apply List.ext_getElem <;> simp [l.2.1]
+    rw [h]; exact l.2.2⟩
+  invFun x := ⟨List.ofFn x.1, by simp, x.2⟩
+  left_inv l := by
+    apply Subtype.ext
+    apply List.ext_getElem <;> simp [l.2.1]
+  right_inv x := by
+    apply Subtype.ext
+    funext i
+    simp
+
+theorem a_eq (n : ℕ) : OMA.S_oeis_a223633.a n = OMAOurA223633.a n := by
+  unfold OMA.S_oeis_a223633.a OMAOurA223633.a
+  rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
+  exact Nat.card_congr ((e n).trans (Equiv.subtypeEquivRight (fun x => sol_iff x)))
+
+end OMABridgeA223633
+
+open PowerSeries in
+theorem OMA.solution : type_of% @OMA.S_oeis_a223633.main := by
+  obtain ⟨-, hgf, hrec⟩ := OMAOurA223633.main_proof
+  have hA : ∀ n, OMA.S_oeis_a223633.a n = OMAOurA223633.a n := OMABridgeA223633.a_eq
+  refine ⟨?_, ?_⟩
+  · simp only [hA]
+    have hmk : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (OMAOurA223633.a n : ℚ)) =
+        X * PowerSeries.mk (fun n => (OMAOurA223633.a (n + 1) : ℚ)) := by
+      ext d
+      cases d with
+      | zero => simp
+      | succ d => simp [coeff_succ_X_mul]
+    rw [hmk, mul_assoc] at hgf
+    exact mul_left_cancel₀ X_ne_zero hgf
+  · intro n hn
+    simp only [hA]
+    have := hrec n hn
+    linarith
