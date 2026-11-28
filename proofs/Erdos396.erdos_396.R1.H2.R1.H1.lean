@@ -2,7 +2,8 @@ import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1
 import Mathlib
 
 -- Certificate by @Genbox, using Justin Dehorty's k = 16 witness.
--- Shortening: use Mathlib's descending-factorial product identity.
+-- Shortening: use Mathlib's descending-factorial product identity and
+-- simplify the finite primality certificate directly.
 
 open Finset
 
@@ -29,18 +30,7 @@ private def carries (p : ℕ) : ℕ :=
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 4000 in
 private theorem factorsPrime : ∀ pe ∈ factors, pe.1.Prime := by
-  intro pe hpe
-  simp only [factors, mem_insert, mem_singleton] at hpe
-  rcases hpe with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl
-    <;> norm_num
+  norm_num [factors]
 
 set_option maxHeartbeats 2000000 in
 private theorem factorsValid : ∀ pe ∈ factors,
