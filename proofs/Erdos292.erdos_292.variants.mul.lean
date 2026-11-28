@@ -1,31 +1,22 @@
 import FormalConjectures.ErdosProblems.«292»
 
-open Finset
+/-! Replace `1 / m` in the representation for `m` by `m⁻¹` times the representation for `n`. -/
 
+open Finset in
 theorem OMA.solution : type_of% @Erdos292.erdos_292.variants.mul := by
   rintro m ⟨S, hS, hm, h⟩ n ⟨T, hT, hn, k⟩
-  have mpos := (mem_Icc.mp (hS hm)).1
-  let f : ℕ ↪ ℕ := ⟨(m * ·), mul_right_injective₀ (by omega)⟩
-  have below {a} (ha : a ∈ S.erase m) : 1 ≤ a ∧ a < m := by
-    rw [mem_erase] at ha
-    have := mem_Icc.mp (hS ha.2)
-    omega
-  have above {b} (hb : b ∈ T) : m ≤ f b ∧ f b ≤ m * n := by
-    obtain ⟨lo, hi⟩ := mem_Icc.mp (hT hb)
-    exact ⟨Nat.le_mul_of_pos_right m lo, Nat.mul_le_mul_left m hi⟩
-  have hd : Disjoint (S.erase m) (T.map f) := by
-    simp only [disjoint_left, mem_map]
-    rintro a ha ⟨b, hb, rfl⟩
-    exact (below ha).2.not_ge (above hb).1
-  refine ⟨S.erase m ∪ T.map f, ?_, mem_union_right _ (mem_map_of_mem f hn), ?_⟩
-  · simp only [Finset.subset_iff, mem_union, mem_map, mem_Icc]
-    rintro a (ha | ⟨b, hb, rfl⟩)
-    · have := below ha
-      have := above hn
-      omega
-    · have := above hb
-      omega
-  · rw [sum_union hd, sum_map, sum_erase_eq_sub hm, h]
-    simp [f, one_div, ← sum_mul] at k ⊢
-    rw [k]
-    ring
+  have mp := (mem_Icc.1 (hS hm)).1
+  have le {b} (hb : b ∈ T) := Nat.le_mul_of_pos_right m (mem_Icc.1 (hT hb)).1
+  refine ⟨S.erase m ∪ T.image (m * ·), fun a ha => mem_Icc.2 ?_,
+    by simp; exact .inr ⟨n, hn, .inl rfl⟩, ?_⟩
+  · rcases mem_union.1 ha with ha | ha
+    · have := mem_Icc.1 (hS (mem_erase.1 ha).2)
+      exact ⟨this.1, this.2.trans (le hn)⟩
+    · obtain ⟨b, hb, rfl⟩ := mem_image.1 ha
+      exact ⟨by have := le hb; omega, Nat.mul_le_mul_left m (mem_Icc.1 (hT hb)).2⟩
+  · rw [sum_union (disjoint_left.2 fun a ha hb => by
+      obtain ⟨hne, ha⟩ := mem_erase.1 ha
+      obtain ⟨b, hb', rfl⟩ := mem_image.1 hb
+      have := (mem_Icc.1 (hS ha)).2; have := le hb'; omega),
+      sum_erase_eq_sub hm, sum_image fun _ _ _ _ => mul_left_cancel₀ (by omega)]
+    simp [one_div, ← sum_mul] at h k ⊢; rw [h, k]; ring
