@@ -58,9 +58,19 @@ SELF="$ROOT/base/tools/merger_loop.sh"; SELF_SHA=$(sha1sum "$SELF" | cut -d' ' -
 INITIAL_BACK=10800
 if [ -z "${MERGER_RESUME:-}" ] && [ -n "${GITHUB_RUN_ID:-}" ]; then
   TOOK_OVER=0
+  SB_FAIL=0
   while :; do
-    gh api "repos/$REPO/actions/workflows/backlog.yml/runs?status=in_progress&per_page=30" \
-      --jq '.workflow_runs[] | [.id, (.run_started_at // .created_at)] | @tsv' > mergers.tsv 2>/dev/null || { sleep 30; continue; }
+    # a standby can wait over an hour: renew the App token here too (it lasts 1 h; an expired one made every call
+    # below fail and the standby loop spin silently on 28 Nov, 20:57-21:51, after its merger had ended)
+    app_token
+    if ! gh api "repos/$REPO/actions/workflows/backlog.yml/runs?status=in_progress&per_page=30" \
+      --jq '.workflow_runs[] | [.id, (.run_started_at // .created_at)] | @tsv' > mergers.tsv 2>/dev/null; then
+      SB_FAIL=$((SB_FAIL + 1)); echo "merger: standby check failed ($SB_FAIL in a row)"
+      # after 5 failures in a row, drop the App token: the next try mints a new one or falls back to GITHUB_TOKEN
+      [ "$SB_FAIL" -ge 5 ] && rm -f "$OMA_TOKEN_FILE"
+      sleep 30; continue
+    fi
+    SB_FAIL=0
     MINE=$(awk -F'\t' -v me="$GITHUB_RUN_ID" '$1 == me {print $2}' mergers.tsv); MINE=${MINE:-$(date -u +%FT%TZ)}
     OLDEST=$(awk -F'\t' -v me="$GITHUB_RUN_ID" '$1 != me' mergers.tsv | sort -t$'\t' -k2 | head -n 1)
     [ -n "$OLDEST" ] || break                                   # no other merger: this one works
