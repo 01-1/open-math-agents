@@ -18,6 +18,8 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (exists_quot_mod kernel_balance_one one_add_pow_dvd_of_odd_mul prime_dvd_prime_pow)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 800000 in
 theorem exclude_seed_multiple {a : ℕ} {P : Finset ℕ}
     (ha : a % 16 = 8)
     (root : ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 257 → p ∣ 2 ^ a + 1 → p ∈ P)
@@ -41,8 +43,18 @@ theorem exclude_seed_multiple {a : ℕ} {P : Finset ℕ}
     have hp2 : p ≠ 2 := fun h => h2 (h ▸ hpd)
     have hpz : p ≠ 257 := fun h => hz (h ▸ hpd)
     exact ⟨p, root p hp hp2 hpz (hpd.trans (hd.trans hseed)), hp, hpd, by omega⟩
-  obtain ⟨p, hpP, hp, hpb, hp3⟩ := getPrime b (by decide) (by decide) (by decide) (by decide)
-  obtain ⟨q, hqP, _, hqc, hq3⟩ := getPrime c (by decide) (by decide) (by decide) (by decide)
+  have hb : b ∣ 1 + 2 ^ 2056 := by
+    dsimp only [b]
+    rw [← ZMod.natCast_eq_zero_iff]
+    push_cast
+    reduce_mod_char
+  have hc : c ∣ 1 + 2 ^ 2056 := by
+    dsimp only [c]
+    rw [← ZMod.natCast_eq_zero_iff]
+    push_cast
+    reduce_mod_char
+  obtain ⟨p, hpP, hp, hpb, hp3⟩ := getPrime b (by decide) (by decide) (by decide) hb
+  obtain ⟨q, hqP, _, hqc, hq3⟩ := getPrime c (by decide) (by decide) (by decide) hc
   have hpq := unique p hpP q hqP hp3 hq3
   subst q
   have hgc := Nat.dvd_gcd hpb hqc
@@ -76,7 +88,7 @@ theorem seed_valuation {a : ℕ} (ha : a % 16 = 8) (hnot : ¬ 257 ∣ a) :
     exact hfree (dvd_zero 257)
   rw [hprod, Nat.factorization_mul (by decide) hQpos, Finsupp.add_apply,
     Nat.factorization_eq_zero_of_not_dvd hfree, Nat.add_zero]
-  decide
+  exact (show Nat.Prime 257 by norm_num).factorization_self
 
 def H1 : Prop :=
   ∃ B : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
