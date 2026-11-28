@@ -1,22 +1,24 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R2
 
 /-! If 3 is the only repeated odd prime and has exponent five, every unitary
-perfect number whose exponent of 2 is at least ten is divisible by 7.
+perfect number is divisible by 7.
 We adapt @ChristFollower873461's must_five argument from the parent
 reduction and use the Graham prime-path estimate formalized by
 @Dugongue and @adammcarter. With 7 absent the
-Mersenne contribution drops, even after allowing 5 as a leaf. -/
+Mersenne contribution drops, even after allowing 5 as a leaf.
+The cases where the exponent of 2 is at most five are excluded by the
+forced primes 61 and 31 and @adammcarter's dyadic budget. -/
 
 namespace Erdos1052FiveNoSeven
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-  (master_gen prime_dvd_prime_pow one_add_le_B B_anti mersenne_bound
+  (master_gen prime_dvd_prime_pow one_add_le_B B_anti mersenne_bound facts kernel_balance_one
    two_pow_of_no_odd_prime one_le_fact3 two_le_fact3)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (budget_kernel3)
 
 set_option maxHeartbeats 2400000 in
 private theorem no_seven_impossible {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (h3 : 3 ∉ P) (h7 : 7 ∉ P) (hm : 10 ≤ m)
+    (h3 : 3 ∉ P) (h7 : 7 ∉ P) (hm : 6 ≤ m)
     (E : (2^m+1)*(1+3^5)*∏ p ∈ P, (p+1) = 2^(m+1)*3^5*∏ p ∈ P, p) :
     False := by
   classical
@@ -153,9 +155,9 @@ private theorem no_seven_impossible {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P
   have hs := Finset.prod_filter_mul_prod_filter_not L (fun q => 3 ∣ q+1) B
   change (∏ q ∈ T, B q)*(∏ q ∈ M, B q) = _ at hs
   rw [← hs] at htop
-  have h2m : (1024 : ℚ) ≤ 2^m := by
+  have h2m : (64 : ℚ) ≤ 2^m := by
     exact_mod_cast (Nat.pow_le_pow_right (by decide : 0 < 2) hm)
-  have hbase : 1+1/(2:ℚ)^m ≤ 1+1/1024 := by gcongr
+  have hbase : 1+1/(2:ℚ)^m ≤ 1+1/64 := by gcongr
   have hpos : ∀ q ∈ L, 0 ≤ B q := by
     intro q hq
     exact (show (0:ℚ) ≤ 1+1/(q:ℚ) by positivity).trans (hb (hL hq)).1
@@ -166,61 +168,68 @@ private theorem no_seven_impossible {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P
   have habs := htop.trans ha
   norm_num at habs
 
-/-- If 3 is the only repeated odd prime and its exponent is 5, the absence of
-7 implies that the exponent of 2 is at most 9. -/
-theorem valuation_le_nine {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+private theorem kernel_balance_five {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (unique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
-    (he : n.factorization 3 = 5) (hseven : ¬7 ∣ n) : padicValNat 2 n ≤ 9 := by
-  by_contra! large
+    (he : n.factorization 3 = 5) :
+    let P := (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({3} : Finset ℕ))
+    let m := padicValNat 2 n
+    (∀ p ∈ P, p.Prime ∧ p ≠ 2) ∧
+      (2 ^ m + 1) * (1 + 3 ^ 5) * ∏ p ∈ P, (p + 1) =
+        2 ^ (m + 1) * 3 ^ 5 * ∏ p ∈ P, p := by
   have hn0 := h.2.ne'
-  have hs : ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ 3 → n.factorization r = 1 := by
+  have simple : ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ 3 → n.factorization r = 1 := by
     intro r hr hr2 hr3
-    have hrp := Nat.prime_of_mem_primeFactors hr
-    have hpos := hrp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hr)
-    have : ¬2 ≤ n.factorization r := fun hh =>
-      hr3 ((unique r).mp ⟨hrp, hr2, (hrp.pow_dvd_iff_le_factorization hn0).mpr hh⟩)
+    have prime := Nat.prime_of_mem_primeFactors hr
+    have positive := prime.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hr)
+    have not_repeated : ¬ 2 ≤ n.factorization r := fun exponent =>
+      hr3 ((unique r).mp ⟨prime, hr2, (prime.pow_dvd_iff_le_factorization hn0).mpr exponent⟩)
     omega
   have h3n : 3 ∣ n := Nat.dvd_of_factorization_pos (by omega)
   have h3pf := Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hn0⟩
-  obtain ⟨hP, E⟩ :=
-    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.kernel_balance_one h h3pf (by decide) hs
-  rw [he, Nat.factorization_def n Nat.prime_two] at E
+  obtain ⟨hP, balance⟩ := kernel_balance_one h h3pf (by decide) simple
+  rw [he, Nat.factorization_def n Nat.prime_two] at balance
+  exact ⟨hP, balance⟩
+
+/-- If 3 is the only repeated odd prime and its exponent is 5, the absence of
+7 implies that the exponent of 2 is at most 5. -/
+theorem valuation_le_five {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (unique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
+    (he : n.factorization 3 = 5) (hseven : ¬7 ∣ n) : padicValNat 2 n ≤ 5 := by
+  by_contra! large
+  obtain ⟨hP, balance⟩ := kernel_balance_five h unique he
   exact no_seven_impossible hP (by simp) (by
     intro hmem
     exact hseven (Nat.dvd_of_mem_primeFactors
-      (Finset.mem_of_mem_erase (Finset.mem_filter.mp hmem).1))) (by omega) E
+      (Finset.mem_of_mem_erase (Finset.mem_filter.mp hmem).1))) (by omega) balance
 
-end Erdos1052FiveNoSeven
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R2.H1 :=
-  ⟨9, fun _ h unique he _ _ hseven =>
-    Erdos1052FiveNoSeven.valuation_le_nine h unique he hseven⟩
-
-namespace Erdos1052FiveNoSeven
+/-- The original upper bound is a consequence of the bound at five. -/
+theorem valuation_le_nine {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (unique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
+    (he : n.factorization 3 = 5) (hseven : ¬7 ∣ n) : padicValNat 2 n ≤ 9 :=
+  (valuation_le_five h unique he hseven).trans (by decide)
 
 /-- Seven divides every unitary perfect number whose only repeated odd prime
-is 3 and whose exponent of 3 is five. The lower bound on the exponent of 2
-is due to @adammcarter's ancestor reduction. -/
+is 3 and whose exponent of 3 is five. -/
 theorem seven_dvd {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (unique : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
     (he : n.factorization 3 = 5) : 7 ∣ n := by
   by_contra hseven
-  have upper := valuation_le_nine h unique he hseven
-  have hn0 := h.2.ne'
-  have hs : ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ 3 → n.factorization r = 1 := by
-    intro r hr hr2 hr3
-    have hrp := Nat.prime_of_mem_primeFactors hr
-    have positive := hrp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hr)
-    have simple : ¬ 2 ≤ n.factorization r := fun exponent =>
-      hr3 ((unique r).mp ⟨hrp, hr2, (hrp.pow_dvd_iff_le_factorization hn0).mpr exponent⟩)
-    omega
-  have h3n : 3 ∣ n := Nat.dvd_of_factorization_pos (by omega)
-  have h3pf := Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hn0⟩
-  obtain ⟨hP, balance⟩ :=
-    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.kernel_balance_one h h3pf (by decide) hs
-  rw [he, Nat.factorization_def n Nat.prime_two] at balance
-  have lower :=
-    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1.lower_e5 hP (by simp) balance
-  omega
+  have upper := valuation_le_five h unique he hseven
+  obtain ⟨hP, balance⟩ := kernel_balance_five h unique he
+  have core := prime_dvd_prime_pow (e := 5) Nat.prime_three
+  obtain ⟨successor, _, _, _, _, _, from_core, _⟩ := facts hP core balance
+  have h61 := from_core 61 (by decide) (by decide) (by decide) (by decide)
+  have h31 := successor 31 (by decide) (by decide) (by decide) 61 h61 (by decide)
+  -- The factors 1+3^5, 61+1, and 31+1 contribute eight powers of 2.
+  have two_factors : ({61, 31} : Finset ℕ) ⊆
+      (n.primeFactors.erase 2).filter (fun p => ¬ p ∈ ({3} : Finset ℕ)) ∧
+      2 ^ 6 ∣ ∏ p ∈ ({61, 31} : Finset ℕ), (p + 1) :=
+    ⟨Finset.insert_subset h61 (Finset.singleton_subset_iff.mpr h31), by decide⟩
+  exact OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1.two_budget hP balance
+    (by decide) two_factors (by omega)
 
 end Erdos1052FiveNoSeven
+
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R2.H1 :=
+  ⟨0, fun _ h unique he _ _ hseven =>
+    False.elim (hseven (Erdos1052FiveNoSeven.seven_dvd h unique he))⟩
