@@ -38,8 +38,17 @@ private theorem next_after_first {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨k, hk⟩ := hd
   have hm := congrArg (fun v : ℕ => v % 2) hk
   norm_num [Nat.add_mod, Nat.mul_mod, hodd] at hm
-  have hpge := hp.two_le
-  omega
+  have hk0 : k ≠ 0 := by
+    intro hz
+    simp [hz] at hk
+  have hk2 : k ≠ 2 := by
+    intro he
+    apply hne
+    nlinarith only [hk, he]
+  have hk4 : 4 ≤ k := by
+    clear hp hp2 hodd hne hk
+    omega
+  nlinarith only [hk, hk4]
 
 private theorem next_after_second {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 1048573 ∣ p + 1) : 4194291 ≤ p := by
@@ -50,8 +59,17 @@ private theorem next_after_second {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨k, hk⟩ := hd
   have hm := congrArg (fun v : ℕ => v % 2) hk
   norm_num [Nat.add_mod, Nat.mul_mod, hodd] at hm
-  have hpge := hp.two_le
-  omega
+  have hk0 : k ≠ 0 := by
+    intro hz
+    simp [hz] at hk
+  have hk2 : k ≠ 2 := by
+    intro he
+    apply hne
+    nlinarith only [hk, he]
+  have hk4 : 4 ≤ k := by
+    clear hp hp2 hodd hne hk
+    omega
+  nlinarith only [hk, hk4]
 
 theorem weight_step {p c : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hc : c.Prime) (hc2 : c ≠ 2) (hd : c ∣ p + 1) :
@@ -92,7 +110,11 @@ theorem mersenne_gap {q : ℕ} (hq : q.Prime) (hge : 262145 ≤ q)
     omega
   have he : q = 2 ^ k - 1 := by omega
   rw [he] at hq hne
-  interval_cases k <;> norm_num at hq hne
+  interval_cases k
+  all_goals
+    first
+    | exact hne (by norm_num)
+    | norm_num at hq
 
 /-- The remaining forest has a rational contribution below the gap between
 Wall's exponent18 and every exponent at least22. -/
@@ -241,7 +263,7 @@ theorem wall_cancel {a : ℕ} {P : Finset ℕ}
       2 ^ a * 262145 * ∏ p ∈ P \ ({3, 7, 11, 13, 19, 37, 79, 109, 157, 313} : Finset ℕ), p := by
   rw [← Finset.prod_sdiff (f := fun p : ℕ => p + 1) hW,
     ← Finset.prod_sdiff (f := fun p : ℕ => p) hW] at E
-  have hnum : (∏ p ∈ ({3, 7, 11, 13, 19, 37, 79, 109, 157, 313} : Finset ℕ), p + 1) = 1783783981056000 := by decide
+  have hnum : (∏ p ∈ ({3, 7, 11, 13, 19, 37, 79, 109, 157, 313} : Finset ℕ), (p + 1)) = 1783783981056000 := by decide
   have hden : (∏ p ∈ ({3, 7, 11, 13, 19, 37, 79, 109, 157, 313} : Finset ℕ), p) = 893322425454459 := by decide
   rw [hnum, hden, pow_succ] at E
   nlinarith only [E]
@@ -300,8 +322,10 @@ theorem residual_min {a : ℕ} {Q : Finset ℕ}
   have hstrict : (∏ p ∈ Q, (1 + 1 / (p : ℚ))) <
       (1 + 1 / (2 : ℚ) ^ a) * (∏ p ∈ Q, (1 + 1 / (p : ℚ))) := by
     simpa using mul_lt_mul_of_pos_right hfactor hprodpos
-  norm_num at hratio
-  linarith
+  rw [hratio] at hstrict
+  have hconstant : (1 + 1 / (2 : ℚ) ^ 18) = (262145 / 262144 : ℚ) := by norm_num
+  rw [hconstant] at hstrict
+  linarith only [hinv, hprod, hstrict]
 
 /-- Cancellation removes every possible odd exceptional target from the facts
 lemma.  Applying it at the virtual exponent zero leaves a power of two kernel. -/
@@ -358,8 +382,9 @@ theorem wall_exponent {a : ℕ} {P : Finset ℕ}
     have ha22 : 22 ≤ a := by omega
     have hpowers : (2 : ℚ) ^ 22 ≤ (2 : ℚ) ^ a :=
       pow_le_pow_right₀ (by norm_num) ha22
-    have hfactor : 1 + 1 / (2 : ℚ) ^ a ≤ 1 + 1 / (2 : ℚ) ^ 22 :=
-      add_le_add_left (one_div_le_one_div_of_le (by positivity) hpowers) 1
+    have hfactor : 1 + 1 / (2 : ℚ) ^ a ≤ 1 + 1 / (2 : ℚ) ^ 22 := by
+      have hinv := one_div_le_one_div_of_le (by positivity) hpowers
+      linarith only [hinv]
     have hprodpos : (0 : ℚ) ≤ ∏ q ∈ Q, (1 + 1 / (q : ℚ)) :=
       Finset.prod_nonneg fun q hq => by positivity
     have hbound := mul_le_mul hfactor hforest hprodpos
