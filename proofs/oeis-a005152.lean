@@ -4035,7 +4035,7 @@ theorem finitePourninCases :
         rl * catalan r.size + rr)
   let label (words : Array (Array Nat)) (t : BinTree) : Nat :=
     let index := rank t
-    ((words[index / 256]![(index / 16) % 16]!) >>> (4 * (index % 16))) % 16
+    (((words[index / 256]!)[(index / 16) % 16]!) >>> (4 * (index % 16))) % 16
   have base7 : (∀ k, RotSteps k (node (leaf) (node (leaf) (node (node (node (leaf) (leaf)) (leaf)) (leaf)))) (node (node (node (node (leaf) (node (leaf) (leaf))) (leaf)) (leaf)) (leaf)) → 4 ≤ k) := by
     intro k h
     let weights : Array (Array Nat) := #[
