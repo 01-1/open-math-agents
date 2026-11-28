@@ -115,18 +115,29 @@ private theorem sum_by_state {U S : Type*} [Fintype U] [Fintype S] [DecidableEq 
     intro y _
     by_cases hy : state y = t <;> simp [hy, ht]
 
-set_option maxHeartbeats 600000 in
 theorem F_succ (n : ℕ) (s : R) :
     F (n + 1) s = ∑ t : R, if ok s ∧ compat s t then F n t else 0 := by
-  have lhs : F (n + 1) s = ∑ y : Fin (n + 1) → R, if (ok s ∧ compat s (y 0)) ∧ Walk y then 1 else 0 := by
+  have lhs : F (n + 1) s = ∑ y : Fin (n + 1) → R, if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0 := by
     unfold F
     rw [← (Fin.consEquiv (fun _ : Fin (n + 2) => R)).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun y _ => ?_
-    refine (Finset.sum_congr rfl (fun r _ => ?_)).trans
-      (sum_fixed_row s (fun r => (ok r ∧ compat r (y 0)) ∧ Walk y))
-    simp only [Fin.consEquiv_apply, walk_cons, Fin.cons_zero, and_assoc]
+    apply Finset.sum_congr rfl
+    intro y _
+    have h : ∀ r : R, (if Walk ((Fin.consEquiv (fun _ : Fin (n + 2) => R)) (r, y)) ∧
+        (Fin.consEquiv (fun _ : Fin (n + 2) => R)) (r, y) 0 = s then 1 else 0) =
+        if r = s then (if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0) else 0 := by
+      intro r
+      rw [show (Fin.consEquiv (fun _ : Fin (n + 2) => R)) (r, y) = (Fin.cons r y : Fin (n + 2) → R)
+        from rfl]
+      simp only [walk_cons, Fin.cons_zero]
+      by_cases hr : r = s
+      · subst hr; simp
+      · simp [hr]
+    rw [Finset.sum_congr rfl (fun r _ => h r), Finset.sum_ite_eq']
+    simp
   rw [lhs]
-  exact sum_by_state (fun y : Fin (n + 1) → R => y 0) Walk (fun t => ok s ∧ compat s t)
+  unfold F
+  simpa only [and_assoc] using
+    sum_by_state (fun y : Fin (n + 1) → R => y 0) Walk (fun t => ok s ∧ compat s t)
 
 def α : ℕ → ℕ
   | 0 => 1
