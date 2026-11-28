@@ -1324,7 +1324,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a223836.main := by
         X * PowerSeries.mk (fun n => (OMAOurA223836.a (n + 1) : ℚ)) := by
       ext d
       cases d with
-      | zero => simp
+      | zero => rw [coeff_zero_X_mul, coeff_mk, if_pos rfl]
       | succ d =>
         rw [coeff_succ_X_mul]
         simp only [coeff_mk]
