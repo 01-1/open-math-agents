@@ -978,7 +978,12 @@ private theorem z_bound (Z : Finset ℕ)
   have s5 := hpos 5 (by decide)
   have hfive : (∏ q ∈ Z, corr 5 q) = (if 5∈Z then d 5 else 1) := by simp only [corr,prod_ite_eq']
   have hnon5 : 0 ≤ (if 5∈Z then d 5 else 1) := hfive ▸ s5
-  exact bdd.trans (by gcongr <;> first | exact ht | exact hfive.le | assumption | positivity | norm_num [C,d,beta,w])
+  rw [hfive] at bdd
+  by_cases five : 5 ∈ Z
+  · rw [if_pos five] at bdd ⊢
+    exact bdd.trans (by gcongr <;> first | assumption | positivity | norm_num [C,d,beta,w])
+  · rw [if_neg five] at bdd ⊢
+    exact bdd.trans (by gcongr <;> first | assumption | positivity | norm_num [C,d,beta,w])
 
 set_option maxHeartbeats 2000000 in
 theorem small_mem {a : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (h3 : 3 ∉ P)
@@ -1012,7 +1017,7 @@ theorem small_mem {a : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
     by_contra! bad
     have ad : 3^(∑ q ∈ Z, w q) ∣ ∏ q ∈ Z,q+1 := by
       rw [← prod_pow_eq_pow_sum]
-      apply prod_dvd_prod_of_dvd
+      apply prod_dvd_prod_of_dvd (fun q => 3 ^ w q) (fun q => q + 1)
       intro q h; by_cases eq : q=17
       · subst q; norm_num [w]
       · simpa [w,eq] using hZd q h
@@ -1021,6 +1026,7 @@ theorem small_mem {a : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
     rw [prod_insert h137Z]
     apply dvd_mul_of_dvd_right
     have h7 : 3^7 ∣ ∏ q ∈ Z,q+1 := (pow_dvd_pow 3 (by omega : 7 ≤ ∑ q ∈ Z,w q)).trans ad
+    rw [show (3 : ℕ) ^ (7 + 1) = 3 * 3^7 by decide]
     exact mul_dvd_mul (by norm_num : 3 ∣ 137+1) h7
   have zb := z_bound Z (fun q h => ⟨(hP q (hLP (inZ q h))).1,ne3 q (hLP (inZ q h)),hZd q h⟩) only3 budget
   let mu := fun q : ℕ => if q=7 ∧ 7∉P then (1:ℚ) else beta q
@@ -1031,10 +1037,12 @@ theorem small_mem {a : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
     simp only [mu,if_neg no]
   have mb : ∏ q ∈ M,beta q ≤ (mu 3*mu 7*mu 31*mu 127)*(2048/2047) := by
     rw [Finset.prod_congr rfl fun q h => (same q h).symm]
-    apply mersenne_bound
+    apply mersenne_bound mu M
     · exact fun q h => (hP q (hLP (mem_filter.mp h).1)).1
     · exact fun q h => (mem_filter.mp h).2
-    · intro q h; rw [same q h]
+    · intro q h
+      change 0 < mu q ∧ mu q ≤ _
+      rw [same q h]
       have hh := shape (hP q (hLP (mem_filter.mp h).1)).1 (ne3 q (hLP (mem_filter.mp h).1))
       exact ⟨lt_of_lt_of_le (by positivity) hh.1,hh.2⟩
     · by_cases h7 : 7∈P <;> norm_num [mu,beta,B,h7]
@@ -1141,8 +1149,7 @@ theorem seed_count {a : ℕ} {P : Finset ℕ} (ha : 0 < a) (h4 : 4 ∣ a)
   have hmod5 : (2 ^ a + 1) % 5 = 2 := by
     rw [hk, pow_mul, Nat.add_mod, Nat.pow_mod]
     norm_num
-  have htwo_pow : 2 ∣ 2 ^ a := by
-    simpa using (pow_dvd_pow 2 (show 1 ≤ a by omega))
+  have htwo_pow : 2 ∣ 2 ^ a := dvd_pow_self 2 ha.ne'
   have n2 : ¬ 2 ∣ 2 ^ a + 1 := by omega
   have n3 : ¬ 3 ∣ 2 ^ a + 1 := by omega
   have hsf : Squarefree (2 ^ a + 1) := by
