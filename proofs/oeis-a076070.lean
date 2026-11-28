@@ -751,6 +751,8 @@ theorem all_works (n : ℕ) (hn : 0 < n) : Works n := by
   · exact works_of_check h
   · exact known_exception _ h
   · omega
+end
+end
 end A76070
 
 namespace A76070
@@ -773,10 +775,6 @@ private theorem exact_block (n : ℕ) (hn : 0 < n) :
   change _ = ((m+1)*(m+1+1)/2+1)-((m+1)*m/2+1)
   rw [e]
   omega
-end
-
-end
-
 end A76070
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a076070.main := by
