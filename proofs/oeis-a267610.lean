@@ -1,6 +1,4 @@
 import OMAStatements.S_oeis_a267610
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.IntervalCases
 /-!
 # A267610: Rule 182 generating function over the rationals
 
@@ -129,19 +127,14 @@ lemma row_count (n : ℕ) : offCount n + 2 = ∑ k ∈ Finset.range (n+2), Nat.c
   rw [show n+2 = (n+1)+1 by omega, Finset.sum_range_succ' _ (n+1), Finset.sum_range_succ]
   simp [Nat.add_assoc]
 
-lemma pascal_succ (n : ℕ) : pascalTotal (n+1) = pascalTotal n + ∑ k ∈ Finset.range (n+1), Nat.choose n k % 2 := by
-  simp only [pascalTotal, Finset.sum_range_succ]
-
 /-- Accumulating row counts gives the Pascal total with its linear correction. -/
 lemma total_count (n : ℕ) : a n + 2*(n+1)+1 = pascalTotal (n+2) := by
   induction n with
   | zero => decide
   | succ n ih =>
-    have ha : a (n+1) = a n + offCount (n+1) := by
-      simp only [a, Finset.sum_range_succ]
+    unfold a pascalTotal at ih ⊢
+    rw [Finset.sum_range_succ _ (n+1), Finset.sum_range_succ _ (n+2)]
     have hr := row_count (n+1)
-    simp only [Nat.add_assoc] at hr
-    rw [ha, pascal_succ (n+2)]
     simp only [Nat.add_assoc, Nat.reduceAdd] at *
     omega
 
@@ -176,12 +169,6 @@ lemma linear_gf : linearSeries * (1-PowerSeries.X)^2 = 1+PowerSeries.X := by
   · simp
   · (simp [PowerSeries.coeff_one, PowerSeries.coeff_X, Nat.cast_add]; ring)
 
-lemma generating_function :
-    PowerSeries.X^2 * series * (1-PowerSeries.X)^2 =
-      pascalSeries * (1-PowerSeries.X)^2 - PowerSeries.X * (PowerSeries.X+1) := by
-  rw [series_decomposition, add_mul, mul_assoc PowerSeries.X, linear_gf]
-  ring
-
 lemma count_eq (n : ℕ) : (2*n+1 : ℤ) - onCount 182 n = (offCount n : ℤ) := by
   have h : onCount 182 n + offCount n = 2*n+1 := by
     unfold onCount offCount
@@ -206,7 +193,8 @@ lemma pascal_eq (n : ℕ) : A006046 n = pascalTotal n := by
 
 end A267610
 
-open A267610 in
+open A267610 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267610.main := by
-  simpa [series, pascalSeries, a_eq, pascal_eq,
-    mul_comm, mul_left_comm, mul_assoc, add_comm] using generating_function
+  simp only [a_eq, pascal_eq, Int.cast_natCast]
+  change X^2 * (1-X)^2 * series = (1-X)^2 * pascalSeries - X*(1+X)
+  linear_combination -(1-X)^2 * series_decomposition - X * linear_gf
