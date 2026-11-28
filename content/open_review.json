@@ -24512,6 +24512,181 @@
     "arXiv:2609.00583 (Hu–Liu, 21-colouring, unit-area rectangles) does not settle parallelograms; web search found no 2025–2026 resolution"
    ],
    "note": "The FC statement asserts the negative answer (some finite colouring has no colour class containing parallelograms of every area). The site disproves it, i.e. proves the positive answer for parallelograms, which erdosproblems.com still lists as open; Kovac's forum note says only thin parallelograms in infinitely many directions can work. I checked the formalization for artefacts. IsCcwConvexPolygon forces sign(oangle) = 1, so the area |ab||bc|sin(angle abc) is positive, and the vertices are distinct and non-degenerate. The parallelism conditions and 'one colour for all areas' match the source. No prior proof found (forum, Palomar, web search: Hu–Liu arXiv:2609.00583 still calls it open). A substantial claim; worth expert attention, though nothing in the statement is exploitable. Second review: The submitted file compiles against the pinned upstream statement, passes the root-namespace statement guard and tools/check.sh, and uses only propext, Classical.choice and Quot.sound. The formal statement is faithful: quadrilaterals must be strictly counter-clockwise convex (no degenerate or collinear cases), opposite sides lie on parallel lines (so a genuine parallelogram), the area is |ab||bc|sin∠abc (the true positive area), the colouring is arbitrary (no measurability), and one colour must realise every positive area. The proof writes parallelograms as two opposite-vertex pairs about a common centre, with half-diagonals (u,1/r) and (b/s,1/s); the area -2(ut-vs) turns 'colour i avoids area A' into the vanishing of the bilinear incidences f_r(shift by (-A/2)rs)·f_s. Finitely additive means invariant under translations and dilations of ℝ (built from ultrafilters, with no measure theory) plus a Gram/Bessel argument show that a colour class with no such incidences has zero mean density of symmetric pairs: infinitely many pairwise orthogonal bounded vectors W_r, each correlating ≤ -d with a fixed vector, is impossible. A pigeonhole step on n+1 collinear points x+2j(b/r,1/r) gives every centre and direction a monochromatic symmetric pair for some (colour, j, l), so the total density is ≥ 1, a contradiction. The parallelograms produced are uncontrolled and possibly very thin, which agrees with Kovač's remark that only thin ones in infinitely many directions can work. erdosproblems.com still lists the parallelogram case as open and nothing in 2025–2026 settles it. It does not follow directly from Graham's right-triangle theorem or the rectangle results. Novelty rests on the literature search; correctness is kernel-checked."
+  },
+  "mo-158834": {
+   "date": "2026-11-28",
+   "pr": 31999,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/158834/a-matrix-completion-problem",
+    "https://arxiv.org/abs/0707.2138",
+    "https://arxiv.org/abs/1908.07024",
+    "https://mathoverflow.net/questions/158834/a-matrix-completion-problem",
+    "https://arxiv.org/abs/0707.2138",
+    "https://arxiv.org/abs/1908.07024",
+    "https://github.com/lefttosolve2/open-math-agents/pull/19787"
+   ],
+   "note": "The statement is the bounty version of Bhatia-Choi's question: normal 2n x 2n block matrices with ||B||/||C|| -> infinity in operator norm (C eventually nonzero). Marcoux-Radjavi-Zhang (arXiv 1908.07024, 2019) say it was unknown whether alpha_n is bounded. The only MO answer handles L^p norms with p != 2, and the OP clarified that the operator 2-norm is meant. No later resolution found (Semantic Scholar citations, searches). The Lean proof uses an original construction: a sum of commuting ternary coordinate shifts, split at binary words of weight <= s, with ratio >= (s+1)/sqrt(d). Second review: A faithful statement of the Bhatia-Choi boundedness question in its bounty form, answered negatively (alpha_n is unbounded) by an explicit and elegant construction. Nothing prior found after checking the citing literature. A substantive result."
+  },
+  "arxiv-2608.17045": {
+   "date": "2026-11-28",
+   "pr": 31939,
+   "routine": true,
+   "evidence": [
+    "https://arxiv.org/abs/2608.17045",
+    "https://wwwhomes.uni-bielefeld.de/achim/HCN/",
+    "https://arxiv.org/abs/2608.17045",
+    "https://wwwhomes.uni-bielefeld.de/achim/HCN/"
+   ],
+   "note": "Formalizes Mantovanelli's Conjectures 9.1/9.2 (geodesic half-capacity >= 1/2 for consecutive highly composite numbers; equality iff a support prime is lost) with faithful definitions: directed unit exponent moves inside the gcd/lcm box under the ceiling z <= H', bottleneck/d(H). The disproof uses a consecutive pair from Flammenkamp's table (entries 5856/5857, beyond the paper's 10^70 check) where two primes (613, 617) vanish, with a Lean certificate of consecutiveness. The paper's own Corollary 4.5 already shows two vanishing primes force capacity < 1/2, so 9.1 fails, and 9.2 fails as well. Only v1 exists; genuine counterexample, found by table search. Second review: A correct disproof of the 2026 geodesic half-capacity conjectures by a huge consecutive HCN pair beyond the author's search range. A certified finite computation: routine in kind, but new."
+  },
+  "mo-261687": {
+   "date": "2026-11-28",
+   "pr": 31933,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/261687",
+    "https://mathoverflow.net/questions/261687",
+    "https://github.com/lefttosolve2/open-math-agents/pull/22250"
+   ],
+   "note": "The question asks whether case 4 can occur: equality Omega(n) - omega(n) + 1 = number of distinct roots of prod(x-p_i)^{a_i} + 1 when omega(n) > 2. The statement claims strict inequality for every n with omega(n) >= 3. That is equivalent, since cases 1-3 force omega <= 2, and multiplicities and distinct complex roots are encoded correctly. No answers or comments on MO. The proof is a real-analytic argument (a value |P|>1 at an even integer between the primes forces an extra critical point). Second review: Faithful and true: an extra critical point between the first and third primes, where |P|>1, breaks equality in Mason-Stothers. A short but genuine answer to an unanswered question."
+  },
+  "mo-486714": {
+   "date": "2026-11-28",
+   "pr": 31899,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/486714",
+    "https://mathoverflow.net/questions/486714",
+    "https://github.com/lefttosolve2/open-math-agents/pull/22606"
+   ],
+   "note": "The question asks, among other things, whether the angular projections of the zeros of monic degree-n f_n, g_n (zeros in |z|>=1, f_n-g_n -> 0 uniformly on |z|<=r<1) must be close. The statement answers no via explicit sequences whose normalized root averages of |Im z|/|z| (a continuous test function on the circle) stay delta apart. So the angular counting measures are not weakly close. A comment's suggested example (z^n+2 vs z^n+A z^{n-1}+2) violates the zeros-outside-the-disk condition for large A, so the question was not settled. Elementary counterexample. Second review: A correct negative answer to the asker's concrete sub-question. The question is open-ended ('what can we say?'), so this settles one natural formalization, not the whole question. Modest but genuine."
+  },
+  "mo-491017": {
+   "date": "2026-11-28",
+   "pr": 31875,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/491017",
+    "https://oeis.org/A253829",
+    "https://mathoverflow.net/questions/491017",
+    "https://oeis.org/A253829"
+   ],
+   "note": "Kurkov's in-place algorithm is transcribed faithfully, with the index shift checked: passes i=1..m-1, positions j>=i+1 updated in order using the already-updated nu_1..nu_{j-i}. The claim is that the final vector gives [z^{n-1}] prod (1-z)/(1-z-x z^i) coefficientwise. No answers on MO and nothing in A253829. The proof is a generating-function induction; elementary. Second review: Faithful and true. Each pass multiplies by one rational factor via its coefficient recursion: a routine induction."
+  },
+  "mo-434476": {
+   "date": "2026-11-28",
+   "pr": 31813,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/434476",
+    "https://mathoverflow.net/questions/434476",
+    "https://github.com/lefttosolve2/open-math-agents/pull/10515",
+    "https://github.com/lefttosolve2/open-math-agents/pull/31813"
+   ],
+   "note": "Campion asks whether (0)+(2)+(3) => (1), suspecting no; the question has no answers. The disproof uses the 4-element Boolean lattice, with L = all arrows except bot->top. L has identities, is stable under cobase change and satisfies cancellation, but the arrow-category pushout of bot->left and bot->right over bot->bot is bot->top. I checked this by hand; it is a small, legitimate counterexample. Mathlib's IsStableUnderColimitsOfShape WalkingSpan matches 'closed under pushouts in C^[1]'. Second review: A correct, very small counterexample (the 4-element Boolean lattice). Routine. Credit note: an equivalent public disproof by @lawrencerowland was linked in the statement PR before the merged proof by another user."
+  },
+  "mo-473119": {
+   "date": "2026-11-28",
+   "pr": 31791,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/473119",
+    "https://oeis.org/A373183",
+    "https://mathoverflow.net/questions/473119",
+    "https://oeis.org/A373183"
+   ],
+   "note": "This is Kurkov's Conjecture 4 of A373183: T(n,k) = b(n,1,wt(n)-k+2). I checked the formalization item by item: the row polynomials via binaryRec, the highest-bit-stripping recursion with f(n) and the l(0)=-1 convention, and the base case [k<=m]*|s(m,m-k+1)|. The MO question has no answers. In the OEIS entry only Conjecture 2 is proved (Lecras 2026, whose Lean covers only Conjecture 2); Conjecture 4 is still listed as open, and it is in none of the libraries. Second review: Faithful and true. An identity between two recursive descriptions, proved by induction on the binary expansion: routine."
+  },
+  "mo-466871": {
+   "date": "2026-11-28",
+   "pr": 31350,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/466871",
+    "https://arxiv.org/abs/2403.06615",
+    "https://mathoverflow.net/questions/466871",
+    "https://arxiv.org/abs/2403.06615"
+   ],
+   "note": "Faithful: the product of the marginals on E and its complement is the push-forward of mu x mu under (x,y) -> P_E x + P_{E-perp} y, the weights are positive and sum to 1, and the condition that the intersection of the sets (E_i union E_i-perp) is {0} is encoded exactly. The question has no answers. The source manuscript (arXiv:2403.06615) poses it as open and suggests a tail-bound route, which the Lean proof follows (tightness plus a small-tail lemma). I found no prior solution. Second review: A faithful statement of Courtade's open question (finite-mixture version), proved by a tail-comparison argument using a compactness constant from the irreducibility condition. Nothing prior found; a substantive result that, per Courtade, removes a moment hypothesis from his Gaussian characterization."
+  },
+  "mse-698186": {
+   "date": "2026-11-28",
+   "pr": 31277,
+   "routine": true,
+   "evidence": [
+    "https://math.stackexchange.com/questions/698186",
+    "https://math.stackexchange.com/questions/698186",
+    "https://github.com/lefttosolve2/open-math-agents/pull/25125",
+    "https://doi.org/10.1112/blms.70056"
+   ],
+   "note": "Brumleve's general conjecture (every infinite set S of primes gives infinitely many runs of k consecutive +1's) is stated faithfully. It is refuted by S = {primes = 3 mod 4}: then f(m) = m (mod 4) for odd m, so f = -1 at every m = 3 (mod 4), and no 4 consecutive +1's occur (Dirichlet gives an infinite S). A correct, elementary counterexample, not in the MSE thread (comments only). An earlier unmerged site PR (#25145) used a mod-3 variant. Second review: A correct but immediate disproof: character-like multiplicative functions (well known in the Erdos discrepancy literature) never have long +1 runs. Routine; the asker's main interest (the Liouville case) is untouched."
+  },
+  "arxiv-2202.03713": {
+   "date": "2026-11-28",
+   "pr": 31257,
+   "routine": false,
+   "evidence": [
+    "https://arxiv.org/abs/2202.03713",
+    "https://arxiv.org/abs/2603.11129",
+    "https://arxiv.org/abs/2202.03713",
+    "https://arxiv.org/abs/2603.11129"
+   ],
+   "note": "Faithful to Doumas' Conjecture 2.5 (c_p, w_p as defined, a_p strictly decreasing for p >= 1; strictness is justified by Remark 2.6). Doumas' 2026 note arXiv:2603.11129 proves only positivity and says that monotonicity 'remains open'. The proof writes a_p as the variance of log(max of p Exp(1)) plus a constant and uses a dispersive-type comparison of quantile functions. Not routine. I did not search the order-statistics dispersive-ordering literature deeply. Second review: A faithful statement of Doumas's Conjecture 2.5, explicitly still open in his 2026 follow-up, proved by writing a_p - a_(p+1) as a difference of variances of log-maxima of exponentials and a quantile-derivative monotonicity argument. A genuine result."
+  },
+  "mo-449981": {
+   "date": "2026-11-28",
+   "pr": 31247,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/449981",
+    "https://mathoverflow.net/questions/449981",
+    "https://github.com/lefttosolve2/open-math-agents/pull/7622"
+   ],
+   "note": "Faithful: R(n,m,0) equals the number of partitions of m^(n+1)-1 into powers of m. Truncating the product at m^n is exact for m >= 2, and m = 1 is handled correctly. I checked m = 2..4 and n <= 4 numerically. The question has no answer (only a pointer to Pak's paper for m = 2). The proof is a short generating-function induction on m-ary partition counts. Routine. Second review: Faithful and true. Multiplying by 1/(1-x^K) turns the coefficient at cK-1 into a sum of earlier ones: a routine generating-function identity. An earlier public proof by another contributor existed before the merge."
+  },
+  "mo-286152": {
+   "date": "2026-11-28",
+   "pr": 31473,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/286152",
+    "https://mathoverflow.net/questions/286152"
+   ],
+   "note": "The MO question asks whether orthogonal projections commuting on a subspace V can be replaced by globally commuting projections agreeing on V; the only answer handles n=2 (Halmos) and the comments note the general case is unclear. The site gives a negative answer for n=5 with V a line in C^25, ruling out even commuting idempotents (stronger than needed): the sum of the P_i maps u to (5/2)u, impossible for commuting idempotents. Faithful and a genuine answer. Second review: A correct counterexample for n=5 to the general question, answered positively only for n=2 on MO. A clean genuine result."
+  },
+  "mo-306162": {
+   "date": "2026-11-28",
+   "pr": 31455,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/306162",
+    "https://mathoverflow.net/questions/306162"
+   ],
+   "note": "Two-level Penney game: the formal claim that Bob always has a disjoint pair winning with probability > 1/2 (for every k>2, fair coin via cylinder probabilities) is refuted at k=3 with Alice's pair THH, HHT, which usul's 2018 simulation comment suggested but did not prove. Ties are impossible since the two completing words differ. The proof is an exact potential-function bound over the 15 replies. Universal reading matches the one-level paradox framing; routine finite Markov-chain computation. Second review: A correct disproof that turns usul's 2018 simulation hint into an exact computation for k=4. Essentially a finite certified computation of the suggested example: routine, and the idea was already in the comments."
+  },
+  "mo-235344": {
+   "date": "2026-11-28",
+   "pr": 31375,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/235344",
+    "https://arxiv.org/abs/2309.00806",
+    "https://mathoverflow.net/questions/235344",
+    "https://github.com/lefttosolve2/open-math-agents/pull/3755"
+   ],
+   "note": "Disproof of the MO conjecture that an invertible irreducible real A with the same principal minors as A^{-1} is diagonally similar to A^{-1} or to its transpose: an explicit 6x6 rational matrix (two 3x3 blocks joined by rank-one off-diagonal blocks, so it has a cut and Loewy's rank condition fails). Definitions of irreducibility, principal minors and D^{-1}AD = A^{-1} are faithful. The question had no answer; the cut-transpose theory (Al Ahmadieh-Vinzant 2023) explains why such examples exist but does not state this one. Second review: A correct explicit 6x6 counterexample, independently verified. A finite certificate, routine to check though not trivial to find; nothing prior found."
+  },
+  "mo-442655": {
+   "date": "2026-11-28",
+   "pr": 31542,
+   "routine": false,
+   "evidence": [
+    "https://mathoverflow.net/questions/442655",
+    "https://mathoverflow.net/questions/263131",
+    "https://mathoverflow.net/questions/442655"
+   ],
+   "note": "The question asks for the exact distance (real operator norm) between unitary and antiunitary n x n matrices; the only answer gives the lower bound sqrt2. The statement (least r with ||Ux - V conj(x)|| <= r||x||, value sqrt2 for even n, 2 for odd n) answers it exactly; antiunitaries as V o conj is faithful. It is elementary: for odd n, det = -1 forces eigenvalue -1 (distance 2), and for even n, J = U0 o conj with J^2 = -I attains sqrt2. No source states the value. Second review: Faithful and correct: the distance is sqrt2 exactly in even dimension (quaternionic structure) and 2 in odd dimension. A short but genuine answer."
   }
  },
  "flagged": {
