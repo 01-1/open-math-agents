@@ -35,3 +35,4 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R4.H2 := by
   apply csSup_le'
   rintro n ⟨S, -, hfree, rfl⟩
   exact OMA.Helpers.e142r4_card_le_one_of_free2 S hfree
+-- Re-run after the statement or reduction merged upstream.
