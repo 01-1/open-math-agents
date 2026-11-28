@@ -25268,6 +25268,91 @@
     "Barker's (and Hardin's empirical) conjectures for A219299-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
    ],
    "note": "Barker's g.f. and recurrence (n>7) for column 2 of Hardin's A219299 are stated faithfully, with lexicographic row/column sorting and the 7-cell (self, horizontal, vertical, antidiagonal) minimum; my brute force with that reading reproduces a(1..7)=3,7,17,35,62,103,165, and the statement notes the diagonal variant would not. No proof in the entry, parent or the local lists, and no site twin. Routine transfer-matrix/automaton count. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^5 and recurrence n>7; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A219299: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a095720": {
+   "date": "2026-11-28",
+   "pr": 20248,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A095720",
+    "https://oeis.org/A094077",
+    "https://oeis.org/A095720",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a095720.lean, proofs/oeis-a095720.lean",
+    "Layman's 2004 asymptotic conjecture is stated faithfully as a limit over even indices. No prior proof found; the proof controls the interleaving of mex terms and the even-index jumps in blocks of four. Not routine."
+   ],
+   "note": "Layman's conjecture a(2k+2)/a(2k+1) -> 2 is stated faithfully: the prefix-list recursion matches the definition and offset 1. The proof tracks which numbers in each block {3t-2, 3t-1, 3t} have appeared, which bounds |a(2k+2) - 2a(2k+1)| by 1. That is elementary. The sister A094077 is a different sequence, and no prior proof was found. Second review: Fidelity: prefixList reproduces the definition (even n: previous+floor(3n/4); odd n: mex of positive integers used); ratio a(2k+2)/a(2k+1) -> 2 is Layman's 'for even n' claim. Numeric: ratio 2.000444 at n=3000 (matches entry), 2.0 at n=3e4 and 2e5. Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Web: no proof found. Triviality: none (needs control of the mex against the even terms)."
+  },
+  "oeis-a155919": {
+   "date": "2026-11-28",
+   "pr": 31164,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A155919",
+    "https://oeis.org/A171231",
+    "https://oeis.org/A155919",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a155919.lean, proofs/oeis-a155919.lean",
+    "Howroyd's formula for a(2^k) and a(p^k)=p^k are stated faithfully. Elementary (Hensel and the mod-8 three-square obstruction) but not previously recorded as proved. Routine."
+   ],
+   "note": "Howroyd's Nov 2025 conjecture is stated faithfully: 6a(2^k) = 10*2^(k-1)+3-(-1)^(k-1), and a(p^k)=p^k for odd p. I checked it numerically for k<=10 and several odd prime powers. It is an elementary residue count (Hensel plus the 4^a(8b+7) obstruction mod 2^k). No written proof was found, though it is folklore-level. Second review: Fidelity: a(n)=#image of x^2+y^2+z^2 on (Z/n)^3; both parts of Howroyd's Nov 2025 conjecture stated (2-power formula via A171231(k-1) cleared of division, odd p^k all residues). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Triviality: not vacuous, but both parts follow from Hensel lifting and the 4^a(8b+7) obstruction mod 2^k."
+  },
+  "oeis-a364675": {
+   "date": "2026-11-28",
+   "pr": 31068,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A364675",
+    "https://oeis.org/A154402",
+    "https://oeis.org/A364675",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a364675.lean, proofs/oeis-a364675.lean",
+    "Wiseman's conjecture that the strict version of A364675 is A154402 is stated faithfully for n>=1. No prior proof found. A combinatorial characterisation is needed; not routine."
+   ],
+   "note": "Wiseman's second conjecture (strict version = A154402) is stated faithfully. The predicate uses nonzero first differences of the decreasing parts as a submultiset of the parts, and A154402 is the divisor sum of the Fredholm-Rueppel indicator. The proof shows the qualifying strict partitions are exactly c*(2^(m-1),...,2,1), so they are counted by divisors of the form 2^m-1. Short and elementary; no prior proof found. Second review: Fidelity: Good = nonzero first differences (parts sorted decreasing) form a submultiset of the parts; strict version adds Nodup; A154402(n)=#divisors of n of form 2^k-1, for n>=1 (offset of A154402). Only the second of the entry's two conjectures is stated, as declared. Numeric: own enumeration agrees for n<=44. Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Triviality: none."
+  },
+  "oeis-a192758": {
+   "date": "2026-11-28",
+   "pr": 31160,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A192758",
+    "https://oeis.org/A192758",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a192758.lean, proofs/oeis-a192758.lean",
+    "Mathar's 2014 g.f. for Kimberling's reduction sequence is stated faithfully. Linear-recurrence identity: routine."
+   ],
+   "note": "Mathar's g.f. -x^2/((1+x)(x^2+1)(x^2+x-1)(x-1)^2) is stated exactly. p(n)=x p(n-1)+floor((n+4)/4) is reduced mod x^2-x-1 with offset 1, which reproduces the data. The side remarks (partial sums of A080239, a(n)-a(n-2)=A097083(n-1)) are not stated, as for the confirmed sisters A192752-A192756 and A192759. Routine; no prior proof found. Second review: Fidelity: p(n,x)=x p(n-1,x)+floor((n+4)/4), reduction = remainder mod x^2-x-1, coefficient of x, offset 1 handled by a(n)=b(n-1); only Mathar's g.f. stated (the partial-sums remarks follow). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Site sisters A080239, A097083, A192744 are different sequences. Triviality: none."
+  },
+  "oeis-a396981": {
+   "date": "2026-11-28",
+   "pr": 30959,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A396981",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a396981-kurkov-conjecture1-positive-column-factorial-sum.md",
+    "https://oeis.org/A396981",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a396981.lean, proofs/oeis-a396981.lean",
+    "Kurkov's Conjectures 2 and 3 are stated faithfully. The only related prior work (trureturing) concerns Conjecture 1 and says Conjectures 2-4 are out of scope. Not routine.",
+    "https://raw.githubusercontent.com/the-omega-institute/trureturing/HEAD/Library/RecurrenceAlgebraic/kurkov2026a396981c1.md"
+   ],
+   "note": "Kurkov's Conjectures 2 and 3 are stated faithfully. The array recursion, f = A002024, and the extensions to k=0 and k>n are both harmless (both sides are 0). Trureturing proved only Conjecture 1 (Nov 10), which is a different identity, and I found no proof of 2 or 3. The proof manipulates the defining recurrence and triangular-number blocks; elementary. Second review: Fidelity: recursion A(n+1,k)=A(n+1,k-f(k))+(n+f(k))A(n,k), A(0,k)=1, A(n+1,0)=0, f=A002024; conjectures 2 and 3 stated (conj 3 for all n,k, empty sum when k>n). Prior: trureturing has only Conjecture 1 (Problems/oeis-a396981-kurkov-conjecture1..., Library/.../kurkov2026a396981c1.md, which explicitly leaves Conjectures 2-4 outside); other local sources negative. Site sister A000254 is a different claim. Triviality: none."
+  },
+  "Arxiv.2607.27197.maxwell_conjecture.variants.three_charges": {
+   "date": "2026-11-28",
+   "pr": 4126,
+   "routine": false,
+   "evidence": [
+    "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2607.27197/MaxwellConjecture.lean",
+    "https://arxiv.org/abs/2607.27197",
+    "https://arxiv.org/pdf/2607.28785",
+    "origin/main pinned at 22bdd2418609599926304ab2859233fc664eddf2; formal-conjectures /mnt/oma/up at 9097e2f90e66d2f6244209cb1c07f7120d17ec53 = catalog meta.upstreamCommit",
+    "lake build OMAReductions.R_Arxiv_2607_27197_maxwell_conjecture_variants_three_charges_R1: Build completed successfully (8988 jobs), 17s; module identical to reductions/...three_charges.R1.lean",
+    "guard `example : _root_.R1.H1 -> _root_.R1.H2 -> type_of% @_root_.Arxiv.«2607.27197».maxwell_conjecture.variants.three_charges := _root_.R1.main` compiles; main depends on [propext, Classical.choice, Quot.sound]",
+    "proofs/...three_charges.R1.H1.lean (7662 lines) + `example : _root_.R1.H1 := _root_.OMA.solution`: rc=0, no errors, 52s wall; OMA.solution depends on [propext, Classical.choice, Quot.sound]",
+    "proofs/...three_charges.R1.H2.lean (1067 lines) + `example : _root_.R1.H2 := _root_.OMA.solution`: rc=0, 16s; axioms [propext, Classical.choice, Quot.sound]",
+    "no sorry/axiom/native_decide/implemented_by/macro/elab/instance overrides in either proof; one set_option maxHeartbeats",
+    "upstream statement: all q_j != 0 (any signs), a injective, potential = sum q_j/dist x a_j in EuclideanSpace R (Fin 3), equilibria = {x not a site, grad V x = 0} in all of R^3, hypothesis every equilibrium has nondegenerate Hessian (forall v!=0 exists w, D^2V x [v,w] != 0), conclusion encard <= 4 (counts all equilibria, encard = top if infinite); tagged research open",
+    "R1 reduction proves off-plane equilibria cannot exist for affinely independent sites (zero force => x is an affine combination of sites, since sum of weights is nonzero), so H1's planar set really covers all of R^3",
+    "literature: GNS 2007 (Proc LMS 95) bound 12 for three charges; Tsai 2015 Physica D equal magnitudes only; Gabrielov-Novikov-Novikov-Shapiro arXiv:2607.28785 (Jul 2026) improves to 6 for positive charges only; Arathoon-Ball-Kvalheim arXiv:2607.27197 disproves the general n=5 conjecture and lists n=3 as open; no resolution found through Nov 2026"
+   ],
+   "note": "Upstream formal-conjectures statement (faithful: distinct sites, nonzero charges, all equilibria nondegenerate => at most 4). Settled via site reduction R1 (#4126: planar H1 for affinely independent sites + collinear H2), with H1 proved in a 7.6k-line proof (index count plus at-most-one planar extremum via a caustic/chart injectivity argument) and H2 by @LiJiaHua1024. I found no prior proof: the best published bound for three charges is 6 (arXiv:2607.28785). Major result; a human expert check of the mathematics is advisable even though Lean checked it. Second review: Everything compiles against the pinned upstream with only the standard axioms, and the root-namespace guards match the catalogue statement exactly. The upstream statement is the real Gabrielov-Novikov-Shapiro form of Maxwell's conjecture for n=3: arbitrary nonzero charges of either sign, distinct sites, critical points anywhere in R^3, Morse hypothesis on all equilibria, bound (3-1)^2=4. Nothing is weakened: it is not restricted to positive charges, to equal magnitudes or to generic positions, and the count covers all equilibria, not just nondegenerate ones (under the hypothesis these are the same). R1 splits the problem into noncollinear sites, where the reduction itself proves that equilibria lie in the plane of the charges, and collinear sites. In the collinear case H2 shows that an off-axis equilibrium has a degenerate azimuthal Hessian direction, then bounds the on-axis 1D zeros by 4 using strict convexity on intervals. H1 combines a planar Poincare-Hopf winding count (3 sites at +1, outer winding >= 1, so #saddles <= #planar extrema + 2, giving total <= 2e+2) with a proof that there is at most one in-plane extremum. That second step uses the map from position to charge ratios (q_i proportional to l_i|x-a_i|^3), which is injective on the positive-Hessian sheet of each barycentric sign chamber: the caustic boundary is injective by a three-cusp count, the map is a local homeomorphism inside, and compactness plus connectedness finish the argument. The strategy is plausible and the kernel has checked it. The prior best results were 12 (GNS), and 6 for positive charges only (arXiv:2607.28785), so this would be a genuine resolution of an open problem. The main caveats: there is no human-readable writeup, and a result this significant should get an informal mathematical exposition and independent review before being announced."
   }
  },
  "flagged": {
