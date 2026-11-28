@@ -386,7 +386,7 @@ private def primeByGroupChunk : ℕ → ℕ
 private def primeByGroup (i : ℕ) : ℕ :=
   (primeByGroupChunk (i / 256) >>> (17 * (i % 256))) % 131072
 
-private def firstChunk : ℕ → ℕ
+private def groupStartChunk : ℕ → ℕ
   | 0 => 0x47e88fd003400c002c00a0024008001c0060014004000c0020004000
   | 1 => 0x869e0d48001fec7f79fb37df9f337b6ddd87345c416e599bb5fc54f4
   | 2 => 0x90823858baa2e98b9e2dd8b6e2d48b2a2b38a7a28e8a0625f88c21f2
@@ -419,8 +419,8 @@ private def firstChunk : ℕ → ℕ
   | 29 => 0xbf66fd8bf5efd5bf4efd1bf42fcf
   | _ => 0
 
-private def first (i : ℕ) : ℕ :=
-  (firstChunk (i / 16) >>> (14 * (i % 16))) % 16384
+private def groupStart (i : ℕ) : ℕ :=
+  (groupStartChunk (i / 16) >>> (14 * (i % 16))) % 16384
 
 private def countChunk : ℕ → ℕ
   | 0 => 0x17d23f51e0001000800400200100080040020010008004002001
@@ -466,7 +466,7 @@ private def checkNumber (q : ℕ) : Bool :=
   let g := tag q
   if g < 472 then
     decide (stride g ∣ q-1 ∧ (g < 13 → small g = q) ∧
-      offset q < count g ∧ primeByGroup (first g + offset q) = q)
+      offset q < count g ∧ primeByGroup (groupStart g + offset q) = q)
   else
     let d := g-500
     decide (1 < d ∧ d < q ∧ q % d = 0)
@@ -799,9 +799,15 @@ private theorem block_valid : ∀ j, j < 64 → numberBlock j = true
   | 63, _ => numberBlock63
   | j + 64, h => by omega
 
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 0 in
 private theorem number_valid (i : ℕ) (hi : i < 65535) : checkNumber (2*i+3) = true := by
-  have h := List.all_eq_true.mp (block_valid (i/1024) (by omega)) (i%1024)
-    (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
+  have block := block_valid (i/1024) (by omega)
+  change (List.range 1024).all (fun k =>
+    let t := 1024 * (i/1024) + k
+    if t < 65535 then checkNumber (2*t+3) else true) = true at block
+  rw [List.all_eq_true] at block
+  have h := block (i%1024) (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
   have he : 1024*(i/1024)+i%1024=i := by omega
   simpa only [he, if_pos hi] using h
 
@@ -820,7 +826,7 @@ private theorem dep_stride_dvd {g j : ℕ} (hg : g < 472) (hj : j < 13)
 
 private theorem prime_data {q : ℕ} (hq : q.Prime) (ho : Odd q) (hn : q ≤ 2^17) :
     tag q < 472 ∧ stride (tag q) ∣ q-1 ∧ (tag q < 13 → small (tag q) = q) ∧
-      offset q < count (tag q) ∧ primeByGroup (first (tag q) + offset q) = q := by
+      offset q < count (tag q) ∧ primeByGroup (groupStart (tag q) + offset q) = q := by
   obtain ⟨u, hu⟩ := ho
   have htwo := hq.two_le
   have hqform : 2*((q-3)/2)+3 = q := by omega
@@ -834,7 +840,7 @@ private theorem prime_data {q : ℕ} (hq : q.Prime) (ho : Odd q) (hn : q ≤ 2^1
       (Nat.dvd_of_mod_eq_zero h.2.2)).elim
 
 private def totalGroup (g : ℕ) : ℕ :=
-  ∑ i ∈ Finset.range (count g), wt (primeByGroup (first g + i))
+  ∑ i ∈ Finset.range (count g), wt (primeByGroup (groupStart g + i))
 
 private def groupBlock (j : ℕ) : Bool :=
   (List.range 8).all fun k =>
@@ -1149,7 +1155,7 @@ private theorem fiber_bound {S : Finset ℕ}
     (hs : ∀ q ∈ S, q.Prime ∧ Odd q ∧ q ≤ 2^17) {g : ℕ} (hg : g < 472) :
     ∑ q ∈ S.filter (fun q => tag q = g), wt q ≤ upper g := by
   let F := S.filter fun q => tag q = g
-  have data : ∀ q ∈ F, offset q < count g ∧ primeByGroup (first g + offset q) = q := by
+  have data : ∀ q ∈ F, offset q < count g ∧ primeByGroup (groupStart g + offset q) = q := by
     intro q hq
     obtain ⟨hqS, htag⟩ := Finset.mem_filter.mp hq
     obtain ⟨hp, ho, hn⟩ := hs q hqS
@@ -1158,19 +1164,19 @@ private theorem fiber_bound {S : Finset ℕ}
   have inj : Set.InjOn offset (F : Set ℕ) := by
     intro q hq r hr hqr
     calc
-      q = primeByGroup (first g + offset q) := (data q hq).2.symm
-      _ = primeByGroup (first g + offset r) := by rw [hqr]
+      q = primeByGroup (groupStart g + offset q) := (data q hq).2.symm
+      _ = primeByGroup (groupStart g + offset r) := by rw [hqr]
       _ = r := (data r hr).2
   have mem : F.image offset ⊆ Finset.range (count g) := by
     intro i hi
     obtain ⟨q,hq,rfl⟩ := Finset.mem_image.mp hi
     exact Finset.mem_range.mpr (data q hq).1
   rw [← group_eq hg]
-  change (∑ q ∈ F, wt q) ≤ ∑ i ∈ Finset.range (count g), wt (primeByGroup (first g + i))
+  change (∑ q ∈ F, wt q) ≤ ∑ i ∈ Finset.range (count g), wt (primeByGroup (groupStart g + i))
   calc
-    (∑ q ∈ F, wt q) = ∑ q ∈ F, wt (primeByGroup (first g + offset q)) :=
+    (∑ q ∈ F, wt q) = ∑ q ∈ F, wt (primeByGroup (groupStart g + offset q)) :=
       Finset.sum_congr rfl fun q hq => congrArg wt (data q hq).2.symm
-    _ = ∑ i ∈ F.image offset, wt (primeByGroup (first g + i)) := (Finset.sum_image inj).symm
+    _ = ∑ i ∈ F.image offset, wt (primeByGroup (groupStart g + i)) := (Finset.sum_image (f := fun i : ℕ => wt (primeByGroup (groupStart g + i))) inj).symm
     _ ≤ _ := Finset.sum_le_sum_of_subset mem
 
 private def value (A : Finset ℕ) : ℕ := ∑ g ∈ A, upper g
