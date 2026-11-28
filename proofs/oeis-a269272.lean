@@ -1,6 +1,9 @@
 import OMAStatements.S_oeis_a269272
 import Mathlib
 
+/-! Credit: the transfer-matrix approach (state graph V, rec_gen, pair-count bookkeeping) adapts the proof in
+pull request #33349 (oeis-a269091). -/
+
 namespace OMA.Helpers_a269272
 open OMA.S_oeis_a269272
 open PowerSeries
