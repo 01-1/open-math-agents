@@ -87,7 +87,12 @@ lemma mem_validSets_iff {k N : ℕ} {A : Finset ℕ} :
       A ⊆ Finset.Icc 1 N ∧ (A : Set ℕ).IsAPOfLengthFree k := by
   classical
   unfold validSets
-  grind [edgeFree_iff_free]
+  rw [Finset.mem_filter, Finset.mem_powerset]
+  constructor
+  · rintro ⟨hA, hfree⟩
+    exact ⟨hA, (edgeFree_iff_free hA).mp hfree⟩
+  · rintro ⟨hA, hfree⟩
+    exact ⟨hA, (edgeFree_iff_free hA).mpr hfree⟩
 
 lemma maxCard_mem_validSets (k N : ℕ) :
     ∃ A ∈ validSets k N, A.card = Set.IsAPOfLengthFree.maxCard k N := by
@@ -97,7 +102,12 @@ lemma maxCard_mem_validSets (k N : ℕ) :
   have hB : B = {Finset.card S | (S) (_ : S ⊆ Finset.Icc 1 N)
       (_ : (S : Set ℕ).IsAPOfLengthFree k)} := by
     ext n
-    grind
+    simp only [B, Set.mem_setOf_eq]
+    constructor
+    · rintro ⟨A, hA, hfree, hcard⟩
+      exact ⟨A, hA, hfree, hcard⟩
+    · rintro ⟨A, hfree, hA, hcard⟩
+      exact ⟨A, hfree, hA, hcard⟩
   have hne : B.Nonempty := by
     refine ⟨0, ?_⟩
     simp only [B, Set.mem_setOf_eq]
@@ -132,7 +142,12 @@ lemma validSets_card_le_maxCard (k N : ℕ) {A : Finset ℕ}
   have hB : B = {Finset.card S | (S) (_ : S ⊆ Finset.Icc 1 N)
       (_ : (S : Set ℕ).IsAPOfLengthFree k)} := by
     ext n
-    grind
+    simp only [B, Set.mem_setOf_eq]
+    constructor
+    · rintro ⟨S, hS, hfree, hcard⟩
+      exact ⟨S, hS, hfree, hcard⟩
+    · rintro ⟨S, hfree, hS, hcard⟩
+      exact ⟨S, hfree, hS, hcard⟩
   have hbdd : BddAbove B := by
     refine ⟨N, ?_⟩
     intro n hn
@@ -149,8 +164,15 @@ lemma validSets_card_le_maxCard (k N : ℕ) {A : Finset ℕ}
 lemma singleton_free {k : ℕ} (hk : 1 < k) :
     ({1} : Set ℕ).IsAPOfLengthFree k := by
   intro t ht hAP
-  rw [← hAP.card]
-  exact (Set.encard_mono ht).trans (by simp)
+  have hcardle : t.encard ≤ 1 := by
+    calc
+      t.encard ≤ ({1} : Set ℕ).encard := Set.encard_mono ht
+      _ = 1 := by simp
+  have hk' : (1 : ℕ∞) < k := by exact_mod_cast hk
+  have hcontra : (k : ℕ∞) ≤ 1 := by
+    rw [← hAP.card]
+    exact hcardle
+  exact False.elim ((not_le_of_gt hk') hcontra)
 
 lemma maxCard_pos_of_pos {k N : ℕ} (hN : 1 ≤ N) :
     1 ≤ Set.IsAPOfLengthFree.maxCard k N := by
