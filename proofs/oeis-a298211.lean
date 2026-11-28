@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a298211
 import Mathlib
 
+-- Original Lean proof by @avivorly.
+
 namespace OMA.A298211Proof
 
 open OMA.S_oeis_a298211
@@ -47,16 +49,8 @@ theorem a_19 : a 19 = 5 := by
   apply le_antisymm (a_le (by norm_num) dvd19)
   apply le_a ⟨5, by norm_num, dvd19⟩
   intro i hi h
-  by_contra hlt
-  rcases (show i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 by omega) with rfl | rfl | rfl | rfl
-  · rw [U_1] at h
-    norm_num at h
-  · rw [U_2] at h
-    norm_num at h
-  · rw [U_3] at h
-    norm_num at h
-  · rw [U_4] at h
-    norm_num at h
+  by_contra! hlt
+  interval_cases i <;> norm_num [U_1, U_2, U_3, U_4] at h
 
 /-- `a 209 ≤ 5`, since `209 ∣ U 5`. -/
 theorem a_209_le : a 209 ≤ 5 :=
@@ -68,21 +62,17 @@ theorem count_safe_11 :
     Nat.count (fun p : ℕ => p.Prime ∧ ((p - 1) / 2).Prime) 11 = 2 := by
   norm_num [Nat.count_succ]
 
-theorem safe_3 : safe 3 = 11 := by
-  have h11 : Nat.Prime 11 ∧ Nat.Prime ((11 - 1) / 2) := ⟨by norm_num, by norm_num⟩
-  have h := Nat.nth_count (p := fun p : ℕ => p.Prime ∧ ((p - 1) / 2).Prime) (n := 11) h11
-  rw [count_safe_11] at h
-  exact h
+private theorem nth_two {p : ℕ → Prop} [DecidablePred p] {n : ℕ}
+    (h : Nat.count p n = 2) (hn : p n) : Nat.nth p 2 = n :=
+  h ▸ Nat.nth_count hn
+
+theorem safe_3 : safe 3 = 11 := nth_two count_safe_11 (by norm_num)
 
 theorem count_sophie_5 :
     Nat.count (fun p : ℕ => p.Prime ∧ (2 * p + 1).Prime) 5 = 2 := by
   norm_num [Nat.count_succ]
 
-theorem sophie_3 : sophie 3 = 5 := by
-  have h5 : Nat.Prime 5 ∧ Nat.Prime (2 * 5 + 1) := ⟨by norm_num, by norm_num⟩
-  have h := Nat.nth_count (p := fun p : ℕ => p.Prime ∧ (2 * p + 1).Prime) (n := 5) h5
-  rw [count_sophie_5] at h
-  exact h
+theorem sophie_3 : sophie 3 = 5 := nth_two count_sophie_5 (by norm_num)
 
 end OMA.A298211Proof
 
