@@ -24687,6 +24687,587 @@
     "https://mathoverflow.net/questions/442655"
    ],
    "note": "The question asks for the exact distance (real operator norm) between unitary and antiunitary n x n matrices; the only answer gives the lower bound sqrt2. The statement (least r with ||Ux - V conj(x)|| <= r||x||, value sqrt2 for even n, 2 for odd n) answers it exactly; antiunitaries as V o conj is faithful. It is elementary: for odd n, det = -1 forces eigenvalue -1 (distance 2), and for even n, J = U0 o conj with J^2 = -I attains sqrt2. No source states the value. Second review: Faithful and correct: the distance is sqrt2 exactly in even dimension (quaternionic structure) and 2 in odd dimension. A short but genuine answer."
+  },
+  "oeis-a156276": {
+   "date": "2026-11-28",
+   "pr": 31514,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A156276",
+    "https://oeis.org/A156276",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a156276.lean, proofs/oeis-a156276.lean",
+    "Dale's signature-(0,100) conjecture holds from a(4) on; the statement takes that range, the only one consistent with the data. Denominator pattern of 10^n E_n(1/10) is elementary; no prior proof found. Routine."
+   ],
+   "note": "Dale's 'linear recurrence with signature (0,100)' for the denominators of E_n(1/10) is stated from n = 4 on: a(3) = 250 is not 100*a(1) = 500, and it holds from a(4) on. A signature claim normally allows initial exceptions, so this is the faithful reading. The proof shows 10^n E_n(1/10) is an integer, 1 mod 5, with a fixed residue mod 8. Routine. Second review: Fidelity: entry has only Dale's comment 'linear recurrence with signature (0,100)'; data 1,5,100,250 shows a(3)=250!=100*a(1), so n>=4 is the only true reading; eulerAt recursion is the standard E_n definition. Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Sister Euler(n,1/8),(1/16) site entries are different (Gladkovskii continued fractions). Numeric: exact Fractions, a(n+2)=100a(n) for 2<=n<78. Triviality: none."
+  },
+  "oeis-a278528": {
+   "date": "2026-11-28",
+   "pr": 31575,
+   "routine": false,
+   "evidence": [
+    "https://oeis.org/A278528",
+    "https://oeis.org/A000960",
+    "https://oeis.org/A278528",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a278528.lean, proofs/oeis-a278528.lean",
+    "Kurkov's algorithm for the Flavius-sieve removal round is faithfully encoded, including termination. No prior proof found; the proof relates the loop variables to positions in the sieve."
+   ],
+   "note": "Kurkov's 2025 loop formula for the Flavius-sieve removal round is formalised faithfully: the sieve runs on [1..n] (enough, since removal of n depends only on terms <= n), the loop includes its termination, C is taken at the last pass, and a(n) = [C > 0]C. No proof was found in the entry, A000960/A278507/A278529, trureturing, Palomar or the proof collections. Combinatorial invariant proof, modest. Second review: Fidelity: Kurkov's loop (m:=m+1, C:=A-B, A:=|A-m-(A mod m)|, B likewise, until A=B) matches alg/M exactly incl. 'loop stops' and C taken at the last pass; [C>0]*C = max(C,0); Flavius sieve round m deletes every (m+1)-st term, run on [1..n] (correct since survival depends only on smaller terms). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Web: no proof of Kurkov's May 2025 formula found. Triviality: none."
+  },
+  "oeis-a193679": {
+   "date": "2026-11-28",
+   "pr": 31216,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A193679",
+    "https://oeis.org/A004124",
+    "https://oeis.org/A193679",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a193679.lean, proofs/oeis-a193679.lean",
+    "Irwin's Dirichlet g.f. conjecture reduces to the pointwise identity Sum_{d|n} Lambda(d)phi(n/d) = Sum_{p|n} log p * phi(n)/(p-1), a short standard computation. Faithful and not previously written down as proved in the entry; routine."
+   ],
+   "note": "Irwin's conjecture is stated in its product form: prod_{p|n} p^(phi(n)/(p-1)) = prod_{d|n} expMangoldt(d)^phi(n/d). It uses the entry's own closed form as the definition and is equivalent to the stated Dirichlet g.f. It is a short exercise: for each prime p, sum_{k=1..v} phi(n/p^k) = phi(m) p^(v-1) = phi(n)/(p-1). No prior proof was found (Lean libraries, the BG and Fried collections, Palomar, isitsolved). Second review: Fidelity: definition uses the entry's own product formula a(n)=prod p^(phi(n)/(p-1)) (equivalent to n^phi/|disc| by Ribenboim); D.g.f. conjecture is equivalent to the pointwise convolution a(n)=prod_{d|n} expLambda(d)^phi(n/d), which is what is stated. Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Sister A014963 on site is a different claim. Triviality: identity follows in two lines (sum_{k<=e} phi(p^(e-k)m)=p^(e-1)phi(m)); Kotesovec's product formula in the entry is essentially the same identity."
+  },
+  "oeis-a224673": {
+   "date": "2026-11-28",
+   "pr": 31207,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A224673",
+    "https://oeis.org/A224676",
+    "https://oeis.org/A224673",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a224673.lean, proofs/oeis-a224673.lean",
+    "Barker's g.f. and Binet form for column 5 of A224676; definition reproduces the data. Finite transfer-matrix identity; routine."
+   ],
+   "note": "Barker's g.f. and closed form (n>1) for (n+1) x 6 matrices over 0..2 whose 2x2 blocks are idempotent over Z are transcribed exactly. The proved g.f. reproduces the data. Sister columns A224669-A224671 of the same table A224676 were confirmed earlier. Neither the parent table (live OEIS) nor the isitsolved Hardin/Barker papers, trureturing, thatnealpatel or Palomar have a proof. Transfer-matrix routine. GitHub code search was rate-limited (429), so that source was not checked. Second review: Fidelity: idempotent 2x2 integer blocks [[a,b],[c,d]] on (n+1)x6 0..2 arrays; both Barker claims (g.f. and closed form for n>1) stated. Numeric: own transfer-matrix count gives 115,191,257,381,542,793 = data. Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A224676 has no proof. Triviality: none."
+  },
+  "oeis-a210054": {
+   "date": "2026-11-28",
+   "pr": 31192,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A210054",
+    "https://oeis.org/A210061",
+    "https://oeis.org/A210054",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a210054.lean, proofs/oeis-a210054.lean",
+    "Barker's g.f. and closed form for column 1 of A210061; definition matches the data. Transfer-matrix identity; routine."
+   ],
+   "note": "Barker's g.f. and closed form for (n+1) x 2 arrays over 0..3 (blocks with 1, 2 or 4 distinct values, values introduced in row-major order) are stated faithfully. The proved g.f. matches the data. The parent table A210061 (live) has no proof, and none was found in the isitsolved Hardin papers, the Lean libraries or Palomar. Routine transfer matrix. GitHub code search returned 429. Second review: Fidelity: RowMajorNew = restricted-growth in row-major order, blocks with 1,2 or 4 distinct values; both Barker claims stated (g.f. offset 1, closed form n>=1). Numeric: own DFS count 9,51,323,2187,15435,111659 = data. Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A210061 no proof. Triviality: none."
+  },
+  "oeis-a253503": {
+   "date": "2026-11-28",
+   "pr": 31169,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A253503",
+    "https://oeis.org/A253510",
+    "https://oeis.org/A253503",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a253503.lean, proofs/oeis-a253503.lean",
+    "Barker's (and Hardin's empirical) conjectures for A253510-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. 4x(33-34x+11x^2)/(1-x)^3 and the recurrence (n>3) for (n+2) x 3 binary arrays (2x2 and 3x3 diagonal-max minus antidiagonal-min nondecreasing) are faithful. The proved g.f. reproduces the data (20n^2+68n+44). The parent A253510 has no proof, and no prior proof was found. Routine. GitHub code search returned 429. Second review: Fidelity: statement main read against the entry's %F lines: g.f. 4x(33-34x+11x^2)/(1-x)^3 and recurrence n>3; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A253510: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211852": {
+   "date": "2026-11-28",
+   "pr": 31146,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211852",
+    "https://oeis.org/A211849",
+    "https://oeis.org/A211852",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211852.lean, proofs/oeis-a211852.lean",
+    "Barker's (and Hardin's empirical) conjectures for A211849 (row 6)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and order-6 recurrence for row 6 of Hardin's A211849 are faithful: restricted-growth arrays of length 2n+7, no three adjacent entries all distinct, containing n+1. The proved g.f. matches the data. The proof is a prefix recursion by number of values and last-pair status, with polynomial excess classes. The parent table has no proof and none was found elsewhere (isitsolved, Lean libraries, Palomar; GitHub search returned 429). Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^6 and recurrence n>6; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A211849 (row 6): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211490": {
+   "date": "2026-11-28",
+   "pr": 31137,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211490",
+    "https://oeis.org/A211490",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211490.lean, proofs/oeis-a211490.lean",
+    "Barker's (and Hardin's empirical) conjectures for none (symmetric -4..4 matrices)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. x(13-9x-11x^2)/((1-x)(1-x-x^2)) and closed form are stated faithfully for (n+1)x(n+1) symmetric matrices over -4..4 whose 2x2 blocks sum to 0 with at most 2 distinct values. The proved g.f. matches the data. The entry's own comment gives the structure x(i,j)=(x(i,i)+x(j,j))/2*(-1)^(i-j), but no proof of the count. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. x(13-9x-11x^2)/((1-x)(1-x-x^2)) and Binet form n>=1; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent none (symmetric -4..4 matrices): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211850": {
+   "date": "2026-11-28",
+   "pr": 31129,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211850",
+    "https://oeis.org/A211849",
+    "https://oeis.org/A211850",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211850.lean, proofs/oeis-a211850.lean",
+    "Barker's (and Hardin's empirical) conjectures for A211849 (row 4)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and order-4 recurrence for row 4 of A211849 (length 2n+5) are faithful, and the definition reproduces the table. The proof is the same prefix-recursion and polynomial-excess argument as for A211852/A211853. No prior proof found in the parent table, isitsolved, the Lean libraries or Palomar; GitHub search returned 429. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^4 and recurrence n>4; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A211849 (row 4): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211322": {
+   "date": "2026-11-28",
+   "pr": 31107,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211322",
+    "https://oeis.org/A211322",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211322.lean, proofs/oeis-a211322.lean",
+    "Barker's (and Hardin's empirical) conjectures for none (symmetric -3..3 matrices)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. x(11-7x-9x^2)/((1-x)(1-x-x^2)) and closed form (n>=1) for symmetric -3..3 matrices with 2x2 blocks of zero sum and at most 2 values are stated faithfully, and the proved g.f. matches the data. Same method as A211490; no prior proof found. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. x(11-7x-9x^2)/((1-x)(1-x-x^2)) and Binet form n>=1; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent none (symmetric -3..3 matrices): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a206261": {
+   "date": "2026-11-28",
+   "pr": 31086,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A206261",
+    "https://oeis.org/A206267",
+    "https://oeis.org/A206261",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a206261.lean, proofs/oeis-a206261.lean",
+    "Barker's (and Hardin's empirical) conjectures for A206267-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and the even/odd cubic closed forms (n>1) for (n+1) x 3 binary arrays (rightward+downward edge increases equal in all neighbouring 2x2 blocks) are faithful, and the proved g.f. matches the data. The parent A206267 has no proof (live), and none was found in the isitsolved Hardin papers, the Lean libraries or Palomar; GitHub search returned 429. Routine transfer matrix. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /((1-x)^4(1+x)) and even/odd cubic closed forms n>1; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A206267: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211853": {
+   "date": "2026-11-28",
+   "pr": 31079,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211853",
+    "https://oeis.org/A211849",
+    "https://oeis.org/A211853",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211853.lean, proofs/oeis-a211853.lean",
+    "Barker's (and Hardin's empirical) conjectures for A211849 (row 7)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and order-7 recurrence for row 7 of A211849 (length 2n+8) are faithful, and the proved g.f. matches all 25 listed terms. Same prefix-recursion method as A211850/A211852. No prior proof found (parent table, isitsolved, Lean libraries, Palomar; GitHub search returned 429). Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^7 and recurrence n>7; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A211849 (row 7): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a253227": {
+   "date": "2026-11-28",
+   "pr": 31051,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A253227",
+    "https://oeis.org/A253231",
+    "https://oeis.org/A253227",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a253227.lean, proofs/oeis-a253227.lean",
+    "Barker's (and Hardin's empirical) conjectures for A253231-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and closed form 188+1755*2^(n-5)+60n+12n^2 (n>4) for column 4 of A253231 are faithful (diagonal-minus-antidiagonal minima nondecreasing horizontally, maxima vertically), and the proved g.f. matches the data. The sister column 6 (A253229) was confirmed earlier, and A253231 has no proof (live). No prior proof found; GitHub search returned 429. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /((1-x)^3(1-2x)) and closed form n>4; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A253231: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a224668": {
+   "date": "2026-11-28",
+   "pr": 31050,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A224668",
+    "https://oeis.org/A224665",
+    "https://oeis.org/A224668",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a224668.lean, proofs/oeis-a224668.lean",
+    "Barker's (and Hardin's empirical) conjectures for A224665 (row 6)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. 2x(214-371x+163x^2)/(1-x)^3 and the recurrence (n>3) for 6x6 0..n matrices with idempotent 2x2 blocks are faithful (Hardin's 6n^2+96n+326). The sister rows A224666 and A224667 were confirmed earlier, and the parent A224665 has no proof. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. 2x(214-371x+163x^2)/(1-x)^3 and recurrence n>3; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A224665 (row 6): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a253226": {
+   "date": "2026-11-28",
+   "pr": 31046,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A253226",
+    "https://oeis.org/A253231",
+    "https://oeis.org/A253226",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a253226.lean, proofs/oeis-a253226.lean",
+    "Barker's (and Hardin's empirical) conjectures for A253231-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and closed form 46+1443*2^(n-5)+13n/2+15n^2/2 (n>4) for column 3 of A253231 are faithful (rational arithmetic is cast correctly), and the proved g.f. matches the data. The same table's column 6 was confirmed earlier. No prior proof found; GitHub search returned 429. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /((1-x)^3(1-2x)) and closed form n>4; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A253231: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a263869": {
+   "date": "2026-11-28",
+   "pr": 31037,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A263869",
+    "https://oeis.org/A263873",
+    "https://oeis.org/A263869",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a263869.lean, proofs/oeis-a263869.lean",
+    "Barker's (and Hardin's empirical) conjectures for A263873-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's order-14 g.f. and quasi-polynomial closed form (n>=1) for (n+1) x 5 binary arrays (rows and columns divisible by 3 as binary numbers, rows and columns lexicographically nondecreasing) are transcribed exactly. The proved g.f. matches the data. The parent A263873 has no proof and none was found elsewhere. Routine (finite automaton count). Second review: Fidelity: statement main read against the entry's %F lines: order-14 g.f. and quasi-polynomial closed form n>=1; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A263873: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a219589": {
+   "date": "2026-11-28",
+   "pr": 30568,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A219589",
+    "https://oeis.org/A219595",
+    "https://oeis.org/A219589",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a219589.lean, proofs/oeis-a219589.lean",
+    "Barker's (and Hardin's empirical) conjectures for A219595-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Hardin's polynomial (n>1), Barker's g.f. and recurrence for column 2 of A219595. The sorting (rows lex nondecreasing, columns lex nonincreasing) and min-over-von-Neumann-neighbours map are formalized faithfully; statement reports the b-file and columns 1 and 3 of the parent reproduce. Parent table has no proof note; not in the isitsolved crawl. Routine counting. Second review: Fidelity: statement main read against the entry's %F lines: Hardin polynomial n>1, Barker g.f. and recurrence n>6; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A219595: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a199900": {
+   "date": "2026-11-28",
+   "pr": 30944,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A199900",
+    "https://oeis.org/A199898",
+    "https://oeis.org/A199900",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a199900.lean, proofs/oeis-a199900.lean",
+    "Barker's (and Hardin's empirical) conjectures for A199898 (row 5)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and order-5 recurrence (n>5) for zero-sum arrays in -n..n^5 with no adjacent pair both positive or both negative. The statement is faithful. A DP count matches the g.f. for n<=15. The parent A199898 lists only empirical row formulas, consistent with the site's earlier confirmed sister A199899. Routine lattice-point count; no prior proof found (isitsolved pages and GitHub search checked, the latter partly rate-limited). Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^5 and recurrence n>5; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A199898 (row 5): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a199901": {
+   "date": "2026-11-28",
+   "pr": 31007,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A199901",
+    "https://oeis.org/A199898",
+    "https://oeis.org/A199901",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a199901.lean, proofs/oeis-a199901.lean",
+    "Barker's (and Hardin's empirical) conjectures for A199898 (row 6)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Same family as A199900, length 6: Barker's g.f. x(75+83x-38x^2+10x^3+3x^4-x^5)/(1-x)^6 and the order-6 recurrence (n>6). Faithful; a DP count matches for n<=15. The parent table has only empirical formulas. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^6 and recurrence n>6; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A199898 (row 6): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a199902": {
+   "date": "2026-11-28",
+   "pr": 31016,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A199902",
+    "https://oeis.org/A199898",
+    "https://oeis.org/A199902",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a199902.lean, proofs/oeis-a199902.lean",
+    "Barker's (and Hardin's empirical) conjectures for A199898 (row 7)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Same family, length 7: Barker's g.f. and order-7 recurrence (n>7). Faithful; a DP count matches for n<=15. The parent table has only empirical formulas. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^7 and recurrence n>7; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A199898 (row 7): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a199532": {
+   "date": "2026-11-28",
+   "pr": 30888,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A199532",
+    "https://oeis.org/A199530",
+    "https://oeis.org/A199532",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a199532.lean, proofs/oeis-a199532.lean",
+    "Barker's (and Hardin's empirical) conjectures for A199530 (row 5)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. 2x(16+80x+22x^2-3x^3)/(1-x)^5 and recurrence (n>5) for zero-sum arrays in -n..n^5 with no two consecutive zeros. Faithful; a DP count matches for n<=15. The parent A199530 has only empirical row polynomials, as for the confirmed sister A199531. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. 2x(16+80x+22x^2-3x^3)/(1-x)^5 and recurrence n>5; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A199530 (row 5): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a199533": {
+   "date": "2026-11-28",
+   "pr": 30893,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A199533",
+    "https://oeis.org/A199530",
+    "https://oeis.org/A199533",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a199533.lean, proofs/oeis-a199533.lean",
+    "Barker's (and Hardin's empirical) conjectures for A199530 (row 6)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Length-6 member of the A199530 family: Barker's g.f. and order-6 recurrence (n>6). Faithful; a DP count matches for n<=15. Routine; no prior proof found. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^6 and recurrence n>6; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A199530 (row 6): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a199534": {
+   "date": "2026-11-28",
+   "pr": 30909,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A199534",
+    "https://oeis.org/A199530",
+    "https://oeis.org/A199534",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a199534.lean, proofs/oeis-a199534.lean",
+    "Barker's (and Hardin's empirical) conjectures for A199530 (row 7)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Length-7 member of the A199530 family: Barker's g.f. and order-7 recurrence (n>7). Faithful; a DP count matches for n<=15. Routine; no prior proof found. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^7 and recurrence n>7; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A199530 (row 7): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211479": {
+   "date": "2026-11-28",
+   "pr": 30919,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211479",
+    "https://oeis.org/A211479",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211479.lean, proofs/oeis-a211479.lean",
+    "Barker's (and Hardin's empirical) conjectures for none-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and closed form for Hardin's -1..1 arrays whose window pairs give 2-4 distinct values. The encoding matches; my brute force reproduces the data for n<=9. The proof reduces the condition to two forbidden-window languages and uses inclusion-exclusion plus 3-state transfer recurrences. Routine; no prior proof found (thatnealpatel's A211480 is a different sequence; isitsolved and GitHub search checked, the latter rate-limited). Second review: Fidelity: statement main read against the entry's %F lines: g.f. 2x(4-5x-3x^2)/((1-2x)(1-2x-x^2)) and closed form n>=1; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent none: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a250461": {
+   "date": "2026-11-28",
+   "pr": 30380,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A250461",
+    "https://oeis.org/A250468",
+    "https://oeis.org/A250461",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a250461.lean, proofs/oeis-a250461.lean",
+    "Barker's (and Hardin's empirical) conjectures for A250468-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Faithful encoding of the (n+1)X2 binary arrays with the two min-monotonicity conditions (one 2x2 block per row pair). Hardin's empirical recurrence, Barker's g.f. and the closed form are proved by a 4-state row transfer matrix. The parent table A250468 has no proof note, and there are no library or crawl hits; this is a routine transfer-matrix argument. Second review: Fidelity: statement main read against the entry's %F lines: Hardin recurrence n>=4, Barker g.f. and closed form n>=1; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A250468: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211839": {
+   "date": "2026-11-28",
+   "pr": 30310,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211839",
+    "https://oeis.org/A211836",
+    "https://oeis.org/A211839",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211839.lean, proofs/oeis-a211839.lean",
+    "Barker's (and Hardin's empirical) conjectures for A211836 (row 5)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Faithful: restricted-growth arrays of length n+6 with no three equal adjacent entries containing n+1 (row 5 of Hardin's A211836; data reproduced). Barker's degree-8 g.f. and recurrence are proved by a prefix-state count that gives a polynomial in n. The parent table has no proof note and there are no crawl or library hits. This is a routine transfer/polynomial count. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^9 and recurrence n>9; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A211836 (row 5): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a208827": {
+   "date": "2026-11-28",
+   "pr": 30296,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A208827",
+    "https://oeis.org/A208825",
+    "https://oeis.org/A208827",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a208827.lean, proofs/oeis-a208827.lean",
+    "Barker's (and Hardin's empirical) conjectures for A208825 (row 6)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Faithful: dihedral classes of sum-zero labelings Fin 6 -> [-n,n] (data 18, 167, 828, 2821 reproduced), with Barker's g.f. (offset 1) and the order-6 recurrence for n>6. The proof is a Burnside-style count by coefficient extraction, giving a degree-5 polynomial. Row 6 of Hardin's A208825; no proof note there and no library hits. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^6 and recurrence n>=7; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A208825 (row 6): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a267469": {
+   "date": "2026-11-28",
+   "pr": 27835,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A267469",
+    "https://oeis.org/A267471",
+    "https://oeis.org/A267469",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a267469.lean, proofs/oeis-a267469.lean",
+    "Barker's (and Hardin's empirical) conjectures for A267471-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Faithful: length-n 0..6 arrays with no later element above the first repeated value (data reproduced); Barker's g.f. and closed form, offset 1. The proof uses the first-entry recursion a(m+2) = 6a(m+1) + sum_{v<=7} v^m, the same routine method as the sibling columns A267465-A267468 and A267470 of Hardin's A267471, already confirmed on this site. The parent table has no proof note. Second review: Fidelity: statement main read against the entry's %F lines: g.f. of degree 8 and closed form n>=1; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A267471: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211911": {
+   "date": "2026-11-28",
+   "pr": 30266,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211911",
+    "https://oeis.org/A211916",
+    "https://oeis.org/A211911",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211911.lean, proofs/oeis-a211911.lean",
+    "Barker's (and Hardin's empirical) conjectures for A211916-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Faithful: colorings of the triangular array with values introduced in row-major order, no equal king-move neighbours, containing n(n+1)/2-2 (data 0, 1, 6, 25, 70, ... reproduced). Containing that value means all colors are distinct or exactly one non-adjacent pair is merged, so the count is a quartic polynomial, giving Barker's g.f. and recurrence. Column 1 of Hardin's A211916; no proof note there. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. x^2(...)/(1-x)^5 and recurrence n>6; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A211916: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a263794": {
+   "date": "2026-11-28",
+   "pr": 30838,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A263794",
+    "https://oeis.org/A263799",
+    "https://oeis.org/A263794",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a263794.lean, proofs/oeis-a263794.lean",
+    "Barker's (and Hardin's empirical) conjectures for A263799-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's even/odd cubic closed forms and g.f. for column 3 of Hardin's A263799. The array/divisibility/lex-order encoding reproduces the entry data (proved controls a(1..52)) and 27 table cells. The proof is a finite-state transfer argument, so it is routine. No prior proof turned up in the entry, the parent table (read in full; empirical recurrences only), the isitsolved Hardin/Barker papers (local crawl plus 32 newer pages), trureturing, Palomar, Blanco Gomez or Munoz. GitHub code search was rate-limited (HTTP 429), so that is a gap. Second review: Fidelity: statement main read against the entry's %F lines: even/odd cubic closed forms and g.f.; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A263799: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a253225": {
+   "date": "2026-11-28",
+   "pr": 30802,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A253225",
+    "https://oeis.org/A253231",
+    "https://oeis.org/A253225",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a253225.lean, proofs/oeis-a253225.lean",
+    "Barker's (and Hardin's empirical) conjectures for A253231-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and closed form (n>4) for column 2 of Hardin's A253231. The 2x2-subblock min/max encoding reproduces the entry data a(1..26) (proved controls) and the table. Transfer-matrix proof, routine. The parent table (read in full) has only empirical recurrences, and there is no hit in the isitsolved crawl, trureturing, Palomar, Blanco Gomez or Munoz (GitHub code search: HTTP 429 gap). Second review: Fidelity: statement main read against the entry's %F lines: g.f. /((1-x)(1-2x)^2) and closed form n>4; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A253231: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a263907": {
+   "date": "2026-11-28",
+   "pr": 30670,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A263907",
+    "https://oeis.org/A263913",
+    "https://oeis.org/A263907",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a263907.lean, proofs/oeis-a263907.lean",
+    "Barker's (and Hardin's empirical) conjectures for A263913-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. 16x/((1-x)(1-7x)(1-25x)) and closed form for (2n+2)x4 binary arrays with all rows and columns =1 mod 3 (column 2 of Hardin's A263913, nonzero terms; the 2n+2 row parity matches). The proof is a transfer count over column residues mod 3, routine. The parent table (read in full) has only empirical recurrences, and there is no hit in the isitsolved crawl, trureturing, Palomar, Blanco Gomez or Munoz (GitHub code search: HTTP 429 gap). Second review: Fidelity: statement main read against the entry's %F lines: g.f. 16x/((1-x)(1-7x)(1-25x)) and closed form; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A263913: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a278319": {
+   "date": "2026-11-28",
+   "pr": 30676,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A278319",
+    "https://oeis.org/A278325",
+    "https://oeis.org/A278319",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a278319.lean, proofs/oeis-a278319.lean",
+    "Barker's (and Hardin's empirical) conjectures for A278325-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and order-12 recurrence for n x 2 binary arrays with rows and columns lexicographically nondecreasing except for exactly two 'mistakes' (column 2 of Hardin's A278325). The List-lex encoding reproduces a(1..13) (proved controls). The proof is a routine finite-state count. The parent table (read in full) has only Hardin's empirical polynomials, and there is no hit in the isitsolved crawl, trureturing, Palomar, Blanco Gomez or Munoz (GitHub code search: HTTP 429 gap). Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^12 and recurrence n>12; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A278325: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a278357": {
+   "date": "2026-11-28",
+   "pr": 30665,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A278357",
+    "https://oeis.org/A278363",
+    "https://oeis.org/A278357",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a278357.lean, proofs/oeis-a278357.lean",
+    "Barker's (and Hardin's empirical) conjectures for A278363-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and order-8 recurrence for n x 2 binary arrays, lexicographic order with exactly one mistake (column 2 of Hardin's A278363). The encoding reproduces a(1..14) (proved controls). Routine transfer/enumeration argument. The parent table (read in full) has only empirical polynomials, and there is no prior proof in the isitsolved crawl, trureturing, Palomar, Blanco Gomez or Munoz (GitHub code search: HTTP 429 gap). Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^8 and recurrence n>8; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A278363: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a245954": {
+   "date": "2026-11-28",
+   "pr": 30490,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A245954",
+    "https://oeis.org/A245950",
+    "https://oeis.org/A245954",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a245954.lean, proofs/oeis-a245954.lean",
+    "Barker's (and Hardin's empirical) conjectures for A245950 (row 4)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and the two parity-split quintics for row 4 of Hardin's A245950 (length-7 arrays over 0..n, some pair in every 4 consecutive terms sums to n) are stated faithfully as one conjunction with offset 1. My window DP reproduces the data and both quintics for n<=8. No proof in the entry, parent table, sister rows (rows 1-2 were solved separately on this site), Blanco Gomez, trureturing/thatnealpatel lists or the isitsolved crawl. Routine transfer-matrix result. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /((1-x)^6(1+x)^4) and even/odd quintics; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A245950 (row 4): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a250791": {
+   "date": "2026-11-28",
+   "pr": 30494,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A250791",
+    "https://oeis.org/A250797",
+    "https://oeis.org/A250791",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a250791.lean, proofs/oeis-a250791.lean",
+    "Barker's (and Hardin's empirical) conjectures for A250797-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Hardin's order-4 recurrence (n>=5, using the a(0)=0 convention only where harmless), Barker's g.f. and the sqrt(3) closed form for column 2 of A250797 are stated faithfully, with the 2x2-block conditions as in the name. My transfer-matrix count reproduces the data and the closed form for n<=11. No proof in the entry, parent table, the local proof lists or the isitsolved crawl; no site twin. Routine transfer matrix. Second review: Fidelity: statement main read against the entry's %F lines: Hardin recurrence n>=5, Barker g.f. and closed form n>=1; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A250797: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a212039": {
+   "date": "2026-11-28",
+   "pr": 30485,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A212039",
+    "https://oeis.org/A212044",
+    "https://oeis.org/A212039",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a212039.lean, proofs/oeis-a212039.lean",
+    "Barker's (and Hardin's empirical) conjectures for A212044-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and recurrence (n>6) for column 1 of Hardin's A212044 (city-block distance <=2 colouring of the lower triangle, containing n(n+1)/2-2) are stated faithfully: the Lean count is over genuine row-major restricted-growth colourings, with the integer value -1 at n=1. Containing T-2 forces >=T-1 colours, so a(n) = 1 + (pairs at distance >2); my count with the Lean neighbour relation reproduces the data for n<=11. No proof in the entry, parent or the local proof lists. Same template as the sister solves A211911/A211899/A211958/A212031 but a different relation, so a separate count. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. x^2(...)/(1-x)^5 and recurrence n>6; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A212044: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a212031": {
+   "date": "2026-11-28",
+   "pr": 30458,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A212031",
+    "https://oeis.org/A212036",
+    "https://oeis.org/A212031",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a212031.lean, proofs/oeis-a212031.lean",
+    "Barker's (and Hardin's empirical) conjectures for A212036-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and recurrence (n>6) for column 1 of A212036 (no two equal at city-block distance exactly 2, containing n(n+1)/2-2) are stated faithfully over genuine row-major colourings. Containing T-2 forces at most one repeated pair, so a(n) = 1 + (pairs not at distance 2); my count with the Lean relation reproduces the data for n<=11. No prior proof found (entry, parent, Blanco Gomez, trureturing/thatnealpatel lists, isitsolved crawl). Routine pair count. Second review: Fidelity: statement main read against the entry's %F lines: g.f. x^2(...)/(1-x)^5 and recurrence n>6; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A212036: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211958": {
+   "date": "2026-11-28",
+   "pr": 30452,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211958",
+    "https://oeis.org/A211963",
+    "https://oeis.org/A211958",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211958.lean, proofs/oeis-a211958.lean",
+    "Barker's (and Hardin's empirical) conjectures for A211963-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and recurrence (n>6) for column 1 of A211963 (no element equal to a diagonal/antidiagonal neighbour, containing n(n+1)/2-2) are faithful over genuine row-major colourings. The count reduces to 1 + (pairs that are not diagonal neighbours); my count with the Lean relation reproduces the data for n<=11. No prior proof found. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. x^2(...)/(1-x)^5 and recurrence n>6; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A211963: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211899": {
+   "date": "2026-11-28",
+   "pr": 30446,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211899",
+    "https://oeis.org/A211904",
+    "https://oeis.org/A211899",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211899.lean, proofs/oeis-a211899.lean",
+    "Barker's (and Hardin's empirical) conjectures for A211904-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and recurrence (n>6) for column 1 of A211904 (triangular array, rows centred, six-neighbour adjacency; containing n(n+1)/2-2) are faithful; the Lean neighbour relation (same row +-1, j and j+1 in the next row) is the standard triangular-grid adjacency and my count 1 + (non-adjacent pairs) reproduces the data for n<=11. No prior proof found; a different relation from the earlier site solve A211911. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. x^2(...)/(1-x)^5 and recurrence n>6; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A211904: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211837": {
+   "date": "2026-11-28",
+   "pr": 30411,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211837",
+    "https://oeis.org/A211836",
+    "https://oeis.org/A211837",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211837.lean, proofs/oeis-a211837.lean",
+    "Barker's (and Hardin's empirical) conjectures for A211836 (row 3)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and recurrence (n>5) for row 3 of Hardin's A211836 (restricted-growth arrays of length n+4, no three adjacent equal, containing n+1) are stated faithfully; 'x_i = 0 or x_i <= x_j + 1 for some j<i' is exactly the restricted-growth condition. My enumeration reproduces the data for n<=7. No proof in the entry, the parent table or the local proof lists. Routine prefix-DP polynomial count. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^5 and recurrence n>5; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A211836 (row 3): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a211838": {
+   "date": "2026-11-28",
+   "pr": 30406,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A211838",
+    "https://oeis.org/A211836",
+    "https://oeis.org/A211838",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a211838.lean, proofs/oeis-a211838.lean",
+    "Barker's (and Hardin's empirical) conjectures for A211836 (row 4)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and recurrence (n>7) for row 4 of A211836 (length n+5, no three adjacent equal, containing n+1) are faithful, with the same correct restricted-growth encoding as A211837. My enumeration reproduces the data for n<=6. No prior proof found (entry, parent, Blanco Gomez, local lists, isitsolved crawl). Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^7 and recurrence n>7; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A211836 (row 4): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a267236": {
+   "date": "2026-11-28",
+   "pr": 30437,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A267236",
+    "https://oeis.org/A267232",
+    "https://oeis.org/A267236",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a267236.lean, proofs/oeis-a267236.lean",
+    "Barker's (and Hardin's empirical) conjectures for A267232 (row 7)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. for row 7 of Hardin's A267232 (length-7 arrays over 0..n, nothing after the first adjacent repeat reaches it) is stated faithfully with a(0)=0; it implies Hardin's polynomial and the recurrence. My brute force with the Lean reading reproduces the polynomial for n<=3. The parent has no proof; earlier site solves cover rows 4 and 6 and columns 2-7 (other authors, separate counts), not row 7. Routine. Second review: Fidelity: statement main read against the entry's %F lines: g.f. only; Barker's recurrence n>8 follows from it; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A267232 (row 7): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a267234": {
+   "date": "2026-11-28",
+   "pr": 30414,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A267234",
+    "https://oeis.org/A267232",
+    "https://oeis.org/A267234",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a267234.lean, proofs/oeis-a267234.lean",
+    "Barker's (and Hardin's empirical) conjectures for A267232 (row 5)-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. for row 5 of A267232 is stated faithfully (same first-adjacent-repeat reading as the earlier confirmed sister solves); my brute force reproduces Hardin's quintic for n<=5. Row 5 was not solved earlier on the site and no proof is in the parent, Blanco Gomez or the local lists. Routine counting. Second review: Fidelity: statement main read against the entry's %F lines: g.f. only; Barker's recurrence n>6 follows from it; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A267232 (row 5): no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
+  },
+  "oeis-a219293": {
+   "date": "2026-11-28",
+   "pr": 30413,
+   "routine": true,
+   "evidence": [
+    "https://oeis.org/A219293",
+    "https://oeis.org/A219299",
+    "https://oeis.org/A219293",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a219293.lean, proofs/oeis-a219293.lean",
+    "Barker's (and Hardin's empirical) conjectures for A219299-family entry are stated faithfully and with the entry's ranges. No earlier proof found in the entry, parent table, isitsolved Hardin/Barker rounds or Lean libraries. Finite transfer-matrix / quasi-polynomial counting identity: routine."
+   ],
+   "note": "Barker's g.f. and recurrence (n>7) for column 2 of Hardin's A219299 are stated faithfully, with lexicographic row/column sorting and the 7-cell (self, horizontal, vertical, antidiagonal) minimum; my brute force with that reading reproduces a(1..7)=3,7,17,35,62,103,165, and the statement notes the diagonal variant would not. No proof in the entry, parent or the local lists, and no site twin. Routine transfer-matrix/automaton count. Second review: Fidelity: statement main read against the entry's %F lines: g.f. /(1-x)^5 and recurrence n>7; statement includes a g.f. or closed form, so the Lean proof pins the definition's values to Barker's coefficients, which fit the data (proof controls where present). Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Parent A219299: no proof/link in comments. GitHub code search (gh search code, 31 of 108 A-numbers answered before HTTP 429; gap noted) found only joeis/loda/sequencelib synthetic programs, oeis-atp-benchmark program-equivalence problems and the site's own files. Sibling rows/columns on the site are different formulas. Triviality: none."
   }
  },
  "flagged": {
@@ -56587,6 +57168,17 @@
     "https://zenodo.org/records/23407381"
    ],
    "reason": "The statement faithfully encodes Kimberling's conjecture that the iterate lengths of 00->0101, 1->110 from 00 are A182780 (its recurrence and initial values). A. Ashburn, 'Iterated string replacements from 00 ...' (Zenodo 23407380/23407381, 2026-10-16), Table 4, lists A288478 (map M30, target A182780) among the length conjectures proved true by the token-morphism and Lemma 9 argument."
+  },
+  "oeis-a326602": {
+   "date": "2026-11-28",
+   "evidence": [
+    "https://oeis.org/A326602",
+    "origin/main 6fd10cfbb20434301999855ca7cfc0fb8923fde6: statements/oeis-a326602.lean, proofs/oeis-a326602.lean",
+    "Hanna's square-parity conjecture was proved (complete outline) in trureturing issue #25051 on 1 Nov 2026 and formalized in Lean by vexpaer on 27 Nov 2026, both before the site proof (28 Nov). The site proof uses the same involution approach; the result is known.",
+    "https://github.com/the-omega-institute/trureturing/issues/25051",
+    "https://github.com/vexpaer/oeis-a326602"
+   ],
+   "reason": "Second review: Fidelity: Odd a(n) <-> IsSquare n for a(k)=[x^(2k)] of Hanna's series; faithful. Prior: GitHub code search found vexpaer/oeis-a326602 (Ximing Wang, 27 Nov 2026, Lean 4 formalization of exactly this theorem, Zenodo preprint), which credits the proof posted 1 Nov 2026 in trureturing issue #25051 (WebFetch: triple-sum expansion, (l,j,k)->(k,j,l) involution, central binomial parity, giving A(x) == sum x^(2j^2) mod 2). Site proof added 2026-11-28T16:30Z, after both. Triviality: none."
   }
  },
  "reviewed": "2026-11-28"
