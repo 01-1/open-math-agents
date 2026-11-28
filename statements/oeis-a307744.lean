@@ -34,12 +34,12 @@ namespace OMA.S_oeis_a307744
 def A094373 (j : ℕ) : ℕ := (2 ^ j - 0 ^ j) / 2 + 1
 
 /-- The two conjectured sum identities for A307744. -/
-theorem main (a : ℤ → ℕ)
-    (h1 : a 1 = 0)
-    (h3 : ∀ m : ℤ, 0 ≤ m → a (3 * m) = 1)
-    (hl : ∀ m : ℤ, 1 ≤ m → a (3 * m - 1) = a (m - 1) + (if a (m - 1) = 0 then 0 else 1))
-    (hr : ∀ m : ℤ, 1 ≤ m → a (3 * m + 1) = a (m + 1) + (if a (m + 1) = 0 then 0 else 1))
-    (hneg : ∀ n : ℤ, a (-n) = a n) :
+theorem main : ∀ a : ℤ → ℕ,
+    a 1 = 0 →
+    (∀ m : ℤ, 0 ≤ m → a (3 * m) = 1) →
+    (∀ m : ℤ, 1 ≤ m → a (3 * m - 1) = a (m - 1) + (if a (m - 1) = 0 then 0 else 1)) →
+    (∀ m : ℤ, 1 ≤ m → a (3 * m + 1) = a (m + 1) + (if a (m + 1) = 0 then 0 else 1)) →
+    (∀ n : ℤ, a (-n) = a n) →
     (∀ k : ℕ, ∑ n ∈ Finset.Ico (-((3 : ℤ) ^ k)) ((3 : ℤ) ^ k), A094373 (a n) = 3 * 4 ^ k) ∧
     (∀ m : ℕ, ∑ n ∈ Finset.Ico (-(3 * (m : ℤ))) (3 * (m : ℤ)), A094373 (a n) =
       4 * ∑ n ∈ Finset.Ico (-(m : ℤ)) (m : ℤ), A094373 (a n)) := by
