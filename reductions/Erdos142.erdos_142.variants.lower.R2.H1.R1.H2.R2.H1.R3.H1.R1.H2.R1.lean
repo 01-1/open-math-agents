@@ -4,12 +4,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NthRootLemmas
 /-!
 # Critical color classes in the Erdős 142 Ramsey comparison
 
-The first hypothesis extracts a deletion-minimal class from a largest
-partial refinement. The extraction theorem below proves this hypothesis.
-The second asks for a coloring of that class under the simultaneous
-obstructions to changing its original color or moving a group of points.
-The assembly takes two disjoint palettes and handles all lengths through
-292 directly with an explicit eight-color word.
+The extraction theorem finds a deletion-minimal obstruction in a finite set.
+For the interval comparison, reserve a largest subset colorable with one
+palette, then apply extraction in its complement. The open augmentation
+hypothesis asks whether repacking the reserved subset with points of the
+critical set can increase its cardinality. The resulting cover uses three
+disjoint palettes.
 -/
 
 namespace OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1_H2_R1
@@ -42,7 +42,7 @@ def H1 : Prop :=
       ∀ x ∈ S, (∀ i : Fin k, Block triple T g x (j,i)) ∧
         ∀ l : Fin q, Block four N f x l ∨ ∀ i : Fin k, Block triple T g x (l,i)
 
-/-- Color the remaining original class under its single-point and multi-point exchange constraints. -/
+/-- A critical obstruction in the complement supplies an augmentation of a reserved palette. -/
 def H2 : Prop :=
   let triple (a d : ℕ) : Finset ℕ := {a,a+d,a+2*d}
   let four (a d : ℕ) : Finset ℕ := {a,a+d,a+2*d,a+3*d}
@@ -59,15 +59,19 @@ def H2 : Prop :=
       (¬ ∃ a d : ℕ, 0 < d ∧ triple a d ⊆ A ∪ (T \ B).filter (fun x => g x = (j,i))) →
       A.card ≤ B.card
   ∀ n q : ℕ, 292 < n → 0 < q →
-      let N := Icc 1 n
-      let k := Nat.nthRoot 3 (q^2)
-      ∀ T ⊆ N, ∀ (f : ℕ → Fin q) (g : ℕ → Fin q × Fin k), Proper four N f → Proper triple T g →
-      (∀ v ∈ T, (g v).1=f v) → ExchangeStable N T f g →
-      ∀ j : Fin q, ∀ S ⊆ (N \ T).filter (fun v => f v=j),
-      S.Nonempty → (∀ x ∈ S, ∃ c : ℕ → Fin k, Proper triple (S.erase x) c) →
+    let N := Icc 1 n
+    let k := Nat.nthRoot 3 (q^2)
+    ∀ initial : ℕ → Fin q, Proper four N initial →
+    ∀ M ⊆ N, (∃ h : ℕ → Fin q × Fin k, Proper triple M h) →
+    ∀ T ⊆ N \ M, ∀ (f : ℕ → Fin q) (g : ℕ → Fin q × Fin k),
+      Proper four (N \ M) f → Proper triple T g →
+      (∀ v ∈ T, (g v).1 = f v) → ExchangeStable (N \ M) T f g →
+      ∀ j : Fin q, ∀ S ⊆ ((N \ M) \ T).filter (fun v => f v=j),
+      S.Nonempty → (¬ ∃ c : ℕ → Fin k, Proper triple S c) →
+      (∀ x ∈ S, ∃ c : ℕ → Fin k, Proper triple (S.erase x) c) →
       (∀ x ∈ S, (∀ i : Fin k, Block triple T g x (j,i)) ∧
-        ∀ l : Fin q, Block four N f x l ∨ ∀ i : Fin k, Block triple T g x (l,i)) →
-      ∃ c : ℕ → Fin k, Proper triple S c
+        ∀ l : Fin q, Block four (N \ M) f x l ∨ ∀ i : Fin k, Block triple T g x (l,i)) →
+      ∃ U ⊆ M ∪ S, M.card < U.card ∧ ∃ p : ℕ → Fin q × Fin k, Proper triple U p
 
 /-- The critical configuration exists for arbitrary finite sets and palettes. -/
 theorem extract_critical_configuration : H1 := by
@@ -306,9 +310,52 @@ theorem short_cover (n : ℕ) (hn : n ≤ 292) : ∃ t : ℕ, ∃ B : Fin t → 
     by_contra! greater
     exact bound.not_gt (pow_lt_pow_left₀ greater (by norm_num) (by decide))
 
+/-- Restricting an ambient palette enlarges the reserved set by any fresh point. -/
+theorem augment_of_palette {C : Type} {N M S : Finset ℕ}
+    (incl : M ⊆ N) (outside : S ⊆ N \ M) (ne : S.Nonempty)
+    (h : ℕ → C) (proper : ∀ a d : ℕ, 0 < d →
+      ({a,a+d,a+2*d} : Finset ℕ) ⊆ N → ¬ ∃ i, ∀ v ∈ ({a,a+d,a+2*d} : Finset ℕ), h v = i) :
+    ∃ U ⊆ M ∪ S, M.card < U.card ∧ ∃ p : ℕ → C, ∀ a d : ℕ, 0 < d →
+      ({a,a+d,a+2*d} : Finset ℕ) ⊆ U → ¬ ∃ i, ∀ v ∈ ({a,a+d,a+2*d} : Finset ℕ), p v = i := by
+  obtain ⟨x,hx⟩ := ne
+  obtain ⟨xn,xm⟩ := mem_sdiff.mp (outside hx)
+  refine ⟨insert x M,insert_subset (mem_union_right _ hx) subset_union_left,?_,h,?_⟩
+  · rw [card_insert_of_notMem xm]
+    omega
+  · intro a d hd sub
+    exact proper a d hd (sub.trans (insert_subset xn incl))
+
+/-- Nine labels cover the entire 293-point interval, within the ten-label reserve at q = 5. -/
+theorem palette_293 : ∃ h : ℕ → Fin 5 × Fin 2, ∀ a d : ℕ, 0 < d →
+    ({a,a+d,a+2*d} : Finset ℕ) ⊆ Icc 1 293 →
+    ¬ ∃ i, ∀ v ∈ ({a,a+d,a+2*d} : Finset ℕ), h v = i := by
+  classical
+  obtain ⟨p,clean⟩ := eight_labels
+  let label (v : ℕ) : Fin 10 := if v=293 then 8 else (p v).castLE (by decide)
+  let idx := Fintype.equivFinOfCardEq (α := Fin 5 × Fin 2) (n := 10) (by decide)
+  refine ⟨fun v => idx.symm (label v),?_⟩
+  rintro a d hd sub ⟨i,mono⟩
+  have one := mem_Icc.mp (sub (show a ∈ ({a,a+d,a+2*d} : Finset ℕ) by simp))
+  have last := mem_Icc.mp (sub (show a+2*d ∈ ({a,a+d,a+2*d} : Finset ℕ) by simp))
+  have first := Equiv.injective idx.symm ((mono a (by simp)).trans (mono (a+d) (by simp)).symm)
+  have second := Equiv.injective idx.symm ((mono (a+d) (by simp)).trans (mono (a+2*d) (by simp)).symm)
+  have ha : a ≠ 293 := by omega
+  have hm : a+d ≠ 293 := by omega
+  by_cases he : a+2*d=293
+  · have contrast := congrArg Fin.val second
+    simp [label,hm,he] at contrast
+    have := (p (a+d)).isLt
+    omega
+  · apply clean a d one.1 hd (by omega)
+    constructor
+    · apply Fin.ext
+      simpa [label,ha,hm] using congrArg Fin.val first
+    · apply Fin.ext
+      simpa [label,hm,he] using congrArg Fin.val second
+
 theorem main : H1 → H2 → OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1.H2 := by
   classical
-  intro extraction repair
+  intro extraction augment
   let triple (a d : ℕ) : Finset ℕ := {a,a+d,a+2*d}
   let four (a d : ℕ) : Finset ℕ := {a,a+d,a+2*d,a+3*d}
   let Proper {C : Type} (edge : ℕ → ℕ → Finset ℕ) (S : Finset ℕ) (f : ℕ → C) : Prop :=
@@ -346,14 +393,56 @@ theorem main : H1 → H2 → OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2
     exact congrArg Fin.val ((mono _ atTerm).trans (mono _ atHead).symm)
   have hk : 0 < k := (Nat.le_nthRoot_iff (by decide : 3 ≠ 0)).mpr
     (by change (1:ℕ)^3 ≤ q^2; simpa only [one_pow] using (show 1 ≤ q^2 from pow_pos hq 2))
-  let C := (Fin q × Fin k) ⊕ (Fin q × Fin k)
-  obtain ⟨p,hp⟩ : ∃ p : ℕ → C, Proper triple N p := by
+  let P := Fin q × Fin k
+  let C := P ⊕ (P ⊕ P)
+  let pool := N.powerset.filter (fun U => ∃ p : ℕ → P, Proper triple U p)
+  have empty : ∅ ∈ pool := by
+    apply mem_filter.mpr
+    refine ⟨mem_powerset.mpr (empty_subset _),fun v => (f v,⟨0,hk⟩),?_⟩
+    intro a d hd sub
+    have impossible := sub (show a ∈ triple a d by simp [triple])
+    simp at impossible
+  obtain ⟨M,hM,best⟩ := pool.exists_max_image Finset.card ⟨_,empty⟩
+  obtain ⟨subM,h,hgood⟩ := mem_filter.mp hM
+  have inside := mem_powerset.mp subM
+  obtain ⟨r,rgood⟩ : ∃ r : ℕ → P ⊕ P, Proper triple (N \ M) r := by
     by_contra fail
-    obtain ⟨T,inN,f',g,good,marked,agree,stable,j,S,sub,ne,hard,erase,hits⟩ :=
-      extraction q k N hk f clean fail
-    exact hard (repair n q (by omega) hq T inN f' g good marked agree stable j S sub ne erase hits)
-  let t := 2*q*k
-  let idx := Fintype.equivFinOfCardEq (α := C) (n := t) (by simp [C,t]; ring)
+    have tail : Proper four (N \ M) f := fun a d hd sub => clean a d hd (sub.trans sdiff_subset)
+    obtain ⟨T,inT,f',g,good,marked,agree,stable,j,S,sub,ne,hard,erase,hits⟩ :=
+      extraction q k (N \ M) hk f tail fail
+    obtain ⟨U,inU,larger,u,valid⟩ := augment n q (by omega) hq f clean M inside ⟨h,hgood⟩
+      T inT f' g good marked agree stable j S sub ne hard erase hits
+    have subS : S ⊆ N := sub.trans ((filter_subset ..).trans (sdiff_subset.trans sdiff_subset))
+    have candidate : U ∈ pool := mem_filter.mpr
+      ⟨mem_powerset.mpr (inU.trans (union_subset inside subS)),u,valid⟩
+    exact (not_lt_of_ge (best U candidate)) larger
+  let p (v : ℕ) : C := if v ∈ M then Sum.inl (h v) else Sum.inr (r v)
+  have hp : Proper triple N p := by
+    rintro a d hd sub ⟨c,mono⟩
+    cases c with
+    | inl l =>
+      have labels (v : ℕ) (hv : v ∈ triple a d) : v ∈ M ∧ h v = l := by
+        by_cases hm : v ∈ M
+        · have eq : (Sum.inl (h v) : C) = Sum.inl l := by
+            simpa only [p,if_pos hm] using mono v hv
+          exact ⟨hm,Sum.inl.inj eq⟩
+        · have impossible : (Sum.inr (r v) : C) = Sum.inl l := by
+            simpa only [p,if_neg hm] using mono v hv
+          cases impossible
+      exact hgood a d hd (fun v hv => (labels v hv).1) ⟨l,fun v hv => (labels v hv).2⟩
+    | inr l =>
+      have labels (v : ℕ) (hv : v ∈ triple a d) : v ∉ M ∧ r v = l := by
+        by_cases hm : v ∈ M
+        · have impossible : (Sum.inl (h v) : C) = Sum.inr l := by
+            simpa only [p,if_pos hm] using mono v hv
+          cases impossible
+        · have eq : (Sum.inr (r v) : C) = Sum.inr l := by
+            simpa only [p,if_neg hm] using mono v hv
+          exact ⟨hm,Sum.inr.inj eq⟩
+      exact rgood a d hd (fun v hv => mem_sdiff.mpr ⟨sub hv,(labels v hv).1⟩)
+        ⟨l,fun v hv => (labels v hv).2⟩
+  let t := 3*q*k
+  let idx := Fintype.equivFinOfCardEq (α := C) (n := t) (by simp [C,P,t]; ring)
   let B (i : Fin t) := N.filter (fun v => idx (p v)=i)
   refine ⟨t,B,fun v hv => mem_biUnion.mpr ⟨idx (p v),mem_univ _,mem_filter.mpr ⟨hv,rfl⟩⟩,
     fun i => ⟨filter_subset ..,?_⟩,?_⟩
@@ -370,16 +459,16 @@ theorem main : H1 → H2 → OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2
       · exact e ▸ h₂
     exact hp a d hd (fun v hv => (data v hv).1) ⟨idx.symm i,fun v hv => idx.eq_symm_apply.mpr (data v hv).2⟩
   · have hscale : k^3 ≤ q^2 := Nat.pow_nthRoot_le_iff.mpr (Or.inl (by decide))
-    have cube : t^3 ≤ (2*q)^5 := calc
-      _ = 8*q^3*k^3 := by dsimp [t]; ring
-      _ ≤ 8*q^3*q^2 := Nat.mul_le_mul_left _ hscale
-      _ ≤ (2*q)^5 := by ring_nf; omega
-    have cast : (t:ℝ)^3 ≤ (2*(q:ℝ))^5 := by exact_mod_cast cube
-    have hh : (((t:ℝ)^(3/5:ℝ))^5) ≤ (2*(q:ℝ))^5 := by
+    have cube : t^3 ≤ (3*q)^5 := calc
+      _ = 27*q^3*k^3 := by dsimp [t]; ring
+      _ ≤ 27*q^3*q^2 := Nat.mul_le_mul_left _ hscale
+      _ ≤ (3*q)^5 := by ring_nf; omega
+    have cast : (t:ℝ)^3 ≤ (3*(q:ℝ))^5 := by exact_mod_cast cube
+    have hh : (((t:ℝ)^(3/5:ℝ))^5) ≤ (3*(q:ℝ))^5 := by
       rw [← Real.rpow_natCast (n := 5),← Real.rpow_mul (Nat.cast_nonneg _)]
       norm_num
       simpa using cast
-    have price : (t:ℝ)^(3/5:ℝ) ≤ 2*q := by
+    have price : (t:ℝ)^(3/5:ℝ) ≤ 3*q := by
       by_contra! greater
       exact (not_lt_of_ge hh) (pow_lt_pow_left₀ greater (by positivity) (by decide))
     linarith [Nat.cast_nonneg (α := ℝ) q]
