@@ -78,3 +78,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a079665.main := by
     have hs : s = r * q := by rw [hsm, hru, hq]; ring
     rw [hs, pow_mul]
     simpa using hqodd.nat_add_dvd_pow_add_pow (b ^ r) 1
+-- Re-run after the statement or reduction merged upstream.
