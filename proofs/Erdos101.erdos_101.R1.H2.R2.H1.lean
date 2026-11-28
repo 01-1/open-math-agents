@@ -207,3 +207,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2.H1 := by
     _ ≤ G.roots.card := Multiset.toFinset_card_le _
     _ ≤ G.natDegree := Polynomial.card_roots' G
     _ ≤ d := hGdeg
+-- Re-run after the statement or reduction merged upstream.
