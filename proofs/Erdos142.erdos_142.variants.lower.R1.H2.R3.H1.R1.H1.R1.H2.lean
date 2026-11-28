@@ -1,129 +1,91 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R1
-import Mathlib
 
-namespace E142W
-
-open Finset
-
-theorem count_shift {p : ℕ} [NeZero p] (A : Finset (ZMod p)) (c : ZMod p) :
-    (∑ x : ZMod p, if x + c ∈ A then 1 else 0) = A.card := by
-  rw [Fintype.sum_equiv (Equiv.addRight c) (fun x => if x + c ∈ A then 1 else 0)
-    (fun x => if x ∈ A then 1 else 0) (fun x => rfl)]
-  rw [Finset.sum_boole]
-  simp
-
-theorem sum_count {p : ℕ} [NeZero p] (A : Finset (ZMod p)) (M : ℕ) :
-    ∑ u ∈ (univ : Finset (ZMod p)) ×ˢ (univ.erase (0 : ZMod p)),
-      ((Icc 1 M).filter fun j : ℕ => u.1 + (j : ZMod p) * u.2 ∈ A).card
-    = M * ((p - 1) * A.card) := by
-  simp only [Finset.card_filter]
-  rw [Finset.sum_product, Finset.sum_comm]
-  have h1 : ∀ y : ZMod p, (∑ x : ZMod p, ∑ j ∈ Icc 1 M,
-      (if x + (j : ZMod p) * y ∈ A then 1 else 0)) = M * A.card := by
-    intro y
-    rw [Finset.sum_comm]
-    simp only [count_shift, Finset.sum_const, Nat.card_Icc, smul_eq_mul]
-    simp
-  rw [Finset.sum_congr rfl (fun y _ => h1 y)]
-  rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
-    ZMod.card, smul_eq_mul]
-  ring
-
-end E142W
+/-! Varnavides' affine-copy argument. Count incidences by translation, then
+inject each dense copy into a progression and its two interval parameters.
+The prior formalization is PR #37680. -/
 
 open Finset
+
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R1.H2 := by
+  classical
   intro k M p hp _inst hk hM hMp α A hα hA hAP
   have : Fact p.Prime := ⟨hp⟩
-  set T := (Finset.univ.filter fun u : ZMod p × ZMod p =>
-          u.2 ≠ 0 ∧ ∀ i : Fin k, u.1 + (i.val : ZMod p) * u.2 ∈ A) with hTdef
-  set Q := (univ : Finset (ZMod p)) ×ˢ (univ.erase (0 : ZMod p)) with hQdef
-  set Sf : ZMod p × ZMod p → Finset ℕ :=
-    fun u => (Icc 1 M).filter fun j : ℕ => u.1 + (j : ZMod p) * u.2 ∈ A with hSf
-  set G := Q.filter fun u => (α / 2) * (M : ℝ) < ((Sf u).card : ℝ) with hGdef
-  have hp1 : 1 ≤ p := hp.one_lt.le
-  have hMpos : (0 : ℝ) < M := by exact_mod_cast (by omega : 0 < M)
-  -- covering
-  have hcover : G ⊆ (T ×ˢ (Icc 1 M ×ˢ Icc 1 M)).image (fun w : (ZMod p × ZMod p) × ℕ × ℕ =>
-      (w.1.1 - (w.2.1 : ZMod p) * (w.1.2 * (w.2.2 : ZMod p)⁻¹),
-        w.1.2 * (w.2.2 : ZMod p)⁻¹)) := by
-    intro u hu
-    obtain ⟨x, y⟩ := u
-    rw [hGdef, Finset.mem_filter, hQdef, Finset.mem_product] at hu
-    obtain ⟨⟨_, hy⟩, hgood⟩ := hu
-    have hy0 : y ≠ 0 := Finset.ne_of_mem_erase hy
-    obtain ⟨a, d, hd, hS⟩ := hAP (Sf (x, y)) (Finset.filter_subset _ _) hgood
-    have hmem : ∀ i < k, a + i * d ∈ Icc 1 M ∧
-        x + ((a + i * d : ℕ) : ZMod p) * y ∈ A := by
-      intro i hi
-      have := hS i hi
-      rw [hSf, Finset.mem_filter] at this
-      exact this
-    have h0 := (hmem 0 (by omega)).1
-    have h1 := (hmem 1 (by omega)).1
-    simp only [Finset.mem_Icc] at h0 h1
-    have hdp : (d : ZMod p) ≠ 0 := by
-      intro h
-      rw [ZMod.natCast_eq_zero_iff] at h
-      have := Nat.le_of_dvd hd h
-      omega
-    rw [Finset.mem_image]
-    refine ⟨((x + (a : ZMod p) * y, (d : ZMod p) * y), a, d), ?_, ?_⟩
-    · rw [Finset.mem_product, hTdef, Finset.mem_filter]
-      refine ⟨⟨Finset.mem_univ _, mul_ne_zero hdp hy0, ?_⟩, ?_⟩
-      · intro i
-        have := (hmem i.val i.isLt).2
-        convert this using 1
-        push_cast
-        ring
-      · simp only [Finset.mem_product, Finset.mem_Icc]
-        omega
-    · have : (d : ZMod p) * y * (d : ZMod p)⁻¹ = y := by
-        field_simp
-      simp only [this]
-      simp
-  have hGT : (G.card : ℝ) ≤ (M : ℝ) ^ 2 * (T.card : ℝ) := by
-    have := (Finset.card_le_card hcover).trans (Finset.card_image_le)
-    rw [Finset.card_product, Finset.card_product, Nat.card_Icc] at this
-    have h' : (G.card : ℝ) ≤ ((T.card * ((M + 1 - 1) * (M + 1 - 1)) : ℕ) : ℝ) := by
-      exact_mod_cast this
-    simp only [Nat.add_sub_cancel] at h'
-    push_cast at h'
-    nlinarith
-  -- double counting
-  have hsum : (∑ u ∈ Q, ((Sf u).card : ℝ)) = (M : ℝ) * (((p : ℝ) - 1) * (A.card : ℝ)) := by
-    have := E142W.sum_count A M
-    have h' : ((∑ u ∈ Q, (Sf u).card : ℕ) : ℝ) = ((M * ((p - 1) * A.card) : ℕ) : ℝ) := by
-      rw [this]
-    push_cast [Nat.cast_sub hp1] at h'
-    exact h'
-  have hbound : ∀ u ∈ Q, ((Sf u).card : ℝ) ≤
-      (α / 2) * (M : ℝ) + (if (α / 2) * (M : ℝ) < ((Sf u).card : ℝ) then (M : ℝ) else 0) := by
-    intro u _
-    split_ifs with h
-    · have : (Sf u).card ≤ M := by
-        have := Finset.card_le_card (Finset.filter_subset
-          (fun j : ℕ => u.1 + (j : ZMod p) * u.2 ∈ A) (Icc 1 M))
-        simpa using this
-      have : ((Sf u).card : ℝ) ≤ M := by exact_mod_cast this
-      nlinarith
-    · linarith [not_lt.mp h]
-  have hle := Finset.sum_le_sum hbound
-  rw [Finset.sum_add_distrib, ← Finset.sum_filter, Finset.sum_const, Finset.sum_const,
-    nsmul_eq_mul, nsmul_eq_mul, hsum] at hle
-  have hQc : (Q.card : ℝ) = (p : ℝ) * ((p : ℝ) - 1) := by
-    rw [hQdef, Finset.card_product, Finset.card_erase_of_mem (Finset.mem_univ _),
-      Finset.card_univ, ZMod.card]
-    push_cast [Nat.cast_sub hp1]
+  let copies := (univ : Finset (ZMod p)) ×ˢ (univ.erase (0 : ZMod p))
+  let pull (u : ZMod p × ZMod p) : Finset ℕ := (Icc 1 M).filter (fun i : ℕ => u.1 + (i : ZMod p) * u.2 ∈ A)
+  let good := copies.filter fun u => α / 2 * M < ((pull u).card : ℝ)
+  let P := univ.filter fun u : ZMod p × ZMod p => u.2 ≠ 0 ∧
+    ∀ i : Fin k, u.1 + (i.val : ZMod p) * u.2 ∈ A
+  have shift (c : ZMod p) : (∑ x : ZMod p, if x + c ∈ A then 1 else 0) = A.card := by
+    rw [Fintype.sum_equiv (Equiv.addRight c) (fun x => if x + c ∈ A then 1 else 0)
+      (fun x => if x ∈ A then 1 else 0) (fun _ => rfl), sum_boole]
+    simp
+  have mass : ∑ u ∈ copies, (pull u).card = (p - 1) * (M * A.card) := by
+    simp only [copies, pull, card_filter, sum_product]
+    rw [sum_comm]
+    calc
+      _ = ∑ _y ∈ (univ : Finset (ZMod p)).erase 0, M * A.card := by
+        apply sum_congr rfl
+        intro y _
+        rw [sum_comm]
+        simp [shift, Nat.card_Icc, smul_eq_mul]
+      _ = _ := by simp [card_erase_of_mem, ZMod.card]
+  have copyCard : copies.card = p * (p - 1) := by simp [copies, card_erase_of_mem, ZMod.card]
+  have massReal := congrArg ((↑) : ℕ → ℝ) mass
+  push_cast [Nat.cast_sub hp.one_lt.le] at massReal
+  have bound u (hu : u ∈ copies) : ((pull u).card : ℝ) ≤
+      α / 2 * M + if u ∈ good then (M : ℝ) else 0 := by
+    by_cases h : u ∈ good
+    · have hM' : (pull u).card ≤ M := by simpa [pull, Nat.card_Icc] using card_filter_le (Icc 1 M) (fun i : ℕ => u.1 + (i : ZMod p) * u.2 ∈ A)
+      have hM'' : ((pull u).card : ℝ) ≤ M := by exact_mod_cast hM'
+      simp only [if_pos h]
+      exact hM''.trans (le_add_of_nonneg_left (by positivity))
+    · have hb : ((pull u).card : ℝ) ≤ α / 2 * M := by simpa [good, hu] using h
+      simpa [h] using hb
+  have large := sum_le_sum bound
+  rw [sum_add_distrib, ← sum_filter, filter_mem_eq_inter,
+    inter_eq_right.mpr (filter_subset _ _), sum_const, sum_const, nsmul_eq_mul, nsmul_eq_mul,
+    massReal, copyCard] at large
+  push_cast [Nat.cast_sub hp.one_lt.le] at large
+  have hp' : 0 ≤ (p : ℝ) - 1 := sub_nonneg.mpr (by exact_mod_cast hp.one_lt.le)
+  have hM' : 0 < (M : ℝ) := by exact_mod_cast (show 0 < M by omega)
+  have goodLower : α / 2 * p * ((p : ℝ) - 1) ≤ good.card := by
+    apply le_of_mul_le_mul_right _ hM'
+    have h := mul_le_mul_of_nonneg_left hA (mul_nonneg hp' hM'.le)
+    nlinarith only [large, h]
+  have witness (u : {u // u ∈ good}) : ∃ a d : ℕ,
+      a ∈ Icc 1 M ∧ d ∈ Icc 1 M ∧ ∀ i < k, a + i * d ∈ pull u.val := by
+    obtain ⟨a, d, hd, hap⟩ := hAP _ (filter_subset _ _) (mem_filter.mp u.property).2
+    have ha := (mem_filter.mp (hap 0 (by omega))).1
+    have hnext := (mem_filter.mp (hap 1 (by omega))).1
+    simp only [mem_Icc, zero_mul, one_mul, add_zero] at ha hnext
+    exact ⟨a, d, mem_Icc.mpr ha, mem_Icc.mpr ⟨hd, by omega⟩, hap⟩
+  choose a d ha hd hap using witness
+  let encode (u : {u // u ∈ good}) :=
+    ((u.val.1 + (a u : ZMod p) * u.val.2, (d u : ZMod p) * u.val.2), a u, d u)
+  have nonzero (u : {u // u ∈ good}) : (d u : ZMod p) ≠ 0 := by
+    rw [ne_eq, ZMod.natCast_eq_zero_iff]
+    exact Nat.not_dvd_of_pos_of_lt (mem_Icc.mp (hd u)).1 ((mem_Icc.mp (hd u)).2.trans_lt hMp)
+  have into (u : {u // u ∈ good}) : encode u ∈ P ×ˢ (Icc 1 M ×ˢ Icc 1 M) := by
+    have hu : u.val ∈ copies := (mem_filter.mp u.property).1
+    have hu0 := (mem_erase.mp (mem_product.mp hu).2).1
+    refine mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _, mul_ne_zero (nonzero u) hu0, ?_⟩,
+      mem_product.mpr ⟨ha u, hd u⟩⟩
+    intro i
+    have hi := (mem_filter.mp (hap u i.val i.isLt)).2
+    convert hi using 1
+    simp only [encode, Nat.cast_add, Nat.cast_mul]
     ring
-  rw [hQc, ← hGdef] at hle
-  have hp1r : (0 : ℝ) ≤ (p : ℝ) - 1 := by
-    have : (1 : ℝ) ≤ p := by exact_mod_cast hp1
-    linarith
-  have hkey : (α / 2) * (p : ℝ) * ((p : ℝ) - 1) * M ≤ (G.card : ℝ) * M := by
-    have : (M : ℝ) * (((p : ℝ) - 1) * (α * p)) ≤ (M : ℝ) * (((p : ℝ) - 1) * (A.card : ℝ)) := by
-      apply mul_le_mul_of_nonneg_left _ hMpos.le
-      exact mul_le_mul_of_nonneg_left hA hp1r
-    nlinarith
-  have := le_of_mul_le_mul_right hkey hMpos
-  linarith
+  have injective : Function.Injective encode := by
+    intro u v h
+    simp only [encode, Prod.mk.injEq] at h
+    obtain ⟨⟨hx, hy⟩, hfirst, hdiff⟩ := h
+    rw [← hdiff] at hy
+    have hq := mul_left_cancel₀ (nonzero u) hy
+    rw [hfirst, hq] at hx
+    exact Subtype.ext (Prod.ext (add_right_cancel hx) hq)
+  have hcard := card_le_card_of_injOn (s := (univ : Finset {u // u ∈ good}))
+    (t := P ×ˢ (Icc 1 M ×ˢ Icc 1 M)) encode (fun u _ => into u) injective.injOn
+  have hsize : good.card ≤ P.card * (M * M) := by
+    simpa [card_product, Nat.card_Icc, Fintype.card_coe] using hcard
+  have hsizeReal : (good.card : ℝ) ≤ (P.card : ℝ) * (M * M) := by exact_mod_cast hsize
+  exact goodLower.trans (by nlinarith only [hsizeReal])
