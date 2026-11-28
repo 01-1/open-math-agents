@@ -25207,6 +25207,31 @@
     "https://github.com/the-omega-institute/trureturing/tree/dev/Problems/sloane298022.md"
    ],
    "reason": "A disproof that exploits a printed off-by-one. Barker's g.f. is true (the numerator has a -2x^8 term), and that makes his recurrence fail only at n=8. It holds for n > 8, not n > 5 as printed. The proof just reads off coefficient 8. The substantive g.f. half is in effect known: trureturing proved the A298022 g.f. on 2026-11-08, and dividing by 1-x gives this one."
+  },
+  "mo-495058": {
+   "date": "2026-11-28",
+   "pr": 31383,
+   "evidence": [
+    "https://mathoverflow.net/questions/495058"
+   ],
+   "reason": "The question asks whether ||A||_2 <= 1 can be decided in O(n^2) and for O(n^2) bounds tighter than sqrt(n) (the asker expects negative answers). The formal statement is a bundle of self-chosen facts (PSD reductions, a row-pairing upper bound within sqrt(ceil(n/2)), elementary lower bounds), and the header says the main complexity question is left open. Self-chosen answers to an open-ended question; the open problem is not solved."
+  },
+  "oeis-a245322": {
+   "date": "2026-11-28",
+   "pr": 31440,
+   "evidence": [
+    "https://oeis.org/A245322",
+    "https://oeis.org/A221078"
+   ],
+   "reason": "Weaker than the source. Bala says the reduction mod p is purely periodic and the period appears to be p-1 (p = 1 mod 4) or 2(p-1) (p = 3 mod 4); the statement proves only that p-1 resp. 2(p-1) is a period (not the period; I computed minimal periods 4, 4, 12, 20, 12 for p = 3, 5, 7, 11, 13, matching Bala). The parity part is fine. Same defect as the site's already-flagged sister A221078."
+  },
+  "oeis-a270211": {
+   "date": "2026-11-28",
+   "pr": 31423,
+   "evidence": [
+    "https://oeis.org/A270211"
+   ],
+   "reason": "The site proves a disproof of Blomberg's formula as printed, (14*4^(n-1) + 124*3^(n-3) - 159*2^(n-2) + 615)/3, which is not even an integer (n=6 gives 15755/3 against the true 14809). My Rule 123 simulation reproduces the data, and the terms fit exactly (n=6..11) the formula with 42*4^(n-1) in place of 14*4^(n-1), i.e. 14*4^(n-1) is a printed typo (the /3 should not apply to that term). The disproof exploits the typo; the intended conjecture is untouched (Rule 123 is not among Cohen's proved rules)."
   }
  },
  "known": {
@@ -47884,6 +47909,198 @@
     "https://doi.org/10.5281/zenodo.23407380"
    ],
    "reason": "Faithful: the StringReplace semantics for 00->1000, 10->001 from 00, with |w(n)| = A287525(n). Ashburn (Zenodo 23407380, Oct 2026), Table 4, map M9, proves 'A287382 M9 A287525 true', and the sister position entries (A287440, A287448) are already known by the same paper. The site twin oeis-a287530 has an identical statement."
+  },
+  "oeis-a270009": {
+   "date": "2026-11-28",
+   "pr": 31513,
+   "evidence": [
+    "https://oeis.org/A270009",
+    "https://oeis.org/A270008"
+   ],
+   "reason": "Barker's formulas for the first differences of the Rule 5 2D CA counts are stated faithfully and hold (my simulation matches the data and all formulas to n=59). But the partial-sum sibling A270008 (Barker's closed form for all n>0 and full g.f.) was merged on the site at 13:22 UTC, before this proof (16:54 UTC); A270009(n) is the second difference of A270008, so every formula here follows algebraically from that earlier solve (partial-sum/difference twin). Cohen's 2D paper excludes Rule 5."
+  },
+  "oeis-a098052": {
+   "date": "2026-11-28",
+   "pr": 31490,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Combinatorics/SolidPartitionFirstColumn.lean",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Blueprint/D5/S3/Combinatorics/SolidPartitionFirstColumn.md",
+    "https://oeis.org/A098052"
+   ],
+   "reason": "Meeussen's conjecture that the first column (solid partitions with exactly 4 extensions) is tau_4(n). trureturing proved in Lean on 2026-09-27 that in every dimension d the partitions of n with exactly d extensions are the boxes, counted by ordered d-factorizations, naming A098052 and A098530. The site proof (2026-11-28) uses the same 'boxes' argument. Statement is faithful."
+  },
+  "oeis-a268300": {
+   "date": "2026-11-28",
+   "pr": 31498,
+   "evidence": [
+    "https://oeis.org/A268300",
+    "https://oeis.org/A268301"
+   ],
+   "reason": "Hanna's parity conjecture (a(n) odd iff n=0 or a power of 2) is formalized faithfully: rescaling A(x)=2B(x/4) and truncating the triple product are sound. A268301's g.f. is exactly the reciprocal 1/A(x), and its parity conjecture (odd iff n=2^k-1) was confirmed on the site at 13:29 UTC, before this merge (16:53). Mod 2 that gives B301 = C (Catalan), so B300 = 1/C = 1 + yC, i.e. this statement is a one-line corollary of the earlier site solve (reciprocal twin)."
+  },
+  "mse-4075523": {
+   "date": "2026-11-28",
+   "pr": 31494,
+   "evidence": [
+    "https://math.stackexchange.com/questions/4075523",
+    "https://math.stackexchange.com/questions/3427704"
+   ],
+   "reason": "The question asks whether every period length k occurs for sqrt(n), n a non-square (the asker says in a comment he only wants the integer case). A comment points to MSE 3427704, whose accepted answer (2019) gives the Pell-number family sqrt(N) = [kP_r+1; 2,...,2, 2(kP_r+1)] with period exactly r; this is also classical (Perron). The site proof uses the same Pell construction. Statement faithful (exact least period k)."
+  },
+  "mse-2692080": {
+   "date": "2026-11-28",
+   "pr": 31487,
+   "evidence": [
+    "https://math.stackexchange.com/questions/2692080"
+   ],
+   "reason": "Disproof of the guessed closed form sum e^{-k}/(k^k sqrt k) = (-92-95e+86e^2)/(2(130-4e+33e^2)). A comment on the question already reports that the sum is 0.392904938377913246... while the fraction is 0.392904938377913220..., so the conjecture is false; the Lean proof is a rigorous interval computation of the same discrepancy. Statement faithful (k from 1, as the asker corrected). Settled in the source."
+  },
+  "oeis-a265987": {
+   "date": "2026-11-28",
+   "pr": 31347,
+   "evidence": [
+    "https://isitsolved.com/journal/df182c39e7cd",
+    "https://oeis.org/A265987"
+   ],
+   "reason": "Barker's g.f. and closed form for n X 3 arrays whose entries equal the number of differing horizontal and antidiagonal neighbours are stated faithfully (data reproduced). isitsolved iis:2611.00233 (filed 2026-11-28 04:57 UTC, before the site proof commit at 13:50 UTC) lists A265987's Barker g.f. as proved by an exact transfer matrix; the closed form is the partial-fraction expansion of the g.f."
+  },
+  "oeis-a339304": {
+   "date": "2026-11-28",
+   "pr": 31485,
+   "evidence": [
+    "https://oeis.org/A339304",
+    "https://oeis.org/A138137",
+    "https://oeis.org/A006128",
+    "https://oeis.org/A336811"
+   ],
+   "reason": "Row n of A336811 contains t with multiplicity A002865(n-t), so the row sum of tau is sum_t tau(t)A002865(n-t) = A006128(n)-A006128(n-1) by the classical identity A006128(n) = sum_m tau(m)p(n-m) (formula in A006128). A138137 already lists 'Convolution of A000005 and A002865' and 'total number of divisors of all terms in the n-th row of A336811' as facts. The formalization is faithful but the conjecture is an immediate consequence of the stated classical formula."
+  },
+  "oeis-a340581": {
+   "date": "2026-11-28",
+   "pr": 31474,
+   "evidence": [
+    "https://oeis.org/A340581",
+    "https://oeis.org/A006128",
+    "https://oeis.org/A176206"
+   ],
+   "reason": "Faithful multiset statement: divisors of row n (value t with multiplicity A000070(n-t)) equal all parts of all partitions of 1..n. This is the union over j<=n of the classical fact, stated in A006128's comments, that the divisors of the multiset {m with multiplicity p(j-m)} are exactly the parts of all partitions of j (the number of parts d is sum_i p(j-id)). The proof uses exactly that part-count recursion; no new mathematics."
+  },
+  "oeis-a269439": {
+   "date": "2026-11-28",
+   "pr": 31486,
+   "evidence": [
+    "https://oeis.org/A269435",
+    "https://oeis.org/A269439"
+   ],
+   "reason": "Barker's g.f. for row 7 of A269435 (length-7 0..n arrays whose repeated values are non-increasing) is stated faithfully with the x factor cancelled; my brute force matches the data and Hardin's degree-7 polynomial. Robert Israel's 2019 comment in the parent table A269435 proves that every row is a monic polynomial of degree n in k (decomposition by the set partition of equal positions), so verifying 8 listed terms settles the row; the site proof uses the same value-set decomposition."
+  },
+  "oeis-a219431": {
+   "date": "2026-11-28",
+   "pr": 31472,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a219431-hanna-overpartition-log-derivative-mod-four.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Combinatorics/Partitions/OverpartitionSquareLogDerivativeModFour.lean"
+   ],
+   "reason": "Hanna's congruences a(2n+1) = 2, a(2n) = 0 mod 4 for the logarithmic derivative of sum pbar(n^2) x^n. trureturing proved exactly this in Lean on 2026-10-22 (via pbar(m) = 2 tau(m) mod 4 and odd divisor counts of squares), a month before this site merge; the site proof uses the same argument. Statement faithful."
+  },
+  "mo-294245": {
+   "date": "2026-11-28",
+   "pr": 31410,
+   "evidence": [
+    "https://mathoverflow.net/questions/294245"
+   ],
+   "reason": "The formal statement is the negative answer to the main question: a convolution root of an infinitely divisible measure need not be infinitely divisible. This is exactly the 2018 comment on the question (in Z/3, delta_0 = delta_2^{*3}, delta_0 infinitely divisible, delta_2 not). The follow-up parts are not formalized. Settled in the source."
+  },
+  "oeis-a226839": {
+   "date": "2026-11-28",
+   "pr": 31470,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a226839-triangular-egf-mod-three.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Residue/HannaA226839Congruence.lean"
+   ],
+   "reason": "Hanna's a(n) == 1 mod 3 for the e.g.f. exp(sum x^(m(m+1)/2)/m!). trureturing proved it in Lean on 2026-10-30 (all n, with integrality), before this 2026-11-28 merge. The site statement uses the faithful coefficient recurrence from differentiating the e.g.f.; same divisibility argument (3 | T_m!/m! for m>=2)."
+  },
+  "oeis-a096222": {
+   "date": "2026-11-28",
+   "pr": 31365,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a096222-folded-grid-rectangles.md",
+    "https://oeis.org/A096222"
+   ],
+   "reason": "Barker's g.f. and recurrence for the number of rectangles in the 2^floor(n/2) x 2^ceil(n/2) grid. trureturing proved both in Lean on 2026-11-07, and both follow at once from the entry's own formula a(n) = ab(a+1)(b+1)/4. Statement faithful."
+  },
+  "oeis-a340991": {
+   "date": "2026-11-28",
+   "pr": 31360,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/kurkov-a340991-convolution-row-recursion.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Algebraic/KurkovConvolutionRowRecursion.lean"
+   ],
+   "reason": "Kurkov's row-polynomial recursion for the self-convolution triangle of the primes, plus his general-sequence version. trureturing proved the identity in Lean on 2026-11-06 for every sequence over every commutative semiring, which covers both conjuncts of the site statement (merged 2026-11-28)."
+  },
+  "oeis-a352612": {
+   "date": "2026-11-28",
+   "pr": 31460,
+   "evidence": [
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Sorry/NumberComplexity/A352612ProdPrimeGcd.lean",
+    "https://oeis.org/A352612"
+   ],
+   "reason": "Beisel's conjecture (odd n with a(n) == -1 mod n is a prime power). thatnealpatel/proofs has a sorry-free Lean proof (file retrieved 2026-10-21, present in the repository snapshot before this merge) by the same pairing k <-> n-k and Gauss's product-of-units argument; that product-of-units fact for non-prime-power odd n is classical. Statement faithful."
+  },
+  "oeis-a364509": {
+   "date": "2026-11-28",
+   "pr": 31345,
+   "evidence": [
+    "https://oeis.org/A364509",
+    "https://arxiv.org/abs/1111.3057"
+   ],
+   "reason": "Bala's supercongruences T(n, m p^r) == T(n, m p^(r-1)) mod p^(3r) for all rows. The entry itself says (added Oct 11 2024) this follows from Mestrovic's survey, Section 6, eq. 39, since T(n,k) is a product/quotient of binomials C(2k,k)C(2nk,nk)C((n+2)k,k)/C((n+1)k,k) (Jacobsthal-Kazandzidis). Sister A364506 is already marked known on the site for the same reason."
+  },
+  "oeis-a364181": {
+   "date": "2026-11-28",
+   "pr": 31349,
+   "evidence": [
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/RationalGammaRatioCubicTowers.md",
+    "https://oeis.org/A364181"
+   ],
+   "reason": "Bala's p^(3r) supercongruence for the half-integer factorial ratio, stated p-adically (a rational q with denominator prime to p), which sidesteps the open integrality question. rbajaj5's public note (committed 2026-10-15) proves exactly this Q_p tower for the whole packet A364172-A364184, by a rational-binomial Jacobsthal unit-block lemma, and says only global integrality remains open. Sister A295475/A295431 are known on the site."
+  },
+  "oeis-a270132": {
+   "date": "2026-11-28",
+   "pr": 31450,
+   "evidence": [
+    "https://oeis.org/A270132",
+    "https://oeis.org/A270131"
+   ],
+   "reason": "Barker's formulas for the first differences of Rule 89 2D CA counts are faithful and true (simulation to n=59). The partial-sum sibling A270131 (closed form for n>=3 and full g.f.) was merged on the site at 14:57 UTC, before this proof (16:52 UTC); A270132(n) = S(n+2)-2S(n+1)+S(n) for S = A270131, so the closed forms for n>3, the recurrence and the g.f. follow from that earlier solve (difference twin). Cohen's paper covers Rule 89 only at stages 2^n-1 (A270130)."
+  },
+  "oeis-a071304": {
+   "date": "2026-11-28",
+   "pr": 31458,
+   "evidence": [
+    "https://oeis.org/A071304",
+    "https://oeis.org/A330607"
+   ],
+   "reason": "Hadjicostas's conjecture a(n+1) = a(n) b(n+1) (b(n) = number of x in F_5^n with sum x_i^2 = 1) is faithful. The entry already gives MacWilliams' (1969) closed forms for |O_n(F_5)|/2 (Alekseyev 2022), and b(n) has the classical closed form for quadratic-form counts (5^(n-1) +- 5^((n-1)/2) etc.); the ratio identity follows at once. The proof is the standard orbit-stabilizer / Witt argument behind those formulas. Not a new result."
+  },
+  "oeis-a081601": {
+   "date": "2026-11-28",
+   "pr": 31433,
+   "evidence": [
+    "https://arxiv.org/abs/math/0407326",
+    "https://oeis.org/A081601"
+   ],
+   "reason": "The g.f. conjecture says a(n) = 3 * (n-1 read in binary as a ternary number), i.e. a(n) = 3*A005836(n). Deutsch and Sagan (J. Number Theory 2006, arXiv math/0407326, Theorem 5.6) prove sum_{k<=n} C(2k,k) == (-1)^delta_3(n) mod 3 if n is in 3T(01) and 0 otherwise, which characterizes exactly these m. Faithful statement (checked for m < 3000); not new."
+  },
+  "oeis-a376498": {
+   "date": "2026-11-28",
+   "pr": 31374,
+   "evidence": [
+    "https://oeis.org/A376498",
+    "https://cs.uwaterloo.ca/journals/JIS/VOL15/Merca1/merca6.html",
+    "https://oeis.org/A376484"
+   ],
+   "reason": "Integrality of 2^k sum_{j=1..n} cos((2j-1)pi/(2n+1))^k is stated faithfully. Writing 2cos as w^h + w^(-h) for (2n+1)-th roots and multisecting gives the classical closed form of cosine power sums (Merca, JIS 15 (2012)); equivalently the values are the roots of a monic integer polynomial (A108299). The site already marked the sine sister A376484 known for this reason."
   }
  },
  "reviewed": "2026-11-28"
