@@ -142,7 +142,7 @@ theorem residual_lower_count (n : ℕ) :
   have less := Set.ncard_le_ncard_of_injOn (t:=R ∩ Iio (36*n))
     (fun a : ℕ => 36*a-7) (fun a ha => sub ⟨a,ha,rfl⟩) inj fin
   have hOne : ({9} : Set ℕ).ncard=1 := by simp
-  have hs : S.ncard≤L.ncard+1 := by
+  have hs : S.ncard ≤ L.ncard+1 := by
     simpa only [L,hOne] using Set.ncard_le_ncard_sdiff_add_ncard S ({9} : Set ℕ)
   exact hs.trans (Nat.add_le_add_right less 1)
 
@@ -197,10 +197,10 @@ theorem residual_upper_count (n : ℕ) :
     change 9*a-4=9*b-4 at h
     omega)
   have one : ({3}:Set ℕ).ncard=1 := by simp
-  have lower : S.ncard≤L.ncard+1 := by
+  have lower : S.ncard ≤ L.ncard+1 := by
     simpa only [L,one] using Set.ncard_le_ncard_sdiff_add_ncard S ({3}:Set ℕ)
   rw [hT] at count
-  change R.ncard+S.ncard≤2*n+1
+  change R.ncard+S.ncard ≤ 2*n+1
   omega
 
 
@@ -299,7 +299,7 @@ theorem main : H1 → H2 → OMA.R_Erdos424_erdos_424_variants_exact_density_R1_
           have mask : (c*b)%3=1 := by rw [Nat.mul_mod,cm,bmod]
           exact (generated_constraints hg).2 mask
         · exact Or.inr ⟨c,b,hc,hb,bmod,by omega,by change 3*(c*b)-1+1=3*(c*b); omega,miss⟩
-  have split (n : ℕ) (hn : 3≤n) :
+  have split (n : ℕ) (hn : 3 ≤ n) :
       (R∩Iio n).ncard = 1 + (S∩Iio (n/3+1)).ncard := by
     have seed : ({2}:Set ℕ)∩Iio n = {2} := by
       apply inter_eq_left.mpr
@@ -312,13 +312,13 @@ theorem main : H1 → H2 → OMA.R_Erdos424_erdos_424_variants_exact_density_R1_
       P.partialDensity univ n + Q.partialDensity univ n := by
     rw [partial_density_eq,partial_density_eq,partial_density_eq,count_union dpq,
       Nat.cast_add,add_div]
-  have deviation (n : ℕ) (hn : 3≤n) :
+  have deviation (n : ℕ) (hn : 3 ≤ n) :
       |R.partialDensity univ n-(1/3:ℝ)*S.partialDensity univ (n/3+1)| ≤ 2/(n:ℝ) := by
     let m := n/3+1
     have np : 0 < (n:ℝ) := Nat.cast_pos.mpr (by omega)
     have mp : 0 < (m:ℝ) := Nat.cast_pos.mpr (by dsimp [m]; omega)
-    have lowerNat : n≤3*m := by dsimp [m]; omega
-    have upperNat : 3*m≤n+3 := by dsimp [m]; omega
+    have lowerNat : n ≤ 3*m := by dsimp [m]; omega
+    have upperNat : 3*m ≤ n+3 := by dsimp [m]; omega
     have le₁ : (n:ℝ) ≤ 3*(m:ℝ) := by exact_mod_cast lowerNat
     have le₂ : 3*(m:ℝ) ≤ (n:ℝ)+3 := by exact_mod_cast upperNat
     have ra₁ : 0 ≤ (m:ℝ)/(n:ℝ) - 1/3 := by
@@ -352,15 +352,15 @@ theorem main : H1 → H2 → OMA.R_Erdos424_erdos_424_variants_exact_density_R1_
   let N := max 3 (max (3*max u v) k)
   refine ⟨N,?_⟩
   intro m hm n hn
-  have m3 : 3≤m := by dsimp [N] at hm; omega
-  have n3 : 3≤n := by dsimp [N] at hn; omega
-  have hpm : u≤m/3+1 := by dsimp [N] at hm; omega
-  have hpn : u≤n/3+1 := by dsimp [N] at hn; omega
-  have hqm : v≤m/3+1 := by dsimp [N] at hm; omega
-  have hqn : v≤n/3+1 := by dsimp [N] at hn; omega
-  have hsmall (j : ℕ) (hj : N≤j) : 2/(j:ℝ) ≤ ε/6 := by
+  have m3 : 3 ≤ m := by dsimp [N] at hm; omega
+  have n3 : 3 ≤ n := by dsimp [N] at hn; omega
+  have hpm : u ≤ m/3+1 := by dsimp [N] at hm; omega
+  have hpn : u ≤ n/3+1 := by dsimp [N] at hn; omega
+  have hqm : v ≤ m/3+1 := by dsimp [N] at hm; omega
+  have hqn : v ≤ n/3+1 := by dsimp [N] at hn; omega
+  have hsmall (j : ℕ) (hj : N ≤ j) : 2/(j:ℝ) ≤ ε/6 := by
     have j0 : 0<(j:ℝ) := Nat.cast_pos.mpr (by dsimp [N] at hj; omega)
-    have a : (k:ℝ)≤j := by exact_mod_cast (show k≤j by dsimp [N] at hj; omega)
+    have a : (k:ℝ) ≤ j := by exact_mod_cast (show k ≤ j by dsimp [N] at hj; omega)
     have b := (div_lt_iff₀ ep).mp (hk.trans_le a)
     exact (div_le_iff₀ j0).mpr (by nlinarith only [b])
   have em := (deviation m m3).trans (hsmall m hm)
@@ -380,7 +380,7 @@ theorem main : H1 → H2 → OMA.R_Erdos424_erdos_424_variants_exact_density_R1_
   let fn := (1/3:ℝ)*S.partialDensity univ (n/3+1)
   have et : |fm-fn| < ε/3 := by
     dsimp only [fm,fn]
-    rw [←mul_sub,abs_mul,abs_of_nonneg (by norm_num : (0:ℝ)≤1/3)]
+    rw [←mul_sub,abs_mul,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 1/3)]
     linarith
   rw [show R.partialDensity univ m-R.partialDensity univ n =
     (R.partialDensity univ m-fm) + ((fm-fn)+ -(R.partialDensity univ n-fn)) by ring]
