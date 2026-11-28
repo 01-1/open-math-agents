@@ -33,8 +33,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a046633.main := by
     omega
   refine ⟨fun n hn => ?_, ?_⟩
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-    rw [show m + 4 - 1 = m + 3 by omega, show m + 4 - 3 = m + 1 by omega,
-      show m + 4 - 4 = m by omega]
+    simp only [Nat.reduceSubDiff]
     exact hrec m
   · have hD : denominator = 1 - C 5 * X ^ 1 - X ^ 3 + C 5 * X ^ 4 := by
       simp only [denominator]
@@ -51,8 +50,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a046633.main := by
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
       have hq : (a (m + 4) : ℚ) = 5 * a (m + 3) + a (m + 1) - 5 * a m := by
         exact_mod_cast hrec m
-      simp only [show 1 ≤ m + 4 by omega, show 3 ≤ m + 4 by omega, show 4 ≤ m + 4 by omega,
-        if_true, show m + 4 - 1 = m + 3 by omega, show m + 4 - 3 = m + 1 by omega,
-        show m + 4 - 4 = m by omega, show m + 4 ≠ 0 by omega, show m + 4 ≠ 2 by omega,
-        show m + 4 ≠ 3 by omega, if_false]
+      simp only [show 1 ≤ m + 4 by omega, show 3 ≤ m + 4 by omega, show 4 ≤ m + 4 by omega, if_true, show m + 4 ≠ 0 by omega, show m + 4 ≠ 2 by omega, show m + 4 ≠ 3 by omega, if_false, Nat.reduceSubDiff]
       linarith
