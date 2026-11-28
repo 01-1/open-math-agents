@@ -16,5 +16,5 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R2.H1 := by
   intro p n hp
   rw [Nat.centralBinom_eq_two_mul_choose, two_mul,
     Nat.factorization_choose' (b := Nat.log p (n + n) + 1) hp (Nat.lt_succ_self _)]
-  simp only [two_mul, Finset.Ico_succ_right_eq_Icc, le_refl]
+  simp only [two_mul, Finset.Ico_add_one_right_eq_Icc, le_refl]
 
