@@ -668,3 +668,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R1_H2_R1_H2_R2.H1 
   · exact OMA.Helpers.upw1052_six n hn h6
   · exact OMA.Helpers.upw1052_seven n hn h7
 
+-- Re-run after the statement or reduction merged upstream.
