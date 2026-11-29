@@ -239,3 +239,4 @@ theorem upc1052_main : OMA.R_Erdos1052_erdos_1052_R3_H2_R1.H1 := by
 end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R1.H1 := OMA.Helpers.upc1052_main
+-- Re-run after the statement or reduction merged upstream.
