@@ -41,7 +41,12 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture24.conjecture
       change G.Adj x.1 y.1
       simp [G, h₁, h₂]
     simpa [A] using Fintype.card_le_of_injective f hf
-  have hBR : (b G : ℝ) ≤ 16 := by unfold b; exact_mod_cast hB
-  have hdR : (49 : ℝ) ≤ d := by exact_mod_cast hd
-  have hLR : (0 : ℝ) ≤ L := by positivity
-  linarith [Int.le_ceil ((d : ℝ) / 3)]
+  have hBR : (b G : ℝ) ≤ 16 := Nat.cast_le.mpr hB
+  have hdR : (49 : ℝ) ≤ (d : ℝ) := Nat.cast_le.mpr hd
+  have hLR : (0 : ℝ) ≤ (L : ℝ) := Nat.cast_nonneg L
+  have hceil : (49 : ℝ) / 3 ≤ (⌈(d : ℝ) / 3⌉ : ℝ) :=
+    (div_le_div_of_nonneg_right hdR (by norm_num)).trans (Int.le_ceil _)
+  have hsum : (⌈(d : ℝ) / 3⌉ : ℝ) ≤ (L : ℝ) + (⌈(d : ℝ) / 3⌉ : ℝ) :=
+    le_add_of_nonneg_left hLR
+  have hbad : (49 : ℝ) / 3 ≤ 16 := hceil.trans (hsum.trans (hh.trans hBR))
+  norm_num at hbad
