@@ -130,6 +130,7 @@ echo "merger: job deadline $(date -u -d "@$END" +%FT%TZ)"
 touch "$ROOT/queue.tsv"
 SLOTS=${SLOTS:-16}; declare -A SPID; LAST_REFRESH=0; LAST_OLD=0; OLDJOBS=1; LAST_CREDIT=0; REQ_SHA=""; CPID=""
 source "$ROOT/base/tools/merger_workers.sh" || exit 1
+source "$ROOT/base/tools/merger_handoff.sh" || exit 1
 source "$ROOT/base/tools/merger_step_read.sh" || exit 1
 source "$ROOT/base/tools/merger_order.sh" || exit 1
 source "$ROOT/base/tools/merger_pick.sh" || exit 1
@@ -153,12 +154,13 @@ nap() { local S=$1 L=$(( END - $(date -u +%s) )); [ "$S" -gt "$L" ] && S=$L; [ "
 state_save() {
   local D="$ROOT/state_out" G="git -C $ROOT/base" T C F; rm -rf "$D" && mkdir -p "$D" || return 1
   # An unreadable queue or receipt directory must leave the previous checkpoint in place.
+  : > "$D/writer-turns.tsv" || return 1
   cp "$ROOT/queue.tsv" "$D/queue.tsv" || return 1
   # A finishing worker must still have its row here if the receipt listing
   # below saw only its provisional run marker. Release the lock before Git I/O.
   (
     flock -x -w 30 9 && ls "$ROOT/done" > "$D/done.list" || exit 1
-    if compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
+    if [[ -d "$ROOT/writer-turns" ]] || compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
       python3 -I "$ROOT/base/tools/merger_turn.py" checkpoint "$ORDER_ROWS" "$D" || exit 1
     fi
   ) 9>> "$ROOT/review-checkpoint.lock" || return 1
@@ -171,12 +173,21 @@ state_save() {
    done; exit 0) > "$D/remerge.tsv" || return 1
   if [[ -e "$ROOT/rejected.txt" ]]; then cp "$ROOT/rejected.txt" "$D/rejected.txt" || return 1
   else : > "$D/rejected.txt" || return 1; fi
-  # Save every unconfirmed credit, including the one currently being retried.
-  python3 -I "$ROOT/base/tools/credit_retries.py" snapshot > "$D/credit_retry.txt" || return 1
+  # Snapshot the receipt cursor and credits under the same lock used by
+  # recovery. A torn pair can lose a credit or replay a confirmed one.
+  (
+    flock -s -w 15 9 || exit 1
+    if [[ -s "$ROOT/writer-receipt.cursor" ]]; then
+      cp "$ROOT/writer-receipt.cursor" "$D/writer-receipt.cursor" || exit 1
+    else
+      : > "$D/writer-receipt.cursor" || exit 1
+    fi
+    python3 -I "$ROOT/base/tools/credit_retries.py" snapshot > "$D/credit_retry.txt"
+  ) 9>> "$ROOT/writer-receipt.lock" || return 1
   date -u +%s > "$D/saved" || return 1
   tail -n 400 "$ROOT/vlog.txt" > "$D/vlog.txt" 2>/dev/null || : > "$D/vlog.txt"
   { tail -n 40 "$ROOT/merger_out.txt" 2>/dev/null; } > "$D/status.txt"
-  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt saved vlog.txt status.txt; do
+  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt writer-receipt.cursor writer-turns.tsv saved vlog.txt status.txt; do
         printf '100644 blob %s\t%s\n' "$($G hash-object -w "$D/$F")" "$F"; done | $G mktree) || return 0
   C=$($G -c user.name=oma-merger -c user.email=oma-merger@users.noreply.github.com commit-tree "$T" -m "merger state") || return 0
   timeout 60 $G push -q --force origin "$C:refs/heads/merger-state" 2>/dev/null && echo "merger: state saved ($(wc -l < "$D/queue.tsv") queued)"
@@ -199,17 +210,23 @@ state_load() {  # a new merger (not a restart in place): what the previous one l
   [ $(( $(date -u +%s) - S )) -lt 43200 ] || { echo "merger: saved state too old, ignored"; return 0; }
   D=$(mktemp -d "$ROOT/state-load.XXXXXXXX") || return 1
   files=$($G ls-tree --name-only "$ref") || return 1
-  for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt; do
+  for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt writer-receipt.cursor writer-turns.tsv; do
     if grep -Fqx "$F" <<< "$files"; then $G show "$ref:$F" > "$D/$F" || return 1
     elif [[ $F == queue.tsv || $F == done.list ]]; then return 1
     else : > "$D/$F" || return 1; fi   # older checkpoints predate some of the retry files
   done
+  if [[ -s "$D/writer-turns.tsv" ]]; then
+    python3 -I "$ROOT/base/tools/merger_turn.py" restore-writer "$D/writer-turns.tsv" "$ROOT/writer-turns" || return 1
+  fi
   cat "$D/queue.tsv" >> "$ROOT/queue.tsv" || return 1
   (cd "$ROOT/done" && awk '/^[A-Za-z0-9._-]+$/' "$D/done.list" | xargs -r touch --) || return 1
   while IFS=$'\t' read -r F N; do
     if [[ "$F" =~ ^[0-9]+$ && "$N" =~ ^[0-9]+$ ]]; then echo "$N" > "$ROOT/remerge/$F" || return 1; fi
   done < "$D/remerge.tsv"
   cat "$D/rejected.txt" >> "$ROOT/rejected.txt" && cat "$D/credit_retry.txt" >> "$CREDIT_RETRY_FILE" || return 1
+  if [[ -s "$D/writer-receipt.cursor" ]]; then
+    mv "$D/writer-receipt.cursor" "$ROOT/writer-receipt.cursor" || return 1
+  fi
   # Preserve this immutable list of targets for optional, run-scoped batch recovery.
   mv "$D/queue.tsv" "$ROOT/restored-queue.tsv" || echo "merger: historical batch lookup unavailable" >&2
   rm -rf "$D"
@@ -599,7 +616,14 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   git -C "$B" clean -fdq -- proofs reductions statements 2>/dev/null || true
 }
 refresh
-[ -n "${MERGER_RESUME:-}" ] || state_load || { echo "merger: checkpoint restore failed, leaving saved state intact" >&2; exit 1; }
+if [[ -z ${MERGER_RESUME:-} ]]; then
+  state_load || { echo "merger: checkpoint restore failed, leaving saved state intact" >&2; exit 1; }
+  # A previous runner can have published after its last checkpoint. Start the
+  # spacing clock after we have exclusive ownership, even if it died on push.
+  if [[ -r "$ROOT/base/.github/merger-writer-handoff" || -s "$ROOT/writer-receipt.cursor" ]]; then
+    date +%s > /tmp/oma-last-group-push || exit 1
+  fi
+fi
 # As many slots as the disk holds (each has a full copy of main), keeping 3 GB free.
 SZ=$(du -sm "$ROOT/base" 2>/dev/null | cut -f1); SZ=$(( ${SZ:-500} + 20 ))
 HAVE=$(ls -d "$ROOT"/base_* 2>/dev/null | wc -l); FREE=$(review_disk_free) || FREE=""
@@ -679,6 +703,7 @@ fast_poll() {
   done
 }
 slow_poll() {
+  local LAST_WRITER_RECEIPTS=0
   local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0 LAST_BACKLOG_COPY=0
   while [ "$(date -u +%s)" -lt "$END" ]; do
     NOW=$(date -u +%s)
@@ -727,6 +752,14 @@ slow_poll() {
     if [ -s base/tools/requeue.tsv ] && [ "$(sha1sum base/tools/requeue.tsv | cut -d' ' -f1)" != "$REQ_SHA" ]; then
       REQ_SHA=$(sha1sum base/tools/requeue.tsv | cut -d' ' -f1); grep -v '^#' base/tools/requeue.tsv | spool
       echo "merger: requeued $(grep -vc '^#' base/tools/requeue.tsv) runs"
+    fi
+    if (( NOW - LAST_WRITER_RECEIPTS >= 120 )) &&
+       [[ -r "$ROOT/base/.github/merger-writer-receipts" || -s "$ROOT/writer-receipt.cursor" ]]; then
+      LAST_WRITER_RECEIPTS=$NOW
+      if ! timeout -k 3 45 flock -w 5 "$ROOT/writer-receipt.lock" python3 -I "$ROOT/base/tools/group_receipt.py" recover \
+           "$ROOT/base" "$CREDIT_RETRY_FILE" "$ROOT/writer-receipt.cursor" >> "$ROOT/merger_out.txt"; then
+        echo "$(date -u +%H:%M:%S) writer receipts: recovery delayed" >> "$ROOT/merger_out.txt"
+      fi
     fi
     # credits the site did not record (it answered an error): retry every 10 minutes, at most 5 minutes per pass
     if { [ -s "$CREDIT_RETRY_FILE" ] || [ -s "$ROOT/credit_todo.txt" ]; } &&
@@ -817,12 +850,19 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     fi
   fi
   review_worker_target "$NOW"
-  HIGH_SLOT=$(( ${HIGH_SLOT:-0} > TARGET_SLOTS ? HIGH_SLOT : TARGET_SLOTS ))
+  HANDOFF_LIMIT=0
+  if [[ "$OMA_ORDER_MODE" = use && -r "$ROOT/base/.github/merger-writer-handoff" ]] && (( TARGET_SLOTS == SLOTS )); then
+    HANDOFF_LIMIT=$(handoff_limit "$ROOT" "$NOW") || HANDOFF_LIMIT=0
+  fi
+  HANDOFF_SLOTS=$(( TARGET_SLOTS < MAXS ? MAXS - TARGET_SLOTS : 0 ))
+  (( HANDOFF_SLOTS <= HANDOFF_LIMIT )) || HANDOFF_SLOTS=$HANDOFF_LIMIT
+  LIVE_SLOT_LIMIT=$(( TARGET_SLOTS + HANDOFF_SLOTS ))
+  HIGH_SLOT=$(( ${HIGH_SLOT:-0} > LIVE_SLOT_LIMIT ? HIGH_SLOT : LIVE_SLOT_LIMIT ))
   finish_slot_sync
   running_reviews
-  BUSY=0; NEW_CHECKOUT=0
+  NEW_CHECKOUT=0
   for (( i=1; i<=HIGH_SLOT; i++ )); do
-    if [ -n "${SPID[$i]:-}" ] && kill -0 "${SPID[$i]}" 2>/dev/null; then BUSY=$((BUSY + 1)); continue; fi
+    if [ -n "${SPID[$i]:-}" ] && kill -0 "${SPID[$i]}" 2>/dev/null; then continue; fi
     [ -n "${SPID[$i]:-}" ] && wait "${SPID[$i]}" 2>/dev/null; SPID[$i]=""
     if [[ -n ${SLOT_TICKET[$i]:-} ]]; then
       rm -f -- "${SLOT_TICKET[$i]}" "${SLOT_TICKET[$i]}.path" "${SLOT_TICKET[$i]}.path.tmp"
@@ -855,6 +895,8 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
       echo "$(date -u +%H:%M:%S) review admission deferred: unable to mark the run in progress" >> "$ROOT/merger_out.txt"
       break
     fi
+    # Clear the previous occupant's marker before the child can be counted.
+    rm -f -- "$ROOT/work_$i/writer-waiting"
     OLD=0; [ "$(date -u -d "$UPD" +%s 2>/dev/null || echo 0)" -lt "$START" ] && OLD=1
     [ -n "${MODE:-}" ] && OLD=0   # requeued runs: checked by hand to have no verdict (or a refused merge)
     SLOT_ROW[$i]="$ID.$ATT"
@@ -863,9 +905,14 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     if [[ -n "$PICKED_HEAD" ]]; then SLOT_HEADS[$i]=$PICKED_HEAD; fi
     ordered_verdict "$ID" "$SHA" "$ATT" "$URL" "$OLD" "$i" "$CONC" "$TITLE" "${MODE:-}" & SPID[$i]=$!
     exec {ORDER_FD}>&-
-    BUSY=$((BUSY + 1)); RUNNING_REVIEWS=$(( RUNNING_REVIEWS + 1 ))
+    RUNNING_REVIEWS=$(( RUNNING_REVIEWS + 1 ))
   done
+  BUSY=$RUNNING_REVIEWS
   echo "$BUSY" > "$ROOT/busy"
+  if (( HANDOFF_LIMIT > 0 || WRITER_WAITING > 0 )) && (( NOW - ${LAST_HANDOFF_LOG:-0} >= 15 )); then
+    LAST_HANDOFF_LOG=$NOW
+    echo "$(date -u +%H:%M:%S) writer handoff: reviews $RUNNING_REVIEWS/$TARGET_SLOTS, waiting $WRITER_WAITING/$HANDOFF_LIMIT" >> "$ROOT/merger_out.txt"
+  fi
   # the queue on disk, for the saved state and the pending list (written by the pollers' side)
   if [ $(( NOW - LAST_QSAVE )) -ge 30 ]; then LAST_QSAVE=$NOW; printf '%s\n' "${QL[@]:$QI}" | awk 'NF' > queue.tmp && mv queue.tmp queue.tsv; fi
   sleep 1

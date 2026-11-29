@@ -26,12 +26,13 @@ finish_ordered_review() {
   if [[ $status == 0 && $ORDER_RETRY == 0 ]]; then
     # Workers finish independently. Only the local receipt snapshot takes an
     # exclusive lock. A failed lock leaves the original row available to retry.
-    ( flock -s -w 30 9 && rm -f -- "$ORDER_ROW" ) 9>> "$ROOT/review-checkpoint.lock"
+    ( flock -s -w 30 9 && rm -f -- "${OMA_WRITER_TURN:-$ORDER_ROW}" "$ORDER_ROW" ) 9>> "$ROOT/review-checkpoint.lock"
   fi
 }
 ordered_verdict() {
   export OMA_ORDER_TICKET OMA_ORDER_MODE
   ORDER_ROW="$ORDER_ROWS/$1.$3"; ORDER_RETRY=0
+  if [[ -n ${ROOT:-} ]]; then export OMA_WRITER_TURN="$ROOT/writer-turns/$1.$3"; fi
   trap finish_ordered_review EXIT
   verdict "$@"
 }
