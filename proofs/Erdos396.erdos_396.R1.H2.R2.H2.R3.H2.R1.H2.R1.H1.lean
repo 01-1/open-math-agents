@@ -12,7 +12,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R1_H2_R1.H1 :=
   have hp2 := hp.two_le
   have hle : p ^ a ≤ n + 1 := Nat.le_of_dvd (by omega) hdvd
   have hlog : a ≤ Nat.log p (2 * n) :=
-    (Nat.pow_le_iff_le_log (by omega) (by omega)).mp (by omega)
+    Nat.le_log_of_pow_le (by omega) (by omega)
   have hsub : Finset.Icc 1 a ⊆ Finset.Icc 1 (Nat.log p (2 * n)) := by
     intro j hj
     obtain ⟨hj1, hja⟩ := Finset.mem_Icc.mp hj
