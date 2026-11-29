@@ -1,9 +1,9 @@
 import OMAReductions.R_Erdos382_erdos_382_parts_ii_R1_H2_R1_H2_R1
 import Mathlib
 
-/-! Gaps 16 through 18 have the explicit witness
-[4347828757731537944,4347828757731537962], around the prime square 2085144781².
-This extends the finite cutoff from gap 17 to gap 18. The search and the factorization
+/-! Gaps 16 through 19 have the explicit witness
+[9413433889652568153,9413433889652568172], around the prime square 3068131987².
+The earlier gap-18 certificate centered at 2085144781² is included as well. The search and the factorization
 certificate were obtained independently. For the remaining widths we use rough centers
 in short intervals. H1 is uniform-in-scale simultaneous smoothness of the square
 shifts (the Balog--Wooley construction). H2 asks for a small translation discrepancy
@@ -482,6 +482,494 @@ theorem witness2085144781 : Erdos382.LargestPrimeRepeated 4347828757731537944 43
   · exact bounded_factors hq hd [2, 13, 41, 5113, 18401, 43350889] (by norm_num) (by decide)
 
 
+private lemma pow498397at1 : (2 : ZMod 498397)^1 = 2 := by simp
+private lemma pow498397at2 : (2 : ZMod 498397)^2 = 4 :=
+  bit_even (p:=498397) (g:=2) (e:=1) (x:=2) (z:=4) pow498397at1 (by decide +kernel)
+private lemma pow498397at3 : (2 : ZMod 498397)^3 = 8 :=
+  bit_odd (p:=498397) (g:=2) (e:=1) (x:=2) (z:=8) pow498397at1 (by decide +kernel)
+private lemma pow498397at5 : (2 : ZMod 498397)^5 = 32 :=
+  bit_odd (p:=498397) (g:=2) (e:=2) (x:=4) (z:=32) pow498397at2 (by decide +kernel)
+private lemma pow498397at7 : (2 : ZMod 498397)^7 = 128 :=
+  bit_odd (p:=498397) (g:=2) (e:=3) (x:=8) (z:=128) pow498397at3 (by decide +kernel)
+private lemma pow498397at10 : (2 : ZMod 498397)^10 = 1024 :=
+  bit_even (p:=498397) (g:=2) (e:=5) (x:=32) (z:=1024) pow498397at5 (by decide +kernel)
+private lemma pow498397at11 : (2 : ZMod 498397)^11 = 2048 :=
+  bit_odd (p:=498397) (g:=2) (e:=5) (x:=32) (z:=2048) pow498397at5 (by decide +kernel)
+private lemma pow498397at15 : (2 : ZMod 498397)^15 = 32768 :=
+  bit_odd (p:=498397) (g:=2) (e:=7) (x:=128) (z:=32768) pow498397at7 (by decide +kernel)
+private lemma pow498397at20 : (2 : ZMod 498397)^20 = 51782 :=
+  bit_even (p:=498397) (g:=2) (e:=10) (x:=1024) (z:=51782) pow498397at10 (by decide +kernel)
+private lemma pow498397at23 : (2 : ZMod 498397)^23 = 414256 :=
+  bit_odd (p:=498397) (g:=2) (e:=11) (x:=2048) (z:=414256) pow498397at11 (by decide +kernel)
+private lemma pow498397at30 : (2 : ZMod 498397)^30 = 194686 :=
+  bit_even (p:=498397) (g:=2) (e:=15) (x:=32768) (z:=194686) pow498397at15 (by decide +kernel)
+private lemma pow498397at40 : (2 : ZMod 498397)^40 = 498061 :=
+  bit_even (p:=498397) (g:=2) (e:=20) (x:=51782) (z:=498061) pow498397at20 (by decide +kernel)
+private lemma pow498397at47 : (2 : ZMod 498397)^47 = 455389 :=
+  bit_odd (p:=498397) (g:=2) (e:=23) (x:=414256) (z:=455389) pow498397at23 (by decide +kernel)
+private lemma pow498397at60 : (2 : ZMod 498397)^60 = 45143 :=
+  bit_even (p:=498397) (g:=2) (e:=30) (x:=194686) (z:=45143) pow498397at30 (by decide +kernel)
+private lemma pow498397at61 : (2 : ZMod 498397)^61 = 90286 :=
+  bit_odd (p:=498397) (g:=2) (e:=30) (x:=194686) (z:=90286) pow498397at30 (by decide +kernel)
+private lemma pow498397at81 : (2 : ZMod 498397)^81 = 225792 :=
+  bit_odd (p:=498397) (g:=2) (e:=40) (x:=498061) (z:=225792) pow498397at40 (by decide +kernel)
+private lemma pow498397at94 : (2 : ZMod 498397)^94 = 136797 :=
+  bit_even (p:=498397) (g:=2) (e:=47) (x:=455389) (z:=136797) pow498397at47 (by decide +kernel)
+private lemma pow498397at121 : (2 : ZMod 498397)^121 = 388629 :=
+  bit_odd (p:=498397) (g:=2) (e:=60) (x:=45143) (z:=388629) pow498397at60 (by decide +kernel)
+private lemma pow498397at123 : (2 : ZMod 498397)^123 = 59325 :=
+  bit_odd (p:=498397) (g:=2) (e:=61) (x:=90286) (z:=59325) pow498397at61 (by decide +kernel)
+private lemma pow498397at162 : (2 : ZMod 498397)^162 = 1340 :=
+  bit_even (p:=498397) (g:=2) (e:=81) (x:=225792) (z:=1340) pow498397at81 (by decide +kernel)
+private lemma pow498397at189 : (2 : ZMod 498397)^189 = 214100 :=
+  bit_odd (p:=498397) (g:=2) (e:=94) (x:=136797) (z:=214100) pow498397at94 (by decide +kernel)
+private lemma pow498397at243 : (2 : ZMod 498397)^243 = 34301 :=
+  bit_odd (p:=498397) (g:=2) (e:=121) (x:=388629) (z:=34301) pow498397at121 (by decide +kernel)
+private lemma pow498397at246 : (2 : ZMod 498397)^246 = 274408 :=
+  bit_even (p:=498397) (g:=2) (e:=123) (x:=59325) (z:=274408) pow498397at123 (by decide +kernel)
+private lemma pow498397at324 : (2 : ZMod 498397)^324 = 300409 :=
+  bit_even (p:=498397) (g:=2) (e:=162) (x:=1340) (z:=300409) pow498397at162 (by decide +kernel)
+private lemma pow498397at379 : (2 : ZMod 498397)^379 = 482232 :=
+  bit_odd (p:=498397) (g:=2) (e:=189) (x:=214100) (z:=482232) pow498397at189 (by decide +kernel)
+private lemma pow498397at486 : (2 : ZMod 498397)^486 = 341681 :=
+  bit_even (p:=498397) (g:=2) (e:=243) (x:=34301) (z:=341681) pow498397at243 (by decide +kernel)
+private lemma pow498397at492 : (2 : ZMod 498397)^492 = 436513 :=
+  bit_even (p:=498397) (g:=2) (e:=246) (x:=274408) (z:=436513) pow498397at246 (by decide +kernel)
+private lemma pow498397at648 : (2 : ZMod 498397)^648 = 324094 :=
+  bit_even (p:=498397) (g:=2) (e:=324) (x:=300409) (z:=324094) pow498397at324 (by decide +kernel)
+private lemma pow498397at759 : (2 : ZMod 498397)^759 = 294394 :=
+  bit_odd (p:=498397) (g:=2) (e:=379) (x:=482232) (z:=294394) pow498397at379 (by decide +kernel)
+private lemma pow498397at973 : (2 : ZMod 498397)^973 = 292977 :=
+  bit_odd (p:=498397) (g:=2) (e:=486) (x:=341681) (z:=292977) pow498397at486 (by decide +kernel)
+private lemma pow498397at1297 : (2 : ZMod 498397)^1297 = 4569 :=
+  bit_odd (p:=498397) (g:=2) (e:=648) (x:=324094) (z:=4569) pow498397at648 (by decide +kernel)
+private lemma pow498397at1519 : (2 : ZMod 498397)^1519 = 155430 :=
+  bit_odd (p:=498397) (g:=2) (e:=759) (x:=294394) (z:=155430) pow498397at759 (by decide +kernel)
+private lemma pow498397at1946 : (2 : ZMod 498397)^1946 = 95998 :=
+  bit_even (p:=498397) (g:=2) (e:=973) (x:=292977) (z:=95998) pow498397at973 (by decide +kernel)
+private lemma pow498397at2595 : (2 : ZMod 498397)^2595 = 384571 :=
+  bit_odd (p:=498397) (g:=2) (e:=1297) (x:=4569) (z:=384571) pow498397at1297 (by decide +kernel)
+private lemma pow498397at3039 : (2 : ZMod 498397)^3039 = 371032 :=
+  bit_odd (p:=498397) (g:=2) (e:=1519) (x:=155430) (z:=371032) pow498397at1519 (by decide +kernel)
+private lemma pow498397at3893 : (2 : ZMod 498397)^3893 = 12551 :=
+  bit_odd (p:=498397) (g:=2) (e:=1946) (x:=95998) (z:=12551) pow498397at1946 (by decide +kernel)
+private lemma pow498397at5191 : (2 : ZMod 498397)^5191 = 59728 :=
+  bit_odd (p:=498397) (g:=2) (e:=2595) (x:=384571) (z:=59728) pow498397at2595 (by decide +kernel)
+private lemma pow498397at6078 : (2 : ZMod 498397)^6078 = 17669 :=
+  bit_even (p:=498397) (g:=2) (e:=3039) (x:=371032) (z:=17669) pow498397at3039 (by decide +kernel)
+private lemma pow498397at7787 : (2 : ZMod 498397)^7787 = 68298 :=
+  bit_odd (p:=498397) (g:=2) (e:=3893) (x:=12551) (z:=68298) pow498397at3893 (by decide +kernel)
+private lemma pow498397at10383 : (2 : ZMod 498397)^10383 = 314913 :=
+  bit_odd (p:=498397) (g:=2) (e:=5191) (x:=59728) (z:=314913) pow498397at5191 (by decide +kernel)
+private lemma pow498397at12156 : (2 : ZMod 498397)^12156 = 197039 :=
+  bit_even (p:=498397) (g:=2) (e:=6078) (x:=17669) (z:=197039) pow498397at6078 (by decide +kernel)
+private lemma pow498397at15574 : (2 : ZMod 498397)^15574 = 119281 :=
+  bit_even (p:=498397) (g:=2) (e:=7787) (x:=68298) (z:=119281) pow498397at7787 (by decide +kernel)
+private lemma pow498397at20766 : (2 : ZMod 498397)^20766 = 159303 :=
+  bit_even (p:=498397) (g:=2) (e:=10383) (x:=314913) (z:=159303) pow498397at10383 (by decide +kernel)
+private lemma pow498397at31149 : (2 : ZMod 498397)^31149 = 435604 :=
+  bit_odd (p:=498397) (g:=2) (e:=15574) (x:=119281) (z:=435604) pow498397at15574 (by decide +kernel)
+private lemma pow498397at41533 : (2 : ZMod 498397)^41533 = 134726 :=
+  bit_odd (p:=498397) (g:=2) (e:=20766) (x:=159303) (z:=134726) pow498397at20766 (by decide +kernel)
+private lemma pow498397at62299 : (2 : ZMod 498397)^62299 = 284364 :=
+  bit_odd (p:=498397) (g:=2) (e:=31149) (x:=435604) (z:=284364) pow498397at31149 (by decide +kernel)
+private lemma pow498397at83066 : (2 : ZMod 498397)^83066 = 473130 :=
+  bit_even (p:=498397) (g:=2) (e:=41533) (x:=134726) (z:=473130) pow498397at41533 (by decide +kernel)
+private lemma pow498397at124599 : (2 : ZMod 498397)^124599 = 428065 :=
+  bit_odd (p:=498397) (g:=2) (e:=62299) (x:=284364) (z:=428065) pow498397at62299 (by decide +kernel)
+private lemma pow498397at166132 : (2 : ZMod 498397)^166132 = 473129 :=
+  bit_even (p:=498397) (g:=2) (e:=83066) (x:=473130) (z:=473129) pow498397at83066 (by decide +kernel)
+private lemma pow498397at249198 : (2 : ZMod 498397)^249198 = 498396 :=
+  bit_even (p:=498397) (g:=2) (e:=124599) (x:=428065) (z:=498396) pow498397at124599 (by decide +kernel)
+private lemma pow498397at498396 : (2 : ZMod 498397)^498396 = 1 :=
+  bit_even (p:=498397) (g:=2) (e:=249198) (x:=498396) (z:=1) pow498397at249198 (by decide +kernel)
+
+private theorem prime498397 : Nat.Prime 498397 := by
+  refine lucas_primality 498397 ((2:ℕ):ZMod 498397) pow498397at498396 (fun q hq hd => ?_)
+  have e : 498397-1 = ([2^2, 3^1, 41^1, 1013^1] : List ℕ).prod := by decide +kernel
+  rw [e] at hd
+  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+  rcases hx with rfl | rfl | rfl | rfl
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 2)).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 498397)^249198 ≠ 1
+    rw [pow498397at249198]
+    decide +kernel
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 3)).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 498397)^166132 ≠ 1
+    rw [pow498397at166132]
+    decide +kernel
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 41)).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 498397)^12156 ≠ 1
+    rw [pow498397at12156]
+    decide +kernel
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 1013)).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 498397)^492 ≠ 1
+    rw [pow498397at492]
+    decide +kernel
+
+private lemma pow56817259at1 : (2 : ZMod 56817259)^1 = 2 := by simp
+private lemma pow56817259at2 : (2 : ZMod 56817259)^2 = 4 :=
+  bit_even (p:=56817259) (g:=2) (e:=1) (x:=2) (z:=4) pow56817259at1 (by decide +kernel)
+private lemma pow56817259at3 : (2 : ZMod 56817259)^3 = 8 :=
+  bit_odd (p:=56817259) (g:=2) (e:=1) (x:=2) (z:=8) pow56817259at1 (by decide +kernel)
+private lemma pow56817259at4 : (2 : ZMod 56817259)^4 = 16 :=
+  bit_even (p:=56817259) (g:=2) (e:=2) (x:=4) (z:=16) pow56817259at2 (by decide +kernel)
+private lemma pow56817259at5 : (2 : ZMod 56817259)^5 = 32 :=
+  bit_odd (p:=56817259) (g:=2) (e:=2) (x:=4) (z:=32) pow56817259at2 (by decide +kernel)
+private lemma pow56817259at6 : (2 : ZMod 56817259)^6 = 64 :=
+  bit_even (p:=56817259) (g:=2) (e:=3) (x:=8) (z:=64) pow56817259at3 (by decide +kernel)
+private lemma pow56817259at7 : (2 : ZMod 56817259)^7 = 128 :=
+  bit_odd (p:=56817259) (g:=2) (e:=3) (x:=8) (z:=128) pow56817259at3 (by decide +kernel)
+private lemma pow56817259at9 : (2 : ZMod 56817259)^9 = 512 :=
+  bit_odd (p:=56817259) (g:=2) (e:=4) (x:=16) (z:=512) pow56817259at4 (by decide +kernel)
+private lemma pow56817259at11 : (2 : ZMod 56817259)^11 = 2048 :=
+  bit_odd (p:=56817259) (g:=2) (e:=5) (x:=32) (z:=2048) pow56817259at5 (by decide +kernel)
+private lemma pow56817259at13 : (2 : ZMod 56817259)^13 = 8192 :=
+  bit_odd (p:=56817259) (g:=2) (e:=6) (x:=64) (z:=8192) pow56817259at6 (by decide +kernel)
+private lemma pow56817259at14 : (2 : ZMod 56817259)^14 = 16384 :=
+  bit_even (p:=56817259) (g:=2) (e:=7) (x:=128) (z:=16384) pow56817259at7 (by decide +kernel)
+private lemma pow56817259at18 : (2 : ZMod 56817259)^18 = 262144 :=
+  bit_even (p:=56817259) (g:=2) (e:=9) (x:=512) (z:=262144) pow56817259at9 (by decide +kernel)
+private lemma pow56817259at22 : (2 : ZMod 56817259)^22 = 4194304 :=
+  bit_even (p:=56817259) (g:=2) (e:=11) (x:=2048) (z:=4194304) pow56817259at11 (by decide +kernel)
+private lemma pow56817259at27 : (2 : ZMod 56817259)^27 = 20583210 :=
+  bit_odd (p:=56817259) (g:=2) (e:=13) (x:=8192) (z:=20583210) pow56817259at13 (by decide +kernel)
+private lemma pow56817259at28 : (2 : ZMod 56817259)^28 = 41166420 :=
+  bit_even (p:=56817259) (g:=2) (e:=14) (x:=16384) (z:=41166420) pow56817259at14 (by decide +kernel)
+private lemma pow56817259at36 : (2 : ZMod 56817259)^36 = 27410605 :=
+  bit_even (p:=56817259) (g:=2) (e:=18) (x:=262144) (z:=27410605) pow56817259at18 (by decide +kernel)
+private lemma pow56817259at45 : (2 : ZMod 56817259)^45 = 366787 :=
+  bit_odd (p:=56817259) (g:=2) (e:=22) (x:=4194304) (z:=366787) pow56817259at22 (by decide +kernel)
+private lemma pow56817259at54 : (2 : ZMod 56817259)^54 = 17343167 :=
+  bit_even (p:=56817259) (g:=2) (e:=27) (x:=20583210) (z:=17343167) pow56817259at27 (by decide +kernel)
+private lemma pow56817259at57 : (2 : ZMod 56817259)^57 = 25110818 :=
+  bit_odd (p:=56817259) (g:=2) (e:=28) (x:=41166420) (z:=25110818) pow56817259at28 (by decide +kernel)
+private lemma pow56817259at72 : (2 : ZMod 56817259)^72 = 3739386 :=
+  bit_even (p:=56817259) (g:=2) (e:=36) (x:=27410605) (z:=3739386) pow56817259at36 (by decide +kernel)
+private lemma pow56817259at91 : (2 : ZMod 56817259)^91 = 35685373 :=
+  bit_odd (p:=56817259) (g:=2) (e:=45) (x:=366787) (z:=35685373) pow56817259at45 (by decide +kernel)
+private lemma pow56817259at108 : (2 : ZMod 56817259)^108 = 42814458 :=
+  bit_even (p:=56817259) (g:=2) (e:=54) (x:=17343167) (z:=42814458) pow56817259at54 (by decide +kernel)
+private lemma pow56817259at114 : (2 : ZMod 56817259)^114 = 12896880 :=
+  bit_even (p:=56817259) (g:=2) (e:=57) (x:=25110818) (z:=12896880) pow56817259at57 (by decide +kernel)
+private lemma pow56817259at144 : (2 : ZMod 56817259)^144 = 52948060 :=
+  bit_even (p:=56817259) (g:=2) (e:=72) (x:=3739386) (z:=52948060) pow56817259at72 (by decide +kernel)
+private lemma pow56817259at182 : (2 : ZMod 56817259)^182 = 52009539 :=
+  bit_even (p:=56817259) (g:=2) (e:=91) (x:=35685373) (z:=52009539) pow56817259at91 (by decide +kernel)
+private lemma pow56817259at216 : (2 : ZMod 56817259)^216 = 29615277 :=
+  bit_even (p:=56817259) (g:=2) (e:=108) (x:=42814458) (z:=29615277) pow56817259at108 (by decide +kernel)
+private lemma pow56817259at288 : (2 : ZMod 56817259)^288 = 34962209 :=
+  bit_even (p:=56817259) (g:=2) (e:=144) (x:=52948060) (z:=34962209) pow56817259at144 (by decide +kernel)
+private lemma pow56817259at365 : (2 : ZMod 56817259)^365 = 3122112 :=
+  bit_odd (p:=56817259) (g:=2) (e:=182) (x:=52009539) (z:=3122112) pow56817259at182 (by decide +kernel)
+private lemma pow56817259at433 : (2 : ZMod 56817259)^433 = 26628874 :=
+  bit_odd (p:=56817259) (g:=2) (e:=216) (x:=29615277) (z:=26628874) pow56817259at216 (by decide +kernel)
+private lemma pow56817259at577 : (2 : ZMod 56817259)^577 = 4818674 :=
+  bit_odd (p:=56817259) (g:=2) (e:=288) (x:=34962209) (z:=4818674) pow56817259at288 (by decide +kernel)
+private lemma pow56817259at730 : (2 : ZMod 56817259)^730 = 14386504 :=
+  bit_even (p:=56817259) (g:=2) (e:=365) (x:=3122112) (z:=14386504) pow56817259at365 (by decide +kernel)
+private lemma pow56817259at866 : (2 : ZMod 56817259)^866 = 38472104 :=
+  bit_even (p:=56817259) (g:=2) (e:=433) (x:=26628874) (z:=38472104) pow56817259at433 (by decide +kernel)
+private lemma pow56817259at1155 : (2 : ZMod 56817259)^1155 = 49313715 :=
+  bit_odd (p:=56817259) (g:=2) (e:=577) (x:=4818674) (z:=49313715) pow56817259at577 (by decide +kernel)
+private lemma pow56817259at1460 : (2 : ZMod 56817259)^1460 = 29398953 :=
+  bit_even (p:=56817259) (g:=2) (e:=730) (x:=14386504) (z:=29398953) pow56817259at730 (by decide +kernel)
+private lemma pow56817259at1733 : (2 : ZMod 56817259)^1733 = 15265456 :=
+  bit_odd (p:=56817259) (g:=2) (e:=866) (x:=38472104) (z:=15265456) pow56817259at866 (by decide +kernel)
+private lemma pow56817259at2311 : (2 : ZMod 56817259)^2311 = 49055995 :=
+  bit_odd (p:=56817259) (g:=2) (e:=1155) (x:=49313715) (z:=49055995) pow56817259at1155 (by decide +kernel)
+private lemma pow56817259at2920 : (2 : ZMod 56817259)^2920 = 32131368 :=
+  bit_even (p:=56817259) (g:=2) (e:=1460) (x:=29398953) (z:=32131368) pow56817259at1460 (by decide +kernel)
+private lemma pow56817259at3467 : (2 : ZMod 56817259)^3467 = 11320707 :=
+  bit_odd (p:=56817259) (g:=2) (e:=1733) (x:=15265456) (z:=11320707) pow56817259at1733 (by decide +kernel)
+private lemma pow56817259at4623 : (2 : ZMod 56817259)^4623 = 30847936 :=
+  bit_odd (p:=56817259) (g:=2) (e:=2311) (x:=49055995) (z:=30847936) pow56817259at2311 (by decide +kernel)
+private lemma pow56817259at5840 : (2 : ZMod 56817259)^5840 = 43962935 :=
+  bit_even (p:=56817259) (g:=2) (e:=2920) (x:=32131368) (z:=43962935) pow56817259at2920 (by decide +kernel)
+private lemma pow56817259at6935 : (2 : ZMod 56817259)^6935 = 11113207 :=
+  bit_odd (p:=56817259) (g:=2) (e:=3467) (x:=11320707) (z:=11113207) pow56817259at3467 (by decide +kernel)
+private lemma pow56817259at9247 : (2 : ZMod 56817259)^9247 = 29095705 :=
+  bit_odd (p:=56817259) (g:=2) (e:=4623) (x:=30847936) (z:=29095705) pow56817259at4623 (by decide +kernel)
+private lemma pow56817259at11681 : (2 : ZMod 56817259)^11681 = 44761590 :=
+  bit_odd (p:=56817259) (g:=2) (e:=5840) (x:=43962935) (z:=44761590) pow56817259at5840 (by decide +kernel)
+private lemma pow56817259at13871 : (2 : ZMod 56817259)^13871 = 12862947 :=
+  bit_odd (p:=56817259) (g:=2) (e:=6935) (x:=11113207) (z:=12862947) pow56817259at6935 (by decide +kernel)
+private lemma pow56817259at18495 : (2 : ZMod 56817259)^18495 = 41501227 :=
+  bit_odd (p:=56817259) (g:=2) (e:=9247) (x:=29095705) (z:=41501227) pow56817259at9247 (by decide +kernel)
+private lemma pow56817259at23362 : (2 : ZMod 56817259)^23362 = 38342971 :=
+  bit_even (p:=56817259) (g:=2) (e:=11681) (x:=44761590) (z:=38342971) pow56817259at11681 (by decide +kernel)
+private lemma pow56817259at27742 : (2 : ZMod 56817259)^27742 = 24646751 :=
+  bit_even (p:=56817259) (g:=2) (e:=13871) (x:=12862947) (z:=24646751) pow56817259at13871 (by decide +kernel)
+private lemma pow56817259at36990 : (2 : ZMod 56817259)^36990 = 43981573 :=
+  bit_even (p:=56817259) (g:=2) (e:=18495) (x:=41501227) (z:=43981573) pow56817259at18495 (by decide +kernel)
+private lemma pow56817259at46724 : (2 : ZMod 56817259)^46724 = 30898009 :=
+  bit_even (p:=56817259) (g:=2) (e:=23362) (x:=38342971) (z:=30898009) pow56817259at23362 (by decide +kernel)
+private lemma pow56817259at55485 : (2 : ZMod 56817259)^55485 = 27352563 :=
+  bit_odd (p:=56817259) (g:=2) (e:=27742) (x:=24646751) (z:=27352563) pow56817259at27742 (by decide +kernel)
+private lemma pow56817259at73980 : (2 : ZMod 56817259)^73980 = 11016008 :=
+  bit_even (p:=56817259) (g:=2) (e:=36990) (x:=43981573) (z:=11016008) pow56817259at36990 (by decide +kernel)
+private lemma pow56817259at93449 : (2 : ZMod 56817259)^93449 = 45754928 :=
+  bit_odd (p:=56817259) (g:=2) (e:=46724) (x:=30898009) (z:=45754928) pow56817259at46724 (by decide +kernel)
+private lemma pow56817259at110971 : (2 : ZMod 56817259)^110971 = 49359652 :=
+  bit_odd (p:=56817259) (g:=2) (e:=55485) (x:=27352563) (z:=49359652) pow56817259at55485 (by decide +kernel)
+private lemma pow56817259at147961 : (2 : ZMod 56817259)^147961 = 56490562 :=
+  bit_odd (p:=56817259) (g:=2) (e:=73980) (x:=11016008) (z:=56490562) pow56817259at73980 (by decide +kernel)
+private lemma pow56817259at186898 : (2 : ZMod 56817259)^186898 = 52480778 :=
+  bit_even (p:=56817259) (g:=2) (e:=93449) (x:=45754928) (z:=52480778) pow56817259at93449 (by decide +kernel)
+private lemma pow56817259at221942 : (2 : ZMod 56817259)^221942 = 44108004 :=
+  bit_even (p:=56817259) (g:=2) (e:=110971) (x:=49359652) (z:=44108004) pow56817259at110971 (by decide +kernel)
+private lemma pow56817259at295923 : (2 : ZMod 56817259)^295923 = 56234814 :=
+  bit_odd (p:=56817259) (g:=2) (e:=147961) (x:=56490562) (z:=56234814) pow56817259at147961 (by decide +kernel)
+private lemma pow56817259at373797 : (2 : ZMod 56817259)^373797 = 7148931 :=
+  bit_odd (p:=56817259) (g:=2) (e:=186898) (x:=52480778) (z:=7148931) pow56817259at186898 (by decide +kernel)
+private lemma pow56817259at443884 : (2 : ZMod 56817259)^443884 = 2033774 :=
+  bit_even (p:=56817259) (g:=2) (e:=221942) (x:=44108004) (z:=2033774) pow56817259at221942 (by decide +kernel)
+private lemma pow56817259at591846 : (2 : ZMod 56817259)^591846 = 43141795 :=
+  bit_even (p:=56817259) (g:=2) (e:=295923) (x:=56234814) (z:=43141795) pow56817259at295923 (by decide +kernel)
+private lemma pow56817259at747595 : (2 : ZMod 56817259)^747595 = 9492745 :=
+  bit_odd (p:=56817259) (g:=2) (e:=373797) (x:=7148931) (z:=9492745) pow56817259at373797 (by decide +kernel)
+private lemma pow56817259at887769 : (2 : ZMod 56817259)^887769 = 50907529 :=
+  bit_odd (p:=56817259) (g:=2) (e:=443884) (x:=2033774) (z:=50907529) pow56817259at443884 (by decide +kernel)
+private lemma pow56817259at1183692 : (2 : ZMod 56817259)^1183692 = 46322371 :=
+  bit_even (p:=56817259) (g:=2) (e:=591846) (x:=43141795) (z:=46322371) pow56817259at591846 (by decide +kernel)
+private lemma pow56817259at1495191 : (2 : ZMod 56817259)^1495191 = 12904791 :=
+  bit_odd (p:=56817259) (g:=2) (e:=747595) (x:=9492745) (z:=12904791) pow56817259at747595 (by decide +kernel)
+private lemma pow56817259at1775539 : (2 : ZMod 56817259)^1775539 = 42745416 :=
+  bit_odd (p:=56817259) (g:=2) (e:=887769) (x:=50907529) (z:=42745416) pow56817259at887769 (by decide +kernel)
+private lemma pow56817259at2367385 : (2 : ZMod 56817259)^2367385 = 5655073 :=
+  bit_odd (p:=56817259) (g:=2) (e:=1183692) (x:=46322371) (z:=5655073) pow56817259at1183692 (by decide +kernel)
+private lemma pow56817259at2990382 : (2 : ZMod 56817259)^2990382 = 28751580 :=
+  bit_even (p:=56817259) (g:=2) (e:=1495191) (x:=12904791) (z:=28751580) pow56817259at1495191 (by decide +kernel)
+private lemma pow56817259at3551078 : (2 : ZMod 56817259)^3551078 = 38395540 :=
+  bit_even (p:=56817259) (g:=2) (e:=1775539) (x:=42745416) (z:=38395540) pow56817259at1775539 (by decide +kernel)
+private lemma pow56817259at4734771 : (2 : ZMod 56817259)^4734771 = 1459027 :=
+  bit_odd (p:=56817259) (g:=2) (e:=2367385) (x:=5655073) (z:=1459027) pow56817259at2367385 (by decide +kernel)
+private lemma pow56817259at7102157 : (2 : ZMod 56817259)^7102157 = 30953018 :=
+  bit_odd (p:=56817259) (g:=2) (e:=3551078) (x:=38395540) (z:=30953018) pow56817259at3551078 (by decide +kernel)
+private lemma pow56817259at9469543 : (2 : ZMod 56817259)^9469543 = 31904811 :=
+  bit_odd (p:=56817259) (g:=2) (e:=4734771) (x:=1459027) (z:=31904811) pow56817259at4734771 (by decide +kernel)
+private lemma pow56817259at14204314 : (2 : ZMod 56817259)^14204314 = 54918269 :=
+  bit_even (p:=56817259) (g:=2) (e:=7102157) (x:=30953018) (z:=54918269) pow56817259at7102157 (by decide +kernel)
+private lemma pow56817259at18939086 : (2 : ZMod 56817259)^18939086 = 31904810 :=
+  bit_even (p:=56817259) (g:=2) (e:=9469543) (x:=31904811) (z:=31904810) pow56817259at9469543 (by decide +kernel)
+private lemma pow56817259at28408629 : (2 : ZMod 56817259)^28408629 = 56817258 :=
+  bit_odd (p:=56817259) (g:=2) (e:=14204314) (x:=54918269) (z:=56817258) pow56817259at14204314 (by decide +kernel)
+private lemma pow56817259at56817258 : (2 : ZMod 56817259)^56817258 = 1 :=
+  bit_even (p:=56817259) (g:=2) (e:=28408629) (x:=56817258) (z:=1) pow56817259at28408629 (by decide +kernel)
+
+private theorem prime56817259 : Nat.Prime 56817259 := by
+  refine lucas_primality 56817259 ((2:ℕ):ZMod 56817259) pow56817259at56817258 (fun q hq hd => ?_)
+  have e : 56817259-1 = ([2^1, 3^1, 19^1, 498397^1] : List ℕ).prod := by decide +kernel
+  rw [e] at hd
+  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+  rcases hx with rfl | rfl | rfl | rfl
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 2)).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 56817259)^28408629 ≠ 1
+    rw [pow56817259at28408629]
+    decide +kernel
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 3)).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 56817259)^18939086 ≠ 1
+    rw [pow56817259at18939086]
+    decide +kernel
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 19)).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 56817259)^2990382 ≠ 1
+    rw [pow56817259at2990382]
+    decide +kernel
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq prime498397).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 56817259)^114 ≠ 1
+    rw [pow56817259at114]
+    decide +kernel
+
+private lemma pow3068131987at1 : (2 : ZMod 3068131987)^1 = 2 := by simp
+private lemma pow3068131987at2 : (2 : ZMod 3068131987)^2 = 4 :=
+  bit_even (p:=3068131987) (g:=2) (e:=1) (x:=2) (z:=4) pow3068131987at1 (by decide +kernel)
+private lemma pow3068131987at3 : (2 : ZMod 3068131987)^3 = 8 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=1) (x:=2) (z:=8) pow3068131987at1 (by decide +kernel)
+private lemma pow3068131987at5 : (2 : ZMod 3068131987)^5 = 32 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=2) (x:=4) (z:=32) pow3068131987at2 (by decide +kernel)
+private lemma pow3068131987at6 : (2 : ZMod 3068131987)^6 = 64 :=
+  bit_even (p:=3068131987) (g:=2) (e:=3) (x:=8) (z:=64) pow3068131987at3 (by decide +kernel)
+private lemma pow3068131987at7 : (2 : ZMod 3068131987)^7 = 128 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=3) (x:=8) (z:=128) pow3068131987at3 (by decide +kernel)
+private lemma pow3068131987at11 : (2 : ZMod 3068131987)^11 = 2048 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=5) (x:=32) (z:=2048) pow3068131987at5 (by decide +kernel)
+private lemma pow3068131987at13 : (2 : ZMod 3068131987)^13 = 8192 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=6) (x:=64) (z:=8192) pow3068131987at6 (by decide +kernel)
+private lemma pow3068131987at15 : (2 : ZMod 3068131987)^15 = 32768 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=7) (x:=128) (z:=32768) pow3068131987at7 (by decide +kernel)
+private lemma pow3068131987at22 : (2 : ZMod 3068131987)^22 = 4194304 :=
+  bit_even (p:=3068131987) (g:=2) (e:=11) (x:=2048) (z:=4194304) pow3068131987at11 (by decide +kernel)
+private lemma pow3068131987at27 : (2 : ZMod 3068131987)^27 = 134217728 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=13) (x:=8192) (z:=134217728) pow3068131987at13 (by decide +kernel)
+private lemma pow3068131987at30 : (2 : ZMod 3068131987)^30 = 1073741824 :=
+  bit_even (p:=3068131987) (g:=2) (e:=15) (x:=32768) (z:=1073741824) pow3068131987at15 (by decide +kernel)
+private lemma pow3068131987at45 : (2 : ZMod 3068131987)^45 = 2102593903 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=22) (x:=4194304) (z:=2102593903) pow3068131987at22 (by decide +kernel)
+private lemma pow3068131987at54 : (2 : ZMod 3068131987)^54 = 2681882886 :=
+  bit_even (p:=3068131987) (g:=2) (e:=27) (x:=134217728) (z:=2681882886) pow3068131987at27 (by decide +kernel)
+private lemma pow3068131987at60 : (2 : ZMod 3068131987)^60 = 2893245419 :=
+  bit_even (p:=3068131987) (g:=2) (e:=30) (x:=1073741824) (z:=2893245419) pow3068131987at30 (by decide +kernel)
+private lemma pow3068131987at91 : (2 : ZMod 3068131987)^91 = 2922246836 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=45) (x:=2102593903) (z:=2922246836) pow3068131987at45 (by decide +kernel)
+private lemma pow3068131987at121 : (2 : ZMod 3068131987)^121 = 2634043643 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=60) (x:=2893245419) (z:=2634043643) pow3068131987at60 (by decide +kernel)
+private lemma pow3068131987at182 : (2 : ZMod 3068131987)^182 = 2374232900 :=
+  bit_even (p:=3068131987) (g:=2) (e:=91) (x:=2922246836) (z:=2374232900) pow3068131987at91 (by decide +kernel)
+private lemma pow3068131987at243 : (2 : ZMod 3068131987)^243 = 416667181 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=121) (x:=2634043643) (z:=416667181) pow3068131987at121 (by decide +kernel)
+private lemma pow3068131987at365 : (2 : ZMod 3068131987)^365 = 2143457685 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=182) (x:=2374232900) (z:=2143457685) pow3068131987at182 (by decide +kernel)
+private lemma pow3068131987at487 : (2 : ZMod 3068131987)^487 = 2177182455 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=243) (x:=416667181) (z:=2177182455) pow3068131987at243 (by decide +kernel)
+private lemma pow3068131987at731 : (2 : ZMod 3068131987)^731 = 1275608630 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=365) (x:=2143457685) (z:=1275608630) pow3068131987at365 (by decide +kernel)
+private lemma pow3068131987at975 : (2 : ZMod 3068131987)^975 = 2940099601 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=487) (x:=2177182455) (z:=2940099601) pow3068131987at487 (by decide +kernel)
+private lemma pow3068131987at1462 : (2 : ZMod 3068131987)^1462 = 2293407678 :=
+  bit_even (p:=3068131987) (g:=2) (e:=731) (x:=1275608630) (z:=2293407678) pow3068131987at731 (by decide +kernel)
+private lemma pow3068131987at1950 : (2 : ZMod 3068131987)^1950 = 2078120863 :=
+  bit_even (p:=3068131987) (g:=2) (e:=975) (x:=2940099601) (z:=2078120863) pow3068131987at975 (by decide +kernel)
+private lemma pow3068131987at2925 : (2 : ZMod 3068131987)^2925 = 1180153798 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=1462) (x:=2293407678) (z:=1180153798) pow3068131987at1462 (by decide +kernel)
+private lemma pow3068131987at3901 : (2 : ZMod 3068131987)^3901 = 256360294 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=1950) (x:=2078120863) (z:=256360294) pow3068131987at1950 (by decide +kernel)
+private lemma pow3068131987at5851 : (2 : ZMod 3068131987)^5851 = 1570454009 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=2925) (x:=1180153798) (z:=1570454009) pow3068131987at2925 (by decide +kernel)
+private lemma pow3068131987at7802 : (2 : ZMod 3068131987)^7802 = 1266091571 :=
+  bit_even (p:=3068131987) (g:=2) (e:=3901) (x:=256360294) (z:=1266091571) pow3068131987at3901 (by decide +kernel)
+private lemma pow3068131987at11703 : (2 : ZMod 3068131987)^11703 = 1593107073 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=5851) (x:=1570454009) (z:=1593107073) pow3068131987at5851 (by decide +kernel)
+private lemma pow3068131987at15605 : (2 : ZMod 3068131987)^15605 = 17994622 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=7802) (x:=1266091571) (z:=17994622) pow3068131987at7802 (by decide +kernel)
+private lemma pow3068131987at23407 : (2 : ZMod 3068131987)^23407 = 1765848456 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=11703) (x:=1593107073) (z:=1765848456) pow3068131987at11703 (by decide +kernel)
+private lemma pow3068131987at31210 : (2 : ZMod 3068131987)^31210 = 1907278878 :=
+  bit_even (p:=3068131987) (g:=2) (e:=15605) (x:=17994622) (z:=1907278878) pow3068131987at15605 (by decide +kernel)
+private lemma pow3068131987at46815 : (2 : ZMod 3068131987)^46815 = 2948290807 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=23407) (x:=1765848456) (z:=2948290807) pow3068131987at23407 (by decide +kernel)
+private lemma pow3068131987at62421 : (2 : ZMod 3068131987)^62421 = 2391137460 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=31210) (x:=1907278878) (z:=2391137460) pow3068131987at31210 (by decide +kernel)
+private lemma pow3068131987at93631 : (2 : ZMod 3068131987)^93631 = 2002874644 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=46815) (x:=2948290807) (z:=2002874644) pow3068131987at46815 (by decide +kernel)
+private lemma pow3068131987at124842 : (2 : ZMod 3068131987)^124842 = 1844462811 :=
+  bit_even (p:=3068131987) (g:=2) (e:=62421) (x:=2391137460) (z:=1844462811) pow3068131987at62421 (by decide +kernel)
+private lemma pow3068131987at187263 : (2 : ZMod 3068131987)^187263 = 691187688 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=93631) (x:=2002874644) (z:=691187688) pow3068131987at93631 (by decide +kernel)
+private lemma pow3068131987at249685 : (2 : ZMod 3068131987)^249685 = 578192573 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=124842) (x:=1844462811) (z:=578192573) pow3068131987at124842 (by decide +kernel)
+private lemma pow3068131987at374527 : (2 : ZMod 3068131987)^374527 = 1177424143 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=187263) (x:=691187688) (z:=1177424143) pow3068131987at187263 (by decide +kernel)
+private lemma pow3068131987at499370 : (2 : ZMod 3068131987)^499370 = 1808284991 :=
+  bit_even (p:=3068131987) (g:=2) (e:=249685) (x:=578192573) (z:=1808284991) pow3068131987at249685 (by decide +kernel)
+private lemma pow3068131987at749055 : (2 : ZMod 3068131987)^749055 = 1996066572 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=374527) (x:=1177424143) (z:=1996066572) pow3068131987at374527 (by decide +kernel)
+private lemma pow3068131987at998740 : (2 : ZMod 3068131987)^998740 = 997475662 :=
+  bit_even (p:=3068131987) (g:=2) (e:=499370) (x:=1808284991) (z:=997475662) pow3068131987at499370 (by decide +kernel)
+private lemma pow3068131987at1498111 : (2 : ZMod 3068131987)^1498111 = 1096809493 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=749055) (x:=1996066572) (z:=1096809493) pow3068131987at749055 (by decide +kernel)
+private lemma pow3068131987at1997481 : (2 : ZMod 3068131987)^1997481 = 1623558638 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=998740) (x:=997475662) (z:=1623558638) pow3068131987at998740 (by decide +kernel)
+private lemma pow3068131987at2996222 : (2 : ZMod 3068131987)^2996222 = 1450709521 :=
+  bit_even (p:=3068131987) (g:=2) (e:=1498111) (x:=1096809493) (z:=1450709521) pow3068131987at1498111 (by decide +kernel)
+private lemma pow3068131987at3994963 : (2 : ZMod 3068131987)^3994963 = 1141706153 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=1997481) (x:=1623558638) (z:=1141706153) pow3068131987at1997481 (by decide +kernel)
+private lemma pow3068131987at5992445 : (2 : ZMod 3068131987)^5992445 = 819749887 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=2996222) (x:=1450709521) (z:=819749887) pow3068131987at2996222 (by decide +kernel)
+private lemma pow3068131987at7989927 : (2 : ZMod 3068131987)^7989927 = 2646841936 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=3994963) (x:=1141706153) (z:=2646841936) pow3068131987at3994963 (by decide +kernel)
+private lemma pow3068131987at11984890 : (2 : ZMod 3068131987)^11984890 = 476445009 :=
+  bit_even (p:=3068131987) (g:=2) (e:=5992445) (x:=819749887) (z:=476445009) pow3068131987at5992445 (by decide +kernel)
+private lemma pow3068131987at15979854 : (2 : ZMod 3068131987)^15979854 = 1751342627 :=
+  bit_even (p:=3068131987) (g:=2) (e:=7989927) (x:=2646841936) (z:=1751342627) pow3068131987at7989927 (by decide +kernel)
+private lemma pow3068131987at23969781 : (2 : ZMod 3068131987)^23969781 = 1968828911 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=11984890) (x:=476445009) (z:=1968828911) pow3068131987at11984890 (by decide +kernel)
+private lemma pow3068131987at31959708 : (2 : ZMod 3068131987)^31959708 = 1049264422 :=
+  bit_even (p:=3068131987) (g:=2) (e:=15979854) (x:=1751342627) (z:=1049264422) pow3068131987at15979854 (by decide +kernel)
+private lemma pow3068131987at47939562 : (2 : ZMod 3068131987)^47939562 = 1292405441 :=
+  bit_even (p:=3068131987) (g:=2) (e:=23969781) (x:=1968828911) (z:=1292405441) pow3068131987at23969781 (by decide +kernel)
+private lemma pow3068131987at63919416 : (2 : ZMod 3068131987)^63919416 = 1104360459 :=
+  bit_even (p:=3068131987) (g:=2) (e:=31959708) (x:=1049264422) (z:=1104360459) pow3068131987at31959708 (by decide +kernel)
+private lemma pow3068131987at95879124 : (2 : ZMod 3068131987)^95879124 = 2018184478 :=
+  bit_even (p:=3068131987) (g:=2) (e:=47939562) (x:=1292405441) (z:=2018184478) pow3068131987at47939562 (by decide +kernel)
+private lemma pow3068131987at127838832 : (2 : ZMod 3068131987)^127838832 = 186627923 :=
+  bit_even (p:=3068131987) (g:=2) (e:=63919416) (x:=1104360459) (z:=186627923) pow3068131987at63919416 (by decide +kernel)
+private lemma pow3068131987at191758249 : (2 : ZMod 3068131987)^191758249 = 616474467 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=95879124) (x:=2018184478) (z:=616474467) pow3068131987at95879124 (by decide +kernel)
+private lemma pow3068131987at255677665 : (2 : ZMod 3068131987)^255677665 = 2398752486 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=127838832) (x:=186627923) (z:=2398752486) pow3068131987at127838832 (by decide +kernel)
+private lemma pow3068131987at383516498 : (2 : ZMod 3068131987)^383516498 = 341275052 :=
+  bit_even (p:=3068131987) (g:=2) (e:=191758249) (x:=616474467) (z:=341275052) pow3068131987at191758249 (by decide +kernel)
+private lemma pow3068131987at511355331 : (2 : ZMod 3068131987)^511355331 = 1919976850 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=255677665) (x:=2398752486) (z:=1919976850) pow3068131987at255677665 (by decide +kernel)
+private lemma pow3068131987at767032996 : (2 : ZMod 3068131987)^767032996 = 2293188740 :=
+  bit_even (p:=3068131987) (g:=2) (e:=383516498) (x:=341275052) (z:=2293188740) pow3068131987at383516498 (by decide +kernel)
+private lemma pow3068131987at1022710662 : (2 : ZMod 3068131987)^1022710662 = 1919976849 :=
+  bit_even (p:=3068131987) (g:=2) (e:=511355331) (x:=1919976850) (z:=1919976849) pow3068131987at511355331 (by decide +kernel)
+private lemma pow3068131987at1534065993 : (2 : ZMod 3068131987)^1534065993 = 3068131986 :=
+  bit_odd (p:=3068131987) (g:=2) (e:=767032996) (x:=2293188740) (z:=3068131986) pow3068131987at767032996 (by decide +kernel)
+private lemma pow3068131987at3068131986 : (2 : ZMod 3068131987)^3068131986 = 1 :=
+  bit_even (p:=3068131987) (g:=2) (e:=1534065993) (x:=3068131986) (z:=1) pow3068131987at1534065993 (by decide +kernel)
+
+private theorem prime3068131987 : Nat.Prime 3068131987 := by
+  refine lucas_primality 3068131987 ((2:ℕ):ZMod 3068131987) pow3068131987at3068131986 (fun q hq hd => ?_)
+  have e : 3068131987-1 = ([2^1, 3^3, 56817259^1] : List ℕ).prod := by decide +kernel
+  rw [e] at hd
+  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+  rcases hx with rfl | rfl | rfl
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 2)).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 3068131987)^1534065993 ≠ 1
+    rw [pow3068131987at1534065993]
+    decide +kernel
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 3)).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 3068131987)^1022710662 ≠ 1
+    rw [pow3068131987at1022710662]
+    decide +kernel
+  · have eq := (Nat.prime_dvd_prime_iff_eq hq prime56817259).mp (hq.dvd_of_dvd_pow hqx)
+    subst q
+    change (2:ZMod 3068131987)^54 ≠ 1
+    rw [pow3068131987at54]
+    decide +kernel
+
+theorem witness3068131987 : Erdos382.LargestPrimeRepeated 9413433889652568153 9413433889652568172 := by
+  apply from_square (p := 3068131987) (by decide) (by decide) prime3068131987 (by decide)
+  intro n hn q hq hd
+  obtain ⟨hlo,hhi⟩ := Finset.mem_Icc.mp hn
+  interval_cases n
+  · exact bounded_factors hq hd [3, 7, 59, 173, 2476297, 17734867] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [2, 127, 116456227, 318237713] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [5, 31, 827, 1206433, 60870611] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [2, 2, 3, 8713, 729473, 123421237] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [10957, 1874903, 458223767] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [2, 89, 9631, 2483233, 2211257] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [3, 3, 5689, 48805403, 3767053] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [2, 2, 2, 2, 2, 5, 7, 11, 17, 1049, 10753, 3984587] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [13721, 520649, 1317702209] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [2, 3, 787, 1797181, 1109252141] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [29, 167, 859, 67801, 33373699] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [2, 2, 2521, 2142521, 435702601] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [3, 5, 13, 19, 23, 180023, 613626397] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [2, 193, 19501, 843503, 1482577] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [7, 313, 1697, 155783, 16251887] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [2, 2, 2, 3, 3, 3, 47, 137, 139, 857, 56817259] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [3068131987, 3068131987] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [2, 5, 397, 1153, 1553, 1324209829] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [3, 11, 1091, 3039139, 86031763] (by norm_num) (by decide)
+  · exact bounded_factors hq hd [2, 2, 2179, 3571, 135787, 2227321] (by norm_num) (by decide)
+
+
 private lemma unique_large (n p y : ℕ) (hn : 0 < n) (hn' : n ≤ y^2)
     (hp : p.Prime) (hpy : y < p) (hpn : p ∣ n) : n.maxPrimeFac = p := by
   have hle := Nat.le_maxPrimeFac hn.ne' hp hpn
@@ -625,14 +1113,14 @@ private lemma repeated_at_square (k y n : ℕ) (hn : 2 ≤ n) (hp : y < n.maxPri
 
 /-- Simultaneously smooth square shifts occur in each sufficiently high dyadic window.
 This follows from the polynomial construction recorded in desk notes 482590--482597. -/
-def H1 : Prop := ∀ k : ℕ, 19 ≤ k → ∀ᶠ y : ℕ in atTop,
+def H1 : Prop := ∀ k : ℕ, 20 ≤ k → ∀ᶠ y : ℕ in atTop,
     0 < ((Icc (y^2/2+2) (y^2)).filter fun n =>
         ∀ j ∈ Icc 1 k, (n^2+j).maxPrimeFac ≤ y).card
 
 /-- Along arbitrarily high scales, translating the roughness test across a block
 of length y increases its mean over the selected centers by at most one quarter.
 This is the outstanding correlation estimate. -/
-def H2 : Prop := ∀ k Y : ℕ, 19 ≤ k → ∃ y ≥ Y,
+def H2 : Prop := ∀ k Y : ℕ, 20 ≤ k → ∃ y ≥ Y,
     let A := (Icc (y^2/2+2) (y^2)).filter fun n =>
       ∀ j ∈ Icc 1 k, (n^2+j).maxPrimeFac ≤ y
     let B := fun n => min n (y^2-y)
@@ -641,12 +1129,12 @@ def H2 : Prop := ∀ k Y : ℕ, 19 ≤ k → ∃ y ≥ Y,
 
 theorem main : H1 → H2 → OMA.R_Erdos382_erdos_382_parts_ii_R1_H2_R1_H2_R1.H2 := by
   intro h₁ h₂ k _
-  by_cases finite : k ≤ 18
-  · exact ⟨4347828757731537944,4347828757731537962,witness2085144781,by omega⟩
+  by_cases finite : k ≤ 19
+  · exact ⟨9413433889652568153,9413433889652568172,witness3068131987,by omega⟩
   · obtain ⟨y,n,hn,hp,hs⟩ := center h₁ h₂ k (by omega)
     exact ⟨n^2,n^2+k,repeated_at_square k y n hn hp hs,by omega⟩
 where
-  center (h₁ : H1) (h₂ : H2) (k : ℕ) (hk : 19 ≤ k) :
+  center (h₁ : H1) (h₂ : H2) (k : ℕ) (hk : 20 ≤ k) :
       ∃ y n : ℕ, 2 ≤ n ∧ y < n.maxPrimeFac ∧
         ∀ j ∈ Icc 1 k, (n^2+j).maxPrimeFac ≤ y := by
     have roughThird := near_half (1/6) (by norm_num)
