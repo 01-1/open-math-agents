@@ -86,7 +86,8 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_
     have hc := hodd p hd ho
     have table : ∀ i : Fin 283, 79 < i.val → i.val.Prime → (i.val%8=1 ∨ i.val%8=3) →
         i.val ∈ ({83,89,97,107,113,131,137,139,163,179,193,211,227,233,241,251,257,281} : Finset ℕ) := by decide +kernel
-    have ht : p ∈ ({83,89,97,107,113,131,137,139,163,179,193,211,227,233,241,251,257,281} : Finset ℕ) := table ⟨p,by omega⟩ (by omega) hp hc
+    have ht : p ∈ ({83,89,97,107,113,131,137,139,163,179,193,211,227,233,241,251,257,281} : Finset ℕ) :=
+      table ⟨p, Nat.lt_succ_of_le hl⟩ (Nat.lt_of_not_ge h79) hp hc
     simp only [Finset.mem_insert,Finset.mem_singleton] at ht
     exfalso
     rcases ht with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
@@ -121,7 +122,8 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_
     have hc := hodd p hd (hp.eq_two_or_odd.resolve_left (by omega))
     have table : ∀ i : Fin 307, 282 < i.val → i.val.Prime → (i.val%8=1 ∨ i.val%8=3) →
         i.val=283 := by decide +kernel
-    have eq : p=283 := table ⟨p,by omega⟩ (by omega) hp hc
+    have eq : p=283 :=
+      table ⟨p, Nat.lt_succ_of_le hl⟩ (Nat.lt_of_not_ge h282) hp hc
     subst p
     exact (no849 ((by decide : Nat.Coprime 3 283).mul_dvd_of_dvd_of_dvd h3 hd)).elim
   · apply le_trans (ha n hn hs he h128 hm h23 hodd h3 ?_) (le_max_left _ _)
