@@ -94,3 +94,4 @@ end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3_H2_R2.H1 :=
   fun p i v m hp hi hv => OMA.Helpers.e396sj_main p i v m hp hi hv
+-- Re-run after the statement or reduction merged upstream.
