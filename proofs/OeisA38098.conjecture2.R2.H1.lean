@@ -18,7 +18,9 @@ import Mathlib.Tactic.NormNum
 
 /-!
 A verified finite separation of prime-density ratios at squares.
-The packed counts are certified by the sieve below. A checked ordering
+The packed counts are certified by the sieve below. Type-valued PLift
+containers keep the closed checks sequential while their projection
+theorems expose the resulting proofs without proposition-definition warnings. A checked ordering
 of all indices from 2 through 15647 has strictly increasing ratios.
 Its checked inverse covers every index, so every distinct pair separates.
 This proves the noncoprime prefix requested by H1.
@@ -513,8 +515,11 @@ theorem testBit_sieveW_ds {lo S : ℕ} (hN : lo + S ≤ NMax) :
 def dsFast : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237, 1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409, 1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531, 1543, 1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597, 1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663, 1667, 1669, 1693, 1697, 1699, 1709, 1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847, 1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901, 1907, 1913, 1931, 1933, 1949, 1951, 1973, 1979, 1987, 1993, 1997, 1999, 2003, 2011, 2017, 2027, 2029, 2039, 2053, 2063, 2069, 2081, 2083, 2087, 2089, 2099, 2111, 2113, 2129, 2131, 2137, 2141, 2143, 2153, 2161, 2179, 2203, 2207, 2213, 2221, 2237, 2239, 2243, 2251, 2267, 2269, 2273, 2281, 2287, 2293, 2297, 2309, 2311, 2333, 2339, 2341, 2347, 2351, 2357, 2371, 2377, 2381, 2383, 2389, 2393, 2399, 2411, 2417, 2423, 2437, 2441, 2447, 2459, 2467, 2473, 2477, 2503, 2521, 2531, 2539, 2543, 2549, 2551, 2557, 2579, 2591, 2593, 2609, 2617, 2621, 2633, 2647, 2657, 2659, 2663, 2671, 2677, 2683, 2687, 2689, 2693, 2699, 2707, 2711, 2713, 2719, 2729, 2731, 2741, 2749, 2753, 2767, 2777, 2789, 2791, 2797, 2801, 2803, 2819, 2833, 2837, 2843, 2851, 2857, 2861, 2879, 2887, 2897, 2903, 2909, 2917, 2927, 2939, 2953, 2957, 2963, 2969, 2971, 2999, 3001, 3011, 3019, 3023, 3037, 3041, 3049, 3061, 3067, 3079, 3083, 3089, 3109, 3119, 3121, 3137, 3163, 3167, 3169, 3181, 3187, 3191, 3203, 3209, 3217, 3221, 3229, 3251, 3253, 3257, 3259, 3271, 3299, 3301, 3307, 3313, 3319, 3323, 3329, 3331, 3343, 3347, 3359, 3361, 3371, 3373, 3389, 3391, 3407, 3413, 3433, 3449, 3457, 3461, 3463, 3467, 3469, 3491, 3499, 3511, 3517, 3527, 3529, 3533, 3539, 3541, 3547, 3557, 3559, 3571, 3581, 3583, 3593, 3607, 3613, 3617, 3623, 3631, 3637, 3643, 3659, 3671, 3673, 3677, 3691, 3697, 3701, 3709, 3719, 3727, 3733, 3739, 3761, 3767, 3769, 3779, 3793, 3797, 3803, 3821, 3823, 3833, 3847, 3851, 3853, 3863, 3877, 3881, 3889, 3907, 3911, 3917, 3919, 3923, 3929, 3931, 3943, 3947, 3967, 3989, 4001, 4003, 4007, 4013, 4019, 4021, 4027, 4049, 4051, 4057, 4073, 4079, 4091, 4093, 4099, 4111, 4127, 4129, 4133, 4139, 4153, 4157, 4159, 4177, 4201, 4211, 4217, 4219, 4229, 4231, 4241, 4243, 4253, 4259, 4261, 4271, 4273, 4283, 4289, 4297, 4327, 4337, 4339, 4349, 4357, 4363, 4373, 4391, 4397, 4409, 4421, 4423, 4441, 4447, 4451, 4457, 4463, 4481, 4483, 4493, 4507, 4513, 4517, 4519, 4523, 4547, 4549, 4561, 4567, 4583, 4591, 4597, 4603, 4621, 4637, 4639, 4643, 4649, 4651, 4657, 4663, 4673, 4679, 4691, 4703, 4721, 4723, 4729, 4733, 4751, 4759, 4783, 4787, 4789, 4793, 4799, 4801, 4813, 4817, 4831, 4861, 4871, 4877, 4889, 4903, 4909, 4919, 4931, 4933, 4937, 4943, 4951, 4957, 4967, 4969, 4973, 4987, 4993, 4999, 5003, 5009, 5011, 5021, 5023, 5039, 5051, 5059, 5077, 5081, 5087, 5099, 5101, 5107, 5113, 5119, 5147, 5153, 5167, 5171, 5179, 5189, 5197, 5209, 5227, 5231, 5233, 5237, 5261, 5273, 5279, 5281, 5297, 5303, 5309, 5323, 5333, 5347, 5351, 5381, 5387, 5393, 5399, 5407, 5413, 5417, 5419, 5431, 5437, 5441, 5443, 5449, 5471, 5477, 5479, 5483, 5501, 5503, 5507, 5519, 5521, 5527, 5531, 5557, 5563, 5569, 5573, 5581, 5591, 5623, 5639, 5641, 5647, 5651, 5653, 5657, 5659, 5669, 5683, 5689, 5693, 5701, 5711, 5717, 5737, 5741, 5743, 5749, 5779, 5783, 5791, 5801, 5807, 5813, 5821, 5827, 5839, 5843, 5849, 5851, 5857, 5861, 5867, 5869, 5879, 5881, 5897, 5903, 5923, 5927, 5939, 5953, 5981, 5987, 6007, 6011, 6029, 6037, 6043, 6047, 6053, 6067, 6073, 6079, 6089, 6091, 6101, 6113, 6121, 6131, 6133, 6143, 6151, 6163, 6173, 6197, 6199, 6203, 6211, 6217, 6221, 6229, 6247, 6257, 6263, 6269, 6271, 6277, 6287, 6299, 6301, 6311, 6317, 6323, 6329, 6337, 6343, 6353, 6359, 6361, 6367, 6373, 6379, 6389, 6397, 6421, 6427, 6449, 6451, 6469, 6473, 6481, 6491, 6521, 6529, 6547, 6551, 6553, 6563, 6569, 6571, 6577, 6581, 6599, 6607, 6619, 6637, 6653, 6659, 6661, 6673, 6679, 6689, 6691, 6701, 6703, 6709, 6719, 6733, 6737, 6761, 6763, 6779, 6781, 6791, 6793, 6803, 6823, 6827, 6829, 6833, 6841, 6857, 6863, 6869, 6871, 6883, 6899, 6907, 6911, 6917, 6947, 6949, 6959, 6961, 6967, 6971, 6977, 6983, 6991, 6997, 7001, 7013, 7019, 7027, 7039, 7043, 7057, 7069, 7079, 7103, 7109, 7121, 7127, 7129, 7151, 7159, 7177, 7187, 7193, 7207, 7211, 7213, 7219, 7229, 7237, 7243, 7247, 7253, 7283, 7297, 7307, 7309, 7321, 7331, 7333, 7349, 7351, 7369, 7393, 7411, 7417, 7433, 7451, 7457, 7459, 7477, 7481, 7487, 7489, 7499, 7507, 7517, 7523, 7529, 7537, 7541, 7547, 7549, 7559, 7561, 7573, 7577, 7583, 7589, 7591, 7603, 7607, 7621, 7639, 7643, 7649, 7669, 7673, 7681, 7687, 7691, 7699, 7703, 7717, 7723, 7727, 7741, 7753, 7757, 7759, 7789, 7793, 7817, 7823, 7829, 7841, 7853, 7867, 7873, 7877, 7879, 7883, 7901, 7907, 7919, 7927, 7933, 7937, 7949, 7951, 7963, 7993, 8009, 8011, 8017, 8039, 8053, 8059, 8069, 8081, 8087, 8089, 8093, 8101, 8111, 8117, 8123, 8147, 8161, 8167, 8171, 8179, 8191, 8209, 8219, 8221, 8231, 8233, 8237, 8243, 8263, 8269, 8273, 8287, 8291, 8293, 8297, 8311, 8317, 8329, 8353, 8363, 8369, 8377, 8387, 8389, 8419, 8423, 8429, 8431, 8443, 8447, 8461, 8467, 8501, 8513, 8521, 8527, 8537, 8539, 8543, 8563, 8573, 8581, 8597, 8599, 8609, 8623, 8627, 8629, 8641, 8647, 8663, 8669, 8677, 8681, 8689, 8693, 8699, 8707, 8713, 8719, 8731, 8737, 8741, 8747, 8753, 8761, 8779, 8783, 8803, 8807, 8819, 8821, 8831, 8837, 8839, 8849, 8861, 8863, 8867, 8887, 8893, 8923, 8929, 8933, 8941, 8951, 8963, 8969, 8971, 8999, 9001, 9007, 9011, 9013, 9029, 9041, 9043, 9049, 9059, 9067, 9091, 9103, 9109, 9127, 9133, 9137, 9151, 9157, 9161, 9173, 9181, 9187, 9199, 9203, 9209, 9221, 9227, 9239, 9241, 9257, 9277, 9281, 9283, 9293, 9311, 9319, 9323, 9337, 9341, 9343, 9349, 9371, 9377, 9391, 9397, 9403, 9413, 9419, 9421, 9431, 9433, 9437, 9439, 9461, 9463, 9467, 9473, 9479, 9491, 9497, 9511, 9521, 9533, 9539, 9547, 9551, 9587, 9601, 9613, 9619, 9623, 9629, 9631, 9643, 9649, 9661, 9677, 9679, 9689, 9697, 9719, 9721, 9733, 9739, 9743, 9749, 9767, 9769, 9781, 9787, 9791, 9803, 9811, 9817, 9829, 9833, 9839, 9851, 9857, 9859, 9871, 9883, 9887, 9901, 9907, 9923, 9929, 9931, 9941, 9949, 9967, 9973, 10007, 10009, 10037, 10039, 10061, 10067, 10069, 10079, 10091, 10093, 10099, 10103, 10111, 10133, 10139, 10141, 10151, 10159, 10163, 10169, 10177, 10181, 10193, 10211, 10223, 10243, 10247, 10253, 10259, 10267, 10271, 10273, 10289, 10301, 10303, 10313, 10321, 10331, 10333, 10337, 10343, 10357, 10369, 10391, 10399, 10427, 10429, 10433, 10453, 10457, 10459, 10463, 10477, 10487, 10499, 10501, 10513, 10529, 10531, 10559, 10567, 10589, 10597, 10601, 10607, 10613, 10627, 10631, 10639, 10651, 10657, 10663, 10667, 10687, 10691, 10709, 10711, 10723, 10729, 10733, 10739, 10753, 10771, 10781, 10789, 10799, 10831, 10837, 10847, 10853, 10859, 10861, 10867, 10883, 10889, 10891, 10903, 10909, 10937, 10939, 10949, 10957, 10973, 10979, 10987, 10993, 11003, 11027, 11047, 11057, 11059, 11069, 11071, 11083, 11087, 11093, 11113, 11117, 11119, 11131, 11149, 11159, 11161, 11171, 11173, 11177, 11197, 11213, 11239, 11243, 11251, 11257, 11261, 11273, 11279, 11287, 11299, 11311, 11317, 11321, 11329, 11351, 11353, 11369, 11383, 11393, 11399, 11411, 11423, 11437, 11443, 11447, 11467, 11471, 11483, 11489, 11491, 11497, 11503, 11519, 11527, 11549, 11551, 11579, 11587, 11593, 11597, 11617, 11621, 11633, 11657, 11677, 11681, 11689, 11699, 11701, 11717, 11719, 11731, 11743, 11777, 11779, 11783, 11789, 11801, 11807, 11813, 11821, 11827, 11831, 11833, 11839, 11863, 11867, 11887, 11897, 11903, 11909, 11923, 11927, 11933, 11939, 11941, 11953, 11959, 11969, 11971, 11981, 11987, 12007, 12011, 12037, 12041, 12043, 12049, 12071, 12073, 12097, 12101, 12107, 12109, 12113, 12119, 12143, 12149, 12157, 12161, 12163, 12197, 12203, 12211, 12227, 12239, 12241, 12251, 12253, 12263, 12269, 12277, 12281, 12289, 12301, 12323, 12329, 12343, 12347, 12373, 12377, 12379, 12391, 12401, 12409, 12413, 12421, 12433, 12437, 12451, 12457, 12473, 12479, 12487, 12491, 12497, 12503, 12511, 12517, 12527, 12539, 12541, 12547, 12553, 12569, 12577, 12583, 12589, 12601, 12611, 12613, 12619, 12637, 12641, 12647, 12653, 12659, 12671, 12689, 12697, 12703, 12713, 12721, 12739, 12743, 12757, 12763, 12781, 12791, 12799, 12809, 12821, 12823, 12829, 12841, 12853, 12889, 12893, 12899, 12907, 12911, 12917, 12919, 12923, 12941, 12953, 12959, 12967, 12973, 12979, 12983, 13001, 13003, 13007, 13009, 13033, 13037, 13043, 13049, 13063, 13093, 13099, 13103, 13109, 13121, 13127, 13147, 13151, 13159, 13163, 13171, 13177, 13183, 13187, 13217, 13219, 13229, 13241, 13249, 13259, 13267, 13291, 13297, 13309, 13313, 13327, 13331, 13337, 13339, 13367, 13381, 13397, 13399, 13411, 13417, 13421, 13441, 13451, 13457, 13463, 13469, 13477, 13487, 13499, 13513, 13523, 13537, 13553, 13567, 13577, 13591, 13597, 13613, 13619, 13627, 13633, 13649, 13669, 13679, 13681, 13687, 13691, 13693, 13697, 13709, 13711, 13721, 13723, 13729, 13751, 13757, 13759, 13763, 13781, 13789, 13799, 13807, 13829, 13831, 13841, 13859, 13873, 13877, 13879, 13883, 13901, 13903, 13907, 13913, 13921, 13931, 13933, 13963, 13967, 13997, 13999, 14009, 14011, 14029, 14033, 14051, 14057, 14071, 14081, 14083, 14087, 14107, 14143, 14149, 14153, 14159, 14173, 14177, 14197, 14207, 14221, 14243, 14249, 14251, 14281, 14293, 14303, 14321, 14323, 14327, 14341, 14347, 14369, 14387, 14389, 14401, 14407, 14411, 14419, 14423, 14431, 14437, 14447, 14449, 14461, 14479, 14489, 14503, 14519, 14533, 14537, 14543, 14549, 14551, 14557, 14561, 14563, 14591, 14593, 14621, 14627, 14629, 14633, 14639, 14653, 14657, 14669, 14683, 14699, 14713, 14717, 14723, 14731, 14737, 14741, 14747, 14753, 14759, 14767, 14771, 14779, 14783, 14797, 14813, 14821, 14827, 14831, 14843, 14851, 14867, 14869, 14879, 14887, 14891, 14897, 14923, 14929, 14939, 14947, 14951, 14957, 14969, 14983, 15013, 15017, 15031, 15053, 15061, 15073, 15077, 15083, 15091, 15101, 15107, 15121, 15131, 15137, 15139, 15149, 15161, 15173, 15187, 15193, 15199, 15217, 15227, 15233, 15241, 15259, 15263, 15269, 15271, 15277, 15287, 15289, 15299, 15307, 15313, 15319, 15329, 15331, 15349, 15359, 15361, 15373, 15377, 15383, 15391, 15401, 15413, 15427, 15439, 15443, 15451, 15461, 15467, 15473, 15493, 15497, 15511, 15527, 15541, 15551, 15559, 15569, 15581, 15583, 15601, 15607, 15619, 15629, 15641, 15643, 15647, 15649, 15661, 15667, 15671, 15679, 15683, 15727, 15731, 15733, 15737, 15739, 15749, 15761, 15767, 15773, 15787, 15791, 15797, 15803, 15809, 15817, 15823, 15859, 15877, 15881, 15887, 15889, 15901, 15907, 15913, 15919, 15923, 15937, 15959, 15971, 15973, 15991]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def dsFast_eq : dsFast = ds := by decide +kernel
+def dsFast_eq_lifted : PLift (dsFast = ds) := by
+  refine ⟨?_⟩
+  decide +kernel
 
+theorem dsFast_eq : dsFast = ds := dsFast_eq_lifted.down
 
 /-- Only primes with a square below the window endpoint can be needed for sieving. -/
 def windowPrimes (stop : ℕ) : List ℕ :=
@@ -617,4299 +622,5730 @@ theorem primeCounting_sq_of_prefix (hp : Prefix 15648) (n : ℕ) (hn : n ≤ 156
     (n ^ 2).primeCounting = countValue n := by
   simpa only [Nat.primeCounting, Nat.primeCounting', f, pow_two] using hp n hn
 
-def prefixStart : Prefix 0 := basePrefix0 (by decide +kernel)
+theorem prefixStart : Prefix 0 := basePrefix0 (by decide +kernel)
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_000 : checkWindow 0 724 = true := by
+def windowCheck_000_lifted : PLift (checkWindow 0 724 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_000 : Prefix 724 :=
+theorem windowCheck_000 : checkWindow 0 724 = true := windowCheck_000_lifted.down
+
+theorem prefix_000 : Prefix 724 :=
   extendPrefix 0 724 prefixStart (by decide) windowCheck_000
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_001 : checkWindow 724 299 = true := by
+def windowCheck_001_lifted : PLift (checkWindow 724 299 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_001 : Prefix 1023 :=
+theorem windowCheck_001 : checkWindow 724 299 = true := windowCheck_001_lifted.down
+
+theorem prefix_001 : Prefix 1023 :=
   extendPrefix 724 299 prefix_000 (by decide) windowCheck_001
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_002 : checkWindow 1023 230 = true := by
+def windowCheck_002_lifted : PLift (checkWindow 1023 230 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_002 : Prefix 1253 :=
+theorem windowCheck_002 : checkWindow 1023 230 = true := windowCheck_002_lifted.down
+
+theorem prefix_002 : Prefix 1253 :=
   extendPrefix 1023 230 prefix_001 (by decide) windowCheck_002
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_003 : checkWindow 1253 194 = true := by
+def windowCheck_003_lifted : PLift (checkWindow 1253 194 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_003 : Prefix 1447 :=
+theorem windowCheck_003 : checkWindow 1253 194 = true := windowCheck_003_lifted.down
+
+theorem prefix_003 : Prefix 1447 :=
   extendPrefix 1253 194 prefix_002 (by decide) windowCheck_003
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_004 : checkWindow 1447 171 = true := by
+def windowCheck_004_lifted : PLift (checkWindow 1447 171 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_004 : Prefix 1618 :=
+theorem windowCheck_004 : checkWindow 1447 171 = true := windowCheck_004_lifted.down
+
+theorem prefix_004 : Prefix 1618 :=
   extendPrefix 1447 171 prefix_003 (by decide) windowCheck_004
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_005 : checkWindow 1618 154 = true := by
+def windowCheck_005_lifted : PLift (checkWindow 1618 154 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_005 : Prefix 1772 :=
+theorem windowCheck_005 : checkWindow 1618 154 = true := windowCheck_005_lifted.down
+
+theorem prefix_005 : Prefix 1772 :=
   extendPrefix 1618 154 prefix_004 (by decide) windowCheck_005
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_006 : checkWindow 1772 142 = true := by
+def windowCheck_006_lifted : PLift (checkWindow 1772 142 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_006 : Prefix 1914 :=
+theorem windowCheck_006 : checkWindow 1772 142 = true := windowCheck_006_lifted.down
+
+theorem prefix_006 : Prefix 1914 :=
   extendPrefix 1772 142 prefix_005 (by decide) windowCheck_006
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_007 : checkWindow 1914 132 = true := by
+def windowCheck_007_lifted : PLift (checkWindow 1914 132 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_007 : Prefix 2046 :=
+theorem windowCheck_007 : checkWindow 1914 132 = true := windowCheck_007_lifted.down
+
+theorem prefix_007 : Prefix 2046 :=
   extendPrefix 1914 132 prefix_006 (by decide) windowCheck_007
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_008 : checkWindow 2046 124 = true := by
+def windowCheck_008_lifted : PLift (checkWindow 2046 124 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_008 : Prefix 2170 :=
+theorem windowCheck_008 : checkWindow 2046 124 = true := windowCheck_008_lifted.down
+
+theorem prefix_008 : Prefix 2170 :=
   extendPrefix 2046 124 prefix_007 (by decide) windowCheck_008
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_009 : checkWindow 2170 117 = true := by
+def windowCheck_009_lifted : PLift (checkWindow 2170 117 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_009 : Prefix 2287 :=
+theorem windowCheck_009 : checkWindow 2170 117 = true := windowCheck_009_lifted.down
+
+theorem prefix_009 : Prefix 2287 :=
   extendPrefix 2170 117 prefix_008 (by decide) windowCheck_009
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_010 : checkWindow 2287 111 = true := by
+def windowCheck_010_lifted : PLift (checkWindow 2287 111 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_010 : Prefix 2398 :=
+theorem windowCheck_010 : checkWindow 2287 111 = true := windowCheck_010_lifted.down
+
+theorem prefix_010 : Prefix 2398 :=
   extendPrefix 2287 111 prefix_009 (by decide) windowCheck_010
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_011 : checkWindow 2398 106 = true := by
+def windowCheck_011_lifted : PLift (checkWindow 2398 106 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_011 : Prefix 2504 :=
+theorem windowCheck_011 : checkWindow 2398 106 = true := windowCheck_011_lifted.down
+
+theorem prefix_011 : Prefix 2504 :=
   extendPrefix 2398 106 prefix_010 (by decide) windowCheck_011
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_012 : checkWindow 2504 102 = true := by
+def windowCheck_012_lifted : PLift (checkWindow 2504 102 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_012 : Prefix 2606 :=
+theorem windowCheck_012 : checkWindow 2504 102 = true := windowCheck_012_lifted.down
+
+theorem prefix_012 : Prefix 2606 :=
   extendPrefix 2504 102 prefix_011 (by decide) windowCheck_012
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_013 : checkWindow 2606 98 = true := by
+def windowCheck_013_lifted : PLift (checkWindow 2606 98 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_013 : Prefix 2704 :=
+theorem windowCheck_013 : checkWindow 2606 98 = true := windowCheck_013_lifted.down
+
+theorem prefix_013 : Prefix 2704 :=
   extendPrefix 2606 98 prefix_012 (by decide) windowCheck_013
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_014 : checkWindow 2704 95 = true := by
+def windowCheck_014_lifted : PLift (checkWindow 2704 95 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_014 : Prefix 2799 :=
+theorem windowCheck_014 : checkWindow 2704 95 = true := windowCheck_014_lifted.down
+
+theorem prefix_014 : Prefix 2799 :=
   extendPrefix 2704 95 prefix_013 (by decide) windowCheck_014
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_015 : checkWindow 2799 92 = true := by
+def windowCheck_015_lifted : PLift (checkWindow 2799 92 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_015 : Prefix 2891 :=
+theorem windowCheck_015 : checkWindow 2799 92 = true := windowCheck_015_lifted.down
+
+theorem prefix_015 : Prefix 2891 :=
   extendPrefix 2799 92 prefix_014 (by decide) windowCheck_015
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_016 : checkWindow 2891 89 = true := by
+def windowCheck_016_lifted : PLift (checkWindow 2891 89 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_016 : Prefix 2980 :=
+theorem windowCheck_016 : checkWindow 2891 89 = true := windowCheck_016_lifted.down
+
+theorem prefix_016 : Prefix 2980 :=
   extendPrefix 2891 89 prefix_015 (by decide) windowCheck_016
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_017 : checkWindow 2980 86 = true := by
+def windowCheck_017_lifted : PLift (checkWindow 2980 86 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_017 : Prefix 3066 :=
+theorem windowCheck_017 : checkWindow 2980 86 = true := windowCheck_017_lifted.down
+
+theorem prefix_017 : Prefix 3066 :=
   extendPrefix 2980 86 prefix_016 (by decide) windowCheck_017
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_018 : checkWindow 3066 84 = true := by
+def windowCheck_018_lifted : PLift (checkWindow 3066 84 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_018 : Prefix 3150 :=
+theorem windowCheck_018 : checkWindow 3066 84 = true := windowCheck_018_lifted.down
+
+theorem prefix_018 : Prefix 3150 :=
   extendPrefix 3066 84 prefix_017 (by decide) windowCheck_018
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_019 : checkWindow 3150 82 = true := by
+def windowCheck_019_lifted : PLift (checkWindow 3150 82 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_019 : Prefix 3232 :=
+theorem windowCheck_019 : checkWindow 3150 82 = true := windowCheck_019_lifted.down
+
+theorem prefix_019 : Prefix 3232 :=
   extendPrefix 3150 82 prefix_018 (by decide) windowCheck_019
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_020 : checkWindow 3232 80 = true := by
+def windowCheck_020_lifted : PLift (checkWindow 3232 80 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_020 : Prefix 3312 :=
+theorem windowCheck_020 : checkWindow 3232 80 = true := windowCheck_020_lifted.down
+
+theorem prefix_020 : Prefix 3312 :=
   extendPrefix 3232 80 prefix_019 (by decide) windowCheck_020
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_021 : checkWindow 3312 78 = true := by
+def windowCheck_021_lifted : PLift (checkWindow 3312 78 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_021 : Prefix 3390 :=
+theorem windowCheck_021 : checkWindow 3312 78 = true := windowCheck_021_lifted.down
+
+theorem prefix_021 : Prefix 3390 :=
   extendPrefix 3312 78 prefix_020 (by decide) windowCheck_021
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_022 : checkWindow 3390 76 = true := by
+def windowCheck_022_lifted : PLift (checkWindow 3390 76 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_022 : Prefix 3466 :=
+theorem windowCheck_022 : checkWindow 3390 76 = true := windowCheck_022_lifted.down
+
+theorem prefix_022 : Prefix 3466 :=
   extendPrefix 3390 76 prefix_021 (by decide) windowCheck_022
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_023 : checkWindow 3466 74 = true := by
+def windowCheck_023_lifted : PLift (checkWindow 3466 74 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_023 : Prefix 3540 :=
+theorem windowCheck_023 : checkWindow 3466 74 = true := windowCheck_023_lifted.down
+
+theorem prefix_023 : Prefix 3540 :=
   extendPrefix 3466 74 prefix_022 (by decide) windowCheck_023
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_024 : checkWindow 3540 73 = true := by
+def windowCheck_024_lifted : PLift (checkWindow 3540 73 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_024 : Prefix 3613 :=
+theorem windowCheck_024 : checkWindow 3540 73 = true := windowCheck_024_lifted.down
+
+theorem prefix_024 : Prefix 3613 :=
   extendPrefix 3540 73 prefix_023 (by decide) windowCheck_024
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_025 : checkWindow 3613 71 = true := by
+def windowCheck_025_lifted : PLift (checkWindow 3613 71 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_025 : Prefix 3684 :=
+theorem windowCheck_025 : checkWindow 3613 71 = true := windowCheck_025_lifted.down
+
+theorem prefix_025 : Prefix 3684 :=
   extendPrefix 3613 71 prefix_024 (by decide) windowCheck_025
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_026 : checkWindow 3684 70 = true := by
+def windowCheck_026_lifted : PLift (checkWindow 3684 70 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_026 : Prefix 3754 :=
+theorem windowCheck_026 : checkWindow 3684 70 = true := windowCheck_026_lifted.down
+
+theorem prefix_026 : Prefix 3754 :=
   extendPrefix 3684 70 prefix_025 (by decide) windowCheck_026
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_027 : checkWindow 3754 69 = true := by
+def windowCheck_027_lifted : PLift (checkWindow 3754 69 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_027 : Prefix 3823 :=
+theorem windowCheck_027 : checkWindow 3754 69 = true := windowCheck_027_lifted.down
+
+theorem prefix_027 : Prefix 3823 :=
   extendPrefix 3754 69 prefix_026 (by decide) windowCheck_027
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_028 : checkWindow 3823 67 = true := by
+def windowCheck_028_lifted : PLift (checkWindow 3823 67 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_028 : Prefix 3890 :=
+theorem windowCheck_028 : checkWindow 3823 67 = true := windowCheck_028_lifted.down
+
+theorem prefix_028 : Prefix 3890 :=
   extendPrefix 3823 67 prefix_027 (by decide) windowCheck_028
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_029 : checkWindow 3890 66 = true := by
+def windowCheck_029_lifted : PLift (checkWindow 3890 66 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_029 : Prefix 3956 :=
+theorem windowCheck_029 : checkWindow 3890 66 = true := windowCheck_029_lifted.down
+
+theorem prefix_029 : Prefix 3956 :=
   extendPrefix 3890 66 prefix_028 (by decide) windowCheck_029
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_030 : checkWindow 3956 65 = true := by
+def windowCheck_030_lifted : PLift (checkWindow 3956 65 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_030 : Prefix 4021 :=
+theorem windowCheck_030 : checkWindow 3956 65 = true := windowCheck_030_lifted.down
+
+theorem prefix_030 : Prefix 4021 :=
   extendPrefix 3956 65 prefix_029 (by decide) windowCheck_030
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_031 : checkWindow 4021 64 = true := by
+def windowCheck_031_lifted : PLift (checkWindow 4021 64 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_031 : Prefix 4085 :=
+theorem windowCheck_031 : checkWindow 4021 64 = true := windowCheck_031_lifted.down
+
+theorem prefix_031 : Prefix 4085 :=
   extendPrefix 4021 64 prefix_030 (by decide) windowCheck_031
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_032 : checkWindow 4085 63 = true := by
+def windowCheck_032_lifted : PLift (checkWindow 4085 63 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_032 : Prefix 4148 :=
+theorem windowCheck_032 : checkWindow 4085 63 = true := windowCheck_032_lifted.down
+
+theorem prefix_032 : Prefix 4148 :=
   extendPrefix 4085 63 prefix_031 (by decide) windowCheck_032
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_033 : checkWindow 4148 62 = true := by
+def windowCheck_033_lifted : PLift (checkWindow 4148 62 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_033 : Prefix 4210 :=
+theorem windowCheck_033 : checkWindow 4148 62 = true := windowCheck_033_lifted.down
+
+theorem prefix_033 : Prefix 4210 :=
   extendPrefix 4148 62 prefix_032 (by decide) windowCheck_033
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_034 : checkWindow 4210 61 = true := by
+def windowCheck_034_lifted : PLift (checkWindow 4210 61 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_034 : Prefix 4271 :=
+theorem windowCheck_034 : checkWindow 4210 61 = true := windowCheck_034_lifted.down
+
+theorem prefix_034 : Prefix 4271 :=
   extendPrefix 4210 61 prefix_033 (by decide) windowCheck_034
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_035 : checkWindow 4271 60 = true := by
+def windowCheck_035_lifted : PLift (checkWindow 4271 60 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_035 : Prefix 4331 :=
+theorem windowCheck_035 : checkWindow 4271 60 = true := windowCheck_035_lifted.down
+
+theorem prefix_035 : Prefix 4331 :=
   extendPrefix 4271 60 prefix_034 (by decide) windowCheck_035
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_036 : checkWindow 4331 60 = true := by
+def windowCheck_036_lifted : PLift (checkWindow 4331 60 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_036 : Prefix 4391 :=
+theorem windowCheck_036 : checkWindow 4331 60 = true := windowCheck_036_lifted.down
+
+theorem prefix_036 : Prefix 4391 :=
   extendPrefix 4331 60 prefix_035 (by decide) windowCheck_036
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_037 : checkWindow 4391 59 = true := by
+def windowCheck_037_lifted : PLift (checkWindow 4391 59 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_037 : Prefix 4450 :=
+theorem windowCheck_037 : checkWindow 4391 59 = true := windowCheck_037_lifted.down
+
+theorem prefix_037 : Prefix 4450 :=
   extendPrefix 4391 59 prefix_036 (by decide) windowCheck_037
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_038 : checkWindow 4450 58 = true := by
+def windowCheck_038_lifted : PLift (checkWindow 4450 58 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_038 : Prefix 4508 :=
+theorem windowCheck_038 : checkWindow 4450 58 = true := windowCheck_038_lifted.down
+
+theorem prefix_038 : Prefix 4508 :=
   extendPrefix 4450 58 prefix_037 (by decide) windowCheck_038
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_039 : checkWindow 4508 57 = true := by
+def windowCheck_039_lifted : PLift (checkWindow 4508 57 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_039 : Prefix 4565 :=
+theorem windowCheck_039 : checkWindow 4508 57 = true := windowCheck_039_lifted.down
+
+theorem prefix_039 : Prefix 4565 :=
   extendPrefix 4508 57 prefix_038 (by decide) windowCheck_039
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_040 : checkWindow 4565 57 = true := by
+def windowCheck_040_lifted : PLift (checkWindow 4565 57 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_040 : Prefix 4622 :=
+theorem windowCheck_040 : checkWindow 4565 57 = true := windowCheck_040_lifted.down
+
+theorem prefix_040 : Prefix 4622 :=
   extendPrefix 4565 57 prefix_039 (by decide) windowCheck_040
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_041 : checkWindow 4622 56 = true := by
+def windowCheck_041_lifted : PLift (checkWindow 4622 56 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_041 : Prefix 4678 :=
+theorem windowCheck_041 : checkWindow 4622 56 = true := windowCheck_041_lifted.down
+
+theorem prefix_041 : Prefix 4678 :=
   extendPrefix 4622 56 prefix_040 (by decide) windowCheck_041
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_042 : checkWindow 4678 55 = true := by
+def windowCheck_042_lifted : PLift (checkWindow 4678 55 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_042 : Prefix 4733 :=
+theorem windowCheck_042 : checkWindow 4678 55 = true := windowCheck_042_lifted.down
+
+theorem prefix_042 : Prefix 4733 :=
   extendPrefix 4678 55 prefix_041 (by decide) windowCheck_042
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_043 : checkWindow 4733 55 = true := by
+def windowCheck_043_lifted : PLift (checkWindow 4733 55 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_043 : Prefix 4788 :=
+theorem windowCheck_043 : checkWindow 4733 55 = true := windowCheck_043_lifted.down
+
+theorem prefix_043 : Prefix 4788 :=
   extendPrefix 4733 55 prefix_042 (by decide) windowCheck_043
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_044 : checkWindow 4788 54 = true := by
+def windowCheck_044_lifted : PLift (checkWindow 4788 54 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_044 : Prefix 4842 :=
+theorem windowCheck_044 : checkWindow 4788 54 = true := windowCheck_044_lifted.down
+
+theorem prefix_044 : Prefix 4842 :=
   extendPrefix 4788 54 prefix_043 (by decide) windowCheck_044
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_045 : checkWindow 4842 53 = true := by
+def windowCheck_045_lifted : PLift (checkWindow 4842 53 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_045 : Prefix 4895 :=
+theorem windowCheck_045 : checkWindow 4842 53 = true := windowCheck_045_lifted.down
+
+theorem prefix_045 : Prefix 4895 :=
   extendPrefix 4842 53 prefix_044 (by decide) windowCheck_045
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_046 : checkWindow 4895 53 = true := by
+def windowCheck_046_lifted : PLift (checkWindow 4895 53 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_046 : Prefix 4948 :=
+theorem windowCheck_046 : checkWindow 4895 53 = true := windowCheck_046_lifted.down
+
+theorem prefix_046 : Prefix 4948 :=
   extendPrefix 4895 53 prefix_045 (by decide) windowCheck_046
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_047 : checkWindow 4948 52 = true := by
+def windowCheck_047_lifted : PLift (checkWindow 4948 52 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_047 : Prefix 5000 :=
+theorem windowCheck_047 : checkWindow 4948 52 = true := windowCheck_047_lifted.down
+
+theorem prefix_047 : Prefix 5000 :=
   extendPrefix 4948 52 prefix_046 (by decide) windowCheck_047
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_048 : checkWindow 5000 52 = true := by
+def windowCheck_048_lifted : PLift (checkWindow 5000 52 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_048 : Prefix 5052 :=
+theorem windowCheck_048 : checkWindow 5000 52 = true := windowCheck_048_lifted.down
+
+theorem prefix_048 : Prefix 5052 :=
   extendPrefix 5000 52 prefix_047 (by decide) windowCheck_048
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_049 : checkWindow 5052 51 = true := by
+def windowCheck_049_lifted : PLift (checkWindow 5052 51 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_049 : Prefix 5103 :=
+theorem windowCheck_049 : checkWindow 5052 51 = true := windowCheck_049_lifted.down
+
+theorem prefix_049 : Prefix 5103 :=
   extendPrefix 5052 51 prefix_048 (by decide) windowCheck_049
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_050 : checkWindow 5103 51 = true := by
+def windowCheck_050_lifted : PLift (checkWindow 5103 51 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_050 : Prefix 5154 :=
+theorem windowCheck_050 : checkWindow 5103 51 = true := windowCheck_050_lifted.down
+
+theorem prefix_050 : Prefix 5154 :=
   extendPrefix 5103 51 prefix_049 (by decide) windowCheck_050
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_051 : checkWindow 5154 50 = true := by
+def windowCheck_051_lifted : PLift (checkWindow 5154 50 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_051 : Prefix 5204 :=
+theorem windowCheck_051 : checkWindow 5154 50 = true := windowCheck_051_lifted.down
+
+theorem prefix_051 : Prefix 5204 :=
   extendPrefix 5154 50 prefix_050 (by decide) windowCheck_051
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_052 : checkWindow 5204 50 = true := by
+def windowCheck_052_lifted : PLift (checkWindow 5204 50 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_052 : Prefix 5254 :=
+theorem windowCheck_052 : checkWindow 5204 50 = true := windowCheck_052_lifted.down
+
+theorem prefix_052 : Prefix 5254 :=
   extendPrefix 5204 50 prefix_051 (by decide) windowCheck_052
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_053 : checkWindow 5254 49 = true := by
+def windowCheck_053_lifted : PLift (checkWindow 5254 49 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_053 : Prefix 5303 :=
+theorem windowCheck_053 : checkWindow 5254 49 = true := windowCheck_053_lifted.down
+
+theorem prefix_053 : Prefix 5303 :=
   extendPrefix 5254 49 prefix_052 (by decide) windowCheck_053
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_054 : checkWindow 5303 49 = true := by
+def windowCheck_054_lifted : PLift (checkWindow 5303 49 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_054 : Prefix 5352 :=
+theorem windowCheck_054 : checkWindow 5303 49 = true := windowCheck_054_lifted.down
+
+theorem prefix_054 : Prefix 5352 :=
   extendPrefix 5303 49 prefix_053 (by decide) windowCheck_054
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_055 : checkWindow 5352 48 = true := by
+def windowCheck_055_lifted : PLift (checkWindow 5352 48 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_055 : Prefix 5400 :=
+theorem windowCheck_055 : checkWindow 5352 48 = true := windowCheck_055_lifted.down
+
+theorem prefix_055 : Prefix 5400 :=
   extendPrefix 5352 48 prefix_054 (by decide) windowCheck_055
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_056 : checkWindow 5400 48 = true := by
+def windowCheck_056_lifted : PLift (checkWindow 5400 48 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_056 : Prefix 5448 :=
+theorem windowCheck_056 : checkWindow 5400 48 = true := windowCheck_056_lifted.down
+
+theorem prefix_056 : Prefix 5448 :=
   extendPrefix 5400 48 prefix_055 (by decide) windowCheck_056
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_057 : checkWindow 5448 47 = true := by
+def windowCheck_057_lifted : PLift (checkWindow 5448 47 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_057 : Prefix 5495 :=
+theorem windowCheck_057 : checkWindow 5448 47 = true := windowCheck_057_lifted.down
+
+theorem prefix_057 : Prefix 5495 :=
   extendPrefix 5448 47 prefix_056 (by decide) windowCheck_057
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_058 : checkWindow 5495 47 = true := by
+def windowCheck_058_lifted : PLift (checkWindow 5495 47 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_058 : Prefix 5542 :=
+theorem windowCheck_058 : checkWindow 5495 47 = true := windowCheck_058_lifted.down
+
+theorem prefix_058 : Prefix 5542 :=
   extendPrefix 5495 47 prefix_057 (by decide) windowCheck_058
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_059 : checkWindow 5542 47 = true := by
+def windowCheck_059_lifted : PLift (checkWindow 5542 47 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_059 : Prefix 5589 :=
+theorem windowCheck_059 : checkWindow 5542 47 = true := windowCheck_059_lifted.down
+
+theorem prefix_059 : Prefix 5589 :=
   extendPrefix 5542 47 prefix_058 (by decide) windowCheck_059
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_060 : checkWindow 5589 46 = true := by
+def windowCheck_060_lifted : PLift (checkWindow 5589 46 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_060 : Prefix 5635 :=
+theorem windowCheck_060 : checkWindow 5589 46 = true := windowCheck_060_lifted.down
+
+theorem prefix_060 : Prefix 5635 :=
   extendPrefix 5589 46 prefix_059 (by decide) windowCheck_060
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_061 : checkWindow 5635 46 = true := by
+def windowCheck_061_lifted : PLift (checkWindow 5635 46 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_061 : Prefix 5681 :=
+theorem windowCheck_061 : checkWindow 5635 46 = true := windowCheck_061_lifted.down
+
+theorem prefix_061 : Prefix 5681 :=
   extendPrefix 5635 46 prefix_060 (by decide) windowCheck_061
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_062 : checkWindow 5681 45 = true := by
+def windowCheck_062_lifted : PLift (checkWindow 5681 45 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_062 : Prefix 5726 :=
+theorem windowCheck_062 : checkWindow 5681 45 = true := windowCheck_062_lifted.down
+
+theorem prefix_062 : Prefix 5726 :=
   extendPrefix 5681 45 prefix_061 (by decide) windowCheck_062
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_063 : checkWindow 5726 45 = true := by
+def windowCheck_063_lifted : PLift (checkWindow 5726 45 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_063 : Prefix 5771 :=
+theorem windowCheck_063 : checkWindow 5726 45 = true := windowCheck_063_lifted.down
+
+theorem prefix_063 : Prefix 5771 :=
   extendPrefix 5726 45 prefix_062 (by decide) windowCheck_063
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_064 : checkWindow 5771 45 = true := by
+def windowCheck_064_lifted : PLift (checkWindow 5771 45 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_064 : Prefix 5816 :=
+theorem windowCheck_064 : checkWindow 5771 45 = true := windowCheck_064_lifted.down
+
+theorem prefix_064 : Prefix 5816 :=
   extendPrefix 5771 45 prefix_063 (by decide) windowCheck_064
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_065 : checkWindow 5816 44 = true := by
+def windowCheck_065_lifted : PLift (checkWindow 5816 44 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_065 : Prefix 5860 :=
+theorem windowCheck_065 : checkWindow 5816 44 = true := windowCheck_065_lifted.down
+
+theorem prefix_065 : Prefix 5860 :=
   extendPrefix 5816 44 prefix_064 (by decide) windowCheck_065
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_066 : checkWindow 5860 44 = true := by
+def windowCheck_066_lifted : PLift (checkWindow 5860 44 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_066 : Prefix 5904 :=
+theorem windowCheck_066 : checkWindow 5860 44 = true := windowCheck_066_lifted.down
+
+theorem prefix_066 : Prefix 5904 :=
   extendPrefix 5860 44 prefix_065 (by decide) windowCheck_066
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_067 : checkWindow 5904 44 = true := by
+def windowCheck_067_lifted : PLift (checkWindow 5904 44 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_067 : Prefix 5948 :=
+theorem windowCheck_067 : checkWindow 5904 44 = true := windowCheck_067_lifted.down
+
+theorem prefix_067 : Prefix 5948 :=
   extendPrefix 5904 44 prefix_066 (by decide) windowCheck_067
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_068 : checkWindow 5948 43 = true := by
+def windowCheck_068_lifted : PLift (checkWindow 5948 43 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_068 : Prefix 5991 :=
+theorem windowCheck_068 : checkWindow 5948 43 = true := windowCheck_068_lifted.down
+
+theorem prefix_068 : Prefix 5991 :=
   extendPrefix 5948 43 prefix_067 (by decide) windowCheck_068
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_069 : checkWindow 5991 43 = true := by
+def windowCheck_069_lifted : PLift (checkWindow 5991 43 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_069 : Prefix 6034 :=
+theorem windowCheck_069 : checkWindow 5991 43 = true := windowCheck_069_lifted.down
+
+theorem prefix_069 : Prefix 6034 :=
   extendPrefix 5991 43 prefix_068 (by decide) windowCheck_069
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_070 : checkWindow 6034 43 = true := by
+def windowCheck_070_lifted : PLift (checkWindow 6034 43 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_070 : Prefix 6077 :=
+theorem windowCheck_070 : checkWindow 6034 43 = true := windowCheck_070_lifted.down
+
+theorem prefix_070 : Prefix 6077 :=
   extendPrefix 6034 43 prefix_069 (by decide) windowCheck_070
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_071 : checkWindow 6077 42 = true := by
+def windowCheck_071_lifted : PLift (checkWindow 6077 42 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_071 : Prefix 6119 :=
+theorem windowCheck_071 : checkWindow 6077 42 = true := windowCheck_071_lifted.down
+
+theorem prefix_071 : Prefix 6119 :=
   extendPrefix 6077 42 prefix_070 (by decide) windowCheck_071
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_072 : checkWindow 6119 42 = true := by
+def windowCheck_072_lifted : PLift (checkWindow 6119 42 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_072 : Prefix 6161 :=
+theorem windowCheck_072 : checkWindow 6119 42 = true := windowCheck_072_lifted.down
+
+theorem prefix_072 : Prefix 6161 :=
   extendPrefix 6119 42 prefix_071 (by decide) windowCheck_072
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_073 : checkWindow 6161 42 = true := by
+def windowCheck_073_lifted : PLift (checkWindow 6161 42 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_073 : Prefix 6203 :=
+theorem windowCheck_073 : checkWindow 6161 42 = true := windowCheck_073_lifted.down
+
+theorem prefix_073 : Prefix 6203 :=
   extendPrefix 6161 42 prefix_072 (by decide) windowCheck_073
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_074 : checkWindow 6203 42 = true := by
+def windowCheck_074_lifted : PLift (checkWindow 6203 42 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_074 : Prefix 6245 :=
+theorem windowCheck_074 : checkWindow 6203 42 = true := windowCheck_074_lifted.down
+
+theorem prefix_074 : Prefix 6245 :=
   extendPrefix 6203 42 prefix_073 (by decide) windowCheck_074
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_075 : checkWindow 6245 41 = true := by
+def windowCheck_075_lifted : PLift (checkWindow 6245 41 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_075 : Prefix 6286 :=
+theorem windowCheck_075 : checkWindow 6245 41 = true := windowCheck_075_lifted.down
+
+theorem prefix_075 : Prefix 6286 :=
   extendPrefix 6245 41 prefix_074 (by decide) windowCheck_075
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_076 : checkWindow 6286 41 = true := by
+def windowCheck_076_lifted : PLift (checkWindow 6286 41 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_076 : Prefix 6327 :=
+theorem windowCheck_076 : checkWindow 6286 41 = true := windowCheck_076_lifted.down
+
+theorem prefix_076 : Prefix 6327 :=
   extendPrefix 6286 41 prefix_075 (by decide) windowCheck_076
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_077 : checkWindow 6327 41 = true := by
+def windowCheck_077_lifted : PLift (checkWindow 6327 41 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_077 : Prefix 6368 :=
+theorem windowCheck_077 : checkWindow 6327 41 = true := windowCheck_077_lifted.down
+
+theorem prefix_077 : Prefix 6368 :=
   extendPrefix 6327 41 prefix_076 (by decide) windowCheck_077
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_078 : checkWindow 6368 41 = true := by
+def windowCheck_078_lifted : PLift (checkWindow 6368 41 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_078 : Prefix 6409 :=
+theorem windowCheck_078 : checkWindow 6368 41 = true := windowCheck_078_lifted.down
+
+theorem prefix_078 : Prefix 6409 :=
   extendPrefix 6368 41 prefix_077 (by decide) windowCheck_078
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_079 : checkWindow 6409 40 = true := by
+def windowCheck_079_lifted : PLift (checkWindow 6409 40 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_079 : Prefix 6449 :=
+theorem windowCheck_079 : checkWindow 6409 40 = true := windowCheck_079_lifted.down
+
+theorem prefix_079 : Prefix 6449 :=
   extendPrefix 6409 40 prefix_078 (by decide) windowCheck_079
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_080 : checkWindow 6449 40 = true := by
+def windowCheck_080_lifted : PLift (checkWindow 6449 40 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_080 : Prefix 6489 :=
+theorem windowCheck_080 : checkWindow 6449 40 = true := windowCheck_080_lifted.down
+
+theorem prefix_080 : Prefix 6489 :=
   extendPrefix 6449 40 prefix_079 (by decide) windowCheck_080
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_081 : checkWindow 6489 40 = true := by
+def windowCheck_081_lifted : PLift (checkWindow 6489 40 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_081 : Prefix 6529 :=
+theorem windowCheck_081 : checkWindow 6489 40 = true := windowCheck_081_lifted.down
+
+theorem prefix_081 : Prefix 6529 :=
   extendPrefix 6489 40 prefix_080 (by decide) windowCheck_081
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_082 : checkWindow 6529 40 = true := by
+def windowCheck_082_lifted : PLift (checkWindow 6529 40 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_082 : Prefix 6569 :=
+theorem windowCheck_082 : checkWindow 6529 40 = true := windowCheck_082_lifted.down
+
+theorem prefix_082 : Prefix 6569 :=
   extendPrefix 6529 40 prefix_081 (by decide) windowCheck_082
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_083 : checkWindow 6569 39 = true := by
+def windowCheck_083_lifted : PLift (checkWindow 6569 39 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_083 : Prefix 6608 :=
+theorem windowCheck_083 : checkWindow 6569 39 = true := windowCheck_083_lifted.down
+
+theorem prefix_083 : Prefix 6608 :=
   extendPrefix 6569 39 prefix_082 (by decide) windowCheck_083
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_084 : checkWindow 6608 39 = true := by
+def windowCheck_084_lifted : PLift (checkWindow 6608 39 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_084 : Prefix 6647 :=
+theorem windowCheck_084 : checkWindow 6608 39 = true := windowCheck_084_lifted.down
+
+theorem prefix_084 : Prefix 6647 :=
   extendPrefix 6608 39 prefix_083 (by decide) windowCheck_084
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_085 : checkWindow 6647 39 = true := by
+def windowCheck_085_lifted : PLift (checkWindow 6647 39 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_085 : Prefix 6686 :=
+theorem windowCheck_085 : checkWindow 6647 39 = true := windowCheck_085_lifted.down
+
+theorem prefix_085 : Prefix 6686 :=
   extendPrefix 6647 39 prefix_084 (by decide) windowCheck_085
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_086 : checkWindow 6686 39 = true := by
+def windowCheck_086_lifted : PLift (checkWindow 6686 39 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_086 : Prefix 6725 :=
+theorem windowCheck_086 : checkWindow 6686 39 = true := windowCheck_086_lifted.down
+
+theorem prefix_086 : Prefix 6725 :=
   extendPrefix 6686 39 prefix_085 (by decide) windowCheck_086
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_087 : checkWindow 6725 38 = true := by
+def windowCheck_087_lifted : PLift (checkWindow 6725 38 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_087 : Prefix 6763 :=
+theorem windowCheck_087 : checkWindow 6725 38 = true := windowCheck_087_lifted.down
+
+theorem prefix_087 : Prefix 6763 :=
   extendPrefix 6725 38 prefix_086 (by decide) windowCheck_087
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_088 : checkWindow 6763 38 = true := by
+def windowCheck_088_lifted : PLift (checkWindow 6763 38 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_088 : Prefix 6801 :=
+theorem windowCheck_088 : checkWindow 6763 38 = true := windowCheck_088_lifted.down
+
+theorem prefix_088 : Prefix 6801 :=
   extendPrefix 6763 38 prefix_087 (by decide) windowCheck_088
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_089 : checkWindow 6801 38 = true := by
+def windowCheck_089_lifted : PLift (checkWindow 6801 38 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_089 : Prefix 6839 :=
+theorem windowCheck_089 : checkWindow 6801 38 = true := windowCheck_089_lifted.down
+
+theorem prefix_089 : Prefix 6839 :=
   extendPrefix 6801 38 prefix_088 (by decide) windowCheck_089
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_090 : checkWindow 6839 38 = true := by
+def windowCheck_090_lifted : PLift (checkWindow 6839 38 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_090 : Prefix 6877 :=
+theorem windowCheck_090 : checkWindow 6839 38 = true := windowCheck_090_lifted.down
+
+theorem prefix_090 : Prefix 6877 :=
   extendPrefix 6839 38 prefix_089 (by decide) windowCheck_090
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_091 : checkWindow 6877 38 = true := by
+def windowCheck_091_lifted : PLift (checkWindow 6877 38 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_091 : Prefix 6915 :=
+theorem windowCheck_091 : checkWindow 6877 38 = true := windowCheck_091_lifted.down
+
+theorem prefix_091 : Prefix 6915 :=
   extendPrefix 6877 38 prefix_090 (by decide) windowCheck_091
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_092 : checkWindow 6915 37 = true := by
+def windowCheck_092_lifted : PLift (checkWindow 6915 37 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_092 : Prefix 6952 :=
+theorem windowCheck_092 : checkWindow 6915 37 = true := windowCheck_092_lifted.down
+
+theorem prefix_092 : Prefix 6952 :=
   extendPrefix 6915 37 prefix_091 (by decide) windowCheck_092
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_093 : checkWindow 6952 37 = true := by
+def windowCheck_093_lifted : PLift (checkWindow 6952 37 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_093 : Prefix 6989 :=
+theorem windowCheck_093 : checkWindow 6952 37 = true := windowCheck_093_lifted.down
+
+theorem prefix_093 : Prefix 6989 :=
   extendPrefix 6952 37 prefix_092 (by decide) windowCheck_093
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_094 : checkWindow 6989 37 = true := by
+def windowCheck_094_lifted : PLift (checkWindow 6989 37 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_094 : Prefix 7026 :=
+theorem windowCheck_094 : checkWindow 6989 37 = true := windowCheck_094_lifted.down
+
+theorem prefix_094 : Prefix 7026 :=
   extendPrefix 6989 37 prefix_093 (by decide) windowCheck_094
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_095 : checkWindow 7026 37 = true := by
+def windowCheck_095_lifted : PLift (checkWindow 7026 37 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_095 : Prefix 7063 :=
+theorem windowCheck_095 : checkWindow 7026 37 = true := windowCheck_095_lifted.down
+
+theorem prefix_095 : Prefix 7063 :=
   extendPrefix 7026 37 prefix_094 (by decide) windowCheck_095
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_096 : checkWindow 7063 37 = true := by
+def windowCheck_096_lifted : PLift (checkWindow 7063 37 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_096 : Prefix 7100 :=
+theorem windowCheck_096 : checkWindow 7063 37 = true := windowCheck_096_lifted.down
+
+theorem prefix_096 : Prefix 7100 :=
   extendPrefix 7063 37 prefix_095 (by decide) windowCheck_096
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_097 : checkWindow 7100 36 = true := by
+def windowCheck_097_lifted : PLift (checkWindow 7100 36 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_097 : Prefix 7136 :=
+theorem windowCheck_097 : checkWindow 7100 36 = true := windowCheck_097_lifted.down
+
+theorem prefix_097 : Prefix 7136 :=
   extendPrefix 7100 36 prefix_096 (by decide) windowCheck_097
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_098 : checkWindow 7136 36 = true := by
+def windowCheck_098_lifted : PLift (checkWindow 7136 36 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_098 : Prefix 7172 :=
+theorem windowCheck_098 : checkWindow 7136 36 = true := windowCheck_098_lifted.down
+
+theorem prefix_098 : Prefix 7172 :=
   extendPrefix 7136 36 prefix_097 (by decide) windowCheck_098
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_099 : checkWindow 7172 36 = true := by
+def windowCheck_099_lifted : PLift (checkWindow 7172 36 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_099 : Prefix 7208 :=
+theorem windowCheck_099 : checkWindow 7172 36 = true := windowCheck_099_lifted.down
+
+theorem prefix_099 : Prefix 7208 :=
   extendPrefix 7172 36 prefix_098 (by decide) windowCheck_099
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_100 : checkWindow 7208 36 = true := by
+def windowCheck_100_lifted : PLift (checkWindow 7208 36 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_100 : Prefix 7244 :=
+theorem windowCheck_100 : checkWindow 7208 36 = true := windowCheck_100_lifted.down
+
+theorem prefix_100 : Prefix 7244 :=
   extendPrefix 7208 36 prefix_099 (by decide) windowCheck_100
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_101 : checkWindow 7244 36 = true := by
+def windowCheck_101_lifted : PLift (checkWindow 7244 36 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_101 : Prefix 7280 :=
+theorem windowCheck_101 : checkWindow 7244 36 = true := windowCheck_101_lifted.down
+
+theorem prefix_101 : Prefix 7280 :=
   extendPrefix 7244 36 prefix_100 (by decide) windowCheck_101
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_102 : checkWindow 7280 35 = true := by
+def windowCheck_102_lifted : PLift (checkWindow 7280 35 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_102 : Prefix 7315 :=
+theorem windowCheck_102 : checkWindow 7280 35 = true := windowCheck_102_lifted.down
+
+theorem prefix_102 : Prefix 7315 :=
   extendPrefix 7280 35 prefix_101 (by decide) windowCheck_102
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_103 : checkWindow 7315 35 = true := by
+def windowCheck_103_lifted : PLift (checkWindow 7315 35 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_103 : Prefix 7350 :=
+theorem windowCheck_103 : checkWindow 7315 35 = true := windowCheck_103_lifted.down
+
+theorem prefix_103 : Prefix 7350 :=
   extendPrefix 7315 35 prefix_102 (by decide) windowCheck_103
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_104 : checkWindow 7350 35 = true := by
+def windowCheck_104_lifted : PLift (checkWindow 7350 35 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_104 : Prefix 7385 :=
+theorem windowCheck_104 : checkWindow 7350 35 = true := windowCheck_104_lifted.down
+
+theorem prefix_104 : Prefix 7385 :=
   extendPrefix 7350 35 prefix_103 (by decide) windowCheck_104
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_105 : checkWindow 7385 35 = true := by
+def windowCheck_105_lifted : PLift (checkWindow 7385 35 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_105 : Prefix 7420 :=
+theorem windowCheck_105 : checkWindow 7385 35 = true := windowCheck_105_lifted.down
+
+theorem prefix_105 : Prefix 7420 :=
   extendPrefix 7385 35 prefix_104 (by decide) windowCheck_105
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_106 : checkWindow 7420 35 = true := by
+def windowCheck_106_lifted : PLift (checkWindow 7420 35 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_106 : Prefix 7455 :=
+theorem windowCheck_106 : checkWindow 7420 35 = true := windowCheck_106_lifted.down
+
+theorem prefix_106 : Prefix 7455 :=
   extendPrefix 7420 35 prefix_105 (by decide) windowCheck_106
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_107 : checkWindow 7455 35 = true := by
+def windowCheck_107_lifted : PLift (checkWindow 7455 35 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_107 : Prefix 7490 :=
+theorem windowCheck_107 : checkWindow 7455 35 = true := windowCheck_107_lifted.down
+
+theorem prefix_107 : Prefix 7490 :=
   extendPrefix 7455 35 prefix_106 (by decide) windowCheck_107
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_108 : checkWindow 7490 34 = true := by
+def windowCheck_108_lifted : PLift (checkWindow 7490 34 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_108 : Prefix 7524 :=
+theorem windowCheck_108 : checkWindow 7490 34 = true := windowCheck_108_lifted.down
+
+theorem prefix_108 : Prefix 7524 :=
   extendPrefix 7490 34 prefix_107 (by decide) windowCheck_108
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_109 : checkWindow 7524 34 = true := by
+def windowCheck_109_lifted : PLift (checkWindow 7524 34 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_109 : Prefix 7558 :=
+theorem windowCheck_109 : checkWindow 7524 34 = true := windowCheck_109_lifted.down
+
+theorem prefix_109 : Prefix 7558 :=
   extendPrefix 7524 34 prefix_108 (by decide) windowCheck_109
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_110 : checkWindow 7558 34 = true := by
+def windowCheck_110_lifted : PLift (checkWindow 7558 34 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_110 : Prefix 7592 :=
+theorem windowCheck_110 : checkWindow 7558 34 = true := windowCheck_110_lifted.down
+
+theorem prefix_110 : Prefix 7592 :=
   extendPrefix 7558 34 prefix_109 (by decide) windowCheck_110
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_111 : checkWindow 7592 34 = true := by
+def windowCheck_111_lifted : PLift (checkWindow 7592 34 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_111 : Prefix 7626 :=
+theorem windowCheck_111 : checkWindow 7592 34 = true := windowCheck_111_lifted.down
+
+theorem prefix_111 : Prefix 7626 :=
   extendPrefix 7592 34 prefix_110 (by decide) windowCheck_111
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_112 : checkWindow 7626 34 = true := by
+def windowCheck_112_lifted : PLift (checkWindow 7626 34 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_112 : Prefix 7660 :=
+theorem windowCheck_112 : checkWindow 7626 34 = true := windowCheck_112_lifted.down
+
+theorem prefix_112 : Prefix 7660 :=
   extendPrefix 7626 34 prefix_111 (by decide) windowCheck_112
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_113 : checkWindow 7660 34 = true := by
+def windowCheck_113_lifted : PLift (checkWindow 7660 34 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_113 : Prefix 7694 :=
+theorem windowCheck_113 : checkWindow 7660 34 = true := windowCheck_113_lifted.down
+
+theorem prefix_113 : Prefix 7694 :=
   extendPrefix 7660 34 prefix_112 (by decide) windowCheck_113
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_114 : checkWindow 7694 33 = true := by
+def windowCheck_114_lifted : PLift (checkWindow 7694 33 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_114 : Prefix 7727 :=
+theorem windowCheck_114 : checkWindow 7694 33 = true := windowCheck_114_lifted.down
+
+theorem prefix_114 : Prefix 7727 :=
   extendPrefix 7694 33 prefix_113 (by decide) windowCheck_114
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_115 : checkWindow 7727 33 = true := by
+def windowCheck_115_lifted : PLift (checkWindow 7727 33 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_115 : Prefix 7760 :=
+theorem windowCheck_115 : checkWindow 7727 33 = true := windowCheck_115_lifted.down
+
+theorem prefix_115 : Prefix 7760 :=
   extendPrefix 7727 33 prefix_114 (by decide) windowCheck_115
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_116 : checkWindow 7760 33 = true := by
+def windowCheck_116_lifted : PLift (checkWindow 7760 33 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_116 : Prefix 7793 :=
+theorem windowCheck_116 : checkWindow 7760 33 = true := windowCheck_116_lifted.down
+
+theorem prefix_116 : Prefix 7793 :=
   extendPrefix 7760 33 prefix_115 (by decide) windowCheck_116
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_117 : checkWindow 7793 33 = true := by
+def windowCheck_117_lifted : PLift (checkWindow 7793 33 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_117 : Prefix 7826 :=
+theorem windowCheck_117 : checkWindow 7793 33 = true := windowCheck_117_lifted.down
+
+theorem prefix_117 : Prefix 7826 :=
   extendPrefix 7793 33 prefix_116 (by decide) windowCheck_117
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_118 : checkWindow 7826 33 = true := by
+def windowCheck_118_lifted : PLift (checkWindow 7826 33 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_118 : Prefix 7859 :=
+theorem windowCheck_118 : checkWindow 7826 33 = true := windowCheck_118_lifted.down
+
+theorem prefix_118 : Prefix 7859 :=
   extendPrefix 7826 33 prefix_117 (by decide) windowCheck_118
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_119 : checkWindow 7859 33 = true := by
+def windowCheck_119_lifted : PLift (checkWindow 7859 33 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_119 : Prefix 7892 :=
+theorem windowCheck_119 : checkWindow 7859 33 = true := windowCheck_119_lifted.down
+
+theorem prefix_119 : Prefix 7892 :=
   extendPrefix 7859 33 prefix_118 (by decide) windowCheck_119
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_120 : checkWindow 7892 33 = true := by
+def windowCheck_120_lifted : PLift (checkWindow 7892 33 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_120 : Prefix 7925 :=
+theorem windowCheck_120 : checkWindow 7892 33 = true := windowCheck_120_lifted.down
+
+theorem prefix_120 : Prefix 7925 :=
   extendPrefix 7892 33 prefix_119 (by decide) windowCheck_120
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_121 : checkWindow 7925 33 = true := by
+def windowCheck_121_lifted : PLift (checkWindow 7925 33 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_121 : Prefix 7958 :=
+theorem windowCheck_121 : checkWindow 7925 33 = true := windowCheck_121_lifted.down
+
+theorem prefix_121 : Prefix 7958 :=
   extendPrefix 7925 33 prefix_120 (by decide) windowCheck_121
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_122 : checkWindow 7958 32 = true := by
+def windowCheck_122_lifted : PLift (checkWindow 7958 32 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_122 : Prefix 7990 :=
+theorem windowCheck_122 : checkWindow 7958 32 = true := windowCheck_122_lifted.down
+
+theorem prefix_122 : Prefix 7990 :=
   extendPrefix 7958 32 prefix_121 (by decide) windowCheck_122
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_123 : checkWindow 7990 32 = true := by
+def windowCheck_123_lifted : PLift (checkWindow 7990 32 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_123 : Prefix 8022 :=
+theorem windowCheck_123 : checkWindow 7990 32 = true := windowCheck_123_lifted.down
+
+theorem prefix_123 : Prefix 8022 :=
   extendPrefix 7990 32 prefix_122 (by decide) windowCheck_123
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_124 : checkWindow 8022 32 = true := by
+def windowCheck_124_lifted : PLift (checkWindow 8022 32 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_124 : Prefix 8054 :=
+theorem windowCheck_124 : checkWindow 8022 32 = true := windowCheck_124_lifted.down
+
+theorem prefix_124 : Prefix 8054 :=
   extendPrefix 8022 32 prefix_123 (by decide) windowCheck_124
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_125 : checkWindow 8054 32 = true := by
+def windowCheck_125_lifted : PLift (checkWindow 8054 32 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_125 : Prefix 8086 :=
+theorem windowCheck_125 : checkWindow 8054 32 = true := windowCheck_125_lifted.down
+
+theorem prefix_125 : Prefix 8086 :=
   extendPrefix 8054 32 prefix_124 (by decide) windowCheck_125
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_126 : checkWindow 8086 32 = true := by
+def windowCheck_126_lifted : PLift (checkWindow 8086 32 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_126 : Prefix 8118 :=
+theorem windowCheck_126 : checkWindow 8086 32 = true := windowCheck_126_lifted.down
+
+theorem prefix_126 : Prefix 8118 :=
   extendPrefix 8086 32 prefix_125 (by decide) windowCheck_126
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_127 : checkWindow 8118 32 = true := by
+def windowCheck_127_lifted : PLift (checkWindow 8118 32 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_127 : Prefix 8150 :=
+theorem windowCheck_127 : checkWindow 8118 32 = true := windowCheck_127_lifted.down
+
+theorem prefix_127 : Prefix 8150 :=
   extendPrefix 8118 32 prefix_126 (by decide) windowCheck_127
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_128 : checkWindow 8150 32 = true := by
+def windowCheck_128_lifted : PLift (checkWindow 8150 32 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_128 : Prefix 8182 :=
+theorem windowCheck_128 : checkWindow 8150 32 = true := windowCheck_128_lifted.down
+
+theorem prefix_128 : Prefix 8182 :=
   extendPrefix 8150 32 prefix_127 (by decide) windowCheck_128
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_129 : checkWindow 8182 31 = true := by
+def windowCheck_129_lifted : PLift (checkWindow 8182 31 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_129 : Prefix 8213 :=
+theorem windowCheck_129 : checkWindow 8182 31 = true := windowCheck_129_lifted.down
+
+theorem prefix_129 : Prefix 8213 :=
   extendPrefix 8182 31 prefix_128 (by decide) windowCheck_129
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_130 : checkWindow 8213 31 = true := by
+def windowCheck_130_lifted : PLift (checkWindow 8213 31 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_130 : Prefix 8244 :=
+theorem windowCheck_130 : checkWindow 8213 31 = true := windowCheck_130_lifted.down
+
+theorem prefix_130 : Prefix 8244 :=
   extendPrefix 8213 31 prefix_129 (by decide) windowCheck_130
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_131 : checkWindow 8244 31 = true := by
+def windowCheck_131_lifted : PLift (checkWindow 8244 31 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_131 : Prefix 8275 :=
+theorem windowCheck_131 : checkWindow 8244 31 = true := windowCheck_131_lifted.down
+
+theorem prefix_131 : Prefix 8275 :=
   extendPrefix 8244 31 prefix_130 (by decide) windowCheck_131
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_132 : checkWindow 8275 31 = true := by
+def windowCheck_132_lifted : PLift (checkWindow 8275 31 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_132 : Prefix 8306 :=
+theorem windowCheck_132 : checkWindow 8275 31 = true := windowCheck_132_lifted.down
+
+theorem prefix_132 : Prefix 8306 :=
   extendPrefix 8275 31 prefix_131 (by decide) windowCheck_132
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_133 : checkWindow 8306 31 = true := by
+def windowCheck_133_lifted : PLift (checkWindow 8306 31 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_133 : Prefix 8337 :=
+theorem windowCheck_133 : checkWindow 8306 31 = true := windowCheck_133_lifted.down
+
+theorem prefix_133 : Prefix 8337 :=
   extendPrefix 8306 31 prefix_132 (by decide) windowCheck_133
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_134 : checkWindow 8337 31 = true := by
+def windowCheck_134_lifted : PLift (checkWindow 8337 31 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_134 : Prefix 8368 :=
+theorem windowCheck_134 : checkWindow 8337 31 = true := windowCheck_134_lifted.down
+
+theorem prefix_134 : Prefix 8368 :=
   extendPrefix 8337 31 prefix_133 (by decide) windowCheck_134
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_135 : checkWindow 8368 31 = true := by
+def windowCheck_135_lifted : PLift (checkWindow 8368 31 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_135 : Prefix 8399 :=
+theorem windowCheck_135 : checkWindow 8368 31 = true := windowCheck_135_lifted.down
+
+theorem prefix_135 : Prefix 8399 :=
   extendPrefix 8368 31 prefix_134 (by decide) windowCheck_135
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_136 : checkWindow 8399 31 = true := by
+def windowCheck_136_lifted : PLift (checkWindow 8399 31 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_136 : Prefix 8430 :=
+theorem windowCheck_136 : checkWindow 8399 31 = true := windowCheck_136_lifted.down
+
+theorem prefix_136 : Prefix 8430 :=
   extendPrefix 8399 31 prefix_135 (by decide) windowCheck_136
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_137 : checkWindow 8430 31 = true := by
+def windowCheck_137_lifted : PLift (checkWindow 8430 31 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_137 : Prefix 8461 :=
+theorem windowCheck_137 : checkWindow 8430 31 = true := windowCheck_137_lifted.down
+
+theorem prefix_137 : Prefix 8461 :=
   extendPrefix 8430 31 prefix_136 (by decide) windowCheck_137
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_138 : checkWindow 8461 30 = true := by
+def windowCheck_138_lifted : PLift (checkWindow 8461 30 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_138 : Prefix 8491 :=
+theorem windowCheck_138 : checkWindow 8461 30 = true := windowCheck_138_lifted.down
+
+theorem prefix_138 : Prefix 8491 :=
   extendPrefix 8461 30 prefix_137 (by decide) windowCheck_138
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_139 : checkWindow 8491 30 = true := by
+def windowCheck_139_lifted : PLift (checkWindow 8491 30 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_139 : Prefix 8521 :=
+theorem windowCheck_139 : checkWindow 8491 30 = true := windowCheck_139_lifted.down
+
+theorem prefix_139 : Prefix 8521 :=
   extendPrefix 8491 30 prefix_138 (by decide) windowCheck_139
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_140 : checkWindow 8521 30 = true := by
+def windowCheck_140_lifted : PLift (checkWindow 8521 30 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_140 : Prefix 8551 :=
+theorem windowCheck_140 : checkWindow 8521 30 = true := windowCheck_140_lifted.down
+
+theorem prefix_140 : Prefix 8551 :=
   extendPrefix 8521 30 prefix_139 (by decide) windowCheck_140
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_141 : checkWindow 8551 30 = true := by
+def windowCheck_141_lifted : PLift (checkWindow 8551 30 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_141 : Prefix 8581 :=
+theorem windowCheck_141 : checkWindow 8551 30 = true := windowCheck_141_lifted.down
+
+theorem prefix_141 : Prefix 8581 :=
   extendPrefix 8551 30 prefix_140 (by decide) windowCheck_141
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_142 : checkWindow 8581 30 = true := by
+def windowCheck_142_lifted : PLift (checkWindow 8581 30 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_142 : Prefix 8611 :=
+theorem windowCheck_142 : checkWindow 8581 30 = true := windowCheck_142_lifted.down
+
+theorem prefix_142 : Prefix 8611 :=
   extendPrefix 8581 30 prefix_141 (by decide) windowCheck_142
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_143 : checkWindow 8611 30 = true := by
+def windowCheck_143_lifted : PLift (checkWindow 8611 30 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_143 : Prefix 8641 :=
+theorem windowCheck_143 : checkWindow 8611 30 = true := windowCheck_143_lifted.down
+
+theorem prefix_143 : Prefix 8641 :=
   extendPrefix 8611 30 prefix_142 (by decide) windowCheck_143
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_144 : checkWindow 8641 30 = true := by
+def windowCheck_144_lifted : PLift (checkWindow 8641 30 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_144 : Prefix 8671 :=
+theorem windowCheck_144 : checkWindow 8641 30 = true := windowCheck_144_lifted.down
+
+theorem prefix_144 : Prefix 8671 :=
   extendPrefix 8641 30 prefix_143 (by decide) windowCheck_144
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_145 : checkWindow 8671 30 = true := by
+def windowCheck_145_lifted : PLift (checkWindow 8671 30 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_145 : Prefix 8701 :=
+theorem windowCheck_145 : checkWindow 8671 30 = true := windowCheck_145_lifted.down
+
+theorem prefix_145 : Prefix 8701 :=
   extendPrefix 8671 30 prefix_144 (by decide) windowCheck_145
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_146 : checkWindow 8701 30 = true := by
+def windowCheck_146_lifted : PLift (checkWindow 8701 30 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_146 : Prefix 8731 :=
+theorem windowCheck_146 : checkWindow 8701 30 = true := windowCheck_146_lifted.down
+
+theorem prefix_146 : Prefix 8731 :=
   extendPrefix 8701 30 prefix_145 (by decide) windowCheck_146
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_147 : checkWindow 8731 29 = true := by
+def windowCheck_147_lifted : PLift (checkWindow 8731 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_147 : Prefix 8760 :=
+theorem windowCheck_147 : checkWindow 8731 29 = true := windowCheck_147_lifted.down
+
+theorem prefix_147 : Prefix 8760 :=
   extendPrefix 8731 29 prefix_146 (by decide) windowCheck_147
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_148 : checkWindow 8760 29 = true := by
+def windowCheck_148_lifted : PLift (checkWindow 8760 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_148 : Prefix 8789 :=
+theorem windowCheck_148 : checkWindow 8760 29 = true := windowCheck_148_lifted.down
+
+theorem prefix_148 : Prefix 8789 :=
   extendPrefix 8760 29 prefix_147 (by decide) windowCheck_148
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_149 : checkWindow 8789 29 = true := by
+def windowCheck_149_lifted : PLift (checkWindow 8789 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_149 : Prefix 8818 :=
+theorem windowCheck_149 : checkWindow 8789 29 = true := windowCheck_149_lifted.down
+
+theorem prefix_149 : Prefix 8818 :=
   extendPrefix 8789 29 prefix_148 (by decide) windowCheck_149
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_150 : checkWindow 8818 29 = true := by
+def windowCheck_150_lifted : PLift (checkWindow 8818 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_150 : Prefix 8847 :=
+theorem windowCheck_150 : checkWindow 8818 29 = true := windowCheck_150_lifted.down
+
+theorem prefix_150 : Prefix 8847 :=
   extendPrefix 8818 29 prefix_149 (by decide) windowCheck_150
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_151 : checkWindow 8847 29 = true := by
+def windowCheck_151_lifted : PLift (checkWindow 8847 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_151 : Prefix 8876 :=
+theorem windowCheck_151 : checkWindow 8847 29 = true := windowCheck_151_lifted.down
+
+theorem prefix_151 : Prefix 8876 :=
   extendPrefix 8847 29 prefix_150 (by decide) windowCheck_151
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_152 : checkWindow 8876 29 = true := by
+def windowCheck_152_lifted : PLift (checkWindow 8876 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_152 : Prefix 8905 :=
+theorem windowCheck_152 : checkWindow 8876 29 = true := windowCheck_152_lifted.down
+
+theorem prefix_152 : Prefix 8905 :=
   extendPrefix 8876 29 prefix_151 (by decide) windowCheck_152
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_153 : checkWindow 8905 29 = true := by
+def windowCheck_153_lifted : PLift (checkWindow 8905 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_153 : Prefix 8934 :=
+theorem windowCheck_153 : checkWindow 8905 29 = true := windowCheck_153_lifted.down
+
+theorem prefix_153 : Prefix 8934 :=
   extendPrefix 8905 29 prefix_152 (by decide) windowCheck_153
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_154 : checkWindow 8934 29 = true := by
+def windowCheck_154_lifted : PLift (checkWindow 8934 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_154 : Prefix 8963 :=
+theorem windowCheck_154 : checkWindow 8934 29 = true := windowCheck_154_lifted.down
+
+theorem prefix_154 : Prefix 8963 :=
   extendPrefix 8934 29 prefix_153 (by decide) windowCheck_154
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_155 : checkWindow 8963 29 = true := by
+def windowCheck_155_lifted : PLift (checkWindow 8963 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_155 : Prefix 8992 :=
+theorem windowCheck_155 : checkWindow 8963 29 = true := windowCheck_155_lifted.down
+
+theorem prefix_155 : Prefix 8992 :=
   extendPrefix 8963 29 prefix_154 (by decide) windowCheck_155
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_156 : checkWindow 8992 29 = true := by
+def windowCheck_156_lifted : PLift (checkWindow 8992 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_156 : Prefix 9021 :=
+theorem windowCheck_156 : checkWindow 8992 29 = true := windowCheck_156_lifted.down
+
+theorem prefix_156 : Prefix 9021 :=
   extendPrefix 8992 29 prefix_155 (by decide) windowCheck_156
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_157 : checkWindow 9021 29 = true := by
+def windowCheck_157_lifted : PLift (checkWindow 9021 29 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_157 : Prefix 9050 :=
+theorem windowCheck_157 : checkWindow 9021 29 = true := windowCheck_157_lifted.down
+
+theorem prefix_157 : Prefix 9050 :=
   extendPrefix 9021 29 prefix_156 (by decide) windowCheck_157
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_158 : checkWindow 9050 28 = true := by
+def windowCheck_158_lifted : PLift (checkWindow 9050 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_158 : Prefix 9078 :=
+theorem windowCheck_158 : checkWindow 9050 28 = true := windowCheck_158_lifted.down
+
+theorem prefix_158 : Prefix 9078 :=
   extendPrefix 9050 28 prefix_157 (by decide) windowCheck_158
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_159 : checkWindow 9078 28 = true := by
+def windowCheck_159_lifted : PLift (checkWindow 9078 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_159 : Prefix 9106 :=
+theorem windowCheck_159 : checkWindow 9078 28 = true := windowCheck_159_lifted.down
+
+theorem prefix_159 : Prefix 9106 :=
   extendPrefix 9078 28 prefix_158 (by decide) windowCheck_159
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_160 : checkWindow 9106 28 = true := by
+def windowCheck_160_lifted : PLift (checkWindow 9106 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_160 : Prefix 9134 :=
+theorem windowCheck_160 : checkWindow 9106 28 = true := windowCheck_160_lifted.down
+
+theorem prefix_160 : Prefix 9134 :=
   extendPrefix 9106 28 prefix_159 (by decide) windowCheck_160
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_161 : checkWindow 9134 28 = true := by
+def windowCheck_161_lifted : PLift (checkWindow 9134 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_161 : Prefix 9162 :=
+theorem windowCheck_161 : checkWindow 9134 28 = true := windowCheck_161_lifted.down
+
+theorem prefix_161 : Prefix 9162 :=
   extendPrefix 9134 28 prefix_160 (by decide) windowCheck_161
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_162 : checkWindow 9162 28 = true := by
+def windowCheck_162_lifted : PLift (checkWindow 9162 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_162 : Prefix 9190 :=
+theorem windowCheck_162 : checkWindow 9162 28 = true := windowCheck_162_lifted.down
+
+theorem prefix_162 : Prefix 9190 :=
   extendPrefix 9162 28 prefix_161 (by decide) windowCheck_162
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_163 : checkWindow 9190 28 = true := by
+def windowCheck_163_lifted : PLift (checkWindow 9190 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_163 : Prefix 9218 :=
+theorem windowCheck_163 : checkWindow 9190 28 = true := windowCheck_163_lifted.down
+
+theorem prefix_163 : Prefix 9218 :=
   extendPrefix 9190 28 prefix_162 (by decide) windowCheck_163
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_164 : checkWindow 9218 28 = true := by
+def windowCheck_164_lifted : PLift (checkWindow 9218 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_164 : Prefix 9246 :=
+theorem windowCheck_164 : checkWindow 9218 28 = true := windowCheck_164_lifted.down
+
+theorem prefix_164 : Prefix 9246 :=
   extendPrefix 9218 28 prefix_163 (by decide) windowCheck_164
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_165 : checkWindow 9246 28 = true := by
+def windowCheck_165_lifted : PLift (checkWindow 9246 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_165 : Prefix 9274 :=
+theorem windowCheck_165 : checkWindow 9246 28 = true := windowCheck_165_lifted.down
+
+theorem prefix_165 : Prefix 9274 :=
   extendPrefix 9246 28 prefix_164 (by decide) windowCheck_165
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_166 : checkWindow 9274 28 = true := by
+def windowCheck_166_lifted : PLift (checkWindow 9274 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_166 : Prefix 9302 :=
+theorem windowCheck_166 : checkWindow 9274 28 = true := windowCheck_166_lifted.down
+
+theorem prefix_166 : Prefix 9302 :=
   extendPrefix 9274 28 prefix_165 (by decide) windowCheck_166
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_167 : checkWindow 9302 28 = true := by
+def windowCheck_167_lifted : PLift (checkWindow 9302 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_167 : Prefix 9330 :=
+theorem windowCheck_167 : checkWindow 9302 28 = true := windowCheck_167_lifted.down
+
+theorem prefix_167 : Prefix 9330 :=
   extendPrefix 9302 28 prefix_166 (by decide) windowCheck_167
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_168 : checkWindow 9330 28 = true := by
+def windowCheck_168_lifted : PLift (checkWindow 9330 28 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_168 : Prefix 9358 :=
+theorem windowCheck_168 : checkWindow 9330 28 = true := windowCheck_168_lifted.down
+
+theorem prefix_168 : Prefix 9358 :=
   extendPrefix 9330 28 prefix_167 (by decide) windowCheck_168
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_169 : checkWindow 9358 27 = true := by
+def windowCheck_169_lifted : PLift (checkWindow 9358 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_169 : Prefix 9385 :=
+theorem windowCheck_169 : checkWindow 9358 27 = true := windowCheck_169_lifted.down
+
+theorem prefix_169 : Prefix 9385 :=
   extendPrefix 9358 27 prefix_168 (by decide) windowCheck_169
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_170 : checkWindow 9385 27 = true := by
+def windowCheck_170_lifted : PLift (checkWindow 9385 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_170 : Prefix 9412 :=
+theorem windowCheck_170 : checkWindow 9385 27 = true := windowCheck_170_lifted.down
+
+theorem prefix_170 : Prefix 9412 :=
   extendPrefix 9385 27 prefix_169 (by decide) windowCheck_170
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_171 : checkWindow 9412 27 = true := by
+def windowCheck_171_lifted : PLift (checkWindow 9412 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_171 : Prefix 9439 :=
+theorem windowCheck_171 : checkWindow 9412 27 = true := windowCheck_171_lifted.down
+
+theorem prefix_171 : Prefix 9439 :=
   extendPrefix 9412 27 prefix_170 (by decide) windowCheck_171
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_172 : checkWindow 9439 27 = true := by
+def windowCheck_172_lifted : PLift (checkWindow 9439 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_172 : Prefix 9466 :=
+theorem windowCheck_172 : checkWindow 9439 27 = true := windowCheck_172_lifted.down
+
+theorem prefix_172 : Prefix 9466 :=
   extendPrefix 9439 27 prefix_171 (by decide) windowCheck_172
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_173 : checkWindow 9466 27 = true := by
+def windowCheck_173_lifted : PLift (checkWindow 9466 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_173 : Prefix 9493 :=
+theorem windowCheck_173 : checkWindow 9466 27 = true := windowCheck_173_lifted.down
+
+theorem prefix_173 : Prefix 9493 :=
   extendPrefix 9466 27 prefix_172 (by decide) windowCheck_173
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_174 : checkWindow 9493 27 = true := by
+def windowCheck_174_lifted : PLift (checkWindow 9493 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_174 : Prefix 9520 :=
+theorem windowCheck_174 : checkWindow 9493 27 = true := windowCheck_174_lifted.down
+
+theorem prefix_174 : Prefix 9520 :=
   extendPrefix 9493 27 prefix_173 (by decide) windowCheck_174
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_175 : checkWindow 9520 27 = true := by
+def windowCheck_175_lifted : PLift (checkWindow 9520 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_175 : Prefix 9547 :=
+theorem windowCheck_175 : checkWindow 9520 27 = true := windowCheck_175_lifted.down
+
+theorem prefix_175 : Prefix 9547 :=
   extendPrefix 9520 27 prefix_174 (by decide) windowCheck_175
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_176 : checkWindow 9547 27 = true := by
+def windowCheck_176_lifted : PLift (checkWindow 9547 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_176 : Prefix 9574 :=
+theorem windowCheck_176 : checkWindow 9547 27 = true := windowCheck_176_lifted.down
+
+theorem prefix_176 : Prefix 9574 :=
   extendPrefix 9547 27 prefix_175 (by decide) windowCheck_176
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_177 : checkWindow 9574 27 = true := by
+def windowCheck_177_lifted : PLift (checkWindow 9574 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_177 : Prefix 9601 :=
+theorem windowCheck_177 : checkWindow 9574 27 = true := windowCheck_177_lifted.down
+
+theorem prefix_177 : Prefix 9601 :=
   extendPrefix 9574 27 prefix_176 (by decide) windowCheck_177
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_178 : checkWindow 9601 27 = true := by
+def windowCheck_178_lifted : PLift (checkWindow 9601 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_178 : Prefix 9628 :=
+theorem windowCheck_178 : checkWindow 9601 27 = true := windowCheck_178_lifted.down
+
+theorem prefix_178 : Prefix 9628 :=
   extendPrefix 9601 27 prefix_177 (by decide) windowCheck_178
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_179 : checkWindow 9628 27 = true := by
+def windowCheck_179_lifted : PLift (checkWindow 9628 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_179 : Prefix 9655 :=
+theorem windowCheck_179 : checkWindow 9628 27 = true := windowCheck_179_lifted.down
+
+theorem prefix_179 : Prefix 9655 :=
   extendPrefix 9628 27 prefix_178 (by decide) windowCheck_179
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_180 : checkWindow 9655 27 = true := by
+def windowCheck_180_lifted : PLift (checkWindow 9655 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_180 : Prefix 9682 :=
+theorem windowCheck_180 : checkWindow 9655 27 = true := windowCheck_180_lifted.down
+
+theorem prefix_180 : Prefix 9682 :=
   extendPrefix 9655 27 prefix_179 (by decide) windowCheck_180
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_181 : checkWindow 9682 27 = true := by
+def windowCheck_181_lifted : PLift (checkWindow 9682 27 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_181 : Prefix 9709 :=
+theorem windowCheck_181 : checkWindow 9682 27 = true := windowCheck_181_lifted.down
+
+theorem prefix_181 : Prefix 9709 :=
   extendPrefix 9682 27 prefix_180 (by decide) windowCheck_181
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_182 : checkWindow 9709 26 = true := by
+def windowCheck_182_lifted : PLift (checkWindow 9709 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_182 : Prefix 9735 :=
+theorem windowCheck_182 : checkWindow 9709 26 = true := windowCheck_182_lifted.down
+
+theorem prefix_182 : Prefix 9735 :=
   extendPrefix 9709 26 prefix_181 (by decide) windowCheck_182
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_183 : checkWindow 9735 26 = true := by
+def windowCheck_183_lifted : PLift (checkWindow 9735 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_183 : Prefix 9761 :=
+theorem windowCheck_183 : checkWindow 9735 26 = true := windowCheck_183_lifted.down
+
+theorem prefix_183 : Prefix 9761 :=
   extendPrefix 9735 26 prefix_182 (by decide) windowCheck_183
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_184 : checkWindow 9761 26 = true := by
+def windowCheck_184_lifted : PLift (checkWindow 9761 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_184 : Prefix 9787 :=
+theorem windowCheck_184 : checkWindow 9761 26 = true := windowCheck_184_lifted.down
+
+theorem prefix_184 : Prefix 9787 :=
   extendPrefix 9761 26 prefix_183 (by decide) windowCheck_184
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_185 : checkWindow 9787 26 = true := by
+def windowCheck_185_lifted : PLift (checkWindow 9787 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_185 : Prefix 9813 :=
+theorem windowCheck_185 : checkWindow 9787 26 = true := windowCheck_185_lifted.down
+
+theorem prefix_185 : Prefix 9813 :=
   extendPrefix 9787 26 prefix_184 (by decide) windowCheck_185
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_186 : checkWindow 9813 26 = true := by
+def windowCheck_186_lifted : PLift (checkWindow 9813 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_186 : Prefix 9839 :=
+theorem windowCheck_186 : checkWindow 9813 26 = true := windowCheck_186_lifted.down
+
+theorem prefix_186 : Prefix 9839 :=
   extendPrefix 9813 26 prefix_185 (by decide) windowCheck_186
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_187 : checkWindow 9839 26 = true := by
+def windowCheck_187_lifted : PLift (checkWindow 9839 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_187 : Prefix 9865 :=
+theorem windowCheck_187 : checkWindow 9839 26 = true := windowCheck_187_lifted.down
+
+theorem prefix_187 : Prefix 9865 :=
   extendPrefix 9839 26 prefix_186 (by decide) windowCheck_187
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_188 : checkWindow 9865 26 = true := by
+def windowCheck_188_lifted : PLift (checkWindow 9865 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_188 : Prefix 9891 :=
+theorem windowCheck_188 : checkWindow 9865 26 = true := windowCheck_188_lifted.down
+
+theorem prefix_188 : Prefix 9891 :=
   extendPrefix 9865 26 prefix_187 (by decide) windowCheck_188
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_189 : checkWindow 9891 26 = true := by
+def windowCheck_189_lifted : PLift (checkWindow 9891 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_189 : Prefix 9917 :=
+theorem windowCheck_189 : checkWindow 9891 26 = true := windowCheck_189_lifted.down
+
+theorem prefix_189 : Prefix 9917 :=
   extendPrefix 9891 26 prefix_188 (by decide) windowCheck_189
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_190 : checkWindow 9917 26 = true := by
+def windowCheck_190_lifted : PLift (checkWindow 9917 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_190 : Prefix 9943 :=
+theorem windowCheck_190 : checkWindow 9917 26 = true := windowCheck_190_lifted.down
+
+theorem prefix_190 : Prefix 9943 :=
   extendPrefix 9917 26 prefix_189 (by decide) windowCheck_190
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_191 : checkWindow 9943 26 = true := by
+def windowCheck_191_lifted : PLift (checkWindow 9943 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_191 : Prefix 9969 :=
+theorem windowCheck_191 : checkWindow 9943 26 = true := windowCheck_191_lifted.down
+
+theorem prefix_191 : Prefix 9969 :=
   extendPrefix 9943 26 prefix_190 (by decide) windowCheck_191
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_192 : checkWindow 9969 26 = true := by
+def windowCheck_192_lifted : PLift (checkWindow 9969 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_192 : Prefix 9995 :=
+theorem windowCheck_192 : checkWindow 9969 26 = true := windowCheck_192_lifted.down
+
+theorem prefix_192 : Prefix 9995 :=
   extendPrefix 9969 26 prefix_191 (by decide) windowCheck_192
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_193 : checkWindow 9995 26 = true := by
+def windowCheck_193_lifted : PLift (checkWindow 9995 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_193 : Prefix 10021 :=
+theorem windowCheck_193 : checkWindow 9995 26 = true := windowCheck_193_lifted.down
+
+theorem prefix_193 : Prefix 10021 :=
   extendPrefix 9995 26 prefix_192 (by decide) windowCheck_193
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_194 : checkWindow 10021 26 = true := by
+def windowCheck_194_lifted : PLift (checkWindow 10021 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_194 : Prefix 10047 :=
+theorem windowCheck_194 : checkWindow 10021 26 = true := windowCheck_194_lifted.down
+
+theorem prefix_194 : Prefix 10047 :=
   extendPrefix 10021 26 prefix_193 (by decide) windowCheck_194
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_195 : checkWindow 10047 26 = true := by
+def windowCheck_195_lifted : PLift (checkWindow 10047 26 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_195 : Prefix 10073 :=
+theorem windowCheck_195 : checkWindow 10047 26 = true := windowCheck_195_lifted.down
+
+theorem prefix_195 : Prefix 10073 :=
   extendPrefix 10047 26 prefix_194 (by decide) windowCheck_195
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_196 : checkWindow 10073 25 = true := by
+def windowCheck_196_lifted : PLift (checkWindow 10073 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_196 : Prefix 10098 :=
+theorem windowCheck_196 : checkWindow 10073 25 = true := windowCheck_196_lifted.down
+
+theorem prefix_196 : Prefix 10098 :=
   extendPrefix 10073 25 prefix_195 (by decide) windowCheck_196
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_197 : checkWindow 10098 25 = true := by
+def windowCheck_197_lifted : PLift (checkWindow 10098 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_197 : Prefix 10123 :=
+theorem windowCheck_197 : checkWindow 10098 25 = true := windowCheck_197_lifted.down
+
+theorem prefix_197 : Prefix 10123 :=
   extendPrefix 10098 25 prefix_196 (by decide) windowCheck_197
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_198 : checkWindow 10123 25 = true := by
+def windowCheck_198_lifted : PLift (checkWindow 10123 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_198 : Prefix 10148 :=
+theorem windowCheck_198 : checkWindow 10123 25 = true := windowCheck_198_lifted.down
+
+theorem prefix_198 : Prefix 10148 :=
   extendPrefix 10123 25 prefix_197 (by decide) windowCheck_198
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_199 : checkWindow 10148 25 = true := by
+def windowCheck_199_lifted : PLift (checkWindow 10148 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_199 : Prefix 10173 :=
+theorem windowCheck_199 : checkWindow 10148 25 = true := windowCheck_199_lifted.down
+
+theorem prefix_199 : Prefix 10173 :=
   extendPrefix 10148 25 prefix_198 (by decide) windowCheck_199
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_200 : checkWindow 10173 25 = true := by
+def windowCheck_200_lifted : PLift (checkWindow 10173 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_200 : Prefix 10198 :=
+theorem windowCheck_200 : checkWindow 10173 25 = true := windowCheck_200_lifted.down
+
+theorem prefix_200 : Prefix 10198 :=
   extendPrefix 10173 25 prefix_199 (by decide) windowCheck_200
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_201 : checkWindow 10198 25 = true := by
+def windowCheck_201_lifted : PLift (checkWindow 10198 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_201 : Prefix 10223 :=
+theorem windowCheck_201 : checkWindow 10198 25 = true := windowCheck_201_lifted.down
+
+theorem prefix_201 : Prefix 10223 :=
   extendPrefix 10198 25 prefix_200 (by decide) windowCheck_201
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_202 : checkWindow 10223 25 = true := by
+def windowCheck_202_lifted : PLift (checkWindow 10223 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_202 : Prefix 10248 :=
+theorem windowCheck_202 : checkWindow 10223 25 = true := windowCheck_202_lifted.down
+
+theorem prefix_202 : Prefix 10248 :=
   extendPrefix 10223 25 prefix_201 (by decide) windowCheck_202
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_203 : checkWindow 10248 25 = true := by
+def windowCheck_203_lifted : PLift (checkWindow 10248 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_203 : Prefix 10273 :=
+theorem windowCheck_203 : checkWindow 10248 25 = true := windowCheck_203_lifted.down
+
+theorem prefix_203 : Prefix 10273 :=
   extendPrefix 10248 25 prefix_202 (by decide) windowCheck_203
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_204 : checkWindow 10273 25 = true := by
+def windowCheck_204_lifted : PLift (checkWindow 10273 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_204 : Prefix 10298 :=
+theorem windowCheck_204 : checkWindow 10273 25 = true := windowCheck_204_lifted.down
+
+theorem prefix_204 : Prefix 10298 :=
   extendPrefix 10273 25 prefix_203 (by decide) windowCheck_204
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_205 : checkWindow 10298 25 = true := by
+def windowCheck_205_lifted : PLift (checkWindow 10298 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_205 : Prefix 10323 :=
+theorem windowCheck_205 : checkWindow 10298 25 = true := windowCheck_205_lifted.down
+
+theorem prefix_205 : Prefix 10323 :=
   extendPrefix 10298 25 prefix_204 (by decide) windowCheck_205
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_206 : checkWindow 10323 25 = true := by
+def windowCheck_206_lifted : PLift (checkWindow 10323 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_206 : Prefix 10348 :=
+theorem windowCheck_206 : checkWindow 10323 25 = true := windowCheck_206_lifted.down
+
+theorem prefix_206 : Prefix 10348 :=
   extendPrefix 10323 25 prefix_205 (by decide) windowCheck_206
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_207 : checkWindow 10348 25 = true := by
+def windowCheck_207_lifted : PLift (checkWindow 10348 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_207 : Prefix 10373 :=
+theorem windowCheck_207 : checkWindow 10348 25 = true := windowCheck_207_lifted.down
+
+theorem prefix_207 : Prefix 10373 :=
   extendPrefix 10348 25 prefix_206 (by decide) windowCheck_207
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_208 : checkWindow 10373 25 = true := by
+def windowCheck_208_lifted : PLift (checkWindow 10373 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_208 : Prefix 10398 :=
+theorem windowCheck_208 : checkWindow 10373 25 = true := windowCheck_208_lifted.down
+
+theorem prefix_208 : Prefix 10398 :=
   extendPrefix 10373 25 prefix_207 (by decide) windowCheck_208
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_209 : checkWindow 10398 25 = true := by
+def windowCheck_209_lifted : PLift (checkWindow 10398 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_209 : Prefix 10423 :=
+theorem windowCheck_209 : checkWindow 10398 25 = true := windowCheck_209_lifted.down
+
+theorem prefix_209 : Prefix 10423 :=
   extendPrefix 10398 25 prefix_208 (by decide) windowCheck_209
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_210 : checkWindow 10423 25 = true := by
+def windowCheck_210_lifted : PLift (checkWindow 10423 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_210 : Prefix 10448 :=
+theorem windowCheck_210 : checkWindow 10423 25 = true := windowCheck_210_lifted.down
+
+theorem prefix_210 : Prefix 10448 :=
   extendPrefix 10423 25 prefix_209 (by decide) windowCheck_210
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_211 : checkWindow 10448 25 = true := by
+def windowCheck_211_lifted : PLift (checkWindow 10448 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_211 : Prefix 10473 :=
+theorem windowCheck_211 : checkWindow 10448 25 = true := windowCheck_211_lifted.down
+
+theorem prefix_211 : Prefix 10473 :=
   extendPrefix 10448 25 prefix_210 (by decide) windowCheck_211
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_212 : checkWindow 10473 25 = true := by
+def windowCheck_212_lifted : PLift (checkWindow 10473 25 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_212 : Prefix 10498 :=
+theorem windowCheck_212 : checkWindow 10473 25 = true := windowCheck_212_lifted.down
+
+theorem prefix_212 : Prefix 10498 :=
   extendPrefix 10473 25 prefix_211 (by decide) windowCheck_212
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_213 : checkWindow 10498 24 = true := by
+def windowCheck_213_lifted : PLift (checkWindow 10498 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_213 : Prefix 10522 :=
+theorem windowCheck_213 : checkWindow 10498 24 = true := windowCheck_213_lifted.down
+
+theorem prefix_213 : Prefix 10522 :=
   extendPrefix 10498 24 prefix_212 (by decide) windowCheck_213
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_214 : checkWindow 10522 24 = true := by
+def windowCheck_214_lifted : PLift (checkWindow 10522 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_214 : Prefix 10546 :=
+theorem windowCheck_214 : checkWindow 10522 24 = true := windowCheck_214_lifted.down
+
+theorem prefix_214 : Prefix 10546 :=
   extendPrefix 10522 24 prefix_213 (by decide) windowCheck_214
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_215 : checkWindow 10546 24 = true := by
+def windowCheck_215_lifted : PLift (checkWindow 10546 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_215 : Prefix 10570 :=
+theorem windowCheck_215 : checkWindow 10546 24 = true := windowCheck_215_lifted.down
+
+theorem prefix_215 : Prefix 10570 :=
   extendPrefix 10546 24 prefix_214 (by decide) windowCheck_215
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_216 : checkWindow 10570 24 = true := by
+def windowCheck_216_lifted : PLift (checkWindow 10570 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_216 : Prefix 10594 :=
+theorem windowCheck_216 : checkWindow 10570 24 = true := windowCheck_216_lifted.down
+
+theorem prefix_216 : Prefix 10594 :=
   extendPrefix 10570 24 prefix_215 (by decide) windowCheck_216
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_217 : checkWindow 10594 24 = true := by
+def windowCheck_217_lifted : PLift (checkWindow 10594 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_217 : Prefix 10618 :=
+theorem windowCheck_217 : checkWindow 10594 24 = true := windowCheck_217_lifted.down
+
+theorem prefix_217 : Prefix 10618 :=
   extendPrefix 10594 24 prefix_216 (by decide) windowCheck_217
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_218 : checkWindow 10618 24 = true := by
+def windowCheck_218_lifted : PLift (checkWindow 10618 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_218 : Prefix 10642 :=
+theorem windowCheck_218 : checkWindow 10618 24 = true := windowCheck_218_lifted.down
+
+theorem prefix_218 : Prefix 10642 :=
   extendPrefix 10618 24 prefix_217 (by decide) windowCheck_218
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_219 : checkWindow 10642 24 = true := by
+def windowCheck_219_lifted : PLift (checkWindow 10642 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_219 : Prefix 10666 :=
+theorem windowCheck_219 : checkWindow 10642 24 = true := windowCheck_219_lifted.down
+
+theorem prefix_219 : Prefix 10666 :=
   extendPrefix 10642 24 prefix_218 (by decide) windowCheck_219
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_220 : checkWindow 10666 24 = true := by
+def windowCheck_220_lifted : PLift (checkWindow 10666 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_220 : Prefix 10690 :=
+theorem windowCheck_220 : checkWindow 10666 24 = true := windowCheck_220_lifted.down
+
+theorem prefix_220 : Prefix 10690 :=
   extendPrefix 10666 24 prefix_219 (by decide) windowCheck_220
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_221 : checkWindow 10690 24 = true := by
+def windowCheck_221_lifted : PLift (checkWindow 10690 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_221 : Prefix 10714 :=
+theorem windowCheck_221 : checkWindow 10690 24 = true := windowCheck_221_lifted.down
+
+theorem prefix_221 : Prefix 10714 :=
   extendPrefix 10690 24 prefix_220 (by decide) windowCheck_221
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_222 : checkWindow 10714 24 = true := by
+def windowCheck_222_lifted : PLift (checkWindow 10714 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_222 : Prefix 10738 :=
+theorem windowCheck_222 : checkWindow 10714 24 = true := windowCheck_222_lifted.down
+
+theorem prefix_222 : Prefix 10738 :=
   extendPrefix 10714 24 prefix_221 (by decide) windowCheck_222
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_223 : checkWindow 10738 24 = true := by
+def windowCheck_223_lifted : PLift (checkWindow 10738 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_223 : Prefix 10762 :=
+theorem windowCheck_223 : checkWindow 10738 24 = true := windowCheck_223_lifted.down
+
+theorem prefix_223 : Prefix 10762 :=
   extendPrefix 10738 24 prefix_222 (by decide) windowCheck_223
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_224 : checkWindow 10762 24 = true := by
+def windowCheck_224_lifted : PLift (checkWindow 10762 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_224 : Prefix 10786 :=
+theorem windowCheck_224 : checkWindow 10762 24 = true := windowCheck_224_lifted.down
+
+theorem prefix_224 : Prefix 10786 :=
   extendPrefix 10762 24 prefix_223 (by decide) windowCheck_224
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_225 : checkWindow 10786 24 = true := by
+def windowCheck_225_lifted : PLift (checkWindow 10786 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_225 : Prefix 10810 :=
+theorem windowCheck_225 : checkWindow 10786 24 = true := windowCheck_225_lifted.down
+
+theorem prefix_225 : Prefix 10810 :=
   extendPrefix 10786 24 prefix_224 (by decide) windowCheck_225
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_226 : checkWindow 10810 24 = true := by
+def windowCheck_226_lifted : PLift (checkWindow 10810 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_226 : Prefix 10834 :=
+theorem windowCheck_226 : checkWindow 10810 24 = true := windowCheck_226_lifted.down
+
+theorem prefix_226 : Prefix 10834 :=
   extendPrefix 10810 24 prefix_225 (by decide) windowCheck_226
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_227 : checkWindow 10834 24 = true := by
+def windowCheck_227_lifted : PLift (checkWindow 10834 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_227 : Prefix 10858 :=
+theorem windowCheck_227 : checkWindow 10834 24 = true := windowCheck_227_lifted.down
+
+theorem prefix_227 : Prefix 10858 :=
   extendPrefix 10834 24 prefix_226 (by decide) windowCheck_227
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_228 : checkWindow 10858 24 = true := by
+def windowCheck_228_lifted : PLift (checkWindow 10858 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_228 : Prefix 10882 :=
+theorem windowCheck_228 : checkWindow 10858 24 = true := windowCheck_228_lifted.down
+
+theorem prefix_228 : Prefix 10882 :=
   extendPrefix 10858 24 prefix_227 (by decide) windowCheck_228
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_229 : checkWindow 10882 24 = true := by
+def windowCheck_229_lifted : PLift (checkWindow 10882 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_229 : Prefix 10906 :=
+theorem windowCheck_229 : checkWindow 10882 24 = true := windowCheck_229_lifted.down
+
+theorem prefix_229 : Prefix 10906 :=
   extendPrefix 10882 24 prefix_228 (by decide) windowCheck_229
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_230 : checkWindow 10906 24 = true := by
+def windowCheck_230_lifted : PLift (checkWindow 10906 24 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_230 : Prefix 10930 :=
+theorem windowCheck_230 : checkWindow 10906 24 = true := windowCheck_230_lifted.down
+
+theorem prefix_230 : Prefix 10930 :=
   extendPrefix 10906 24 prefix_229 (by decide) windowCheck_230
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_231 : checkWindow 10930 23 = true := by
+def windowCheck_231_lifted : PLift (checkWindow 10930 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_231 : Prefix 10953 :=
+theorem windowCheck_231 : checkWindow 10930 23 = true := windowCheck_231_lifted.down
+
+theorem prefix_231 : Prefix 10953 :=
   extendPrefix 10930 23 prefix_230 (by decide) windowCheck_231
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_232 : checkWindow 10953 23 = true := by
+def windowCheck_232_lifted : PLift (checkWindow 10953 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_232 : Prefix 10976 :=
+theorem windowCheck_232 : checkWindow 10953 23 = true := windowCheck_232_lifted.down
+
+theorem prefix_232 : Prefix 10976 :=
   extendPrefix 10953 23 prefix_231 (by decide) windowCheck_232
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_233 : checkWindow 10976 23 = true := by
+def windowCheck_233_lifted : PLift (checkWindow 10976 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_233 : Prefix 10999 :=
+theorem windowCheck_233 : checkWindow 10976 23 = true := windowCheck_233_lifted.down
+
+theorem prefix_233 : Prefix 10999 :=
   extendPrefix 10976 23 prefix_232 (by decide) windowCheck_233
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_234 : checkWindow 10999 23 = true := by
+def windowCheck_234_lifted : PLift (checkWindow 10999 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_234 : Prefix 11022 :=
+theorem windowCheck_234 : checkWindow 10999 23 = true := windowCheck_234_lifted.down
+
+theorem prefix_234 : Prefix 11022 :=
   extendPrefix 10999 23 prefix_233 (by decide) windowCheck_234
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_235 : checkWindow 11022 23 = true := by
+def windowCheck_235_lifted : PLift (checkWindow 11022 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_235 : Prefix 11045 :=
+theorem windowCheck_235 : checkWindow 11022 23 = true := windowCheck_235_lifted.down
+
+theorem prefix_235 : Prefix 11045 :=
   extendPrefix 11022 23 prefix_234 (by decide) windowCheck_235
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_236 : checkWindow 11045 23 = true := by
+def windowCheck_236_lifted : PLift (checkWindow 11045 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_236 : Prefix 11068 :=
+theorem windowCheck_236 : checkWindow 11045 23 = true := windowCheck_236_lifted.down
+
+theorem prefix_236 : Prefix 11068 :=
   extendPrefix 11045 23 prefix_235 (by decide) windowCheck_236
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_237 : checkWindow 11068 23 = true := by
+def windowCheck_237_lifted : PLift (checkWindow 11068 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_237 : Prefix 11091 :=
+theorem windowCheck_237 : checkWindow 11068 23 = true := windowCheck_237_lifted.down
+
+theorem prefix_237 : Prefix 11091 :=
   extendPrefix 11068 23 prefix_236 (by decide) windowCheck_237
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_238 : checkWindow 11091 23 = true := by
+def windowCheck_238_lifted : PLift (checkWindow 11091 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_238 : Prefix 11114 :=
+theorem windowCheck_238 : checkWindow 11091 23 = true := windowCheck_238_lifted.down
+
+theorem prefix_238 : Prefix 11114 :=
   extendPrefix 11091 23 prefix_237 (by decide) windowCheck_238
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_239 : checkWindow 11114 23 = true := by
+def windowCheck_239_lifted : PLift (checkWindow 11114 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_239 : Prefix 11137 :=
+theorem windowCheck_239 : checkWindow 11114 23 = true := windowCheck_239_lifted.down
+
+theorem prefix_239 : Prefix 11137 :=
   extendPrefix 11114 23 prefix_238 (by decide) windowCheck_239
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_240 : checkWindow 11137 23 = true := by
+def windowCheck_240_lifted : PLift (checkWindow 11137 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_240 : Prefix 11160 :=
+theorem windowCheck_240 : checkWindow 11137 23 = true := windowCheck_240_lifted.down
+
+theorem prefix_240 : Prefix 11160 :=
   extendPrefix 11137 23 prefix_239 (by decide) windowCheck_240
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_241 : checkWindow 11160 23 = true := by
+def windowCheck_241_lifted : PLift (checkWindow 11160 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_241 : Prefix 11183 :=
+theorem windowCheck_241 : checkWindow 11160 23 = true := windowCheck_241_lifted.down
+
+theorem prefix_241 : Prefix 11183 :=
   extendPrefix 11160 23 prefix_240 (by decide) windowCheck_241
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_242 : checkWindow 11183 23 = true := by
+def windowCheck_242_lifted : PLift (checkWindow 11183 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_242 : Prefix 11206 :=
+theorem windowCheck_242 : checkWindow 11183 23 = true := windowCheck_242_lifted.down
+
+theorem prefix_242 : Prefix 11206 :=
   extendPrefix 11183 23 prefix_241 (by decide) windowCheck_242
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_243 : checkWindow 11206 23 = true := by
+def windowCheck_243_lifted : PLift (checkWindow 11206 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_243 : Prefix 11229 :=
+theorem windowCheck_243 : checkWindow 11206 23 = true := windowCheck_243_lifted.down
+
+theorem prefix_243 : Prefix 11229 :=
   extendPrefix 11206 23 prefix_242 (by decide) windowCheck_243
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_244 : checkWindow 11229 23 = true := by
+def windowCheck_244_lifted : PLift (checkWindow 11229 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_244 : Prefix 11252 :=
+theorem windowCheck_244 : checkWindow 11229 23 = true := windowCheck_244_lifted.down
+
+theorem prefix_244 : Prefix 11252 :=
   extendPrefix 11229 23 prefix_243 (by decide) windowCheck_244
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_245 : checkWindow 11252 23 = true := by
+def windowCheck_245_lifted : PLift (checkWindow 11252 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_245 : Prefix 11275 :=
+theorem windowCheck_245 : checkWindow 11252 23 = true := windowCheck_245_lifted.down
+
+theorem prefix_245 : Prefix 11275 :=
   extendPrefix 11252 23 prefix_244 (by decide) windowCheck_245
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_246 : checkWindow 11275 23 = true := by
+def windowCheck_246_lifted : PLift (checkWindow 11275 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_246 : Prefix 11298 :=
+theorem windowCheck_246 : checkWindow 11275 23 = true := windowCheck_246_lifted.down
+
+theorem prefix_246 : Prefix 11298 :=
   extendPrefix 11275 23 prefix_245 (by decide) windowCheck_246
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_247 : checkWindow 11298 23 = true := by
+def windowCheck_247_lifted : PLift (checkWindow 11298 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_247 : Prefix 11321 :=
+theorem windowCheck_247 : checkWindow 11298 23 = true := windowCheck_247_lifted.down
+
+theorem prefix_247 : Prefix 11321 :=
   extendPrefix 11298 23 prefix_246 (by decide) windowCheck_247
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_248 : checkWindow 11321 23 = true := by
+def windowCheck_248_lifted : PLift (checkWindow 11321 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_248 : Prefix 11344 :=
+theorem windowCheck_248 : checkWindow 11321 23 = true := windowCheck_248_lifted.down
+
+theorem prefix_248 : Prefix 11344 :=
   extendPrefix 11321 23 prefix_247 (by decide) windowCheck_248
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_249 : checkWindow 11344 23 = true := by
+def windowCheck_249_lifted : PLift (checkWindow 11344 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_249 : Prefix 11367 :=
+theorem windowCheck_249 : checkWindow 11344 23 = true := windowCheck_249_lifted.down
+
+theorem prefix_249 : Prefix 11367 :=
   extendPrefix 11344 23 prefix_248 (by decide) windowCheck_249
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_250 : checkWindow 11367 23 = true := by
+def windowCheck_250_lifted : PLift (checkWindow 11367 23 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_250 : Prefix 11390 :=
+theorem windowCheck_250 : checkWindow 11367 23 = true := windowCheck_250_lifted.down
+
+theorem prefix_250 : Prefix 11390 :=
   extendPrefix 11367 23 prefix_249 (by decide) windowCheck_250
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_251 : checkWindow 11390 22 = true := by
+def windowCheck_251_lifted : PLift (checkWindow 11390 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_251 : Prefix 11412 :=
+theorem windowCheck_251 : checkWindow 11390 22 = true := windowCheck_251_lifted.down
+
+theorem prefix_251 : Prefix 11412 :=
   extendPrefix 11390 22 prefix_250 (by decide) windowCheck_251
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_252 : checkWindow 11412 22 = true := by
+def windowCheck_252_lifted : PLift (checkWindow 11412 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_252 : Prefix 11434 :=
+theorem windowCheck_252 : checkWindow 11412 22 = true := windowCheck_252_lifted.down
+
+theorem prefix_252 : Prefix 11434 :=
   extendPrefix 11412 22 prefix_251 (by decide) windowCheck_252
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_253 : checkWindow 11434 22 = true := by
+def windowCheck_253_lifted : PLift (checkWindow 11434 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_253 : Prefix 11456 :=
+theorem windowCheck_253 : checkWindow 11434 22 = true := windowCheck_253_lifted.down
+
+theorem prefix_253 : Prefix 11456 :=
   extendPrefix 11434 22 prefix_252 (by decide) windowCheck_253
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_254 : checkWindow 11456 22 = true := by
+def windowCheck_254_lifted : PLift (checkWindow 11456 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_254 : Prefix 11478 :=
+theorem windowCheck_254 : checkWindow 11456 22 = true := windowCheck_254_lifted.down
+
+theorem prefix_254 : Prefix 11478 :=
   extendPrefix 11456 22 prefix_253 (by decide) windowCheck_254
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_255 : checkWindow 11478 22 = true := by
+def windowCheck_255_lifted : PLift (checkWindow 11478 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_255 : Prefix 11500 :=
+theorem windowCheck_255 : checkWindow 11478 22 = true := windowCheck_255_lifted.down
+
+theorem prefix_255 : Prefix 11500 :=
   extendPrefix 11478 22 prefix_254 (by decide) windowCheck_255
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_256 : checkWindow 11500 22 = true := by
+def windowCheck_256_lifted : PLift (checkWindow 11500 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_256 : Prefix 11522 :=
+theorem windowCheck_256 : checkWindow 11500 22 = true := windowCheck_256_lifted.down
+
+theorem prefix_256 : Prefix 11522 :=
   extendPrefix 11500 22 prefix_255 (by decide) windowCheck_256
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_257 : checkWindow 11522 22 = true := by
+def windowCheck_257_lifted : PLift (checkWindow 11522 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_257 : Prefix 11544 :=
+theorem windowCheck_257 : checkWindow 11522 22 = true := windowCheck_257_lifted.down
+
+theorem prefix_257 : Prefix 11544 :=
   extendPrefix 11522 22 prefix_256 (by decide) windowCheck_257
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_258 : checkWindow 11544 22 = true := by
+def windowCheck_258_lifted : PLift (checkWindow 11544 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_258 : Prefix 11566 :=
+theorem windowCheck_258 : checkWindow 11544 22 = true := windowCheck_258_lifted.down
+
+theorem prefix_258 : Prefix 11566 :=
   extendPrefix 11544 22 prefix_257 (by decide) windowCheck_258
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_259 : checkWindow 11566 22 = true := by
+def windowCheck_259_lifted : PLift (checkWindow 11566 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_259 : Prefix 11588 :=
+theorem windowCheck_259 : checkWindow 11566 22 = true := windowCheck_259_lifted.down
+
+theorem prefix_259 : Prefix 11588 :=
   extendPrefix 11566 22 prefix_258 (by decide) windowCheck_259
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_260 : checkWindow 11588 22 = true := by
+def windowCheck_260_lifted : PLift (checkWindow 11588 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_260 : Prefix 11610 :=
+theorem windowCheck_260 : checkWindow 11588 22 = true := windowCheck_260_lifted.down
+
+theorem prefix_260 : Prefix 11610 :=
   extendPrefix 11588 22 prefix_259 (by decide) windowCheck_260
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_261 : checkWindow 11610 22 = true := by
+def windowCheck_261_lifted : PLift (checkWindow 11610 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_261 : Prefix 11632 :=
+theorem windowCheck_261 : checkWindow 11610 22 = true := windowCheck_261_lifted.down
+
+theorem prefix_261 : Prefix 11632 :=
   extendPrefix 11610 22 prefix_260 (by decide) windowCheck_261
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_262 : checkWindow 11632 22 = true := by
+def windowCheck_262_lifted : PLift (checkWindow 11632 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_262 : Prefix 11654 :=
+theorem windowCheck_262 : checkWindow 11632 22 = true := windowCheck_262_lifted.down
+
+theorem prefix_262 : Prefix 11654 :=
   extendPrefix 11632 22 prefix_261 (by decide) windowCheck_262
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_263 : checkWindow 11654 22 = true := by
+def windowCheck_263_lifted : PLift (checkWindow 11654 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_263 : Prefix 11676 :=
+theorem windowCheck_263 : checkWindow 11654 22 = true := windowCheck_263_lifted.down
+
+theorem prefix_263 : Prefix 11676 :=
   extendPrefix 11654 22 prefix_262 (by decide) windowCheck_263
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_264 : checkWindow 11676 22 = true := by
+def windowCheck_264_lifted : PLift (checkWindow 11676 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_264 : Prefix 11698 :=
+theorem windowCheck_264 : checkWindow 11676 22 = true := windowCheck_264_lifted.down
+
+theorem prefix_264 : Prefix 11698 :=
   extendPrefix 11676 22 prefix_263 (by decide) windowCheck_264
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_265 : checkWindow 11698 22 = true := by
+def windowCheck_265_lifted : PLift (checkWindow 11698 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_265 : Prefix 11720 :=
+theorem windowCheck_265 : checkWindow 11698 22 = true := windowCheck_265_lifted.down
+
+theorem prefix_265 : Prefix 11720 :=
   extendPrefix 11698 22 prefix_264 (by decide) windowCheck_265
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_266 : checkWindow 11720 22 = true := by
+def windowCheck_266_lifted : PLift (checkWindow 11720 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_266 : Prefix 11742 :=
+theorem windowCheck_266 : checkWindow 11720 22 = true := windowCheck_266_lifted.down
+
+theorem prefix_266 : Prefix 11742 :=
   extendPrefix 11720 22 prefix_265 (by decide) windowCheck_266
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_267 : checkWindow 11742 22 = true := by
+def windowCheck_267_lifted : PLift (checkWindow 11742 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_267 : Prefix 11764 :=
+theorem windowCheck_267 : checkWindow 11742 22 = true := windowCheck_267_lifted.down
+
+theorem prefix_267 : Prefix 11764 :=
   extendPrefix 11742 22 prefix_266 (by decide) windowCheck_267
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_268 : checkWindow 11764 22 = true := by
+def windowCheck_268_lifted : PLift (checkWindow 11764 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_268 : Prefix 11786 :=
+theorem windowCheck_268 : checkWindow 11764 22 = true := windowCheck_268_lifted.down
+
+theorem prefix_268 : Prefix 11786 :=
   extendPrefix 11764 22 prefix_267 (by decide) windowCheck_268
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_269 : checkWindow 11786 22 = true := by
+def windowCheck_269_lifted : PLift (checkWindow 11786 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_269 : Prefix 11808 :=
+theorem windowCheck_269 : checkWindow 11786 22 = true := windowCheck_269_lifted.down
+
+theorem prefix_269 : Prefix 11808 :=
   extendPrefix 11786 22 prefix_268 (by decide) windowCheck_269
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_270 : checkWindow 11808 22 = true := by
+def windowCheck_270_lifted : PLift (checkWindow 11808 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_270 : Prefix 11830 :=
+theorem windowCheck_270 : checkWindow 11808 22 = true := windowCheck_270_lifted.down
+
+theorem prefix_270 : Prefix 11830 :=
   extendPrefix 11808 22 prefix_269 (by decide) windowCheck_270
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_271 : checkWindow 11830 22 = true := by
+def windowCheck_271_lifted : PLift (checkWindow 11830 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_271 : Prefix 11852 :=
+theorem windowCheck_271 : checkWindow 11830 22 = true := windowCheck_271_lifted.down
+
+theorem prefix_271 : Prefix 11852 :=
   extendPrefix 11830 22 prefix_270 (by decide) windowCheck_271
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_272 : checkWindow 11852 22 = true := by
+def windowCheck_272_lifted : PLift (checkWindow 11852 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_272 : Prefix 11874 :=
+theorem windowCheck_272 : checkWindow 11852 22 = true := windowCheck_272_lifted.down
+
+theorem prefix_272 : Prefix 11874 :=
   extendPrefix 11852 22 prefix_271 (by decide) windowCheck_272
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_273 : checkWindow 11874 22 = true := by
+def windowCheck_273_lifted : PLift (checkWindow 11874 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_273 : Prefix 11896 :=
+theorem windowCheck_273 : checkWindow 11874 22 = true := windowCheck_273_lifted.down
+
+theorem prefix_273 : Prefix 11896 :=
   extendPrefix 11874 22 prefix_272 (by decide) windowCheck_273
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_274 : checkWindow 11896 22 = true := by
+def windowCheck_274_lifted : PLift (checkWindow 11896 22 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_274 : Prefix 11918 :=
+theorem windowCheck_274 : checkWindow 11896 22 = true := windowCheck_274_lifted.down
+
+theorem prefix_274 : Prefix 11918 :=
   extendPrefix 11896 22 prefix_273 (by decide) windowCheck_274
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_275 : checkWindow 11918 21 = true := by
+def windowCheck_275_lifted : PLift (checkWindow 11918 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_275 : Prefix 11939 :=
+theorem windowCheck_275 : checkWindow 11918 21 = true := windowCheck_275_lifted.down
+
+theorem prefix_275 : Prefix 11939 :=
   extendPrefix 11918 21 prefix_274 (by decide) windowCheck_275
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_276 : checkWindow 11939 21 = true := by
+def windowCheck_276_lifted : PLift (checkWindow 11939 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_276 : Prefix 11960 :=
+theorem windowCheck_276 : checkWindow 11939 21 = true := windowCheck_276_lifted.down
+
+theorem prefix_276 : Prefix 11960 :=
   extendPrefix 11939 21 prefix_275 (by decide) windowCheck_276
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_277 : checkWindow 11960 21 = true := by
+def windowCheck_277_lifted : PLift (checkWindow 11960 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_277 : Prefix 11981 :=
+theorem windowCheck_277 : checkWindow 11960 21 = true := windowCheck_277_lifted.down
+
+theorem prefix_277 : Prefix 11981 :=
   extendPrefix 11960 21 prefix_276 (by decide) windowCheck_277
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_278 : checkWindow 11981 21 = true := by
+def windowCheck_278_lifted : PLift (checkWindow 11981 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_278 : Prefix 12002 :=
+theorem windowCheck_278 : checkWindow 11981 21 = true := windowCheck_278_lifted.down
+
+theorem prefix_278 : Prefix 12002 :=
   extendPrefix 11981 21 prefix_277 (by decide) windowCheck_278
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_279 : checkWindow 12002 21 = true := by
+def windowCheck_279_lifted : PLift (checkWindow 12002 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_279 : Prefix 12023 :=
+theorem windowCheck_279 : checkWindow 12002 21 = true := windowCheck_279_lifted.down
+
+theorem prefix_279 : Prefix 12023 :=
   extendPrefix 12002 21 prefix_278 (by decide) windowCheck_279
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_280 : checkWindow 12023 21 = true := by
+def windowCheck_280_lifted : PLift (checkWindow 12023 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_280 : Prefix 12044 :=
+theorem windowCheck_280 : checkWindow 12023 21 = true := windowCheck_280_lifted.down
+
+theorem prefix_280 : Prefix 12044 :=
   extendPrefix 12023 21 prefix_279 (by decide) windowCheck_280
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_281 : checkWindow 12044 21 = true := by
+def windowCheck_281_lifted : PLift (checkWindow 12044 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_281 : Prefix 12065 :=
+theorem windowCheck_281 : checkWindow 12044 21 = true := windowCheck_281_lifted.down
+
+theorem prefix_281 : Prefix 12065 :=
   extendPrefix 12044 21 prefix_280 (by decide) windowCheck_281
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_282 : checkWindow 12065 21 = true := by
+def windowCheck_282_lifted : PLift (checkWindow 12065 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_282 : Prefix 12086 :=
+theorem windowCheck_282 : checkWindow 12065 21 = true := windowCheck_282_lifted.down
+
+theorem prefix_282 : Prefix 12086 :=
   extendPrefix 12065 21 prefix_281 (by decide) windowCheck_282
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_283 : checkWindow 12086 21 = true := by
+def windowCheck_283_lifted : PLift (checkWindow 12086 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_283 : Prefix 12107 :=
+theorem windowCheck_283 : checkWindow 12086 21 = true := windowCheck_283_lifted.down
+
+theorem prefix_283 : Prefix 12107 :=
   extendPrefix 12086 21 prefix_282 (by decide) windowCheck_283
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_284 : checkWindow 12107 21 = true := by
+def windowCheck_284_lifted : PLift (checkWindow 12107 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_284 : Prefix 12128 :=
+theorem windowCheck_284 : checkWindow 12107 21 = true := windowCheck_284_lifted.down
+
+theorem prefix_284 : Prefix 12128 :=
   extendPrefix 12107 21 prefix_283 (by decide) windowCheck_284
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_285 : checkWindow 12128 21 = true := by
+def windowCheck_285_lifted : PLift (checkWindow 12128 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_285 : Prefix 12149 :=
+theorem windowCheck_285 : checkWindow 12128 21 = true := windowCheck_285_lifted.down
+
+theorem prefix_285 : Prefix 12149 :=
   extendPrefix 12128 21 prefix_284 (by decide) windowCheck_285
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_286 : checkWindow 12149 21 = true := by
+def windowCheck_286_lifted : PLift (checkWindow 12149 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_286 : Prefix 12170 :=
+theorem windowCheck_286 : checkWindow 12149 21 = true := windowCheck_286_lifted.down
+
+theorem prefix_286 : Prefix 12170 :=
   extendPrefix 12149 21 prefix_285 (by decide) windowCheck_286
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_287 : checkWindow 12170 21 = true := by
+def windowCheck_287_lifted : PLift (checkWindow 12170 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_287 : Prefix 12191 :=
+theorem windowCheck_287 : checkWindow 12170 21 = true := windowCheck_287_lifted.down
+
+theorem prefix_287 : Prefix 12191 :=
   extendPrefix 12170 21 prefix_286 (by decide) windowCheck_287
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_288 : checkWindow 12191 21 = true := by
+def windowCheck_288_lifted : PLift (checkWindow 12191 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_288 : Prefix 12212 :=
+theorem windowCheck_288 : checkWindow 12191 21 = true := windowCheck_288_lifted.down
+
+theorem prefix_288 : Prefix 12212 :=
   extendPrefix 12191 21 prefix_287 (by decide) windowCheck_288
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_289 : checkWindow 12212 21 = true := by
+def windowCheck_289_lifted : PLift (checkWindow 12212 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_289 : Prefix 12233 :=
+theorem windowCheck_289 : checkWindow 12212 21 = true := windowCheck_289_lifted.down
+
+theorem prefix_289 : Prefix 12233 :=
   extendPrefix 12212 21 prefix_288 (by decide) windowCheck_289
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_290 : checkWindow 12233 21 = true := by
+def windowCheck_290_lifted : PLift (checkWindow 12233 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_290 : Prefix 12254 :=
+theorem windowCheck_290 : checkWindow 12233 21 = true := windowCheck_290_lifted.down
+
+theorem prefix_290 : Prefix 12254 :=
   extendPrefix 12233 21 prefix_289 (by decide) windowCheck_290
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_291 : checkWindow 12254 21 = true := by
+def windowCheck_291_lifted : PLift (checkWindow 12254 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_291 : Prefix 12275 :=
+theorem windowCheck_291 : checkWindow 12254 21 = true := windowCheck_291_lifted.down
+
+theorem prefix_291 : Prefix 12275 :=
   extendPrefix 12254 21 prefix_290 (by decide) windowCheck_291
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_292 : checkWindow 12275 21 = true := by
+def windowCheck_292_lifted : PLift (checkWindow 12275 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_292 : Prefix 12296 :=
+theorem windowCheck_292 : checkWindow 12275 21 = true := windowCheck_292_lifted.down
+
+theorem prefix_292 : Prefix 12296 :=
   extendPrefix 12275 21 prefix_291 (by decide) windowCheck_292
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_293 : checkWindow 12296 21 = true := by
+def windowCheck_293_lifted : PLift (checkWindow 12296 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_293 : Prefix 12317 :=
+theorem windowCheck_293 : checkWindow 12296 21 = true := windowCheck_293_lifted.down
+
+theorem prefix_293 : Prefix 12317 :=
   extendPrefix 12296 21 prefix_292 (by decide) windowCheck_293
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_294 : checkWindow 12317 21 = true := by
+def windowCheck_294_lifted : PLift (checkWindow 12317 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_294 : Prefix 12338 :=
+theorem windowCheck_294 : checkWindow 12317 21 = true := windowCheck_294_lifted.down
+
+theorem prefix_294 : Prefix 12338 :=
   extendPrefix 12317 21 prefix_293 (by decide) windowCheck_294
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_295 : checkWindow 12338 21 = true := by
+def windowCheck_295_lifted : PLift (checkWindow 12338 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_295 : Prefix 12359 :=
+theorem windowCheck_295 : checkWindow 12338 21 = true := windowCheck_295_lifted.down
+
+theorem prefix_295 : Prefix 12359 :=
   extendPrefix 12338 21 prefix_294 (by decide) windowCheck_295
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_296 : checkWindow 12359 21 = true := by
+def windowCheck_296_lifted : PLift (checkWindow 12359 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_296 : Prefix 12380 :=
+theorem windowCheck_296 : checkWindow 12359 21 = true := windowCheck_296_lifted.down
+
+theorem prefix_296 : Prefix 12380 :=
   extendPrefix 12359 21 prefix_295 (by decide) windowCheck_296
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_297 : checkWindow 12380 21 = true := by
+def windowCheck_297_lifted : PLift (checkWindow 12380 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_297 : Prefix 12401 :=
+theorem windowCheck_297 : checkWindow 12380 21 = true := windowCheck_297_lifted.down
+
+theorem prefix_297 : Prefix 12401 :=
   extendPrefix 12380 21 prefix_296 (by decide) windowCheck_297
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_298 : checkWindow 12401 21 = true := by
+def windowCheck_298_lifted : PLift (checkWindow 12401 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_298 : Prefix 12422 :=
+theorem windowCheck_298 : checkWindow 12401 21 = true := windowCheck_298_lifted.down
+
+theorem prefix_298 : Prefix 12422 :=
   extendPrefix 12401 21 prefix_297 (by decide) windowCheck_298
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_299 : checkWindow 12422 21 = true := by
+def windowCheck_299_lifted : PLift (checkWindow 12422 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_299 : Prefix 12443 :=
+theorem windowCheck_299 : checkWindow 12422 21 = true := windowCheck_299_lifted.down
+
+theorem prefix_299 : Prefix 12443 :=
   extendPrefix 12422 21 prefix_298 (by decide) windowCheck_299
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_300 : checkWindow 12443 21 = true := by
+def windowCheck_300_lifted : PLift (checkWindow 12443 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_300 : Prefix 12464 :=
+theorem windowCheck_300 : checkWindow 12443 21 = true := windowCheck_300_lifted.down
+
+theorem prefix_300 : Prefix 12464 :=
   extendPrefix 12443 21 prefix_299 (by decide) windowCheck_300
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_301 : checkWindow 12464 21 = true := by
+def windowCheck_301_lifted : PLift (checkWindow 12464 21 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_301 : Prefix 12485 :=
+theorem windowCheck_301 : checkWindow 12464 21 = true := windowCheck_301_lifted.down
+
+theorem prefix_301 : Prefix 12485 :=
   extendPrefix 12464 21 prefix_300 (by decide) windowCheck_301
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_302 : checkWindow 12485 20 = true := by
+def windowCheck_302_lifted : PLift (checkWindow 12485 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_302 : Prefix 12505 :=
+theorem windowCheck_302 : checkWindow 12485 20 = true := windowCheck_302_lifted.down
+
+theorem prefix_302 : Prefix 12505 :=
   extendPrefix 12485 20 prefix_301 (by decide) windowCheck_302
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_303 : checkWindow 12505 20 = true := by
+def windowCheck_303_lifted : PLift (checkWindow 12505 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_303 : Prefix 12525 :=
+theorem windowCheck_303 : checkWindow 12505 20 = true := windowCheck_303_lifted.down
+
+theorem prefix_303 : Prefix 12525 :=
   extendPrefix 12505 20 prefix_302 (by decide) windowCheck_303
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_304 : checkWindow 12525 20 = true := by
+def windowCheck_304_lifted : PLift (checkWindow 12525 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_304 : Prefix 12545 :=
+theorem windowCheck_304 : checkWindow 12525 20 = true := windowCheck_304_lifted.down
+
+theorem prefix_304 : Prefix 12545 :=
   extendPrefix 12525 20 prefix_303 (by decide) windowCheck_304
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_305 : checkWindow 12545 20 = true := by
+def windowCheck_305_lifted : PLift (checkWindow 12545 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_305 : Prefix 12565 :=
+theorem windowCheck_305 : checkWindow 12545 20 = true := windowCheck_305_lifted.down
+
+theorem prefix_305 : Prefix 12565 :=
   extendPrefix 12545 20 prefix_304 (by decide) windowCheck_305
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_306 : checkWindow 12565 20 = true := by
+def windowCheck_306_lifted : PLift (checkWindow 12565 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_306 : Prefix 12585 :=
+theorem windowCheck_306 : checkWindow 12565 20 = true := windowCheck_306_lifted.down
+
+theorem prefix_306 : Prefix 12585 :=
   extendPrefix 12565 20 prefix_305 (by decide) windowCheck_306
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_307 : checkWindow 12585 20 = true := by
+def windowCheck_307_lifted : PLift (checkWindow 12585 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_307 : Prefix 12605 :=
+theorem windowCheck_307 : checkWindow 12585 20 = true := windowCheck_307_lifted.down
+
+theorem prefix_307 : Prefix 12605 :=
   extendPrefix 12585 20 prefix_306 (by decide) windowCheck_307
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_308 : checkWindow 12605 20 = true := by
+def windowCheck_308_lifted : PLift (checkWindow 12605 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_308 : Prefix 12625 :=
+theorem windowCheck_308 : checkWindow 12605 20 = true := windowCheck_308_lifted.down
+
+theorem prefix_308 : Prefix 12625 :=
   extendPrefix 12605 20 prefix_307 (by decide) windowCheck_308
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_309 : checkWindow 12625 20 = true := by
+def windowCheck_309_lifted : PLift (checkWindow 12625 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_309 : Prefix 12645 :=
+theorem windowCheck_309 : checkWindow 12625 20 = true := windowCheck_309_lifted.down
+
+theorem prefix_309 : Prefix 12645 :=
   extendPrefix 12625 20 prefix_308 (by decide) windowCheck_309
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_310 : checkWindow 12645 20 = true := by
+def windowCheck_310_lifted : PLift (checkWindow 12645 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_310 : Prefix 12665 :=
+theorem windowCheck_310 : checkWindow 12645 20 = true := windowCheck_310_lifted.down
+
+theorem prefix_310 : Prefix 12665 :=
   extendPrefix 12645 20 prefix_309 (by decide) windowCheck_310
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_311 : checkWindow 12665 20 = true := by
+def windowCheck_311_lifted : PLift (checkWindow 12665 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_311 : Prefix 12685 :=
+theorem windowCheck_311 : checkWindow 12665 20 = true := windowCheck_311_lifted.down
+
+theorem prefix_311 : Prefix 12685 :=
   extendPrefix 12665 20 prefix_310 (by decide) windowCheck_311
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_312 : checkWindow 12685 20 = true := by
+def windowCheck_312_lifted : PLift (checkWindow 12685 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_312 : Prefix 12705 :=
+theorem windowCheck_312 : checkWindow 12685 20 = true := windowCheck_312_lifted.down
+
+theorem prefix_312 : Prefix 12705 :=
   extendPrefix 12685 20 prefix_311 (by decide) windowCheck_312
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_313 : checkWindow 12705 20 = true := by
+def windowCheck_313_lifted : PLift (checkWindow 12705 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_313 : Prefix 12725 :=
+theorem windowCheck_313 : checkWindow 12705 20 = true := windowCheck_313_lifted.down
+
+theorem prefix_313 : Prefix 12725 :=
   extendPrefix 12705 20 prefix_312 (by decide) windowCheck_313
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_314 : checkWindow 12725 20 = true := by
+def windowCheck_314_lifted : PLift (checkWindow 12725 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_314 : Prefix 12745 :=
+theorem windowCheck_314 : checkWindow 12725 20 = true := windowCheck_314_lifted.down
+
+theorem prefix_314 : Prefix 12745 :=
   extendPrefix 12725 20 prefix_313 (by decide) windowCheck_314
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_315 : checkWindow 12745 20 = true := by
+def windowCheck_315_lifted : PLift (checkWindow 12745 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_315 : Prefix 12765 :=
+theorem windowCheck_315 : checkWindow 12745 20 = true := windowCheck_315_lifted.down
+
+theorem prefix_315 : Prefix 12765 :=
   extendPrefix 12745 20 prefix_314 (by decide) windowCheck_315
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_316 : checkWindow 12765 20 = true := by
+def windowCheck_316_lifted : PLift (checkWindow 12765 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_316 : Prefix 12785 :=
+theorem windowCheck_316 : checkWindow 12765 20 = true := windowCheck_316_lifted.down
+
+theorem prefix_316 : Prefix 12785 :=
   extendPrefix 12765 20 prefix_315 (by decide) windowCheck_316
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_317 : checkWindow 12785 20 = true := by
+def windowCheck_317_lifted : PLift (checkWindow 12785 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_317 : Prefix 12805 :=
+theorem windowCheck_317 : checkWindow 12785 20 = true := windowCheck_317_lifted.down
+
+theorem prefix_317 : Prefix 12805 :=
   extendPrefix 12785 20 prefix_316 (by decide) windowCheck_317
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_318 : checkWindow 12805 20 = true := by
+def windowCheck_318_lifted : PLift (checkWindow 12805 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_318 : Prefix 12825 :=
+theorem windowCheck_318 : checkWindow 12805 20 = true := windowCheck_318_lifted.down
+
+theorem prefix_318 : Prefix 12825 :=
   extendPrefix 12805 20 prefix_317 (by decide) windowCheck_318
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_319 : checkWindow 12825 20 = true := by
+def windowCheck_319_lifted : PLift (checkWindow 12825 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_319 : Prefix 12845 :=
+theorem windowCheck_319 : checkWindow 12825 20 = true := windowCheck_319_lifted.down
+
+theorem prefix_319 : Prefix 12845 :=
   extendPrefix 12825 20 prefix_318 (by decide) windowCheck_319
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_320 : checkWindow 12845 20 = true := by
+def windowCheck_320_lifted : PLift (checkWindow 12845 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_320 : Prefix 12865 :=
+theorem windowCheck_320 : checkWindow 12845 20 = true := windowCheck_320_lifted.down
+
+theorem prefix_320 : Prefix 12865 :=
   extendPrefix 12845 20 prefix_319 (by decide) windowCheck_320
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_321 : checkWindow 12865 20 = true := by
+def windowCheck_321_lifted : PLift (checkWindow 12865 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_321 : Prefix 12885 :=
+theorem windowCheck_321 : checkWindow 12865 20 = true := windowCheck_321_lifted.down
+
+theorem prefix_321 : Prefix 12885 :=
   extendPrefix 12865 20 prefix_320 (by decide) windowCheck_321
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_322 : checkWindow 12885 20 = true := by
+def windowCheck_322_lifted : PLift (checkWindow 12885 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_322 : Prefix 12905 :=
+theorem windowCheck_322 : checkWindow 12885 20 = true := windowCheck_322_lifted.down
+
+theorem prefix_322 : Prefix 12905 :=
   extendPrefix 12885 20 prefix_321 (by decide) windowCheck_322
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_323 : checkWindow 12905 20 = true := by
+def windowCheck_323_lifted : PLift (checkWindow 12905 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_323 : Prefix 12925 :=
+theorem windowCheck_323 : checkWindow 12905 20 = true := windowCheck_323_lifted.down
+
+theorem prefix_323 : Prefix 12925 :=
   extendPrefix 12905 20 prefix_322 (by decide) windowCheck_323
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_324 : checkWindow 12925 20 = true := by
+def windowCheck_324_lifted : PLift (checkWindow 12925 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_324 : Prefix 12945 :=
+theorem windowCheck_324 : checkWindow 12925 20 = true := windowCheck_324_lifted.down
+
+theorem prefix_324 : Prefix 12945 :=
   extendPrefix 12925 20 prefix_323 (by decide) windowCheck_324
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_325 : checkWindow 12945 20 = true := by
+def windowCheck_325_lifted : PLift (checkWindow 12945 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_325 : Prefix 12965 :=
+theorem windowCheck_325 : checkWindow 12945 20 = true := windowCheck_325_lifted.down
+
+theorem prefix_325 : Prefix 12965 :=
   extendPrefix 12945 20 prefix_324 (by decide) windowCheck_325
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_326 : checkWindow 12965 20 = true := by
+def windowCheck_326_lifted : PLift (checkWindow 12965 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_326 : Prefix 12985 :=
+theorem windowCheck_326 : checkWindow 12965 20 = true := windowCheck_326_lifted.down
+
+theorem prefix_326 : Prefix 12985 :=
   extendPrefix 12965 20 prefix_325 (by decide) windowCheck_326
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_327 : checkWindow 12985 20 = true := by
+def windowCheck_327_lifted : PLift (checkWindow 12985 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_327 : Prefix 13005 :=
+theorem windowCheck_327 : checkWindow 12985 20 = true := windowCheck_327_lifted.down
+
+theorem prefix_327 : Prefix 13005 :=
   extendPrefix 12985 20 prefix_326 (by decide) windowCheck_327
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_328 : checkWindow 13005 20 = true := by
+def windowCheck_328_lifted : PLift (checkWindow 13005 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_328 : Prefix 13025 :=
+theorem windowCheck_328 : checkWindow 13005 20 = true := windowCheck_328_lifted.down
+
+theorem prefix_328 : Prefix 13025 :=
   extendPrefix 13005 20 prefix_327 (by decide) windowCheck_328
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_329 : checkWindow 13025 20 = true := by
+def windowCheck_329_lifted : PLift (checkWindow 13025 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_329 : Prefix 13045 :=
+theorem windowCheck_329 : checkWindow 13025 20 = true := windowCheck_329_lifted.down
+
+theorem prefix_329 : Prefix 13045 :=
   extendPrefix 13025 20 prefix_328 (by decide) windowCheck_329
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_330 : checkWindow 13045 20 = true := by
+def windowCheck_330_lifted : PLift (checkWindow 13045 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_330 : Prefix 13065 :=
+theorem windowCheck_330 : checkWindow 13045 20 = true := windowCheck_330_lifted.down
+
+theorem prefix_330 : Prefix 13065 :=
   extendPrefix 13045 20 prefix_329 (by decide) windowCheck_330
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_331 : checkWindow 13065 20 = true := by
+def windowCheck_331_lifted : PLift (checkWindow 13065 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_331 : Prefix 13085 :=
+theorem windowCheck_331 : checkWindow 13065 20 = true := windowCheck_331_lifted.down
+
+theorem prefix_331 : Prefix 13085 :=
   extendPrefix 13065 20 prefix_330 (by decide) windowCheck_331
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_332 : checkWindow 13085 20 = true := by
+def windowCheck_332_lifted : PLift (checkWindow 13085 20 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_332 : Prefix 13105 :=
+theorem windowCheck_332 : checkWindow 13085 20 = true := windowCheck_332_lifted.down
+
+theorem prefix_332 : Prefix 13105 :=
   extendPrefix 13085 20 prefix_331 (by decide) windowCheck_332
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_333 : checkWindow 13105 19 = true := by
+def windowCheck_333_lifted : PLift (checkWindow 13105 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_333 : Prefix 13124 :=
+theorem windowCheck_333 : checkWindow 13105 19 = true := windowCheck_333_lifted.down
+
+theorem prefix_333 : Prefix 13124 :=
   extendPrefix 13105 19 prefix_332 (by decide) windowCheck_333
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_334 : checkWindow 13124 19 = true := by
+def windowCheck_334_lifted : PLift (checkWindow 13124 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_334 : Prefix 13143 :=
+theorem windowCheck_334 : checkWindow 13124 19 = true := windowCheck_334_lifted.down
+
+theorem prefix_334 : Prefix 13143 :=
   extendPrefix 13124 19 prefix_333 (by decide) windowCheck_334
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_335 : checkWindow 13143 19 = true := by
+def windowCheck_335_lifted : PLift (checkWindow 13143 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_335 : Prefix 13162 :=
+theorem windowCheck_335 : checkWindow 13143 19 = true := windowCheck_335_lifted.down
+
+theorem prefix_335 : Prefix 13162 :=
   extendPrefix 13143 19 prefix_334 (by decide) windowCheck_335
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_336 : checkWindow 13162 19 = true := by
+def windowCheck_336_lifted : PLift (checkWindow 13162 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_336 : Prefix 13181 :=
+theorem windowCheck_336 : checkWindow 13162 19 = true := windowCheck_336_lifted.down
+
+theorem prefix_336 : Prefix 13181 :=
   extendPrefix 13162 19 prefix_335 (by decide) windowCheck_336
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_337 : checkWindow 13181 19 = true := by
+def windowCheck_337_lifted : PLift (checkWindow 13181 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_337 : Prefix 13200 :=
+theorem windowCheck_337 : checkWindow 13181 19 = true := windowCheck_337_lifted.down
+
+theorem prefix_337 : Prefix 13200 :=
   extendPrefix 13181 19 prefix_336 (by decide) windowCheck_337
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_338 : checkWindow 13200 19 = true := by
+def windowCheck_338_lifted : PLift (checkWindow 13200 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_338 : Prefix 13219 :=
+theorem windowCheck_338 : checkWindow 13200 19 = true := windowCheck_338_lifted.down
+
+theorem prefix_338 : Prefix 13219 :=
   extendPrefix 13200 19 prefix_337 (by decide) windowCheck_338
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_339 : checkWindow 13219 19 = true := by
+def windowCheck_339_lifted : PLift (checkWindow 13219 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_339 : Prefix 13238 :=
+theorem windowCheck_339 : checkWindow 13219 19 = true := windowCheck_339_lifted.down
+
+theorem prefix_339 : Prefix 13238 :=
   extendPrefix 13219 19 prefix_338 (by decide) windowCheck_339
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_340 : checkWindow 13238 19 = true := by
+def windowCheck_340_lifted : PLift (checkWindow 13238 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_340 : Prefix 13257 :=
+theorem windowCheck_340 : checkWindow 13238 19 = true := windowCheck_340_lifted.down
+
+theorem prefix_340 : Prefix 13257 :=
   extendPrefix 13238 19 prefix_339 (by decide) windowCheck_340
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_341 : checkWindow 13257 19 = true := by
+def windowCheck_341_lifted : PLift (checkWindow 13257 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_341 : Prefix 13276 :=
+theorem windowCheck_341 : checkWindow 13257 19 = true := windowCheck_341_lifted.down
+
+theorem prefix_341 : Prefix 13276 :=
   extendPrefix 13257 19 prefix_340 (by decide) windowCheck_341
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_342 : checkWindow 13276 19 = true := by
+def windowCheck_342_lifted : PLift (checkWindow 13276 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_342 : Prefix 13295 :=
+theorem windowCheck_342 : checkWindow 13276 19 = true := windowCheck_342_lifted.down
+
+theorem prefix_342 : Prefix 13295 :=
   extendPrefix 13276 19 prefix_341 (by decide) windowCheck_342
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_343 : checkWindow 13295 19 = true := by
+def windowCheck_343_lifted : PLift (checkWindow 13295 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_343 : Prefix 13314 :=
+theorem windowCheck_343 : checkWindow 13295 19 = true := windowCheck_343_lifted.down
+
+theorem prefix_343 : Prefix 13314 :=
   extendPrefix 13295 19 prefix_342 (by decide) windowCheck_343
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_344 : checkWindow 13314 19 = true := by
+def windowCheck_344_lifted : PLift (checkWindow 13314 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_344 : Prefix 13333 :=
+theorem windowCheck_344 : checkWindow 13314 19 = true := windowCheck_344_lifted.down
+
+theorem prefix_344 : Prefix 13333 :=
   extendPrefix 13314 19 prefix_343 (by decide) windowCheck_344
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_345 : checkWindow 13333 19 = true := by
+def windowCheck_345_lifted : PLift (checkWindow 13333 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_345 : Prefix 13352 :=
+theorem windowCheck_345 : checkWindow 13333 19 = true := windowCheck_345_lifted.down
+
+theorem prefix_345 : Prefix 13352 :=
   extendPrefix 13333 19 prefix_344 (by decide) windowCheck_345
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_346 : checkWindow 13352 19 = true := by
+def windowCheck_346_lifted : PLift (checkWindow 13352 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_346 : Prefix 13371 :=
+theorem windowCheck_346 : checkWindow 13352 19 = true := windowCheck_346_lifted.down
+
+theorem prefix_346 : Prefix 13371 :=
   extendPrefix 13352 19 prefix_345 (by decide) windowCheck_346
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_347 : checkWindow 13371 19 = true := by
+def windowCheck_347_lifted : PLift (checkWindow 13371 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_347 : Prefix 13390 :=
+theorem windowCheck_347 : checkWindow 13371 19 = true := windowCheck_347_lifted.down
+
+theorem prefix_347 : Prefix 13390 :=
   extendPrefix 13371 19 prefix_346 (by decide) windowCheck_347
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_348 : checkWindow 13390 19 = true := by
+def windowCheck_348_lifted : PLift (checkWindow 13390 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_348 : Prefix 13409 :=
+theorem windowCheck_348 : checkWindow 13390 19 = true := windowCheck_348_lifted.down
+
+theorem prefix_348 : Prefix 13409 :=
   extendPrefix 13390 19 prefix_347 (by decide) windowCheck_348
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_349 : checkWindow 13409 19 = true := by
+def windowCheck_349_lifted : PLift (checkWindow 13409 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_349 : Prefix 13428 :=
+theorem windowCheck_349 : checkWindow 13409 19 = true := windowCheck_349_lifted.down
+
+theorem prefix_349 : Prefix 13428 :=
   extendPrefix 13409 19 prefix_348 (by decide) windowCheck_349
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_350 : checkWindow 13428 19 = true := by
+def windowCheck_350_lifted : PLift (checkWindow 13428 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_350 : Prefix 13447 :=
+theorem windowCheck_350 : checkWindow 13428 19 = true := windowCheck_350_lifted.down
+
+theorem prefix_350 : Prefix 13447 :=
   extendPrefix 13428 19 prefix_349 (by decide) windowCheck_350
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_351 : checkWindow 13447 19 = true := by
+def windowCheck_351_lifted : PLift (checkWindow 13447 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_351 : Prefix 13466 :=
+theorem windowCheck_351 : checkWindow 13447 19 = true := windowCheck_351_lifted.down
+
+theorem prefix_351 : Prefix 13466 :=
   extendPrefix 13447 19 prefix_350 (by decide) windowCheck_351
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_352 : checkWindow 13466 19 = true := by
+def windowCheck_352_lifted : PLift (checkWindow 13466 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_352 : Prefix 13485 :=
+theorem windowCheck_352 : checkWindow 13466 19 = true := windowCheck_352_lifted.down
+
+theorem prefix_352 : Prefix 13485 :=
   extendPrefix 13466 19 prefix_351 (by decide) windowCheck_352
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_353 : checkWindow 13485 19 = true := by
+def windowCheck_353_lifted : PLift (checkWindow 13485 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_353 : Prefix 13504 :=
+theorem windowCheck_353 : checkWindow 13485 19 = true := windowCheck_353_lifted.down
+
+theorem prefix_353 : Prefix 13504 :=
   extendPrefix 13485 19 prefix_352 (by decide) windowCheck_353
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_354 : checkWindow 13504 19 = true := by
+def windowCheck_354_lifted : PLift (checkWindow 13504 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_354 : Prefix 13523 :=
+theorem windowCheck_354 : checkWindow 13504 19 = true := windowCheck_354_lifted.down
+
+theorem prefix_354 : Prefix 13523 :=
   extendPrefix 13504 19 prefix_353 (by decide) windowCheck_354
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_355 : checkWindow 13523 19 = true := by
+def windowCheck_355_lifted : PLift (checkWindow 13523 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_355 : Prefix 13542 :=
+theorem windowCheck_355 : checkWindow 13523 19 = true := windowCheck_355_lifted.down
+
+theorem prefix_355 : Prefix 13542 :=
   extendPrefix 13523 19 prefix_354 (by decide) windowCheck_355
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_356 : checkWindow 13542 19 = true := by
+def windowCheck_356_lifted : PLift (checkWindow 13542 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_356 : Prefix 13561 :=
+theorem windowCheck_356 : checkWindow 13542 19 = true := windowCheck_356_lifted.down
+
+theorem prefix_356 : Prefix 13561 :=
   extendPrefix 13542 19 prefix_355 (by decide) windowCheck_356
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_357 : checkWindow 13561 19 = true := by
+def windowCheck_357_lifted : PLift (checkWindow 13561 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_357 : Prefix 13580 :=
+theorem windowCheck_357 : checkWindow 13561 19 = true := windowCheck_357_lifted.down
+
+theorem prefix_357 : Prefix 13580 :=
   extendPrefix 13561 19 prefix_356 (by decide) windowCheck_357
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_358 : checkWindow 13580 19 = true := by
+def windowCheck_358_lifted : PLift (checkWindow 13580 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_358 : Prefix 13599 :=
+theorem windowCheck_358 : checkWindow 13580 19 = true := windowCheck_358_lifted.down
+
+theorem prefix_358 : Prefix 13599 :=
   extendPrefix 13580 19 prefix_357 (by decide) windowCheck_358
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_359 : checkWindow 13599 19 = true := by
+def windowCheck_359_lifted : PLift (checkWindow 13599 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_359 : Prefix 13618 :=
+theorem windowCheck_359 : checkWindow 13599 19 = true := windowCheck_359_lifted.down
+
+theorem prefix_359 : Prefix 13618 :=
   extendPrefix 13599 19 prefix_358 (by decide) windowCheck_359
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_360 : checkWindow 13618 19 = true := by
+def windowCheck_360_lifted : PLift (checkWindow 13618 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_360 : Prefix 13637 :=
+theorem windowCheck_360 : checkWindow 13618 19 = true := windowCheck_360_lifted.down
+
+theorem prefix_360 : Prefix 13637 :=
   extendPrefix 13618 19 prefix_359 (by decide) windowCheck_360
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_361 : checkWindow 13637 19 = true := by
+def windowCheck_361_lifted : PLift (checkWindow 13637 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_361 : Prefix 13656 :=
+theorem windowCheck_361 : checkWindow 13637 19 = true := windowCheck_361_lifted.down
+
+theorem prefix_361 : Prefix 13656 :=
   extendPrefix 13637 19 prefix_360 (by decide) windowCheck_361
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_362 : checkWindow 13656 19 = true := by
+def windowCheck_362_lifted : PLift (checkWindow 13656 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_362 : Prefix 13675 :=
+theorem windowCheck_362 : checkWindow 13656 19 = true := windowCheck_362_lifted.down
+
+theorem prefix_362 : Prefix 13675 :=
   extendPrefix 13656 19 prefix_361 (by decide) windowCheck_362
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_363 : checkWindow 13675 19 = true := by
+def windowCheck_363_lifted : PLift (checkWindow 13675 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_363 : Prefix 13694 :=
+theorem windowCheck_363 : checkWindow 13675 19 = true := windowCheck_363_lifted.down
+
+theorem prefix_363 : Prefix 13694 :=
   extendPrefix 13675 19 prefix_362 (by decide) windowCheck_363
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_364 : checkWindow 13694 19 = true := by
+def windowCheck_364_lifted : PLift (checkWindow 13694 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_364 : Prefix 13713 :=
+theorem windowCheck_364 : checkWindow 13694 19 = true := windowCheck_364_lifted.down
+
+theorem prefix_364 : Prefix 13713 :=
   extendPrefix 13694 19 prefix_363 (by decide) windowCheck_364
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_365 : checkWindow 13713 19 = true := by
+def windowCheck_365_lifted : PLift (checkWindow 13713 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_365 : Prefix 13732 :=
+theorem windowCheck_365 : checkWindow 13713 19 = true := windowCheck_365_lifted.down
+
+theorem prefix_365 : Prefix 13732 :=
   extendPrefix 13713 19 prefix_364 (by decide) windowCheck_365
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_366 : checkWindow 13732 19 = true := by
+def windowCheck_366_lifted : PLift (checkWindow 13732 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_366 : Prefix 13751 :=
+theorem windowCheck_366 : checkWindow 13732 19 = true := windowCheck_366_lifted.down
+
+theorem prefix_366 : Prefix 13751 :=
   extendPrefix 13732 19 prefix_365 (by decide) windowCheck_366
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_367 : checkWindow 13751 19 = true := by
+def windowCheck_367_lifted : PLift (checkWindow 13751 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_367 : Prefix 13770 :=
+theorem windowCheck_367 : checkWindow 13751 19 = true := windowCheck_367_lifted.down
+
+theorem prefix_367 : Prefix 13770 :=
   extendPrefix 13751 19 prefix_366 (by decide) windowCheck_367
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_368 : checkWindow 13770 19 = true := by
+def windowCheck_368_lifted : PLift (checkWindow 13770 19 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_368 : Prefix 13789 :=
+theorem windowCheck_368 : checkWindow 13770 19 = true := windowCheck_368_lifted.down
+
+theorem prefix_368 : Prefix 13789 :=
   extendPrefix 13770 19 prefix_367 (by decide) windowCheck_368
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_369 : checkWindow 13789 18 = true := by
+def windowCheck_369_lifted : PLift (checkWindow 13789 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_369 : Prefix 13807 :=
+theorem windowCheck_369 : checkWindow 13789 18 = true := windowCheck_369_lifted.down
+
+theorem prefix_369 : Prefix 13807 :=
   extendPrefix 13789 18 prefix_368 (by decide) windowCheck_369
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_370 : checkWindow 13807 18 = true := by
+def windowCheck_370_lifted : PLift (checkWindow 13807 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_370 : Prefix 13825 :=
+theorem windowCheck_370 : checkWindow 13807 18 = true := windowCheck_370_lifted.down
+
+theorem prefix_370 : Prefix 13825 :=
   extendPrefix 13807 18 prefix_369 (by decide) windowCheck_370
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_371 : checkWindow 13825 18 = true := by
+def windowCheck_371_lifted : PLift (checkWindow 13825 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_371 : Prefix 13843 :=
+theorem windowCheck_371 : checkWindow 13825 18 = true := windowCheck_371_lifted.down
+
+theorem prefix_371 : Prefix 13843 :=
   extendPrefix 13825 18 prefix_370 (by decide) windowCheck_371
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_372 : checkWindow 13843 18 = true := by
+def windowCheck_372_lifted : PLift (checkWindow 13843 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_372 : Prefix 13861 :=
+theorem windowCheck_372 : checkWindow 13843 18 = true := windowCheck_372_lifted.down
+
+theorem prefix_372 : Prefix 13861 :=
   extendPrefix 13843 18 prefix_371 (by decide) windowCheck_372
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_373 : checkWindow 13861 18 = true := by
+def windowCheck_373_lifted : PLift (checkWindow 13861 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_373 : Prefix 13879 :=
+theorem windowCheck_373 : checkWindow 13861 18 = true := windowCheck_373_lifted.down
+
+theorem prefix_373 : Prefix 13879 :=
   extendPrefix 13861 18 prefix_372 (by decide) windowCheck_373
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_374 : checkWindow 13879 18 = true := by
+def windowCheck_374_lifted : PLift (checkWindow 13879 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_374 : Prefix 13897 :=
+theorem windowCheck_374 : checkWindow 13879 18 = true := windowCheck_374_lifted.down
+
+theorem prefix_374 : Prefix 13897 :=
   extendPrefix 13879 18 prefix_373 (by decide) windowCheck_374
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_375 : checkWindow 13897 18 = true := by
+def windowCheck_375_lifted : PLift (checkWindow 13897 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_375 : Prefix 13915 :=
+theorem windowCheck_375 : checkWindow 13897 18 = true := windowCheck_375_lifted.down
+
+theorem prefix_375 : Prefix 13915 :=
   extendPrefix 13897 18 prefix_374 (by decide) windowCheck_375
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_376 : checkWindow 13915 18 = true := by
+def windowCheck_376_lifted : PLift (checkWindow 13915 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_376 : Prefix 13933 :=
+theorem windowCheck_376 : checkWindow 13915 18 = true := windowCheck_376_lifted.down
+
+theorem prefix_376 : Prefix 13933 :=
   extendPrefix 13915 18 prefix_375 (by decide) windowCheck_376
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_377 : checkWindow 13933 18 = true := by
+def windowCheck_377_lifted : PLift (checkWindow 13933 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_377 : Prefix 13951 :=
+theorem windowCheck_377 : checkWindow 13933 18 = true := windowCheck_377_lifted.down
+
+theorem prefix_377 : Prefix 13951 :=
   extendPrefix 13933 18 prefix_376 (by decide) windowCheck_377
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_378 : checkWindow 13951 18 = true := by
+def windowCheck_378_lifted : PLift (checkWindow 13951 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_378 : Prefix 13969 :=
+theorem windowCheck_378 : checkWindow 13951 18 = true := windowCheck_378_lifted.down
+
+theorem prefix_378 : Prefix 13969 :=
   extendPrefix 13951 18 prefix_377 (by decide) windowCheck_378
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_379 : checkWindow 13969 18 = true := by
+def windowCheck_379_lifted : PLift (checkWindow 13969 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_379 : Prefix 13987 :=
+theorem windowCheck_379 : checkWindow 13969 18 = true := windowCheck_379_lifted.down
+
+theorem prefix_379 : Prefix 13987 :=
   extendPrefix 13969 18 prefix_378 (by decide) windowCheck_379
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_380 : checkWindow 13987 18 = true := by
+def windowCheck_380_lifted : PLift (checkWindow 13987 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_380 : Prefix 14005 :=
+theorem windowCheck_380 : checkWindow 13987 18 = true := windowCheck_380_lifted.down
+
+theorem prefix_380 : Prefix 14005 :=
   extendPrefix 13987 18 prefix_379 (by decide) windowCheck_380
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_381 : checkWindow 14005 18 = true := by
+def windowCheck_381_lifted : PLift (checkWindow 14005 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_381 : Prefix 14023 :=
+theorem windowCheck_381 : checkWindow 14005 18 = true := windowCheck_381_lifted.down
+
+theorem prefix_381 : Prefix 14023 :=
   extendPrefix 14005 18 prefix_380 (by decide) windowCheck_381
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_382 : checkWindow 14023 18 = true := by
+def windowCheck_382_lifted : PLift (checkWindow 14023 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_382 : Prefix 14041 :=
+theorem windowCheck_382 : checkWindow 14023 18 = true := windowCheck_382_lifted.down
+
+theorem prefix_382 : Prefix 14041 :=
   extendPrefix 14023 18 prefix_381 (by decide) windowCheck_382
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_383 : checkWindow 14041 18 = true := by
+def windowCheck_383_lifted : PLift (checkWindow 14041 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_383 : Prefix 14059 :=
+theorem windowCheck_383 : checkWindow 14041 18 = true := windowCheck_383_lifted.down
+
+theorem prefix_383 : Prefix 14059 :=
   extendPrefix 14041 18 prefix_382 (by decide) windowCheck_383
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_384 : checkWindow 14059 18 = true := by
+def windowCheck_384_lifted : PLift (checkWindow 14059 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_384 : Prefix 14077 :=
+theorem windowCheck_384 : checkWindow 14059 18 = true := windowCheck_384_lifted.down
+
+theorem prefix_384 : Prefix 14077 :=
   extendPrefix 14059 18 prefix_383 (by decide) windowCheck_384
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_385 : checkWindow 14077 18 = true := by
+def windowCheck_385_lifted : PLift (checkWindow 14077 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_385 : Prefix 14095 :=
+theorem windowCheck_385 : checkWindow 14077 18 = true := windowCheck_385_lifted.down
+
+theorem prefix_385 : Prefix 14095 :=
   extendPrefix 14077 18 prefix_384 (by decide) windowCheck_385
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_386 : checkWindow 14095 18 = true := by
+def windowCheck_386_lifted : PLift (checkWindow 14095 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_386 : Prefix 14113 :=
+theorem windowCheck_386 : checkWindow 14095 18 = true := windowCheck_386_lifted.down
+
+theorem prefix_386 : Prefix 14113 :=
   extendPrefix 14095 18 prefix_385 (by decide) windowCheck_386
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_387 : checkWindow 14113 18 = true := by
+def windowCheck_387_lifted : PLift (checkWindow 14113 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_387 : Prefix 14131 :=
+theorem windowCheck_387 : checkWindow 14113 18 = true := windowCheck_387_lifted.down
+
+theorem prefix_387 : Prefix 14131 :=
   extendPrefix 14113 18 prefix_386 (by decide) windowCheck_387
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_388 : checkWindow 14131 18 = true := by
+def windowCheck_388_lifted : PLift (checkWindow 14131 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_388 : Prefix 14149 :=
+theorem windowCheck_388 : checkWindow 14131 18 = true := windowCheck_388_lifted.down
+
+theorem prefix_388 : Prefix 14149 :=
   extendPrefix 14131 18 prefix_387 (by decide) windowCheck_388
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_389 : checkWindow 14149 18 = true := by
+def windowCheck_389_lifted : PLift (checkWindow 14149 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_389 : Prefix 14167 :=
+theorem windowCheck_389 : checkWindow 14149 18 = true := windowCheck_389_lifted.down
+
+theorem prefix_389 : Prefix 14167 :=
   extendPrefix 14149 18 prefix_388 (by decide) windowCheck_389
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_390 : checkWindow 14167 18 = true := by
+def windowCheck_390_lifted : PLift (checkWindow 14167 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_390 : Prefix 14185 :=
+theorem windowCheck_390 : checkWindow 14167 18 = true := windowCheck_390_lifted.down
+
+theorem prefix_390 : Prefix 14185 :=
   extendPrefix 14167 18 prefix_389 (by decide) windowCheck_390
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_391 : checkWindow 14185 18 = true := by
+def windowCheck_391_lifted : PLift (checkWindow 14185 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_391 : Prefix 14203 :=
+theorem windowCheck_391 : checkWindow 14185 18 = true := windowCheck_391_lifted.down
+
+theorem prefix_391 : Prefix 14203 :=
   extendPrefix 14185 18 prefix_390 (by decide) windowCheck_391
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_392 : checkWindow 14203 18 = true := by
+def windowCheck_392_lifted : PLift (checkWindow 14203 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_392 : Prefix 14221 :=
+theorem windowCheck_392 : checkWindow 14203 18 = true := windowCheck_392_lifted.down
+
+theorem prefix_392 : Prefix 14221 :=
   extendPrefix 14203 18 prefix_391 (by decide) windowCheck_392
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_393 : checkWindow 14221 18 = true := by
+def windowCheck_393_lifted : PLift (checkWindow 14221 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_393 : Prefix 14239 :=
+theorem windowCheck_393 : checkWindow 14221 18 = true := windowCheck_393_lifted.down
+
+theorem prefix_393 : Prefix 14239 :=
   extendPrefix 14221 18 prefix_392 (by decide) windowCheck_393
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_394 : checkWindow 14239 18 = true := by
+def windowCheck_394_lifted : PLift (checkWindow 14239 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_394 : Prefix 14257 :=
+theorem windowCheck_394 : checkWindow 14239 18 = true := windowCheck_394_lifted.down
+
+theorem prefix_394 : Prefix 14257 :=
   extendPrefix 14239 18 prefix_393 (by decide) windowCheck_394
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_395 : checkWindow 14257 18 = true := by
+def windowCheck_395_lifted : PLift (checkWindow 14257 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_395 : Prefix 14275 :=
+theorem windowCheck_395 : checkWindow 14257 18 = true := windowCheck_395_lifted.down
+
+theorem prefix_395 : Prefix 14275 :=
   extendPrefix 14257 18 prefix_394 (by decide) windowCheck_395
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_396 : checkWindow 14275 18 = true := by
+def windowCheck_396_lifted : PLift (checkWindow 14275 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_396 : Prefix 14293 :=
+theorem windowCheck_396 : checkWindow 14275 18 = true := windowCheck_396_lifted.down
+
+theorem prefix_396 : Prefix 14293 :=
   extendPrefix 14275 18 prefix_395 (by decide) windowCheck_396
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_397 : checkWindow 14293 18 = true := by
+def windowCheck_397_lifted : PLift (checkWindow 14293 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_397 : Prefix 14311 :=
+theorem windowCheck_397 : checkWindow 14293 18 = true := windowCheck_397_lifted.down
+
+theorem prefix_397 : Prefix 14311 :=
   extendPrefix 14293 18 prefix_396 (by decide) windowCheck_397
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_398 : checkWindow 14311 18 = true := by
+def windowCheck_398_lifted : PLift (checkWindow 14311 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_398 : Prefix 14329 :=
+theorem windowCheck_398 : checkWindow 14311 18 = true := windowCheck_398_lifted.down
+
+theorem prefix_398 : Prefix 14329 :=
   extendPrefix 14311 18 prefix_397 (by decide) windowCheck_398
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_399 : checkWindow 14329 18 = true := by
+def windowCheck_399_lifted : PLift (checkWindow 14329 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_399 : Prefix 14347 :=
+theorem windowCheck_399 : checkWindow 14329 18 = true := windowCheck_399_lifted.down
+
+theorem prefix_399 : Prefix 14347 :=
   extendPrefix 14329 18 prefix_398 (by decide) windowCheck_399
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_400 : checkWindow 14347 18 = true := by
+def windowCheck_400_lifted : PLift (checkWindow 14347 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_400 : Prefix 14365 :=
+theorem windowCheck_400 : checkWindow 14347 18 = true := windowCheck_400_lifted.down
+
+theorem prefix_400 : Prefix 14365 :=
   extendPrefix 14347 18 prefix_399 (by decide) windowCheck_400
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_401 : checkWindow 14365 18 = true := by
+def windowCheck_401_lifted : PLift (checkWindow 14365 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_401 : Prefix 14383 :=
+theorem windowCheck_401 : checkWindow 14365 18 = true := windowCheck_401_lifted.down
+
+theorem prefix_401 : Prefix 14383 :=
   extendPrefix 14365 18 prefix_400 (by decide) windowCheck_401
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_402 : checkWindow 14383 18 = true := by
+def windowCheck_402_lifted : PLift (checkWindow 14383 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_402 : Prefix 14401 :=
+theorem windowCheck_402 : checkWindow 14383 18 = true := windowCheck_402_lifted.down
+
+theorem prefix_402 : Prefix 14401 :=
   extendPrefix 14383 18 prefix_401 (by decide) windowCheck_402
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_403 : checkWindow 14401 18 = true := by
+def windowCheck_403_lifted : PLift (checkWindow 14401 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_403 : Prefix 14419 :=
+theorem windowCheck_403 : checkWindow 14401 18 = true := windowCheck_403_lifted.down
+
+theorem prefix_403 : Prefix 14419 :=
   extendPrefix 14401 18 prefix_402 (by decide) windowCheck_403
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_404 : checkWindow 14419 18 = true := by
+def windowCheck_404_lifted : PLift (checkWindow 14419 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_404 : Prefix 14437 :=
+theorem windowCheck_404 : checkWindow 14419 18 = true := windowCheck_404_lifted.down
+
+theorem prefix_404 : Prefix 14437 :=
   extendPrefix 14419 18 prefix_403 (by decide) windowCheck_404
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_405 : checkWindow 14437 18 = true := by
+def windowCheck_405_lifted : PLift (checkWindow 14437 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_405 : Prefix 14455 :=
+theorem windowCheck_405 : checkWindow 14437 18 = true := windowCheck_405_lifted.down
+
+theorem prefix_405 : Prefix 14455 :=
   extendPrefix 14437 18 prefix_404 (by decide) windowCheck_405
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_406 : checkWindow 14455 18 = true := by
+def windowCheck_406_lifted : PLift (checkWindow 14455 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_406 : Prefix 14473 :=
+theorem windowCheck_406 : checkWindow 14455 18 = true := windowCheck_406_lifted.down
+
+theorem prefix_406 : Prefix 14473 :=
   extendPrefix 14455 18 prefix_405 (by decide) windowCheck_406
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_407 : checkWindow 14473 18 = true := by
+def windowCheck_407_lifted : PLift (checkWindow 14473 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_407 : Prefix 14491 :=
+theorem windowCheck_407 : checkWindow 14473 18 = true := windowCheck_407_lifted.down
+
+theorem prefix_407 : Prefix 14491 :=
   extendPrefix 14473 18 prefix_406 (by decide) windowCheck_407
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_408 : checkWindow 14491 18 = true := by
+def windowCheck_408_lifted : PLift (checkWindow 14491 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_408 : Prefix 14509 :=
+theorem windowCheck_408 : checkWindow 14491 18 = true := windowCheck_408_lifted.down
+
+theorem prefix_408 : Prefix 14509 :=
   extendPrefix 14491 18 prefix_407 (by decide) windowCheck_408
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_409 : checkWindow 14509 18 = true := by
+def windowCheck_409_lifted : PLift (checkWindow 14509 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_409 : Prefix 14527 :=
+theorem windowCheck_409 : checkWindow 14509 18 = true := windowCheck_409_lifted.down
+
+theorem prefix_409 : Prefix 14527 :=
   extendPrefix 14509 18 prefix_408 (by decide) windowCheck_409
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_410 : checkWindow 14527 18 = true := by
+def windowCheck_410_lifted : PLift (checkWindow 14527 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_410 : Prefix 14545 :=
+theorem windowCheck_410 : checkWindow 14527 18 = true := windowCheck_410_lifted.down
+
+theorem prefix_410 : Prefix 14545 :=
   extendPrefix 14527 18 prefix_409 (by decide) windowCheck_410
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_411 : checkWindow 14545 18 = true := by
+def windowCheck_411_lifted : PLift (checkWindow 14545 18 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_411 : Prefix 14563 :=
+theorem windowCheck_411 : checkWindow 14545 18 = true := windowCheck_411_lifted.down
+
+theorem prefix_411 : Prefix 14563 :=
   extendPrefix 14545 18 prefix_410 (by decide) windowCheck_411
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_412 : checkWindow 14563 17 = true := by
+def windowCheck_412_lifted : PLift (checkWindow 14563 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_412 : Prefix 14580 :=
+theorem windowCheck_412 : checkWindow 14563 17 = true := windowCheck_412_lifted.down
+
+theorem prefix_412 : Prefix 14580 :=
   extendPrefix 14563 17 prefix_411 (by decide) windowCheck_412
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_413 : checkWindow 14580 17 = true := by
+def windowCheck_413_lifted : PLift (checkWindow 14580 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_413 : Prefix 14597 :=
+theorem windowCheck_413 : checkWindow 14580 17 = true := windowCheck_413_lifted.down
+
+theorem prefix_413 : Prefix 14597 :=
   extendPrefix 14580 17 prefix_412 (by decide) windowCheck_413
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_414 : checkWindow 14597 17 = true := by
+def windowCheck_414_lifted : PLift (checkWindow 14597 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_414 : Prefix 14614 :=
+theorem windowCheck_414 : checkWindow 14597 17 = true := windowCheck_414_lifted.down
+
+theorem prefix_414 : Prefix 14614 :=
   extendPrefix 14597 17 prefix_413 (by decide) windowCheck_414
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_415 : checkWindow 14614 17 = true := by
+def windowCheck_415_lifted : PLift (checkWindow 14614 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_415 : Prefix 14631 :=
+theorem windowCheck_415 : checkWindow 14614 17 = true := windowCheck_415_lifted.down
+
+theorem prefix_415 : Prefix 14631 :=
   extendPrefix 14614 17 prefix_414 (by decide) windowCheck_415
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_416 : checkWindow 14631 17 = true := by
+def windowCheck_416_lifted : PLift (checkWindow 14631 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_416 : Prefix 14648 :=
+theorem windowCheck_416 : checkWindow 14631 17 = true := windowCheck_416_lifted.down
+
+theorem prefix_416 : Prefix 14648 :=
   extendPrefix 14631 17 prefix_415 (by decide) windowCheck_416
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_417 : checkWindow 14648 17 = true := by
+def windowCheck_417_lifted : PLift (checkWindow 14648 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_417 : Prefix 14665 :=
+theorem windowCheck_417 : checkWindow 14648 17 = true := windowCheck_417_lifted.down
+
+theorem prefix_417 : Prefix 14665 :=
   extendPrefix 14648 17 prefix_416 (by decide) windowCheck_417
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_418 : checkWindow 14665 17 = true := by
+def windowCheck_418_lifted : PLift (checkWindow 14665 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_418 : Prefix 14682 :=
+theorem windowCheck_418 : checkWindow 14665 17 = true := windowCheck_418_lifted.down
+
+theorem prefix_418 : Prefix 14682 :=
   extendPrefix 14665 17 prefix_417 (by decide) windowCheck_418
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_419 : checkWindow 14682 17 = true := by
+def windowCheck_419_lifted : PLift (checkWindow 14682 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_419 : Prefix 14699 :=
+theorem windowCheck_419 : checkWindow 14682 17 = true := windowCheck_419_lifted.down
+
+theorem prefix_419 : Prefix 14699 :=
   extendPrefix 14682 17 prefix_418 (by decide) windowCheck_419
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_420 : checkWindow 14699 17 = true := by
+def windowCheck_420_lifted : PLift (checkWindow 14699 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_420 : Prefix 14716 :=
+theorem windowCheck_420 : checkWindow 14699 17 = true := windowCheck_420_lifted.down
+
+theorem prefix_420 : Prefix 14716 :=
   extendPrefix 14699 17 prefix_419 (by decide) windowCheck_420
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_421 : checkWindow 14716 17 = true := by
+def windowCheck_421_lifted : PLift (checkWindow 14716 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_421 : Prefix 14733 :=
+theorem windowCheck_421 : checkWindow 14716 17 = true := windowCheck_421_lifted.down
+
+theorem prefix_421 : Prefix 14733 :=
   extendPrefix 14716 17 prefix_420 (by decide) windowCheck_421
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_422 : checkWindow 14733 17 = true := by
+def windowCheck_422_lifted : PLift (checkWindow 14733 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_422 : Prefix 14750 :=
+theorem windowCheck_422 : checkWindow 14733 17 = true := windowCheck_422_lifted.down
+
+theorem prefix_422 : Prefix 14750 :=
   extendPrefix 14733 17 prefix_421 (by decide) windowCheck_422
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_423 : checkWindow 14750 17 = true := by
+def windowCheck_423_lifted : PLift (checkWindow 14750 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_423 : Prefix 14767 :=
+theorem windowCheck_423 : checkWindow 14750 17 = true := windowCheck_423_lifted.down
+
+theorem prefix_423 : Prefix 14767 :=
   extendPrefix 14750 17 prefix_422 (by decide) windowCheck_423
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_424 : checkWindow 14767 17 = true := by
+def windowCheck_424_lifted : PLift (checkWindow 14767 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_424 : Prefix 14784 :=
+theorem windowCheck_424 : checkWindow 14767 17 = true := windowCheck_424_lifted.down
+
+theorem prefix_424 : Prefix 14784 :=
   extendPrefix 14767 17 prefix_423 (by decide) windowCheck_424
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_425 : checkWindow 14784 17 = true := by
+def windowCheck_425_lifted : PLift (checkWindow 14784 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_425 : Prefix 14801 :=
+theorem windowCheck_425 : checkWindow 14784 17 = true := windowCheck_425_lifted.down
+
+theorem prefix_425 : Prefix 14801 :=
   extendPrefix 14784 17 prefix_424 (by decide) windowCheck_425
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_426 : checkWindow 14801 17 = true := by
+def windowCheck_426_lifted : PLift (checkWindow 14801 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_426 : Prefix 14818 :=
+theorem windowCheck_426 : checkWindow 14801 17 = true := windowCheck_426_lifted.down
+
+theorem prefix_426 : Prefix 14818 :=
   extendPrefix 14801 17 prefix_425 (by decide) windowCheck_426
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_427 : checkWindow 14818 17 = true := by
+def windowCheck_427_lifted : PLift (checkWindow 14818 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_427 : Prefix 14835 :=
+theorem windowCheck_427 : checkWindow 14818 17 = true := windowCheck_427_lifted.down
+
+theorem prefix_427 : Prefix 14835 :=
   extendPrefix 14818 17 prefix_426 (by decide) windowCheck_427
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_428 : checkWindow 14835 17 = true := by
+def windowCheck_428_lifted : PLift (checkWindow 14835 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_428 : Prefix 14852 :=
+theorem windowCheck_428 : checkWindow 14835 17 = true := windowCheck_428_lifted.down
+
+theorem prefix_428 : Prefix 14852 :=
   extendPrefix 14835 17 prefix_427 (by decide) windowCheck_428
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_429 : checkWindow 14852 17 = true := by
+def windowCheck_429_lifted : PLift (checkWindow 14852 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_429 : Prefix 14869 :=
+theorem windowCheck_429 : checkWindow 14852 17 = true := windowCheck_429_lifted.down
+
+theorem prefix_429 : Prefix 14869 :=
   extendPrefix 14852 17 prefix_428 (by decide) windowCheck_429
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_430 : checkWindow 14869 17 = true := by
+def windowCheck_430_lifted : PLift (checkWindow 14869 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_430 : Prefix 14886 :=
+theorem windowCheck_430 : checkWindow 14869 17 = true := windowCheck_430_lifted.down
+
+theorem prefix_430 : Prefix 14886 :=
   extendPrefix 14869 17 prefix_429 (by decide) windowCheck_430
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_431 : checkWindow 14886 17 = true := by
+def windowCheck_431_lifted : PLift (checkWindow 14886 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_431 : Prefix 14903 :=
+theorem windowCheck_431 : checkWindow 14886 17 = true := windowCheck_431_lifted.down
+
+theorem prefix_431 : Prefix 14903 :=
   extendPrefix 14886 17 prefix_430 (by decide) windowCheck_431
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_432 : checkWindow 14903 17 = true := by
+def windowCheck_432_lifted : PLift (checkWindow 14903 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_432 : Prefix 14920 :=
+theorem windowCheck_432 : checkWindow 14903 17 = true := windowCheck_432_lifted.down
+
+theorem prefix_432 : Prefix 14920 :=
   extendPrefix 14903 17 prefix_431 (by decide) windowCheck_432
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_433 : checkWindow 14920 17 = true := by
+def windowCheck_433_lifted : PLift (checkWindow 14920 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_433 : Prefix 14937 :=
+theorem windowCheck_433 : checkWindow 14920 17 = true := windowCheck_433_lifted.down
+
+theorem prefix_433 : Prefix 14937 :=
   extendPrefix 14920 17 prefix_432 (by decide) windowCheck_433
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_434 : checkWindow 14937 17 = true := by
+def windowCheck_434_lifted : PLift (checkWindow 14937 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_434 : Prefix 14954 :=
+theorem windowCheck_434 : checkWindow 14937 17 = true := windowCheck_434_lifted.down
+
+theorem prefix_434 : Prefix 14954 :=
   extendPrefix 14937 17 prefix_433 (by decide) windowCheck_434
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_435 : checkWindow 14954 17 = true := by
+def windowCheck_435_lifted : PLift (checkWindow 14954 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_435 : Prefix 14971 :=
+theorem windowCheck_435 : checkWindow 14954 17 = true := windowCheck_435_lifted.down
+
+theorem prefix_435 : Prefix 14971 :=
   extendPrefix 14954 17 prefix_434 (by decide) windowCheck_435
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_436 : checkWindow 14971 17 = true := by
+def windowCheck_436_lifted : PLift (checkWindow 14971 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_436 : Prefix 14988 :=
+theorem windowCheck_436 : checkWindow 14971 17 = true := windowCheck_436_lifted.down
+
+theorem prefix_436 : Prefix 14988 :=
   extendPrefix 14971 17 prefix_435 (by decide) windowCheck_436
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_437 : checkWindow 14988 17 = true := by
+def windowCheck_437_lifted : PLift (checkWindow 14988 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_437 : Prefix 15005 :=
+theorem windowCheck_437 : checkWindow 14988 17 = true := windowCheck_437_lifted.down
+
+theorem prefix_437 : Prefix 15005 :=
   extendPrefix 14988 17 prefix_436 (by decide) windowCheck_437
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_438 : checkWindow 15005 17 = true := by
+def windowCheck_438_lifted : PLift (checkWindow 15005 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_438 : Prefix 15022 :=
+theorem windowCheck_438 : checkWindow 15005 17 = true := windowCheck_438_lifted.down
+
+theorem prefix_438 : Prefix 15022 :=
   extendPrefix 15005 17 prefix_437 (by decide) windowCheck_438
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_439 : checkWindow 15022 17 = true := by
+def windowCheck_439_lifted : PLift (checkWindow 15022 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_439 : Prefix 15039 :=
+theorem windowCheck_439 : checkWindow 15022 17 = true := windowCheck_439_lifted.down
+
+theorem prefix_439 : Prefix 15039 :=
   extendPrefix 15022 17 prefix_438 (by decide) windowCheck_439
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_440 : checkWindow 15039 17 = true := by
+def windowCheck_440_lifted : PLift (checkWindow 15039 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_440 : Prefix 15056 :=
+theorem windowCheck_440 : checkWindow 15039 17 = true := windowCheck_440_lifted.down
+
+theorem prefix_440 : Prefix 15056 :=
   extendPrefix 15039 17 prefix_439 (by decide) windowCheck_440
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_441 : checkWindow 15056 17 = true := by
+def windowCheck_441_lifted : PLift (checkWindow 15056 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_441 : Prefix 15073 :=
+theorem windowCheck_441 : checkWindow 15056 17 = true := windowCheck_441_lifted.down
+
+theorem prefix_441 : Prefix 15073 :=
   extendPrefix 15056 17 prefix_440 (by decide) windowCheck_441
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_442 : checkWindow 15073 17 = true := by
+def windowCheck_442_lifted : PLift (checkWindow 15073 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_442 : Prefix 15090 :=
+theorem windowCheck_442 : checkWindow 15073 17 = true := windowCheck_442_lifted.down
+
+theorem prefix_442 : Prefix 15090 :=
   extendPrefix 15073 17 prefix_441 (by decide) windowCheck_442
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_443 : checkWindow 15090 17 = true := by
+def windowCheck_443_lifted : PLift (checkWindow 15090 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_443 : Prefix 15107 :=
+theorem windowCheck_443 : checkWindow 15090 17 = true := windowCheck_443_lifted.down
+
+theorem prefix_443 : Prefix 15107 :=
   extendPrefix 15090 17 prefix_442 (by decide) windowCheck_443
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_444 : checkWindow 15107 17 = true := by
+def windowCheck_444_lifted : PLift (checkWindow 15107 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_444 : Prefix 15124 :=
+theorem windowCheck_444 : checkWindow 15107 17 = true := windowCheck_444_lifted.down
+
+theorem prefix_444 : Prefix 15124 :=
   extendPrefix 15107 17 prefix_443 (by decide) windowCheck_444
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_445 : checkWindow 15124 17 = true := by
+def windowCheck_445_lifted : PLift (checkWindow 15124 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_445 : Prefix 15141 :=
+theorem windowCheck_445 : checkWindow 15124 17 = true := windowCheck_445_lifted.down
+
+theorem prefix_445 : Prefix 15141 :=
   extendPrefix 15124 17 prefix_444 (by decide) windowCheck_445
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_446 : checkWindow 15141 17 = true := by
+def windowCheck_446_lifted : PLift (checkWindow 15141 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_446 : Prefix 15158 :=
+theorem windowCheck_446 : checkWindow 15141 17 = true := windowCheck_446_lifted.down
+
+theorem prefix_446 : Prefix 15158 :=
   extendPrefix 15141 17 prefix_445 (by decide) windowCheck_446
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_447 : checkWindow 15158 17 = true := by
+def windowCheck_447_lifted : PLift (checkWindow 15158 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_447 : Prefix 15175 :=
+theorem windowCheck_447 : checkWindow 15158 17 = true := windowCheck_447_lifted.down
+
+theorem prefix_447 : Prefix 15175 :=
   extendPrefix 15158 17 prefix_446 (by decide) windowCheck_447
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_448 : checkWindow 15175 17 = true := by
+def windowCheck_448_lifted : PLift (checkWindow 15175 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_448 : Prefix 15192 :=
+theorem windowCheck_448 : checkWindow 15175 17 = true := windowCheck_448_lifted.down
+
+theorem prefix_448 : Prefix 15192 :=
   extendPrefix 15175 17 prefix_447 (by decide) windowCheck_448
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_449 : checkWindow 15192 17 = true := by
+def windowCheck_449_lifted : PLift (checkWindow 15192 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_449 : Prefix 15209 :=
+theorem windowCheck_449 : checkWindow 15192 17 = true := windowCheck_449_lifted.down
+
+theorem prefix_449 : Prefix 15209 :=
   extendPrefix 15192 17 prefix_448 (by decide) windowCheck_449
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_450 : checkWindow 15209 17 = true := by
+def windowCheck_450_lifted : PLift (checkWindow 15209 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_450 : Prefix 15226 :=
+theorem windowCheck_450 : checkWindow 15209 17 = true := windowCheck_450_lifted.down
+
+theorem prefix_450 : Prefix 15226 :=
   extendPrefix 15209 17 prefix_449 (by decide) windowCheck_450
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_451 : checkWindow 15226 17 = true := by
+def windowCheck_451_lifted : PLift (checkWindow 15226 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_451 : Prefix 15243 :=
+theorem windowCheck_451 : checkWindow 15226 17 = true := windowCheck_451_lifted.down
+
+theorem prefix_451 : Prefix 15243 :=
   extendPrefix 15226 17 prefix_450 (by decide) windowCheck_451
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_452 : checkWindow 15243 17 = true := by
+def windowCheck_452_lifted : PLift (checkWindow 15243 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_452 : Prefix 15260 :=
+theorem windowCheck_452 : checkWindow 15243 17 = true := windowCheck_452_lifted.down
+
+theorem prefix_452 : Prefix 15260 :=
   extendPrefix 15243 17 prefix_451 (by decide) windowCheck_452
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_453 : checkWindow 15260 17 = true := by
+def windowCheck_453_lifted : PLift (checkWindow 15260 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_453 : Prefix 15277 :=
+theorem windowCheck_453 : checkWindow 15260 17 = true := windowCheck_453_lifted.down
+
+theorem prefix_453 : Prefix 15277 :=
   extendPrefix 15260 17 prefix_452 (by decide) windowCheck_453
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_454 : checkWindow 15277 17 = true := by
+def windowCheck_454_lifted : PLift (checkWindow 15277 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_454 : Prefix 15294 :=
+theorem windowCheck_454 : checkWindow 15277 17 = true := windowCheck_454_lifted.down
+
+theorem prefix_454 : Prefix 15294 :=
   extendPrefix 15277 17 prefix_453 (by decide) windowCheck_454
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_455 : checkWindow 15294 17 = true := by
+def windowCheck_455_lifted : PLift (checkWindow 15294 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_455 : Prefix 15311 :=
+theorem windowCheck_455 : checkWindow 15294 17 = true := windowCheck_455_lifted.down
+
+theorem prefix_455 : Prefix 15311 :=
   extendPrefix 15294 17 prefix_454 (by decide) windowCheck_455
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_456 : checkWindow 15311 17 = true := by
+def windowCheck_456_lifted : PLift (checkWindow 15311 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_456 : Prefix 15328 :=
+theorem windowCheck_456 : checkWindow 15311 17 = true := windowCheck_456_lifted.down
+
+theorem prefix_456 : Prefix 15328 :=
   extendPrefix 15311 17 prefix_455 (by decide) windowCheck_456
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_457 : checkWindow 15328 17 = true := by
+def windowCheck_457_lifted : PLift (checkWindow 15328 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_457 : Prefix 15345 :=
+theorem windowCheck_457 : checkWindow 15328 17 = true := windowCheck_457_lifted.down
+
+theorem prefix_457 : Prefix 15345 :=
   extendPrefix 15328 17 prefix_456 (by decide) windowCheck_457
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_458 : checkWindow 15345 17 = true := by
+def windowCheck_458_lifted : PLift (checkWindow 15345 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_458 : Prefix 15362 :=
+theorem windowCheck_458 : checkWindow 15345 17 = true := windowCheck_458_lifted.down
+
+theorem prefix_458 : Prefix 15362 :=
   extendPrefix 15345 17 prefix_457 (by decide) windowCheck_458
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_459 : checkWindow 15362 17 = true := by
+def windowCheck_459_lifted : PLift (checkWindow 15362 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_459 : Prefix 15379 :=
+theorem windowCheck_459 : checkWindow 15362 17 = true := windowCheck_459_lifted.down
+
+theorem prefix_459 : Prefix 15379 :=
   extendPrefix 15362 17 prefix_458 (by decide) windowCheck_459
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_460 : checkWindow 15379 17 = true := by
+def windowCheck_460_lifted : PLift (checkWindow 15379 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_460 : Prefix 15396 :=
+theorem windowCheck_460 : checkWindow 15379 17 = true := windowCheck_460_lifted.down
+
+theorem prefix_460 : Prefix 15396 :=
   extendPrefix 15379 17 prefix_459 (by decide) windowCheck_460
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_461 : checkWindow 15396 17 = true := by
+def windowCheck_461_lifted : PLift (checkWindow 15396 17 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_461 : Prefix 15413 :=
+theorem windowCheck_461 : checkWindow 15396 17 = true := windowCheck_461_lifted.down
+
+theorem prefix_461 : Prefix 15413 :=
   extendPrefix 15396 17 prefix_460 (by decide) windowCheck_461
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_462 : checkWindow 15413 16 = true := by
+def windowCheck_462_lifted : PLift (checkWindow 15413 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_462 : Prefix 15429 :=
+theorem windowCheck_462 : checkWindow 15413 16 = true := windowCheck_462_lifted.down
+
+theorem prefix_462 : Prefix 15429 :=
   extendPrefix 15413 16 prefix_461 (by decide) windowCheck_462
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_463 : checkWindow 15429 16 = true := by
+def windowCheck_463_lifted : PLift (checkWindow 15429 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_463 : Prefix 15445 :=
+theorem windowCheck_463 : checkWindow 15429 16 = true := windowCheck_463_lifted.down
+
+theorem prefix_463 : Prefix 15445 :=
   extendPrefix 15429 16 prefix_462 (by decide) windowCheck_463
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_464 : checkWindow 15445 16 = true := by
+def windowCheck_464_lifted : PLift (checkWindow 15445 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_464 : Prefix 15461 :=
+theorem windowCheck_464 : checkWindow 15445 16 = true := windowCheck_464_lifted.down
+
+theorem prefix_464 : Prefix 15461 :=
   extendPrefix 15445 16 prefix_463 (by decide) windowCheck_464
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_465 : checkWindow 15461 16 = true := by
+def windowCheck_465_lifted : PLift (checkWindow 15461 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_465 : Prefix 15477 :=
+theorem windowCheck_465 : checkWindow 15461 16 = true := windowCheck_465_lifted.down
+
+theorem prefix_465 : Prefix 15477 :=
   extendPrefix 15461 16 prefix_464 (by decide) windowCheck_465
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_466 : checkWindow 15477 16 = true := by
+def windowCheck_466_lifted : PLift (checkWindow 15477 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_466 : Prefix 15493 :=
+theorem windowCheck_466 : checkWindow 15477 16 = true := windowCheck_466_lifted.down
+
+theorem prefix_466 : Prefix 15493 :=
   extendPrefix 15477 16 prefix_465 (by decide) windowCheck_466
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_467 : checkWindow 15493 16 = true := by
+def windowCheck_467_lifted : PLift (checkWindow 15493 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_467 : Prefix 15509 :=
+theorem windowCheck_467 : checkWindow 15493 16 = true := windowCheck_467_lifted.down
+
+theorem prefix_467 : Prefix 15509 :=
   extendPrefix 15493 16 prefix_466 (by decide) windowCheck_467
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_468 : checkWindow 15509 16 = true := by
+def windowCheck_468_lifted : PLift (checkWindow 15509 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_468 : Prefix 15525 :=
+theorem windowCheck_468 : checkWindow 15509 16 = true := windowCheck_468_lifted.down
+
+theorem prefix_468 : Prefix 15525 :=
   extendPrefix 15509 16 prefix_467 (by decide) windowCheck_468
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_469 : checkWindow 15525 16 = true := by
+def windowCheck_469_lifted : PLift (checkWindow 15525 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_469 : Prefix 15541 :=
+theorem windowCheck_469 : checkWindow 15525 16 = true := windowCheck_469_lifted.down
+
+theorem prefix_469 : Prefix 15541 :=
   extendPrefix 15525 16 prefix_468 (by decide) windowCheck_469
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_470 : checkWindow 15541 16 = true := by
+def windowCheck_470_lifted : PLift (checkWindow 15541 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_470 : Prefix 15557 :=
+theorem windowCheck_470 : checkWindow 15541 16 = true := windowCheck_470_lifted.down
+
+theorem prefix_470 : Prefix 15557 :=
   extendPrefix 15541 16 prefix_469 (by decide) windowCheck_470
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_471 : checkWindow 15557 16 = true := by
+def windowCheck_471_lifted : PLift (checkWindow 15557 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_471 : Prefix 15573 :=
+theorem windowCheck_471 : checkWindow 15557 16 = true := windowCheck_471_lifted.down
+
+theorem prefix_471 : Prefix 15573 :=
   extendPrefix 15557 16 prefix_470 (by decide) windowCheck_471
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_472 : checkWindow 15573 16 = true := by
+def windowCheck_472_lifted : PLift (checkWindow 15573 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_472 : Prefix 15589 :=
+theorem windowCheck_472 : checkWindow 15573 16 = true := windowCheck_472_lifted.down
+
+theorem prefix_472 : Prefix 15589 :=
   extendPrefix 15573 16 prefix_471 (by decide) windowCheck_472
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_473 : checkWindow 15589 16 = true := by
+def windowCheck_473_lifted : PLift (checkWindow 15589 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_473 : Prefix 15605 :=
+theorem windowCheck_473 : checkWindow 15589 16 = true := windowCheck_473_lifted.down
+
+theorem prefix_473 : Prefix 15605 :=
   extendPrefix 15589 16 prefix_472 (by decide) windowCheck_473
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_474 : checkWindow 15605 16 = true := by
+def windowCheck_474_lifted : PLift (checkWindow 15605 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_474 : Prefix 15621 :=
+theorem windowCheck_474 : checkWindow 15605 16 = true := windowCheck_474_lifted.down
+
+theorem prefix_474 : Prefix 15621 :=
   extendPrefix 15605 16 prefix_473 (by decide) windowCheck_474
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_475 : checkWindow 15621 16 = true := by
+def windowCheck_475_lifted : PLift (checkWindow 15621 16 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_475 : Prefix 15637 :=
+theorem windowCheck_475 : checkWindow 15621 16 = true := windowCheck_475_lifted.down
+
+theorem prefix_475 : Prefix 15637 :=
   extendPrefix 15621 16 prefix_474 (by decide) windowCheck_475
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 400000000 in
-def windowCheck_476 : checkWindow 15637 11 = true := by
+def windowCheck_476_lifted : PLift (checkWindow 15637 11 = true) := by
+  refine ⟨?_⟩
   unfold checkWindow
   decide +kernel
 
-def prefix_476 : Prefix 15648 :=
+theorem windowCheck_476 : checkWindow 15637 11 = true := windowCheck_476_lifted.down
+
+theorem prefix_476 : Prefix 15648 :=
   extendPrefix 15637 11 prefix_475 (by decide) windowCheck_476
 
 theorem primeCounting_sq (n : ℕ) (hn : n ≤ 15648) :
@@ -6767,375 +8203,561 @@ namespace OMA.A38098SquareRatioH1.FiniteRatios
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock0 : blockCorrect countValue 0 := by
+def ratioBlock0_lifted : PLift (blockCorrect countValue 0) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock1 : blockCorrect countValue 1 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock0 : blockCorrect countValue 0 := ratioBlock0_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock2 : blockCorrect countValue 2 := by
+def ratioBlock1_lifted : PLift (blockCorrect countValue 1) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock3 : blockCorrect countValue 3 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock1 : blockCorrect countValue 1 := ratioBlock1_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock4 : blockCorrect countValue 4 := by
+def ratioBlock2_lifted : PLift (blockCorrect countValue 2) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock5 : blockCorrect countValue 5 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock2 : blockCorrect countValue 2 := ratioBlock2_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock6 : blockCorrect countValue 6 := by
+def ratioBlock3_lifted : PLift (blockCorrect countValue 3) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock7 : blockCorrect countValue 7 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock3 : blockCorrect countValue 3 := ratioBlock3_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock8 : blockCorrect countValue 8 := by
+def ratioBlock4_lifted : PLift (blockCorrect countValue 4) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock9 : blockCorrect countValue 9 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock4 : blockCorrect countValue 4 := ratioBlock4_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock10 : blockCorrect countValue 10 := by
+def ratioBlock5_lifted : PLift (blockCorrect countValue 5) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock11 : blockCorrect countValue 11 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock5 : blockCorrect countValue 5 := ratioBlock5_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock12 : blockCorrect countValue 12 := by
+def ratioBlock6_lifted : PLift (blockCorrect countValue 6) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock13 : blockCorrect countValue 13 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock6 : blockCorrect countValue 6 := ratioBlock6_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock14 : blockCorrect countValue 14 := by
+def ratioBlock7_lifted : PLift (blockCorrect countValue 7) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock15 : blockCorrect countValue 15 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock7 : blockCorrect countValue 7 := ratioBlock7_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock16 : blockCorrect countValue 16 := by
+def ratioBlock8_lifted : PLift (blockCorrect countValue 8) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock17 : blockCorrect countValue 17 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock8 : blockCorrect countValue 8 := ratioBlock8_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock18 : blockCorrect countValue 18 := by
+def ratioBlock9_lifted : PLift (blockCorrect countValue 9) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock19 : blockCorrect countValue 19 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock9 : blockCorrect countValue 9 := ratioBlock9_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock20 : blockCorrect countValue 20 := by
+def ratioBlock10_lifted : PLift (blockCorrect countValue 10) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock21 : blockCorrect countValue 21 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock10 : blockCorrect countValue 10 := ratioBlock10_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock22 : blockCorrect countValue 22 := by
+def ratioBlock11_lifted : PLift (blockCorrect countValue 11) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock23 : blockCorrect countValue 23 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock11 : blockCorrect countValue 11 := ratioBlock11_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock24 : blockCorrect countValue 24 := by
+def ratioBlock12_lifted : PLift (blockCorrect countValue 12) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock25 : blockCorrect countValue 25 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock12 : blockCorrect countValue 12 := ratioBlock12_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock26 : blockCorrect countValue 26 := by
+def ratioBlock13_lifted : PLift (blockCorrect countValue 13) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock27 : blockCorrect countValue 27 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock13 : blockCorrect countValue 13 := ratioBlock13_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock28 : blockCorrect countValue 28 := by
+def ratioBlock14_lifted : PLift (blockCorrect countValue 14) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock29 : blockCorrect countValue 29 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock14 : blockCorrect countValue 14 := ratioBlock14_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock30 : blockCorrect countValue 30 := by
+def ratioBlock15_lifted : PLift (blockCorrect countValue 15) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock31 : blockCorrect countValue 31 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock15 : blockCorrect countValue 15 := ratioBlock15_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock32 : blockCorrect countValue 32 := by
+def ratioBlock16_lifted : PLift (blockCorrect countValue 16) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock33 : blockCorrect countValue 33 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock16 : blockCorrect countValue 16 := ratioBlock16_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock34 : blockCorrect countValue 34 := by
+def ratioBlock17_lifted : PLift (blockCorrect countValue 17) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock35 : blockCorrect countValue 35 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock17 : blockCorrect countValue 17 := ratioBlock17_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock36 : blockCorrect countValue 36 := by
+def ratioBlock18_lifted : PLift (blockCorrect countValue 18) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock37 : blockCorrect countValue 37 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock18 : blockCorrect countValue 18 := ratioBlock18_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock38 : blockCorrect countValue 38 := by
+def ratioBlock19_lifted : PLift (blockCorrect countValue 19) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock39 : blockCorrect countValue 39 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock19 : blockCorrect countValue 19 := ratioBlock19_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock40 : blockCorrect countValue 40 := by
+def ratioBlock20_lifted : PLift (blockCorrect countValue 20) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock41 : blockCorrect countValue 41 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock20 : blockCorrect countValue 20 := ratioBlock20_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock42 : blockCorrect countValue 42 := by
+def ratioBlock21_lifted : PLift (blockCorrect countValue 21) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock43 : blockCorrect countValue 43 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock21 : blockCorrect countValue 21 := ratioBlock21_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock44 : blockCorrect countValue 44 := by
+def ratioBlock22_lifted : PLift (blockCorrect countValue 22) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock45 : blockCorrect countValue 45 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock22 : blockCorrect countValue 22 := ratioBlock22_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock46 : blockCorrect countValue 46 := by
+def ratioBlock23_lifted : PLift (blockCorrect countValue 23) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock47 : blockCorrect countValue 47 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock23 : blockCorrect countValue 23 := ratioBlock23_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock48 : blockCorrect countValue 48 := by
+def ratioBlock24_lifted : PLift (blockCorrect countValue 24) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock49 : blockCorrect countValue 49 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock24 : blockCorrect countValue 24 := ratioBlock24_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock50 : blockCorrect countValue 50 := by
+def ratioBlock25_lifted : PLift (blockCorrect countValue 25) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock51 : blockCorrect countValue 51 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock25 : blockCorrect countValue 25 := ratioBlock25_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock52 : blockCorrect countValue 52 := by
+def ratioBlock26_lifted : PLift (blockCorrect countValue 26) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock53 : blockCorrect countValue 53 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock26 : blockCorrect countValue 26 := ratioBlock26_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock54 : blockCorrect countValue 54 := by
+def ratioBlock27_lifted : PLift (blockCorrect countValue 27) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock55 : blockCorrect countValue 55 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock27 : blockCorrect countValue 27 := ratioBlock27_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock56 : blockCorrect countValue 56 := by
+def ratioBlock28_lifted : PLift (blockCorrect countValue 28) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock57 : blockCorrect countValue 57 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock28 : blockCorrect countValue 28 := ratioBlock28_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock58 : blockCorrect countValue 58 := by
+def ratioBlock29_lifted : PLift (blockCorrect countValue 29) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-def ratioBlock59 : blockCorrect countValue 59 := by
-  unfold blockCorrect indexCorrect
-  decide +kernel
+theorem ratioBlock29 : blockCorrect countValue 29 := ratioBlock29_lifted.down
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock60 : blockCorrect countValue 60 := by
+def ratioBlock30_lifted : PLift (blockCorrect countValue 30) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
 
+theorem ratioBlock30 : blockCorrect countValue 30 := ratioBlock30_lifted.down
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-def ratioBlock61 : blockCorrect countValue 61 := by
+def ratioBlock31_lifted : PLift (blockCorrect countValue 31) := by
+  refine ⟨?_⟩
   unfold blockCorrect indexCorrect
   decide +kernel
+
+theorem ratioBlock31 : blockCorrect countValue 31 := ratioBlock31_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock32_lifted : PLift (blockCorrect countValue 32) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock32 : blockCorrect countValue 32 := ratioBlock32_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock33_lifted : PLift (blockCorrect countValue 33) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock33 : blockCorrect countValue 33 := ratioBlock33_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock34_lifted : PLift (blockCorrect countValue 34) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock34 : blockCorrect countValue 34 := ratioBlock34_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock35_lifted : PLift (blockCorrect countValue 35) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock35 : blockCorrect countValue 35 := ratioBlock35_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock36_lifted : PLift (blockCorrect countValue 36) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock36 : blockCorrect countValue 36 := ratioBlock36_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock37_lifted : PLift (blockCorrect countValue 37) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock37 : blockCorrect countValue 37 := ratioBlock37_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock38_lifted : PLift (blockCorrect countValue 38) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock38 : blockCorrect countValue 38 := ratioBlock38_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock39_lifted : PLift (blockCorrect countValue 39) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock39 : blockCorrect countValue 39 := ratioBlock39_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock40_lifted : PLift (blockCorrect countValue 40) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock40 : blockCorrect countValue 40 := ratioBlock40_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock41_lifted : PLift (blockCorrect countValue 41) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock41 : blockCorrect countValue 41 := ratioBlock41_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock42_lifted : PLift (blockCorrect countValue 42) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock42 : blockCorrect countValue 42 := ratioBlock42_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock43_lifted : PLift (blockCorrect countValue 43) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock43 : blockCorrect countValue 43 := ratioBlock43_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock44_lifted : PLift (blockCorrect countValue 44) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock44 : blockCorrect countValue 44 := ratioBlock44_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock45_lifted : PLift (blockCorrect countValue 45) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock45 : blockCorrect countValue 45 := ratioBlock45_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock46_lifted : PLift (blockCorrect countValue 46) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock46 : blockCorrect countValue 46 := ratioBlock46_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock47_lifted : PLift (blockCorrect countValue 47) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock47 : blockCorrect countValue 47 := ratioBlock47_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock48_lifted : PLift (blockCorrect countValue 48) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock48 : blockCorrect countValue 48 := ratioBlock48_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock49_lifted : PLift (blockCorrect countValue 49) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock49 : blockCorrect countValue 49 := ratioBlock49_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock50_lifted : PLift (blockCorrect countValue 50) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock50 : blockCorrect countValue 50 := ratioBlock50_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock51_lifted : PLift (blockCorrect countValue 51) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock51 : blockCorrect countValue 51 := ratioBlock51_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock52_lifted : PLift (blockCorrect countValue 52) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock52 : blockCorrect countValue 52 := ratioBlock52_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock53_lifted : PLift (blockCorrect countValue 53) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock53 : blockCorrect countValue 53 := ratioBlock53_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock54_lifted : PLift (blockCorrect countValue 54) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock54 : blockCorrect countValue 54 := ratioBlock54_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock55_lifted : PLift (blockCorrect countValue 55) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock55 : blockCorrect countValue 55 := ratioBlock55_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock56_lifted : PLift (blockCorrect countValue 56) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock56 : blockCorrect countValue 56 := ratioBlock56_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock57_lifted : PLift (blockCorrect countValue 57) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock57 : blockCorrect countValue 57 := ratioBlock57_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock58_lifted : PLift (blockCorrect countValue 58) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock58 : blockCorrect countValue 58 := ratioBlock58_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock59_lifted : PLift (blockCorrect countValue 59) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock59 : blockCorrect countValue 59 := ratioBlock59_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock60_lifted : PLift (blockCorrect countValue 60) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock60 : blockCorrect countValue 60 := ratioBlock60_lifted.down
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 10000000 in
+def ratioBlock61_lifted : PLift (blockCorrect countValue 61) := by
+  refine ⟨?_⟩
+  unfold blockCorrect indexCorrect
+  decide +kernel
+
+theorem ratioBlock61 : blockCorrect countValue 61 := ratioBlock61_lifted.down
 
 theorem ratioBlocks : ∀ b : Fin 62, blockCorrect countValue b.val :=
   Fin.cases ratioBlock0 (Fin.cases ratioBlock1 (Fin.cases ratioBlock2 (Fin.cases ratioBlock3 (Fin.cases ratioBlock4 (Fin.cases ratioBlock5 (Fin.cases ratioBlock6 (Fin.cases ratioBlock7 (Fin.cases ratioBlock8 (Fin.cases ratioBlock9 (Fin.cases ratioBlock10 (Fin.cases ratioBlock11 (Fin.cases ratioBlock12 (Fin.cases ratioBlock13 (Fin.cases ratioBlock14 (Fin.cases ratioBlock15 (Fin.cases ratioBlock16 (Fin.cases ratioBlock17 (Fin.cases ratioBlock18 (Fin.cases ratioBlock19 (Fin.cases ratioBlock20 (Fin.cases ratioBlock21 (Fin.cases ratioBlock22 (Fin.cases ratioBlock23 (Fin.cases ratioBlock24 (Fin.cases ratioBlock25 (Fin.cases ratioBlock26 (Fin.cases ratioBlock27 (Fin.cases ratioBlock28 (Fin.cases ratioBlock29 (Fin.cases ratioBlock30 (Fin.cases ratioBlock31 (Fin.cases ratioBlock32 (Fin.cases ratioBlock33 (Fin.cases ratioBlock34 (Fin.cases ratioBlock35 (Fin.cases ratioBlock36 (Fin.cases ratioBlock37 (Fin.cases ratioBlock38 (Fin.cases ratioBlock39 (Fin.cases ratioBlock40 (Fin.cases ratioBlock41 (Fin.cases ratioBlock42 (Fin.cases ratioBlock43 (Fin.cases ratioBlock44 (Fin.cases ratioBlock45 (Fin.cases ratioBlock46 (Fin.cases ratioBlock47 (Fin.cases ratioBlock48 (Fin.cases ratioBlock49 (Fin.cases ratioBlock50 (Fin.cases ratioBlock51 (Fin.cases ratioBlock52 (Fin.cases ratioBlock53 (Fin.cases ratioBlock54 (Fin.cases ratioBlock55 (Fin.cases ratioBlock56 (Fin.cases ratioBlock57 (Fin.cases ratioBlock58 (Fin.cases ratioBlock59 (Fin.cases ratioBlock60 (Fin.cases ratioBlock61 (fun i => Fin.elim0 i))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
