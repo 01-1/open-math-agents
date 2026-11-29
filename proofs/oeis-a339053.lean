@@ -262,3 +262,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a339053.main := by
   intro K
   obtain ⟨n, hn1, hK⟩ := OMA.Aux_oeis_a339053.big K
   exact ⟨a n, ⟨n, hn1, rfl⟩, hK⟩
+
+-- The statement statements/oeis-a339053.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
