@@ -1,9 +1,10 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R2
 
-/- A short list of forbidden overlaps shows that any unresolved input
+/-! A short list of forbidden overlaps shows that any unresolved input
    has large overlaps at four prescribed shifts and three spacings. -/
 
 open Finset
+open Erdos142 (r)
 open scoped BigOperators
 
 namespace OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R2_H2_R2
