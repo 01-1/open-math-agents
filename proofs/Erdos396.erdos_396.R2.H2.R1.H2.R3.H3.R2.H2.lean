@@ -23,4 +23,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R1_H2_R3_H3_R2.H2 := by
   have h2 : p ^ r * p ≤ p ^ r * (2 * (n / p ^ r % p)) := Nat.mul_le_mul_left _ h
   rw [mul_left_comm] at h2
   rw [hm, pow_succ]
-  linarith
+  exact h2.trans (Nat.mul_le_mul_left 2 (Nat.le_add_left _ _))
