@@ -28,7 +28,7 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture25.conjecture
     obtain ⟨j, hj, rfl⟩ := mem_image.mp hy
     have hj' := (ne_of_mem_erase hj).symm
     have he : G.edist x (z, j) = 2 := by simp [G, edist_top, hz, hj', one_add_one_eq_two]
-    exact mem_filter.mpr ⟨mem_univ _, by norm_num [SimpleGraph.dist, he]; decide⟩
+    exact mem_filter.mpr ⟨mem_univ _, by norm_num [SimpleGraph.dist, he] <;> decide⟩
   have hB : largestInducedBipartiteSubgraphSize G ≤ 4 := by
     apply csSup_le'
     rintro _ ⟨s, ⟨c⟩, rfl⟩
