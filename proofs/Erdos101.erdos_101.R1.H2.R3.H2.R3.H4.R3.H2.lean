@@ -25,3 +25,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R3_H2_R3_H4_R3.H2 := by
     rw [direction_affineSpan, direction_affineSpan, vectorSpan_pair, vectorSpan_pair,
       finrank_span_singleton (vsub_ne_zero.mpr hpq), finrank_span_singleton (vsub_ne_zero.mpr hab)]
   exact hne ((key L₁ (hA L₁ h1) hp.1.2 hq.1.2).symm.trans (key L₂ (hA L₂ h2) hp.2.2 hq.2.2))
+
