@@ -14,15 +14,22 @@ the first vertices of the two-legs, three-legs and four-legs follow in that orde
 later level lists the legs that reach it in the same order. The first two steps are that these
 spiders are graceful; the third is the remaining inductive step.
 
-Literature. Spiders with at most five legs of length greater than one (Panpa and Poomsa-ard
-2016; Panpa, Imnang and Wasuanankul 2025), spiders whose leg lengths differ by at most one
-(Bahls, Lake and Wertheim 2010), spiders with all legs of equal length but one, and families with
-rapidly growing legs (Saengsura and Poomsa-ard 2025), and spiders with all but three legs of
-length at most two (Shan and Zhong 2026) do not contain these spiders when b, c and d are
-positive, c + d is at least four and b + c + d is at least six. To our knowledge that case is not
-covered in the literature. Not read: Huamani, Bravo and Poma (2025), Huamani and Tajudeen (2025),
-the full text of Panpa, Imnang and Wasuanankul (2025), Jampachon et al., the spider section of
-Superdock's thesis, and the editions of Gallian's survey after 2022.
+Literature. Some members of these two families follow from published results. Spiders with at
+most five legs of length greater than one (Panpa and Poomsa-ard 2016; Panpa, Imnang and
+Wasuanankul 2025) and spiders with all but three legs of length at most two (Shan and Zhong 2026)
+cover b + c + d at most 5 and c + d at most 3. When b = 1 and c is even, c + d is odd, and the
+labeling in the proof of Bahls, Lake and Wertheim (2010, Theorem 1) gives S(3^c, 4^d) a graceful
+labeling with the centre at 0; Lemmas 5 and 6 of Panpa and Poomsa-ard 2016 (as quoted by
+Saengsura and Poomsa-ard 2025) then add the leaves and the leg of length two, for every a. The
+same follows by giving the leaves the top labels, complementing, and hanging one vertex from the
+leaf with the top label. Dumitru and Nacu (arXiv 2607.12597, Corollary 3.6) label spiders with
+legs of length at least two and sufficiently many legs of length one, with no explicit bound, so
+for fixed b, c, d all large a may be covered. To our knowledge the remaining cases, b at least
+three or b = 1 with c odd, together with c + d at least four, b + c + d at least six and a below
+that unspecified bound, are not covered in the literature. Not read in full: Panpa and
+Poomsa-ard 2016, Panpa, Imnang and Wasuanankul 2025, Dumitru and Nacu, Huamani, Bravo and Poma
+(2025), Huamani and Tajudeen (2025), Jampachon et al., the spider section of Superdock's thesis,
+and the editions of Gallian's survey after 2022.
 -/
 
 namespace OMA.R_GracefulLabeling_graceful_tree_conjecture_R3_H2_R1_H2_R1_H2_R1_H2_R1
