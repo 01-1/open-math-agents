@@ -4,9 +4,6 @@ namespace OMA.S_oeis_a266788
 
 open PowerSeries
 
-
-
-
 lemma state_succ (t : ℕ) (i : ℤ) :
     state (t + 1) i = rule (state t (i - 1)) (state t i) (state t (i + 1)) := rfl
 
@@ -249,8 +246,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) =
         exact_mod_cast hr
       rw [this]; ring
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
-
-/-- Controls: the entry's data a(0..19). -/
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
