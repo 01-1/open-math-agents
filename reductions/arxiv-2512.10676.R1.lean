@@ -5,7 +5,8 @@ import Mathlib
 Neutrality of middle edges for a range of near-spanning linear forests.
 Write s = 2k+t and h = n-2s. The proved region contains all instances with
 h ≤ 4k and s+4h+16k² < 2s², as well as the eleven-vertex forest 2P₄ ∪ P₂.
-When t > k this covers the interval up to the published large-host theorem.
+The clique construction also proves neutrality whenever h+5 ≤ 2t.
+When t > k these bounds cover the interval up to the published large-host theorem.
 -/
 
 open OMA.S_arxiv_2512_10676
@@ -14,11 +15,13 @@ namespace OMA.R_arxiv_2512_10676_R1
 def H1 : Prop :=
   ∀ n k t : ℕ, 1 ≤ k → 1 ≤ t → t ≤ k → 4*k+2*t ≤ n →
     (n ≠ 11 ∨ k ≠ 2 ∨ t ≠ 1) →
+    2*t < n-(4*k+2*t)+5 →
     (8*k+2*t < n ∨ 2*(2*k+t)^2 ≤ (2*k+t)+4*(n-(4*k+2*t))+16*k^2) →
     ∀ S : Finset (Fin k), antiRamsey n k t S = antiRamsey n k t ∅
 
 def H2 : Prop :=
   ∀ n k t : ℕ, 1 ≤ k → k < t → 4*k+2*t ≤ n → 8*k+2*t < n+4 →
+    2*t < n-(4*k+2*t)+5 →
     (8*k+2*t < n ∨ 2*(2*k+t)^2 ≤ (2*k+t)+4*(n-(4*k+2*t))+16*k^2) →
     ∀ S : Finset (Fin k), antiRamsey n k t S = antiRamsey n k t ∅
 
@@ -577,9 +580,10 @@ theorem canonical_graph_bound :
 
 set_option maxHeartbeats 1800000 in
 set_option maxRecDepth 100000 in
-theorem canonical_split_lower :
+theorem canonical_matching_lower_bounds :
     ∀ {n k t : ℕ}, 1 ≤ k → 1 ≤ t → 4*k+2*t ≤ n →
-    (2*k+t-2)*(2*n-(2*k+t)+1)+2 ≤ 2*antiRamsey n k t Finset.univ := by
+    ((2*k+t-2)*(2*n-(2*k+t)+1)+2 ≤ 2*antiRamsey n k t Finset.univ) ∧
+    ((2*(2*k+t)-3).choose 2 + 1 ≤ antiRamsey n k t Finset.univ) := by
   let PairIndex (k t : ℕ) := (Fin k × Fin 2) ⊕ Fin t
 
   let blockFour : Fin 2 × Fin 2 ≃ Fin 4 := @finProdFinEquiv 2 2
@@ -771,7 +775,103 @@ theorem canonical_split_lower :
       congrArg (fun x : ℕ => x*n) hp3,congrArg (fun x : ℕ => x*a) hp3,
       congrArg (fun x : ℕ => x*a) hp4]
 
-  exact @sharp_split_lower
+  have clique_endpoint_lower {n k t : ℕ} (hk : 1 ≤ k) (ht : 1 ≤ t)
+      (hn : 4*k+2*t ≤ n) :
+      (2*(2*k+t)-3).choose 2 + 1 ≤ antiRamsey n k t Finset.univ := by
+    classical
+    let a := 2*(2*k+t)-3
+    have ha : a+3=2*(2*k+t) := by dsimp [a]; omega
+    let z : Fin n := ⟨a,by omega⟩
+    let U := Finset.Iio z
+    let Q := U.offDiag.image Sym2.mk.uncurry
+    have card : Q.card = a.choose 2 := by simp [Q,U,z,Sym2.card_image_offDiag]
+    have leq : Q.card ≤ n.choose 2 := by rw [card]; exact Nat.choose_le_choose 2 (by omega)
+    let tag (q : Q) : Fin (n.choose 2+1) := (Q.equivFin q).succ.castLE (by omega)
+    let c (e : Sym2 (Fin n)) : Fin (n.choose 2+1) := if h : e ∈ Q then tag ⟨e,h⟩ else 0
+    have ends {u v : Fin n} (e : s(u,v) ∈ Q) : u.val<a ∧ v.val<a := by
+      obtain ⟨⟨x,y⟩,hp,eq⟩ := Finset.mem_image.mp e
+      have h := Finset.mem_offDiag.mp hp
+      have hx : x < z := Finset.mem_Iio.mp h.1
+      have hy : y < z := Finset.mem_Iio.mp h.2.1
+      have heq : s(x,y) = s(u,v) := eq
+      rcases Sym2.eq_iff.mp heq with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+      · exact ⟨hx,hy⟩
+      · exact ⟨hy,hx⟩
+    have noMatch : ¬ HasRainbowMatching n k t c := by
+      rintro ⟨f,hf⟩
+      let I := PairIndex k t
+      let good := Finset.univ.filter (fun i : I => s(f (i,0),f (i,1)) ∈ Q)
+      have gi (i : good) : (f (i.val,0)).val<a ∧ (f (i.val,1)).val<a :=
+        ends (Finset.mem_filter.mp i.property).2
+      let enc (p : good × Fin 2) : Fin a :=
+        ⟨(f (p.1.val,p.2)).val, by
+          obtain ⟨i,j⟩ := p
+          fin_cases j
+          · exact (gi i).1
+          · exact (gi i).2⟩
+      have inj : Function.Injective enc := by
+        rintro ⟨i,b⟩ ⟨j,d⟩ eq
+        have he : f (i.val,b) = f (j.val,d) := Fin.ext (congrArg (fun z : Fin a => z.val) eq)
+        have hpair := f.injective he
+        have hb : b=d := congrArg (fun z : I × Fin 2 => z.2) hpair
+        exact Prod.ext (Subtype.ext (congrArg Prod.fst hpair)) hb
+      have inside : good.card * 2 ≤ a := by simpa using Fintype.card_le_of_injective enc inj
+      have zero {i : I} (hi : i ∉ good) : c s(f (i,0),f (i,1)) = 0 := by
+        have ne : s(f (i,0),f (i,1)) ∉ Q := fun h => hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩)
+        simp [c,ne]
+      have outside : (Finset.univ \ good).card ≤ 1 := by
+        apply Finset.card_le_one.mpr
+        intro i hi j hj
+        exact hf ((zero (Finset.mem_sdiff.mp hi).2).trans (zero (Finset.mem_sdiff.mp hj).2).symm)
+      have total := Finset.card_sdiff_add_card_eq_card (Finset.subset_univ good)
+      have isize : (Finset.univ : Finset I).card = 2*k+t := by simp [I,PairIndex,Nat.mul_comm]
+      omega
+    let Used := {b : Fin (n.choose 2+1) // ∃ x y : Fin n, x ≠ y ∧ c s(x,y) = b}
+    have hzero : ∃ x y : Fin n, x ≠ y ∧ c s(x,y) = 0 := by
+      let w : Fin n := ⟨a+1,by omega⟩
+      have diff : z ≠ w := fun e => (by omega : a ≠ a+1) (congrArg Fin.val e)
+      have out : s(z,w) ∉ Q := fun h => (Nat.lt_irrefl a) (ends h).1
+      exact ⟨z,w,diff,by simp [c,out]⟩
+    have witness (q : Q) : ∃ x y : Fin n, x ≠ y ∧ c s(x,y) = tag q := by
+      obtain ⟨⟨x,y⟩,hp,he⟩ := Finset.mem_image.mp q.property
+      change s(x,y) = q.val at he
+      exact ⟨x,y,(Finset.mem_offDiag.mp hp).2.2,by rw [he]; simp [c,q.property]⟩
+    let enc : Option (↥Q) → Used
+      | none => ⟨0,hzero⟩
+      | some q => ⟨tag q,witness q⟩
+    have inj : Function.Injective enc := by
+      rintro (_|q) (_|r) he <;> try rfl
+      · have h := congrArg (fun v : Used => v.val.val) he
+        change 0 = (Q.equivFin r).val+1 at h
+        omega
+      · have h := congrArg (fun v : Used => v.val.val) he
+        change (Q.equivFin q).val+1 = 0 at h
+        omega
+      · apply congrArg some
+        apply Q.equivFin.injective
+        apply Fin.ext
+        exact Nat.add_right_cancel (congrArg (fun v : Used => v.val.val) he)
+    have used : Q.card+1 ≤ usedColors c := by simpa [Used,usedColors] using Fintype.card_le_of_injective enc inj
+    rw [card] at used
+    apply used.trans
+    unfold antiRamsey
+    apply le_csSup
+    · refine ⟨n.choose 2+1,?_⟩
+      rintro _ ⟨d,rfl,_⟩
+      simpa [usedColors] using (Finite.card_subtype_le (fun b : Fin (n.choose 2+1) =>
+        ∃ x y : Fin n, x ≠ y ∧ d s(x,y)=b))
+    · exact ⟨c,rfl,fun hr => noMatch ((rainbow_univ_iff_matching c).mp hr)⟩
+
+  intro n k t hk ht hn
+  exact ⟨sharp_split_lower hk ht hn,clique_endpoint_lower hk ht hn⟩
+
+theorem canonical_split_lower {n k t : ℕ} (hk : 1 ≤ k) (ht : 1 ≤ t)
+    (hn : 4*k+2*t ≤ n) : (2*k+t-2)*(2*n-(2*k+t)+1)+2 ≤ 2*antiRamsey n k t Finset.univ :=
+  (canonical_matching_lower_bounds hk ht hn).1
+
+theorem canonical_clique_lower {n k t : ℕ} (hk : 1 ≤ k) (ht : 1 ≤ t)
+    (hn : 4*k+2*t ≤ n) : (2*(2*k+t)-3).choose 2 + 1 ≤ antiRamsey n k t Finset.univ :=
+  (canonical_matching_lower_bounds hk ht hn).2
 
 theorem quadratic_comparison {n s k m q h : ℕ} (hk : 1 ≤ k) (hs : 2 ≤ s)
     (hosts : n = 2*s+h) (nearby : h ≤ 4*k)
@@ -1538,6 +1638,55 @@ theorem eleven_case :
   exact eleven_neutrality_of_extension (fun c many matching =>
     eleven_rainbow_of_matching_and_29 c ((rainbow_univ_iff_matching c).mpr matching) many)
 
+theorem clique_comparison {k t n h s m q : ℕ}
+    (hk : 1 ≤ k) (st : s=2*k+t) (host : n=2*s+h) (near : h+5 ≤ 2*t)
+    (sm : s ≤ m) (fits : 2*m ≤ n) (bound : q ≤ m*(n-2*m+4*k-2)) :
+    q < (2*s-3).choose 2+1 := by
+  let j := m-s
+  have add : s+j=m := by dsimp [j]; omega
+  have fac : n-2*m+4*k-2+2+2*j=h+4*k := by omega
+  have eqm : (m:ℤ) = s+j := by exact_mod_cast add.symm
+  have eqf : ((n-2*m+4*k-2:ℕ):ℤ)+2+2*j=h+4*k := by exact_mod_cast fac
+  have ub : (q:ℤ) ≤ (m:ℤ)*((n-2*m+4*k-2:ℕ):ℤ) := by exact_mod_cast bound
+  have sub : ((n-2*m+4*k-2:ℕ):ℤ) = (h:ℤ)+4*k-2-2*j := by linarith only [eqf]
+  rw [eqm,sub] at ub
+  have neq : (h:ℤ)+5 ≤ 2*t := by exact_mod_cast near
+  have sz : (s:ℤ)=2*k+t := by exact_mod_cast st
+  have nj : (0:ℤ) ≤ j := by positivity
+  have ns : (0:ℤ) ≤ s := by positivity
+  have slack : (0:ℤ) ≤ 2*s-(h+4*(k:ℤ)-2) := by linarith only [sz,neq]
+  have margin : (0:ℤ) ≤ 2*s-7-(h+4*(k:ℤ)-2) := by linarith only [sz,neq]
+  have cut : (2*s-3).choose 2*2=(2*s-3)*(2*s-3-1) := by
+    rw [Nat.choose_two_right,Nat.div_mul_cancel (Nat.even_mul_pred_self _).two_dvd]
+  have cut' : ((2*s-3).choose 2:ℤ)*2=((2*s-3:ℕ):ℤ)*((2*s-3-1:ℕ):ℤ) := by exact_mod_cast cut
+  have a : 2*s-3+3=2*s := by omega
+  have b : 2*s-3-1+4=2*s := by omega
+  have za : ((2*s-3:ℕ):ℤ)+3=2*s := by exact_mod_cast a
+  have zb : ((2*s-3-1:ℕ):ℤ)+4=2*s := by exact_mod_cast b
+  have za' : ((2*s-3:ℕ):ℤ)=2*s-3 := by linarith only [za]
+  have zb' : ((2*s-3-1:ℕ):ℤ)=2*s-4 := by linarith only [zb]
+  rw [za',zb'] at cut'
+  zify
+  nlinarith only [cut',ub,mul_nonneg nj slack,sq_nonneg (j:ℤ),mul_nonneg ns margin]
+
+theorem clique_neutrality {n k t : ℕ} (hk : 1 ≤ k) (ht : 1 ≤ t)
+    (fits : 4*k+2*t ≤ n) (near : n-(4*k+2*t)+5 ≤ 2*t) :
+    ∀ S : Finset (Fin k), antiRamsey n k t S = antiRamsey n k t ∅ := by
+  apply (neutrality_iff_endpoints n k t).mpr
+  apply le_antisymm (antiRamsey_antitone n k t (Finset.empty_subset Finset.univ))
+  change sSup _ ≤ antiRamsey n k t Finset.univ
+  apply csSup_le'
+  rintro _ ⟨c,rfl,free⟩
+  by_contra! h
+  obtain ⟨m,hm,bnd,count⟩ := canonical_graph_bound hk c (rainbow_above_sup c Finset.univ h) free
+  have less := clique_comparison (s:=2*k+t) (h:=n-(4*k+2*t)) hk rfl (by omega) near hm bnd count
+  have lower := canonical_clique_lower hk ht fits
+  omega
+
+theorem three_isolates_one_extra {k : ℕ} (hk : 1 ≤ k) :
+    ∀ S : Finset (Fin k), antiRamsey (4*k+7) k 3 S = antiRamsey (4*k+7) k 3 ∅ :=
+  clique_neutrality hk (by decide) (by omega) (by omega)
+
 theorem one_fewer_case {k : ℕ} (hk : 10 ≤ k) :
     ∀ S : Finset (Fin k),
       antiRamsey (7*k-2) k (k-1) S = antiRamsey (7*k-2) k (k-1) ∅ := by
@@ -1551,15 +1700,17 @@ theorem main : H1 → H2 → type_of% @OMA.S_arxiv_2512_10676.main := by
   by_cases eleven : n=11 ∧ k=2 ∧ t=1
   · obtain ⟨rfl,rfl,rfl⟩ := eleven
     exact eleven_case S
+  by_cases clique : n-(4*k+2*t)+5 ≤ 2*t
+  · exact clique_neutrality hk ht hn clique S
   by_cases region : n ≤ 8*k+2*t ∧ (2*k+t)+4*(n-(4*k+2*t))+16*k^2 < 2*(2*k+t)^2
   · exact quadratic_neutrality hk ht hn region.1 region.2 S
   have outside : 8*k+2*t < n ∨ 2*(2*k+t)^2 ≤ (2*k+t)+4*(n-(4*k+2*t))+16*k^2 := by omega
   by_cases few : t ≤ k
-  · exact hsmall n k t hk ht few hn (by omega) outside S
+  · exact hsmall n k t hk ht few hn (by omega) (by omega) outside S
   · have large : 8*k+2*t < n+4 := by
       by_contra! lo
       have surplus : n-(4*k+2*t)+4 ≤ 4*k := by omega
       exact region ⟨by omega,more_isolates_region (by omega) surplus⟩
-    exact hlarge n k t hk (by omega) hn large outside S
+    exact hlarge n k t hk (by omega) hn large (by omega) outside S
 
 end OMA.R_arxiv_2512_10676_R1
