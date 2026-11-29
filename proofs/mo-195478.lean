@@ -5,7 +5,8 @@ namespace OMA.P195478
 open Matrix
 
 lemma radd {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) : (A + B).rank ≤ A.rank + B.rank := by
-  simp only [Matrix.rank, Matrix.mulVecLin_add]
+  unfold Matrix.rank
+  rw [Matrix.mulVecLin_add A B]
   exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
