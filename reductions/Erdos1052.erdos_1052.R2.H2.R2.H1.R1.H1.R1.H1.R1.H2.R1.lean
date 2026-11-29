@@ -6,7 +6,10 @@ import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_R1
 For F = 2^(2^s)+1, splitting the balance at 3 limits even depths s.
 If 3 does not divide the core, a second prime divisor of F+1 is 3 modulo 8.
 Either this prime is paid by the core, or its own shift forces a core prime
-congruent to 2 modulo 3. Moreover each prime ℓ dividing 2^s-1 with ℓ≡5 mod 6
+congruent to 2 modulo 3. If no odd core prime is 2 modulo 3, every
+prime divisor of 2^s−1 has an order witness in the fixed core. Elementary
+prime-power geometric sums give an explicit divisor bound and imply s ≤ c.
+Thus only cores with a prime 5 modulo 6 remain in the three-free branch. Moreover each prime ℓ dividing 2^s-1 with ℓ≡5 mod 6
 is an order of −2 at a prime of the fixed core. For a three-free odd
 prime-square core the whole Mersenne number 2^s−1 must itself be prime.
 Every prime divisor of that number has an order witness at the unique prime
@@ -41,7 +44,7 @@ def H1 : Prop :=
 /-- For cores coprime to three, only odd depths and the core-prime order list remain. -/
 def H2 : Prop :=
   ∀ c : ℕ, Odd c → (∀ q ∈ c.primeFactors, 2 ≤ c.factorization q) →
-    ¬3 ∣ c → (∃ q ∈ c.primeFactors, q % 6 = 5 ∨ q % 24 = 19) →
+    ¬3 ∣ c → (∃ q ∈ c.primeFactors, q % 6 = 5) →
     ∃ K T : ℕ, ∀ a : ℕ, ∀ S : Finset ℕ,
       let b := 2 ^ a * c
       let u := ∏ q ∈ b.primeFactors, (1 + q ^ b.factorization q)
@@ -575,6 +578,102 @@ theorem prime_square_predecessor {s k u d : ℕ} (freeCore : ¬3 ∣ d^2) {S : F
   subst q
   exact eq.symm.trans ep
 
+/-- Each prime power dividing the exponent forces a larger prime in the
+Mersenne number. This only uses the geometric sum for a prime-power index. -/
+theorem prime_power_witness {t : ℕ} (ht : t.Prime) (e : ℕ) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ 2^(t^(e+1))-1 ∧ t^(e+1) ∣ p-1 := by
+  let b : ℕ := 2^(t^e)
+  let g := ∑ i ∈ Finset.range t, b^i
+  have bbig : 1<b := one_lt_pow' (by decide) (pow_ne_zero _ ht.ne_zero)
+  have gb : b≤g := by
+    simpa [g] using Finset.single_le_sum (f:=fun i : ℕ => b^i) (fun i _ => Nat.zero_le _)
+      (Finset.mem_range.mpr ht.one_lt)
+  obtain ⟨p,hp,pg⟩ := Nat.exists_prime_and_dvd (show g≠1 by omega)
+  let : Fact p.Prime := ⟨hp⟩
+  have prod : g*(b-1) = 2^(t^(e+1))-1 := by
+    rw [pow_succ t e, pow_mul]
+    exact geom_sum_mul_of_one_le bbig.le _
+  have dp : p ∣ 2^(t^(e+1))-1 := prod ▸ dvd_mul_of_dvd_left pg _
+  have cast := (ZMod.natCast_eq_zero_iff _ p).mpr dp
+  rw [Nat.cast_sub (Nat.one_le_pow _ _ (by decide) : 1≤2^(t^(e+1))),Nat.cast_pow,Nat.cast_ofNat,Nat.cast_one] at cast
+  have bigPow := sub_eq_zero.mp cast
+  have distinct : p≠t := by
+    rintro rfl
+    rw [ZMod.pow_card_pow] at bigPow
+    exact one_ne_zero (α := ZMod p) (by linear_combination bigPow)
+  have prior : (2 : ZMod p)^(t^e) ≠ 1 := by
+    intro one
+    have z := (ZMod.natCast_eq_zero_iff _ p).mpr pg
+    change ((∑ i ∈ Finset.range t, b^i : ℕ) : ZMod p)=0 at z
+    push_cast [b] at z
+    simp [one] at z
+    exact distinct ((Nat.prime_dvd_prime_iff_eq hp ht).mp ((ZMod.natCast_eq_zero_iff t p).mp z))
+  obtain ⟨v,hv,ho⟩ := (Nat.dvd_prime_pow ht).mp (orderOf_dvd_of_pow_eq_one bigPow)
+  have ve : v=e+1 := by
+    by_contra ne
+    exact prior (orderOf_dvd_iff_pow_eq_one.mp (ho ▸ pow_dvd_pow t (show v≤e by omega)))
+  have two : (2 : ZMod p) ≠ 0 := by
+    intro zero
+    rw [zero,zero_pow (pow_ne_zero _ ht.ne_zero)] at bigPow
+    exact zero_ne_one bigPow
+  have divides := ZMod.orderOf_dvd_card_sub_one two
+  rw [ho,ve] at divides
+  exact ⟨p,hp,dp,divides⟩
+
+/-- When the odd core has no prime 5 modulo 6, all exponent primes have
+order witnesses in the core. The depth divides the product of their prime
+orders minus one. This gives the uniform bound s ≤ c. -/
+theorem depth_core_order_bound {s k c u : ℕ} {S : Finset ℕ}
+    (ha : 5≤2^s) (hc : 0<c) (hu : 0<u) (primes : ∀ x ∈ S, x.Prime)
+    (ht : 2^(2^s)+1 ∈ S) (three : ¬3 ∣ c)
+    (noFive : ¬∃ q ∈ c.primeFactors, q%6=5)
+    (bal : u * (∏ x ∈ S, (1+x)) = (2*(2^k*c))*(∏ x ∈ S, x)) :
+    (s ∣ ∏ p ∈ c.primeFactors,
+      (if (orderOf (-2 : ZMod p)).Prime then orderOf (-2 : ZMod p)-1 else 1)) ∧ s ≤ c := by
+  obtain ⟨_,_,prev,onlySeed⟩ := core_free ha hc hu primes ht three bal
+  obtain ⟨n,hn,shift,_,free⟩ := third_of_seed ha (primes _ ht) prev
+  have witness {ℓ : ℕ} (hl : ℓ.Prime) (dl : ℓ ∣ 2^s-1) :
+      ∃ p ∈ c.primeFactors, orderOf (-2 : ZMod p)=ℓ := by
+    have odd := odd_previous ha (primes _ ht)
+    obtain ⟨p,hp,dp,pm,order⟩ := order_witness ha (primes _ ht) hn shift free odd hl dl
+    have ps : p ∣ 1+(2^(2^s)+1) := dp.trans ⟨6,by omega⟩
+    have p2 : p≠2 := by omega
+    have p3 : p≠3 := fun eq => free (eq ▸ dp)
+    have out : p ∉ S := by
+      intro inside
+      obtain ⟨q,hq,paid,q2,res,_⟩ := next_core_prime ha primes onlySeed bal hp p3 pm ps inside
+      obtain ⟨j,hj⟩ := hq.odd_of_ne_two q2
+      exact noFive ⟨q,Nat.mem_primeFactors.mpr ⟨hq,paid,hc.ne'⟩,by omega⟩
+    exact ⟨p,Nat.mem_primeFactors.mpr ⟨hp,paid_outside_support primes ht bal hp p2 out ps,hc.ne'⟩,order⟩
+  let w (p : ℕ) := if (orderOf (-2 : ZMod p)).Prime then orderOf (-2 : ZMod p)-1 else 1
+  have div : s ∣ ∏ p ∈ c.primeFactors, w p := by
+    apply (Nat.dvd_iff_prime_pow_dvd_dvd _ _).mpr
+    intro t e hprime de
+    cases e with
+    | zero => simp
+    | succ i =>
+      obtain ⟨ℓ,hl,dl,step⟩ := prime_power_witness hprime i
+      obtain ⟨p,hp,order⟩ := witness hl (dl.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 de))
+      have exactWeight : w p = ℓ-1 := by simp [w,order,hl]
+      exact step.trans (exactWeight ▸ Finset.dvd_prod_of_mem w hp)
+  have pos (p : ℕ) : 0<w p := by
+    dsimp [w]
+    split_ifs with h
+    · have := h.two_le
+      omega
+    · decide
+  have bound : (∏ p ∈ c.primeFactors, w p) ≤ ∏ p ∈ c.primeFactors, p := by
+    apply Finset.prod_le_prod'
+    intro p hp
+    have prime := Nat.prime_of_mem_primeFactors hp
+    let : NeZero p := ⟨prime.ne_zero⟩
+    have le : orderOf (-2 : ZMod p) ≤ p := by simpa using (orderOf_le_card_univ (x := (-2 : ZMod p)))
+    have := prime.two_le
+    dsimp [w]
+    split_ifs <;> omega
+  exact ⟨div,((Nat.le_of_dvd (Finset.prod_pos (fun p _ => pos p)) div).trans bound).trans
+    (Nat.le_of_dvd hc (Nat.prod_primeFactors_dvd c))⟩
+
 -- uses note #271924
 private theorem even_depth {s : ℕ} (hs : Even s) (hs0 : s ≠ 0) :
     (2^s-1).factorization 3 = 1 + s.factorization 3 := by
@@ -621,7 +720,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_
     have pay := even_depth he (by omega : padicValNat 2 a ≠ 0)
     change 2 + (padicValNat 2 a).factorization 3 ≤ c.factorization 3
     omega
-  · by_cases admissible : ∃ q ∈ c.primeFactors, q%6=5 ∨ q%24=19
+  · by_cases admissible : ∃ q ∈ c.primeFactors, q%6=5
     · obtain ⟨K,T,h⟩ := freeCase c hc powerful three admissible
       refine ⟨K,max T 2,?_⟩
       intro a S b u F ha card Klt depth sub primes bal prime big powers
@@ -648,13 +747,11 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_
         rw [eq] at bal'
         exact prime_square_predecessor (eq ▸ three) exp nz (fun s hs => (primes s hs).1)
           ht hr r2 out bal'
-    · refine ⟨0,2,?_⟩
+    · refine ⟨0,max 2 c,?_⟩
       intro a S b u F ha card Klt depth sub primes bal prime big powers
       obtain ⟨ht,exp,nz⟩ := prime_level (by omega) hc (fun s hs => (primes s hs).1) bal prime big (by omega)
-      obtain ⟨q,hq,paid,q2,res⟩ := core_obstruction exp hc.pos nz
-        (fun s hs => (primes s hs).1) ht three bal
-      have odd := hq.odd_of_ne_two q2
-      obtain ⟨j,hj⟩ := odd
-      exact (admissible ⟨q,Nat.mem_primeFactors.mpr ⟨hq,paid,hc.pos.ne'⟩,by omega⟩).elim
+      have le := depth_core_order_bound exp hc.pos nz (fun s hs => (primes s hs).1) ht three admissible bal
+      have bound := le.2
+      omega
 
 end OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_R1_H2_R1
