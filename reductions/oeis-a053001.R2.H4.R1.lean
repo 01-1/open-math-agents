@@ -5436,6 +5436,711 @@ theorem one_modulus_suffices (hyp : ∀ n : ℕ, 2^22400 ≤ n →
     have neq : i≠k := fun e => ne (congrArg (fun j => q*j) e)
     exact good _ (by unfold Nat.dist; omega) (by change Nat.dist i k < M; unfold Nat.dist; omega)
 
+namespace DivisorSpectrum
+open ZMod Complex
+open scoped ComplexConjugate
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem band_energy {N n T K : ℕ} [NeZero N] (np : 0<n) (kp : 0<K) (tp : 0<T)
+    (leN : T≤N) (S : Finset (ZMod N)) (sc : (S.card:ℝ) ≤ 40*(n:ℝ)*K)
+    (f : ZMod N → ℂ) (bnd : ∀ x, ‖f x‖≤1) (off : ∀ x∉S, f x=0)
+    (ordinary : ∀ k : ZMod N, N/(2^36*n*K^5) ≤ min k.val (N-k.val) →
+      (T:ℝ)*4*((min k.val (N-k.val):ℕ):ℝ)/(N:ℝ) < 2^15*(K:ℝ)^2 →
+      ‖dft f k‖^2 ≤ (n:ℝ)*T/(2^22*(K:ℝ)^3)) :
+    2^20*(K:ℝ)^3*(∑ x : ZMod N, ‖∑ j ∈ range T, f (x+j)‖^2) ≤ (n:ℝ)*T^2 := by
+  classical
+  have conj_char (j : ZMod N) : conj (stdAddChar j) = stdAddChar (-j) := by
+    rw [AddChar.map_neg_eq_inv, stdAddChar_apply, ← Circle.coe_inv, Circle.coe_inv_eq_conj]
+
+  have dual (f g : ZMod N → ℂ) :
+      (∑ k, dft f k*g k) = ∑ j, f j*dft g j := by
+    simp only [dft_apply, smul_eq_mul, sum_mul, mul_sum]
+    rw [sum_comm]
+    apply sum_congr rfl
+    intro j _
+    apply sum_congr rfl
+    intro k _
+    rw [mul_comm k j]
+    ring
+
+  have dft_conj (f : ZMod N → ℂ) (j : ZMod N) :
+      dft (fun k => conj (f k)) j = conj (dft f (-j)) := by
+    simp only [dft_apply, smul_eq_mul, map_sum, map_mul,conj_char,mul_neg,neg_neg]
+
+  have parseval (f : ZMod N → ℂ) : (∑ k, ‖dft f k‖^2) = (N:ℝ)*∑ x, ‖f x‖^2 := by
+    have h (j : ZMod N) : dft (fun k => conj (dft f k)) j = (N:ℂ)*conj (f j) := by
+      rw [dft_conj, dft_dft]; simp
+    have z := dual f (fun k => conj (dft f k))
+    simp only [h] at z
+    have z' : (∑ k, dft f k*conj (dft f k)) = (N:ℂ)*∑ j, f j*conj (f j) := by
+      rw [z, mul_sum]
+      apply sum_congr rfl
+      intro j _
+      ring
+    simp only [Complex.mul_conj, ←Complex.sq_norm] at z'
+    exact_mod_cast z'
+
+  let kernel (T : ℕ) (k : ZMod N) : ℂ :=
+    ∑ j ∈ range T, stdAddChar ((j:ZMod N)*k)
+
+  let sliding (f : ZMod N → ℂ) (T : ℕ) (x : ZMod N) : ℂ :=
+    ∑ j ∈ range T, f (x+j)
+
+  have translated (f : ZMod N → ℂ) (a k : ZMod N) :
+      dft (fun x => f (x+a)) k = stdAddChar (a*k)*dft f k := by
+    simp only [dft_apply,smul_eq_mul,mul_sum]
+    apply Fintype.sum_equiv (Equiv.addRight a)
+    intro x
+    simp only [Equiv.coe_addRight, ← mul_assoc, ← AddChar.map_add_eq_mul]
+    congr 2
+    ring
+
+  have sliding_transform (f : ZMod N → ℂ) (T : ℕ) (k : ZMod N) :
+      dft (sliding f T) k = kernel T k * dft f k := by
+    calc
+      _ = ∑ j ∈ range T, dft (fun x : ZMod N => f (x+j)) k := by
+        simp only [dft_apply,smul_eq_mul,sliding,mul_sum]
+        rw [sum_comm]
+      _ = _ := by simp only [translated,kernel,sum_mul]
+
+  have sliding_energy (f : ZMod N → ℂ) (T : ℕ) :
+      (N:ℝ)*(∑ x, ‖sliding f T x‖^2) = ∑ k, ‖kernel T k‖^2*‖dft f k‖^2 := by
+    rw [←parseval]
+    simp only [sliding_transform,norm_mul,mul_pow]
+
+  have char_norm (k : ZMod N) : ‖stdAddChar k‖ = 1 := Circle.norm_coe _
+
+  have kernel_norm_le (T : ℕ) (k : ZMod N) : ‖kernel T k‖ ≤ T := by
+    apply (norm_sum_le _ _).trans
+    simp
+
+  have kernel_chord (T : ℕ) (k : ZMod N) :
+      ‖kernel T k‖*‖stdAddChar k-1‖ ≤ 2 := by
+    have step (j : ℕ) : stdAddChar ((j:ZMod N)*k) = stdAddChar k^j := by
+      rw [← nsmul_eq_mul,AddChar.map_nsmul_eq_pow]
+    have z := congrArg norm (geom_sum_mul (stdAddChar k) T)
+    rw [norm_mul] at z
+    simp only [kernel,step]
+    rw [z]
+    exact (norm_sub_le ..).trans (by norm_num [norm_pow])
+
+  have nat_inj_on {A : Finset ℕ} (small : ∀ j∈A, j<N) :
+      Set.InjOn (fun j : ℕ => (j:ZMod N)) A := by
+    intro i hi j hj e
+    simpa only [val_natCast_of_lt (small i hi),val_natCast_of_lt (small j hj)] using congrArg ZMod.val e
+
+  have kernel_total {T : ℕ} (leN : T≤N) : (∑ k : ZMod N, ‖kernel T k‖^2) = (N:ℝ)*T := by
+    classical
+    let toZ := fun j : ℕ => -(j:ZMod N)
+    let S := (range T).image toZ
+    let f := fun x : ZMod N => if x∈S then (1:ℂ) else 0
+    have inj : Set.InjOn toZ (range T) := by
+      intro i hi j hj h
+      exact nat_inj_on (A:=range T) (fun _ hm => (mem_range.mp hm).trans_le leN) hi hj (neg_inj.mp h)
+    have card : S.card=T := (card_image_of_injOn inj).trans (card_range _)
+    have transform (k : ZMod N) : dft f k = kernel T k := by
+      simp only [dft_apply, smul_eq_mul, f,mul_ite,mul_one,mul_zero,←sum_filter]
+      rw [show (univ.filter (fun x : ZMod N => x∈S))=S by ext; simp]
+      dsimp only [S]
+      rw [sum_image inj]
+      simp only [toZ,neg_mul,neg_neg,kernel]
+    have total := parseval f
+    simp_rw [transform] at total
+    rw [total]
+    congr 1
+    simp [f,apply_ite,card]
+
+  have support_bounds (S : Finset (ZMod N)) (f : ZMod N → ℂ)
+      (bounded : ∀ x, ‖f x‖ ≤ 1) (off : ∀ x∉S, f x=0) :
+      (∀ k, ‖dft f k‖ ≤ S.card) ∧ (∑ k, ‖dft f k‖^2) ≤ (N:ℝ)*S.card := by
+    classical
+    have l1 (x : ZMod N) : ‖f x‖ ≤ if x∈S then (1:ℝ) else 0 := by
+      split_ifs with hx
+      · exact bounded x
+      · simp [off x hx]
+    have l2 (x : ZMod N) : ‖f x‖^2 ≤ if x∈S then (1:ℝ) else 0 := by
+      split_ifs with hx
+      · simpa using pow_le_pow_left₀ (norm_nonneg _) (bounded x) 2
+      · simp [off x hx]
+    constructor
+    · intro k
+      apply (norm_sum_le _ _).trans
+      simp only [smul_eq_mul,norm_mul,char_norm,one_mul]
+      simpa using sum_le_sum (s:=univ) (fun x _ => l1 x)
+    · rw [parseval]
+      apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg N)
+      simpa using sum_le_sum (s:=univ) (fun x _ => l2 x)
+
+  let central (J : ℕ) : Finset (ZMod N) :=
+    (range J).image (fun j : ℕ => (j:ZMod N)) ∪ (range J).image (fun j : ℕ => -(j:ZMod N))
+
+  have central_size (J : ℕ) : (central J).card ≤ 2*J := by
+    apply (card_union_le ..).trans
+    have q := Nat.add_le_add (card_image_le (f:=fun j : ℕ => (j:ZMod N)) (s:=range J))
+      (card_image_le (f:=fun j : ℕ => -(j:ZMod N)) (s:=range J))
+    simpa only [card_range,two_mul] using q
+
+  let binDistance (k : ZMod N) := min k.val (N-k.val)
+
+  have away {k : ZMod N} {J : ℕ} (notCentral : k∉central J) : J ≤ binDistance k := by
+    apply le_min
+    · by_contra! low
+      exact notCentral (mem_union_left _ (mem_image.mpr ⟨k.val,mem_range.mpr low,k.natCast_zmod_val⟩))
+    · by_contra! low
+      apply notCentral
+      apply mem_union_right
+      apply mem_image.mpr
+      refine ⟨N-k.val,mem_range.mpr low,?_⟩
+      rw [Nat.cast_sub k.val_lt.le,ZMod.natCast_self,zero_sub,neg_neg,k.natCast_zmod_val]
+
+  have chord_lower (k : ZMod N) : 4*((binDistance k:ℕ):ℝ)/(N:ℝ) ≤ ‖stdAddChar k-1‖ := by
+    let turn (a : ℝ) : ℂ := Complex.exp (((2*a:ℝ):ℂ)*Complex.I)
+    have turn_square : ∀ a : ℝ, normSq (turn a-1) = 4*(Real.sin a)^2 := EndpointEstimates.turn_square
+    let u := (k.val:ℝ)/(N:ℝ)
+    let d := ((binDistance k:ℕ):ℝ)/(N:ℝ)
+    have pp : 0 < (N:ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
+    have du : d ≤ u := div_le_div_of_nonneg_right (by exact_mod_cast (min_le_left k.val (N-k.val))) pp.le
+    have dr : d ≤ 1-u := by
+      have h : ((binDistance k:ℕ):ℝ) ≤ (N:ℝ)-(k.val:ℝ) := by
+        rw [← Nat.cast_sub k.val_lt.le]; exact_mod_cast min_le_right k.val (N-k.val)
+      dsimp only [d,u]
+      apply (le_sub_iff_add_le).mpr
+      rw [←add_div,div_le_one pp]
+      linarith
+    have dn : 0≤d := by dsimp [d]; positivity
+    have sn := EndpointEstimates.sine_floor dn (mul_le_mul_of_nonneg_left du Real.pi_pos.le)
+      (mul_le_mul_of_nonneg_left (by linarith : u≤1-d) Real.pi_pos.le)
+    have e : stdAddChar k = turn (Real.pi*u) := by
+      have old := stdAddChar_coe (N:=N) (k.val:ℤ)
+      rw [Int.cast_natCast,ZMod.natCast_zmod_val] at old
+      rw [old]; dsimp only [turn]
+      congr 1
+      dsimp only [u]
+      push_cast
+      ring
+    have sq := turn_square (Real.pi*u)
+    rw [normSq_eq_norm_sq,← e] at sq
+    have sl := pow_le_pow_left₀ (show 0≤2*d by positivity) sn 2
+    change 4*((binDistance k:ℕ):ℝ)/(N:ℝ) ≤ _
+    have t : 4*((binDistance k:ℕ):ℝ)/(N:ℝ) = 4*d := by dsimp only [d]; ring
+    rw [t]
+    nlinarith only [sq,sl,norm_nonneg (stdAddChar k-1),dn]
+
+  have split_energy (low : Finset (ZMod N))
+      (far : ZMod N → Prop) (w v : ZMod N → ℝ) (U V W Z : ℝ)
+      (wn : ∀ k, 0≤w k) (vn : ∀ k, 0≤v k) (un : 0≤U) (v0 : 0≤V) (w0 : 0≤W) (z0 : 0≤Z)
+      (capW : ∀ k, w k≤U) (capV : ∀ k, v k≤V)
+      (outer : ∀ k, far k → w k ≤ W) (ordinary : ∀ k∉low, ¬far k → v k ≤ Z) :
+      (∑ k, w k * v k) ≤ low.card*(U*V)+W*(∑ k, v k)+Z*(∑ k,w k) := by
+    classical
+    have row (k : ZMod N) : w k*v k ≤ (if k∈low then U*V else 0)+W*v k+Z*w k := by
+      have nw := mul_nonneg w0 (vn k)
+      have nz := mul_nonneg z0 (wn k)
+      by_cases lo : k∈low
+      · rw [if_pos lo]; linarith only [nw,nz,mul_le_mul (capW k) (capV k) (vn k) un]
+      · rw [if_neg lo,zero_add]
+        by_cases h : far k
+        · linarith only [nz,mul_le_mul_of_nonneg_right (outer k h) (vn k)]
+        · nlinarith only [nw,mul_le_mul_of_nonneg_left (ordinary k lo h) (wn k)]
+    have a := sum_le_sum (s:=univ) (fun k _ => row k)
+    simpa only [sum_add_distrib,←sum_filter,←mul_sum,sum_const,nsmul_eq_mul,
+      filter_mem_eq_inter,univ_inter,mul_left_comm] using a
+
+  have budget {n K T P J : ℝ} (hn : 0<n) (hk : 0<K) (ht : 0≤T) (hp : 0≤P)
+      (central : 2^35*n*K^5*J ≤ P) (jn : 0≤J) :
+      J*(T^2*(40*n*K)^2)+(T^2/(2^28*K^4))*(P*(40*n*K))+
+        (n*T/(2^22*K^3))*(P*T) ≤ P*n*T^2/(2^20*K^3) := by
+    have nn : 0 ≤ J*n^2*K^5*T^2 := by positivity
+    have first : J*(T^2*(40*n*K)^2) ≤ P*n*T^2/(2^23*K^3) := by
+      apply (le_div_iff₀ (by positivity)).mpr
+      have z := mul_le_mul_of_nonneg_right central (show 0≤n*T^2 by positivity)
+      nlinarith only [nn,z]
+    have tail : P*n*T^2/(2^23*K^3)+(T^2/(2^28*K^4))*(P*(40*n*K))+
+        (n*T/(2^22*K^3))*(P*T) ≤ P*n*T^2/(2^20*K^3) := by
+      field_simp
+      nlinarith only [show 0≤P*T^2 by positivity]
+    linarith only [first,tail]
+
+  have small_kernel_of_far {T K : ℝ} (ht : 0≤T) (hk : 0<K) {a c : ℝ}
+      (an : 0≤a) (geom : a*c≤2) (far : 2^15*K^2≤T*c) : a^2 ≤ T^2/(2^28*K^4) := by
+    have u := mul_le_mul_of_nonneg_right far an
+    have v := mul_le_mul_of_nonneg_left geom ht
+    have main : 2^14*K^2*a ≤ T := by nlinarith only [u,v]
+    have sq := pow_le_pow_left₀ (show 0≤2^14*K^2*a by positivity) main 2
+    apply (le_div_iff₀ (by positivity)).mpr
+    nlinarith only [sq]
+
+  let J := N/(2^36*n*K^5)
+  let C := central J
+  let w := fun k : ZMod N => ‖kernel T k‖^2
+  let v := fun k : ZMod N => ‖dft f k‖^2
+  let hiFreq := fun k : ZMod N => (2:ℝ)^15*(K:ℝ)^2 ≤ T*‖stdAddChar k-1‖
+  have nr : 0<(n:ℝ) := by exact_mod_cast np
+  have kr : 0<(K:ℝ) := by exact_mod_cast kp
+  have pr : 0<(N:ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
+  have tr : 0<(T:ℝ) := by exact_mod_cast tp
+  obtain ⟨vmax,vsum⟩ := support_bounds S f bnd off
+  have vn (k : ZMod N) : 0≤v k := sq_nonneg _
+  have wn (k : ZMod N) : 0≤w k := sq_nonneg _
+  have vmax' (k : ZMod N) : v k≤(40*(n:ℝ)*K)^2 := pow_le_pow_left₀ (norm_nonneg _) ((vmax k).trans sc) 2
+  have wmax (k : ZMod N) : w k ≤ (T:ℝ)^2 := pow_le_pow_left₀ (norm_nonneg _) (kernel_norm_le T k) 2
+  have outer (k : ZMod N) (h : hiFreq k) : w k≤(T:ℝ)^2/(2^28*(K:ℝ)^4) :=
+    small_kernel_of_far tr.le kr (norm_nonneg _) (kernel_chord T k) h
+  have ws : (∑ k,w k)=(N:ℝ)*T := kernel_total leN
+  have vs : (∑ k,v k)≤(N:ℝ)*(40*n*K) := vsum.trans (mul_le_mul_of_nonneg_left sc pr.le)
+  have count : 2^35*(n:ℝ)*(K:ℝ)^5*(C.card:ℝ)≤N := by
+    have d : J*(2^36*n*K^5) ≤ N := Nat.div_mul_le_self .. 
+    have a := Nat.mul_le_mul_left (2^35*n*K^5) (central_size J)
+    have b : 2^35*n*K^5*C.card ≤ N := by
+      apply a.trans
+      calc
+        2^35*n*K^5*(2*J) = J*(2^36*n*K^5) := by ring
+        _ ≤ N := d
+    exact_mod_cast b
+  have row := split_energy C hiFreq w v ((T:ℝ)^2) ((40*(n:ℝ)*K)^2)
+    ((T:ℝ)^2/(2^28*(K:ℝ)^4)) ((n:ℝ)*T/(2^22*(K:ℝ)^3))
+    wn vn (sq_nonneg _) (sq_nonneg _) (by positivity) (by positivity) wmax vmax' outer (by
+      intro k notC notF
+      apply ordinary k (away notC)
+      have u := mul_le_mul_of_nonneg_left (chord_lower k) tr.le
+      calc
+        _ = (T:ℝ)*(4*(binDistance k:ℕ)/(N:ℝ)) := by ring
+        _ ≤ _ := u
+        _ < _ := lt_of_not_ge notF)
+  rw [ws] at row
+  have vb := mul_le_mul_of_nonneg_left vs (show 0≤(T:ℝ)^2/(2^28*(K:ℝ)^4) by positivity)
+  have b := budget nr kr tr.le pr.le count (Nat.cast_nonneg C.card)
+  have main : ∑ k,w k*v k ≤ (N:ℝ)*n*T^2/(2^20*(K:ℝ)^3) := by linarith only [row,vb,b]
+  rw [←sliding_energy] at main
+  have h := (le_div_iff₀ (show 0<(2:ℝ)^20*(K:ℝ)^3 by positivity)).mp main
+  apply le_of_mul_le_mul_left (a := (N:ℝ)) _ pr
+  change (N:ℝ)*(2^20*(K:ℝ)^3*(∑ x : ZMod N, ‖sliding f T x‖^2)) ≤ (N:ℝ)*((n:ℝ)*T^2)
+  nlinarith only [h]
+
+end DivisorSpectrum
+
+open ZMod in
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem frequency_band_suffices (hyp : ∀ n : ℕ, 2^22400 ≤ n →
+    let s := n.log2/10
+    let K := s+1
+    let P := n^2+1
+    let M := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+    let U := M.biUnion (fun m => Ico (max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))) ((n^2-1)/m))
+    ∃ T : ℕ, 0<T ∧ 2^40*K^3*T≤2^s ∧ ∀ k : ZMod P, P/(2^36*n*K^5) ≤ min k.val (P-k.val) →
+      (T:ℝ)*4*((min k.val (P-k.val):ℕ):ℝ)/(P:ℝ) < 2^15*(K:ℝ)^2 →
+      ‖∑ b ∈ U, stdAddChar (-((b:ZMod P)*k))*(moebius (b+1):ℂ)‖^2 ≤ (n:ℝ)*T/(2^22*(K:ℝ)^3)) : H4 := by
+  classical
+  apply unweighted_deficit_suffices
+  let leftEnd (n m : ℕ) := max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))
+
+  let rightEnd (n m : ℕ) := (n^2-1)/m
+
+  let middleValue (n m : ℕ) : ℤ := ∑ d ∈ Ioc (leftEnd n m) (rightEnd n m), moebius d
+
+  let window (f : ℕ → ℤ) (T b : ℕ) := ∑ j ∈ range T, f (b+j)
+
+  have smooth (f : ℕ → ℤ) (hf : ∀ n, |f n| ≤ 1) (l r T : ℕ) :
+      |(∑ b ∈ Ico l r, window f T b) - (T:ℤ)*window f (r-l) l| ≤ 2*(T:ℤ)^2 := by
+    rw [sum_Ico_eq_sum_range]
+    dsimp only [window]
+    rw [sum_comm]
+    exact weighted_shifts f hf l (r-l) T
+
+  have signed_family (I : Finset ℕ) (l r : ℕ → ℕ)
+      (disj : (↑I : Set ℕ).PairwiseDisjoint (fun q => Ico (l q) (r q)))
+      (f : ℕ → ℤ) (hf : ∀ n, |f n| ≤ 1) (T : ℕ) :
+      (T:ℤ)*(∑ q ∈ I, -window f (r q-l q) (l q)) ≤
+        2*(I.card:ℤ)*(T:ℤ)^2 +
+          ∑ b ∈ I.biUnion (fun q => Ico (l q) (r q)), -window f T b := by
+    rw [sum_biUnion disj, mul_sum]
+    have each (q : ℕ) : (T:ℤ)*(-window f (r q-l q) (l q)) ≤
+        2*(T:ℤ)^2 + ∑ b ∈ Ico (l q) (r q), -window f T b := by
+      rw [sum_neg_distrib, mul_neg]
+      have s := (le_abs_self _).trans (smooth f hf (l q) (r q) T)
+      linarith
+    have all := sum_le_sum (s := I) (fun q _ => each q)
+    simpa only [sum_add_distrib,sum_const,nsmul_eq_mul] using
+      (show (∑ q ∈ I, (T:ℤ)*(-window f (r q-l q) (l q))) ≤
+        ∑ q ∈ I, (2*(T:ℤ)^2 + ∑ b ∈ Ico (l q) (r q), -window f T b) from all) |>.trans_eq (by
+          simp [sum_add_distrib]; ring)
+
+  let mobiusWindow (T b : ℕ) : ℤ := window (fun n => moebius (n+1)) T b
+
+  have as_window (n m : ℕ) : middleValue n m =
+      mobiusWindow (rightEnd n m-leftEnd n m) (leftEnd n m) := by
+    let l := leftEnd n m
+    let r := rightEnd n m
+    change (∑ d ∈ Ioc l r, moebius d) = ∑ j ∈ range (r-l), moebius (l+j+1)
+    rw [← Ico_add_one_add_one_eq_Ioc, sum_Ico_eq_sum_range]
+    simp only [Nat.add_sub_add_right]
+    apply sum_congr rfl
+    intro i _
+    congr 1
+    omega
+
+  let cofactors (n : ℕ) := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+
+  have m_bounds {n s m : ℕ} (hn : 0 < n) (upper : n < 2^(10*(s+1)))
+      (hm : m ∈ cofactors n) :
+      m ≤ 2^(9*(s+1)) ∧ rightEnd n m ≤ 2^(20*(s+1)) := by
+    obtain ⟨⟨mp,mn⟩,small⟩ := (show (1 ≤ m ∧ m ≤ n) ∧ m^10 ≤ n^9 by
+      simpa [cofactors] using hm)
+    constructor
+    · apply (Nat.pow_le_pow_iff_left (by decide : 10≠0)).mp
+      apply small.trans
+      apply (Nat.pow_le_pow_left upper.le 9).trans_eq
+      simp only [← pow_mul]
+      congr 1
+      omega
+    · calc
+        rightEnd n m ≤ n^2 := (Nat.div_le_self ..).trans (Nat.sub_le ..)
+        _ ≤ (2^(10*(s+1)))^2 := Nat.pow_le_pow_left upper.le 2
+        _ = _ := by rw [← pow_mul]; congr 1; omega
+
+  have separated {n s : ℕ} (large : 96 ≤ s) (low : 2^(10*s) ≤ n)
+      (upper : n < 2^(10*(s+1))) {u v : ℕ} (hu : u ∈ cofactors n) (uv : u < v) :
+      rightEnd n v ≤ leftEnd n u := by
+    have n4 : 4 ≤ n := (show 2^2 ≤ 2^(10*s) from Nat.pow_le_pow_right (by decide) (by omega)).trans low
+    have up := (m_bounds (by omega) upper hu).1
+    have order : 4*u ≤ n := by
+      calc
+        _ ≤ 2^2*2^(9*(s+1)) := Nat.mul_le_mul_left 4 up
+        _ = 2^(2+9*(s+1)) := (pow_add ..).symm
+        _ ≤ n := (Nat.pow_le_pow_right (by decide) (by omega)).trans low
+    have un := (mem_Icc.mp (mem_filter.mp hu).1).1
+    have e : n-1+1=n := by omega
+    have sq := congrArg (fun a : ℕ => a^2) e
+    have x := Nat.mul_le_mul_right n order
+    have width : (2*n)*u ≤ (n-1)^2 := by nlinarith only [x,sq,n4,e,sq_nonneg (n-1:ℤ)]
+    dsimp only [rightEnd, leftEnd]
+    apply le_trans _ (le_max_left _ _)
+    apply (Nat.div_le_div_right _).trans (right_le_left un uv width)
+    nlinarith only [sq,e, Nat.sub_le (n^2) 1]
+
+  have length_sum {I : Finset ℕ} {n s : ℕ} (hn : 1 ≤ n)
+      (upper : n < 2^(10*(s+1))) (sub : I ⊆ cofactors n) :
+      ((∑ m ∈ I, (rightEnd n m-leftEnd n m):ℕ):ℝ) ≤ 40*(n:ℝ)*(s+1) := by
+    have small : I ⊆ Icc 1 n := fun m hm => (mem_filter.mp (sub hm)).1
+    have hlog : Real.log n ≤ 10*((s:ℝ)+1) := by
+      have rpos : 0 < (n:ℝ) := by exact_mod_cast hn
+      have h := Real.log_le_log rpos (show (n:ℝ) ≤ 2^(10*(s+1)) by exact_mod_cast upper.le)
+      rw [Real.log_pow] at h
+      push_cast at h
+      have := mul_le_mul_of_nonneg_left (show Real.log 2 ≤ 1 by linarith [Real.log_two_lt_d9])
+        (show 0 ≤ 10*((s:ℝ)+1) by positivity)
+      linarith
+    have harm := harmonic_le_one_add_log n
+    rw [harmonic_eq_sum_Icc] at harm
+    push_cast at harm
+    have each (m) (hm : m ∈ I) :
+        ((rightEnd n m-leftEnd n m:ℕ):ℝ) ≤ 3*(n:ℝ)*(m:ℝ)⁻¹ := by
+      obtain ⟨mp,mn⟩ := mem_Icc.mp (small hm)
+      have count := length_budget n m hn mp mn
+      rw [Nat.card_Ioc] at count
+      have bounds : rightEnd n m-leftEnd n m ≤ n^2/m-(n-1)^2/m :=
+        tsub_le_tsub (Nat.div_le_div_right (Nat.sub_le ..)) (le_max_left ..)
+      have hx := (Nat.mul_le_mul_left m bounds).trans count
+      rw [← div_eq_mul_inv]
+      apply (le_div_iff₀ (show 0 < (m:ℝ) by exact_mod_cast mp)).mpr
+      rw [mul_comm]
+      exact_mod_cast hx
+    push_cast
+    calc
+      _ ≤ ∑ m ∈ I, 3*(n:ℝ)*(m:ℝ)⁻¹ := sum_le_sum each
+      _ ≤ ∑ m ∈ Icc 1 n, 3*(n:ℝ)*(m:ℝ)⁻¹ :=
+        sum_le_sum_of_subset_of_nonneg small (by intros; positivity)
+      _ = 3*(n:ℝ)*∑ m ∈ Icc 1 n,(m:ℝ)⁻¹ := (mul_sum ..).symm
+      _ ≤ 3*(n:ℝ)*(1+Real.log n) := mul_le_mul_of_nonneg_left harm (by positivity)
+      _ ≤ _ := by nlinarith only [mul_le_mul_of_nonneg_left hlog (show 0 ≤ 3*(n:ℝ) by positivity),
+          Nat.cast_nonneg (α:=ℝ) n, mul_nonneg (Nat.cast_nonneg (α:=ℝ) n) (Nat.cast_nonneg (α:=ℝ) s)]
+
+  have neg_card_bound {n s : ℕ} (hn : 1 ≤ n) (hi : n < 2^(10*(s+1)))
+      {I : Finset ℕ} (sub : I ⊆ cofactors n) : I.card ≤ 512*2^(9*s) := by
+    let K := s+1
+    let P := 2^(9*s)
+    have eqQ : 2^(9*K) = 512*P := by
+      dsimp [K,P]
+      rw [Nat.mul_add,pow_add]
+      ring
+    change I.card ≤ 512*P
+    rw [← eqQ]
+    have inc : I ⊆ Icc 1 (2^(9*K)) := by
+        intro m hm
+        exact mem_Icc.mpr ⟨(mem_Icc.mp (mem_filter.mp (sub hm)).1).1,(m_bounds hn hi (sub hm)).1⟩
+    simpa [Nat.card_Icc] using card_le_card inc
+
+  let sites (n : ℕ) := (cofactors n).biUnion (fun m => Ico (leftEnd n m) (rightEnd n m))
+  have disjoint_sites {n s : ℕ} (hs : 96 ≤ s) (lo : 2^(10*s) ≤ n)
+      (hi : n < 2^(10*(s+1))) {I : Finset ℕ} (sub : I ⊆ cofactors n) :
+      (↑I : Set ℕ).PairwiseDisjoint (fun m => Ico (leftEnd n m) (rightEnd n m)) := by
+    intro u hu v hv ne
+    apply disjoint_left.mpr
+    intro b bu bv
+    obtain ⟨lu,ru⟩ := mem_Ico.mp bu
+    obtain ⟨lv,rv⟩ := mem_Ico.mp bv
+    rcases lt_or_gt_of_ne ne with h|h
+    · have := separated hs lo hi (sub hu) h
+      omega
+    · have := separated hs lo hi (sub hv) h
+      omega
+
+  have sites_card {n s : ℕ} (hs : 96 ≤ s) (lo : 2^(10*s) ≤ n)
+      (hi : n < 2^(10*(s+1))) : ((sites n).card:ℝ) ≤ 40*(n:ℝ)*(s+1) := by
+    have hn : 1 ≤ n := (show 0 < 2^(10*s) by positivity).trans_le lo
+    dsimp only [sites]
+    rw [card_biUnion (disjoint_sites hs lo hi Subset.rfl)]
+    simp_rw [Nat.card_Ico]
+    exact length_sum hn hi Subset.rfl
+
+  have energy_charge {n K T Q D E V : ℝ} (hn : 0 ≤ n) (hk : 0 < K) (ht : 0 < T)
+      (raw : T*D ≤ 2*Q*T^2 + V)
+      (edgeCost : 1024*Q*K*T ≤ n)
+      (normal : 1048576*K^3*E ≤ n*T^2)
+      (young : 8192*K^2*T*V ≤ 40*n*K*T^2+16777216*K^4*E) :
+      40*K*D ≤ n := by
+    have a := mul_le_mul_of_nonneg_left raw (show 0 ≤ 8192*K^2*T by positivity)
+    have b := mul_le_mul_of_nonneg_right edgeCost (show 0 ≤ K*T^2 by positivity)
+    have c := mul_le_mul_of_nonneg_right normal hk.le
+    have nn : 0 ≤ n*K*T^2 := by positivity
+    apply le_of_mul_le_mul_right (a := K*T^2) _ (by positivity)
+    nlinarith only [a,b,c,young,nn]
+
+  have variable_edge {n s T : ℕ} (lo : 2^(10*s) ≤ n)
+      (hi : n < 2^(10*(s+1))) (short : 2^40*(s+1)^3*T ≤ 2^s) :
+      2^31*(cofactors n).card*(s+1)^3*T ≤ n := by
+    have hn : 1 ≤ n := (show 0 < 2^(10*s) by positivity).trans_le lo
+    have cap := neg_card_bound hn hi (I := cofactors n) Subset.rfl
+    calc
+      _ ≤ 2^31*(512*2^(9*s))*(s+1)^3*T :=
+        Nat.mul_le_mul_right T (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ cap))
+      _ = 2^(9*s)*(2^40*(s+1)^3*T) := by ring
+      _ ≤ 2^(9*s)*2^s := Nat.mul_le_mul_left _ short
+      _ = 2^(10*s) := by rw [← pow_add]; congr 1; omega
+      _ ≤ n := lo
+
+  let extensionEnergy (n T : ℕ) (f : ℕ → ℤ) : ℝ :=
+    ∑ b ∈ sites n, (window f T b:ℝ)^2
+
+  have mass_of_extension {n s T : ℕ} (f : ℕ → ℤ) (bounded : ∀ i, |f i| ≤ 1)
+      (agrees : ∀ x ∈ sites n, f x = moebius (x+1)) (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
+      (hi : n < 2^(10*(s+1)))
+      (hT : 0 < T) (edgeBound : 2^31*(cofactors n).card*(s+1)^3*T ≤ n)
+      (normal : 1048576*((s+1:ℕ):ℝ)^3*extensionEnergy n T f ≤ (n:ℝ)*(T:ℝ)^2) :
+      40*((s+1:ℕ):ℝ)*((∑ m ∈ (cofactors n).filter (fun m => middleValue n m < 0), -middleValue n m : ℤ):ℝ) ≤ n := by
+    classical
+    let K := s+1
+    let I := (cofactors n).filter (fun m => middleValue n m < 0)
+    let U := I.biUnion (fun m => Ico (leftEnd n m) (rightEnd n m))
+    let W := fun b => (window f T b:ℝ)
+    have sub : I ⊆ cofactors n := filter_subset ..
+    have inc : U ⊆ sites n := by
+      intro b hb
+      obtain ⟨m,hm,hb⟩ := mem_biUnion.mp hb
+      exact mem_biUnion.mpr ⟨m,sub hm,hb⟩
+    have uc : (U.card:ℝ) ≤ 40*(n:ℝ)*K :=
+      (show (U.card:ℝ) ≤ (sites n).card by exact_mod_cast card_le_card inc).trans
+        (by simpa [K] using sites_card (by omega) lo hi)
+    have qe : 1024*I.card*K*T ≤ n := by
+      have k3 : K ≤ K^3 := by
+        simpa using Nat.pow_le_pow_right (n:=K) (by dsimp [K]; omega) (show 1 ≤ 3 by decide)
+      exact (Nat.mul_le_mul_right T (Nat.mul_le_mul
+        (Nat.mul_le_mul (by decide : 1024 ≤ 2^31) (card_le_card sub)) k3)).trans edgeBound
+    have sg := signed_family I (leftEnd n) (rightEnd n)
+      (disjoint_sites (by omega) lo hi sub) f bounded T
+    have cell (u : ℕ) (hu : u∈I) :
+        window f (rightEnd n u-leftEnd n u) (leftEnd n u) = middleValue n u := by
+      rw [as_window]
+      apply sum_congr rfl
+      intro j hj
+      apply agrees
+      exact mem_biUnion.mpr ⟨u,sub hu,mem_Ico.mpr ⟨by omega,by have := mem_range.mp hj; omega⟩⟩
+    have ident := sum_congr (s₁:=I) rfl (fun u hu => congrArg Neg.neg (cell u hu))
+    rw [ident] at sg
+    have point (b : ℕ) : 8192*(K:ℝ)^2*T*(-W b) ≤ (T:ℝ)^2+16777216*(K:ℝ)^4*(W b)^2 := by
+      nlinarith only [sq_nonneg ((T:ℝ)+4096*(K:ℝ)^2*W b)]
+    have y := sum_le_sum (s := U) (fun b _ => point b)
+    simp only [← mul_sum,sum_add_distrib,sum_const,nsmul_eq_mul] at y
+    have e : ∑ b ∈ U, (W b)^2 ≤ extensionEnergy n T f :=
+      sum_le_sum_of_subset_of_nonneg inc (fun _ _ _ => sq_nonneg _)
+    refine energy_charge (n := (n:ℝ)) (K := (K:ℝ)) (Q := (I.card:ℝ)) (T := (T:ℝ)) (E := extensionEnergy n T f) (V := ∑ b ∈ U, -W b) (by positivity) (by dsimp [K]; positivity) (by exact_mod_cast hT) ?_ ?_ normal ?_
+    · dsimp [W]; exact_mod_cast sg
+    · exact_mod_cast qe
+    · have h := mul_le_mul_of_nonneg_right uc (sq_nonneg (T:ℝ))
+      have j := mul_le_mul_of_nonneg_left e (show 0 ≤ 16777216*(K:ℝ)^4 by positivity)
+      linarith only [y,h,j]
+
+  intro n large
+  obtain ⟨T,pos,short,good⟩ := hyp n large
+  let s := n.log2/10
+  let K := s+1
+  let P := n^2+1
+  obtain ⟨hs,lo,hi⟩ := explicit_scale n large
+  have np : 0<n := (show 0<2^22400 by positivity).trans_le large
+  let S := (sites n).image (fun b : ℕ => (b:ZMod P))
+  let v (x : ZMod P) : ℤ := if x.val∈sites n then moebius (x.val+1) else 0
+  let f (x : ZMod P) : ℂ := v x
+  let g (b : ℕ) := v (b:ZMod P)
+  have small (b : ℕ) (hb : b∈sites n) : b<P := by
+    obtain ⟨m,hm,hm'⟩ := mem_biUnion.mp hb
+    have z := (mem_Ico.mp hm').2
+    change b<(n^2-1)/m at z
+    exact z.trans_le ((Nat.div_le_self ..).trans ((Nat.sub_le ..).trans (Nat.le_succ _)))
+  have inj : Set.InjOn (fun b : ℕ => (b:ZMod P)) (sites n) := by
+    intro i hi j hj e
+    simpa only [val_natCast_of_lt (small i hi),val_natCast_of_lt (small j hj)] using congrArg ZMod.val e
+  have mBound (x : ZMod P) : |v x| ≤ 1 := by
+    dsimp only [v]
+    split_ifs
+    · exact abs_mobius _
+    · norm_num
+  have off (x : ZMod P) (hx : x∉S) : f x=0 := by
+    have hv : x.val ∉ sites n := fun h => hx (mem_image.mpr ⟨x.val,h,x.natCast_zmod_val⟩)
+    simp [f,v,hv]
+  have tl : T≤P := by
+    have o : 1 ≤ 2^40*K^3 := Nat.succ_le_of_lt (by dsimp [K]; positivity)
+    have first : T ≤ 2^40*K^3*T := by simpa only [one_mul] using Nat.mul_le_mul_right T o
+    have cmp : 2^s ≤ 2^(10*s) := Nat.pow_le_pow_right (by decide) (by omega)
+    have nn : n≤n^2 := by simpa using Nat.pow_le_pow_right (n:=n) np (show 1≤2 by decide)
+    exact first.trans (short.trans (cmp.trans (lo.trans (nn.trans (Nat.le_succ _)))))
+  have sc : (S.card:ℝ) ≤ 40*(n:ℝ)*K :=
+    (show (S.card:ℝ) ≤ (sites n).card by exact_mod_cast card_image_le).trans
+      (by simpa [K] using sites_card (by omega) lo hi)
+  have cf (k : ZMod P) : dft f k = ∑ b ∈ sites n, stdAddChar (-((b:ZMod P)*k))*(moebius (b+1):ℂ) := by
+    simp only [dft_apply,smul_eq_mul]
+    rw [←sum_subset (s₁:=S) (s₂:=univ) (subset_univ _) (fun x _ hx => by rw [off x hx,mul_zero])]
+    dsimp only [S]
+    rw [sum_image inj]
+    apply sum_congr rfl
+    intro b hb
+    simp [f,v,Nat.mod_eq_of_lt (small b hb),hb]
+  have normal := DivisorSpectrum.band_energy np (show 0<K by dsimp [K]; positivity) pos tl S sc f
+    (fun x => by dsimp [f]; simpa using (show (|v x|:ℝ)≤1 by exact_mod_cast mBound x)) off
+    (fun k a b => by rw [cf]; exact good k a b)
+  apply mass_of_extension g (fun i => mBound _) (fun b hb => by simp [g,v,Nat.mod_eq_of_lt (small b hb),hb])
+    hs lo hi pos (variable_edge lo hi short)
+  apply le_trans _ normal
+  rw [show (1048576:ℝ)=2^20 by norm_num]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  have eq (b : ℕ) : ((window g T b:ℤ):ℂ) = ∑ j ∈ range T, f ((b:ZMod P)+j) := by
+    simp [window,g,f,Nat.cast_add]
+  have eqr (b : ℕ) : ((window g T b:ℤ):ℝ)^2 = ‖∑ j ∈ range T, f ((b:ZMod P)+j)‖^2 := by
+    rw [←eq]; simp
+  dsimp only [extensionEnergy]
+  simp_rw [eqr]
+  rw [←sum_image (f:=fun x : ZMod P => ‖∑ j ∈ range T, f (x+j)‖^2) inj]
+  exact sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => sq_nonneg _)
+
+open ZMod in
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem power_band_suffices (hyp : ∀ n : ℕ, 2^22400 ≤ n →
+    let s := n.log2/10
+    let K := s+1
+    let P := n^2+1
+    let M := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+    let U := M.biUnion (fun m => Ico (max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))) ((n^2-1)/m))
+    ∀ k : ZMod P, let α := ((min k.val (P-k.val):ℕ):ℝ)/(P:ℝ)
+      1/(2^37*(n:ℝ)*(K:ℝ)^5) ≤ α → α*(n:ℝ)^(1/10:ℝ)<2^55*(K:ℝ)^5 →
+      ‖∑ b ∈ U, stdAddChar (-((b:ZMod P)*k))*(moebius (b+1):ℂ)‖ ≤ (n:ℝ)^(11/20:ℝ)/(2^32*(K:ℝ)^3)) : H4 := by
+  apply frequency_band_suffices
+  have double_quotient {a b : ℕ} (bp : 0<b) (enough : b≤a) : a≤2*b*(a/b) := by
+    have one : 1≤a/b := (Nat.le_div_iff_mul_le bp).mpr (by simpa using enough)
+    have next := (Nat.div_lt_iff_lt_mul bp).mp (Nat.lt_succ_self (a/b))
+    calc
+      a ≤ (a/b+1)*b := next.le
+      _ ≤ (2*(a/b))*b := Nat.mul_le_mul_right b (by omega)
+      _ = _ := by ring
+  intro n large
+  let P := n^2+1
+  let s := n.log2/10
+  let K := s+1
+  let T := 2^s/(2^40*K^3)
+  obtain ⟨hs,lo,hi⟩ := explicit_scale n large
+  have kp : 0<2^40*K^3 := by dsimp [K]; positivity
+  have enough : 2^40*K^3 ≤ 2^s := by
+    calc
+      _ ≤ 2^40*(2^(s/128-5))^3 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (K_bound hs) 3)
+      _ = 2^(40+(s/128-5)*3) := by rw [←pow_mul,←pow_add]
+      _ ≤ 2^s := Nat.pow_le_pow_right (by decide) (by omega)
+  have tp : 0<T := (Nat.le_div_iff_mul_le kp).mpr (by simpa using enough)
+  have short : 2^40*K^3*T ≤ 2^s := by rw [Nat.mul_comm]; exact Nat.div_mul_le_self .. 
+  refine ⟨T,tp,short,?_⟩
+  intro k lower upper
+  let a := min k.val (P-k.val)
+  let U := ((Icc 1 n).filter (fun m => m^10 ≤ n^9)).biUnion
+    (fun m => Ico (max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))) ((n^2-1)/m))
+  let F := ‖∑ b ∈ U, stdAddChar (-((b:ZMod P)*k))*(moebius (b+1):ℂ)‖
+  have hn : n^2≤P := Nat.le_succ _
+  by_contra! peak
+  change (n:ℝ)*T/(2^22*(K:ℝ)^3)<F^2 at peak
+  let α := (a:ℝ)/(P:ℝ)
+  let u := (n:ℝ)^(1/10:ℝ)
+  have nr : 0 < (n:ℝ) := by exact_mod_cast (show 0<2^22400 by positivity).trans_le large
+  have pr : 0 < (P:ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne P)
+  have kr : 0 < (K:ℝ) := by dsimp [K]; positivity
+  have tr : 0 < (T:ℝ) := by exact_mod_cast tp
+  have lr : 2^36*K^5 ≤ n := by
+    calc
+      _ ≤ 2^36*(2^(s/128-5))^5 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (K_bound hs) 5)
+      _ = 2^(36+(s/128-5)*5) := by rw [←pow_mul,←pow_add]
+      _ ≤ 2^(10*s) := Nat.pow_le_pow_right (by decide) (by omega)
+      _ ≤ n := lo
+  have dn : 2^36*n*K^5 ≤ P := by
+    calc
+      _ = (2^36*K^5)*n := by ring
+      _ ≤ n*n := Nat.mul_le_mul_right n lr
+      _ ≤ P := by simpa [pow_two] using hn
+  have lowNat : P ≤ 2^37*n*K^5*a := by
+    calc
+      _ ≤ 2*(2^36*n*K^5)*(P/(2^36*n*K^5)) := double_quotient (by dsimp [K]; positivity [show 0<n by exact_mod_cast nr]) dn
+      _ ≤ 2*(2^36*n*K^5)*a := Nat.mul_le_mul_left _ lower
+      _ = _ := by ring
+  have oneN : 2^40*K^3 ≤ 2^s := by
+    exact (show 2^40*K^3≤2^40*K^3*T by simpa only [Nat.mul_one] using Nat.mul_le_mul_left (2^40*K^3) tp).trans short
+  have tBound : 2^(s+1) ≤ 2^42*K^3*T := by
+    calc
+      _ = 2*2^s := by rw [pow_succ,Nat.mul_comm]
+      _ ≤ 2*(2*(2^40*K^3)*T) := Nat.mul_le_mul_left 2 (double_quotient (by dsimp [K]; positivity) oneN)
+      _ = _ := by ring
+  have uPow : u^10 = n := by
+    dsimp [u]
+    rw [←Real.rpow_natCast,←Real.rpow_mul nr.le]
+    norm_num
+  have uBound : u < 2^42*(K:ℝ)^3*T := by
+    have cut : u < (2:ℝ)^(s+1) := by
+      by_contra! bad
+      have lifted := pow_le_pow_left₀ (show 0≤(2:ℝ)^(s+1) by positivity) bad 10
+      rw [uPow,←pow_mul,Nat.mul_comm (s+1) 10] at lifted
+      exact (not_le_of_gt (by exact_mod_cast hi : (n:ℝ)<2^(10*(s+1)))) lifted
+    exact cut.trans_le (by exact_mod_cast tBound)
+  have amp : ((n:ℝ)^(11/20:ℝ))^2 = n*u := by
+    rw [←Real.rpow_natCast,←Real.rpow_mul nr.le]
+    rw [show (11/20:ℝ)*(2:ℕ)=1+(1/10:ℝ) by norm_num,Real.rpow_add nr,Real.rpow_one]
+  have bot : 1/(2^37*(n:ℝ)*(K:ℝ)^5) ≤ α := by
+    apply (div_le_div_iff₀ (by positivity) pr).mpr
+    have lowR : (P:ℝ) ≤ 2^37*(n:ℝ)*(K:ℝ)^5*(a:ℕ) := by exact_mod_cast lowNat
+    nlinarith only [lowR]
+  have top : α*u<2^55*(K:ℝ)^5 := by
+    have h : 4*(T:ℝ)*α < 2^15*(K:ℝ)^2 := by
+      dsimp [α]; convert upper using 1 <;> ring
+    have r := mul_le_mul_of_nonneg_left uBound.le (show 0≤α by dsimp [α]; positivity)
+    have v := mul_lt_mul_of_pos_right h (show 0<(2:ℝ)^40*(K:ℝ)^3 by positivity)
+    change α*u < _
+    nlinarith only [r,v]
+  have high : (n:ℝ)^(11/20:ℝ)/(2^32*(K:ℝ)^3)<F := by
+    have z := (div_lt_iff₀ (show 0<(2:ℝ)^22*(K:ℝ)^3 by positivity)).mp peak
+    have x := mul_lt_mul_of_pos_left uBound nr
+    have y := mul_lt_mul_of_pos_right z (show 0<(2:ℝ)^42*(K:ℝ)^3 by positivity)
+    apply (div_lt_iff₀ (by positivity)).mpr
+    by_contra! neg
+    have sq := pow_le_pow_left₀ (show 0≤F*(2^32*(K:ℝ)^3) by dsimp [F]; positivity) neg 2
+    rw [amp] at sq
+    nlinarith only [x,y,sq]
+  exact (not_lt_of_ge (hyp n large k bot top)) high
+
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
   intro finite baseline ramare large
   apply larger_factor_of_small_divisors finite baseline _ large
