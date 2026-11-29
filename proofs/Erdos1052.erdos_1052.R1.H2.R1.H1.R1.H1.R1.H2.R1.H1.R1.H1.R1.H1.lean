@@ -2723,23 +2723,34 @@ theorem cached_chunk_sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
       · exact up_kill C hs hu
       by_cases hl : lowOk X N = true
       · exact low_kill C hs hl
+      change (if (X, Y, N) ∈ holes then true
+        else if upOk X = true then true
+        else if lowOk X N = true then true
+        else if N < advance X Y N then
+          winOk X Y factors N (advance X Y N) &&
+            cachedChunkSearch holes fuel X Y (advance X Y N) (opens X) (succProd X) X.prod
+        else decide (N ∉ X) &&
+          cachedChunkSearch holes fuel (N :: X) Y N (opens (N :: X))
+            ((N + 1) * succProd X) (N * X.prod) &&
+          cachedChunkSearch holes fuel X (N :: Y) N (opens X) (succProd X) X.prod) = true at h
+      rw [if_neg hhole, if_neg hu, if_neg hl] at h
       by_cases hw : N < advance X Y N
-      · have hstep : winOk X Y factors N (advance X Y N) = true ∧
-            cachedChunkSearch holes fuel X Y (advance X Y N) (opens X) (succProd X) X.prod = true := by
-          simpa only [cachedChunkSearch, cachedUpOk_eq, cachedLowOk_eq, cachedAdvance_eq, cachedWinOk_eq,
-            if_neg hhole, if_neg hu, if_neg hl, if_pos hw, Bool.and_eq_true] using h
+      · rw [if_pos hw] at h
+        simp only [Bool.and_eq_true] at h
         exact cached_chunk_sound C holes hh fuel X Y (advance X Y N) _ _ _ rfl rfl rfl
-          hstep.2 (extend C hs hstep.1)
-      · have hstep : (N ∉ X ∧
-            cachedChunkSearch holes fuel (N :: X) Y N (opens (N :: X)) ((N + 1) * succProd X) (N * X.prod) = true) ∧
+          h.2 (extend C hs h.1)
+      · rw [if_neg hw] at h
+        have hstep : (N ∉ X ∧
+            cachedChunkSearch holes fuel (N :: X) Y N (opens (N :: X))
+              ((N + 1) * succProd X) (N * X.prod) = true) ∧
             cachedChunkSearch holes fuel X (N :: Y) N (opens X) (succProd X) X.prod = true := by
-          simpa only [cachedChunkSearch, cachedUpOk_eq, cachedLowOk_eq, cachedAdvance_eq, cachedWinOk_eq,
-            if_neg hhole, if_neg hu, if_neg hl, if_neg hw, Bool.and_eq_true, decide_eq_true_eq] using h
+          simpa only [Bool.and_eq_true, decide_eq_true_eq] using h
         by_cases hy : N ∈ P
         · exact cached_chunk_sound C holes hh fuel (N :: X) Y N _ _ _ rfl rfl rfl
             hstep.1.2 (incl hs hy hstep.1.1)
         · exact cached_chunk_sound C holes hh fuel X (N :: Y) N _ _ _ rfl rfl rfl
             hstep.2 (excl hs hy)
+
 
 def cachedSearch (holes : List (List ℕ × List ℕ × ℕ)) (fuel : ℕ) (X Y : List ℕ) (N : ℕ) : Bool :=
   cachedChunkSearch holes fuel X Y N (opens X) (succProd X) X.prod
