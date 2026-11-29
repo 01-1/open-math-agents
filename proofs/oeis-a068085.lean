@@ -1,234 +1,158 @@
 import OMAStatements.S_oeis_a068085
+import Mathlib
 
 -- Problem: A068085: Numbers k such that k and 10*k are both triangular numbers.
--- Credit: @sobrien032
+-- With x = 2t+1, y = 2s+1 the condition becomes the Pell-type equation y^2 + 9 = 10 x^2,
+-- whose positive solutions form three orbits of (x, y) -> (19x + 6y, 60x + 19y).
 
-/-!
-# The recurrence for OEIS A068085
+namespace OMA.A068085
 
-Harvey P. Dale conjectured this recurrence for triangular numbers whose tenfold
-multiples are triangular. Vladimir Pletser derives the underlying recurrence in
-*Using Pell equation solutions to find all triangular numbers multiple of other
-triangular numbers* (2026), Table 6 with `s = 3`. DOI 10.30538/oms2026.0299.
+def g : ℕ → ℕ × ℕ
+  | 0 => (1, 1)
+  | 1 => (3, 9)
+  | 2 => (13, 41)
+  | n + 3 => (19 * (g n).1 + 6 * (g n).2, 60 * (g n).1 + 19 * (g n).2)
 
-The proof enumerates all pairs of triangular indices by descent. Advancing any
-one of the three orbits twice yields the same affine recurrence. Subtracting it
-at consecutive indices gives Dale's homogeneous recurrence.
--/
+lemma g_add (n : ℕ) :
+    g (n + 3) = (19 * (g n).1 + 6 * (g n).2, 60 * (g n).1 + 19 * (g n).2) := by
+  rw [g]
 
-namespace A068085Proof
+lemma g_eq (n : ℕ) : (g n).2 ^ 2 + 9 = 10 * (g n).1 ^ 2 := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    match n, ih with
+    | 0, _ => norm_num [g]
+    | 1, _ => norm_num [g]
+    | 2, _ => norm_num [g]
+    | m + 3, ih =>
+      have h := ih m (by omega)
+      rw [g_add]
+      dsimp only
+      nlinarith [h]
 
-/-- Advance a pair of triangular indices by the Pell unit (19 + 6√10). -/
-def up (p : ℤ × ℤ) : ℤ × ℤ :=
-  (19*p.1 + 60*p.2 + 39, 6*p.1 + 19*p.2 + 12)
-
-/-- Interleave the three forward orbits of the reduced solutions. -/
-def pt : ℕ → ℤ × ℤ
-  | 0 => (0, 0)
-  | 1 => (4, 1)
-  | 2 => (20, 6)
-  | n + 3 => up (pt n)
-
-@[simp] theorem pt_zero : pt 0 = (0, 0) := rfl
-@[simp] theorem pt_one : pt 1 = (4, 1) := rfl
-@[simp] theorem pt_two : pt 2 = (20, 6) := rfl
-@[simp] theorem pt_step (n : ℕ) : pt (n + 3) = up (pt n) := rfl
-
-def val (n : ℕ) : ℕ := (pt n).2.toNat * ((pt n).2.toNat + 1) / 2
-
-end A068085Proof
-
-namespace A068085Proof
-
-private theorem small_cover (u t : ℤ) (hu : 0 ≤ u) (ht : 0 ≤ t) (hlt : t < 12)
-    (h : u*(u+1)=10*t*(t+1)) : ∃ n : ℕ, pt n=(u,t) := by
-  have ub : u<36 := by
-    by_contra! h36
-    have p := mul_nonneg (show 0≤u-36 by omega) (show 0≤u+37 by omega)
-    have q := mul_nonneg (show 0≤11-t by omega) (show 0≤t+12 by omega)
-    nlinarith only [p,q,h]
-  have table : ∀ i : Fin 36, ∀ j : Fin 12,
-      (i.val : ℤ)*(i.val+1)=10*(j.val : ℤ)*(j.val+1) →
-      ((i.val : ℤ)=0 ∧ (j.val : ℤ)=0) ∨ ((i.val : ℤ)=4 ∧ (j.val : ℤ)=1) ∨
-        ((i.val : ℤ)=20 ∧ (j.val : ℤ)=6) := by decide
-  have rows := table ⟨u.toNat,by omega⟩ ⟨t.toNat,by omega⟩
-  simp only [Int.toNat_of_nonneg hu, Int.toNat_of_nonneg ht] at rows
-  rcases rows h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-  · exact ⟨0,rfl⟩
-  · exact ⟨1,rfl⟩
-  · exact ⟨2,rfl⟩
-
-private theorem descent_bounds (u t : ℤ) (hu : 0≤u) (ht : 12≤t)
-    (h : u*(u+1)=10*t*(t+1)) :
-    0≤19*u-60*t-21 ∧ 0≤19*t-6*u+6 ∧ 19*t-6*u+6<t := by
-  let X := 2*u+1
-  let Y := 2*t+1
-  have hx : 0<X := by dsimp [X]; omega
-  have hy : 25≤Y := by dsimp [Y]; omega
-  have hy2 : 625≤Y^2 := by nlinarith only [sq_nonneg (Y-25),hy]
-  have pell : X^2=10*Y^2-9 := by dsimp [X,Y]; nlinarith only [h]
-  have hp : 60*Y<19*X := by
-    by_contra! hh
-    have hp := mul_nonneg (show 0≤60*Y-19*X by omega) (show 0≤60*Y+19*X by omega)
-    nlinarith only [hp,pell,hy2]
-  have hq : 6*X<19*Y := by
-    by_contra! hh
-    have hq := mul_nonneg (show 0≤6*X-19*Y by omega) (show 0≤6*X+19*Y by omega)
-    nlinarith only [hq,pell,hy2]
-  have hr : 3*Y<X := by
-    by_contra! hh
-    have hr := mul_nonneg (show 0≤3*Y-X by omega) (show 0≤3*Y+X by omega)
-    nlinarith only [hr,pell,hy2]
-  dsimp [X,Y] at hp hq hr
-  omega
-
-theorem cover (u t : ℤ) (hu : 0 ≤ u) (ht : 0 ≤ t)
-    (h : u*(u+1) = 10*t*(t+1)) : ∃ n : ℕ, pt n = (u,t) := by
-  suffices ∀ k : ℕ, ∀ a b : ℤ, b.toNat=k → 0≤a → 0≤b →
-      a*(a+1)=10*b*(b+1) → ∃ n : ℕ, pt n=(a,b) from this t.toNat u t rfl hu ht h
-  intro k
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
-    intro a b hbk ha hb hab
-    by_cases hlarge : 12≤b
-    · let c := 19*a-60*b-21
-      let d := 19*b-6*a+6
-      obtain ⟨hc,hd,hdb⟩ := descent_bounds a b ha hlarge hab
-      have hrel : c*(c+1)=10*d*(d+1) := by dsimp [c,d]; linear_combination hab
-      have hsmall : d.toNat<k := by dsimp [d]; omega
-      obtain ⟨n, hn⟩ := ih d.toNat hsmall c d rfl hc hd hrel
-      refine ⟨n+3, ?_⟩
-      rw [pt_step,hn]
-      dsimp [up,c,d]
-      congr 1 <;> ring
-    · exact small_cover a b ha hb (by omega) hab
-
-end A068085Proof
-
-namespace A068085Proof
-
-open OMA.S_oeis_a068085
-
-theorem pt_nonneg : ∀ n : ℕ, 0 ≤ (pt n).1 ∧ 0 ≤ (pt n).2
-  | 0 | 1 | 2 => by decide
-  | n + 3 => by
-    obtain ⟨hx, hy⟩ := pt_nonneg n
-    simp only [pt_step, up]
-    constructor <;> omega
-
-private theorem pt_growth : ∀ n : ℕ,
-    (pt n).1 < (pt (n+1)).1 ∧ (pt n).2 < (pt (n+1)).2
-  | 0 | 1 | 2 => by decide
-  | n + 3 => by
-    obtain ⟨hx, hy⟩ := pt_growth n
-    change (up (pt n)).1 < (up (pt (n+1))).1 ∧ (up (pt n)).2 < (up (pt (n+1))).2
-    simp only [up]
-    constructor <;> omega
-
-theorem val_strict : StrictMono val := by
-  have tri : StrictMono (fun t : ℕ => t * (t+1) / 2) := by
-    apply strictMono_nat_of_lt_succ
-    intro t
-    change t * (t+1) / 2 < (t+1) * (t+1+1) / 2
-    rw [show (t+1) * (t+1+1) = t * (t+1) + 2*(t+1) by ring]
-    omega
-  apply strictMono_nat_of_lt_succ
-  intro n
-  apply tri
-  have h := (pt_growth n).2
-  have h0 := (pt_nonneg n).2
-  omega
-
-theorem enum_eq
-    (h : ∀ k : ℕ, (triangular k ∧ triangular (10*k)) ↔ k ∈ Set.range val) :
-    ∀ n : ℕ, a n = (val n : ℤ) := by
-  let P := fun k => triangular k ∧ triangular (10*k)
-  have hv (m : ℕ) : P (val m) := (h _).mpr ⟨m,rfl⟩
-  have hinf : (Set.ofPred P).Infinite :=
-    Set.infinite_of_injective_forall_mem val_strict.injective hv
-  intro n
-  have hcomp := Nat.nth_comp_of_strictMono (p := P) (n := n) val_strict
-    (fun k hk => (h k).mp hk) (fun hf => (hinf hf).elim)
-  rw [Nat.nth_of_forall (fun m _ => hv m)] at hcomp
-  exact congrArg (fun j : ℕ => (j : ℤ)) hcomp.symm
-
-end A068085Proof
-
-namespace A068085Proof
-
-def valid (p : ℤ × ℤ) : Prop := p.1 * (p.1 + 1) = 10 * p.2 * (p.2 + 1)
-
-theorem up_valid (p : ℤ × ℤ) (hp : valid p) : valid (up p) := by
-  unfold valid at *
-  dsimp [up]
-  linear_combination hp
-
-theorem pt_valid : ∀ n : ℕ, valid (pt n)
-  | 0 | 1 | 2 => by norm_num [valid]
-  | n + 3 => up_valid (pt n) (pt_valid n)
-
-theorem val_double (n : ℕ) :
-    (pt n).2.toNat * ((pt n).2.toNat + 1) = 2 * val n := by
-  unfold val
-  rw [Nat.mul_comm 2, Nat.div_mul_cancel (Nat.two_dvd_mul_add_one _)]
-
-theorem val_double_int (n : ℕ) (hn : 0 ≤ (pt n).2) :
-    (pt n).2 * ((pt n).2 + 1) = 2 * (val n : ℤ) := by
-  have h : ((pt n).2.toNat : ℤ) * (((pt n).2.toNat : ℤ) + 1) = 2 * (val n : ℤ) := by
-    exact_mod_cast val_double n
-  simpa only [Int.toNat_of_nonneg hn] using h
-
-theorem range_iff
-    (hc : ∀ u t : ℤ, 0 ≤ u → 0 ≤ t → u*(u+1) = 10*t*(t+1) →
-      ∃ n : ℕ, pt n = (u,t))
-    (hn : ∀ n : ℕ, 0 ≤ (pt n).1 ∧ 0 ≤ (pt n).2) (k : ℕ) :
-    (OMA.S_oeis_a068085.triangular k ∧ OMA.S_oeis_a068085.triangular (10*k)) ↔
-      k ∈ Set.range val := by
-  constructor
-  · rintro ⟨⟨t, ht⟩, ⟨u, hu⟩⟩
-    have htu : u * (u + 1) = 10 * t * (t + 1) := by
-      rw [mul_assoc 10, ht, hu]
+lemma g_lt (n : ℕ) : (g n).1 < (g (n + 1)).1 ∧ (g n).2 < (g (n + 1)).2 := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    match n, ih with
+    | 0, _ => norm_num [g]
+    | 1, _ => norm_num [g]
+    | 2, _ => norm_num [g]
+    | m + 3, ih =>
+      have h := ih m (by omega)
+      rw [show m + 3 + 1 = (m + 1) + 3 by omega, g_add, g_add]
+      dsimp only
       omega
-    obtain ⟨n, h⟩ := hc u t (by positivity) (by positivity) (by exact_mod_cast htu)
-    refine ⟨n, ?_⟩
-    simp [val, h, ht]
-  · rintro ⟨n, rfl⟩
-    have hvalid := pt_valid n
-    unfold valid at hvalid
-    have hu : ((pt n).1.toNat : ℤ) = (pt n).1 := Int.toNat_of_nonneg (hn n).1
-    have ht : ((pt n).2.toNat : ℤ) = (pt n).2 := Int.toNat_of_nonneg (hn n).2
-    have h : (pt n).1.toNat * ((pt n).1.toNat + 1) =
-        10 * ((pt n).2.toNat * ((pt n).2.toNat + 1)) := by
-      rw [mul_assoc 10, ← hu, ← ht] at hvalid
-      exact_mod_cast hvalid
-    refine ⟨⟨(pt n).2.toNat, val_double n⟩, ⟨(pt n).1.toNat, ?_⟩⟩
-    rw [h, val_double]
+
+lemma g_surj (x : ℕ) : ∀ y : ℕ, y ^ 2 + 9 = 10 * x ^ 2 → ∃ n, g n = (x, y) := by
+  induction x using Nat.strong_induction_on with
+  | _ x ih =>
+    intro y h
+    by_cases hx : x ≤ 18
+    · have hy : y ≤ 57 := by nlinarith
+      have key : ∀ x ≤ 18, ∀ y ≤ 57, y ^ 2 + 9 = 10 * x ^ 2 →
+          (x, y) = (1, 1) ∨ (x, y) = (3, 9) ∨ (x, y) = (13, 41) := by
+        decide +kernel
+      rcases key x hx y hy h with h | h | h
+      · exact ⟨0, by rw [h, g]⟩
+      · exact ⟨1, by rw [h, g]⟩
+      · exact ⟨2, by rw [h, g]⟩
+    · rw [not_le] at hx
+      have h1 : 6 * y < 19 * x := by nlinarith
+      have h2 : 60 * x < 19 * y := by nlinarith
+      have h3 : 3 * x < y := by nlinarith
+      obtain ⟨u, hu⟩ : ∃ u, 19 * x = 6 * y + u := ⟨19 * x - 6 * y, by omega⟩
+      obtain ⟨v, hv⟩ : ∃ v, 19 * y = 60 * x + v := ⟨19 * y - 60 * x, by omega⟩
+      have e1 : x = 19 * u + 6 * v := by omega
+      have e2 : y = 60 * u + 19 * v := by omega
+      have huv : v ^ 2 + 9 = 10 * u ^ 2 := by
+        subst e1 e2
+        nlinarith [h]
+      obtain ⟨n, hn⟩ := ih u (by omega) v huv
+      exact ⟨n + 3, by rw [g_add, hn, e1, e2]⟩
+
+def kk (n : ℕ) : ℕ := ((g n).1 ^ 2 - 1) / 8
+
+lemma odd_of_eq {x y : ℕ} (h : y ^ 2 + 9 = 10 * x ^ 2) : x % 2 = 1 ∧ y % 2 = 1 := by
+  have key : ∀ a < 8, ∀ b < 8, (b ^ 2 + 9) % 8 = (10 * a ^ 2) % 8 → a % 2 = 1 ∧ b % 2 = 1 := by
+    decide
+  have h' : ((y % 8) ^ 2 + 9) % 8 = (10 * (x % 8) ^ 2) % 8 := by
+    have := congrArg (· % 8) h
+    simpa [Nat.add_mod, Nat.mul_mod, Nat.pow_mod] using this
+  have := key (x % 8) (Nat.mod_lt _ (by norm_num)) (y % 8) (Nat.mod_lt _ (by norm_num)) h'
+  omega
+
+lemma odd_form {x : ℕ} (h : x % 2 = 1) : ∃ t, x = 2 * t + 1 := ⟨x / 2, by omega⟩
+
+lemma sq_form (t : ℕ) : 8 ∣ (2 * t + 1) ^ 2 - 1 := by
+  have h : (2 * t + 1) ^ 2 - 1 = 4 * (t * (t + 1)) := by
+    have : (2 * t + 1) ^ 2 = 4 * (t * (t + 1)) + 1 := by ring
     omega
+  rw [h]
+  obtain ⟨c, hc⟩ := (Nat.even_mul_succ_self t).two_dvd
+  exact ⟨c, by omega⟩
 
-/-- Twice applying the Pell unit gives the affine recurrence for triangular values. -/
-theorem orbit_identity (p : ℤ × ℤ) (hp : valid p) :
-    (up (up p)).2 * ((up (up p)).2 + 1) =
-      1442 * ((up p).2 * ((up p).2 + 1)) - p.2 * (p.2 + 1) + 198 := by
-  unfold valid at hp
-  dsimp [up]
-  linear_combination 72 * hp
+lemma kk_eq (n : ℕ) : 8 * kk n + 1 = (g n).1 ^ 2 := by
+  obtain ⟨t, ht⟩ := odd_form (odd_of_eq (g_eq n)).1
+  have hd : 8 ∣ (g n).1 ^ 2 - 1 := by rw [ht]; exact sq_form t
+  have hpos : 1 ≤ (g n).1 ^ 2 := by rw [ht]; exact Nat.one_le_pow _ _ (by omega)
+  have := Nat.mul_div_cancel' hd
+  unfold kk
+  omega
 
-theorem val_six (hn : ∀ n : ℕ, 0 ≤ (pt n).2) (n : ℕ) :
-    (val (n+6) : ℤ) = 1442 * (val (n+3) : ℤ) - (val n : ℤ) + 99 := by
-  have h := orbit_identity (pt n) (pt_valid n)
-  change (pt (n+6)).2 * ((pt (n+6)).2+1) =
-    1442 * ((pt (n+3)).2 * ((pt (n+3)).2+1)) - (pt n).2 * ((pt n).2+1) + 198 at h
-  rw [val_double_int _ (hn _), val_double_int _ (hn _), val_double_int _ (hn _)] at h
-  linarith
+lemma kk_mono : StrictMono kk := by
+  refine strictMono_nat_of_lt_succ fun n => ?_
+  have h1 := kk_eq n
+  have h2 := kk_eq (n + 1)
+  have h3 := (g_lt n).1
+  have : (g n).1 ^ 2 < (g (n + 1)).1 ^ 2 := Nat.pow_lt_pow_left h3 (by norm_num)
+  omega
 
-end A068085Proof
+def P (k : ℕ) : Prop := OMA.S_oeis_a068085.triangular k ∧ OMA.S_oeis_a068085.triangular (10 * k)
 
-open A068085Proof in
+lemma range_kk : Set.range kk = {k | P k} := by
+  ext k
+  constructor
+  · rintro ⟨n, rfl⟩
+    have hk := kk_eq n
+    have he := g_eq n
+    obtain ⟨t, ht⟩ := odd_form (odd_of_eq he).1
+    obtain ⟨s, hs⟩ := odd_form (odd_of_eq he).2
+    rw [ht] at hk he
+    rw [hs] at he
+    refine ⟨⟨t, ?_⟩, ⟨s, ?_⟩⟩ <;> nlinarith
+  · rintro ⟨⟨t, ht⟩, ⟨s, hs⟩⟩
+    obtain ⟨n, hn⟩ := g_surj (2 * t + 1) (2 * s + 1) (by nlinarith)
+    refine ⟨n, ?_⟩
+    have hk := kk_eq n
+    rw [hn] at hk
+    dsimp only at hk
+    nlinarith
+
+lemma nth_eq : Nat.nth P = kk := by
+  have hinf : {k | P k}.Infinite := by
+    rw [← range_kk]; exact Set.infinite_range_of_injective kk_mono.injective
+  exact ((Nat.nth_strictMono hinf).range_inj kk_mono).1
+    (by rw [Nat.range_nth_of_infinite hinf, range_kk])
+
+lemma step (n : ℕ) : (kk (n + 6) : ℤ) = 1442 * kk (n + 3) - kk n + 99 := by
+  have h0 : (8 * kk n + 1 : ℤ) = (g n).1 ^ 2 := by exact_mod_cast kk_eq n
+  have h3 : (8 * kk (n + 3) + 1 : ℤ) = (g (n + 3)).1 ^ 2 := by exact_mod_cast kk_eq (n + 3)
+  have h6 : (8 * kk (n + 6) + 1 : ℤ) = (g (n + 6)).1 ^ 2 := by exact_mod_cast kk_eq (n + 6)
+  have he : ((g n).2 ^ 2 + 9 : ℤ) = 10 * (g n).1 ^ 2 := by exact_mod_cast g_eq n
+  rw [show n + 6 = (n + 3) + 3 by omega] at h6 ⊢
+  rw [g_add, g_add] at h6
+  rw [g_add] at h3
+  push_cast at h3 h6
+  linarith [h0, h3, h6, he]
+
+end OMA.A068085
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a068085.main := by
   intro n
-  have ha := enum_eq (range_iff cover pt_nonneg)
+  have ha : ∀ m, OMA.S_oeis_a068085.a m = (OMA.A068085.kk m : ℤ) := fun m => by
+    rw [← OMA.A068085.nth_eq]; rfl
   simp only [ha]
-  have hs := val_six (fun j => (pt_nonneg j).2) n
-  have ht := val_six (fun j => (pt_nonneg j).2) (n+1)
-  change (val (n+7) : ℤ) = 1442 * (val (n+4) : ℤ) - (val (n+1) : ℤ) + 99 at ht
+  have h1 := OMA.A068085.step n
+  have h2 := OMA.A068085.step (n + 1)
+  rw [show n + 1 + 6 = n + 7 by omega, show n + 1 + 3 = n + 4 by omega] at h2
   linarith

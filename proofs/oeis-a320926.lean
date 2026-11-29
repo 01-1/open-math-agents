@@ -1,365 +1,189 @@
 import OMAStatements.S_oeis_a320926
 import Mathlib
 
-namespace OMA.S_oeis_a320926.Proof
+-- Both words satisfy S = 0 π(S). With F(n) = ⌊n α + ρ⌋ the image of the prefix of length n of the Sturmian word
+-- has length G(n) = 1 + 3n - 2F(n), and F(G(n) + r) = n - F(n) for r = 0, 1, 2 (r = 0 is all that is needed
+-- when the n-th letter is 1), because 1 - 3α = α (1 - 2α).
 
-private noncomputable def α : ℝ := 1 - 1 / Real.sqrt 2
-private noncomputable def ρ : ℝ := 3 / 2 - Real.sqrt 2
-private noncomputable def δ : ℝ := Real.sqrt 2 - 1
+namespace OMA.A320926
 
-private lemma sqrt2_pos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+open OMA.S_oeis_a320926
 
-private lemma sqrt2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+noncomputable def α : ℝ := 1 - 1 / Real.sqrt 2
+noncomputable def ρ : ℝ := 3 / 2 - Real.sqrt 2
 
-private lemma sqrt2_bounds : (1.41 : ℝ) < Real.sqrt 2 ∧ Real.sqrt 2 < (1.42 : ℝ) := by
-  have h0 : (0 : ℝ) ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
-  have hsq : Real.sqrt 2 ^ 2 = 2 := sqrt2_sq
-  constructor <;> nlinarith
+noncomputable def F (n : ℕ) : ℤ := ⌊(n : ℝ) * α + ρ⌋
 
-private lemma alpha_bounds : (0 : ℝ) < α ∧ α < 1 := by
-  have hs := sqrt2_pos
-  have hb := sqrt2_bounds
+lemma s2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+lemma s_lo : (1.414 : ℝ) < Real.sqrt 2 := Real.lt_sqrt_of_sq_lt (by norm_num)
+lemma s_hi : Real.sqrt 2 < 1.415 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
+
+lemma α_eq : α = 1 - Real.sqrt 2 / 2 := by
+  have h : Real.sqrt 2 ≠ 0 := by have := s_lo; positivity
   unfold α
-  have h1 : (0 : ℝ) < 1 / Real.sqrt 2 := by positivity
-  have h2 : 1 / Real.sqrt 2 < 1 := by
-    rw [div_lt_one hs]; linarith
+  field_simp
+  nlinarith [s2]
+
+lemma F_le (n : ℕ) : (F n : ℝ) ≤ n * α + ρ := Int.floor_le _
+lemma lt_F (n : ℕ) : (n : ℝ) * α + ρ < F n + 1 := Int.lt_floor_add_one _
+
+lemma F_zero : F 0 = 0 := by
+  unfold F ρ
+  rw [Int.floor_eq_iff]
+  have := s_lo; have := s_hi
+  push_cast
   constructor <;> linarith
 
-private lemma rho_bounds : (0 : ℝ) < ρ ∧ ρ < 1 := by
-  have hb := sqrt2_bounds
-  unfold ρ
-  constructor <;> linarith
+lemma F_bounds (n : ℕ) : 0 ≤ F n ∧ F n ≤ n := by
+  have h1 := s_lo; have h2 := s_hi
+  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  constructor
+  · apply Int.floor_nonneg.2
+    rw [α_eq, ρ]
+    nlinarith
+  · have h := F_le n
+    rw [α_eq, ρ] at h
+    have : (F n : ℝ) < (n : ℝ) + 1 := by nlinarith
+    have : F n < (n : ℤ) + 1 := by exact_mod_cast this
+    omega
 
-private lemma delta_bounds : (0 : ℝ) < δ ∧ δ < 1 := by
-  have hb := sqrt2_bounds
-  unfold δ
-  constructor <;> linarith
+/-- strictness, from irrationality of `√2` -/
+lemma F_ne (n : ℕ) : (F n : ℝ) ≠ n * α + ρ := by
+  intro h
+  rw [α_eq, ρ] at h
+  have hirr := irrational_sqrt_two
+  apply hirr
+  refine ⟨((n : ℚ) + 3 / 2 - F n) / ((n : ℚ) / 2 + 1), ?_⟩
+  push_cast
+  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  rw [div_eq_iff (by positivity)]
+  linarith
 
-private lemma alpha_plus_rho_bounds : (0 : ℝ) < α + ρ ∧ α + ρ < 1 := by
-  have hs := sqrt2_pos
-  have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-  have hinv : 1 / Real.sqrt 2 = Real.sqrt 2 / 2 := by
-    field_simp [hs.ne']; linarith
-  have hb := sqrt2_bounds
-  unfold α ρ
-  rw [hinv]
-  constructor <;> linarith
+noncomputable def G (n : ℕ) : ℕ := (1 + 3 * (n : ℤ) - 2 * F n).toNat
 
-private lemma mul_alpha_add_rho_ne_int (m : ℕ) (k : ℤ) :
-    (m : ℝ) * α + ρ ≠ (k : ℝ) := by
-  intro heq
-  have hs := sqrt2_pos
-  have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-  have hinv : 1 / Real.sqrt 2 = Real.sqrt 2 / 2 := by
-    field_simp [hs.ne']; linarith
-  unfold α ρ at heq
-  rw [hinv] at heq
-  have hlin : ((m : ℝ) + 2) * Real.sqrt 2 = 2 * (m : ℝ) + 3 - 2 * (k : ℝ) := by linarith
-  have hsq_eq : (2 : ℝ) * ((m : ℝ) + 2) ^ 2 = (2 * (m : ℝ) + 3 - 2 * (k : ℝ)) ^ 2 := by
-    calc (2 : ℝ) * ((m : ℝ) + 2) ^ 2
-        = (((m : ℝ) + 2) * Real.sqrt 2) ^ 2 := by
-          rw [mul_pow, sqrt2_sq]; ring
-      _ = (2 * (m : ℝ) + 3 - 2 * (k : ℝ)) ^ 2 := by rw [hlin]
-  have hint : (2 : ℤ) * ((m : ℤ) + 2) ^ 2 = (2 * (m : ℤ) + 3 - 2 * k) ^ 2 := by
-    exact_mod_cast hsq_eq
-  have heven : ((2 : ℤ) * ((m : ℤ) + 2) ^ 2) % 2 = 0 := by omega
-  have hodd : ((2 * (m : ℤ) + 3 - 2 * k) ^ 2) % 2 = 1 := by
-    set u : ℤ := (m : ℤ) + 1 - k
-    have : 2 * (m : ℤ) + 3 - 2 * k = 2 * u + 1 := by omega
-    rw [this]
-    have hsq' : (2 * u + 1) ^ 2 = 2 * (2 * u ^ 2 + 2 * u) + 1 := by ring
-    rw [hsq']; omega
+lemma G_eq (n : ℕ) : (G n : ℤ) = 1 + 3 * n - 2 * F n := by
+  have := F_bounds n
+  exact Int.toNat_of_nonneg (by omega)
+
+lemma F_G (n r : ℕ) (hr : r ≤ 2) : F (G n + r) = n - F n := by
+  have hG : (G n : ℝ) = 1 + 3 * n - 2 * F n := by exact_mod_cast G_eq n
+  have h1 := F_le n
+  have h2 := lt_F n
+  have h3 : (F n : ℝ) < n * α + ρ := lt_of_le_of_ne h1 (F_ne n)
+  have hs := s2; have hl := s_lo; have hu := s_hi
+  have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r
+  have hr2 : (r : ℝ) ≤ 2 := by exact_mod_cast hr
+  unfold F at *
+  rw [Int.floor_eq_iff]
+  push_cast
+  rw [hG]
+  set f : ℝ := ((⌊(n : ℝ) * α + ρ⌋ : ℤ) : ℝ) with hf
+  rw [α_eq, ρ] at *
+  constructor
+  · nlinarith [mul_pos (show (0 : ℝ) < Real.sqrt 2 - 1 by linarith) (sub_pos.2 h2),
+      mul_nonneg hr0 (show (0 : ℝ) ≤ 1 - Real.sqrt 2 / 2 by linarith)]
+  · nlinarith [mul_pos (show (0 : ℝ) < Real.sqrt 2 - 1 by linarith) (sub_pos.2 h3),
+      mul_nonneg (sub_nonneg.2 hr2) (show (0 : ℝ) ≤ 1 - Real.sqrt 2 / 2 by linarith)]
+
+noncomputable def t (i : ℕ) : ℕ := (F (i + 1) - F i).toNat
+
+lemma t_cases (i : ℕ) : F (i + 1) = F i ∨ F (i + 1) = F i + 1 := by
+  have h1 := F_le i; have h2 := lt_F i
+  have h3 := F_le (i + 1); have h4 := lt_F (i + 1)
+  have hl := s_lo; have hu := s_hi
+  rw [α_eq] at *
+  push_cast at *
+  have a1 : (F i : ℝ) < F (i + 1) + 1 := by linarith
+  have a2 : (F (i + 1) : ℝ) < F i + 2 := by linarith
+  have b1 : F i < F (i + 1) + 1 := by exact_mod_cast a1
+  have b2 : F (i + 1) < F i + 2 := by exact_mod_cast a2
   omega
 
-private lemma floor_nonneg (m : ℕ) : (0 : ℤ) ≤ ⌊(m : ℝ) * α + ρ⌋ := by
-  apply Int.floor_nonneg.mpr
-  have ha := alpha_bounds.1
-  have hr := rho_bounds.1
-  have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-  nlinarith
+noncomputable def T (n : ℕ) : List ℕ := (List.range n).map t
 
-private lemma floor_le_self (m : ℕ) : ⌊(m : ℝ) * α + ρ⌋ ≤ (m : ℤ) := by
-  have ha := alpha_bounds.2
-  have hr := rho_bounds.2
-  have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-  have hlt : (m : ℝ) * α + ρ < (((m : ℤ) + 1 : ℤ) : ℝ) := by
-    push_cast; nlinarith
-  exact Int.lt_add_one_iff.mp (Int.floor_lt.mpr hlt)
+lemma T_succ (n : ℕ) : T (n + 1) = T n ++ [t n] := by
+  simp [T, List.range_succ]
 
-private lemma sturmian_eq_zero_or_one (m : ℕ) :
-    sturmian α ρ m = 0 ∨ sturmian α ρ m = 1 := by
-  unfold sturmian
-  have ha := alpha_bounds
-  have h1 : (m : ℝ) * α + ρ < ((m + 1 : ℕ) : ℝ) * α + ρ := by
-    push_cast; linarith
-  have h2 : ((m + 1 : ℕ) : ℝ) * α + ρ < (m : ℝ) * α + ρ + 1 := by
-    push_cast; linarith
-  have hle : ⌊(m : ℝ) * α + ρ⌋ ≤ ⌊((m + 1 : ℕ) : ℝ) * α + ρ⌋ := Int.floor_mono h1.le
-  have hlt : ⌊((m + 1 : ℕ) : ℝ) * α + ρ⌋ < ⌊(m : ℝ) * α + ρ⌋ + 2 := by
-    have : ((m + 1 : ℕ) : ℝ) * α + ρ < ((⌊(m : ℝ) * α + ρ⌋ + 2 : ℤ) : ℝ) := by
-      have hf := Int.lt_floor_add_one ((m : ℝ) * α + ρ)
-      push_cast; linarith
-    exact Int.floor_lt.mpr this
-  omega
+lemma morph_append (u v : List ℕ) : pellMorph (u ++ v) = pellMorph u ++ pellMorph v := by
+  simp [pellMorph]
 
-private noncomputable def sNat (m : ℕ) : ℕ := (sturmian α ρ m).toNat
-
-private lemma sNat_cast (m : ℕ) : (sNat m : ℤ) = sturmian α ρ m := by
-  unfold sNat
-  rcases sturmian_eq_zero_or_one m with h | h <;> simp [h]
-
-private noncomputable def L (m : ℕ) : ℕ :=
-  1 + 3 * m - 2 * (⌊(m : ℝ) * α + ρ⌋).toNat
-
-private lemma L_cast (m : ℕ) :
-    (L m : ℝ) = 1 + 3 * (m : ℝ) - 2 * ((⌊(m : ℝ) * α + ρ⌋ : ℤ) : ℝ) := by
-  have h0 := floor_nonneg m
-  have hle := floor_le_self m
-  have htoNat : ((⌊(m : ℝ) * α + ρ⌋).toNat : ℤ) = ⌊(m : ℝ) * α + ρ⌋ := Int.toNat_of_nonneg h0
-  have hsub : 2 * (⌊(m : ℝ) * α + ρ⌋).toNat ≤ 1 + 3 * m := by omega
-  unfold L
-  rw [Nat.cast_sub hsub]
-  push_cast
-  have hreal : ((⌊(m : ℝ) * α + ρ⌋).toNat : ℝ) = (⌊(m : ℝ) * α + ρ⌋ : ℝ) := by
-    exact_mod_cast htoNat
-  rw [hreal]
-
-/-- Core algebraic identity: `L(m) * α + ρ = (m - k) + δ * (1 - θ)` where
-`k = ⌊m * α + ρ⌋` and `θ = m * α + ρ - k`. -/
-private lemma L_mul_alpha_add_rho (m : ℕ) :
-    let k : ℤ := ⌊(m : ℝ) * α + ρ⌋
-    let θ : ℝ := (m : ℝ) * α + ρ - (k : ℝ)
-    (L m : ℝ) * α + ρ = ((m : ℤ) - k : ℤ) + δ * (1 - θ) := by
-  intro k θ
-  have hs := sqrt2_pos
-  have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-  have hinv : 1 / Real.sqrt 2 = Real.sqrt 2 / 2 := by
-    field_simp [hs.ne']; linarith
-  rw [L_cast m]
-  dsimp only [θ, k]
-  unfold α ρ δ
-  rw [hinv]
-  push_cast
-  nlinarith [sqrt2_sq]
-
-private lemma sNat_zero : sNat 0 = 0 := by
-  have h1 : ⌊((0 : ℕ) : ℝ) * α + ρ⌋ = 0 := by
-    rw [Int.floor_eq_iff]; have := rho_bounds; norm_num; constructor <;> linarith
-  have h2 : ⌊((0 + 1 : ℕ) : ℝ) * α + ρ⌋ = 0 := by
-    rw [Int.floor_eq_iff]; have := alpha_plus_rho_bounds; norm_num; constructor <;> linarith
-  unfold sNat sturmian
-  rw [h1, h2]; norm_num
-
-private lemma step_zero (m : ℕ) (hm : sNat m = 0) :
-    L (m + 1) = L m + 3 ∧ sNat (L m) = 0 ∧ sNat (L m + 1) = 0 ∧ sNat (L m + 2) = 1 := by
-  set k : ℤ := ⌊(m : ℝ) * α + ρ⌋
-  set θ : ℝ := (m : ℝ) * α + ρ - (k : ℝ)
-  have hst : sturmian α ρ m = 0 := by rw [← sNat_cast m, hm]; rfl
-  have hk_succ : ⌊((m + 1 : ℕ) : ℝ) * α + ρ⌋ = k := by
-    unfold sturmian at hst; omega
-  have hL_step : L (m + 1) = L m + 3 := by
-    have h0 := floor_nonneg m
-    have hle := floor_le_self m
-    have htoNat : ((⌊(m : ℝ) * α + ρ⌋).toNat : ℤ) = k := Int.toNat_of_nonneg h0
-    unfold L; rw [hk_succ]; omega
-  have hθ_pos : 0 < θ := by
-    have hge : 0 ≤ θ := sub_nonneg.mpr (Int.floor_le _)
-    have hne : θ ≠ 0 := by
-      intro h0
-      exact mul_alpha_add_rho_ne_int m k (by dsimp only [θ] at h0; linarith)
-    exact lt_of_le_of_ne hge hne.symm
-  have hθ_lt1 : θ < 1 := by
-    dsimp only [θ, k]; linarith [Int.lt_floor_add_one ((m : ℝ) * α + ρ)]
-  have hθ_plus_α : θ + α < 1 := by
-    have hlt := Int.lt_floor_add_one (((m + 1 : ℕ) : ℝ) * α + ρ)
-    rw [hk_succ] at hlt
-    dsimp only [θ]; push_cast at hlt; linarith
-  have hbase : (L m : ℝ) * α + ρ = ((m : ℤ) - k : ℤ) + δ * (1 - θ) := L_mul_alpha_add_rho m
-  push_cast at hbase
-  have hs := sqrt2_pos
-  have hinv : 1 / Real.sqrt 2 = Real.sqrt 2 / 2 := by
-    have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-    field_simp [hs.ne']; linarith
-  have hδ_add_2α : δ + 2 * α = 1 := by unfold δ α; rw [hinv]; ring
-  have hδα_add_3α : δ * α + 3 * α = 1 := by
-    unfold δ α; rw [hinv]; nlinarith [sqrt2_sq]
-  have hδ_pos := delta_bounds.1
-  have hα_bounds := alpha_bounds
-  have hf0 : ⌊(L m : ℝ) * α + ρ⌋ = (m : ℤ) - k := by
-    rw [Int.floor_eq_iff, hbase]; push_cast
-    constructor <;> nlinarith
-  have hf1 : ⌊((L m + 1 : ℕ) : ℝ) * α + ρ⌋ = (m : ℤ) - k := by
-    rw [Int.floor_eq_iff]
-    have h1 : ((L m + 1 : ℕ) : ℝ) * α + ρ = ((m : ℤ) - k : ℤ) + (δ * (1 - θ) + α) := by
-      push_cast; linarith
-    rw [h1]; push_cast
-    constructor <;> nlinarith
-  have hf2 : ⌊((L m + 2 : ℕ) : ℝ) * α + ρ⌋ = (m : ℤ) - k := by
-    rw [Int.floor_eq_iff]
-    have h2 : ((L m + 2 : ℕ) : ℝ) * α + ρ = ((m : ℤ) - k : ℤ) + (δ * (1 - θ) + 2 * α) := by
-      push_cast; linarith
-    rw [h2]; push_cast
-    constructor <;> nlinarith
-  have hf3 : ⌊((L m + 3 : ℕ) : ℝ) * α + ρ⌋ = (m : ℤ) - k + 1 := by
-    rw [Int.floor_eq_iff]
-    have h3 : ((L m + 3 : ℕ) : ℝ) * α + ρ = ((m : ℤ) - k : ℤ) + (δ * (1 - θ) + 3 * α) := by
-      push_cast; linarith
-    rw [h3]; push_cast
-    constructor <;> nlinarith
-  refine ⟨hL_step, ?_, ?_, ?_⟩
-  · unfold sNat sturmian; rw [hf0, hf1]; norm_num
-  · unfold sNat sturmian; rw [hf1, show L m + 1 + 1 = L m + 2 by omega, hf2]; norm_num
-  · unfold sNat sturmian; rw [hf2, show L m + 2 + 1 = L m + 3 by omega, hf3]; norm_num
-
-private lemma step_one (m : ℕ) (hm : sNat m = 1) :
-    L (m + 1) = L m + 1 ∧ sNat (L m) = 0 := by
-  set k : ℤ := ⌊(m : ℝ) * α + ρ⌋
-  set θ : ℝ := (m : ℝ) * α + ρ - (k : ℝ)
-  have hst : sturmian α ρ m = 1 := by rw [← sNat_cast m, hm]; rfl
-  have hk_succ : ⌊((m + 1 : ℕ) : ℝ) * α + ρ⌋ = k + 1 := by
-    unfold sturmian at hst; omega
-  have hL_step : L (m + 1) = L m + 1 := by
-    have h0 := floor_nonneg m
-    have hle := floor_le_self m
-    have htoNat : ((⌊(m : ℝ) * α + ρ⌋).toNat : ℤ) = k := Int.toNat_of_nonneg h0
-    have htoNat1 : ((k + 1 : ℤ).toNat : ℤ) = k + 1 := Int.toNat_of_nonneg (by omega)
-    unfold L; rw [hk_succ]; omega
-  have hθ_lt1 : θ < 1 := by
-    dsimp only [θ, k]; linarith [Int.lt_floor_add_one ((m : ℝ) * α + ρ)]
-  have hθ_plus_α : 1 ≤ θ + α := by
-    have hle := Int.floor_le (((m + 1 : ℕ) : ℝ) * α + ρ)
-    rw [hk_succ] at hle
-    dsimp only [θ]; push_cast at hle; linarith
-  have hbase : (L m : ℝ) * α + ρ = ((m : ℤ) - k : ℤ) + δ * (1 - θ) := L_mul_alpha_add_rho m
-  push_cast at hbase
-  have hs := sqrt2_pos
-  have hinv : 1 / Real.sqrt 2 = Real.sqrt 2 / 2 := by
-    have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-    field_simp [hs.ne']; linarith
-  have hδα_add_α : δ * α + α = δ := by
-    unfold δ α; rw [hinv]; nlinarith [sqrt2_sq]
-  have hδ_bounds := delta_bounds
-  have hα_bounds := alpha_bounds
-  have hf0 : ⌊(L m : ℝ) * α + ρ⌋ = (m : ℤ) - k := by
-    rw [Int.floor_eq_iff, hbase]; push_cast
-    constructor <;> nlinarith
-  have hf1 : ⌊((L m + 1 : ℕ) : ℝ) * α + ρ⌋ = (m : ℤ) - k := by
-    rw [Int.floor_eq_iff]
-    have h1 : ((L m + 1 : ℕ) : ℝ) * α + ρ = ((m : ℤ) - k : ℤ) + (δ * (1 - θ) + α) := by
-      push_cast; linarith
-    rw [h1]; push_cast
-    constructor <;> nlinarith
-  refine ⟨hL_step, ?_⟩
-  unfold sNat sturmian; rw [hf0, hf1]; norm_num
-
-private noncomputable def sturmList (M : ℕ) : List ℕ :=
-  (List.range M).map sNat
-
-private lemma sturmList_succ (M : ℕ) :
-    sturmList (M + 1) = sturmList M ++ [sNat M] := by
-  unfold sturmList
-  rw [List.range_succ, List.map_append, List.map_singleton]
-
-private lemma sturmList_morph (M : ℕ) :
-    0 :: pellMorph (sturmList M) = sturmList (L M) := by
-  induction M with
+lemma T_image (n : ℕ) : [0] ++ pellMorph (T n) = T (G n) := by
+  induction n with
   | zero =>
-    have hL0 : L 0 = 1 := by
-      unfold L
-      have hf : ⌊((0 : ℕ) : ℝ) * α + ρ⌋ = 0 := by
-        rw [Int.floor_eq_iff]; have := rho_bounds; norm_num; constructor <;> linarith
-      rw [hf]; norm_num
-    rw [hL0]
-    simp [sturmList, pellMorph, sNat_zero]
-  | succ M ih =>
-    rw [sturmList_succ]
-    have hflat : pellMorph (sturmList M ++ [sNat M]) =
-        pellMorph (sturmList M) ++ pellMorph [sNat M] := by
-      unfold pellMorph; exact List.flatMap_append
-    rw [hflat, ← List.cons_append, ih]
-    have h01 : sNat M = 0 ∨ sNat M = 1 := by
-      rcases sturmian_eq_zero_or_one M with h | h
-      · left; unfold sNat; rw [h]; rfl
-      · right; unfold sNat; rw [h]; rfl
-    rcases h01 with h0 | h1
-    · rcases step_zero M h0 with ⟨hL, hs0, hs1, hs2⟩
-      rw [hL, h0]
-      simp only [pellMorph, List.flatMap_cons, List.flatMap_nil, List.append_nil, ↓reduceIte]
-      rw [sturmList_succ, sturmList_succ, sturmList_succ, hs0, hs1, hs2]
-      simp [List.append_assoc]
-    · rcases step_one M h1 with ⟨hL, hs0⟩
-      rw [hL, h1]
-      simp only [pellMorph, List.flatMap_cons, List.flatMap_nil, List.append_nil,
-        show ¬ (1 = 0) by decide, ↓reduceIte]
-      rw [sturmList_succ, hs0]
+    have hG : G 0 = 0 + 1 := by simp [G, F_zero]
+    have h := F_G 0 0 (by norm_num)
+    rw [hG] at h
+    rw [hG, T_succ]
+    simp only [F_zero] at h
+    simp [T, t, pellMorph, F_zero, h]
+  | succ n ih =>
+    rw [T_succ, morph_append, ← List.append_assoc, ih]
+    have g0 := F_G n 0 (by norm_num)
+    have g1 := F_G n 1 (by norm_num)
+    have g2 := F_G n 2 (by norm_num)
+    have g3 := F_G (n + 1) 0 (by norm_num)
+    have e := G_eq n
+    have e' := G_eq (n + 1)
+    simp only [Nat.add_zero] at g0 g3
+    rcases t_cases n with h | h
+    · have hG : G (n + 1) = G n + 1 + 1 + 1 := by push_cast at e'; omega
+      rw [hG] at g3 ⊢
+      rw [T_succ, T_succ, T_succ]
+      have ht : t n = 0 := by simp [t, h]
+      have t0 : t (G n) = 0 := by simp [t, g0, g1]
+      have t1 : t (G n + 1) = 0 := by simp [t, g1, g2]
+      have t2 : t (G n + 1 + 1) = 1 := by
+        unfold t
+        rw [g3, show G n + 1 + 1 = G n + 2 by omega, g2, h]
+        push_cast
+        simp
+      rw [ht, t0, t1, t2]
+      simp [pellMorph]
+    · have hG : G (n + 1) = G n + 1 := by push_cast at e'; omega
+      rw [hG, T_succ]
+      have ht : t n = 1 := by simp [t, h]
+      have t0 : t (G n) = 0 := by simp [t, g0, g1]
+      rw [ht, t0]
+      simp [pellMorph]
 
-private lemma prefixConcat_succ_eq (k : ℕ) :
-    prefixConcat (k + 1) = 0 :: pellMorph (prefixConcat k) := by
+lemma concat_succ (k : ℕ) : prefixConcat (k + 1) = [0] ++ pellMorph (prefixConcat k) := by
   induction k with
   | zero => rfl
   | succ k ih =>
-    change prefixConcat (k + 1) ++ pellMorph (segment (k + 1)) =
-      0 :: pellMorph (prefixConcat k ++ segment (k + 1))
-    rw [ih, List.cons_append]
-    congr 1
-    unfold pellMorph
-    exact List.flatMap_append.symm
+    rw [show prefixConcat (k + 1 + 1) = prefixConcat (k + 1) ++ segment (k + 1 + 1) from rfl]
+    conv_lhs => rw [ih]
+    rw [show prefixConcat (k + 1) = prefixConcat k ++ segment (k + 1) from rfl, morph_append,
+      List.append_assoc]
+    rfl
 
-private lemma prefixConcat_eq_sturmList (k : ℕ) :
-    prefixConcat k = sturmList (prefixConcat k).length := by
+lemma concat_eq (k : ℕ) : ∃ N, k + 1 ≤ N ∧ prefixConcat k = T N := by
   induction k with
   | zero =>
-    change [0] = sturmList 1
-    simp [sturmList, sNat_zero]
+    refine ⟨G 0, ?_, ?_⟩
+    · have := G_eq 0; rw [F_zero] at this; push_cast at this; omega
+    · rw [← T_image]; rfl
   | succ k ih =>
-    have h1 : prefixConcat (k + 1) = sturmList (L (prefixConcat k).length) := by
-      rw [prefixConcat_succ_eq]
-      conv_lhs => rw [ih]
-      rw [sturmList_morph]
-    have hlen : (prefixConcat (k + 1)).length = L (prefixConcat k).length := by
-      rw [h1]; simp [sturmList]
-    rw [hlen, h1]
+    obtain ⟨N, h1, h2⟩ := ih
+    refine ⟨G N, ?_, ?_⟩
+    · have := G_eq N; have := F_bounds N; omega
+    · rw [concat_succ, h2, T_image]
 
-private lemma segment_length_pos (k : ℕ) : 1 ≤ (segment k).length := by
-  induction k with
-  | zero => simp [segment]
-  | succ k ih =>
-    change 1 ≤ (pellMorph (segment k)).length
-    cases h : segment k with
-    | nil => rw [h] at ih; simp at ih
-    | cons b bs =>
-      unfold pellMorph
-      rw [List.flatMap_cons, List.length_append]
-      split_ifs
-      · simp; omega
-      · simp
+end OMA.A320926
 
-private lemma prefixConcat_length_ge (k : ℕ) : k + 1 ≤ (prefixConcat k).length := by
-  induction k with
-  | zero => simp [prefixConcat, segment]
-  | succ k ih =>
-    change k + 2 ≤ (prefixConcat k ++ segment (k + 1)).length
-    rw [List.length_append]
-    have := segment_length_pos (k + 1)
-    omega
-
-private lemma main_proof :
-    ∀ n ≥ 1,
-      (a n : ℤ) = sturmian (1 - 1 / Real.sqrt 2) (3 / 2 - Real.sqrt 2) (n - 1) := by
+open OMA.A320926 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a320926.main := by
   intro n hn
-  unfold a
-  rw [if_neg (by omega)]
-  have hlen : n - 1 < (prefixConcat n).length := by
-    have := prefixConcat_length_ge n; omega
-  rw [prefixConcat_eq_sturmList n]
-  unfold sturmList
-  have hget : ((List.range (prefixConcat n).length).map sNat).getD (n - 1) 0 = sNat (n - 1) := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hlen]
-    rfl
-  rw [hget]
-  exact sNat_cast (n - 1)
-
-end OMA.S_oeis_a320926.Proof
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a320926.main :=
-  OMA.S_oeis_a320926.Proof.main_proof
+  obtain ⟨N, h1, h2⟩ := concat_eq n
+  unfold OMA.S_oeis_a320926.a OMA.S_oeis_a320926.sturmian
+  rw [if_neg (by omega), h2]
+  have hg : (T N).getD (n - 1) 0 = t (n - 1) := by
+    unfold T
+    rw [List.getD_eq_getElem _ _ (by simp; omega)]
+    simp
+  rw [hg]
+  have hf : F (n - 1 + 1) - F (n - 1) = ((t (n - 1) : ℕ) : ℤ) := by
+    unfold t
+    rw [Int.toNat_of_nonneg]
+    rcases t_cases (n - 1) with h | h <;> omega
+  rw [← hf]
+  rfl
