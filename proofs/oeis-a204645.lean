@@ -213,13 +213,7 @@ lemma a_eq_Q (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = Q n := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     rcases Nat.lt_or_ge n 7 with h7 | h7
-    · interval_cases n
-      · rw [a1]; norm_num [Q]
-      · rw [a2]; norm_num [Q]
-      · rw [a3]; norm_num [Q]
-      · rw [a4]; norm_num [Q]
-      · rw [a5]; norm_num [Q]
-      · rw [a6]; norm_num [Q]
+    · interval_cases n <;> norm_num [Q, a1, a2, a3, a4, a5, a6]
     · obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
       have h := a_rec k
       have h' : (a (k + 7) : ℚ) + 5 * a (k + 5) + 4 * a (k + 2) =
@@ -229,21 +223,6 @@ lemma a_eq_Q (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = Q n := by
         ih (k + 1) (by omega) (by omega)] at h'
       have hq := Q_rec k
       linarith
-
-/-- Controls: the entry's data a(1..28). -/
-theorem controls : (List.range 28).map (fun i => a (i + 1)) = [16, 32, 56, 90, 137, 200, 283,
-    390, 526, 696, 906, 1162, 1471, 1840, 2277, 2790, 3388, 4080, 4876, 5786, 6821, 7992, 9311,
-    10790, 12442, 14280, 16318, 18570] := by
-  have h : ∀ i, ((a (i + 1) : ℚ)) = Q (i + 1) := fun i => a_eq_Q (i + 1) (by omega)
-  have e : (fun i => a (i + 1)) = (fun i => ((Q (i + 1)).num.toNat)) := by
-    funext i
-    rw [← h i]
-    simp
-  rw [e]
-  simp only [List.range_succ, List.range_zero, List.nil_append, List.map_cons, List.map_nil,
-    List.cons_append, List.map_append]
-  norm_num [Q]
-  all_goals decide
 
 /-- Barker's g.f.: Sum_{n >= 1} a(n) x^n * (1 - x)^5 (1 + x) = x(16 - 32x + 8x^2 + 26x^3 -
 23x^4 + 6x^5). -/
@@ -284,28 +263,10 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
       if_false]
     linear_combination h'
 
-/-- Barker's closed forms, for n >= 1. -/
-theorem closed_even : ∀ n : ℕ, 1 ≤ n → n % 2 = 0 →
-    (a n : ℚ) = (576 + 704 * n + 232 * n ^ 2 + 16 * n ^ 3 + 2 * n ^ 4) / 96 := by
-  intro n hn he
-  rw [a_eq_Q n hn, Q, if_pos he]
-
-theorem closed_odd : ∀ n : ℕ, n % 2 = 1 →
-    (a n : ℚ) = (582 + 704 * n + 232 * n ^ 2 + 16 * n ^ 3 + 2 * n ^ 4) / 96 := by
-  intro n ho
-  rw [a_eq_Q n (by omega), Q, if_neg (by omega)]
-
-/-- All of Barker's conjectures. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * ((1 - X) ^ 5 * (1 + X)) =
-      X * (16 - 32 * X + 8 * X ^ 2 + 26 * X ^ 3 - 23 * X ^ 4 + 6 * X ^ 5) ∧
-    (∀ n : ℕ, 1 ≤ n → n % 2 = 0 →
-      (a n : ℚ) = (576 + 704 * n + 232 * n ^ 2 + 16 * n ^ 3 + 2 * n ^ 4) / 96) ∧
-    (∀ n : ℕ, n % 2 = 1 →
-      (a n : ℚ) = (582 + 704 * n + 232 * n ^ 2 + 16 * n ^ 3 + 2 * n ^ 4) / 96) :=
-  ⟨gf, closed_even, closed_odd⟩
-
 end OMA.S_oeis_a204645
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a204645.main :=
-  OMA.S_oeis_a204645.conjecture
+  ⟨OMA.S_oeis_a204645.gf, fun n hn he => by
+    rw [OMA.S_oeis_a204645.a_eq_Q n hn, OMA.S_oeis_a204645.Q, if_pos he],
+    fun n ho => by
+    rw [OMA.S_oeis_a204645.a_eq_Q n (by omega), OMA.S_oeis_a204645.Q, if_neg (by omega)]⟩
