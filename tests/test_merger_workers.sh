@@ -153,6 +153,34 @@ rm "$ROOT/base/.github/merger-budget-windows" "$OMA_TOKEN_FILE"
   echo "use $expiry" > "$ROOT/base/.github/merger-budget-windows"
   observe 30 5020 32
 )
+# When GraphQL is entirely unused its reset may track the wall clock.
+# A positive REST decrement on the same credential and REST reset is still
+# required. A used GraphQL bucket, a new REST bucket, or missing fields
+# cannot borrow the history of the idle bucket.
+(
+  ROOT="$ROOT/idle"; mkdir -p "$ROOT/base/.github"; touch "$ROOT/queue.tsv" "$ROOT/verdicts.log"
+  cd "$ROOT"; control="$ROOT/base/.github/merger-workers"; OMA_TOKEN_FILE="$ROOT/token"
+  SLOTS=2; MAXS=12; echo "use 12 $expiry" > "$control"
+  echo "idle $expiry" > "$ROOT/base/.github/merger-budget-windows"
+  echo token > "$OMA_TOKEN_FILE"; echo 2 > busy
+  clock=$NOW; reset_value=$(( NOW + 600 ))
+  date() { if [[ "${!#}" == +%s ]]; then echo "$clock"; else command date "$@"; fi; }
+  gh() { echo "$rem_value $reset_value $graph_left $graph_reset 15000 $graph_extra"; }
+  graph_left=10000; graph_extra="10000 0"
+  read_sample() {
+    clock=$(( clock + 15 )); rem_value=$1; graph_reset=$(( clock + ${3:-3600} )); budget
+    [[ $(cat slots_cap) == "$2" ]]
+  }
+  read_sample 5000 2; read_sample 4990 12; read_sample 4990 2
+  read_sample 4980 12; reset_value=$(( reset_value + 100 ))
+  read_sample 4900 2
+  # The cap from a second observed window still governs.
+  graph_left=9999; graph_extra="10000 1"
+  read_sample 4890 2; read_sample 4880 2
+  graph_left=10000; graph_extra=""
+  read_sample 4870 2; read_sample 4860 2
+  graph_extra="10000 0"; read_sample 4850 2 300; read_sample 4840 2 300
+)
 rem_value=13995; sample 14000; [[ $(cat slots_cap) = 12 ]]
 # Run the actual dispatch loop with ordinary workers held open on a local signal.
 declare -A SPID=() SLOT_TICKET=() SLOT_HEADS=() SLOT_ROW=() SLOT_FAST=()
