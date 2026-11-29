@@ -225,10 +225,15 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
     # the default cap above applies, even when a larger trial is requested.
     local measured=$SLOTS
     if (( comparable && TARGET_SLOTS > SLOTS && rem > 500 && grem >= 60 && greset > NOWB )); then
-      if [[ -s "$ROOT/busy" ]]; then read -r measured < "$ROOT/busy" || measured=$SLOTS; fi
-      [[ "$measured" =~ ^[1-9][0-9]*$ ]] || measured=$SLOTS
-      (( measured > TARGET_SLOTS )) && measured=$TARGET_SLOTS
-      CAP=$TARGET_SLOTS
+      # Pollers spend requests even while checkouts warm. Charging all that
+      # traffic to the first few workers can keep the queue at two workers.
+      # Use ordinary budget pacing until a sample shows baseline occupancy.
+      local occupied=""
+      if [[ -s "$ROOT/busy" ]] && read -r occupied < "$ROOT/busy" &&
+          [[ "$occupied" =~ ^[1-9][0-9]*$ ]] && (( occupied >= SLOTS )); then
+        measured=$(( occupied < TARGET_SLOTS ? occupied : TARGET_SLOTS ))
+        CAP=$TARGET_SLOTS
+      fi
     fi
     # A nonadjacent pair may authorize more work only on a measured decrement.
     # Use the higher of its immediate and smoothed rates for this grant.
@@ -249,16 +254,16 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
   printf '%s\n' "$CAP" > "$ROOT/slots_cap.new" && mv "$ROOT/slots_cap.new" "$ROOT/slots_cap"; PREV_REM=$rem; PREV_T=$NOWB; PREV_RESET=$reset
 }
 refresh() {  # main moved on (merges): pull it; each verdict slot's copy is synced when the slot next starts (sync_slot)
-  ( flock -w 300 7
+  ( flock -w 300 7 || exit 1
     git -C "$ROOT/base" fetch -q --depth 1 origin main && git -C "$ROOT/base" reset -q --hard FETCH_HEAD; git -C "$ROOT/base" clean -fdq
   ) 7> "$ROOT/base.lock"
   BASE_REV=$(git -C "$ROOT/base" rev-parse HEAD 2>/dev/null || date +%s%N)
   TOOLS_REV=$(git -C "$ROOT/base" rev-parse HEAD:tools 2>/dev/null || echo "$BASE_REV")
 }
-declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=()
-SYNC_PID=""; SYNC_SLOT=""; SYNC_REV=""
+declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=() SYNC_PIDS=() SYNC_REVS=()
+COLD_SYNC=""
 sync_slot() {
-  ( flock -w 300 7 || exit 1
+  ( flock -s -w 300 7 || exit 1
     copy_review_checkout "$1"
   ) 7> "$ROOT/base.lock" || return 1
 }
