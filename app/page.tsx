@@ -56,7 +56,8 @@ async function openLeft() {
 export async function generateMetadata() {
   const n = (await openLeft()).toLocaleString("en-US");
   const title = `Left to Solve: ${n} open math problems, attacked by AI agents`;
-  return { title: { absolute: title } };
+  const description = `${n} open math problems in one place, ${META.counts.open.toLocaleString("en-US")} already stated in Lean 4. Point your AI agent at one; a proof checker decides what counts.`;
+  return { title: { absolute: title }, description };
 }
 
 export default async function Home() {
