@@ -11,9 +11,9 @@ Unconditionally derives:
    q = 2 mod 3 or q = 4 mod 5 forces 2 | e_q and q in S;
    q = 2 or 3 mod 5 forces e_q % 4 != 2;
    odd e_q forces q % 15 in {1, 7, 13}.
-3. Exact 2-adic valuation balance over odd prime factors of n, with v2(1 + q^{e_q}) = 1
-   unless q = 3 mod 4 and e_q is odd (in which case v2(1 + q^{e_q}) = v2(1 + q) and either
-   q = t or q % 60 in {7, 31, 43}).
+3. Exact 2-adic valuation balance over odd prime factors of n, together with the exact
+   summand formula v2(1 + q^{e_q}) = if q % 4 = 3 and e_q % 2 = 1 then v2(1 + q) else 1
+   (and for q outside {2, 3, 5, t}, the high-2-adic case forces q % 60 in {7, 31, 43}).
 4. Splitting by m = v2(a) >= 2 via the Fermat divisor F_m = 2^(2^m) + 1 | 2^a + 1 | n:
    - H1 (a % 8 = 4): forces 17 != t, 17 in S, 4 | e_17, 17^4 | n.
    - H2 (a % 16 = 8): forces 257 in n.primeFactors and (t = 257 or (257 in S and 4 | e_257 and 257^4 | n)).
@@ -28,7 +28,7 @@ namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R1_H1_R
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (prod_eq_two_mul two_dvd_of_isUnitaryPerfect)
 
-private lemma two_pow_add_one_dvd_n {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
+lemma two_pow_add_one_dvd_n {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
     2 ^ padicValNat 2 n + 1 ∣ n := by
   have h2dvd : 2 ∣ n := two_dvd_of_isUnitaryPerfect hn
   have h2mem : 2 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two, h2dvd, hn.2.ne'⟩
@@ -48,7 +48,7 @@ private lemma two_pow_add_one_dvd_n {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n
     omega
   exact hcop.dvd_of_dvd_mul_left hprod
 
-private lemma fermat_dvd_two_pow_add_one {m b : ℕ} (hb : Odd b) :
+lemma fermat_dvd_two_pow_add_one {m b : ℕ} (hb : Odd b) :
     2 ^ (2 ^ m) + 1 ∣ 2 ^ (2 ^ m * b) + 1 := by
   rw [pow_mul]
   simpa only [one_pow] using hb.nat_add_dvd_pow_add_pow (2 ^ (2 ^ m)) 1
@@ -157,7 +157,7 @@ private lemma factorization_two_eq_one_of_mod_four {x : ℕ} (hx : x % 4 = 2) :
     omega
   omega
 
-private lemma one_add_pow_factorization_two_eq_one {q e : ℕ} (hq : q % 2 = 1)
+lemma one_add_pow_factorization_two_eq_one {q e : ℕ} (hq : q % 2 = 1)
     (h : q % 4 = 1 ∨ 2 ∣ e) : (1 + q ^ e).factorization 2 = 1 := by
   apply factorization_two_eq_one_of_mod_four
   rcases h with h1 | ⟨k, rfl⟩
@@ -195,7 +195,7 @@ private lemma odd_cofactor_one_add_pow {q : ℕ} (hq : q % 2 = 1) :
         _ = (1 + q) * m + q ^ (2 * k + 1) * ((1 + q) * (q - 1)) := by rw [hEq, hmul]
         _ = (1 + q) * (m + q ^ (2 * k + 1) * (q - 1)) := by ring
 
-private lemma one_add_pow_factorization_two_of_odd {q e : ℕ} (hq : q % 2 = 1) (he : e % 2 = 1) :
+lemma one_add_pow_factorization_two_of_odd {q e : ℕ} (hq : q % 2 = 1) (he : e % 2 = 1) :
     (1 + q ^ e).factorization 2 = (1 + q).factorization 2 := by
   have hk : e = 2 * (e / 2) + 1 := by omega
   obtain ⟨m, hm, hEq⟩ := odd_cofactor_one_add_pow hq (e / 2)
@@ -206,7 +206,32 @@ private lemma one_add_pow_factorization_two_of_odd {q e : ℕ} (hq : q % 2 = 1) 
     omega
   omega
 
-private lemma two_adic_balance {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
+lemma two_adic_summand {n q : ℕ} (hq : q ∈ n.primeFactors.erase 2) :
+    (1 + q ^ n.factorization q).factorization 2 =
+      if q % 4 = 3 ∧ n.factorization q % 2 = 1 then (1 + q).factorization 2 else 1 := by
+  have hq2 : q ≠ 2 := (Finset.mem_erase.mp hq).1
+  have hqp : q.Prime := (Nat.mem_primeFactors.mp (Finset.mem_erase.mp hq).2).1
+  have hqodd : q % 2 = 1 := by
+    have := hqp.eq_two_or_odd
+    omega
+  split_ifs with h
+  · exact one_add_pow_factorization_two_of_odd hqodd h.2
+  · apply one_add_pow_factorization_two_eq_one hqodd
+    by_cases h4 : q % 4 = 1
+    · exact Or.inl h4
+    · right
+      have h3 : q % 4 = 3 := by omega
+      have hev : n.factorization q % 2 = 0 := by
+        by_contra hne
+        exact h ⟨h3, by omega⟩
+      exact Nat.dvd_of_mod_eq_zero hev
+
+lemma mod_sixty_of_mod_fifteen_and_four {q : ℕ}
+    (h15 : q % 15 = 1 ∨ q % 15 = 7 ∨ q % 15 = 13) (h4 : q % 4 = 3) :
+    q % 60 = 7 ∨ q % 60 = 31 ∨ q % 60 = 43 := by
+  omega
+
+lemma two_adic_balance {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
     (∑ q ∈ n.primeFactors.erase 2, (1 + q ^ n.factorization q).factorization 2) =
       padicValNat 2 n + 1 := by
   have h2dvd : 2 ∣ n := two_dvd_of_isUnitaryPerfect hn
@@ -321,7 +346,7 @@ private lemma exists_prime_mod_five_two_or_three_gen : ∀ N : ℕ, (N % 5 = 2 �
       have hqdvd := (Nat.mem_primeFactors.mp hqmem).2.1
       exact ⟨q, Nat.mem_primeFactors.mpr ⟨hqp, dvd_trans hqdvd (by rw [hM]; exact dvd_mul_left M p), hN0⟩, hq23⟩
 
-private lemma fermat_prime_order_and_dvd {m p : ℕ} (hp : p.Prime) (hdvd : p ∣ 2 ^ (2 ^ m) + 1) :
+lemma fermat_prime_order_and_dvd {m p : ℕ} (hp : p.Prime) (hdvd : p ∣ 2 ^ (2 ^ m) + 1) :
     orderOf (2 : ZMod p) = 2 ^ (m + 1) ∧ 2 ^ (m + 1) ∣ p - 1 := by
   have : Fact p.Prime := ⟨hp⟩
   have hp2 : p ≠ 2 := by
@@ -372,6 +397,8 @@ def H1 : Prop :=
       ∃ q ∈ n.primeFactors, q ≠ 2 ∧ q ≠ z ∧ z ∣ 1 + q ^ n.factorization q) →
     (∀ q ∈ n.primeFactors, q ≠ 3 → ¬5 ∣ 1 + q ^ n.factorization q) →
     (∑ q ∈ n.primeFactors.erase 2, (1 + q ^ n.factorization q).factorization 2) = padicValNat 2 n + 1 →
+    (∀ q ∈ n.primeFactors.erase 2, (1 + q ^ n.factorization q).factorization 2 =
+      if q % 4 = 3 ∧ n.factorization q % 2 = 1 then (1 + q).factorization 2 else 1) →
     padicValNat 2 n % 8 = 4 →
     (∃ t ∈ n.primeFactors.erase 5,
       t ≠ 2 ∧ (t % 9 = 2 ∨ t % 9 = 5) ∧ (t % 5 = 1 ∨ t % 5 = 2 ∨ t % 5 = 3) ∧
@@ -396,6 +423,8 @@ def H2 : Prop :=
       ∃ q ∈ n.primeFactors, q ≠ 2 ∧ q ≠ z ∧ z ∣ 1 + q ^ n.factorization q) →
     (∀ q ∈ n.primeFactors, q ≠ 3 → ¬5 ∣ 1 + q ^ n.factorization q) →
     (∑ q ∈ n.primeFactors.erase 2, (1 + q ^ n.factorization q).factorization 2) = padicValNat 2 n + 1 →
+    (∀ q ∈ n.primeFactors.erase 2, (1 + q ^ n.factorization q).factorization 2 =
+      if q % 4 = 3 ∧ n.factorization q % 2 = 1 then (1 + q).factorization 2 else 1) →
     padicValNat 2 n % 16 = 8 →
     (∃ t ∈ n.primeFactors.erase 5,
       t ≠ 2 ∧ (t % 9 = 2 ∨ t % 9 = 5) ∧ (t % 5 = 1 ∨ t % 5 = 2 ∨ t % 5 = 3) ∧
@@ -420,6 +449,8 @@ def H3 : Prop :=
       ∃ q ∈ n.primeFactors, q ≠ 2 ∧ q ≠ z ∧ z ∣ 1 + q ^ n.factorization q) →
     (∀ q ∈ n.primeFactors, q ≠ 3 → ¬5 ∣ 1 + q ^ n.factorization q) →
     (∑ q ∈ n.primeFactors.erase 2, (1 + q ^ n.factorization q).factorization 2) = padicValNat 2 n + 1 →
+    (∀ q ∈ n.primeFactors.erase 2, (1 + q ^ n.factorization q).factorization 2 =
+      if q % 4 = 3 ∧ n.factorization q % 2 = 1 then (1 + q).factorization 2 else 1) →
     padicValNat 2 n % 32 = 16 →
     (∃ t ∈ n.primeFactors.erase 5,
       t ≠ 2 ∧ (t % 9 = 2 ∨ t % 9 = 5) ∧ (t % 5 = 1 ∨ t % 5 = 2 ∨ t % 5 = 3) ∧
@@ -444,6 +475,8 @@ def H4 : Prop :=
       ∃ q ∈ n.primeFactors, q ≠ 2 ∧ q ≠ z ∧ z ∣ 1 + q ^ n.factorization q) →
     (∀ q ∈ n.primeFactors, q ≠ 3 → ¬5 ∣ 1 + q ^ n.factorization q) →
     (∑ q ∈ n.primeFactors.erase 2, (1 + q ^ n.factorization q).factorization 2) = padicValNat 2 n + 1 →
+    (∀ q ∈ n.primeFactors.erase 2, (1 + q ^ n.factorization q).factorization 2 =
+      if q % 4 = 3 ∧ n.factorization q % 2 = 1 then (1 + q).factorization 2 else 1) →
     32 ∣ padicValNat 2 n →
     (∃ m : ℕ, 5 ≤ m ∧ 2 ^ m ∣ padicValNat 2 n ∧ ¬ 2 ^ (m + 1) ∣ padicValNat 2 n ∧
       2 ^ (2 ^ m) + 1 ∣ n ∧
@@ -454,6 +487,8 @@ def H4 : Prop :=
         (n.factorization t % 6 = 1 ∨ n.factorization t % 6 = 5) ∧
         (1 + t ^ n.factorization t).factorization 3 = 1 ∧
         (∀ q ∈ n.primeFactors.erase 5, q ≠ t → ¬3 ∣ 1 + q ^ n.factorization q) ∧
+        (∀ q ∈ n.primeFactors, q ≠ t → q % 3 = 2 → (q % 5 = 2 ∨ q % 5 = 3) →
+          4 ∣ n.factorization q ∧ q ^ 4 ∣ n) ∧
         (∃ p ∈ n.primeFactors, p ∣ 2 ^ (2 ^ m) + 1 ∧ p % 3 = 2 ∧ (p = t ∨ p ∈ S)) ∧
         (∃ q ∈ n.primeFactors, q ∣ 2 ^ (2 ^ m) + 1 ∧ (q % 5 = 2 ∨ q % 5 = 3) ∧
           n.factorization q % 4 ≠ 2))) →
@@ -466,6 +501,9 @@ theorem main : H1 → H2 → H3 → H4 →
   intro n hn S hS hScard h3S _h3res _h7S _h5dvd he5 hsrc h5only _hsum he3 _haev hstruct
   rcases hstruct with ⟨h4a, t, ht, ht2, ht9, het, hv3t, h3only, hfourth⟩
   have hbal := two_adic_balance hn
+  have hsum2 : ∀ q ∈ n.primeFactors.erase 2, (1 + q ^ n.factorization q).factorization 2 =
+      if q % 4 = 3 ∧ n.factorization q % 2 = 1 then (1 + q).factorization 2 else 1 :=
+    fun q hq => two_adic_summand hq
   have ht5 := t_mod_five ht ht9 het h5only
   have hobs : ∀ q ∈ n.primeFactors, q ≠ 2 → q ≠ 3 → q ≠ 5 → q ≠ t →
       (q % 3 = 2 → 2 ∣ n.factorization q ∧ q ∈ S) ∧
@@ -492,7 +530,7 @@ theorem main : H1 → H2 → H3 → H4 →
     have h17_4 : 4 ∣ n.factorization 17 ∧ 17 ^ 4 ∣ n :=
       hfourth 17 h17mem h17net (by decide) (Or.inl (by decide))
     have h17S : 17 ∈ S := (hS 17).mpr ⟨h17p, by decide, dvd_trans (by decide : 17 ^ 2 ∣ 17 ^ 4) h17_4.2⟩
-    have hle := hH1 n hn S hS hScard h3S he3 he5 hsrc h5only hbal ha8
+    have hle := hH1 n hn S hS hScard h3S he3 he5 hsrc h5only hbal hsum2 ha8
       ⟨t, ht, ht2, ht9, ht5, het, hv3t, h3only, hobs, hfourth, h17net, h17S, h17_4.1, h17_4.2⟩
     exact hle.trans ((le_max_left A1 A2).trans (le_max_left _ _))
   · by_cases ha16 : a % 16 = 8
@@ -512,7 +550,7 @@ theorem main : H1 → H2 → H3 → H4 →
           have h257S : 257 ∈ S :=
             (hS 257).mpr ⟨h257p, by decide, dvd_trans (by decide : 257 ^ 2 ∣ 257 ^ 4) h257_4.2⟩
           exact ⟨h257S, h257_4.1, h257_4.2⟩
-      have hle := hH2 n hn S hS hScard h3S he3 he5 hsrc h5only hbal ha16
+      have hle := hH2 n hn S hS hScard h3S he3 he5 hsrc h5only hbal hsum2 ha16
         ⟨t, ht, ht2, ht9, ht5, het, hv3t, h3only, hobs, hfourth, h257mem, h257case⟩
       exact hle.trans ((le_max_right A1 A2).trans (le_max_left _ _))
     · by_cases ha32 : a % 32 = 16
@@ -531,7 +569,7 @@ theorem main : H1 → H2 → H3 → H4 →
         have h65537S : 65537 ∈ S :=
           (hS 65537).mpr ⟨h65537p, by decide,
             dvd_trans (by decide : 65537 ^ 2 ∣ 65537 ^ 4) h65537_4.2⟩
-        have hle := hH3 n hn S hS hScard h3S he3 he5 hsrc h5only hbal ha32
+        have hle := hH3 n hn S hS hScard h3S he3 he5 hsrc h5only hbal hsum2 ha32
           ⟨t, ht, ht2, ht9, ht5, het, hv3t, h3only, hobs, hfourth,
             h65537net, h65537S, h65537_4.1, h65537_4.2⟩
         exact hle.trans ((le_max_left A3 A4).trans (le_max_right _ _))
@@ -602,9 +640,9 @@ theorem main : H1 → H2 → H3 → H4 →
           omega
         have hq5exp : n.factorization q5 % 4 ≠ 2 := fun he2 =>
           h5only q5 hq5n hq5_3 (five_dvd_one_add_pow_two_mod_four hq5mod he2)
-        have hle := hH4 n hn S hS hScard h3S he3 he5 hsrc h5only hbal h32a
+        have hle := hH4 n hn S hS hScard h3S he3 he5 hsrc h5only hbal hsum2 h32a
           ⟨m, hm5, h2mdvd, h2m1ndvd, hFmdvd, hallp,
-            ⟨t, ht, ht2, ht9, ht5, het, hv3t, h3only,
+            ⟨t, ht, ht2, ht9, ht5, het, hv3t, h3only, hfourth,
               ⟨p3, hp3n, hp3dvd, hp3mod, hp3case⟩,
               ⟨q5, hq5n, hq5dvd, hq5mod, hq5exp⟩⟩⟩
         exact hle.trans ((le_max_right A3 A4).trans (le_max_right _ _))
