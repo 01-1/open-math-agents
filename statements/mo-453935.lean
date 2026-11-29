@@ -12,7 +12,7 @@ the state derivative does not guarantee a local selection.
 namespace OMA.S_mo_453935
 open Filter Topology
 
-theorem main : ¬ ∀ (D X Y : Type) [NormedAddCommGroup D] [InnerProductSpace ℝ D]
+theorem main : ∀ (D X Y : Type) [NormedAddCommGroup D] [InnerProductSpace ℝ D]
     [NormedAddCommGroup X] [InnerProductSpace ℝ X] [NormedAddCommGroup Y]
     [InnerProductSpace ℝ Y] [FiniteDimensional ℝ D] [FiniteDimensional ℝ X]
     [FiniteDimensional ℝ Y], Module.finrank ℝ Y ≤ Module.finrank ℝ X →
