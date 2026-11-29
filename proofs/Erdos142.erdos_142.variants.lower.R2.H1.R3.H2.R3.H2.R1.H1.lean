@@ -68,3 +68,4 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R3_H2_R3_H2
     rintro _ ⟨U, hU, _, rfl⟩
     exact (Finset.card_mono hU).trans_eq (Nat.card_Icc 1 N)
   · exact ⟨S, hS, OMA.Helpers.e142h2r1_free_mono hk hkk' hfree, rfl⟩
+-- Re-run after the statement or reduction merged upstream.
