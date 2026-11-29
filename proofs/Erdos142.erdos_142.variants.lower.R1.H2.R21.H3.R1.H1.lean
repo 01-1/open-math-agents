@@ -1,156 +1,107 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R21_H3_R1
 import Mathlib
 
--- Step Erdos142.erdos_142.variants.lower.R1.H2.R21.H3.R1.H1: hypothesis H1 of reduction Erdos142.erdos_142.variants.lower.R1.H2.R21.H3.R1
--- Credit: @futurum-dev
-
-/-! Popular midpoint. Let Q be the pairs b < b' of T of equal parity. The ordered equal-parity pairs number
-e^2 + o^2 >= |T|^2 / 2 (e, o the numbers of even and odd elements) and consist of the diagonal, Q and its mirror,
-so 8 |Q| >= 2 |T|^2 - 4 |T| >= |T|^2 as |T| >= 4. The midpoints (b + b') / 2 lie in [1, N], so some c is the
-midpoint of at least |Q| / N pairs; R is the set of their half-differences. -/
+/-! Count equal-parity pairs, then choose a midpoint with a largest fiber.
+The original formal proof is by @futurum-dev. -/
 
 namespace OMA142Pm
 
-lemma sq_sum_le (e o : ℕ) : (e + o) * (e + o) ≤ 2 * (e * e + o * o) := by
-  rcases Nat.le_total e o with h | h
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-    have h1 : 2 * (e * e + (e + d) * (e + d)) = (e + (e + d)) * (e + (e + d)) + d * d := by ring
-    omega
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-    have h1 : 2 * ((o + d) * (o + d) + o * o) = (o + d + o) * (o + d + o) + d * d := by ring
-    omega
+open Finset
 
-lemma pairs_lower (T : Finset ℕ) (ht : 4 ≤ T.card) :
-    T.card * T.card ≤ 8 * ((T ×ˢ T).filter (fun q : ℕ × ℕ => q.1 < q.2 ∧ (q.1 + q.2) % 2 = 0)).card := by
-  classical
-  obtain ⟨Q, hQ⟩ : ∃ Q, Q = (T ×ˢ T).filter (fun q : ℕ × ℕ => q.1 < q.2 ∧ (q.1 + q.2) % 2 = 0) := ⟨_, rfl⟩
-  rw [← hQ]
-  have hQmem : ∀ q : ℕ × ℕ, q ∈ Q ↔ (q.1 ∈ T ∧ q.2 ∈ T) ∧ q.1 < q.2 ∧ (q.1 + q.2) % 2 = 0 := by
-    intro q
-    rw [hQ, Finset.mem_filter, Finset.mem_product]
-  have hEO : (T.filter (fun x => x % 2 = 0)).card + (T.filter (fun x => x % 2 = 1)).card = T.card := by
-    rw [← Finset.card_union_of_disjoint (Finset.disjoint_filter.mpr (fun x _ h1 h2 => by omega))]
+private def pairs (T : Finset ℕ) : Finset (ℕ × ℕ) :=
+  (T ×ˢ T).filter fun q => q.1 < q.2 ∧ (q.1 + q.2) % 2 = 0
+
+private theorem mem_pairs {T : Finset ℕ} {q : ℕ × ℕ} :
+    q ∈ pairs T ↔ q.1 ∈ T ∧ q.2 ∈ T ∧ q.1 < q.2 ∧ (q.1 + q.2) % 2 = 0 := by
+  simp only [pairs, mem_filter, mem_product, and_assoc]
+
+/-- The same-parity count before absorbing the cost of the diagonal. -/
+theorem pairs_with_diagonal (T : Finset ℕ) :
+    T.card ^ 2 ≤ 2 * T.card + 4 * (pairs T).card := by
+  let E := T.filter (fun n => n % 2 = 0)
+  let O := T.filter (fun n => n % 2 = 1)
+  have hdis : Disjoint E O := disjoint_filter.mpr fun _ _ h h' => by omega
+  have hsplit : E.card + O.card = T.card := by
+    rw [← card_union_of_disjoint hdis]
     congr 1
-    ext x
-    simp only [Finset.mem_union, Finset.mem_filter]
-    constructor
-    · rintro (h | h) <;> exact h.1
-    · intro h
-      rcases Nat.mod_two_eq_zero_or_one x with h2 | h2
-      · exact Or.inl ⟨h, h2⟩
-      · exact Or.inr ⟨h, h2⟩
-  have hdisj : Disjoint ((T.filter (fun x => x % 2 = 0)) ×ˢ (T.filter (fun x => x % 2 = 0)))
-      ((T.filter (fun x => x % 2 = 1)) ×ˢ (T.filter (fun x => x % 2 = 1))) := by
-    rw [Finset.disjoint_left]
-    intro q h1 h2
-    have a1 := (Finset.mem_filter.mp (Finset.mem_product.mp h1).1).2
-    have a2 := (Finset.mem_filter.mp (Finset.mem_product.mp h2).1).2
-    omega
-  have hcov : ((T.filter (fun x => x % 2 = 0)) ×ˢ (T.filter (fun x => x % 2 = 0))) ∪
-      ((T.filter (fun x => x % 2 = 1)) ×ˢ (T.filter (fun x => x % 2 = 1))) ⊆
-      (T.image (fun x => (x, x)) ∪ Q) ∪ Q.image Prod.swap := by
-    intro q hq
-    have hfacts : q.1 ∈ T ∧ q.2 ∈ T ∧ (q.1 + q.2) % 2 = 0 := by
-      rcases Finset.mem_union.mp hq with h | h
-      · obtain ⟨h1, h2⟩ := Finset.mem_product.mp h
-        have a1 := Finset.mem_filter.mp h1
-        have a2 := Finset.mem_filter.mp h2
-        exact ⟨a1.1, a2.1, by omega⟩
-      · obtain ⟨h1, h2⟩ := Finset.mem_product.mp h
-        have a1 := Finset.mem_filter.mp h1
-        have a2 := Finset.mem_filter.mp h2
-        exact ⟨a1.1, a2.1, by omega⟩
-    obtain ⟨m1, m2, hpar⟩ := hfacts
-    rcases Nat.lt_trichotomy q.1 q.2 with h | h | h
-    · exact Finset.mem_union_left _ (Finset.mem_union_right _ ((hQmem q).mpr ⟨⟨m1, m2⟩, h, hpar⟩))
-    · refine Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_image.mpr ⟨q.1, m1, ?_⟩))
-      exact Prod.ext rfl h
-    · refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨q.swap, ?_, Prod.swap_swap q⟩)
-      refine (hQmem q.swap).mpr ⟨⟨m2, m1⟩, h, ?_⟩
-      show (q.2 + q.1) % 2 = 0
-      omega
-  have hc1 := Finset.card_le_card hcov
-  rw [Finset.card_union_of_disjoint hdisj, Finset.card_product, Finset.card_product] at hc1
-  have hc2 : ((T.image (fun x => (x, x)) ∪ Q) ∪ Q.image Prod.swap).card ≤ T.card + Q.card + Q.card :=
-    calc ((T.image (fun x => (x, x)) ∪ Q) ∪ Q.image Prod.swap).card
-        ≤ (T.image (fun x => (x, x)) ∪ Q).card + (Q.image Prod.swap).card := Finset.card_union_le _ _
-      _ ≤ ((T.image (fun x => (x, x))).card + Q.card) + Q.card :=
-          Nat.add_le_add (Finset.card_union_le _ _) Finset.card_image_le
-      _ ≤ T.card + Q.card + Q.card :=
-          Nat.add_le_add_right (Nat.add_le_add_right Finset.card_image_le _) _
-  have hsq := sq_sum_le (T.filter (fun x => x % 2 = 0)).card (T.filter (fun x => x % 2 = 1)).card
-  rw [hEO] at hsq
-  have h4 : 4 * T.card ≤ T.card * T.card := Nat.mul_le_mul_right _ ht
+    ext n
+    simp only [E, O, mem_union, mem_filter, ← and_or_left, Nat.mod_two_eq_zero_or_one, and_true]
+  let D := T.image fun n => (n,n)
+  let Q := pairs T
+  have cover : (E ×ˢ E) ∪ (O ×ˢ O) ⊆ (D ∪ Q) ∪ Q.image Prod.swap := by
+    rintro ⟨a,b⟩ h
+    have hm : a ∈ T ∧ b ∈ T ∧ (a+b)%2=0 := by
+      rcases mem_union.mp h with h | h
+      all_goals
+        obtain ⟨h1,h2⟩ := mem_product.mp h
+        obtain ⟨ha,hpa⟩ := mem_filter.mp h1
+        obtain ⟨hb,hpb⟩ := mem_filter.mp h2
+        exact ⟨ha, hb, by rw [Nat.add_mod, hpa, hpb]⟩
+    rcases lt_trichotomy a b with hab | rfl | hba
+    · exact mem_union_left _ (mem_union_right _ (mem_pairs.mpr ⟨hm.1, hm.2.1, hab, hm.2.2⟩))
+    · exact mem_union_left _ (mem_union_left _ (mem_image.mpr ⟨a, hm.1, rfl⟩))
+    · exact mem_union_right _ (mem_image.mpr ⟨(b,a), mem_pairs.mpr
+        ⟨hm.2.1, hm.1, hba, by simpa [Nat.add_comm] using hm.2.2⟩, rfl⟩)
+  have hcover := card_le_card cover
+  rw [card_union_of_disjoint (disjoint_product.mpr (.inl hdis)), card_product, card_product] at hcover
+  have hunion := card_union_le (D ∪ Q) (Q.image Prod.swap)
+  have hDQ := card_union_le D Q
+  have hQ : (Q.image Prod.swap).card ≤ Q.card := card_image_le
+  have hD : D.card ≤ T.card := card_image_le
+  have hsq : T.card ^ 2 ≤ 2 * (E.card * E.card + O.card * O.card) := by
+    have hp : (T.card : ℤ) = (E.card : ℤ) + (O.card : ℤ) := by exact_mod_cast hsplit.symm
+    have hh : (T.card : ℤ)^2 ≤ 2*((E.card : ℤ)*E.card+(O.card : ℤ)*O.card) := by
+      rw [hp]
+      nlinarith [sq_nonneg ((E.card : ℤ) - (O.card : ℤ))]
+    exact_mod_cast hh
+  change _ ≤ _ + 4 * Q.card
   omega
 
 end OMA142Pm
 
-open OMA142Pm in
+open Finset OMA142Pm in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R21_H3_R1.H1 := by
-  classical
   intro N T hT ht
-  have hlow := pairs_lower T ht
-  obtain ⟨Q, hQ⟩ : ∃ Q, Q = (T ×ˢ T).filter (fun q : ℕ × ℕ => q.1 < q.2 ∧ (q.1 + q.2) % 2 = 0) := ⟨_, rfl⟩
-  rw [← hQ] at hlow
-  have hQmem : ∀ q : ℕ × ℕ, q ∈ Q ↔ (q.1 ∈ T ∧ q.2 ∈ T) ∧ q.1 < q.2 ∧ (q.1 + q.2) % 2 = 0 := by
-    intro q
-    rw [hQ, Finset.mem_filter, Finset.mem_product]
-  obtain ⟨x0, hx0⟩ := Finset.card_pos.mp (by omega : 0 < T.card)
-  have hN : 0 < N := by
-    have := Finset.mem_Icc.mp (hT hx0)
-    omega
-  have hne : (Finset.Icc 1 N).Nonempty := ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hN⟩⟩
-  obtain ⟨c, hc, hmax⟩ := Finset.exists_max_image (Finset.Icc 1 N)
-    (fun m => (Q.filter (fun q : ℕ × ℕ => (q.1 + q.2) / 2 = m)).card) hne
-  have hmaps : ∀ q ∈ Q, (q.1 + q.2) / 2 ∈ Finset.Icc 1 N := by
-    intro q hq
-    obtain ⟨⟨m1, m2⟩, hlt, hpar⟩ := (hQmem q).mp hq
-    have a1 := Finset.mem_Icc.mp (hT m1)
-    have a2 := Finset.mem_Icc.mp (hT m2)
-    exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-  have hsum : Q.card = ∑ m ∈ Finset.Icc 1 N, (Q.filter (fun q : ℕ × ℕ => (q.1 + q.2) / 2 = m)).card :=
-    Finset.card_eq_sum_card_fiberwise hmaps
-  have hle := Finset.sum_le_card_nsmul (Finset.Icc 1 N)
-    (fun m => (Q.filter (fun q : ℕ × ℕ => (q.1 + q.2) / 2 = m)).card)
-    (Q.filter (fun q : ℕ × ℕ => (q.1 + q.2) / 2 = c)).card hmax
-  rw [smul_eq_mul, Nat.card_Icc, Nat.add_sub_cancel] at hle
-  have hbound : Q.card ≤ N * (Q.filter (fun q : ℕ × ℕ => (q.1 + q.2) / 2 = c)).card := by
-    rw [hsum]
-    exact hle
-  have hinj : Set.InjOn (fun q : ℕ × ℕ => (q.2 - q.1) / 2)
-      ((Q.filter (fun q : ℕ × ℕ => (q.1 + q.2) / 2 = c) : Finset (ℕ × ℕ)) : Set (ℕ × ℕ)) := by
-    intro q hq q' hq' he
-    obtain ⟨hqQ, hqc⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hq)
-    obtain ⟨hqQ', hqc'⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hq')
-    obtain ⟨-, hlt, hpar⟩ := (hQmem q).mp hqQ
-    obtain ⟨-, hlt', hpar'⟩ := (hQmem q').mp hqQ'
-    have e1 : (q.1 + q.2) / 2 = c := hqc
-    have e2 : (q'.1 + q'.2) / 2 = c := hqc'
-    have e3 : (q.2 - q.1) / 2 = (q'.2 - q'.1) / 2 := he
+  let Q := pairs T
+  let mid (q : ℕ × ℕ) := (q.1+q.2)/2
+  let rad (q : ℕ × ℕ) := (q.2-q.1)/2
+  let F c := Q.filter (fun q => mid q = c)
+  have hcard := card_le_card hT
+  rw [Nat.card_Icc, Nat.add_sub_cancel] at hcard
+  have hN : 1 ≤ N := by omega
+  obtain ⟨c, _, hc⟩ := exists_max_image (Icc 1 N) (fun c => (F c).card) ⟨1, mem_Icc.mpr ⟨le_rfl,hN⟩⟩
+  have hmap (q : ℕ × ℕ) (hq : q ∈ Q) : mid q ∈ Icc 1 N := by
+    obtain ⟨ha,hb,_,_⟩ := mem_pairs.mp hq
+    rcases mem_Icc.mp (hT ha) with ⟨h1,h2⟩
+    rcases mem_Icc.mp (hT hb) with ⟨h3,h4⟩
+    exact mem_Icc.mpr ⟨by dsimp [mid]; omega, by dsimp [mid]; omega⟩
+  have hbound : Q.card ≤ N * (F c).card := by
+    rw [card_eq_sum_card_fiberwise hmap]
+    simpa [F, Nat.card_Icc, smul_eq_mul] using sum_le_card_nsmul (Icc 1 N) (fun j => (F j).card) _ hc
+  have hinj : Set.InjOn rad (F c : Set (ℕ × ℕ)) := by
+    intro p hp q hq hr
+    obtain ⟨hp,hpm⟩ := mem_filter.mp (mem_coe.mp hp)
+    obtain ⟨hq,hqm⟩ := mem_filter.mp (mem_coe.mp hq)
+    obtain ⟨_,_,hpl,hpe⟩ := mem_pairs.mp hp
+    obtain ⟨_,_,hql,hqe⟩ := mem_pairs.mp hq
+    dsimp [mid, rad] at *
     exact Prod.ext (by omega) (by omega)
-  refine ⟨c, (Q.filter (fun q : ℕ × ℕ => (q.1 + q.2) / 2 = c)).image (fun q : ℕ × ℕ => (q.2 - q.1) / 2),
-    ?_, ?_, ?_⟩
+  have hdiag := pairs_with_diagonal T
+  change T.card ^ 2 ≤ 2 * T.card + 4 * Q.card at hdiag
+  have hlarge : 4*T.card ≤ T.card ^ 2 := by simpa [pow_two] using Nat.mul_le_mul_right T.card ht
+  refine ⟨c,(F c).image rad,?_,?_,?_⟩
   · intro r hr
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hr
-    obtain ⟨hqQ, hqc⟩ := Finset.mem_filter.mp hq
-    obtain ⟨⟨m1, m2⟩, hlt, hpar⟩ := (hQmem q).mp hqQ
-    have a1 := Finset.mem_Icc.mp (hT m1)
-    have a2 := Finset.mem_Icc.mp (hT m2)
-    exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-  · rw [Finset.card_image_of_injOn hinj]
-    calc T.card ^ 2 = T.card * T.card := sq _
-      _ ≤ 8 * Q.card := hlow
-      _ ≤ 8 * (N * (Q.filter (fun q : ℕ × ℕ => (q.1 + q.2) / 2 = c)).card) := Nat.mul_le_mul_left _ hbound
-      _ = 8 * N * (Q.filter (fun q : ℕ × ℕ => (q.1 + q.2) / 2 = c)).card := by ring
+    obtain ⟨q,hq,rfl⟩ := mem_image.mp hr
+    obtain ⟨hq,_⟩ := mem_filter.mp hq
+    obtain ⟨ha,hb,hl,he⟩ := mem_pairs.mp hq
+    have h := (mem_Icc.mp (hT hb)).2
+    exact mem_Icc.mpr ⟨by dsimp [rad]; omega, by dsimp [rad]; omega⟩
+  · rw [card_image_of_injOn hinj]
+    rw [show 8*N*(F c).card = 8*(N*(F c).card) by ring]
+    omega
   · intro r hr
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hr
-    obtain ⟨hqQ, hqc⟩ := Finset.mem_filter.mp hq
-    obtain ⟨⟨m1, m2⟩, hlt, hpar⟩ := (hQmem q).mp hqQ
-    have e1 : (q.1 + q.2) / 2 = c := hqc
-    refine ⟨⟨q.1, m1, ?_⟩, ?_⟩
-    · show q.1 + (q.2 - q.1) / 2 = c
-      omega
-    · have e2 : c + (q.2 - q.1) / 2 = q.2 := by omega
-      show c + (q.2 - q.1) / 2 ∈ T
-      rw [e2]
-      exact m2
+    obtain ⟨q,hq,rfl⟩ := mem_image.mp hr
+    obtain ⟨hq,hm⟩ := mem_filter.mp hq
+    obtain ⟨ha,hb,hl,he⟩ := mem_pairs.mp hq
+    dsimp [mid, rad] at hm ⊢
+    exact ⟨⟨q.1,ha,by omega⟩,by rwa [show c + (q.2-q.1)/2 = q.2 by omega]⟩
