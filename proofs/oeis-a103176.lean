@@ -26,17 +26,15 @@ private lemma nth_prime_succ_ge_add_two {k : ℕ} (hk : 1 ≤ k) :
 
 private lemma nth_prime_add_five_ge (k : ℕ) :
     Nat.nth Nat.Prime k + 9 ≤ Nat.nth Nat.Prime (k + 5) := by
-  have h01 : Nat.nth Nat.Prime k + 1 ≤ Nat.nth Nat.Prime (k + 1) :=
-    Nat.nth_strictMono Nat.infinite_setOfPred_prime (Nat.lt_succ_self k)
-  have h12 : Nat.nth Nat.Prime (k + 1) + 2 ≤ Nat.nth Nat.Prime (k + 2) := by
-    simpa [Nat.add_assoc] using nth_prime_succ_ge_add_two (k := k + 1) (by omega)
-  have h23 : Nat.nth Nat.Prime (k + 2) + 2 ≤ Nat.nth Nat.Prime (k + 3) := by
-    simpa [Nat.add_assoc] using nth_prime_succ_ge_add_two (k := k + 2) (by omega)
-  have h34 : Nat.nth Nat.Prime (k + 3) + 2 ≤ Nat.nth Nat.Prime (k + 4) := by
-    simpa [Nat.add_assoc] using nth_prime_succ_ge_add_two (k := k + 3) (by omega)
-  have h45 : Nat.nth Nat.Prime (k + 4) + 2 ≤ Nat.nth Nat.Prime (k + 5) := by
-    simpa [Nat.add_assoc] using nth_prime_succ_ge_add_two (k := k + 4) (by omega)
-  omega
+  have h : ∀ j, Nat.nth Nat.Prime k + 1 + 2 * j ≤ Nat.nth Nat.Prime (k + j + 1) := by
+    intro j
+    induction j with
+    | zero => exact Nat.nth_strictMono Nat.infinite_setOfPred_prime (Nat.lt_succ_self k)
+    | succ j ih =>
+      have := nth_prime_succ_ge_add_two (k := k + j + 1) (by omega)
+      simp only [Nat.add_assoc] at this ih ⊢
+      omega
+  exact h 4
 
 private lemma sigma_ge_of_composite {n : ℕ} (hn : 2 ≤ n) (hnp : ¬ n.Prime) :
     n + 3 ≤ σ 1 n := by
@@ -44,11 +42,7 @@ private lemma sigma_ge_of_composite {n : ℕ} (hn : 2 ≤ n) (hnp : ¬ n.Prime) 
   have hd_prime : d.Prime := Nat.minFac_prime (by omega)
   have hd_dvd : d ∣ n := Nat.minFac_dvd n
   have hd_ge2 : 2 ≤ d := hd_prime.two_le
-  have hd_lt : d < n := by
-    have hle : d ≤ n := Nat.le_of_dvd (by omega) hd_dvd
-    by_contra h
-    have hEq : d = n := by omega
-    exact hnp (hEq ▸ hd_prime)
+  have hd_lt : d < n := (Nat.not_prime_iff_minFac_lt hn).mp hnp
   have hsub : ({1, d, n} : Finset ℕ) ⊆ n.divisors := by
     intro x hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
@@ -72,11 +66,7 @@ private lemma totient_le_of_composite {n : ℕ} (hn : 2 ≤ n) (hnp : ¬ n.Prime
   have hd_prime : d.Prime := Nat.minFac_prime (by omega)
   have hd_dvd : d ∣ n := Nat.minFac_dvd n
   have hd_ge2 : 2 ≤ d := hd_prime.two_le
-  have hd_lt : d < n := by
-    have hle : d ≤ n := Nat.le_of_dvd (by omega) hd_dvd
-    by_contra h
-    have hEq : d = n := by omega
-    exact hnp (hEq ▸ hd_prime)
+  have hd_lt : d < n := (Nat.not_prime_iff_minFac_lt hn).mp hnp
   rw [Nat.totient_eq_card_coprime]
   have hsub : (Finset.range n).filter n.Coprime ⊆ ((Finset.range n).erase 0).erase d := by
     intro x hx
