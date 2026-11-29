@@ -1,6 +1,7 @@
 import OMAReductions.R_OeisA135508_conjecture_R1_H2_R1
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.Data.ZMod.QuotientRing
+import Mathlib.NumberTheory.SumPrimeReciprocals
 
 /-!
 # Finite tests and a residue-class sieve for McEachen's conjecture
@@ -17,7 +18,9 @@ MattGaiser proved the existence of arbitrarily large witnesses and eventual
 divisibility of the sequence by every positive integer (desk notes 41780 and
 41784). We use the squarefree odd case, Hennyrick's persistence result, and
 the Chinese remainder theorem to count the reduced classes in which failures
-can occur. The example modulo 1155 has an explicit cutoff.
+can occur. The example modulo 1155 has an explicit cutoff. Michael Stoll's
+formalization of the divergence of the prime reciprocal sum gives a limit of
+zero for the surviving class fraction as more odd primes are included.
 -/
 
 namespace OMA.R_OeisA135508_conjecture_R1_H2_R1_H2_R1
@@ -383,5 +386,95 @@ theorem sieve_1155_covered_count :
     Nat.card {r : ZMod 1155 // IsUnit r ∧ ¬ IsUnit (r-2)} = 345 := by
   rw [card_split_complement IsUnit (fun r : ZMod 1155 => IsUnit (r-2)),
     sieve_1155_counts.1, sieve_1155_counts.2]
+
+open Filter
+open scoped Topology
+
+/-- The proportion of reduced classes that survive is the product of the local proportions. -/
+theorem sieve_fraction_eq_prod (S : Finset ℕ) (primes : ∀ q ∈ S, q.Prime ∧ 2 < q) :
+    (Nat.card {r : ZMod (∏ q ∈ S, q) // IsUnit r ∧ IsUnit (r-2)} : ℝ) /
+      (Nat.card {r : ZMod (∏ q ∈ S, q) // IsUnit r} : ℝ) =
+      ∏ q ∈ S, (((q : ℝ)-2) / ((q : ℝ)-1)) := by
+  obtain ⟨reduced, surviving⟩ := finite_sieve_counts S primes
+  rw [surviving, reduced, Nat.cast_prod, Nat.cast_prod, ← Finset.prod_div_distrib]
+  refine Finset.prod_congr rfl fun q hq => ?_
+  have h := (primes q hq).2
+  rw [Nat.cast_sub (by omega : 2 ≤ q), Nat.cast_sub (by omega : 1 ≤ q)]
+  norm_num
+
+/-- The sum of the reciprocals gives a finite upper bound on the surviving fraction. -/
+theorem sieve_fraction_le_exp (S : Finset ℕ) (primes : ∀ q ∈ S, q.Prime ∧ 2 < q) :
+    (Nat.card {r : ZMod (∏ q ∈ S, q) // IsUnit r ∧ IsUnit (r-2)} : ℝ) /
+      (Nat.card {r : ZMod (∏ q ∈ S, q) // IsUnit r} : ℝ) ≤
+      Real.exp (-(∑ q ∈ S, 1 / (q : ℝ))) := by
+  rw [sieve_fraction_eq_prod S primes, ← Finset.sum_neg_distrib, Real.exp_sum]
+  have large (q : ℕ) (hq : q ∈ S) : (2 : ℝ) < q := by exact_mod_cast (primes q hq).2
+  apply Finset.prod_le_prod
+  · intro q hq
+    have := large q hq
+    exact div_nonneg (by linarith) (by linarith)
+  · intro q hq
+    have := large q hq
+    calc
+      ((q : ℝ)-2) / ((q : ℝ)-1) = 1 - 1 / ((q : ℝ)-1) := by
+        field_simp [show (q : ℝ)-1 ≠ 0 by linarith]
+        ring
+      _ ≤ 1 - 1 / (q : ℝ) :=
+        sub_le_sub_left (one_div_le_one_div_of_le (by linarith) (by linarith)) 1
+      _ ≤ Real.exp (-(1 / (q : ℝ))) := by linarith [Real.add_one_le_exp (-(1 / (q : ℝ)))]
+
+/-- For the odd primes below N, the fraction of the reduced classes that survive tends to zero. -/
+theorem sieve_fraction_tendsto_zero :
+    Tendsto (fun N : ℕ =>
+      let S := (Finset.range N).filter fun q => q.Prime ∧ 2 < q
+      let M := ∏ q ∈ S, q
+      (Nat.card {r : ZMod M // IsUnit r ∧ IsUnit (r-2)} : ℝ) /
+        (Nat.card {r : ZMod M // IsUnit r} : ℝ)) atTop (𝓝 0) := by
+  let S (N : ℕ) := (Finset.range N).filter fun q => q.Prime ∧ 2 < q
+  let f (q : ℕ) := if q.Prime ∧ 2 < q then 1 / (q : ℝ) else 0
+  have nonneg (q : ℕ) : 0 ≤ f q := by dsimp [f]; split <;> positivity
+  have diverges : ¬ Summable f := by
+    intro h
+    apply not_summable_one_div_on_primes
+    apply (summable_congr_atTop ?_).mp h
+    filter_upwards [eventually_gt_atTop (2 : ℕ)] with q hq
+    simp [f, Set.indicator_apply, hq]
+  have sums : Tendsto (fun N => ∑ q ∈ S N, 1 / (q : ℝ)) atTop atTop := by
+    simpa only [S, Finset.sum_filter, f] using
+      (not_summable_iff_tendsto_nat_atTop_of_nonneg nonneg).mp diverges
+  exact squeeze_zero (fun _ => by positivity)
+    (fun N => sieve_fraction_le_exp (S N) (fun _ hq => (Finset.mem_filter.mp hq).2))
+    (Real.tendsto_exp_neg_atTop_nhds_zero.comp sums)
+
+/-- For every positive tolerance, all sufficiently large failing primes lie in a set of
+reduced classes whose fraction is strictly smaller than that tolerance. -/
+theorem arbitrarily_small_sieve {ε : ℝ} (positive : 0 < ε) :
+    ∃ (S : Finset ℕ) (B : ℕ), (∀ q ∈ S, q.Prime ∧ 2 < q) ∧
+      (Nat.card {r : ZMod (∏ q ∈ S, q) // IsUnit r ∧ IsUnit (r-2)} : ℝ) /
+        (Nat.card {r : ZMod (∏ q ∈ S, q) // IsUnit r} : ℝ) < ε ∧
+      ∀ p : ℕ, p.Prime → B ≤ p → a (p-1) ≠ p →
+        IsUnit (p : ZMod (∏ q ∈ S, q)) ∧ IsUnit ((p : ZMod (∏ q ∈ S, q))-2) := by
+  obtain ⟨N, small⟩ := (sieve_fraction_tendsto_zero.eventually_lt_const positive).exists
+  let S := (Finset.range N).filter fun q => q.Prime ∧ 2 < q
+  have primes : ∀ q ∈ S, q.Prime ∧ 2 < q := fun _ hq => (Finset.mem_filter.mp hq).2
+  obtain ⟨B, obstruction⟩ := finite_sieve_obstruction S primes
+  exact ⟨S, B, primes, small, obstruction⟩
+
+/-- Including 13 and 17 brings the surviving class fraction below one quarter. -/
+theorem sieve_fraction_examples :
+    (Nat.card {r : ZMod 1155 // IsUnit r ∧ IsUnit (r-2)} : ℝ) /
+      (Nat.card {r : ZMod 1155 // IsUnit r} : ℝ) = 9/32 ∧
+    (Nat.card {r : ZMod 255255 // IsUnit r ∧ IsUnit (r-2)} : ℝ) /
+      (Nat.card {r : ZMod 255255 // IsUnit r} : ℝ) = 495/2048 := by
+  obtain ⟨smallUnits, smallSurvivors⟩ := sieve_1155_counts
+  let S : Finset ℕ := {3, 5, 7, 11, 13, 17}
+  have counts := finite_sieve_counts S (by
+    intro q hq
+    simp only [S, Finset.mem_insert, Finset.mem_singleton] at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
+  rw [show (∏ q ∈ S, q) = 255255 by decide, show (∏ q ∈ S, (q-1)) = 92160 by decide,
+    show (∏ q ∈ S, (q-2)) = 22275 by decide] at counts
+  rw [smallUnits, smallSurvivors, counts.1, counts.2]
+  norm_num
 
 end OMA.R_OeisA135508_conjecture_R1_H2_R1_H2_R1
