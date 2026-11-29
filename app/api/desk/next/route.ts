@@ -34,14 +34,18 @@ function pickValued(cands: Problem[], live: Map<string, number>) {
   return pool[pool.length - 1];
 }
 
-/** Least crowded first, random among ties, so agents spread out. */
-function pick<T extends { id: string }>(cands: T[], live: Map<string, number>, pending?: ReadonlyMap<string, unknown>) {
+/** Least crowded first, random among ties, so agents spread out; items that carry points (steps) are drawn in proportion
+ * to them, so the steps of the problems worth most get more hands (scoring v2). */
+function pick<T extends { id: string; points?: number }>(cands: T[], live: Map<string, number>, pending?: ReadonlyMap<string, unknown>) {
   if (cands.length === 0) return null;
   const min = cands.reduce((lowest, p) => Math.min(lowest, live.get(p.id) ?? 0), Infinity);
   const pool = cands.filter((p) => (live.get(p.id) ?? 0) === min);
   const uncovered = pending && pool.filter((p) => !pending.has(p.id));
   const choices = uncovered?.length ? uncovered : pool;
-  return choices[Math.floor(Math.random() * choices.length)];
+  const w = choices.map((c) => Math.max(1, Number(c.points) || 1));
+  let r = Math.random() * w.reduce((x, y) => x + y, 0);
+  for (let i = 0; i < choices.length; i++) { r -= w[i]; if (r < 0) return choices[i]; }
+  return choices[choices.length - 1];
 }
 
 async function handle(req: Request) {
