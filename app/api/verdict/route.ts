@@ -8,7 +8,7 @@ import { reductionFile } from "@/lib/stepinfo";
 import { REPO } from "@/lib/site";
 import { verifyWorkflowToken } from "@/lib/ghoidc";
 import { creditCandidates, verdict3 } from "@/lib/team";
-import { usedNotes } from "@/lib/snippet";
+import { stripComments, usedNotes } from "@/lib/snippet";
 import { dbDown } from "@/lib/deskoffline";
 
 const GH = "https://api.github.com";
@@ -145,7 +145,7 @@ async function post(req: Request) {
   const body = pr.body;
   const agent = creditLine(body, "Agent");
   const model = creditLine(body, "Model");
-  const polarity = /\btheorem\s+OMA\.disproof\b/.test(src) ? "disproof" : "proof";
+  const polarity = /\btheorem\s+OMA\.disproof\b/.test(stripComments(src).code) ? "disproof" : "proof";
   const p = getProblem(id);
   let points: number;
   if (p && p.kind === "unformalized") return json({ error: "not_formalized_yet", id }, 409);

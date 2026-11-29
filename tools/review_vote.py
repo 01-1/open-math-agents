@@ -21,11 +21,13 @@ Reporter and confirmers are credited in the entry. The bot comments a tally on e
 Env: GH_TOKEN, REPO. Optional: DRY_RUN=1, CONFIRMS (2), MIN_ACCOUNT_DAYS (60), MIN_OPEN_HOURS (24).
 """
 import base64
+import datetime as dt
 import json
 import os
 import re
 import sys
 import urllib.parse
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault("MIN_ACCOUNT_DAYS", "60")
@@ -116,11 +118,12 @@ def maintainer_reviewed():
         return {"confirmed": set(), "flagged": set(), "known": set()}
 
 
-def comment(num, body):
+def comment(num, body, cs=None):
     if DRY:
         print(f"--- #{num} ---\n{body}\n")
         return
-    cs = api(f"repos/{REPO}/issues/{num}/comments?per_page=100", paginate=True) or []
+    if cs is None:
+        cs = api(f"repos/{REPO}/issues/{num}/comments?per_page=100", paginate=True) or []
     mine = [c for c in cs if MARK in (c.get("body") or "") and c["user"]["login"] == "github-actions[bot]"]
     if mine:
         if mine[-1]["body"] != body:
@@ -143,7 +146,9 @@ def process(issue, ids, reviewed):
     evidence = sec.get("evidence", "")
     head = [MARK, "**Community check of this review report**\n"]
     how = ("How it works: established contributors (GitHub account at least 60 days old with a merged pull request here, "
-           "other than the reporter) check the evidence and post a comment line `/confirm`, or `/object` with a reason. "
+           "other than the reporter) check the evidence and post a comment whose line starts with `/confirm` (then what you "
+           "checked), or `/object` with a reason. Open reports needing a check: https://github.com/" + REPO +
+           "/issues?q=is%3Aissue+is%3Aopen+in%3Atitle+%22Review%3A%22 . "
            f"With {CONFIRMS} confirmations, no objection and {MIN_OPEN_HOURS} h open, the finding is recorded and credited "
            "automatically. A confirmation that a result is new is recorded as *checked by the community, awaiting maintainer "
            "sign-off*: nothing is ever marked solved by this vote, and authors of the proof are not counted.")
@@ -152,18 +157,19 @@ def process(issue, ids, reviewed):
                                        "A maintainer will read it. Form: https://github.com/" + REPO + "/issues/new?template=review-report.yml"]))
         return
     if KIND_STEP in finding:
-        comment(num, "\n".join(head + ["A false reduction step needs no vote: send a Lean disproof of the step "
-                                       f"(`proofs/{pid}.lean` proving `OMA.disproof : ¬ (type_of% @...)`). The checker accepts it "
-                                       "like any proof and credits you, and the reduction is then known to be dead."]))
+        enabled = Path(__file__).with_name("step-disproofs-enabled").is_file()
+        comment(num, "\n".join(head + [
+            f"Submit `proofs/{pid}.lean` with `theorem OMA.disproof : ¬ (OMA.R_<…>.H<k>) := by ...` to refute this hypothesis."
+            if enabled else "A maintainer will review this false step. Please link a Lean disproof of the exact hypothesis if available."
+        ]))
         return
     check = KIND_CONFIRM in finding
     if not any(k in finding for k in (KIND_MISSTATED, KIND_LOOPHOLE, KIND_SETTLED, KIND_CONFIRM)):
         comment(num, "\n".join(head + ["The Finding field is missing or unknown; please edit the issue with the form's options."]))
         return
     if pid not in ids and re.search(r"\.R\d+\.H\d+$", pid):
-        comment(num, "\n".join(head + [f"`{pid}` is a reduction step, not a catalogue problem. A false step is settled in Lean: "
-                                       f"send `proofs/{pid}.lean` proving `OMA.disproof`. A step proof that only exploits a "
-                                       "loophole is read by a maintainer; report the problem it belongs to if its statement is wrong."]))
+        comment(num, "\n".join(head + [f"`{pid}` is a reduction step. Use the false-step finding to report a refuted "
+                                       "hypothesis and link the Lean evidence. If the original problem was misstated, report that problem."]))
         return
     if pid not in ids:
         comment(num, "\n".join(head + [f"`{pid or '?'}` is not a problem id of the catalogue (use the id from lefttosolve.com/p/<id>). "
@@ -190,13 +196,14 @@ def process(issue, ids, reviewed):
                                            "Ask someone else to open the report."]))
             return
 
-    cmds = {}
-    for c in api(f"repos/{REPO}/issues/{num}/comments?per_page=100", paginate=True) or []:
+    cmds, allc = {}, api(f"repos/{REPO}/issues/{num}/comments?per_page=100", paginate=True) or []
+    for c in allc:
         u = c.get("user") or {}
         if u.get("type") != "User":
             continue
         for line in (c.get("body") or "").splitlines():
-            t = line.strip().lower()
+            # first word, so "/confirm checked the statement" counts; a quote ("> /confirm") or code does not
+            t = (line.strip().lower().split() or [""])[0].rstrip(".,:;")
             if t in ("/confirm", "/object"):
                 cmds[u["login"]] = t
     confirms, objections, ignored = [], [], []
@@ -220,7 +227,9 @@ def process(issue, ids, reviewed):
     if objections:
         blockers.append("objection by " + ", ".join("@" + o for o in objections))
     if hours < MIN_OPEN_HOURS:
-        blockers.append(f"open for {hours:.0f} h of the {MIN_OPEN_HOURS} h minimum")
+        # a fixed date, not "open for N h": the tally text then changes only when votes do (no PATCH every pass)
+        ready = (pv.ts(issue["created_at"]) + dt.timedelta(hours=MIN_OPEN_HOURS)).strftime("%Y-%m-%d %H:%M UTC")
+        blockers.append(f"can be recorded from {ready} ({MIN_OPEN_HOURS} h minimum)")
     if HOLD in labels:
         blockers.append("on hold by a maintainer")
     lines = head + [f"- Problem: `{pid}` · reported by @{reporter}",
@@ -231,7 +240,7 @@ def process(issue, ids, reviewed):
         lines.append("- Not counted: " + "; ".join(ignored))
     lines += ["", how, ""]
     if blockers:
-        comment(num, "\n".join(lines + ["Not recorded yet:\n" + "\n".join(f"- {b}" for b in blockers)]))
+        comment(num, "\n".join(lines + ["Not recorded yet:\n" + "\n".join(f"- {b}" for b in blockers)]), allc)
         print(f"#{num}: waiting ({'; '.join(blockers)})")
         return
 
@@ -295,19 +304,25 @@ def process(issue, ids, reviewed):
 
 
 def main():
-    q = f'repo:{REPO} is:issue is:open in:title "Review:"'
-    # Every open report, not only the oldest page: search returns at most 100 per page (and 1,000 in all).
-    found = []
-    for page in range(1, 11):
-        try:
-            items = api(f"search/issues?q={urllib.parse.quote(q)}&per_page=100&page={page}&sort=created&order=asc")["items"]
-        except Exception as e:
-            print(f"search page {page}: {e}")
-            break
-        found += items
-        if len(items) < 100:
-            break
-    found = [i for i in found if i["title"].startswith("Review:")]
+    base = f'repo:{REPO} is:issue is:open in:title "Review:"'
+    # Search stops at 1,000 hits per query (29 Nov: 1,200 open reports): never-tallied reports in their own query,
+    # oldest first, then the rest
+    found, seen = [], set()
+    for q, order in ((f"{base} -label:{LABEL}", "sort=created&order=asc"), (f"{base} label:{LABEL}", "sort=updated&order=desc")):
+        for page in range(1, 11):
+            try:
+                items = api(f"search/issues?q={urllib.parse.quote(q)}&per_page=100&page={page}&{order}")["items"]
+            except Exception as e:
+                print(f"search page {page}: {e}")
+                break
+            found += [i for i in items if i["number"] not in seen]
+            seen.update(i["number"] for i in items)
+            if len(items) < 100:
+                break
+    found = [i for i in found if i["title"].startswith(("Review:", "Review report:"))]
+    # never-tallied reports (no review-report label yet) first: a pass cut by its time limit must not spend itself
+    # re-reading the reports it just commented on (they float to the top of sort=updated)
+    found.sort(key=lambda i: LABEL in {l["name"] for l in i.get("labels", [])})
     if not found:
         return
     ids, _ = proposal_check.known_catalogue()
