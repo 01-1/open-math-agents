@@ -278,3 +278,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a156703.main := by
     Set.image_preimage_eq_of_subset hsub
   rw [hS, ← h1, h2]
   exact A156703Aux.ncard_tgt L
+
+-- Re-sent after the statement was merged on main.
