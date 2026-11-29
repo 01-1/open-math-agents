@@ -73,7 +73,7 @@ theorem outside_res_two_simple_card_le_v3 {n : ℕ} (h : Erdos1052.IsUnitaryPerf
     rw [← Nat.factorization_prod_apply (fun p _ => by dsimp [x]; omega : ∀ p ∈ n.primeFactors, x p ≠ 0)]
     rw [show (∏ p ∈ n.primeFactors, x p) = 2 * n from OMA.R_Erdos1052_erdos_1052_R4.balance_eq h,
       Nat.factorization_mul (by decide) h.2.ne', Finsupp.add_apply, Nat.prime_two.factorization]
-    simp [Ne.symm (by decide : (3 : ℕ) ≠ 2)]
+    simp
   have hsub : S ⊆ n.primeFactors := Finset.filter_subset _ _
   have h1 : S.card ≤ ∑ p ∈ S, (x p).factorization 3 := by
     calc S.card = ∑ _p ∈ S, (1 : ℕ) := by simp
@@ -90,7 +90,7 @@ theorem outside_res_two_simple_card_le_v3 {n : ℕ} (h : Erdos1052.IsUnitaryPerf
         exact (by decide : Nat.Prime 3).factorization_pos_of_dvd (by dsimp [x]; omega) hdvd
   have h2 : (∑ p ∈ S, (x p).factorization 3) ≤ ∑ p ∈ n.primeFactors, (x p).factorization 3 :=
     Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
-  omega
+  exact h1.trans (h2.trans_eq hbal)
 
 theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R4_H1_R2_H2_R3.H1 := by
   rintro ⟨K1, hK1⟩ ⟨K2, hK2⟩ ⟨K3, hK3⟩
