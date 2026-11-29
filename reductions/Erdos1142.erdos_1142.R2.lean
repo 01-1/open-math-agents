@@ -4,8 +4,8 @@ import Mathlib
 
 At prime cutoff B, inspect every required positive shift n−2^k. Reject it
 when it has a prime divisor at most B distinct from the shift itself.
-Candidates have at least six ones in binary; a separate period-36 proof
-excludes all larger solutions of lower weight. The theorem below proves the
+Candidates have at least six ones in binary, which excludes all unit
+differences. The dyadic theorems below give further necessary conditions. The theorem below proves the
 CRT hypothesis H1: arbitrarily large odd multiples of every chosen odd prime
 can simultaneously end in six binary ones. In particular no fixed prime
 cutoff can suffice to exclude all candidates.
@@ -120,5 +120,205 @@ theorem main : H1 → H2 → type_of% @Erdos1142.erdos_1142 := by
   change w.Prime
   rw [eq]
   exact prime
+
+
+private theorem residue {n p e : ℕ} (h : Erdos1142Prop n) (hp : 1 < p)
+    (he : 0 < e) (hl : 2^e+p<n) : ¬ n ≡ 2^e [MOD p] := by
+  intro cong
+  have prime := h.2 e he (by omega)
+  have dvd := Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq cong)
+  rcases prime.eq_one_or_self_of_dvd p dvd with h|h <;> omega
+
+/-- Every power of two, even a future power, is excluded modulo any prime
+whose entire exponent period can already be tested strictly below n. -/
+theorem avoids_power {n p : ℕ} (h : Erdos1142Prop n) (hp : p.Prime)
+    (size : 2^(p-1)+p<n) (k : ℕ) (hk : 0 < k) : ¬ n ≡ 2^k [MOD p] := by
+  intro cong
+  by_cases two : p=2
+  · subst p
+    have even : 2^k ≡ 0 [MOD 2] :=
+      Nat.modEq_zero_iff_dvd.mpr (dvd_pow_self 2 (by omega))
+    exact residue h (p:=2) (e:=1) (by decide) (by decide) (by simpa using size)
+      (cong.trans (even.trans (by decide : 0 ≡ 2^1 [MOD 2])))
+  have cp : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm two)
+  let r := k % (p-1)
+  have ht : 2^k ≡ 2^r [MOD p] := by
+    change 2^k%p = 2^r%p
+    simpa only [r,Nat.totient_prime hp] using
+      (Nat.pow_totient_mod (x:=2) (k:=k) hp.one_lt cp)
+  have pos := hp.one_lt
+  have small : r < p-1 := Nat.mod_lt _ (by omega)
+  by_cases hz : r=0
+  · have e : 2^r ≡ 2^(p-1) [MOD p] := by
+      simpa only [hz,pow_zero] using (Nat.ModEq.pow_card_sub_one_eq_one hp cp).symm
+    exact residue h hp.one_lt (by omega) size (cong.trans (ht.trans e))
+  · have le : (2:ℕ)^r ≤ 2^(p-1) := Nat.pow_le_pow_right (by decide) small.le
+    exact residue h hp.one_lt (by omega : 0<r) (by omega) (cong.trans ht)
+
+private theorem forced_eleven {n : ℕ} (h : Erdos1142Prop n) (size : 1035<n) : 11 ∣ n := by
+  by_contra hn
+  have nonzero : n%11 ≠ 0 := fun z => hn (Nat.dvd_of_mod_eq_zero z)
+  have cover : ∀ a : Fin 11, a.val ≠ 0 → ∃ e : Fin 11, 0<e.val ∧ a.val=2^e.val%11 := by decide
+  obtain ⟨e,he,mod⟩ := cover ⟨n%11,Nat.mod_lt _ (by decide)⟩ nonzero
+  exact avoids_power h (by decide : Nat.Prime 11) (by norm_num; omega) e he mod
+
+/-- No Mersenne number 2^k−1 with k≥11 has the Erdős 1142 property. -/
+theorem not_mersenne {n k : ℕ} (h : Erdos1142Prop n) (hk : 11≤k) (hn : n+1=2^k) : False := by
+  have low : (2:ℕ)^11 ≤ 2^k := Nat.pow_le_pow_right (by decide) hk
+  have div := forced_eleven h (by norm_num at low; omega)
+  have mod : 2^k%11=1 := by rw [←hn,Nat.add_mod,Nat.mod_eq_zero_of_dvd div]
+  have period : 2^k%11=2^(k%10)%11 := by
+    simpa only [show Nat.totient 11=10 from by decide] using
+      (Nat.pow_totient_mod (x:=2) (k:=k) (n:=11) (by decide) (by decide))
+  have order : ∀ j : Fin 10, 2^j.val%11=1 → j.val=0 := by decide
+  have ten : 10 ∣ k := Nat.dvd_of_mod_eq_zero
+    (order ⟨k%10,Nat.mod_lt _ (by decide)⟩ (period.symm.trans mod))
+  obtain ⟨t,kt⟩ := (show 5 ∣ k from (by decide : 5 ∣ 10).trans ten)
+  have tp : 1 ≤ t := by omega
+  let x := 2^t
+  have xlow : 2≤x := by simpa only [pow_one] using Nat.pow_le_pow_right (n:=2) (by decide) tp
+  let y := x-2
+  have xy : x=y+2 := by dsimp [y]; omega
+  let a := y^2+3*y+3
+  let b := y^3+6*y^2+11*y+5
+  have fa : 1<a := by dsimp [a]; omega
+  have fb : 1<b := by dsimp [b]; omega
+  have fac : a*b+x^4+1=x^5 := by rw [xy]; dsimp [a,b]; ring
+  have fifth : n+1=x^5 := by rw [hn,kt]; dsimp [x]; rw [←pow_mul, Nat.mul_comm t 5]
+  have fourth : 2^(4*t)=x^4 := by dsimp [x]; rw [←pow_mul,Nat.mul_comm t 4]
+  have ab : a<a*b := by simpa only [Nat.mul_one] using Nat.mul_lt_mul_of_pos_left fb (by omega : 0<a)
+  have pr := h.2 (4*t) (by omega) (by omega)
+  rw [show n-2^(4*t)=a*b from by omega] at pr
+  rcases pr.eq_one_or_self_of_dvd a (dvd_mul_right a b) with eq|eq <;> omega
+
+private theorem dyadic_scale (k : ℕ) (hk : 11 ≤ k) : k^2+k+2 < (2:ℕ)^(k-1) := by
+  induction k,hk using Nat.le_induction with
+  | base => decide
+  | succ k hk ih =>
+    have step : (2:ℕ)^k=2^(k-1)*2 := by
+      calc 2^k = 2^((k-1)+1) := congrArg (fun j : ℕ => 2^j) (by omega)
+           _ = _ := pow_succ _ _
+    simp only [Nat.succ_sub_one]
+    nlinarith [Nat.mul_le_mul_left k hk]
+
+/-- In the full quadratic neighborhood of 2^k, either sign of the offset
+must be an odd prime exceeding k. This is uniform in the dyadic exponent. -/
+theorem quadratic_offset {n k d : ℕ} (h : Erdos1142Prop n) (hk : 11≤k) (bound : d≤k^2)
+    (loc : n+d=2^k ∨ 2^k+d=n) : d.Prime ∧ k<d := by
+  have power : (2:ℕ)^k=2^(k-1)*2 := by
+    calc 2^k = 2^((k-1)+1) := congrArg (fun j : ℕ => 2^j) (by omega)
+         _ = _ := pow_succ _ _
+  have hl := dyadic_scale k hk
+  have far : 2^(k-1)+k<n := by rcases loc with eq|eq <;> omega
+  have excluded (q : ℕ) (hq : q.Prime) (qk : q≤k) (qd : q ∣ d) : False := by
+    have ple : (2:ℕ)^(q-1) ≤ 2^(k-1) := Nat.pow_le_pow_right (by decide) (by omega)
+    apply avoids_power h hq (by omega) k (by omega)
+    rcases loc with minus|plus
+    · have m : n ≡ n+d [MOD q] := Nat.left_modEq_add_iff.mpr qd
+      rwa [minus] at m
+    · rw [←plus]
+      exact (Nat.left_modEq_add_iff.mpr qd).symm
+  have dz : d≠0 := by intro zd; exact excluded 2 Nat.prime_two (by omega) (by simp [zd])
+  have dneone : d≠1 := by
+    rintro rfl
+    rcases loc with minus|plus
+    · exact not_mersenne h hk minus
+    · have pr := h.2 k (by omega) (by omega)
+      rw [show n-2^k=1 from by omega] at pr
+      exact Nat.not_prime_one pr
+  have mp := Nat.minFac_prime dneone
+  have rough : k < d.minFac := lt_of_not_ge (fun le => excluded d.minFac mp le (Nat.minFac_dvd _))
+  have kd : k<d := rough.trans_le (Nat.le_of_dvd (by omega) (Nat.minFac_dvd _))
+  refine ⟨?_,kd⟩
+  by_contra comp
+  have square := Nat.minFac_sq_le_self (by omega : 0<d) comp
+  have strict := Nat.pow_lt_pow_left rough (by decide : 2≠0)
+  omega
+
+theorem no_dyadic_band {n k d : ℕ} (h : Erdos1142Prop n) (hk : 11≤k) (small : d≤k)
+    (loc : n+d=2^k ∨ 2^k+d=n) : False := by
+  have bound : d≤k^2 := by nlinarith [Nat.mul_le_mul_left k hk]
+  exact (Nat.not_lt.mpr small) (quadratic_offset h hk bound loc).2
+
+private theorem double_square_below_half_power (k : ℕ) (hk : 11≤k) : 2*k^2 < (2:ℕ)^(k-1) := by
+  induction k,hk using Nat.le_induction with
+  | base => decide
+  | succ k hk ih =>
+    have eu : (2:ℕ)^k=2^(k-1)*2 := by
+      calc 2^k = 2^((k-1)+1) := congrArg (fun j : ℕ => 2^j) (by omega)
+           _ = _ := pow_succ _ _
+    simp only [Nat.succ_sub_one]
+    nlinarith [Nat.mul_le_mul_left k hk]
+
+/-- Every positive multiplicative period of 2 modulo the offset is at least k. -/
+theorem offset_order {n k d : ℕ} (h : Erdos1142Prop n) (hk : 11≤k) (bound : d≤k^2)
+    (loc : n+d=2^k ∨ 2^k+d=n) : k ≤ orderOf (2 : ZMod d) := by
+  obtain ⟨prime,kd⟩ := quadratic_offset h hk bound loc
+  let : Fact d.Prime := ⟨prime⟩
+  have nz : (2 : ZMod d) ≠ 0 := by
+    intro hz
+    have hd := (ZMod.natCast_eq_zero_iff 2 d).mp (by simpa using hz)
+    have := Nat.le_of_dvd (by decide : 0<2) hd
+    omega
+  let t := orderOf (2 : ZMod d)
+  have dt : t ∣ d-1 := ZMod.orderOf_dvd_card_sub_one nz
+  have pos : 0<t := Nat.pos_of_dvd_of_pos dt (by omega)
+  by_contra! short
+  have ek : k=(k-t)+t := by omega
+  have pe : (2:ℕ)^k ≡ 2^(k-t) [MOD d] := by
+    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+    push_cast
+    calc (2:ZMod d)^k = 2^((k-t)+t) := congrArg (fun j : ℕ => (2 : ZMod d)^j) ek
+         _ = _ := by rw [pow_add, show (2:ZMod d)^t=1 from pow_orderOf_eq_one _,mul_one]
+  have c : n ≡ 2^k [MOD d] := by
+    rcases loc with minus|plus
+    · have step : n ≡ n+d [MOD d] := Nat.left_modEq_add_iff.mpr (dvd_refl _)
+      rwa [minus] at step
+    · rw [←plus]; exact (Nat.left_modEq_add_iff.mpr (dvd_refl d)).symm
+  have pp : (2:ℕ)^k=2^(k-1)*2 := by
+    calc 2^k = 2^((k-1)+1) := congrArg (fun j : ℕ => 2^j) (by omega)
+         _ = _ := pow_succ _ _
+  have upper : (2:ℕ)^(k-t)≤2^(k-1) := Nat.pow_le_pow_right (by decide) (by omega)
+  have big := double_square_below_half_power k hk
+  have far : 2^(k-t)+d<n := by rcases loc with eq|eq <;> omega
+  exact residue h prime.one_lt (by omega : 0<k-t) far (c.trans pe)
+
+/-- At distance at most 2k the offset must be a prime with primitive root 2,
+necessarily congruent to 3 or 5 modulo 8. Both signs are covered. -/
+theorem primitive_offset {n k d : ℕ} (h : Erdos1142Prop n) (hk : 11≤k) (small : d≤2*k)
+    (loc : n+d=2^k ∨ 2^k+d=n) : d.Prime ∧ k<d ∧ orderOf (2 : ZMod d)=d-1 ∧
+      (d%8=3 ∨ d%8=5) := by
+  have bound : d≤k^2 := by nlinarith [Nat.mul_le_mul_left k hk]
+  obtain ⟨prime,kd⟩ := quadratic_offset h hk bound loc
+  let : Fact d.Prime := ⟨prime⟩
+  have nz : (2 : ZMod d) ≠ 0 := by
+    intro hz
+    have hd := (ZMod.natCast_eq_zero_iff 2 d).mp (by simpa using hz)
+    have := Nat.le_of_dvd (by decide : 0<2) hd
+    omega
+  let t := orderOf (2 : ZMod d)
+  have lower : k≤t := offset_order h hk bound loc
+  obtain ⟨v,hv⟩ : t ∣ d-1 := ZMod.orderOf_dvd_card_sub_one nz
+  have v1 : v=1 := by
+    by_contra hvv
+    rcases Nat.eq_zero_or_pos v with rfl|vp
+    · simp at hv; omega
+    · have product := Nat.mul_le_mul_left t (show 2≤v by omega)
+      omega
+  have full : t=d-1 := by simpa [v1] using hv.symm
+  refine ⟨prime,kd,full,?_⟩
+  by_contra! other
+  have square : IsSquare (2 : ZMod d) := FiniteField.isSquare_two_iff.mpr (by simpa only [ZMod.card] using other)
+  obtain ⟨a,ha⟩ := square
+  have an : a≠0 := by intro az; simp [az] at ha; exact nz ha
+  have odd := (prime.mod_two_eq_one_iff_ne_two).mpr (show d≠2 by omega)
+  have de : 2*((d-1)/2)=d-1 := by omega
+  have half : (2 : ZMod d)^((d-1)/2)=1 := by
+    rw [ha,←pow_two,←pow_mul,de]
+    exact ZMod.pow_card_sub_one_eq_one an
+  have dvd : t ∣ (d-1)/2 := orderOf_dvd_of_pow_eq_one half
+  have last := Nat.le_of_dvd (show 0<(d-1)/2 by omega) dvd
+  omega
+
 
 end OMA.R_Erdos1142_erdos_1142_R2
