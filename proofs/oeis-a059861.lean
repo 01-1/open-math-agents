@@ -205,3 +205,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a059861.main := by
       · exact not_cop (by norm_num : 1 < 2) (Nat.dvd_of_mod_eq_zero (by omega)) h2
       · exact not_cop (by norm_num : 1 < 3) (Nat.dvd_of_mod_eq_zero (by omega)) h3
       · exact not_cop (by norm_num : 1 < 2) (Nat.dvd_of_mod_eq_zero (by omega)) h2
+
+-- The statement statements/oeis-a059861.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
