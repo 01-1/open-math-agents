@@ -207,7 +207,7 @@ describe() {
   # merge commits not held yet (refs are compared, not objects: asking a partial clone for a missing object fetches it)
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
   awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/missing.txt"
-  if (( SHARDS >= 8 && SHARD < 8 )); then
+  if (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 16) )); then
     fetch_batch_refs
   else
     awk '{print "+refs/pull/" $1 "/merge:refs/oma/m/" $1}' "$BC/missing.txt" \
@@ -248,7 +248,7 @@ PY
 pick() {  # $1 pick counter
   printf '%s\n' "${LANE_ITEM[@]}" | awk 'NF {print $1}' > "$BC/running.txt"
   python3 -I - "$BC" "$SHARD" "$SHARDS" "$1" <<'PY'
-import os, sys, zlib
+import os, sys, time, zlib
 bc, shard, shards, n = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 def rows(name, k):
     path = os.path.join(bc, name)
@@ -278,6 +278,21 @@ for key, items in groups.items():
     cands.append((max(i[3] for i in items), p, h, m))
 if cands:
     c = min(cands, key=lambda c: c[1]) if n % 3 == 2 else max(cands, key=lambda c: (c[0], -c[1]))
+    # On fresh turns only, prefer an eligible file whose first filing still needs a check.
+    # A queued result is a scheduling hint. Keep the oldest turn and the all-green fallback.
+    if n % 3 != 2 and shards == 64 and 32 <= shard < 40:
+        try:
+            with open(os.path.join(os.environ.get("BATCH_CENSUS", "/mnt/oma/census"), "green-queue.tsv")) as source:
+                age = time.time() - int(source.readline())
+                green = {tuple(line.split()) for line in source} if 0 <= age < 7200 else set()
+        except (OSError, ValueError):
+            green = set()
+        if (str(c[1]), c[2]) in green:
+            unchecked = (item for item in cands if (str(item[1]), item[2]) not in green)
+            preferred = max(unchecked, key=lambda item: (item[0], -item[1]), default=c)
+            if preferred != c:
+                print(f"batch: chose unchecked PR #{preferred[1]} while #{c[1]} waits for the merger", file=sys.stderr)
+            c = preferred
     print(c[1], c[2], c[3])
 PY
 }
