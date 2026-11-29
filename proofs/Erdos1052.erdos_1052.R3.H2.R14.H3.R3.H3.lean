@@ -258,3 +258,5 @@ end OMA.Timo1052FiniteOmega
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R14_H3_R3.H3 :=
   fun B => OMA.Timo1052FiniteOmega.finite_of_primeFactors_card_le B
+
+-- Re-run after the reduction merged upstream.
