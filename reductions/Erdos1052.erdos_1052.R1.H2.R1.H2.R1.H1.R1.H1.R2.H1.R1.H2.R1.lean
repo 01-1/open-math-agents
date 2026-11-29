@@ -152,7 +152,8 @@ theorem simple_prime_ge_651 {n q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have hqle : (q : ℚ) ≤ 650 := by exact_mod_cast (show q ≤ 650 by omega)
   have hqi : (650 : ℚ)⁻¹ ≤ (q : ℚ)⁻¹ := by
     simpa only [one_div] using one_div_le_one_div_of_le hqpos hqle
-  have hbad := (mul_le_mul_of_nonneg_right (add_le_add_left hqi 1)
+  have hqi' : (1 : ℚ) + (650 : ℚ)⁻¹ ≤ 1 + (q : ℚ)⁻¹ := by linarith only [hqi]
+  have hbad := (mul_le_mul_of_nonneg_right hqi'
     (by norm_num : (0 : ℚ) ≤ 2097152 / 1050187)).trans hT
   norm_num at hbad
 
@@ -336,7 +337,7 @@ private theorem small_shape_eq_991 {r : ℕ} (hlo : 651 ≤ r) (hhi : r < 2626) 
   have hpos : r + 1 ≠ 0 := by omega
   have h2mem := Nat.mem_primeFactors.mpr ⟨Nat.prime_two, hEven, hpos⟩
   have hdecomp : insert 2 D = (r + 1).primeFactors := Finset.insert_erase h2mem
-  have hnot : 2 ∉ D := Finset.not_mem_erase _ _
+  have hnot : 2 ∉ D := fun h => (Finset.mem_erase.mp h).1 rfl
   have hsub : D ⊆ ({19, 31, 991} : Finset ℕ) := fun q hq =>
     hallowed q (Finset.mem_erase.mp hq).2 (Finset.mem_erase.mp hq).1
   have hFactProd : ∏ q ∈ (r + 1).primeFactors, q ^ (r + 1).factorization q = r + 1 := by
