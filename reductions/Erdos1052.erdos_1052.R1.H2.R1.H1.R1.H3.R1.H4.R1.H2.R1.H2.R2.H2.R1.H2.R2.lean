@@ -216,6 +216,7 @@ private theorem divisor_residue {q e r : ℕ} (re : e%16=8) (rp : r.Prime) (r2 :
   obtain ⟨k,hk⟩ := Nat.pow_pow_add_primeFactors_one_lt rp r2 dv
   omega
 
+set_option maxRecDepth 8192 in
 private theorem small_kernels {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hs : ∀ z, z∈S ↔ z.Prime ∧ z≠2 ∧ z^2∣n) (cap : S.card≤4) (h3 : ¬3∣n)
     (par : ∀ z∈n.primeFactors, z%3=2 → n.factorization z%2=0) (h7 : 7∈S) (h17 : 17∈S)
@@ -237,7 +238,13 @@ private theorem small_kernels {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnita
     rintro ⟨h41,h173⟩
     have eq := fill_four cap h7 h17 h41 h173 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     have memq : q=7 ∨ q=17 ∨ q=41 ∨ q=173 := by simpa [eq] using hq
-    have r : q%17=7 ∨ q%17=3 := by rcases memq with rfl|rfl|rfl|rfl <;> first | contradiction | decide
+    have smallR (x : ℕ) (mem : x=7 ∨ x=17 ∨ x=41 ∨ x=173) (nx : x≠17) : x%17=7 ∨ x%17=3 := by
+      rcases mem with rfl | rfl | rfl | rfl
+      · decide
+      · exact False.elim (nx rfl)
+      · decide
+      · decide
+    have r := smallR q memq ne
     rcases cases with ⟨_,z,hz,z17,zm,zd,_⟩ | ⟨qm,_,_⟩
     · have z2 := ((hs z).mp hz).2.1
       have z16 := divisor_residue (mod8 r) ((hs z).mp hz).1 z2 zd
@@ -253,7 +260,7 @@ private theorem small_kernels {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnita
       have dn := component_dvd hn bigmem ((Nat.coprime_primes pr Nat.prime_two).mpr p2) (d.trans dv)
       exact parity_member hn.2.ne' hs par pr p2 m dn
     exact notboth ⟨force 41 (by decide) (by decide) (by decide) (by decide),
-      force 173 (by decide) (by decide) (by decide) (by decide)⟩
+      force 173 (by decide +kernel) (by decide) (by decide) (by decide +kernel)⟩
   refine ⟨even,?_⟩
   rcases cases with ⟨_,z,hz,z17,zm,zd,_⟩ | ⟨qm,qo,qv⟩
   · have z7 : 7≠z := by intro h; subst z; omega
@@ -264,7 +271,7 @@ private theorem small_kernels {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnita
       rcases memq with h | h | h | h
       · exact h
       · exact False.elim (ne h)
-      · exact False.elim (no1 (by rw [h]; decide))
+      · exact False.elim (no1 (by simpa only [h] using (by decide : 184417%17=1)))
       · subst z
         have pos := (((hs q).mp hq).1.factorization_pos_of_dvd hn.2.ne' (Nat.dvd_of_mem_primeFactors (factors q hq)))
         have dvq := dvd_pow_self q pos.ne'
