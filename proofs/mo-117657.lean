@@ -47,9 +47,7 @@ private lemma supportRadius_formula (n : ℕ) (a x : ℝ)
     (ha : a * (1 - (n : ℝ)^2) = -1 / 2) :
     wave n a x + waveSlopeDeriv n a x = baseRadius ((n : ℝ) * x) := by
   unfold wave waveSlopeDeriv baseRadius
-  calc
-    _ = 1 + (a * (1 - (n : ℝ)^2)) * cos ((n : ℝ) * x) := by ring
-    _ = _ := by rw [ha]; ring
+  linear_combination cos ((n : ℝ) * x) * ha
 
 private lemma waveSlope_periodic (n : ℕ) (a : ℝ) :
     Function.Periodic (waveSlope n a) (2 * π) := by
@@ -67,30 +65,20 @@ private noncomputable def curveY (n : ℕ) (a : ℝ) (x : ℝ) : ℝ :=
 private lemma curveX_hasDerivAt (n : ℕ) (a t : ℝ)
     (ha : a * (1 - (n : ℝ)^2) = -1 / 2) :
     HasDerivAt (curveX n a) (-(baseRadius ((n : ℝ) * t) * sin t)) t := by
-  have h := ((wave_hasDerivAt n a t).mul (hasDerivAt_cos t)).sub
-    ((waveSlope_hasDerivAt n a t).mul (hasDerivAt_sin t))
-  have hvalue :
-      (waveSlope n a t * cos t + wave n a t * -sin t) -
-          (waveSlopeDeriv n a t * sin t + waveSlope n a t * cos t) =
-        -(baseRadius ((n : ℝ) * t) * sin t) := by
-    rw [← supportRadius_formula n a t ha]
-    ring
-  rw [hvalue] at h
-  exact h
+  unfold curveX
+  convert ((wave_hasDerivAt n a t).mul (hasDerivAt_cos t)).sub
+    ((waveSlope_hasDerivAt n a t).mul (hasDerivAt_sin t)) using 1
+  rw [← supportRadius_formula n a t ha]
+  ring
 
 private lemma curveY_hasDerivAt (n : ℕ) (a t : ℝ)
     (ha : a * (1 - (n : ℝ)^2) = -1 / 2) :
     HasDerivAt (curveY n a) (baseRadius ((n : ℝ) * t) * cos t) t := by
-  have h := ((wave_hasDerivAt n a t).mul (hasDerivAt_sin t)).add
-    ((waveSlope_hasDerivAt n a t).mul (hasDerivAt_cos t))
-  have hvalue :
-      (waveSlope n a t * sin t + wave n a t * cos t) +
-          (waveSlopeDeriv n a t * cos t + waveSlope n a t * -sin t) =
-        baseRadius ((n : ℝ) * t) * cos t := by
-    rw [← supportRadius_formula n a t ha]
-    ring
-  rw [hvalue] at h
-  exact h
+  unfold curveY
+  convert ((wave_hasDerivAt n a t).mul (hasDerivAt_sin t)).add
+    ((waveSlope_hasDerivAt n a t).mul (hasDerivAt_cos t)) using 1
+  rw [← supportRadius_formula n a t ha]
+  ring
 
 private lemma speed_formula (n : ℕ) (a : ℝ)
     (ha : a * (1 - (n : ℝ)^2) = -1 / 2) :
@@ -122,9 +110,7 @@ private lemma curvature_formula (n : ℕ) (a : ℝ)
     r t * cos t * -(deriv r t * sin t + r t * cos t)| / r t ^ 3 = (r t)⁻¹
   have hdet : -(r t * sin t) * (deriv r t * cos t + r t * -sin t) -
       r t * cos t * -(deriv r t * sin t + r t * cos t) = r t ^ 2 := by
-    calc
-      _ = r t ^ 2 * (sin t ^ 2 + cos t ^ 2) := by ring
-      _ = _ := by rw [sin_sq_add_cos_sq, mul_one]
+    linear_combination (r t)^2 * sin_sq_add_cos_sq t
   rw [hdet, abs_of_nonneg (sq_nonneg _)]
   field_simp [show r t ≠ 0 from (baseRadius_pos _).ne']
 private lemma density_continuous : Continuous variationDensity := by
@@ -216,24 +202,16 @@ private lemma area_formula (n : ℕ) (a : ℝ) (hn : 0 < n)
   have he (x : ℝ) :
       curveX n a x * deriv (curveY n a) x - curveY n a x * deriv (curveX n a) x = u x - v x := by
     rw [(curveX_hasDerivAt n a x ha).deriv, (curveY_hasDerivAt n a x ha).deriv]
-    calc
-      _ = wave n a x * baseRadius ((n : ℝ) * x) * (sin x^2 + cos x^2) := by
-        unfold curveX curveY
-        ring
-      _ = _ := by
-        rw [sin_sq_add_cos_sq, mul_one]
-        unfold wave baseRadius u v c
-        ring
+    unfold curveX curveY u v c wave baseRadius
+    linear_combination (1 + a * cos ((n : ℝ) * x)) *
+      (1 - cos ((n : ℝ) * x) / 2) * sin_sq_add_cos_sq x
   unfold enclosedArea
   simp_rw [he]
   rw [intervalIntegral.integral_sub (hu.intervalIntegrable _ _) (hv.intervalIntegrable _ _)]
-  unfold u v
+  unfold u v c
   rw [intervalIntegral.integral_add (continuous_const.intervalIntegrable _ _)
     ((hc.const_mul _).intervalIntegrable _ _), intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul]
-  change |(∫ _ in (0 : ℝ)..2 * π, (1 : ℝ)) +
-    (a - 1 / 2) * (∫ x in (0 : ℝ)..2 * π, cos ((n : ℝ) * x)) -
-    a / 2 * (∫ x in (0 : ℝ)..2 * π, cos ((n : ℝ) * x) ^ 2)| / 2 = _
   rw [integral_cos_scaled n hn, integral_cos_sq_scaled n hn]
   simp
   rw [abs_of_nonneg (by nlinarith [mul_pos (sub_pos.mpr ha4) pi_pos])]
@@ -252,16 +230,10 @@ private lemma support_strict (n : ℕ) (a s t : ℝ)
   let F (u : ℝ) := curveX n a u * cos s + curveY n a u * sin s
   have hF (u : ℝ) :
       HasDerivAt F (-(baseRadius ((n : ℝ) * u) * sin (u - s))) u := by
-    have h := ((curveX_hasDerivAt n a u ha).mul_const (cos s)).add
-      ((curveY_hasDerivAt n a u ha).mul_const (sin s))
-    have hvalue :
-        -(baseRadius ((n : ℝ) * u) * sin u) * cos s +
-            (baseRadius ((n : ℝ) * u) * cos u) * sin s =
-          -(baseRadius ((n : ℝ) * u) * sin (u - s)) := by
-      rw [sin_sub]
-      ring
-    rw [hvalue] at h
-    exact h
+    convert ((curveX_hasDerivAt n a u ha).mul_const (cos s)).add
+      ((curveY_hasDerivAt n a u ha).mul_const (sin s)) using 1
+    rw [sin_sub]
+    ring
   have hFc : Continuous F := continuous_iff_continuousAt.mpr fun u => (hF u).continuousAt
   change F t < F s
   by_cases ht : t ≤ s + π
@@ -279,9 +251,7 @@ private lemma support_strict (n : ℕ) (a s t : ℝ)
       rw [interior_Icc] at hu
       rw [(hF u).deriv]
       have hsine : sin (u - s) < 0 := by
-        have he := sin_add_two_pi (u - s - 2 * π)
-        rw [show u - s - 2 * π + 2 * π = u - s by ring] at he
-        rw [he]
+        rw [← sin_sub_two_pi (u - s)]
         exact sin_neg_of_neg_of_neg_pi_lt (by linarith [hu.2]) (by linarith [hu.1])
       exact neg_pos.mpr (mul_neg_of_pos_of_neg (baseRadius_pos _) hsine)
     have he : F (s + 2 * π) = F s := by
