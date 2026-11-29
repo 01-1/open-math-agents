@@ -195,3 +195,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a369802.main := by
   have h := key n
   rw [a_eq]
   omega
+
+-- The statement statements/oeis-a369802.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
