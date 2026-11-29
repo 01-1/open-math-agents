@@ -1,28 +1,18 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R3_H2_R2_H2_R2
 
-/-! A power of p dividing n+1 forces a carry at each of the corresponding trailing places. -/
-
-open Finset
+-- Step Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R2.H1: hypothesis H1 of reduction Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R2
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- If p^L divides n + 1, then for 1 <= j <= L also p^j divides n + 1, so n mod p^j = p^j - 1 >= p^j / 2, and p^j <= p^L <= n + 1 <= 2 n gives j <= log_p (2 n); so every such j is counted.
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3_H2_R2_H2_R2.H1 := by
-  intro p n L hp hn hdiv
-  have hL : L ≤ Nat.log p (2 * n) := by
-    apply Nat.le_log_of_pow_le hp.one_lt
-    have hle := Nat.le_of_dvd (Nat.succ_pos n) hdiv
-    omega
-  have hsub : Icc 1 L ⊆ ((Icc 1 (Nat.log p (2 * n))).filter
-      fun j => p ^ j ≤ 2 * (n % p ^ j)) := by
-    intro j hj
-    obtain ⟨hj₁, hj₂⟩ := mem_Icc.mp hj
-    refine mem_filter.mpr ⟨mem_Icc.mpr ⟨hj₁, hj₂.trans hL⟩, ?_⟩
-    have hpow : 1 < p ^ j := Nat.one_lt_pow (by omega) hp.one_lt
-    have hdj : p ^ j ∣ n + 1 := (pow_dvd_pow p hj₂).trans hdiv
-    have hzero := Nat.mod_eq_zero_of_dvd hdj
-    rw [Nat.add_mod, Nat.mod_eq_of_lt hpow] at hzero
-    have hdrem : p ^ j ∣ n % p ^ j + 1 := Nat.dvd_of_mod_eq_zero hzero
-    have hle := Nat.le_of_dvd (Nat.succ_pos (n % p ^ j)) hdrem
-    generalize n % p ^ j = r at hle ⊢
-    omega
-  calc
-    L = (Icc 1 L).card := by simp [Nat.card_Icc]
-    _ ≤ _ := card_le_card hsub
+  intro p n L hp hn h
+  have h1 := Nat.le_of_dvd (by omega) h
+  refine (by simp : L = (Finset.Icc 1 L).card).trans_le (Finset.card_le_card fun j hj => ?_)
+  simp only [Finset.mem_Icc, Finset.mem_filter] at hj ⊢
+  have h3 := Nat.div_add_mod n (p ^ j)
+  have h4 := Nat.mod_lt n (pow_pos hp.pos j)
+  have h5 := Nat.one_lt_pow (by omega : j ≠ 0) hp.one_lt
+  have h7 := (Nat.pow_le_pow_right hp.pos hj.2).trans h1
+  have h6 : p ^ j ≤ n % p ^ j + 1 := Nat.le_of_dvd (Nat.succ_pos _) ((Nat.dvd_add_right (dvd_mul_right (p ^ j) (n / p ^ j))).1
+    (by rw [← add_assoc, h3]; exact (pow_dvd_pow p hj.2).trans h))
+  exact ⟨⟨hj.1, Nat.le_log_of_pow_le hp.one_lt (by omega)⟩, by omega⟩
