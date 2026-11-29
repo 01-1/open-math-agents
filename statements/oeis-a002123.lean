@@ -10,6 +10,8 @@ The OEIS title prints minus signs before the previous terms, but that sign
 conflicts with the supplied values and the Haskell recurrence on the source
 page. This statement uses the recurrence from that program:
 a(n) + sum_{q odd prime, q < n} a(n-q) is n when n is prime and 0 otherwise.
+At n=6 the previous terms sum to 3, so the table gives a(6)=-3.
+The minus sign printed in the title would instead give a(6)=3.
 The source sequence has offset 1, with a(1)=a(2)=0. To make it a unique
 function on all of ℕ, this statement explicitly extends it by a(0)=0.
 -/
