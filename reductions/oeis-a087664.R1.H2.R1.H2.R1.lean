@@ -77,10 +77,10 @@ end QuarterRigidity
 
 namespace OMA.R_oeis_a087664_R1_H2_R1_H2_R1
 
--- Half-integer proof as in the merged A087664.R1.H1 by @sprajs, following @grp06.
+-- Half-integer proof as in the merged A087664.R1.H1 in PR #36249, following PR #26706.
 /-!
 Even starts of the floor recurrence in OEIS A087664.
-The half-integer descent follows the proof by @grp06.
+The half-integer descent follows the proof in PR #26706.
 -/
 
 open OMA.S_oeis_a087664
