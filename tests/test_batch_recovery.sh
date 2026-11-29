@@ -172,6 +172,35 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   [[ $(git -C "$WS" rev-parse refs/oma/m/10) = "$merged" && $(git -C "$WS" rev-parse refs/oma/m/11) = "$merged" ]]
   [[ $(cat "$BC/new_m.txt") = "$merged" ]]
   cut -f1,2,4,5,6 "$BC/meta.tsv" > "$BC/actual"; cmp "$BC/expected" "$BC/actual"
+  # One interrupted tree read must not turn the first file of a two-file PR
+  # into a reusable route. Other complete diffs and the later retry survive.
+  git -C "$remote" checkout -q submitted
+  echo second > "$remote/proofs/second.lean"
+  git -C "$remote" add proofs/second.lean && git -C "$remote" commit -qm second
+  two_head=$(git -C "$remote" rev-parse HEAD)
+  git -C "$remote" checkout -q --detach "$merged^1"
+  git -C "$remote" merge -q --no-ff submitted -m two
+  two_merge=$(git -C "$remote" rev-parse HEAD)
+  git -C "$remote" update-ref refs/pull/12/merge "$two_merge"
+  printf '10 %s %s\n12 %s %s\n' "$head" "$merged" "$two_head" "$two_merge" > "$BC/open.txt"
+  : > "$BC/meta.tsv"
+  git() {
+    if [[ " $* " != *" diff-tree "* ]]; then command git "$@"; return; fi
+    local pairs; pairs=$(cat)
+    if grep -q "^$two_merge " <<< "$pairs"; then
+      command git "$@" <<< "$(grep "^$two_merge " <<< "$pairs")" | sed -n '1,2p'
+      return 1
+    fi
+    command git "$@" <<< "$pairs"
+  }
+  describe
+  cut -f1,2,4,5,6 "$BC/meta.tsv" > "$BC/actual"; cmp "$BC/expected" "$BC/actual"
+  unset -f git
+  describe
+  [[ $(awk -F'\t' -v m="$two_merge" '$1 == m {print $4}' "$BC/meta.tsv") == 2 ]]
+  python3 -I "$repo/tools/batch_routes.py" publish "$BC/meta.tsv" "$BC/routes.tsv" 0 1
+  [[ $(cut -f1 "$BC/routes.tsv") == "$merged" ]]
+
 )
 
 # A terminal receipt can precede a batch result for the same revision. A cold
