@@ -205,3 +205,4 @@ theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_even_converse_R1.H1 := by
   · exact absurd (Nat.isUnit_iff.mp (hsqf 2 ⟨31, by norm_num⟩)) (by norm_num)
   · exact absurd hpar (by decide)
   · exact absurd (Nat.isUnit_iff.mp (hsqf 3 ⟨14, by norm_num⟩)) (by norm_num)
+
