@@ -69,3 +69,30 @@ test("a long escaped reason stays inside the KV value limit even at the original
   assert.equal(result.prs.length, prs.length);
   assert.deepEqual(result.prs.at(-1), prs.at(-1));
 });
+
+test("a reader finishing after the next publish sees one complete generation", async () => {
+  const kv = memoryKv();
+  const first = Array.from({ length: 25_000 }, (_, i) => i);
+  const next = first.map(n => n + 100_000);
+  await writeSnapshot(kv, "desk", "items", { at }, first);
+  let swapped = false;
+  const reader = { ...kv, async get(key, options) {
+    if (key !== "desk" && !swapped) {
+      swapped = true;
+      await writeSnapshot(kv, "desk", "items", { at }, next);
+    }
+    return kv.get(key, options);
+  }};
+  assert.deepEqual((await readSnapshot(reader, "desk", "items")).items, first);
+  assert.deepEqual((await readSnapshot(kv, "desk", "items")).items, next);
+});
+
+test("a missing page cannot resurrect an expired desk snapshot", async () => {
+  const kv = memoryKv();
+  const expired = new Date(Date.now() - 3 * 3600_000).toISOString();
+  await writeSnapshot(kv, "desk", "items", { at: expired }, [1]);
+  await writeSnapshot(kv, "desk", "items", { at }, Array.from({length:20_001}, (_, i) => i));
+  const root = await kv.get("desk");
+  kv.values.delete(`desk:${root.overflow.generation}:0`);
+  await assert.rejects(readSnapshot(kv, "desk", "items"), /Missing pending page/);
+});
