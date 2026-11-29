@@ -6,6 +6,78 @@ namespace OMA.S_oeis_a309666
 open PowerSeries
 open scoped PowerSeries
 
+private noncomputable def fracRoot (m : ℕ) : ℝ := Real.sqrt m - (m.sqrt : ℝ)
+private noncomputable def digit (x : ℝ) : ℤ := ⌊x⁻¹⌋
+private noncomputable def shift (x : ℝ) : ℝ := Int.fract x⁻¹
+private noncomputable def digitAt (x : ℝ) (j : ℕ) : ℤ := digit (shift^[j] x)
+
+private noncomputable def den (x : ℝ) : ℕ → ℤ
+  | 0 => 1
+  | 1 => digitAt x 0
+  | i + 2 => digitAt x (i + 1) * den x (i + 1) + den x i
+
+private def hasDenominators (n : ℕ) (x : ℝ) : Prop :=
+  ∀ i < n, den x i = Nat.fib (i + 1)
+
+private def eligible (n m : ℕ) : Prop :=
+  ¬ IsSquare m ∧ hasDenominators n (fracRoot m)
+
+private noncomputable def sequence (n : ℕ) : ℕ :=
+  if n = 0 then 0 else sInf {m : ℕ | eligible n m}
+
+private def selected (p q : ℕ) : ℕ × ℕ :=
+  if q % 2 = 1 then (p, q) else (q, p + q)
+
+private def radicand (z : ℕ × ℕ) : ℕ :=
+  ((z.2 + 1) / 2) ^ 2 + z.1 + 1
+
+private def candidate (k : ℕ) : ℕ :=
+  radicand (selected (Nat.fib k) (Nat.fib (k + 1)))
+
+private lemma int_fract_sqrt (m : ℕ) : Int.fract (Real.sqrt m) = fracRoot m := by
+  have hle : (m.sqrt : ℝ) ≤ Real.sqrt m := by
+    rw [Real.le_sqrt (Nat.cast_nonneg _) (Nat.cast_nonneg _)]
+    exact_mod_cast (show m.sqrt ^ 2 ≤ m by simpa [sq] using Nat.sqrt_le m)
+  have hlt : Real.sqrt m < (m.sqrt : ℝ) + 1 := by
+    rw [Real.sqrt_lt' (by positivity)]
+    have : (m : ℝ) < ((m.sqrt + 1 : ℕ) : ℝ) ^ 2 := by
+      exact_mod_cast (show m < (m.sqrt + 1) ^ 2 by simpa [sq] using Nat.lt_succ_sqrt m)
+    push_cast at this
+    exact this
+  have hfl : ⌊Real.sqrt m⌋ = (m.sqrt : ℤ) := by
+    rw [Int.floor_eq_iff]
+    exact ⟨by exact_mod_cast hle, by push_cast; linarith⟩
+  unfold Int.fract fracRoot
+  rw [hfl]
+  push_cast
+  rfl
+
+private lemma r_succ_eq (m j : ℕ) : r m (j + 1) = (shift^[j] (fracRoot m))⁻¹ := by
+  induction j with
+  | zero =>
+    simp [r, int_fract_sqrt]
+  | succ j ih =>
+    rw [r, ih, Function.iterate_succ_apply', shift]
+
+private lemma c_succ_eq (m j : ℕ) : c m (j + 1) = digitAt (fracRoot m) j := by
+  simp only [c, r_succ_eq, digitAt, digit]
+
+private lemma q_eq_den (m i : ℕ) : q m i = den (fracRoot m) i := by
+  induction i using Nat.strong_induction_on with
+  | h i ih =>
+    match i with
+    | 0 => rfl
+    | 1 => simp [q, den, c_succ_eq]
+    | t + 2 =>
+      simp only [q, den, c_succ_eq, ih (t + 1) (by omega), ih t (by omega)]
+
+private lemma a_eq_sequence {n : ℕ} (hn : 1 ≤ n) : a n = sequence n := by
+  have hn0 : n ≠ 0 := by omega
+  simp only [a, sequence, hn0, ↓reduceIte]
+  congr 1
+  ext m
+  simp only [eligible, hasDenominators, q_eq_den]
+
 private lemma fib_mono_succ (n : ℕ) : Nat.fib n ≤ Nat.fib (n + 1) := by
   cases n with
   | zero => decide
@@ -896,6 +968,16 @@ private lemma sequence_recurrence (n : ℕ) (hn : 16 < n) :
              show k + 1 + 3 = k + 4 by omega] at h1
   linarith
 
+private lemma a_recurrence (n : ℕ) (hn : 16 < n) :
+    (a n : ℤ) = a (n - 1) + 21 * a (n - 3) - 21 * a (n - 4) - 50 * a (n - 6)
+      + 50 * a (n - 7) - 86 * a (n - 9) + 86 * a (n - 10) - 13 * a (n - 12)
+      + 13 * a (n - 13) + a (n - 15) - a (n - 16) := by
+  rw [a_eq_sequence (by omega), a_eq_sequence (by omega), a_eq_sequence (by omega),
+      a_eq_sequence (by omega), a_eq_sequence (by omega), a_eq_sequence (by omega),
+      a_eq_sequence (by omega), a_eq_sequence (by omega), a_eq_sequence (by omega),
+      a_eq_sequence (by omega), a_eq_sequence (by omega), a_eq_sequence (by omega)]
+  exact sequence_recurrence n hn
+
 private lemma sequence_zero : sequence 0 = 0 := by simp [sequence]
 
 private lemma sequence_init_vals :
@@ -907,27 +989,35 @@ private lemma sequence_init_vals :
   refine ⟨sequence_zero, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     (rw [sequence_eq_candidate]; decide)
 
-private lemma coeff_C_mul_X_pow_mul (c : ℤ) (d n : ℕ) (S : ℤ⟦X⟧) :
+private lemma coeff_C_mul_X_pow_mul (c : ℚ) (d n : ℕ) (S : ℚ⟦X⟧) :
     PowerSeries.coeff n (C c * (X ^ d * S)) = if d ≤ n then c * PowerSeries.coeff (n - d) S else 0 := by
   rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
   split_ifs <;> ring
 
-private lemma coeff_C_mul_X_pow (c : ℤ) (d n : ℕ) :
-    PowerSeries.coeff n (C c * (X : ℤ⟦X⟧) ^ d) = if n = d then c else 0 := by
+private lemma coeff_C_mul_X_pow (c : ℚ) (d n : ℕ) :
+    PowerSeries.coeff n (C c * (X : ℚ⟦X⟧) ^ d) = if n = d then c else 0 := by
   rw [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow]
   split_ifs <;> ring
 
 private lemma generating_function :
-    (1 - X) * (1 + X) * (1 - 3 * X + X ^ 2) * (1 - X + X ^ 2) * (1 - X - X ^ 2) *
-      (1 + X + 2 * X ^ 2 - X ^ 3 + X ^ 4) * (1 + 3 * X + 8 * X ^ 2 + 3 * X ^ 3 + X ^ 4) *
-      PowerSeries.mk (fun n => (sequence n : ℤ)) =
-    (X * (2 + X + 4 * X ^ 2 - 42 * X ^ 3 - 15 * X ^ 4 - 39 * X ^ 5 + 100 * X ^ 6 + X ^ 7 -
-      61 * X ^ 8 + 172 * X ^ 9 + 31 * X ^ 10 - 17 * X ^ 11 + 26 * X ^ 12 - 2 * X ^ 13 +
-      X ^ 14 - 2 * X ^ 15) : ℤ⟦X⟧) := by
-  set S : ℤ⟦X⟧ := PowerSeries.mk (fun n => (sequence n : ℤ))
+    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
+        ((1 - X) * (1 + X) * (1 - 3 * X + X ^ 2) * (1 - X + X ^ 2) * (1 - X - X ^ 2) *
+          (1 + X + 2 * X ^ 2 - X ^ 3 + X ^ 4) * (1 + 3 * X + 8 * X ^ 2 + 3 * X ^ 3 + X ^ 4)) =
+      (X * (2 + X + 4 * X ^ 2 - 42 * X ^ 3 - 15 * X ^ 4 - 39 * X ^ 5 + 100 * X ^ 6 + X ^ 7
+        - 61 * X ^ 8 + 172 * X ^ 9 + 31 * X ^ 10 - 17 * X ^ 11 + 26 * X ^ 12 - 2 * X ^ 13
+        + X ^ 14 - 2 * X ^ 15) : ℚ⟦X⟧) := by
+  have hSeq : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) =
+      PowerSeries.mk (fun n => (sequence n : ℚ)) := by
+    ext n
+    simp only [PowerSeries.coeff_mk]
+    split_ifs with h
+    · subst h; simp [sequence_zero]
+    · rw [a_eq_sequence (by omega)]
+  rw [hSeq]
+  set S : ℚ⟦X⟧ := PowerSeries.mk (fun n => (sequence n : ℚ))
   have hLHS :
-      (1 - X) * (1 + X) * (1 - 3 * X + X ^ 2) * (1 - X + X ^ 2) * (1 - X - X ^ 2) *
-        (1 + X + 2 * X ^ 2 - X ^ 3 + X ^ 4) * (1 + 3 * X + 8 * X ^ 2 + 3 * X ^ 3 + X ^ 4) * S =
+      S * ((1 - X) * (1 + X) * (1 - 3 * X + X ^ 2) * (1 - X + X ^ 2) * (1 - X - X ^ 2) *
+        (1 + X + 2 * X ^ 2 - X ^ 3 + X ^ 4) * (1 + 3 * X + 8 * X ^ 2 + 3 * X ^ 3 + X ^ 4)) =
       C 1 * (X ^ 0 * S) + C (-1) * (X ^ 1 * S) + C (-21) * (X ^ 3 * S) + C 21 * (X ^ 4 * S) +
         C 50 * (X ^ 6 * S) + C (-50) * (X ^ 7 * S) + C 86 * (X ^ 9 * S) + C (-86) * (X ^ 10 * S) +
         C 13 * (X ^ 12 * S) + C (-13) * (X ^ 13 * S) + C (-1) * (X ^ 15 * S) + C 1 * (X ^ 16 * S) := by
@@ -936,7 +1026,7 @@ private lemma generating_function :
   have hRHS :
       (X * (2 + X + 4 * X ^ 2 - 42 * X ^ 3 - 15 * X ^ 4 - 39 * X ^ 5 + 100 * X ^ 6 + X ^ 7 -
         61 * X ^ 8 + 172 * X ^ 9 + 31 * X ^ 10 - 17 * X ^ 11 + 26 * X ^ 12 - 2 * X ^ 13 +
-        X ^ 14 - 2 * X ^ 15) : ℤ⟦X⟧) =
+        X ^ 14 - 2 * X ^ 15) : ℚ⟦X⟧) =
       C 2 * X ^ 1 + C 1 * X ^ 2 + C 4 * X ^ 3 + C (-42) * X ^ 4 + C (-15) * X ^ 5 +
         C (-39) * X ^ 6 + C 100 * X ^ 7 + C 1 * X ^ 8 + C (-61) * X ^ 9 + C 172 * X ^ 10 +
         C 31 * X ^ 11 + C (-17) * X ^ 12 + C 26 * X ^ 13 + C (-2) * X ^ 14 + C 1 * X ^ 15 +
@@ -947,7 +1037,11 @@ private lemma generating_function :
   ext n
   simp only [map_add, coeff_C_mul_X_pow_mul, coeff_C_mul_X_pow, S, PowerSeries.coeff_mk]
   by_cases hn : 16 < n
-  · have hrec := sequence_recurrence n hn
+  · have hrec : (sequence n : ℚ) = (sequence (n - 1) : ℚ) + 21 * sequence (n - 3) -
+        21 * sequence (n - 4) - 50 * sequence (n - 6) + 50 * sequence (n - 7) -
+        86 * sequence (n - 9) + 86 * sequence (n - 10) - 13 * sequence (n - 12) +
+        13 * sequence (n - 13) + sequence (n - 15) - sequence (n - 16) := by
+      exact_mod_cast sequence_recurrence n hn
     simp only [show 0 ≤ n by omega, show 1 ≤ n by omega, show 3 ≤ n by omega,
                show 4 ≤ n by omega, show 6 ≤ n by omega, show 7 ≤ n by omega,
                show 9 ≤ n by omega, show 10 ≤ n by omega, show 12 ≤ n by omega,
@@ -960,30 +1054,27 @@ private lemma generating_function :
                show n ≠ 16 by omega, ↓reduceIte, Nat.sub_zero]
     linarith
   · have hv := sequence_init_vals
-    have hle : n ≤ 16 := by omega
     match n with
     | 0 => simp [hv]
     | 1 => simp [hv]
-    | 2 => simp [hv]
-    | 3 => simp [hv]
-    | 4 => simp [hv]
-    | 5 => simp [hv]
-    | 6 => simp [hv]
-    | 7 => simp [hv]
-    | 8 => simp [hv]
-    | 9 => simp [hv]
-    | 10 => simp [hv]
-    | 11 => simp [hv]
-    | 12 => simp [hv]
-    | 13 => simp [hv]
-    | 14 => simp [hv]
-    | 15 => simp [hv]
+    | 2 => simp [hv]; norm_num
+    | 3 => simp [hv]; norm_num
+    | 4 => simp [hv]; norm_num
+    | 5 => simp [hv]; norm_num
+    | 6 => simp [hv]; norm_num
+    | 7 => simp [hv]; norm_num
+    | 8 => simp [hv]; norm_num
+    | 9 => simp [hv]; norm_num
+    | 10 => simp [hv]; norm_num
+    | 11 => simp [hv]; norm_num
+    | 12 => simp [hv]; norm_num
+    | 13 => simp [hv]; norm_num
+    | 14 => simp [hv]; norm_num
+    | 15 => simp [hv]; norm_num
     | 16 => simp [hv]
     | _ + 17 => omega
 
 end OMA.S_oeis_a309666
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a309666.main := by
-  refine ⟨OMA.S_oeis_a309666.sequence_eq_candidate,
-          OMA.S_oeis_a309666.sequence_recurrence,
-          OMA.S_oeis_a309666.generating_function⟩
+  exact ⟨OMA.S_oeis_a309666.generating_function, OMA.S_oeis_a309666.a_recurrence⟩
