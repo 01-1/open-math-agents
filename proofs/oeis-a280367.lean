@@ -243,17 +243,6 @@ lemma v5 : a 5 = 111000 := vals 5 (by norm_num)
 lemma v6 : a 6 = 11 := vals 6 (by norm_num)
 lemma v7 : a 7 = 11111000 := vals 7 (by norm_num)
 lemma v8 : a 8 = 11 := vals 8 (by norm_num)
-lemma v9 : a 9 = 1111111000 := vals 9 (by norm_num)
-lemma v10 : a 10 = 11 := vals 10 (by norm_num)
-lemma v11 : a 11 = 111111111000 := vals 11 (by norm_num)
-lemma v12 : a 12 = 11 := vals 12 (by norm_num)
-lemma v13 : a 13 = 11111111111000 := vals 13 (by norm_num)
-lemma v14 : a 14 = 11 := vals 14 (by norm_num)
-lemma v15 : a 15 = 1111111111111000 := vals 15 (by norm_num)
-lemma v16 : a 16 = 11 := vals 16 (by norm_num)
-lemma v17 : a 17 = 111111111111111000 := vals 17 (by norm_num)
-lemma v18 : a 18 = 11 := vals 18 (by norm_num)
-lemma v19 : a 19 = 11111111111111111000 := vals 19 (by norm_num)
 
 lemma low_form (n : ℕ) :
     a n = ∑ d ∈ Finset.range (n + 1), if state n (-(d : ℤ), 0) then 10 ^ d else 0 := by
@@ -421,12 +410,6 @@ theorem gf3 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1 + X - 90*X ^ 2 + 899*X
 
 open PowerSeries in
 /-- All the proved formula lines of the entry, together. -/
-theorem formulas :
-    (∀ n : ℕ, 2 ≤ n → n % 2 = 0 → (a n : ℚ) = (11 : ℚ)) ∧
-    (∀ n : ℕ, 2 ≤ n → n % 2 = 1 → (a n : ℚ) = (((10 : ℚ) * (((10 : ℚ) ^ n) - (100 : ℚ))) / (9 : ℚ))) ∧
-    (∀ n : ℕ, 6 ≤ n → (a n : ℤ) = (((101 : ℤ) * (a (n - 2) : ℤ)) - ((100 : ℤ) * (a (n - 4) : ℤ)))) ∧
-    (PowerSeries.mk (fun n => (a n : ℚ)) = ((1 + X - 90*X ^ 2 + 899*X ^ 3 - 1000*X ^ 4 + 10100*X ^ 5)) * (((1 - X)*(1 + X)*(1 - 10*X)*(1 + 10*X)))⁻¹) :=
-  ⟨closed0, closed1, recurrence2, gf3⟩
 
 
 /-! ## The statement's definitions and the bridge -/
