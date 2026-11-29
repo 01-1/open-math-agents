@@ -6,22 +6,9 @@ namespace OMA.P096091
 open OMA.S_oeis_a096091
 
 lemma pow_mod9 (k : ℕ) : (10 : ℕ) ^ k % 9 = 1 := by
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    have e : (10 : ℕ) ^ (k + 1) = 10 * 10 ^ k := by ring
-    rw [e]
-    generalize (10 : ℕ) ^ k = x at ih ⊢
-    omega
+  rw [Nat.pow_mod]; simp
 
-lemma lt_ten_pow (N : ℕ) : N < 10 ^ N := by
-  induction N with
-  | zero => norm_num
-  | succ k ih =>
-    have e : (10 : ℕ) ^ (k + 1) = 10 * 10 ^ k := by ring
-    rw [e]
-    generalize (10 : ℕ) ^ k = x at ih ⊢
-    omega
+lemma lt_ten_pow (N : ℕ) : N < 10 ^ N := Nat.lt_pow_self (by norm_num)
 
 lemma digits_witness (i : ℕ) :
     Nat.digits 10 (10 ^ (i + 2) + 5) = 5 :: (List.replicate (i + 1) 0 ++ [1]) := by
@@ -55,21 +42,16 @@ lemma sorted_asc_witness (i : ℕ) :
   simp only [sortedDigits, digits_witness i]
   simp [List.count_cons, List.count_append, List.count_replicate]
 
-lemma ofDigits_51 : Nat.ofDigits 10 [1, 5] = 51 := by
-  rfl
-
-lemma ofDigits_15 : Nat.ofDigits 10 [5, 1] = 15 := by
-  rfl
-
 lemma witness_mem (i : ℕ) : A004185 (10 ^ (i + 2) + 5) ∣ A004186 (10 ^ (i + 2) + 5) := by
   have hA : A004186 (10 ^ (i + 2) + 5) = 10 ^ (i + 1) * 51 := by
     unfold A004186
     rw [sorted_desc_witness, Nat.ofDigits_append, Nat.ofDigits_replicate_zero,
-      List.length_replicate, ofDigits_51, zero_add]
+      List.length_replicate]
+    norm_num [Nat.ofDigits]
   have hB : A004185 (10 ^ (i + 2) + 5) = 15 := by
     unfold A004185
-    rw [sorted_asc_witness, Nat.ofDigits_append, Nat.ofDigits_replicate_zero, ofDigits_15,
-      mul_zero, add_zero]
+    rw [sorted_asc_witness, Nat.ofDigits_append, Nat.ofDigits_replicate_zero]
+    norm_num [Nat.ofDigits]
   rw [hA, hB]
   refine Dvd.intro (10 ^ i * 34) ?_
   ring
