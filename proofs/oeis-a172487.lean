@@ -11,8 +11,6 @@ strictly increasing on the indices of actual terms, so both terms are 5 modulo 6
 difference is divisible by 6.
 -/
 
-namespace OMA.P172487
-
 open OMA.S_oeis_a172487
 
 /-- A term larger than 3 is congruent to 5 modulo 6. -/
@@ -40,7 +38,7 @@ lemma ne_zero_of_mem {p : ℕ} (hp : InA172487 p) : p ≠ 0 := by
   subst h
   exact Nat.not_prime_zero hp.2.1
 
-theorem sol : type_of% @OMA.S_oeis_a172487.main := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a172487.main := by
   intro n hn h3 hnext
   have ha : a n = Nat.nth InA172487 (n - 1) := rfl
   have hb : a (n + 1) = Nat.nth InA172487 n := by
@@ -62,6 +60,3 @@ theorem sol : type_of% @OMA.S_oeis_a172487.main := by
   have h5' := mod_six hnext (by omega)
   omega
 
-end OMA.P172487
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a172487.main := OMA.P172487.sol

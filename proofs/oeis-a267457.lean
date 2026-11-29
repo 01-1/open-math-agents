@@ -26,52 +26,41 @@ private lemma state_iff (t : ℕ) (i : ℤ) : state t i = true ↔ live t i := b
     · simp only [live, eq_false (show ¬ t = 0 by omega), eq_false (show ¬ t = 1 by omega), eq_false (show ¬ t + 1 = 0 by omega), eq_false (show ¬ t + 1 = 1 by omega), eq_true (show 2 ≤ t by omega), eq_true (show 2 ≤ t + 1 by omega), false_and, false_or, or_false, true_and]
       omega
 
-private lemma wsum (n : ℕ) (f : ℕ → ℤ) (c : ℤ) (w : ℕ → ℤ) (E : Finset ℕ)
-    (hE : E ⊆ Finset.range n) (h : ∀ k < n, k ∉ E → f k = c * w k) :
-    ∑ k ∈ Finset.range n, f k = c * ∑ k ∈ Finset.range n, w k + ∑ k ∈ E, (f k - c * w k) := by
-  rw [Finset.sum_subset hE (fun k hk hkE => by rw [h k (Finset.mem_range.mp hk) hkE]; ring),
-    Finset.sum_sub_distrib, Finset.mul_sum]
-  ring
-
-private lemma geo (t : ℕ) : ((2 : ℤ) - 1) * ∑ k ∈ Finset.range (2 * t + 1), (2 : ℤ) ^ (2 * t - k) =
-    (2 : ℤ) ^ (2 * t + 1) - 1 := by
-  have := Finset.sum_range_reflect (fun j => (2 : ℤ) ^ j) (2 * t + 1)
-  simp only [show 2 * t + 1 - 1 = 2 * t by omega] at this
-  rw [this, mul_comm, geom_sum_mul]
-
 private lemma aval (t : ℕ) : (a t : ℤ) =
     ∑ k ∈ Finset.range (2 * t + 1), (if state t ((k : ℤ) - t) then (2 : ℤ) ^ (2 * t - k) else 0) := by
   unfold a; push_cast; rfl
 
+private lemma geometricParity (b : ℤ) (t p : ℕ) (hp : p ≤ 1) :
+    (b ^ 2 - 1) * ∑ k ∈ Finset.range (2*t+1),
+      (if k % 2 = p then b ^ (2*t-k) else 0) =
+    b ^ (2*t+2-p) - b ^ p := by
+  induction t with
+  | zero =>
+    simp only [Nat.mul_zero, Nat.zero_add, Finset.sum_range_one]
+    interval_cases p <;> norm_num
+  | succ t ih =>
+    have shift : (∑ k ∈ Finset.range (2*t+1), if k % 2 = p then b^(2*(t+1)-k) else 0) =
+        b^2 * ∑ k ∈ Finset.range (2*t+1), if k % 2 = p then b^(2*t-k) else 0 := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro k hk
+      have ht := Finset.mem_range.mp hk
+      rw [show 2*(t+1)-k = 2*t-k+2 by omega, pow_add]
+      split_ifs <;> ring
+    rw [show 2*(t+1)+1 = 2*t+1+1+1 by omega, Finset.sum_range_succ,
+      Finset.sum_range_succ, shift, show (2*t+1)%2=1 by omega,
+      show (2*t+1+1)%2=0 by omega, show 2*(t+1)-(2*t+1)=1 by omega,
+      show 2*(t+1)-(2*t+1+1)=0 by omega,
+      show 2*(t+1)+2-p = (2*t+2-p)+2 by omega, pow_add]
+    interval_cases p <;> norm_num at * <;> linear_combination b^2 * ih
+
 private lemma geo2_0 (t : ℕ) : ((2 : ℤ) ^ 2 - 1) * ∑ k ∈ Finset.range (2 * t + 1),
     (if k % 2 = 0 then (2 : ℤ) ^ (2 * t - k) else 0) = (2 : ℤ) ^ (2 * t + 2) - 1 := by
-  induction t with
-  | zero => simp <;> decide
-  | succ t ih =>
-    rw [show 2 * (t + 1) + 1 = 2 * t + 1 + 1 + 1 by ring, Finset.sum_range_succ, Finset.sum_range_succ]
-    have hsh : ∑ k ∈ Finset.range (2 * t + 1), (if k % 2 = 0 then (2 : ℤ) ^ (2 * (t + 1) - k) else 0) =
-        (2 : ℤ) ^ 2 * ∑ k ∈ Finset.range (2 * t + 1), (if k % 2 = 0 then (2 : ℤ) ^ (2 * t - k) else 0) := by
-      rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro k hk; simp at hk
-      rw [show 2 * (t + 1) - k = (2 * t - k) + 2 by omega, pow_add]; split_ifs <;> ring
-    rw [hsh, show (2 * t + 1) % 2 = 1 by omega, show (2 * t + 1 + 1) % 2 = 0 by omega,
-      show 2 * (t + 1) - (2 * t + 1) = 1 by omega, show 2 * (t + 1) - (2 * t + 1 + 1) = 0 by omega]
-    norm_num
-    linear_combination (2 : ℤ) ^ 2 * ih
+  simpa using geometricParity 2 t 0 (by decide)
 
 private lemma geo2_1 (t : ℕ) : ((2 : ℤ) ^ 2 - 1) * ∑ k ∈ Finset.range (2 * t + 1),
     (if k % 2 = 1 then (2 : ℤ) ^ (2 * t - k) else 0) = (2 : ℤ) ^ (2 * t + 1) - (2 : ℤ) := by
-  induction t with
-  | zero => simp <;> decide
-  | succ t ih =>
-    rw [show 2 * (t + 1) + 1 = 2 * t + 1 + 1 + 1 by ring, Finset.sum_range_succ, Finset.sum_range_succ]
-    have hsh : ∑ k ∈ Finset.range (2 * t + 1), (if k % 2 = 1 then (2 : ℤ) ^ (2 * (t + 1) - k) else 0) =
-        (2 : ℤ) ^ 2 * ∑ k ∈ Finset.range (2 * t + 1), (if k % 2 = 1 then (2 : ℤ) ^ (2 * t - k) else 0) := by
-      rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro k hk; simp at hk
-      rw [show 2 * (t + 1) - k = (2 * t - k) + 2 by omega, pow_add]; split_ifs <;> ring
-    rw [hsh, show (2 * t + 1) % 2 = 1 by omega, show (2 * t + 1 + 1) % 2 = 0 by omega,
-      show 2 * (t + 1) - (2 * t + 1) = 1 by omega, show 2 * (t + 1) - (2 * t + 1 + 1) = 0 by omega]
-    norm_num
-    linear_combination (2 : ℤ) ^ 2 * ih
+  simpa only [show 2*t+2-1=2*t+1 by omega, pow_one] using geometricParity 2 t 1 (by decide)
 
 private lemma wsumg (n : ℕ) (f g : ℕ → ℤ) (E : Finset ℕ)
     (hE : E ⊆ Finset.range n) (h : ∀ k < n, k ∉ E → f k = g k) :
@@ -81,7 +70,7 @@ private lemma wsumg (n : ℕ) (f g : ℕ → ℤ) (E : Finset ℕ)
   ring
 
 private lemma row0 (t : ℕ) (ht : 2 ≤ t) (hp : t % 2 = 0) :
-    ((3 : ℤ) * (2 : ℤ) ^ 1) * (a t : ℤ) = ((2 : ℤ) ^ (2 * t + 2 + 1) - (2 : ℤ) ^ 1) - (3 : ℤ) * (2 : ℤ) ^ (2 * t + 1) - (3 : ℤ) * (2 : ℤ) ^ 1 := by
+    6 * (a t : ℤ) = 2 ^ (2 * t + 3) - 2 - 3 * 2 ^ (2 * t + 1) - 6 := by
   have key := wsumg (2 * t + 1) (fun k => if state t ((k : ℤ) - t) then (2 : ℤ) ^ (2 * t - k) else 0)
     (fun k => if k % 2 = 0 then (2 : ℤ) ^ (2 * t - k) else 0) ({0, 2 * t + 0} : Finset ℕ)
     (by intro k hk; simp at hk ⊢ <;> omega)
@@ -108,10 +97,10 @@ private lemma row0 (t : ℕ) (ht : 2 ≤ t) (hp : t % 2 = 0) :
     rw [← pow_add]; congr 1; omega
   have g := geo2_0 t
   rw [aval]
-  linear_combination ((3 : ℤ) * (2 : ℤ) ^ 1) * key + (2 : ℤ) ^ 1 * g + (-3 : ℤ) * q0 + (-3 : ℤ) * q1
+  linear_combination 6 * key + 2 * g - 3 * q0 - 3 * q1
 
 private lemma row1 (t : ℕ) (ht : 2 ≤ t) (hp : t % 2 = 1) :
-    ((3 : ℤ) * (2 : ℤ) ^ 1) * (a t : ℤ) = ((2 : ℤ) ^ (2 * t + 1 + 1) - (2 : ℤ) ^ (1 + 1)) - (3 : ℤ) * (2 : ℤ) ^ (2 * t) - (3 : ℤ) * (2 : ℤ) ^ 2 := by
+    6 * (a t : ℤ) = 2 ^ (2 * t + 2) - 4 - 3 * 2 ^ (2 * t) - 12 := by
   have key := wsumg (2 * t + 1) (fun k => if state t ((k : ℤ) - t) then (2 : ℤ) ^ (2 * t - k) else 0)
     (fun k => if k % 2 = 1 then (2 : ℤ) ^ (2 * t - k) else 0) ({1, 2 * t - 1} : Finset ℕ)
     (by intro k hk; simp at hk ⊢ <;> omega)
@@ -138,60 +127,39 @@ private lemma row1 (t : ℕ) (ht : 2 ≤ t) (hp : t % 2 = 1) :
     rw [← pow_add]; congr 1; omega
   have g := geo2_1 t
   rw [aval]
-  linear_combination ((3 : ℤ) * (2 : ℤ) ^ 1) * key + (2 : ℤ) ^ 1 * g + (-3 : ℤ) * q0 + (-3 : ℤ) * q1
+  linear_combination 6 * key + 2 * g - 3 * q0 - 3 * q1
 
 private lemma ev (m : ℕ) : (-1 : ℤ) ^ (2 * m) = 1 := by rw [pow_mul]; norm_num
 private lemma od (m : ℕ) : (-1 : ℤ) ^ (2 * m + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num
 
 private lemma cc (t : ℕ) (ht : 2 ≤ t) :
-    2 * ((3 : ℤ) * (2 : ℤ) ^ 1) * (a t : ℤ) = (1 + (-1) ^ t) * (((2 : ℤ) ^ (2 * t + 2 + 1) - (2 : ℤ) ^ 1) - (3 : ℤ) * (2 : ℤ) ^ (2 * t + 1) - (3 : ℤ) * (2 : ℤ) ^ 1) + (1 - (-1) ^ t) * (((2 : ℤ) ^ (2 * t + 1 + 1) - (2 : ℤ) ^ (1 + 1)) - (3 : ℤ) * (2 : ℤ) ^ (2 * t) - (3 : ℤ) * (2 : ℤ) ^ 2) := by
+    12 * (a t : ℤ) = (1 + (-1) ^ t) * (2 ^ (2 * t + 3) - 2 - 3 * 2 ^ (2 * t + 1) - 6) + (1 - (-1) ^ t) * (2 ^ (2 * t + 2) - 4 - 3 * 2 ^ (2 * t) - 12) := by
   rcases Nat.even_or_odd' t with ⟨m, rfl | rfl⟩
   · have h := row0 (2 * m) ht (by omega); rw [ev]; linear_combination 2 * h
   · have h := row1 (2 * m + 1) ht (by omega); rw [od]; linear_combination 2 * h
 
-private lemma v0 : a 0 = 1 := by decide
-
-private lemma v1 : a 1 = 2 := by decide
-
 set_option maxRecDepth 100000 in
-private lemma v2 : a 2 = 4 := by
-  have h := cc 2 (by norm_num)
-  norm_num at h
-  omega
-
-set_option maxRecDepth 100000 in
-private lemma v3 : a 3 = 8 := by
-  have h := cc 3 (by norm_num)
-  norm_num at h
-  omega
-
-set_option maxRecDepth 100000 in
-private lemma v4 : a 4 = 84 := by
-  have h := cc 4 (by norm_num)
-  norm_num at h
-  omega
-
-set_option maxRecDepth 100000 in
-private lemma v5 : a 5 = 168 := by
-  have h := cc 5 (by norm_num)
-  norm_num at h
-  omega
+private lemma v : a 0 = 1 ∧ a 1 = 2 ∧ a 2 = 4 ∧ a 3 = 8 ∧ a 4 = 84 ∧ a 5 = 168 := by
+  have h2 := cc 2 (by norm_num)
+  have h3 := cc 3 (by norm_num)
+  have h4 := cc 4 (by norm_num)
+  have h5 := cc 5 (by norm_num)
+  norm_num at h2 h3 h4 h5
+  exact ⟨by decide, by decide, by omega, by omega, by omega, by omega⟩
 
 private lemma recur (n : ℕ) (hn : 5 < n) : (a n : ℤ) = (17 : ℤ) * a (n - 2) + (-16 : ℤ) * a (n - 4) := by
-  by_cases h : 5 < n
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-    simp only [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 3 = m + 3 by omega, show m + 6 - 4 = m + 2 by omega]
-    have h0 := cc (m + 6) (by omega)
-    have h1 := cc (m + 5) (by omega)
-    have h2 := cc (m + 4) (by omega)
-    have h3 := cc (m + 3) (by omega)
-    have h4 := cc (m + 2) (by omega)
-    simp only [pow_add] at h0 h1 h2 h3 h4
-    have : (2 * ((3 : ℤ) * (2 : ℤ) ^ 1)) * (a (m + 6) - ((17 : ℤ) * a (m + 4) + (-16 : ℤ) * a (m + 2))) = 0 := by
-      linear_combination h0 - (17) * h2 - (-16) * h4
-    have := (mul_eq_zero.mp this).resolve_left (by norm_num)
-    linarith
-  · interval_cases n <;> simp [v0, v1, v2, v3, v4, v5]
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
+  simp only [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 3 = m + 3 by omega, show m + 6 - 4 = m + 2 by omega]
+  have h0 := cc (m + 6) (by omega)
+  have h1 := cc (m + 5) (by omega)
+  have h2 := cc (m + 4) (by omega)
+  have h3 := cc (m + 3) (by omega)
+  have h4 := cc (m + 2) (by omega)
+  simp only [pow_add] at h0 h1 h2 h3 h4
+  have : (12 : ℤ) * (a (m + 6) - (17 * a (m + 4) - 16 * a (m + 2))) = 0 := by
+    linear_combination h0 - 17 * h2 + 16 * h4
+  have := (mul_eq_zero.mp this).resolve_left (by norm_num)
+  linarith
 
 open PowerSeries in
 private lemma gf : mk (fun n => (a n : ℤ)) * ((1 - X) * (1 + X) * (1 - 4 * X) * (1 + 4 * X)) = ((1 + 2 * X) * (1 - 13 * X ^ 2 + 32 * X ^ 4) : PowerSeries ℤ) := by
@@ -207,7 +175,7 @@ private lemma gf : mk (fun n => (a n : ℤ)) * ((1 - X) * (1 + X) * (1 - 4 * X) 
   · have hr := recur n (by omega)
     simp only [show 2 ≤ n by omega, show 4 ≤ n by omega, show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega, show n ≠ 5 by omega, if_true, if_false]
     linarith
-  · interval_cases n <;> simp [v0, v1, v2, v3, v4, v5]
+  · interval_cases n <;> simp [v]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a267457.main := by
   exact ⟨fun n hn => by have := recur n hn; linarith, gf⟩
