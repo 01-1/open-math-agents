@@ -8,6 +8,7 @@ mkdir -p "$ROOT/base/.github" "$ROOT/done" "$ROOT/review-rows"
 cd "$ROOT"
 touch queue.tsv verdicts.log
 source "$repo/tools/merger_workers.sh"
+source "$repo/tools/merger_handoff.sh"
 source "$repo/tools/merger_order.sh"
 source "$repo/tools/merger_pick.sh"
 sed -n '/^budget() {/,/^}/p' "$repo/tools/merger_loop.sh" > budget.sh
@@ -241,6 +242,31 @@ touch pause-copy; step
 [[ "$QI" = 1 && -n ${SYNC_PIDS[3]:-} && ! -e done/2.1 ]]
 kill "${SPID[2]}"; wait "${SPID[2]}" || true
 step; [[ "$QI" = 2 && -n ${SYNC_PIDS[3]:-} && ! -e done/3.1 ]]
+# A handed-off worker releases review capacity while its checkout and turn
+# remain owned. On expiry the old worker counts against ordinary admission.
+(
+  dispatcher="$ROOT/admit.sh"
+  ROOT="$ROOT/handoff"; mkdir -p "$ROOT/base/.github" "$ROOT/base_1" "$ROOT/base_2" "$ROOT/base_3" "$ROOT/done" "$ROOT/review-rows"
+  cd "$ROOT"; cp "$dispatcher" admit.sh
+  SLOTS=2; MAXS=3; HIGH_SLOT=0; QI=0
+  ORDER_DIR="$ROOT/order"; mkdir "$ORDER_DIR"
+  ORDER_ROWS="$ROOT/review-rows"; ORDER_SEQ=0
+  LAST_ORDER_RETRY=$NOW
+  SPID=(); SLOT_ROW=(); SLOT_TICKET=(); SLOT_FAST=(); SLOT_HEADS=()
+  SYNCED=(); SYNCED_AT=(); SYNC_PIDS=(); SYNC_REVS=(); SYNC_RETRY=(); COLD_SYNC=""
+  for slot in 1 2 3; do SYNCED[$slot]=$TOOLS_REV; SYNCED_AT[$slot]=$NOW; done
+  printf 'use %s\n' "$expiry" > "$ROOT/base/.github/merger-review-order"
+  printf 'use %s\n' "$expiry" > "$ROOT/base/.github/merger-writer-receipts"
+  printf 'use 1 %s\n' "$expiry" > "$ROOT/base/.github/merger-writer-handoff"
+  step; [[ $QI == 2 && $BUSY == 2 ]]
+  mkdir "$ROOT/work_1"
+  touch "$ROOT/work_1/writer-waiting"
+  step; [[ $QI == 3 && $BUSY == 2 && $WRITER_WAITING == 1 && -s "$ORDER_ROWS/1.1" ]]
+  printf 'use 1 %s\n' "$NOW" > "$ROOT/base/.github/merger-writer-handoff"
+  step; [[ $QI == 3 && $BUSY == 3 && $LIVE_SLOT_LIMIT == 2 ]]
+  touch "$ROOT/finish"
+  wait
+)
 # A trusted tools update during the delayed copy invalidates its result.
 TOOLS_REV=version-two; rm pause-copy; finish_slot_sync wait
 [[ ${SYNCED[3]} = version-one ]]
