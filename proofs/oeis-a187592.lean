@@ -381,11 +381,29 @@ theorem memb_iff (x y : ℤ) : ∀ l : List (ℤ × ℤ), memb x y l = true ↔ 
       · left; exact ⟨by rw [← h], by rw [← h]⟩
       · right; exact h
 
+/-- `sN f n = f n`, but the kernel evaluates `n` to a numeral before `f` sees it. -/
+def sN {α : Type} (f : ℕ → α) (n : ℕ) : α :=
+  match n with
+  | 0 => f 0
+  | m + 1 => f (m + 1)
+
+/-- `sZ f z = f z`, evaluated strictly as `sN`. -/
+def sZ {α : Type} (f : ℤ → α) (z : ℤ) : α :=
+  match z with
+  | Int.ofNat n => sN (fun n => f (Int.ofNat n)) n
+  | Int.negSucc n => sN (fun n => f (Int.negSucc n)) n
+
+theorem sN_eq {α : Type} (f : ℕ → α) (n : ℕ) : sN f n = f n := by cases n <;> rfl
+
+theorem sZ_eq {α : Type} (f : ℤ → α) (z : ℤ) : sZ f z = f z := by
+  cases z <;> simp only [sZ, sN_eq]
+
 def F {V : Type} [AddCommMonoid V] (g : ℤ → ℤ → V) : ℕ → List (ℤ × ℤ) → ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → V
   | 0, _, _, _, x0, x1, y0, y1 => g (x1 - x0) (y1 - y0)
   | k + 1, vis, x, y, x0, x1, y0, y1 =>
-    (OMA.S_oeis_a187592.moves.map (fun d => if memb (x + d.1) (y + d.2) vis then 0 else
-      F g k ((x + d.1, y + d.2) :: vis) (x + d.1) (y + d.2) (min (x + d.1) x0) (max (x + d.1) x1) (min (y + d.2) y0) (max (y + d.2) y1))).sum
+    (OMA.S_oeis_a187592.moves.map (fun d => sZ (fun x' => sZ (fun y' => if memb x' y' vis then 0 else
+      sZ (fun a0 => sZ (fun a1 => sZ (fun b0 => sZ (fun b1 => F g k ((x', y') :: vis) x' y' a0 a1 b0 b1)
+        (max y' y1)) (min y' y0)) (max x' x1)) (min x' x0)) (y + d.2)) (x + d.1))).sum
 
 def phi {V : Type} [AddCommMonoid V] (g : ℤ → ℤ → V) (L : List (ℤ × ℤ)) : V := if L.Nodup then g (wx L) (wy L) else 0
 
@@ -419,7 +437,7 @@ theorem F_eq {V : Type} [AddCommMonoid V] (g : ℤ → ℤ → V) : ∀ (k : ℕ
     congr 1
     apply List.map_congr_left
     intro d _
-    beta_reduce
+    simp only [sZ_eq]
     rw [hh]
     by_cases hm : (x + d.1, y + d.2) ∈ vis
     · rw [if_pos ((memb_iff _ _ _).mpr hm)]
@@ -430,87 +448,467 @@ theorem F_eq {V : Type} [AddCommMonoid V] (g : ℤ → ℤ → V) : ∀ (k : ℕ
 theorem sumF {V : Type} [AddCommMonoid V] (g : ℤ → ℤ → V) : ∑ m : Fin 8 → MI, phi g (P 8 m) = F g 8 [(0, 0)] 0 0 0 0 0 0 :=
   (sumD 8 (phi g)).trans (F_eq g 8 [(0, 0)] 0 0 (List.nodup_singleton _) rfl).symm
 
-set_option maxRecDepth 1000000 in
-theorem sumBad_k : F (fun a b : ℤ => ((if a ≤ 8 ∧ b ≤ 8 then (0 : ℤ) else 1))) 8 [(0, 0)] 0 0 0 0 0 0 = (0 : ℤ) := by decide +kernel
+/-! ### all the sums from one kernel run: the components are packed in base 2^40 and peeled off -/
 
-theorem sumBad : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((if wx (P 8 m) ≤ 8 ∧ wy (P 8 m) ≤ 8 then (0 : ℤ) else 1)) else (0 : ℤ)) = 0 :=
-  (sumF (fun a b : ℤ => ((if a ≤ 8 ∧ b ≤ 8 then (0 : ℤ) else 1)))).trans sumBad_k
+theorem lmax_nn : ∀ l : List ℤ, 0 ≤ lmax l
+  | [] => le_refl _
+  | v :: l => by
+    show 0 ≤ max v (lmax l)
+    exact le_max_of_le_right (lmax_nn l)
+
+theorem lmin_np : ∀ l : List ℤ, lmin l ≤ 0
+  | [] => le_refl _
+  | v :: l => by
+    show min v (lmin l) ≤ 0
+    exact min_le_of_right_le (lmin_np l)
+
+theorem wx_nn (L : List (ℤ × ℤ)) : 0 ≤ wx L := by
+  have h1 := lmax_nn (L.map Prod.fst)
+  have h2 := lmin_np (L.map Prod.fst)
+  unfold wx
+  omega
+
+theorem wy_nn (L : List (ℤ × ℤ)) : 0 ≤ wy L := by
+  have h1 := lmax_nn (L.map Prod.snd)
+  have h2 := lmin_np (L.map Prod.snd)
+  unfold wy
+  omega
+
+/-- a function of the two extents as natural numbers, evaluated strictly -/
+def gs (u : ℕ → ℕ → ℕ) (a b : ℤ) : ℕ := sN (fun x => sN (fun y => u x y) b.toNat) a.toNat
+
+/-- the sum of `u (extent x) (extent y)` over the self-avoiding move sequences -/
+def SS (u : ℕ → ℕ → ℕ) : ℕ := ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then u (wx (P 8 m)).toNat (wy (P 8 m)).toNat else 0)
+
+theorem SS_F (u : ℕ → ℕ → ℕ) : SS u = F (gs u) 8 [(0, 0)] 0 0 0 0 0 0 := by
+  rw [← sumF (gs u)]
+  unfold SS
+  refine Finset.sum_congr rfl (fun m _ => ?_)
+  unfold phi gs
+  rw [sN_eq, sN_eq]
+
+theorem SS_add (u v : ℕ → ℕ → ℕ) (c : ℕ) : SS (fun x y => u x y + c * v x y) = SS u + c * SS v := by
+  unfold SS
+  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl (fun m _ => ?_)
+  split_ifs <;> simp
+
+theorem card_m : Fintype.card (Fin 8 → MI) = 65536 := by
+  first
+    | (rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]; rfl)
+    | (rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]; decide)
+    | simp [MI, OMA.S_oeis_a187592.moves]
+    | (simp [MI, OMA.S_oeis_a187592.moves]; norm_num)
+
+theorem SS_le (u : ℕ → ℕ → ℕ) (M : ℕ) (h : ∀ x y, u x y ≤ M) : SS u ≤ 65536 * M := by
+  unfold SS
+  calc ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then u (wx (P 8 m)).toNat (wy (P 8 m)).toNat else 0)
+      ≤ ∑ _m : Fin 8 → MI, M := Finset.sum_le_sum (fun m _ => by
+        split_ifs
+        · exact h _ _
+        · exact Nat.zero_le _)
+    _ = 65536 * M := by rw [Finset.sum_const, Finset.card_univ, card_m, smul_eq_mul]
+
+theorem peel (c s t N : ℕ) (hs : s < c) (h : s + c * t = N) : s = N % c ∧ t = N / c := by
+  subst h
+  constructor
+  · rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hs]
+  · rw [Nat.add_mul_div_left _ _ (by omega : 0 < c), Nat.div_eq_of_lt hs, zero_add]
+
+def uT (n x y : ℕ) : ℕ := (n - x) * (n - y)
+
+def uBad (x y : ℕ) : ℕ := if x ≤ 8 ∧ y ≤ 8 then 0 else 1
+
+def uA (x y : ℕ) : ℕ := 1
+
+def uB (x y : ℕ) : ℕ := if x ≤ 8 ∧ y ≤ 8 then x + y else 0
+
+def uC (x y : ℕ) : ℕ := if x ≤ 8 ∧ y ≤ 8 then x * y else 0
+
+def U10 (x y : ℕ) : ℕ := (uT 6) x y + 1099511627776 * (uT 7) x y
+
+def U9 (x y : ℕ) : ℕ := (uT 5) x y + 1099511627776 * U10 x y
+
+def U8 (x y : ℕ) : ℕ := (uT 4) x y + 1099511627776 * U9 x y
+
+def U7 (x y : ℕ) : ℕ := (uT 3) x y + 1099511627776 * U8 x y
+
+def U6 (x y : ℕ) : ℕ := (uT 2) x y + 1099511627776 * U7 x y
+
+def U5 (x y : ℕ) : ℕ := (uT 1) x y + 1099511627776 * U6 x y
+
+def U4 (x y : ℕ) : ℕ := (uT 0) x y + 1099511627776 * U5 x y
+
+def U3 (x y : ℕ) : ℕ := uC x y + 1099511627776 * U4 x y
+
+def U2 (x y : ℕ) : ℕ := uB x y + 1099511627776 * U3 x y
+
+def U1 (x y : ℕ) : ℕ := uA x y + 1099511627776 * U2 x y
+
+def U0 (x y : ℕ) : ℕ := uBad x y + 1099511627776 * U1 x y
+
+set_option maxRecDepth 1000000 in
+theorem total : F (gs U0) 8 [(0, 0)] 0 0 0 0 0 0 = 700695243931365530825307666146377579531062511791850906013382553737025746650511991113822145901040806358776858271164631664186573718040870912 := by decide +kernel
+
+theorem E0 : SS U0 = 700695243931365530825307666146377579531062511791850906013382553737025746650511991113822145901040806358776858271164631664186573718040870912 := (SS_F U0).trans total
+
+theorem bBad : ∀ x y : ℕ, uBad x y ≤ 1 := by
+  intro x y
+  unfold uBad
+  split_ifs <;> omega
+
+theorem E1 : SS uBad = 0 ∧ SS U1 = 637278611913066498186988306903347237977016003962354176122410129880359587923987411262553128745858708824723051540026637361903862 :=
+  peel 1099511627776 (SS uBad) (SS U1) 700695243931365530825307666146377579531062511791850906013382553737025746650511991113822145901040806358776858271164631664186573718040870912 (lt_of_le_of_lt (SS_le uBad (1) bBad) (by norm_num))
+    ((SS_add uBad U1 1099511627776).symm.trans E0)
+
+theorem bA : ∀ x y : ℕ, uA x y ≤ 1 := fun _ _ => le_refl _
+
+theorem E2 : SS uA = 30966 ∧ SS U2 = 579601521088140087328600481581222300498680855491651687882413289007999617682787549040361344619540167354646702315246 :=
+  peel 1099511627776 (SS uA) (SS U2) 637278611913066498186988306903347237977016003962354176122410129880359587923987411262553128745858708824723051540026637361903862 (lt_of_le_of_lt (SS_le uA (1) bA) (by norm_num))
+    ((SS_add uA U2 1099511627776).symm.trans E1.2)
+
+theorem bB : ∀ x y : ℕ, uB x y ≤ 16 := by
+  intro x y
+  unfold uB
+  split_ifs <;> omega
+
+theorem E3 : SS uB = 251630 ∧ SS U3 = 527144512569193545758571855532156678690335734692463745779981117273564102727311864364638808746840520466 :=
+  peel 1099511627776 (SS uB) (SS U3) 579601521088140087328600481581222300498680855491651687882413289007999617682787549040361344619540167354646702315246 (lt_of_le_of_lt (SS_le uB (16) bB) (by norm_num))
+    ((SS_add uB U3 1099511627776).symm.trans E2.2)
+
+theorem bC : ∀ x y : ℕ, uC x y ≤ 8 * 8 := by
+  intro x y
+  unfold uC
+  split_ifs with h
+  · exact Nat.mul_le_mul h.1 h.2
+  · exact Nat.zero_le _
+
+theorem E4 : SS uC = 489234 ∧ SS U4 = 479435141250354304937511056352520134796882971106664395647368216735743865435608190059282432 :=
+  peel 1099511627776 (SS uC) (SS U4) 527144512569193545758571855532156678690335734692463745779981117273564102727311864364638808746840520466 (lt_of_le_of_lt (SS_le uC (8 * 8) bC) (by norm_num))
+    ((SS_add uC U4 1099511627776).symm.trans E3.2)
+
+theorem bT0 : ∀ x y : ℕ, (uT 0) x y ≤ 0 * 0 := fun x y => Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
+
+theorem E5 : SS (uT 0) = 0 ∧ SS U5 = 436043720810952713634388652601519547530991049922399175236358329799026128453632 :=
+  peel 1099511627776 (SS (uT 0)) (SS U5) 479435141250354304937511056352520134796882971106664395647368216735743865435608190059282432 (lt_of_le_of_lt (SS_le (uT 0) (0 * 0) bT0) (by norm_num))
+    ((SS_add (uT 0) U5 1099511627776).symm.trans E4.2)
+
+theorem bT1 : ∀ x y : ℕ, (uT 1) x y ≤ 1 * 1 := fun x y => Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
+
+theorem E6 : SS (uT 1) = 0 ∧ SS U6 = 396579453818915420592373859655271687671293921014147759011719544832 :=
+  peel 1099511627776 (SS (uT 1)) (SS U6) 436043720810952713634388652601519547530991049922399175236358329799026128453632 (lt_of_le_of_lt (SS_le (uT 1) (1 * 1) bT1) (by norm_num))
+    ((SS_add (uT 1) U6 1099511627776).symm.trans E5.2)
+
+theorem bT2 : ∀ x y : ℕ, (uT 2) x y ≤ 2 * 2 := fun x y => Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
+
+theorem E7 : SS (uT 2) = 0 ∧ SS U7 = 360686912080305247029513211287186720866242395472134157 :=
+  peel 1099511627776 (SS (uT 2)) (SS U7) 396579453818915420592373859655271687671293921014147759011719544832 (lt_of_le_of_lt (SS_le (uT 2) (2 * 2) bT2) (by norm_num))
+    ((SS_add (uT 2) U7 1099511627776).symm.trans E6.2)
+
+theorem bT3 : ∀ x y : ℕ, (uT 3) x y ≤ 3 * 3 := fun x y => Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
+
+theorem E8 : SS (uT 3) = 13 ∧ SS U8 = 328042835535875608029085207169543283149544 :=
+  peel 1099511627776 (SS (uT 3)) (SS U8) 360686912080305247029513211287186720866242395472134157 (lt_of_le_of_lt (SS_le (uT 3) (3 * 3) bT3) (by norm_num))
+    ((SS_add (uT 3) U8 1099511627776).symm.trans E7.2)
+
+theorem bT4 : ∀ x y : ℕ, (uT 4) x y ≤ 4 * 4 := fun x y => Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
+
+theorem E9 : SS (uT 4) = 2792 ∧ SS U9 = 298353220874446931729003342452 :=
+  peel 1099511627776 (SS (uT 4)) (SS U9) 328042835535875608029085207169543283149544 (lt_of_le_of_lt (SS_le (uT 4) (4 * 4) bT4) (by norm_num))
+    ((SS_add (uT 4) U9 1099511627776).symm.trans E8.2)
+
+theorem bT5 : ∀ x y : ℕ, (uT 5) x y ≤ 5 * 5 := fun x y => Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
+
+theorem E10 : SS (uT 5) = 27252 ∧ SS U10 = 271350673642197700 :=
+  peel 1099511627776 (SS (uT 5)) (SS U10) 298353220874446931729003342452 (lt_of_le_of_lt (SS_le (uT 5) (5 * 5) bT5) (by norm_num))
+    ((SS_add (uT 5) U10 1099511627776).symm.trans E9.2)
+
+theorem bT6 : ∀ x y : ℕ, (uT 6) x y ≤ 6 * 6 := fun x y => Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
+
+theorem E11 : SS (uT 6) = 103108 ∧ SS (uT 7) = 246792 :=
+  peel 1099511627776 (SS (uT 6)) (SS (uT 7)) 271350673642197700 (lt_of_le_of_lt (SS_le (uT 6) (6 * 6) bT6) (by norm_num))
+    ((SS_add (uT 6) (uT 7) 1099511627776).symm.trans E10.2)
 
 theorem ok_all (m : Fin 8 → MI) (hN : (P 8 m).Nodup) : wx (P 8 m) ≤ 8 ∧ wy (P 8 m) ≤ 8 := by
-  have hnn : ∀ m ∈ (univ : Finset (Fin 8 → MI)), 0 ≤ (if (P 8 m).Nodup then (if wx (P 8 m) ≤ 8 ∧ wy (P 8 m) ≤ 8 then (0 : ℤ) else 1) else (0 : ℤ)) := by
-    intro m _
-    split_ifs <;> simp
-  have h2 : (if (P 8 m).Nodup then (if wx (P 8 m) ≤ 8 ∧ wy (P 8 m) ≤ 8 then (0 : ℤ) else 1) else (0 : ℤ)) = 0 := (Finset.sum_eq_zero_iff_of_nonneg hnn).mp sumBad m (Finset.mem_univ _)
+  have h0 := E1.1
+  unfold SS at h0
+  have h2 := (Finset.sum_eq_zero_iff.mp h0) m (Finset.mem_univ _)
   rw [if_pos hN] at h2
-  by_contra hc
-  rw [if_neg hc] at h2
-  exact one_ne_zero h2
+  unfold uBad at h2
+  have h3 : (wx (P 8 m)).toNat ≤ 8 ∧ (wy (P 8 m)).toNat ≤ 8 := by
+    by_contra hc
+    rw [if_neg hc] at h2
+    exact one_ne_zero h2
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  constructor
+  · first
+      | omega
+      | exact_mod_cast Int.toNat_le.mp h3.1
+  · first
+      | omega
+      | exact_mod_cast Int.toNat_le.mp h3.2
 
-set_option maxRecDepth 1000000 in
-theorem sumA_k : F (fun a b : ℤ => ((1 : ℤ))) 8 [(0, 0)] 0 0 0 0 0 0 = (30966 : ℤ) := by decide +kernel
+theorem tsub_toNat (n : ℕ) (a : ℤ) (h : 0 ≤ a) : ((n : ℤ) - a).toNat = n - a.toNat := by
+  first
+    | omega
+    | (obtain ⟨k, rfl⟩ := Int.eq_ofNat_of_zero_le h; simp)
 
-theorem sumA : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((1 : ℤ)) else (0 : ℤ)) = 30966 :=
-  (sumF (fun a b : ℤ => ((1 : ℤ)))).trans sumA_k
+theorem sumA : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((1 : ℤ)) else (0 : ℤ)) = 30966 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E2.1
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  unfold uA
+  norm_num
 
-set_option maxRecDepth 1000000 in
-theorem sumB_k : F (fun a b : ℤ => (a + b)) 8 [(0, 0)] 0 0 0 0 0 0 = (251630 : ℤ) := by decide +kernel
+theorem sumB : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then (wx (P 8 m) + wy (P 8 m)) else (0 : ℤ)) = 251630 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E3.1
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  have hc : (wx (P 8 m)).toNat ≤ 8 ∧ (wy (P 8 m)).toNat ≤ 8 := by
+    constructor
+    · first
+        | omega
+        | exact Int.toNat_le.mpr (by exact_mod_cast hok.1)
+    · first
+        | omega
+        | exact Int.toNat_le.mpr (by exact_mod_cast hok.2)
+  unfold uB
+  rw [if_pos hc, Nat.cast_add, Int.toNat_of_nonneg hx, Int.toNat_of_nonneg hy]
 
-theorem sumB : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then (wx (P 8 m) + wy (P 8 m)) else (0 : ℤ)) = 251630 :=
-  (sumF (fun a b : ℤ => (a + b))).trans sumB_k
+theorem sumC : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then (wx (P 8 m) * wy (P 8 m)) else (0 : ℤ)) = 489234 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E4.1
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  have hc : (wx (P 8 m)).toNat ≤ 8 ∧ (wy (P 8 m)).toNat ≤ 8 := by
+    constructor
+    · first
+        | omega
+        | exact Int.toNat_le.mpr (by exact_mod_cast hok.1)
+    · first
+        | omega
+        | exact Int.toNat_le.mpr (by exact_mod_cast hok.2)
+  unfold uC
+  rw [if_pos hc, Nat.cast_mul, Int.toNat_of_nonneg hx, Int.toNat_of_nonneg hy]
 
-set_option maxRecDepth 1000000 in
-theorem sumC_k : F (fun a b : ℤ => (a * b)) 8 [(0, 0)] 0 0 0 0 0 0 = (489234 : ℤ) := by decide +kernel
+theorem sumT0 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((0 : ℤ) - wx (P 8 m)).toNat * ((0 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 0 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E5.1
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  have e1 : ((0 : ℤ) - wx (P 8 m)).toNat = 0 - (wx (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 0 (wx (P 8 m)) hx
+  have e2 : ((0 : ℤ) - wy (P 8 m)).toNat = 0 - (wy (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 0 (wy (P 8 m)) hy
+  unfold uT
+  rw [e1, e2]
 
-theorem sumC : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then (wx (P 8 m) * wy (P 8 m)) else (0 : ℤ)) = 489234 :=
-  (sumF (fun a b : ℤ => (a * b))).trans sumC_k
+theorem sumT1 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((1 : ℤ) - wx (P 8 m)).toNat * ((1 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 0 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E6.1
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  have e1 : ((1 : ℤ) - wx (P 8 m)).toNat = 1 - (wx (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 1 (wx (P 8 m)) hx
+  have e2 : ((1 : ℤ) - wy (P 8 m)).toNat = 1 - (wy (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 1 (wy (P 8 m)) hy
+  unfold uT
+  rw [e1, e2]
 
-set_option maxRecDepth 1000000 in
-theorem sumT0_k : F (fun a b : ℤ => ((((((0 : ℤ) - a).toNat * ((0 : ℤ) - b).toNat : ℕ)) : ℤ))) 8 [(0, 0)] 0 0 0 0 0 0 = (0 : ℤ) := by decide +kernel
+theorem sumT2 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((2 : ℤ) - wx (P 8 m)).toNat * ((2 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 0 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E7.1
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  have e1 : ((2 : ℤ) - wx (P 8 m)).toNat = 2 - (wx (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 2 (wx (P 8 m)) hx
+  have e2 : ((2 : ℤ) - wy (P 8 m)).toNat = 2 - (wy (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 2 (wy (P 8 m)) hy
+  unfold uT
+  rw [e1, e2]
 
-theorem sumT0 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((0 : ℤ) - wx (P 8 m)).toNat * ((0 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 0 :=
-  (sumF (fun a b : ℤ => ((((((0 : ℤ) - a).toNat * ((0 : ℤ) - b).toNat : ℕ)) : ℤ)))).trans sumT0_k
+theorem sumT3 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((3 : ℤ) - wx (P 8 m)).toNat * ((3 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 13 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E8.1
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  have e1 : ((3 : ℤ) - wx (P 8 m)).toNat = 3 - (wx (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 3 (wx (P 8 m)) hx
+  have e2 : ((3 : ℤ) - wy (P 8 m)).toNat = 3 - (wy (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 3 (wy (P 8 m)) hy
+  unfold uT
+  rw [e1, e2]
 
-set_option maxRecDepth 1000000 in
-theorem sumT1_k : F (fun a b : ℤ => ((((((1 : ℤ) - a).toNat * ((1 : ℤ) - b).toNat : ℕ)) : ℤ))) 8 [(0, 0)] 0 0 0 0 0 0 = (0 : ℤ) := by decide +kernel
+theorem sumT4 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((4 : ℤ) - wx (P 8 m)).toNat * ((4 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 2792 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E9.1
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  have e1 : ((4 : ℤ) - wx (P 8 m)).toNat = 4 - (wx (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 4 (wx (P 8 m)) hx
+  have e2 : ((4 : ℤ) - wy (P 8 m)).toNat = 4 - (wy (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 4 (wy (P 8 m)) hy
+  unfold uT
+  rw [e1, e2]
 
-theorem sumT1 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((1 : ℤ) - wx (P 8 m)).toNat * ((1 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 0 :=
-  (sumF (fun a b : ℤ => ((((((1 : ℤ) - a).toNat * ((1 : ℤ) - b).toNat : ℕ)) : ℤ)))).trans sumT1_k
+theorem sumT5 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((5 : ℤ) - wx (P 8 m)).toNat * ((5 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 27252 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E10.1
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  have e1 : ((5 : ℤ) - wx (P 8 m)).toNat = 5 - (wx (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 5 (wx (P 8 m)) hx
+  have e2 : ((5 : ℤ) - wy (P 8 m)).toNat = 5 - (wy (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 5 (wy (P 8 m)) hy
+  unfold uT
+  rw [e1, e2]
 
-set_option maxRecDepth 1000000 in
-theorem sumT2_k : F (fun a b : ℤ => ((((((2 : ℤ) - a).toNat * ((2 : ℤ) - b).toNat : ℕ)) : ℤ))) 8 [(0, 0)] 0 0 0 0 0 0 = (0 : ℤ) := by decide +kernel
+theorem sumT6 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((6 : ℤ) - wx (P 8 m)).toNat * ((6 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 103108 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E11.1
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  have e1 : ((6 : ℤ) - wx (P 8 m)).toNat = 6 - (wx (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 6 (wx (P 8 m)) hx
+  have e2 : ((6 : ℤ) - wy (P 8 m)).toNat = 6 - (wy (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 6 (wy (P 8 m)) hy
+  unfold uT
+  rw [e1, e2]
 
-theorem sumT2 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((2 : ℤ) - wx (P 8 m)).toNat * ((2 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 0 :=
-  (sumF (fun a b : ℤ => ((((((2 : ℤ) - a).toNat * ((2 : ℤ) - b).toNat : ℕ)) : ℤ)))).trans sumT2_k
-
-set_option maxRecDepth 1000000 in
-theorem sumT3_k : F (fun a b : ℤ => ((((((3 : ℤ) - a).toNat * ((3 : ℤ) - b).toNat : ℕ)) : ℤ))) 8 [(0, 0)] 0 0 0 0 0 0 = (13 : ℤ) := by decide +kernel
-
-theorem sumT3 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((3 : ℤ) - wx (P 8 m)).toNat * ((3 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 13 :=
-  (sumF (fun a b : ℤ => ((((((3 : ℤ) - a).toNat * ((3 : ℤ) - b).toNat : ℕ)) : ℤ)))).trans sumT3_k
-
-set_option maxRecDepth 1000000 in
-theorem sumT4_k : F (fun a b : ℤ => ((((((4 : ℤ) - a).toNat * ((4 : ℤ) - b).toNat : ℕ)) : ℤ))) 8 [(0, 0)] 0 0 0 0 0 0 = (2792 : ℤ) := by decide +kernel
-
-theorem sumT4 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((4 : ℤ) - wx (P 8 m)).toNat * ((4 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 2792 :=
-  (sumF (fun a b : ℤ => ((((((4 : ℤ) - a).toNat * ((4 : ℤ) - b).toNat : ℕ)) : ℤ)))).trans sumT4_k
-
-set_option maxRecDepth 1000000 in
-theorem sumT5_k : F (fun a b : ℤ => ((((((5 : ℤ) - a).toNat * ((5 : ℤ) - b).toNat : ℕ)) : ℤ))) 8 [(0, 0)] 0 0 0 0 0 0 = (27252 : ℤ) := by decide +kernel
-
-theorem sumT5 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((5 : ℤ) - wx (P 8 m)).toNat * ((5 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 27252 :=
-  (sumF (fun a b : ℤ => ((((((5 : ℤ) - a).toNat * ((5 : ℤ) - b).toNat : ℕ)) : ℤ)))).trans sumT5_k
-
-set_option maxRecDepth 1000000 in
-theorem sumT6_k : F (fun a b : ℤ => ((((((6 : ℤ) - a).toNat * ((6 : ℤ) - b).toNat : ℕ)) : ℤ))) 8 [(0, 0)] 0 0 0 0 0 0 = (103108 : ℤ) := by decide +kernel
-
-theorem sumT6 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((6 : ℤ) - wx (P 8 m)).toNat * ((6 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 103108 :=
-  (sumF (fun a b : ℤ => ((((((6 : ℤ) - a).toNat * ((6 : ℤ) - b).toNat : ℕ)) : ℤ)))).trans sumT6_k
-
-set_option maxRecDepth 1000000 in
-theorem sumT7_k : F (fun a b : ℤ => ((((((7 : ℤ) - a).toNat * ((7 : ℤ) - b).toNat : ℕ)) : ℤ))) 8 [(0, 0)] 0 0 0 0 0 0 = (246792 : ℤ) := by decide +kernel
-
-theorem sumT7 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((7 : ℤ) - wx (P 8 m)).toNat * ((7 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 246792 :=
-  (sumF (fun a b : ℤ => ((((((7 : ℤ) - a).toNat * ((7 : ℤ) - b).toNat : ℕ)) : ℤ)))).trans sumT7_k
+theorem sumT7 : ∑ m : Fin 8 → MI, (if (P 8 m).Nodup then ((((((7 : ℤ) - wx (P 8 m)).toNat * ((7 : ℤ) - wy (P 8 m)).toNat : ℕ)) : ℤ)) else (0 : ℤ)) = 246792 := by
+  have h := congrArg (Nat.cast : ℕ → ℤ) E11.2
+  unfold SS at h
+  rw [Nat.cast_sum] at h
+  refine Eq.trans (Finset.sum_congr rfl (fun m _ => ?_)) (h.trans (by norm_num))
+  by_cases hN : (P 8 m).Nodup
+  swap
+  · rw [if_neg hN, if_neg hN]
+    rfl
+  rw [if_pos hN, if_pos hN]
+  have hx := wx_nn (P 8 m)
+  have hy := wy_nn (P 8 m)
+  have hok := ok_all m hN
+  have e1 : ((7 : ℤ) - wx (P 8 m)).toNat = 7 - (wx (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 7 (wx (P 8 m)) hx
+  have e2 : ((7 : ℤ) - wy (P 8 m)).toNat = 7 - (wy (P 8 m)).toNat := by
+    first
+      | omega
+      | simpa using tsub_toNat 7 (wy (P 8 m)) hy
+  unfold uT
+  rw [e1, e2]
 
 theorem leaf_cast (n : ℕ) (L : List (ℤ × ℤ)) : ((leaf n L : ℕ) : ℤ) = if L.Nodup then ((((n : ℤ) - wx L).toNat * ((n : ℤ) - wy L).toNat : ℕ) : ℤ) else 0 := by
   unfold leaf
