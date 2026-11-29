@@ -5,6 +5,9 @@ via threshold-rank envelopes, four-way C-rank bounds, and free-mask descent. -/
 
 namespace Erdos1R2M154H1
 
+private structure Holds (p : Prop) : Type where
+  out : p
+
 
 open Finset
 
@@ -398,35 +401,35 @@ private def stages : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
-private theorem verified_1 : verifiedLayers stages 1 = true := by decide +kernel
+private def verified_1 : Holds (verifiedLayers stages 1 = true) := ⟨by decide +kernel⟩
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
-private theorem verified_2 : verifiedLayers stages 2 = true := by decide +kernel
+private def verified_2 : Holds (verifiedLayers stages 2 = true) := ⟨by decide +kernel⟩
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
-private theorem verified_3 : verifiedLayers stages 3 = true := by decide +kernel
+private def verified_3 : Holds (verifiedLayers stages 3 = true) := ⟨by decide +kernel⟩
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
-private theorem verified_4 : verifiedLayers stages 4 = true := by decide +kernel
+private def verified_4 : Holds (verifiedLayers stages 4 = true) := ⟨by decide +kernel⟩
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
-private theorem verified_5 : verifiedLayers stages 5 = true := by decide +kernel
+private def verified_5 : Holds (verifiedLayers stages 5 = true) := ⟨by decide +kernel⟩
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
-private theorem verified_6 : verifiedLayers stages 6 = true := by decide +kernel
+private def verified_6 : Holds (verifiedLayers stages 6 = true) := ⟨by decide +kernel⟩
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
-private theorem verified_7 : verifiedLayers stages 7 = true := by decide +kernel
+private def verified_7 : Holds (verifiedLayers stages 7 = true) := ⟨by decide +kernel⟩
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
-private theorem verified_8 : verifiedLayers stages 8 = true := by decide +kernel
+private def verified_8 : Holds (verifiedLayers stages 8 = true) := ⟨by decide +kernel⟩
 
 private def cutAb : ℕ → ℕ → ℕ
   | 139, 1 => 216
@@ -736,14 +739,14 @@ private theorem certified_le_all (r k m b : ℕ) (hr1 : 1 ≤ r) (hrmax : r ≤ 
     certified stages r k m b ≤ envelope r k m b := by
   have hv : verifiedLayers stages r = true := by
     interval_cases r
-    · exact verified_1
-    · exact verified_2
-    · exact verified_3
-    · exact verified_4
-    · exact verified_5
-    · exact verified_6
-    · exact verified_7
-    · exact verified_8
+    · exact verified_1.out
+    · exact verified_2.out
+    · exact verified_3.out
+    · exact verified_4.out
+    · exact verified_5.out
+    · exact verified_6.out
+    · exact verified_7.out
+    · exact verified_8.out
   exact certified_le stages r k m b hk hv
 
 private theorem second_ge_min {A : Finset ℕ} (h : Erdos1.IsSumDistinctSet A 154)
@@ -786,15 +789,15 @@ private def bellAb (r b m : ℕ) : ℕ :=
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem abChecked_ok :
+private def abChecked_ok : Holds (
     every (fun d => every (fun r0 => decide
       (boundAbRaw (139 + d) (r0 + 1) ≤ bellAb (r0 + 1) (139 + d) (cutAb (139 + d) (r0 + 1)))) 7)
-      (150 + 1 - 139) = true := by decide +kernel
+      (150 + 1 - 139) = true) := ⟨by decide +kernel⟩
 
 private theorem boundAbRaw_certified {b r : ℕ} (hb1 : 139 ≤ b) (hb2 : b ≤ 150)
     (hr1 : 1 ≤ r) (hr7 : r ≤ 7) :
     boundAbRaw b r ≤ bellAb r b (cutAb b r) := by
-  have h1 := every_spec abChecked_ok (i := b - 139) (by omega)
+  have h1 := every_spec abChecked_ok.out (i := b - 139) (by omega)
   have h2 := every_spec h1 (i := r - 1) (by omega)
   have heq : 139 + (b - 139) = b := by omega
   have hreq : r - 1 + 1 = r := by omega
@@ -826,13 +829,13 @@ private def bellC (b m : ℕ) : ℕ :=
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem cChecked_ok :
+private def cChecked_ok : Holds (
     every (fun d => decide (boundCRaw (139 + d) ≤ bellC (139 + d) (cutC (139 + d))))
-      (150 + 1 - 139) = true := by decide +kernel
+      (150 + 1 - 139) = true) := ⟨by decide +kernel⟩
 
 private theorem boundCRaw_certified {b : ℕ} (hb1 : 139 ≤ b) (hb2 : b ≤ 150) :
     boundCRaw b ≤ bellC b (cutC b) := by
-  have h1 := every_spec cChecked_ok (i := b - 139) (by omega)
+  have h1 := every_spec cChecked_ok.out (i := b - 139) (by omega)
   have heq : 139 + (b - 139) = b := by omega
   rw [heq] at h1
   exact of_decide_eq_true h1
@@ -1340,238 +1343,191 @@ end
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_139 : k7 (Nat.pow 2 28) (Nat.pow 2 67) (Nat.pow 2 96) (Nat.pow 2 122) (Nat.pow 2 132) (Nat.pow 2 137) (Nat.pow 2 139) (Nat.pow 2 139) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 139)) false = false := by
-  decide +kernel
+private def rej_154_139 : Holds (k7 (Nat.pow 2 28) (Nat.pow 2 67) (Nat.pow 2 96) (Nat.pow 2 122) (Nat.pow 2 132) (Nat.pow 2 137) (Nat.pow 2 139) (Nat.pow 2 139) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_140 : k7 (Nat.pow 2 32) (Nat.pow 2 70) (Nat.pow 2 110) (Nat.pow 2 130) (Nat.pow 2 138) (Nat.pow 2 140) (Nat.pow 2 140) (Nat.pow 2 140) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 140)) false = false := by
-  decide +kernel
+private def rej_154_140 : Holds (k7 (Nat.pow 2 32) (Nat.pow 2 70) (Nat.pow 2 110) (Nat.pow 2 130) (Nat.pow 2 138) (Nat.pow 2 140) (Nat.pow 2 140) (Nat.pow 2 140) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_141 : k7 (Nat.pow 2 26) (Nat.pow 2 70) (Nat.pow 2 109) (Nat.pow 2 129) (Nat.pow 2 138) (Nat.pow 2 140) (Nat.pow 2 141) (Nat.pow 2 141) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 141)) false = false := by
-  decide +kernel
+private def rej_154_141 : Holds (k7 (Nat.pow 2 26) (Nat.pow 2 70) (Nat.pow 2 109) (Nat.pow 2 129) (Nat.pow 2 138) (Nat.pow 2 140) (Nat.pow 2 141) (Nat.pow 2 141) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_142 : k7 (Nat.pow 2 20) (Nat.pow 2 70) (Nat.pow 2 107) (Nat.pow 2 129) (Nat.pow 2 138) (Nat.pow 2 141) (Nat.pow 2 142) (Nat.pow 2 142) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 142)) false = false := by
-  decide +kernel
+private def rej_154_142 : Holds (k7 (Nat.pow 2 20) (Nat.pow 2 70) (Nat.pow 2 107) (Nat.pow 2 129) (Nat.pow 2 138) (Nat.pow 2 141) (Nat.pow 2 142) (Nat.pow 2 142) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_143 : k7 (Nat.pow 2 17) (Nat.pow 2 66) (Nat.pow 2 100) (Nat.pow 2 123) (Nat.pow 2 137) (Nat.pow 2 140) (Nat.pow 2 142) (Nat.pow 2 143) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 143)) false = false := by
-  decide +kernel
+private def rej_154_143 : Holds (k7 (Nat.pow 2 17) (Nat.pow 2 66) (Nat.pow 2 100) (Nat.pow 2 123) (Nat.pow 2 137) (Nat.pow 2 140) (Nat.pow 2 142) (Nat.pow 2 143) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_144 : k7 (Nat.pow 2 14) (Nat.pow 2 62) (Nat.pow 2 94) (Nat.pow 2 119) (Nat.pow 2 134) (Nat.pow 2 136) (Nat.pow 2 141) (Nat.pow 2 144) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 144)) false = false := by
-  decide +kernel
+private def rej_154_144 : Holds (k7 (Nat.pow 2 14) (Nat.pow 2 62) (Nat.pow 2 94) (Nat.pow 2 119) (Nat.pow 2 134) (Nat.pow 2 136) (Nat.pow 2 141) (Nat.pow 2 144) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_145 : k7 (Nat.pow 2 12) (Nat.pow 2 53) (Nat.pow 2 80) (Nat.pow 2 114) (Nat.pow 2 126) (Nat.pow 2 131) (Nat.pow 2 141) (Nat.pow 2 145) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 145)) false = false := by
-  decide +kernel
+private def rej_154_145 : Holds (k7 (Nat.pow 2 12) (Nat.pow 2 53) (Nat.pow 2 80) (Nat.pow 2 114) (Nat.pow 2 126) (Nat.pow 2 131) (Nat.pow 2 141) (Nat.pow 2 145) (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_146_141 : k6 (Nat.pow 2 10) (Nat.pow 2 48) (Nat.pow 2 74) (Nat.pow 2 102) (Nat.pow 2 118) (Nat.pow 2 131) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 146)) (Nat.pow 2 141)) false = false := by
-  decide +kernel
+private def rej_154_146_141 : Holds (k6 (Nat.pow 2 10) (Nat.pow 2 48) (Nat.pow 2 74) (Nat.pow 2 102) (Nat.pow 2 118) (Nat.pow 2 131) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 146)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_146_142 : k6 (Nat.pow 2 10) (Nat.pow 2 48) (Nat.pow 2 74) (Nat.pow 2 102) (Nat.pow 2 118) (Nat.pow 2 131) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 146)) (Nat.pow 2 142)) false = false := by
-  decide +kernel
+private def rej_154_146_142 : Holds (k6 (Nat.pow 2 10) (Nat.pow 2 48) (Nat.pow 2 74) (Nat.pow 2 102) (Nat.pow 2 118) (Nat.pow 2 131) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 146)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_146_143 : k6 (Nat.pow 2 10) (Nat.pow 2 48) (Nat.pow 2 74) (Nat.pow 2 102) (Nat.pow 2 118) (Nat.pow 2 131) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 146)) (Nat.pow 2 143)) false = false := by
-  decide +kernel
+private def rej_154_146_143 : Holds (k6 (Nat.pow 2 10) (Nat.pow 2 48) (Nat.pow 2 74) (Nat.pow 2 102) (Nat.pow 2 118) (Nat.pow 2 131) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 146)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_146_144 : k6 (Nat.pow 2 10) (Nat.pow 2 48) (Nat.pow 2 74) (Nat.pow 2 102) (Nat.pow 2 118) (Nat.pow 2 131) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 146)) (Nat.pow 2 144)) false = false := by
-  decide +kernel
+private def rej_154_146_144 : Holds (k6 (Nat.pow 2 10) (Nat.pow 2 48) (Nat.pow 2 74) (Nat.pow 2 102) (Nat.pow 2 118) (Nat.pow 2 131) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 146)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_146_145 : k6 (Nat.pow 2 10) (Nat.pow 2 48) (Nat.pow 2 74) (Nat.pow 2 102) (Nat.pow 2 118) (Nat.pow 2 131) (Nat.pow 2 145) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 146)) (Nat.pow 2 145)) false = false := by
-  decide +kernel
+private def rej_154_146_145 : Holds (k6 (Nat.pow 2 10) (Nat.pow 2 48) (Nat.pow 2 74) (Nat.pow 2 102) (Nat.pow 2 118) (Nat.pow 2 131) (Nat.pow 2 145) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 146)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_147_140 : k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 140)) false = false := by
-  decide +kernel
+private def rej_154_147_140 : Holds (k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_147_141 : k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 141)) false = false := by
-  decide +kernel
+private def rej_154_147_141 : Holds (k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_147_142 : k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 142)) false = false := by
-  decide +kernel
+private def rej_154_147_142 : Holds (k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_147_143 : k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 143)) false = false := by
-  decide +kernel
+private def rej_154_147_143 : Holds (k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_147_144 : k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 144)) false = false := by
-  decide +kernel
+private def rej_154_147_144 : Holds (k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_147_145 : k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 145) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 145)) false = false := by
-  decide +kernel
+private def rej_154_147_145 : Holds (k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 145) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_147_146 : k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 146)) false = false := by
-  decide +kernel
+private def rej_154_147_146 : Holds (k6 (Nat.pow 2 6) (Nat.pow 2 44) (Nat.pow 2 67) (Nat.pow 2 98) (Nat.pow 2 113) (Nat.pow 2 130) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 147)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_148_140 : k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 140)) false = false := by
-  decide +kernel
+private def rej_154_148_140 : Holds (k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_148_141 : k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 141)) false = false := by
-  decide +kernel
+private def rej_154_148_141 : Holds (k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_148_142 : k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 142)) false = false := by
-  decide +kernel
+private def rej_154_148_142 : Holds (k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_148_143 : k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 143)) false = false := by
-  decide +kernel
+private def rej_154_148_143 : Holds (k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_148_144 : k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 144)) false = false := by
-  decide +kernel
+private def rej_154_148_144 : Holds (k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_148_145 : k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 145) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 145)) false = false := by
-  decide +kernel
+private def rej_154_148_145 : Holds (k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 145) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_148_146 : k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 146)) false = false := by
-  decide +kernel
+private def rej_154_148_146 : Holds (k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_148_147 : k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 147) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 147)) false = false := by
-  decide +kernel
+private def rej_154_148_147 : Holds (k6 (Nat.pow 2 5) (Nat.pow 2 40) (Nat.pow 2 61) (Nat.pow 2 92) (Nat.pow 2 110) (Nat.pow 2 129) (Nat.pow 2 147) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 148)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_149_140 : k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 140)) false = false := by
-  decide +kernel
+private def rej_154_149_140 : Holds (k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_149_141 : k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 141)) false = false := by
-  decide +kernel
+private def rej_154_149_141 : Holds (k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_149_142 : k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 142)) false = false := by
-  decide +kernel
+private def rej_154_149_142 : Holds (k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_149_143 : k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 143)) false = false := by
-  decide +kernel
+private def rej_154_149_143 : Holds (k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_149_144 : k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 144)) false = false := by
-  decide +kernel
+private def rej_154_149_144 : Holds (k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_149_145 : k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 145) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 145)) false = false := by
-  decide +kernel
+private def rej_154_149_145 : Holds (k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 145) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_149_146 : k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 146)) false = false := by
-  decide +kernel
+private def rej_154_149_146 : Holds (k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_149_147 : k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 147) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 147)) false = false := by
-  decide +kernel
+private def rej_154_149_147 : Holds (k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 147) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_149_148 : k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 148) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 148)) false = false := by
-  decide +kernel
+private def rej_154_149_148 : Holds (k6 (Nat.pow 2 4) (Nat.pow 2 37) (Nat.pow 2 56) (Nat.pow 2 87) (Nat.pow 2 107) (Nat.pow 2 128) (Nat.pow 2 148) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 149)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_139 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 139) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 139)) false = false := by
-  decide +kernel
+private def rej_154_150_139 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 139) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_140 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 140)) false = false := by
-  decide +kernel
+private def rej_154_150_140 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_141 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 141)) false = false := by
-  decide +kernel
+private def rej_154_150_141 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_142 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 142)) false = false := by
-  decide +kernel
+private def rej_154_150_142 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_143 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 143)) false = false := by
-  decide +kernel
+private def rej_154_150_143 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_144 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 144)) false = false := by
-  decide +kernel
+private def rej_154_150_144 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 144) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_145 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 145) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 145)) false = false := by
-  decide +kernel
+private def rej_154_150_145 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 145) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_146 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 146)) false = false := by
-  decide +kernel
+private def rej_154_150_146 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 146) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_147 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 147) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 147)) false = false := by
-  decide +kernel
+private def rej_154_150_147 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 147) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_148 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 148) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 148)) false = false := by
-  decide +kernel
+private def rej_154_150_148 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 148) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-private theorem rej_154_150_149 : k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 149) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 149)) false = false := by
-  decide +kernel
+private def rej_154_150_149 : Holds (k6 (Nat.pow 2 3) (Nat.pow 2 33) (Nat.pow 2 49) (Nat.pow 2 83) (Nat.pow 2 104) (Nat.pow 2 126) (Nat.pow 2 149) (fcommon (fcommon (fcommon F0 (Nat.pow 2 154)) (Nat.pow 2 150)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
 private theorem boundFinal_le_b {b r : ℕ} (hb1 : 139 ≤ b) (hb2 : b ≤ 150)
     (hr1 : 1 ≤ r) (hr8 : r ≤ 8) : boundFinal b r ≤ b := by
@@ -1646,79 +1602,79 @@ private theorem no_distinct_slice {b : ℕ} {C : Finset ℕ}
     · intro x hx; exact (hlt x hx).2
   interval_cases b
   · have htrue := k7_complete hctx 139 _ hst7 false
-    exact Bool.false_ne_true (rej_154_139.symm.trans htrue)
+    exact Bool.false_ne_true (rej_154_139.out.symm.trans htrue)
   · have htrue := k7_complete hctx 140 _ hst7 false
-    exact Bool.false_ne_true (rej_154_140.symm.trans htrue)
+    exact Bool.false_ne_true (rej_154_140.out.symm.trans htrue)
   · have htrue := k7_complete hctx 141 _ hst7 false
-    exact Bool.false_ne_true (rej_154_141.symm.trans htrue)
+    exact Bool.false_ne_true (rej_154_141.out.symm.trans htrue)
   · have htrue := k7_complete hctx 142 _ hst7 false
-    exact Bool.false_ne_true (rej_154_142.symm.trans htrue)
+    exact Bool.false_ne_true (rej_154_142.out.symm.trans htrue)
   · have htrue := k7_complete hctx 143 _ hst7 false
-    exact Bool.false_ne_true (rej_154_143.symm.trans htrue)
+    exact Bool.false_ne_true (rej_154_143.out.symm.trans htrue)
   · have htrue := k7_complete hctx 144 _ hst7 false
-    exact Bool.false_ne_true (rej_154_144.symm.trans htrue)
+    exact Bool.false_ne_true (rej_154_144.out.symm.trans htrue)
   · have htrue := k7_complete hctx 145 _ hst7 false
-    exact Bool.false_ne_true (rej_154_145.symm.trans htrue)
+    exact Bool.false_ne_true (rej_154_145.out.symm.trans htrue)
   · obtain ⟨c_el, hc_lo, hc_hi, _, hst6⟩ := st_step hctx (by decide) hst7
     have htrue6 := k6_complete hctx c_el _ hst6 false
     have hc_lo' : 141 ≤ c_el := hc_lo
     interval_cases c_el
-    · exact Bool.false_ne_true (rej_154_146_141.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_146_142.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_146_143.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_146_144.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_146_145.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_146_141.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_146_142.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_146_143.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_146_144.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_146_145.out.symm.trans htrue6)
   · obtain ⟨c_el, hc_lo, hc_hi, _, hst6⟩ := st_step hctx (by decide) hst7
     have htrue6 := k6_complete hctx c_el _ hst6 false
     have hc_lo' : 140 ≤ c_el := hc_lo
     interval_cases c_el
-    · exact Bool.false_ne_true (rej_154_147_140.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_147_141.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_147_142.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_147_143.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_147_144.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_147_145.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_147_146.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_147_140.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_147_141.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_147_142.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_147_143.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_147_144.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_147_145.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_147_146.out.symm.trans htrue6)
   · obtain ⟨c_el, hc_lo, hc_hi, _, hst6⟩ := st_step hctx (by decide) hst7
     have htrue6 := k6_complete hctx c_el _ hst6 false
     have hc_lo' : 140 ≤ c_el := hc_lo
     interval_cases c_el
-    · exact Bool.false_ne_true (rej_154_148_140.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_148_141.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_148_142.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_148_143.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_148_144.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_148_145.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_148_146.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_148_147.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_148_140.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_148_141.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_148_142.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_148_143.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_148_144.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_148_145.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_148_146.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_148_147.out.symm.trans htrue6)
   · obtain ⟨c_el, hc_lo, hc_hi, _, hst6⟩ := st_step hctx (by decide) hst7
     have htrue6 := k6_complete hctx c_el _ hst6 false
     have hc_lo' : 140 ≤ c_el := hc_lo
     interval_cases c_el
-    · exact Bool.false_ne_true (rej_154_149_140.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_149_141.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_149_142.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_149_143.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_149_144.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_149_145.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_149_146.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_149_147.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_149_148.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_149_140.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_149_141.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_149_142.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_149_143.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_149_144.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_149_145.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_149_146.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_149_147.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_149_148.out.symm.trans htrue6)
   · obtain ⟨c_el, hc_lo, hc_hi, _, hst6⟩ := st_step hctx (by decide) hst7
     have htrue6 := k6_complete hctx c_el _ hst6 false
     have hc_lo' : 139 ≤ c_el := hc_lo
     interval_cases c_el
-    · exact Bool.false_ne_true (rej_154_150_139.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_150_140.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_150_141.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_150_142.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_150_143.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_150_144.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_150_145.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_150_146.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_150_147.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_150_148.symm.trans htrue6)
-    · exact Bool.false_ne_true (rej_154_150_149.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_139.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_140.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_141.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_142.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_143.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_144.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_145.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_146.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_147.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_148.out.symm.trans htrue6)
+    · exact Bool.false_ne_true (rej_154_150_149.out.symm.trans htrue6)
 
 end Erdos1R2M154H1
 
