@@ -5,8 +5,8 @@ import Mathlib.NumberTheory.Multiplicity
 /-!
 # Prime divisors of the odd exponent of 5
 
-@bdolan02 formalized the 853 prime-divisor bound, the explicit divisor pair
-and the reduction. @ayutaz reported the eight exclusions below 397 in note 211428.
+@bdolan02 formalized the 853 prime-divisor bound, the explicit divisor pair,
+the fifth-power exclusion for 853 and the reduction. @ayutaz reported the eight exclusions below 397 in note 211428.
 @thematthewdunlop-cpu reported overlapping successor-chain exclusions in note
 240162. @futurum-dev previously proved the exponent coprimality in notes
 206946 and 206948. @xlh1551 also formalized seed coprimality in
@@ -17,8 +17,8 @@ lifting argument adapts @IBaklanov's base-three exponent-gcd proof, commit
 41106b1a2d8a70dcc79bfcb1ec5c91f897e38f03.
 
 If d divides the odd exponent e, then e and 1 + 5^d are coprime. In
-particular 14737 and 88423 cannot both divide e. The sieve also shows that every prime divisor of e is at least 853. The uniform
-bounds on the exponent of 2 for the two residual cases remain open here.
+particular 14737 and 88423 cannot both divide e. Every prime divisor of e is at least 853, and 853^5 cannot divide e.
+The uniform bounds on the exponent of 2 for the two residual cases remain open here.
 -/
 -- uses note #211428
 -- uses note #240162
@@ -443,6 +443,39 @@ private theorem obstructionData {a e : ℕ} {S : Finset ℕ}
     disjoint 3 Nat.prime_three (by decide) (by decide) three,
     unique 7 (by decide) (by decide) (by decide)⟩
 
+private theorem dvd_shift_of_zmod {m b d : ℕ} (h : (1 : ZMod m) + (b : ZMod m) ^ d = 0) :
+    m ∣ 1 + b ^ d := by
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_pow] using h
+
+/-- Repeated squaring modulo the witness certifies divisibility without expanding the power. -/
+private theorem fifth_power_witness : (65580929747114612447 : ℕ) ∣ 1 + (5 : ℕ) ^ (853 ^ 5 : ℕ) := by
+  have residue : (1 : ZMod 65580929747114612447) + 5 ^ (451590872919493 : ℕ) = 0 := by
+    reduce_mod_char
+  exact dvd_shift_of_zmod (m := 65580929747114612447) (b := 5) (d := 853 ^ 5) residue
+
+/-- In the odd base-five case, even a mixed exponent cannot contain five factors of 853. -/
+theorem fifth_power_not_dvd_five_exponent {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (onlyFive : ∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5)
+    (oddExp : Odd (n.factorization 5)) : ¬ (853 ^ 5 : ℕ) ∣ n.factorization 5 := by
+  intro hd
+  obtain ⟨hS, _, balance⟩ := setup perfect onlyFive
+  obtain ⟨seed, _, noThree, _⟩ := obstructionData hS oddExp balance
+  have lift : 1 + (5 : ℕ) ^ (853 ^ 5 : ℕ) ∣ 1 + 5 ^ (n.factorization 5) :=
+    one_add_pow_dvd_of_odd_mul (mod_of_dvd_odd hd (Nat.odd_iff.mp oddExp))
+  obtain ⟨q, hq, h2, h5, hqw, hthree⟩ :=
+    forbidden_factor (w := 65580929747114612447) (by decide) (by decide)
+  exact noThree q (seed q hq h2 h5 (hqw.trans (fifth_power_witness.trans lift))) hthree
+
+/-- The multiplicity of 853 in the actual exponent of 5 is at most four. -/
+theorem five_exponent_853_multiplicity {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
+    (onlyFive : ∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5)
+    (oddExp : Odd (n.factorization 5)) : (n.factorization 5).factorization 853 ≤ 4 := by
+  have fifth := fifth_power_not_dvd_five_exponent perfect onlyFive oddExp
+  have nonzero : n.factorization 5 ≠ 0 := fun eq => fifth (eq ▸ dvd_zero _)
+  by_contra! high
+  exact fifth (((by norm_num : Nat.Prime 853).pow_dvd_iff_le_factorization nonzero).mpr (by omega))
+
 /-- Every prime divisor of an odd exponent on the sole repeated odd prime 5 is at least 853.
 The argument applies directly to the product balance, uniformly in a and the simple primes. -/
 theorem prime_divisor_ge_853 {a e : ℕ} {S : Finset ℕ}
@@ -491,11 +524,13 @@ theorem prime_divisor_ge_853 {a e : ℕ} {S : Finset ℕ}
     · have hroot := largeRoot prime_231643 (by decide) (by decide) (by decide +kernel)
       exact badShift (w := 8273) hroot (by decide) (by decide) (by decide)
 
-/-- The exponent is a power of one prime at least 853 and one modulo six. -/
+/-- The exponent is a power of one prime at least 853 and one modulo six.
+At the endpoint 853 only the first four powers remain. -/
 def H1 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) →
-    (∃ p k : ℕ, p.Prime ∧ 853 ≤ p ∧ p % 6 = 1 ∧ 0 < k ∧ p^k = n.factorization 5) →
+    (∃ p k : ℕ, p.Prime ∧ 853 ≤ p ∧ p % 6 = 1 ∧ 0 < k ∧ (p = 853 → k ≤ 4) ∧
+      p^k = n.factorization 5) →
     Even (padicValNat 2 n) →
     (∀ r ∈ ({2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,21,22,23,25,26,27,28,29,30,31,32} : Finset ℕ),
       padicValNat 2 n % 2^(r+1) ≠ 2^r) → padicValNat 2 n ≤ A
@@ -506,7 +541,7 @@ def H2 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) →
     2 ≤ (n.factorization 5).primeFactors.card → 727609 ≤ n.factorization 5 →
-    Odd (n.factorization 5) →
+    Odd (n.factorization 5) → (¬ (853 ^ 5 : ℕ) ∣ n.factorization 5) →
     (∀ p, p.Prime → p ∣ n.factorization 5 → 853 ≤ p ∧ p % 6 = 1) →
     (∀ d, d ∣ n.factorization 5 → Nat.Coprime (n.factorization 5) (1+5^d)) →
     Even (padicValNat 2 n) →
@@ -521,11 +556,19 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_
   have primes (p : ℕ) (hp : p.Prime) (hd : p ∣ e) : 853 ≤ p ∧ p % 6 = 1 := by
     obtain ⟨hS, _, eqn⟩ := setup perfect onlyFive
     exact ⟨prime_divisor_ge_853 hS oddExp eqn hp hd, residues p hd⟩
+  have fifth := fifth_power_not_dvd_five_exponent perfect onlyFive oddExp
   by_cases power : IsPrimePow e
   · obtain ⟨p, k, hp, hk, eq⟩ := (isPrimePow_nat_iff e).mp power
     have hd : p ∣ e := eq ▸ dvd_pow_self p hk.ne'
     have good := primes p hp hd
-    exact (powerBound n perfect onlyFive ⟨p, k, hp, good.1, good.2, hk, eq⟩ evenA indices).trans
+    have cap (endpoint : p = 853) : k ≤ 4 := by
+      subst p
+      by_contra! high
+      apply fifth
+      change (853 : ℕ)^5 ∣ e
+      rw [← eq]
+      exact pow_dvd_pow 853 (by omega)
+    exact (powerBound n perfect onlyFive ⟨p, k, hp, good.1, good.2, hk, cap, eq⟩ evenA indices).trans
       (le_max_left A B)
   · have he : 2 ≤ e := by dsimp [e]; omega
     have many : 2 ≤ e.primeFactors.card := Finset.one_lt_card_iff_nontrivial.mpr
@@ -537,7 +580,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_
       _ ≤ e.minFac^2 := Nat.pow_le_pow_left least 2
       _ ≤ e := Nat.minFac_sq_le_self (by omega) composite
     obtain ⟨hS, _, eqn⟩ := setup perfect onlyFive
-    exact (mixedBound n perfect onlyFive many lower oddExp primes
+    exact (mixedBound n perfect onlyFive many lower oddExp fifth primes
       (fun _ hd => coprime_shift_of_dvd hS oddExp eqn hd) evenA indices).trans (le_max_right A B)
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_R1_H1_R3
