@@ -307,7 +307,7 @@ lemma arrival_injective {a : ℕ → ℕ} (g : (a 0 = 1 ∧ ∀ k, 0 < k → 0 <
   · exact False.elim ((g.2 i hi).2.1 j hj h hr.symm)
 
 /-- At a first nonprimitive move du -> dv, the number of coprime candidates
-(fun (x v : ℕ) => (range v).filter (Nat.Coprime x)) dv at du is strictly less than four times the corresponding count at u.
+below dv at du is strictly less than four times the corresponding count at u.
 The strict inequality uses that the trail currently ends at du. -/
 theorem first_failure_count {a : ℕ → ℕ} (g : (a 0 = 1 ∧ ∀ k, 0 < k → 0 < a k ∧ Admissible a k (a k) ∧ ∀ m, 0 < m → m < a k → ¬ Admissible a k m)) {n d u v : ℕ}
     (prim : (∀ k, 0 < k → k ≤ n → Nat.Coprime (a k) (a (k-1)))) (hd : 1 < d) (hu : 0 < u) (hv : 0 < v)
