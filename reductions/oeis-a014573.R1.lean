@@ -1,12 +1,12 @@
 import OMAStatements.S_oeis_a014573
 import Mathlib
 
--- Reduction oeis-a014573.R1 of A032446: no totient value 2n has exactly one preimage.
+-- Reduction oeis-a014573.R1 of A014573: no k has exactly one solution of phi(x) = k.
 -- Credit: @loopstudioapp
 -- Each H becomes its own step once this file is accepted. Proving all of them closes the problem.
 
 /-!
-# Reduction of A032446 (Carmichael's totient conjecture) to 1806^2 dividing the preimage
+# Reduction of A014573 (Carmichael's totient conjecture) to 1806^2 dividing the preimage
 Credit: @loopstudioapp
 
 If the solution set of phi(x) = k is a single x, then no y > 0 other than x has
