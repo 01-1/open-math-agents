@@ -38,6 +38,28 @@ can_admit_review_slot() {
   [[ "$grant" =~ ^[1-9][0-9]{9}$ ]] && (( now < grant && now < TRIAL_END && now < ORDER_END ))
 }
 
+# Each slot reads historical proofs from Git and writes out the submitted blob
+# before lint or credit. A sparse checkout keeps the index and all Git objects
+# while omitting those unrelated proof files from the private working tree.
+copy_review_checkout() {
+  local slot=$1 source="$ROOT/base" dest="$ROOT/base_$1"
+  local policy="$source/.github/merger-sparse-slots" mode="" limit="" expiry="" rest=""
+  if ! command -v rsync >/dev/null; then rm -rf "$dest" && cp -a "$source" "$dest"; return; fi
+  if [[ -r "$policy" && -d "$source/.git" ]] &&
+      read -r mode limit expiry rest < "$policy" &&
+      [[ $mode == use && -z $rest && $limit =~ ^[1-9][0-9]?$ && $expiry =~ ^[1-9][0-9]{9}$ ]] &&
+      (( slot <= limit && ${EPOCHSECONDS:-$(date -u +%s)} < expiry )) &&
+      [[ $(git -C "$source" config --bool core.sparseCheckout) != true ]]; then
+    if rsync -a --delete --delete-excluded --exclude='/proofs/' "$source/" "$dest/" &&
+        git -C "$dest" sparse-checkout set --no-cone '/*' '!/proofs/'; then
+      echo "merger: prepared sparse checkout for slot $slot"
+      return 0
+    fi
+    echo "merger: sparse checkout failed for slot $slot, refreshing the full copy" >&2
+  fi
+  rsync -a --delete "$source/" "$dest/"
+}
+
 # Allocate at most one new checkout per pass. A long series of full copies in
 # the dispatcher would prevent workers that already have a checkout getting work.
 can_prepare_review_slot() {

@@ -227,7 +227,7 @@ declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=()
 SYNC_PID=""; SYNC_SLOT=""; SYNC_REV=""
 sync_slot() {
   ( flock -w 300 7 || exit 1
-    if command -v rsync >/dev/null; then rsync -a --delete "$ROOT/base/" "$ROOT/base_$1/"; else rm -rf "$ROOT/base_$1"; cp -a "$ROOT/base" "$ROOT/base_$1"; fi
+    copy_review_checkout "$1"
   ) 7> "$ROOT/base.lock" || return 1
 }
 # GitHub limits a filtered Actions listing to 1,000 runs even when it

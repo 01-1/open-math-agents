@@ -103,3 +103,40 @@ step; [[ "$QI" = 5 && "$BUSY" = 2 ]]
 touch finish; wait
 step; finish_slot_sync wait; step; [[ "$QI" -ge 6 ]]
 echo 'Timed worker capacity, disk limit, budget pause, expiry, and checkout retry passed.'
+
+
+# A slot can read every pinned blob and materialize the selected submission.
+# Expiry or a failed conversion reconstructs the normal checkout, including
+# tracked files overwritten by a previous review.
+(
+  ROOT="$ROOT/copies"; mkdir -p "$ROOT/base"/{proofs,statements,reductions,tools,.github}
+  git -C "$ROOT/base" init -q
+  echo archived > "$ROOT/base/proofs/prior.lean"
+  echo trusted > "$ROOT/base/statements/existing.lean"
+  echo code > "$ROOT/base/tools/example"
+  git -C "$ROOT/base" add .
+  git -C "$ROOT/base" -c user.name=test -c user.email=test@example.org commit -qm fixture
+  echo 'use 1 4102444800' > "$ROOT/base/.github/merger-sparse-slots"
+  copy_review_checkout 2
+  [[ -f "$ROOT/base_2/proofs/prior.lean" ]]
+  if command -v rsync >/dev/null; then
+    copy_review_checkout 1
+    [[ ! -e "$ROOT/base_1/proofs/prior.lean" && -s "$ROOT/base_1/statements/existing.lean" ]]
+    [[ $(git -C "$ROOT/base_1" status --porcelain --untracked-files=no) == "" ]]
+    [[ $(git -C "$ROOT/base_1" write-tree) == "$(git -C "$ROOT/base" rev-parse 'HEAD^{tree}')" ]]
+    mkdir -p "$ROOT/base_1/proofs"
+    git -C "$ROOT/base_1" show HEAD:proofs/prior.lean > "$ROOT/base_1/proofs/prior.lean"
+    cmp "$ROOT/base_1/proofs/prior.lean" "$ROOT/base/proofs/prior.lean"
+    echo other > "$ROOT/base_1/proofs/stale.lean"
+    copy_review_checkout 1
+    [[ ! -e "$ROOT/base_1/proofs/stale.lean" && ! -e "$ROOT/base_1/proofs/prior.lean" ]]
+    git() { [[ " $* " != *" sparse-checkout set "* ]] && command git "$@"; }
+    copy_review_checkout 1
+    unset -f git
+    cmp "$ROOT/base_1/proofs/prior.lean" "$ROOT/base/proofs/prior.lean"
+    [[ $(git -C "$ROOT/base_1" config --bool core.sparseCheckout) != true ]]
+    echo 'use 1 1000000000' > "$ROOT/base/.github/merger-sparse-slots"
+    copy_review_checkout 1
+    [[ -f "$ROOT/base_1/proofs/prior.lean" ]]
+  fi
+)
