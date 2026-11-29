@@ -21,6 +21,24 @@ appear in the Rule 129 calculation for A279030.
 
 namespace Rule553
 
+open OMA.S_oeis_a282577
+
+private def cell (code : ℕ) : ℕ → ℤ → ℤ → Bool
+  | 0 => fun i j => decide (i = 0 ∧ j = 0)
+  | t + 1 => fun i j => code.testBit ((cell code t i j).toNat + 2 * ((cell code t (i + 1) j).toNat +
+      (cell code t (i - 1) j).toNat + (cell code t i (j + 1)).toNat + (cell code t i (j - 1)).toNat))
+
+private theorem state_eq_cell (t : ℕ) (x y : ℤ) :
+    state t (x, y) = cell 553 t x y := by
+  induction t generalizing x y with
+  | zero => simp [state, cell]
+  | succ t ih =>
+    simp only [state, rule, nbrs, List.countP_cons, List.countP_nil, ih, cell]
+    cases cell 553 t x y <;> cases cell 553 t (x + 1) y <;>
+      cases cell 553 t (x - 1) y <;> cases cell 553 t x (y + 1) <;>
+      cases cell 553 t x (y - 1) <;> rfl
+
+
 def seed (x y : ℤ) : Bool := decide (x=0 ∧ y=0)
 
 def grow (f : ℤ → ℤ → Bool) (x y : ℤ) : Bool :=
@@ -386,7 +404,7 @@ private theorem geometric (h : ℕ) :
 theorem even_value (h : ℕ)
     (hp : ∀ k : ℕ, k ≤ 2*h → cell 553 (2*h) ((k:ℤ)-2*h) 0 = decide (2≤k ∧ k%2=0)) :
     (a (2*h) : ℚ) = ((2:ℚ)^(2*h)-1)/3 := by
-  have hs : a (2*h) = ∑ k ∈ range (2*h), if k%2=0 then (2:ℤ)^k else 0 := by
+  have hs : (a (2*h) : ℤ) = ∑ k ∈ range (2*h), if k%2=0 then (2:ℤ)^k else 0 := by
     let d (k : ℕ) : ℤ := if k < 2*h ∧ k%2=0 then 2^k else 0
     have hr : ∑ k ∈ range (2*h+1), d k =
         ∑ k ∈ range (2*h), if k%2=0 then (2:ℤ)^k else 0 := by
@@ -395,13 +413,14 @@ theorem even_value (h : ℕ)
       apply sum_congr rfl
       intro k hk
       simp [mem_range.mp hk]
-    rw [←hr,←sum_range_reflect d (2*h+1),a]
+    rw [←hr,←sum_range_reflect d (2*h+1),a,Nat.cast_sum]
     apply sum_congr rfl
     intro k hk
     have hb := mem_range.mp hk
     have e : 2*h+1-1=2*h := by omega
     have g : (2*h-k < 2*h ∧ (2*h-k)%2=0) ↔ (2≤k ∧ k%2=0) := by omega
-    simp only [d,e,g,Nat.cast_mul,Nat.cast_ofNat,hp k (by omega),decide_eq_true_eq]
+    simp only [d, e, g, Nat.cast_mul, Nat.cast_ofNat, state_eq_cell, hp k (by omega),
+      decide_eq_true_eq, Nat.cast_ite, Nat.cast_pow, Nat.cast_zero]
   have hv := geometric h
   rw [←hs] at hv
   have hq : 3*(a (2*h):ℚ)+1 = 2^(2*h) := by exact_mod_cast hv
@@ -414,7 +433,7 @@ theorem odd_value (h : ℕ)
   rw [a]
   apply sum_eq_zero
   intro k hk
-  simp only [Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_one,hp k (by have := mem_range.mp hk; omega)]
+  simp only [Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_one,state_eq_cell,hp k (by have := mem_range.mp hk; omega)]
   rfl
 
 end Rule553
@@ -452,15 +471,22 @@ theorem finish (hz : (a 0 : ℚ) = 1)
     simpa only [f] using he h (by omega)
   · rintro n _ ⟨h,e⟩
     have f : n=2*h+1 := by omega
-    simpa only [f] using ho h
-  · simpa only [av] using relation n hn
+    rw [f]
+    exact_mod_cast ho h
+  · have hr : (a n : ℚ) = 5 * (a (n-2) : ℚ) - 4 * (a (n-4) : ℚ) := by
+      simpa only [av] using relation n hn
+    exact_mod_cast hr
   · let G : PowerSeries ℚ := mk v
     have den : G*((1-X)*(1+X)*(1-2*X)*(1+2*X)) =
         G - C 5*(G*X^2) + C 4*(G*X^4) := by simp only [map_ofNat]; ring
     have num : ((1 - 2*X^2)^2 : PowerSeries ℚ) =
         C 1 - C 4*X^2 + C 4*X^4 := by simp only [map_one,map_ofNat]; ring
-    simp only [av]
-    change G*_ = _
+    have hd : PowerSeries.constantCoeff
+        (((1 - X) * (1 + X) * (1 - 2 * X) * (1 + 2 * X)) : ℚ⟦X⟧) ≠ 0 := by simp
+    apply (PowerSeries.eq_mul_inv_iff_mul_eq hd).2
+    have hA : A = G := by
+      exact congrArg PowerSeries.mk (funext av)
+    rw [hA]
     rw [den,num]
     ext n
     simp only [map_add,map_sub,coeff_C_mul,coeff_mul_X_pow',coeff_C,G,coeff_mk]
@@ -474,6 +500,6 @@ end Rule553
 open Rule553 OMA.S_oeis_a282577 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a282577.main := by
   apply finish
-  · norm_num [a,cell]
+  · norm_num [a,state_eq_cell,cell]
   · exact fun h hh => even_value h (fun k hk => ebit h k hh hk)
   · exact fun h => odd_value h (fun k hk => obit h k hk)
