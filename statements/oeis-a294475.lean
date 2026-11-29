@@ -1,3 +1,4 @@
+-- Credit: @menelikbaye-digitalmethod
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.RingTheory.PowerSeries.Substitution
