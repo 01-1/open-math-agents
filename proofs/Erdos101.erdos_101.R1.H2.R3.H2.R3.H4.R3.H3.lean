@@ -177,3 +177,4 @@ theorem leaf : OMA.R_Erdos101_erdos_101_R1_H2_R3_H2_R3_H4_R3.H3 := by
 end ODStep_Erdos101_erdos_101_R1_H2_R3_H2_R3_H4_R3_H3
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R3_H2_R3_H4_R3.H3 := ODStep_Erdos101_erdos_101_R1_H2_R3_H2_R3_H4_R3_H3.leaf
+
