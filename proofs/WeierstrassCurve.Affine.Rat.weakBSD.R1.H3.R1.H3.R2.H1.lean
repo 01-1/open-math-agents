@@ -18,7 +18,8 @@ else is touched):
   proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H1.lean
   at commit 6a31adec247e016d922e6cb11eb957c7ce6b539d
 
-A submission cannot import another submission, so the dependency is carried along in full. That
+A submission cannot import another submission, so the dependency is carried along in full; the
+new lemma uses it only through its last statement, `fg_point_of_numberField`. That
 file, its author and the sources it names keep all credit for the reproduced part: its header
 comment follows below exactly as it stands there, with its provenance and licence notices
 (Apache License, Version 2.0, the licence of this repository). The credit line inside that comment
