@@ -305,3 +305,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a063719.main := by
     · exact mem_of 10 127 16 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     · exact mem_of 4 8191 16 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     · exact mem_of2 16 (by norm_num) (by norm_num)
+
+-- The statement statements/oeis-a063719.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
