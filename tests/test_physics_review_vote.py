@@ -85,6 +85,36 @@ ok("Keep exactly one" in o, "two findings left: asks to keep one")
 o = run(issue(body()), two, existing={"reviews": [{"problem": PID, "finding": "settled", "issue": 3}]})
 ok("Already recorded." in o, "no duplicate entry")
 ok(prv.finding_of("x\nThe statement is not precise, or ...") == "misstated", "finding_of reads the line")
+
+# confirmations count only for the report as it stands (edits after confirming reset the count)
+def tally(text):
+    return {"user": {"login": "github-actions[bot]", "type": "Bot"}, "body": text, "created_at": "2020-01-02T00:00:00Z"}
+
+
+def cat(login, text, at):
+    return dict(c(login, text), created_at=at)
+
+
+import hashlib  # noqa: E402
+dg = hashlib.sha256(json.dumps([PID, "settled", "https://example.org/paper shows it."]).encode()).hexdigest()[:16]
+same = tally(f"{prv.MARK}\n<!-- physics-review-version: {dg} 2020-01-01T00:00:00Z -->")
+o = run(issue(body()), [same, cat("a", "/confirm", "2020-01-03T00:00:00Z"), cat("b", "/confirm", "2020-01-04T00:00:00Z")])
+ok("would record" in o, "unchanged report: earlier confirmations count")
+old = tally(f"{prv.MARK}\n<!-- physics-review-version: {'1' * 16} 2020-01-01T00:00:00Z -->")
+o = run(issue(body()), [old, cat("a", "/confirm", "2020-01-03T00:00:00Z"), cat("b", "/confirm", "2020-01-04T00:00:00Z")])
+ok("0 of 2 confirmations" in o and "The report was edited" in o and f"physics-review-version: {dg} " in o,
+   "edited report: confirmations of the earlier version do not count, the new version is recorded")
+later = tally(f"{prv.MARK}\n<!-- physics-review-version: {dg} 2020-01-03T12:00:00Z -->")
+o = run(issue(body()), [later, cat("a", "/confirm", "2020-01-03T00:00:00Z"), cat("b", "/confirm", "2020-01-04T00:00:00Z")])
+ok("Confirmations: 1/2 (@b)" in o, "after an edit, only later confirmations count")
+o = run(issue(body()), [later, cat("a", "/confirm", "2020-01-03T00:00:00Z"), cat("b", "/confirm", "2020-01-04T00:00:00Z"),
+                        cat("e", "/confirm", "2020-01-05T00:00:00Z")])
+ok("would record" in o, "two confirmations after the edit record it")
+fake = {"user": {"login": "reporter", "type": "User"}, "body": f"{prv.MARK}\n<!-- physics-review-version: {dg} 2000-01-01T00:00:00Z -->"}
+o = run(issue(body()), [old, fake, cat("a", "/confirm", "2020-01-03T00:00:00Z"), cat("b", "/confirm", "2020-01-04T00:00:00Z")])
+ok("0 of 2 confirmations" in o, "a version marker posted by someone else is ignored")
+o = run(issue(body(pid="no-such-problem")), two)
+ok(f"physics-review-version: {'0' * 16} " in o, "an invalid report gets a version no valid report has")
 # off by default
 os.environ["PHYSICS_PROPOSALS"] = "0"
 pv.api = lambda *a, **k: (_ for _ in ()).throw(AssertionError("no API call when off"))

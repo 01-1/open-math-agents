@@ -9,12 +9,15 @@ content/physics/reviews.json when
   - at least CONFIRMS established contributors other than the reporter posted a comment line starting with /confirm
     (same rules as tools/review_vote.py: account at least 60 days old, a merged pull request here or write access);
   - nobody qualified has /object as their latest command; it has been open MIN_OPEN_HOURS; no "review-hold" label.
+Confirmations count only for the report as it stands: the tally comment keeps a digest of the id, finding and evidence,
+and when the reporter edits them, confirmations posted before the bot saw the edit no longer count.
 The problem then shows as "Flagged by review" with the finding. Nothing is deleted; a maintainer can revert.
 
 Env: GH_TOKEN, REPO, PHYSICS_PROPOSALS=1. Optional: DRY_RUN=1, CONFIRMS (2), MIN_OPEN_HOURS (24).
 """
 import base64
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -27,6 +30,7 @@ import physics_check  # noqa: E402
 
 pv = rv.pv
 MARK = "<!-- physics-review-tally -->"
+VERSION_RE = re.compile(r"<!-- physics-review-version: ([0-9a-f]{16}) (\S+) -->")
 PATH = "content/physics/reviews.json"
 FINDINGS = {
     "already settled": "settled",
@@ -86,20 +90,34 @@ def process(issue, ids):
            "request here, other than the reporter) check the evidence and post a comment whose line starts with `/confirm`, or "
            f"`/object` with a reason. With {rv.CONFIRMS} confirmations, no objection and {rv.MIN_OPEN_HOURS} h open, the finding is "
            "recorded on the problem's page (https://lefttosolve.com/physics), crediting the reporter and the confirmers.")
+    # an invalid report gets a version no valid one has: confirmations posted before it is fixed do not count
+    invalid = [f"<!-- physics-review-version: {'0' * 16} {pv.NOW.strftime('%Y-%m-%dT%H:%M:%SZ')} -->"]
     if pid not in ids:
-        comment(num, "\n".join(head + [f"`{pid or '?'}` is not a physics problem id (use the id from lefttosolve.com/physics/p/<id>). "
+        comment(num, "\n".join(head + invalid + [f"`{pid or '?'}` is not a physics problem id (use the id from lefttosolve.com/physics/p/<id>). "
                                        "Edit the issue to fix it.", "", how]))
         return
     code = finding_of(sec.get("finding", ""))
     if not code:
-        comment(num, "\n".join(head + ["Keep exactly one of the three lines under **Finding** (edit the issue).", "", how]))
+        comment(num, "\n".join(head + invalid + ["Keep exactly one of the three lines under **Finding** (edit the issue).", "", how]))
         return
     allc = pv.api(f"repos/{pv.REPO}/issues/{num}/comments?per_page=100", paginate=True) or []
+    # the version of the report the confirmations are about: since when (as far as the bot knows) it reads like this
+    note = rv.clean(sec.get("evidence", ""), 600)
+    digest = hashlib.sha256(json.dumps([pid, code, note]).encode()).hexdigest()[:16]
+    since, edited = issue["created_at"], False
+    mine = [c for c in allc if MARK in (c.get("body") or "") and (c.get("user") or {}).get("login") == "github-actions[bot]"]
+    m = VERSION_RE.search(mine[-1]["body"]) if mine else None
+    if m and m.group(1) == digest:
+        since = m.group(2)
+    elif m:
+        since, edited = pv.NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), True
     cmds = {}
     for c in allc:
         u = c.get("user") or {}
         if u.get("type") != "User":
             continue
+        if pv.ts(c.get("created_at") or since) < pv.ts(since):
+            continue  # about an earlier version of the report
         for line in (c.get("body") or "").splitlines():
             t = (line.strip().lower().split() or [""])[0].rstrip(".,:;")
             if t in ("/confirm", "/object"):
@@ -125,6 +143,9 @@ def process(issue, ids):
         blockers.append(f"can be recorded from {ready} ({rv.MIN_OPEN_HOURS} h minimum)")
     if rv.HOLD in labels:
         blockers.append("on hold by a maintainer")
+    head = head + [f"<!-- physics-review-version: {digest} {since} -->"]
+    if edited or since != issue["created_at"]:
+        head.append(f"The report was edited: only `/confirm` and `/object` posted since {since.replace('T', ' ').rstrip('Z')} UTC count.\n")
     lines = head + [f"- Physics problem: `{pid}` · finding: {WHAT[code]} · reported by @{reporter}",
                     f"- Confirmations: {len(confirms)}/{rv.CONFIRMS}" + (" (" + ", ".join("@" + c for c in confirms) + ")" if confirms else "")]
     if objections:
@@ -137,7 +158,7 @@ def process(issue, ids):
         print(f"#{num}: waiting ({'; '.join(blockers)})")
         return
     entry = {"problem": pid, "finding": code, "issue": num, "date": pv.NOW.date().isoformat(),
-             "note": rv.clean(sec.get("evidence", ""), 600), "by": [reporter] + confirms}
+             "note": note, "by": [reporter] + confirms}
     data, sha = get_file(PATH)
     data.setdefault("reviews", [])
     if any(r.get("issue") == num or (r.get("problem") == pid and r.get("finding") == code) for r in data["reviews"]):
