@@ -20,6 +20,13 @@ bound and exact local divisibility also give a classification by square
 class. In the 1,024 square classes whose squarefree representatives have
 no prime factor above 29, the only solutions are 6, 60, 90, and 87360.
 
+For a solution with a prime of exponent one above 29, either one such
+prime is one modulo three, or 3^10 divides the solution and at least four
+such primes lie below 20000 times the exponent of three. This latter branch
+also has reciprocal sum above 1/25 using denominators p+1. These bounds
+classify square classes with arbitrarily many variable large prime bases
+two modulo three whenever their reciprocal sum is at most 1/25.
+
 We use the bounded-prime-count finiteness theorem of Subbarao and Warren
 through the parent library and the unitary divisor-sum product formula.
 -/
@@ -1860,6 +1867,526 @@ theorem odd_prime_beyond_twentynine_of_small_simple_primes {n : ℕ} (h : Erdos1
     have eq := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 3) pp).mp (Nat.dvd_of_mod_eq_zero v)
     omega
   exact fail p pf hi (by omega) big od
+
+/-- The odd primes above 29 that occur to exponent one. -/
+private abbrev simplePrimesAbove29 (n : ℕ) : Finset ℕ :=
+  (simpleOddPrimes n).filter (fun p => ¬p≤29)
+
+private def localSquareFloor (m : ℕ) : ℚ :=
+  if 2187∣m then (8198/10000)*(10/9)*(3^7/(3^7+1))
+  else if 81∣m then (8198/10000)*(10/9)*(3^4/(3^4+1))
+  else if 27∣m then (8198/10000)*(10/9)*(3^3/(3^3+1))
+  else 8198/10000
+
+private def localBinaryUpper (m : ℕ) : ℚ :=
+  if 131072∣m then (1+1/65536)/2
+  else if 8192∣m then (1+1/4096)/2
+  else if 512∣m then (1+1/256)/2
+  else 33/64
+
+private lemma local_floor_nonneg (m : ℕ) : 0≤localSquareFloor m := by
+  dsimp [localSquareFloor]; split_ifs <;> norm_num
+
+private lemma local_envelope {n m : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 5≤n.factorization 2) (dm : m∣2*n) :
+    localSquareFloor m*(∏p∈simpleOddPrimes n,simpleAdjustment p) ≤ localBinaryUpper m := by
+  let Y := (1+1/(2:ℚ)^n.factorization 2)/2
+  have three (j : ℕ) (d : 3^j∣m) : j≤n.factorization 3 :=
+    ((by decide : Nat.Prime 3).pow_dvd_iff_le_factorization h.2.ne').mp
+      (((by decide : Nat.Coprime 3 2).pow_left j).dvd_of_dvd_mul_left (d.trans dm))
+  have two (j : ℕ) (d : 2^(j+1)∣m) : j≤n.factorization 2 := by
+    have v := (Nat.prime_two.pow_dvd_iff_le_factorization (mul_ne_zero (by decide) h.2.ne')).mp (d.trans dm)
+    rw [Nat.factorization_mul (by decide) h.2.ne',Finsupp.add_apply] at v
+    have e : (2:ℕ).factorization 2=1 := Nat.prime_two.factorization_self
+    omega
+  have lo : localSquareFloor m * (∏p∈simpleOddPrimes n,simpleAdjustment p) ≤ Y := by
+    dsimp only [localSquareFloor]
+    split_ifs with h7 h4 h3
+    · exact (three_weight_bound h (j:=7) (by decide) (three 7 h7))
+    · exact (three_weight_bound h (j:=4) (by decide) (three 4 h4))
+    · exact (three_weight_bound h (j:=3) (by decide) (three 3 h3))
+    · have base := square_inverse_lower (n.primeFactors.erase 2)
+        (fun p hp => ⟨Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp hp).2,(Finset.mem_erase.mp hp).1⟩)
+      exact ((mul_le_mul_of_nonneg_right base (Finset.prod_nonneg (s:=simpleOddPrimes n)
+        (f:=simpleAdjustment) (fun p _ => by dsimp [simpleAdjustment]; positivity))).trans
+        (square_model_le n h.2.ne')).trans (odd_inverse_product_bounds h).1
+  have bound (j : ℕ) (le : j≤n.factorization 2) : Y≤(1+1/(2:ℚ)^j)/2 := by
+    have inv := one_div_le_one_div_of_le (by positivity : (0:ℚ)<2^j) (pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) le)
+    dsimp [Y]; linarith
+  apply lo.trans
+  dsimp only [localBinaryUpper]
+  split_ifs with h16 h12 h8
+  · exact bound 16 (two 16 h16)
+  · exact bound 12 (two 12 h12)
+  · exact bound 8 (two 8 h8)
+  · exact (bound 5 ha).trans (by norm_num)
+
+private lemma adjustment_floor_on (U : Finset ℕ) {b : ℕ} (hb : 0<b) (cut : ∀p∈U,b≤p) :
+    ((b:ℚ)/(b+1))^U.card ≤ ∏p∈U,simpleAdjustment p := by
+  calc
+    _ = ∏_p∈U,((b:ℚ)/(b+1)) := by rw [Finset.prod_const]
+    _ ≤ _ := Finset.prod_le_prod (fun _ _ => by positivity) (fun p m => by
+      have h : (b:ℚ)≤p := by exact_mod_cast cut p m
+      have pp : 0<(p:ℚ) := (by exact_mod_cast hb : (0:ℚ)<b).trans_le h
+      apply (div_le_div_iff₀ (by positivity) (by positivity : (0:ℚ)<p*(p+1))).mpr
+      nlinarith [mul_nonneg (sub_nonneg.mpr h) pp.le])
+
+private lemma adjustment_after_omission (U : Finset ℕ) (pos : ∀p∈U,0<p) :
+    1-(∑p∈U,1/((p:ℚ)+1)) ≤ ∏p∈U,simpleAdjustment p := by
+  apply (inverse_product_loss U id).trans
+  apply Finset.prod_le_prod (fun p _ => by positivity)
+  intro p m
+  have pp : 0<(p:ℚ) := by exact_mod_cast pos p m
+  apply (div_le_div_iff₀ (by positivity) (by positivity : (0:ℚ)<p*(p+1))).mpr
+  simp only [id_eq]
+  nlinarith
+
+private abbrev candidateSupports : Finset (Finset ℕ) :=
+  {{5,7,11,13,17,19,23},{5,7,11,13,17,23,29}}
+private abbrev middlePrimes : Finset ℕ := {41,47,53,59}
+private abbrev successorProduct (T : Finset ℕ) := ∏p∈T,(p+1)
+private abbrev adjustments (T : Finset ℕ) := ∏p∈T,simpleAdjustment p
+private lemma adj_nonneg (T : Finset ℕ) : 0≤adjustments T :=
+  Finset.prod_nonneg (fun p _ => by dsimp [simpleAdjustment]; positivity)
+
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 10000 in
+private lemma classify_small_support : ∀ T∈primes29.powerset,
+    (∀p∈T, ¬p^2∣6*successorProduct T) →
+    localSquareFloor (6*successorProduct T)*(adjustments T*(41/42)^3*(19999/20000)) ≤
+      localBinaryUpper (6*successorProduct T) → T∈candidateSupports := by decide +kernel
+
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 10000 in
+private lemma reject_remaining_support : ∀ T∈candidateSupports, ∀ U∈middlePrimes.powerset,
+    ∀ k∈Finset.range 4, U.card+k≤3 →
+    let m := successorProduct T*(successorProduct U*6^k)
+    (∀p∈T, ¬p^2∣m) →
+    localBinaryUpper m < localSquareFloor m*(adjustments T*(adjustments U*(71/72)^k)*(19999/20000)) := by
+  decide +kernel
+
+private lemma simple_prime_data {n : ℕ} {p : ℕ} (hp : p∈simpleOddPrimes n) : p∈n.primeFactors ∧ p.Prime ∧ p≠2 ∧ n.factorization p=1 := by
+  obtain ⟨m,e⟩ := Finset.mem_filter.mp hp
+  obtain ⟨ne,f⟩ := Finset.mem_erase.mp m
+  exact ⟨f,Nat.prime_of_mem_primeFactors f,ne,e⟩
+
+private lemma large_prime_data {n : ℕ}
+    (res : ∀p∈simplePrimesAbove29 n, p%3=2) {p : ℕ} (hp : p∈simplePrimesAbove29 n) : p∈simpleOddPrimes n ∧ 29<p ∧ p%3=2 ∧ 6∣p+1 := by
+  obtain ⟨m,hi⟩ := Finset.mem_filter.mp hp
+  have ⟨f,pr,p2,e⟩ := simple_prime_data m
+  have rem := res p hp
+  have odd := pr.odd_of_ne_two p2
+  rcases odd with ⟨i,hi'⟩
+  exact ⟨m,by omega,rem,by omega⟩
+
+private abbrev smallSimple29 (n : ℕ) := (simpleOddPrimes n).filter (fun p => p≤29)
+
+private lemma five_le_of_other {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (other : n∉({6,60,90,87360}:Finset ℕ)) : 5≤n.factorization 2 := by
+  by_contra! lo
+  rcases classify_binary_exponent_at_most_four h (by omega) with v|v|v <;> simp [v] at other
+
+private lemma small_simple_subset (n : ℕ) : smallSimple29 n⊆primes29 := by
+  intro p m; obtain ⟨sp,up⟩ := Finset.mem_filter.mp m
+  obtain ⟨_,pr,ne,_⟩ := simple_prime_data sp
+  interval_cases p <;> first | decide | contradiction
+
+private lemma small_large_successors {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
+    successorProduct (smallSimple29 n)*successorProduct (simplePrimesAbove29 n) ∣ 2*n := by
+  rw [show successorProduct (smallSimple29 n)*successorProduct (simplePrimesAbove29 n)=successorProduct (simpleOddPrimes n) from Finset.prod_filter_mul_prod_filter_not ..]
+  let S := simpleOddPrimes n
+  have allDv : successorProduct S∣2*n := by
+    rw [←OMA.R_Erdos1052_erdos_1052_R4.balance_eq h]
+    have eq : successorProduct S=∏p∈S,(1+p^n.factorization p) :=
+      Finset.prod_congr rfl fun p m => by simp [(simple_prime_data m).2.2.2,add_comm]
+    rw [eq]
+    exact Finset.prod_dvd_prod_of_subset _ _ _ (fun p m => (simple_prime_data m).1)
+  exact allDv
+
+
+private lemma sixes_divide {n : ℕ}
+    (res : ∀p∈simplePrimesAbove29 n, p%3=2)
+    {V : Finset ℕ} (sub : V⊆simplePrimesAbove29 n) : 6^V.card∣successorProduct V := by
+  have ds := Finset.prod_dvd_prod_of_dvd (s:=V) (fun _ => (6:ℕ)) (fun p => p+1)
+    (fun p z => (large_prime_data res (sub z)).2.2.2)
+  simpa only [Finset.prod_const] using ds
+
+private lemma large_card_le_three_exponent {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (res : ∀p∈simplePrimesAbove29 n, p%3=2) :
+    (simplePrimesAbove29 n).card ≤ n.factorization 3 := by
+  let H := simplePrimesAbove29 n
+  have d : 3^H.card∣2*n := (pow_dvd_pow_of_dvd (by decide : 3∣6) _).trans
+    ((sixes_divide res (V:=H) (fun _ m => m)).trans
+      ((dvd_mul_left (successorProduct H) (successorProduct (smallSimple29 n))).trans (small_large_successors h)))
+  exact ((by decide : Nat.Prime 3).pow_dvd_iff_le_factorization h.2.ne').mp
+    (((by decide : Nat.Coprime 3 2).pow_left _).dvd_of_dvd_mul_left d)
+
+private lemma outside_four_of_large_simple {n : ℕ} (nonempty : (simplePrimesAbove29 n).Nonempty) :
+    n∉({6,60,90,87360}:Finset ℕ) := by
+  intro incl
+  simp only [Finset.mem_insert,Finset.mem_singleton] at incl
+  rcases incl with rfl|rfl|rfl|rfl <;> revert nonempty <;> decide +kernel
+
+private lemma first_large_successor {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (large : (simplePrimesAbove29 n).Nonempty) (res : ∀p∈simplePrimesAbove29 n,p%3=2) :
+    6*successorProduct (smallSimple29 n) ∣ 2*n := by
+  obtain ⟨p,m⟩ := large
+  have dv := (large_prime_data res m).2.2.2.trans (Finset.dvd_prod_of_mem (fun q => q+1) m)
+  rw [mul_comm 6]
+  exact (Nat.mul_dvd_mul_left _ dv).trans (small_large_successors h)
+
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 10000 in
+private lemma total_residue_mass_table : ∀ T∈primes29.powerset,
+    (∀p∈T, ¬p^2∣6*successorProduct T) →
+    localBinaryUpper (6*successorProduct T) < localSquareFloor (6*successorProduct T)*(adjustments T*(24/25)) := by
+  decide +kernel
+
+set_option maxHeartbeats 1400000 in
+/-- If there is a simple prime above 29 and all such primes are two modulo
+three, their reciprocal mass stays positive after any three deletions.
+Repeated components may have arbitrary prime base and exponent. -/
+theorem residue_two_mass_after_three {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (large : (simplePrimesAbove29 n).Nonempty)
+    (res : ∀p∈simplePrimesAbove29 n, p%3=2)
+    (A : Finset ℕ) (sub : A⊆simplePrimesAbove29 n) (card : A.card≤3) :
+    (1:ℚ)/20000 < ∑p∈simplePrimesAbove29 n \ A,1/((p:ℚ)+1) := by
+  classical
+  let S := simpleOddPrimes n
+  let T := smallSimple29 n
+  let H := simplePrimesAbove29 n
+  let E := H \ A
+  have cutoff {p : ℕ} (hp : p∈H) : 41≤p := by
+    obtain ⟨m,b,r,_⟩ := large_prime_data res hp
+    have pr := (simple_prime_data m).2.1
+    by_contra! up
+    interval_cases p <;> first | decide | contradiction
+  have ha := five_le_of_other h (outside_four_of_large_simple large)
+  have fullDv := small_large_successors h
+  have firstDv := first_large_successor h large res
+  have noDouble {m : ℕ} (dv : m∣2*n) (p : ℕ) (pm : p∈T) : ¬p^2∣m :=
+    fun z => no_double_simple h (Finset.mem_filter.mp pm).1 (z.trans dv)
+  by_contra! smallMass
+  have tail : (19999:ℚ)/20000 ≤ adjustments E := by
+    have lower := adjustment_after_omission E (fun p m => (simple_prime_data (large_prime_data res (Finset.mem_sdiff.mp m).1).1).2.1.pos)
+    change (∑p∈E,1/((p:ℚ)+1))≤1/20000 at smallMass
+    linarith
+  have prodS : adjustments T*adjustments H=adjustments S := Finset.prod_filter_mul_prod_filter_not ..
+  have prodH : adjustments E*adjustments A=adjustments H := Finset.prod_sdiff sub
+  have envelope (m : ℕ) (dv : m∣2*n) (B : ℚ) (ab : B≤adjustments A) :
+      localSquareFloor m*(adjustments T*B*(19999/20000)) ≤ localBinaryUpper m := by
+    apply le_trans _ (local_envelope h ha dv)
+    apply mul_le_mul_of_nonneg_left _ (local_floor_nonneg _)
+    change _≤adjustments S
+    rw [←prodS,←prodH]
+    have two := mul_le_mul ab tail (by norm_num) (adj_nonneg A)
+    calc
+      _ = adjustments T*(B*(19999/20000)) := mul_assoc ..
+      _ ≤ adjustments T*(adjustments A*adjustments E) := mul_le_mul_of_nonneg_left two (adj_nonneg T)
+      _ = _ := by ring
+  have first := adjustment_floor_on A (b:=41) (by decide) (fun _ m => cutoff (sub m))
+  norm_num only [Nat.cast_ofNat, Nat.reduceAdd, one_div, show (41:ℚ)+1=42 by norm_num] at first
+  have power := pow_le_pow_of_le_one (by norm_num : (0:ℚ)≤41/42) (by norm_num : (41:ℚ)/42≤1) card
+  have reduced := classify_small_support T (Finset.mem_powerset.mpr (small_simple_subset n)) (noDouble firstDv)
+    (envelope _ firstDv _ (power.trans first))
+  let U := A.filter (fun p => p≤59)
+  let V := A.filter (fun p => ¬p≤59)
+  have inMiddle : U⊆middlePrimes := by
+    intro p pm
+    obtain ⟨am,up⟩ := Finset.mem_filter.mp pm
+    obtain ⟨sm,lo,r,_⟩ := large_prime_data res (sub am)
+    have pr := (simple_prime_data sm).2.1
+    interval_cases p <;> first | decide | contradiction
+  have high {p : ℕ} (pm : p∈V) : 71≤p := by
+    obtain ⟨am,big⟩ := Finset.mem_filter.mp pm
+    obtain ⟨sm,lo,r,_⟩ := large_prime_data res (sub am)
+    have pr := (simple_prime_data sm).2.1
+    by_contra! up
+    interval_cases p <;> first | decide | contradiction
+  have count : U.card+V.card=A.card := Finset.card_filter_add_card_filter_not ..
+  let m := successorProduct T*(successorProduct U*6^V.card)
+  have mDvd : m∣2*n := by
+    have late := sixes_divide res (V:=V) (fun _ z => sub (Finset.mem_filter.mp z).1)
+    have splitA : successorProduct U*successorProduct V=successorProduct A :=
+      Finset.prod_filter_mul_prod_filter_not ..
+    have dst : successorProduct A∣successorProduct H := Finset.prod_dvd_prod_of_subset _ _ _ sub
+    have inside := (Nat.mul_dvd_mul_left (successorProduct U) late).trans (splitA ▸ dst)
+    exact (Nat.mul_dvd_mul_left (successorProduct T) inside).trans fullDv
+  have prodA : adjustments U*adjustments V=adjustments A := Finset.prod_filter_mul_prod_filter_not ..
+  have vfloor := adjustment_floor_on V (b:=71) (by decide) (fun _ => high)
+  norm_num only [Nat.cast_ofNat, show (71:ℚ)+1=72 by norm_num] at vfloor
+  have e := envelope m mDvd (adjustments U*(71/72)^V.card)
+    ((mul_le_mul_of_nonneg_left vfloor (adj_nonneg U)).trans_eq prodA)
+  exact (not_lt_of_ge e) (reject_remaining_support T reduced U (Finset.mem_powerset.mpr inMiddle)
+    V.card (Finset.mem_range.mpr (by omega)) (by omega) (noDouble mDvd))
+
+/-- In the residue-two case at least four of the required simple primes occur
+below 20000 times the exponent of three, irrespective of all other factors. -/
+theorem four_large_simple_primes_below {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (large : (simplePrimesAbove29 n).Nonempty)
+    (res : ∀p∈simplePrimesAbove29 n, p%3=2) :
+    4≤((simplePrimesAbove29 n).filter (fun p => p<20000*n.factorization 3)).card := by
+  classical
+  let H := simplePrimesAbove29 n
+  let a := n.factorization 3
+  let A := H.filter (fun p => p<20000*a)
+  change 4≤A.card
+  by_contra! few
+  have mass := residue_two_mass_after_three h large res A (Finset.filter_subset ..) (by omega)
+  let R := H \ A
+  change (1:ℚ)/20000 < ∑p∈R,1/((p:ℚ)+1) at mass
+  have count : R.card≤a := (Finset.card_le_card (Finset.sdiff_subset : R⊆H)).trans (large_card_le_three_exponent h res)
+  by_cases zero : a=0
+  · have empty : R=∅ := Finset.card_eq_zero.mp (by omega)
+    norm_num [empty] at mass
+  have pos : 0<(a:ℚ) := by exact_mod_cast Nat.pos_of_ne_zero zero
+  have upper : (∑p∈R,1/((p:ℚ)+1))≤1/20000 := calc
+    _ ≤ ∑_p∈R,(1:ℚ)/(20000*a) := Finset.sum_le_sum fun p pm => by
+      obtain ⟨inH,missing⟩ := Finset.mem_sdiff.mp pm
+      have lower : 20000*a≤p := by
+        by_contra! small; exact missing (Finset.mem_filter.mpr ⟨inH,small⟩)
+      have rat : (20000:ℚ)*a≤p := by exact_mod_cast lower
+      exact one_div_le_one_div_of_le (by positivity) (by linarith)
+    _ = (R.card:ℚ)/(20000*a) := by simp [div_eq_mul_inv]
+    _ ≤ (a:ℚ)/(20000*a) := div_le_div_of_nonneg_right (by exact_mod_cast count) (by positivity)
+    _ = _ := by field_simp
+  exact (not_lt_of_ge upper) mass
+
+private abbrev threeBudgetCases : Finset (Finset ℕ × ℕ) :=
+  {({5,7,11,13,19},7), ({5,7,11,13,17,19},4), ({5,7,11,13,17,19},5),
+   ({5,7,11,13,19,23},5), ({5,7,11,13,19,23},6), ({5,7,11,13,17,19,23},4)}
+private abbrev residuePrimesBelow101 : Finset ℕ := {41,47,53,59,71,83,89}
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 20000 in
+private lemma low_three_budget_cases : ∀ T∈primes29.powerset, ∀ k∈Finset.Icc 4 9,
+    let m := successorProduct T*6^k
+    ¬59049∣m → (∀p∈T, ¬p^2∣m) →
+    localSquareFloor m*(adjustments T*(41/42)^k)≤localBinaryUpper m →
+    (T,k)∈threeBudgetCases := by decide +kernel
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 20000 in
+private lemma no_low_three_budget : ∀ c∈threeBudgetCases, ∀ U∈residuePrimesBelow101.powerset,
+    U.card≤c.2 →
+    let k := c.2-U.card
+    let m := successorProduct c.1*(successorProduct U*6^k)
+    ¬59049∣m → (∀p∈c.1, ¬p^2∣m) →
+    localBinaryUpper m < localSquareFloor m*(adjustments c.1*(adjustments U*(101/102)^k)) := by
+  decide +kernel
+
+set_option maxHeartbeats 1600000 in
+/-- If at least one prime above 29 has exponent one and all such primes are
+two modulo three, then 3^10 divides the number. -/
+theorem three_pow_ten_of_residue_two {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (large : (simplePrimesAbove29 n).Nonempty)
+    (res : ∀p∈simplePrimesAbove29 n, p%3=2) : 3^10∣n := by
+  classical
+  let H := simplePrimesAbove29 n
+  let T := smallSimple29 n
+  have ha := five_le_of_other h (outside_four_of_large_simple large)
+  have f := four_large_simple_primes_below h large res
+  have four : 4≤H.card := f.trans (Finset.card_filter_le ..)
+  by_contra fail
+  have v := ((by decide : Nat.Prime 3).pow_dvd_iff_le_factorization h.2.ne').not.mp fail
+  have k9 : H.card≤9 := by have c := large_card_le_three_exponent h res; change H.card≤_ at c; omega
+  have exclude {m : ℕ} (dv : m∣2*n) : ¬59049∣m :=
+    fun z => fail ((by decide : Nat.Coprime (3^10) 2).dvd_of_dvd_mul_left (z.trans dv))
+  have exactOne {m : ℕ} (dv : m∣2*n) (p : ℕ) (pm : p∈T) : ¬p^2∣m :=
+    fun z => no_double_simple h (Finset.mem_filter.mp pm).1 (z.trans dv)
+  have combined (m : ℕ) (dv : m∣2*n) (B : ℚ) (lb : B≤adjustments H) :
+      localSquareFloor m*(adjustments T*B)≤localBinaryUpper m := by
+    have prodS : adjustments T*adjustments H=adjustments (simpleOddPrimes n) :=
+      Finset.prod_filter_mul_prod_filter_not ..
+    exact (mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left lb (adj_nonneg T)).trans_eq prodS)
+      (local_floor_nonneg m)).trans (local_envelope h ha dv)
+  have allDv := small_large_successors h
+  have dv0 := (Nat.mul_dvd_mul_left (successorProduct T) (sixes_divide res (V:=H) (fun _ x => x))).trans allDv
+  have early := adjustment_floor_on H (b:=41) (by decide) (fun p hp => by
+    obtain ⟨sm,lo,r,_⟩ := large_prime_data res hp
+    have pr := (simple_prime_data sm).2.1
+    by_contra! up
+    interval_cases p <;> first | decide | contradiction)
+  norm_num only [Nat.cast_ofNat, show (41:ℚ)+1=42 by norm_num] at early
+  have cases := low_three_budget_cases T (Finset.mem_powerset.mpr (small_simple_subset n)) H.card
+    (Finset.mem_Icc.mpr ⟨four,k9⟩) (exclude dv0) (exactOne dv0) (combined _ dv0 _ early)
+  let U := H.filter (fun p => p<101)
+  let V := H.filter (fun p => ¬p<101)
+  have sub : U⊆residuePrimesBelow101 := by
+    intro p pm
+    obtain ⟨hm,up⟩ := Finset.mem_filter.mp pm
+    obtain ⟨sm,lo,r,_⟩ := large_prime_data res hm
+    have pr := (simple_prime_data sm).2.1
+    interval_cases p <;> first | decide | contradiction
+  have count : U.card+V.card=H.card := Finset.card_filter_add_card_filter_not ..
+  let m := successorProduct T*(successorProduct U*6^V.card)
+  have dvd : m∣2*n := by
+    have dv := sixes_divide res (V:=V) (Finset.filter_subset ..)
+    have eq : successorProduct U*successorProduct V=successorProduct H := Finset.prod_filter_mul_prod_filter_not ..
+    exact (Nat.mul_dvd_mul_left (successorProduct T) ((Nat.mul_dvd_mul_left (successorProduct U) dv).trans (eq ▸ dvd_refl _))).trans allDv
+  have rat := adjustment_floor_on V (b:=101) (by decide) (fun p pm => by have := (Finset.mem_filter.mp pm).2; omega)
+  norm_num only [Nat.cast_ofNat, show (101:ℚ)+1=102 by norm_num] at rat
+  have prodH : adjustments U*adjustments V=adjustments H := Finset.prod_filter_mul_prod_filter_not ..
+  have bound := combined m dvd _ ((mul_le_mul_of_nonneg_left rat (adj_nonneg U)).trans_eq prodH)
+  have final := no_low_three_budget (T,H.card) cases U (Finset.mem_powerset.mpr sub) (by dsimp; omega)
+  simp only [show H.card-U.card=V.card by omega] at final
+  exact (not_lt_of_ge bound) (final (exclude dvd) (exactOne dvd))
+
+/-- A simple prime above 29 forces a simple prime one modulo three there,
+or both the divisibility by 3^10 and four simple primes in a controlled range. -/
+theorem large_simple_residue_dichotomy {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (large : (simplePrimesAbove29 n).Nonempty) :
+    (∃p∈simplePrimesAbove29 n,p%3=1) ∨
+      (3^10∣n ∧ 4≤((simplePrimesAbove29 n).filter (fun p => p<20000*n.factorization 3)).card) := by
+  by_cases one : ∃p∈simplePrimesAbove29 n,p%3=1
+  · exact Or.inl one
+  have residue (p : ℕ) (pm : p∈simplePrimesAbove29 n) : p%3=2 := by
+    obtain ⟨sm,hi⟩ := Finset.mem_filter.mp pm
+    have pr := (simple_prime_data sm).2.1
+    have nonzero : p%3≠0 := by
+      intro e
+      have same := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 3) pr).mp (Nat.dvd_of_mod_eq_zero e)
+      omega
+    have ne : p%3≠1 := fun e => one ⟨p,pm,e⟩
+    omega
+  exact Or.inr ⟨three_pow_ten_of_residue_two h large residue,four_large_simple_primes_below h large residue⟩
+
+/-- Every solution apart from the first four either contains a prime above
+29 equal to one modulo three at odd exponent, or is divisible by 3^10 and
+has at least four different simple primes above 29 and below 20000 v₃(n). -/
+theorem large_odd_exponent_or_three_pow_ten {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (other : n∉({6,60,90,87360}:Finset ℕ)) :
+    (∃p∈n.primeFactors, 29<p ∧ p%3=1 ∧ Odd (n.factorization p)) ∨
+      (3^10∣n ∧ 4≤((simplePrimesAbove29 n).filter (fun p => p<20000*n.factorization 3)).card) := by
+  by_cases large : (simplePrimesAbove29 n).Nonempty
+  · rcases large_simple_residue_dichotomy h large with ⟨p,pm,eq⟩|heavy
+    · obtain ⟨sm,hi⟩ := Finset.mem_filter.mp pm
+      obtain ⟨pf,_,_,e⟩ := simple_prime_data sm
+      exact Or.inl ⟨p,pf,by omega,eq,by rw [e]; decide⟩
+    · exact Or.inr heavy
+  have small (p : ℕ) (pm : p∈simpleOddPrimes n) : p≤29 := by
+    by_contra hi; exact large ⟨p,Finset.mem_filter.mpr ⟨pm,hi⟩⟩
+  obtain ⟨_,p,pf,hi,rem,_,od⟩ := odd_prime_beyond_twentynine_of_small_simple_primes h small other
+  exact Or.inl ⟨p,pf,hi,rem,od⟩
+
+/-- Exact classification with arbitrarily large prime bases allowed in the
+squarefree part: beyond 29 those bases may all be two modulo three, provided
+3^10 does not divide the number. -/
+theorem residue_two_square_classes_iff (n : ℕ) :
+    (Erdos1052.IsUnitaryPerfect n ∧ ¬3^10∣n ∧
+      ∀p∈n.primeFactors, 29<p → Odd (n.factorization p) → p%3=2) ↔
+      n∈({6,60,90,87360}:Finset ℕ) := by
+  constructor
+  · rintro ⟨h,small,res⟩
+    by_contra other
+    rcases large_odd_exponent_or_three_pow_ten h other with ⟨p,pf,hi,rem,od⟩|heavy
+    · have eq := res p pf hi od; omega
+    · exact small heavy.1
+  · intro known
+    have one : n=6 ∨ n=60 ∨ n=90 ∨ n=87360 := by simpa only [Finset.mem_insert,Finset.mem_singleton] using known
+    refine ⟨((unitary_perfect_in_square_classes_through_29_iff n).mpr one).1,?_⟩
+    rcases one with rfl|rfl|rfl|rfl <;> decide +kernel
+
+/-- The total reciprocal weight above 29 exceeds 1/25 in the residue-two
+case, even if the number of simple or repeated prime factors is unbounded. -/
+theorem total_mass_of_large_simple_residue_two {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (large : (simplePrimesAbove29 n).Nonempty) (res : ∀p∈simplePrimesAbove29 n,p%3=2) :
+    (1:ℚ)/25 < ∑p∈simplePrimesAbove29 n,1/((p:ℚ)+1) := by
+  let H := simplePrimesAbove29 n
+  let T := smallSimple29 n
+  let m := 6*successorProduct T
+  have dvd : m∣2*n := first_large_successor h large res
+  have obstruction := total_residue_mass_table T (Finset.mem_powerset.mpr (small_simple_subset n))
+    (fun p pm d => no_double_simple h (Finset.mem_filter.mp pm).1 (d.trans dvd))
+  by_contra! low
+  have inv := adjustment_after_omission H (fun p hp => (simple_prime_data (large_prime_data res hp).1).2.1.pos)
+  have floor : (24:ℚ)/25 ≤ adjustments H := by change (∑p∈H,1/((p:ℚ)+1))≤1/25 at low; linarith
+  have prodS : adjustments T*adjustments H=adjustments (simpleOddPrimes n) := Finset.prod_filter_mul_prod_filter_not ..
+  have ub := local_envelope h (five_le_of_other h (outside_four_of_large_simple large)) dvd
+  apply (not_lt_of_ge (le_trans _ ub)) obstruction
+  exact mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left floor (adj_nonneg T)).trans_eq prodS) (local_floor_nonneg m)
+
+/-- At least one of these simple primes lies below 25 times the exponent
+of three. -/
+theorem least_simple_residue_two_below {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (large : (simplePrimesAbove29 n).Nonempty) (res : ∀p∈simplePrimesAbove29 n,p%3=2) :
+    ∃p∈simplePrimesAbove29 n,p<25*n.factorization 3 := by
+  let H := simplePrimesAbove29 n
+  let a := n.factorization 3
+  have count : H.card≤a := large_card_le_three_exponent h res
+  have ap : 0<a := (Finset.card_pos.mpr large).trans_le count
+  have ar : 0<(a:ℚ) := by exact_mod_cast ap
+  by_contra! far
+  have upper : (∑p∈H,1/((p:ℚ)+1)) ≤ 1/25 := calc
+    _ ≤ ∑_p∈H,(1:ℚ)/(25*a) := Finset.sum_le_sum fun p pm => by
+      have rat : (25:ℚ)*a≤p := by exact_mod_cast far p pm
+      exact one_div_le_one_div_of_le (by positivity) (by linarith)
+    _ = (H.card:ℚ)/(25*a) := by simp [div_eq_mul_inv]
+    _ ≤ (a:ℚ)/(25*a) := div_le_div_of_nonneg_right (by exact_mod_cast count) (by positivity)
+    _ = _ := by field_simp
+  exact (not_lt_of_ge upper) (total_mass_of_large_simple_residue_two h large res)
+
+/-- Uniform classification for square classes with variable prime bases. The
+large primes of d are all two modulo three. They may be any three such primes,
+or any finite number whose reciprocal sum with denominators p+1 is at most 1/25.
+The square factor m is unrestricted. -/
+theorem classify_sparse_residue_two_square_classes {n d m : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (form : n=d*m^2) (res : ∀p∈d.primeFactors, 29<p → p%3=2)
+    (sparse : (d.primeFactors.filter (fun p => 29<p)).card≤3 ∨
+      (∑p∈d.primeFactors.filter (fun p => 29<p),1/((p:ℚ)+1))≤1/25) :
+    n∈({6,60,90,87360}:Finset ℕ) := by
+  classical
+  let D := d.primeFactors.filter (fun p => 29<p)
+  let H := simplePrimesAbove29 n
+  have dn : d≠0 := by rintro rfl; simp at form; exact h.2.ne' form
+  have mn : m≠0 := by rintro rfl; simp at form; exact h.2.ne' form
+  have carries {p : ℕ} (pf : p∈n.primeFactors) (odd : Odd (n.factorization p)) : p∈d.primeFactors := by
+    have pp := Nat.prime_of_mem_primeFactors pf
+    apply Nat.mem_primeFactors.mpr ⟨pp,?_,dn⟩
+    by_contra nd
+    rw [form,Nat.factorization_mul dn (pow_ne_zero _ mn),Finsupp.add_apply,
+      Nat.factorization_eq_zero_of_not_dvd nd,zero_add,Nat.factorization_pow,Finsupp.smul_apply,smul_eq_mul] at odd
+    exact (Nat.not_even_iff_odd.mpr odd) ⟨_,two_mul _⟩
+  have sub : H⊆D := by
+    intro p hp
+    obtain ⟨sm,hi⟩ := Finset.mem_filter.mp hp
+    obtain ⟨pf,_,_,e⟩ := simple_prime_data sm
+    exact Finset.mem_filter.mpr ⟨carries pf (by rw [e]; decide),by omega⟩
+  have restricted (p : ℕ) (m : p∈H) : p%3=2 := res p (Finset.mem_filter.mp (sub m)).1 (Finset.mem_filter.mp (sub m)).2
+  by_contra other
+  by_cases nonempty : H.Nonempty
+  · rcases sparse with cnt|sum
+    · have c := four_large_simple_primes_below h nonempty restricted
+      have lower : 4≤H.card := c.trans (Finset.card_filter_le ..)
+      exact (by omega : ¬4≤3) (lower.trans ((Finset.card_le_card sub).trans cnt))
+    · have upper := Finset.sum_le_sum_of_subset_of_nonneg (f:=fun p : ℕ => 1/((p:ℚ)+1)) sub (fun _ _ _ => by positivity)
+      exact (not_lt_of_ge (upper.trans sum)) (total_mass_of_large_simple_residue_two h nonempty restricted)
+  · have small (p : ℕ) (m : p∈simpleOddPrimes n) : p≤29 := by
+      by_contra hi; exact nonempty ⟨p,Finset.mem_filter.mpr ⟨m,hi⟩⟩
+    obtain ⟨_,p,pf,hi,rem,_,od⟩ := odd_prime_beyond_twentynine_of_small_simple_primes h small other
+    have eq := res p (carries pf od) hi
+    omega
+
+/-- An elementary size condition works for arbitrarily many large primes of
+d. If there are k of them, it suffices that every one is at least 25k. -/
+theorem classify_separated_residue_two_square_classes {n d m : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (form : n=d*m^2) (res : ∀p∈d.primeFactors, 29<p → p%3=2)
+    (sizes : ∀p∈d.primeFactors, 29<p → 25*(d.primeFactors.filter (fun q => 29<q)).card≤p) :
+    n∈({6,60,90,87360}:Finset ℕ) := by
+  let D := d.primeFactors.filter (fun p => 29<p)
+  apply classify_sparse_residue_two_square_classes h form res
+  by_cases zero : D.card=0
+  · exact Or.inl (by change D.card≤3; omega)
+  apply Or.inr
+  have pos : 0<(D.card:ℚ) := by exact_mod_cast Nat.pos_of_ne_zero zero
+  change (∑p∈D,1/((p:ℚ)+1))≤1/25
+  calc
+    _ ≤ ∑_p∈D,(1:ℚ)/(25*D.card) := Finset.sum_le_sum fun p pm => by
+      obtain ⟨pf,hi⟩ := Finset.mem_filter.mp pm
+      have rat : (25:ℚ)*D.card≤p := by exact_mod_cast sizes p pf hi
+      exact one_div_le_one_div_of_le (by positivity) (by linarith)
+    _ = (D.card:ℚ)/(25*D.card) := by simp [div_eq_mul_inv]
+    _ = _ := by field_simp
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R4_H1_R2.H2 := by
   rintro ⟨A,simple⟩ ⟨B,repeated⟩
