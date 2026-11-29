@@ -31,7 +31,8 @@ def IsDisphenoid (t : Tetrahedron) : Prop :=
   dist (t.points 0) (t.points 2) = dist (t.points 1) (t.points 3) ∧
   dist (t.points 0) (t.points 3) = dist (t.points 1) (t.points 2)
 
-theorem main (t : Tetrahedron) :
+theorem main :
+  ∀ t : Tetrahedron,
     (∃ c u : Tetrahedron,
       IsContactTetrahedron t c ∧ IsContactTetrahedron c u ∧ SimilarByLabels t u) ↔
     IsDisphenoid t := by
