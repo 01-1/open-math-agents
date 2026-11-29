@@ -25,7 +25,12 @@ Formalization notes:
   so explicitly, but without it the problem degenerates: any `A ⊆ {1, …, 2N}` with `N + 1`
   elements contains an even number `2x`, and `b_1 = ⋯ = b_k = x` would put every pairwise sum in
   `A`, giving `g_k(N) ≤ 1` and contradicting the recorded result `g_3(N) = 2`.
-* The `b_i` range over `ℤ`, as in the source (integers, not necessarily positive).
+* The `b_i` are positive integers. The source says only integers, but that reading makes the
+  recorded `g_3(N) = 2` false: three distinct elements of `A` with even total are the pairwise
+  sums of three distinct integers, and any `A ⊆ {1, …, 2N}` with `|A| ≥ N + 1`, `N ≥ 3`, has such
+  a triple, so `g_3(N) ≤ 1`. A brute force over all `A ⊆ {1, …, 2N}` gives `g_3(N) = 2` for
+  `N ≥ 4` exactly when the `b_i` are distinct and positive (`g_3 = 2, 3, 3, 2, 2, …`), which is
+  also why `g_3(N) = 2` is stated only for large `N`. (Pointed out in review by ThomasRbr.)
 * `g k N` is the least `g : ℕ` for which the implication holds. The set of such `g` is never
   empty: for `g = N + 1` no `A ⊆ {1, …, 2N}` has `N + g` elements, so the implication holds
   vacuously. Hence `sInf` is a genuine minimum, not a junk value.
@@ -41,13 +46,13 @@ namespace OMA.S_erdos_866
 
 open Filter
 
-/-- `A` contains all pairwise sums `b_i + b_j` (`i < j`) of some `k` distinct integers. -/
+/-- `A` contains all pairwise sums `b_i + b_j` (`i < j`) of some `k` distinct positive integers. -/
 def HasPairwiseSums (k : ℕ) (A : Finset ℕ) : Prop :=
-  ∃ b : Fin k → ℤ, Function.Injective b ∧
-    ∀ i j : Fin k, i < j → ∃ n ∈ A, (n : ℤ) = b i + b j
+  ∃ b : Fin k → ℕ, Function.Injective b ∧ (∀ i, 0 < b i) ∧
+    ∀ i j : Fin k, i < j → b i + b j ∈ A
 
 /-- Every `A ⊆ {1, …, 2N}` with `|A| ≥ N + g` contains the pairwise sums of `k` distinct
-integers. -/
+positive integers. -/
 def IsThreshold (k N g : ℕ) : Prop :=
   ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 (2 * N) → N + g ≤ A.card → HasPairwiseSums k A
 
