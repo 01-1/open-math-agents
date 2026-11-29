@@ -8,6 +8,42 @@ open Finset
 open OMA.R_Erdos1052_erdos_1052_R1 (prod_eq_two_mul)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (one_add_pow_dvd_of_odd_mul)
 
+private theorem powMod_eq (v : ℕ) : ∀ (f b e : ℕ), e < 16 ^ f → (@Nat.rec (fun _ => ℕ → ℕ) (fun _ => 1 % v) (fun _ ih₂ e₂ => ih₂ (e₂ / 16) ^ 16 * b ^ (e₂ % 16) % v) f e) = b ^ e % v
+  | 0, b, e, h => by
+    have he : e = 0 := by
+      rw [pow_zero] at h
+      omega
+    rw [he, pow_zero]
+    rfl
+  | f + 1, b, e, h => by
+    have hlt : e / 16 < 16 ^ f := by
+      rw [pow_succ] at h
+      omega
+    show (@Nat.rec (fun _ => ℕ → ℕ) (fun _ => 1 % v) (fun _ ih₂ e₂ => ih₂ (e₂ / 16) ^ 16 * b ^ (e₂ % 16) % v) f (e / 16)) ^ 16 * b ^ (e % 16) % v = b ^ e % v
+    rw [powMod_eq v f b (e / 16) hlt]
+    conv_rhs => rw [← Nat.div_add_mod e 16, pow_add, pow_mul']
+    rw [Nat.mul_mod, ← Nat.pow_mod, ← Nat.mul_mod]
+
+private theorem residue_cast (v f b e w : ℕ) (lt : e < 16^f)
+    (cert : (@Nat.rec (fun _ => ℕ → ℕ) (fun _ => 1 % v) (fun _ ih₂ e₂ => ih₂ (e₂ / 16) ^ 16 * b ^ (e₂ % 16) % v) f e)=w) : (b : ZMod v)^e = (w : ZMod v) := by
+  have h := (powMod_eq v f b e lt).symm.trans cert
+  simpa only [ZMod.natCast_mod, Nat.cast_pow] using congrArg (fun n : ℕ => (n : ZMod v)) h
+
+private theorem residue_div (v f b e : ℕ) (hv : 1<v) (lt : e < 16^f)
+    (cert : (@Nat.rec (fun _ => ℕ → ℕ) (fun _ => 1 % v) (fun _ ih₂ e₂ => ih₂ (e₂ / 16) ^ 16 * b ^ (e₂ % 16) % v) f e)=v-1) : v ∣ 1+b^e := by
+  have h := (powMod_eq v f b e lt).symm.trans cert
+  apply Nat.dvd_of_mod_eq_zero
+  rw [Nat.add_mod,h,Nat.mod_eq_of_lt hv,show 1+(v-1)=v by omega,Nat.mod_self]
+
+private theorem next_divisor {d e : ℕ} (pos : 0<d) (hd : d∣e) (h : e%(2*d)≠d) : 2*d∣e := by
+  obtain ⟨u,hu⟩ := hd
+  rcases Nat.even_or_odd u with ⟨k,hk⟩ | ⟨k,hk⟩
+  · exact ⟨k,by rw [hu,hk]; ring⟩
+  · exfalso
+    apply h
+    rw [show e=d+(2*d)*k by rw [hu,hk]; ring,Nat.add_mul_mod_self_left,
+      Nat.mod_eq_of_lt (by omega)]
+
 private lemma prime_divisor_in_list {p : ℕ} (hp : p.Prime) (fs : List (ℕ × ℕ))
     (hd : p ∣ (fs.map fun f => f.1 ^ f.2).prod) : ∃ f ∈ fs, p ∣ f.1 := by
   induction fs with
@@ -39,19 +75,19 @@ private theorem prime_19087009 : Nat.Prime 19087009 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (11 : ZMod 19087009) ^ 9543504 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((11:ℕ) : ZMod 19087009) ^ 9543504 ≠ 1
+        have h := residue_cast 19087009 6 11 9543504 19087008 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((19087008:ℕ) : ZMod 19087009) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (11 : ZMod 19087009) ^ 6362336 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((11:ℕ) : ZMod 19087009) ^ 6362336 ≠ 1
+        have h := residue_cast 19087009 6 11 6362336 13461153 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((13461153:ℕ) : ZMod 19087009) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (11 : ZMod 19087009) ^ 96 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (11 : ZMod 19087009) ^ 19087008 = 1
-    reduce_mod_char
+        change ((11:ℕ) : ZMod 19087009) ^ 96 ≠ 1
+        have h := residue_cast 19087009 2 11 96 4715596 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((4715596:ℕ) : ZMod 19087009) ≠ 1) (h.symm.trans eq)⟩
+  · change ((11:ℕ) : ZMod 19087009) ^ 19087008 = 1
+    simpa only [Nat.cast_one] using residue_cast 19087009 7 11 19087008 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -61,23 +97,23 @@ private theorem prime_12150839 : Nat.Prime 12150839 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (7 : ZMod 12150839) ^ 6075419 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((7:ℕ) : ZMod 12150839) ^ 6075419 ≠ 1
+        have h := residue_cast 12150839 6 7 6075419 12150838 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((12150838:ℕ) : ZMod 12150839) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (7 : ZMod 12150839) ^ 1735834 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((7:ℕ) : ZMod 12150839) ^ 1735834 ≠ 1
+        have h := residue_cast 12150839 6 7 1735834 10910126 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((10910126:ℕ) : ZMod 12150839) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (7 : ZMod 12150839) ^ 27062 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((7:ℕ) : ZMod 12150839) ^ 27062 ≠ 1
+        have h := residue_cast 12150839 4 7 27062 3564021 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((3564021:ℕ) : ZMod 12150839) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (7 : ZMod 12150839) ^ 6286 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (7 : ZMod 12150839) ^ 12150838 = 1
-    reduce_mod_char
+        change ((7:ℕ) : ZMod 12150839) ^ 6286 ≠ 1
+        have h := residue_cast 12150839 4 7 6286 12081739 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((12081739:ℕ) : ZMod 12150839) ≠ 1) (h.symm.trans eq)⟩
+  · change ((7:ℕ) : ZMod 12150839) ^ 12150838 = 1
+    simpa only [Nat.cast_one] using residue_cast 12150839 6 7 12150838 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -87,23 +123,23 @@ private theorem prime_588143137 : Nat.Prime 588143137 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (5 : ZMod 588143137) ^ 294071568 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((5:ℕ) : ZMod 588143137) ^ 294071568 ≠ 1
+        have h := residue_cast 588143137 8 5 294071568 588143136 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((588143136:ℕ) : ZMod 588143137) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (5 : ZMod 588143137) ^ 196047712 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((5:ℕ) : ZMod 588143137) ^ 196047712 ≠ 1
+        have h := residue_cast 588143137 7 5 196047712 280082904 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((280082904:ℕ) : ZMod 588143137) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (5 : ZMod 588143137) ^ 84020448 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((5:ℕ) : ZMod 588143137) ^ 84020448 ≠ 1
+        have h := residue_cast 588143137 7 5 84020448 229241521 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((229241521:ℕ) : ZMod 588143137) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (5 : ZMod 588143137) ^ 672 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (5 : ZMod 588143137) ^ 588143136 = 1
-    reduce_mod_char
+        change ((5:ℕ) : ZMod 588143137) ^ 672 ≠ 1
+        have h := residue_cast 588143137 3 5 672 25846082 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((25846082:ℕ) : ZMod 588143137) ≠ 1) (h.symm.trans eq)⟩
+  · change ((5:ℕ) : ZMod 588143137) ^ 588143136 = 1
+    simpa only [Nat.cast_one] using residue_cast 588143137 8 5 588143136 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -113,19 +149,19 @@ private theorem prime_4978043511569 : Nat.Prime 4978043511569 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (3 : ZMod 4978043511569) ^ 2489021755784 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((3:ℕ) : ZMod 4978043511569) ^ 2489021755784 ≠ 1
+        have h := residue_cast 4978043511569 11 3 2489021755784 4978043511568 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((4978043511568:ℕ) : ZMod 4978043511569) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (3 : ZMod 4978043511569) ^ 216436674416 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((3:ℕ) : ZMod 4978043511569) ^ 216436674416 ≠ 1
+        have h := residue_cast 4978043511569 10 3 216436674416 3822989232861 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((3822989232861:ℕ) : ZMod 4978043511569) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨prime_588143137, by
-        change (3 : ZMod 4978043511569) ^ 8464 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (3 : ZMod 4978043511569) ^ 4978043511568 = 1
-    reduce_mod_char
+        change ((3:ℕ) : ZMod 4978043511569) ^ 8464 ≠ 1
+        have h := residue_cast 4978043511569 4 3 8464 4502878648736 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((4502878648736:ℕ) : ZMod 4978043511569) ≠ 1) (h.symm.trans eq)⟩
+  · change ((3:ℕ) : ZMod 4978043511569) ^ 4978043511568 = 1
+    simpa only [Nat.cast_one] using residue_cast 4978043511569 11 3 4978043511568 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -135,23 +171,23 @@ private theorem prime_56719827770817187 : Nat.Prime 56719827770817187 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 56719827770817187) ^ 28359913885408593 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 56719827770817187) ^ 28359913885408593 ≠ 1
+        have h := residue_cast 56719827770817187 14 2 28359913885408593 56719827770817186 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((56719827770817186:ℕ) : ZMod 56719827770817187) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 56719827770817187) ^ 18906609256939062 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 56719827770817187) ^ 18906609256939062 ≠ 1
+        have h := residue_cast 56719827770817187 14 2 18906609256939062 25955653510015941 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((25955653510015941:ℕ) : ZMod 56719827770817187) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 56719827770817187) ^ 268814349624726 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 56719827770817187) ^ 268814349624726 ≠ 1
+        have h := residue_cast 56719827770817187 12 2 268814349624726 2129760560837941 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((2129760560837941:ℕ) : ZMod 56719827770817187) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨prime_4978043511569, by
-        change (2 : ZMod 56719827770817187) ^ 11394 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (2 : ZMod 56719827770817187) ^ 56719827770817186 = 1
-    reduce_mod_char
+        change ((2:ℕ) : ZMod 56719827770817187) ^ 11394 ≠ 1
+        have h := residue_cast 56719827770817187 4 2 11394 11653276150335229 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((11653276150335229:ℕ) : ZMod 56719827770817187) ≠ 1) (h.symm.trans eq)⟩
+  · change ((2:ℕ) : ZMod 56719827770817187) ^ 56719827770817186 = 1
+    simpa only [Nat.cast_one] using residue_cast 56719827770817187 14 2 56719827770817186 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -161,31 +197,31 @@ private theorem prime_2340145486368152234801518963213 : Nat.Prime 23401454863681
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2340145486368152234801518963213) ^ 1170072743184076117400759481606 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2340145486368152234801518963213) ^ 1170072743184076117400759481606 ≠ 1
+        have h := residue_cast 2340145486368152234801518963213 25 2 1170072743184076117400759481606 2340145486368152234801518963212 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((2340145486368152234801518963212:ℕ) : ZMod 2340145486368152234801518963213) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2340145486368152234801518963213) ^ 780048495456050744933839654404 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2340145486368152234801518963213) ^ 780048495456050744933839654404 ≠ 1
+        have h := residue_cast 2340145486368152234801518963213 25 2 780048495456050744933839654404 669487075955983584599683276527 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((669487075955983584599683276527:ℕ) : ZMod 2340145486368152234801518963213) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2340145486368152234801518963213) ^ 9105624460576467839694626316 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2340145486368152234801518963213) ^ 9105624460576467839694626316 ≠ 1
+        have h := residue_cast 2340145486368152234801518963213 24 2 9105624460576467839694626316 1747183128740765605055730920901 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((1747183128740765605055730920901:ℕ) : ZMod 2340145486368152234801518963213) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2340145486368152234801518963213) ^ 6376418218986790830521850036 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2340145486368152234801518963213) ^ 6376418218986790830521850036 ≠ 1
+        have h := residue_cast 2340145486368152234801518963213 24 2 6376418218986790830521850036 1010083499685595023284453794137 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((1010083499685595023284453794137:ℕ) : ZMod 2340145486368152234801518963213) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨prime_12150839, by
-        change (2 : ZMod 2340145486368152234801518963213) ^ 192591267678565425383508 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2340145486368152234801518963213) ^ 192591267678565425383508 ≠ 1
+        have h := residue_cast 2340145486368152234801518963213 20 2 192591267678565425383508 1928851268801754246079494296969 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((1928851268801754246079494296969:ℕ) : ZMod 2340145486368152234801518963213) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨prime_56719827770817187, by
-        change (2 : ZMod 2340145486368152234801518963213) ^ 41257979411076 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (2 : ZMod 2340145486368152234801518963213) ^ 2340145486368152234801518963212 = 1
-    reduce_mod_char
+        change ((2:ℕ) : ZMod 2340145486368152234801518963213) ^ 41257979411076 ≠ 1
+        have h := residue_cast 2340145486368152234801518963213 12 2 41257979411076 1435601549192510429629524698333 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((1435601549192510429629524698333:ℕ) : ZMod 2340145486368152234801518963213) ≠ 1) (h.symm.trans eq)⟩
+  · change ((2:ℕ) : ZMod 2340145486368152234801518963213) ^ 2340145486368152234801518963212 = 1
+    simpa only [Nat.cast_one] using residue_cast 2340145486368152234801518963213 26 2 2340145486368152234801518963212 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -195,35 +231,35 @@ private theorem prime_10325199365302686583452476800176680108279237050028369 : Na
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (3 : ZMod 10325199365302686583452476800176680108279237050028369) ^ 5162599682651343291726238400088340054139618525014184 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((3:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ^ 5162599682651343291726238400088340054139618525014184 ≠ 1
+        have h := residue_cast 10325199365302686583452476800176680108279237050028369 43 3 5162599682651343291726238400088340054139618525014184 10325199365302686583452476800176680108279237050028368 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((10325199365302686583452476800176680108279237050028368:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (3 : ZMod 10325199365302686583452476800176680108279237050028369) ^ 130698726143071982069018693673122533016192874050992 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((3:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ^ 130698726143071982069018693673122533016192874050992 ≠ 1
+        have h := residue_cast 10325199365302686583452476800176680108279237050028369 42 3 130698726143071982069018693673122533016192874050992 1015260954060067957245915353971197117018808805937620 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((1015260954060067957245915353971197117018808805937620:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (3 : ZMod 10325199365302686583452476800176680108279237050028369) ^ 68378803743726401214917064901832318597875742053168 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((3:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ^ 68378803743726401214917064901832318597875742053168 ≠ 1
+        have h := residue_cast 10325199365302686583452476800176680108279237050028369 42 3 68378803743726401214917064901832318597875742053168 1948265073746733836071192763441281558109521394932409 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((1948265073746733836071192763441281558109521394932409:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (3 : ZMod 10325199365302686583452476800176680108279237050028369) ^ 512594914625561563990094663167188606874806982576 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((3:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ^ 512594914625561563990094663167188606874806982576 ≠ 1
+        have h := residue_cast 10325199365302686583452476800176680108279237050028369 40 3 512594914625561563990094663167188606874806982576 9557836582469730491892734355295919004532353331681192 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((9557836582469730491892734355295919004532353331681192:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (3 : ZMod 10325199365302686583452476800176680108279237050028369) ^ 171723175367184236423777617379491411649994795184 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((3:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ^ 171723175367184236423777617379491411649994795184 ≠ 1
+        have h := residue_cast 10325199365302686583452476800176680108279237050028369 40 3 171723175367184236423777617379491411649994795184 4326217548093046972968770919507604334914308118259293 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((4326217548093046972968770919507604334914308118259293:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨prime_19087009, by
-        change (3 : ZMod 10325199365302686583452476800176680108279237050028369) ^ 540954288086870320198019333473184829968867152 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((3:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ^ 540954288086870320198019333473184829968867152 ≠ 1
+        have h := residue_cast 10325199365302686583452476800176680108279237050028369 38 3 540954288086870320198019333473184829968867152 3971890677830392497254602089491410847089468556222778 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((3971890677830392497254602089491410847089468556222778:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨prime_2340145486368152234801518963213, by
-        change (3 : ZMod 10325199365302686583452476800176680108279237050028369) ^ 4412204038359657697936 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (3 : ZMod 10325199365302686583452476800176680108279237050028369) ^ 10325199365302686583452476800176680108279237050028368 = 1
-    reduce_mod_char
+        change ((3:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ^ 4412204038359657697936 ≠ 1
+        have h := residue_cast 10325199365302686583452476800176680108279237050028369 18 3 4412204038359657697936 3437893861027325287134854646572125547279220227302247 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((3437893861027325287134854646572125547279220227302247:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ≠ 1) (h.symm.trans eq)⟩
+  · change ((3:ℕ) : ZMod 10325199365302686583452476800176680108279237050028369) ^ 10325199365302686583452476800176680108279237050028368 = 1
+    simpa only [Nat.cast_one] using residue_cast 10325199365302686583452476800176680108279237050028369 44 3 10325199365302686583452476800176680108279237050028368 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -233,23 +269,23 @@ private theorem prime_2230243 : Nat.Prime 2230243 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2230243) ^ 1115121 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2230243) ^ 1115121 ≠ 1
+        have h := residue_cast 2230243 6 2 1115121 2230242 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((2230242:ℕ) : ZMod 2230243) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2230243) ^ 743414 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2230243) ^ 743414 ≠ 1
+        have h := residue_cast 2230243 5 2 743414 1325914 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((1325914:ℕ) : ZMod 2230243) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2230243) ^ 318606 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2230243) ^ 318606 ≠ 1
+        have h := residue_cast 2230243 5 2 318606 634637 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((634637:ℕ) : ZMod 2230243) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2230243) ^ 42 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (2 : ZMod 2230243) ^ 2230242 = 1
-    reduce_mod_char
+        change ((2:ℕ) : ZMod 2230243) ^ 42 ≠ 1
+        have h := residue_cast 2230243 2 2 42 624375 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((624375:ℕ) : ZMod 2230243) ≠ 1) (h.symm.trans eq)⟩
+  · change ((2:ℕ) : ZMod 2230243) ^ 2230242 = 1
+    simpa only [Nat.cast_one] using residue_cast 2230243 6 2 2230242 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -259,15 +295,15 @@ private theorem prime_35683889 : Nat.Prime 35683889 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl
     · exact ⟨(by norm_num), by
-        change (3 : ZMod 35683889) ^ 17841944 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((3:ℕ) : ZMod 35683889) ^ 17841944 ≠ 1
+        have h := residue_cast 35683889 7 3 17841944 35683888 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((35683888:ℕ) : ZMod 35683889) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨prime_2230243, by
-        change (3 : ZMod 35683889) ^ 16 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (3 : ZMod 35683889) ^ 35683888 = 1
-    reduce_mod_char
+        change ((3:ℕ) : ZMod 35683889) ^ 16 ≠ 1
+        have h := residue_cast 35683889 2 3 16 7362832 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((7362832:ℕ) : ZMod 35683889) ≠ 1) (h.symm.trans eq)⟩
+  · change ((3:ℕ) : ZMod 35683889) ^ 35683888 = 1
+    simpa only [Nat.cast_one] using residue_cast 35683889 7 3 35683888 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -277,23 +313,23 @@ private theorem prime_22434744889 : Nat.Prime 22434744889 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (11 : ZMod 22434744889) ^ 11217372444 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((11:ℕ) : ZMod 22434744889) ^ 11217372444 ≠ 1
+        have h := residue_cast 22434744889 9 11 11217372444 22434744888 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((22434744888:ℕ) : ZMod 22434744889) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (11 : ZMod 22434744889) ^ 7478248296 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((11:ℕ) : ZMod 22434744889) ^ 7478248296 ≠ 1
+        have h := residue_cast 22434744889 9 11 7478248296 22413221528 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((22413221528:ℕ) : ZMod 22434744889) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (11 : ZMod 22434744889) ^ 723701448 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((11:ℕ) : ZMod 22434744889) ^ 723701448 ≠ 1
+        have h := residue_cast 22434744889 8 11 723701448 59049 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((59049:ℕ) : ZMod 22434744889) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (11 : ZMod 22434744889) ^ 69192 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (11 : ZMod 22434744889) ^ 22434744888 = 1
-    reduce_mod_char
+        change ((11:ℕ) : ZMod 22434744889) ^ 69192 ≠ 1
+        have h := residue_cast 22434744889 5 11 69192 5253724172 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((5253724172:ℕ) : ZMod 22434744889) ≠ 1) (h.symm.trans eq)⟩
+  · change ((11:ℕ) : ZMod 22434744889) ^ 22434744888 = 1
+    simpa only [Nat.cast_one] using residue_cast 22434744889 9 11 22434744888 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -303,23 +339,23 @@ private theorem prime_2157187 : Nat.Prime 2157187 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2157187) ^ 1078593 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2157187) ^ 1078593 ≠ 1
+        have h := residue_cast 2157187 6 2 1078593 2157186 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((2157186:ℕ) : ZMod 2157187) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2157187) ^ 719062 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2157187) ^ 719062 ≠ 1
+        have h := residue_cast 2157187 5 2 719062 2048173 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((2048173:ℕ) : ZMod 2157187) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2157187) ^ 14286 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((2:ℕ) : ZMod 2157187) ^ 14286 ≠ 1
+        have h := residue_cast 2157187 4 2 14286 1354030 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((1354030:ℕ) : ZMod 2157187) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (2 : ZMod 2157187) ^ 906 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (2 : ZMod 2157187) ^ 2157186 = 1
-    reduce_mod_char
+        change ((2:ℕ) : ZMod 2157187) ^ 906 ≠ 1
+        have h := residue_cast 2157187 3 2 906 1518761 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((1518761:ℕ) : ZMod 2157187) ≠ 1) (h.symm.trans eq)⟩
+  · change ((2:ℕ) : ZMod 2157187) ^ 2157186 = 1
+    simpa only [Nat.cast_one] using residue_cast 2157187 6 2 2157186 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -329,23 +365,23 @@ private theorem prime_280434311 : Nat.Prime 280434311 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl
     · exact ⟨(by norm_num), by
-        change (19 : ZMod 280434311) ^ 140217155 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((19:ℕ) : ZMod 280434311) ^ 140217155 ≠ 1
+        have h := residue_cast 280434311 7 19 140217155 280434310 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((280434310:ℕ) : ZMod 280434311) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (19 : ZMod 280434311) ^ 56086862 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((19:ℕ) : ZMod 280434311) ^ 56086862 ≠ 1
+        have h := residue_cast 280434311 7 19 56086862 129053715 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((129053715:ℕ) : ZMod 280434311) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨(by norm_num), by
-        change (19 : ZMod 280434311) ^ 21571870 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((19:ℕ) : ZMod 280434311) ^ 21571870 ≠ 1
+        have h := residue_cast 280434311 7 19 21571870 107354680 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((107354680:ℕ) : ZMod 280434311) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨prime_2157187, by
-        change (19 : ZMod 280434311) ^ 130 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (19 : ZMod 280434311) ^ 280434310 = 1
-    reduce_mod_char
+        change ((19:ℕ) : ZMod 280434311) ^ 130 ≠ 1
+        have h := residue_cast 280434311 2 19 130 181020773 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((181020773:ℕ) : ZMod 280434311) ≠ 1) (h.symm.trans eq)⟩
+  · change ((19:ℕ) : ZMod 280434311) ^ 280434310 = 1
+    simpa only [Nat.cast_one] using residue_cast 280434311 8 19 280434310 1 (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -355,15 +391,15 @@ private theorem prime_2243474489 : Nat.Prime 2243474489 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl
     · exact ⟨(by norm_num), by
-        change (3 : ZMod 2243474489) ^ 1121737244 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
+        change ((3:ℕ) : ZMod 2243474489) ^ 1121737244 ≠ 1
+        have h := residue_cast 2243474489 8 3 1121737244 2243474488 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((2243474488:ℕ) : ZMod 2243474489) ≠ 1) (h.symm.trans eq)⟩
     · exact ⟨prime_280434311, by
-        change (3 : ZMod 2243474489) ^ 8 ≠ 1
-        reduce_mod_char
-        decide +kernel⟩
-  · change (3 : ZMod 2243474489) ^ 2243474488 = 1
-    reduce_mod_char
+        change ((3:ℕ) : ZMod 2243474489) ^ 8 ≠ 1
+        have h := residue_cast 2243474489 1 3 8 6561 (by decide +kernel) (by decide +kernel)
+        exact fun eq => (by decide +kernel : ((6561:ℕ) : ZMod 2243474489) ≠ 1) (h.symm.trans eq)⟩
+  · change ((3:ℕ) : ZMod 2243474489) ^ 2243474488 = 1
+    simpa only [Nat.cast_one] using residue_cast 2243474489 8 3 2243474488 1 (by decide +kernel) (by decide +kernel)
 
 private lemma forced_shift {n b p q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (sparse : ∀ t, t.Prime → 5 ≤ t → t ≤ 374857981681 → ¬ t ^ 2 ∣ n)
@@ -469,17 +505,13 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   intro k hk h
   simp only [mem_insert, mem_singleton] at hk
   rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · have seed0 : 22434744889 ∣ 1 + 926510094425921 ^ (2 ^ 0 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+  · have seed0 : 22434744889 ∣ 1 + 926510094425921 ^ (2 ^ 0 : ℕ) :=
+      residue_div 22434744889 1 926510094425921 1 (by decide) (by decide +kernel) (by decide +kernel)
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 prime_22434744889
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 22434744889)
-    have seed1 : 22434744889 ∣ 1 + 926510094425921 ^ (2 ^ 0 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+    have seed1 : 22434744889 ∣ 1 + 926510094425921 ^ (2 ^ 0 : ℕ) :=
+      residue_div 22434744889 1 926510094425921 1 (by decide) (by decide +kernel) (by decide +kernel)
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 prime_22434744889
       (by decide) (by decide) (by decide : (2243474489 : ℕ) ∣ 1 + 22434744889)
@@ -487,41 +519,31 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 2243474489)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_1 m1_2 d0_1 d1_2
-  · have seed0 : 29 ∣ 1 + 926510094425921 ^ (2 ^ 1 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+  · have seed0 : 29 ∣ 1 + 926510094425921 ^ (2 ^ 1 : ℕ) :=
+      residue_div 29 1 926510094425921 2 (by decide) (by decide +kernel) (by decide +kernel)
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 29)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 29)
-    have seed1 : 11969 ∣ 1 + 926510094425921 ^ (2 ^ 1 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+    have seed1 : 11969 ∣ 1 + 926510094425921 ^ (2 ^ 1 : ℕ) :=
+      residue_div 11969 1 926510094425921 2 (by decide) (by decide +kernel) (by decide +kernel)
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 11969)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 11969)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_1 m1_1 d0_1 d1_1
-  · have seed0 : 97 ∣ 1 + 926510094425921 ^ (2 ^ 3 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+  · have seed0 : 97 ∣ 1 + 926510094425921 ^ (2 ^ 3 : ℕ) :=
+      residue_div 97 1 926510094425921 8 (by decide) (by decide +kernel) (by decide +kernel)
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 97)
       (by decide) (by decide) (by decide : (7 ^ 2 : ℕ) ∣ 1 + 97)
     exact single_shift_square hn sparse (by decide : Nat.Prime 7) (by decide) (by decide) m0_1 d0_1
-  · have seed0 : 29569 ∣ 1 + 926510094425921 ^ (2 ^ 4 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+  · have seed0 : 29569 ∣ 1 + 926510094425921 ^ (2 ^ 4 : ℕ) :=
+      residue_div 29569 2 926510094425921 16 (by decide) (by decide +kernel) (by decide +kernel)
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 29569)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 29569)
-    have seed1 : 353 ∣ 1 + 926510094425921 ^ (2 ^ 4 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+    have seed1 : 353 ∣ 1 + 926510094425921 ^ (2 ^ 4 : ℕ) :=
+      residue_div 353 2 926510094425921 16 (by decide) (by decide +kernel) (by decide +kernel)
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 353)
       (by decide) (by decide) (by decide : (59 : ℕ) ∣ 1 + 353)
@@ -529,41 +551,31 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 59)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_1 m1_2 d0_1 d1_2
-  · have seed0 : 769 ∣ 1 + 926510094425921 ^ (2 ^ 6 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+  · have seed0 : 769 ∣ 1 + 926510094425921 ^ (2 ^ 6 : ℕ) :=
+      residue_div 769 2 926510094425921 64 (by decide) (by decide +kernel) (by decide +kernel)
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 769)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 769)
-    have seed1 : 118529 ∣ 1 + 926510094425921 ^ (2 ^ 6 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+    have seed1 : 118529 ∣ 1 + 926510094425921 ^ (2 ^ 6 : ℕ) :=
+      residue_div 118529 2 926510094425921 64 (by decide) (by decide +kernel) (by decide +kernel)
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 118529)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 118529)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_1 m1_1 d0_1 d1_1
-  · have seed0 : 7937 ∣ 1 + 926510094425921 ^ (2 ^ 7 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+  · have seed0 : 7937 ∣ 1 + 926510094425921 ^ (2 ^ 7 : ℕ) :=
+      residue_div 7937 2 926510094425921 128 (by decide) (by decide +kernel) (by decide +kernel)
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 7937)
       (by decide) (by decide) (by decide : (7 ^ 2 : ℕ) ∣ 1 + 7937)
     exact single_shift_square hn sparse (by decide : Nat.Prime 7) (by decide) (by decide) m0_1 d0_1
-  · have seed0 : 13313 ∣ 1 + 926510094425921 ^ (2 ^ 8 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+  · have seed0 : 13313 ∣ 1 + 926510094425921 ^ (2 ^ 8 : ℕ) :=
+      residue_div 13313 3 926510094425921 256 (by decide) (by decide +kernel) (by decide +kernel)
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 13313)
       (by decide) (by decide) (by decide : (7 : ℕ) ∣ 1 + 13313)
-    have seed1 : 7681 ∣ 1 + 926510094425921 ^ (2 ^ 8 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+    have seed1 : 7681 ∣ 1 + 926510094425921 ^ (2 ^ 8 : ℕ) :=
+      residue_div 7681 3 926510094425921 256 (by decide) (by decide +kernel) (by decide +kernel)
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 7681)
       (by decide) (by decide) (by decide : (167 : ℕ) ∣ 1 + 7681)
@@ -571,17 +583,13 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       (by decide) (by decide) (by decide : (7 : ℕ) ∣ 1 + 167)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 7) (by decide) (by decide)
       (by decide) m0_1 m1_2 d0_1 d1_2
-  · have seed0 : 12289 ∣ 1 + 926510094425921 ^ (2 ^ 10 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+  · have seed0 : 12289 ∣ 1 + 926510094425921 ^ (2 ^ 10 : ℕ) :=
+      residue_div 12289 3 926510094425921 1024 (by decide) (by decide +kernel) (by decide +kernel)
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 12289)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 12289)
-    have seed1 : 12289 ∣ 1 + 926510094425921 ^ (2 ^ 10 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+    have seed1 : 12289 ∣ 1 + 926510094425921 ^ (2 ^ 10 : ℕ) :=
+      residue_div 12289 3 926510094425921 1024 (by decide) (by decide +kernel) (by decide +kernel)
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 12289)
       (by decide) (by decide) (by decide : (1229 : ℕ) ∣ 1 + 12289)
@@ -589,10 +597,8 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 1229)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_1 m1_2 d0_1 d1_2
-  · have seed0 : 40961 ∣ 1 + 926510094425921 ^ (2 ^ 11 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+  · have seed0 : 40961 ∣ 1 + 926510094425921 ^ (2 ^ 11 : ℕ) :=
+      residue_div 40961 3 926510094425921 2048 (by decide) (by decide +kernel) (by decide +kernel)
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 40961)
       (by decide) (by decide) (by decide : (6827 : ℕ) ∣ 1 + 40961)
@@ -600,10 +606,8 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       (by decide) (by decide) (by decide : (569 : ℕ) ∣ 1 + 6827)
     obtain ⟨m0_3, d0_3⟩ := forced_shift hn sparse m0_2 d0_2 (by norm_num : Nat.Prime 569)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 569)
-    have seed1 : 40961 ∣ 1 + 926510094425921 ^ (2 ^ 11 : ℕ) := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      push_cast
-      reduce_mod_char
+    have seed1 : 40961 ∣ 1 + 926510094425921 ^ (2 ^ 11 : ℕ) :=
+      residue_div 40961 3 926510094425921 2048 (by decide) (by decide +kernel) (by decide +kernel)
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 40961)
       (by decide) (by decide) (by decide : (6827 : ℕ) ∣ 1 + 40961)
@@ -666,18 +670,18 @@ private theorem level_cases (e : ℕ)
   · exact Or.inr (Or.inl h5)
   apply Or.inr; apply Or.inr
   have dv0 : 1 ∣ e := one_dvd _
-  have dv1 : 2 ∣ e := (by omega : 1 ∣ e → e % 2 ≠ 1 → 2 ∣ e) dv0 h0
-  have dv2 : 4 ∣ e := (by omega : 2 ∣ e → e % 4 ≠ 2 → 4 ∣ e) dv1 h1
-  have dv3 : 8 ∣ e := (by omega : 4 ∣ e → e % 8 ≠ 4 → 8 ∣ e) dv2 h2
-  have dv4 : 16 ∣ e := (by omega : 8 ∣ e → e % 16 ≠ 8 → 16 ∣ e) dv3 h3
-  have dv5 : 32 ∣ e := (by omega : 16 ∣ e → e % 32 ≠ 16 → 32 ∣ e) dv4 h4
-  have dv6 : 64 ∣ e := (by omega : 32 ∣ e → e % 64 ≠ 32 → 64 ∣ e) dv5 h5
-  have dv7 : 128 ∣ e := (by omega : 64 ∣ e → e % 128 ≠ 64 → 128 ∣ e) dv6 h6
-  have dv8 : 256 ∣ e := (by omega : 128 ∣ e → e % 256 ≠ 128 → 256 ∣ e) dv7 h7
-  have dv9 : 512 ∣ e := (by omega : 256 ∣ e → e % 512 ≠ 256 → 512 ∣ e) dv8 h8
-  have dv10 : 1024 ∣ e := (by omega : 512 ∣ e → e % 1024 ≠ 512 → 1024 ∣ e) dv9 h9
-  have dv11 : 2048 ∣ e := (by omega : 1024 ∣ e → e % 2048 ≠ 1024 → 2048 ∣ e) dv10 h10
-  have dv12 : 4096 ∣ e := (by omega : 2048 ∣ e → e % 4096 ≠ 2048 → 4096 ∣ e) dv11 h11
+  have dv1 : 2 ∣ e := next_divisor (by decide) dv0 h0
+  have dv2 : 4 ∣ e := next_divisor (by decide) dv1 h1
+  have dv3 : 8 ∣ e := next_divisor (by decide) dv2 h2
+  have dv4 : 16 ∣ e := next_divisor (by decide) dv3 h3
+  have dv5 : 32 ∣ e := next_divisor (by decide) dv4 h4
+  have dv6 : 64 ∣ e := next_divisor (by decide) dv5 h5
+  have dv7 : 128 ∣ e := next_divisor (by decide) dv6 h6
+  have dv8 : 256 ∣ e := next_divisor (by decide) dv7 h7
+  have dv9 : 512 ∣ e := next_divisor (by decide) dv8 h8
+  have dv10 : 1024 ∣ e := next_divisor (by decide) dv9 h9
+  have dv11 : 2048 ∣ e := next_divisor (by decide) dv10 h10
+  have dv12 : 4096 ∣ e := next_divisor (by decide) dv11 h11
   exact dv12
 
 def H1 : Prop :=
