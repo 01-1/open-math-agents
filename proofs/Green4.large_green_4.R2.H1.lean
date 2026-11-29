@@ -12,3 +12,4 @@ theorem OMA.solution : OMA.R_Green4_large_green_4_R2.H1 := by
   have h1 : a.val (b.val x) ∈ I.image a := Set.mem_image_of_mem _ hb'.1
   have h2 : a.val (b.val x) ∈ I := hab'.1
   exact Set.disjoint_left.mp ha'.2 h1 h2
+-- (check re-run after the reduction merged)
