@@ -21,10 +21,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a174655.main := by
   · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
     push_cast
     linear_combination ac m
-  rw [show ((X - 1) ^ 4 * (X + 1) * mk a : ℤ⟦X⟧) = X ^ 5 * mk a - C 3 * (X ^ 4 * mk a) + C 2 * (X ^ 3 * mk a) + C 2 * (X ^ 2 * mk a) - C 3 * (X ^ 1 * mk a) + mk a by simp only [map_ofNat]; ring,
-    show (X * (X ^ 5 - X ^ 4 + 3 * X ^ 3 + 2 * X ^ 2 + 2 * X + 1) : ℤ⟦X⟧) = X ^ 6 - X ^ 5 + C 3 * X ^ 4 + C 2 * X ^ 3 + C 2 * X ^ 2 + X ^ 1 by simp only [map_ofNat]; ring]
+  ring_nf
   ext k
-  simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', coeff_mk, coeff_X_pow]
+  rw [show (X * mk a : ℤ⟦X⟧) = X ^ 1 * mk a by simp]
+  have h3 : (3 : ℤ⟦X⟧) = C 3 := by simp
+  have h2 : (2 : ℤ⟦X⟧) = C 2 := by simp
+  simp only [map_add, map_sub, map_neg, h3, h2, coeff_mul_C,
+    coeff_X_pow_mul', coeff_mk, coeff_X_pow, coeff_X]
   rcases lt_or_ge k 7 with h | h
   · interval_cases k <;> decide
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' h

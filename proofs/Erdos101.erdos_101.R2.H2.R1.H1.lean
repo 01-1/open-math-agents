@@ -8,6 +8,10 @@ This uses the two applications of triangle removal in @ubuwaits's PR #23304,
 adapted to this step by @JarethWayneHill (desk note #126988).
 Slicing the shadow triples by one coordinate gives a real-valued average.
 Projecting a large fiber back to genuine records works for both coordinates.
+
+Shortening of @johnlong-dev's merged PR #46198: use Mathlib's
+Finset.card_le_card_of_surjOn for both projection bounds, and use the
+nonnegative shadow count in the final triangle-count estimate.
 -/
 
 namespace TriangleAnchors
@@ -30,27 +34,21 @@ noncomputable def shadows [Fintype P] (T : Finset (P × P × P)) : Finset (P × 
   exact univ.filter fun t => shadowAt T t.1 t.2.1 t.2.2
 
 theorem many_shadows [Fintype P] (T : Finset (P × P × P)) [ExplicitDisjoint T]
-    (δ : ℝ) (hδ : 0 < δ) (hT : δ * (Fintype.card P : ℝ)^2 ≤ T.card) :
+    (δ : ℝ) (_hδ : 0 < δ) (hT : δ * (Fintype.card P : ℝ)^2 ≤ T.card) :
     triangleRemovalBound (δ / 9) * (Fintype.card P : ℝ)^3 ≤ (shadows T).card := by
   classical
   have hsz := (farFromTriangleFree (t := T) (ε := δ/9) (by
     push_cast
     nlinarith only [hT])).le_card_cliqueFinset
-  have hsub : (graph T).cliqueFinset 3 ⊆ (shadows T).map toTriangle := by
-    intro s hs
-    obtain ⟨u,v,w, huv,huw,hvw,rfl⟩ := SimpleGraph.is3Clique_iff.mp (mem_cliqueFinset_iff.mp hs)
-    obtain ⟨x,y,z,he,hxy,hxz,hyz⟩ := graph_triple huv huw hvw
-    apply mem_map.mpr
-    refine ⟨(x,y,z),?_,he⟩
-    apply mem_filter.mpr
-    exact ⟨mem_univ _,Graph.in₀₁_iff.mp hxy,Graph.in₀₂_iff.mp hxz,Graph.in₁₂_iff.mp hyz⟩
   have hsize : (((graph T).cliqueFinset 3).card : ℝ) ≤ (shadows T).card := by
-    norm_cast
-    simpa using card_le_card hsub
+    exact_mod_cast card_le_card_of_surjOn toTriangle (by
+      intro s hs
+      obtain ⟨u,v,w, huv,huw,hvw,rfl⟩ := SimpleGraph.is3Clique_iff.mp (mem_cliqueFinset_iff.mp hs)
+      obtain ⟨x,y,z,he,hxy,hxz,hyz⟩ := graph_triple huv huw hvw
+      exact ⟨(x,y,z),mem_filter.mpr
+        ⟨mem_univ _,Graph.in₀₁_iff.mp hxy,Graph.in₀₂_iff.mp hxz,Graph.in₁₂_iff.mp hyz⟩,he⟩)
   simp only [Fintype.card_sum, Nat.cast_add] at hsz
-  have := mul_nonneg (triangleRemovalBound_pos (by positivity : 0 < δ/9)).le
-    (pow_nonneg (Nat.cast_nonneg (Fintype.card P)) 3)
-  nlinarith
+  nlinarith [show (0 : ℝ) ≤ (shadows T).card by positivity]
 
 
 
@@ -71,13 +69,12 @@ private theorem anchor [Fintype P] [Nonempty P] (T : Finset (P × P × P))
       nlinarith only [mass])
   let U := T.filter fun t => replace v t ∈ Q
   refine ⟨v, U, filter_subset _ _, hv.trans ?_, fun t ht => (mem_filter.mp (mem_filter.mp ht).2).2⟩
-  have inclusion : Q.filter (fun t => role t = v) ⊆ U.image (replace v) := by
+  exact_mod_cast card_le_card_of_surjOn (replace v) (by
     rintro ⟨x,y,z⟩ h
     obtain ⟨hq, hr⟩ := mem_filter.mp h
     obtain ⟨t, ht, eq⟩ := cover x y z (mem_filter.mp hq).2
     rw [hr] at eq
-    exact mem_image.mpr ⟨t, mem_filter.mpr ⟨ht, eq ▸ hq⟩, eq⟩
-  exact_mod_cast (card_le_card inclusion).trans card_image_le
+    exact ⟨t, mem_filter.mpr ⟨ht, eq ▸ hq⟩, eq⟩)
 
 end TriangleAnchors
 

@@ -61,6 +61,34 @@ mapfile -t D < decision.txt
 VERDICT="${D[0]}"; FPATH="${D[1]}"; KIND="${D[2]}"; POL="${D[3]}"; REASON="${D[4]}"; MODE="${D[5]:-new}"
 [ "$VERDICT" = "stale" ] && { echo "skip: stale (head moved)"; exit 0; }
 PID="$(basename "$FPATH" .lean)"
+# The merger runs this script from work_<slot>. Its shared base is refreshed from main;
+# changing the rollout limit there takes effect without restarting the dispatcher.
+trusted_lint() {
+  local output="${RELINT:-/tmp/relint.json}" mode="" limit="" slot="${PWD##*/work_}"
+  local control="${GITHUB_WORKSPACE:-}/base/.github/merger-lint-catalog"
+  local rc=0 trial_rc=0
+  if [[ -n "${GITHUB_WORKSPACE:-}" && -n "${RUNNER_TEMP:-}" && "$slot" =~ ^[1-9][0-9]*$ && -r "$control" ]]; then
+    read -r mode limit < "$control" || mode=""
+  fi
+  if ! [[ "$limit" =~ ^[1-9][0-9]*$ ]] || (( slot > limit )); then mode=""; fi
+  if [ "$mode" = use ]; then
+    (cd base && python3 -I tools/lint.py "$FPATH" data/catalog.json --id-cache "$RUNNER_TEMP/oma-lint-ids") > "$output" || rc=$?
+    if jq -e --argjson rc "$rc" '(.ok == true and $rc == 0) or (.ok == false and $rc == 1)' "$output" >/dev/null; then
+      tick indexed; return "$rc"
+    fi
+    tick indexfallback; rc=0
+  fi
+  (cd base && python3 -I tools/lint.py "$FPATH" data/catalog.json) > "$output" || rc=$?
+  if [ "$mode" = shadow ]; then
+    (cd base && python3 -I tools/lint.py "$FPATH" data/catalog.json --id-cache "$RUNNER_TEMP/oma-lint-ids") > trial-lint.json || trial_rc=$?
+    if [ "$rc" = "$trial_rc" ] && [ -s "$output" ] && cmp -s "$output" trial-lint.json; then
+      tick indexmatch
+    else
+      tick indexmismatch
+    fi
+  fi
+  return "$rc"
+}
 # Defence in depth: re-run the linter from main (trusted code) on the exact file at the checked commit.
 # Its verdict on kind and polarity replaces whatever the untrusted artifact claimed.
 tick decide
@@ -88,7 +116,7 @@ if [ "$VERDICT" = "accepted" ]; then
   fi
 tick lintprep
   if [ "$VERDICT" != accepted ]; then :
-  elif ! (cd base && python3 -I tools/lint.py "$FPATH" data/catalog.json > "${RELINT:-/tmp/relint.json}"); then
+  elif ! trusted_lint; then
     VERDICT=rejected; REASON="lint (trusted re-check): $(python3 -I -c 'import json,os;print("; ".join(json.load(open(os.environ.get("RELINT","/tmp/relint.json")))["errors"]))')"
   else
     POL=$(python3 -I -c 'import json,os;print(json.load(open(os.environ.get("RELINT","/tmp/relint.json")))["polarity"])')
