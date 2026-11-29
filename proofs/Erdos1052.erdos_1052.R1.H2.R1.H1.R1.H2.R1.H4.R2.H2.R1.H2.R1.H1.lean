@@ -600,8 +600,8 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
           · subst c; rw [bq0e]
             exact (mul_le_mul_of_nonneg_left (hB p hp).2 (by positivity)).trans (hbq0_step p hp hc hd hmin)
           exact absurd (bd c e3 e5 e7 e13 e103 e823 e31 e127 eq0) hne
-        · refine ⟨by rw [b3]; norm_num, by rw [b7]; norm_num, by rw [b31]; norm_num,
-            by rw [b127]; norm_num, by rw [b8191]; norm_num, by rw [bq0e]; exact hbq0_1⟩
+        · refine ⟨by rw [b3]; norm_num, by rw [b7]; norm_num, by rw [b31],
+            by rw [b127], by rw [b8191]; norm_num, by rw [bq0e]; exact hbq0_1⟩
         · rw [b3, b7, b31, b127, b8191, bq0e]
           calc 1048577 / 1048576 * (R * (bq0 * (((8 / 5 : ℚ) * (8 / 7 * (14 / 13 * (104 / 103 * (824 / 823 * (215626 / 215624))))) * 1 * 1 * (8192 / 8190)) * (32768 / 32767))))
               = (R * bq0) * (1048577 / 1048576 * (((8 / 5 : ℚ) * (8 / 7 * (14 / 13 * (104 / 103 * (824 / 823 * (215626 / 215624))))) * 1 * 1 * (8192 / 8190)) * (32768 / 32767))) := by ring
@@ -682,8 +682,8 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
           · subst c; rw [bq0e]
             exact (mul_le_mul_of_nonneg_left (hB p hp).2 (by positivity)).trans (hbq0_step p hp hc hd hmin)
           exact absurd (bd c e3 e5 e7 e13 e103 e31 e127 eq0) hne
-        · refine ⟨by rw [b3]; norm_num, by rw [b7]; norm_num, by rw [b31]; norm_num,
-            by rw [b127]; norm_num, by rw [b8191]; norm_num, by rw [bq0e]; exact hbq0_1⟩
+        · refine ⟨by rw [b3]; norm_num, by rw [b7]; norm_num, by rw [b31],
+            by rw [b127], by rw [b8191]; norm_num, by rw [bq0e]; exact hbq0_1⟩
         · rw [b3, b7, b31, b127, b8191, bq0e]
           calc 1048577 / 1048576 * (R * (bq0 * (((8 / 5 : ℚ) * (8 / 7 * (14 / 13 * (104 / 103 * (13184 / 13182)))) * 1 * 1 * (8192 / 8190)) * (32768 / 32767))))
               = (R * bq0) * (1048577 / 1048576 * (((8 / 5 : ℚ) * (8 / 7 * (14 / 13 * (104 / 103 * (13184 / 13182)))) * 1 * 1 * (8192 / 8190)) * (32768 / 32767))) := by ring
@@ -767,7 +767,7 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
         · subst c; rw [bq0e]
           exact (mul_le_mul_of_nonneg_left (hB p hp).2 (by positivity)).trans (hbq0_step p hp hc hd hmin)
         exact absurd (bd c e3 e5 e7 e13 e31 e127 eq0) hne
-      · refine ⟨by rw [b3]; norm_num, by rw [b7]; norm_num, by rw [b31]; norm_num,
+      · refine ⟨by rw [b3]; norm_num, by rw [b7]; norm_num, by rw [b31],
           by rw [b127]; norm_num, by rw [b8191]; norm_num, by rw [bq0e]; exact hbq0_1⟩
       · rw [b3, b7, b31, b127, b8191, bq0e]
         calc 1048577 / 1048576 * (R * (bq0 * (((8 / 5 : ℚ) * (8 / 7 * (14 / 13 * (1664 / 1662))) * 1 * (128 / 127 * (32258 / 32256)) * (8192 / 8190)) * (32768 / 32767))))
@@ -886,7 +886,7 @@ theorem le_nineteen_direct {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : 
     refine ⟨hz, by omega, ?_⟩
     rw [Finset.card_singleton]
     omega
-  refine big_H1 (z := z) (q0 := 2) (R := 25108 / 25000) (bq0 := 1) hz131 hP hN hK
+  refine big_H1 (z := z) (q0 := 2) (R := 25108 / 25000) (bq0 := 1) hzlo hP hN hK
     ⟨Nat.le_add_left _ _, fun L hLP _ hL => ?_⟩ E hm h4 (by decide) (le_refl 1)
     (fun h2P => absurd rfl (hP 2 h2P).2)
     (fun _ _ h2P _ _ => absurd rfl (hP 2 h2P).2)
@@ -959,10 +959,13 @@ theorem le_nineteen_q0 {n z q0 t0 : ℕ} {R : ℚ} (h : Erdos1052.IsUnitaryPerfe
     constructor
     · rw [he1]; exact le_mul_of_one_le_right (div_nonneg (by linarith) (by linarith)) ht1
     · rw [← he1]; exact B_step hq0_lo ht0_lo
+  have hq0_1 : (1 : ℚ) ≤ (((q0 : ℚ) + 1) / q0) * (((t0 : ℚ) + 1) / ((t0 : ℚ) - 1)) := by
+    have h0 : (0 : ℚ) ≤ 1 / (q0 : ℚ) := by positivity
+    linarith [hq0B.1]
   refine big_H1 (z := z) (q0 := q0) (R := R)
     (bq0 := (((q0 : ℚ) + 1) / q0) * (((t0 : ℚ) + 1) / ((t0 : ℚ) - 1)))
-    hz131 hP hN hK ⟨Nat.le_add_left _ _, fun L hLP hq0L hL => ?_⟩ E hm h4 hq0_ne
-    (by have : (0 : ℚ) ≤ 1 / (q0 : ℚ) := by positivity; linarith [hq0B.1])
+    hzlo hP hN hK ⟨Nat.le_add_left _ _, fun L hLP hq0L hL => ?_⟩ E hm h4 hq0_ne
+    hq0_1
     (fun _ => hq0B)
     (fun p hp _ hd hmin => by
       have hge : t0 ≤ p := hRq0 p (hP p hp).1 hd
