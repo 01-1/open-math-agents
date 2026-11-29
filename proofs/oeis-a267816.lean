@@ -38,7 +38,7 @@ theorem R (n : ℕ) (hn : 3 < n) : (a n : ℤ) = 7 * a (n - 1) - 14 * a (n - 2) 
   have h : (a (p + 4) : ℚ) = 7 * a (p + 3) - 14 * a (p + 2) + 8 * a (p + 1) := by
     rw [F _ (by omega), F _ (by omega), F _ (by omega), F _ (by omega)]
     ring
-  rw [show p + 4 - 1 = p + 3 by omega, show p + 4 - 2 = p + 2 by omega, show p + 4 - 3 = p + 1 by omega]
+  simp only [Nat.reduceSubDiff]
   exact_mod_cast h
 
 theorem G : (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 - 2 * X) * (1 - 4 * X)) = 1 - 4 * X + 16 * X ^ 2 - 16 * X ^ 3 := by
@@ -50,9 +50,9 @@ theorem G : (mk (fun n => (a n : ℤ))) * ((1 - X) * (1 - 2 * X) * (1 - 4 * X)) 
     rcases Nat.lt_or_ge n 4 with hn | hn
     · interval_cases n <;> decide
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-      simp only [show 1 ≤ m + 4 by omega, show 2 ≤ m + 4 by omega, show 3 ≤ m + 4 by omega, show m + 4 ≠ 0 by omega, show m + 3 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 1 ≠ 0 by omega, show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega, show m + 4 - 3 = m + 1 by omega, ↓reduceIte]
+      simp only [show 1 ≤ m + 4 by omega, show 2 ≤ m + 4 by omega, show 3 ≤ m + 4 by omega, show m + 4 ≠ 0 by omega, show m + 3 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 1 ≠ 0 by omega, ↓reduceIte, Nat.reduceSubDiff]
       have h := (R (m + 4) (by omega))
-      simp only [show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega, show m + 4 - 3 = m + 1 by omega] at h
+      simp only [Nat.reduceSubDiff] at h
       linear_combination h
   exact k
 

@@ -150,30 +150,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211440.main := by
     obtain ⟨j, hj | hj | hj⟩ : ∃ j, n = 3 * j + 7 ∨ n = 3 * j + 8 ∨ n = 3 * j + 9 :=
       ⟨(n - 7) / 3, by omega⟩
     · subst hj
-      rw [show 3 * j + 7 - 1 = 3 * j + 6 by omega, show 3 * j + 7 - 3 = 3 * j + 4 by omega,
-        show 3 * j + 7 - 4 = 3 * j + 3 by omega, show 3 * j + 7 - 6 = 3 * j + 1 by omega,
-        show 3 * j + 7 - 7 = 3 * j by omega, hB, hB, hB, hB, hB, hB,
-        show (3 * j + 7) / 3 = j + 2 by omega, show (3 * j + 6) / 3 = j + 2 by omega,
-        show (3 * j + 4) / 3 = j + 1 by omega, show (3 * j + 3) / 3 = j + 1 by omega,
-        show (3 * j + 1) / 3 = j by omega, show 3 * j / 3 = j by omega]
+      simp only [Nat.reduceSubDiff]
+      rw [hB, hB, hB, hB, hB, hB, show (3 * j + 7) / 3 = j + 2 by omega, show (3 * j + 6) / 3 = j + 2 by omega, show (3 * j + 4) / 3 = j + 1 by omega, show (3 * j + 3) / 3 = j + 1 by omega, show (3 * j + 1) / 3 = j by omega, show 3 * j / 3 = j by omega]
       push_cast
       ring
     · subst hj
-      rw [show 3 * j + 8 - 1 = 3 * j + 7 by omega, show 3 * j + 8 - 3 = 3 * j + 5 by omega,
-        show 3 * j + 8 - 4 = 3 * j + 4 by omega, show 3 * j + 8 - 6 = 3 * j + 2 by omega,
-        show 3 * j + 8 - 7 = 3 * j + 1 by omega, hB, hB, hB, hB, hB, hB,
-        show (3 * j + 8) / 3 = j + 2 by omega, show (3 * j + 7) / 3 = j + 2 by omega,
-        show (3 * j + 5) / 3 = j + 1 by omega, show (3 * j + 4) / 3 = j + 1 by omega,
-        show (3 * j + 2) / 3 = j by omega, show (3 * j + 1) / 3 = j by omega]
+      simp only [Nat.reduceSubDiff]
+      rw [hB, hB, hB, hB, hB, hB, show (3 * j + 8) / 3 = j + 2 by omega, show (3 * j + 7) / 3 = j + 2 by omega, show (3 * j + 5) / 3 = j + 1 by omega, show (3 * j + 4) / 3 = j + 1 by omega, show (3 * j + 2) / 3 = j by omega, show (3 * j + 1) / 3 = j by omega]
       push_cast
       ring
     · subst hj
-      rw [show 3 * j + 9 - 1 = 3 * j + 8 by omega, show 3 * j + 9 - 3 = 3 * j + 6 by omega,
-        show 3 * j + 9 - 4 = 3 * j + 5 by omega, show 3 * j + 9 - 6 = 3 * j + 3 by omega,
-        show 3 * j + 9 - 7 = 3 * j + 2 by omega, hB, hB, hB, hB, hB, hB,
-        show (3 * j + 9) / 3 = j + 3 by omega, show (3 * j + 8) / 3 = j + 2 by omega,
-        show (3 * j + 6) / 3 = j + 2 by omega, show (3 * j + 5) / 3 = j + 1 by omega,
-        show (3 * j + 3) / 3 = j + 1 by omega, show (3 * j + 2) / 3 = j by omega]
+      simp only [Nat.reduceSubDiff]
+      rw [hB, hB, hB, hB, hB, hB, show (3 * j + 9) / 3 = j + 3 by omega, show (3 * j + 8) / 3 = j + 2 by omega, show (3 * j + 6) / 3 = j + 2 by omega, show (3 * j + 5) / 3 = j + 1 by omega, show (3 * j + 3) / 3 = j + 1 by omega, show (3 * j + 2) / 3 = j by omega]
       push_cast
       ring
   refine ⟨hrc, ?_⟩
@@ -209,9 +197,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211440.main := by
       - 2 * (a (k + 3) : ℚ) - (a (k + 1) : ℚ) + (a k : ℚ) := by
     intro k
     have h := hrc (k + 7) (by omega)
-    rw [show k + 7 - 1 = k + 6 by omega, show k + 7 - 3 = k + 4 by omega,
-      show k + 7 - 4 = k + 3 by omega, show k + 7 - 6 = k + 1 by omega,
-      show k + 7 - 7 = k by omega] at h
+    simp only [Nat.reduceSubDiff] at h
     have h2 := congrArg (fun z : ℤ => (z : ℚ)) h
     push_cast at h2
     linarith

@@ -64,14 +64,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a182079.main := by
     have h1 := a_add_six (m + 1) (m + 7) (by omega)
     have h2 := a_add_six (m + 2) (m + 8) (by omega)
     have h3 := a_add_six (m + 3) (m + 9) (by omega)
-    simp only [show 0 ≤ m + 9 by omega, show 1 ≤ m + 9 by omega, show 2 ≤ m + 9 by omega,
-      show 3 ≤ m + 9 by omega, show 6 ≤ m + 9 by omega, show 7 ≤ m + 9 by omega,
-      show 8 ≤ m + 9 by omega, show 9 ≤ m + 9 by omega, ↓reduceIte,
-      show m + 9 - 0 = m + 9 by omega, show m + 9 - 1 = m + 8 by omega,
-      show m + 9 - 2 = m + 7 by omega, show m + 9 - 3 = m + 6 by omega,
-      show m + 9 - 6 = m + 3 by omega, show m + 9 - 7 = m + 2 by omega,
-      show m + 9 - 8 = m + 1 by omega, show m + 9 - 9 = m by omega,
-      show m + 9 ≠ 7 by omega, show m + 9 ≠ 6 by omega, show m + 9 ≠ 5 by omega,
-      show m + 9 ≠ 3 by omega]
+    simp only [show 0 ≤ m + 9 by omega, show 1 ≤ m + 9 by omega, show 2 ≤ m + 9 by omega, show 3 ≤ m + 9 by omega, show 6 ≤ m + 9 by omega, show 7 ≤ m + 9 by omega, show 8 ≤ m + 9 by omega, show 9 ≤ m + 9 by omega, ↓reduceIte, show m + 9 ≠ 7 by omega, show m + 9 ≠ 6 by omega, show m + 9 ≠ 5 by omega, show m + 9 ≠ 3 by omega, Nat.reduceSubDiff]
     push_cast at h0 h1 h2 h3
     omega

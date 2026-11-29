@@ -103,10 +103,8 @@ lemma oddCycleBadColoring (n N : ℕ) (hn : 3 ≤ n) (hodd : Odd n)
     intro x y h
     exact (hij (h.1.2.symm.trans h.2.2)).elim
   · have twoColorImpossible (f : (cycleGraph n).Coloring Bool) : False := by
-      have hle : (cycleGraph n).chromaticNumber ≤ 2 := by
-        simpa using f.colorable.chromaticNumber_le
-      rw [chromaticNumber_cycleGraph_of_odd n (by omega) hodd] at hle
-      norm_num at hle
+      have hle := f.colorable.chromaticNumber_le
+      norm_num [chromaticNumber_cycleGraph_of_odd n (by omega) hodd] at hle
     intro i
     rintro ⟨f⟩
     have adjacency_color {a b : Fin n} (hab : (cycleGraph n).Adj a b) :
@@ -116,39 +114,27 @@ lemma oddCycleBadColoring (n N : ℕ) (hn : 3 ≤ n) (hodd : Odd n)
       apply Coloring.mk fun a => (e (f a)).1
       intro a b hab h
       have heq : color (f a) (f b) = 0 := adjacency_color hab
-      dsimp [color] at heq
-      by_cases h₂ : (e (f a)).2.1 = (e (f b)).2.1 <;> simp [h, h₂] at heq
+      simp [color,h] at heq <;> split_ifs at heq <;> simp at heq
     · apply twoColorImpossible
       apply Coloring.mk fun a => (e (f a)).2.1
       intro a b hab h
       have heq : color (f a) (f b) = 1 := adjacency_color hab
-      dsimp [color] at heq
-      by_cases h₁ : (e (f a)).1 = (e (f b)).1 <;> simp [h, h₁] at heq
+      simp [color,h] at heq <;> split_ifs at heq <;> simp at heq
     · let block (a : Fin n) := ((e (f a)).1, (e (f a)).2.1)
       have edge_block {a b : Fin n} (hab : (cycleGraph n).Adj a b) : block a = block b := by
         have heq : color (f a) (f b) = 2 := adjacency_color hab
         dsimp [color] at heq
-        by_cases h₁ : (e (f a)).1 = (e (f b)).1
-        · by_cases h₂ : (e (f a)).2.1 = (e (f b)).2.1
-          · exact Prod.ext h₁ h₂
-          · simp [h₁, h₂] at heq
-        · simp [h₁] at heq
+        split_ifs at heq with h₁ h₂ <;> first | exact Prod.ext h₁ h₂ | simp at heq
       have walk_block {a b : Fin n} (w : (cycleGraph n).Walk a b) : block a = block b := by
         induction w with
         | nil => rfl
         | cons h _ ih => exact (edge_block h).trans ih
-      have block_const (a b : Fin n) : block a = block b := by
-        obtain ⟨w⟩ := cycleGraph_preconnected a b
-        exact walk_block w
+      have block_const (a b : Fin n) : block a = block b :=
+        Nonempty.elim (cycleGraph_preconnected a b) walk_block
       have hf : Function.Injective (fun a : Fin n => (e (f a)).2.2) := by
         intro a b hab
-        apply f.injective
-        apply e.injective
-        have h₁ : (e (f a)).1 = (e (f b)).1 :=
-          congrArg (fun t : Bool × Bool => t.1) (block_const a b)
-        have h₂ : (e (f a)).2.1 = (e (f b)).2.1 :=
-          congrArg (fun t : Bool × Bool => t.2) (block_const a b)
-        exact Prod.ext h₁ (Prod.ext h₂ hab)
+        obtain ⟨h₁,h₂⟩ := Prod.mk.inj (block_const a b)
+        exact f.injective (e.injective (Prod.ext h₁ (Prod.ext h₂ hab)))
       have hcard := Fintype.card_le_of_injective _ hf
       simp only [Fintype.card_fin] at hcard
       omega

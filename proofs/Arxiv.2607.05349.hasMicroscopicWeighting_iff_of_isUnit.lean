@@ -47,6 +47,11 @@ private lemma similarityMatrix_eq_sub {X : Type*} [Fintype X] [MetricSpace X]
   ext i j
   simp [similarityMatrix, onesMat, scaledDiffMat, mul_div_cancel₀ _ ht]
 
+private lemma eq_inv_mulVec {X : Type*} [Fintype X] [DecidableEq X]
+    {M : Matrix X X ℝ} (h : IsUnit M.det) {v w : X → ℝ} (hw : M *ᵥ v = w) :
+    v = M⁻¹ *ᵥ w := by
+  rw [← hw, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ h, Matrix.one_mulVec]
+
 private lemma hasFiniteConcentration_iff_sum_ne_zero
     {X : Type*} [Fintype X] [DecidableEq X] [MetricSpace X]
     (h : IsUnit (distanceMatrix X).det) :
@@ -59,11 +64,7 @@ private lemma hasFiniteConcentration_iff_sum_ne_zero
       ext i
       simp
     have hg : g = c • v := by
-      calc
-        g = (D⁻¹ * D) *ᵥ g := by rw [Matrix.nonsing_inv_mul D h, Matrix.one_mulVec]
-        _ = D⁻¹ *ᵥ (D *ᵥ g) := by rw [Matrix.mulVec_mulVec]
-        _ = D⁻¹ *ᵥ (c • (1 : X → ℝ)) := by rw [hDg, hconst]
-        _ = c • v := by rw [Matrix.mulVec_smul]
+      simpa only [hconst, Matrix.mulVec_smul, v] using eq_inv_mulVec h hDg
     rw [hg] at hsum
     simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, hs, mul_zero] at hsum
     norm_num at hsum
@@ -90,25 +91,22 @@ private lemma eventually_isUnit_det_similarityMatrix
       ext t
       simp [Matrix.det_apply, similarityMatrix, Units.smul_def]]
     fun_prop
-  have hmat : Tendsto (fun (t : ℝ) (i j : X) => Real.exp (-t * dist i j))
-      atTop (𝓝 (fun i j => (1 : Matrix X X ℝ) i j)) := by
+  have hmat : Tendsto (similarityMatrix X) atTop (𝓝 (1 : Matrix X X ℝ)) := by
     apply tendsto_pi_nhds.mpr
     intro i
     apply tendsto_pi_nhds.mpr
     intro j
     by_cases hij : i = j
     · subst j
-      simp
+      simp [similarityMatrix]
     · have hdist : 0 < dist i j := dist_pos.mpr hij
       have hneg : Tendsto (fun t : ℝ => -t * dist i j) atTop atBot :=
         (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop hdist)).congr
           fun t => by simp; ring
-      simpa [Function.comp_def, Matrix.one_apply, hij] using Real.tendsto_exp_atBot.comp hneg
+      simpa [similarityMatrix, Function.comp_def, Matrix.one_apply, hij] using Real.tendsto_exp_atBot.comp hneg
   have hlim : Tendsto f atTop (𝓝 1) := by
-    have hc : Continuous (fun M : Matrix X X ℝ => M.det) := continuous_id.matrix_det
-    have hmat' : Tendsto (similarityMatrix X) atTop (𝓝 (1 : Matrix X X ℝ)) := hmat
-    simpa [f, Function.comp_def] using
-      (hc.continuousAt (x := (1 : Matrix X X ℝ))).tendsto.comp hmat'
+    simpa only [f, Function.comp_def, id_eq, Matrix.det_one] using
+      (continuous_id.matrix_det.tendsto (1 : Matrix X X ℝ)).comp hmat
   have hnzero : ¬ Set.EqOn f 0 Set.univ := by
     intro h
     have hzero : Tendsto f atTop (𝓝 0) :=
@@ -163,11 +161,9 @@ theorem OMA.solution : type_of% @Arxiv.«2607.05349».hasMicroscopicWeighting_if
   set D := distanceMatrix X
   set v := D⁻¹ *ᵥ (1 : X → ℝ)
   set s := ∑ i, v i
-  have hZ_unit : ∀ᶠ t in 𝓝[>] (0 : ℝ), IsUnit (similarityMatrix X t).det :=
-    eventually_isUnit_det_similarityMatrix
-  have hA_lim : Tendsto (scaledDiffMat X) (𝓝[>] (0 : ℝ)) (𝓝 D) := tendsto_scaledDiffMat
-  have hA_inv_lim : Tendsto (fun t => (scaledDiffMat X t)⁻¹) (𝓝[>] (0 : ℝ)) (𝓝 D⁻¹) :=
-    tendsto_scaledDiffMat_inv h
+  have hZ_unit := eventually_isUnit_det_similarityMatrix (X := X)
+  have hA_lim := tendsto_scaledDiffMat (X := X)
+  have hA_inv_lim := tendsto_scaledDiffMat_inv h
   have hA_unit : ∀ᶠ t in 𝓝[>] (0 : ℝ), IsUnit (scaledDiffMat X t).det := by
     have hdet : Tendsto (fun t => (scaledDiffMat X t).det) (𝓝[>] (0 : ℝ)) (𝓝 D.det) :=
       (continuous_id.matrix_det.tendsto D).comp hA_lim
@@ -181,9 +177,7 @@ theorem OMA.solution : type_of% @Arxiv.«2607.05349».hasMicroscopicWeighting_if
       tendsto_nhds_unique (tendsto_mulVec tendsto_similarityMatrix hw)
         (tendsto_const_nhds.congr' (hZw_ev.mono fun _ ht => ht.symm))
     have hsum_w_one : ∑ j, w j = 1 := by
-      obtain ⟨i0⟩ := ‹Nonempty X›
-      have hi0 := congr_fun hJw i0
-      simpa [onesMat_mulVec] using hi0
+      simpa [onesMat_mulVec] using congr_fun hJw (Classical.arbitrary X)
     have hdot_ev : ∀ᶠ t in 𝓝[>] (0 : ℝ), v ⬝ᵥ (scaledDiffMat X t *ᵥ weighting X t) = 0 := by
       filter_upwards [hZw_ev, self_mem_nhdsWithin] with t ht ht_pos
       have ht_ne : t ≠ 0 := ne_of_gt ht_pos
@@ -229,13 +223,7 @@ theorem OMA.solution : type_of% @Arxiv.«2607.05349».hasMicroscopicWeighting_if
           simp only [u, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hAt, Matrix.one_mulVec]
         rw [hAu, sub_smul]
       have hinv : u t = (sf t - t) • weighting X t := by
-        calc
-          u t = ((similarityMatrix X t)⁻¹ * similarityMatrix X t) *ᵥ u t := by
-            rw [Matrix.nonsing_inv_mul _ hZt, Matrix.one_mulVec]
-          _ = (similarityMatrix X t)⁻¹ *ᵥ (similarityMatrix X t *ᵥ u t) :=
-            (Matrix.mulVec_mulVec (u t) (similarityMatrix X t)⁻¹ (similarityMatrix X t)).symm
-          _ = (similarityMatrix X t)⁻¹ *ᵥ ((sf t - t) • (1 : X → ℝ)) := by rw [hZu]
-          _ = (sf t - t) • weighting X t := by rw [Matrix.mulVec_smul]; rfl
+        simpa only [Matrix.mulVec_smul, weighting] using eq_inv_mulVec hZt hZu
       rw [hinv, smul_smul, inv_mul_cancel₀ hd, one_smul]
     refine ⟨s⁻¹ • v, ?_⟩
     exact ((hdenom_lim.inv₀ hs).smul hu_lim).congr' (hw_eq.mono fun _ ht => ht.symm)
