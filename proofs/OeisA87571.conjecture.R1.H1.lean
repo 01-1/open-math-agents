@@ -1,6 +1,9 @@
 import OMAReductions.R_OeisA87571_conjecture_R1
 import Mathlib.Tactic
 
+-- Rechecked against the pinned formal-conjectures parent: witness n=394,
+-- prime concatenation 394393. Original solver attribution is preserved.
+
 private lemma a_ne_zero_of_prime {n k : ℕ} (hk : k < n)
     (hp : (OeisA87571.concatNum n k).Prime) : OeisA87571.a n ≠ 0 := by
   have hmem : OeisA87571.concatNum n k ∈
