@@ -85,7 +85,7 @@ private theorem euclid (p : Nat) (divisors : ∀ d, d ∣ p → d=1 ∨ d=p)
   · exact Or.inr ((Nat.coprime_iff_gcd_eq_one.mpr h1).dvd_of_dvd_mul_left h)
   · exact Or.inl (h2 ▸ Nat.gcd_dvd_right p x.natAbs)
 
-private theorem prime_conditions (p : Nat) (hp : 1<p) (ne : ¬ (p=2 ∨ p=3 ∨ p=13))
+private theorem prime_conditions (p : Nat) (hp : 1 < p) (ne : ¬ (p=2 ∨ p=3 ∨ p=13))
     (divisors : ∀ d, d ∣ p → d=1 ∨ d=p) :
     p%2=1 ∧ ¬ (p:Int) ∣ 18 ∧ ¬ p ∣ 13 := by
   have odd : p%2=1 := by
@@ -110,11 +110,11 @@ set_option maxRecDepth 6000 in
 private theorem fibonacci_obstructions (F : Nat → Nat) (F0 : F 0 = 0) (F1 : F 1 = 1)
     (step : ∀ i, F (i+2) = F i + F (i+1)) :
     (∀ n, n%2=0 → n ∣ F (n+7)+8 → n%12=2) ∧
-    (∀ p e, 1<p → 2≤e → (∀ d, d ∣ p → d=1 ∨ d=p) → p^e ∣ F (p^e+7)+8 →
-        ∃ i, 0<i ∧ i<p^e+7 ∧ p^e ∣ F i+8) ∧
-    (∀ p e n, 1<p → (∀ d, d ∣ p → d=1 ∨ d=p) → ¬ (p=2 ∨ p=3 ∨ p=13) →
+    (∀ p e, 1 < p → 2≤e → (∀ d, d ∣ p → d=1 ∨ d=p) → p^e ∣ F (p^e+7)+8 →
+        ∃ i, 0 < i ∧ i < p^e+7 ∧ p^e ∣ F i+8) ∧
+    (∀ p e n, 1 < p → (∀ d, d ∣ p → d=1 ∨ d=p) → ¬ (p=2 ∨ p=3 ∨ p=13) →
         2≤e → p^e ∣ n → n%2=1 → n ∣ F (n+7)+8 →
-        ∃ r, 0<r ∧ r≤p*p ∧ p^e ∣ F r ∧ ((p^e : Nat):Int) ∣ (F (r+1):Int)-1) := by
+        ∃ r, 0 < r ∧ r≤p*p ∧ p^e ∣ F r ∧ ((p^e : Nat):Int) ∣ (F (r+1):Int)-1) := by
   let pair : Nat → Nat × Nat := Nat.rec (motive := fun _ => Nat × Nat) (0,1) (fun _ v => (v.2,v.1+v.2))
   have pair_zero : pair 0 = (0,1) := rfl
   have pair_succ (i : Nat) : pair (i+1) = ((pair i).2,(pair i).1+(pair i).2) := rfl
@@ -138,11 +138,11 @@ private theorem fibonacci_obstructions (F : Nat → Nat) (F0 : F 0 = 0) (F1 : F 
     | succ i ih =>
       exact congrArg (fun v : Nat × Nat => (v.2,(v.1+v.2)%m)) ih
 
-  have index_mod (m T : Nat) (hT : 0<T) (eq : state m T = state m 0) (i : Nat) :
+  have index_mod (m T : Nat) (hT : 0 < T) (eq : state m T = state m 0) (i : Nat) :
       state m i = state m (i%T) := by
     induction i using Nat.strongRecOn with
     | ind i ih =>
-      by_cases small : i<T
+      by_cases small : i < T
       · rw [Nat.mod_eq_of_lt small]
       · have split : i = T+(i-T) := by omega
         have hm : i%T = (i-T)%T := by
@@ -396,7 +396,7 @@ private theorem fibonacci_obstructions (F : Nat → Nat) (F0 : F 0 = 0) (F1 : F 
 
   -- A return time prime to p at p^e makes every return at p lift unchanged.
   -- The prime hypothesis is Euclid's lemma for p.
-  have lift_return (p e T r : Nat) (pos : 0<p)
+  have lift_return (p e T r : Nat) (pos : 0 < p)
       (prime : ∀ x y : Int, (p:Int) ∣ x*y → (p:Int) ∣ x ∨ (p:Int) ∣ y)
       (cop : ¬ (p:Int) ∣ (T:Int)) (high : Returns (p^e) T) (base : Returns p r) :
       Returns (p^e) r := by
@@ -436,15 +436,15 @@ private theorem fibonacci_obstructions (F : Nat → Nat) (F0 : F 0 = 0) (F1 : F 
       exact Int.ofNat_inj
     simp only [EqMod, walk_nat,state_spec,Prod.mk.injEq,coord]
 
-  have bounded_return (p : Nat) (hp : 0<p) :
-      ∃ r, 0<r ∧ r≤p*p ∧ Returns p r := by
+  have bounded_return (p : Nat) (hp : 0 < p) :
+      ∃ r, 0 < r ∧ r≤p*p ∧ Returns p r := by
     let box := (List.range p).flatMap fun a => (List.range p).map (a, ·)
     have size : box.length = p*p := by
       simp [box, List.length_flatMap, List.map_const', List.sum_replicate_nat]
     have inside (i : Nat) : state p i ∈ box := by
       simp only [box,state_spec,List.mem_flatMap,List.mem_map,List.mem_range]
       exact ⟨_,Nat.mod_lt _ hp,_,Nat.mod_lt _ hp,rfl⟩
-    suffices dup : ∃ i j, i<j ∧ j≤p*p ∧ state p j=state p i by
+    suffices dup : ∃ i j, i < j ∧ j≤p*p ∧ state p j=state p i by
       obtain ⟨i,j,lt,le,eq⟩ := dup
       have e := (equal_states p j i).mpr eq
       rw [show j = (j-i)+i by omega,walk_add] at e
@@ -465,9 +465,9 @@ private theorem fibonacci_obstructions (F : Nat → Nat) (F0 : F 0 = 0) (F1 : F 
     simp [indices,size] at bound
     omega
 
-  have earlier_hit {n r : Nat} (pos : 0<r) (small : r≤n) (ret : Returns n r)
+  have earlier_hit {n r : Nat} (pos : 0 < r) (small : r≤n) (ret : Returns n r)
       (hit : n ∣ (pair (n+7)).1+8) :
-      ∃ i, 0<i ∧ i<n+7 ∧ n ∣ (pair i).1+8 := by
+      ∃ i, 0 < i ∧ i < n+7 ∧ n ∣ (pair i).1+8 := by
     let i := n+7-r
     have back : r+i=n+7 := by dsimp [i]; omega
     have e := shift n r ((equal_states n r 0).mp ((ret_iff n r).mpr ret)) i
@@ -481,7 +481,7 @@ private theorem fibonacci_obstructions (F : Nat → Nat) (F0 : F 0 = 0) (F1 : F 
 
   -- A prime power dividing an odd congruence candidate has the same return
   -- times as its base prime, provided p is outside {2,3,13}.
-  have unchanged_returns (p e n r : Nat) (hp : 1<p)
+  have unchanged_returns (p e n r : Nat) (hp : 1 < p)
       (divisors : ∀ d, d ∣ p → d=1 ∨ d=p) (ne : ¬ (p=2 ∨ p=3 ∨ p=13))
       (pd : p ∣ n) (qd : p^e ∣ n) (odd : n%2=1) (hit : n ∣ (pair (n+7)).1+8)
       (base : Returns p r) : Returns (p^e) r := by
@@ -496,16 +496,16 @@ private theorem fibonacci_obstructions (F : Nat → Nat) (F0 : F 0 = 0) (F1 : F 
       intro h
       rw [Int.natCast_mul] at h
       rcases prime _ _ h with h2 | h1
-      · have := Nat.le_of_dvd (by decide : 0<2) (Int.ofNat_dvd.mp h2)
+      · have := Nat.le_of_dvd (by decide : 0 < 2) (Int.ofNat_dvd.mp h2)
         omega
       · have := Nat.dvd_one.mp ((Nat.dvd_add_iff_right pd).mpr (Int.ofNat_dvd.mp h1))
         omega
 
   -- No composite prime power has its first positive Fibonacci hit of −8 at
   -- index p^e+7. If it is a hit at all, a strictly earlier positive hit exists.
-  have prime_power_excluded (p e : Nat) (hp : 1<p) (he : 2≤e)
+  have prime_power_excluded (p e : Nat) (hp : 1 < p) (he : 2≤e)
       (divisors : ∀ d, d ∣ p → d=1 ∨ d=p) (hit : p^e ∣ (pair (p^e+7)).1+8) :
-      ∃ i, 0<i ∧ i<p^e+7 ∧ p^e ∣ (pair i).1+8 := by
+      ∃ i, 0 < i ∧ i < p^e+7 ∧ p^e ∣ (pair i).1+8 := by
     by_cases special : p=2 ∨ p=3 ∨ p=13
     · exact False.elim (exception_primes p e special he hit)
     obtain ⟨r,pos,bound,base⟩ := bounded_return p (by omega)
