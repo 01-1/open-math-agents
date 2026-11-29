@@ -37,3 +37,4 @@ theorem OMA.solution : OMA.R_ReedOmegaDeltaChi_reed_omega_delta_chi_conjecture_R
         rw [← add_assoc]
         gcongr
         norm_num
+
