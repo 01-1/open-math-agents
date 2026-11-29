@@ -2,6 +2,8 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_
 import Mathlib.NumberTheory.LegendreSymbol.Basic
 import Mathlib.Tactic.LinearCombination
 
+-- Credit: @MacChan1203
+
 /-!
 # Suppliers of the repeated prime in the second step of reduction 59833
 
