@@ -1,4 +1,4 @@
-import OMAReductions.R_Erdos396_erdos_396_R3_H2_R2_H2_R3
+import OMAReductions.R_Erdos396_erdos_396_R3_H2_R2_H2_R3_H3_R3
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R2_H2_R3_H3_R3.H2 := by
   intro m p hm hp hmp
