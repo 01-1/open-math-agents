@@ -80,6 +80,14 @@ if (ON) {
     // switching to a review contract drops the quantity from the file
     await form.getByRole("radio", { name: /^Reviewed argument/ }).check();
     ok(`${label} form: quantity not in a review proposal`, !("quantity" in JSON.parse(await page.locator("pre.pb-json").innerText())));
+    // the vote refuses a file over 20 KB of UTF-8, which 8,000 characters of non-Latin text exceed: so does the form
+    const statement = form.getByRole("textbox", { name: /^The\ problem/ });
+    const before = await statement.inputValue();
+    await statement.fill("EXAMPLE ONLY " + "\u91cf".repeat(7900));
+    await form.getByRole("button", { name: "Show" }).click();
+    ok(`${label} form: a file over 20 KB is refused like the vote does`, await page.locator(".pb-errs").getByText(/more than 20 KB/).isVisible() &&
+      await page.getByRole("button", { name: "Open on GitHub" }).isDisabled());
+    await statement.fill(before);
     // the draft survives a reload
     await page.reload({ waitUntil: "networkidle" });
     ok(`${label} form: draft kept in this browser`, (await page.locator("form.pb").getByRole("textbox", { name: /^Title/ }).inputValue()) === "EXAMPLE ONLY: browser test proposal");
