@@ -1,38 +1,52 @@
 import OMAStatements.S_oeis_a274232
+import Mathlib
 
-open Finset OMA.S_oeis_a274232
+namespace OMA.S_oeis_a274232
 
-def f (N : ℕ) : ℕ := ∑ c ∈ range (N / 3 + 1), ((N - c) / 2 + 1 - c)
+def f (N : ℕ) : ℕ := ∑ c ∈ Finset.range (N / 3 + 1), ((N - c) / 2 + 1 - c)
 
+lemma a_eq (n : ℕ) : a n = f (2 ^ n) := by simp [a, f]
+
+lemma f_step (N : ℕ) : f (N + 6) = f N + N + 6 := by
+  unfold f
+  have h2 : ∑ c ∈ Finset.range (N / 3 + 1), ((N + 6 - c) / 2 + 1 - c)
+      = ∑ c ∈ Finset.range (N / 3 + 1), (((N - c) / 2 + 1 - c) + 3) :=
+    Finset.sum_congr rfl fun c hc => by simp at hc; omega
+  rw [show (N + 6) / 3 + 1 = N / 3 + 1 + 2 by omega, Finset.sum_range_succ, Finset.sum_range_succ,
+    h2, Finset.sum_add_distrib]
+  simp
+  omega
+
+lemma f_closed (N : ℕ) (h : N % 6 = 2 ∨ N % 6 = 4) : 12 * f N = N ^ 2 + 6 * N + 8 := by
+  induction N using Nat.strong_induction_on with
+  | _ N ih =>
+    rcases lt_or_ge N 6 with hN | hN
+    · interval_cases N <;> first | decide | omega
+    · obtain ⟨M, rfl⟩ := Nat.exists_eq_add_of_le' hN
+      rw [f_step]
+      linarith [ih M (by omega) (by omega)]
+
+lemma pow_mod6 (n : ℕ) (hn : 0 < n) : 2 ^ n % 6 = 2 ∨ 2 ^ n % 6 = 4 := by
+  induction n with
+  | zero => omega
+  | succ k ih =>
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · left; decide
+    · rcases ih hk with h | h <;> [right; left] <;> omega
+
+lemma closed (n : ℕ) (hn : 0 < n) : 12 * a n = 8 + 3 * 2 ^ (n + 1) + 4 ^ n := by
+  rw [a_eq, f_closed _ (pow_mod6 n hn), ← pow_right_comm]
+  ring
+
+end OMA.S_oeis_a274232
+
+open OMA.S_oeis_a274232 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a274232.main := by
-  have St : ∀ N, f (N + 6) = f N + 3 * (N / 3 + 1) + ((N + 6 - (N / 3 + 1)) / 2 + 1 - (N / 3 + 1))
-      + ((N + 6 - (N / 3 + 2)) / 2 + 1 - (N / 3 + 2)) := fun N => by
-    rw [f, f, show (N + 6) / 3 + 1 = N / 3 + 1 + 1 + 1 by omega, sum_range_succ, sum_range_succ,
-      sum_congr (s₁ := range (N / 3 + 1)) rfl fun c hc =>
-        show (N + 6 - c) / 2 + 1 - c = (N - c) / 2 + 1 - c + 3 by simp at hc; omega, sum_add_distrib]
-    simp; ring
-  have P : ∀ m, 12 * f (6 * m + 2) = (6 * m + 2) ^ 2 + 6 * (6 * m + 2) + 8 ∧
-      12 * f (6 * m + 4) = (6 * m + 4) ^ 2 + 6 * (6 * m + 4) + 8 := fun m => by
-    induction m with
-    | zero => decide
-    | succ m ih =>
-      rw [show 6 * (m + 1) + 2 = 6 * m + 2 + 6 by ring, show 6 * (m + 1) + 4 = 6 * m + 4 + 6 by ring,
-        St, St, show (6 * m + 2) / 3 = 2 * m by omega, show (6 * m + 4) / 3 = 2 * m + 1 by omega,
-        show (6 * m + 2 + 6 - (2 * m + 1)) / 2 + 1 - (2 * m + 1) = 3 by omega,
-        show (6 * m + 2 + 6 - (2 * m + 2)) / 2 + 1 - (2 * m + 2) = 2 by omega,
-        show (6 * m + 4 + 6 - (2 * m + 1 + 1)) / 2 + 1 - (2 * m + 1 + 1) = 3 by omega,
-        show (6 * m + 4 + 6 - (2 * m + 1 + 2)) / 2 + 1 - (2 * m + 1 + 2) = 1 by omega]
-      constructor <;> nlinarith [ih]
-  have cl : ∀ n, 0 < n → 12 * a n = 8 + 3 * 2 ^ (n + 1) + 4 ^ n := fun n hn => by
-    have h3 : ¬ 3 ∣ 2 ^ n := fun h => by have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h; omega
-    have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 hn.ne'
-    obtain ⟨m, hm | hm⟩ : ∃ m, 2 ^ n = 6 * m + 2 ∨ 2 ^ n = 6 * m + 4 := ⟨2 ^ n / 6, by omega⟩ <;>
-    rw [show a n = f (2 ^ n) by simp [a, f], show 4 ^ n = 2 ^ n * 2 ^ n by rw [← mul_pow]; norm_num,
-      pow_succ, hm] <;> nlinarith [P m]
-  refine ⟨cl, fun n hn => ?_⟩
+  refine ⟨closed, fun n hn => ?_⟩
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-  have := cl (m + 1) (by omega); have := cl (m + 2) (by omega); have := cl (m + 3) (by omega)
-  have := cl (m + 4) (by omega)
-  simp only [show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega,
-    show m + 4 - 3 = m + 1 by omega, pow_succ] at *
+  have := closed (m + 1) (by omega)
+  have := closed (m + 2) (by omega)
+  have := closed (m + 3) (by omega)
+  have := closed (m + 4) (by omega)
+  simp only [Nat.reduceSubDiff, pow_succ] at *
   omega
