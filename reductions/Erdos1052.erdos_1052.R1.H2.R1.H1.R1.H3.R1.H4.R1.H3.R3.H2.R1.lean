@@ -197,17 +197,25 @@ theorem seed_card_partition {n a : ℕ} (ha : a ≠ 0) (hn : n ≠ 0)
     (fun q => q%3 = 2 ∧ ¬q ∣ a ∧ ¬q^2 ∣ 2^(q-1)-1)
   change T.card = E.card + W.card + C.card
   have hB : B ≠ 0 := by dsimp [B]; positivity
+  have hEgcd : Nat.gcd B a ≠ 0 := Nat.gcd_ne_zero_left hB
+  have hCgcd : Nat.gcd B (n/B) ≠ 0 := Nat.gcd_ne_zero_left hB
   have hE (q) : q ∈ E ↔ q.Prime ∧ q ∣ B ∧ q ∣ a ∧ q%3 = 2 := by
-    simp only [E, Finset.mem_filter, Nat.mem_primeFactors, Nat.dvd_gcd_iff,
-      Nat.gcd_ne_zero_left hB, and_true]
-    tauto
+    simp only [E, Finset.mem_filter, Nat.mem_primeFactors, Nat.dvd_gcd_iff]
+    constructor
+    · rintro ⟨⟨hp, ⟨hleft, hright⟩, _⟩, hrest⟩
+      exact ⟨hp, hleft, hright, hrest⟩
+    · rintro ⟨hp, hleft, hright, hrest⟩
+      exact ⟨⟨hp, ⟨hleft, hright⟩, hEgcd⟩, hrest⟩
   have hW (q) : q ∈ W ↔ q.Prime ∧ q ∣ B ∧ q%3 = 2 ∧ ¬q ∣ a ∧ q^2 ∣ 2^(q-1)-1 := by
     simp only [W, Finset.mem_filter, Nat.mem_primeFactors, hB, and_true]
     tauto
   have hC (q) : q ∈ C ↔ q.Prime ∧ q ∣ B ∧ q ∣ n/B ∧ q%3 = 2 ∧ ¬q ∣ a ∧ ¬q^2 ∣ 2^(q-1)-1 := by
-    simp only [C, Finset.mem_filter, Nat.mem_primeFactors, Nat.dvd_gcd_iff,
-      Nat.gcd_ne_zero_left hB, and_true]
-    tauto
+    simp only [C, Finset.mem_filter, Nat.mem_primeFactors, Nat.dvd_gcd_iff]
+    constructor
+    · rintro ⟨⟨hp, ⟨hleft, hright⟩, _⟩, hrest⟩
+      exact ⟨hp, hleft, hright, hrest⟩
+    · rintro ⟨hp, hleft, hright, hrest⟩
+      exact ⟨⟨hp, ⟨hleft, hright⟩, hCgcd⟩, hrest⟩
   have hT (q) : q ∈ T ↔ q.Prime ∧ q ∣ B ∧ q%3 = 2 := by
     simp only [T, Finset.mem_filter, Nat.mem_primeFactors, hB, and_true]
     tauto
