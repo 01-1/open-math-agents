@@ -50,8 +50,8 @@ theorem G : A = (1 + 7 * X - 3 * X ^ 2 + 8 * X ^ 3 + 32 * X ^ 4) * ((1 - X) * (1
     simp only [map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, A, coeff_C]
     rcases Nat.lt_or_ge n 5 with hn | hn
     · interval_cases n <;> norm_num [F]
-    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-      simp only [show 1 ≤ m + 5 by omega, show 2 ≤ m + 5 by omega, show 3 ≤ m + 5 by omega, show 4 ≤ m + 5 by omega, show 5 ≤ m + 5 by omega, show m + 5 ≠ 0 by omega, show m + 4 ≠ 0 by omega, show m + 3 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 1 ≠ 0 by omega, show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m + 0 by omega, ↓reduceIte]
+    · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
+      simp (disch := omega) only [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m + 0 by omega, ↓reduceIte, if_pos, if_neg]
       rw [F (m + 5), F (m + 4), F (m + 3), F (m + 2), F (m + 1), F (m + 0)]
       ring
   rw [← k, mul_assoc, PowerSeries.mul_inv_cancel _ hd, mul_one]
