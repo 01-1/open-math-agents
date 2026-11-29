@@ -144,9 +144,8 @@ def H2 : Prop := ∀ q : ℕ, q.Prime → 1200 < q → q % 8 = 3 →
     5000 < q →
     ∃ k x : ℕ, x % 3 = 2 ∧ x ∣ (2 ^ (2 * q ^ k) + 1) / 5
 
-/-- Every entry in the finite range has a kernel-checked quotient witness. -/
-theorem verified_finite_range : H1 := by
-  intro q hq hlo hmod hhi
+private theorem witness_at (q : ℕ) (hq : q.Prime) (hlo : 1200 < q) (hmod : q % 8 = 3) (hhi : q ≤ 5000) :
+    ∃ w ∈ witnesses, w.1 = q := by
   let j : Fin 475 := ⟨(q - 1203) / 8, by omega⟩
   have hqj : 1203 + 8 * j.val = q := by dsimp [j]; omega
   have hjmem : j.val ∈ cover.map Prod.fst := by rw [cover_domain]; exact List.mem_range.mpr j.isLt
@@ -161,11 +160,177 @@ theorem verified_finite_range : H1 := by
       exact (hbad.1.2.ne he.symm).elim
     · exact hgood
   obtain ⟨w, hw, he⟩ := List.any_eq_true.mp hfound
+  exact ⟨w, hw, beq_iff_eq.mp he⟩
+
+/-- Every entry in the finite range has a kernel-checked quotient witness. -/
+theorem verified_finite_range : H1 := by
+  intro q hq hlo hmod hhi
+  obtain ⟨w, hw, hwq⟩ := witness_at q hq hlo hmod hhi
   have hcheck := List.all_eq_true.mp witness_checks w hw
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hcheck
-  have hwq : w.1 = q := beq_iff_eq.mp he
   rw [hwq] at hcheck
   exact from_certificate hcheck.1 hcheck.2.1 hcheck.2.2
+
+-- The coprimality and residue lemmas for consecutive levels follow @Denyven's
+-- merged reduction for the q = 1 mod 8 branch.
+private theorem exponent_prime_avoids {q : ℕ} (hp : q.Prime) (hq : 5<q) (k : ℕ) :
+    ¬ q ∣ 4^(q^k)+1 := by
+  let : Fact q.Prime := ⟨hp⟩
+  have frob (j : ℕ) : (4:ZMod q)^(q^j)=4 := by
+    induction j with
+    | zero => simp
+    | succ j ih => rw [pow_succ,pow_mul,ih,ZMod.pow_card]
+  intro d
+  have z := (ZMod.natCast_eq_zero_iff _ _).mpr d
+  push_cast at z
+  rw [frob] at z
+  have q5 : q ∣ 5 := (ZMod.natCast_eq_zero_iff _ _).mp (by norm_num at z ⊢; exact z)
+  exact (Nat.not_le_of_gt hq) (Nat.le_of_dvd (by decide) q5)
+
+private theorem primitive_layer {q : ℕ} (hp : q.Prime) (hq : 5<q) (k : ℕ) :
+    let a := 4^(q^k)
+    let c := (a^q+1)/(a+1)
+    1<c ∧ (a+1).Coprime c ∧ c%3=1 := by
+  intro a c
+  have qodd := hp.odd_of_ne_two (by omega : q≠2)
+  have apos : 2 ≤ a := by
+    have h:=Nat.pow_le_pow_right (by decide : 0<4) (Nat.pow_pos hp.pos : 1 ≤ q^k)
+    simpa [a] using (show 2 ≤ 4^1 from by decide).trans h
+  have div : a+1∣a^q+1 := by simpa using qodd.nat_add_dvd_pow_add_pow a 1
+  have eq : (a+1)*c=a^q+1 := Nat.mul_div_cancel' div
+  have large : 1<c := by
+    have h2 := Nat.pow_le_pow_right (show 0<a by omega) (show 2≤q by omega)
+    have hw : a+1 < a^q+1 := by nlinarith
+    by_contra! small
+    have back := Nat.mul_le_mul_left (a+1) small
+    rw [eq,Nat.mul_one] at back
+    omega
+  refine ⟨large,?_,?_⟩
+  · apply Nat.coprime_of_dvd
+    intro r hr ra rc
+    have nr : ¬r ∣ a := fun h => hr.not_dvd_one ((Nat.dvd_add_iff_right h).mpr ra)
+    have re : r≠2 := by
+      rintro rfl
+      exact nr ((by decide : 2∣4).trans (dvd_pow_self 4 (Nat.pow_pos hp.pos).ne'))
+    let : Fact r.Prime := ⟨hr⟩
+    have rq : r≠q := by rintro rfl; exact exponent_prime_avoids hr hq k ra
+    have no : ¬r ∣ q := fun h => rq ((Nat.prime_dvd_prime_iff_eq hr hp).mp h)
+    have lte := padicValNat.pow_add_pow (hr.odd_of_ne_two re) (y:=1) ra nr qodd
+    rw [one_pow,padicValNat.eq_zero_of_not_dvd no,Nat.add_zero,←eq,
+      padicValNat.mul (by omega : a+1≠0) (by omega : c≠0)] at lte
+    have val := (padicValNat_dvd_iff_le (by omega : c≠0)).mp
+      (show r^1∣c by simpa using rc)
+    omega
+  · have a3 : a≡1 [MOD 3] := by simpa only [one_pow] using
+      (show 4≡1 [MOD 3] by decide).pow (q^k)
+    have ap3 : a^q≡1 [MOD 3] := by simpa only [one_pow] using a3.pow q
+    have s3 : (a+1)%3=2 := a3.add_right 1
+    have t3 : (a^q+1)%3=2 := ap3.add_right 1
+    have em := congrArg (fun x : ℕ => x%3) eq
+    change ((a+1)*c)%3=(a^q+1)%3 at em
+    rw [Nat.mul_mod,s3,t3] at em
+    have : c%3=0 ∨ c%3=1 ∨ c%3=2 := by omega
+    rcases this with h|h|h <;> simp_all
+
+private theorem prime_factor_two_mod_three {u : ℕ} (hu : u % 3 = 2) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ u ∧ p % 3 = 2 := by
+  induction u using Nat.recOnMul with
+  | zero => omega
+  | one => omega
+  | prime p hp => exact ⟨p, hp, dvd_rfl, hu⟩
+  | mul u v ihu ihv =>
+    by_cases h : u % 3 = 2
+    · obtain ⟨p, hp, hd, hpm⟩ := ihu h
+      exact ⟨p, hp, hd.mul_right v, hpm⟩
+    · have hv : v % 3 = 2 := by
+        rw [Nat.mul_mod] at hu
+        have h₁ := Nat.mod_lt u (by decide : 0 < 3)
+        have h₂ := Nat.mod_lt v (by decide : 0 < 3)
+        interval_cases (u % 3) <;> interval_cases (v % 3) <;> omega
+      obtain ⟨p, hp, hd, hpm⟩ := ihv hv
+      exact ⟨p, hp, hd.mul_left u, hpm⟩
+
+private theorem coprime_of_mod {x B : ℕ} (h : Nat.gcd x (B % x) = 1) : x.Coprime B := by
+  rw [Nat.coprime_iff_gcd_eq_one, Nat.gcd_rec, Nat.gcd_comm]
+  exact h
+
+private theorem coprime_div_of_mod {x B : ℕ} (hx : 0 < x) (hd : x ∣ B)
+    (h : Nat.gcd x ((B % (x * x)) / x) = 1) : x.Coprime (B / x) := by
+  obtain ⟨y, hy⟩ := hd
+  rw [hy, Nat.mul_mod_mul_left, Nat.mul_div_cancel_left _ hx] at h
+  rw [hy, Nat.mul_div_cancel_left _ hx]
+  exact coprime_of_mod h
+
+private theorem coprime_pair_in_layer {q j x f : ℕ} (hq : q.Prime) (hq5 : 5 < q)
+    (hx : x % 3 = 2) (hf : 2 * q ^ (j+1) < 16 ^ f)
+    (hdiv : (modPower (5*x) f 2 (2*q^(j+1)) + 1) % (5*x) = 0)
+    (hold : Nat.gcd x ((modPower x f 2 (2*q^j) + 1) % x) = 1)
+    (hfresh : Nat.gcd x (((modPower (x*x) f 2 (2*q^(j+1)) + 1) % (x*x)) / x) = 1) :
+    ∃ p r : ℕ, p.Prime ∧ r.Prime ∧ p ≠ r ∧ p % 3 = 2 ∧ r % 3 = 2 ∧
+      p ∣ 4^(q^(j+1)) + 1 ∧ r ∣ 4^(q^(j+1)) + 1 ∧
+      ¬ p ∣ 4^(q^j) + 1 ∧ ¬ r ∣ 4^(q^j) + 1 := by
+  let a := 4^(q^j)
+  let B := a^q+1
+  let C := B/(a+1)
+  have hprev : 2*q^j < 16^f :=
+    (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right hq.pos (Nat.le_succ j))).trans_lt hf
+  have heA : 2^(2*q^j)+1 = a+1 := by simp [a, pow_mul]
+  have heB : 2^(2*q^(j+1))+1 = B := by simp [B, a, pow_succ q, pow_mul]
+  rw [modPower_eq _ _ _ _ hf, Nat.mod_add_mod, heB] at hdiv hfresh
+  rw [modPower_eq _ _ _ _ hprev, Nat.mod_add_mod, heA] at hold
+  have hxB : x ∣ B := (dvd_mul_left _ _).trans (Nat.dvd_of_mod_eq_zero hdiv)
+  have hxp : 0 < x := by omega
+  have hcpA := coprime_of_mod hold
+  have hcpB := coprime_div_of_mod hxp hxB hfresh
+  have eqC : (a+1)*C=B := Nat.mul_div_cancel' (by
+    simpa [B] using (hq.odd_of_ne_two (by omega)).nat_add_dvd_pow_add_pow a 1)
+  have xC : x ∣ C := hcpA.dvd_of_dvd_mul_left (eqC.symm ▸ hxB)
+  have cB : C ∣ B := eqC ▸ dvd_mul_left _ _
+  have hclayer := primitive_layer hq hq5 j
+  have hC3 : C % 3 = 1 := hclayer.2.2
+  have hcopLayer : (a+1).Coprime C := hclayer.2.1
+  obtain ⟨y, hy⟩ := xC
+  have hDy : y ∣ B / x := Nat.dvd_div_of_mul_dvd (hy ▸ cB)
+  have hxy := hcpB.coprime_dvd_right hDy
+  have hy3 : y % 3 = 2 := by
+    rw [hy, Nat.mul_mod, hx] at hC3
+    have := Nat.mod_lt y (by decide : 0 < 3)
+    interval_cases (y % 3) <;> omega
+  obtain ⟨p, hp, hpx, hp3⟩ := prime_factor_two_mod_three hx
+  obtain ⟨r, hr, hry, hr3⟩ := prime_factor_two_mod_three hy3
+  have hpC : p ∣ C := hpx.trans (hy ▸ dvd_mul_right _ _)
+  have hrC : r ∣ C := hry.trans (hy ▸ dvd_mul_left _ _)
+  have hne : p ≠ r := fun he => hp.not_dvd_one (hxy.gcd_eq_one ▸ Nat.dvd_gcd hpx (he ▸ hry))
+  have hnew (s : ℕ) (hs : s.Prime) (hc : s ∣ C) : ¬ s ∣ a+1 := fun h =>
+    hs.not_dvd_one (hcopLayer.gcd_eq_one ▸ Nat.dvd_gcd h hc)
+  have he : 4^(q^(j+1))+1 = B := by simp [B, a, pow_succ q, pow_mul]
+  rw [he]
+  exact ⟨p,r,hp,hr,hne,hp3,hr3,hpC.trans cB,hrC.trans cB,hnew p hp hpC,hnew r hr hrC⟩
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 1200000 in
+private theorem separations : witnesses.all (fun w =>
+    decide (0 < w.2.1 ∧ w.2.1 ≤ 39) &&
+    Nat.gcd w.2.2.1 ((modPower w.2.2.1 w.2.2.2 2 (2*w.1^(w.2.1-1)) + 1) % w.2.2.1) == 1 &&
+    Nat.gcd w.2.2.1 (((modPower (w.2.2.1*w.2.2.1) w.2.2.2 2 (2*w.1^w.2.1) + 1) %
+      (w.2.2.1*w.2.2.1)) / w.2.2.1) == 1) = true := by
+  decide +kernel
+
+/-- Every prime in the finite range has two distinct new prime divisors of residue two at one level. -/
+theorem verified_two_new_factors (q : ℕ) (hq : q.Prime) (hlo : 1200 < q) (hmod : q % 8 = 3) (hhi : q ≤ 5000) :
+    ∃ k p r : ℕ, 0 < k ∧ k ≤ 39 ∧ p.Prime ∧ r.Prime ∧ p ≠ r ∧ p % 3 = 2 ∧ r % 3 = 2 ∧
+      p ∣ 4^(q^k)+1 ∧ r ∣ 4^(q^k)+1 ∧ ¬ p ∣ 4^(q^(k-1))+1 ∧ ¬ r ∣ 4^(q^(k-1))+1 := by
+  obtain ⟨w, hw, hwq⟩ := witness_at q hq hlo hmod hhi
+  have hgood := List.all_eq_true.mp witness_checks w hw
+  have hsep := List.all_eq_true.mp separations w hw
+  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, hwq] at hgood hsep
+  generalize hk : w.2.1 = k at hgood hsep
+  cases k with
+  | zero => omega
+  | succ j =>
+    simp only [Nat.succ_sub_one] at hsep
+    obtain ⟨p, r, h⟩ := coprime_pair_in_layer hq (by omega) hgood.1 hgood.2.1 hgood.2.2 hsep.1.2 hsep.2
+    exact ⟨j+1, p, r, Nat.succ_pos _, hsep.1.1.2, h⟩
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_R2_H2_R1.H2 := by
   intro covered remaining q hq hlo hmod
