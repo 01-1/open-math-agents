@@ -231,3 +231,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a228781.main := by
   have hirr := (Polynomial.IsPrimitive.Int.irreducible_iff_irreducible_map_cast
     (OMA.P_oeis_a228781.fZ_monic m).isPrimitive).mp (OMA.P_oeis_a228781.fZ_irr m hm hp)
   exact (minpoly.eq_of_irreducible_of_monic hirr haeval ((OMA.P_oeis_a228781.fZ_monic m).map _)).symm
+
+-- The statement statements/oeis-a228781.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
