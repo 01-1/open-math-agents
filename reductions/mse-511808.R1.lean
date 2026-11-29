@@ -17,8 +17,8 @@ Notation, for a natural number x:
 H1 (linear sieve, lower bound): c * pi(x) * V(x) - R(x) ≤ |S(x)| for large x.
   The Jurkat-Richert theorem with density g(d) = 1 / phi(d) on odd d, g(2) = 0:
   S(A, z) ≥ X V(z) (f(s) + o(1)) - sum over d < D, d | P(z) of |r_d|, and f(s) > 0 for s > 2.
-  Halberstam and Richert, Sieve Methods (1974), Theorem 8.4; Friedlander and Iwaniec,
-  Opera de Cribro (2010), Theorem 11.12; Iwaniec and Kowalski, Analytic Number Theory (2004),
+  Halberstam and Richert, Sieve Methods (1974), Chapter 8; Friedlander and Iwaniec,
+  Opera de Cribro (2010), Chapter 11; Iwaniec and Kowalski, Analytic Number Theory (2004),
   Chapter 6. R(x) sums over more moduli than the theorem needs, and S(x) drops at most p = 2.
 H2 (Bombieri-Vinogradov, level x ^ (1/3)): R(x) ≤ eps * x / log x ^ 2 for large x, for every eps > 0.
   Bombieri, On the large sieve, Mathematika 12 (1965); A. I. Vinogradov (1965);
