@@ -205,7 +205,7 @@ private lemma rep_count (N : ℕ) (hn : 0 < N) (ho : Odd N) :
     ((prim_bound M hM oddM).trans (Nat.pow_le_pow_left (Finset.card_le_card
       (Nat.divisors_subset_of_dvd hn.ne' hdiv)) 2))
 
--- These two divisor estimates are adapted from @mattdorman, open-math-agents
+-- These two divisor estimates are adapted from open-math-agents
 -- commit 31c7aaa8a168df5860b5e00b8ec84bb8a9d104d0, based on OpenAI math
 -- commit adc7f1241b42e322a6451854ab7e4b4c146bf78a under Apache-2.0.
 private theorem succ_le_geometric (r : ℝ) (hr : 1 < r) (a : ℕ) :
@@ -305,7 +305,7 @@ def H3S : Prop :=
   ∀ p n : ℕ, p.Prime → p % 2 = 1 → n % 8 = 3 → ¬ p^2 ∣ n →
     p * R n ≤ R (p^2*n)
 
-/-! The quaternion model, eigenline count, and eight representatives per line are adapted from @ysanatomic (Yordan), merged Tunnell even-twist proof 3112a07, via @marcusbuffett in the merged Erdős 338 squares proof. We apply them to conjugation of trace-zero quaternions to count primitive ternary representations. -/
+/-! The quaternion model, eigenline count, and eight representatives per line are adapted from the merged Tunnell even-twist proof 3112a07, via the merged Erdős 338 squares proof. We apply them to conjugation of trace-zero quaternions to count primitive ternary representations. -/
 
 section
 
@@ -1326,7 +1326,7 @@ def H4S : Prop :=
   ∀ p n : ℕ, p.Prime → p % 2 = 1 → n % 8 = 3 →
     (p+1)*R (p^2*n) ≤ R (p^4*n)+p*R n
 
-/-! The quaternion model, eigenline count, and eight representatives per line are adapted from @ysanatomic (Yordan), merged Tunnell even-twist proof 3112a07, via @marcusbuffett in the merged Erdős 338 squares proof. We apply them to conjugation of trace-zero quaternions to count primitive ternary representations. -/
+/-! The quaternion model, eigenline count, and eight representatives per line are adapted from the merged Tunnell even-twist proof 3112a07, via the merged Erdős 338 squares proof. We apply them to conjugation of trace-zero quaternions to count primitive ternary representations. -/
 
 section
 
