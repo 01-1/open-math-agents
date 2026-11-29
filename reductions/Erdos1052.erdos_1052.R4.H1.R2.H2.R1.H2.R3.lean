@@ -22,7 +22,16 @@ At any size cutoff, exterior overlapping components carry at least a third
 of the reciprocal shifted weight of exterior components. Here exterior means
 that the base does not divide the binary shift. Explicit estimates control
 the loss on removing the seed, including the whole power-of-two exponent
-branch a ≥ 8. The unrestricted finiteness conjecture remains open.
+branch a ≥ 8.
+
+We also study the odd primes dividing two different factors in the divisor-sum
+identity. At odd binary exponent, every solution other than six has sum of
+reciprocals of these distinct primes at least 17/1553. The Mersenne-chain
+estimate is related to S. W. Graham, Unitary perfect numbers with squarefree
+odd part, Fibonacci Quarterly 27 (1989), 317–322. Here components can have
+arbitrary exponents. If no odd prime is shared and a ≥ 5, then a is 2
+modulo 4 and the exponents of 3 and 7 are both one. The unrestricted
+finiteness conjecture remains open.
 -/
 namespace OMA.R_Erdos1052_erdos_1052_R4_H1_R2_H2_R1_H2_R3
 /-- A block records its least base and the reciprocal of its abundancy. -/
@@ -729,54 +738,45 @@ private lemma edge_gain {n x y : ℕ} (xm : x ∈ components n) (xx : 2 < x) (yy
     apply (div_le_div_iff₀ (by linarith) (by linarith)).mpr
     nlinarith only [lq]
 
-/-- At every component cutoff the product of inverse abundancies is bounded
-below by the product of endpoint weights on shared rows. The endpoint weight
-is at least (x-1)/(x+1), with improvements at 3 and 5 when 3 is a full component. -/
-theorem shared_product_at_cutoff {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (many : 1 < (oddBases n).card) (X : ℕ) :
-    let S := (oddBases n).filter (fun p => comp n p ≤ X)
-    (∏ p ∈ S.filter (fun p => p ∈ sharedRows n), (unitWeight (comp n p) * potential n (comp n p))) ≤
-      ∏ p ∈ S, unitWeight (comp n p) := by
+private theorem product_on_closed_rows {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (S D₀ : Finset ℕ) (subS : S ⊆ oddBases n)
+    (cover : ∀p∈S, p∉D₀ → ∃q∈S,comp n q ∣ halfRow n p) :
+    (∏p∈S.filter (fun p => p∈D₀),unitWeight (comp n p)*potential n (comp n p)) ≤
+      ∏p∈S,unitWeight (comp n p) := by
   classical
-  let S := (oddBases n).filter (fun p => comp n p ≤ X)
-  let D := S.filter (fun p => p ∈ sharedRows n)
-  let G := S.filter (fun p => p ∉ sharedRows n)
+  let D := S.filter (fun p => p ∈ D₀)
+  let G := S.filter (fun p => p ∉ D₀)
   let t := fun p => potential n (comp n p)
   let w := fun p => unitWeight (comp n p)
   let d := fun p => w p*t p
   change (∏ p∈D,d p) ≤ ∏p∈S,w p
-  have child (p) (pm : p ∈ G) : ∃ q ∈ S, q ∣ halfRow n p ∧ comp n q ∣ halfRow n p := by
-    obtain ⟨sm,clean⟩ := Finset.mem_filter.mp pm
-    obtain ⟨om,small⟩ := Finset.mem_filter.mp sm
-    obtain ⟨q,qm,dv,le⟩ := one_child h many om clean
-    have := (component_data h.2.ne' om).1
-    have sz : halfRow n p ≤ comp n p := by dsimp only [halfRow]; omega
-    exact ⟨q,Finset.mem_filter.mpr ⟨qm,(Nat.le_of_dvd (by have := half_pos h.2.ne' om; omega) le).trans (sz.trans small)⟩,dv,le⟩
-  choose! f mem dvd le using child
+  choose! f mem le using fun p (m : p ∈ G) => cover p (Finset.mem_filter.mp m).1 (Finset.mem_filter.mp m).2
   have inj : Set.InjOn f ↑G := by
     intro p pm r rm eq
     by_contra ne
     obtain ⟨sm,clean⟩ := Finset.mem_filter.mp pm
-    have om := (Finset.mem_filter.mp sm).1
-    have orm := (Finset.mem_filter.mp (Finset.mem_filter.mp rm).1).1
-    have cp : (halfRow n p).Coprime (n / halfRow n p) :=
-      Classical.not_not.mp (fun b => clean (Finset.mem_filter.mpr ⟨om,b⟩))
-    have dv : f p ∣ halfRow n r := eq ▸ dvd r rm
-    have one := Nat.eq_one_of_dvd_coprimes cp (dvd p pm) (dv.trans
-      ((other_half_dvd_shift h.2.ne' orm).trans (other_row_dvd h om (Finset.mem_erase.mp orm).2 (Ne.symm ne))))
-    exact (Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp (Finset.mem_filter.mp (mem p pm)).1).2).ne_one one
+    have om := subS sm
+    have orm := subS (Finset.mem_filter.mp rm).1
+    have fm := subS (mem p pm)
+    have pr := Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp fm).2
+    have dv : f p ∣ halfRow n r := (Nat.dvd_ordProj_of_dvd h.2.ne' pr
+      (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp fm).2)).trans (eq ▸ le r rm)
+    have co := dv.trans ((other_half_dvd_shift h.2.ne' orm).trans
+      (other_row_dvd h om (Finset.mem_erase.mp orm).2 (Ne.symm ne)))
+    exact (Nat.not_dvd_ordCompl pr h.2.ne') (co.trans
+      (Nat.div_dvd_div_left (half_dvd h om) (le p pm)))
   have pos (p) (m : p ∈ S) : (2:ℚ) < comp n p := by
-    exact_mod_cast (component_data h.2.ne' (Finset.mem_filter.mp m).1).1
+    exact_mod_cast (component_data h.2.ne' (subS m)).1
   have tp (p) (m : p ∈ S) : 0 < t p := by
     have z := pos p m
     exact lt_of_lt_of_le (show 0 < reserve (comp n p) by dsimp only [reserve]; apply div_pos <;> linarith) (potential_ge ..)
   have t1 (p) (m : p ∈ S) : t p ≤ 1 :=
-    potential_le_one _ _ (component_data h.2.ne' (Finset.mem_filter.mp m).1).1
+    potential_le_one _ _ (component_data h.2.ne' (subS m)).1
   have dp (p) (m : p ∈ S) : 0 ≤ d p := by
     exact mul_nonneg (by dsimp only [w,unitWeight]; positivity) (tp p m).le
   have less (p) (m : p ∈ G) : t (f p) ≤ d p := by
-    have om := (Finset.mem_filter.mp (Finset.mem_filter.mp m).1).1
-    have fm := (Finset.mem_filter.mp (mem p m)).1
+    have om := subS (Finset.mem_filter.mp m).1
+    have fm := subS (mem p m)
     exact edge_gain (Finset.mem_image_of_mem _ om) (component_data h.2.ne' om).1
       (component_data h.2.ne' fm).1 (le p m) (component_data h.2.ne' om).2
   have sub : G.image f ⊆ S := by
@@ -792,6 +792,35 @@ theorem shared_product_at_cutoff {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   exact le_of_mul_le_mul_right (a:=(∏p∈S,t p))
     ((mul_le_mul_of_nonneg_left bound (Finset.prod_nonneg (fun p m => dp p (Finset.mem_filter.mp m).1))).trans_eq all)
     (Finset.prod_pos tp)
+
+private theorem product_on_uncovered_rows {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (D₀ : Finset ℕ) (cover : ∀ p∈oddBases n, p∉D₀ →
+      ∃ q∈oddBases n, comp n q ∣ halfRow n p) (X : ℕ) :
+    let S := (oddBases n).filter (fun p => comp n p ≤ X)
+    (∏ p ∈ S.filter (fun p => p ∈ D₀), (unitWeight (comp n p) * potential n (comp n p))) ≤
+      ∏ p ∈ S, unitWeight (comp n p) := by
+  classical
+  let S := (oddBases n).filter (fun p => comp n p ≤ X)
+  apply product_on_closed_rows h S D₀ (Finset.filter_subset ..)
+  intro p sm clean
+  obtain ⟨om,small⟩ := Finset.mem_filter.mp sm
+  obtain ⟨q,qm,le⟩ := cover p om clean
+  have := (component_data h.2.ne' om).1
+  have sz : halfRow n p ≤ comp n p := by dsimp only [halfRow]; omega
+  exact ⟨q,Finset.mem_filter.mpr ⟨qm,(Nat.le_of_dvd (by have := half_pos h.2.ne' om; omega) le).trans (sz.trans small)⟩,le⟩
+
+/-- At every component cutoff the product of inverse abundancies is bounded
+below by the product of endpoint weights on shared rows. The endpoint weight
+is at least (x-1)/(x+1), with improvements at 3 and 5 when 3 is a full component. -/
+theorem shared_product_at_cutoff {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (many : 1 < (oddBases n).card) (X : ℕ) :
+    let S := (oddBases n).filter (fun p => comp n p ≤ X)
+    (∏ p ∈ S.filter (fun p => p ∈ sharedRows n), (unitWeight (comp n p) * potential n (comp n p))) ≤
+      ∏ p ∈ S, unitWeight (comp n p) := by
+  apply product_on_uncovered_rows h (sharedRows n) _ X
+  intro p pm miss
+  obtain ⟨q,qm,_,full⟩ := one_child h many pm miss
+  exact ⟨q,qm,full⟩
 
 private lemma product_loss (S : Finset ℕ) (c : ℕ → ℕ) (pos : ∀ p∈S, 2 < c p) :
     1-2*(∑p∈S,1/((c p:ℚ)+1)) ≤ ∏p∈S,endpointWeight (c p) := by
@@ -833,28 +862,28 @@ private lemma control_three {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (m : 3 
            dsimp [unitWeight,reserve,endpointWeight]; field_simp
          _ ≤ _ := mul_le_mul_of_nonneg_left (potential_ge n x) (by unfold unitWeight; positivity)
 
-private lemma factor_three_bound {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (many : 1 < (oddBases n).card) :
-    (9:ℚ)/16*(∏p∈(sharedRows n).erase 3,endpointWeight (comp n p)) ≤
+private lemma factor_three_of_cover {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (D : Finset ℕ) (sub : D ⊆ oddBases n)
+    (cover : ∀ p∈oddBases n, p∉D → ∃ q∈oddBases n, comp n q ∣ halfRow n p) :
+    (9:ℚ)/16*(∏p∈D.erase 3,endpointWeight (comp n p)) ≤
       ∏x∈components n,unitWeight x := by
   classical
   let P := oddBases n
-  let D := sharedRows n
   let w := fun p => unitWeight (comp n p)*potential n (comp n p)
   let d := fun p => endpointWeight (comp n p)
-  have all := shared_product_at_cutoff h many n
+  have all := product_on_uncovered_rows h D cover n
   have cut : P.filter (fun p => comp n p ≤ n)=P :=
     Finset.filter_true_of_mem fun p _ => Nat.le_of_dvd h.2 (Nat.ordProj_dvd n p)
   change (∏ p ∈ (P.filter (fun p => comp n p ≤ n)).filter (fun p => p ∈ D), w p) ≤
     ∏p∈P.filter (fun p => comp n p ≤ n),unitWeight (comp n p) at all
   have inter : P.filter (fun p => p ∈ D)=D :=
-    Finset.filter_mem_eq_inter.trans (Finset.inter_eq_right.mpr (Finset.filter_subset ..))
+    Finset.filter_mem_eq_inter.trans (Finset.inter_eq_right.mpr sub)
   rw [cut,inter] at all
   have inj := (OMA.R_Erdos1052_erdos_1052_R4.injOn_ppow n).mono (show (↑P : Set ℕ) ⊆ ↑n.primeFactors from Finset.erase_subset _ _)
   rw [show (∏x∈components n,unitWeight x)=∏p∈P,unitWeight (comp n p) from Finset.prod_image inj]
   apply le_trans _ all
   have pos (p) (m : p ∈ D) : (2:ℚ) < comp n p := by
-    exact_mod_cast (component_data h.2.ne' (Finset.mem_filter.mp m).1).1
+    exact_mod_cast (component_data h.2.ne' (sub m)).1
   have dn (p) (m : p∈D) : 0 ≤ d p := by
     have z := pos p m; dsimp only [d,endpointWeight]; exact div_nonneg (by linarith) (by linarith)
   have le (p) (m : p∈D) : d p ≤ w p := by
@@ -865,10 +894,10 @@ private lemma factor_three_bound {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   change (9:ℚ)/16*(∏p∈D.erase 3,d p) ≤ ∏p∈D,w p
   by_cases three : 3 ∈ D
   · rw [← Finset.mul_prod_erase D w three]
-    exact mul_le_mul (control_three h (Finset.mem_filter.mp three).1)
+    exact mul_le_mul (control_three h (sub three))
       (Finset.prod_le_prod (fun p m => dn p (Finset.mem_of_mem_erase m)) (fun p m => le p (Finset.mem_of_mem_erase m)))
       (Finset.prod_nonneg (fun p m => dn p (Finset.mem_of_mem_erase m)))
-      ((by norm_num : (0:ℚ) ≤ 9/16).trans (control_three h (Finset.mem_filter.mp three).1))
+      ((by norm_num : (0:ℚ) ≤ 9/16).trans (control_three h (sub three)))
   · rw [Finset.erase_eq_of_notMem three]
     exact (mul_le_of_le_one_left (Finset.prod_nonneg dn) (by norm_num)).trans (Finset.prod_le_prod dn le)
 
@@ -898,14 +927,14 @@ private lemma two_odd_components {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (h
   have le := mul_le_mul binary oddlower (by norm_num : (0:ℚ)≤3/4) ((by norm_num : (0:ℚ)≤4/5).trans binary)
   rw [odd_component_product h two] at le; norm_num at le
 
-/-- Shared odd rows outside the base 3 retain a positive, explicit mass
-at all binary exponents a ≥ 4. The lower bound approaches 1/18. -/
-theorem mass_shared_away_three {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (ha : 2 ≤ n.factorization 2) :
-    (1-8/(2:ℚ)^n.factorization 2)/18 ≤ ∑p∈(sharedRows n).erase 3,1/((comp n p:ℚ)+1) := by
-  obtain ⟨two,many⟩ := two_odd_components h ha
-  have loss := product_loss ((sharedRows n).erase 3) (comp n) (fun p pm =>
-    (component_data h.2.ne' (Finset.mem_filter.mp (Finset.mem_of_mem_erase pm)).1).1)
-  have bound := (mul_le_mul_of_nonneg_left loss (by norm_num : (0:ℚ)≤9/16)).trans (factor_three_bound h many)
+private theorem mass_of_cover {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (ha : 2 ≤ n.factorization 2)
+    (D : Finset ℕ) (sub : D ⊆ oddBases n)
+    (cover : ∀ p∈oddBases n, p∉D → ∃ q∈oddBases n, comp n q ∣ halfRow n p) :
+    (1-8/(2:ℚ)^n.factorization 2)/18 ≤ ∑p∈D.erase 3,1/((comp n p:ℚ)+1) := by
+  obtain ⟨two,_⟩ := two_odd_components h ha
+  have loss := product_loss (D.erase 3) (comp n) (fun p pm =>
+    (component_data h.2.ne' (sub (Finset.mem_of_mem_erase pm))).1)
+  have bound := (mul_le_mul_of_nonneg_left loss (by norm_num : (0:ℚ)≤9/16)).trans (factor_three_of_cover h D sub cover)
   have eq := odd_component_product h two
   have powpos : (0:ℚ) < (2:ℚ)^n.factorization 2 := by positivity
   have val : (∏x∈components n,unitWeight x) = ((2:ℚ)^n.factorization 2+1)/(2*(2:ℚ)^n.factorization 2) := by
@@ -919,6 +948,31 @@ theorem mass_shared_away_three {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (ha 
   rw [expr] at bound
   rw [show 8/(2:ℚ)^n.factorization 2 = 8*(1/(2:ℚ)^n.factorization 2) by ring]
   linarith only [bound]
+
+/-- Shared odd rows outside the base 3 retain a positive, explicit mass
+at all binary exponents a ≥ 4. The lower bound approaches 1/18. -/
+theorem mass_shared_away_three {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (ha : 2 ≤ n.factorization 2) :
+    (1-8/(2:ℚ)^n.factorization 2)/18 ≤ ∑p∈(sharedRows n).erase 3,1/((comp n p:ℚ)+1) := by
+  have many := (two_odd_components h ha).2
+  apply mass_of_cover h ha (sharedRows n) (Finset.filter_subset ..)
+  intro p pm miss
+  obtain ⟨q,qm,_,full⟩ := one_child h many pm miss
+  exact ⟨q,qm,full⟩
+
+/-- Bases of odd components whose half-shift contains no full odd component of n. -/
+private abbrev terminalRows (n : ℕ) : Finset ℕ :=
+  (oddBases n).filter fun p => ∀ q∈oddBases n, ¬comp n q ∣ halfRow n p
+
+private lemma terminal_cover (n p : ℕ) (pm : p∈oddBases n) (miss : p∉terminalRows n) :
+    ∃ q∈oddBases n, comp n q ∣ halfRow n p := by
+  classical
+  by_contra! bad
+  exact miss (Finset.mem_filter.mpr ⟨pm,bad⟩)
+
+/-- Only terminal rows are needed for the positive mass bound away from 3. -/
+theorem terminal_mass_away_three {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (ha : 2≤n.factorization 2) :
+    (1-8/(2:ℚ)^n.factorization 2)/18 ≤ ∑p∈(terminalRows n).erase 3,1/((comp n p:ℚ)+1) :=
+  mass_of_cover h ha (terminalRows n) (Finset.filter_subset ..) (terminal_cover n)
 
 /-- When the binary exponent is at least four, rows away from 3 alone
 carry at least 1/36 in reciprocal shifted component weight. -/
@@ -2115,6 +2169,783 @@ theorem no_external_overlap_iff_six (n : ℕ) :
     omega
   · rintro rfl
     exact ⟨Erdos1052.isUnitaryPerfect_6,by decide +kernel⟩
+
+private abbrev recipNat (x : ℕ) : ℚ := 1/(x:ℚ)
+
+private lemma dyadic_tail (S : Finset ℕ) (k : ℕ)
+    (cover : ∀ x∈S, ∃ j, x = 2^(k+j)) :
+    (∑x∈S,recipNat x) ≤ 2/(2:ℚ)^k := by
+  classical
+  choose! j hj using cover
+  let J := S.image j
+  let B := J.sup id + 1
+  have inc : S ⊆ (Finset.range B).image (fun i => 2^(k+i)) := by
+    intro x xm
+    have mem : j x ∈ J := Finset.mem_image_of_mem j xm
+    have hi := Finset.le_sup (f:=id) mem
+    exact Finset.mem_image.mpr ⟨j x,Finset.mem_range.mpr (by dsimp [B]; simpa using Nat.lt_succ_of_le hi),(hj x xm).symm⟩
+  have geom (b : ℕ) : (∑i∈Finset.range b,recipNat (2^(k+i))) =
+      2/(2:ℚ)^k - 2/(2:ℚ)^(k+b) := by
+    induction b with
+    | zero => simp
+    | succ b ih =>
+      rw [Finset.sum_range_succ, ih]
+      simp only [recipNat,Nat.cast_pow,Nat.cast_ofNat,Nat.add_succ,pow_succ]
+      ring
+  calc
+    _ ≤ ∑x∈(Finset.range B).image (fun i => 2^(k+i)),recipNat x :=
+      Finset.sum_le_sum_of_subset_of_nonneg inc (fun _ _ _ => by dsimp [recipNat]; positivity)
+    _ = ∑i∈Finset.range B,recipNat (2^(k+i)) := Finset.sum_image (by
+      intro i _ j _ eq
+      have h' := pow_right_injective₀ (by decide : 0 < (2:ℕ)) (by decide : (2:ℕ)≠1) eq
+      omega)
+    _ ≤ _ := by rw [geom]; exact sub_le_self _ (by positivity)
+
+private lemma pure_shift_bound (S : Finset ℕ)
+    (shape : ∀x∈S, x=32 ∨ x=128 ∨ ∃j, x=2^(10+j)) :
+    (∑x∈S,recipNat x) ≤ 21/512 := by
+  classical
+  have tail := dyadic_tail ((S.erase 32).erase 128) 10 (by
+    intro x m
+    have m' := Finset.mem_of_mem_erase m
+    exact ((shape x (Finset.mem_of_mem_erase m')).resolve_left (Finset.ne_of_mem_erase m')).resolve_left
+      (Finset.ne_of_mem_erase m))
+  have step (V : Finset ℕ) (x : ℕ) : (∑y∈V,recipNat y) ≤ recipNat x + ∑y∈V.erase x,recipNat y := by
+    by_cases mem : x∈V
+    · exact (Finset.add_sum_erase V _ mem).symm.le
+    · rw [Finset.erase_eq_of_notMem mem]; exact le_add_of_nonneg_left (by dsimp [recipNat]; positivity)
+  have a := step S 32
+  have b := step (S.erase 32) 128
+  norm_num [recipNat] at a b tail ⊢
+  linarith
+
+/-- A finite family of even integers supported on 2 and Q. Charging each
+integer with an odd prime factor to its quotient by one such prime gives
+a reciprocal-sum bound without counting multiplicities of representations. -/
+private lemma mixed_shift_bound (N : ℕ) (Q A : Finset ℕ)
+    (oddQ : ∀q∈Q, Odd q)
+    (admissible : ∀ x∈A, 0<x ∧ x≤N ∧ 2∣x ∧ ∀q∈x.primeFactors, q≠2 → q∈Q)
+    (mixed : ∀ x∈A, ∃ q∈Q, q∣x) :
+    (∑x∈A,recipNat x) ≤ (∑q∈Q,recipNat q)*(1+∑x∈A,recipNat x) ∨
+    1 ≤ ∑q∈Q,recipNat q := by
+  classical
+  let D := (Finset.Icc 1 N).filter fun x => 2∣x ∧ ∀q∈x.primeFactors, q≠2 → q∈Q
+  let pure := fun x : ℕ => ¬∃ q∈Q, q∣x
+  let M := D.filter fun x => ¬pure x
+  let R := ∑q∈Q,recipNat q
+  let E := ∑x∈M,recipNat x
+  have am : A⊆M := by
+    intro x xm
+    obtain ⟨xp,xn,xe,fac⟩ := admissible x xm
+    exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨xp,xn⟩,xe,fac⟩,
+      fun hp => hp (mixed x xm)⟩
+  have ae : (∑x∈A,recipNat x) ≤ E :=
+    Finset.sum_le_sum_of_subset_of_nonneg am (fun _ _ _ => by dsimp [recipNat]; positivity)
+  have pure_cap : (∑x∈D.filter pure,recipNat x) ≤ 1 := by
+    apply (dyadic_tail _ 1 _).trans (by norm_num)
+    intro x xm
+    obtain ⟨xd,pur⟩ := Finset.mem_filter.mp xm
+    obtain ⟨ran,even,fac⟩ := Finset.mem_filter.mp xd
+    have xp := (Finset.mem_Icc.mp ran).1
+    have xc : ordCompl[2] x=1 := by
+      by_contra ne
+      obtain ⟨q,pr,dv⟩ := Nat.exists_prime_and_dvd ne
+      have xn : x≠0 := by omega
+      have qx := dv.trans (Nat.ordCompl_dvd x 2)
+      have q2 : q≠2 := fun eq => Nat.not_dvd_ordCompl Nat.prime_two xn (eq ▸ dv)
+      exact pur ⟨q,fac q (Nat.mem_primeFactors.mpr ⟨pr,qx,xn⟩) q2,qx⟩
+    have eq := Nat.ordProj_mul_ordCompl_eq_self x 2
+    rw [xc,Nat.mul_one] at eq
+    have ep := Nat.prime_two.factorization_pos_of_dvd (by omega : x≠0) even
+    exact ⟨x.factorization 2-1,by rw [show 1+(x.factorization 2-1)=x.factorization 2 by omega]; exact eq.symm⟩
+  have total : (∑x∈D,recipNat x) ≤ 1+E := by
+    have parts := Finset.sum_filter_add_sum_filter_not D pure recipNat
+    change _+E=_ at parts
+    linarith
+  have per (q) (qm : q∈Q) :
+      (∑x∈D.filter (q∣·),recipNat x) ≤ recipNat q * ∑x∈D,recipNat x := by
+    let F := D.filter (q∣·)
+    let f := fun x : ℕ => x / q
+    have sub : F.image f ⊆ D := by
+      intro y ym
+      obtain ⟨x,xm,rfl⟩ := Finset.mem_image.mp ym
+      obtain ⟨xd,qx⟩ := Finset.mem_filter.mp xm
+      obtain ⟨ran,even,fac⟩ := Finset.mem_filter.mp xd
+      obtain ⟨xp,xN⟩ := Finset.mem_Icc.mp ran
+      have qp : 0<q := (oddQ q qm).pos
+      have dv : f x ∣ x := Nat.div_dvd_of_dvd qx
+      have yp : 0<f x := Nat.div_pos (Nat.le_of_dvd xp qx) qp
+      have eq : f x*q=x := Nat.div_mul_cancel qx
+      have ey : 2∣f x := (Nat.prime_two.dvd_mul.mp (eq ▸ even)).resolve_right
+        (by simpa [←Nat.not_even_iff_odd,even_iff_two_dvd] using oddQ q qm)
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨yp,(Nat.div_le_self ..).trans xN⟩,ey,fun p pm p2 =>
+        fac p (Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors pm,(Nat.dvd_of_mem_primeFactors pm).trans dv,by omega⟩) p2⟩
+    have inj : Set.InjOn f ↑F := by
+      intro x xm y ym eq
+      have xx := Nat.div_mul_cancel (Finset.mem_filter.mp xm).2
+      have yy := Nat.div_mul_cancel (Finset.mem_filter.mp ym).2
+      exact xx.symm.trans ((congrArg (·*q) eq).trans yy)
+    have scale (x) (xm : x∈F) : recipNat x=recipNat q*recipNat (f x) := by
+      have eq : f x*q=x := Nat.div_mul_cancel (Finset.mem_filter.mp xm).2
+      conv_lhs => rw [←eq]
+      simp only [recipNat,Nat.cast_mul]; ring
+    change (∑x∈F,recipNat x)≤_
+    calc
+      _ = ∑x∈F,recipNat q*recipNat (f x) := Finset.sum_congr rfl scale
+      _ = recipNat q*∑y∈F.image f,recipNat y := by rw [Finset.mul_sum,Finset.sum_image inj]
+      _ ≤ _ := mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg sub
+        (fun _ _ _ => by dsimp [recipNat]; positivity)) (by dsimp [recipNat]; positivity)
+  have hit (x) (xm : x∈M) : recipNat x ≤ ∑q∈Q,if q∣x then recipNat x else 0 := by
+    obtain ⟨q,qm,qx⟩ := Classical.not_not.mp (Finset.mem_filter.mp xm).2
+    have z := Finset.single_le_sum (f:=fun q => if q∣x then recipNat x else 0)
+      (fun q (_ : q∈Q) => by split <;> simp [recipNat]) qm
+    simpa only [if_pos qx] using z
+  have bound : E ≤ R*(1+E) := calc
+    _ ≤ ∑x∈M,∑q∈Q,if q∣x then recipNat x else 0 := Finset.sum_le_sum hit
+    _ = ∑q∈Q,∑x∈M.filter (q∣·),recipNat x := by rw [Finset.sum_comm]; simp only [Finset.sum_filter]
+    _ ≤ ∑q∈Q,recipNat q * ∑x∈D,recipNat x := Finset.sum_le_sum fun q qm =>
+      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset_filter _ (Finset.filter_subset ..))
+        (fun _ _ _ => by dsimp [recipNat]; positivity)).trans (per q qm)
+    _ = R*∑x∈D,recipNat x := by rw [Finset.sum_mul]
+    _ ≤ _ := mul_le_mul_of_nonneg_left total (Finset.sum_nonneg fun _ _ => by dsimp [recipNat]; positivity)
+  by_cases large : 1≤R
+  · exact Or.inr large
+  · left
+    change _ ≤ R*(1+_)
+    nlinarith only [bound,mul_nonneg (sub_nonneg.mpr ae) (sub_nonneg.mpr (le_of_not_ge large))]
+
+/-- Odd target primes that divide both a half-shift and its complementary factor. -/
+private abbrev splitOddPrimes (n : ℕ) : Finset ℕ :=
+  (oddBases n).filter fun q => ∃p∈oddBases n, q∣halfRow n p ∧ q∣n/halfRow n p
+
+theorem split_prime_square_dvd {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (qm : q∈splitOddPrimes n) : q^2∣n := by
+  obtain ⟨_,p,pm,u,v⟩ := Finset.mem_filter.mp qm
+  simpa only [pow_two,Nat.mul_div_cancel' (half_dvd h pm)] using Nat.mul_dvd_mul u v
+
+private lemma terminal_prime_splits {n p q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (pm : p∈terminalRows n) (pr : q.Prime) (q2 : q≠2) (dvd : q∣comp n p+1) :
+    q∈splitOddPrimes n := by
+  obtain ⟨om,terminal⟩ := Finset.mem_filter.mp pm
+  have eq : comp n p+1=2*halfRow n p := by
+    have odd := Nat.odd_iff.mp (component_data h.2.ne' om).2
+    dsimp only [halfRow]; omega
+  have qh : q∣halfRow n p := (pr.dvd_mul.mp (eq ▸ dvd)).resolve_left
+    (fun d => q2 ((Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp d))
+  have hd := half_dvd h om
+  have qm : q∈oddBases n := Finset.mem_erase.mpr ⟨q2,Nat.mem_primeFactors.mpr ⟨pr,qh.trans hd,h.2.ne'⟩⟩
+  refine Finset.mem_filter.mpr ⟨qm,p,om,qh,?_⟩
+  by_contra no
+  have hn := h.2.ne'
+  have hp := half_pos hn om
+  have prod := Nat.mul_div_cancel' hd
+  have quo : n/halfRow n p ≠ 0 := by
+    intro z; rw [z,Nat.mul_zero] at prod; exact hn prod.symm
+  have vals := congrArg (fun t : ℕ => t.factorization q) prod
+  simp [Nat.factorization_mul (by omega : halfRow n p≠0) quo,Nat.factorization_eq_zero_of_not_dvd no] at vals
+  apply terminal q qm
+  change q^n.factorization q ∣ halfRow n p
+  rw [←vals]; exact Nat.ordProj_dvd ..
+
+private lemma prime_base_of_factor {n p q x : ℕ} (pm : p∈oddBases n) (pr : q.Prime)
+    (eq : comp n p=x) (d : q∣x) : q=p :=
+  (Nat.prime_dvd_prime_iff_eq pr (Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp pm).2)).mp
+    (pr.dvd_of_dvd_pow (eq ▸ d : q ∣ comp n p))
+
+private lemma binary_shift_shape {n p b : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (pm : p∈oddBases n) (p3 : p≠3) (seven : comp n p≠7)
+    (eq : comp n p+1=2^b) : comp n p+1=32 ∨ comp n p+1=128 ∨ ∃j,comp n p+1=2^(10+j) := by
+  by_cases large : 10≤b
+  · exact Or.inr (Or.inr ⟨b-10,by rwa [Nat.add_sub_of_le large]⟩)
+  have small : b≤9 := by omega
+  have big := (component_data h.2.ne' pm).1
+  have t3 (x : ℕ) (val : comp n p=x) (dvd : 3∣x) : False :=
+    p3 (prime_base_of_factor pm (by decide : Nat.Prime 3) val dvd).symm
+  interval_cases b <;> norm_num1 at eq <;> first
+    | omega
+    | exact (t3 3 (by omega) (by decide)).elim
+    | exact (t3 15 (by omega) (by decide)).elim
+    | exact (t3 63 (by omega) (by decide)).elim
+    | exact (t3 255 (by omega) (by decide)).elim
+    | have val : comp n p=511 := by omega
+      have x := prime_base_of_factor pm (by decide : Nat.Prime 7) val (by decide)
+      have y := prime_base_of_factor pm (by decide : Nat.Prime 73) val (by decide)
+      omega
+
+private lemma weight_after_erase (S : Finset ℕ) (v : ℕ → ℚ) (z : ℕ) (c : ℚ)
+    (vc : ∀p∈S,0≤v p) (cb : c≤1) (vz : z∈S → c≤v z) :
+    c*(∏p∈S.erase z,v p) ≤ ∏p∈S,v p := by
+  classical
+  by_cases mem : z∈S
+  · rw [←Finset.mul_prod_erase S v mem]
+    exact mul_le_mul_of_nonneg_right (vz mem) (Finset.prod_nonneg fun _ m => vc _ (Finset.mem_of_mem_erase m))
+  · rw [Finset.erase_eq_of_notMem mem]
+    exact mul_le_of_le_one_left (Finset.prod_nonneg vc) cb
+
+private lemma odd_inverse_abundancy {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (two : 2∈n.primeFactors) :
+    (∏p∈oddBases n,unitWeight (comp n p))=((1:ℚ)+1/(2:ℚ)^n.factorization 2)/2 := by
+  have eq := odd_component_product h two
+  have inj := (OMA.R_Erdos1052_erdos_1052_R4.injOn_ppow n).mono (show (↑(oddBases n) : Set ℕ) ⊆ ↑n.primeFactors from Finset.erase_subset _ _)
+  rw [show (∏x∈components n,unitWeight x)=∏p∈oddBases n,unitWeight (comp n p) from Finset.prod_image inj] at eq
+  dsimp only [unitWeight,comp] at eq ⊢
+  push_cast at eq ⊢
+  field_simp at eq ⊢
+  linarith
+
+private lemma endpoint_nonneg {n p : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (pm : p∈oddBases n) :
+    0≤endpointWeight (comp n p) := by
+  have big : (2:ℚ)<comp n p := by exact_mod_cast (component_data h.2.ne' pm).1
+  dsimp [endpointWeight]; apply div_nonneg <;> linarith
+
+private lemma endpoint_at_seven {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (pm : 7∈oddBases n) :
+    (3:ℚ)/4 ≤ endpointWeight (comp n 7) := by
+  have dvd := Nat.dvd_ordProj_of_dvd h.2.ne' (by decide : Nat.Prime 7)
+    (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp pm).2)
+  have xl : 7≤comp n 7 := Nat.le_of_dvd (by dsimp [comp]; positivity) dvd
+  have big : (7:ℚ)≤comp n 7 := by exact_mod_cast xl
+  dsimp [endpointWeight]; apply (le_div_iff₀ (by positivity)).mpr; linarith
+
+private lemma endpoint_product_on_closed_rows {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (S D : Finset ℕ) (sub : S⊆oddBases n) (ds : D⊆S)
+    (cover : ∀p∈S,p∉D → ∃q∈S,comp n q∣halfRow n p) :
+    (∏p∈D,endpointWeight (comp n p)) ≤ ∏p∈S,unitWeight (comp n p) := by
+  have all := product_on_closed_rows h S D sub cover
+  rw [Finset.filter_mem_eq_inter,Finset.inter_eq_right.mpr ds] at all
+  apply le_trans _ all
+  apply Finset.prod_le_prod (fun p pm => endpoint_nonneg h (sub (ds pm)))
+  intro p _
+  calc endpointWeight (comp n p) = unitWeight (comp n p)*reserve (comp n p) := by
+         dsimp [endpointWeight,unitWeight,reserve]; field_simp
+       _ ≤ _ := mul_le_mul_of_nonneg_left (potential_ge ..) (by dsimp [unitWeight]; positivity)
+
+/-- At odd binary exponent the seed already supplies 3. Every other
+full component in a half-shift has base different from 3, so 3 and 7
+may both be omitted from the terminal-row mass estimate. -/
+theorem odd_terminal_mass_away_three_seven {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 2≤n.factorization 2) (ao : Odd (n.factorization 2)) :
+    (1-8/(2:ℚ)^n.factorization 2)/18 ≤
+      ∑p∈((terminalRows n).erase 3).erase 7,1/((comp n p:ℚ)+1) := by
+  classical
+  let P := oddBases n
+  let S := P.erase 3
+  let D := (terminalRows n).erase 3
+  let w := fun p => unitWeight (comp n p)
+  let v := fun p => endpointWeight (comp n p)
+  have two := (two_odd_components h ha).1
+  have seed : 3∣2^n.factorization 2+1 := by simpa using ao.nat_add_dvd_pow_add_pow 2 1
+  have sd : D⊆S := Finset.erase_subset_erase _ (Finset.filter_subset ..)
+  have sm : S⊆P := Finset.erase_subset ..
+  have cover (p) (pm : p∈S) (miss : p∉D) : ∃q∈S,comp n q∣halfRow n p := by
+    have pb := sm pm
+    have nterm : p∉terminalRows n := fun t => miss (Finset.mem_erase.mpr ⟨(Finset.ne_of_mem_erase pm),t⟩)
+    obtain ⟨q,qm,dv⟩ := terminal_cover n p pb nterm
+    refine ⟨q,Finset.mem_erase.mpr ⟨?_,qm⟩,dv⟩
+    rintro rfl
+    have co := seed.trans (other_row_dvd h pb two (Ne.symm (Finset.mem_erase.mp pb).1))
+    exact Nat.not_dvd_ordCompl (by decide : Nat.Prime 3) h.2.ne' (co.trans
+      (Nat.div_dvd_div_left (half_dvd h pb) dv))
+  have all' := endpoint_product_on_closed_rows h S D sm sd cover
+  change (∏p∈D,v p) ≤ ∏p∈S,w p at all'
+  have three := weight_after_erase P w 3 (3/4) (fun _ _ => by dsimp [w,unitWeight]; positivity) (by norm_num) (by
+    intro m
+    have big : (3:ℚ)≤comp n 3 := by exact_mod_cast (component_data h.2.ne' m).1
+    dsimp [w,unitWeight]; apply (le_div_iff₀ (by positivity)).mpr; linarith)
+  have seven := weight_after_erase D v 7 (3/4) (fun _ m => endpoint_nonneg h (sm (sd m))) (by norm_num)
+    (fun m => endpoint_at_seven h (sm (sd m)))
+  have loss := product_loss (D.erase 7) (comp n) (fun p m =>
+    (component_data h.2.ne' (sm (sd (Finset.mem_of_mem_erase m)))).1)
+  have bound : (9:ℚ)/16*(1-2*(∑p∈D.erase 7,1/((comp n p:ℚ)+1))) ≤ ∏p∈P,w p := by
+    change (3:ℚ)/4*(∏p∈S,w p)≤_ at three
+    change _ ≤ ∏p∈D.erase 7,v p at loss
+    linarith only [three,seven,all',loss]
+  rw [show (∏p∈P,w p)=((1:ℚ)+1/(2:ℚ)^n.factorization 2)/2 from odd_inverse_abundancy h two] at bound
+  change (1-8/(2:ℚ)^n.factorization 2)/18 ≤ ∑p∈D.erase 7,1/((comp n p:ℚ)+1)
+  rw [show 8/(2:ℚ)^n.factorization 2=8*(1/(2:ℚ)^n.factorization 2) by ring]
+  linarith only [bound]
+
+private theorem split_mass_from_terminals {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (T : Finset ℕ) (subT : T ⊆ (terminalRows n).erase 3)
+    (missSeven : ∀p∈T,comp n p≠7)
+    (lb : ℚ) (poslb : 0<lb)
+    (mass : lb+21/512 ≤ ∑p∈T,1/((comp n p:ℚ)+1)) :
+    lb/(1+lb) ≤ ∑q∈splitOddPrimes n,1/(q:ℚ) := by
+  classical
+  let u := fun p : ℕ => comp n p+1
+  let V := T.image u
+  let binary := fun x : ℕ => ∃b : ℕ,x=2^b
+  let A := V.filter fun x => ¬binary x
+  let Q := splitOddPrimes n
+  have tbase {p} (pm : p∈T) : p∈oddBases n := (Finset.mem_filter.mp (Finset.mem_of_mem_erase (subT pm))).1
+  have inj : Set.InjOn u ↑T := by
+    intro p pm q qm e
+    apply OMA.R_Erdos1052_erdos_1052_R4.injOn_ppow n (Finset.mem_erase.mp (tbase pm)).2 (Finset.mem_erase.mp (tbase qm)).2
+    exact Nat.add_right_cancel e
+  have high : lb+21/512 ≤ ∑x∈V,recipNat x := by
+    dsimp only [V]; rw [Finset.sum_image inj]
+    simpa [u,recipNat] using mass
+  have pb : (∑x∈V.filter binary,recipNat x) ≤ 21/512 := by
+    apply pure_shift_bound
+    intro x xm
+    obtain ⟨vm,b,eq⟩ := Finset.mem_filter.mp xm
+    obtain ⟨p,pm,rfl⟩ := Finset.mem_image.mp vm
+    exact binary_shift_shape h (tbase pm) (Finset.ne_of_mem_erase (subT pm)) (missSeven p pm) eq
+  have pos : lb ≤ ∑x∈A,recipNat x := by
+    have part := Finset.sum_filter_add_sum_filter_not V binary recipNat
+    change _+(∑x∈A,recipNat x)=_ at part
+    linarith
+  have charge := mixed_shift_bound (n+1) Q A (fun q qm =>
+    (Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp (Finset.mem_filter.mp qm).1).2).odd_of_ne_two
+      (Finset.mem_erase.mp (Finset.mem_filter.mp qm).1).1) (by
+    intro x xm
+    obtain ⟨vm,_⟩ := Finset.mem_filter.mp xm
+    obtain ⟨p,pm,rfl⟩ := Finset.mem_image.mp vm
+    have od := Nat.odd_iff.mp (component_data h.2.ne' (tbase pm)).2
+    have le := Nat.le_of_dvd h.2 (Nat.ordProj_dvd n p)
+    change comp n p ≤ n at le
+    refine ⟨by dsimp [u]; omega,by dsimp [u]; omega,by dsimp [u]; omega,?_⟩
+    intro q qm q2
+    exact terminal_prime_splits h (Finset.mem_of_mem_erase (subT pm)) (Nat.prime_of_mem_primeFactors qm) q2
+      (Nat.dvd_of_mem_primeFactors qm)) (by
+    intro x xm
+    obtain ⟨vm,nb⟩ := Finset.mem_filter.mp xm
+    obtain ⟨p,pm,rfl⟩ := Finset.mem_image.mp vm
+    let x := u p
+    have ne : x≠0 := by dsimp [x,u]; omega
+    have diff : ordCompl[2] x≠1 := by
+      intro eq
+      apply nb
+      exact ⟨x.factorization 2,by simpa only [eq,Nat.mul_one] using (Nat.ordProj_mul_ordCompl_eq_self x 2).symm⟩
+    obtain ⟨q,pr,dv⟩ := Nat.exists_prime_and_dvd diff
+    have q2 : q≠2 := fun eq => Nat.not_dvd_ordCompl Nat.prime_two ne (eq ▸ dv)
+    have qx := dv.trans (Nat.ordCompl_dvd x 2)
+    exact ⟨q,terminal_prime_splits h (Finset.mem_of_mem_erase (subT pm)) pr q2 qx,qx⟩)
+  change lb/(1+lb) ≤ ∑q∈Q,recipNat q
+  apply (div_le_iff₀ (by linarith : 0<1+lb)).mpr
+  rcases charge with c|c
+  · by_cases r : 1≤∑q∈Q,recipNat q
+    · nlinarith only [r,poslb,mul_nonneg poslb.le (sub_nonneg.mpr r)]
+    · have term := mul_nonneg (sub_nonneg.mpr pos) (sub_nonneg.mpr (le_of_not_ge r))
+      nlinarith only [c,term]
+  · nlinarith only [c,poslb,mul_nonneg poslb.le (sub_nonneg.mpr c)]
+
+/-- At binary exponent at least five, either the exponent is even and
+7 occurs exactly once, or the split odd target primes have positive
+reciprocal mass uniformly over n. -/
+theorem odd_binary_or_missing_seven_split_mass {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 5≤n.factorization 2) (branch : Odd (n.factorization 2) ∨ n.factorization 7≠1) :
+    (1:ℚ)/1537 ≤ ∑q∈splitOddPrimes n,1/(q:ℚ) := by
+  classical
+  have hi := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) ha
+  have mb : (1:ℚ)/1536+21/512 ≤ (1-8/(2:ℚ)^n.factorization 2)/18 := by
+    have z : (8:ℚ)/2^n.factorization 2 ≤ 1/4 := (div_le_iff₀ (by positivity)).mpr (by norm_num at hi; linarith)
+    linarith
+  rw [show (1:ℚ)/1537=(1/1536)/(1+1/1536) by norm_num]
+  rcases branch with ao|seven
+  · apply split_mass_from_terminals h (((terminalRows n).erase 3).erase 7) (Finset.erase_subset ..) _ _ (by norm_num)
+      (mb.trans (odd_terminal_mass_away_three_seven h (by omega) ao))
+    intro p pm val
+    exact Finset.ne_of_mem_erase pm (prime_base_of_factor
+      (Finset.mem_filter.mp (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase pm))).1
+      (by decide : Nat.Prime 7) val (by decide)).symm
+  · apply split_mass_from_terminals h ((terminalRows n).erase 3) (fun _ m => m) _ _ (by norm_num)
+      (mb.trans (terminal_mass_away_three h (by omega)))
+    intro p pm val
+    have p7 := prime_base_of_factor (Finset.mem_filter.mp (Finset.mem_of_mem_erase pm)).1
+      (by decide : Nat.Prime 7) val (by decide)
+    subst p
+    have ep : 7^n.factorization 7=7^1 := by simpa [comp] using val
+    exact seven (pow_right_injective₀ (by decide : 0<(7:ℕ)) (by decide) ep)
+
+private lemma split_from_distinct_shifts {n r s q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rm : r∈n.primeFactors) (sm : s∈n.primeFactors) (ne : r≠s)
+    (pr : q.Prime) (q2 : q≠2) (rd : q∣comp n r+1) (sd : q∣comp n s+1) :
+    q∈splitOddPrimes n := by
+  have step {j k} (jm : j∈oddBases n) (km : k∈n.primeFactors) (diff : k≠j)
+      (jd : q∣comp n j+1) (kd : q∣comp n k+1) : q∈splitOddPrimes n := by
+    have eq : comp n j+1=2*halfRow n j := by
+      have odd := Nat.odd_iff.mp (component_data h.2.ne' jm).2
+      dsimp only [halfRow]; omega
+    have qh := (pr.dvd_mul.mp (eq ▸ jd)).resolve_left
+      (fun d => q2 ((Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp d))
+    exact Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨q2,Nat.mem_primeFactors.mpr
+      ⟨pr,qh.trans (half_dvd h jm),h.2.ne'⟩⟩,j,jm,qh,kd.trans (other_row_dvd h jm km diff)⟩
+  by_cases r2 : r=2
+  · exact step (Finset.mem_erase.mpr ⟨by omega,sm⟩) rm ne sd rd
+  · exact step (Finset.mem_erase.mpr ⟨r2,rm⟩) sm ne.symm rd sd
+
+/-- Splitting is equivalent to appearing in two distinct factors in the original
+unitary divisor-sum identity. The binary factor is included among the sources. -/
+theorem mem_split_iff_two_shifts {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
+    q∈splitOddPrimes n ↔ q.Prime ∧ q≠2 ∧ ∃r∈n.primeFactors,∃s∈n.primeFactors,
+      r≠s ∧ q∣comp n r+1 ∧ q∣comp n s+1 := by
+  constructor
+  · intro m
+    obtain ⟨qm,r,rm,qd,co⟩ := Finset.mem_filter.mp m
+    have pr := Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp qm).2
+    have den : n/halfRow n r=∏s∈n.primeFactors.erase r,(comp n s+1) := by
+      calc
+        _ = (halfRow n r*(∏s∈n.primeFactors.erase r,(comp n s+1)))/halfRow n r :=
+          congrArg (·/halfRow n r) (row_product h rm)
+        _ = _ := Nat.mul_div_cancel_left _ (by have := half_pos h.2.ne' rm; omega)
+    rw [den] at co
+    obtain ⟨s,sm,sd⟩ := (pr.prime.dvd_finsetProd_iff _).mp co
+    exact ⟨pr,(Finset.mem_erase.mp qm).1,r,(Finset.mem_erase.mp rm).2,s,Finset.mem_of_mem_erase sm,
+      (Finset.ne_of_mem_erase sm).symm,qd.trans (other_half_dvd_shift h.2.ne' rm),sd⟩
+  · rintro ⟨pr,q2,r,rm,s,sm,ne,rd,sd⟩
+    exact split_from_distinct_shifts h rm sm ne pr q2 rd sd
+
+/-- An odd prime that is supplied by a row and is not split receives its
+entire valuation from that row, including when the supplier is the binary shift. -/
+private lemma sole_shift_valuation {n r q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rm : r∈n.primeFactors) (pr : q.Prime) (q2 : q≠2) (rd : q∣comp n r+1)
+    (no : q∉splitOddPrimes n) : n.factorization q=(comp n r+1).factorization q := by
+  let K := ∏s∈n.primeFactors.erase r, (comp n s+1)
+  have kp : 0<K := Finset.prod_pos fun _ _ => Nat.succ_pos _
+  have noK : ¬q∣K := by
+    intro dq
+    obtain ⟨s,m,sd⟩ := (pr.prime.dvd_finsetProd_iff _).mp dq
+    exact no (split_from_distinct_shifts h rm (Finset.mem_of_mem_erase m) (Finset.ne_of_mem_erase m).symm pr q2 rd sd)
+  have bal : (comp n r+1)*K=2*n := by
+    rw [show (comp n r+1)*K = ∏s∈n.primeFactors,(comp n s+1) from Finset.mul_prod_erase _ (fun s => comp n s+1) rm]
+    simpa only [comp,Nat.add_comm 1] using OMA.R_Erdos1052_erdos_1052_R4.balance_eq h
+  have vals := congrArg (fun x : ℕ => x.factorization q) bal
+  have no2 : ¬q∣2 := fun d => q2 ((Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp d)
+  simpa only [Nat.factorization_mul (Nat.succ_ne_zero _) kp.ne',
+    Nat.factorization_mul (by decide : (2:ℕ)≠0) h.2.ne',Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd noK,Nat.factorization_eq_zero_of_not_dvd no2,zero_add,add_zero] using vals.symm
+
+private lemma split_at_small_odd_binary {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (six : n≠6)
+    (a : n.factorization 2=1 ∨ n.factorization 2=3 ∨ n.factorization 2=5) :
+    3∈splitOddPrimes n ∨ 5∈splitOddPrimes n ∨ 11∈splitOddPrimes n := by
+  classical
+  have two := all_even_binary h
+  by_cases split : 3∈splitOddPrimes n
+  · exact Or.inl split
+  right
+  have t3 := sole_shift_valuation (q:=3) h two (by decide) (by decide)
+  rcases a with a|a|a
+  · have e : n.factorization 3=1 := by
+      have val := t3 (by norm_num [comp,a]) split
+      exact val.trans (by rw [show comp n 2=2^n.factorization 2 from rfl,a]; decide +kernel)
+    have m3 : 3∈oddBases n := Finset.mem_erase.mpr ⟨by decide,Nat.mem_primeFactors.mpr ⟨by decide,
+      ((by decide : Nat.Prime 3).dvd_iff_one_le_factorization h.2.ne').mpr (by omega),h.2.ne'⟩⟩
+    exfalso
+    apply six
+    apply at_most_one_odd h
+    by_contra! many
+    have clash := even_fails h m3 many (by norm_num [halfRow,comp,e])
+    obtain ⟨_,bad⟩ := Finset.mem_filter.mp clash
+    have half : halfRow n 3=2 := by norm_num [halfRow,comp,e]
+    have nx : 2∣n/2 := by
+      rw [half] at bad
+      exact Nat.prime_two.dvd_iff_not_coprime.mpr bad
+    have dv : 2^2∣n := by
+      simpa only [pow_two,Nat.mul_div_cancel' (Nat.dvd_of_mem_primeFactors two)] using
+        Nat.mul_dvd_mul (dvd_refl 2) nx
+    have be := (Nat.prime_two.pow_dvd_iff_le_factorization h.2.ne').mp dv
+    omega
+  · have e : n.factorization 3=2 := by
+      have val := t3 (by norm_num [comp,a]) split
+      exact val.trans (by rw [show comp n 2=2^n.factorization 2 from rfl,a]; decide +kernel)
+    have m3 : 3∈n.primeFactors := Nat.mem_primeFactors.mpr ⟨by decide,
+      ((by decide : Nat.Prime 3).dvd_iff_one_le_factorization h.2.ne').mpr (by omega),h.2.ne'⟩
+    by_cases f : 5∈splitOddPrimes n
+    · exact Or.inl f
+    exfalso
+    have v5 := sole_shift_valuation (q:=5) h m3 (by decide) (by decide) (by norm_num [comp,e]) f
+    have e5 : n.factorization 5=1 := v5.trans (by rw [show comp n 3=3^n.factorization 3 from rfl,e]; decide +kernel)
+    have m5 : 5∈n.primeFactors := Nat.mem_primeFactors.mpr ⟨by decide,
+      ((by decide : Nat.Prime 5).dvd_iff_one_le_factorization h.2.ne').mpr (by omega),h.2.ne'⟩
+    exact split (split_from_distinct_shifts h two m5 (by decide) (by decide) (by decide)
+      (by norm_num [comp,a]) (by norm_num [comp,e5]))
+  · by_cases e : 11∈splitOddPrimes n
+    · exact Or.inr e
+    exfalso
+    have v := sole_shift_valuation (q:=11) h two (by decide) (by decide) (by norm_num [comp,a]) e
+    have v11 : n.factorization 11=1 := v.trans (by rw [show comp n 2=2^n.factorization 2 from rfl,a]; decide +kernel)
+    have m : 11∈n.primeFactors := Nat.mem_primeFactors.mpr ⟨by decide,
+      ((by decide : Nat.Prime 11).dvd_iff_one_le_factorization h.2.ne').mpr (by omega),h.2.ne'⟩
+    exact split (split_from_distinct_shifts h two m (by decide) (by decide) (by decide)
+      (by norm_num [comp,a]) (by norm_num [comp,v11]))
+
+/-- For every unitary perfect number other than six with odd binary exponent,
+odd primes dividing at least two shifts have absolute reciprocal mass. -/
+theorem odd_binary_split_prime_mass {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (six : n≠6) (ao : Odd (n.factorization 2)) :
+    (17:ℚ)/1553 ≤ ∑q∈splitOddPrimes n,1/(q:ℚ) := by
+  classical
+  by_cases hi : 7≤n.factorization 2
+  · have bp := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) hi
+    have mb : (17:ℚ)/1536+21/512 ≤ (1-8/(2:ℚ)^n.factorization 2)/18 := by
+      have z : (8:ℚ)/2^n.factorization 2 ≤ 1/16 := (div_le_iff₀ (by positivity)).mpr (by norm_num at bp; linarith)
+      linarith
+    rw [show (17:ℚ)/1553=(17/1536)/(1+17/1536) by norm_num]
+    apply split_mass_from_terminals h (((terminalRows n).erase 3).erase 7) (Finset.erase_subset ..) _ _ (by norm_num)
+      (mb.trans (odd_terminal_mass_away_three_seven h (by omega) ao))
+    intro p pm val
+    exact Finset.ne_of_mem_erase pm (prime_base_of_factor
+      (Finset.mem_filter.mp (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase pm))).1
+      (by decide : Nat.Prime 7) val (by decide)).symm
+  · have rem := Nat.odd_iff.mp ao
+    obtain m|m|m := split_at_small_odd_binary h six (by omega)
+    all_goals
+      apply le_trans _ (Finset.single_le_sum (f:=fun q : ℕ => 1/(q:ℚ)) (fun _ _ => by positivity) m)
+      norm_num
+
+theorem odd_binary_no_split_iff_six (n : ℕ) :
+    (Erdos1052.IsUnitaryPerfect n ∧ Odd (n.factorization 2) ∧ splitOddPrimes n=∅) ↔ n=6 := by
+  constructor
+  · rintro ⟨h,ao,empty⟩
+    by_contra ne
+    have low := odd_binary_split_prime_mass h ne ao
+    rw [empty,Finset.sum_empty] at low
+    norm_num at low
+  · rintro rfl
+    exact ⟨Erdos1052.isUnitaryPerfect_6,by decide +kernel,by decide +kernel⟩
+
+/-- If only one odd prime splits and the binary exponent is odd, that
+prime is at most 89. Its multiplicity in n is unrestricted. -/
+theorem sole_split_prime_le_eighty_nine {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (six : n≠6) (ao : Odd (n.factorization 2)) (single : splitOddPrimes n={q}) : q≤89 := by
+  have m : q∈splitOddPrimes n := single ▸ Finset.mem_singleton_self _
+  have pr := (mem_split_iff_two_shifts h).mp m |>.1
+  have low := odd_binary_split_prime_mass h six ao
+  rw [single,Finset.sum_singleton] at low
+  have pos : (0:ℚ)<q := by exact_mod_cast pr.pos
+  have ar := (le_div_iff₀ pos).mp low
+  have bound : q<92 := by
+    have cap : (q:ℚ)<92 := by linarith
+    exact_mod_cast cap
+  have x : q≠90 := fun e => (by decide : ¬Nat.Prime 90) (e ▸ pr)
+  have y : q≠91 := fun e => (by decide : ¬Nat.Prime 91) (e ▸ pr)
+  omega
+
+/-- The odd-exponent estimate stated directly in terms of the prime divisors
+of pairs of distinct factors of the unitary divisor sum. -/
+theorem odd_binary_two_source_mass {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (six : n≠6) (ao : Odd (n.factorization 2)) :
+    (17:ℚ)/1553 ≤ ∑q∈(n.primeFactors.erase 2).filter (fun q =>
+      ∃r∈n.primeFactors,∃s∈n.primeFactors,r≠s ∧ q∣r^n.factorization r+1 ∧ q∣s^n.factorization s+1),
+      1/(q:ℚ) := by
+  classical
+  convert odd_binary_split_prime_mass h six ao using 1
+  congr 1
+  ext q
+  constructor
+  · intro m
+    obtain ⟨om,src⟩ := Finset.mem_filter.mp m
+    exact (mem_split_iff_two_shifts h).mpr ⟨Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp om).2,
+      (Finset.mem_erase.mp om).1,src⟩
+  · intro m
+    exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp m).1,((mem_split_iff_two_shifts h).mp m).2.2⟩
+
+/-- When 3 does not occur to exponent one, a larger reciprocal mass of
+split odd primes is forced, independently of the parity of the binary exponent. -/
+theorem missing_simple_three_split_mass {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 5≤n.factorization 2) (three : n.factorization 3≠1) :
+    (15:ℚ)/527 ≤ ∑q∈splitOddPrimes n,1/(q:ℚ) := by
+  classical
+  let P := oddBases n
+  let D := terminalRows n
+  let T := (D.erase 3).erase 7
+  let w := fun p => unitWeight (comp n p)
+  let v := fun p => endpointWeight (comp n p)
+  have sub : D⊆P := Finset.filter_subset ..
+  have all' := endpoint_product_on_closed_rows h P D (fun _ m => m) sub (terminal_cover n)
+  change (∏p∈D,v p) ≤ ∏p∈P,w p at all'
+  have vn (p) (pm : p∈D) : 0≤v p := endpoint_nonneg h (sub pm)
+  have c3 := weight_after_erase D v 3 (4/5) vn (by norm_num) (by
+    intro pm
+    have e := (by decide : Nat.Prime 3).factorization_pos_of_dvd h.2.ne'
+      (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp (sub pm)).2)
+    have le := Nat.pow_le_pow_right (by decide : 0 < (3:ℕ)) (by omega : 2 ≤ n.factorization 3)
+    have big : (9:ℚ)≤comp n 3 := by exact_mod_cast le
+    dsimp [v,endpointWeight]; apply (le_div_iff₀ (by positivity)).mpr; linarith)
+  have c7 := weight_after_erase (D.erase 3) v 7 (3/4) (fun _ m => vn _ (Finset.mem_of_mem_erase m)) (by norm_num)
+    (fun m => endpoint_at_seven h (sub (Finset.mem_of_mem_erase m)))
+  have loss := product_loss T (comp n) (fun p m =>
+    (component_data h.2.ne' (sub (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase m)))).1)
+  have bound : (3:ℚ)/5*(1-2*(∑p∈T,1/((comp n p:ℚ)+1))) ≤ ∏p∈P,w p := by
+    change (3:ℚ)/4*(∏p∈T,v p)≤_ at c7
+    change _ ≤ ∏p∈T,v p at loss
+    linarith only [c3,c7,all',loss]
+  rw [show (∏p∈P,w p)=((1:ℚ)+1/(2:ℚ)^n.factorization 2)/2 from
+    odd_inverse_abundancy h (two_odd_components h (by omega)).1] at bound
+  have bp := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) ha
+  have b : (1:ℚ)/2^n.factorization 2 ≤ 1/32 := one_div_le_one_div_of_le (by norm_num) (by norm_num at bp; exact bp)
+  rw [show (15:ℚ)/527=(15/512)/(1+15/512) by norm_num]
+  apply split_mass_from_terminals h T (Finset.erase_subset ..) _ _ (by norm_num) (by linarith)
+  intro p pm val
+  exact Finset.ne_of_mem_erase pm (prime_base_of_factor
+    (sub (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase pm))) (by decide : Nat.Prime 7) val (by decide)).symm
+
+private lemma half_of_odd_dvd {n p q : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (pm : p∈oddBases n)
+    (pr : q.Prime) (q2 : q≠2) (dv : q∣comp n p+1) : q∣halfRow n p := by
+  have eq : comp n p+1=2*halfRow n p := by
+    have od := Nat.odd_iff.mp (component_data h.2.ne' pm).2
+    dsimp only [halfRow]; omega
+  exact (pr.dvd_mul.mp (eq ▸ dv)).resolve_left (fun d => q2 ((Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp d))
+
+private lemma forbidden_child {n p q : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (pm : p∈oddBases n)
+    (pr : q.Prime) (co : q∣n/halfRow n p) : ¬comp n q∣halfRow n p :=
+  fun dv => Nat.not_dvd_ordCompl pr h.2.ne' (co.trans (Nat.div_dvd_div_left (half_dvd h pm) dv))
+
+/-- Removing a seed component of size at least 41 that supplies the full 3
+still leaves enough terminal mass to force a positive sum on split targets. -/
+private theorem mass_with_seed_supplier {n j : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (ha : 8≤n.factorization 2)
+    (jm : j∈oddBases n) (seed : j∣2^n.factorization 2+1) (source : 3∣comp n j+1)
+    (large : 41≤comp n j) (three : n.factorization 3=1) :
+    (121:ℚ)/63097 ≤ ∑q∈splitOddPrimes n,1/(q:ℚ) := by
+  classical
+  let P := oddBases n
+  let S := (P.erase 3).erase j
+  let D := (terminalRows n).erase 3
+  let T := D.erase 7
+  let w := fun p => unitWeight (comp n p)
+  let v := fun p => endpointWeight (comp n p)
+  have two := (two_odd_components h (by omega)).1
+  have pr := Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp jm).2
+  have m3 : 3∈P := Finset.mem_erase.mpr ⟨by decide,Nat.mem_primeFactors.mpr ⟨by decide,
+    ((by decide : Nat.Prime 3).dvd_iff_one_le_factorization h.2.ne').mpr (by omega),h.2.ne'⟩⟩
+  have whole : comp n 3∣halfRow n j := by
+    simpa [comp,three] using half_of_odd_dvd h jm (by decide : Nat.Prime 3) (by decide) source
+  have jfree : j∉terminalRows n := fun m => (Finset.mem_filter.mp m).2 3 m3 whole
+  have ds : D⊆S := fun p pm => Finset.mem_erase.mpr ⟨fun e => jfree (e ▸ Finset.mem_of_mem_erase pm),
+    Finset.mem_erase.mpr ⟨Finset.ne_of_mem_erase pm,(Finset.mem_filter.mp (Finset.mem_of_mem_erase pm)).1⟩⟩
+  have sub : S⊆P := (Finset.erase_subset ..).trans (Finset.erase_subset ..)
+  have closed (p) (pm : p∈S) (miss : p∉D) : ∃q∈S,comp n q∣halfRow n p := by
+    have pb := sub pm
+    have p3 := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase pm)
+    have nterm := fun t => miss (Finset.mem_erase.mpr ⟨p3,t⟩)
+    obtain ⟨q,qm,dv⟩ := terminal_cover n p pb nterm
+    have a : q≠3 := fun e => forbidden_child h pb (by decide : Nat.Prime 3)
+      (source.trans (other_row_dvd h pb (Finset.mem_erase.mp jm).2 (Finset.ne_of_mem_erase pm).symm)) (e ▸ dv)
+    have b : q≠j := fun e => forbidden_child h pb pr
+      (seed.trans (other_row_dvd h pb two (Finset.mem_erase.mp pb).1.symm)) (e ▸ dv)
+    exact ⟨q,Finset.mem_erase.mpr ⟨b,Finset.mem_erase.mpr ⟨a,qm⟩⟩,dv⟩
+  have all := endpoint_product_on_closed_rows h S D sub ds closed
+  change (∏p∈D,v p) ≤ ∏p∈S,w p at all
+  have s7 := weight_after_erase D v 7 (3/4) (fun _ m => endpoint_nonneg h (sub (ds m))) (by norm_num)
+    (fun m => endpoint_at_seven h (sub (ds m)))
+  have s3 := weight_after_erase P w 3 (3/4) (fun _ _ => by dsimp [w,unitWeight]; positivity) (by norm_num)
+    (fun _ => by norm_num [w,unitWeight,comp,three])
+  have sj := weight_after_erase (P.erase 3) w j (41/42) (fun _ _ => by dsimp [w,unitWeight]; positivity) (by norm_num)
+    (fun _ => by
+      have y : (41:ℚ)≤comp n j := by exact_mod_cast large
+      dsimp [w,unitWeight]; apply (le_div_iff₀ (by positivity)).mpr; linarith)
+  have loss := product_loss T (comp n) (fun p m => (component_data h.2.ne' (sub (ds (Finset.mem_of_mem_erase m)))).1)
+  change (3:ℚ)/4*(∏p∈T,v p)≤_ at s7
+  change (41:ℚ)/42*(∏p∈S,w p)≤_ at sj
+  change _≤∏p∈T,v p at loss
+  have ub : (∏p∈P,w p) ≤ (257:ℚ)/512 := by
+    rw [show (∏p∈P,w p)=((1:ℚ)+1/(2:ℚ)^n.factorization 2)/2 from odd_inverse_abundancy h two]
+    have bp := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) ha
+    have b : (1:ℚ)/2^n.factorization 2 ≤ 1/256 := one_div_le_one_div_of_le (by norm_num) (by norm_num at bp; exact bp)
+    linarith
+  rw [show (121:ℚ)/63097=(121/62976)/(1+121/62976) by norm_num]
+  apply split_mass_from_terminals h T (Finset.erase_subset ..) _ _ (by norm_num)
+    (by linarith only [s3,sj,s7,loss,all,ub])
+  intro p pm val
+  exact Finset.ne_of_mem_erase pm (prime_base_of_factor (sub (ds (Finset.mem_of_mem_erase pm)))
+    (by decide : Nat.Prime 7) val (by decide)).symm
+
+private lemma residue_two_seed_power (a : ℕ) (four : 4∣a) :
+    ∃ q∈(2^a+1).primeFactors, (q^(2^a+1).factorization q)%3=2 := by
+  classical
+  let s := 2^a+1
+  obtain ⟨k,hk⟩ := four
+  have residue : s%3=2 := by
+    have eq : 2^a ≡ 1 [MOD 3] := by
+      rw [hk,pow_mul]
+      simpa only [one_pow] using (show (2:ℕ)^4 ≡ 1 [MOD 3] by decide).pow k
+    change 2^a%3=1 at eq
+    dsimp [s]; omega
+  have sp : 0<s := by dsimp [s]; positivity
+  by_contra! neg
+  have one (q) (qm : q∈s.primeFactors) : q^s.factorization q ≡ 1 [MOD 3] := by
+    have z : ¬3∣q^s.factorization q := fun d => (by omega : ¬3∣s) (d.trans (Nat.ordProj_dvd s q))
+    have nd := neg q qm
+    change (q^s.factorization q)%3≠2 at nd
+    change (q^s.factorization q)%3=1
+    omega
+  have eq := Nat.ModEq.prod one
+  change (∏q∈s.primeFactors,q^s.factorization q) ≡ (∏_q∈s.primeFactors,1) [MOD 3] at eq
+  rw [←Nat.prod_primeFactors_pow_factorization sp.ne',Finset.prod_const_one] at eq
+  change s%3=1 at eq
+  omega
+
+/-- If the exponent of two is a multiple of four and at least eight, the
+binary shift itself contains a split prime, or the odd split targets
+have uniformly positive reciprocal mass. -/
+theorem four_dvd_binary_split_alternative {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 8≤n.factorization 2) (four : 4∣n.factorization 2) :
+    (∃q∈splitOddPrimes n,q∣2^n.factorization 2+1) ∨ (121:ℚ)/63097 ≤ ∑q∈splitOddPrimes n,1/(q:ℚ) := by
+  classical
+  by_cases hit : ∃q∈splitOddPrimes n,q∣2^n.factorization 2+1
+  · exact Or.inl hit
+  right
+  by_cases three : n.factorization 3=1
+  swap
+  · exact (by norm_num : (121:ℚ)/63097 ≤ 15/527).trans (missing_simple_three_split_mass h (by omega) three)
+  obtain ⟨q,qm,res⟩ := residue_two_seed_power (n.factorization 2) four
+  have qd := Nat.dvd_of_mem_primeFactors qm
+  have pr := Nat.prime_of_mem_primeFactors qm
+  have two := (two_odd_components h (by omega)).1
+  have q2 : q≠2 := by
+    intro eq; subst q
+    have ev : 2∣2^n.factorization 2 := dvd_pow_self _ (by omega)
+    omega
+  have val := sole_shift_valuation (r:=2) h two pr q2 qd (fun m => hit ⟨q,m,qd⟩)
+  change n.factorization q=(2^n.factorization 2+1).factorization q at val
+  have src : (comp n q)%3=2 := by simpa [comp,val] using res
+  have ep : 0<n.factorization q := val ▸ pr.factorization_pos_of_dvd (by positivity) qd
+  have om : q∈oddBases n := Finset.mem_erase.mpr ⟨q2,Nat.mem_primeFactors.mpr
+    ⟨pr,(pr.dvd_iff_one_le_factorization h.2.ne').mpr ep,h.2.ne'⟩⟩
+  have qy := Nat.dvd_ordProj_of_dvd h.2.ne' pr (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp om).2)
+  change q∣comp n q at qy
+  have big : 41≤comp n q := by
+    by_contra! small
+    have yp := (component_data h.2.ne' om).1
+    have od := Nat.odd_iff.mp (component_data h.2.ne' om).2
+    have qp := pr.pos
+    have qsmall := Nat.le_of_dvd (by omega : 0<comp n q) qy
+    obtain ⟨k,hk⟩ := four
+    let z := 2^k
+    have dv : q∣z^4+1 := by dsimp [z]; rw [←pow_mul,Nat.mul_comm k 4,←hk]; exact qd
+    have zm := ((Nat.mod_modEq z q).pow 4).add_right 1
+    have zr := (zm.trans (Nat.modEq_zero_iff_dvd.mpr dv))
+    have table : ∀(y q u : Fin 41), y.val%2=1 → y.val%3=2 → q.val.Prime →
+        q.val∣y.val → (u.val^4+1)%q.val=0 → y.val=17 := by decide +kernel
+    have y17 : comp n q=17 := table ⟨comp n q,small⟩ ⟨q,by omega⟩
+      ⟨z%q,(Nat.mod_lt _ qp).trans_le (by omega)⟩ od src pr qy (by simpa only [Nat.ModEq, Nat.zero_mod] using zr)
+    have hd := half_dvd h om
+    have eq : halfRow n q=9 := by simp [halfRow,y17]
+    rw [eq] at hd
+    have d := ((by decide : Nat.Prime 3).pow_dvd_iff_le_factorization h.2.ne').mp (show 3^2∣n from hd)
+    omega
+  exact mass_with_seed_supplier h ha om qd (by omega) big three
+
+/-- On the branch where no odd prime splits, sufficiently large binary
+exponents must be 2 modulo 4, and 3 and 7 both occur exactly once. -/
+theorem no_split_binary_residue {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 5≤n.factorization 2) (empty : splitOddPrimes n=∅) :
+    n.factorization 2%4=2 ∧ n.factorization 3=1 ∧ n.factorization 7=1 := by
+  have a : ¬Odd (n.factorization 2) ∧ n.factorization 7=1 := by
+    by_contra! ne
+    have branch : Odd (n.factorization 2) ∨ n.factorization 7≠1 := by tauto
+    have low := odd_binary_or_missing_seven_split_mass h ha branch
+    rw [empty,Finset.sum_empty] at low; norm_num at low
+  have b : n.factorization 3=1 := by
+    by_contra miss
+    have low := missing_simple_three_split_mass h ha miss
+    rw [empty,Finset.sum_empty] at low; norm_num at low
+  have c : ¬4∣n.factorization 2 := by
+    intro f
+    rcases four_dvd_binary_split_alternative h (by omega) f with ⟨q,m,_⟩|low
+    · simp [empty] at m
+    · rw [empty,Finset.sum_empty] at low; norm_num at low
+  have odd := Nat.odd_iff.not.mp a.1
+  exact ⟨by omega,b,a.2⟩
 
 /-- Bound the odd components with an additional factor of two in their shifts. -/
 def H1 : Prop := ∃ k : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
