@@ -148,9 +148,11 @@ lemma seed_weight_one {q e : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
   change q = k * 8 + 1 at hk
   have ht : 2 ∣ q + 1 := by omega
   have hf : ¬ (2 : ℕ) ^ 2 ∣ q + 1 := by change ¬ 4 ∣ q + 1; omega
-  have hpos := Nat.prime_two.factorization_pos_of_dvd (Nat.succ_ne_zero q) ht
-  have hsmall := mt (Nat.prime_two.pow_dvd_iff_le_factorization (Nat.succ_ne_zero q)).mpr hf
-  omega
+  have hpos : 1 ≤ (q + 1).factorization 2 :=
+    Nat.prime_two.factorization_pos_of_dvd (Nat.succ_ne_zero q) ht
+  have hsmall : ¬ 2 ≤ (q + 1).factorization 2 :=
+    fun h => hf ((Nat.prime_two.pow_dvd_iff_le_factorization (Nat.succ_ne_zero q)).mpr h)
+  exact Nat.le_antisymm (Nat.le_of_lt_succ (Nat.lt_of_not_ge hsmall)) hpos
 
 lemma split_weight {n e : ℕ} (he : e % 4 = 0) :
     (∑ q ∈ (n.primeFactors.erase 2).erase 3, (q + 1).factorization 2) =
