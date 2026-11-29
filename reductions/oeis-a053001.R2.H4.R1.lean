@@ -6,7 +6,7 @@ namespace OMA.R_oeis_a053001_R2_H4_R1
 open Finset ArithmeticFunction
 open scoped ArithmeticFunction
 
-/-! H1 is a finite bit-length certificate. H2 and H3 are independently estimable smaller-factor sums. H4 bounds only the total excess of unusually negative Möbius windows at four pairs per scale. The optional theorem four_shifts_suffice derives H4 from signed correlations over four distinct shifts. The main theorem transfers the one-sided bound into von Mangoldt mass on every square. -/
+/-! H1 is a finite bit-length certificate. H2 and H3 are independently estimable smaller-factor sums. H4 bounds the log-weighted negative Möbius sums on the cofactor intervals of each individual square. The theorem localized_pairs_suffice derives H4 from signed two-point correlations on the actual large divisors. Theorems global_tails_suffice and four_shifts_suffice retain the global one-sided and four-point alternatives. -/
 
 def H1 : Prop :=
   ∀ N : ℕ, 10^12 ≤ N → N+1 < 2^22400 →
@@ -29,18 +29,12 @@ def H3 : Prop :=
         (moebius p.1:ℝ)*Real.log p.2
 
 def H4 : Prop :=
-  ∀ s : ℕ, 2240 ≤ s →
-    let K := s+1
-    let u := (19*K+3)/4
-    let v := (43*K+5)/6
-    let w := (42*K+4)/5
-    let test (lo hi : ℕ) : Prop :=
-      let i := 20*K-lo
-      let t := 2^(10*s-hi-s/20)
-      let W (b : ℕ) : ℤ := ∑ j ∈ range t, moebius (b+j+1)
-      1024*(K:ℝ)*(∑ b ∈ Ico (2^(11*s)) (2^i),
-        max (-(W b:ℝ)-2*((t:ℝ)/(256*(i:ℝ)^2))) 0) ≤ ((2^(10*s):ℕ):ℝ)*(t:ℝ)
-    test 0 u ∧ test u v ∧ test v w ∧ test w (9*K)
+  ∀ n : ℕ, 2^22400 ≤ n →
+    let M := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+    let l (m : ℕ) := max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))
+    let r (m : ℕ) := (n^2-1)/m
+    let V (m : ℕ) : ℤ := ∑ d ∈ Ioc (l m) (r m), moebius d
+    (∑ m ∈ M.filter (fun m => V m < 0), (-(V m:ℝ))*Real.log m) ≤ 7*(n:ℝ)/40
 
 theorem band_majorant (j : ℕ) (hj : 17 ≤ j) : 128*(j+1) ≤ 2^(j-5) := by
   induction j, hj using Nat.le_induction with
@@ -320,7 +314,7 @@ theorem mass_le_difference (N : ℕ) (hN : 3 ≤ N) :
 
 set_option maxHeartbeats 5000000 in
 set_option maxRecDepth 8192 in
-theorem four_shifts_suffice (correlations : ∀ s : ℕ, 2240 ≤ s →
+theorem four_shifts_give_global_tails (correlations : ∀ s : ℕ, 2240 ≤ s →
     let K := s+1
     let u := (19*K+3)/4
     let v := (43*K+5)/6
@@ -331,7 +325,18 @@ theorem four_shifts_suffice (correlations : ∀ s : ℕ, 2240 ≤ s →
       let values (b : ℕ) := (((range t).sort (· ≤ ·)).map (fun j => b+j+1)).map moebius
       64*(∑ b ∈ range (2^i), (((values b).sublistsLen 4).map List.prod).sum) ≤
         ((2^(40+i/100)*2^i*t^2:ℕ):ℤ)
-    test 0 u ∧ test u v ∧ test v w ∧ test w (9*K)) : H4 := by
+    test 0 u ∧ test u v ∧ test v w ∧ test w (9*K)) : (∀ s : ℕ, 2240 ≤ s →
+    let K := s+1
+    let u := (19*K+3)/4
+    let v := (43*K+5)/6
+    let w := (42*K+4)/5
+    let test (lo hi : ℕ) : Prop :=
+      let i := 20*K-lo
+      let t := 2^(10*s-hi-s/20)
+      let W (b : ℕ) : ℤ := ∑ j ∈ range t, moebius (b+j+1)
+      1024*(K:ℝ)*(∑ b ∈ Ico (2^(11*s)) (2^i),
+        max (-(W b:ℝ)-2*((t:ℝ)/(256*(i:ℝ)^2))) 0) ≤ ((2^(10*s):ℕ):ℝ)*(t:ℝ)
+    test 0 u ∧ test u v ∧ test v w ∧ test w (9*K)) := by
   let cut1 (s : ℕ) := (19*(s+1)+3)/4
 
   let cut2 (s : ℕ) := (43*(s+1)+5)/6
@@ -553,9 +558,56 @@ theorem four_shifts_suffice (correlations : ∀ s : ℕ, 2240 ≤ s →
   show allTails s
   exact ⟨moment_tail hs ba ma,moment_tail hs bb mb,moment_tail hs bc mc,moment_tail hs bd md⟩
 
+theorem unweighted_deficit_suffices (estimate : ∀ n : ℕ, 2^22400 ≤ n →
+    let K := n.log2/10+1
+    let M := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+    let l (m : ℕ) := max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))
+    let r (m : ℕ) := (n^2-1)/m
+    let V (m : ℕ) : ℤ := ∑ d ∈ Ioc (l m) (r m), moebius d
+    40*(K:ℝ)*((∑ m ∈ M.filter (fun m => V m < 0), -V m : ℤ):ℝ) ≤ n) : H4 := by
+  intro n large
+  let s := n.log2/10
+  let K := s+1
+  let M := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+  let V := fun m : ℕ => ∑ d ∈ Ioc (max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))) ((n^2-1)/m), moebius d
+  let I := M.filter (fun m => V m < 0)
+  obtain ⟨_,_,upper⟩ := explicit_scale n large
+  have h := estimate n large
+  change 40*(K:ℝ)*((∑ m ∈ I, -V m:ℤ):ℝ) ≤ n at h
+  push_cast at h
+  have bound (m : ℕ) (hm : m ∈ I) :
+      (-(V m:ℝ))*Real.log m ≤ 7*(K:ℝ)*(-(V m:ℝ)) := by
+    obtain ⟨hm,hv⟩ := mem_filter.mp hm
+    obtain ⟨pos,le⟩ := mem_Icc.mp (mem_filter.mp hm).1
+    have z : (m:ℝ) ≤ (2:ℝ)^(10*K) := by exact_mod_cast le.trans upper.le
+    have q := Real.log_le_log (show 0 < (m:ℝ) by exact_mod_cast pos) z
+    rw [Real.log_pow] at q
+    push_cast at q
+    have t := mul_le_mul_of_nonneg_left (show Real.log 2 ≤ 7/10 by linarith [Real.log_two_lt_d9])
+      (show 0 ≤ 10*(K:ℝ) by positivity)
+    have vv : (V m:ℝ) ≤ 0 := by exact_mod_cast hv.le
+    rw [mul_comm (7*(K:ℝ))]
+    exact mul_le_mul_of_nonneg_left (by nlinarith only [q,t]) (by linarith)
+  have b := sum_le_sum bound
+  rw [←mul_sum] at b
+  change (∑ m ∈ I, (-(V m:ℝ))*Real.log m) ≤ 7*(n:ℝ)/40
+  linarith only [h,b]
+
 set_option maxHeartbeats 5000000 in
 set_option maxRecDepth 8192 in
-theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
+theorem global_tails_suffice (all : ∀ s : ℕ, 2240 ≤ s →
+    let K := s+1
+    let u := (19*K+3)/4
+    let v := (43*K+5)/6
+    let w := (42*K+4)/5
+    let test (lo hi : ℕ) : Prop :=
+      let i := 20*K-lo
+      let t := 2^(10*s-hi-s/20)
+      let W (b : ℕ) : ℤ := ∑ j ∈ range t, moebius (b+j+1)
+      1024*(K:ℝ)*(∑ b ∈ Ico (2^(11*s)) (2^i),
+        max (-(W b:ℝ)-2*((t:ℝ)/(256*(i:ℝ)^2))) 0) ≤ ((2^(10*s):ℕ):ℝ)*(t:ℝ)
+    test 0 u ∧ test u v ∧ test v w ∧ test w (9*K)) : H4 := by
+  apply unweighted_deficit_suffices
   let cut1 (s : ℕ) := (19*(s+1)+3)/4
 
   let cut2 (s : ℕ) := (43*(s+1)+5)/6
@@ -635,58 +687,6 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
     omega
 
   let cofactors (n : ℕ) := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
-
-  have whole_large_sum (n : ℕ) (hn : 1≤n) :
-      (∑ k ∈ Ioo ((n-1)^2) (n^2),
-        ∑ p ∈ k.divisorsAntidiagonal.filter (fun p => n^11 < p.1^10), (moebius p.1 : ℝ)*Real.log p.2) =
-      ∑ m ∈ cofactors n, (middleValue n m:ℝ)*Real.log m := by
-    classical
-    let pairs (k : ℕ) := k.divisorsAntidiagonal.filter (fun p => n^11<p.1^10)
-    let w (p : ℕ × ℕ) : ℝ := (moebius p.1 : ℝ)*Real.log p.2
-    change (∑ k ∈ Ioo ((n-1)^2) (n^2), ∑ p ∈ pairs k, w p) = _
-    dsimp only [middleValue]
-    push_cast
-    simp_rw [sum_mul]
-    change _ = ∑ m ∈ cofactors n, ∑ d ∈ Ioc (leftEnd n m) (rightEnd n m), w (d,m)
-    rw [sum_sigma',sum_sigma']
-    refine sum_bij' (fun a _ => ⟨a.2.2,a.2.1⟩) (fun b _ => ⟨b.2*b.1,(b.2,b.1)⟩)
-      ?_ ?_ ?_ ?_ ?_
-    · rintro ⟨k,d,m⟩ h
-      simp only [mem_sigma,mem_Ioo,pairs,mem_filter,Nat.mem_divisorsAntidiagonal] at h
-      obtain ⟨⟨lo,hi⟩,⟨eq,kn⟩,big⟩ := h
-      subst k
-      have mp : 0 < m := by by_contra! hz; simp [show m=0 by omega] at kn
-      have mb : m^10 ≤ n^9 := by
-        have pos : 0<n^11 := by positivity
-        apply (Nat.le_of_mul_le_mul_left _ pos)
-        calc
-          n^11*m^10 ≤ d^10*m^10 := Nat.mul_le_mul_right _ big.le
-          _ = (d*m)^10 := (Nat.mul_pow ..).symm
-          _ ≤ (n^2)^10 := Nat.pow_le_pow_left hi.le 10
-          _ = n^11*n^9 := by ring
-      have mn : m ≤ n := by
-        by_contra! no
-        have a := Nat.pow_lt_pow_left no (by decide : 10≠0)
-        have b : n^9 ≤ n^10 := Nat.pow_le_pow_right hn (by decide)
-        omega
-      simp only [mem_sigma,cofactors,mem_filter,mem_Icc,mem_Ioc,leftEnd,max_lt_iff,rightEnd]
-      exact ⟨⟨⟨mp,mn⟩,mb⟩,⟨(Nat.div_lt_iff_lt_mul mp).mpr lo,
-        (Nat.nthRoot_lt_iff (by decide)).mpr big⟩,(Nat.le_div_iff_mul_le mp).mpr (by omega)⟩
-    · rintro ⟨m,d⟩ h
-      simp only [mem_sigma,cofactors,mem_filter,mem_Icc,mem_Ioc,leftEnd,max_lt_iff,rightEnd] at h
-      obtain ⟨⟨⟨mp,_⟩,_⟩,⟨l,big⟩,r⟩ := h
-      have lo := (Nat.div_lt_iff_lt_mul mp).mp l
-      have high := (Nat.le_div_iff_mul_le mp).mp r
-      have np : 0<n^2 := by positivity
-      simp only [mem_sigma,mem_Ioo,pairs,mem_filter,Nat.mem_divisorsAntidiagonal]
-      exact ⟨⟨lo,by omega⟩,⟨trivial,by omega⟩,(Nat.nthRoot_lt_iff (by decide)).mp big⟩
-    · rintro ⟨k,d,m⟩ h
-      simp only [mem_sigma,pairs,mem_filter,Nat.mem_divisorsAntidiagonal] at h
-      obtain ⟨_,⟨eq,_⟩,_⟩ := h
-      subst k
-      rfl
-    · intros; rfl
-    · intros; rfl
 
   have m_bounds {n s m : ℕ} (hn : 0 < n) (upper : n < 2^(10*(s+1)))
       (hm : m ∈ cofactors n) :
@@ -880,44 +880,9 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
     tailBound s E (T s (cut1 s)) ∧ tailBound s (E-cut1 s) (T s (cut2 s)) ∧
       tailBound s (E-cut2 s) (T s (cut3 s)) ∧ tailBound s (E-cut3 s) (T s (9*(s+1)))
 
-  have weighted_of_strong_deficit (n s : ℕ) (hi : n < 2^(10*(s+1)))
-      (charge : 40*((s+1:ℕ):ℝ)*((∑ m ∈ (cofactors n).filter (fun m => middleValue n m < 0),
-        -middleValue n m:ℤ):ℝ) ≤ n) :
-      -7*(n:ℝ)/40 ≤ ∑ m ∈ cofactors n, (middleValue n m:ℝ)*Real.log m := by
-    let K := s+1
-    let I := (cofactors n).filter (fun m => middleValue n m < 0)
-    let d := ∑ m ∈ I, -middleValue n m
-    change 40*(K:ℝ)*(d:ℝ) ≤ n at charge
-    have logbound (m : ℕ) (hm : m ∈ cofactors n) : Real.log m ≤ 7*(K:ℝ) := by
-      obtain ⟨mp,mn⟩ := mem_Icc.mp (mem_filter.mp hm).1
-      have z : (m:ℝ) ≤ (2:ℝ)^(10*K) := by exact_mod_cast mn.trans hi.le
-      have u := Real.log_le_log (show 0<(m:ℝ) by exact_mod_cast mp) z
-      rw [Real.log_pow] at u
-      push_cast at u
-      have mult := mul_le_mul_of_nonneg_left (show Real.log 2 ≤ 7/10 by linarith [Real.log_two_lt_d9]) (show 0 ≤ 10*(K:ℝ) by positivity)
-      nlinarith only [u,mult]
-    have each (m) (hm : m ∈ cofactors n) :
-        -(middleValue n m:ℝ)*Real.log m ≤
-          if middleValue n m < 0 then 7*(K:ℝ)*(-(middleValue n m:ℝ)) else 0 := by
-      split_ifs with neg
-      · have nm : (middleValue n m:ℝ) ≤ 0 := by exact_mod_cast neg.le
-        simpa only [mul_comm (7*(K:ℝ))] using
-          mul_le_mul_of_nonneg_left (logbound m hm) (neg_nonneg.mpr nm)
-      · have nm : 0≤(middleValue n m:ℝ) := by exact_mod_cast le_of_not_gt neg
-        have mpos := (mem_Icc.mp (mem_filter.mp hm).1).1
-        have ml := Real.log_nonneg (show (1:ℝ) ≤ m by exact_mod_cast mpos)
-        exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr nm) ml
-    have all := sum_le_sum each
-    simp only [neg_mul,sum_neg_distrib,← sum_filter,← mul_sum] at all
-    have dc : (d:ℝ) = ∑ m ∈ I, -(middleValue n m:ℝ) := by simp [d]
-    rw [dc] at charge
-    dsimp [I] at charge
-    rw [sum_neg_distrib] at charge
-    linarith only [all,charge]
-
-  have strong_large_sum {n s : ℕ} (hs : 2240 ≤ s)
+  have strong_deficit {n s : ℕ} (hs : 2240 ≤ s)
       (lo : 2^(10*s) ≤ n) (hi : n < 2^(10*(s+1)))
-      (moment : allTails s) : -7*(n:ℝ)/40 ≤ ∑ m ∈ cofactors n, (middleValue n m:ℝ)*Real.log m := by
+      (moment : allTails s) : 40*((s+1:ℕ):ℝ)*((∑ m ∈ (cofactors n).filter (fun m => middleValue n m < 0), -middleValue n m : ℤ):ℝ) ≤ n := by
     classical
     let K := s+1
     let I := (cofactors n).filter (fun m => middleValue n m < 0)
@@ -961,16 +926,682 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
       rw [eq]
       dsimp only [f]
       nlinarith only [pa,pb,pc,pd]
-    exact weighted_of_strong_deficit n s hi charge
+    exact charge
 
-  have mass_of_tails {n s : ℕ} (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
+  intro n large
+  obtain ⟨hs,lo,hi⟩ := explicit_scale n large
+  exact strong_deficit hs lo hi (all _ hs)
+
+theorem four_shifts_suffice (correlations : ∀ s : ℕ, 2240 ≤ s →
+    let K := s+1
+    let u := (19*K+3)/4
+    let v := (43*K+5)/6
+    let w := (42*K+4)/5
+    let test (lo hi : ℕ) : Prop :=
+      let i := 20*K-lo
+      let t := 2^(10*s-hi-s/20)
+      let values (b : ℕ) := (((range t).sort (· ≤ ·)).map (fun j => b+j+1)).map moebius
+      64*(∑ b ∈ range (2^i), (((values b).sublistsLen 4).map List.prod).sum) ≤
+        ((2^(40+i/100)*2^i*t^2:ℕ):ℤ)
+    test 0 u ∧ test u v ∧ test v w ∧ test w (9*K)) : H4 := global_tails_suffice (four_shifts_give_global_tails correlations)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 8192 in
+theorem localized_pairs_suffice (pairs : ∀ n : ℕ, 2^22400 ≤ n →
+    let K := n.log2/10+1
+    let t := K^10
+    let M := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+    let U := M.biUnion (fun m => Ico (max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))) ((n^2-1)/m))
+    let A (h : ℕ) : ℤ := ∑ b ∈ U, moebius (b+1)*moebius (b+h+1)
+    let C : ℤ := ∑ j ∈ range t, ((t-1-j:ℕ):ℤ)*A (j+1)
+    4194304*(K:ℝ)^3*(C:ℝ) ≤ (n:ℝ)*(t:ℝ)^2) : H4 := by
+  apply unweighted_deficit_suffices
+  let leftEnd (n m : ℕ) := max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))
+
+  let rightEnd (n m : ℕ) := (n^2-1)/m
+
+  let middleValue (n m : ℕ) : ℤ := ∑ d ∈ Ioc (leftEnd n m) (rightEnd n m), moebius d
+
+  let window (f : ℕ → ℤ) (T b : ℕ) := ∑ j ∈ range T, f (b+j)
+
+  have smooth (f : ℕ → ℤ) (hf : ∀ n, |f n| ≤ 1) (l r T : ℕ) :
+      |(∑ b ∈ Ico l r, window f T b) - (T:ℤ)*window f (r-l) l| ≤ 2*(T:ℤ)^2 := by
+    rw [sum_Ico_eq_sum_range]
+    dsimp only [window]
+    rw [sum_comm]
+    exact weighted_shifts f hf l (r-l) T
+
+  have signed_family (I : Finset ℕ) (l r : ℕ → ℕ)
+      (disj : (↑I : Set ℕ).PairwiseDisjoint (fun q => Ico (l q) (r q)))
+      (f : ℕ → ℤ) (hf : ∀ n, |f n| ≤ 1) (T : ℕ) :
+      (T:ℤ)*(∑ q ∈ I, -window f (r q-l q) (l q)) ≤
+        2*(I.card:ℤ)*(T:ℤ)^2 +
+          ∑ b ∈ I.biUnion (fun q => Ico (l q) (r q)), -window f T b := by
+    rw [sum_biUnion disj, mul_sum]
+    have each (q : ℕ) : (T:ℤ)*(-window f (r q-l q) (l q)) ≤
+        2*(T:ℤ)^2 + ∑ b ∈ Ico (l q) (r q), -window f T b := by
+      rw [sum_neg_distrib, mul_neg]
+      have s := (le_abs_self _).trans (smooth f hf (l q) (r q) T)
+      linarith
+    have all := sum_le_sum (s := I) (fun q _ => each q)
+    simpa only [sum_add_distrib,sum_const,nsmul_eq_mul] using
+      (show (∑ q ∈ I, (T:ℤ)*(-window f (r q-l q) (l q))) ≤
+        ∑ q ∈ I, (2*(T:ℤ)^2 + ∑ b ∈ Ico (l q) (r q), -window f T b) from all) |>.trans_eq (by
+          simp [sum_add_distrib]; ring)
+
+  let mobiusWindow (T b : ℕ) : ℤ := window (fun n => moebius (n+1)) T b
+
+  have as_window (n m : ℕ) : middleValue n m =
+      mobiusWindow (rightEnd n m-leftEnd n m) (leftEnd n m) := by
+    let l := leftEnd n m
+    let r := rightEnd n m
+    change (∑ d ∈ Ioc l r, moebius d) = ∑ j ∈ range (r-l), moebius (l+j+1)
+    rw [← Ico_add_one_add_one_eq_Ioc, sum_Ico_eq_sum_range]
+    simp only [Nat.add_sub_add_right]
+    apply sum_congr rfl
+    intro i _
+    congr 1
+    omega
+
+  let cofactors (n : ℕ) := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+
+  have m_bounds {n s m : ℕ} (hn : 0 < n) (upper : n < 2^(10*(s+1)))
+      (hm : m ∈ cofactors n) :
+      m ≤ 2^(9*(s+1)) ∧ rightEnd n m ≤ 2^(20*(s+1)) := by
+    obtain ⟨⟨mp,mn⟩,small⟩ := (show (1 ≤ m ∧ m ≤ n) ∧ m^10 ≤ n^9 by
+      simpa [cofactors] using hm)
+    constructor
+    · apply (Nat.pow_le_pow_iff_left (by decide : 10≠0)).mp
+      apply small.trans
+      apply (Nat.pow_le_pow_left upper.le 9).trans_eq
+      simp only [← pow_mul]
+      congr 1
+      omega
+    · calc
+        rightEnd n m ≤ n^2 := (Nat.div_le_self ..).trans (Nat.sub_le ..)
+        _ ≤ (2^(10*(s+1)))^2 := Nat.pow_le_pow_left upper.le 2
+        _ = _ := by rw [← pow_mul]; congr 1; omega
+
+  have separated {n s : ℕ} (large : 96 ≤ s) (low : 2^(10*s) ≤ n)
+      (upper : n < 2^(10*(s+1))) {u v : ℕ} (hu : u ∈ cofactors n) (uv : u < v) :
+      rightEnd n v ≤ leftEnd n u := by
+    have n4 : 4 ≤ n := (show 2^2 ≤ 2^(10*s) from Nat.pow_le_pow_right (by decide) (by omega)).trans low
+    have up := (m_bounds (by omega) upper hu).1
+    have order : 4*u ≤ n := by
+      calc
+        _ ≤ 2^2*2^(9*(s+1)) := Nat.mul_le_mul_left 4 up
+        _ = 2^(2+9*(s+1)) := (pow_add ..).symm
+        _ ≤ n := (Nat.pow_le_pow_right (by decide) (by omega)).trans low
+    have un := (mem_Icc.mp (mem_filter.mp hu).1).1
+    have e : n-1+1=n := by omega
+    have sq := congrArg (fun a : ℕ => a^2) e
+    have x := Nat.mul_le_mul_right n order
+    have width : (2*n)*u ≤ (n-1)^2 := by nlinarith only [x,sq,n4,e,sq_nonneg (n-1:ℤ)]
+    dsimp only [rightEnd, leftEnd]
+    apply le_trans _ (le_max_left _ _)
+    apply (Nat.div_le_div_right _).trans (right_le_left un uv width)
+    nlinarith only [sq,e, Nat.sub_le (n^2) 1]
+
+  have length_sum {I : Finset ℕ} {n s : ℕ} (hn : 1 ≤ n)
+      (upper : n < 2^(10*(s+1))) (sub : I ⊆ cofactors n) :
+      ((∑ m ∈ I, (rightEnd n m-leftEnd n m):ℕ):ℝ) ≤ 40*(n:ℝ)*(s+1) := by
+    have small : I ⊆ Icc 1 n := fun m hm => (mem_filter.mp (sub hm)).1
+    have hlog : Real.log n ≤ 10*((s:ℝ)+1) := by
+      have rpos : 0 < (n:ℝ) := by exact_mod_cast hn
+      have h := Real.log_le_log rpos (show (n:ℝ) ≤ 2^(10*(s+1)) by exact_mod_cast upper.le)
+      rw [Real.log_pow] at h
+      push_cast at h
+      have := mul_le_mul_of_nonneg_left (show Real.log 2 ≤ 1 by linarith [Real.log_two_lt_d9])
+        (show 0 ≤ 10*((s:ℝ)+1) by positivity)
+      linarith
+    have harm := harmonic_le_one_add_log n
+    rw [harmonic_eq_sum_Icc] at harm
+    push_cast at harm
+    have each (m) (hm : m ∈ I) :
+        ((rightEnd n m-leftEnd n m:ℕ):ℝ) ≤ 3*(n:ℝ)*(m:ℝ)⁻¹ := by
+      obtain ⟨mp,mn⟩ := mem_Icc.mp (small hm)
+      have count := length_budget n m hn mp mn
+      rw [Nat.card_Ioc] at count
+      have bounds : rightEnd n m-leftEnd n m ≤ n^2/m-(n-1)^2/m :=
+        tsub_le_tsub (Nat.div_le_div_right (Nat.sub_le ..)) (le_max_left ..)
+      have hx := (Nat.mul_le_mul_left m bounds).trans count
+      rw [← div_eq_mul_inv]
+      apply (le_div_iff₀ (show 0 < (m:ℝ) by exact_mod_cast mp)).mpr
+      rw [mul_comm]
+      exact_mod_cast hx
+    push_cast
+    calc
+      _ ≤ ∑ m ∈ I, 3*(n:ℝ)*(m:ℝ)⁻¹ := sum_le_sum each
+      _ ≤ ∑ m ∈ Icc 1 n, 3*(n:ℝ)*(m:ℝ)⁻¹ :=
+        sum_le_sum_of_subset_of_nonneg small (by intros; positivity)
+      _ = 3*(n:ℝ)*∑ m ∈ Icc 1 n,(m:ℝ)⁻¹ := (mul_sum ..).symm
+      _ ≤ 3*(n:ℝ)*(1+Real.log n) := mul_le_mul_of_nonneg_left harm (by positivity)
+      _ ≤ _ := by nlinarith only [mul_le_mul_of_nonneg_left hlog (show 0 ≤ 3*(n:ℝ) by positivity),
+          Nat.cast_nonneg (α:=ℝ) n, mul_nonneg (Nat.cast_nonneg (α:=ℝ) n) (Nat.cast_nonneg (α:=ℝ) s)]
+
+  have neg_card_bound {n s : ℕ} (hn : 1 ≤ n) (hi : n < 2^(10*(s+1)))
+      {I : Finset ℕ} (sub : I ⊆ cofactors n) : I.card ≤ 512*2^(9*s) := by
+    let K := s+1
+    let P := 2^(9*s)
+    have eqQ : 2^(9*K) = 512*P := by
+      dsimp [K,P]
+      rw [Nat.mul_add,pow_add]
+      ring
+    change I.card ≤ 512*P
+    rw [← eqQ]
+    have inc : I ⊆ Icc 1 (2^(9*K)) := by
+        intro m hm
+        exact mem_Icc.mpr ⟨(mem_Icc.mp (mem_filter.mp (sub hm)).1).1,(m_bounds hn hi (sub hm)).1⟩
+    simpa [Nat.card_Icc] using card_le_card inc
+
+  let corr (U : Finset ℕ) (f : ℕ → ℤ) (h : ℕ) : ℤ := ∑ b ∈ U, f b * f (b+h)
+
+  let fejer (U : Finset ℕ) (f : ℕ → ℤ) (T : ℕ) : ℤ :=
+    ∑ j ∈ range T, ((T-1-j:ℕ):ℤ)*corr U f (j+1)
+
+  have fejer_succ (U : Finset ℕ) (f : ℕ → ℤ) (t : ℕ) :
+      fejer U f (t+1) = fejer U f t + ∑ j ∈ range t, corr U f (j+1) := by
+    dsimp only [fejer]
+    rw [sum_range_succ, ←sum_add_distrib]
+    simp only [Nat.add_sub_cancel,Nat.sub_self,Nat.cast_zero,zero_mul,add_zero]
+    apply sum_congr rfl
+    intro j hj
+    have h : t-j = (t-1-j)+1 := by have := mem_range.mp hj; omega
+    rw [h,Nat.cast_add,Nat.cast_one,add_mul,one_mul]
+
+  have expandPair (U : Finset ℕ) (f : ℕ → ℤ) (t : ℕ) :
+      (∑ b ∈ U, (window f (t+1) b)^2) =
+      (∑ b ∈ U, (window f t b)^2) + 2*(∑ u ∈ range t, ∑ b ∈ U, f (b+u)*f (b+t)) +
+      ∑ b ∈ U, (f (b+t))^2 := by
+    have e (b : ℕ) : (window f (t+1) b)^2 =
+        (window f t b)^2+2*(∑ u ∈ range t, f (b+u)*f (b+t))+(f (b+t))^2 := by
+      simp only [window,sum_range_succ,←sum_mul]; ring
+    simp_rw [e]
+    simp only [sum_add_distrib,←mul_sum]
+    rw [sum_comm (s := U) (t := range t)]
+
+  have translate (I : Finset ℕ) (l r : ℕ → ℕ)
+      (disj : (↑I : Set ℕ).PairwiseDisjoint (fun m => Ico (l m) (r m)))
+      (f : ℕ → ℤ) (hf : ∀ i, |f i| ≤ 1) (u h : ℕ) :
+      let U := I.biUnion (fun m => Ico (l m) (r m))
+      (∑ b ∈ U, f (b+u)*f (b+u+h)) ≤ corr U f h + 2*(I.card:ℤ)*u := by
+    let g := fun x => f x*f (x+h)
+    have hg (b : ℕ) : |g b| ≤ 1 := by
+      dsimp [g]
+      rw [abs_mul]
+      simpa only [one_mul] using mul_le_mul (hf b) (hf (b+h)) (abs_nonneg _) zero_le_one
+    have one (m : ℕ) : (∑ b ∈ Ico (l m) (r m), g (b+u)) ≤
+        (∑ b ∈ Ico (l m) (r m), g b)+2*u := by
+      rw [sum_Ico_eq_sum_range,sum_Ico_eq_sum_range]
+      have b := translate_bound g hg (l m) (r m-l m) u
+      linarith only [(le_abs_self _).trans b]
+    have all := sum_le_sum (s := I) (fun m _ => one m)
+    simp only [sum_add_distrib,sum_const,nsmul_eq_mul] at all
+    dsimp only [corr]
+    rw [sum_biUnion disj,sum_biUnion disj]
+    simpa [g,mul_left_comm,mul_comm,mul_assoc] using all
+
+  have upper (I : Finset ℕ) (l r : ℕ → ℕ)
+      (disj : (↑I : Set ℕ).PairwiseDisjoint (fun m => Ico (l m) (r m)))
+      (f : ℕ → ℤ) (hf : ∀ i, |f i| ≤ 1) (T : ℕ) :
+      let U := I.biUnion (fun m => Ico (l m) (r m))
+      (∑ b ∈ U, (window f T b)^2) ≤ (U.card:ℤ)*T + 2*fejer U f T + 4*(I.card:ℤ)*(T:ℤ)^3 := by
+    let U := I.biUnion (fun m => Ico (l m) (r m))
+    change (∑ b ∈ U, (window f T b)^2) ≤ (U.card:ℤ)*T + 2*fejer U f T + 4*(I.card:ℤ)*(T:ℤ)^3
+    induction T with
+    | zero => simp [window,fejer]
+    | succ t ih =>
+      have diag := sum_le_sum (s := U) (fun b _ =>
+        (show (f (b+t))^2 ≤ 1 by
+          have lo := (abs_le.mp (hf (b+t))).1
+          have hi := (abs_le.mp (hf (b+t))).2
+          nlinarith only [mul_nonneg (by linarith : 0 ≤ 1+f (b+t)) (by linarith : 0 ≤ 1-f (b+t))]))
+      simp only [sum_const,nsmul_eq_mul,mul_one] at diag
+      have pair (u : ℕ) (hu : u ∈ range t) : (∑ b ∈ U, f (b+u)*f (b+t)) ≤
+          corr U f ((t-1-u)+1) + 2*(I.card:ℤ)*t := by
+        have ut := mem_range.mp hu
+        have x := translate I l r disj f hf u ((t-1-u)+1)
+        have eq (b : ℕ) : b+u+((t-1-u)+1)=b+t := by omega
+        simp only [eq] at x
+        exact x.trans (add_le_add_right (mul_le_mul_of_nonneg_left
+          (show (u:ℤ) ≤ t by exact_mod_cast ut.le) (show (0:ℤ) ≤ 2*(I.card:ℤ) by positivity)) _)
+      have p := sum_le_sum pair
+      rw [sum_add_distrib, sum_range_reflect (fun j => corr U f (j+1)) t] at p
+      simp only [sum_const,card_range,nsmul_eq_mul] at p
+      rw [expandPair,fejer_succ]
+      push_cast
+      nlinarith only [ih,p,diag,Nat.cast_nonneg (α := ℤ) I.card,
+        mul_nonneg (Nat.cast_nonneg (α := ℤ) I.card) (Nat.cast_nonneg (α := ℤ) t),
+        mul_nonneg (Nat.cast_nonneg (α := ℤ) I.card) (sq_nonneg (t:ℤ))]
+
+  let sites (n : ℕ) := (cofactors n).biUnion (fun m => Ico (leftEnd n m) (rightEnd n m))
+  let energy (n T : ℕ) : ℝ := ∑ b ∈ sites n, (mobiusWindow T b:ℝ)^2
+
+  have disjoint_sites {n s : ℕ} (hs : 96 ≤ s) (lo : 2^(10*s) ≤ n)
+      (hi : n < 2^(10*(s+1))) {I : Finset ℕ} (sub : I ⊆ cofactors n) :
+      (↑I : Set ℕ).PairwiseDisjoint (fun m => Ico (leftEnd n m) (rightEnd n m)) := by
+    intro u hu v hv ne
+    apply disjoint_left.mpr
+    intro b bu bv
+    obtain ⟨lu,ru⟩ := mem_Ico.mp bu
+    obtain ⟨lv,rv⟩ := mem_Ico.mp bv
+    rcases lt_or_gt_of_ne ne with h|h
+    · have := separated hs lo hi (sub hu) h
+      omega
+    · have := separated hs lo hi (sub hv) h
+      omega
+
+  have sites_card {n s : ℕ} (hs : 96 ≤ s) (lo : 2^(10*s) ≤ n)
+      (hi : n < 2^(10*(s+1))) : ((sites n).card:ℝ) ≤ 40*(n:ℝ)*(s+1) := by
+    have hn : 1 ≤ n := (show 0 < 2^(10*s) by positivity).trans_le lo
+    dsimp only [sites]
+    rw [card_biUnion (disjoint_sites hs lo hi Subset.rfl)]
+    simp_rw [Nat.card_Ico]
+    exact length_sum hn hi Subset.rfl
+
+  have edge {n s : ℕ} (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
+      (hi : n < 2^(10*(s+1))) : 2^31*(cofactors n).card*(s+1)^13 ≤ n := by
+    have hn : 1 ≤ n := (show 0 < 2^(10*s) by positivity).trans_le lo
+    have cap := neg_card_bound hn hi (I := cofactors n) Subset.rfl
+    have hk := Nat.pow_le_pow_left (K_bound hs) 13
+    calc
+      _ ≤ 2^31*(512*2^(9*s))*(2^(s/128-5))^13 :=
+        Nat.mul_le_mul (Nat.mul_le_mul_left _ cap) hk
+      _ = 2^(40+9*s+(s/128-5)*13) := by
+        rw [← pow_mul, show 2^31*(512*2^(9*s)) = 2^(40+9*s) by rw [pow_add]; ring,← pow_add]
+      _ ≤ 2^(10*s) := Nat.pow_le_pow_right (by decide) (by omega)
+      _ ≤ n := lo
+
+  have energy_charge {n K T Q D E V : ℝ} (hn : 0 ≤ n) (hk : 0 < K) (ht : 0 < T)
+      (raw : T*D ≤ 2*Q*T^2 + V)
+      (edgeCost : 1024*Q*K*T ≤ n)
+      (normal : 1048576*K^3*E ≤ n*T^2)
+      (young : 8192*K^2*T*V ≤ 40*n*K*T^2+16777216*K^4*E) :
+      40*K*D ≤ n := by
+    have a := mul_le_mul_of_nonneg_left raw (show 0 ≤ 8192*K^2*T by positivity)
+    have b := mul_le_mul_of_nonneg_right edgeCost (show 0 ≤ K*T^2 by positivity)
+    have c := mul_le_mul_of_nonneg_right normal hk.le
+    have nn : 0 ≤ n*K*T^2 := by positivity
+    apply le_of_mul_le_mul_right (a := K*T^2) _ (by positivity)
+    nlinarith only [a,b,c,young,nn]
+
+  have deficit_of_energy {n s : ℕ} (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
+      (hi : n < 2^(10*(s+1)))
+      (normal : 1048576*((s+1:ℕ):ℝ)^3*energy n ((s+1)^10) ≤ (n:ℝ)*(((s+1)^10:ℕ):ℝ)^2) :
+      40*((s+1:ℕ):ℝ)*((∑ m ∈ (cofactors n).filter (fun m => middleValue n m < 0), -middleValue n m : ℤ):ℝ) ≤ n := by
+    classical
+    let K := s+1
+    let T := K^10
+    let I := (cofactors n).filter (fun m => middleValue n m < 0)
+    let U := I.biUnion (fun m => Ico (leftEnd n m) (rightEnd n m))
+    let W := fun b => (mobiusWindow T b:ℝ)
+    have sub : I ⊆ cofactors n := filter_subset ..
+    have inc : U ⊆ sites n := by
+      intro b hb
+      obtain ⟨m,hm,hb⟩ := mem_biUnion.mp hb
+      exact mem_biUnion.mpr ⟨m,sub hm,hb⟩
+    have uc : (U.card:ℝ) ≤ 40*(n:ℝ)*K :=
+      (show (U.card:ℝ) ≤ (sites n).card by exact_mod_cast card_le_card inc).trans
+        (by simpa [K] using sites_card (by omega) lo hi)
+    have qe : 1024*I.card*K*T ≤ n := by
+      have a : 1024 ≤ 2^31 := by decide
+      calc
+        _ ≤ 2^31*(cofactors n).card*K^11 := by
+          dsimp [T]
+          have h := Nat.mul_le_mul_right (K^11) (Nat.mul_le_mul a (card_le_card sub))
+          nlinarith only [h]
+        _ ≤ 2^31*(cofactors n).card*K^13 :=
+          Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by dsimp [K]; omega) (by decide))
+        _ ≤ n := edge hs lo hi
+    have sg := signed_family I (leftEnd n) (rightEnd n)
+      (disjoint_sites (by omega) lo hi sub) _ abs_mobius T
+    change (T:ℤ)*(∑ m ∈ I, -mobiusWindow (rightEnd n m-leftEnd n m) (leftEnd n m)) ≤
+      2*(I.card:ℤ)*(T:ℤ)^2+∑ b ∈ U, -mobiusWindow T b at sg
+    simp_rw [← as_window] at sg
+    have point (b : ℕ) : 8192*(K:ℝ)^2*T*(-W b) ≤ (T:ℝ)^2+16777216*(K:ℝ)^4*(W b)^2 := by
+      nlinarith only [sq_nonneg ((T:ℝ)+4096*(K:ℝ)^2*W b)]
+    have y := sum_le_sum (s := U) (fun b _ => point b)
+    simp only [← mul_sum,sum_add_distrib,sum_const,nsmul_eq_mul] at y
+    have e : ∑ b ∈ U, (W b)^2 ≤ energy n T :=
+      sum_le_sum_of_subset_of_nonneg inc (fun _ _ _ => sq_nonneg _)
+    refine energy_charge (n := (n:ℝ)) (K := (K:ℝ)) (Q := (I.card:ℝ)) (T := (T:ℝ)) (E := energy n T) (V := ∑ b ∈ U, -W b) (by positivity) (by dsimp [K]; positivity) (by dsimp [T,K]; positivity) ?_ ?_ normal ?_
+    · dsimp [W]; exact_mod_cast sg
+    · exact_mod_cast qe
+    · have h := mul_le_mul_of_nonneg_right uc (sq_nonneg (T:ℝ))
+      have j := mul_le_mul_of_nonneg_left e (show 0 ≤ 16777216*(K:ℝ)^4 by positivity)
+      linarith only [y,h,j]
+
+  let signedPairs (n T : ℕ) : ℤ :=
+    fejer (sites n) (fun b => moebius (b+1)) T
+
+  have energy_of_pairs {n s : ℕ} (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
+      (hi : n < 2^(10*(s+1)))
+      (pairs : 4194304*((s+1:ℕ):ℝ)^3*(signedPairs n ((s+1)^10):ℝ) ≤ (n:ℝ)*(((s+1)^10:ℕ):ℝ)^2) :
+      1048576*((s+1:ℕ):ℝ)^3*energy n ((s+1)^10) ≤ (n:ℝ)*(((s+1)^10:ℕ):ℝ)^2 := by
+    let K := s+1
+    let T := K^10
+    let U := sites n
+    let Q := (cofactors n).card
+    have b := upper (cofactors n) (leftEnd n) (rightEnd n)
+      (disjoint_sites (by omega) lo hi Subset.rfl) _ abs_mobius T
+    have e : energy n T ≤ (U.card:ℝ)*T+2*(signedPairs n T:ℝ)+4*(Q:ℝ)*(T:ℝ)^3 := by
+      change (∑ b ∈ U,(mobiusWindow T b:ℝ)^2) ≤ _
+      change (∑ b ∈ U,(mobiusWindow T b)^2) ≤ (U.card:ℤ)*T+2*signedPairs n T+4*(Q:ℤ)*(T:ℤ)^3 at b
+      exact_mod_cast b
+    have qn : 2147483648*Q*K^3*T ≤ n := by
+      convert edge hs lo hi using 1; dsimp [Q,T,K]; ring
+    have d : 268435456*K^4 ≤ T := by
+      have q : 32 ≤ K := by dsimp [K]; omega
+      have r := Nat.mul_le_mul_right (K^4) (Nat.pow_le_pow_left q 6)
+      dsimp [T]
+      nlinarith only [r,Nat.zero_le (K^4)]
+    have q : 2147483648*(Q:ℝ)*(K:ℝ)^3*T ≤ n := by exact_mod_cast qn
+    have dg : 268435456*(K:ℝ)^4 ≤ T := by exact_mod_cast d
+    have c : (U.card:ℝ) ≤ 40*(n:ℝ)*K := by simpa [U,K] using sites_card (by omega) lo hi
+    change 4194304*(K:ℝ)^3*(signedPairs n T:ℝ) ≤ (n:ℝ)*(T:ℝ)^2 at pairs
+    change 1048576*(K:ℝ)^3*energy n T ≤ (n:ℝ)*(T:ℝ)^2
+    have v := mul_le_mul_of_nonneg_left e (show 0 ≤ 1048576*(K:ℝ)^3 by positivity)
+    have w := mul_le_mul_of_nonneg_right c (show 0 ≤ (K:ℝ)^3*T by positivity)
+    have z := mul_le_mul_of_nonneg_right dg (show 0 ≤ (n:ℝ)*T by positivity)
+    have a := mul_le_mul_of_nonneg_right q (sq_nonneg (T:ℝ))
+    nlinarith only [v,w,z,a,pairs,show 0 ≤ (n:ℝ)*(T:ℝ)^2 by positivity]
+
+  intro n large
+  obtain ⟨hs,lo,hi⟩ := explicit_scale n large
+  exact deficit_of_energy hs lo hi (energy_of_pairs hs lo hi (pairs n large))
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 8192 in
+theorem few_bad_lags_suffice (few : ∀ n : ℕ, 2^22400 ≤ n →
+    let K := n.log2/10+1
+    let t := K^10
+    let M := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+    let U := M.biUnion (fun m => Ico (max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))) ((n^2-1)/m))
+    let A (h : ℕ) : ℤ := ∑ b ∈ U, moebius (b+1)*moebius (b+h+1)
+    let G := (range t).filter (fun j => j+1 < t ∧ n < 8388608*(K:ℤ)^3*A (j+1))
+    536870912*K^4*G.card ≤ t) : H4 := by
+  apply localized_pairs_suffice
+  let leftEnd (n m : ℕ) := max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))
+
+  let rightEnd (n m : ℕ) := (n^2-1)/m
+
+  let cofactors (n : ℕ) := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+
+  have length_sum {I : Finset ℕ} {n s : ℕ} (hn : 1 ≤ n)
+      (upper : n < 2^(10*(s+1))) (sub : I ⊆ cofactors n) :
+      ((∑ m ∈ I, (rightEnd n m-leftEnd n m):ℕ):ℝ) ≤ 40*(n:ℝ)*(s+1) := by
+    have small : I ⊆ Icc 1 n := fun m hm => (mem_filter.mp (sub hm)).1
+    have hlog : Real.log n ≤ 10*((s:ℝ)+1) := by
+      have rpos : 0 < (n:ℝ) := by exact_mod_cast hn
+      have h := Real.log_le_log rpos (show (n:ℝ) ≤ 2^(10*(s+1)) by exact_mod_cast upper.le)
+      rw [Real.log_pow] at h
+      push_cast at h
+      have := mul_le_mul_of_nonneg_left (show Real.log 2 ≤ 1 by linarith [Real.log_two_lt_d9])
+        (show 0 ≤ 10*((s:ℝ)+1) by positivity)
+      linarith
+    have harm := harmonic_le_one_add_log n
+    rw [harmonic_eq_sum_Icc] at harm
+    push_cast at harm
+    have each (m) (hm : m ∈ I) :
+        ((rightEnd n m-leftEnd n m:ℕ):ℝ) ≤ 3*(n:ℝ)*(m:ℝ)⁻¹ := by
+      obtain ⟨mp,mn⟩ := mem_Icc.mp (small hm)
+      have count := length_budget n m hn mp mn
+      rw [Nat.card_Ioc] at count
+      have bounds : rightEnd n m-leftEnd n m ≤ n^2/m-(n-1)^2/m :=
+        tsub_le_tsub (Nat.div_le_div_right (Nat.sub_le ..)) (le_max_left ..)
+      have hx := (Nat.mul_le_mul_left m bounds).trans count
+      rw [← div_eq_mul_inv]
+      apply (le_div_iff₀ (show 0 < (m:ℝ) by exact_mod_cast mp)).mpr
+      rw [mul_comm]
+      exact_mod_cast hx
+    push_cast
+    calc
+      _ ≤ ∑ m ∈ I, 3*(n:ℝ)*(m:ℝ)⁻¹ := sum_le_sum each
+      _ ≤ ∑ m ∈ Icc 1 n, 3*(n:ℝ)*(m:ℝ)⁻¹ :=
+        sum_le_sum_of_subset_of_nonneg small (by intros; positivity)
+      _ = 3*(n:ℝ)*∑ m ∈ Icc 1 n,(m:ℝ)⁻¹ := (mul_sum ..).symm
+      _ ≤ 3*(n:ℝ)*(1+Real.log n) := mul_le_mul_of_nonneg_left harm (by positivity)
+      _ ≤ _ := by nlinarith only [mul_le_mul_of_nonneg_left hlog (show 0 ≤ 3*(n:ℝ) by positivity),
+          Nat.cast_nonneg (α:=ℝ) n, mul_nonneg (Nat.cast_nonneg (α:=ℝ) n) (Nat.cast_nonneg (α:=ℝ) s)]
+
+  let sites (n : ℕ) := (cofactors n).biUnion (fun m => Ico (leftEnd n m) (rightEnd n m))
+
+  have sites_card {n s : ℕ} (upper : n < 2^(10*(s+1))) (hn : 1 ≤ n) :
+      ((sites n).card:ℝ) ≤ 40*(n:ℝ)*(s+1) := by
+    have h : (sites n).card ≤ ∑ m ∈ cofactors n, (Ico (leftEnd n m) (rightEnd n m)).card := card_biUnion_le
+    simp_rw [Nat.card_Ico] at h
+    exact (show ((sites n).card:ℝ) ≤ ((∑ m ∈ cofactors n, (rightEnd n m-leftEnd n m):ℕ):ℝ) by exact_mod_cast h).trans
+      (length_sum hn upper Subset.rfl)
+  let corr (U : Finset ℕ) (f : ℕ → ℤ) (h : ℕ) : ℤ := ∑ b ∈ U, f b * f (b+h)
+
+  let fejer (U : Finset ℕ) (f : ℕ → ℤ) (T : ℕ) : ℤ :=
+    ∑ j ∈ range T, ((T-1-j:ℕ):ℤ)*corr U f (j+1)
+
+  let signedPairs (n T : ℕ) : ℤ :=
+    fejer (sites n) (fun b => moebius (b+1)) T
+
+  let pairAt (n h : ℕ) : ℤ := corr (sites n) (fun b => moebius (b+1)) h
+
+  let badLags (n K T : ℕ) : Finset ℕ :=
+    (range T).filter (fun j => j+1 < T ∧ n < 8388608*(K:ℤ)^3*pairAt n (j+1))
+
+  have corr_cap (n h : ℕ) : (pairAt n h:ℝ) ≤ (sites n).card := by
+    have row (b : ℕ) : moebius (b+1)*moebius (b+h+1) ≤ 1 := by
+      apply (le_abs_self _).trans
+      rw [abs_mul]
+      simpa only [one_mul] using mul_le_mul (abs_mobius b)
+        (abs_mobius (b+h)) (abs_nonneg _) zero_le_one
+    have a := sum_le_sum (s := sites n) (fun b _ => row b)
+    simp only [sum_const,nsmul_eq_mul,mul_one] at a
+    dsimp only [pairAt,corr]
+    exact_mod_cast a
+
+  have pairs_of_few {n s : ℕ} (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
+      (hi : n < 2^(10*(s+1))) (T : ℕ)
+      (few : 536870912*(s+1)^4*(badLags n (s+1) T).card ≤ T) :
+      4194304*((s+1:ℕ):ℝ)^3*(signedPairs n T:ℝ) ≤ (n:ℝ)*(T:ℝ)^2 := by
+    let K := s+1
+    let G := badLags n K T
+    let B := (n:ℝ)/(8388608*(K:ℝ)^3)
+    let V := fun j => ((T-1-j:ℕ):ℝ)*(pairAt n (j+1):ℝ)
+    have pos : 0 < 8388608*(K:ℝ)^3 := by dsimp [K]; positivity
+    have bn : 0 ≤ B := div_nonneg (by positivity) pos.le
+    have hB : 8388608*(K:ℝ)^3*B = n := by exact mul_div_cancel₀ _ pos.ne'
+    have cap : ((sites n).card:ℝ) ≤ 40*(n:ℝ)*K := by simpa [K] using sites_card hi ((show 0 < 2^(10*s) by positivity).trans_le lo)
+    have row (j : ℕ) (hj : j ∈ range T) : V j ≤ (T:ℝ)*B+
+        (if j ∈ G then (T:ℝ)*(40*(n:ℝ)*K) else 0) := by
+      have wt : ((T-1-j:ℕ):ℝ) ≤ T := by exact_mod_cast (show T-1-j ≤ T by omega)
+      by_cases h : j ∈ G
+      · rw [if_pos h]
+        have m := (mul_le_mul_of_nonneg_left ((corr_cap n (j+1)).trans cap) (show (0:ℝ) ≤ ((T-1-j:ℕ):ℝ) by positivity)).trans (mul_le_mul_of_nonneg_right wt (show (0:ℝ) ≤ 40*(n:ℝ)*K by positivity))
+        dsimp [V]
+        nlinarith only [m,mul_nonneg (Nat.cast_nonneg (α := ℝ) T) bn]
+      · rw [if_neg h,add_zero]
+        by_cases ht : j+1 < T
+        case neg =>
+          have zero : T-1-j = 0 := by omega
+          simpa [V,zero] using mul_nonneg (Nat.cast_nonneg (α := ℝ) T) bn
+        have v : 8388608*(K:ℤ)^3*pairAt n (j+1) ≤ n :=
+          le_of_not_gt (fun e => h (mem_filter.mpr ⟨hj,ht,e⟩))
+        have v' : (pairAt n (j+1):ℝ) ≤ B := by
+          apply (le_div_iff₀ pos).mpr
+          rw [mul_comm]
+          exact_mod_cast v
+        exact mul_le_mul_of_nonneg_right wt bn |>.trans' (mul_le_mul_of_nonneg_left v' (by positivity))
+    have z := sum_le_sum row
+    have inc : G ⊆ range T := filter_subset ..
+    have fix : (range T).filter (fun j => j ∈ G) = G := by ext j; simp only [mem_filter]; exact ⟨And.right,fun h => ⟨inc h,h⟩⟩
+    simp only [sum_add_distrib,←sum_filter,sum_const,card_range,nsmul_eq_mul,fix] at z
+    have weights : (signedPairs n T:ℝ) = ∑ j ∈ range T, V j := by
+      simp only [signedPairs,fejer,V,pairAt,Int.cast_sum,Int.cast_mul,Int.cast_natCast]
+    rw [←weights] at z
+    have f : 536870912*(K:ℝ)^4*(G.card:ℝ) ≤ T := by exact_mod_cast few
+    have a := mul_le_mul_of_nonneg_right f (show 0 ≤ (n:ℝ)*T by positivity)
+    have b := mul_le_mul_of_nonneg_right (le_of_eq hB) (sq_nonneg (T:ℝ))
+    have c := mul_le_mul_of_nonneg_left z (show 0 ≤ 4194304*(K:ℝ)^3 by positivity)
+    change 4194304*(K:ℝ)^3*(signedPairs n T:ℝ) ≤ (n:ℝ)*(T:ℝ)^2
+    nlinarith only [a,b,c,show 0 ≤ (n:ℝ)*(T:ℝ)^2 by positivity]
+
+  intro n large
+  obtain ⟨hs,lo,hi⟩ := explicit_scale n large
+  exact pairs_of_few hs lo hi _ (few n large)
+
+theorem site_test (n d : ℕ) (hn : 2 ≤ n) (hd : 0 < d) :
+    let M := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+    let U := M.biUnion (fun m => Ico (max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))) ((n^2-1)/m))
+    d-1 ∈ U ↔ n^11 < d^10 ∧ (n^2-1)%d < 2*n-2 := by
+  let leftEnd (n m : ℕ) := max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))
+
+  let rightEnd (n m : ℕ) := (n^2-1)/m
+
+  let cofactors (n : ℕ) := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+
+  let sites (n : ℕ) := (cofactors n).biUnion (fun m => Ico (leftEnd n m) (rightEnd n m))
+
+  have mem_iff_multiple (n d : ℕ) (hn : 1 ≤ n) (hd : 0 < d) :
+      d-1 ∈ sites n ↔ n^11 < d^10 ∧ ∃ m : ℕ, (n-1)^2 < d*m ∧ d*m < n^2 := by
+    constructor
+    · intro hx
+      obtain ⟨m,hm,hb⟩ := mem_biUnion.mp hx
+      have mp := (mem_Icc.mp (mem_filter.mp hm).1).1
+      obtain ⟨l,r⟩ := mem_Ico.mp hb
+      have ll : (n-1)^2/m < d := lt_of_le_of_lt ((le_max_left ..).trans l) (by omega)
+      have large : Nat.nthRoot 10 (n^11) < d := lt_of_le_of_lt ((le_max_right ..).trans l) (by omega)
+      have ub : d ≤ (n^2-1)/m := by change d-1 < (n^2-1)/m at r; omega
+      have h := (Nat.le_div_iff_mul_le mp).mp ub
+      exact ⟨(Nat.nthRoot_lt_iff (by decide)).mp large,m,(Nat.div_lt_iff_lt_mul mp).mp ll,
+        by
+          have : 0<n^2 := by positivity
+          omega⟩
+    · rintro ⟨large,m,l,r⟩
+      have mp : 0 < m := by by_contra! z; simp [show m=0 by omega] at l
+      have cap : m^10 ≤ n^9 := by
+        apply Nat.le_of_mul_le_mul_left _ (show 0 < n^11 by positivity)
+        calc
+          n^11*m^10 ≤ d^10*m^10 := Nat.mul_le_mul_right _ large.le
+          _ = (d*m)^10 := (Nat.mul_pow ..).symm
+          _ ≤ (n^2)^10 := Nat.pow_le_pow_left r.le 10
+          _ = n^11*n^9 := by ring
+      have mn : m ≤ n := by
+        by_contra! h
+        have := Nat.pow_lt_pow_left h (by decide : 10≠0)
+        have := Nat.pow_le_pow_right (n := n) hn (by decide : 9≤10)
+        omega
+      have a := (Nat.div_lt_iff_lt_mul mp).mpr l
+      have b := (Nat.nthRoot_lt_iff (by decide : 10≠0)).mpr large
+      have c := (Nat.le_div_iff_mul_le mp).mpr (show d*m ≤ n^2-1 by omega)
+      exact mem_biUnion.mpr ⟨m, mem_filter.mpr ⟨mem_Icc.mpr ⟨mp,mn⟩,cap⟩,
+        mem_Ico.mpr ⟨max_le (by omega) (by omega),by change d-1 < (n^2-1)/m; omega⟩⟩
+
+  have mem_iff_remainder (n d : ℕ) (hn : 2 ≤ n) (hd : 0 < d) :
+      d-1 ∈ sites n ↔ n^11 < d^10 ∧ (n^2-1)%d < 2*n-2 := by
+    rw [mem_iff_multiple n d (by omega) hd]
+    apply and_congr_right
+    intro _
+    have sum := Nat.mod_add_div (n^2-1) d
+    have width : (n-1)^2 + (2*n-2) = n^2-1 := by
+      have pred := Nat.sub_add_cancel (by omega : 1≤n)
+      have sq := congrArg (fun x : ℕ => x^2) pred
+      ring_nf at sq
+      omega
+    constructor
+    · rintro ⟨m,l,r⟩
+      have b := (Nat.le_div_iff_mul_le hd).mpr (show m*d ≤ n^2-1 by rw [Nat.mul_comm]; omega)
+      have c := Nat.mul_le_mul_left d b
+      omega
+    · intro h
+      have hn2 : 0<n^2 := by positivity
+      exact ⟨(n^2-1)/d,by omega,by omega⟩
+
+  exact mem_iff_remainder n d hn hd
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 8192 in
+theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
+  let leftEnd (n m : ℕ) := max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))
+
+  let rightEnd (n m : ℕ) := (n^2-1)/m
+
+  let middleValue (n m : ℕ) : ℤ := ∑ d ∈ Ioc (leftEnd n m) (rightEnd n m), moebius d
+
+  let cofactors (n : ℕ) := (Icc 1 n).filter (fun m => m^10 ≤ n^9)
+
+  have whole_large_sum (n : ℕ) (hn : 1≤n) :
+      (∑ k ∈ Ioo ((n-1)^2) (n^2),
+        ∑ p ∈ k.divisorsAntidiagonal.filter (fun p => n^11 < p.1^10), (moebius p.1 : ℝ)*Real.log p.2) =
+      ∑ m ∈ cofactors n, (middleValue n m:ℝ)*Real.log m := by
+    classical
+    let pairs (k : ℕ) := k.divisorsAntidiagonal.filter (fun p => n^11<p.1^10)
+    let w (p : ℕ × ℕ) : ℝ := (moebius p.1 : ℝ)*Real.log p.2
+    change (∑ k ∈ Ioo ((n-1)^2) (n^2), ∑ p ∈ pairs k, w p) = _
+    dsimp only [middleValue]
+    push_cast
+    simp_rw [sum_mul]
+    change _ = ∑ m ∈ cofactors n, ∑ d ∈ Ioc (leftEnd n m) (rightEnd n m), w (d,m)
+    rw [sum_sigma',sum_sigma']
+    refine sum_bij' (fun a _ => ⟨a.2.2,a.2.1⟩) (fun b _ => ⟨b.2*b.1,(b.2,b.1)⟩)
+      ?_ ?_ ?_ ?_ ?_
+    · rintro ⟨k,d,m⟩ h
+      simp only [mem_sigma,mem_Ioo,pairs,mem_filter,Nat.mem_divisorsAntidiagonal] at h
+      obtain ⟨⟨lo,hi⟩,⟨eq,kn⟩,big⟩ := h
+      subst k
+      have mp : 0 < m := by by_contra! hz; simp [show m=0 by omega] at kn
+      have mb : m^10 ≤ n^9 := by
+        have pos : 0<n^11 := by positivity
+        apply (Nat.le_of_mul_le_mul_left _ pos)
+        calc
+          n^11*m^10 ≤ d^10*m^10 := Nat.mul_le_mul_right _ big.le
+          _ = (d*m)^10 := (Nat.mul_pow ..).symm
+          _ ≤ (n^2)^10 := Nat.pow_le_pow_left hi.le 10
+          _ = n^11*n^9 := by ring
+      have mn : m ≤ n := by
+        by_contra! no
+        have a := Nat.pow_lt_pow_left no (by decide : 10≠0)
+        have b : n^9 ≤ n^10 := Nat.pow_le_pow_right hn (by decide)
+        omega
+      simp only [mem_sigma,cofactors,mem_filter,mem_Icc,mem_Ioc,leftEnd,max_lt_iff,rightEnd]
+      exact ⟨⟨⟨mp,mn⟩,mb⟩,⟨(Nat.div_lt_iff_lt_mul mp).mpr lo,
+        (Nat.nthRoot_lt_iff (by decide)).mpr big⟩,(Nat.le_div_iff_mul_le mp).mpr (by omega)⟩
+    · rintro ⟨m,d⟩ h
+      simp only [mem_sigma,cofactors,mem_filter,mem_Icc,mem_Ioc,leftEnd,max_lt_iff,rightEnd] at h
+      obtain ⟨⟨⟨mp,_⟩,_⟩,⟨l,big⟩,r⟩ := h
+      have lo := (Nat.div_lt_iff_lt_mul mp).mp l
+      have high := (Nat.le_div_iff_mul_le mp).mp r
+      have np : 0<n^2 := by positivity
+      simp only [mem_sigma,mem_Ioo,pairs,mem_filter,Nat.mem_divisorsAntidiagonal]
+      exact ⟨⟨lo,by omega⟩,⟨trivial,by omega⟩,(Nat.nthRoot_lt_iff (by decide)).mp big⟩
+    · rintro ⟨k,d,m⟩ h
+      simp only [mem_sigma,pairs,mem_filter,Nat.mem_divisorsAntidiagonal] at h
+      obtain ⟨_,⟨eq,_⟩,_⟩ := h
+      subst k
+      rfl
+    · intros; rfl
+    · intros; rfl
+
+  have weighted_of_loss (n : ℕ) (charge : (∑ m ∈ (cofactors n).filter (fun m => middleValue n m < 0), (-(middleValue n m:ℝ))*Real.log m) ≤ 7*(n:ℝ)/40) :
+      -7*(n:ℝ)/40 ≤ ∑ m ∈ cofactors n, (middleValue n m:ℝ)*Real.log m := by
+    have each (m : ℕ) (hm : m ∈ cofactors n) :
+        (-(middleValue n m:ℝ))*Real.log m ≤
+          if middleValue n m < 0 then (-(middleValue n m:ℝ))*Real.log m else 0 := by
+      split_ifs with neg
+      · rfl
+      · have pos := (mem_Icc.mp (mem_filter.mp hm).1).1
+        have vm : (0:ℝ) ≤ middleValue n m := by exact_mod_cast le_of_not_gt neg
+        exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr vm)
+          (Real.log_nonneg (show 1 ≤ (m:ℝ) by exact_mod_cast pos))
+    have cmp := sum_le_sum each
+    rw [←sum_filter] at cmp
+    simp only [neg_mul,sum_neg_distrib] at cmp charge
+    linarith only [cmp,charge]
+
+  have mass_of_deficit {n s : ℕ} (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
       (hi : n < 2^(10*(s+1)))
       (small : 11*(n:ℝ)/6 ≤ ∑ k ∈ Ioo ((n-1)^2) (n^2),
         ∑ p ∈ k.divisorsAntidiagonal.filter (fun p => p.1^10 ≤ n^11),
-          (moebius p.1:ℝ)*Real.log p.2) (moment : allTails s) :
+          (moebius p.1:ℝ)*Real.log p.2) (charge : (∑ m ∈ (cofactors n).filter (fun m => middleValue n m < 0), (-(middleValue n m:ℝ))*Real.log m) ≤ 7*(n:ℝ)/40) :
       199*(n:ℝ)/120 ≤ ∑ k ∈ Ioo ((n-1)^2) (n^2), Λ k := by
     have hn : 1 ≤ n := (show 0 < 2^(10*s) by positivity).trans_le lo
-    have large := strong_large_sum hs lo hi moment
+    have large := weighted_of_loss n charge
     rw [← whole_large_sum n (by omega)] at large
     have joined := add_le_add small large
     rw [← sum_add_distrib] at joined
@@ -991,8 +1622,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
   let n := N+1
   have big : 2^22400 ≤ n := le_of_not_gt h
   obtain ⟨hs,lo,hi⟩ := explicit_scale n big
-  have tails : allTails (n.log2/10) := moment _ hs
-  have mass := mass_of_tails hs lo hi (small n big) tails
+  have mass := mass_of_deficit hs lo hi (small n big) (moment n big)
   have detect := mass_le_difference N (by omega)
   have upper := baseline N big
   dsimp only at detect
