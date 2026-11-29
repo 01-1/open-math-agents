@@ -401,55 +401,55 @@ theorem forced_f7_powers {n : ℕ} {S : Finset ℕ}
   have he : n.factorization 2 % (2*128) = 128 := by
     rwa [Nat.factorization_def _ Nat.prime_two]
   have hp : 59649589127497217 ∣ n := required_divisor hn Nat.prime_two h2
-    (d:=128) (by decide) (by decide) he
+    (d:=128) (by norm_num) (by norm_num) he
   have hq : 5704689200685129054721 ∣ n := required_divisor hn Nat.prime_two h2
-    (d:=128) (by decide) (by decide) he
+    (d:=128) (by norm_num) (by norm_num) he
   have nsq (p : ℕ) (pp : p.Prime) (p2 : p ≠ 2) (pl : p < 2100) : ¬p^2 ∣ n := by
     intro hd
     have hi := hNb p ((hS p).mpr ⟨pp,p2,hd⟩)
-    omega
+    exact (not_le_of_gt pl) hi
   have small : ∀ p ∈ ([17,23,97,113,139] : List ℕ), ¬p ∣ n := by
     intro p hmem hpn
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
     rcases hmem with rfl|rfl|rfl|rfl|rfl
     all_goals
-      have H := hgap _ (by norm_num) hpn (by decide)
+      have H := hgap _ (by norm_num) hpn (by norm_num)
       norm_num at H
-  have n277 : ¬277 ∣ n := fun h => small 139 (by decide)
+  have n277 : ¬277 ∣ n := fun h => small 139 (by norm_num)
     (next_prime hn (by norm_num : Nat.Prime 277) h
-      (nsq 277 (by norm_num) (by decide) (by decide)) (by decide) (by decide))
-  have n367 : ¬367 ∣ n := fun h => small 23 (by decide)
+      (nsq 277 (by norm_num) (by norm_num) (by norm_num)) (by norm_num) (by norm_num))
+  have n367 : ¬367 ∣ n := fun h => small 23 (by norm_num)
     (next_prime hn (by norm_num : Nat.Prime 367) h
-      (nsq 367 (by norm_num) (by decide) (by decide)) (by decide) (by decide))
+      (nsq 367 (by norm_num) (by norm_num) (by norm_num)) (by norm_num) (by norm_num))
   have n733 : ¬733 ∣ n := fun h => n367
     (next_prime hn (by norm_num : Nat.Prime 733) h
-      (nsq 733 (by norm_num) (by decide) (by decide)) (by decide) (by decide))
+      (nsq 733 (by norm_num) (by norm_num) (by norm_num)) (by norm_num) (by norm_num))
   constructor
   · have b1 := excluded_residue hn prime_59649589127497217 hp (d:=1)
-      (by decide) (by decide) n733
+      (by norm_num) (by norm_num) n733
     have b2 := excluded_residue hn prime_59649589127497217 hp (d:=2)
-      (by decide) (by decide) (small 17 (by decide))
+      (by norm_num) (by norm_num) (small 17 (by norm_num))
     have b4 := excluded_residue hn prime_59649589127497217 hp (d:=4)
-      (by decide) (by decide) (small 97 (by decide))
+      (by norm_num) (by norm_num) (small 97 (by norm_num))
     have b8 := excluded_residue hn prime_59649589127497217 hp (d:=8)
-      (by decide) (by decide) (small 113 (by decide))
-    have e2 := lift_power_of_two (by decide) (one_dvd _) b1
-    have e4 := lift_power_of_two (by decide) e2 b2
-    have e8 := lift_power_of_two (by decide) e4 b4
+      (by norm_num) (by norm_num) (small 113 (by norm_num))
+    have e2 := lift_power_of_two (by norm_num) (one_dvd _) b1
+    have e4 := lift_power_of_two (by norm_num) e2 b2
+    have e8 := lift_power_of_two (by norm_num) e4 b4
     exact power_divides hn prime_59649589127497217 hp
-      (lift_power_of_two (by decide) e8 b8)
+      (lift_power_of_two (by norm_num) e8 b8)
   · have b1 := no_second_source (p:=5704689200685129054721) (r:=223) (s:=7) (d:=1)
-      hn prime_5704689200685129054721 hq (by decide) (by norm_num) h223
-      (nsq 223 (by norm_num) (by decide) (by decide)) (by decide) (by decide)
-      (nsq 7 (by norm_num) (by decide) (by decide)) (by decide)
+      hn prime_5704689200685129054721 hq (by norm_num) (by norm_num) h223
+      (nsq 223 (by norm_num) (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+      (nsq 7 (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
     have b2 := excluded_residue hn prime_5704689200685129054721 hq (d:=2)
-      (by decide) (by decide) n277
+      (by norm_num) (by norm_num) n277
     have b4 := excluded_residue hn prime_5704689200685129054721 hq (d:=4)
-      (by decide) (by decide) (small 17 (by decide))
-    have e2 := lift_power_of_two (by decide) (one_dvd _) b1
-    have e4 := lift_power_of_two (by decide) e2 b2
+      (by norm_num) (by norm_num) (small 17 (by norm_num))
+    have e2 := lift_power_of_two (by norm_num) (one_dvd _) b1
+    have e4 := lift_power_of_two (by norm_num) e2 b2
     exact power_divides hn prime_5704689200685129054721 hq
-      (lift_power_of_two (by decide) e4 b4)
+      (lift_power_of_two (by norm_num) e4 b4)
 
 -- uses note #229249
 -- Refines its product-majorization argument after reserving the two F7 primes.
@@ -500,6 +500,9 @@ theorem small_third (S : Finset ℕ) (hP : 59649589127497217 ∈ S)
   obtain ⟨hrP,hrS⟩ := Finset.mem_erase.mp hrE
   exact ⟨by omega, r,hrS,hrP,hrQ,hrl⟩
 
+theorem phase_of_128 {a : ℕ} (h128 : 128 ∣ a) (h256 : ¬256 ∣ a) :
+    a % 256 = 128 := by omega
+
 
 def H1 : Prop := ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → ¬ Squarefree (n / 2 ^ padicValNat 2 n) →
     ∀ S : Finset ℕ, (∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n) →
@@ -548,7 +551,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
   by_cases h256 : 256 ∣ padicValNat 2 n
   · exact (hA1 n hn nonsq S hS size budget h4 h3 h5 h7 h19 hN h16 not32 h31
       gap h223 h991 h1783 h48 thick card2 h128 card7 h256).trans (le_max_left _ _)
-  · have phase : padicValNat 2 n % 256 = 128 := by omega
+  · have phase : padicValNat 2 n % 256 = 128 := phase_of_128 h128 h256
     have hNS : ∀ z ∈ S, z.Prime ∧ 128 ≤ z ∧ S.card+3 ≤ z :=
       fun z hz => ⟨((hS z).mp hz).1, size z hz⟩
     have hNb := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1.adm_ge_2100 hNS budget
