@@ -1,16 +1,21 @@
 import OMAStatements.S_oeis_a233592
 
-/-! Sykora's square-root question, registered by Sudharsan Rajendiran.
-The reciprocal expansion is the Engel continued fraction (Hartono, chapter 3).
-The two-leading-digit classification and the three-digit obstruction were
-proved in https://github.com/Mapika/open-math-agents/commit/57b152a25627d79277d62a258e7e5ee19e7d8447 .
-The two remaining arithmetic hypotheses below use the usual integer continuant
-matrices. The final two digits are computable from a single positive divisor
-of a fixed integer for each word. The distinguished divisor gives closed
-rational expressions and cannot yield a new onset at the fourth index.
+/-!
+STATUS: PARTIAL. No nonsquare positive integer has a square-root Engel
+continued fraction with least preperiod four. This addresses the fourth
+index in Stanislav Sykora's question (2013, p. 10) and extends the earlier
+two/three-index result. The final theorem uses the actual original digit
+function from registration #87575 and allows any positive period.
+The continuum and matrix lemmas through first_regular were first recorded in
+https://github.com/lefttosolve2/open-math-agents/pull/124488 .
+The length-three trace rigidity and its application to all integer radicands
+follow in namespace SykoraFour. The length-four distinguished exclusion is
+a specialization of the signed norm in
+https://github.com/Mapika/open-math-agents/commit/d8051af6d0baba731df7a5b9d4bc417ee81e393f .
+H1 begins at word length five and H2 at word length four. Both remain open.
 
-Reference: Stanislav Sykora, Blazys Expansions and Continued Fractions, p. 10,
-http://ebyte.it/stan/2013_BlazysExpansions.pdf . -/
+Primary source: http://ebyte.it/stan/2013_BlazysExpansions.pdf .
+-/
 
 namespace Sykora
 open OMA.S_oeis_a233592
@@ -601,13 +606,228 @@ theorem first_regular {m c a k : ℕ} (hm : 0 < m) (mc : m ≤ c) (ca : c ≤ a)
   dsimp [X] at hj
   exact_mod_cast hj
 end Sykora
+
+namespace SykoraFour
+open Polynomial
+
+private theorem integer_root (x:ℚ) (A B:ℤ) (eq:x^2-(A:ℚ)*x+B=0) : ∃ h:ℤ,(h:ℚ)=x := by
+  apply (IsIntegrallyClosed.isIntegral_iff (R:=ℤ) (K:=ℚ)).mp
+  refine ⟨X^2 + (C (-A)*X+C B), monic_X_pow_add (by compute_degree!),?_⟩
+  simp only [eval₂_add,eval₂_pow,eval₂_mul,eval₂_X,eval₂_C]
+  change x^2+(((-A:ℤ):ℚ)*x+(B:ℚ))=0
+  push_cast
+  linear_combination eq
+
+/-- Every integer terminal trace pair on a three-digit positive nondecreasing
+prefix has the same two final digits. The initial prefix digit cancels. -/
+theorem trace_three (c a t q:ℤ) (cp:0<c) (ca:c≤a) (tp:0<t) (tq:t<q) :
+    let b:=2*c+1
+    let g:=a*(b+1)
+    let L:=g+b
+    q*(a*L*t+a*g)=(a*L+b*(a+1)-1)*t^2 →
+    t=g ∧ q-t=2*c := by
+  intro b g L trace
+  let v:=q-t
+  have e : (b*(a+1)-1)*t^2-a*L*v*t-a*g*t-a*g*v=0:= by
+    dsimp [v];linear_combination -trace
+  have ap:0<a:=by omega
+  have gp:0<g:=by dsimp [g,b];positivity
+  have vp:0<v:=by dsimp [v];omega
+  have lp: b<L:=by dsimp [L];omega
+  have rn:(t:ℚ)≠0:=by exact_mod_cast tp.ne'
+  let x:ℚ := b-(g:ℚ)*v/t
+  have row : ((b:ℚ)-x)*t=(g:ℚ)*v:=by dsimp [x];field_simp;ring
+  have rel : (t:ℚ)*(x*L-1)=g*((L:ℚ)-x):=by
+    dsimp [x]
+    field_simp
+    have rat : ((b:ℚ)*(a+1)-1)*t^2-a*L*v*t-a*g*t-a*g*v=0 :=by exact_mod_cast e
+    dsimp only [L,g] at rat ⊢
+    push_cast at rat ⊢
+    linear_combination (norm:=ring_nf) ((b:ℚ)+1)*rat
+  have obs : (v:ℚ)*(x*L-1)=((b:ℚ)-x)*(L-x):=by
+    apply mul_left_cancel₀ (show (g:ℚ)≠0 by exact_mod_cast gp.ne')
+    linear_combination (x*L-1)*(-row)+((b:ℚ)-x)*rel
+  have square : x^2-((b+L+v*L:ℤ):ℚ)*x+((b*L+v:ℤ):ℚ)=0:=by push_cast;linear_combination -obs
+  obtain ⟨h,he⟩:=integer_root x (b+L+v*L) (b*L+v) square
+  rw [←he] at row rel obs
+  have rr : (b-h)*t=g*v:=by exact_mod_cast row
+  have re : t*(h*L-1)=g*(L-h):=by exact_mod_cast rel
+  have ob : v*(h*L-1)=(b-h)*(L-h):=by exact_mod_cast obs
+  have bh : h<b:=by nlinarith only [rr,mul_pos gp vp,tp, mul_nonpos_of_nonpos_of_nonneg (a:=b-h) (b:=t)]
+  have rhs : 0<(b-h)*(L-h):=mul_pos (by omega) (by omega)
+  have den : 0<h*L-1:=by rw [←ob] at rhs;exact pos_of_mul_pos_right rhs vp.le
+  have Lp:0<L:=by dsimp [L,b];omega
+  have hpos:0<h:=by by_contra! no; nlinarith [mul_nonpos_of_nonpos_of_nonneg no Lp.le]
+  have budget : h*(b-h)<L:=by
+    dsimp [L,g,b] at *
+    nlinarith only [cp,sq_nonneg (2*h-(2*c+1)),mul_nonneg (sub_nonneg.mpr ca) (show 0≤c+1 by omega)]
+  have h1 : h=1:=by
+    by_contra hh
+    have hg:1<h:=by omega
+    let s:=b-h-h*v
+    have hs : s*(h*L-1)=(b-h)*(h^2-1):=by dsimp [s];linear_combination -h*ob
+    have pos:(0:ℤ)<(b-h)*(h^2-1):=mul_pos (by omega) (by nlinarith)
+    have sl:0<s:=by rw [←hs] at pos;exact pos_of_mul_pos_left pos den.le
+    have upper:(b-h)*(h^2-1)<h*L-1:=by nlinarith [mul_pos hpos (sub_pos.mpr budget)]
+    nlinarith only [hs,upper,mul_nonneg (show 0 ≤ s-1 by omega) den.le]
+  rw [h1] at re ob
+  have lg : L-1≠0:=by dsimp [L,b];omega
+  have te:t=g:=by apply mul_right_cancel₀ lg;simpa using re
+  have ve:v=b-1:=by apply mul_right_cancel₀ lg;simpa using ob
+  exact ⟨te,by dsimp [v,b] at ve;omega⟩
+end SykoraFour
+
+namespace SykoraFour
+open Sykora OMA.S_oeis_a233592
+
+private theorem matrix_trace {m c a A B C D t q:ℤ} (hm:0 < m) (mc:m ≤ c) (ca:c≤a)
+    (Aeq:A=m*(a*c+a+c)) (Beq:B=m*a*(c+1)) (Ceq:C=c*(a+1)) (Deq:D=a*c)
+    (tp:0<t) (tq:t<q) (trace:q*((A*D+B*C)*t+2*B*D)=2*A*C*t^2) :
+    (|A*D-B*C|)*t=2*B*D ∧ t=2*a*(c+1) ∧ q-t=2*c := by
+  have cp:0<c:=lt_of_lt_of_le hm mc
+  have ap:0<a:=lt_of_lt_of_le cp ca
+  have e:=trace_three c a t q cp ca tp tq
+  dsimp only at e
+  have z:=e (by
+    apply mul_left_cancel₀ (ne_of_gt (mul_pos hm cp) : m*c ≠ 0)
+    rw [Aeq,Beq,Ceq,Deq] at trace
+    linear_combination trace)
+  have det:A*D-B*C= -(m*c*a):=by rw [Aeq,Beq,Ceq,Deq];ring
+  refine ⟨?_,by linarith only [z.1],z.2⟩
+  rw [det,abs_neg,abs_of_nonneg (mul_pos (mul_pos hm cp) ap).le,z.1,Beq,Deq]
+  ring
+
+/-- The literal length-three exceptional-divisor case of reduction #124488 is
+impossible, without the finite divisor-list bound or the radicand equation. -/
+theorem no_sporadic_three (w A B C D : ℕ→ℤ)
+    (word:∀ i<3,0 < w i ∧ (i+1<3→w i≤w (i+1)))
+    (init:A 0=1 ∧ B 0=0 ∧ C 0=0 ∧ D 0=1)
+    (update:∀ i<3,A (i+1)=A i*w i+B i ∧ B (i+1)=A i*w i ∧
+      C (i+1)=C i*w i+D i ∧ D (i+1)=C i*w i) :
+    let E:=A 3*D 3+B 3*C 3
+    let G:=2*B 3*D 3
+    let H:=2*A 3*C 3
+    let δ:=|A 3*D 3-B 3*C 3|
+    ∀ W:ℤ, E∣W-G →
+    let t:=(W-G)/E
+    let q:=H*t^2/W
+    W∣H*t^2 → w 2≤t → t<q → δ*t=G := by
+  intro E G H δ W d t q div last tq
+  obtain ⟨A0,B0,C0,D0⟩:=init
+  obtain ⟨A1,B1,C1,D1⟩:=update 0 (by decide)
+  obtain ⟨A2,B2,C2,D2⟩:=update 1 (by decide)
+  obtain ⟨A3,B3,C3,D3⟩:=update 2 (by decide)
+  have mat : A 3=w 0*(w 2*w 1+w 2+w 1) ∧ B 3=w 0*w 2*(w 1+1) ∧
+      C 3=w 1*(w 2+1) ∧ D 3=w 2*w 1 :=by
+    norm_num at A1 B1 C1 D1 A2 B2 C2 D2 A3 B3 C3 D3
+    rw [A3,B3,C3,D3,A2,B2,C2,D2,A1,B1,C1,D1,A0,B0,C0,D0]
+    exact ⟨by ring,by ring,by ring,by ring⟩
+  have et: E*t=W-G:=by dsimp only [t];rw [mul_comm];exact Int.ediv_mul_cancel d
+  have Wq:q*W=H*t^2:=Int.ediv_mul_cancel div
+  have trace:q*(E*t+G)=H*t^2:=by rw [et];simpa using Wq
+  exact (matrix_trace (word 0 (by decide)).1 ((word 0 (by decide)).2 (by decide)) ((word 1 (by decide)).2 (by decide))
+    mat.1 mat.2.1 mat.2.2.1 mat.2.2.2 (lt_of_lt_of_le (word 2 (by decide)).1 last) tq trace).1
+
+/-- A positive nonsquare integer whose original digits are periodic from
+index four already has constant digits from index two, for every positive
+input period. -/
+theorem four_to_two {k:ℕ} (hk:1≤k) (hs:¬IsSquare k)
+    (per:∃ p>0,∀ i≥4,b k (i+p)=b k i) : ∀ i≥2,b k (i+1)=b k i := by
+  let w:=b k
+  let t:=w 3
+  let q:=w 4
+  have pos:=digit_pos hk hs
+  have mon:=digit_mono hk hs
+  by_cases equal : t=q
+  · exact three_to_two hk hs (previous_period hk hs (n:=3) per equal)
+  have tq:t<q:=lt_of_le_of_ne (mon (by decide : 3≤4)) equal
+  let M:=(fun (x : ℕ → ℤ) => Nat.rec (motive:=fun _ => ℤ × ℤ × ℤ × ℤ) (1,0,0,1)
+      (fun i N => (N.1*x i+N.2.1, N.1*x i, N.2.2.1*x i+N.2.2.2, N.2.2.1*x i))) w 3
+  have rad:= (terminal_eqs hk hs 3 per).1
+  have trace:= (terminal_eqs hk hs 3 per).2
+  change q*((M.1*M.2.2.2+M.2.1*M.2.2.1)*t+2*M.2.1*M.2.2.2)=2*M.1*M.2.2.1*t^2 at trace
+  have mat : M.1=w 0*(w 2*w 1+w 2+w 1) ∧ M.2.1=w 0*w 2*(w 1+1) ∧
+      M.2.2.1=w 1*(w 2+1) ∧ M.2.2.2=w 2*w 1 :=by
+    change (((1*w 0+0)*w 1+(1*w 0))*w 2+((1*w 0+0)*w 1))=_ ∧
+      ((1*w 0+0)*w 1+(1*w 0))*w 2=_ ∧
+      (((0*w 0+1)*w 1+(0*w 0))*w 2+((0*w 0+1)*w 1))=_ ∧
+      ((0*w 0+1)*w 1+(0*w 0))*w 2=_
+    exact ⟨by ring,by ring,by ring,by ring⟩
+  have reg:=(matrix_trace (pos 0) (mon (by decide : 0≤1)) (mon (by decide : 1≤2))
+    mat.1 mat.2.1 mat.2.2.1 mat.2.2.2 (pos 3) tq trace).1
+  let m:=(w 0).toNat
+  let c:=(w 1).toNat
+  let a:=(w 2).toNat
+  have nz (i:ℕ): ((w i).toNat:ℤ)=w i:=Int.toNat_of_nonneg (pos i).le
+  have hm:0 < m:=by have h:=nz 0; have p:=pos 0;change 0 < w 0 at p;dsimp [m];omega
+  have mc:m ≤ c:=by exact Int.toNat_le_toNat (mon (by decide : 0≤1))
+  have ca:c≤a:=by exact Int.toNat_le_toNat (mon (by decide : 1≤2))
+  exact False.elim (first_regular (k:=k) hm mc ca (w:=w) (nz 0).symm (nz 1).symm (nz 2).symm t reg rad)
+end SykoraFour
+
+namespace SykoraFour
+
+private theorem bottom_dvd {A B C D t g k:ℤ} (ha:A≠0)
+    (det:A*D=B*C+g) (reg:g*t=2*B*D)
+    (rad:k*C*(C*t+2*D)=A*(A*t+2*B)) : D∣g := by
+  have common : k*C*D*(B*C+g)=A*B*(A*D+g) := by
+    apply mul_left_cancel₀ (by decide : (2:ℤ)≠0)
+    linear_combination g*rad+(A^2-k*C^2)*reg
+  rw [←det] at common
+  have e : k*C*D^2=B*(A*D+g):=by
+    apply mul_left_cancel₀ ha;linear_combination common
+  apply (Int.pow_dvd_pow_iff (by decide : 2≠0)).mp
+  exact ⟨A^2-k*C^2,by linear_combination C*e-(A*D+g)*det⟩
+
+/-- Direct specialization of the signed square norm in Distinguished.lean:
+for four digits bottom-right divisibility forces w₂+1 to divide w₀. -/
+theorem regular_four_impossible (w:ℕ→ℤ) (pos:∀ i,0<w i) (mono:Monotone w) (t k:ℤ) :
+    let M:=(Nat.rec (motive:=fun _ => ℤ×ℤ×ℤ×ℤ) (1,0,0,1)
+    (fun i N => (N.1*w i+N.2.1,N.1*w i,N.2.2.1*w i+N.2.2.2,N.2.2.1*w i))) 4
+    (|M.1*M.2.2.2-M.2.1*M.2.2.1|)*t=2*M.2.1*M.2.2.2 →
+    k*M.2.2.1*(M.2.2.1*t+2*M.2.2.2)=M.1*(M.1*t+2*M.2.1) → False := by
+  intro M reg rad
+  let m:=w 0;let c:=w 1;let a:=w 2;let b:=w 3
+  let g:=m*c*a*b
+  have ap:0<a:=pos 2
+  have mp:0 < m:=pos 0
+  have cp:0<c:=pos 1
+  have bp:0<b:=pos 3
+  have al:m≤a:=mono (by decide : 0≤2)
+  have A:M.1=m*((a*c+a+c)*b+a*(c+1)):=by
+    change ((((1*m+0)*c+1*m)*a+(1*m+0)*c)*b+((1*m+0)*c+1*m)*a)=_
+    ring
+  have B:M.2.1=m*(a*c+a+c)*b:=by
+    change (((1*m+0)*c+1*m)*a+(1*m+0)*c)*b=_
+    ring
+  have C:M.2.2.1=c*((a+1)*b+a):=by
+    change ((((0*m+1)*c+0*m)*a+(0*m+1)*c)*b+((0*m+1)*c+0*m)*a)=_
+    ring
+  have D:M.2.2.2=c*(a+1)*b:=by
+    change (((0*m+1)*c+0*m)*a+(0*m+1)*c)*b=_
+    ring
+  have e : M.1*M.2.2.2-M.2.1*M.2.2.1=g:=by rw [A,B,C,D];dsimp [g];ring
+  have gp:0<g:=by dsimp [g];positivity
+  rw [e,abs_of_pos gp] at reg
+  have ha:0<M.1:=by rw [A];positivity
+  obtain ⟨h,eq⟩:=bottom_dvd ha.ne' (sub_eq_iff_eq_add.mp e |>.trans (add_comm ..)) reg rad
+  have h':m*a=(a+1)*h:=by
+    apply mul_left_cancel₀ (mul_pos cp bp).ne'
+    dsimp [g] at eq
+    rw [D] at eq
+    linear_combination eq
+  have dv:a+1∣m:=⟨m-h,by linear_combination -h'⟩
+  have bad:=Int.le_of_dvd mp dv
+  omega
+end SykoraFour
+
 namespace OMA.R_oeis_a233592_R1
 open Sykora OMA.S_oeis_a233592
 
 
 /-- In the distinguished case there is at most one ending per word, given
 by explicit rational functions of its continuant entries. -/
-def H1 : Prop := ∀ (m d n : ℕ) (w A B C D : ℕ → ℤ), 0 < d → d ≤ 2*m → 4 ≤ n →
+def H1 : Prop := ∀ (m d n : ℕ) (w A B C D : ℕ → ℤ), 0 < d → d ≤ 2*m → 5 ≤ n →
   w 0 = m → (∀ i < n, 0 < w i ∧ (i+1 < n → w i ≤ w (i+1))) →
   A 0=1 ∧ B 0=0 ∧ C 0=0 ∧ D 0=1 →
   (∀ i<n, A (i+1)=A i*w i+B i ∧ B (i+1)=A i*w i ∧
@@ -624,7 +844,7 @@ def H1 : Prop := ∀ (m d n : ℕ) (w A B C D : ℕ → ℤ), 0 < d → d ≤ 2*
 
 /-- For all other endings the possible positive W form a finite divisor list
 depending only on the prescribed word, before any final digit is chosen. -/
-def H2 : Prop := ∀ (m d n : ℕ) (w A B C D : ℕ → ℤ), 0 < d → d ≤ 2*m → 3 ≤ n →
+def H2 : Prop := ∀ (m d n : ℕ) (w A B C D : ℕ → ℤ), 0 < d → d ≤ 2*m → 4 ≤ n →
   w 0 = m → (∀ i < n, 0 < w i ∧ (i+1 < n → w i ≤ w (i+1))) →
   A 0=1 ∧ B 0=0 ∧ C 0=0 ∧ D 0=1 →
   (∀ i<n, A (i+1)=A i*w i+B i ∧ B (i+1)=A i*w i ∧
@@ -658,11 +878,11 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a233592.main := by
   change ∃ N, P N at eventually
   let N:=Nat.find eventually
   have hp : P N := Nat.find_spec eventually
-  by_cases small : N≤3
+  by_cases small : N≤4
   · obtain ⟨p,pp,has⟩:=hp
-    exact ⟨1,by decide, three_to_two hk hs ⟨p,pp,fun i hi=>has i (by omega)⟩⟩
+    exact ⟨1,by decide, SykoraFour.four_to_two hk hs ⟨p,pp,fun i hi=>has i (by omega)⟩⟩
   obtain ⟨n,hn⟩:=Nat.exists_eq_succ_of_ne_zero (show N≠0 by omega)
-  have n3 : 3≤n := by omega
+  have n4 : 4≤n := by omega
   have pn : P (n+1) := by rw [← Nat.succ_eq_add_one,← hn]; exact hp
   let M := (fun (w : ℕ → ℤ) => Nat.rec (motive:=fun _ => ℤ × ℤ × ℤ × ℤ) (1,0,0,1)
     (fun i M => (M.1*w i+M.2.1, M.1*w i, M.2.2.1*w i+M.2.2.2, M.2.2.1*w i))) (b k) n
@@ -705,17 +925,10 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a233592.main := by
   apply (show (d ∣ 2*m^2) → P 2 from fun h=>by simpa only [kv] using g h)
   have last : b k (n-1) ≤ t := mon (Nat.sub_le ..)
   by_cases spec : (|M.1*M.2.2.2-M.2.1*M.2.2.1|)*t=(2*M.2.1*M.2.2.2)
-  · have n4 : 4≤n := by
+  · have n5 : 5≤n := by
       by_contra! no
-      have nn : n=3 := by omega
-      let c := (b k 1).toNat
-      let a := (b k 2).toNat
-      have cval : (c:ℤ)=b k 1 := Int.toNat_of_nonneg (digit_pos hk hs 1).le
-      have aval : (a:ℤ)=b k 2 := Int.toNat_of_nonneg (digit_pos hk hs 2).le
-      have w₀ := word.1
-      have mc : m≤c := by exact_mod_cast (show (m:ℤ)≤c by rw [←w₀,cval];exact mon (by decide))
-      have ca : c≤a := by exact_mod_cast (show (c:ℤ)≤a by rw [cval,aval];exact mon (by decide))
-      apply first_regular (k:=k) (w:=b k) (by omega : 0 < m) mc ca w₀ cval.symm aval.symm t
+      have nn:n=4:=by omega
+      apply SykoraFour.regular_four_impossible (b k) (digit_pos hk hs) mon t k
       · simpa only [M,nn] using spec
       · simpa only [M,nn] using rad
     have tval : (2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|)=t := by rw [←spec,Int.mul_ediv_cancel_left _ (ne_of_gt det)]
@@ -723,7 +936,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a233592.main := by
       apply mul_right_cancel₀ (ne_of_gt tpos)
       linear_combination tel + q*spec
     have qval := Int.ediv_eq_of_eq_mul_left (ne_of_gt (add_pos epos det)) eq.symm
-    have R:=regular m d n (b k) A' B' C' D' dh du n4 word.1 word.2 init update
+    have R:=regular m d n (b k) A' B' C' D' dh du n5 word.1 word.2 init update
     change (|M.1*M.2.2.2-M.2.1*M.2.2.1|)∣(2*M.2.1*M.2.2.2) → (M.1*M.2.2.2+M.2.1*M.2.2.1)+(|M.1*M.2.2.2-M.2.1*M.2.2.1|)∣(2*M.1*M.2.2.1)*((2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|)) → b k (n-1) ≤ (2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|) →
       (2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|) < (2*M.1*M.2.2.1)*((2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|))/((M.1*M.2.2.2+M.2.1*M.2.2.1)+(|M.1*M.2.2.2-M.2.1*M.2.2.1|)) →
       ((m^2+d:ℕ):ℤ)*M.2.2.1*(M.2.2.1*((2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|))+2*M.2.2.2) = M.1*(M.1*((2*M.2.1*M.2.2.2)/(|M.1*M.2.2.2-M.2.1*M.2.2.1|))+2*M.2.1) → d ∣ 2*m^2 at R
@@ -735,7 +948,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a233592.main := by
     have wp : 0<W := add_pos (mul_pos epos tpos) gpos
     have tval : (W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1)=t := by simp [W,Int.mul_ediv_cancel_left _ (ne_of_gt epos)]
     have qval : (2*M.1*M.2.2.1)*t^2/W=q := Int.ediv_eq_of_eq_mul_left (ne_of_gt wp) tel.symm
-    have R:=other m d n (b k) A' B' C' D' dh du n3 word.1 word.2 init update W wp (divisor_sieve tel) (show (M.1*M.2.2.2+M.2.1*M.2.2.1) ∣ W-(2*M.2.1*M.2.2.2) from ⟨t,by dsimp [W];ring⟩)
+    have R:=other m d n (b k) A' B' C' D' dh du n4 word.1 word.2 init update W wp (divisor_sieve tel) (show (M.1*M.2.2.2+M.2.1*M.2.2.1) ∣ W-(2*M.2.1*M.2.2.2) from ⟨t,by dsimp [W];ring⟩)
     change (|M.1*M.2.2.2-M.2.1*M.2.2.1|)*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1)) ≠ (2*M.2.1*M.2.2.2) → W ∣ (2*M.1*M.2.2.1)*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1))^2 →
       b k (n-1) ≤ (W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1) → (W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1) < (2*M.1*M.2.2.1)*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1))^2/W →
       ((m^2+d:ℕ):ℤ)*M.2.2.1*(M.2.2.1*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1))+2*M.2.2.2) = M.1*(M.1*((W-(2*M.2.1*M.2.2.2))/(M.1*M.2.2.2+M.2.1*M.2.2.1))+2*M.2.1) → d ∣ 2*m^2 at R
