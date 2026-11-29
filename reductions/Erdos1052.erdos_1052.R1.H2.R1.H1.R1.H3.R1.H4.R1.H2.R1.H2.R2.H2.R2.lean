@@ -148,7 +148,7 @@ private theorem supplier_cases {n q : ℕ} {S : Finset ℕ}
       simpa [x,add_comm] using even_iff_two_dvd.mp h.add_one
     have vpos := Nat.prime_two.factorization_pos_of_dvd xp.ne' xeven
     have vmod : x.factorization 2%2≠1 := fun h => vodd (Nat.odd_iff.mpr h)
-    have four : 4∣x := (Nat.prime_two.pow_dvd_iff_le_factorization xp.ne').2 (by omega)
+    have four : 4∣x := (Nat.prime_two.pow_dvd_iff_le_factorization xp.ne').2 (show 2 ≤ x.factorization 2 by omega)
     have x4 : (1+q^e)%4=0 := Nat.mod_eq_zero_of_dvd four
     have q4 : q%4=3 := by
       by_contra h
