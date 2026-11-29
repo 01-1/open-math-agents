@@ -89,6 +89,9 @@ sandbox() {  # $1 work dir
     fi
     [ -e "$BC/cap.ok" ] || CAP=()
   fi
+  # The optional small lane may run only inside its own enforced scope.
+  if [[ ${2:-} == require-cap && ( ${#CAP[@]} == 0 || -e "$BC/cap.no" ) ]]; then return 1; fi
+  if (( ${EXTRA_UNTIL:-0} > 0 && ${#CAP[@]} > 0 )); then touch "$W/memory-capped"; fi
   "${CAP[@]}" timeout -k 30 3400 bwrap --unshare-all --die-with-parent --new-session --clearenv \
     --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
     --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
@@ -204,7 +207,7 @@ describe() {
   # merge commits not held yet (refs are compared, not objects: asking a partial clone for a missing object fetches it)
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
   awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/missing.txt"
-  if (( SHARDS >= 8 && SHARD < 8 )); then
+  if (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 16) )); then
     fetch_batch_refs
   else
     awk '{print "+refs/pull/" $1 "/merge:refs/oma/m/" $1}' "$BC/missing.txt" \
@@ -245,7 +248,7 @@ PY
 pick() {  # $1 pick counter
   printf '%s\n' "${LANE_ITEM[@]}" | awk 'NF {print $1}' > "$BC/running.txt"
   python3 -I - "$BC" "$SHARD" "$SHARDS" "$1" <<'PY'
-import os, sys, zlib
+import os, sys, time, zlib
 bc, shard, shards, n = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 def rows(name, k):
     path = os.path.join(bc, name)
@@ -275,26 +278,70 @@ for key, items in groups.items():
     cands.append((max(i[3] for i in items), p, h, m))
 if cands:
     c = min(cands, key=lambda c: c[1]) if n % 3 == 2 else max(cands, key=lambda c: (c[0], -c[1]))
+    # On fresh turns only, prefer an eligible file whose first filing still needs a check.
+    # A queued result is a scheduling hint. Keep the oldest turn and the all-green fallback.
+    if n % 3 != 2 and shards == 64 and 32 <= shard < 40:
+        try:
+            with open(os.path.join(os.environ.get("BATCH_CENSUS", "/mnt/oma/census"), "green-queue.tsv")) as source:
+                age = time.time() - int(source.readline())
+                green = {tuple(line.split()) for line in source} if 0 <= age < 7200 else set()
+        except (OSError, ValueError):
+            green = set()
+        if (str(c[1]), c[2]) in green:
+            unchecked = (item for item in cands if (str(item[1]), item[2]) not in green)
+            preferred = max(unchecked, key=lambda item: (item[0], -item[1]), default=c)
+            if preferred != c:
+                print(f"batch: chose unchecked PR #{preferred[1]} while #{c[1]} waits for the merger", file=sys.stderr)
+            c = preferred
     print(c[1], c[2], c[3])
 PY
 }
 
 # ---- the worker loop -------------------------------------------------------------------------------------------------
+# A trusted instruction names exactly one Actions run and shard. Extra admissions
+# require a recent successful main refresh, the ordinary two capped lanes and room
+# on this runner. Expiry and rollback drain existing checks in place.
+read_extra_lane() {
+  EXTRA_UNTIL=0
+  [[ $LANES == 2 && ${CHECK_MEM:-} == 6G && ${GITHUB_RUN_ATTEMPT:-} == 1 && ${GITHUB_RUN_ID:-} =~ ^[1-9][0-9]*$ ]] || return 0
+  local run shard until rest
+  if read -r run shard until rest < <(git -C "$WS" show HEAD:.github/batch-extra-lane 2>/dev/null) &&
+      [[ $run == "$GITHUB_RUN_ID" && $shard == "$SHARD" && -z $rest && $until =~ ^[1-9][0-9]{9}$ ]]; then
+    EXTRA_UNTIL=$until
+  fi
+}
+
+extra_lane_ready() {
+  local now=$1 lane
+  (( now < EXTRA_UNTIL && now >= LAST_MAIN && now - LAST_MAIN < 150 )) || return 1
+  for lane in "${!LANE_PID[@]}"; do
+    [[ -f "$BC/w$lane/memory-capped" ]] || return 1
+  done
+  [[ -f "$BC/cap.ok" && ! -e "$BC/cap.no" ]] &&
+    awk '/^MemTotal:/ {total=$2} /^MemAvailable:/ {avail=$2}
+         END {exit !(total >= 15*1024*1024 && avail >= 4*1024*1024)}' /proc/meminfo &&
+    df -Pk "$BC" | awk 'NR==2 {free=$4} END {exit !(free >= 2*1024*1024)}'
+}
+
 worker() {
   declare -A LANE_ITEM=() LANE_PID=() LANE_T0=()
-  local LAST_MAIN=0 LAST_REFS=0 SOLO="" L PICKS=0
+  local LAST_MAIN=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
+  local -a SOLO=()
+  local -A SHARED_EXTRA=()
   touch "$BC/meta.tsv" "$BC/rej.tsv"
   log "worker: shard $SHARD of $SHARDS, $LANES lanes; $(wc -l < "$BC/done.tsv") heads answered by this checker and $(wc -l < "$BC/rej.tsv") rejected by check-proof are not checked again"
   busy() { local n=0 l; for l in "${!LANE_PID[@]}"; do n=$((n + 1)); done; echo "$n"; }
   finish() {  # $1 lane: its check ended
     local L="$1" P H M W="$BC/w$1"; read -r P H M <<< "${LANE_ITEM[$1]}"
-    if [ "$LANES" -gt 1 ] && contended "$W"; then
-      SOLO="$P $H $M"; log "#$P ${H:0:10}: $(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1])).get("reason","")[:60])' "$W/verdict.json") beside other checks: checked again alone"
+    if { [[ -n ${SHARED_EXTRA[$L]:-} ]] && ! jq -e '.verdict == "accepted"' "$W/verdict.json" >/dev/null 2>&1; } ||
+        { (( LANES > 1 )) && contended "$W"; }; then
+      SOLO+=("$P $H $M")
+      log "#$P ${H:0:10}: checking again alone at the ordinary memory limit"
     else
       record "$W" "$P" "$M" "$H"
       log "#$P checked in $(( $(date -u +%s) - ${LANE_T0[$1]:-0} )) s"
     fi
-    unset "LANE_ITEM[$1]" "LANE_PID[$1]" "LANE_T0[$1]"
+    unset "LANE_ITEM[$1]" "LANE_PID[$1]" "LANE_T0[$1]" "SHARED_EXTRA[$1]"
   }
   while :; do
     # collect the lanes whose check ended
@@ -303,20 +350,28 @@ worker() {
       [ "$(busy)" = 0 ] && break; sleep 2; continue
     fi
     # a check to repeat alone: wait until the runner is free, then run it in the foreground
-    if [ -n "$SOLO" ]; then
+    if (( ${#SOLO[@]} )); then
       [ "$(busy)" = 0 ] || { sleep 2; continue; }
-      local P H M; read -r P H M <<< "$SOLO"; SOLO=""
+      local P H M; read -r P H M <<< "${SOLO[0]}"; SOLO=("${SOLO[@]:1}")
       local T0; T0=$(date -u +%s)
       LANE_ITEM[0]="$P $H $M"
       prepare "$BC/w0" "$P" "$M" || sandbox "$BC/w0"
       record "$BC/w0" "$P" "$M" "$H"; unset "LANE_ITEM[0]"
       log "#$P checked alone in $(( $(date -u +%s) - T0 )) s"; continue
     fi
-    if [ "$(busy)" -ge "$LANES" ]; then sleep 2; continue; fi
-    local NOW; NOW=$(date -u +%s)
+    local NOW limit=$LANES
+    NOW=$(date -u +%s)
+    occupied=$(busy)
+    if (( occupied >= LANES )); then
+      if (( occupied == LANES )) && extra_lane_ready "$NOW"; then limit=3
+      else sleep 2; continue; fi
+    fi
     # main as it is now, at most every 2 minutes, only while no check is being prepared (they read it)
     if [ $(( NOW - LAST_MAIN )) -ge 120 ]; then
-      git -C "$WS" fetch -q --depth 1 origin main 2>/dev/null && git -C "$WS" checkout -q -f FETCH_HEAD 2>/dev/null && LAST_MAIN=$NOW
+      EXTRA_UNTIL=0
+      if git -C "$WS" fetch -q --depth 1 origin main 2>/dev/null && git -C "$WS" checkout -q -f FETCH_HEAD 2>/dev/null; then
+        LAST_MAIN=$NOW; read_extra_lane
+      fi
     fi
     # open pull requests (GitHub keeps refs/pull/<n>/merge only while a pull request is open and mergeable), at most
     # every 15 seconds
@@ -334,13 +389,26 @@ worker() {
     PICKS=$(( PICKS + 1 ))
     read -r P H M <<< "$PICK"
     # a free lane
-    for L in $(seq 1 "$LANES"); do [ -z "${LANE_PID[$L]:-}" ] && break; done
+    for L in $(seq 1 "$limit"); do [ -z "${LANE_PID[$L]:-}" ] && break; done
     LANE_T0[$L]=$(date -u +%s); LANE_ITEM[$L]="$P $H $M"
     if prepare "$BC/w$L" "$P" "$M"; then
       record "$BC/w$L" "$P" "$M" "$H"
       log "#$P decided before compiling"; unset "LANE_ITEM[$L]" "LANE_T0[$L]"; continue
     fi
-    sandbox "$BC/w$L" & LANE_PID[$L]=$!
+    if (( limit > LANES )) && ! extra_lane_ready "$(date -u +%s)"; then
+      unset "LANE_ITEM[$L]" "LANE_T0[$L]"; continue
+    fi
+    if (( L == 3 && LANES == 2 )); then
+      for active in "${!LANE_PID[@]}" "$L"; do SHARED_EXTRA[$active]=1; done
+      log "#$P starting extra lane at 2G"
+      CHECK_MEM=2G sandbox "$BC/w$L" require-cap &
+    elif [[ $LANES == 2 && -n ${LANE_PID[3]:-} ]]; then
+      SHARED_EXTRA[$L]=1
+      sandbox "$BC/w$L" require-cap &
+    else
+      sandbox "$BC/w$L" &
+    fi
+    LANE_PID[$L]=$!
   done
   log "worker: stopped"
   touch "$BC/worker.done"
