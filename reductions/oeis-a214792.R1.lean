@@ -14,15 +14,21 @@ the reflected-period inequality. The full even-branch proofs are in
 companion research notes #517405 and #517589.
 -/
 
+-- Match the modular power operation used by the Lean arithmetic checker.
+local instance (priority := 2000) (n : Nat) [NeZero n] : HPow (Fin n) Nat (Fin n) :=
+  Lean.Grind.Fin.instHPowFinNatOfNeZero
+local instance (priority := 2000) (n : Nat) [NeZero n] : Pow (Fin n) Nat :=
+  Lean.Grind.Fin.instPowFinNatOfNeZero
+
 namespace OMA.R_oeis_a214792_R1
 
 /-- Odd composite candidates on the n−7 branch have an earlier positive hit. -/
 def H1 : Prop := ∀ n : ℕ, 8 ≤ n → n % 2 = 1 → ¬ n.Prime →
-  n ∣ Nat.fib (n-7)+8 → ∃ i : ℕ, 0<i ∧ i<n-7 ∧ n ∣ Nat.fib i+8
+  n ∣ Nat.fib (n-7)+8 → ∃ i : ℕ, 0 < i ∧ i < n-7 ∧ n ∣ Nat.fib i+8
 
 /-- Odd nonprime candidates on the n+7 branch have an earlier positive hit. -/
 def H2 : Prop := ∀ n : ℕ, 1 ≤ n → n % 2 = 1 → ¬ n.Prime →
-  n ∣ Nat.fib (n+7)+8 → ∃ i : ℕ, 0<i ∧ i<n+7 ∧ n ∣ Nat.fib i+8
+  n ∣ Nat.fib (n+7)+8 → ∃ i : ℕ, 0 < i ∧ i < n+7 ∧ n ∣ Nat.fib i+8
 
 open scoped Fin.NatCast
 open Lean.Grind.Semiring
@@ -31,8 +37,8 @@ set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 8000 in
 private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     (step : ∀ i, F (i+2)=F i+F (i+1)) :
-    (∀ n, n%2=0 → n≠26 → n∣F (n+7)+8 → ∃ i, 0<i ∧ i<n+7 ∧ n∣F i+8) ∧
-    (∀ n, 8≤n → n%2=0 → n≠10 → n∣F (n-7)+8 → ∃ i, 0<i ∧ i<n-7 ∧ n∣F i+8) := by
+    (∀ n, n%2=0 → n≠26 → n∣F (n+7)+8 → ∃ i, 0 < i ∧ i < n+7 ∧ n∣F i+8) ∧
+    (∀ n, 8≤n → n%2=0 → n≠10 → n∣F (n-7)+8 → ∃ i, 0 < i ∧ i < n-7 ∧ n∣F i+8) := by
   let power : Nat → Nat × Nat := Nat.rec (1,0) (fun _ (a,b) => (b,a+b))
   have power0 : power 0=(1,0) := rfl
   have powerS (n : Nat) : power (n+1)=((power n).2,(power n).1+(power n).2) := by
@@ -49,7 +55,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
   have choose0 (k : Nat) : choose 0 (k+1)=0 := rfl
   have chooseS (n k : Nat) : choose (n+1) (k+1)=choose n k+choose n (k+1) := rfl
 
-  have above (n k : Nat) (h : n<k) : choose n k=0 := by
+  have above (n k : Nat) (h : n < k) : choose n k=0 := by
     induction n generalizing k with
     | zero => cases k <;> simp_all [chooseZ,choose0,chooseS]
     | succ n ih =>
@@ -123,9 +129,9 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
       simp [Nat.add_assoc]
 
   clear total0 sum_succ
-  let PrimeFactor (p : Nat) := 1<p ∧ ∀ x y : Nat, p∣x*y → p∣x ∨ p∣y
+  let PrimeFactor (p : Nat) := 1 < p ∧ ∀ x y : Nat, p∣x*y → p∣x ∨ p∣y
 
-  have interior {p : Nat} (hp : PrimeFactor p) (k : Nat) (hk : 0<k) (lt : k<p) :
+  have interior {p : Nat} (hp : PrimeFactor p) (k : Nat) (hk : 0 < k) (lt : k < p) :
       p ∣ choose p k := by
     have w:=weighted (p-1) (k-1)
     rw [show p-1+1=p by omega,show k-1+1=k by omega] at w
@@ -135,7 +141,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     · exact good
 
   clear weighted
-  have middle_divides {p : Nat} (hp : PrimeFactor p) (t m : Nat) (hm : m<p) :
+  have middle_divides {p : Nat} (hp : PrimeFactor p) (t m : Nat) (hm : m < p) :
       p ∣ total (fun k => choose p (k+1)*fib (t+(k+1))) m := by
     induction m with
     | zero => exact Nat.dvd_zero p
@@ -179,9 +185,9 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
   have det_sq (p : Nat) [NeZero p] (n : Nat) :
       let a : Fin p := (power n).1
       let b : Fin p := (power n).2
-      (a^2+a*b-b^2)^2=1 := by
+      (a^(2 : Nat)+a*b-b^(2 : Nat))^(2 : Nat)=1 := by
     induction n with
-    | zero => change (((1:Fin p)^2+1*0-0^2)^2)=1; grobner
+    | zero => change (((1:Fin p)^(2 : Nat)+1*0-0^(2 : Nat))^(2 : Nat))=1; grobner
     | succ n ih =>
       dsimp only [power0,powerS] at ih ⊢
       have eq : (((power n).1+(power n).2 : Nat):Fin p)=
@@ -205,19 +211,19 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
   clear frobenius
   have algebra {p : Nat} [NeZero p] (hp : PrimeFactor p) (a b : Fin p)
-      (u : a^2+b^2=a+1) (v : 2*a*b+b^2=b)
-      (det : (a^2+a*b-b^2)^2=1) (hit : 13*a+21*b+21=0) :
+      (u : a^(2 : Nat)+b^(2 : Nat)=a+1) (v : 2*a*b+b^(2 : Nat)=b)
+      (det : (a^(2 : Nat)+a*b-b^(2 : Nat))^(2 : Nat)=1) (hit : 13*a+21*b+21=0) :
       (5:Fin p)=0 ∨ (13:Fin p)=0 ∨ (42:Fin p)=0 := by
     have prod : b*(2*a+b-1)=0 := by clear u det hit hp; grobner
     rcases zero_product hp _ _ prod with hb|trace
     · left
       subst b
-      have eq : a^2=a+1 := by clear det hit v prod hp; grobner
-      have sq : (a^2)^2=1 := by clear hit v prod hp u eq; grobner
+      have eq : a^(2 : Nat)=a+1 := by clear det hit v prod hp; grobner
+      have sq : (a^(2 : Nat))^(2 : Nat)=1 := by clear hit v prod hp u eq; grobner
       clear det hit u v prod hp
       rw [eq] at sq
       have lin : 3*a+1=0 := by grobner
-      have k : (3*a)^2=1 := by clear eq sq; grobner
+      have k : (3*a)^(2 : Nat)=1 := by clear eq sq; grobner
       clear sq
       grobner
     · clear det prod v
@@ -253,10 +259,10 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     have h0 := cast_frobenius hp 0
     simp only [Nat.add_zero,← fib_power,dbl,show power 0=(1,0) from rfl,
       product,natCast_add,natCast_mul,natCast_zero] at h0
-    have v : 2*a*b+b^2=b := by dsimp [a,b]; grobner
+    have v : 2*a*b+b^(2 : Nat)=b := by dsimp [a,b]; grobner
     have h1 := cast_frobenius hp 1
     simp only [fib_succ,dbl,show power 0=(1,0) from rfl,product,natCast_add,natCast_mul,natCast_one,natCast_zero] at h1
-    have u : a^2+b^2=a+1 := by dsimp only [a,b] at v ⊢; grobner
+    have u : a^(2 : Nat)+b^(2 : Nat)=a+1 := by dsimp only [a,b] at v ⊢; grobner
     have h7 := cast_frobenius hp 7
     have h := cast_zero (p:=p) (Nat.dvd_trans (show p∣2*p from Nat.dvd_mul_left p 2) hit)
     rw [natCast_add] at h
@@ -273,10 +279,10 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
   have twice_prime {p : Nat} (hp : PrimeFactor p) (hit : 2*p∣fib (2*p+7)+8) : p=13 := by
     have upper : p≤42 := by
       rcases possible hp hit with h|h|h
-      · have := Nat.le_of_dvd (by decide : 0<5) h; omega
-      · have := Nat.le_of_dvd (by decide : 0<13) h; omega
-      · exact Nat.le_of_dvd (by decide : 0<42) h
-    have small : ∀ i : Fin 43, 1<i.val → 2*i.val ∣ (power (2*i.val+7)).2+8 → i.val=13 :=
+      · have := Nat.le_of_dvd (by decide : 0 < 5) h; omega
+      · have := Nat.le_of_dvd (by decide : 0 < 13) h; omega
+      · exact Nat.le_of_dvd (by decide : 0 < 42) h
+    have small : ∀ i : Fin 43, 1 < i.val → 2*i.val ∣ (power (2*i.val+7)).2+8 → i.val=13 :=
       by decide +kernel
     apply small ⟨p,by omega⟩ hp.1
     simpa only [fib_power] using hit
@@ -315,24 +321,24 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     have h0 := cast_frobenius hp 0
     simp only [Nat.add_zero,← fib_power,dbl,show power 0=(1,0) from rfl,
       product,natCast_add,natCast_mul,natCast_zero] at h0
-    have v : 2*a*b+b^2=b := by dsimp [a,b]; grobner
+    have v : 2*a*b+b^(2 : Nat)=b := by dsimp [a,b]; grobner
     have h1 := cast_frobenius hp 1
     have fs (j : Nat) : fib (j+1)=(power j).1+(power j).2 := (fib_power (j+1)).symm
     simp only [fs,dbl,show power 0=(1,0) from rfl,product,natCast_add,natCast_mul,natCast_one,natCast_zero] at h1
-    have u : a^2+b^2=a+1 := by dsimp only [a,b] at v ⊢; grobner
-    have det : (a^2+a*b-b^2)^2=1 := det_sq p p
+    have u : a^(2 : Nat)+b^(2 : Nat)=a+1 := by dsimp only [a,b] at v ⊢; grobner
+    have det : (a^(2 : Nat)+a*b-b^(2 : Nat))^(2 : Nat)=1 := det_sq p p
     change p∣5 ∨ (a,b)=(0,1) ∨ (a,b)=(1,-1)
     clear h0 h1 dbl fs
     have split : b*(2*a+b-1)=0 := by clear det u hp; grobner
     rcases zero_product hp _ _ split with hb|ht
     · apply Or.inl
       apply divides_cast 5
-      have eq : a^2=a+1 := by clear det v split hp; grobner
-      have sq : (a^2)^2=1 := by clear u v split hp eq; grobner
+      have eq : a^(2 : Nat)=a+1 := by clear det v split hp; grobner
+      have sq : (a^(2 : Nat))^(2 : Nat)=1 := by clear u v split hp eq; grobner
       clear det u v split hp hb
       rw [eq] at sq
       have lin : 3*a+1=0 := by grobner
-      have k : (3*a)^2=1 := by clear eq sq; grobner
+      have k : (3*a)^(2 : Nat)=1 := by clear eq sq; grobner
       clear sq
       grobner
     · clear det split v
@@ -348,7 +354,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
         · change b= -1;clear u q hp h;grobner
 
   clear det_sq zero_product cast_frobenius
-  have split_period {p : Nat} [NeZero p] (pos : 1<p) (r : phase p p=(0,1)) :
+  have split_period {p : Nat} [NeZero p] (pos : 1 < p) (r : phase p p=(0,1)) :
       phase p (p-1)=(1,0) := by
     have step := ph_add p (p-1) 1
     rw [show p-1+1=p by omega,r,show phase p 1=(0,1) from rfl] at step
@@ -364,13 +370,13 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     rw [show 2*(p+1)=(p+1)+(p+1) by omega,ph_add p (p+1) (p+1),half]
     apply Prod.ext <;> dsimp [mul] <;> grobner
 
-  have split_index {p : Nat} (pos : 1<p) (e : Nat) : ∃ u, p^e=(p-1)*u+1 := by
+  have split_index {p : Nat} (pos : 1 < p) (e : Nat) : ∃ u, p^e=(p-1)*u+1 := by
     have eq : p=(p-1)+1 := by omega
     induction e with
     | zero => exact ⟨0,by simp⟩
     | succ e ih => obtain ⟨u,hu⟩:=ih;exact ⟨u*p+1,by rw [Nat.pow_succ,hu];grobner⟩
 
-  have inert_index {p : Nat} (pos : 1<p) (e : Nat) :
+  have inert_index {p : Nat} (pos : 1 < p) (e : Nat) :
       (∃ u, p^e=(p+1)*u+1) ∨ (∃ u, p^e=(p+1)*u+p) := by
     have eq : p=(p-1)+1 := by omega
     induction e with
@@ -407,8 +413,8 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
         exact Or.inr (Or.inl (lift 5 (by rw [idx];exact period (m:=p) (T:=2*(p+1)) ret (u+1) 5)))
 
 
-  have high_residues (p T k : Nat) (cycle : p^4%T=p^2%T) :
-      p^(2+k)%T = p^2%T ∨ p^(2+k)%T=p^3%T := by
+  have high_residues (p T k : Nat) (cycle : p^(4 : Nat)%T=p^(2 : Nat)%T) :
+      p^(2+k)%T = p^(2 : Nat)%T ∨ p^(2+k)%T=p^(3 : Nat)%T := by
     induction k using Nat.strongRecOn with
     | ind k ih =>
       match k with
@@ -421,9 +427,9 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
         exact ih k (by omega)
 
   have small_power (p m T : Nat) [NeZero m] (k : Nat)
-      (ret : phase m T=(1,0)) (cycle : p^4%T=p^2%T)
-      (fail2 : (phase m ((2*(p^2%T)+7)%T)).2+8≠0)
-      (fail3 : (phase m ((2*(p^3%T)+7)%T)).2+8≠0) :
+      (ret : phase m T=(1,0)) (cycle : p^(4 : Nat)%T=p^(2 : Nat)%T)
+      (fail2 : (phase m ((2*(p^(2 : Nat)%T)+7)%T)).2+8≠0)
+      (fail3 : (phase m ((2*(p^(3 : Nat)%T)+7)%T)).2+8≠0) :
       ¬ m∣fib (2*p^(2+k)+7)+8 := by
     intro hit
     have z:=cast_zero hit
@@ -439,7 +445,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     · rw [h] at z; exact fail3 z
 
   clear high_residues
-  have sq_div (p k : Nat) : p^2 ∣ 2*p^(2+k) :=
+  have sq_div (p k : Nat) : p^(2 : Nat) ∣ 2*p^(2+k) :=
     ⟨2*p^k,by rw [Nat.pow_add];grobner⟩
 
   have local_exclusion (p k : Nat) (options : p=2 ∨ p=3 ∨ p=5 ∨ p=7 ∨ p=13) :
@@ -456,7 +462,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
 
   clear small_power sq_div
-  have twice_prime_power {p e : Nat} (hp : PrimeFactor p) (positive : 0<e)
+  have twice_prime_power {p e : Nat} (hp : PrimeFactor p) (positive : 0 < e)
       (hit : 2*p^e ∣ fib (2*p^e+7)+8) : p=13 ∧ e=1 := by
     cases e with
     | zero => omega
@@ -479,14 +485,14 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
           · exact Or.inr (Or.inr (Or.inr (Or.inl seven)))
         have upper : p≤13 := by
           rcases picks with h|h|h|h|h <;> have := Nat.le_of_dvd (by decide) h <;> omega
-        have table : ∀ i : Fin 14, 1<i.val →
+        have table : ∀ i : Fin 14, 1 < i.val →
             (i.val∣2 ∨ i.val∣3 ∨ i.val∣5 ∨ i.val∣7 ∨ i.val∣13) →
             i.val=2 ∨ i.val=3 ∨ i.val=5 ∨ i.val=7 ∨ i.val=13 := by decide +kernel
         exact False.elim (local_exclusion p k (table ⟨p,by omega⟩ hp.1 picks) hit)
 
   clear twice_prime restrict_prime local_exclusion
   let det {m : Nat} [NeZero m] (v : Fin m × Fin m) :=
-    v.1^2+v.1*v.2-v.2^2
+    v.1^(2 : Nat)+v.1*v.2-v.2^(2 : Nat)
 
   have odd_det (m : Nat) [NeZero m] (j : Nat) : det (phase m (2*j+1))= -1 := by
     induction j with
@@ -543,23 +549,23 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
 
   let primeTable : List Nat → Prop := List.rec True (fun q _ qs =>
-    (∀ i : Fin (q+1), 1<i.val → i.val∣q → i.val=q) ∧ qs)
+    (∀ i : Fin (q+1), 1 < i.val → i.val∣q → i.val=q) ∧ qs)
 
-  have prime_from_small (q cut : Nat) (big : q<(cut+1)^2)
-      (trial : ∀ i : Fin (cut+1), 1<i.val → ¬ i.val∣q) :
-      ∀ i : Fin (q+1), 1<i.val → i.val∣q → i.val=q := by
+  have prime_from_small (q cut : Nat) (big : q < (cut+1)^(2 : Nat))
+      (trial : ∀ i : Fin (cut+1), 1 < i.val → ¬ i.val∣q) :
+      ∀ i : Fin (q+1), 1 < i.val → i.val∣q → i.val=q := by
     intro i hi ⟨j,hj⟩
     by_cases one : j=1
     · simpa [one] using hj.symm
-    have pos : 1<j := by
+    have pos : 1 < j := by
       by_cases zero : j=0
       · simp [zero] at hj;omega
       · omega
-    have a : cut<i.val := by
+    have a : cut < i.val := by
       by_cases small : i.val≤cut
       · exact False.elim (trial ⟨i.val,Nat.lt_succ_of_le small⟩ hi ⟨j,hj⟩)
       · omega
-    have b : cut<j := by
+    have b : cut < j := by
       by_cases small : j≤cut
       · exact False.elim (trial ⟨j,Nat.lt_succ_of_le small⟩ pos ⟨i.val,hj.trans (Nat.mul_comm _ _)⟩)
       · omega
@@ -568,10 +574,10 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     omega
 
   have factor_mem {p : Nat} (hp : PrimeFactor p) (qs : List Nat)
-      (tab : primeTable qs) (h : p∣qs.prod) (pos : ∀ q∈qs, 0<q) : p∈qs := by
+      (tab : primeTable qs) (h : p∣qs.prod) (pos : ∀ q∈qs, 0 < q) : p∈qs := by
     induction qs with
     | nil =>
-      have hl:=hp.1;have bad:=Nat.le_of_dvd (by decide : 0<1) (show p∣1 from h)
+      have hl:=hp.1;have bad:=Nat.le_of_dvd (by decide : 0 < 1) (show p∣1 from h)
       omega
     | cons q qs ih =>
       rcases hp.2 q qs.prod h with a|b
@@ -582,7 +588,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
   have prime_candidates {p : Nat} (hp : PrimeFactor p) (c j : Nat)
       (left right : List Nat) (ltab : primeTable left) (rtab : primeTable right)
-      (positive : ∀ q∈left++right, 0<q)
+      (positive : ∀ q∈left++right, 0 < q)
       (lprod : fib (2*c+7)+8=left.prod)
       (rprod : fib (if 2*c≤7 then 7-2*c else 2*c-7)+8=right.prod)
       (hit : (2*c)*p^(j+1) ∣ fib ((2*c)*p^(j+1)+7)+8) : p=5 ∨ p∈left ∨ p∈right := by
@@ -598,7 +604,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
   clear even_cofactor factor_mem
   have orbit_exclusion (k p m T : Nat) [NeZero m] (rs : List Nat) (j : Nat)
-      (positive : 0<T) (md : m∣k*p) (ret : phase m T=(1,0)) (seed : p%T∈rs)
+      (positive : 0 < T) (md : m∣k*p) (ret : phase m T=(1,0)) (seed : p%T∈rs)
       (closed : ∀ i : Fin T, i.val∈rs → (i.val*p)%T∈rs)
       (excluded : ∀ i : Fin T, i.val∈rs → (phase m ((k*i.val+7)%T)).2+8≠0) :
       ¬ k*p^(j+1)∣fib (k*p^(j+1)+7)+8 := by
@@ -651,7 +657,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
   let ReturnsN (m t : Nat) : Prop :=
     ∃ a b : Nat, (power t).1=1+m*a ∧ (power t).2=m*b
 
-  have ret_of_phase {m t : Nat} [NeZero m] (hm : 1<m) (ret : phase m t=(1,0)) : ReturnsN m t := by
+  have ret_of_phase {m t : Nat} [NeZero m] (hm : 1 < m) (ret : phase m t=(1,0)) : ReturnsN m t := by
     have x:=congrArg (fun z : Fin m × Fin m => z.1.val) ret
     have y:=congrArg (fun z : Fin m × Fin m => z.2.val) ret
     change (power t).1%m=1%m at x
@@ -702,20 +708,20 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     obtain ⟨s,hs⟩:=cop.mul_dvd_of_dvd_of_dvd (show a∣(power T).2 from ⟨v,g⟩) (show b∣(power T).2 from ⟨z,gb⟩)
     exact ⟨r,s,by omega,hs⟩
 
-  let IsPrimeN (p : Nat) : Prop := 1<p ∧ ∀ d : Nat, d∣p → d=1 ∨ d=p
+  let IsPrimeN (p : Nat) : Prop := 1 < p ∧ ∀ d : Nat, d∣p → d=1 ∨ d=p
 
-  have choose_prime (m : Nat) (hm : 1<m) : ∃ p, IsPrimeN p ∧ p∣m := by
+  have choose_prime (m : Nat) (hm : 1 < m) : ∃ p, IsPrimeN p ∧ p∣m := by
     induction m using Nat.strongRecOn with
     | ind m ih =>
-      by_cases reducible : ∃ d : Nat, d∣m ∧ 1<d ∧ d<m
+      by_cases reducible : ∃ d : Nat, d∣m ∧ 1 < d ∧ d < m
       · obtain ⟨d,hd,lo,lt⟩:=reducible
         obtain ⟨p,hp,pd⟩:=ih d lt lo
         exact ⟨p,hp,Nat.dvd_trans pd hd⟩
       · refine ⟨m,⟨hm,?_⟩,Nat.dvd_refl _⟩
         intro d hd
-        have lt:=Nat.le_of_dvd (show 0<m by omega) hd
-        by_cases a : 1<d
-        · by_cases b : d<m
+        have lt:=Nat.le_of_dvd (show 0 < m by omega) hd
+        by_cases a : 1 < d
+        · by_cases b : d < m
           · exact False.elim (reducible ⟨d,hd,a,b⟩)
           · exact Or.inr (by omega)
         · by_cases z : d=0
@@ -734,17 +740,17 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     · exact Or.inl hx
     · exact Or.inr ((cp_of_prime prime hx).dvd_of_dvd_mul_left h)
 
-  have peel {p : Nat} (hp : 1<p) (m : Nat) (hm : 0<m) :
+  have peel {p : Nat} (hp : 1 < p) (m : Nat) (hm : 0 < m) :
       ∃ e r, m=p^e*r ∧ ¬p∣r := by
     induction m using Nat.strongRecOn with
     | ind m ih =>
       by_cases div : p∣m
       · obtain ⟨q,hq⟩:=div
-        have pos : 0<q := by
+        have pos : 0 < q := by
           by_cases z:q=0
           · rw [z,Nat.mul_zero] at hq;omega
           · omega
-        have lt : q<m := by
+        have lt : q < m := by
           have h:=Nat.mul_lt_mul_of_pos_right hp pos;simpa [hq] using h
         obtain ⟨e,r,g,nr⟩:=ih q lt pos
         exact ⟨e+1,r,by rw [hq,g,Nat.pow_succ];grobner,nr⟩
@@ -757,17 +763,17 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
       fun h=>ok.2.2 (Nat.dvd_trans h d)⟩
 
   have large_period {p : Nat} (prime : IsPrimeN p) (ok : Clean p) :
-      ∃ h, 0<h ∧ ReturnsN p (4*h) ∧ 7*h≤4*p := by
+      ∃ h, 0 < h ∧ ReturnsN p (4*h) ∧ 7*h≤4*p := by
     have pos:=prime.1
     obtain ⟨two,three,five⟩:=ok
     have large : 7≤p := by
-      by_cases sm : p<7
-      · have tab : ∀ i : Fin 7, 1<i.val → 2∣i.val ∨ 3∣i.val ∨ 5∣i.val := by decide +kernel
+      by_cases sm : p < 7
+      · have tab : ∀ i : Fin 7, 1 < i.val → 2∣i.val ∨ 3∣i.val ∨ 5∣i.val := by decide +kernel
         rcases tab ⟨p,sm⟩ pos with h|h|h <;> contradiction
       · omega
     letI : NeZero p := ⟨by omega⟩
     rcases roots (euclid prime) with div|split|inert
-    · have := Nat.le_of_dvd (by decide : 0<5) div;omega
+    · have := Nat.le_of_dvd (by decide : 0 < 5) div;omega
     · refine ⟨(p-1)/2,by omega,?_,by omega⟩
       have ret:=ret_multiple (ret_of_phase (m:=p) (t:=p-1) pos (split_period pos split)) 2
       rwa [show 4*((p-1)/2)=(p-1)*2 by omega]
@@ -776,7 +782,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
       exact ret_of_phase (m:=p) (t:=2*(p+1)) pos (inert_period inert)
 
   have pp_period {p : Nat} (prime : IsPrimeN p) (ok : Clean p) (e : Nat) :
-      ∃ h, 0<h ∧ ReturnsN (p^(e+1)) (4*h) ∧ 7*h≤4*p^(e+1) := by
+      ∃ h, 0 < h ∧ ReturnsN (p^(e+1)) (4*h) ∧ 7*h≤4*p^(e+1) := by
     induction e with
     | zero => simpa using large_period prime ok
     | succ e ih =>
@@ -791,8 +797,8 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
 
   clear lift large_period
-  have clean_period (m : Nat) (hm : 1<m) (ok : Clean m) :
-      ∃ h, 0<h ∧ ReturnsN m (4*h) ∧ 7*h≤4*m ∧
+  have clean_period (m : Nat) (hm : 1 < m) (ok : Clean m) :
+      ∃ h, 0 < h ∧ ReturnsN m (4*h) ∧ 7*h≤4*m ∧
         ((∃ p e, PrimeFactor p ∧ m=p^(e+1)) ∨ 49*h≤16*m) := by
     induction m using Nat.strongRecOn with
     | ind m ih =>
@@ -804,10 +810,10 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
         let q:=p^(e+1)
         change m=q*r at eq
         have ph:=prime.1
-        have qbig : 1<q := by
-          have a:=Nat.pow_pos (show 0<p by omega) (n:=e)
-          change 1<p^(e+1);rw [Nat.pow_succ];have b:=Nat.mul_le_mul_right p (show 1≤p^e by omega);omega
-        have rpos : 0<r := by
+        have qbig : 1 < q := by
+          have a:=Nat.pow_pos (show 0 < p by omega) (n:=e)
+          change 1 < p^(e+1);rw [Nat.pow_succ];have b:=Nat.mul_le_mul_right p (show 1≤p^e by omega);omega
+        have rpos : 0 < r := by
           by_cases z:r=0
           · rw [z,Nat.mul_zero] at eq;omega
           · omega
@@ -818,7 +824,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
         · have mq : m=q := by simpa [one] using eq
           rw [mq]
           exact ⟨u,pu,ru,bu,Or.inl ⟨p,e,euclid prime,rfl⟩⟩
-        · have lt : r<m := by simpa [eq] using Nat.mul_lt_mul_of_pos_right qbig rpos
+        · have lt : r < m := by simpa [eq] using Nat.mul_lt_mul_of_pos_right qbig rpos
           have rd : r∣m := ⟨q,eq.trans (Nat.mul_comm _ _)⟩
           obtain ⟨v,pv,rv,bv,_⟩:=ih r lt (by omega) (clean_div ok rd)
           have cop:= (cp_of_prime prime nd).pow_left (e+1)
@@ -835,12 +841,12 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
   clear choose_prime euclid peel clean_div pp_period
   have coprime_clean {m : Nat} (ok : Clean m) : Nat.Coprime 2 m ∧ Nat.Coprime 10 m := by
     have prime (p : Nat) (choice : p=2 ∨ p=5) : IsPrimeN p := by
-      have pos : 1<p := by rcases choice with h|h <;> omega
+      have pos : 1 < p := by rcases choice with h|h <;> omega
       refine ⟨pos,?_⟩
       intro d hd
-      have bound:=Nat.le_of_dvd (show 0<p by omega) hd
+      have bound:=Nat.le_of_dvd (show 0 < p by omega) hd
       have tab : ∀ i : Fin 6, ∀ j : Fin 6, (j.val=2 ∨ j.val=5) → i.val∣j.val → i.val=1 ∨ i.val=j.val := by decide +kernel
-      have pp : p<6 := by rcases choice with h|h <;> omega
+      have pp : p < 6 := by rcases choice with h|h <;> omega
       exact tab ⟨d,by omega⟩ ⟨p,pp⟩ choice hd
     have two:=cp_of_prime (prime 2 (Or.inl rfl)) ok.1
     have five:=cp_of_prime (prime 5 (Or.inr rfl)) ok.2.2
@@ -850,9 +856,9 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
   clear cp_of_prime
   have period_scale (h : Nat) : 3*(4*h)=12*h ∧ 4*h*3=12*h ∧ 4*h*15=60*h := by omega
 
-  have even_shape (base m : Nat) (b : base=2 ∨ base=10) (hm : 0<m) (ok : Clean m) :
+  have even_shape (base m : Nat) (b : base=2 ∨ base=10) (hm : 0 < m) (ok : Clean m) :
       m=1 ∨ (∃ p j, PrimeFactor p ∧ m=p^(j+1)) ∨
-        ∃ T, 0<T ∧ T%2=0 ∧ ReturnsN (base*m) T ∧ 49*T≤96*(base*m) := by
+        ∃ T, 0 < T ∧ T%2=0 ∧ ReturnsN (base*m) T ∧ 49*T≤96*(base*m) := by
     clear fib0 fib1 fibS fib_power cast_zero divides_cast period index_mod roots split_period inert_period split_index inert_index twice_prime_power inverse_odd cofactor10 phase_of_ret
     by_cases one : m=1
     · exact Or.inl one
@@ -886,14 +892,14 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
 
   clear divides_cast
-  have earlier_of_period {n t P : Nat} (nz : 0<n) (odd : t%2=1) (pp : 0<P)
-      (even : P%2=0) (short : P<2*t) (ret : ReturnsN n P) (hit : n∣fib t+8) :
-      ∃ i, 0<i ∧ i<t ∧ n∣fib i+8 := by
+  have earlier_of_period {n t P : Nat} (nz : 0 < n) (odd : t%2=1) (pp : 0 < P)
+      (even : P%2=0) (short : P < 2*t) (ret : ReturnsN n P) (hit : n∣fib t+8) :
+      ∃ i, 0 < i ∧ i < t ∧ n∣fib i+8 := by
     clear fib0 fib1 fibS fib_power cast_zero period roots split_period inert_period split_index inert_index twice_prime_power cofactor10 even_shape
     letI : NeZero n := ⟨by omega⟩
     have rt:=phase_of_ret ret
     by_cases small : P≤t
-    · have pos : 0<t%P := by
+    · have pos : 0 < t%P := by
         by_cases z : t%P=0
         · have d:=Nat.dvd_of_mod_eq_zero z
           have dt:=Nat.dvd_trans (Nat.dvd_of_mod_eq_zero even) d
@@ -914,7 +920,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     rwa [index_mod (m:=m) (T:=T) ret t] at h
 
   have plus_shape {n : Nat} (even : n%2=0) (hit : n∣fib (n+7)+8) :
-      ∃ b m, (b=2 ∨ b=10) ∧ 0<m ∧ Clean m ∧ n=b*m := by
+      ∃ b m, (b=2 ∨ b=10) ∧ 0 < m ∧ Clean m ∧ n=b*m := by
     clear fib0 fib1 fibS fib_power cast_zero period index_mod roots split_period inert_period split_index inert_index twice_prime_power inverse_odd cofactor10 even_shape residue_transfer earlier_of_period
     have h2:=modulus_check (n:=n) (m:=2) (t:=n+7) (T:=3) (Nat.dvd_of_mod_eq_zero even) (show phase 2 3=(1,0) by decide +kernel) hit
     have tab : ∀ i : Fin 3, (phase 2 i.val).2+8=0 → i.val=0 := by decide +kernel
@@ -939,7 +945,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
   clear modulus_check
   have even_earlier (n : Nat) (even : n%2=0) (neq : n≠26) (hit : n∣fib (n+7)+8) :
-      ∃ i, 0<i ∧ i<n+7 ∧ n∣fib i+8 := by
+      ∃ i, 0 < i ∧ i < n+7 ∧ n∣fib i+8 := by
     obtain ⟨b,m,bases,pos,ok,eq⟩:=plus_shape even hit
     rcases even_shape b m bases pos ok with one|⟨p,j,hp,hj⟩|⟨T,hT,ev,ret,short⟩
     · subst m;simp only [Nat.mul_one] at eq;subst n
@@ -948,7 +954,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
       · exact False.elim ((by decide +kernel : ¬10∣fib (10+7)+8) hit)
     · subst m;subst n
       rcases bases with h|h <;> subst b
-      · obtain ⟨h,e⟩:=twice_prime_power hp (by omega : 0<j+1) hit
+      · obtain ⟨h,e⟩:=twice_prime_power hp (by omega : 0 < j+1) hit
         rw [h,e] at neq
         contradiction
       · exact False.elim (cofactor10 hp j hit)
@@ -966,7 +972,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
   clear cast_zero index_mod
   have minus_shape {n : Nat} (hn : 8≤n) (even : n%2=0) (hit : n∣fib (n-7)+8) :
-      n%3=1 ∧ ∃ b m, (b=2 ∨ b=10) ∧ 0<m ∧ Clean m ∧ n=b*m := by
+      n%3=1 ∧ ∃ b m, (b=2 ∨ b=10) ∧ 0 < m ∧ Clean m ∧ n=b*m := by
     clear fib0 fib1 fibS fib_power period roots split_period inert_period split_index inert_index inverse_odd even_shape residue_transfer earlier_of_period even_earlier
     have h2:=hit_mod (n:=n) (m:=2) (t:=n-7) (T:=3) (Nat.dvd_of_mod_eq_zero even) (show phase 2 3=(1,0) by decide +kernel) hit
     have tab : ∀ i : Fin 3, (phase 2 i.val).2+8=0 → i.val=0 := by decide +kernel
@@ -1055,7 +1061,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     · have opts:=minus_cofactor hp 1 (j+1) (by omega) div
       change p∣5 ∨ p∣42 ∨ p∣13 at opts
       have le : p≤42 := by rcases opts with h|h|h <;> have :=Nat.le_of_dvd (by decide) h <;> omega
-      have tbl : ∀ i : Fin 43, 1<i.val → ¬2∣i.val → ¬3∣i.val → ¬5∣i.val →
+      have tbl : ∀ i : Fin 43, 1 < i.val → ¬2∣i.val → ¬3∣i.val → ¬5∣i.val →
           (i.val∣5 ∨ i.val∣42 ∨ i.val∣13) → i.val%3=1 := by decide +kernel
       have pr:=tbl ⟨p,by omega⟩ hp.1 cp.1 cp.2.1 cp.2.2 opts
       rw [Nat.mul_mod,pow_one_mod3 p (j+1) pr] at mod3
@@ -1074,7 +1080,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
           · exact Or.inl two
           · exact Or.inr (Or.inr (Or.inl five))
       have le : p≤107 := by rcases sel with h|h|h|h <;> have :=Nat.le_of_dvd (by decide) h <;> omega
-      have tbl : ∀ i : Fin 108, 1<i.val → ¬2∣i.val → ¬3∣i.val → ¬5∣i.val →
+      have tbl : ∀ i : Fin 108, 1 < i.val → ¬2∣i.val → ¬3∣i.val → ¬5∣i.val →
           (i.val∣2 ∨ i.val∣3 ∨ i.val∣5 ∨ i.val∣107) → i.val=107 := by decide +kernel
       have fin:=tbl ⟨p,by omega⟩ hp.1 cp.1 cp.2.1 cp.2.2 sel
       change p=107 at fin
@@ -1084,7 +1090,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
   clear minus_cofactor pow_one_mod3 exceptional107
   have minus_even_earlier (n : Nat) (start : 8≤n) (even : n%2=0) (neq : n≠10)
-      (hit : n∣fib (n-7)+8) : ∃ i, 0<i ∧ i<n-7 ∧ n∣fib i+8 := by
+      (hit : n∣fib (n-7)+8) : ∃ i, 0 < i ∧ i < n-7 ∧ n∣fib i+8 := by
     by_cases small : n≤343
     · have tab : ∀ i : Fin 344, 8≤i.val → i.val%2=0 →
           i.val∣(power (i.val-7)).2+8 → i.val=10 := by decide +kernel
@@ -1119,7 +1125,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a214792.main := by
   obtain ⟨positive,side⟩:=member
   obtain ⟨evenPlus,evenMinus⟩:=even_first_hits Nat.fib Nat.fib_zero Nat.fib_one (fun _ => Nat.fib_add_two)
   have contradicts (k : ℕ) (least : IsLeast (OMA.S_oeis_a214792.K n) k)
-      (earlier : ∃ i : ℕ, 0<i ∧ i<k-1 ∧ n ∣ Nat.fib i+8) : False := by
+      (earlier : ∃ i : ℕ, 0 < i ∧ i < k-1 ∧ n ∣ Nat.fib i+8) : False := by
     obtain ⟨i,pos,lt,dvd⟩:=earlier
     have mem : i+1 ∈ OMA.S_oeis_a214792.K n := by
       exact ⟨by omega,by simpa only [Nat.add_sub_cancel] using dvd⟩
