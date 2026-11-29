@@ -85,7 +85,7 @@ private lemma unfriendly_of_max_cutScore {V : Type} [DecidableEq V] (G : SimpleG
     simp only [Finset.mem_filter]
     apply and_congr_right
     intro hw
-    simpa only [flip, ite_eq_left rfl, ite_eq_right ((hN v w).mp hw).ne'] using
+    simpa only [flip, if_pos rfl, if_neg ((hN v w).mp hw).ne'] using
       bool_not_ne_iff (f v) (f w)
   rw [cutScore_split G S hvS flip, cutScore_split G S hvS f,
     hrest, incident flip, incident f, hflip] at hle
