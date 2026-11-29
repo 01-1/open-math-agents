@@ -87,6 +87,16 @@ end A000166
 
 namespace OMA.R_oeis_a000166_R1_H3_R1
 
+private theorem cancel_power {d b c a k : ℕ} (hb : 0 < b) (hk : 0 < k)
+    (h : (d * b ^ k) * c = a ^ k) : ∃ q : ℕ, d * c = q ^ k := by
+  have hdiv : b ^ k ∣ a ^ k := ⟨d*c, by rw [← h]; ac_rfl⟩
+  obtain ⟨q, rfl⟩ := (Nat.pow_dvd_pow_iff hk.ne').mp hdiv
+  refine ⟨q, Nat.eq_of_mul_eq_mul_left (pow_pos hb k) ?_⟩
+  calc
+    b ^ k * (d * c) = d * b ^ k * c := by ac_rfl
+    _ = (b * q) ^ k := h
+    _ = b ^ k * q ^ k := mul_pow _ _ _
+
 /-- The exceptional-prime conjecture for the signed derangement residue.
 For an odd prime the sign is positive. The conjecture is the left-factorial
 residue-one problem of Miska, arXiv:1508.01987, Conjecture 3. -/
@@ -105,16 +115,6 @@ def H2 : Prop := ∀ k r s b : ℕ, k.Prime → Odd k → r < k → s < k → 0 
       (m + 1) % 13 ∉ ({3, 4, 10, 11, 12} : Finset ℕ)) →
     (k = 5 → (m + 1) % 11 ∉ ({3, 4, 7, 8} : Finset ℕ)) →
     ∀ q : ℕ, d * (numDerangements (m - 1) + numDerangements m) ≠ q ^ k
-
-private theorem cancel_power {d b c a k : ℕ} (hb : 0 < b) (hk : 0 < k)
-    (h : (d * b ^ k) * c = a ^ k) : ∃ q : ℕ, d * c = q ^ k := by
-  have hdiv : b ^ k ∣ a ^ k := ⟨d*c, by rw [← h]; ac_rfl⟩
-  obtain ⟨q, rfl⟩ := (Nat.pow_dvd_pow_iff hk.ne').mp hdiv
-  refine ⟨q, Nat.eq_of_mul_eq_mul_left (pow_pos hb k) ?_⟩
-  calc
-    b ^ k * (d * c) = d * b ^ k * c := by ac_rfl
-    _ = (b * q) ^ k := h
-    _ = b ^ k * q ^ k := mul_pow _ _ _
 
 theorem main : H1 → H2 → OMA.R_oeis_a000166_R1.H3 := by
   intro hclass hrest n a k hn _ hk hodd _ _ _ _ heq
