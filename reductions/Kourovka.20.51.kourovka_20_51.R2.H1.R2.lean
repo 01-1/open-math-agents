@@ -3,7 +3,7 @@ import OMAReductions.R_Kourovka_20_51_kourovka_20_51_R2
 -- uses note #453374
 -- uses note #454263
 /-!
-AlAntonov proposed the prime-divisor criterion and proved sufficiency in the desk notes.
+Desk notes #453374 and #454263 proposed the prime-divisor criterion and proved sufficiency.
 We prove necessity in every prime quotient, derive the kernel size from the complement order,
 and remove the explicit witness families with complement order 3, t−2 or t−4 from the tail.
 -/
