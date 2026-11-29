@@ -5,7 +5,8 @@ import Mathlib
 Three collinear intersections of anchor secants yield a nonzero rational
 polynomial relation on their twelve anchors. Witness-set collisions account
 for at most 16 |B| |T| lines. A maximal disjoint family of dependent tuples
-controls the remaining lines.
+controls the remaining lines. An independent subbase also bounds those
+lines in terms of the number of omitted anchors.
 
 The shared-anchor count uses @bennybuoy's argument in R3.H2.R11.H2.R1.
 -/
@@ -270,6 +271,10 @@ private theorem packing_bound {ι α : Type*} [DecidableEq ι] [DecidableEq α]
         (Nat.mul_le_mul_right d (width j (Jsub hj)))
 
 
+private def independent (B : Finset ℝ²) : Prop :=
+  ∀ x : Fin 12 → ℝ², Function.Injective x → (∀ i, x i∈B) →
+    AlgebraicIndependent ℚ (fun ij : Fin 12 × Fin 2 => x ij.1 ij.2)
+
 /-- A family of disjoint dependent anchor tuples of the given size. -/
 private def blocks (B : Finset ℝ²) (m : ℕ) : Prop :=
   ∃ x : Fin m → Fin 12 → ℝ²,
@@ -284,7 +289,8 @@ theorem anchor_packing_bound (T B : Finset ℝ²)
     (gen : ∀ p ∈ T, p∈B ∨ ∃ a∈B, ∃ b∈B, ∃ c∈B, ∃ d∈B,
       a≠b ∧ c≠d ∧ line[ℝ,a,b]≠line[ℝ,c,d] ∧ p∈line[ℝ,a,b] ∧ p∈line[ℝ,c,d])
     (rich : ∀ L∈A, L ∈ linesWithPointsFor 4 ((T \ B : Finset ℝ²) : Set ℝ²)) :
-    ∃ m, blocks B m ∧ A.card ≤ 16*B.card*T.card + 48*B.card*T.card*m := by
+    ∃ m, blocks B m ∧ (A.card ≤ 16*B.card*T.card + 48*B.card*T.card*m) ∧
+      ∀ D, independent D → A.card ≤ 16*B.card*T.card + 4*B.card*T.card*(B \ D).card := by
   classical
   let U := T \ B
   have pick (p : ℝ²) (hp : p∈U) :
@@ -423,7 +429,6 @@ theorem anchor_packing_bound (T B : Finset ℝ²)
         fun eq => ij (e.symm.injective (Subtype.ext eq))
       exact Finset.disjoint_left.mp (sep (e.symm i).property (e.symm j).property ne)
         (mem_image.mpr ⟨u,mem_univ _,hu⟩) (mem_image.mpr ⟨v,mem_univ _,hv⟩)
-  refine ⟨J.card,pack,?_⟩
   have cover : A ⊆ I ∪ collisions := by
     intro L hL
     by_cases bad : L∈collisions
@@ -431,12 +436,31 @@ theorem anchor_packing_bound (T B : Finset ℝ²)
     · exact mem_union_left _ (mem_sdiff.mpr ⟨hL,bad⟩)
   have collBound : collisions.card ≤ T.card*(16*B.card) :=
     count.trans (Nat.mul_le_mul_right _ (card_le_card sdiff_subset))
-  calc
-    _ ≤ (I ∪ collisions).card := card_le_card cover
-    _ ≤ I.card+collisions.card := card_union_le _ _
-    _ ≤ J.card*(12*(B.card*4*T.card)) + T.card*(16*B.card) := Nat.add_le_add Jcount collBound
-    _ = _ := by ring
-
+  have countPieces : A.card ≤ I.card+collisions.card :=
+    (card_le_card cover).trans (card_union_le _ _)
+  refine ⟨J.card,pack,?_,?_⟩
+  · calc
+      _ ≤ I.card+collisions.card := countPieces
+      _ ≤ J.card*(12*(B.card*4*T.card)) + T.card*(16*B.card) := Nat.add_le_add Jcount collBound
+      _ = _ := by ring
+  · intro D algebra
+    let through (a : ℝ²) := I.filter (fun L => a∈F L)
+    have allNear : I ⊆ (B \ D).biUnion through := by
+      intro L LI
+      have outside : ∃ a∈F L, a∉D := by
+        by_contra! all
+        exact dep L LI (algebra (x L) (xi L LI) (fun i =>
+          all (x L i) (mem_image.mpr ⟨i,mem_univ _,rfl⟩)))
+      obtain ⟨a,aF,aD⟩ := outside
+      obtain ⟨i,_,eq⟩ := mem_image.mp aF
+      have aB : a∈B := eq ▸ xB L LI i
+      exact mem_biUnion.mpr ⟨a,mem_sdiff.mpr ⟨aB,aD⟩,mem_filter.mpr ⟨LI,aF⟩⟩
+    have small : I.card ≤ (B \ D).card*(B.card*4*T.card) :=
+      (card_le_card allNear).trans (union_bound _ _ _ (fun a _ => degree a))
+    calc
+      _ ≤ I.card+collisions.card := countPieces
+      _ ≤ (B \ D).card*(B.card*4*T.card) + T.card*(16*B.card) := Nat.add_le_add small collBound
+      _ = _ := by ring
 
 private def problemFor (extra : ℕ → ℕ → Finset ℝ² → Prop) : Prop :=
   ∀ s C : ℕ, 4 ≤ s → 5 ≤ C → ∃ N : ℕ, ∀ T B : Finset ℝ², N ≤ T.card →
@@ -466,13 +490,14 @@ def H1 : Prop :=
     (∀ p ∈ T, p∈B ∨ ∃ a∈B, ∃ b∈B, ∃ c∈B, ∃ d∈B,
       a≠b ∧ c≠d ∧ line[ℝ,a,b]≠line[ℝ,c,d] ∧ p∈line[ℝ,a,b] ∧ p∈line[ℝ,c,d]) →
     (∀ L∈A, L ∈ linesWithPointsFor 4 ((T \ B : Finset ℝ²) : Set ℝ²)) →
-    ∃ m, blocks B m ∧ A.card ≤ 16*B.card*T.card + 48*B.card*T.card*m
+    ∃ m, blocks B m ∧ (A.card ≤ 16*B.card*T.card + 48*B.card*T.card*m) ∧
+      ∀ D, independent D → A.card ≤ 16*B.card*T.card + 4*B.card*T.card*(B \ D).card
 
 theorem packing_case : H1 := anchor_packing_bound
 
-private theorem large_packing {s C t b a m : ℕ} (large : (128*s)^2*C < t)
+private theorem density_forces_count {s C t b a m k : ℕ} (large : (128*s)^2*C < t)
     (bpos : 0 < b) (budget : b^2 ≤ C*t) (dense : t^2 ≤ 4*s*a)
-    (count : a ≤ 16*b*t + 48*b*t*m) : b ≤ 384*s*C*m := by
+    (count : a ≤ 16*b*t + k*b*t*m) : b ≤ 8*k*s*C*m := by
   let K : ℕ := 128*s
   have ht : 0<t := by omega
   have sq : (K*b)^2 < t^2 := calc
@@ -486,17 +511,19 @@ private theorem large_packing {s C t b a m : ℕ} (large : (128*s)^2*C < t)
     _ = (K*b)*t := by dsimp [K]; ring
     _ ≤ t*t := Nat.mul_le_mul_right _ scale.le
   have twice := Nat.mul_le_mul_left 2 (dense.trans (Nat.mul_le_mul_left (4*s) count))
-  have force : t*t ≤ (384*s*b*m)*t := by nlinarith only [twice,small]
-  have bound : t ≤ 384*s*b*m := Nat.le_of_mul_le_mul_right force ht
-  have forced : b*b ≤ (384*s*C*m)*b := calc
+  have force : t*t ≤ (8*k*s*b*m)*t := by nlinarith only [twice,small]
+  have bound : t ≤ 8*k*s*b*m := Nat.le_of_mul_le_mul_right force ht
+  have forced : b*b ≤ (8*k*s*C*m)*b := calc
     _ = b^2 := by ring
     _ ≤ C*t := budget
-    _ ≤ C*(384*s*b*m) := Nat.mul_le_mul_left _ bound
+    _ ≤ C*(8*k*s*b*m) := Nat.mul_le_mul_left _ bound
     _ = _ := by ring
   exact Nat.le_of_mul_le_mul_right forced bpos
 
 /-- The remaining case has linearly many disjoint dependent anchor tuples. -/
-def H2 : Prop := problemFor (fun s C B => ∃ m, blocks B m ∧ B.card ≤ 384*s*C*m)
+def H2 : Prop := problemFor (fun s C B =>
+  (∃ m, blocks B m ∧ B.card ≤ 384*s*C*m) ∧
+  ∀ D, independent D → B.card ≤ 32*s*C*(B \ D).card)
 
 theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2_H2_R1.H2 := by
   intro packing residual s C hs hC
@@ -504,7 +531,7 @@ theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2
   refine ⟨max N ((128*s)^2*C+1),?_⟩
   intro T B big cap sub low budget gen expansion A rich doubles pairs
   by_contra! dense
-  obtain ⟨m,pack,count⟩ := packing T B A cap gen (fun L hL => (rich L hL).1)
+  obtain ⟨m,pack,count,robust⟩ := packing T B A cap gen (fun L hL => (rich L hL).1)
   have huge : (128*s)^2*C < T.card := by
     have le := (le_max_right N ((128*s)^2*C+1)).trans big
     omega
@@ -512,9 +539,12 @@ theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2
     by_contra! zero
     have e : B.card=0 := by omega
     simp [e] at low
-  have mlarge := large_packing huge bpos budget dense count
+  have mlarge : B.card ≤ 384*s*C*m :=
+    density_forces_count huge bpos budget dense count
+  have robustLarge (D : Finset ℝ²) (algebra : independent D) : B.card ≤ 32*s*C*(B \ D).card :=
+    density_forces_count huge bpos budget dense (robust D algebra)
   exact (Nat.not_lt_of_ge dense)
-    (res T B ((le_max_left ..).trans big) cap sub low budget ⟨m,pack,mlarge⟩
+    (res T B ((le_max_left ..).trans big) cap sub low budget ⟨⟨m,pack,mlarge⟩,robustLarge⟩
       gen expansion A rich doubles pairs)
 
 end OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2_H2_R1_H2_R1
