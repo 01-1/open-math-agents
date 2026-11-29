@@ -130,7 +130,7 @@ lemma binary_ladder_avoiding {n a : ℕ} (hn : 0 < n) (ha : Odd a) (hseed : 2 ^ 
       (hq.coprime_iff_not_dvd.mpr (fun h => hn2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h))).dvd_of_dvd_mul_left
         ((hhi.trans (ladder_dvd (by positivity) ha hda)).trans hseed)
     have hres : q ^ n.factorization q % 3 = 1 := by
-      rw [Nat.pow_mod, hmod, one_pow]
+      rw [Nat.pow_mod, hmod, one_pow, Nat.mod_eq_of_lt (by decide : 1 < 3)]
     have hnever : ¬ 3 ∣ 1 + q ^ n.factorization q := by omega
     have hmem : q ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hq, hdn, hn.ne'⟩
     exact ⟨q, Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr
@@ -143,7 +143,7 @@ lemma binary_ladder_avoiding {n a : ℕ} (hn : 0 < n) (ha : Odd a) (hseed : 2 ^ 
     have hearly := hhi i hi
     rw [he] at hearly
     apply hlo j hj
-    exact hearly.trans (ladder_dvd (by positivity) ((by decide : Odd 3).pow _)
+    exact hearly.trans (ladder_dvd (by positivity) (show Odd ((3 : ℕ) ^ (j + 1)) from (by decide : Odd (3 : ℕ)).pow)
       (pow_dvd_pow 3 (by omega : i + 2 ≤ j + 1)))
   have card := Finset.card_le_card_of_injOn f (s := J) (t := U) (fun k hk => hf k hk) (by
     intro i hi j hj he
@@ -188,9 +188,9 @@ lemma binary_ladder_547 {n a : ℕ} (hn : 0 < n) (ha : Odd a)
     exact binary_ladder_ne_547 (k + 2)
   have cap := binary_ladder_avoiding hn ha hseed {547} avoid
   change a.factorization 3 ≤ (U \ {547}).card + 1 at cap
-  have hpf : 547 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨by decide, h547, hn.ne'⟩
+  have hpf : 547 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨by norm_num, h547, hn.ne'⟩
   have hres : 547 ^ n.factorization 547 % 3 = 1 := by
-    rw [Nat.pow_mod, show 547 % 3 = 1 by decide, one_pow]
+    rw [Nat.pow_mod, show 547 % 3 = 1 by decide, one_pow, Nat.mod_eq_of_lt (by decide : 1 < 3)]
   have hU : 547 ∈ U :=
     Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨by decide, Finset.mem_erase.mpr ⟨by decide, hpf⟩⟩, by omega⟩
   have heq : U \ {547} = U.erase 547 := by ext q; simp [and_comm]
@@ -204,7 +204,9 @@ lemma binary_supply_cap {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (h547 : 547
   have mem2 : 2 ∈ n.primeFactors :=
     Nat.mem_primeFactors.mpr ⟨Nat.prime_two, two_dvd_of_isUnitaryPerfect h, h.2.ne'⟩
   have ha : 0 < padicValNat 2 n := by
-    simpa only [fact2_eq] using fact_pos mem2
+    have hpos := fact_pos mem2
+    rw [fact2_eq] at hpos
+    omega
   have seed : 2 ^ padicValNat 2 n + 1 ∣ 2 * n :=
     dvd_two_mul_of_src h mem2 (by
       simpa only [fact2_eq, Nat.add_comm 1] using dvd_refl (2 ^ padicValNat 2 n + 1))
