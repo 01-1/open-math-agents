@@ -1,39 +1,50 @@
 import FormalConjectures.ErdosProblems.«917»
 import Mathlib
 
-/-
+/-!
 Disproof of the formal statement Erdos917.erdos_917.variants.three_dvd
 (Erdős Problem 917, third question, the case 3 ∣ k).
 
 The statement says: for every k ≥ 6 divisible by 3, the largest number f_k(n) of edges of a
 k-critical graph on n vertices satisfies f_k(n) ~ (1/2)(1 - 1/(k/3)) n^2.
-It is refuted here with k = 18: for infinitely many n there is an 18-critical graph on n vertices
-with more than 1.001 * (5/12) n^2 edges (the construction has about 0.423 n^2 edges), while the
-conjectured value for k = 18 is (5/12) n^2.  Nothing is claimed for k = 6, 9, 12, 15.
+It is refuted here with k = 18: for every n0 there is n ≥ n0 and an 18-critical graph on n
+vertices with more than 1.001 * (5/12) n^2 edges (the construction gives at least about
+0.423 n^2 edges), while the conjectured value for k = 18 is (5/12) n^2.
+Nothing is proved here about k = 6, 9, 12 or 15.
 
-Credit for the mathematical idea (this file is a formalization of a variant of it, not a new idea):
-* Q. Gu (AI-assisted proof claim on erdosproblems.com/917, 5 September 2026) and the note
-  Dense critical graphs from saturated graphs, Zenodo, doi 10.5281/zenodo.22569201 (unrefereed),
-  which constructs k-critical graphs of density (k-4)/(2(k-2)) for even k ≥ 8 and thereby refutes
-  the conjectured asymptotic for all k ≥ 12 divisible by 3.  That note comes with its own Lean
-  archive; it was not consulted, and nothing here is taken from it.
+Credit.  The mathematical idea is not new; this file formalizes a variant of it.
+* The proof claim of Qiyuan Gu listed on erdosproblems.com/917 (submitted 5 September 2026,
+  AI-assisted) and the unrefereed note Dense critical graphs from saturated graphs, Zenodo,
+  doi 10.5281/zenodo.22569201 (version 7, author field Anonymous).  The note constructs k-critical
+  graphs of density (k-4)/(2(k-2)) for even k ≥ 8 and (k-5)/(2(k-3)) for odd k ≥ 9 and states that
+  this refutes the conjectured asymptotic for every k ≥ 12 divisible by 3.  Its method: copies of
+  Pegden's module, two private popular colours per module, and a pattern on labels that comes
+  from a K_t-saturated graph of small maximum degree.  The note has its own Lean archive, which
+  was not used for this file.
 * W. Pegden, Critical graphs without triangles: an optimum density construction,
-  Combinatorica 33 (2013), whose colouring module (graphs S and T together with the active
-  vertices V(S) × V(T)) is the building block.
+  Combinatorica 33 (2013): the colouring module (graphs S and T together with the active
+  vertices V(S) × V(T)).
 
-The variant formalized here: 7 modules, a palette of 17 colours, module = S ∪ T ∪ (V(S) × V(T))
-with S = K_14 ∨ C_h (not 16-colourable) and T = K_13 ∨ C_(p^2) (not 15-colourable), p = 257.
+The variant formalized here differs from the note in three ways: there are three spare colours
+and a triangle-free pattern (instead of one spare colour and a K_t-free pattern); the pattern is
+an explicit Cayley graph that is only saturated for most pairs; and a critical subgraph is
+extracted instead of proving that the whole graph is critical.
+
+Construction: 7 modules, a palette of 17 colours, module = S ∪ T ∪ (V(S) × V(T)) with
+S = K_14 ∨ C_h (not 16-colourable) and T = K_13 ∨ C_(p^2) (not 15-colourable), p = 257, h odd.
 Active vertices of different modules are adjacent unless their T-coordinates are cycle vertices
 whose labels in F_p × F_p differ by an element of Sset = {(x, x^2)} ∪ {(x, -x^2)}, x ≠ 0
 (a symmetric sum-free set, so the pattern is triangle-free, of degree at most 2p).
+Dset = {(u, v) : u ≠ 0, v ≠ u^2, v ≠ -u^2}; every element of Dset is a sum of two elements of Sset.
 
 * not_colorable: G h is not 17-colourable (every module has two private popular colours and
   needs a third one; 3 spare colours for 7 modules would force a triangle in the pattern).
 * critical_edge: deleting an edge between active cells of two modules whose labels differ by an
-  element of Dset (a sum of two elements of Sset) makes the graph 17-colourable.
+  element of Dset makes the graph 17-colourable.
 * extract: a minimal non-17-colourable subgraph contains all those edges and, after removing
   isolated vertices, is 18-critical in the sense of Erdos917.IsKCritical.
-* not_three_dvd: counting, 21 h^2 p^2 |Dset| edges on at most 7 (15 + h)(14 + p^2) vertices.
+* not_three_dvd: counting; at least 21 h^2 p^2 (p^2 - 3p) such edges on at most
+  7 (15 + h)(14 + p^2) vertices, and 3/7 * (1 - O(1/p)) > 5/12.
 -/
 open Filter Asymptotics
 
@@ -751,11 +762,13 @@ def act (h : ℕ) (i : Fin 7) (a : Fin h) (c : Fin (P * P)) : Vtx h :=
   (i, Sum.inr (Sum.inr (Sum.inr a, Sum.inr c)))
 
 
+/-- the palette: two private colours for each of the 7 modules and 3 spare colours -/
 abbrev Col : Type := (Fin 7 × Bool) ⊕ Fin 3
 
 theorem Col_card : Fintype.card Col = 17 := by
   simp [Col]
 
+/-- `n` distinct colours outside a given set `F` of colours, if `n + |F| ≤ 17` -/
 theorem pool (F : Finset Col) (n : ℕ) (hn : n + F.card ≤ 17) :
     ∃ ι : Fin n → Col, Function.Injective ι ∧ ∀ k, ι k ∉ F := by
   classical
@@ -765,6 +778,9 @@ theorem pool (F : Finset Col) (n : ℕ) (hn : n + F.card ≤ 17) :
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hcard
   exact ⟨fun k => (e k).1, fun a b hab => e.injective (Subtype.ext hab), fun k => (e k).2⟩
 
+/-- Colouring of one module `m` with special cell `(x0, y0)`: proper on the module, every active
+vertex gets one of the two private colours of `m`, except the special cell, which gets the spare
+colour `g`. -/
 theorem module_col (h : ℕ) (hodd : Odd h) (m : Fin 7) (x0 : Fin h) (y0 : Fin (P * P))
     (g : Fin 3) :
     ∃ cm : Mod h → Col,
@@ -846,6 +862,8 @@ theorem module_col (h : ℕ) (hodd : Odd h) (m : Fin 7) (x0 : Fin h) (y0 : Fin (
       rw [if_neg hx]
       exact ⟨true, rfl⟩
 
+/-- Colouring of all of `G h` from special cells `(xs m, ys m)` and classes `cls m`: the only
+monochromatic edges join the special cells of two different modules of the same class. -/
 theorem col_general (h : ℕ) (hodd : Odd h) (xs : Fin 7 → Fin h) (ys : Fin 7 → Fin (P * P))
     (cls : Fin 7 → Fin 3) :
     ∃ col : Vtx h → Col, ∀ u v, (G h).Adj u v → col u = col v →
@@ -877,8 +895,11 @@ theorem col_general (h : ℕ) (hodd : Odd h) (xs : Fin 7 → Fin h) (ys : Fin 7 
       · rw [hb]; rfl
 
 
+/-- the spare colour (class) of the module in position `p` -/
 def clsv : Fin 7 → Fin 3 := ![0, 0, 0, 1, 1, 2, 2]
 
+/-- the label of the special cell of the module in position `p`; positions 0 and 1 carry the
+endpoints of the deleted edge, position 2 a common pattern-neighbour of both -/
 def Lv (c0 c1 s : Lam) : Fin 7 → Lam := ![c0, c1, c1 + s, 0, (1, 1), 0, (1, 1)]
 
 theorem pairs_dec : ∀ p q : Fin 7, p ≠ q → clsv p = clsv q →
@@ -888,6 +909,8 @@ theorem pairs_dec : ∀ p q : Fin 7, p ≠ q → clsv p = clsv q →
 
 theorem one_one_mem : ((1, 1) : Lam) ∈ Sset := ⟨by decide, Or.inl (by decide)⟩
 
+/-- Two different positions of the same class are either the two ends of the deleted edge or
+have labels that differ by an element of `Sset`. -/
 theorem classes (c0 c1 s t : Lam) (hs : s ∈ Sset) (ht : t ∈ Sset) (hst : s + t = c0 - c1)
     (p q : Fin 7) (hpq : p ≠ q) (hcls : clsv p = clsv q) :
     (p = 0 ∧ q = 1) ∨ (p = 1 ∧ q = 0) ∨ Lv c0 c1 s p - Lv c0 c1 s q ∈ Sset := by
@@ -932,10 +955,14 @@ theorem classes (c0 c1 s t : Lam) (hs : s ∈ Sset) (ht : t ∈ Sset) (hst : s +
     show ((1, 1) : Lam) - 0 ∈ Sset
     rw [e6]; exact h11
 
+/-- a permutation of the modules that moves `i` to position 0 and `j` to position 1 -/
 theorem perm_dec : ∀ i j : Fin 7, i ≠ j →
     ((Equiv.swap i 0).trans (Equiv.swap (Equiv.swap i 0 j) 1)) i = 0 ∧
     ((Equiv.swap i 0).trans (Equiv.swap (Equiv.swap i 0 j) 1)) j = 1 := by decide
 
+/-- The edge between the active cells `(a, c)` of module `i` and `(a', c')` of module `j` is an
+edge of `G h`, and deleting it makes `G h` 17-colourable, whenever the labels of `c` and `c'`
+differ by an element of `Dset`. -/
 theorem critical_edge (h : ℕ) (hodd : Odd h) (i j : Fin 7) (hij : i ≠ j)
     (a a' : Fin h) (c c' : Fin (P * P)) (hd : lab c - lab c' ∈ Dset) :
     (G h).Adj (act h i a c) (act h j a' c') ∧
@@ -1000,6 +1027,7 @@ noncomputable def edgeOf (h : ℕ) (x : Idx h) : Sym2 (Vtx h) :=
   s(act h x.1.1.1 x.2.1.1 (lab.symm (x.2.2.1 + x.2.2.2.1)),
     act h x.1.1.2 x.2.1.2 (lab.symm x.2.2.1))
 
+/-- different indices give different edges -/
 theorem edgeOf_inj (h : ℕ) : Function.Injective (edgeOf h) := by
   rintro ⟨⟨⟨i, j⟩, hij⟩, ⟨a, a'⟩, l, ⟨d, hd⟩⟩ ⟨⟨⟨i2, j2⟩, hij2⟩, ⟨a2, a2'⟩, l2, ⟨d2, hd2⟩⟩ e
   simp only [edgeOf, Sym2.eq_iff] at e
@@ -1018,6 +1046,7 @@ theorem edgeOf_inj (h : ℕ) : Function.Injective (edgeOf h) := by
     rw [h1, h2] at hij
     exact lt_asymm hij hij2
 
+/-- the complement of `Dset` has at most `3 * P` elements -/
 theorem Dset_compl_card : ∃ F : Finset Lam, F.card ≤ 3 * P ∧ ∀ d : Lam, d ∉ Dset → d ∈ F := by
   classical
   refine ⟨(Finset.univ.image (fun x : ZMod P => ((0, x) : Lam)) ∪
@@ -1059,6 +1088,7 @@ theorem Lam_card : Fintype.card Lam = 66049 := by
   rw [Fintype.card_prod, ZMod.card, PP]
 
 set_option maxRecDepth 100000 in
+/-- `Dset` has at least `P * P - 3 * P = 65278` elements -/
 theorem DS_card : 65278 ≤ Nat.card DS := by
   classical
   obtain ⟨F, hF, hsub⟩ := Dset_compl_card
@@ -1084,6 +1114,7 @@ theorem Idx_card (h : ℕ) : Nat.card (Idx h) = 21 * (h * h * (66049 * Nat.card 
   rw [Nat.card_prod, Nat.card_prod, Nat.card_prod, Nat.card_prod, Pairs_card, hL,
     Nat.card_eq_fintype_card (α := Fin h), Fintype.card_fin]
 
+/-- a graph on `n` vertices has at most `n * n` edges -/
 theorem edge_le (n : ℕ) (G' : SimpleGraph (Fin n)) : G'.edgeSet.ncard ≤ n * n := by
   have h1 : G'.edgeSet.ncard ≤ Nat.card (Sym2 (Fin n)) := Set.ncard_le_card _
   rw [Nat.card_eq_fintype_card, Sym2.card, Fintype.card_fin, Nat.choose_two_right,
@@ -1093,6 +1124,8 @@ theorem edge_le (n : ℕ) (G' : SimpleGraph (Fin n)) : G'.edgeSet.ncard ≤ n * 
     nlinarith [Nat.le_mul_self n]
   exact h1.trans h2
 
+/-- the final numerical contradiction: `Ecard` edges on `n` vertices, where `Ecard` is at least
+about `0.423 * N ^ 2` for the vertex bound `N ≥ n`, cannot satisfy `Ecard ≤ 1.001 * (5/12) * n ^ 2` -/
 theorem numeric (h Ecard n : ℕ) (hbig : 10001 ≤ h)
     (hE : 21 * (h * h * (66049 * 65278)) ≤ Ecard)
     (hn : n ≤ 7 * ((14 + h) + ((13 + 66049) + (14 + h) * (13 + 66049))))
@@ -1102,6 +1135,7 @@ theorem numeric (h Ecard n : ℕ) (hbig : 10001 ≤ h)
   have hpos : 0 < h * h := by positivity
   nlinarith [h3, hE, hup, hpos]
 
+/-- The conjectured asymptotic fails for `k = 18`. -/
 theorem not_three_dvd : ¬ (∀ k : ℕ, 6 ≤ k → 3 ∣ k →
     (fun n : ℕ ↦ (Erdos917.f k n : ℝ)) ~[atTop] Erdos917.conjecturedValue k) := by
   intro H
