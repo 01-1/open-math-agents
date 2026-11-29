@@ -1,7 +1,7 @@
 import OMAStatements.S_oeis_a144642
 
--- Reuse the first counterexample and the inert-prime obstruction of @agchua and @SystemSculpt. One finite certificate checks the divisor, its primality, its
--- residue modulo eight and its exact divisibility for each Fibonacci index.
+-- The counterexample and the inert-prime obstruction are due to the preceding proofs by @agchua and @SystemSculpt.
+-- Keep the finite divisor list in one place and certify primality separately.
 theorem OMA.solution : type_of% @OMA.S_oeis_a144642.main := fun H => by
   obtain ⟨x, y, m, h⟩ := H 3970902 (by decide)
   have ht := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self y)
@@ -10,14 +10,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a144642.main := fun H => by
     have := Nat.fib_mono (by omega : 34 ≤ m)
     norm_num at this
     omega
-  obtain ⟨p, _, prime, h8, hd, hn⟩ := (by decide +kernel : ∀ m < 34,
+  let ps := [5, 7, 13, 23, 29, 31, 37, 53, 61, 151, 461, 701, 733, 2543, 2879, 30869]
+  obtain ⟨p, hp, h8, hd, hn⟩ := (by dsimp only [ps]; decide : ∀ m < 34,
     let N := 8 * (3970902 - Nat.fib m) + 1
-    ∃ p ∈ [5, 7, 13, 23, 29, 31, 37, 53, 61, 151, 461, 701, 733, 2543, 2879, 30869],
-      Nat.Prime p ∧ (p % 8 = 5 ∨ p % 8 = 7) ∧ p ∣ N ∧ ¬ p ^ 2 ∣ N) m hm
-  have := Fact.mk prime
+    ∃ p ∈ ps,
+      (p % 8 = 5 ∨ p % 8 = 7) ∧ p ∣ N ∧ ¬ p ^ 2 ∣ N) m hm
+  have := Fact.mk ((by norm_num [ps] : ∀ p ∈ ps, Nat.Prime p) p hp)
   have e : 2 * (2 * x) ^ 2 + (2 * y + 1) ^ 2 = 8 * (3970902 - Nat.fib m) + 1 := by
-    have : (2 * y + 1) ^ 2 = 4 * (y * (y + 1)) + 1 := by ring
-    have : (2 * x) ^ 2 = 4 * x ^ 2 := by ring
+    have : 2 * (2*x)^2 + (2*y+1)^2 = 8*x^2 + 4*(y*(y+1)) + 1 := by ring
     omega
   rw [← e] at hd hn
   obtain ⟨c, hc⟩ := hd
