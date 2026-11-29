@@ -40,17 +40,17 @@ theorem weight_bounds {s t p : ℕ} (hp : 2 ≤ p) (ht : 2 ≤ t)
     · subst p; norm_num [abund,env]
     · exact ⟨one_add_le_B hp,le_rfl⟩
 
-theorem weight_one {s t p : ℕ} (hp : 2 ≤ p) (ht : 2 ≤ t) (hst : 2*s≤t+1) :
+theorem weight_one {s t p : ℕ} (hp : 2 ≤ p) (ht : 2 ≤ t) (hst : 2*s ≤ t+1) :
     1 ≤ weight s t p := (amOne p).trans (weight_bounds hp ht hst).1
 
-private theorem large5 {p : ℕ} (hp : p.Prime) (h2 : p≠2) (hd : 5∣p+1) : 19≤p := by
+private theorem large5 {p : ℕ} (hp : p.Prime) (h2 : p≠2) (hd : 5∣p+1) : 19 ≤ p := by
   have hb := two_mul_le (by decide : Nat.Prime 5) (by decide : 5≠2) hp h2 hd
   have od := Nat.odd_iff.mp (hp.odd_of_ne_two h2)
   by_contra! hn
   have ee : p=9 := by omega
   exact (by decide : ¬Nat.Prime 9) (ee ▸ hp)
 
-private theorem large11 {p : ℕ} (hp : p.Prime) (h2 : p≠2) (hd : 11∣p+1) : 43≤p := by
+private theorem large11 {p : ℕ} (hp : p.Prime) (h2 : p≠2) (hd : 11∣p+1) : 43 ≤ p := by
   have hb := two_mul_le (by decide : Nat.Prime 11) (by decide : 11≠2) hp h2 hd
   have od := Nat.odd_iff.mp (hp.odd_of_ne_two h2)
   by_contra! hn
@@ -58,14 +58,14 @@ private theorem large11 {p : ℕ} (hp : p.Prime) (h2 : p≠2) (hd : 11∣p+1) : 
   exact (by decide : ¬Nat.Prime 21) (ee ▸ hp)
 
 private theorem large7 {p : ℕ} (hp : p.Prime) (h2 : p≠2) (h13 : p≠13)
-    (hd : 7∣p+1) : 41≤p := by
+    (hd : 7∣p+1) : 41 ≤ p := by
   have hb := two_mul_le (by decide : Nat.Prime 7) (by decide : 7≠2) hp h2 hd
   have od := Nat.odd_iff.mp (hp.odd_of_ne_two h2)
   by_contra! hn
   have ee : p=27 := by omega
   exact (by decide : ¬Nat.Prime 27) (ee ▸ hp)
 
-private theorem large13 {p : ℕ} (hp : p.Prime) (h2 : p≠2) (hd : 13∣p+1) : 103≤p := by
+private theorem large13 {p : ℕ} (hp : p.Prime) (h2 : p≠2) (hd : 13∣p+1) : 103 ≤ p := by
   have hb := two_mul_le (by decide : Nat.Prime 13) (by decide : 13≠2) hp h2 hd
   have od := Nat.odd_iff.mp (hp.odd_of_ne_two h2)
   by_contra! hn
@@ -76,11 +76,11 @@ private theorem large13 {p : ℕ} (hp : p.Prime) (h2 : p≠2) (hd : 13∣p+1) : 
   · exact (by decide : ¬Nat.Prime 77) (h ▸ hp)
 
 theorem weight_step {s t p c : ℕ} (hs : s%3=2) (hp : p.Prime) (hp2 : p≠2)
-    (hc : c.Prime) (hc2 : c≠2) (ht : 2≤t) (hst : 2*s≤t+1)
+    (hc : c.Prime) (hc2 : c≠2) (ht : 2 ≤ t) (hst : 2*s ≤ t+1)
     (hd : c∣p+1) (ownerS : c=s → p=t) (owner31 : c=31 → p=61)
     (no61 : c≠61) : abund c * weight s t p ≤ weight s t c := by
   have wup := (weight_bounds hp.two_le ht hst).2
-  have wup' {N : ℕ} (hN : 2≤N) (ph : N≤p) :
+  have wup' {N : ℕ} (hN : 2 ≤ N) (ph : N ≤ p) :
       abund c * weight s t p ≤ abund c * env N :=
     mul_le_mul_of_nonneg_left (wup.trans (B_anti hN ph)) (by positivity)
   by_cases eqS : c=s
@@ -112,41 +112,41 @@ theorem weight_step {s t p c : ℕ} (hs : s%3=2) (hp : p.Prime) (hp2 : p≠2)
     · exact (mul_le_mul_of_nonneg_left wup (by positivity)).trans
         (B_step hc.two_le (two_mul_le hc hc2 hp hp2 hd))
 
-theorem except_cap {s t p : ℕ} (_hs : s%3=2) (hp : 5≤p) (hprime : p.Prime) (hm : p%3=2)
-    (hps : p≠s) (ht : 2≤t) (hst : 2*s≤t+1) :
+theorem except_cap {s t p : ℕ} (_hs : s%3=2) (hp : 5 ≤ p) (hprime : p.Prime) (hm : p%3=2)
+    (hps : p≠s) (ht : 2 ≤ t) (hst : 2*s ≤ t+1) :
     weight s t p ≤ 4/3 ∧ (p≠5 → weight s t p ≤ 8/7) := by
   by_cases p5 : p=5
   · subst p; norm_num [weight,hps]
   by_cases p11 : p=11
   · subst p; norm_num [weight,hps]
-  have ph : 17≤p := by
+  have ph : 17 ≤ p := by
     by_contra! pl
     have e : p=8 ∨ p=14 := by omega
     rcases e with h|h
     · exact (by decide : ¬Nat.Prime 8) (h ▸ hprime)
     · exact (by decide : ¬Nat.Prime 14) (h ▸ hprime)
-  have h := (weight_bounds (show 2≤p by omega) ht hst).2.trans
+  have h := (weight_bounds (show 2 ≤ p by omega) ht hst).2.trans
     (B_anti (by decide : 2≤17) ph)
   exact ⟨h.trans (by norm_num [env]),fun _ => h.trans (by norm_num [env])⟩
 
-private theorem amAnti {q p : ℕ} (hq : 0<q) (hqp : q≤p) : abund p≤abund q := by
-  have eq := one_div_le_one_div_of_le (show (0:ℚ)<q by exact_mod_cast hq)
-    (show (q:ℚ)≤p by exact_mod_cast hqp)
+private theorem amAnti {q p : ℕ} (hq : 0 < q) (hqp : q ≤ p) : abund p ≤ abund q := by
+  have eq := one_div_le_one_div_of_le (show (0:ℚ) < q by exact_mod_cast hq)
+    (show (q:ℚ) ≤ p by exact_mod_cast hqp)
   simpa [abund,add_comm] using add_le_add_left eq 1
 
-private theorem posEnv {t : ℕ} (ht : 2≤t) : 0≤env t :=
+private theorem posEnv {t : ℕ} (ht : 2 ≤ t) : 0 ≤ env t :=
   zero_le_one.trans ((amOne t).trans (one_add_le_B ht))
 
-theorem rare_product {q s t r : ℕ} {P L : Finset ℕ} (hP : ∀ p∈P, p.Prime ∧ 5≤p)
-    (hsub : L⊆P) (hr : 258≤r) (hq : 2*r+1≤q) (ht : 6*r+1≤t)
+theorem rare_product {q s t r : ℕ} {P L : Finset ℕ} (hP : ∀ p∈P, p.Prime ∧ 5 ≤ p)
+    (hsub : L⊆P) (hr : 258 ≤ r) (hq : 2*r+1 ≤ q) (ht : 6*r+1 ≤ t)
     (hs : s%3=2) (hq3 : q%3=2) (nqs : q≠s) (hqP : q∈P) (hsP : s∈P)
-    (hst : 2*s≤t+1) (cap : (P.filter fun p=>p%3=2).card≤3) :
+    (hst : 2*s ≤ t+1) (cap : (P.filter fun p=>p%3=2).card≤3) :
     ∏ p∈L.filter (fun p=>p%3=2), weight s t p ≤ ((259/258)*(775/774)*(16/11) : ℚ) := by
   classical
   let Z := P.filter (fun p=>p%3=2)
   let D := (Z.erase q).erase s
-  have ht2 : 2≤t := by omega
-  have wPos {p : ℕ} (hp : p∈P) : 1≤weight s t p :=
+  have ht2 : 2 ≤ t := by omega
+  have wPos {p : ℕ} (hp : p∈P) : 1 ≤ weight s t p :=
     weight_one (by have := (hP p hp).2; omega) ht2 hst
   have qZ : q∈Z := mem_filter.mpr ⟨hqP,hq3⟩
   have sZ : s∈Z.erase q := mem_erase.mpr ⟨nqs.symm,mem_filter.mpr ⟨hsP,hs⟩⟩
@@ -162,10 +162,10 @@ theorem rare_product {q s t r : ℕ} {P L : Finset ℕ} (hP : ∀ p∈P, p.Prime
     have h := mem_erase.mp hp
     exact ⟨(mem_erase.mp h.2).2,h.1⟩
   have hqc : weight s t q≤(259/258:ℚ) :=
-    ((weight_bounds (by omega : 2≤q) ht2 hst).2.trans
-      (B_anti (by norm_num : 2≤517) (by omega : 517≤q))).trans (by norm_num [env])
+    ((weight_bounds (by omega : 2 ≤ q) ht2 hst).2.trans
+      (B_anti (by norm_num : 2≤517) (by omega : 517 ≤ q))).trans (by norm_num [env])
   have htc : env t≤(775/774:ℚ) :=
-    (B_anti (by norm_num : 2≤1549) (by omega : 1549≤t)).trans (by norm_num [env])
+    (B_anti (by norm_num : 2≤1549) (by omega : 1549 ≤ t)).trans (by norm_num [env])
   have dCap : ∏ p∈D,weight s t p ≤ (if s=5 then (8/7:ℚ) else 4/3) := by
     by_cases hD : D.Nonempty
     · have hc : D.card=1 := by have := card_pos.mpr hD; omega
@@ -188,7 +188,7 @@ theorem rare_product {q s t r : ℕ} {P L : Finset ℕ} (hP : ∀ p∈P, p.Prime
     have seq : weight s t s = abund s*env t := by simp [weight]
     rw [seq]
     have henv := posEnv ht2
-    have hsPos : 0≤abund s := by positivity
+    have hsPos : 0 ≤ abund s := by positivity
     have hsLim : abund s * (∏p∈D,weight s t p)≤(16/11:ℚ) := by
       by_cases s5 : s=5
       · rw [if_pos s5] at dCap
@@ -196,7 +196,7 @@ theorem rare_product {q s t r : ℕ} {P L : Finset ℕ} (hP : ∀ p∈P, p.Prime
         rw [a5]
         exact (mul_le_mul_of_nonneg_left dCap (by norm_num)).trans (by norm_num)
       · rw [if_neg s5] at dCap
-        have sb : 11≤s := by
+        have sb : 11 ≤ s := by
           by_contra! hm
           have p8 : s=8 := by have := (hP s hsP).2; omega
           exact (by decide : ¬Nat.Prime 8) (p8 ▸ (hP s hsP).1)
@@ -251,8 +251,8 @@ private theorem two_pow_half_eq_one {p : ℕ} (hp : p.Prime) (p8 : p%8=7) :
   let m := p/2
   have ps : p=2*m+1 := by dsimp [m]; omega
   let I := Icc 1 m
-  let f (x : ℕ) := if 2*x≤m then 2*x else p-2*x
-  have iffI (x : ℕ) : x∈I ↔ 1≤x ∧ x≤m := mem_Icc
+  let f (x : ℕ) := if 2*x ≤ m then 2*x else p-2*x
+  have iffI (x : ℕ) : x∈I ↔ 1 ≤ x ∧ x ≤ m := mem_Icc
   have fm {x : ℕ} (hx : x∈I) : f x∈I := by
     have h := (iffI x).mp hx
     apply (iffI _).mpr
@@ -270,16 +270,16 @@ private theorem two_pow_half_eq_one {p : ℕ} (hp : p.Prime) (p8 : p%8=7) :
       obtain ⟨j,hj,rfl⟩ := mem_image.mp hx
       exact fm hj
     · rw [Finset.card_image_of_injOn fi]
-  let g (x : ℕ) : ZMod p := if 2*x≤m then 1 else -1
+  let g (x : ℕ) : ZMod p := if 2*x ≤ m then 1 else -1
   have eval {x : ℕ} (hx : x∈I) : (f x : ZMod p)=g x*((2:ZMod p)*(x:ZMod p)) := by
     have h := (iffI x).mp hx
-    by_cases sp : 2*x≤m
+    by_cases sp : 2*x ≤ m
     · simp [f,g,sp]
-    · have dx : 2*x≤p := by omega
+    · have dx : 2*x ≤ p := by omega
       simp only [f,g,if_neg sp,Nat.cast_sub dx, Nat.cast_mul, Nat.cast_ofNat]
       simp
-  let J := I.filter (fun x=>2*x≤m)
-  let K := I.filter (fun x=>¬2*x≤m)
+  let J := I.filter (fun x=>2*x ≤ m)
+  let K := I.filter (fun x=>¬2*x ≤ m)
   have Kshape : K = Icc (m/2+1) m := by
     ext x
     simp only [K,I,mem_filter,mem_Icc]
@@ -290,7 +290,7 @@ private theorem two_pow_half_eq_one {p : ℕ} (hp : p.Prime) (p8 : p%8=7) :
     dsimp [m]
     omega
   have gprod : ∏ x∈I,g x=1 := by
-    have H := prod_filter_mul_prod_filter_not I (fun x=>2*x≤m) g
+    have H := prod_filter_mul_prod_filter_not I (fun x=>2*x ≤ m) g
     change (∏ x∈J,g x)*(∏ x∈K,g x)=∏x∈I,g x at H
     rw [←H]
     have JA : ∏ x∈J,g x=1 := by
@@ -311,7 +311,7 @@ private theorem two_pow_half_eq_one {p : ℕ} (hp : p.Prime) (p8 : p%8=7) :
     intro x hx he
     have xd := (ZMod.natCast_eq_zero_iff _ _).mp he
     have J0 := (iffI x).mp hx
-    have le := Nat.le_of_dvd (by omega : 0<x) xd
+    have le := Nat.le_of_dvd (by omega : 0 < x) xd
     omega
   have size : I.card=m := by dsimp only [I]; rw [Nat.card_Icc]; omega
   have evprod : ∏ x∈I,(f x:ZMod p) = (2 : ZMod p)^m * ∏ x∈I,(x:ZMod p) := by
@@ -428,8 +428,8 @@ theorem fullOrder {r s o : ℕ} (rp : r.Prime) (sp : s.Prime)
     have cancel : s*r=s*(o*k) := by rw [mul_comm s r,eq,hk]; ring
     exact not_r ⟨k,Nat.eq_of_mul_eq_mul_left sp.pos cancel⟩
 
-theorem first_root {r : ℕ} (rp : r.Prime) (rl : 258≤r) (r3 : r%3=2) :
-    ∃ q, q.Prime ∧ q%3=2 ∧ 2*r+1≤q ∧ q∣2^r+1 := by
+theorem first_root {r : ℕ} (rp : r.Prime) (rl : 258 ≤ r) (r3 : r%3=2) :
+    ∃ q, q.Prime ∧ q%3=2 ∧ 2*r+1 ≤ q ∧ q∣2^r+1 := by
   have ro := rp.odd_of_ne_two (by omega)
   have rem : r%6=5 := by have := Nat.odd_iff.mp ro; omega
   have cyc : 2^r ≡ 2^(r%6) [MOD 9] := calc
@@ -467,11 +467,11 @@ theorem first_root {r : ℕ} (rp : r.Prime) (rl : 258≤r) (r3 : r%3=2) :
   have ev : 2∣q-1 := by have := Nat.odd_iff.mp (qp.odd_of_ne_two q2); omega
   have cop := (Nat.coprime_primes prime_two rp).mpr (by omega)
   have dv := cop.mul_dvd_of_dvd_of_dvd ev d
-  have lb := Nat.le_of_dvd (by have := qp.two_le; omega : 0<q-1) dv
+  have lb := Nat.le_of_dvd (by have := qp.two_le; omega : 0 < q-1) dv
   exact ⟨q,qp,q3,by have := qp.two_le; omega,div⟩
 
 theorem ternary_child {t : ℕ} (ht : t%3=1) (h8 : t%8=3) :
-    ∃ s, s.Prime ∧ 5≤s ∧ s%3=2 ∧ s∣t+1 := by
+    ∃ s, s.Prime ∧ 5 ≤ s ∧ s%3=2 ∧ s∣t+1 := by
   let M := (t+1)/4
   have f : t+1=4*M := by dsimp [M]; omega
   have m3 : M%3=2 := by omega
@@ -506,15 +506,15 @@ private theorem cubic_quot (x : ℕ) (x3 : x%3=2) (x4 : x%4=0) :
 theorem second_root_core
     (primeOrder : ∀ {p : ℕ}, p.Prime → p≠2 → orderOf (-(2:ZMod p))∣p-1)
     (residueLaw : ∀ {p : ℕ}, p.Prime → p≠2 → p%4=3 → IsSquare (-(2:ZMod p)) → p%8=3)
-    {r : ℕ} (rp : r.Prime) (rl : 258≤r) :
-    ∃ t, t.Prime ∧ t%3=1 ∧ t%8=3 ∧ 6*r+1≤t ∧ t∣2^(3*r)+1 := by
+    {r : ℕ} (rp : r.Prime) (rl : 258 ≤ r) :
+    ∃ t, t.Prime ∧ t%3=1 ∧ t%8=3 ∧ 6*r+1 ≤ t ∧ t∣2^(3*r)+1 := by
   have ro := rp.odd_of_ne_two (by omega)
   have oddTriple := (show Odd (3:ℕ) by decide).mul ro
   let x := 2^r
   have x3d : 3∣x+1 := by
     simpa only [one_pow] using ro.nat_add_dvd_pow_add_pow 2 1
   have x3 : x%3=2 := by omega
-  have x4 : x%4=0 := Nat.mod_eq_zero_of_dvd (pow_dvd_pow 2 (by omega : 2≤r))
+  have x4 : x%4=0 := Nat.mod_eq_zero_of_dvd (pow_dvd_pow 2 (by omega : 2 ≤ r))
   obtain ⟨M,M3,M4,gel,fx⟩ := cubic_quot x x3 x4
   obtain ⟨t,tp,tm,t4⟩ := factor_res4 M4
   have t2 : t≠2 := by omega
@@ -556,7 +556,7 @@ theorem second_root_core
     ((Nat.coprime_primes Nat.prime_two Nat.prime_three).mpr (by decide)).mul_right
       ((Nat.coprime_primes Nat.prime_two rp).mpr (by omega))
   have dvd := cop.mul_dvd_of_dvd_of_dvd ev d
-  have low := Nat.le_of_dvd (by have := tp.two_le; omega : 0<t-1) dvd
+  have low := Nat.le_of_dvd (by have := tp.two_le; omega : 0 < t-1) dvd
   have sq : IsSquare (-(2:ZMod t)) := by
     obtain ⟨b,hb⟩ := oddTriple
     refine ⟨(-(2:ZMod t))^(b+1),?_⟩
@@ -566,8 +566,8 @@ theorem second_root_core
   exact ⟨t,tp,by have := tp.two_le; omega,residue,by have := tp.two_le; omega,div⟩
 
 
-theorem second_root {r : ℕ} (rp : r.Prime) (rl : 258≤r) :
-    ∃ t, t.Prime ∧ t%3=1 ∧ t%8=3 ∧ 6*r+1≤t ∧ t∣2^(3*r)+1 :=
+theorem second_root {r : ℕ} (rp : r.Prime) (rl : 258 ≤ r) :
+    ∃ t, t.Prime ∧ t%3=1 ∧ t%8=3 ∧ 6*r+1 ≤ t ∧ t∣2^(3*r)+1 :=
   second_root_core OMA.Round19.Bridges.prime_order_dvd OMA.Round19.Bridges.sq_neg_two_residue rp rl
 
 end OMA.Round19
@@ -646,7 +646,7 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 open OMA.E1052H2.Erdos1052OddSeedObstructions (seed_lift six_threes_impossible)
 
 private theorem ternary_cap {a : ℕ} {P : Finset ℕ}
-    (hP : ∀ p∈P, p.Prime ∧ 5≤p)
+    (hP : ∀ p∈P, p.Prime ∧ 5 ≤ p)
     (bal : (2^a+1)*244*(∏p∈P,(p+1))=2^(a+1)*243*(∏p∈P,p))
     (odd : Odd a) (d3 : 3∣a) : (P.filter (fun q=>q%3=2)).card≤3 := by
   classical
@@ -665,17 +665,17 @@ private theorem ternary_cap {a : ℕ} {P : Finset ℕ}
   have both := Nat.mul_dvd_mul (dvd_mul_of_dvd_left d9 244) d4
   exact six_threes_impossible (a:=a) (P:=P) ⟨hP,bal⟩ (by simpa only [←pow_add] using both)
 
-variable (firstRoot : ∀ {r : ℕ}, r.Prime → 258≤r → r%3=2 →
-  ∃ q, q.Prime ∧ q%3=2 ∧ 2*r+1≤q ∧ q∣2^r+1)
-variable (secondRoot : ∀ {r : ℕ}, r.Prime → 258≤r →
-  ∃ t, t.Prime ∧ t%3=1 ∧ t%8=3 ∧ 6*r+1≤t ∧ t∣2^(3*r)+1)
+variable (firstRoot : ∀ {r : ℕ}, r.Prime → 258 ≤ r → r%3=2 →
+  ∃ q, q.Prime ∧ q%3=2 ∧ 2*r+1 ≤ q ∧ q∣2^r+1)
+variable (secondRoot : ∀ {r : ℕ}, r.Prime → 258 ≤ r →
+  ∃ t, t.Prime ∧ t%3=1 ∧ t%8=3 ∧ 6*r+1 ≤ t ∧ t∣2^(3*r)+1)
 variable (ternaryChild : ∀ {t : ℕ}, t%3=1 → t%8=3 →
-  ∃ s, s.Prime ∧ 5≤s ∧ s%3=2 ∧ s∣t+1)
+  ∃ s, s.Prime ∧ 5 ≤ s ∧ s%3=2 ∧ s∣t+1)
 include firstRoot secondRoot ternaryChild in
 private theorem contradiction_balance {a r e : ℕ} {P : Finset ℕ}
-    (hP : ∀p∈P,p.Prime ∧ 5≤p)
+    (hP : ∀p∈P,p.Prime ∧ 5 ≤ p)
     (bal : (2^a+1)*244*(∏p∈P,(p+1))=2^(a+1)*243*(∏p∈P,p))
-    (ha : 262≤a) (odd : Odd a) (rp : r.Prime) (rl : 258≤r) (ee : 0<e)
+    (ha : 262 ≤ a) (odd : Odd a) (rp : r.Prime) (rl : 258 ≤ r) (ee : 0 < e)
     (form : a=3*r^e) (r3 : r%3=2) : False := by
   classical
   have da : r∣a := form ▸ dvd_mul_of_dvd_right (dvd_pow_self r (by omega : e≠0)) 3
@@ -702,7 +702,7 @@ private theorem contradiction_balance {a r e : ℕ} {P : Finset ℕ}
   have spP := children s sp s2 sN t tpP sd
   have nqs : q≠s := fun h => (noseed q qp q2 qN qdA t tpP) (h.symm ▸ sd)
   have hst := two_mul_le sp s2 tp t2 sd
-  have ht : 2≤t := by omega
+  have ht : 2 ≤ t := by omega
   have p61 := core 61 (by decide) (by decide) (by decide) (by decide : (61:ℕ)∣244)
   have step {p c : ℕ} (hp : p∈P) (hc : c∈P) (dc : c∣p+1) :
       abund c * weight s t p ≤ weight s t c := by
@@ -731,7 +731,7 @@ private theorem contradiction_balance {a r e : ℕ} {P : Finset ℕ}
       exact (mem_filter.mp pm).2 (by omega))
     exact ⟨_,eq⟩
   have sparse := rare_product hP sub rl ql tl s3 q3 nqs qpP spP hst (ternary_cap hP bal odd d3)
-  have nonneg {p : ℕ} (hp : p∈P) : 0≤weight s t p :=
+  have nonneg {p : ℕ} (hp : p∈P) : 0 ≤ weight s t p :=
     zero_le_one.trans (weight_one (hp' p hp).1.two_le ht hst)
   have negM : 0≤∏ p∈M,weight s t p := prod_nonneg fun _ pm=>nonneg (share pm)
   have negU : 0≤∏ p∈U,weight s t p := prod_nonneg fun _ pu=>nonneg (sub (mem_filter.mp pu).1)
@@ -771,12 +771,12 @@ private theorem contradiction_balance {a r e : ℕ} {P : Finset ℕ}
 end OMA.Round19
 
 theorem OMA.Round19.mergedStatement_from_roots
-  (firstRoot : ∀ {r : ℕ}, r.Prime → 258≤r → r%3=2 →
-    ∃ q, q.Prime ∧ q%3=2 ∧ 2*r+1≤q ∧ q∣2^r+1)
-  (secondRoot : ∀ {r : ℕ}, r.Prime → 258≤r →
-    ∃ t, t.Prime ∧ t%3=1 ∧ t%8=3 ∧ 6*r+1≤t ∧ t∣2^(3*r)+1)
+  (firstRoot : ∀ {r : ℕ}, r.Prime → 258 ≤ r → r%3=2 →
+    ∃ q, q.Prime ∧ q%3=2 ∧ 2*r+1 ≤ q ∧ q∣2^r+1)
+  (secondRoot : ∀ {r : ℕ}, r.Prime → 258 ≤ r →
+    ∃ t, t.Prime ∧ t%3=1 ∧ t%8=3 ∧ 6*r+1 ≤ t ∧ t∣2^(3*r)+1)
   (ternaryChild : ∀ {t : ℕ}, t%3=1 → t%8=3 →
-    ∃ s, s.Prime ∧ 5≤s ∧ s%3=2 ∧ s∣t+1) : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R2_H1_R1_H1_R1_H2_R1.H2 := by
+    ∃ s, s.Prime ∧ 5 ≤ s ∧ s%3=2 ∧ s∣t+1) : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R2_H1_R1_H1_R1_H2_R1.H2 := by
   classical
   refine ⟨0, ?_⟩
   intro n r e hU hSingle h3 a ha _ _ odd _ rp rl ep form r3 _
@@ -792,7 +792,7 @@ theorem OMA.Round19.mergedStatement_from_roots
   have ok := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.kernel_balance_one hU h3n (by decide) single
   rw [h3,Nat.factorization_def n Nat.prime_two] at ok
   change (∀p∈P,p.Prime ∧ p≠2) ∧ (2^a+1)*244*(∏p∈P,(p+1))=2^(a+1)*243*(∏p∈P,p) at ok
-  have hP (p : ℕ) (pm : p∈P) : p.Prime ∧ 5≤p := by
+  have hP (p : ℕ) (pm : p∈P) : p.Prime ∧ 5 ≤ p := by
     obtain ⟨pp,p2⟩ := ok.1 p pm
     refine ⟨pp,?_⟩
     have p3 : p≠3 := fun h => (Finset.mem_filter.mp pm).2 (Finset.mem_singleton.mpr h)
