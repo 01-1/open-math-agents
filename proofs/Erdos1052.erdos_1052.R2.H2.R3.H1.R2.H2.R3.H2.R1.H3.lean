@@ -32,3 +32,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H2_R3_H2_R1.H3 
     Finset.sum_le_sum_of_subset (Finset.erase_subset _ _)
   rw [← key, hid, rhs] at sub
   omega
+
