@@ -283,7 +283,7 @@ theorem product_exp_coeff_congr (N n : ℕ) (hn : n ≤ N) (R H : PowerSeries �
     rw [coeff_mul]
     apply sum_multiple_hundred
     intro p hp
-    have hp' := Finset.mem_antidiagonal.mp hp
+    have hp' := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
     obtain ⟨z, hz⟩ := coeff_exp_scaled_sub_one N p.2 (by omega) H hH
     refine ⟨coeff p.1 R * z, ?_⟩
     rw [hz, coeff_map]
