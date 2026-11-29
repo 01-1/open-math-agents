@@ -123,3 +123,5 @@ end OMA.Timo1052R9
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R9_H2_R1.H1 :=
   OMA.Timo1052R9.main_lemma
+
+-- Re-run after the reduction merged upstream.
