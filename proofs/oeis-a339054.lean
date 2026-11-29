@@ -304,3 +304,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a339054.main := by
   intro K
   obtain ⟨n, -, hn1, hK⟩ := OMA.Aux_oeis_a339054.big K 0
   exact ⟨a n, ⟨n, Set.mem_Ici.mpr hn1, rfl⟩, hK⟩
+
+-- The statement statements/oeis-a339054.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
