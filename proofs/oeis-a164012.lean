@@ -12,38 +12,23 @@ open OMA.S_oeis_a164012
 lemma of_lowerDiv (j : ℕ) (hj : 0 < j) : lowerDiv j ∣ j ∧ lowerDiv j * lowerDiv j ≤ j := by
   obtain ⟨d, hd, h⟩ := Finset.exists_mem_eq_sup ((Nat.divisors j).filter fun d => d * d ≤ j)
     ⟨1, by simp; omega⟩ id
-  rw [lowerDiv, h]
-  simp at hd
-  exact ⟨hd.1.1, hd.2⟩
+  simp_all [lowerDiv]
 
 lemma lowerDiv_eq (k r : ℕ) (hk : 0 < k)
     (H : ∀ s, 1 ≤ s → 2 * k * s + s * s ≤ k * r → s * (r - s) < k + s) :
     lowerDiv (k * (k + r)) = k := by
   unfold lowerDiv
   apply le_antisymm
-  · apply Finset.sup_le
-    intro d hd
-    simp only [Finset.mem_filter, Nat.mem_divisors] at hd
-    obtain ⟨⟨hdvd, -⟩, hsq⟩ := hd
-    by_contra hlt
-    obtain ⟨s, rfl⟩ : ∃ s, d = k + s := ⟨d - k, by simp only [id] at hlt; omega⟩
-    have hs : 1 ≤ s := by simp only [id] at hlt; omega
-    have hineq : 2 * k * s + s * s ≤ k * r := by nlinarith
-    have hsr : 2 * s < r := by by_contra! hc; nlinarith [Nat.mul_le_mul_left k hc]
-    have key : (k + s) ∣ s * (r - s) := by
-      obtain ⟨t, rfl⟩ : ∃ t, r = s + t := ⟨r - s, by omega⟩
-      have e : (k + s) * (k + t) = k * (k + (s + t)) + s * t := by ring
-      have h1 : (k + s) ∣ k * (k + (s + t)) + s * t := e ▸ dvd_mul_right _ _
-      rw [show s + t - s = t by omega]
-      exact (Nat.dvd_add_right hdvd).mp h1
-    have := H s hs hineq
-    have := Nat.le_of_dvd (Nat.mul_pos (by omega) (by omega)) key
+  · refine Finset.sup_le fun d hd => ?_
+    simp at hd ⊢
+    by_contra! hlt
+    obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le hlt.le
+    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le (by nlinarith : s ≤ r)
+    have := H s (by omega) (by nlinarith)
+    have := Nat.le_of_dvd (Nat.mul_pos (by omega) (by nlinarith [hd.2])) ((Nat.dvd_add_right hd.1.1).1 (⟨k + t, by ring⟩ : k + s ∣ k * (k + (s + t)) + s * t))
+    simp at *
     omega
-  · apply Finset.le_sup (f := id)
-    simp only [Finset.mem_filter, Nat.mem_divisors]
-    refine ⟨⟨dvd_mul_right _ _, ?_⟩, ?_⟩
-    · positivity
-    · nlinarith
+  · exact Finset.le_sup (f := id) (by simp [hk.ne']; nlinarith)
 
 lemma count_eq (k R : ℕ) (hk : 0 < k)
     (H : ∀ r < R + 1, ∀ s, 1 ≤ s → 2 * k * s + s * s ≤ k * r → s * (r - s) < k + s) :
