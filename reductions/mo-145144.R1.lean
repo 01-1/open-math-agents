@@ -1,10 +1,12 @@
 import OMAStatements.S_mo_145144
 
 /-!
-# Prime-power cofactors and odd primitive pseudoperfect numbers
+# Prime-power cofactors and primitive pseudoperfect numbers with few prime factors
 
 A counterexample must fail the divisor-sum bound after removing any full prime power.
-The odd case needs at least four distinct primes: abundancy bounds force a three-prime
+Every counterexample needs at least four distinct primes. For the even three-prime case,
+abundancy bounds both odd primes when the smaller exceeds the dyadic threshold,
+and otherwise the cofactor bound settles the claim. The odd case also needs at least four distinct primes: abundancy bounds force a three-prime
 candidate to have smallest prime 3 with exponent at least 2 and largest prime at most 13.
 In that range its number of divisors grows fast enough to give the strict bound.
 
@@ -291,7 +293,7 @@ private theorem few_numeric {k : ℕ} (hk : k ≤ 3) (P e : Fin k → ℕ)
   interval_cases k
   · simp
   · have bad := ratio (P 0) (e 0) 3 (by decide) (h3 0)
-    simp [Fin.prod_univ_succ] at ab
+    simp at ab
     norm_num only at bad
     omega
   · have p01 := inc (show (0 : Fin 2) < 1 by decide)
@@ -316,7 +318,6 @@ theorem odd_few {n : ℕ} (hn : OMA.S_mo_145144.Pseudoperfect n) (ho : Odd n)
   let P := s.orderEmbOfFin (rfl : s.card=s.card)
   let e (i : Fin s.card) := n.factorization (P i)
   have prod (f : ℕ → ℕ) : (∏ p ∈ s, f p) = ∏ i : Fin s.card, f (P i) := by
-    change (∏ p ∈ s, f p) = _
     conv_lhs => rw [← s.map_orderEmbOfFin_univ (rfl : s.card=s.card)]
     simp only [Finset.prod_map]
     rfl
@@ -343,6 +344,244 @@ theorem odd_few {n : ℕ} (hn : OMA.S_mo_145144.Pseudoperfect n) (ho : Odd n)
     2*(∏ i, P i ^ e i) = 2*n := congrArg (2*·) nprod.symm
     _ ≤ _ := ab.trans_eq sig
 
+
+
+lemma dyadic_sum (a : ℕ) : (∑ j ∈ Finset.range (a+1), 2^j) + 1 = 2^(a+1) := by
+  induction a with
+  | zero => decide
+  | succ a ih => rw [g_step_mul,pow_succ 2 (a+1)]; omega
+
+private lemma ratio_obstruct {T U p q b c : ℕ} (pos : 0<U)
+    (ab : T*(p^b*q^c) ≤ U*((∑ j ∈ Finset.range (b+1), p^j)*(∑ j ∈ Finset.range (c+1), q^j))) {x y : ℕ}
+    (hx : 1 ≤ x) (hy : 1 ≤ y) (xp : x ≤ p) (yq : y ≤ q)
+    (impossible : U*(x*y) ≤ T*((x-1)*(y-1))) : False := by
+  have g := ratio_pair (a:=b) (b:=c) hx hy xp yq
+  have bad : T*((x-1)*(y-1))*(p^b*q^c) < U*(x*y)*(p^b*q^c) := calc
+    _ = ((x-1)*(y-1))*(T*(p^b*q^c)) := by ring
+    _ ≤ ((x-1)*(y-1))*(U*((∑ j ∈ Finset.range (b+1), p^j)*(∑ j ∈ Finset.range (c+1), q^j))) := Nat.mul_le_mul_left _ ab
+    _ = U*(((x-1)*(y-1))*((∑ j ∈ Finset.range (b+1), p^j)*(∑ j ∈ Finset.range (c+1), q^j))) := by ring
+    _ < U*((x*y)*(p^b*q^c)) := Nat.mul_lt_mul_of_pos_left g pos
+    _ = _ := by ring
+  exact bad.not_ge (Nat.mul_le_mul_right _ impossible)
+
+private lemma single_pair {T U p q : ℕ} (hT : U+1=T) (h4 : 4≤T)
+    (lp : T<p) (ub : p+1≤2*T) (qpos : 0<q) (ineq : T*p*(q-1) < U*(p+1)*q) :
+    (p+1)*(q+1) ≤ T^3 := by
+  have qsucc : q-1+1=q := by omega
+  have clean : (p+1)*q < T*q+T*p := by
+    nlinarith [congrArg (fun v : ℕ => T*p*v) qsucc,congrArg (fun v : ℕ => v*((p+1)*q)) hT]
+  by_cases small : T≤5
+  · have pbound : p ≤ 9 := by omega
+    interval_cases T <;> interval_cases p <;> simp_all <;> omega
+  by_cases near : p=T+1
+  · subst p
+    have twice : 2*(q+1) ≤ T^2+T+2 := by nlinarith
+    obtain ⟨x,hx⟩ : ∃ x,T=6+x := ⟨T-6,by omega⟩
+    have poly : (T+2)*(T^2+T+2) ≤ 2*T^3 := by rw [hx]; ring_nf; omega
+    nlinarith [Nat.mul_le_mul_left (T+2) twice]
+  · have extra : T+2≤p := by omega
+    have strong : 3*q < T*(T+2) := by
+      by_cases hq : q≤T
+      · nlinarith
+      · obtain ⟨x,hx⟩ : ∃ x,p=T+2+x := ⟨p-(T+2),by omega⟩
+        rw [hx] at clean
+        nlinarith [Nat.mul_le_mul_right x (show T≤q by omega)]
+    have smallq : 2*(q+1) ≤ T^2 := by
+      obtain ⟨x,hx⟩ : ∃ x,T=6+x := ⟨T-6,by omega⟩
+      rw [hx] at strong ⊢
+      nlinarith [Nat.zero_le (x^2)]
+    nlinarith [Nat.mul_le_mul_right (q+1) ub,Nat.mul_le_mul_left T smallq]
+
+/-- When the first odd prime exceeds the power-of-two threshold, abundancy alone
+bounds both odd primes, even when their exponents are large. -/
+lemma even_triple_large {a b c p q : ℕ} (ha : 0<a) (hb : 0<b) (hc : 0<c)
+    (lp : 2^(a+1)<p) (pq : p<q)
+    (ab : 2*(2^a*p^b*q^c) ≤ (∑ j ∈ Finset.range (a+1), 2^j)*(∑ j ∈ Finset.range (b+1), p^j)*(∑ j ∈ Finset.range (c+1), q^j)) :
+    (∑ j ∈ Finset.range (a+1), 2^j)*(∑ j ∈ Finset.range (b+1), p^j)*(∑ j ∈ Finset.range (c+1), q^j) < 2^((a+1)*(b+1)*(c+1)) := by
+  let T := 2^(a+1)
+  let U := (∑ j ∈ Finset.range (a+1), 2^j)
+  have hT : U+1=T := dyadic_sum a
+  have h4 : 4≤T := Nat.pow_le_pow_right (by decide : 1≤2) (by omega : 2≤a+1)
+  have pos : 0<U := by omega
+  change T<p at lp
+  have abund : T*(p^b*q^c) ≤ U*((∑ j ∈ Finset.range (b+1), p^j)*(∑ j ∈ Finset.range (c+1), q^j)) := by
+    dsimp [T,U]; rw [pow_succ']; simpa only [Nat.mul_assoc] using ab
+  have pub : p+1≤2*T := by
+    by_contra! h
+    have hsub : 2*T-1+1=2*T := by omega
+    apply ratio_obstruct pos abund (x:=2*T) (y:=2*T) (by omega) (by omega) (by omega) (by omega)
+    obtain ⟨t,ht⟩ : ∃ t,T=t+1 := ⟨T-1,by omega⟩
+    have hu : U=t := by omega
+    rw [hu,ht]
+    rw [show 2*(t+1)-1=2*t+1 by omega]
+    ring_nf; omega
+  have qub : q+1≤T^2 := by
+    by_contra! h
+    have tpos : 0<T := by omega
+    have squarepos : 0<T^2 := pow_pos tpos _
+    have hsub : T^2-1+1=T^2 := by omega
+    apply ratio_obstruct pos abund (x:=T+1) (y:=T^2) (by omega) (by omega) (by omega) (by omega)
+    simp only [Nat.add_sub_cancel]
+    nlinarith [congrArg (fun v : ℕ => v*T^2) hsub,congrArg (fun v : ℕ => v*((T+1)*T^2)) hT]
+  have base (x : ℕ) : (∑ j ∈ Finset.range (1+1), x^j) = x+1 := by simp [Finset.sum_range_succ,Nat.add_comm]
+  have pbound : (∑ j ∈ Finset.range (b+1), p^j) ≤ (2*T)^b := by simpa using g_steps p 0 b (2*T) pub
+  have qbound : (∑ j ∈ Finset.range (c+1), q^j) ≤ (T^2)^c := by simpa using g_steps q 0 c (T^2) qub
+  have target : 2^((a+1)*(b+1)*(c+1))=T^((b+1)*(c+1)) := by rw [Nat.mul_assoc,pow_mul]
+  rw [target]
+  change U * _ * _ < _
+  by_cases one : b=1
+  · subst b
+    have poly : T*p*(q-1) < U*(p+1)*q := by
+      have ab1 := abund
+      rw [pow_one,base] at ab1
+      have rat := ratio q c q (by omega) le_rfl
+      apply Nat.lt_of_mul_lt_mul_right (a:=q^c)
+      calc
+        _ = (q-1)*(T*(p*q^c)) := by ring
+        _ ≤ (q-1)*(U*((p+1)*(∑ j ∈ Finset.range (c+1), q^j))) := Nat.mul_le_mul_left _ ab1
+        _ = (U*(p+1))*((q-1)*(∑ j ∈ Finset.range (c+1), q^j)) := by ring
+        _ < (U*(p+1))*(q*q^c) := Nat.mul_lt_mul_of_pos_left rat (by positivity)
+        _ = _ := by ring
+    have pair := single_pair hT h4 lp pub (by omega : 0<q) poly
+    obtain ⟨k,rfl⟩ : ∃ k,c=1+k := ⟨c-1,by omega⟩
+    have grow := g_steps q 1 k (T^2) qub
+    rw [base] at grow ⊢
+    calc
+      _ ≤ U*(p+1)*((q+1)*(T^2)^k) := Nat.mul_le_mul_left _ grow
+      _ = U*((p+1)*(q+1))*(T^2)^k := by ring
+      _ ≤ U*T^3*(T^2)^k := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ pair)
+      _ < T*T^3*(T^2)^k := Nat.mul_lt_mul_of_pos_right (Nat.mul_lt_mul_of_pos_right (by omega) (by positivity)) (by positivity)
+      _ = T^(4+2*k) := by rw [pow_add,pow_mul]; ring
+      _ = _ := by congr 1; ring
+  · obtain ⟨j,rfl⟩ : ∃ j,b=2+j := ⟨b-2,by omega⟩
+    have two : 2^(2+j) ≤ T^(1+j) := by
+      calc
+        _ = 4 * 2^j := by rw [pow_add]; ring
+        _ ≤ T*T^j := Nat.mul_le_mul h4 (Nat.pow_le_pow_left (by omega) _)
+        _ = _ := by rw [pow_add]; simp
+    calc
+      _ ≤ U*(2*T)^(2+j)*(T^2)^c := Nat.mul_le_mul (Nat.mul_le_mul_left _ pbound) qbound
+      _ < T*(2*T)^(2+j)*(T^2)^c := Nat.mul_lt_mul_of_pos_right (Nat.mul_lt_mul_of_pos_right (by omega) (by positivity)) (by positivity)
+      _ = 2^(2+j)*T^(1+(2+j)+2*c) := by rw [mul_pow, pow_add T (1+(2+j)) (2*c), pow_mul T 2 c, pow_add T 1 (2+j)]; ring
+      _ ≤ T^(1+j)*T^(1+(2+j)+2*c) := Nat.mul_le_mul_right _ two
+      _ = T^((1+j)+(1+(2+j)+2*c)) := (pow_add _ _ _).symm
+      _ ≤ _ := by
+        apply Nat.pow_le_pow_right (by omega)
+        obtain ⟨k,rfl⟩ : ∃ k,c=1+k := ⟨c-1,by omega⟩
+        ring_nf; omega
+
+
+private lemma dyadic_pair {a b p : ℕ} (hp : p.Prime)
+    (he : 0<b) (hn : PrimitivePseudoperfect (2^a*p^b)) :
+    (∑ j ∈ Finset.range (a+1), 2^j)*(∑ j ∈ Finset.range (b+1), p^j) < 2^((a+1)*(b+1)) := by
+  have le := OMA.Semiperfect.prime_le_sigma_of_primitive (by positivity : 0<2^a) hp he hn
+  rw [sigma_one_apply_prime_pow Nat.prime_two] at le
+  change p ≤ (∑ j ∈ Finset.range (a+1), 2^j) at le
+  have d := dyadic_sum a
+  have upper := g_steps p 0 b (2^(a+1)) (by omega)
+  simp at upper
+  rw [pow_mul]
+  calc
+    _ ≤ (∑ j ∈ Finset.range (a+1), 2^j)*(2^(a+1))^b := Nat.mul_le_mul_left _ upper
+    _ < 2^(a+1)*(2^(a+1))^b := Nat.mul_lt_mul_of_pos_right (by omega) (by positivity)
+    _ = _ := (pow_succ' _ _).symm
+
+private lemma dyadic_triple {a b c p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (tp : 2<p) (pq : p<q) (ha : 0<a) (hb : 0<b) (hc : 0<c)
+    (hn : PrimitivePseudoperfect (2^a*p^b*q^c))
+    (ab : 2*(2^a*p^b*q^c) ≤ (∑ j ∈ Finset.range (a+1), 2^j)*(∑ j ∈ Finset.range (b+1), p^j)*(∑ j ∈ Finset.range (c+1), q^j)) :
+    (∑ j ∈ Finset.range (a+1), 2^j)*(∑ j ∈ Finset.range (b+1), p^j)*(∑ j ∈ Finset.range (c+1), q^j) < 2^((a+1)*(b+1)*(c+1)) := by
+  by_cases large : 2^(a+1)<p
+  · exact even_triple_large ha hb hc large pq ab
+  have ne : p ≠ 2^(a+1) := by
+    intro h
+    have dv : 2 ∣ p := h ▸ dvd_pow_self _ (by omega)
+    exact (by omega : p≠2) ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp dv).symm
+  have d := dyadic_sum a
+  have up := g_steps p 0 b (2^(a+1)) (by omega)
+  simp at up
+  have small : (∑ j ∈ Finset.range (a+1), 2^j)*(∑ j ∈ Finset.range (b+1), p^j) < 2^((a+1)*(b+1)) := by
+    rw [pow_mul]
+    calc
+      _ ≤ (∑ j ∈ Finset.range (a+1), 2^j)*(2^(a+1))^b := Nat.mul_le_mul_left _ up
+      _ < 2^(a+1)*(2^(a+1))^b := Nat.mul_lt_mul_of_pos_right (by omega) (by positivity)
+      _ = _ := (pow_succ' _ _).symm
+  have cop := ((Nat.coprime_primes Nat.prime_two hp).mpr (by omega)).pow a b
+  have hsig : sigma 1 (2^a*p^b) = (∑ j ∈ Finset.range (a+1), 2^j)*(∑ j ∈ Finset.range (b+1), p^j) := by
+    rw [isMultiplicative_sigma.map_mul_of_coprime cop,sigma_one_apply_prime_pow Nat.prime_two,sigma_one_apply_prime_pow hp]
+  have pp := hp.pos
+  have B := OMA.Semiperfect.prime_le_sigma_of_primitive (by positivity : 0<2^a*p^b) hq hc hn
+  rw [hsig] at B
+  have last := g_steps q 0 c (2^((a+1)*(b+1))) (by omega)
+  simp at last
+  rw [pow_mul 2 ((a+1)*(b+1))]
+  calc
+    _ ≤ ((∑ j ∈ Finset.range (a+1), 2^j)*(∑ j ∈ Finset.range (b+1), p^j))*(2^((a+1)*(b+1)))^c := Nat.mul_le_mul_left _ last
+    _ < (2^((a+1)*(b+1)))*(2^((a+1)*(b+1)))^c := Nat.mul_lt_mul_of_pos_right small (by positivity)
+    _ = _ := (pow_succ' _ _).symm
+
+private lemma few_even_numeric {k : ℕ} (hk : k≤3) (P e : Fin k → ℕ)
+    (first : ∀ hi:0<k, P ⟨0,hi⟩=2)
+    (inc : StrictMono P) (hp : ∀ i, (P i).Prime) (he : ∀ i, 0<e i)
+    (prim : PrimitivePseudoperfect (∏ i,P i^e i))
+    (ab : 2*(∏ i,P i^e i) ≤ ∏ i,(∑ j ∈ Finset.range ((e i)+1), (P i)^j)) :
+    (∏ i,(∑ j ∈ Finset.range ((e i)+1), (P i)^j)) < 2^(∏ i,(e i+1)) := by
+  interval_cases k
+  · simp
+  · have h : P 0=2 := first (by decide)
+    simpa [Fin.prod_univ_succ,h] using (show (∑ j ∈ Finset.range ((e 0)+1), 2^j)<2^(e 0+1) by have := dyadic_sum (e 0); omega)
+  · have h : P 0=2 := first (by decide)
+    have h01 := inc (show (0:Fin 2)<1 by decide)
+    rw [h] at h01
+    have pr : PrimitivePseudoperfect (2^e 0 * P 1 ^e 1) := by simpa [Fin.prod_univ_succ,h] using prim
+    have res := dyadic_pair (hp 1) (he 1) pr
+    simpa [Fin.prod_univ_succ,h] using res
+  · have h : P 0=2 := first (by decide)
+    have h01 := inc (show (0:Fin 3)<1 by decide)
+    rw [h] at h01
+    have pr : PrimitivePseudoperfect (2^e 0*P 1^e 1*P 2^e 2) := by simpa [Fin.prod_univ_succ,h,Nat.mul_assoc] using prim
+    have hab : 2*(2^e 0*P 1^e 1*P 2^e 2) ≤ (∑ j ∈ Finset.range ((e 0)+1), 2^j)*(∑ j ∈ Finset.range ((e 1)+1), (P 1)^j)*(∑ j ∈ Finset.range ((e 2)+1), (P 2)^j) := by simpa [Fin.prod_univ_succ,h,Nat.mul_assoc] using ab
+    have res := dyadic_triple (hp 1) (hp 2) h01 (inc (show (1:Fin 3)<2 by decide)) (he 0) (he 1) (he 2) pr hab
+    simpa [Fin.prod_univ_succ,h,Nat.mul_assoc] using res
+
+/-- The strict divisor sum bound holds for every primitive pseudoperfect number
+having at most three distinct prime factors, regardless of parity. -/
+theorem three_prime_factors {n : ℕ} (hn : PrimitivePseudoperfect n) (hf : n.primeFactors.card ≤ 3) :
+    sigma 1 n < 2^n.divisors.card := by
+  classical
+  rcases Nat.even_or_odd n with even | odd
+  · let s := n.primeFactors
+    let P := s.orderEmbOfFin (rfl : s.card=s.card)
+    let e (i : Fin s.card) := n.factorization (P i)
+    have prod (f : ℕ → ℕ) : (∏ p ∈ s, f p) = ∏ i : Fin s.card, f (P i) := by
+      conv_lhs => rw [← s.map_orderEmbOfFin_univ (rfl : s.card=s.card)]
+      simp only [Finset.prod_map]
+      rfl
+    have pmem (i : Fin s.card) : P i ∈ n.primeFactors := s.orderEmbOfFin_mem rfl i
+    have hp i := Nat.prime_of_mem_primeFactors (pmem i)
+    have first (h : 0<s.card) : P ⟨0,h⟩ = 2 := by
+      have mem : 2 ∈ s := Nat.mem_primeFactors.mpr ⟨Nat.prime_two, even.two_dvd,hn.1.1.ne'⟩
+      rw [← s.map_orderEmbOfFin_univ (rfl : s.card=s.card)] at mem
+      obtain ⟨i,_,hi⟩ := Finset.mem_map.mp mem
+      have le := P.monotone (show (⟨0,h⟩:Fin s.card) ≤ i from Nat.zero_le _)
+      change P i = 2 at hi
+      have lb := (hp ⟨0,h⟩).two_le
+      omega
+    have nprod := (Nat.prod_primeFactors_pow_factorization hn.1.1.ne').trans (prod (fun p => p^n.factorization p))
+    have sig : sigma 1 n = ∏ i, (∑ j ∈ Finset.range ((e i)+1), (P i)^j) := by
+      rw [sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul hn.1.1.ne']
+      simpa [e] using (prod (fun p => ∑ j ∈ Finset.range (n.factorization p+1), p^j))
+    have card := (Nat.card_divisors hn.1.1.ne').trans (prod (fun p => n.factorization p+1))
+    have he i : 0 < e i := (hp i).factorization_pos_of_dvd hn.1.1.ne' (Nat.dvd_of_mem_primeFactors (pmem i))
+    rw [sig,card]
+    apply few_even_numeric hf P e first P.strictMono hp he
+    · exact nprod ▸ hn
+    · calc
+        2*(∏ i, P i^e i) = 2*n := congrArg (2*·) nprod.symm
+        _ ≤ _ := (abundant hn.1).trans_eq sig
+  · exact odd_few hn.1 odd hf
+
+
 end OMA.PrimitiveCofactor
 namespace OMA.R_mo_145144_R1
 
@@ -350,7 +589,7 @@ open OMA.S_mo_145144 ArithmeticFunction
 
 
 /-- Even residual cases must miss a divisor-subset sum and have no good cofactor. -/
-def H1 : Prop := ∀ n : ℕ, PrimitivePseudoperfect n → Even n → (∀ m p e : ℕ, n = m*p^e → p.Prime → 0 < e → m.Coprime p → 2^m.divisors.card ≤ sigma 1 m) →
+def H1 : Prop := ∀ n : ℕ, PrimitivePseudoperfect n → Even n → 4 ≤ n.primeFactors.card → (∀ m p e : ℕ, n = m*p^e → p.Prime → 0 < e → m.Coprime p → 2^m.divisors.card ≤ sigma 1 m) →
   (∃ k ≤ n, ∀ U ⊆ n.divisors, U.sum id ≠ k) → sigma 1 n < 2^n.divisors.card
 
 /-- Odd residual cases have at least four distinct prime factors and no good cofactor. -/
@@ -372,16 +611,16 @@ theorem main : H1 → H2 → type_of% @OMA.S_mo_145144.main := by
     have bounded := OMA.PrimitiveCofactor.good_cofactor hm hp he hc (eq ▸ hn) good
     rw [← eq] at bounded
     omega
+  have four : 4 ≤ n.primeFactors.card := by
+    by_contra! low
+    have b := OMA.PrimitiveCofactor.three_prime_factors hn (by omega)
+    omega
   rcases Nat.even_or_odd n with h | h
   · have gap : ∃ k ≤ n, ∀ U ⊆ n.divisors, U.sum id ≠ k := by
       by_contra! complete
       have b := OMA.Semiperfect.sigma_lt_pow_of_practical complete
       omega
-    exact (evenCase n hn h resistant gap).not_ge bad
-  · have four : 4 ≤ n.primeFactors.card := by
-      by_contra! low
-      have b := OMA.PrimitiveCofactor.odd_few hn.1 h (by omega)
-      omega
-    exact (oddCase n hn h four resistant).not_ge bad
+    exact (evenCase n hn h four resistant gap).not_ge bad
+  · exact (oddCase n hn h four resistant).not_ge bad
 
 end OMA.R_mo_145144_R1
