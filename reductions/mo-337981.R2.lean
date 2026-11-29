@@ -120,8 +120,10 @@ theorem variance_growth {a b : ℕ} (ha : 0 < a) (hb : 1 < b) :
     intro d hd
     obtain ⟨i,hi,rfl⟩ := Finset.mem_map.mp hd
     apply Nat.mem_divisors.mpr
-    exact ⟨by simpa [embed, Nat.mul_comm] using Nat.mul_dvd_mul_left b (Nat.mem_divisors.mp hi).1,
-      by omega⟩
+    refine ⟨?_,by omega⟩
+    change b*i ∣ a*b
+    rw [Nat.mul_comm a b]
+    exact Nat.mul_dvd_mul_left b (Nat.mem_divisors.mp hi).1
   have missing : 1 ∉ scaled := by
     intro h
     obtain ⟨d,_,eq⟩ := Finset.mem_map.mp h
@@ -155,9 +157,9 @@ theorem variance_growth {a b : ℕ} (ha : 0 < a) (hb : 1 < b) :
     apply mul_le_mul_of_nonneg_left _ (sq_nonneg (b : ℚ))
     have haSum : (A.card : ℚ)*divisorVariance a =
         ∑ d ∈ A, ((d : ℚ)-(∑ i ∈ A, (i : ℚ))/(A.card : ℚ))^2 := by
-      unfold divisorVariance
-      change (A.card : ℚ)*(_/(A.card : ℚ)) = _
-      field_simp [hAc.ne']
+      let S := ∑ d ∈ A, ((d : ℚ)-(∑ i ∈ A, (i : ℚ))/(A.card : ℚ))^2
+      change (A.card : ℚ)*(S/(A.card : ℚ)) = S
+      rw [mul_comm,div_mul_cancel₀ _ hAc.ne']
     rw [haSum]
     exact hmin
   have output : D.sum f = (D.card : ℚ)*divisorVariance (a*b) := by
@@ -171,8 +173,8 @@ theorem variance_growth {a b : ℕ} (ha : 0 < a) (hb : 1 < b) :
       _ ≤ a.divisors.card*b := Nat.mul_le_mul_left _ (Nat.card_divisors_le_self b)
       _ = _ := Nat.mul_comm _ _
   have Cbound : (D.card : ℚ) ≤ (b : ℚ)*A.card := by exact_mod_cast cardBound
-  apply (mul_lt_mul_left hDc).mp
-  calc
+  have scaled_lt : (D.card : ℚ)*((b : ℚ)*divisorVariance a) <
+      (D.card : ℚ)*divisorVariance (a*b) := calc
     (D.card : ℚ)*((b : ℚ)*divisorVariance a)
         ≤ ((b : ℚ)*A.card)*((b : ℚ)*divisorVariance a) :=
           mul_le_mul_of_nonneg_right Cbound (mul_nonneg (by positivity) (variance_nonneg a))
@@ -180,6 +182,8 @@ theorem variance_growth {a b : ℕ} (ha : 0 < a) (hb : 1 < b) :
     _ ≤ scaled.sum f := scaledBound
     _ < D.sum f := strict
     _ = _ := output
+  by_contra! opposite
+  exact (not_lt_of_ge (mul_le_mul_of_nonneg_left opposite hDc.le)) scaled_lt
 
 theorem multiple_ratios_ne {a b : ℕ} (ha : 1 < a) (hb : 1 < b) :
     (a : ℚ)/divisorVariance a ≠ ((a*b : ℕ) : ℚ)/divisorVariance (a*b) := by
