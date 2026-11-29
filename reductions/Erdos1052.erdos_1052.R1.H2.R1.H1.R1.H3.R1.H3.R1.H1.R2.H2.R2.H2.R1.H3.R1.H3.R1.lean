@@ -9,6 +9,9 @@ and cannot occur in any other unitary Euler factor. The full component is square
 Every divisor d>1 of a/4 has a primitive witness p in C with 24d dividing p-1.
 The arithmetic obstruction table rules out 59 further prime divisors of a/4.
 In the endpoint branch an abundancy obstruction eliminates z=5 and forces q=5 and 7∣n.
+One of 13, 19 and 31 is an ordinary component. The exponent of 41761 is divisible by 512;
+its squarefree Euler component supplies isolated primitive primes for every odd-part divisor.
+One such ordinary prime exceeds 100,000,000.
 It remains to bound a top-order witness for the middle second cores and for the 41761 survivor.
 
 The general squarefree binomial and cyclotomic arguments follow the OddFiveSeeds development
@@ -43,20 +46,31 @@ def H2 : Prop :=
     let u:=a/4
     let C:=(2^a+1)/17
     let P:=(((n.primeFactors.erase 2).erase 17).erase 41761)
+    let v:=n.factorization
     Erdos1052.IsUnitaryPerfect n →
     (∀p,p∈({17,41761}:Finset ℕ) ↔ p.Prime ∧ p≠2 ∧ p^2∣n) →
-    n.factorization 3=1 → a%8=4 → n.primeFactors.card%2=1 →
-    5∈n.primeFactors → n.factorization 5=1 →
-    (∀p∈n.primeFactors,p%3=2 → n.factorization p%2=1 → p=5) →
-    padicValNat 2 (n.factorization 17)=2 → 3≤padicValNat 2 (n.factorization 41761) →
+    v 3=1 → a%8=4 → n.primeFactors.card%2=1 →
+    5∈n.primeFactors → v 5=1 →
+    (∀p∈n.primeFactors,p%3=2 → v p%2=1 → p=5) →
+    padicValNat 2 (v 17)=2 → 3≤padicValNat 2 (v 41761) →
     (∀d∈([3,5,7,9,11,13,15,17,19,21,23,25,29,31,35,41,49,59,61,67,71,79,83,97,103,109,111,113,129,139,151,157,159,163,179,181,197,215,219,223,227,233,259,265,271,277,293,313,331,367,401,409,421,439,449,467,547,607,643,653,659,673,691,727,733,757,769,773,797,811,823,839,853,857,877,907,911,967,1033,1087,1093,1103,1231,1249,1259,1279,1297,1303,1319,1327,1361,1423,1429,1433,1453,1459,1499,1531,1567,1721,1783,1831,1867,1889,1987]:List ℕ),¬d∣u) → Squarefree (2^a+1) → a.Coprime (2^a+1) →
-    (∀p∈C.primeFactors,p≠5 ∧ p≠41761 ∧ p%24=1 ∧ n.factorization p=1 ∧
-      ∀r∈n.primeFactors,r≠2 → ¬p∣r^(n.factorization r)+1) →
+    (∀p∈C.primeFactors,p≠5 ∧ p≠41761 ∧ p%24=1 ∧ v p=1 ∧
+      ∀r∈n.primeFactors,r≠2 → ¬p∣r^(v r)+1) →
     (∀d,d∣u → 1<d → ∃p∈C.primeFactors,orderOf (2:ZMod p)=8*d ∧ 24*d∣p-1) →
-    (7∈P ∧
+    (7∈P ∧ (13∈P ∨ 19∈P ∨ 31∈P) ∧ (
+      let f := v 41761
+      let t := padicValNat 2 f
+      let u := f/2^t
+      512∣f ∧ t∉([2, 3, 4, 5, 6, 7, 8, 10, 11, 13, 14, 15, 17, 19, 22, 25, 28] : List ℕ) ∧
+      Squarefree (41761^f+1) ∧ u.Coprime (41761^f+1) ∧
+      (∀d, d∣u → ∃p∈P, p%3=1 ∧ orderOf (41761:ZMod p)=2^(t+1)*d ∧
+        Nat.lcm 3 (2^(t+1)*d)∣p-1 ∧ p∣41761^f+1 ∧
+        ∀r∈n.primeFactors,r≠41761 → ¬p∣r^(v r)+1) ∧
+      (∃p∈P, 100000000<p ∧ p%3=1 ∧ orderOf (41761:ZMod p)=2^(t+1) ∧
+        p∣41761^(2^t)+1 ∧ ∀r∈n.primeFactors,r≠41761 → ¬p∣r^(v r)+1)) ∧
     (∀c∈P,c%8≠1 → ∃r∈P,c∣r+1 ∧ 2*c≤r+1 ∧ (5≤c → r%6=1) ∧ ∀v∈P,c∣v+1 → v=r) ∧
     (∀c∈P,∃w∈P,w%24=1 ∧ (∀v∈P,¬w∣v+1) ∧
-      (w∣2^a+1 ∨ w∣17^(n.factorization 17)+1 ∨ w∣41761^(n.factorization 41761)+1) ∧
+      (w∣2^a+1 ∨ w∣17^(v 17)+1 ∨ w∣41761^(v 41761)+1) ∧
       Relation.ReflTransGen (fun i j:ℕ => j∈P ∧ i<j ∧ i∣j+1) c w)) → 1<u →
     ∃p∈C.primeFactors,orderOf (2:ZMod p)=8*u ∧ 6*a<p ∧ p≤B
 
@@ -71,7 +85,17 @@ def H3 : Prop :=
     padicValNat 2 (n.factorization 17)=2 → (z=5 ∨ z=41761) →
     (z=5 → 4≤padicValNat 2 (n.factorization z)) →
     (z=41761 → 4∣n.factorization z) →
-    z=41761 ∧ q=5 ∧ (7∈P ∧
+    z=41761 ∧ q=5 ∧ (7∈P ∧ (13∈P ∨ 19∈P ∨ 31∈P) ∧ (
+      let f := n.factorization 41761
+      let t := padicValNat 2 f
+      let u := f/2^t
+      512∣f ∧ t∉([2, 3, 4, 5, 6, 7, 8, 10, 11, 13, 14, 15, 17, 19, 22, 25, 28] : List ℕ) ∧
+      Squarefree (41761^f+1) ∧ u.Coprime (41761^f+1) ∧
+      (∀d, d∣u → ∃p∈P, p%3=1 ∧ orderOf (41761:ZMod p)=2^(t+1)*d ∧
+        Nat.lcm 3 (2^(t+1)*d)∣p-1 ∧ p∣41761^f+1 ∧
+        ∀r∈n.primeFactors,r≠41761 → ¬p∣r^(n.factorization r)+1) ∧
+      (∃p∈P, 100000000<p ∧ p%3=1 ∧ orderOf (41761:ZMod p)=2^(t+1) ∧
+        p∣41761^(2^t)+1 ∧ ∀r∈n.primeFactors,r≠41761 → ¬p∣r^(n.factorization r)+1)) ∧
     (∀c∈P,c%8≠1 → ∃r∈P,c∣r+1 ∧ 2*c≤r+1 ∧ (5≤c → r%6=1) ∧ ∀v∈P,c∣v+1 → v=r) ∧
     (∀c∈P,∃w∈P,w%24=1 ∧ (∀v∈P,¬w∣v+1) ∧
       (w∣2^a+1 ∨ w∣17^(n.factorization 17)+1 ∨ w∣41761^(n.factorization 41761)+1) ∧
