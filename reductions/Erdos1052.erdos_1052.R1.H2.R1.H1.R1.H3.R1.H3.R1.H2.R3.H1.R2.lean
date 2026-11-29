@@ -408,13 +408,13 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3
     have hnot : n.factorization r % 2 ≠ 1 := fun h => hrne (hu r hrpf hm h)
     omega
   have hc' : ∃ c, c.Prime ∧ c % 3 = 2 ∧ c ∣ 2 ^ padicValNat 2 n + 1 ∧ c ∈ S := by
-    obtain ⟨c, hcp, hc3, hcd, rfl | hcm⟩ := hc
-    · exact ⟨q, hcp, hc3, hcd, hqS⟩
+    obtain ⟨c, hcp, hc3, hcd, hcq | hcm⟩ := hc
+    · exact ⟨c, hcp, hc3, hcd, hcq.symm ▸ hqS⟩
     · exact ⟨c, hcp, hc3, hcd, hcm⟩
   have hf' (c : ℕ) (hcp : c.Prime) (hc3 : c % 3 = 2)
       (hcd : c ∣ 2 ^ padicValNat 2 n + 1) : c ∈ S := by
-    rcases hf c hcp hc3 hcd with rfl | hcm
-    · exact hqS
+    rcases hf c hcp hc3 hcd with hcq | hcm
+    · exact hcq.symm ▸ hqS
     · exact hcm
   have hmin := OMA.TwoRepeatWeights.nonadmissible_two_prime_cutoffs hpair hqp hrp hrne.symm hbad
   have hsmall : q ≤ 5237 ∨ r ≤ 5237 := by
