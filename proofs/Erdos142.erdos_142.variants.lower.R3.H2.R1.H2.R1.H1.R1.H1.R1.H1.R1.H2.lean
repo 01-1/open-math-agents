@@ -1,7 +1,7 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1
 import Mathlib
 
-/- Published progression mathematics by OpenAI. Registry port and source extraction
+/-! Published progression mathematics by OpenAI. Registry port and source extraction
 by Thomas Fredrickson with Codex. Registry reduction R3 by @mucoucah. -/
 
 section
@@ -292,26 +292,6 @@ section
 
 namespace Erdos3
 
-theorem cyclic_representative_add {N : ℕ} [NeZero N] (h x : ZMod N) :
-    ((h + x).val : ℤ) = (x.val : ℤ) + h.val -
-      if N - h.val ≤ x.val then (N : ℤ) else 0 := by
-  have hh := h.val_lt
-  by_cases hw : N - h.val ≤ x.val
-  · have he := ZMod.val_add_val_of_le (a := h) (b := x) (by omega)
-    rw [if_pos hw]
-    omega
-  · have he := ZMod.val_add_of_lt (a := h) (b := x) (by omega)
-    rw [if_neg hw]
-    omega
-
-end Erdos3
-
-end
-
-section
-
-namespace Erdos3
-
 noncomputable def cyclicCutNeighborhood (N : ℕ) [NeZero N] (a : ℤ) (δ : ℝ) : Finset (ZMod N) := by
   classical
   exact Finset.univ.filter (fun x => |(x.val : ℝ) - a| ≤ δ)
@@ -397,105 +377,10 @@ section
 
 namespace Erdos3
 
-theorem abs_sub_le_of_circle_dist_on_interior {x y η δ : ℝ}
-    (hx : η ≤ x ∧ x ≤ 1 - η) (hy : η ≤ y ∧ y ≤ 1 - η)
-    (hδ : δ < 2 * η) (hdist : dist (x : CircleFourier.Circle) (y : CircleFourier.Circle) ≤ δ) :
-    |x - y| ≤ δ := by
-  rw [dist_eq_norm, ← QuotientAddGroup.mk_sub, UnitAddCircle.norm_eq] at hdist
-  have hxy : |x - y| ≤ 1 - 2 * η := abs_le.mpr ⟨by linarith, by linarith⟩
-  have hz : |(round (x - y) : ℝ)| ≤ |x - y - (round (x - y) : ℝ)| + |x - y| := by
-    calc
-      _ = |((round (x - y) : ℝ) - (x - y)) + (x - y)| := by ring_nf
-      _ ≤ |(round (x - y) : ℝ) - (x - y)| + |x - y| := abs_add_le _ _
-      _ = _ := by rw [abs_sub_comm (round (x - y) : ℝ) (x - y)]
-  have hzlt : |(round (x - y) : ℝ)| < 1 := by linarith
-  have hzlo : (-1 : ℤ) < round (x - y) := by exact_mod_cast (abs_lt.mp hzlt).1
-  have hzhi : round (x - y) < (1 : ℤ) := by exact_mod_cast (abs_lt.mp hzlt).2
-  have hz0 : round (x - y) = 0 := by omega
-  simpa only [hz0, Int.cast_zero, sub_zero] using hdist
-
-theorem same_side_of_cut_of_small_displacement {x y c ρ : ℝ}
-    (hxy : |x - y| ≤ ρ) (hgap : ρ < |x - c|) : (c ≤ x ↔ c ≤ y) := by
-  obtain ⟨hlo, hhi⟩ := abs_le.mp hxy
-  by_cases hcx : c ≤ x
-  · rw [abs_of_nonneg (sub_nonneg.mpr hcx)] at hgap
-    have hcy : c ≤ y := by linarith
-    simp only [hcx, hcy]
-  · rw [abs_of_neg (sub_neg.mpr (lt_of_not_ge hcx))] at hgap
-    have hcy : ¬c ≤ y := by linarith
-    simp only [hcx, hcy]
-
-end Erdos3
-
-end
-
-section
-
-namespace Erdos3
-
-open scoped BigOperators
-
-theorem abs_sub_positive_sum_le {A : Type*} [Fintype A]
-    (w c : A → ℝ) (t error : ℝ) (hw : ∀ a, 0 ≤ w a) (hsum : ∑ a, w a = 1)
-    (herr : ∀ a, 0 < w a → |t - c a| ≤ error) :
-    |t - ∑ a, w a * c a| ≤ error := by
-  have hid : t - ∑ a, w a * c a = ∑ a, w a * (t - c a) := by
-    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum, one_mul]
-  rw [hid]
-  calc
-    _ ≤ ∑ a, |w a * (t - c a)| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ a, w a * error := by
-      apply Finset.sum_le_sum
-      intro a _
-      rw [abs_mul, abs_of_nonneg (hw a)]
-      rcases (hw a).eq_or_lt with ha | ha
-      · rw [← ha, zero_mul, zero_mul]
-      · exact mul_le_mul_of_nonneg_left (herr a ha) (hw a)
-    _ = error := by rw [← Finset.sum_mul, hsum, one_mul]
-
-theorem sum_pair_partition_weights {I J : Type*} [Fintype I] [Fintype J]
-    (a : I → ℝ) (b : J → ℝ) (ha : ∑ i, a i = 1) (hb : ∑ j, b j = 1) :
-    (∑ ij : I × J, a ij.1 * b ij.2) = 1 := by
-  rw [Fintype.sum_prod_type]
-  simp_rw [← Finset.mul_sum, hb, mul_one]
-  exact ha
-
-end Erdos3
-
-end
-
-section
-
-namespace Erdos3
-
-theorem abs_sub_le_of_circle_dist_from_interior_center {x c δ : ℝ}
-    (hx : 0 ≤ x ∧ x ≤ 1) (hc : δ < c ∧ c < 1 - δ)
-    (hdist : dist (x : UnitAddCircle) (c : UnitAddCircle) ≤ δ) :
-    |x - c| ≤ δ := by
-  rw [dist_eq_norm, ← QuotientAddGroup.mk_sub, UnitAddCircle.norm_eq] at hdist
-  have hxc : |x - c| < 1 - δ := abs_lt.mpr ⟨by linarith, by linarith⟩
-  have hz : |(round (x - c) : ℝ)| ≤ |x - c - (round (x - c) : ℝ)| + |x - c| := by
-    calc
-      _ = |((round (x - c) : ℝ) - (x - c)) + (x - c)| := by ring_nf
-      _ ≤ |(round (x - c) : ℝ) - (x - c)| + |x - c| := abs_add_le _ _
-      _ = _ := by rw [abs_sub_comm (round (x - c) : ℝ) (x - c)]
-  have hzlt : |(round (x - c) : ℝ)| < 1 := by linarith
-  have hzlo : (-1 : ℤ) < round (x - c) := by exact_mod_cast (abs_lt.mp hzlt).1
-  have hzhi : round (x - c) < (1 : ℤ) := by exact_mod_cast (abs_lt.mp hzlt).2
-  have hz0 : round (x - c) = 0 := by omega
-  simpa only [hz0, Int.cast_zero, sub_zero] using hdist
-
 theorem residue_fraction_mem_unit_interval {N : ℕ} [NeZero N] (x : ZMod N) :
     0 ≤ (x.val : ℝ) / N ∧ (x.val : ℝ) / N ≤ 1 := by
   have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
   exact ⟨by positivity, (div_le_one hN).mpr (by exact_mod_cast x.val_lt.le)⟩
-
-theorem residue_fraction_close_to_interior_center {N : ℕ} [NeZero N]
-    (x : ZMod N) {c δ : ℝ} (hc : δ < c ∧ c < 1 - δ)
-    (hdist : dist (ZMod.toAddCircle x) (c : UnitAddCircle) ≤ δ) :
-    |(x.val : ℝ) / N - c| ≤ δ := by
-  rw [ZMod.toAddCircle_apply] at hdist
-  exact abs_sub_le_of_circle_dist_from_interior_center (residue_fraction_mem_unit_interval x) hc hdist
 
 end Erdos3
 
@@ -510,80 +395,10 @@ open scoped BigOperators NNReal
 def frozenRealSection {Z Ξ : Type*} (F : Z → Ξ → ℝ) (a : Option Ξ) (z : Z) : ℝ :=
   a.elim 0 (F z)
 
-theorem frozenRealSection_unit_interval {Z Ξ : Type*} (F : Z → Ξ → ℝ)
-    (hF : ∀ z a, 0 ≤ F z a ∧ F z a ≤ 1) (a : Option Ξ) (z : Z) :
-    0 ≤ frozenRealSection F a z ∧ frozenRealSection F a z ≤ 1 := by
-  cases a with
-  | none => simp [frozenRealSection]
-  | some a => exact hF z a
-
 noncomputable def positiveCellParameter {A X Ξ : Type*}
     (w : A → X → ℝ) (E : Set X) (xi : X → Ξ) (a : A) : Option Ξ := by
   classical
   exact if h : ∃ x, x ∉ E ∧ 0 < w a x then some (xi h.choose) else none
-
-theorem positiveCellParameter_of_empty {A X Ξ : Type*}
-    (w : A → X → ℝ) (E : Set X) (xi : X → Ξ) (a : A)
-    (h : ¬∃ x, x ∉ E ∧ 0 < w a x) : positiveCellParameter w E xi a = none := by
-  simp [positiveCellParameter, h]
-
-theorem positiveCellParameter_of_positive {A X Ξ : Type*}
-    (w : A → X → ℝ) (E : Set X) (xi : X → Ξ) (a : A)
-    {x : X} (hx : x ∉ E) (hpos : 0 < w a x) :
-    ∃ y, y ∉ E ∧ 0 < w a y ∧ positiveCellParameter w E xi a = some (xi y) := by
-  classical
-  unfold positiveCellParameter
-  split_ifs with h
-  · exact ⟨h.choose, h.choose_spec.1, h.choose_spec.2, rfl⟩
-  · exact (h ⟨x, hx, hpos⟩).elim
-
-theorem positive_discretization_error {A X Z Ξ : Type*} [Fintype A] [PseudoMetricSpace Ξ]
-    (w : A → X → ℝ) (E : Set X) (z : X → Z) (xi : X → Ξ)
-    (F : Z → Ξ → ℝ) (T : X → ℝ) {L : ℝ≥0} {rho : ℝ}
-    (hw : ∀ a x, 0 ≤ w a x) (hsum : ∀ x, ∑ a, w a x = 1)
-    (hT : ∀ x, x ∉ E → T x = F (z x) (xi x))
-    (hLip : ∀ q, LipschitzWith L (F q))
-    (hdiam : ∀ a x y, x ∉ E → y ∉ E → 0 < w a x → 0 < w a y →
-      dist (xi x) (xi y) ≤ rho) (x : X) (hx : x ∉ E) :
-    |T x - ∑ a, w a x * frozenRealSection F (positiveCellParameter w E xi a) (z x)| ≤ L * rho := by
-  apply abs_sub_positive_sum_le (fun a => w a x) _ _ _ (fun a => hw a x) (hsum x)
-  intro a ha
-  obtain ⟨y, hy, hwy, heq⟩ := positiveCellParameter_of_positive w E xi a hx ha
-  rw [heq, hT x hx]
-  change |F (z x) (xi x) - F (z x) (xi y)| ≤ (L : ℝ) * rho
-  simpa only [Real.dist_eq] using (hLip (z x)).dist_le_mul_of_le (hdiam a x y hx hy ha hwy)
-
-theorem exists_positive_shift_discretization
-    {I J G Ξ : Type*} [Fintype I] [Fintype J] [Add G] [PseudoMetricSpace Ξ]
-    {Z : G → Type*}
-    (A : I → G → ℝ) (B : J → G → ℝ) (E : G → Set G)
-    (z : ∀ h, G → Z h) (xi : G → G → Ξ) (F : ∀ h, Z h → Ξ → ℝ) (T : G → G → ℝ)
-    {L : ℝ≥0} {rho : ℝ}
-    (hA : ∀ i n, 0 ≤ A i n) (hB : ∀ j n, 0 ≤ B j n)
-    (hAsum : ∀ n, ∑ i, A i n = 1) (hBsum : ∀ n, ∑ j, B j n = 1)
-    (hT : ∀ h n, n ∉ E h → T h n = F h (z h n) (xi h n))
-    (hLip : ∀ h q, LipschitzWith L (F h q))
-    (hdiam : ∀ i j h n n', n ∉ E h → n' ∉ E h →
-      0 < A i n * B j (n + h) → 0 < A i n' * B j (n' + h) →
-      dist (xi h n) (xi h n') ≤ rho) :
-    ∃ a : I → J → G → Option Ξ,
-      (∀ i j h, (¬∃ n, n ∉ E h ∧ 0 < A i n * B j (n + h)) → a i j h = none) ∧
-      ∀ h n, n ∉ E h →
-        |T h n - ∑ i, ∑ j, A i n * B j (n + h) * frozenRealSection (F h) (a i j h) (z h n)|
-          ≤ L * rho := by
-  classical
-  let w : G → I × J → G → ℝ := fun h ij n => A ij.1 n * B ij.2 (n + h)
-  let a : I → J → G → Option Ξ := fun i j h => positiveCellParameter (w h) (E h) (xi h) (i, j)
-  refine ⟨a, ?_, ?_⟩
-  · intro i j h hempty
-    exact positiveCellParameter_of_empty (w h) (E h) (xi h) (i, j) hempty
-  · intro h n hn
-    have he := positive_discretization_error (w h) (E h) (z h) (xi h) (F h) (T h)
-      (fun ij n => mul_nonneg (hA ij.1 n) (hB ij.2 (n + h)))
-      (fun n => sum_pair_partition_weights (fun i => A i n) (fun j => B j (n + h))
-        (hAsum n) (hBsum (n + h))) (hT h) (hLip h)
-      (fun ij n n' => hdiam ij.1 ij.2 h n n') n hn
-    simpa only [Fintype.sum_prod_type, w, a] using he
 
 end Erdos3
 
@@ -594,15 +409,6 @@ section
 namespace Erdos3
 
 open scoped BigOperators
-
-theorem positive_partition_sum_unit_interval {I : Type*} [Fintype I]
-    (w c : I → ℝ) (hw : ∀ i, 0 ≤ w i) (hsum : ∑ i, w i = 1)
-    (hc : ∀ i, 0 ≤ c i ∧ c i ≤ 1) :
-    0 ≤ ∑ i, w i * c i ∧ ∑ i, w i * c i ≤ 1 := by
-  refine ⟨Finset.sum_nonneg (fun i _ => mul_nonneg (hw i) (hc i).1), ?_⟩
-  calc
-    _ ≤ ∑ i, w i := Finset.sum_le_sum (fun i _ => mul_le_of_le_one_right (hw i) (hc i).2)
-    _ = 1 := hsum
 
 theorem expect_abs_le_of_exceptional_set {X : Type*} [Fintype X] [Nonempty X]
     (E : Finset X) (f : X → ℝ) {M ε : ℝ} (hε : 0 ≤ ε)
@@ -620,85 +426,6 @@ theorem expect_abs_le_of_exceptional_set {X : Type*} [Fintype X] [Nonempty X]
       rw [Finset.expect_add_distrib, Fintype.expect_const]
       congr 1
       simp [Fintype.expect_eq_sum_div_card, Finset.sum_ite_mem, mul_comm]
-
-theorem positive_partition_approximation_mean_error {I X : Type*}
-    [Fintype I] [Fintype X] [Nonempty X]
-    (E : Finset X) (w c : I → X → ℝ) (T : X → ℝ) {ε : ℝ} (hε : 0 ≤ ε)
-    (hw : ∀ i x, 0 ≤ w i x) (hsum : ∀ x, ∑ i, w i x = 1)
-    (hc : ∀ i x, 0 ≤ c i x ∧ c i x ≤ 1) (hT : ∀ x, 0 ≤ T x ∧ T x ≤ 1)
-    (hgood : ∀ x, x ∉ E → |T x - ∑ i, w i x * c i x| ≤ ε) :
-    (𝔼 x, |T x - ∑ i, w i x * c i x|) ≤ ε + (E.card : ℝ) / Fintype.card X := by
-  have hcap (x : X) : |T x - ∑ i, w i x * c i x| ≤ 1 := by
-    have hc' := positive_partition_sum_unit_interval (fun i => w i x) (fun i => c i x)
-      (fun i => hw i x) (hsum x) (fun i => hc i x)
-    exact abs_le.mpr ⟨by linarith [(hT x).1], by linarith [(hT x).2]⟩
-  simpa only [one_mul] using expect_abs_le_of_exceptional_set E _ hε hcap hgood
-
-end Erdos3
-
-end
-
-section
-
-namespace Erdos3
-
-open scoped BigOperators NNReal
-
-theorem cellwise_positive_discretization_error {A X Z Ξ : Type*} [Fintype A] [PseudoMetricSpace Ξ]
-    (w : A → X → ℝ) (E : Set X) (z : X → Z) (xi : X → Ξ)
-    (F : A → Z → Ξ → ℝ) (T : X → ℝ) {L : ℝ≥0} {rho delta : ℝ}
-    (hw : ∀ a x, 0 ≤ w a x) (hsum : ∀ x, ∑ a, w a x = 1)
-    (hT : ∀ a x, x ∉ E → 0 < w a x → |T x - F a (z x) (xi x)| ≤ delta)
-    (hLip : ∀ a q, LipschitzWith L (F a q))
-    (hdiam : ∀ a x y, x ∉ E → y ∉ E → 0 < w a x → 0 < w a y →
-      dist (xi x) (xi y) ≤ rho) (x : X) (hx : x ∉ E) :
-    |T x - ∑ a, w a x * frozenRealSection (F a) (positiveCellParameter w E xi a) (z x)| ≤
-      delta + L * rho := by
-  apply abs_sub_positive_sum_le (fun a => w a x) _ _ _ (fun a => hw a x) (hsum x)
-  intro a ha
-  obtain ⟨y, hy, hwy, heq⟩ := positiveCellParameter_of_positive w E xi a hx ha
-  rw [heq]
-  change |T x - F a (z x) (xi y)| ≤ delta + (L : ℝ) * rho
-  apply (abs_sub_le (T x) (F a (z x) (xi x)) (F a (z x) (xi y))).trans
-  apply add_le_add (hT a x hx ha)
-  simpa only [Real.dist_eq] using (hLip a (z x)).dist_le_mul_of_le (hdiam a x y hx hy ha hwy)
-
-theorem exists_cellwise_positive_shift_discretization
-    {I J G Ξ : Type*} [Fintype I] [Fintype J] [Add G] [PseudoMetricSpace Ξ]
-    {Z : G → Type*} (A : I → G → ℝ) (B : J → G → ℝ) (E : G → Set G)
-    (z : ∀ h, G → Z h) (xi : G → G → Ξ) (F : I → ∀ h, Z h → Ξ → ℝ) (T : G → G → ℝ)
-    {L : ℝ≥0} {rho delta : ℝ}
-    (hA : ∀ i n, 0 ≤ A i n) (hB : ∀ j n, 0 ≤ B j n)
-    (hAsum : ∀ n, ∑ i, A i n = 1) (hBsum : ∀ n, ∑ j, B j n = 1)
-    (hT : ∀ i h n, n ∉ E h → 0 < A i n → |T h n - F i h (z h n) (xi h n)| ≤ delta)
-    (hLip : ∀ i h q, LipschitzWith L (F i h q))
-    (hdiam : ∀ i j h n n', n ∉ E h → n' ∉ E h →
-      0 < A i n * B j (n + h) → 0 < A i n' * B j (n' + h) →
-      dist (xi h n) (xi h n') ≤ rho) :
-    ∃ a : I → J → G → Option Ξ,
-      (∀ i j h, (¬∃ n, n ∉ E h ∧ 0 < A i n * B j (n + h)) → a i j h = none) ∧
-      ∀ h n, n ∉ E h →
-        |T h n - ∑ i, ∑ j, A i n * B j (n + h) * frozenRealSection (F i h) (a i j h) (z h n)| ≤
-          delta + L * rho := by
-  classical
-  let w : G → I × J → G → ℝ := fun h ij n => A ij.1 n * B ij.2 (n + h)
-  let a : I → J → G → Option Ξ := fun i j h => positiveCellParameter (w h) (E h) (xi h) (i, j)
-  refine ⟨a, ?_, ?_⟩
-  · intro i j h hempty
-    exact positiveCellParameter_of_empty (w h) (E h) (xi h) (i, j) hempty
-  · intro h n hn
-    have herror (ij : I × J) (x : G) (hx : x ∉ E h) (hpos : 0 < w h ij x) :
-        |T h x - F ij.1 h (z h x) (xi h x)| ≤ delta := by
-      apply hT ij.1 h x hx
-      by_contra hnot
-      exact not_le_of_gt hpos (mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt hnot) (hB ij.2 (x + h)))
-    have he := cellwise_positive_discretization_error (w h) (E h) (z h) (xi h)
-      (fun ij => F ij.1 h) (T h)
-      (fun ij n => mul_nonneg (hA ij.1 n) (hB ij.2 (n + h)))
-      (fun n => sum_pair_partition_weights (fun i => A i n) (fun j => B j (n + h))
-        (hAsum n) (hBsum (n + h))) herror (fun ij => hLip ij.1 h)
-      (fun ij n n' => hdiam ij.1 ij.2 h n n') n hn
-    simpa only [Fintype.sum_prod_type, w, a] using he
 
 end Erdos3
 
@@ -754,72 +481,6 @@ theorem outside_cyclicWrapExceptional {N : ℕ} [NeZero N] (h x : ZMod N) {ρ : 
     simpa only [Int.cast_natCast, abs_of_neg (sub_neg.mpr hxN), neg_sub] using lt_of_not_ge hx.1.2
   refine ⟨(lt_div_iff₀ hN).mpr (by nlinarith), (div_lt_iff₀ hN).mpr (by nlinarith), ?_⟩
   simpa only [Int.cast_natCast] using lt_of_not_ge hx.2
-
-end Erdos3
-
-end
-
-section
-
-namespace Erdos3
-
-theorem good_circle_observations_control_representatives {N : ℕ} [NeZero N]
-    (h x y : ZMod N) {ρ : ℝ} (hρ : 0 < ρ)
-    (hx : x ∉ cyclicWrapExceptional h ρ) (hy : y ∉ cyclicWrapExceptional h ρ)
-    (hdist : dist (ZMod.toAddCircle x) (ZMod.toAddCircle y) ≤ ρ) :
-    |(x.val : ℝ) / N - (y.val : ℝ) / N| ≤ ρ := by
-  have hx' := outside_cyclicWrapExceptional h x hx
-  have hy' := outside_cyclicWrapExceptional h y hy
-  apply abs_sub_le_of_circle_dist_on_interior ⟨hx'.1.le, hx'.2.1.le⟩ ⟨hy'.1.le, hy'.2.1.le⟩
-    (by linarith)
-  simpa only [ZMod.toAddCircle_apply] using hdist
-
-theorem cyclic_wrap_branch_eq_of_good_circle {N : ℕ} [NeZero N]
-    (h x y : ZMod N) {ρ : ℝ} (hρ : 0 < ρ)
-    (hx : x ∉ cyclicWrapExceptional h ρ) (hy : y ∉ cyclicWrapExceptional h ρ)
-    (hdist : dist (ZMod.toAddCircle x) (ZMod.toAddCircle y) ≤ ρ) :
-    (N - h.val ≤ x.val ↔ N - h.val ≤ y.val) := by
-  have hN : (0 : ℝ) < N := Nat.cast_pos.mpr (NeZero.pos N)
-  have hd := good_circle_observations_control_representatives h x y hρ hx hy hdist
-  rw [← sub_div, abs_div, abs_of_pos hN] at hd
-  have hdiff : |(x.val : ℝ) - y.val| ≤ (N : ℝ) * ρ := by
-    have h := (div_le_iff₀ hN).mp hd
-    nlinarith
-  have hgap := (outside_cyclicWrapExceptional h x hx).2.2
-  have hb := same_side_of_cut_of_small_displacement hdiff hgap
-  exact_mod_cast hb
-
-theorem cyclic_representative_difference_of_good_circle {N : ℕ} [NeZero N]
-    (h x y : ZMod N) {ρ : ℝ} (hρ : 0 < ρ)
-    (hx : x ∉ cyclicWrapExceptional h ρ) (hy : y ∉ cyclicWrapExceptional h ρ)
-    (hdist : dist (ZMod.toAddCircle x) (ZMod.toAddCircle y) ≤ ρ) :
-    ((h + x).val : ℤ) - ((h + y).val : ℤ) = (x.val : ℤ) - (y.val : ℤ) := by
-  have hb := cyclic_wrap_branch_eq_of_good_circle h x y hρ hx hy hdist
-  rw [cyclic_representative_add h x, cyclic_representative_add h y]
-  simp only [← hb]
-  ring
-
-end Erdos3
-
-end
-
-section
-
-namespace Erdos3
-
-theorem cyclicCutNeighborhood_mono (N : ℕ) [NeZero N] (a : ℤ)
-    {ρ δ : ℝ} (h : ρ ≤ δ) : cyclicCutNeighborhood N a ρ ⊆ cyclicCutNeighborhood N a δ := by
-  intro x hx
-  exact (mem_cyclicCutNeighborhood N a δ x).mpr
-    (((mem_cyclicCutNeighborhood N a ρ x).mp hx).trans h)
-
-theorem cyclicWrapExceptional_mono {N : ℕ} [NeZero N] (h : ZMod N)
-    {ρ δ : ℝ} (hscale : ρ ≤ δ) : cyclicWrapExceptional h ρ ⊆ cyclicWrapExceptional h δ := by
-  have hmul := mul_le_mul_of_nonneg_left hscale (Nat.cast_nonneg N : (0 : ℝ) ≤ N)
-  exact Finset.union_subset_union
-    (Finset.union_subset_union (cyclicCutNeighborhood_mono N 0 hmul)
-      (cyclicCutNeighborhood_mono N N hmul))
-    (cyclicCutNeighborhood_mono N ((N - h.val : ℕ) : ℤ) hmul)
 
 end Erdos3
 
@@ -1301,7 +962,7 @@ end OAI
 end
 
 section
-/-! The representative-window selection in the published absolute CRT proof.
+/- The representative-window selection in the published absolute CRT proof.
 Single-coordinate specialization by Thomas Fredrickson with Codex. -/
 namespace Erdos142Scored
 open OAI.Erdos3 Real

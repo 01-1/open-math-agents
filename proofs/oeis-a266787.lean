@@ -364,25 +364,7 @@ lemma ps_eq_mul_inv {F N D : PowerSeries ℚ} (h : F * D = N) (hc : constantCoef
     F = N * D⁻¹ := by
   rw [← h, mul_assoc, PowerSeries.mul_inv_cancel D hc, mul_one]
 
-lemma ps_int_of_rat {L R : PowerSeries ℤ}
-    (h : PowerSeries.map (Int.castRingHom ℚ) L = PowerSeries.map (Int.castRingHom ℚ) R) :
-    L = R := by
-  ext n
-  apply Int.cast_injective (α := ℚ)
-  have hn := congr_arg (PowerSeries.coeff n) h
-  simpa only [PowerSeries.coeff_map, Int.coe_castRingHom] using hn
 
-lemma nat_div_of_floor {a X Y : ℕ} (hY : 0 < Y)
-    (h : (a : ℤ) = ⌊(X : ℚ) / (Y : ℚ)⌋) : a = X / Y := by
-  have hYq : (0 : ℚ) < (Y : ℚ) := by exact_mod_cast hY
-  have hf := Int.floor_eq_iff.mp h.symm
-  have h1 : (a : ℚ) * (Y : ℚ) ≤ (X : ℚ) := (le_div_iff₀ hYq).mp hf.1
-  have h2 : (X : ℚ) < ((a : ℚ) + 1) * (Y : ℚ) := (div_lt_iff₀ hYq).mp hf.2
-  have h1n : a * Y ≤ X := by exact_mod_cast h1
-  have h2n : X < (a + 1) * Y := by exact_mod_cast h2
-  have hle : a ≤ X / Y := (Nat.le_div_iff_mul_le hY).mpr h1n
-  have hlt : X / Y < a + 1 := (Nat.div_lt_iff_lt_mul hY).mpr h2n
-  omega
 
 def seg (a : ℤ) : ℕ → (ℤ → Bool) → List Bool
   | 0, _ => []
@@ -404,19 +386,6 @@ lemma seg_append_two (a : ℤ) (m : ℕ) (g : ℤ → Bool) (b : Bool)
   rw [seg_snoc a (m + 1) g, seg_snoc a m g, List.append_assoc]
   simp only [List.singleton_append, Nat.cast_add, Nat.cast_one, ← add_assoc, h1, h2]
 
-lemma seg_getElem? (a : ℤ) (m : ℕ) (g : ℤ → Bool) (k : ℕ) (hk : k < m) :
-    (seg a m g)[k]? = some (g (a + k)) := by
-  induction m generalizing a k with
-  | zero => omega
-  | succ m ih =>
-    cases k with
-    | zero => simp [seg]
-    | succ k =>
-      simp only [seg, List.getElem?_cons_succ]
-      rw [ih (a + 1) k (by omega)]
-      congr 1
-      push_cast
-      ring
 
 lemma seg_count (c : Bool) (a : ℤ) (m : ℕ) (g : ℤ → Bool) :
     (seg a m g).count c = ∑ k ∈ Finset.range m, if g (a + k) = c then 1 else 0 := by
@@ -426,25 +395,6 @@ lemma seg_count (c : Bool) (a : ℤ) (m : ℕ) (g : ℤ → Bool) :
     rw [seg_snoc, List.count_append, ih a, Finset.sum_range_succ]
     simp [List.count_cons, beq_iff_eq]
 
-lemma seg_count_icc (n : ℕ) (g : ℤ → Bool) :
-    (seg (-(n : ℤ)) (2 * n + 1) g).count true =
-      ((Finset.Icc (-(n : ℤ)) n).filter (fun i => g i)).card := by
-  rw [seg_count, Finset.card_filter]
-  refine Finset.sum_nbij (fun k : ℕ => (k : ℤ) - n) ?_ ?_ ?_ ?_
-  · intro k hk
-    have hk' := Finset.mem_range.mp hk
-    exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-  · intro k₁ _ k₂ _ h
-    dsimp only at h
-    omega
-  · intro i hi
-    have hi' := Finset.mem_Icc.mp hi
-    refine ⟨(i + n).toNat, Finset.mem_range.mpr (by omega), ?_⟩
-    dsimp only
-    omega
-  · intro k _
-    have h1 : -(n : ℤ) + (k : ℤ) = (k : ℤ) - n := by ring
-    rw [h1]
 
 lemma seg_ofDigits (B : ℕ) (a : ℤ) (m : ℕ) (g : ℤ → Bool) :
     Nat.ofDigits B (((seg a m g).map Bool.toNat).reverse) =
@@ -468,36 +418,12 @@ lemma seg_ofDigits (B : ℕ) (a : ℤ) (m : ℕ) (g : ℤ → Bool) :
     rw [hsum]
     cases g (a + m) <;> simp [Nat.add_comm]
 
-lemma seg_ofDigits_rev (B : ℕ) (n : ℕ) (g : ℤ → Bool) :
-    Nat.ofDigits B (((seg (-(n : ℤ)) (2 * n + 1) g).map Bool.toNat).reverse) =
-      ∑ i ∈ Finset.range (2 * n + 1), (g ((n : ℤ) - i)).toNat * B ^ i := by
-  rw [seg_ofDigits, ← Finset.sum_range_reflect]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hi' := Finset.mem_range.mp hi
-  have hidx : -(n : ℤ) + ((2 * n + 1 - 1 - i : ℕ) : ℤ) = (n : ℤ) - i := by omega
-  have hexp : 2 * n + 1 - 1 - (2 * n + 1 - 1 - i) = i := by omega
-  rw [hidx, hexp]
-  cases g ((n : ℤ) - i) <;> simp
 
 end Helpers
 
 
 section Extras
 
-lemma seg_getElem! (a : ℤ) (m : ℕ) (g : ℤ → Bool) (k : ℕ) (hk : k < m) :
-    (seg a m g)[k]! = g (a + k) := by
-  induction m generalizing a k with
-  | zero => omega
-  | succ m ih =>
-    cases k with
-    | zero => simp [seg]
-    | succ k =>
-      simp only [seg, List.getElem!_cons_succ]
-      rw [ih (a + 1) k (by omega)]
-      congr 1
-      push_cast
-      ring
 
 end Extras
 

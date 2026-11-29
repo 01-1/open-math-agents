@@ -1,97 +1,75 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H2_R2_H2_R1
-import Mathlib
 
-/-!
-# Proof of `Erdos101.erdos_101.R1.H2.R2.H2.R1.H1`
+-- Step Erdos101.erdos_101.R1.H2.R2.H2.R1.H1: hypothesis H1 of reduction Erdos101.erdos_101.R1.H2.R2.H2.R1
+-- Credit: @cristian-frunze
+-- Reuses @cristian-frunze's complete direction/disjointness argument from PR #50140,
+-- head ae98819b7c039aeff3ef40bb045c2ed5b2e5c461. The already imported ancestor
+-- R_Erdos101_erdos_101_R1 (credit @ubuwaits) supplies four_points and line_through.
 
-Distinct vertical four-point lines are pairwise disjoint on `S` and each carries four
-points of `S`, so `4 * |Av| ≤ |S|`.
--/
+/-! Each vertical four-point line meets `S` in exactly four points, and two distinct vertical
+lines are disjoint (their directions are both the vertical direction, so sharing a point
+forces equality). The four-point sets are therefore disjoint subsets of `S`. -/
 
-namespace Erdos101R1H2R2H2R1H1
+namespace FourPointLines
 
 open EuclideanGeometry
-open scoped Classical
 
-private lemma vertical_line_eq {p q : ℝ²} (hpq : p ≠ q) (h0 : p 0 = q 0) :
-    (line[ℝ, p, q] : Set ℝ²) = {u : ℝ² | u 0 = p 0} := by
-  have h1 : q 1 - p 1 ≠ 0 := by
+/-- Two nonzero vectors of the plane with zero first coordinate span the same line. -/
+theorem span_vertical {v w : EuclideanSpace ℝ (Fin 2)} (hv : v ≠ 0) (hw : w ≠ 0)
+    (hv0 : v 0 = 0) (hw0 : w 0 = 0) : (ℝ ∙ w) = (ℝ ∙ v) := by
+  have hv1 : v 1 ≠ 0 := by
     intro h
-    apply hpq
+    apply hv
+    ext i
+    fin_cases i <;> simp [hv0, h]
+  have hw1 : w 1 ≠ 0 := by
+    intro h
+    apply hw
+    ext i
+    fin_cases i <;> simp [hw0, h]
+  have hwv : w = (w 1 / v 1) • v := by
     ext i
     fin_cases i
-    · exact h0
-    · exact (sub_eq_zero.mp h).symm
-  ext u
-  rw [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq]
-  constructor
-  · rintro ⟨t, rfl⟩
-    change (AffineMap.lineMap p q t) 0 = p 0
-    simp [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, h0]
-  · intro hu0
-    refine ⟨(u 1 - p 1) / (q 1 - p 1), ?_⟩
-    ext i
-    fin_cases i
-    · simp only [Fin.zero_eta, Fin.isValue, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add,
-        PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
-      have h0' : q 0 = p 0 := h0.symm
-      change (u 1 - p 1) / (q 1 - p 1) * (q 0 - p 0) + p 0 = u 0
-      rw [h0', sub_self, mul_zero, zero_add]; exact hu0.symm
-    · simp only [Fin.mk_one, Fin.isValue, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add,
-        PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
-      change (u 1 - p 1) / (q 1 - p 1) * (q 1 - p 1) + p 1 = u 1
-      rw [div_mul_cancel₀ _ h1]; ring
+    · simp [hv0, hw0]
+    · simp
+      field_simp
+  rw [hwv, Submodule.span_singleton_smul_eq (IsUnit.mk0 _ (div_ne_zero hw1 hv1))]
 
-private lemma line_eq_of_four {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) {p q : ℝ²} (hp : p ∈ L) (hq : q ∈ L) (hpq : p ≠ q) :
-    line[ℝ, p, q] = L := by
-  obtain ⟨⟨a, _, b, _, hab, rfl⟩, _⟩ := hL
-  exact affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hpq
+end FourPointLines
 
-private lemma four_points {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
-    (S.filter (fun p => p ∈ L)).card = 4 := by
-  have he : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ S := by
-    ext p; simp [and_comm]
-  rw [← Set.ncard_coe_finset, he]
-  exact hL.2
-
-end Erdos101R1H2R2H2R1H1
-
-open EuclideanGeometry
-open scoped Classical
+open FourPointLines
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R1.H1 := by
   intro S A hA
-  let Av := A.filter (fun L => ∃ p ∈ S, ∃ q ∈ S, p ∈ L ∧ q ∈ L ∧ p ≠ q ∧ p 0 = q 0)
-  have hdisj : (Av : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint (fun L => S.filter (fun r => r ∈ L)) := by
-    intro L₁ hL₁ L₂ hL₂ hne
-    obtain ⟨hL₁A, p₁, _, q₁, _, hp₁, hq₁, hpq₁, h0₁⟩ := Finset.mem_filter.mp hL₁
-    obtain ⟨hL₂A, p₂, _, q₂, _, hp₂, hq₂, hpq₂, h0₂⟩ := Finset.mem_filter.mp hL₂
-    have heq₁ : (L₁ : Set ℝ²) = {u : ℝ² | u 0 = p₁ 0} := by
-      rw [← Erdos101R1H2R2H2R1H1.line_eq_of_four (hA L₁ hL₁A) hp₁ hq₁ hpq₁]
-      exact Erdos101R1H2R2H2R1H1.vertical_line_eq hpq₁ h0₁
-    have heq₂ : (L₂ : Set ℝ²) = {u : ℝ² | u 0 = p₂ 0} := by
-      rw [← Erdos101R1H2R2H2R1H1.line_eq_of_four (hA L₂ hL₂A) hp₂ hq₂ hpq₂]
-      exact Erdos101R1H2R2H2R1H1.vertical_line_eq hpq₂ h0₂
-    apply Finset.disjoint_left.mpr
-    intro r hr₁ hr₂
-    have hr₁' : r 0 = p₁ 0 := by
-      have : r ∈ (L₁ : Set ℝ²) := (Finset.mem_filter.mp hr₁).2
-      rw [heq₁] at this; exact this
-    have hr₂' : r 0 = p₂ 0 := by
-      have : r ∈ (L₂ : Set ℝ²) := (Finset.mem_filter.mp hr₂).2
-      rw [heq₂] at this; exact this
+  classical
+  set V := A.filter (fun L => ∃ p ∈ S, ∃ q ∈ S, p ∈ L ∧ q ∈ L ∧ p ≠ q ∧ p 0 = q 0) with hV
+  have hT : ∀ L ∈ A, (S.filter (fun x => x ∈ L)).card = 4 :=
+    fun L hL => OMA.R_Erdos101_erdos_101_R1.four_points (hA L hL)
+  -- a vertical four-point line is determined by any one of its points
+  have hdir : ∀ L ∈ V, ∃ v : EuclideanSpace ℝ (Fin 2), v ≠ 0 ∧ v 0 = 0 ∧ L.direction = ℝ ∙ v := by
+    intro L hL
+    rw [Finset.mem_filter] at hL
+    obtain ⟨hLA, p, hp, q, hq, hpL, hqL, hpq, hpq0⟩ := hL
+    refine ⟨p -ᵥ q, vsub_ne_zero.mpr hpq, ?_, ?_⟩
+    · simp [hpq0]
+    · rw [← OMA.R_Erdos101_erdos_101_R1.line_through (hA _ hLA) hpL hqL hpq,
+        direction_affineSpan, vectorSpan_pair]
+  have hdisj : ∀ L₁ ∈ V, ∀ L₂ ∈ V, L₁ ≠ L₂ →
+      Disjoint (S.filter (fun x => x ∈ L₁)) (S.filter (fun x => x ∈ L₂)) := by
+    intro L₁ h₁ L₂ h₂ hne
+    rw [Finset.disjoint_left]
+    intro s hs1 hs2
     apply hne
-    apply SetLike.coe_injective
-    rw [heq₁, heq₂, ← hr₁', ← hr₂']
-  have hcard4 : ∀ L ∈ Av, (S.filter (fun r => r ∈ L)).card = 4 := fun L hL =>
-    Erdos101R1H2R2H2R1H1.four_points (hA L (Finset.mem_filter.mp hL).1)
-  have hsub : Av.biUnion (fun L => S.filter (fun r => r ∈ L)) ⊆ S := by
-    intro r hr
-    obtain ⟨L, _, hrL⟩ := Finset.mem_biUnion.mp hr
-    exact (Finset.mem_filter.mp hrL).1
-  calc 4 * Av.card = ∑ _L ∈ Av, 4 := by simp [mul_comm]
-    _ = ∑ L ∈ Av, (S.filter (fun r => r ∈ L)).card := (Finset.sum_congr rfl hcard4).symm
-    _ = (Av.biUnion (fun L => S.filter (fun r => r ∈ L))).card := (Finset.card_biUnion hdisj).symm
-    _ ≤ S.card := Finset.card_le_card hsub
+    rw [Finset.mem_filter] at hs1 hs2
+    obtain ⟨v, hv, hv0, hd1⟩ := hdir L₁ h₁
+    obtain ⟨w, hw, hw0, hd2⟩ := hdir L₂ h₂
+    apply AffineSubspace.ext_of_direction_eq
+    · rw [hd1, hd2, span_vertical hv hw hv0 hw0]
+    · exact ⟨s, hs1.2, hs2.2⟩
+  have hsub : V.biUnion (fun L => S.filter (fun x => x ∈ L)) ⊆ S :=
+    Finset.biUnion_subset.mpr (fun L _ => Finset.filter_subset _ _)
+  have hcard := Finset.card_biUnion hdisj
+  have hsum : ∑ L ∈ V, (S.filter (fun x => x ∈ L)).card = V.card * 4 :=
+    Finset.sum_const_nat (fun L hL => hT L (Finset.mem_filter.mp hL).1)
+  have := Finset.card_le_card hsub
+  omega

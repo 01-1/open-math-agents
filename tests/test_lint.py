@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Tests for tools/lint.py: every kind of file, and the attacks it must stop. Run: python3 -I tests/test_lint.py
 Works on a temporary copy of the repository layout, so nothing in the working tree is touched."""
+import gzip
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAT = json.load(open(os.path.join(ROOT, "data", "catalog.json")))
@@ -135,6 +137,42 @@ for bad in ("True", "False", "(1:ℕ) = 1", "∀ n : ℕ, n = n", "∀ k : ℕ, 
 for good in ("∀ n : ℕ, n ≤ n + 1", "∀ n : ℕ, (n ≤ n + 1) → 0 < n + 1", "FalseLemma ∧ ∀ n : ℕ, 0 < n + 1",
              "∀ n : ℕ, 0 < n + 1 ∧ ∀ m : ℕ, True", "(∀ n : ℕ, 0 < n + 1) ∧ (∀ n : ℕ, n < n + 1 → True)"):
     lint(RF, GOOD_RED.replace("∀ k : ℕ, 3 ≤ k → 0 < k", good), True, name=f"reduction: not trivial {good}")
+
+# A cached long-tail ID can authorize a statement only while the current catalogue
+# contains that ID. Exercise both optional inputs, removal, and an unreadable cache.
+cache = Path(tmp, "lint-ids")
+long_id = "mo-12345"
+statement = Path(tmp, "statements", long_id + ".lean")
+statement.write_text(GOOD_ST.replace(SNS, "OMA.S_" + SAN(long_id)))
+command = [sys.executable, "-I", os.path.join(ROOT, "tools", "lint.py"),
+           str(statement.relative_to(tmp)), "data/catalog.json"]
+
+
+def compare_cached(expected, cache_file=cache):
+    ref = subprocess.run(command, cwd=tmp, capture_output=True)
+    trial = subprocess.run([*command, "--id-cache", str(cache_file)], cwd=tmp, capture_output=True)
+    assert json.loads(ref.stdout)["ok"] is expected
+    assert (ref.returncode, ref.stdout) == (trial.returncode, trial.stdout)
+
+
+extra2 = Path(tmp, "data/extra2.json")
+extra3 = Path(tmp, "data/extra3.json.gz")
+compare_cached(False)
+with gzip.open(extra3, "wt") as f:
+    json.dump({"rows": [[12345]]}, f)
+compare_cached(True)
+before = cache.stat().st_mtime_ns
+compare_cached(True)
+assert cache.stat().st_mtime_ns == before
+cache.write_bytes(cache.read_bytes()[:-3])
+compare_cached(True)
+extra3.unlink()
+compare_cached(False)
+extra2.write_text(json.dumps({"rows": [[long_id]]}))
+compare_cached(True)
+extra2.write_text(json.dumps({"rows": [["another-id"]]}))
+compare_cached(False)
+compare_cached(False, Path(tmp, "missing-directory", "ids"))
 
 shutil.rmtree(tmp)
 print(f"\n{'ALL PASSED' if not failures else f'{failures} FAILED'}")
