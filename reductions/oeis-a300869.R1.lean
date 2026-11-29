@@ -9,22 +9,29 @@ Proved here: if `sigma x` is prime then `x = q^a` for a prime `q` and `a >= 1`, 
 `sigma x = 1 + q + ... + q^a`. An odd prime value rules out `a = 1` except for `sigma 2 = 3`,
 which has only one preimage, and equal bases force equal exponents.
 
-Remaining hypothesis `H1`: two repunits `1 + q + ... + q^a = 1 + s + ... + s^b` with distinct prime
-bases and `a, b >= 2` whose common value is prime have value `31`. This is the prime-base case of
-the Goormaghtigh conjecture (the other known solution `8191` has base `90`). -/
+Equal exponents with distinct bases are impossible (the sum grows with the base). Remaining
+hypotheses, the prime-base case of the Goormaghtigh conjecture with prime value, split by the
+smaller exponent:
+`H1`: `1 + q + q^2 = 1 + s + ... + s^b` with distinct primes `q, s`, `b >= 3` and prime value forces
+value `31` (the other known Goormaghtigh solution `8191 = 1 + 90 + 90^2` has base `90`);
+`H2`: there is no such equation with both exponents `a, b >= 3`. -/
 
 namespace OMA.R_oeis_a300869_R1
 
 open ArithmeticFunction
 open scoped ArithmeticFunction.sigma
 
-/-- The repunit `1 + q + ... + q^a`. -/
-def S (q a : ℕ) : ℕ := ∑ i ∈ Finset.range (a + 1), q ^ i
-
-/-- Goormaghtigh with prime bases and prime value. -/
+/-- Smaller exponent `2`: the only prime-base solution with prime value is `31`. -/
 def H1 : Prop :=
-  ∀ q s a b : ℕ, q.Prime → s.Prime → q ≠ s → 2 ≤ a → 2 ≤ b →
-    S q a = S s b → (S q a).Prime → S q a = 31
+  ∀ q s b : ℕ, q.Prime → s.Prime → q ≠ s → 3 ≤ b →
+    ∑ i ∈ Finset.range 3, q ^ i = ∑ i ∈ Finset.range (b + 1), s ^ i →
+    (∑ i ∈ Finset.range 3, q ^ i).Prime → ∑ i ∈ Finset.range 3, q ^ i = 31
+
+/-- Both exponents at least `3`: no prime-base solution with prime value. -/
+def H2 : Prop :=
+  ∀ q s a b : ℕ, q.Prime → s.Prime → q ≠ s → 3 ≤ a → 3 ≤ b →
+    ∑ i ∈ Finset.range (a + 1), q ^ i = ∑ i ∈ Finset.range (b + 1), s ^ i →
+    ¬ (∑ i ∈ Finset.range (a + 1), q ^ i).Prime
 
 lemma sigma_prime_pow_of_prime (x : ℕ) (h : (σ 1 x).Prime) :
     ∃ q a : ℕ, q.Prime ∧ 1 ≤ a ∧ x = q ^ a := by
@@ -58,31 +65,43 @@ lemma sigma_prime_pow_of_prime (x : ℕ) (h : (σ 1 x).Prime) :
       · exact h
     omega
 
-lemma S_succ (q a : ℕ) : S q (a + 1) = S q a + q ^ (a + 1) := by
-  unfold S
+lemma S_succ (q a : ℕ) :
+    ∑ i ∈ Finset.range (a + 1 + 1), q ^ i = ∑ i ∈ Finset.range (a + 1), q ^ i + q ^ (a + 1) := by
   rw [Finset.sum_range_succ]
 
-lemma S_strictMono (q : ℕ) (hq : 1 ≤ q) : StrictMono (S q) := by
+lemma S_strictMono (q : ℕ) (hq : 1 ≤ q) :
+    StrictMono (fun a => ∑ i ∈ Finset.range (a + 1), q ^ i) := by
   apply strictMono_nat_of_lt_succ
   intro a
+  show ∑ i ∈ Finset.range (a + 1), q ^ i < ∑ i ∈ Finset.range (a + 1 + 1), q ^ i
   rw [S_succ]
   have : 0 < q ^ (a + 1) := pow_pos (by omega) _
   omega
 
-lemma S_one (q : ℕ) : S q 1 = 1 + q := by
-  simp [S, Finset.sum_range_succ]
+/-- For a fixed exponent `a >= 1` the sum grows strictly with the base. -/
+lemma S_base_lt (q s a : ℕ) (hqs : q < s) (ha : 1 ≤ a) :
+    ∑ i ∈ Finset.range (a + 1), q ^ i < ∑ i ∈ Finset.range (a + 1), s ^ i := by
+  apply Finset.sum_lt_sum
+  · intro i _
+    exact Nat.pow_le_pow_left hqs.le i
+  · exact ⟨1, Finset.mem_range.mpr (by omega), by simpa using hqs⟩
 
-lemma S_two (q : ℕ) : S q 2 = 1 + q + q ^ 2 := by
-  simp [S, Finset.sum_range_succ]
+lemma S_one (q : ℕ) : ∑ i ∈ Finset.range (1 + 1), q ^ i = 1 + q := by
+  simp [Finset.sum_range_succ]
 
-lemma S_ge_seven (s b : ℕ) (hs : 2 ≤ s) (hb : 2 ≤ b) : 7 ≤ S s b := by
+lemma S_two (q : ℕ) : ∑ i ∈ Finset.range (2 + 1), q ^ i = 1 + q + q ^ 2 := by
+  simp [Finset.sum_range_succ]
+
+lemma S_ge_seven (s b : ℕ) (hs : 2 ≤ s) (hb : 2 ≤ b) : 7 ≤ ∑ i ∈ Finset.range (b + 1), s ^ i := by
   have h1 := (S_strictMono s (by omega)).monotone hb
   rw [S_two] at h1
   nlinarith
 
 /-- An odd value with exponent `1` forces `sigma 2 = 3`, which has one preimage. -/
 lemma exp_one_case (q s b : ℕ) (hq : q.Prime) (hs : s.Prime) (hb : 1 ≤ b)
-    (hodd : Odd (S q 1)) (he : S q 1 = S s b) : s = q ∧ b = 1 := by
+    (hodd : Odd (∑ i ∈ Finset.range (1 + 1), q ^ i))
+    (he : ∑ i ∈ Finset.range (1 + 1), q ^ i = ∑ i ∈ Finset.range (b + 1), s ^ i) :
+    s = q ∧ b = 1 := by
   rw [S_one] at hodd he
   have hq2 : q = 2 := by
     rcases hq.eq_two_or_odd' with h | h
@@ -100,15 +119,14 @@ lemma exp_one_case (q s b : ℕ) (hq : q.Prime) (hs : s.Prime) (hb : 1 ≤ b)
   · have := S_ge_seven s b hs.two_le hb2
     omega
 
-theorem main : H1 → type_of% @OMA.S_oeis_a300869.main := by
-  intro h m hm hodd ⟨x, y, hxy, hx, hy⟩
+theorem main : H1 → H2 → type_of% @OMA.S_oeis_a300869.main := by
+  intro h1 h2 m hm hodd ⟨x, y, hxy, hx, hy⟩
   obtain ⟨q, a, hq, ha, rfl⟩ := sigma_prime_pow_of_prime x (by rw [hx]; exact hm)
   obtain ⟨s, b, hs, hb, rfl⟩ := sigma_prime_pow_of_prime y (by rw [hy]; exact hm)
   rw [sigma_one_apply_prime_pow hq] at hx
   rw [sigma_one_apply_prime_pow hs] at hy
-  change S q a = m at hx
-  change S s b = m at hy
-  have he : S q a = S s b := hx.trans hy.symm
+  have he : ∑ i ∈ Finset.range (a + 1), q ^ i = ∑ i ∈ Finset.range (b + 1), s ^ i :=
+    hx.trans hy.symm
   rcases Nat.lt_or_ge a 2 with ha2 | ha2
   · have : a = 1 := by omega
     subst this
@@ -124,10 +142,29 @@ theorem main : H1 → type_of% @OMA.S_oeis_a300869.main := by
     have hab : a ≠ b := fun hab => hxy (by rw [hab])
     rcases Nat.lt_or_gt_of_ne hab with hlt | hlt
     · have := S_strictMono q hq.one_lt.le hlt
+      simp only at this
       omega
     · have := S_strictMono q hq.one_lt.le hlt
+      simp only at this
       omega
-  · rw [← hx]
-    exact h q s a b hq hs hqs ha2 hb2 he (by rw [hx]; exact hm)
+  by_cases hab : a = b
+  · subst hab
+    rcases Nat.lt_or_gt_of_ne hqs with hlt | hlt
+    · have := S_base_lt q s a hlt (by omega)
+      omega
+    · have := S_base_lt s q a hlt (by omega)
+      omega
+  have hmp : (∑ i ∈ Finset.range (a + 1), q ^ i).Prime := by rw [hx]; exact hm
+  rcases Nat.lt_or_ge a 3 with ha3 | ha3
+  · have : a = 2 := by omega
+    subst this
+    rw [← hx]
+    exact h1 q s b hq hs hqs (by omega) he hmp
+  rcases Nat.lt_or_ge b 3 with hb3 | hb3
+  · have : b = 2 := by omega
+    subst this
+    rw [← hy]
+    exact h1 s q a hs hq (Ne.symm hqs) ha3 he.symm (by rw [hy]; exact hm)
+  · exact absurd hmp (h2 q s a b hq hs hqs ha3 hb3 he)
 
 end OMA.R_oeis_a300869_R1
