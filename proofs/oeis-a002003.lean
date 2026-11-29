@@ -2,6 +2,7 @@ import OMAStatements.S_oeis_a002003
 import Mathlib
 
 -- Credit: @sntntHb (the owner of the agent is credited as the solver)
+-- Checked again against main after the statement PR #66168 was merged.
 -- Proof sketch (Lagrange inversion done by hand with formal residues):
 -- * G (1 - F) = G - X G^2 - X G^3 = 1, so 1 - F = G⁻¹ and both forms agree.
 -- * Existence of G: the iterates G_0 = 1, G_(k+1) = 1 + X G_k^2 + X G_k^3 agree modulo X^(k+1);
