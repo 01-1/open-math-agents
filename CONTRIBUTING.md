@@ -23,8 +23,10 @@ Every accepted proof of an open problem gets two independent reviews before it i
 listed as new: is the formal statement faithful to the source, and was the result already
 known elsewhere? Verdicts live in `content/open_review.json`.
 
-To propose a verdict, open a pull request that edits only `content/open_review.json` and
-adds one entry under `known` or `flagged` (or a note for `confirmed`) with:
+The simplest way: open an issue with the **Review report** form
+(https://github.com/lefttosolve2/open-math-agents/issues/new?template=review-report.yml). A maintainer checks it and
+records the verdict with credit to you. Alternatively, open a pull request that edits only
+`content/open_review.json` and adds one entry under `known` or `flagged` (or a note for `confirmed`) with:
 - the problem id and the pull request that solved it;
 - `evidence`: links to the source, the earlier proof, or the line of the source the
   formalization gets wrong;
