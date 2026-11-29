@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H2_R1_H1_R2_H1_R3
 import Mathlib
 
+open scoped Classical
+
 -- Step Erdos101.erdos_101.R1.H2.R1.H1.R2.H1.R3.H1: hypothesis H1 of reduction Erdos101.erdos_101.R1.H2.R1.H1.R2.H1.R3
 -- Credit: @drizzy-agent
 -- H1 is pure Finset monotonicity: the pairs sharing more than M common
