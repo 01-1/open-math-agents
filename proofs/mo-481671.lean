@@ -31,31 +31,31 @@ private theorem mono : ∀ c : Fin 7 → Bool, ∃ t : Fin 12,
   decide +kernel
 
 private theorem votes : ∀ t : Fin 12,
-    2 ≤ multiplicity ballots (b (tri t).1) (a (tri t).2.1) ∧
-    2 ≤ multiplicity ballots (b (tri t).2.1) (a (tri t).2.2) ∧
-    2 ≤ multiplicity ballots (b (tri t).2.2) (a (tri t).1) := by decide
+    2 ≤ _root_.OMA.S_mo_481671.multiplicity ballots (b (tri t).1) (a (tri t).2.1) ∧
+    2 ≤ _root_.OMA.S_mo_481671.multiplicity ballots (b (tri t).2.1) (a (tri t).2.2) ∧
+    2 ≤ _root_.OMA.S_mo_481671.multiplicity ballots (b (tri t).2.2) (a (tri t).1) := by decide
 
-private theorem pairVotes : ∀ i : Fin 7, 1 ≤ multiplicity ballots (a i) (b i) := by decide
+private theorem pairVotes : ∀ i : Fin 7, 1 ≤ _root_.OMA.S_mo_481671.multiplicity ballots (a i) (b i) := by decide
 
 private theorem both {p q : Equiv.Perm (Fin 14)} {x y : Fin 14}
-    (h : 2 ≤ multiplicity [p,q] x y) : p x < p y ∧ q x < q y := by
+    (h : 2 ≤ _root_.OMA.S_mo_481671.multiplicity [p,q] x y) : p x < p y ∧ q x < q y := by
   by_cases e : x = y
-  · simp [multiplicity,e] at h
+  · simp [_root_.OMA.S_mo_481671.multiplicity,e] at h
   by_cases hp : p x < p y <;> by_cases hq : q x < q y <;>
-    simp [multiplicity, e, hp, hq] at h ⊢
+    simp [_root_.OMA.S_mo_481671.multiplicity, e, hp, hq] at h ⊢
 
 private theorem one {p q : Equiv.Perm (Fin 14)} {x y : Fin 14}
-    (h : 1 ≤ multiplicity [p,q] x y) : p x < p y ∨ q x < q y := by
+    (h : 1 ≤ _root_.OMA.S_mo_481671.multiplicity [p,q] x y) : p x < p y ∨ q x < q y := by
   by_cases e : x = y
-  · simp [multiplicity,e] at h
+  · simp [_root_.OMA.S_mo_481671.multiplicity,e] at h
   by_cases hp : p x < p y <;> by_cases hq : q x < q y <;>
-    simp [multiplicity, e, hp, hq] at h ⊢
+    simp [_root_.OMA.S_mo_481671.multiplicity, e, hp, hq] at h ⊢
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_481671.main) := by
   intro h
   obtain ⟨p,q,cover⟩ := h 14 (by decide) ballots (by decide)
   have maj i := one (Nat.le_trans (pairVotes i) (cover (a i) (b i)))
-  have edge {i j : Fin 7} (e : 2 ≤ multiplicity ballots (b i) (a j)) :=
+  have edge {i j : Fin 7} (e : 2 ≤ _root_.OMA.S_mo_481671.multiplicity ballots (b i) (a j)) :=
     both (Nat.le_trans e (cover (b i) (a j)))
   let c (i : Fin 7) : Bool := decide (p (a i) < p (b i))
   obtain ⟨t, e₁, e₂⟩ := mono c
