@@ -22,3 +22,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R2_H2_R1_H2_R2.H1 :=
   have h3 : p * p ^ j ≤ p * (2 * (q % p ^ j)) := Nat.mul_le_mul_left p hj
   have e : p * (2 * (q % p ^ j)) = 2 * (p * (q % p ^ j)) := by ring
   omega
+
