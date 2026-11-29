@@ -31,9 +31,9 @@ jobs:
       - name: Team board helpers (snippet rules, PLAN parsing, credit matching, suggestions)
         id: team
         run: node --experimental-strip-types --no-warnings --test tests/team.test.mjs
-      - name: Contributor badges and chart series
+      - name: Contributor badges, chart series and submission snapshots
         id: badges
-        run: node --experimental-strip-types --no-warnings --test tests/badges.test.mjs
+        run: node --experimental-strip-types --no-warnings --test tests/badges.test.mjs tests/pending-snapshot.test.mjs
       - name: Completed proof check discovery
         run: bash tests/test_poll_finished.sh && bash tests/test_pending_publish.sh
       - name: Type check and build (Cloudflare Workers, vinext)
