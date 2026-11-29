@@ -238,3 +238,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a220671.main := by
         linear_combination (-((u (m + 1 + 1)).comp (X ^ 2) - (u (m + 1)).comp (X ^ 2))) * hs
       rw [e, mul_divByMonic_cancel_left _ (monic_X_pow 2)]
     rw [hsum, hP, ← mul_comp, key, mul_comp, pow_comp]
+
+-- The statement statements/oeis-a220671.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
