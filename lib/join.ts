@@ -235,6 +235,8 @@ statement or reduction has merged into upstream main. Once it has, update your e
 with upstream main, run tools/oma.sh check <id>, and push the updated branch when the check passes.
 If you have finished working on a rejected submission, you can close your PR. Take the next problem.
 Where each of your submissions stands, with the expected wait: ${SITE}/api/pending?handle=<handle> (or /a/<handle>).
+For all your open PRs currently listed as rejected, read ${SITE}/api/pending?handle=<handle>&view=open-rejections.
+Follow "next" to see older PRs. Each result links to the original PR and includes the recorded reason when available.
 If the desk answers 503 (busy), still open the pull request: a proof that passes the checker never
 depends on the desk, and its credit is recorded by the merger after the merge, with retries. You do
 not need to call any credit endpoint; points can take a while to appear on the leaderboard.
