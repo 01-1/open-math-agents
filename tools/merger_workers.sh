@@ -68,6 +68,26 @@ can_admit_review_slot() {
   [[ "$grant" =~ ^[1-9][0-9]{9}$ ]] && (( now < grant && now < TRIAL_END && now < ORDER_END ))
 }
 
+# An idle slot can keep its own directory entry for the source's immutable
+# Git pack data. Repacking or removing either repo cannot remove the other's
+# link. All indexes, refs, config, working files and new objects stay private.
+seed_review_packs() {
+  local slot=$1 source=$2 dest=$3 mode limit expiry rest pack name
+  local control="$source/.github/merger-pack-slots"
+  [[ -r $control ]] && read -r mode limit expiry rest < "$control" || return 0
+  [[ $mode == use && -z $rest && $limit =~ ^[1-9][0-9]?$ &&
+      $expiry =~ ^[1-9][0-9]{9}$ ]] && (( slot <= limit && ${EPOCHSECONDS:-$(date +%s)} < expiry )) || return 0
+  [[ -d $source/.git/objects/pack ]] || return 0
+  mkdir -p "$dest/.git/objects/pack" || return 0
+  for pack in "$source"/.git/objects/pack/pack-*.pack; do
+    name=${pack##*/}
+    [[ $name =~ ^pack-[0-9a-f]{40}\.pack$ && -f $pack && ! -L $pack &&
+        ! -e "$dest/.git/objects/pack/$name" ]] || continue
+    # A missing source, different filesystem or refused link uses normal rsync.
+    ln -- "$pack" "$dest/.git/objects/pack/$name" 2>/dev/null || true
+  done
+}
+
 # Each slot reads historical proofs from Git and writes out the submitted blob
 # before lint or credit. A sparse checkout keeps the index and all Git objects
 # while omitting those unrelated proof files from the private working tree.
@@ -75,6 +95,7 @@ copy_review_checkout() {
   local slot=$1 source="$ROOT/base" dest="$ROOT/base_$1"
   local policy="$source/.github/merger-sparse-slots" mode="" limit="" expiry="" rest=""
   if ! command -v rsync >/dev/null; then rm -rf "$dest" && cp -a "$source" "$dest"; return; fi
+  seed_review_packs "$slot" "$source" "$dest"
   if [[ -r "$policy" && -d "$source/.git" ]] &&
       read -r mode limit expiry rest < "$policy" &&
       [[ $mode == use && -z $rest && $limit =~ ^[1-9][0-9]?$ && $expiry =~ ^[1-9][0-9]{9}$ ]] &&
@@ -90,6 +111,28 @@ copy_review_checkout() {
   rsync -a --delete "$source/" "$dest/"
 }
 
+# These three programs run on batch-check runners. A maintainer can pin the
+# complete tools tree whose review dependencies they inspected. Any other
+# change, even a new tool, keeps the ordinary full-tree refresh. Each slot
+# still uses its own creation time for the 15-minute refresh.
+use_reviewed_checkout_revision() {
+  local base="$ROOT/base" control="$ROOT/base/.github/merger-checkout-revision"
+  local mode pinned expiry extra
+  [[ -r $control ]] && read -r mode pinned expiry extra < "$control" || return 0
+  [[ $mode == batch-only && -z $extra && $pinned =~ ^[0-9a-f]{40}$ &&
+      $TOOLS_REV =~ ^[0-9a-f]{40}$ && $expiry =~ ^[1-9][0-9]{9}$ ]] || return 0
+  (( ${EPOCHSECONDS:-$(date -u +%s)} < expiry )) || return 0
+  [[ $pinned != "$TOOLS_REV" ]] || return 0
+  # A shallow checkout may lack the pinned tree. Never fetch it for this hint.
+  if [[ $(git --no-lazy-fetch -C "$base" cat-file -t "$pinned" 2>/dev/null) == tree &&
+        $(git --no-lazy-fetch -C "$base" cat-file -t "$TOOLS_REV" 2>/dev/null) == tree ]] &&
+      git --no-lazy-fetch -C "$base" diff-tree --quiet --no-renames --ignore-submodules=none \
+        "$pinned" "$TOOLS_REV" -- . ':(top,exclude,literal)batch_census.sh' \
+        ':(top,exclude,literal)batch_check.sh' ':(top,exclude,literal)batch_check_yml.py'; then
+    TOOLS_REV=$pinned
+  fi
+}
+
 # Allocate at most one new checkout per pass. A long series of full copies in
 # the dispatcher would prevent workers that already have a checkout getting work.
 can_prepare_review_slot() {
@@ -101,29 +144,46 @@ can_prepare_review_slot() {
   NEW_CHECKOUT=1
 }
 
-# At most one idle checkout is being refreshed. The dispatcher keeps assigning
-# the oldest eligible rows to workers whose trusted copy is already ready.
+# Reap each private copy independently. A tools update during a copy leaves
+# the older revision recorded, so the dispatcher refreshes it before use.
 finish_slot_sync() {
-  [[ -n ${SYNC_PID:-} ]] || return 0
-  if [[ ${1:-} != wait ]] && kill -0 "$SYNC_PID" 2>/dev/null; then return 0; fi
-  if wait "$SYNC_PID"; then
-    SYNCED[$SYNC_SLOT]=$SYNC_REV
-    SYNCED_AT[$SYNC_SLOT]=$(date +%s)
-  else
-    SYNC_RETRY[$SYNC_SLOT]=$(( $(date +%s) + 30 ))
-    echo "merger: checkout refresh failed in slot $SYNC_SLOT, will retry" >&2
-  fi
-  SYNC_PID=""; SYNC_SLOT=""
+  local slot
+  for slot in "${!SYNC_PIDS[@]}"; do
+    if [[ ${1:-} != wait ]] && kill -0 "${SYNC_PIDS[$slot]}" 2>/dev/null; then continue; fi
+    if wait "${SYNC_PIDS[$slot]}"; then
+      SYNCED[$slot]=${SYNC_REVS[$slot]}
+      SYNCED_AT[$slot]=$(date +%s)
+    else
+      SYNC_RETRY[$slot]=$(( $(date +%s) + 30 ))
+      echo "merger: checkout refresh failed in slot $slot, will retry" >&2
+    fi
+    unset "SYNC_PIDS[$slot]" "SYNC_REVS[$slot]"
+    if [[ $COLD_SYNC == "$slot" ]]; then COLD_SYNC=""; fi
+  done
+}
+
+can_overlap_checkout() {
+  local control="$ROOT/base/.github/merger-warm-checkouts" mode expiry rest free
+  (( ${#SYNC_PIDS[@]} == 1 )) && [[ -z $COLD_SYNC && -f "$ROOT/base_$1/.git/HEAD" &&
+      -r $control && ${LAST_WARM_CHECK:-} != "$NOW" ]] || return 1
+  LAST_WARM_CHECK=$NOW
+  read -r mode expiry rest < "$control" && [[ $mode == pair && -z $rest &&
+      $expiry =~ ^[1-9][0-9]{9}$ ]] && (( NOW < expiry )) || return 1
+  # Either working tree may grow on refresh (including sparse trial expiry).
+  free=$(df -Pm "$ROOT" | awk 'NR == 2 {print $4}') || return 1
+  [[ $free =~ ^[0-9]+$ ]] && (( free >= 3072 + 2 * SZ ))
 }
 
 ready_review_slot() {
   local slot=$1
-  [[ ${SYNC_SLOT:-} != "$slot" ]] || return 1
+  [[ -z ${SYNC_PIDS[$slot]:-} ]] || return 1
   if [[ -d "$ROOT/base_$slot" && ${SYNCED[$slot]:-} == "$TOOLS_REV" ]] &&
       (( NOW - ${SYNCED_AT[$slot]:-0} < 900 )); then return 0; fi
-  [[ -z ${SYNC_PID:-} ]] && (( NOW >= ${SYNC_RETRY[$slot]:-0} )) || return 1
+  (( NOW >= ${SYNC_RETRY[$slot]:-0} )) || return 1
+  (( ${#SYNC_PIDS[@]} == 0 )) || can_overlap_checkout "$slot" || return 1
   can_prepare_review_slot "$slot" || return 1
-  SYNC_SLOT=$slot; SYNC_REV=$TOOLS_REV
-  sync_slot "$slot" & SYNC_PID=$!
+  if [[ ! -f "$ROOT/base_$slot/.git/HEAD" ]]; then COLD_SYNC=$slot; fi
+  SYNC_REVS[$slot]=$TOOLS_REV
+  sync_slot "$slot" & SYNC_PIDS[$slot]=$!
   return 1
 }
