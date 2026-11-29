@@ -234,3 +234,5 @@ open OMA.S_oeis_a371195 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a371195.main := by
   intro F _ _
   exact A371195Aux.count
+
+-- The statement statements/oeis-a371195.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
