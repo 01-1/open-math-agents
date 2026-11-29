@@ -1,12 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_R1_H2_R1
 
--- Reduction Erdos1052.erdos_1052.R2.H2.R2.H1.R1.H1.R1.H1.R1.H2.R1.H2.R2 of step Erdos1052.erdos_1052.R2.H2.R2.H1.R1.H1.R1.H1.R1.H2.R1.H2
--- Credit: @travelingkitty
-
-namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_R1_H2_R1_H2_R2
-
-open OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_R1_H2_R1
-
 /-!
 At odd depth s, each nontrivial squarefree divisor d of M = 2^s-1
 contributes its own prime 3 modulo 8 in the factor Phi_(2d)(2) of F+1.
@@ -27,6 +20,15 @@ next_core_prime and prime_level are from KevinBigham's parent reduction
 #62988. The product argument extends the prime-index budget in
 Pixelstorm44's pending reduction #74008 to include out-of-support primes.
 -/
+
+-- Reduction Erdos1052.erdos_1052.R2.H2.R2.H1.R1.H1.R1.H1.R1.H2.R1.H2.R2 of step Erdos1052.erdos_1052.R2.H2.R2.H1.R1.H1.R1.H1.R1.H2.R1.H2
+-- Credit: @travelingkitty
+
+namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_R1_H2_R1_H2_R2
+
+open OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_R1_H2_R1
+
+
 
 private lemma paid_outside_support {a c u q x : ℕ} {S : Finset ℕ}
     (primes : ∀ s ∈ S, s.Prime) (hx : x ∈ S)
@@ -113,6 +115,7 @@ private theorem mixed_budget {c a u E : ℕ} {S P : Finset ℕ}
     5^P.card ≤ c := by
   classical
   let F := 2^E+1
+  have shiftPos : 0 < 1 + F := by positivity
   let I := P.filter (fun p => p ∈ S)
   let O := P \ I
   have primes := fun p h => (outside p h).1
@@ -139,7 +142,7 @@ private theorem mixed_budget {c a u E : ℕ} {S P : Finset ℕ}
     have notS : p ∉ S := fun hs => hi (Finset.mem_filter.mpr ⟨hp,hs⟩)
     have paid := paid_outside_support primes seed balance prime (by omega) notS hd
     exact Nat.mem_primeFactors.mpr ⟨prime,Nat.dvd_gcd hd paid,
-      (Nat.gcd_pos_of_pos_left c (by omega : 0<1+F)).ne'⟩
+      (Nat.gcd_pos_of_pos_left c shiftPos).ne'⟩
   have outerPrice : 5^O.card ≤ (1+F).gcd c := by
     have hdiv := (Finset.prod_dvd_prod_of_subset _ _ (fun p : ℕ => p) outerSubset).trans
       (Nat.prod_primeFactors_dvd ((1+F).gcd c))
@@ -150,7 +153,7 @@ private theorem mixed_budget {c a u E : ℕ} {S P : Finset ℕ}
         intro p hp
         obtain ⟨_,ne,res,_⟩ := marked p (Finset.mem_sdiff.mp hp).1
         omega
-      _ ≤ (1+F).gcd c := Nat.le_of_dvd (Nat.gcd_pos_of_pos_left c (by omega)) hdiv
+      _ ≤ (1+F).gcd c := Nat.le_of_dvd (Nat.gcd_pos_of_pos_left c shiftPos) hdiv
   let J := insert F I
   let g := ∏ p ∈ J, (1+p).gcd c
   have together : J ⊆ S := Finset.insert_subset seed inner
