@@ -842,18 +842,39 @@ theorem excluded_levels {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   · exact impossible_seed (d := 16777216) h hu he prime_167772161 (by decide) (by decide) seed_24
   · exact impossible_seed (d := 67108864) h hu he prime_2131914391553 (by decide) (by decide) seed_26
 
+private theorem lift_level_11 {e : ℕ} (hd : 2048 ∣ e) (hr : e % 4096 ≠ 2048) :
+    4096 ∣ e := by omega
+
+private theorem lift_level_12 {e : ℕ} (hd : 4096 ∣ e) (hr : e % 8192 ≠ 4096) :
+    8192 ∣ e := by omega
+
+private theorem lift_level_13 {e : ℕ} (hd : 8192 ∣ e) (hr : e % 16384 ≠ 8192) :
+    16384 ∣ e := by omega
+
+private theorem lift_level_14 {e : ℕ} (hd : 16384 ∣ e) (hr : e % 32768 ≠ 16384) :
+    32768 ∣ e := by omega
+
+private theorem lift_level_15 {e : ℕ} (hd : 32768 ∣ e) (hr : e % 65536 ≠ 32768) :
+    65536 ∣ e := by omega
+
+private theorem lift_level_16 {e : ℕ} (hd : 65536 ∣ e) (hr : e % 131072 ≠ 65536) :
+    131072 ∣ e := by omega
+
+private theorem lift_level_17 {e : ℕ} (hd : 131072 ∣ e) (hr : e % 262144 ≠ 131072) :
+    262144 ∣ e := by omega
+
 theorem high_level_divisibility {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hu : ∀ q, q.Prime ∧ q ≠ 2 ∧ q ^ 2 ∣ n ↔ q = 17)
     (he : 2048 ∣ n.factorization 17) : 262144 ∣ n.factorization 17 := by
   obtain ⟨b11,b12,b13,b14,b15,b16,b17,_⟩ :=
     excluded_levels h hu (dvd_trans (by decide : 2 ∣ 2048) he)
-  have d12 : 4096 ∣ n.factorization 17 := by omega
-  have d13 : 8192 ∣ n.factorization 17 := by omega
-  have d14 : 16384 ∣ n.factorization 17 := by omega
-  have d15 : 32768 ∣ n.factorization 17 := by omega
-  have d16 : 65536 ∣ n.factorization 17 := by omega
-  have d17 : 131072 ∣ n.factorization 17 := by omega
-  omega
+  have d12 := lift_level_11 he b11
+  have d13 := lift_level_12 d12 b12
+  have d14 := lift_level_13 d13 b13
+  have d15 := lift_level_14 d14 b14
+  have d16 := lift_level_15 d15 b15
+  have d17 := lift_level_16 d16 b16
+  exact lift_level_17 d17 b17
 
 end Unitary17Levels
 
