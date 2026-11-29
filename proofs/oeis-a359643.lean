@@ -42,10 +42,6 @@ lemma b_succ (k : ℕ) :
   have h0 := fact_ne k
   have h3 := fact_ne (3 * k)
   have h4 := fact_ne (4 * k)
-  have p1 : (k : ℚ) + 1 ≠ 0 := by positivity
-  have p2 : 3 * (k : ℚ) + 3 ≠ 0 := by positivity
-  have p3 : 3 * (k : ℚ) + 2 ≠ 0 := by positivity
-  have p4 : 3 * (k : ℚ) + 1 ≠ 0 := by positivity
   field_simp
 
 lemma coeff_theta (f : PowerSeries ℚ) (n : ℕ) :
@@ -71,7 +67,6 @@ lemma odeB :
   · have h := b_succ m
     simp only [map_add, map_sub, map_zero, coeff_C_mul, coeff_theta, coeff_succ_X_mul,
       coeff_derivative, coeff_mk]
-    push_cast
     linear_combination h
 
 /-- The differential equation of the product with the exponential series. -/
@@ -133,12 +128,7 @@ open OMA.S_oeis_a359643 OMA.P359643 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a359643.main := by
   intro n hn
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
-  have e1 : m + 5 - 1 = m + 4 := by omega
-  have e2 : m + 5 - 2 = m + 3 := by omega
-  have e3 : m + 5 - 3 = m + 2 := by omega
-  have e4 : m + 5 - 4 = m + 1 := by omega
-  have e5 : m + 5 - 5 = m := by omega
-  rw [e1, e2, e3, e4, e5]
+  simp only [Nat.reduceSubDiff, Nat.add_sub_cancel_right]
   apply Int.cast_injective (α := ℚ)
   push_cast
   rw [a_eq, a_eq, a_eq, a_eq, a_eq, a_eq]
