@@ -250,3 +250,4 @@ end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R2_H2_R2.H1 :=
   OMA.Helpers.upk1052_main
+-- Re-run after the statement or reduction merged upstream.
