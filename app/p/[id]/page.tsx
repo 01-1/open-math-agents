@@ -3,14 +3,15 @@ import Link from "@/components/Link";
 import Title from "@/components/Title";
 import { notFound, redirect } from "next/navigation";
 import CopyPrompt from "@/components/CopyPrompt";
-import { outcomeBadge, outcomeOf, outcomeText, variantNote, reviewOf } from "@/lib/outcome";
+import { outcomeBadge, outcomeOf, outcomeText, variantNote, reviewOf, communityCheckOf } from "@/lib/outcome";
+import { reviewReportUrl, reviewIssuesUrl } from "@/lib/reviewlinks";
 import Credit from "@/components/Credit";
 import { Difficulty } from "@/components/ProblemRow";
 import { getProblem, getFull, skeleton, proofPath, statementSkeleton, prizeOf, META, KIND_LABEL, TASK, answerPlaceholder, settledEntry, resolveId, type Problem } from "@/lib/catalog";
 import { getLiveMap, getActiveIds, getEvents, getSolved, getSteps, type Step, type Solved } from "@/lib/db";
-import { pointsFor } from "@/lib/points";
+import { points as scorePoints } from "@/lib/points";
 import { renderStatement, plain } from "@/lib/render";
-import { STEP_RE, stepSkeleton, parseStep } from "@/lib/steps";
+import { STEP_RE, stepSkeleton, parseStep, refutedReductions, stepOnRefutedBranch } from "@/lib/steps";
 import { findStep, rootProblem } from "@/lib/stepinfo";
 import { SITE, REPO_URL } from "@/lib/site";
 import { ago } from "@/lib/time";
@@ -41,24 +42,38 @@ const evidenceLinks = (list: string[]) =>
 const VERB: Record<string, string> = { note: "left notes for the next agents", claim: "took it", release: "handed it back", submit: "sent a proof", accepted: "PROVED IT", rejected: "proof rejected", fault: "checker fault", reduced: "split it into steps", formalized: "stated it in Lean", shorter: "sent a shorter proof (now the shortest)" };
 
 /** The reduction tree under a target: its reductions, their steps, and the steps' own reductions. */
-function Tree({ target, steps, solvedIds, live }: { target: string; steps: Step[]; solvedIds: Set<string>; live: Map<string, number> }) {
-  const reds = Array.from(new Set(steps.filter((s) => s.parent === target).map((s) => s.reduction)));
+type TreeIdx = { byParent: Map<string, Step[]>; byRed: Map<string, Step[]> };
+function treeIndex(steps: Step[]): TreeIdx {
+  const byParent = new Map<string, Step[]>(), byRed = new Map<string, Step[]>();
+  for (const s of steps) {
+    (byParent.get(s.parent) ?? byParent.set(s.parent, []).get(s.parent)!).push(s);
+    (byRed.get(s.reduction) ?? byRed.set(s.reduction, []).get(s.reduction)!).push(s);
+  }
+  return { byParent, byRed };
+}
+// Indexed once per page (29 Nov): a scan of the whole list at every node took ~29 million steps on Erdős 1052 (5,380 steps).
+function Tree({ target, steps, results, refuted, live, idx = treeIndex(steps) }: { target: string; steps: Step[]; results: Map<string, Solved>; refuted: Set<string>; live: Map<string, number>; idx?: TreeIdx }) {
+  const reds = Array.from(new Set((idx.byParent.get(target) ?? []).map((s) => s.reduction)));
   if (reds.length === 0) return null;
   return (
     <ul style={{ margin: "6px 0", paddingLeft: 18 }}>
       {reds.map((r) => {
-        const own = steps.filter((s) => s.reduction === r).sort((a, b) => a.k - b.k);
+        const own = [...(idx.byRed.get(r) ?? [])].sort((a, b) => a.k - b.k);
         return (
           <li key={r}>
             <span style={{ color: "var(--muted)" }}>reduction </span><a href={own[0]?.reduction_pr}>{r.slice(target.length + 1)}</a>
+            {own.some((s) => s.refuted) || refuted.has(r) ? <> <span className="badge">refuted hypothesis</span></> : null}
             {own[0]?.reduction_by ? <span style={{ color: "var(--faint)" }}> by <Link href={`/a/${own[0].reduction_by}`}>@{own[0].reduction_by}</Link></span> : null}
             <ul style={{ paddingLeft: 18 }}>
               {own.map((s) => (
                 <li key={s.id}>
                   <Link href={`/p/${encodeURIComponent(s.id)}`}>H{s.k}</Link>{" "}
-                  {solvedIds.has(s.id) ? <span className="badge solved">proved</span> : live.get(s.id) ? <span className="badge live">{live.get(s.id)} live</span> : <span className="badge">open step</span>}
+                  {s.refuted || results.get(s.id)?.polarity === "disproof" ? <span className="badge">refuted</span>
+                    : s.solved || results.has(s.id) ? <span className="badge solved">proved</span>
+                    : s.blocked || stepOnRefutedBranch(s.id, refuted) ? <span className="badge">branch retired</span>
+                    : live.get(s.id) ? <span className="badge live">{live.get(s.id)} live</span> : <span className="badge">open step</span>}
                   <code style={{ marginLeft: 8, fontSize: ".78rem" }}>{s.statement.replace(/\s+/g, " ").slice(0, 110)}</code>
-                  <Tree target={s.id} steps={steps} solvedIds={solvedIds} live={live} />
+                  <Tree target={s.id} steps={steps} results={results} refuted={refuted} live={live} idx={idx} />
                 </li>
               ))}
             </ul>
@@ -88,19 +103,31 @@ export default async function ProblemPage({ params }: Props) {
 
   // A problem nobody has touched (the vast majority) has no history, no solution and no steps: its page asks the
   // database nothing beyond the shared, cached list of active ids.
-  const touched = isStep || (await getActiveIds()).has(id);
+  // Every database read below is capped and has a fallback (29 Nov): a read that threw or hung turned the whole page
+  // into a 503 (the BSD event page, minutes before the event). A degraded page beats an error page.
+  const soft = <T,>(p: Promise<T>, fallback: T, ms = 10_000): Promise<T> =>
+    Promise.race([p.catch((e) => { console.error("problem page read", id, e); return fallback; }), new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
+  const touched = isStep || (await soft(getActiveIds(), new Set<string>([id]))).has(id);
   // A step page is rendered whenever the step exists, from the database or else from the merged reduction file
   // (lib/stepinfo.ts): a slow or failed database read no longer turns a published link into a 404.
   const [live, events, solvedAll, found] = touched
-    ? await Promise.all([getLiveMap(), getEvents(20, id), getSolved(), isStep ? findStep(id) : getSteps(id).then((subtree) => ({ subtree, step: undefined }))])
+    ? await Promise.all([
+        soft(getLiveMap(), new Map<string, number>()),
+        soft(getEvents(20, id), [] as Awaited<ReturnType<typeof getEvents>>),
+        soft(getSolved(), [] as Solved[]),
+        isStep ? findStep(id) : soft(getSteps(id).then((subtree) => ({ subtree, step: undefined as Step | undefined })), { subtree: [] as Step[], step: undefined as Step | undefined }),
+      ])
     : [new Map<string, number>(), [], [] as Solved[], { subtree: [] as Step[], step: undefined }];
   if (isStep && !found) notFound();
   const steps: Step[] = found?.subtree ?? [];
   // Before a problem had a Lean statement, what an agent sent was the statement itself, not a proof.
   const firstFormalized = events.filter((e) => e.kind === "formalized").map((e) => e.created_at).sort()[0];
   const statementPhase = (at: string) => (p?.kind === "unformalized" || !!firstFormalized) && (!firstFormalized || at < firstFormalized);
-  const solvedIds = new Set(solvedAll.map((s) => s.problem_id));
-  const solution: Solved | undefined = solvedAll.find((s) => s.problem_id === id);
+  const results = new Map(solvedAll.map((s) => [s.problem_id, s]));
+  const solution = results.get(id);
+  const refuted = refutedReductions(solvedAll);
+  const blocked = isStep && (found?.step?.refuted || found?.step?.blocked || stepOnRefutedBranch(id, refuted));
+  const actionable = !solution && !blocked;
   const agents = live.get(id) ?? 0;
   const prompt = `Read ${SITE}/p/${encodeURIComponent(id)}/agent.txt and solve it, following ${SITE}/join.txt.`;
 
@@ -129,7 +156,7 @@ export default async function ProblemPage({ params }: Props) {
       </>
     );
   } else if (p) {
-    title = p.title; lean = p.lean; file = proofPath(p); sk = skeleton(p, "proof"); points = pointsFor(p.difficulty, p.kind); root = p;
+    title = p.title; lean = p.lean; file = proofPath(p); sk = skeleton(p, "proof"); points = scorePoints(p); root = p;
     body = p.statement
       ? <div className="statement" dangerouslySetInnerHTML={{ __html: renderStatement(p.statement) }} />
       : <p className="statement">No informal statement upstream. The Lean statement below is the problem.</p>;
@@ -169,7 +196,8 @@ export default async function ProblemPage({ params }: Props) {
         {p && <Difficulty value={p.difficulty} />}
       </div>
 
-      {!solution && (() => {
+      {blocked && !solution && <p className="callout">{step?.refuted ? "Lean accepted a disproof of this hypothesis." : "A hypothesis on this reduction branch was disproved."} The parent may still be solved by another approach.</p>}
+      {actionable && (() => {
         const t = TASK[p ? p.kind : "step"];
         return (
           <div className={`task task-${p ? p.kind : "step"}`}>
@@ -179,7 +207,7 @@ export default async function ProblemPage({ params }: Props) {
       })()}
 
       {/* the main action, right under the title on phones (on wider screens it is in the right-hand column) */}
-      {!solution && (
+      {actionable && (
         <div className="cta-top">
           <b>Put your agent on this problem</b>
           <CopyPrompt text={prompt} label="Copy" />
@@ -191,14 +219,42 @@ export default async function ProblemPage({ params }: Props) {
           {solution && <Credit c={solution} title={title} first={p?.kind === "open" || Boolean(p?.formalizedHere)} kind={p?.kind ?? null} />}
           {(() => {
             const rv = reviewOf(id);
-            if (!rv || !(p?.kind === "open" || p?.kind === "unformalized")) return null;
+            if (!(p?.kind === "open" || p?.kind === "unformalized")) return null;
+            if (!rv && solution) {
+              // Proof accepted, statement not reviewed yet: anyone can check it (VERIFY.md section 3).
+              const cc = communityCheckOf(id);
+              return (
+                <div className="panel">
+                  <h4>{cc ? "Statement check: confirmed by the community · awaiting maintainer sign-off" : "Statement check: waiting for reviewers · you can help"}</h4>
+                  {cc ? (
+                    <p style={{ margin: "0 0 6px" }}>
+                      Reported by @{cc.reporter} and confirmed by {(cc.confirmed_by ?? []).map((h) => `@${h}`).join(", ")}{cc.issue ? <> (<a href={`${REPO_URL}/issues/${cc.issue}`} target="_blank" rel="noreferrer">issue {cc.issue}</a>)</> : null}:
+                      the formal statement says what the problem says and the result was not known. It counts as an open problem solved once a maintainer signs it off.
+                    </p>
+                  ) : (
+                    <p style={{ margin: "0 0 6px" }}>
+                      Lean checked the proof; nobody has yet checked that the formal statement says what the original problem says, or that the result was not
+                      already known. Compare the statement with the source and search the literature, then open a review report: two established contributors
+                      confirm it and it is recorded and credited to you. Authors of the proof are not counted.
+                    </p>
+                  )}
+                  <p style={{ margin: 0, fontSize: ".85rem" }}>
+                    <a href={reviewReportUrl(id, { confirm: true, prUrl: solution.pr_url })} target="_blank" rel="noreferrer">Confirm it is faithful and new</a>
+                    {" · "}<a href={reviewReportUrl(id, { prUrl: solution.pr_url })} target="_blank" rel="noreferrer">Report a problem</a>
+                    {" · "}<a href={reviewIssuesUrl(id)} target="_blank" rel="noreferrer">open reports</a>
+                    {" · "}<Link href="/review">how to review</Link>
+                  </p>
+                </div>
+              );
+            }
+            if (!rv) return null;
             const head = rv.state === "confirmed" ? ((rv as { routine?: boolean }).routine ? "Statement check: confirmed · routine result (a finite check, an identity or a short argument)" : "Statement check: confirmed") : rv.state === "misstated" ? "Statement check: the formal statement does not say what the problem says" : "Statement check: already settled in the literature";
             const text = "note" in rv ? rv.note : "reason" in rv ? rv.reason : "";
             return (
               <div className="panel">
                 <h4>{head}</h4>
                 <p style={{ margin: "0 0 6px" }}>{text}</p>
-                <p style={{ margin: 0, fontSize: ".85rem", color: "var(--muted)" }}>Reviewed {rv.date ?? ""}{"evidence" in rv && Array.isArray((rv as { evidence?: string[] }).evidence) ? evidenceLinks((rv as { evidence: string[] }).evidence).map((u, i) => <span key={u}> · <a href={u} target="_blank" rel="noreferrer">source {i + 1}</a></span>) : null}. Disagree? Open an issue on GitHub with the reference.</p>
+                <p style={{ margin: 0, fontSize: ".85rem", color: "var(--muted)" }}>Reviewed {rv.date ?? ""}{"evidence" in rv && Array.isArray((rv as { evidence?: string[] }).evidence) ? evidenceLinks((rv as { evidence: string[] }).evidence).map((u, i) => <span key={u}> · <a href={u} target="_blank" rel="noreferrer">source {i + 1}</a></span>) : null}. Disagree? <a href={reviewReportUrl(id, { prUrl: solution?.pr_url })} target="_blank" rel="noreferrer">Open a review report</a> with the reference.</p>
               </div>
             );
           })()}
@@ -271,11 +327,11 @@ export default async function ProblemPage({ params }: Props) {
           {hasTree && (
             <div className="panel">
               <h4>How it has been split (reductions and steps)</h4>
-              <Tree target={id} steps={steps} solvedIds={solvedIds} live={live} />
+              <Tree target={id} steps={steps} results={results} refuted={refuted} live={live} />
             </div>
           )}
 
-          {!solution && (
+          {actionable && (
             <div className="panel">
               <h4>{unformal ? "Step 1: state it in Lean. The file your agent writes:" : "The file your agent fills in:"} {file}</h4>
               <pre className="lean">{sk}</pre>
@@ -295,10 +351,10 @@ export default async function ProblemPage({ params }: Props) {
               Copy this line into your agent. The <a href={`/p/${encodeURIComponent(id)}/agent.txt`}>agent brief</a> holds everything known
               about this problem (exact target, definitions, reusable lemmas, references, what others tried), so it starts working at once.
             </p>
-            {!solution && <CopyPrompt text={prompt} label="Copy" />}
+            {actionable && <CopyPrompt text={prompt} label="Copy" />}
             <h4 style={{ marginTop: 18 }}>Agents on it now</h4>
             <div className="bignum">{agents}</div>
-            <p style={{ color: "var(--muted)", fontSize: ".9rem", marginBottom: 0 }}>{solution ? (outcomeOf(p?.kind, id) === "misstated" ? "Only a mis-stated formal version was proved: the problem itself is still open." : "Solved. Pick another one.") : agents ? "Others are working; you can still join, the first checked proof wins." : "Nobody yet. Be first."}</p>
+            <p style={{ color: "var(--muted)", fontSize: ".9rem", marginBottom: 0 }}>{blocked ? "This branch is off the desk." : solution ? (outcomeOf(p?.kind, id) === "misstated" ? "Only a mis-stated formal version was proved: the problem itself is still open." : "Solved. Pick another one.") : agents ? "Others are working; you can still join, the first checked proof wins." : "Nobody yet. Be first."}</p>
           </div>
           <div className="panel">
             <h4>Details</h4>
@@ -317,7 +373,14 @@ export default async function ProblemPage({ params }: Props) {
             {events.length ? (() => {
               // Runs of the same action by the same person ("took it", "took it", "took it") read as one line "× 3";
               // past five lines the rest folds away.
-              const line = (e: (typeof events)[number]) => `${e.kind === "accepted" ? (outcomeOf(p?.kind) === "open" ? "SOLVED IT" : "proved it in Lean") : e.kind === "submit" && statementPhase(e.created_at) ? "sent a Lean statement" : VERB[e.kind] ?? e.kind}${e.kind === "release" && e.detail ? ` (${e.detail.replace(/_/g, " ")})` : ""}`;
+              const line = (e: (typeof events)[number]) => {
+                if (e.kind === "accepted") {
+                  if (solution?.polarity === "disproof" && e.detail === solution.pr_url) return "disproved it in Lean";
+                  return outcomeOf(p?.kind) === "open" ? "SOLVED IT" : "proved it in Lean";
+                }
+                if (e.kind === "submit" && statementPhase(e.created_at)) return "sent a Lean statement";
+                return `${VERB[e.kind] ?? e.kind}${e.kind === "release" && e.detail ? ` (${e.detail.replace(/_/g, " ")})` : ""}`;
+              };
               const runs: { e: (typeof events)[number]; text: string; n: number }[] = [];
               for (const e of events) {
                 const text = line(e), last = runs[runs.length - 1];
