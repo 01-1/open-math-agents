@@ -7,8 +7,9 @@ polynomial relation on their twelve anchors. Witness-set collisions account
 for at most 16 |B| |T| lines. A maximal disjoint family of dependent tuples
 controls the remaining lines. Any subbase avoiding the determinant
 relation bounds those lines by the number of omitted anchors. This
-includes generic plane points and generic parameters of a rational
-polynomial graph with three noncollinear rational sample points.
+includes generic plane points and generic parameters of rational plane
+curves with three noncollinear rational sample points. The unit circle
+uses its stereographic parametrization.
 
 The shared-anchor count uses @bennybuoy's argument in R3.H2.R11.H2.R1.
 -/
@@ -294,27 +295,158 @@ private theorem vertex_cross {R : Type*} [CommRing R] (a b c : Fin 3 → R) :
   funext i
   fin_cases i <;> simp [cross,det,dot] <;> ring
 
-private theorem three_specialization {R : Type*} [CommRing R] (a b c : Fin 2 → R) :
-    witnessDet (![a,b,a,c,b,c,b,a,c,a,c,b] : Fin 12 → Fin 2 → R) =
-      (det (lift a) (lift b) (lift c))^4 := by
+private def homogeneousDet {R : Type*} [CommRing R] (x : Fin 12 → Fin 3 → R) : R :=
+  det
+    (cross (cross (x 0) (x 1)) (cross (x 2) (x 3)))
+    (cross (cross (x 4) (x 5)) (cross (x 6) (x 7)))
+    (cross (cross (x 8) (x 9)) (cross (x 10) (x 11)))
+
+private theorem triple_homogeneous {R : Type*} [CommRing R] (a b c : Fin 3 → R) :
+    homogeneousDet (![a,b,a,c,b,c,b,a,c,a,c,b] : Fin 12 → Fin 3 → R) =
+      (det a b c)^4 := by
   change det
-    (cross (cross (lift a) (lift b)) (cross (lift a) (lift c)))
-    (cross (cross (lift b) (lift c)) (cross (lift b) (lift a)))
-    (cross (cross (lift c) (lift a)) (cross (lift c) (lift b))) = _
-  rw [vertex_cross,vertex_cross,vertex_cross]
-  have turn : det (lift b) (lift c) (lift a) = det (lift a) (lift b) (lift c) := by
-    simp [det,dot,cross]
+    (cross (cross a b) (cross a c))
+    (cross (cross b c) (cross b a))
+    (cross (cross c a) (cross c b)) = _
+  rw [vertex_cross, vertex_cross, vertex_cross]
+  have turn : det b c a = det a b c := by
+    simp [det, dot, cross]
     ring
-  have turn' : det (lift c) (lift a) (lift b) = det (lift a) (lift b) (lift c) := by
-    simp [det,dot,cross]
+  have turn' : det c a b = det a b c := by
+    simp [det, dot, cross]
     ring
-  rw [turn,turn']
-  set d := det (lift a) (lift b) (lift c) with hd
+  rw [turn, turn']
+  set d := det a b c with hd
   calc
-    _ = d^3*det (lift a) (lift b) (lift c) := by
-      simp [det,dot,cross]
+    _ = d^3 * det a b c := by
+      simp [det, dot, cross]
       ring
     _ = d^4 := by rw [← hd]; ring
+
+private theorem three_specialization {R : Type*} [CommRing R] (a b c : Fin 2 → R) :
+    witnessDet (![a,b,a,c,b,c,b,a,c,a,c,b] : Fin 12 → Fin 2 → R) =
+      (det (lift a) (lift b) (lift c))^4 :=
+  triple_homogeneous (lift a) (lift b) (lift c)
+
+private theorem cross_scale {R : Type*} [CommRing R] (s t : R) (a b : Fin 3 → R) :
+    cross (fun i => s * a i) (fun i => t * b i) =
+      fun i => (s * t) * cross a b i := by
+  funext i
+  fin_cases i <;> simp [cross] <;> ring
+
+private theorem det_scale {R : Type*} [CommRing R] (s t u : R) (a b c : Fin 3 → R) :
+    det (fun i => s * a i) (fun i => t * b i) (fun i => u * c i) =
+      (s * (t * u)) * det a b c := by
+  simp [det, dot, cross_scale]
+  ring
+
+private theorem homogeneous_zero {R : Type*} [CommRing R]
+    (x : Fin 12 → Fin 2 → R) (s : Fin 12 → R) (hx : witnessDet x = 0) :
+    homogeneousDet (fun j i => s j * lift (x j) i) = 0 := by
+  simp only [homogeneousDet, cross_scale, det_scale]
+  change _ * witnessDet x = 0
+  rw [hx, mul_zero]
+
+private noncomputable def paramCoords {R : Type*} [CommRing R] [Algebra ℚ R]
+    (F : Fin 3 → Polynomial ℚ) (t : R) : Fin 3 → R :=
+  fun i => (F i).eval₂ (algebraMap ℚ R) t
+
+private noncomputable def paramPoly (F : Fin 3 → Polynomial ℚ) : MvPolynomial (Fin 12) ℚ :=
+  homogeneousDet (fun j => paramCoords F (MvPolynomial.X j))
+
+private theorem param_eval {R : Type*} [CommRing R] [Algebra ℚ R]
+    (F : Fin 3 → Polynomial ℚ) (t : Fin 12 → R) :
+    MvPolynomial.aeval t (paramPoly F) = homogeneousDet (fun j => paramCoords F (t j)) := by
+  let e : MvPolynomial (Fin 12) ℚ →+* R := (MvPolynomial.aeval t).toRingHom
+  have map_det (x : Fin 12 → Fin 3 → MvPolynomial (Fin 12) ℚ) :
+      e (homogeneousDet x) = homogeneousDet (fun j i => e (x j i)) := by
+    simp [homogeneousDet, det, dot, cross]
+  change e (homogeneousDet _) = _
+  rw [map_det]
+  congr 1
+  funext j i
+  unfold paramCoords
+  rw [Polynomial.hom_eval₂]
+  have coeff : e.comp (algebraMap ℚ (MvPolynomial (Fin 12) ℚ)) = algebraMap ℚ R := by
+    ext q
+    exact (MvPolynomial.aeval t).commutes q
+  rw [coeff]
+  simp [e]
+
+private theorem paramPoly_ne_zero (F : Fin 3 → Polynomial ℚ) (a b c : ℚ)
+    (noncol : det (paramCoords F a) (paramCoords F b) (paramCoords F c) ≠ 0) :
+    paramPoly F ≠ 0 := by
+  let t : Fin 12 → ℚ := ![a,b,a,c,b,c,b,a,c,a,c,b]
+  have coords : (fun j => paramCoords F (t j)) =
+      ![paramCoords F a,paramCoords F b,paramCoords F a,paramCoords F c,
+        paramCoords F b,paramCoords F c,paramCoords F b,paramCoords F a,
+        paramCoords F c,paramCoords F a,paramCoords F c,paramCoords F b] := by
+    funext j
+    fin_cases j <;> rfl
+  intro h
+  have he := congrArg (MvPolynomial.aeval t) h
+  rw [param_eval, coords, triple_homogeneous, map_zero] at he
+  exact pow_ne_zero 4 noncol he
+
+/-- Independent parameters on a rationally parametrized plane curve satisfy
+the anchor determinant condition when three rational samples are noncollinear.
+Polynomial numerators and the common denominator are used in homogeneous
+coordinates. -/
+theorem determinantFree_of_rational_param (B : Finset ℝ²) (F : Fin 3 → Polynomial ℚ)
+    (t : ℝ² → ℝ) (a b c : ℚ)
+    (noncol : det (paramCoords F a) (paramCoords F b) (paramCoords F c) ≠ 0)
+    (curve : ∀ p∈B, ∀ i : Fin 2,
+      (F i.castSucc).eval₂ (algebraMap ℚ ℝ) (t p) =
+        (F 2).eval₂ (algebraMap ℚ ℝ) (t p) * p i)
+    (params : ∀ x : Fin 12 → ℝ², Function.Injective x → (∀ i, x i∈B) →
+      AlgebraicIndependent ℚ (fun j => t (x j))) : determinantFree B := by
+  intro x inj inside zero
+  let s : Fin 12 → ℝ := fun j => (F 2).eval₂ (algebraMap ℚ ℝ) (t (x j))
+  have coords : (fun j => paramCoords F (t (x j))) = fun j i => s j * lift (fun k => x j k) i := by
+    funext j i
+    fin_cases i
+    · exact curve (x j) (inside j) 0
+    · exact curve (x j) (inside j) 1
+    · simp [paramCoords, lift, s]
+  have he : MvPolynomial.aeval (fun j => t (x j)) (paramPoly F) = 0 := by
+    rw [param_eval, coords, homogeneous_zero _ _ zero]
+  exact paramPoly_ne_zero F a b c noncol (params x inj inside (he.trans (map_zero _).symm))
+
+/-- The unit circle, away from the stereographic pole, has the determinant
+condition for algebraically independent stereographic parameters. -/
+theorem determinantFree_of_unitCircle (B : Finset ℝ²)
+    (circle : ∀ p∈B, p 0 ^ 2 + p 1 ^ 2 = 1)
+    (pole : ∀ p∈B, p 0 ≠ -1)
+    (params : ∀ x : Fin 12 → ℝ², Function.Injective x → (∀ i, x i∈B) →
+      AlgebraicIndependent ℚ (fun j => x j 1 / (1 + x j 0))) : determinantFree B := by
+  let F : Fin 3 → Polynomial ℚ :=
+    ![1 - Polynomial.X ^ 2, 2 * Polynomial.X, 1 + Polynomial.X ^ 2]
+  let t : ℝ² → ℝ := fun p => p 1 / (1 + p 0)
+  apply determinantFree_of_rational_param B F t 0 1 (-1) _ _ params
+  · have p₀ : paramCoords F (0 : ℚ) = ![1, 0, 1] := by
+      funext i
+      fin_cases i <;> norm_num [F, paramCoords]
+    have p₁ : paramCoords F (1 : ℚ) = ![0, 2, 2] := by
+      funext i
+      fin_cases i <;> norm_num [F, paramCoords]
+    have p₂ : paramCoords F (-1 : ℚ) = ![0, -2, 2] := by
+      funext i
+      fin_cases i <;> norm_num [F, paramCoords]
+    rw [p₀, p₁, p₂]
+    norm_num [det, dot, cross, Matrix.cons_val_two]
+  · intro p hp i
+    have hc := circle p hp
+    have hd : 1 + p 0 ≠ 0 := by
+      intro he
+      apply pole p hp
+      linarith
+    fin_cases i
+    · simp [F, t]
+      field_simp
+      nlinarith [congrArg (fun z : ℝ => p 0 * z) hc]
+    · simp [F, t]
+      field_simp
+      nlinarith [congrArg (fun z : ℝ => p 1 * z) hc]
 
 private noncomputable def graphCoords {R : Type*} [CommRing R] [Algebra ℚ R]
     (f : Polynomial ℚ) (t : R) : Fin 2 → R :=
