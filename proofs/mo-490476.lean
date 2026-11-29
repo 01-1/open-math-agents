@@ -17,12 +17,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_490476.main := by
   constructor
   · intro h
     have h1 := (h Empty Unit Unit (fun e => e.elim)).1
-    have hinj : Function.Injective
-        (precomp (fun e : Empty => (e.elim : Unit)) : (Unit → Unit) → (Empty → Unit)) := by
+    obtain ⟨e, _⟩ := h1.mp (by
       intro g₁ g₂ _
       funext y
-      exact Subsingleton.elim _ _
-    obtain ⟨e, _⟩ := h1.mp hinj ()
+      exact Subsingleton.elim _ _) ()
     exact e.elim
   · intro X Y Z _ f
     unfold precomp
