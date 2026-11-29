@@ -480,3 +480,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a358654.main := by
   unfold A358654Aux.Phi
   rw [(A358654Aux.P_of b1 (Or.inr b2)).2]
   rfl
+
+-- The statement statements/oeis-a358654.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
