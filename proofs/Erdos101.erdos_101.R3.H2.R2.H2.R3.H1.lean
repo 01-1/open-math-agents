@@ -6,6 +6,7 @@ import Mathlib
 -/
 
 -- Credit: @DPS0340 (adapted from reductions/Erdos101.erdos_101.R3.H2.R3.lean, @Masselorc / @barislabs)
+-- Shortening: apply the public surjection cardinality lemma to the same two-point witnesses.
 
 namespace Scratch101AnchorPencil
 
@@ -17,24 +18,19 @@ theorem h1_anchor_pencil :
       (∀ L ∈ L4, L ∈ linesWithPointsFor 4 (T : Set ℝ²)) →
       (L4.filter (fun L => ∃ b ∈ B, b ∈ L)).card ≤ B.card * T.card := by
   intro T B L4 hL4
-  let candidates := (B ×ˢ T).image (fun e => line[ℝ, e.1, e.2])
-  have incl : L4.filter (fun L => ∃ a ∈ B, a ∈ L) ⊆ candidates := by
-    intro L hL
-    obtain ⟨hL_mem, a, ha, onL⟩ := Finset.mem_filter.mp hL
-    have hL' := hL4 L hL_mem
-    dsimp only [linesWithPointsFor] at hL'
-    rcases hL'.1 with ⟨p, hp, q, hq, pq, rfl⟩
-    obtain ⟨x, hx, ne, hline⟩ : ∃ x ∈ T, a ≠ x ∧ x ∈ line[ℝ, p, q] := by
-      by_cases ap : a = p
-      · exact ⟨q, hq, ap ▸ pq, right_mem_affineSpan_pair ..⟩
-      · exact ⟨p, hp, ap, left_mem_affineSpan_pair ..⟩
-    exact Finset.mem_image.mpr
-      ⟨(a, x), Finset.mem_product.mpr ⟨ha, hx⟩,
-        affineSpan_pair_eq_of_mem_of_mem_of_ne onL hline ne⟩
-  calc (L4.filter (fun L => ∃ a ∈ B, a ∈ L)).card
-      ≤ candidates.card := Finset.card_le_card incl
-    _ ≤ (B ×ˢ T).card := Finset.card_image_le
-    _ = B.card * T.card := Finset.card_product ..
+  rw [← Finset.card_product B T]
+  apply Finset.card_le_card_of_surjOn (fun e : ℝ² × ℝ² => line[ℝ, e.1, e.2])
+  intro L hL
+  obtain ⟨hL_mem, a, ha, onL⟩ := Finset.mem_filter.mp hL
+  have hL' := hL4 L hL_mem
+  dsimp only [linesWithPointsFor] at hL'
+  rcases hL'.1 with ⟨p, hp, q, hq, pq, rfl⟩
+  obtain ⟨x, hx, ne, hline⟩ : ∃ x ∈ T, a ≠ x ∧ x ∈ line[ℝ, p, q] := by
+    by_cases ap : a = p
+    · exact ⟨q, hq, ap ▸ pq, right_mem_affineSpan_pair ..⟩
+    · exact ⟨p, hp, ap, left_mem_affineSpan_pair ..⟩
+  exact ⟨(a, x), Finset.mem_product.mpr ⟨ha, hx⟩,
+    affineSpan_pair_eq_of_mem_of_mem_of_ne onL hline ne⟩
 
 end Scratch101AnchorPencil
 

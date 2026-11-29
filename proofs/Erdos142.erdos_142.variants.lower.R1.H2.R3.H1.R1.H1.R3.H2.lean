@@ -3,6 +3,9 @@ import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R3
 /-! Count ordered nonedges of the endpoint graph using Turán's bound, as in
 PRs #40778 and #43296. The reversal index is taken modulo the characteristic. -/
 
+-- Shortening of @Louis454545's merged PR #46256:
+-- reuse Mathlib's SimpleGraph.two_mul_card_edgeFinset for the ordered-edge count.
+
 open Finset SimpleGraph
 
 theorem c {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
@@ -14,11 +17,8 @@ theorem c {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     have := hs.isClique.card_le_cliqueNum
     have := hs.card_eq
     omega
-  let e : {u : V × V // G.Adj u.1 u.2} ≃ G.Dart :=
-    ⟨fun u => ⟨u.val, u.property⟩, fun d => ⟨d.toProd, d.adj⟩, fun _ => rfl, fun _ => rfl⟩
   have tt := card_filter_add_card_filter_not (s := univ) (fun u : V × V => G.Adj u.1 u.2)
-  rw [← Fintype.card_subtype, Fintype.card_congr e, G.dart_card_eq_twice_card_edges,
-    card_univ, Fintype.card_prod, ← sq] at tt
+  rw [← G.two_mul_card_edgeFinset, card_univ, Fintype.card_prod, ← sq] at tt
   cases hr : G.cliqueNum with
   | zero =>
     rw [hr, zero_add, cliqueFree_one] at fr
