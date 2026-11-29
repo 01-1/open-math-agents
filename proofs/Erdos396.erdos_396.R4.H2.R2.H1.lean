@@ -11,3 +11,5 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R4_H2_R2.H1 := by
   ext j
   simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_Icc, Nat.lt_succ_iff,
     two_mul, Nat.add_sub_cancel]
+
+-- re-run check now that the split has merged
