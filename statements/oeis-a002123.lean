@@ -10,13 +10,14 @@ The OEIS title prints minus signs before the previous terms, but that sign
 conflicts with the supplied values and the Haskell recurrence on the source
 page. This statement uses the recurrence from that program:
 a(n) + sum_{q odd prime, q < n} a(n-q) is n when n is prime and 0 otherwise.
-The first two values are zero, and the sequence has offset 1.
+The source sequence has offset 1, with a(1)=a(2)=0. To make it a unique
+function on all of ℕ, this statement explicitly extends it by a(0)=0.
 -/
 
 namespace OMA.S_oeis_a002123
 
 def IsA002123 (a : ℕ → ℤ) : Prop :=
-  a 1 = 0 ∧ a 2 = 0 ∧
+  a 0 = 0 ∧ a 1 = 0 ∧ a 2 = 0 ∧
     ∀ n : ℕ, 2 < n →
       a n +
           (∑ q ∈ (Finset.range n).filter (fun q => Nat.Prime q ∧ 3 ≤ q), a (n - q)) =
