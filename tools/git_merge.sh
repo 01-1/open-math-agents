@@ -173,6 +173,11 @@ try_filtered_group() {
   case "$mode" in
     use) [[ -z $slot_limit ]] || return 1; minimum=4 ;;
     use-triples) [[ -z $slot_limit ]] || return 1; minimum=3 ;;
+    use-small)
+      # A failed filtered push sends each verified request through a separate push.
+      # Keep larger groups together on the ordinary transfer.
+      [[ -z $slot_limit ]] && (( ${#REQS[@]} <= 7 )) || return 1
+      minimum=4 ;;
     use-slot-objects)
       [[ $slot_limit =~ ^[1-9][0-9]?$ && $limit =~ ^[1-9][0-9]?$ ]] && (( slot_limit <= limit )) || return 1
       # Other leaders keep their existing filtered transfer.
