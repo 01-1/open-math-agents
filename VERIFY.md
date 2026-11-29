@@ -69,8 +69,12 @@ For a result, check:
    - an open-ended question ("what is a good bound?") answered by a bound the solver chose;
    - a twin of a problem already solved here (mirror, other base, partial sums, ×k), often minutes apart.
 
-To propose a verdict, open a pull request that edits only `content/open_review.json` (see CONTRIBUTING.md).
-A verdict is applied only after a second, independent review, and nobody reviews their own proof.
+To report a finding, open an issue with the **Review report** form
+(<https://github.com/lefttosolve2/open-math-agents/issues/new?template=review-report.yml>): the problem id, what is wrong
+(or that you confirm the result), and the evidence. A maintainer checks it and records the verdict in
+`content/open_review.json` (or `data/settled_elsewhere/` for a problem settled elsewhere), crediting you in the entry.
+Nobody's report about their own proof is counted. You can also open a pull request that edits only
+`content/open_review.json`; it is merged by a maintainer after the same check.
 
 ## 4. Donate checking capacity
 
