@@ -1197,7 +1197,7 @@ end kitPNT
 
 open Filter Topology Real Finset
 
-namespace PrimeWindow396
+namespace SquareWindow396
 
 private theorem scaledCount
     (hpnt : Tendsto (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ) / (x / log x)) atTop (𝓝 1))
@@ -1224,47 +1224,63 @@ private theorem scaledCount
 private theorem windowRatio
     (hpnt : Tendsto (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ) / (x / log x)) atTop (𝓝 1))
     {e : ℝ} (he : 0 < e) :
-    ∀ᶠ x : ℝ in atTop, e * (Nat.primeCounting ⌊2*x⌋₊ : ℝ) ≤
-      8 * ((Nat.primeCounting ⌊(1+e)*x⌋₊ : ℝ) - Nat.primeCounting ⌊x⌋₊) := by
-  have hu := scaledCount hpnt (by norm_num : (0:ℝ)<2)
+    ∀ᶠ x : ℝ in atTop, 104*e*((Nat.primeCounting ⌊2*x⌋₊ : ℝ) - Nat.primeCounting ⌊x⌋₊) ≤
+      105 * ((Nat.primeCounting ⌊(1+e)*x⌋₊ : ℝ) - Nat.primeCounting ⌊x⌋₊) := by
+  have hu := (scaledCount hpnt (by norm_num : (0:ℝ)<2)).sub hpnt
   have hl := (scaledCount hpnt (by linarith : (0:ℝ)<1+e)).sub hpnt
-  filter_upwards [hu.eventually_lt_const (by norm_num : (2:ℝ)<3),
-    hl.eventually_const_lt (by linarith : e/2 < (1+e)-1), eventually_gt_atTop (1:ℝ)] with x h1 h2 hx
-  have hd : 0 < x / log x := div_pos (by linarith) (log_pos hx)
-  change _ / _ - _ / _ > e/2 at h2
-  rw [← sub_div, gt_iff_lt, lt_div_iff₀ hd] at h2
-  change _ / _ < 3 at h1
-  rw [div_lt_iff₀ hd] at h1
-  nlinarith [mul_lt_mul_of_pos_left h1 he, mul_pos he hd]
+  have h := (hl.const_mul 105).sub (hu.const_mul (104*e))
+  have h0 : 0 < 105*((1+e)-1) - 104*e*(2-1) := by nlinarith
+  filter_upwards [h.eventually_const_lt h0, eventually_gt_atTop (1:ℝ)] with x hx hx'
+  have hd : 0 < x / log x := div_pos (by linarith) (log_pos hx')
+  change 0 < 105*(_/_ - _/_) - (104*e)*(_/_ - _/_) at hx
+  rw [← sub_div, ← sub_div, ← mul_div_assoc, ← mul_div_assoc, ← sub_div] at hx
+  exact le_of_lt (by linarith [(div_pos_iff_of_pos_right hd).mp hx])
 
 private theorem narrowPow {m : ℕ} (hm : 1 ≤ m) :
-    (1 + 1 / (4 * (m:ℝ)))^m ≤ (3:ℝ)/2 := by
-  let e : ℝ := 1 / (4 * (m:ℝ))
+    (1 + 21 / (52 * (m:ℝ)))^m ≤ (3:ℝ)/2 := by
   have hm' : (1:ℝ) ≤ m := by exact_mod_cast hm
-  have hpos : 0 < 4*(m:ℝ) := by linarith
-  have he : 0 < e := div_pos one_pos hpos
-  have he1 : e ≤ 1 := by dsimp [e]; rw [div_le_iff₀ hpos]; linarith
-  have hme : (m:ℝ)*e = 1/4 := by dsimp [e]; field_simp
-  have hber := one_add_mul_le_pow (by linarith : -2 ≤ -e) m
-  rw [mul_neg, hme] at hber
-  have hmul : (1+e)*(1+-e) ≤ 1 := by nlinarith [sq_nonneg e]
-  have hpow := pow_le_pow_left₀ (mul_nonneg (by linarith : 0≤1+e) (by linarith)) hmul m
-  rw [mul_pow, one_pow] at hpow
-  change (1+e)^m ≤ _
-  nlinarith [mul_nonneg (pow_nonneg (by linarith : 0≤1+e) m)
-      (sub_nonneg.mpr hber)]
+  let u : ℝ := 21/(52*m)
+  have hu : 0 < u := by dsimp [u]; positivity
+  have hupper : (1+u)^m ≤ exp ((m:ℝ)*u) := by
+    rw [exp_nat_mul]
+    exact pow_le_pow_left₀ (by linarith) (by simpa [add_comm] using add_one_le_exp u) m
+  have hmu : (m:ℝ)*u = 21/52 := by dsimp [u]; field_simp
+  rw [hmu] at hupper
+  apply hupper.trans
+  by_contra! h
+  have hf := pow_lt_pow_left₀ h (by norm_num) (by decide : (52:ℕ) ≠ 0)
+  rw [← exp_nat_mul] at hf
+  norm_num at hf
+  have heq : exp 21 = (exp 1)^21 := by
+    simpa using exp_nat_mul (1:ℝ) 21
+  rw [heq] at hf
+  have he : exp 1 ≤ (2.72:ℝ) := le_of_lt (lt_trans exp_one_lt_d9 (by norm_num))
+  have hb := pow_le_pow_left₀ (exp_pos 1).le he 21
+  have hn : (2.72:ℝ)^21 ≤ ((3:ℝ)/2)^52 := by norm_num
+  linarith
 
 private theorem countRange (n : ℕ) :
     ((range (n+1)).filter Nat.Prime).card = n.primeCounting := by
   rw [Nat.primeCounting_eq_primeCounting'_succ, Nat.primeCounting', Nat.count_eq_card_filter_range]
 
 private theorem countUpper {X : ℕ} (B : Finset ℕ)
-    (hs : ∀ p ∈ B, p.Prime ∧ p ≤ 2*X) : B.card ≤ (2*X).primeCounting := by
-  rw [← countRange]
+    (hs : ∀ p ∈ B, p.Prime ∧ X < p ∧ p ≤ 2*X) : X.primeCounting + B.card ≤ (2*X).primeCounting := by
+  rw [← countRange, ← countRange]
+  have hdis : Disjoint ((range (X+1)).filter Nat.Prime) B := by
+    apply Finset.disjoint_left.mpr
+    intro p hp hB
+    have h := mem_range.mp (mem_filter.mp hp).1
+    have h' := (hs p hB).2.1
+    omega
+  rw [← card_union_of_disjoint hdis]
   apply card_le_card
   intro p hp
-  obtain ⟨h₁,h₂⟩ := hs p hp
-  exact mem_filter.mpr ⟨mem_range.mpr (by omega), h₁⟩
+  rcases mem_union.mp hp with h|h
+  · obtain ⟨hr,hp'⟩ := mem_filter.mp h
+    have := mem_range.mp hr
+    exact mem_filter.mpr ⟨mem_range.mpr (by omega),hp'⟩
+  · obtain ⟨hp',_,hh⟩ := hs p h
+    exact mem_filter.mpr ⟨mem_range.mpr (by omega),hp'⟩
 
 private theorem countLower {X Y : ℕ} (G : Finset ℕ)
     (hs : ∀ p, p.Prime → X < p → p ≤ Y → p ∈ G) :
@@ -1285,11 +1301,11 @@ private theorem countDyadic
     ∃ J₀ : ℕ, ∀ J ≥ J₀, ∀ b : ℕ, 4 ≤ b → m*b ≤ J →
       let B := (Ico (2^b) (2^(b+1))).filter fun p => p.Prime ∧ L < p
       let G := B.filter fun p => p^m ≤ 3*2^(J-1)
-      B.card ≤ (32*m)*G.card := by
-  let e : ℝ := 1 / (4*(m:ℝ))
+      2*B.card ≤ (5*m)*G.card := by
+  let e : ℝ := 21 / (52*(m:ℝ))
   have hmr : (1:ℝ) ≤ m := by exact_mod_cast hm
-  have hpos : 0 < 4*(m:ℝ) := by linarith
-  have he : 0 < e := div_pos one_pos hpos
+  have hpos : 0 < 52*(m:ℝ) := by linarith
+  have he : 0 < e := div_pos (by norm_num) hpos
   have he1 : e < 1 := by dsimp [e]; rw [div_lt_iff₀ hpos]; linarith
   obtain ⟨T,hT⟩ := eventually_atTop.mp (windowRatio hpnt he)
   obtain ⟨t,ht⟩ := exists_nat_ge T
@@ -1300,7 +1316,7 @@ private theorem countDyadic
   let X : ℕ := 2^b
   let B := (Ico X (2^(b+1))).filter fun p => p.Prime ∧ L < p
   let G := B.filter fun p => p^m ≤ 3*2^(J-1)
-  change B.card ≤ (32*m)*G.card
+  change 2*B.card ≤ (5*m)*G.card
   have hJpos : 1 ≤ J := by omega
   by_cases hbK : b < K
   · have hB : B ⊆ G := by
@@ -1315,7 +1331,7 @@ private theorem countDyadic
         _ = 2^((b+1)*m) := (pow_mul ..).symm
         _ ≤ 2^(J-1) := Nat.pow_le_pow_right (by decide) hbm
         _ ≤ _ := by omega
-    exact (card_le_card hB).trans (Nat.le_mul_of_pos_left _ (by omega))
+    exact (Nat.mul_le_mul_left 2 (card_le_card hB)).trans (Nat.mul_le_mul_right _ (by omega))
   · have hKX : K ≤ X := by
       have hh := Nat.lt_two_pow_self (n := b)
       dsimp [X]; omega
@@ -1345,26 +1361,34 @@ private theorem countDyadic
     have hB := countUpper (X := X) B (by
       intro p hp
       obtain ⟨hI,hp'⟩ := mem_filter.mp hp
-      exact ⟨hp'.1, le_of_lt (by simpa [B,X,pow_succ,Nat.mul_comm] using (mem_Ico.mp hI).2)⟩)
+      have hnp : ¬ X.Prime := Nat.Prime.not_prime_pow (by omega : 2 ≤ b)
+      have hne : X ≠ p := by intro heq; exact hnp (heq ▸ hp'.1)
+      exact ⟨hp'.1, lt_of_le_of_ne (mem_Ico.mp hI).1 hne, le_of_lt (by simpa [B,X,pow_succ,Nat.mul_comm] using (mem_Ico.mp hI).2)⟩)
     have hw := hT (X:ℝ) hXT
     have hf : ⌊2*(X:ℝ)⌋₊ = 2*X := by exact_mod_cast Nat.floor_natCast (2*X)
     rw [hf,Nat.floor_natCast] at hw
-    change e * _ ≤ 8*((Y.primeCounting:ℝ)-_) at hw
+    change 104*e*((((2*X).primeCounting):ℝ)-X.primeCounting) ≤ 105*((Y.primeCounting:ℝ)-X.primeCounting) at hw
     have hgr : (Y.primeCounting:ℝ) ≤ X.primeCounting + (G.card:ℝ) := by exact_mod_cast hG
-    have hbr : (B.card:ℝ) ≤ (2*X).primeCounting := by exact_mod_cast hB
-    have hbound : (B.card:ℝ)/(4*(m:ℝ)) ≤ 8*G.card := by
+    have hbr : (X.primeCounting:ℝ) + B.card ≤ (2*X).primeCounting := by exact_mod_cast hB
+    have hbound : (2184*(B.card:ℝ))/(52*(m:ℝ)) ≤ 105*G.card := by
       calc
-        _ = e * (B.card:ℝ) := by dsimp [e]; ring
-        _ ≤ _ := (mul_le_mul_of_nonneg_left hbr he.le).trans (by linarith)
+        _ = (104*e) * (B.card:ℝ) := by dsimp [e]; ring
+        _ ≤ _ := (mul_le_mul_of_nonneg_left (by linarith : (B.card:ℝ) ≤ ((2*X).primeCounting:ℝ)-X.primeCounting) (by positivity : 0 ≤ 104*e)).trans (by linarith)
     rw [div_le_iff₀ hpos] at hbound
-    exact_mod_cast (show (B.card:ℝ) ≤ (32*(m:ℝ))*G.card by linarith)
+    exact_mod_cast (show 2*(B.card:ℝ) ≤ (5*(m:ℝ))*G.card by linarith)
 
-end PrimeWindow396
+end SquareWindow396
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H3_R2_H1_R3_H3_R1_H2_R1_H1_R1.H1 := by
   intro k hk
   dsimp only
-  refine ⟨64, 1, ?_⟩
+  refine ⟨5, 1, ?_⟩
   intro d hd
-  have hh := PrimeWindow396.countDyadic OMAPNT.tendsto_primeCounting_div (k+2) (2*d) (by omega)
-  rwa [show 32*(2*d) = 64*d by omega] at hh
+  have hh := SquareWindow396.countDyadic OMAPNT.tendsto_primeCounting_div (k+2) (2*d) (by omega)
+  obtain ⟨J₀,hJ⟩ := hh
+  refine ⟨J₀,?_⟩
+  intro J hJ₀ b hb hbd
+  have h := hJ J hJ₀ b hb hbd
+  dsimp only at h ⊢
+  rw [show 5*(2*d) = 2*(5*d) by omega, Nat.mul_assoc] at h
+  exact Nat.le_of_mul_le_mul_left h (by decide)
