@@ -69,7 +69,7 @@ theorem supplier_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     18427 ∣ n ∨ 34687 ∣ n ∨ 36313 ∣ n ∨
     ∃ p : ℕ, p.Prime ∧ p ∣ n ∧ 166393 ≤ p ∧ 271 ∣ p + 1 := by
   classical
-  have pr : Nat.Prime 17 := by decide
+  have pr : Nat.Prime 17 := by norm_num
   obtain ⟨hzn,hs⟩ := simple_of_unique_repeated h.2.ne' rep
   obtain ⟨hP,E⟩ := kernel_balance_one h (Nat.mem_primeFactors.mpr ⟨pr,hzn,h.2.ne'⟩) (by decide) hs
   rw [Nat.factorization_def n Nat.prime_two] at E
@@ -82,7 +82,9 @@ theorem supplier_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   let core : Finset ℕ := {15493,271,3,7,11,13,31,43,61,67,103,127}
   have sub : core ⊆ P := by
     intro d hd
-    have ok : ∀ d ∈ core, d.Prime ∧ d ≠ 2 ∧ d ≠ 17 := by decide +kernel
+    have ok : ∀ d ∈ core, d.Prime ∧ d ≠ 2 ∧ d ≠ 17 := by
+      simp only [core, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+      norm_num
     obtain ⟨dp,d2,d17⟩ := ok d hd
     apply hm d dp d2 d17
     change d ∈ insert 15493 (insert 271 _) at hd
@@ -95,7 +97,7 @@ theorem supplier_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     fun c hc hd => Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc pr).mp (hc.dvd_of_dvd_pow hd))
   obtain ⟨close,_,uniq,_,_,_,_,_⟩ := facts hP hK E
   have hp271 := sub (show 271 ∈ core by decide)
-  have pc : Nat.Prime 271 := by decide
+  have pc : Nat.Prime 271 := by norm_num
   have hd : 271 ∣ (2^(padicValNat 2 n)+1)*(1+17^(n.factorization 17))* ∏ p ∈ P, (p+1) := by
     rw [E]
     exact (Finset.dvd_prod_of_mem (fun p : ℕ => p) hp271).mul_left _
@@ -109,8 +111,13 @@ theorem supplier_cases {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   let forbidden : Finset ℕ := {3,5,7,11,13,19,29,61,71,107,109,139,157,181,199,241}
   have disallow (d : ℕ) (hd : d ∈ forbidden) : ¬ d ∣ p+1 := by
     intro hdp
-    have tab : ∀ d ∈ forbidden, d.Prime ∧ d ≠ 2 ∧ d ∉ ({17} : Finset ℕ) ∧
+    have tabP : ∀ d ∈ forbidden, d.Prime := by
+      simp only [forbidden, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+      norm_num
+    have tabR : ∀ d ∈ forbidden, d ≠ 2 ∧ d ∉ ({17} : Finset ℕ) ∧
         ((d ∉ core ∧ d ≤ 241) ∨ ∃ z ∈ core, d ∣ z+1) := by decide +kernel
+    have tab : ∀ d ∈ forbidden, d.Prime ∧ d ≠ 2 ∧ d ∉ ({17} : Finset ℕ) ∧
+        ((d ∉ core ∧ d ≤ 241) ∨ ∃ z ∈ core, d ∣ z+1) := fun d hd => ⟨tabP d hd, tabR d hd⟩
     obtain ⟨dpr,d2,d17,⟨out,low⟩ | ⟨z,hz,hzd⟩⟩ := tab d hd
     · have hdP := close d dpr d2 d17 p hp hdp
       apply OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1.lower_kill
