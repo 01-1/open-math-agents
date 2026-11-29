@@ -7,19 +7,31 @@ import Mathlib
 -- Catalan(n-1); (b) P(n)(-2) = 0 for n >= 2 and e(n) := P(n)'(-2) obeys
 -- e(n+2) = [n even] 2^(n+1) e((n+2)/2) - 4 e(n+1), whence e(2m) * 2^(v+3) = 2^(4m) * (1 - 2^(v+1)) with
 -- v the 2-adic valuation of m. So an odd prime q dividing the content of P(2m) or P(2m+1) divides
--- 2^(v+1) - 1. What is left are exactly these primes: H1 (even index) and H2 (odd index).
+-- 2^K - 1 with K = v + 1. What is left is split as follows.
+-- H1, H2 (even and odd index): the prime 3 when K is even and not divisible by 3. A proof of these
+-- two exists (3-adic comparison at the cube roots of unity plus a mod-3 power series argument) and
+-- will be filed as proofs of the steps.
+-- H3, H4 (even and odd index): the remaining cases, i.e. primes q >= 5, and q = 3 with 6 | K.
 
 namespace OMA.R_oeis_a347928_R1
 
 open Polynomial OMA.S_oeis_a347928
 
 def H1 : Prop :=
-  ∀ m q : ℕ, 1 ≤ m → q.Prime → q ≠ 2 → q ∣ 2 ^ (padicValNat 2 m + 1) - 1 →
-    ¬ (q : ℤ) ∣ (P (2 * m)).content
+  ∀ m : ℕ, 1 ≤ m → Even (padicValNat 2 m + 1) → ¬ 3 ∣ padicValNat 2 m + 1 →
+    ¬ (3 : ℤ) ∣ (P (2 * m)).content
 
 def H2 : Prop :=
+  ∀ m : ℕ, 1 ≤ m → Even (padicValNat 2 m + 1) → ¬ 3 ∣ padicValNat 2 m + 1 →
+    ¬ (3 : ℤ) ∣ (P (2 * m + 1)).content
+
+def H3 : Prop :=
   ∀ m q : ℕ, 1 ≤ m → q.Prime → q ≠ 2 → q ∣ 2 ^ (padicValNat 2 m + 1) - 1 →
-    ¬ (q : ℤ) ∣ (P (2 * m + 1)).content
+    (q = 3 → 3 ∣ padicValNat 2 m + 1) → ¬ (q : ℤ) ∣ (P (2 * m)).content
+
+def H4 : Prop :=
+  ∀ m q : ℕ, 1 ≤ m → q.Prime → q ≠ 2 → q ∣ 2 ^ (padicValNat 2 m + 1) - 1 →
+    (q = 3 → 3 ∣ padicValNat 2 m + 1) → ¬ (q : ℤ) ∣ (P (2 * m + 1)).content
 
 -- The recurrence
 
@@ -543,8 +555,22 @@ lemma eq_two_pow_of (c : ℤ) (s N : ℕ) (hN : N ≠ 0) (hc0 : 0 ≤ c) (h1 : (
   subst hu1
   simp
 
-theorem main : H1 → H2 → type_of% @OMA.S_oeis_a347928.main := by
-  intro h1 h2 n hn
+lemma three_dvd_even (K : ℕ) (h : 3 ∣ 2 ^ K - 1) : Even K := by
+  by_contra hne
+  obtain ⟨r, rfl⟩ := Nat.not_even_iff_odd.mp hne
+  have h4 : 4 ^ r % 3 = 1 := by
+    rw [Nat.pow_mod]
+    norm_num
+  have h2 : 2 ^ (2 * r + 1) = 2 * 4 ^ r := by
+    rw [pow_succ, pow_mul]
+    norm_num
+    ring
+  rw [h2] at h
+  have hpos : 1 ≤ 4 ^ r := Nat.one_le_pow _ _ (by norm_num)
+  omega
+
+theorem main : H1 → H2 → H3 → H4 → type_of% @OMA.S_oeis_a347928.main := by
+  intro h1 h2 h3 h4 n hn
   rcases Nat.lt_or_ge n 2 with hlt | hge
   · have hn1 : n = 1 := by omega
     subst hn1
@@ -567,8 +593,18 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a347928.main := by
       · obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m := by
           obtain ⟨r, hr⟩ := hev
           exact ⟨r, by omega⟩
-        exact h1 m q (by omega) hq hq2 (even_case m q (by omega) hq hq2 hder) hdvd
+        have hK := even_case m q (by omega) hq hq2 hder
+        by_cases hq3 : q = 3 ∧ ¬ 3 ∣ padicValNat 2 m + 1
+        · obtain ⟨rfl, hnd⟩ := hq3
+          exact h1 m (by omega) (three_dvd_even _ hK) hnd (by exact_mod_cast hdvd)
+        · exact h3 m q (by omega) hq hq2 hK
+            (fun hq3' => by_contra (fun hnd => hq3 ⟨hq3', hnd⟩)) hdvd
       · obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m + 1 := hod
-        exact h2 m q (by omega) hq hq2 (odd_case m q (by omega) hq hq2 hder) hdvd
+        have hK := odd_case m q (by omega) hq hq2 hder
+        by_cases hq3 : q = 3 ∧ ¬ 3 ∣ padicValNat 2 m + 1
+        · obtain ⟨rfl, hnd⟩ := hq3
+          exact h2 m (by omega) (three_dvd_even _ hK) hnd (by exact_mod_cast hdvd)
+        · exact h4 m q (by omega) hq hq2 hK
+            (fun hq3' => by_contra (fun hnd => hq3 ⟨hq3', hnd⟩)) hdvd
 
 end OMA.R_oeis_a347928_R1
