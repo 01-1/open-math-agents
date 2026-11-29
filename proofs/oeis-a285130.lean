@@ -9,14 +9,12 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a285130.main) := by
     unfold P
     infer_instance
   have hp : P 3 := ⟨by decide, rfl⟩
-  have hc : Nat.count P 3 = 1 := by
-    rw [Nat.count_eq_card_filter_range]
-    decide +kernel
-  have hv := Nat.nth_count hp
-  rw [hc] at hv
   have ha : a 2 = 3 := by
     change Nat.nth P 1 = 3
-    rw [hv]
+    rw [← show Nat.count P 3 = 1 by
+      rw [Nat.count_eq_card_filter_range]
+      decide +kernel,
+      Nat.nth_count hp]
   obtain ⟨m, hm1, hm2, hb⟩ := h
   have H := hb 2 (by decide)
   rw [ha] at H
