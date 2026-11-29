@@ -9,7 +9,7 @@ import Credit from "@/components/Credit";
 import { Difficulty } from "@/components/ProblemRow";
 import { getProblem, getFull, skeleton, proofPath, statementSkeleton, prizeOf, META, KIND_LABEL, TASK, answerPlaceholder, settledEntry, resolveId, type Problem } from "@/lib/catalog";
 import { getLiveMap, getActiveIds, getEvents, getSolved, getSteps, type Step, type Solved } from "@/lib/db";
-import { pointsFor } from "@/lib/points";
+import { points as scorePoints } from "@/lib/points";
 import { renderStatement, plain } from "@/lib/render";
 import { STEP_RE, stepSkeleton, parseStep } from "@/lib/steps";
 import { findStep, rootProblem } from "@/lib/stepinfo";
@@ -130,7 +130,7 @@ export default async function ProblemPage({ params }: Props) {
       </>
     );
   } else if (p) {
-    title = p.title; lean = p.lean; file = proofPath(p); sk = skeleton(p, "proof"); points = pointsFor(p.difficulty, p.kind); root = p;
+    title = p.title; lean = p.lean; file = proofPath(p); sk = skeleton(p, "proof"); points = scorePoints(p); root = p;
     body = p.statement
       ? <div className="statement" dangerouslySetInnerHTML={{ __html: renderStatement(p.statement) }} />
       : <p className="statement">No informal statement upstream. The Lean statement below is the problem.</p>;
