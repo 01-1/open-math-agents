@@ -1,7 +1,4 @@
 import FormalConjectures.OEIS.«160324»
-import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Tactic.NormNum.Prime
 
 /-! Disproof of a conjecture of Zhi-Wei Sun on three consecutive polygonal orders.
 Credit: @cjchaffin, with Codex (GPT-6.2 Astra).
@@ -12,7 +9,7 @@ open scoped BigOperators
 
 namespace A160324Disproof
 
-private theorem inert_dvd_components {q u v : ℕ} (hq : q.Prime)
+theorem inert_dvd_components {q u v : ℕ} (hq : q.Prime)
     (hq8 : q % 8 = 5 ∨ q % 8 = 7) (hd : q ∣ v ^ 2 + 2 * u ^ 2) :
     q ∣ u ∧ q ∣ v := by
   let : Fact q.Prime := ⟨hq⟩
@@ -30,10 +27,7 @@ private theorem inert_dvd_components {q u v : ℕ} (hq : q.Prime)
     symm
     apply (div_eq_iff (pow_ne_zero 2 h)).mpr
     linear_combination hz
-  have hv : (v : ZMod q) = 0 := by
-    rw [hu, zero_pow (by decide), mul_zero, add_zero] at hz
-    rw [pow_two, mul_eq_zero] at hz
-    exact hz.elim id id
+  have hv : (v : ZMod q) = 0 := by grind
   exact ⟨(ZMod.natCast_eq_zero_iff u q).mp hu, (ZMod.natCast_eq_zero_iff v q).mp hv⟩
 
 theorem norm_even_factor {q : ℕ} (hq : q.Prime) (hq8 : q % 8 = 5 ∨ q % 8 = 7)
@@ -44,13 +38,8 @@ theorem norm_even_factor {q : ℕ} (hq : q.Prime) (hq8 : q % 8 = 5 ∨ q % 8 = 7
   | h N ih =>
     by_cases hd : q ∣ N
     · obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := inert_dvd_components hq hq8 (hN.symm ▸ hd)
-      have hEq : N = q ^ 2 * (b ^ 2 + 2 * a ^ 2) := by
-        rw [← hN, ha, hb]
-        ring
-      have hpos : 0 < b ^ 2 + 2 * a ^ 2 := by
-        have hp := Nat.pos_of_ne_zero (show b ^ 2 + 2 * a ^ 2 ≠ 0 by
-          intro h; rw [hEq, h, mul_zero] at hn; omega)
-        exact hp
+      have hEq : N = q ^ 2 * (b ^ 2 + 2 * a ^ 2) := by grind
+      have hpos : 0 < b ^ 2 + 2 * a ^ 2 := by aesop
       have hLt : b ^ 2 + 2 * a ^ 2 < N := by
         rw [hEq]
         have hq2 : 1 < q ^ 2 := by have := hq.two_le; nlinarith
@@ -126,7 +115,7 @@ open Filter
 
 namespace A160324Disproof
 
-private theorem twice_polygonal (k x : ℕ) (hk : 2 ≤ k) :
+theorem twice_polygonal (k x : ℕ) (hk : 2 ≤ k) :
     2 * (OeisA160324.polygonalNumber k x : ℤ) =
       ((k : ℤ) - 2) * (x : ℤ) * ((x : ℤ) - 1) + 2 * (x : ℤ) := by
   cases x with
@@ -139,22 +128,22 @@ private theorem twice_polygonal (k x : ℕ) (hk : 2 ≤ k) :
     push_cast [Nat.cast_sub hk]
     linear_combination ((k : ℤ) - 2) * hf
 
-private def rootValue (k : ℕ) := 1019 ^ (80 * k + 1)
+def rootValue (k : ℕ) := 1019 ^ (80 * k + 1)
 
-private def witness (k : ℕ) := (rootValue k ^ 2 - 392089) / 35904
+def witness (k : ℕ) := (rootValue k ^ 2 - 392089) / 35904
 
-private theorem root_congruence (k : ℕ) : rootValue k ≡ 1019 [MOD 35904] := by
+theorem root_congruence (k : ℕ) : rootValue k ≡ 1019 [MOD 35904] := by
   have h : (1019 : ℕ) ^ 80 ≡ 1 [MOD 35904] := by decide
   unfold rootValue
   rw [pow_succ, pow_mul]
   simpa only [one_pow, one_mul] using (h.pow k).mul (Nat.ModEq.refl (1019 : ℕ))
 
-private theorem root_lower (k : ℕ) : 1019 ≤ rootValue k := by
+theorem root_lower (k : ℕ) : 1019 ≤ rootValue k := by
   unfold rootValue
   rw [pow_succ]
   exact Nat.le_mul_of_pos_left _ (Nat.pow_pos (by decide))
 
-private theorem witness_equation (k : ℕ) :
+theorem witness_equation (k : ℕ) :
     rootValue k ^ 2 = 392089 + 35904 * witness k := by
   have hr := root_lower k
   have hbound : 392089 ≤ rootValue k ^ 2 := by nlinarith
@@ -165,12 +154,12 @@ private theorem witness_equation (k : ℕ) :
   unfold witness
   omega
 
-private theorem root_mod_sixteen (k : ℕ) : ((rootValue k : ℤ) % 16) = 11 := by
+theorem root_mod_sixteen (k : ℕ) : ((rootValue k : ℤ) % 16) = 11 := by
   have h := (root_congruence k).of_dvd (by decide : (16 : ℕ) ∣ 35904)
   have hh : rootValue k % 16 = (11 : ℕ) := h
   exact_mod_cast hh
 
-private theorem witness_no_representation (k x y z : ℕ) :
+theorem witness_no_representation (k x y z : ℕ) :
     witness k ≠ OeisA160324.polygonalNumber 34 x +
       OeisA160324.polygonalNumber 35 y + OeisA160324.polygonalNumber 36 z := by
   intro h
@@ -204,7 +193,7 @@ private theorem witness_no_representation (k x y z : ℕ) :
     have hpp : 0 < (s - t) * (s + t) := by rw [hnorm]; positivity
     rcases mul_pos_iff.mp hpp with hh | hh
     · exact hh
-    · exfalso; linarith [hh.1, hh.2]
+    · omega
   let A := (s - t) / 2
   let B := (s + t) / 4
   have hsm : s % 16 = 11 := root_mod_sixteen k
@@ -214,25 +203,16 @@ private theorem witness_no_representation (k x y z : ℕ) :
   have hAmod : A % 8 = 5 := by dsimp [A]; omega
   have hAz : 0 < A := by omega
   have hBz : 0 < B := by omega
-  have hAB : A * B = 17 * (v ^ 2 + 2 * u ^ 2) := by
-    have he : 8 * (A * B) = 8 * (17 * (v ^ 2 + 2 * u ^ 2)) := by
-      linear_combination hnorm + (s + t) * hA + 2 * A * hB
-    exact mul_left_cancel₀ (by decide : (8 : ℤ) ≠ 0) he
+  have hAB : A * B = 17 * (v ^ 2 + 2 * u ^ 2) := by grind
   have hNatA : (A.toNat : ℤ) = A := Int.toNat_of_nonneg hAz.le
   have hNatB : (B.toNat : ℤ) = B := Int.toNat_of_nonneg hBz.le
-  have ha₈ : A.toNat % 8 = 5 := by
-    have hf : ((A.toNat : ℤ) % 8) = 5 := by rw [hNatA]; exact hAmod
-    exact_mod_cast hf
-  have hb₀ : 0 < B.toNat := by
-    have hf : (0 : ℤ) < (B.toNat : ℤ) := by rw [hNatB]; exact hBz
-    exact_mod_cast hf
+  have ha₈ : A.toNat % 8 = 5 := by omega
+  have hb₀ : 0 < B.toNat := by omega
   have hn_cast : ((v.natAbs ^ 2 + 2 * u.natAbs ^ 2 : ℕ) : ℤ) =
       v ^ 2 + 2 * u ^ 2 := by
     push_cast
     rw [sq_abs, sq_abs]
-  have hN₀ : 0 < v.natAbs ^ 2 + 2 * u.natAbs ^ 2 := by
-    have hf : 0 < ((v.natAbs ^ 2 + 2 * u.natAbs ^ 2 : ℕ) : ℤ) := by rw [hn_cast]; exact hNpos
-    exact_mod_cast hf
+  have hN₀ : 0 < v.natAbs ^ 2 + 2 * u.natAbs ^ 2 := by omega
   have hsumN : A.toNat + 2 * B.toNat = 1019 ^ (80 * k + 1) := by
     have hs' : A + 2 * B = (1019 ^ (80 * k + 1) : ℕ) := by change A + 2 * B = s; omega
     rw [← hNatA, ← hNatB] at hs'
@@ -245,18 +225,15 @@ private theorem witness_no_representation (k x y z : ℕ) :
     exact hAB
   exact no_norm_product ha₈ hb₀ hN₀ hsumN hprodN
 
-private theorem witnesses_unbounded (N : ℕ) : ∃ k, N ≤ witness k := by
+theorem witnesses_unbounded (N : ℕ) : ∃ k, N ≤ witness k := by
   let k := 392089 + 35904 * N + 1
   have hpow : 80 * k + 1 < rootValue k := by
     unfold rootValue
     exact Nat.lt_pow_self (by decide)
   have hs : 0 < rootValue k := by omega
-  have hsq : rootValue k ≤ rootValue k ^ 2 := by
-    simpa only [pow_two] using Nat.le_mul_of_pos_left (rootValue k) hs
+  have hsq : rootValue k ≤ rootValue k ^ 2 := by nlinarith
   have he := witness_equation k
-  have hr : 392089 + 35904 * N < rootValue k := by
-    have hk : 392089 + 35904 * N < 80 * k + 1 := by dsimp [k]; omega
-    exact hk.trans hpow
+  have hr : 392089 + 35904 * N < rootValue k := by omega
   refine ⟨k, ?_⟩
   omega
 
