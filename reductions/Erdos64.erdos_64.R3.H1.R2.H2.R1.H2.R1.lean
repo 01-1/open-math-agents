@@ -23,6 +23,26 @@ in PR #31338. At a cubic exceptional vertex a single edge meets every odd
 cycle and avoids every even cycle. Its deletion gives a bipartite graph
 whose two possible degree deficits are in the same color class.
 
+The cubic-apex branch has a further structural reduction. In a connected
+bipartite graph with at most two degree-two defects, a degree-four-or-higher
+vertex forces a cycle of length 4, 6, 8 or 16 through order 70, or through
+77 with just one actual defect. The two defects may be in either color. In the
+same-color application the bipartite degree sums force a high-degree vertex.
+
+Here is the local count. Assume all cycles have length greater than eight.
+Only two directions at the root can encounter a defect before depth five.
+Two other directions each offer two forward branches with eight leaves each.
+If the fifth sphere has at most 23 vertices, two leaves lie in different
+subbranches on both sides and give two internally disjoint paths of length
+eight. Avoiding this 16-cycle therefore costs at least 24 fifth-layer vertices.
+A defect at distance 1, 2, or 3 costs 7, 3, or 1 vertices in the preceding
+layers. The resulting lower bound is stated in `orderBoundWithoutSixteen`.
+
+J. Tranquilli (arXiv:2608.02675) uses the cubic Moore bound to force a
+hexagon below order 62. The argument here treats irregular graphs and degree
+defects, and uses intersecting branches to force length 16. No enumeration
+of ambient graphs or external computational certificate is used.
+
 This builds on foldRegionDetour and splitCycleAtPorts from the ancestor
 reduction. The published computational bounds of Ducoffe and Dumitru
 (arXiv:2609.28594) give context for the remaining finite questions.
@@ -595,6 +615,708 @@ theorem singleEdgeDegrees {V : Type*} [Fintype V] (K : SimpleGraph V) [Decidable
   ext u
   simp [J, deleteEdges_adj, vz, vt]
 
+namespace SmallCycles
+
+open Finset
+open OMA.R_Erdos64_erdos_64_R3_H1_R2 (joinTerminalPaths)
+
+/-- Below half the girth a vertex in a positive distance layer has exactly one
+neighbor in the preceding layer. -/
+theorem uniquePredecessor {V : Type*} {G : SimpleGraph V} {x v : V}
+    (reach : G.Reachable x v) {i : ℕ} (dist : G.dist x v = i + 1)
+    (short : ∀ (w : V) (p : G.Walk w w), p.IsCycle → 2 * (i + 1) < p.length) :
+    ∃! u, G.Adj v u ∧ G.dist x u = i := by
+  obtain ⟨p, lp⟩ := reach.exists_walk_length_eq_dist
+  have pos : ¬ p.Nil := by intro h; have := h.length_eq_zero; omega
+  have edge := p.adj_penultimate pos
+  have prev : G.dist x p.penultimate = i := by
+    have len := G.dist_le p.dropLast
+    have low := edge.reachable.dist_triangle_right x
+    rw [dist_eq_one_iff_adj.mpr edge] at low
+    rw [Walk.length_dropLast] at len
+    omega
+  refine ⟨p.penultimate, ⟨edge.symm, prev⟩, ?_⟩
+  rintro u ⟨vu, du⟩
+  obtain ⟨q, lq⟩ := (reach.trans vu.reachable).exists_walk_length_eq_dist
+  let r := q.concat vu.symm
+  have lr : r.length = G.dist x v := by simp [r, lq, du, dist]
+  have eq : r = p := by
+    by_contra ne
+    obtain ⟨w, _, _, c, hc, le⟩ := (r.isPath_of_length_eq_dist lr).exists_isCycle_length_le_add_of_ne
+      (p.isPath_of_length_eq_dist lp) ne
+    have := short w c hc
+    omega
+  simpa [r, Walk.penultimate_concat] using congrArg Walk.penultimate eq
+
+/-- Distance parity is determined by the colors in a connected component. -/
+theorem evenDistIff {V : Type*} {G : SimpleGraph V} (c : G.Coloring Bool)
+    {x y : V} (r : G.Reachable x y) : Even (G.dist x y) ↔ c x = c y := by
+  obtain ⟨p, lp⟩ := r.exists_walk_length_eq_dist
+  rw [← lp, c.even_length_iff_congr p]
+  exact Bool.eq_iff_iff.symm
+
+/-- An edge in a two-colored graph joins consecutive distance layers. -/
+theorem adjacentLevels {V : Type*} {G : SimpleGraph V} (c : G.Coloring Bool)
+    {x u v : V} (r : G.Reachable x u) (e : G.Adj u v) :
+    G.dist x v = G.dist x u + 1 ∨ G.dist x u = G.dist x v + 1 := by
+  have diff : G.dist x v ≠ G.dist x u := by
+    intro eq
+    have parity := (evenDistIff c r).symm.trans (eq ▸ evenDistIff c (r.trans e.reachable))
+    have bad := c.valid e
+    cases h : c x <;> cases hu : c u <;> cases hv : c v <;> simp_all
+  rcases e.diff_dist_adj (u := x) with h | h | h <;> omega
+
+/-- Count edges between consecutive spheres twice. Each vertex in the outer
+sphere has one predecessor and each vertex of the inner sphere has one edge
+pointing back towards the root. -/
+theorem sphereRecurrence {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (conn : G.Connected) (c : G.Coloring Bool) (x : V) (i : ℕ) (pos : 1 ≤ i)
+    (short : ∀ w (p : G.Walk w w), p.IsCycle → 2 * (i + 1) < p.length) :
+    let S := fun n => univ.filter (fun u => G.dist x u = n)
+    (S (i + 1)).card + (S i).card = ∑ u ∈ S i, G.degree u := by
+  classical
+  let S := fun n => univ.filter (fun u => G.dist x u = n)
+  change (S (i + 1)).card + (S i).card = _
+  have mem {n u} : u ∈ S n ↔ G.dist x u = n := by simp [S]
+  have inward (j : ℕ) (bound : j ≤ i) (v : V) (hv : v ∈ S (j + 1)) :
+      ((S j).filter (G.Adj v)).card = 1 := by
+    obtain ⟨a, ha, unique⟩ := uniquePredecessor (conn x v) (mem.mp hv)
+      (fun w p hp => by have := short w p hp; omega)
+    apply card_eq_one.mpr
+    refine ⟨a, ?_⟩
+    ext b
+    simpa [mem] using (show (G.dist x b = j ∧ G.Adj v b) ↔ b = a from
+      ⟨fun ⟨d,e⟩ => unique b ⟨e,d⟩, fun eq => eq ▸ ⟨ha.2,ha.1⟩⟩)
+  have outward (u : V) (hu : u ∈ S i) :
+      ((S (i + 1)).filter (G.Adj u)).card + 1 = G.degree u := by
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i ≠ 0)
+    have part : ((S (j + 1 + 1)).filter (G.Adj u)) ∪ ((S j).filter (G.Adj u)) = G.neighborFinset u := by
+      ext v
+      simp only [Finset.mem_union, Finset.mem_filter, mem, mem_neighborFinset]
+      constructor
+      · tauto
+      · intro e
+        have alt := adjacentLevels c (conn x u) e
+        have := mem.mp hu
+        rcases alt with d | d
+        · exact Or.inl ⟨by omega, e⟩
+        · exact Or.inr ⟨by omega, e⟩
+    have disj : Disjoint ((S (j + 1 + 1)).filter (G.Adj u)) ((S j).filter (G.Adj u)) := by
+      apply Finset.disjoint_left.mpr
+      intro v hv hv'
+      have h := mem.mp (Finset.mem_filter.mp hv).1
+      have h' := mem.mp (Finset.mem_filter.mp hv').1
+      omega
+    have eq := Finset.card_union_of_disjoint disj
+    rw [part, card_neighborFinset_eq_degree, inward j (by omega) u hu] at eq
+    exact eq.symm
+  have cross := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
+    (s := S i) (t := S (i + 1)) G.Adj
+  change (∑ u ∈ S i, ((S (i + 1)).filter (G.Adj u)).card) =
+    ∑ v ∈ S (i + 1), ((S i).filter (fun u => G.Adj u v)).card at cross
+  have single (v : V) (hv : v ∈ S (i + 1)) : ((S i).filter (fun u => G.Adj u v)).card = 1 := by
+    simpa only [G.adj_comm v] using inward i le_rfl v hv
+  rw [Finset.sum_congr rfl (fun v hv => single v hv)] at cross
+  simp at cross
+  rw [← Finset.sum_congr rfl (fun u hu => outward u hu), Finset.sum_add_distrib, cross]
+  simp
+
+/-- Two candidate predecessors of the same vertex coincide below half the girth. -/
+theorem sameFirst {V : Type*} {G : SimpleGraph V} (conn : G.Connected)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length)
+    {x a b z : V} (xa : G.Adj x a) (xb : G.Adj x b) {i : ℕ} (hi : i ≤ 3)
+    (dx : G.dist x z = i + 1) (da : G.dist a z = i) (db : G.dist b z = i) : a = b := by
+  obtain ⟨v, _, uniq⟩ := uniquePredecessor (conn z x) ((G.dist_comm (u := z) (v := x)).trans dx)
+    (fun v p hp => by have := short v p hp; omega)
+  exact (uniq a ⟨xa, (G.dist_comm (u := z) (v := a)).trans da⟩).trans
+    (uniq b ⟨xb, (G.dist_comm (u := z) (v := b)).trans db⟩).symm
+
+/-- A short geodesic starting from `u` through `a` points away from any other
+neighbor `h` of `u`. A shortcut through `h` would give two first steps. -/
+theorem coneDistance {V : Type*} {G : SimpleGraph V} (conn : G.Connected) (c : G.Coloring Bool)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) {h u a z : V}
+    (hu : G.Adj h u) (ua : G.Adj u a) (ah : a ≠ h) {i : ℕ} (hi : i ≤ 3)
+    (du : G.dist u z = i + 1) (da : G.dist a z = i) : G.dist h z = i + 2 := by
+  have alt := adjacentLevels c (conn z u) hu.symm
+  rw [G.dist_comm (u := z) (v := u), G.dist_comm (u := z) (v := h)] at alt
+  rcases alt with e | e
+  · omega
+  · exact (ah (sameFirst conn short ua hu.symm hi du da (by omega))).elim
+
+/-- In a geodesic branch the number of vertices at least doubles at a forward
+step if all parents have degree at least three and shortest paths stay unique. -/
+theorem branchGrowth {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (conn : G.Connected) (c : G.Coloring Bool) {u a : V} (ua : G.Adj u a) (i : ℕ) (hi : i ≤ 2)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) :
+    let T := fun j => univ.filter (fun z => G.dist u z = j + 1 ∧ G.dist a z = j)
+    (∀ z ∈ T i, 3 ≤ G.degree z) → 2 * (T i).card ≤ (T (i + 1)).card := by
+  classical
+  let T := fun j => univ.filter (fun z => G.dist u z = j + 1 ∧ G.dist a z = j)
+  change (∀ z ∈ T i, 3 ≤ G.degree z) → 2 * (T i).card ≤ (T (i + 1)).card
+  intro floor
+  have mem {j z} : z ∈ T j ↔ G.dist u z = j + 1 ∧ G.dist a z = j := by simp [T]
+  have forward (z : V) (hz : z ∈ T i) : 2 ≤ ((T (i + 1)).filter (G.Adj z)).card := by
+    obtain ⟨du, da⟩ := mem.mp hz
+    obtain ⟨b, hb, uniq⟩ := uniquePredecessor (conn u z) du
+      (fun v p hp => by have := short v p hp; omega)
+    have incl : (G.neighborFinset z).erase b ⊆ (T (i + 1)).filter (G.Adj z) := by
+      intro w hw
+      obtain ⟨ne, e⟩ := Finset.mem_erase.mp hw
+      have zw := (G.mem_neighborFinset z w).mp e
+      have diff := adjacentLevels c (conn u z) zw
+      have up : G.dist u w = i + 2 := by
+        by_contra fail
+        exact ne (uniq w ⟨zw, by omega⟩)
+      have delta := adjacentLevels c (conn a z) zw
+      have ref := adjacentLevels c (conn w u) ua
+      rw [G.dist_comm (u := w) (v := u), G.dist_comm (u := w) (v := a)] at ref
+      exact mem_filter.mpr ⟨mem.mpr ⟨up, by omega⟩, zw⟩
+    have low := Finset.pred_card_le_card_erase (s := G.neighborFinset z) (a := b)
+    rw [card_neighborFinset_eq_degree] at low
+    have := card_le_card incl
+    have := floor z hz
+    omega
+  have backward (w : V) (hw : w ∈ T (i + 1)) :
+      ((T i).filter (fun z => G.Adj z w)).card ≤ 1 := by
+    obtain ⟨b, _, uniq⟩ := uniquePredecessor (conn u w) (mem.mp hw).1
+      (fun v p hp => by have := short v p hp; omega)
+    apply card_le_one.mpr
+    intro z hz z' hz'
+    obtain ⟨zT, e⟩ := mem_filter.mp hz
+    obtain ⟨zT', e'⟩ := mem_filter.mp hz'
+    exact (uniq z ⟨e.symm, (mem.mp zT).1⟩).trans (uniq z' ⟨e'.symm, (mem.mp zT').1⟩).symm
+  have left := Finset.sum_le_sum (s := T i) forward
+  have right := Finset.sum_le_sum (s := T (i + 1)) backward
+  have cross := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
+    (s := T i) (t := T (i + 1)) G.Adj
+  change (∑ z ∈ T i, ((T (i + 1)).filter (G.Adj z)).card) =
+    ∑ w ∈ T (i + 1), ((T i).filter (fun z => G.Adj z w)).card at cross
+  simp only [sum_const, smul_eq_mul, Nat.mul_one] at left right
+  omega
+
+/-- Below an ordinary neighbor of the high vertex, each specified forward
+branch supplies at least eight distinct endpoints in the fifth layer. -/
+theorem eightLeavesInBranch {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (conn : G.Connected) (c : G.Coloring Bool) {h u a : V} (hu : G.Adj h u)
+    (ua : G.Adj u a) (ah : a ≠ h)
+    (clean : ∀ z, G.dist u z ≤ 3 → G.dist h z = G.dist u z + 1 → 3 ≤ G.degree z)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) :
+    8 ≤ (univ.filter (fun z => G.dist u z = 4 ∧ G.dist a z = 3)).card := by
+  classical
+  let T := fun j => univ.filter (fun z => G.dist u z = j + 1 ∧ G.dist a z = j)
+  have grow (i : ℕ) (hi : i ≤ 2) : 2 * (T i).card ≤ (T (i + 1)).card := by
+    apply branchGrowth G conn c ua i hi short
+    intro z hz
+    obtain ⟨du, da⟩ := (mem_filter.mp hz).2
+    have depth := coneDistance conn c short hu ua ah (by omega) du da
+    exact clean z (by omega) (by omega)
+  have base : 1 ≤ (T 0).card := Finset.card_pos.mpr ⟨a, by simp [T, ua]⟩
+  have g0 := grow 0 (by decide)
+  have g1 := grow 1 (by decide)
+  have g2 := grow 2 (by decide)
+  change 2 * (T 0).card ≤ (T 1).card at g0
+  change 2 * (T 1).card ≤ (T 2).card at g1
+  change 2 * (T 2).card ≤ (T 3).card at g2
+  change 8 ≤ (T 3).card
+  omega
+
+/-- Two degree exceptions spoil at most two directions at the root. Geodesics
+of lengths at most four choose a unique first edge. -/
+theorem twoCleanBranches {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (conn : G.Connected) {h s t : V} (high : 4 ≤ G.degree h)
+    (rest : ∀ v, v ≠ s → v ≠ t → 3 ≤ G.degree v)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) :
+    let clean := fun u => ∀ z, G.dist u z ≤ 3 → G.dist h z = G.dist u z + 1 → 3 ≤ G.degree z
+    ∃ u v, G.Adj h u ∧ G.Adj h v ∧ u ≠ v ∧ clean u ∧ clean v := by
+  classical
+  let spoiled := fun z u => G.Adj h u ∧ G.dist u z ≤ 3 ∧ G.dist h z = G.dist u z + 1
+  have mark (z : V) : ∃ b, ∀ u, spoiled z u → u = b := by
+    by_cases existsBranch : ∃ b, spoiled z b
+    · obtain ⟨b, hb, small, db⟩ := existsBranch
+      refine ⟨b, ?_⟩
+      rintro u ⟨hu, _, du⟩
+      exact sameFirst conn short hu hb small db (by omega) rfl
+    · exact ⟨h, fun u hu => (existsBranch ⟨u, hu⟩).elim⟩
+  obtain ⟨b, first⟩ := mark s
+  obtain ⟨d, second⟩ := mark t
+  let N := ((G.neighborFinset h).erase b).erase d
+  have enough : 1 < N.card := by
+    have l := pred_card_le_card_erase (s := G.neighborFinset h) (a := b)
+    have r := pred_card_le_card_erase (s := (G.neighborFinset h).erase b) (a := d)
+    rw [card_neighborFinset_eq_degree] at l
+    dsimp [N]; omega
+  obtain ⟨u, hu, v, hv, uv⟩ := one_lt_card.mp enough
+  have info (x : V) (hx : x ∈ N) : G.Adj h x ∧ ∀ z, G.dist x z ≤ 3 →
+      G.dist h z = G.dist x z + 1 → 3 ≤ G.degree z := by
+    simp only [N, mem_erase, mem_neighborFinset] at hx
+    refine ⟨hx.2.2, ?_⟩
+    intro z small len
+    apply rest z
+    · rintro rfl; exact hx.2.1 (first x ⟨hx.2.2, small, len⟩)
+    · rintro rfl; exact hx.1 (second x ⟨hx.2.2, small, len⟩)
+  exact ⟨u, v, (info u hu).1, (info v hv).1, uv, (info u hu).2, (info v hv).2⟩
+
+/-- The distance-sensitive defect costs of the first five spheres are 7, 3, 1
+at distances 1, 2, 3. Vertices at distance at least four have no cost here. -/
+theorem weightedSphereBudget {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (conn : G.Connected) (c : G.Coloring Bool) (h s t : V) (floor : ∀ v, 2 ≤ G.degree v)
+    (rest : ∀ v, v ≠ s → v ≠ t → 3 ≤ G.degree v)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) :
+    let loss := fun z => if G.degree z = 2 then
+      (if G.dist h z = 1 then 7 else if G.dist h z = 2 then 3 else if G.dist h z = 3 then 1 else 0) else 0
+    1 + 15 * G.degree h + (univ.filter (fun z => G.dist h z = 5)).card ≤
+      Fintype.card V + loss s + loss t := by
+  classical
+  let S := fun i => univ.filter (fun z => G.dist h z = i)
+  let flag := fun i z => if G.degree z = 2 ∧ G.dist h z = i then 1 else 0
+  let loss := fun z => if G.degree z = 2 then
+      (if G.dist h z = 1 then 7 else if G.dist h z = 2 then 3 else if G.dist h z = 3 then 1 else 0) else 0
+  change 1 + 15 * G.degree h + (S 5).card ≤ Fintype.card V + loss s + loss t
+  have cost (z : V) : 7 * flag 1 z + 3 * flag 2 z + flag 3 z = loss z := by
+    dsimp only [flag, loss]; split_ifs <;> omega
+  have d0 : 1 ≤ (S 0).card := card_pos.mpr ⟨h, by simp [S]⟩
+  have one : S 1 = G.neighborFinset h := by ext z; simp [S]
+  have d1 : (S 1).card = G.degree h := by rw [one, card_neighborFinset_eq_degree]
+  have recur (i : ℕ) (lo : 1 ≤ i) (hi : i ≤ 3) :
+      2 * (S i).card ≤ (S (i + 1)).card + flag i s + flag i t := by
+    have count := sphereRecurrence G conn c h i lo (fun v p hp => by have := short v p hp; omega)
+    change (S (i + 1)).card + (S i).card = ∑ z ∈ S i, G.degree z at count
+    let credit := fun (w z : V) => if w = z then (if G.degree z = 2 then 1 else 0) else 0
+    have adjusted (w : V) : 3 ≤ G.degree w + credit w s + credit w t := by
+      by_cases dw : G.degree w = 2
+      · have whereIs : w = s ∨ w = t := by by_contra! a; have := rest w a.1 a.2; omega
+        rcases whereIs with rfl | rfl <;> simp [credit, dw]
+      · have := floor w; omega
+    have charges (z : V) : (∑ w ∈ S i, credit w z) = flag i z := by
+      simp only [credit, sum_ite_eq', flag]; by_cases d : G.degree z = 2 <;> simp [d, S]
+    have sumAdj := Finset.sum_le_sum (s := S i) (fun w _ => adjusted w)
+    simp only [sum_const, smul_eq_mul, sum_add_distrib, charges] at sumAdj
+    omega
+  have a := recur 1 (by decide) (by decide)
+  have b := recur 2 (by decide) (by decide)
+  have d := recur 3 (by decide) (by decide)
+  change 2 * (S 1).card ≤ (S 2).card + _ + _ at a
+  change 2 * (S 2).card ≤ (S 3).card + _ + _ at b
+  change 2 * (S 3).card ≤ (S 4).card + _ + _ at d
+  have total := Finset.sum_card_fiberwise_eq_card_filter (univ : Finset V) (range 6) (G.dist h)
+  change (∑ i ∈ range 6, (S i).card) = _ at total
+  have bound := total.trans_le (Finset.card_le_univ _)
+  simp only [sum_range_succ, sum_range_zero, zero_add] at bound
+  have l := cost s
+  have r := cost t
+  omega
+
+/-- Every vertex of a shortest walk splits its length additively. -/
+private theorem intervalOfMem {V : Type*} {G : SimpleGraph V} (conn : G.Connected)
+    {a b : V} (p : G.Walk a b) (lp : p.length = G.dist a b) {w : V} (mem : w ∈ p.support) :
+    G.dist a w + G.dist w b = G.dist a b := by
+  obtain ⟨q, r, eq⟩ := p.mem_support_iff_exists_append.mp mem
+  have t : G.dist a b ≤ G.dist a w + G.dist w b := conn.dist_triangle
+  have l := G.dist_le q
+  have m := G.dist_le r
+  rw [eq, Walk.length_append] at lp
+  omega
+
+/-- A shortest arm into the fifth layer, with metric labels at every vertex.
+The labels distinguish different first steps and different root branches. -/
+private theorem branchArm {V : Type*} {G : SimpleGraph V} (conn : G.Connected) (c : G.Coloring Bool)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) {h u a z : V}
+    (hu : G.Adj h u) (ua : G.Adj u a) (ah : a ≠ h) (du : G.dist u z = 4) (da : G.dist a z = 3) :
+    ∃ p : G.Walk u z, p.IsPath ∧ p.length = 4 ∧ ∀ w ∈ p.support,
+      G.dist u w ≤ 4 ∧ G.dist h w = G.dist u w + 1 ∧
+      (w = z ∨ G.dist u w ≤ 3) ∧ (w = u ∨ G.dist u w = G.dist a w + 1) := by
+  obtain ⟨q, lq⟩ := conn.exists_walk_length_eq_dist a z
+  let p := Walk.cons ua q
+  have lp : p.length = G.dist u z := by simp [p, lq, da, du]
+  refine ⟨p, p.isPath_of_length_eq_dist lp, lp.trans du, ?_⟩
+  intro w hw
+  have both := intervalOfMem conn p lp hw
+  have bound : G.dist u w ≤ 4 := by omega
+  have tip : w = z ∨ G.dist u w ≤ 3 := by
+    by_cases eq : w = z
+    · exact .inl eq
+    · have := (conn w z).pos_dist_of_ne eq
+      exact .inr (by omega)
+  by_cases eq : w = u
+  · subst w
+    exact ⟨bound, by simp [dist_eq_one_iff_adj.mpr hu], tip, .inl rfl⟩
+  have tail : w ∈ q.support := by simpa [p, eq] using hw
+  have sub := intervalOfMem conn q lq tail
+  have forward : G.dist u w = G.dist a w + 1 := by omega
+  have deep : G.dist h w = G.dist a w + 2 :=
+    coneDistance conn c short hu ua ah (by omega) forward rfl
+  exact ⟨bound, by omega, tip, .inr forward⟩
+
+/-- Two paths meeting only at their initial vertex concatenate in reverse/forward
+order to a path between their endpoints. -/
+private theorem forkPath {V : Type*} {G : SimpleGraph V} {u z w : V}
+    (p : G.Walk u z) (q : G.Walk u w) (hp : p.IsPath) (hq : q.IsPath)
+    (meet : ∀ y ∈ p.support, y ∈ q.support → y = u) : (p.reverse.append q).IsPath := by
+  rw [Walk.isPath_def, Walk.support_append, List.nodup_append']
+  refine ⟨hp.reverse.support_nodup, hq.support_nodup.tail, ?_⟩
+  intro v hv hv'
+  have pMem : v ∈ p.support := by simpa using hv
+  have qMem : v ∈ q.support := by rw [← q.cons_tail_support]; exact List.mem_cons_of_mem _ hv'
+  have clean := hq.support_nodup
+  rw [← q.cons_tail_support, List.nodup_cons] at clean
+  exact clean.1 ((meet v pMem qMem) ▸ hv')
+
+/-- Two leaves reached through different first steps give an eight-edge path.
+Every interior vertex lies exclusively in the branch through `u`. -/
+private theorem eightAcross {V : Type*} {G : SimpleGraph V} (conn : G.Connected) (c : G.Coloring Bool)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) {h u a b z w : V}
+    (hu : G.Adj h u) (ua : G.Adj u a) (ub : G.Adj u b) (ah : a ≠ h) (bh : b ≠ h) (ab : a ≠ b)
+    (az : G.dist u z = 4 ∧ G.dist a z = 3) (bw : G.dist u w = 4 ∧ G.dist b w = 3) :
+    ∃ p : G.Walk z w, p.IsPath ∧ p.length = 8 ∧ ∀ y ∈ p.support, y ≠ z → y ≠ w →
+      G.dist h y = G.dist u y + 1 ∧ G.dist u y ≤ 3 := by
+  obtain ⟨p, hp, lp, geomP⟩ := branchArm conn c short hu ua ah az.1 az.2
+  obtain ⟨q, hq, lq, geomQ⟩ := branchArm conn c short hu ub bh bw.1 bw.2
+  have meet (y : V) (yp : y ∈ p.support) (yq : y ∈ q.support) : y = u := by
+    by_contra ne
+    obtain ⟨bound, _, _, left⟩ := geomP y yp
+    have l := left.resolve_left ne
+    have r := (geomQ y yq).2.2.2.resolve_left ne
+    exact ab (sameFirst conn short ua ub (by omega) l rfl (by omega))
+  refine ⟨p.reverse.append q, forkPath p q hp hq meet, by simp [lp, lq], ?_⟩
+  intro y hy nz nw
+  rcases (Walk.mem_support_append_iff ..).mp hy with yp | yq
+  · obtain ⟨_, deep, tip, _⟩ := geomP y (by simpa using yp)
+    exact ⟨deep, tip.resolve_left nz⟩
+  · obtain ⟨_, deep, tip, _⟩ := geomQ y yq
+    exact ⟨deep, tip.resolve_left nw⟩
+
+/-- Two common leaves in different subbranches of each of two neighbors of
+`h` force a simple 16-cycle. The two eight-edge paths have disjoint interiors. -/
+theorem crossingSixteen {V : Type*} {G : SimpleGraph V} (conn : G.Connected) (c : G.Coloring Bool)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) {h u v a b d e z w : V}
+    (hu : G.Adj h u) (hv : G.Adj h v) (uv : u ≠ v)
+    (ua : G.Adj u a) (ub : G.Adj u b) (ah : a ≠ h) (bh : b ≠ h) (ab : a ≠ b)
+    (vd : G.Adj v d) (ve : G.Adj v e) (dh : d ≠ h) (eh : e ≠ h) (de : d ≠ e)
+    (az : G.dist u z = 4 ∧ G.dist a z = 3) (bw : G.dist u w = 4 ∧ G.dist b w = 3)
+    (dz : G.dist v z = 4 ∧ G.dist d z = 3) (ew : G.dist v w = 4 ∧ G.dist e w = 3) :
+    ∃ q : G.Walk z z, q.IsCycle ∧ q.length = 16 := by
+  obtain ⟨p, hp, lp, left⟩ := eightAcross conn c short hu ua ub ah bh ab az bw
+  obtain ⟨q, hq, lq, right⟩ := eightAcross conn c short hv vd ve dh eh de dz ew
+  have overlap (y : V) (yp : y ∈ p.support) (yq : y ∈ q.support) : y = z ∨ y = w := by
+    by_contra! ne
+    obtain ⟨deep, bound⟩ := left y yp ne.1 ne.2
+    have alt := (right y yq ne.1 ne.2).1
+    exact uv (sameFirst conn short hu hv bound deep rfl (by omega))
+  obtain ⟨cycle, hc, lc⟩ := joinTerminalPaths p q hp hq overlap (by omega)
+  exact ⟨cycle, hc, by omega⟩
+
+/-- Two pairs of disjoint branches, each of size at least `k` in a pool of
+fewer than `3 * k` points, admit two common points matching the branches. -/
+theorem crossingBranches {V : Type*} {U A B C D : Finset V} {k : ℕ}
+    (pool : U.card < 3 * k) (ai : A ⊆ U) (bi : B ⊆ U) (ci : C ⊆ U) (di : D ⊆ U)
+    (ab : Disjoint A B) (cd : Disjoint C D)
+    (a : k ≤ A.card) (b : k ≤ B.card) (c : k ≤ C.card) (d : k ≤ D.card) :
+    ((∃ z ∈ A, z ∈ C) ∧ (∃ w ∈ B, w ∈ D)) ∨
+    ((∃ z ∈ A, z ∈ D) ∧ (∃ w ∈ B, w ∈ C)) := by
+  classical
+  have hits (X Y Z : Finset V) (xi : X ⊆ U) (yi : Y ⊆ U) (zi : Z ⊆ U)
+      (xy : Disjoint X Y) (cx : k ≤ X.card) (cy : k ≤ Y.card) (cz : k ≤ Z.card) :
+      (∃ z ∈ Z, z ∈ X) ∨ (∃ z ∈ Z, z ∈ Y) := by
+    by_contra! miss
+    have disj : Disjoint (X ∪ Y) Z := by
+      apply Finset.disjoint_left.mpr
+      intro z hz hz'
+      rcases mem_union.mp hz with h | h
+      · exact miss.1 z hz' h
+      · exact miss.2 z hz' h
+    have bound := card_le_card (Finset.union_subset (Finset.union_subset xi yi) zi)
+    rw [card_union_of_disjoint disj, card_union_of_disjoint xy] at bound
+    omega
+  have ac := hits C D A ci di ai cd c d a
+  have bc := hits C D B ci di bi cd c d b
+  have ca := hits A B C ai bi ci ab a b c
+  have da := hits A B D ai bi di ab a b d
+  grind
+
+/-- Below any vertex of degree at least four, a fifth layer of fewer than
+24 vertices forces a 16-cycle even if the two exceptional vertices lie in
+arbitrary parts or at arbitrary distances. -/
+theorem sixteenOfSmallFifthSphere {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (conn : G.Connected) (c : G.Coloring Bool) {h s t : V} (hh : 4 ≤ G.degree h)
+    (rest : ∀ v, v ≠ s → v ≠ t → 3 ≤ G.degree v)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length)
+    (pool : (univ.filter (fun z => G.dist h z = 5)).card < 24) :
+    ∃ (z : V) (q : G.Walk z z), q.IsCycle ∧ q.length = 16 := by
+  classical
+  let U := univ.filter (fun z => G.dist h z = 5)
+  let L := fun (u a : V) => univ.filter (fun z => G.dist u z = 4 ∧ G.dist a z = 3)
+  change U.card < 24 at pool
+  obtain ⟨u, v, hu, hv, uv, cleanU, cleanV⟩ := twoCleanBranches G conn hh rest short
+  have branches (x : V) (hx : G.Adj h x)
+      (clean : ∀ z, G.dist x z ≤ 3 → G.dist h z = G.dist x z + 1 → 3 ≤ G.degree z) :
+      ∃ a b, G.Adj x a ∧ G.Adj x b ∧
+      a ≠ h ∧ b ≠ h ∧ a ≠ b ∧ Disjoint (L x a) (L x b) ∧ L x a ⊆ U ∧ L x b ⊆ U ∧
+      8 ≤ (L x a).card ∧ 8 ≤ (L x b).card := by
+    have deg := clean x (by simp) (by simp [dist_eq_one_iff_adj.mpr hx])
+    have two := pred_card_le_card_erase (s := G.neighborFinset x) (a := h)
+    rw [card_neighborFinset_eq_degree] at two
+    obtain ⟨a, ha, b, hb, ab⟩ := one_lt_card.mp (by omega : 1 < ((G.neighborFinset x).erase h).card)
+    simp only [mem_erase, mem_neighborFinset] at ha hb
+    have within (f : V) (xf : G.Adj x f) (fh : f ≠ h) : L x f ⊆ U := by
+      intro z hz
+      obtain ⟨dx, df⟩ := (mem_filter.mp hz).2
+      exact mem_filter.mpr ⟨mem_univ _, coneDistance conn c short hx xf fh (i := 3) (by decide) dx df⟩
+    have sep : Disjoint (L x a) (L x b) := by
+      apply Finset.disjoint_left.mpr
+      intro z az bz
+      obtain ⟨dx, da⟩ := (mem_filter.mp az).2
+      have db := (mem_filter.mp bz).2.2
+      exact ab (sameFirst conn short ha.2 hb.2 (i := 3) (by decide) dx da db)
+    exact ⟨a, b, ha.2, hb.2, ha.1, hb.1, ab, sep, within a ha.2 ha.1, within b hb.2 hb.1,
+      eightLeavesInBranch G conn c hx ha.2 ha.1 clean short, eightLeavesInBranch G conn c hx hb.2 hb.1 clean short⟩
+  obtain ⟨a, b, ua, ub, ah, bh, ab, left, ai, bi, ca, cb⟩ := branches u hu cleanU
+  obtain ⟨d, e, vd, ve, dh, eh, de, right, di, ei, dd, ee⟩ := branches v hv cleanV
+  have mk {f g : V} (vf : G.Adj v f) (vg : G.Adj v g) (fh : f ≠ h) (gh : g ≠ h) (fg : f ≠ g)
+      (m : (∃ z ∈ L u a, z ∈ L v f) ∧ (∃ w ∈ L u b, w ∈ L v g)) :
+      ∃ (z : V) (q : G.Walk z z), q.IsCycle ∧ q.length = 16 := by
+    obtain ⟨⟨z, az, fz⟩, ⟨w, bw, gw⟩⟩ := m
+    exact ⟨z, crossingSixteen conn c short hu hv uv ua ub ah bh ab vf vg fh gh fg
+      (mem_filter.mp az).2 (mem_filter.mp bw).2 (mem_filter.mp fz).2 (mem_filter.mp gw).2⟩
+  exact (crossingBranches pool ai bi di ei left right ca cb dd ee).elim
+    (mk vd ve dh eh de) (mk ve vd eh dh de.symm)
+
+/-- Avoiding short cycles and 16 costs a full fifth layer of 24 vertices.
+Each of at most two degree-two exceptions incurs a penalty of 7, 3, 1, 0
+according to its distance from a high-degree vertex. -/
+theorem orderBoundWithoutSixteen {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (conn : G.Connected) (c : G.Coloring Bool) {h s t : V} (high : 4 ≤ G.degree h)
+    (floor : ∀ v, 2 ≤ G.degree v) (rest : ∀ v, v ≠ s → v ≠ t → 3 ≤ G.degree v)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length)
+    (absent : ∀ v (p : G.Walk v v), p.IsCycle → p.length ≠ 16) :
+    let loss := fun z => if G.degree z = 2 then
+      (if G.dist h z = 1 then 7 else if G.dist h z = 2 then 3 else if G.dist h z = 3 then 1 else 0) else 0
+    25 + 15 * G.degree h ≤ Fintype.card V + loss s + loss t := by
+  classical
+  have big : 24 ≤ (univ.filter (fun z => G.dist h z = 5)).card := by
+    by_contra! small
+    obtain ⟨v, p, hp, len⟩ := sixteenOfSmallFifthSphere G conn c high rest short small
+    exact absent v p hp len
+  have budget := weightedSphereBudget G conn c h s t floor rest short
+  dsimp only at budget ⊢
+  omega
+
+/-- If the exceptions have the same color, at least one being genuinely of
+degree two, the two bipartite degree sums rule out an otherwise cubic graph. -/
+theorem surplusOfSameColorDefects {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (c : G.Coloring Bool) {s t : V} (st : s ≠ t) (same : c s = c t)
+    (ds : G.degree s = 2) (dt : 2 ≤ G.degree t) (rest : ∀ v, v ≠ s → v ≠ t → 3 ≤ G.degree v) :
+    ∃ h, 4 ≤ G.degree h := by
+  classical
+  by_contra! low
+  let A := univ.filter (fun v => c v = c s)
+  let B := univ.filter (fun v => c v ≠ c s)
+  have memA {v} : v ∈ A ↔ c v = c s := by simp [A]
+  have memB {v} : v ∈ B ↔ c v ≠ c s := by simp [B]
+  have bip : G.IsBipartiteWith (A : Set V) (B : Set V) := by
+    refine ⟨Set.disjoint_left.mpr (fun v ha hb => memB.mp hb (memA.mp ha)), ?_⟩
+    intro v w e
+    change (v ∈ A ∧ w ∈ B) ∨ (v ∈ B ∧ w ∈ A)
+    simp only [memA, memB]
+    have valid := c.valid e
+    revert valid
+    cases c v <;> cases c w <;> cases c s <;> decide
+  have reg (v : V) (vs : v ≠ s) (vt : v ≠ t) : G.degree v = 3 := by
+    have := rest v vs vt; have := low v; omega
+  have right : (∑ v ∈ B, G.degree v) = B.card * 3 := by
+    apply sum_const_nat
+    intro v hv
+    have ne := memB.mp hv
+    exact reg v (fun eq => ne (eq ▸ rfl)) (fun eq => ne (eq ▸ same.symm))
+  have balanced := isBipartiteWith_sum_degrees_eq bip
+  change (∑ v ∈ A, G.degree v) = ∑ v ∈ B, G.degree v at balanced
+  have corr (v : V) : G.degree v + (if v = s then 1 else 0) + (if v = t then 3 - G.degree t else 0) = 3 := by
+    by_cases vs : v = s
+    · subst v; simp [st, ds]
+    by_cases vt : v = t
+    · subst v; have := low t; simp [vs]; omega
+    · simp [vs, vt, reg v vs vt]
+  have left := Finset.sum_congr (s₂ := A) rfl (fun v _ => corr v)
+  have sa : s ∈ A := memA.mpr rfl
+  have ta : t ∈ A := memA.mpr same.symm
+  simp only [sum_add_distrib, sum_ite_eq', if_pos sa, if_pos ta, sum_const, smul_eq_mul] at left
+  rw [balanced, right] at left
+  have := low t
+  omega
+
+/-- For at most two degree-two defects in arbitrary positions, a degree-four
+vertex forces one of the four cycle lengths through order 70. With only one
+actual defect the same proof works through order 77. -/
+theorem fourCycleLengths {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (conn : G.Connected) (c : G.Coloring Bool) {s t h : V} (high : 4 ≤ G.degree h)
+    (floor : ∀ v, 2 ≤ G.degree v) (rest : ∀ v, v ≠ s → v ≠ t → 3 ≤ G.degree v)
+    (size : Fintype.card V ≤ 70 ∨ (Fintype.card V ≤ 77 ∧ 3 ≤ G.degree t)) :
+    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧
+      (p.length = 4 ∨ p.length = 6 ∨ p.length = 8 ∨ p.length = 16) := by
+  classical
+  by_contra! denied
+  have short (v : V) (p : G.Walk v v) (hp : p.IsCycle) : 8 < p.length := by
+    obtain ⟨l, even⟩ := (c.even_length_iff_congr p).mpr Iff.rfl
+    have := hp.three_le_length
+    have miss := denied v p hp
+    omega
+  have absent (v : V) (p : G.Walk v v) (hp : p.IsCycle) : p.length ≠ 16 := (denied v p hp).2.2.2
+  have bound := orderBoundWithoutSixteen G conn c high floor rest short absent
+  let loss (z : V) := if G.degree z = 2 then
+      (if G.dist h z = 1 then 7 else if G.dist h z = 2 then 3 else if G.dist h z = 3 then 1 else 0) else 0
+  change 25 + 15 * G.degree h ≤ Fintype.card V + loss s + loss t at bound
+  have each (z : V) : loss z ≤ 7 := by dsimp only [loss]; split_ifs <;> decide
+  have a := each s
+  have b := each t
+  rcases size with n | ⟨n, dt⟩
+  · omega
+  · have empty : loss t = 0 := if_neg (by omega)
+    omega
+
+/-- Restoring a nonisolated vertex to its connected puncture preserves connectivity. -/
+private theorem connectedOfPuncture {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    {s : V} (pos : 0 < G.degree s) (conn : (G.induce {v | v ≠ s}).Connected) : G.Connected := by
+  obtain ⟨u, su⟩ := (G.degree_pos_iff_exists_adj s).mp pos
+  apply (G.connected_iff_exists_forall_reachable).mpr
+  refine ⟨u, fun v => ?_⟩
+  by_cases eq : v = s
+  · exact eq ▸ su.symm.reachable
+  · exact (conn ⟨u, su.ne.symm⟩ ⟨v, eq⟩).map (Embedding.induce {v | v ≠ s}).toHom
+
+/-- In the parent's punctured, same-color situation, every hexagon-free case
+already has a 4-, 8-, or 16-cycle. The bound of 70 exceeds the required 64. -/
+theorem puncturedFourLengths {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    {s t : V} (st : s ≠ t) (ds : G.degree s = 2) (dt : 2 ≤ G.degree t)
+    (rest : ∀ v, v ≠ s → v ≠ t → 3 ≤ G.degree v) (conn : (G.induce {v | v ≠ s}).Connected)
+    (color : ∃ c : G.Coloring Bool, c s = c t)
+    (size : Fintype.card V ≤ 70 ∨ (Fintype.card V ≤ 77 ∧ 3 ≤ G.degree t)) :
+    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧
+      (p.length = 4 ∨ p.length = 6 ∨ p.length = 8 ∨ p.length = 16) := by
+  obtain ⟨c, same⟩ := color
+  obtain ⟨h, high⟩ := surplusOfSameColorDefects G c st same ds dt rest
+  have floor (v : V) : 2 ≤ G.degree v := by
+    by_cases vs : v = s
+    · exact vs ▸ ds.ge
+    by_cases vt : v = t
+    · exact vt ▸ dt
+    exact (by decide : 2 ≤ 3).trans (rest v vs vt)
+  exact fourCycleLengths G (connectedOfPuncture G (by omega) conn) c high floor rest size
+
+/-- Two different common neighbors give a square by joining two two-edge paths. -/
+private theorem uniqueCommonWithoutFour {V : Type*} {G : SimpleGraph V} (no4 : ¬ cycleGraph 4 ⊑ G)
+    {a b x y : V} (ab : a ≠ b) (ax : G.Adj a x) (bx : G.Adj b x)
+    (ay : G.Adj a y) (by' : G.Adj b y) : x = y := by
+  by_contra ne
+  let p := Walk.cons ax bx.symm.toWalk
+  let q := Walk.cons ay by'.symm.toWalk
+  have hp : p.IsPath := by simp [p, Adj.toWalk, ax.ne, ab, bx.ne.symm]
+  have hq : q.IsPath := by simp [q, Adj.toWalk, ay.ne, ab, by'.ne.symm]
+  obtain ⟨r, hr, len⟩ := joinTerminalPaths p q hp hq (by
+    intro z l h
+    simp only [p, q, Adj.toWalk, Walk.support_cons, Walk.support_nil, List.mem_cons] at l h
+    grind) (by change 3 ≤ 2 + 2; decide)
+  apply no4
+  exact (cycleGraph_isContained_iff (by decide : 2 < 4)).mpr ⟨a, r, hr, len⟩
+
+/-- In a square-free bipartite graph every hexagon is induced. Each outside
+vertex has at most one neighbor on it, with no uniform-degree assumption. -/
+theorem cleanHexagonFrame {V : Type*} {G : SimpleGraph V} (c : G.Coloring Bool)
+    (no4 : ¬ cycleGraph 4 ⊑ G) (hex : cycleGraph 6 ⊑ G) :
+    ∃ f : cycleGraph 6 ↪g G, ∀ y, y ∉ Set.range f →
+      ∀ i j, G.Adj y (f i) → G.Adj y (f j) → i = j := by
+  obtain ⟨copy⟩ := hex
+  let f := copy.toEmbedding
+  have lift {i j : Fin 6} (e : (cycleGraph 6).Adj i j) : G.Adj (f i) (f j) := copy.toHom.map_rel' e
+  have parity {a b z : V} (az : G.Adj a z) (bz : G.Adj b z) : c a = c b := by
+    have x := c.valid az
+    have y := c.valid bz
+    revert x y
+    cases c a <;> cases c b <;> cases c z <;> decide
+  have options : ∀ i j : Fin 6, i ≠ j → ¬(cycleGraph 6).Adj i j →
+      (∃ k, (cycleGraph 6).Adj i k ∧ (cycleGraph 6).Adj j k) ∨
+      ∃ k l, (cycleGraph 6).Adj i k ∧ (cycleGraph 6).Adj k l ∧ (cycleGraph 6).Adj l j ∧ i ≠ l ∧ k ≠ j := by decide
+  have reflects {i j : Fin 6} (e : G.Adj (f i) (f j)) : (cycleGraph 6).Adj i j := by
+    by_contra notEdge
+    have ne : i ≠ j := fun eq => e.ne (congrArg f eq)
+    rcases options i j ne notEdge with ⟨k, ik, jk⟩ | ⟨k, l, ik, kl, lj, il, kj⟩
+    · exact c.valid e (parity (lift ik) (lift jk))
+    · exact kj (f.injective (uniqueCommonWithoutFour no4 (fun eq => il (f.injective eq))
+        (lift ik) (lift kl).symm e (lift lj)))
+  let embedding : cycleGraph 6 ↪g G := ⟨f, ⟨reflects, lift⟩⟩
+  refine ⟨embedding, ?_⟩
+  intro y outside i j yi yj
+  change G.Adj y (f i) at yi
+  change G.Adj y (f j) at yj
+  by_contra ne
+  have eqc := parity yi.symm yj.symm
+  have noEdge : ¬ (cycleGraph 6).Adj i j := fun e => c.valid (lift e) eqc
+  rcases options i j ne noEdge with ⟨k, ik, jk⟩ | ⟨k, l, ik, kl, lj, _, _⟩
+  · apply outside
+    exact ⟨k, uniqueCommonWithoutFour no4 (fun eq => ne (f.injective eq)) (lift ik) (lift jk) yi.symm yj.symm⟩
+  · exact c.valid (lift lj) ((parity (lift ik) (lift kl).symm).symm.trans eqc)
+
+/-- Once 4, 8 and 16 are absent on at most 64 vertices, the only admissible
+powers of two are 32 and 64. This also verifies the converse interpretation
+of the residual conclusion. -/
+theorem dyadicIffLargePair {V : Type*} [Fintype V] (G : SimpleGraph V) (cap : Fintype.card V ≤ 64)
+    (no4 : ¬ cycleGraph 4 ⊑ G) (no8 : ¬ cycleGraph 8 ⊑ G) (no16 : ¬ cycleGraph 16 ⊑ G) :
+    (∃ (k : ℕ) (v : V) (p : G.Walk v v), 2 ≤ k ∧ p.IsCycle ∧ p.length = 2 ^ k) ↔
+    cycleGraph 32 ⊑ G ∨ cycleGraph 64 ⊑ G := by
+  constructor
+  · rintro ⟨k, v, p, hk, hp, lp⟩
+    have cp : cycleGraph (2 ^ k) ⊑ G :=
+      (cycleGraph_isContained_iff (by have := hp.three_le_length; omega)).mpr ⟨v, p, hp, lp⟩
+    have card : 2 ^ k ≤ Fintype.card V := by
+      obtain ⟨f⟩ := cp
+      simpa using Fintype.card_le_of_injective _ f.injective
+    have top : k ≤ 6 := by
+      by_contra! big
+      have large := Nat.pow_le_pow_right (by decide : 0 < 2) (show 7 ≤ k by omega)
+      change 128 ≤ 2 ^ k at large
+      omega
+    have casesK : k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
+    rcases casesK with rfl | rfl | rfl | rfl | rfl
+    · exact (no4 cp).elim
+    · exact (no8 cp).elim
+    · exact (no16 cp).elim
+    · exact .inl cp
+    · exact .inr cp
+  · rintro (a | b)
+    · obtain ⟨v, p, hp, lp⟩ := (cycleGraph_isContained_iff (by decide : 2 < 32)).mp a
+      exact ⟨5, v, p, by decide, hp, lp⟩
+    · obtain ⟨v, p, hp, lp⟩ := (cycleGraph_isContained_iff (by decide : 2 < 64)).mp b
+      exact ⟨6, v, p, by decide, hp, lp⟩
+
+/-- The cubic-apex residual needs only the square-, octagon- and 16-cycle-free
+case with a clean induced hexagon. -/
+theorem reduceToHexagon {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    {s t : V} (cap : Fintype.card V ≤ 64) (st : s ≠ t) (ds : G.degree s = 2) (dt : 2 ≤ G.degree t)
+    (rest : ∀ v, v ≠ s → v ≠ t → 3 ≤ G.degree v) (conn : (G.induce {v | v ≠ s}).Connected)
+    (color : ∃ c : G.Coloring Bool, c s = c t)
+    (hard : (¬ cycleGraph 4 ⊑ G) → (¬ cycleGraph 8 ⊑ G) → (¬ cycleGraph 16 ⊑ G) →
+      (∃ f : cycleGraph 6 ↪g G, ∀ y, y ∉ Set.range f → ∀ i j, G.Adj y (f i) → G.Adj y (f j) → i = j) →
+      cycleGraph 32 ⊑ G ∨ cycleGraph 64 ⊑ G) :
+    ∃ (k : ℕ) (v : V) (p : G.Walk v v), 2 ≤ k ∧ p.IsCycle ∧ p.length = 2 ^ k := by
+  have fromCopy (k : ℕ) (hk : 2 ≤ k) (gt : 2 < 2 ^ k) (cp : cycleGraph (2 ^ k) ⊑ G) :
+      ∃ (j : ℕ) (v : V) (p : G.Walk v v), 2 ≤ j ∧ p.IsCycle ∧ p.length = 2 ^ j := by
+    obtain ⟨v, p, hp, len⟩ := (cycleGraph_isContained_iff gt).mp cp
+    exact ⟨k, v, p, hk, hp, len⟩
+  by_cases a : cycleGraph 4 ⊑ G
+  · exact fromCopy 2 (by decide) (by decide) a
+  by_cases b : cycleGraph 8 ⊑ G
+  · exact fromCopy 3 (by decide) (by decide) b
+  by_cases d : cycleGraph 16 ⊑ G
+  · exact fromCopy 4 (by decide) (by decide) d
+  obtain ⟨v, p, hp, len⟩ := puncturedFourLengths G st ds dt rest conn color (.inl (by omega))
+  have six : cycleGraph 6 ⊑ G := by
+    rcases len with l | l | l | l
+    · exact (a ((cycleGraph_isContained_iff (by decide : 2 < 4)).mpr ⟨v, p, hp, l⟩)).elim
+    · exact (cycleGraph_isContained_iff (by decide : 2 < 6)).mpr ⟨v, p, hp, l⟩
+    · exact (b ((cycleGraph_isContained_iff (by decide : 2 < 8)).mpr ⟨v, p, hp, l⟩)).elim
+    · exact (d ((cycleGraph_isContained_iff (by decide : 2 < 16)).mpr ⟨v, p, hp, l⟩)).elim
+  exact (dyadicIffLargePair G cap a b d).mpr (hard a b d (cleanHexagonFrame color.choose a six))
+
+end SmallCycles
+
 /-- The exceptional vertex has degree at least four. Deleting it gives a
 connected bipartite graph, and the entire auxiliary block has order at most 64. -/
 def H1 : Prop :=
@@ -605,16 +1327,18 @@ def H1 : Prop :=
     ¬ K.Colorable 2 → (K.induce {i | i ≠ z}).Connected → (K.induce {i | i ≠ z}).Colorable 2 →
     4 ≤ K.degree z → ∃ (k : ℕ) (v : W) (q : K.Walk v v), 2 ≤ k ∧ q.IsCycle ∧ q.length = 2 ^ k
 
-/-- In the cubic-apex case, one edge deletion gives a genuinely bipartite
-graph. The only possible degree-two vertices are in the same color class.
-Deleting the first one leaves a connected graph. -/
+/-- In the cubic-apex case an induced hexagon is forced if lengths 4, 8, 16
+are absent. An exterior vertex touches at most one of its vertices. At order
+at most 64, the remaining possible power-cycle lengths are 32 and 64. -/
 def H2 : Prop :=
   ∀ (W : Type) [Fintype W] (J : SimpleGraph W) [DecidableRel J.Adj] (s t : W),
     Fintype.card W ≤ 64 → s ≠ t → J.degree s = 2 → 2 ≤ J.degree t →
     (∀ v, v ≠ s → v ≠ t → 3 ≤ J.degree v) →
     (J.induce {i | i ≠ s}).Connected → (∃ c : J.Coloring Bool, c s = c t) →
-    (3 ≤ J.degree t ∨ ∃ v, v ≠ s ∧ v ≠ t ∧ 4 ≤ J.degree v) →
-    ∃ (k : ℕ) (v : W) (q : J.Walk v v), 2 ≤ k ∧ q.IsCycle ∧ q.length = 2 ^ k
+    (¬ cycleGraph 4 ⊑ J) → (¬ cycleGraph 8 ⊑ J) → (¬ cycleGraph 16 ⊑ J) →
+    (∃ f : cycleGraph 6 ↪g J, ∀ y, y ∉ Set.range f →
+      ∀ i j, J.Adj y (f i) → J.Adj y (f j) → i = j) →
+    cycleGraph 32 ⊑ J ∨ cycleGraph 64 ⊑ J
 
 theorem main : H1 → H2 → OMA.R_Erdos64_erdos_64_R3_H1_R2_H2_R1.H2 := by
   intro high cubic V G finite dec a b C D
@@ -631,15 +1355,6 @@ theorem main : H1 → H2 → OMA.R_Erdos64_erdos_64_R3_H1_R2_H2_R1.H2 := by
   by_cases hz : 4 ≤ K.degree z
   · exact high W K z small low bk bad conn color hz
   have three : K.degree z = 3 := by have := low.trans (K.minDegree_le_degree z); omega
-  have irregular : ∃ v, v ≠ z ∧ 4 ≤ K.degree v := by
-    by_contra! no
-    have reg (v : W) : K.degree v = 3 := by
-      by_cases eq : v = z
-      · exact eq ▸ three
-      · have := no v eq
-        have := low.trans (K.minDegree_le_degree v)
-        omega
-    exact (by decide : ¬ Even (3 : ℕ)) (regularPuncturedParity K z color bad reg).2
   classical
   obtain ⟨t, zt, mono, _⟩ := cubicApexEdge K z three color bad
   let J := K.deleteEdges {s(z, t)}
@@ -657,15 +1372,12 @@ theorem main : H1 → H2 → OMA.R_Erdos64_erdos_64_R3_H1_R2_H2_R1.H2 := by
     · exact i.property h.1
     · exact j.property h.2
   have floorT := low.trans (K.minDegree_le_degree t)
-  have extra : 3 ≤ J.degree t ∨ ∃ v, v ≠ z ∧ v ≠ t ∧ 4 ≤ J.degree v := by
-    obtain ⟨v, vz, highV⟩ := irregular
-    by_cases vt : v = t
-    · subst v
-      exact .inl (by omega)
-    · exact .inr ⟨v, vz, vt, (unchanged v vz vt).symm ▸ highV⟩
-  obtain ⟨k, v, q, hk, hq, lq⟩ := cubic W J z t small zt.ne (by omega) (by omega)
-    (fun v vz vt => (unchanged v vz vt).symm ▸ low.trans (K.minDegree_le_degree v))
-    (same ▸ conn) mono extra
+  have ds : J.degree z = 2 := by omega
+  have dt' : 2 ≤ J.degree t := by omega
+  have rest (v : W) (vz : v ≠ z) (vt : v ≠ t) : 3 ≤ J.degree v :=
+    (unchanged v vz vt).symm ▸ low.trans (K.minDegree_le_degree v)
+  obtain ⟨k, v, q, hk, hq, lq⟩ := SmallCycles.reduceToHexagon J small zt.ne ds dt' rest
+    (same ▸ conn) mono (cubic W J z t small zt.ne ds dt' rest (same ▸ conn) mono)
   let inc : J →g K := .ofLE sub
   exact ⟨k, v, q.map inc, hk, hq.map (f := inc) (fun _ _ e => e), (q.length_map inc).trans lq⟩
 
