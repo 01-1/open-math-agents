@@ -812,3 +812,4 @@ theorem OMA.solution : OMA.R_Erdos414_erdos_414_R1.H1 := by
   · exact OMA.R414H1.c198
   · exact OMA.R414H1.c199
   · exact OMA.R414H1.c200
+
