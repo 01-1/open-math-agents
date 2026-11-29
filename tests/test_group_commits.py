@@ -34,8 +34,13 @@ class GroupCommitsTest(unittest.TestCase):
         self.git("commit", "-qm", "base")
         self.main = self.git("rev-parse", "HEAD")
         self.heads = []
-        self.paths = ["proofs/new.lean", "proofs/existing.lean", "proofs/O'Neil.lean", "proofs/last.lean"]
-        for i, path in enumerate(self.paths):
+        self.paths = []
+        self.add_submissions(["proofs/new.lean", "proofs/existing.lean", "proofs/O'Neil.lean", "proofs/last.lean"])
+
+    def add_submissions(self, paths):
+        for path in paths:
+            i = len(self.paths)
+            self.paths.append(path)
             self.git("checkout", "-q", "--detach", self.main)
             self.write(path, f"accepted file {i}\n")
             self.git("add", path)
@@ -59,6 +64,7 @@ class GroupCommitsTest(unittest.TestCase):
                               capture_output=True, text=True)
 
     def test_filtered_group_push_and_ordinary_fallback(self):
+        self.add_submissions([f"proofs/group-{i}.lean" for i in range(5, 9)])
         root = Path.cwd()
         writer = root / "base_1"
         self.base.rename(writer)
@@ -89,7 +95,7 @@ class GroupCommitsTest(unittest.TestCase):
         self.req.rename(spool / "req")
         self.req = spool / "req"
         (spool / "res").mkdir()
-        templates = [(self.req / str(i)).read_text().strip().split("\t") for i in range(4)]
+        templates = [(self.req / str(i)).read_text().strip().split("\t") for i in range(len(self.heads))]
         script = functions + '''
 G="git -C base"; MAXCHAIN=60; RACE="non-fast-forward"; MYREPO=$(git -C base rev-parse --absolute-git-dir)
 ID=(-c user.name=fixture -c user.email=fixture@example.test)
@@ -101,6 +107,10 @@ lead
             (2, "small-fallback", "index small-fetch-fallback"),
             (2, "small-expired", "index"),
             (4, "use", "filtered"),
+            (3, "use-small", "index"),
+            (4, "use-small", "filtered"),
+            (7, "use-small", "filtered"),
+            (8, "use-small", "group"),
             (4, "use-slot-objects", "slots"),
             (4, "missing-slot", "group"),
             (4, "other-slot", "filtered"),
