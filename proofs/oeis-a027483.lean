@@ -147,10 +147,7 @@ theorem gf : PowerSeries.mk P * (1 - PowerSeries.X) ^ 9 =
         - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 36 * (PowerSeries.mk P * PowerSeries.X ^ 7)
         + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9 * (PowerSeries.mk P * PowerSeries.X ^ 8)
         - PowerSeries.mk P * PowerSeries.X ^ 9 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 36,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 84,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 126]
+    simp only [map_ofNat]
     ring
   have e2 : (176 : PowerSeries ℚ) + 1367 * PowerSeries.X + 2312 * PowerSeries.X ^ 2 +
       1072 * PowerSeries.X ^ 3 + 112 * PowerSeries.X ^ 4 + PowerSeries.X ^ 5 =
@@ -160,11 +157,7 @@ theorem gf : PowerSeries.mk P * (1 - PowerSeries.X) ^ 9 =
         + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1072 * PowerSeries.X ^ 3
         + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 112 * PowerSeries.X ^ 4
         + PowerSeries.X ^ 5 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 176,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1367,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2312,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1072,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 112]
+    simp only [map_ofNat]
     ring
   rw [e, e2]
   ext n
@@ -181,22 +174,8 @@ theorem gf : PowerSeries.mk P * (1 - PowerSeries.X) ^ 9 =
     · norm_num [P]
     · norm_num [P]
     · norm_num [P]
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 9 := ⟨n - 9, by omega⟩
-    rw [if_pos (show 1 ≤ k + 9 by omega), if_pos (show 2 ≤ k + 9 by omega),
-      if_pos (show 3 ≤ k + 9 by omega), if_pos (show 4 ≤ k + 9 by omega),
-      if_pos (show 5 ≤ k + 9 by omega), if_pos (show 6 ≤ k + 9 by omega),
-      if_pos (show 7 ≤ k + 9 by omega), if_pos (show 8 ≤ k + 9 by omega),
-      if_pos (show 9 ≤ k + 9 by omega),
-      if_pos (show 1 ≤ k + 9 by omega), if_pos (show 2 ≤ k + 9 by omega),
-      if_pos (show 3 ≤ k + 9 by omega), if_pos (show 4 ≤ k + 9 by omega),
-      if_neg (show ¬ (k + 9 = 0) by omega), if_neg (show ¬ (k + 9 = 5) by omega),
-      show k + 9 - 1 = k + 8 by omega, show k + 9 - 2 = k + 7 by omega,
-      show k + 9 - 3 = k + 6 by omega, show k + 9 - 4 = k + 5 by omega,
-      show k + 9 - 5 = k + 4 by omega, show k + 9 - 6 = k + 3 by omega,
-      show k + 9 - 7 = k + 2 by omega, show k + 9 - 8 = k + 1 by omega,
-      show k + 9 - 9 = k by omega,
-      if_neg (show ¬ (k + 8 = 0) by omega), if_neg (show ¬ (k + 7 = 0) by omega),
-      if_neg (show ¬ (k + 6 = 0) by omega), if_neg (show ¬ (k + 5 = 0) by omega)]
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 9 ≤ n)
+    simp (disch := omega) only [if_pos, if_neg, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
     linear_combination Prec k
 
 end P1A027483
@@ -204,12 +183,8 @@ end P1A027483
 open OMA.S_oeis_a027483 P1A027483 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a027483.main := by
   refine ⟨fun n hn => ?_, ?_⟩
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 12 := ⟨n - 12, by omega⟩
-    rw [show m + 12 - 1 = m + 11 by omega, show m + 12 - 2 = m + 10 by omega,
-      show m + 12 - 3 = m + 9 by omega, show m + 12 - 4 = m + 8 by omega,
-      show m + 12 - 5 = m + 7 by omega, show m + 12 - 6 = m + 6 by omega,
-      show m + 12 - 7 = m + 5 by omega, show m + 12 - 8 = m + 4 by omega,
-      show m + 12 - 9 = m + 3 by omega]
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 12 ≤ n)
+    simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
     have q0 : a (m + 3) = P m := a_closed m
     have q1 : a (m + 4) = P (m + 1) := a_closed (m + 1)
     have q2 : a (m + 5) = P (m + 2) := a_closed (m + 2)
