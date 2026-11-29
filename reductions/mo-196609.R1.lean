@@ -292,7 +292,7 @@ theorem main : H1 → H2 → H3 → H4 → type_of% @OMA.S_mo_196609.main := by
   by_cases cb : c ≤ 64*b^3
   · exact conclusion_below_cubic_bound G ha hab hbc H cb
   have large : 64*b^3<c := by omega
-  by_cases fac : ∃ (p m : ℤ) (k : ℕ), Prime p ∧ 3≤p ∧ c=p^k*m ∧ 0<m ∧ m≤4*b
+  by_cases fac : ∃ (p m : ℤ) (k : ℕ), Prime p ∧ 3 ≤ p ∧ c = p^k*m ∧ 0 < m ∧ m ≤ 4*b
   · obtain ⟨p,m,k,hp,hp3,eq,hm,hm'⟩ := fac
     exact conclusion_for_prime_power_factor G k hp hp3 eq hm hm' ha hab hbc H
   have second : 17 < a ∨ (¬ IsSquare b ∧ ¬ IsSquare (b-1)) := by
