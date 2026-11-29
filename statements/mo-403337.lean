@@ -11,6 +11,9 @@ Credit: @Nascozz
 As in Ramanujan's original inequality, the interval in question is interpreted as a tail in
 `x`, with threshold allowed to depend on the fixed exponent `c`. The count is of distinct prime
 values, as for the ordinary prime-counting function.
+
+For `0 < c ≤ 1`, the floor-power sequence starts at 1 and skips no positive
+integer. The count is therefore the ordinary prime count up to `⌊(⌊x⌋ ^ c)⌋`.
 -/
 
 namespace OMA.S_mo_403337
