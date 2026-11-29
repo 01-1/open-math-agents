@@ -67,7 +67,11 @@ theorem two_weight_of_even_power (e : ℕ) (he : e % 2 = 0) :
   have hpow : 3 ^ e % 4 = 1 := by
     have heq : e = 2 * (e / 2) := by omega
     conv_lhs => rw [heq, pow_mul]
-    exact (show 3 ^ 2 ≡ 1 [MOD 4] by decide).pow (e / 2) |>.trans (by simp)
+    have h9 (k : ℕ) : 9 ^ k % 4 = 1 := by
+      induction k with
+      | zero => decide
+      | succ k ih => rw [pow_succ, Nat.mul_mod, ih] <;> decide
+    exact h9 (e / 2)
   have hn : 1 + 3 ^ e ≠ 0 := by omega
   have hd : 2 ∣ 1 + 3 ^ e := by omega
   have hnd : ¬ 2 ^ 2 ∣ 1 + 3 ^ e := by norm_num; omega
@@ -95,7 +99,8 @@ theorem balance_two {a e : ℕ} {P : Finset ℕ} (ha : 0 < a) (he : e % 2 = 0)
     apply Nat.factorization_eq_zero_of_not_dvd
     exact fun hd => (by decide : ¬ 2 ∣ 3) (Nat.prime_two.dvd_of_dvd_pow hd)
   have hh := congrArg (fun x : ℕ => x.factorization 2) bal
-  dsimp only at hh
+  change ((2 ^ a + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1)).factorization 2 =
+      (2 ^ (a + 1) * 3 ^ e * ∏ p ∈ P, p).factorization 2 at hh
   rw [Nat.factorization_mul (by positivity) (Finset.prod_ne_zero_iff.mpr hsucc),
       Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
       Finsupp.add_apply, Nat.factorization_prod_apply hsucc,
@@ -125,10 +130,13 @@ theorem unitary_two_budget {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   obtain ⟨hP, E⟩ := kernel_balance_one h h3pf (by decide) hs
   have hsum := balance_two h2n he hP E
   rw [← Nat.factorization_def n Nat.prime_two]
-  convert hsum using 2
-  ext p
-  simp
-  tauto
+  have hset : (n.primeFactors.erase 2).erase 3 =
+      (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({3} : Finset ℕ)) := by
+    ext p
+    simp only [Finset.mem_erase, Finset.mem_filter, Finset.mem_singleton]
+    tauto
+  rw [hset]
+  exact hsum
 
 lemma seed_weight_one {q e : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (he : e % 4 = 0) (hd : q ∣ 3 ^ e + 1) : (q + 1).factorization 2 = 1 := by
