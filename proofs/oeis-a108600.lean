@@ -11,8 +11,6 @@ import Mathlib
 -- conjectured recurrence is an explicit linear combination, with polynomial coefficients in n, of
 -- shifted instances of rel1 and rel2 (the certificate was found by exact linear algebra).
 
-namespace OMA.P_oeis_a108600
-
 open OMA.S_oeis_a108600 PowerSeries
 
 theorem hR1 : HasSubst (R - 1) := HasSubst.of_constantCoeff_zero' (by simp [R])
@@ -93,9 +91,7 @@ theorem rel1 (m : ℕ) : (2 : ℚ) * coeff (m + 4) F + (-8 : ℚ) * coeff (m + 3
   rw [show m + 4 - 1 = m + 3 from by omega, show m + 4 - 2 = m + 2 from by omega, show m + 4 - 3 = m + 1 from by omega, show m + 4 - 4 = m from by omega] at h
   linear_combination h
 
-theorem main' : ∀ n : ℕ, 6 ≤ n → (-(n : ℚ) + 1) * a n + (7 * (n : ℚ) - 10) * a (n - 1) + (-8 * (n : ℚ) + 2) * a (n - 2)
-      + (-16 * (n : ℚ) + 88) * a (n - 3) + ((n : ℚ) - 1) * a (n - 4)
-      + (-3 * (n : ℚ) + 6) * a (n - 5) + (-4 * (n : ℚ) + 22) * a (n - 6) = 0 := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a108600.main := by
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
   rw [show k + 6 - 1 = k + 5 from by omega, show k + 6 - 2 = k + 4 from by omega, show k + 6 - 3 = k + 3 from by omega, show k + 6 - 4 = k + 2 from by omega, show k + 6 - 5 = k + 1 from by omega, show k + 6 - 6 = k from by omega]
@@ -111,6 +107,3 @@ theorem main' : ∀ n : ℕ, 6 ≤ n → (-(n : ℚ) + 1) * a n + (7 * (n : ℚ)
   push_cast at r1_48 r1_49 r1_50 r2_45 r2_46 r2_47 r2_48 ⊢
   linear_combination ((-11 : ℚ) + (2 : ℚ) * ((k : ℚ) + 6) ^ 1) * r1_48 + ((-3 : ℚ) + (3 / 2 : ℚ) * ((k : ℚ) + 6) ^ 1) * r1_49 + ((1 / 2 : ℚ) + (-1 / 2 : ℚ) * ((k : ℚ) + 6) ^ 1) * r1_50 + ((-1 / 4 : ℚ)) * r2_45 + ((-3 / 4 : ℚ)) * r2_46 + ((-3 / 4 : ℚ)) * r2_47 + ((-1 / 4 : ℚ)) * r2_48
 
-end OMA.P_oeis_a108600
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a108600.main := OMA.P_oeis_a108600.main'
