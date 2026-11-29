@@ -48,6 +48,7 @@ private theorem listed {q : ℕ} (hq : q.Prime) (fs : List ℕ)
     · exact List.mem_cons.mpr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (hp b (by simp))).mp h))
     · exact List.mem_cons.mpr (Or.inr (ih (fun k hk => hp k (by simp [hk])) h))
 
+set_option maxRecDepth 4096 in
 private theorem certificate (p g : ℕ) (fs : List ℕ) (size : p-1 < 2^64)
     (factorization : fs.prod = p-1) (primes : ∀ b ∈ fs, Nat.Prime b)
     (full : test p g (p-1) = true)
@@ -58,6 +59,12 @@ private theorem certificate (p g : ℕ) (fs : List ℕ) (size : p-1 < 2^64)
   have h := List.all_eq_true.mp proper q (listed hq fs primes hd)
   have k := (test_iff p g ((p-1)/q) (lt_of_le_of_lt (Nat.div_le_self _ _) size)).mpr he
   simp [k] at h
+
+private theorem cert (p g : ℕ) (fs : List ℕ) (primes : ∀ b ∈ fs, Nat.Prime b)
+    (size : p-1 < 2^64 := by decide) (factorization : fs.prod = p-1 := by decide)
+    (full : test p g (p-1) = true := by decide)
+    (proper : fs.all (fun b => !(test p g ((p-1)/b))) = true := by decide) : p.Prime :=
+  certificate p g fs size factorization primes full proper
 
 private theorem prime_2 : Nat.Prime 2 := by norm_num
 
@@ -71,7 +78,7 @@ private theorem prime_7 : Nat.Prime 7 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_91463 : Nat.Prime 91463 := by
-  apply certificate 91463 5 [2, 7, 47, 139] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 91463 5 [2, 7, 47, 139] _
   simp [prime_2, prime_7, prime_47, prime_139]
 
 private theorem prime_26539 : Nat.Prime 26539 := by norm_num
@@ -80,14 +87,14 @@ private theorem prime_857 : Nat.Prime 857 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_99850916608753 : Nat.Prime 99850916608753 := by
-  apply certificate 99850916608753 5 [2, 2, 2, 2, 3, 857, 26539, 91463] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 99850916608753 5 [2, 2, 2, 2, 3, 857, 26539, 91463] _
   simp [prime_2, prime_3, prime_857, prime_26539, prime_91463]
 
 private theorem prime_13 : Nat.Prime 13 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680542076410577 : Nat.Prime 1017680542076410577 := by
-  apply certificate 1017680542076410577 3 [2, 2, 2, 2, 7, 7, 13, 99850916608753] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680542076410577 3 [2, 2, 2, 2, 7, 7, 13, 99850916608753] _
   simp [prime_2, prime_7, prime_13, prime_99850916608753]
 
 private theorem prime_419 : Nat.Prime 419 := by norm_num
@@ -106,29 +113,29 @@ private theorem prime_31 : Nat.Prime 31 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_12098743 : Nat.Prime 12098743 := by
-  apply certificate 12098743 3 [2, 3, 29, 31, 2243] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 12098743 3 [2, 3, 29, 31, 2243] _
   simp [prime_2, prime_3, prime_29, prime_31, prime_2243]
 
 set_option maxRecDepth 4096 in
 private theorem prime_6979401874411 : Nat.Prime 6979401874411 := by
-  apply certificate 6979401874411 3 [2, 3, 5, 7, 41, 67, 12098743] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 6979401874411 3 [2, 3, 5, 7, 41, 67, 12098743] _
   simp [prime_2, prime_3, prime_5, prime_7, prime_41, prime_67, prime_12098743]
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680546111616733 : Nat.Prime 1017680546111616733 := by
-  apply certificate 1017680546111616733 2 [2, 2, 3, 29, 419, 6979401874411] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680546111616733 2 [2, 2, 3, 29, 419, 6979401874411] _
   simp [prime_2, prime_3, prime_29, prime_419, prime_6979401874411]
 
 private theorem prime_9829 : Nat.Prime 9829 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_530767 : Nat.Prime 530767 := by
-  apply certificate 530767 3 [2, 3, 3, 3, 9829] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 530767 3 [2, 3, 3, 3, 9829] _
   simp [prime_2, prime_3, prime_9829]
 
 set_option maxRecDepth 4096 in
 private theorem prime_50953633 : Nat.Prime 50953633 := by
-  apply certificate 50953633 7 [2, 2, 2, 2, 2, 3, 530767] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 50953633 7 [2, 2, 2, 2, 2, 3, 530767] _
   simp [prime_2, prime_3, prime_530767]
 
 private theorem prime_37 : Nat.Prime 37 := by norm_num
@@ -139,7 +146,7 @@ private theorem prime_9749 : Nat.Prime 9749 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680546111616731 : Nat.Prime 1017680546111616731 := by
-  apply certificate 1017680546111616731 2 [2, 5, 7, 7, 37, 113, 9749, 50953633] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680546111616731 2 [2, 5, 7, 7, 37, 113, 9749, 50953633] _
   simp [prime_2, prime_5, prime_7, prime_37, prime_113, prime_9749, prime_50953633]
 
 private theorem prime_11657 : Nat.Prime 11657 := by norm_num
@@ -150,24 +157,24 @@ private theorem prime_53 : Nat.Prime 53 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_7241497 : Nat.Prime 7241497 := by
-  apply certificate 7241497 5 [2, 2, 2, 3, 53, 5693] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 7241497 5 [2, 2, 2, 3, 53, 5693] _
   simp [prime_2, prime_3, prime_53, prime_5693]
 
 set_option maxRecDepth 4096 in
 private theorem prime_675313044233 : Nat.Prime 675313044233 := by
-  apply certificate 675313044233 3 [2, 2, 2, 11657, 7241497] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 675313044233 3 [2, 2, 2, 11657, 7241497] _
   simp [prime_2, prime_11657, prime_7241497]
 
 set_option maxRecDepth 4096 in
 private theorem prime_1350626088467 : Nat.Prime 1350626088467 := by
-  apply certificate 1350626088467 2 [2, 675313044233] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1350626088467 2 [2, 675313044233] _
   simp [prime_2, prime_675313044233]
 
 private theorem prime_47093 : Nat.Prime 47093 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680550146822897 : Nat.Prime 1017680550146822897 := by
-  apply certificate 1017680550146822897 3 [2, 2, 2, 2, 47093, 1350626088467] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680550146822897 3 [2, 2, 2, 2, 47093, 1350626088467] _
   simp [prime_2, prime_47093, prime_1350626088467]
 
 private theorem prime_83 : Nat.Prime 83 := by norm_num
@@ -178,22 +185,22 @@ private theorem prime_11 : Nat.Prime 11 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_580031 : Nat.Prime 580031 := by
-  apply certificate 580031 7 [2, 5, 11, 5273] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 580031 7 [2, 5, 11, 5273] _
   simp [prime_2, prime_5, prime_11, prime_5273]
 
 set_option maxRecDepth 4096 in
 private theorem prime_122966573 : Nat.Prime 122966573 := by
-  apply certificate 122966573 2 [2, 2, 53, 580031] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 122966573 2 [2, 2, 53, 580031] _
   simp [prime_2, prime_53, prime_580031]
 
 set_option maxRecDepth 4096 in
 private theorem prime_653198435777 : Nat.Prime 653198435777 := by
-  apply certificate 653198435777 3 [2, 2, 2, 2, 2, 2, 83, 122966573] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 653198435777 3 [2, 2, 2, 2, 2, 2, 83, 122966573] _
   simp [prime_2, prime_83, prime_122966573]
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680550146822893 : Nat.Prime 1017680550146822893 := by
-  apply certificate 1017680550146822893 5 [2, 2, 3, 11, 11, 29, 37, 653198435777] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680550146822893 5 [2, 2, 3, 11, 11, 29, 37, 653198435777] _
   simp [prime_2, prime_3, prime_11, prime_29, prime_37, prime_653198435777]
 
 private theorem prime_353 : Nat.Prime 353 := by norm_num
@@ -202,14 +209,14 @@ private theorem prime_9203 : Nat.Prime 9203 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_110437 : Nat.Prime 110437 := by
-  apply certificate 110437 2 [2, 2, 3, 9203] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 110437 2 [2, 2, 3, 9203] _
   simp [prime_2, prime_3, prime_9203]
 
 private theorem prime_2803 : Nat.Prime 2803 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_112121 : Nat.Prime 112121 := by
-  apply certificate 112121 3 [2, 2, 2, 5, 2803] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 112121 3 [2, 2, 2, 5, 2803] _
   simp [prime_2, prime_5, prime_2803]
 
 private theorem prime_89 : Nat.Prime 89 := by norm_num
@@ -218,12 +225,12 @@ private theorem prime_109 : Nat.Prime 109 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_58207 : Nat.Prime 58207 := by
-  apply certificate 58207 5 [2, 3, 89, 109] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 58207 5 [2, 3, 89, 109] _
   simp [prime_2, prime_3, prime_89, prime_109]
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680554182029069 : Nat.Prime 1017680554182029069 := by
-  apply certificate 1017680554182029069 2 [2, 2, 353, 58207, 110437, 112121] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680554182029069 2 [2, 2, 353, 58207, 110437, 112121] _
   simp [prime_2, prime_353, prime_58207, prime_110437, prime_112121]
 
 private theorem prime_199 : Nat.Prime 199 := by norm_num
@@ -232,24 +239,24 @@ private theorem prime_3079 : Nat.Prime 3079 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_120093317 : Nat.Prime 120093317 := by
-  apply certificate 120093317 2 [2, 2, 7, 7, 199, 3079] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 120093317 2 [2, 2, 7, 7, 199, 3079] _
   simp [prime_2, prime_7, prime_199, prime_3079]
 
 private theorem prime_487 : Nat.Prime 487 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_51481 : Nat.Prime 51481 := by
-  apply certificate 51481 17 [2, 2, 2, 3, 3, 5, 11, 13] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 51481 17 [2, 2, 2, 3, 3, 5, 11, 13] _
   simp [prime_2, prime_3, prime_5, prime_11, prime_13]
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680554182029063 : Nat.Prime 1017680554182029063 := by
-  apply certificate 1017680554182029063 5 [2, 13, 13, 487, 51481, 120093317] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680554182029063 5 [2, 13, 13, 487, 51481, 120093317] _
   simp [prime_2, prime_13, prime_487, prime_51481, prime_120093317]
 
 set_option maxRecDepth 4096 in
 private theorem prime_1065601 : Nat.Prime 1065601 := by
-  apply certificate 1065601 14 [2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 5, 37] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1065601 14 [2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 5, 37] _
   simp [prime_2, prime_3, prime_5, prime_37]
 
 private theorem prime_24571 : Nat.Prime 24571 := by norm_num
@@ -260,33 +267,33 @@ private theorem prime_347 : Nat.Prime 347 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_477514828823 : Nat.Prime 477514828823 := by
-  apply certificate 477514828823 5 [2, 41, 347, 683, 24571] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 477514828823 5 [2, 41, 347, 683, 24571] _
   simp [prime_2, prime_41, prime_347, prime_683, prime_24571]
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680558217235247 : Nat.Prime 1017680558217235247 := by
-  apply certificate 1017680558217235247 5 [2, 1065601, 477514828823] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680558217235247 5 [2, 1065601, 477514828823] _
   simp [prime_2, prime_1065601, prime_477514828823]
 
 private theorem prime_12379 : Nat.Prime 12379 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_7353127 : Nat.Prime 7353127 := by
-  apply certificate 7353127 5 [2, 3, 3, 3, 11, 12379] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 7353127 5 [2, 3, 3, 3, 11, 12379] _
   simp [prime_2, prime_3, prime_11, prime_12379]
 
 private theorem prime_32059 : Nat.Prime 32059 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_320591 : Nat.Prime 320591 := by
-  apply certificate 320591 17 [2, 5, 32059] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 320591 17 [2, 5, 32059] _
   simp [prime_2, prime_5, prime_32059]
 
 private theorem prime_211 : Nat.Prime 211 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680558217235243 : Nat.Prime 1017680558217235243 := by
-  apply certificate 1017680558217235243 2 [2, 3, 11, 31, 211, 320591, 7353127] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680558217235243 2 [2, 3, 11, 31, 211, 320591, 7353127] _
   simp [prime_2, prime_3, prime_11, prime_31, prime_211, prime_320591, prime_7353127]
 
 private theorem prime_971 : Nat.Prime 971 := by norm_num
@@ -299,14 +306,14 @@ private theorem prime_32869 : Nat.Prime 32869 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_131477 : Nat.Prime 131477 := by
-  apply certificate 131477 2 [2, 2, 32869] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 131477 2 [2, 2, 32869] _
   simp [prime_2, prime_32869]
 
 private theorem prime_3001 : Nat.Prime 3001 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680562252441433 : Nat.Prime 1017680562252441433 := by
-  apply certificate 1017680562252441433 5 [2, 2, 2, 3, 3, 79, 467, 971, 3001, 131477] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680562252441433 5 [2, 2, 2, 3, 3, 79, 467, 971, 3001, 131477] _
   simp [prime_2, prime_3, prime_79, prime_467, prime_971, prime_3001, prime_131477]
 
 private theorem prime_179 : Nat.Prime 179 := by norm_num
@@ -315,34 +322,34 @@ private theorem prime_27103 : Nat.Prime 27103 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_3523391 : Nat.Prime 3523391 := by
-  apply certificate 3523391 7 [2, 5, 13, 27103] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 3523391 7 [2, 5, 13, 27103] _
   simp [prime_2, prime_5, prime_13, prime_27103]
 
 set_option maxRecDepth 4096 in
 private theorem prime_2522747957 : Nat.Prime 2522747957 := by
-  apply certificate 2522747957 2 [2, 2, 179, 3523391] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 2522747957 2 [2, 2, 179, 3523391] _
   simp [prime_2, prime_179, prime_3523391]
 
 set_option maxRecDepth 4096 in
 private theorem prime_544913558713 : Nat.Prime 544913558713 := by
-  apply certificate 544913558713 5 [2, 2, 2, 3, 3, 3, 2522747957] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 544913558713 5 [2, 2, 2, 3, 3, 3, 2522747957] _
   simp [prime_2, prime_3, prime_2522747957]
 
 private theorem prime_23 : Nat.Prime 23 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_25066023700799 : Nat.Prime 25066023700799 := by
-  apply certificate 25066023700799 7 [2, 23, 544913558713] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 25066023700799 7 [2, 23, 544913558713] _
   simp [prime_2, prime_23, prime_544913558713]
 
 set_option maxRecDepth 4096 in
 private theorem prime_501320474015981 : Nat.Prime 501320474015981 := by
-  apply certificate 501320474015981 2 [2, 2, 5, 25066023700799] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 501320474015981 2 [2, 2, 5, 25066023700799] _
   simp [prime_2, prime_5, prime_25066023700799]
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680562252441431 : Nat.Prime 1017680562252441431 := by
-  apply certificate 1017680562252441431 7 [2, 5, 7, 29, 501320474015981] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680562252441431 7 [2, 5, 7, 29, 501320474015981] _
   simp [prime_2, prime_5, prime_7, prime_29, prime_501320474015981]
 
 private theorem prime_1889 : Nat.Prime 1889 := by norm_num
@@ -351,19 +358,19 @@ private theorem prime_6287 : Nat.Prime 6287 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_100049 : Nat.Prime 100049 := by
-  apply certificate 100049 6 [2, 2, 2, 2, 13, 13, 37] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 100049 6 [2, 2, 2, 2, 13, 13, 37] _
   simp [prime_2, prime_13, prime_37]
 
 private theorem prime_181 : Nat.Prime 181 := by norm_num
 
 set_option maxRecDepth 4096 in
 private theorem prime_5591651463118943 : Nat.Prime 5591651463118943 := by
-  apply certificate 5591651463118943 5 [2, 13, 181, 1889, 6287, 100049] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 5591651463118943 5 [2, 13, 181, 1889, 6287, 100049] _
   simp [prime_2, prime_13, prime_181, prime_1889, prime_6287, prime_100049]
 
 set_option maxRecDepth 4096 in
 private theorem prime_1017680566287647627 : Nat.Prime 1017680566287647627 := by
-  apply certificate 1017680566287647627 5 [2, 7, 13, 5591651463118943] (by decide) (by decide) _ (by decide) (by decide)
+  apply cert 1017680566287647627 5 [2, 7, 13, 5591651463118943] _
   simp [prime_2, prime_7, prime_13, prime_5591651463118943]
 
 
