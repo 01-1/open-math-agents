@@ -217,3 +217,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a220672.main := by
   intro n hn
   exact ⟨_, OMA.Aux_oeis_a220672.deg_h n hn, OMA.Aux_oeis_a220672.main_aux n hn,
     OMA.Aux_oeis_a220672.eval_aux n⟩
+
+-- The statement statements/oeis-a220672.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
