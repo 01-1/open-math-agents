@@ -47,3 +47,4 @@ theorem main : H1 → H2 →
   exact ⟨h1 S P Q hfin, h2 S P Q hfin⟩
 
 end OMA.R_SerreMultiplicityConjectures_intersectionMultiplicity_nonneg_R1_H3_R1
+-- refresh: re-trigger check-proof (this PR was opened 2026-11-29T18:19Z inside the 17:00-20:00Z window when the workflow created no runs, so it never received its initial check)
