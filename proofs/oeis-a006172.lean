@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a006172
 
+open PowerSeries
+
 -- Problem: A006172: a(n) = 1 + F(2*n+1) + (-1)^n*L(n).
 -- Upstream: formal-conjectures statements/oeis-a006172.lean:0 (declaration OMA.S_oeis_a006172.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -61,41 +63,41 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
   have q2 : (a 2 : ℚ) = 9 := by tauto
   have q3 : (a 3 : ℚ) = 10 := by tauto
   have q4 : (a 4 : ℚ) = 42 := by tauto
-  have e : PowerSeries.mk (fun n => (a n : ℚ)) * ((PowerSeries.X - 1) *
-      (PowerSeries.X ^ 2 - PowerSeries.X - 1) * (PowerSeries.X ^ 2 - 3 * PowerSeries.X + 1)) =
-      PowerSeries.mk (fun n => (a n : ℚ))
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 *
-          (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 1)
-        - PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 2
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 7 *
-          (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 3)
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5 *
-          (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 4)
-        + PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 5 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 7,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5]
+  have e : mk (fun n => (a n : ℚ)) * ((X - 1) *
+      (X ^ 2 - X - 1) * (X ^ 2 - 3 * X + 1)) =
+      mk (fun n => (a n : ℚ))
+        - (C : ℚ →+* PowerSeries ℚ) 3 *
+          (mk (fun n => (a n : ℚ)) * X ^ 1)
+        - mk (fun n => (a n : ℚ)) * X ^ 2
+        + (C : ℚ →+* PowerSeries ℚ) 7 *
+          (mk (fun n => (a n : ℚ)) * X ^ 3)
+        - (C : ℚ →+* PowerSeries ℚ) 5 *
+          (mk (fun n => (a n : ℚ)) * X ^ 4)
+        + mk (fun n => (a n : ℚ)) * X ^ 5 := by
+    rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 3,
+      map_ofNat (C : ℚ →+* PowerSeries ℚ) 7,
+      map_ofNat (C : ℚ →+* PowerSeries ℚ) 5]
     ring
-  have e2 : (4 - 10 * PowerSeries.X - PowerSeries.X ^ 2 + 9 * PowerSeries.X ^ 3 -
-      3 * PowerSeries.X ^ 4 : PowerSeries ℚ) =
-      (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 10 * PowerSeries.X ^ 1
-        - PowerSeries.X ^ 2
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9 * PowerSeries.X ^ 3
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 * PowerSeries.X ^ 4 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 10,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3]
+  have e2 : (4 - 10 * X - X ^ 2 + 9 * X ^ 3 -
+      3 * X ^ 4 : PowerSeries ℚ) =
+      (C : ℚ →+* PowerSeries ℚ) 4
+        - (C : ℚ →+* PowerSeries ℚ) 10 * X ^ 1
+        - X ^ 2
+        + (C : ℚ →+* PowerSeries ℚ) 9 * X ^ 3
+        - (C : ℚ →+* PowerSeries ℚ) 3 * X ^ 4 := by
+    rw [map_ofNat (C : ℚ →+* PowerSeries ℚ) 4,
+      map_ofNat (C : ℚ →+* PowerSeries ℚ) 10,
+      map_ofNat (C : ℚ →+* PowerSeries ℚ) 9,
+      map_ofNat (C : ℚ →+* PowerSeries ℚ) 3]
     ring
-  have hB : PowerSeries.mk (fun n => (a n : ℚ)) * ((PowerSeries.X - 1) *
-      (PowerSeries.X ^ 2 - PowerSeries.X - 1) * (PowerSeries.X ^ 2 - 3 * PowerSeries.X + 1)) =
-      4 - 10 * PowerSeries.X - PowerSeries.X ^ 2 + 9 * PowerSeries.X ^ 3 -
-        3 * PowerSeries.X ^ 4 := by
+  have hB : mk (fun n => (a n : ℚ)) * ((X - 1) *
+      (X ^ 2 - X - 1) * (X ^ 2 - 3 * X + 1)) =
+      4 - 10 * X - X ^ 2 + 9 * X ^ 3 -
+        3 * X ^ 4 := by
     rw [e, e2]
     ext m
-    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-      PowerSeries.coeff_mk, PowerSeries.coeff_C, PowerSeries.coeff_X_pow]
+    simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+      coeff_mk, coeff_C, coeff_X_pow]
     rcases Nat.lt_or_ge m 5 with hm | hm
     · interval_cases m
       · norm_num [q0]
@@ -106,19 +108,19 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
     · simp (disch := omega) only [if_pos, if_neg]
       linarith [hq m hm]
   refine ⟨fun h => ?_, hB⟩
-  have h2 : (4 - 10 * PowerSeries.X - PowerSeries.X ^ 2 + 9 * PowerSeries.X ^ 3 -
-      3 * PowerSeries.X ^ 4 : PowerSeries ℚ) =
-      -(-2 - 3 * PowerSeries.X + 19 * PowerSeries.X ^ 2 - 17 * PowerSeries.X ^ 3 +
-        4 * PowerSeries.X ^ 4) := hB.symm.trans h
-  have h0 : PowerSeries.coeff 0 (4 - 10 * PowerSeries.X - PowerSeries.X ^ 2 +
-      9 * PowerSeries.X ^ 3 - 3 * PowerSeries.X ^ 4 : PowerSeries ℚ) =
-      PowerSeries.coeff 0 (-(-2 - 3 * PowerSeries.X + 19 * PowerSeries.X ^ 2 -
-        17 * PowerSeries.X ^ 3 + 4 * PowerSeries.X ^ 4) : PowerSeries ℚ) := by
+  have h2 : (4 - 10 * X - X ^ 2 + 9 * X ^ 3 -
+      3 * X ^ 4 : PowerSeries ℚ) =
+      -(-2 - 3 * X + 19 * X ^ 2 - 17 * X ^ 3 +
+        4 * X ^ 4) := hB.symm.trans h
+  have h0 : coeff 0 (4 - 10 * X - X ^ 2 +
+      9 * X ^ 3 - 3 * X ^ 4 : PowerSeries ℚ) =
+      coeff 0 (-(-2 - 3 * X + 19 * X ^ 2 -
+        17 * X ^ 3 + 4 * X ^ 4) : PowerSeries ℚ) := by
     rw [h2]
-  rw [PowerSeries.coeff_zero_eq_constantCoeff_apply,
-    PowerSeries.coeff_zero_eq_constantCoeff_apply] at h0
-  have c4 : PowerSeries.constantCoeff (4 : PowerSeries ℚ) = 4 :=
-    map_ofNat (PowerSeries.constantCoeff : PowerSeries ℚ →+* ℚ) 4
-  have c2 : PowerSeries.constantCoeff (2 : PowerSeries ℚ) = 2 :=
-    map_ofNat (PowerSeries.constantCoeff : PowerSeries ℚ →+* ℚ) 2
+  rw [coeff_zero_eq_constantCoeff_apply,
+    coeff_zero_eq_constantCoeff_apply] at h0
+  have c4 : constantCoeff (4 : PowerSeries ℚ) = 4 :=
+    map_ofNat (constantCoeff : PowerSeries ℚ →+* ℚ) 4
+  have c2 : constantCoeff (2 : PowerSeries ℚ) = 2 :=
+    map_ofNat (constantCoeff : PowerSeries ℚ →+* ℚ) 2
   norm_num [c4, c2] at h0
