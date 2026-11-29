@@ -9,6 +9,8 @@ The no-5/no-7 argument is replayed from merged #71556 because the checker requir
 the exact registered parent import. The leaf cancellation, modular bands, and
 finite frontier come from the Carbon proof. The A=122 band is excluded by the
 forced chain 1591582393 → 419 → 7, which repeats the 13 → 7 label.
+The complete window A=124–126 is excluded using eight repeated-label obstructions
+and one ternary-budget obstruction verified by a divisor congruent to 2 modulo 3.
 -/
 
 
@@ -38,9 +40,7 @@ def H2 : Prop := ∀ P : Finset ℕ,
     let leaf := P.filter (fun q => ∀ p ∈ P, ¬ q ∣ p + 1)
     let M := 3 ^ (5 - B) * ∏ q ∈ leaf, q
     let D := M - 2 ^ (A + 7)
-    ((B = 2 ∧ 126 ≤ A ∧ A ≠ 127) ∨
-      (B = 3 ∧ 126 ≤ A) ∨
-      (B = 4 ∧ 124 ≤ A)) →
+    ((B = 2 ∧ 128 ≤ A) ∨ (B = 3 ∧ 127 ≤ A) ∨ (B = 4 ∧ 127 ≤ A)) →
     7 ∉ leaf →
     (3 ^ (5 - B) ∣ M ∧ ¬ 3 ^ (6 - B) ∣ M ∧ D % 2 = 1 ∧
       ¬ 7 ∣ M ∧ ¬ 17 ∣ M ∧ ¬ 23 ∣ M ∧ ¬ 137 ∣ M ∧ ¬ 547 ∣ M) →
@@ -72,9 +72,7 @@ def H3 : Prop := ∀ P : Finset ℕ,
     let leaf := P.filter (fun q => ∀ p ∈ P, ¬ q ∣ p + 1)
     let M := 3 ^ (5 - B) * ∏ q ∈ leaf, q
     let D := M - 2 ^ (A + 7)
-    ((B = 2 ∧ 126 ≤ A ∧ A ≠ 127) ∨
-      (B = 3 ∧ 126 ≤ A) ∨
-      (B = 4 ∧ 124 ≤ A)) →
+    ((B = 2 ∧ 128 ≤ A) ∨ (B = 3 ∧ 127 ≤ A) ∨ (B = 4 ∧ 127 ≤ A)) →
     7 ∉ leaf →
     (3 ^ (5 - B) ∣ M ∧ ¬ 3 ^ (6 - B) ∣ M ∧ D % 2 = 1 ∧
       ¬ 7 ∣ M ∧ ¬ 17 ∣ M ∧ ¬ 23 ∣ M ∧ ¬ 137 ∣ M ∧ ¬ 547 ∣ M) →
@@ -1659,6 +1657,204 @@ private theorem no_gap_122 {P : Finset ℕ}
   split at hhi <;> omega
 
 
+private lemma prime_mem_of_dvd_leaf_product {P L : Finset ℕ} {p B : ℕ}
+    (hP : ∀ q ∈ P, q.Prime) (hL : L ⊆ P)
+    (hp : p.Prime) (hp3 : p ≠ 3)
+    (hdvd : p ∣ 3 ^ (5 - B) * ∏ q ∈ L, q) : p ∈ P := by
+  have hprod : p ∣ ∏ q ∈ L, q := by
+    rcases hp.dvd_mul.mp hdvd with h | h
+    · have hd3 : p ∣ 3 := hp.dvd_of_dvd_pow h
+      exact (hp3 ((Nat.prime_three.eq_one_or_self_of_dvd p hd3).resolve_left hp.ne_one)).elim
+    · exact h
+  obtain ⟨q, hq, hqd⟩ := dvd_of_prod_primes hp L hprod
+  have hqP := hL hq
+  have heq := ((hP q hqP).eq_one_or_self_of_dvd p hqd).resolve_left hp.ne_one
+  exact heq ▸ hqP
+
+private lemma repeated_label {P : Finset ℕ} {p q r : ℕ}
+    (hlab : ∀ r, 3 < r → (∑ p ∈ P, (p + 1).factorization r) ≤ if r ∈ P then 1 else 0)
+    (hp : p ∈ P) (hq : q ∈ P) (hpq : p ≠ q)
+    (hr : r.Prime) (hr3 : 3 < r) (hdp : r ∣ p + 1) (hdq : r ∣ q + 1) : False := by
+  have hsub : ({p, q} : Finset ℕ) ⊆ P := by simp [insert_subset_iff, hp, hq]
+  have hlo := sum_le_sum_of_subset_of_nonneg
+    (f := fun p : ℕ => (p + 1).factorization r) hsub (fun _ _ _ => Nat.zero_le _)
+  rw [sum_pair hpq] at hlo
+  have hfp := hr.factorization_pos_of_dvd (by omega) hdp
+  have hfq := hr.factorization_pos_of_dvd (by omega) hdq
+  have hhi := hlab r hr3
+  split at hhi <;> omega
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+set_option synthInstance.maxSize 2048 in
+private theorem residue_table :
+    let admissible := fun A B D : ℕ =>
+      2 ≤ B ∧ 1 ≤ D ∧ D % 2 = 1 ∧ D ≤ 2 ^ (A - 121) ∧
+      3 ^ (5 - B) ∣ 2 ^ (A + 7) + D ∧
+      ¬ 3 ^ (6 - B) ∣ 2 ^ (A + 7) + D ∧
+      ¬ 7 ∣ 2 ^ (A + 7) + D ∧ ¬ 17 ∣ 2 ^ (A + 7) + D ∧
+      ¬ 23 ∣ 2 ^ (A + 7) + D ∧ ¬ 137 ∣ 2 ^ (A + 7) + D ∧
+      ¬ 547 ∣ 2 ^ (A + 7) + D
+    ∀ (B : Fin 5) (D : Fin 33),
+    (admissible 124 B.val D.val → B.val = 4 ∧ (D.val = 1 ∨ D.val = 7)) ∧
+    (admissible 125 B.val D.val → B.val = 4 ∧ (D.val = 5 ∨ D.val = 11)) ∧
+    (admissible 126 B.val D.val →
+      (B.val = 2 ∧ D.val = 7) ∨ (B.val = 3 ∧ D.val = 25) ∨
+      (B.val = 4 ∧ (D.val = 1 ∨ D.val = 13 ∨ D.val = 31))) := by
+  dsimp only
+  decide +kernel
+
+/-- In the window 124–126, every candidate is impossible except possibly (125,4,11). -/
+private theorem gap_124_to_126_only_candidate {A B D : ℕ} {P L : Finset ℕ}
+    (hAlo : 124 ≤ A) (hAhi : A ≤ 126) (hBhi : B ≤ 4)
+    (hP : ∀ p ∈ P, p.Prime) (hL : L ⊆ P) (h13 : 13 ∈ P)
+    (hlab : ∀ r, 3 < r → (∑ p ∈ P, (p + 1).factorization r) ≤ if r ∈ P then 1 else 0)
+    (hM : 3 ^ (5 - B) * (∏ q ∈ L, q) = 2 ^ (A + 7) + D)
+    (hAdm :
+      2 ≤ B ∧ 1 ≤ D ∧ D % 2 = 1 ∧ D ≤ 2 ^ (A - 121) ∧
+      3 ^ (5 - B) ∣ 2 ^ (A + 7) + D ∧
+      ¬ 3 ^ (6 - B) ∣ 2 ^ (A + 7) + D ∧
+      ¬ 7 ∣ 2 ^ (A + 7) + D ∧ ¬ 17 ∣ 2 ^ (A + 7) + D ∧
+      ¬ 23 ∣ 2 ^ (A + 7) + D ∧ ¬ 137 ∣ 2 ^ (A + 7) + D ∧
+      ¬ 547 ∣ 2 ^ (A + 7) + D) :
+    A = 125 ∧ B = 4 ∧ D = 11 := by
+  have hDb : D ≤ 32 := hAdm.2.2.2.1.trans
+    (show 2 ^ (A - 121) ≤ (2 : ℕ) ^ 5 from
+      Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) (by omega))
+  have tab := residue_table ⟨B, by omega⟩ ⟨D, by omega⟩
+  dsimp only at tab
+  have from_leaf {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
+      (hd : p ∣ 2 ^ (A + 7) + D) : p ∈ P := by
+    rw [← hM] at hd
+    exact prime_mem_of_dvd_leaf_product hP hL hp hp3 hd
+  interval_cases A
+  · obtain ⟨_, hD | hD⟩ := tab.1 hAdm
+    · subst D
+      have h1049 : 1049 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+      exact (repeated_label hlab h13 h1049 (by decide)
+        (by norm_num : Nat.Prime 7) (by decide) (by decide) (by decide)).elim
+    · subst D
+      have h83 : 83 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+      exact (repeated_label hlab h13 h83 (by decide)
+        (by norm_num : Nat.Prime 7) (by decide) (by decide) (by decide)).elim
+  · obtain ⟨hB, hD | hD⟩ := tab.2.1 hAdm
+    · subst D
+      have h14401 : 14401 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+      have h379 : 379 ∈ P :=
+        mem_of_prime_dvd_succ hlab (by norm_num) (by decide) h14401 (by decide)
+      exact (repeated_label hlab h14401 h379 (by decide)
+        (by norm_num : Nat.Prime 19) (by decide) (by decide) (by decide)).elim
+    · exact ⟨rfl, hB, hD⟩
+  · obtain (⟨_, hD⟩ | ⟨_, hD⟩ | ⟨_, hD | hD | hD⟩) := tab.2.2 hAdm
+    · subst D
+      have h2477 : 2477 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+      exact (repeated_label hlab h13 h2477 (by decide)
+        (by norm_num : Nat.Prime 7) (by decide) (by decide) (by decide)).elim
+    · subst D
+      have h79657 : 79657 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+      have h39829 : 39829 ∈ P :=
+        mem_of_prime_dvd_succ hlab (by norm_num) (by decide) h79657 (by decide)
+      exact (repeated_label hlab h13 h39829 (by decide)
+        (by norm_num : Nat.Prime 7) (by decide) (by decide) (by decide)).elim
+    · subst D
+      have h43 : 43 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+      have h174763 : 174763 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+      have h43691 : 43691 ∈ P :=
+        mem_of_prime_dvd_succ hlab (by norm_num) (by decide) h174763 (by decide)
+      exact (repeated_label hlab h43 h43691 (by decide)
+        (by norm_num : Nat.Prime 11) (by decide) (by decide) (by decide)).elim
+    · subst D
+      have h139 : 139 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+      exact (repeated_label hlab h13 h139 (by decide)
+        (by norm_num : Nat.Prime 7) (by decide) (by decide) (by decide)).elim
+    · subst D
+      have h214031 : 214031 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+      exact (repeated_label hlab h13 h214031 (by decide)
+        (by norm_num : Nat.Prime 7) (by decide) (by decide) (by decide)).elim
+
+private lemma exists_prime_dvd_mod_three_eq_two (n : ℕ) (hn : n % 3 = 2) :
+    ∃ p, p.Prime ∧ p ∣ n ∧ p % 3 = 2 := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+      obtain ⟨p, hp, m, hm⟩ := Nat.exists_prime_and_dvd (by omega : n ≠ 1)
+      by_cases hp2 : p % 3 = 2
+      · exact ⟨p, hp, ⟨m, hm⟩, hp2⟩
+      · have hp1 : p % 3 = 1 := by
+          have hmul := hn
+          rw [hm, Nat.mul_mod] at hmul
+          by_contra h
+          have hp0 : p % 3 = 0 := by omega
+          simp [hp0] at hmul
+        have hm2 : m % 3 = 2 := by
+          simpa [hm, Nat.mul_mod, hp1] using hn
+        have hmlt : m < n := by
+          have hpge := hp.two_le
+          have hmpos : 0 < m := by
+            by_contra h
+            have hm0 : m = 0 := by omega
+            simp [hm0] at hm2
+          nlinarith
+        obtain ⟨q, hq, hqd, hq2⟩ := ih m hmlt hm2
+        exact ⟨q, hq, hm ▸ (dvd_mul_of_dvd_right hqd p), hq2⟩
+
+private theorem no_gap_125_4_11 {P L : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime) (hL : L ⊆ P) (h5 : 5 ∈ P) (h11 : 11 ∈ P)
+    (hbudget : ∑ p ∈ P, (p + 1).factorization 3 ≤ 4)
+    (hM : 3 * (∏ q ∈ L, q) = 2 ^ 132 + 11) : False := by
+  have from_leaf {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
+      (hd : p ∣ 2 ^ 132 + 11) : p ∈ P := by
+    rw [← hM] at hd
+    exact prime_mem_of_dvd_leaf_product (B := 4) hP hL hp hp3 hd
+  have h47 : 47 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+  have h20639 : 20639 ∈ P := from_leaf (by norm_num) (by decide) (by decide)
+  obtain ⟨r, hr, hrd, hr2⟩ :=
+    exists_prime_dvd_mod_three_eq_two 1236617609987387 (by decide)
+  have hdiv : 1236617609987387 ∣ 2 ^ 132 + 11 := by decide
+  have hrP : r ∈ P := from_leaf hr (by omega) (hrd.trans hdiv)
+  let F : Finset ℕ := {5, 11, 47, 20639}
+  have hF : F ⊆ P := by simp [F, insert_subset_iff, h5, h11, h47, h20639]
+  have hrF : r ∉ F := by
+    intro hm
+    simp only [F, mem_insert, mem_singleton] at hm
+    rcases hm with h | h | h | h <;> rw [h] at hrd <;> exact (by decide : ¬ _) hrd
+  have hinsert := insert_subset_iff.mpr ⟨hrP, hF⟩
+  have hc : (insert r F).card = 5 := by
+    rw [card_insert_of_notMem hrF]
+    decide
+  have hr_three : 3 ∣ r + 1 := by omega
+  have hterm : ∀ q ∈ insert r F, 1 ≤ (q + 1).factorization 3 := by
+    intro q hq
+    have hd : 3 ∣ q + 1 := by
+      simp only [F, mem_insert, mem_singleton] at hq
+      rcases hq with rfl | rfl | rfl | rfl | rfl
+      · exact hr_three
+      all_goals decide
+    exact Nat.prime_three.factorization_pos_of_dvd (by omega) hd
+  have hlow := sum_le_sum hterm
+  have hlarge := sum_le_sum_of_subset_of_nonneg
+    (f := fun q : ℕ => (q + 1).factorization 3) hinsert (fun _ _ _ => Nat.zero_le _)
+  have hfive : (∑ _q ∈ insert r F, 1 : ℕ) = 5 := by simp [hc]
+  omega
+
+/-- No failed leaf-gap comparison survives the entire exponent window 124 through 126. -/
+private theorem no_gap_124_to_126 {A B D : ℕ} {P L : Finset ℕ}
+    (hAlo : 124 ≤ A) (hAhi : A ≤ 126) (hBhi : B ≤ 4)
+    (hP : ∀ p ∈ P, p.Prime) (hL : L ⊆ P) (h5 : 5 ∈ P) (h11 : 11 ∈ P) (h13 : 13 ∈ P)
+    (hlab : ∀ r, 3 < r → (∑ p ∈ P, (p + 1).factorization r) ≤ if r ∈ P then 1 else 0)
+    (hbudget : ∑ p ∈ P, (p + 1).factorization 3 ≤ 4)
+    (hM : 3 ^ (5 - B) * (∏ q ∈ L, q) = 2 ^ (A + 7) + D)
+    (hAdm :
+      2 ≤ B ∧ 1 ≤ D ∧ D % 2 = 1 ∧ D ≤ 2 ^ (A - 121) ∧
+      3 ^ (5 - B) ∣ 2 ^ (A + 7) + D ∧
+      ¬ 3 ^ (6 - B) ∣ 2 ^ (A + 7) + D ∧
+      ¬ 7 ∣ 2 ^ (A + 7) + D ∧ ¬ 17 ∣ 2 ^ (A + 7) + D ∧
+      ¬ 23 ∣ 2 ^ (A + 7) + D ∧ ¬ 137 ∣ 2 ^ (A + 7) + D ∧
+      ¬ 547 ∣ 2 ^ (A + 7) + D) : False := by
+  obtain ⟨rfl, rfl, rfl⟩ :=
+    gap_124_to_126_only_candidate hAlo hAhi hBhi hP hL h13 hlab hM hAdm
+  exact no_gap_125_4_11 hP hL h5 h11 hbudget hM
+
+
 end
 
 theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R2_H2_R1.H2 := by
@@ -1722,13 +1918,37 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1
         exact (no_gap_122 hP hlab hp13 hm).elim
       · exact Or.inr (Or.inl ⟨hB, hlong⟩)
       · exact Or.inr (Or.inr hB)
+    have hwindow : ¬ (124 ≤ A ∧ A ≤ 126) := by
+      rintro ⟨hAlo, hAhi⟩
+      change ¬ 2 ^ (A + 7) < 2 ^ 128 * D at hfail
+      change M = 2 ^ (A + 7) + D at hMeq
+      have hD_ub : D ≤ 2 ^ (A - 121) := by
+        have hexp : A + 7 = 128 + (A - 121) := by omega
+        have hge : 2 ^ 128 * D ≤ 2 ^ (A + 7) := Nat.le_of_not_gt hfail
+        rw [hexp, pow_add] at hge
+        have hpow : (0 : ℕ) < 2 ^ 128 := by positivity
+        nlinarith
+      refine no_gap_124_to_126 hAlo hAhi h3b (fun p hp => (hP p hp).1)
+        (filter_subset _ _) hp5 hp11 hp13 hlab h3b hMeq
+        ⟨hB2, hD1, hodd, hD_ub, hdvd3', hndvd3', ?_, ?_, ?_, ?_, ?_⟩
+      · rw [← hMeq]; exact hn7M
+      · rw [← hMeq]; exact hn17M
+      · rw [← hMeq]; exact hn23M
+      · rw [← hMeq]; exact hn137M
+      · rw [← hMeq]; exact hn547M
+    have hfinalBands : (B = 2 ∧ 128 ≤ A) ∨ (B = 3 ∧ 127 ≤ A) ∨
+        (B = 4 ∧ 127 ≤ A) := by
+      rcases hAbands' with ⟨hB, hA, hne⟩ | ⟨hB, hA⟩ | ⟨hB, hA⟩
+      · exact Or.inl ⟨hB, by omega⟩
+      · exact Or.inr (Or.inl ⟨hB, by omega⟩)
+      · exact Or.inr (Or.inr ⟨hB, by omega⟩)
     by_cases hTrunk : 19 ∈ P ∧ 31 ∈ P ∧ 37 ∈ P ∧ 43 ∈ P
     · obtain ⟨h19, h31, h37, h43⟩ := hTrunk
       have hfront := main_trunk_certified h3b hp5 hp7 hp11 hp13 h19 h31 h37 h43 hSK
       exact hfail (hDense P ⟨hP, h3b, hlab⟩ h23 h137 h547 hp5 hp7 hp11 hp13 hn17
-        h19 h31 h37 h43 hfront hAbands' h7nl hmodInv h2M)
+        h19 h31 h37 h43 hfront hfinalBands h7nl hmodInv h2M)
     · exact hfail (hSparse P ⟨hP, h3b, hlab⟩ h23 h137 h547 hp5 hp7 hp11 hp13 hn17
-        hTrunk hAbands' h7nl hmodInv h2M)
+        hTrunk hfinalBands h7nl hmodInv h2M)
   · exact hComplement P ⟨hP, h3b, hlab⟩ h23 h137 h547 hp5 hp7 (by tauto) hSK
 
 
