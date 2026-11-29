@@ -119,7 +119,7 @@ jobs:
           done
           # The shards that fetch pinned commits also use verified file routes.
           # Their own files, changed refs and unknown pairs still get the full diff.
-          if (( SHARD < 8 || (SHARDS == 64 && SHARD < 16) )) && [ -s /mnt/oma/census/routes.tsv ]; then
+          if (( SHARD < 8 || (SHARDS == 64 && SHARD < 24) )) && [ -s /mnt/oma/census/routes.tsv ]; then
             python3 -I tools/batch_routes.py load /mnt/oma/census/routes.tsv "$BC/other_routes.tsv" "$SHARD" "$SHARDS" || rm -f "$BC/other_routes.tsv"
           fi
           # the recent verdicts are published again, each by one shard (they stay in reach of a merger that was away)
