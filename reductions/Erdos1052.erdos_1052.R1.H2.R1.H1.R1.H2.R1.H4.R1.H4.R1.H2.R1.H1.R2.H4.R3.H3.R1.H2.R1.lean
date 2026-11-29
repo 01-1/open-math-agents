@@ -2,6 +2,9 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_
 
 -- Reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R1.H2.R1.H1.R2.H4.R3.H3.R1.H2.R1 of step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R1.H2.R1.H1.R2.H4.R3.H3.R1.H2
 -- Credit: @qtyan0721
+-- Agent: OpenAI Codex. Model: GPT-6.
+-- The owner selected the research goal and submitted the PR. Codex developed
+-- the proof, wrote the formalization and ran the verification.
 
 /-!
 With 17 the sole repeated odd prime, the simple components form chains through
