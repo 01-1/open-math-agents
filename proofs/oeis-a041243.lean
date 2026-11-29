@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a041243
 import Mathlib
 
+open OMA.S_oeis_a041243
+
 /-!
 # oeis-a041243: the continued fraction recurrence for the denominators of the convergents to sqrt 133
 
@@ -121,16 +123,16 @@ def cf : ℕ → (ℤ × ℤ) × (ℤ × ℤ)
   | 0 => ((1, 0), (0, 1))
   | n + 1 => ((cf n).2, (pq (n + 2) * (cf n).2.1 + (cf n).1.1, pq (n + 2) * (cf n).2.2 + (cf n).1.2))
 
-theorem rec (n : ℕ) : OMA.S_oeis_a041243.a (n + 2) =
-    (pq (n + 2) : ℝ) * OMA.S_oeis_a041243.a (n + 1) + OMA.S_oeis_a041243.a n := by
+theorem rec (n : ℕ) : a (n + 2) =
+    (pq (n + 2) : ℝ) * a (n + 1) + a n := by
   have := dens_recurrence (g := GenContFract.of (Real.sqrt 133)) (s_get (n + 1)) rfl rfl
-  simpa [OMA.S_oeis_a041243.a] using this
+  simpa [a] using this
 
 theorem closed (n : ℕ) :
-    OMA.S_oeis_a041243.a n = (cf n).1.1 * OMA.S_oeis_a041243.a 0 +
-        (cf n).1.2 * OMA.S_oeis_a041243.a 1 ∧
-    OMA.S_oeis_a041243.a (n + 1) = (cf n).2.1 * OMA.S_oeis_a041243.a 0 +
-        (cf n).2.2 * OMA.S_oeis_a041243.a 1 := by
+    a n = (cf n).1.1 * a 0 +
+        (cf n).1.2 * a 1 ∧
+    a (n + 1) = (cf n).2.1 * a 0 +
+        (cf n).2.2 * a 1 := by
   induction n with
   | zero => simp [cf]
   | succ n ih =>
@@ -138,10 +140,10 @@ theorem closed (n : ℕ) :
     rw [rec, ih.1, ih.2]
     simp only [cf]; push_cast; ring
 
-theorem main : ∀ n : ℕ, OMA.S_oeis_a041243.a (n + 32) =
-    5177198 * OMA.S_oeis_a041243.a (n + 16) - OMA.S_oeis_a041243.a n := by
-  let u : ℕ → ℝ := fun n => OMA.S_oeis_a041243.a (n + 32) -
-    5177198 * OMA.S_oeis_a041243.a (n + 16) + OMA.S_oeis_a041243.a n
+theorem main : ∀ n : ℕ, a (n + 32) =
+    5177198 * a (n + 16) - a n := by
+  let u : ℕ → ℝ := fun n => a (n + 32) -
+    5177198 * a (n + 16) + a n
   have hu : ∀ n, u (n + 2) = (pq (n + 2) : ℝ) * u (n + 1) + u n := by
     intro n
     have e1 := rec n
@@ -169,10 +171,10 @@ theorem main : ∀ n : ℕ, OMA.S_oeis_a041243.a (n + 32) =
   push_cast at hA' hB' hA1' hB1'
   have u0 : u 0 = 0 := by
     simp only [u]; rw [(closed 32).1, (closed 16).1]
-    linear_combination OMA.S_oeis_a041243.a 0 * hA' + OMA.S_oeis_a041243.a 1 * hB'
+    linear_combination a 0 * hA' + a 1 * hB'
   have u1 : u 1 = 0 := by
     simp only [u]; rw [(closed 32).2, (closed 16).2]
-    linear_combination OMA.S_oeis_a041243.a 0 * hA1' + OMA.S_oeis_a041243.a 1 * hB1'
+    linear_combination a 0 * hA1' + a 1 * hB1'
   have hz : ∀ n, u n = 0 ∧ u (n + 1) = 0 := by
     intro n
     induction n with
