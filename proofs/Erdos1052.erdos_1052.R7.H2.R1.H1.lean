@@ -348,11 +348,11 @@ theorem main_lemma (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) (h5 : 5 ≤ n.p
     have he : n.factorization q ≠ 0 :=
       (hqp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hqm)).ne'
     have hmod2 : q ^ n.factorization q % 2 = 1 := by
-      rw [Nat.pow_mod, hqodd, one_pow]
+      simp [Nat.pow_mod, hqodd]
     have hmod3 : q ^ n.factorization q % 3 = 1 := by
       have hnd := hfac q hqm
       rcases (show q % 3 = 1 ∨ q % 3 = 2 by omega) with h | h
-      · rw [Nat.pow_mod, h, one_pow]
+      · simp [Nat.pow_mod, h]
       · rcases Nat.even_or_odd (n.factorization q) with ⟨k, hk⟩ | ⟨k, hk⟩
         · rw [hk, ← two_mul, pow_mul, Nat.pow_mod, Nat.pow_mod q, h]
           norm_num
