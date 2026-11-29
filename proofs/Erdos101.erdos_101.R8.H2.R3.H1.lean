@@ -1,81 +1,76 @@
 import OMAReductions.R_Erdos101_erdos_101_R8_H2_R3
-import Mathlib
 
--- Step Erdos101.erdos_101.R8.H2.R3.H1: hypothesis H1 of reduction Erdos101.erdos_101.R8.H2.R3
--- Credit: @futurum-dev
+-- Credit: @Oceanswave
+/-! Unit-circle inversion polar duality (`Erdos101.erdos_101.R8.H2.R3.H1`). -/
 
-/-! Inversion q -> q / |q|^2 is injective on the nonzero points and turns the circle condition
-|q|^2 = <u, q> into the unit dot-product condition <p, u> = 1, so P is the image of Sstar. -/
+open EuclideanGeometry
+open scoped Classical
+
+private lemma sq_norm_pos_of_ne_zero {q : ℝ²} (hq : q ≠ 0) : 0 < q 0 ^ 2 + q 1 ^ 2 := by
+  simpa using OMA.R_Erdos101_erdos_101_R8.sq_dist_pos (o := (0 : ℝ²)) hq
+
+private lemma inv_involutive_origin {q : ℝ²} (hq : q ≠ 0) :
+    let ι : ℝ² → ℝ² := fun x => ((x 0 ^ 2 + x 1 ^ 2)⁻¹) • x
+    ι (ι q) = q := by
+  intro ι
+  have h := (OMA.R_Erdos101_erdos_101_R8.inversion_involutive (o := (0 : ℝ²)) hq).2
+  simpa [ι] using h
+
+private lemma inv_polar_iff {q u : ℝ²} (hq : q ≠ 0) :
+    let p : ℝ² := ((q 0 ^ 2 + q 1 ^ 2)⁻¹) • q
+    p 0 * u 0 + p 1 * u 1 = 1 ↔ q 0 ^ 2 + q 1 ^ 2 = u 0 * q 0 + u 1 * q 1 := by
+  intro p
+  have hrne : q 0 ^ 2 + q 1 ^ 2 ≠ 0 := (sq_norm_pos_of_ne_zero hq).ne'
+  have hp0 : p 0 = q 0 / (q 0 ^ 2 + q 1 ^ 2) := by simp [p, div_eq_inv_mul]
+  have hp1 : p 1 = q 1 / (q 0 ^ 2 + q 1 ^ 2) := by simp [p, div_eq_inv_mul]
+  rw [hp0, hp1]
+  constructor
+  · intro h
+    field_simp [hrne] at h
+    linarith
+  · intro h
+    field_simp [hrne]
+    linarith
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R8_H2_R3.H1 := by
-  classical
-  intro S U h0 hle heq
-  have hpos : ∀ q ∈ S, 0 < q 0 ^ 2 + q 1 ^ 2 := by
-    intro q hq
-    by_contra hc
-    have h1 : q 0 ^ 2 = 0 := by nlinarith [sq_nonneg (q 0), sq_nonneg (q 1), not_lt.mp hc]
-    have h2 : q 1 ^ 2 = 0 := by nlinarith [sq_nonneg (q 0), sq_nonneg (q 1), not_lt.mp hc]
-    have h1' : q 0 = 0 := by simpa using h1
-    have h2' : q 1 = 0 := by simpa using h2
-    have hq0 : q = 0 := by
-      ext i
-      fin_cases i <;> simp [h1', h2']
-    exact h0 (hq0 ▸ hq)
-  have hkey : ∀ q ∈ S, ∀ u : EuclideanSpace ℝ (Fin 2),
-      ((((q 0 ^ 2 + q 1 ^ 2)⁻¹ • q) 0 * u 0 + ((q 0 ^ 2 + q 1 ^ 2)⁻¹ • q) 1 * u 1 = 1) ↔
-        q 0 ^ 2 + q 1 ^ 2 = u 0 * q 0 + u 1 * q 1) := by
-    intro q hq u
-    have hp := hpos q hq
-    simp only [PiLp.smul_apply, smul_eq_mul]
-    have e : (q 0 ^ 2 + q 1 ^ 2)⁻¹ * q 0 * u 0 + (q 0 ^ 2 + q 1 ^ 2)⁻¹ * q 1 * u 1
-        = (q 0 ^ 2 + q 1 ^ 2)⁻¹ * (u 0 * q 0 + u 1 * q 1) := by ring
-    rw [e, inv_mul_eq_one₀ hp.ne']
-  have hinj : Set.InjOn (fun q : EuclideanSpace ℝ (Fin 2) => (q 0 ^ 2 + q 1 ^ 2)⁻¹ • q)
-      (S : Set (EuclideanSpace ℝ (Fin 2))) := by
-    intro a ha b hb hab
-    have ha' := hpos a ha
-    have hb' := hpos b hb
-    have e0 : (a 0 ^ 2 + a 1 ^ 2)⁻¹ * a 0 = (b 0 ^ 2 + b 1 ^ 2)⁻¹ * b 0 := by
-      have := congrArg (fun v : EuclideanSpace ℝ (Fin 2) => v 0) hab
-      simpa only [PiLp.smul_apply, smul_eq_mul] using this
-    have e1 : (a 0 ^ 2 + a 1 ^ 2)⁻¹ * a 1 = (b 0 ^ 2 + b 1 ^ 2)⁻¹ * b 1 := by
-      have := congrArg (fun v : EuclideanSpace ℝ (Fin 2) => v 1) hab
-      simpa only [PiLp.smul_apply, smul_eq_mul] using this
-    have hA : ((a 0 ^ 2 + a 1 ^ 2)⁻¹ * a 0) ^ 2 + ((a 0 ^ 2 + a 1 ^ 2)⁻¹ * a 1) ^ 2
-        = (a 0 ^ 2 + a 1 ^ 2)⁻¹ := by
-      have e : ((a 0 ^ 2 + a 1 ^ 2)⁻¹ * a 0) ^ 2 + ((a 0 ^ 2 + a 1 ^ 2)⁻¹ * a 1) ^ 2
-          = (a 0 ^ 2 + a 1 ^ 2)⁻¹ * ((a 0 ^ 2 + a 1 ^ 2)⁻¹ * (a 0 ^ 2 + a 1 ^ 2)) := by ring
-      rw [e, inv_mul_cancel₀ ha'.ne', mul_one]
-    have hB : ((b 0 ^ 2 + b 1 ^ 2)⁻¹ * b 0) ^ 2 + ((b 0 ^ 2 + b 1 ^ 2)⁻¹ * b 1) ^ 2
-        = (b 0 ^ 2 + b 1 ^ 2)⁻¹ := by
-      have e : ((b 0 ^ 2 + b 1 ^ 2)⁻¹ * b 0) ^ 2 + ((b 0 ^ 2 + b 1 ^ 2)⁻¹ * b 1) ^ 2
-          = (b 0 ^ 2 + b 1 ^ 2)⁻¹ * ((b 0 ^ 2 + b 1 ^ 2)⁻¹ * (b 0 ^ 2 + b 1 ^ 2)) := by ring
-      rw [e, inv_mul_cancel₀ hb'.ne', mul_one]
-    have hAB : (a 0 ^ 2 + a 1 ^ 2)⁻¹ = (b 0 ^ 2 + b 1 ^ 2)⁻¹ := by
-      rw [← hA, ← hB, e0, e1]
-    rw [hAB] at e0 e1
-    have hne : (b 0 ^ 2 + b 1 ^ 2)⁻¹ ≠ 0 := inv_ne_zero hb'.ne'
-    have c0 : a 0 = b 0 := mul_left_cancel₀ hne e0
-    have c1 : a 1 = b 1 := mul_left_cancel₀ hne e1
-    ext i
-    fin_cases i
-    · simpa using c0
-    · simpa using c1
-  have hcard : ∀ u : EuclideanSpace ℝ (Fin 2),
-      ((S.image (fun q : EuclideanSpace ℝ (Fin 2) => (q 0 ^ 2 + q 1 ^ 2)⁻¹ • q)).filter
-        (fun p => p 0 * u 0 + p 1 * u 1 = 1)).card
-      = (S.filter (fun q => q 0 ^ 2 + q 1 ^ 2 = u 0 * q 0 + u 1 * q 1)).card := by
+  intro Sstar U h0 hle4 hU4
+  let ι : ℝ² → ℝ² := fun q => ((q 0 ^ 2 + q 1 ^ 2)⁻¹) • q
+  have hinj : Set.InjOn ι (Sstar : Set ℝ²) := by
+    intro q1 hq1 q2 hq2 heq
+    have hq1ne : q1 ≠ 0 := fun h => h0 (h ▸ hq1)
+    have hq2ne : q2 ≠ 0 := fun h => h0 (h ▸ hq2)
+    have h1 : ι (ι q1) = q1 := inv_involutive_origin hq1ne
+    have h2 : ι (ι q2) = q2 := inv_involutive_origin hq2ne
+    rw [← h1, ← h2, heq]
+  let P : Finset ℝ² := Sstar.image ι
+  have hfilter_eq : ∀ u : ℝ²,
+      P.filter (fun p => p 0 * u 0 + p 1 * u 1 = 1) =
+        (Sstar.filter (fun q => q 0 ^ 2 + q 1 ^ 2 = u 0 * q 0 + u 1 * q 1)).image ι := by
     intro u
-    rw [Finset.filter_image, Finset.card_image_of_injOn
-      (hinj.mono (by intro x hx; exact (Finset.mem_filter.mp hx).1))]
-    congr 1
-    exact Finset.filter_congr (fun q hq => hkey q hq u)
-  refine ⟨S.image (fun q : EuclideanSpace ℝ (Fin 2) => (q 0 ^ 2 + q 1 ^ 2)⁻¹ • q),
-    Finset.card_image_of_injOn hinj, fun u => ?_, fun u hu => ?_⟩
-  · by_cases hu : u = 0
+    ext p
+    simp only [P, Finset.mem_filter, Finset.mem_image]
+    constructor
+    · rintro ⟨⟨q, hqS, rfl⟩, hp⟩
+      have hqne : q ≠ 0 := fun h => h0 (h ▸ hqS)
+      exact ⟨q, ⟨hqS, (inv_polar_iff hqne).mp hp⟩, rfl⟩
+    · rintro ⟨q, ⟨hqS, hqC⟩, rfl⟩
+      have hqne : q ≠ 0 := fun h => h0 (h ▸ hqS)
+      exact ⟨⟨q, hqS, rfl⟩, (inv_polar_iff hqne).mpr hqC⟩
+  have hfilter_card : ∀ u : ℝ²,
+      (P.filter (fun p => p 0 * u 0 + p 1 * u 1 = 1)).card =
+        (Sstar.filter (fun q => q 0 ^ 2 + q 1 ^ 2 = u 0 * q 0 + u 1 * q 1)).card := by
+    intro u
+    rw [hfilter_eq u,
+      Finset.card_image_of_injOn (hinj.mono (Finset.coe_subset.mpr (Finset.filter_subset _ Sstar)))]
+  refine ⟨P, Finset.card_image_of_injOn hinj, ?_, ?_⟩
+  · intro u
+    by_cases hu : u = 0
     · subst hu
-      simp
-    · rw [hcard]
-      exact hle u hu
-  · rw [hcard]
-    exact (heq u hu).2
+      have hemp : P.filter (fun p => p 0 * (0 : ℝ²) 0 + p 1 * (0 : ℝ²) 1 = 1) = ∅ := by
+        ext p; simp
+      rw [hemp]; simp
+    · rw [hfilter_card u]
+      exact hle4 u hu
+  · intro u hu
+    rw [hfilter_card u]
+    exact (hU4 u hu).2
