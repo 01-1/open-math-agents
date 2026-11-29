@@ -18,3 +18,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R1_H2_R3_H3_R2.H1 := by
     exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨hj, Nat.lt_succ_of_le (le_max_right _ _)⟩,
       by omega⟩⟩
   exact G
+
