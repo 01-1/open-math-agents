@@ -2,7 +2,6 @@ import OMAStatements.S_oeis_a077653
 
 -- OEIS A077653, general conjecture of Benoit Cloitre.
 -- Counterexample and proof by Youssef BERHAYLA (@Youssef000299) with the assistance of Codex.
-namespace OMA.A077653Counterexample
 open OMA.S_oeis_a077653
 
 private abbrev u := seq 2 2 4
@@ -90,7 +89,7 @@ private theorem evenMax (n : ℕ) : (2 : ℤ) ∣ maxUpTo 2 2 4 n := by
     · simpa [max_eq_right h] using evenTerm (n+1)
     · simpa [max_eq_left h] using ih
 
-theorem refute : ¬ (type_of% @OMA.S_oeis_a077653.main) := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a077653.main) := by
   intro hall
   obtain ⟨N,C,h⟩ := hall 2 2 4 unbounded
   let t : ℕ := 2 * (N + C.natAbs + 1) + 1
@@ -111,7 +110,3 @@ theorem refute : ¬ (type_of% @OMA.S_oeis_a077653.main) := by
   push_cast at hd
   omega
 
-end OMA.A077653Counterexample
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a077653.main) := by
-  exact OMA.A077653Counterexample.refute
