@@ -28,6 +28,7 @@ def H1 : Prop :=
     (X.filter (fun p => p+1 = 2^(p+1).factorization 2 ∧
       ((Odd e ∧ p ∣ 3^e+1) ∨ ∃ q ∈ P, p ∣ q+1))).card ≤ L
 
+open scoped Classical in
 def H2 : Prop :=
   ∃ L : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) → 500 < n.factorization 3 →
