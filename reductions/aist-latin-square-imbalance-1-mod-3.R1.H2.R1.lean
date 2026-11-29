@@ -12,8 +12,8 @@ bijections `σ` of `Z_n` onto `{0, …, n-1}` for which
 `D(t) = ∑_x |σ(x) - σ(x+t)|` takes only the two values `k` and `k + 2`, `k = (n-1)(n+2)/3`,
 for every shift `t ≠ 0`. This file proves that reduction in Lean and splits the step:
 
-* `H1`: the finitely many orders `n ≤ 52`;
-* `H2`: for `n > 52`, a near-perfect permutation exists (the open question of the source,
+* `H1`: the finitely many orders `n ≤ 58`;
+* `H2`: for `n > 58`, a near-perfect permutation exists (the open question of the source,
   now a statement about one permutation instead of a whole square).
 
 Proof of `main`. For a near-perfect `σ`, put symbol `s` of row `r` in column `σ(s + r)`, that is
@@ -30,17 +30,17 @@ namespace OMA.R_aist_latin_square_imbalance_1_mod_3_R1_H2_R1
 
 open Finset OMA.S_aist_latin_square_imbalance_1_mod_3
 
-/-- The small orders: for every `n ≡ 1 (mod 3)` with `n ≤ 52` there is a Latin square of order `n`
+/-- The small orders: for every `n ≡ 1 (mod 3)` with `n ≤ 58` there is a Latin square of order `n`
 with imbalance `4n(n-1)/9`. -/
 def H1 : Prop :=
-  ∀ n : ℕ, n % 3 = 1 → n ≤ 52 → ∃ L : Fin n → Fin n → Fin n,
+  ∀ n : ℕ, n % 3 = 1 → n ≤ 58 → ∃ L : Fin n → Fin n → Fin n,
     IsLatin L ∧ imbalance L = (4 * n * (n - 1) / 9 : ℚ)
 
-/-- Near-perfect permutations exist for every larger order: for `n ≡ 1 (mod 3)`, `n > 52`, there is
+/-- Near-perfect permutations exist for every larger order: for `n ≡ 1 (mod 3)`, `n > 58`, there is
 a bijection `σ` of `Fin n` (addition is modulo `n`) such that for every nonzero shift `t` the sum
 `∑_x |σ(x) - σ(x+t)|` equals `(n-1)(n+2)/3` or `(n-1)(n+2)/3 + 2`. -/
 def H2 : Prop :=
-  ∀ n : ℕ, n % 3 = 1 → 52 < n → ∃ σ : Fin n → Fin n, Function.Bijective σ ∧
+  ∀ n : ℕ, n % 3 = 1 → 58 < n → ∃ σ : Fin n → Fin n, Function.Bijective σ ∧
     ∀ t : Fin n, (t : ℕ) ≠ 0 →
       (∑ x : Fin n, |((σ x : ℕ) : ℤ) - ((σ (x + t) : ℕ) : ℤ)| = ((n : ℤ) - 1) * (n + 2) / 3 ∨
         ∑ x : Fin n, |((σ x : ℕ) : ℤ) - ((σ (x + t) : ℕ) : ℤ)| = ((n : ℤ) - 1) * (n + 2) / 3 + 2)
@@ -269,7 +269,7 @@ theorem cyclic_half {n : ℕ} (hn : n % 3 = 1) (σ : Fin n → Fin n) (hσ : Fun
 
 theorem main : H1 → H2 → OMA.R_aist_latin_square_imbalance_1_mod_3_R1.H2 := by
   intro h1 h2 n hn
-  by_cases hs : n ≤ 52
+  by_cases hs : n ≤ 58
   · exact h1 n hn hs
   · obtain ⟨σ, hσ, hD⟩ := h2 n hn (by omega)
     exact cyclic hn σ hσ hD
