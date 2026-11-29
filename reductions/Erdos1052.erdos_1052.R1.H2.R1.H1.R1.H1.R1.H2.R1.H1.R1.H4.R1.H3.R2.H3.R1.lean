@@ -35,8 +35,7 @@ lemma iter_sq_mod (p k : ℕ) :
     rw [Function.iterate_succ_apply', ih, ← Nat.pow_mod, ← pow_mul, ← pow_succ]
 
 lemma dvd_fermat_of_iter (p t : ℕ)
-    (h : (fun r => r ^ 2 % p)^[t] (2 % p) + 1 = p) : p ∣ Nat.fermatNumber t := by
-  unfold Nat.fermatNumber
+    (h : (fun r => r ^ 2 % p)^[t] (2 % p) + 1 = p) : p ∣ 2 ^ (2 ^ t) + 1 := by
   rw [iter_sq_mod] at h
   have split := Nat.div_add_mod (2 ^ (2 ^ t)) p
   refine ⟨2 ^ (2 ^ t) / p + 1, ?_⟩
