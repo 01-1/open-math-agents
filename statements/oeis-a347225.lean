@@ -27,7 +27,7 @@ namespace OMA.S_oeis_a347225
 
 /-- The multiplicative order of `10` modulo `q`: the least `e ≥ 1`
 with `10^e ≡ 1 (mod q)` (`0` when `gcd(10, q) ≠ 1`). -/
-def ordBase10 (q : ℕ) : ℕ :=
+noncomputable def ordBase10 (q : ℕ) : ℕ :=
   sInf {e : ℕ | 1 ≤ e ∧ 10 ^ e % q = 1 % q}
 
 /-- The half-period primes predicate (A097443): the period of `1/q`
