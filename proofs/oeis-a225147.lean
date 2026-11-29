@@ -1169,3 +1169,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a225147.main := by
   unfold OMA.A225147Proof.s
   push_cast
   ring
+
+-- The statement statements/oeis-a225147.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
