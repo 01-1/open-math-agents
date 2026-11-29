@@ -382,7 +382,7 @@ theorem forced_8191 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   obtain ⟨hp,E⟩ := kernel_balance_one hn memz (by decide) hsimp
   change ∀ p ∈ P, p.Prime ∧ p ≠ 2 at hp
   rw [Nat.factorization_def n Nat.prime_two] at E
-  change (2^m+1)*(1+257^e)*(∏ q ∈ P, q+1) = 2^(m+1)*257^e*∏ q ∈ P,q at E
+  change (2^m+1)*(1+257^e)*(∏ q ∈ P, (q+1)) = 2^(m+1)*257^e*∏ q ∈ P,q at E
   have core : ∀ c : ℕ, c.Prime → c ∣ 257^e → c ∈ ({257}:Finset ℕ) :=
     fun c pr hd => mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pr pz).mp (pr.dvd_of_dvd_pow hd))
   obtain ⟨close,_,once,_⟩ := facts hp core E
@@ -419,8 +419,7 @@ theorem forced_8191 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have eq := balance_q hp (by positivity : 0 < 257^e) E
   have seed : ((1+257^e:ℕ):ℚ)/((257^e:ℕ):ℚ) = 1+1/(257:ℚ)^e := by
     push_cast
-    field_simp
-    ring
+    field_simp <;> ring
   rw [seed, ← Finset.prod_sdiff (f:=u) sub] at eq
   let t := (1+1/(2:ℚ)^m)*(1+1/(257:ℚ)^e)
   change t*((∏ p ∈ Q, u p)*(∏ p ∈ S, u p)) = 2 at eq
@@ -431,8 +430,7 @@ theorem forced_8191 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     have hpos : (0:ℚ)<p := by exact_mod_cast (hp p (mem_sdiff.mp hh).1).1.pos
     have hpos' : (0:ℚ)<(p:ℚ)+1 := by linarith
     dsimp [u,v]
-    field_simp
-    ring
+    field_simp <;> ring
   have scaled : 2*(∏ p ∈ Q, v p) = t*(∏ p ∈ S, u p) := calc
     _ = (t*((∏ p ∈ Q,u p)*(∏ p ∈ S,u p)))*(∏ p ∈ Q,v p) := by rw [eq]
     _ = t*(∏ p ∈ S,u p)*((∏ p ∈ Q,u p)*(∏ p ∈ Q,v p)) := by ring
@@ -498,8 +496,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_
   have pr : Nat.Prime 8191 := by norm_num
   have ns : ¬ (8191 ∣ 2^(padicValNat 2 n)+1 ∨ 8191 ∣ 1+257^(n.factorization 257)) := by
     intro h
-    have bad := roots 8191 pr (by decide) (by decide) h
-    omega
+    exact (by decide : ¬1000000 < (8191:ℕ)) (roots 8191 pr (by decide) (by decide) h)
   obtain ⟨q,qp,qd,_,edge⟩ := Val257Chains.greater_supplier hn hu pr (by decide) d ns
   have qbig : 1000000<q := by
     by_contra! h
