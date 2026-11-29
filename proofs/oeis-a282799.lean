@@ -10,6 +10,24 @@ open OMA.S_oeis_a282799 PowerSeries
 
 namespace OMA.Proof_oeis_a282799
 
+open OMA.S_oeis_a282799
+
+private def cell (code : ℕ) : ℕ → ℤ → ℤ → Bool
+  | 0 => fun i j => decide (i = 0 ∧ j = 0)
+  | t + 1 => fun i j => code.testBit ((cell code t i j).toNat + 2 * ((cell code t (i + 1) j).toNat +
+      (cell code t (i - 1) j).toNat + (cell code t i (j + 1)).toNat + (cell code t i (j - 1)).toNat))
+
+private theorem state_eq_cell (t : ℕ) (x y : ℤ) :
+    state t (x, y) = cell 505 t x y := by
+  induction t generalizing x y with
+  | zero => simp [state, cell]
+  | succ t ih =>
+    simp only [state, rule, nbrs, List.countP_cons, List.countP_nil, ih, cell]
+    cases cell 505 t x y <;> cases cell 505 t (x + 1) y <;>
+      cases cell 505 t (x - 1) y <;> cases cell 505 t x (y + 1) <;>
+      cases cell 505 t x (y - 1) <;> rfl
+
+
 private abbrev c (t : ℕ) (x y : ℤ) : Bool := cell 505 t x y
 
 private lemma cell_succ (t : ℕ) (x y : ℤ) :
@@ -589,7 +607,7 @@ private lemma geom_ten_even (n : ℕ) :
 
 private lemma a_even_rat (n : ℕ) (hn : Even n) :
     (a n : ℚ) = (2 : ℚ) ^ (n + 1) - 1 := by
-  have ha : a n = ∑ k ∈ Finset.range (n + 1), (2 : ℤ) ^ (n - k) := by
+  have ha : a n = ∑ k ∈ Finset.range (n + 1), (2 : ℕ) ^ (n - k) := by
     unfold a
     refine Finset.sum_congr rfl fun k hk => ?_
     have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
@@ -598,7 +616,7 @@ private lemma a_even_rat (n : ℕ) (hn : Even n) :
       simp only [c] at this
       rw [this, abs_of_nonneg (Nat.cast_nonneg k)]
       simp [hkn]
-    simp [hst]
+    simp [state_eq_cell,hst]
   rw [ha]
   push_cast
   have h := geom_ten_even n
@@ -629,11 +647,11 @@ private lemma geom_hundred_odd (m : ℕ) :
 private lemma a_odd_rat (n : ℕ) (hn : Odd n) :
     (a n : ℚ) = ((2 : ℚ) ^ n - 2) / 3 := by
   rcases hn with ⟨m, rfl⟩
-  have hsum : a (2 * m + 1) = ∑ j ∈ Finset.range m, (2 : ℤ) ^ (2 * (m - 1 - j) + 1) := by
+  have hsum : a (2 * m + 1) = ∑ j ∈ Finset.range m, (2 : ℕ) ^ (2 * (m - 1 - j) + 1) := by
     unfold a
     have hterm : ∀ k ∈ Finset.range (2 * m + 1 + 1),
-        (if cell 505 (2 * m + 1) (k : ℤ) 0 then (2 : ℤ) ^ (2 * m + 1 - k) else 0) =
-        if k ≠ 0 ∧ Even k then (2 : ℤ) ^ (2 * m + 1 - k) else 0 := by
+        (if cell 505 (2 * m + 1) (k : ℤ) 0 then (2 : ℕ) ^ (2 * m + 1 - k) else 0) =
+        if k ≠ 0 ∧ Even k then (2 : ℕ) ^ (2 * m + 1 - k) else 0 := by
       intro k hk
       have hkle : k ≤ 2 * m + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       have hst : cell 505 (2 * m + 1) (k : ℤ) 0 = decide (k ≠ 0 ∧ Even k) := by
@@ -644,6 +662,7 @@ private lemma a_odd_rat (n : ℕ) (hn : Odd n) :
         have hev : Even (k : ℤ) ↔ Even k := Int.even_coe_nat k
         simp [hnotgt, hev]
       simp [hst]
+    simp only [state_eq_cell]
     rw [Finset.sum_congr rfl hterm, ← Finset.sum_filter]
     refine Finset.sum_bij (fun k _ => k / 2 - 1) ?_ ?_ ?_ ?_
     · intro k hk
@@ -731,7 +750,13 @@ private lemma gf_eq :
 end OMA.Proof_oeis_a282799
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a282799.main :=
-  ⟨OMA.Proof_oeis_a282799.a_even_rat,
-   OMA.Proof_oeis_a282799.a_odd_rat,
-   OMA.Proof_oeis_a282799.a_rec,
-   OMA.Proof_oeis_a282799.gf_eq⟩
+  by
+    refine ⟨?_, OMA.Proof_oeis_a282799.a_odd_rat, ?_, ?_⟩
+    · intro n hn
+      exact_mod_cast OMA.Proof_oeis_a282799.a_even_rat n hn
+    · intro n hn
+      exact_mod_cast OMA.Proof_oeis_a282799.a_rec n (by omega)
+    · have hd : PowerSeries.constantCoeff
+          (((1 - X) * (1 + X) * (1 - 2 * X) * (1 + 2 * X)) : ℚ⟦X⟧) ≠ 0 := by simp
+      apply (PowerSeries.eq_mul_inv_iff_mul_eq hd).2
+      exact OMA.Proof_oeis_a282799.gf_eq
