@@ -244,6 +244,8 @@ theorem gf_from_recur (f : ℕ → ℚ) (h0 : f 0 = 0) (h1 : f 1 = 1) (h2 : f 2 
       X * (1 - 9 * X + 29 * X ^ 2 - 43 * X ^ 3 + 31 * X ^ 4 - 11 * X ^ 5) := by
   ring_nf
   ext1 n
+  simp only [map_add, map_sub, ← map_ofNat (C : ℚ →+* PowerSeries ℚ),
+    coeff_C_mul, coeff_mul_C, coeff_C]
   rcases n with _ | _ | _ | _ | _ | _ | _ | n <;>
     simp (disch := omega) [coeff_X, coeff_X_pow, coeff_mul_X_pow', coeff_succ_mul_X,
       h0, h1, h2, h3, h4, h5, h6] <;> norm_num
@@ -268,6 +270,8 @@ private lemma closed_gf : mk closed * den = num := by
   unfold den num
   ring_nf
   ext1 n
+  simp only [map_add, map_sub, ← map_ofNat (C : ℚ →+* PowerSeries ℚ),
+    coeff_C_mul, coeff_mul_C, coeff_C]
   rcases n with _ | _ | _ | _ | _ | _ | _ | n <;>
     simp (disch := omega) [closed, coeff_X, coeff_X_pow, coeff_mul_X_pow', coeff_succ_mul_X,
       pow_add] <;> ring
