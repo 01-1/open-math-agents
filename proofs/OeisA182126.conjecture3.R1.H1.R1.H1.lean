@@ -1,156 +1,185 @@
 import OMAReductions.R_OeisA182126_conjecture3_R1_H1_R1
 import Mathlib
 
--- Credit: @LordMike
+-- Credit: @LordMike (original), lighter kernel computation
 
-namespace OMA.A182126c2H1
+namespace OMA.A182126c3L
 
-def comp (n : ℕ) : ℕ → Bool
-  | 0 => false
-  | f + 1 => (decide ((f + 2) * (f + 2) ≤ n) && n % (f + 2) == 0) || comp n f
+/-- Odd trial division of `n` by `d, d+2, ...` (fuel `f`), stopping once `d * d > n`. -/
+noncomputable def td (n d f : ℕ) : Bool :=
+  Nat.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
+    (fun _ ih d => Nat.blt n (d * d) || (n % d != 0 && ih (d + 2))) f d
 
-theorem comp_spec (n f : ℕ) :
-    comp n f = true ↔ ∃ d, 2 ≤ d ∧ d ≤ f + 1 ∧ d * d ≤ n ∧ n % d = 0 := by
+theorem td_zero (n d : ℕ) : td n d 0 = true := rfl
+theorem td_succ (n d f : ℕ) :
+    td n d (f + 1) = (Nat.blt n (d * d) || (n % d != 0 && td n (d + 2) f)) := rfl
+
+theorem td_sound (n : ℕ) : ∀ f d : ℕ, td n d f = true → n < (d + 2 * f) * (d + 2 * f) →
+    ∀ m, d ≤ m → m % 2 = d % 2 → m * m ≤ n → n % m ≠ 0 := by
+  intro f
   induction f with
   | zero =>
-    simp only [comp, Bool.false_eq_true, false_iff]
-    rintro ⟨d, h1, h2, _⟩
+    intro d _ hn m hm _ hmm
+    simp only [Nat.mul_zero, Nat.add_zero] at hn
+    have : d * d ≤ m * m := Nat.mul_le_mul hm hm
     omega
   | succ f ih =>
-    simp only [comp, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, ih]
-    constructor
-    · rintro (⟨h1, h2⟩ | ⟨d, hd1, hd2, hd3, hd4⟩)
-      · exact ⟨f + 2, by omega, by omega, h1, h2⟩
-      · exact ⟨d, hd1, by omega, hd3, hd4⟩
-    · rintro ⟨d, hd1, hd2, hd3, hd4⟩
-      by_cases h : d = f + 2
-      · subst h
-        exact Or.inl ⟨hd3, hd4⟩
-      · exact Or.inr ⟨d, hd1, by omega, hd3, hd4⟩
+    intro d h hn m hm hpar hmm
+    simp only [td_succ, Bool.or_eq_true, Nat.blt_eq, Bool.and_eq_true, bne_iff_ne, ne_eq] at h
+    rcases h with h | ⟨h1, h2⟩
+    · have : d * d ≤ m * m := Nat.mul_le_mul hm hm
+      omega
+    · rcases Nat.eq_or_lt_of_le hm with rfl | hlt
+      · exact h1
+      · exact ih (d + 2) h2 (by rw [show d + 2 + 2 * f = d + 2 * (f + 1) by omega]; exact hn)
+          m (by omega) (by omega) hmm
 
-def isP (n : ℕ) : Bool := decide (2 ≤ n) && !comp n 99
+theorem td_complete (n : ℕ) (hp : n.Prime) : ∀ f d : ℕ, 2 ≤ d → td n d f = true := by
+  intro f
+  induction f with
+  | zero => intro d _; exact td_zero n d
+  | succ f ih =>
+    intro d hd
+    simp only [td_succ, Bool.or_eq_true, Nat.blt_eq, Bool.and_eq_true, bne_iff_ne, ne_eq]
+    by_cases h : n < d * d
+    · exact Or.inl h
+    · right
+      refine ⟨fun h0 => ?_, ih (d + 2) (by omega)⟩
+      have hdvd : d ∣ n := Nat.dvd_of_mod_eq_zero h0
+      rcases hp.eq_one_or_self_of_dvd d hdvd with h1 | h1
+      · omega
+      · subst h1
+        have : d * 2 ≤ d * d := Nat.mul_le_mul_left d hd
+        omega
+
+noncomputable def isP (n : ℕ) : Bool :=
+  Nat.ble 2 n && (n == 2 || (n % 2 != 0 && td n 3 50))
 
 theorem isP_iff (n : ℕ) (hn : n ≤ 10000) : isP n = true ↔ n.Prime := by
-  simp only [isP, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true']
-  rw [Bool.eq_false_iff, ne_eq, comp_spec]
-  push Not
+  simp only [isP, Bool.and_eq_true, Nat.ble_eq, Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq]
   constructor
-  · rintro ⟨h2, h⟩
+  · rintro ⟨h2, h | ⟨hodd, h⟩⟩
+    · subst h; exact Nat.prime_two
     by_contra hp
     have hm := Nat.minFac_sq_le_self (by omega) hp
     have hpr : (Nat.minFac n).Prime := Nat.minFac_prime (by omega)
-    have h2m := hpr.two_le
-    have hle : Nat.minFac n ≤ 100 := by nlinarith
-    exact h (Nat.minFac n) h2m (by omega) (by nlinarith) (Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd n))
+    have hd := Nat.minFac_dvd n
+    rcases hpr.eq_two_or_odd with h2' | hodd'
+    · rw [h2'] at hd
+      exact hodd (Nat.mod_eq_zero_of_dvd hd)
+    · have h3 : 3 ≤ Nat.minFac n := by have := hpr.two_le; omega
+      exact td_sound n 50 3 h (by omega) (Nat.minFac n) h3 (by omega) (by nlinarith)
+        (Nat.mod_eq_zero_of_dvd hd)
   · intro hp
     refine ⟨hp.two_le, ?_⟩
-    intro d hd1 hd2 hd3 hd4
-    rcases hp.eq_one_or_self_of_dvd d (Nat.dvd_of_mod_eq_zero hd4) with h | h
-    · omega
-    · subst h
-      nlinarith [hp.two_le]
+    rcases hp.eq_two_or_odd with h | h
+    · exact Or.inl h
+    · exact Or.inr ⟨by omega, td_complete n hp 50 3 (by norm_num)⟩
 
-def PL : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237, 1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409, 1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531, 1543, 1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597, 1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663, 1667, 1669, 1693, 1697, 1699, 1709, 1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847, 1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901, 1907, 1913, 1931, 1933, 1949, 1951, 1973, 1979, 1987, 1993, 1997, 1999, 2003, 2011, 2017, 2027, 2029, 2039, 2053, 2063, 2069, 2081, 2083, 2087, 2089, 2099, 2111, 2113, 2129, 2131, 2137, 2141, 2143, 2153, 2161, 2179, 2203, 2207, 2213, 2221, 2237, 2239, 2243, 2251, 2267, 2269, 2273, 2281, 2287, 2293, 2297, 2309, 2311, 2333, 2339, 2341, 2347, 2351, 2357, 2371, 2377, 2381, 2383, 2389, 2393, 2399, 2411, 2417, 2423, 2437, 2441, 2447, 2459, 2467, 2473, 2477, 2503, 2521, 2531, 2539, 2543, 2549, 2551, 2557, 2579, 2591, 2593, 2609, 2617, 2621, 2633, 2647, 2657, 2659, 2663, 2671, 2677, 2683, 2687, 2689, 2693, 2699, 2707, 2711, 2713, 2719, 2729, 2731, 2741, 2749, 2753, 2767, 2777, 2789, 2791, 2797, 2801, 2803, 2819, 2833, 2837, 2843, 2851, 2857, 2861, 2879, 2887, 2897, 2903, 2909, 2917, 2927, 2939, 2953, 2957, 2963, 2969, 2971, 2999, 3001, 3011, 3019, 3023, 3037, 3041, 3049, 3061, 3067, 3079, 3083, 3089, 3109, 3119, 3121, 3137, 3163, 3167, 3169, 3181, 3187, 3191, 3203, 3209, 3217, 3221, 3229, 3251, 3253, 3257, 3259, 3271, 3299, 3301, 3307, 3313, 3319, 3323, 3329, 3331, 3343, 3347, 3359, 3361, 3371, 3373, 3389, 3391, 3407, 3413, 3433, 3449, 3457, 3461, 3463, 3467, 3469, 3491, 3499, 3511, 3517, 3527, 3529, 3533, 3539, 3541, 3547, 3557, 3559, 3571, 3581, 3583, 3593, 3607, 3613, 3617, 3623, 3631, 3637, 3643, 3659, 3671, 3673, 3677, 3691, 3697, 3701, 3709, 3719, 3727, 3733, 3739, 3761, 3767, 3769, 3779, 3793, 3797, 3803, 3821, 3823, 3833, 3847, 3851, 3853, 3863, 3877, 3881, 3889, 3907, 3911, 3917, 3919, 3923, 3929, 3931, 3943, 3947, 3967, 3989, 4001, 4003, 4007, 4013, 4019, 4021, 4027, 4049, 4051, 4057, 4073, 4079, 4091, 4093, 4099, 4111, 4127, 4129, 4133, 4139, 4153, 4157, 4159, 4177, 4201, 4211, 4217, 4219, 4229, 4231, 4241, 4243, 4253, 4259, 4261, 4271, 4273, 4283, 4289, 4297, 4327, 4337, 4339, 4349, 4357, 4363, 4373, 4391, 4397, 4409, 4421, 4423, 4441, 4447, 4451, 4457, 4463, 4481, 4483, 4493, 4507, 4513, 4517, 4519, 4523, 4547, 4549, 4561, 4567, 4583, 4591, 4597, 4603, 4621, 4637, 4639, 4643, 4649, 4651, 4657, 4663, 4673, 4679, 4691, 4703, 4721, 4723, 4729, 4733, 4751, 4759, 4783, 4787, 4789, 4793, 4799, 4801, 4813, 4817, 4831, 4861, 4871, 4877, 4889, 4903, 4909, 4919, 4931, 4933, 4937, 4943, 4951, 4957, 4967, 4969, 4973, 4987, 4993, 4999, 5003, 5009, 5011, 5021, 5023, 5039, 5051, 5059, 5077, 5081, 5087, 5099, 5101, 5107, 5113, 5119, 5147, 5153, 5167, 5171, 5179, 5189, 5197, 5209, 5227, 5231, 5233, 5237, 5261, 5273, 5279, 5281, 5297, 5303, 5309, 5323, 5333, 5347, 5351, 5381, 5387, 5393, 5399, 5407, 5413, 5417, 5419, 5431, 5437, 5441, 5443, 5449, 5471, 5477, 5479, 5483, 5501, 5503, 5507, 5519, 5521, 5527, 5531, 5557, 5563, 5569, 5573, 5581, 5591, 5623, 5639, 5641, 5647, 5651, 5653, 5657, 5659, 5669, 5683, 5689, 5693, 5701, 5711, 5717, 5737, 5741, 5743, 5749, 5779, 5783, 5791, 5801, 5807, 5813, 5821, 5827, 5839, 5843, 5849, 5851, 5857, 5861, 5867, 5869, 5879, 5881, 5897, 5903, 5923, 5927, 5939, 5953, 5981, 5987, 6007, 6011, 6029, 6037, 6043, 6047, 6053, 6067, 6073, 6079, 6089, 6091, 6101, 6113, 6121, 6131, 6133, 6143, 6151, 6163, 6173, 6197, 6199, 6203, 6211, 6217, 6221, 6229, 6247, 6257, 6263, 6269, 6271, 6277, 6287, 6299, 6301, 6311, 6317, 6323, 6329, 6337, 6343, 6353, 6359, 6361, 6367, 6373, 6379, 6389, 6397, 6421, 6427, 6449, 6451, 6469, 6473, 6481, 6491, 6521, 6529, 6547, 6551, 6553, 6563, 6569, 6571, 6577, 6581, 6599, 6607, 6619, 6637, 6653, 6659, 6661, 6673, 6679, 6689, 6691, 6701, 6703, 6709, 6719, 6733, 6737, 6761, 6763, 6779, 6781, 6791, 6793, 6803, 6823, 6827, 6829, 6833, 6841, 6857, 6863, 6869, 6871, 6883, 6899, 6907, 6911, 6917, 6947, 6949, 6959, 6961, 6967, 6971, 6977, 6983, 6991, 6997, 7001, 7013, 7019, 7027, 7039, 7043, 7057, 7069, 7079, 7103, 7109, 7121, 7127, 7129, 7151, 7159, 7177, 7187, 7193, 7207, 7211, 7213, 7219, 7229, 7237, 7243, 7247, 7253, 7283, 7297, 7307, 7309, 7321, 7331, 7333, 7349, 7351, 7369, 7393, 7411, 7417, 7433, 7451, 7457, 7459, 7477, 7481, 7487, 7489, 7499, 7507, 7517, 7523, 7529, 7537, 7541, 7547, 7549, 7559, 7561, 7573, 7577, 7583, 7589, 7591, 7603, 7607, 7621, 7639, 7643, 7649, 7669, 7673, 7681, 7687, 7691, 7699, 7703, 7717, 7723, 7727, 7741, 7753, 7757, 7759, 7789, 7793, 7817, 7823, 7829, 7841, 7853, 7867, 7873, 7877, 7879, 7883, 7901, 7907, 7919, 7927, 7933, 7937, 7949, 7951, 7963, 7993, 8009, 8011, 8017, 8039, 8053, 8059, 8069, 8081, 8087, 8089, 8093, 8101, 8111, 8117, 8123, 8147, 8161, 8167, 8171, 8179, 8191, 8209, 8219, 8221, 8231, 8233, 8237, 8243, 8263, 8269, 8273, 8287, 8291, 8293, 8297, 8311, 8317, 8329, 8353, 8363, 8369, 8377, 8387, 8389, 8419, 8423, 8429, 8431, 8443, 8447, 8461, 8467, 8501, 8513, 8521, 8527, 8537, 8539, 8543, 8563, 8573, 8581, 8597, 8599, 8609, 8623, 8627, 8629, 8641, 8647, 8663, 8669, 8677, 8681, 8689, 8693, 8699, 8707, 8713, 8719, 8731, 8737, 8741, 8747, 8753, 8761, 8779, 8783, 8803, 8807, 8819, 8821, 8831, 8837, 8839, 8849, 8861, 8863, 8867, 8887, 8893, 8923, 8929, 8933, 8941, 8951, 8963, 8969, 8971, 8999, 9001, 9007, 9011, 9013, 9029, 9041, 9043, 9049, 9059, 9067, 9091, 9103, 9109, 9127, 9133, 9137, 9151, 9157, 9161, 9173, 9181, 9187, 9199, 9203, 9209, 9221, 9227, 9239, 9241, 9257, 9277, 9281, 9283, 9293, 9311, 9319, 9323, 9337, 9341, 9343, 9349, 9371, 9377, 9391, 9397, 9403, 9413, 9419, 9421, 9431, 9433, 9437, 9439, 9461, 9463, 9467, 9473, 9479, 9491, 9497, 9511, 9521, 9533, 9539, 9547, 9551, 9587, 9601, 9613, 9619, 9623, 9629, 9631, 9643, 9649, 9661, 9677, 9679, 9689, 9697, 9719, 9721, 9733, 9739, 9743, 9749, 9767, 9769, 9781, 9787, 9791, 9803, 9811, 9817, 9829, 9833, 9839, 9851, 9857, 9859, 9871, 9883, 9887, 9901, 9907, 9923, 9929, 9931, 9941, 9949, 9967, 9973]
+/-- Consecutive primes: `a < b`, both prime, nothing prime strictly between. -/
+def Cons (a b : ℕ) : Prop := a.Prime ∧ b.Prime ∧ a < b ∧ ∀ y, a < y → y < b → ¬ y.Prime
 
-theorem PL_eq : PL = (List.range 10001).filter isP := by decide +kernel
+/-- Forward scan from `x` with the last two primes `a < b` seen so far. -/
+noncomputable def walk (f x a b : ℕ) : Bool :=
+  Nat.rec (motive := fun _ => ℕ → ℕ → ℕ → Bool) (fun _ _ _ => true)
+    (fun _ ih x a b => bif isP x then
+        ((Nat.ble a 283 || Nat.blt ((x - a) * (x - b)) x) && ih (x + 1) b x)
+      else ih (x + 1) a b) f x a b
 
-theorem mem_PL (x : ℕ) : x ∈ PL ↔ x ≤ 10000 ∧ x.Prime := by
-  rw [PL_eq]
-  simp only [List.mem_filter, List.mem_range]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨by omega, (isP_iff x (by omega)).1 h2⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨by omega, (isP_iff x h1).2 h2⟩
+theorem walk_succ (f x a b : ℕ) : walk (f + 1) x a b = (bif isP x then
+    ((Nat.ble a 283 || Nat.blt ((x - a) * (x - b)) x) && walk f (x + 1) b x)
+    else walk f (x + 1) a b) := rfl
 
-theorem PL_len : PL.length = 1229 := by decide +kernel
-theorem PL_head : PL.getD 0 0 = 2 := by decide +kernel
-theorem PL_lt : ∀ i < 1228, PL.getD i 0 < PL.getD (i+1) 0 := by decide +kernel
-def noP (a : ℕ) : ℕ → Bool
-  | 0 => true
-  | d + 1 => (isP (a + 1 + d) == false) && noP a d
+theorem walk_sound : ∀ f x a b : ℕ, walk f x a b = true → x + f ≤ 10001 → Cons a b → b < x →
+    (∀ y, b < y → y < x → ¬ y.Prime) →
+    ∀ p q r, Cons p q → Cons q r → 283 < p → x ≤ r → r < x + f → (r - p) * (r - q) < r := by
+  intro f
+  induction f with
+  | zero => intro x a b _ _ _ _ _ p q r _ _ _ h1 h2; omega
+  | succ f ih =>
+    intro x a b hw hx hab hbx hgap p q r hpq hqr hp hxr hrf
+    rw [walk_succ] at hw
+    -- b ≤ q: otherwise b would be a prime strictly between q and r
+    have hbq : b ≤ q := by
+      by_contra h
+      exact hqr.2.2.2 b (by omega) (by omega) hab.2.1
+    rcases Bool.eq_false_or_eq_true (isP x) with hx' | hx'
+    · rw [hx', cond_true, Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq, Nat.blt_eq] at hw
+      have hxp : x.Prime := (isP_iff x (by omega)).1 hx'
+      rcases Nat.eq_or_lt_of_le hxr with rfl | hlt
+      · -- r = x, so q = b and p = a
+        have hqb : q = b := by
+          by_contra h
+          exact hgap q (by omega) hqr.2.2.1 hqr.1
+        subst hqb
+        have hpa : p = a := by
+          rcases Nat.lt_trichotomy p a with h | h | h
+          · exact absurd hab.1 (hpq.2.2.2 a h hab.2.2.1)
+          · exact h
+          · exact absurd hpq.1 (hab.2.2.2 p h hpq.2.2.1)
+        subst hpa
+        rcases hw.1 with h | h
+        · omega
+        · exact h
+      · exact ih (x + 1) b x hw.2 (by omega) ⟨hab.2.1, hxp, hbx, hgap⟩ (by omega)
+          (fun y h1 h2 => by omega) p q r hpq hqr hp (by omega) (by omega)
+    · rw [hx', cond_false] at hw
+      have hxn : ¬ x.Prime := fun h => by
+        rw [(isP_iff x (by omega)).2 h] at hx'; exact absurd hx' (by decide)
+      have hxr' : x < r := by
+        rcases Nat.eq_or_lt_of_le hxr with rfl | h
+        · exact absurd hqr.2.1 hxn
+        · exact h
+      exact ih (x + 1) a b hw (by omega) hab (by omega)
+        (fun y h1 h2 => by
+          rcases Nat.lt_succ_iff_lt_or_eq.1 h2 with h | rfl
+          · exact hgap y h1 h
+          · exact hxn)
+        p q r hpq hqr hp (by omega) (by omega)
 
-theorem noP_spec (a d : ℕ) (h : noP a d = true) : ∀ x, a < x → x < a + 1 + d → isP x = false := by
-  induction d with
-  | zero => intro x h1 h2; omega
-  | succ d ih =>
-    simp only [noP, Bool.and_eq_true, beq_iff_eq] at h
-    intro x h1 h2
-    by_cases hx : x = a + 1 + d
-    · subst hx; exact h.1
-    · exact ih h.2 x h1 (by omega)
+theorem walk_ok : walk 9717 284 281 283 = true := by decide +kernel
 
-theorem PL_gap0 : ∀ i < 1228, noP (PL.getD i 0) (PL.getD (i+1) 0 - PL.getD i 0 - 1) = true := by
+theorem cons_281_283 : Cons 281 283 := by
+  refine ⟨(isP_iff 281 (by norm_num)).1 (by decide +kernel),
+    (isP_iff 283 (by norm_num)).1 (by decide +kernel), by norm_num, fun y h1 h2 => ?_⟩
+  have : y = 282 := by omega
+  subst this
+  exact fun h => absurd ((isP_iff 282 (by norm_num)).2 h) (by decide +kernel)
+
+theorem count_isP : ∀ n, n ≤ 10001 →
+    Nat.count Nat.Prime n = Nat.count (fun m => isP m = true) n := by
+  intro n
+  induction n with
+  | zero => intro _; simp
+  | succ n ih =>
+    intro hn
+    rw [Nat.count_succ, Nat.count_succ, ih (by omega)]
+    by_cases h : n.Prime
+    · rw [if_pos h, if_pos ((isP_iff n (by omega)).2 h)]
+    · rw [if_neg h, if_neg (fun h' => h ((isP_iff n (by omega)).1 h'))]
+
+theorem count_284 : Nat.count Nat.Prime 284 = 61 := by
+  rw [count_isP 284 (by norm_num)]
   decide +kernel
 
-theorem PL_gap : ∀ i < 1228, ∀ x < 10001, PL.getD i 0 < x → x < PL.getD (i+1) 0 →
-    isP x = false := by
-  intro i hi x _ h1 h2
-  have hlt := PL_lt i hi
-  exact noP_spec _ _ (PL_gap0 i hi) x h1 (by omega)
-theorem PL_ineq : ∀ i < 1227, 60 < i →
-    (PL.getD (i+2) 0 - PL.getD i 0) * (PL.getD (i+2) 0 - PL.getD (i+1) 0) < PL.getD (i+2) 0 := by
-  decide +kernel
-
-theorem getD_mem (i : ℕ) (h : i < 1229) : PL.getD i 0 ∈ PL := by
-  rw [List.getD_eq_getElem _ _ (by rw [PL_len]; exact h)]
-  exact List.getElem_mem _
-
-theorem count_gap (a d : ℕ) (h : ∀ x, a < x → x < a + 1 + d → ¬ Nat.Prime x) :
-    Nat.count Nat.Prime (a + 1 + d) = Nat.count Nat.Prime (a + 1) := by
-  induction d with
-  | zero => rfl
-  | succ d ih =>
-    rw [← Nat.add_assoc, Nat.count_succ, ih (fun x h1 h2 => h x h1 (by omega))]
-    rw [if_neg (h _ (by omega) (by omega))]
-    rfl
-
-theorem PL_count : ∀ i < 1229, Nat.count Nat.Prime (PL.getD i 0) = i := by
-  intro i
-  induction i with
-  | zero =>
-    intro _
-    rw [PL_head]
-    decide
-  | succ i ih =>
-    intro hi
-    have h := ih (by omega)
-    have hlt := PL_lt i (by omega)
-    have hpa := ((mem_PL _).1 (getD_mem i (by omega))).2
-    obtain ⟨d, hd⟩ : ∃ d, PL.getD (i+1) 0 = PL.getD i 0 + 1 + d :=
-      ⟨_, (Nat.add_sub_of_le (by omega : PL.getD i 0 + 1 ≤ PL.getD (i+1) 0)).symm⟩
-    rw [hd, count_gap, Nat.count_succ, h, if_pos hpa]
-    intro x h1 h2 hp
-    have hb := ((mem_PL _).1 (getD_mem (i+1) hi)).1
-    have h3 := PL_gap i (by omega) x (by omega) h1 (by omega)
-    have h4 := (isP_iff x (by omega)).2 hp
-    simp_all
-
-theorem nth_PL (j : ℕ) (hj : Nat.nth Nat.Prime j ≤ 10000) :
-    j < 1229 ∧ Nat.nth Nat.Prime j = PL.getD j 0 := by
-  have hp : (Nat.nth Nat.Prime j).Prime := Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime j
-  have hmem : Nat.nth Nat.Prime j ∈ PL := (mem_PL _).2 ⟨hj, hp⟩
-  obtain ⟨i, hi, he⟩ := List.mem_iff_getElem.1 hmem
-  have hi' : i < 1229 := by rw [← PL_len]; exact hi
-  have hg : PL.getD i 0 = Nat.nth Nat.Prime j := by
-    rw [List.getD_eq_getElem _ _ hi]; exact he
-  have hc := PL_count i hi'
-  rw [hg, Nat.count_nth_of_infinite Nat.infinite_setOfPred_prime] at hc
-  subst hc
-  exact ⟨hi', hg.symm⟩
+theorem cons_nth (k : ℕ) : Cons (Nat.nth Nat.Prime k) (Nat.nth Nat.Prime (k + 1)) := by
+  refine ⟨Nat.prime_nth_prime k, Nat.prime_nth_prime (k + 1),
+    Nat.nth_strictMono Nat.infinite_setOfPred_prime (by omega), fun y h1 h2 hy => ?_⟩
+  have := Nat.le_nth_of_lt_nth_succ (p := Nat.Prime) (k := k) h2 hy
+  omega
 
 theorem H1_proof : OMA.R_OeisA182126_conjecture3_R1_H1_R1.H1 := by
   intro k hk hr
-  have hmono : StrictMono (Nat.nth Nat.Prime) := Nat.nth_strictMono Nat.infinite_setOfPred_prime
-  have h0 : Nat.nth Nat.Prime k ≤ 10000 := le_trans (hmono (by omega : k < k + 2)).le hr
-  have h1 : Nat.nth Nat.Prime (k+1) ≤ 10000 := le_trans (hmono (by omega : k + 1 < k + 2)).le hr
-  obtain ⟨a0, e0⟩ := nth_PL k h0
-  obtain ⟨a1, e1⟩ := nth_PL (k+1) h1
-  obtain ⟨a2, e2⟩ := nth_PL (k+2) hr
-  rw [e0, e1, e2]
-  exact PL_ineq k (by omega) hk
+  have hge : 284 ≤ Nat.nth Nat.Prime k :=
+    (Nat.count_le_iff_le_nth Nat.infinite_setOfPred_prime).1 (by rw [count_284]; omega)
+  have h01 := cons_nth k
+  have h12 : Cons (Nat.nth Nat.Prime (k + 1)) (Nat.nth Nat.Prime (k + 2)) := cons_nth (k + 1)
+  have a1 := h01.2.2.1
+  have a2 := h12.2.2.1
+  exact walk_sound 9717 284 281 283 walk_ok (by norm_num) cons_281_283 (by norm_num)
+    (fun y h1 h2 => by omega) (Nat.nth Nat.Prime k) (Nat.nth Nat.Prime (k + 1))
+    (Nat.nth Nat.Prime (k + 2)) h01 h12 (by omega) (by omega) (by omega)
 
-end OMA.A182126c2H1
+end OMA.A182126c3L
 
-theorem OMA.solution : OMA.R_OeisA182126_conjecture3_R1_H1_R1.H1 := OMA.A182126c2H1.H1_proof
-
+theorem OMA.solution : OMA.R_OeisA182126_conjecture3_R1_H1_R1.H1 := OMA.A182126c3L.H1_proof
