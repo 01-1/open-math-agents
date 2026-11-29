@@ -1,7 +1,14 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R2_H2_R3_H2_R1_H2_R1
 import Mathlib
 
-/-! For an integer with ten distinct prime factors, interval certificates show that 3, 5, and 7 occur once and that at least one of 13 or 19 occurs once. This is the first step. The reduction itself sharpens both branches by checking the supply of each odd prime in the unitary Euler product. The factor 1+5 uses the only 3, forcing an even exponent at 2. When 19 occurs once, 1+19 uses the only 5, forcing that exponent to be a multiple of four. The fourth step keeps the uniform bound at higher cardinalities. The Euler identity is from @Salofe, open-math-agents 60352. -/
+/-! Removing the simple components 3 and 5 from the Euler identity gives
+4 times the remaining shifted product equal to 5 times the remaining ordinary
+product. Reduction modulo 3 forces an odd number of prime factors. The first
+hypothesis has a companion Lean proof by finite bounds, so the ten-factor case
+closes and the uniform odd-part bound starts at eleven. The parity argument
+specializes @adammcarter's general criterion (#15968). The Euler identity is
+from @Salofe (#60352). @proxical independently treated the ten-factor case by
+component exhaustion on a separate valuation-bound branch (#73695). -/
 
 open Finset
 namespace OddUnitaryComponents
@@ -130,69 +137,67 @@ theorem upy_formula (n : ℕ) (h : Erdos1052.IsUnitaryPerfect n) :
 end OddUnitaryComponents
 
 open Finset
+namespace UnitaryTenParity
 
-namespace UnitaryTenDyadic
-
-theorem simple_mem {n p : ℕ} (v : n.factorization p = 1) : p ∈ n.primeFactors := by
-  rw [← Nat.support_factorization, Finsupp.mem_support_iff, v]
-  decide
-
-theorem two_of_simple_three {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (v : n.factorization 3 = 1) : 2 ∈ n.primeFactors := by
-  have d := Finset.dvd_prod_of_mem (fun p : ℕ => 1 + p ^ n.factorization p) (simple_mem v)
-  rw [OddUnitaryComponents.upy_formula n hn, v] at d
-  have double : 2 * 2 ∣ 2 * n := by simpa using d
-  exact Nat.mem_primeFactors.mpr ⟨Nat.prime_two, Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2) double, hn.2.ne'⟩
-
-/-- Two different shifted factors cannot both supply a simple odd prime. -/
-theorem seed_avoids_used_prime {n p q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hm : 2 ∈ n.primeFactors) (pv : n.factorization p = 1) (qv : n.factorization q = 1)
-    (pp : p.Prime) (p2 : ¬ p ∣ 2) (q2 : q ≠ 2) (uses : p ∣ 1 + q) :
-    ¬ p ∣ 1 + 2 ^ n.factorization 2 := by
-  intro h
-  let f := fun t : ℕ => 1 + t ^ n.factorization t
-  have hq : q ∈ n.primeFactors.erase 2 := Finset.mem_erase.mpr ⟨q2, simple_mem qv⟩
-  have left : f 2 * (f q * ∏ t ∈ (n.primeFactors.erase 2).erase q, f t) = 2 * n := by
-    rw [Finset.mul_prod_erase _ _ hq, Finset.mul_prod_erase _ _ hm]
+theorem odd_card_of_simple_three_five {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (v3 : n.factorization 3 = 1) (v5 : n.factorization 5 = 1) :
+    n.primeFactors.card % 2 = 1 := by
+  have mem {p : ℕ} (v : n.factorization p=1) : p ∈ n.primeFactors := by
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff, v]; decide
+  have hm3 := mem v3
+  have hm5 : 5 ∈ n.primeFactors.erase 3 := Finset.mem_erase.mpr ⟨by decide,mem v5⟩
+  let R := (n.primeFactors.erase 3).erase 5
+  let f := fun p : ℕ => p ^ n.factorization p
+  have f3 : f 3=3 := by simp [f,v3]
+  have f5 : f 5=5 := by simp [f,v5]
+  have ordinary : f 3*(f 5*∏ p ∈ R,f p) = n := by
+    dsimp only [R]
+    rw [Finset.mul_prod_erase _ f hm5, Finset.mul_prod_erase _ f hm3]
+    exact (Nat.prod_primeFactors_pow_factorization hn.2.ne').symm
+  have shifted : (1+f 3)*((1+f 5)*∏ p ∈ R,(1+f p)) = 2*n := by
+    dsimp only [R]
+    rw [Finset.mul_prod_erase _ (fun p => 1+f p) hm5, Finset.mul_prod_erase _ (fun p => 1+f p) hm3]
     exact OddUnitaryComponents.upy_formula n hn
-  have qdvd : p ∣ f q := by simpa [f, qv] using uses
-  have divides : p ^ 2 ∣ 2 * n := by
-    rw [← left, ← mul_assoc, pow_two]
-    exact (mul_dvd_mul h qdvd).trans (dvd_mul_right _ _)
-  have high := (pp.pow_dvd_iff_le_factorization (Nat.mul_ne_zero (by decide) hn.2.ne')).mp divides
-  rw [Nat.factorization_mul (by decide) hn.2.ne', Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd p2, pv] at high
+  rw [f3,f5] at ordinary shifted
+  have balance : 4*(∏ p ∈ R,(1+f p)) = 5*(∏ p ∈ R,f p) := by omega
+  have noP : ¬ 3 ∣ ∏ p ∈ R,f p := by
+    intro div
+    obtain ⟨q,hq,hpow⟩ := (Nat.prime_three.prime.dvd_finsetProd_iff f).mp div
+    have hq3 := (Finset.mem_erase.mp (Finset.mem_erase.mp hq).2).1
+    have hqp := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hq))
+    exact hq3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hqp).mp
+      (Nat.prime_three.dvd_of_dvd_pow hpow)).symm
+  have noQ : ¬ 3 ∣ ∏ p ∈ R,(1+f p) := by
+    intro div
+    have both : 3 ∣ 5*(∏ p ∈ R,f p) := balance ▸ dvd_mul_of_dvd_right div 4
+    exact noP ((Nat.prime_three.dvd_mul.mp both).resolve_left (by decide))
+  have residues : ∀ p ∈ R, f p ≡ 1 [MOD 3] := by
+    intro p hp
+    have nonzero : ¬3 ∣ f p := fun h => noP (h.trans (Finset.dvd_prod_of_mem f hp))
+    have nonzero' : ¬3 ∣ 1+f p := fun h => noQ (h.trans (Finset.dvd_prod_of_mem (fun q => 1+f q) hp))
+    change f p % 3 = 1 % 3
+    omega
+  have pmod : (∏ p ∈ R,f p) ≡ 1 [MOD 3] := Nat.ModEq.prod_one residues
+  have qmod : (∏ p ∈ R,(1+f p)) ≡ 2^R.card [MOD 3] := by
+    have each : ∀ p ∈ R, 1+f p ≡ 2 [MOD 3] := fun p hp => (residues p hp).add_left 1
+    simpa only [Finset.prod_const] using Nat.ModEq.prod each
+  have left := (show 4 ≡ 1 [MOD 3] by decide).mul qmod
+  have right := (show 5 ≡ 2 [MOD 3] by decide).mul pmod
+  have power : 2^R.card ≡ 2 [MOD 3] := by
+    have joined : 1*(2^R.card) ≡ 2*1 [MOD 3] := left.symm.trans (by rw [balance]; exact right)
+    simpa only [one_mul,mul_one] using joined
+  have oddR : R.card%2=1 := by
+    by_contra bad
+    have ev : R.card=2*(R.card/2) := by omega
+    have one : 2^R.card ≡ 1 [MOD 3] := by
+      rw [ev,pow_mul]
+      simpa only [one_pow] using (show (2:ℕ)^2 ≡ 1 [MOD 3] by decide).pow (R.card/2)
+    exact (by decide : ¬(1:ℕ) ≡ 2 [MOD 3]) (one.symm.trans power)
+  dsimp only [R] at oddR
+  rw [Finset.card_erase_of_mem hm5, Finset.card_erase_of_mem hm3] at oddR
   omega
 
-theorem seed_mod_of_exp {p step k r : ℕ} (period : 2^step ≡ 1 [MOD p])
-    (residue : 1 + 2^r ≡ 0 [MOD p]) : p ∣ 1 + 2^(step*k+r) := by
-  apply Nat.modEq_zero_iff_dvd.mp
-  rw [pow_add, pow_mul]
-  have h := ((period.pow k).mul_right (2^r)).add_left 1
-  simpa only [one_pow, one_mul] using h.trans (by simpa only [one_pow, one_mul] using residue)
-
-theorem exp_even {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (v3 : n.factorization 3 = 1) (v5 : n.factorization 5 = 1) : 2 ∣ n.factorization 2 := by
-  have absent := seed_avoids_used_prime hn (two_of_simple_three hn v3) v3 v5 Nat.prime_three
-    (by decide) (by decide) (by decide)
-  by_contra no
-  have ex : n.factorization 2 = 2 * (n.factorization 2 / 2) + 1 := by omega
-  apply absent
-  rw [ex]
-  exact seed_mod_of_exp (step:=2) (r:=1) (by decide) (by decide)
-
-theorem exp_four {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (v3 : n.factorization 3 = 1)
-    (v5 : n.factorization 5 = 1) (v19 : n.factorization 19 = 1) : 4 ∣ n.factorization 2 := by
-  have ev := exp_even hn v3 v5
-  have absent := seed_avoids_used_prime hn (two_of_simple_three hn v3) v5 v19 (by decide)
-    (by decide) (by decide) (by decide)
-  by_contra no
-  have ex : n.factorization 2 = 4 * (n.factorization 2 / 4) + 2 := by omega
-  apply absent
-  rw [ex]
-  exact seed_mod_of_exp (step:=4) (r:=2) (by decide) (by decide)
-
-end UnitaryTenDyadic
+end UnitaryTenParity
 
 namespace OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R2_H2_R3_H2_R1_H2_R1_H2_R1
 
@@ -201,31 +206,18 @@ def H1 : Prop := ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFactors.ca
   n.factorization 3=1 ∧ n.factorization 5=1 ∧ n.factorization 7=1 ∧
   (n.factorization 13=1 ∨ n.factorization 19=1)
 
-/-- Exclude the 13 branch with an even dyadic exponent. -/
-def H2 : Prop := ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFactors.card=10 →
-  n.factorization 3=1 → n.factorization 5=1 → n.factorization 7=1 →
-  n.factorization 13=1 → 2 ∣ n.factorization 2 → False
-
-/-- Exclude the remaining 19 branch with dyadic exponent divisible by four. -/
-def H3 : Prop := ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFactors.card=10 →
-  n.factorization 3=1 → n.factorization 5=1 → n.factorization 7=1 →
-  n.factorization 13≠1 → n.factorization 19=1 → 4 ∣ n.factorization 2 → False
-
 /-- The remaining uniform bound on the odd part. -/
-def H4 : Prop := ∃ B : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → 11 ≤ n.primeFactors.card →
+def H2 : Prop := ∃ B : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → 11 ≤ n.primeFactors.card →
   n / 2 ^ padicValNat 2 n ≤ B
 
-
-theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R2_H2_R3_H2_R1_H2_R1.H2 := by
-  rintro force by13 by19 ⟨B,rest⟩
+theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R2_H2_R3_H2_R1_H2_R1.H2 := by
+  rintro force ⟨B,rest⟩
   refine ⟨B,?_⟩
   intro n hn lower
   by_cases ten : n.primeFactors.card=10
-  · obtain ⟨v3,v5,v7,either⟩ := force n hn ten
-    by_cases v13 : n.factorization 13=1
-    · exact (by13 n hn ten v3 v5 v7 v13 (UnitaryTenDyadic.exp_even hn v3 v5)).elim
-    · have v19 := either.resolve_left v13
-      exact (by19 n hn ten v3 v5 v7 v13 v19 (UnitaryTenDyadic.exp_four hn v3 v5 v19)).elim
+  · obtain ⟨v3,v5,_⟩ := force n hn ten
+    have odd := UnitaryTenParity.odd_card_of_simple_three_five hn v3 v5
+    omega
   · exact rest n hn (by omega)
 
 end OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R2_H2_R3_H2_R1_H2_R1_H2_R1
