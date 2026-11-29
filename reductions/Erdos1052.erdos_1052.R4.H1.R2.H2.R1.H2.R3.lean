@@ -30,7 +30,12 @@ reciprocals of these distinct primes at least 17/1553. The Mersenne-chain
 estimate is related to S. W. Graham, Unitary perfect numbers with squarefree
 odd part, Fibonacci Quarterly 27 (1989), 317–322. Here components can have
 arbitrary exponents. If no odd prime is shared and a ≥ 5, then a is 2
-modulo 4 and the exponents of 3 and 7 are both one. The unrestricted
+modulo 4 and the exponents of 3 and 7 are both one. For odd a with 3 unshared, each
+positive power of an exponent prime congruent to 5 modulo 6 lies below a
+shared prime of the binary shift. Repeated factors among these exponent
+primes force additional distinct shared primes outside a. If exactly one odd
+prime is shared, the only possible such exponent prime is 5, with multiplicity
+one, and its presence forces the shared prime to be 11. The unrestricted
 finiteness conjecture remains open.
 -/
 namespace OMA.R_Erdos1052_erdos_1052_R4_H1_R2_H2_R1_H2_R3
@@ -2463,18 +2468,20 @@ theorem odd_terminal_mass_away_three_seven {n : ℕ} (h : Erdos1052.IsUnitaryPer
   rw [show 8/(2:ℚ)^n.factorization 2=8*(1/(2:ℚ)^n.factorization 2) by ring]
   linarith only [bound]
 
-private theorem split_mass_from_terminals {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+private theorem terminal_mixed_family {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (T : Finset ℕ) (subT : T ⊆ (terminalRows n).erase 3)
     (missSeven : ∀p∈T,comp n p≠7)
-    (lb : ℚ) (poslb : 0<lb)
+    (lb : ℚ)
     (mass : lb+21/512 ≤ ∑p∈T,1/((comp n p:ℚ)+1)) :
-    lb/(1+lb) ≤ ∑q∈splitOddPrimes n,1/(q:ℚ) := by
+    ∃ A : Finset ℕ, lb ≤ ∑x∈A,recipNat x ∧
+      (∀ x∈A, 0<x ∧ x≤n+1 ∧ 2∣x ∧ ∀q∈x.primeFactors, q≠2 → q∈splitOddPrimes n) ∧
+      (∀ x∈A, ∃ q∈splitOddPrimes n, q∣x) ∧
+      ∀ x∈A, ∃ p∈T, x=comp n p+1 := by
   classical
   let u := fun p : ℕ => comp n p+1
   let V := T.image u
   let binary := fun x : ℕ => ∃b : ℕ,x=2^b
   let A := V.filter fun x => ¬binary x
-  let Q := splitOddPrimes n
   have tbase {p} (pm : p∈T) : p∈oddBases n := (Finset.mem_filter.mp (Finset.mem_of_mem_erase (subT pm))).1
   have inj : Set.InjOn u ↑T := by
     intro p pm q qm e
@@ -2493,10 +2500,8 @@ private theorem split_mass_from_terminals {n : ℕ} (h : Erdos1052.IsUnitaryPerf
     have part := Finset.sum_filter_add_sum_filter_not V binary recipNat
     change _+(∑x∈A,recipNat x)=_ at part
     linarith
-  have charge := mixed_shift_bound (n+1) Q A (fun q qm =>
-    (Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp (Finset.mem_filter.mp qm).1).2).odd_of_ne_two
-      (Finset.mem_erase.mp (Finset.mem_filter.mp qm).1).1) (by
-    intro x xm
+  refine ⟨A,pos,?_,?_,?_⟩
+  · intro x xm
     obtain ⟨vm,_⟩ := Finset.mem_filter.mp xm
     obtain ⟨p,pm,rfl⟩ := Finset.mem_image.mp vm
     have od := Nat.odd_iff.mp (component_data h.2.ne' (tbase pm)).2
@@ -2505,8 +2510,8 @@ private theorem split_mass_from_terminals {n : ℕ} (h : Erdos1052.IsUnitaryPerf
     refine ⟨by dsimp [u]; omega,by dsimp [u]; omega,by dsimp [u]; omega,?_⟩
     intro q qm q2
     exact terminal_prime_splits h (Finset.mem_of_mem_erase (subT pm)) (Nat.prime_of_mem_primeFactors qm) q2
-      (Nat.dvd_of_mem_primeFactors qm)) (by
-    intro x xm
+      (Nat.dvd_of_mem_primeFactors qm)
+  · intro x xm
     obtain ⟨vm,nb⟩ := Finset.mem_filter.mp xm
     obtain ⟨p,pm,rfl⟩ := Finset.mem_image.mp vm
     let x := u p
@@ -2518,7 +2523,23 @@ private theorem split_mass_from_terminals {n : ℕ} (h : Erdos1052.IsUnitaryPerf
     obtain ⟨q,pr,dv⟩ := Nat.exists_prime_and_dvd diff
     have q2 : q≠2 := fun eq => Nat.not_dvd_ordCompl Nat.prime_two ne (eq ▸ dv)
     have qx := dv.trans (Nat.ordCompl_dvd x 2)
-    exact ⟨q,terminal_prime_splits h (Finset.mem_of_mem_erase (subT pm)) pr q2 qx,qx⟩)
+    exact ⟨q,terminal_prime_splits h (Finset.mem_of_mem_erase (subT pm)) pr q2 qx,qx⟩
+  · intro x xm
+    obtain ⟨p,pm,eq⟩ := Finset.mem_image.mp (Finset.mem_filter.mp xm).1
+    exact ⟨p,pm,eq.symm⟩
+
+private theorem split_mass_from_terminals {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (T : Finset ℕ) (subT : T ⊆ (terminalRows n).erase 3)
+    (missSeven : ∀p∈T,comp n p≠7)
+    (lb : ℚ) (poslb : 0<lb)
+    (mass : lb+21/512 ≤ ∑p∈T,1/((comp n p:ℚ)+1)) :
+    lb/(1+lb) ≤ ∑q∈splitOddPrimes n,1/(q:ℚ) := by
+  classical
+  let Q := splitOddPrimes n
+  obtain ⟨A,pos,adm,mix,_⟩ := terminal_mixed_family h T subT missSeven lb mass
+  have charge := mixed_shift_bound (n+1) Q A (fun q qm =>
+    (Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp (Finset.mem_filter.mp qm).1).2).odd_of_ne_two
+      (Finset.mem_erase.mp (Finset.mem_filter.mp qm).1).1) adm mix
   change lb/(1+lb) ≤ ∑q∈Q,recipNat q
   apply (div_le_iff₀ (by linarith : 0<1+lb)).mpr
   rcases charge with c|c
@@ -2849,18 +2870,10 @@ private theorem mass_with_seed_supplier {n j : ℕ} (h : Erdos1052.IsUnitaryPerf
   exact Finset.ne_of_mem_erase pm (prime_base_of_factor (sub (ds (Finset.mem_of_mem_erase pm)))
     (by decide : Nat.Prime 7) val (by decide)).symm
 
-private lemma residue_two_seed_power (a : ℕ) (four : 4∣a) :
-    ∃ q∈(2^a+1).primeFactors, (q^(2^a+1).factorization q)%3=2 := by
+private lemma prime_power_residue_two (s : ℕ) (residue : s%3=2) :
+    ∃ q∈s.primeFactors, (q^s.factorization q)%3=2 := by
   classical
-  let s := 2^a+1
-  obtain ⟨k,hk⟩ := four
-  have residue : s%3=2 := by
-    have eq : 2^a ≡ 1 [MOD 3] := by
-      rw [hk,pow_mul]
-      simpa only [one_pow] using (show (2:ℕ)^4 ≡ 1 [MOD 3] by decide).pow k
-    change 2^a%3=1 at eq
-    dsimp [s]; omega
-  have sp : 0<s := by dsimp [s]; positivity
+  have sp : 0<s := by omega
   by_contra! neg
   have one (q) (qm : q∈s.primeFactors) : q^s.factorization q ≡ 1 [MOD 3] := by
     have z : ¬3∣q^s.factorization q := fun d => (by omega : ¬3∣s) (d.trans (Nat.ordProj_dvd s q))
@@ -2873,6 +2886,19 @@ private lemma residue_two_seed_power (a : ℕ) (four : 4∣a) :
   rw [←Nat.prod_primeFactors_pow_factorization sp.ne',Finset.prod_const_one] at eq
   change s%3=1 at eq
   omega
+
+private lemma residue_two_seed_power (a : ℕ) (four : 4∣a) :
+    ∃ q∈(2^a+1).primeFactors, (q^(2^a+1).factorization q)%3=2 := by
+  classical
+  let s := 2^a+1
+  obtain ⟨k,hk⟩ := four
+  have residue : s%3=2 := by
+    have eq : 2^a ≡ 1 [MOD 3] := by
+      rw [hk,pow_mul]
+      simpa only [one_pow] using (show (2:ℕ)^4 ≡ 1 [MOD 3] by decide).pow k
+    change 2^a%3=1 at eq
+    dsimp [s]; omega
+  exact prime_power_residue_two s residue
 
 /-- If the exponent of two is a multiple of four and at least eight, the
 binary shift itself contains a split prime, or the odd split targets
@@ -2946,6 +2972,419 @@ theorem no_split_binary_residue {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     · rw [empty,Finset.sum_empty] at low; norm_num at low
   have odd := Nat.odd_iff.not.mp a.1
   exact ⟨by omega,b,a.2⟩
+
+/-- If the only shared prime is 2 modulo 3, the mixed terminal shifts outside
+base 3 omit 2q. This rules out every such q at least 53. -/
+theorem sole_split_residue_two_lt_fifty_three {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ao : Odd (n.factorization 2)) (single : splitOddPrimes n={q}) (res : q%3=2) : q<53 := by
+  classical
+  by_contra! big
+  have qm : q∈splitOddPrimes n := single ▸ Finset.mem_singleton_self _
+  have qp := ((mem_split_iff_two_shifts h).mp qm).1
+  have qo := qp.odd_of_ne_two (by omega)
+  have hi : 7≤n.factorization 2 := by
+    by_contra! small
+    have six : n≠6 := by
+      rintro rfl
+      rw [show splitOddPrimes 6=∅ by decide +kernel] at qm
+      exact Finset.notMem_empty q qm
+    have odd := Nat.odd_iff.mp ao
+    obtain m|m|m := split_at_small_odd_binary h six (by omega)
+    all_goals simp only [single,Finset.mem_singleton] at m; omega
+  have bp := pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) hi
+  have mb : (17:ℚ)/1536+21/512 ≤ (1-8/(2:ℚ)^n.factorization 2)/18 := by
+    have z : (8:ℚ)/2^n.factorization 2 ≤ 1/16 := (div_le_iff₀ (by positivity)).mpr (by norm_num at bp; linarith)
+    linarith
+  let T := ((terminalRows n).erase 3).erase 7
+  have m7 (p : ℕ) (pm : p∈T) : comp n p≠7 := fun val =>
+    Finset.ne_of_mem_erase pm (prime_base_of_factor
+      (Finset.mem_filter.mp (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase pm))).1
+      (by decide : Nat.Prime 7) val (by decide)).symm
+  obtain ⟨A,lb,adm,mix,shape⟩ := terminal_mixed_family h T (Finset.erase_subset ..) m7 (17/1536)
+    (mb.trans (odd_terminal_mass_away_three_seven h (by omega) ao))
+  have absent : 2*q∉A := by
+    intro mem
+    obtain ⟨p,pm,eq⟩ := shape _ mem
+    have div : 3∣comp n p := by omega
+    have pd := Nat.prime_three.dvd_of_dvd_pow div
+    have pr := Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp
+      (Finset.mem_filter.mp (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase pm))).1).2
+    exact Finset.ne_of_mem_erase (Finset.mem_of_mem_erase pm) ((Nat.prime_dvd_prime_iff_eq Nat.prime_three pr).mp pd).symm
+  let B := insert (2*q) A
+  have ch := mixed_shift_bound (max (2*q) (n+1)) {q} B (by simpa using qo) (by
+    intro x xm
+    rcases Finset.mem_insert.mp xm with rfl|m
+    · refine ⟨by positivity,le_max_left ..,dvd_mul_right ..,?_⟩
+      intro r rm r2
+      have rp := Nat.prime_of_mem_primeFactors rm
+      have dv := rp.dvd_mul.mp (Nat.dvd_of_mem_primeFactors rm)
+      exact Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq rp qp).mp
+        (dv.resolve_left fun d => r2 ((Nat.prime_dvd_prime_iff_eq rp Nat.prime_two).mp d)))
+    · obtain ⟨xp,xn,xe,f⟩ := adm x m
+      exact ⟨xp,xn.trans (le_max_right ..),xe,by simpa only [←single] using f⟩) (by
+    intro x xm
+    rcases Finset.mem_insert.mp xm with rfl|m
+    · exact ⟨q,Finset.mem_singleton_self _,dvd_mul_left ..⟩
+    · simpa only [←single] using mix x m)
+  have qb : (53:ℚ)≤q := by exact_mod_cast big
+  have qpos : (0:ℚ)<q := by linarith
+  simp only [Finset.sum_singleton,recipNat] at ch
+  rcases ch with c|c
+  · have prod := (le_div_iff₀ qpos).mp (by simpa only [one_div, inv_mul_eq_div] using c :
+        (∑x∈B,1/(x:ℚ)) ≤ (1+∑x∈B,1/(x:ℚ))/(q:ℚ))
+    have up : (q-1:ℚ)*(∑x∈B,1/(x:ℚ))≤1 := by linarith
+    have sumB : (∑x∈B,1/(x:ℚ))=1/(2*(q:ℚ))+∑x∈A,recipNat x := by
+      dsimp only [B]; rw [Finset.sum_insert absent]; simp [recipNat]
+    have inc := mul_le_mul_of_nonneg_left lb (by linarith : 0≤(q:ℚ)-1)
+    have part : (q-1:ℚ)*(1/(2*q))≥(26:ℚ)/53 := by
+      rw [mul_one_div,ge_iff_le,le_div_iff₀ (by positivity)]; linarith
+    rw [sumB,mul_add] at up
+    linarith
+  · have := (le_div_iff₀ qpos).mp c
+    linarith
+
+
+private lemma base_residue_two {s p : ℕ} (res : s%3=2) (ps : p∣s)
+    (pv : (p^s.factorization p)%3=2) : p%3=2 := by
+  by_contra ne
+  have no : ¬3∣s := by omega
+  have pr : p%3=1 := by
+    have nd : ¬3∣p := fun d => no (d.trans ps)
+    omega
+  have eq := (show p ≡ 1 [MOD 3] from pr).pow (s.factorization p)
+  simp only [one_pow] at eq
+  change _%3=1 at eq
+  omega
+
+/- The quotient congruence and order calculation are adapted from the
+fixed-core R2.H2.R5 reduction, in turn crediting @adammcarter for the
+cyclotomic residue argument. The selected prime here has odd valuation. -/
+private theorem odd_pow_add_one_int (z : ℤ) (k : ℕ) :
+    (z + 1) ^ 2 ∣ z ^ (2 * k + 1) + 1 - (2 * (k : ℤ) + 1) * (z + 1) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    obtain ⟨c, hc⟩ := ih
+    refine ⟨z ^ 2 * c + ((2 * (k : ℤ) + 1) * (z - 1) - 1), ?_⟩
+    push_cast
+    linear_combination z ^ 2 * hc
+
+private theorem exists_quot_mod {z e : ℕ} (he : Odd e) :
+    ∃ Q : ℕ, 1 + z ^ e = (z + 1) * Q ∧ Q % (z + 1) = e % (z + 1) := by
+  obtain ⟨k, rfl⟩ := he
+  obtain ⟨Q, hQ⟩ := Odd.nat_add_dvd_pow_add_pow z 1 (n := 2 * k + 1) ⟨k, rfl⟩
+  rw [one_pow] at hQ
+  refine ⟨Q, by linarith, ?_⟩
+  obtain ⟨c, hc⟩ := odd_pow_add_one_int (z : ℤ) k
+  have hQ' : ((z : ℤ)) ^ (2 * k + 1) + 1 = ((z : ℤ) + 1) * Q := by exact_mod_cast hQ
+  have hz1 : ((z : ℤ) + 1) ≠ 0 := by positivity
+  have h2 : (Q : ℤ) - (2 * (k : ℤ) + 1) = ((z : ℤ) + 1) * c := by
+    apply mul_left_cancel₀ hz1
+    linear_combination hc - hQ'
+  have h3 : (Q : ℤ) ≡ ((2 * k + 1 : ℕ) : ℤ) [ZMOD ((z + 1 : ℕ) : ℤ)] := by
+    rw [Int.modEq_iff_dvd]
+    exact ⟨-c, by push_cast; linarith⟩
+  exact Int.natCast_modEq_iff.mp h3
+
+private theorem plus_dvd_iff_neg_two_pow {q s : ℕ} (hs : Odd s) :
+    q ∣ (2 : ℕ) ^ s + 1 ↔ (-2 : ZMod q) ^ s = 1 := by
+  rw [hs.neg_pow (2 : ZMod q)]
+  constructor
+  · intro hd
+    have hz : (2 : ZMod q) ^ s + 1 = 0 := by
+      simpa only [Nat.cast_add, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat] using
+        (ZMod.natCast_eq_zero_iff _ q).mpr hd
+    linear_combination -hz
+  · intro hz
+    apply (ZMod.natCast_eq_zero_iff _ q).mp
+    push_cast
+    linear_combination -hz
+
+private theorem base_prime_not_dvd {l : ℕ} (hl : l.Prime) (hl3 : l ≠ 3) (j : ℕ) :
+    ¬l ∣ (2 : ℕ) ^ (l ^ j) + 1 := by
+  let : Fact l.Prime := ⟨hl⟩
+  intro hd
+  have hz : (2 : ZMod l) + 1 = 0 := by
+    simpa only [Nat.cast_add, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat,
+      ZMod.pow_card_pow] using (ZMod.natCast_eq_zero_iff _ l).mpr hd
+  have hthree : ((3 : ℕ) : ZMod l) = 0 := by
+    push_cast
+    linear_combination hz
+  exact hl3 ((Nat.prime_dvd_prime_iff_eq hl Nat.prime_three).mp
+    ((ZMod.natCast_eq_zero_iff 3 l).mp hthree))
+
+private theorem seed_ascent_prime_power {l : ℕ} (hl : l.Prime) (hl6 : l%6=5) (j : ℕ) :
+    ∃ q : ℕ, q.Prime ∧ q%6=5 ∧ l^(j+1)<q ∧ q∣2^(l^(j+1))+1 ∧
+      (q^(2^(l^(j+1))+1).factorization q)%3=2 ∧ orderOf (-2 : ZMod q)=l^(j+1) := by
+  let : Fact l.Prime := ⟨hl⟩
+  have hlo : Odd l := Nat.odd_iff.mpr (by omega)
+  have ho : Odd (l ^ j) := hlo.pow
+  have hos : Odd (l ^ (j + 1)) := hlo.pow
+  obtain ⟨Q, hQ, hmod⟩ := exists_quot_mod (z := 2 ^ (l ^ j)) hlo
+  have hprod : (2 : ℕ) ^ (l ^ (j + 1)) + 1 = (2 ^ (l ^ j) + 1) * Q := by
+    rw [pow_succ l j, pow_mul]
+    exact (Nat.add_comm _ _).trans hQ
+  have h3low : 3 ∣ (2 : ℕ) ^ (l ^ j) + 1 := by
+    simpa only [one_pow] using (Odd.nat_add_dvd_pow_add_pow 2 1 ho)
+  have hQ3 : Q % 3 = l % 3 := Nat.ModEq.of_dvd h3low hmod
+  have rQ : Q%3=2 := by omega
+  obtain ⟨q,qm,power⟩ := prime_power_residue_two Q rQ
+  have hq := Nat.prime_of_mem_primeFactors qm
+  have hqQ := Nat.dvd_of_mem_primeFactors qm
+  have hq3 := base_residue_two rQ hqQ power
+  have hupp : q ∣ (2 : ℕ) ^ (l ^ (j + 1)) + 1 := by
+    rw [hprod]
+    exact hqQ.mul_left _
+  have hnotlow : ¬q ∣ (2 : ℕ) ^ (l ^ j) + 1 := by
+    intro hlow
+    have ht : Q % q = l % q := Nat.ModEq.of_dvd hlow hmod
+    have hdiv : q ∣ l := Nat.dvd_of_mod_eq_zero (ht.symm.trans (Nat.mod_eq_zero_of_dvd hqQ))
+    have hmatch := (Nat.prime_dvd_prime_iff_eq hq hl).mp hdiv
+    exact base_prime_not_dvd hl (by omega) (j + 1) (hmatch ▸ hupp)
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    have he : 2 ∣ (2 : ℕ) ^ (l ^ (j + 1)) := dvd_pow_self 2 (pow_ne_zero _ hl.ne_zero)
+    exact absurd ((Nat.dvd_add_right he).mp hupp) (by decide)
+  let : Fact q.Prime := ⟨hq⟩
+  have hn : orderOf (-2 : ZMod q) = l ^ (j + 1) :=
+    orderOf_eq_prime_pow (fun h => hnotlow ((plus_dvd_iff_neg_two_pow ho).mpr h))
+      ((plus_dvd_iff_neg_two_pow hos).mp hupp)
+  have no0 : (-2 : ZMod q)≠0 := by
+    rw [neg_ne_zero]
+    exact fun z => hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp ((ZMod.natCast_eq_zero_iff 2 q).mp z))
+  have dv := ZMod.orderOf_dvd_card_sub_one no0
+  rw [hn] at dv
+  have bound := Nat.le_of_dvd (by have := hq.two_le; omega : 0<q-1) dv
+  have val : (2^(l^(j+1))+1).factorization q=Q.factorization q := by
+    rw [hprod,Nat.factorization_mul (by positivity) (by omega),Finsupp.add_apply,
+      Nat.factorization_eq_zero_of_not_dvd hnotlow,zero_add]
+  have qo := Nat.odd_iff.mp (hq.odd_of_ne_two hq2)
+  exact ⟨q,hq,by omega,by omega,hupp,val ▸ power,hn⟩
+
+private lemma split_or_exponent_dvd {n d p : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ao : Odd (n.factorization 2)) (da : d∣n.factorization 2)
+    (pp : p.Prime) (p2 : p≠2) (pd : p∣2^d+1) (pr : (p^(2^d+1).factorization p)%3=2)
+    (no3 : 3∉splitOddPrimes n) : p∣n.factorization 2 ∨ p∈splitOddPrimes n := by
+  by_contra! bad
+  obtain ⟨k,hk⟩ := da
+  have ko : Odd k := Nat.Odd.of_mul_right (hk ▸ ao)
+  have pk : ¬p∣k := fun div => bad.1 (hk ▸ div.mul_left d)
+  have cop : ¬p∣2^d := fun div => p2 ((Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).mp (pp.dvd_of_dvd_pow div))
+  let : Fact p.Prime := ⟨pp⟩
+  have v := padicValNat.pow_add_pow (pp.odd_of_ne_two p2) pd cop ko
+  simp only [one_pow,←pow_mul,←hk,←Nat.factorization_def _ pp,Nat.factorization_eq_zero_of_not_dvd pk,add_zero] at v
+  have up : p∣2^n.factorization 2+1 := by
+    rw [hk,pow_mul]
+    exact pd.trans (by simpa only [one_pow] using ko.nat_add_dvd_pow_add_pow (2^d) 1)
+  have two := all_even_binary h
+  have val := sole_shift_valuation (r:=2) h two pp p2 up bad.2
+  change n.factorization p=(2^n.factorization 2+1).factorization p at val
+  have r : (comp n p)%3=2 := by simpa only [comp,val,v] using pr
+  have ep := pp.factorization_pos_of_dvd (by positivity : 2^n.factorization 2+1≠0) up
+  have pm := Nat.mem_primeFactors.mpr ⟨pp,(pp.dvd_iff_one_le_factorization h.2.ne').mpr (by omega),h.2.ne'⟩
+  exact no3 (split_from_distinct_shifts h two pm (Ne.symm p2) Nat.prime_three (by decide)
+    (by simpa only [comp,one_pow] using ao.nat_add_dvd_pow_add_pow 2 1) (by omega))
+
+private theorem prime_power_split_or_dvd {n l : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ao : Odd (n.factorization 2)) (no3 : 3∉splitOddPrimes n)
+    (hl : l.Prime) (hr : l%6=5) (j : ℕ) (dv : l^(j+1)∣n.factorization 2) :
+    ∃ p : ℕ, p.Prime ∧ p%6=5 ∧ l^(j+1)<p ∧ p∣2^(l^(j+1))+1 ∧
+      orderOf (-2 : ZMod p)=l^(j+1) ∧ (p∣n.factorization 2 ∨ p∈splitOddPrimes n) := by
+  obtain ⟨p,pp,pr,up,pd,pv,ord⟩ := seed_ascent_prime_power hl hr j
+  exact ⟨p,pp,pr,up,pd,ord,split_or_exponent_dvd h ao dv pp (by omega) pd pv no3⟩
+
+/-- With odd binary exponent and 3 supplied by a single shift, each prime
+divisor of that exponent congruent to 5 modulo 6 forces a larger prime of the
+same class, either in the exponent or among the shared primes of the seed. -/
+theorem odd_binary_prime_ascent {n l : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ao : Odd (n.factorization 2)) (no3 : 3∉splitOddPrimes n)
+    (hl : l.Prime) (hr : l%6=5) (dv : l∣n.factorization 2) :
+    ∃ p : ℕ, p.Prime ∧ p%6=5 ∧ l<p ∧ p∣2^l+1 ∧
+      (p∣n.factorization 2 ∨ p∈splitOddPrimes n) := by
+  have seed := prime_power_split_or_dvd h ao no3 hl hr 0 (by simpa using dv)
+  simp only [zero_add,pow_one] at seed
+  obtain ⟨p,pp,pr,up,pd,_,alt⟩ := seed
+  exact ⟨p,pp,pr,up,pd,alt⟩
+
+
+private lemma seed_dvd_of_odd_multiple {a d p : ℕ} (ao : Odd a) (da : d∣a) (pd : p∣2^d+1) :
+    p∣2^a+1 := by
+  obtain ⟨k,rfl⟩ := da
+  rw [pow_mul]
+  exact pd.trans (by simpa only [one_pow] using (Nat.Odd.of_mul_right ao).nat_add_dvd_pow_add_pow (2^d) 1)
+
+/-- A prime of the exponent that is 5 modulo 6 forces a larger shared prime
+in the binary shift, outside the exponent. The intermediate exponent divisor
+r records where the ascent terminates. -/
+theorem odd_binary_shared_seed_above {n l : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ao : Odd (n.factorization 2)) (no3 : 3∉splitOddPrimes n)
+    (hl : l.Prime) (hr : l%6=5) (dv : l∣n.factorization 2) :
+    ∃ r : ℕ, l≤r ∧ r.Prime ∧ r%6=5 ∧ r∣n.factorization 2 ∧
+      ∃ p∈splitOddPrimes n, p.Prime ∧ p%6=5 ∧ r<p ∧ p∣2^r+1 ∧
+        p∣2^n.factorization 2+1 ∧ ¬p∣n.factorization 2 := by
+  classical
+  let a := n.factorization 2
+  let P := a.primeFactors.filter (fun r => r%6=5)
+  have az : a≠0 := ao.pos.ne'
+  have lm : l∈P := Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hl,dv,az⟩,hr⟩
+  let L := P.max' ⟨l,lm⟩
+  have m : L∈P := P.max'_mem _
+  obtain ⟨mf,mr⟩ := Finset.mem_filter.mp m
+  obtain ⟨p,pp,r,up,pd,alt⟩ := odd_binary_prime_ascent h ao no3 (Nat.prime_of_mem_primeFactors mf) mr (Nat.dvd_of_mem_primeFactors mf)
+  have no (k : ℕ) (kp : k.Prime) (kr : k%6=5) (big : L<k) : ¬k∣a := by
+    intro ka
+    have km : k∈P := Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨kp,ka,az⟩,kr⟩
+    exact (not_lt_of_ge (P.le_max' k km)) big
+  have outside := no p pp r up
+  have ld := Nat.dvd_of_mem_primeFactors mf
+  refine ⟨L,P.le_max' l lm,Nat.prime_of_mem_primeFactors mf,mr,ld,p,alt.resolve_left outside,
+    pp,r,up,pd,?_,outside⟩
+  exact seed_dvd_of_odd_multiple ao ld pd
+
+/-- Every positive power of a prime congruent to 5 modulo 6 dividing the
+odd binary exponent lies below a shared prime divisor of the binary shift.
+The shared prime is 5 modulo 6 and does not divide the exponent. -/
+theorem shared_seed_above_exponent_prime_power {n l : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ao : Odd (n.factorization 2)) (no3 : 3∉splitOddPrimes n)
+    (hl : l.Prime) (hr : l%6=5) (j : ℕ) (dv : l^(j+1)∣n.factorization 2) :
+    ∃ p∈splitOddPrimes n, l^(j+1)<p ∧ p%6=5 ∧ p∣2^n.factorization 2+1 ∧ ¬p∣n.factorization 2 := by
+  obtain ⟨p,pp,pr,up,pd,_,alt⟩ := prime_power_split_or_dvd h ao no3 hl hr j dv
+  by_cases inside : p∣n.factorization 2
+  · obtain ⟨r,le,_,_,_,q,m,_,res,gt,_,seed,outside⟩ := odd_binary_shared_seed_above h ao no3 pp pr inside
+    exact ⟨q,m,lt_trans (lt_of_lt_of_le up le) gt,res,seed,outside⟩
+  · exact ⟨p,alt.resolve_left inside,up,pr,seed_dvd_of_odd_multiple ao dv pd,inside⟩
+
+/-- If 3 is unshared and exactly one odd prime is shared, the only possible
+prime factor of the odd binary exponent congruent to 5 modulo 6 is 5. Its
+presence forces the shared prime to equal 11 and its own multiplicity to be one. -/
+theorem sole_split_odd_binary_exponent_sieve {n q l : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ao : Odd (n.factorization 2)) (single : splitOddPrimes n={q}) (q3 : q≠3)
+    (hl : l.Prime) (hr : l%6=5) (dv : l∣n.factorization 2) :
+    l=5 ∧ q=11 ∧ ¬25∣n.factorization 2 := by
+  classical
+  have no3 : 3∉splitOddPrimes n := by simpa only [single,Finset.mem_singleton] using Ne.symm q3
+  obtain ⟨L,le,Lp,mr,_,p,pq,pp,r,up,pd,_,_⟩ := odd_binary_shared_seed_above h ao no3 hl hr dv
+  have eq : p=q := Finset.mem_singleton.mp (single ▸ pq)
+  subst p
+  have cap := sole_split_residue_two_lt_fifty_three h ao single (by omega)
+  have table : ∀ (i j : Fin 53), i.val.Prime → i.val%6=5 → j.val.Prime →
+      j.val%6=5 → i.val<j.val → j.val∣2^i.val+1 → i.val=5 ∧ j.val=11 := by decide +kernel
+  obtain ⟨L5,q11⟩ := table ⟨L,by omega⟩ ⟨q,cap⟩ Lp mr pp r up pd
+  change L=5 at L5
+  change q=11 at q11
+  refine ⟨by omega,q11,?_⟩
+  intro square
+  obtain ⟨p,m,gt,_⟩ := shared_seed_above_exponent_prime_power h ao no3
+    (by decide : Nat.Prime 5) (by decide) 1 (by simpa using square)
+  simp only [single,Finset.mem_singleton] at m
+  norm_num at gt
+  omega
+
+/-- For an exponent congruent to 5 modulo 6 the conclusion can be applied
+without specifying a prime factor of the exponent. -/
+theorem binary_five_mod_six_split_alternative {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hr : n.factorization 2%6=5) :
+    3∈splitOddPrimes n ∨ 2≤(splitOddPrimes n).card ∨
+      (splitOddPrimes n={11} ∧ 5∣n.factorization 2 ∧ ¬25∣n.factorization 2) := by
+  by_cases no3 : 3∈splitOddPrimes n
+  · exact Or.inl no3
+  right
+  by_cases many : 2≤(splitOddPrimes n).card
+  · exact Or.inl many
+  right
+  have ao : Odd (n.factorization 2) := Nat.odd_iff.mpr (by omega)
+  have res : n.factorization 2%3=2 := by omega
+  obtain ⟨l,lm,lv⟩ := prime_power_residue_two _ res
+  have ld := Nat.dvd_of_mem_primeFactors lm
+  have lp := Nat.prime_of_mem_primeFactors lm
+  have lo := Nat.odd_iff.mp (ao.of_dvd_nat ld)
+  have l3 := base_residue_two res ld lv
+  have l6 : l%6=5 := by omega
+  obtain ⟨_,_,_,_,_,p,pm,_⟩ := odd_binary_shared_seed_above h ao no3 lp l6 ld
+  have pos := Finset.card_pos.mpr (show (splitOddPrimes n).Nonempty from ⟨p,pm⟩)
+  obtain ⟨q,one⟩ := Finset.card_eq_one.mp (show (splitOddPrimes n).card=1 by omega)
+  have q3 : q≠3 := fun eq => no3 (by simp [one,eq])
+  obtain ⟨rfl,rfl,sq⟩ := sole_split_odd_binary_exponent_sieve h ao one q3 lp l6 ld
+  exact ⟨one,ld,sq⟩
+
+
+/-- Count shared primes in the binary shift, outside the odd exponent itself.
+Each extra copy of an exponent prime that is 5 modulo 6 forces another
+distinct such shared prime, in addition to the one required by nonemptiness. -/
+theorem exponent_multiplicities_force_shared_seed_primes {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ao : Odd (n.factorization 2)) (no3 : 3∉splitOddPrimes n) :
+    let a := n.factorization 2
+    let P := a.primeFactors.filter (fun l => l%6=5)
+    let S := (splitOddPrimes n).filter (fun q => q%6=5 ∧ q∣2^a+1 ∧ ¬q∣a)
+    P.Nonempty → 1 + (∑ l∈P, (a.factorization l-1)) ≤ S.card := by
+  classical
+  intro a P S nonempty
+  let m := P.min' nonempty
+  have mm : m∈P := P.min'_mem _
+  let D := P.sigma fun l => Finset.range (a.factorization l)
+  have az : a≠0 := ao.pos.ne'
+  have witness (x : Σ _ : ℕ, ℕ) (xm : x∈D) :
+      ∃ p∈P.erase m ∪ S, orderOf (-2 : ZMod p)=x.1^(x.2+1) := by
+    obtain ⟨lm,jm⟩ := Finset.mem_sigma.mp xm
+    obtain ⟨lf,lr⟩ := Finset.mem_filter.mp lm
+    have lp := Nat.prime_of_mem_primeFactors lf
+    have dv := (lp.pow_dvd_iff_le_factorization az).mpr (Finset.mem_range.mp jm)
+    obtain ⟨p,pp,pr,up,pd,ord,alt⟩ := prime_power_split_or_dvd h ao no3 lp lr x.2 dv
+    refine ⟨p,?_,ord⟩
+    by_cases inside : p∣a
+    · apply Finset.mem_union_left
+      have small : m≤x.1 := P.min'_le _ lm
+      have base : x.1≤x.1^(x.2+1) := by
+        simpa only [pow_one] using Nat.pow_le_pow_right lp.pos (show 1≤x.2+1 by omega)
+      exact Finset.mem_erase.mpr ⟨by omega,Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨pp,inside,az⟩,pr⟩⟩
+    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨alt.resolve_left inside,pr,
+        seed_dvd_of_odd_multiple ao dv pd,inside⟩)
+  choose! f maps order using witness
+  have inj : Set.InjOn f ↑D := by
+    rintro ⟨l,i⟩ xi ⟨r,j⟩ yj eq
+    have lp := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp (Finset.mem_sigma.mp xi).1).1
+    have rp := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp (Finset.mem_sigma.mp yj).1).1
+    have same : l^(i+1)=r^(j+1) := (order _ xi).symm.trans (eq ▸ order _ yj)
+    have div : l∣r^(j+1) := same ▸ dvd_pow_self l (Nat.succ_ne_zero i)
+    have base := (Nat.prime_dvd_prime_iff_eq lp rp).mp (lp.dvd_of_dvd_pow div)
+    change l=r at base
+    subst r
+    have e := pow_right_injective₀ lp.pos lp.ne_one same
+    obtain rfl : i=j := by omega
+    rfl
+  have size := (Finset.card_le_card_of_injOn f (fun x xm => maps x xm) inj).trans (Finset.card_union_le ..)
+  change D.card≤(P.erase m).card+S.card at size
+  simp only [D,Finset.card_sigma,Finset.card_range,Finset.card_erase_of_mem mm] at size
+  have sum : (∑l∈P,a.factorization l)=(∑l∈P,(a.factorization l-1))+P.card := by
+    rw [show P.card=∑ _l∈P,1 by simp,←Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro l lm
+    have lf := (Finset.mem_filter.mp lm).1
+    have pos := (Nat.prime_of_mem_primeFactors lf).factorization_pos_of_dvd az (Nat.dvd_of_mem_primeFactors lf)
+    omega
+  have pos := Finset.card_pos.mpr nonempty
+  omega
+
+/-- In particular, a single prime power dividing the odd exponent forces at
+least its exponent's worth of distinct shared primes of the binary shift. -/
+theorem exponent_prime_power_forces_many_shared_seed_primes {n l k : ℕ}
+    (h : Erdos1052.IsUnitaryPerfect n) (ao : Odd (n.factorization 2))
+    (no3 : 3∉splitOddPrimes n) (hl : l.Prime) (hr : l%6=5) (dv : l^k∣n.factorization 2) :
+    k ≤ ((splitOddPrimes n).filter (fun q => q%6=5 ∧ q∣2^n.factorization 2+1 ∧ ¬q∣n.factorization 2)).card := by
+  let a := n.factorization 2
+  let P := a.primeFactors.filter (fun p => p%6=5)
+  let S := (splitOddPrimes n).filter (fun p => p%6=5 ∧ p∣2^a+1 ∧ ¬p∣a)
+  have bound : k≤a.factorization l := (hl.pow_dvd_iff_le_factorization ao.pos.ne').mp dv
+  by_cases zero : k=0
+  · simp [zero]
+  have lm : l∈P := Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hl,
+    (dvd_pow_self l zero).trans dv,ao.pos.ne'⟩,hr⟩
+  have count : 1+(∑p∈P,(a.factorization p-1))≤S.card :=
+    exponent_multiplicities_force_shared_seed_primes h ao no3 ⟨l,lm⟩
+  have one := Finset.single_le_sum (f:=fun p => a.factorization p-1) (fun _ _ => Nat.zero_le _) lm
+  change k≤S.card
+  omega
+
 
 /-- Bound the odd components with an additional factor of two in their shifts. -/
 def H1 : Prop := ∃ k : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
