@@ -171,12 +171,19 @@ state_save() {
    done; exit 0) > "$D/remerge.tsv" || return 1
   if [[ -e "$ROOT/rejected.txt" ]]; then cp "$ROOT/rejected.txt" "$D/rejected.txt" || return 1
   else : > "$D/rejected.txt" || return 1; fi
+  # Save the receipt position before its credit inbox. After a crash an
+  # older position may repeat a credit; a newer one could lose it.
+  if [[ -s "$ROOT/writer-receipt.cursor" ]]; then
+    cp "$ROOT/writer-receipt.cursor" "$D/writer-receipt.cursor" || return 1
+  else
+    : > "$D/writer-receipt.cursor" || return 1
+  fi
   # Save every unconfirmed credit, including the one currently being retried.
   python3 -I "$ROOT/base/tools/credit_retries.py" snapshot > "$D/credit_retry.txt" || return 1
   date -u +%s > "$D/saved" || return 1
   tail -n 400 "$ROOT/vlog.txt" > "$D/vlog.txt" 2>/dev/null || : > "$D/vlog.txt"
   { tail -n 40 "$ROOT/merger_out.txt" 2>/dev/null; } > "$D/status.txt"
-  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt saved vlog.txt status.txt; do
+  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt writer-receipt.cursor saved vlog.txt status.txt; do
         printf '100644 blob %s\t%s\n' "$($G hash-object -w "$D/$F")" "$F"; done | $G mktree) || return 0
   C=$($G -c user.name=oma-merger -c user.email=oma-merger@users.noreply.github.com commit-tree "$T" -m "merger state") || return 0
   timeout 60 $G push -q --force origin "$C:refs/heads/merger-state" 2>/dev/null && echo "merger: state saved ($(wc -l < "$D/queue.tsv") queued)"
@@ -199,7 +206,7 @@ state_load() {  # a new merger (not a restart in place): what the previous one l
   [ $(( $(date -u +%s) - S )) -lt 43200 ] || { echo "merger: saved state too old, ignored"; return 0; }
   D=$(mktemp -d "$ROOT/state-load.XXXXXXXX") || return 1
   files=$($G ls-tree --name-only "$ref") || return 1
-  for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt; do
+  for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt writer-receipt.cursor; do
     if grep -Fqx "$F" <<< "$files"; then $G show "$ref:$F" > "$D/$F" || return 1
     elif [[ $F == queue.tsv || $F == done.list ]]; then return 1
     else : > "$D/$F" || return 1; fi   # older checkpoints predate some of the retry files
@@ -210,6 +217,9 @@ state_load() {  # a new merger (not a restart in place): what the previous one l
     if [[ "$F" =~ ^[0-9]+$ && "$N" =~ ^[0-9]+$ ]]; then echo "$N" > "$ROOT/remerge/$F" || return 1; fi
   done < "$D/remerge.tsv"
   cat "$D/rejected.txt" >> "$ROOT/rejected.txt" && cat "$D/credit_retry.txt" >> "$CREDIT_RETRY_FILE" || return 1
+  if [[ -s "$D/writer-receipt.cursor" ]]; then
+    mv "$D/writer-receipt.cursor" "$ROOT/writer-receipt.cursor" || return 1
+  fi
   # Preserve this immutable list of targets for optional, run-scoped batch recovery.
   mv "$D/queue.tsv" "$ROOT/restored-queue.tsv" || echo "merger: historical batch lookup unavailable" >&2
   rm -rf "$D"
@@ -679,6 +689,7 @@ fast_poll() {
   done
 }
 slow_poll() {
+  local LAST_WRITER_RECEIPTS=0
   local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0 LAST_BACKLOG_COPY=0
   while [ "$(date -u +%s)" -lt "$END" ]; do
     NOW=$(date -u +%s)
@@ -727,6 +738,14 @@ slow_poll() {
     if [ -s base/tools/requeue.tsv ] && [ "$(sha1sum base/tools/requeue.tsv | cut -d' ' -f1)" != "$REQ_SHA" ]; then
       REQ_SHA=$(sha1sum base/tools/requeue.tsv | cut -d' ' -f1); grep -v '^#' base/tools/requeue.tsv | spool
       echo "merger: requeued $(grep -vc '^#' base/tools/requeue.tsv) runs"
+    fi
+    if (( NOW - LAST_WRITER_RECEIPTS >= 120 )) &&
+       [[ -r "$ROOT/base/.github/merger-writer-receipts" || -s "$ROOT/writer-receipt.cursor" ]]; then
+      LAST_WRITER_RECEIPTS=$NOW
+      if ! timeout -k 3 45 python3 -I "$ROOT/base/tools/group_receipt.py" recover \
+           "$ROOT/base" "$CREDIT_RETRY_FILE" "$ROOT/writer-receipt.cursor" >> "$ROOT/merger_out.txt"; then
+        echo "$(date -u +%H:%M:%S) writer receipts: recovery delayed" >> "$ROOT/merger_out.txt"
+      fi
     fi
     # credits the site did not record (it answered an error): retry every 10 minutes, at most 5 minutes per pass
     if { [ -s "$CREDIT_RETRY_FILE" ] || [ -s "$ROOT/credit_todo.txt" ]; } &&

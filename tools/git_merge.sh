@@ -377,11 +377,37 @@ recover_group_transport() {
   transfer_note=" confirmed-push"
 }
 
+group_receipt_mode() {
+  local control="${GITHUB_WORKSPACE:-}/base/.github/merger-writer-receipts" mode expiry extra
+  [[ -n ${GITHUB_WORKSPACE:-} && -r $control ]] && read -r mode expiry extra < "$control" || return 1
+  [[ $mode == use && -z $extra && $expiry =~ ^[1-9][0-9]{9}$ ]] &&
+    (( ${EPOCHSECONDS:-$(date -u +%s)} < expiry ))
+}
+
+# Publish the exact verified chain and its independent recovery record together.
+# No alternate writer can interpret a lost answer as a definite failure.
+publish_group_receipt() {
+  local receipt repo="$PWD/base" ref=refs/heads/merger-writer-receipts
+  receipt=$(python3 -I base/tools/group_receipt.py prepare "$repo" "$Q/req" gm_results "$MAIN" "$TIP") || return 1
+  [[ $receipt =~ ^[0-9a-f]{40}$ ]] && group_receipt_mode || return 1
+  if OUT=$(timeout -k 5 35 $G -c push.negotiate=true push -q --atomic origin \
+        "$TIP:refs/heads/main" "$receipt:$ref" 2>&1); then
+    transfer_note=" journaled"
+    return 0
+  fi
+  if timeout -k 2 10 python3 -I base/tools/group_receipt.py confirm "$repo" "$receipt"; then
+    transfer_note=" journal-confirmed"
+    return 0
+  fi
+  date +%s > /tmp/oma-last-group-push
+  return 1
+}
+
 # The leader, holding the main lock: every live request in the spool (oldest first, at most MAXCHAIN) in one push.
 lead() {
   local TRY REQS R P H F M PID B64 SRC MAIN TIP C TREE CHANGES RES OUT HEADS INDEX_TIP BUILDER N=0 IDX="$PWD/gm_index_lead"
   local stage="$PWD/gm-filtered.git" transfer_note="" complete_objects=0 individual reason push_refused
-  local leader_slot="${PWD##*/work_}"
+  local leader_slot="${PWD##*/work_}" publish_status
   [[ $leader_slot =~ ^[1-9][0-9]*$ ]] || leader_slot=unknown
   BUILDER=unprepared
   local -a push_context=() push_env=()
@@ -419,7 +445,21 @@ lead() {
     if [ "$TIP" != "$MAIN" ]; then
       # push.negotiate: find what GitHub already has through the fetch protocol, which sees refs/pull/*, so the heads'
       # trees and blobs (already on GitHub) are not sent again; without it a chain of ten merges uploaded ten trees
-      if OUT=$(env "${push_env[@]}" $G "${push_context[@]}" -c push.negotiate=true push -q origin "$TIP:refs/heads/main" 2>&1) || recover_group_transport; then
+      publish_status=0
+      if [[ $BUILDER == index || $BUILDER == group ]] && group_receipt_mode; then
+        if ! publish_group_receipt; then
+          # Retain each original attempt. A later worker may retry after the
+          # review and recovery paths have refreshed their state.
+          echo "durable group publication not confirmed" >&2
+          for R in "${REQS[@]}"; do
+            printf 'DEFER\t-\n' > "$Q/res/.$R"; mv "$Q/res/.$R" "$Q/res/$R"; rm -f "$Q/req/$R"
+          done
+          return 0
+        fi
+      else
+        OUT=$(env "${push_env[@]}" $G "${push_context[@]}" -c push.negotiate=true push -q origin "$TIP:refs/heads/main" 2>&1) || recover_group_transport || publish_status=1
+      fi
+      if (( publish_status == 0 )); then
         date +%s > /tmp/oma-last-group-push
         N=$(grep -c $'\tOK\t' gm_results)
         echo "group commit: $N merges in one push ($TIP) fetch=$(echo "$T1 - $T0" | bc)s build=$(echo "$T2 - $T1" | bc)s push=$(echo "$(date +%s.%N) - $T2" | bc)s builder=$BUILDER$transfer_note slot=$leader_slot requests=${#REQS[@]}" >&2
@@ -465,6 +505,7 @@ for ROUND in 1 2 3 4 5 6 7 8 9 10 11 12; do
     case "$S" in
       OK) echo "$X"; exit 0 ;;
       RULE) fail "$X" 2 ;;
+      DEFER) fail "durable group publication not confirmed" 3 ;;
       FAIL) fail "$X" ;;
       *) merge_alone ;;
     esac

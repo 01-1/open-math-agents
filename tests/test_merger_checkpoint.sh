@@ -21,6 +21,7 @@ state_load                         # a genuine first run has no state branch
 printf 'first pending row\nsecond pending row\n' > "$ROOT/queue.tsv"
 touch "$ROOT/done/pr.101.head"; echo 2 > "$ROOT/remerge/102"
 echo 101 > "$CREDIT_RETRY_FILE"; echo 103 > "$ROOT/rejected.txt"
+printf "%040d\n" 2 > "$ROOT/writer-receipt.cursor"
 state_save
 saved=$(git -C "$tmp/remote" rev-parse refs/heads/merger-state)
 
@@ -34,6 +35,7 @@ state_load
 cmp "$tmp/first/queue.tsv" "$ROOT/queue.tsv"
 cmp "$tmp/first/rejected.txt" "$ROOT/rejected.txt"; cmp "$tmp/first/credit_retry.txt" "$CREDIT_RETRY_FILE"
 test -f "$ROOT/done/pr.101.head" && test "$(cat "$ROOT/remerge/102")" = 2
+cmp "$tmp/first/writer-receipt.cursor" "$ROOT/writer-receipt.cursor"
 unset -f timeout sleep
 
 # A queue-copy failure or unreadable receipts cannot replace the complete checkpoint.
@@ -64,7 +66,7 @@ legacy=$(git -C "$tmp/remote" -c user.name=test -c user.email=test@localhost com
 git -C "$tmp/remote" update-ref refs/heads/merger-state "$legacy" "$saved"
 state_load
 cmp "$tmp/first/queue.tsv" "$ROOT/queue.tsv"; test -f "$ROOT/done/pr.101.head"
-test ! -s "$CREDIT_RETRY_FILE"
+test ! -s "$CREDIT_RETRY_FILE"; test ! -e "$ROOT/writer-receipt.cursor"
 echo 'Checkpoint failure, retry and legacy recovery tests passed.'
 
 # Finish exactly after the provisional receipt was listed and before the
