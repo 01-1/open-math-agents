@@ -287,8 +287,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_
   have remaining : ∀ k ∈ ({34, 36, 39, 45, 52, 60, 62} : Finset ℕ),
       n.factorization 41 % (2^(k+1)) ≠ 2^k := by
     intro k hk
-    exact excluded k (by simpa only [Finset.mem_insert,Finset.mem_singleton] using
-      Or.inr (Or.inr hk))
+    exact excluded k (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hk))
   exact (hB n hn hs high remaining h20 h28 ha).trans (le_max_right A B)
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H2_R3_H3_R2_H2_R1
