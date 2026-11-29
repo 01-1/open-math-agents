@@ -36,6 +36,26 @@ infinity along hypothetical solutions, the proportion of the valuation
 of the odd shifted components supplied by primes outside 2^a+1 tends
 to one. A uniform bound on their contribution would imply finiteness.
 
+Group the odd prime bases by the multiplicative order of 2 modulo each
+prime. For each fixed k only finitely many solutions use at most k orders.
+For k = 4 the exact list is 6, 60, 90, and 87360. At binary exponent a ≥ 9,
+five distinct orders already occur on prime powers with p^e+1 ≤ 1540(a+1).
+Seed prime orders have the form 2a/c for an odd divisor c of a.
+
+For 4 dividing a, the part of each shifted seed component contributed to
+odd primes outside 2^a+1 is one modulo 2^(v₂(a)+1). This applies to the
+individual contributions in the global cut of @sarrazola (PR 65732).
+It forces paired outside factors three modulo four in each row where
+one occurs to odd multiplicity. If all outside primes are simple and
+three modulo four, the largest shares its supplying seed component with
+a second outside prime. At every even a the outside contribution of a
+seed component is three modulo four exactly when the base is five modulo
+eight and the exponent is odd. For even a ≥ 4, if the total outside input
+is three modulo four then a seed prime five modulo eight occurs to odd
+multiplicity in u. At the largest known solution the input is 457919,
+which exceeds its binary component 262144. An eventual exponential saving
+in the size of that input is still missing.
+
 We use the bounded-prime-count finiteness theorem of Subbarao and Warren
 through the parent library and the unitary divisor-sum product formula.
 -/
@@ -3728,6 +3748,1042 @@ theorem finite_unitary_perfect_iff_nonseed_weight_bound :
     have card := (Finset.card_le_card sub).trans (Finset.card_insert_le 2 O)
     have odd : O.card≤padicValNat 2 n+1 := odd_card_bound h
     exact Finset.card_image_le.trans (by have := cap n h; omega)
+
+private noncomputable abbrev twoOrder (p : ℕ) := orderOf (2 : ZMod p)
+
+private lemma order_data {p r : ℕ} (pp : p.Prime) (p2 : p≠2) (ord : twoOrder p=r) :
+    0<r ∧ r∣p-1 ∧ p∣2^r-1 ∧
+      ∀ j : ℕ, (2^j)%p=1 ↔ r∣j := by
+  have : Fact p.Prime := ⟨pp⟩
+  have nz : (2:ZMod p)≠0 := by
+    intro z
+    have dv := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using z)
+    exact p2 ((Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).mp dv)
+  have div : r∣p-1 := ord ▸ ZMod.orderOf_dvd_card_sub_one nz
+  have rp := Nat.pos_of_dvd_of_pos div (Nat.sub_pos_of_lt pp.one_lt)
+  have cycle (j : ℕ) : 2^j%p=1 ↔ r∣j := by
+    rw [←ord,orderOf_dvd_iff_pow_eq_one]
+    have eq := ZMod.natCast_eq_natCast_iff' (2^j) 1 p
+    simpa only [Nat.cast_pow,Nat.cast_ofNat,Nat.cast_one,Nat.mod_eq_of_lt pp.one_lt] using eq.symm
+  have one := (cycle r).mpr (dvd_refl _)
+  have dvd : p∣2^r-1 := (Nat.modEq_iff_dvd' (Nat.one_le_two_pow (n:=r) : 1≤2^r)).mp (by
+    change 1%p=2^r%p; rw [Nat.mod_eq_of_lt pp.one_lt,one])
+  exact ⟨rp,div,dvd,cycle⟩
+
+private lemma order_count {S : Finset ℕ} {r j : ℕ} (jr : 2^j≤r)
+    (data : ∀p∈S,p.Prime ∧ p≠2 ∧ twoOrder p=r) (rp : 0<r) : j*S.card≤r := by
+  have dv := Finset.prod_primes_dvd (2^r-1) (s:=S) (fun p m => (data p m).1.prime)
+    (fun p m => (order_data (data p m).1 (data p m).2.1 (data p m).2.2).2.2.1)
+  have nz : 0<2^r-1 := by have := Nat.one_lt_two_pow rp.ne'; omega
+  have prod : 2^(j*S.card)≤2^r := calc
+    _ = ∏_p∈S,2^j := by rw [pow_mul,Finset.prod_const]
+    _ ≤ ∏p∈S,p := Finset.prod_le_prod' fun p m => by
+      have dat := data p m
+      have := Nat.le_of_dvd (Nat.sub_pos_of_lt dat.1.one_lt) (order_data dat.1 dat.2.1 dat.2.2).2.1
+      omega
+    _ ≤ 2^r-1 := Nat.le_of_dvd nz dv
+    _ ≤ 2^r := Nat.sub_le .. 
+  exact (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp prod
+
+/-- Primes with one exact order r have reciprocal sum at most 1/j whenever
+2^j ≤ r. Neither the size of the primes nor their number is fixed. -/
+theorem reciprocal_primes_of_one_order (S : Finset ℕ) {r j : ℕ} (jp : 0<j) (jr : 2^j≤r)
+    (data : ∀p∈S,p.Prime ∧ p≠2 ∧ orderOf (2 : ZMod p)=r) :
+    (∑p∈S,(1:ℚ)/p)≤1/j := by
+  have rp : 0<r := (pow_pos (by decide : 0<2) j).trans_le jr
+  have cr := order_count jr data rp
+  calc
+    _ ≤ ∑_p∈S,(1:ℚ)/r := Finset.sum_le_sum fun p m => by
+      have dat := data p m
+      have le := Nat.le_of_dvd (Nat.sub_pos_of_lt dat.1.one_lt) (order_data dat.1 dat.2.1 dat.2.2).2.1
+      exact one_div_le_one_div_of_le (by exact_mod_cast rp) (by exact_mod_cast (show r≤p by omega))
+    _ = (S.card:ℚ)/r := by simp [div_eq_mul_inv]
+    _ ≤ _ := by apply (div_le_div_iff₀ (by exact_mod_cast rp) (by exact_mod_cast jp)).mpr
+                simpa [mul_comm] using (show (j:ℚ)*S.card≤r by exact_mod_cast cr)
+
+/-- Bounding the number of distinct multiplicative orders of 2 among the
+odd prime divisors gives a finite family, allowing arbitrarily many prime
+divisors of the same order and arbitrary exponents. -/
+theorem finite_of_two_order_count (k : ℕ) :
+    {n : ℕ | Erdos1052.IsUnitaryPerfect n ∧
+      ((n.primeFactors.erase 2).image (fun p => orderOf (2 : ZMod p))).card≤k}.Finite := by
+  classical
+  let I := fun (_ r p : ℕ) => p.Prime ∧ p≠2 ∧ twoOrder p=r
+  have upper (d r p : ℕ) (_ : 0<d) (m : I d r p) : p≤2^r := by
+    have z := order_data m.1 m.2.1 m.2.2
+    have big := Nat.one_lt_two_pow z.1.ne'
+    exact (Nat.le_of_dvd (by omega) z.2.2.1).trans (Nat.sub_le ..)
+  have light (η : ℚ) (ηp : 0<η) : ∃ D : ℕ, 0<D ∧ ∀{n : ℕ}, True → Erdos1052.IsUnitaryPerfect n →
+      ∀d r : ℕ, D≤d → D≤r → ∀ S ⊆ n.primeFactors, (∀p∈S,I d r p) → (∑p∈S,(1:ℚ)/p)≤η := by
+    obtain ⟨j,hi⟩ := exists_nat_gt (1/η)
+    have jp : 0<(j:ℚ) := (by positivity : (0:ℚ)<1/η).trans hi
+    refine ⟨2^j,by positivity,?_⟩
+    intro n _ _ d r _ jr S _ dat
+    apply (reciprocal_primes_of_one_order S (by exact_mod_cast jp) jr dat).trans
+    exact (div_le_iff₀ jp).mpr (by have := (div_lt_iff₀ ηp).mp hi; linarith)
+  obtain ⟨d,B,dp,cap⟩ := bounded_of_low_mass_cover (fun _ => True) I (fun r => 2^r)
+    (fun _ _ _ _ _ _ h => h) upper light k 2
+  apply (Set.finite_Iic B).subset
+  rintro n ⟨h,ct⟩
+  apply cap trivial h _ ct
+  intro p pm
+  by_cases p2 : p=2
+  · exact Or.inl (by omega)
+  · exact Or.inr ⟨twoOrder p,Finset.mem_image_of_mem _ (Finset.mem_erase.mpr ⟨p2,pm⟩),
+      Nat.prime_of_mem_primeFactors pm,p2,rfl⟩
+
+theorem finite_unitary_perfect_iff_two_orders :
+    {n : ℕ | Erdos1052.IsUnitaryPerfect n}.Finite ↔
+      ∃ k : ℕ, ∀n : ℕ, Erdos1052.IsUnitaryPerfect n →
+        ((n.primeFactors.erase 2).image (fun p => orderOf (2 : ZMod p))).card≤k := by
+  constructor
+  · intro fin
+    obtain ⟨k,ub⟩ := (fin.image (fun n : ℕ => ((n.primeFactors.erase 2).image twoOrder).card)).bddAbove
+    exact ⟨k,fun n h => ub ⟨n,h,rfl⟩⟩
+  · rintro ⟨k,cap⟩; exact (finite_of_two_order_count k).subset (fun n h => ⟨h,cap n h⟩)
+
+private abbrev listedOrders : Finset ℕ := {1,2,3,4,8,10,11,12,18}
+private abbrev principalOrders : Finset ℕ := {2,3,4,10,12}
+
+private def smallOrderRow : ℕ → Finset ℕ
+  | 2 => {3}
+  | 3 => {7}
+  | 4 => {5}
+  | 8 => {17}
+  | 10 => {11}
+  | 11 => {23,89}
+  | 12 => {13}
+  | 18 => {19}
+  | _ => ∅
+
+private def orderTest (r p : ℕ) : Prop :=
+  2^r%p=1 ∧ (r%2=0 → 2^(r/2)%p≠1)
+
+private instance (r p : ℕ) : Decidable (orderTest r p) := by unfold orderTest; infer_instance
+
+private lemma order_test_of_order {p r : ℕ} (pr : p.Prime) (p2 : p≠2) (ord : twoOrder p=r) :
+    orderTest r p := by
+  obtain ⟨rp,_,_,cycle⟩ := order_data pr p2 ord
+  refine ⟨(cycle r).mpr (dvd_refl _),?_⟩
+  intro even eq
+  have dvd := (cycle (r/2)).mp eq
+  have bad := Nat.le_of_dvd (by omega : 0<r/2) dvd
+  omega
+
+private lemma small_order_row_correct : ∀r∈listedOrders,∀p∈(2^r-1:ℕ).primeFactors,
+    r∣p-1 → orderTest r p → p∈smallOrderRow r := by decide +kernel
+
+private lemma in_small_order_row {p r : ℕ} (pp : p.Prime) (p2 : p≠2) (ord : twoOrder p=r)
+    (small : r∈listedOrders) : p∈smallOrderRow r := by
+  obtain ⟨rp,div,dv,_⟩ := order_data pp p2 ord
+  have nz := Nat.one_lt_two_pow rp.ne'
+  exact small_order_row_correct r small p (Nat.mem_primeFactors.mpr ⟨pp,dv,by omega⟩) div
+    (order_test_of_order pp p2 ord)
+
+private def orderTrials (r : ℕ) :=
+  ((Finset.Icc 1 24).image (fun t => r*t+1)).filter (orderTest r)
+
+private def trialLoss (r : ℕ) : ℚ := ∑p∈orderTrials r,1/((p:ℚ)+1)
+
+private def trialOK (r : ℕ) : Prop := r∉listedOrders → trialLoss r+1/(24*(r.log2:ℚ))≤1/18
+private instance (r : ℕ) : Decidable (trialOK r) := by unfold trialOK; infer_instance
+
+private lemma order_trials_2 : ∀r∈Finset.Icc 2 11,trialOK r := by decide +kernel
+private lemma order_trials_12 : ∀r∈Finset.Icc 12 21,trialOK r := by decide +kernel
+private lemma order_trials_22 : ∀r∈Finset.Icc 22 31,trialOK r := by decide +kernel
+private lemma order_trials_32 : ∀r∈Finset.Icc 32 41,trialOK r := by decide +kernel
+private lemma order_trials_42 : ∀r∈Finset.Icc 42 51,trialOK r := by decide +kernel
+private lemma order_trials_52 : ∀r∈Finset.Icc 52 61,trialOK r := by decide +kernel
+private lemma order_trials_62 : ∀r∈Finset.Icc 62 71,trialOK r := by decide +kernel
+private lemma order_trials_72 : ∀r∈Finset.Icc 72 81,trialOK r := by decide +kernel
+private lemma order_trials_82 : ∀r∈Finset.Icc 82 91,trialOK r := by decide +kernel
+private lemma order_trials_92 : ∀r∈Finset.Icc 92 101,trialOK r := by decide +kernel
+private lemma order_trials_102 : ∀r∈Finset.Icc 102 111,trialOK r := by decide +kernel
+private lemma order_trials_112 : ∀r∈Finset.Icc 112 121,trialOK r := by decide +kernel
+private lemma order_trials_122 : ∀r∈Finset.Icc 122 127,trialOK r := by decide +kernel
+
+private lemma trial_estimate {r : ℕ} (hr : r∈Finset.Icc 2 127) : trialOK r := by
+  obtain ⟨lo,hi⟩ := Finset.mem_Icc.mp hr
+  by_cases b2 : r≤11
+  · exact order_trials_2 _ (Finset.mem_Icc.mpr ⟨by omega,b2⟩)
+  by_cases b12 : r≤21
+  · exact order_trials_12 _ (Finset.mem_Icc.mpr ⟨by omega,b12⟩)
+  by_cases b22 : r≤31
+  · exact order_trials_22 _ (Finset.mem_Icc.mpr ⟨by omega,b22⟩)
+  by_cases b32 : r≤41
+  · exact order_trials_32 _ (Finset.mem_Icc.mpr ⟨by omega,b32⟩)
+  by_cases b42 : r≤51
+  · exact order_trials_42 _ (Finset.mem_Icc.mpr ⟨by omega,b42⟩)
+  by_cases b52 : r≤61
+  · exact order_trials_52 _ (Finset.mem_Icc.mpr ⟨by omega,b52⟩)
+  by_cases b62 : r≤71
+  · exact order_trials_62 _ (Finset.mem_Icc.mpr ⟨by omega,b62⟩)
+  by_cases b72 : r≤81
+  · exact order_trials_72 _ (Finset.mem_Icc.mpr ⟨by omega,b72⟩)
+  by_cases b82 : r≤91
+  · exact order_trials_82 _ (Finset.mem_Icc.mpr ⟨by omega,b82⟩)
+  by_cases b92 : r≤101
+  · exact order_trials_92 _ (Finset.mem_Icc.mpr ⟨by omega,b92⟩)
+  by_cases b102 : r≤111
+  · exact order_trials_102 _ (Finset.mem_Icc.mpr ⟨by omega,b102⟩)
+  by_cases b112 : r≤121
+  · exact order_trials_112 _ (Finset.mem_Icc.mpr ⟨by omega,b112⟩)
+  exact order_trials_122 _ (Finset.mem_Icc.mpr ⟨by omega,hi⟩)
+
+private lemma order_row_loss (S : Finset ℕ) {r : ℕ} (rp : 0<r)
+    (data : ∀p∈S,p.Prime ∧ p≠2 ∧ twoOrder p=r) (unusual : r∉principalOrders) :
+    (∑p∈S,1/((p:ℚ)+1))≤1/18 := by
+  classical
+  by_cases listed : r∈listedOrders
+  · have sub : S⊆smallOrderRow r := fun p m => in_small_order_row (data p m).1
+      (data p m).2.1 (data p m).2.2 listed
+    exact (Finset.sum_le_sum_of_subset_of_nonneg sub (fun _ _ _ => by positivity)).trans
+      ((by decide +kernel : ∀v∈listedOrders,v∉principalOrders →
+        (∑p∈smallOrderRow v,1/((p:ℚ)+1))≤1/18) r listed unusual)
+  have r2 : 2≤r := by
+    by_contra! h
+    have eq : r=1 := by omega
+    exact listed (eq ▸ (by decide : 1∈listedOrders))
+  let j := r.log2
+  have jp : 0<j := (Nat.le_log2 (by omega : r≠0)).mpr (by simpa using r2)
+  have ct := order_count (Nat.log2_self_le (by omega : r≠0)) data rp
+  let L := S.filter (fun p => p≤24*r+1)
+  let T := S.filter (fun p => ¬p≤24*r+1)
+  let f := fun p : ℕ => 1/((p:ℚ)+1)
+  have split : (∑p∈L,f p)+(∑p∈T,f p)=∑p∈S,f p := Finset.sum_filter_add_sum_filter_not ..
+  have sub : L⊆orderTrials r := by
+    intro p m
+    obtain ⟨sm,le⟩ := Finset.mem_filter.mp m
+    obtain ⟨pp,p2,ord⟩ := data p sm
+    obtain ⟨t,eq⟩ := (order_data pp p2 ord).2.1
+    have pe : p=r*t+1 := by have := pp.two_le; omega
+    have pos : 0<t := by
+      by_contra! h
+      have eqt : t=0 := by omega
+      rw [eqt,mul_zero] at pe
+      have := pp.two_le
+      omega
+    have max : t≤24 := Nat.le_of_mul_le_mul_left (by omega : r*t≤r*24) rp
+    exact Finset.mem_filter.mpr ⟨Finset.mem_image.mpr ⟨t,Finset.mem_Icc.mpr ⟨pos,max⟩,pe.symm⟩,
+      order_test_of_order pp p2 ord⟩
+  have tail : (∑p∈T,f p)≤1/(24*(j:ℚ)) := calc
+    _ ≤ ∑_p∈T, (1:ℚ)/(24*r) := Finset.sum_le_sum fun p m => by
+      have z := (Finset.mem_filter.mp m).2
+      apply one_div_le_one_div_of_le (by positivity)
+      exact_mod_cast (show 24*r≤p+1 by omega)
+    _ = (T.card:ℚ)/(24*r) := by simp [div_eq_mul_inv]
+    _ ≤ _ := by
+      have le : j*T.card≤r := (Nat.mul_le_mul_left j (show T.card≤S.card from Finset.card_filter_le ..)).trans ct
+      have lr : (j:ℚ)*T.card≤r := by exact_mod_cast le
+      apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+      linarith
+  change (∑p∈S,f p)≤_
+  rw [←split]
+  by_cases small : r≤127
+  · have near : (∑p∈L,f p)≤trialLoss r := Finset.sum_le_sum_of_subset_of_nonneg sub (fun _ _ _ => by dsimp [f]; positivity)
+    exact (add_le_add near tail).trans (trial_estimate (Finset.mem_Icc.mpr ⟨r2,small⟩) listed)
+  · let K := Finset.Icc 1 24
+    let F := fun t : ℕ => r*t+1
+    have near : (∑p∈L,f p)≤1/32 := calc
+      _ ≤ ∑p∈K.image F,f p := Finset.sum_le_sum_of_subset_of_nonneg (sub.trans (Finset.filter_subset ..))
+        (fun _ _ _ => by dsimp [f]; positivity)
+      _ = ∑t∈K,f (F t) := Finset.sum_image fun x _ y _ eq =>
+        Nat.eq_of_mul_eq_mul_left rp (Nat.add_right_cancel eq)
+      _ ≤ ∑t∈K,1/(((128*t+1:ℕ):ℚ)+1) := Finset.sum_le_sum fun t _ => by
+        apply one_div_le_one_div_of_le (by positivity)
+        have le := Nat.mul_le_mul_right t (show 128≤r by omega)
+        dsimp [F]; exact_mod_cast (show 128*t+1+1≤r*t+1+1 by omega)
+      _ ≤ _ := by decide +kernel
+    have jj : 7≤j := (Nat.le_log2 (by omega : r≠0)).mpr (by norm_num; omega)
+    have te := tail.trans (one_div_le_one_div_of_le (by norm_num : (0:ℚ)<24*7) (by exact_mod_cast (Nat.mul_le_mul_left 24 jj)))
+    linarith
+
+private def orderFloor (r : ℕ) : ℚ :=
+  if r∈principalOrders then ∏p∈smallOrderRow r,(p:ℚ)/(p+1) else 17/18
+
+private lemma order_floor_range (r : ℕ) : 0≤orderFloor r ∧ orderFloor r≤1 := by
+  unfold orderFloor
+  split_ifs
+  · exact ⟨Finset.prod_nonneg (fun _ _ => by positivity),Finset.prod_le_one (fun _ _ => by positivity)
+      (fun p _ => (div_le_one (by positivity)).mpr (by linarith))⟩
+  · norm_num
+
+private lemma floor_bounds_row (S : Finset ℕ) (w : ℕ → ℕ) (r : ℕ)
+    (data : ∀p∈S,p.Prime ∧ p≠2 ∧ twoOrder p=r ∧ p≤w p) :
+    orderFloor r ≤ ∏p∈S,(w p:ℚ)/((w p:ℚ)+1) := by
+  classical
+  by_cases special : r∈principalOrders
+  · have listed : r∈listedOrders := (by decide : principalOrders⊆listedOrders) special
+    have sub : S⊆smallOrderRow r := fun p m => in_small_order_row (data p m).1 (data p m).2.1 (data p m).2.2.1 listed
+    rw [orderFloor,if_pos special]
+    apply (Finset.prod_le_prod_of_subset_of_le_one (f:=fun p : ℕ => (p:ℚ)/(p+1)) sub (fun _ _ => by positivity)
+      (fun p _ _ => (div_le_one (by positivity)).mpr (by linarith))).trans
+    apply Finset.prod_le_prod (fun _ _ => by positivity)
+    intro p m
+    apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+    have le : (p:ℚ)≤w p := by exact_mod_cast (data p m).2.2.2
+    linarith
+  · rw [orderFloor,if_neg special]
+    rcases S.eq_empty_or_nonempty with empty|⟨p,pm⟩
+    · rw [empty,Finset.prod_empty]; norm_num
+    have rp := (order_data (data p pm).1 (data p pm).2.1 (data p pm).2.2.1).1
+    have row := order_row_loss S rp (fun q m => ⟨(data q m).1,(data q m).2.1,(data q m).2.2.1⟩) special
+    have bound := (Finset.sum_le_sum (s:=S) (fun q m => one_div_le_one_div_of_le
+      (by positivity : (0:ℚ)<q+1) (show (q:ℚ)+1≤(w q:ℚ)+1 by exact_mod_cast Nat.succ_le_succ (data q m).2.2.2))).trans row
+    have loss := inverse_product_loss S w
+    linarith
+
+private lemma floors_control (S A : Finset ℕ) (w : ℕ → ℕ)
+    (data : ∀p∈S,p.Prime ∧ p≠2 ∧ p≤w p) (cover : ∀p∈S,twoOrder p∈A) :
+    (∏r∈A,orderFloor r) ≤ ∏p∈S,(w p:ℚ)/((w p:ℚ)+1) := by
+  classical
+  rw [←Finset.prod_fiberwise_of_maps_to cover]
+  apply Finset.prod_le_prod (fun r _ => (order_floor_range r).1)
+  intro r _
+  apply floor_bounds_row
+  intro p m
+  obtain ⟨pm,eq⟩ := Finset.mem_filter.mp m
+  exact ⟨(data p pm).1,(data p pm).2.1,eq,(data p pm).2.2⟩
+
+private lemma four_order_products (A : Finset ℕ) (ct : A.card≤4) :
+    385/768 ≤ ∏r∈A,orderFloor r ∧ (¬A⊆principalOrders → 33/64 < ∏r∈A,orderFloor r) := by
+  classical
+  let E := A.filter (fun r => r∈principalOrders)
+  let V := A.filter (fun r => r∉principalOrders)
+  have sub : E⊆principalOrders := fun _ m => (Finset.mem_filter.mp m).2
+  have size : E.card+V.card=A.card := Finset.card_filter_add_card_filter_not ..
+  have exp : V.card≤4-E.card := by omega
+  have tail : (17/18:ℚ)^(4-E.card)≤(17/18)^V.card := pow_le_pow_of_le_one (by norm_num) (by norm_num) exp
+  have split : (∏r∈A,orderFloor r)=(∏r∈E,orderFloor r)*(17/18)^V.card := by
+    rw [←Finset.prod_filter_mul_prod_filter_not A (fun r => r∈principalOrders) orderFloor]
+    congr 1
+    calc
+      _ = ∏_r∈V,(17/18:ℚ) := Finset.prod_congr rfl (fun r m => if_neg (Finset.mem_filter.mp m).2)
+      _ = _ := Finset.prod_const ..
+  have bd := mul_le_mul_of_nonneg_left tail (Finset.prod_nonneg (s:=E) (fun r _ => (order_floor_range r).1))
+  rw [←split] at bd
+  have cert := (by decide +kernel : ∀T∈principalOrders.powerset,T.card≤4 →
+    385/768≤(∏r∈T,orderFloor r)*(17/18)^(4-T.card) ∧
+    (T.card≤3 → 33/64<(∏r∈T,orderFloor r)*(17/18)^(4-T.card))) E (Finset.mem_powerset.mpr sub) (by omega)
+  refine ⟨cert.1.trans bd,?_⟩
+  intro outside
+  have ne : V.Nonempty := by
+    by_contra! none
+    apply outside
+    intro r m
+    by_contra miss
+    have mem : r∈V := Finset.mem_filter.mpr ⟨m,miss⟩
+    simp [none] at mem
+  exact (cert.2 (by have := Finset.card_pos.mpr ne; omega)).trans_le bd
+
+/-- Exact classification allowing at most four distinct multiplicative orders
+of two among the odd prime divisors. -/
+theorem classify_four_two_orders {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (few : ((n.primeFactors.erase 2).image (fun p => orderOf (2 : ZMod p))).card≤4) :
+    n=6 ∨ n=60 ∨ n=90 ∨ n=87360 := by
+  classical
+  by_cases low : n.factorization 2≤4
+  · rcases classify_binary_exponent_at_most_four h low with e|e|e <;> tauto
+  let O := n.primeFactors.erase 2
+  let A := O.image twoOrder
+  let w := fun p : ℕ => p^n.factorization p
+  have props (p : ℕ) (m : p∈O) : p.Prime ∧ p≠2 ∧ p≤w p := by
+    obtain ⟨p2,pf⟩ := Finset.mem_erase.mp m
+    have pp := Nat.prime_of_mem_primeFactors pf
+    have e := pp.factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors pf)
+    exact ⟨pp,p2,Nat.le_self_pow e.ne' _⟩
+  have principal : A⊆principalOrders := by
+    by_contra miss
+    have forced := ((four_order_products A few).2 miss).trans_le (floors_control O A w props (fun p m => Finset.mem_image_of_mem _ m))
+    have upper := (odd_inverse_product_bounds h).1
+    have pow : (32:ℚ)≤2^n.factorization 2 := (by norm_num : (32:ℚ)=2^5) ▸ pow_le_pow_right₀ (by norm_num) (by omega)
+    have small := one_div_le_one_div_of_le (by norm_num : (0:ℚ)<32) pow
+    change 33/64<∏p∈O,(w p:ℚ)/((w p:ℚ)+1) at forced
+    change (∏p∈O,(w p:ℚ)/((w p:ℚ)+1))≤(1+1/(2:ℚ)^n.factorization 2)/2 at upper
+    linarith
+  apply classify_odd_exponents_up_to_twentynine h
+  intro p pf hi
+  have om : p∈O := Finset.mem_erase.mpr ⟨by omega,pf⟩
+  have m := principal (Finset.mem_image_of_mem _ om)
+  have row := in_small_order_row (props p om).1 (props p om).2.1 rfl ((by decide : principalOrders⊆listedOrders) m)
+  have le := (by decide +kernel : ∀r∈principalOrders,∀p∈smallOrderRow r,p≤13) _ m p row
+  omega
+
+theorem four_two_orders_iff (n : ℕ) :
+    (Erdos1052.IsUnitaryPerfect n ∧ ((n.primeFactors.erase 2).image
+      (fun p => orderOf (2 : ZMod p))).card≤4) ↔ n=6 ∨ n=60 ∨ n=90 ∨ n=87360 := by
+  constructor
+  · rintro ⟨h,c⟩; exact classify_four_two_orders h c
+  · intro cases
+    refine ⟨((unitary_perfect_in_square_classes_through_29_iff n).mpr cases).1,Finset.card_image_le.trans ?_⟩
+    rcases cases with rfl|rfl|rfl|rfl <;> decide +kernel
+
+private lemma odd_prime_component_data {n p : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (m : p∈n.primeFactors.erase 2) : p.Prime ∧ p≠2 ∧ p≤p^n.factorization p := by
+  obtain ⟨p2,pf⟩ := Finset.mem_erase.mp m
+  have pp := Nat.prime_of_mem_primeFactors pf
+  have e := pp.factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors pf)
+  exact ⟨pp,p2,Nat.le_self_pow e.ne' _⟩
+
+/-- The reciprocal contribution outside any four chosen orders has an
+explicit lower bound, approaching 1/385 as the binary exponent grows. -/
+theorem mass_outside_four_orders {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (A : Finset ℕ) (small : A.card≤4) :
+    1-384/(2:ℚ)^n.factorization 2 ≤ 385*∑p∈(n.primeFactors.erase 2).filter
+      (fun p => orderOf (2 : ZMod p)∉A),1/(((p^n.factorization p:ℕ):ℚ)+1) := by
+  classical
+  let O := n.primeFactors.erase 2
+  let S := O.filter (fun p => twoOrder p∈A)
+  let T := O.filter (fun p => twoOrder p∉A)
+  let w := fun p : ℕ => p^n.factorization p
+  let f := fun p : ℕ => (w p:ℚ)/((w p:ℚ)+1)
+  have floor : 385/768≤∏p∈S,f p := ((four_order_products A small).1).trans (floors_control S A w
+    (fun p m => odd_prime_component_data h (Finset.mem_filter.mp m).1) (fun p m => (Finset.mem_filter.mp m).2))
+  have pos : 0≤∏p∈T,f p := Finset.prod_nonneg (fun p _ => by dsimp [f]; positivity)
+  have comp := mul_le_mul_of_nonneg_right floor pos
+  have split : (∏p∈S,f p)*(∏p∈T,f p)=∏p∈O,f p := Finset.prod_filter_mul_prod_filter_not ..
+  rw [split] at comp
+  have cap := comp.trans (odd_inverse_product_bounds h).1
+  have loss := inverse_product_loss T w
+  change 1-(∑p∈T,1/((w p:ℚ)+1))≤∏p∈T,f p at loss
+  change 1-384/(2:ℚ)^n.factorization 2≤385*∑p∈T,1/((w p:ℚ)+1)
+  rw [show 384/(2:ℚ)^n.factorization 2=384*(1/2^n.factorization 2) by ring]
+  linarith only [cap,loss]
+
+/-- Five distinct orders already occur among components of size at most
+1540(a+1), for every unitary perfect number with a at least nine. -/
+theorem five_small_two_orders {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (ha : 9≤n.factorization 2) :
+    5≤(((n.primeFactors.erase 2).filter (fun p => p^n.factorization p+1≤1540*(n.factorization 2+1))).image
+      (fun p => orderOf (2 : ZMod p))).card := by
+  classical
+  let a := n.factorization 2
+  let O := n.primeFactors.erase 2
+  let w := fun p : ℕ => p^n.factorization p
+  let B := O.filter (fun p => w p+1≤1540*(a+1))
+  let A := B.image twoOrder
+  let T := O.filter (fun p => twoOrder p∉A)
+  change 5≤A.card
+  by_contra! small
+  have mass := mass_outside_four_orders h A (by omega)
+  change 1-384/(2:ℚ)^a≤385*∑p∈T,1/((w p:ℚ)+1) at mass
+  have pw : (512:ℚ)≤2^a := (by norm_num : (512:ℚ)=2^9) ▸ pow_le_pow_right₀ (by norm_num) ha
+  have frac := div_le_div_of_nonneg_left (by norm_num : (0:ℚ)≤384) (by norm_num : (0:ℚ)<512) pw
+  have lower : (1:ℚ)/1540≤∑p∈T,1/((w p:ℚ)+1) := by linarith
+  have ne : T.Nonempty := by
+    by_contra! nil
+    rw [nil,Finset.sum_empty] at lower
+    norm_num at lower
+  have all (p : ℕ) (m : p∈T) : 1540*(a+1)<w p+1 := by
+    by_contra! le
+    exact (Finset.mem_filter.mp m).2 (Finset.mem_image_of_mem twoOrder
+      (show p∈B from Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp m).1,le⟩))
+  have count := odd_card_bound h
+  rw [←Nat.factorization_def n Nat.prime_two] at count
+  have card : T.card≤a+1 := (Finset.card_le_card (show T⊆n.primeFactors.filter (fun p => p≠2) from
+    fun p m => by obtain ⟨p2,pf⟩ := Finset.mem_erase.mp (Finset.mem_filter.mp m).1; exact Finset.mem_filter.mpr ⟨pf,p2⟩)).trans count
+  have upper : (∑p∈T,1/((w p:ℚ)+1))<1/1540 := calc
+    _ < ∑_p∈T,(1:ℚ)/(1540*(a+1)) := Finset.sum_lt_sum_of_nonempty ne fun p m =>
+      one_div_lt_one_div_of_lt (by positivity) (by exact_mod_cast all p m)
+    _ = (T.card:ℚ)/(1540*(a+1)) := by simp [div_eq_mul_inv]
+    _ ≤ _ := by
+      apply (div_le_div_iff₀ (by positivity) (by norm_num)).mpr
+      have le : (T.card:ℚ)≤a+1 := by exact_mod_cast card
+      linarith
+  exact (not_lt_of_ge lower) upper
+
+/-- The order of 2 at a prime dividing 2^a+1 has the form 2a/c for an
+odd divisor c of a. It contains the entire binary factor of 2a. -/
+private lemma seed_order_index {p a : ℕ} (pp : p.Prime) (p2 : p≠2) (ha : 0<a)
+    (dv : p∣2^a+1) :
+    (∃ c∈(ordCompl[2] a).divisors, twoOrder p=2*a/c) ∧
+      2^(a.factorization 2+1)∣twoOrder p := by
+  let r := twoOrder p
+  have z := (ZMod.natCast_eq_zero_iff _ _).mpr dv
+  push_cast at z
+  have neg : (2:ZMod p)^a = -1 := eq_neg_of_add_eq_zero_left z
+  have nn : (-1:ZMod p)≠1 := by
+    intro eq
+    have zero : (2:ZMod p)=0 := by linear_combination -eq
+    have d := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using zero)
+    exact p2 ((Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).mp d)
+  have dr : r∣2*a := orderOf_dvd_iff_pow_eq_one.mpr (by rw [mul_comm,pow_mul,neg]; norm_num)
+  have no : ¬r∣a := fun e => nn (neg.symm.trans (orderOf_dvd_iff_pow_eq_one.mp e))
+  obtain ⟨c,eq⟩ := dr
+  have cp : 0<c := by by_contra! hc; have zero : c=0 := Nat.eq_zero_of_le_zero hc; simp [zero] at eq; omega
+  have odd : ¬2∣c := by
+    rintro ⟨j,hj⟩
+    apply no
+    exact ⟨j,by rw [hj] at eq; nlinarith only [eq]⟩
+  have co := Nat.prime_two.coprime_iff_not_dvd.mpr odd
+  have cd : c∣a := co.symm.dvd_of_dvd_mul_left (eq ▸ dvd_mul_left c r)
+  have cm := Nat.mem_divisors.mpr ⟨Nat.dvd_ordCompl_of_dvd_not_dvd cd odd,(Nat.ordCompl_pos _ ha.ne').ne'⟩
+  have binary : 2^(a.factorization 2+1)∣2*a := by
+    rw [pow_succ']
+    exact Nat.mul_dvd_mul_left 2 (Nat.ordProj_dvd a 2)
+  refine ⟨⟨c,cm,by change r=2*a/c; rw [eq,Nat.mul_div_cancel _ cp]⟩,?_⟩
+  exact (co.pow_left _).dvd_of_dvd_mul_right (eq ▸ binary)
+
+private lemma seed_and_outside_order_count (S : Finset ℕ) {a : ℕ} (ha : 0<a)
+    (odd : ∀p∈S,p.Prime ∧ p≠2) :
+    (S.image twoOrder).card ≤ (ordCompl[2] a).divisors.card+
+      ((S.filter (fun p => ¬p∣2^a+1)).image twoOrder).card := by
+  classical
+  let V := (S.filter (fun p => ¬p∣2^a+1)).image twoOrder
+  let D := (ordCompl[2] a).divisors
+  have sub : S.image twoOrder⊆(D.image (fun c => 2*a/c))∪V := by
+    intro r m
+    obtain ⟨p,pm,rfl⟩ := Finset.mem_image.mp m
+    by_cases dv : p∣2^a+1
+    · obtain ⟨c,cm,eq⟩ := (seed_order_index (odd p pm).1 (odd p pm).2 ha dv).1
+      exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨c,cm,eq.symm⟩)
+    · exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_filter.mpr ⟨pm,dv⟩))
+  exact (Finset.card_le_card sub).trans ((Finset.card_union_le ..).trans
+    (Nat.add_le_add_right (Finset.card_image_le (s:=D)) V.card))
+
+private lemma all_odd_order_count {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
+    ((n.primeFactors.erase 2).image twoOrder).card≤(ordCompl[2] (n.factorization 2)).divisors.card+
+      (((n.primeFactors.erase 2).filter (fun p => ¬p∣2^n.factorization 2+1)).image twoOrder).card := by
+  have ha : 0<n.factorization 2 := by
+    by_contra! z
+    rcases classify_binary_exponent_at_most_four h (by omega) with rfl|rfl|rfl <;> revert z <;> decide +kernel
+  exact seed_and_outside_order_count _ ha (fun p m => ⟨(odd_prime_component_data h m).1,(odd_prime_component_data h m).2.1⟩)
+
+/-- A cap on the odd-part divisor count of a and on the number of orders
+away from the seed gives a finite family. -/
+theorem finite_of_seed_divisors_and_outside_orders (k : ℕ) :
+    {n : ℕ | Erdos1052.IsUnitaryPerfect n ∧
+      (ordCompl[2] (n.factorization 2)).divisors.card+
+      (((n.primeFactors.erase 2).filter (fun p => ¬p∣2^n.factorization 2+1)).image
+        (fun p => orderOf (2 : ZMod p))).card≤k}.Finite := by
+  classical
+  apply (finite_of_two_order_count k).subset
+  rintro n ⟨h,bound⟩
+  exact ⟨h,(all_odd_order_count h).trans bound⟩
+
+/-- The first four solutions are the complete list when the number of
+divisors of the odd part of a, plus the number of distinct outside
+orders, is at most four. -/
+theorem four_seed_divisors_and_outside_orders_iff (n : ℕ) :
+    (Erdos1052.IsUnitaryPerfect n ∧ (ordCompl[2] (n.factorization 2)).divisors.card+
+      (((n.primeFactors.erase 2).filter (fun p => ¬p∣2^n.factorization 2+1)).image
+        (fun p => orderOf (2 : ZMod p))).card≤4) ↔ n=6 ∨ n=60 ∨ n=90 ∨ n=87360 := by
+  constructor
+  · rintro ⟨h,cap⟩; exact classify_four_two_orders h ((all_odd_order_count h).trans cap)
+  · intro cases
+    refine ⟨((unitary_perfect_in_square_classes_through_29_iff n).mpr cases).1,
+      (Nat.add_le_add_left Finset.card_image_le _).trans ?_⟩
+    rcases cases with rfl|rfl|rfl|rfl <;> decide +kernel
+
+/-- For a large binary exponent, the orders already visible on small
+off-seed components, together with the possible seed orders, number at
+least five. -/
+theorem five_small_outside_orders_and_seed_divisors {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 9≤n.factorization 2) :
+    let a := n.factorization 2
+    let B := (n.primeFactors.erase 2).filter (fun p => p^n.factorization p+1≤1540*(a+1))
+    5≤(ordCompl[2] a).divisors.card+((B.filter (fun p => ¬p∣2^a+1)).image (fun p => orderOf (2 : ZMod p))).card := by
+  dsimp only
+  apply (five_small_two_orders h ha).trans
+  apply seed_and_outside_order_count _ (by omega)
+  intro p pm
+  have dat := odd_prime_component_data h (Finset.mem_filter.mp pm).1
+  exact ⟨dat.1,dat.2.1⟩
+
+/-- If 4 divides a and p divides 2^a+1, the square root of two modulo
+p contributes an additional factor of two to the spacing of p. -/
+theorem seed_prime_spacing {a p : ℕ} (ha : 0<a) (a4 : 4∣a) (pp : p.Prime) (p2 : p≠2)
+    (dv : p∣2^a+1) : 2^(a.factorization 2+2)∣p-1 := by
+  have : Fact p.Prime := ⟨pp⟩
+  let r := twoOrder p
+  have rdiv := (seed_order_index pp p2 ha dv).2
+  have rd := (order_data pp p2 (rfl : twoOrder p=r)).2.1
+  have t : 2≤a.factorization 2 := (Nat.prime_two.pow_dvd_iff_le_factorization ha.ne').mp a4
+  have eight : 8∣p-1 := ((Nat.pow_dvd_pow 2 (by omega : 3≤a.factorization 2+1)).trans rdiv).trans rd
+  obtain ⟨y,eq⟩ := (ZMod.exists_sq_eq_two_iff p2).mpr (Or.inl (by have := pp.two_le; omega))
+  have yn : y≠0 := by
+    rintro rfl
+    simp only [mul_zero] at eq
+    have d := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using eq)
+    exact p2 ((Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).mp d)
+  have ord : r∣(p-1)/2 := orderOf_dvd_iff_pow_eq_one.mpr (by
+    change (2:ZMod p)^((p-1)/2)=1
+    rw [eq,←pow_two,←pow_mul,show 2*((p-1)/2)=p-1 by omega]
+    exact ZMod.pow_card_sub_one_eq_one yn)
+  have full := Nat.mul_dvd_mul_left 2 (rdiv.trans ord)
+  rw [show 2*((p-1)/2)=p-1 by omega] at full
+  simpa [pow_succ'] using full
+
+/-- Odd prime divisors of n which do not divide the binary seed. -/
+private abbrev outsideBasesBySeed (n : ℕ) :=
+  (n.primeFactors.erase 2).filter (fun q => ¬q∣2^n.factorization 2+1)
+/-- The part of 1 + p^vₚ(n) supported on odd primes outside the seed. -/
+private def outsideRow (n p : ℕ) :=
+  ∏q∈outsideBasesBySeed n,q^(1+p^n.factorization p).factorization q
+
+private theorem modeq_one_prod (S : Finset ℕ) (f : ℕ→ℕ) (M : ℕ) (ok : ∀q∈S,f q ≡ 1 [MOD M]) :
+    (∏q∈S,f q) ≡ 1 [MOD M] :=
+  Finset.prod_induction f (fun z => z ≡ 1 [MOD M]) (fun _ _ x y => by simpa using x.mul y) (Nat.ModEq.refl _) ok
+
+private lemma row_reduces_to_odd_half {n p M : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (pm : p∈n.primeFactors.erase 2)
+    (inside : ∀q : ℕ,q.Prime → q≠2 → q∣2^n.factorization 2+1 → q ≡ 1 [MOD M])
+    (halfOdd : ¬2∣(1+p^n.factorization p)/2) :
+    outsideRow n p ≡ (1+p^n.factorization p)/2 [MOD M] := by
+  classical
+  let a := n.factorization 2
+  let e := n.factorization p
+  obtain ⟨pp,p2,_⟩ := odd_prime_component_data h pm
+  have even : 2∣1+p^e := by have po := (pp.odd_of_ne_two p2).pow (n:=e); obtain ⟨k,eq⟩ := po; omega
+  let y := (1+p^e)/2
+  have eq : 2*y=1+p^e := Nat.mul_div_cancel' even
+  have yp : 0<y := by have := pow_pos pp.pos e; omega
+  have yodd : ¬2∣y := halfOdd
+  let U := outsideBasesBySeed n
+  let g := fun q : ℕ => q^y.factorization q
+  let B := y.primeFactors.filter (fun q => ¬q∣2^a+1)
+  let C := y.primeFactors.filter (fun q => ¬¬q∣2^a+1)
+  have bal := OMA.R_Erdos1052_erdos_1052_R4.balance_eq h
+  have yd : y∣2*n := (dvd_mul_left y 2).trans (eq ▸ (bal ▸ Finset.dvd_prod_of_mem
+    (fun b => 1+b^n.factorization b) (Finset.mem_erase.mp pm).2))
+  have sub : B⊆U := by
+    intro q m
+    obtain ⟨qm,miss⟩ := Finset.mem_filter.mp m
+    have qd := Nat.dvd_of_mem_primeFactors qm
+    have pr := Nat.prime_of_mem_primeFactors qm
+    have q2 : q≠2 := fun eq => yodd (eq ▸ qd)
+    have dn := (pr.dvd_mul.mp (qd.trans yd)).resolve_left (fun dv => q2 ((Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp dv))
+    exact Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨q2,Nat.mem_primeFactors.mpr ⟨pr,dn,h.2.ne'⟩⟩,miss⟩
+  have actual : (∏q∈B,g q)=outsideRow n p := calc
+    _ = ∏q∈U,g q := Finset.prod_subset sub (fun q qm miss => by
+      have no : q∉y.primeFactors := fun m => miss (Finset.mem_filter.mpr ⟨m,(Finset.mem_filter.mp qm).2⟩)
+      rw [show g q=q^y.factorization q by rfl,(show y.factorization q=0 from Finsupp.notMem_support_iff.mp no),pow_zero])
+    _ = _ := Finset.prod_congr rfl (fun q qm => by
+      have q2 := (Finset.mem_erase.mp (Finset.mem_filter.mp qm).1).1
+      change q^y.factorization q=q^(1+p^e).factorization q
+      rw [←eq,Nat.factorization_mul (by decide) yp.ne',Finsupp.add_apply,Nat.prime_two.factorization]
+      simp [Ne.symm q2])
+  have cp : (∏q∈C,g q) ≡ 1 [MOD M] := by
+    apply modeq_one_prod
+    intro q m
+    obtain ⟨qm,sd⟩ := Finset.mem_filter.mp m
+    have pr := Nat.prime_of_mem_primeFactors qm
+    have q2 : q≠2 := fun eq => yodd (eq ▸ Nat.dvd_of_mem_primeFactors qm)
+    have red := inside q pr q2 (not_not.mp sd)
+    simpa [g] using red.pow (y.factorization q)
+  have split : (∏q∈B,g q)*(∏q∈C,g q)=y :=
+    (Finset.prod_filter_mul_prod_filter_not y.primeFactors (fun q => ¬q∣2^a+1) g).trans
+      (Nat.prod_primeFactors_pow_factorization yp.ne').symm
+  rw [actual] at split
+  have transfer := (Nat.ModEq.refl (outsideRow n p)).mul cp
+  rw [split,mul_one] at transfer
+  exact transfer.symm
+
+/-- For 4 dividing the binary exponent, the product supplied to outside
+primes by each individual seed component is 1 modulo twice the binary
+part of the exponent. The number and multiplicities of the recipients
+are arbitrary. -/
+theorem outside_input_row_congruence {n p : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (a4 : 4∣n.factorization 2) (pm : p∈n.primeFactors.erase 2) (seed : p∣2^n.factorization 2+1) :
+    outsideRow n p ≡ 1 [MOD 2^((n.factorization 2).factorization 2+1)] := by
+  classical
+  let a := n.factorization 2
+  let M := 2^(a.factorization 2+1)
+  let e := n.factorization p
+  have ha : 0<a := by
+    by_contra! z
+    rcases classify_binary_exponent_at_most_four h (by omega : a≤4) with rfl|rfl|rfl <;> revert z <;> decide +kernel
+  have source (q : ℕ) (pr : q.Prime) (q2 : q≠2) (dv : q∣2^a+1) : q ≡ 1 [MOD 2*M] := by
+    apply Nat.ModEq.symm
+    apply (Nat.modEq_iff_dvd' pr.one_lt.le).mpr
+    simpa only [M,pow_succ' 2 (a.factorization 2+1)] using seed_prime_spacing ha a4 pr q2 dv
+  obtain ⟨pp,p2,_⟩ := odd_prime_component_data h pm
+  have power : p^e ≡ 1 [MOD 2*M] := by simpa using (source p pp p2 seed).pow e
+  have plus := power.add_left 1
+  have even : 2∣1+p^e := by have po := (pp.odd_of_ne_two p2).pow (n:=e); obtain ⟨k,eq⟩ := po; omega
+  let y := (1+p^e)/2
+  have eq : 2*y=1+p^e := Nat.mul_div_cancel' even
+  have yr : y ≡ 1 [MOD M] := Nat.ModEq.mul_left_cancel' (by decide : 2≠0) (by simpa [eq] using
+    (show 1+p^e ≡ 1+1 [MOD 2*M] from plus) : 2*y ≡ 2*1 [MOD 2*M])
+  have m2 : 2∣M := dvd_pow_self _ (Nat.succ_ne_zero _)
+  have yodd : ¬2∣y := by
+    have dd := m2.trans yr.symm.dvd'
+    omega
+  exact (row_reduces_to_odd_half h pm (fun q pr q2 d =>
+    (source q pr q2 d).of_dvd (dvd_mul_left M 2)) yodd).trans yr
+
+private theorem even_seed_row_half {n p : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (a2 : 2∣n.factorization 2) (pm : p∈n.primeFactors.erase 2) (seed : p∣2^n.factorization 2+1) :
+    p%4=1 ∧ p^n.factorization p%4=1 ∧ outsideRow n p%4=(1+p^n.factorization p)/2%4 := by
+  let a := n.factorization 2
+  let e := n.factorization p
+  have ha : 0<a := positive_binary_component h
+  have t : 1≤a.factorization 2 := (Nat.prime_two.dvd_iff_one_le_factorization ha.ne').mp a2
+  have inside (q : ℕ) (pr : q.Prime) (q2 : q≠2) (d : q∣2^a+1) : q ≡ 1 [MOD 4] := by
+    have rd := (seed_order_index pr q2 ha d).2.trans (order_data pr q2 rfl).2.1
+    have four := (Nat.pow_dvd_pow 2 (by omega : 2≤a.factorization 2+1)).trans rd
+    exact ((Nat.modEq_iff_dvd' pr.one_lt.le).mpr four).symm
+  obtain ⟨pp,p2,_⟩ := odd_prime_component_data h pm
+  have base := inside p pp p2 seed
+  have pow4 : p^e ≡ 1 [MOD 4] := by simpa using base.pow e
+  change p^e%4=1%4 at pow4
+  have halfOdd : ¬2∣(1+p^e)/2 := by omega
+  have row := row_reduces_to_odd_half h pm inside halfOdd
+  change outsideRow n p % 4 = (1+p^e)/2%4 at row
+  exact ⟨base,pow4,row⟩
+
+/-- For every even binary exponent, the outside contribution in a seed
+row is 3 modulo 4 precisely when its base is 5 modulo 8 and its
+exponent is odd. In every other case the contribution is 1 modulo 4. -/
+theorem outside_input_row_mod_four {n p : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (a2 : 2∣n.factorization 2) (pm : p∈n.primeFactors.erase 2) (seed : p∣2^n.factorization 2+1) :
+    outsideRow n p % 4 = if p%8=5 ∧ n.factorization p%2=1 then 3 else 1 := by
+  let e := n.factorization p
+  obtain ⟨base,_,row⟩ := even_seed_row_half h a2 pm seed
+  rw [row]
+  change (1+p^e)/2%4 = if p%8=5 ∧ e%2=1 then 3 else 1
+  change p%4=1%4 at base
+  by_cases five : p%8=5
+  · have b5 : p ≡ 5 [MOD 8] := five
+    have cyc : p^2 ≡ 1 [MOD 8] := (b5.pow 2).trans (by decide)
+    have sq (k : ℕ) : p^(2*k) ≡ 1 [MOD 8] := by rw [pow_mul]; simpa using cyc.pow k
+    obtain ⟨k,hk|hk⟩ := Nat.even_or_odd' e
+    · have x := sq k
+      change p^(2*k)%8=1%8 at x
+      rw [hk]
+      simp only [five,true_and]
+      split <;> omega
+    · have x := (sq k).mul b5
+      change (p^(2*k)*p)%8=(1*5)%8 at x
+      rw [hk,pow_succ]
+      simp only [five,true_and]
+      split <;> omega
+  · have b1 : p ≡ 1 [MOD 8] := by change p%8=1%8; omega
+    have x : p^e ≡ 1 [MOD 8] := by simpa using b1.pow e
+    change p^e%8=1%8 at x
+    simp only [five,false_and,if_false]
+    omega
+
+private lemma multiply_seed_residues (S : Finset ℕ) (P I : ℕ→ℕ)
+    (rows : ∀p∈S, Odd (I p) ∧ P p ≡ 2*I p+7 [MOD 8]) :
+    Odd (∏p∈S,I p) ∧ (∏p∈S,P p) ≡ 2*(∏p∈S,I p)+7 [MOD 8] := by
+  have combine (x y : ℕ) (hx : Odd x) (hy : Odd y) :
+      (2*x+7)*(2*y+7) ≡ 2*(x*y)+7 [MOD 8] := by
+    obtain ⟨i,rfl⟩ := hx
+    obtain ⟨j,rfl⟩ := hy
+    change _%8=_%8
+    ring_nf
+    omega
+  induction S using Finset.induction_on with
+  | empty => simp only [Finset.prod_empty]; exact ⟨by decide,by decide⟩
+  | @insert x S miss ih =>
+    obtain ⟨xo,xr⟩ := rows x (Finset.mem_insert_self ..)
+    obtain ⟨so,sr⟩ := ih (fun p m => rows p (Finset.mem_insert_of_mem m))
+    simp only [Finset.prod_insert miss]
+    exact ⟨xo.mul so,(xr.mul sr).trans (combine _ _ xo so)⟩
+
+/-- For any even binary exponent, the seed part of the original number
+modulo eight determines the total outside input modulo four. -/
+theorem even_seed_product_determines_outside_input {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (a2 : 2∣n.factorization 2) :
+    let S := (n.primeFactors.erase 2).filter (fun p => p∣2^n.factorization 2+1)
+    (∏p∈S,p^n.factorization p) ≡ 2*(∏p∈S,outsideRow n p)+7 [MOD 8] := by
+  dsimp only
+  apply (multiply_seed_residues _ _ _ ?_).2
+  intro p m
+  obtain ⟨_,b,r⟩ := even_seed_row_half h a2 (Finset.mem_filter.mp m).1 (Finset.mem_filter.mp m).2
+  constructor
+  · exact Nat.odd_iff.mpr (by omega)
+  · change p^n.factorization p%8 = (2*outsideRow n p+7)%8
+    omega
+
+/-- When the total outside input is 3 modulo 4 at an even binary
+exponent of at least four, a prime 5 modulo 8 must occur both in the
+seed and to odd multiplicity in the quotient beyond the seed. -/
+theorem outside_input_three_forces_shared_prime {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (a2 : 2∣n.factorization 2) (large : 3≤n.factorization 2)
+    (three : (∏p∈(n.primeFactors.erase 2).filter (fun p => p∣2^n.factorization 2+1),outsideRow n p)%4=3) :
+    ∃p∈(2^n.factorization 2+1:ℕ).primeFactors, p%8=5 ∧ Odd ((seedQuotient n).factorization p) := by
+  classical
+  let a := n.factorization 2
+  let z := 2^a+1
+  let u := seedQuotient n
+  let S := (n.primeFactors.erase 2).filter (fun p => p∣z)
+  obtain ⟨form,up,_,_⟩ := quotient_data h (positive_binary_component h)
+  have zd : z∣n := form ▸ dvd_mul_of_dvd_left (dvd_mul_left z (2^a)) u
+  have eight : 8∣2^a := Nat.pow_dvd_pow 2 large
+  have z8 : z ≡ 1 [MOD 8] := by change (2^a+1)%8=1%8; omega
+  have support : S=z.primeFactors := by
+    ext p
+    constructor
+    · intro m
+      obtain ⟨om,dv⟩ := Finset.mem_filter.mp m
+      exact Nat.mem_primeFactors.mpr ⟨(odd_prime_component_data h om).1,dv,Nat.succ_ne_zero _⟩
+    · intro m
+      obtain ⟨pr,dv,_⟩ := Nat.mem_primeFactors.mp m
+      have p2 : p≠2 := by intro eq; change p∣2^a+1 at dv; subst p; omega
+      exact Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨p2,Nat.mem_primeFactors.mpr ⟨pr,dv.trans zd,h.2.ne'⟩⟩,dv⟩
+  have eq : (∏p∈S,p^n.factorization p)=z*(∏p∈S,p^u.factorization p) := calc
+    _ = ∏p∈S,(p^z.factorization p*p^u.factorization p) := by
+      apply Finset.prod_congr rfl
+      intro p m
+      obtain ⟨pr,p2,_⟩ := odd_prime_component_data h (Finset.mem_filter.mp m).1
+      have no : ¬p∣2^a := fun dv => p2 ((Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp (pr.dvd_of_dvd_pow dv))
+      have fact := congrArg (fun v : ℕ => v.factorization p) form
+      change n.factorization p=(2^a*z*u).factorization p at fact
+      rw [Nat.factorization_mul (by dsimp [z]; positivity) up.ne',Finsupp.add_apply,
+        Nat.factorization_mul (pow_ne_zero _ (by decide)) (Nat.succ_ne_zero _),Finsupp.add_apply,
+        Nat.factorization_eq_zero_of_not_dvd no,zero_add] at fact
+      rw [fact,pow_add]
+    _ = _ := by rw [Finset.prod_mul_distrib,support,←Nat.prod_primeFactors_pow_factorization (Nat.succ_ne_zero (2^a))]
+  by_contra! none
+  have surplus : (∏p∈S,p^u.factorization p) ≡ 1 [MOD 8] := by
+    apply modeq_one_prod
+    intro p m
+    obtain ⟨pm,sd⟩ := Finset.mem_filter.mp m
+    obtain ⟨p4,_,_⟩ := even_seed_row_half h a2 pm sd
+    by_cases five : p%8=5
+    · have en := Nat.not_odd_iff_even.mp (none p (support ▸ m) five)
+      obtain ⟨k,hk⟩ := en
+      have cyc : p^2 ≡ 1 [MOD 8] := ((show p ≡ 5 [MOD 8] from five).pow 2).trans (by decide)
+      change p^u.factorization p ≡ 1 [MOD 8]
+      change u.factorization p=k+k at hk
+      rw [hk,←two_mul,pow_mul]
+      simpa using cyc.pow k
+    · have one : p ≡ 1 [MOD 8] := by change p%8=1%8; omega
+      simpa using one.pow (u.factorization p)
+  have g := even_seed_product_determines_outside_input h a2
+  change (∏p∈S,p^n.factorization p) ≡ 2*(∏p∈S,outsideRow n p)+7 [MOD 8] at g
+  rw [eq] at g
+  have total := (z8.mul surplus).symm.trans g
+  change (1*1)%8=(2*(∏p∈S,outsideRow n p)+7)%8 at total
+  change (∏p∈S,outsideRow n p)%4=3 at three
+  omega
+
+/-- The input product of PR 65732 and the cross-branch transfer theorem
+satisfies the same congruence as each of its individual seed rows. -/
+theorem outside_input_product_congruence {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (a4 : 4∣n.factorization 2) :
+    (∏ p ∈ (n.primeFactors.erase 2).filter (fun p => p∣2^n.factorization 2+1),
+      ∏ q ∈ (n.primeFactors.erase 2).filter (fun q => ¬q∣2^n.factorization 2+1),
+        q^(1+p^n.factorization p).factorization q) ≡ 1 [MOD 2^((n.factorization 2).factorization 2+1)] := by
+  apply modeq_one_prod
+  intro p m
+  exact outside_input_row_congruence h a4 (Finset.mem_filter.mp m).1 (Finset.mem_filter.mp m).2
+
+/-- A seed row supported on just one outside prime to an odd power forces
+that prime itself to be 1 modulo twice the binary part of a. -/
+theorem odd_prime_power_outside_row {n p q j : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (a4 : 4∣n.factorization 2) (pm : p∈n.primeFactors.erase 2) (seed : p∣2^n.factorization 2+1)
+    (qOdd : Odd q) (jOdd : Odd j) (only : outsideRow n p=q^j) :
+    q ≡ 1 [MOD 2^((n.factorization 2).factorization 2+1)] := by
+  let t := (n.factorization 2).factorization 2
+  let M := 2^(t+1)
+  have row : q^j ≡ 1 [MOD M] := only ▸ outside_input_row_congruence h a4 pm seed
+  have tq := (Nat.prime_two.coprime_iff_not_dvd.mpr (by obtain ⟨v,eq⟩ := qOdd; omega : ¬2∣q)).symm
+  have tj := Nat.prime_two.coprime_iff_not_dvd.mpr (by obtain ⟨v,eq⟩ := jOdd; omega : ¬2∣j)
+  have euler := Nat.ModEq.pow_totient (tq.pow_right (t+1))
+  have tot : M.totient=2^t := by simp [M,Nat.totient_prime_pow_succ Nat.prime_two]
+  have reduce (u : ℕ) (eq : q^u ≡ 1 [MOD M]) : orderOf (q : ZMod M)∣u := by
+    apply orderOf_dvd_iff_pow_eq_one.mpr
+    simpa only [Nat.cast_pow,Nat.cast_one] using (ZMod.natCast_eq_natCast_iff' _ _ M).mpr eq
+  have d := Nat.dvd_gcd (reduce M.totient euler) (reduce j row)
+  rw [tot,(tj.pow_left t).gcd_eq_one] at d
+  have cast := pow_orderOf_eq_one (q : ZMod M)
+  rw [Nat.dvd_one.mp d,pow_one] at cast
+  exact (ZMod.natCast_eq_natCast_iff _ 1 M).mp (by simpa using cast)
+
+private theorem residue_three_partner {y q : ℕ} (yr : y ≡ 1 [MOD 4]) (qm : q∈y.primeFactors)
+    (q3 : q%4=3) (qo : Odd (y.factorization q)) :
+    ∃ s∈y.primeFactors,s≠q ∧ s%4=3 ∧ Odd (y.factorization s) := by
+  classical
+  by_contra! others
+  have yn := (Nat.mem_primeFactors.mp qm).2.2
+  have oddY : ¬2∣y := by change y%4=1%4 at yr; omega
+  let g := fun s : ℕ => s^y.factorization s
+  have red (s : ℕ) (s3 : s%4=3) : (s:ZMod 4)=-1 := by
+    have eq : s ≡ 3 [MOD 4] := s3
+    exact ((ZMod.natCast_eq_natCast_iff s 3 4).mpr eq).trans (by decide)
+  have other : (∏s∈y.primeFactors.erase q,g s) ≡ 1 [MOD 4] := by
+    apply modeq_one_prod
+    intro s sm
+    obtain ⟨ne,pf⟩ := Finset.mem_erase.mp sm
+    have so : ¬2∣s := fun d => oddY (d.trans (Nat.dvd_of_mem_primeFactors pf))
+    by_cases t : s%4=3
+    · have ev := Nat.not_odd_iff_even.mp (others s pf ne t)
+      apply (ZMod.natCast_eq_natCast_iff (g s) 1 4).mp
+      dsimp [g]
+      rw [Nat.cast_pow,red s t,ev.neg_one_pow,Nat.cast_one]
+    · have one : s ≡ 1 [MOD 4] := by change s%4=1%4; omega
+      simpa [g] using one.pow (y.factorization s)
+  have all := (Nat.prod_primeFactors_pow_factorization yn).symm
+  rw [←Finset.mul_prod_erase _ _ qm] at all
+  change g q*(∏s∈y.primeFactors.erase q,g s)=y at all
+  have comb := (Nat.ModEq.refl (g q)).mul other
+  rw [all,mul_one] at comb
+  have eq := (ZMod.natCast_eq_natCast_iff (g q) 1 4).mpr (comb.symm.trans yr)
+  dsimp [g] at eq
+  rw [Nat.cast_pow,red q q3,qo.neg_one_pow,Nat.cast_one] at eq
+  exact (by decide : (-1:ZMod 4)≠1) eq
+
+/-- In each individual input row a prime 3 mod 4 with odd multiplicity
+must have a different prime 3 mod 4 with odd multiplicity in that row. -/
+theorem outside_row_has_partner {n p q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (a4 : 4∣n.factorization 2) (pm : p∈n.primeFactors.erase 2) (seed : p∣2^n.factorization 2+1)
+    (qm : q∈(outsideRow n p).primeFactors) (q3 : q%4=3) (odd : Odd ((outsideRow n p).factorization q)) :
+    ∃s∈(outsideRow n p).primeFactors,s≠q ∧ s%4=3 ∧ Odd ((outsideRow n p).factorization s) := by
+  have pos := positive_binary_component h
+  have t := (Nat.prime_two.pow_dvd_iff_le_factorization pos.ne').mp (show 2^2∣n.factorization 2 from a4)
+  have m4 : 4∣2^((n.factorization 2).factorization 2+1) := Nat.pow_dvd_pow 2 (by omega : 2≤(n.factorization 2).factorization 2+1)
+  have row := outside_input_row_congruence h a4 pm seed
+  exact residue_three_partner (row.of_dvd m4) qm q3 odd
+
+private lemma outside_row_factors {n p q : ℕ} (qm : q∈outsideBasesBySeed n) :
+    (outsideRow n p).factorization q=(1+p^n.factorization p).factorization q := by
+  let U := outsideBasesBySeed n
+  let x := 1+p^n.factorization p
+  have pr (r : ℕ) (m : r∈U) := Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp (Finset.mem_filter.mp m).1).2
+  change (∏r∈U,r^x.factorization r).factorization q=x.factorization q
+  rw [Nat.factorization_prod (fun r m => pow_ne_zero _ (pr r m).ne_zero),Finsupp.finsetSum_apply]
+  rw [Finset.sum_eq_single_of_mem q qm (fun r rm ne => Nat.factorization_eq_zero_of_not_dvd (by
+    intro dv
+    exact ne ((Nat.prime_dvd_prime_iff_eq (pr q qm) (pr r rm)).mp ((pr q qm).dvd_of_dvd_pow dv)).symm))]
+  exact Nat.factorization_pow_self (pr q qm)
+
+private lemma prime_of_outside_row {n p s : ℕ} (sm : s∈(outsideRow n p).primeFactors) : s∈outsideBasesBySeed n := by
+  have pr := Nat.prime_of_mem_primeFactors sm
+  have dv := Nat.dvd_of_mem_primeFactors sm
+  obtain ⟨r,rm,rd⟩ := (pr.prime.dvd_finsetProd_iff _).mp dv
+  have rp := Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp (Finset.mem_filter.mp rm).1).2
+  exact ((Nat.prime_dvd_prime_iff_eq pr rp).mp (pr.dvd_of_dvd_pow rd)) ▸ rm
+
+/-- For an outside prime 3 modulo 4 of odd exponent, either another outside
+component of size at least 2q-1 supplies q, or a single seed component
+supplies two distinct outside primes 3 modulo 4 to odd multiplicity. -/
+theorem outside_supplier_or_paired_seed {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (a4 : 4∣n.factorization 2) (qm : q∈outsideBasesBySeed n) (q3 : q%4=3) (qo : Odd (n.factorization q)) :
+    ∃p∈n.primeFactors.erase 2,p≠q ∧ Odd ((1+p^n.factorization p).factorization q) ∧
+      ((p∈outsideBasesBySeed n ∧ 2*q≤1+p^n.factorization p) ∨
+       (p∣2^n.factorization 2+1 ∧ ∃s∈outsideBasesBySeed n,s≠q ∧ s%4=3 ∧
+         Odd ((1+p^n.factorization p).factorization s))) := by
+  classical
+  let x := fun p : ℕ => 1+p^n.factorization p
+  obtain ⟨om,off⟩ := Finset.mem_filter.mp qm
+  obtain ⟨q2,qf⟩ := Finset.mem_erase.mp om
+  have qp := Nat.prime_of_mem_primeFactors qf
+  have eq : (∑p∈n.primeFactors,(x p).factorization q)=n.factorization q := by
+    rw [←Nat.factorization_prod_apply (fun p _ => by dsimp [x]; omega : ∀p∈n.primeFactors,x p≠0)]
+    rw [show (∏p∈n.primeFactors,x p)=2*n from OMA.R_Erdos1052_erdos_1052_R4.balance_eq h,
+      Nat.factorization_mul (by decide) h.2.ne',Finsupp.add_apply,Nat.prime_two.factorization]
+    simp [Ne.symm q2]
+  have supplier : ∃p∈n.primeFactors, Odd ((x p).factorization q) := by
+    by_contra! none
+    exact (Nat.not_even_iff_odd.mpr qo) (eq ▸ Finset.even_sum _ (fun p m => Nat.not_odd_iff_even.mp (none p m)))
+  obtain ⟨p,pf,odd⟩ := supplier
+  have pp := Nat.prime_of_mem_primeFactors pf
+  have pos := odd.pos
+  have dv := Nat.dvd_of_factorization_pos pos.ne'
+  have p2 : p≠2 := by rintro rfl; exact off (by simpa [x,add_comm] using dv)
+  have ne : p≠q := by
+    intro same
+    subst p
+    have e := qp.factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors qf)
+    have dd := dvd_pow_self q e.ne'
+    change q∣1+q^n.factorization q at dv
+    exact qp.not_dvd_one ((Nat.dvd_add_left dd).mp dv)
+  refine ⟨p,Finset.mem_erase.mpr ⟨p2,pf⟩,ne,odd,?_⟩
+  by_cases seed : p∣2^n.factorization 2+1
+  · have vr := outside_row_factors (p:=p) qm
+    have ro : Odd ((outsideRow n p).factorization q) := vr ▸ odd
+    have mem : q∈(outsideRow n p).primeFactors := by
+      exact Finsupp.mem_support_iff.mpr ro.pos.ne'
+    obtain ⟨s,sm,diff,s3,so⟩ := outside_row_has_partner h a4 (Finset.mem_erase.mpr ⟨p2,pf⟩) seed mem q3 ro
+    have out := prime_of_outside_row sm
+    exact Or.inr ⟨seed,s,out,diff,s3,(outside_row_factors (p:=p) out) ▸ so⟩
+  · refine Or.inl ⟨Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨p2,pf⟩,seed⟩,?_⟩
+    have po := (pp.odd_of_ne_two p2).pow (n:=n.factorization p)
+    have even : 2∣x p := by obtain ⟨v,ev⟩ := po; dsimp [x]; omega
+    have co : Nat.Coprime 2 q := Nat.prime_two.coprime_iff_not_dvd.mpr (by have := qp.odd_of_ne_two q2; obtain ⟨v,ev⟩ := this; omega)
+    exact Nat.le_of_dvd (by dsimp [x]; omega : 0<x p) (co.mul_dvd_of_dvd_of_dvd even dv)
+
+private lemma outside_nonempty_at_four {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (a4 : 4∣n.factorization 2) :
+    (outsideBasesBySeed n).Nonempty := by
+  let a := n.factorization 2
+  let S := (2^a+1:ℕ).primeFactors
+  have ha := positive_binary_component h
+  have t := (Nat.prime_two.pow_dvd_iff_le_factorization ha.ne').mp (show 2^2∣n.factorization 2 from a4)
+  change 2≤a.factorization 2 at t
+  by_contra! nil
+  have weight : nonseedWeight n=0 := by change (∑p∈outsideBasesBySeed n,_) = 0; rw [nil,Finset.sum_empty]
+  have cmp := (nonseed_weight_comparison h).2
+  rw [weight,add_zero] at cmp
+  change a+1≤2*S.card at cmp
+  have prod := Finset.prod_primes_dvd (2^a+1) (s:=S) (fun p m => (Nat.prime_of_mem_primeFactors m).prime)
+    (fun p m => Nat.dvd_of_mem_primeFactors m)
+  have pw : 2^(3*S.card)≤2^(a+1) := calc
+    _ = ∏_p∈S,8 := by rw [pow_mul,Finset.prod_const]; norm_num
+    _ ≤ ∏p∈S,p := Finset.prod_le_prod' fun p m => by
+      have pp := Nat.prime_of_mem_primeFactors m
+      have dv := Nat.dvd_of_mem_primeFactors m
+      have p2 : p≠2 := by
+        intro eq
+        have even : 2∣2^a := dvd_pow_self _ ha.ne'
+        change p∣2^a+1 at dv; subst p; omega
+      have big := seed_prime_spacing ha a4 pp p2 dv
+      have eight := (Nat.pow_dvd_pow 2 (by omega : 3≤a.factorization 2+2)).trans big
+      have le := Nat.le_of_dvd (Nat.sub_pos_of_lt pp.one_lt) eight
+      norm_num at le; omega
+    _ ≤ 2^a+1 := Nat.le_of_dvd (Nat.succ_pos _) prod
+    _ ≤ 2^(a+1) := by have := Nat.one_le_two_pow (n:=a); rw [pow_succ]; omega
+  have count := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp pw
+  omega
+
+/-- If every outside prime is simple and 3 modulo 4, the largest of them
+and a second outside prime must be supplied by the same seed component.
+Both occur there exactly once. -/
+theorem forced_pair_from_one_seed {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (a4 : 4∣n.factorization 2)
+    (simple : ∀q∈outsideBasesBySeed n,n.factorization q=1 ∧ q%4=3) :
+    ∃p∈n.primeFactors.erase 2,p∣2^n.factorization 2+1 ∧
+      ∃q∈outsideBasesBySeed n, (∀u∈outsideBasesBySeed n,u≤q) ∧
+        ∃s∈outsideBasesBySeed n,s<q ∧
+          (1+p^n.factorization p).factorization q=1 ∧ (1+p^n.factorization p).factorization s=1 := by
+  classical
+  let U := outsideBasesBySeed n
+  have ne := outside_nonempty_at_four h a4
+  let q := U.max' ne
+  have qm : q∈U := Finset.max'_mem U ne
+  have largest (u) (m : u∈U) : u≤q := Finset.le_max' U u m
+  obtain ⟨qe,q3⟩ := simple q qm
+  have qp := (odd_prime_component_data h (Finset.mem_filter.mp qm).1).1
+  obtain ⟨p,pm,_,odd,off|⟨sd,s,sm,diff,_,so⟩⟩ := outside_supplier_or_paired_seed h a4 qm q3 (by rw [qe]; decide)
+  · have pe := (simple p off.1).1
+    have big := off.2
+    rw [pe,pow_one] at big
+    have le := largest p off.1
+    have := qp.two_le
+    omega
+  · have once (u : ℕ) (m : u∈U) (od : Odd ((1+p^n.factorization p).factorization u)) :
+        (1+p^n.factorization p).factorization u=1 := by
+      have dv : 1+p^n.factorization p∣2*n := (OMA.R_Erdos1052_erdos_1052_R4.balance_eq h) ▸
+        Finset.dvd_prod_of_mem (fun b => 1+b^n.factorization b) (Finset.mem_erase.mp pm).2
+      have le := (Nat.factorization_le_iff_dvd (by omega : 1+p^n.factorization p≠0) (Nat.mul_ne_zero (by decide) h.2.ne' : 2*n≠0)).mpr dv u
+      have u2 := (Finset.mem_erase.mp (Finset.mem_filter.mp m).1).1
+      rw [Nat.factorization_mul (by decide) h.2.ne',Finsupp.add_apply,Nat.prime_two.factorization] at le
+      simp [Ne.symm u2,(simple u m).1] at le
+      have := od.pos
+      omega
+    exact ⟨p,pm,sd,q,qm,largest,s,sm,lt_of_le_of_ne (largest s sm) diff,once q qm odd,once s sm so⟩
+
+
+/-- In the largest known example, the input from seed components to outside
+primes exceeds even the full binary component 2^18. -/
+theorem known_example_outside_input :
+    let n : ℕ := 146361946186458562560000
+    Erdos1052.IsUnitaryPerfect n ∧ n.factorization 2=18 ∧
+      (∏p∈(n.primeFactors.erase 2).filter (fun p => p∣2^n.factorization 2+1),outsideRow n p)=457919 ∧
+      2^n.factorization 2<457919 := by
+  dsimp only
+  refine ⟨perfect_of_balance (by decide) (by decide +kernel),?_⟩
+  decide +kernel
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R4_H1_R2.H2 := by
   rintro ⟨A,simple⟩ ⟨B,repeated⟩
