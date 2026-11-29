@@ -154,7 +154,8 @@ theorem row_log_length (d : ℕ) (ids : List ℕ) (h : ∀ i ∈ ids, i < d) :
     have hi := h i List.mem_cons_self
     have ht := ih (fun j hj => h j (List.mem_cons_of_mem _ hj))
     calc
-      _ = (i+1) + (l.flatMap (fun j => List.replicate j true ++ [false])).length := by simp
+      _ = (i+1) + (l.flatMap (fun j => List.replicate j true ++ [false])).length := by
+        simp [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
       _ ≤ d + l.length*d := Nat.add_le_add (by omega) ht
       _ = _ := by simp [Nat.add_mul, Nat.add_comm]
 
