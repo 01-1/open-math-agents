@@ -151,10 +151,15 @@ nap() { local S=$1 L=$(( END - $(date -u +%s) )); [ "$S" -gt "$L" ] && S=$L; [ "
 state_save() {
   local D="$ROOT/state_out" G="git -C $ROOT/base" T C F; rm -rf "$D" && mkdir -p "$D" || return 1
   # An unreadable queue or receipt directory must leave the previous checkpoint in place.
-  cp "$ROOT/queue.tsv" "$D/queue.tsv" && ls "$ROOT/done" > "$D/done.list" || return 1
-  if compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
-    python3 -I "$ROOT/base/tools/merger_turn.py" checkpoint "$ORDER_ROWS" "$D" || return 1
-  fi
+  cp "$ROOT/queue.tsv" "$D/queue.tsv" || return 1
+  # A finishing worker must still have its row here if the receipt listing
+  # below saw only its provisional run marker. Release the lock before Git I/O.
+  (
+    flock -x -w 30 9 && ls "$ROOT/done" > "$D/done.list" || exit 1
+    if compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
+      python3 -I "$ROOT/base/tools/merger_turn.py" checkpoint "$ORDER_ROWS" "$D" || exit 1
+    fi
+  ) 9>> "$ROOT/review-checkpoint.lock" || return 1
   (cd "$ROOT/remerge" || exit 1
    shopt -s nullglob
    for F in *; do
@@ -203,6 +208,8 @@ state_load() {  # a new merger (not a restart in place): what the previous one l
     if [[ "$F" =~ ^[0-9]+$ && "$N" =~ ^[0-9]+$ ]]; then echo "$N" > "$ROOT/remerge/$F" || return 1; fi
   done < "$D/remerge.tsv"
   cat "$D/rejected.txt" >> "$ROOT/rejected.txt" && cat "$D/credit_retry.txt" >> "$CREDIT_RETRY_FILE" || return 1
+  # Preserve this immutable list of targets for optional, run-scoped batch recovery.
+  mv "$D/queue.tsv" "$ROOT/restored-queue.tsv" || echo "merger: historical batch lookup unavailable" >&2
   rm -rf "$D"
   echo "merger: resumed the saved state of $(iso "$S"): $(wc -l < "$ROOT/queue.tsv") queued, $(ls "$ROOT/done" | wc -l) given"
 }
@@ -314,6 +321,7 @@ refresh() {  # main moved on (merges): pull it; each verdict slot's copy is sync
   ) 7> "$ROOT/base.lock"
   BASE_REV=$(git -C "$ROOT/base" rev-parse HEAD 2>/dev/null || date +%s%N)
   TOOLS_REV=$(git -C "$ROOT/base" rev-parse HEAD:tools 2>/dev/null || echo "$BASE_REV")
+  use_reviewed_checkout_revision
 }
 declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=() SYNC_PIDS=() SYNC_REVS=()
 COLD_SYNC=""
@@ -372,7 +380,7 @@ list_pending_pulls() {
   query='query($owner:String!, $repo:String!, $after:String) {
     repository(owner:$owner,name:$repo) {
       pullRequests(first:100,states:OPEN,orderBy:{field:CREATED_AT,direction:DESC},after:$after) {
-        nodes {number title createdAt author{login __typename} labels(first:100){nodes{name} pageInfo{hasNextPage}}}
+        nodes {number title headRefOid createdAt author{login __typename} labels(first:100){nodes{name} pageInfo{hasNextPage}}}
         pageInfo {hasNextPage endCursor}
       }
     }
@@ -393,7 +401,7 @@ list_pending_pulls() {
       (.data.repository.pullRequests | (.nodes | type) == "array" and
        (.pageInfo.hasNextPage | type) == "boolean")' open_page.json >/dev/null || return 1
     jq -c '.data.repository.pullRequests.nodes[] |
-      {number, title, created_at: .createdAt, by: (if .author.__typename == "Bot" and
+      {number, title, head: .headRefOid, created_at: .createdAt, by: (if .author.__typename == "Bot" and
        (.author.login | endswith("[bot]") | not) then (.author.login + "[bot]") else .author.login end),
        review: any(.labels.nodes[]; .name == "needs-human-review"),
        moreLabels: .labels.pageInfo.hasNextPage}' open_page.json > open_page.jsonl || return 1
@@ -424,30 +432,40 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
   local CUT PID reply; CUT=$(iso $(( $(date -u +%s) - 43200 )))
   PID='def pid: .title | sub("^(proof|disproof|statement|reduction|reduce|step|formalize|Proof)\\s*:\\s*"; "") | gsub("^\\s+|\\s+$"; "");'
   list_pending_pulls || { echo "$(date -u +%H:%M:%S) pending: incomplete GitHub listing, retaining published snapshot" >> "$ROOT/merger_out.txt"; return 1; }
-  local numbers='reduce inputs as $n ({}; .[($n|tostring)] = true)'
-  if [[ -e "$ROOT/rejected.txt" ]]; then
-    jq -n "$numbers" "$ROOT/rejected.txt" > st_rejected.json || return 1
-  else echo '{}' > st_rejected.json; fi
+  local OIDC=""
+  if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+    OIDC=$(curl -sS -m 30 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=lefttosolve.com" | jq -r '.value // ""')
+  fi
+  if [[ -n $OIDC && ! -e "$ROOT/reasons.recovered.jsonl" ]]; then
+    # This cache belongs solely to the contributor feed. Keep it across in-place reloads.
+    local lines
+    if jq -n --arg oidc "$OIDC" '{oidc:$oidc,recoverReasons:true}' > recover_post.json &&
+       curl -fsS --retry 1 --retry-max-time 25 -m 20 -X POST "${OMA_SITE:-https://lefttosolve.com}/api/pending" \
+         -H 'Content-Type: application/json' --data-binary @recover_post.json -o recovered.jsonl &&
+       lines=$(wc -l < recovered.jsonl) && (( lines > 0 )) &&
+       tail -n 1 recovered.jsonl | jq -e --argjson rows "$((lines - 1))" '.complete == $rows' >/dev/null; then
+      mv recovered.jsonl "$ROOT/reasons.recovered.jsonl"
+    else
+      echo "$(date -u +%H:%M:%S) pending: previous rejection reasons unavailable" >> "$ROOT/merger_out.txt"
+      # Keep the old publication for the first retry. A prolonged feedback failure
+      # must not prevent the desk from receiving fresh queue and submission states.
+      if [[ ! -e "$ROOT/reason-recovery-retried" ]]; then touch "$ROOT/reason-recovery-retried"; return 1; fi
+    fi
+  fi
+  python3 -I "$ROOT/base/tools/pending_states.py" "$ROOT" open_all.jsonl || return 1
   jq -c --arg cut "$CUT" --slurpfile rej st_rejected.json "$PID"' select(.created_at > $cut and ($rej[0][.number|tostring] | not)) | {id: pid, pr: .number, since: .created_at}' \
     open_all.jsonl | jq -s '.' > open_prs.json || return 1
-  local CHK='$7 ~ /^(check-proof|batch) #[0-9]+$/ { sub(/^[a-z-]+ #/, "", $7); print $7 }' QUEUED RUNNING PERHOUR
-  awk -F'\t' "$CHK" "$ROOT/prev_inprog.tsv" | jq -n "$numbers" > st_checking.json || return 1
-  awk -F'\t' "$CHK" "$ROOT/queue.tsv" | jq -n "$numbers" > st_verdict.json || return 1
-  jq -cs 'map({key: (.pr | tostring), value: .reason}) | from_entries' "$ROOT/reasons.jsonl" > st_reasons.json 2>/dev/null || echo '{}' > st_reasons.json
+  local QUEUED RUNNING PERHOUR
   jq -c --slurpfile rej st_rejected.json --slurpfile chk st_checking.json --slurpfile ver st_verdict.json --slurpfile why st_reasons.json "$PID"'
     (.number|tostring) as $key | {pr: .number, id: pid, by: .by, since: .created_at} +
     (if $chk[0][$key] then {st: "checking"} elif $ver[0][$key] then {st: "verdict"}
-     elif $rej[0][$key] then {st: "rejected"} + (if $why[0][$key] then {reason: $why[0][$key]} else {} end)
+     elif $rej[0][$key] then {st: "rejected"} + ($why[0][$key] // {})
      elif .review then {st: "review"} else {} end)' open_all.jsonl | jq -s '.' > open_states.json || return 1
   QUEUED=$(gh api "repos/$REPO/actions/workflows/check-proof.yml/runs?status=queued&per_page=1" --jq '.total_count' 2>/dev/null)
   [[ "$QUEUED" =~ ^[0-9]+$ ]] || QUEUED=null
   RUNNING=$(awk 'END { print NR }' "$ROOT/prev_inprog.tsv" 2>/dev/null); [[ "$RUNNING" =~ ^[0-9]+$ ]] || RUNNING=0
   # verdicts given in the last hour (one done/pr.<n>.<head> per verdict): the pace that the site's wait estimates use
   PERHOUR=$(awk -v t=$(( $(date -u +%s) - 3600 )) '$1 >= t' "$ROOT/verdicts.log" 2>/dev/null | wc -l); [[ "$PERHOUR" =~ ^[0-9]+$ ]] || PERHOUR=0
-  local OIDC=""
-  if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
-    OIDC=$(curl -sS -m 30 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=lefttosolve.com" | jq -r '.value // ""')
-  fi
   jq -n --slurpfile items open_prs.json --slurpfile prs open_states.json --arg oidc "$OIDC" --argjson running "$RUNNING" --argjson queued "$QUEUED" --argjson perhour "$PERHOUR" \
     '{oidc: $oidc, items: $items[0], prs: ($prs[0] // []), queue: {running: $running, queued: $queued, perHour: $perhour}}' > pending_post.json || return 1
   reply=$(curl -fsS -m 60 -X POST "${OMA_SITE:-https://lefttosolve.com}/api/pending" \
@@ -527,7 +545,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   if [ -e "$W/order_hold.flag" ]; then rm -f "$ROOT/done/$ID.$ATT"; return 0; fi
   if [ -s "$W/reason.txt" ]; then
     echo "$PR" >> "$ROOT/rejected.txt"
-    jq -nc --argjson pr "$PR" --arg r "$(head -c 300 "$W/reason.txt")" '{pr: $pr, reason: $r}' >> "$ROOT/reasons.jsonl" 2>/dev/null || true
+    jq -nc --argjson pr "$PR" --arg head "$SHA" --arg r "$(head -c 300 "$W/reason.txt")" '{pr: $pr, head: $head, reason: $r}' >> "$ROOT/reasons.jsonl" 2>/dev/null || true
   fi
   # a batch rejection whose comment waits for the gate: not given yet, it comes back with the next batch pass
   [ -e "$W/defer.flag" ] && { rm -f "$ROOT/done/$ID.$ATT"; git -C "$B" clean -fdq -- proofs reductions statements 2>/dev/null; return 0; }
@@ -611,7 +629,7 @@ fast_poll() {
   done
 }
 slow_poll() {
-  local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B
+  local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0
   while [ "$(date -u +%s)" -lt "$END" ]; do
     NOW=$(date -u +%s)
     if [ $(( NOW - LAST_SCAN )) -ge 600 ]; then LAST_SCAN=$NOW; scan 10800 | spool; fi
@@ -667,6 +685,15 @@ slow_poll() {
       timeout 300 flock -n "$ROOT/credit-retry.lock" python3 -I "$ROOT/base/tools/credit_retries.py" retry &
       CPID=$!
     fi
+    # community problem proposals (tools/proposal_vote.py) and review reports (tools/review_vote.py): the tallies run here every 30 minutes, because the separate
+    # proposals.yml schedule waits behind the proof checks in the runner queue and its scheduled runs were never started
+    # (29 Nov). Same trusted rules: it reads the proposed file through the API and never runs pull request code.
+    if [ -n "${GITHUB_RUN_ID:-}" ] && [ -f "$ROOT/base/tools/proposal_vote.py" ] && [ $(( NOW - LAST_PROP )) -ge 1800 ]; then
+      LAST_PROP=$NOW
+      ( GH_TOKEN="$GH_TOKEN_BASE" REPO="$REPO" timeout 900 flock -n "$ROOT/proposals.lock" sh -c '
+          python3 -I "$0/base/tools/proposal_vote.py" 2>&1 | sed "s/^/proposals: /"
+          [ -f "$0/base/tools/review_vote.py" ] && python3 -I "$0/base/tools/review_vote.py" 2>&1 | sed "s/^/reviews: /"' "$ROOT" ) &
+    fi
     # backlog: only when no pass is running, at most every 15 minutes, and with budget to spare for the verdicts
     read -r REM _ < <(remaining)
     if { [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; } && [ $(( NOW - LAST_BACKLOG )) -ge 900 ] && [ "${REM:-0}" -gt 1500 ] && [ ! -s queue.tsv ]; then
@@ -712,32 +739,16 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
   fi
   # what the pollers found joins the queue, oldest pull request first (every 5 s at most: the sort reads the whole queue)
   if [ $(( NOW - LAST_MERGE )) -ge 5 ] && ls "$SPOOL"/c.* >/dev/null 2>&1; then
-    LAST_MERGE=$NOW; ls "$SPOOL"/c.* > spool.list
-    { printf '%s\n' "${QL[@]:$QI}"; xargs -r cat < spool.list; } | awk -F'\t' 'NF >= 6 && !seen[$1]++' > all.tsv
-    xargs -r rm -f < spool.list
+    LAST_MERGE=$NOW; ls "$SPOOL"/c.* > spool.list || continue
+    { printf '%s\n' "${QL[@]:$QI}" && xargs -r cat < spool.list; } | awk -F'\t' 'NF >= 6 && !seen[$1]++' > all.tsv || continue
     # A paginated list of open PRs can omit an open head while other PRs
     # merge between pages. The verdict worker reads its PR directly.
     DROPPED=0
-    : > next.tsv
-    while IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE; do
-      [ -n "$ID" ] || continue
-      [ -n "$CONC" ] || { echo "$ID" >> watch.txt; continue; }   # not finished yet
-      [ "$CONC" = skipped ] && continue   # check-proof switched off (vars.OMA_CHECK_PROOF): the batch checker answers
-      # a fork's first run waiting for approval never runs (no artifact, no verdict): the batch checker answers it
-      [ "$CONC" = action_required ] && { touch "done/$ID.$ATT"; continue; }
-      [ -e "done/$ID.$ATT" ] && continue
-      [ -s pending.txt ] && grep -qx "$SHA" pending.txt 2>/dev/null && { touch "done/$ID.$ATT"; continue; }   # an old verdict job reports it
-      N=999999; [[ "$TITLE" =~ ([0-9]+)$ ]] && N=${BASH_REMATCH[1]}
-      # rejections and faults first: they merge nothing, so the filing order does not apply to them, and their authors
-      # should hear at once; accepted runs stay oldest pull request first
-      P=1; [ "$CONC" = success ] || [ -n "${MODE:-}" ] || P=0
-      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$P" "$N" "$ID" "$SHA" "$ATT" "$URL" "$UPD" "$CONC" "$TITLE" "${MODE:-}" >> next.tsv
-    done < all.tsv
     # one check-proof run per pull request: the newest (an older run is of an older head, which verdict_one.sh would
     # only find stale after an API call); runs of the batch checker and requeued runs are kept
-    sort -t$'\t' -k2,2n -k3,3nr next.tsv | awk -F'\t' -v D="$ROOT/done" '$10 != "" || $2 == 999999 || !seen[$2]++ {print; next} {print D "/" $3 "." $5 > "dupes.txt"}' > next_u.tsv
-    [ -s dupes.txt ] && { xargs -r touch < dupes.txt; DROPPED=$((DROPPED + $(wc -l < dupes.txt))); rm -f dupes.txt; }
-    mapfile -t QL < <(sort -t$'\t' -k1,1n -k2,2n -k3,3n next_u.tsv | cut -f3-); QI=0
+    if ! rank_merger_queue || ! load_sorted_merger_queue; then
+      echo "$(date -u +%H:%M:%S) queue: ordering failed, keeping the current queue and incoming rows" >> "$ROOT/merger_out.txt"
+    fi
     [ "$DROPPED" -gt 0 ] && echo "$(date -u +%H:%M:%S) queue: dropped $DROPPED superseded check runs, ${#QL[@]} left" >> "$ROOT/merger_out.txt"
   fi
   # every free slot takes the next item at once
