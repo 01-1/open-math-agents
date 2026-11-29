@@ -4,8 +4,6 @@ namespace OMA.S_oeis_a235892
 
 open PowerSeries Finset
 
-
-
 /-! ## Blocks: two equal pairs -/
 
 /-- `medEq` holds exactly when the four values form two equal pairs. -/
@@ -452,8 +450,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
       show 2 ≤ k + 4 by omega, show 3 ≤ k + 4 by omega, show ¬ (k + 4 = 1) by omega,
       show ¬ (k + 4 = 2) by omega, show ¬ (k + 4 = 3) by omega, if_true, if_false]
     linear_combination h'
-
-/-- Controls: the entry's data. -/
 
 /-- The conjunction stated as `main`. -/
 theorem conjecture :
