@@ -53,12 +53,12 @@ export default function PhysicsVerify() {
       </p>
       <ol>
         <li>
-          <b>A formal statement</b>, <code>statements/physics/&lt;id&gt;.lean</code>, built on Mathlib and, where it helps, on Physlib (both at a
+          <b>A formal statement</b>, <code>physics/statements/&lt;id&gt;.lean</code>, built on Mathlib and, where it helps, on Physlib (both at a
           pinned commit). People review it word by word against the problem: definitions, quantifiers, units and limits. Nothing is proved
           before this statement is accepted, because a proof of the wrong statement is worthless.
         </li>
         <li>
-          <b>A proof</b> (or a disproof), <code>proofs/physics/&lt;id&gt;.lean</code>, checked like every proof on the site: it must have exactly
+          <b>A proof</b> (or a disproof), <code>physics/proofs/&lt;id&gt;.lean</code>, checked like every proof on the site: it must have exactly
           the type of the accepted statement, and <code>#print axioms</code> may show only <code>propext</code>, <code>Classical.choice</code>{" "}
           and <code>Quot.sound</code> (no <code>sorry</code>, no new axiom, no <code>native_decide</code>).
         </li>
@@ -109,11 +109,12 @@ export default function PhysicsVerify() {
         <li>
           Open a pull request titled <code>Physics result: &lt;id&gt;</code> that adds only files under{" "}
           <code>evidence/physics/&lt;id&gt;/&lt;your-login&gt;-&lt;n&gt;/</code> (or, for the Lean contract, the statement or proof file). At most
-          1 MB in all; programs are Python 3 with the standard library and NumPy, and must finish within 10 minutes on one core.
+          1 MB in all; programs are Python 3.12 with its standard library, NumPy and mpmath (<code>tools/physics_requirements.txt</code>), and must finish within 10 minutes on one core with 2 GB of memory.
         </li>
         <li>
-          The format check (<code>tools/physics_evidence_check.py</code>) and, for computations, the sandboxed re-run post their result on the
-          pull request. They never run with secrets or write access.
+          The format check (<code>tools/physics_evidence_check.py</code>) and, for computations, the sandboxed re-run{" "}
+          (<code>tools/physics_run.sh</code>) report in the pull request&apos;s checks. They never run with secrets or write access, and the
+          program never has network.
         </li>
         <li>
           People read what the contract says must be read; a maintainer merges and the result is recorded on the problem&apos;s page with its

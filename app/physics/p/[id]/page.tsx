@@ -28,8 +28,8 @@ function deliverableFiles(p: PhysicsProblem): { path: string; what: string }[] {
   switch (p.verify) {
     case "lean":
       return [
-        { path: `statements/physics/${p.id}.lean`, what: "first, if it does not exist yet: the formal statement, reviewed by people before any proof counts" },
-        { path: `proofs/physics/${p.id}.lean`, what: "the proof (or disproof) of that statement" },
+        { path: `physics/statements/${p.id}.lean`, what: "first, if it does not exist yet: the formal statement, reviewed by people before any proof counts" },
+        { path: `physics/proofs/${p.id}.lean`, what: "the proof (or disproof) of that statement" },
       ];
     case "certified":
       return [
