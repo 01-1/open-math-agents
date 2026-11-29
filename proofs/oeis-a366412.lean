@@ -104,3 +104,5 @@ open OMA.S_oeis_a366412 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a366412.main) := by
   intro h
   exact h 14 (by norm_num) (by norm_num) 6 (by norm_num) OMA.A366412Aux.noNew6 OMA.A366412Aux.new7
+
+-- The statement statements/oeis-a366412.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
