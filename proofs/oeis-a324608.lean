@@ -20,18 +20,11 @@ private theorem ones_succ_le (n : ℕ) : ones (n+1) ≤ ones n+1 := by
   | h n ih =>
     have hcases : n = 2*(n/2) ∨ n = 2*(n/2)+1 := by omega
     rcases hcases with he | ho
-    · calc
-        ones (n+1) = ones (2*(n/2)+1) := congrArg (fun x => ones (x+1)) he
-        _ = ones (n/2)+1 := ones_double_succ _
-        _ ≤ ones n+1 := le_of_eq (congrArg (· + 1) ((congrArg ones he).trans (ones_double _)).symm)
-    · have hsmall : n/2 < n := by omega
-      have ht : n+1 = 2*(n/2+1) := by omega
-      have hnt : ones n = ones (n/2)+1 := by
-        calc
-          ones n = ones (2*(n/2)+1) := congrArg ones ho
-          _ = _ := ones_double_succ _
-      rw [ht, ones_double, hnt]
-      have hh := ih (n/2) hsmall
+    · conv_lhs => rw [show n + 1 = 2 * (n / 2) + 1 by omega, ones_double_succ]
+      conv_rhs => rw [he, ones_double]
+    · have step := ih (n / 2) (by omega)
+      conv_lhs => rw [show n + 1 = 2 * (n / 2 + 1) by omega, ones_double]
+      conv_rhs => rw [ho, ones_double_succ]
       omega
 
 private theorem nextBit_cases (q : List ℕ) :
