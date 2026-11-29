@@ -147,3 +147,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a385591.main := by
         (Nat.mul_ne_zero (hn _ p2) (hn _ p4)), ArithmeticFunction.cardFactors_mul (hn _ p2) (hn _ p4),
         ArithmeticFunction.cardFactors_apply_prime p2, ArithmeticFunction.cardFactors_apply_prime p4,
         ArithmeticFunction.cardFactors_apply_prime (by norm_num)]
+
+-- The statement statements/oeis-a385591.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
