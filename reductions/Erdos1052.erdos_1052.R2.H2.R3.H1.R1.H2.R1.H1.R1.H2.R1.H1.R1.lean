@@ -52,7 +52,7 @@ private theorem length_and_sieve {h k : ℕ} (hh : h.Prime) (high : 8 ∣ 1+h)
     _ = (w^2)^m := by rw [hw,pow_two]
     _ = w^(h-1) := by rw [←pow_mul,two_m]
     _ = 1 := ZMod.pow_card_sub_one_eq_one w0
-  have short : k<m := by
+  have short : k < m := by
     by_contra! bad
     have d : h ∣ 2^m*(h-1)+1 := by
       apply (ZMod.natCast_eq_zero_iff _ h).mp
@@ -185,7 +185,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R1_H2_R1_H1_
   obtain ⟨A,ha⟩ := one c hc powerful
   obtain ⟨C,hc'⟩ := many c hc powerful
   refine ⟨A+C,?_⟩
-  intro a S age size sub primes balance
+  intro a S b u age size sub primes balance
   let B := S.filter (fun p => 8 ∣ 1 + p ∧ (1 + p).factorization 2 % 2 = 1 ∧
       ¬ p ∣ 2 ^ a + 1 ∧ (∃ q ∈ S, p < q ∧ p ∣ 1 + q) ∧
       p % 3 = 1 ∧ ∃ r ∈ S, ∃ r' ∈ S,
