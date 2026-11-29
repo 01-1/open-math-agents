@@ -219,3 +219,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a309420.main := by
     rw [show (3 / 2 * (Real.pi / 2) - 2 + 0) = (3 * Real.pi - 8) / 4 by ring, inv_div]
   rw [e] at h
   exact h.congr (fun n => (convs_eq n).symm)
+
+-- The statement statements/oeis-a309420.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
