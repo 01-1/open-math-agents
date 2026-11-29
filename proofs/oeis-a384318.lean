@@ -118,3 +118,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a384318.main := by
     rw [Finset.mem_Icc] at this
     omega
   exact ⟨a384318_forward hpos, a384318_backward⟩
+-- Re-run after the statement or reduction merged upstream.
