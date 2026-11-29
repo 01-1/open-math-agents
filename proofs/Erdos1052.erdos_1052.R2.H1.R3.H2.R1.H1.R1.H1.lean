@@ -35,3 +35,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R1_H1_R1.H1 := by
   rw [Nat.factorization_mul (by norm_num) hpos.ne', Finsupp.add_apply,
     Nat.prime_two.factorization_self] at hfac
   omega
+-- Re-run after the statement or reduction merged upstream.
