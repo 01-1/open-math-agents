@@ -24,7 +24,32 @@ fail() { echo "$1" >&2; exit "${2:-1}"; }
 [[ "$MODE" = new || "$MODE" = replace ]] || fail "bad mode"
 printf '%s' "$FPATH" | grep -Eq "^(proofs|reductions|statements)/[A-Za-z0-9_.'-]+\.lean$" || fail "bad path"
 # the head may not have moved since the check
-[ "$($G ls-remote origin "refs/pull/$PR/head" 2>/dev/null | cut -f1)" = "$HEAD_SHA" ] || fail "the pull request's head moved"
+# The optional narrow advertisement still reads the live remote. Only a complete
+# positive reply can replace ls-remote. Shadow mode always uses the ordinary read.
+verify_current_head() {
+  local policy="${GITHUB_WORKSPACE:-}/base/.github/merger-head-reads"
+  local slot="${PWD##*/work_}" mode limit expiry extra start matched=no current
+  if [[ -n ${GITHUB_WORKSPACE:-} && -r $policy && $slot =~ ^[1-9][0-9]*$ ]] &&
+      read -r mode limit expiry extra < "$policy" &&
+      [[ ( $mode == use || $mode == shadow ) && -z $extra && $limit =~ ^[1-9][0-9]?$ &&
+         $expiry =~ ^[1-9][0-9]{9}$ ]] &&
+      (( slot <= limit && ${EPOCHSECONDS:-$(date -u +%s)} < expiry )); then
+    start=$(date +%s%3N)
+    python3 -I base/tools/verify_writer_head.py && matched=yes
+    if [[ $PR == *0 || $matched == no ]]; then
+      echo "$(date -u +%H:%M:%S) writer head: $mode #$PR matched=$matched ms=$(( $(date +%s%3N) - start ))" >> "$GITHUB_WORKSPACE/merger_out.txt"
+    fi
+    [[ $mode != use || $matched != yes ]] || return 0
+  else
+    mode=ordinary
+  fi
+  current=$($G ls-remote origin "refs/pull/$PR/head" 2>/dev/null | cut -f1) || return 1
+  if [[ $mode == shadow && $matched == yes && $current != "$HEAD_SHA" ]]; then
+    echo "$(date -u +%H:%M:%S) writer head: shadow disagreement for #$PR" >> "$GITHUB_WORKSPACE/merger_out.txt"
+  fi
+  [[ $current == "$HEAD_SHA" ]]
+}
+verify_current_head || fail "the pull request's head moved"
 $G cat-file -e "$HEAD_SHA^{commit}" 2>/dev/null || $G fetch -q --no-tags --depth 1 origin "refs/pull/$PR/head" || fail "cannot fetch the head"
 BLOB=$($G rev-parse "$HEAD_SHA:$FPATH" 2>/dev/null) || fail "the file is not in the head"
 MSG="${TITLE:-$FPATH} (#$PR)"

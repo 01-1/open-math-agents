@@ -6,7 +6,7 @@ python3 -I "$repo/tests/test_batch_artifacts.py"
 python3 -I "$repo/tests/test_batch_handover.py"
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-export FIXTURE=$scratch REPO=fixture/repo MAX_SHARDS=0
+export FIXTURE=$scratch REPO=fixture/repo MAX_SHARDS=0 GITHUB_SERVER_URL="file://$scratch/remotes"
 export SHARD=0 SHARDS=1 WS=$repo BC="$scratch/state" OUT="$scratch/state"
 mkdir -p "$scratch/bin" "$scratch/prior"
 export PATH="$scratch/bin:$PATH"
@@ -27,8 +27,8 @@ case "$*" in
   *'artifacts?name=bcensus'*) printf '1\t42\n' ;;
   *'actions/runs/42 '*) echo 42 ;;
   *'artifacts/1/zip') cat "$FIXTURE/prior.zip" ;;
-  *'branches/merger-state '*) printf '%040d\t%s\n' 1 "$SAVED" ;;
-  *'contents/done.list?'*) cat "$FIXTURE/markers" ;;
+  *'branches/merger-state '*) [ "${NO_BRANCH:-0}" = 0 ] && printf '%s\t%s\n' "${FIXTURE_SHA:-0000000000000000000000000000000000000001}" "$SAVED" ;;
+  *'contents/done.list?'*) [ "${NO_DONE:-0}" = 0 ] && cat "$FIXTURE/markers" ;;
   *'contents/queue.tsv?'*) [ "${NO_QUEUE:-0}" = 0 ] && cat "$FIXTURE/queue" ;;
   *'check-proof.yml/runs?'*|*'search/issues?'*) exit 0 ;;
   *) echo "unexpected API request $*" >&2; exit 1 ;;
@@ -140,6 +140,48 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   [[ $(pick 0) == "11 $head1 m1" ]]
 )
 
+# The REST API can time out on a large checkpoint. Its replacement is a
+# bounded Git read; only a fresh, complete queue can establish a lost review.
+(
+  remote="$scratch/remotes/fixture/repo.git"
+  git init -q -b merger-state "$remote"
+  git -C "$remote" config user.name Replay
+  git -C "$remote" config user.email replay@example.com
+  cp "$scratch/markers" "$remote/done.list"
+  printf '99\t%s\t1\thttps://github.com/fixture/repo/actions/runs/99\tdate\tsuccess\tcheck-proof #3\n' "$queued" > "$remote/queue.tsv"
+  git -C "$remote" add done.list queue.tsv
+  git -C "$remote" commit -qm checkpoint
+  pin=$(git -C "$remote" rev-parse HEAD)
+  NO_BRANCH=1 bash "$repo/tools/batch_census.sh"
+  [[ $(cat "$BC/reviewed.tsv") == "$(printf '2\t%s' "$reviewed")" ]]
+  [[ $(cat "$BC/recheck.tsv") == "$(printf '1\t%s\t%s' "$lost" "$old")" ]]
+  [[ $(tail -1 "$BC/green-queue.tsv") == "$(printf '3\t%s' "$queued")" ]]
+  cp "$BC/recheck.tsv" "$scratch/expected-recheck"
+  cp "$BC/reviewed.tsv" "$scratch/expected-reviewed"
+  # A newer checkpoint now makes #1 ineligible. A partial API read of the
+  # earlier commit must finish from that same commit, even after the ref moves.
+  printf 'pr.1.%s\n' "$lost" >> "$remote/done.list"
+  git -C "$remote" commit -qam newer
+  NO_DONE=1 FIXTURE_SHA="$pin" bash "$repo/tools/batch_census.sh"
+  cmp "$BC/reviewed.tsv" "$scratch/expected-reviewed"
+  cmp "$BC/recheck.tsv" "$scratch/expected-recheck"
+  NO_QUEUE=1 FIXTURE_SHA="$pin" bash "$repo/tools/batch_census.sh"
+  cmp "$BC/recheck.tsv" "$scratch/expected-recheck"
+  # A failed queue read retains positive receipts only. It must not recover
+  # from the previous invocation's queue or infer a decision from an old one.
+  git -C "$remote" rm -q queue.tsv
+  git -C "$remote" commit -qm 'missing optional queue'
+  NO_BRANCH=1 bash "$repo/tools/batch_census.sh"
+  [[ -s "$BC/reviewed.tsv" && ! -s "$BC/recheck.tsv" && ! -s "$BC/green-queue.tsv" ]]
+  cp "$scratch/queue" "$remote/queue.tsv"
+  git -C "$remote" add queue.tsv
+  GIT_COMMITTER_DATE="$old +0000" git -C "$remote" commit -qm 'old checkpoint'
+  NO_BRANCH=1 bash "$repo/tools/batch_census.sh"
+  [[ -s "$BC/reviewed.tsv" && ! -s "$BC/recheck.tsv" && ! -s "$BC/green-queue.tsv" ]]
+  NO_BRANCH=1 GITHUB_SERVER_URL="file://$scratch/absent" bash "$repo/tools/batch_census.sh"
+  [[ ! -s "$BC/reviewed.tsv" && ! -s "$BC/recheck.tsv" && ! -s "$BC/green-queue.tsv" ]]
+)
+
 # An unavailable pinned commit sends only its chunk through named refs. A ref
 # that moved during either fetch is never described as the earlier merge.
 (
@@ -172,6 +214,35 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   [[ $(git -C "$WS" rev-parse refs/oma/m/10) = "$merged" && $(git -C "$WS" rev-parse refs/oma/m/11) = "$merged" ]]
   [[ $(cat "$BC/new_m.txt") = "$merged" ]]
   cut -f1,2,4,5,6 "$BC/meta.tsv" > "$BC/actual"; cmp "$BC/expected" "$BC/actual"
+  # One interrupted tree read must not turn the first file of a two-file PR
+  # into a reusable route. Other complete diffs and the later retry survive.
+  git -C "$remote" checkout -q submitted
+  echo second > "$remote/proofs/second.lean"
+  git -C "$remote" add proofs/second.lean && git -C "$remote" commit -qm second
+  two_head=$(git -C "$remote" rev-parse HEAD)
+  git -C "$remote" checkout -q --detach "$merged^1"
+  git -C "$remote" merge -q --no-ff submitted -m two
+  two_merge=$(git -C "$remote" rev-parse HEAD)
+  git -C "$remote" update-ref refs/pull/12/merge "$two_merge"
+  printf '10 %s %s\n12 %s %s\n' "$head" "$merged" "$two_head" "$two_merge" > "$BC/open.txt"
+  : > "$BC/meta.tsv"
+  git() {
+    if [[ " $* " != *" diff-tree "* ]]; then command git "$@"; return; fi
+    local pairs; pairs=$(cat)
+    if grep -q "^$two_merge " <<< "$pairs"; then
+      command git "$@" <<< "$(grep "^$two_merge " <<< "$pairs")" | sed -n '1,2p'
+      return 1
+    fi
+    command git "$@" <<< "$pairs"
+  }
+  describe
+  cut -f1,2,4,5,6 "$BC/meta.tsv" > "$BC/actual"; cmp "$BC/expected" "$BC/actual"
+  unset -f git
+  describe
+  [[ $(awk -F'\t' -v m="$two_merge" '$1 == m {print $4}' "$BC/meta.tsv") == 2 ]]
+  python3 -I "$repo/tools/batch_routes.py" publish "$BC/meta.tsv" "$BC/routes.tsv" 0 1
+  [[ $(cut -f1 "$BC/routes.tsv") == "$merged" ]]
+
 )
 
 # A terminal receipt can precede a batch result for the same revision. A cold
