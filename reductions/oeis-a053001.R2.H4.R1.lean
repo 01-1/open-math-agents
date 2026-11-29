@@ -6,7 +6,7 @@ namespace OMA.R_oeis_a053001_R2_H4_R1
 open Finset ArithmeticFunction
 open scoped ArithmeticFunction
 
-/-! H1 is a finite bit-length certificate. H2 and H3 are independently estimable smaller-factor sums. H4 bounds a signed aggregate over distinct shifts of the Möbius function at four explicit pairs per scale. The proof transfers those correlations into von Mangoldt mass on each square and uses the parent Liouville detector. -/
+/-! H1 is a finite bit-length certificate. H2 and H3 are independently estimable smaller-factor sums. H4 bounds only the total excess of unusually negative Möbius windows at four pairs per scale. The optional theorem four_shifts_suffice derives H4 from signed correlations over four distinct shifts. The main theorem transfers the one-sided bound into von Mangoldt mass on every square. -/
 
 def H1 : Prop :=
   ∀ N : ℕ, 10^12 ≤ N → N+1 < 2^22400 →
@@ -37,9 +37,9 @@ def H4 : Prop :=
     let test (lo hi : ℕ) : Prop :=
       let i := 20*K-lo
       let t := 2^(10*s-hi-s/20)
-      let values (b : ℕ) := (((range t).sort (· ≤ ·)).map (fun j => b+j+1)).map moebius
-      64*(∑ b ∈ range (2^i), (((values b).sublistsLen 4).map List.prod).sum) ≤
-        ((2^(40+i/100)*2^i*t^2:ℕ):ℤ)
+      let W (b : ℕ) : ℤ := ∑ j ∈ range t, moebius (b+j+1)
+      1024*(K:ℝ)*(∑ b ∈ Ico (2^(11*s)) (2^i),
+        max (-(W b:ℝ)-2*((t:ℝ)/(256*(i:ℝ)^2))) 0) ≤ ((2^(10*s):ℕ):ℝ)*(t:ℝ)
     test 0 u ∧ test u v ∧ test v w ∧ test w (9*K)
 
 theorem band_majorant (j : ℕ) (hj : 17 ≤ j) : 128*(j+1) ≤ 2^(j-5) := by
@@ -320,7 +320,18 @@ theorem mass_le_difference (N : ℕ) (hN : 3 ≤ N) :
 
 set_option maxHeartbeats 5000000 in
 set_option maxRecDepth 8192 in
-theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
+theorem four_shifts_suffice (correlations : ∀ s : ℕ, 2240 ≤ s →
+    let K := s+1
+    let u := (19*K+3)/4
+    let v := (43*K+5)/6
+    let w := (42*K+4)/5
+    let test (lo hi : ℕ) : Prop :=
+      let i := 20*K-lo
+      let t := 2^(10*s-hi-s/20)
+      let values (b : ℕ) := (((range t).sort (· ≤ ·)).map (fun j => b+j+1)).map moebius
+      64*(∑ b ∈ range (2^i), (((values b).sublistsLen 4).map List.prod).sum) ≤
+        ((2^(40+i/100)*2^i*t^2:ℕ):ℤ)
+    test 0 u ∧ test u v ∧ test v w ∧ test w (9*K)) : H4 := by
   let cut1 (s : ℕ) := (19*(s+1)+3)/4
 
   let cut2 (s : ℕ) := (43*(s+1)+5)/6
@@ -343,15 +354,6 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
     dsimp [admissible,cut1,cut2,cut3,exponent]
     refine ⟨?_,?_,?_,?_⟩ <;> refine ⟨?_,?_,?_,?_⟩ <;> omega
 
-  have edge {s i j : ℕ} (hs : 2240 ≤ s) (h : admissible s i j) :
-      100000*(s+1)*2^j*T s j ≤ 2^(10*s) := by
-    have hk := K_bound hs
-    calc
-      _ ≤ 2^17*2^(s/128-5)*2^j*2^(exponent s j) :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul (by decide) hk))
-      _ = 2^(17+(s/128-5)+j+exponent s j) := by rw [← pow_add,← pow_add,← pow_add]
-      _ ≤ _ := Nat.pow_le_pow_right (by decide) h.2.2.1
-
   have scale {s i j : ℕ} (hs : 2240 ≤ s) (h : admissible s i j) :
       1024*(s+1)*(256*i^2)^3*(2^(40+i/100)*2^i) ≤ 2^(10*s)*(T s j)^2 := by
     have hk := K_bound hs
@@ -369,38 +371,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
       _ ≤ 2^(10*s+2*exponent s j) := Nat.pow_le_pow_right (by decide) h.2.2.2
       _ = _ := by dsimp [T]; rw [← pow_mul,← pow_add,Nat.mul_comm 2 (exponent s j)]
 
-  let leftEnd (n m : ℕ) := max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))
-
-  let rightEnd (n m : ℕ) := (n^2-1)/m
-
-  let middleValue (n m : ℕ) : ℤ := ∑ d ∈ Ioc (leftEnd n m) (rightEnd n m), moebius d
-
   let window (f : ℕ → ℤ) (T b : ℕ) := ∑ j ∈ range T, f (b+j)
-
-  have smooth (f : ℕ → ℤ) (hf : ∀ n, |f n| ≤ 1) (l r T : ℕ) :
-      |(∑ b ∈ Ico l r, window f T b) - (T:ℤ)*window f (r-l) l| ≤ 2*(T:ℤ)^2 := by
-    rw [sum_Ico_eq_sum_range]
-    dsimp only [window]
-    rw [sum_comm]
-    exact weighted_shifts f hf l (r-l) T
-
-  have signed_family (I : Finset ℕ) (l r : ℕ → ℕ)
-      (disj : (↑I : Set ℕ).PairwiseDisjoint (fun q => Ico (l q) (r q)))
-      (f : ℕ → ℤ) (hf : ∀ n, |f n| ≤ 1) (T : ℕ) :
-      (T:ℤ)*(∑ q ∈ I, -window f (r q-l q) (l q)) ≤
-        2*(I.card:ℤ)*(T:ℤ)^2 +
-          ∑ b ∈ I.biUnion (fun q => Ico (l q) (r q)), -window f T b := by
-    rw [sum_biUnion disj, mul_sum]
-    have each (q : ℕ) : (T:ℤ)*(-window f (r q-l q) (l q)) ≤
-        2*(T:ℤ)^2 + ∑ b ∈ Ico (l q) (r q), -window f T b := by
-      rw [sum_neg_distrib, mul_neg]
-      have s := (le_abs_self _).trans (smooth f hf (l q) (r q) T)
-      linarith
-    have all := sum_le_sum (s := I) (fun q _ => each q)
-    simpa only [sum_add_distrib,sum_const,nsmul_eq_mul] using
-      (show (∑ q ∈ I, (T:ℤ)*(-window f (r q-l q) (l q))) ≤
-        ∑ q ∈ I, (2*(T:ℤ)^2 + ∑ b ∈ Ico (l q) (r q), -window f T b) from all) |>.trans_eq (by
-          simp [sum_add_distrib]; ring)
 
   let mobiusWindow (T b : ℕ) : ℤ := window (fun n => moebius (n+1)) T b
 
@@ -460,6 +431,196 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
     induction l with
     | nil => simp [sqMass]
     | cons a l ih => exact add_nonneg (sq_nonneg a) ih
+
+  let bandExcess (s i T : ℕ) (τ : ℝ) : ℝ :=
+    ∑ b ∈ Ico (2^(11*s)) (2^i), max (-(mobiusWindow T b:ℝ)-τ) 0
+
+  let fourthThreshold (i t : ℕ) : ℝ := (t:ℝ)/(256*(i:ℝ)^2)
+
+  let fourthMoment (i t : ℕ) : ℝ :=
+    ∑ b ∈ range (2^i), (max (-(mobiusWindow t b:ℝ)-fourthThreshold i t) 0)^4
+
+  let fourthBound (i t : ℕ) : Prop :=
+    fourthMoment i t ≤ ((2^(40+i/100)*2^i:ℕ):ℝ)*(t:ℝ)^2
+
+  let tailBound (s i t : ℕ) : Prop :=
+    1024*((s+1:ℕ):ℝ)*bandExcess s i t (2*fourthThreshold i t) ≤ ((2^(10*s):ℕ):ℝ)*(t:ℝ)
+
+  have moment_tail {s i j : ℕ} (hs : 2240 ≤ s) (band : admissible s i j)
+      (moment : fourthBound i (T s j)) : tailBound s i (T s j) := by
+    have il := band.1
+    let K := s+1
+    let a := fourthThreshold i (T s j)
+    let D := bandExcess s i (T s j) (2*a)
+    let c := 256*(i:ℝ)^2
+    let U := Ico (2^(11*s)) (2^i)
+    let u := fun b => -(mobiusWindow (T s j) b:ℝ)
+    have iPos : 0 < i := by omega
+    have hc : 0 < c := by dsimp [c]; positivity
+    have ht : 0 < (T s j:ℝ) := by dsimp [T]; positivity
+    have hk : 0 ≤ (K:ℝ) := by positivity
+    have apos : 0 ≤ a := (div_pos ht hc).le
+    have partialBound : (∑ b ∈ U, (max (u b-a) 0)^4) ≤ fourthMoment i (T s j) := by
+      apply sum_le_sum_of_subset_of_nonneg
+      · intro b hb
+        exact mem_range.mpr (mem_Ico.mp hb).2
+      · intro b _ _
+        positivity
+    have smoothing : D*(T s j:ℝ)^3 ≤ c^3*fourthMoment i (T s j) :=
+      (clipped_moment U u ht hc).trans
+        (mul_le_mul_of_nonneg_left partialBound (pow_nonneg hc.le 3))
+    have scale : 1024*(K:ℝ)*c^3*((2^(40+i/100)*2^i:ℕ):ℝ) ≤
+        ((2^(10*s):ℕ):ℝ)*(T s j:ℝ)^2 := by
+      dsimp [c]
+      exact_mod_cast scale hs band
+    exact transfer hk ht hc.le smoothing moment scale
+
+  let fourBounds (s : ℕ) : Prop :=
+    let E := 20*(s+1)
+    fourthBound E (T s (cut1 s)) ∧ fourthBound (E-cut1 s) (T s (cut2 s)) ∧
+      fourthBound (E-cut2 s) (T s (cut3 s)) ∧ fourthBound (E-cut3 s) (T s (9*(s+1)))
+
+  let allTails (s : ℕ) : Prop :=
+    let E := 20*(s+1)
+    tailBound s E (T s (cut1 s)) ∧ tailBound s (E-cut1 s) (T s (cut2 s)) ∧
+      tailBound s (E-cut2 s) (T s (cut3 s)) ∧ tailBound s (E-cut3 s) (T s (9*(s+1)))
+
+  let shifts (b t : ℕ) := ((range t).sort (· ≤ ·)).map (fun j => b+j+1)
+
+  let fourCorrelation (i t : ℕ) : ℤ :=
+    ∑ b ∈ range (2^i), es 4 ((shifts b t).map moebius)
+
+  let correlationBound (i t : ℕ) : Prop :=
+    64*fourCorrelation i t ≤ ((2^(40+i/100)*2^i*t^2:ℕ):ℤ)
+
+  have window_le_corr (b t : ℕ) (ht : 1 ≤ t) :
+      (mobiusWindow t b)^4 ≤ 48*es 4 ((shifts b t).map moebius)+42*(t:ℤ)^2 := by
+    let l := (shifts b t).map moebius
+    have eq : mobiusWindow t b = l.sum := by
+      have h := List.sum_toFinset (fun j => moebius (b+j+1)) ((range t).sort_nodup (· ≤ ·))
+      have r : (List.range t).toFinset = range t := by ext k; simp
+      simpa [r,l,shifts,mobiusWindow,window,List.map_map,Function.comp_def] using h
+    have m := mobius_fourth (shifts b t)
+    change l.sum^4 ≤ 48*es 4 l+30*(sqMass l)^2+12*sqMass l at m
+    have lb := sqmass_nonneg l
+    have ub : sqMass l ≤ t := by simpa [l,shifts] using sqmass_card (shifts b t)
+    have sq := pow_le_pow_left₀ lb ub 2
+    have ti : 1 ≤ (t:ℤ) := by exact_mod_cast ht
+    have t2 : (t:ℤ) ≤ (t:ℤ)^2 := by nlinarith only [mul_nonneg (show 0 ≤ (t:ℤ)-1 by omega) (show 0 ≤ (t:ℤ) by omega)]
+    rw [eq]
+    nlinarith only [m,sq,ub,t2]
+
+  have fourth_of_correlation (i t : ℕ) (ht : 1 ≤ t) (corr : correlationBound i t) :
+      fourthBound i t := by
+    classical
+    have base := sum_le_sum (s := range (2^i)) (fun b _ => window_le_corr b t ht)
+    simp only [sum_add_distrib,← mul_sum,sum_const,card_range,nsmul_eq_mul] at base
+    change (∑ b ∈ range (2^i), (mobiusWindow t b)^4) ≤
+      48*fourCorrelation i t+42*(((2^i:ℕ):ℤ)*(t:ℤ)^2) at base
+    have big : (168:ℕ) ≤ 2^(40+i/100) :=
+      (by decide : 168 ≤ 2^40).trans (Nat.pow_le_pow_right (by decide) (by omega))
+    have diag : 168*(2^i:ℕ)*t^2 ≤ 2^(40+i/100)*2^i*t^2 :=
+      Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ big)
+    have diag' : (168:ℤ)*((2^i:ℕ):ℤ)*(t:ℤ)^2 ≤ ((2^(40+i/100)*2^i*t^2:ℕ):ℤ) := by exact_mod_cast diag
+    change 64*fourCorrelation i t ≤ ((2^(40+i/100)*2^i*t^2:ℕ):ℤ) at corr
+    have full : (∑ b ∈ range (2^i), (mobiusWindow t b)^4) ≤ ((2^(40+i/100)*2^i*t^2:ℕ):ℤ) := by
+      linarith only [base,diag',corr]
+    have fullR : (∑ b ∈ range (2^i), (mobiusWindow t b:ℝ)^4) ≤
+        ((2^(40+i/100)*2^i:ℕ):ℝ)*(t:ℝ)^2 := by exact_mod_cast full
+    apply le_trans _ fullR
+    apply sum_le_sum
+    intro b _
+    have hz : 0 ≤ fourthThreshold i t := by dsimp only [fourthThreshold]; positivity
+    have le : max (-(mobiusWindow t b:ℝ)-fourthThreshold i t) 0 ≤ |(mobiusWindow t b:ℝ)| := by
+      apply max_le _ (abs_nonneg _)
+      linarith only [neg_le_abs (mobiusWindow t b:ℝ),hz]
+    simpa only [(by decide : Even 4).pow_abs] using pow_le_pow_left₀ (le_max_right ..) le 4
+
+  let fourCorrelationBounds (s : ℕ) : Prop :=
+    let E := 20*(s+1)
+    correlationBound E (T s (cut1 s)) ∧ correlationBound (E-cut1 s) (T s (cut2 s)) ∧
+      correlationBound (E-cut2 s) (T s (cut3 s)) ∧ correlationBound (E-cut3 s) (T s (9*(s+1)))
+
+  have four_moments_of_correlations {s : ℕ} (h : fourCorrelationBounds s) : fourBounds s := by
+    obtain ⟨a,b,c,d⟩ := h
+    exact ⟨fourth_of_correlation _ _ (Nat.one_le_pow _ _ (by decide)) a, fourth_of_correlation _ _ (Nat.one_le_pow _ _ (by decide)) b,
+      fourth_of_correlation _ _ (Nat.one_le_pow _ _ (by decide)) c, fourth_of_correlation _ _ (Nat.one_le_pow _ _ (by decide)) d⟩
+
+  intro s hs
+  obtain ⟨ba,bb,bc,bd⟩ := bands hs
+  have m : fourCorrelationBounds s := correlations s hs
+  obtain ⟨ma,mb,mc,md⟩ := four_moments_of_correlations m
+  show allTails s
+  exact ⟨moment_tail hs ba ma,moment_tail hs bb mb,moment_tail hs bc mc,moment_tail hs bd md⟩
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 8192 in
+theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
+  let cut1 (s : ℕ) := (19*(s+1)+3)/4
+
+  let cut2 (s : ℕ) := (43*(s+1)+5)/6
+
+  let cut3 (s : ℕ) := (42*(s+1)+4)/5
+
+  let exponent (s j : ℕ) := 10*s-j-s/20
+
+  let T (s j : ℕ) := 2^(exponent s j)
+
+  let admissible (s i j : ℕ) : Prop :=
+    11*(s+1) ≤ i ∧ i ≤ 20*(s+1) ∧
+    17+(s/128-5)+j+exponent s j ≤ 10*s ∧
+    10+17*3+40+i/100+i+(s/128-5)*7 ≤ 10*s+2*exponent s j
+
+  have bands {s : ℕ} (hs : 2240 ≤ s) :
+      let E := 20*(s+1)
+      admissible s E (cut1 s) ∧ admissible s (E-cut1 s) (cut2 s) ∧
+      admissible s (E-cut2 s) (cut3 s) ∧ admissible s (E-cut3 s) (9*(s+1)) := by
+    dsimp [admissible,cut1,cut2,cut3,exponent]
+    refine ⟨?_,?_,?_,?_⟩ <;> refine ⟨?_,?_,?_,?_⟩ <;> omega
+
+  have edge {s i j : ℕ} (hs : 2240 ≤ s) (h : admissible s i j) :
+      100000*(s+1)*2^j*T s j ≤ 2^(10*s) := by
+    have hk := K_bound hs
+    calc
+      _ ≤ 2^17*2^(s/128-5)*2^j*2^(exponent s j) :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul (by decide) hk))
+      _ = 2^(17+(s/128-5)+j+exponent s j) := by rw [← pow_add,← pow_add,← pow_add]
+      _ ≤ _ := Nat.pow_le_pow_right (by decide) h.2.2.1
+
+  let leftEnd (n m : ℕ) := max ((n-1)^2/m) (Nat.nthRoot 10 (n^11))
+
+  let rightEnd (n m : ℕ) := (n^2-1)/m
+
+  let middleValue (n m : ℕ) : ℤ := ∑ d ∈ Ioc (leftEnd n m) (rightEnd n m), moebius d
+
+  let window (f : ℕ → ℤ) (T b : ℕ) := ∑ j ∈ range T, f (b+j)
+
+  have smooth (f : ℕ → ℤ) (hf : ∀ n, |f n| ≤ 1) (l r T : ℕ) :
+      |(∑ b ∈ Ico l r, window f T b) - (T:ℤ)*window f (r-l) l| ≤ 2*(T:ℤ)^2 := by
+    rw [sum_Ico_eq_sum_range]
+    dsimp only [window]
+    rw [sum_comm]
+    exact weighted_shifts f hf l (r-l) T
+
+  have signed_family (I : Finset ℕ) (l r : ℕ → ℕ)
+      (disj : (↑I : Set ℕ).PairwiseDisjoint (fun q => Ico (l q) (r q)))
+      (f : ℕ → ℤ) (hf : ∀ n, |f n| ≤ 1) (T : ℕ) :
+      (T:ℤ)*(∑ q ∈ I, -window f (r q-l q) (l q)) ≤
+        2*(I.card:ℤ)*(T:ℤ)^2 +
+          ∑ b ∈ I.biUnion (fun q => Ico (l q) (r q)), -window f T b := by
+    rw [sum_biUnion disj, mul_sum]
+    have each (q : ℕ) : (T:ℤ)*(-window f (r q-l q) (l q)) ≤
+        2*(T:ℤ)^2 + ∑ b ∈ Ico (l q) (r q), -window f T b := by
+      rw [sum_neg_distrib, mul_neg]
+      have s := (le_abs_self _).trans (smooth f hf (l q) (r q) T)
+      linarith
+    have all := sum_le_sum (s := I) (fun q _ => each q)
+    simpa only [sum_add_distrib,sum_const,nsmul_eq_mul] using
+      (show (∑ q ∈ I, (T:ℤ)*(-window f (r q-l q) (l q))) ≤
+        ∑ q ∈ I, (2*(T:ℤ)^2 + ∑ b ∈ Ico (l q) (r q), -window f T b) from all) |>.trans_eq (by
+          simp [sum_add_distrib]; ring)
+
+  let mobiusWindow (T b : ℕ) : ℤ := window (fun n => moebius (n+1)) T b
 
   have as_window (n m : ℕ) : middleValue n m =
       mobiusWindow (rightEnd n m-leftEnd n m) (leftEnd n m) := by
@@ -679,17 +840,14 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
 
   let fourthThreshold (i t : ℕ) : ℝ := (t:ℝ)/(256*(i:ℝ)^2)
 
-  let fourthMoment (i t : ℕ) : ℝ :=
-    ∑ b ∈ range (2^i), (max (-(mobiusWindow t b:ℝ)-fourthThreshold i t) 0)^4
+  let tailBound (s i t : ℕ) : Prop :=
+    1024*((s+1:ℕ):ℝ)*bandExcess s i t (2*fourthThreshold i t) ≤ ((2^(10*s):ℕ):ℝ)*(t:ℝ)
 
-  let fourthBound (i t : ℕ) : Prop :=
-    fourthMoment i t ≤ ((2^(40+i/100)*2^i:ℕ):ℝ)*(t:ℝ)^2
-
-  have fourth_group {s n i j : ℕ} (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
+  have tail_group {s n i j : ℕ} (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
       (hi : n < 2^(10*(s+1))) (band : admissible s i j)
       (I : Finset ℕ) (sub : I ⊆ cofactors n)
       (ends : ∀ m ∈ I, rightEnd n m ≤ 2^i)
-      (card : I.card ≤ 2^j) (moment : fourthBound i (T s j)) :
+      (card : I.card ≤ 2^j) (rawTail : tailBound s i (T s j)) :
       160*((s+1:ℕ):ℝ)*((∑ m ∈ I, -middleValue n m:ℤ):ℝ) ≤ n := by
     have il := band.1
     have edge := (Nat.mul_le_mul_right (T s j) (Nat.mul_le_mul_left (100000*(s+1)) card)).trans
@@ -698,27 +856,12 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
     let a := fourthThreshold i (T s j)
     let D := bandExcess s i (T s j) (2*a)
     let c := 256*(i:ℝ)^2
-    let U := Ico (2^(11*s)) (2^i)
-    let u := fun b => -(mobiusWindow (T s j) b:ℝ)
     have iPos : 0 < i := by omega
     have hc : 0 < c := by dsimp [c]; positivity
     have ht : 0 < (T s j:ℝ) := by dsimp [T]; positivity
     have hk : 0 ≤ (K:ℝ) := by positivity
     have apos : 0 ≤ a := (div_pos ht hc).le
-    have partialBound : (∑ b ∈ U, (max (u b-a) 0)^4) ≤ fourthMoment i (T s j) := by
-      apply sum_le_sum_of_subset_of_nonneg
-      · intro b hb
-        exact mem_range.mpr (mem_Ico.mp hb).2
-      · intro b _ _
-        positivity
-    have smoothing : D*(T s j:ℝ)^3 ≤ c^3*fourthMoment i (T s j) :=
-      (clipped_moment U u ht hc).trans
-        (mul_le_mul_of_nonneg_left partialBound (pow_nonneg hc.le 3))
-    have scale : 1024*(K:ℝ)*c^3*((2^(40+i/100)*2^i:ℕ):ℝ) ≤
-        ((2^(10*s):ℕ):ℝ)*(T s j:ℝ)^2 := by
-      dsimp [c]
-      exact_mod_cast scale hs band
-    have rare := transfer hk ht hc.le smoothing moment scale
+    have rare : 1024*(K:ℝ)*D ≤ ((2^(10*s):ℕ):ℝ)*(T s j:ℝ) := rawTail
     have normal : 8192*(K:ℝ)^2*(2*a) ≤ T s j := by
       have il' : 11*(K:ℝ) ≤ i := by exact_mod_cast il
       have comp := pow_le_pow_left₀ (show 0 ≤ 11*(K:ℝ) by positivity) il' 2
@@ -732,71 +875,10 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
     · exact rare.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast lo) ht.le)
     · exact group_raw I (2*a) (by positivity) (by omega) lo hi sub ends
 
-  let fourBounds (s : ℕ) : Prop :=
+  let allTails (s : ℕ) : Prop :=
     let E := 20*(s+1)
-    fourthBound E (T s (cut1 s)) ∧ fourthBound (E-cut1 s) (T s (cut2 s)) ∧
-      fourthBound (E-cut2 s) (T s (cut3 s)) ∧ fourthBound (E-cut3 s) (T s (9*(s+1)))
-
-  let shifts (b t : ℕ) := ((range t).sort (· ≤ ·)).map (fun j => b+j+1)
-
-  let fourCorrelation (i t : ℕ) : ℤ :=
-    ∑ b ∈ range (2^i), es 4 ((shifts b t).map moebius)
-
-  let correlationBound (i t : ℕ) : Prop :=
-    64*fourCorrelation i t ≤ ((2^(40+i/100)*2^i*t^2:ℕ):ℤ)
-
-  have window_le_corr (b t : ℕ) (ht : 1 ≤ t) :
-      (mobiusWindow t b)^4 ≤ 48*es 4 ((shifts b t).map moebius)+42*(t:ℤ)^2 := by
-    let l := (shifts b t).map moebius
-    have eq : mobiusWindow t b = l.sum := by
-      have h := List.sum_toFinset (fun j => moebius (b+j+1)) ((range t).sort_nodup (· ≤ ·))
-      have r : (List.range t).toFinset = range t := by ext k; simp
-      simpa [r,l,shifts,mobiusWindow,window,List.map_map,Function.comp_def] using h
-    have m := mobius_fourth (shifts b t)
-    change l.sum^4 ≤ 48*es 4 l+30*(sqMass l)^2+12*sqMass l at m
-    have lb := sqmass_nonneg l
-    have ub : sqMass l ≤ t := by simpa [l,shifts] using sqmass_card (shifts b t)
-    have sq := pow_le_pow_left₀ lb ub 2
-    have ti : 1 ≤ (t:ℤ) := by exact_mod_cast ht
-    have t2 : (t:ℤ) ≤ (t:ℤ)^2 := by nlinarith only [mul_nonneg (show 0 ≤ (t:ℤ)-1 by omega) (show 0 ≤ (t:ℤ) by omega)]
-    rw [eq]
-    nlinarith only [m,sq,ub,t2]
-
-  have fourth_of_correlation (i t : ℕ) (ht : 1 ≤ t) (corr : correlationBound i t) :
-      fourthBound i t := by
-    classical
-    have base := sum_le_sum (s := range (2^i)) (fun b _ => window_le_corr b t ht)
-    simp only [sum_add_distrib,← mul_sum,sum_const,card_range,nsmul_eq_mul] at base
-    change (∑ b ∈ range (2^i), (mobiusWindow t b)^4) ≤
-      48*fourCorrelation i t+42*(((2^i:ℕ):ℤ)*(t:ℤ)^2) at base
-    have big : (168:ℕ) ≤ 2^(40+i/100) :=
-      (by decide : 168 ≤ 2^40).trans (Nat.pow_le_pow_right (by decide) (by omega))
-    have diag : 168*(2^i:ℕ)*t^2 ≤ 2^(40+i/100)*2^i*t^2 :=
-      Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ big)
-    have diag' : (168:ℤ)*((2^i:ℕ):ℤ)*(t:ℤ)^2 ≤ ((2^(40+i/100)*2^i*t^2:ℕ):ℤ) := by exact_mod_cast diag
-    change 64*fourCorrelation i t ≤ ((2^(40+i/100)*2^i*t^2:ℕ):ℤ) at corr
-    have full : (∑ b ∈ range (2^i), (mobiusWindow t b)^4) ≤ ((2^(40+i/100)*2^i*t^2:ℕ):ℤ) := by
-      linarith only [base,diag',corr]
-    have fullR : (∑ b ∈ range (2^i), (mobiusWindow t b:ℝ)^4) ≤
-        ((2^(40+i/100)*2^i:ℕ):ℝ)*(t:ℝ)^2 := by exact_mod_cast full
-    apply le_trans _ fullR
-    apply sum_le_sum
-    intro b _
-    have hz : 0 ≤ fourthThreshold i t := by dsimp only [fourthThreshold]; positivity
-    have le : max (-(mobiusWindow t b:ℝ)-fourthThreshold i t) 0 ≤ |(mobiusWindow t b:ℝ)| := by
-      apply max_le _ (abs_nonneg _)
-      linarith only [neg_le_abs (mobiusWindow t b:ℝ),hz]
-    simpa only [(by decide : Even 4).pow_abs] using pow_le_pow_left₀ (le_max_right ..) le 4
-
-  let fourCorrelationBounds (s : ℕ) : Prop :=
-    let E := 20*(s+1)
-    correlationBound E (T s (cut1 s)) ∧ correlationBound (E-cut1 s) (T s (cut2 s)) ∧
-      correlationBound (E-cut2 s) (T s (cut3 s)) ∧ correlationBound (E-cut3 s) (T s (9*(s+1)))
-
-  have four_moments_of_correlations {s : ℕ} (h : fourCorrelationBounds s) : fourBounds s := by
-    obtain ⟨a,b,c,d⟩ := h
-    exact ⟨fourth_of_correlation _ _ (Nat.one_le_pow _ _ (by decide)) a, fourth_of_correlation _ _ (Nat.one_le_pow _ _ (by decide)) b,
-      fourth_of_correlation _ _ (Nat.one_le_pow _ _ (by decide)) c, fourth_of_correlation _ _ (Nat.one_le_pow _ _ (by decide)) d⟩
+    tailBound s E (T s (cut1 s)) ∧ tailBound s (E-cut1 s) (T s (cut2 s)) ∧
+      tailBound s (E-cut2 s) (T s (cut3 s)) ∧ tailBound s (E-cut3 s) (T s (9*(s+1)))
 
   have weighted_of_strong_deficit (n s : ℕ) (hi : n < 2^(10*(s+1)))
       (charge : 40*((s+1:ℕ):ℝ)*((∑ m ∈ (cofactors n).filter (fun m => middleValue n m < 0),
@@ -835,7 +917,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
 
   have strong_large_sum {n s : ℕ} (hs : 2240 ≤ s)
       (lo : 2^(10*s) ≤ n) (hi : n < 2^(10*(s+1)))
-      (moment : fourBounds s) : -7*(n:ℝ)/40 ≤ ∑ m ∈ cofactors n, (middleValue n m:ℝ)*Real.log m := by
+      (moment : allTails s) : -7*(n:ℝ)/40 ≤ ∑ m ∈ cofactors n, (middleValue n m:ℝ)*Real.log m := by
     classical
     let K := s+1
     let I := (cofactors n).filter (fun m => middleValue n m < 0)
@@ -859,12 +941,12 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
     have cd : D.card ≤ 2^(9*K) := card_of_cofactor_cap D sd (fun m hm => (m_bounds hn hi (sd hm)).1)
     obtain ⟨ga,gb,gc,gd⟩ := bands hs
     obtain ⟨ma,mb,mc,md⟩ := moment
-    have pa := fourth_group hs lo hi ga A sa (fun m hm => (m_bounds hn hi (sa hm)).2) ca ma
-    have pb := fourth_group hs lo hi gb B sb (fun m hm => end_from_cofactor hi
+    have pa := tail_group hs lo hi ga A sa (fun m hm => (m_bounds hn hi (sa hm)).2) ca ma
+    have pb := tail_group hs lo hi gb B sb (fun m hm => end_from_cofactor hi
       (by dsimp [cut1]; omega) ((lt_of_not_ge ((mem_filter.mp (mem_filter.mp hm).1).2)).le)) cb mb
-    have pc := fourth_group hs lo hi gc C sc (fun m hm => end_from_cofactor hi
+    have pc := tail_group hs lo hi gc C sc (fun m hm => end_from_cofactor hi
       (by dsimp [cut2]; omega) ((lt_of_not_ge ((mem_filter.mp (mem_filter.mp hm).1).2)).le)) cc mc
-    have pd := fourth_group hs lo hi gd D sd (fun m hm => end_from_cofactor hi
+    have pd := tail_group hs lo hi gd D sd (fun m hm => end_from_cofactor hi
       (by dsimp [cut3]; omega) ((lt_of_not_ge ((mem_filter.mp hm).2)).le)) cd md
     let f := fun m => -middleValue n m
     have s1 : (∑ m ∈ A, f m)+(∑ m ∈ J, f m)=∑ m ∈ I, f m := sum_filter_add_sum_filter_not I _ f
@@ -881,11 +963,11 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
       nlinarith only [pa,pb,pc,pd]
     exact weighted_of_strong_deficit n s hi charge
 
-  have mass_of_fourth {n s : ℕ} (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
+  have mass_of_tails {n s : ℕ} (hs : 2240 ≤ s) (lo : 2^(10*s) ≤ n)
       (hi : n < 2^(10*(s+1)))
       (small : 11*(n:ℝ)/6 ≤ ∑ k ∈ Ioo ((n-1)^2) (n^2),
         ∑ p ∈ k.divisorsAntidiagonal.filter (fun p => p.1^10 ≤ n^11),
-          (moebius p.1:ℝ)*Real.log p.2) (moment : fourBounds s) :
+          (moebius p.1:ℝ)*Real.log p.2) (moment : allTails s) :
       199*(n:ℝ)/120 ≤ ∑ k ∈ Ioo ((n-1)^2) (n^2), Λ k := by
     have hn : 1 ≤ n := (show 0 < 2^(10*s) by positivity).trans_le lo
     have large := strong_large_sum hs lo hi moment
@@ -909,9 +991,8 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a053001_R2.H4 := by
   let n := N+1
   have big : 2^22400 ≤ n := le_of_not_gt h
   obtain ⟨hs,lo,hi⟩ := explicit_scale n big
-  have corr : fourCorrelationBounds (n.log2/10) := moment _ hs
-  have mass := mass_of_fourth hs lo hi (small n big)
-    (four_moments_of_correlations corr)
+  have tails : allTails (n.log2/10) := moment _ hs
+  have mass := mass_of_tails hs lo hi (small n big) tails
   have detect := mass_le_difference N (by omega)
   have upper := baseline N big
   dsimp only at detect
