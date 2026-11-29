@@ -97,7 +97,7 @@ class CheckTest(unittest.TestCase):
         cls.statement = f"statements/{statement}.lean"
         (cls.root / cls.statement).write_text(
             f"import Mathlib\n\nnamespace {namespace}\n\n"
-            f"theorem main : ∀ n : ℕ, n = n := by\n  sorry\n\nend {namespace}\n",
+            f"theorem main : ∀ n : ℕ, n + 0 = n := by\n  sorry\n\nend {namespace}\n",
             encoding="utf-8",
         )
         for command, body in (("lake", FAKE_LAKE), ("python3", PYTHON_LAUNCHER), ("grep", GREP_LAUNCHER)):

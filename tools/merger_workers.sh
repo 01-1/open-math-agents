@@ -46,19 +46,32 @@ record_budget_window() {
 # A lower cap stops new admissions immediately. Older workers in higher-numbered
 # slots still hold their leases and finish their verdict, publication and credit.
 running_reviews() {
-  RUNNING_REVIEWS=0
-  local pid
-  for pid in "${SPID[@]}"; do
-    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then RUNNING_REVIEWS=$(( RUNNING_REVIEWS + 1 )); fi
+  RUNNING_REVIEWS=0; WRITER_WAITING=0
+  local slot pid
+  for slot in "${!SPID[@]}"; do
+    pid=${SPID[$slot]}
+    [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null || continue
+    if [[ -f "$ROOT/work_$slot/writer-waiting" ]]; then
+      WRITER_WAITING=$(( WRITER_WAITING + 1 ))
+      (( ${HANDOFF_LIMIT:-0} > 0 )) && continue
+    fi
+    RUNNING_REVIEWS=$(( RUNNING_REVIEWS + 1 ))
   done
 }
 
 can_admit_review_slot() {
   local slot=$1 cap=$SLOTS grant=0 now
-  [[ ! -e "$ROOT/budget_low" ]] && (( slot <= TARGET_SLOTS )) || return 1
+  [[ ! -e "$ROOT/budget_low" ]] && (( slot <= ${LIVE_SLOT_LIMIT:-$TARGET_SLOTS} )) || return 1
   if [[ -s "$ROOT/slots_cap" ]]; then read -r cap < "$ROOT/slots_cap" || return 1; fi
   [[ "$cap" =~ ^[1-9][0-9]*$ ]] && (( RUNNING_REVIEWS < cap && RUNNING_REVIEWS < TARGET_SLOTS )) || return 1
-  if (( slot <= SLOTS && RUNNING_REVIEWS < SLOTS )); then return 0; fi
+  if (( RUNNING_REVIEWS < SLOTS )); then
+    (( slot <= SLOTS )) && return 0
+    if [[ ${OMA_ORDER_MODE:-off} == use ]] &&
+       (( ${HANDOFF_LIMIT:-0} > 0 && ${WRITER_WAITING:-0} > 0 && TARGET_SLOTS == SLOTS )); then
+      return 0
+    fi
+  fi
+  (( slot <= TARGET_SLOTS )) || return 1
   # Additional concurrency can change the first solver on competing files.
   # The same-path ordering trial must cover each additional admission.
   [[ ${OMA_ORDER_MODE:-off} = use ]] || return 1

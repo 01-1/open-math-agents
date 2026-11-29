@@ -1,6 +1,7 @@
 """Inspect the leases of earlier reviews and preserve in-flight rows in checkpoints."""
 import fcntl
 import os
+import re
 import sys
 import tempfile
 import time
@@ -53,10 +54,42 @@ def saved_rows(directory):
     return rows
 
 
+def saved_writer_turns(directory):
+    for item in sorted(directory.iterdir()) if directory.is_dir() else ():
+        if item.name.endswith('.tmp'):
+            continue
+        try:
+            data = item.read_text()
+        except FileNotFoundError:
+            continue
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', item.name):
+            raise ValueError('invalid saved writer turn name')
+        match = re.fullmatch(r"([1-9][0-9]{0,8})\t((?:proofs|statements|reductions)/[A-Za-z0-9_.'-]+\.lean)\n", data)
+        if not match:
+            raise ValueError('invalid saved writer turn')
+        yield item.name, int(match[1]), match[2]
+
+
+def restore_writer_turns(source, directory):
+    records = [line.split('\t') for line in source.read_text().splitlines()]
+    if not records:
+        return
+    directory.mkdir(exist_ok=True)
+    for key, number, path in records:
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', key):
+            raise ValueError('invalid saved writer turn name')
+        (directory / key).write_text(f'{number}\t{path}\n')
+    list(saved_writer_turns(directory))
+
+
 def checkpoint(directory, destination):
     # A worker's run marker is provisional until its attempt returns. Preserve
     # the original row across a crash, along with any terminal PR + head marker.
     rows = saved_rows(directory)
+    with (destination / 'writer-turns.tsv').open('w') as checkpoint:
+        for key, number, path in saved_writer_turns(directory.parent / 'writer-turns'):
+            if key.encode() in rows:
+                checkpoint.write(f'{key}\t{number}\t{path}\n')
     if not rows:
         return
     queue = destination / "queue.tsv"
@@ -109,6 +142,12 @@ def recover(root, now, active):
 if __name__ == "__main__":
     if sys.argv[1] == "checkpoint":
         checkpoint(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif sys.argv[1] == 'restore-writer':
+        restore_writer_turns(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif sys.argv[1] == 'writer':
+        directory, number, path = sys.argv[2:]
+        sys.exit(any(older < int(number) and file == path
+                     for _, older, file in saved_writer_turns(Path(directory))))
     elif sys.argv[1] == "recover":
         recover(Path(sys.argv[2]), int(sys.argv[3]), set(sys.argv[4:]))
     elif sys.argv[1] in ("observe", "use", "settle"):
