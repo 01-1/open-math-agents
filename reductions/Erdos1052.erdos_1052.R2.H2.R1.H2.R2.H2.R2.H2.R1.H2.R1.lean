@@ -78,7 +78,11 @@ theorem reduced_terms {A B p W : ℕ} (ha : 0 < A) (hp : p.Prime)
     A / A.gcd B = p ∧ B / A.gcd B = W := by
   have pd : p ∣ A*W := by rw [bal]; exact dvd_mul_left p B
   obtain ⟨c, hc⟩ := (hp.dvd_mul.mp pd).resolve_right hcop
-  have cp : 0 < c := by by_contra! hn; have : c = 0 := by omega; simp [hc,this] at ha
+  have cp : 0 < c := by
+    apply Nat.pos_of_ne_zero
+    intro zero
+    have bad : A = 0 := by rw [hc, zero, mul_zero]
+    exact ha.ne' bad
   have hb : B = c*W := by
     apply Nat.eq_of_mul_eq_mul_left hp.pos
     calc p*B = B*p := mul_comm _ _
@@ -112,7 +116,7 @@ theorem identify {L R X p a k m : ℕ} (hL : 0 < L) (hp : p.Prime)
   have nosquare : ¬ p ∣ 1+X := by
     rw [hx]
     rintro hd
-    letI : Fact p.Prime := ⟨hp⟩
+    let : Fact p.Prime := ⟨hp⟩
     obtain ⟨j,hj⟩ := evenA
     have zero := (ZMod.natCast_eq_zero_iff (1+2^a) p).mpr hd
     push_cast at zero
@@ -127,7 +131,7 @@ theorem identify {L R X p a k m : ℕ} (hL : 0 < L) (hp : p.Prime)
   have oX : (ordCompl[2] X) = 1 := by rw [hx, Nat.ordCompl_self_pow Nat.prime_two]
   have eqn := congrArg (fun z : ℕ => ordCompl[2] z) bal
   change (ordCompl[2] (L*(1+X)*(1+p))) = (ordCompl[2] (R*X*p)) at eqn
-  simp only [Nat.ordCompl_mul, oS, oM, oX, oP, mul_one, mul_assoc] at eqn
+  simp only [Nat.ordCompl_mul, oS, oM, oX, oP, mul_assoc, one_mul, mul_one] at eqn
   obtain ⟨left,right⟩ := reduced_terms (Nat.ordCompl_pos 2 hL.ne') hp noco eqn
   refine ⟨left,right,oM,small,?_⟩
   rw [shift,Nat.factorization_mul (by positivity) (by omega : m ≠ 0),Finsupp.add_apply,
@@ -168,7 +172,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R2_H2_R2_H2_
   obtain ⟨pp,bb,mm,mp,vk⟩ := identify positive primeP modp hx ha ev shift oddM hm bal
   change A/g = p at pp
   change B/g = (1+X)*m at bb
-  have xx : B/g/m-1 = X := by rw [bb,Nat.mul_div_cancel _ (by omega : 0<m)]; omega
+  have xx : B/g/m-1 = X := by rw [bb,Nat.mul_div_cancel _ (by omega : 0 < m)]; omega
   have pdiv : p ∣ A := by rw [← pp]; exact Nat.div_dvd_of_dvd (Nat.gcd_dvd_left A B)
   have pl : p ∣ L := pdiv.trans (Nat.ordCompl_dvd L 2)
   have pdprod : p ∣ ∏ t ∈ T, (1+t) := (primeP.dvd_mul.mp pl).resolve_left
