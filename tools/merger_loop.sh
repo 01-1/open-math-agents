@@ -103,6 +103,12 @@ else
 fi
 touch "$ROOT/queue.tsv"
 SLOTS=${SLOTS:-32}; declare -A SPID; LAST_REFRESH=0; LAST_OLD=0; OLDJOBS=1; LAST_CREDIT=0; REQ_SHA=""; LAST_PENDING=0; CPID=""
+source "$ROOT/base/tools/merger_order.sh" || exit 1
+source "$ROOT/base/tools/merger_pick.sh" || exit 1
+ORDER_DIR=$(mktemp -d "$ROOT/merger-order.XXXXXXXX") || ORDER_DIR=""
+ORDER_ROWS="$ROOT/review-rows"; mkdir -p "$ORDER_ROWS" || ORDER_DIR=""
+ORDER_SEQ=0; ORDER_BROKEN=0; LAST_ORDER_RETRY=0
+declare -A SLOT_HEADS=() SLOT_TICKET=() SLOT_ROW=()
 wait_slots() { local i; for i in $(seq 1 "$SLOTS"); do [ -n "${SPID[$i]:-}" ] && wait "${SPID[$i]}" 2>/dev/null; SPID[$i]=""; done; }
 iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ; }
 nap() { local S=$1 L=$(( END - $(date -u +%s) )); [ "$S" -gt "$L" ] && S=$L; [ "$S" -gt 0 ] && sleep "$S"; return 0; }
@@ -113,6 +119,9 @@ state_save() {
   local D="$ROOT/state_out" G="git -C $ROOT/base" T C F; rm -rf "$D"; mkdir -p "$D"
   cp "$ROOT/queue.tsv" "$D/queue.tsv" 2>/dev/null || : > "$D/queue.tsv"
   ls "$ROOT/done" > "$D/done.list" 2>/dev/null
+  if compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
+    python3 -I "$ROOT/base/tools/merger_turn.py" checkpoint "$ORDER_ROWS" "$D" || return 0
+  fi
   (cd "$ROOT/remerge" && for F in *; do [ -f "$F" ] && printf '%s\t%s\n' "$F" "$(cat "$F")"; done) > "$D/remerge.tsv" 2>/dev/null
   cp "$ROOT/rejected.txt" "$D/rejected.txt" 2>/dev/null || : > "$D/rejected.txt"
   cp "$CREDIT_RETRY_FILE" "$D/credit_retry.txt" 2>/dev/null || : > "$D/credit_retry.txt"
@@ -301,7 +310,14 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
     echo $((RM + 1)) > "$ROOT/remerge/$PR"; rm -f "$ROOT/done/$ID.$ATT"
     [ "$MODE" = batch ] || echo "$ID" >> "$ROOT/watch.txt"        # a batch verdict comes back with the next pass
   fi
-  [ -e "$W/remerge.flag" ] || [ -e "$W/rerun.flag" ] || touch "$ROOT/done/pr.$PR.$SHA"
+  # An unexpected worker failure has no terminal decision. Keep its other green
+  # check eligible instead of silently retiring that backup when it gets a slot.
+  if [[ -n ${ORDER_ROW:-} && $RC != 0 && ! -s "$W/reason.txt" && ! -e "$W/remerge.flag" && ! -e "$W/rerun.flag" ]]; then
+    ORDER_RETRY=1
+    echo "$(date -u +%H:%M:%S) #$PR run $ID.$ATT: worker failed before a decision, retained for retry" >> "$ROOT/vlog.txt"
+  else
+    [ -e "$W/remerge.flag" ] || [ -e "$W/rerun.flag" ] || touch "$ROOT/done/pr.$PR.$SHA"
+  fi
   echo "$(date -u +%s) $PR" >> "$ROOT/verdicts.log"
   git -C "$B" clean -fdq -- proofs reductions statements 2>/dev/null || true
 }
@@ -475,18 +491,50 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     [ "$DROPPED" -gt 0 ] && echo "$(date -u +%H:%M:%S) queue: dropped $DROPPED runs of closed pull requests, ${#QL[@]} left" >> "$ROOT/merger_out.txt"
   fi
   # every free slot takes the next item at once
+  review_order_mode
+  if (( NOW - LAST_ORDER_RETRY >= 60 )) && [[ ! -e "$ROOT/budget_low" ]]; then
+    LAST_ORDER_RETRY=$NOW
+    if compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
+      python3 -I "$ROOT/base/tools/merger_turn.py" recover "$ROOT" "$NOW" "${SLOT_ROW[@]}"
+    fi
+  fi
   BUSY=0
   for i in $(seq 1 "$SLOTS"); do
     if [ -n "${SPID[$i]:-}" ] && kill -0 "${SPID[$i]}" 2>/dev/null; then BUSY=$((BUSY + 1)); continue; fi
     [ -n "${SPID[$i]:-}" ] && wait "${SPID[$i]}" 2>/dev/null; SPID[$i]=""
+    if [[ -n ${SLOT_TICKET[$i]:-} ]]; then
+      rm -f -- "${SLOT_TICKET[$i]}" "${SLOT_TICKET[$i]}.path" "${SLOT_TICKET[$i]}.path.tmp"
+    fi
+    unset "SLOT_HEADS[$i]" "SLOT_TICKET[$i]" "SLOT_ROW[$i]"
     [ "$QI" -lt "${#QL[@]}" ] && [ ! -e "$ROOT/budget_low" ] && [ "$BUSY" -lt "$(cat "$ROOT/slots_cap" 2>/dev/null || echo "$SLOTS")" ] || continue
-    IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE <<< "${QL[$QI]}"; QI=$((QI + 1))
+    PICKED_HEAD=""
+    if [[ "$OMA_ORDER_MODE" = use ]]; then pick_merger_row || continue; fi
+    ROW=${QL[$QI]}
+    IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE <<< "$ROW"; QI=$((QI + 1))
     [ -e "done/$ID.$ATT" ] && continue
+    TRACK=0
+    if [[ "$OMA_ORDER_MODE" != off || ( "$ORDER_BROKEN" = 0 && -f "$ORDER_ROWS/$ID.$ATT" ) ]]; then TRACK=1; fi
+    if [[ "$TRACK" = 1 ]] && ! reserve_merger_turn "$ROW" "$ID.$ATT"; then
+      # Return the row to the cursor. Finish prior admissions before resuming
+      # classic dispatch. Queue and checkpoints keep all deferred row metadata.
+      QI=$((QI - 1)); wait_slots; ORDER_BROKEN=1; OMA_ORDER_MODE=off
+      echo "$(date -u +%H:%M:%S) review-order disabled: unable to reserve a worker" >> "$ROOT/merger_out.txt"
+      break
+    fi
     touch "done/$ID.$ATT"
     OLD=0; [ "$(date -u -d "$UPD" +%s 2>/dev/null || echo 0)" -lt "$START" ] && OLD=1
     [ -n "${MODE:-}" ] && OLD=0   # requeued runs: checked by hand to have no verdict (or a refused merge)
     sync_slot "$i"
-    verdict "$ID" "$SHA" "$ATT" "$URL" "$OLD" "$i" "$CONC" "$TITLE" "${MODE:-}" & SPID[$i]=$!; BUSY=$((BUSY + 1))
+    SLOT_ROW[$i]="$ID.$ATT"
+    if [[ "$TRACK" = 1 ]]; then
+      SLOT_TICKET[$i]=$OMA_ORDER_TICKET
+      if [[ -n "$PICKED_HEAD" ]]; then SLOT_HEADS[$i]=$PICKED_HEAD; fi
+      ordered_verdict "$ID" "$SHA" "$ATT" "$URL" "$OLD" "$i" "$CONC" "$TITLE" "${MODE:-}" & SPID[$i]=$!
+      exec {ORDER_FD}>&-
+    else
+      verdict "$ID" "$SHA" "$ATT" "$URL" "$OLD" "$i" "$CONC" "$TITLE" "${MODE:-}" & SPID[$i]=$!
+    fi
+    BUSY=$((BUSY + 1))
   done
   echo "$BUSY" > "$ROOT/busy"
   # the queue on disk, for the saved state and the pending list (written by the pollers' side)
