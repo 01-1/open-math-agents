@@ -7,3 +7,4 @@ import OMAReductions.R_Erdos366_erdos_366_R1
 
 theorem OMA.solution : OMA.R_Erdos366_erdos_366_R1.H2 :=
   OMA.R_Erdos366_erdos_366_R1.cubefull_reconstruction
+-- (check re-run after the reduction merged)
