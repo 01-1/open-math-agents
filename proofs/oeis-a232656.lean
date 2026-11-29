@@ -40,19 +40,15 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a232656.main := by
       have h0 : (0, 1) = T^[b - a] (0, 1) := (hT_inj.iterate a) h
       have h1 : (0 : ZMod d) = (Nat.fib (b - a) : ZMod d) := by
         have := congrArg Prod.fst h0
-        rw [hT_iter (b - a)] at this
-        exact this
+        grind
       exact ⟨b - a, by omega, (ZMod.natCast_eq_zero_iff (Nat.fib (b - a)) d).mp h1.symm⟩
-    rcases lt_or_gt_of_ne hij with hlt | hgt
-    · exact hpos_period i j hlt heq
-    · exact hpos_period j i hgt heq.symm
+    grind
   have entryPoint_spec : ∀ d : ℕ, 1 ≤ d → 1 ≤ entryPoint d ∧ d ∣ Nat.fib (entryPoint d) := by
     intro d hd
     classical
     have hex := entry_exists d hd
     unfold entryPoint
-    rw [dif_pos hex]
-    exact Nat.find_spec hex
+    grind
   have entryPoint_min : ∀ d k : ℕ, 1 ≤ d → 1 ≤ k → k < entryPoint d → ¬ (d ∣ Nat.fib k) := by
     intro d k hd hk1 hklt
     classical
@@ -60,8 +56,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a232656.main := by
     unfold entryPoint at hklt
     rw [dif_pos hex] at hklt
     have hmin := Nat.find_min hex hklt
-    intro hdvd
-    exact hmin ⟨hk1, hdvd⟩
+    omega
   intro n hn
   have : NeZero n := ⟨by omega⟩
   let step : ZMod n × ZMod n → ZMod n × ZMod n := fun p => (p.2, p.1 + p.2)
@@ -118,7 +113,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a232656.main := by
     have haux : ∀ a b : ℕ, a < b → step^[a] p = step^[b] p → ∃ L : ℕ, 1 ≤ L ∧ step^[L] p = p := by
       intro a b hab h
       rw [show b = a + (b - a) by omega, Function.iterate_add_apply] at h
-      exact ⟨b - a, by omega, ((hstep_inj.iterate a) h).symm⟩
+      grind
     rcases lt_or_gt_of_ne hij with hlt | hgt
     · exact haux i j hlt heq
     · exact haux j i hgt heq.symm
@@ -182,7 +177,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a232656.main := by
         have h1' := congrArg (fun x : ℕ => (x : ZMod n)) (congrArg Prod.fst hfeq)
         have h2' := congrArg (fun x : ℕ => (x : ZMod n)) (congrArg Prod.snd hfeq)
         simp only [ZMod.natCast_zmod_val] at h1' h2'
-        exact Prod.ext h1' h2'
+        grind
       have hle_case : ∀ (a1 a2 : ZMod n) (j1 j2 : ℕ),
           j1 < entryPoint (dFun a1) → j2 < entryPoint (dFun a2) → j1 ≤ j2 →
           step^[j1] (0, a1) = step^[j2] (0, a2) → a1 = a2 ∧ j1 = j2 := by
@@ -191,12 +186,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a232656.main := by
         have h0 : (0, a1) = step^[j2 - j1] (0, a2) := (hstep_inj.iterate j1) heq
         have hfst : a2 * (Nat.fib (j2 - j1) : ZMod n) = 0 := by
           have := congrArg Prod.fst h0
-          rw [hstep_zero] at this
-          exact this.symm
-        have hdvd : dFun a2 ∣ Nat.fib (j2 - j1) := (hmul_fib_zero a2 (j2 - j1)).mp hfst
+          grind
         have hj_eq : j1 = j2 := by
           by_contra hne
-          exact entryPoint_min (dFun a2) (j2 - j1) (hdFun_pos a2) (by omega) (by omega) hdvd
+          grind
         subst hj_eq
         simp only [Nat.sub_self, Function.iterate_zero, id_eq] at h0
         exact ⟨congrArg Prod.snd h0, rfl⟩
@@ -219,11 +212,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a232656.main := by
         have hml : m ≤ (m + 1) * L := by nlinarith
         have hstep_eq : step^[(m + 1) * L - m] (step^[m] q) = q := by
           rw [← Function.iterate_add_apply, show (m + 1) * L - m + m = (m + 1) * L by omega]
-          exact hperiod_mul q L hLp (m + 1)
-        have hinv_eq : invStep^[(m + 1) * L - m] q = step^[m] q :=
-          (congrArg (invStep^[(m + 1) * L - m]) hstep_eq).symm.trans (hinv_step _ _)
-        rw [hinv_eq]
-        exact hqm
+          grind
+        grind
       let k := Nat.find hex_inv
       have hk_spec : (invStep^[k] q).1 = 0 := Nat.find_spec hex_inv
       let c : ZMod n := (invStep^[k] q).2
@@ -232,7 +222,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a232656.main := by
         rw [← hinv_eq, hstep_inv]
       have hk_lt : k < entryPoint (dFun c) := by
         by_contra hge
-        have hle : entryPoint (dFun c) ≤ k := Nat.le_of_not_lt hge
         set r := entryPoint (dFun c)
         have hr1 : 1 ≤ r := (entryPoint_spec (dFun c) (hdFun_pos c)).1
         have hrdvd : dFun c ∣ Nat.fib r := (entryPoint_spec (dFun c) (hdFun_pos c)).2
@@ -241,10 +230,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a232656.main := by
           have h1 : q = step^[k - r] (step^[r] (0, c)) := by
             rw [← Function.iterate_add_apply, show k - r + r = k by omega]
             exact hq_eq.symm
-          rw [h1, hinv_step]
+          grind
         have hzero : (invStep^[k - r] q).1 = 0 := by
           rw [hinv_kr, hstep_zero]
-          exact (hmul_fib_zero c r).mpr hrdvd
+          grind
         exact Nat.find_min hex_inv hkr_lt hzero
       refine ⟨⟨c, k⟩, ?_, ?_⟩
       · simp only [T, Finset.mem_sigma, Finset.mem_univ, Finset.mem_range, true_and]
@@ -293,8 +282,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a232656.main := by
     dsimp [dFun] at hc
     have hgcd_eq : Nat.gcd n c.val = q := by
       have h1 : Nat.gcd n c.val * (n / Nat.gcd n c.val) = n := Nat.mul_div_cancel' (Nat.gcd_dvd_left n c.val)
-      rw [hc] at h1
-      have h2 : q * d = n := hqd
       nlinarith
     have hq_dvd_c : q ∣ c.val := hgcd_eq ▸ Nat.gcd_dvd_right n c.val
     refine ⟨c.val / q, ?_, ?_⟩
@@ -306,7 +293,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a232656.main := by
       have hcop : d.Coprime (c.val / q) := by
         have h1 : q * Nat.gcd d (c.val / q) = q := by
           rw [← Nat.gcd_mul_left, hqd, hmul, hgcd_eq]
-        have h2 : Nat.gcd d (c.val / q) = 1 := Nat.eq_of_mul_eq_mul_left (by omega : 0 < q) (by linarith)
-        exact h2
+        nlinarith
       exact ⟨hlt, hcop⟩
     · rw [Nat.mul_div_cancel' hq_dvd_c, ZMod.natCast_zmod_val]
