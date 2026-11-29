@@ -92,7 +92,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R2.H2 :=
     apply hne
     obtain ⟨⟨⟨a1, _, b1, _, _, hab1⟩, _⟩, p1, _, q1, _, hp1, hq1, hpq1, hrel1⟩ := hA L1 h1
     obtain ⟨⟨⟨a2, _, b2, _, _, hab2⟩, _⟩, p2, _, q2, _, hp2, hq2, hpq2, hrel2⟩ := hA L2 h2
-    have e0 := slope_level_line_aux L1 a1 b1 p1 q1 hab1.symm hp1 hq1 hpq1 hrel1
+    have e1 := slope_level_line_aux L1 a1 b1 p1 q1 hab1.symm hp1 hq1 hpq1 hrel1
     have e2 := slope_level_line_aux L2 a2 b2 p2 q2 hab2.symm hp2 hq2 hpq2 hrel2
     have ht1' := (e1 t).mp (Finset.mem_filter.mp ht1).2
     have ht2' := (e2 t).mp (Finset.mem_filter.mp ht2).2
