@@ -134,6 +134,6 @@ theorem main : H1 → H2 → H3 → OMA.R_Arxiv_2607_27197_maxwell_conjecture_va
     _ ≤ (B : ℕ∞)*(M+N) := by
       rw [mul_add]
       simpa only [zero_add] using
-        (add_le_add (zero_le ((B : ℕ∞)*M)) (le_refl ((B : ℕ∞)*N)))
+        (add_le_add (zero_le : (0 : ℕ∞) ≤ (B : ℕ∞)*M) (le_refl ((B : ℕ∞)*N)))
 
 end OMA.R_Arxiv_2607_27197_maxwell_conjecture_variants_polynomial_bound_R1_H3_R2_H2_R1
