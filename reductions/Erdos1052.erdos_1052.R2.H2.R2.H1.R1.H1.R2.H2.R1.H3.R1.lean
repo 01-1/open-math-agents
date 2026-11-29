@@ -200,7 +200,7 @@ private theorem square_divides_shift (s : ℕ) (hs : 0 < s) (he : Even s) :
   decide
 
 theorem semiprime_even_index_impossible {a s m p r d f : ℕ}
-    (shape : a=2^s*m) (hs : 0<s) (he : Even s) (mo : Odd m) (m1 : 1<m)
+    (shape : a=2^s*m) (hs : 0<s) (he : Even s) (mo : Odd m) (m1 : 1 < m)
     (hp : p.Prime) (hr : r.Prime)
     (pval : 1+p=2*d) (rval : 1+r=2*f) (sq : Squarefree (d*f)) :
     2^a+1 ≠ p*r := by
@@ -268,7 +268,7 @@ theorem semiprime_exponent_alternatives {a s m p r d f : ℕ}
     m=1 ∨ (m.Prime ∧ Odd s ∧ (2^(2^s)+1=p ∨ 2^(2^s)+1=r)) := by
   by_cases h : m=1
   · exact Or.inl h
-  have m1 : 1<m := by have := mo.pos; omega
+  have m1 : 1 < m := by have := mo.pos; omega
   have seed2 : (2^(2^s))^m+1=p*r := by simpa only [shape, pow_mul] using seed
   have xgt : 1 < 2^(2^s) := Nat.one_lt_two_pow (by positivity)
   have mp := prime_odd_exponent xgt m1 mo hp hr seed2
@@ -282,7 +282,7 @@ theorem semiprime_exponent_alternatives {a s m p r d f : ℕ}
   exact Or.inr ⟨mp, so, proper_divisor_of_semiprime hp hr FD (by omega) Fl⟩
 
 theorem semiprime_exact_smaller_root {a s m p r d f c : ℕ}
-    (shape : a=2^s*m) (hs : 0<s) (mo : Odd m) (m1 : 1<m)
+    (shape : a=2^s*m) (hs : 0<s) (mo : Odd m) (m1 : 1 < m)
     (hp : p.Prime) (hr : r.Prime) (pval : 1+p=2*d) (rval : 1+r=2*f)
     (sq : Squarefree (d*f)) (seed : 2^a+1 = p*r)
     (cp : (1+p).Coprime c) (cr : (1+r).Coprime c) :
@@ -651,7 +651,7 @@ theorem registered_mixed_budget {a c p r : ℕ} {S : Finset ℕ}
     2^(2^a.factorization 2-1).primeFactors.card-1 ≤
       ∑ l∈c.primeFactors.filter (fun l => l%3=2), c.factorization l := by
   let s := a.factorization 2
-  have hs : 2≤s := (Nat.prime_two.pow_dvd_iff_le_factorization ha.ne').mp h4
+  have hs : 2 ≤ s := (Nat.prime_two.pow_dvd_iff_le_factorization ha.ne').mp h4
   have low : 4 ≤ 2^s := Nat.pow_le_pow_right (by decide : 0<2) hs
   have even : 2∣2^s := dvd_pow_self 2 (by omega)
   have odd : Odd (2^s-1) := ⟨(2^s-1)/2,by omega⟩
