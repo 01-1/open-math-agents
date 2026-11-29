@@ -4,11 +4,6 @@ namespace OMA.S_oeis_a268264
 
 open PowerSeries
 
-
-
-
-
-
 section Patterns
 
 variable {k : ℕ} (P : (Fin k → ℕ) → Prop) [DecidablePred P]
@@ -81,8 +76,6 @@ theorem fiber_card (hP : ∀ (m : ℕ) (e₁ e₂ : Fin m ↪o ℕ) (g : Fin k �
     · funext i
       exact hx_eq i
 
-/-- The count of arrays as a sum over pattern sizes. -/
-
 end Patterns
 
 section Head
@@ -118,7 +111,6 @@ def pcs (j : ℕ) (v : Fin j) : ℕ :=
   (Finset.univ.filter (fun h : Fin k → Fin j =>
     Function.Surjective (Fin.cons v h : Fin (k + 1) → Fin j) ∧
       P (fun i => ((Fin.cons v h : Fin (k + 1) → Fin j) i : ℕ)))).card
-
 
 end Head
 
@@ -367,8 +359,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       show ¬ q + 9 = 7 by omega, show ¬ q + 9 = 8 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's terms a(1..12). -/
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
