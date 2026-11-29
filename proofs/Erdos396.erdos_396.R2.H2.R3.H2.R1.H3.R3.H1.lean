@@ -31,3 +31,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R1_H3_R3.H1 := by
       omega
   rw [hq] at h
   exact lt_irrefl _ h
+
