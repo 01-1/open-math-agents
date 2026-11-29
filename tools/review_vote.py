@@ -317,6 +317,9 @@ def main():
         if len(items) < 100:
             break
     found = [i for i in found if i["title"].startswith(("Review:", "Review report:"))]
+    # never-tallied reports (no review-report label yet) first: a pass cut by its time limit must not spend itself
+    # re-reading the reports it just commented on (they float to the top of sort=updated)
+    found.sort(key=lambda i: LABEL in {l["name"] for l in i.get("labels", [])})
     if not found:
         return
     ids, _ = proposal_check.known_catalogue()

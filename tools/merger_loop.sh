@@ -12,6 +12,7 @@
 # loop so polling never pauses for long; runs listed in base/tools/requeue.tsv (lost by earlier versions) are given
 # their verdict once; an accepted run whose merge was refused is retried even after a restart; credits that the site
 # did not record are retried every 10 minutes.
+# v5 (29 Nov): tools/merger_priority.txt lists PRs served first (merger_pick.sh is sourced at start: a change here restarts it).
 # Needs: GH_TOKEN REPO [OMA_SITE]; base/ (a checkout of main) in the current directory.
 set -uo pipefail
 export MERGER_V2=1 MERGER_V3=1
