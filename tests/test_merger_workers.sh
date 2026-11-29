@@ -72,6 +72,17 @@ rem_value=13995; sample 14000; [[ $(cat slots_cap) = 12 ]]
   # the grant requires a real observation of a fully occupied baseline.
   echo 2 > busy; sample 13352; [[ $(cat slots_cap) = 32 ]]
   echo 32 > busy; sample 13352; [[ $(cat slots_cap) = 48 ]]
+  # Reused checkouts can fill the runner while the API budget stays healthy.
+  # A low or unreadable disk gauge revokes the live grant. Rate limits can
+  # still reduce ordinary capacity during the same shortage.
+  df() { printf 'heading\nvolume 1 2 %s 4 /\n' "$FREE"; }
+  FREE=$(( SZ + 3071 )); sample 13352
+  [[ $(cat slots_cap) = 32 && ! -e extra_slots_until ]]
+  FREE=unknown; sample 13352
+  [[ $(cat slots_cap) = 32 && ! -e extra_slots_until ]]
+  FREE=$(( SZ + 3072 )); sample 13352
+  [[ $(cat slots_cap) = 48 && -s extra_slots_until ]]
+  FREE=0
   rem_value=650; sample 713; [[ $(cat slots_cap) = 2 ]]
 )
 echo "use 40 $expiry" > "$control"; echo 2 > busy; sample 14000
@@ -113,6 +124,62 @@ observe "$a" 13976 2; observe "$a" 13972 12
 mv "$OMA_TOKEN_FILE" old-generation; echo replacement > "$OMA_TOKEN_FILE"
 observe "$a" 13968 2
 rm "$ROOT/base/.github/merger-budget-windows" "$OMA_TOKEN_FILE"
+)
+# Replay the 06:44-06:46 production shape: a group finishes and the latest
+# occupied count is below 32. Only the opt-in mode can extend at that point.
+(
+  ROOT="$ROOT/warm-pool"; mkdir -p "$ROOT/base/.github"; cd "$ROOT"
+  touch queue.tsv verdicts.log; control="$ROOT/base/.github/merger-workers"
+  SLOTS=32; MAXS=48; expiry=$(( NOW + 1200 )); echo "use 40 $expiry" > "$control"
+  echo "warm $expiry" > "$ROOT/base/.github/merger-budget-windows"
+  echo token > "$OMA_TOKEN_FILE"
+  clock=$NOW; reset_value=$(( clock + 600 ))
+  date() { if [[ "${!#}" == +%s ]]; then echo "$clock"; else command date "$@"; fi; }
+  df() { printf 'heading\nvolume 1 2 9000 4 /\n'; }
+  observe() {
+    echo "$1" > busy; clock=$(( clock + 15 )); rem_value=$2; budget
+    [[ $(cat slots_cap) == "$3" ]]
+  }
+  observe 31 5800 32; observe 31 5760 32
+  observe 32 5720 40; observe 31 5680 40; observe 24 5640 40
+  observe 23 5600 32; observe 31 5600 32
+  # A high immediate rate forbids the extra grant even with a lower moving average.
+  observe 31 5300 32
+  clock=$(( clock + 121 )); observe 30 5260 32; observe 30 5220 32
+  observe 32 5180 40
+  mv "$OMA_TOKEN_FILE" first-token; echo replacement > "$OMA_TOKEN_FILE"
+  observe 30 5140 32; observe 30 5100 32
+  observe 32 5060 40
+  echo "use $expiry" > "$ROOT/base/.github/merger-budget-windows"
+  observe 30 5020 32
+)
+# When GraphQL is entirely unused its reset may track the wall clock.
+# A positive REST decrement on the same credential and REST reset is still
+# required. A used GraphQL bucket, a new REST bucket, or missing fields
+# cannot borrow the history of the idle bucket.
+(
+  ROOT="$ROOT/idle"; mkdir -p "$ROOT/base/.github"; touch "$ROOT/queue.tsv" "$ROOT/verdicts.log"
+  cd "$ROOT"; control="$ROOT/base/.github/merger-workers"; OMA_TOKEN_FILE="$ROOT/token"
+  SLOTS=2; MAXS=12; echo "use 12 $expiry" > "$control"
+  echo "idle $expiry" > "$ROOT/base/.github/merger-budget-windows"
+  echo token > "$OMA_TOKEN_FILE"; echo 2 > busy
+  clock=$NOW; reset_value=$(( NOW + 600 ))
+  date() { if [[ "${!#}" == +%s ]]; then echo "$clock"; else command date "$@"; fi; }
+  gh() { echo "$rem_value $reset_value $graph_left $graph_reset 15000 $graph_extra"; }
+  graph_left=10000; graph_extra="10000 0"
+  read_sample() {
+    clock=$(( clock + 15 )); rem_value=$1; graph_reset=$(( clock + ${3:-3600} )); budget
+    [[ $(cat slots_cap) == "$2" ]]
+  }
+  read_sample 5000 2; read_sample 4990 12; read_sample 4990 2
+  read_sample 4980 12; reset_value=$(( reset_value + 100 ))
+  read_sample 4900 2
+  # The cap from a second observed window still governs.
+  graph_left=9999; graph_extra="10000 1"
+  read_sample 4890 2; read_sample 4880 2
+  graph_left=10000; graph_extra=""
+  read_sample 4870 2; read_sample 4860 2
+  graph_extra="10000 0"; read_sample 4850 2 300; read_sample 4840 2 300
 )
 rem_value=13995; sample 14000; [[ $(cat slots_cap) = 12 ]]
 # Run the actual dispatch loop with ordinary workers held open on a local signal.
@@ -221,4 +288,67 @@ echo 'Timed worker capacity, disk limit, budget pause, expiry, and checkout retr
     copy_review_checkout 1
     [[ -f "$ROOT/base_1/proofs/prior.lean" ]]
   fi
+)
+
+# Real Git packs survive source removal. The shared inode is limited to pack
+# data, and failure to create a link still produces a usable private checkout.
+(
+  if ! command -v rsync >/dev/null; then exit 0; fi
+  ROOT="$ROOT/pack-test"; base="$ROOT/base"
+  mkdir -p "$base/.github"
+  git -C "$base" init -q
+  echo sample > "$base/selected"
+  git -C "$base" add selected
+  git -C "$base" -c user.name=test -c user.email=test@localhost commit -qm sample
+  git -C "$base" repack -adq
+  packs=("$base"/.git/objects/pack/pack-*.pack)
+  [[ ${#packs[@]} == 1 && -f ${packs[0]} ]]
+  pack=${packs[0]#"$base/"}
+  echo "use 2 $expiry" > "$base/.github/merger-pack-slots"
+  copy_review_checkout 1
+  [[ "$ROOT/base_1/$pack" -ef "$base/$pack" ]]
+  for private in ".git/index" ".git/config" "${pack%.pack}.idx" selected; do
+    [[ ! "$ROOT/base_1/$private" -ef "$base/$private" ]]
+  done
+  copy_review_checkout 3
+  [[ ! "$ROOT/base_3/$pack" -ef "$base/$pack" ]]
+  ln() { return 1; }
+  copy_review_checkout 2
+  unset -f ln
+  [[ ! "$ROOT/base_2/$pack" -ef "$base/$pack" ]]
+  echo 'use 4 1000000000' > "$base/.github/merger-pack-slots"
+  copy_review_checkout 4
+  [[ ! "$ROOT/base_4/$pack" -ef "$base/$pack" ]]
+  mv "$base" "$ROOT/original"
+  for slot in 1 2 3 4; do
+    [[ $(git -C "$ROOT/base_$slot" show HEAD:selected) == sample ]]
+  done
+)
+
+# Replay tools changes on a real repository. Unknown or review-relevant
+# changes, absent trees and expired instructions require the newer checkout.
+(
+  ROOT=$(mktemp -d "$ROOT/revision.XXXXXXXX")
+  base="$ROOT/base"
+  git init -q "$base"
+  mkdir -p "$base/tools" "$base/.github"
+  for file in batch_census.sh batch_check.sh batch_check_yml.py verdict_one.sh merger_hold.txt; do
+    echo baseline > "$base/tools/$file"
+  done
+  tree() { git -C "$base" add -A tools; git -C "$base" write-tree --prefix=tools/; }
+  pinned=$(tree); policy="$base/.github/merger-checkout-revision"
+  expiry=$(( $(date +%s) + 600 ))
+  echo "batch-only $pinned $expiry" > "$policy"
+  for file in batch_census.sh batch_check.sh batch_check_yml.py; do echo updated >> "$base/tools/$file"; done
+  batch=$(tree); TOOLS_REV=$batch; use_reviewed_checkout_revision; [[ $TOOLS_REV == "$pinned" ]]
+  for file in merger_hold.txt verdict_one.sh new_tool.py; do
+    echo changed >> "$base/tools/$file"
+    current=$(tree); TOOLS_REV=$current; use_reviewed_checkout_revision; [[ $TOOLS_REV == "$current" ]]
+    if [[ $file == new_tool.py ]]; then rm "$base/tools/$file"; else echo baseline > "$base/tools/$file"; fi
+  done
+  for value in "batch-only $pinned 1000000000" "batch-only 0000000000000000000000000000000000000000 $expiry" \
+      "batch-only $pinned $expiry extra" ""; do
+    echo "$value" > "$policy"
+    TOOLS_REV=$batch; use_reviewed_checkout_revision; [[ $TOOLS_REV == "$batch" ]]
+  done
 )
