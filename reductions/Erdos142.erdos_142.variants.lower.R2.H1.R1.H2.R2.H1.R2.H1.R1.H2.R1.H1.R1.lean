@@ -46,8 +46,8 @@ theorem main : H1 → H2 → OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2
   have ha : A.Nonempty := by
     obtain ⟨p,hp⟩ := card_pos.mp (hN.trans hrich)
     exact ⟨p.1,(mem_product.mp (mem_filter.mp hp).1).1⟩
-  by_cases hbig : ∃ m : ℕ, 0<m ∧ m≤N ∧ ∃ D : Finset (ZMod m),
-      ThreeAPFree (D : Set (ZMod m)) ∧ A.card*m^2≤N*D.card^2 ∧ N*A.card≤m^2
+  by_cases hbig : ∃ m : ℕ, 0 < m ∧ m≤N ∧ ∃ D : Finset (ZMod m),
+      ThreeAPFree (D : Set (ZMod m)) ∧ A.card*m^2≤N*D.card^2 ∧ N*A.card ≤ m^2
   · obtain ⟨m,hm,_,D,hD,hden,hscale⟩ := hbig
     obtain ⟨B,hBA,hBp,hfree',hsize⟩ :=
       hlarge N m A hA ha hm D hD hden hscale
