@@ -19,12 +19,9 @@ lemma weight_flip {n : ℕ} (x : Fin n → Bool) (i : Fin n) :
 
 lemma nisan_iff (m : ℕ) (x : Fin (4 * m) → Bool) :
     nisanExample (4 * m) x = true ↔ accepts m #{j | x j} := by
-  have h (k : ℕ) : ((4 * m : ℕ) : ℚ) / 2 + k = (↑(2 * m + k) : ℚ) := by push_cast; ring
-  have h0 : ((4 * m : ℕ) : ℚ) / 2 = (↑(2 * m) : ℚ) := by simpa using h 0
-  have h1 : ((4 * m : ℕ) : ℚ) / 2 + 1 = (↑(2 * m + 1) : ℚ) := by simpa using h 1
-  simp only [nisanExample, decide_eq_true_eq, mem_insert, mem_singleton]
-  rw [h1, h0]
-  simp only [Nat.cast_inj, accepts]
+  have : ((4 * m : ℕ) : ℚ) / 2 = (2 * m : ℕ) := by push_cast; ring
+  simp only [nisanExample, this, decide_eq_true_eq, mem_insert, mem_singleton]
+  norm_cast
 
 lemma sens_formula (m : ℕ) (x : Fin (4 * m) → Bool) :
     let w := #{j | x j}
@@ -52,14 +49,12 @@ open Finset StrongSensitivityConjecture OMA.NisanSensitivity in
 theorem OMA.solution : type_of% @StrongSensitivityConjecture.nisanExample_sensitivity := by
   intro n hn hp
   obtain ⟨m, rfl⟩ := hn
-  have hdiv : 4 * m / 2 + 2 = 2 * m + 2 := by omega
-  rw [hdiv]
+  rw [show 4 * m / 2 + 2 = 2 * m + 2 by omega]
   apply le_antisymm
   · apply Finset.sup_le
     intro x _
     rw [sens_formula]
-    have hw : #{j | x j} ≤ 4 * m := by
-      simpa using card_filter_le (univ : Finset (Fin (4 * m))) (fun j => x j = true)
+    have hw : #{j | x j} ≤ 4 * m := (card_filter_le _ _).trans_eq (by simp)
     generalize #{j | x j} = w at hw ⊢
     by_cases hA : (accepts m (w - 1) ↔ accepts m w) <;>
       by_cases hC : (accepts m (w + 1) ↔ accepts m w) <;>
