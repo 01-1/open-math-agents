@@ -11,7 +11,10 @@ It also holds if every nonempty member has size greater than n/2.
 Averaging over ground elements makes each nonempty member contribute
 positively. The full ground set pays the possible empty-set contribution.
 
-Consequently the entire problem holds for n ≤ 5. The remaining
+For n = 6, count incidences between three-element and five-element sets.
+Each triple lies in three five-element sets. The ten possible triples of
+a five-element set pair into five pairs that unite to it. This settles n = 6
+by the same summed balances. Thus the remaining
 possibilities have a three-element member or have minimum nonempty
 member size at least four, with at least one member no larger than n/2.
 -/
@@ -262,9 +265,192 @@ private theorem large_members_witness {n : ℕ} (F : Finset (Finset (Fin n))) (h
   simp only [bal, sum_balance] at hall
   exact hall.not_ge sum_nonneg'
 
+private theorem five_erase {U : Finset (Fin 6)} (h : U.card = 5) :
+    ∃ i : Fin 6, U = univ.erase i := by
+  have hc : ((univ : Finset (Fin 6)) \ U).card = 1 := by
+    rw [card_sdiff_of_subset (subset_univ U), card_univ, Fintype.card_fin, h]
+  obtain ⟨i, hi⟩ := card_eq_one.mp hc
+  refine ⟨i, ?_⟩
+  ext x
+  have eq := congrArg (fun Q : Finset (Fin 6) => x ∈ Q) hi
+  simp only [mem_sdiff, mem_univ, true_and, mem_singleton] at eq
+  simp only [mem_erase, mem_univ, and_true]
+  simpa only [not_not] using (not_congr (Iff.of_eq eq))
+
+private theorem five_joins :
+    ∀ U ∈ (univ : Finset (Fin 6)).powersetCard 5,
+      ∀ T ∈ (U.powersetCard 3).powerset, 5 < T.card →
+        ∃ A ∈ T, ∃ B ∈ T, A ∪ B = U := by
+  intro U hU T hT hlarge
+  classical
+  let pairedTriples (U : Finset (Fin 6)) (i : Fin 5) : Finset (Finset (Fin 6)) :=
+    let xs := (List.finRange 6).filter (fun a => decide (a ∈ U))
+    let el (j : ℕ) := (xs[j % 5]?).getD 0
+    {U \ {el i.val, el (i.val + 1)}, U \ {el (i.val + 2), el (i.val + 4)}}
+  have pairedTriples_correct :
+      ∀ U ∈ (univ : Finset (Fin 6)).powersetCard 5,
+        (univ : Finset (Fin 5)).biUnion (pairedTriples U) = U.powersetCard 3 ∧
+        ∀ i : Fin 5, ∀ A ∈ pairedTriples U i, ∀ B ∈ pairedTriples U i, A ≠ B → A ∪ B = U := by
+    intro U hU
+    obtain ⟨i, rfl⟩ := five_erase (mem_powersetCard.mp hU).2
+    fin_cases i <;> decide +kernel
+  obtain ⟨cover, unions⟩ := pairedTriples_correct U hU
+  by_contra! noJoin
+  let cells (i : Fin 5) := (pairedTriples U i).filter (· ∈ T)
+  have cellSmall (i : Fin 5) : (cells i).card ≤ 1 := by
+    by_contra! big
+    obtain ⟨A, hA, B, hB, hne⟩ := one_lt_card.mp big
+    obtain ⟨hAp, hAt⟩ := mem_filter.mp hA
+    obtain ⟨hBp, hBt⟩ := mem_filter.mp hB
+    exact noJoin A hAt B hBt (unions i A hAp B hBp hne)
+  have sub : T ⊆ (univ : Finset (Fin 5)).biUnion cells := by
+    intro A hA
+    have part := mem_powerset.mp hT hA
+    rw [← cover] at part
+    obtain ⟨i, hi, hk⟩ := mem_biUnion.mp part
+    exact mem_biUnion.mpr ⟨i, hi, mem_filter.mpr ⟨hk, hA⟩⟩
+  have bound : T.card ≤ 5 := calc
+    _ ≤ ((univ : Finset (Fin 5)).biUnion cells).card := card_le_card sub
+    _ ≤ ∑ i : Fin 5, (cells i).card := card_biUnion_le
+    _ ≤ ∑ _i : Fin 5, 1 := sum_le_sum (fun i _ => cellSmall i)
+    _ = _ := by simp
+  exact (not_lt_of_ge bound) hlarge
+
+private theorem in_five_three (A : Finset (Fin 6)) (hA : A.card = 3) :
+    (((univ : Finset (Fin 6)).powersetCard 5).filter (fun U => A ⊆ U)).card = 3 := by
+  classical
+  let complement := (univ : Finset (Fin 6)) \ A
+  let eraseOne (i : Fin 6) := (univ : Finset (Fin 6)).erase i
+  have images : ((univ : Finset (Fin 6)).powersetCard 5).filter (fun U => A ⊆ U) =
+      complement.image eraseOne := by
+    ext U
+    constructor
+    · intro hu
+      obtain ⟨hu5, haU⟩ := mem_filter.mp hu
+      obtain ⟨i, rfl⟩ := five_erase (mem_powersetCard.mp hu5).2
+      have hnot : i ∉ A := fun hi => notMem_erase i _ (haU hi)
+      exact mem_image.mpr ⟨i, mem_sdiff.mpr ⟨mem_univ _, hnot⟩, rfl⟩
+    · intro hu
+      obtain ⟨i, hi, rfl⟩ := mem_image.mp hu
+      have ha : A ⊆ eraseOne i := subset_erase.mpr ⟨subset_univ A, (mem_sdiff.mp hi).2⟩
+      have hcount : (eraseOne i).card = 5 := by
+        dsimp [eraseOne]
+        rw [card_erase_of_mem (mem_univ i), card_univ, Fintype.card_fin]
+      exact mem_filter.mpr ⟨mem_powersetCard.mpr ⟨subset_univ _, hcount⟩, ha⟩
+  have inj : Function.Injective eraseOne := by
+    intro i j e
+    by_contra h
+    have hi : i ∈ eraseOne j := mem_erase.mpr ⟨h, mem_univ i⟩
+    rw [← e] at hi
+    exact notMem_erase i _ hi
+  rw [images, card_image_of_injective _ inj]
+  change ((univ : Finset (Fin 6)) \ A).card = 3
+  rw [card_sdiff_of_subset (subset_univ A), card_univ, Fintype.card_fin, hA]
+
+private theorem three_to_five_count (F : Finset (Finset (Fin 6)))
+    (closed : ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F) :
+    3 * (F.filter (fun A => A.card = 3)).card ≤ 30 + 5 * (F.filter (fun A => A.card = 5)).card := by
+  let triples := F.filter (fun A => A.card = 3)
+  let fives := F.filter (fun A => A.card = 5)
+  let candidates := (univ : Finset (Fin 6)).powersetCard 5
+  let contained (U : Finset (Fin 6)) := triples.filter (fun A => A ⊆ U)
+  have candidate_size : candidates.card = 6 := by
+    simp [candidates, card_powersetCard]
+  have count_fives : candidates.filter (· ∈ F) = fives := by
+    ext U
+    simp [candidates, fives, and_comm]
+  have count_upper {U : Finset (Fin 6)} (hU : U ∈ candidates) :
+      (contained U).card ≤ 5 + (if U ∈ F then 5 else 0) := by
+    have sub : contained U ⊆ U.powersetCard 3 := by
+      intro A hA
+      obtain ⟨hT, hsub⟩ := mem_filter.mp hA
+      exact mem_powersetCard.mpr ⟨hsub, (mem_filter.mp hT).2⟩
+    by_cases h : U ∈ F
+    · simp only [if_pos h]
+      have upper := card_le_card sub
+      have size := (mem_powersetCard.mp hU).2
+      rw [card_powersetCard, size] at upper
+      exact upper
+    · simp only [if_neg h, Nat.add_zero]
+      by_contra! hbig
+      obtain ⟨A, hA, B, hB, eq⟩ := five_joins U hU
+        (contained U) (mem_powerset.mpr sub) hbig
+      have hAF : A ∈ F := (mem_filter.mp (mem_filter.mp hA).1).1
+      have hBF : B ∈ F := (mem_filter.mp (mem_filter.mp hB).1).1
+      exact h (eq ▸ closed A hAF B hBF)
+  have count_exact : (∑ U ∈ candidates, (contained U).card) = 3 * triples.card := by
+    calc
+      _ = ∑ U ∈ candidates, ∑ A ∈ triples, if A ⊆ U then (1 : ℕ) else 0 := by
+        simp only [contained, ← sum_filter]
+        simp
+      _ = ∑ A ∈ triples, ∑ U ∈ candidates, if A ⊆ U then (1 : ℕ) else 0 := sum_comm
+      _ = ∑ _A ∈ triples, 3 := by
+        apply sum_congr rfl
+        intro A hA
+        rw [← sum_filter]
+        simpa using in_five_three A (mem_filter.mp hA).2
+      _ = _ := by simp [Nat.mul_comm]
+  have count_total : (∑ U ∈ candidates, (5 + if U ∈ F then (5 : ℕ) else 0)) =
+      30 + 5 * fives.card := by
+    rw [sum_add_distrib, ← sum_filter, count_fives]
+    simp [candidate_size, Nat.mul_comm]
+  rw [← count_exact, ← count_total]
+  exact sum_le_sum (fun U hU => count_upper hU)
+
+private theorem six_universe_witness (F : Finset (Finset (Fin 6)))
+    (cover : ∀ i : Fin 6, ∃ A ∈ F, i ∈ A)
+    (closed : ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F) :
+    ∃ k, (∑ A ∈ F.filter (k ∉ ·), (A.card + 1)) ≤ ∑ A ∈ F.filter (k ∈ ·), A.card := by
+  by_cases hsingle : ∃ B ∈ F, B.card = 1
+  · obtain ⟨B, hB, hcard⟩ := hsingle
+    obtain ⟨a, rfl⟩ := card_eq_one.mp hcard
+    exact singleton_witness F closed hB
+  by_cases hpair : ∃ B ∈ F, B.card = 2
+  · obtain ⟨B, hB, hcard⟩ := hpair
+    obtain ⟨a,b,hne,rfl⟩ := card_eq_two.mp hcard
+    exact pair_witness F closed hne hB
+  let bal (k : Fin 6) : ℤ := ∑ A ∈ F, if k ∈ A then (A.card : ℤ) else -((A.card : ℤ) + 1)
+  let w (A : Finset (Fin 6)) : ℤ := (2 * (A.card : ℤ) - 6 - 1) * ((A.card : ℤ) + 1) + 1
+  let indicator (k : ℕ) (A : Finset (Fin 6)) : ℤ := if A.card = k then 1 else 0
+  let count (k : ℕ) := (F.filter (fun A => A.card = k)).card
+  have count_eq (k : ℕ) : (∑ A ∈ F, indicator k A) = (count k : ℤ) := by
+    simp only [indicator, ← sum_filter]
+    simp [count]
+  let score (A : Finset (Fin 6)) : ℤ :=
+    36 * indicator 6 A + 19 * indicator 5 A - 3 * indicator 3 A - 6 * indicator 0 A
+  have scores (A) (hA : A ∈ F) : score A ≤ w A := by
+    have hsize : A.card ≤ 6 := by simpa using card_le_univ A
+    have hne1 : A.card ≠ 1 := fun h => hsingle ⟨A, hA, h⟩
+    have hne2 : A.card ≠ 2 := fun h => hpair ⟨A, hA, h⟩
+    have alternatives : A.card = 0 ∨ A.card = 3 ∨ A.card = 4 ∨ A.card = 5 ∨ A.card = 6 := by omega
+    rcases alternatives with h | h | h | h | h <;> simp only [score, indicator, w, h] <;> norm_num
+  have score_sum : (∑ A ∈ F, score A) =
+      36 * (count 6 : ℤ) + 19 * (count 5 : ℤ) - 3 * (count 3 : ℤ) - 6 * (count 0 : ℤ) := by
+    simp only [score, sum_sub_distrib, sum_add_distrib]
+    rw [← mul_sum, ← mul_sum, ← mul_sum, ← mul_sum]
+    simp only [count_eq]
+  have zero_le : count 0 ≤ 1 := by
+    have sub : F.filter (fun A => A.card = 0) ⊆ {∅} :=
+      fun A h => mem_singleton.mpr (card_eq_zero.mp (mem_filter.mp h).2)
+    simpa only [count, card_singleton] using card_le_card sub
+  have six_ge : 1 ≤ count 6 :=
+    card_pos.mpr ⟨univ, mem_filter.mpr ⟨top_mem (by decide) cover closed, by simp⟩⟩
+  have bound : 3 * count 3 ≤ 30 + 5 * count 5 := three_to_five_count F closed
+  have lower : 0 ≤ ∑ A ∈ F, w A := by
+    apply le_trans _ (sum_le_sum scores)
+    rw [score_sum]
+    omega
+  by_contra! failure
+  have hneg (k : Fin 6) : bal k < 0 :=
+    lt_of_not_ge (fun h => (failure k).not_ge ((balance_iff F k).mp h))
+  have hall : (∑ k : Fin 6, bal k) < 0 :=
+    sum_neg (fun k _ => hneg k) ⟨0, mem_univ _⟩
+  simp only [bal, sum_balance] at hall
+  exact hall.not_ge lower
+
 /-- The remaining case with a member of size three. -/
 def H1 : Prop :=
-  ∀ (n : ℕ) (F : Finset (Finset (Fin n))), 6 ≤ n →
+  ∀ (n : ℕ) (F : Finset (Finset (Fin n))), 7 ≤ n →
     (∀ i : Fin n, ∃ A ∈ F, i ∈ A) →
     (∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F) →
     (¬ (∃ B ∈ F, ∃ k ∈ B, ∀ A ∈ F, k ∉ A → Disjoint A B)) →
@@ -286,6 +472,9 @@ def H2 : Prop :=
 
 theorem main : H1 → H2 → OMA.R_mo_490051_R1.H2 := by
   intro h1 h2 n F hn cover closed noDisjoint
+  by_cases hsix : n = 6
+  · subst n
+    exact six_universe_witness F cover closed
   by_cases hs : ∃ B ∈ F, B.card = 1
   · obtain ⟨B, hB, hcard⟩ := hs
     obtain ⟨a, rfl⟩ := card_eq_one.mp hcard
