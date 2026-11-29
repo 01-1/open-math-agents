@@ -16,10 +16,13 @@ What remains:
   proved in this repository (proofs/arxiv-2604.14639.R1.H1.lean, port of Z. Li, Zenodo 24098383,
   for l >= 2) together with the case l = 1 (Byun-Poznanovic, arXiv:2305.16631; `unimodal_l1`
   in reductions/arxiv-2604.14639.R1.lean). It is used only to exclude a valley at c.
-* `H2`: no tie between neighbours in the window when a is odd. Easier than the target: one
-  parity class of a, an exact non-equality of two consecutive terms instead of a three-term
-  maximum. Tested exactly with no tie: a = 1, l <= 12, m <= 400; odd a <= 15, l <= 8, m <= 150.
-  Closest relative gap seen: 9.9e-8 (a = 15, l = 8, m = 3).
+* `H2`: no tie between neighbours in the window when a = 1. Tested exactly with no tie for
+  l <= 12, m <= 400 (closest relative gap 3.1e-4).
+* `H3`: for odd a >= 3 the power a^(l(r+1)) does not divide D (r+1) - D r, where
+  D n = sum over i of (C(n,i) a^i)^l. A statement without m: by `tie_dvd_full` any tie forces this
+  divisibility (the numerator sums are 1 mod a). Easier than the target: two fewer parameters
+  and a pure divisibility. Tested with no exception for all 2 <= a <= 40, l <= 6, r <= 300;
+  the a-adic depth of D (r+1) - D r never exceeded a^l by more than a^8.
 -/
 
 namespace OMA.R_arxiv_2604_14639_R1_H3_R2_H2_R1
@@ -28,9 +31,14 @@ open OMA.S_arxiv_2604_14639
 
 def H1 : Prop := ∀ m l a : ℕ, 0 < m → 0 < l → 0 < a → Unimodal (x m l (a : ℝ)) m
 
-def H2 : Prop := ∀ l a m r : ℕ, 0 < l → Odd a → 2 ≤ m →
+def H2 : Prop := ∀ l a m r : ℕ, 0 < l → a = 1 → 2 ≤ m →
   (a * m + a + 2) / (2 * a + 1) ≤ r + 1 → r ≤ (a * m + a + 2) / (2 * a + 1) →
     x m l (a : ℝ) r ≠ x m l (a : ℝ) (r + 1)
+
+def H3 : Prop := ∀ a l r : ℕ, 3 ≤ a → Odd a → 0 < l → 1 ≤ r →
+  ¬ ((a : ℤ) ^ (l * (r + 1)) ∣
+    ((∑ i ∈ Finset.range (r + 2), ((r + 1).choose i * a ^ i) ^ l : ℕ) : ℤ) -
+      ((∑ i ∈ Finset.range (r + 1), (r.choose i * a ^ i) ^ l : ℕ) : ℤ))
 
 /-- A row sum is `1` plus a multiple of `a^l`. -/
 theorem row_one (a n l r : ℕ) :
@@ -144,6 +152,81 @@ theorem no_tie_even (a m l r' : ℕ) (hl : 0 < l) (ha : 0 < a) (hev : Even a) :
   · exact (hev2.2 hc) hc
   · exact hc (hev2.1 hc)
 
+/-- An `m`-free necessary condition for a tie `x r = x (r+1)`: the full power `a^(l(r+1))` divides
+the difference of consecutive denominator sums. -/
+theorem tie_dvd_full (a m l r : ℕ) (hl : 0 < l)
+    (htie : (∑ i ∈ Finset.range (r + 1), (m.choose i * a ^ i) ^ l) *
+        (∑ i ∈ Finset.range (r + 2), ((r + 1).choose i * a ^ i) ^ l) =
+      (∑ i ∈ Finset.range (r + 2), (m.choose i * a ^ i) ^ l) *
+        (∑ i ∈ Finset.range (r + 1), (r.choose i * a ^ i) ^ l)) :
+    (a : ℤ) ^ (l * (r + 1)) ∣
+      ((∑ i ∈ Finset.range (r + 2), ((r + 1).choose i * a ^ i) ^ l : ℕ) : ℤ) -
+        ((∑ i ∈ Finset.range (r + 1), (r.choose i * a ^ i) ^ l : ℕ) : ℤ) := by
+  obtain ⟨A, hA⟩ := row_one a m l r
+  have hN : ∑ i ∈ Finset.range (r + 2), (m.choose i * a ^ i) ^ l =
+      (∑ i ∈ Finset.range (r + 1), (m.choose i * a ^ i) ^ l) +
+        (m.choose (r + 1) * a ^ (r + 1)) ^ l := Finset.sum_range_succ _ _
+  rw [hN] at htie
+  obtain ⟨Nr, hNr⟩ : ∃ n : ℕ, n = ∑ i ∈ Finset.range (r + 1), (m.choose i * a ^ i) ^ l := ⟨_, rfl⟩
+  obtain ⟨D1, hD1⟩ : ∃ n : ℕ, n = ∑ i ∈ Finset.range (r + 2), ((r + 1).choose i * a ^ i) ^ l :=
+    ⟨_, rfl⟩
+  obtain ⟨D0, hD0⟩ : ∃ n : ℕ, n = ∑ i ∈ Finset.range (r + 1), (r.choose i * a ^ i) ^ l := ⟨_, rfl⟩
+  rw [← hNr, ← hD1, ← hD0] at htie
+  rw [← hNr] at hA
+  rw [← hD1, ← hD0]
+  have hNz : (Nr : ℤ) = 1 + (a : ℤ) ^ l * A := by exact_mod_cast hA
+  have htz : (Nr : ℤ) * D1 = (Nr + ((m.choose (r + 1) : ℤ) * (a : ℤ) ^ (r + 1)) ^ l) * D0 := by
+    exact_mod_cast htie
+  have hz : (Nr : ℤ) * ((D1 : ℤ) - D0) =
+      (a : ℤ) ^ (l * (r + 1)) * (((m.choose (r + 1) : ℤ)) ^ l * D0) := by
+    rw [mul_sub, htz, mul_comm l (r + 1), pow_mul]
+    ring
+  have hcop : IsCoprime ((a : ℤ) ^ (l * (r + 1))) (Nr : ℤ) := by
+    apply IsCoprime.pow_left
+    refine ⟨-((a : ℤ) ^ (l - 1) * A), 1, ?_⟩
+    have hp : (a : ℤ) ^ l = (a : ℤ) ^ (l - 1) * a := by
+      rw [← pow_succ]
+      congr 1
+      omega
+    rw [hNz, hp]
+    ring
+  have hdvd : (a : ℤ) ^ (l * (r + 1)) ∣ ((D1 : ℤ) - D0) * (Nr : ℤ) :=
+    ⟨((m.choose (r + 1) : ℤ)) ^ l * D0, by rw [mul_comm, hz]⟩
+  exact hcop.dvd_of_dvd_mul_right hdvd
+
+theorem tie_x_full (a m l r' : ℕ) (hl : 0 < l) (ha : 0 < a)
+    (h : x m l (a : ℝ) (r' + 1) = x m l (a : ℝ) (r' + 2)) :
+    (a : ℤ) ^ (l * (r' + 1 + 1)) ∣
+      ((∑ i ∈ Finset.range (r' + 1 + 2), ((r' + 1 + 1).choose i * a ^ i) ^ l : ℕ) : ℤ) -
+        ((∑ i ∈ Finset.range (r' + 1 + 1), ((r' + 1).choose i * a ^ i) ^ l : ℕ) : ℤ) := by
+  have haR : (0 : ℝ) < a := by exact_mod_cast ha
+  have hD1 : (0 : ℝ) < ∑ i ∈ Finset.range (r' + 1 + 1), (((r' + 1).choose i : ℝ) * (a : ℝ) ^ i) ^ l := by
+    apply Finset.sum_pos
+    · intro i hi
+      have : i ≤ r' + 1 := by
+        have := Finset.mem_range.1 hi
+        omega
+      have hc : (0 : ℝ) < ((r' + 1).choose i : ℝ) := by exact_mod_cast Nat.choose_pos this
+      positivity
+    · exact Finset.nonempty_range_iff.2 (by omega)
+  have hD2 : (0 : ℝ) < ∑ i ∈ Finset.range (r' + 2 + 1), (((r' + 2).choose i : ℝ) * (a : ℝ) ^ i) ^ l := by
+    apply Finset.sum_pos
+    · intro i hi
+      have : i ≤ r' + 2 := by
+        have := Finset.mem_range.1 hi
+        omega
+      have hc : (0 : ℝ) < ((r' + 2).choose i : ℝ) := by exact_mod_cast Nat.choose_pos this
+      positivity
+    · exact Finset.nonempty_range_iff.2 (by omega)
+  unfold x at h
+  rw [div_eq_div_iff hD1.ne' hD2.ne'] at h
+  have hnat : (∑ i ∈ Finset.range (r' + 2), (m.choose i * a ^ i) ^ l) *
+        (∑ i ∈ Finset.range (r' + 3), ((r' + 2).choose i * a ^ i) ^ l) =
+      (∑ i ∈ Finset.range (r' + 3), (m.choose i * a ^ i) ^ l) *
+        (∑ i ∈ Finset.range (r' + 2), ((r' + 1).choose i * a ^ i) ^ l) := by
+    exact_mod_cast h
+  exact tie_dvd_full a m l (r' + 1) hl hnat
+
 theorem x_zero_ne_one (a m l : ℕ) (hl : 0 < l) (ha : 0 < a) (hm : 2 ≤ m) :
     x m l (a : ℝ) 0 ≠ x m l (a : ℝ) (0 + 1) := by
   have haR : (0 : ℝ) < a := by exact_mod_cast ha
@@ -159,8 +242,8 @@ theorem x_zero_ne_one (a m l : ℕ) (hl : 0 < l) (ha : 0 < a) (hm : 2 ≤ m) :
     rw [lt_div_iff₀ hden]; linarith
   exact this.ne
 
-theorem main : H1 → H2 → OMA.R_arxiv_2604_14639_R1_H3_R2.H2 := by
-  intro h1 h2 l a m hl ha hm
+theorem main : H1 → H2 → H3 → OMA.R_arxiv_2604_14639_R1_H3_R2.H2 := by
+  intro h1 h2 h3 l a m hl ha hm
   obtain ⟨c, hc⟩ : ∃ c, c = (a * m + a + 2) / (2 * a + 1) := ⟨_, rfl⟩
   rw [← hc]
   have hcm : c + 1 ≤ m := by
@@ -179,7 +262,16 @@ theorem main : H1 → H2 → OMA.R_arxiv_2604_14639_R1_H3_R2.H2 := by
       · exact x_zero_ne_one a m l hl ha hm
       · obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
         exact no_tie_even a m l r' hl ha he
-    · exact h2 l a m r hl ho hm (by rw [← hc]; exact hr1) (by rw [← hc]; exact hr2)
+    · by_cases ha1 : a = 1
+      · exact h2 l a m r hl ha1 hm (by rw [← hc]; exact hr1) (by rw [← hc]; exact hr2)
+      · have ha3 : 3 ≤ a := by
+          obtain ⟨b, hb⟩ := ho
+          omega
+        rcases Nat.eq_zero_or_pos r with rfl | hrpos
+        · exact x_zero_ne_one a m l hl ha hm
+        · obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
+          intro h
+          exact h3 a l (r' + 1) ha3 ho hl (by omega) (tie_x_full a m l r' hl ha h)
   obtain ⟨j, hjm, hup, hdown⟩ := h1 m l a (by omega) hl ha
   have n1 := nt c' (by omega) (by omega)
   have n2 := nt (c' + 1) (by omega) (by omega)
