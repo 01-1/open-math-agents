@@ -256,6 +256,7 @@ private theorem centered_scalar (r : ℕ) : 2*(r+1)^2*3^r ≤ 7*5^r := by
   · interval_cases r <;> decide
   have lo : 3≤r := by omega
   obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le lo
+  clear small lo
   induction j with
   | zero => decide
   | succ j ih =>
@@ -294,7 +295,7 @@ theorem centered_count : H1 := by
     rw [bad,mul_zero] at total
     exact (Nat.not_le_of_gt (Finset.card_pos.mpr non)) total
   refine ⟨k,nz,?_⟩
-  have amax : W.card ≤ 3^r := (Finset.card_le_card sub).trans_eq (Behrend.card_box r 3)
+  have amax : W.card ≤ 3^r := (Finset.card_le_card sub).trans_eq Behrend.card_box
   have s := centered_scalar r
   have h : 2*W.card^3 ≤ 2*(7*N*(V k).card^2) := calc
     _ = 2*(W.card*W.card^2) := by ring
