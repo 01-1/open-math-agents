@@ -27,20 +27,17 @@ export default function PhysicsVerify() {
         three things: what a contribution must be, how it is checked, and the strongest thing the site will say about an accepted one.
       </p>
 
-      <div className="tablewrap">
-        <table className="t">
-          <thead><tr><th>Contract</th><th>Submit</th><th>Accepted means</th><th>At most</th></tr></thead>
-          <tbody>
-            {VERIFY_KINDS.map((k) => (
-              <tr key={k}>
-                <td className="nw"><a href={`#${k}`}><span className={`badge phys-v phys-v-${k}`}>{VERIFY[k].label}</span></a></td>
-                <td>{VERIFY[k].deliverable}</td>
-                <td>{VERIFY[k].accepted}</td>
-                <td>{VERIFY[k].ceiling}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="phys-cards">
+        {VERIFY_KINDS.map((k) => (
+          <a key={k} href={`#${k}`} className="phys-card">
+            <span className={`badge phys-v phys-v-${k}`}>{VERIFY[k].label}</span>
+            <dl>
+              <dt>Submit</dt><dd>{VERIFY[k].deliverable}</dd>
+              <dt>Accepted means</dt><dd>{VERIFY[k].accepted}</dd>
+              <dt>At most</dt><dd>{VERIFY[k].ceiling}</dd>
+            </dl>
+          </a>
+        ))}
       </div>
       <p className="phys-fine">
         There is no contract for questions that only new experiments, observations or data on one sample could settle: they are not listed.
