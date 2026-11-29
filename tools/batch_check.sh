@@ -194,6 +194,19 @@ sys.exit(0 if d.get("verdict") in ("rejected", "fault") and (r.startswith("does 
 # with whoever filed first. Two picks in three take the group with the freshest head (new submissions are answered in
 # minutes), the third the group with the oldest pull request (the backlog drains in filing order).
 
+uses_pinned_refs() {
+  (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 32) ))
+}
+
+# The workflow may already have loaded these routes. Read the same trusted
+# census once for any additional shards enabled in this worker version.
+load_worker_routes() {
+  local routes="${BATCH_CENSUS:-/mnt/oma/census}/routes.tsv"
+  if uses_pinned_refs && [[ ! -e "$BC/other_routes.tsv" && -s "$routes" ]]; then
+    python3 -I "$WS/tools/batch_routes.py" load "$routes" "$BC/other_routes.tsv" "$SHARD" "$SHARDS" || rm -f "$BC/other_routes.tsv"
+  fi
+}
+
 # Fetch the immutable merge commits from one trusted ls-remote listing. If a
 # commit is no longer advertised, use the ordinary named-ref reads for that
 # chunk. describe() always checks what arrived against the original listing.
@@ -256,7 +269,7 @@ describe() {
   # merge commits not held yet (refs are compared, not objects: asking a partial clone for a missing object fetches it)
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
   awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/missing.txt"
-  if (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 24) )); then
+  if uses_pinned_refs; then
     fetch_batch_refs
   else
     awk '{print "+refs/pull/" $1 "/merge:refs/oma/m/" $1}' "$BC/missing.txt" \
@@ -409,6 +422,7 @@ worker() {
   local -a SOLO=()
   local -A SHARED_EXTRA=()
   touch "$BC/meta.tsv" "$BC/rej.tsv"
+  load_worker_routes
   log "worker: shard $SHARD of $SHARDS, $LANES lanes; $(wc -l < "$BC/done.tsv") heads answered by this checker and $(wc -l < "$BC/rej.tsv") rejected by check-proof are not checked again"
   busy() { local n=0 l; for l in "${!LANE_PID[@]}"; do n=$((n + 1)); done; echo "$n"; }
   finish() {  # $1 lane: its check ended
