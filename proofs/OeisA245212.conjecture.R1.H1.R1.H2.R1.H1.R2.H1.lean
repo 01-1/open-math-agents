@@ -286,23 +286,15 @@ namespace A245212Local
 private theorem box7_0 : Valid 3 5 7 ⟨1,1⟩ ⟨1,0⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_1 : Valid 3 5 7 ⟨2,3⟩ ⟨1,1⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_2 : Valid 3 5 7 ⟨2,3⟩ ⟨2,3⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_3 : Valid 3 5 7 ⟨2,3⟩ ⟨4,0⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_4 : Valid 3 5 7 ⟨2,3⟩ ⟨2,0⟩ ⟨1,0⟩ :=
   splitB (k := 3) box7_2 box7_3
 
@@ -312,96 +304,60 @@ private theorem box7_5 : Valid 3 5 7 ⟨2,3⟩ ⟨1,0⟩ ⟨1,0⟩ :=
 private theorem box7_6 : Valid 3 5 7 ⟨4,7⟩ ⟨1,1⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_7 : Valid 3 5 7 ⟨8,0⟩ ⟨1,1⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_8 : Valid 3 5 7 ⟨4,0⟩ ⟨1,1⟩ ⟨1,0⟩ :=
   splitA (k := 7) box7_6 box7_7
 
 private theorem box7_9 : Valid 3 5 7 ⟨4,7⟩ ⟨2,3⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_10 : Valid 3 5 7 ⟨4,7⟩ ⟨4,0⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_11 : Valid 3 5 7 ⟨4,7⟩ ⟨4,0⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_12 : Valid 3 5 7 ⟨4,7⟩ ⟨4,7⟩ ⟨4,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_13 : Valid 3 5 7 ⟨4,5⟩ ⟨8,0⟩ ⟨4,7⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_14 : Valid 3 5 7 ⟨4,5⟩ ⟨8,15⟩ ⟨8,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_15 : Valid 3 5 7 ⟨4,4⟩ ⟨16,0⟩ ⟨8,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_16 : Valid 3 5 7 ⟨5,5⟩ ⟨16,0⟩ ⟨8,15⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_17 : Valid 3 5 7 ⟨5,5⟩ ⟨16,31⟩ ⟨16,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_18 : Valid 3 5 7 ⟨5,5⟩ ⟨32,0⟩ ⟨16,31⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_19 : Valid 3 5 7 ⟨5,5⟩ ⟨32,63⟩ ⟨32,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_20 : Valid 3 5 7 ⟨5,5⟩ ⟨64,0⟩ ⟨32,63⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_21 : Valid 3 5 7 ⟨5,5⟩ ⟨64,127⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_22 : Valid 3 5 7 ⟨5,5⟩ ⟨128,0⟩ ⟨64,127⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_23 : Valid 3 5 7 ⟨5,5⟩ ⟨128,255⟩ ⟨128,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_24 : Valid 3 5 7 ⟨5,5⟩ ⟨256,0⟩ ⟨128,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_25 : Valid 3 5 7 ⟨5,5⟩ ⟨128,0⟩ ⟨128,0⟩ :=
   splitB (k := 255) box7_23 box7_24
 
@@ -438,41 +394,27 @@ private theorem box7_35 : Valid 3 5 7 ⟨4,5⟩ ⟨8,0⟩ ⟨4,0⟩ :=
 private theorem box7_36 : Valid 3 5 7 ⟨6,7⟩ ⟨8,0⟩ ⟨4,7⟩ :=
   cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_37 : Valid 3 5 7 ⟨6,7⟩ ⟨8,15⟩ ⟨8,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_38 : Valid 3 5 7 ⟨6,7⟩ ⟨16,0⟩ ⟨8,15⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_39 : Valid 3 5 7 ⟨6,7⟩ ⟨16,31⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 1) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_40 : Valid 3 5 7 ⟨6,6⟩ ⟨32,0⟩ ⟨16,31⟩ :=
   cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_41 : Valid 3 5 7 ⟨6,6⟩ ⟨32,0⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_42 : Valid 3 5 7 ⟨6,6⟩ ⟨32,0⟩ ⟨16,0⟩ :=
   splitC (k := 31) box7_40 box7_41
 
 private theorem box7_43 : Valid 3 5 7 ⟨7,7⟩ ⟨32,0⟩ ⟨16,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_44 : Valid 3 5 7 ⟨6,7⟩ ⟨32,0⟩ ⟨16,0⟩ :=
   splitA (k := 6) box7_42 box7_43
 
@@ -506,68 +448,42 @@ private theorem box7_53 : Valid 3 5 7 ⟨4,7⟩ ⟨2,0⟩ ⟨1,0⟩ :=
 private theorem box7_54 : Valid 3 5 7 ⟨8,0⟩ ⟨2,3⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_55 : Valid 3 5 7 ⟨8,15⟩ ⟨2,3⟩ ⟨2,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_56 : Valid 3 5 7 ⟨16,0⟩ ⟨2,3⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_57 : Valid 3 5 7 ⟨16,31⟩ ⟨2,3⟩ ⟨4,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_58 : Valid 3 5 7 ⟨32,0⟩ ⟨2,3⟩ ⟨4,7⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_59 : Valid 3 5 7 ⟨32,63⟩ ⟨2,2⟩ ⟨8,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_60 : Valid 3 5 7 ⟨64,0⟩ ⟨2,2⟩ ⟨8,15⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_61 : Valid 3 5 7 ⟨64,127⟩ ⟨2,2⟩ ⟨16,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_62 : Valid 3 5 7 ⟨128,0⟩ ⟨2,2⟩ ⟨16,31⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_63 : Valid 3 5 7 ⟨128,0⟩ ⟨2,2⟩ ⟨32,63⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_64 : Valid 3 5 7 ⟨128,255⟩ ⟨2,2⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_65 : Valid 3 5 7 ⟨256,0⟩ ⟨2,2⟩ ⟨64,127⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_66 : Valid 3 5 7 ⟨256,0⟩ ⟨2,2⟩ ⟨128,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_67 : Valid 3 5 7 ⟨256,0⟩ ⟨2,2⟩ ⟨64,0⟩ :=
   splitC (k := 127) box7_65 box7_66
 
@@ -592,18 +508,12 @@ private theorem box7_73 : Valid 3 5 7 ⟨32,0⟩ ⟨2,2⟩ ⟨8,0⟩ :=
 private theorem box7_74 : Valid 3 5 7 ⟨32,63⟩ ⟨3,3⟩ ⟨8,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_75 : Valid 3 5 7 ⟨64,0⟩ ⟨3,3⟩ ⟨8,15⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_76 : Valid 3 5 7 ⟨64,0⟩ ⟨3,3⟩ ⟨16,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_77 : Valid 3 5 7 ⟨64,0⟩ ⟨3,3⟩ ⟨8,0⟩ :=
   splitC (k := 15) box7_75 box7_76
 
@@ -631,58 +541,36 @@ private theorem box7_84 : Valid 3 5 7 ⟨8,0⟩ ⟨2,3⟩ ⟨1,0⟩ :=
 private theorem box7_85 : Valid 3 5 7 ⟨8,15⟩ ⟨4,0⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_86 : Valid 3 5 7 ⟨16,0⟩ ⟨4,7⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_87 : Valid 3 5 7 ⟨16,31⟩ ⟨8,0⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_88 : Valid 3 5 7 ⟨32,0⟩ ⟨8,15⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_89 : Valid 3 5 7 ⟨32,63⟩ ⟨16,0⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_90 : Valid 3 5 7 ⟨64,0⟩ ⟨16,31⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_91 : Valid 3 5 7 ⟨64,127⟩ ⟨32,0⟩ ⟨1,1⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_92 : Valid 3 5 7 ⟨128,0⟩ ⟨32,63⟩ ⟨1,1⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_93 : Valid 3 5 7 ⟨128,255⟩ ⟨64,0⟩ ⟨1,1⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_94 : Valid 3 5 7 ⟨256,0⟩ ⟨64,127⟩ ⟨1,1⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_95 : Valid 3 5 7 ⟨256,0⟩ ⟨128,0⟩ ⟨1,1⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_96 : Valid 3 5 7 ⟨256,0⟩ ⟨64,0⟩ ⟨1,1⟩ :=
   splitB (k := 127) box7_94 box7_95
 
@@ -716,33 +604,21 @@ private theorem box7_105 : Valid 3 5 7 ⟨8,0⟩ ⟨4,0⟩ ⟨1,1⟩ :=
 private theorem box7_106 : Valid 3 5 7 ⟨8,15⟩ ⟨4,0⟩ ⟨2,3⟩ :=
   cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_107 : Valid 3 5 7 ⟨8,15⟩ ⟨4,7⟩ ⟨4,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_108 : Valid 3 5 7 ⟨8,15⟩ ⟨8,0⟩ ⟨4,7⟩ :=
   cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_109 : Valid 3 5 7 ⟨8,11⟩ ⟨8,15⟩ ⟨8,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_110 : Valid 3 5 7 ⟨8,11⟩ ⟨16,0⟩ ⟨8,15⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_111 : Valid 3 5 7 ⟨8,11⟩ ⟨16,0⟩ ⟨16,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_112 : Valid 3 5 7 ⟨8,11⟩ ⟨16,0⟩ ⟨8,0⟩ :=
   splitC (k := 15) box7_110 box7_111
 
@@ -752,8 +628,6 @@ private theorem box7_113 : Valid 3 5 7 ⟨8,11⟩ ⟨8,0⟩ ⟨8,0⟩ :=
 private theorem box7_114 : Valid 3 5 7 ⟨12,15⟩ ⟨8,0⟩ ⟨8,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_115 : Valid 3 5 7 ⟨8,15⟩ ⟨8,0⟩ ⟨8,0⟩ :=
   splitA (k := 11) box7_113 box7_114
 
@@ -769,23 +643,15 @@ private theorem box7_118 : Valid 3 5 7 ⟨8,15⟩ ⟨4,0⟩ ⟨2,0⟩ :=
 private theorem box7_119 : Valid 3 5 7 ⟨16,0⟩ ⟨4,7⟩ ⟨2,3⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_120 : Valid 3 5 7 ⟨16,31⟩ ⟨8,0⟩ ⟨2,3⟩ :=
   cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_121 : Valid 3 5 7 ⟨32,0⟩ ⟨8,15⟩ ⟨2,3⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_122 : Valid 3 5 7 ⟨32,0⟩ ⟨16,0⟩ ⟨2,3⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_123 : Valid 3 5 7 ⟨32,0⟩ ⟨8,0⟩ ⟨2,3⟩ :=
   splitB (k := 15) box7_121 box7_122
 
@@ -798,18 +664,12 @@ private theorem box7_125 : Valid 3 5 7 ⟨16,0⟩ ⟨4,0⟩ ⟨2,3⟩ :=
 private theorem box7_126 : Valid 3 5 7 ⟨16,31⟩ ⟨4,7⟩ ⟨4,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_127 : Valid 3 5 7 ⟨32,0⟩ ⟨4,7⟩ ⟨4,7⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_128 : Valid 3 5 7 ⟨32,0⟩ ⟨4,7⟩ ⟨8,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_129 : Valid 3 5 7 ⟨32,0⟩ ⟨4,7⟩ ⟨4,0⟩ :=
   splitC (k := 7) box7_127 box7_128
 
@@ -819,21 +679,15 @@ private theorem box7_130 : Valid 3 5 7 ⟨16,0⟩ ⟨4,7⟩ ⟨4,0⟩ :=
 private theorem box7_131 : Valid 3 5 7 ⟨16,31⟩ ⟨8,0⟩ ⟨4,7⟩ :=
   cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_132 : Valid 3 5 7 ⟨16,31⟩ ⟨8,0⟩ ⟨8,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_133 : Valid 3 5 7 ⟨16,31⟩ ⟨8,0⟩ ⟨4,0⟩ :=
   splitC (k := 7) box7_131 box7_132
 
 private theorem box7_134 : Valid 3 5 7 ⟨32,0⟩ ⟨8,0⟩ ⟨4,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box7_135 : Valid 3 5 7 ⟨16,0⟩ ⟨8,0⟩ ⟨4,0⟩ :=
   splitA (k := 31) box7_133 box7_134
 
@@ -871,66 +725,42 @@ namespace A245212Local
 private theorem box11_0 : Valid 3 5 11 ⟨1,1⟩ ⟨1,0⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_1 : Valid 3 5 11 ⟨2,3⟩ ⟨1,0⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_2 : Valid 3 5 11 ⟨4,0⟩ ⟨1,1⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_3 : Valid 3 5 11 ⟨4,7⟩ ⟨2,3⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_4 : Valid 3 5 11 ⟨4,7⟩ ⟨4,0⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_5 : Valid 3 5 11 ⟨4,7⟩ ⟨2,0⟩ ⟨1,0⟩ :=
   splitB (k := 3) box11_3 box11_4
 
 private theorem box11_6 : Valid 3 5 11 ⟨8,0⟩ ⟨2,3⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_7 : Valid 3 5 11 ⟨8,15⟩ ⟨4,7⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_8 : Valid 3 5 11 ⟨8,15⟩ ⟨8,0⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_9 : Valid 3 5 11 ⟨8,15⟩ ⟨8,0⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_10 : Valid 3 5 11 ⟨8,11⟩ ⟨8,0⟩ ⟨4,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_11 : Valid 3 5 11 ⟨12,15⟩ ⟨8,15⟩ ⟨4,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_12 : Valid 3 5 11 ⟨12,15⟩ ⟨16,0⟩ ⟨4,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_13 : Valid 3 5 11 ⟨12,15⟩ ⟨8,0⟩ ⟨4,0⟩ :=
   splitB (k := 15) box11_11 box11_12
 
@@ -949,28 +779,18 @@ private theorem box11_17 : Valid 3 5 11 ⟨8,15⟩ ⟨4,0⟩ ⟨1,0⟩ :=
 private theorem box11_18 : Valid 3 5 11 ⟨16,0⟩ ⟨4,7⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_19 : Valid 3 5 11 ⟨16,31⟩ ⟨4,7⟩ ⟨2,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_20 : Valid 3 5 11 ⟨32,0⟩ ⟨4,7⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_21 : Valid 3 5 11 ⟨32,0⟩ ⟨4,5⟩ ⟨4,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_22 : Valid 3 5 11 ⟨32,0⟩ ⟨6,7⟩ ⟨4,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_23 : Valid 3 5 11 ⟨32,0⟩ ⟨4,7⟩ ⟨4,0⟩ :=
   splitB (k := 5) box11_21 box11_22
 
@@ -986,78 +806,48 @@ private theorem box11_26 : Valid 3 5 11 ⟨16,0⟩ ⟨4,7⟩ ⟨1,0⟩ :=
 private theorem box11_27 : Valid 3 5 11 ⟨16,0⟩ ⟨8,0⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_28 : Valid 3 5 11 ⟨16,31⟩ ⟨8,0⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_29 : Valid 3 5 11 ⟨16,31⟩ ⟨8,15⟩ ⟨4,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_30 : Valid 3 5 11 ⟨16,31⟩ ⟨16,0⟩ ⟨4,7⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_31 : Valid 3 5 11 ⟨16,23⟩ ⟨16,31⟩ ⟨8,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_32 : Valid 3 5 11 ⟨16,19⟩ ⟨32,0⟩ ⟨8,15⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_33 : Valid 3 5 11 ⟨16,19⟩ ⟨32,63⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_34 : Valid 3 5 11 ⟨16,17⟩ ⟨64,0⟩ ⟨16,31⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_35 : Valid 3 5 11 ⟨16,17⟩ ⟨64,127⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_36 : Valid 3 5 11 ⟨16,17⟩ ⟨128,0⟩ ⟨32,63⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_37 : Valid 3 5 11 ⟨16,16⟩ ⟨128,255⟩ ⟨64,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_38 : Valid 3 5 11 ⟨16,16⟩ ⟨256,0⟩ ⟨64,127⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_39 : Valid 3 5 11 ⟨16,16⟩ ⟨256,511⟩ ⟨128,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_40 : Valid 3 5 11 ⟨16,16⟩ ⟨512,0⟩ ⟨128,255⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_41 : Valid 3 5 11 ⟨16,16⟩ ⟨512,0⟩ ⟨256,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_42 : Valid 3 5 11 ⟨16,16⟩ ⟨512,0⟩ ⟨128,0⟩ :=
   splitC (k := 255) box11_40 box11_41
 
@@ -1073,13 +863,9 @@ private theorem box11_45 : Valid 3 5 11 ⟨16,16⟩ ⟨128,0⟩ ⟨64,0⟩ :=
 private theorem box11_46 : Valid 3 5 11 ⟨17,17⟩ ⟨128,255⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_47 : Valid 3 5 11 ⟨17,17⟩ ⟨256,0⟩ ⟨64,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_48 : Valid 3 5 11 ⟨17,17⟩ ⟨128,0⟩ ⟨64,0⟩ :=
   splitB (k := 255) box11_46 box11_47
 
@@ -1098,23 +884,15 @@ private theorem box11_52 : Valid 3 5 11 ⟨16,17⟩ ⟨64,0⟩ ⟨16,0⟩ :=
 private theorem box11_53 : Valid 3 5 11 ⟨18,19⟩ ⟨64,0⟩ ⟨16,31⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_54 : Valid 3 5 11 ⟨18,19⟩ ⟨64,127⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_55 : Valid 3 5 11 ⟨18,19⟩ ⟨128,0⟩ ⟨32,63⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_56 : Valid 3 5 11 ⟨18,19⟩ ⟨128,0⟩ ⟨64,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_57 : Valid 3 5 11 ⟨18,19⟩ ⟨128,0⟩ ⟨32,0⟩ :=
   splitC (k := 63) box11_55 box11_56
 
@@ -1136,28 +914,18 @@ private theorem box11_62 : Valid 3 5 11 ⟨16,19⟩ ⟨32,0⟩ ⟨8,0⟩ :=
 private theorem box11_63 : Valid 3 5 11 ⟨20,23⟩ ⟨32,0⟩ ⟨8,15⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_64 : Valid 3 5 11 ⟨20,23⟩ ⟨32,63⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_65 : Valid 3 5 11 ⟨20,23⟩ ⟨64,0⟩ ⟨16,31⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_66 : Valid 3 5 11 ⟨20,23⟩ ⟨64,127⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_67 : Valid 3 5 11 ⟨20,23⟩ ⟨128,0⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_68 : Valid 3 5 11 ⟨20,23⟩ ⟨64,0⟩ ⟨32,0⟩ :=
   splitB (k := 127) box11_66 box11_67
 
@@ -1179,23 +947,15 @@ private theorem box11_73 : Valid 3 5 11 ⟨16,23⟩ ⟨16,0⟩ ⟨8,0⟩ :=
 private theorem box11_74 : Valid 3 5 11 ⟨24,31⟩ ⟨16,31⟩ ⟨8,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_75 : Valid 3 5 11 ⟨24,31⟩ ⟨32,0⟩ ⟨8,15⟩ :=
   cycle (validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_76 : Valid 3 5 11 ⟨24,31⟩ ⟨32,63⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_77 : Valid 3 5 11 ⟨24,31⟩ ⟨64,0⟩ ⟨16,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_78 : Valid 3 5 11 ⟨24,31⟩ ⟨32,0⟩ ⟨16,0⟩ :=
   splitB (k := 63) box11_76 box11_77
 
@@ -1220,48 +980,30 @@ private theorem box11_84 : Valid 3 5 11 ⟨16,31⟩ ⟨8,0⟩ ⟨2,0⟩ :=
 private theorem box11_85 : Valid 3 5 11 ⟨32,0⟩ ⟨8,15⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_86 : Valid 3 5 11 ⟨32,63⟩ ⟨16,0⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_87 : Valid 3 5 11 ⟨64,0⟩ ⟨16,31⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_88 : Valid 3 5 11 ⟨64,127⟩ ⟨32,0⟩ ⟨2,3⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_89 : Valid 3 5 11 ⟨128,0⟩ ⟨32,63⟩ ⟨2,3⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_90 : Valid 3 5 11 ⟨128,0⟩ ⟨64,0⟩ ⟨2,2⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_91 : Valid 3 5 11 ⟨128,255⟩ ⟨64,0⟩ ⟨3,3⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_92 : Valid 3 5 11 ⟨256,0⟩ ⟨64,127⟩ ⟨3,3⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_93 : Valid 3 5 11 ⟨256,0⟩ ⟨128,0⟩ ⟨3,3⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_94 : Valid 3 5 11 ⟨256,0⟩ ⟨64,0⟩ ⟨3,3⟩ :=
   splitB (k := 127) box11_92 box11_93
 
@@ -1289,48 +1031,30 @@ private theorem box11_101 : Valid 3 5 11 ⟨32,0⟩ ⟨8,0⟩ ⟨2,3⟩ :=
 private theorem box11_102 : Valid 3 5 11 ⟨32,63⟩ ⟨8,15⟩ ⟨4,0⟩ :=
   cycle (cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_103 : Valid 3 5 11 ⟨64,0⟩ ⟨8,15⟩ ⟨4,7⟩ :=
   validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_104 : Valid 3 5 11 ⟨64,0⟩ ⟨8,11⟩ ⟨8,15⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_105 : Valid 3 5 11 ⟨64,127⟩ ⟨8,11⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_106 : Valid 3 5 11 ⟨128,0⟩ ⟨8,9⟩ ⟨16,31⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_107 : Valid 3 5 11 ⟨128,255⟩ ⟨8,9⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_108 : Valid 3 5 11 ⟨256,0⟩ ⟨8,8⟩ ⟨32,63⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_109 : Valid 3 5 11 ⟨256,511⟩ ⟨8,8⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_110 : Valid 3 5 11 ⟨512,0⟩ ⟨8,8⟩ ⟨64,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_111 : Valid 3 5 11 ⟨256,0⟩ ⟨8,8⟩ ⟨64,0⟩ :=
   splitA (k := 511) box11_109 box11_110
 
@@ -1340,8 +1064,6 @@ private theorem box11_112 : Valid 3 5 11 ⟨256,0⟩ ⟨8,8⟩ ⟨32,0⟩ :=
 private theorem box11_113 : Valid 3 5 11 ⟨256,0⟩ ⟨9,9⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_114 : Valid 3 5 11 ⟨256,0⟩ ⟨8,9⟩ ⟨32,0⟩ :=
   splitB (k := 8) box11_112 box11_113
 
@@ -1354,13 +1076,9 @@ private theorem box11_116 : Valid 3 5 11 ⟨128,0⟩ ⟨8,9⟩ ⟨16,0⟩ :=
 private theorem box11_117 : Valid 3 5 11 ⟨128,0⟩ ⟨10,11⟩ ⟨16,31⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_118 : Valid 3 5 11 ⟨128,0⟩ ⟨10,11⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_119 : Valid 3 5 11 ⟨128,0⟩ ⟨10,11⟩ ⟨16,0⟩ :=
   splitC (k := 31) box11_117 box11_118
 
@@ -1376,18 +1094,12 @@ private theorem box11_122 : Valid 3 5 11 ⟨64,0⟩ ⟨8,11⟩ ⟨8,0⟩ :=
 private theorem box11_123 : Valid 3 5 11 ⟨64,0⟩ ⟨12,15⟩ ⟨8,15⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_124 : Valid 3 5 11 ⟨64,127⟩ ⟨12,15⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_125 : Valid 3 5 11 ⟨128,0⟩ ⟨12,15⟩ ⟨16,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_126 : Valid 3 5 11 ⟨64,0⟩ ⟨12,15⟩ ⟨16,0⟩ :=
   splitA (k := 127) box11_124 box11_125
 
@@ -1406,23 +1118,15 @@ private theorem box11_130 : Valid 3 5 11 ⟨32,0⟩ ⟨8,15⟩ ⟨4,0⟩ :=
 private theorem box11_131 : Valid 3 5 11 ⟨32,63⟩ ⟨16,0⟩ ⟨4,7⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_132 : Valid 3 5 11 ⟨32,63⟩ ⟨16,31⟩ ⟨8,15⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_133 : Valid 3 5 11 ⟨32,47⟩ ⟨16,31⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_134 : Valid 3 5 11 ⟨48,63⟩ ⟨16,31⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_135 : Valid 3 5 11 ⟨32,63⟩ ⟨16,31⟩ ⟨16,0⟩ :=
   splitA (k := 47) box11_133 box11_134
 
@@ -1432,13 +1136,9 @@ private theorem box11_136 : Valid 3 5 11 ⟨32,63⟩ ⟨16,31⟩ ⟨8,0⟩ :=
 private theorem box11_137 : Valid 3 5 11 ⟨32,63⟩ ⟨32,0⟩ ⟨8,15⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_138 : Valid 3 5 11 ⟨32,63⟩ ⟨32,0⟩ ⟨16,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_139 : Valid 3 5 11 ⟨32,63⟩ ⟨32,0⟩ ⟨8,0⟩ :=
   splitC (k := 15) box11_137 box11_138
 
@@ -1451,23 +1151,15 @@ private theorem box11_141 : Valid 3 5 11 ⟨32,63⟩ ⟨16,0⟩ ⟨4,0⟩ :=
 private theorem box11_142 : Valid 3 5 11 ⟨64,0⟩ ⟨16,31⟩ ⟨4,7⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_143 : Valid 3 5 11 ⟨64,127⟩ ⟨32,0⟩ ⟨4,7⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_144 : Valid 3 5 11 ⟨128,0⟩ ⟨32,63⟩ ⟨4,7⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_145 : Valid 3 5 11 ⟨128,0⟩ ⟨64,0⟩ ⟨4,7⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_146 : Valid 3 5 11 ⟨128,0⟩ ⟨32,0⟩ ⟨4,7⟩ :=
   splitB (k := 63) box11_144 box11_145
 
@@ -1480,21 +1172,15 @@ private theorem box11_148 : Valid 3 5 11 ⟨64,0⟩ ⟨16,0⟩ ⟨4,7⟩ :=
 private theorem box11_149 : Valid 3 5 11 ⟨64,0⟩ ⟨16,31⟩ ⟨8,15⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_150 : Valid 3 5 11 ⟨64,0⟩ ⟨16,31⟩ ⟨16,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_151 : Valid 3 5 11 ⟨64,0⟩ ⟨16,31⟩ ⟨8,0⟩ :=
   splitC (k := 15) box11_149 box11_150
 
 private theorem box11_152 : Valid 3 5 11 ⟨64,0⟩ ⟨32,0⟩ ⟨8,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box11_153 : Valid 3 5 11 ⟨64,0⟩ ⟨16,0⟩ ⟨8,0⟩ :=
   splitB (k := 31) box11_151 box11_152
 
@@ -1544,73 +1230,45 @@ namespace A245212Local
 private theorem box13_0 : Valid 3 5 13 ⟨1,1⟩ ⟨1,0⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_1 : Valid 3 5 13 ⟨2,3⟩ ⟨1,0⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_2 : Valid 3 5 13 ⟨4,0⟩ ⟨1,1⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_3 : Valid 3 5 13 ⟨4,7⟩ ⟨2,0⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_4 : Valid 3 5 13 ⟨8,0⟩ ⟨2,3⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_5 : Valid 3 5 13 ⟨8,15⟩ ⟨4,0⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_6 : Valid 3 5 13 ⟨16,0⟩ ⟨4,7⟩ ⟨1,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_7 : Valid 3 5 13 ⟨16,0⟩ ⟨8,0⟩ ⟨1,1⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_8 : Valid 3 5 13 ⟨16,31⟩ ⟨8,15⟩ ⟨2,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_9 : Valid 3 5 13 ⟨16,31⟩ ⟨16,0⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_10 : Valid 3 5 13 ⟨16,23⟩ ⟨16,0⟩ ⟨4,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_11 : Valid 3 5 13 ⟨24,31⟩ ⟨16,31⟩ ⟨4,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_12 : Valid 3 5 13 ⟨24,31⟩ ⟨32,0⟩ ⟨4,7⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_13 : Valid 3 5 13 ⟨24,31⟩ ⟨32,0⟩ ⟨8,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_14 : Valid 3 5 13 ⟨24,31⟩ ⟨32,0⟩ ⟨4,0⟩ :=
   splitC (k := 7) box13_12 box13_13
 
@@ -1629,23 +1287,15 @@ private theorem box13_18 : Valid 3 5 13 ⟨16,31⟩ ⟨8,0⟩ ⟨2,0⟩ :=
 private theorem box13_19 : Valid 3 5 13 ⟨32,0⟩ ⟨8,15⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_20 : Valid 3 5 13 ⟨32,63⟩ ⟨8,15⟩ ⟨4,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_21 : Valid 3 5 13 ⟨64,0⟩ ⟨8,15⟩ ⟨4,7⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_22 : Valid 3 5 13 ⟨64,0⟩ ⟨8,15⟩ ⟨8,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_23 : Valid 3 5 13 ⟨64,0⟩ ⟨8,15⟩ ⟨4,0⟩ :=
   splitC (k := 7) box13_21 box13_22
 
@@ -1658,23 +1308,15 @@ private theorem box13_25 : Valid 3 5 13 ⟨32,0⟩ ⟨8,15⟩ ⟨2,0⟩ :=
 private theorem box13_26 : Valid 3 5 13 ⟨32,0⟩ ⟨16,0⟩ ⟨2,3⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_27 : Valid 3 5 13 ⟨32,63⟩ ⟨16,31⟩ ⟨4,7⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_28 : Valid 3 5 13 ⟨32,47⟩ ⟨16,31⟩ ⟨8,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_29 : Valid 3 5 13 ⟨48,63⟩ ⟨16,31⟩ ⟨8,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_30 : Valid 3 5 13 ⟨32,63⟩ ⟨16,31⟩ ⟨8,0⟩ :=
   splitA (k := 47) box13_28 box13_29
 
@@ -1684,82 +1326,54 @@ private theorem box13_31 : Valid 3 5 13 ⟨32,63⟩ ⟨16,31⟩ ⟨4,0⟩ :=
 private theorem box13_32 : Valid 3 5 13 ⟨32,63⟩ ⟨32,0⟩ ⟨4,7⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_33 : Valid 3 5 13 ⟨32,47⟩ ⟨32,0⟩ ⟨8,15⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_34 : Valid 3 5 13 ⟨32,39⟩ ⟨32,63⟩ ⟨16,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_35 : Valid 3 5 13 ⟨40,47⟩ ⟨32,63⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_36 : Valid 3 5 13 ⟨32,47⟩ ⟨32,63⟩ ⟨16,0⟩ :=
   splitA (k := 39) box13_34 box13_35
 
 private theorem box13_37 : Valid 3 5 13 ⟨32,39⟩ ⟨64,0⟩ ⟨16,31⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_38 : Valid 3 5 13 ⟨32,35⟩ ⟨64,127⟩ ⟨32,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_39 : Valid 3 5 13 ⟨36,39⟩ ⟨64,127⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_40 : Valid 3 5 13 ⟨32,39⟩ ⟨64,127⟩ ⟨32,0⟩ :=
   splitA (k := 35) box13_38 box13_39
 
 private theorem box13_41 : Valid 3 5 13 ⟨32,35⟩ ⟨128,0⟩ ⟨32,63⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_42 : Valid 3 5 13 ⟨32,33⟩ ⟨128,255⟩ ⟨64,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_43 : Valid 3 5 13 ⟨34,35⟩ ⟨128,255⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_44 : Valid 3 5 13 ⟨32,35⟩ ⟨128,255⟩ ⟨64,0⟩ :=
   splitA (k := 33) box13_42 box13_43
 
 private theorem box13_45 : Valid 3 5 13 ⟨32,33⟩ ⟨256,0⟩ ⟨64,127⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_46 : Valid 3 5 13 ⟨32,33⟩ ⟨256,511⟩ ⟨128,255⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_47 : Valid 3 5 13 ⟨32,32⟩ ⟨256,511⟩ ⟨256,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_48 : Valid 3 5 13 ⟨33,33⟩ ⟨256,511⟩ ⟨256,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_49 : Valid 3 5 13 ⟨32,33⟩ ⟨256,511⟩ ⟨256,0⟩ :=
   splitA (k := 32) box13_47 box13_48
 
@@ -1769,33 +1383,21 @@ private theorem box13_50 : Valid 3 5 13 ⟨32,33⟩ ⟨256,511⟩ ⟨128,0⟩ :=
 private theorem box13_51 : Valid 3 5 13 ⟨32,33⟩ ⟨512,0⟩ ⟨128,255⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_52 : Valid 3 5 13 ⟨32,32⟩ ⟨512,1023⟩ ⟨256,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_53 : Valid 3 5 13 ⟨32,32⟩ ⟨1024,0⟩ ⟨256,511⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_54 : Valid 3 5 13 ⟨32,32⟩ ⟨1024,1535⟩ ⟨512,1023⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_55 : Valid 3 5 13 ⟨32,32⟩ ⟨1536,2047⟩ ⟨512,767⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_56 : Valid 3 5 13 ⟨32,32⟩ ⟨1536,2047⟩ ⟨768,1023⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_57 : Valid 3 5 13 ⟨32,32⟩ ⟨1536,2047⟩ ⟨512,1023⟩ :=
   splitC (k := 767) box13_55 box13_56
 
@@ -1805,34 +1407,24 @@ private theorem box13_58 : Valid 3 5 13 ⟨32,32⟩ ⟨1024,2047⟩ ⟨512,1023�
 private theorem box13_59 : Valid 3 5 13 ⟨32,32⟩ ⟨1024,1279⟩ ⟨1024,0⟩ :=
   cycle (cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_60 : Valid 3 5 13 ⟨32,32⟩ ⟨1280,1535⟩ ⟨1024,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_61 : Valid 3 5 13 ⟨32,32⟩ ⟨1024,1535⟩ ⟨1024,0⟩ :=
   splitB (k := 1279) box13_59 box13_60
 
 private theorem box13_62 : Valid 3 5 13 ⟨32,32⟩ ⟨1536,1791⟩ ⟨1024,2047⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_63 : Valid 3 5 13 ⟨32,32⟩ ⟨1792,2047⟩ ⟨1024,2047⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_64 : Valid 3 5 13 ⟨32,32⟩ ⟨1536,2047⟩ ⟨1024,2047⟩ :=
   splitB (k := 1791) box13_62 box13_63
 
 private theorem box13_65 : Valid 3 5 13 ⟨32,32⟩ ⟨1536,2047⟩ ⟨2048,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_66 : Valid 3 5 13 ⟨32,32⟩ ⟨1536,2047⟩ ⟨1024,0⟩ :=
   splitC (k := 2047) box13_64 box13_65
 
@@ -1845,29 +1437,21 @@ private theorem box13_68 : Valid 3 5 13 ⟨32,32⟩ ⟨1024,2047⟩ ⟨512,0⟩ 
 private theorem box13_69 : Valid 3 5 13 ⟨32,32⟩ ⟨2048,4095⟩ ⟨512,767⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_70 : Valid 3 5 13 ⟨32,32⟩ ⟨2048,4095⟩ ⟨768,1023⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_71 : Valid 3 5 13 ⟨32,32⟩ ⟨2048,4095⟩ ⟨512,1023⟩ :=
   splitC (k := 767) box13_69 box13_70
 
 private theorem box13_72 : Valid 3 5 13 ⟨32,32⟩ ⟨4096,0⟩ ⟨512,1023⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_73 : Valid 3 5 13 ⟨32,32⟩ ⟨2048,0⟩ ⟨512,1023⟩ :=
   splitB (k := 4095) box13_71 box13_72
 
 private theorem box13_74 : Valid 3 5 13 ⟨32,32⟩ ⟨2048,0⟩ ⟨1024,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_75 : Valid 3 5 13 ⟨32,32⟩ ⟨2048,0⟩ ⟨512,0⟩ :=
   splitC (k := 1023) box13_73 box13_74
 
@@ -1883,21 +1467,15 @@ private theorem box13_78 : Valid 3 5 13 ⟨32,32⟩ ⟨512,0⟩ ⟨256,0⟩ :=
 private theorem box13_79 : Valid 3 5 13 ⟨33,33⟩ ⟨512,1023⟩ ⟨256,511⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_80 : Valid 3 5 13 ⟨33,33⟩ ⟨512,1023⟩ ⟨512,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_81 : Valid 3 5 13 ⟨33,33⟩ ⟨512,1023⟩ ⟨256,0⟩ :=
   splitC (k := 511) box13_79 box13_80
 
 private theorem box13_82 : Valid 3 5 13 ⟨33,33⟩ ⟨1024,0⟩ ⟨256,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_83 : Valid 3 5 13 ⟨33,33⟩ ⟨512,0⟩ ⟨256,0⟩ :=
   splitB (k := 1023) box13_81 box13_82
 
@@ -1916,23 +1494,15 @@ private theorem box13_87 : Valid 3 5 13 ⟨32,33⟩ ⟨256,0⟩ ⟨64,0⟩ :=
 private theorem box13_88 : Valid 3 5 13 ⟨34,35⟩ ⟨256,0⟩ ⟨64,127⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_89 : Valid 3 5 13 ⟨34,35⟩ ⟨256,511⟩ ⟨128,255⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_90 : Valid 3 5 13 ⟨34,35⟩ ⟨256,383⟩ ⟨256,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_91 : Valid 3 5 13 ⟨34,35⟩ ⟨384,511⟩ ⟨256,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_92 : Valid 3 5 13 ⟨34,35⟩ ⟨256,511⟩ ⟨256,0⟩ :=
   splitB (k := 383) box13_90 box13_91
 
@@ -1942,13 +1512,9 @@ private theorem box13_93 : Valid 3 5 13 ⟨34,35⟩ ⟨256,511⟩ ⟨128,0⟩ :=
 private theorem box13_94 : Valid 3 5 13 ⟨34,35⟩ ⟨512,0⟩ ⟨128,255⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_95 : Valid 3 5 13 ⟨34,35⟩ ⟨512,0⟩ ⟨256,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_96 : Valid 3 5 13 ⟨34,35⟩ ⟨512,0⟩ ⟨128,0⟩ :=
   splitC (k := 255) box13_94 box13_95
 
@@ -1970,39 +1536,27 @@ private theorem box13_101 : Valid 3 5 13 ⟨32,35⟩ ⟨128,0⟩ ⟨32,0⟩ :=
 private theorem box13_102 : Valid 3 5 13 ⟨36,39⟩ ⟨128,0⟩ ⟨32,63⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_103 : Valid 3 5 13 ⟨36,37⟩ ⟨128,255⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_104 : Valid 3 5 13 ⟨38,39⟩ ⟨128,255⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_105 : Valid 3 5 13 ⟨36,39⟩ ⟨128,255⟩ ⟨64,0⟩ :=
   splitA (k := 37) box13_103 box13_104
 
 private theorem box13_106 : Valid 3 5 13 ⟨36,37⟩ ⟨256,0⟩ ⟨64,127⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_107 : Valid 3 5 13 ⟨36,37⟩ ⟨256,0⟩ ⟨128,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_108 : Valid 3 5 13 ⟨36,37⟩ ⟨256,0⟩ ⟨64,0⟩ :=
   splitC (k := 127) box13_106 box13_107
 
 private theorem box13_109 : Valid 3 5 13 ⟨38,39⟩ ⟨256,0⟩ ⟨64,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_110 : Valid 3 5 13 ⟨36,39⟩ ⟨256,0⟩ ⟨64,0⟩ :=
   splitA (k := 37) box13_108 box13_109
 
@@ -2024,23 +1578,15 @@ private theorem box13_115 : Valid 3 5 13 ⟨32,39⟩ ⟨64,0⟩ ⟨16,0⟩ :=
 private theorem box13_116 : Valid 3 5 13 ⟨40,47⟩ ⟨64,0⟩ ⟨16,31⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_117 : Valid 3 5 13 ⟨40,47⟩ ⟨64,127⟩ ⟨32,63⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_118 : Valid 3 5 13 ⟨40,43⟩ ⟨64,127⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_119 : Valid 3 5 13 ⟨44,47⟩ ⟨64,127⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_120 : Valid 3 5 13 ⟨40,47⟩ ⟨64,127⟩ ⟨64,0⟩ :=
   splitA (k := 43) box13_118 box13_119
 
@@ -2050,13 +1596,9 @@ private theorem box13_121 : Valid 3 5 13 ⟨40,47⟩ ⟨64,127⟩ ⟨32,0⟩ :=
 private theorem box13_122 : Valid 3 5 13 ⟨40,47⟩ ⟨128,0⟩ ⟨32,63⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_123 : Valid 3 5 13 ⟨40,47⟩ ⟨128,0⟩ ⟨64,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_124 : Valid 3 5 13 ⟨40,47⟩ ⟨128,0⟩ ⟨32,0⟩ :=
   splitC (k := 63) box13_122 box13_123
 
@@ -2078,23 +1620,15 @@ private theorem box13_129 : Valid 3 5 13 ⟨32,47⟩ ⟨32,0⟩ ⟨8,0⟩ :=
 private theorem box13_130 : Valid 3 5 13 ⟨48,63⟩ ⟨32,0⟩ ⟨8,15⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_131 : Valid 3 5 13 ⟨48,63⟩ ⟨32,63⟩ ⟨16,31⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_132 : Valid 3 5 13 ⟨48,63⟩ ⟨32,47⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_133 : Valid 3 5 13 ⟨48,63⟩ ⟨48,63⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_134 : Valid 3 5 13 ⟨48,63⟩ ⟨32,63⟩ ⟨32,0⟩ :=
   splitB (k := 47) box13_132 box13_133
 
@@ -2104,34 +1638,24 @@ private theorem box13_135 : Valid 3 5 13 ⟨48,63⟩ ⟨32,63⟩ ⟨16,0⟩ :=
 private theorem box13_136 : Valid 3 5 13 ⟨48,63⟩ ⟨64,0⟩ ⟨16,31⟩ :=
   cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_137 : Valid 3 5 13 ⟨48,55⟩ ⟨64,127⟩ ⟨32,63⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_138 : Valid 3 5 13 ⟨48,55⟩ ⟨64,127⟩ ⟨64,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_139 : Valid 3 5 13 ⟨48,55⟩ ⟨64,127⟩ ⟨32,0⟩ :=
   splitC (k := 63) box13_137 box13_138
 
 private theorem box13_140 : Valid 3 5 13 ⟨56,63⟩ ⟨64,127⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_141 : Valid 3 5 13 ⟨48,63⟩ ⟨64,127⟩ ⟨32,0⟩ :=
   splitA (k := 55) box13_139 box13_140
 
 private theorem box13_142 : Valid 3 5 13 ⟨48,63⟩ ⟨128,0⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_143 : Valid 3 5 13 ⟨48,63⟩ ⟨64,0⟩ ⟨32,0⟩ :=
   splitB (k := 127) box13_141 box13_142
 
@@ -2156,36 +1680,24 @@ private theorem box13_149 : Valid 3 5 13 ⟨32,63⟩ ⟨16,0⟩ ⟨4,0⟩ :=
 private theorem box13_150 : Valid 3 5 13 ⟨64,0⟩ ⟨16,31⟩ ⟨4,7⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_151 : Valid 3 5 13 ⟨64,127⟩ ⟨16,31⟩ ⟨8,15⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_152 : Valid 3 5 13 ⟨64,95⟩ ⟨16,23⟩ ⟨16,0⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_153 : Valid 3 5 13 ⟨96,127⟩ ⟨16,23⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_154 : Valid 3 5 13 ⟨64,127⟩ ⟨16,23⟩ ⟨16,0⟩ :=
   splitA (k := 95) box13_152 box13_153
 
 private theorem box13_155 : Valid 3 5 13 ⟨64,95⟩ ⟨24,31⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_156 : Valid 3 5 13 ⟨96,127⟩ ⟨24,31⟩ ⟨16,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_157 : Valid 3 5 13 ⟨64,127⟩ ⟨24,31⟩ ⟨16,0⟩ :=
   splitA (k := 95) box13_155 box13_156
 
@@ -2198,23 +1710,15 @@ private theorem box13_159 : Valid 3 5 13 ⟨64,127⟩ ⟨16,31⟩ ⟨8,0⟩ :=
 private theorem box13_160 : Valid 3 5 13 ⟨128,0⟩ ⟨16,31⟩ ⟨8,15⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_161 : Valid 3 5 13 ⟨128,255⟩ ⟨16,19⟩ ⟨16,31⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_162 : Valid 3 5 13 ⟨128,191⟩ ⟨16,19⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_163 : Valid 3 5 13 ⟨192,255⟩ ⟨16,19⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_164 : Valid 3 5 13 ⟨128,255⟩ ⟨16,19⟩ ⟨32,0⟩ :=
   splitA (k := 191) box13_162 box13_163
 
@@ -2224,18 +1728,12 @@ private theorem box13_165 : Valid 3 5 13 ⟨128,255⟩ ⟨16,19⟩ ⟨16,0⟩ :=
 private theorem box13_166 : Valid 3 5 13 ⟨128,255⟩ ⟨20,23⟩ ⟨16,31⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_167 : Valid 3 5 13 ⟨128,191⟩ ⟨20,23⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_168 : Valid 3 5 13 ⟨192,255⟩ ⟨20,23⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_169 : Valid 3 5 13 ⟨128,255⟩ ⟨20,23⟩ ⟨32,0⟩ :=
   splitA (k := 191) box13_167 box13_168
 
@@ -2248,23 +1746,15 @@ private theorem box13_171 : Valid 3 5 13 ⟨128,255⟩ ⟨16,23⟩ ⟨16,0⟩ :=
 private theorem box13_172 : Valid 3 5 13 ⟨256,0⟩ ⟨16,19⟩ ⟨16,31⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_173 : Valid 3 5 13 ⟨256,511⟩ ⟨16,17⟩ ⟨32,63⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_174 : Valid 3 5 13 ⟨256,383⟩ ⟨16,17⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_175 : Valid 3 5 13 ⟨384,511⟩ ⟨16,17⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_176 : Valid 3 5 13 ⟨256,511⟩ ⟨16,17⟩ ⟨64,0⟩ :=
   splitA (k := 383) box13_174 box13_175
 
@@ -2274,18 +1764,12 @@ private theorem box13_177 : Valid 3 5 13 ⟨256,511⟩ ⟨16,17⟩ ⟨32,0⟩ :=
 private theorem box13_178 : Valid 3 5 13 ⟨256,511⟩ ⟨18,19⟩ ⟨32,63⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_179 : Valid 3 5 13 ⟨256,383⟩ ⟨18,19⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_180 : Valid 3 5 13 ⟨384,511⟩ ⟨18,19⟩ ⟨64,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_181 : Valid 3 5 13 ⟨256,511⟩ ⟨18,19⟩ ⟨64,0⟩ :=
   splitA (k := 383) box13_179 box13_180
 
@@ -2298,36 +1782,24 @@ private theorem box13_183 : Valid 3 5 13 ⟨256,511⟩ ⟨16,19⟩ ⟨32,0⟩ :=
 private theorem box13_184 : Valid 3 5 13 ⟨512,0⟩ ⟨16,17⟩ ⟨32,63⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_185 : Valid 3 5 13 ⟨512,1023⟩ ⟨16,17⟩ ⟨64,127⟩ :=
   validRect (k := 7) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_186 : Valid 3 5 13 ⟨512,767⟩ ⟨16,16⟩ ⟨128,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_187 : Valid 3 5 13 ⟨768,1023⟩ ⟨16,16⟩ ⟨128,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_188 : Valid 3 5 13 ⟨512,1023⟩ ⟨16,16⟩ ⟨128,0⟩ :=
   splitA (k := 767) box13_186 box13_187
 
 private theorem box13_189 : Valid 3 5 13 ⟨512,767⟩ ⟨17,17⟩ ⟨128,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_190 : Valid 3 5 13 ⟨768,1023⟩ ⟨17,17⟩ ⟨128,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_191 : Valid 3 5 13 ⟨512,1023⟩ ⟨17,17⟩ ⟨128,0⟩ :=
   splitA (k := 767) box13_189 box13_190
 
@@ -2340,31 +1812,21 @@ private theorem box13_193 : Valid 3 5 13 ⟨512,1023⟩ ⟨16,17⟩ ⟨64,0⟩ :
 private theorem box13_194 : Valid 3 5 13 ⟨1024,0⟩ ⟨16,17⟩ ⟨64,127⟩ :=
   validRect (k := 7) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_195 : Valid 3 5 13 ⟨1024,2047⟩ ⟨16,16⟩ ⟨128,255⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_196 : Valid 3 5 13 ⟨1024,1535⟩ ⟨16,16⟩ ⟨256,511⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_197 : Valid 3 5 13 ⟨1024,1535⟩ ⟨16,16⟩ ⟨512,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_198 : Valid 3 5 13 ⟨1024,1535⟩ ⟨16,16⟩ ⟨256,0⟩ :=
   splitC (k := 511) box13_196 box13_197
 
 private theorem box13_199 : Valid 3 5 13 ⟨1536,2047⟩ ⟨16,16⟩ ⟨256,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_200 : Valid 3 5 13 ⟨1024,2047⟩ ⟨16,16⟩ ⟨256,0⟩ :=
   splitA (k := 1535) box13_198 box13_199
 
@@ -2374,13 +1836,9 @@ private theorem box13_201 : Valid 3 5 13 ⟨1024,2047⟩ ⟨16,16⟩ ⟨128,0⟩
 private theorem box13_202 : Valid 3 5 13 ⟨2048,0⟩ ⟨16,16⟩ ⟨128,255⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_203 : Valid 3 5 13 ⟨2048,0⟩ ⟨16,16⟩ ⟨256,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_204 : Valid 3 5 13 ⟨2048,0⟩ ⟨16,16⟩ ⟨128,0⟩ :=
   splitC (k := 255) box13_202 box13_203
 
@@ -2390,8 +1848,6 @@ private theorem box13_205 : Valid 3 5 13 ⟨1024,0⟩ ⟨16,16⟩ ⟨128,0⟩ :=
 private theorem box13_206 : Valid 3 5 13 ⟨1024,0⟩ ⟨17,17⟩ ⟨128,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_207 : Valid 3 5 13 ⟨1024,0⟩ ⟨16,17⟩ ⟨128,0⟩ :=
   splitB (k := 16) box13_205 box13_206
 
@@ -2407,13 +1863,9 @@ private theorem box13_210 : Valid 3 5 13 ⟨512,0⟩ ⟨16,17⟩ ⟨32,0⟩ :=
 private theorem box13_211 : Valid 3 5 13 ⟨512,0⟩ ⟨18,19⟩ ⟨32,63⟩ :=
   validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_212 : Valid 3 5 13 ⟨512,0⟩ ⟨18,19⟩ ⟨64,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_213 : Valid 3 5 13 ⟨512,0⟩ ⟨18,19⟩ ⟨32,0⟩ :=
   splitC (k := 63) box13_211 box13_212
 
@@ -2429,26 +1881,18 @@ private theorem box13_216 : Valid 3 5 13 ⟨256,0⟩ ⟨16,19⟩ ⟨16,0⟩ :=
 private theorem box13_217 : Valid 3 5 13 ⟨256,0⟩ ⟨20,23⟩ ⟨16,31⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_218 : Valid 3 5 13 ⟨256,511⟩ ⟨20,23⟩ ⟨32,63⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_219 : Valid 3 5 13 ⟨256,511⟩ ⟨20,23⟩ ⟨64,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_220 : Valid 3 5 13 ⟨256,511⟩ ⟨20,23⟩ ⟨32,0⟩ :=
   splitC (k := 63) box13_218 box13_219
 
 private theorem box13_221 : Valid 3 5 13 ⟨512,0⟩ ⟨20,23⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_222 : Valid 3 5 13 ⟨256,0⟩ ⟨20,23⟩ ⟨32,0⟩ :=
   splitA (k := 511) box13_220 box13_221
 
@@ -2464,26 +1908,18 @@ private theorem box13_225 : Valid 3 5 13 ⟨128,0⟩ ⟨16,23⟩ ⟨16,0⟩ :=
 private theorem box13_226 : Valid 3 5 13 ⟨128,255⟩ ⟨24,31⟩ ⟨16,31⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_227 : Valid 3 5 13 ⟨128,191⟩ ⟨24,31⟩ ⟨32,63⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_228 : Valid 3 5 13 ⟨128,191⟩ ⟨24,31⟩ ⟨64,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_229 : Valid 3 5 13 ⟨128,191⟩ ⟨24,31⟩ ⟨32,0⟩ :=
   splitC (k := 63) box13_227 box13_228
 
 private theorem box13_230 : Valid 3 5 13 ⟨192,255⟩ ⟨24,31⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_231 : Valid 3 5 13 ⟨128,255⟩ ⟨24,31⟩ ⟨32,0⟩ :=
   splitA (k := 191) box13_229 box13_230
 
@@ -2493,13 +1929,9 @@ private theorem box13_232 : Valid 3 5 13 ⟨128,255⟩ ⟨24,31⟩ ⟨16,0⟩ :=
 private theorem box13_233 : Valid 3 5 13 ⟨256,0⟩ ⟨24,31⟩ ⟨16,31⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_234 : Valid 3 5 13 ⟨256,0⟩ ⟨24,31⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_235 : Valid 3 5 13 ⟨256,0⟩ ⟨24,31⟩ ⟨16,0⟩ :=
   splitC (k := 31) box13_233 box13_234
 
@@ -2521,56 +1953,36 @@ private theorem box13_240 : Valid 3 5 13 ⟨64,0⟩ ⟨16,31⟩ ⟨4,0⟩ :=
 private theorem box13_241 : Valid 3 5 13 ⟨64,127⟩ ⟨32,0⟩ ⟨4,7⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_242 : Valid 3 5 13 ⟨128,0⟩ ⟨32,63⟩ ⟨4,7⟩ :=
   validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_243 : Valid 3 5 13 ⟨128,255⟩ ⟨64,0⟩ ⟨4,5⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_244 : Valid 3 5 13 ⟨256,0⟩ ⟨64,127⟩ ⟨4,5⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_245 : Valid 3 5 13 ⟨256,0⟩ ⟨128,0⟩ ⟨4,4⟩ :=
   validUpper (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_246 : Valid 3 5 13 ⟨256,511⟩ ⟨128,0⟩ ⟨5,5⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_247 : Valid 3 5 13 ⟨512,0⟩ ⟨128,255⟩ ⟨5,5⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_248 : Valid 3 5 13 ⟨512,1023⟩ ⟨256,511⟩ ⟨5,5⟩ :=
   validRect (k := 7) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_249 : Valid 3 5 13 ⟨512,1023⟩ ⟨512,0⟩ ⟨5,5⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_250 : Valid 3 5 13 ⟨512,1023⟩ ⟨256,0⟩ ⟨5,5⟩ :=
   splitB (k := 511) box13_248 box13_249
 
 private theorem box13_251 : Valid 3 5 13 ⟨1024,0⟩ ⟨256,0⟩ ⟨5,5⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_252 : Valid 3 5 13 ⟨512,0⟩ ⟨256,0⟩ ⟨5,5⟩ :=
   splitA (k := 1023) box13_250 box13_251
 
@@ -2592,31 +2004,21 @@ private theorem box13_257 : Valid 3 5 13 ⟨128,0⟩ ⟨64,0⟩ ⟨4,5⟩ :=
 private theorem box13_258 : Valid 3 5 13 ⟨128,255⟩ ⟨64,0⟩ ⟨6,7⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_259 : Valid 3 5 13 ⟨256,0⟩ ⟨64,127⟩ ⟨6,7⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_260 : Valid 3 5 13 ⟨256,511⟩ ⟨128,255⟩ ⟨6,7⟩ :=
   validRect (k := 6) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_261 : Valid 3 5 13 ⟨256,511⟩ ⟨256,0⟩ ⟨6,7⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_262 : Valid 3 5 13 ⟨256,511⟩ ⟨128,0⟩ ⟨6,7⟩ :=
   splitB (k := 255) box13_260 box13_261
 
 private theorem box13_263 : Valid 3 5 13 ⟨512,0⟩ ⟨128,0⟩ ⟨6,7⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_264 : Valid 3 5 13 ⟨256,0⟩ ⟨128,0⟩ ⟨6,7⟩ :=
   splitA (k := 511) box13_262 box13_263
 
@@ -2638,18 +2040,12 @@ private theorem box13_269 : Valid 3 5 13 ⟨64,0⟩ ⟨32,0⟩ ⟨4,7⟩ :=
 private theorem box13_270 : Valid 3 5 13 ⟨64,127⟩ ⟨32,63⟩ ⟨8,15⟩ :=
   validRect (k := 7) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_271 : Valid 3 5 13 ⟨64,95⟩ ⟨64,0⟩ ⟨8,15⟩ :=
   cycle (validRect (k := 5) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_272 : Valid 3 5 13 ⟨96,127⟩ ⟨64,0⟩ ⟨8,15⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_273 : Valid 3 5 13 ⟨64,127⟩ ⟨64,0⟩ ⟨8,15⟩ :=
   splitA (k := 95) box13_271 box13_272
 
@@ -2659,34 +2055,24 @@ private theorem box13_274 : Valid 3 5 13 ⟨64,127⟩ ⟨32,0⟩ ⟨8,15⟩ :=
 private theorem box13_275 : Valid 3 5 13 ⟨64,95⟩ ⟨32,47⟩ ⟨16,31⟩ :=
   validRect (k := 7) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_276 : Valid 3 5 13 ⟨64,95⟩ ⟨48,63⟩ ⟨16,31⟩ :=
   validRect (k := 8) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_277 : Valid 3 5 13 ⟨64,95⟩ ⟨32,63⟩ ⟨16,31⟩ :=
   splitB (k := 47) box13_275 box13_276
 
 private theorem box13_278 : Valid 3 5 13 ⟨64,79⟩ ⟨32,47⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 3) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_279 : Valid 3 5 13 ⟨80,95⟩ ⟨32,47⟩ ⟨32,0⟩ :=
   cycle (cycle (validRect (k := 2) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_280 : Valid 3 5 13 ⟨64,95⟩ ⟨32,47⟩ ⟨32,0⟩ :=
   splitA (k := 79) box13_278 box13_279
 
 private theorem box13_281 : Valid 3 5 13 ⟨64,95⟩ ⟨48,63⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_282 : Valid 3 5 13 ⟨64,95⟩ ⟨32,63⟩ ⟨32,0⟩ :=
   splitB (k := 47) box13_280 box13_281
 
@@ -2696,21 +2082,15 @@ private theorem box13_283 : Valid 3 5 13 ⟨64,95⟩ ⟨32,63⟩ ⟨16,0⟩ :=
 private theorem box13_284 : Valid 3 5 13 ⟨96,127⟩ ⟨32,47⟩ ⟨16,31⟩ :=
   validRect (k := 7) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_285 : Valid 3 5 13 ⟨96,127⟩ ⟨48,63⟩ ⟨16,31⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_286 : Valid 3 5 13 ⟨96,127⟩ ⟨32,63⟩ ⟨16,31⟩ :=
   splitB (k := 47) box13_284 box13_285
 
 private theorem box13_287 : Valid 3 5 13 ⟨96,127⟩ ⟨32,63⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_288 : Valid 3 5 13 ⟨96,127⟩ ⟨32,63⟩ ⟨16,0⟩ :=
   splitC (k := 31) box13_286 box13_287
 
@@ -2720,37 +2100,27 @@ private theorem box13_289 : Valid 3 5 13 ⟨64,127⟩ ⟨32,63⟩ ⟨16,0⟩ :=
 private theorem box13_290 : Valid 3 5 13 ⟨64,79⟩ ⟨64,127⟩ ⟨16,31⟩ :=
   cycle (validRect (k := 4) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_291 : Valid 3 5 13 ⟨80,95⟩ ⟨64,127⟩ ⟨16,31⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_292 : Valid 3 5 13 ⟨64,95⟩ ⟨64,127⟩ ⟨16,31⟩ :=
   splitA (k := 79) box13_290 box13_291
 
 private theorem box13_293 : Valid 3 5 13 ⟨64,95⟩ ⟨128,0⟩ ⟨16,31⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_294 : Valid 3 5 13 ⟨64,95⟩ ⟨64,0⟩ ⟨16,31⟩ :=
   splitB (k := 127) box13_292 box13_293
 
 private theorem box13_295 : Valid 3 5 13 ⟨64,95⟩ ⟨64,0⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_296 : Valid 3 5 13 ⟨64,95⟩ ⟨64,0⟩ ⟨16,0⟩ :=
   splitC (k := 31) box13_294 box13_295
 
 private theorem box13_297 : Valid 3 5 13 ⟨96,127⟩ ⟨64,0⟩ ⟨16,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_298 : Valid 3 5 13 ⟨64,127⟩ ⟨64,0⟩ ⟨16,0⟩ :=
   splitA (k := 95) box13_296 box13_297
 
@@ -2763,34 +2133,24 @@ private theorem box13_300 : Valid 3 5 13 ⟨64,127⟩ ⟨32,0⟩ ⟨8,0⟩ :=
 private theorem box13_301 : Valid 3 5 13 ⟨128,0⟩ ⟨32,63⟩ ⟨8,15⟩ :=
   validRect (k := 7) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_302 : Valid 3 5 13 ⟨128,255⟩ ⟨64,127⟩ ⟨8,11⟩ :=
   validRect (k := 8) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_303 : Valid 3 5 13 ⟨128,255⟩ ⟨64,127⟩ ⟨12,15⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_304 : Valid 3 5 13 ⟨128,255⟩ ⟨64,127⟩ ⟨8,15⟩ :=
   splitC (k := 11) box13_302 box13_303
 
 private theorem box13_305 : Valid 3 5 13 ⟨128,255⟩ ⟨128,0⟩ ⟨8,15⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_306 : Valid 3 5 13 ⟨128,255⟩ ⟨64,0⟩ ⟨8,15⟩ :=
   splitB (k := 127) box13_304 box13_305
 
 private theorem box13_307 : Valid 3 5 13 ⟨256,0⟩ ⟨64,0⟩ ⟨8,15⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_308 : Valid 3 5 13 ⟨128,0⟩ ⟨64,0⟩ ⟨8,15⟩ :=
   splitA (k := 255) box13_306 box13_307
 
@@ -2800,37 +2160,27 @@ private theorem box13_309 : Valid 3 5 13 ⟨128,0⟩ ⟨32,0⟩ ⟨8,15⟩ :=
 private theorem box13_310 : Valid 3 5 13 ⟨128,255⟩ ⟨32,47⟩ ⟨16,31⟩ :=
   validRect (k := 7) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_311 : Valid 3 5 13 ⟨128,255⟩ ⟨48,63⟩ ⟨16,31⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_312 : Valid 3 5 13 ⟨128,255⟩ ⟨32,63⟩ ⟨16,31⟩ :=
   splitB (k := 47) box13_310 box13_311
 
 private theorem box13_313 : Valid 3 5 13 ⟨128,255⟩ ⟨32,63⟩ ⟨32,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_314 : Valid 3 5 13 ⟨128,255⟩ ⟨32,63⟩ ⟨16,0⟩ :=
   splitC (k := 31) box13_312 box13_313
 
 private theorem box13_315 : Valid 3 5 13 ⟨256,0⟩ ⟨32,63⟩ ⟨16,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_316 : Valid 3 5 13 ⟨128,0⟩ ⟨32,63⟩ ⟨16,0⟩ :=
   splitA (k := 255) box13_314 box13_315
 
 private theorem box13_317 : Valid 3 5 13 ⟨128,0⟩ ⟨64,0⟩ ⟨16,0⟩ :=
   validLower (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 3000000 in
 private theorem box13_318 : Valid 3 5 13 ⟨128,0⟩ ⟨32,0⟩ ⟨16,0⟩ :=
   splitB (k := 63) box13_316 box13_317
 
