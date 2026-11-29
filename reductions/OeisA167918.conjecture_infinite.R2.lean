@@ -7,7 +7,7 @@ apply only to divisibility patterns witnessed by a starting adjacent sum.
 This formulation does not require bounded prime gaps.
 -/
 
-namespace OMA.R_OeisA167918_conjecture_infinite_R1
+namespace OMA.R_OeisA167918_conjecture_infinite_R2
 
 open OeisA167918
 
@@ -46,4 +46,4 @@ theorem main : H1 → H2 → type_of% @OeisA167918.conjecture_infinite := by
         (iu ((dvd_mul_right u v).trans h)) (iv ((dvd_mul_left v u).trans h))
   exact recur (S n) (dvd_refl _) n
 
-end OMA.R_OeisA167918_conjecture_infinite_R1
+end OMA.R_OeisA167918_conjecture_infinite_R2
