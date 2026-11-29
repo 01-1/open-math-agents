@@ -9,7 +9,8 @@ at most 2/(1+d q²). A missed point costs at most d graphs. Summing their produc
 bounds the expected number of lost graphs by 2|P|/q², even at points of low
 degree. Choosing q proportional to 1/√|P| gives a sample of order √|P|.
 
-The target is H2 of bennybuoy's reduction in PR #63020. The finite Bernoulli
+The general lemma applies to blocks of at least four points when two distinct
+blocks have at most one point in common. The target is H2 of bennybuoy's reduction in PR #63020. The finite Bernoulli
 weights, local triple calculation, square-root sampling, and normalized size/loss
 argument come from SlipstreamAI's R3.H1 proof.
 -/
@@ -581,7 +582,7 @@ theorem choose_seed {α β : Type*} [DecidableEq α] (P : Finset α) (F : Finset
     exact_mod_cast hr
 end LTSSeed
 
-/- A single small sample recovers points of at least half the four-point graphs. -/
+/- A small sample recovers the points of at least half the blocks in a finite incidence family. -/
 
 namespace LTSSeed
 
@@ -602,20 +603,46 @@ private theorem affine_graph_inter_unique (f g x y : ℝ × ℝ) (hfg : f ≠ g)
   exact Prod.ext he (by rw [he] at hfx; linarith)
 
 set_option maxHeartbeats 800000 in
-theorem affine_graph_seed : OMA.R_Erdos101_erdos_101_R19_H2_R1.H2 := by
+/-- In a dense family of blocks with at least four points with pairwise intersections of size at most one,
+a sample of at most `C * √|P|` points supplies two witnesses at each point of at least half
+the blocks. Each witness contains the point and at least two other sampled points. -/
+theorem block_seed_with_size {α β : Type*} [DecidableEq α] (r : β → α → Prop) :
+    let hits (U : Finset α) (f : β) := U.filter (r f)
+    ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ,
+      ∀ (P : Finset α) (F : Finset β), N ≤ P.card →
+        δ * (P.card : ℝ) ^ 2 ≤ F.card → (∀ f ∈ F, 4 ≤ (hits P f).card) →
+        (∀ f ∈ F, ∀ g ∈ F, f ≠ g → ∀ p ∈ P, ∀ q ∈ P,
+          r f p → r g p → r f q → r g q → p = q) →
+        ∃ (W : Finset α) (G : Finset β),
+          W ⊆ P ∧ W.card ^ 3 ≤ P.card ^ 2 ∧
+          (W.card : ℝ) ≤ C * Real.sqrt P.card ∧ G ⊆ F ∧ F.card ≤ 2 * G.card ∧
+          ∀ f ∈ G, ∀ p ∈ hits P f, ∃ g ∈ F, ∃ h ∈ F,
+            g ≠ h ∧ r g p ∧ r h p ∧
+            2 ≤ (hits (W.erase p) g).card ∧ 2 ≤ (hits (W.erase p) h).card := by
   classical
-  intro δ hδ
-  obtain ⟨C, _, N, params⟩ := sampling_parameters δ hδ
-  refine ⟨max N 1, ?_⟩
-  intro P F hN hF hFour
-  let r (f p : ℝ × ℝ) := p.2 = f.1 * p.1 + f.2
-  let hits (U : Finset (ℝ × ℝ)) (f : ℝ × ℝ) := U.filter (r f)
-  let pencil (p : ℝ × ℝ) := F.filter (fun f => r f p)
-  let triple (p f : ℝ × ℝ) := (hits P f).erase p
-  let caught (W : Finset (ℝ × ℝ)) (p : ℝ × ℝ) :=
+  intro hits δ hδ
+  obtain ⟨C, hC, N, params⟩ := sampling_parameters δ hδ
+  refine ⟨C, hC, max N 1, ?_⟩
+  intro P F hN hF hFour hinter
+  let pencil (p : α) := F.filter (fun f => r f p)
+  have existsTriple (p : α) (hp : p ∈ P) (f : β) (hf : f ∈ pencil p) :
+      ∃ T ⊆ (hits P f).erase p, T.card = 3 := by
+    obtain ⟨hfF, hfp⟩ := mem_filter.mp hf
+    have hph : p ∈ hits P f := mem_filter.mpr ⟨hp, hfp⟩
+    apply exists_subset_card_eq
+    rw [card_erase_of_mem hph]
+    have hcard := hFour f hfF
+    omega
+  let triple (p : α) (f : β) : Finset α :=
+    if h : p ∈ P ∧ f ∈ pencil p then (existsTriple p h.1 f h.2).choose else ∅
+  have triple_spec (p : α) (hp : p ∈ P) (f : β) (hf : f ∈ pencil p) :
+      triple p f ⊆ (hits P f).erase p ∧ (triple p f).card = 3 := by
+    simpa only [triple, dif_pos (show p ∈ P ∧ f ∈ pencil p from ⟨hp, hf⟩)] using
+      (existsTriple p hp f hf).choose_spec
+  let caught (W : Finset α) (p : α) :=
     (pencil p).filter (fun f => 2 ≤ (W ∩ triple p f).card)
-  let bad (W : Finset (ℝ × ℝ)) (p : ℝ × ℝ) := (caught W p).card < 2
-  let lost (W : Finset (ℝ × ℝ)) := F.filter (fun f => ∃ p ∈ P, r f p ∧ bad W p)
+  let bad (W : Finset α) (p : α) := (caught W p).card < 2
+  let lost (W : Finset α) := F.filter (fun f => ∃ p ∈ P, r f p ∧ bad W p)
   obtain ⟨q, hq, hqhalf, hnum, hsize, hcube⟩ :=
     params P.card ((le_max_left _ _).trans hN)
   have hn : 0 < (P.card : ℝ) := by
@@ -623,30 +650,30 @@ theorem affine_graph_seed : OMA.R_Erdos101_erdos_101_R19_H2_R1.H2 := by
   let w := bWeight q P
   have hw : ∀ W ∈ P.powerset, 0 ≤ w W := fun W _ =>
     bWeight_nonneg hq.le (by linarith) P W
-  have hmiss (p : ℝ × ℝ) (hp : p ∈ P) :
+  have hmiss (p : α) (hp : p ∈ P) :
       (∑ W ∈ P.powerset, w W * (if bad W p then 1 else 0)) ≤
         2 / (1 + ((pencil p).card : ℝ) * q ^ 2) := by
-    have sub : ∀ f ∈ pencil p, triple p f ⊆ P := fun f _ =>
-      (erase_subset _ _).trans (filter_subset _ _)
-    have disj : ((pencil p : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)).PairwiseDisjoint (triple p) := by
+    have sub : ∀ f ∈ pencil p, triple p f ⊆ P := fun f hf =>
+      (triple_spec p hp f hf).1.trans ((erase_subset _ _).trans (filter_subset _ _))
+    have disj : (pencil p : Set β).PairwiseDisjoint (triple p) := by
       intro f hf g hg hfg
       change Disjoint (triple p f) (triple p g)
       rw [Finset.disjoint_left]
       intro x hxF hxG
-      obtain ⟨hxp, hxf⟩ := mem_erase.mp hxF
+      obtain ⟨hxp, hxf⟩ := mem_erase.mp
+        ((triple_spec p hp f (Finset.mem_coe.mp hf)).1 hxF)
       have hxf' : r f x := (mem_filter.mp hxf).2
-      have hxg' : r g x := (mem_filter.mp (mem_erase.mp hxG).2).2
+      have hxg' : r g x := (mem_filter.mp (mem_erase.mp
+        ((triple_spec p hp g (Finset.mem_coe.mp hg)).1 hxG)).2).2
       have hpf : r f p := (mem_filter.mp (Finset.mem_coe.mp hf)).2
       have hpg : r g p := (mem_filter.mp (Finset.mem_coe.mp hg)).2
-      exact hxp (affine_graph_inter_unique f g x p hfg hxf' hxg' hpf hpg)
-    have cards : ∀ f ∈ pencil p, (triple p f).card = 3 := by
-      intro f hf
-      obtain ⟨hfF, hfp⟩ := mem_filter.mp hf
-      have hph : p ∈ hits P f := mem_filter.mpr ⟨hp, hfp⟩
-      change ((hits P f).erase p).card = 3
-      rw [card_erase_of_mem hph, hFour f hfF]
+      exact hxp (hinter f (mem_filter.mp (Finset.mem_coe.mp hf)).1
+        g (mem_filter.mp (Finset.mem_coe.mp hg)).1 hfg
+        x (mem_filter.mp hxf).1 p hp hxf' hxg' hpf hpg)
+    have cards : ∀ f ∈ pencil p, (triple p f).card = 3 :=
+      fun f hf => (triple_spec p hp f hf).2
     exact pointwise_miss q hq.le hqhalf P (pencil p) (triple p) sub disj cards
-  have hmiss' (p : ℝ × ℝ) (hp : p ∈ P) :
+  have hmiss' (p : α) (hp : p ∈ P) :
       (∑ W ∈ P.powerset, w W * @ite ℝ (bad W p) (Classical.propDecidable _) 1 0) ≤
         2 / (1 + ((pencil p).card : ℝ) * q ^ 2) := by
     convert hmiss p hp using 1
@@ -676,7 +703,7 @@ theorem affine_graph_seed : OMA.R_Erdos101_erdos_101_R19_H2_R1.H2 := by
     rw [show G = F \ lost W by rfl, card_sdiff_of_subset hlsub]
     have hc := card_le_card hlsub
     omega
-  refine ⟨W, G, hWP, hWcube, hG, by omega, ?_⟩
+  refine ⟨W, G, hWP, hWcube, hsize ▸ hWsize, hG, by omega, ?_⟩
   intro f hf p hp
   have hpn : p ∈ P := (mem_filter.mp hp).1
   have hpr : r f p := (mem_filter.mp hp).2
@@ -687,14 +714,14 @@ theorem affine_graph_seed : OMA.R_Erdos101_erdos_101_R19_H2_R1.H2 := by
     change ¬ (caught W p).card < 2 at hnBad
     omega
   obtain ⟨g, hg, h, hh, hgh⟩ := Finset.one_lt_card.mp htwo
-  have hcaught (l : ℝ × ℝ) (hl : l ∈ caught W p) :
+  have hcaught (l : β) (hl : l ∈ caught W p) :
       l ∈ F ∧ r l p ∧ 2 ≤ (hits (W.erase p) l).card := by
     obtain ⟨hlP, hcap⟩ := mem_filter.mp hl
     obtain ⟨hlF, hlr⟩ := mem_filter.mp hlP
     refine ⟨hlF, hlr, hcap.trans (card_le_card ?_)⟩
     intro x hx
     obtain ⟨hxW, hxt⟩ := mem_inter.mp hx
-    obtain ⟨hne, hxl⟩ := mem_erase.mp hxt
+    obtain ⟨hne, hxl⟩ := mem_erase.mp ((triple_spec p hpn l hlP).1 hxt)
     exact mem_filter.mpr ⟨mem_erase.mpr ⟨hne, hxW⟩, (mem_filter.mp hxl).2⟩
   obtain ⟨hgF, hgp, hgcap⟩ := hcaught g hg
   obtain ⟨hhF, hhp, hhcap⟩ := hcaught h hh
@@ -702,4 +729,13 @@ theorem affine_graph_seed : OMA.R_Erdos101_erdos_101_R19_H2_R1.H2 := by
 
 end LTSSeed
 
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R19_H2_R1.H2 := LTSSeed.affine_graph_seed
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R19_H2_R1.H2 := by
+  intro δ hδ
+  obtain ⟨_, _, N, extract⟩ := LTSSeed.block_seed_with_size (fun (f p : ℝ × ℝ) => p.2 = f.1 * p.1 + f.2) δ hδ
+  refine ⟨N, fun P F hN hF hFour => ?_⟩
+  have hinter : ∀ f ∈ F, ∀ g ∈ F, f ≠ g → ∀ p ∈ P, ∀ q ∈ P,
+      p.2 = f.1 * p.1 + f.2 → p.2 = g.1 * p.1 + g.2 →
+      q.2 = f.1 * q.1 + f.2 → q.2 = g.1 * q.1 + g.2 → p = q :=
+    fun f _ g _ hfg p _ q _ => LTSSeed.affine_graph_inter_unique f g p q hfg
+  obtain ⟨W, G, hWP, hCube, _, hGF, hRetained, hRecover⟩ := extract P F hN hF (fun f hf => (hFour f hf).ge) hinter
+  exact ⟨W, G, hWP, hCube, hGF, hRetained, hRecover⟩
