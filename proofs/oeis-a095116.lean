@@ -21,14 +21,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a095116.main := by
     intro x y hy
     subst hy
     exact Nat.count_succ _ _
-  have Hi : ∀ x : ℕ, Nat.primeCounting (x + 1) ≤ Nat.primeCounting x + 1 := by
-    intro x
+  have Hi : ∀ x : ℕ, Nat.primeCounting (x + 1) ≤ Nat.primeCounting x + 1 := fun x => by
     have e := H0 x (x + 1) rfl
-    by_cases h : (x + 1).Prime
-    · rw [if_pos h] at e
-      omega
-    · rw [if_neg h] at e
-      omega
+    split_ifs at e <;> omega
   have H1 : ∀ x d : ℕ, Nat.primeCounting (x + d) ≤ Nat.primeCounting x + d := by
     intro x d
     induction d with
@@ -40,12 +35,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a095116.main := by
   have H1' : ∀ x y : ℕ, x ≤ y → Nat.primeCounting y ≤ Nat.primeCounting x + (y - x) := by
     intro x y hxy
     have h := H1 x (y - x)
-    rw [Nat.add_sub_of_le hxy] at h
-    exact h
-  have Hmono : ∀ x y : ℕ, x ≤ y → Nat.primeCounting x ≤ Nat.primeCounting y :=
-    fun x y hxy => Nat.monotone_primeCounting hxy
-  have Ple : ∀ x : ℕ, Nat.primeCounting x ≤ x := by
-    intro x
+    rwa [Nat.add_sub_of_le hxy] at h
+  have Ple : ∀ x : ℕ, Nat.primeCounting x ≤ x := fun x => by
     have h := H1 0 x
     rw [Nat.primeCounting_zero, Nat.zero_add] at h
     omega
@@ -62,28 +53,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a095116.main := by
     intro x hx
     have e1 := H0 x (x + 1) rfl
     have e2 := H0 (x + 1) (x + 2) rfl
-    by_cases h1 : (x + 1).Prime
-    · by_cases h2 : (x + 2).Prime
-      · exfalso
-        have t := h1.two_le
-        rcases h1.eq_two_or_odd with h | h <;> rcases h2.eq_two_or_odd with h' | h' <;> omega
-      · rw [if_pos h1] at e1
-        rw [if_neg h2] at e2
-        omega
-    · rw [if_neg h1] at e1
-      by_cases h2 : (x + 2).Prime
-      · rw [if_pos h2] at e2
-        omega
-      · rw [if_neg h2] at e2
-        omega
+    split_ifs at e1 e2 <;> try omega
+    rename_i h1 h2
+    have t := h1.two_le
+    rcases h1.eq_two_or_odd with h | h <;> rcases h2.eq_two_or_odd with h' | h' <;> omega
   have Hs : ∀ x y : ℕ, x + 2 ≤ y → ¬ (x = 1 ∧ y = 3) →
       Nat.primeCounting y + 1 ≤ Nat.primeCounting x + (y - x) := by
     intro x y hxy hne
     by_cases hx : x = 1
     · subst hx
-      have hy : 4 ≤ y := by omega
       have h4 : Nat.primeCounting 4 ≤ Nat.primeCounting 2 + 1 := H2 2 (by norm_num)
-      have h5 := H1' 4 y hy
+      have h5 := H1' 4 y (by omega)
       omega
     · have h3 := H2 x hx
       have h5 := H1' (x + 2) y hxy
@@ -93,43 +73,28 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a095116.main := by
       (n ≠ 3 → 2 ≤ v - u + (u - v) → w - v + (v - w) < v - u + (u - v)) ∧
       (v = u + 1 → w = v ∨ w = u) ∧ (u = v + 1 → w = v ∨ w = u) ∧ (v = u → w = v) := by
     intro n u v w h1 h2
-    rcases le_total u v with huv | hvu
-    · have m1 := Hmono u v huv
-      have m2 := H1' u v huv
-      refine ⟨by omega, ?_, by omega, by omega, by omega⟩
-      intro hn3 hd
-      have hne : ¬ (u = 1 ∧ v = 3) := by
-        rintro ⟨rfl, rfl⟩
-        rw [hP1] at h1
-        omega
-      have m3 := Hs u v (by omega) hne
-      omega
-    · have m1 := Hmono v u hvu
-      have m2 := H1' v u hvu
-      refine ⟨by omega, ?_, by omega, by omega, by omega⟩
-      intro hn3 hd
-      have hne : ¬ (v = 1 ∧ u = 3) := by
-        rintro ⟨rfl, rfl⟩
-        rw [hP3] at h1
-        omega
-      have m3 := Hs v u (by omega) hne
-      omega
+    rcases le_total u v with h | h
+    · have := Nat.monotone_primeCounting h
+      have := H1' u v h
+      exact ⟨by omega, fun _ _ => by
+        have := Hs u v (by omega) (by rintro ⟨rfl, rfl⟩; omega)
+        omega, by omega, by omega, by omega⟩
+    · have := Nat.monotone_primeCounting h
+      have := H1' v u h
+      exact ⟨by omega, fun _ _ => by
+        have := Hs v u (by omega) (by rintro ⟨rfl, rfl⟩; omega)
+        omega, by omega, by omega, by omega⟩
   have hcount : ∀ y : ℕ, Nat.count Nat.Prime (y + 1) = Nat.primeCounting y := fun _ => rfl
   intro n _
   have hb0 : b n 0 = n := rfl
   have hbs : ∀ i : ℕ, b n (i + 1) = n - Nat.primeCounting (b n i) := fun _ => rfl
-  have hble : ∀ i : ℕ, b n i ≤ n := by
-    intro i
-    cases i with
-    | zero => exact le_of_eq hb0
-    | succ i =>
-      rw [hbs]
-      exact Nat.sub_le _ _
-  have E : ∀ i : ℕ, b n (i + 1) + Nat.primeCounting (b n i) = n := by
-    intro i
-    have h1 := hbs i
-    have h2 := Ple (b n i)
-    have h3 := hble i
+  have hble : ∀ i : ℕ, b n i ≤ n := fun i => by
+    cases i
+    exacts [hb0.le, (hbs _).trans_le (Nat.sub_le _ _)]
+  have E : ∀ i : ℕ, b n (i + 1) + Nat.primeCounting (b n i) = n := fun i => by
+    have := hbs i
+    have := Ple (b n i)
+    have := hble i
     omega
   have S := fun i : ℕ => step n _ _ _ (E i) (E (i + 1))
   obtain ⟨D, hD⟩ : ∃ D : ℕ → ℕ, ∀ i : ℕ, D i = b n (i + 1) - b n i + (b n i - b n (i + 1)) :=
@@ -167,15 +132,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a095116.main := by
       b n (i + 1 + 1) = b n i := by
     intro i hDi hne hne'
     rw [hD i] at hDi
-    have h3 := (S i).2.2.1
-    have h4 := (S i).2.2.2.1
     rcases (by omega : b n (i + 1) = b n i + 1 ∨ b n i = b n (i + 1) + 1) with h | h
-    · rcases h3 h with h' | h'
-      · exact absurd h' hne'
-      · exact h'
-    · rcases h4 h with h' | h'
-      · exact absurd h' hne'
-      · exact h'
+    · exact ((S i).2.2.1 h).resolve_left hne'
+    · exact ((S i).2.2.2.1 h).resolve_left hne'
   have orbit3 : n = 3 → ∀ i : ℕ,
       (b n i = 3 ∧ b n (i + 1) = 1) ∨ (b n i = 1 ∧ b n (i + 1) = 3) := by
     intro h3 i
@@ -184,27 +143,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a095116.main := by
       have e := E 0
       have h0 : b n 0 = 3 := by rw [hb0, h3]
       rw [h0, hP3] at e
-      left
-      exact ⟨h0, by omega⟩
+      omega
     | succ i ih =>
       have e := E (i + 1)
-      rcases ih with ⟨_, h⟩ | ⟨_, h⟩
-      · rw [h, hP1] at e
-        right
-        exact ⟨h, by omega⟩
-      · rw [h, hP3] at e
-        left
-        exact ⟨h, by omega⟩
+      rcases ih with ⟨_, h⟩ | ⟨_, h⟩ <;> simp only [h, hP1, hP3] at e <;> omega
   have partA : ∃ N : ℕ, ∀ i : ℕ, N ≤ i → b n (i + 2) = b n i := by
     by_cases h3 : n = 3
     · refine ⟨0, fun i _ => ?_⟩
       show b n (i + 1 + 1) = b n i
       have e := E (i + 1)
-      rcases orbit3 h3 i with ⟨h, h'⟩ | ⟨h, h'⟩
-      · rw [h', hP1] at e
-        omega
-      · rw [h', hP3] at e
-        omega
+      rcases orbit3 h3 i with ⟨h, h'⟩ | ⟨h, h'⟩ <;> simp only [h', hP1, hP3] at e <;> omega
     · obtain ⟨j, hj⟩ := T1 h3
       by_cases hc : ∃ j' : ℕ, j ≤ j' ∧ b n (j' + 1) = b n j'
       · obtain ⟨j', _, hj'⟩ := hc
@@ -257,8 +205,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a095116.main := by
       rw [Nat.add_sub_cancel, hn]
       omega
   · rintro (h3 | ⟨m, hm, hma⟩) ⟨N, hN⟩
-    · have h := hN N le_rfl
-      rcases orbit3 h3 N with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
+    · have := hN N le_rfl
+      have := orbit3 h3 N
+      omega
     · have hfix := hN N le_rfl
       have e := E N
       rw [hfix] at e
@@ -277,7 +226,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a095116.main := by
         rw [if_pos hp, hc1] at e2
         exact e2
       rcases le_or_gt (Nat.nth Nat.Prime q) (b n N) with hx | hx
-      · have := Hmono _ _ hx
+      · have := Nat.monotone_primeCounting hx
         omega
-      · have := Hmono (b n N) (Nat.nth Nat.Prime q - 1) (by omega)
+      · have := Nat.monotone_primeCounting (show b n N ≤ Nat.nth Nat.Prime q - 1 by omega)
         omega

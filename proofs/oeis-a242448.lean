@@ -1,900 +1,786 @@
 import OMAStatements.S_oeis_a242448
 
--- Problem: A242448: Number of distinct linear polynomials b+c*x in row n of array generated as in Comments.
--- Upstream: formal-conjectures statements/oeis-a242448.lean:0 (declaration OMA.S_oeis_a242448.main)
--- Credit: @Medrov (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
+/-! The recurrence for OEIS A242448, https://oeis.org/A242448.
+After the last doubling, each line has one of three distance profiles.
+Counting points at each distance gives the sizes of the official rows. -/
 
--- Original proof and finite certificate by Medrov using Codex. The sequence and
--- conjecture are by Clark Kimberling (OEIS A242448); Lean statement by bear20252026.
+namespace A242448Distance
 
-namespace A242Dist
+inductive Shape where
+  | A | B | C
 
-def unitSteps (d : ℤ → ℤ) : Prop :=
-  ∀ t, d (t + 1) = d t + 1 ∨ d (t + 1) = d t - 1
+open Shape
 
-def anchor (b : ℤ) : ℤ := 2 * b - 3 * (b % 2)
+def magnitude (x : ℤ) : ℤ := max x (-x)
 
-def grad (d : ℤ → ℤ) (t : ℤ) : ℤ := d (t + 1) - d t
+def profile : Shape → ℤ → ℤ
+  | A, t => magnitude t
+  | B, t => min (magnitude (t + 3)) (1 + magnitude t)
+  | C, t => min (magnitude (t + 2)) (1 + magnitude (t + 5))
 
-def next (d : ℤ → ℤ) (t : ℤ) : ℤ :=
-  let k := t / 4
-  let r := t % 4
-  if r = 0 then d (2 * k) + 1
-  else if r = 3 then d (2 * k + 3) + 1
-  else min (d (2 * k) + r) (d (2 * k + 3) + 3 - r) + 1
+def child : Shape → Bool → Shape
+  | A, false => A
+  | A, true => B
+  | B, false => B
+  | B, true => C
+  | C, false => B
+  | C, true => C
 
-lemma next_block (d : ℤ → ℤ) (k r : ℤ) (hr : 0 ≤ r) (hr' : r < 4) :
-    next d (4 * k + r) =
-      if r = 0 then d (2 * k) + 1
-      else if r = 3 then d (2 * k + 3) + 1
-      else min (d (2 * k) + r) (d (2 * k + 3) + 3 - r) + 1 := by
-  have hq : (4 * k + r) / 4 = k := by omega
-  have hm : (4 * k + r) % 4 = r := by omega
-  simp only [next, hq, hm]
+def extra : Shape → Bool → ℤ
+  | A, false => 0
+  | A, true => 1
+  | B, false => 0
+  | B, true => 1
+  | C, false => 1
+  | C, true => 0
 
-lemma anchor_even (k : ℤ) : anchor (2 * k) = 4 * k := by
-  unfold anchor
-  omega
+def departure (bit : Bool) (u : ℤ) : ℤ :=
+  2 * u + (if bit then 2 else 0) + 3 * (u % 2)
 
-lemma anchor_odd (k : ℤ) : anchor (2 * k + 1) = 4 * k - 1 := by
-  unfold anchor
-  omega
+-- Every possible landing coordinate gives the lower bound in the table.
+set_option maxHeartbeats 5000000 in
+theorem departure_bound (p : Shape) (j : Bool) (u : ℤ) :
+    extra p j + profile (child p j) u ≤ profile p (departure j u) := by
+  have hlo : 0 ≤ u % 2 := Int.emod_nonneg _ (by decide)
+  have hhi : u % 2 < 2 := Int.emod_lt_of_pos _ (by decide)
+  have hpar : u % 2 = 0 ∨ u % 2 = 1 := by omega
+  rcases hpar with h | h <;> cases p <;> cases j <;>
+    simp [child, extra, departure, profile, magnitude, h] <;> omega
 
-lemma next_anchor (d : ℤ → ℤ) (b : ℤ) : next d (anchor b) = d b + 1 := by
-  let k := b / 2
-  have h : b = 2 * k ∨ b = 2 * k + 1 := by dsimp [k]; omega
-  rcases h with h | h
-  · rw [h, anchor_even, ← add_zero (4*k), next_block d k 0 (by decide) (by decide)]
-    simp
-  · rw [h, anchor_odd, show 4*k-1 = 4*(k-1)+3 by ring,
-      next_block d (k-1) 3 (by decide) (by decide)]
-    norm_num
-    rw [show 2*(k-1)+3 = 2*k+1 by ring]
+set_option maxHeartbeats 5000000 in
+theorem profile_lipschitz (p : Shape) (t u : ℤ) :
+    profile p t ≤ profile p u + magnitude (t - u) := by
+  cases p <;> simp only [profile, magnitude] <;> omega
 
-lemma triple_span (d : ℤ → ℤ) (hd : unitSteps d) (k : ℤ) :
-    d (2*k+3) = d (2*k)-3 ∨ d (2*k+3) = d (2*k)-1 ∨
-      d (2*k+3) = d (2*k)+1 ∨ d (2*k+3) = d (2*k)+3 := by
-  have h0 := hd (2*k)
-  have h1 := hd (2*k+1)
-  have h2 := hd (2*k+2)
-  rw [show 2*k+1+1 = 2*k+2 by ring] at h1
-  rw [show 2*k+2+1 = 2*k+3 by ring] at h2
-  omega
+def firstCenter : Shape → ℤ
+  | A => 0
+  | B => -3
+  | C => -2
 
-lemma sorted_gap (d : ℤ → ℤ) (hd : unitSteps d) (k r : ℤ) (h0 : 0 ≤ r) (h3 : r < 3) :
-    grad (next d) (4*k+r) =
-      if 2*r < d (2*k+3) - d (2*k) + 3 then 1 else -1 := by
-  have h := triple_span d hd k
-  rw [grad, show 4*k+r+1 = 4*k+(r+1) by ring,
-    next_block d k (r+1) (by omega) (by omega),
-    next_block d k r h0 (by omega)]
-  interval_cases r <;> norm_num <;> split_ifs <;> omega
+def secondCenter : Shape → ℤ
+  | A => 0
+  | B => 0
+  | C => -5
 
-lemma boundary_gap (d : ℤ → ℤ) (k : ℤ) :
-    grad (next d) (4*k+3) = -grad d (2*k+2) := by
-  rw [grad, grad, show 4*k+3+1 = 4*(k+1)+0 by ring,
-    next_block d (k+1) 0 (by decide) (by decide), next_block d k 3 (by decide) (by decide)]
-  norm_num
-  rw [show 2*(k+1) = 2*k+2 by ring, show 2*k+2+1 = 2*k+3 by ring]
+def secondCost : Shape → ℤ
+  | A => 0
+  | B => 1
+  | C => 1
 
-lemma next_steps (d : ℤ → ℤ) (hd : unitSteps d) : unitSteps (next d) := by
-  intro t
-  let k := t / 4
-  let r := t % 4
-  have eqn : t = 4*k+r := by dsimp [k,r]; omega
-  have h0 : 0 ≤ r := by dsimp [r]; omega
-  have h4 : r < 4 := by dsimp [r]; omega
-  have hg : grad (next d) t = 1 ∨ grad (next d) t = -1 := by
-    rw [eqn]
-    by_cases h : r < 3
-    · rw [sorted_gap d hd k r h0 h]
-      split <;> simp
-    · rw [show r = 3 by omega, boundary_gap]
-      have h2 := hd (2*k+2)
-      unfold grad
+theorem profile_centers (q : Shape) (t : ℤ) :
+    profile q t = min (magnitude (t - firstCenter q))
+      (secondCost q + magnitude (t - secondCenter q)) := by
+  cases q <;> simp [profile, firstCenter, secondCenter, secondCost, sub_neg_eq_add]
+
+theorem departure_centers (p : Shape) (j : Bool) :
+    profile p (departure j (firstCenter (child p j))) = extra p j ∧
+    profile p (departure j (secondCenter (child p j))) = extra p j + secondCost (child p j) := by
+  cases p <;> cases j <;> decide
+
+theorem distance_transition (p : Shape) (j : Bool) (t : ℤ) :
+    (∀ u : ℤ, extra p j + profile (child p j) t ≤
+      profile p (departure j u) + magnitude (t - u)) ∧
+    ∃ u : ℤ, extra p j + profile (child p j) t =
+      profile p (departure j u) + magnitude (t - u) := by
+  constructor
+  · intro u
+    have h := departure_bound p j u
+    have h' := profile_lipschitz (child p j) t u
+    omega
+  · obtain ⟨hfirst, hsecond⟩ := departure_centers p j
+    by_cases h : magnitude (t - firstCenter (child p j)) ≤
+        secondCost (child p j) + magnitude (t - secondCenter (child p j))
+    · refine ⟨firstCenter (child p j), ?_⟩
+      rw [profile_centers (child p j) t, min_eq_left h, hfirst]
+    · refine ⟨secondCenter (child p j), ?_⟩
+      rw [profile_centers (child p j) t, min_eq_right (le_of_not_ge h), hsecond]
       omega
-  unfold grad at hg
-  omega
 
-lemma descent (d : ℤ → ℤ) (hd : unitSteps d) (t : ℤ) :
-    (∃ b, anchor b = t ∧ next d t = d b + 1) ∨
-      next d (t-1)+1 = next d t ∨ next d (t+1)+1 = next d t := by
-  let k := t / 4
-  let r := t % 4
-  have eqn : t = 4*k+r := by dsimp [k,r]; omega
-  have h0 : 0 ≤ r := by dsimp [r]; omega
-  have h4 : r < 4 := by dsimp [r]; omega
-  by_cases hz : r = 0
-  · have ha : anchor (2*k) = t := by rw [anchor_even]; omega
-    exact Or.inl ⟨2*k,ha,ha ▸ next_anchor d (2*k)⟩
-  by_cases ht : r = 3
-  · have ha : anchor (2*(k+1)+1) = t := by rw [anchor_odd]; omega
-    exact Or.inl ⟨_,ha,ha ▸ next_anchor d _⟩
-  right
-  have hl := sorted_gap d hd k (r-1) (by omega) (by omega)
-  have hr := sorted_gap d hd k r h0 (by omega)
-  unfold grad at hl hr
-  rw [show 4*k+(r-1)+1 = t by omega, show 4*k+(r-1) = t-1 by omega] at hl
-  rw [← eqn] at hr
-  split_ifs at hl hr <;> omega
+end A242448Distance
 
-lemma next_lower (d : ℤ → ℤ) (b : ℤ) (hb : ∀ t, b ≤ d t) (t : ℤ) :
-    b + 1 ≤ next d t := by
-  have h0 := hb (2*(t/4))
-  have h3 := hb (2*(t/4)+3)
-  have hr : 0 ≤ t % 4 := by omega
-  have hr' : t % 4 < 4 := by omega
-  dsimp only [next]
-  split_ifs <;> omega
+namespace A242448Distance
 
-def dist : ℕ → ℤ → ℤ
-  | 0, t => |t|
-  | j+1, t => next (dist j) t
+open OMA.S_oeis_a242448
 
-lemma dist_steps (j : ℕ) : unitSteps (dist j) := by
-  induction j with
-  | zero =>
-    intro t
-    change |t+1| = |t|+1 ∨ |t+1| = |t|-1
-    by_cases h : 0 ≤ t
+inductive Letter where
+  | double | one | two
+
+def onLeft : Letter → Poly → Poly
+  | .double, p => f1 p
+  | .one, p => f2 p
+  | .two, p => f3 p
+
+def onRight : Letter → Poly → Poly
+  | .double, p => (p.1, 2 * p.2)
+  | .one, p => (p.1 + p.2, -p.2)
+  | .two, p => (p.1 + 2 * p.2, -p.2)
+
+def evalL : List Letter → Poly
+  | [] => (0, 1)
+  | s :: w => onLeft s (evalL w)
+
+def evalR : List Letter → Poly
+  | [] => (0, 1)
+  | s :: w => onRight s (evalR w)
+
+theorem commuting (s j : Letter) (p : Poly) :
+    onLeft s (onRight j p) = onRight j (onLeft s p) := by
+  cases s <;> cases j <;> apply Prod.ext <;> simp [onLeft, onRight, f1, f2, f3] <;> ring
+
+theorem evalL_snoc (w : List Letter) (s : Letter) :
+    evalL (w ++ [s]) = onRight s (evalL w) := by
+  induction w with
+  | nil => cases s <;> decide
+  | cons j w ih => exact (congrArg (onLeft j) ih).trans (commuting j s (evalL w))
+
+theorem reverse_eval (w : List Letter) : evalL w.reverse = evalR w := by
+  induction w with
+  | nil => rfl
+  | cons s w ih => simp [List.reverse_cons, evalL_snoc, ih, evalR]
+
+def Within (n : ℕ) (p : Poly) : Prop :=
+  ∃ w : List Letter, evalL w = p ∧ w.length ≤ n
+
+def ExactLength (n : ℕ) (p : Poly) : Prop :=
+  (∃ w : List Letter, evalL w = p ∧ w.length = n) ∧
+  ∀ v : List Letter, evalL v = p → n ≤ v.length
+
+theorem within_succ (n : ℕ) (p : Poly) :
+    Within (n + 1) p ↔ ExactLength (n + 1) p ∨ Within n p := by
+  constructor
+  · rintro ⟨w, hw, hlen⟩
+    by_cases h : Within n p
+    · exact Or.inr h
     · left
-      rw [abs_of_nonneg h, abs_of_nonneg (by omega : 0 ≤ t+1)]
-    · right
-      rw [abs_of_nonpos (by omega : t ≤ 0), abs_of_nonpos (by omega : t+1 ≤ 0)]
+      have hlo (v : List Letter) (hv : evalL v = p) : n + 1 ≤ v.length := by
+        by_contra! h'
+        exact h ⟨v, hv, by omega⟩
+      exact ⟨⟨w, hw, le_antisymm hlen (hlo w hw)⟩, hlo⟩
+  · rintro (⟨⟨w, hw, hl⟩, _⟩ | ⟨w, hw, hl⟩) <;> exact ⟨w, hw, by omega⟩
+
+theorem exact_succ (n : ℕ) (p : Poly) :
+    ExactLength (n + 1) p ↔
+      (∃ (s : Letter) (q : Poly), ExactLength n q ∧ onLeft s q = p) ∧ ¬Within n p := by
+  constructor
+  · rintro ⟨⟨w, he, hl⟩, hm⟩
+    constructor
+    · cases w with
+      | nil => simp at hl
+      | cons s v =>
+        have hlen : v.length = n := by simpa using hl
+        refine ⟨s, evalL v, ⟨⟨v, rfl, hlen⟩, ?_⟩, he⟩
+        intro u hu
+        have hmin := hm (s :: u) (by simpa [evalL, hu] using he)
+        simpa using hmin
+    · rintro ⟨u, hu, hlen⟩
+      have := hm u hu
       omega
-  | succ j ih => exact next_steps _ ih
+  · rintro ⟨⟨s, q, ⟨⟨v, hv, hl⟩, _⟩, he⟩, h⟩
+    refine ⟨⟨s :: v, by simpa [evalL, hv] using he, by simp [hl]⟩, ?_⟩
+    intro u hu
+    by_contra! hlen
+    exact h ⟨u, hu, by omega⟩
 
-lemma dist_lower (j : ℕ) (t : ℤ) : (j : ℤ) ≤ dist j t := by
-  induction j generalizing t with
-  | zero => exact abs_nonneg t
-  | succ j ih => exact next_lower (dist j) j ih t
+theorem image_letters (g : Finset Poly) (p : Poly) :
+    p ∈ (g.image f1 ∪ g.image f2 ∪ g.image f3) ↔
+      ∃ (s : Letter) (q : Poly), q ∈ g ∧ onLeft s q = p := by
+  simp only [Finset.mem_union, Finset.mem_image]
+  constructor
+  · rintro ((h | h) | h)
+    · exact ⟨.double, h⟩
+    · exact ⟨.one, h⟩
+    · exact ⟨.two, h⟩
+  · rintro ⟨s, h⟩
+    cases s with
+    | double => exact Or.inl (Or.inl h)
+    | one => exact Or.inl (Or.inr h)
+    | two => exact Or.inr h
 
-end A242Dist
+theorem zero_word (p : Poly) : Within 0 p ↔ (0, 1) = p := by
+  constructor
+  · rintro ⟨w, hw, hl⟩
+    have hz : w = [] := List.length_eq_zero_iff.mp (by omega)
+    simpa [hz, evalL] using hw
+  · intro hp
+    exact ⟨[], hp, le_rfl⟩
 
-namespace A242Graph
+theorem zero_exact (p : Poly) : ExactLength 0 p ↔ (0, 1) = p := by
+  constructor
+  · rintro ⟨⟨w, hw, hl⟩, _⟩
+    exact (zero_word p).mp ⟨w, hw, by omega⟩
+  · intro hp
+    exact ⟨⟨[], hp, rfl⟩, fun _ _ => Nat.zero_le _⟩
 
-open OMA.S_oeis_a242448 Finset
-
-abbrev V := ℕ × ℤ
-abbrev dist := A242Dist.dist
-lemma dist_steps (j : ℕ) : A242Dist.unitSteps (dist j) := A242Dist.dist_steps j
-
-def encode (v : V) : Poly :=
-  if v.2 % 2 = 0 then (v.2 / 2, 2 ^ v.1) else ((3-v.2)/2, -(2 ^ v.1))
-
-lemma encode_inj : Function.Injective encode := by
-  rintro ⟨j,t⟩ ⟨k,u⟩ h
-  have hp : (0 : ℤ) < 2^j := by positivity
-  have hq : (0 : ℤ) < 2^k := by positivity
-  simp only [encode,Prod.mk.injEq] at h ⊢
-  split_ifs at h with ht hu hu <;> simp only [Prod.mk.injEq] at h
-  · have hj := (pow_right_injective₀ (by decide : (0:ℤ) < 2) (by decide : (2:ℤ) ≠ 1)) h.2
-    exact ⟨hj,by omega⟩
-  · omega
-  · omega
-  · have e : (2:ℤ)^j = 2^k := by omega
-    exact ⟨pow_right_injective₀ (by decide : (0:ℤ) < 2) (by decide : (2:ℤ) ≠ 1) e,by omega⟩
-
-def Edge (u v : V) : Prop :=
-  v = (u.1+1,A242Dist.anchor u.2) ∨ v = (u.1,u.2-1) ∨ v = (u.1,u.2+1)
-
-lemma double_move (j : ℕ) (t : ℤ) :
-    f1 (encode (j,t)) = encode (j+1,A242Dist.anchor t) := by
-  unfold encode A242Dist.anchor f1
-  dsimp only
-  split_ifs <;> simp only [Prod.mk.injEq,pow_succ] <;> omega
-
-lemma left_move (j : ℕ) (t : ℤ) :
-    f2 (encode (j,t)) = if t%2=0 then encode (j,t+1) else encode (j,t-1) := by
-  unfold encode f2
-  dsimp only
-  split_ifs <;> simp_all only [Prod.mk.injEq, neg_neg, and_true] <;> omega
-
-lemma right_move (j : ℕ) (t : ℤ) :
-    f3 (encode (j,t)) = if t%2=0 then encode (j,t-1) else encode (j,t+1) := by
-  unfold encode f3
-  dsimp only
-  split_ifs <;> simp_all only [Prod.mk.injEq, neg_neg, and_true] <;> omega
-
-lemma move (u : V) (p : Poly) :
-    (p = f1 (encode u) ∨ p = f2 (encode u) ∨ p = f3 (encode u)) ↔
-    ∃ v, Edge u v ∧ encode v = p := by
-  rcases u with ⟨j,t⟩
-  rw [double_move,left_move,right_move]
-  unfold Edge
-  dsimp only
-  split_ifs <;> constructor
-  all_goals first
-    | rintro (rfl|rfl|rfl) <;> exact ⟨_,by simp,rfl⟩
-    | rintro ⟨v,(rfl|rfl|rfl),rfl⟩ <;> simp
-
-lemma edge_le {u v : V} (huv : Edge u v) : dist v.1 v.2 ≤ dist u.1 u.2 + 1 := by
-  rcases u with ⟨j,t⟩
-  rcases huv with rfl|rfl|rfl
-  · exact (A242Dist.next_anchor (dist j) t).le
-  · have h := dist_steps j (t-1)
-    simp only [sub_add_cancel] at h
-    dsimp only; omega
-  · have h := dist_steps j t
-    dsimp only; omega
-
-lemma pred {v : V} (hv : 0 < dist v.1 v.2) :
-    ∃ u, Edge u v ∧ dist u.1 u.2 + 1 = dist v.1 v.2 := by
-  rcases v with ⟨j,t⟩
-  cases j with
-  | zero =>
-    change 0 < |t| at hv
-    by_cases ht : 0 < t
-    · exact ⟨(0,t-1),Or.inr (Or.inr (by simp)),by change |t-1| + 1 = |t|; rw [abs_of_nonneg (by omega),abs_of_nonneg (by omega)]; omega⟩
-    · refine ⟨(0,t+1),Or.inr (Or.inl (by simp)),?_⟩
-      change |t+1|+1 = |t|
-      rw [abs_of_nonpos (by omega)] at hv
-      rw [abs_of_nonpos (by omega),abs_of_nonpos (by omega)]
-      omega
-  | succ j =>
-    rcases A242Dist.descent (dist j) (dist_steps j) t with ⟨b,hb,he⟩|he|he
-    · exact ⟨(j,b),Or.inl (by simp [hb]),he.symm⟩
-    · exact ⟨(j+1,t-1),Or.inr (Or.inr (by simp)),he⟩
-    · exact ⟨(j+1,t+1),Or.inr (Or.inl (by simp)),he⟩
-
-lemma zero_dist (v : V) (hv : dist v.1 v.2 ≤ 0) : v = (0,0) := by
-  rcases v with ⟨j,t⟩
-  have h : (j:ℤ) ≤ dist j t := A242Dist.dist_lower j t
-  dsimp only at hv
-  have hj : j=0 := by omega
-  subst j
-  change |t| ≤ 0 at hv
-  simp_all
-
-def neighbors (s : Finset Poly) := (s.image f1 ∪ s.image f2) ∪ s.image f3
-
-lemma mem_neighbors (s : Finset Poly) (p : Poly) :
-    p ∈ neighbors s ↔ ∃ q ∈ s, p = f1 q ∨ p = f2 q ∨ p = f3 q := by
-  simp only [neighbors,mem_union,mem_image]
-  aesop
-
-lemma rows (n : ℕ) :
-    (∀ p, p ∈ (iterateStep n).1 ↔ ∃ v, encode v = p ∧ dist v.1 v.2 = (n:ℤ)) ∧
-    (∀ p, p ∈ (iterateStep n).2 ∪ (iterateStep n).1 ↔ ∃ v, encode v = p ∧ dist v.1 v.2 ≤ (n:ℤ)) := by
+theorem frontier_spec (n : ℕ) :
+    (∀ p, p ∈ (iterateStep n).1 ↔ ExactLength n p) ∧
+    (∀ p, p ∈ (iterateStep n).2 ∪ (iterateStep n).1 ↔ Within n p) := by
   induction n with
   | zero =>
-    have h0 : encode (0,0) = (0,1) := by decide
-    have hd : dist 0 0 = 0 := by simp [dist,A242Dist.dist]
-    constructor <;> intro p <;> constructor
-    · intro hp
-      have he : p = (0,1) := by simpa [iterateStep,init] using hp
-      exact ⟨(0,0),h0.trans he.symm,hd⟩
-    · rintro ⟨v,he,hv⟩
-      have := zero_dist v (by simpa using hv.le)
-      subst v; rw [h0] at he; subst p
-      simp [iterateStep,init]
-    · intro hp
-      have he : p = (0,1) := by simpa [iterateStep,init] using hp
-      exact ⟨(0,0),h0.trans he.symm,by simpa using hd.le⟩
-    · rintro ⟨v,he,hv⟩
-      have := zero_dist v (by simpa using hv)
-      subst v; rw [h0] at he; subst p
-      simp [iterateStep,init]
+    constructor
+    · intro p
+      simp [iterateStep, init, zero_exact, eq_comm]
+    · intro p
+      simp [iterateStep, init, zero_word, eq_comm]
   | succ n ih =>
-    let s := iterateStep n
-    have hr : ∀ p, p ∈ (iterateStep (n+1)).1 ↔ ∃ v, encode v = p ∧ dist v.1 v.2 = ((n+1:ℕ):ℤ) := by
-      intro p
-      change p ∈ neighbors s.1 \ (s.2 ∪ s.1) ↔ _
-      rw [mem_sdiff,mem_neighbors]
-      constructor
-      · rintro ⟨⟨q,hq,hmove⟩,hnew⟩
-        obtain ⟨u,heu,hdu⟩ := (ih.1 q).mp hq
-        rw [← heu] at hmove
-        obtain ⟨v,he,hev⟩ := (move u p).mp hmove
-        have hle := edge_le he
-        refine ⟨v,hev,?_⟩
-        by_contra hn
-        exact hnew ((ih.2 p).mpr ⟨v,hev,by omega⟩)
-      · rintro ⟨v,hev,hv⟩
-        obtain ⟨u,he,hu⟩ := pred (v:=v) (by omega)
-        refine ⟨⟨encode u,(ih.1 _).mpr ⟨u,rfl,by omega⟩,(move u p).mpr ⟨v,he,hev⟩⟩,?_⟩
-        intro hp
-        obtain ⟨w,hew,hw⟩ := (ih.2 p).mp hp
-        have e := encode_inj (hew.trans hev.symm)
-        subst w; omega
-    refine ⟨hr,?_⟩
+    have hf (p : Poly) : p ∈ (iterateStep (n + 1)).1 ↔ ExactLength (n + 1) p := by
+      change p ∈ ((_ ∪ _ ∪ _) \ ((iterateStep n).2 ∪ (iterateStep n).1)) ↔ _
+      rw [Finset.mem_sdiff, image_letters, ih.2, exact_succ]
+      simp only [ih.1]
+    refine ⟨hf, ?_⟩
     intro p
-    change p ∈ (s.2 ∪ s.1) ∪ (iterateStep (n+1)).1 ↔ _
-    rw [mem_union,hr,ih.2]
-    constructor
-    · rintro (⟨v,he,hv⟩|⟨v,he,hv⟩) <;> exact ⟨v,he,by omega⟩
-    · rintro ⟨v,he,hv⟩
-      by_cases h : dist v.1 v.2 ≤ (n:ℤ)
-      · exact Or.inl ⟨v,he,h⟩
-      · exact Or.inr ⟨v,he,by omega⟩
+    rw [Finset.mem_union, hf, within_succ, or_comm]
+    exact or_congr_right (ih.2 p)
 
-noncomputable def layerEquiv (n : ℕ) :
-    {v : V // dist v.1 v.2 = (n:ℤ)} ≃ ↥((iterateStep n).1) := by
-  apply Equiv.ofBijective (fun v => ⟨encode v.1,(rows n).1 _ |>.mpr ⟨v.1,rfl,v.2⟩⟩)
+end A242448Distance
+
+namespace A242448Distance
+
+open OMA.S_oeis_a242448
+
+-- Bits are stored highest first. Adding a bit appends a doubling to the word.
+def scale : List Bool → ℤ
+  | [] => 1
+  | _ :: w => 2 * scale w
+
+def residue : List Bool → ℤ
+  | [] => 0
+  | j :: w => residue w + (if j then scale w else 0)
+
+theorem scale_pos (w : List Bool) : 0 < scale w := by
+  induction w with
+  | nil => decide
+  | cons j w ih => dsimp [scale]; omega
+
+theorem residue_range (w : List Bool) : 0 ≤ residue w ∧ residue w < scale w := by
+  induction w with
+  | nil => decide
+  | cons j w ih => have := scale_pos w; cases j <;> simp [scale, residue] <;> omega
+
+theorem scale_eq_pow (w : List Bool) : scale w = (2 : ℤ) ^ w.length := by
+  induction w with
+  | nil => simp [scale]
+  | cons j w ih => simp [scale, ih, pow_succ, mul_comm]
+
+theorem residue_inj {w v : List Bool} (hl : w.length = v.length)
+    (hr : residue w = residue v) : w = v := by
+  induction w generalizing v with
+  | nil => simpa using hl.symm
+  | cons i w ih =>
+    cases v with
+    | nil => simp at hl
+    | cons j v =>
+      have hl' : w.length = v.length := by simpa using hl
+      have hs : scale w = scale v := by simp [scale_eq_pow, hl']
+      have hwr := residue_range w
+      have hvr := residue_range v
+      cases i <;> cases j <;> simp [residue] at hr <;> first
+      | exact congrArg _ (ih hl' (by omega))
+      | exfalso; omega
+
+def quotient (t : ℤ) : ℤ := (t + 3 * (t % 2)) / 2
+
+def orientation (t : ℤ) : ℤ := if t % 2 = 0 then 1 else -1
+
+def vertex (w : List Bool) (t : ℤ) : Poly :=
+  (residue w + scale w * quotient t, scale w * orientation t)
+
+theorem parity (t : ℤ) : t % 2 = 0 ∨ t % 2 = 1 := by omega
+
+theorem vertex_injective {w v : List Bool} {t u : ℤ} (h : vertex w t = vertex v u) :
+    w = v ∧ t = u := by
+  have hb := congrArg Prod.fst h
+  have hc := congrArg Prod.snd h
+  change residue w + scale w * quotient t = residue v + scale v * quotient u at hb
+  change scale w * orientation t = scale v * orientation u at hc
+  have sw := scale_pos w
+  have sv := scale_pos v
+  have ho : orientation t = orientation u ∧ scale w = scale v := by
+    rcases parity t with ht | ht <;> rcases parity u with hu | hu <;>
+      simp [orientation, ht, hu] at * <;> omega
+  have hl : w.length = v.length := by
+    apply (Int.pow_right_injective (a := (2 : ℤ)) (by decide))
+    simpa [scale_eq_pow] using ho.2
+  have rw' := residue_range w
+  have rv' := residue_range v
+  rw [← ho.2] at hb rv'
+  have eqQ : quotient t = quotient u := by
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have hmul := mul_le_mul_of_nonneg_left (show quotient t + 1 ≤ quotient u by omega) sw.le
+      rw [mul_add, mul_one] at hmul
+      omega
+    · have hmul := mul_le_mul_of_nonneg_left (show quotient u + 1 ≤ quotient t by omega) sw.le
+      rw [mul_add, mul_one] at hmul
+      omega
+  rw [eqQ] at hb
+  refine ⟨residue_inj hl (by omega), ?_⟩
+  rcases parity t with ht | ht <;> rcases parity u with hu | hu <;>
+    simp [quotient, orientation, ht, hu] at eqQ ho <;> omega
+
+theorem reflect_evens (w : List Bool) (u : ℤ) (h : u % 2 = 0) :
+    onRight .one (vertex w u) = vertex w (u - 1) ∧
+    onRight .two (vertex w u) = vertex w (u + 1) := by
+  have hm : (u - 1) % 2 = 1 := by omega
+  have hp : (u + 1) % 2 = 1 := by omega
+  have hqm : quotient (u - 1) = quotient u + 1 := by unfold quotient; omega
+  have hqp : quotient (u + 1) = quotient u + 2 := by unfold quotient; omega
+  constructor <;> apply Prod.ext <;> simp [onRight, vertex, orientation, h, hm, hp, hqm, hqp] <;> ring
+
+theorem reflect_odds (w : List Bool) (u : ℤ) (h : u % 2 = 1) :
+    onRight .one (vertex w u) = vertex w (u + 1) ∧
+    onRight .two (vertex w u) = vertex w (u - 1) := by
+  have hm : (u - 1) % 2 = 0 := by omega
+  have hp : (u + 1) % 2 = 0 := by omega
+  have hqm : quotient (u - 1) = quotient u - 2 := by unfold quotient; omega
+  have hqp : quotient (u + 1) = quotient u - 1 := by unfold quotient; omega
+  constructor <;> apply Prod.ext <;> simp [onRight, vertex, orientation, h, hm, hp, hqm, hqp] <;> ring
+
+theorem double_edge (j : Bool) (w : List Bool) (u : ℤ) :
+    onRight .double (vertex w (departure j u)) = vertex (j :: w) u := by
+  have hp : departure j u % 2 = u % 2 := by
+    cases j <;> simp [departure] <;> omega
+  have hq : quotient (departure j u) = 2 * quotient u + (if j then 1 else 0) := by
+    cases j <;> simp [quotient, departure] <;> omega
+  cases j <;> apply Prod.ext <;>
+    simp [onRight, vertex, scale, residue, orientation, hq, hp] <;> ring
+
+theorem find_child (t : ℤ) : ∃ (j : Bool) (u : ℤ), t = departure j u := by
+  rcases parity t with h | h
+  · by_cases h' : t % 4 = 0
+    · exact ⟨false, t / 2, by simp [departure]; omega⟩
+    · exact ⟨true, (t - 2) / 2, by simp [departure]; omega⟩
+  · by_cases h' : t % 4 = 1
+    · exact ⟨false, (t - 3) / 2, by simp [departure]; omega⟩
+    · exact ⟨true, (t - 5) / 2, by simp [departure]; omega⟩
+
+def shapeAt : List Bool → Shape
+  | [] => .A
+  | j :: w => child (shapeAt w) j
+
+def baseCost : List Bool → ℤ
+  | [] => 0
+  | j :: w => baseCost w + 1 + extra (shapeAt w) j
+
+def grade (w : List Bool) (u : ℤ) : ℤ := baseCost w + profile (shapeAt w) u
+
+theorem grade_origin : grade [] 0 = 0 := by decide
+
+theorem grade_adjacent (w : List Bool) (u : ℤ) :
+    grade w (u - 1) ≤ grade w u + 1 ∧ grade w (u + 1) ≤ grade w u + 1 := by
+  have hm := profile_lipschitz (shapeAt w) (u - 1) u
+  have hp := profile_lipschitz (shapeAt w) (u + 1) u
+  have hm' : magnitude (u - 1 - u) = 1 := by unfold magnitude; omega
+  have hp' : magnitude (u + 1 - u) = 1 := by unfold magnitude; omega
+  rw [hm'] at hm
+  rw [hp'] at hp
+  unfold grade
+  omega
+
+theorem grade_double (w : List Bool) (j : Bool) (u : ℤ) :
+    grade (j :: w) u ≤ grade w (departure j u) + 1 := by
+  have h := departure_bound (shapeAt w) j u
+  simp only [grade, baseCost, shapeAt]
+  omega
+
+theorem word_lower (v : List Letter) : ∃ (w : List Bool) (u : ℤ),
+    evalR v = vertex w u ∧ grade w u ≤ (v.length : ℤ) := by
+  induction v with
+  | nil => exact ⟨[], 0, by decide, by decide⟩
+  | cons s v ih =>
+    rcases ih with ⟨w, t, he, hl⟩
+    simp only [evalR, he, List.length_cons, Nat.cast_add, Nat.cast_one]
+    cases s with
+    | double =>
+      obtain ⟨j, u, ht⟩ := find_child t
+      subst t
+      exact ⟨j :: w, u, double_edge j w u, by have := grade_double w j u; omega⟩
+    | one =>
+      rcases parity t with hp | hp
+      · exact ⟨w, t - 1, (reflect_evens w t hp).1, by have := (grade_adjacent w t).1; omega⟩
+      · exact ⟨w, t + 1, (reflect_odds w t hp).1, by have := (grade_adjacent w t).2; omega⟩
+    | two =>
+      rcases parity t with hp | hp
+      · exact ⟨w, t + 1, (reflect_evens w t hp).2, by have := (grade_adjacent w t).2; omega⟩
+      · exact ⟨w, t - 1, (reflect_odds w t hp).2, by have := (grade_adjacent w t).1; omega⟩
+
+theorem extend_reflect (w : List Bool) (t : ℤ) (v : List Letter) (h : evalR v = vertex w t)
+    (b : Bool) : ∃ v' : List Letter, evalR v' = vertex w (t + if b then 1 else -1) ∧
+      v'.length = v.length + 1 := by
+  rcases parity t with hp | hp
+  · obtain ⟨h1, h2⟩ := reflect_evens w t hp
+    cases b
+    · exact ⟨.one :: v, by simpa [evalR, h, sub_eq_add_neg] using h1, rfl⟩
+    · exact ⟨.two :: v, by simpa [evalR, h] using h2, rfl⟩
+  · obtain ⟨h1, h2⟩ := reflect_odds w t hp
+    cases b
+    · exact ⟨.two :: v, by simpa [evalR, h, sub_eq_add_neg] using h2, rfl⟩
+    · exact ⟨.one :: v, by simpa [evalR, h] using h1, rfl⟩
+
+theorem walk_length (w : List Bool) (u : ℤ) (v : List Letter) (hv : evalR v = vertex w u)
+    (b : Bool) (n : ℕ) : ∃ v' : List Letter,
+    evalR v' = vertex w (u + (if b then (n : ℤ) else -(n : ℤ))) ∧ v'.length = v.length + n := by
+  induction n with
+  | zero => exact ⟨v, by simpa using hv, by simp⟩
+  | succ n ih =>
+    obtain ⟨v₀, he, hl⟩ := ih
+    obtain ⟨v', he', hl'⟩ := extend_reflect w _ v₀ he b
+    refine ⟨v', ?_, by omega⟩
+    cases b <;> simp at he' ⊢ <;> convert he' using 2 <;> ring
+
+theorem walk_to (w : List Bool) (u t : ℤ) (v : List Letter) (hv : evalR v = vertex w u) :
+    ∃ v' : List Letter, evalR v' = vertex w t ∧ (v'.length : ℤ) = v.length + magnitude (t-u) := by
+  by_cases h : u ≤ t
+  · obtain ⟨v', he, hl⟩ := walk_length w u v hv true (t-u).toNat
+    have hz : ((t-u).toNat : ℤ) = t-u := by omega
+    refine ⟨v', ?_, ?_⟩
+    · simpa [hz] using he
+    · dsimp [magnitude]; omega
+  · obtain ⟨v', he, hl⟩ := walk_length w u v hv false (u-t).toNat
+    have hz : ((u-t).toNat : ℤ) = u-t := by omega
+    refine ⟨v', ?_, ?_⟩
+    · simpa [hz] using he
+    · dsimp [magnitude]; omega
+
+theorem word_upper (w : List Bool) (t : ℤ) :
+    ∃ v : List Letter, evalR v = vertex w t ∧ (v.length : ℤ) = grade w t := by
+  induction w generalizing t with
+  | nil =>
+    obtain ⟨v, he, hl⟩ := walk_to [] 0 t [] (by decide)
+    exact ⟨v, he, by simpa [grade, baseCost, shapeAt, profile] using hl⟩
+  | cons j w ih =>
+    obtain ⟨u, hc⟩ := (distance_transition (shapeAt w) j t).2
+    obtain ⟨v, he, hl⟩ := ih (departure j u)
+    have hchild : evalR (.double :: v) = vertex (j :: w) u := by
+      simpa [evalR, he] using double_edge j w u
+    obtain ⟨v', he', hl'⟩ := walk_to (j :: w) u t (.double :: v) hchild
+    refine ⟨v', he', ?_⟩
+    simp only [grade, shapeAt, baseCost, List.length_cons, Nat.cast_add, Nat.cast_one] at *
+    omega
+
+theorem exact_coordinate (d : ℕ) (p : Poly) : ExactLength d p ↔
+    ∃ (w : List Bool) (t : ℤ), vertex w t = p ∧ grade w t = (d : ℤ) := by
   constructor
-  · intro u v h
-    exact Subtype.ext (encode_inj (congrArg Subtype.val h))
-  · rintro ⟨p,hp⟩
-    obtain ⟨v,he,hv⟩ := (rows n).1 p |>.mp hp
-    exact ⟨⟨v,hv⟩,Subtype.ext he⟩
+  · rintro ⟨⟨v, he, hl⟩, hmin⟩
+    obtain ⟨w, t, hw, hc⟩ := word_lower v.reverse
+    have hs : evalR v.reverse = p := by simpa using (reverse_eval v.reverse).symm.trans (by simpa using he)
+    have hv : vertex w t = p := hw.symm.trans hs
+    obtain ⟨v', he', hl'⟩ := word_upper w t
+    have hh := hmin v'.reverse ((reverse_eval v').trans (he'.trans hv))
+    simp only [List.length_reverse] at hc hh
+    exact ⟨w, t, hv, by omega⟩
+  · rintro ⟨w, t, rfl, hg⟩
+    obtain ⟨v, he, hl⟩ := word_upper w t
+    refine ⟨⟨v.reverse, (reverse_eval v).trans he, by simp; omega⟩, ?_⟩
+    intro v' he'
+    obtain ⟨w', t', he'', hbound⟩ := word_lower v'.reverse
+    have hsame : vertex w' t' = vertex w t := by
+      rw [← he'', ← reverse_eval, List.reverse_reverse, he']
+    obtain ⟨rfl, rfl⟩ := vertex_injective hsame
+    simp only [List.length_reverse] at hbound
+    omega
 
-lemma finite_level (n : ℕ) : Set.Finite {v : ℕ × ℤ | dist v.1 v.2 = (n:ℤ)} :=
-  Finite.of_equiv _ (layerEquiv n).symm
+end A242448Distance
 
-lemma row_card (n : ℕ) : a242448 (n+1) = Nat.card {v : ℕ × ℤ // dist v.1 v.2 = (n:ℤ)} := by
-  rw [Nat.card_congr (layerEquiv n)]
-  simp [a242448,row]
+namespace A242448Distance
 
-end A242Graph
+open OMA.S_oeis_a242448
 
-namespace A242Tile
+def weight (p : Shape) (j : Bool) : ℕ := (1 + extra p j).toNat
 
-open Finset
+theorem weight_cast (p : Shape) (j : Bool) : (weight p j : ℤ) = 1 + extra p j := by
+  cases p <;> cases j <;> decide
 
-abbrev State := Fin 19
+theorem weight_pos (p : Shape) (j : Bool) : 0 < weight p j := by
+  cases p <;> cases j <;> decide
 
-def offset (s : State) (i : Fin 6) : ℤ :=
-  ![![5, 4, 3, 2, 1, 0],
-    ![4, 3, 2, 1, 0, 1],
-    ![3, 2, 1, 0, 1, 0],
-    ![3, 2, 1, 0, 1, 2],
-    ![3, 2, 1, 2, 1, 0],
-    ![2, 1, 0, 1, 2, 1],
-    ![2, 1, 0, 1, 2, 3],
-    ![3, 2, 3, 2, 1, 0],
-    ![1, 0, 1, 2, 1, 0],
-    ![1, 0, 1, 2, 3, 2],
-    ![2, 3, 2, 1, 0, 1],
-    ![1, 2, 1, 0, 1, 0],
-    ![1, 2, 1, 0, 1, 2],
-    ![0, 1, 0, 1, 2, 1],
-    ![0, 1, 0, 1, 2, 3],
-    ![0, 1, 2, 1, 0, 1],
-    ![0, 1, 2, 1, 2, 3],
-    ![0, 1, 2, 3, 2, 3],
-    ![0, 1, 2, 3, 4, 5]] s i
+-- Here the list is in order of generation, lowest bit first.
+def travel : Shape → List Bool → ℤ → ℤ
+  | p, [], t => profile p t
+  | p, j :: v, t => (weight p j : ℤ) + travel (child p j) v t
 
-def child (s : State) (b : Bool) : State :=
-  if b then ![7, 8, 8, 9, 4, 5, 6, 7, 4, 5, 8, 8, 9, 5, 6, 8, 9, 13, 14] s
-  else ![2, 3, 3, 3, 10, 10, 10, 11, 15, 15, 12, 12, 12, 15, 15, 16, 16, 17, 17] s
+theorem profile_nonneg (p : Shape) (t : ℤ) : 0 ≤ profile p t := by
+  cases p <;> simp only [profile, magnitude] <;> omega
 
-def cost (s : State) (b : Bool) : ℤ :=
-  if b then ![1, 2, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 3, 3] s
-  else ![3, 2, 1, 1, 2, 1, 1, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1] s
+theorem travel_nonneg (p : Shape) (v : List Bool) (t : ℤ) : 0 ≤ travel p v t := by
+  induction v generalizing p with
+  | nil => exact profile_nonneg p t
+  | cons j v ih => exact add_nonneg (by positivity) (ih _)
 
-def outputs (s : State) (q : ℤ) : ℤ :=
-  (if q = offset s 0 then 1 else 0) + (if q = offset s 1 then 1 else 0)
+theorem travel_append (p : Shape) (u v : List Bool) (t : ℤ)
+    (h : p = shapeAt u) : baseCost u + travel p v t = grade (v.reverse ++ u) t := by
+  induction v generalizing p u with
+  | nil => simp [grade, travel, h]
+  | cons j v ih =>
+    specialize ih (child p j) (j :: u) (by simp [shapeAt, h])
+    rw [List.reverse_cons, List.append_assoc] ; simp only [List.singleton_append]
+    rw [← ih]
+    simp only [travel, baseCost, weight_cast, h]
+    ring
 
-def numerators (s : State) (i : Fin 7) : ℤ :=
-  ![![0, 0, 0, 1, 3, 3, 1],
-    ![0, 0, 1, 2, 1, 0, 0],
-    ![0, 1, 2, 1, 0, 0, 0],
-    ![0, 1, 2, 1, 0, 0, 0],
-    ![0, 0, 1, 1, 1, 2, 1],
-    ![0, 1, 1, 1, 2, 1, 0],
-    ![0, 1, 1, 1, 2, 1, 0],
-    ![0, 0, 1, 1, 1, 2, 1],
-    ![1, 0, -1, 1, 1, 0, 0],
-    ![1, 0, -1, 1, 1, 0, 0],
-    ![0, 0, 2, 2, -1, -1, 0],
-    ![0, 2, 2, -1, -1, 0, 0],
-    ![0, 2, 2, -1, -1, 0, 0],
-    ![1, 1, 0, 0, 0, 0, 0],
-    ![1, 1, 0, 0, 0, 0, 0],
-    ![1, 1, 0, -1, -2, -1, 0],
-    ![1, 1, 0, -1, -2, -1, 0],
-    ![1, 1, -1, -1, 0, 0, 0],
-    ![1, 1, -1, -1, 0, 0, 0]] s i
+theorem travel_grade (v : List Bool) (t : ℤ) : travel .A v t = grade v.reverse t := by
+  simpa [baseCost] using travel_append .A [] v t rfl
 
-def P (s : State) (q : ℤ) : ℤ :=
-  if h : 0 ≤ q ∧ q < 7 then numerators s ⟨q.toNat, by omega⟩ else 0
+-- Enumerate exactly the integer coordinates at a given distance from a line's base cost.
+def pointsB (d : ℕ) : Finset ℤ :=
+  match d with
+  | 0 => {-3}
+  | 1 => {-4, -2, 0}
+  | 2 => {-5, -1, 1}
+  | n + 3 => {-(n : ℤ) - 6, (n : ℤ) + 2}
 
-lemma cost_range : ∀ (s : State) (b : Bool), 0 < cost s b ∧ cost s b ≤ 3 := by decide
+def points : Shape → ℕ → Finset ℤ
+  | .A, 0 => {0}
+  | .A, n + 1 => {-(n : ℤ) - 1, (n : ℤ) + 1}
+  | .B, d => pointsB d
+  | .C, d => (pointsB d).image (fun u => -5 - u)
 
-lemma cost_pos (s : State) (b : Bool) : 0 < cost s b := (cost_range s b).1
+theorem pointsB_spec (d : ℕ) (t : ℤ) : t ∈ pointsB d ↔ profile .B t = (d : ℤ) := by
+  cases d with
+  | zero => simp [pointsB, profile, magnitude]; omega
+  | succ d => cases d with
+    | zero => simp [pointsB, profile, magnitude]; omega
+    | succ d => cases d with
+      | zero => simp [pointsB, profile, magnitude]; omega
+      | succ n => simp [pointsB, profile, magnitude]; omega
 
-lemma offset_range : ∀ (s : State) (i : Fin 6), 0 ≤ offset s i ∧ offset s i ≤ 5 := by decide
+theorem profile_mirror (t : ℤ) : profile .C t = profile .B (-5-t) := by
+  dsimp [profile, magnitude]; omega
 
-lemma P_neg (s : State) (q : ℤ) (h : q < 0) : P s q = 0 := by
-  simp [P, show ¬ 0 ≤ q by omega]
-
-lemma P_above (s : State) (q : ℤ) (h : 6 < q) : P s q = 0 := by
-  simp [P, show ¬ q < 7 by omega]
-
-lemma outputs_neg (s : State) (q : ℤ) (h : q < 0) : outputs s q = 0 := by
-  have h₀ := (offset_range s 0).1
-  have h₁ := (offset_range s 1).1
-  simp [outputs, show q ≠ offset s 0 by omega, show q ≠ offset s 1 by omega]
-
-lemma outputs_above (s : State) (q : ℤ) (h : 5 < q) : outputs s q = 0 := by
-  have h₀ := (offset_range s 0).2
-  have h₁ := (offset_range s 1).2
-  simp [outputs, show q ≠ offset s 0 by omega, show q ≠ offset s 1 by omega]
-
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 1500000 in
-lemma P_finite : ∀ (s : State) (i : Fin 10),
-    P s (i : ℕ) = outputs s i - outputs s (i-1) - outputs s (i-2)
-      + P (child s false) (i - cost s false) + P (child s true) (i - cost s true) := by
-  decide
-
-lemma P_eq (s : State) (q : ℤ) :
-    P s q = outputs s q - outputs s (q-1) - outputs s (q-2)
-      + P (child s false) (q-cost s false) + P (child s true) (q-cost s true) := by
-  have hl := cost_range s false
-  have hr := cost_range s true
-  rcases lt_or_ge q 0 with hn | hn
-  · rw [P_neg _ _ hn, outputs_neg _ _ hn, outputs_neg _ _ (by omega),
-      outputs_neg _ _ (by omega), P_neg _ _ (by omega), P_neg _ _ (by omega)]
-    norm_num
-  rcases lt_or_ge q 10 with hh | hh
-  · let i : Fin 10 := ⟨q.toNat, by omega⟩
-    have he : ((i : ℕ) : ℤ) = q := by dsimp [i]; omega
-    simpa only [he] using P_finite s i
-  · rw [P_above _ _ (by omega), outputs_above _ _ (by omega), outputs_above _ _ (by omega),
-      outputs_above _ _ (by omega), P_above _ _ (by omega), P_above _ _ (by omega)]
-    norm_num
-
-def rays (n : ℕ) : ℤ := ∑ k ∈ range (n+1),
-  (P 18 ((n : ℤ) - 2 * (k : ℤ)) + P 0 ((n : ℤ) - 1 - 2 * (k : ℤ)))
-
-lemma rays_step (n : ℕ) : rays (n+2) = rays n + P 18 ((n : ℤ)+2) + P 0 ((n : ℤ)+1) := by
-  unfold rays
-  rw [sum_range_succ']
-  simp only [Nat.cast_add, Nat.cast_ofNat, Nat.cast_zero, mul_zero, sub_zero, Nat.cast_one]
-  have he (k : ℕ) : (n:ℤ)+2-2*((k:ℤ)+1) = n-2*(k:ℤ) := by ring
-  have hf (k : ℕ) : (n:ℤ)+2-1-2*((k:ℤ)+1) = n-1-2*(k:ℤ) := by ring
-  simp_rw [he, hf]
-  rw [show n+2 = (n+1)+1 by omega, sum_range_succ]
-  simp only [Nat.cast_add, Nat.cast_one]
-  rw [P_neg 18 _ (by omega), P_neg 0 _ (by omega), show (n:ℤ)+2-1=n+1 by ring]
-  ring
-
-lemma root_increments (n : ℕ) (hn : 4 ≤ n) :
-    P 18 ((n:ℤ)+2) + P 0 ((n:ℤ)+1) + P 1 ((n:ℤ)+2) + P 6 ((n:ℤ)+2)
-      = P 1 n + P 6 n := by
-  by_cases hh : n ≤ 6
-  · interval_cases n <;> decide
-  · rw [P_above _ _ (by omega), P_above _ _ (by omega), P_above _ _ (by omega),
-      P_above _ _ (by omega), P_above _ _ (by omega), P_above _ _ (by omega)]
-    norm_num
-
-lemma roots_total (n : ℕ) (hn : 4 ≤ n) : rays n + P 1 n + P 6 n = 4 := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    by_cases hh : n ≤ 5
-    · interval_cases n <;> decide
-    obtain ⟨k, rfl⟩ : ∃ k, n = k+2 := ⟨n-2, by omega⟩
-    have a := ih k (by omega) (by omega)
-    have b := root_increments k (by omega)
-    rw [rays_step]
-    push_cast
-    linarith
-
-def rootState (k : ℤ) : State :=
-  if 0 ≤ k then 18 else if k = -1 then 6 else if k = -2 then 1 else 0
-
-def rootBase (k : ℤ) : ℤ :=
-  if 0 ≤ k then 2*k else if -2 ≤ k then 0 else -2*k-5
-
-def Tile (d : ℤ → ℤ) (k : ℤ) (s : State) (h : ℤ) : Prop :=
-  ∀ i : Fin 6, d (2*k+(i : ℕ)) = h + offset s i
-
-lemma root_Tile (k : ℤ) : Tile (fun t => |t|) k (rootState k) (rootBase k) := by
-  by_cases h : 0 ≤ k
-  · intro i
-    change |2*k+(i : ℕ)| = _
-    rw [rootState, if_pos h, rootBase, if_pos h, abs_of_nonneg (by omega)]
-    have ho : ∀ i : Fin 6, offset 18 i = (i : ℕ) := by decide
-    rw [ho]
-  by_cases h1 : k = -1
-  · subst k
-    unfold Tile
-    decide
-  by_cases h2 : k = -2
-  · subst k
-    unfold Tile
-    decide
-  have hk : k ≤ -3 := by omega
-  intro i
-  change |2*k+(i : ℕ)| = _
-  have h3 : ¬ -2 ≤ k := by omega
-  rw [rootState, if_neg h, if_neg h1, if_neg h2, rootBase, if_neg h, if_neg h3,
-    abs_of_nonpos (by have := i.isLt; omega)]
-  have ho : ∀ i : Fin 6, offset 0 i = 5 - ((i : ℕ) : ℤ) := by decide
-  rw [ho]
-  ring
-
-end A242Tile
-
-namespace A242Tile
-
-def along (a b r : ℤ) : ℤ :=
-  if r = 0 then a+1 else if r = 3 then b+1 else min (a+r) (b+3-r) + 1
-
-lemma along_add (h a b r : ℤ) :
-    along (h+a) (h+b) r = h + along a b r := by
-  unfold along
-  split_ifs <;> omega
-
-lemma next_along (d : ℤ → ℤ) (k r : ℤ) (hr : 0 ≤ r) (hr' : r < 4) :
-    A242Dist.next d (4*k+r) = along (d (2*k)) (d (2*k+3)) r :=
-  A242Dist.next_block d k r hr hr'
-
-def nextOffset (s : State) (i : Fin 8) : ℤ :=
-  if (i:ℕ) < 4 then along (offset s 0) (offset s 3) (i:ℕ)
-  else along (offset s 2) (offset s 5) ((i:ℕ)-4 : ℤ)
-
-def childIndex (b : Bool) (i : Fin 6) : Fin 8 :=
-  ⟨(if b then 2 else 0) + (i : ℕ), by have := i.isLt; cases b <;> simp <;> omega⟩
-
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 1500000 in
-lemma offset_transition : ∀ (s : State) (b : Bool) (i : Fin 6),
-    nextOffset s (childIndex b i) = cost s b + offset (child s b) i := by decide
-
-lemma tile_block (d : ℤ → ℤ) (k : ℤ) (s : State) (h : ℤ) (ht : Tile d k s h)
-    (i : Fin 8) : A242Dist.next d (4*k+(i:ℕ)) = h + nextOffset s i := by
-  have h0 := ht 0
-  have h2 := ht 2
-  have h3 := ht 3
-  have h5 := ht 5
-  norm_num at h0 h2 h3 h5
-  have hi := i.isLt
-  by_cases hh : (i:ℕ) < 4
-  · rw [nextOffset, if_pos hh, next_along d k _ (by omega) (by omega),
-      h0, h3, along_add]
-  · rw [nextOffset, if_neg hh,
-      show 4*k+(i:ℕ) = 4*(k+1)+((i:ℕ)-4 : ℤ) by ring,
-      next_along d (k+1) _ (by omega) (by omega),
-      show 2*(k+1) = 2*k+2 by ring, show 2*k+2+3=2*k+5 by ring,
-      h2, h5, along_add]
-
-lemma tile_even (d : ℤ → ℤ) (k : ℤ) (s : State) (h : ℤ) (ht : Tile d k s h) :
-    Tile (A242Dist.next d) (2*k) (child s false) (h+cost s false) := by
-  intro i
-  rw [show 2*(2*k)+(i:ℕ) = 4*k+((childIndex false i : Fin 8):ℕ) by simp [childIndex]; ring,
-      tile_block d k s h ht, offset_transition]
-  ring
-
-lemma tile_odd (d : ℤ → ℤ) (k : ℤ) (s : State) (h : ℤ) (ht : Tile d k s h) :
-    Tile (A242Dist.next d) (2*k+1) (child s true) (h+cost s true) := by
-  intro i
-  rw [show 2*(2*k+1)+(i:ℕ) = 4*k+((childIndex true i : Fin 8):ℕ) by simp [childIndex]; ring,
-      tile_block d k s h ht, offset_transition]
-  ring
-
-end A242Tile
-
-namespace A242Roots
-
-open Finset
-
-lemma split_root (n : ℕ) (F : ℤ → ℤ) (R L : ℕ → ℤ)
-    (hR : ∀ k : ℕ, F k = R k) (hL : ∀ k : ℕ, F (-3-(k:ℤ)) = L k)
-    (zr : ∀ k, n < k → R k = 0) (zl : ∀ k, n < k → L k = 0) :
-    (∑ᶠ k : ℤ, F k) = (∑ k ∈ range (n+1), (R k+L k)) + F (-2) + F (-1) := by
-  classical
-  let A := (range (n+1)).image (fun k : ℕ => (k:ℤ))
-  let B := (range (n+1)).image (fun k : ℕ => -3-(k:ℤ))
-  have ma (k : ℤ) : k ∈ A ↔ 0 ≤ k ∧ k ≤ n := by
-    simp only [A,mem_image,mem_range]
+theorem points_spec (p : Shape) (d : ℕ) (t : ℤ) : t ∈ points p d ↔ profile p t = (d : ℤ) := by
+  cases p with
+  | A => cases d <;> simp [points, profile, magnitude] <;> omega
+  | B => exact pointsB_spec d t
+  | C =>
+    simp only [points, Finset.mem_image, pointsB_spec, profile_mirror]
     constructor
-    · rintro ⟨t,ht,rfl⟩
+    · rintro ⟨u, hu, rfl⟩
+      simpa using hu
+    · intro ht
+      exact ⟨-5-t, ht, by ring⟩
+
+def lineNumber : Shape → ℕ → ℕ
+  | .A, 0 => 1
+  | .A, _ + 1 => 2
+  | _, 0 => 1
+  | _, 1 => 3
+  | _, 2 => 3
+  | _, _ + 3 => 2
+
+theorem point_count (p : Shape) (d : ℕ) : (points p d).card = lineNumber p d := by
+  have bcount (n : ℕ) : (pointsB n).card = lineNumber .B n := by
+    cases n with
+    | zero => decide
+    | succ n => cases n with
+      | zero => decide
+      | succ n => cases n with
+        | zero => decide
+        | succ k =>
+          have h : -(k : ℤ) - 6 ≠ (k : ℤ) + 2 := by omega
+          simp [pointsB, lineNumber, h]
+  cases p with
+  | A =>
+    cases d with
+    | zero => decide
+    | succ n =>
+      have h : -(n : ℤ) - 1 ≠ (n : ℤ) + 1 := by omega
+      simp [points, lineNumber, h]
+  | B => exact bcount d
+  | C =>
+    change ((pointsB d).image (fun u : ℤ => -5-u)).card = _
+    rw [Finset.card_image_of_injective _ (by intro x y h; dsimp at h; omega)]
+    have h : lineNumber .C d = lineNumber .B d := by
+      rcases d with _ | _ | _ | d <;> rfl
+    rw [h]; exact bcount d
+
+abbrev Position := List Bool × ℤ
+
+def rootEmbedding : ℤ ↪ Position := ⟨fun t => ([], t), by intro x y h; exact congrArg Prod.snd h⟩
+
+def branchEmbedding (j : Bool) : Position ↪ Position :=
+  ⟨fun x => (j :: x.1, x.2), by rintro ⟨v,t⟩ ⟨w,u⟩ h; simpa using h⟩
+
+def rootSet (p : Shape) (d : ℕ) := (points p d).map rootEmbedding
+
+def extended (j : Bool) (s : Finset Position) := s.map (branchEmbedding j)
+
+theorem root_mem (p : Shape) (d : ℕ) (v : List Bool) (t : ℤ) :
+    (v,t) ∈ rootSet p d ↔ v = [] ∧ profile p t = (d : ℤ) := by
+  simp only [rootSet, Finset.mem_map, points_spec]
+  constructor
+  · rintro ⟨u, hu, he⟩
+    change ([], u) = (v, t) at he
+    obtain ⟨hv, ht⟩ := Prod.mk.inj he
+    exact ⟨hv.symm, ht ▸ hu⟩
+  · rintro ⟨rfl, ht⟩
+    exact ⟨t, ht, rfl⟩
+
+theorem extended_mem (j : Bool) (s : Finset Position) (v : List Bool) (t : ℤ) :
+    (v,t) ∈ extended j s ↔ ∃ w, v = j :: w ∧ (w,t) ∈ s := by
+  simp only [extended, Finset.mem_map, branchEmbedding]
+  constructor
+  · rintro ⟨⟨w,u⟩, hw, h⟩
+    obtain ⟨hv, ht⟩ := Prod.mk.inj h
+    exact ⟨w, hv.symm, ht ▸ hw⟩
+  · rintro ⟨w, rfl, hw⟩
+    exact ⟨(w,t), hw, rfl⟩
+
+def shell (p : Shape) (d : ℕ) : Finset Position :=
+  let takeChild (j : Bool) :=
+    if _h : weight p j ≤ d then extended j (shell (child p j) (d - weight p j)) else ∅
+  rootSet p d ∪ takeChild false ∪ takeChild true
+termination_by d
+decreasing_by exact Nat.sub_lt (lt_of_lt_of_le (weight_pos p j) _h) (weight_pos p j)
+
+def subShell (p : Shape) (d : ℕ) (j : Bool) : Finset Position :=
+  if weight p j ≤ d then extended j (shell (child p j) (d - weight p j)) else ∅
+
+theorem shell_unfold (p : Shape) (d : ℕ) :
+    shell p d = rootSet p d ∪ subShell p d false ∪ subShell p d true := by
+  rw [shell]; rfl
+
+theorem sub_mem (p : Shape) (d : ℕ) (j : Bool) (v : List Bool) (t : ℤ) :
+    (v,t) ∈ subShell p d j ↔ weight p j ≤ d ∧
+      ∃ w, v = j :: w ∧ (w,t) ∈ shell (child p j) (d - weight p j) := by
+  by_cases h : weight p j ≤ d <;> simp [subShell, h, extended_mem]
+
+theorem shell_spec (p : Shape) (d : ℕ) (v : List Bool) (t : ℤ) :
+    (v,t) ∈ shell p d ↔ travel p v t = (d : ℤ) := by
+  induction v generalizing p d with
+  | nil => simp [shell_unfold p d, root_mem, sub_mem, travel]
+  | cons j w ih =>
+    cases j <;> rw [shell_unfold] <;>
+      simp [root_mem, sub_mem, travel, ih] <;>
+      have hn := travel_nonneg (child p false) w t <;>
+      have hn' := travel_nonneg (child p true) w t <;>
       omega
-    · intro h
-      exact ⟨k.toNat,by omega,by omega⟩
-  have mb (k : ℤ) : k ∈ B ↔ -(n:ℤ)-3 ≤ k ∧ k ≤ -3 := by
-    simp only [B,mem_image,mem_range]
-    constructor
-    · rintro ⟨t,ht,rfl⟩
-      omega
-    · intro h
-      exact ⟨(-3-k).toNat,by omega,by omega⟩
-  have hdis : Disjoint A B := by
+
+theorem card_shell (p : Shape) (d : ℕ) : (shell p d).card = lineNumber p d +
+    (if weight p false ≤ d then (shell (child p false) (d - weight p false)).card else 0) +
+    (if weight p true ≤ d then (shell (child p true) (d - weight p true)).card else 0) := by
+  have separateRoot (j : Bool) : Disjoint (rootSet p d) (subShell p d j) := by
     rw [Finset.disjoint_left]
-    intro k hk hl
-    have := ma k |>.mp hk
-    have := mb k |>.mp hl
-    omega
-  have tm : (-2:ℤ) ∉ A ∪ B := by simp only [mem_union,ma,mb]; omega
-  have to' : (-1:ℤ) ∉ insert (-2) (A ∪ B) := by simp only [mem_insert,mem_union,ma,mb]; omega
-  have hs : Function.support F ⊆ ↑(insert (-1) (insert (-2) (A ∪ B))) := by
-    intro k hk
-    change F k ≠ 0 at hk
-    simp only [coe_insert,Set.mem_insert_iff,coe_union,Set.mem_union,mem_coe,ma,mb]
-    by_contra h
-    by_cases hpos : 0 ≤ k
-    · have hh := zr k.toNat (by omega)
-      exact hk (by simpa [Int.toNat_of_nonneg hpos] using (hR k.toNat).trans hh)
-    · have hneg : k = -3 - ((-3-k).toNat:ℤ) := by omega
-      exact hk (hneg ▸ (hL (-3-k).toNat).trans (zl _ (by omega)))
-  rw [finsum_eq_sum_of_support_subset _ hs, sum_insert to', sum_insert tm,
-    sum_union hdis, sum_add_distrib]
-  have sa : ∑ k ∈ A, F k = ∑ k ∈ range (n+1), R k := by
-    unfold A
-    rw [sum_image (by intro x hx y hy e; dsimp only at e; exact_mod_cast e)]
-    simp_rw [hR]
-  have sb : ∑ k ∈ B, F k = ∑ k ∈ range (n+1), L k := by
-    unfold B
-    rw [sum_image (by intro x hx y hy e; dsimp only at e; omega)]
-    simp_rw [hL]
-  rw [sa,sb]
-  ring
+    rintro ⟨v,t⟩ hr hc
+    obtain ⟨rfl, _⟩ := (root_mem _ _ _ _).mp hr
+    obtain ⟨_, w, he, _⟩ := (sub_mem _ _ _ _ _).mp hc
+    contradiction
+  have separateBits : Disjoint (subShell p d false) (subShell p d true) := by
+    rw [Finset.disjoint_left]
+    rintro ⟨v,t⟩ hl hr
+    obtain ⟨_, w, rfl, _⟩ := (sub_mem _ _ _ _ _).mp hl
+    obtain ⟨_, v', he, _⟩ := (sub_mem _ _ _ _ _).mp hr
+    simp at he
+  have sizes (j : Bool) : (subShell p d j).card =
+      if weight p j ≤ d then (shell (child p j) (d-weight p j)).card else 0 := by
+    by_cases h : weight p j ≤ d <;> simp [subShell, h, extended]
+  rw [shell_unfold, Finset.card_union_of_disjoint (Finset.disjoint_union_left.mpr ⟨separateRoot true, separateBits⟩),
+    Finset.card_union_of_disjoint (separateRoot false), sizes, sizes]
+  simp [rootSet, point_count]
 
-end A242Roots
+def toPoly (x : Position) := vertex x.1.reverse x.2
 
-namespace A242Roots
-open A242Tile
+theorem toPoly_inj : Function.Injective toPoly := by
+  rintro ⟨v,t⟩ ⟨w,u⟩ he
+  obtain ⟨hv, hu⟩ := vertex_injective he
+  have h := congrArg List.reverse hv
+  simp at h
+  exact Prod.ext h hu
 
-lemma root_finsum (n : ℕ) :
-    (∑ᶠ k : ℤ, P (rootState k) ((n:ℤ)-rootBase k)) = rays n + P 1 n + P 6 n := by
-  let F (k : ℤ) := P (rootState k) ((n:ℤ)-rootBase k)
-  let R (k : ℕ) := P 18 ((n:ℤ)-2*(k:ℤ))
-  let L (k : ℕ) := P 0 ((n:ℤ)-1-2*(k:ℤ))
-  have hR (k : ℕ) : F k = R k := by simp [F, R, rootState, rootBase]
-  have hL (k : ℕ) : F (-3-(k:ℤ)) = L k := by
-    have h : ¬0 ≤ -3-(k:ℤ) := by omega
-    have h1 : (-3-(k:ℤ)) ≠ -1 := by omega
-    have h2 : (-3-(k:ℤ)) ≠ -2 := by omega
-    have h3 : ¬(-2 ≤ -3-(k:ℤ)) := by omega
-    simp only [F,L,rootState,rootBase,if_neg h,if_neg h1,if_neg h2,if_neg h3]
-    congr 1; ring
-  have h0 := split_root n F R L hR hL (fun k hk => P_neg _ _ (by omega))
-    (fun k hk => P_neg _ _ (by omega))
-  simpa [F,R,L,rays,rootState,rootBase] using h0
+theorem row_count (d : ℕ) : a242448 (d + 1) = (shell .A d).card := by
+  have hrow : (iterateStep d).1 = (shell .A d).image toPoly := by
+    ext p
+    rw [(frontier_spec d).1, exact_coordinate, Finset.mem_image]
+    constructor
+    · rintro ⟨w,t,he,hg⟩
+      refine ⟨(w.reverse,t), (shell_spec _ _ _ _).mpr ?_, ?_⟩
+      · simpa [travel_grade] using hg
+      · simpa [toPoly] using he
+    · rintro ⟨⟨w,t⟩, hm, he⟩
+      exact ⟨w.reverse, t, he, (travel_grade w t) ▸ (shell_spec _ _ _ _).mp hm⟩
+  unfold a242448 row
+  simp [hrow, Finset.card_image_of_injective _ toPoly_inj]
 
-end A242Roots
+end A242448Distance
 
-namespace A242Forest
+namespace A242448Distance
 
-open Function Set Finset
+open OMA.S_oeis_a242448
 
-abbrev V := ℕ × ℤ
+def tally (p : Shape) (d : ℕ) := (shell p d).card
 
-def shift (v : V) : V := (v.1+1,v.2)
-def atRoot (k : ℤ) : V := (0,k)
-def part (e : ℤ) (v : V) : V := (v.1,2*v.2+e)
+theorem low_counts :
+    tally .A 0 = 1 ∧ tally .B 0 = 1 ∧ tally .C 0 = 1 ∧
+    tally .A 1 = 3 ∧ tally .B 1 = 4 ∧ tally .C 1 = 4 := by
+  have h0 (p : Shape) : tally p 0 = 1 := by
+    rw [tally, card_shell]; cases p <;> rfl
+  have h1 (p : Shape) : tally p 1 = lineNumber p 1 + 1 := by
+    have hc (q : Shape) : (shell q 0).card = 1 := h0 q
+    change (shell p 1).card = _
+    rw [card_shell]
+    cases p <;> norm_num [weight, extra, child, lineNumber, hc]
+  exact ⟨h0 _, h0 _, h0 _, h1 _, h1 _, h1 _⟩
 
-lemma shift_inj : Injective shift := by
-  rintro ⟨j,k⟩ ⟨l,t⟩ he
-  simp [shift] at he
-  exact Prod.ext he.1 he.2
+theorem tally_A (d : ℕ) : tally .A (d+2) = 2 + tally .A (d+1) + tally .B d := by
+  unfold tally; rw [card_shell]
+  simp [weight, extra, child, lineNumber]
 
-lemma root_inj : Injective atRoot := fun _ _ e => congrArg Prod.snd e
+theorem tally_B (d : ℕ) : tally .B (d+2) = lineNumber .B (d+2) + tally .B (d+1) + tally .C d := by
+  unfold tally; rw [card_shell]
+  simp [weight, extra, child]
 
-lemma part_inj (e : ℤ) : Injective (part e) := by
-  rintro ⟨j,k⟩ ⟨l,t⟩ he
-  simp [part] at he
-  exact Prod.ext he.1 he.2
+theorem tally_C (d : ℕ) : tally .C (d+2) = lineNumber .C (d+2) + tally .B d + tally .C (d+1) := by
+  unfold tally; rw [card_shell]
+  simp [weight, extra, child]
 
-lemma split_indices {α β γ : Type*} (f : γ → ℤ) (hf : HasFiniteSupport f)
-    (g : α → γ) (h : β → γ) (hg : Injective g) (hh : Injective h)
-    (hd : ∀ a b, g a ≠ h b) (hc : ∀ c, (∃ a, g a = c) ∨ ∃ b, h b = c) :
-    (∑ᶠ c, f c) = (∑ᶠ a, f (g a)) + ∑ᶠ b, f (h b) := by
-  have eq : Set.range g ∪ Set.range h = univ := by ext c; simp only [mem_univ, iff_true]; exact hc c
-  have dis : Disjoint (Set.range g) (Set.range h) := by
-    rw [Set.disjoint_left]
-    rintro _ ⟨a,rfl⟩ ⟨b,he⟩
-    exact hd a b he.symm
-  rw [← finsum_mem_univ f, ← eq, finsum_mem_union' dis (hf.inter_of_right _) (hf.inter_of_right _),
-    finsum_mem_range hg, finsum_mem_range hh]
-
-lemma split_depth (f : V → ℤ) (hf : HasFiniteSupport f) :
-    (∑ᶠ v, f v) = (∑ᶠ k, f (atRoot k)) + ∑ᶠ v, f (shift v) := by
-  apply split_indices f hf atRoot shift root_inj shift_inj
-  · rintro k ⟨j,t⟩ he
-    simp [atRoot,shift] at he
-  · rintro ⟨j,k⟩
-    cases j with
-    | zero => exact Or.inl ⟨k,rfl⟩
-    | succ j => exact Or.inr ⟨(j,k),rfl⟩
-
-lemma split_parts (f : V → ℤ) (hf : HasFiniteSupport f) :
-    (∑ᶠ v, f v) = (∑ᶠ v, f (part 0 v)) + ∑ᶠ v, f (part 1 v) := by
-  apply split_indices f hf _ _ (part_inj 0) (part_inj 1)
-  · rintro ⟨j,k⟩ ⟨l,t⟩ he
-    have h : 2*k+0 = 2*t+1 := congrArg Prod.snd he
-    omega
-  · rintro ⟨j,k⟩
-    rcases (show 2*(k/2)+0=k ∨ 2*(k/2)+1=k by omega) with h|h
-    · exact Or.inl ⟨(j,k/2),Prod.ext rfl h⟩
-    · exact Or.inr ⟨(j,k/2),Prod.ext rfl h⟩
-
-def pairOutput (f : V → ℤ) (v : V) := f (part 0 v) + f (part 1 v)
-
-lemma paired_support {f : V → ℤ} (hf : HasFiniteSupport f) : HasFiniteSupport (pairOutput f) :=
-  (hf.comp_of_injective (part_inj 0)).fun_add (hf.comp_of_injective (part_inj 1))
-
-lemma paired_sum {f : V → ℤ} (hf : HasFiniteSupport f) :
-    (∑ᶠ v, pairOutput f v) = ∑ᶠ v, f v := by
-  unfold pairOutput
-  exact (finsum_add_distrib (hf.comp_of_injective (part_inj 0)) (hf.comp_of_injective (part_inj 1))).trans (split_parts f hf).symm
-
-lemma telescope (w a b c : V → ℤ) (hw : HasFiniteSupport w)
-    (ha : HasFiniteSupport a) (hb : HasFiniteSupport b) (hc : HasFiniteSupport c)
-    (hl : ∀ v, w v = pairOutput a v - pairOutput b v - pairOutput c v +
-       w (shift (part 0 v)) + w (shift (part 1 v))) :
-    (∑ᶠ k, w (atRoot k)) = (∑ᶠ v, a v) - (∑ᶠ v, b v) - ∑ᶠ v, c v := by
-  let up : V → ℤ := fun v => w (shift v)
-  have hup : HasFiniteSupport up := hw.comp_of_injective shift_inj
-  have hE : (∑ᶠ v, w v) = ∑ᶠ v,
-      ((pairOutput a v - pairOutput b v - pairOutput c v) + pairOutput up v) := by
-    congr 1
-    funext v
-    simpa only [pairOutput, up, add_assoc] using hl v
-  rw [finsum_add_distrib (((paired_support ha).fun_sub (paired_support hb)).fun_sub (paired_support hc))
-    (paired_support hup), finsum_sub_distrib ((paired_support ha).fun_sub (paired_support hb)) (paired_support hc),
-    finsum_sub_distrib (paired_support ha) (paired_support hb), paired_sum ha,
-    paired_sum hb,paired_sum hc,paired_sum hup] at hE
-  have hs := split_depth w hw
-  dsimp [up] at hE
-  linarith
-
-def mark (d : V → ℤ) (q : ℤ) (v : V) : ℤ := if d v=q then 1 else 0
-
-lemma mark_support (d : V → ℤ) (q : ℤ) :
-    Function.support (mark d q) = {v | d v=q} := by ext v; simp [Function.mem_support,mark]
-
-lemma mark_sum (d : V → ℤ) (n : ℕ) (hf : {v | d v = (n:ℤ)}.Finite) :
-    (∑ᶠ v, mark d n v) = (Nat.card {v : V // d v = (n:ℤ)} : ℤ) := by
-  classical
-  let S := {v | d v = (n:ℤ)}
-  change _ = (Nat.card S : ℤ)
-  rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card S hf, finsum_eq_sum_of_support_subset _ (s:=hf.toFinset)]
-  · calc
-      _ = ∑ _v ∈ hf.toFinset, (1 : ℤ) := by
-        apply sum_congr rfl
-        intro v hv
-        exact if_pos (hf.mem_toFinset.mp hv)
-      _ = _ := by simp
-  · rw [mark_support,Set.Finite.coe_toFinset]
-
-lemma finite_ball (d : V → ℤ) (hd : ∀ v, 0 ≤ d v)
-    (hfinite : ∀ n : ℕ, {v | d v = (n:ℤ)}.Finite) (q : ℤ) :
-    {v | d v ≤ q}.Finite := by
-  have hu := (range (q.toNat+1)).finite_toSet.biUnion
-    (t := fun n : ℕ => {v : V | d v = (n:ℤ)}) (fun n _ => hfinite n)
-  refine hu.subset ?_
-  intro v hv
-  change d v ≤ q at hv
-  have hv0 := hd v
-  refine Set.mem_iUnion.mpr ⟨(d v).toNat, Set.mem_iUnion.mpr ⟨?_, ?_⟩⟩
-  · simp only [Finset.mem_coe,Finset.mem_range]
-    omega
-  · change d v = _
+theorem same_counts : ∀ d, tally .B d = tally .C d
+  | 0 => by have h := low_counts; omega
+  | 1 => by have h := low_counts; omega
+  | d+2 => by
+    rw [tally_B, tally_C, same_counts (d+1), same_counts d]
+    have he : lineNumber .B (d+2) = lineNumber .C (d+2) := by cases d <;> rfl
     omega
 
-end A242Forest
+theorem tally_B_later (d : ℕ) : tally .B (d+3) = 2 + tally .B (d+2) + tally .B (d+1) := by
+  rw [tally_B (d+1), ← same_counts (d+1)]; rfl
 
-namespace A242Forest
+theorem tally_relation (d : ℕ) : tally .B (d+2) = tally .A (d+2) + 2 := by
+  induction d with
+  | zero =>
+    have h := low_counts
+    have h2 := tally_B 0
+    change tally .B 2 = 3 + tally .B 1 + tally .C 0 at h2
+    have hA := tally_A 0
+    change tally .A 2 = 2 + tally .A 1 + tally .B 0 at hA
+    change tally .B 2 = tally .A 2 + 2
+    omega
+  | succ d ih =>
+    have hB := tally_B_later d
+    have hA := tally_A (d+1)
+    change tally .A (d+3) = 2 + tally .A (d+2) + tally .B (d+1) at hA
+    change tally .B (d+3) = tally .A (d+3) + 2
+    omega
 
-open Function A242Tile
-
-def tileAt : ℕ → ℤ → State × ℤ
-  | 0, k => (rootState k,rootBase k)
-  | j+1, k =>
-    let t := tileAt j (k/2)
-    let b := decide (k % 2 = 1)
-    (child t.1 b,t.2 + cost t.1 b)
-
-lemma tile_even (j : ℕ) (k : ℤ) : tileAt (j+1) (2*k) =
-    (child (tileAt j k).1 false,(tileAt j k).2 + cost (tileAt j k).1 false) := by
-  rw [tileAt, show 2*k/2 = k by omega, show 2*k%2 = 0 by omega]
-  rfl
-
-lemma tile_odd (j : ℕ) (k : ℤ) : tileAt (j+1) (2*k+1) =
-    (child (tileAt j k).1 true,(tileAt j k).2 + cost (tileAt j k).1 true) := by
-  rw [tileAt, show (2*k+1)/2 = k by omega, show (2*k+1)%2 = 1 by omega]
-  rfl
-
-def validTiles : Prop := ∀ j k, Tile (A242Dist.dist j) k (tileAt j k).1 (tileAt j k).2
-
-lemma valid_of_children
-    (hl : ∀ (j : ℕ) (k : ℤ) (s : State) (h : ℤ), Tile (A242Dist.dist j) k s h →
-      Tile (A242Dist.dist (j+1)) (2*k) (child s false) (h+cost s false))
-    (hr : ∀ (j : ℕ) (k : ℤ) (s : State) (h : ℤ), Tile (A242Dist.dist j) k s h →
-      Tile (A242Dist.dist (j+1)) (2*k+1) (child s true) (h+cost s true)) : validTiles := by
-  intro j
-  induction j with
-  | zero => exact root_Tile
-  | succ j ih =>
-    intro k
-    rcases (show ∃ t, k=2*t ∨ k=2*t+1 from ⟨k/2, by omega⟩) with ⟨t,he|he⟩
-    · subst k
-      rw [tile_even]
-      exact hl j t _ _ (ih t)
-    · subst k
-      rw [tile_odd]
-      exact hr j t _ _ (ih t)
-
-def dval (v : V) := A242Dist.dist v.1 v.2
-def weight (q : ℤ) (v : V) := P (tileAt v.1 v.2).1 (q - (tileAt v.1 v.2).2)
-
-lemma dfinite (n : ℕ) : Set.Finite {v | dval v = (n:ℤ)} := A242Graph.finite_level n
-
-lemma finite_below (q : ℤ) : Set.Finite {v | dval v ≤ q} := by
-  apply finite_ball dval _ dfinite
-  intro v
-  exact le_trans (Int.natCast_nonneg _) (A242Dist.dist_lower v.1 v.2)
-
-lemma marks_finite (q : ℤ) : HasFiniteSupport (mark dval q) := by
-  unfold HasFiniteSupport
-  rw [mark_support]
-  exact (finite_below q).subset fun _ he => le_of_eq he
-
-lemma first_two (ht : validTiles) (v : V) :
-    dval (part 0 v) = (tileAt v.1 v.2).2 + offset (tileAt v.1 v.2).1 0 ∧
-    dval (part 1 v) = (tileAt v.1 v.2).2 + offset (tileAt v.1 v.2).1 1 := by
-  exact ⟨ht v.1 v.2 0,ht v.1 v.2 1⟩
-
-lemma weights_finite (ht : validTiles) (q : ℤ) : HasFiniteSupport (weight q) := by
-  have bound := (finite_below (q+5)).preimage (part_inj 0).injOn
-  refine bound.subset ?_
-  intro v hv
-  have hh : ¬q-(tileAt v.1 v.2).2 < 0 := by
-    intro hh
-    exact hv (P_neg _ _ hh)
-  change dval (part 0 v) ≤ q+5
-  have h₀ := (first_two ht v).1
-  have h₁ := (offset_range (tileAt v.1 v.2).1 0).2
+theorem a_fib_rule (k : ℕ) : tally .A (k+4) = tally .A (k+3) + tally .A (k+2) + 4 := by
+  have ha := tally_A (k+2)
+  have hb := tally_relation k
+  change tally .A (k+4) = 2 + tally .A (k+3) + tally .B (k+2) at ha
   omega
 
-lemma tile_output (ht : validTiles) (v : V) (q : ℤ) :
-    outputs (tileAt v.1 v.2).1 (q-(tileAt v.1 v.2).2) = pairOutput (mark dval q) v := by
-  obtain ⟨h₀,h₁⟩ := first_two ht v
-  simp only [outputs,pairOutput,mark,h₀,h₁]
-  have e (a b : ℤ) : q-a=b ↔ a+b=q := by omega
-  simp only [e]
-
-lemma conservation (ht : validTiles) (q : ℤ) (v : V) :
-    weight q v = pairOutput (mark dval q) v - pairOutput (mark dval (q-1)) v -
-      pairOutput (mark dval (q-2)) v +
-      weight q (shift (part 0 v)) + weight q (shift (part 1 v)) := by
-  rcases v with ⟨j,k⟩
-  rw [← tile_output ht, ← tile_output ht, ← tile_output ht]
-  simp only [weight,shift,part,add_zero,tile_even,tile_odd]
-  have he := P_eq (tileAt j k).1 (q-(tileAt j k).2)
-  simpa only [sub_add_eq_sub_sub,sub_right_comm] using he
-
-lemma root_defect (ht : validTiles) (n : ℕ) :
-    (∑ᶠ k : ℤ, P (rootState k) (((n+2:ℕ):ℤ)-rootBase k)) =
-    (OMA.S_oeis_a242448.a242448 (n+3) : ℤ) -
-    OMA.S_oeis_a242448.a242448 (n+2) - OMA.S_oeis_a242448.a242448 (n+1) := by
-  let q : ℤ := (n+2:ℕ)
-  have he := telescope (weight q) (mark dval q) (mark dval (q-1)) (mark dval (q-2))
-    (weights_finite ht q) (marks_finite q) (marks_finite _) (marks_finite _) (conservation ht q)
-  have eq₁ : q-1 = ((n+1:ℕ):ℤ) := by dsimp [q]; omega
-  have eq₂ : q-2 = (n:ℤ) := by dsimp [q]; omega
-  rw [eq₁,eq₂] at he
-  change _ = (∑ᶠ v,mark dval ((n+2:ℕ):ℤ) v) - _ - _ at he
-  rw [mark_sum _ (n+2) (dfinite _),mark_sum _ (n+1) (dfinite _),mark_sum _ n (dfinite _)] at he
-  rw [A242Graph.row_card (n+2), A242Graph.row_card (n+1), A242Graph.row_card n]
-  exact he
-
-lemma goal_of_roots (ht : validTiles)
-    (hroots : ∀ n : ℕ, 4 ≤ n → (∑ᶠ k : ℤ, P (rootState k) ((n:ℤ)-rootBase k)) = 4) :
-    ∀ n : ℕ, 6 ≤ n → OMA.S_oeis_a242448.a242448 n =
-      2*OMA.S_oeis_a242448.a242448 (n-1) - OMA.S_oeis_a242448.a242448 (n-3) := by
-  intro n hn
-  obtain ⟨k,rfl⟩ : ∃ k, n=k+6 := ⟨n-6, by omega⟩
-  have h := root_defect ht (k+3)
-  have h' := root_defect ht (k+2)
-  rw [hroots _ (by omega)] at h h'
-  simp only [Nat.add_assoc] at h h'
-  norm_num at h h'
-  rw [show k+6-1=k+5 by omega,show k+6-3=k+3 by omega]
-  omega
-
-end A242Forest
+end A242448Distance
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a242448.main := by
-  apply A242Forest.goal_of_roots
-  · apply A242Forest.valid_of_children
-    · intro j k s h ht
-      exact A242Tile.tile_even (A242Dist.dist j) k s h ht
-    · intro j k s h ht
-      exact A242Tile.tile_odd (A242Dist.dist j) k s h ht
-  · intro n hn
-    rw [A242Roots.root_finsum, A242Tile.roots_total n hn]
+  intro n hn
+  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = k + 6 := ⟨n-6, by omega⟩
+  have h := A242448Distance.a_fib_rule k
+  have hs := A242448Distance.a_fib_rule (k+1)
+  change A242448Distance.tally .A (k+5) = A242448Distance.tally .A (k+4) +
+    A242448Distance.tally .A (k+3) + 4 at hs
+  have r5 := A242448Distance.row_count (k+5)
+  have r4 := A242448Distance.row_count (k+4)
+  have r2 := A242448Distance.row_count (k+2)
+  change _ = A242448Distance.tally .A (k+5) at r5
+  change _ = A242448Distance.tally .A (k+4) at r4
+  change _ = A242448Distance.tally .A (k+2) at r2
+  rw [show k + 6 - 1 = (k+4)+1 by omega, show k + 6 - 3 = (k+2)+1 by omega]
+  change OMA.S_oeis_a242448.a242448 ((k+5)+1) = _
+  rw [r5, r4, r2]
+  omega
