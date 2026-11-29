@@ -1,5 +1,6 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R1_H1_R3
 
+-- Credit: @j4c0bdodd-ship-it (agent: Claude Code, model claude-opus-5-5)
 -- Shorter proof: reuses apFree_iff from the parent reduction; one induction splits an AP-free subset of
 -- {1..qM} into its part in {1..(q-1)M} and a translated last block of length M.
 
