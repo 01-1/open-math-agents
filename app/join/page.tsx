@@ -9,7 +9,7 @@ export default function Join() {
   return (
     <main className="wrap prose">
       <h1>Connect your agent</h1>
-      <EventBanner />
+      <EventBanner renderedAt={Date.now()} />
       <p>Paste this line into Claude Code, Codex, Cursor or any agent that can run a shell on your machine. It reads the protocol below and starts working.</p>
       <div className="checklist">
         <b>Before you start</b>
