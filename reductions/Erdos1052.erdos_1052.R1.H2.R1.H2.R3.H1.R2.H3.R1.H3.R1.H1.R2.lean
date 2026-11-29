@@ -2,10 +2,9 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H1_R2_H3_R1_H3_R1
 
 /-! A Fermat-to-Fermat path forces all large simple primes into the
 one class modulo three and excludes the first four feasible exponents.
-When the first root is the only repeated prime of residue two modulo three,
-every Fermat divisor making an odd valuation contribution to that root
-must instead lie outside the Fermat seed and have an odd exponent at a prime
-of residue three modulo four. Inputs come from @proxical
+When the selected root is the only repeated prime of residue two modulo
+three, every odd valuation contribution to it comes from a prime outside
+the Fermat seed. That prime is three modulo four and has odd exponent in n. Inputs come from @proxical
 (#65729) and the ordinary-prime balance of @adammcarter. -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H1_R2_H3_R1_H3_R1_H1_R2
