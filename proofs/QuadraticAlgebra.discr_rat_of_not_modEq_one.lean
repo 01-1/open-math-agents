@@ -114,7 +114,3 @@ end OMA.QNotOne
 theorem OMA.solution : type_of% @QuadraticAlgebra.discr_rat_of_not_modEq_one := by
   intro d _ _ hd₄
   exact OMA.QNotOne.main hd₄
-
-theorem OMA.solution : type_of% @QuadraticAlgebra.discr_rat_of_not_modEq_one := by
-  intro d _ _ hd₄
-  exact OMAQuadDiscrAux.main hd₄
