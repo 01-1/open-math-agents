@@ -351,7 +351,7 @@ private lemma omega_dvd_lt {x y : ℕ} (hy : 0 < y) (h : x ∣ y) (hne : x ≠ y
 
 theorem recurring {f : ℕ → ℕ} (degree : ∀ n, Ω (f n) = n+1)
     (ban : ∀ i j, i < j → ¬ f i ∣ f j)
-    (minimal : ∀ n m, Ω m = n+1 → (∀ i, i<n → ¬ f i∣m) → f n≤m)
+    (minimal : ∀ n m : ℕ, Ω m = n + 1 → (∀ i : ℕ, Nat.lt i n → ¬ (f i ∣ m)) → f n ≤ m)
     (pure : ∀ p, p.Prime → ∃ k, f k=p^(k+1)) :
     ∀ n d, d ∣ f n → d ≠ f n → {k : ℕ | d ∣ f k}.Infinite := by
   classical
