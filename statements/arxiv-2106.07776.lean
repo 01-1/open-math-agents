@@ -7,6 +7,18 @@ import Mathlib.LinearAlgebra.Basis.Defs
 import Mathlib.LinearAlgebra.Dimension.Free
 
 /-!
+Submission abstract: Im–Oguz, arXiv:2106.07776v2, §4 p.17 and §5 p.19 first
+question, asks for explicit mixed induction–restriction Hom spaces in the
+binary wreath tower. This statement gives the Complex unequal-level case,
+with recursive representatives and explicit maps; the companion English and
+Lean development covers all levels over every characteristic-zero field.
+It uses Xiao's balanced-biset realization, generalized Mackey double-coset
+and residual-intersection reduction, and finite-orbit method for bimodule maps.
+This is one source subquestion; catalogue splitting/scope review is required
+before merging it under the broader full-category entry.
+-/
+
+/-!
 Im–Oguz, arXiv:2106.07776v2: tensor model §4.2 p.15;
 missing mixed-Hom description §4 p.17; open question §5 p.19, first bullet.
 This statement uses the canonical balanced-permutation model of
