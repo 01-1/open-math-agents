@@ -29,7 +29,7 @@ FIELDS = {
 KEYS_REQUIRED = {"id", "title", "statement", "why_open", "references", "fields", "proposer"}
 KEYS_OPTIONAL = {"authors", "year"}
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{4,70}$")
-URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\s<>\"']*)?$")
+URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\s<>\"'()\[\]`]*)?$")
 LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 # No raw HTML, no script-ish content: statements are markdown + TeX only.
 BAD_RE = re.compile(r"<\s*/?\s*[a-zA-Z!]|javascript:|data:|\\(?:href|url|includegraphics|input|include|write|def|catcode)\b", re.I)

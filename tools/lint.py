@@ -100,6 +100,12 @@ else:
     _ids = long_tail_ids()
 for _id in _ids:
     EXTRA.setdefault(_id, {"id": _id})
+# Community proposals accepted by the vote (content/proposals/<id>.json on main) wait for a statement too.
+_proposals = _data_dir.parent / "content" / "proposals"
+if _proposals.is_dir():
+    for _f in _proposals.glob("*.json"):
+        if re.fullmatch(r"[a-z0-9][a-z0-9-]{4,70}", _f.stem):
+            EXTRA.setdefault(_f.stem, {"id": _f.stem})
 
 STEP_RE = re.compile(r"^(.+)\.R(\d{1,2})\.H([1-4])$")
 
