@@ -1,15 +1,13 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R2_H2_R1_H2_R1_H3_R2
 
-/- Kummer: a carry at digit position j (p^j ≤ 2(n mod p^j)) makes the p-adic valuation of C(2n,n) positive. -/
+/- Updated for the merged statement of H1: ⌊2n/q⌋ = 2⌊n/q⌋ + ⌊2(n mod q)/q⌋ and the last term is < 2. -/
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R1_H2_R1_H3_R2.H1 := by
-  have A1 : ∀ n p j : ℕ, p.Prime → 1 ≤ j → p ^ j ≤ 2 * (n % p ^ j) → p ∣ n.centralBinom := by
-    intro n p j hp hj h
-    rw [Nat.centralBinom_eq_two_mul_choose]
-    have hne : (2 * n).choose n ≠ 0 := (Nat.choose_pos (by omega)).ne'
-    rw [hp.dvd_iff_one_le_factorization hne,
-      Nat.factorization_choose hp (by omega) (b := Nat.log p (2 * n) + j + 1) (by omega),
-      Finset.one_le_card]
-    refine ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨hj, by omega⟩, ?_⟩⟩
-    rw [show 2 * n - n = n by omega]; omega
-  exact A1
+  intro n p j hp
+  have hq : 0 < p ^ j := pow_pos hp j
+  have e : 2 * n = 2 * (n % p ^ j) + p ^ j * (2 * (n / p ^ j)) := by
+    have := Nat.mod_add_div n (p ^ j); linarith
+  have hlt : 2 * (n % p ^ j) / p ^ j < 2 :=
+    Nat.div_lt_of_lt_mul (by have := Nat.mod_lt n hq; linarith)
+  rw [e, Nat.add_mul_div_left _ _ hq]
+  omega
