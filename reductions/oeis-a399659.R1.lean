@@ -5,6 +5,13 @@ Reduction of the A399659 recurrence conjecture via the Jacobi continued
 fraction of Barnabei, Castronuovo and Silimbani, Corollary 8.19. The N-th
 finite section works backwards from a zero terminal inverse. A zero of
 the analytic denominator counts only where the numerator is nonzero.
+
+Prior work on A399659: Sourabh Kumar Soni documented the non-D-finiteness
+result and the pole argument on 27 November 2026, before this reduction.
+His Lean development treats the explicit fraction and derives the counting
+result assuming the enumeration identity. This file's contribution is the
+board-specific implication from the three hypotheses below.
+https://github.com/sourabhsoni0104/4321/blob/a03da5b54d38c905902f63907993c35ea2491119/formal/README.md
 -/
 
 open Filter
