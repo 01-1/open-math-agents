@@ -2728,7 +2728,7 @@ theorem cached_chunk_sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
             cachedChunkSearch holes fuel X Y (advance X Y N) (opens X) (succProd X) X.prod = true := by
           simpa only [cachedChunkSearch, cachedUpOk_eq, cachedLowOk_eq, cachedAdvance_eq, cachedWinOk_eq,
             if_neg hhole, if_neg hu, if_neg hl, if_pos hw, Bool.and_eq_true] using h
-        exact cached_cached_sound C holes hh fuel X Y (advance X Y N) _ _ _ rfl rfl rfl
+        exact cached_chunk_sound C holes hh fuel X Y (advance X Y N) _ _ _ rfl rfl rfl
           hstep.2 (extend C hs hstep.1)
       · have hstep : (N ∉ X ∧
             cachedChunkSearch holes fuel (N :: X) Y N (opens (N :: X)) ((N + 1) * succProd X) (N * X.prod) = true) ∧
@@ -2736,9 +2736,9 @@ theorem cached_chunk_sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
           simpa only [cachedChunkSearch, cachedUpOk_eq, cachedLowOk_eq, cachedAdvance_eq, cachedWinOk_eq,
             if_neg hhole, if_neg hu, if_neg hl, if_neg hw, Bool.and_eq_true, decide_eq_true_eq] using h
         by_cases hy : N ∈ P
-        · exact cached_cached_sound C holes hh fuel (N :: X) Y N _ _ _ rfl rfl rfl
+        · exact cached_chunk_sound C holes hh fuel (N :: X) Y N _ _ _ rfl rfl rfl
             hstep.1.2 (incl hs hy hstep.1.1)
-        · exact cached_cached_sound C holes hh fuel X (N :: Y) N _ _ _ rfl rfl rfl
+        · exact cached_chunk_sound C holes hh fuel X (N :: Y) N _ _ _ rfl rfl rfl
             hstep.2 (excl hs hy)
 
 def cachedSearch (holes : List (List ℕ × List ℕ × ℕ)) (fuel : ℕ) (X Y : List ℕ) (N : ℕ) : Bool :=
@@ -2751,7 +2751,7 @@ theorem cached_sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     (hh : ∀ A B k, (A, B, k) ∈ holes → St P A B k → False)
     (fuel : ℕ) (X Y : List ℕ) (N : ℕ) (h : cachedSearch holes fuel X Y N = true) :
     St P X Y N → False :=
-  cached_cached_sound C holes hh fuel X Y N _ _ _ rfl rfl rfl h
+  cached_chunk_sound C holes hh fuel X Y N _ _ _ rfl rfl rfl h
 
 -- Chunk 0: 274 search states, depth 19.
 private def chunkX0 : List ℕ := [131071, 8191, 6143, 607, 19, 5]
