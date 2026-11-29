@@ -1,5 +1,856 @@
 import OMAReductions.R_OeisA92243_conjecture2_R1
+import Mathlib
 
+-- Source module Sieve
+/-
+Copyright (c) 2026 Lean FRO, LLC. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Kim Morrison
+-/
+
+
+/- Adapted from leanprover/hex-primality, revision e89daa43f1c6f2038a59674598e2a5097e64c3df.
+Changes: Mathlib primality bridge, locally scoped declarations, explicit fast readback. -/
+
+/-!
+The kernel-reducible bitset sieve over the residues coprime to `6`.
+
+The sieve state is a single `Nat` whose bit `t` names the number
+`numOfIndex t` (`0 ↦ 1, 1 ↦ 5, 2 ↦ 7, 3 ↦ 11, …`). Marking a candidate
+`p = numOfIndex s` clears the union of two arithmetic progressions of
+index step `2p` (the multiples of `p` coprime to `6` step by `6p` in
+value), with each progression's mask built by at least 32 doubling rounds.
+The depth grows with the logarithm of the width when more coverage is needed.
+The sieve definitions are `@[expose]` and structurally recursive:
+generating and verifying the committed prime table is a kernel
+computation, which is the point of this module (see the SPEC's "Initial
+segments"); `sqrtBound` is data because core `Nat.sqrt` is defined by
+well-founded recursion and does not kernel-reduce.
+
+`sieve_prime_iff` proves exact primality at represented positive indices.
+The original `sieve_testBit_iff` signature remains available to table clients.
+-/
+
+namespace OMA.PrimeGapSieve
+
+open Nat
+
+theorem exists_prime_le_sqrt {n : ℕ} (hn : 2 ≤ n) (hc : ¬ Nat.Prime n) :
+    ∃ q, Nat.Prime q ∧ q ∣ n ∧ q * q ≤ n := by
+  exact ⟨n.minFac, Nat.minFac_prime (by omega), Nat.minFac_dvd n,
+    by simpa only [pow_two] using Nat.minFac_sq_le_self (by omega) hc⟩
+
+/-- The number named by sieve index `t`: the `t`-th member of
+`1, 5, 7, 11, 13, 17, …`, the residues coprime to `6`. -/
+def numOfIndex (t : Nat) : Nat := 3 * t + 1 + t % 2
+
+/-- The sieve index of a residue coprime to `6`
+(`numOfIndex_indexOfNum` is the round trip). -/
+def indexOfNum (n : Nat) : Nat := n / 3
+
+/-- The number of sieve indices representing values below `bound`. -/
+def indexWidth (bound : Nat) : Nat :=
+  2 * (bound / 6) + if bound % 6 ≥ 2 then 1 else 0
+
+/-! Index arithmetic. -/
+
+theorem numOfIndex_lt_iff {t bound : Nat} :
+    numOfIndex t < bound ↔ t < indexWidth bound := by
+  unfold numOfIndex indexWidth
+  split <;> omega
+
+theorem numOfIndex_lt_numOfIndex {s t : Nat} :
+    numOfIndex s < numOfIndex t ↔ s < t := by
+  unfold numOfIndex
+  omega
+
+theorem numOfIndex_mod6 (t : Nat) :
+    numOfIndex t % 6 = 1 ∨ numOfIndex t % 6 = 5 := by
+  unfold numOfIndex
+  omega
+
+theorem numOfIndex_indexOfNum {n : Nat}
+    (h : n % 6 = 1 ∨ n % 6 = 5) : numOfIndex (indexOfNum n) = n := by
+  unfold numOfIndex indexOfNum
+  omega
+
+theorem indexOfNum_numOfIndex (t : Nat) :
+    indexOfNum (numOfIndex t) = t := by
+  unfold numOfIndex indexOfNum
+  omega
+
+theorem numOfIndex_add_two (t : Nat) :
+    numOfIndex (t + 2) = numOfIndex t + 6 := by
+  unfold numOfIndex
+  omega
+
+/-- Residues coprime to `6` are closed under multiplication. -/
+theorem mod6_mul {a b : Nat} (ha : a % 6 = 1 ∨ a % 6 = 5)
+    (hb : b % 6 = 1 ∨ b % 6 = 5) : a * b % 6 = 1 ∨ a * b % 6 = 5 := by
+  rw [Nat.mul_mod]
+  rcases ha with ha | ha <;> rcases hb with hb | hb <;>
+    rw [ha, hb] <;> decide
+
+/-- A divisor of a residue coprime to `6` is coprime to `6`. -/
+theorem mod6_of_dvd {d n : Nat} (hdvd : d ∣ n)
+    (hn : n % 6 = 1 ∨ n % 6 = 5) : d % 6 = 1 ∨ d % 6 = 5 := by
+  obtain ⟨e, rfl⟩ := hdvd
+  -- d odd: an even d makes the product even.
+  have hodd : d % 2 = 1 := by
+    rcases Nat.mod_two_eq_zero_or_one d with h | h
+    · exfalso
+      obtain ⟨k, hk⟩ : ∃ k, d = 2 * k := ⟨d / 2, by omega⟩
+      have : d * e = 2 * (k * e) := by
+        rw [hk, Nat.mul_assoc]
+      omega
+    · exact h
+  -- 3 ∤ d: a multiple of three makes the product a multiple of three.
+  have h3 : d % 3 ≠ 0 := by
+    intro h
+    obtain ⟨k, hk⟩ : ∃ k, d = 3 * k := ⟨d / 3, by omega⟩
+    have : d * e = 3 * (k * e) := by
+      rw [hk, Nat.mul_assoc]
+    omega
+  omega
+
+/-! The doubling-round mask. -/
+
+/-- Union a mask with its own shifts by `step · 2^i` for `i < r`, truncating
+to `width` bits every round: after `r` rounds the mask covers `2^r`
+progression terms per seed bit within the width. Truncating (and skipping
+shifts that alone exceed the width) keeps every intermediate below
+`2^width`; an untruncated round at the 32-round budget would materialise
+numbers of `step · 2^31` bits. -/
+def doubleRounds (step width : Nat) : Nat → Nat → Nat
+  | 0, m => m
+  | r + 1, m =>
+      doubleRounds step width r
+        (if step * 2 ^ r < width then
+          (m ||| (m <<< (step * 2 ^ r))) % 2 ^ width
+        else m)
+
+/-- The marking mask: progression start `start`, index step `step`,
+truncated to `width` bits, with enough rounds to cover that width. -/
+def markMask (start step width : Nat) : Nat :=
+  doubleRounds step width (max 32 (width.log2 + 1)) ((1 <<< start) % 2 ^ width)
+
+theorem testBit_doubleRounds {step width : Nat} :
+    ∀ (r m i : Nat), m < 2 ^ width →
+      ((doubleRounds step width r m).testBit i = true ↔
+        i < width ∧
+          ∃ k, k < 2 ^ r ∧ ∃ j, m.testBit j = true ∧ i = j + step * k) := by
+  intro r
+  induction r with
+  | zero =>
+      intro m i hm
+      constructor
+      · intro h
+        replace h : m.testBit i = true := h
+        have hi : i < width := by
+          rcases Nat.lt_or_ge i width with h' | h'
+          · exact h'
+          · exfalso
+            have : m < 2 ^ i := by
+              have := Nat.pow_le_pow_right (show 0 < 2 by decide) h'
+              omega
+            rw [Nat.testBit_lt_two_pow this] at h
+            cases h
+        exact ⟨hi, 0, by omega, i, h, by omega⟩
+      · rintro ⟨_, k, hk, j, hj, rfl⟩
+        have hk0 : k = 0 := by omega
+        subst hk0
+        have e : j + step * 0 = j := by omega
+        rw [e]
+        exact hj
+  | succ r ih =>
+      intro m i hm
+      have hm' : (if step * 2 ^ r < width then
+          (m ||| (m <<< (step * 2 ^ r))) % 2 ^ width
+        else m) < 2 ^ width := by
+        split
+        · exact Nat.mod_lt _ (Nat.two_pow_pos width)
+        · exact hm
+      show ((doubleRounds step width r _).testBit i = true ↔ _)
+      rw [ih _ i hm']
+      have hp2 : (2 : Nat) ^ (r + 1) = 2 ^ r + 2 ^ r := by
+        rw [Nat.pow_succ]
+        omega
+      constructor
+      · rintro ⟨hi, k, hk, j, hj, rfl⟩
+        refine ⟨hi, ?_⟩
+        split at hj
+        · rw [Nat.testBit_mod_two_pow, Bool.and_eq_true, Nat.testBit_or,
+            Bool.or_eq_true] at hj
+          obtain ⟨_, hj | hj⟩ := hj
+          · exact ⟨k, by omega, j, hj, rfl⟩
+          · rw [Nat.testBit_shiftLeft, Bool.and_eq_true,
+              decide_eq_true_iff] at hj
+            obtain ⟨hge, hj'⟩ := hj
+            have hd : step * (k + 2 ^ r) = step * k + step * 2 ^ r :=
+              Nat.mul_add step k (2 ^ r)
+            exact ⟨k + 2 ^ r, by omega, j - step * 2 ^ r, hj', by omega⟩
+        · exact ⟨k, by omega, j, hj, rfl⟩
+      · rintro ⟨hi, k, hk, j, hj, rfl⟩
+        have hjw : j < width := by
+          rcases Nat.lt_or_ge j width with h' | h'
+          · exact h'
+          · exfalso
+            have : m < 2 ^ j := by
+              have := Nat.pow_le_pow_right (show 0 < 2 by decide) h'
+              omega
+            rw [Nat.testBit_lt_two_pow this] at hj
+            cases hj
+        refine ⟨hi, ?_⟩
+        by_cases hsmall : k < 2 ^ r
+        · refine ⟨k, hsmall, j, ?_, rfl⟩
+          split
+          · rw [Nat.testBit_mod_two_pow, Bool.and_eq_true, Nat.testBit_or,
+              Bool.or_eq_true]
+            exact ⟨decide_eq_true hjw ▸ rfl, Or.inl hj⟩
+          · exact hj
+        · have hd : step * k = step * (k - 2 ^ r) + step * 2 ^ r := by
+            rw [← Nat.mul_add]
+            congr 1
+            omega
+          refine ⟨k - 2 ^ r, by omega, j + step * 2 ^ r, ?_, by omega⟩
+          have hjd : j + step * 2 ^ r < width := by
+            have hkpos : 1 ≤ k - 2 ^ r + 1 := by omega
+            omega
+          split
+          · rw [Nat.testBit_mod_two_pow, Bool.and_eq_true, Nat.testBit_or,
+              Bool.or_eq_true]
+            refine ⟨decide_eq_true hjd ▸ rfl, Or.inr ?_⟩
+            rw [Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_iff]
+            refine ⟨by omega, ?_⟩
+            have e : j + step * 2 ^ r - step * 2 ^ r = j := by omega
+            rw [e]
+            exact hj
+          · -- The shift alone exceeds the width, but the target bit sits
+            -- below it: impossible.
+            rename_i hbig
+            exfalso
+            omega
+
+theorem testBit_one_shiftLeft {start j : Nat} :
+    (1 <<< start).testBit j = true ↔ j = start := by
+  have h : (1 : Nat) <<< start = 2 ^ start := by
+    rw [Nat.shiftLeft_eq, Nat.one_mul]
+  rw [h, Nat.testBit_two_pow, decide_eq_true_iff]
+  omega
+
+/-- The mask covers exactly the in-range progression indices. -/
+theorem testBit_markMask {start step width i : Nat}
+    (hstep : 0 < step) :
+    (markMask start step width).testBit i = true ↔
+      i < width ∧ ∃ k, i = start + step * k := by
+  unfold markMask
+  have hwidth : width ≤ 2 ^ (max 32 (width.log2 + 1)) :=
+    Nat.le_trans (Nat.le_of_lt Nat.lt_log2_self)
+      (Nat.pow_le_pow_right (by decide) (Nat.le_max_right ..))
+  rw [testBit_doubleRounds (max 32 (width.log2 + 1)) _ i (Nat.mod_lt _ (Nat.two_pow_pos width))]
+  constructor
+  · rintro ⟨hi, k, hk, j, hj, rfl⟩
+    rw [Nat.testBit_mod_two_pow, Bool.and_eq_true] at hj
+    obtain ⟨_, hj⟩ := hj
+    rw [testBit_one_shiftLeft] at hj
+    subst hj
+    exact ⟨hi, k, rfl⟩
+  · rintro ⟨hlt, k, rfl⟩
+    refine ⟨hlt, k, ?_, start, ?_, rfl⟩
+    · -- The width-selected depth covers every in-range progression term.
+      have hk : step * k < 2 ^ (max 32 (width.log2 + 1)) := by omega
+      have : k ≤ step * k := Nat.le_mul_of_pos_left k hstep
+      omega
+    · rw [Nat.testBit_mod_two_pow, Bool.and_eq_true]
+      exact ⟨decide_eq_true (show start < width by omega) ▸ rfl,
+        testBit_one_shiftLeft.mpr rfl⟩
+
+/-! Marking one candidate. -/
+
+/-- Clear the multiples of `p = numOfIndex s` at or above `p²`: the union
+of the two progressions of index step `2p` starting at the indices of
+`p · numOfIndex s` and `p · numOfIndex (s + 1)` (the two residue classes
+of the cofactor). `Nat` has no complement, so clearing is and-with-xor
+against the all-ones width mask. -/
+def markCandidate (width state s : Nat) : Nat :=
+  state &&&
+    ((2 ^ width - 1) ^^^
+      (markMask (indexOfNum (numOfIndex s * numOfIndex s))
+          (2 * numOfIndex s) width |||
+        markMask (indexOfNum (numOfIndex s * numOfIndex (s + 1)))
+          (2 * numOfIndex s) width))
+
+theorem testBit_clear {width state mask t : Nat} (ht : t < width) :
+    (state &&& ((2 ^ width - 1) ^^^ mask)).testBit t =
+      (state.testBit t && !(mask.testBit t)) := by
+  rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_two_pow_sub_one,
+    decide_eq_true ht]
+  cases state.testBit t <;> cases mask.testBit t <;> rfl
+
+/-- One progression pair marks exactly the represented multiples of
+`p = numOfIndex s` at or above `p²`: the bridging lemma between mask
+membership and divisibility. -/
+theorem mem_markPair_iff {width s t : Nat}
+    (ht : t < width) :
+    ((markMask (indexOfNum (numOfIndex s * numOfIndex s))
+          (2 * numOfIndex s) width |||
+        markMask (indexOfNum (numOfIndex s * numOfIndex (s + 1)))
+          (2 * numOfIndex s) width).testBit t = true) ↔
+      numOfIndex s ∣ numOfIndex t ∧
+        numOfIndex s * numOfIndex s ≤ numOfIndex t := by
+  have hp0 : 0 < numOfIndex s := by
+    unfold numOfIndex
+    omega
+  have hstep : 0 < 2 * numOfIndex s := by omega
+  rw [Nat.testBit_or, Bool.or_eq_true, testBit_markMask hstep,
+    testBit_markMask hstep]
+  -- The generic direction: index of `p · numOfIndex u` for `u = base + 2k`.
+  have index_eq : ∀ (base k : Nat),
+      indexOfNum (numOfIndex s * numOfIndex base) + 2 * numOfIndex s * k =
+        indexOfNum (numOfIndex s * numOfIndex (base + 2 * k)) := by
+    intro base k
+    have e0 : numOfIndex (base + 2 * k) = numOfIndex base + 6 * k := by
+      unfold numOfIndex
+      omega
+    rw [e0, Nat.mul_add]
+    have e1 : numOfIndex s * (6 * k) = 6 * (numOfIndex s * k) := by
+      simp [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+    have e2 : 2 * numOfIndex s * k = 2 * (numOfIndex s * k) := by
+      simp [Nat.mul_assoc]
+    rw [e1]
+    unfold indexOfNum
+    omega
+  have value_of_index : ∀ (base k : Nat),
+      numOfIndex (indexOfNum (numOfIndex s * numOfIndex base) +
+          2 * numOfIndex s * k) =
+        numOfIndex s * numOfIndex (base + 2 * k) := by
+    intro base k
+    rw [index_eq base k]
+    exact numOfIndex_indexOfNum
+      (mod6_mul (numOfIndex_mod6 s) (numOfIndex_mod6 (base + 2 * k)))
+  constructor
+  · rintro (⟨_, k, rfl⟩ | ⟨_, k, rfl⟩)
+    · rw [value_of_index s k]
+      refine ⟨⟨numOfIndex (s + 2 * k), rfl⟩, ?_⟩
+      have hmono : numOfIndex s ≤ numOfIndex (s + 2 * k) := by
+        rcases Nat.eq_zero_or_pos k with rfl | hk
+        · have e : s + 2 * 0 = s := by omega
+          rw [e]
+        · exact Nat.le_of_lt (numOfIndex_lt_numOfIndex.mpr (by omega))
+      exact Nat.mul_le_mul_left _ hmono
+    · rw [value_of_index (s + 1) k]
+      refine ⟨⟨numOfIndex (s + 1 + 2 * k), rfl⟩, ?_⟩
+      have hmono : numOfIndex s ≤ numOfIndex (s + 1 + 2 * k) :=
+        Nat.le_of_lt (numOfIndex_lt_numOfIndex.mpr (by omega))
+      exact Nat.mul_le_mul_left _ hmono
+  · rintro ⟨⟨m, hm⟩, hsq⟩
+    -- The cofactor is coprime to 6 and at least p, so it is
+    -- `numOfIndex (s + j)`; the parity of `j` selects the progression.
+    have hmmod : m % 6 = 1 ∨ m % 6 = 5 :=
+      mod6_of_dvd ⟨numOfIndex s, by rw [hm, Nat.mul_comm]⟩
+        (numOfIndex_mod6 t)
+    have hmval : numOfIndex (indexOfNum m) = m := numOfIndex_indexOfNum hmmod
+    have hmge : numOfIndex s ≤ m := by
+      rcases Nat.le_total (numOfIndex s) m with h | h
+      · exact h
+      · have h2 := Nat.mul_le_mul_left (numOfIndex s) h
+        have heq : numOfIndex s * m = numOfIndex s * numOfIndex s := by omega
+        have := Nat.eq_of_mul_eq_mul_left hp0 heq
+        omega
+    have hu : s ≤ indexOfNum m := by
+      rcases Nat.lt_or_ge (indexOfNum m) s with h | h
+      · exfalso
+        have := numOfIndex_lt_numOfIndex.mpr h
+        omega
+      · exact h
+    have hteq : t = indexOfNum (numOfIndex s * m) := by
+      rw [← hm, indexOfNum_numOfIndex]
+    obtain ⟨j, hj⟩ : ∃ j, indexOfNum m = s + j := ⟨indexOfNum m - s, by omega⟩
+    rcases Nat.mod_two_eq_zero_or_one j with hpar | hpar
+    · obtain ⟨k, rfl⟩ : ∃ k, j = 2 * k := ⟨j / 2, by omega⟩
+      left
+      refine ⟨ht, k, ?_⟩
+      have hmeq : m = numOfIndex (s + 2 * k) := by
+        rw [← hmval, hj]
+      rw [hteq, hmeq, ← index_eq s k]
+    · obtain ⟨k, hk⟩ : ∃ k, j = 2 * k + 1 := ⟨j / 2, by omega⟩
+      right
+      refine ⟨ht, k, ?_⟩
+      have hmeq : m = numOfIndex (s + 1 + 2 * k) := by
+        rw [← hmval, hj, hk]
+        congr 1
+        omega
+      rw [hteq, hmeq, ← index_eq (s + 1) k]
+
+/-! The fold. -/
+
+/-- Mark the candidates `s, s + 1, …` for `count` steps, unconditionally:
+marking multiples at or above the square of any coprime-to-6 value only
+ever clears composites, and the unguarded fold removes an entire
+invariant from the proof (restricting to unmarked candidates is a later,
+separately provable optimization). -/
+def sieveGoRange (width : Nat) : Nat → Nat → Nat → Nat
+  | _, 0, state => state
+  | s, count + 1, state =>
+      sieveGoRange width (s + 1) count (markCandidate width state s)
+
+/-- All candidate bits except index `0`, which names the non-prime `1`. -/
+def sieveInit (width : Nat) : Nat := 2 ^ width - 2
+
+/-- The sieve over values below `bound`, marking candidates up to
+`sqrtBound`. `sqrtBound` is data (rather than `Nat.sqrt bound`) because
+core `Nat.sqrt` does not kernel-reduce; correctness only needs
+`bound ≤ sqrtBound²`. -/
+def sieve (bound sqrtBound : Nat) : Nat :=
+  sieveGoRange (indexWidth bound) 1 (indexWidth (sqrtBound + 1) - 1)
+    (sieveInit (indexWidth bound))
+
+/-- The fold-splitting lemma the batched replay elaborator stands on. -/
+theorem sieveGoRange_add (width s a b state : Nat) :
+    sieveGoRange width s (a + b) state =
+      sieveGoRange width (s + a) b (sieveGoRange width s a state) := by
+  induction a generalizing s state with
+  | zero =>
+      rw [Nat.zero_add, Nat.add_zero]
+      rfl
+  | succ a ih =>
+      have e1 : a + 1 + b = (a + b) + 1 := by omega
+      have e2 : s + (a + 1) = (s + 1) + a := by omega
+      rw [e1, e2]
+      show sieveGoRange width (s + 1) (a + b) (markCandidate width state s) = _
+      rw [ih]
+      rfl
+
+theorem sieveGoRange_testBit {width : Nat} :
+    ∀ (count s0 state t : Nat), t < width →
+      ((sieveGoRange width s0 count state).testBit t = true ↔
+        state.testBit t = true ∧
+          ∀ s, s0 ≤ s → s < s0 + count →
+            ¬ (numOfIndex s ∣ numOfIndex t ∧
+                numOfIndex s * numOfIndex s ≤ numOfIndex t)) := by
+  intro count
+  induction count with
+  | zero =>
+      intro s0 state t ht
+      constructor
+      · intro h
+        exact ⟨h, fun s h1 h2 => by omega⟩
+      · intro h
+        exact h.1
+  | succ count ih =>
+      intro s0 state t ht
+      show ((sieveGoRange width (s0 + 1) count
+          (markCandidate width state s0)).testBit t = true ↔ _)
+      rw [ih (s0 + 1) (markCandidate width state s0) t ht]
+      constructor
+      · rintro ⟨hstate', hrest⟩
+        unfold markCandidate at hstate'
+        rw [testBit_clear ht, Bool.and_eq_true, Bool.not_eq_true'] at hstate'
+        obtain ⟨hstate, hmark⟩ := hstate'
+        refine ⟨hstate, ?_⟩
+        intro s h1 h2
+        rcases Nat.eq_or_lt_of_le h1 with rfl | h1'
+        · intro hcontra
+          have hbit := (mem_markPair_iff ht).mpr hcontra
+          rw [hbit] at hmark
+          cases hmark
+        · exact hrest s h1' (by omega)
+      · rintro ⟨hstate, hall⟩
+        refine ⟨?_, ?_⟩
+        · unfold markCandidate
+          rw [testBit_clear ht, Bool.and_eq_true, Bool.not_eq_true']
+          refine ⟨hstate, ?_⟩
+          rcases hbit : (markMask (indexOfNum (numOfIndex s0 * numOfIndex s0))
+              (2 * numOfIndex s0) width |||
+            markMask (indexOfNum (numOfIndex s0 * numOfIndex (s0 + 1)))
+              (2 * numOfIndex s0) width).testBit t with _ | _
+          · rfl
+          · exfalso
+            exact hall s0 (Nat.le_refl _) (by omega)
+              ((mem_markPair_iff ht).mp hbit)
+        · intro s h1 h2
+          exact hall s (by omega) (by omega)
+
+theorem testBit_sieveInit {w t : Nat} (hw : 1 ≤ w) :
+    (sieveInit w).testBit t = (decide (0 < t) && decide (t < w)) := by
+  unfold sieveInit
+  have h2 : (2 : Nat) ^ w = 2 * 2 ^ (w - 1) := by
+    have e : (w - 1) + 1 = w := by omega
+    calc (2 : Nat) ^ w = 2 ^ ((w - 1) + 1) := by rw [e]
+      _ = 2 ^ (w - 1) * 2 := Nat.pow_succ ..
+      _ = 2 * 2 ^ (w - 1) := Nat.mul_comm ..
+  match t with
+  | 0 =>
+      rw [Nat.testBit_zero]
+      have hmod : (2 ^ w - 2) % 2 = 0 := by omega
+      rw [hmod]
+      simp
+  | t + 1 =>
+      rw [Nat.testBit_succ]
+      have hdiv : (2 ^ w - 2) / 2 = 2 ^ (w - 1) - 1 := by omega
+      rw [hdiv, Nat.testBit_two_pow_sub_one]
+      by_cases hlt : t < w - 1
+      · rw [decide_eq_true hlt, decide_eq_true (show 0 < t + 1 by omega),
+          decide_eq_true (show t + 1 < w by omega)]
+        rfl
+      · rw [decide_eq_false hlt, decide_eq_false (show ¬ t + 1 < w by omega)]
+        cases decide (0 < t + 1) <;> rfl
+
+/-- Exact sieve correctness within the represented range and above index zero.
+The square bound makes the marking loop complete. -/
+theorem sieve_prime_iff {bound sqrtBound t : Nat}
+    (hsqrt : bound ≤ sqrtBound * sqrtBound) (ht : 0 < t)
+    (hrange : numOfIndex t < bound) :
+    (sieve bound sqrtBound).testBit t = true ↔ Nat.Prime (numOfIndex t) := by
+  have htw : t < indexWidth bound := numOfIndex_lt_iff.mp hrange
+  have hw1 : 1 ≤ indexWidth bound := by omega
+  have hnt5 : 5 ≤ numOfIndex t := by
+    unfold numOfIndex
+    omega
+  unfold sieve
+  rw [sieveGoRange_testBit _ 1 _ t htw, testBit_sieveInit hw1,
+    decide_eq_true ht, decide_eq_true htw]
+  simp only [Bool.true_and, true_and]
+  constructor
+  · intro hall
+    -- No represented candidate divides below its square; a composite
+    -- would have a prime divisor at most the square root.
+    by_cases hp : Nat.Prime (numOfIndex t)
+    · exact hp
+    exfalso
+    obtain ⟨q, hq, hqdvd, hqsq⟩ :=
+      exists_prime_le_sqrt (by omega) hp
+    have hq6 : q % 6 = 1 ∨ q % 6 = 5 :=
+      mod6_of_dvd hqdvd (numOfIndex_mod6 t)
+    have hq5 : 5 ≤ q := by
+      have h2 := hq.two_le
+      omega
+    have hqval : numOfIndex (indexOfNum q) = q := numOfIndex_indexOfNum hq6
+    have hs1 : 1 ≤ indexOfNum q := by
+      rcases Nat.eq_zero_or_pos (indexOfNum q) with h0 | h
+      · exfalso
+        rw [h0] at hqval
+        unfold numOfIndex at hqval
+        omega
+      · exact h
+    have hsrange : indexOfNum q < 1 + (indexWidth (sqrtBound + 1) - 1) := by
+      -- q ≤ sqrtBound from q² ≤ n_t < bound ≤ sqrtBound².
+      have hqle : q ≤ sqrtBound := by
+        rcases Nat.le_total q sqrtBound with h | h
+        · exact h
+        · have := Nat.mul_le_mul h h
+          omega
+      have : numOfIndex (indexOfNum q) < sqrtBound + 1 := by omega
+      have hlt := numOfIndex_lt_iff.mp this
+      have hwidth1 : 1 ≤ indexWidth (sqrtBound + 1) := by omega
+      omega
+    exact hall (indexOfNum q) hs1 hsrange (by rw [hqval]; exact ⟨hqdvd, by omega⟩)
+  · intro hp s hs1 hs2 ⟨hdvd, hsq⟩
+    have hps := hp.eq_one_or_self_of_dvd (numOfIndex s) hdvd
+    have hp5 : 5 ≤ numOfIndex s := by
+      unfold numOfIndex
+      omega
+    rcases hps with h1 | h1
+    · omega
+    · rw [h1] at hsq
+      have := Nat.mul_le_mul_left (numOfIndex t) hnt5
+      have h5 : numOfIndex t * 5 ≤ numOfIndex t * numOfIndex t := by
+        exact Nat.mul_le_mul_left _ (by omega)
+      omega
+
+/-- Compatibility form of sieve correctness for the original mask range. -/
+theorem sieve_testBit_iff {bound sqrtBound t : Nat}
+    (_hmask : indexWidth bound ≤ 2 ^ 32)
+    (hsqrt : bound ≤ sqrtBound * sqrtBound) (ht : 0 < t)
+    (hrange : numOfIndex t < bound) :
+    (sieve bound sqrtBound).testBit t = true ↔ Nat.Prime (numOfIndex t) :=
+  sieve_prime_iff hsqrt ht hrange
+
+/-! Reading the final state back into a value list. -/
+
+/-- Collect the represented values with set bits over `fuel` indices
+starting at `t0`, ascending. -/
+def bitsToListGo (state : Nat) : Nat → Nat → List Nat
+  | _, 0 => []
+  | t, fuel + 1 =>
+      if state.testBit t then
+        numOfIndex t :: bitsToListGo state (t + 1) fuel
+      else bitsToListGo state (t + 1) fuel
+
+namespace Sieve
+
+/-- Read a bounded word, translating its bit indices to sieve indices. -/
+def readBits (word start : Nat) : Nat → Nat → List Nat
+  | _, 0 => []
+  | bit, fuel + 1 =>
+      if word.testBit bit then
+        numOfIndex (start + bit) :: readBits word start (bit + 1) fuel
+      else readBits word start (bit + 1) fuel
+
+theorem readBits_eq (state start width : Nat) : ∀ bit fuel,
+    bit + fuel ≤ width →
+    readBits ((state >>> start) % 2 ^ width) start bit fuel =
+      bitsToListGo state (start + bit) fuel := by
+  intro bit fuel
+  induction fuel generalizing bit with
+  | zero => intro _; rfl
+  | succ fuel ih =>
+      intro h
+      have hb : bit < width := by omega
+      simp only [readBits, bitsToListGo, Nat.testBit_mod_two_pow,
+        Nat.testBit_shiftRight, decide_eq_true hb, Bool.true_and]
+      rw [ih (bit + 1) (by omega)]
+      simp only [Nat.add_assoc]
+
+theorem bitsToListGo_add (state : Nat) : ∀ a start b,
+    bitsToListGo state start (a + b) =
+      bitsToListGo state start a ++ bitsToListGo state (start + a) b := by
+  intro a
+  induction a with
+  | zero => intros; simp [bitsToListGo]
+  | succ a ih =>
+      intro start b
+      rw [show a + 1 + b = (a + b) + 1 by omega]
+      simp only [bitsToListGo]
+      split <;> simp only [ih, List.cons_append, Nat.add_assoc, Nat.add_comm 1 a]
+
+/-- Read at most 64 bits per word. Each large-integer shift supplies a whole
+word, instead of copying the large integer once per candidate bit.
+Completeness requires `count ≤ 64 * fuel`; less fuel returns only a prefix.
+Use `bitsToListFast` to supply enough fuel automatically. -/
+def readChunks (state : Nat) : Nat → Nat → Nat → List Nat
+  | 0, _, _ => []
+  | fuel + 1, start, count =>
+      if count = 0 then [] else
+        let size := min 64 count
+        readBits ((state >>> start) % 2 ^ 64) start 0 size ++
+          readChunks state fuel (start + size) (count - size)
+
+theorem readChunks_eq (state : Nat) : ∀ fuel start count,
+    count ≤ 64 * fuel → readChunks state fuel start count = bitsToListGo state start count := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro start count h
+      have : count = 0 := by omega
+      subst count
+      rfl
+  | succ fuel ih =>
+      intro start count h
+      by_cases hc : count = 0
+      · subst count; simp [readChunks, bitsToListGo]
+      · rw [readChunks, if_neg hc]
+        dsimp only
+        rw [readBits_eq state start 64 0 (min 64 count) (by omega),
+          Nat.add_zero, ih (start + min 64 count) (count - min 64 count) (by
+            rw [Nat.mul_succ] at h
+            omega), ← bitsToListGo_add]
+        congr 1
+        omega
+
+end Sieve
+
+/-- Compiled readback in 64-bit chunks, equal to the structural bit scan at
+every state, starting index, and length. -/
+def bitsToListFast (state start count : Nat) : List Nat :=
+  Sieve.readChunks state (count / 64 + 1) start count
+
+/-- Chunking changes only runtime readback, not its exact list or order. -/
+theorem bitsToListGo_eq_fast : @bitsToListGo = @bitsToListFast := by
+  funext state start count
+  symm
+  apply Sieve.readChunks_eq
+  omega
+
+/-- The represented values with set bits below `bound`, ascending,
+starting from index `1` (index `0` names the non-prime `1`). -/
+def bitsToList (state bound : Nat) : List Nat :=
+  bitsToListGo state 1 (indexWidth bound - 1)
+
+theorem mem_bitsToListGo {state : Nat} :
+    ∀ (fuel t0 n : Nat),
+      n ∈ bitsToListGo state t0 fuel ↔
+        ∃ t, t0 ≤ t ∧ t < t0 + fuel ∧ state.testBit t = true ∧
+          numOfIndex t = n := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro t0 n
+      constructor
+      · intro h
+        cases h
+      · rintro ⟨t, h1, h2, _, _⟩
+        omega
+  | succ fuel ih =>
+      intro t0 n
+      unfold bitsToListGo
+      by_cases hbit : state.testBit t0 = true
+      · rw [if_pos hbit]
+        constructor
+        · intro h
+          rcases List.mem_cons.mp h with rfl | h'
+          · exact ⟨t0, Nat.le_refl _, by omega, hbit, rfl⟩
+          · obtain ⟨t, h1, h2, h3, h4⟩ := (ih (t0 + 1) n).mp h'
+            exact ⟨t, by omega, by omega, h3, h4⟩
+        · rintro ⟨t, h1, h2, h3, h4⟩
+          rcases Nat.eq_or_lt_of_le h1 with rfl | h1'
+          · subst h4
+            exact List.mem_cons_self ..
+          · exact List.mem_cons_of_mem _
+              ((ih (t0 + 1) n).mpr ⟨t, by omega, by omega, h3, h4⟩)
+      · rw [if_neg hbit]
+        rw [ih (t0 + 1) n]
+        constructor
+        · rintro ⟨t, h1, h2, h3, h4⟩
+          exact ⟨t, by omega, by omega, h3, h4⟩
+        · rintro ⟨t, h1, h2, h3, h4⟩
+          rcases Nat.eq_or_lt_of_le h1 with rfl | h1'
+          · exact absurd h3 hbit
+          · exact ⟨t, by omega, by omega, h3, h4⟩
+
+/-- Membership in the read-back list is a set bit on a represented index
+above `0`. -/
+theorem mem_bitsToList {state bound n : Nat} (hw : 1 ≤ indexWidth bound) :
+    n ∈ bitsToList state bound ↔
+      ∃ t, 1 ≤ t ∧ t < indexWidth bound ∧ state.testBit t = true ∧
+        numOfIndex t = n := by
+  unfold bitsToList
+  rw [mem_bitsToListGo]
+  constructor
+  · rintro ⟨t, h1, h2, h3, h4⟩
+    exact ⟨t, h1, by omega, h3, h4⟩
+  · rintro ⟨t, h1, h2, h3, h4⟩
+    exact ⟨t, h1, by omega, h3, h4⟩
+
+theorem bitsToListGo_pairwise {state : Nat} :
+    ∀ (fuel t0 : Nat), (bitsToListGo state t0 fuel).Pairwise (· < ·) := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro t0
+      exact List.Pairwise.nil
+  | succ fuel ih =>
+      intro t0
+      unfold bitsToListGo
+      by_cases hbit : state.testBit t0 = true
+      · rw [if_pos hbit]
+        rw [List.pairwise_cons]
+        refine ⟨?_, ih (t0 + 1)⟩
+        intro x hx
+        obtain ⟨t, h1, _, _, rfl⟩ := (mem_bitsToListGo fuel (t0 + 1) x).mp hx
+        exact numOfIndex_lt_numOfIndex.mpr (by omega)
+      · rw [if_neg hbit]
+        exact ih (t0 + 1)
+
+/-- The read-back list is strictly ascending. -/
+theorem bitsToList_pairwise_lt (state bound : Nat) :
+    (bitsToList state bound).Pairwise (· < ·) :=
+  bitsToListGo_pairwise _ _
+
+/-- A prime of at least `5` is coprime to `6`: the residue fact that puts
+primes onto sieve indices. -/
+theorem prime_mod_six {n : Nat} (hp : Nat.Prime n) (h5 : 5 ≤ n) :
+    n % 6 = 1 ∨ n % 6 = 5 := by
+  have h2 : n % 2 ≠ 0 := by
+    intro h
+    rcases hp.eq_one_or_self_of_dvd 2 (Nat.dvd_of_mod_eq_zero h) with h' | h' <;> omega
+  have h3 : n % 3 ≠ 0 := by
+    intro h
+    rcases hp.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h) with h' | h' <;> omega
+  omega
+
+/-- All primes strictly below the bound, in ascending order. The compiled
+sieve generates the initial segment at runtime, independently of the table. -/
+def primesBelow (bound : Nat) : List Nat :=
+  if bound ≤ 2 then []
+  else if bound ≤ 3 then [2]
+  else 2 :: 3 :: bitsToList (sieve bound (bound.sqrt + 1)) bound
+
+/-- Exact membership in the runtime prime enumeration. -/
+theorem mem_primesBelow {bound n : Nat} :
+    n ∈ primesBelow bound ↔ n < bound ∧ Nat.Prime n := by
+  have htwo : Nat.Prime 2 := by decide
+  have hthree : Nat.Prime 3 := by decide
+  unfold primesBelow
+  split
+  · rename_i hb
+    simp only [List.not_mem_nil, false_iff, not_and]
+    intro hn hp
+    have := hp.two_le
+    omega
+  · rename_i hb
+    split
+    · rename_i hb3
+      simp only [List.mem_cons, List.not_mem_nil, or_false]
+      constructor
+      · rintro rfl
+        exact ⟨by omega, htwo⟩
+      · rintro ⟨hn, hp⟩
+        have := hp.two_le
+        omega
+    · rename_i hb3
+      have hw : 1 ≤ indexWidth bound := by
+        unfold indexWidth
+        split <;> omega
+      have hs : bound ≤ (bound.sqrt + 1) * (bound.sqrt + 1) :=
+        Nat.le_of_lt (Nat.lt_succ_sqrt bound)
+      simp only [List.mem_cons, mem_bitsToList hw]
+      constructor
+      · rintro (rfl | rfl | ⟨t, ht, hr, hbit, rfl⟩)
+        · exact ⟨by omega, htwo⟩
+        · exact ⟨by omega, hthree⟩
+        · have hlt := numOfIndex_lt_iff.mpr hr
+          exact ⟨hlt, (sieve_prime_iff hs (by omega) hlt).mp hbit⟩
+      · rintro ⟨hn, hp⟩
+        by_cases h2 : n = 2
+        · exact Or.inl h2
+        by_cases h3 : n = 3
+        · exact Or.inr (Or.inl h3)
+        have h5 : 5 ≤ n := by
+          have := hp.two_le
+          have h4 : n ≠ 4 := by
+            intro h
+            subst n
+            exact (by decide : ¬ Nat.Prime 4) hp
+          omega
+        have heq := numOfIndex_indexOfNum (prime_mod_six hp h5)
+        have ht : 0 < indexOfNum n := by unfold indexOfNum; omega
+        have hlt : numOfIndex (indexOfNum n) < bound := by omega
+        exact Or.inr (Or.inr ⟨indexOfNum n, ht,
+          numOfIndex_lt_iff.mp hlt,
+          (sieve_prime_iff hs ht hlt).mpr (by simpa only [heq] using hp), heq⟩)
+
+/-- The runtime prime enumeration is strictly ascending. -/
+theorem primesBelow_pairwise_lt (bound : Nat) :
+    (primesBelow bound).Pairwise (· < ·) := by
+  unfold primesBelow
+  split
+  · exact .nil
+  · split
+    · simp
+    · rename_i hb hb3
+      have hw : 1 ≤ indexWidth bound := by unfold indexWidth; split <;> omega
+      have hlarge : ∀ n ∈ bitsToList (sieve bound (bound.sqrt + 1)) bound,
+          3 < n := by
+        intro n hn
+        obtain ⟨t, ht, _, _, rfl⟩ := (mem_bitsToList hw).mp hn
+        unfold numOfIndex
+        omega
+      simp only [List.pairwise_cons, List.mem_cons]
+      refine ⟨?_, hlarge, bitsToList_pairwise_lt ..⟩
+      intro n hn
+      rcases hn with rfl | hn
+      · decide
+      · have := hlarge n hn
+        omega
+
+/-- No prime occurs twice in the runtime enumeration. -/
+theorem primesBelow_nodup (bound : Nat) : (primesBelow bound).Nodup :=
+  List.Pairwise.imp (fun h => Nat.ne_of_lt h) (primesBelow_pairwise_lt bound)
+
+end OMA.PrimeGapSieve
+
+-- Source module BitInvariant
 /-! Kernel certificate for the finite prime-gap score lower bound. The prime
 test, counting invariant, and blocked scan are adapted from open-math-agents
 PR 1002 (OeisA92243.conjecture1). Each transition additionally certifies a
@@ -7,7 +858,8 @@ lower bound for all earlier scores. Block equalities are checked by Lean. -/
 
 open OeisA92243
 
-namespace OMA.PrimeGapBound
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve
 
 structure State where
   index : ℕ
@@ -56,69 +908,6 @@ lemma valid_skip {b : ℕ} {s : State} (hs : Valid b s) (hp : ¬ b.Prime) :
     hs.2.2⟩
 
 
-def sieveProduct : ℕ := 15755958170339251237682269501456785567251733471024542192281898999266848843532920047474709153803917497719979339903503937661041243560808576256186281835388304088065670253823514601981653941623529426491993687627265295046851393746468252086561529803037955511820278753433791909642274876478636634065954061830706537456027721589133618426199766700326185499374855757000227901413343346083764570026039403244243782217275248156388289438419163186465171774269138711030977042446021471960583824648203097026507821064029643217959059006838130355130925970012192366926776308774753788344150636183666203541366690508329289675938371095450608365809243379167507970852915029373197567126452639991216756444304923455882253106100512035927956851586695775610857937084012094844324576651792820946837901044835557391299955813666909771913420730504053218043048547763299854849164382806186548075447588353160033552333909755257908044537182626525979732429939912218295308527679452335466921433784311738094238940465666102821387860609581261440202489535614205962695822741692465459139037311273075064163462465494071248842000397473209448808522216128160965311907703254473010554962866739555320018567185450536960949076888184721350068779648100563100030627618363632830720430456265041782576087514091548013441020562256224935839887141620815858072028696203398786255413270364100254260576038187145805256164500133198373637180041794313241272273998386411306305511154972588676060466214754763105245549784223274066209059719317019335485492471303437903175767115145622373106437540929681723024614265592960928269585043716673716715989713447044476511127316962524817775121836575535276220100412049395927767976252573839687454224607704278689099394752000295168838795484790
-
-set_option maxRecDepth 16384 in
-lemma product_dvd_fact : sieveProduct ∣ Nat.factorial 3940 :=
-  Nat.dvd_of_mod_eq_zero (by rfl)
-
-set_option maxRecDepth 16384 in
-lemma small_divisors : ((List.range 3940).all fun i => sieveProduct ^ 12 % (i+1) == 0) = true := by
-  decide +kernel
-
-lemma divides_sieve {q : ℕ} (hq : q.Prime) (hle : q ≤ 3940) : q ∣ sieveProduct := by
-  have hem : q-1 ∈ List.range 3940 := List.mem_range.mpr (by have := hq.two_le; omega)
-  have h := List.all_eq_true.mp small_divisors (q-1) hem
-  apply hq.dvd_of_dvd_pow (n := 12)
-  apply Nat.dvd_of_mod_eq_zero
-  simpa [Nat.sub_add_cancel hq.one_le] using h
-
-def smallTest (n : ℕ) : Bool :=
-  if n ≤ 63 then decide n.Prime else Nat.gcd n 1982608315404440064116146708361898137544773690227268628106279599612729753600000000000000 == 1
-
-lemma small_spec (n : ℕ) (hle : n ≤ 3940) : smallTest n = true ↔ n.Prime := by
-  unfold smallTest
-  split_ifs with h
-  · simp
-  have hf : Nat.factorial 63 = 1982608315404440064116146708361898137544773690227268628106279599612729753600000000000000 := by rfl
-  rw [← hf, beq_iff_eq]
-  change n.Coprime (Nat.factorial 63) ↔ n.Prime
-  constructor
-  · intro hc
-    by_contra hnp
-    have hm := Nat.minFac_sq_le_self (by omega : 0 < n) hnp
-    have hmin := (Nat.coprime_factorial_iff (by omega : n ≠ 1)).mp hc
-    nlinarith
-  · intro hp
-    exact hp.coprime_factorial_of_lt (by omega)
-
-def test (n : ℕ) : Bool :=
-  if n ≤ 3940 then smallTest n else
-    n % 2 != 0 && n % 3 != 0 && n % 5 != 0 && Nat.gcd n sieveProduct == 1
-
-lemma test_spec (n : ℕ) (hn : n < 15485868) : test n = true ↔ n.Prime := by
-  unfold test
-  split_ifs with hsmall
-  · exact small_spec n hsmall
-  simp only [Bool.and_eq_true, bne_iff_ne, beq_iff_eq]
-  constructor
-  · intro h
-    by_contra hnp
-    have hfac := Nat.minFac_sq_le_self (by omega : 0 < n) hnp
-    have hp := Nat.minFac_prime (by omega : n ≠ 1)
-    have hbound : n.minFac ≤ 3940 := by nlinarith
-    have bad := Nat.not_coprime_of_dvd_of_dvd hp.one_lt (Nat.minFac_dvd n)
-      (divides_sieve hp hbound)
-    exact bad h.2
-  · intro hp
-    have hm (q : ℕ) (hq : q.Prime) (hle : q ≤ 3940) : n % q ≠ 0 := by
-      intro h
-      exact (hp.eq_one_or_self_of_dvd q (Nat.dvd_of_mod_eq_zero h)).elim
-        hq.ne_one (by omega)
-    exact ⟨⟨⟨hm 2 (by decide) (by decide), hm 3 (by decide) (by decide)⟩,
-      hm 5 (by decide) (by decide)⟩, by
-      exact hp.coprime_iff_not_dvd.mpr fun hd => hsmall (hp.dvd_factorial.mp (hd.trans product_dvd_fact))⟩
-
 lemma initial : Valid 6 ⟨2,5,2,1,0⟩ := by
   refine ⟨by decide, by decide +kernel, Nat.nth_prime_two_eq_five, ?_, OeisA92243.a_2, ?_⟩
   · simp [OeisA92243.primeGap, Nat.nth_prime_two_eq_five, Nat.nth_prime_one_eq_three]
@@ -127,4777 +916,2926 @@ lemma initial : Valid 6 ⟨2,5,2,1,0⟩ := by
     change (0 : ℤ) ≤ a i
     interval_cases i <;> norm_num [OeisA92243.a_0, OeisA92243.a_1, OeisA92243.a_2]
 
-def scanOdd : ℕ → ℕ → ℕ → ℕ → ℕ → ℤ → ℤ → State
-  | 0, _, i, last, gap, score, low => ⟨i, last, gap, score, low⟩
-  | k+1, b, i, last, gap, score, low =>
-    if test b then
-      let newGap := b-last
-      let newScore := score + ((newGap : ℤ) - gap).sign
-      scanOdd k (b+2) (i+1) b newGap newScore (min low newScore)
-    else scanOdd k (b+2) i last gap score low
 
-lemma odd_valid (k b : ℕ) (s : State) (hs : Valid b s) (hodd : Odd b)
-    (hlo : 5 ≤ b) (hbound : b+2*k ≤ 15485869) :
-    Valid (b+2*k) (scanOdd k b s.index s.last s.gap s.score s.low) := by
-  induction k generalizing b s with
-  | zero => simpa [scanOdd] using hs
-  | succ k ih =>
-    obtain ⟨j, hj⟩ := hodd
-    have heven : ¬ (b+1).Prime := by
-      intro hp
-      obtain ⟨z, hz⟩ := hp.odd_of_ne_two (by omega)
+lemma initial_seven : Valid (numOfIndex 2) ⟨2, 5, 2, 1, 0⟩ :=
+  valid_skip initial (by decide)
+
+lemma skip_interval {a b : ℕ} {s : State} (hs : Valid a s) (hle : a ≤ b)
+    (miss : ∀ j, a ≤ j → j < b → ¬ j.Prime) : Valid b s := by
+  induction b, hle using Nat.le_induction with
+  | base => exact hs
+  | succ b hab ih =>
+    exact valid_skip (ih fun j hj h => miss j hj (by omega)) (miss b hab (by omega))
+
+/-- Advance one position in the list of numbers coprime to six. The skipped
+    integers cannot be prime, since every prime above three is represented. -/
+lemma bit_step {bound sqrtBound t : ℕ} {s : State}
+    (ht : 0 < t) (hb : numOfIndex t < bound) (hq : bound ≤ sqrtBound * sqrtBound)
+    (hs : Valid (numOfIndex t) s) :
+    Valid (numOfIndex (t+1))
+      (if (sieve bound sqrtBound).testBit t then next s (numOfIndex t) else s) := by
+  have bgt : numOfIndex t < numOfIndex (t+1) := numOfIndex_lt_numOfIndex.mpr (by omega)
+  have miss : ∀ j, numOfIndex t + 1 ≤ j → j < numOfIndex (t+1) → ¬ j.Prime := by
+    intro j lo hi hp
+    have hj : 5 ≤ j := by unfold numOfIndex at lo; omega
+    have hx := numOfIndex_indexOfNum (prime_mod_six hp hj)
+    rw [← hx] at lo hi
+    have left := numOfIndex_lt_numOfIndex.mp (Nat.lt_of_succ_le lo)
+    have right := numOfIndex_lt_numOfIndex.mp hi
+    omega
+  apply skip_interval _ bgt miss
+  split <;> rename_i h
+  · exact valid_next hs ((sieve_prime_iff hq ht hb).mp h)
+  · exact valid_skip hs (fun hp => h ((sieve_prime_iff hq ht hb).mpr hp))
+
+end OMA.PrimeGapBits
+
+-- Source module ScoreFloor
+/-! Certifying an interval floor from exact endpoint scores and an upper bound
+    on the number of intervening prime-gap comparisons. -/
+
+namespace OMA.PrimeGapBits
+open OeisA92243
+
+theorem adjacent_score (i : ℕ) : a i - 1 ≤ a (i+1) ∧ a (i+1) ≤ a i + 1 := by
+  by_cases hi : 2 ≤ i
+  · rw [score_succ hi]
+    generalize ((OeisA92243.primeGap (i+1) : ℤ) - OeisA92243.primeGap i) = z
+    rcases lt_trichotomy z 0 with h | h | h
+    · rw [Int.sign_eq_neg_one_of_neg h]
       omega
-    have hn : Odd (b+2) := ⟨j+1, by omega⟩
-    have he : b+2*(k+1) = b+2+2*k := by omega
-    have hlt : b < 15485868 := by omega
-    rw [he]
-    by_cases hp : b.Prime
-    · simpa only [scanOdd, (test_spec b hlt).mpr hp, if_true, next] using
-        ih (b+2) (next s b) (valid_skip (valid_next hs hp) heven) hn (by omega) (by omega)
-    · have hno : test b = false := Bool.eq_false_iff.mpr (mt (test_spec b hlt).mp hp)
-      simpa only [scanOdd, hno, Bool.false_eq_true, if_false] using
-        ih (b+2) s (valid_skip (valid_skip hs hp) heven) hn (by omega) (by omega)
-
-lemma odd_advance {b k : ℕ} {s t : State} (hs : Valid b s)
-    (ho : Odd b) (hl : 5 ≤ b) (hb : b + 2*k ≤ 15485869)
-    (hscan : scanOdd k b s.index s.last s.gap s.score s.low = t) : Valid (b+2*k) t :=
-  hscan ▸ odd_valid k b s hs ho hl hb
-
-
-lemma block0 : Valid 7 ⟨2, 5, 2, 1, 0⟩ := valid_skip initial (by decide)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block1 : Valid 16391 ⟨1899, 16381, 12, 35, 0⟩ :=
-  odd_advance (k := 8192) block0 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block2 : Valid 32775 ⟨3512, 32771, 22, 37, 0⟩ :=
-  odd_advance (k := 8192) block1 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block3 : Valid 49159 ⟨5051, 49157, 18, 32, 0⟩ :=
-  odd_advance (k := 8192) block2 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block4 : Valid 65543 ⟨6543, 65539, 2, 38, 0⟩ :=
-  odd_advance (k := 8192) block3 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block5 : Valid 81927 ⟨8008, 81919, 18, 53, 0⟩ :=
-  odd_advance (k := 8192) block4 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block6 : Valid 98311 ⟨9438, 98299, 2, 66, 0⟩ :=
-  odd_advance (k := 8192) block5 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block7 : Valid 114695 ⟨10847, 114691, 2, 51, 0⟩ :=
-  odd_advance (k := 8192) block6 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block8 : Valid 131079 ⟨12250, 131071, 8, 68, 0⟩ :=
-  odd_advance (k := 8192) block7 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block9 : Valid 147463 ⟨13631, 147457, 6, 69, 0⟩ :=
-  odd_advance (k := 8192) block8 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block10 : Valid 163847 ⟨14999, 163841, 22, 83, 0⟩ :=
-  odd_advance (k := 8192) block9 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block11 : Valid 180231 ⟨16356, 180221, 10, 54, 0⟩ :=
-  odd_advance (k := 8192) block10 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block12 : Valid 196615 ⟨17704, 196613, 16, 61, 0⟩ :=
-  odd_advance (k := 8192) block11 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block13 : Valid 212999 ⟨19044, 212987, 6, 47, 0⟩ :=
-  odd_advance (k := 8192) block12 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block14 : Valid 229383 ⟨20378, 229373, 22, 49, 0⟩ :=
-  odd_advance (k := 8192) block13 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block15 : Valid 245767 ⟨21694, 245759, 6, 39, 0⟩ :=
-  odd_advance (k := 8192) block14 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block16 : Valid 262151 ⟨23000, 262147, 8, 54, 0⟩ :=
-  odd_advance (k := 8192) block15 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block17 : Valid 278535 ⟨24317, 278503, 2, 13, 0⟩ :=
-  odd_advance (k := 8192) block16 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block18 : Valid 294919 ⟨25606, 294911, 18, 37, 0⟩ :=
-  odd_advance (k := 8192) block17 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block19 : Valid 311303 ⟨26899, 311299, 6, 39, 0⟩ :=
-  odd_advance (k := 8192) block18 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block20 : Valid 327687 ⟨28222, 327673, 6, 42, 0⟩ :=
-  odd_advance (k := 8192) block19 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block21 : Valid 344071 ⟨29503, 344053, 14, 33, 0⟩ :=
-  odd_advance (k := 8192) block20 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block22 : Valid 360455 ⟨30788, 360439, 18, 27, 0⟩ :=
-  odd_advance (k := 8192) block21 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block23 : Valid 376839 ⟨32055, 376837, 14, 57, 0⟩ :=
-  odd_advance (k := 8192) block22 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block24 : Valid 393223 ⟨33334, 393209, 6, 26, 0⟩ :=
-  odd_advance (k := 8192) block23 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block25 : Valid 409607 ⟨34578, 409597, 8, 28, 0⟩ :=
-  odd_advance (k := 8192) block24 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block26 : Valid 425991 ⟨35852, 425989, 2, 25, 0⟩ :=
-  odd_advance (k := 8192) block25 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block27 : Valid 442375 ⟨37125, 442367, 4, 29, 0⟩ :=
-  odd_advance (k := 8192) block26 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block28 : Valid 458759 ⟨38367, 458747, 18, 33, 0⟩ :=
-  odd_advance (k := 8192) block27 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block29 : Valid 475143 ⟨39627, 475141, 32, 18, 0⟩ :=
-  odd_advance (k := 8192) block28 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block30 : Valid 491527 ⟨40882, 491503, 2, 17, 0⟩ :=
-  odd_advance (k := 8192) block29 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block31 : Valid 507911 ⟨42132, 507907, 6, -1, -15⟩ :=
-  odd_advance (k := 8192) block30 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block32 : Valid 524295 ⟨43389, 524287, 18, 5, -15⟩ :=
-  odd_advance (k := 8192) block31 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block33 : Valid 540679 ⟨44622, 540677, 48, 21, -15⟩ :=
-  odd_advance (k := 8192) block32 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block34 : Valid 557063 ⟨45859, 557059, 2, 33, -15⟩ :=
-  odd_advance (k := 8192) block33 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block35 : Valid 573447 ⟨47087, 573437, 28, 29, -15⟩ :=
-  odd_advance (k := 8192) block34 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block36 : Valid 589831 ⟨48340, 589829, 18, 58, -15⟩ :=
-  odd_advance (k := 8192) block35 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block37 : Valid 606215 ⟨49568, 606181, 8, 51, -15⟩ :=
-  odd_advance (k := 8192) block36 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block38 : Valid 622599 ⟨50804, 622577, 6, 71, -15⟩ :=
-  odd_advance (k := 8192) block37 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block39 : Valid 638983 ⟨51999, 638977, 6, 40, -15⟩ :=
-  odd_advance (k := 8192) block38 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block40 : Valid 655367 ⟨53227, 655357, 6, 38, -15⟩ :=
-  odd_advance (k := 8192) block39 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block41 : Valid 671751 ⟨54438, 671743, 14, 49, -15⟩ :=
-  odd_advance (k := 8192) block40 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block42 : Valid 688135 ⟨55672, 688133, 22, 41, -15⟩ :=
-  odd_advance (k := 8192) block41 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block43 : Valid 704519 ⟨56883, 704507, 30, 58, -15⟩ :=
-  odd_advance (k := 8192) block42 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block44 : Valid 720903 ⟨58097, 720901, 2, 66, -15⟩ :=
-  odd_advance (k := 8192) block43 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block45 : Valid 737287 ⟨59323, 737281, 2, 53, -15⟩ :=
-  odd_advance (k := 8192) block44 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block46 : Valid 753671 ⟨60508, 753659, 12, 12, -15⟩ :=
-  odd_advance (k := 8192) block45 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block47 : Valid 770055 ⟨61737, 770053, 6, 20, -15⟩ :=
-  odd_advance (k := 8192) block46 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block48 : Valid 786439 ⟨62946, 786433, 2, 42, -15⟩ :=
-  odd_advance (k := 8192) block47 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block49 : Valid 802823 ⟨64161, 802811, 12, 60, -15⟩ :=
-  odd_advance (k := 8192) block48 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block50 : Valid 819207 ⟨65347, 819187, 14, 53, -15⟩ :=
-  odd_advance (k := 8192) block49 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block51 : Valid 835591 ⟨66569, 835559, 6, 44, -15⟩ :=
-  odd_advance (k := 8192) block50 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block52 : Valid 851975 ⟨67763, 851971, 14, 46, -15⟩ :=
-  odd_advance (k := 8192) block51 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block53 : Valid 868359 ⟨68969, 868349, 12, 66, -15⟩ :=
-  odd_advance (k := 8192) block52 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block54 : Valid 884743 ⟨70168, 884717, 18, 71, -15⟩ :=
-  odd_advance (k := 8192) block53 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block55 : Valid 901127 ⟨71356, 901111, 14, 82, -15⟩ :=
-  odd_advance (k := 8192) block54 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block56 : Valid 917511 ⟨72546, 917503, 32, 86, -15⟩ :=
-  odd_advance (k := 8192) block55 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block57 : Valid 933895 ⟨73747, 933893, 10, 64, -15⟩ :=
-  odd_advance (k := 8192) block56 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block58 : Valid 950279 ⟨74927, 950269, 18, 66, -15⟩ :=
-  odd_advance (k := 8192) block57 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block59 : Valid 966663 ⟨76115, 966661, 2, 47, -15⟩ :=
-  odd_advance (k := 8192) block58 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block60 : Valid 983047 ⟨77278, 982981, 8, 73, -15⟩ :=
-  odd_advance (k := 8192) block59 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block61 : Valid 999431 ⟨78459, 999389, 12, 55, -15⟩ :=
-  odd_advance (k := 8192) block60 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block62 : Valid 1015815 ⟨79667, 1015813, 44, 69, -15⟩ :=
-  odd_advance (k := 8192) block61 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block63 : Valid 1032199 ⟨80844, 1032193, 2, 87, -15⟩ :=
-  odd_advance (k := 8192) block62 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block64 : Valid 1048583 ⟨82024, 1048573, 2, 92, -15⟩ :=
-  odd_advance (k := 8192) block63 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block65 : Valid 1064967 ⟨83183, 1064957, 4, 81, -15⟩ :=
-  odd_advance (k := 8192) block64 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block66 : Valid 1081351 ⟨84378, 1081337, 6, 118, -15⟩ :=
-  odd_advance (k := 8192) block65 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block67 : Valid 1097735 ⟨85557, 1097729, 12, 122, -15⟩ :=
-  odd_advance (k := 8192) block66 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block68 : Valid 1114119 ⟨86756, 1114117, 6, 165, -15⟩ :=
-  odd_advance (k := 8192) block67 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block69 : Valid 1130503 ⟨87918, 1130501, 4, 144, -15⟩ :=
-  odd_advance (k := 8192) block68 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block70 : Valid 1146887 ⟨89082, 1146881, 4, 145, -15⟩ :=
-  odd_advance (k := 8192) block69 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block71 : Valid 1163271 ⟨90287, 1163263, 6, 134, -15⟩ :=
-  odd_advance (k := 8192) block70 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block72 : Valid 1179655 ⟨91465, 1179649, 8, 152, -15⟩ :=
-  odd_advance (k := 8192) block71 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block73 : Valid 1196039 ⟨92654, 1196033, 4, 118, -15⟩ :=
-  odd_advance (k := 8192) block72 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block74 : Valid 1212423 ⟨93793, 1212401, 4, 101, -15⟩ :=
-  odd_advance (k := 8192) block73 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block75 : Valid 1228807 ⟨94963, 1228789, 6, 103, -15⟩ :=
-  odd_advance (k := 8192) block74 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block76 : Valid 1245191 ⟨96113, 1245187, 18, 126, -15⟩ :=
-  odd_advance (k := 8192) block75 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block77 : Valid 1261575 ⟨97291, 1261571, 4, 152, -15⟩ :=
-  odd_advance (k := 8192) block76 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block78 : Valid 1277959 ⟨98460, 1277957, 46, 126, -15⟩ :=
-  odd_advance (k := 8192) block77 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block79 : Valid 1294343 ⟨99627, 1294339, 30, 137, -15⟩ :=
-  odd_advance (k := 8192) block78 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block80 : Valid 1310727 ⟨100786, 1310723, 4, 134, -15⟩ :=
-  odd_advance (k := 8192) block79 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block81 : Valid 1327111 ⟨101952, 1327099, 8, 146, -15⟩ :=
-  odd_advance (k := 8192) block80 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block82 : Valid 1343495 ⟨103109, 1343491, 12, 99, -15⟩ :=
-  odd_advance (k := 8192) block81 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block83 : Valid 1359879 ⟨104247, 1359871, 12, 130, -15⟩ :=
-  odd_advance (k := 8192) block82 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block84 : Valid 1376263 ⟨105407, 1376257, 20, 115, -15⟩ :=
-  odd_advance (k := 8192) block83 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block85 : Valid 1392647 ⟨106564, 1392631, 12, 117, -15⟩ :=
-  odd_advance (k := 8192) block84 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block86 : Valid 1409031 ⟨107738, 1409027, 10, 128, -15⟩ :=
-  odd_advance (k := 8192) block85 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block87 : Valid 1425415 ⟨108869, 1425371, 4, 121, -15⟩ :=
-  odd_advance (k := 8192) block86 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block88 : Valid 1441799 ⟨110055, 1441771, 14, 127, -15⟩ :=
-  odd_advance (k := 8192) block87 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block89 : Valid 1458183 ⟨111213, 1458179, 10, 123, -15⟩ :=
-  odd_advance (k := 8192) block88 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block90 : Valid 1474567 ⟨112362, 1474559, 10, 118, -15⟩ :=
-  odd_advance (k := 8192) block89 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block91 : Valid 1490951 ⟨113527, 1490941, 8, 107, -15⟩ :=
-  odd_advance (k := 8192) block90 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block92 : Valid 1507335 ⟨114699, 1507321, 20, 96, -15⟩ :=
-  odd_advance (k := 8192) block91 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block93 : Valid 1523719 ⟨115841, 1523707, 6, 82, -15⟩ :=
-  odd_advance (k := 8192) block92 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block94 : Valid 1540103 ⟨116972, 1540087, 8, 76, -15⟩ :=
-  odd_advance (k := 8192) block93 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block95 : Valid 1556487 ⟨118119, 1556473, 20, 65, -15⟩ :=
-  odd_advance (k := 8192) block94 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block96 : Valid 1572871 ⟨119268, 1572869, 16, 58, -15⟩ :=
-  odd_advance (k := 8192) block95 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block97 : Valid 1589255 ⟨120391, 1589251, 2, 35, -15⟩ :=
-  odd_advance (k := 8192) block96 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block98 : Valid 1605639 ⟨121549, 1605631, 2, -7, -15⟩ :=
-  odd_advance (k := 8192) block97 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block99 : Valid 1622023 ⟨122681, 1622009, 16, -18, -36⟩ :=
-  odd_advance (k := 8192) block98 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block100 : Valid 1638407 ⟨123840, 1638353, 4, -20, -36⟩ :=
-  odd_advance (k := 8192) block99 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block101 : Valid 1654791 ⟨124973, 1654789, 2, -14, -36⟩ :=
-  odd_advance (k := 8192) block100 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block102 : Valid 1671175 ⟨126128, 1671161, 22, -14, -36⟩ :=
-  odd_advance (k := 8192) block101 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block103 : Valid 1687559 ⟨127264, 1687549, 18, -1, -36⟩ :=
-  odd_advance (k := 8192) block102 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block104 : Valid 1703943 ⟨128413, 1703941, 38, 2, -36⟩ :=
-  odd_advance (k := 8192) block103 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block105 : Valid 1720327 ⟨129549, 1720321, 14, -31, -36⟩ :=
-  odd_advance (k := 8192) block104 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block106 : Valid 1736711 ⟨130665, 1736701, 12, -32, -43⟩ :=
-  odd_advance (k := 8192) block105 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block107 : Valid 1753095 ⟨131836, 1753093, 24, -33, -44⟩ :=
-  odd_advance (k := 8192) block106 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block108 : Valid 1769479 ⟨132937, 1769473, 32, -61, -63⟩ :=
-  odd_advance (k := 8192) block107 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block109 : Valid 1785863 ⟨134085, 1785857, 4, -47, -70⟩ :=
-  odd_advance (k := 8192) block108 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block110 : Valid 1802247 ⟨135226, 1802239, 8, -67, -70⟩ :=
-  odd_advance (k := 8192) block109 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block111 : Valid 1818631 ⟨136360, 1818617, 6, -71, -77⟩ :=
-  odd_advance (k := 8192) block110 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block112 : Valid 1835015 ⟨137523, 1835003, 4, -62, -77⟩ :=
-  odd_advance (k := 8192) block111 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block113 : Valid 1851399 ⟨138629, 1851391, 18, -72, -89⟩ :=
-  odd_advance (k := 8192) block112 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block114 : Valid 1867783 ⟨139801, 1867771, 2, -93, -96⟩ :=
-  odd_advance (k := 8192) block113 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block115 : Valid 1884167 ⟨140929, 1884133, 12, -91, -99⟩ :=
-  odd_advance (k := 8192) block114 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block116 : Valid 1900551 ⟨142070, 1900543, 2, -57, -99⟩ :=
-  odd_advance (k := 8192) block115 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block117 : Valid 1916935 ⟨143209, 1916921, 4, -59, -99⟩ :=
-  odd_advance (k := 8192) block116 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block118 : Valid 1933319 ⟨144347, 1933301, 12, -64, -99⟩ :=
-  odd_advance (k := 8192) block117 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block119 : Valid 1949703 ⟨145480, 1949657, 18, -104, -110⟩ :=
-  odd_advance (k := 8192) block118 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block120 : Valid 1966087 ⟨146604, 1966079, 30, -92, -110⟩ :=
-  odd_advance (k := 8192) block119 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block121 : Valid 1982471 ⟨147705, 1982467, 20, -66, -110⟩ :=
-  odd_advance (k := 8192) block120 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block122 : Valid 1998855 ⟨148857, 1998839, 12, -80, -110⟩ :=
-  odd_advance (k := 8192) block121 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block123 : Valid 2015239 ⟨150004, 2015213, 10, -81, -110⟩ :=
-  odd_advance (k := 8192) block122 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block124 : Valid 2031623 ⟨151127, 2031611, 12, -78, -110⟩ :=
-  odd_advance (k := 8192) block123 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block125 : Valid 2048007 ⟨152252, 2048003, 10, -105, -110⟩ :=
-  odd_advance (k := 8192) block124 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block126 : Valid 2064391 ⟨153384, 2064389, 10, -113, -116⟩ :=
-  odd_advance (k := 8192) block125 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block127 : Valid 2080775 ⟨154498, 2080763, 4, -90, -117⟩ :=
-  odd_advance (k := 8192) block126 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block128 : Valid 2097159 ⟨155610, 2097143, 10, -121, -128⟩ :=
-  odd_advance (k := 8192) block127 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block129 : Valid 2113543 ⟨156741, 2113523, 10, -140, -155⟩ :=
-  odd_advance (k := 8192) block128 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block130 : Valid 2129927 ⟨157879, 2129903, 12, -132, -155⟩ :=
-  odd_advance (k := 8192) block129 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block131 : Valid 2146311 ⟨159005, 2146307, 4, -111, -155⟩ :=
-  odd_advance (k := 8192) block130 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block132 : Valid 2162695 ⟨160143, 2162681, 18, -143, -155⟩ :=
-  odd_advance (k := 8192) block131 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block133 : Valid 2179079 ⟨161260, 2179063, 14, -141, -164⟩ :=
-  odd_advance (k := 8192) block132 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block134 : Valid 2195463 ⟨162373, 2195461, 18, -117, -164⟩ :=
-  odd_advance (k := 8192) block133 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block135 : Valid 2211847 ⟨163487, 2211821, 4, -102, -164⟩ :=
-  odd_advance (k := 8192) block134 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block136 : Valid 2228231 ⟨164597, 2228221, 12, -121, -164⟩ :=
-  odd_advance (k := 8192) block135 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block137 : Valid 2244615 ⟨165704, 2244611, 22, -141, -164⟩ :=
-  odd_advance (k := 8192) block136 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block138 : Valid 2260999 ⟨166848, 2260967, 6, -155, -164⟩ :=
-  odd_advance (k := 8192) block137 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block139 : Valid 2277383 ⟨167986, 2277377, 10, -171, -183⟩ :=
-  odd_advance (k := 8192) block138 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block140 : Valid 2293767 ⟨169083, 2293757, 6, -169, -183⟩ :=
-  odd_advance (k := 8192) block139 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block141 : Valid 2310151 ⟨170207, 2310137, 30, -164, -183⟩ :=
-  odd_advance (k := 8192) block140 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block142 : Valid 2326535 ⟨171291, 2326517, 10, -133, -183⟩ :=
-  odd_advance (k := 8192) block141 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block143 : Valid 2342919 ⟨172409, 2342869, 30, -113, -183⟩ :=
-  odd_advance (k := 8192) block142 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block144 : Valid 2359303 ⟨173513, 2359267, 6, -143, -183⟩ :=
-  odd_advance (k := 8192) block143 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block145 : Valid 2375687 ⟨174620, 2375671, 30, -145, -183⟩ :=
-  odd_advance (k := 8192) block144 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block146 : Valid 2392071 ⟨175761, 2392067, 10, -134, -183⟩ :=
-  odd_advance (k := 8192) block145 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block147 : Valid 2408455 ⟨176860, 2408437, 6, -137, -183⟩ :=
-  odd_advance (k := 8192) block146 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block148 : Valid 2424839 ⟨177974, 2424833, 6, -129, -183⟩ :=
-  odd_advance (k := 8192) block147 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block149 : Valid 2441223 ⟨179082, 2441221, 12, -150, -183⟩ :=
-  odd_advance (k := 8192) block148 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block150 : Valid 2457607 ⟨180196, 2457569, 6, -137, -183⟩ :=
-  odd_advance (k := 8192) block149 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block151 : Valid 2473991 ⟨181310, 2473979, 12, -157, -183⟩ :=
-  odd_advance (k := 8192) block150 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block152 : Valid 2490375 ⟨182419, 2490337, 8, -191, -193⟩ :=
-  odd_advance (k := 8192) block151 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block153 : Valid 2506759 ⟨183535, 2506729, 6, -232, -234⟩ :=
-  odd_advance (k := 8192) block152 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block154 : Valid 2523143 ⟨184634, 2523139, 6, -239, -251⟩ :=
-  odd_advance (k := 8192) block153 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block155 : Valid 2539527 ⟨185765, 2539519, 6, -242, -251⟩ :=
-  odd_advance (k := 8192) block154 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block156 : Valid 2555911 ⟨186865, 2555897, 4, -212, -251⟩ :=
-  odd_advance (k := 8192) block155 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block157 : Valid 2572295 ⟨187974, 2572289, 10, -242, -251⟩ :=
-  odd_advance (k := 8192) block156 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block158 : Valid 2588679 ⟨189110, 2588671, 2, -253, -267⟩ :=
-  odd_advance (k := 8192) block157 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block159 : Valid 2605063 ⟨190209, 2605039, 18, -243, -267⟩ :=
-  odd_advance (k := 8192) block158 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block160 : Valid 2621447 ⟨191307, 2621431, 44, -277, -283⟩ :=
-  odd_advance (k := 8192) block159 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block161 : Valid 2637831 ⟨192425, 2637799, 2, -295, -303⟩ :=
-  odd_advance (k := 8192) block160 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block162 : Valid 2654215 ⟨193541, 2654213, 4, -291, -303⟩ :=
-  odd_advance (k := 8192) block161 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block163 : Valid 2670599 ⟨194641, 2670589, 18, -274, -303⟩ :=
-  odd_advance (k := 8192) block162 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block164 : Valid 2686983 ⟨195746, 2686979, 6, -245, -303⟩ :=
-  odd_advance (k := 8192) block163 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block165 : Valid 2703367 ⟨196860, 2703347, 6, -231, -303⟩ :=
-  odd_advance (k := 8192) block164 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block166 : Valid 2719751 ⟨198007, 2719747, 6, -235, -303⟩ :=
-  odd_advance (k := 8192) block165 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block167 : Valid 2736135 ⟨199062, 2736131, 42, -211, -303⟩ :=
-  odd_advance (k := 8192) block166 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block168 : Valid 2752519 ⟨200168, 2752517, 4, -235, -303⟩ :=
-  odd_advance (k := 8192) block167 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block169 : Valid 2768903 ⟨201277, 2768897, 4, -252, -303⟩ :=
-  odd_advance (k := 8192) block168 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block170 : Valid 2785287 ⟨202375, 2785273, 12, -244, -303⟩ :=
-  odd_advance (k := 8192) block169 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block171 : Valid 2801671 ⟨203469, 2801641, 20, -208, -303⟩ :=
-  odd_advance (k := 8192) block170 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block172 : Valid 2818055 ⟨204612, 2818043, 10, -217, -303⟩ :=
-  odd_advance (k := 8192) block171 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block173 : Valid 2834439 ⟨205730, 2834417, 4, -228, -303⟩ :=
-  odd_advance (k := 8192) block172 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block174 : Valid 2850823 ⟨206842, 2850811, 14, -232, -303⟩ :=
-  odd_advance (k := 8192) block173 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block175 : Valid 2867207 ⟨207936, 2867107, 8, -253, -303⟩ :=
-  odd_advance (k := 8192) block174 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block176 : Valid 2883591 ⟨209013, 2883577, 14, -250, -303⟩ :=
-  odd_advance (k := 8192) block175 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block177 : Valid 2899975 ⟨210105, 2899943, 12, -238, -303⟩ :=
-  odd_advance (k := 8192) block176 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block178 : Valid 2916359 ⟨211204, 2916343, 6, -249, -303⟩ :=
-  odd_advance (k := 8192) block177 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block179 : Valid 2932743 ⟨212304, 2932711, 8, -234, -303⟩ :=
-  odd_advance (k := 8192) block178 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block180 : Valid 2949127 ⟨213389, 2949119, 6, -232, -303⟩ :=
-  odd_advance (k := 8192) block179 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block181 : Valid 2965511 ⟨214491, 2965499, 16, -237, -303⟩ :=
-  odd_advance (k := 8192) block180 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block182 : Valid 2981895 ⟨215593, 2981887, 14, -237, -303⟩ :=
-  odd_advance (k := 8192) block181 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block183 : Valid 2998279 ⟨216702, 2998253, 10, -222, -303⟩ :=
-  odd_advance (k := 8192) block182 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block184 : Valid 3014663 ⟨217807, 3014659, 6, -220, -303⟩ :=
-  odd_advance (k := 8192) block183 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block185 : Valid 3031047 ⟨218882, 3031043, 12, -218, -303⟩ :=
-  odd_advance (k := 8192) block184 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block186 : Valid 3047431 ⟨219972, 3047423, 4, -196, -303⟩ :=
-  odd_advance (k := 8192) block185 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block187 : Valid 3063815 ⟨221050, 3063803, 4, -185, -303⟩ :=
-  odd_advance (k := 8192) block186 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block188 : Valid 3080199 ⟨222164, 3080167, 8, -180, -303⟩ :=
-  odd_advance (k := 8192) block187 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block189 : Valid 3096583 ⟨223283, 3096571, 18, -205, -303⟩ :=
-  odd_advance (k := 8192) block188 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block190 : Valid 3112967 ⟨224357, 3112943, 10, -200, -303⟩ :=
-  odd_advance (k := 8192) block189 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block191 : Valid 3129351 ⟨225463, 3129323, 34, -188, -303⟩ :=
-  odd_advance (k := 8192) block190 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block192 : Valid 3145735 ⟨226548, 3145721, 10, -194, -303⟩ :=
-  odd_advance (k := 8192) block191 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block193 : Valid 3162119 ⟨227640, 3162101, 34, -189, -303⟩ :=
-  odd_advance (k := 8192) block192 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block194 : Valid 3178503 ⟨228754, 3178499, 10, -164, -303⟩ :=
-  odd_advance (k := 8192) block193 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block195 : Valid 3194887 ⟨229861, 3194881, 2, -165, -303⟩ :=
-  odd_advance (k := 8192) block194 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block196 : Valid 3211271 ⟨230983, 3211213, 6, -144, -303⟩ :=
-  odd_advance (k := 8192) block195 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block197 : Valid 3227655 ⟨232076, 3227641, 2, -166, -303⟩ :=
-  odd_advance (k := 8192) block196 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block198 : Valid 3244039 ⟨233181, 3244013, 4, -198, -303⟩ :=
-  odd_advance (k := 8192) block197 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block199 : Valid 3260423 ⟨234274, 3260417, 10, -196, -303⟩ :=
-  odd_advance (k := 8192) block198 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block200 : Valid 3276807 ⟨235370, 3276803, 4, -203, -303⟩ :=
-  odd_advance (k := 8192) block199 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block201 : Valid 3293191 ⟨236465, 3293183, 6, -180, -303⟩ :=
-  odd_advance (k := 8192) block200 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block202 : Valid 3309575 ⟨237544, 3309571, 8, -168, -303⟩ :=
-  odd_advance (k := 8192) block201 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block203 : Valid 3325959 ⟨238636, 3325957, 14, -182, -303⟩ :=
-  odd_advance (k := 8192) block202 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block204 : Valid 3342343 ⟨239725, 3342341, 10, -150, -303⟩ :=
-  odd_advance (k := 8192) block203 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block205 : Valid 3358727 ⟨240777, 3358723, 20, -157, -303⟩ :=
-  odd_advance (k := 8192) block204 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block206 : Valid 3375111 ⟨241873, 3375109, 26, -141, -303⟩ :=
-  odd_advance (k := 8192) block205 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block207 : Valid 3391495 ⟨242977, 3391489, 12, -177, -303⟩ :=
-  odd_advance (k := 8192) block206 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block208 : Valid 3407879 ⟨244068, 3407857, 6, -186, -303⟩ :=
-  odd_advance (k := 8192) block207 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block209 : Valid 3424263 ⟨245167, 3424261, 12, -185, -303⟩ :=
-  odd_advance (k := 8192) block208 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block210 : Valid 3440647 ⟨246281, 3440627, 6, -165, -303⟩ :=
-  odd_advance (k := 8192) block209 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block211 : Valid 3457031 ⟨247364, 3457019, 12, -141, -303⟩ :=
-  odd_advance (k := 8192) block210 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block212 : Valid 3473415 ⟨248428, 3473399, 16, -144, -303⟩ :=
-  odd_advance (k := 8192) block211 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block213 : Valid 3489799 ⟨249467, 3489793, 12, -132, -303⟩ :=
-  odd_advance (k := 8192) block212 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block214 : Valid 3506183 ⟨250562, 3506179, 8, -132, -303⟩ :=
-  odd_advance (k := 8192) block213 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block215 : Valid 3522567 ⟨251627, 3522559, 8, -147, -303⟩ :=
-  odd_advance (k := 8192) block214 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block216 : Valid 3538951 ⟨252687, 3538949, 16, -125, -303⟩ :=
-  odd_advance (k := 8192) block215 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block217 : Valid 3555335 ⟨253763, 3555311, 42, -113, -303⟩ :=
-  odd_advance (k := 8192) block216 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block218 : Valid 3571719 ⟨254866, 3571699, 18, -94, -303⟩ :=
-  odd_advance (k := 8192) block217 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block219 : Valid 3588103 ⟨255943, 3588097, 20, -70, -303⟩ :=
-  odd_advance (k := 8192) block218 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block220 : Valid 3604487 ⟨257024, 3604481, 30, -25, -303⟩ :=
-  odd_advance (k := 8192) block219 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block221 : Valid 3620871 ⟨258141, 3620843, 4, -14, -303⟩ :=
-  odd_advance (k := 8192) block220 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block222 : Valid 3637255 ⟨259243, 3637223, 6, -10, -303⟩ :=
-  odd_advance (k := 8192) block221 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block223 : Valid 3653639 ⟨260284, 3653603, 4, -24, -303⟩ :=
-  odd_advance (k := 8192) block222 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block224 : Valid 3670023 ⟨261377, 3670013, 12, -3, -303⟩ :=
-  odd_advance (k := 8192) block223 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block225 : Valid 3686407 ⟨262479, 3686401, 14, -13, -303⟩ :=
-  odd_advance (k := 8192) block224 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block226 : Valid 3702791 ⟨263581, 3702757, 60, 2, -303⟩ :=
-  odd_advance (k := 8192) block225 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block227 : Valid 3719175 ⟨264660, 3719167, 6, -20, -303⟩ :=
-  odd_advance (k := 8192) block226 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block228 : Valid 3735559 ⟨265772, 3735553, 6, -17, -303⟩ :=
-  odd_advance (k := 8192) block227 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block229 : Valid 3751943 ⟨266855, 3751919, 12, -13, -303⟩ :=
-  odd_advance (k := 8192) block228 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block230 : Valid 3768327 ⟨267907, 3768311, 4, -22, -303⟩ :=
-  odd_advance (k := 8192) block229 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block231 : Valid 3784711 ⟨268983, 3784691, 4, 4, -303⟩ :=
-  odd_advance (k := 8192) block230 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block232 : Valid 3801095 ⟨270054, 3801073, 6, 48, -303⟩ :=
-  odd_advance (k := 8192) block231 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block233 : Valid 3817479 ⟨271157, 3817447, 50, 38, -303⟩ :=
-  odd_advance (k := 8192) block232 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block234 : Valid 3833863 ⟨272243, 3833833, 56, 53, -303⟩ :=
-  odd_advance (k := 8192) block233 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block235 : Valid 3850247 ⟨273336, 3850241, 4, 61, -303⟩ :=
-  odd_advance (k := 8192) block234 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block236 : Valid 3866631 ⟨274394, 3866627, 4, 44, -303⟩ :=
-  odd_advance (k := 8192) block235 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block237 : Valid 3883015 ⟨275466, 3883001, 42, 34, -303⟩ :=
-  odd_advance (k := 8192) block236 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block238 : Valid 3899399 ⟨276569, 3899383, 2, 27, -303⟩ :=
-  odd_advance (k := 8192) block237 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block239 : Valid 3915783 ⟨277639, 3915781, 20, 42, -303⟩ :=
-  odd_advance (k := 8192) block238 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block240 : Valid 3932167 ⟨278736, 3932153, 6, 18, -303⟩ :=
-  odd_advance (k := 8192) block239 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block241 : Valid 3948551 ⟨279821, 3948547, 6, 23, -303⟩ :=
-  odd_advance (k := 8192) block240 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block242 : Valid 3964935 ⟨280881, 3964913, 6, 36, -303⟩ :=
-  odd_advance (k := 8192) block241 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block243 : Valid 3981319 ⟨281954, 3981301, 48, 59, -303⟩ :=
-  odd_advance (k := 8192) block242 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block244 : Valid 3997703 ⟨282991, 3997673, 24, 57, -303⟩ :=
-  odd_advance (k := 8192) block243 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block245 : Valid 4014087 ⟨284072, 4014071, 18, 59, -303⟩ :=
-  odd_advance (k := 8192) block244 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block246 : Valid 4030471 ⟨285162, 4030469, 6, 65, -303⟩ :=
-  odd_advance (k := 8192) block245 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block247 : Valid 4046855 ⟨286284, 4046851, 2, 77, -303⟩ :=
-  odd_advance (k := 8192) block246 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block248 : Valid 4063239 ⟨287346, 4063237, 20, 127, -303⟩ :=
-  odd_advance (k := 8192) block247 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block249 : Valid 4079623 ⟨288429, 4079617, 44, 139, -303⟩ :=
-  odd_advance (k := 8192) block248 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block250 : Valid 4096007 ⟨289510, 4095991, 12, 134, -303⟩ :=
-  odd_advance (k := 8192) block249 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block251 : Valid 4112391 ⟨290593, 4112371, 8, 130, -303⟩ :=
-  odd_advance (k := 8192) block250 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block252 : Valid 4128775 ⟨291639, 4128767, 4, 93, -303⟩ :=
-  odd_advance (k := 8192) block251 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block253 : Valid 4145159 ⟨292689, 4145117, 6, 93, -303⟩ :=
-  odd_advance (k := 8192) block252 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block254 : Valid 4161543 ⟨293777, 4161539, 12, 103, -303⟩ :=
-  odd_advance (k := 8192) block253 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block255 : Valid 4177927 ⟨294846, 4177913, 4, 122, -303⟩ :=
-  odd_advance (k := 8192) block254 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block256 : Valid 4194311 ⟨295946, 4194301, 14, 122, -303⟩ :=
-  odd_advance (k := 8192) block255 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block257 : Valid 4210695 ⟨297032, 4210693, 26, 130, -303⟩ :=
-  odd_advance (k := 8192) block256 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block258 : Valid 4227079 ⟨298101, 4227077, 16, 103, -303⟩ :=
-  odd_advance (k := 8192) block257 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block259 : Valid 4243463 ⟨299160, 4243453, 14, 131, -303⟩ :=
-  odd_advance (k := 8192) block258 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block260 : Valid 4259847 ⟨300235, 4259837, 4, 138, -303⟩ :=
-  odd_advance (k := 8192) block259 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block261 : Valid 4276231 ⟨301297, 4276213, 2, 160, -303⟩ :=
-  odd_advance (k := 8192) block260 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block262 : Valid 4292615 ⟨302351, 4292611, 14, 174, -303⟩ :=
-  odd_advance (k := 8192) block261 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block263 : Valid 4308999 ⟨303420, 4308989, 28, 160, -303⟩ :=
-  odd_advance (k := 8192) block262 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block264 : Valid 4325383 ⟨304472, 4325359, 8, 167, -303⟩ :=
-  odd_advance (k := 8192) block263 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block265 : Valid 4341767 ⟨305562, 4341763, 66, 176, -303⟩ :=
-  odd_advance (k := 8192) block264 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block266 : Valid 4358151 ⟨306606, 4358143, 2, 199, -303⟩ :=
-  odd_advance (k := 8192) block265 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block267 : Valid 4374535 ⟨307696, 4374527, 6, 196, -303⟩ :=
-  odd_advance (k := 8192) block266 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block268 : Valid 4390919 ⟨308757, 4390909, 20, 184, -303⟩ :=
-  odd_advance (k := 8192) block267 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block269 : Valid 4407303 ⟨309806, 4407289, 2, 186, -303⟩ :=
-  odd_advance (k := 8192) block268 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block270 : Valid 4423687 ⟨310902, 4423681, 8, 211, -303⟩ :=
-  odd_advance (k := 8192) block269 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block271 : Valid 4440071 ⟨312001, 4440067, 18, 180, -303⟩ :=
-  odd_advance (k := 8192) block270 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block272 : Valid 4456455 ⟨313086, 4456453, 2, 211, -303⟩ :=
-  odd_advance (k := 8192) block271 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block273 : Valid 4472839 ⟨314160, 4472827, 6, 231, -303⟩ :=
-  odd_advance (k := 8192) block272 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block274 : Valid 4489223 ⟨315259, 4489193, 4, 247, -303⟩ :=
-  odd_advance (k := 8192) block273 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block275 : Valid 4505607 ⟨316323, 4505597, 4, 269, -303⟩ :=
-  odd_advance (k := 8192) block274 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block276 : Valid 4521991 ⟨317367, 4521977, 4, 254, -303⟩ :=
-  odd_advance (k := 8192) block275 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block277 : Valid 4538375 ⟨318407, 4538333, 4, 234, -303⟩ :=
-  odd_advance (k := 8192) block276 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block278 : Valid 4554759 ⟨319492, 4554751, 2, 239, -303⟩ :=
-  odd_advance (k := 8192) block277 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block279 : Valid 4571143 ⟨320568, 4571107, 6, 218, -303⟩ :=
-  odd_advance (k := 8192) block278 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block280 : Valid 4587527 ⟨321633, 4587503, 6, 242, -303⟩ :=
-  odd_advance (k := 8192) block279 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block281 : Valid 4603911 ⟨322698, 4603901, 4, 246, -303⟩ :=
-  odd_advance (k := 8192) block280 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block282 : Valid 4620295 ⟨323777, 4620289, 6, 230, -303⟩ :=
-  odd_advance (k := 8192) block281 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block283 : Valid 4636679 ⟨324835, 4636669, 6, 266, -303⟩ :=
-  odd_advance (k := 8192) block282 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block284 : Valid 4653063 ⟨325892, 4653059, 18, 272, -303⟩ :=
-  odd_advance (k := 8192) block283 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block285 : Valid 4669447 ⟨326951, 4669429, 18, 308, -303⟩ :=
-  odd_advance (k := 8192) block284 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block286 : Valid 4685831 ⟨328041, 4685827, 18, 315, -303⟩ :=
-  odd_advance (k := 8192) block285 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block287 : Valid 4702215 ⟨329116, 4702211, 4, 263, -303⟩ :=
-  odd_advance (k := 8192) block286 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block288 : Valid 4718599 ⟨330176, 4718579, 10, 273, -303⟩ :=
-  odd_advance (k := 8192) block287 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block289 : Valid 4734983 ⟨331257, 4734979, 30, 269, -303⟩ :=
-  odd_advance (k := 8192) block288 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block290 : Valid 4751367 ⟨332308, 4751359, 26, 276, -303⟩ :=
-  odd_advance (k := 8192) block289 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block291 : Valid 4767751 ⟨333367, 4767673, 12, 286, -303⟩ :=
-  odd_advance (k := 8192) block290 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block292 : Valid 4784135 ⟨334420, 4784107, 14, 271, -303⟩ :=
-  odd_advance (k := 8192) block291 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block293 : Valid 4800519 ⟨335470, 4800487, 36, 249, -303⟩ :=
-  odd_advance (k := 8192) block292 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block294 : Valid 4816903 ⟨336537, 4816901, 4, 252, -303⟩ :=
-  odd_advance (k := 8192) block293 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block295 : Valid 4833287 ⟨337599, 4833271, 24, 267, -303⟩ :=
-  odd_advance (k := 8192) block294 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block296 : Valid 4849671 ⟨338676, 4849651, 12, 237, -303⟩ :=
-  odd_advance (k := 8192) block295 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block297 : Valid 4866055 ⟨339741, 4866049, 2, 235, -303⟩ :=
-  odd_advance (k := 8192) block296 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block298 : Valid 4882439 ⟨340814, 4882433, 4, 206, -303⟩ :=
-  odd_advance (k := 8192) block297 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block299 : Valid 4898823 ⟨341912, 4898821, 2, 180, -303⟩ :=
-  odd_advance (k := 8192) block298 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block300 : Valid 4915207 ⟨342977, 4915171, 18, 177, -303⟩ :=
-  odd_advance (k := 8192) block299 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block301 : Valid 4931591 ⟨344032, 4931587, 26, 161, -303⟩ :=
-  odd_advance (k := 8192) block300 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block302 : Valid 4947975 ⟨345105, 4947959, 10, 133, -303⟩ :=
-  odd_advance (k := 8192) block301 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block303 : Valid 4964359 ⟨346173, 4964341, 24, 117, -303⟩ :=
-  odd_advance (k := 8192) block302 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block304 : Valid 4980743 ⟨347258, 4980727, 36, 83, -303⟩ :=
-  odd_advance (k := 8192) block303 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block305 : Valid 4997127 ⟨348325, 4997119, 18, 75, -303⟩ :=
-  odd_advance (k := 8192) block304 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block306 : Valid 5013511 ⟨349372, 5013479, 22, 102, -303⟩ :=
-  odd_advance (k := 8192) block305 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block307 : Valid 5029895 ⟨350443, 5029837, 6, 108, -303⟩ :=
-  odd_advance (k := 8192) block306 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block308 : Valid 5046279 ⟨351487, 5046277, 18, 108, -303⟩ :=
-  odd_advance (k := 8192) block307 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block309 : Valid 5062663 ⟨352552, 5062661, 12, 101, -303⟩ :=
-  odd_advance (k := 8192) block308 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block310 : Valid 5079047 ⟨353609, 5079037, 44, 94, -303⟩ :=
-  odd_advance (k := 8192) block309 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block311 : Valid 5095431 ⟨354678, 5095429, 26, 110, -303⟩ :=
-  odd_advance (k := 8192) block310 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block312 : Valid 5111815 ⟨355719, 5111791, 30, 139, -303⟩ :=
-  odd_advance (k := 8192) block311 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block313 : Valid 5128199 ⟨356780, 5128153, 90, 177, -303⟩ :=
-  odd_advance (k := 8192) block312 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block314 : Valid 5144583 ⟨357853, 5144569, 2, 173, -303⟩ :=
-  odd_advance (k := 8192) block313 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block315 : Valid 5160967 ⟨358906, 5160959, 18, 165, -303⟩ :=
-  odd_advance (k := 8192) block314 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block316 : Valid 5177351 ⟨359951, 5177339, 12, 180, -303⟩ :=
-  odd_advance (k := 8192) block315 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block317 : Valid 5193735 ⟨360995, 5193733, 14, 182, -303⟩ :=
-  odd_advance (k := 8192) block316 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block318 : Valid 5210119 ⟨362074, 5210099, 12, 194, -303⟩ :=
-  odd_advance (k := 8192) block317 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block319 : Valid 5226503 ⟨363139, 5226491, 12, 189, -303⟩ :=
-  odd_advance (k := 8192) block318 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block320 : Valid 5242887 ⟨364195, 5242883, 6, 182, -303⟩ :=
-  odd_advance (k := 8192) block319 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block321 : Valid 5259271 ⟨365268, 5259269, 6, 167, -303⟩ :=
-  odd_advance (k := 8192) block320 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block322 : Valid 5275655 ⟨366337, 5275639, 56, 149, -303⟩ :=
-  odd_advance (k := 8192) block321 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block323 : Valid 5292039 ⟨367389, 5292031, 14, 159, -303⟩ :=
-  odd_advance (k := 8192) block322 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block324 : Valid 5308423 ⟨368456, 5308417, 38, 145, -303⟩ :=
-  odd_advance (k := 8192) block323 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block325 : Valid 5324807 ⟨369492, 5324801, 12, 144, -303⟩ :=
-  odd_advance (k := 8192) block324 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block326 : Valid 5341191 ⟨370564, 5341187, 10, 140, -303⟩ :=
-  odd_advance (k := 8192) block325 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block327 : Valid 5357575 ⟨371616, 5357557, 20, 176, -303⟩ :=
-  odd_advance (k := 8192) block326 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block328 : Valid 5373959 ⟨372662, 5373931, 8, 174, -303⟩ :=
-  odd_advance (k := 8192) block327 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block329 : Valid 5390343 ⟨373744, 5390327, 4, 156, -303⟩ :=
-  odd_advance (k := 8192) block328 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block330 : Valid 5406727 ⟨374777, 5406719, 12, 157, -303⟩ :=
-  odd_advance (k := 8192) block329 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block331 : Valid 5423111 ⟨375839, 5423071, 14, 127, -303⟩ :=
-  odd_advance (k := 8192) block330 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block332 : Valid 5439495 ⟨376902, 5439479, 16, 132, -303⟩ :=
-  odd_advance (k := 8192) block331 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block333 : Valid 5455879 ⟨377956, 5455867, 8, 151, -303⟩ :=
-  odd_advance (k := 8192) block332 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block334 : Valid 5472263 ⟨379013, 5472239, 12, 169, -303⟩ :=
-  odd_advance (k := 8192) block333 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block335 : Valid 5488647 ⟨380060, 5488607, 6, 173, -303⟩ :=
-  odd_advance (k := 8192) block334 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block336 : Valid 5505031 ⟨381112, 5505023, 22, 159, -303⟩ :=
-  odd_advance (k := 8192) block335 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block337 : Valid 5521415 ⟨382157, 5521393, 2, 149, -303⟩ :=
-  odd_advance (k := 8192) block336 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block338 : Valid 5537799 ⟨383217, 5537789, 6, 134, -303⟩ :=
-  odd_advance (k := 8192) block337 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block339 : Valid 5554183 ⟨384249, 5554169, 6, 165, -303⟩ :=
-  odd_advance (k := 8192) block338 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block340 : Valid 5570567 ⟨385310, 5570533, 14, 173, -303⟩ :=
-  odd_advance (k := 8192) block339 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block341 : Valid 5586951 ⟨386359, 5586943, 60, 167, -303⟩ :=
-  odd_advance (k := 8192) block340 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block342 : Valid 5603335 ⟨387407, 5603291, 24, 197, -303⟩ :=
-  odd_advance (k := 8192) block341 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block343 : Valid 5619719 ⟨388459, 5619709, 6, 172, -303⟩ :=
-  odd_advance (k := 8192) block342 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block344 : Valid 5636103 ⟨389512, 5636077, 8, 183, -303⟩ :=
-  odd_advance (k := 8192) block343 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block345 : Valid 5652487 ⟨390543, 5652469, 38, 161, -303⟩ :=
-  odd_advance (k := 8192) block344 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block346 : Valid 5668871 ⟨391581, 5668867, 38, 153, -303⟩ :=
-  odd_advance (k := 8192) block345 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block347 : Valid 5685255 ⟨392625, 5685241, 14, 131, -303⟩ :=
-  odd_advance (k := 8192) block346 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block348 : Valid 5701639 ⟨393710, 5701637, 10, 183, -303⟩ :=
-  odd_advance (k := 8192) block347 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block349 : Valid 5718023 ⟨394771, 5717977, 14, 178, -303⟩ :=
-  odd_advance (k := 8192) block348 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block350 : Valid 5734407 ⟨395816, 5734357, 14, 210, -303⟩ :=
-  odd_advance (k := 8192) block349 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block351 : Valid 5750791 ⟨396867, 5750747, 10, 190, -303⟩ :=
-  odd_advance (k := 8192) block350 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block352 : Valid 5767175 ⟨397907, 5767171, 2, 189, -303⟩ :=
-  odd_advance (k := 8192) block351 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block353 : Valid 5783559 ⟨398948, 5783551, 2, 214, -303⟩ :=
-  odd_advance (k := 8192) block352 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block354 : Valid 5799943 ⟨399987, 5799931, 2, 200, -303⟩ :=
-  odd_advance (k := 8192) block353 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block355 : Valid 5816327 ⟨401051, 5816303, 36, 192, -303⟩ :=
-  odd_advance (k := 8192) block354 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block356 : Valid 5832711 ⟨402094, 5832709, 30, 197, -303⟩ :=
-  odd_advance (k := 8192) block355 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block357 : Valid 5849095 ⟨403146, 5849089, 2, 201, -303⟩ :=
-  odd_advance (k := 8192) block356 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block358 : Valid 5865479 ⟨404178, 5865473, 6, 192, -303⟩ :=
-  odd_advance (k := 8192) block357 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block359 : Valid 5881863 ⟨405237, 5881831, 8, 222, -303⟩ :=
-  odd_advance (k := 8192) block358 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block360 : Valid 5898247 ⟨406314, 5898209, 10, 228, -303⟩ :=
-  odd_advance (k := 8192) block359 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block361 : Valid 5914631 ⟨407392, 5914627, 18, 199, -303⟩ :=
-  odd_advance (k := 8192) block360 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block362 : Valid 5931015 ⟨408458, 5930963, 6, 165, -303⟩ :=
-  odd_advance (k := 8192) block361 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block363 : Valid 5947399 ⟨409507, 5947397, 6, 164, -303⟩ :=
-  odd_advance (k := 8192) block362 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block364 : Valid 5963783 ⟨410553, 5963773, 12, 154, -303⟩ :=
-  odd_advance (k := 8192) block363 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block365 : Valid 5980167 ⟨411588, 5980151, 22, 153, -303⟩ :=
-  odd_advance (k := 8192) block364 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block366 : Valid 5996551 ⟨412628, 5996539, 12, 135, -303⟩ :=
-  odd_advance (k := 8192) block365 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block367 : Valid 6012935 ⟨413694, 6012899, 6, 171, -303⟩ :=
-  odd_advance (k := 8192) block366 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block368 : Valid 6029319 ⟨414770, 6029299, 18, 203, -303⟩ :=
-  odd_advance (k := 8192) block367 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block369 : Valid 6045703 ⟨415781, 6045701, 22, 190, -303⟩ :=
-  odd_advance (k := 8192) block368 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block370 : Valid 6062087 ⟨416824, 6062053, 14, 227, -303⟩ :=
-  odd_advance (k := 8192) block369 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block371 : Valid 6078471 ⟨417872, 6078451, 12, 248, -303⟩ :=
-  odd_advance (k := 8192) block370 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block372 : Valid 6094855 ⟨418898, 6094807, 20, 273, -303⟩ :=
-  odd_advance (k := 8192) block371 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block373 : Valid 6111239 ⟨419976, 6111233, 4, 278, -303⟩ :=
-  odd_advance (k := 8192) block372 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block374 : Valid 6127623 ⟨421015, 6127609, 6, 311, -303⟩ :=
-  odd_advance (k := 8192) block373 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block375 : Valid 6144007 ⟨422062, 6144001, 2, 328, -303⟩ :=
-  odd_advance (k := 8192) block374 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block376 : Valid 6160391 ⟨423118, 6160381, 2, 339, -303⟩ :=
-  odd_advance (k := 8192) block375 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block377 : Valid 6176775 ⟨424171, 6176747, 6, 341, -303⟩ :=
-  odd_advance (k := 8192) block376 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block378 : Valid 6193159 ⟨425185, 6193157, 24, 371, -303⟩ :=
-  odd_advance (k := 8192) block377 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block379 : Valid 6209543 ⟨426258, 6209537, 10, 357, -303⟩ :=
-  odd_advance (k := 8192) block378 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block380 : Valid 6225927 ⟨427275, 6225917, 18, 361, -303⟩ :=
-  odd_advance (k := 8192) block379 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block381 : Valid 6242311 ⟨428334, 6242263, 2, 378, -303⟩ :=
-  odd_advance (k := 8192) block380 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block382 : Valid 6258695 ⟨429386, 6258689, 12, 379, -303⟩ :=
-  odd_advance (k := 8192) block381 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block383 : Valid 6275079 ⟨430437, 6275077, 24, 343, -303⟩ :=
-  odd_advance (k := 8192) block382 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block384 : Valid 6291463 ⟨431501, 6291449, 12, 332, -303⟩ :=
-  odd_advance (k := 8192) block383 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block385 : Valid 6307847 ⟨432589, 6307841, 10, 308, -303⟩ :=
-  odd_advance (k := 8192) block384 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block386 : Valid 6324231 ⟨433627, 6324223, 20, 334, -303⟩ :=
-  odd_advance (k := 8192) block385 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block387 : Valid 6340615 ⟨434668, 6340597, 24, 335, -303⟩ :=
-  odd_advance (k := 8192) block386 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block388 : Valid 6356999 ⟨435710, 6356983, 2, 346, -303⟩ :=
-  odd_advance (k := 8192) block387 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block389 : Valid 6373383 ⟨436729, 6373363, 26, 329, -303⟩ :=
-  odd_advance (k := 8192) block388 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block390 : Valid 6389767 ⟨437743, 6389749, 8, 298, -303⟩ :=
-  odd_advance (k := 8192) block389 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block391 : Valid 6406151 ⟨438799, 6406123, 12, 308, -303⟩ :=
-  odd_advance (k := 8192) block390 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block392 : Valid 6422535 ⟨439839, 6422531, 12, 309, -303⟩ :=
-  odd_advance (k := 8192) block391 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block393 : Valid 6438919 ⟨440861, 6438911, 18, 350, -303⟩ :=
-  odd_advance (k := 8192) block392 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block394 : Valid 6455303 ⟨441921, 6455297, 34, 358, -303⟩ :=
-  odd_advance (k := 8192) block393 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block395 : Valid 6471687 ⟨442962, 6471677, 10, 369, -303⟩ :=
-  odd_advance (k := 8192) block394 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block396 : Valid 6488071 ⟨443986, 6488023, 20, 354, -303⟩ :=
-  odd_advance (k := 8192) block395 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block397 : Valid 6504455 ⟨445060, 6504419, 18, 374, -303⟩ :=
-  odd_advance (k := 8192) block396 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block398 : Valid 6520839 ⟨446095, 6520837, 6, 335, -303⟩ :=
-  odd_advance (k := 8192) block397 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block399 : Valid 6537223 ⟨447139, 6537217, 6, 340, -303⟩ :=
-  odd_advance (k := 8192) block398 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block400 : Valid 6553607 ⟨448181, 6553577, 6, 317, -303⟩ :=
-  odd_advance (k := 8192) block399 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block401 : Valid 6569991 ⟨449226, 6569987, 16, 312, -303⟩ :=
-  odd_advance (k := 8192) block400 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block402 : Valid 6586375 ⟨450297, 6586373, 16, 307, -303⟩ :=
-  odd_advance (k := 8192) block401 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block403 : Valid 6602759 ⟨451338, 6602753, 16, 312, -303⟩ :=
-  odd_advance (k := 8192) block402 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block404 : Valid 6619143 ⟨452413, 6619141, 2, 326, -303⟩ :=
-  odd_advance (k := 8192) block403 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block405 : Valid 6635527 ⟨453415, 6635521, 8, 357, -303⟩ :=
-  odd_advance (k := 8192) block404 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block406 : Valid 6651911 ⟨454451, 6651907, 50, 387, -303⟩ :=
-  odd_advance (k := 8192) block405 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block407 : Valid 6668295 ⟨455485, 6668273, 4, 401, -303⟩ :=
-  odd_advance (k := 8192) block406 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block408 : Valid 6684679 ⟨456518, 6684677, 4, 389, -303⟩ :=
-  odd_advance (k := 8192) block407 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block409 : Valid 6701063 ⟨457563, 6701039, 10, 390, -303⟩ :=
-  odd_advance (k := 8192) block408 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block410 : Valid 6717447 ⟨458635, 6717433, 6, 370, -303⟩ :=
-  odd_advance (k := 8192) block409 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block411 : Valid 6733831 ⟨459678, 6733823, 6, 363, -303⟩ :=
-  odd_advance (k := 8192) block410 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block412 : Valid 6750215 ⟨460717, 6750209, 6, 348, -303⟩ :=
-  odd_advance (k := 8192) block411 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block413 : Valid 6766599 ⟨461773, 6766583, 4, 350, -303⟩ :=
-  odd_advance (k := 8192) block412 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block414 : Valid 6782983 ⟨462805, 6782977, 8, 370, -303⟩ :=
-  odd_advance (k := 8192) block413 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block415 : Valid 6799367 ⟨463830, 6799363, 20, 381, -303⟩ :=
-  odd_advance (k := 8192) block414 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block416 : Valid 6815751 ⟨464881, 6815749, 8, 396, -303⟩ :=
-  odd_advance (k := 8192) block415 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block417 : Valid 6832135 ⟨465924, 6832103, 4, 379, -303⟩ :=
-  odd_advance (k := 8192) block416 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block418 : Valid 6848519 ⟨466968, 6848509, 26, 391, -303⟩ :=
-  odd_advance (k := 8192) block417 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block419 : Valid 6864903 ⟨468043, 6864881, 28, 389, -303⟩ :=
-  odd_advance (k := 8192) block418 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block420 : Valid 6881287 ⟨469088, 6881269, 6, 370, -303⟩ :=
-  odd_advance (k := 8192) block419 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block421 : Valid 6897671 ⟨470141, 6897659, 16, 392, -303⟩ :=
-  odd_advance (k := 8192) block420 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block422 : Valid 6914055 ⟨471171, 6914021, 18, 409, -303⟩ :=
-  odd_advance (k := 8192) block421 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block423 : Valid 6930439 ⟨472202, 6930431, 22, 395, -303⟩ :=
-  odd_advance (k := 8192) block422 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block424 : Valid 6946823 ⟨473247, 6946817, 4, 390, -303⟩ :=
-  odd_advance (k := 8192) block423 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block425 : Valid 6963207 ⟨474315, 6963199, 20, 365, -303⟩ :=
-  odd_advance (k := 8192) block424 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block426 : Valid 6979591 ⟨475355, 6979579, 6, 345, -303⟩ :=
-  odd_advance (k := 8192) block425 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block427 : Valid 6995975 ⟨476387, 6995957, 6, 368, -303⟩ :=
-  odd_advance (k := 8192) block426 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block428 : Valid 7012359 ⟨477414, 7012337, 4, 351, -303⟩ :=
-  odd_advance (k := 8192) block427 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block429 : Valid 7028743 ⟨478480, 7028741, 22, 371, -303⟩ :=
-  odd_advance (k := 8192) block428 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block430 : Valid 7045127 ⟨479542, 7045111, 2, 364, -303⟩ :=
-  odd_advance (k := 8192) block429 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block431 : Valid 7061511 ⟨480584, 7061501, 12, 350, -303⟩ :=
-  odd_advance (k := 8192) block430 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block432 : Valid 7077895 ⟨481615, 7077893, 10, 382, -303⟩ :=
-  odd_advance (k := 8192) block431 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block433 : Valid 7094279 ⟨482658, 7094251, 18, 394, -303⟩ :=
-  odd_advance (k := 8192) block432 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block434 : Valid 7110663 ⟨483716, 7110661, 2, 404, -303⟩ :=
-  odd_advance (k := 8192) block433 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block435 : Valid 7127047 ⟨484730, 7127039, 12, 411, -303⟩ :=
-  odd_advance (k := 8192) block434 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block436 : Valid 7143431 ⟨485754, 7143421, 2, 444, -303⟩ :=
-  odd_advance (k := 8192) block435 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block437 : Valid 7159815 ⟨486795, 7159813, 2, 462, -303⟩ :=
-  odd_advance (k := 8192) block436 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block438 : Valid 7176199 ⟨487819, 7176181, 2, 468, -303⟩ :=
-  odd_advance (k := 8192) block437 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block439 : Valid 7192583 ⟨488857, 7192579, 6, 491, -303⟩ :=
-  odd_advance (k := 8192) block438 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block440 : Valid 7208967 ⟨489886, 7208951, 10, 519, -303⟩ :=
-  odd_advance (k := 8192) block439 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block441 : Valid 7225351 ⟨490926, 7225349, 22, 509, -303⟩ :=
-  odd_advance (k := 8192) block440 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block442 : Valid 7241735 ⟨491959, 7241723, 22, 502, -303⟩ :=
-  odd_advance (k := 8192) block441 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block443 : Valid 7258119 ⟨493001, 7258109, 16, 514, -303⟩ :=
-  odd_advance (k := 8192) block442 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block444 : Valid 7274503 ⟨494050, 7274489, 10, 529, -303⟩ :=
-  odd_advance (k := 8192) block443 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block445 : Valid 7290887 ⟨495089, 7290883, 20, 535, -303⟩ :=
-  odd_advance (k := 8192) block444 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block446 : Valid 7307271 ⟨496117, 7307239, 20, 521, -303⟩ :=
-  odd_advance (k := 8192) block445 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block447 : Valid 7323655 ⟨497155, 7323647, 24, 499, -303⟩ :=
-  odd_advance (k := 8192) block446 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block448 : Valid 7340039 ⟨498177, 7340033, 24, 479, -303⟩ :=
-  odd_advance (k := 8192) block447 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block449 : Valid 7356423 ⟨499213, 7356421, 12, 520, -303⟩ :=
-  odd_advance (k := 8192) block448 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block450 : Valid 7372807 ⟨500241, 7372753, 32, 523, -303⟩ :=
-  odd_advance (k := 8192) block449 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block451 : Valid 7389191 ⟨501293, 7389181, 32, 496, -303⟩ :=
-  odd_advance (k := 8192) block450 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block452 : Valid 7405575 ⟨502304, 7405571, 24, 499, -303⟩ :=
-  odd_advance (k := 8192) block451 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block453 : Valid 7421959 ⟨503345, 7421923, 32, 497, -303⟩ :=
-  odd_advance (k := 8192) block452 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block454 : Valid 7438343 ⟨504379, 7438339, 2, 475, -303⟩ :=
-  odd_advance (k := 8192) block453 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block455 : Valid 7454727 ⟨505432, 7454701, 50, 510, -303⟩ :=
-  odd_advance (k := 8192) block454 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block456 : Valid 7471111 ⟨506438, 7471099, 18, 506, -303⟩ :=
-  odd_advance (k := 8192) block455 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block457 : Valid 7487495 ⟨507492, 7487453, 4, 497, -303⟩ :=
-  odd_advance (k := 8192) block456 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block458 : Valid 7503879 ⟨508496, 7503877, 8, 511, -303⟩ :=
-  odd_advance (k := 8192) block457 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block459 : Valid 7520263 ⟨509526, 7520221, 12, 497, -303⟩ :=
-  odd_advance (k := 8192) block458 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block460 : Valid 7536647 ⟨510552, 7536637, 48, 519, -303⟩ :=
-  odd_advance (k := 8192) block459 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block461 : Valid 7553031 ⟨511619, 7553027, 10, 533, -303⟩ :=
-  odd_advance (k := 8192) block460 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block462 : Valid 7569415 ⟨512631, 7569409, 20, 526, -303⟩ :=
-  odd_advance (k := 8192) block461 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block463 : Valid 7585799 ⟨513644, 7585789, 18, 541, -303⟩ :=
-  odd_advance (k := 8192) block462 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block464 : Valid 7602183 ⟨514704, 7602151, 8, 548, -303⟩ :=
-  odd_advance (k := 8192) block463 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block465 : Valid 7618567 ⟨515748, 7618549, 2, 509, -303⟩ :=
-  odd_advance (k := 8192) block464 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block466 : Valid 7634951 ⟨516786, 7634933, 4, 518, -303⟩ :=
-  odd_advance (k := 8192) block465 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block467 : Valid 7651335 ⟨517817, 7651289, 12, 520, -303⟩ :=
-  odd_advance (k := 8192) block466 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block468 : Valid 7667719 ⟨518854, 7667713, 2, 545, -303⟩ :=
-  odd_advance (k := 8192) block467 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block469 : Valid 7684103 ⟨519883, 7684091, 4, 575, -303⟩ :=
-  odd_advance (k := 8192) block468 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block470 : Valid 7700487 ⟨520938, 7700479, 8, 589, -303⟩ :=
-  odd_advance (k := 8192) block469 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block471 : Valid 7716871 ⟨521963, 7716847, 14, 589, -303⟩ :=
-  odd_advance (k := 8192) block470 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block472 : Valid 7733255 ⟨522988, 7733251, 18, 572, -303⟩ :=
-  odd_advance (k := 8192) block471 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block473 : Valid 7749639 ⟨524006, 7749611, 18, 584, -303⟩ :=
-  odd_advance (k := 8192) block472 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block474 : Valid 7766023 ⟨525034, 7766021, 12, 569, -303⟩ :=
-  odd_advance (k := 8192) block473 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block475 : Valid 7782407 ⟨526068, 7782403, 26, 587, -303⟩ :=
-  odd_advance (k := 8192) block474 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block476 : Valid 7798791 ⟨527071, 7798783, 30, 596, -303⟩ :=
-  odd_advance (k := 8192) block475 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block477 : Valid 7815175 ⟨528136, 7815169, 6, 611, -303⟩ :=
-  odd_advance (k := 8192) block476 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block478 : Valid 7831559 ⟨529147, 7831517, 6, 637, -303⟩ :=
-  odd_advance (k := 8192) block477 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block479 : Valid 7847943 ⟨530217, 7847941, 14, 677, -303⟩ :=
-  odd_advance (k := 8192) block478 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block480 : Valid 7864327 ⟨531251, 7864301, 10, 696, -303⟩ :=
-  odd_advance (k := 8192) block479 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block481 : Valid 7880711 ⟨532285, 7880693, 22, 720, -303⟩ :=
-  odd_advance (k := 8192) block480 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block482 : Valid 7897095 ⟨533327, 7897063, 14, 712, -303⟩ :=
-  odd_advance (k := 8192) block481 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block483 : Valid 7913479 ⟨534348, 7913473, 6, 699, -303⟩ :=
-  odd_advance (k := 8192) block482 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block484 : Valid 7929863 ⟨535374, 7929833, 4, 694, -303⟩ :=
-  odd_advance (k := 8192) block483 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block485 : Valid 7946247 ⟨536416, 7946233, 44, 724, -303⟩ :=
-  odd_advance (k := 8192) block484 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block486 : Valid 7962631 ⟨537430, 7962607, 14, 721, -303⟩ :=
-  odd_advance (k := 8192) block485 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block487 : Valid 7979015 ⟨538473, 7979009, 28, 704, -303⟩ :=
-  odd_advance (k := 8192) block486 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block488 : Valid 7995399 ⟨539493, 7995397, 6, 688, -303⟩ :=
-  odd_advance (k := 8192) block487 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block489 : Valid 8011783 ⟨540516, 8011781, 18, 687, -303⟩ :=
-  odd_advance (k := 8192) block488 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block490 : Valid 8028167 ⟨541541, 8028151, 30, 670, -303⟩ :=
-  odd_advance (k := 8192) block489 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block491 : Valid 8044551 ⟨542557, 8044529, 22, 650, -303⟩ :=
-  odd_advance (k := 8192) block490 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block492 : Valid 8060935 ⟨543604, 8060891, 10, 661, -303⟩ :=
-  odd_advance (k := 8192) block491 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block493 : Valid 8077319 ⟨544629, 8077271, 12, 672, -303⟩ :=
-  odd_advance (k := 8192) block492 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block494 : Valid 8093703 ⟨545637, 8093699, 10, 667, -303⟩ :=
-  odd_advance (k := 8192) block493 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block495 : Valid 8110087 ⟨546645, 8110043, 10, 670, -303⟩ :=
-  odd_advance (k := 8192) block494 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block496 : Valid 8126471 ⟨547711, 8126453, 4, 666, -303⟩ :=
-  odd_advance (k := 8192) block495 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block497 : Valid 8142855 ⟨548711, 8142853, 14, 700, -303⟩ :=
-  odd_advance (k := 8192) block496 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block498 : Valid 8159239 ⟨549752, 8159233, 14, 694, -303⟩ :=
-  odd_advance (k := 8192) block497 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block499 : Valid 8175623 ⟨550772, 8175619, 42, 670, -303⟩ :=
-  odd_advance (k := 8192) block498 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block500 : Valid 8192007 ⟨551814, 8192003, 12, 698, -303⟩ :=
-  odd_advance (k := 8192) block499 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block501 : Valid 8208391 ⟨552857, 8208383, 6, 715, -303⟩ :=
-  odd_advance (k := 8192) block500 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block502 : Valid 8224775 ⟨553882, 8224763, 12, 739, -303⟩ :=
-  odd_advance (k := 8192) block501 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block503 : Valid 8241159 ⟨554924, 8241143, 4, 730, -303⟩ :=
-  odd_advance (k := 8192) block502 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block504 : Valid 8257543 ⟨555941, 8257537, 6, 716, -303⟩ :=
-  odd_advance (k := 8192) block503 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block505 : Valid 8273927 ⟨556957, 8273921, 22, 704, -303⟩ :=
-  odd_advance (k := 8192) block504 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block506 : Valid 8290311 ⟨557991, 8290309, 12, 715, -303⟩ :=
-  odd_advance (k := 8192) block505 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block507 : Valid 8306695 ⟨559034, 8306687, 6, 724, -303⟩ :=
-  odd_advance (k := 8192) block506 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block508 : Valid 8323079 ⟨560058, 8323069, 26, 725, -303⟩ :=
-  odd_advance (k := 8192) block507 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block509 : Valid 8339463 ⟨561069, 8339453, 4, 733, -303⟩ :=
-  odd_advance (k := 8192) block508 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block510 : Valid 8355847 ⟨562128, 8355827, 10, 723, -303⟩ :=
-  odd_advance (k := 8192) block509 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block511 : Valid 8372231 ⟨563125, 8372227, 8, 726, -303⟩ :=
-  odd_advance (k := 8192) block510 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block512 : Valid 8388615 ⟨564162, 8388593, 6, 744, -303⟩ :=
-  odd_advance (k := 8192) block511 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block513 : Valid 8404999 ⟨565184, 8404997, 4, 745, -303⟩ :=
-  odd_advance (k := 8192) block512 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block514 : Valid 8421383 ⟨566213, 8421251, 10, 725, -303⟩ :=
-  odd_advance (k := 8192) block513 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block515 : Valid 8437767 ⟨567227, 8437733, 6, 736, -303⟩ :=
-  odd_advance (k := 8192) block514 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block516 : Valid 8454151 ⟨568233, 8454143, 4, 772, -303⟩ :=
-  odd_advance (k := 8192) block515 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block517 : Valid 8470535 ⟨569251, 8470531, 24, 773, -303⟩ :=
-  odd_advance (k := 8192) block516 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block518 : Valid 8486919 ⟨570304, 8486917, 14, 766, -303⟩ :=
-  odd_advance (k := 8192) block517 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block519 : Valid 8503303 ⟨571333, 8503289, 6, 750, -303⟩ :=
-  odd_advance (k := 8192) block518 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block520 : Valid 8519687 ⟨572365, 8519681, 34, 774, -303⟩ :=
-  odd_advance (k := 8192) block519 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block521 : Valid 8536071 ⟨573414, 8536069, 26, 790, -303⟩ :=
-  odd_advance (k := 8192) block520 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block522 : Valid 8552455 ⟨574441, 8552443, 6, 787, -303⟩ :=
-  odd_advance (k := 8192) block521 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block523 : Valid 8568839 ⟨575459, 8568823, 36, 792, -303⟩ :=
-  odd_advance (k := 8192) block522 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block524 : Valid 8585223 ⟨576519, 8585209, 18, 827, -303⟩ :=
-  odd_advance (k := 8192) block523 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block525 : Valid 8601607 ⟨577540, 8601587, 6, 847, -303⟩ :=
-  odd_advance (k := 8192) block524 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block526 : Valid 8617991 ⟨578579, 8617949, 6, 870, -303⟩ :=
-  odd_advance (k := 8192) block525 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block527 : Valid 8634375 ⟨579591, 8634371, 12, 845, -303⟩ :=
-  odd_advance (k := 8192) block526 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block528 : Valid 8650759 ⟨580619, 8650753, 26, 814, -303⟩ :=
-  odd_advance (k := 8192) block527 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block529 : Valid 8667143 ⟨581656, 8667137, 16, 812, -303⟩ :=
-  odd_advance (k := 8192) block528 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block530 : Valid 8683527 ⟨582667, 8683523, 6, 801, -303⟩ :=
-  odd_advance (k := 8192) block529 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block531 : Valid 8699911 ⟨583705, 8699893, 14, 812, -303⟩ :=
-  odd_advance (k := 8192) block530 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block532 : Valid 8716295 ⟨584751, 8716289, 6, 819, -303⟩ :=
-  odd_advance (k := 8192) block531 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block533 : Valid 8732679 ⟨585791, 8732677, 24, 803, -303⟩ :=
-  odd_advance (k := 8192) block532 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block534 : Valid 8749063 ⟨586798, 8749049, 30, 775, -303⟩ :=
-  odd_advance (k := 8192) block533 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block535 : Valid 8765447 ⟨587844, 8765437, 8, 745, -303⟩ :=
-  odd_advance (k := 8192) block534 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block536 : Valid 8781831 ⟨588866, 8781797, 4, 739, -303⟩ :=
-  odd_advance (k := 8192) block535 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block537 : Valid 8798215 ⟨589895, 8798201, 28, 766, -303⟩ :=
-  odd_advance (k := 8192) block536 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block538 : Valid 8814599 ⟨590909, 8814593, 16, 773, -303⟩ :=
-  odd_advance (k := 8192) block537 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block539 : Valid 8830983 ⟨591932, 8830961, 4, 779, -303⟩ :=
-  odd_advance (k := 8192) block538 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block540 : Valid 8847367 ⟨592936, 8847359, 6, 780, -303⟩ :=
-  odd_advance (k := 8192) block539 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block541 : Valid 8863751 ⟨593957, 8863703, 6, 756, -303⟩ :=
-  odd_advance (k := 8192) block540 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block542 : Valid 8880135 ⟨594979, 8880107, 6, 748, -303⟩ :=
-  odd_advance (k := 8192) block541 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block543 : Valid 8896519 ⟨596001, 8896507, 20, 771, -303⟩ :=
-  odd_advance (k := 8192) block542 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block544 : Valid 8912903 ⟨597015, 8912887, 24, 766, -303⟩ :=
-  odd_advance (k := 8192) block543 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block545 : Valid 8929287 ⟨598070, 8929253, 22, 728, -303⟩ :=
-  odd_advance (k := 8192) block544 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block546 : Valid 8945671 ⟨599086, 8945669, 6, 734, -303⟩ :=
-  odd_advance (k := 8192) block545 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block547 : Valid 8962055 ⟨600099, 8962039, 12, 726, -303⟩ :=
-  odd_advance (k := 8192) block546 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block548 : Valid 8978439 ⟨601107, 8978381, 4, 701, -303⟩ :=
-  odd_advance (k := 8192) block547 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block549 : Valid 8994823 ⟨602154, 8994781, 2, 673, -303⟩ :=
-  odd_advance (k := 8192) block548 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block550 : Valid 9011207 ⟨603142, 9011201, 18, 665, -303⟩ :=
-  odd_advance (k := 8192) block549 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block551 : Valid 9027591 ⟨604155, 9027587, 28, 665, -303⟩ :=
-  odd_advance (k := 8192) block550 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block552 : Valid 9043975 ⟨605169, 9043967, 4, 658, -303⟩ :=
-  odd_advance (k := 8192) block551 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block553 : Valid 9060359 ⟨606181, 9060349, 26, 659, -303⟩ :=
-  odd_advance (k := 8192) block552 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block554 : Valid 9076743 ⟨607197, 9076733, 10, 654, -303⟩ :=
-  odd_advance (k := 8192) block553 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block555 : Valid 9093127 ⟨608243, 9093121, 12, 651, -303⟩ :=
-  odd_advance (k := 8192) block554 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block556 : Valid 9109511 ⟨609267, 9109483, 14, 652, -303⟩ :=
-  odd_advance (k := 8192) block555 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block557 : Valid 9125895 ⟨610262, 9125891, 4, 645, -303⟩ :=
-  odd_advance (k := 8192) block556 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block558 : Valid 9142279 ⟨611305, 9142229, 22, 648, -303⟩ :=
-  odd_advance (k := 8192) block557 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block559 : Valid 9158663 ⟨612311, 9158651, 52, 680, -303⟩ :=
-  odd_advance (k := 8192) block558 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block560 : Valid 9175047 ⟨613333, 9175037, 24, 687, -303⟩ :=
-  odd_advance (k := 8192) block559 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block561 : Valid 9191431 ⟨614373, 9191423, 6, 655, -303⟩ :=
-  odd_advance (k := 8192) block560 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block562 : Valid 9207815 ⟨615392, 9207787, 14, 655, -303⟩ :=
-  odd_advance (k := 8192) block561 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block563 : Valid 9224199 ⟨616438, 9224197, 6, 646, -303⟩ :=
-  odd_advance (k := 8192) block562 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block564 : Valid 9240583 ⟨617463, 9240523, 14, 609, -303⟩ :=
-  odd_advance (k := 8192) block563 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block565 : Valid 9256967 ⟨618492, 9256963, 6, 618, -303⟩ :=
-  odd_advance (k := 8192) block564 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block566 : Valid 9273351 ⟨619510, 9273323, 6, 606, -303⟩ :=
-  odd_advance (k := 8192) block565 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block567 : Valid 9289735 ⟨620525, 9289733, 70, 630, -303⟩ :=
-  odd_advance (k := 8192) block566 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block568 : Valid 9306119 ⟨621558, 9306097, 18, 630, -303⟩ :=
-  odd_advance (k := 8192) block567 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block569 : Valid 9322503 ⟨622560, 9322501, 8, 620, -303⟩ :=
-  odd_advance (k := 8192) block568 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block570 : Valid 9338887 ⟨623600, 9338881, 18, 651, -303⟩ :=
-  odd_advance (k := 8192) block569 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block571 : Valid 9355271 ⟨624624, 9355267, 18, 661, -303⟩ :=
-  odd_advance (k := 8192) block570 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block572 : Valid 9371655 ⟨625656, 9371651, 22, 644, -303⟩ :=
-  odd_advance (k := 8192) block571 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block573 : Valid 9388039 ⟨626658, 9388031, 24, 665, -303⟩ :=
-  odd_advance (k := 8192) block572 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block574 : Valid 9404423 ⟨627669, 9404399, 6, 713, -303⟩ :=
-  odd_advance (k := 8192) block573 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block575 : Valid 9420807 ⟨628687, 9420793, 36, 735, -303⟩ :=
-  odd_advance (k := 8192) block574 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block576 : Valid 9437191 ⟨629686, 9437189, 10, 726, -303⟩ :=
-  odd_advance (k := 8192) block575 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block577 : Valid 9453575 ⟨630704, 9453569, 10, 736, -303⟩ :=
-  odd_advance (k := 8192) block576 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block578 : Valid 9469959 ⟨631719, 9469939, 2, 714, -303⟩ :=
-  odd_advance (k := 8192) block577 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block579 : Valid 9486343 ⟨632731, 9486331, 14, 726, -303⟩ :=
-  odd_advance (k := 8192) block578 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block580 : Valid 9502727 ⟨633755, 9502723, 2, 721, -303⟩ :=
-  odd_advance (k := 8192) block579 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block581 : Valid 9519111 ⟨634771, 9519109, 36, 726, -303⟩ :=
-  odd_advance (k := 8192) block580 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block582 : Valid 9535495 ⟨635803, 9535469, 18, 748, -303⟩ :=
-  odd_advance (k := 8192) block581 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block583 : Valid 9551879 ⟨636803, 9551837, 4, 726, -303⟩ :=
-  odd_advance (k := 8192) block582 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block584 : Valid 9568263 ⟨637820, 9568259, 40, 741, -303⟩ :=
-  odd_advance (k := 8192) block583 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block585 : Valid 9584647 ⟨638885, 9584639, 6, 715, -303⟩ :=
-  odd_advance (k := 8192) block584 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block586 : Valid 9601031 ⟨639915, 9601027, 14, 692, -303⟩ :=
-  odd_advance (k := 8192) block585 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block587 : Valid 9617415 ⟨640926, 9617371, 2, 681, -303⟩ :=
-  odd_advance (k := 8192) block586 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block588 : Valid 9633799 ⟨641939, 9633797, 10, 702, -303⟩ :=
-  odd_advance (k := 8192) block587 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block589 : Valid 9650183 ⟨642972, 9650171, 4, 695, -303⟩ :=
-  odd_advance (k := 8192) block588 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block590 : Valid 9666567 ⟨643991, 9666563, 12, 695, -303⟩ :=
-  odd_advance (k := 8192) block589 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block591 : Valid 9682951 ⟨645019, 9682919, 18, 693, -303⟩ :=
-  odd_advance (k := 8192) block590 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block592 : Valid 9699335 ⟨646005, 9699331, 8, 712, -303⟩ :=
-  odd_advance (k := 8192) block591 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block593 : Valid 9715719 ⟨647024, 9715709, 12, 708, -303⟩ :=
-  odd_advance (k := 8192) block592 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block594 : Valid 9732103 ⟨648052, 9732097, 6, 720, -303⟩ :=
-  odd_advance (k := 8192) block593 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block595 : Valid 9748487 ⟨649083, 9748469, 12, 735, -303⟩ :=
-  odd_advance (k := 8192) block594 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block596 : Valid 9764871 ⟨650081, 9764863, 14, 738, -303⟩ :=
-  odd_advance (k := 8192) block595 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block597 : Valid 9781255 ⟨651087, 9781249, 12, 738, -303⟩ :=
-  odd_advance (k := 8192) block596 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block598 : Valid 9797639 ⟨652113, 9797603, 52, 735, -303⟩ :=
-  odd_advance (k := 8192) block597 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block599 : Valid 9814023 ⟨653128, 9813997, 26, 723, -303⟩ :=
-  odd_advance (k := 8192) block598 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block600 : Valid 9830407 ⟨654169, 9830393, 16, 729, -303⟩ :=
-  odd_advance (k := 8192) block599 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block601 : Valid 9846791 ⟨655159, 9846779, 36, 749, -303⟩ :=
-  odd_advance (k := 8192) block600 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block602 : Valid 9863175 ⟨656180, 9863171, 22, 763, -303⟩ :=
-  odd_advance (k := 8192) block601 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block603 : Valid 9879559 ⟨657175, 9879557, 36, 753, -303⟩ :=
-  odd_advance (k := 8192) block602 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block604 : Valid 9895943 ⟨658197, 9895939, 50, 749, -303⟩ :=
-  odd_advance (k := 8192) block603 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block605 : Valid 9912327 ⟨659196, 9912313, 2, 763, -303⟩ :=
-  odd_advance (k := 8192) block604 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block606 : Valid 9928711 ⟨660195, 9928693, 14, 763, -303⟩ :=
-  odd_advance (k := 8192) block605 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block607 : Valid 9945095 ⟨661226, 9945077, 6, 749, -303⟩ :=
-  odd_advance (k := 8192) block606 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block608 : Valid 9961479 ⟨662225, 9961463, 4, 745, -303⟩ :=
-  odd_advance (k := 8192) block607 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block609 : Valid 9977863 ⟨663238, 9977839, 20, 742, -303⟩ :=
-  odd_advance (k := 8192) block608 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block610 : Valid 9994247 ⟨664227, 9994223, 4, 736, -303⟩ :=
-  odd_advance (k := 8192) block609 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block611 : Valid 10010631 ⟨665236, 10010629, 36, 757, -303⟩ :=
-  odd_advance (k := 8192) block610 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block612 : Valid 10027015 ⟨666269, 10027009, 30, 723, -303⟩ :=
-  odd_advance (k := 8192) block611 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block613 : Valid 10043399 ⟨667291, 10043351, 4, 686, -303⟩ :=
-  odd_advance (k := 8192) block612 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block614 : Valid 10059783 ⟨668322, 10059761, 4, 705, -303⟩ :=
-  odd_advance (k := 8192) block613 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block615 : Valid 10076167 ⟨669331, 10076161, 2, 698, -303⟩ :=
-  odd_advance (k := 8192) block614 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block616 : Valid 10092551 ⟨670352, 10092547, 8, 686, -303⟩ :=
-  odd_advance (k := 8192) block615 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block617 : Valid 10108935 ⟨671367, 10108933, 6, 682, -303⟩ :=
-  odd_advance (k := 8192) block616 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block618 : Valid 10125319 ⟨672389, 10125317, 10, 682, -303⟩ :=
-  odd_advance (k := 8192) block617 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block619 : Valid 10141703 ⟨673401, 10141667, 36, 665, -303⟩ :=
-  odd_advance (k := 8192) block618 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block620 : Valid 10158087 ⟨674424, 10158079, 2, 669, -303⟩ :=
-  odd_advance (k := 8192) block619 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block621 : Valid 10174471 ⟨675423, 10174457, 4, 660, -303⟩ :=
-  odd_advance (k := 8192) block620 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block622 : Valid 10190855 ⟨676426, 10190827, 8, 664, -303⟩ :=
-  odd_advance (k := 8192) block621 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block623 : Valid 10207239 ⟨677425, 10207229, 28, 648, -303⟩ :=
-  odd_advance (k := 8192) block622 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block624 : Valid 10223623 ⟨678427, 10223621, 4, 681, -303⟩ :=
-  odd_advance (k := 8192) block623 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block625 : Valid 10240007 ⟨679460, 10239989, 16, 680, -303⟩ :=
-  odd_advance (k := 8192) block624 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block626 : Valid 10256391 ⟨680469, 10256369, 16, 701, -303⟩ :=
-  odd_advance (k := 8192) block625 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block627 : Valid 10272775 ⟨681497, 10272767, 4, 690, -303⟩ :=
-  odd_advance (k := 8192) block626 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block628 : Valid 10289159 ⟨682512, 10289141, 12, 724, -303⟩ :=
-  odd_advance (k := 8192) block627 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block629 : Valid 10305543 ⟨683511, 10305539, 18, 716, -303⟩ :=
-  odd_advance (k := 8192) block628 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block630 : Valid 10321927 ⟨684517, 10321919, 18, 709, -303⟩ :=
-  odd_advance (k := 8192) block629 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block631 : Valid 10338311 ⟨685552, 10338287, 18, 708, -303⟩ :=
-  odd_advance (k := 8192) block630 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block632 : Valid 10354695 ⟨686546, 10354667, 10, 694, -303⟩ :=
-  odd_advance (k := 8192) block631 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block633 : Valid 10371079 ⟨687583, 10371077, 18, 680, -303⟩ :=
-  odd_advance (k := 8192) block632 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block634 : Valid 10387463 ⟨688587, 10387427, 30, 688, -303⟩ :=
-  odd_advance (k := 8192) block633 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block635 : Valid 10403847 ⟨689631, 10403839, 8, 698, -303⟩ :=
-  odd_advance (k := 8192) block634 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block636 : Valid 10420231 ⟨690645, 10420217, 34, 716, -303⟩ :=
-  odd_advance (k := 8192) block635 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block637 : Valid 10436615 ⟨691663, 10436609, 6, 700, -303⟩ :=
-  odd_advance (k := 8192) block636 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block638 : Valid 10452999 ⟨692668, 10452997, 24, 729, -303⟩ :=
-  odd_advance (k := 8192) block637 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block639 : Valid 10469383 ⟨693706, 10469363, 42, 733, -303⟩ :=
-  odd_advance (k := 8192) block638 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block640 : Valid 10485767 ⟨694715, 10485751, 20, 725, -303⟩ :=
-  odd_advance (k := 8192) block639 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block641 : Valid 10502151 ⟨695741, 10502143, 12, 757, -303⟩ :=
-  odd_advance (k := 8192) block640 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block642 : Valid 10518535 ⟨696755, 10518527, 4, 764, -303⟩ :=
-  odd_advance (k := 8192) block641 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block643 : Valid 10534919 ⟨697748, 10534913, 10, 782, -303⟩ :=
-  odd_advance (k := 8192) block642 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block644 : Valid 10551303 ⟨698782, 10551301, 38, 780, -303⟩ :=
-  odd_advance (k := 8192) block643 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block645 : Valid 10567687 ⟨699809, 10567679, 6, 769, -303⟩ :=
-  odd_advance (k := 8192) block644 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block646 : Valid 10584071 ⟨700801, 10584061, 32, 774, -303⟩ :=
-  odd_advance (k := 8192) block645 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block647 : Valid 10600455 ⟨701814, 10600439, 28, 758, -303⟩ :=
-  odd_advance (k := 8192) block646 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block648 : Valid 10616839 ⟨702825, 10616831, 40, 763, -303⟩ :=
-  odd_advance (k := 8192) block647 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block649 : Valid 10633223 ⟨703836, 10633219, 26, 750, -303⟩ :=
-  odd_advance (k := 8192) block648 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block650 : Valid 10649607 ⟨704868, 10649593, 12, 764, -303⟩ :=
-  odd_advance (k := 8192) block649 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block651 : Valid 10665991 ⟨705867, 10665983, 4, 760, -303⟩ :=
-  odd_advance (k := 8192) block650 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block652 : Valid 10682375 ⟨706918, 10682339, 22, 745, -303⟩ :=
-  odd_advance (k := 8192) block651 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block653 : Valid 10698759 ⟨707937, 10698757, 26, 748, -303⟩ :=
-  odd_advance (k := 8192) block652 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block654 : Valid 10715143 ⟨708965, 10715141, 4, 746, -303⟩ :=
-  odd_advance (k := 8192) block653 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block655 : Valid 10731527 ⟨709966, 10731509, 10, 748, -303⟩ :=
-  odd_advance (k := 8192) block654 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block656 : Valid 10747911 ⟨710975, 10747903, 14, 734, -303⟩ :=
-  odd_advance (k := 8192) block655 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block657 : Valid 10764295 ⟨711975, 10764293, 82, 713, -303⟩ :=
-  odd_advance (k := 8192) block656 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block658 : Valid 10780679 ⟨712974, 10780673, 12, 716, -303⟩ :=
-  odd_advance (k := 8192) block657 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block659 : Valid 10797063 ⟨713970, 10797053, 10, 714, -303⟩ :=
-  odd_advance (k := 8192) block658 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block660 : Valid 10813447 ⟨714997, 10813423, 20, 693, -303⟩ :=
-  odd_advance (k := 8192) block659 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block661 : Valid 10829831 ⟨715980, 10829801, 30, 696, -303⟩ :=
-  odd_advance (k := 8192) block660 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block662 : Valid 10846215 ⟨717018, 10846193, 34, 706, -303⟩ :=
-  odd_advance (k := 8192) block661 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block663 : Valid 10862599 ⟨718038, 10862597, 6, 729, -303⟩ :=
-  odd_advance (k := 8192) block662 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block664 : Valid 10878983 ⟨719035, 10878979, 18, 722, -303⟩ :=
-  odd_advance (k := 8192) block663 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block665 : Valid 10895367 ⟨720039, 10895363, 4, 702, -303⟩ :=
-  odd_advance (k := 8192) block664 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block666 : Valid 10911751 ⟨721069, 10911731, 34, 703, -303⟩ :=
-  odd_advance (k := 8192) block665 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block667 : Valid 10928135 ⟨722087, 10928131, 30, 708, -303⟩ :=
-  odd_advance (k := 8192) block666 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block668 : Valid 10944519 ⟨723103, 10944511, 2, 700, -303⟩ :=
-  odd_advance (k := 8192) block667 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block669 : Valid 10960903 ⟨724116, 10960889, 18, 672, -303⟩ :=
-  odd_advance (k := 8192) block668 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block670 : Valid 10977287 ⟨725123, 10977259, 8, 700, -303⟩ :=
-  odd_advance (k := 8192) block669 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block671 : Valid 10993671 ⟨726127, 10993669, 32, 695, -303⟩ :=
-  odd_advance (k := 8192) block670 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block672 : Valid 11010055 ⟨727127, 11010037, 8, 666, -303⟩ :=
-  odd_advance (k := 8192) block671 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block673 : Valid 11026439 ⟨728125, 11026423, 26, 657, -303⟩ :=
-  odd_advance (k := 8192) block672 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block674 : Valid 11042823 ⟨729130, 11042813, 6, 689, -303⟩ :=
-  odd_advance (k := 8192) block673 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block675 : Valid 11059207 ⟨730170, 11059201, 14, 683, -303⟩ :=
-  odd_advance (k := 8192) block674 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block676 : Valid 11075591 ⟨731185, 11075573, 6, 694, -303⟩ :=
-  odd_advance (k := 8192) block675 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block677 : Valid 11091975 ⟨732204, 11091959, 12, 675, -303⟩ :=
-  odd_advance (k := 8192) block676 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block678 : Valid 11108359 ⟨733216, 11108347, 6, 677, -303⟩ :=
-  odd_advance (k := 8192) block677 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block679 : Valid 11124743 ⟨734213, 11124731, 4, 725, -303⟩ :=
-  odd_advance (k := 8192) block678 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block680 : Valid 11141127 ⟨735202, 11141113, 2, 747, -303⟩ :=
-  odd_advance (k := 8192) block679 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block681 : Valid 11157511 ⟨736234, 11157499, 6, 736, -303⟩ :=
-  odd_advance (k := 8192) block680 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block682 : Valid 11173895 ⟨737254, 11173873, 14, 726, -303⟩ :=
-  odd_advance (k := 8192) block681 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block683 : Valid 11190279 ⟨738274, 11190269, 18, 733, -303⟩ :=
-  odd_advance (k := 8192) block682 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block684 : Valid 11206663 ⟨739283, 11206649, 22, 734, -303⟩ :=
-  odd_advance (k := 8192) block683 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block685 : Valid 11223047 ⟨740276, 11223031, 24, 746, -303⟩ :=
-  odd_advance (k := 8192) block684 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block686 : Valid 11239431 ⟨741276, 11239429, 2, 722, -303⟩ :=
-  odd_advance (k := 8192) block685 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block687 : Valid 11255815 ⟨742309, 11255813, 22, 718, -303⟩ :=
-  odd_advance (k := 8192) block686 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block688 : Valid 11272199 ⟨743287, 11272193, 12, 748, -303⟩ :=
-  odd_advance (k := 8192) block687 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block689 : Valid 11288583 ⟨744299, 11288579, 12, 752, -303⟩ :=
-  odd_advance (k := 8192) block688 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block690 : Valid 11304967 ⟨745299, 11304961, 2, 742, -303⟩ :=
-  odd_advance (k := 8192) block689 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block691 : Valid 11321351 ⟨746316, 11321347, 18, 756, -303⟩ :=
-  odd_advance (k := 8192) block690 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block692 : Valid 11337735 ⟨747322, 11337727, 26, 780, -303⟩ :=
-  odd_advance (k := 8192) block691 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block693 : Valid 11354119 ⟨748328, 11354099, 18, 772, -303⟩ :=
-  odd_advance (k := 8192) block692 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block694 : Valid 11370503 ⟨749316, 11370497, 48, 792, -303⟩ :=
-  odd_advance (k := 8192) block693 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block695 : Valid 11386887 ⟨750331, 11386883, 6, 759, -303⟩ :=
-  odd_advance (k := 8192) block694 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block696 : Valid 11403271 ⟨751332, 11403247, 26, 757, -303⟩ :=
-  odd_advance (k := 8192) block695 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block697 : Valid 11419655 ⟨752342, 11419651, 18, 766, -303⟩ :=
-  odd_advance (k := 8192) block696 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block698 : Valid 11436039 ⟨753326, 11436023, 10, 760, -303⟩ :=
-  odd_advance (k := 8192) block697 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block699 : Valid 11452423 ⟨754334, 11452403, 16, 772, -303⟩ :=
-  odd_advance (k := 8192) block698 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block700 : Valid 11468807 ⟨755375, 11468801, 4, 769, -303⟩ :=
-  odd_advance (k := 8192) block699 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block701 : Valid 11485191 ⟨756374, 11485157, 6, 772, -303⟩ :=
-  odd_advance (k := 8192) block700 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block702 : Valid 11501575 ⟨757391, 11501569, 12, 780, -303⟩ :=
-  odd_advance (k := 8192) block701 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block703 : Valid 11517959 ⟨758371, 11517953, 4, 785, -303⟩ :=
-  odd_advance (k := 8192) block702 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block704 : Valid 11534343 ⟨759400, 11534329, 20, 798, -303⟩ :=
-  odd_advance (k := 8192) block703 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block705 : Valid 11550727 ⟨760434, 11550719, 6, 795, -303⟩ :=
-  odd_advance (k := 8192) block704 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block706 : Valid 11567111 ⟨761444, 11567099, 22, 797, -303⟩ :=
-  odd_advance (k := 8192) block705 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block707 : Valid 11583495 ⟨762447, 11583493, 30, 794, -303⟩ :=
-  odd_advance (k := 8192) block706 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block708 : Valid 11599879 ⟨763448, 11599873, 6, 787, -303⟩ :=
-  odd_advance (k := 8192) block707 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block709 : Valid 11616263 ⟨764502, 11616251, 4, 797, -303⟩ :=
-  odd_advance (k := 8192) block708 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block710 : Valid 11632647 ⟨765517, 11632637, 4, 770, -303⟩ :=
-  odd_advance (k := 8192) block709 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block711 : Valid 11649031 ⟨766490, 11649023, 10, 783, -303⟩ :=
-  odd_advance (k := 8192) block710 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block712 : Valid 11665415 ⟨767513, 11665403, 12, 765, -303⟩ :=
-  odd_advance (k := 8192) block711 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block713 : Valid 11681799 ⟨768488, 11681779, 2, 775, -303⟩ :=
-  odd_advance (k := 8192) block712 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block714 : Valid 11698183 ⟨769516, 11698171, 54, 785, -303⟩ :=
-  odd_advance (k := 8192) block713 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block715 : Valid 11714567 ⟨770518, 11714539, 8, 788, -303⟩ :=
-  odd_advance (k := 8192) block714 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block716 : Valid 11730951 ⟨771517, 11730949, 18, 775, -303⟩ :=
-  odd_advance (k := 8192) block715 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block717 : Valid 11747335 ⟨772529, 11747317, 20, 787, -303⟩ :=
-  odd_advance (k := 8192) block716 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block718 : Valid 11763719 ⟨773527, 11763707, 16, 791, -303⟩ :=
-  odd_advance (k := 8192) block717 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block719 : Valid 11780103 ⟨774522, 11780101, 20, 763, -303⟩ :=
-  odd_advance (k := 8192) block718 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block720 : Valid 11796487 ⟨775548, 11796469, 2, 765, -303⟩ :=
-  odd_advance (k := 8192) block719 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block721 : Valid 11812871 ⟨776558, 11812849, 30, 776, -303⟩ :=
-  odd_advance (k := 8192) block720 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block722 : Valid 11829255 ⟨777578, 11829253, 26, 792, -303⟩ :=
-  odd_advance (k := 8192) block721 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block723 : Valid 11845639 ⟨778538, 11845619, 10, 805, -303⟩ :=
-  odd_advance (k := 8192) block722 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block724 : Valid 11862023 ⟨779562, 11862013, 6, 808, -303⟩ :=
-  odd_advance (k := 8192) block723 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block725 : Valid 11878407 ⟨780581, 11878403, 16, 808, -303⟩ :=
-  odd_advance (k := 8192) block724 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block726 : Valid 11894791 ⟨781574, 11894767, 8, 803, -303⟩ :=
-  odd_advance (k := 8192) block725 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block727 : Valid 11911175 ⟨782591, 11911127, 6, 828, -303⟩ :=
-  odd_advance (k := 8192) block726 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block728 : Valid 11927559 ⟨783617, 11927551, 18, 812, -303⟩ :=
-  odd_advance (k := 8192) block727 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block729 : Valid 11943943 ⟨784612, 11943941, 12, 818, -303⟩ :=
-  odd_advance (k := 8192) block728 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block730 : Valid 11960327 ⟨785646, 11960309, 12, 802, -303⟩ :=
-  odd_advance (k := 8192) block729 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block731 : Valid 11976711 ⟨786639, 11976703, 6, 796, -303⟩ :=
-  odd_advance (k := 8192) block730 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block732 : Valid 11993095 ⟨787642, 11993083, 6, 822, -303⟩ :=
-  odd_advance (k := 8192) block731 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block733 : Valid 12009479 ⟨788621, 12009469, 26, 764, -303⟩ :=
-  odd_advance (k := 8192) block732 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block734 : Valid 12025863 ⟨789634, 12025823, 10, 760, -303⟩ :=
-  odd_advance (k := 8192) block733 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block735 : Valid 12042247 ⟨790634, 12042241, 44, 723, -303⟩ :=
-  odd_advance (k := 8192) block734 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block736 : Valid 12058631 ⟨791651, 12058621, 12, 713, -303⟩ :=
-  odd_advance (k := 8192) block735 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block737 : Valid 12075015 ⟨792660, 12075001, 12, 691, -303⟩ :=
-  odd_advance (k := 8192) block736 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block738 : Valid 12091399 ⟨793649, 12091381, 2, 713, -303⟩ :=
-  odd_advance (k := 8192) block737 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block739 : Valid 12107783 ⟨794639, 12107759, 10, 741, -303⟩ :=
-  odd_advance (k := 8192) block738 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block740 : Valid 12124167 ⟨795652, 12124163, 6, 761, -303⟩ :=
-  odd_advance (k := 8192) block739 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block741 : Valid 12140551 ⟨796654, 12140549, 6, 733, -303⟩ :=
-  odd_advance (k := 8192) block740 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block742 : Valid 12156935 ⟨797671, 12156899, 52, 726, -303⟩ :=
-  odd_advance (k := 8192) block741 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block743 : Valid 12173319 ⟨798663, 12173303, 4, 721, -303⟩ :=
-  odd_advance (k := 8192) block742 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block744 : Valid 12189703 ⟨799657, 12189677, 30, 744, -303⟩ :=
-  odd_advance (k := 8192) block743 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block745 : Valid 12206087 ⟨800645, 12206081, 24, 747, -303⟩ :=
-  odd_advance (k := 8192) block744 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block746 : Valid 12222471 ⟨801663, 12222461, 28, 726, -303⟩ :=
-  odd_advance (k := 8192) block745 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block747 : Valid 12238855 ⟨802684, 12238843, 44, 720, -303⟩ :=
-  odd_advance (k := 8192) block746 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block748 : Valid 12255239 ⟨803670, 12255227, 48, 711, -303⟩ :=
-  odd_advance (k := 8192) block747 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block749 : Valid 12271623 ⟨804683, 12271621, 8, 721, -303⟩ :=
-  odd_advance (k := 8192) block748 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block750 : Valid 12288007 ⟨805679, 12287999, 6, 726, -303⟩ :=
-  odd_advance (k := 8192) block749 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block751 : Valid 12304391 ⟨806701, 12304373, 10, 735, -303⟩ :=
-  odd_advance (k := 8192) block750 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block752 : Valid 12320775 ⟨807738, 12320773, 20, 706, -303⟩ :=
-  odd_advance (k := 8192) block751 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block753 : Valid 12337159 ⟨808715, 12337133, 24, 723, -303⟩ :=
-  odd_advance (k := 8192) block752 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block754 : Valid 12353543 ⟨809704, 12353533, 12, 707, -303⟩ :=
-  odd_advance (k := 8192) block753 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block755 : Valid 12369927 ⟨810772, 12369919, 32, 686, -303⟩ :=
-  odd_advance (k := 8192) block754 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block756 : Valid 12386311 ⟨811761, 12386299, 6, 666, -303⟩ :=
-  odd_advance (k := 8192) block755 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block757 : Valid 12402695 ⟨812762, 12402679, 12, 674, -303⟩ :=
-  odd_advance (k := 8192) block756 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block758 : Valid 12419079 ⟨813782, 12419063, 42, 711, -303⟩ :=
-  odd_advance (k := 8192) block757 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block759 : Valid 12435463 ⟨814785, 12435431, 10, 679, -303⟩ :=
-  odd_advance (k := 8192) block758 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block760 : Valid 12451847 ⟨815781, 12451843, 2, 680, -303⟩ :=
-  odd_advance (k := 8192) block759 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block761 : Valid 12468231 ⟨816778, 12468229, 2, 643, -303⟩ :=
-  odd_advance (k := 8192) block760 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block762 : Valid 12484615 ⟨817804, 12484609, 6, 636, -303⟩ :=
-  odd_advance (k := 8192) block761 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block763 : Valid 12500999 ⟨818755, 12500989, 12, 631, -303⟩ :=
-  odd_advance (k := 8192) block762 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block764 : Valid 12517383 ⟨819767, 12517339, 20, 661, -303⟩ :=
-  odd_advance (k := 8192) block763 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block765 : Valid 12533767 ⟨820782, 12533753, 16, 689, -303⟩ :=
-  odd_advance (k := 8192) block764 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block766 : Valid 12550151 ⟨821758, 12550147, 24, 703, -303⟩ :=
-  odd_advance (k := 8192) block765 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block767 : Valid 12566535 ⟨822737, 12566509, 36, 685, -303⟩ :=
-  odd_advance (k := 8192) block766 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block768 : Valid 12582919 ⟨823749, 12582917, 24, 685, -303⟩ :=
-  odd_advance (k := 8192) block767 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block769 : Valid 12599303 ⟨824752, 12599297, 66, 677, -303⟩ :=
-  odd_advance (k := 8192) block768 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block770 : Valid 12615687 ⟨825768, 12615653, 30, 689, -303⟩ :=
-  odd_advance (k := 8192) block769 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block771 : Valid 12632071 ⟨826787, 12632057, 6, 689, -303⟩ :=
-  odd_advance (k := 8192) block770 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block772 : Valid 12648455 ⟨827785, 12648451, 12, 682, -303⟩ :=
-  odd_advance (k := 8192) block771 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block773 : Valid 12664839 ⟨828769, 12664829, 22, 695, -303⟩ :=
-  odd_advance (k := 8192) block772 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block774 : Valid 12681223 ⟨829785, 12681217, 8, 693, -303⟩ :=
-  odd_advance (k := 8192) block773 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block775 : Valid 12697607 ⟨830773, 12697579, 36, 699, -303⟩ :=
-  odd_advance (k := 8192) block774 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block776 : Valid 12713991 ⟨831786, 12713989, 30, 686, -303⟩ :=
-  odd_advance (k := 8192) block775 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block777 : Valid 12730375 ⟨832798, 12730363, 14, 697, -303⟩ :=
-  odd_advance (k := 8192) block776 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block778 : Valid 12746759 ⟨833831, 12746737, 26, 646, -303⟩ :=
-  odd_advance (k := 8192) block777 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block779 : Valid 12763143 ⟨834839, 12763133, 10, 636, -303⟩ :=
-  odd_advance (k := 8192) block778 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block780 : Valid 12779527 ⟨835854, 12779483, 34, 616, -303⟩ :=
-  odd_advance (k := 8192) block779 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block781 : Valid 12795911 ⟨836832, 12795907, 30, 597, -303⟩ :=
-  odd_advance (k := 8192) block780 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block782 : Valid 12812295 ⟨837842, 12812291, 48, 575, -303⟩ :=
-  odd_advance (k := 8192) block781 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block783 : Valid 12828679 ⟨838844, 12828661, 12, 581, -303⟩ :=
-  odd_advance (k := 8192) block782 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block784 : Valid 12845063 ⟨839844, 12845033, 46, 592, -303⟩ :=
-  odd_advance (k := 8192) block783 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block785 : Valid 12861447 ⟨840866, 12861427, 6, 614, -303⟩ :=
-  odd_advance (k := 8192) block784 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block786 : Valid 12877831 ⟨841863, 12877807, 50, 624, -303⟩ :=
-  odd_advance (k := 8192) block785 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block787 : Valid 12894215 ⟨842860, 12894197, 10, 628, -303⟩ :=
-  odd_advance (k := 8192) block786 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block788 : Valid 12910599 ⟨843827, 12910591, 14, 634, -303⟩ :=
-  odd_advance (k := 8192) block787 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block789 : Valid 12926983 ⟨844809, 12926981, 24, 646, -303⟩ :=
-  odd_advance (k := 8192) block788 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block790 : Valid 12943367 ⟨845799, 12943327, 30, 671, -303⟩ :=
-  odd_advance (k := 8192) block789 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block791 : Valid 12959751 ⟨846797, 12959677, 8, 672, -303⟩ :=
-  odd_advance (k := 8192) block790 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block792 : Valid 12976135 ⟨847798, 12976121, 12, 686, -303⟩ :=
-  odd_advance (k := 8192) block791 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block793 : Valid 12992519 ⟨848776, 12992501, 12, 670, -303⟩ :=
-  odd_advance (k := 8192) block792 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block794 : Valid 13008903 ⟨849801, 13008883, 2, 667, -303⟩ :=
-  odd_advance (k := 8192) block793 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block795 : Valid 13025287 ⟨850803, 13025267, 36, 700, -303⟩ :=
-  odd_advance (k := 8192) block794 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block796 : Valid 13041671 ⟨851787, 13041661, 14, 684, -303⟩ :=
-  odd_advance (k := 8192) block795 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block797 : Valid 13058055 ⟨852776, 13058029, 18, 688, -303⟩ :=
-  odd_advance (k := 8192) block796 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block798 : Valid 13074439 ⟨853752, 13074433, 6, 671, -303⟩ :=
-  odd_advance (k := 8192) block797 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block799 : Valid 13090823 ⟨854734, 13090793, 22, 676, -303⟩ :=
-  odd_advance (k := 8192) block798 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block800 : Valid 13107207 ⟨855731, 13107197, 6, 648, -303⟩ :=
-  odd_advance (k := 8192) block799 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block801 : Valid 13123591 ⟨856716, 13123589, 12, 630, -303⟩ :=
-  odd_advance (k := 8192) block800 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block802 : Valid 13139975 ⟨857729, 13139947, 6, 621, -303⟩ :=
-  odd_advance (k := 8192) block801 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block803 : Valid 13156359 ⟨858720, 13156357, 20, 607, -303⟩ :=
-  odd_advance (k := 8192) block802 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block804 : Valid 13172743 ⟨859708, 13172729, 12, 628, -303⟩ :=
-  odd_advance (k := 8192) block803 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block805 : Valid 13189127 ⟨860729, 13189091, 4, 627, -303⟩ :=
-  odd_advance (k := 8192) block804 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block806 : Valid 13205511 ⟨861740, 13205509, 32, 648, -303⟩ :=
-  odd_advance (k := 8192) block805 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block807 : Valid 13221895 ⟨862737, 13221881, 4, 653, -303⟩ :=
-  odd_advance (k := 8192) block806 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block808 : Valid 13238279 ⟨863735, 13238273, 10, 600, -303⟩ :=
-  odd_advance (k := 8192) block807 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block809 : Valid 13254663 ⟨864738, 13254649, 8, 610, -303⟩ :=
-  odd_advance (k := 8192) block808 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block810 : Valid 13271047 ⟨865711, 13271039, 10, 631, -303⟩ :=
-  odd_advance (k := 8192) block809 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block811 : Valid 13287431 ⟨866727, 13287397, 8, 632, -303⟩ :=
-  odd_advance (k := 8192) block810 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block812 : Valid 13303815 ⟨867718, 13303811, 12, 636, -303⟩ :=
-  odd_advance (k := 8192) block811 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block813 : Valid 13320199 ⟨868735, 13320191, 22, 599, -303⟩ :=
-  odd_advance (k := 8192) block812 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block814 : Valid 13336583 ⟨869725, 13336577, 6, 610, -303⟩ :=
-  odd_advance (k := 8192) block813 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block815 : Valid 13352967 ⟨870711, 13352959, 30, 610, -303⟩ :=
-  odd_advance (k := 8192) block814 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block816 : Valid 13369351 ⟨871734, 13369333, 44, 602, -303⟩ :=
-  odd_advance (k := 8192) block815 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block817 : Valid 13385735 ⟨872717, 13385731, 32, 599, -303⟩ :=
-  odd_advance (k := 8192) block816 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block818 : Valid 13402119 ⟨873727, 13402099, 36, 592, -303⟩ :=
-  odd_advance (k := 8192) block817 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block819 : Valid 13418503 ⟨874707, 13418501, 22, 602, -303⟩ :=
-  odd_advance (k := 8192) block818 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block820 : Valid 13434887 ⟨875702, 13434853, 2, 618, -303⟩ :=
-  odd_advance (k := 8192) block819 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block821 : Valid 13451271 ⟨876691, 13451257, 20, 624, -303⟩ :=
-  odd_advance (k := 8192) block820 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block822 : Valid 13467655 ⟨877667, 13467653, 6, 625, -303⟩ :=
-  odd_advance (k := 8192) block821 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block823 : Valid 13484039 ⟨878664, 13484017, 6, 617, -303⟩ :=
-  odd_advance (k := 8192) block822 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block824 : Valid 13500423 ⟨879662, 13500419, 46, 652, -303⟩ :=
-  odd_advance (k := 8192) block823 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block825 : Valid 13516807 ⟨880641, 13516787, 28, 662, -303⟩ :=
-  odd_advance (k := 8192) block824 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block826 : Valid 13533191 ⟨881638, 13533161, 10, 667, -303⟩ :=
-  odd_advance (k := 8192) block825 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block827 : Valid 13549575 ⟨882624, 13549559, 18, 641, -303⟩ :=
-  odd_advance (k := 8192) block826 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block828 : Valid 13565959 ⟨883619, 13565953, 56, 611, -303⟩ :=
-  odd_advance (k := 8192) block827 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block829 : Valid 13582343 ⟨884621, 13582297, 6, 617, -303⟩ :=
-  odd_advance (k := 8192) block828 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block830 : Valid 13598727 ⟨885625, 13598719, 26, 574, -303⟩ :=
-  odd_advance (k := 8192) block829 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block831 : Valid 13615111 ⟨886658, 13615109, 10, 582, -303⟩ :=
-  odd_advance (k := 8192) block830 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block832 : Valid 13631495 ⟨887643, 13631491, 2, 583, -303⟩ :=
-  odd_advance (k := 8192) block831 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block833 : Valid 13647879 ⟨888639, 13647869, 6, 581, -303⟩ :=
-  odd_advance (k := 8192) block832 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block834 : Valid 13664263 ⟨889642, 13664257, 6, 587, -303⟩ :=
-  odd_advance (k := 8192) block833 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block835 : Valid 13680647 ⟨890670, 13680643, 6, 592, -303⟩ :=
-  odd_advance (k := 8192) block834 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block836 : Valid 13697031 ⟨891662, 13697023, 20, 591, -303⟩ :=
-  odd_advance (k := 8192) block835 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block837 : Valid 13713415 ⟨892650, 13713397, 6, 596, -303⟩ :=
-  odd_advance (k := 8192) block836 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block838 : Valid 13729799 ⟨893651, 13729783, 24, 608, -303⟩ :=
-  odd_advance (k := 8192) block837 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block839 : Valid 13746183 ⟨894633, 13746181, 2, 632, -303⟩ :=
-  odd_advance (k := 8192) block838 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block840 : Valid 13762567 ⟨895637, 13762549, 2, 633, -303⟩ :=
-  odd_advance (k := 8192) block839 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block841 : Valid 13778951 ⟨896614, 13778929, 2, 601, -303⟩ :=
-  odd_advance (k := 8192) block840 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block842 : Valid 13795335 ⟨897664, 13795307, 16, 629, -303⟩ :=
-  odd_advance (k := 8192) block841 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block843 : Valid 13811719 ⟨898651, 13811713, 26, 641, -303⟩ :=
-  odd_advance (k := 8192) block842 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block844 : Valid 13828103 ⟨899637, 13828093, 2, 640, -303⟩ :=
-  odd_advance (k := 8192) block843 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block845 : Valid 13844487 ⟨900645, 13844471, 22, 651, -303⟩ :=
-  odd_advance (k := 8192) block844 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block846 : Valid 13860871 ⟨901651, 13860859, 2, 645, -303⟩ :=
-  odd_advance (k := 8192) block845 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block847 : Valid 13877255 ⟨902655, 13877251, 2, 639, -303⟩ :=
-  odd_advance (k := 8192) block846 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block848 : Valid 13893639 ⟨903648, 13893637, 24, 649, -303⟩ :=
-  odd_advance (k := 8192) block847 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block849 : Valid 13910023 ⟨904678, 13910003, 4, 646, -303⟩ :=
-  odd_advance (k := 8192) block848 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block850 : Valid 13926407 ⟨905678, 13926403, 12, 646, -303⟩ :=
-  odd_advance (k := 8192) block849 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block851 : Valid 13942791 ⟨906668, 13942783, 14, 666, -303⟩ :=
-  odd_advance (k := 8192) block850 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block852 : Valid 13959175 ⟨907633, 13959163, 12, 645, -303⟩ :=
-  odd_advance (k := 8192) block851 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block853 : Valid 13975559 ⟨908608, 13975541, 4, 636, -303⟩ :=
-  odd_advance (k := 8192) block852 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block854 : Valid 13991943 ⟨909581, 13991933, 22, 650, -303⟩ :=
-  odd_advance (k := 8192) block853 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block855 : Valid 14008327 ⟨910567, 14008307, 34, 658, -303⟩ :=
-  odd_advance (k := 8192) block854 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block856 : Valid 14024711 ⟨911572, 14024707, 36, 635, -303⟩ :=
-  odd_advance (k := 8192) block855 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block857 : Valid 14041095 ⟨912578, 14041087, 6, 610, -303⟩ :=
-  odd_advance (k := 8192) block856 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block858 : Valid 14057479 ⟨913537, 14057467, 26, 571, -303⟩ :=
-  odd_advance (k := 8192) block857 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block859 : Valid 14073863 ⟨914550, 14073853, 6, 576, -303⟩ :=
-  odd_advance (k := 8192) block858 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block860 : Valid 14090247 ⟨915555, 14090239, 6, 589, -303⟩ :=
-  odd_advance (k := 8192) block859 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block861 : Valid 14106631 ⟨916543, 14106619, 8, 554, -303⟩ :=
-  odd_advance (k := 8192) block860 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block862 : Valid 14123015 ⟨917563, 14123009, 6, 554, -303⟩ :=
-  odd_advance (k := 8192) block861 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block863 : Valid 14139399 ⟨918562, 14139397, 36, 536, -303⟩ :=
-  odd_advance (k := 8192) block862 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block864 : Valid 14155783 ⟨919552, 14155777, 14, 533, -303⟩ :=
-  odd_advance (k := 8192) block863 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block865 : Valid 14172167 ⟨920541, 14172161, 30, 534, -303⟩ :=
-  odd_advance (k := 8192) block864 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block866 : Valid 14188551 ⟨921520, 14188549, 20, 524, -303⟩ :=
-  odd_advance (k := 8192) block865 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block867 : Valid 14204935 ⟨922480, 14204923, 6, 514, -303⟩ :=
-  odd_advance (k := 8192) block866 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block868 : Valid 14221319 ⟨923485, 14221309, 12, 535, -303⟩ :=
-  odd_advance (k := 8192) block867 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block869 : Valid 14237703 ⟨924489, 14237681, 4, 533, -303⟩ :=
-  odd_advance (k := 8192) block868 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block870 : Valid 14254087 ⟨925476, 14254073, 114, 529, -303⟩ :=
-  odd_advance (k := 8192) block869 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block871 : Valid 14270471 ⟨926478, 14270467, 6, 541, -303⟩ :=
-  odd_advance (k := 8192) block870 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block872 : Valid 14286855 ⟨927495, 14286809, 10, 529, -303⟩ :=
-  odd_advance (k := 8192) block871 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block873 : Valid 14303239 ⟨928481, 14303221, 8, 553, -303⟩ :=
-  odd_advance (k := 8192) block872 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block874 : Valid 14319623 ⟨929499, 14319601, 18, 532, -303⟩ :=
-  odd_advance (k := 8192) block873 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block875 : Valid 14336007 ⟨930476, 14335963, 2, 533, -303⟩ :=
-  odd_advance (k := 8192) block874 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block876 : Valid 14352391 ⟨931494, 14352389, 22, 538, -303⟩ :=
-  odd_advance (k := 8192) block875 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block877 : Valid 14368775 ⟨932504, 14368763, 16, 555, -303⟩ :=
-  odd_advance (k := 8192) block876 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block878 : Valid 14385159 ⟨933519, 14385139, 18, 569, -303⟩ :=
-  odd_advance (k := 8192) block877 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block879 : Valid 14401543 ⟨934528, 14401529, 6, 568, -303⟩ :=
-  odd_advance (k := 8192) block878 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block880 : Valid 14417927 ⟨935511, 14417881, 12, 568, -303⟩ :=
-  odd_advance (k := 8192) block879 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block881 : Valid 14434311 ⟨936493, 14434307, 10, 554, -303⟩ :=
-  odd_advance (k := 8192) block880 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block882 : Valid 14450695 ⟨937485, 14450669, 28, 515, -303⟩ :=
-  odd_advance (k := 8192) block881 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block883 : Valid 14467079 ⟨938464, 14467021, 12, 503, -303⟩ :=
-  odd_advance (k := 8192) block882 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block884 : Valid 14483463 ⟨939485, 14483437, 6, 493, -303⟩ :=
-  odd_advance (k := 8192) block883 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block885 : Valid 14499847 ⟨940447, 14499841, 2, 494, -303⟩ :=
-  odd_advance (k := 8192) block884 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block886 : Valid 14516231 ⟨941433, 14516219, 6, 489, -303⟩ :=
-  odd_advance (k := 8192) block885 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block887 : Valid 14532615 ⟨942432, 14532613, 2, 484, -303⟩ :=
-  odd_advance (k := 8192) block886 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block888 : Valid 14548999 ⟨943417, 14548997, 18, 499, -303⟩ :=
-  odd_advance (k := 8192) block887 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block889 : Valid 14565383 ⟨944424, 14565367, 8, 495, -303⟩ :=
-  odd_advance (k := 8192) block888 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block890 : Valid 14581767 ⟨945437, 14581757, 18, 503, -303⟩ :=
-  odd_advance (k := 8192) block889 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block891 : Valid 14598151 ⟨946444, 14598127, 18, 514, -303⟩ :=
-  odd_advance (k := 8192) block890 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block892 : Valid 14614535 ⟨947404, 14614507, 18, 515, -303⟩ :=
-  odd_advance (k := 8192) block891 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block893 : Valid 14630919 ⟨948378, 14630909, 22, 546, -303⟩ :=
-  odd_advance (k := 8192) block892 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block894 : Valid 14647303 ⟨949354, 14647273, 6, 543, -303⟩ :=
-  odd_advance (k := 8192) block893 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block895 : Valid 14663687 ⟨950348, 14663681, 22, 529, -303⟩ :=
-  odd_advance (k := 8192) block894 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block896 : Valid 14680071 ⟨951351, 14680067, 4, 516, -303⟩ :=
-  odd_advance (k := 8192) block895 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block897 : Valid 14696455 ⟨952364, 14696447, 16, 511, -303⟩ :=
-  odd_advance (k := 8192) block896 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block898 : Valid 14712839 ⟨953341, 14712811, 12, 483, -303⟩ :=
-  odd_advance (k := 8192) block897 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block899 : Valid 14729223 ⟨954338, 14729207, 4, 490, -303⟩ :=
-  odd_advance (k := 8192) block898 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block900 : Valid 14745607 ⟨955331, 14745559, 12, 486, -303⟩ :=
-  odd_advance (k := 8192) block899 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block901 : Valid 14761991 ⟨956332, 14761961, 24, 483, -303⟩ :=
-  odd_advance (k := 8192) block900 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block902 : Valid 14778375 ⟨957356, 14778373, 6, 476, -303⟩ :=
-  odd_advance (k := 8192) block901 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block903 : Valid 14794759 ⟨958331, 14794729, 8, 458, -303⟩ :=
-  odd_advance (k := 8192) block902 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block904 : Valid 14811143 ⟨959332, 14811133, 26, 471, -303⟩ :=
-  odd_advance (k := 8192) block903 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block905 : Valid 14827527 ⟨960315, 14827523, 12, 476, -303⟩ :=
-  odd_advance (k := 8192) block904 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block906 : Valid 14843911 ⟨961332, 14843903, 6, 494, -303⟩ :=
-  odd_advance (k := 8192) block905 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block907 : Valid 14860295 ⟨962306, 14860283, 34, 470, -303⟩ :=
-  odd_advance (k := 8192) block906 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block908 : Valid 14876679 ⟨963300, 14876657, 6, 425, -303⟩ :=
-  odd_advance (k := 8192) block907 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block909 : Valid 14893063 ⟨964274, 14893057, 8, 411, -303⟩ :=
-  odd_advance (k := 8192) block908 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block910 : Valid 14909447 ⟨965250, 14909441, 12, 361, -303⟩ :=
-  odd_advance (k := 8192) block909 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block911 : Valid 14925831 ⟨966233, 14925829, 8, 347, -303⟩ :=
-  odd_advance (k := 8192) block910 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block912 : Valid 14942215 ⟨967230, 14942209, 12, 349, -303⟩ :=
-  odd_advance (k := 8192) block911 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block913 : Valid 14958599 ⟨968237, 14958569, 42, 369, -303⟩ :=
-  odd_advance (k := 8192) block912 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block914 : Valid 14974983 ⟨969196, 14974979, 48, 382, -303⟩ :=
-  odd_advance (k := 8192) block913 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block915 : Valid 14991367 ⟨970174, 14991349, 36, 371, -303⟩ :=
-  odd_advance (k := 8192) block914 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block916 : Valid 15007751 ⟨971172, 15007723, 2, 366, -303⟩ :=
-  odd_advance (k := 8192) block915 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block917 : Valid 15024135 ⟨972165, 15024133, 2, 345, -303⟩ :=
-  odd_advance (k := 8192) block916 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block918 : Valid 15040519 ⟨973167, 15040489, 20, 352, -303⟩ :=
-  odd_advance (k := 8192) block917 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block919 : Valid 15056903 ⟨974158, 15056869, 8, 317, -303⟩ :=
-  odd_advance (k := 8192) block918 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block920 : Valid 15073287 ⟨975128, 15073277, 60, 320, -303⟩ :=
-  odd_advance (k := 8192) block919 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block921 : Valid 15089671 ⟨976130, 15089651, 12, 308, -303⟩ :=
-  odd_advance (k := 8192) block920 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block922 : Valid 15106055 ⟨977117, 15106051, 8, 313, -303⟩ :=
-  odd_advance (k := 8192) block921 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block923 : Valid 15122439 ⟨978098, 15122413, 6, 301, -303⟩ :=
-  odd_advance (k := 8192) block922 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block924 : Valid 15138823 ⟨979097, 15138821, 28, 291, -303⟩ :=
-  odd_advance (k := 8192) block923 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block925 : Valid 15155207 ⟨980073, 15155167, 36, 269, -303⟩ :=
-  odd_advance (k := 8192) block924 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block926 : Valid 15171591 ⟨981099, 15171539, 16, 230, -303⟩ :=
-  odd_advance (k := 8192) block925 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block927 : Valid 15187975 ⟨982055, 15187943, 10, 224, -303⟩ :=
-  odd_advance (k := 8192) block926 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block928 : Valid 15204359 ⟨983028, 15204349, 12, 229, -303⟩ :=
-  odd_advance (k := 8192) block927 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block929 : Valid 15220743 ⟨984024, 15220741, 2, 262, -303⟩ :=
-  odd_advance (k := 8192) block928 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block930 : Valid 15237127 ⟨985021, 15237113, 54, 271, -303⟩ :=
-  odd_advance (k := 8192) block929 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block931 : Valid 15253511 ⟨986023, 15253501, 2, 263, -303⟩ :=
-  odd_advance (k := 8192) block930 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block932 : Valid 15269895 ⟨987025, 15269869, 18, 236, -303⟩ :=
-  odd_advance (k := 8192) block931 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block933 : Valid 15286279 ⟨988020, 15286267, 6, 252, -303⟩ :=
-  odd_advance (k := 8192) block932 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block934 : Valid 15302663 ⟨989014, 15302647, 6, 288, -303⟩ :=
-  odd_advance (k := 8192) block933 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block935 : Valid 15319047 ⟨990007, 15319043, 6, 319, -303⟩ :=
-  odd_advance (k := 8192) block934 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block936 : Valid 15335431 ⟨990983, 15335407, 14, 315, -303⟩ :=
-  odd_advance (k := 8192) block935 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block937 : Valid 15351815 ⟨991987, 15351797, 4, 303, -303⟩ :=
-  odd_advance (k := 8192) block936 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block938 : Valid 15368199 ⟨992984, 15368189, 28, 313, -303⟩ :=
-  odd_advance (k := 8192) block937 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block939 : Valid 15384583 ⟨993929, 15384581, 10, 326, -303⟩ :=
-  odd_advance (k := 8192) block938 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block940 : Valid 15400967 ⟨994888, 15400951, 2, 349, -303⟩ :=
-  odd_advance (k := 8192) block939 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block941 : Valid 15417351 ⟨995872, 15417343, 24, 369, -303⟩ :=
-  odd_advance (k := 8192) block940 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block942 : Valid 15433735 ⟨996861, 15433727, 54, 394, -303⟩ :=
-  odd_advance (k := 8192) block941 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block943 : Valid 15450119 ⟨997826, 15450107, 6, 380, -303⟩ :=
-  odd_advance (k := 8192) block942 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block944 : Valid 15466503 ⟨998841, 15466501, 2, 351, -303⟩ :=
-  odd_advance (k := 8192) block943 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block945 : Valid 15482887 ⟨999821, 15482861, 10, 338, -303⟩ :=
-  odd_advance (k := 8192) block944 (by decide) (by decide) (by decide) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-lemma block946 : Valid 15485869 ⟨1000000, 15485867, 4, 343, -303⟩ :=
-  odd_advance (k := 1491) block945 (by decide) (by decide) (by decide) (by decide +kernel)
-
-end OMA.PrimeGapBound
-
-theorem OMA.solution : OMA.R_OeisA92243_conjecture2_R1.H1 := by
+    · rw [h]; simp
+    · rw [Int.sign_eq_one_of_pos h]
+      omega
+  · interval_cases i <;> norm_num [a_0, a_1, a_2]
+
+theorem score_lipschitz {l r : ℕ} (hlr : l ≤ r) :
+    a l - ((r:ℤ) - l) ≤ a r ∧ a r ≤ a l + ((r:ℤ) - l) := by
+  induction r, hlr using Nat.le_induction with
+  | base => simp
+  | succ k hlk ih =>
+    have step := adjacent_score k
+    push_cast
+    omega
+
+/-- If a walk moves by at most one at each step, a dip below the floor
+    must be far enough from both endpoints. -/
+theorem floor_from_endpoints {l r n : ℕ} {floor : ℤ}
+    (left : l ≤ n) (right : n ≤ r)
+    (budget : 2*floor - 1 ≤ a l + a r - ((r:ℤ) - l)) :
+    floor ≤ a n := by
+  obtain ⟨hl,_⟩ := score_lipschitz left
+  obtain ⟨_,hr⟩ := score_lipschitz right
+  omega
+
+end OMA.PrimeGapBits
+
+-- Source module WheelScore
+/-! Connect batch counts of up and down comparisons to the official score at
+    each block endpoint. All indices into the prime sequence are zero-based. -/
+
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve OeisA92243
+
+def wheelCount (t : ℕ) := Nat.count Nat.Prime (numOfIndex t)
+def wheelIndex (t : ℕ) := wheelCount t - 1
+noncomputable def wheelScore (t : ℕ) := a (wheelIndex t)
+
+theorem no_prime_between_marks {i j : ℕ} (hi : 0 < i)
+    (gap : ∀ k, i < k → k < j → ¬ (numOfIndex k).Prime) :
+    ∀ n, numOfIndex i < n → n < numOfIndex j → ¬ n.Prime := by
+  intro n hlo hhi hp
+  have hn : 5 ≤ n := by unfold numOfIndex at hlo; omega
+  have e := numOfIndex_indexOfNum (prime_mod_six hp hn)
+  rw [←e] at hlo hhi hp
+  exact gap _ (numOfIndex_lt_numOfIndex.mp hlo) (numOfIndex_lt_numOfIndex.mp hhi) hp
+
+theorem count_between_marks {i j : ℕ} (hi : 0 < i) (hij : i < j)
+    (gap : ∀ k, i < k → k < j → ¬ (numOfIndex k).Prime) :
+    wheelCount j = wheelCount i + (if (numOfIndex i).Prime then 1 else 0) := by
+  have inc := numOfIndex_lt_numOfIndex.mpr hij
+  have eq : Nat.count Nat.Prime (numOfIndex j) = Nat.count Nat.Prime (numOfIndex i + 1) := by
+    refine le_antisymm ?_ (Nat.count_monotone _ (by omega))
+    by_contra! h
+    obtain ⟨n, hn, hp⟩ := Nat.exists_of_count_lt_count h
+    exact no_prime_between_marks hi gap n hn.1 hn.2 hp
+  simpa only [wheelCount, Nat.count_succ] using eq
+
+theorem wheelCount_succ {t : ℕ} (ht : 0 < t) :
+    wheelCount (t+1) = wheelCount t + (if (numOfIndex t).Prime then 1 else 0) :=
+  count_between_marks ht (by omega) (fun k h₁ h₂ => by omega)
+
+theorem wheelIndex_succ {t : ℕ} (ht : 0 < t) :
+    wheelIndex (t+1) = wheelIndex t + (if (numOfIndex t).Prime then 1 else 0) := by
+  have hmin : 2 ≤ wheelCount t := by
+    have base : Nat.count Nat.Prime 5 = 2 := by decide
+    rw [wheelCount, ←base]
+    apply Nat.count_monotone
+    unfold numOfIndex
+    omega
+  simp only [wheelIndex, wheelCount_succ ht]
+  split <;> omega
+
+theorem score_jump_of_three_marked {i j t : ℕ} (hi : 0 < i) (hij : i < j) (hjt : j < t)
+    (pi : (numOfIndex i).Prime) (pj : (numOfIndex j).Prime) (pt : (numOfIndex t).Prime)
+    (gij : ∀ k, i < k → k < j → ¬ (numOfIndex k).Prime)
+    (gjt : ∀ k, j < k → k < t → ¬ (numOfIndex k).Prime) :
+    wheelScore (t+1) - wheelScore t =
+      (((numOfIndex t - numOfIndex j : ℕ) : ℤ) - (numOfIndex j - numOfIndex i : ℕ)).sign := by
+  have hj : 0 < j := by omega
+  have ht : 0 < t := by omega
+  have c₁ := count_between_marks hi hij gij
+  have c₂ := count_between_marks hj hjt gjt
+  simp only [if_pos pi, if_pos pj] at c₁ c₂
+  have low : 2 ≤ wheelCount i := by
+    have base : Nat.count Nat.Prime 5 = 2 := by decide
+    rw [wheelCount, ←base]
+    apply Nat.count_monotone
+    unfold numOfIndex
+    omega
+  have ix : wheelIndex t = wheelCount j := by unfold wheelIndex; omega
+  have prv : wheelCount j - 1 = wheelCount i := by omega
+  have nx : wheelIndex (t+1) = wheelCount j + 1 := by simp [wheelIndex_succ ht, pt, ix]
+  have ni : Nat.nth Nat.Prime (wheelCount i) = numOfIndex i := Nat.nth_count pi
+  have nj : Nat.nth Nat.Prime (wheelCount j) = numOfIndex j := Nat.nth_count pj
+  have nt : Nat.nth Nat.Prime (wheelCount j+1) = numOfIndex t := c₂ ▸ Nat.nth_count pt
+  rw [wheelScore, wheelScore, nx, ix, score_succ (by omega : 2 ≤ wheelCount j)]
+  simp only [OeisA92243.primeGap, Nat.add_sub_cancel, prv, ni, nj, nt]
+  omega
+
+theorem score_jump_of_unmarked {t : ℕ} (ht : 0 < t) (h : ¬ (numOfIndex t).Prime) :
+    wheelScore (t+1) - wheelScore t = 0 := by simp [wheelScore, wheelIndex_succ ht, h]
+
+def onesBelow (mask width : ℕ) := Nat.count (fun j => mask.testBit j = true) width
+
+theorem counted_wheel_index {t w mask : ℕ} (ht : 0 < t)
+    (hp : ∀ j < w, mask.testBit j = true ↔ (numOfIndex (t+j)).Prime) :
+    wheelIndex (t+w) = wheelIndex t + onesBelow mask w := by
+  induction w with
+  | zero => simp [onesBelow]
+  | succ w ih =>
+    have prev := ih (fun j hj => hp j (by omega))
+    rw [show t+(w+1)=t+w+1 by omega, wheelIndex_succ (by omega : 0 < t+w), prev]
+    simp only [onesBelow, Nat.count_succ, ←hp w (by omega), Nat.add_assoc]
+
+/-- Pointwise rise/fall predicates determine the exact score change. -/
+theorem counted_wheel_score {t w up down : ℕ}
+    (steps : ∀ j < w, wheelScore (t+j+1) - wheelScore (t+j) =
+      (if up.testBit j then 1 else 0) - (if down.testBit j then 1 else 0)) :
+    wheelScore (t+w) = wheelScore t + (onesBelow up w : ℤ) - (onesBelow down w : ℤ) := by
+  induction w with
+  | zero => simp [onesBelow]
+  | succ w ih =>
+    have prev := ih (fun j hj => steps j (by omega))
+    have now := steps w (by omega)
+    rw [show t+(w+1)=t+w+1 by omega]
+    simp only [onesBelow, Nat.count_succ, Nat.cast_add] at prev ⊢
+    cases hu : up.testBit w <;> cases hd : down.testBit w <;>
+      simp [hu, hd] at now ⊢ <;> omega
+
+/-- Two certified checkpoints cover their entire interval in the prime sequence. -/
+theorem endpoint_coverage {t w n : ℕ} {floor : ℤ}
+    (hprev : ∀ i ≤ wheelIndex t, floor ≤ a i)
+    (hbudget : 2*floor-1 ≤ wheelScore t + wheelScore (t+w) -
+      ((wheelIndex (t+w) : ℤ) - wheelIndex t))
+    (hn : n ≤ wheelIndex (t+w)) : floor ≤ a n := by
+  by_cases already : n ≤ wheelIndex t
+  · exact hprev n already
+  · apply floor_from_endpoints (by omega : wheelIndex t ≤ n) hn
+    exact hbudget
+
+end OMA.PrimeGapBits
+
+-- Source module Popcount
+namespace ParallelScore
+
+/-- A nibble at index b holds the number of set bits of the byte b. -/
+def popByte (b : Nat) : Nat := (0x8776766576656554766565546554544376656554655454436554544354434332766565546554544365545443544343326554544354434332544343324332322176656554655454436554544354434332655454435443433254434332433232216554544354434332544343324332322154434332433232214332322132212110 >>> (4*(b%256))) % 16
+
+def countBits (width x : Nat) : Nat :=
+  ∑ j ∈ Finset.range width, (x.testBit j).toNat
+
+/-- Each of the 256 entries is checked by Lean's kernel against the eight test bits. -/
+private theorem byte_certificate : ∀ b : Fin 256, popByte b.val = countBits 8 b.val := by
+  decide +kernel
+
+theorem popByte_eq (x : Nat) : popByte x = countBits 8 x := by
+  let b : Fin 256 := ⟨x % 256,Nat.mod_lt _ (by decide)⟩
+  have h := byte_certificate b
+  change popByte (x%256)=countBits 8 (x%256) at h
+  have eq : popByte (x%256)=popByte x := by simp [popByte]
+  rw [eq] at h
+  rw [h]
+  unfold countBits
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [show (256:Nat)=2^8 by decide,Nat.testBit_mod_two_pow,decide_eq_true (Finset.mem_range.mp hi),Bool.true_and]
+
+/-- Split into equal halves, using the certified byte lookup at the leaves. -/
+def popTree : Nat → Nat → Nat
+  | 0, x => popByte x
+  | k+1,x =>
+    let width := 8*2^k
+    popTree k (x % 2^width) + popTree k (x >>> width)
+
+theorem popTree_eq (k x : Nat) : popTree k x = countBits (8*2^k) x := by
+  induction k generalizing x with
+  | zero => simpa only [popTree,pow_zero,Nat.mul_one] using popByte_eq x
+  | succ k ih =>
+    let n:=8*2^k
+    have hwidth : 8*2^(k+1)=n+n := by dsimp [n]; rw [pow_succ,Nat.mul_comm _ 2,Nat.mul_left_comm,Nat.two_mul]
+    rw [popTree,ih,ih,hwidth]
+    change countBits n (x % 2^n) + countBits n (x >>> n) = countBits (n+n) x
+    unfold countBits
+    rw [Finset.sum_range_add]
+    congr 1
+    · apply Finset.sum_congr rfl
+      intro j hj
+      rw [Nat.testBit_mod_two_pow,decide_eq_true (Finset.mem_range.mp hj),Bool.true_and]
+    · simp only [Nat.testBit_shiftRight]
+
+/-- Count the lowest 2^w bits, as used by the aligned score blocks. -/
+def blockPop (w x : Nat) : Nat :=
+  if w<3 then popByte (x % 2^(2^w)) else popTree (w-3) x
+
+theorem blockPop_eq (w x : Nat) : blockPop w x = countBits (2^w) x := by
+  unfold blockPop
+  split_ifs with h
+  · rw [popByte_eq]
+    have hw : 2^w ≤ 8 := (Nat.pow_le_pow_right (by decide) (by omega : w≤3) : 2^w ≤ 2^3)
+    unfold countBits
+    rw [← Finset.sum_subset (s₁:=Finset.range (2^w)) (s₂:=Finset.range 8) (Finset.range_mono hw)]
+    · apply Finset.sum_congr rfl
+      intro j hj
+      simp only [Nat.testBit_mod_two_pow,decide_eq_true (Finset.mem_range.mp hj),Bool.true_and]
+    · intro j _ hj
+      have hl : ¬j<2^w := fun h => hj (Finset.mem_range.mpr h)
+      simp [Nat.testBit_mod_two_pow, hl]
+  · rw [popTree_eq]
+    congr 1
+    have hpow := pow_add (2:Nat) 3 (w-3)
+    rw [show 3+(w-3)=w by omega] at hpow
+    exact hpow.symm
+
+theorem countBits_eq_count (width x : Nat) :
+    countBits width x = Nat.count (fun j => x.testBit j = true) width := by
+  induction width with
+  | zero => simp [countBits]
+  | succ width ih =>
+    change (∑ i ∈ Finset.range (width+1),(x.testBit i).toNat) = _
+    rw [Finset.sum_range_succ,Nat.count_succ]
+    change countBits width x + _ = _
+    rw [ih]
+    cases x.testBit width <;> simp
+
+theorem blockPop_count (w x : Nat) :
+    blockPop w x = Nat.count (fun j => x.testBit j = true) (2^w) :=
+  (blockPop_eq w x).trans (countBits_eq_count (2^w) x)
+
+end ParallelScore
+
+-- Source module FloorCheck
+/-! An exact score at each end of a long block usually certifies its floor.
+    Subdivide only when it is possible for the walk to have dipped below it. -/
+
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve ParallelScore
+
+structure Tape where
+  primes : ℕ
+  up : ℕ
+  down : ℕ
+
+def Tape.drop (m : Tape) (n : ℕ) : Tape :=
+  ⟨m.primes >>> n, m.up >>> n, m.down >>> n⟩
+
+structure TapeSpec (m : Tape) (t w : ℕ) : Prop where
+  prime : ∀ j < w, m.primes.testBit j = true ↔ (numOfIndex (t+j)).Prime
+  delta : ∀ j < w, wheelScore (t+j+1) - wheelScore (t+j) =
+    (if m.up.testBit j then 1 else 0) - (if m.down.testBit j then 1 else 0)
+
+theorem TapeSpec.take {m : Tape} {t n w : ℕ} (spec : TapeSpec m t w) (h : n ≤ w) :
+    TapeSpec m t n :=
+  ⟨fun j hj => spec.prime j (by omega), fun j hj => spec.delta j (by omega)⟩
+
+theorem TapeSpec.drop {m : Tape} {t n s w : ℕ} (spec : TapeSpec m t w) (h : n+s ≤ w) :
+    TapeSpec (m.drop n) (t+n) s := by
+  constructor
+  · intro j hj
+    simpa only [Tape.drop, Nat.testBit_shiftRight, Nat.add_assoc] using
+      spec.prime (n+j) (by omega)
+  · intro j hj
+    simpa only [Tape.drop, Nat.testBit_shiftRight, Nat.add_assoc] using
+      spec.delta (n+j) (by omega)
+
+def Tape.endScore (m : Tape) (k : ℕ) (start : ℤ) : ℤ :=
+  start + (blockPop k m.up : ℤ) - (blockPop k m.down : ℤ)
+
+def Tape.budgetOK (m : Tape) (k : ℕ) (start floor : ℤ) : Bool :=
+  decide (2*floor-1 ≤ start + m.endScore k start - (blockPop k m.primes : ℤ))
+
+def checkFloor (floor : ℤ) : ℕ → Tape → ℤ → Bool
+  | 0, m, start => m.budgetOK 0 start floor
+  | k+1, m, start => m.budgetOK (k+1) start floor ||
+      (checkFloor floor k m start &&
+        checkFloor floor k (m.drop (2^k)) (m.endScore k start))
+
+theorem TapeSpec.endpoint {m : Tape} {t k : ℕ} (spec : TapeSpec m t (2^k)) (ht : 0 < t) :
+    wheelIndex (t+2^k) = wheelIndex t + blockPop k m.primes ∧
+    wheelScore (t+2^k) = m.endScore k (wheelScore t) := by
+  simp only [Tape.endScore, blockPop_count]
+  exact ⟨counted_wheel_index ht spec.prime, counted_wheel_score spec.delta⟩
+
+def Covered (floor : ℤ) (t : ℕ) : Prop := ∀ n ≤ wheelIndex t, floor ≤ OeisA92243.a n
+
+theorem cover_with_budget {m : Tape} {t k : ℕ} {floor : ℤ} (ht : 0 < t)
+    (spec : TapeSpec m t (2^k)) (prev : Covered floor t)
+    (accept : m.budgetOK k (wheelScore t) floor = true) : Covered floor (t+2^k) := by
+  obtain ⟨hp,hs⟩ := spec.endpoint ht
+  simp only [Tape.budgetOK, decide_eq_true_eq] at accept
   intro n hn
-  exact OMA.PrimeGapBound.block946.2.2.2.2.2 n hn
+  apply endpoint_coverage prev _ hn
+  rw [hp, hs, Nat.cast_add]
+  linarith
+
+theorem checkFloor_sound {k t : ℕ} {m : Tape} {floor : ℤ}
+    (ht : 0 < t) (spec : TapeSpec m t (2^k)) (prev : Covered floor t)
+    (ok : checkFloor floor k m (wheelScore t) = true) : Covered floor (t+2^k) := by
+  induction k generalizing t m with
+  | zero => exact cover_with_budget ht spec prev ok
+  | succ k ih =>
+    simp only [checkFloor, Bool.or_eq_true, Bool.and_eq_true] at ok
+    rcases ok with block | halves
+    · exact cover_with_budget ht spec prev block
+    · obtain ⟨l,r⟩ := halves
+      have width : (2:ℕ)^(k+1) = 2^k+2^k := by rw [pow_succ]; omega
+      have left := spec.take (show 2^k ≤ 2^(k+1) by rw [width]; exact Nat.le_add_right ..)
+      have right := spec.drop (n:=2^k) (s:=2^k) width.ge
+      have c := ih ht left prev l
+      rw [← (left.endpoint ht).2] at r
+      have d := ih (ht.trans_le (Nat.le_add_right t (2^k))) right c r
+      rwa [show t+2^k+2^k=t+2^(k+1) by omega] at d
+
+end OMA.PrimeGapBits
+
+-- Source module BitScan
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve
+
+/-- Advance on consecutive bits of one small word, with checked boundary states. -/
+def scanWord (word : Nat) : Nat → Nat → Nat → State → State
+  | 0, _, _, s => s
+  | k+1, bit, t, s =>
+    if word.testBit bit then scanWord word k (bit+1) (t+1) (next s (numOfIndex t))
+    else scanWord word k (bit+1) (t+1) s
+
+/-- Shift off one word after it has been scored. -/
+def scanWords : Nat → Nat → Nat → State → State
+  | 0, _, _, s => s
+  | k+1, mask, t, s =>
+    scanWords k (mask >>> 64) (t+64) (scanWord (mask % 2^64) 64 0 t s)
+
+def verifyRows (full words : Nat) : Nat → State → List State → Bool
+  | _, _, [] => true
+  | t, s, e::es =>
+    decide (scanWords words ((full >>> t) % 2^(64*words)) t s = e) &&
+      verifyRows full words (t+64*words) e es
+
+end OMA.PrimeGapBits
+
+-- Source module BitScanCorrect
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve
+
+/-- A word cut out of the sieve advances the score invariant whenever its
+    bits agree with the corresponding slice of the sieve. -/
+theorem scanWord_valid {bound sqrtBound word t bit fuel : ℕ} {s : State}
+    (hq : bound ≤ sqrtBound * sqrtBound) (ht : 0 < t)
+    (hvalid : Valid (numOfIndex t) s)
+    (hr : ∀ j, j < fuel → numOfIndex (t+j) < bound)
+    (hb : ∀ j, j < fuel →
+      word.testBit (bit+j) = (sieve bound sqrtBound).testBit (t+j)) :
+    Valid (numOfIndex (t+fuel)) (scanWord word fuel bit t s) := by
+  induction fuel generalizing bit t s with
+  | zero => simpa [scanWord] using hvalid
+  | succ fuel ih =>
+    have here := bit_step ht (by simpa using hr 0 (Nat.zero_lt_succ _)) hq hvalid
+    have current := hb 0 (Nat.zero_lt_succ _)
+    simp only [Nat.add_zero] at current
+    rw [←current] at here
+    have range' (j : ℕ) (hj : j < fuel) :
+        numOfIndex (t+1+j) < bound := by
+      simpa only [Nat.add_right_comm t 1 j, Nat.add_assoc] using
+        hr (j+1) (by omega)
+    have bits' (j : ℕ) (hj : j < fuel) :
+        word.testBit (bit+1+j) = (sieve bound sqrtBound).testBit (t+1+j) := by
+      simpa only [Nat.add_right_comm bit 1 j, Nat.add_right_comm t 1 j, Nat.add_assoc] using
+        hb (j+1) (by omega)
+    rw [scanWord]
+    split <;> rename_i h
+    · rw [if_pos h] at here
+      simpa only [Nat.add_right_comm t 1 fuel, Nat.add_assoc] using
+        ih (bit:=bit+1) (t:=t+1) (by omega) here range' bits'
+    · rw [if_neg h] at here
+      simpa only [Nat.add_right_comm t 1 fuel, Nat.add_assoc] using
+        ih (bit:=bit+1) (t:=t+1) (by omega) here range' bits'
+
+theorem scanWords_valid {bound sqrtBound mask t words : ℕ} {s : State}
+    (hq : bound ≤ sqrtBound * sqrtBound) (ht : 0 < t)
+    (hvalid : Valid (numOfIndex t) s)
+    (hr : ∀ j, j < 64*words → numOfIndex (t+j) < bound)
+    (hb : ∀ j, j < 64*words →
+      mask.testBit j = (sieve bound sqrtBound).testBit (t+j)) :
+    Valid (numOfIndex (t+64*words)) (scanWords words mask t s) := by
+  induction words generalizing mask t s with
+  | zero => simpa [scanWords] using hvalid
+  | succ words ih =>
+    rw [Nat.mul_succ] at hr hb ⊢
+    have first := scanWord_valid (word:=mask % 2^64) (fuel:=64) (bit:=0) hq ht hvalid
+      (fun j hj => hr j (by omega))
+      (fun j hj => by simpa only [Nat.zero_add, Nat.testBit_mod_two_pow, decide_eq_true hj,
+        Bool.true_and] using hb j (by omega))
+    rw [scanWords]
+    have rest := ih (t:=t+64) (mask:=mask >>> 64) (by omega) first
+      (fun j hj => by simpa only [Nat.add_assoc] using hr (64+j) (by omega))
+      (fun j hj => by simpa only [Nat.testBit_shiftRight, Nat.add_assoc] using hb (64+j) (by omega))
+    rwa [show t+64+64*words = t+(64*words+64) by omega] at rest
+
+end OMA.PrimeGapBits
+
+-- Source module Checkpoints
+/-! Numeric and logical interfaces for independently checked score blocks. -/
+
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve ParallelScore
+
+structure Checkpoint where
+  index : ℕ
+  score : ℤ
+  deriving DecidableEq
+
+structure CheckpointAt (t : ℕ) (s : Checkpoint) : Prop where
+  index : wheelIndex t = s.index
+  score : wheelScore t = s.score
+  floor : Covered (-303) t
+
+def tapeStep (m : Tape) (k : ℕ) (s : Checkpoint) : Checkpoint :=
+  ⟨s.index + blockPop k m.primes, m.endScore k s.score⟩
+
+theorem checkpoint_step {m : Tape} {k t : ℕ} {s e : Checkpoint}
+    (ht : 0 < t) (prev : CheckpointAt t s) (spec : TapeSpec m t (2^k))
+    (step : tapeStep m k s = e) (floor : checkFloor (-303) k m s.score = true) :
+    CheckpointAt (t+2^k) e := by
+  subst e
+  have ⟨idx,sc⟩ := spec.endpoint ht
+  refine ⟨?_, ?_, ?_⟩
+  · simpa only [tapeStep, prev.index] using idx
+  · simpa only [tapeStep, prev.score] using sc
+  · exact checkFloor_sound ht spec prev.floor (prev.score ▸ floor)
+
+theorem complete_floor {t : ℕ} {s : Checkpoint}
+    (done : CheckpointAt t s) (henough : 1000000 ≤ s.index) :
+    OMA.R_OeisA92243_conjecture2_R1.H1 := by
+  intro n hn
+  exact done.floor n (done.index ▸ hn.trans henough)
+
+end OMA.PrimeGapBits
+
+-- Source module ParallelScore
+namespace ParallelScore
+
+structure Signs where
+  up : Nat
+  down : Nat
+  seen : Nat
+
+def signs (p oddMask : Nat) : Nat → Nat → Nat → Signs → Signs
+  | 0, _, _, s => s
+  | n+1, d, near, s =>
+    let shifted := p <<< d
+    let gap := (p &&& shifted) ^^^ ((p &&& shifted) &&& near)
+    let short := gap &&& (near <<< d)
+    let tie0 := gap &&& (p <<< (2*d))
+    let tie := tie0 ^^^ (tie0 &&& short)
+    let longer := gap ^^^ (short ||| tie)
+    let rises := if d%2=1 then short ||| (tie &&& oddMask) else short
+    let falls := if d%2=1 then longer ||| (tie ^^^ (tie &&& oddMask)) else longer
+    signs p oddMask n (d+1) (near ||| shifted) ⟨s.up ||| rises, s.down ||| falls, s.seen ||| gap⟩
+
+/-- Parallel bracket cancellation, all adjacent blocks of the same width at once. -/
+def collapse (ones : Nat) : Nat → Nat → Nat → Nat → (Nat × Nat)
+  | 0, _, u, d => (u,d)
+  | k+1, half, u, d =>
+    let unit := ones / (2^(2*half)-1)
+    let low := unit * (2^half-1)
+    let ul := u &&& low
+    let ur := (u >>> half) &&& low
+    let dl := d &&& low
+    let dr := (d >>> half) &&& low
+    let high := unit <<< (2*half-1)
+    let bias := (high+ul)-dr
+    let positive := ((bias &&& high) >>> (2*half-1)) * (2^(2*half)-1)
+    let ud := (bias ^^^ (bias &&& high)) &&& positive
+    let dd := (ud+dr)-ul
+    collapse ones k (2*half) (ur+ud) (dl+dd)
+
+def summary (mask widthLog halo maxGap : Nat) : Nat × Nat × Nat :=
+  let width := 2^widthLog
+  let initial := 2^(width+halo)-1
+  let sg := signs mask ((initial/3)*2) maxGap 1 0 ⟨0,0,0⟩
+  let result := collapse (2^width-1) widthLog 1 (sg.up >>> halo) (sg.down >>> halo)
+  (result.1,result.2,(mask ^^^ sg.seen) >>> halo)
+
+end ParallelScore
+
+-- Source module SignProof
+namespace ParallelScore
+
+/-- No represented prime between the two marked wheel indices. -/
+structure Adjacent (p a b : Nat) : Prop where
+  lt : a < b
+  left : p.testBit a = true
+  right : p.testBit b = true
+  empty : ∀ k, a < k → k < b → p.testBit k = false
+
+/-- 'near' at stage d is the union of shifts by 1 through d−1. -/
+def Near (p d n : Nat) : Prop := ∀ j,
+  n.testBit j = true ↔ ∃ k, 0<k ∧ k<d ∧ k≤j ∧ p.testBit (j-k)=true
+
+theorem near_zero (p : Nat) : Near p 1 0 := by
+  intro j
+  simp only [Nat.zero_testBit, Bool.false_eq_true, false_iff]
+  rintro ⟨k,h1,h2,_⟩
+  omega
+
+theorem near_next {p d n : Nat} (h : Near p d n) (hd : 0<d) :
+    Near p (d+1) (n ||| (p <<< d)) := by
+  intro j
+  simp only [Nat.testBit_or,Bool.or_eq_true,Nat.testBit_shiftLeft,Bool.and_eq_true,decide_eq_true_eq]
+  constructor
+  · rintro (prev | ⟨hj,hp⟩)
+    · obtain ⟨k,hk,hkd,hkj,hp⟩ := (h j).mp prev
+      exact ⟨k,hk,by omega,hkj,hp⟩
+    · exact ⟨d,hd,by omega,hj,hp⟩
+  · rintro ⟨k,hk,hkd,hkj,hp⟩
+    by_cases he : k=d
+    · subst k; exact Or.inr ⟨hkj,hp⟩
+    · exact Or.inl ((h j).mpr ⟨k,hk,by omega,hkj,hp⟩)
+
+theorem near_adjacent {p d n a b : Nat} (h : Near p d n) (adj : Adjacent p a b) :
+    n.testBit b = decide (b-a<d) := by
+  apply Bool.eq_iff_iff.mpr
+  rw [h,decide_eq_true_eq]
+  constructor
+  · rintro ⟨k,hk,hkd,hkb,hp⟩
+    have empty := adj.empty (b-k)
+    have ab := adj.lt
+    by_cases hn : b-a<d
+    · exact hn
+    · rw [empty (by omega) (by omega)] at hp
+      contradiction
+  · intro hab
+    have ab := adj.lt
+    exact ⟨b-a,by omega,hab,by omega,by simpa only [show b-(b-a)=a by omega] using adj.left⟩
+
+/-- x \\ y at the bit level, without signed complement. -/
+def minusMask (x y : Nat) := x ^^^ (x &&& y)
+theorem minus_bit (x y j : Nat) :
+    (minusMask x y).testBit j = (x.testBit j && !(y.testBit j)) := by
+  simp only [minusMask,Nat.testBit_xor,Nat.testBit_and]
+  cases x.testBit j <;> cases y.testBit j <;> rfl
+
+def gapMask (p d n : Nat) := minusMask (p &&& (p <<< d)) n
+
+theorem gap_adjacent {p d n a b : Nat} (hd : 0<d) (h : Near p d n) (adj : Adjacent p a b) :
+    (gapMask p d n).testBit b = decide (b-a=d) := by
+  simp only [gapMask,minus_bit,Nat.testBit_and,Nat.testBit_shiftLeft,adj.right,Bool.true_and,near_adjacent h adj]
+  have ab := adj.lt
+  by_cases de : b-a=d
+  · have ge : d≤b := by omega
+    have ba : b-d=a := by omega
+    simp [de,ge,ba,adj.left]
+  · by_cases lt : b-a<d
+    · simp [lt,de]
+    · have ge : d≤b := by omega
+      have mid := adj.empty (b-d) (by omega) (by omega)
+      simp [mid,de]
+
+def smallMask (p d n : Nat) := gapMask p d n &&& (n <<< d)
+def tieMask (p d n : Nat) := minusMask (gapMask p d n &&& (p <<< (2*d))) (smallMask p d n)
+def longMask (p d n : Nat) := gapMask p d n ^^^ (smallMask p d n ||| tieMask p d n)
+def ups (p odd d n : Nat) := if d%2=1 then smallMask p d n ||| (tieMask p d n &&& odd) else smallMask p d n
+def downs (p odd d n : Nat) := if d%2=1 then longMask p d n ||| minusMask (tieMask p d n) odd else longMask p d n
+
+theorem small_adjacent {p d n a b c : Nat} (hd : 0<d) (h : Near p d n)
+    (ab : Adjacent p a b) (bc : Adjacent p b c) :
+    (smallMask p d n).testBit c = decide (c-b=d ∧ b-a<d) := by
+  simp only [smallMask,Nat.testBit_and,Nat.testBit_shiftLeft,gap_adjacent hd h bc]
+  by_cases e : c-b=d
+  · have t:=bc.lt; have ge : d≤c := by omega
+    simp [e,ge,show c-d=b by omega,near_adjacent h ab]
+  · simp [e]
+
+theorem tie_adjacent {p d n a b c : Nat} (hd : 0<d) (h : Near p d n)
+    (ab : Adjacent p a b) (bc : Adjacent p b c) :
+    (tieMask p d n).testBit c = decide (c-b=d ∧ b-a=d) := by
+  simp only [tieMask,minus_bit,Nat.testBit_and,Nat.testBit_shiftLeft,gap_adjacent hd h bc,small_adjacent hd h ab bc]
+  have u := ab.lt; have v := bc.lt
+  by_cases e : c-b=d
+  · by_cases e' : b-a=d
+    · simp [e,e',show c≥2*d by omega,show c-2*d=a by omega,ab.left]
+    · by_cases lt : b-a<d
+      · simp [e,e',lt]
+      · have mid := ab.empty (c-2*d) (by omega) (by omega)
+        simp [e,e',mid]
+  · simp [e]
+
+theorem long_adjacent {p d n a b c : Nat} (hd : 0<d) (h : Near p d n)
+    (ab : Adjacent p a b) (bc : Adjacent p b c) :
+    (longMask p d n).testBit c = decide (c-b=d ∧ d<b-a) := by
+  simp only [longMask,Nat.testBit_xor,Nat.testBit_or,gap_adjacent hd h bc,small_adjacent hd h ab bc,tie_adjacent hd h ab bc]
+  by_cases e : c-b=d <;> by_cases l : d<b-a <;> by_cases m : b-a=d <;> by_cases g : b-a<d <;>
+    first | omega | simp [e,l,m,g]
+
+def rising (prev cur : Nat) (odd : Bool) : Bool :=
+  decide (prev<cur) || (decide (prev=cur) && decide (cur%2=1) && odd)
+
+def falling (prev cur : Nat) (odd : Bool) : Bool :=
+  decide (cur<prev) || (decide (prev=cur) && decide (cur%2=1) && !odd)
+
+theorem ups_adjacent {p odd d n a b c : Nat} (hd : 0<d) (h : Near p d n)
+    (ab : Adjacent p a b) (bc : Adjacent p b c) :
+    (ups p odd d n).testBit c = (decide (c-b=d) && rising (b-a) (c-b) (odd.testBit c)) := by
+  by_cases e : c-b=d <;> by_cases o : d%2=1 <;>
+    simp [ups,rising,e,o,Nat.testBit_or,Nat.testBit_and,small_adjacent hd h ab bc,tie_adjacent hd h ab bc]
+
+theorem downs_adjacent {p odd d n a b c : Nat} (hd : 0<d) (h : Near p d n)
+    (ab : Adjacent p a b) (bc : Adjacent p b c) :
+    (downs p odd d n).testBit c = (decide (c-b=d) && falling (b-a) (c-b) (odd.testBit c)) := by
+  by_cases e : c-b=d <;> by_cases o : d%2=1 <;>
+    simp [downs,falling,e,o,Nat.testBit_or,minus_bit,long_adjacent hd h ab bc,tie_adjacent hd h ab bc]
+
+private theorem extend_window (old v : Bool) (d g k : Nat) :
+    ((old || (decide (g=d) && v)) || (decide (d+1≤g ∧ g<d+1+k) && v)) =
+    (old || (decide (d≤g ∧ g<d+(k+1)) && v)) := by
+  have i : (g=d ∨ d+1≤g ∧ g<d+1+k) ↔ (d≤g ∧ g<d+(k+1)) := by omega
+  apply Bool.eq_iff_iff.mpr
+  simp only [Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq]
+  grind
+
+def accumulate (p odd d n : Nat) (s : Signs) : Signs :=
+  ⟨s.up ||| ups p odd d n, s.down ||| downs p odd d n, s.seen ||| gapMask p d n⟩
+
+theorem signs_at {p odd a b c : Nat} (ab : Adjacent p a b) (bc : Adjacent p b c)
+    (k d n : Nat) (hd : 0<d) (h : Near p d n) (s : Signs) :
+    let result := signs p odd k d n s
+    let hit := decide (d≤c-b ∧ c-b<d+k)
+    let u := rising (b-a) (c-b) (odd.testBit c)
+    let v := falling (b-a) (c-b) (odd.testBit c)
+    result.up.testBit c = (s.up.testBit c || (hit && u)) ∧
+    result.down.testBit c = (s.down.testBit c || (hit && v)) ∧
+    result.seen.testBit c = (s.seen.testBit c || hit) := by
+  induction k generalizing d n s with
+  | zero =>
+    simp only [signs,Nat.add_zero]
+    have empty : ¬(d≤c-b ∧ c-b<d) := by omega
+    simp [empty]
+  | succ k ih =>
+    let s' := accumulate p odd d n s
+    have r := ih (d+1) (n ||| (p <<< d)) (by omega) (near_next h hd) s'
+    change _ ∧ _ ∧ _ at r ⊢
+    obtain ⟨ru,rd,rs⟩ := r
+    refine ⟨ru.trans ?_,rd.trans ?_,rs.trans ?_⟩
+    · simp only [s',accumulate,Nat.testBit_or,ups_adjacent hd h ab bc]
+      exact extend_window _ _ _ _ _
+    · simp only [s',accumulate,Nat.testBit_or,downs_adjacent hd h ab bc]
+      exact extend_window _ _ _ _ _
+    · simp only [s',accumulate,Nat.testBit_or,gap_adjacent hd h bc]
+      simpa only [Bool.and_true] using extend_window (s.seen.testBit c) true d (c-b) k
+
+theorem full_signs {p odd a b c : Nat} (ab : Adjacent p a b) (bc : Adjacent p b c) (D : Nat) :
+    let result := signs p odd D 1 0 ⟨0,0,0⟩
+    result.up.testBit c = (decide (c-b≤D) && rising (b-a) (c-b) (odd.testBit c)) ∧
+    result.down.testBit c = (decide (c-b≤D) && falling (b-a) (c-b) (odd.testBit c)) ∧
+    result.seen.testBit c = decide (c-b≤D) := by
+  have hbb := bc.lt
+  have he : (1≤c-b ∧ c-b<1+D) ↔ c-b≤D := by omega
+  simpa only [he,Nat.zero_testBit,Bool.false_or] using
+    signs_at (odd:=odd) ab bc D 1 0 (by decide) (near_zero p) ⟨0,0,0⟩
+
+def wheel (t : Nat) := 3*t+1+t%2
+
+theorem rising_wheel {a b c : Nat} (ab : a<b) (bc : b<c) (base : Nat) :
+    rising (b-a) (c-b) (decide ((base+c)%2=1)) =
+    decide (wheel (base+b)-wheel (base+a) < wheel (base+c)-wheel (base+b)) := by
+  apply Bool.eq_iff_iff.mpr
+  constructor
+  · intro h
+    apply decide_eq_true
+    simp only [rising,Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq] at h
+    dsimp only [wheel]
+    omega
+  · intro h
+    have hh := of_decide_eq_true h
+    dsimp only [wheel] at hh
+    simp only [rising,Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq]
+    omega
+
+theorem falling_wheel {a b c : Nat} (ab : a<b) (bc : b<c) (base : Nat) :
+    falling (b-a) (c-b) (decide ((base+c)%2=1)) =
+    decide (wheel (base+c)-wheel (base+b) < wheel (base+b)-wheel (base+a)) := by
+  apply Bool.eq_iff_iff.mpr
+  constructor
+  · intro h
+    apply decide_eq_true
+    simp only [falling,Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true',decide_eq_false_iff_not] at h
+    dsimp only [wheel]
+    omega
+  · intro h
+    have hh := of_decide_eq_true h
+    dsimp only [wheel] at hh
+    simp only [falling,Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq,Bool.not_eq_true',decide_eq_false_iff_not]
+    omega
+
+theorem no_phantom {p c : Nat} (off : p.testBit c=false) (odd k d n : Nat) (s : Signs) :
+    let r := signs p odd k d n s
+    r.up.testBit c=s.up.testBit c ∧ r.down.testBit c=s.down.testBit c ∧ r.seen.testBit c=s.seen.testBit c := by
+  induction k generalizing d n s with
+  | zero => exact ⟨rfl,rfl,rfl⟩
+  | succ k ih =>
+    let s' := accumulate p odd d n s
+    have r := ih (d+1) (n ||| (p <<< d)) s'
+    change _ ∧ _ ∧ _ at r ⊢
+    obtain ⟨hu,hd,hs⟩ := r
+    refine ⟨hu.trans ?_,hd.trans ?_,hs.trans ?_⟩ <;>
+      by_cases b : d%2=1 <;>
+      simp [s',accumulate,ups,downs,longMask,tieMask,smallMask,gapMask,minus_bit,b,
+        Nat.testBit_or,Nat.testBit_and,Nat.testBit_xor,off]
+
+theorem full_off {p c : Nat} (off : p.testBit c=false) (odd D : Nat) :
+    let r := signs p odd D 1 0 ⟨0,0,0⟩
+    r.up.testBit c=false ∧ r.down.testBit c=false ∧ r.seen.testBit c=false := by
+  simpa only [Nat.zero_testBit] using no_phantom off odd D 1 0 ⟨0,0,0⟩
+
+/-- Direct bridge to numerical prime gaps under a certified coverage bit. -/
+theorem scores_of_seen {p odd a b c : Nat} (ab : Adjacent p a b) (bc : Adjacent p b c)
+    (D base : Nat) (parity : odd.testBit c=decide ((base+c)%2=1))
+    (seen : (signs p odd D 1 0 ⟨0,0,0⟩).seen.testBit c=true) :
+    let result := signs p odd D 1 0 ⟨0,0,0⟩
+    let x := wheel (base+b) - wheel (base+a)
+    let y := wheel (base+c) - wheel (base+b)
+    result.up.testBit c=decide (x<y) ∧ result.down.testBit c=decide (y<x) := by
+  obtain ⟨hu,hd,hs⟩ := full_signs (odd:=odd) ab bc D
+  have sh : decide (c-b≤D)=true := hs.symm.trans seen
+  exact ⟨by simpa only [sh,Bool.true_and,parity,rising_wheel ab.lt bc.lt] using hu,
+         by simpa only [sh,Bool.true_and,parity,falling_wheel ab.lt bc.lt] using hd⟩
+
+end ParallelScore
+
+-- Source module TapeProof
+/-! Certified sign tape from two earlier marked wheel positions. -/
+
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve ParallelScore
+
+/-- Choose the largest marked predecessor; an older marked anchor stays below it. -/
+theorem last_mark {p anchor c : ℕ} (hlt : anchor<c) (ha : p.testBit anchor=true)
+    (hc : p.testBit c=true) : ∃ b, anchor≤b ∧ Adjacent p b c := by
+  let f := (Finset.range c).filter fun i => p.testBit i
+  have mem : anchor ∈ f := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hlt,ha⟩
+  have ne : f.Nonempty := ⟨anchor,mem⟩
+  let b := f.max' ne
+  have bm := Finset.mem_filter.mp (f.max'_mem ne)
+  refine ⟨b,Finset.le_max' f _ mem,⟨Finset.mem_range.mp bm.1,bm.2,hc,?_⟩⟩
+  intro j hj hltj
+  apply Bool.eq_false_iff.mpr
+  intro hjt
+  have hle := Finset.le_max' f j (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hltj,hjt⟩)
+  exact (Nat.not_le_of_lt hj) hle
+
+def signTape (p odd halo D : ℕ) : Tape :=
+  let s := signs p odd D 1 0 ⟨0,0,0⟩
+  ⟨p >>> halo,s.up >>> halo,s.down >>> halo⟩
+
+theorem signTape_spec {p odd base halo width D : ℕ}
+    (hbase : 0<base)
+    (prime : ∀ i < halo+width, p.testBit i=true ↔ (numOfIndex (base+i)).Prime)
+    (anchors : ∃ u v, u<v ∧ v<halo ∧ p.testBit u=true ∧ p.testBit v=true)
+    (parity : ∀ i < halo+width, odd.testBit i=decide ((base+i)%2=1))
+    (coverage : ∀ i, halo ≤ i → i < halo+width → p.testBit i = true →
+      (signs p odd D 1 0 ⟨0,0,0⟩).seen.testBit i=true) :
+    TapeSpec (signTape p odd halo D) (base+halo) width := by
+  constructor
+  · intro j hj
+    simpa only [signTape,Nat.testBit_shiftRight,Nat.add_assoc] using prime (halo+j) (by omega)
+  · intro j hj
+    let c := halo+j
+    have hc : c<halo+width := by omega
+    have eq : base+halo+j = base+c := by omega
+    simp only [signTape,Nat.testBit_shiftRight,eq]
+    by_cases hm : p.testBit c=true
+    · obtain ⟨u,v,uv,vh,pu,pv⟩ := anchors
+      obtain ⟨b,vb,bc⟩ := last_mark (show v<c by omega) pv hm
+      obtain ⟨a,ua,ab⟩ := last_mark (show u<b by omega) pu bc.left
+      have lt1 := ab.lt
+      have lt2 := bc.lt
+      have pi := (prime a (by omega)).mp ab.left
+      have pj := (prime b (by omega)).mp bc.left
+      have pt := (prime c hc).mp hm
+      have nogap {x y : ℕ} (ay : Adjacent p x y) (hy : y<halo+width) :
+          ∀ k, base+x<k → k<base+y → ¬(numOfIndex k).Prime := by
+        intro k hl hr hk
+        have hh := (prime (k-base) (by omega)).mpr (by simpa only [show base+(k-base)=k by omega] using hk)
+        rw [ay.empty _ (by omega) (by omega)] at hh
+        contradiction
+      rw [score_jump_of_three_marked (i:=base+a) (j:=base+b) (by omega) (by omega) (by omega)
+        pi pj pt (nogap ab (by omega)) (nogap bc hc)]
+      obtain ⟨su,sd⟩ := scores_of_seen ab bc D base (parity c hc) (coverage c (by omega) hc hm)
+      change (signs p odd D 1 0 ⟨0,0,0⟩).up.testBit (halo+j)=_ at su
+      change (signs p odd D 1 0 ⟨0,0,0⟩).down.testBit (halo+j)=_ at sd
+      rw [su,sd]
+      change (((numOfIndex (base+c)-numOfIndex (base+b) : ℕ) : ℤ) - (numOfIndex (base+b)-numOfIndex (base+a) : ℕ)).sign =
+        (if decide (numOfIndex (base+b)-numOfIndex (base+a)<numOfIndex (base+c)-numOfIndex (base+b)) then 1 else 0) -
+        (if decide (numOfIndex (base+c)-numOfIndex (base+b)<numOfIndex (base+b)-numOfIndex (base+a)) then 1 else 0)
+      simp only [decide_eq_true_eq]
+      generalize numOfIndex (base+c)-numOfIndex (base+b) = gy
+      generalize numOfIndex (base+b)-numOfIndex (base+a) = gx
+      rcases lt_trichotomy gx gy with h | h | h
+      · simp [h, h.not_gt, Int.sign_eq_one_of_pos (show 0 < (gy:ℤ)-gx by omega)]
+      · subst gy; simp
+      · simp [h, h.not_gt, Int.sign_eq_neg_one_of_neg (show (gy:ℤ)-gx < 0 by omega)]
+    · have ho := full_off (Bool.eq_false_iff.mpr hm) odd D
+      obtain ⟨h1,h2,_⟩ := ho
+      rw [score_jump_of_unmarked (by omega) (fun h => hm ((prime c hc).mpr h))]
+      change (0:ℤ) = (if (signs p odd D 1 0 ⟨0,0,0⟩).up.testBit c then 1 else 0) -
+        (if (signs p odd D 1 0 ⟨0,0,0⟩).down.testBit c then 1 else 0)
+      rw [h1,h2]; decide
+
+/-- The cheap wheel parity mask is also a certified arithmetic-progression mask. -/
+theorem tape_parity {base width i : ℕ} (even : base%2=0) (hi : i<width) :
+    (markMask 1 2 width).testBit i = decide ((base+i)%2=1) := by
+  apply Bool.eq_iff_iff.mpr
+  rw [testBit_markMask (by decide),decide_eq_true_eq]
+  constructor
+  · rintro ⟨_,k,hk⟩; omega
+  · intro h
+    exact ⟨hi,i/2,by omega⟩
+
+end OMA.PrimeGapBits
+
+-- Source module TapeCertificate
+/-! Directly executable hypotheses for the 128 + 4096 wheel-index row. -/
+
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve ParallelScore
+
+def odd4224 := ((2^4224-1)/3)*2
+
+private theorem odd4224_spec : odd4224 = markMask 1 2 4224 := by decide +kernel
+
+theorem anchors_from_pop {p k : ℕ} (h : 2≤blockPop k p) :
+    ∃ u v, u<v ∧ v<2^k ∧ p.testBit u=true ∧ p.testBit v=true := by
+  rw [blockPop_count,Nat.count_eq_card_filter_range] at h
+  obtain ⟨a,ha,b,hb,ne⟩ := Finset.one_lt_card.mp h
+  obtain ⟨ar,ap⟩ := Finset.mem_filter.mp ha
+  obtain ⟨br,bp⟩ := Finset.mem_filter.mp hb
+  rcases lt_or_gt_of_ne ne with l|l
+  · exact ⟨a,b,l,Finset.mem_range.mp br,ap,bp⟩
+  · exact ⟨b,a,l,Finset.mem_range.mp ar,bp,ap⟩
+
+theorem coverage_from_xor {p seen halo : ℕ} (eq : (p ^^^ seen) >>> halo = 0)
+    (i : ℕ) (hi : halo ≤ i) (hp : p.testBit i=true) : seen.testBit i=true := by
+  have hz := congrArg (fun n : ℕ => n.testBit (i-halo)) eq
+  simp only [Nat.testBit_shiftRight,Nat.testBit_xor,Nat.zero_testBit,
+    show halo+(i-halo)=i by omega,hp] at hz
+  cases h : seen.testBit i <;> simp_all
+
+theorem signTape4096_spec {p base D : ℕ}
+    (hbase : 0<base) (even : base%2=0)
+    (prime : ∀ i < 4224, p.testBit i=true ↔ (numOfIndex (base+i)).Prime)
+    (halo : 2≤blockPop 7 p)
+    (coverage : (p ^^^ (signs p odd4224 D 1 0 ⟨0,0,0⟩).seen) >>> 128=0) :
+    TapeSpec (signTape p odd4224 128 D) (base+128) 4096 := by
+  apply signTape_spec hbase prime (anchors_from_pop halo)
+  · intro i hi; rw [odd4224_spec]
+    exact tape_parity even hi
+  · exact fun i h _ => coverage_from_xor coverage i h
+
+end OMA.PrimeGapBits
+
+-- Source module Segment
+namespace OMA.PrimeGapSieve
+
+/-- First progression index measured relative to the start of this block. -/
+def localStart (base first step : ℕ) : ℕ :=
+  first + step * ((base-first+step-1)/step) - base
+
+theorem progression_shift {base first step j : ℕ} (hs : 0<step) :
+    (∃ k, j=localStart base first step + step*k) ↔
+    ∃ k, base+j=first+step*k := by
+  let z := (base-first) ⌈/⌉ step
+  have hz : base-first ≤ step*z := le_smul_ceilDiv hs
+  have hfit : base ≤ first+step*z := by omega
+  have ls : localStart base first step = first+step*z-base := by
+    simp [localStart,z,Nat.ceilDiv_eq_add_pred_div]
+  have ee : base+localStart base first step = first+step*z := by rw [ls]; omega
+  constructor
+  · rintro ⟨k,hk⟩
+    exact ⟨z+k,by rw [hk,←Nat.add_assoc,ee,Nat.mul_add]; omega⟩
+  · rintro ⟨k,hk⟩
+    have zk : z ≤ k := (ceilDiv_le_iff_le_smul hs).mpr (show base-first ≤ step*k by omega)
+    refine ⟨k-z,?_⟩
+    have hh : step*k = step*z + step*(k-z) := by rw [←Nat.mul_add]; congr 1; omega
+    omega
+
+/-- The block mask avoids constructing a huge out-of-window seed and handles
+strides exceeding the width with a single set bit. -/
+def localMark (base first step width : ℕ) : ℕ :=
+  let i := localStart base first step
+  if i ≥ width then 0 else if step ≥ width then 2^i else markMask i step width
+
+theorem localMark_bit {base first step width j : ℕ} (hs : 0<step) (hj : j < width) :
+    (localMark base first step width).testBit j = true ↔ ∃ k, base+j=first+step*k := by
+  rw [←progression_shift hs]
+  unfold localMark
+  dsimp only
+  split_ifs with h h'
+  · simp only [Nat.zero_testBit, Bool.false_eq_true, false_iff, not_exists]
+    intro k
+    omega
+  · simp only [Nat.testBit_two_pow, decide_eq_true_eq]
+    constructor
+    · intro e; exact ⟨0,by omega⟩
+    · rintro ⟨k,hk⟩
+      by_cases h0 : k=0
+      · simpa [h0,eq_comm] using hk
+      · have hle : step ≤ step*k := by
+          simpa only [Nat.mul_one] using Nat.mul_le_mul_left step (show 1≤k by omega)
+        omega
+  · rw [testBit_markMask hs]
+    exact and_iff_right hj
+
+theorem localMark_agrees {base first step width big j : ℕ} (hs : 0<step)
+    (hj : j<width) (hb : base+j<big) :
+    (localMark base first step width).testBit j = (markMask first step big).testBit (base+j) := by
+  apply Bool.eq_iff_iff.mpr
+  rw [localMark_bit hs hj,testBit_markMask hs,and_iff_right hb]
+
+def segmentClear (base width state s : ℕ) : ℕ :=
+  let p := numOfIndex s
+  state &&& ((2^width-1) ^^^
+    (localMark base (indexOfNum (p*p)) (2*p) width |||
+     localMark base (indexOfNum (p*numOfIndex (s+1))) (2*p) width))
+
+def segmentGo (base width : ℕ) : ℕ → ℕ → ℕ → ℕ
+  | _, 0, st => st
+  | s, k+1, st => segmentGo base width (s+1) k (segmentClear base width st s)
+
+theorem segmentGo_agrees (b w big k s st ST j : ℕ) (hj : j<w) (hu : b+j<big)
+    (he : st.testBit j = ST.testBit (b+j)) :
+    (segmentGo b w s k st).testBit j = (sieveGoRange big s k ST).testBit (b+j) := by
+  induction k generalizing s st ST with
+  | zero => exact he
+  | succ k ih =>
+    apply ih (s:=s+1)
+    have hs : 0 < 2*numOfIndex s := by unfold numOfIndex; omega
+    simp only [segmentClear,markCandidate,testBit_clear hj,testBit_clear hu,Nat.testBit_or,he,
+      localMark_agrees hs hj hu]
+
+def segmentMask (_bound sqrtBound base width : ℕ) : ℕ :=
+  segmentGo base width 1 (indexWidth (sqrtBound+1)-1)
+    (if base=0 then sieveInit width else 2^width-1)
+
+theorem segmentMask_agrees {bound sqrtBound base width j : ℕ}
+    (hj : j<width) (hu : base+j < indexWidth bound) :
+    (segmentMask bound sqrtBound base width).testBit j = (sieve bound sqrtBound).testBit (base+j) := by
+  apply segmentGo_agrees _ _ _ _ _ _ _ _ hj hu
+  rw [testBit_sieveInit (by omega),decide_eq_true hu,Bool.and_true]
+  split_ifs with hb
+  · subst base
+    simp [testBit_sieveInit (by omega : 1≤width),hj]
+  · simp [Nat.testBit_two_pow_sub_one,hj,show 0<base+j by omega]
+
+theorem segmentMask_prime_iff {bound sqrtBound base width j : ℕ} (hs : bound ≤ sqrtBound*sqrtBound)
+    (hj : j<width) (hpos : 0<base+j) (hr : numOfIndex (base+j)<bound) :
+    (segmentMask bound sqrtBound base width).testBit j = true ↔ (numOfIndex (base+j)).Prime := by
+  rw [segmentMask_agrees hj (numOfIndex_lt_iff.mp hr)]
+  exact sieve_prime_iff hs hpos hr
+
+end OMA.PrimeGapSieve
+
+-- Source module PrimeSegment
+namespace OMA.PrimeGapSieve
+
+def primeSegGo (base width state : Nat) : List Nat → Nat
+  | [] => state
+  | s :: ss => primeSegGo base width (segmentClear base width state s) ss
+
+def primeSegMask (base width : Nat) (seeds : List Nat) : Nat :=
+  primeSegGo base width (if base=0 then sieveInit width else 2^width-1) seeds
+
+theorem clear_prime_bit {b w j s st : ℕ} (hj : j<w) :
+    (segmentClear b w st s).testBit j = true ↔ st.testBit j = true ∧
+      ¬ (numOfIndex s ∣ numOfIndex (b+j) ∧ numOfIndex s * numOfIndex s ≤ numOfIndex (b+j)) := by
+  let big := b+j+1
+  have hi : b+j<big := by dsimp [big]; omega
+  have hs : 0<2*numOfIndex s := by unfold numOfIndex; omega
+  rw [←mem_markPair_iff hi]
+  unfold segmentClear
+  rw [testBit_clear hj, Bool.and_eq_true, Bool.not_eq_true']
+  simp only [Nat.testBit_or, localMark_agrees hs hj hi]
+  cases (markMask _ _ big).testBit (b+j) <;> cases (markMask _ _ big).testBit (b+j) <;> simp
+
+theorem primeSegGo_spec {b w j : Nat} (hj : j<w) (ss : List Nat) (st : Nat) :
+    (primeSegGo b w st ss).testBit j = true ↔ st.testBit j = true ∧
+      ∀ s ∈ ss, ¬ (numOfIndex s ∣ numOfIndex (b+j) ∧ numOfIndex s * numOfIndex s ≤ numOfIndex (b+j)) := by
+  induction ss generalizing st with
+  | nil => simp [primeSegGo]
+  | cons s ss ih =>
+    rw [primeSegGo,ih,clear_prime_bit hj,List.forall_mem_cons]
+    tauto
+
+theorem primeSegMask_spec {b w j bound sqrtBound : ℕ} (ss : List Nat)
+    (hpos : ∀ s∈ss, 0<s)
+    (hcover : ∀ s, 0<s → numOfIndex s ≤ sqrtBound → (numOfIndex s).Prime → s∈ss)
+    (hsqrt : bound ≤ sqrtBound*sqrtBound) (hj : j<w) (hi : 0<b+j)
+    (hr : numOfIndex (b+j) < bound) :
+    (primeSegMask b w ss).testBit j = true ↔ (numOfIndex (b+j)).Prime := by
+  unfold primeSegMask
+  rw [primeSegGo_spec hj]
+  have init : (if b=0 then sieveInit w else 2^w-1).testBit j = true := by
+    split_ifs with e
+    · subst b; simp_all [testBit_sieveInit (by omega : 1≤w)]
+    · simp [Nat.testBit_two_pow_sub_one,hj]
+  rw [and_iff_right init]
+  let n := numOfIndex (b+j)
+  have nge : 5≤n := by unfold n numOfIndex; omega
+  constructor
+  · intro h
+    by_contra! hnp
+    obtain ⟨q,hq,dv,sq⟩ := exists_prime_le_sqrt (n:=n) (by omega) hnp
+    have res := mod6_of_dvd dv (numOfIndex_mod6 (b+j))
+    have h5 : 5≤q := by have := hq.two_le; omega
+    have back := numOfIndex_indexOfNum res
+    have positive : 0 < indexOfNum q := by unfold indexOfNum; omega
+    have small : q ≤ sqrtBound := by
+      by_contra! H
+      have le := Nat.mul_le_mul H.le H.le
+      omega
+    have inc := hcover (indexOfNum q) positive (by simpa only [back] using small)
+      (by simpa only [back] using hq)
+    exact h _ inc (by simpa only [back] using And.intro dv sq)
+  · intro hn s hsm ⟨dv,sq⟩
+    have := hpos s hsm
+    have h5 : 5≤numOfIndex s := by unfold numOfIndex; omega
+    rcases hn.eq_one_or_self_of_dvd _ dv with e|e
+    · omega
+    · rw [e] at sq
+      change n*n≤n at sq
+      nlinarith
+
+end OMA.PrimeGapSieve
+
+-- Source module SeedPrimes
+namespace OMA.PrimeGapSieve
+
+def primeSeedWord : Nat := 0x6ec1309c260b09a05493438854b426465b94481f210286198c6d5804781328d1c021902c5130c9806b0892a4834b0876243265cbd4e423218816c9040348b0a8b742da0635384e12c041276189e290994f4a06182a27d084891d055262701d025bb0ccb4488be45cbc2412a0058f6e0916b12a498152bc16659b14ac2b24c0f0f09e624334d4924b1ae475a96a5062cc8f2d9932d4b943c276a9bc479ad66c3f2ddaf6fe
+
+lemma primeSeedWord_eq : primeSeedWord = sieve 3941 63 := by decide +kernel
+
+set_option maxRecDepth 8192 in
+def primeSeeds : List Nat := [1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 15, 17, 19, 20, 22, 23, 24, 26, 27, 29, 32, 33, 34, 35, 36, 37, 42, 43, 45, 46, 49, 50, 52, 54, 55, 57, 59, 60, 63, 64, 65, 66, 70, 74, 75, 76, 77, 79, 80, 83, 85, 87, 89, 90, 92, 93, 94, 97, 102, 103, 104, 105, 110, 112, 115, 116, 117, 119, 122, 124, 126, 127, 129, 132, 133, 136, 139, 140, 143, 144, 146, 147, 149, 152, 153, 154, 155, 159, 162, 163, 166, 167, 169, 173, 174, 180, 182, 185, 187, 189, 190, 192, 195, 197, 199, 200, 202, 204, 205, 206, 210, 213, 214, 215, 217, 219, 220, 224, 225, 227, 230, 233, 236, 239, 242, 244, 246, 247, 250, 252, 253, 256, 257, 262, 265, 269, 270, 273, 274, 275, 276, 279, 284, 285, 286, 287, 292, 293, 294, 295, 302, 303, 306, 309, 312, 313, 315, 317, 322, 323, 325, 327, 330, 332, 336, 337, 339, 340, 343, 344, 346, 349, 350, 353, 354, 356, 362, 363, 364, 365, 367, 369, 372, 374, 376, 383, 384, 387, 390, 393, 395, 397, 400, 404, 405, 407, 409, 410, 412, 416, 419, 425, 426, 427, 429, 430, 432, 433, 434, 435, 439, 440, 442, 453, 455, 457, 460, 466, 469, 474, 475, 476, 477, 479, 482, 483, 484, 486, 490, 493, 494, 495, 496, 497, 499, 503, 507, 510, 514, 516, 517, 519, 522, 523, 526, 527, 532, 533, 535, 536, 537, 539, 540, 542, 545, 552, 554, 555, 556, 564, 565, 566, 569, 573, 574, 577, 580, 582, 584, 586, 592, 594, 595, 596, 600, 603, 607, 610, 615, 620, 622, 623, 624, 625, 626, 629, 633, 635, 637, 643, 644, 649, 650, 657, 659, 662, 664, 665, 666, 667, 670, 672, 675, 676, 679, 684, 687, 689, 693, 694, 695, 696, 699, 703, 704, 709, 710, 712, 713, 714, 717, 720, 726, 734, 735, 737, 740, 745, 746, 747, 750, 755, 756, 757, 760, 762, 764, 765, 769, 770, 777, 779, 780, 782, 783, 785, 790, 792, 793, 794, 796, 797, 799, 803, 805, 807, 812, 813, 815, 819, 822, 824, 825, 834, 840, 843, 846, 847, 849, 850, 852, 859, 863, 864, 869, 872, 873, 877, 882, 885, 886, 887, 890, 892, 894, 895, 896, 897, 899, 902, 903, 904, 906, 909, 910, 913, 916, 917, 922, 925, 929, 930, 932, 933, 934, 939, 944, 945, 947, 950, 952, 953, 959, 962, 965, 967, 969, 972, 975, 979, 984, 985, 987, 989, 990, 999, 1000, 1003, 1006, 1007, 1012, 1013, 1016, 1020, 1022, 1026, 1027, 1029, 1036, 1039, 1040, 1045, 1054, 1055, 1056, 1060, 1062, 1063, 1067, 1069, 1072, 1073, 1076, 1083, 1084, 1085, 1086, 1090, 1099, 1100, 1102, 1104, 1106, 1107, 1109, 1110, 1114, 1115, 1119, 1120, 1123, 1124, 1129, 1130, 1135, 1137, 1144, 1149, 1152, 1153, 1154, 1155, 1156, 1163, 1166, 1170, 1172, 1175, 1176, 1177, 1179, 1180, 1182, 1185, 1186, 1190, 1193, 1194, 1197, 1202, 1204, 1205, 1207, 1210, 1212, 1214, 1219, 1223, 1224, 1225, 1230, 1232, 1233, 1236, 1239, 1242, 1244, 1246, 1253, 1255, 1256, 1259, 1264, 1265, 1267, 1273, 1274, 1277, 1282, 1283, 1284, 1287, 1292, 1293, 1296, 1302, 1303, 1305, 1306, 1307, 1309, 1310]
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 10000000 in
+theorem primeSeeds_eq : primeSeeds = ((List.range 1314).filter fun s => primeSeedWord.testBit s) := by
+  apply eq_of_beq
+  decide +kernel
+
+theorem primeSeeds_positive (s : Nat) (hm : s∈primeSeeds) : 0<s := by
+  rw [primeSeeds_eq,List.mem_filter] at hm
+  by_contra! h
+  have eq : s=0 := by omega
+  exact (by decide : primeSeedWord.testBit 0 ≠true) (eq ▸ hm.2)
+
+theorem primeSeeds_complete (s : Nat) (h : 0<s) (hmax : numOfIndex s ≤ 3940)
+    (hp : (numOfIndex s).Prime) : s∈primeSeeds := by
+  rw [primeSeeds_eq,List.mem_filter,primeSeedWord_eq]
+  exact ⟨List.mem_range.mpr (by unfold numOfIndex at hmax; omega),
+    (sieve_prime_iff (by decide : 3941 ≤ 63*63) h (by omega)).mpr hp⟩
+
+theorem primeSeeds_mask_spec (b w j : Nat) (hj : j<w) (hp : 0<b+j) (hr : numOfIndex (b+j)<3940^2) :
+    (primeSegMask b w primeSeeds).testBit j = true ↔ (numOfIndex (b+j)).Prime :=
+  primeSegMask_spec primeSeeds primeSeeds_positive primeSeeds_complete (by decide) hj hp hr
+
+end OMA.PrimeGapSieve
+
+-- Source module PeriodSegment
+namespace OMA.PrimeGapSieve
+
+def shiftedPeriod (base first step width period : Nat) : Nat :=
+  let start := localStart base first step
+  if start < width then period <<< start else 0
+
+lemma shiftedPeriod_agrees {base first step width j period : ℕ} (hs : 0<step) (hj : j<width)
+    (hper : ∀ i, i<width → (period.testBit i = true ↔ ∃ k, i=step*k)) :
+    (shiftedPeriod base first step width period).testBit j = (localMark base first step width).testBit j := by
+  apply Bool.eq_iff_iff.mpr
+  rw [localMark_bit hs hj, ←progression_shift hs]
+  let t := localStart base first step
+  unfold shiftedPeriod
+  dsimp only
+  split_ifs with ht
+  · rw [Nat.testBit_shiftLeft, Bool.and_eq_true,decide_eq_true_eq]
+    change (t≤j ∧ period.testBit (j-t)=true) ↔ ∃ k,j=t+step*k
+    rw [hper _ (by omega)]
+    constructor
+    · rintro ⟨h,k,hk⟩; exact ⟨k,by omega⟩
+    · rintro ⟨k,hk⟩; exact ⟨by omega,k,by omega⟩
+  · simp only [Nat.zero_testBit,Bool.false_eq_true,false_iff,not_exists]
+    intro k
+    omega
+
+def periodClear (base width state s period : Nat) : Nat :=
+  let p := numOfIndex s
+  state &&& ((2^width-1) ^^^
+    (shiftedPeriod base (indexOfNum (p*p)) (2*p) width period |||
+     shiftedPeriod base (indexOfNum (p*numOfIndex (s+1))) (2*p) width period))
+
+def periodGo (base width state : Nat) : List (Nat × Nat) → Nat
+  | [] => state
+  | (s,period) :: ss => periodGo base width (periodClear base width state s period) ss
+
+def periodMask (base width : Nat) (ss : List (Nat × Nat)) : Nat :=
+  periodGo base width (if base=0 then sieveInit width else 2^width-1) ss
+
+theorem periodMask_agrees {b w j : Nat} (ss : List (Nat × Nat)) (hj : j<w)
+    (correct : ∀ s∈ss, s.2=markMask 0 (2*numOfIndex s.1) w) :
+    (periodMask b w ss).testBit j = (primeSegMask b w (ss.map Prod.fst)).testBit j := by
+  have aux (st st' : Nat) (h : st.testBit j = st'.testBit j) :
+      (periodGo b w st ss).testBit j = (primeSegGo b w st' (ss.map Prod.fst)).testBit j := by
+    induction ss generalizing st st' with
+    | nil => exact h
+    | cons s ss ih =>
+      cases s with
+      | mk k m =>
+        apply ih (fun s hs => correct s (List.mem_cons_of_mem _ hs))
+        have hc := correct (k,m) (List.mem_cons_self)
+        change m = markMask 0 (2*numOfIndex k) w at hc
+        have hs : 0 < 2*numOfIndex k := by unfold numOfIndex; omega
+        have hper (i : Nat) (h : i<w) : m.testBit i = true ↔ ∃ t, i=2*numOfIndex k*t := by
+          rw [hc,testBit_markMask hs,and_iff_right h]
+          simp
+        simp only [periodClear,segmentClear,testBit_clear hj,Nat.testBit_or,h,
+          shiftedPeriod_agrees hs hj hper]
+  exact aux _ _ rfl
+
+end OMA.PrimeGapSieve
+
+-- Source module Period4224
+namespace OMA.PrimeGapSieve
+
+def periodBlock0 : List (Nat × Nat) := [
+(1, 0x100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401004010040100401),
+(2, 0x4001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001000400100040010004001),
+(3, 0x4000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001000004000010000040000100000400001),
+(4, 0x1000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001000000400000100000040000010000004000001),
+(5, 0x10000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001000000004000000010000000040000000100000000400000001),
+(6, 0x40000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001000000000400000000100000000040000000010000000004000000001),
+(7, 0x400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001000000000004000000000010000000000040000000000100000000000400000000001),
+(9, 0x1000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001000000000000004000000000000010000000000000040000000000000100000000000000400000000000001),
+(10, 0x10000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001000000000000000400000000000000100000000000000040000000000000010000000000000004000000000000001),
+(12, 0x40000000000000000010000000000000000004000000000000000001000000000000000000400000000000000000100000000000000000040000000000000000010000000000000000004000000000000000001000000000000000000400000000000000000100000000000000000040000000000000000010000000000000000004000000000000000001000000000000000000400000000000000000100000000000000000040000000000000000010000000000000000004000000000000000001000000000000000000400000000000000000100000000000000000040000000000000000010000000000000000004000000000000000001000000000000000000400000000000000000100000000000000000040000000000000000010000000000000000004000000000000000001000000000000000000400000000000000000100000000000000000040000000000000000010000000000000000004000000000000000001000000000000000000400000000000000000100000000000000000040000000000000000010000000000000000004000000000000000001000000000000000000400000000000000000100000000000000000040000000000000000010000000000000000004000000000000000001000000000000000000400000000000000000100000000000000000040000000000000000010000000000000000004000000000000000001),
+(13, 0x40000000000000000000100000000000000000000400000000000000000001000000000000000000004000000000000000000010000000000000000000040000000000000000000100000000000000000000400000000000000000001000000000000000000004000000000000000000010000000000000000000040000000000000000000100000000000000000000400000000000000000001000000000000000000004000000000000000000010000000000000000000040000000000000000000100000000000000000000400000000000000000001000000000000000000004000000000000000000010000000000000000000040000000000000000000100000000000000000000400000000000000000001000000000000000000004000000000000000000010000000000000000000040000000000000000000100000000000000000000400000000000000000001000000000000000000004000000000000000000010000000000000000000040000000000000000000100000000000000000000400000000000000000001000000000000000000004000000000000000000010000000000000000000040000000000000000000100000000000000000000400000000000000000001000000000000000000004000000000000000000010000000000000000000040000000000000000000100000000000000000000400000000000000000001),
+(14, 0x4000000000000000000001000000000000000000000400000000000000000000100000000000000000000040000000000000000000010000000000000000000004000000000000000000001000000000000000000000400000000000000000000100000000000000000000040000000000000000000010000000000000000000004000000000000000000001000000000000000000000400000000000000000000100000000000000000000040000000000000000000010000000000000000000004000000000000000000001000000000000000000000400000000000000000000100000000000000000000040000000000000000000010000000000000000000004000000000000000000001000000000000000000000400000000000000000000100000000000000000000040000000000000000000010000000000000000000004000000000000000000001000000000000000000000400000000000000000000100000000000000000000040000000000000000000010000000000000000000004000000000000000000001000000000000000000000400000000000000000000100000000000000000000040000000000000000000010000000000000000000004000000000000000000001000000000000000000000400000000000000000000100000000000000000000040000000000000000000010000000000000000000004000000000000000000001),
+(15, 0x100000000000000000000000400000000000000000000001000000000000000000000004000000000000000000000010000000000000000000000040000000000000000000000100000000000000000000000400000000000000000000001000000000000000000000004000000000000000000000010000000000000000000000040000000000000000000000100000000000000000000000400000000000000000000001000000000000000000000004000000000000000000000010000000000000000000000040000000000000000000000100000000000000000000000400000000000000000000001000000000000000000000004000000000000000000000010000000000000000000000040000000000000000000000100000000000000000000000400000000000000000000001000000000000000000000004000000000000000000000010000000000000000000000040000000000000000000000100000000000000000000000400000000000000000000001000000000000000000000004000000000000000000000010000000000000000000000040000000000000000000000100000000000000000000000400000000000000000000001000000000000000000000004000000000000000000000010000000000000000000000040000000000000000000000100000000000000000000000400000000000000000000001),
+(17, 0x40000000000000000000000000100000000000000000000000000400000000000000000000000001000000000000000000000000004000000000000000000000000010000000000000000000000000040000000000000000000000000100000000000000000000000000400000000000000000000000001000000000000000000000000004000000000000000000000000010000000000000000000000000040000000000000000000000000100000000000000000000000000400000000000000000000000001000000000000000000000000004000000000000000000000000010000000000000000000000000040000000000000000000000000100000000000000000000000000400000000000000000000000001000000000000000000000000004000000000000000000000000010000000000000000000000000040000000000000000000000000100000000000000000000000000400000000000000000000000001000000000000000000000000004000000000000000000000000010000000000000000000000000040000000000000000000000000100000000000000000000000000400000000000000000000000001000000000000000000000000004000000000000000000000000010000000000000000000000000040000000000000000000000000100000000000000000000000000400000000000000000000000001),
+(19, 0x4000000000000000000000000000010000000000000000000000000000040000000000000000000000000000100000000000000000000000000000400000000000000000000000000001000000000000000000000000000004000000000000000000000000000010000000000000000000000000000040000000000000000000000000000100000000000000000000000000000400000000000000000000000000001000000000000000000000000000004000000000000000000000000000010000000000000000000000000000040000000000000000000000000000100000000000000000000000000000400000000000000000000000000001000000000000000000000000000004000000000000000000000000000010000000000000000000000000000040000000000000000000000000000100000000000000000000000000000400000000000000000000000000001000000000000000000000000000004000000000000000000000000000010000000000000000000000000000040000000000000000000000000000100000000000000000000000000000400000000000000000000000000001000000000000000000000000000004000000000000000000000000000010000000000000000000000000000040000000000000000000000000000100000000000000000000000000000400000000000000000000000000001),
+(20, 0x100000000000000000000000000000040000000000000000000000000000010000000000000000000000000000004000000000000000000000000000001000000000000000000000000000000400000000000000000000000000000100000000000000000000000000000040000000000000000000000000000010000000000000000000000000000004000000000000000000000000000001000000000000000000000000000000400000000000000000000000000000100000000000000000000000000000040000000000000000000000000000010000000000000000000000000000004000000000000000000000000000001000000000000000000000000000000400000000000000000000000000000100000000000000000000000000000040000000000000000000000000000010000000000000000000000000000004000000000000000000000000000001000000000000000000000000000000400000000000000000000000000000100000000000000000000000000000040000000000000000000000000000010000000000000000000000000000004000000000000000000000000000001000000000000000000000000000000400000000000000000000000000000100000000000000000000000000000040000000000000000000000000000010000000000000000000000000000004000000000000000000000000000001),
+(22, 0x4000000000000000000000000000000001000000000000000000000000000000000400000000000000000000000000000000100000000000000000000000000000000040000000000000000000000000000000010000000000000000000000000000000004000000000000000000000000000000001000000000000000000000000000000000400000000000000000000000000000000100000000000000000000000000000000040000000000000000000000000000000010000000000000000000000000000000004000000000000000000000000000000001000000000000000000000000000000000400000000000000000000000000000000100000000000000000000000000000000040000000000000000000000000000000010000000000000000000000000000000004000000000000000000000000000000001000000000000000000000000000000000400000000000000000000000000000000100000000000000000000000000000000040000000000000000000000000000000010000000000000000000000000000000004000000000000000000000000000000001000000000000000000000000000000000400000000000000000000000000000000100000000000000000000000000000000040000000000000000000000000000000010000000000000000000000000000000004000000000000000000000000000000001),
+(23, 0x4000000000000000000000000000000000010000000000000000000000000000000000040000000000000000000000000000000000100000000000000000000000000000000000400000000000000000000000000000000001000000000000000000000000000000000004000000000000000000000000000000000010000000000000000000000000000000000040000000000000000000000000000000000100000000000000000000000000000000000400000000000000000000000000000000001000000000000000000000000000000000004000000000000000000000000000000000010000000000000000000000000000000000040000000000000000000000000000000000100000000000000000000000000000000000400000000000000000000000000000000001000000000000000000000000000000000004000000000000000000000000000000000010000000000000000000000000000000000040000000000000000000000000000000000100000000000000000000000000000000000400000000000000000000000000000000001000000000000000000000000000000000004000000000000000000000000000000000010000000000000000000000000000000000040000000000000000000000000000000000100000000000000000000000000000000000400000000000000000000000000000000001),
+(24, 0x100000000000000000000000000000000000040000000000000000000000000000000000010000000000000000000000000000000000004000000000000000000000000000000000001000000000000000000000000000000000000400000000000000000000000000000000000100000000000000000000000000000000000040000000000000000000000000000000000010000000000000000000000000000000000004000000000000000000000000000000000001000000000000000000000000000000000000400000000000000000000000000000000000100000000000000000000000000000000000040000000000000000000000000000000000010000000000000000000000000000000000004000000000000000000000000000000000001000000000000000000000000000000000000400000000000000000000000000000000000100000000000000000000000000000000000040000000000000000000000000000000000010000000000000000000000000000000000004000000000000000000000000000000000001000000000000000000000000000000000000400000000000000000000000000000000000100000000000000000000000000000000000040000000000000000000000000000000000010000000000000000000000000000000000004000000000000000000000000000000000001),
+(26, 0x10000000000000000000000000000000000000004000000000000000000000000000000000000001000000000000000000000000000000000000000400000000000000000000000000000000000000100000000000000000000000000000000000000040000000000000000000000000000000000000010000000000000000000000000000000000000004000000000000000000000000000000000000001000000000000000000000000000000000000000400000000000000000000000000000000000000100000000000000000000000000000000000000040000000000000000000000000000000000000010000000000000000000000000000000000000004000000000000000000000000000000000000001000000000000000000000000000000000000000400000000000000000000000000000000000000100000000000000000000000000000000000000040000000000000000000000000000000000000010000000000000000000000000000000000000004000000000000000000000000000000000000001000000000000000000000000000000000000000400000000000000000000000000000000000000100000000000000000000000000000000000000040000000000000000000000000000000000000010000000000000000000000000000000000000004000000000000000000000000000000000000001),
+(27, 0x400000000000000000000000000000000000000001000000000000000000000000000000000000000004000000000000000000000000000000000000000010000000000000000000000000000000000000000040000000000000000000000000000000000000000100000000000000000000000000000000000000000400000000000000000000000000000000000000001000000000000000000000000000000000000000004000000000000000000000000000000000000000010000000000000000000000000000000000000000040000000000000000000000000000000000000000100000000000000000000000000000000000000000400000000000000000000000000000000000000001000000000000000000000000000000000000000004000000000000000000000000000000000000000010000000000000000000000000000000000000000040000000000000000000000000000000000000000100000000000000000000000000000000000000000400000000000000000000000000000000000000001000000000000000000000000000000000000000004000000000000000000000000000000000000000010000000000000000000000000000000000000000040000000000000000000000000000000000000000100000000000000000000000000000000000000000400000000000000000000000000000000000000001),
+(29, 0x4000000000000000000000000000000000000000000010000000000000000000000000000000000000000000040000000000000000000000000000000000000000000100000000000000000000000000000000000000000000400000000000000000000000000000000000000000001000000000000000000000000000000000000000000004000000000000000000000000000000000000000000010000000000000000000000000000000000000000000040000000000000000000000000000000000000000000100000000000000000000000000000000000000000000400000000000000000000000000000000000000000001000000000000000000000000000000000000000000004000000000000000000000000000000000000000000010000000000000000000000000000000000000000000040000000000000000000000000000000000000000000100000000000000000000000000000000000000000000400000000000000000000000000000000000000000001000000000000000000000000000000000000000000004000000000000000000000000000000000000000000010000000000000000000000000000000000000000000040000000000000000000000000000000000000000000100000000000000000000000000000000000000000000400000000000000000000000000000000000000000001),
+(32, 0x40000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000001),
+(33, 0x100000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000001),
+(34, 0x10000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000001),
+(35, 0x400000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000001),
+(36, 0x4000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000001),
+(37, 0x1000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000001),
+(42, 0x100000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001),
+(43, 0x10000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000001),
+(45, 0x40000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000001),
+(46, 0x40000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000001)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock0_correct : periodBlock0.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock1 : List (Nat × Nat) := [
+(49, 0x100000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000001),
+(50, 0x4000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000001),
+(52, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(54, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(55, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(57, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(59, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(60, 0x400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(63, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(64, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(65, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(66, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(70, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(74, 0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(75, 0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(76, 0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(77, 0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(79, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(80, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(83, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(85, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(87, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(89, 0x400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(90, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(92, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(93, 0x400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(94, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(97, 0x400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(102, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(103, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(104, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(105, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock1_correct : periodBlock1.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock2 : List (Nat × Nat) := [
+(110, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(112, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(115, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(116, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(117, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(119, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(122, 0x400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(124, 0x400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(126, 0x400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(127, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(129, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(132, 0x400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(133, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(136, 0x400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(139, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(140, 0x400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(143, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(144, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(146, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(147, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(149, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(152, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(153, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(154, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(155, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(159, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(162, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(163, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(166, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(167, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(169, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(173, 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock2_correct : periodBlock2.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock3 : List (Nat × Nat) := [
+(174, 0x100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001),
+(180, 1 + 2^1082 + 2^2164 + 2^3246),
+(182, 1 + 2^1094 + 2^2188 + 2^3282),
+(185, 1 + 2^1114 + 2^2228 + 2^3342),
+(187, 1 + 2^1126 + 2^2252 + 2^3378),
+(189, 1 + 2^1138 + 2^2276 + 2^3414),
+(190, 1 + 2^1142 + 2^2284 + 2^3426),
+(192, 1 + 2^1154 + 2^2308 + 2^3462),
+(195, 1 + 2^1174 + 2^2348 + 2^3522),
+(197, 1 + 2^1186 + 2^2372 + 2^3558),
+(199, 1 + 2^1198 + 2^2396 + 2^3594),
+(200, 1 + 2^1202 + 2^2404 + 2^3606),
+(202, 1 + 2^1214 + 2^2428 + 2^3642),
+(204, 1 + 2^1226 + 2^2452 + 2^3678),
+(205, 1 + 2^1234 + 2^2468 + 2^3702),
+(206, 1 + 2^1238 + 2^2476 + 2^3714),
+(210, 1 + 2^1262 + 2^2524 + 2^3786),
+(213, 1 + 2^1282 + 2^2564 + 2^3846),
+(214, 1 + 2^1286 + 2^2572 + 2^3858),
+(215, 1 + 2^1294 + 2^2588 + 2^3882),
+(217, 1 + 2^1306 + 2^2612 + 2^3918),
+(219, 1 + 2^1318 + 2^2636 + 2^3954),
+(220, 1 + 2^1322 + 2^2644 + 2^3966),
+(224, 1 + 2^1346 + 2^2692 + 2^4038),
+(225, 1 + 2^1354 + 2^2708 + 2^4062),
+(227, 1 + 2^1366 + 2^2732 + 2^4098),
+(230, 1 + 2^1382 + 2^2764 + 2^4146),
+(233, 1 + 2^1402 + 2^2804 + 2^4206),
+(236, 1 + 2^1418 + 2^2836),
+(239, 1 + 2^1438 + 2^2876),
+(242, 1 + 2^1454 + 2^2908),
+(244, 1 + 2^1466 + 2^2932)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock3_correct : periodBlock3.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock4 : List (Nat × Nat) := [
+(246, 1 + 2^1478 + 2^2956),
+(247, 1 + 2^1486 + 2^2972),
+(250, 1 + 2^1502 + 2^3004),
+(252, 1 + 2^1514 + 2^3028),
+(253, 1 + 2^1522 + 2^3044),
+(256, 1 + 2^1538 + 2^3076),
+(257, 1 + 2^1546 + 2^3092),
+(262, 1 + 2^1574 + 2^3148),
+(265, 1 + 2^1594 + 2^3188),
+(269, 1 + 2^1618 + 2^3236),
+(270, 1 + 2^1622 + 2^3244),
+(273, 1 + 2^1642 + 2^3284),
+(274, 1 + 2^1646 + 2^3292),
+(275, 1 + 2^1654 + 2^3308),
+(276, 1 + 2^1658 + 2^3316),
+(279, 1 + 2^1678 + 2^3356),
+(284, 1 + 2^1706 + 2^3412),
+(285, 1 + 2^1714 + 2^3428),
+(286, 1 + 2^1718 + 2^3436),
+(287, 1 + 2^1726 + 2^3452),
+(292, 1 + 2^1754 + 2^3508),
+(293, 1 + 2^1762 + 2^3524),
+(294, 1 + 2^1766 + 2^3532),
+(295, 1 + 2^1774 + 2^3548),
+(302, 1 + 2^1814 + 2^3628),
+(303, 1 + 2^1822 + 2^3644),
+(306, 1 + 2^1838 + 2^3676),
+(309, 1 + 2^1858 + 2^3716),
+(312, 1 + 2^1874 + 2^3748),
+(313, 1 + 2^1882 + 2^3764),
+(315, 1 + 2^1894 + 2^3788),
+(317, 1 + 2^1906 + 2^3812)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock4_correct : periodBlock4.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock5 : List (Nat × Nat) := [
+(322, 1 + 2^1934 + 2^3868),
+(323, 1 + 2^1942 + 2^3884),
+(325, 1 + 2^1954 + 2^3908),
+(327, 1 + 2^1966 + 2^3932),
+(330, 1 + 2^1982 + 2^3964),
+(332, 1 + 2^1994 + 2^3988),
+(336, 1 + 2^2018 + 2^4036),
+(337, 1 + 2^2026 + 2^4052),
+(339, 1 + 2^2038 + 2^4076),
+(340, 1 + 2^2042 + 2^4084),
+(343, 1 + 2^2062 + 2^4124),
+(344, 1 + 2^2066 + 2^4132),
+(346, 1 + 2^2078 + 2^4156),
+(349, 1 + 2^2098 + 2^4196),
+(350, 1 + 2^2102 + 2^4204),
+(353, 1 + 2^2122),
+(354, 1 + 2^2126),
+(356, 1 + 2^2138),
+(362, 1 + 2^2174),
+(363, 1 + 2^2182),
+(364, 1 + 2^2186),
+(365, 1 + 2^2194),
+(367, 1 + 2^2206),
+(369, 1 + 2^2218),
+(372, 1 + 2^2234),
+(374, 1 + 2^2246),
+(376, 1 + 2^2258),
+(383, 1 + 2^2302),
+(384, 1 + 2^2306),
+(387, 1 + 2^2326),
+(390, 1 + 2^2342),
+(393, 1 + 2^2362)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock5_correct : periodBlock5.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock6 : List (Nat × Nat) := [
+(395, 1 + 2^2374),
+(397, 1 + 2^2386),
+(400, 1 + 2^2402),
+(404, 1 + 2^2426),
+(405, 1 + 2^2434),
+(407, 1 + 2^2446),
+(409, 1 + 2^2458),
+(410, 1 + 2^2462),
+(412, 1 + 2^2474),
+(416, 1 + 2^2498),
+(419, 1 + 2^2518),
+(425, 1 + 2^2554),
+(426, 1 + 2^2558),
+(427, 1 + 2^2566),
+(429, 1 + 2^2578),
+(430, 1 + 2^2582),
+(432, 1 + 2^2594),
+(433, 1 + 2^2602),
+(434, 1 + 2^2606),
+(435, 1 + 2^2614),
+(439, 1 + 2^2638),
+(440, 1 + 2^2642),
+(442, 1 + 2^2654),
+(453, 1 + 2^2722),
+(455, 1 + 2^2734),
+(457, 1 + 2^2746),
+(460, 1 + 2^2762),
+(466, 1 + 2^2798),
+(469, 1 + 2^2818),
+(474, 1 + 2^2846),
+(475, 1 + 2^2854),
+(476, 1 + 2^2858)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock6_correct : periodBlock6.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock7 : List (Nat × Nat) := [
+(477, 1 + 2^2866),
+(479, 1 + 2^2878),
+(482, 1 + 2^2894),
+(483, 1 + 2^2902),
+(484, 1 + 2^2906),
+(486, 1 + 2^2918),
+(490, 1 + 2^2942),
+(493, 1 + 2^2962),
+(494, 1 + 2^2966),
+(495, 1 + 2^2974),
+(496, 1 + 2^2978),
+(497, 1 + 2^2986),
+(499, 1 + 2^2998),
+(503, 1 + 2^3022),
+(507, 1 + 2^3046),
+(510, 1 + 2^3062),
+(514, 1 + 2^3086),
+(516, 1 + 2^3098),
+(517, 1 + 2^3106),
+(519, 1 + 2^3118),
+(522, 1 + 2^3134),
+(523, 1 + 2^3142),
+(526, 1 + 2^3158),
+(527, 1 + 2^3166),
+(532, 1 + 2^3194),
+(533, 1 + 2^3202),
+(535, 1 + 2^3214),
+(536, 1 + 2^3218),
+(537, 1 + 2^3226),
+(539, 1 + 2^3238),
+(540, 1 + 2^3242),
+(542, 1 + 2^3254)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock7_correct : periodBlock7.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock8 : List (Nat × Nat) := [
+(545, 1 + 2^3274),
+(552, 1 + 2^3314),
+(554, 1 + 2^3326),
+(555, 1 + 2^3334),
+(556, 1 + 2^3338),
+(564, 1 + 2^3386),
+(565, 1 + 2^3394),
+(566, 1 + 2^3398),
+(569, 1 + 2^3418),
+(573, 1 + 2^3442),
+(574, 1 + 2^3446),
+(577, 1 + 2^3466),
+(580, 1 + 2^3482),
+(582, 1 + 2^3494),
+(584, 1 + 2^3506),
+(586, 1 + 2^3518),
+(592, 1 + 2^3554),
+(594, 1 + 2^3566),
+(595, 1 + 2^3574),
+(596, 1 + 2^3578),
+(600, 1 + 2^3602),
+(603, 1 + 2^3622),
+(607, 1 + 2^3646),
+(610, 1 + 2^3662),
+(615, 1 + 2^3694),
+(620, 1 + 2^3722),
+(622, 1 + 2^3734),
+(623, 1 + 2^3742),
+(624, 1 + 2^3746),
+(625, 1 + 2^3754),
+(626, 1 + 2^3758),
+(629, 1 + 2^3778)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock8_correct : periodBlock8.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock9 : List (Nat × Nat) := [
+(633, 1 + 2^3802),
+(635, 1 + 2^3814),
+(637, 1 + 2^3826),
+(643, 1 + 2^3862),
+(644, 1 + 2^3866),
+(649, 1 + 2^3898),
+(650, 1 + 2^3902),
+(657, 1 + 2^3946),
+(659, 1 + 2^3958),
+(662, 1 + 2^3974),
+(664, 1 + 2^3986),
+(665, 1 + 2^3994),
+(666, 1 + 2^3998),
+(667, 1 + 2^4006),
+(670, 1 + 2^4022),
+(672, 1 + 2^4034),
+(675, 1 + 2^4054),
+(676, 1 + 2^4058),
+(679, 1 + 2^4078),
+(684, 1 + 2^4106),
+(687, 1 + 2^4126),
+(689, 1 + 2^4138),
+(693, 1 + 2^4162),
+(694, 1 + 2^4166),
+(695, 1 + 2^4174),
+(696, 1 + 2^4178),
+(699, 1 + 2^4198),
+(703, 1 + 2^4222),
+(704, 1),
+(709, 1),
+(710, 1),
+(712, 1)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock9_correct : periodBlock9.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock10 : List (Nat × Nat) := [
+(713, 1),
+(714, 1),
+(717, 1),
+(720, 1),
+(726, 1),
+(734, 1),
+(735, 1),
+(737, 1),
+(740, 1),
+(745, 1),
+(746, 1),
+(747, 1),
+(750, 1),
+(755, 1),
+(756, 1),
+(757, 1),
+(760, 1),
+(762, 1),
+(764, 1),
+(765, 1),
+(769, 1),
+(770, 1),
+(777, 1),
+(779, 1),
+(780, 1),
+(782, 1),
+(783, 1),
+(785, 1),
+(790, 1),
+(792, 1),
+(793, 1),
+(794, 1)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock10_correct : periodBlock10.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock11 : List (Nat × Nat) := [
+(796, 1),
+(797, 1),
+(799, 1),
+(803, 1),
+(805, 1),
+(807, 1),
+(812, 1),
+(813, 1),
+(815, 1),
+(819, 1),
+(822, 1),
+(824, 1),
+(825, 1),
+(834, 1),
+(840, 1),
+(843, 1),
+(846, 1),
+(847, 1),
+(849, 1),
+(850, 1),
+(852, 1),
+(859, 1),
+(863, 1),
+(864, 1),
+(869, 1),
+(872, 1),
+(873, 1),
+(877, 1),
+(882, 1),
+(885, 1),
+(886, 1),
+(887, 1)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock11_correct : periodBlock11.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock12 : List (Nat × Nat) := [
+(890, 1),
+(892, 1),
+(894, 1),
+(895, 1),
+(896, 1),
+(897, 1),
+(899, 1),
+(902, 1),
+(903, 1),
+(904, 1),
+(906, 1),
+(909, 1),
+(910, 1),
+(913, 1),
+(916, 1),
+(917, 1),
+(922, 1),
+(925, 1),
+(929, 1),
+(930, 1),
+(932, 1),
+(933, 1),
+(934, 1),
+(939, 1),
+(944, 1),
+(945, 1),
+(947, 1),
+(950, 1),
+(952, 1),
+(953, 1),
+(959, 1),
+(962, 1)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock12_correct : periodBlock12.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock13 : List (Nat × Nat) := [
+(965, 1),
+(967, 1),
+(969, 1),
+(972, 1),
+(975, 1),
+(979, 1),
+(984, 1),
+(985, 1),
+(987, 1),
+(989, 1),
+(990, 1),
+(999, 1),
+(1000, 1),
+(1003, 1),
+(1006, 1),
+(1007, 1),
+(1012, 1),
+(1013, 1),
+(1016, 1),
+(1020, 1),
+(1022, 1),
+(1026, 1),
+(1027, 1),
+(1029, 1),
+(1036, 1),
+(1039, 1),
+(1040, 1),
+(1045, 1),
+(1054, 1),
+(1055, 1),
+(1056, 1),
+(1060, 1)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock13_correct : periodBlock13.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock14 : List (Nat × Nat) := [
+(1062, 1),
+(1063, 1),
+(1067, 1),
+(1069, 1),
+(1072, 1),
+(1073, 1),
+(1076, 1),
+(1083, 1),
+(1084, 1),
+(1085, 1),
+(1086, 1),
+(1090, 1),
+(1099, 1),
+(1100, 1),
+(1102, 1),
+(1104, 1),
+(1106, 1),
+(1107, 1),
+(1109, 1),
+(1110, 1),
+(1114, 1),
+(1115, 1),
+(1119, 1),
+(1120, 1),
+(1123, 1),
+(1124, 1),
+(1129, 1),
+(1130, 1),
+(1135, 1),
+(1137, 1),
+(1144, 1),
+(1149, 1)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock14_correct : periodBlock14.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock15 : List (Nat × Nat) := [
+(1152, 1),
+(1153, 1),
+(1154, 1),
+(1155, 1),
+(1156, 1),
+(1163, 1),
+(1166, 1),
+(1170, 1),
+(1172, 1),
+(1175, 1),
+(1176, 1),
+(1177, 1),
+(1179, 1),
+(1180, 1),
+(1182, 1),
+(1185, 1),
+(1186, 1),
+(1190, 1),
+(1193, 1),
+(1194, 1),
+(1197, 1),
+(1202, 1),
+(1204, 1),
+(1205, 1),
+(1207, 1),
+(1210, 1),
+(1212, 1),
+(1214, 1),
+(1219, 1),
+(1223, 1),
+(1224, 1),
+(1225, 1)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock15_correct : periodBlock15.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periodBlock16 : List (Nat × Nat) := [
+(1230, 1),
+(1232, 1),
+(1233, 1),
+(1236, 1),
+(1239, 1),
+(1242, 1),
+(1244, 1),
+(1246, 1),
+(1253, 1),
+(1255, 1),
+(1256, 1),
+(1259, 1),
+(1264, 1),
+(1265, 1),
+(1267, 1),
+(1273, 1),
+(1274, 1),
+(1277, 1),
+(1282, 1),
+(1283, 1),
+(1284, 1),
+(1287, 1),
+(1292, 1),
+(1293, 1),
+(1296, 1),
+(1302, 1),
+(1303, 1),
+(1305, 1),
+(1306, 1),
+(1307, 1),
+(1309, 1),
+(1310, 1)
+]
+set_option maxRecDepth 4224 in
+set_option maxHeartbeats 10000000 in
+lemma periodBlock16_correct : periodBlock16.all (fun e => e.2 == markMask 0 (2*numOfIndex e.1) 4224) = true := by decide +kernel
+
+def periods4224 : List (Nat × Nat) := periodBlock0 ++ periodBlock1 ++ periodBlock2 ++ periodBlock3 ++ periodBlock4 ++ periodBlock5 ++ periodBlock6 ++ periodBlock7 ++ periodBlock8 ++ periodBlock9 ++ periodBlock10 ++ periodBlock11 ++ periodBlock12 ++ periodBlock13 ++ periodBlock14 ++ periodBlock15 ++ periodBlock16
+set_option maxRecDepth 10000 in
+theorem periods4224_indices : periods4224.map Prod.fst = primeSeeds := by rfl
+theorem periods4224_correct (s) (h : s∈periods4224) : s.2 = markMask 0 (2*numOfIndex s.1) 4224 := by
+  apply eq_of_beq
+  apply (List.all_eq_true (p:=fun e : Nat×Nat => e.2 == markMask 0 (2*numOfIndex e.1) 4224)).mp _ _ h
+  simp only [periods4224,List.all_append,periodBlock0_correct,periodBlock1_correct,periodBlock2_correct,periodBlock3_correct,periodBlock4_correct,periodBlock5_correct,periodBlock6_correct,periodBlock7_correct,periodBlock8_correct,periodBlock9_correct,periodBlock10_correct,periodBlock11_correct,periodBlock12_correct,periodBlock13_correct,periodBlock14_correct,periodBlock15_correct,periodBlock16_correct,Bool.and_self]
+theorem period4224_spec (b j : Nat) (hj : j<4224) (hp : 0<b+j) (hr : numOfIndex (b+j)<3940^2) :
+    (periodMask b 4224 periods4224).testBit j = true ↔ (numOfIndex (b+j)).Prime := by
+  rw [periodMask_agrees periods4224 hj periods4224_correct,periods4224_indices]
+  exact primeSeeds_mask_spec _ _ _ hj hp hr
+end OMA.PrimeGapSieve
+
+-- Source module FinalRows
+/-! The 128 bits preceding each row contain the two primes needed to decide
+    the first comparison within the row. -/
+
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve ParallelScore
+
+def boundary (r : ℕ) := 4098 + 4096*r
+def haloStart (r : ℕ) := 3970 + 4096*r
+
+/-- The checker recomputes both endpoint coordinates. The halo count and the
+    equality of coverage masks certify the hypotheses of signTape_spec. -/
+def checkRow (r : ℕ) (s e : Checkpoint) : Bool :=
+  let p := periodMask (haloStart r) 4224 periods4224
+  let odd := odd4224
+  let sg := signs p odd 64 1 0 ⟨0,0,0⟩
+  let m : Tape := ⟨p >>> 128,sg.up >>> 128,sg.down >>> 128⟩
+  decide (2 ≤ blockPop 7 p) &&
+    decide ((p ^^^ sg.seen) >>> 128 = 0) &&
+    decide (tapeStep m 12 s = e) &&
+    checkFloor (-303) 12 m s.score
+
+theorem checkRow_sound {r : ℕ} {s e : Checkpoint} (hr : r < 1260)
+    (prev : CheckpointAt (boundary r) s) (ok : checkRow r s e = true) :
+    CheckpointAt (boundary (r+1)) e := by
+  let b := haloStart r
+  let p := periodMask b 4224 periods4224
+  let odd := odd4224
+  let sg := signs p odd 64 1 0 ⟨0,0,0⟩
+  let m := signTape p odd 128 64
+  change (((decide (2 ≤ blockPop 7 p) && decide ((p ^^^ sg.seen) >>> 128 = 0)) &&
+      decide (tapeStep m 12 s = e)) && checkFloor (-303) 12 m s.score) = true at ok
+  simp only [Bool.and_eq_true,decide_eq_true_eq] at ok
+  obtain ⟨⟨⟨anchors, allSeen⟩, endEq⟩, safe⟩ := ok
+  have pos : 0 < b := by dsimp [b,haloStart]; omega
+  have even : b%2 = 0 := by dsimp [b,haloStart]; omega
+  have valid : ∀ j < 128+4096, p.testBit j = true ↔ (numOfIndex (b+j)).Prime := by
+    intro j hj
+    apply period4224_spec b j hj (by omega)
+    dsimp only [b,haloStart,numOfIndex]
+    norm_num1
+    omega
+  have spec : TapeSpec m (b+128) 4096 :=
+    signTape4096_spec pos even valid anchors allSeen
+  have start : b+128 = boundary r := by dsimp [b,haloStart,boundary]; omega
+  rw [start] at spec
+  have result := checkpoint_step (k:=12) (ht:=by dsimp [boundary]; omega) prev spec endEq safe
+  rwa [show boundary r + 2^12 = boundary (r+1) by dsimp [boundary]; omega] at result
+
+end OMA.PrimeGapBits
+
+-- Source module ScoreBatches
+/-! Finite batches keep numerical checks small while their shared endpoints
+link all 1,260 consecutive rows to the prefix beginning at index two. -/
+namespace OMA.PrimeGapBits
+
+def verifyScoreRows : ℕ → Checkpoint → List Checkpoint → Bool
+  | _, _, [] => true
+  | r, s, e::tail => checkRow r s e && verifyScoreRows (r+1) e tail
+
+def finalCheckpoint (s : Checkpoint) : List Checkpoint → Checkpoint
+  | [] => s
+  | e::tail => finalCheckpoint e tail
+
+theorem verifyScoreRows_sound (endpoints : List Checkpoint) {r : ℕ} {s : Checkpoint}
+    (limit : r + endpoints.length ≤ 1260) (prev : CheckpointAt (boundary r) s)
+    (cert : verifyScoreRows r s endpoints = true) :
+    CheckpointAt (boundary (r+endpoints.length)) (finalCheckpoint s endpoints) := by
+  induction endpoints generalizing r s with
+  | nil => simpa only [List.length_nil,Nat.add_zero,finalCheckpoint] using prev
+  | cons e tail ih =>
+    simp only [verifyScoreRows,Bool.and_eq_true] at cert
+    have eq : r+(e::tail).length = (r+1)+tail.length := by simp only [List.length_cons]; omega
+    rw [eq] at limit ⊢
+    exact ih limit (checkRow_sound (by omega) prev cert.1) cert.2
+
+end OMA.PrimeGapBits
+
+-- Source module PrefixData
+/-! Small literal mask and certified scoring of the initial 4,096 odd-residue candidates. -/
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve
+def prefixBits : Nat := 0x4ca66212801ca02ec0605c03029946b0a9030174a8b80111864c0808c0d20181215a3034222908604d1128d300840e6411c0b1990202528498051a16a500249042d183035130ac81201846243c0e0120442e498872b02208cb2681362681806005049a14311a2c523460b460498451b4420032890a2b81e6950a05c3209c08628b148d0d0510125887601a24d0050389a630304ad152cca1470984903948801431b0064a40450f0d02e641134202a4e894205840118d2283d088a80c01c434334c0b0431ac66ca926c1a0850404186464200b4970a412068a02443128d2b6600b211a84f0266180c259946841120da7048024c18140495694aa625a904d3809126489950b483028042302866db14a93005c0a4d09f610024d4036383a05d1d2a803090a86880f044930a01562c12219b50e52e2508a4010c6f0120d822295b8415214603d0982b4188a09499004a66999a4041c2e116285816b881031bb04c270982c2681524d0e2152d099196e51207c840a186631b56011e04ca347008640b144c32601ac224a920d2c21d890c9972f53908c86205b24100d22c2a2dd0b6818d4e1384b01049d86278a42653d281860a89f42122474154989c074096ec332d1222f9172f0904a80163db8245ac4a926054af059966c52b0ac9303c3c279890cd352492c6b91d6a5a9418b323cb664cb52e50f09daa6f11e6b59b0fcb76bdbf
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 10000000 in
+theorem prefixBits_ok : prefixBits = sieve 12295 111 >>> 2 := by decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 10000000 in
+theorem prefix_scan_ok : scanWords 64 prefixBits 2 ⟨2,5,2,1,0⟩ = ⟨1469,12289,8,18,0⟩ := by decide +kernel
+
+theorem prefix_valid : Valid (numOfIndex 4098) ⟨1469,12289,8,18,0⟩ := by
+  have bits (j : Nat) : prefixBits.testBit j = (sieve 12295 111).testBit (2+j) := by
+    rw [prefixBits_ok,Nat.testBit_shiftRight]
+
+  exact prefix_scan_ok ▸ (scanWords_valid (bound:=12295) (sqrtBound:=111) (mask:=prefixBits)
+    (t:=2) (words:=64) (s:=⟨2,5,2,1,0⟩) (by decide) (by decide) initial_seven
+    (fun j hj => by unfold numOfIndex; omega) (fun j _ => bits j))
+
+end OMA.PrimeGapBits
+
+-- Source module Prefix4098
+/-! Lift the verified small prime scan to an independent parallel-score checkpoint. -/
+namespace OMA.PrimeGapBits
+open OMA.PrimeGapSieve ParallelScore
+
+private theorem checkpoint_of_valid (t : Nat) (s : State)
+    (valid : Valid (numOfIndex t) s) (hlo : (-303:ℤ) ≤ s.low) :
+    CheckpointAt t ⟨s.index,s.score⟩ := by
+  obtain ⟨_,hc,_,_,hscore,hfloor⟩ := valid
+  have idx : wheelIndex t = s.index := by
+    change Nat.count Nat.Prime (numOfIndex t) - 1 = s.index
+    rw [hc]
+    omega
+  refine ⟨idx,?_,?_⟩
+  · change OeisA92243.a (wheelIndex t) = s.score
+    rw [idx]
+    exact hscore
+  · intro n h
+    exact hlo.trans (hfloor n (idx ▸ h))
+
+theorem prefix_at_4098 : CheckpointAt 4098 ⟨1469,18⟩ :=
+  checkpoint_of_valid 4098 ⟨1469,12289,8,18,0⟩ prefix_valid (by decide)
+
+end OMA.PrimeGapBits
+
+-- Source module FinalParallel
+/-! Each numerical proof checks the next eight adjoining rows, with the final
+shorter batch ending at the first checkpoint beyond one million primes. -/
+namespace OMA.PrimeGapBits
+
+theorem checkpoint0 : CheckpointAt (boundary 0) ⟨1469,18⟩ := prefix_at_4098
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint8 : CheckpointAt (boundary 8) ⟨10499, 52⟩ :=
+  verifyScoreRows_sound [⟨2724, 22⟩, ⟨3907, 49⟩, ⟨5051, 32⟩, ⟨6179, 43⟩, ⟨7280, 42⟩, ⟨8363, 53⟩, ⟨9438, 66⟩, ⟨10499, 52⟩]
+    (r:=0) (s:=⟨1469, 18⟩) (by decide) checkpoint0 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint16 : CheckpointAt (boundary 16) ⟨18709, 61⟩ :=
+  verifyScoreRows_sound [⟨11553, 49⟩, ⟨12589, 70⟩, ⟨13631, 69⟩, ⟨14661, 74⟩, ⟨15669, 81⟩, ⟨16690, 59⟩, ⟨17704, 61⟩, ⟨18709, 61⟩]
+    (r:=8) (s:=⟨10499, 52⟩) (by decide) checkpoint8 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint24 : CheckpointAt (boundary 24) ⟨26588, 24⟩ :=
+  verifyScoreRows_sound [⟨19708, 38⟩, ⟨20709, 48⟩, ⟨21694, 39⟩, ⟨22677, 34⟩, ⟨23672, 26⟩, ⟨24650, 27⟩, ⟨25606, 37⟩, ⟨26588, 24⟩]
+    (r:=16) (s:=⟨18709, 61⟩) (by decide) checkpoint16 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint32 : CheckpointAt (boundary 32) ⟨34261, 19⟩ :=
+  verifyScoreRows_sound [⟨27566, 46⟩, ⟨28547, 51⟩, ⟨29503, 33⟩, ⟨30479, 28⟩, ⟨31430, 40⟩, ⟨32366, 41⟩, ⟨33334, 26⟩, ⟨34261, 19⟩]
+    (r:=24) (s:=⟨26588, 24⟩) (by decide) checkpoint24 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint40 : CheckpointAt (boundary 40) ⟨41816, -6⟩ :=
+  verifyScoreRows_sound [⟨35213, 41⟩, ⟨36168, 23⟩, ⟨37125, 29⟩, ⟨38056, 25⟩, ⟨38979, 16⟩, ⟨39948, 17⟩, ⟨40882, 17⟩, ⟨41816, -6⟩]
+    (r:=32) (s:=⟨34261, 19⟩) (by decide) checkpoint32 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint48 : CheckpointAt (boundary 48) ⟨49257, 42⟩ :=
+  verifyScoreRows_sound [⟨42744, 2⟩, ⟨43702, 22⟩, ⟨44622, 21⟩, ⟨45543, 29⟩, ⟨46462, 29⟩, ⟨47401, 24⟩, ⟨48340, 58⟩, ⟨49257, 42⟩]
+    (r:=40) (s:=⟨41816, -6⟩) (by decide) checkpoint40 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint56 : CheckpointAt (boundary 56) ⟨56575, 54⟩ :=
+  verifyScoreRows_sound [⟨50184, 61⟩, ⟨51101, 65⟩, ⟨51999, 40⟩, ⟨52914, 47⟩, ⟨53828, 58⟩, ⟨54748, 46⟩, ⟨55672, 41⟩, ⟨56575, 54⟩]
+    (r:=48) (s:=⟨49257, 42⟩) (by decide) checkpoint48 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint64 : CheckpointAt (boundary 64) ⟨63863, 52⟩ :=
+  verifyScoreRows_sound [⟨57509, 51⟩, ⟨58417, 62⟩, ⟨59323, 53⟩, ⟨60208, 24⟩, ⟨61124, 19⟩, ⟨62044, 19⟩, ⟨62946, 42⟩, ⟨63863, 52⟩]
+    (r:=56) (s:=⟨56575, 54⟩) (by decide) checkpoint56 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint72 : CheckpointAt (boundary 72) ⟨71064, 59⟩ :=
+  verifyScoreRows_sound [⟨64760, 60⟩, ⟨65667, 43⟩, ⟨66569, 44⟩, ⟨67462, 36⟩, ⟨68355, 43⟩, ⟨69274, 79⟩, ⟨70168, 71⟩, ⟨71064, 59⟩]
+    (r:=64) (s:=⟨63863, 52⟩) (by decide) checkpoint64 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint80 : CheckpointAt (boundary 80) ⟨78155, 69⟩ :=
+  verifyScoreRows_sound [⟨71971, 87⟩, ⟨72848, 91⟩, ⟨73747, 64⟩, ⟨74640, 69⟩, ⟨75506, 62⟩, ⟨76400, 64⟩, ⟨77278, 73⟩, ⟨78155, 69⟩]
+    (r:=72) (s:=⟨71064, 59⟩) (by decide) checkpoint72 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint88 : CheckpointAt (boundary 88) ⟨85252, 124⟩ :=
+  verifyScoreRows_sound [⟨79062, 52⟩, ⟨79967, 81⟩, ⟨80844, 87⟩, ⟨81736, 88⟩, ⟨82604, 77⟩, ⟨83477, 84⟩, ⟨84378, 118⟩, ⟨85252, 124⟩]
+    (r:=80) (s:=⟨78155, 69⟩) (by decide) checkpoint80 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint96 : CheckpointAt (boundary 96) ⟨92362, 132⟩ :=
+  verifyScoreRows_sound [⟨86151, 145⟩, ⟨87053, 159⟩, ⟨87918, 144⟩, ⟨88795, 150⟩, ⟨89666, 133⟩, ⟨90579, 140⟩, ⟨91465, 152⟩, ⟨92362, 132⟩]
+    (r:=88) (s:=⟨85252, 124⟩) (by decide) checkpoint88 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint104 : CheckpointAt (boundary 104) ⟨99348, 136⟩ :=
+  verifyScoreRows_sound [⟨93229, 127⟩, ⟨94091, 100⟩, ⟨94963, 103⟩, ⟨95820, 126⟩, ⟨96694, 139⟩, ⟨97587, 147⟩, ⟨98460, 126⟩, ⟨99348, 136⟩]
+    (r:=96) (s:=⟨92362, 132⟩) (by decide) checkpoint96 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint112 : CheckpointAt (boundary 112) ⟨106285, 110⟩ :=
+  verifyScoreRows_sound [⟨100204, 139⟩, ⟨101066, 131⟩, ⟨101952, 146⟩, ⟨102807, 109⟩, ⟨103669, 121⟩, ⟨104542, 120⟩, ⟨105407, 115⟩, ⟨106285, 110⟩]
+    (r:=104) (s:=⟨99348, 136⟩) (by decide) checkpoint104 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint120 : CheckpointAt (boundary 120) ⟨113230, 124⟩ :=
+  verifyScoreRows_sound [⟨107178, 129⟩, ⟨108039, 125⟩, ⟨108869, 121⟩, ⟨109764, 132⟩, ⟨110629, 106⟩, ⟨111504, 113⟩, ⟨112362, 118⟩, ⟨113230, 124⟩]
+    (r:=112) (s:=⟨106285, 110⟩) (by decide) checkpoint112 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint128 : CheckpointAt (boundary 128) ⟨120113, 35⟩ :=
+  verifyScoreRows_sound [⟨114099, 100⟩, ⟨114992, 98⟩, ⟨115841, 82⟩, ⟨116683, 68⟩, ⟨117541, 63⟩, ⟨118414, 61⟩, ⟨119268, 58⟩, ⟨120113, 35⟩]
+    (r:=120) (s:=⟨113230, 124⟩) (by decide) checkpoint120 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint136 : CheckpointAt (boundary 136) ⟨126985, -11⟩ :=
+  verifyScoreRows_sound [⟨120955, 4⟩, ⟨121826, -24⟩, ⟨122681, -18⟩, ⟨123563, -14⟩, ⟨124402, -10⟩, ⟨125260, -14⟩, ⟨126128, -14⟩, ⟨126985, -11⟩]
+    (r:=128) (s:=⟨120113, 35⟩) (by decide) checkpoint128 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint144 : CheckpointAt (boundary 144) ⟨133799, -55⟩ :=
+  verifyScoreRows_sound [⟨127828, 6⟩, ⟨128698, -17⟩, ⟨129549, -31⟩, ⟨130386, -21⟩, ⟨131234, -43⟩, ⟨132108, -43⟩, ⟨132937, -61⟩, ⟨133799, -55⟩]
+    (r:=136) (s:=⟨126985, -11⟩) (by decide) checkpoint136 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint152 : CheckpointAt (boundary 152) ⟨140643, -80⟩ :=
+  verifyScoreRows_sound [⟨134651, -61⟩, ⟨135510, -62⟩, ⟨136360, -71⟩, ⟨137231, -56⟩, ⟨138069, -78⟩, ⟨138930, -70⟩, ⟨139801, -93⟩, ⟨140643, -80⟩]
+    (r:=144) (s:=⟨133799, -55⟩) (by decide) checkpoint144 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint160 : CheckpointAt (boundary 160) ⟨147414, -76⟩ :=
+  verifyScoreRows_sound [⟨141505, -80⟩, ⟨142340, -48⟩, ⟨143209, -59⟩, ⟨144065, -58⟩, ⟨144917, -82⟩, ⟨145759, -98⟩, ⟨146604, -92⟩, ⟨147414, -76⟩]
+    (r:=152) (s:=⟨140643, -80⟩) (by decide) checkpoint152 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint168 : CheckpointAt (boundary 168) ⟨154214, -93⟩ :=
+  verifyScoreRows_sound [⟨148273, -63⟩, ⟨149134, -84⟩, ⟨150004, -81⟩, ⟨150842, -85⟩, ⟨151692, -96⟩, ⟨152526, -100⟩, ⟨153384, -113⟩, ⟨154214, -93⟩]
+    (r:=160) (s:=⟨147414, -76⟩) (by decide) checkpoint160 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint176 : CheckpointAt (boundary 176) ⟨160971, -160⟩ :=
+  verifyScoreRows_sound [⟨155063, -104⟩, ⟨155899, -138⟩, ⟨156741, -140⟩, ⟨157580, -131⟩, ⟨158432, -130⟩, ⟨159271, -109⟩, ⟨160143, -143⟩, ⟨160971, -160⟩]
+    (r:=168) (s:=⟨154214, -93⟩) (by decide) checkpoint168 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint184 : CheckpointAt (boundary 184) ⟨167710, -174⟩ :=
+  verifyScoreRows_sound [⟨161807, -123⟩, ⟨162635, -114⟩, ⟨163487, -102⟩, ⟨164300, -116⟩, ⟨165165, -137⟩, ⟨165998, -133⟩, ⟨166848, -155⟩, ⟨167710, -174⟩]
+    (r:=176) (s:=⟨160971, -160⟩) (by decide) checkpoint176 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint192 : CheckpointAt (boundary 192) ⟨174351, -138⟩ :=
+  verifyScoreRows_sound [⟨168520, -159⟩, ⟨169358, -166⟩, ⟨170207, -164⟩, ⟨171020, -147⟩, ⟨171851, -120⟩, ⟨172671, -121⟩, ⟨173513, -143⟩, ⟨174351, -138⟩]
+    (r:=184) (s:=⟨167710, -174⟩) (by decide) checkpoint184 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint200 : CheckpointAt (boundary 200) ⟨181029, -145⟩ :=
+  verifyScoreRows_sound [⟨175191, -134⟩, ⟨176019, -120⟩, ⟨176860, -137⟩, ⟨177698, -118⟩, ⟨178522, -146⟩, ⟨179357, -143⟩, ⟨180196, -137⟩, ⟨181029, -145⟩]
+    (r:=192) (s:=⟨174351, -138⟩) (by decide) checkpoint192 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint208 : CheckpointAt (boundary 208) ⟨187695, -230⟩ :=
+  verifyScoreRows_sound [⟨181858, -173⟩, ⟨182692, -199⟩, ⟨183535, -232⟩, ⟨184354, -235⟩, ⟨185217, -245⟩, ⟨186028, -241⟩, ⟨186865, -212⟩, ⟨187695, -230⟩]
+    (r:=200) (s:=⟨181029, -145⟩) (by decide) checkpoint200 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint216 : CheckpointAt (boundary 216) ⟨194386, -276⟩ :=
+  verifyScoreRows_sound [⟨188537, -264⟩, ⟨189384, -247⟩, ⟨190209, -243⟩, ⟨191047, -259⟩, ⟨191853, -288⟩, ⟨192704, -289⟩, ⟨193541, -291⟩, ⟨194386, -276⟩]
+    (r:=208) (s:=⟨187695, -230⟩) (by decide) checkpoint208 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint224 : CheckpointAt (boundary 224) ⟨200993, -254⟩ :=
+  verifyScoreRows_sound [⟨195190, -265⟩, ⟨196035, -237⟩, ⟨196860, -231⟩, ⟨197712, -235⟩, ⟨198520, -225⟩, ⟨199338, -212⟩, ⟨200168, -235⟩, ⟨200993, -254⟩]
+    (r:=216) (s:=⟨194386, -276⟩) (by decide) checkpoint216 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint232 : CheckpointAt (boundary 232) ⟨207652, -258⟩ :=
+  verifyScoreRows_sound [⟨201818, -245⟩, ⟨202641, -227⟩, ⟨203469, -208⟩, ⟨204339, -222⟩, ⟨205176, -223⟩, ⟨206020, -233⟩, ⟨206842, -232⟩, ⟨207652, -258⟩]
+    (r:=224) (s:=⟨200993, -254⟩) (by decide) checkpoint224 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint240 : CheckpointAt (boundary 240) ⟨214201, -229⟩ :=
+  verifyScoreRows_sound [⟨208476, -255⟩, ⟨209287, -233⟩, ⟨210105, -238⟩, ⟨210931, -245⟩, ⟨211764, -241⟩, ⟨212582, -240⟩, ⟨213389, -232⟩, ⟨214201, -229⟩]
+    (r:=232) (s:=⟨207652, -258⟩) (by decide) checkpoint232 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint248 : CheckpointAt (boundary 248) ⟨220780, -188⟩ :=
+  verifyScoreRows_sound [⟨215042, -228⟩, ⟨215879, -244⟩, ⟨216702, -222⟩, ⟨217521, -224⟩, ⟨218337, -227⟩, ⟨219156, -206⟩, ⟨219972, -196⟩, ⟨220780, -188⟩]
+    (r:=240) (s:=⟨214201, -229⟩) (by decide) checkpoint240 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint256 : CheckpointAt (boundary 256) ⟨227391, -183⟩ :=
+  verifyScoreRows_sound [⟨221603, -178⟩, ⟨222434, -184⟩, ⟨223283, -205⟩, ⟨224093, -191⟩, ⟨224922, -171⟩, ⟨225740, -195⟩, ⟨226548, -194⟩, ⟨227391, -183⟩]
+    (r:=248) (s:=⟨220780, -188⟩) (by decide) checkpoint248 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint264 : CheckpointAt (boundary 264) ⟨233991, -196⟩ :=
+  verifyScoreRows_sound [⟨228198, -180⟩, ⟨229021, -165⟩, ⟨229861, -165⟩, ⟨230705, -155⟩, ⟨231538, -162⟩, ⟨232353, -182⟩, ⟨233181, -198⟩, ⟨233991, -196⟩]
+    (r:=256) (s:=⟨227391, -183⟩) (by decide) checkpoint256 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint272 : CheckpointAt (boundary 272) ⟨240524, -149⟩ :=
+  verifyScoreRows_sound [⟨234824, -196⟩, ⟨235645, -199⟩, ⟨236465, -180⟩, ⟨237258, -169⟩, ⟨238089, -152⟩, ⟨238911, -177⟩, ⟨239725, -150⟩, ⟨240524, -149⟩]
+    (r:=264) (s:=⟨233991, -196⟩) (by decide) checkpoint264 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint280 : CheckpointAt (boundary 280) ⟨247093, -147⟩ :=
+  verifyScoreRows_sound [⟨241325, -134⟩, ⟨242158, -145⟩, ⟨242977, -177⟩, ⟨243800, -191⟩, ⟨244630, -189⟩, ⟨245447, -167⟩, ⟨246281, -165⟩, ⟨247093, -147⟩]
+    (r:=272) (s:=⟨240524, -149⟩) (by decide) checkpoint272 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint288 : CheckpointAt (boundary 288) ⟨253490, -126⟩ :=
+  verifyScoreRows_sound [⟨247886, -127⟩, ⟨248683, -145⟩, ⟨249467, -132⟩, ⟨250269, -133⟩, ⟨251098, -136⟩, ⟨251882, -137⟩, ⟨252687, -125⟩, ⟨253490, -126⟩]
+    (r:=280) (s:=⟨247093, -147⟩) (by decide) checkpoint280 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint296 : CheckpointAt (boundary 296) ⟨260036, -29⟩ :=
+  verifyScoreRows_sound [⟨254308, -121⟩, ⟨255116, -103⟩, ⟨255943, -70⟩, ⟨256747, -35⟩, ⟨257598, -25⟩, ⟨258437, -7⟩, ⟨259243, -10⟩, ⟨260036, -29⟩]
+    (r:=288) (s:=⟨253490, -126⟩) (by decide) checkpoint288 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint304 : CheckpointAt (boundary 304) ⟨266564, -6⟩ :=
+  verifyScoreRows_sound [⟨260824, -10⟩, ⟨261654, -10⟩, ⟨262479, -13⟩, ⟨263304, -8⟩, ⟨264105, -26⟩, ⟨264931, -30⟩, ⟨265772, -17⟩, ⟨266564, -6⟩]
+    (r:=296) (s:=⟨260036, -29⟩) (by decide) checkpoint296 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint312 : CheckpointAt (boundary 312) ⟨273059, 58⟩ :=
+  verifyScoreRows_sound [⟨267395, -14⟩, ⟨268163, -9⟩, ⟨268983, 4⟩, ⟨269778, 30⟩, ⟨270586, 47⟩, ⟨271432, 30⟩, ⟨272243, 53⟩, ⟨273059, 58⟩]
+    (r:=304) (s:=⟨266564, -6⟩) (by decide) checkpoint304 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint320 : CheckpointAt (boundary 320) ⟨279547, 29⟩ :=
+  verifyScoreRows_sound [⟨273864, 76⟩, ⟨274666, 48⟩, ⟨275466, 34⟩, ⟨276300, 40⟩, ⟨277094, 33⟩, ⟨277912, 36⟩, ⟨278736, 18⟩, ⟨279547, 29⟩]
+    (r:=312) (s:=⟨273059, 58⟩) (by decide) checkpoint312 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint328 : CheckpointAt (boundary 328) ⟨286000, 77⟩ :=
+  verifyScoreRows_sound [⟨280352, 34⟩, ⟨281132, 41⟩, ⟨281954, 59⟩, ⟨282743, 60⟩, ⟨283521, 47⟩, ⟨284349, 43⟩, ⟨285162, 65⟩, ⟨286000, 77⟩]
+    (r:=320) (s:=⟨279547, 29⟩) (by decide) checkpoint320 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint336 : CheckpointAt (boundary 336) ⟨292415, 88⟩ :=
+  verifyScoreRows_sound [⟨286808, 106⟩, ⟨287609, 125⟩, ⟨288429, 139⟩, ⟨289232, 143⟩, ⟨290035, 122⟩, ⟨290852, 129⟩, ⟨291639, 93⟩, ⟨292415, 88⟩]
+    (r:=328) (s:=⟨286000, 77⟩) (by decide) checkpoint328 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint344 : CheckpointAt (boundary 344) ⟨298874, 132⟩ :=
+  verifyScoreRows_sound [⟨293227, 99⟩, ⟨294068, 109⟩, ⟨294846, 122⟩, ⟨295684, 129⟩, ⟨296489, 135⟩, ⟨297295, 122⟩, ⟨298101, 103⟩, ⟨298874, 132⟩]
+    (r:=336) (s:=⟨292415, 88⟩) (by decide) checkpoint336 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint352 : CheckpointAt (boundary 352) ⟨305296, 174⟩ :=
+  verifyScoreRows_sound [⟨299696, 140⟩, ⟨300505, 153⟩, ⟨301297, 160⟩, ⟨302083, 162⟩, ⟨302880, 159⟩, ⟨303688, 162⟩, ⟨304472, 167⟩, ⟨305296, 174⟩]
+    (r:=344) (s:=⟨298874, 132⟩) (by decide) checkpoint344 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint360 : CheckpointAt (boundary 360) ⟨311714, 189⟩ :=
+  verifyScoreRows_sound [⟨306081, 197⟩, ⟨306869, 200⟩, ⟨307696, 196⟩, ⟨308491, 192⟩, ⟨309274, 181⟩, ⟨310070, 194⟩, ⟨310902, 211⟩, ⟨311714, 189⟩]
+    (r:=352) (s:=⟨305296, 174⟩) (by decide) checkpoint352 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint368 : CheckpointAt (boundary 368) ⟨318156, 247⟩ :=
+  verifyScoreRows_sound [⟨312548, 192⟩, ⟨313359, 216⟩, ⟨314160, 231⟩, ⟨314976, 255⟩, ⟨315785, 264⟩, ⟨316580, 258⟩, ⟨317367, 254⟩, ⟨318156, 247⟩]
+    (r:=360) (s:=⟨311714, 189⟩) (by decide) checkpoint360 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint376 : CheckpointAt (boundary 376) ⟨324563, 273⟩ :=
+  verifyScoreRows_sound [⟨318950, 252⟩, ⟨319750, 243⟩, ⟨320568, 218⟩, ⟨321362, 249⟩, ⟨322168, 243⟩, ⟨322967, 241⟩, ⟨323777, 230⟩, ⟨324563, 273⟩]
+    (r:=368) (s:=⟨318156, 247⟩) (by decide) checkpoint368 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint384 : CheckpointAt (boundary 384) ⟨330971, 265⟩ :=
+  verifyScoreRows_sound [⟨325358, 274⟩, ⟨326139, 280⟩, ⟨326951, 308⟩, ⟨327763, 307⟩, ⟨328569, 298⟩, ⟨329378, 267⟩, ⟨330176, 273⟩, ⟨330971, 265⟩]
+    (r:=376) (s:=⟨324563, 273⟩) (by decide) checkpoint376 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint392 : CheckpointAt (boundary 392) ⟨337332, 261⟩ :=
+  verifyScoreRows_sound [⟨331789, 270⟩, ⟨332564, 273⟩, ⟨333367, 286⟩, ⟨334146, 260⟩, ⟨334937, 261⟩, ⟨335754, 252⟩, ⟨336537, 252⟩, ⟨337332, 261⟩]
+    (r:=384) (s:=⟨330971, 265⟩) (by decide) checkpoint384 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint400 : CheckpointAt (boundary 400) ⟨343771, 172⟩ :=
+  verifyScoreRows_sound [⟨338149, 258⟩, ⟨338946, 227⟩, ⟨339741, 235⟩, ⟨340537, 218⟩, ⟨341359, 193⟩, ⟨342194, 184⟩, ⟨342977, 177⟩, ⟨343771, 172⟩]
+    (r:=392) (s:=⟨337332, 261⟩) (by decide) checkpoint392 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint408 : CheckpointAt (boundary 408) ⟨350167, 97⟩ :=
+  verifyScoreRows_sound [⟨344568, 167⟩, ⟨345365, 118⟩, ⟨346173, 117⟩, ⟨346980, 89⟩, ⟨347796, 83⟩, ⟨348593, 83⟩, ⟨349372, 102⟩, ⟨350167, 97⟩]
+    (r:=400) (s:=⟨343771, 172⟩) (by decide) checkpoint400 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint416 : CheckpointAt (boundary 416) ⟨356526, 152⟩ :=
+  verifyScoreRows_sound [⟨350961, 107⟩, ⟨351740, 103⟩, ⟨352552, 101⟩, ⟨353340, 85⟩, ⟨354150, 116⟩, ⟨354939, 123⟩, ⟨355719, 139⟩, ⟨356526, 152⟩]
+    (r:=408) (s:=⟨350167, 97⟩) (by decide) checkpoint408 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint424 : CheckpointAt (boundary 424) ⟨362876, 184⟩ :=
+  verifyScoreRows_sound [⟨357323, 167⟩, ⟨358109, 172⟩, ⟨358906, 165⟩, ⟨359701, 169⟩, ⟨360474, 187⟩, ⟨361261, 189⟩, ⟨362074, 194⟩, ⟨362876, 184⟩]
+    (r:=416) (s:=⟨356526, 152⟩) (by decide) checkpoint416 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint432 : CheckpointAt (boundary 432) ⟨369234, 137⟩ :=
+  verifyScoreRows_sound [⟨363671, 181⟩, ⟨364473, 175⟩, ⟨365268, 167⟩, ⟨366074, 157⟩, ⟨366849, 158⟩, ⟨367660, 162⟩, ⟨368456, 145⟩, ⟨369234, 137⟩]
+    (r:=424) (s:=⟨362876, 184⟩) (by decide) checkpoint424 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint440 : CheckpointAt (boundary 440) ⟨375572, 131⟩ :=
+  verifyScoreRows_sound [⟨370029, 140⟩, ⟨370828, 168⟩, ⟨371616, 176⟩, ⟨372404, 177⟩, ⟨373209, 164⟩, ⟨374001, 168⟩, ⟨374777, 157⟩, ⟨375572, 131⟩]
+    (r:=432) (s:=⟨369234, 137⟩) (by decide) checkpoint432 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint448 : CheckpointAt (boundary 448) ⟨381905, 145⟩ :=
+  verifyScoreRows_sound [⟨376378, 143⟩, ⟨377156, 130⟩, ⟨377956, 151⟩, ⟨378759, 152⟩, ⟨379530, 173⟩, ⟨380315, 167⟩, ⟨381112, 159⟩, ⟨381905, 145⟩]
+    (r:=440) (s:=⟨375572, 131⟩) (by decide) checkpoint440 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint456 : CheckpointAt (boundary 456) ⟨388190, 183⟩ :=
+  verifyScoreRows_sound [⟨382665, 145⟩, ⟨383477, 139⟩, ⟨384249, 165⟩, ⟨385029, 164⟩, ⟨385818, 168⟩, ⟨386613, 182⟩, ⟨387407, 197⟩, ⟨388190, 183⟩]
+    (r:=448) (s:=⟨381905, 145⟩) (by decide) checkpoint448 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint464 : CheckpointAt (boundary 464) ⟨394502, 183⟩ :=
+  verifyScoreRows_sound [⟨388979, 176⟩, ⟨389763, 183⟩, ⟨390543, 161⟩, ⟨391326, 145⟩, ⟨392109, 143⟩, ⟨392887, 148⟩, ⟨393710, 183⟩, ⟨394502, 183⟩]
+    (r:=456) (s:=⟨388190, 183⟩) (by decide) checkpoint456 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint472 : CheckpointAt (boundary 472) ⟨400788, 186⟩ :=
+  verifyScoreRows_sound [⟨395298, 198⟩, ⟨396066, 192⟩, ⟨396867, 190⟩, ⟨397656, 187⟩, ⟨398425, 194⟩, ⟨399198, 215⟩, ⟨399987, 200⟩, ⟨400788, 186⟩]
+    (r:=464) (s:=⟨394502, 183⟩) (by decide) checkpoint464 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint480 : CheckpointAt (boundary 480) ⟨407111, 212⟩ :=
+  verifyScoreRows_sound [⟨401569, 177⟩, ⟨402344, 205⟩, ⟨403146, 201⟩, ⟨403929, 194⟩, ⟨404713, 229⟩, ⟨405521, 225⟩, ⟨406314, 228⟩, ⟨407111, 212⟩]
+    (r:=472) (s:=⟨400788, 186⟩) (by decide) checkpoint472 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint488 : CheckpointAt (boundary 488) ⟨413429, 170⟩ :=
+  verifyScoreRows_sound [⟨407930, 187⟩, ⟨408724, 160⟩, ⟨409507, 164⟩, ⟨410289, 161⟩, ⟨411067, 145⟩, ⟨411838, 143⟩, ⟨412628, 135⟩, ⟨413429, 170⟩]
+    (r:=480) (s:=⟨407111, 212⟩) (by decide) checkpoint480 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint496 : CheckpointAt (boundary 496) ⟨419706, 297⟩ :=
+  verifyScoreRows_sound [⟨414220, 172⟩, ⟨415021, 199⟩, ⟨415781, 190⟩, ⟨416571, 217⟩, ⟨417338, 245⟩, ⟨418133, 260⟩, ⟨418898, 273⟩, ⟨419706, 297⟩]
+    (r:=488) (s:=⟨413429, 170⟩) (by decide) checkpoint488 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint504 : CheckpointAt (boundary 504) ⟨426001, 352⟩ :=
+  verifyScoreRows_sound [⟨420500, 304⟩, ⟨421277, 318⟩, ⟨422062, 328⟩, ⟨422855, 334⟩, ⟨423652, 333⟩, ⟨424437, 332⟩, ⟨425185, 371⟩, ⟨426001, 352⟩]
+    (r:=496) (s:=⟨419706, 297⟩) (by decide) checkpoint496 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint512 : CheckpointAt (boundary 512) ⟨432326, 306⟩ :=
+  verifyScoreRows_sound [⟨426760, 356⟩, ⟨427547, 370⟩, ⟨428334, 378⟩, ⟨429118, 366⟩, ⟨429910, 364⟩, ⟨430692, 350⟩, ⟨431501, 332⟩, ⟨432326, 306⟩]
+    (r:=504) (s:=⟨426001, 352⟩) (by decide) checkpoint504 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint520 : CheckpointAt (boundary 520) ⟨438535, 313⟩ :=
+  verifyScoreRows_sound [⟨433097, 316⟩, ⟨433895, 326⟩, ⟨434668, 335⟩, ⟨435443, 331⟩, ⟨436223, 340⟩, ⟨436982, 305⟩, ⟨437743, 298⟩, ⟨438535, 313⟩]
+    (r:=512) (s:=⟨432326, 306⟩) (by decide) checkpoint512 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint528 : CheckpointAt (boundary 528) ⟨444786, 369⟩ :=
+  verifyScoreRows_sound [⟨439307, 309⟩, ⟨440111, 329⟩, ⟨440861, 350⟩, ⟨441652, 344⟩, ⟨442434, 356⟩, ⟨443211, 370⟩, ⟨443986, 354⟩, ⟨444786, 369⟩]
+    (r:=520) (s:=⟨438535, 313⟩) (by decide) checkpoint520 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint536 : CheckpointAt (boundary 536) ⟨451069, 322⟩ :=
+  verifyScoreRows_sound [⟨445577, 355⟩, ⟨446355, 335⟩, ⟨447139, 340⟩, ⟨447924, 321⟩, ⟨448720, 323⟩, ⟨449494, 323⟩, ⟨450297, 307⟩, ⟨451069, 322⟩]
+    (r:=528) (s:=⟨444786, 369⟩) (by decide) checkpoint528 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint544 : CheckpointAt (boundary 544) ⟨457299, 389⟩ :=
+  verifyScoreRows_sound [⟨451868, 318⟩, ⟨452655, 332⟩, ⟨453415, 357⟩, ⟨454210, 388⟩, ⟨454954, 392⟩, ⟨455743, 401⟩, ⟨456518, 389⟩, ⟨457299, 389⟩]
+    (r:=536) (s:=⟨451069, 322⟩) (by decide) checkpoint536 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint552 : CheckpointAt (boundary 552) ⟨463565, 360⟩ :=
+  verifyScoreRows_sound [⟨458102, 387⟩, ⟨458892, 359⟩, ⟨459678, 363⟩, ⟨460455, 368⟩, ⟨461256, 353⟩, ⟨462031, 343⟩, ⟨462805, 370⟩, ⟨463565, 360⟩]
+    (r:=544) (s:=⟨457299, 389⟩) (by decide) checkpoint544 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint560 : CheckpointAt (boundary 560) ⟨469882, 407⟩ :=
+  verifyScoreRows_sound [⟨464357, 391⟩, ⟨465147, 403⟩, ⟨465924, 379⟩, ⟨466714, 403⟩, ⟨467504, 385⟩, ⟨468316, 373⟩, ⟨469088, 370⟩, ⟨469882, 407⟩]
+    (r:=552) (s:=⟨463565, 360⟩) (by decide) checkpoint552 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint568 : CheckpointAt (boundary 568) ⟨476124, 361⟩ :=
+  verifyScoreRows_sound [⟨470648, 407⟩, ⟨471427, 390⟩, ⟨472202, 395⟩, ⟨472999, 393⟩, ⟨473806, 376⟩, ⟨474578, 360⟩, ⟨475355, 345⟩, ⟨476124, 361⟩]
+    (r:=560) (s:=⟨469882, 407⟩) (by decide) checkpoint560 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint576 : CheckpointAt (boundary 576) ⟨482403, 390⟩ :=
+  verifyScoreRows_sound [⟨476911, 362⟩, ⟨477669, 360⟩, ⟨478480, 371⟩, ⟨479278, 379⟩, ⟨480068, 353⟩, ⟨480827, 352⟩, ⟨481615, 382⟩, ⟨482403, 390⟩]
+    (r:=568) (s:=⟨476124, 361⟩) (by decide) checkpoint568 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint584 : CheckpointAt (boundary 584) ⟨488592, 495⟩ :=
+  verifyScoreRows_sound [⟨483191, 392⟩, ⟨483976, 409⟩, ⟨484730, 411⟩, ⟨485480, 439⟩, ⟨486268, 439⟩, ⟨487040, 451⟩, ⟨487819, 468⟩, ⟨488592, 495⟩]
+    (r:=576) (s:=⟨482403, 390⟩) (by decide) checkpoint576 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint592 : CheckpointAt (boundary 592) ⟨494815, 525⟩ :=
+  verifyScoreRows_sound [⟨489376, 513⟩, ⟨490146, 534⟩, ⟨490926, 509⟩, ⟨491698, 503⟩, ⟨492487, 519⟩, ⟨493260, 517⟩, ⟨494050, 529⟩, ⟨494815, 525⟩]
+    (r:=584) (s:=⟨488592, 495⟩) (by decide) checkpoint584 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint600 : CheckpointAt (boundary 600) ⟨501049, 500⟩ :=
+  verifyScoreRows_sound [⟨495612, 538⟩, ⟨496377, 507⟩, ⟨497155, 499⟩, ⟨497938, 461⟩, ⟨498680, 508⟩, ⟨499468, 510⟩, ⟨500241, 523⟩, ⟨501049, 500⟩]
+    (r:=592) (s:=⟨494815, 525⟩) (by decide) checkpoint592 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint608 : CheckpointAt (boundary 608) ⟨507232, 501⟩ :=
+  verifyScoreRows_sound [⟨501799, 514⟩, ⟨502560, 514⟩, ⟨503345, 497⟩, ⟨504130, 481⟩, ⟨504916, 485⟩, ⟨505686, 512⟩, ⟨506438, 506⟩, ⟨507232, 501⟩]
+    (r:=600) (s:=⟨501049, 500⟩) (by decide) checkpoint600 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint616 : CheckpointAt (boundary 616) ⟨513399, 542⟩ :=
+  verifyScoreRows_sound [⟨507981, 519⟩, ⟨508760, 511⟩, ⟨509526, 497⟩, ⟨510299, 518⟩, ⟨511078, 524⟩, ⟨511873, 531⟩, ⟨512631, 526⟩, ⟨513399, 542⟩]
+    (r:=608) (s:=⟨507232, 501⟩) (by decide) checkpoint608 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint624 : CheckpointAt (boundary 624) ⟨519627, 564⟩ :=
+  verifyScoreRows_sound [⟨514179, 529⟩, ⟨514979, 540⟩, ⟨515748, 509⟩, ⟨516546, 526⟩, ⟨517295, 522⟩, ⟨518087, 526⟩, ⟨518854, 545⟩, ⟨519627, 564⟩]
+    (r:=616) (s:=⟨513399, 542⟩) (by decide) checkpoint616 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint632 : CheckpointAt (boundary 632) ⟨525800, 574⟩ :=
+  verifyScoreRows_sound [⟨520413, 596⟩, ⟨521192, 591⟩, ⟨521963, 589⟩, ⟨522741, 575⟩, ⟨523502, 589⟩, ⟨524269, 587⟩, ⟨525034, 569⟩, ⟨525800, 574⟩]
+    (r:=624) (s:=⟨519627, 564⟩) (by decide) checkpoint624 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint640 : CheckpointAt (boundary 640) ⟨532018, 703⟩ :=
+  verifyScoreRows_sound [⟨526559, 588⟩, ⟨527331, 590⟩, ⟨528136, 611⟩, ⟨528887, 614⟩, ⟨529673, 656⟩, ⟨530466, 699⟩, ⟨531251, 696⟩, ⟨532018, 703⟩]
+    (r:=632) (s:=⟨525800, 574⟩) (by decide) checkpoint632 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint648 : CheckpointAt (boundary 648) ⟨538199, 717⟩ :=
+  verifyScoreRows_sound [⟨532810, 725⟩, ⟨533570, 710⟩, ⟨534348, 699⟩, ⟨535111, 703⟩, ⟨535889, 706⟩, ⟨536668, 725⟩, ⟨537430, 721⟩, ⟨538199, 717⟩]
+    (r:=640) (s:=⟨532018, 703⟩) (by decide) checkpoint640 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint656 : CheckpointAt (boundary 656) ⟨544386, 678⟩ :=
+  verifyScoreRows_sound [⟨538992, 681⟩, ⟨539746, 693⟩, ⟨540516, 687⟩, ⟨541282, 669⟩, ⟨542036, 651⟩, ⟨542814, 652⟩, ⟨543604, 661⟩, ⟨544386, 678⟩]
+    (r:=648) (s:=⟨538199, 717⟩) (by decide) checkpoint648 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint664 : CheckpointAt (boundary 664) ⟨550522, 686⟩ :=
+  verifyScoreRows_sound [⟨545134, 678⟩, ⟨545883, 676⟩, ⟨546645, 670⟩, ⟨547430, 662⟩, ⟨548209, 672⟩, ⟨548953, 702⟩, ⟨549752, 694⟩, ⟨550522, 686⟩]
+    (r:=656) (s:=⟨544386, 678⟩) (by decide) checkpoint656 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint672 : CheckpointAt (boundary 672) ⟨556704, 713⟩ :=
+  verifyScoreRows_sound [⟨551311, 687⟩, ⟨552065, 700⟩, ⟨552857, 715⟩, ⟨553624, 730⟩, ⟨554402, 743⟩, ⟨555197, 730⟩, ⟨555941, 716⟩, ⟨556704, 713⟩]
+    (r:=664) (s:=⟨550522, 686⟩) (by decide) checkpoint664 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint680 : CheckpointAt (boundary 680) ⟨562876, 726⟩ :=
+  verifyScoreRows_sound [⟨557477, 708⟩, ⟨558249, 720⟩, ⟨559034, 724⟩, ⟨559798, 711⟩, ⟨560562, 733⟩, ⟨561347, 733⟩, ⟨562128, 723⟩, ⟨562876, 726⟩]
+    (r:=672) (s:=⟨556704, 713⟩) (by decide) checkpoint672 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint688 : CheckpointAt (boundary 688) ⟨569008, 766⟩ :=
+  verifyScoreRows_sound [⟨563652, 732⟩, ⟨564425, 748⟩, ⟨565184, 745⟩, ⟨565961, 746⟩, ⟨566715, 730⟩, ⟨567476, 757⟩, ⟨568233, 772⟩, ⟨569008, 766⟩]
+    (r:=680) (s:=⟨562876, 726⟩) (by decide) checkpoint680 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint696 : CheckpointAt (boundary 696) ⟨575205, 795⟩ :=
+  verifyScoreRows_sound [⟨569769, 780⟩, ⟨570555, 757⟩, ⟨571333, 750⟩, ⟨572102, 762⟩, ⟨572911, 761⟩, ⟨573668, 788⟩, ⟨574441, 787⟩, ⟨575205, 795⟩]
+    (r:=688) (s:=⟨569008, 766⟩) (by decide) checkpoint688 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint704 : CheckpointAt (boundary 704) ⟨581422, 811⟩ :=
+  verifyScoreRows_sound [⟨576008, 811⟩, ⟨576768, 841⟩, ⟨577540, 847⟩, ⟨578326, 869⟩, ⟨579094, 862⟩, ⟨579864, 827⟩, ⟨580619, 814⟩, ⟨581422, 811⟩]
+    (r:=696) (s:=⟨575205, 795⟩) (by decide) checkpoint696 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint712 : CheckpointAt (boundary 712) ⟨587579, 760⟩ :=
+  verifyScoreRows_sound [⟨582163, 810⟩, ⟨582936, 799⟩, ⟨583705, 812⟩, ⟨584484, 808⟩, ⟨585266, 813⟩, ⟨586029, 809⟩, ⟨586798, 775⟩, ⟨587579, 760⟩]
+    (r:=704) (s:=⟨581422, 811⟩) (by decide) checkpoint704 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint720 : CheckpointAt (boundary 720) ⟨593691, 759⟩ :=
+  verifyScoreRows_sound [⟨588359, 745⟩, ⟨589142, 740⟩, ⟨589895, 766⟩, ⟨590659, 764⟩, ⟨591403, 780⟩, ⟨592179, 776⟩, ⟨592936, 780⟩, ⟨593691, 759⟩]
+    (r:=712) (s:=⟨587579, 760⟩) (by decide) checkpoint712 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint728 : CheckpointAt (boundary 728) ⟨599854, 728⟩ :=
+  verifyScoreRows_sound [⟨594453, 763⟩, ⟨595225, 759⟩, ⟨596001, 771⟩, ⟨596754, 769⟩, ⟨597535, 741⟩, ⟨598313, 736⟩, ⟨599086, 734⟩, ⟨599854, 728⟩]
+    (r:=720) (s:=⟨593691, 759⟩) (by decide) checkpoint720 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint736 : CheckpointAt (boundary 736) ⟨605930, 644⟩ :=
+  verifyScoreRows_sound [⟨600596, 704⟩, ⟨601371, 693⟩, ⟨602154, 673⟩, ⟨602891, 670⟩, ⟨603643, 669⟩, ⟨604409, 669⟩, ⟨605169, 658⟩, ⟨605930, 644⟩]
+    (r:=728) (s:=⟨599854, 728⟩) (by decide) checkpoint728 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint744 : CheckpointAt (boundary 744) ⟨612068, 662⟩ :=
+  verifyScoreRows_sound [⟨606697, 651⟩, ⟨607458, 644⟩, ⟨608243, 651⟩, ⟨609020, 653⟩, ⟨609755, 652⟩, ⟨610513, 651⟩, ⟨611305, 648⟩, ⟨612068, 662⟩]
+    (r:=736) (s:=⟨605930, 644⟩) (by decide) checkpoint736 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint752 : CheckpointAt (boundary 752) ⟨618247, 629⟩ :=
+  verifyScoreRows_sound [⟨612834, 688⟩, ⟨613602, 672⟩, ⟨614373, 655⟩, ⟨615135, 653⟩, ⟨615910, 653⟩, ⟨616696, 633⟩, ⟨617463, 609⟩, ⟨618247, 629⟩]
+    (r:=744) (s:=⟨612068, 662⟩) (by decide) checkpoint744 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint760 : CheckpointAt (boundary 760) ⟨624371, 664⟩ :=
+  verifyScoreRows_sound [⟨618998, 619⟩, ⟨619766, 622⟩, ⟨620525, 630⟩, ⟨621307, 628⟩, ⟨622070, 632⟩, ⟨622828, 642⟩, ⟨623600, 651⟩, ⟨624371, 664⟩]
+    (r:=752) (s:=⟨618247, 629⟩) (by decide) checkpoint752 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint768 : CheckpointAt (boundary 768) ⟨630460, 739⟩ :=
+  verifyScoreRows_sound [⟨625140, 662⟩, ⟨625904, 649⟩, ⟨626658, 665⟩, ⟨627418, 706⟩, ⟨628178, 723⟩, ⟨628941, 716⟩, ⟨629686, 726⟩, ⟨630460, 739⟩]
+    (r:=760) (s:=⟨624371, 664⟩) (by decide) checkpoint760 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint776 : CheckpointAt (boundary 776) ⟨636568, 741⟩ :=
+  verifyScoreRows_sound [⟨631203, 727⟩, ⟨631980, 724⟩, ⟨632731, 726⟩, ⟨633495, 713⟩, ⟨634280, 726⟩, ⟨635037, 727⟩, ⟨635803, 748⟩, ⟨636568, 741⟩]
+    (r:=768) (s:=⟨630460, 739⟩) (by decide) checkpoint768 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint784 : CheckpointAt (boundary 784) ⟨642700, 697⟩ :=
+  verifyScoreRows_sound [⟨637337, 731⟩, ⟨638086, 745⟩, ⟨638885, 715⟩, ⟨639663, 707⟩, ⟨640409, 685⟩, ⟨641170, 690⟩, ⟨641939, 702⟩, ⟨642700, 697⟩]
+    (r:=776) (s:=⟨636568, 741⟩) (by decide) checkpoint776 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint792 : CheckpointAt (boundary 792) ⟨648826, 741⟩ :=
+  verifyScoreRows_sound [⟨643478, 691⟩, ⟨644251, 683⟩, ⟨645019, 693⟩, ⟨645766, 720⟩, ⟨646522, 702⟩, ⟨647263, 712⟩, ⟨648052, 720⟩, ⟨648826, 741⟩]
+    (r:=784) (s:=⟨642700, 697⟩) (by decide) checkpoint784 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint800 : CheckpointAt (boundary 800) ⟨654910, 749⟩ :=
+  verifyScoreRows_sound [⟨649574, 732⟩, ⟨650329, 737⟩, ⟨651087, 738⟩, ⟨651855, 739⟩, ⟨652640, 721⟩, ⟨653394, 716⟩, ⟨654169, 729⟩, ⟨654910, 749⟩]
+    (r:=792) (s:=⟨648826, 741⟩) (by decide) checkpoint792 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint808 : CheckpointAt (boundary 808) ⟨660980, 759⟩ :=
+  verifyScoreRows_sound [⟨655646, 753⟩, ⟨656431, 760⟩, ⟨657175, 753⟩, ⟨657936, 754⟩, ⟨658692, 753⟩, ⟨659449, 774⟩, ⟨660195, 763⟩, ⟨660980, 759⟩]
+    (r:=800) (s:=⟨654910, 749⟩) (by decide) checkpoint800 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint816 : CheckpointAt (boundary 816) ⟨667035, 689⟩ :=
+  verifyScoreRows_sound [⟨661725, 752⟩, ⟨662475, 738⟩, ⟨663238, 742⟩, ⟨663971, 734⟩, ⟨664729, 761⟩, ⟨665495, 748⟩, ⟨666269, 723⟩, ⟨667035, 689⟩]
+    (r:=808) (s:=⟨660980, 759⟩) (by decide) checkpoint808 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint824 : CheckpointAt (boundary 824) ⟨673142, 676⟩ :=
+  verifyScoreRows_sound [⟨667812, 715⟩, ⟨668583, 718⟩, ⟨669331, 698⟩, ⟨670103, 683⟩, ⟨670870, 678⟩, ⟨671620, 686⟩, ⟨672389, 682⟩, ⟨673142, 676⟩]
+    (r:=816) (s:=⟨667035, 689⟩) (by decide) checkpoint816 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint832 : CheckpointAt (boundary 832) ⟨679213, 676⟩ :=
+  verifyScoreRows_sound [⟨673920, 669⟩, ⟨674685, 668⟩, ⟨675423, 660⟩, ⟨676188, 664⟩, ⟨676915, 653⟩, ⟨677673, 659⟩, ⟨678427, 681⟩, ⟨679213, 676⟩]
+    (r:=824) (s:=⟨673142, 676⟩) (by decide) checkpoint824 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint840 : CheckpointAt (boundary 840) ⟨685303, 700⟩ :=
+  verifyScoreRows_sound [⟨679956, 686⟩, ⟨680724, 710⟩, ⟨681497, 690⟩, ⟨682260, 718⟩, ⟨683016, 721⟩, ⟨683766, 718⟩, ⟨684517, 709⟩, ⟨685303, 700⟩]
+    (r:=832) (s:=⟨679213, 676⟩) (by decide) checkpoint832 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint848 : CheckpointAt (boundary 848) ⟨691415, 710⟩ :=
+  verifyScoreRows_sound [⟨686042, 698⟩, ⟨686802, 684⟩, ⟨687583, 680⟩, ⟨688323, 687⟩, ⟨689103, 699⟩, ⟨689876, 696⟩, ⟨690645, 716⟩, ⟨691415, 710⟩]
+    (r:=840) (s:=⟨685303, 700⟩) (by decide) checkpoint840 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint856 : CheckpointAt (boundary 856) ⟨697497, 770⟩ :=
+  verifyScoreRows_sound [⟨692159, 716⟩, ⟨692928, 734⟩, ⟨693706, 733⟩, ⟨694451, 730⟩, ⟨695238, 749⟩, ⟨695994, 757⟩, ⟨696755, 764⟩, ⟨697497, 770⟩]
+    (r:=848) (s:=⟨691415, 710⟩) (by decide) checkpoint848 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint864 : CheckpointAt (boundary 864) ⟨703584, 745⟩ :=
+  verifyScoreRows_sound [⟨698253, 790⟩, ⟨699033, 775⟩, ⟨699809, 769⟩, ⟨700556, 780⟩, ⟨701304, 765⟩, ⟨702059, 759⟩, ⟨702825, 763⟩, ⟨703584, 745⟩]
+    (r:=856) (s:=⟨697497, 770⟩) (by decide) checkpoint856 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint872 : CheckpointAt (boundary 872) ⟨709726, 737⟩ :=
+  verifyScoreRows_sound [⟨704344, 762⟩, ⟨705108, 760⟩, ⟨705867, 760⟩, ⟨706660, 753⟩, ⟨707427, 731⟩, ⟨708187, 751⟩, ⟨708965, 746⟩, ⟨709726, 737⟩]
+    (r:=864) (s:=⟨703584, 745⟩) (by decide) checkpoint864 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint880 : CheckpointAt (boundary 880) ⟨715729, 680⟩ :=
+  verifyScoreRows_sound [⟨710472, 731⟩, ⟨711234, 733⟩, ⟨711975, 713⟩, ⟨712711, 712⟩, ⟨713463, 709⟩, ⟨714226, 704⟩, ⟨714997, 693⟩, ⟨715729, 680⟩]
+    (r:=872) (s:=⟨709726, 737⟩) (by decide) checkpoint872 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint888 : CheckpointAt (boundary 888) ⟨721820, 706⟩ :=
+  verifyScoreRows_sound [⟨716491, 675⟩, ⟨717283, 713⟩, ⟨718038, 729⟩, ⟨718786, 727⟩, ⟨719527, 715⟩, ⟨720306, 700⟩, ⟨721069, 703⟩, ⟨721820, 706⟩]
+    (r:=880) (s:=⟨715729, 680⟩) (by decide) checkpoint880 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint896 : CheckpointAt (boundary 896) ⟨727876, 673⟩ :=
+  verifyScoreRows_sound [⟨722580, 711⟩, ⟨723360, 702⟩, ⟨724116, 672⟩, ⟨724856, 708⟩, ⟨725637, 685⟩, ⟨726382, 684⟩, ⟨727127, 666⟩, ⟨727876, 673⟩]
+    (r:=888) (s:=⟨721820, 706⟩) (by decide) checkpoint888 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint904 : CheckpointAt (boundary 904) ⟨733989, 713⟩ :=
+  verifyScoreRows_sound [⟨728626, 669⟩, ⟨729394, 686⟩, ⟨730170, 683⟩, ⟨730919, 690⟩, ⟨731698, 695⟩, ⟨732458, 672⟩, ⟨733216, 677⟩, ⟨733989, 713⟩]
+    (r:=896) (s:=⟨727876, 673⟩) (by decide) checkpoint896 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint912 : CheckpointAt (boundary 912) ⟨740030, 732⟩ :=
+  verifyScoreRows_sound [⟨734707, 735⟩, ⟨735460, 739⟩, ⟨736234, 736⟩, ⟨736997, 719⟩, ⟨737767, 732⟩, ⟨738539, 732⟩, ⟨739283, 734⟩, ⟨740030, 732⟩]
+    (r:=904) (s:=⟨733989, 713⟩) (by decide) checkpoint904 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint920 : CheckpointAt (boundary 920) ⟨746058, 761⟩ :=
+  verifyScoreRows_sound [⟨740768, 752⟩, ⟨741534, 735⟩, ⟨742309, 718⟩, ⟨743055, 736⟩, ⟨743777, 755⟩, ⟨744559, 757⟩, ⟨745299, 742⟩, ⟨746058, 761⟩]
+    (r:=912) (s:=⟨740030, 732⟩) (by decide) checkpoint912 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint928 : CheckpointAt (boundary 928) ⟨752070, 766⟩ :=
+  verifyScoreRows_sound [⟨746827, 767⟩, ⟨747555, 787⟩, ⟨748328, 772⟩, ⟨749075, 779⟩, ⟨749816, 771⟩, ⟨750559, 747⟩, ⟨751332, 757⟩, ⟨752070, 766⟩]
+    (r:=920) (s:=⟨746058, 761⟩) (by decide) checkpoint920 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint936 : CheckpointAt (boundary 936) ⟨758121, 791⟩ :=
+  verifyScoreRows_sound [⟨752849, 759⟩, ⟨753582, 760⟩, ⟨754334, 772⟩, ⟨755119, 752⟩, ⟨755885, 757⟩, ⟨756626, 782⟩, ⟨757391, 780⟩, ⟨758121, 791⟩]
+    (r:=928) (s:=⟨752070, 766⟩) (by decide) checkpoint928 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint944 : CheckpointAt (boundary 944) ⟨764239, 792⟩ :=
+  verifyScoreRows_sound [⟨758891, 791⟩, ⟨759660, 816⟩, ⟨760434, 795⟩, ⟨761190, 788⟩, ⟨761939, 793⟩, ⟨762702, 800⟩, ⟨763448, 787⟩, ⟨764239, 792⟩]
+    (r:=936) (s:=⟨758121, 791⟩) (by decide) checkpoint936 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint952 : CheckpointAt (boundary 952) ⟨770273, 776⟩ :=
+  verifyScoreRows_sound [⟨765035, 793⟩, ⟨765748, 761⟩, ⟨766490, 783⟩, ⟨767278, 779⟩, ⟨768020, 770⟩, ⟨768752, 778⟩, ⟨769516, 785⟩, ⟨770273, 776⟩]
+    (r:=944) (s:=⟨764239, 792⟩) (by decide) checkpoint944 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint960 : CheckpointAt (boundary 960) ⟨776329, 785⟩ :=
+  verifyScoreRows_sound [⟨771027, 770⟩, ⟨771778, 773⟩, ⟨772529, 787⟩, ⟨773290, 804⟩, ⟨774029, 774⟩, ⟨774795, 762⟩, ⟨775548, 765⟩, ⟨776329, 785⟩]
+    (r:=952) (s:=⟨770273, 776⟩) (by decide) checkpoint952 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint968 : CheckpointAt (boundary 968) ⟨782347, 833⟩ :=
+  verifyScoreRows_sound [⟨777068, 778⟩, ⟨777823, 788⟩, ⟨778538, 805⟩, ⟨779300, 811⟩, ⟨780080, 809⟩, ⟨780839, 811⟩, ⟨781574, 803⟩, ⟨782347, 833⟩]
+    (r:=960) (s:=⟨776329, 785⟩) (by decide) checkpoint960 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint976 : CheckpointAt (boundary 976) ⟨788377, 770⟩ :=
+  verifyScoreRows_sound [⟨783097, 821⟩, ⟨783853, 804⟩, ⟨784612, 818⟩, ⟨785390, 812⟩, ⟨786140, 795⟩, ⟨786879, 796⟩, ⟨787642, 822⟩, ⟨788377, 770⟩]
+    (r:=968) (s:=⟨782347, 833⟩) (by decide) checkpoint968 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint984 : CheckpointAt (boundary 984) ⟨794378, 715⟩ :=
+  verifyScoreRows_sound [⟨789148, 757⟩, ⟨789885, 746⟩, ⟨790634, 723⟩, ⟨791386, 710⟩, ⟨792163, 690⟩, ⟨792905, 700⟩, ⟨793649, 713⟩, ⟨794378, 715⟩]
+    (r:=976) (s:=⟨788377, 770⟩) (by decide) checkpoint976 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint992 : CheckpointAt (boundary 992) ⟨800400, 753⟩ :=
+  verifyScoreRows_sound [⟨795152, 745⟩, ⟨795903, 766⟩, ⟨796654, 733⟩, ⟨797420, 724⟩, ⟨798158, 704⟩, ⟨798914, 738⟩, ⟨799657, 744⟩, ⟨800400, 753⟩]
+    (r:=984) (s:=⟨794378, 715⟩) (by decide) checkpoint984 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1000 : CheckpointAt (boundary 1000) ⟨806455, 741⟩ :=
+  verifyScoreRows_sound [⟨801171, 744⟩, ⟨801921, 731⟩, ⟨802684, 720⟩, ⟨803419, 705⟩, ⟨804171, 724⟩, ⟨804935, 712⟩, ⟨805679, 726⟩, ⟨806455, 741⟩]
+    (r:=992) (s:=⟨800400, 753⟩) (by decide) checkpoint992 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1008 : CheckpointAt (boundary 1008) ⟨812512, 672⟩ :=
+  verifyScoreRows_sound [⟨807239, 727⟩, ⟨807987, 700⟩, ⟨808715, 723⟩, ⟨809456, 718⟩, ⟨810213, 684⟩, ⟨811010, 693⟩, ⟨811761, 666⟩, ⟨812512, 672⟩]
+    (r:=1000) (s:=⟨806455, 741⟩) (by decide) checkpoint1000 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1016 : CheckpointAt (boundary 1016) ⟨818514, 640⟩ :=
+  verifyScoreRows_sound [⟨813278, 685⟩, ⟨814046, 699⟩, ⟨814785, 679⟩, ⟨815533, 683⟩, ⟨816287, 658⟩, ⟨817024, 647⟩, ⟨817804, 636⟩, ⟨818514, 640⟩]
+    (r:=1008) (s:=⟨812512, 672⟩) (by decide) checkpoint1008 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1024 : CheckpointAt (boundary 1024) ⟨824508, 685⟩ :=
+  verifyScoreRows_sound [⟨819251, 654⟩, ⟨820028, 680⟩, ⟨820782, 689⟩, ⟨821520, 688⟩, ⟨822263, 691⟩, ⟨823000, 687⟩, ⟨823749, 685⟩, ⟨824508, 685⟩]
+    (r:=1016) (s:=⟨818514, 640⟩) (by decide) checkpoint1016 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1032 : CheckpointAt (boundary 1032) ⟨830531, 698⟩ :=
+  verifyScoreRows_sound [⟨825276, 681⟩, ⟨826031, 688⟩, ⟨826787, 689⟩, ⟨827537, 671⟩, ⟨828275, 698⟩, ⟨829008, 702⟩, ⟨829785, 693⟩, ⟨830531, 698⟩]
+    (r:=1024) (s:=⟨824508, 685⟩) (by decide) checkpoint1024 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1040 : CheckpointAt (boundary 1040) ⟨836584, 596⟩ :=
+  verifyScoreRows_sound [⟨831276, 693⟩, ⟨832063, 689⟩, ⟨832798, 697⟩, ⟨833578, 677⟩, ⟨834320, 648⟩, ⟨835079, 640⟩, ⟨835854, 616⟩, ⟨836584, 596⟩]
+    (r:=1032) (s:=⟨830531, 698⟩) (by decide) checkpoint1032 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1048 : CheckpointAt (boundary 1048) ⟨842595, 630⟩ :=
+  verifyScoreRows_sound [⟨837339, 599⟩, ⟨838090, 575⟩, ⟨838844, 581⟩, ⟨839606, 592⟩, ⟨840357, 604⟩, ⟨841123, 606⟩, ⟨841863, 624⟩, ⟨842595, 630⟩]
+    (r:=1040) (s:=⟨836584, 596⟩) (by decide) checkpoint1040 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1056 : CheckpointAt (boundary 1056) ⟨848508, 668⟩ :=
+  verifyScoreRows_sound [⟨843330, 643⟩, ⟨844077, 633⟩, ⟨844809, 646⟩, ⟨845556, 656⟩, ⟨846300, 665⟩, ⟨847039, 685⟩, ⟨847798, 686⟩, ⟨848508, 668⟩]
+    (r:=1048) (s:=⟨842595, 630⟩) (by decide) checkpoint1048 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1064 : CheckpointAt (boundary 1064) ⟨854496, 673⟩ :=
+  verifyScoreRows_sound [⟨849294, 661⟩, ⟨850045, 675⟩, ⟨850803, 700⟩, ⟨851538, 691⟩, ⟨852283, 683⟩, ⟨853007, 684⟩, ⟨853752, 671⟩, ⟨854496, 673⟩]
+    (r:=1056) (s:=⟨848508, 668⟩) (by decide) checkpoint1056 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1072 : CheckpointAt (boundary 1072) ⟨860465, 627⟩ :=
+  verifyScoreRows_sound [⟨855227, 669⟩, ⟨855979, 642⟩, ⟨856716, 630⟩, ⟨857473, 636⟩, ⟨858224, 603⟩, ⟨858968, 605⟩, ⟨859708, 628⟩, ⟨860465, 627⟩]
+    (r:=1064) (s:=⟨854496, 673⟩) (by decide) checkpoint1064 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1080 : CheckpointAt (boundary 1080) ⟨866470, 636⟩ :=
+  verifyScoreRows_sound [⟨861230, 632⟩, ⟨861983, 634⟩, ⟨862737, 653⟩, ⟨863483, 623⟩, ⟨864223, 609⟩, ⟨864961, 619⟩, ⟨865711, 631⟩, ⟨866470, 636⟩]
+    (r:=1072) (s:=⟨860465, 627⟩) (by decide) checkpoint1072 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1088 : CheckpointAt (boundary 1088) ⟨872474, 610⟩ :=
+  verifyScoreRows_sound [⟨867190, 626⟩, ⟨867966, 634⟩, ⟨868735, 599⟩, ⟨869455, 620⟩, ⟨870221, 621⟩, ⟨870967, 607⟩, ⟨871734, 602⟩, ⟨872474, 610⟩]
+    (r:=1080) (s:=⟨866470, 636⟩) (by decide) checkpoint1080 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1096 : CheckpointAt (boundary 1096) ⟨878415, 620⟩ :=
+  verifyScoreRows_sound [⟨873217, 586⟩, ⟨873978, 601⟩, ⟨874707, 602⟩, ⟨875447, 619⟩, ⟨876199, 613⟩, ⟨876932, 623⟩, ⟨877667, 625⟩, ⟨878415, 620⟩]
+    (r:=1088) (s:=⟨872474, 610⟩) (by decide) checkpoint1088 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1104 : CheckpointAt (boundary 1104) ⟨884377, 623⟩ :=
+  verifyScoreRows_sound [⟨879163, 644⟩, ⟨879916, 647⟩, ⟨880641, 662⟩, ⟨881396, 675⟩, ⟨882146, 669⟩, ⟨882884, 639⟩, ⟨883619, 611⟩, ⟨884377, 623⟩]
+    (r:=1096) (s:=⟨878415, 620⟩) (by decide) checkpoint1096 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1112 : CheckpointAt (boundary 1112) ⟨890420, 610⟩ :=
+  verifyScoreRows_sound [⟨885140, 590⟩, ⟨885872, 569⟩, ⟨886658, 582⟩, ⟨887374, 584⟩, ⟨888139, 586⟩, ⟨888887, 580⟩, ⟨889642, 587⟩, ⟨890420, 610⟩]
+    (r:=1104) (s:=⟨884377, 623⟩) (by decide) checkpoint1104 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1120 : CheckpointAt (boundary 1120) ⟨896371, 611⟩ :=
+  verifyScoreRows_sound [⟨891169, 572⟩, ⟨891902, 582⟩, ⟨892650, 596⟩, ⟨893409, 611⟩, ⟨894148, 607⟩, ⟨894892, 639⟩, ⟨895637, 633⟩, ⟨896371, 611⟩]
+    (r:=1112) (s:=⟨890420, 610⟩) (by decide) checkpoint1112 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1128 : CheckpointAt (boundary 1128) ⟨902396, 644⟩ :=
+  verifyScoreRows_sound [⟨897147, 610⟩, ⟨897907, 637⟩, ⟨898651, 641⟩, ⟨899393, 645⟩, ⟨900127, 655⟩, ⟨900902, 652⟩, ⟨901651, 645⟩, ⟨902396, 644⟩]
+    (r:=1120) (s:=⟨896371, 611⟩) (by decide) checkpoint1120 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1136 : CheckpointAt (boundary 1136) ⟨908372, 646⟩ :=
+  verifyScoreRows_sound [⟨903153, 644⟩, ⟨903914, 649⟩, ⟨904678, 646⟩, ⟨905431, 637⟩, ⟨906174, 661⟩, ⟨906900, 659⟩, ⟨907633, 645⟩, ⟨908372, 646⟩]
+    (r:=1128) (s:=⟨902396, 644⟩) (by decide) checkpoint1128 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1144 : CheckpointAt (boundary 1144) ⟨914286, 574⟩ :=
+  verifyScoreRows_sound [⟨909111, 648⟩, ⟨909826, 649⟩, ⟨910567, 658⟩, ⟨911315, 626⟩, ⟨912088, 629⟩, ⟨912818, 592⟩, ⟨913537, 571⟩, ⟨914286, 574⟩]
+    (r:=1136) (s:=⟨908372, 646⟩) (by decide) checkpoint1136 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1152 : CheckpointAt (boundary 1152) ⟨920293, 529⟩ :=
+  verifyScoreRows_sound [⟨915056, 585⟩, ⟨915806, 602⟩, ⟨916543, 554⟩, ⟨917316, 551⟩, ⟨918056, 555⟩, ⟨918821, 536⟩, ⟨919552, 533⟩, ⟨920293, 529⟩]
+    (r:=1144) (s:=⟨914286, 574⟩) (by decide) checkpoint1144 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1160 : CheckpointAt (boundary 1160) ⟨926242, 536⟩ :=
+  verifyScoreRows_sound [⟨921036, 545⟩, ⟨921743, 509⟩, ⟨922480, 514⟩, ⟨923242, 520⟩, ⟨923969, 537⟩, ⟨924735, 526⟩, ⟨925476, 529⟩, ⟨926242, 536⟩]
+    (r:=1152) (s:=⟨920293, 529⟩) (by decide) checkpoint1152 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1168 : CheckpointAt (boundary 1168) ⟨932263, 546⟩ :=
+  verifyScoreRows_sound [⟨926996, 530⟩, ⟨927757, 552⟩, ⟨928481, 553⟩, ⟨929235, 532⟩, ⟨929976, 530⟩, ⟨930735, 541⟩, ⟨931494, 538⟩, ⟨932263, 546⟩]
+    (r:=1160) (s:=⟨926242, 536⟩) (by decide) checkpoint1160 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1176 : CheckpointAt (boundary 1176) ⟨938242, 508⟩ :=
+  verifyScoreRows_sound [⟨933004, 563⟩, ⟨933781, 575⟩, ⟨934528, 568⟩, ⟨935257, 584⟩, ⟨936008, 551⟩, ⟨936734, 543⟩, ⟨937485, 515⟩, ⟨938242, 508⟩]
+    (r:=1168) (s:=⟨932263, 546⟩) (by decide) checkpoint1168 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1184 : CheckpointAt (boundary 1184) ⟨944176, 485⟩ :=
+  verifyScoreRows_sound [⟨938955, 500⟩, ⟨939726, 498⟩, ⟨940447, 494⟩, ⟨941200, 498⟩, ⟨941926, 489⟩, ⟨942672, 471⟩, ⟨943417, 499⟩, ⟨944176, 485⟩]
+    (r:=1176) (s:=⟨938242, 508⟩) (by decide) checkpoint1176 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1192 : CheckpointAt (boundary 1192) ⟨950089, 541⟩ :=
+  verifyScoreRows_sound [⟨944925, 507⟩, ⟨945677, 507⟩, ⟨946444, 514⟩, ⟨947165, 514⟩, ⟨947884, 531⟩, ⟨948622, 547⟩, ⟨949354, 543⟩, ⟨950089, 541⟩]
+    (r:=1184) (s:=⟨944176, 485⟩) (by decide) checkpoint1184 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1200 : CheckpointAt (boundary 1200) ⟨956081, 491⟩ :=
+  verifyScoreRows_sound [⟨950842, 515⟩, ⟨951627, 515⟩, ⟨952364, 511⟩, ⟨953092, 481⟩, ⟨953854, 498⟩, ⟨954592, 491⟩, ⟨955331, 486⟩, ⟨956081, 491⟩]
+    (r:=1192) (s:=⟨950089, 541⟩) (by decide) checkpoint1192 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1208 : CheckpointAt (boundary 1208) ⟨962063, 470⟩ :=
+  verifyScoreRows_sound [⟨956841, 480⟩, ⟨957604, 474⟩, ⟨958331, 458⟩, ⟨959096, 466⟩, ⟨959824, 472⟩, ⟨960570, 485⟩, ⟨961332, 494⟩, ⟨962063, 470⟩]
+    (r:=1200) (s:=⟨956081, 491⟩) (by decide) checkpoint1200 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1216 : CheckpointAt (boundary 1216) ⟨968003, 354⟩ :=
+  verifyScoreRows_sound [⟨962798, 453⟩, ⟨963540, 418⟩, ⟨964274, 411⟩, ⟨965010, 371⟩, ⟨965740, 362⟩, ⟨966479, 340⟩, ⟨967230, 349⟩, ⟨968003, 354⟩]
+    (r:=1208) (s:=⟨962063, 470⟩) (by decide) checkpoint1208 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1224 : CheckpointAt (boundary 1224) ⟨973911, 324⟩ :=
+  verifyScoreRows_sound [⟨968702, 381⟩, ⟨969433, 373⟩, ⟨970174, 371⟩, ⟨970922, 357⟩, ⟨971653, 361⟩, ⟨972422, 342⟩, ⟨973167, 352⟩, ⟨973911, 324⟩]
+    (r:=1216) (s:=⟨968003, 354⟩) (by decide) checkpoint1216 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1232 : CheckpointAt (boundary 1232) ⟨979826, 282⟩ :=
+  verifyScoreRows_sound [⟨974647, 326⟩, ⟨975396, 317⟩, ⟨976130, 308⟩, ⟨976875, 306⟩, ⟨977610, 326⟩, ⟨978345, 298⟩, ⟨979097, 291⟩, ⟨979826, 282⟩]
+    (r:=1224) (s:=⟨973911, 324⟩) (by decide) checkpoint1224 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1240 : CheckpointAt (boundary 1240) ⟨985775, 257⟩ :=
+  verifyScoreRows_sound [⟨980580, 254⟩, ⟨981339, 223⟩, ⟨982055, 224⟩, ⟨982792, 213⟩, ⟨983516, 243⟩, ⟨984267, 268⟩, ⟨985021, 271⟩, ⟨985775, 257⟩]
+    (r:=1232) (s:=⟨979826, 282⟩) (by decide) checkpoint1232 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1248 : CheckpointAt (boundary 1248) ⟨991736, 316⟩ :=
+  verifyScoreRows_sound [⟨986515, 253⟩, ⟨987283, 228⟩, ⟨988020, 252⟩, ⟨988762, 285⟩, ⟨989507, 298⟩, ⟨990254, 307⟩, ⟨990983, 315⟩, ⟨991736, 316⟩]
+    (r:=1240) (s:=⟨985775, 257⟩) (by decide) checkpoint1240 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1256 : CheckpointAt (boundary 1256) ⟨997597, 397⟩ :=
+  verifyScoreRows_sound [⟨992488, 327⟩, ⟨993206, 320⟩, ⟨993929, 326⟩, ⟨994657, 335⟩, ⟨995381, 374⟩, ⟨996138, 393⟩, ⟨996861, 394⟩, ⟨997597, 397⟩]
+    (r:=1248) (s:=⟨991736, 316⟩) (by decide) checkpoint1248 (by decide +kernel)
+
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 20000000 in
+theorem checkpoint1260 : CheckpointAt (boundary 1260) ⟨1000557, 372⟩ :=
+  verifyScoreRows_sound [⟨998338, 368⟩, ⟨999072, 343⟩, ⟨999821, 338⟩, ⟨1000557, 372⟩]
+    (r:=1256) (s:=⟨997597, 397⟩) (by decide) checkpoint1256 (by decide +kernel)
+
+end OMA.PrimeGapBits
+
+theorem OMA.solution : OMA.R_OeisA92243_conjecture2_R1.H1 :=
+  OMA.PrimeGapBits.complete_floor OMA.PrimeGapBits.checkpoint1260 (by decide)
