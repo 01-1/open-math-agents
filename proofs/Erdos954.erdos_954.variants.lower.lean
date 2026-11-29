@@ -1,5 +1,7 @@
 import FormalConjectures.ErdosProblems.«954»
 
+/-! A shorter injection proof of the existing Rosen-sequence counting lower bound. -/
+
 open Erdos954
 
 lemma OMA.rosenAux_succ_of_ne (k i : ℕ) (h : i ≠ k + 2) :
@@ -44,7 +46,7 @@ lemma OMA.le_pairCount (a : ℕ → ℕ) (x : ℕ) (h0 : a 0 = 0)
       (by
         intro j hj
         obtain ⟨h1, h2⟩ := Finset.mem_Icc.mp hj
-        simp [h0, h j h1 h2, h1, Nat.lt_succ_of_le h2])
+        simp [h0, h j h1 h2, h1, h2, Nat.lt_succ_iff])
       (by intro i hi j hj e; exact congrArg Prod.snd e)
 
 theorem OMA.solution : type_of% @Erdos954.erdos_954.variants.lower := by
