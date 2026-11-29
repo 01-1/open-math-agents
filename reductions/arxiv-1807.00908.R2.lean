@@ -4,14 +4,18 @@ import OMAStatements.S_arxiv_1807_00908
 One inverse odd step eliminates the classes ±2 modulo 7. Two inverse odd
 steps, first undoing three halvings and then two, eliminate four more
 classes modulo 49. In the latter case the intermediate ancestor is larger
-than the starting value, but the final ancestor is strictly smaller. -/
+than the starting value, but the final ancestor is strictly smaller.
+Three inverse odd steps give a smaller ancestor exactly eleven iterates away
+in sixteen further classes modulo 343. -/
 namespace OMA.R_arxiv_1807_00908_R2
 open OMA.S_arxiv_1807_00908
 
 def H1 : Prop := ∀ n : ℕ, n % 8 = 3 → n % 64 ∉ ([5,13,51,59] : List ℕ) →
+    n % 343 ∉ ([36,50,111,146,197,232,293,307,4,39,143,157,186,200,304,339] : List ℕ) →
     (n % 7 ≠ 2 ∧ n % 7 ≠ 5 ∧ n % 49 ∉ ([8,20,29,41] : List ℕ)) →
     ∃ m, 0 < m ∧ m < n ∧ ∃ i j : ℕ, f^[i] n = f^[j] m
 def H2 : Prop := ∀ n : ℕ, n % 8 = 5 → n % 64 ∉ ([5,13,51,59] : List ℕ) →
+    n % 343 ∉ ([36,50,111,146,197,232,293,307,4,39,143,157,186,200,304,339] : List ℕ) →
     (n % 7 ≠ 2 ∧ n % 7 ≠ 5 ∧ n % 49 ∉ ([8,20,29,41] : List ℕ)) →
     ∃ m, 0 < m ∧ m < n ∧ ∃ i j : ℕ, f^[i] n = f^[j] m
 
@@ -30,6 +34,48 @@ lemma odd8 (x n : ℕ) (h : f x = 8*n) : f^[4] x = n := by
 lemma ancestor {m n k : ℕ} (hp : 0 < m) (hlt : m < n)
     (h : f^[k] m = n) : ∃ m, 0 < m ∧ m < n ∧ ∃ i j : ℕ, f^[i] n = f^[j] m :=
   ⟨m,hp,hlt,0,k,h.symm⟩
+
+lemma odd16 (x y : ℕ) (h : f x = 16*y) : f^[5] x = y := by
+  change f (f (f (f (f (x))))) = y
+  rw [h, show 16*y = 2*(2*(2*(2*(y)))) by omega, half, half, half, half]
+
+lemma ancestor343 (n : ℕ) (hr : n%343 ∈ ([36,50,111,146,197,232,293,307,4,39,143,157,186,200,304,339] : List ℕ)) :
+    ∃ m : ℕ, 0 < m ∧ m < n ∧ f^[11] m = n := by
+  let t := n/343
+  have via8 (p q r : ℕ) (hp : 0 < 256*t+r) (hl : 256*t+r < n)
+      (hi : f (256*t+r) = 4*(448*t+q))
+      (hj : f (448*t+q) = 8*(392*t+p))
+      (hk : f (392*t+p) = 8*n) :
+      ∃ m : ℕ, 0 < m ∧ m < n ∧ f^[11] m = n := by
+    refine ⟨_,hp,hl,?_⟩
+    change f^[4+4+3] _ = _
+    rw [Function.iterate_add_apply, odd4 _ _ hi, Function.iterate_add_apply, odd8 _ _ hj, odd8 _ _ hk]
+  have via16 (p q r : ℕ) (hp : 0 < 256*t+r) (hl : 256*t+r < n)
+      (hi : f (256*t+r) = 4*(448*t+q))
+      (hj : f (448*t+q) = 4*(784*t+p))
+      (hk : f (784*t+p) = 16*n) :
+      ∃ m : ℕ, 0 < m ∧ m < n ∧ f^[11] m = n := by
+    refine ⟨_,hp,hl,?_⟩
+    change f^[5+3+3] _ = _
+    rw [Function.iterate_add_apply, odd4 _ _ hi, Function.iterate_add_apply, odd4 _ _ hj, odd16 _ _ hk]
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at hr
+  rcases hr with hr | hr | hr | hr | hr | hr | hr | hr | hr | hr | hr | hr | hr | hr | hr | hr
+  · apply via8 41 47 27 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via8 57 65 37 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via8 127 145 83 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via8 167 191 109 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via8 225 257 147 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via8 265 303 173 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via8 335 383 219 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via8 351 401 229 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via16 9 5 3 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via16 89 51 29 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via16 327 187 107 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via16 359 205 117 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via16 425 243 139 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via16 457 261 149 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via16 695 397 227 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
+  · apply via16 775 443 253 <;> dsimp [t] <;> first | omega | unfold f; split_ifs <;> omega
 
 lemma backward (n : ℕ) (h : ¬ (n % 7 ≠ 2 ∧ n % 7 ≠ 5 ∧ n % 49 ∉ ([8,20,29,41] : List ℕ))) : ∃ m, 0 < m ∧ m < n ∧ ∃ i j : ℕ, f^[i] n = f^[j] m := by
   by_cases h2 : n % 7 = 2
@@ -91,13 +137,16 @@ theorem main : H1 → H2 → type_of% @OMA.S_arxiv_1807_00908.main := by
     by_cases hone : n = 1
     · exact ⟨0,hone⟩
     have hit : ∃ m, 0 < m ∧ m < n ∧ ∃ i j : ℕ, f^[i] n = f^[j] m := by
+      by_cases h343 : n % 343 ∈ ([36,50,111,146,197,232,293,307,4,39,143,157,186,200,304,339] : List ℕ)
+      · obtain ⟨m,hp,hl,hm⟩ := ancestor343 n h343
+        exact ancestor hp hl hm
       by_cases hf : n%64 ∈ ([5,13,51,59] : List ℕ)
       · exact forward64 n hf
       by_cases hr : (n % 7 ≠ 2 ∧ n % 7 ≠ 5 ∧ n % 49 ∉ ([8,20,29,41] : List ℕ))
       · by_cases h3 : n%8 = 3
-        · exact h1 n h3 hf hr
+        · exact h1 n h3 hf h343 hr
         by_cases h5 : n%8 = 5
-        · exact h2 n h5 hf hr
+        · exact h2 n h5 hf h343 hr
         by_cases he : n%2 = 0
         · exact ⟨n/2,by omega,by omega,1,0,by
             change f n = n/2
