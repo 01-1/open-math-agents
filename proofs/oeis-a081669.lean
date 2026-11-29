@@ -165,3 +165,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a081669.main := by
   rw [show k + 1 + 1 = k + 2 by ring, show k + 1 + 2 = k + 3 by ring] at h1
   rw [show k + 2 + 1 = k + 3 by ring, show k + 2 + 2 = k + 4 by ring] at h2
   linear_combination h2 - 4 * h1 + 4 * h0
+-- Re-run after the statement or reduction merged upstream.
