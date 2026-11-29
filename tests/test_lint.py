@@ -178,6 +178,17 @@ extra2.write_text(json.dumps({"rows": [["another-id"]]}))
 compare_cached(False)
 compare_cached(False, Path(tmp, "missing-directory", "ids"))
 
+# The shorter catalog can contain arbitrary IDs, including IDs with an mo- prefix.
+# Community proposals are also authoritative even when neither long-tail file lists them.
+proposals = Path(tmp, "content/proposals")
+proposals.mkdir(parents=True)
+(proposals / (long_id + ".json")).write_text("{}")
+compare_cached(True)
+secondary = "from-secondary"
+extra2.write_text(json.dumps({"rows": [[secondary]]}))
+lint(f"statements/{secondary}.lean", GOOD_ST.replace(SNS, "OMA.S_" + SAN(secondary)),
+     True, name="statement from the secondary catalog")
+
 shutil.rmtree(tmp)
 print(f"\n{'ALL PASSED' if not failures else f'{failures} FAILED'}")
 sys.exit(1 if failures else 0)

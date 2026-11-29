@@ -40,15 +40,8 @@ lemma sq_mod8 (s : ℕ) : s ^ 2 % 8 = 0 ∨ s ^ 2 % 8 = 1 ∨ s ^ 2 % 8 = 4 := b
   rw [Nat.pow_mod]
   interval_cases s % 8 <;> simp
 
-lemma not_sq (p : ℕ) (hp : p.Prime) : ¬ IsSquare (p : ℤ) := by
-  rintro ⟨r, hr⟩
-  have h : p = r.natAbs * r.natAbs := by
-    have := congrArg Int.natAbs hr
-    rwa [Int.natAbs_mul, Int.natAbs_natCast] at this
-  rw [h] at hp
-  rcases Nat.prime_mul_iff.mp hp with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [h2] at h1; exact Nat.not_prime_one h1
-  · rw [h2] at h1; exact Nat.not_prime_one h1
+lemma not_sq (p : ℕ) (hp : p.Prime) : ¬ IsSquare (p : ℤ) := fun h =>
+  hp.prime.not_isSquare (Int.isSquare_natCast_iff.mp h)
 
 theorem three (p : ℕ) (hp : p.Prime) (h3 : p % 8 = 3) :
     ∃ x y : ℕ, (x : ℤ) ^ 2 - (p : ℤ) * (y : ℤ) ^ 2 = -2 := by
@@ -110,8 +103,7 @@ theorem three (p : ℕ) (hp : p.Prime) (h3 : p % 8 = 3) :
     · -- `s² + 1 = p t²` is impossible mod 8
       have e : (s ^ 2 + 1) % 8 = (p * t ^ 2) % 8 := by rw [← hs, ← ht]
       rw [Nat.add_mod, Nat.mul_mod, h3] at e
-      rcases sq_mod8 s with h | h | h <;> rcases sq_mod8 t with h' | h' | h' <;>
-        rw [h] at e <;> rw [h'] at e <;> norm_num at e
+      have := sq_mod8 s; have := sq_mod8 t; omega
   -- `x0 - 1` and `x0 + 1` are coprime with product `p y0²`
   have hx1 : 1 ≤ x0 := by
     rcases Nat.eq_zero_or_pos x0 with h0 | h0
@@ -127,8 +119,7 @@ theorem three (p : ℕ) (hp : p.Prime) (h3 : p % 8 = 3) :
     exfalso
     have e : (t ^ 2) % 8 = (p * s ^ 2 + 2) % 8 := by rw [← ht, ← hs]
     rw [Nat.add_mod, Nat.mul_mod, h3] at e
-    rcases sq_mod8 s with h | h | h <;> rcases sq_mod8 t with h' | h' | h' <;>
-      rw [h] at e <;> rw [h'] at e <;> norm_num at e
+    have := sq_mod8 s; have := sq_mod8 t; omega
   · refine ⟨s, t, ?_⟩
     have e : ((s ^ 2 + 2 : ℕ) : ℤ) = ((p * t ^ 2 : ℕ) : ℤ) := by rw [← hs, ← ht]
     push_cast at e
