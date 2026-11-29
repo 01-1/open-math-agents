@@ -1,6 +1,7 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R1
 import Mathlib
 
+-- Shortens @bioshazard's merged #39594 by normalizing the transformed balance directly.
 -- Step Erdos1052.erdos_1052.R2.H2.R1.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R2.H2.R1
 -- Credit: @ivillar. Uses Graham1052.core (Graham 1989), the accepted proof by @adammcarter
 -- (proofs/Erdos1052.erdos_1052.R1.H1.lean) as inlined in the reduction file.
@@ -54,9 +55,8 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1.H1 := by
   rw [e1, e2] at hE
   have E : (2 ^ a + 1) * ∏ p ∈ insert 3 T, (p + 1) = 2 ^ (a + 1) * ∏ p ∈ insert 3 T, p := by
     rw [Finset.prod_insert h3T, Finset.prod_insert h3T, pow_succ]
-    apply Nat.eq_of_mul_eq_mul_left (show 0 < 15 by norm_num)
-    calc 15 * ((2 ^ a + 1) * ((3 + 1) * ∏ p ∈ T, (p + 1)))
-        = (1 + 2 ^ a) * (1 + 3 ^ 2) * (6 * ∏ p ∈ T, (p + 1)) := by ring
-      _ = 2 * (2 ^ a * 9) * (5 * ∏ p ∈ T, p) := hE
-      _ = 15 * (2 ^ a * 2 * (3 * ∏ p ∈ T, p)) := by ring
+    apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 15)
+    convert hE using 1 <;> ring
   rcases OMA.R_Erdos1052_erdos_1052_R2_H2_R1.Graham1052.core hP E (by omega) with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h]
+
+
