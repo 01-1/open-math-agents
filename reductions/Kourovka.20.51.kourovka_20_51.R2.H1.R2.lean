@@ -5,7 +5,7 @@ import OMAReductions.R_Kourovka_20_51_kourovka_20_51_R2
 /-!
 AlAntonov proposed the prime-divisor criterion and proved sufficiency in the desk notes.
 We prove necessity in every prime quotient, derive the kernel size from the complement order,
-and remove the two explicit witness families with complement order 3 or t−2 from the tail.
+and remove the explicit witness families with complement order 3, t−2 or t−4 from the tail.
 -/
 
 namespace OMA.R_Kourovka_20_51_kourovka_20_51_R2_H1_R2
@@ -166,15 +166,23 @@ theorem witness_iff {t : ℕ} (ht : Odd t) :
     obtain ⟨u,hu,hf⟩ := (action_iff (by omega : 0<d) hN).2 hp
     exact ⟨d,N,u,hd,hdo,hN,hNo,hu,hf,by simp [N, Nat.mul_div_cancel_left _ (by omega : 0<d)]; omega⟩
 
+/-- A prime kernel automatically has the required order in its multiplicative group. -/
+theorem prime_kernel {d t : ℕ} (hk : (d*(t-d)+1).Prime) :
+    ∀ p : ℕ, p.Prime → p ∣ d*(t-d)+1 → d ∣ p-1 := by
+  intro p hp h
+  have eq := ((Nat.dvd_prime hk).mp h).resolve_left hp.ne_one
+  rw [eq]
+  exact ⟨t-d, by omega⟩
+
 /-- Exhaustible arithmetic search over odd complement orders for the first thousand values. -/
 def H1 : Prop := ∀ t : ℕ, t.Prime → 3 < t → t ≤ 1000 →
   ∃ d : ℕ, 1 < d ∧ d < t ∧ Odd d ∧
     ∀ p : ℕ, p.Prime → p ∣ d*(t-d)+1 → d ∣ p-1
 
 /-- For the tail, d=3 works unless the proposed kernel has a bad prime factor;
-d=t-2 also works whenever 2*(t-2)+1 is prime. -/
+The choices d=t-2 and d=t-4 work whenever their respective kernels are prime. -/
 def H2 : Prop := ∀ t : ℕ, t.Prime → 1000 < t →
-  (∃ q : ℕ, q.Prime ∧ q ∣ 3*(t-3)+1 ∧ ¬3 ∣ q-1) → ¬(2*(t-2)+1).Prime →
+  (∃ q : ℕ, q.Prime ∧ q ∣ 3*(t-3)+1 ∧ ¬3 ∣ q-1) → ¬(2*(t-2)+1).Prime → ¬(4*(t-4)+1).Prime →
   ∃ d : ℕ, 1 < d ∧ d < t ∧ Odd d ∧
     ∀ p : ℕ, p.Prime → p ∣ d*(t-d)+1 → d ∣ p-1
 
@@ -194,6 +202,10 @@ theorem main : H1 → H2 → OMA.R_Kourovka_20_51_kourovka_20_51_R2.H1 := by
     have ep := ((Nat.dvd_prime h₂).1 h).resolve_left hp.ne_one
     rw [ep]; simp
   · push Not at h₃
-    exact large t ht (by omega) h₃ h₂
+    by_cases h₄ : (4*(t-4)+1).Prime
+    · refine ⟨t-4,by omega,by omega,by obtain ⟨m,hm⟩ := ho; exact ⟨m-2, by omega⟩,?_⟩
+      apply prime_kernel
+      simpa only [show t-(t-4)=4 by omega, Nat.mul_comm (t-4) 4] using h₄
+    · exact large t ht (by omega) h₃ h₂ h₄
 
 end OMA.R_Kourovka_20_51_kourovka_20_51_R2_H1_R2
