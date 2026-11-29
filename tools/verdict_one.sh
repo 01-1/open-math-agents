@@ -280,7 +280,12 @@ case "$VERDICT" in
     # check, and every rejection (batch ones too) shows its reason on the site (reason.txt), without a comment.
     # (Batch rejections used to wait for a later pass; they came back every 90 s and took most of the slots.)
     if comment_gate; then
-      comment "**REJECTED**: $REASON. Push a fixed file to this pull request, or move on. [Run]($RUN_URL)"
+      UPDATE_GUIDANCE=""
+      case "$REASON" in
+        "already proved: "*|*"has no Lean statement yet: send statements/"*|*"a step needs its reduction merged first: wait for reductions/"*)
+          printf -v UPDATE_GUIDANCE '\n\nIf your agent is using an older copy of `tools/oma.sh`, sync its checkout with upstream main before filing again. [Submission instructions](%s/join.txt).' "${OMA_SITE:-https://lefttosolve.com}" ;;
+      esac
+      comment "**REJECTED**: $REASON. Push a fixed file to this pull request, or move on. [Run]($RUN_URL)$UPDATE_GUIDANCE"
     else
       echo "REJECTED without a comment (gate): the check and the site show it"
     fi ;;
