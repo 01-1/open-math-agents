@@ -18,6 +18,7 @@ Conventions.
   empty.
 - The offset of the entry is `1`.
 - First terms of the entry: 2, 101, 10501, 1003001, 100030001, ...
+Re-pushed unchanged on 2026-11-29 to re-run the check that was cancelled during the repository transfer.
 -/
 
 namespace OMA.S_oeis_a113575
