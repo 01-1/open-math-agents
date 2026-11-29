@@ -1,19 +1,32 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1
 import Mathlib
 
--- Credit: @Salofe for the witness, its factorization, and the Lucas primality certificates.
--- The 85 prime powers are recorded once. A single verifier counts the first
--- 32 possible carries at every listed prime and checks the required divisibility bound.
+-- Step Erdos396.erdos_396.R1.H2.R1.H2: an explicit n with n (n-1) ... (n-17) dividing C(2n, n).
+-- Credit: @Salofe
+/-! A checked factorization and direct Kummer carry count for the length-18 witness. -/
 
 namespace OMA.Helpers
 
+lemma kummer396_carries (p n : ℕ) (hp : p.Prime) :
+    padicValNat p ((2 * n).choose n) =
+      ((Finset.Ico 1 (2 * n + 1)).filter fun j => p ^ j ≤ 2 * (n % p ^ j)).card := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hlog : Nat.log p (2 * n) < 2 * n + 1 :=
+    lt_of_le_of_lt (Nat.log_le_self p (2 * n)) (Nat.lt_succ_self _)
+  rw [padicValNat_choose (by omega : n ≤ 2 * n) hlog]
+  have h2 : 2 * n - n = n := by omega
+  congr 1
+  apply Finset.filter_congr
+  intro j _
+  rw [h2, two_mul]
+
 -- Binary modular exponentiation with fuel: erdos396_pm m a f e = a ^ e % m when e < 2 ^ f.
-def erdos396_pm (m a : ℕ) : ℕ → ℕ → ℕ
+private def erdos396_pm (m a : ℕ) : ℕ → ℕ → ℕ
   | 0, _ => 1 % m
   | f + 1, e => if e = 0 then 1 % m else
       ((erdos396_pm m a f (e / 2)) ^ 2 % m) * (if e % 2 = 1 then a else 1) % m
 
-lemma erdos396_pm_eq (m a : ℕ) : ∀ f e : ℕ, e < 2 ^ f → erdos396_pm m a f e = a ^ e % m := by
+private lemma erdos396_pm_eq (m a : ℕ) : ∀ f e : ℕ, e < 2 ^ f → erdos396_pm m a f e = a ^ e % m := by
   intro f
   induction f with
   | zero =>
@@ -41,7 +54,7 @@ lemma erdos396_pm_eq (m a : ℕ) : ∀ f e : ℕ, e < 2 ^ f → erdos396_pm m a 
         rw [if_neg h1, mul_one, Nat.mod_mod]
         conv_rhs => rw [hk, pow_mul']
 
-lemma erdos396_lucas (p a : ℕ) (hp1 : 1 < p) (hp2 : p - 1 < 2 ^ 64)
+private lemma erdos396_lucas (p a : ℕ) (hp1 : 1 < p) (hp2 : p - 1 < 2 ^ 64)
     (ha : erdos396_pm p a 64 (p - 1) = 1)
     (hd : ∀ q : ℕ, q.Prime → q ∣ p - 1 → erdos396_pm p a 64 ((p - 1) / q) ≠ 1) : p.Prime := by
   have h1 : (1 : ℕ) % p = 1 := Nat.mod_eq_of_lt hp1
@@ -55,432 +68,150 @@ lemma erdos396_lucas (p a : ℕ) (hp1 : 1 < p) (hp2 : p - 1 < 2 ^ 64)
     rw [ZMod.natCast_eq_natCast_iff', h1] at h3
     rw [erdos396_pm_eq p a 64 _ (lt_of_le_of_lt (Nat.div_le_self _ _) hp2), h3]
 
-private abbrev Row := Nat.Primes × ℕ
-private def factorProduct (rows : List Row) : ℕ :=
-  (rows.map fun r => r.1.val ^ r.2).prod
-
-private theorem mem_of_dvd_product {p : ℕ} (hp : p.Prime) (rows : List Row)
-    (hd : p ∣ factorProduct rows) : ∃ r ∈ rows, r.1.val = p := by
-  induction rows with
-  | nil => exact (hp.not_dvd_one hd).elim
-  | cons a rows ih =>
-    change p ∣ a.1.val ^ a.2 * factorProduct rows at hd
-    obtain h | h := hp.dvd_mul.mp hd
-    · exact ⟨a, .head _, ((Nat.prime_dvd_prime_iff_eq hp a.1.property).mp
-        (hp.dvd_of_dvd_pow h)).symm⟩
-    · obtain ⟨r, hr, heq⟩ := ih h
-      exact ⟨r, .tail _ hr, heq⟩
-
-private def primePower {p : ℕ} (hp : p.Prime) (e : ℕ) : Row := (⟨p, hp⟩, e)
-
-private theorem prime_of_factor_certificate {p : ℕ} (a : ℕ) (rows : List Row)
-    (hp1 : 1 < p) (hp2 : p - 1 < 2 ^ 64) (hf : p - 1 = factorProduct rows)
-    (ha : erdos396_pm p a 64 (p - 1) = 1)
-    (hc : ∀ r ∈ rows, erdos396_pm p a 64 ((p - 1) / r.1.val) ≠ 1) : p.Prime := by
-  refine erdos396_lucas p a hp1 hp2 ha ?_
-  intro q hq hd
-  obtain ⟨r, hr, heq⟩ := mem_of_dvd_product hq rows (hf ▸ hd)
-  simpa only [heq] using hc r hr
-
-lemma erdos396_pr_2 : Nat.Prime 2 := by norm_num
-
-lemma erdos396_pr_3 : Nat.Prime 3 := by norm_num
-
-lemma erdos396_pr_5 : Nat.Prime 5 := by norm_num
-
-lemma erdos396_pr_7 : Nat.Prime 7 := by norm_num
-
-lemma erdos396_pr_11 : Nat.Prime 11 := by norm_num
-
-lemma erdos396_pr_13 : Nat.Prime 13 := by norm_num
-
-lemma erdos396_pr_17 : Nat.Prime 17 := by norm_num
-
-lemma erdos396_pr_19 : Nat.Prime 19 := by norm_num
-
-lemma erdos396_pr_23 : Nat.Prime 23 := by norm_num
-
-lemma erdos396_pr_29 : Nat.Prime 29 := by norm_num
-
-lemma erdos396_pr_41 : Nat.Prime 41 := by norm_num
-
-lemma erdos396_pr_43 : Nat.Prime 43 := by norm_num
-
-lemma erdos396_pr_47 : Nat.Prime 47 := by norm_num
-
-lemma erdos396_pr_71 : Nat.Prime 71 := by norm_num
-
-lemma erdos396_pr_79 : Nat.Prime 79 := by norm_num
-
-lemma erdos396_pr_89 : Nat.Prime 89 := by norm_num
-
-lemma erdos396_pr_107 : Nat.Prime 107 := by norm_num
-
-lemma erdos396_pr_127 : Nat.Prime 127 := by norm_num
-
-lemma erdos396_pr_137 : Nat.Prime 137 := by norm_num
-
-lemma erdos396_pr_151 : Nat.Prime 151 := by norm_num
-
-lemma erdos396_pr_157 : Nat.Prime 157 := by norm_num
-
-lemma erdos396_pr_163 : Nat.Prime 163 := by norm_num
-
-lemma erdos396_pr_191 : Nat.Prime 191 := by norm_num
-
-lemma erdos396_pr_293 : Nat.Prime 293 := by norm_num
-
-lemma erdos396_pr_347 : Nat.Prime 347 := by norm_num
-
-lemma erdos396_pr_379 : Nat.Prime 379 := by norm_num
-
-lemma erdos396_pr_563 : Nat.Prime 563 := by norm_num
-
-lemma erdos396_pr_829 : Nat.Prime 829 := by norm_num
-
-lemma erdos396_pr_1373 : Nat.Prime 1373 := by norm_num
-
-lemma erdos396_pr_4201 : Nat.Prime 4201 := by norm_num
-
-lemma erdos396_pr_5009 : Nat.Prime 5009 := by norm_num
-
-lemma erdos396_pr_5351 : Nat.Prime 5351 := by norm_num
-
-lemma erdos396_pr_5503 : Nat.Prime 5503 := by norm_num
-
-lemma erdos396_pr_6481 : Nat.Prime 6481 := by norm_num
-
-lemma erdos396_pr_7129 : Nat.Prime 7129 := by norm_num
-
-lemma erdos396_pr_8963 : Nat.Prime 8963 := by norm_num
-
-lemma erdos396_pr_10301 : Nat.Prime 10301 := by norm_num
-
-lemma erdos396_pr_11489 : Nat.Prime 11489 := by norm_num
-
-lemma erdos396_pr_12583 : Nat.Prime 12583 := by norm_num
-
-lemma erdos396_pr_22907 : Nat.Prime 22907 := by norm_num
-
-lemma erdos396_pr_35083 : Nat.Prime 35083 := by norm_num
-
-lemma erdos396_pr_40639 : Nat.Prime 40639 := by norm_num
-
-lemma erdos396_pr_41023 : Nat.Prime 41023 := by norm_num
-
-lemma erdos396_pr_51383 : Nat.Prime 51383 := by norm_num
-
-lemma erdos396_pr_53309 : Nat.Prime 53309 := by norm_num
-
-lemma erdos396_pr_95717 : Nat.Prime 95717 := by norm_num
-
-lemma erdos396_pr_140729 : Nat.Prime 140729 := by norm_num
-
-lemma erdos396_pr_144103 : Nat.Prime 144103 := by norm_num
-
-lemma erdos396_pr_150077 : Nat.Prime 150077 := by norm_num
-
-lemma erdos396_pr_184157 : Nat.Prime 184157 := by norm_num
-
-lemma erdos396_pr_227719 : Nat.Prime 227719 := by norm_num
-
-lemma erdos396_pr_230203 : Nat.Prime 230203 := by norm_num
-
-lemma erdos396_pr_390809 : Nat.Prime 390809 := by norm_num
-
-lemma erdos396_pr_407707 : Nat.Prime 407707 := by norm_num
-
-lemma erdos396_pr_667103 : Nat.Prime 667103 := by norm_num
-
-lemma erdos396_pr_1051277 : Nat.Prime 1051277 := by norm_num
-
-lemma erdos396_pr_1183993 : Nat.Prime 1183993 := by norm_num
-
-lemma erdos396_pr_2279447 : Nat.Prime 2279447 := by norm_num
-
-lemma erdos396_pr_4036171 : Nat.Prime 4036171 := by norm_num
-
-lemma erdos396_pr_4814779 : Nat.Prime 4814779 := by norm_num
-
-lemma erdos396_pr_9531773 : Nat.Prime 9531773 := by norm_num
-
-lemma erdos396_pr_11461433 : Nat.Prime 11461433 := by norm_num
-
-lemma erdos396_pr_15754457 : Nat.Prime 15754457 := by norm_num
-
-lemma erdos396_pr_97 : Nat.Prime 97 := by norm_num
-
-lemma erdos396_pr_49549 : Nat.Prime 49549 := by norm_num
-
-lemma erdos396_pr_28837519 : Nat.Prime 28837519 := by
-  apply prime_of_factor_certificate 7 [primePower erdos396_pr_2 1, primePower erdos396_pr_3 1, primePower erdos396_pr_97 1, primePower erdos396_pr_49549 1] <;> decide +kernel
-
-lemma erdos396_pr_242621 : Nat.Prime 242621 := by norm_num
-
-lemma erdos396_pr_31055489 : Nat.Prime 31055489 := by
-  apply prime_of_factor_certificate 3 [primePower erdos396_pr_2 7, primePower erdos396_pr_242621 1] <;> decide +kernel
-
-lemma erdos396_pr_9811 : Nat.Prime 9811 := by norm_num
-
-lemma erdos396_pr_56040433 : Nat.Prime 56040433 := by
-  apply prime_of_factor_certificate 5 [primePower erdos396_pr_2 4, primePower erdos396_pr_3 1, primePower erdos396_pr_7 1, primePower erdos396_pr_17 1, primePower erdos396_pr_9811 1] <;> decide +kernel
-
-lemma erdos396_pr_83 : Nat.Prime 83 := by norm_num
-
-lemma erdos396_pr_245321 : Nat.Prime 245321 := by norm_num
-
-lemma erdos396_pr_203616431 : Nat.Prime 203616431 := by
-  apply prime_of_factor_certificate 7 [primePower erdos396_pr_2 1, primePower erdos396_pr_5 1, primePower erdos396_pr_83 1, primePower erdos396_pr_245321 1] <;> decide +kernel
-
-lemma erdos396_pr_37 : Nat.Prime 37 := by norm_num
-
-lemma erdos396_pr_81551 : Nat.Prime 81551 := by norm_num
-
-lemma erdos396_pr_416399407 : Nat.Prime 416399407 := by
-  apply prime_of_factor_certificate 3 [primePower erdos396_pr_2 1, primePower erdos396_pr_3 1, primePower erdos396_pr_23 1, primePower erdos396_pr_37 1, primePower erdos396_pr_81551 1] <;> decide +kernel
-
-lemma erdos396_pr_72019 : Nat.Prime 72019 := by norm_num
-
-lemma erdos396_pr_489009011 : Nat.Prime 489009011 := by
-  apply prime_of_factor_certificate 7 [primePower erdos396_pr_2 1, primePower erdos396_pr_5 1, primePower erdos396_pr_7 1, primePower erdos396_pr_97 1, primePower erdos396_pr_72019 1] <;> decide +kernel
-
-lemma erdos396_pr_463 : Nat.Prime 463 := by norm_num
-
-lemma erdos396_pr_4861 : Nat.Prime 4861 := by norm_num
-
-lemma erdos396_pr_499642747 : Nat.Prime 499642747 := by
-  apply prime_of_factor_certificate 3 [primePower erdos396_pr_2 1, primePower erdos396_pr_3 1, primePower erdos396_pr_37 1, primePower erdos396_pr_463 1, primePower erdos396_pr_4861 1] <;> decide +kernel
-
-lemma erdos396_pr_2407469 : Nat.Prime 2407469 := by norm_num
-
-lemma erdos396_pr_1040026609 : Nat.Prime 1040026609 := by
-  apply prime_of_factor_certificate 7 [primePower erdos396_pr_2 4, primePower erdos396_pr_3 3, primePower erdos396_pr_2407469 1] <;> decide +kernel
-
-lemma erdos396_pr_1447 : Nat.Prime 1447 := by norm_num
-
-lemma erdos396_pr_19157 : Nat.Prime 19157 := by norm_num
-
-lemma erdos396_pr_221761433 : Nat.Prime 221761433 := by
-  apply prime_of_factor_certificate 3 [primePower erdos396_pr_2 3, primePower erdos396_pr_1447 1, primePower erdos396_pr_19157 1] <;> decide +kernel
-
-lemma erdos396_pr_1330568599 : Nat.Prime 1330568599 := by
-  apply prime_of_factor_certificate 3 [primePower erdos396_pr_2 1, primePower erdos396_pr_3 1, primePower erdos396_pr_221761433 1] <;> decide +kernel
-
-lemma erdos396_pr_3085547 : Nat.Prime 3085547 := by norm_num
-
-lemma erdos396_pr_2579517293 : Nat.Prime 2579517293 := by
-  apply prime_of_factor_certificate 2 [primePower erdos396_pr_2 2, primePower erdos396_pr_11 1, primePower erdos396_pr_19 1, primePower erdos396_pr_3085547 1] <;> decide +kernel
-
-lemma erdos396_pr_421 : Nat.Prime 421 := by norm_num
-
-lemma erdos396_pr_18553 : Nat.Prime 18553 := by norm_num
-
-lemma erdos396_pr_31243253 : Nat.Prime 31243253 := by
-  apply prime_of_factor_certificate 2 [primePower erdos396_pr_2 2, primePower erdos396_pr_421 1, primePower erdos396_pr_18553 1] <;> decide +kernel
-
-lemma erdos396_pr_2811892771 : Nat.Prime 2811892771 := by
-  apply prime_of_factor_certificate 2 [primePower erdos396_pr_2 1, primePower erdos396_pr_3 2, primePower erdos396_pr_5 1, primePower erdos396_pr_31243253 1] <;> decide +kernel
-
-lemma erdos396_pr_15236357 : Nat.Prime 15236357 := by norm_num
-
-lemma erdos396_pr_4205234533 : Nat.Prime 4205234533 := by
-  apply prime_of_factor_certificate 2 [primePower erdos396_pr_2 2, primePower erdos396_pr_3 1, primePower erdos396_pr_23 1, primePower erdos396_pr_15236357 1] <;> decide +kernel
-
-lemma erdos396_pr_2081 : Nat.Prime 2081 := by norm_num
-
-lemma erdos396_pr_3719 : Nat.Prime 3719 := by norm_num
-
-lemma erdos396_pr_216698693 : Nat.Prime 216698693 := by
-  apply prime_of_factor_certificate 2 [primePower erdos396_pr_2 2, primePower erdos396_pr_7 1, primePower erdos396_pr_2081 1, primePower erdos396_pr_3719 1] <;> decide +kernel
-
-lemma erdos396_pr_5634166019 : Nat.Prime 5634166019 := by
-  apply prime_of_factor_certificate 2 [primePower erdos396_pr_2 1, primePower erdos396_pr_13 1, primePower erdos396_pr_216698693 1] <;> decide +kernel
-
-lemma erdos396_pr_149 : Nat.Prime 149 := by norm_num
-
-lemma erdos396_pr_5153 : Nat.Prime 5153 := by norm_num
-
-lemma erdos396_pr_428523481 : Nat.Prime 428523481 := by
-  apply prime_of_factor_certificate 17 [primePower erdos396_pr_2 3, primePower erdos396_pr_3 3, primePower erdos396_pr_5 1, primePower erdos396_pr_7 1, primePower erdos396_pr_11 1, primePower erdos396_pr_5153 1] <;> decide +kernel
-
-lemma erdos396_pr_127699997339 : Nat.Prime 127699997339 := by
-  apply prime_of_factor_certificate 2 [primePower erdos396_pr_2 1, primePower erdos396_pr_149 1, primePower erdos396_pr_428523481 1] <;> decide +kernel
-
-lemma erdos396_pr_18077 : Nat.Prime 18077 := by norm_num
-
-lemma erdos396_pr_3541 : Nat.Prime 3541 := by norm_num
-
-lemma erdos396_pr_152601406289 : Nat.Prime 152601406289 := by
-  apply prime_of_factor_certificate 3 [primePower erdos396_pr_2 4, primePower erdos396_pr_149 1, primePower erdos396_pr_3541 1, primePower erdos396_pr_18077 1] <;> decide +kernel
-
-lemma erdos396_pr_1627 : Nat.Prime 1627 := by norm_num
-
-lemma erdos396_pr_30941 : Nat.Prime 30941 := by norm_num
-
-lemma erdos396_pr_341614073503 : Nat.Prime 341614073503 := by
-  apply prime_of_factor_certificate 3 [primePower erdos396_pr_2 1, primePower erdos396_pr_3 2, primePower erdos396_pr_13 1, primePower erdos396_pr_29 1, primePower erdos396_pr_1627 1, primePower erdos396_pr_30941 1] <;> decide +kernel
-
-lemma erdos396_pr_3416140735031 : Nat.Prime 3416140735031 := by
-  apply prime_of_factor_certificate 13 [primePower erdos396_pr_2 1, primePower erdos396_pr_5 1, primePower erdos396_pr_341614073503 1] <;> decide +kernel
-
-lemma erdos396_pr_853 : Nat.Prime 853 := by norm_num
-
-lemma erdos396_pr_877 : Nat.Prime 877 := by norm_num
-
-lemma erdos396_pr_2699 : Nat.Prime 2699 := by norm_num
-
-lemma erdos396_pr_3759509492579 : Nat.Prime 3759509492579 := by
-  apply prime_of_factor_certificate 6 [primePower erdos396_pr_2 1, primePower erdos396_pr_7 2, primePower erdos396_pr_19 1, primePower erdos396_pr_853 1, primePower erdos396_pr_877 1, primePower erdos396_pr_2699 1] <;> decide +kernel
-
-lemma erdos396_pr_2630399 : Nat.Prime 2630399 := by norm_num
-
-lemma erdos396_pr_6011 : Nat.Prime 6011 := by norm_num
-
-lemma erdos396_pr_3763096156583 : Nat.Prime 3763096156583 := by
-  apply prime_of_factor_certificate 5 [primePower erdos396_pr_2 1, primePower erdos396_pr_7 1, primePower erdos396_pr_17 1, primePower erdos396_pr_6011 1, primePower erdos396_pr_2630399 1] <;> decide +kernel
-
-lemma erdos396_pr_223 : Nat.Prime 223 := by norm_num
-
-lemma erdos396_pr_92413 : Nat.Prime 92413 := by norm_num
-
-lemma erdos396_pr_82432397 : Nat.Prime 82432397 := by
-  apply prime_of_factor_certificate 2 [primePower erdos396_pr_2 2, primePower erdos396_pr_223 1, primePower erdos396_pr_92413 1] <;> decide +kernel
-
-lemma erdos396_pr_93478338199 : Nat.Prime 93478338199 := by
-  apply prime_of_factor_certificate 12 [primePower erdos396_pr_2 1, primePower erdos396_pr_3 4, primePower erdos396_pr_7 1, primePower erdos396_pr_82432397 1] <;> decide +kernel
-
-lemma erdos396_pr_6543483673931 : Nat.Prime 6543483673931 := by
-  apply prime_of_factor_certificate 2 [primePower erdos396_pr_2 1, primePower erdos396_pr_5 1, primePower erdos396_pr_7 1, primePower erdos396_pr_93478338199 1] <;> decide +kernel
-
-lemma erdos396_pr_6832281470059 : Nat.Prime 6832281470059 := by
-  apply prime_of_factor_certificate 2 [primePower erdos396_pr_2 1, primePower erdos396_pr_3 3, primePower erdos396_pr_11 1, primePower erdos396_pr_19 1, primePower erdos396_pr_4201 1, primePower erdos396_pr_144103 1] <;> decide +kernel
-
-lemma erdos396_pr_733 : Nat.Prime 733 := by norm_num
-
-lemma erdos396_pr_1519423 : Nat.Prime 1519423 := by norm_num
-
-lemma erdos396_pr_10228561149857 : Nat.Prime 10228561149857 := by
-  apply prime_of_factor_certificate 3 [primePower erdos396_pr_2 5, primePower erdos396_pr_7 1, primePower erdos396_pr_41 1, primePower erdos396_pr_733 1, primePower erdos396_pr_1519423 1] <;> decide +kernel
-
-private def carryCount (n p b : ℕ) : ℕ :=
-  ((Finset.Ico 1 b).filter fun j => p ^ j ≤ 2 * (n % p ^ j)).card
-
-private theorem divides_of_cert {n k b : ℕ} (rows : List Row) (hb : b ≤ 2 * n + 1)
-    (hf : n.descFactorial k = factorProduct rows) (hpos : factorProduct rows ≠ 0)
-    (hc : ∀ r ∈ rows, ¬ r.1.val ^ (carryCount n r.1.val b + 1) ∣ factorProduct rows) :
-    n.descFactorial k ∣ n.centralBinom := by
-  rw [hf, ← Nat.factorization_prime_le_iff_dvd hpos (Nat.centralBinom_ne_zero _)]
-  intro p hp
-  by_cases hd : p ∣ factorProduct rows
-  · obtain ⟨r, hr, heq⟩ := mem_of_dvd_product hp rows hd
-    have hcap := hc r hr
-    rw [heq, hp.pow_dvd_iff_le_factorization hpos] at hcap
-    have hlow : (factorProduct rows).factorization p ≤ carryCount n p b := by omega
-    refine hlow.trans ?_
-    rw [Nat.centralBinom_eq_two_mul_choose, two_mul,
-      Nat.factorization_choose' hp (Nat.lt_succ_of_le (Nat.log_le_self p (n+n)))]
-    apply Finset.card_le_card
-    intro j hj
-    obtain ⟨hj, hcj⟩ := Finset.mem_filter.mp hj
-    refine Finset.mem_filter.mpr ⟨?_, by simpa only [two_mul] using hcj⟩
-    obtain ⟨hj1, hj2⟩ := Finset.mem_Ico.mp hj
-    exact Finset.mem_Ico.mpr ⟨hj1, by omega⟩
-  · rw [Nat.factorization_eq_zero_of_not_dvd hd]
+private def smallPrimes : List ℕ :=
+  [2, 3, 5, 7, 11, 13, 17, 19, 23, 29,
+    41, 43, 47, 71, 79, 89, 107, 127, 137, 151,
+    157, 163, 191, 293, 347, 379, 563, 829, 1373, 4201,
+    5009, 5351, 5503, 6481, 7129, 8963, 10301, 11489, 12583, 22907,
+    35083, 40639, 41023, 51383, 53309, 95717, 140729, 144103, 150077, 184157,
+    227719, 230203, 390809, 407707, 667103, 1051277, 1183993, 2279447, 4036171, 4814779,
+    9531773, 11461433, 15754457, 97, 49549, 242621, 9811, 83, 245321, 37,
+    81551, 72019, 463, 4861, 2407469, 1447, 19157, 3085547, 421, 18553,
+    15236357, 2081, 3719, 149, 5153, 18077, 3541, 1627, 30941, 853,
+    877, 2699, 2630399, 6011, 223, 92413, 733, 1519423]
+
+private theorem smallPrimes_prime : ∀ p ∈ smallPrimes, p.Prime := by
+  simp only [smallPrimes, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+  repeat' apply And.intro
+  all_goals norm_num
+
+/-- Each row gives a candidate, a Lucas witness, and the factorization of the candidate minus one. -/
+private def lucasRows : List (ℕ × ℕ × List (ℕ × ℕ)) :=
+  [(28837519, 7, [(2, 1), (3, 1), (97, 1), (49549, 1)]),
+    (31055489, 3, [(2, 7), (242621, 1)]),
+    (56040433, 5, [(2, 4), (3, 1), (7, 1), (17, 1), (9811, 1)]),
+    (203616431, 7, [(2, 1), (5, 1), (83, 1), (245321, 1)]),
+    (416399407, 3, [(2, 1), (3, 1), (23, 1), (37, 1), (81551, 1)]),
+    (489009011, 7, [(2, 1), (5, 1), (7, 1), (97, 1), (72019, 1)]),
+    (499642747, 3, [(2, 1), (3, 1), (37, 1), (463, 1), (4861, 1)]),
+    (1040026609, 7, [(2, 4), (3, 3), (2407469, 1)]),
+    (221761433, 3, [(2, 3), (1447, 1), (19157, 1)]),
+    (1330568599, 3, [(2, 1), (3, 1), (221761433, 1)]),
+    (2579517293, 2, [(2, 2), (11, 1), (19, 1), (3085547, 1)]),
+    (31243253, 2, [(2, 2), (421, 1), (18553, 1)]),
+    (2811892771, 2, [(2, 1), (3, 2), (5, 1), (31243253, 1)]),
+    (4205234533, 2, [(2, 2), (3, 1), (23, 1), (15236357, 1)]),
+    (216698693, 2, [(2, 2), (7, 1), (2081, 1), (3719, 1)]),
+    (5634166019, 2, [(2, 1), (13, 1), (216698693, 1)]),
+    (428523481, 17, [(2, 3), (3, 3), (5, 1), (7, 1), (11, 1), (5153, 1)]),
+    (127699997339, 2, [(2, 1), (149, 1), (428523481, 1)]),
+    (152601406289, 3, [(2, 4), (149, 1), (3541, 1), (18077, 1)]),
+    (341614073503, 3, [(2, 1), (3, 2), (13, 1), (29, 1), (1627, 1), (30941, 1)]),
+    (3416140735031, 13, [(2, 1), (5, 1), (341614073503, 1)]),
+    (3759509492579, 6, [(2, 1), (7, 2), (19, 1), (853, 1), (877, 1), (2699, 1)]),
+    (3763096156583, 5, [(2, 1), (7, 1), (17, 1), (6011, 1), (2630399, 1)]),
+    (82432397, 2, [(2, 2), (223, 1), (92413, 1)]),
+    (93478338199, 12, [(2, 1), (3, 4), (7, 1), (82432397, 1)]),
+    (6543483673931, 2, [(2, 1), (5, 1), (7, 1), (93478338199, 1)]),
+    (6832281470059, 2, [(2, 1), (3, 3), (11, 1), (19, 1), (4201, 1), (144103, 1)]),
+    (10228561149857, 3, [(2, 5), (7, 1), (41, 1), (733, 1), (1519423, 1)])]
+
+private def factorProduct (factors : List (ℕ × ℕ)) : ℕ :=
+  (factors.map fun (p, e) => p^e).prod
+
+private def lucasCheck (known : List ℕ) (p a : ℕ) (factors : List (ℕ × ℕ)) : Bool :=
+  decide (1 < p ∧ p - 1 < 2 ^ 64 ∧ p - 1 = factorProduct factors ∧
+    erdos396_pm p a 64 (p - 1) = 1) &&
+  factors.all (fun (q, _) => decide (q ∈ known ∧ erdos396_pm p a 64 ((p - 1) / q) ≠ 1))
+
+private theorem lucasCheck_prime {known : List ℕ} (hk : ∀ p ∈ known, p.Prime)
+    {p a : ℕ} {factors : List (ℕ × ℕ)} (h : lucasCheck known p a factors = true) : p.Prime := by
+  obtain ⟨conditions, tests⟩ := Bool.and_eq_true_iff.mp h
+  obtain ⟨hp, size, factor, full⟩ := of_decide_eq_true conditions
+  refine erdos396_lucas p a hp size full (fun q hq hdiv => ?_)
+  rw [factor] at hdiv
+  obtain ⟨_, hm, hd⟩ := (Prime.dvd_prod_iff hq.prime).mp hdiv
+  obtain ⟨⟨r, e⟩, hr, rfl⟩ := List.mem_map.mp hm
+  obtain ⟨mem, remainder⟩ := of_decide_eq_true (List.all_eq_true.mp tests (r, e) hr)
+  obtain rfl := (Nat.prime_dvd_prime_iff_eq hq (hk r mem)).mp (hq.dvd_of_dvd_pow hd)
+  exact remainder
+
+private def extendPrimes (known : List ℕ) : List (ℕ × ℕ × List (ℕ × ℕ)) → List ℕ
+  | [] => known
+  | (p, a, factors) :: rest =>
+    extendPrimes (if lucasCheck known p a factors then p :: known else known) rest
+
+private theorem extendPrimes_prime (rows : List (ℕ × ℕ × List (ℕ × ℕ))) (known : List ℕ)
+    (hk : ∀ p ∈ known, p.Prime) : ∀ p ∈ extendPrimes known rows, p.Prime := by
+  induction rows generalizing known with
+  | nil => exact hk
+  | cons row rest ih =>
+    obtain ⟨p, a, factors⟩ := row
+    unfold extendPrimes
+    apply ih
+    split
+    · intro q hq
+      rcases List.mem_cons.mp hq with rfl | hq
+      · exact lucasCheck_prime hk ‹_›
+      · exact hk q hq
+    · exact hk
+
+private def windowFactors : List (ℕ × ℕ) :=
+  [(2, 19), (3, 9), (5, 6), (7, 3), (11, 2), (13, 1),
+    (17, 1), (19, 1), (23, 1), (29, 1), (41, 1), (43, 2),
+    (47, 1), (71, 1), (79, 1), (89, 1), (107, 1), (127, 1),
+    (137, 1), (151, 1), (157, 1), (163, 1), (191, 1), (293, 1),
+    (347, 1), (379, 1), (563, 1), (829, 1), (1373, 1), (4201, 1),
+    (5009, 1), (5351, 1), (5503, 1), (6481, 1), (7129, 1), (8963, 1),
+    (10301, 1), (11489, 1), (12583, 1), (22907, 1), (35083, 1), (40639, 1),
+    (41023, 1), (51383, 1), (53309, 1), (95717, 1), (140729, 1), (144103, 1),
+    (150077, 1), (184157, 1), (227719, 1), (230203, 1), (390809, 1), (407707, 1),
+    (667103, 1), (1051277, 1), (1183993, 1), (2279447, 1), (4036171, 1), (4814779, 1),
+    (9531773, 1), (11461433, 1), (15754457, 1), (28837519, 1), (31055489, 1), (56040433, 1),
+    (203616431, 1), (416399407, 1), (489009011, 1), (499642747, 1), (1040026609, 1), (1330568599, 1),
+    (2579517293, 1), (2811892771, 1), (4205234533, 1), (5634166019, 1), (127699997339, 1), (152601406289, 1),
+    (341614073503, 1), (3416140735031, 1), (3759509492579, 1), (3763096156583, 1), (6543483673931, 1), (6832281470059, 1),
+    (10228561149857, 1)]
+
+private def witness : ℕ := 70020105129170771310930252
+
+private def earlyCarries (p : ℕ) : Finset ℕ :=
+  (Finset.Ico 1 90).filter (fun j => p ^ j ≤ 2 * (witness % p ^ j))
+
+private def windowCheck (pe : ℕ × ℕ) : Bool :=
+  decide (pe.1 ∈ extendPrimes smallPrimes lucasRows ∧
+    ¬ pe.1 ^ (pe.2 + 1) ∣ witness.descFactorial 18 ∧ pe.2 ≤ (earlyCarries pe.1).card)
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 1000000 in
+private theorem windowChecks : windowFactors.all windowCheck = true := by decide +kernel
+
+private theorem witness_dvd : witness.descFactorial 18 ∣ witness.centralBinom := by
+  have windowPos : witness.descFactorial 18 ≠ 0 := by decide +kernel
+  have product : witness.descFactorial 18 = factorProduct windowFactors := by decide +kernel
+  rw [Nat.centralBinom_eq_two_mul_choose,
+    ← Nat.factorization_prime_le_iff_dvd windowPos (Nat.choose_pos (by omega)).ne']
+  intro p pp
+  rw [Nat.factorization_def _ pp, Nat.factorization_def _ pp, kummer396_carries p witness pp]
+  by_cases hd : p ∣ witness.descFactorial 18
+  · have hp : Fact p.Prime := ⟨pp⟩
+    rw [product] at hd
+    obtain ⟨_, hm, pd⟩ := (Prime.dvd_prod_iff pp.prime).mp hd
+    obtain ⟨⟨q, e⟩, hq, rfl⟩ := List.mem_map.mp hm
+    have check := List.all_eq_true.mp windowChecks (q, e) hq
+    obtain ⟨qmem, bound, carry⟩ := of_decide_eq_true check
+    have qp := extendPrimes_prime lucasRows smallPrimes smallPrimes_prime q qmem
+    obtain rfl := (Nat.prime_dvd_prime_iff_eq pp qp).mp (pp.dvd_of_dvd_pow pd)
+    have valuation : padicValNat p (witness.descFactorial 18) ≤ e := by
+      by_contra! h
+      exact bound ((padicValNat_dvd_iff_le windowPos).mpr h)
+    refine valuation.trans (carry.trans (Finset.card_le_card ?_))
+    apply Finset.filter_subset_filter
+    exact Finset.Ico_subset_Ico_right (by decide : 90 ≤ 2 * witness + 1)
+  · rw [padicValNat.eq_zero_of_not_dvd hd]
     exact Nat.zero_le _
-
-private abbrev witness : ℕ := 70020105129170771310930252
-
-private def factorRows : List Row := [
-  primePower erdos396_pr_2 19,
-  primePower erdos396_pr_3 9,
-  primePower erdos396_pr_5 6,
-  primePower erdos396_pr_7 3,
-  primePower erdos396_pr_11 2,
-  primePower erdos396_pr_13 1,
-  primePower erdos396_pr_17 1,
-  primePower erdos396_pr_19 1,
-  primePower erdos396_pr_23 1,
-  primePower erdos396_pr_29 1,
-  primePower erdos396_pr_41 1,
-  primePower erdos396_pr_43 2,
-  primePower erdos396_pr_47 1,
-  primePower erdos396_pr_71 1,
-  primePower erdos396_pr_79 1,
-  primePower erdos396_pr_89 1,
-  primePower erdos396_pr_107 1,
-  primePower erdos396_pr_127 1,
-  primePower erdos396_pr_137 1,
-  primePower erdos396_pr_151 1,
-  primePower erdos396_pr_157 1,
-  primePower erdos396_pr_163 1,
-  primePower erdos396_pr_191 1,
-  primePower erdos396_pr_293 1,
-  primePower erdos396_pr_347 1,
-  primePower erdos396_pr_379 1,
-  primePower erdos396_pr_563 1,
-  primePower erdos396_pr_829 1,
-  primePower erdos396_pr_1373 1,
-  primePower erdos396_pr_4201 1,
-  primePower erdos396_pr_5009 1,
-  primePower erdos396_pr_5351 1,
-  primePower erdos396_pr_5503 1,
-  primePower erdos396_pr_6481 1,
-  primePower erdos396_pr_7129 1,
-  primePower erdos396_pr_8963 1,
-  primePower erdos396_pr_10301 1,
-  primePower erdos396_pr_11489 1,
-  primePower erdos396_pr_12583 1,
-  primePower erdos396_pr_22907 1,
-  primePower erdos396_pr_35083 1,
-  primePower erdos396_pr_40639 1,
-  primePower erdos396_pr_41023 1,
-  primePower erdos396_pr_51383 1,
-  primePower erdos396_pr_53309 1,
-  primePower erdos396_pr_95717 1,
-  primePower erdos396_pr_140729 1,
-  primePower erdos396_pr_144103 1,
-  primePower erdos396_pr_150077 1,
-  primePower erdos396_pr_184157 1,
-  primePower erdos396_pr_227719 1,
-  primePower erdos396_pr_230203 1,
-  primePower erdos396_pr_390809 1,
-  primePower erdos396_pr_407707 1,
-  primePower erdos396_pr_667103 1,
-  primePower erdos396_pr_1051277 1,
-  primePower erdos396_pr_1183993 1,
-  primePower erdos396_pr_2279447 1,
-  primePower erdos396_pr_4036171 1,
-  primePower erdos396_pr_4814779 1,
-  primePower erdos396_pr_9531773 1,
-  primePower erdos396_pr_11461433 1,
-  primePower erdos396_pr_15754457 1,
-  primePower erdos396_pr_28837519 1,
-  primePower erdos396_pr_31055489 1,
-  primePower erdos396_pr_56040433 1,
-  primePower erdos396_pr_203616431 1,
-  primePower erdos396_pr_416399407 1,
-  primePower erdos396_pr_489009011 1,
-  primePower erdos396_pr_499642747 1,
-  primePower erdos396_pr_1040026609 1,
-  primePower erdos396_pr_1330568599 1,
-  primePower erdos396_pr_2579517293 1,
-  primePower erdos396_pr_2811892771 1,
-  primePower erdos396_pr_4205234533 1,
-  primePower erdos396_pr_5634166019 1,
-  primePower erdos396_pr_127699997339 1,
-  primePower erdos396_pr_152601406289 1,
-  primePower erdos396_pr_341614073503 1,
-  primePower erdos396_pr_3416140735031 1,
-  primePower erdos396_pr_3759509492579 1,
-  primePower erdos396_pr_3763096156583 1,
-  primePower erdos396_pr_6543483673931 1,
-  primePower erdos396_pr_6832281470059 1,
-  primePower erdos396_pr_10228561149857 1]
-
-theorem erdos396_main : witness.descFactorial 18 ∣ witness.centralBinom := by
-  apply divides_of_cert (b := 33) factorRows <;> decide +kernel
 
 end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1.H2 :=
-  ⟨_, OMA.Helpers.erdos396_main⟩
+  ⟨OMA.Helpers.witness, OMA.Helpers.witness_dvd⟩
