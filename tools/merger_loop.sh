@@ -157,7 +157,8 @@ state_save() {
   fi
   (cd "$ROOT/remerge" && for F in *; do [ -f "$F" ] && printf '%s\t%s\n' "$F" "$(cat "$F")"; done) > "$D/remerge.tsv" 2>/dev/null
   cp "$ROOT/rejected.txt" "$D/rejected.txt" 2>/dev/null || : > "$D/rejected.txt"
-  cp "$CREDIT_RETRY_FILE" "$D/credit_retry.txt" 2>/dev/null || : > "$D/credit_retry.txt"
+  # Save every unconfirmed credit, including the one currently being retried.
+  python3 -I "$ROOT/base/tools/credit_retries.py" snapshot > "$D/credit_retry.txt" || return 1
   date -u +%s > "$D/saved"
   tail -n 400 "$ROOT/vlog.txt" > "$D/vlog.txt" 2>/dev/null || : > "$D/vlog.txt"
   { tail -n 40 "$ROOT/merger_out.txt" 2>/dev/null; } > "$D/status.txt"
@@ -185,11 +186,15 @@ JQ_RUN='[.id, .head_sha, .run_attempt, .html_url, .updated_at, (.conclusion // "
 remaining() { gh api rate_limit --jq '"\(.resources.core.remaining) \(.resources.core.reset)"' 2>/dev/null || echo "999 0"; }
 budget() {  # never let the repository run dry: other jobs (checks, deploys) need the API too; GraphQL is checked too
   local rem reset grem greset limit; read -r rem reset grem greset limit < <(gh api rate_limit --jq '"\(.resources.core.remaining) \(.resources.core.reset) \(.resources.graphql.remaining) \(.resources.graphql.reset) \(.resources.core.limit)"' 2>/dev/null || echo "999 0 999 0 0")
-  local NOWB TARGET_SLOTS CAP=$SLOTS
+  local NOWB TARGET_SLOTS CAP=$SLOTS disk_ok=0 free
   NOWB=$(date -u +%s); review_worker_target "$NOWB"
   echo "$(date -u +%H:%M:%S) budget ($([ -s "$OMA_TOKEN_FILE" ] && echo "App token" || echo GITHUB_TOKEN), limit ${limit:-0}): core $rem, graphql $grem, queue $(wc -l < "$ROOT/queue.tsv"), busy $(cat "$ROOT/busy" 2>/dev/null || echo ?)/$TARGET_SLOTS" >> "$ROOT/merger_out.txt"
   if (( TARGET_SLOTS > SLOTS )); then
-    echo "$(date -u +%H:%M:%S) review disk: $(df -Pm "$ROOT" | awk 'NR == 2 {print $4}') MB free, checkout budget $MAXS" >> "$ROOT/merger_out.txt"
+    free=$(df -Pm "$ROOT" | awk 'NR == 2 {print $4}') || free=""
+    # Fetched objects accumulate even in already allocated slots. Leave room
+    # for a checkout refresh and the 3 GiB reserve before issuing extra work.
+    if [[ $free =~ ^[0-9]+$ ]] && (( free >= SZ + 3072 )); then disk_ok=1; fi
+    echo "$(date -u +%H:%M:%S) review disk: ${free:-unknown} MB free, checkout budget $MAXS" >> "$ROOT/merger_out.txt"
   fi
   echo "budget: core $rem, graphql $grem, queue $(wc -l < "$ROOT/queue.tsv"), busy slots $(cat "$ROOT/busy" 2>/dev/null || echo ?)/$TARGET_SLOTS, verdicts in 10 min $(awk -v t=$(( $(date -u +%s) - 600 )) '$1 >= t' "$ROOT/verdicts.log" 2>/dev/null | wc -l)"
   # the wait never runs past the end of this job, and the queue is saved first (the next merger resumes it)
@@ -200,7 +205,7 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
   # reset (all of them while the budget lasts at the current pace; fewer, down to 2, when it would run out first).
   local WINDOW_KEY="" policy="$ROOT/base/.github/merger-budget-windows" mode="" until="" extra="" generation=""
   if (( TARGET_SLOTS > SLOTS )) && [[ -r "$policy" ]] &&
-      read -r mode until extra < "$policy" && [[ $mode == use && -z $extra && $until =~ ^[1-9][0-9]{9}$ ]] &&
+      read -r mode until extra < "$policy" && [[ ( $mode == use || $mode == warm ) && -z $extra && $until =~ ^[1-9][0-9]{9}$ ]] &&
       (( NOWB < until )); then
     # Never use an older credential's readings or keep a grant across an API error.
     if [[ -s "$OMA_TOKEN_FILE" ]]; then generation=$(stat -c %i "$OMA_TOKEN_FILE" 2>/dev/null) || generation=""; fi
@@ -224,15 +229,28 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
     # Scale from observed capacity. On a missing or incomparable budget sample
     # the default cap above applies, even when a larger trial is requested.
     local measured=$SLOTS
-    if (( comparable && TARGET_SLOTS > SLOTS && rem > 500 && grem >= 60 && greset > NOWB )); then
+    if (( comparable && disk_ok && TARGET_SLOTS > SLOTS && rem > 500 && grem >= 60 && greset > NOWB )); then
       # Pollers spend requests even while checkouts warm. Charging all that
       # traffic to the first few workers can keep the queue at two workers.
       # Use ordinary budget pacing until a sample shows baseline occupancy.
-      local occupied=""
+      local occupied="" warm_key="$generation.$TRIAL_END.$until"
       if [[ -s "$ROOT/busy" ]] && read -r occupied < "$ROOT/busy" &&
-          [[ "$occupied" =~ ^[1-9][0-9]*$ ]] && (( occupied >= SLOTS )); then
-        measured=$(( occupied < TARGET_SLOTS ? occupied : TARGET_SLOTS ))
-        CAP=$TARGET_SLOTS
+          [[ "$occupied" =~ ^[1-9][0-9]*$ ]]; then
+        if (( occupied >= SLOTS )); then
+          measured=$(( occupied < TARGET_SLOTS ? occupied : TARGET_SLOTS ))
+          CAP=$TARGET_SLOTS
+          if [[ $mode == warm && -n $WINDOW_KEY ]]; then
+            WARM_POOL=$warm_key; WARM_SEEN=$NOWB
+          fi
+        elif [[ $mode == warm && -n $WINDOW_KEY && ${WARM_POOL:-} == "$warm_key" ]] &&
+            (( NOWB - WARM_SEEN <= 120 && 4 * occupied >= 3 * SLOTS && raw_burn > 0 )); then
+          # A completed group frees several workers together. Only extend from
+          # their lower actual occupancy if both burn rates fund the full target.
+          local high_burn=$(( raw_burn > BURN ? raw_burn : BURN ))
+          if (( occupied * (rem - 500) >= TARGET_SLOTS * high_burn * MINS )); then
+            measured=$occupied; CAP=$TARGET_SLOTS
+          fi
+        fi
       fi
     fi
     # A nonadjacent pair may authorize more work only on a measured decrement.
@@ -250,6 +268,8 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
   LAST_WINDOW_KEY=$WINDOW_KEY
   if (( CAP > SLOTS )); then
     printf '%s\n' "$(( NOWB + 45 ))" > "$ROOT/extra_slots_until.new" && mv "$ROOT/extra_slots_until.new" "$ROOT/extra_slots_until"
+  else
+    rm -f "$ROOT/extra_slots_until"
   fi
   printf '%s\n' "$CAP" > "$ROOT/slots_cap.new" && mv "$ROOT/slots_cap.new" "$ROOT/slots_cap"; PREV_REM=$rem; PREV_T=$NOWB; PREV_RESET=$reset
 }
@@ -303,6 +323,15 @@ scan() {
   done
 }
 list_pending_pulls() {
+  if [[ -f "$ROOT/base/.github/pending-incremental" ]]; then
+    local rc=0
+    python3 -I "$ROOT/base/tools/pending_index.py" "$REPO" "$ROOT" open_all.jsonl || rc=$?
+    case $rc in
+      0) return 0 ;;
+      75) return 1 ;; # A budget pause or an unfinished cold census. Keep the last published feed.
+      *) echo "pending: index unavailable, using the full GitHub listing" >&2 ;;
+    esac
+  fi
   local started=$SECONDS cursor="" next query retry
   local -a page_args
   query='query($owner:String!, $repo:String!, $after:String) {
@@ -597,12 +626,10 @@ slow_poll() {
       echo "merger: requeued $(grep -vc '^#' base/tools/requeue.tsv) runs"
     fi
     # credits the site did not record (it answered an error): retry every 10 minutes, at most 5 minutes per pass
-    if [ -s "$CREDIT_RETRY_FILE" ] && [ $(( NOW - LAST_CREDIT )) -ge 600 ] && { [ -z "$CPID" ] || ! kill -0 "$CPID" 2>/dev/null; }; then
-      LAST_CREDIT=$NOW; sort -u "$CREDIT_RETRY_FILE" > credit_all.txt; head -n 30 credit_all.txt > credit_todo.txt
-      tail -n +31 credit_all.txt > "$CREDIT_RETRY_FILE"
-      ( C="$ROOT/credit_work"; rm -rf "$C"; mkdir -p "$C"; cd "$C"
-        timeout 300 bash -c 'for P in $(cat "$1"); do bash "$2/tools/credit.sh" "$P" >/dev/null 2>&1 || true; done' _ "$ROOT/credit_todo.txt" "$ROOT/base" || true
-        echo "merger: retried $(wc -l < "$ROOT/credit_todo.txt") credits in the background" ) &
+    if { [ -s "$CREDIT_RETRY_FILE" ] || [ -s "$ROOT/credit_todo.txt" ]; } &&
+       [ $(( NOW - LAST_CREDIT )) -ge 600 ] && { [ -z "$CPID" ] || ! kill -0 "$CPID" 2>/dev/null; }; then
+      LAST_CREDIT=$NOW
+      timeout 300 flock -n "$ROOT/credit-retry.lock" python3 -I "$ROOT/base/tools/credit_retries.py" retry &
       CPID=$!
     fi
     # backlog: only when no pass is running, at most every 15 minutes, and with budget to spare for the verdicts
