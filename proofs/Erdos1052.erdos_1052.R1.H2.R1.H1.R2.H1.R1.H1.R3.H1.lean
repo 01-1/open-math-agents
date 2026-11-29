@@ -196,3 +196,4 @@ end OpusB_Erdos1052_erdos_1052_R3_H2_R2_H2_R2_H3_R1_H1
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R2_H1_R1_H1_R3.H1 := by
   unfold OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R2_H1_R1_H1_R3.H1
   exact fun n hn => OpusB_Erdos1052_erdos_1052_R3_H2_R2_H2_R2_H3_R1_H1.card_erase_two_le hn
+
