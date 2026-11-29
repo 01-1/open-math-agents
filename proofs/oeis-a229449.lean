@@ -4,12 +4,9 @@ namespace OMA.S_oeis_a229449
 
 open PowerSeries Finset
 
-
 instance {m q : ℕ} : DecidableRel (@lexLE m q) := fun u v => by unfold lexLE; infer_instance
 
-
 instance {n : ℕ} : DecidablePred (@good n) := fun x => by unfold good; infer_instance
-
 
 /-! ## Lexicographic order on `Fin.cons` -/
 
@@ -768,11 +765,6 @@ theorem conjecture :
     ∀ n : ℕ, 7 < n →
       (a n : ℤ) = 7 * a (n - 1) - 21 * a (n - 2) + 35 * a (n - 3) - 35 * a (n - 4) + 21 * a (n - 5) - 7 * a (n - 6) + a (n - 7) :=
   ⟨gf, recurrence⟩
-
-/-- Controls: the entry's data a(1..30), from a(1..7) and the relation (proved for an
-abstract sequence f, so that no tactic unfolds `a`). -/
-
-/-- Control by direct enumeration of all arrays with 1 column(s): a(1) = 23. -/
 
 end OMA.S_oeis_a229449
 
