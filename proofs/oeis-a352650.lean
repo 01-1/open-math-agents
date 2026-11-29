@@ -1,152 +1,152 @@
 import OMAStatements.S_oeis_a352650
 import Mathlib
 
-namespace LTS_A352650
+/-!
+Proof of both A352650 conjectures (Werner Schulte, 2022).
+Sources: https://oeis.org/A352650 and https://oeis.org/A326326.
+The first identity is polynomial evaluation at -n, established by the defining
+recurrences. The second follows from the triangle's second-order row recurrence:
+its columns propagate the forcing terms of the shifted sequence T(n+k,k).
+The proof covers all source ranges and all boundary cases.
+-/
+open Finset Polynomial
 
-open Finset Polynomial OMA.S_oeis_a352650
+namespace A352650Proof
+open OMA.S_oeis_a352650
 
-theorem tstep (n k : ℕ) (h : k ≤ n + 1) :
-    T (n + 1) k = ((n : ℚ) + 1) * T n k + (-1)^(n + 1 - k) := by
-  simp only [T, if_pos h]
+lemma above (n k : ℕ) (h : n < k) : T n k = 0 := by
+  cases n <;> simp [T] <;> omega
 
-theorem tzero (n k : ℕ) (h : n < k) : T n k = 0 := by
-  cases n with
-  | zero => simp [T, show k ≠ 0 by omega]
-  | succ n => simp [T, show ¬ k ≤ n + 1 by omega]
-
-theorem tdiag (n : ℕ) : T n n = 1 := by
+lemma diag (n : ℕ) : T n n = 1 := by
   cases n with
   | zero => simp [T]
-  | succ n => simp [tstep n (n + 1) le_rfl, tzero n (n + 1) (by omega)]
+  | succ n => simp [T, above n (n+1) (by omega)]
 
-theorem shifted_step (r k : ℕ) :
-    T (r + 1 + k) k = ((r : ℚ) + k + 1) * T (r + k) k + (-1)^(r + 1) := by
-  rw [show r + 1 + k = r + k + 1 by omega, tstep _ _ (by omega),
-    show r + k + 1 - k = r + 1 by omega, Nat.cast_add]
+lemma step (n k : ℕ) (h : k ≤ n+1) :
+    T (n+1) k = (n+1 : ℚ)*T n k + (-1)^(n+1-k) := by
+  simp [T, h]
 
-theorem eval_step (r : ℕ) (x : ℚ) : (R (r + 1)).eval x = 1 + x * (R r).eval (x + 1) := by
-  unfold R
-  simp only [eval_finsetSum]
-  rw [sum_range_succ' (n := r + 1)]
-  simp only [ascPochhammer_zero, eval_one, ascPochhammer_succ_left, eval_mul, eval_X, eval_comp,
-    eval_add, mul_sum]
-  exact add_comm _ _
+lemma subdiag (n : ℕ) : T (n+1) n = n := by
+  rw [step _ _ (by omega), diag]
+  norm_num
 
-theorem eval_identity (r k : ℕ) :
-    T (r + k) k = (-1)^r * (R r).eval (-(r : ℚ) - k) := by
-  induction r with
-  | zero => simp [tdiag, R]
-  | succ r ih =>
-      rw [shifted_step, eval_step, pow_succ, ih]
-      push_cast
-      rw [show -((r : ℚ) + 1) - k + 1 = -(r : ℚ) - k by ring]
-      ring
+lemma second (n k : ℕ) (h : k ≤ n+1) :
+    T (n+2) k = (n+1 : ℚ)*(T (n+1) k + T n k) := by
+  by_cases hk : k ≤ n
+  · rw [step (n+1) k (by omega), step n k (by omega)]
+    rw [show n+1+1-k = (n+1-k)+1 by omega, pow_succ]
+    push_cast
+    ring
+  · obtain rfl : k = n+1 := by omega
+    rw [subdiag (n+1), diag, above n (n+1) (by omega)]
+    push_cast
+    ring
 
-theorem degree_bound (r : ℕ) : (R r).natDegree ≤ r := by
-  unfold R
+lemma R_step (m : ℕ) (x : ℚ) : (R (m+1)).eval x = 1+x*(R m).eval (x+1) := by
+  simp only [R, sum_range_succ', eval_finsetSum, ascPochhammer_succ_left,
+    eval_mul, eval_X, eval_comp, eval_add, eval_one, ascPochhammer_zero]
+  rw [← mul_sum]
+  ring
+
+lemma R_degree (m : ℕ) : (R m).natDegree ≤ m := by
   apply natDegree_sum_le_of_forall_le
   intro j hj
-  simpa using hj
+  rw [ascPochhammer_natDegree]
+  simpa using mem_range.mp hj
 
-theorem coefficients (n k : ℕ) (hk : k ≤ n) :
+lemma T_eval (n k : ℕ) (h : k ≤ n) :
+    T n k = (-1)^(n-k) * (R (n-k)).eval (-(n:ℚ)) := by
+  induction n with
+  | zero =>
+    have hk : k = 0 := by omega
+    subst k
+    simp [T,R]
+  | succ n ih =>
+    by_cases hk : k = n+1
+    · subst k; simp [diag,R]
+    · have hkn : k ≤ n := by omega
+      rw [step n k h, ih hkn, show n+1-k = (n-k)+1 by omega, R_step, pow_succ]
+      push_cast
+      rw [show -((n:ℚ)+1)+1 = -(n:ℚ) by ring]
+      ring
+
+lemma first (n k : ℕ) (h : k ≤ n) :
     T n k = ∑ i ∈ range (n-k+1), (-1 : ℚ)^(n+k+i) * B (n-k) i * (n:ℚ)^i := by
-  have h := eval_identity (n - k) k
-  rw [Nat.sub_add_cancel hk] at h
-  have hcast : ((n - k : ℕ) : ℚ) + k = n := by
-    exact_mod_cast Nat.sub_add_cancel hk
-  rw [show -((n - k : ℕ) : ℚ) - k = -(n : ℚ) by linarith,
-    eval_eq_sum_range' (Nat.lt_succ_of_le (degree_bound (n - k))), mul_sum] at h
-  rw [h]
-  refine sum_congr rfl fun i _ => ?_
-  unfold B
+  rw [T_eval n k h, eval_eq_sum_range' (n := n-k+1) (by have := R_degree (n-k); omega), mul_sum]
+  apply sum_congr rfl
+  intro i hi
+  rw [show n+k+i = (n-k)+2*k+i by omega]
   rw [neg_pow]
-  rw [show n + k + i = (n - k) + i + 2 * k by omega, pow_add, pow_add, pow_mul]
+  simp only [pow_add, pow_mul, B]
   norm_num
   ring
 
-def weight (k i : ℕ) : ℚ := T (i + k) k * k / ((i : ℚ) + k - 1)
+def conv (b : ℕ → ℚ) (n : ℕ) : ℚ := ∑ i ∈ range (n+1), T n i*b i
 
-theorem weight_one (k : ℕ) (hk : 0 < k) : weight k 1 = k := by
-  have h : (k : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hk)
-  unfold weight
-  rw [show (1 : ℕ) + k = 0 + 1 + k by omega, shifted_step]
-  norm_num [tdiag, h]
-
-theorem weight_step (r k : ℕ) :
-    weight k (r + 2) = (T (r + 1 + k) k + T (r + k) k) * k := by
-  unfold weight
-  push_cast
-  have h : (r : ℚ) + 2 + k - 1 ≠ 0 := by
-    have hr : 0 ≤ (r : ℚ) := by positivity
-    have hk : 0 ≤ (k : ℚ) := by positivity
-    linarith
-  apply (div_eq_iff h).mpr
-  have h1 := shifted_step r k
-  have h2 := shifted_step (r + 1) k
-  push_cast at h2
-  rw [pow_succ (-1 : ℚ) (r + 1)] at h2
-  linear_combination (k : ℚ) * (h2 + h1)
-
-def alt (k r : ℕ) : ℚ :=
-  ∑ i ∈ Icc 1 (r + 1), (-1)^(r + 1 - i) * weight k i
-
-theorem alt_step (k r : ℕ) : alt k (r + 1) = weight k (r + 2) - alt k r := by
-  unfold alt
-  rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ r + 1 + 1)]
-  simp only [Nat.sub_self, pow_zero, one_mul]
-  have hsum :
-      (∑ i ∈ Icc 1 (r + 1), (-1 : ℚ)^(r + 1 + 1 - i) * weight k i) =
-        -(∑ i ∈ Icc 1 (r + 1), (-1 : ℚ)^(r + 1 - i) * weight k i) := by
-    rw [← sum_neg_distrib]
-    refine sum_congr rfl fun i hi => ?_
-    rw [show r + 1 + 1 - i = (r + 1 - i) + 1 by
-      have := (mem_Icc.mp hi).2
-      omega, pow_succ]
+lemma conv_rec (b : ℕ → ℚ) (n : ℕ) :
+    conv b (n+2) = (n+1 : ℚ)*(conv b (n+1)+conv b n)+b (n+2) := by
+  have hz : ∑ i ∈ range (n+2), T n i*b i = conv b n := by
+    rw [sum_range_succ]
+    simp [above n (n+1) (by omega), conv]
+  have hs : ∑ i ∈ range (n+2), T (n+2) i*b i =
+      (n+1 : ℚ)*(conv b (n+1)+conv b n) := by
+    rw [← hz]
+    change _ = (n+1 : ℚ)*((∑ i ∈ range (n+2), T (n+1) i*b i)+_)
+    rw [mul_add, mul_sum, mul_sum, ← sum_add_distrib]
+    apply sum_congr rfl
+    intro i hi
+    rw [second n i (by have := mem_range.mp hi; omega)]
     ring
-  rw [hsum]
-  ring
+  rw [conv, sum_range_succ, diag, one_mul, hs]
 
-theorem alt_identity (k : ℕ) (hk : 0 < k) (r : ℕ) :
-    alt k r = T (r+k) k * k := by
-  induction r with
-  | zero => simp [alt, weight_one, hk, tdiag]
-  | succ r ih => rw [alt_step, weight_step, ih]; ring
+def forcing (k i : ℕ) : ℚ :=
+  if i = 0 then 1 else if i = 1 then k else
+  k * (T (i-1+k) k + T (i-2+k) k)
 
-def U (k r : ℕ) : ℚ := T r 0 + ∑ i ∈ Icc 1 r, T r i * weight k i
-
-theorem convolution_step (k r : ℕ) :
-    U k (r + 1) = ((r : ℚ) + 1) * U k r + (-1)^(r + 1) + alt k r := by
-  unfold U alt
-  rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ r + 1), tdiag, one_mul, tstep _ _ (by omega)]
-  simp only [Nat.sub_zero]
-  have hconv :
-      (∑ i ∈ Icc 1 r, T (r + 1) i * weight k i) =
-        ((r : ℚ) + 1) * (∑ i ∈ Icc 1 r, T r i * weight k i) +
-          ∑ i ∈ Icc 1 r, (-1 : ℚ)^(r + 1 - i) * weight k i := by
-    rw [mul_sum, ← sum_add_distrib]
-    refine sum_congr rfl fun i hi => ?_
-    rw [tstep _ _ (by have := (mem_Icc.mp hi).2; omega)]
+lemma conv_shift (k n : ℕ) : conv (forcing k) n = T (n+k) k := by
+  induction n using Nat.twoStepInduction with
+  | zero => simp [conv, forcing, diag]
+  | one => norm_num [conv, sum_range_succ, forcing, T, subdiag, show 1+k = k+1 by omega]
+  | more n ih0 ih1 =>
+    rw [conv_rec, ih0, ih1]
+    have hs := second (n+k) k (by omega)
+    rw [show n+2+k = n+k+2 by omega, hs]
+    simp (disch := omega) [forcing, Nat.add_comm, Nat.add_assoc]
     ring
-  rw [hconv, Finset.sum_Icc_succ_top (by omega : 1 ≤ r + 1)]
-  simp only [Nat.sub_self, pow_zero, one_mul]
-  ring
 
-theorem convolution (k : ℕ) (hk : 0 < k) (r : ℕ) : T (r+k) k = U k r := by
-  induction r with
-  | zero => simp [U, T, tdiag]
-  | succ r ih =>
-      rw [shifted_step, convolution_step, alt_identity k hk, ← ih]
-      ring
+lemma forcing_eq (k i : ℕ) (hk : 0 < k) (hi : 0 < i) :
+    forcing k i = T (i+k) k * k / (i+k-1 : ℚ) := by
+  by_cases h1 : i = 1
+  · subst i
+    have kne : (k : ℚ) ≠ 0 := by exact_mod_cast hk.ne'
+    simp [forcing, show 1+k = k+1 by omega, subdiag, kne]
+  · obtain ⟨m, rfl⟩ : ∃ m, i = m+2 := ⟨i-2, by omega⟩
+    have den : ((m+2:ℕ):ℚ)+(k:ℚ)-1 ≠ 0 := by
+      push_cast
+      linarith [Nat.cast_nonneg (α := ℚ) m, Nat.cast_nonneg (α := ℚ) k]
+    apply (eq_div_iff den).mpr
+    have hs := second (m+k) k (by omega)
+    rw [show m+2+k = m+k+2 by omega, hs]
+    simp (disch := omega) [forcing, Nat.add_comm, Nat.add_assoc]
+    ring
 
-end LTS_A352650
-
-open OMA.S_oeis_a352650 in
-theorem OMA.solution : type_of% @OMA.S_oeis_a352650.main := by
-  refine ⟨LTS_A352650.coefficients, ?_⟩
-  intro n k hk hkn
-  have h := LTS_A352650.convolution k hk (n-k)
-  rw [Nat.sub_add_cancel hkn] at h
+lemma convolution (n k : ℕ) (hk : 0 < k) (hkn : k ≤ n) :
+    T n k = T (n-k) 0 + ∑ i ∈ Icc 1 (n-k),
+      T (n-k) i * T (i+k) k * k / (i+k-1 : ℚ) := by
+  have h := (conv_shift k (n-k)).symm
+  rw [Nat.sub_add_cancel hkn, conv, sum_range_succ'] at h
+  simp only [show forcing k 0 = 1 by simp [forcing], mul_one] at h
   rw [h]
-  unfold LTS_A352650.U LTS_A352650.weight
+  rw [add_comm]
   congr 1
-  exact Finset.sum_congr rfl (fun _ _ => by ring)
+  rw [← Finset.Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range]
+  simp only [Nat.add_sub_cancel, Nat.add_comm 1]
+  apply sum_congr rfl
+  intro i hi
+  rw [forcing_eq k (i+1) hk (by omega)]
+  ring
+
+end A352650Proof
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a352650.main :=
+  ⟨A352650Proof.first, A352650Proof.convolution⟩
