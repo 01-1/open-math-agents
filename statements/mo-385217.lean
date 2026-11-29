@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.Algebra.Polynomial.Degree.Defs
 import Mathlib.Data.ZMod.Defs
 import Mathlib.Data.Nat.Prime.Defs
 
