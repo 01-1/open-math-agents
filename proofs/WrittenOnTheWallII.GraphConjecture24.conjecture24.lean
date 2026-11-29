@@ -3,6 +3,7 @@ import Mathlib.Combinatorics.SimpleGraph.Prod
 
 open SimpleGraph Finset
 
+set_option maxHeartbeats 2000000 in
 theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture24.conjecture24 := by
   intro h
   let A := ULift (Fin 8)
@@ -25,7 +26,7 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture24.conjecture
     have h₁ := (ne_of_mem_erase hxy.1).symm
     have h₂ := (ne_of_mem_erase hxy.2).symm
     have he : G.edist x y = 2 := by simp [G, edist_top, h₁, h₂, one_add_one_eq_two]
-    exact mem_filter.mpr ⟨mem_univ _, by norm_num [SimpleGraph.dist, he]; decide⟩
+    exact mem_filter.mpr ⟨mem_univ _, by norm_num [SimpleGraph.dist, he] <;> decide⟩
   have hB : largestInducedBipartiteSubgraphSize G ≤ 16 := by
     apply csSup_le'
     rintro _ ⟨s, ⟨c⟩, rfl⟩
