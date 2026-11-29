@@ -204,7 +204,7 @@ lemma no_root {t q : ℕ} (tpos : 100<t) (qp : q.Prime) (small : q≤100)
     let x := (t:ZMod q)
     (9*x-1)*(12*x-1)*(18*x-1)*(18*x+1)*(12*x+1)≠0 := by
   have : Fact q.Prime := ⟨qp⟩
-  have ok {m : ℕ} (h : m.Prime) (gt : q<m) : (m:ZMod q)≠0 := by
+  have ok {m : ℕ} (h : m.Prime) (gt : q < m) : (m:ZMod q)≠0 := by
     intro eq
     exact gt.ne ((Nat.prime_dvd_prime_iff_eq qp h).mp ((ZMod.natCast_eq_zero_iff _ _).mp eq))
   obtain ⟨h1,h2,h3,h4,h5⟩ := primes
