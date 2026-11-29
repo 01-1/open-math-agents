@@ -5045,7 +5045,9 @@ end FiveBridge
 theorem OMA.solution :
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R2_H2_R3.H2 := by
   refine ⟨127, ?_⟩
-  intro n hn hs he ha hmod _ _ _ h23
+  intro n hn hs he
+  dsimp only
+  intro ha hmod _ _ _ h23
   obtain ⟨hP, hno, E⟩ :=
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.setup hn hs
   rw [he] at E
