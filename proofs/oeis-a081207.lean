@@ -35,30 +35,11 @@ lemma OMA.coeff_theta (f : ℚ⟦X⟧) (m : ℕ) : coeff m (X * d⁄dX ℚ f) = 
     push_cast
     ring
 
-lemma OMA.cXt (c : ℚ) (j N m : ℕ) (f : ℚ⟦X⟧) (h : N = m + j) :
-    coeff N (C c * (X ^ j * (X * d⁄dX ℚ f))) = c * ((m : ℚ) * coeff m f) := by
-  subst h
-  rw [coeff_C_mul, coeff_X_pow_mul, OMA.coeff_theta]
-
-lemma OMA.cXf (c : ℚ) (j N m : ℕ) (f : ℚ⟦X⟧) (h : N = m + j) :
-    coeff N (C c * (X ^ j * f)) = c * coeff m f := by
-  subst h
-  rw [coeff_C_mul, coeff_X_pow_mul]
-
-lemma OMA.cX0 (c : ℚ) (j N : ℕ) (h : j < N) : coeff N (C c * X ^ j : ℚ⟦X⟧) = 0 := by
-  rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
-
 lemma OMA.ne_of_cc (f : ℚ⟦X⟧) (h : constantCoeff f ≠ 0) : f ≠ 0 := by
   intro h0
   rw [h0] at h
   simp at h
 
-
-lemma OMA.cXtt (c : ℚ) (j N m : ℕ) (f : ℚ⟦X⟧) (h : N = m + j) :
-    coeff N (C c * (X ^ j * (X * d⁄dX ℚ (X * d⁄dX ℚ f))))
-      = c * ((m : ℚ) * ((m : ℚ) * coeff m f)) := by
-  subst h
-  rw [coeff_C_mul, coeff_X_pow_mul, OMA.coeff_theta, OMA.coeff_theta]
 
 /-- The generating function of the sequence. -/
 noncomputable def OMA.A : ℚ⟦X⟧ :=
@@ -127,21 +108,9 @@ lemma OMA.ode : (1 : ℚ⟦X⟧) * ((1 - 2 * X - 1 * X ^ 2 - 2 * X ^ 3 + 1 * X ^
         + ((1 : ℚ⟦X⟧) * (1 - 2 * X - 1 * X ^ 2 - 2 * X ^ 3 + 1 * X ^ 4 : ℚ⟦X⟧) * X ^ 2 * (2 - 6 * X - 4 * X ^ 2 + 4 * X ^ 3 + 22 * X ^ 4 + 22 * X ^ 5 + 4 * X ^ 6 - 4 * X ^ 7 - 6 * X ^ 8 + 2 * X ^ 9 : ℚ⟦X⟧)) * h2'
         + ((1 : ℚ⟦X⟧) * (-2 * X + 14 * X ^ 2 - 14 * X ^ 3 - 22 * X ^ 4 - 76 * X ^ 5 + 76 * X ^ 6 + 202 * X ^ 7 + 242 * X ^ 8 + 68 * X ^ 9 - 116 * X ^ 10 - 62 * X ^ 11 - 22 * X ^ 12 + 46 * X ^ 13 - 10 * X ^ 14 : ℚ⟦X⟧)) * h1'
   have hc1 : (2 - 6 * X - 4 * X ^ 2 + 4 * X ^ 3 + 22 * X ^ 4 + 22 * X ^ 5 + 4 * X ^ 6 - 4 * X ^ 7 - 6 * X ^ 8 + 2 * X ^ 9 : ℚ⟦X⟧) ≠ 0 := by
-    have e : (2 - 6 * X - 4 * X ^ 2 + 4 * X ^ 3 + 22 * X ^ 4 + 22 * X ^ 5 + 4 * X ^ 6 - 4 * X ^ 7 - 6 * X ^ 8 + 2 * X ^ 9 : ℚ⟦X⟧) = 2 * (1 - 2 * X - 1 * X ^ 2 - 2 * X ^ 3 + 1 * X ^ 4 : ℚ⟦X⟧) * (1 - 2 * X - 1 * X ^ 2 - 2 * X ^ 3 + 1 * X ^ 4 : ℚ⟦X⟧) * (X ^ 0 * (1 + 1 * X : ℚ⟦X⟧)) := by ring
-    rw [e]
-    have h1 : (2 * (1 - 2 * X - 1 * X ^ 2 - 2 * X ^ 3 + 1 * X ^ 4 : ℚ⟦X⟧) : ℚ⟦X⟧) ≠ 0 := by
-      refine OMA.ne_of_cc _ ?_
-      simp only [map_add, map_sub, map_mul, map_neg, map_pow, map_ofNat, map_one, constantCoeff_X]
-      norm_num
-    have h2 : (1 - 2 * X - 1 * X ^ 2 - 2 * X ^ 3 + 1 * X ^ 4 : ℚ⟦X⟧) ≠ 0 := by
-      refine OMA.ne_of_cc _ ?_
-      simp only [map_add, map_sub, map_mul, map_neg, map_pow, map_ofNat, map_one, constantCoeff_X]
-      norm_num
-    have h3 : (1 + 1 * X : ℚ⟦X⟧) ≠ 0 := by
-      refine OMA.ne_of_cc _ ?_
-      simp only [map_add, map_sub, map_mul, map_neg, map_pow, map_ofNat, map_one, constantCoeff_X]
-      norm_num
-    exact mul_ne_zero (mul_ne_zero h1 h2) (mul_ne_zero (pow_ne_zero _ X_ne_zero) h3)
+    refine OMA.ne_of_cc _ ?_
+    simp only [map_add, map_sub, map_mul, map_pow, map_ofNat, map_one, constantCoeff_X]
+    norm_num
   exact (mul_eq_zero.mp key).resolve_left (mul_ne_zero hc1 hc1)
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a081207.main := by
@@ -166,60 +135,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a081207.main := by
     simp only [map_neg, map_ofNat, map_one]
     linear_combination h
   have hc := congrArg (coeff (k + 4)) hexp
-  have s0 : coeff (k + 4) (C (1 : ℚ) * (X ^ 0 * (X * d⁄dX ℚ (X * d⁄dX ℚ OMA.A))))
-      = (1 : ℚ) * (((k + 4 : ℕ) : ℚ) * (((k + 4 : ℕ) : ℚ) * coeff (k + 4) OMA.A)) :=
-    OMA.cXtt _ 0 _ (k + 4) _ (by omega)
-  have s1 : coeff (k + 4) (C (-2 : ℚ) * (X ^ 1 * (X * d⁄dX ℚ (X * d⁄dX ℚ OMA.A))))
-      = (-2 : ℚ) * (((k + 3 : ℕ) : ℚ) * (((k + 3 : ℕ) : ℚ) * coeff (k + 3) OMA.A)) :=
-    OMA.cXtt _ 1 _ (k + 3) _ (by omega)
-  have s2 : coeff (k + 4) (C (-1 : ℚ) * (X ^ 2 * (X * d⁄dX ℚ (X * d⁄dX ℚ OMA.A))))
-      = (-1 : ℚ) * (((k + 2 : ℕ) : ℚ) * (((k + 2 : ℕ) : ℚ) * coeff (k + 2) OMA.A)) :=
-    OMA.cXtt _ 2 _ (k + 2) _ (by omega)
-  have s3 : coeff (k + 4) (C (-2 : ℚ) * (X ^ 3 * (X * d⁄dX ℚ (X * d⁄dX ℚ OMA.A))))
-      = (-2 : ℚ) * (((k + 1 : ℕ) : ℚ) * (((k + 1 : ℕ) : ℚ) * coeff (k + 1) OMA.A)) :=
-    OMA.cXtt _ 3 _ (k + 1) _ (by omega)
-  have s4 : coeff (k + 4) (C (1 : ℚ) * (X ^ 4 * (X * d⁄dX ℚ (X * d⁄dX ℚ OMA.A))))
-      = (1 : ℚ) * (((k + 0 : ℕ) : ℚ) * (((k + 0 : ℕ) : ℚ) * coeff (k + 0) OMA.A)) :=
-    OMA.cXtt _ 4 _ (k + 0) _ (by omega)
-  have t0 : coeff (k + 4) (C (-2 : ℚ) * (X ^ 0 * (X * d⁄dX ℚ OMA.A)))
-      = (-2 : ℚ) * (((k + 4 : ℕ) : ℚ) * coeff (k + 4) OMA.A) :=
-    OMA.cXt _ 0 _ (k + 4) _ (by omega)
-  have t1 : coeff (k + 4) (C (1 : ℚ) * (X ^ 1 * (X * d⁄dX ℚ OMA.A)))
-      = (1 : ℚ) * (((k + 3 : ℕ) : ℚ) * coeff (k + 3) OMA.A) :=
-    OMA.cXt _ 1 _ (k + 3) _ (by omega)
-  have t2 : coeff (k + 4) (C (-1 : ℚ) * (X ^ 2 * (X * d⁄dX ℚ OMA.A)))
-      = (-1 : ℚ) * (((k + 2 : ℕ) : ℚ) * coeff (k + 2) OMA.A) :=
-    OMA.cXt _ 2 _ (k + 2) _ (by omega)
-  have t3 : coeff (k + 4) (C (-5 : ℚ) * (X ^ 3 * (X * d⁄dX ℚ OMA.A)))
-      = (-5 : ℚ) * (((k + 1 : ℕ) : ℚ) * coeff (k + 1) OMA.A) :=
-    OMA.cXt _ 3 _ (k + 1) _ (by omega)
-  have t4 : coeff (k + 4) (C (4 : ℚ) * (X ^ 4 * (X * d⁄dX ℚ OMA.A)))
-      = (4 : ℚ) * (((k + 0 : ℕ) : ℚ) * coeff (k + 0) OMA.A) :=
-    OMA.cXt _ 4 _ (k + 0) _ (by omega)
-  have f1 : coeff (k + 4) (C (2 : ℚ) * (X ^ 1 * OMA.A))
-      = (2 : ℚ) * coeff (k + 3) OMA.A := OMA.cXf _ 1 _ (k + 3) _ (by omega)
-  have f2 : coeff (k + 4) (C (-2 : ℚ) * (X ^ 2 * OMA.A))
-      = (-2 : ℚ) * coeff (k + 2) OMA.A := OMA.cXf _ 2 _ (k + 2) _ (by omega)
-  have f3 : coeff (k + 4) (C (-1 : ℚ) * (X ^ 3 * OMA.A))
-      = (-1 : ℚ) * coeff (k + 1) OMA.A := OMA.cXf _ 3 _ (k + 1) _ (by omega)
-  have f4 : coeff (k + 4) (C (3 : ℚ) * (X ^ 4 * OMA.A))
-      = (3 : ℚ) * coeff (k + 0) OMA.A := OMA.cXf _ 4 _ (k + 0) _ (by omega)
-  simp only [map_add, map_zero, s0, s1, s2, s3, s4, t0, t1, t2, t3, t4, f1, f2, f3, f4] at hc
-  have e0 : a (k + 4) = coeff (k + 4) OMA.A := by
-    have h : k + 4 = k + 4 := by omega
-    rw [OMA.a_eq, h]
-  have e1 : a (k + 4 - 1) = coeff (k + 3) OMA.A := by
-    have h : k + 4 - 1 = k + 3 := by omega
-    rw [OMA.a_eq, h]
-  have e2 : a (k + 4 - 2) = coeff (k + 2) OMA.A := by
-    have h : k + 4 - 2 = k + 2 := by omega
-    rw [OMA.a_eq, h]
-  have e3 : a (k + 4 - 3) = coeff (k + 1) OMA.A := by
-    have h : k + 4 - 3 = k + 1 := by omega
-    rw [OMA.a_eq, h]
-  have e4 : a (k + 4 - 4) = coeff (k + 0) OMA.A := by
-    have h : k + 4 - 4 = k + 0 := by omega
-    rw [OMA.a_eq, h]
-  rw [e0, e1, e2, e3, e4]
+  simp only [map_add, coeff_C_mul, coeff_X_pow_mul', OMA.coeff_theta, map_zero] at hc
+  norm_num at hc
+  simp [OMA.a_eq]
   push_cast at hc ⊢
-  linear_combination (1 / 1 : ℚ) * hc
+  linear_combination hc

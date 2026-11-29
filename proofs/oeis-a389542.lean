@@ -32,11 +32,7 @@ theorem quadratic_coeff_one_iff_power_two (A : PowerSeries (ZMod 2))
   induction n using Nat.strong_induction_on with
   | h n ih =>
     by_cases hz : n = 0
-    · subst n
-      rw [h0]
-      simp only [zero_ne_one, false_iff]
-      rintro ⟨k, hk⟩
-      exact (Nat.two_pow_pos k).ne' hk.symm
+    · grind
     by_cases ho : n = 1
     · subst n
       rw [h1]
@@ -83,8 +79,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a389542.main := by
   classical
   intro A h0 h1 heq
   let U : PowerSeries ℤ := PowerSeries.mk (fun m => coeff (m + 1) A)
-  have hU0 : constantCoeff U = 1 := by
-    simpa only [U, PowerSeries.constantCoeff_mk, zero_add] using h1
+  have hU0 : constantCoeff U = 1 := by tauto
   have hA : A = X * U := by
     simpa only [U, h0, map_zero, add_zero] using
       (PowerSeries.eq_X_mul_shift_add_const A)
@@ -105,13 +100,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a389542.main := by
     have hSU : S U = S (U - 1) + 1 := by rw [map_sub, map_one]; ring
     rw [hSU, map_add, PowerSeries.coeff_one, if_pos rfl, hS,
       PowerSeries.coeff_zero_eq_constantCoeff_apply, hzero, zero_add]
-  have hcomp : B * S U = 4 * A ^ 3 := by
-    calc
-      B * S U = S A := by rw [hA, map_mul, hSX]
-      _ = 4 * A ^ 3 := by
-        rw [hS]
-        change PowerSeries.subst B A = 4 * A ^ 3 at heq
-        exact heq
+  have hcomp : B * S U = 4 * A ^ 3 := by grind
   let F : PowerSeries ℤ →+* PowerSeries (ZMod 2) :=
     PowerSeries.map (Int.castRingHom (ZMod 2))
   have hFcoeff (P : PowerSeries ℤ) (m : ℕ) :
@@ -122,10 +111,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a389542.main := by
     simpa only [map_ofNat, map_zero] using
       congrArg (PowerSeries.C (R := ZMod 2))
         (show (2 : ZMod 2) = 0 by decide)
-  have hfour : (4 : PowerSeries (ZMod 2)) = 0 := by
-    simpa only [map_ofNat, map_zero] using
-      congrArg (PowerSeries.C (R := ZMod 2))
-        (show (4 : ZMod 2) = 0 by decide)
+  have hfour : (4 : PowerSeries (ZMod 2)) = 0 := by grind
   have hVne : F (S U) ≠ 0 := by
     intro hz
     have hh := congrArg (fun P : PowerSeries (ZMod 2) => coeff 0 P) hz
@@ -137,20 +123,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a389542.main := by
         (congrArg F hcomp)
     exact (mul_eq_zero.mp hp).resolve_right hVne
   have hFA : F A = X := by
-    have hsquare : (F A) ^ 2 - (X : PowerSeries (ZMod 2)) ^ 2 = 0 := by
-      simpa only [B, map_sub, map_pow, hFX] using hFB
-    have hs : (F A - X) ^ 2 = 0 := by
-      calc
-        (F A - X) ^ 2 = (F A) ^ 2 - X ^ 2 +
-            2 * (X ^ 2 - F A * X) := by ring
-        _ = 0 := by rw [hsquare, htwo, zero_mul, add_zero]
+    have hsquare : (F A) ^ 2 - (X : PowerSeries (ZMod 2)) ^ 2 = 0 := by grind
+    have hs : (F A - X) ^ 2 = 0 := by grind
     rw [pow_two, mul_eq_zero] at hs
     rcases hs with hs | hs <;> exact sub_eq_zero.mp hs
-  have hFU : F U = 1 := by
-    apply PowerSeries.X_mul_cancel
-    calc
-      X * F U = F A := by rw [hA, map_mul, hFX]
-      _ = X * 1 := by rw [hFA, mul_one]
+  have hFU : F U = 1 := by simp_all
   let D : PowerSeries ℤ := PowerSeries.mk (fun m =>
     (coeff m U - coeff m (1 : PowerSeries ℤ)) / 2)
   have hUC : U = 1 + PowerSeries.C (2 : ℤ) * D := by
@@ -162,17 +139,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a389542.main := by
       (coeff m U) (coeff m (1 : PowerSeries ℤ)) 2).mp hc
     simp only [map_add, PowerSeries.coeff_C_mul, D, PowerSeries.coeff_mk]
     omega
-  have hUD : U = 1 + 2 * D := by
-    simpa only [map_ofNat] using hUC
+  have hUD : U = 1 + 2 * D := by tauto
   have hD0 : coeff 0 D = 0 := by
     simp [D, PowerSeries.coeff_mk, PowerSeries.coeff_zero_eq_constantCoeff_apply, hU0]
   have hVmod : F (S U) = 1 := by
     simp only [hUD, map_add, map_mul, map_one, map_ofNat,
       htwo, zero_mul, add_zero]
-  have hBform : B = (4 : PowerSeries ℤ) * X ^ 2 * (D + D ^ 2) := by
-    dsimp only [B]
-    rw [hA, hUD]
-    ring
+  have hBform : B = (4 : PowerSeries ℤ) * X ^ 2 * (D + D ^ 2) := by grind
   have h4ne : (4 : PowerSeries ℤ) ≠ 0 := by
     intro hz
     have hc := congrArg (PowerSeries.constantCoeff (R := ℤ)) hz
@@ -185,14 +158,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a389542.main := by
       (4 : PowerSeries ℤ) * X ^ 2 * ((D + D ^ 2) * S U) =
           B * S U := by rw [hBform]; ring
       _ = 4 * A ^ 3 := hcomp
-      _ = (4 : PowerSeries ℤ) * X ^ 2 * (X * U ^ 3) := by
-        rw [hA]
-        ring
+      _ = (4 : PowerSeries ℤ) * X ^ 2 * (X * U ^ 3) := by grind
   have hD : F D + (F D) ^ 2 = X := by
     simpa only [map_mul, map_add, map_pow, hVmod, hFU, hFX,
       mul_one, one_pow] using (congrArg F hcancel)
-  have hd0 : coeff 0 (F D) = 0 := by
-    rw [hFcoeff, hD0, Int.cast_zero]
+  have hd0 : coeff 0 (F D) = 0 := by grind
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = m + 1 := ⟨n - 1, by omega⟩
   have hm : m ≠ 0 := by omega
@@ -202,15 +172,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a389542.main := by
   have hs : (∃ k : ℕ, m = 2 ^ k) ↔ specialIndex (m + 1) := by
     unfold specialIndex
     constructor
-    · rintro ⟨k, hk⟩
-      exact ⟨k, by omega⟩
-    · rintro ⟨k, hk⟩
-      exact ⟨k, by omega⟩
-  have hquad : F D = X + (F D) ^ 2 := by
-    calc F D = (F D + (F D) ^ 2) - (F D) ^ 2 := by ring
-      _ = X - (F D) ^ 2 := by rw [hD]
-      _ = X + (F D) ^ 2 - 2 * (F D) ^ 2 := by ring
-      _ = X + (F D) ^ 2 := by rw [htwo, zero_mul, sub_zero]
+    · simp
+    · simp
+  have hquad : F D = X + (F D) ^ 2 := by grind
   have hiff := quadratic_coeff_one_iff_power_two (F D) hd0 hquad m
   rw [hFcoeff] at hiff
   by_cases hp : ∃ k : ℕ, m = 2 ^ k
@@ -222,14 +186,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a389542.main := by
       omega
     constructor
     · constructor
-      · intro _
-        exact hspecial
+      · grind
       · intro _
         rw [hcoef]
         change (2 * coeff m D) % 4 = (2 : ℤ) % 4
         omega
-    · intro hnot
-      exact False.elim (hnot hspecial)
+    · grind
   · have hnot : ¬ specialIndex (m + 1) := fun h => hp (hs.mpr h)
     have hz : ((coeff m D : ℤ) : ZMod 2) = 0 := by
       have hne : ((coeff m D : ℤ) : ZMod 2) ≠ 1 := fun h => hp (hiff.mp h)
@@ -239,16 +201,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a389542.main := by
     have heven : (2 : ℤ) ∣ coeff m D :=
       (ZMod.intCast_zmod_eq_zero_iff_dvd (coeff m D) 2).mp hz
     obtain ⟨q, hq⟩ := heven
-    have hmul : coeff (m + 1) A = 4 * q := by
-      rw [hcoef, hq]
-      ring
+    have hmul : coeff (m + 1) A = 4 * q := by omega
     constructor
     · constructor
       · intro hmod
         rw [hmul] at hmod
         change (4 * q) % 4 = (2 : ℤ) % 4 at hmod
         omega
-      · intro hspecial
-        exact False.elim (hnot hspecial)
-    · intro _
-      exact ⟨q, hmul⟩
+      · grind
+    · omega
