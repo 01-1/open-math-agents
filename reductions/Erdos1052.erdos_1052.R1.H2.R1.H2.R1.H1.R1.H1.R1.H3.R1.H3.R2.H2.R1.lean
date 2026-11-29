@@ -178,7 +178,7 @@ theorem node_card14_impossible {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈
     have e2 : ∏ p ∈ insert 7927 ({3, 5, 7, 19, 31, 223, 991, 1783} : Finset ℕ),
         p = 193171615906768485 := by decide
     rw [e1, e2] at h
-    exact Erdos1052Card13Arithmetic.core_gap h
+    exact Erdos1052Card13Arithmetic.core_gap h.le
   -- an odd prime factor r of p + 1 (p ∈ P): either r ∈ N (so r ≥ 2100) or r ∈ P
   have fac : ∀ p ∈ P, ∀ r : ℕ, r.Prime → r ≠ 2 → r ∣ p + 1 →
       2100 ≤ r ∨ (r ∉ N ∧ (r = 3 ∨ r = 5 ∨ r = 7 ∨ r = 19 ∨ r = 31 ∨ r = 223 ∨ 920 ≤ r)) := by
@@ -491,6 +491,9 @@ def H2 : Prop :=
     2 ≤ S.card → 128 ∣ padicValNat 2 n →
     8 ≤ S.card → S.card ≤ 14 → 7927 ∣ n → ¬7927^2 ∣ n → 11 ≤ S.card → S.card ≤ 13 → padicValNat 2 n ≤ A
 
+section
+
+set_option maxHeartbeats 2000000 in
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H3_R2.H2 := by
   intro h1 h2
   obtain ⟨A, hA⟩ := h1
@@ -506,5 +509,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
   · have h11 : 11 ≤ S.card := by omega
     exact (hB n hn hns S hS ha1 ha2 h4 h3 h5 h7 h19 hall h16 h64n h31 hgap
       h223 h991 h1783 h48 hY h2s h128 h8 h14 h7927 h7927sq h11 hc13).trans (le_max_right A B)
+
+end
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H3_R2_H2_R1
