@@ -237,6 +237,13 @@ export function statusOf(p: Pick<PhysicsProposal, "verify">, results: PhysicsRes
  * a hand edit could), sorted newest first then by title. `files` maps a path (…/<id>.json) to its parsed JSON. */
 export function buildCatalogue(files: Record<string, unknown>, results: PhysicsResult[] = [], reviews: PhysicsReview[] = []): PhysicsProblem[] {
   const out: PhysicsProblem[] = [];
+  // hand-edited files must not break a page: entries of the wrong shape are left out
+  const str = (x: unknown) => typeof x === "string";
+  const logins = (x: unknown) => Array.isArray(x) && x.every((b) => typeof b === "string");
+  results = (Array.isArray(results) ? results : []).filter((r) => r && str(r.problem) && (VERIFY_KINDS as string[]).includes(r.verify) && str(r.outcome) &&
+    logins(r.by) && Number.isInteger(r.pr) && str(r.date) && str(r.summary));
+  reviews = (Array.isArray(reviews) ? reviews : []).filter((r) => r && str(r.problem) && ["settled", "misstated", "not-checkable"].includes(r.finding) &&
+    Number.isInteger(r.issue) && str(r.date) && str(r.note) && logins(r.by));
   for (const [path, obj] of Object.entries(files)) {
     const name = path.split("/").pop() ?? "";
     if (checkProposal(obj, name).length) continue;

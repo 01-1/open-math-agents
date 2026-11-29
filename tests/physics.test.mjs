@@ -82,6 +82,10 @@ test("catalogue: invalid and misnamed files are skipped; results attach to their
   assert.deepEqual(filterProblems(cat, { q: "second FIXTURE" }).map((p) => p.id), ["example-fixture-two"]);
   assert.equal(filterProblems(cat, { verify: "bogus", field: "Astrology" }).length, 2, "unknown filter values are ignored");
   assert.equal(filterProblems(cat, { q: "nothing-matches-this" }).length, 0);
+  // malformed result and review entries are dropped instead of breaking the page
+  const bad = buildCatalogue(files, [res({ by: "x" }), res({ pr: "1" }), null], [{ problem: base.id, finding: "maybe", issue: 1, date: "d", note: "n", by: [] }]);
+  assert.equal(bad.find((p) => p.id === base.id).results.length, 0);
+  assert.equal(bad.find((p) => p.id === base.id).status, "open");
 });
 
 test("the repository's physics catalogue is valid and was not seeded", () => {
