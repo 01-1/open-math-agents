@@ -42,3 +42,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R2_H1_R1.H1 := by
     have he : 0 < n.factorization 2 :=
       Nat.prime_two.factorization_pos_of_dvd hn.2.ne' (Nat.dvd_of_mem_primeFactors hp)
     exact (OMA.Helpers.dyadic1052_two_factor_odd he).symm
+-- Re-run after the statement or reduction merged upstream.
