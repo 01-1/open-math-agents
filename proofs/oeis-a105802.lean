@@ -27,25 +27,11 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a105802.main) := by
       revert hd
       interval_cases j <;> norm_num
     · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-      exacts [⟨Nat.dvd_of_mod_eq_zero (by norm_num), 1, by norm_num⟩,
-        ⟨Nat.dvd_of_mod_eq_zero (by norm_num), 3, by norm_num⟩,
-        ⟨Nat.dvd_of_mod_eq_zero (by norm_num), 4, by norm_num⟩,
-        ⟨Nat.dvd_of_mod_eq_zero (by norm_num), 5, by norm_num⟩,
-        ⟨Nat.dvd_of_mod_eq_zero (by norm_num), 6, by norm_num⟩,
-        ⟨Nat.dvd_of_mod_eq_zero (by norm_num), 10, by norm_num⟩,
-        ⟨Nat.dvd_of_mod_eq_zero (by norm_num), 12, by norm_num⟩,
-        ⟨Nat.dvd_of_mod_eq_zero (by norm_num), 15, by norm_num⟩,
-        ⟨Nat.dvd_of_mod_eq_zero (by norm_num), 20, by norm_num⟩,
-        ⟨Nat.dvd_of_mod_eq_zero (by norm_num), 30, by norm_num⟩,
-        ⟨Nat.dvd_of_mod_eq_zero (by norm_num), 60, by norm_num⟩]
+      exacts [⟨by norm_num, 1, by norm_num⟩, ⟨by norm_num, 3, by norm_num⟩, ⟨by norm_num, 4, by norm_num⟩, ⟨by norm_num, 5, by norm_num⟩, ⟨by norm_num, 6, by norm_num⟩, ⟨by norm_num, 10, by norm_num⟩, ⟨by norm_num, 12, by norm_num⟩, ⟨by norm_num, 15, by norm_num⟩, ⟨by norm_num, 20, by norm_num⟩, ⟨by norm_num, 30, by norm_num⟩, ⟨by norm_num, 60, by norm_num⟩]
   have hc : c 60 = 11 := by
     rw [c, hS, Set.ncard_coe_finset]
     decide
-  have hle : a 11 ≤ 60 := by
-    show sInf {m : ℕ | 1 ≤ m ∧ c m = 11} ≤ 60
-    apply Nat.sInf_le
-    rw [Set.mem_ofPred_eq]
-    exact ⟨by norm_num, hc⟩
+  have hle : a 11 ≤ 60 := Nat.sInf_le ⟨by norm_num, hc⟩
   have h5 := H.1 5 (by norm_num)
   rw [show (5 : ℕ) - 2 = 3 from rfl, Nat.nth_prime_three_eq_seven] at h5
   norm_num at h5

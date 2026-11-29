@@ -22,18 +22,6 @@ theorem two_ne : (2 : PowerSeries ℚ) ≠ 0 := by
 
 noncomputable def cat : PowerSeries ℚ := map (Nat.castRingHom ℚ) catalanSeries
 
-theorem cat_eq : cat ^ 2 * X + 1 = cat := by
-  have := congrArg (map (Nat.castRingHom ℚ)) catalanSeries_sq_mul_X_add_one
-  simpa [cat] using this
-
-theorem catalan_subst (u : PowerSeries ℚ) (hu : constantCoeff u = 0) :
-    (catalanSeries.map (Nat.castRingHom ℚ)).subst u ^ 2 * u + 1 =
-      (catalanSeries.map (Nat.castRingHom ℚ)).subst u := by
-  have ha := HasSubst.of_constantCoeff_zero' hu
-  have hc := congrArg (substAlgHom ha) cat_eq
-  rw [map_add, map_mul, map_pow, map_one, substAlgHom_X, coe_substAlgHom] at hc
-  exact hc
-
 noncomputable def A : PowerSeries ℚ := PowerSeries.mk fun n => (a n : ℚ)
 
 theorem T_coeff (j : ℕ) :
@@ -82,23 +70,11 @@ theorem ode : (X - 6 * X ^ 2 - 15 * X ^ 3 + 52 * X ^ 4 - 32 * X ^ 5) * d⁄dX �
     rw [hSdef]; linear_combination (4 * (X * (1 - X) ^ 2)) * quad
   have hA : 2 * (X * (1 - X) ^ 2) * A = -(-(1 - X) ^ 2) + S := by rw [hSdef]; ring
   have hdD : d⁄dX ℚ ((-(1 - X) ^ 2) ^ 2 - 4 * (X * (1 - X) ^ 2) * (1 + 4 * X - 13 * X ^ 2 + 8 * X ^ 3)) = -8 - 4 * X + 228 * X ^ 2 - 604 * X ^ 3 + 580 * X ^ 4 - 192 * X ^ 5 := by
-    simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-      add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one]
-    try simp only [map_ofNat]
-    try push_cast
-    try ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have hda : d⁄dX ℚ (2 * (X * (1 - X) ^ 2)) = 2 - 8 * X + 6 * X ^ 2 := by
-    simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-      add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one]
-    try simp only [map_ofNat]
-    try push_cast
-    try ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have hdb : d⁄dX ℚ (-(1 - X) ^ 2) = 2 - 2 * X := by
-    simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-      add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one]
-    try simp only [map_ofNat]
-    try push_cast
-    try ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have h1 : 2 * S * d⁄dX ℚ S = -8 - 4 * X + 228 * X ^ 2 - 604 * X ^ 3 + 580 * X ^ 4 - 192 * X ^ 5 := by
     have := congrArg (d⁄dX ℚ) hS
     rw [derivative_pow, hdD] at this
