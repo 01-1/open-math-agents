@@ -17,7 +17,6 @@ The contribution here is the two-way exchange for arbitrary admissible C and
 its transfer to the literal exponent sets in R2.H2. The children retain the
 cubic representative and the cores outside both families. -/
 
-set_option maxRecDepth 12000
 namespace SevenCoreExchange
 open OMA.R_Erdos1052_erdos_1052_R2
 
@@ -145,7 +144,7 @@ theorem forward {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have pp : Nat.Prime 7 := by decide
   have trans := (transfer_iff m (Nat.coprime_ordCompl pp hn.2.ne')
     ((show Nat.Prime 601 by norm_num).coprime_iff_not_dvd.mpr (fun x => h6 (x.trans d)))
-    ((show Nat.Prime 1201 by decide).coprime_iff_not_dvd.mpr (fun x => h12 (x.trans d)))).mp
+    ((show Nat.Prime 1201 by norm_num).coprime_iff_not_dvd.mpr (fun x => h12 (x.trans d)))).mp
     (eqn.symm ▸ hn)
   convert trans using 1
   rw [←eqn]
