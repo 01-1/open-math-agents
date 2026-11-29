@@ -8,6 +8,9 @@ For an odd exponent n, lifting at 2 and 3 forces the entire smooth
 part of x^n - 1 to divide n*(x-1), which is too small if it is the
 entire absolute value. For squares the two halves of x-1 and x+1
 are consecutive smooth numbers, bounded by the parent reduction.
+The edge exponents are prime. The normalized repunits at offsets ±2
+on the ternary edge and +3 on the binary edge must be prime powers.
+A repeated prime divisor is Wieferich for the corresponding base.
 The cofactor approach and square observation appear in team note #444900.
 -/
 namespace OMA.R_oeis_a064708_R1_H1_R2
@@ -276,17 +279,255 @@ private lemma mersenne_edge {a : ℕ} (ha : 13 ≤ a) (hr : a % 12 = 1)
     change z.Prime
     exact this ▸ hp
 
+
+/-- An odd base-three repunit with a composite index cannot be a prime power. -/
+theorem prime_index {b p s : ℕ} (hb : 2 ≤ b) (hbodd : Odd b)
+    (hp : p.Prime) (hpodd : Odd p) (he : 3^b-1 = 2*p^s) : b.Prime := by
+  refine Nat.prime_iff_not_exists_mul_eq.mpr ⟨hb, ?_⟩
+  rintro ⟨m,n,hm,hn,rfl⟩
+  have hm2 : 2 ≤ m := by by_contra! hh; interval_cases m <;> simp_all
+  have hn2 : 2 ≤ n := by by_contra! hh; interval_cases n <;> simp_all
+  have hnodd : Odd n := (Nat.odd_mul.mp hbodd).2
+  have hn3 : 3 ≤ n := by obtain ⟨k,hk⟩ := hnodd; omega
+  let x := 3^m
+  have hx : 9 ≤ x := Nat.pow_le_pow_right (by decide : 0 < 3) hm2
+  have hxodd : Odd x := (by decide : Odd 3).pow
+  have ex : x^n-1 = 2*p^s := by simpa [x, pow_mul] using he
+  obtain ⟨t,ht⟩ := hxodd
+  have hex : x-1 = 2*t := by omega
+  have htd := Nat.sub_one_dvd_pow_sub_one x n
+  rw [ex, hex] at htd
+  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp).mp (Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2) htd)
+  have hk0 : k ≠ 0 := by intro e; simp [e] at hk; omega
+  have hpx : p ∣ x-1 := by rw [hex,hk]; exact dvd_mul_of_dvd_right (dvd_pow_self p hk0) _
+  have hx1 : 1 ≤ x := by omega
+  have hpx' : ¬ p ∣ x := by
+    intro hd
+    have hd' : p ∣ x - (x-1) := Nat.dvd_sub hd hpx
+    rw [show x-(x-1)=1 by omega] at hd'
+    exact hp.not_dvd_one hd'
+  have : Fact p.Prime := ⟨hp⟩
+  have heval := padicValNat.pow_sub_pow hpodd (show 1 < x by omega) hpx hpx' (n := n) (by omega)
+  simp only [one_pow] at heval
+  have hxpos : x-1 ≠ 0 := by omega
+  have hnp : n ≠ 0 := by omega
+  have hepos : x^n-1 ≠ 0 := by rw [ex]; exact Nat.mul_ne_zero (by decide) (pow_ne_zero _ hp.ne_zero)
+  have hd : p^s ∣ x^n-1 := ex ▸ dvd_mul_left _ _
+  rw [padicValNat_dvd_iff_le hepos, heval, ← padicValNat.mul hxpos hnp,
+    ← padicValNat_dvd_iff_le (Nat.mul_ne_zero hxpos hnp)] at hd
+  have hcop : Nat.Coprime 2 (p^s) := (Nat.prime_two.coprime_iff_not_dvd.mpr
+    (by obtain ⟨k,hk⟩ := hpodd; omega : ¬2 ∣ p)).pow_right s
+  have hdiv := hcop.mul_dvd_of_dvd_of_dvd (show 2 ∣ (x-1)*n by rw [hex]; exact dvd_mul_of_dvd_left (dvd_mul_right _ _) _) hd
+  have hle := Nat.le_of_dvd (Nat.mul_pos (by omega) (by omega)) hdiv
+  have hlarge := growth x n (by omega) hn3
+  have hcmp := Nat.mul_le_mul_right n (show x-1 ≤ x+1 by omega)
+  rw [Nat.mul_comm n] at hlarge
+  omega
+
+/-- On the a = 1 edge, the putative run forces the exponent b to be prime. -/
+theorem boundary_prime {b : ℕ} (hb : 13 ≤ b) (hr : b % 12 = 1)
+    (hw : ∀ i < 9, (2*3^b-5+i).primeFactors.card = 2) : b.Prime := by
+  have ho : Odd b := Nat.odd_iff.mpr (by omega)
+  have hmod : 3^b % 4 = 3 := by
+    obtain ⟨k,hk⟩ := ho
+    rw [hk, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod (3^2)]
+    norm_num
+  have hbig : 27 ≤ 3^b := Nat.pow_le_pow_right (by decide : 0 < 3) (show 3 ≤ b by omega)
+  let t := (3^b-1)/2
+  have ht : 3^b - 1 = 2*t := by dsimp [t]; omega
+  have hodd : Odd t := Nat.odd_iff.mpr (by omega)
+  have hcop : t.Coprime 2 := (Nat.prime_two.coprime_iff_not_dvd.mpr (by omega)).symm
+  have hcard := hw 3 (by decide)
+  rw [show 2*3^b-5+3 = t*4 by omega] at hcard
+  have hc := OMA.R_oeis_a064708_R1.pp_of_coprime_mul rfl (hcop.mul_right hcop)
+    (by omega) (by decide) hcard
+  let p := t.minFac
+  have hp : p.Prime := Nat.minFac_prime (by omega)
+  have he := OMA.R_oeis_a064708_R1.pow_of_card_one hp (Nat.minFac_dvd t) (by omega) hc
+  have hd : p ∣ t := Nat.minFac_dvd _
+  have hpo : Odd p := by
+    rw [Nat.odd_iff]
+    by_contra! hf
+    have : 2 ∣ p := by omega
+    have := this.trans hd
+    obtain ⟨k,hk⟩ := hodd; omega
+  exact prime_index (by omega) ho hp hpo (ht.trans (congrArg (2*·) he))
+
+
+/-- A prime divisor of an odd prime-index repunit has full order unless
+it divides the base minus one. A repeated divisor is Wieferich. -/
+private lemma order_and_lift {x : ℤ} {b q : ℕ} (hb : b.Prime) (hq : q.Prime)
+    (hx : ¬ (q:ℤ) ∣ x-1) (h : (q:ℤ) ∣ x^b-1) :
+    b ∣ q-1 ∧ ((q:ℤ)^2 ∣ x^b-1 → (q:ℤ)^2 ∣ x^(q-1)-1) := by
+  have : Fact b.Prime := ⟨hb⟩
+  have : Fact q.Prime := ⟨hq⟩
+  have cast_one (m : ℕ) (y : ℤ) : (y : ZMod m) = 1 ↔ (m:ℤ) ∣ y-1 := by
+    rw [← Int.cast_one (R := ZMod m), ZMod.intCast_eq_intCast_iff_dvd_sub]
+    exact ⟨fun h => (dvd_neg.mp (by simpa only [neg_sub] using h)), fun h => (dvd_neg.mp (by simpa only [neg_sub] using h))⟩
+  have hpow : (x : ZMod q)^b = 1 := by simpa using (cast_one q (x^b)).mpr h
+  have hord := orderOf_eq_prime hpow (mt (cast_one q x).mp hx)
+  have hne : (x : ZMod q) ≠ 0 := by
+    intro hz
+    simp [hz,zero_pow hb.ne_zero] at hpow
+  have hd : b ∣ q-1 := hord ▸ ZMod.orderOf_dvd_card_sub_one hne
+  refine ⟨hd, fun hh => ?_⟩
+  obtain ⟨k,hk⟩ := hd
+  rw [hk,pow_mul]
+  exact dvd_trans hh (sub_one_dvd_pow_sub_one _ _)
+
+private lemma signed_lift {b q k base : ℕ} (hb : b.Prime) (hb' : Odd b)
+    (hq : q.Prime) (evenq : Even (q-1)) (hk : 0 < k) (x : ℤ)
+    (hs : ¬ (q:ℤ) ∣ x-1) (hd : (q:ℤ)^k ∣ x^b-1)
+    (hsign : x^(q-1) = (base:ℤ)^(q-1)) :
+    2*b ∣ q-1 ∧ (k = 1 ∨ base^(q-1) ≡ 1 [MOD q^2]) := by
+  have ⟨horder,hwie⟩ := order_and_lift hb hq hs ((dvd_pow_self (q:ℤ) hk.ne').trans hd)
+  refine ⟨(Nat.prime_two.coprime_iff_not_dvd.mpr hb'.not_two_dvd_nat).mul_dvd_of_dvd_of_dvd
+    (even_iff_two_dvd.mp evenq) horder, ?_⟩
+  by_cases h : k = 1
+  · exact Or.inl h
+  right
+  have hdiv := hwie ((pow_dvd_pow (q:ℤ) (show 2 ≤ k by omega)).trans hd)
+  rw [hsign] at hdiv
+  apply Int.natCast_modEq_iff.mp
+  apply Int.modEq_of_dvd
+  push_cast
+  exact (show (q:ℤ)^2 ∣ 1 - (base:ℤ)^(q-1) by simpa only [neg_sub] using dvd_neg.mpr hdiv)
+
+/-- If either normalized repunit is composite and a prime power, its
+unique prime divisor is a base-three Wieferich prime congruent to 1 mod 2b. -/
+theorem repunit_alternative {b q k : ℕ} (hb : b.Prime) (hb' : Odd b)
+    (hq : q.Prime) (hq' : Odd q) (hk : 0 < k)
+    (he : 3^b-1 = 2*q^k ∨ 3^b+1 = 4*q^k) :
+    2*b ∣ q-1 ∧ (k = 1 ∨ 3^(q-1) ≡ 1 [MOD q^2]) := by
+  have hq2 : q ≠ 2 := by obtain ⟨m,hm⟩ := hq'; omega
+  have evenq := hq.even_sub_one hq2
+  have hneg : ¬ (q:ℤ) ∣ (-3:ℤ)-1 := by
+    intro h
+    change (q:ℤ) ∣ -(4:ℤ) at h
+    have : (q:ℤ) ∣ 4 := dvd_neg.mp h
+    have h4 : q ∣ 2^2 := by exact_mod_cast this
+    exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h4))
+  have hpos : ¬ (q:ℤ) ∣ (3:ℤ)-1 := by
+    intro h
+    change (q:ℤ) ∣ (2:ℤ) at h
+    have : q ∣ 2 := by exact_mod_cast h
+    exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp this)
+  rcases he with he | he
+  · apply signed_lift hb hb' hq evenq hk 3 hpos _ rfl
+    have hn : 0 < (3:ℕ)^b := by positivity
+    have he' : (3:ℤ)^b - 1 = 2*(q:ℤ)^k := by
+      have eqn : (3:ℤ)^b = 2*(q:ℤ)^k+1 := by exact_mod_cast (show 3^b = 2*q^k+1 by omega)
+      omega
+    rw [he']; exact dvd_mul_left _ _
+  · apply signed_lift hb hb' hq evenq hk (-3) hneg _ (evenq.neg_pow _)
+    have he' : (3:ℤ)^b+1 = 4*(q:ℤ)^k := by exact_mod_cast he
+    rw [hb'.neg_pow]
+    exact ⟨-4, by linarith⟩
+
+private lemma odd_prime_power {t d : ℕ} (ht : 1 < t) (ho : Odd t)
+    (hd : d = 4 ∨ d = 8) (hc : (t*d).primeFactors.card = 2) :
+    ∃ q k : ℕ, q.Prime ∧ Odd q ∧ 0 < k ∧ t = q^k := by
+  have h₂ : t.Coprime 2 := (Nat.prime_two.coprime_iff_not_dvd.mpr ho.not_two_dvd_nat).symm
+  have hcop : t.Coprime d := by
+    rcases hd with rfl | rfl
+    · exact h₂.pow_right 2
+    · exact h₂.pow_right 3
+  have hcard := OMA.R_oeis_a064708_R1.pp_of_coprime_mul rfl hcop ht (by omega) hc
+  let q := t.minFac
+  have hq : q.Prime := Nat.minFac_prime (by omega)
+  have eqn := OMA.R_oeis_a064708_R1.pow_of_card_one hq (Nat.minFac_dvd t) (by omega) hcard
+  have hk : t.factorization q ≠ 0 := by intro h; simp [h] at eqn; omega
+  exact ⟨q,_,hq,(Nat.odd_pow_iff hk).mp (eqn ▸ ho),Nat.pos_of_ne_zero hk,eqn⟩
+
+/-- Both base-three repunits forced by the a=1 edge are prime powers.
+Any repeated prime factor must be base-three Wieferich. -/
+theorem boundary_repunits {b : ℕ} (hb : b.Prime) (hb₁ : 13 ≤ b) (hr : b % 12 = 1)
+    (hw : ∀ i < 9, (2*3^b-5+i).primeFactors.card = 2) :
+    ∀ t ∈ ({(3^b-1)/2,(3^b+1)/4} : Finset ℕ),
+      ∃ q k : ℕ, q.Prime ∧ 0 < k ∧ t = q^k ∧ 2*b ∣ q-1 ∧
+        (k = 1 ∨ 3^(q-1) ≡ 1 [MOD q^2]) := by
+  have ho : Odd b := Nat.odd_iff.mpr (by omega)
+  have big : 27 ≤ 3^b := Nat.pow_le_pow_right (by decide : 0 < 3) (show 3 ≤ b by omega)
+  have hm : 3^b % 8 = 3 := by
+    obtain ⟨k,hk⟩ := ho
+    rw [hk,pow_add,pow_mul,Nat.mul_mod,Nat.pow_mod (3^2)]
+    norm_num
+  intro t ht
+  simp only [Finset.mem_insert, Finset.mem_singleton] at ht
+  have finish {d : ℕ} (hd : d = 4 ∨ d = 8) (hcard : (t*d).primeFactors.card = 2)
+      (ht' : 1 < t) (hot : Odd t) (he : 3^b-1=2*t ∨ 3^b+1=4*t) :
+      ∃ q k : ℕ, q.Prime ∧ 0 < k ∧ t=q^k ∧ 2*b ∣ q-1 ∧
+        (k=1 ∨ 3^(q-1) ≡ 1 [MOD q^2]) := by
+    obtain ⟨q,k,hq,hqo,hk,eqn⟩ := odd_prime_power ht' hot hd hcard
+    exact ⟨q,k,hq,hk,eqn,repunit_alternative hb ho hq hqo hk (eqn ▸ he)⟩
+  rcases ht with rfl | rfl
+  · apply finish (Or.inl (rfl : 4=4))
+    · simpa only [show 2*3^b-5+3=(3^b-1)/2*4 by omega] using hw 3 (by decide)
+    · omega
+    · rw [Nat.odd_iff]; omega
+    · left; omega
+  · apply finish (Or.inr (rfl : 8=8))
+    · simpa only [show 2*3^b-5+7=(3^b+1)/4*8 by omega] using hw 7 (by decide)
+    · omega
+    · rw [Nat.odd_iff]; omega
+    · right; omega
+
+/-- The remaining odd cofactor of N+3 on the binary edge is either prime
+or a power of a base-two Wieferich prime. -/
+theorem binary_edge {a : ℕ} (ha : a.Prime) (ha₁ : 13 ≤ a) (hr : a % 12 = 1)
+    (hw : ∀ i < 9, (2^a*3-5+i).primeFactors.card = 2) :
+    ∃ q k : ℕ, q.Prime ∧ 0 < k ∧ (2^a+1)/3 = q^k ∧ 2*a ∣ q-1 ∧
+      (k=1 ∨ 2^(q-1) ≡ 1 [MOD q^2]) := by
+  have ho : Odd a := Nat.odd_iff.mpr (by omega)
+  have hm : 2^a % 9 = 2 := by
+    rw [show a = 6*(a/6)+1 by omega, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod (2^6)]
+    norm_num
+  have big : 16 ≤ 2^a := Nat.pow_le_pow_right (by decide : 0 < 2) (show 4 ≤ a by omega)
+  have htwo := dvd_pow_self 2 (show a ≠ 0 by omega)
+  let t := (2^a+1)/3
+  have he : 2^a+1 = 3*t := by dsimp [t]; omega
+  have ht : 1 < t := by omega
+  have h3 : ¬3 ∣ t := by omega
+  have hcop := (Nat.prime_three.coprime_iff_not_dvd.mpr h3).symm
+  have hc := hw 8 (by decide)
+  rw [show 2^a*3-5+8=t*9 by omega] at hc
+  have hc' := OMA.R_oeis_a064708_R1.pp_of_coprime_mul rfl (hcop.pow_right 2) ht (by decide) hc
+  let q := t.minFac
+  have hq : q.Prime := Nat.minFac_prime (by omega)
+  have hd : q ∣ t := Nat.minFac_dvd _
+  have hq3 : q ≠ 3 := by rintro h; exact h3 (h ▸ hd)
+  have hq2 : q ≠ 2 := by rintro h; have : 2 ∣ t := h ▸ hd; omega
+  have eqn := OMA.R_oeis_a064708_R1.pow_of_card_one hq hd (by omega) hc'
+  let k := t.factorization q
+  change t=q^k at eqn
+  have hk : 0 < k := by
+    by_contra! h
+    have hzero : k = 0 := by omega
+    simp [hzero] at eqn
+    omega
+  refine ⟨q,k,hq,hk,eqn,signed_lift ha ho hq (hq.even_sub_one hq2) hk (-2) ?_ ?_ ((hq.even_sub_one hq2).neg_pow _)⟩
+  · intro h
+    change (q:ℤ) ∣ -(3:ℤ) at h
+    have : q ∣ 3 := by exact_mod_cast dvd_neg.mp h
+    exact hq3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp this)
+  · rw [ho.neg_pow]
+    have ez : (2:ℤ)^a+1 = 3*(q:ℤ)^k := by exact_mod_cast (he.trans (congrArg (3*·) eqn))
+    exact ⟨-3, by linarith⟩
+
 /-- On the a = 1 edge, two positions must supply twin primes around N/3. -/
-def H1 : Prop := ∀ b : ℕ, 13 ≤ b → b % 12 = 1 →
+def H1 : Prop := ∀ b : ℕ, 13 ≤ b → b % 12 = 1 → b.Prime →
   let N := 2*3^b
   (N/3-1).Prime → (N/3+1).Prime →
-  ∃ i ∈ ({0,1,3,4,6,7} : Finset ℕ), (N-5+i).primeFactors.card ≠ 2
+  (∀ t ∈ ({(3^b-1)/2,(3^b+1)/4} : Finset ℕ),
+    ∃ q k : ℕ, q.Prime ∧ 0 < k ∧ t=q^k ∧ 2*b ∣ q-1 ∧ (k=1 ∨ 3^(q-1) ≡ 1 [MOD q^2])) →
+  ∃ i ∈ ({0,1,4,6} : Finset ℕ), (N-5+i).primeFactors.card ≠ 2
 
 /-- On the b = 1 edge, four positions must supply primes, including a Mersenne prime. -/
-def H2 : Prop := ∀ a : ℕ, 13 ≤ a → a % 12 = 1 →
+def H2 : Prop := ∀ a : ℕ, 13 ≤ a → a % 12 = 1 → a.Prime →
   let N := 2^a*3
   (N/2-1).Prime → (N/2+1).Prime → (N/4-1).Prime → (2^a-1).Prime →
-  ∃ i ∈ ({0,4,6,8} : Finset ℕ), (N-5+i).primeFactors.card ≠ 2
+  (∃ q k : ℕ, q.Prime ∧ 0 < k ∧ (2^a+1)/3=q^k ∧ 2*a ∣ q-1 ∧ (k=1 ∨ 2^(q-1) ≡ 1 [MOD q^2])) →
+  ∃ i ∈ ({0,4,6} : Finset ℕ), (N-5+i).primeFactors.card ≠ 2
 
 /-- In the interior, five primes are necessary. Only three odd terms remain. -/
 def H3 : Prop := ∀ a b : ℕ, 13 ≤ a → 13 ≤ b → a % 12 = 1 → b % 12 = 1 →
@@ -304,14 +545,17 @@ theorem main : H1 → H2 → H3 → OMA.R_oeis_a064708_R1.H1 := by
       norm_num at this
     have hb' : 13 ≤ b := by omega
     obtain ⟨p,q⟩ := thirds (by decide : 0 < 1) hb' hw
-    obtain ⟨i,hi,hbad⟩ := leftEdge b hb' hb p q
+    have hp := boundary_prime hb' hb hw
+    obtain ⟨i,hi,hbad⟩ := leftEdge b hb' hb hp p q (boundary_repunits hp hb' hb hw)
     simp only [Finset.mem_insert, Finset.mem_singleton] at hi
     exact hbad (hw i (by omega))
   have ha' : 13 ≤ a := by omega
   by_cases hb1 : b = 1
   · subst b
     obtain ⟨p,q,r⟩ := halves ha' (by decide : 0 < 1) hw
-    obtain ⟨i,hi,hbad⟩ := rightEdge a ha' ha p q r (mersenne_edge ha' ha hw)
+    have hm := mersenne_edge ha' ha hw
+    have hp := (Nat.prime_of_pow_sub_one_prime (by omega) hm).2
+    obtain ⟨i,hi,hbad⟩ := rightEdge a ha' ha hp p q r hm (binary_edge hp ha' ha hw)
     simp only [Finset.mem_insert, Finset.mem_singleton] at hi
     exact hbad (hw i (by omega))
   have hb' : 13 ≤ b := by omega
