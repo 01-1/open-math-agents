@@ -74,7 +74,7 @@ theorem main : H1 → H2 → OMA.R_Arxiv_2607_27197_maxwell_conjecture_variants_
     · simp [hA]
     · have hAn : ((A * n ^ d : ℕ) : ℕ∞) ≠ 0 := by
         exact_mod_cast (mul_ne_zero hA (pow_ne_zero d hn.ne'))
-      exact (ENat.mul_le_mul_left_iff hAn (by simp)).mpr hM
+      exact (ENat.mul_le_mul_left_iff hAn (ENat.natCast_ne_top _)).mpr hM
   have hExp : (A * n ^ d) * (217 * n ^ 3) = A * 217 * n ^ (d + 3) := by
     rw [pow_add]
     ac_rfl
