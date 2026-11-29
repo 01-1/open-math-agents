@@ -91,7 +91,7 @@ private theorem mod_hit_from_phase {n m T : Nat} (hT : 0 < T) (ret : state m T=s
 
 set_option maxRecDepth 6000 in
 /-- Powers 2^e, 3^e and 13^e with e ≥ 2 fail even the congruence required at the proposed index. -/
-theorem exception_primes (p e : Nat) (hp : p=2 ∨ p=3 ∨ p=13) (he : 2≤e) :
+theorem exception_primes (p e : Nat) (hp : p=2 ∨ p=3 ∨ p=13) (he : 2 ≤ e) :
     ¬ p^e ∣ (pair (p^e+7)).1+8 := by
   obtain ⟨j,rfl⟩ : ∃ j, e=2+j := ⟨e-2,by omega⟩
   intro hit
@@ -387,14 +387,14 @@ private theorem equal_states (m i j : Nat) :
   simp only [EqMod, walk_nat,state_spec,Prod.mk.injEq,coord]
 
 private theorem bounded_return (p : Nat) (hp : 0 < p) :
-    ∃ r, 0 < r ∧ r≤p*p ∧ Returns p r := by
+    ∃ r, 0 < r ∧ r ≤ p*p ∧ Returns p r := by
   let box := (List.range p).flatMap fun a => (List.range p).map (a, ·)
   have size : box.length = p*p := by
     simp [box, List.length_flatMap, List.map_const', List.sum_replicate_nat]
   have inside (i : Nat) : state p i ∈ box := by
     simp only [box,state_spec,List.mem_flatMap,List.mem_map,List.mem_range]
     exact ⟨_,Nat.mod_lt _ hp,_,Nat.mod_lt _ hp,rfl⟩
-  suffices dup : ∃ i j, i < j ∧ j≤p*p ∧ state p j=state p i by
+  suffices dup : ∃ i j, i < j ∧ j ≤ p*p ∧ state p j=state p i by
     obtain ⟨i,j,lt,le,eq⟩ := dup
     have e := (equal_states p j i).mpr eq
     rw [show j = (j-i)+i by omega,walk_add] at e
@@ -415,7 +415,7 @@ private theorem bounded_return (p : Nat) (hp : 0 < p) :
   simp only [indices,List.length_map,List.length_range,size] at bound
   omega
 
-private theorem earlier_hit {n r : Nat} (pos : 0 < r) (small : r≤n) (ret : Returns n r)
+private theorem earlier_hit {n r : Nat} (pos : 0 < r) (small : r ≤ n) (ret : Returns n r)
     (hit : n ∣ (pair (n+7)).1+8) :
     ∃ i, 0 < i ∧ i < n+7 ∧ n ∣ (pair i).1+8 := by
   let i := n+7-r
@@ -479,7 +479,7 @@ theorem unchanged_returns (p e n r : Nat) (hp : 1 < p)
 
 /-- No composite prime power has its first positive Fibonacci hit of −8 at
     index p^e+7. If it is a hit at all, a strictly earlier positive hit exists. -/
-theorem prime_power_excluded (p e : Nat) (hp : 1 < p) (he : 2≤e)
+theorem prime_power_excluded (p e : Nat) (hp : 1 < p) (he : 2 ≤ e)
     (divisors : ∀ d, d ∣ p → d=1 ∨ d=p) (hit : p^e ∣ (pair (p^e+7)).1+8) :
     ∃ i, 0 < i ∧ i < p^e+7 ∧ p^e ∣ (pair i).1+8 := by
   by_cases special : p=2 ∨ p=3 ∨ p=13
@@ -735,7 +735,7 @@ private theorem possible {p : Nat} (hp : PrimeFactor p) (hit : 2*p∣fib (2*p+7)
 
 /-- The necessary Fibonacci congruence alone forces p=13; first-hit minimality is unnecessary. -/
 theorem twice_prime {p : Nat} (hp : PrimeFactor p) (hit : 2*p∣fib (2*p+7)+8) : p=13 := by
-  have upper : p≤42 := by
+  have upper : p ≤ 42 := by
     rcases possible hp hit with h|h|h
     · have := Nat.le_of_dvd (by decide : 0 < 5) h; omega
     · have := Nat.le_of_dvd (by decide : 0 < 13) h; omega
@@ -940,7 +940,7 @@ theorem twice_prime_power {p e : Nat} (hp : PrimeFactor p) (positive : 0 < e)
         rcases hp.2 3 7 rest with three|seven
         · exact Or.inr (Or.inl three)
         · exact Or.inr (Or.inr (Or.inr (Or.inl seven)))
-      have upper : p≤13 := by
+      have upper : p ≤ 13 := by
         rcases picks with h|h|h|h|h <;> have := Nat.le_of_dvd (by decide) h <;> omega
       have table : ∀ i : Fin 14, 1 < i.val →
           (i.val∣2 ∨ i.val∣3 ∨ i.val∣5 ∨ i.val∣7 ∨ i.val∣13) →
@@ -976,7 +976,7 @@ theorem inverse_odd {m : Nat} [NeZero m] (i j : Nat) (odd : j%2=1)
 /-- A fixed even cofactor gives a finite list of primes that applies at all exponents. -/
 theorem even_cofactor {p : Nat} (hp : PrimeFactor p) (c e : Nat)
     (hit : p∣fib ((2*c)*p^e+7)+8) :
-    p∣5 ∨ p∣fib (2*c+7)+8 ∨ p∣fib (if 2*c≤7 then 7-2*c else 2*c-7)+8 := by
+    p∣5 ∨ p∣fib (2*c+7)+8 ∨ p∣fib (if 2*c ≤ 7 then 7-2*c else 2*c-7)+8 := by
   have pos:=hp.1
   letI : NeZero p := ⟨by omega⟩
   let i:=(2*c)*p^e+7
@@ -998,7 +998,7 @@ theorem even_cofactor {p : Nat} (hp : PrimeFactor p) (c e : Nat)
     · have idx : i=(2*(p+1))*(c*u)+(2*c+7) := by dsimp [i];rw [hu];grobner
       exact Or.inr (Or.inl (lift _ (by rw [idx,period ret])))
     · apply Or.inr;apply Or.inr
-      by_cases short : 2*c≤7
+      by_cases short : 2*c ≤ 7
       · rw [if_pos short]
         have diff : 7-2*c+2*c=7 := by omega
         have idx : i=(2*(p+1))*(c*u+c)+(7-2*c) := by dsimp [i];rw [hu];grobner
@@ -1024,14 +1024,14 @@ private theorem prime_from_small (q cut : Nat) (big : q < (cut+1)^(2 : Nat))
     · simp [zero] at hj;omega
     · omega
   have a : cut < i.val := by
-    by_cases small : i.val≤cut
+    by_cases small : i.val ≤ cut
     · exact False.elim (trial ⟨i.val,Nat.lt_succ_of_le small⟩ hi ⟨j,hj⟩)
     · omega
   have b : cut < j := by
-    by_cases small : j≤cut
+    by_cases small : j ≤ cut
     · exact False.elim (trial ⟨j,Nat.lt_succ_of_le small⟩ pos ⟨i.val,hj.trans (Nat.mul_comm _ _)⟩)
     · omega
-  have lower:=Nat.mul_le_mul (show cut+1≤i.val by omega) (show cut+1≤j by omega)
+  have lower:=Nat.mul_le_mul (show cut+1 ≤ i.val by omega) (show cut+1 ≤ j by omega)
   rw [hj,Nat.pow_two] at big
   omega
 
@@ -1052,7 +1052,7 @@ private theorem prime_candidates {p : Nat} (hp : PrimeFactor p) (c j : Nat)
     (left right : List Nat) (ltab : primeTable left) (rtab : primeTable right)
     (positive : ∀ q∈left++right, 0 < q)
     (lprod : fib (2*c+7)+8=left.prod)
-    (rprod : fib (if 2*c≤7 then 7-2*c else 2*c-7)+8=right.prod)
+    (rprod : fib (if 2*c ≤ 7 then 7-2*c else 2*c-7)+8=right.prod)
     (hit : (2*c)*p^(j+1) ∣ fib ((2*c)*p^(j+1)+7)+8) : p=5 ∨ p∈left ∨ p∈right := by
   have pd : p∣(2*c)*p^(j+1) := ⟨(2*c)*p^j,by rw [Nat.pow_succ]; grobner⟩
   rcases even_cofactor hp c (j+1) (Nat.dvd_trans pd hit) with h|h|h
@@ -1224,10 +1224,10 @@ theorem clean_div {m r : Nat} (ok : Clean m) (d : r∣m) : Clean r :=
     fun h=>ok.2.2 (Nat.dvd_trans h d)⟩
 
 private theorem large_period {p : Nat} (prime : IsPrimeN p) (ok : Clean p) :
-    ∃ h, 0 < h ∧ ReturnsN p (4*h) ∧ 7*h≤4*p := by
+    ∃ h, 0 < h ∧ ReturnsN p (4*h) ∧ 7*h ≤ 4*p := by
   have pos:=prime.1
   obtain ⟨two,three,five⟩:=ok
-  have large : 7≤p := by
+  have large : 7 ≤ p := by
     by_cases sm : p < 7
     · have tab : ∀ i : Fin 7, 1 < i.val → 2∣i.val ∨ 3∣i.val ∨ 5∣i.val := by decide +kernel
       rcases tab ⟨p,sm⟩ pos with h|h|h <;> contradiction
@@ -1243,7 +1243,7 @@ private theorem large_period {p : Nat} (prime : IsPrimeN p) (ok : Clean p) :
     exact ret_of_phase pos (inert_period inert)
 
 theorem pp_period {p : Nat} (prime : IsPrimeN p) (ok : Clean p) (e : Nat) :
-    ∃ h, 0 < h ∧ ReturnsN (p^(e+1)) (4*h) ∧ 7*h≤4*p^(e+1) := by
+    ∃ h, 0 < h ∧ ReturnsN (p^(e+1)) (4*h) ∧ 7*h ≤ 4*p^(e+1) := by
   induction e with
   | zero => simpa using large_period prime ok
   | succ e ih =>
@@ -1258,8 +1258,8 @@ theorem pp_period {p : Nat} (prime : IsPrimeN p) (ok : Clean p) (e : Nat) :
 
 /-- A clean modulus is a prime power or has a substantially shorter period. -/
 theorem clean_period (m : Nat) (hm : 1 < m) (ok : Clean m) :
-    ∃ h, 0 < h ∧ ReturnsN m (4*h) ∧ 7*h≤4*m ∧
-      ((∃ p e, PrimeFactor p ∧ m=p^(e+1)) ∨ 49*h≤16*m) := by
+    ∃ h, 0 < h ∧ ReturnsN m (4*h) ∧ 7*h ≤ 4*m ∧
+      ((∃ p e, PrimeFactor p ∧ m=p^(e+1)) ∨ 49*h ≤ 16*m) := by
   induction m using Nat.strongRecOn with
   | ind m ih =>
     obtain ⟨p,prime,div⟩:=choose_prime m hm
@@ -1272,11 +1272,11 @@ theorem clean_period (m : Nat) (hm : 1 < m) (ok : Clean m) :
       have ph:=prime.1
       have qbig : 1 < q := by
         have a:=Nat.pow_pos (show 0 < p by omega) (n:=e)
-        change 1 < p^(e+1);rw [Nat.pow_succ];have b:=Nat.mul_le_mul_right p (show 1≤p^e by omega);omega
+        change 1 < p^(e+1);rw [Nat.pow_succ];have b:=Nat.mul_le_mul_right p (show 1 ≤ p^e by omega);omega
       have rpos : 0 < r := by by_cases z:r=0 <;> simp_all <;> omega
       obtain ⟨u,pu,ru,bu⟩:=pp_period prime (clean_div ok div) e
       change ReturnsN q (4*u) at ru
-      change 7*u≤4*q at bu
+      change 7*u ≤ 4*q at bu
       by_cases one : r=1
       · have mq : m=q := by simpa [one] using eq
         rw [mq]
@@ -1291,7 +1291,7 @@ theorem clean_period (m : Nat) (hm : 1 < m) (ok : Clean m) :
         rw [show 4*v*u=4*(u*v) by grobner] at rrv
         have joined:= coprime_ret cop rqu rrv
         have product:=Nat.mul_le_mul bu bv
-        have strong : 49*(u*v)≤16*m := by
+        have strong : 49*(u*v) ≤ 16*m := by
           rw [eq]; simpa only [Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm] using product
         refine ⟨u*v,Nat.mul_pos pu pv,eq ▸ joined,by omega,Or.inr strong⟩
 
@@ -1312,7 +1312,7 @@ private theorem coprime_clean {m : Nat} (ok : Clean m) : Nat.Coprime 2 m ∧ Nat
 period bound are the single-prime-power cases. -/
 theorem even_shape (base m : Nat) (b : base=2 ∨ base=10) (hm : 0 < m) (ok : Clean m) :
     m=1 ∨ (∃ p j, PrimeFactor p ∧ m=p^(j+1)) ∨
-      ∃ T, 0 < T ∧ T%2=0 ∧ ReturnsN (base*m) T ∧ 49*T≤96*(base*m) := by
+      ∃ T, 0 < T ∧ T%2=0 ∧ ReturnsN (base*m) T ∧ 49*T ≤ 96*(base*m) := by
   by_cases one : m=1
   · exact Or.inl one
   obtain ⟨h,pos,r,_,split⟩:=clean_period m (by omega) ok
@@ -1348,7 +1348,7 @@ theorem earlier_of_period {n t P : Nat} (nz : 0 < n) (odd : t%2=1) (pp : 0 < P)
     ∃ i, 0 < i ∧ i < t ∧ n∣fib i+8 := by
   letI : NeZero n := ⟨by omega⟩
   have rt:=phase_of_ret ret
-  by_cases small : P≤t
+  by_cases small : P ≤ t
   · have pos : 0 < t%P := by
       by_cases z : t%P=0
       · have d:=Nat.dvd_of_mod_eq_zero z
@@ -1421,7 +1421,7 @@ private theorem hit_mod {n m T t : Nat} [NeZero m] (d : m∣n) (ret : phase m T=
   change (phase m t).2+8=0 at z
   rwa [index_mod ret] at z
 
-private theorem minus_shape {n : Nat} (hn : 8≤n) (even : n%2=0) (hit : n∣fib (n-7)+8) :
+private theorem minus_shape {n : Nat} (hn : 8 ≤ n) (even : n%2=0) (hit : n∣fib (n-7)+8) :
     n%3=1 ∧ ∃ b m, (b=2 ∨ b=10) ∧ 0 < m ∧ Clean m ∧ n=b*m := by
   have h2:=hit_mod (Nat.dvd_of_mod_eq_zero even) (show phase 2 3=(1,0) by decide +kernel) hit
   have tab : ∀ i : Fin 3, (phase 2 i.val).2+8=0 → i.val=0 := by decide +kernel
@@ -1442,16 +1442,16 @@ private theorem minus_shape {n : Nat} (hn : 8≤n) (even : n%2=0) (hit : n∣fib
   · exact ⟨10,n/10,Or.inr rfl,by omega,⟨by omega,by omega,by omega⟩,by omega⟩
   · exact ⟨2,n/2,Or.inl rfl,by omega,⟨by omega,by omega,by omega⟩,by omega⟩
 
-theorem minus_cofactor {p : Nat} (hp : PrimeFactor p) (c e : Nat) (big : 7≤2*c*p^e)
+theorem minus_cofactor {p : Nat} (hp : PrimeFactor p) (c e : Nat) (big : 7 ≤ 2*c*p^e)
     (hit : p∣fib (2*c*p^e-7)+8) :
-    p∣5 ∨ p∣fib (2*c+7)+8 ∨ p∣fib (if 2*c≤7 then 7-2*c else 2*c-7)+8 := by
+    p∣5 ∨ p∣fib (2*c+7)+8 ∨ p∣fib (if 2*c ≤ 7 then 7-2*c else 2*c-7)+8 := by
   have pos:=hp.1
   letI : NeZero p := ⟨by omega⟩
   let i:=2*c*p^e-7
   have hi : i+7=2*c*p^e := by dsimp [i];omega
   have atpos (T u : Nat) (ret : phase p T=(1,0)) (eq : 2*c*p^e=T*u+2*c) :
-      p∣fib (if 2*c≤7 then 7-2*c else 2*c-7)+8 := by
-    by_cases short : 2*c≤7
+      p∣fib (if 2*c ≤ 7 then 7-2*c else 2*c-7)+8 := by
+    by_cases short : 2*c ≤ 7
     · rw [if_pos short]
       have idx : i+(7-2*c)=T*u+0 := by omega
       exact residue_transfer (t:=i) hit (inverse_odd i _ (by omega)
@@ -1476,7 +1476,7 @@ private theorem pow_one_mod3 (p j : Nat) (h : p%3=1) : p^j%3=1 := by
   | zero => rfl
   | succ j ih => rw [Nat.pow_succ,Nat.mul_mod,ih,h]
 
-private theorem exceptional107 (j : Nat) (big : 7≤10*107^(j+1)) :
+private theorem exceptional107 (j : Nat) (big : 7 ≤ 10*107^(j+1)) :
     ¬10*107^(j+1)∣fib (10*107^(j+1)-7)+8 := by
   intro hit
   have dv : 214∣10*107^(j+1) := ⟨5*107^j,by rw [Nat.pow_succ];grobner⟩
@@ -1494,7 +1494,7 @@ private theorem exceptional107 (j : Nat) (big : 7≤10*107^(j+1)) :
   · exact (by decide +kernel : (phase 214 3).2+8≠0) h
 
 private theorem smallprime_shape (b p j : Nat) (base : b=2 ∨ b=10) (hp : PrimeFactor p)
-    (ok : Clean (p^(j+1))) (hn : 8≤b*p^(j+1)) (mod3 : (b*p^(j+1))%3=1)
+    (ok : Clean (p^(j+1))) (hn : 8 ≤ b*p^(j+1)) (mod3 : (b*p^(j+1))%3=1)
     (hit : b*p^(j+1)∣fib (b*p^(j+1)-7)+8) : False := by
   have pd : p∣p^(j+1) := ⟨p^j,by rw [Nat.pow_succ,Nat.mul_comm]⟩
   have cp : Clean p := ⟨fun h=>ok.1 (Nat.dvd_trans h pd),
@@ -1503,7 +1503,7 @@ private theorem smallprime_shape (b p j : Nat) (base : b=2 ∨ b=10) (hp : Prime
   rcases base with h|h <;> subst b
   · have opts:=minus_cofactor hp 1 (j+1) (by omega) div
     change p∣5 ∨ p∣42 ∨ p∣13 at opts
-    have le : p≤42 := by rcases opts with h|h|h <;> have :=Nat.le_of_dvd (by decide) h <;> omega
+    have le : p ≤ 42 := by rcases opts with h|h|h <;> have :=Nat.le_of_dvd (by decide) h <;> omega
     have tbl : ∀ i : Fin 43, 1 < i.val → ¬2∣i.val → ¬3∣i.val → ¬5∣i.val →
         (i.val∣5 ∨ i.val∣42 ∨ i.val∣13) → i.val%3=1 := by decide +kernel
     have pr:=tbl ⟨p,by omega⟩ hp.1 cp.1 cp.2.1 cp.2.2 opts
@@ -1522,7 +1522,7 @@ private theorem smallprime_shape (b p j : Nat) (base : b=2 ∨ b=10) (hp : Prime
       · rcases hp.2 2 5 y with two|five
         · exact Or.inl two
         · exact Or.inr (Or.inr (Or.inl five))
-    have le : p≤107 := by rcases sel with h|h|h|h <;> have :=Nat.le_of_dvd (by decide) h <;> omega
+    have le : p ≤ 107 := by rcases sel with h|h|h|h <;> have :=Nat.le_of_dvd (by decide) h <;> omega
     have tbl : ∀ i : Fin 108, 1 < i.val → ¬2∣i.val → ¬3∣i.val → ¬5∣i.val →
         (i.val∣2 ∨ i.val∣3 ∨ i.val∣5 ∨ i.val∣107) → i.val=107 := by decide +kernel
     have fin:=tbl ⟨p,by omega⟩ hp.1 cp.1 cp.2.1 cp.2.2 sel
@@ -1531,10 +1531,10 @@ private theorem smallprime_shape (b p j : Nat) (base : b=2 ∨ b=10) (hp : Prime
     exact exceptional107 j (by omega) hit
 
 /-- 10 is the only possible even A214790 term. -/
-theorem minus_even_earlier (n : Nat) (start : 8≤n) (even : n%2=0) (neq : n≠10)
+theorem minus_even_earlier (n : Nat) (start : 8 ≤ n) (even : n%2=0) (neq : n≠10)
     (hit : n∣fib (n-7)+8) : ∃ i, 0 < i ∧ i < n-7 ∧ n∣fib i+8 := by
-  by_cases small : n≤343
-  · have tab : ∀ i : Fin 344, 8≤i.val → i.val%2=0 →
+  by_cases small : n ≤ 343
+  · have tab : ∀ i : Fin 344, 8 ≤ i.val → i.val%2=0 →
         i.val∣(power (i.val-7)).2+8 → i.val=10 := by decide +kernel
     have eq:=tab ⟨n,by omega⟩ start even (by simpa only [fib_power] using hit)
     exact False.elim (neq eq)
@@ -1547,7 +1547,7 @@ theorem minus_even_earlier (n : Nat) (start : 8≤n) (even : n%2=0) (neq : n≠1
 
 def firstHit (n t : Nat) : Prop := 0 < t ∧ n∣fib t+8 ∧ ∀ i, 0 < i → i < t → ¬ n∣fib i+8
 
-theorem minus_even_iff (n : Nat) (start : 8≤n) (even : n%2=0) : firstHit n (n-7) ↔ n=10 := by
+theorem minus_even_iff (n : Nat) (start : 8 ≤ n) (even : n%2=0) : firstHit n (n-7) ↔ n=10 := by
   constructor
   · intro h
     by_cases good : n=10
@@ -1600,7 +1600,7 @@ private theorem times_four {u v a b : Nat} (cop : Nat.Coprime a b)
     simpa only [e] using ret_multiple rb u
 
 private theorem three_clean (m : Nat) (hm : 1 < m) (ok : Clean m) :
-    twoBases m ∨ ∃ h, 0 < h ∧ ReturnsN m (4*h) ∧ 343*h≤64*m := by
+    twoBases m ∨ ∃ h, 0 < h ∧ ReturnsN m (4*h) ∧ 343*h ≤ 64*m := by
   obtain ⟨p,prime,pd⟩:=choose_prime m hm
   obtain ⟨e,r,eq,nd⟩:=peel prime.1 m (by omega)
   cases e with
@@ -1633,7 +1633,7 @@ private theorem seed_lift (p h : Nat) (r : ReturnsN p (4*h)) (e : Nat) :
     simpa only [Nat.mul_assoc] using l
 
 private theorem strip_three (m : Nat) (pos : 0 < m) (odd : ¬2∣m) (five : ¬5∣m) :
-    twoBases m ∨ ∃ h, 0 < h ∧ ReturnsN m (4*h) ∧ 147*h≤32*m := by
+    twoBases m ∨ ∃ h, 0 < h ∧ ReturnsN m (4*h) ∧ 147*h ≤ 32*m := by
   have p3:=basePrime 3 (Or.inl rfl)
   obtain ⟨a,s,eq,nd⟩:=peel p3.1 m pos
   have sd : s∣m := ⟨3^a,eq.trans (Nat.mul_comm _ _)⟩
@@ -1665,7 +1665,7 @@ private theorem strip_three (m : Nat) (pos : 0 < m) (odd : ¬2∣m) (five : ¬5�
 /-- An odd modulus outside the two-base family (after removing powers of 5)
 has a uniformly short Fibonacci period. -/
 theorem odd_shape (n : Nat) (pos : 0 < n) (odd : n%2=1) :
-    (∃ a m, n=5^a*m ∧ twoBases m) ∨ ∃ T, 0 < T ∧ ReturnsN n T ∧ 147*T≤128*n := by
+    (∃ a m, n=5^a*m ∧ twoBases m) ∨ ∃ T, 0 < T ∧ ReturnsN n T ∧ 147*T ≤ 128*n := by
   have p5:=basePrime 5 (Or.inr rfl)
   obtain ⟨a,m,eq,nd⟩:=peel p5.1 n pos
   have md : m∣n := ⟨5^a,eq.trans (Nat.mul_comm _ _)⟩
@@ -1754,7 +1754,7 @@ open scoped Fin.NatCast
 open Lean.Grind.Semiring
 
 theorem ord_min {m : Nat} [NeZero m] (B : Nat) (pos : 0 < B) (ret : phase m B=(1,0)) :
-    ∃ d, 0 < d ∧ phase m d=(1,0) ∧ ∀ j, 0 < j → phase m j=(1,0) → d≤j := by
+    ∃ d, 0 < d ∧ phase m d=(1,0) ∧ ∀ j, 0 < j → phase m j=(1,0) → d ≤ j := by
   induction B using Nat.strongRecOn with
   | ind B ih =>
     by_cases smaller : ∃ j, 0 < j ∧ j < B ∧ phase m j=(1,0)
@@ -1766,7 +1766,7 @@ theorem ord_min {m : Nat} [NeZero m] (B : Nat) (pos : 0 < B) (ret : phase m B=(1
       · omega
 
 theorem ord_divides {m d : Nat} [NeZero m] (pos : 0 < d) (r : phase m d=(1,0))
-    (least : ∀ j,0 < j → phase m j=(1,0) → d≤j) {a : Nat} (ha : phase m a=(1,0)) :
+    (least : ∀ j,0 < j → phase m j=(1,0) → d ≤ j) {a : Nat} (ha : phase m a=(1,0)) :
     d∣a := by
   apply Nat.dvd_of_mod_eq_zero
   by_cases z : a%d=0
@@ -1830,7 +1830,7 @@ theorem to_pair_return {m t : Nat} (r : ReturnsN m t) : A214791PrimePowers.Retur
   · refine ⟨(a:Int)+(b:Int),?_⟩
     rw [x,y];push_cast;grobner
 
-theorem from_pair_return {m t : Nat} (ht : 2≤t) (r : A214791PrimePowers.Returns m t) :
+theorem from_pair_return {m t : Nat} (ht : 2 ≤ t) (r : A214791PrimePowers.Returns m t) :
     ReturnsN m t := by
   unfold A214791PrimePowers.Returns at r
   rw [pair_ident] at r
@@ -1839,7 +1839,7 @@ theorem from_pair_return {m t : Nat} (ht : 2≤t) (r : A214791PrimePowers.Return
     induction s with
     | zero => decide
     | succ s ih => change 0 < (power (s+1)).1+(power (s+1)).2;omega
-  have one : 1≤(power t).1 := by
+  have one : 1 ≤ (power t).1 := by
     obtain ⟨s,rfl⟩ : ∃ s,t=s+2 := ⟨t-2,by omega⟩
     exact pos s
   have first : (m:Int)∣((power t).1:Int)-1 := by
@@ -1852,7 +1852,7 @@ theorem from_pair_return {m t : Nat} (ht : 2≤t) (r : A214791PrimePowers.Return
   exact ⟨a,b,by omega,hb⟩
 
 theorem base_period {p : Nat} (pr : IsPrimeN p) (odd : ¬2∣p) :
-    ∃ h,0 < h ∧ h≤p ∧ ReturnsN p (4*h) := by
+    ∃ h,0 < h ∧ h ≤ p ∧ ReturnsN p (4*h) := by
   by_cases three:p=3
   · subst p;exact ⟨2,by decide,by decide,ret_of_phase (by decide) (by decide +kernel)⟩
   by_cases five:p=5
@@ -1860,12 +1860,12 @@ theorem base_period {p : Nat} (pr : IsPrimeN p) (odd : ¬2∣p) :
   have clean : Clean p := ⟨odd,fun d=>by rcases pr.2 3 d with e|e <;> omega,
     fun d=>by rcases pr.2 5 d with e|e <;> omega⟩
   obtain ⟨h,pos,ret,bound⟩:=pp_period pr clean 0
-  have boundp : 7*h≤4*p := by simpa using bound
+  have boundp : 7*h ≤ 4*p := by simpa using bound
   have retp : ReturnsN p (4*h) := by simpa using ret
   exact ⟨h,pos,by omega,retp⟩
 
 theorem all_periods (n : Nat) (nz : 0 < n) (odd : ¬2∣n) :
-    ∃ h,0 < h ∧ h≤n ∧ ReturnsN n (4*h) := by
+    ∃ h,0 < h ∧ h ≤ n ∧ ReturnsN n (4*h) := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
     by_cases one:n=1
@@ -1909,7 +1909,7 @@ theorem odd_square_divisor_earlier {p n : Nat} (pr : IsPrimeN p) (away : p≠3 �
   have oddp : ¬2∣p := fun d=>no2 (Nat.dvd_trans d pd)
   have large : 4 < p := by have:=pr.1;omega
   obtain ⟨e,m,eq,nd⟩:=peel pr.1 n nz
-  have e2 : 2≤e := by
+  have e2 : 2 ≤ e := by
     cases e with
     | zero => simp only [Nat.pow_zero,Nat.one_mul] at eq;exact False.elim (nd (eq ▸ pd))
     | succ e =>
@@ -1932,16 +1932,16 @@ theorem odd_square_divisor_earlier {p n : Nat} (pr : IsPrimeN p) (away : p≠3 �
   rw [Nat.mul_assoc] at a
   rw [show 4*v*u=4*(u*v) by grobner] at b
   have r : ReturnsN n (4*(u*v)) := eq ▸ coprime_ret ((cp_of_prime pr nd).pow_left e) a b
-  have pbound : 4*p≤p^e := by
-    have b:=Nat.mul_le_mul_right p (show 4≤p by omega)
+  have pbound : 4*p ≤ p^e := by
+    have b:=Nat.mul_le_mul_right p (show 4 ≤ p by omega)
     have c:=Nat.pow_le_pow_right (n:=p) (by omega) e2
     rw [Nat.pow_succ p 1,Nat.pow_one] at c;omega
-  have bd : 4*(u*v)≤n := by
+  have bd : 4*(u*v) ≤ n := by
     rw [eq,←Nat.mul_assoc]
     exact Nat.mul_le_mul (Nat.le_trans (Nat.mul_le_mul_left 4 bu) pbound) bv
   have big : 8 < n := by
     have bound:=Nat.le_of_dvd nz square
-    have pp:=Nat.mul_le_mul (show 5≤p by omega) (show 5≤p by omega)
+    have pp:=Nat.mul_le_mul (show 5 ≤ p by omega) (show 5 ≤ p by omega)
     rw [Nat.pow_succ,Nat.pow_one] at bound;omega
   letI : NeZero n := ⟨by omega⟩
   let T:=4*(u*v)
@@ -1979,7 +1979,7 @@ private theorem checks13 : ∀ i : Fin 28,
     ((state 2197 (169*i.val+162)).1+8)%2197≠0 := by decide +kernel
 
 /-- Neither terminal congruence is possible for odd multiples of 27 or 2197. -/
-theorem cubic_obstruction {n t : Nat} (odd : n%2=1) (side : t=n+7 ∨ (7≤n ∧ t=n-7))
+theorem cubic_obstruction {n t : Nat} (odd : n%2=1) (side : t=n+7 ∨ (7 ≤ n ∧ t=n-7))
     (hit : n∣fib t+8) : ¬27∣n ∧ ¬2197∣n := by
   constructor
   · intro d
@@ -2191,7 +2191,7 @@ theorem even_inverse {q i j : Nat} [NeZero q] (even : j%2=0) (neg : phase q (i+j
     _ = u*(a*v+b*u+b*v)-v*(a*u+b*v) := inverse_algebra a b u v
     _ = v := by rw [g,f];grobner
 
-theorem power_factor {p i j : Nat} (le : i≤j) : p^i∣p^j := by
+theorem power_factor {p i j : Nat} (le : i ≤ j) : p^i∣p^j := by
   refine ⟨p^(j-i),?_⟩
   have eq : j=i+(j-i) := by omega
   exact (congrArg (fun k : Nat=>p^k) eq).trans (Nat.pow_add p i (j-i))
@@ -2202,10 +2202,10 @@ namespace A214791TwicePrime
 open scoped Fin.NatCast
 open Lean.Grind.Semiring
 
-private theorem minus_terminal {c q : Nat} [NeZero q] (cp : 7≤c) (odd : c%2=1)
+private theorem minus_terminal {c q : Nat} [NeZero q] (cp : 7 ≤ c) (odd : c%2=1)
     (qp : 1 < q) (hit : q∣fib (c*q-7)+8) :
     (phase q q=(0,1) → q∣fib (c-7)+8) ∧ (phase q q=(1,-1) → q∣fib (c+7)+8) := by
-  have hi : 7≤c*q := Nat.le_trans cp (Nat.le_mul_of_pos_right _ (by omega))
+  have hi : 7 ≤ c*q := Nat.le_trans cp (Nat.le_mul_of_pos_right _ (by omega))
   constructor
   · intro split
     have eq : c*q-7=(q-1)*c+(c-7) := by
@@ -2254,7 +2254,7 @@ theorem minus_square_cofactor {p q : Nat} (choice : p=3 ∨ p=13) (hq : PrimeFac
         · exact Or.inl x
         · exact Or.inr (Or.inl x)
       · rcases hq.2 3 3 d with x|x <;> exact Or.inr (Or.inr x)
-    have bound : q≤199 := by rcases sel with d|d|d <;> have :=Nat.le_of_dvd (by decide) d <;> omega
+    have bound : q ≤ 199 := by rcases sel with d|d|d <;> have :=Nat.le_of_dvd (by decide) d <;> omega
     have tab2 : ∀ i : Fin 200,1 < i.val → i.val%8=1 → ¬(i.val∣5 ∨ i.val∣199 ∨ i.val∣3) := by decide +kernel
     exact tab2 ⟨q,by omega⟩ qp res sel
   · have mod169:=terminal_residue (Nat.dvd_mul_right 169 q) hit (by decide : 0 < 364) (by decide +kernel)
@@ -2287,7 +2287,7 @@ theorem minus_square_cofactor {p q : Nat} (choice : p=3 ∨ p=13) (hq : PrimeFac
               · exact Or.inr (Or.inr (Or.inl v))
             · exact Or.inr (Or.inr (Or.inr (Or.inl v)))
           · exact Or.inr (Or.inr (Or.inr (Or.inr v)))
-        have bd : q≤1427 := by rcases factors with d|d|d|d|d <;> have :=Nat.le_of_dvd (by decide) d <;> omega
+        have bd : q ≤ 1427 := by rcases factors with d|d|d|d|d <;> have :=Nat.le_of_dvd (by decide) d <;> omega
         have only : ∀ i : Fin 1428, i.val%28=27 → (i.val∣2 ∨ i.val∣3 ∨ i.val∣83 ∨ i.val∣211 ∨ i.val∣1427) → i.val=83 ∨ i.val=1427 := by decide +kernel
         have eq:=only ⟨q,by omega⟩ res factors;change q=83 ∨ q=1427 at eq
         rcases eq with h|h <;> subst q
@@ -2302,7 +2302,7 @@ theorem minus_square_cofactor {p q : Nat} (choice : p=3 ∨ p=13) (hq : PrimeFac
 end A214791TwicePrime
 
 namespace A214791PrimePowers
-private theorem minus_root_constraint (n : Nat) (big : 13≤n) (odd : n%2=1) (hit : n ∣ (pair (n-7)).1+8) :
+private theorem minus_root_constraint (n : Nat) (big : 13 ≤ n) (odd : n%2=1) (hit : n ∣ (pair (n-7)).1+8) :
     let z := ((pair (n-7)).2 : Int)
     (n:Int) ∣ (z-5)*(z+13) := by
   let f := ((pair (n-7)).1 : Int)
@@ -2322,7 +2322,7 @@ private theorem minus_root_constraint (n : Nat) (big : 13≤n) (odd : n%2=1) (hi
 private theorem minus_power_returns (p e n : Nat) (nz : (p:Int) ≠ 0)
     (prime : ∀ x y : Int, (p:Int) ∣ x*y → (p:Int) ∣ x ∨ (p:Int) ∣ y)
     (away : ¬ (p:Int) ∣ 18) (divides : p^e ∣ n)
-    (big : 13≤n) (odd : n%2=1) (hit : n ∣ (pair (n-7)).1+8) :
+    (big : 13 ≤ n) (odd : n%2=1) (hit : n ∣ (pair (n-7)).1+8) :
     Returns (p^e) (n-1) ∨ Returns (p^e) (2*(n-13)) := by
   let z := ((pair (n-7)).2:Int)
   have iq := Int.ofNat_dvd.mpr divides
@@ -2346,7 +2346,7 @@ private theorem minus_power_returns (p e n : Nat) (nz : (p:Int) ≠ 0)
   rwa [show n-13+12=n-1 by omega] at res
 theorem minus_unchanged (p e n r : Nat) (hp : 1 < p) (divs : ∀ d,d∣p → d=1 ∨ d=p)
     (ne : ¬(p=2 ∨ p=3 ∨ p=13)) (pd : p∣n) (qd : p^e∣n)
-    (big : 13≤n) (odd : n%2=1) (hit : n∣(pair (n-7)).1+8) (base : Returns p r) :
+    (big : 13 ≤ n) (odd : n%2=1) (hit : n∣(pair (n-7)).1+8) (base : Returns p r) :
     Returns (p^e) r := by
   obtain ⟨_,away,not13⟩:=prime_conditions p hp ne divs
   have prime:=euclid p divs
@@ -2368,7 +2368,7 @@ theorem minus_unchanged (p e n r : Nat) (hp : 1 < p) (divs : ∀ d,d∣p → d=1
 end A214791PrimePowers
 
 namespace A214791TwicePrime
-theorem minus_no_five {n : Nat} (big : 7≤n) (odd : n%2=1) (hit : n∣fib (n-7)+8) : ¬5∣n := by
+theorem minus_no_five {n : Nat} (big : 7 ≤ n) (odd : n%2=1) (hit : n∣fib (n-7)+8) : ¬5∣n := by
   intro d
   have z:=terminal_residue d hit (by decide : 0 < 20) (by decide +kernel)
   have cases : (n-7)%20=8 ∨ (n-7)%20=18 := by omega
@@ -2377,7 +2377,7 @@ theorem minus_no_five {n : Nat} (big : 7≤n) (odd : n%2=1) (hit : n∣fib (n-7)
   · exact (by decide +kernel : ((A214791PrimePowers.state 5 18).1+8)%5≠0) z
 
 theorem minus_square_divisor_earlier {p n : Nat} (pr : IsPrimeN p) (away : p≠3 ∧ p≠13)
-    (start : 8≤n) (odd : n%2=1) (square : p^(2 : Nat)∣n) (hit : n∣fib (n-7)+8) :
+    (start : 8 ≤ n) (odd : n%2=1) (square : p^(2 : Nat)∣n) (hit : n∣fib (n-7)+8) :
     ∃ i,0 < i ∧ i < n-7 ∧ n∣fib i+8 := by
   have nz : 0 < n := by omega
   have p2 : p∣p^(2 : Nat) := ⟨p,by rw [Nat.pow_succ,Nat.pow_one]⟩
@@ -2387,13 +2387,13 @@ theorem minus_square_divisor_earlier {p n : Nat} (pr : IsPrimeN p) (away : p≠3
   have large : 4 < p := by have:=pr.1;omega
   have nf:=minus_no_five (by omega) odd hit
   have p5 : p≠5 := fun e=>nf (e ▸ pd)
-  have six : 6≤p := by omega
+  have six : 6 ≤ p := by omega
   have mr:=Nat.le_of_dvd nz square
   have ge:=Nat.mul_le_mul six six
   rw [Nat.pow_succ,Nat.pow_one] at mr
-  have big13 : 13≤n := by omega
+  have big13 : 13 ≤ n := by omega
   obtain ⟨e,m,eq,nd⟩:=peel pr.1 n nz
-  have e2 : 2≤e := by
+  have e2 : 2 ≤ e := by
     cases e with
     | zero => simp only [Nat.pow_zero,Nat.one_mul] at eq;exact False.elim (nd (eq ▸ pd))
     | succ e =>
@@ -2416,7 +2416,7 @@ theorem minus_square_divisor_earlier {p n : Nat} (pr : IsPrimeN p) (away : p≠3
   rw [Nat.mul_assoc] at a
   rw [show 4*v*u=4*(u*v) by grobner] at b
   have r : ReturnsN n (4*(u*v)) := eq ▸ coprime_ret ((cp_of_prime pr nd).pow_left e) a b
-  have pbound : 4*p+8≤p^e := by
+  have pbound : 4*p+8 ≤ p^e := by
     have lhs:=Nat.mul_le_mul_right p six
     have rhs:=Nat.pow_le_pow_right (n:=p) (by omega) e2
     rw [Nat.pow_succ p 1,Nat.pow_one] at rhs;omega
@@ -2445,7 +2445,7 @@ open Lean.Grind.Semiring
 
 private def opposite {q : Nat} (z : Fin q × Fin q) := (-z.1,-z.2)
 
-private theorem minus_phase_at_n {q n : Nat} [NeZero q] (pr : PrimeFactor q) (big : 7≤n)
+private theorem minus_phase_at_n {q n : Nat} [NeZero q] (pr : PrimeFactor q) (big : 7 ≤ n)
     (odd : n%2=1) (hit : q∣fib (n-7)+8) :
     phase q n=phase q 1 ∨ phase q n=opposite (phase q 13) := by
   let t:=n-7;let a:=(phase q t).1;let b:=(phase q t).2
@@ -2535,7 +2535,7 @@ private theorem quarter_split {p q : Nat} [NeZero q] (oddp : p%2=1) (oddq : q%2=
 
 private theorem minus_shortened {p q S B : Nat} [NeZero p] [NeZero q] (big : 55 < p*q)
     (pp : 2 < p) (qq : 2 < q) (qo : q%2=1) (cp : p.Coprime q)
-    (bp : 0 < B) (be : B%2=0) (boundB : B≤p+1) (pr : ReturnsN p (2*B)) (qr : phase q q=(1,-1))
+    (bp : 0 < B) (be : B%2=0) (boundB : B ≤ p+1) (pr : ReturnsN p (2*B)) (qr : phase q q=(1,-1))
     (sp : 0 < S) (short : S < 2*(q+1)) (sr : phase q S=(1,0))
     (hit : p*q∣fib (p*q-7)+8) : ∃ i,0 < i ∧ i < p*q-7 ∧ p*q∣fib i+8 := by
   obtain ⟨d,dp,dr,minimal⟩:=ord_min S sp sr
@@ -2560,7 +2560,7 @@ private theorem minus_shortened {p q S B : Nat} [NeZero p] [NeZero q] (big : 55 
       have doubled : 2*(q+1)=2*(d*(k/2)) := by rw [eq,ks];grobner
       omega
     · omega
-  have kbig : 3≤k := by
+  have kbig : 3 ≤ k := by
     by_cases one:k=1
     · rw [one,Nat.mul_one] at eq;omega
     · omega
@@ -2578,16 +2578,16 @@ private theorem minus_shortened {p q S B : Nat} [NeZero p] [NeZero q] (big : 55 
     rw [e];exact ret_multiple pr _
   have rq : ReturnsN q P := by
     dsimp only [P];rw [Nat.mul_comm];exact ret_multiple (ret_of_phase (by omega) dr) _
-  have triple : 3*d≤2*(q+1) := by
+  have triple : 3*d ≤ 2*(q+1) := by
     rw [eq,Nat.mul_comm d k];exact Nat.mul_le_mul_right _ kbig
   have bound:=Nat.mul_le_mul_left (B/2) triple
   have pe : 2*(B/2)=B := by omega
-  have b : 3*P≤B*(q+1) := by
+  have b : 3*P ≤ B*(q+1) := by
     dsimp only [P];conv => rhs;rw [←pe]
     simpa only [Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm] using bound
   have fullbound := Nat.le_trans b (Nat.mul_le_mul_right (q+1) boundB)
-  have pq:=Nat.mul_le_mul_left p (show 3≤q by omega)
-  have qq':=Nat.mul_le_mul_right q (show 3≤p by omega)
+  have pq:=Nat.mul_le_mul_left p (show 3 ≤ q by omega)
+  have qq':=Nat.mul_le_mul_right q (show 3 ≤ p by omega)
   have exp : (p+1)*(q+1)=p*q+p+q+1 := by grobner
   exact early (by omega) (Nat.mul_pos (by omega) dp) (by omega) (coprime_ret cp rp rq) hit
 
@@ -2598,7 +2598,7 @@ theorem minus_semiprime_earlier {p q : Nat} (lt : p < q) (hp : IsPrimeN p) (hq :
   have pp:=hp.1;have qq:=hq.1
   letI : NeZero p:=⟨by omega⟩;letI : NeZero q:=⟨by omega⟩
   have cop:=cp_of_prime hp (show ¬p∣q from fun d=>by rcases hq.2 p d with e|e <;> omega)
-  have bd:=Nat.mul_le_mul (show 3≤p by omega) (show 3≤q by omega)
+  have bd:=Nat.mul_le_mul (show 3 ≤ p by omega) (show 3 ≤ q by omega)
   have odd : (p*q)%2=1 := by rw [Nat.mul_mod,po,qo]
   have nf:=minus_no_five (by omega) odd hit
   have five (u : Nat) (pr : IsPrimeN u) (d:u∣p*q) : ¬u∣5 := by
@@ -2606,18 +2606,18 @@ theorem minus_semiprime_earlier {p q : Nat} (lt : p < q) (hp : IsPrimeN p) (hq :
     have tab : ∀ i : Fin 6,1 < i.val → i.val∣5 → i.val=5 := by decide +kernel
     exact nf ((tab ⟨u,by omega⟩ pr.1 fd) ▸ d)
   have dp:=Nat.dvd_mul_right p q;have dq:=Nat.dvd_mul_left q p
-  by_cases small:p*q≤55
+  by_cases small:p*q ≤ 55
   · have tab : ∀ n : Fin 56, ∀ i j : Fin 19,2 < i.val → i.val < j.val → i.val%2=1 → j.val%2=1 →
         n.val=i.val*j.val → n.val∣(power (n.val-7)).2+8 →
         ∃ k : Fin 50,0 < k.val ∧ k.val < n.val-7 ∧ n.val∣(power k.val).2+8 := by decide +kernel
-    have qbound:=Nat.mul_le_mul_right q (show 3≤p by omega)
+    have qbound:=Nat.mul_le_mul_right q (show 3 ≤ p by omega)
     obtain ⟨k,pk,bk,dk⟩:=tab ⟨p*q,by omega⟩ ⟨p,by omega⟩ ⟨q,by omega⟩ (show 2 < p by omega)
       lt po qo rfl (by simpa only [fib_power] using hit)
     exact ⟨k.val,pk,bk,by simpa only [fib_power] using dk⟩
   have big : 55 < p*q := by omega
   have phases:=minus_phase_at_n (euclid hq) (by omega) odd (Nat.dvd_trans dq hit)
   have qlo : 11 < q := by
-    by_cases smallq:q≤11
+    by_cases smallq:q ≤ 11
     · have tab : ∀ i j : Fin 12, i.val < j.val → i.val%2=1 → j.val%2=1 →
           i.val*j.val > 55 → i.val*j.val∣(power (i.val*j.val-7)).2+8 → False := by decide +kernel
       exact False.elim (tab ⟨p,by omega⟩ ⟨q,by omega⟩ lt po qo big (by simpa only [fib_power] using hit))
@@ -2649,7 +2649,7 @@ theorem minus_semiprime_earlier {p q : Nat} (lt : p < q) (hp : IsPrimeN p) (hq :
           rw [show T=2*(p+1)*((p-1)/2) by dsimp only [T];grobner]
           exact ret_multiple (ret_of_phase pp (inert_period pi)) _
         have b : ReturnsN q T := by dsimp only [T];rw [Nat.mul_comm];exact ret_multiple (ret_of_phase qq r) _
-        have minq : p+2≤q := by omega
+        have minq : p+2 ≤ q := by omega
         have lo :=Nat.mul_le_mul_left p minq
         have e : T+1=p*p := by
           dsimp only [T]
@@ -2672,7 +2672,7 @@ theorem minus_semiprime_earlier {p q : Nat} (lt : p < q) (hp : IsPrimeN p) (hq :
           exact ret_multiple (ret_of_phase qq (split_period qq qs)) _
         have qe:q-1+1=q := by omega
         have exp : 2*T+p+1=p*q+q := by dsimp only [T];grobner
-        have lo:=Nat.mul_le_mul_right q (show 3≤p by omega)
+        have lo:=Nat.mul_le_mul_right q (show 3 ≤ p by omega)
         exact early (by omega) (Nat.mul_pos (by omega) (by omega)) (by change T < p*q-7;omega) (coprime_ret cop a b) hit
   · obtain ⟨S,sp,sh,sr⟩:=minus_inert_short lt qlo po qi phases
     rcases roots (euclid hp) with div|ps|pi
@@ -2688,7 +2688,7 @@ end A214791TwicePrime
 
 namespace A214791TwicePrime
 
-theorem minus_cube_free (n : Nat) (start : 8≤n) (odd : n%2=1) (f : firstHit n (n-7)) :
+theorem minus_cube_free (n : Nat) (start : 8 ≤ n) (odd : n%2=1) (f : firstHit n (n-7)) :
     ∀ p, IsPrimeN p → ¬p^(3 : Nat)∣n := by
   intro p pr d
   have obs:=cubic_obstruction odd (Or.inr ⟨by omega,rfl⟩) f.2.1
@@ -2700,10 +2700,10 @@ theorem minus_cube_free (n : Nat) (start : 8≤n) (odd : n%2=1) (f : firstHit n 
     (Nat.dvd_trans (power_factor (i:=2) (j:=3) (by decide)) d) f.2.1
   exact f.2.2 i pos lt hit
 
-private theorem minus_pure_term (p e : Nat) (pr : IsPrimeN p) (start : 8≤p^e) (odd : p^e%2=1)
+private theorem minus_pure_term (p e : Nat) (pr : IsPrimeN p) (start : 8 ≤ p^e) (odd : p^e%2=1)
     (f : firstHit (p^e) (p^e-7)) : IsPrimeN (p^e) := by
   have c:=minus_cube_free _ start odd f p pr
-  by_cases high:3≤e
+  by_cases high:3 ≤ e
   · exact False.elim (c (power_factor high))
   have cases : e=0 ∨ e=1 ∨ e=2 := by omega
   rcases cases with e|e|e <;> subst e
@@ -2718,7 +2718,7 @@ private theorem minus_pure_term (p e : Nat) (pr : IsPrimeN p) (start : 8≤p^e) 
 
 set_option maxRecDepth 10000 in
 /-- On the odd branch the first positive Fibonacci hit at n−7 forces n to be prime. -/
-theorem minus_first_implies_prime (n : Nat) (start : 8≤n) (odd : n%2=1) (first : firstHit n (n-7)) : IsPrimeN n := by
+theorem minus_first_implies_prime (n : Nat) (start : 8 ≤ n) (odd : n%2=1) (first : firstHit n (n-7)) : IsPrimeN n := by
   obtain ⟨a,p,q,b,c,hp,hq,eq⟩:=odd_first_hit_shape n odd (Or.inr first)
   have notfive:=minus_no_five (by omega) odd first.2.1
   cases a with
@@ -2752,7 +2752,7 @@ theorem minus_first_implies_prime (n : Nat) (start : 8≤n) (odd : n%2=1) (first
         have po:=oddbase p pp;have qo:=oddbase q qq
         have cubes:=minus_cube_free n start odd first
         have small (r j : Nat) (pr : IsPrimeN r) (d : r^(j+1)∣n) : j=0 ∨ j=1 := by
-          by_cases big : 3≤j+1
+          by_cases big : 3 ≤ j+1
           · exact False.elim (cubes r pr (Nat.dvd_trans (power_factor big) d))
           · omega
         have exception (r : Nat) (pr : IsPrimeN r) (d : r^(2 : Nat)∣n) : r=3 ∨ r=13 := by
@@ -2797,12 +2797,12 @@ private theorem agreesWithNatFib (n : Nat) : A214791TwicePrime.fib n=Nat.fib n :
 
 
 private theorem first_of_least (n k : Nat)
-    (least : IsLeast (fun j : Nat => 2≤j ∧ n∣Nat.fib (j-1)+8) k) :
-    2≤k ∧ A214791TwicePrime.firstHit n (k-1) := by
+    (least : IsLeast (fun j : Nat => 2 ≤ j ∧ n∣Nat.fib (j-1)+8) k) :
+    2 ≤ k ∧ A214791TwicePrime.firstHit n (k-1) := by
   obtain ⟨⟨lo,hit⟩,minimal⟩:=least
   refine ⟨lo,by omega,by simpa only [agreesWithNatFib] using hit,?_⟩
   intro i pos lt hi
-  have mem : 2≤i+1 ∧ n∣Nat.fib (i+1-1)+8 := by
+  have mem : 2 ≤ i+1 ∧ n∣Nat.fib (i+1-1)+8 := by
     refine ⟨by omega,?_⟩
     simpa only [Nat.add_sub_cancel,agreesWithNatFib] using hi
   have bd:=minimal mem
