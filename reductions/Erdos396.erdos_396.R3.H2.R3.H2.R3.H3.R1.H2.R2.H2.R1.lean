@@ -12,8 +12,8 @@ squares in the window. Both the width and the truncation are variable.
 The block-count and telescoping arguments extend the fixed-width square
 sieve in Erdos396.erdos_396.R1.H2.R1.H2.R1.H2.R1. The root cutoff U is
 specified by an integer power inequality so that rounding is explicit.
-The explicit endpoint 182144294999999 handles k ≤ 5, including the
-small-prime congruences. The outstanding existence question is H2 for k ≥ 6.
+The explicit endpoint 355740166065303179999999 handles k ≤ 6, including the
+small-prime congruences. The outstanding existence question is H2 for k ≥ 7.
 -/
 
 namespace OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R2_H2_R1
@@ -30,7 +30,7 @@ def H1 : Prop :=
         ¬ p ^ (s + 2) ∣ A * (u + 1) - 1 - i
 
 def H2 : Prop :=
-  ∀ k : ℕ, 6 ≤ k → ∃ B A s T U : ℕ, k + 1 ≤ B ∧ k + 2 ≤ A ∧
+  ∀ k : ℕ, 7 ≤ k → ∃ B A s T U : ℕ, k + 1 ≤ B ∧ k + 2 ≤ A ∧
     (∀ p : ℕ, p.Prime → (p ∣ A ↔ p ≤ B)) ∧
     (∀ p : ℕ, p.Prime → p ≤ k+1 → p^(k+1) ∣ A) ∧
     A * T < (U + 1) ^ (s + 2) ∧
@@ -162,29 +162,192 @@ lemma bounded_windows (K n : ℕ) (factors : List ℕ) (hKn : K < n)
       exact havoid ((padicValNat_dvd_iff_le (by omega : n-i ≠ 0)).mpr he)
     · simp [padicValNat.eq_zero_of_not_dvd hd]
 
+-- Lucas primality certificate from the merged repeated-11 reduction (PR #57031).
+set_option maxRecDepth 12000 in
+lemma prime_of_cert (p a : ℕ) (L : List ℕ) :
+    let power := Nat.binaryRec (motive := fun _ => ℕ) (1 % p)
+      (fun b _ t => (if b then a * (t * t) else t * t) % p)
+    (decide (1 < p) && (p - 1 == L.prod) && (power (p - 1) == 1) &&
+      L.all (fun q => power ((p - 1) / q) != 1)) = true →
+    (∀ q ∈ L, q.Prime) → p.Prime := by
+  intro power hc hL
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
+    bne_iff_ne, ne_eq] at hc
+  obtain ⟨⟨⟨hp, hprod⟩, hfull⟩, hall⟩ := hc
+  have cast_power (n : ℕ) : (power n : ZMod p) = (a : ZMod p) ^ n := by
+    induction n using Nat.binaryRec with
+    | zero => simp [power, Nat.binaryRec_zero, ZMod.natCast_mod]
+    | bit b n ih =>
+      unfold power
+      rw [Nat.binaryRec_eq b n (Or.inl (by
+        change ((1 % p) * (1 % p)) % p = 1 % p
+        simpa only [one_mul] using (Nat.mul_mod 1 1 p).symm))]
+      change (((if b then a * (power n * power n) else power n * power n) % p : ℕ) : ZMod p) =
+        (a : ZMod p) ^ (n.bit b)
+      rw [ZMod.natCast_mod]
+      cases b
+      · simp [Nat.bit, two_mul, pow_add, ih]
+      · simp [Nat.bit, pow_add, ih, mul_comm, pow_mul, pow_two]
+  have power_lt (n : ℕ) : power n < p := by
+    induction n using Nat.binaryRec with
+    | zero => exact Nat.mod_lt _ (by omega)
+    | bit b n _ =>
+      unfold power
+      rw [Nat.binaryRec_eq b n (Or.inl (by
+        change ((1 % p) * (1 % p)) % p = 1 % p
+        simpa only [one_mul] using (Nat.mul_mod 1 1 p).symm))]
+      exact Nat.mod_lt _ (by omega)
+  apply lucas_primality p (a : ZMod p)
+  · simpa only [hfull, Nat.cast_one] using (cast_power (p - 1)).symm
+  · intro q hq hqd h
+    rw [hprod] at hqd
+    obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hqd
+    have hqx' : q = x := (Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx
+    subst hqx'
+    have hcast : (power ((p - 1) / q) : ZMod p) = ((1 : ℕ) : ZMod p) := by
+      rw [cast_power, h, Nat.cast_one]
+    have hmod := (ZMod.natCast_eq_natCast_iff' _ _ _).mp hcast
+    exact hall q hx (by simpa only [Nat.mod_eq_of_lt (power_lt _), Nat.mod_eq_of_lt hp] using hmod)
+
+set_option maxRecDepth 30000 in
+private lemma cert11027 : Nat.Prime 11027 := by
+  apply prime_of_cert 11027 2 [2, 37, 149] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert15569 : Nat.Prime 15569 := by
+  apply prime_of_cert 15569 3 [2, 2, 2, 2, 7, 139] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert19309 : Nat.Prime 19309 := by
+  apply prime_of_cert 19309 6 [2, 2, 3, 1609] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert20233 : Nat.Prime 20233 := by
+  apply prime_of_cert 20233 5 [2, 2, 2, 3, 3, 281] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert68053 : Nat.Prime 68053 := by
+  apply prime_of_cert 68053 5 [2, 2, 3, 53, 107] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert17011 : Nat.Prime 17011 := by
+  apply prime_of_cert 17011 2 [2, 3, 3, 3, 3, 3, 5, 7] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert170111 : Nat.Prime 170111 := by
+  apply prime_of_cert 170111 13 [2, 5, 17011] (by decide +kernel)
+  norm_num [List.forall_mem_cons, cert17011]
+
+set_option maxRecDepth 30000 in
+private lemma cert284857 : Nat.Prime 284857 := by
+  apply prime_of_cert 284857 10 [2, 2, 2, 3, 11, 13, 83] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert706523 : Nat.Prime 706523 := by
+  apply prime_of_cert 706523 2 [2, 457, 773] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert872099 : Nat.Prime 872099 := by
+  apply prime_of_cert 872099 2 [2, 269, 1621] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert2311531 : Nat.Prime 2311531 := by
+  apply prime_of_cert 2311531 2 [2, 3, 5, 13, 5927] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert3258349 : Nat.Prime 3258349 := by
+  apply prime_of_cert 3258349 10 [2, 2, 3, 19, 31, 461] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert10273 : Nat.Prime 10273 := by
+  apply prime_of_cert 10273 10 [2, 2, 2, 2, 2, 3, 107] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert21573301 : Nat.Prime 21573301 := by
+  apply prime_of_cert 21573301 2 [2, 2, 3, 5, 5, 7, 10273] (by decide +kernel)
+  norm_num [List.forall_mem_cons, cert10273]
+
+set_option maxRecDepth 30000 in
+private lemma cert24001 : Nat.Prime 24001 := by
+  apply prime_of_cert 24001 14 [2, 2, 2, 2, 2, 2, 3, 5, 5, 5] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert21744907 : Nat.Prime 21744907 := by
+  apply prime_of_cert 21744907 7 [2, 3, 151, 24001] (by decide +kernel)
+  norm_num [List.forall_mem_cons, cert24001]
+
+set_option maxRecDepth 30000 in
+private lemma cert117679 : Nat.Prime 117679 := by
+  apply prime_of_cert 117679 3 [2, 3, 11, 1783] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert36715849 : Nat.Prime 36715849 := by
+  apply prime_of_cert 36715849 17 [2, 2, 2, 3, 13, 117679] (by decide +kernel)
+  norm_num [List.forall_mem_cons, cert117679]
+
+set_option maxRecDepth 30000 in
+private lemma cert42163027 : Nat.Prime 42163027 := by
+  apply prime_of_cert 42163027 2 [2, 3, 17, 353, 1171] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert51473047 : Nat.Prime 51473047 := by
+  apply prime_of_cert 51473047 3 [2, 3, 2281, 3761] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert61491401 : Nat.Prime 61491401 := by
+  apply prime_of_cert 61491401 3 [2, 2, 2, 5, 5, 131, 2347] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert353453 : Nat.Prime 353453 := by
+  apply prime_of_cert 353453 2 [2, 2, 11, 29, 277] (by decide +kernel)
+  norm_num [List.forall_mem_cons]
+
+set_option maxRecDepth 30000 in
+private lemma cert128584080683 : Nat.Prime 128584080683 := by
+  apply prime_of_cert 128584080683 2 [2, 59, 3083, 353453] (by decide +kernel)
+  norm_num [List.forall_mem_cons, cert353453]
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
-theorem finite_windows : ∀ k ≤ 5, ∃ m : ℕ, k < m ∧
+theorem finite_windows : ∀ k ≤ 6, ∃ m : ℕ, k < m ∧
     (∀ p : ℕ, p.Prime → p ≤ k+1 → p^(k+1) ∣ m+1) ∧
     (∀ p : ℕ, p.Prime → k+1 < p → ∀ i ≤ k,
       padicValNat p (m-i) ≤ m.centralBinom.factorization p) := by
   let factors : List ℕ :=
-    [23, 11399, 20089, 34583,
-     2, 1063, 21013, 4077221,
-     3, 11, 683, 1297, 6230759,
-     2, 2, 7, 7, 191, 317, 15348533,
-     5, 19, 19, 757, 1381, 96527,
-     2, 3, 523, 239873, 241981]
-  apply bounded_windows 5 182144294999999 factors
+    [43, 499, 170111, 2311531, 42163027,
+     2, 103, 5849, 15569, 872099, 21744907,
+     3, 17, 17, 233, 1693, 2383, 20233, 21573301,
+     2, 2, 719, 919, 3697, 6619, 19309, 284857,
+     5, 13, 19, 1697, 3907, 706523, 61491401,
+     2, 3, 461, 68053, 36715849, 51473047,
+     7, 11, 11027, 3258349, 128584080683]
+  apply bounded_windows 6 355740166065303179999999 factors
   · decide +kernel
   · decide +kernel
   · decide +kernel
-  · norm_num [factors, List.forall_mem_cons]
+  · norm_num [factors, List.forall_mem_cons, cert11027, cert15569, cert19309, cert20233, cert68053, cert170111, cert284857, cert706523, cert872099, cert2311531, cert3258349, cert21573301, cert21744907, cert36715849, cert42163027, cert51473047, cert61491401, cert128584080683]
   · decide +kernel
 
 theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R2.H2 := by
   intro hsieve hfind k
-  by_cases hk : k ≤ 5
+  by_cases hk : k ≤ 6
   · exact finite_windows k hk
   obtain ⟨B,A,s,T,U,hB,hA,hpr,hpow,hU,G,hGT,hcard,htest⟩ := hfind k (by omega)
   obtain ⟨bad,hbad,hgood⟩ := hsieve k B A s T U hA (by omega)
