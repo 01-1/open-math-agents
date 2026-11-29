@@ -26,7 +26,9 @@ def IsUpDown {n : ℕ} (σ : Equiv.Perm (Fin n)) : Prop :=
 
 /-- A000111, the Euler up/down numbers, via their permutation definition. -/
 noncomputable def eulerZigzag (n : ℕ) : ℕ :=
-  (Finset.univ.filter (fun σ : Equiv.Perm (Fin n) => IsUpDown σ)).card
+  by
+    classical
+    exact (Finset.univ.filter (fun σ : Equiv.Perm (Fin n) => IsUpDown σ)).card
 
 /-- A000120, the number of ones in the binary expansion. -/
 def binaryDigitSum (n : ℕ) : ℕ :=
