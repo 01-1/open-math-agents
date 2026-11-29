@@ -40,3 +40,5 @@ open OMA.S_oeis_a072768 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a072768.main := by
   refine ⟨OMA.A072768Aux.fixed, fun n => ⟨n + 1, fun m hm => ?_⟩⟩
   exact OMA.A072768Aux.agree _ m n (by omega)
+
+-- The statement statements/oeis-a072768.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
