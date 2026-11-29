@@ -27,6 +27,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          # Physics proposals (content/physics/problems/<id>.json) are voted on only when the repository variable
+          # PHYSICS_PROPOSALS is 1 (set it together with NEXT_PUBLIC_PHYSICS=1 on the deploy).
+          PHYSICS_PROPOSALS: ${{ vars.PHYSICS_PROPOSALS }}
         run: python3 -I base/tools/proposal_vote.py
       - name: Tally review reports and record confirmed findings
         env:

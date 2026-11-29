@@ -42,6 +42,9 @@ jobs:
       - name: Contributor badges, chart series and submission snapshots
         id: badges
         run: node --experimental-strip-types --no-warnings --test tests/badges.test.mjs tests/pending-snapshot.test.mjs
+      - name: Physics section (proposal format, vote, data model)
+        id: physics
+        run: python3 -I tests/test_physics_check.py && python3 -I tests/test_physics_vote.py && node --experimental-strip-types --no-warnings --test tests/physics.test.mjs
       - name: Reduction refutations and credit
         run: node --experimental-strip-types --test tests/step-refutations.test.mjs
       - name: Completed proof check discovery
@@ -60,9 +63,11 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           set -o pipefail; BASE=http://localhost:3123 node tests/e2e.mjs 2>&1 | tee e2e.log || { grep -h '^FAIL' e2e.log | head -5 | sed 's/^/::error title=e2e::/'; exit 1; }
+      - name: Physics section stays hidden without NEXT_PUBLIC_PHYSICS
+        run: BASE=http://localhost:3123 node tests/physics.e2e.mjs
       - name: Sweep 2,000 random problems (page + agent brief)
         id: sweep
         run: BASE=http://localhost:3123 node tests/sweep.mjs 2000
       - name: Report which step failed
         if: failure()
-        run: echo "::error title=failed steps::lint=${{ steps.lint.outcome }} client=${{ steps.client.outcome }} team=${{ steps.team.outcome }} badges=${{ steps.badges.outcome }} build=${{ steps.build.outcome }} browser=${{ steps.browser.outcome }} sweep=${{ steps.sweep.outcome }}"
+        run: echo "::error title=failed steps::lint=${{ steps.lint.outcome }} client=${{ steps.client.outcome }} team=${{ steps.team.outcome }} physics=${{ steps.physics.outcome }} badges=${{ steps.badges.outcome }} build=${{ steps.build.outcome }} browser=${{ steps.browser.outcome }} sweep=${{ steps.sweep.outcome }}"
