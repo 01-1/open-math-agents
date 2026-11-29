@@ -28,6 +28,15 @@ export const reviewOf = (id: string | undefined | null) =>
     : REVIEW.known?.[id] ? { state: "known" as const, ...REVIEW.known[id] }
     : REVIEW.confirmed[id] ? { state: "confirmed" as const, ...REVIEW.confirmed[id] } : null;
 
+/** A community check (tools/review_vote.py, "checked"): two established contributors confirmed that the statement is faithful
+ * and the result new. It never changes the outcome: the result stays "pending" until a maintainer signs it off in
+ * content/open_review.json. Null when there is none, or when any review (maintainer or community) already decided. */
+export type CommunityCheck = { date?: string; reporter?: string; confirmed_by?: string[]; issue?: number; reason?: string; evidence?: string[] };
+const CHECKED = ((communityReview as unknown as { checked?: Record<string, CommunityCheck> }).checked ?? {});
+export const communityCheckOf = (id: string | undefined | null): CommunityCheck | null =>
+  !id || reviewOf(id) ? null : CHECKED[id] ?? null;
+export const communityChecked = () => Object.keys(CHECKED).filter((id) => !reviewOf(id));
+
 /**
  * A proof of an open problem (or of a problem first stated here) is merged and credited as soon as Lean accepts it,
  * but counts as an open problem SOLVED only once its formal statement has been checked against the original problem
@@ -126,6 +135,7 @@ export function outcomeSummary(c: Record<Outcome, number>) {
   const parts = [
     `${c.open} open problem${c.open === 1 ? "" : "s"} solved`,
     c.pending ? `${c.pending} open problem${c.pending === 1 ? "" : "s"} with a proof accepted, statement being verified` : null,
+    c.misstated ? `${c.misstated} proof${c.misstated === 1 ? "" : "s"} of a mis-stated formal version` : null,
     c.known ? `${c.known} known result${c.known === 1 ? "" : "s"} formalized in Lean` : null,
     c.warmup ? `${c.warmup} warm-up${c.warmup === 1 ? "" : "s"}` : null,
     c.step ? `${c.step} reduction step${c.step === 1 ? "" : "s"}` : null,
