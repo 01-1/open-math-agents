@@ -1,120 +1,78 @@
 import OMAStatements.S_oeis_a238208
-import Mathlib
 
-open OMA.S_oeis_a238208
+/-! Coefficients after adjoining arbitrarily many parts of a fixed positive weight. -/
 
-noncomputable def pp (r N : ℕ) : ℤ := PowerSeries.coeff N (factors r)
+namespace OMA.A238208
 
-theorem pp_zero (N : ℕ) : pp 0 N = if N = 0 then 1 else 0 := by
-  simp [pp, factors, PowerSeries.coeff_one]
+open Finset PowerSeries OMA.S_oeis_a238208
 
-theorem pp_succ (r N : ℕ) : pp (r + 1) N =
-    ∑ j ∈ Finset.range (N + 1), if (r + 1) * j ≤ N then pp r (N - (r + 1) * j) else 0 := by
-  unfold pp
-  rw [factors, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-    (fun a b => PowerSeries.coeff a (geometric (r + 1)) * PowerSeries.coeff b (factors r))]
-  simp only [geometric, PowerSeries.coeff_mk, ite_mul, one_mul, zero_mul, Nat.succ_eq_add_one]
-  rw [← Finset.sum_filter, ← Finset.sum_filter]
-  have himg : (Finset.range (N + 1)).filter (fun a => r + 1 ∣ a) =
-      ((Finset.range (N + 1)).filter (fun j => (r + 1) * j ≤ N)).image (fun j => (r + 1) * j) := by
-    ext a
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_image]
-    constructor
-    · rintro ⟨ha, ⟨j, rfl⟩⟩
-      refine ⟨j, ⟨?_, by omega⟩, rfl⟩
-      nlinarith
-    · rintro ⟨j, ⟨_, hj⟩, rfl⟩
-      exact ⟨by omega, ⟨j, rfl⟩⟩
-  rw [himg, Finset.sum_image]
-  intro x _ y _ h
-  exact Nat.eq_of_mul_eq_mul_left (by omega) h
+theorem coeff_geometric_mul (w d : ℕ) (hw : 0<w) (F : PowerSeries ℤ) :
+    coeff d (geometric w * F) =
+      ∑ j ∈ range (d+1), if w*j ≤ d then coeff (d-w*j) F else 0 := by
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [geometric, coeff_mk, ite_mul, one_mul, zero_mul]
+  rw [← sum_filter, ← sum_filter]
+  refine sum_nbij' (fun n => n / w) (fun j => w*j) ?_ ?_ ?_ ?_ ?_
+  · intro n hn
+    obtain ⟨hn,hd⟩ := mem_filter.mp hn
+    have hle := mem_range.mp hn
+    exact mem_filter.mpr ⟨mem_range.mpr ((Nat.div_le_self n w).trans_lt hle),
+      (Nat.mul_div_cancel' hd).trans_le (by omega)⟩
+  · intro j hj
+    exact mem_filter.mpr ⟨mem_range.mpr (by have := (mem_filter.mp hj).2; omega),
+      dvd_mul_right w j⟩
+  · intro n hn
+    exact Nat.mul_div_cancel' (mem_filter.mp hn).2
+  · intro j _
+    exact Nat.mul_div_cancel_left j hw
+  · intro n hn
+    simp only [Nat.mul_div_cancel' (mem_filter.mp hn).2]
 
-theorem ext_range (f : ℕ → ℤ) (N M : ℕ) (h : N ≤ M) (hz : ∀ j, N ≤ j → f j = 0) :
-    ∑ j ∈ Finset.range N, f j = ∑ j ∈ Finset.range M, f j := by
-  apply Finset.sum_subset (Finset.range_subset_range.mpr h)
-  intro j hj hj'
-  simp only [Finset.mem_range] at hj hj'
-  exact hz j (by omega)
+/-- Minimum sum of `r` distinct parts, each at least `l`. -/
+def offset (r l : ℕ) := r*l + r.choose 2
 
-theorem tails_eq (r : ℕ) : ∀ l t : ℕ, tails r l t =
-    if r * l + r * (r - 1) / 2 ≤ t then pp r (t - (r * l + r * (r - 1) / 2)) else 0 := by
-  induction r with
-  | zero =>
-    intro l t
-    simp only [tails, zero_mul, Nat.zero_sub, Nat.zero_div, add_zero, zero_le, if_true,
-      Nat.sub_zero, pp_zero]
+private theorem offset_step (r l j : ℕ) :
+    l+j + offset r (l+j+1) = offset (r+1) l + (r+1)*j := by
+  have h : (r+1).choose 2 = r.choose 1 + r.choose 2 := Nat.choose_succ_succ r 1
+  simp only [offset, h, Nat.choose_one_right]
+  ring
+
+
+/-- Keeping the staircase monomial inside the series makes both sums run to the same total. -/
+theorem tails_shifted (r l total : ℕ) :
+    tails r l total = coeff total (factors r * X^(offset r l)) := by
+  induction r generalizing l total with
+  | zero => simp [tails, factors, offset, PowerSeries.coeff_one]
   | succ r ih =>
-    intro l t
-    have hK : (r + 1) * (r + 1 - 1) / 2 = r * (r - 1) / 2 + r := by
-      rcases r with _ | r
-      · simp
-      · have h1 : 2 ∣ (r + 1) * r := by
-          rw [mul_comm]; exact (Nat.even_mul_succ_self r).two_dvd
-        have h2 : 2 ∣ (r + 1 + 1) * (r + 1) := by
-          rw [mul_comm]; exact (Nat.even_mul_succ_self (r + 1)).two_dvd
-        rw [show r + 1 + 1 - 1 = r + 1 by omega, show r + 1 - 1 = r by omega]
-        have e : (r + 1 + 1) * (r + 1) = (r + 1) * r + 2 * (r + 1) := by ring
-        omega
-    rw [hK]
-    simp only [tails]
-    rw [Finset.sum_congr rfl (fun j _ => by rw [ih])]
-    generalize r * (r - 1) / 2 = H
-    have hterm : ∀ j ∈ Finset.range (t + 1),
-        (if l + j ≤ t then (if r * (l + j + 1) + H ≤ t - (l + j) then
-          pp r (t - (l + j) - (r * (l + j + 1) + H)) else 0) else 0) =
-        (if (r + 1) * l + (H + r) + (r + 1) * j ≤ t then
-          pp r (t - ((r + 1) * l + (H + r)) - (r + 1) * j) else 0) := by
-      intro j _
-      have e1 : r * (l + j + 1) = r * l + r * j + r := by ring
-      have e2 : (r + 1) * l = r * l + l := by ring
-      have e3 : (r + 1) * j = r * j + j := by ring
-      rw [e1, e2, e3]
-      by_cases hc : r * l + l + (H + r) + (r * j + j) ≤ t
-      · rw [if_pos (by omega), if_pos (by omega), if_pos hc]
-        congr 1
-        omega
-      · rw [if_neg hc]
-        split_ifs with h1 h2
-        · exfalso; omega
-        · rfl
-        · rfl
-    rw [Finset.sum_congr rfl hterm]
-    split_ifs with hle
-    · rw [pp_succ, ext_range _ (t - ((r + 1) * l + (H + r)) + 1) (t + 1) (by omega)]
-      · refine Finset.sum_congr rfl fun j _ => ?_
-        by_cases hc : (r + 1) * l + (H + r) + (r + 1) * j ≤ t
-        · rw [if_pos hc, if_pos (by omega)]
-        · rw [if_neg hc, if_neg (by omega)]
-      · intro j hj
-        rw [if_neg]
-        intro h
-        have : j ≤ (r + 1) * j := Nat.le_mul_of_pos_left j (by omega)
-        omega
-    · apply Finset.sum_eq_zero
-      intro j _
-      rw [if_neg]
-      intro h; omega
+    rw [tails, factors, mul_assoc, coeff_geometric_mul _ _ (Nat.zero_lt_succ _)]
+    apply sum_congr rfl
+    intro j _
+    have h := offset_step r l j
+    have degrees : total - (l+j) - offset r (l+j+1) =
+        total - ((r+1)*j) - offset (r+1) l := by omega
+    simp only [ih, coeff_mul_X_pow', Nat.succ_eq_add_one, degrees]
+    split_ifs <;> first | rfl | omega
 
+private theorem final_offset (k : ℕ) :
+    offset (2*k) 2 + 1 = (k+1)*(2*k+1) := by
+  rcases k with _ | k
+  · decide
+  · rw [offset, Nat.choose_two_right, show 2*(k+1)-1 = 2*k+1 by omega,
+        Nat.mul_assoc 2 (k+1) (2*k+1), Nat.mul_div_cancel_left _ (by decide : 0 < 2)]
+    ring
+
+
+end OMA.A238208
+
+open Finset PowerSeries OMA.S_oeis_a238208 OMA.A238208 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a238208.main := by
   intro n
-  unfold a
-  by_cases hn : n = 0
-  · subst hn
-    simp [PowerSeries.coeff_mul_X_pow']
-  · rw [if_neg hn]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [tails_eq, PowerSeries.coeff_mul_X_pow']
-    have e : (k + 1) * (2 * k + 1) = 2 * k * 2 + 2 * k * (2 * k - 1) / 2 + 1 := by
-      rcases k with _ | k
-      · simp
-      · rw [show 2 * (k + 1) - 1 = 2 * k + 1 by omega,
-          show 2 * (k + 1) * (2 * k + 1) = 2 * ((k + 1) * (2 * k + 1)) by ring,
-          Nat.mul_div_cancel_left _ (by norm_num)]
-        ring
-    rw [e]
-    by_cases hc : 2 * k * 2 + 2 * k * (2 * k - 1) / 2 ≤ n - 1
-    · rw [if_pos hc, if_pos (by omega)]
-      unfold pp
-      rw [show n - 1 - (2 * k * 2 + 2 * k * (2 * k - 1) / 2) =
-        n - (2 * k * 2 + 2 * k * (2 * k - 1) / 2 + 1) by omega]
-    · rw [if_neg hc, if_neg (by omega)]
+  cases n with
+  | zero => simp [a, coeff_mul_X_pow']
+  | succ n =>
+    simp only [a, Nat.succ_ne_zero, if_false, Nat.add_one_sub_one]
+    apply sum_congr rfl
+    intro k _
+    rw [tails_shifted, ← final_offset, pow_succ, ← mul_assoc]
+    simp
+
