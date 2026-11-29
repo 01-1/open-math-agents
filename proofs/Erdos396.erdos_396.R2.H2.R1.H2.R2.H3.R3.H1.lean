@@ -24,7 +24,9 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R1_H2_R2_H3_R3.H1 := by
   have hd := Nat.div_add_mod n (p ^ j)
   have hq : 2 * n / p ^ j = 2 * (n / p ^ j) := by
     apply Nat.div_eq_of_lt_le
-    · nlinarith
-    · nlinarith
+    · have e : 2 * (n / p ^ j) * p ^ j = 2 * (p ^ j * (n / p ^ j)) := by ring
+      omega
+    · have e : (2 * (n / p ^ j) + 1) * p ^ j = 2 * (p ^ j * (n / p ^ j)) + p ^ j := by ring
+      omega
   rw [hq] at h
   exact lt_irrefl _ h
