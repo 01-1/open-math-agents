@@ -60,3 +60,4 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H1_R1.H1 := by
   · exact le_trans (hA n hn hcard hc p hp hp2 q hq hdiv) (le_max_left _ _)
 
 end OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H1_R1_H1_R1
+-- Re-run after the statement or reduction merged upstream.
