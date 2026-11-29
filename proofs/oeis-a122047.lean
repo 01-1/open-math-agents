@@ -63,12 +63,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a122047.main := by
       have hq : ((a (m + 8) : ℤ) : ℚ) = ((3 * a (m + 7) - 3 * a (m + 6) + a (m + 5) + a (m + 3)
           - 3 * a (m + 2) + 3 * a (m + 1) - a m : ℤ) : ℚ) := by rw [recur]
       push_cast at hq
-      simp only [show 0 ≤ m + 8 by omega, show 1 ≤ m + 8 by omega, show 2 ≤ m + 8 by omega,
-        show 3 ≤ m + 8 by omega, show 5 ≤ m + 8 by omega, show 6 ≤ m + 8 by omega,
-        show 7 ≤ m + 8 by omega, show 8 ≤ m + 8 by omega, ↓reduceIte,
-        show m + 8 - 0 = m + 8 by omega, show m + 8 - 1 = m + 7 by omega,
-        show m + 8 - 2 = m + 6 by omega, show m + 8 - 3 = m + 5 by omega,
-        show m + 8 - 5 = m + 3 by omega, show m + 8 - 6 = m + 2 by omega,
-        show m + 8 - 7 = m + 1 by omega, show m + 8 - 8 = m by omega,
-        show m + 8 ≠ 2 by omega]
+      simp only [↓reduceIte,
+        show m + 8 ≠ 2 by omega, Nat.reduceLeDiff, Nat.reduceSubDiff]
       linarith
