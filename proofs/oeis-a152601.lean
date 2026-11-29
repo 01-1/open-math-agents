@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a152601
 
+-- Original Lean proof: @grp06.
 /-! A telescoping certificate for Mathar's recurrence in https://oeis.org/A152601. -/
 
 namespace OMA152601
@@ -36,12 +37,9 @@ private theorem padded_sum (m n : ℕ) (h : m ≤ n) :
     ∑ k ∈ range (n + 1), w m k = u m := by
   unfold u
   symm
-  refine sum_subset (fun k hk => mem_range.mpr ?_) ?_
-  · have hkm := mem_range.mp hk
-    omega
-  · intro k _ hkm
-    rw [mem_range] at hkm
-    exact w_zero (by omega)
+  apply sum_subset (range_mono (by omega))
+  simp only [mem_range]
+  exact fun k _ hk => w_zero (by omega)
 
 private theorem scale (n : ℕ) : (a n : ℚ) = 2 ^ n * u n := by
   unfold a u
@@ -49,7 +47,7 @@ private theorem scale (n : ℕ) : (a n : ℚ) = 2 ^ n * u n := by
   rw [mul_sum]
   refine sum_congr rfl ?_
   intro k hk
-  have hk' : k ≤ n := by rw [mem_range] at hk; omega
+  have hk' := Nat.le_of_lt_succ (mem_range.mp hk)
   have hpow : (2 : ℚ) ^ n = 2 ^ (n - k) * 2 ^ k := by
     rw [← pow_add, Nat.sub_add_cancel hk']
   have hfactor : (2 : ℚ) ^ k * (3 / 2) ^ k = 3 ^ k := by
@@ -57,10 +55,7 @@ private theorem scale (n : ℕ) : (a n : ℚ) = 2 ^ n * u n := by
     norm_num
   unfold w
   rw [hpow]
-  calc
-    _ = ((n + k).choose (2 * k) : ℚ) * (catalan k : ℚ) *
-        (2 ^ (n - k) * ((2 : ℚ) ^ k * (3 / 2) ^ k)) := by rw [hfactor]; ring
-    _ = _ := by ring
+  linear_combination -(((n + k).choose (2 * k) : ℚ) * catalan k * 2 ^ (n - k)) * hfactor
 
 private theorem local_relation (n k x y z t : ℚ) (hn : 2 ≤ n) (hk : 0 ≤ k)
     (h₁ : (n + k) * y = (n - k) * x)
@@ -99,16 +94,11 @@ theorem recurrence_of_shift (hshift : ShiftIdentity) :
     linear_combination h
   have heq := sum_congr (s₁ := range (m + 3)) rfl (fun k _ => hl k)
   simp only [sum_sub_distrib, sum_add_distrib, ← mul_sum] at heq
-  have hpad₁ := padded_sum (m + 1) (m + 2) (by omega)
-  have hpad₂ := padded_sum m (m + 2) (by omega)
   have hsum_shift : ∑ k ∈ range (m + 3), shifted m k = u (m + 1) := by
     rw [sum_range_succ']
     simp [shifted, u]
-  change ((m : ℚ) + 3) * u (m + 2) -
-      (2 * (m : ℚ) + 3) * (∑ k ∈ range (m + 3), w (m + 1) k) +
-      (m : ℚ) * (∑ k ∈ range (m + 3), w m k) =
-      3 * (2 * (m : ℚ) + 3) * (∑ k ∈ range (m + 3), shifted m k) at heq
-  rw [hpad₁, hpad₂, hsum_shift] at heq
+  rw [padded_sum (m + 1) _ (by omega), padded_sum m _ (by omega), hsum_shift] at heq
+  change ((m : ℚ) + 3) * u (m + 2) - _ + _ = _ at heq
   have hq : ((↑(m + 2) : ℚ) + 1) * (a (m + 2) : ℚ) +
       8 * (-2 * (↑(m + 2) : ℚ) + 1) * (a (m + 1) : ℚ) +
       4 * ((↑(m + 2) : ℚ) - 2) * (a m : ℚ) = 0 := by
@@ -117,10 +107,7 @@ theorem recurrence_of_shift (hshift : ShiftIdentity) :
     simp only [pow_add]
     norm_num
     linear_combination (4 * (2 : ℚ) ^ m) * heq
-  have hi : ((↑(m + 2) : ℤ) + 1) * (a (m + 2) : ℤ) +
-      8 * (-2 * (↑(m + 2) : ℤ) + 1) * (a (m + 1) : ℤ) +
-      4 * ((↑(m + 2) : ℤ) - 2) * (a m : ℤ) = 0 := by exact_mod_cast hq
-  exact hi
+  exact_mod_cast hq
 
 private theorem catalan_step (j : ℕ) :
     ((j : ℚ) + 2) * (catalan (j + 1) : ℚ) =
@@ -146,25 +133,15 @@ private theorem shift_identity : ShiftIdentity := by
     have hAq := congrArg (fun n : ℕ => (n : ℚ)) hA
     have hBq := congrArg (fun n : ℕ => (n : ℚ)) hB
     push_cast at hAq hBq
-    have hBinom :
-        (2 * ((j : ℚ) + 1)) * (2 * (j : ℚ) + 1) *
-            ((m + 2 + (j + 1)).choose (2 * (j + 1)) : ℚ) =
-          ((m : ℚ) + j + 2) * ((m : ℚ) + j + 3) *
-            ((m + 1 + j).choose (2 * j) : ℚ) := by
-      linear_combination (-((m : ℚ) + j + 3)) * hAq - (2 * (j : ℚ) + 1) * hBq
     have hCore :
         ((j : ℚ) + 1) * ((j : ℚ) + 2) *
             ((m + 2 + (j + 1)).choose (2 * (j + 1)) : ℚ) * (catalan (j + 1) : ℚ) =
           ((m : ℚ) + j + 2) * ((m : ℚ) + j + 3) *
             ((m + 1 + j).choose (2 * j) : ℚ) * (catalan j : ℚ) := by
       linear_combination
-        (((j : ℚ) + 1) * ((m + 2 + (j + 1)).choose (2 * (j + 1)) : ℚ)) *
-          catalan_step j + (catalan j : ℚ) * hBinom
-    change ((↑(j + 1) : ℚ) * (↑(j + 1) + 1) * w (m + 2) (j + 1)) =
-      (3 / 2) * ((m : ℚ) + 2 + ↑(j + 1)) * ((m : ℚ) + 2 + ↑(j + 1) - 1) * w (m + 1) j
-    unfold w
-    push_cast
-    rw [pow_succ]
+        (((j : ℚ) + 1) * ((m + 2 + (j + 1)).choose (2 * (j + 1)) : ℚ)) * catalan_step j -
+        (catalan j : ℚ) * (((m : ℚ) + j + 3) * hAq + (2 * (j : ℚ) + 1) * hBq)
+    simp only [shifted, w, pow_succ, Nat.cast_add, Nat.cast_one]
     linear_combination ((3 / 2 : ℚ) ^ j * (3 / 2)) * hCore
 
 end OMA152601
