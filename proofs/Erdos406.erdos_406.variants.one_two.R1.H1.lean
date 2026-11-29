@@ -4,7 +4,6 @@ import OMAReductions.R_Erdos406_erdos_406_variants_one_two_R1
 cannot consist entirely of ones and twos. Stop at a zero quotient so that
 leading zeros never count. -/
 
-namespace OMA.Ternary
 
 def zeroIn : ℕ → ℕ → Bool
   | 0, _ => false
@@ -24,11 +23,10 @@ set_option maxRecDepth 8192 in
 lemma table : (List.range 985).all (fun i => zeroIn 26 (2 ^ (i + 16))) = true := by
   decide +kernel
 
-end OMA.Ternary
 
 theorem OMA.solution : OMA.R_Erdos406_erdos_406_variants_one_two_R1.H1 := by
   intro k hk hl sub
-  have h := List.all_eq_true.mp OMA.Ternary.table (k - 16) (List.mem_range.mpr (by omega))
+  have h := List.all_eq_true.mp table (k - 16) (List.mem_range.mpr (by omega))
   rw [Nat.sub_add_cancel (by omega)] at h
-  have := sub (OMA.Ternary.sound h)
+  have := sub (sound h)
   simp at this

@@ -89,23 +89,11 @@ theorem ode (S0 A : PowerSeries ℚ) (h : IsGF S0 A) : (X - 10 * X ^ 2 + 19 * X 
     rw [hSdef]; linear_combination (4 * (X * 1)) * quad S0 A h
   have hA : 2 * (X * 1) * A = -(-1 + 3 * X - X ^ 2) + S := by rw [hSdef]; ring
   have hdD : d⁄dX ℚ ((-1 + 3 * X - X ^ 2) ^ 2 - 4 * (X * 1) * (1 - 2 * X + X ^ 2)) = -10 + 38 * X - 30 * X ^ 2 + 4 * X ^ 3 := by
-    simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-      add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one]
-    try simp only [map_ofNat]
-    try push_cast
-    try ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have hda : d⁄dX ℚ (2 * (X * 1)) = 2 := by
-    simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-      add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one]
-    try simp only [map_ofNat]
-    try push_cast
-    try ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have hdb : d⁄dX ℚ (-1 + 3 * X - X ^ 2) = 3 - 2 * X := by
-    simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-      add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one]
-    try simp only [map_ofNat]
-    try push_cast
-    try ring
+    simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have h1 : 2 * S * d⁄dX ℚ S = -10 + 38 * X - 30 * X ^ 2 + 4 * X ^ 3 := by
     have := congrArg (d⁄dX ℚ) hS
     rw [derivative_pow, hdD] at this
