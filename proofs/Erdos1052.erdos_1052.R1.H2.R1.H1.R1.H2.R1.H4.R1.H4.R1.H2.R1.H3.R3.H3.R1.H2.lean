@@ -1411,5 +1411,5 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_
   unfold OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H3_R3_H3_R1.H2
   obtain ⟨A, hA⟩ := OMAParent.parentSolution
   refine ⟨A, fun n => ?_⟩
-  intros
-  apply hA n <;> first | assumption | exact Or.inl ‹_› | exact Or.inr (Or.inl ‹_›) | exact Or.inr (Or.inr ‹_›)
+  intro hU hsq h257 h16 h24 h3 h5 h7 h13 h19 h31 hd
+  exact hA n hU hsq h257 h16 h24 h3 h5 h7 h13 h19 h31 (Or.inr (Or.inl hd))
