@@ -57,10 +57,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
   have hq : ∀ m, 5 ≤ m → (a m : ℚ) = 3 * (a (m - 1) : ℚ) + (a (m - 2) : ℚ) - 7 * (a (m - 3) : ℚ) +
       5 * (a (m - 4) : ℚ) - (a (m - 5) : ℚ) := by
     intro m hm
-    obtain ⟨k, rfl⟩ : ∃ k, m = k + 5 := ⟨m - 5, by omega⟩
-    rw [show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega,
-      show k + 5 - 3 = k + 2 by omega, show k + 5 - 4 = k + 1 by omega,
-      show k + 5 - 5 = k by omega]
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ m)
+    simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
     exact_mod_cast hrec k
   have F0 : F 0 = 1 := by
     rw [hF]
@@ -128,9 +126,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
         - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5 *
           (PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 4)
         + PowerSeries.mk (fun n => (a n : ℚ)) * PowerSeries.X ^ 5 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 7,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5]
+    simp only [map_ofNat]
     ring
   have e2 : (4 - 10 * PowerSeries.X - PowerSeries.X ^ 2 + 9 * PowerSeries.X ^ 3 -
       3 * PowerSeries.X ^ 4 : PowerSeries ℚ) =
@@ -139,10 +135,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006172.main := by
         - PowerSeries.X ^ 2
         + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9 * PowerSeries.X ^ 3
         - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3 * PowerSeries.X ^ 4 := by
-    rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 4,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 10,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9,
-      map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 3]
+    simp only [map_ofNat]
     ring
   have hB : PowerSeries.mk (fun n => (a n : ℚ)) * ((PowerSeries.X - 1) *
       (PowerSeries.X ^ 2 - PowerSeries.X - 1) * (PowerSeries.X ^ 2 - 3 * PowerSeries.X + 1)) =
