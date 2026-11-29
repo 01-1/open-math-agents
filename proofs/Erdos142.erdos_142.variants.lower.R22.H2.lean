@@ -1,13 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R22
-/-!
-# The length-two extremal bound
-A set with no two distinct elements already contains a two-term arithmetic
-progression: the pair `x < y` is the progression `x, y` with difference `y - x`.
-So the extremal length-two value is at most one, and the empty set shows it is
-at least zero.
-The same argument appears in `lower.R4.H2`, which this file duplicates because
-the split `lower.R22` states the bound as its own hypothesis.
--/
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R22.H2 := by
   intro N
   apply csSup_le'
