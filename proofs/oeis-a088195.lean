@@ -1,74 +1,59 @@
 import OMAStatements.S_oeis_a088195
 
 /-!
-Disproof of the conjunction stated for OEIS A088195 (Adorjan).
-Counterexample: the consecutive primes q = 574003 and p = 574031.
-The largest quadratic residue modulo q is 574001 and modulo p it is 574000, so the first
-difference is -1, while p - 574000 = 31 is not 7. The non-residues are certified with Euler's
-criterion, evaluated in the kernel.
+A certified counterexample to the first implication in Adorjan's A088195
+conjecture. Consecutive primes q=574003 and p=574031 have largest
+quadratic residues 574001 and 574000. Thus D=-1 but M=31, not 7.
+Primality and the composite gap are certified by norm_num. Explicit
+square roots and certified Legendre symbols establish both maxima.
+Credit: @rgoldman73-dev (Codex).
 -/
-namespace OMAx
+
 open OMA.S_oeis_a088195
 
-theorem nonsq (p a : ℕ) [hp : Fact p.Prime] (h2 : 2 < p) (h : a ^ (p / 2) % p = p - 1) :
-    ¬ IsSquare ((a : ℕ) : ZMod p) := by
-  intro hs
-  by_cases ha : ((a : ℕ) : ZMod p) = 0
-  · have : ((a ^ (p / 2) : ℕ) : ZMod p) = ((0 : ℕ) : ZMod p) := by
-      rw [Nat.cast_pow, ha, Nat.cast_zero, zero_pow (by omega : p / 2 ≠ 0)]
-    rw [ZMod.natCast_eq_natCast_iff', Nat.zero_mod] at this
-    omega
-  · have h1 := (ZMod.euler_criterion p ha).mp hs
-    have : ((a ^ (p / 2) : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by
-      rw [Nat.cast_pow, h1, Nat.cast_one]
-    rw [ZMod.natCast_eq_natCast_iff', Nat.one_mod_eq_one.mpr (by omega)] at this
-    omega
+namespace A088195Disproof
 
-theorem sqA : IsSquare ((574000 : ℕ) : ZMod 574031) := ⟨282179, by decide +kernel⟩
-theorem sqB : IsSquare ((574001 : ℕ) : ZMod 574003) := ⟨203522, by decide +kernel⟩
-theorem powsA : ∀ a ∈ Finset.Icc 574001 574030, a ^ (574031 / 2) % 574031 = 574031 - 1 := by decide +kernel
-theorem powsB : 574002 ^ (574003 / 2) % 574003 = 574003 - 1 := by decide +kernel
-
-theorem mem_aux (p a : ℕ) (inst : DecidablePred fun a : ℕ => IsSquare (a : ZMod p)) :
-    a ∈ @Finset.filter _ (fun a : ℕ => IsSquare (a : ZMod p)) inst (Finset.range p) ↔
-      a < p ∧ IsSquare (a : ZMod p) := by
-  rw [Finset.mem_filter, Finset.mem_range]
-
-theorem lrA : largestResidue 574031 = 574000 := by
-  have : Fact (Nat.Prime 574031) := ⟨by norm_num⟩
-  unfold largestResidue
+lemma largest_eq {p a : ℕ} (ha : a < p) (hs : IsSquare (a : ZMod p))
+    (hb : ∀ b : ℕ, a < b → b < p → ¬ IsSquare (b : ZMod p)) :
+    largestResidue p = a := by
+  classical
   apply le_antisymm
   · apply Finset.sup_le
-    intro a ha
-    rw [mem_aux] at ha
-    by_contra hc
-    have hm : a ∈ Finset.Icc 574001 574030 := Finset.mem_Icc.mpr ⟨by have : 574000 < a := Nat.lt_of_not_le hc; omega, by omega⟩
-    exact nonsq 574031 a (by norm_num) (powsA a hm) ha.2
-  · exact Finset.le_sup (f := id) ((mem_aux _ _ _).mpr ⟨by norm_num, sqA⟩)
+    intro b h
+    obtain ⟨hr, hs⟩ := Finset.mem_filter.1 h
+    have hr := Finset.mem_range.1 hr
+    by_contra hle
+    exact hb b (by simpa using hle) hr hs
+  · exact Finset.le_sup (f := id) (Finset.mem_filter.2 ⟨Finset.mem_range.2 ha, hs⟩)
 
-theorem lrB : largestResidue 574003 = 574001 := by
-  have : Fact (Nat.Prime 574003) := ⟨by norm_num⟩
-  unfold largestResidue
-  apply le_antisymm
-  · apply Finset.sup_le
-    intro a ha
-    rw [mem_aux] at ha
-    by_contra hc
-    have hm : a = 574002 := by have : 574001 < a := Nat.lt_of_not_le hc; omega
-    subst hm
-    exact nonsq 574003 574002 (by norm_num) powsB ha.2
-  · exact Finset.le_sup (f := id) ((mem_aux _ _ _).mpr ⟨by norm_num, sqB⟩)
+lemma q_prime : Nat.Prime 574003 := by norm_num
+lemma p_prime : Nat.Prime 574031 := by norm_num
 
-theorem gap : ∀ r : ℕ, 574003 < r → r < 574031 → ¬ r.Prime := by
-  intro r h1 h2
+lemma q_value : largestResidue 574003 = 574001 := by
+  have hs : IsSquare (574001 : ZMod 574003) := ⟨370481, by decide⟩
+  haveI : Fact (Nat.Prime 574003) := ⟨q_prime⟩
+  apply largest_eq (p := 574003) (a := 574001) (by norm_num) hs
+  intro b hb hbp
+  apply (legendreSym.eq_neg_one_iff' 574003).mp
+  interval_cases b <;> norm_num
+
+lemma p_value : largestResidue 574031 = 574000 := by
+  have hs : IsSquare (574000 : ZMod 574031) := ⟨291852, by decide⟩
+  haveI : Fact (Nat.Prime 574031) := ⟨p_prime⟩
+  apply largest_eq (p := 574031) (a := 574000) (by norm_num) hs
+  intro b hb hbp
+  apply (legendreSym.eq_neg_one_iff' 574031).mp
+  interval_cases b <;> norm_num
+
+lemma consecutive : ∀ r : ℕ, 574003 < r → r < 574031 → ¬ r.Prime := by
+  intro r hr hrp
   interval_cases r <;> norm_num
 
-end OMAx
+end A088195Disproof
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a088195.main) := by
   intro h
-  have h1 := (h 574003 574031 (by norm_num) (by norm_num) (by norm_num) OMAx.gap
-    (by rw [OMAx.lrA, OMAx.lrB]; norm_num)).1
-  rw [OMAx.lrA, OMAx.lrB] at h1
-  have := h1 (by norm_num)
-  omega
+  have hc := h 574003 574031 A088195Disproof.q_prime A088195Disproof.p_prime
+    (by norm_num) A088195Disproof.consecutive
+  rw [A088195Disproof.q_value, A088195Disproof.p_value] at hc
+  norm_num at hc
