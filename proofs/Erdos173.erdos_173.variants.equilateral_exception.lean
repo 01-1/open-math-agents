@@ -120,19 +120,8 @@ theorem col_eq (p q : ℝ²) (h : col p = col q) : Even ⌊p 1 / hh⌋ ↔ Even 
 /-- The vertices of the triangle. -/
 noncomputable def pts : Fin 3 → ℝ² := ![!₂[0, 0], !₂[1, 0], !₂[1 / 2, hh]]
 
-theorem d01 : dist (pts 0) (pts 1) = 1 := by
-  apply (dist_eq_one_iff _ _).2
-  simp [pts]
-
-theorem d12 : dist (pts 1) (pts 2) = 1 := by
-  apply (dist_eq_one_iff _ _).2
-  simp [pts]
-  nlinarith [hh_sq]
-
-theorem d02 : dist (pts 0) (pts 2) = 1 := by
-  apply (dist_eq_one_iff _ _).2
-  simp [pts]
-  nlinarith [hh_sq]
+theorem dd : dist (pts 0) (pts 1) = 1 ∧ dist (pts 1) (pts 2) = 1 ∧ dist (pts 0) (pts 2) = 1 := by
+  refine ⟨?_, ?_, ?_⟩ <;> apply (dist_eq_one_iff _ _).2 <;> simp [pts] <;> nlinarith [hh_sq]
 
 theorem indep : AffineIndependent ℝ pts := by
   unfold pts
@@ -153,17 +142,12 @@ end OMA
 
 theorem OMA.solution : type_of% @Erdos173.erdos_173.variants.equilateral_exception := by
   refine ⟨OMA.col, ⟨OMA.pts, OMA.indep⟩, ?_, ?_, ?_⟩
-  · show dist (OMA.pts 0) (OMA.pts 1) = dist (OMA.pts 1) (OMA.pts 2)
-    rw [OMA.d01, OMA.d12]
-  · show dist (OMA.pts 1) (OMA.pts 2) = dist (OMA.pts 2) (OMA.pts 0)
-    rw [OMA.d12, dist_comm, OMA.d02]
+  · rw [OMA.dd.1, OMA.dd.2.1]
+  · rw [OMA.dd.2.1, dist_comm, OMA.dd.2.2]
   · rintro ⟨T', hcong, i, hi⟩
-    have hd : ∀ a b, dist (T'.points a) (T'.points b) = dist (OMA.pts a) (OMA.pts b) :=
-      fun a b => hcong.dist_eq a b
-    have h01 : dist (T'.points 0) (T'.points 1) = 1 := (hd 0 1).trans OMA.d01
-    have h12 : dist (T'.points 1) (T'.points 2) = 1 := (hd 1 2).trans OMA.d12
-    have h02 : dist (T'.points 0) (T'.points 2) = 1 := (hd 0 2).trans OMA.d02
-    have hS := OMA.vertical _ _ _ h01 h12 h02
     exact OMA.no_three _ _ _
       (OMA.col_eq _ _ ((hi 0).trans (hi 1).symm))
-      (OMA.col_eq _ _ ((hi 1).trans (hi 2).symm)) hS
+      (OMA.col_eq _ _ ((hi 1).trans (hi 2).symm))
+      (OMA.vertical _ _ _ ((hcong.dist_eq 0 1).trans OMA.dd.1)
+        ((hcong.dist_eq 1 2).trans OMA.dd.2.1) ((hcong.dist_eq 0 2).trans OMA.dd.2.2))
+
