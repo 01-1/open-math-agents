@@ -1,11 +1,13 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_R1_H2_R1_H3_R1
 import Mathlib.NumberTheory.LucasPrimality
+import Mathlib.Data.Nat.BinaryRec
 
 -- Reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H3.R1.H2.R1.H3.R1.H1.R1 of step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H3.R1.H2.R1.H3.R1.H1
 -- Credit: @keithtyser
 
 /-! Every prime index q in the binary exponent requires two distinct prime factors
 of the same order 2q. The factor congruent to 19 modulo 120 exceeds 200000.
+Every prime index q exceeds 1200.
 At higher powers of q, a prime in the new cyclotomic layer records the exact power.
 The two hypotheses bound the prime indices and the heights at each fixed prime. -/
 
@@ -1200,6 +1202,2053 @@ theorem layer_witness {a q : ℕ} (ha : Odd a) (hq : q.Prime) (h6 : q % 6 = 1)
 
 end FivePrimePower
 
+namespace OddFiveLucas
+
+-- The binary-power verifier and its Lucas criterion are from mse-4756846.R1.
+private theorem mem_prime_factors {q : ℕ} (hq : q.Prime) (factors : List ℕ)
+    (hf : ∀ d ∈ factors, Nat.Prime d) (h : q ∣ factors.prod) : q ∈ factors := by
+  induction factors with
+  | nil => exact (hq.not_dvd_one h).elim
+  | cons d ds ih =>
+    rcases hq.dvd_mul.mp (show q ∣ d * ds.prod from h) with hd | hd
+    · exact List.mem_cons.mpr (Or.inl
+        ((Nat.prime_dvd_prime_iff_eq hq (hf d (by simp))).mp hd))
+    · exact List.mem_cons.mpr (Or.inr (ih (fun x hx => hf x (by simp [hx])) hd))
+
+private theorem prime_from_factors (N a : ℕ) (factors : List ℕ) (hN : 1 < N)
+    (hprod : factors.prod = N - 1) (hf : ∀ d ∈ factors, Nat.Prime d) :
+    let modPower (a n m : ℕ) : ℕ := Nat.binaryRec (motive := fun _ => ℕ) (1 % m)
+      (fun b _ t => (if b then a * (t * t) else t * t) % m) n
+    modPower a (N - 1) N = 1 →
+      (∀ d ∈ factors, modPower a ((N - 1) / d) N ≠ 1) → N.Prime := by
+  let modPower (a n m : ℕ) : ℕ := Nat.binaryRec (motive := fun _ => ℕ) (1 % m)
+      (fun b _ t => (if b then a * (t * t) else t * t) % m) n
+  change modPower a (N - 1) N = 1 → (∀ d ∈ factors, modPower a ((N - 1) / d) N ≠ 1) → N.Prime
+  intro hfirst hrest
+  have cast_modPower (a n m : ℕ) :
+      (modPower a n m : ZMod m) = (a : ZMod m) ^ n := by
+    induction n using Nat.binaryRec with
+    | zero => simp [modPower, ZMod.natCast_mod]
+    | bit b n ih =>
+      unfold modPower
+      rw [Nat.binaryRec_eq b n (Or.inl (by
+        change ((1 % m) * (1 % m)) % m = 1 % m
+        simpa only [one_mul] using (Nat.mul_mod 1 1 m).symm))]
+      change (((if b then a * (modPower a n m * modPower a n m)
+        else modPower a n m * modPower a n m) % m : ℕ) : ZMod m) =
+        (a : ZMod m) ^ (n.bit b)
+      rw [ZMod.natCast_mod]
+      cases b
+      · simp [Nat.bit, two_mul, pow_add, ih]
+      · simp [Nat.bit, pow_add, ih, mul_comm, pow_mul, pow_two]
+  have modPower_lt (a n m : ℕ) (hm : 0 < m) : modPower a n m < m := by
+    induction n using Nat.binaryRec with
+    | zero => exact Nat.mod_lt _ hm
+    | bit b n _ =>
+      unfold modPower
+      rw [Nat.binaryRec_eq b n (Or.inl (by
+        change ((1 % m) * (1 % m)) % m = 1 % m
+        simpa only [one_mul] using (Nat.mul_mod 1 1 m).symm))]
+      exact Nat.mod_lt _ hm
+  apply lucas_primality N (a : ZMod N)
+  · simpa only [hfirst, Nat.cast_one] using (cast_modPower a (N - 1) N).symm
+  · intro q hq hd hpow
+    have hmem := mem_prime_factors hq factors hf (hprod.symm ▸ hd)
+    have hcast : (modPower a ((N - 1) / q) N : ZMod N) = (1 : ℕ) := by
+      rw [cast_modPower, Nat.cast_one, hpow]
+    have hcong := (ZMod.natCast_eq_natCast_iff _ _ _).mp hcast
+    have hlt : modPower a ((N - 1) / q) N < N := modPower_lt a _ N (by omega)
+    exact hrest q hmem (by
+      simpa only [Nat.ModEq, Nat.mod_eq_of_lt hlt,
+        Nat.mod_eq_of_lt hN] using hcong)
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1117 : Nat.Prime 1117 := by
+  refine prime_from_factors 1117 2 [2, 2, 3, 3, 31]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1123 : Nat.Prime 1123 := by
+  refine prime_from_factors 1123 2 [2, 3, 11, 17]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1153 : Nat.Prime 1153 := by
+  refine prime_from_factors 1153 5 [2, 2, 2, 2, 2, 2, 2, 3, 3]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1193 : Nat.Prime 1193 := by
+  refine prime_from_factors 1193 3 [2, 2, 2, 149]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1237 : Nat.Prime 1237 := by
+  refine prime_from_factors 1237 2 [2, 2, 3, 103]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1249 : Nat.Prime 1249 := by
+  refine prime_from_factors 1249 7 [2, 2, 2, 2, 2, 3, 13]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1289 : Nat.Prime 1289 := by
+  refine prime_from_factors 1289 6 [2, 2, 2, 7, 23]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1321 : Nat.Prime 1321 := by
+  refine prime_from_factors 1321 13 [2, 2, 2, 3, 5, 11]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1367 : Nat.Prime 1367 := by
+  refine prime_from_factors 1367 5 [2, 683]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1409 : Nat.Prime 1409 := by
+  refine prime_from_factors 1409 3 [2, 2, 2, 2, 2, 2, 2, 11]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1451 : Nat.Prime 1451 := by
+  refine prime_from_factors 1451 2 [2, 5, 5, 29]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1481 : Nat.Prime 1481 := by
+  refine prime_from_factors 1481 3 [2, 2, 2, 5, 37]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1601 : Nat.Prime 1601 := by
+  refine prime_from_factors 1601 3 [2, 2, 2, 2, 2, 2, 5, 5]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1613 : Nat.Prime 1613 := by
+  refine prime_from_factors 1613 3 [2, 2, 13, 31]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1753 : Nat.Prime 1753 := by
+  refine prime_from_factors 1753 7 [2, 2, 2, 3, 73]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1993 : Nat.Prime 1993 := by
+  refine prime_from_factors 1993 5 [2, 2, 2, 3, 83]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_2069 : Nat.Prime 2069 := by
+  refine prime_from_factors 2069 2 [2, 2, 11, 47]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_2351 : Nat.Prime 2351 := by
+  refine prime_from_factors 2351 13 [2, 5, 5, 47]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_2609 : Nat.Prime 2609 := by
+  refine prime_from_factors 2609 3 [2, 2, 2, 2, 163]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_2731 : Nat.Prime 2731 := by
+  refine prime_from_factors 2731 3 [2, 3, 5, 7, 13]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_2753 : Nat.Prime 2753 := by
+  refine prime_from_factors 2753 3 [2, 2, 2, 2, 2, 2, 43]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_3067 : Nat.Prime 3067 := by
+  refine prime_from_factors 3067 2 [2, 3, 7, 73]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_3121 : Nat.Prime 3121 := by
+  refine prime_from_factors 3121 7 [2, 2, 2, 2, 3, 5, 13]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_3617 : Nat.Prime 3617 := by
+  refine prime_from_factors 3617 3 [2, 2, 2, 2, 2, 113]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_4139 : Nat.Prime 4139 := by
+  refine prime_from_factors 4139 2 [2, 2069]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl
+  all_goals first | exact lucasPrime_2069 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_4217 : Nat.Prime 4217 := by
+  refine prime_from_factors 4217 3 [2, 2, 2, 17, 31]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_4703 : Nat.Prime 4703 := by
+  refine prime_from_factors 4703 5 [2, 2351]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl
+  all_goals first | exact lucasPrime_2351 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_4903 : Nat.Prime 4903 := by
+  refine prime_from_factors 4903 3 [2, 3, 19, 43]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_4993 : Nat.Prime 4993 := by
+  refine prime_from_factors 4993 5 [2, 2, 2, 2, 2, 2, 2, 3, 13]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_5209 : Nat.Prime 5209 := by
+  refine prime_from_factors 5209 17 [2, 2, 2, 3, 7, 31]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_5233 : Nat.Prime 5233 := by
+  refine prime_from_factors 5233 10 [2, 2, 2, 2, 3, 109]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_5237 : Nat.Prime 5237 := by
+  refine prime_from_factors 5237 3 [2, 2, 7, 11, 17]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_5347 : Nat.Prime 5347 := by
+  refine prime_from_factors 5347 3 [2, 3, 3, 3, 3, 3, 11]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_5419 : Nat.Prime 5419 := by
+  refine prime_from_factors 5419 3 [2, 3, 3, 7, 43]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_5507 : Nat.Prime 5507 := by
+  refine prime_from_factors 5507 2 [2, 2753]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl
+  all_goals first | exact lucasPrime_2753 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_6733 : Nat.Prime 6733 := by
+  refine prime_from_factors 6733 2 [2, 2, 3, 3, 11, 17]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_7043 : Nat.Prime 7043 := by
+  refine prime_from_factors 7043 2 [2, 7, 503]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_8191 : Nat.Prime 8191 := by
+  refine prime_from_factors 8191 17 [2, 3, 3, 5, 7, 13]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_8263 : Nat.Prime 8263 := by
+  refine prime_from_factors 8263 3 [2, 3, 3, 3, 3, 3, 17]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_8353 : Nat.Prime 8353 := by
+  refine prime_from_factors 8353 5 [2, 2, 2, 2, 2, 3, 3, 29]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_8369 : Nat.Prime 8369 := by
+  refine prime_from_factors 8369 3 [2, 2, 2, 2, 523]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_8623 : Nat.Prime 8623 := by
+  refine prime_from_factors 8623 3 [2, 3, 3, 479]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_10289 : Nat.Prime 10289 := by
+  refine prime_from_factors 10289 3 [2, 2, 2, 2, 643]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_10427 : Nat.Prime 10427 := by
+  refine prime_from_factors 10427 2 [2, 13, 401]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_11743 : Nat.Prime 11743 := by
+  refine prime_from_factors 11743 3 [2, 3, 19, 103]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_12301 : Nat.Prime 12301 := by
+  refine prime_from_factors 12301 2 [2, 2, 3, 5, 5, 41]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_12809 : Nat.Prime 12809 := by
+  refine prime_from_factors 12809 3 [2, 2, 2, 1601]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1601 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_13217 : Nat.Prime 13217 := by
+  refine prime_from_factors 13217 3 [2, 2, 2, 2, 2, 7, 59]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_16111 : Nat.Prime 16111 := by
+  refine prime_from_factors 16111 7 [2, 3, 3, 5, 179]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_16417 : Nat.Prime 16417 := by
+  refine prime_from_factors 16417 10 [2, 2, 2, 2, 2, 3, 3, 3, 19]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_20857 : Nat.Prime 20857 := by
+  refine prime_from_factors 20857 10 [2, 2, 2, 3, 11, 79]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_21841 : Nat.Prime 21841 := by
+  refine prime_from_factors 21841 11 [2, 2, 2, 2, 3, 5, 7, 13]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_22433 : Nat.Prime 22433 := by
+  refine prime_from_factors 22433 3 [2, 2, 2, 2, 2, 701]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_23917 : Nat.Prime 23917 := by
+  refine prime_from_factors 23917 2 [2, 2, 3, 1993]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1993 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_27673 : Nat.Prime 27673 := by
+  refine prime_from_factors 27673 11 [2, 2, 2, 3, 1153]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1153 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_28901 : Nat.Prime 28901 := by
+  refine prime_from_factors 28901 3 [2, 2, 5, 5, 17, 17]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_29527 : Nat.Prime 29527 := by
+  refine prime_from_factors 29527 3 [2, 3, 7, 19, 37]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_31751 : Nat.Prime 31751 := by
+  refine prime_from_factors 31751 11 [2, 5, 5, 5, 127]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_33053 : Nat.Prime 33053 := by
+  refine prime_from_factors 33053 2 [2, 2, 8263]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  all_goals first | exact lucasPrime_8263 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_33797 : Nat.Prime 33797 := by
+  refine prime_from_factors 33797 3 [2, 2, 7, 17, 71]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_40093 : Nat.Prime 40093 := by
+  refine prime_from_factors 40093 2 [2, 2, 3, 13, 257]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_44867 : Nat.Prime 44867 := by
+  refine prime_from_factors 44867 2 [2, 22433]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl
+  all_goals first | exact lucasPrime_22433 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_49481 : Nat.Prime 49481 := by
+  refine prime_from_factors 49481 3 [2, 2, 2, 5, 1237]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1237 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_65033 : Nat.Prime 65033 := by
+  refine prime_from_factors 65033 3 [2, 2, 2, 11, 739]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_81197 : Nat.Prime 81197 := by
+  refine prime_from_factors 81197 2 [2, 2, 53, 383]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_90841 : Nat.Prime 90841 := by
+  refine prime_from_factors 90841 17 [2, 2, 2, 3, 5, 757]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_92737 : Nat.Prime 92737 := by
+  refine prime_from_factors 92737 5 [2, 2, 2, 2, 2, 2, 3, 3, 7, 23]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_112303 : Nat.Prime 112303 := by
+  refine prime_from_factors 112303 3 [2, 3, 3, 17, 367]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_116131 : Nat.Prime 116131 := by
+  refine prime_from_factors 116131 2 [2, 3, 5, 7, 7, 79]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_121369 : Nat.Prime 121369 := by
+  refine prime_from_factors 121369 7 [2, 2, 2, 3, 13, 389]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_121687 : Nat.Prime 121687 := by
+  refine prime_from_factors 121687 5 [2, 3, 17, 1193]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1193 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_137089 : Nat.Prime 137089 := by
+  refine prime_from_factors 137089 11 [2, 2, 2, 2, 2, 2, 2, 3, 3, 7, 17]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_137363 : Nat.Prime 137363 := by
+  refine prime_from_factors 137363 2 [2, 173, 397]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_150517 : Nat.Prime 150517 := by
+  refine prime_from_factors 150517 2 [2, 2, 3, 3, 37, 113]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_153649 : Nat.Prime 153649 := by
+  refine prime_from_factors 153649 7 [2, 2, 2, 2, 3, 3, 11, 97]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_166703 : Nat.Prime 166703 := by
+  refine prime_from_factors 166703 5 [2, 17, 4903]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  all_goals first | exact lucasPrime_4903 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_174763 : Nat.Prime 174763 := by
+  refine prime_from_factors 174763 17 [2, 3, 3, 7, 19, 73]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_220553 : Nat.Prime 220553 := by
+  refine prime_from_factors 220553 3 [2, 2, 2, 19, 1451]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1451 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_281833 : Nat.Prime 281833 := by
+  refine prime_from_factors 281833 5 [2, 2, 2, 3, 11743]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_11743 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_319607 : Nat.Prime 319607 := by
+  refine prime_from_factors 319607 5 [2, 7, 37, 617]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_376679 : Nat.Prime 376679 := by
+  refine prime_from_factors 376679 7 [2, 331, 569]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_396637 : Nat.Prime 396637 := by
+  refine prime_from_factors 396637 5 [2, 2, 3, 33053]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_33053 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_440953 : Nat.Prime 440953 := by
+  refine prime_from_factors 440953 17 [2, 2, 2, 3, 19, 967]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_531343 : Nat.Prime 531343 := by
+  refine prime_from_factors 531343 3 [2, 3, 3, 7, 4217]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_4217 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_599479 : Nat.Prime 599479 := by
+  refine prime_from_factors 599479 6 [2, 3, 11, 31, 293]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_610229 : Nat.Prime 610229 := by
+  refine prime_from_factors 610229 2 [2, 2, 373, 409]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_635021 : Nat.Prime 635021 := by
+  refine prime_from_factors 635021 2 [2, 2, 5, 31751]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_31751 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_649657 : Nat.Prime 649657 := by
+  refine prime_from_factors 649657 5 [2, 2, 2, 3, 3, 7, 1289]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1289 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_699053 : Nat.Prime 699053 := by
+  refine prime_from_factors 699053 2 [2, 2, 174763]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  all_goals first | exact lucasPrime_174763 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_858001 : Nat.Prime 858001 := by
+  refine prime_from_factors 858001 17 [2, 2, 2, 2, 3, 5, 5, 5, 11, 13]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1019297 : Nat.Prime 1019297 := by
+  refine prime_from_factors 1019297 3 [2, 2, 2, 2, 2, 53, 601]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1203329 : Nat.Prime 1203329 := by
+  refine prime_from_factors 1203329 3 [2, 2, 2, 2, 2, 2, 2, 7, 17, 79]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_2556857 : Nat.Prime 2556857 := by
+  refine prime_from_factors 2556857 3 [2, 2, 2, 319607]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_319607 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_2592829 : Nat.Prime 2592829 := by
+  refine prime_from_factors 2592829 6 [2, 2, 3, 3, 7, 10289]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_10289 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_2661647 : Nat.Prime 2661647 := by
+  refine prime_from_factors 2661647 5 [2, 13, 167, 613]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_2837017 : Nat.Prime 2837017 := by
+  refine prime_from_factors 2837017 15 [2, 2, 2, 3, 3, 7, 13, 433]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_3173623 : Nat.Prime 3173623 := by
+  refine prime_from_factors 3173623 5 [2, 3, 101, 5237]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_5237 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_3610771 : Nat.Prime 3610771 := by
+  refine prime_from_factors 3610771 3 [2, 3, 5, 23, 5233]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_5233 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_4506937 : Nat.Prime 4506937 := by
+  refine prime_from_factors 4506937 11 [2, 2, 2, 3, 7, 139, 193]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_5113219 : Nat.Prime 5113219 := by
+  refine prime_from_factors 5113219 3 [2, 3, 11, 11, 7043]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_7043 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_5136841 : Nat.Prime 5136841 := by
+  refine prime_from_factors 5136841 7 [2, 2, 2, 3, 3, 5, 19, 751]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_5317049 : Nat.Prime 5317049 := by
+  refine prime_from_factors 5317049 3 [2, 2, 2, 11, 23, 37, 71]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_6398267 : Nat.Prime 6398267 := by
+  refine prime_from_factors 6398267 2 [2, 7, 53, 8623]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_8623 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_7327657 : Nat.Prime 7327657 := by
+  refine prime_from_factors 7327657 19 [2, 2, 2, 3, 3, 7, 7, 31, 67]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_7848131 : Nat.Prime 7848131 := by
+  refine prime_from_factors 7848131 2 [2, 5, 557, 1409]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1409 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_7914479 : Nat.Prime 7914479 := by
+  refine prime_from_factors 7914479 11 [2, 11, 13, 27673]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_27673 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_22366891 : Nat.Prime 22366891 := by
+  refine prime_from_factors 22366891 3 [2, 3, 3, 5, 7, 13, 2731]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_2731 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_25781083 : Nat.Prime 25781083 := by
+  refine prime_from_factors 25781083 5 [2, 3, 37, 116131]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_116131 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_29858141 : Nat.Prime 29858141 := by
+  refine prime_from_factors 29858141 2 [2, 2, 5, 13, 23, 4993]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_4993 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_33552401 : Nat.Prime 33552401 := by
+  refine prime_from_factors 33552401 3 [2, 2, 2, 2, 5, 5, 7, 23, 521]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_34470011 : Nat.Prime 34470011 := by
+  refine prime_from_factors 34470011 7 [2, 5, 953, 3617]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_3617 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_35760961 : Nat.Prime 35760961 := by
+  refine prime_from_factors 35760961 13 [2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 4139]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_4139 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_58421933 : Nat.Prime 58421933 := by
+  refine prime_from_factors 58421933 3 [2, 2, 23, 635021]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_635021 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_67404461 : Nat.Prime 67404461 := by
+  refine prime_from_factors 67404461 2 [2, 2, 5, 647, 5209]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_5209 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_99759313 : Nat.Prime 99759313 := by
+  refine prime_from_factors 99759313 7 [2, 2, 2, 2, 3, 3, 43, 16111]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_16111 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_104124649 : Nat.Prime 104124649 := by
+  refine prime_from_factors 104124649 7 [2, 2, 2, 3, 53, 109, 751]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_164369159 : Nat.Prime 164369159 := by
+  refine prime_from_factors 164369159 11 [2, 17, 29, 166703]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_166703 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_308761441 : Nat.Prime 308761441 := by
+  refine prime_from_factors 308761441 17 [2, 2, 2, 2, 2, 3, 5, 13, 49481]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_49481 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_715827883 : Nat.Prime 715827883 := by
+  refine prime_from_factors 715827883 5 [2, 3, 7, 11, 31, 151, 331]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1254041923 : Nat.Prime 1254041923 := by
+  refine prime_from_factors 1254041923 2 [2, 3, 7, 29858141]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_29858141 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1271397223 : Nat.Prime 1271397223 := by
+  refine prime_from_factors 1271397223 3 [2, 3, 3, 3, 3, 7848131]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_7848131 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_7737049283 : Nat.Prime 7737049283 := by
+  refine prime_from_factors 7737049283 5 [2, 17, 89, 2556857]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_2556857 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_9867402931 : Nat.Prime 9867402931 := by
+  refine prime_from_factors 9867402931 3 [2, 3, 5, 7, 7, 11, 610229]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_610229 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_22516719107 : Nat.Prime 22516719107 := by
+  refine prime_from_factors 22516719107 6 [2, 7, 13217, 121687]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_13217 | exact lucasPrime_121687 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_33057806959 : Nat.Prime 33057806959 := by
+  refine prime_from_factors 33057806959 3 [2, 3, 3, 11, 757, 220553]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_220553 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_43227505583 : Nat.Prime 43227505583 := by
+  refine prime_from_factors 43227505583 5 [2, 17, 1271397223]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1271397223 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_45957593887 : Nat.Prime 45957593887 := by
+  refine prime_from_factors 45957593887 3 [2, 3, 127, 4903, 12301]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_4903 | exact lucasPrime_12301 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_53870029021 : Nat.Prime 53870029021 := by
+  refine prime_from_factors 53870029021 10 [2, 2, 3, 3, 3, 5, 99759313]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_99759313 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_71925114571 : Nat.Prime 71925114571 := by
+  refine prime_from_factors 71925114571 2 [2, 3, 5, 29527, 81197]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_29527 | exact lucasPrime_81197 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_73008878983 : Nat.Prime 73008878983 := by
+  refine prime_from_factors 73008878983 3 [2, 3, 13, 19, 19, 2592829]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_2592829 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_77158673929 : Nat.Prime 77158673929 := by
+  refine prime_from_factors 77158673929 11 [2, 2, 2, 3, 3, 3, 7, 73, 699053]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_699053 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_183977408777 : Nat.Prime 183977408777 := by
+  refine prime_from_factors 183977408777 3 [2, 2, 2, 7, 23917, 137363]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_23917 | exact lucasPrime_137363 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_311939705107 : Nat.Prime 311939705107 := by
+  refine prime_from_factors 311939705107 5 [2, 3, 3, 17, 383, 2661647]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_2661647 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_390194442361 : Nat.Prime 390194442361 := by
+  refine prime_from_factors 390194442361 21 [2, 2, 2, 3, 3, 5, 211, 5136841]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_5136841 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1011606064769 : Nat.Prime 1011606064769 := by
+  refine prime_from_factors 1011606064769 3 [2, 2, 2, 2, 2, 2, 2, 13, 17, 35760961]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_35760961 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1533926272849 : Nat.Prime 1533926272849 := by
+  refine prime_from_factors 1533926272849 7 [2, 2, 2, 2, 3, 547, 58421933]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_58421933 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_2932031007403 : Nat.Prime 2932031007403 := by
+  refine prime_from_factors 2932031007403 3 [2, 3, 7, 7, 43, 127, 337, 5419]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_5419 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_8001317744027 : Nat.Prime 8001317744027 := by
+  refine prime_from_factors 8001317744027 2 [2, 349, 28901, 396637]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_28901 | exact lucasPrime_396637 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_16702656934141 : Nat.Prime 16702656934141 := by
+  refine prime_from_factors 16702656934141 2 [2, 2, 3, 3, 5, 17, 19, 19, 337, 44867]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_44867 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_18717738334417 : Nat.Prime 18717738334417 := by
+  refine prime_from_factors 18717738334417 5 [2, 2, 2, 2, 3, 3, 11, 19, 23, 131, 151, 1367]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1367 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_25644337388947 : Nat.Prime 25644337388947 := by
+  refine prime_from_factors 25644337388947 2 [2, 3, 3, 31, 45957593887]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_45957593887 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_25792643401363 : Nat.Prime 25792643401363 := by
+  refine prime_from_factors 25792643401363 3 [2, 3, 3, 67, 277, 4703, 16417]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_4703 | exact lucasPrime_16417 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_242099935645987 : Nat.Prime 242099935645987 := by
+  refine prime_from_factors 242099935645987 3 [2, 3, 3, 11, 17, 71925114571]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_71925114571 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1081756861144651 : Nat.Prime 1081756861144651 := by
+  refine prime_from_factors 1081756861144651 14 [2, 3, 3, 5, 5, 53, 643, 5507, 12809]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_5507 | exact lucasPrime_12809 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1236213602544341 : Nat.Prime 1236213602544341 := by
+  refine prime_from_factors 1236213602544341 2 [2, 2, 5, 7, 107, 10427, 7914479]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_10427 | exact lucasPrime_7914479 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_4837281211903733 : Nat.Prime 4837281211903733 := by
+  refine prime_from_factors 4837281211903733 2 [2, 2, 17, 347, 40093, 5113219]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_40093 | exact lucasPrime_5113219 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_10434830671013887 : Nat.Prime 10434830671013887 := by
+  refine prime_from_factors 10434830671013887 3 [2, 3, 3, 23, 137, 183977408777]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_183977408777 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_16071603472405643 : Nat.Prime 16071603472405643 := by
+  refine prime_from_factors 16071603472405643 5 [2, 7, 19, 149, 112303, 3610771]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_112303 | exact lucasPrime_3610771 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_29023687271422399 : Nat.Prime 29023687271422399 := by
+  refine prime_from_factors 29023687271422399 6 [2, 3, 4837281211903733]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  all_goals first | exact lucasPrime_4837281211903733 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_70533063399945787 : Nat.Prime 70533063399945787 := by
+  refine prime_from_factors 70533063399945787 3 [2, 3, 397, 1117, 8353, 3173623]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1117 | exact lucasPrime_8353 | exact lucasPrime_3173623 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_768614336404564651 : Nat.Prime 768614336404564651 := by
+  refine prime_from_factors 768614336404564651 3 [2, 3, 5, 5, 7, 11, 13, 31, 41, 61, 151, 331, 1321]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1321 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1694552555570396957 : Nat.Prime 1694552555570396957 := by
+  refine prime_from_factors 1694552555570396957 2 [2, 2, 7, 131, 1481, 311939705107]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1481 | exact lucasPrime_311939705107 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_6224050496636423881 : Nat.Prime 6224050496636423881 := by
+  refine prime_from_factors 6224050496636423881 19 [2, 2, 2, 3, 5, 11, 13, 6733, 53870029021]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_6733 | exact lucasPrime_53870029021 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_29507463975336760549 : Nat.Prime 29507463975336760549 := by
+  refine prime_from_factors 29507463975336760549 2 [2, 2, 3, 3, 3, 17, 16071603472405643]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_16071603472405643 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_531134351556061689883 : Nat.Prime 531134351556061689883 := by
+  refine prime_from_factors 531134351556061689883 2 [2, 3, 3, 29507463975336760549]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_29507463975336760549 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_747995764491504408871 : Nat.Prime 747995764491504408871 := by
+  refine prime_from_factors 747995764491504408871 3 [2, 3, 3, 3, 3, 3, 3, 5, 83, 1236213602544341]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1236213602544341 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_44183884133846854069247 : Nat.Prime 44183884133846854069247 := by
+  refine prime_from_factors 44183884133846854069247 5 [2, 7, 43227505583, 73008878983]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_43227505583 | exact lucasPrime_73008878983 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_85090262025411912798799 : Nat.Prime 85090262025411912798799 := by
+  refine prime_from_factors 85090262025411912798799 3 [2, 3, 8369, 1694552555570396957]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_8369 | exact lucasPrime_1694552555570396957 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_86937537337017568769809 : Nat.Prime 86937537337017568769809 := by
+  refine prime_from_factors 86937537337017568769809 7 [2, 2, 2, 2, 3, 3, 97, 6224050496636423881]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_6224050496636423881 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_201487636602438195784363 : Nat.Prime 201487636602438195784363 := by
+  refine prime_from_factors 201487636602438195784363 3 [2, 3, 7, 79, 2731, 8191, 121369, 22366891]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_2731 | exact lucasPrime_8191 | exact lucasPrime_121369 | exact lucasPrime_22366891 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_84159375948762099254554456081 : Nat.Prime 84159375948762099254554456081 := by
+  refine prime_from_factors 84159375948762099254554456081 83 [2, 2, 2, 2, 3, 3, 5, 7, 13, 17, 97, 257, 421, 673, 859, 137089, 90841]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_137089 | exact lucasPrime_90841 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_256314897168614389937238381983 : Nat.Prime 256314897168614389937238381983 := by
+  refine prime_from_factors 256314897168614389937238381983 5 [2, 7, 34470011, 531134351556061689883]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_34470011 | exact lucasPrime_531134351556061689883 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_8159927869564849092796028544559 : Nat.Prime 8159927869564849092796028544559 := by
+  refine prime_from_factors 8159927869564849092796028544559 3 [2, 3, 13, 1203329, 86937537337017568769809]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1203329 | exact lucasPrime_86937537337017568769809 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1670387555589396065115340644130166959 : Nat.Prime 1670387555589396065115340644130166959 := by
+  refine prime_from_factors 1670387555589396065115340644130166959 3 [2, 3, 2609, 1254041923, 85090262025411912798799]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_2609 | exact lucasPrime_1254041923 | exact lucasPrime_85090262025411912798799 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_33407751111787921302306812882603339179 : Nat.Prime 33407751111787921302306812882603339179 := by
+  refine prime_from_factors 33407751111787921302306812882603339179 7 [2, 3, 739, 33552401, 7737049283, 29023687271422399]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_33552401 | exact lucasPrime_7737049283 | exact lucasPrime_29023687271422399 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_42950384009562181214071993694251019581 : Nat.Prime 42950384009562181214071993694251019581 := by
+  refine prime_from_factors 42950384009562181214071993694251019581 2 [2, 2, 3, 3, 5, 191, 5317049, 22516719107, 10434830671013887]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_5317049 | exact lucasPrime_22516719107 | exact lucasPrime_10434830671013887 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_56713727820156410577229101238628035243 : Nat.Prime 56713727820156410577229101238628035243 := by
+  refine prime_from_factors 56713727820156410577229101238628035243 3 [2, 3, 3, 7, 7, 19, 43, 73, 127, 337, 5419, 649657, 92737, 77158673929]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_5419 | exact lucasPrime_649657 | exact lucasPrime_92737 | exact lucasPrime_77158673929 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_6885357560205319573060633896800918448254904729193 : Nat.Prime 6885357560205319573060633896800918448254904729193 := by
+  refine prime_from_factors 6885357560205319573060633896800918448254904729193 5 [2, 2, 2, 3, 3, 457, 25644337388947, 8159927869564849092796028544559]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_25644337388947 | exact lucasPrime_8159927869564849092796028544559 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_25590149046774347981202272819030594888551561664601203 : Nat.Prime 25590149046774347981202272819030594888551561664601203 := by
+  refine prime_from_factors 25590149046774347981202272819030594888551561664601203 2 [2, 7, 113, 376679, 164369159, 1019297, 256314897168614389937238381983]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_376679 | exact lucasPrime_164369159 | exact lucasPrime_1019297 | exact lucasPrime_256314897168614389937238381983 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_267823007376498379256993682056860433753700498963798805883563 : Nat.Prime 267823007376498379256993682056860433753700498963798805883563 := by
+  refine prime_from_factors 267823007376498379256993682056860433753700498963798805883563 3 [2, 3, 3, 7, 19, 23, 67, 73, 89, 199, 683, 5347, 20857, 153649, 599479, 33057806959, 242099935645987]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_5347 | exact lucasPrime_20857 | exact lucasPrime_153649 | exact lucasPrime_599479 | exact lucasPrime_33057806959 | exact lucasPrime_242099935645987 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1390592824293524364231980562441146229143737645544470260326177213 : Nat.Prime 1390592824293524364231980562441146229143737645544470260326177213 := by
+  refine prime_from_factors 1390592824293524364231980562441146229143737645544470260326177213 2 [2, 2, 1011606064769, 8001317744027, 42950384009562181214071993694251019581]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1011606064769 | exact lucasPrime_8001317744027 | exact lucasPrime_42950384009562181214071993694251019581 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_6288254243965628477636023561015424303471232712386461634292714267317577 : Nat.Prime 6288254243965628477636023561015424303471232712386461634292714267317577 := by
+  refine prime_from_factors 6288254243965628477636023561015424303471232712386461634292714267317577 5 [2, 2, 2, 3, 613, 16702656934141, 25590149046774347981202272819030594888551561664601203]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_16702656934141 | exact lucasPrime_25590149046774347981202272819030594888551561664601203 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_26664334916566271989490176818526188623612993733773073764132624439822811 : Nat.Prime 26664334916566271989490176818526188623612993733773073764132624439822811 := by
+  refine prime_from_factors 26664334916566271989490176818526188623612993733773073764132624439822811 7 [2, 3, 5, 31, 53, 1123, 33797, 6398267, 67404461, 747995764491504408871, 44183884133846854069247]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1123 | exact lucasPrime_33797 | exact lucasPrime_6398267 | exact lucasPrime_67404461 | exact lucasPrime_747995764491504408871 | exact lucasPrime_44183884133846854069247 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_1257388159910804265763446600825278256318012249697661907431303034629811311740864601663325811 : Nat.Prime 1257388159910804265763446600825278256318012249697661907431303034629811311740864601663325811 := by
+  refine prime_from_factors 1257388159910804265763446600825278256318012249697661907431303034629811311740864601663325811 7 [2, 3, 3, 5, 37, 59, 293, 619, 65033, 390194442361, 1390592824293524364231980562441146229143737645544470260326177213]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_65033 | exact lucasPrime_390194442361 | exact lucasPrime_1390592824293524364231980562441146229143737645544470260326177213 | decide +kernel
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 2000000 in
+theorem lucasPrime_5562466239377370006237035693149875298444543026970449921737087520370363869220418099018130434731 : Nat.Prime 5562466239377370006237035693149875298444543026970449921737087520370363869220418099018130434731 := by
+  refine prime_from_factors 5562466239377370006237035693149875298444543026970449921737087520370363869220418099018130434731 7 [2, 3, 5, 7, 13, 13, 17, 53, 79, 157, 241, 313, 1249, 1613, 2731, 3121, 8191, 21841, 858001, 121369, 308761441, 22366891, 84159375948762099254554456081]
+    (by decide) (by decide) ?_ (by decide +kernel) (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first | exact lucasPrime_1249 | exact lucasPrime_1613 | exact lucasPrime_2731 | exact lucasPrime_3121 | exact lucasPrime_8191 | exact lucasPrime_21841 | exact lucasPrime_858001 | exact lucasPrime_121369 | exact lucasPrime_308761441 | exact lucasPrime_22366891 | exact lucasPrime_84159375948762099254554456081 | decide +kernel
+
+end OddFiveLucas
+
+namespace OddFiveIndexBound
+
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 (exists_prime_mod3)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts three_dvd_two_pow_add_one)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (hK5 mod_of_dvd_odd)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_R1 (tpd)
+open OddFiveLucas
+
+lemma small_prime_indices {q : ℕ} (h : q.Prime) (h6 : q % 6 = 1) (hb : q ≤ 1200) :
+    q ∈ ([7, 13, 19, 31, 37, 43, 61, 67, 73, 79, 97, 103, 109, 127, 139, 151, 157, 163, 181, 193, 199, 211, 223, 229, 241, 271, 277, 283, 307, 313, 331, 337, 349, 367, 373, 379, 397, 409, 421, 433, 439, 457, 463, 487, 499, 523, 541, 547, 571, 577, 601, 607, 613, 619, 631, 643, 661, 673, 691, 709, 727, 733, 739, 751, 757, 769, 787, 811, 823, 829, 853, 859, 877, 883, 907, 919, 937, 967, 991, 997, 1009, 1021, 1033, 1039, 1051, 1063, 1069, 1087, 1093, 1117, 1123, 1129, 1153, 1171] : List ℕ) := by
+  let good (n : ℕ) := n ∈ ([7, 13, 19, 31, 37, 43, 61, 67, 73, 79, 97, 103, 109, 127, 139, 151, 157, 163, 181, 193, 199, 211, 223, 229, 241, 271, 277, 283, 307, 313, 331, 337, 349, 367, 373, 379, 397, 409, 421, 433, 439, 457, 463, 487, 499, 523, 541, 547, 571, 577, 601, 607, 613, 619, 631, 643, 661, 673, 691, 709, 727, 733, 739, 751, 757, 769, 787, 811, 823, 829, 853, 859, 877, 883, 907, 919, 937, 967, 991, 997, 1009, 1021, 1033, 1039, 1051, 1063, 1069, 1087, 1093, 1117, 1123, 1129, 1153, 1171] : List ℕ) ∨ n = 1 ∨
+    (∃ t ∈ ([5, 7, 11, 13, 17, 19, 23, 29, 31] : List ℕ), 1 < t ∧ t < n ∧ t ∣ n)
+  have table : ∀ i : Fin 200, good (6 * i.val + 1) := by
+    dsimp only [good]
+    decide +kernel
+  have hi : q / 6 < 200 := by omega
+  have he : 6 * (q / 6) + 1 = q := by omega
+  have ht := table ⟨q / 6, hi⟩
+  change good (6 * (q / 6) + 1) at ht
+  rw [he] at ht
+  rcases ht with ht | rfl | ⟨t, _, h1, hlt, hdiv⟩
+  · exact ht
+  · exact (Nat.not_prime_one h).elim
+  · rcases h.eq_one_or_self_of_dvd t hdiv with hh | hh <;> omega
+
+-- The 3 in 2^a+1 accounts for the entire available factor of 3.
+-- An odd D = 2 mod 3, with 5 ∤ D, supplies another prime that would consume a second 3.
+set_option maxHeartbeats 2400000 in
+set_option maxRecDepth 8000 in
+lemma prime_index_gt_1200 {a e q : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ a + 1) * (1 + 5 ^ e) * ∏ p ∈ P, (p + 1) =
+       2 ^ (a + 1) * 5 ^ e * ∏ p ∈ P, p)
+    (ha : Odd a) (hdiv : ∀ d, d ∣ a → d % 6 = 1)
+    (hq : q.Prime) (hqa : q ∣ a) : 1200 < q := by
+  by_contra! hb
+  have hlist := small_prime_indices hq (hdiv _ hqa) hb
+  obtain ⟨closed, member, _, noOverlap, _, _, _, _⟩ := facts hP (hK5 e) E
+  have hodd := Nat.odd_iff.mp ha
+  have h3 := three_dvd_two_pow_add_one hodd
+  have hsource := tpd (mod_of_dvd_odd hqa hodd)
+  have born (p : ℕ) (hp : p.Prime) (hne : p ≠ 2 ∧ p ≠ 5) (hd : p ∣ 2 ^ q + 1) : p ∈ P :=
+    member p hp hne.1 (by simpa using hne.2) (hd.trans hsource)
+  have descend (t p : ℕ) (ht : t ∈ P) (hp : p.Prime) (hne : p ≠ 2 ∧ p ≠ 5)
+      (hd : p ∣ t+1) : p ∈ P := closed p hp hne.1 (by simpa using hne.2) t ht hd
+  have terminal (D : ℕ) (hD : D % 2 = 1 ∧ D % 3 = 2 ∧ D % 5 ≠ 0)
+      (H : ∀ t, t.Prime → (t ≠ 2 ∧ t ≠ 5) → t ∣ D → t ∈ P) : False := by
+    obtain ⟨t, ht, hd, hm⟩ := exists_prime_mod3 D hD.2.1
+    have ht2 : t ≠ 2 := by rintro rfl; omega
+    have ht5 : t ≠ 5 := by rintro rfl; omega
+    exact noOverlap 3 Nat.prime_three (by decide) (by decide) h3 t (H t ht ⟨ht2, ht5⟩ hd) (by omega)
+  have bad_source (D : ℕ) (hD : D % 2 = 1 ∧ D % 3 = 2 ∧ D % 5 ≠ 0)
+      (hd : D ∣ 2 ^ q + 1) : False :=
+    terminal D hD (fun t ht hne h => born t ht hne (h.trans hd))
+  have bad_next (v D : ℕ) (hv : v ∈ P) (hD : D % 2 = 1 ∧ D % 3 = 2 ∧ D % 5 ≠ 0)
+      (hd : D ∣ v+1) : False :=
+    terminal D hD (fun t ht hne h => descend v t hv ht hne (h.trans hd))
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hlist
+  rcases hlist with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · have h0 := born 43 (by norm_num) (by decide) (by decide +kernel)
+    exact bad_next 43 11 h0 (by decide) (by decide +kernel)
+  · have h0 := born 2731 lucasPrime_2731 (by decide) (by decide +kernel)
+    exact bad_next 2731 683 h0 (by decide) (by decide +kernel)
+  · have h0 := born 174763 lucasPrime_174763 (by decide) (by decide +kernel)
+    exact bad_next 174763 43691 h0 (by decide) (by decide +kernel)
+  · have h0 := born 715827883 lucasPrime_715827883 (by decide) (by decide +kernel)
+    exact bad_next 715827883 59 h0 (by decide) (by decide +kernel)
+  · have h0 := born 25781083 lucasPrime_25781083 (by decide) (by decide +kernel)
+    exact bad_next 25781083 920753 h0 (by decide) (by decide +kernel)
+  · have h0 := born 2932031007403 lucasPrime_2932031007403 (by decide) (by decide +kernel)
+    exact bad_next 2932031007403 83 h0 (by decide) (by decide +kernel)
+  · have h0 := born 768614336404564651 lucasPrime_768614336404564651 (by decide) (by decide +kernel)
+    exact bad_next 768614336404564651 1824726041 h0 (by decide) (by decide +kernel)
+  · have h0 := born 7327657 lucasPrime_7327657 (by decide) (by decide +kernel)
+    have h1 := descend 7327657 281833 h0 lucasPrime_281833 (by decide) (by decide +kernel)
+    exact bad_next 281833 41 h1 (by decide) (by decide +kernel)
+  · have h0 := born 1753 lucasPrime_1753 (by decide) (by decide +kernel)
+    have h1 := descend 1753 877 h0 (by norm_num) (by decide) (by decide +kernel)
+    have h2 := descend 877 439 h1 (by norm_num) (by decide) (by decide +kernel)
+    exact bad_next 439 11 h2 (by decide) (by decide +kernel)
+  · have h0 := born 201487636602438195784363 lucasPrime_201487636602438195784363 (by decide) (by decide +kernel)
+    exact bad_next 201487636602438195784363 617 h0 (by decide) (by decide +kernel)
+  · exact bad_source 971 (by decide) (by decide +kernel)
+  · exact bad_source 415141630193 (by decide) (by decide +kernel)
+  · have h0 := born 104124649 lucasPrime_104124649 (by decide) (by decide +kernel)
+    have h1 := descend 104124649 3067 h0 lucasPrime_3067 (by decide) (by decide +kernel)
+    exact bad_next 3067 59 h1 (by decide) (by decide +kernel)
+  · have h0 := born 56713727820156410577229101238628035243 lucasPrime_56713727820156410577229101238628035243 (by decide) (by decide +kernel)
+    exact bad_next 56713727820156410577229101238628035243 11 h0 (by decide) (by decide +kernel)
+  · have h0 := born 4506937 lucasPrime_4506937 (by decide) (by decide +kernel)
+    exact bad_next 4506937 17 h0 (by decide) (by decide +kernel)
+  · have h0 := born 18717738334417 lucasPrime_18717738334417 (by decide) (by decide +kernel)
+    exact bad_next 18717738334417 2351 h0 (by decide) (by decide +kernel)
+  · exact bad_source 17751783757817897 (by decide) (by decide +kernel)
+  · exact bad_source 1023398150341859 (by decide) (by decide +kernel)
+  · exact bad_source 1811 (by decide) (by decide +kernel)
+  · exact bad_source 6563 (by decide) (by decide +kernel)
+  · have h0 := born 267823007376498379256993682056860433753700498963798805883563 lucasPrime_267823007376498379256993682056860433753700498963798805883563 (by decide) (by decide +kernel)
+    exact bad_next 267823007376498379256993682056860433753700498963798805883563 66955751844124594814248420514215108438425124740949701470891 h0 (by decide) (by decide +kernel)
+  · exact bad_source 4643 (by decide) (by decide +kernel)
+  · exact bad_source 219256122131 (by decide) (by decide +kernel)
+  · exact bad_source 18754643 (by decide) (by decide +kernel)
+  · exact bad_source 2411 (by decide) (by decide +kernel)
+  · exact bad_source 115417966565804897 (by decide) (by decide +kernel)
+  · have h0 := born 25792643401363 lucasPrime_25792643401363 (by decide) (by decide +kernel)
+    exact bad_next 25792643401363 113 h0 (by decide) (by decide +kernel)
+  · exact bad_source 2486265371 (by decide) (by decide +kernel)
+  · exact bad_source 1249678499 (by decide) (by decide +kernel)
+  · have h0 := born 5562466239377370006237035693149875298444543026970449921737087520370363869220418099018130434731 lucasPrime_5562466239377370006237035693149875298444543026970449921737087520370363869220418099018130434731 (by decide) (by decide +kernel)
+    exact bad_next 5562466239377370006237035693149875298444543026970449921737087520370363869220418099018130434731 1390616559844342501559258923287468824611135756742612480434271880092590967305104524754532608683 h0 (by decide) (by decide +kernel)
+  · exact bad_source 5297 (by decide) (by decide +kernel)
+  · exact bad_source 21569 (by decide) (by decide +kernel)
+  · exact bad_source 131282633 (by decide) (by decide +kernel)
+  · exact bad_source 146264881313513 (by decide) (by decide +kernel)
+  · exact bad_source 694579497316894264425661243659806371972188318857 (by decide) (by decide +kernel)
+  · exact bad_source 728040923721821697586308784409 (by decide) (by decide +kernel)
+  · exact bad_source 13499 (by decide) (by decide +kernel)
+  · exact bad_source 176596029450915408652219208387 (by decide) (by decide +kernel)
+  · exact bad_source 4211 (by decide) (by decide +kernel)
+  · have h0 := born 2837017 lucasPrime_2837017 (by decide) (by decide +kernel)
+    exact bad_next 2837017 71 h0 (by decide) (by decide +kernel)
+  · exact bad_source 5612260289 (by decide) (by decide +kernel)
+  · have h0 := born 6885357560205319573060633896800918448254904729193 lucasPrime_6885357560205319573060633896800918448254904729193 (by decide) (by decide +kernel)
+    exact bad_next 6885357560205319573060633896800918448254904729193 1451 h0 (by decide) (by decide +kernel)
+  · exact bad_source 88119307925269041107418404833666787 (by decide) (by decide +kernel)
+  · exact bad_source 227020551154913939039124941009 (by decide) (by decide +kernel)
+  · exact bad_source 163673 (by decide) (by decide +kernel)
+  · exact bad_source 11694270587 (by decide) (by decide +kernel)
+  · exact bad_source 86561 (by decide) (by decide +kernel)
+  · have h0 := born 1533926272849 lucasPrime_1533926272849 (by decide) (by decide +kernel)
+    have h1 := descend 1533926272849 150517 h0 lucasPrime_150517 (by decide) (by decide +kernel)
+    exact bad_next 150517 17 h1 (by decide) (by decide +kernel)
+  · exact bad_source 9137 (by decide) (by decide +kernel)
+  · exact bad_source 75011 (by decide) (by decide +kernel)
+  · exact bad_source 9293424294571360217 (by decide) (by decide +kernel)
+  · exact bad_source 115331 (by decide) (by decide +kernel)
+  · have h0 := born 6288254243965628477636023561015424303471232712386461634292714267317577 lucasPrime_6288254243965628477636023561015424303471232712386461634292714267317577 (by decide) (by decide +kernel)
+    have h1 := descend 6288254243965628477636023561015424303471232712386461634292714267317577 531343 h0 lucasPrime_531343 (by decide) (by decide +kernel)
+    exact bad_next 531343 11 h1 (by decide) (by decide +kernel)
+  · have h0 := born 1257388159910804265763446600825278256318012249697661907431303034629811311740864601663325811 lucasPrime_1257388159910804265763446600825278256318012249697661907431303034629811311740864601663325811 (by decide) (by decide +kernel)
+    exact bad_next 1257388159910804265763446600825278256318012249697661907431303034629811311740864601663325811 23 h0 (by decide) (by decide +kernel)
+  · exact bad_source 8309009 (by decide) (by decide +kernel)
+  · have h0 := born 1081756861144651 lucasPrime_1081756861144651 (by decide) (by decide +kernel)
+    exact bad_next 1081756861144651 11 h0 (by decide) (by decide +kernel)
+  · exact bad_source 4611137 (by decide) (by decide +kernel)
+  · exact bad_source 1330725593 (by decide) (by decide +kernel)
+  · exact bad_source 9633758284523287289 (by decide) (by decide +kernel)
+  · exact bad_source 5045586197318561 (by decide) (by decide +kernel)
+  · exact bad_source 11633 (by decide) (by decide +kernel)
+  · exact bad_source 15044222650915986784475012020785853019343366205331 (by decide) (by decide +kernel)
+  · have h0 := born 33407751111787921302306812882603339179 lucasPrime_33407751111787921302306812882603339179 (by decide) (by decide +kernel)
+    have h1 := descend 33407751111787921302306812882603339179 1670387555589396065115340644130166959 h0 lucasPrime_1670387555589396065115340644130166959 (by decide) (by decide +kernel)
+    have h2 := descend 1670387555589396065115340644130166959 9867402931 h1 lucasPrime_9867402931 (by decide) (by decide +kernel)
+    exact bad_next 9867402931 2466850733 h2 (by decide) (by decide +kernel)
+  · exact bad_source 1904313481544215427026507238828703275939640783750698129 (by decide) (by decide +kernel)
+  · exact bad_source 417817067 (by decide) (by decide +kernel)
+  · exact bad_source 77836643 (by decide) (by decide +kernel)
+  · exact bad_source 942827 (by decide) (by decide +kernel)
+  · exact bad_source 7102927740195899 (by decide) (by decide +kernel)
+  · exact bad_source 13615553872073 (by decide) (by decide +kernel)
+  · exact bad_source 131147801 (by decide) (by decide +kernel)
+  · exact bad_source 2465171 (by decide) (by decide +kernel)
+  · exact bad_source 72068132891 (by decide) (by decide +kernel)
+  · exact bad_source 29819 (by decide) (by decide +kernel)
+  · exact bad_source 294923 (by decide) (by decide +kernel)
+  · exact bad_source 292694927386576695497498001026561 (by decide) (by decide +kernel)
+  · exact bad_source 14968673 (by decide) (by decide +kernel)
+  · exact bad_source 1431737 (by decide) (by decide +kernel)
+  · have h0 := born 440953 lucasPrime_440953 (by decide) (by decide +kernel)
+    exact bad_next 440953 47 h0 (by decide) (by decide +kernel)
+  · exact bad_source 3060209 (by decide) (by decide +kernel)
+  · exact bad_source 614153 (by decide) (by decide +kernel)
+  · exact bad_source 9950355017715631542984016422092411 (by decide) (by decide +kernel)
+  · exact bad_source 10211 (by decide) (by decide +kernel)
+  · exact bad_source 2381328904710765274821468566321477960134327627074875346869097098713143166668320618736388741839374771 (by decide) (by decide +kernel)
+  · exact bad_source 762642847088874611 (by decide) (by decide +kernel)
+  · exact bad_source 26015176530521 (by decide) (by decide +kernel)
+  · exact bad_source 114584129081 (by decide) (by decide +kernel)
+  · exact bad_source 27793430506131075606692275603032027848987 (by decide) (by decide +kernel)
+  · exact bad_source 121398914459 (by decide) (by decide +kernel)
+  · exact bad_source 306041 (by decide) (by decide +kernel)
+  · have h0 := born 70533063399945787 lucasPrime_70533063399945787 (by decide) (by decide +kernel)
+    exact bad_next 70533063399945787 1619 h0 (by decide) (by decide +kernel)
+  · have h0 := born 26664334916566271989490176818526188623612993733773073764132624439822811 lucasPrime_26664334916566271989490176818526188623612993733773073764132624439822811 (by decide) (by decide +kernel)
+    exact bad_next 26664334916566271989490176818526188623612993733773073764132624439822811 68722512671562556673943754686923166555703592097353282897249032061399 h0 (by decide) (by decide +kernel)
+  · exact bad_source 5297035427 (by decide) (by decide +kernel)
+  · exact bad_source 3772896236651 (by decide) (by decide +kernel)
+  · exact bad_source 25763 (by decide) (by decide +kernel)
+
+lemma prime_index_unitary {n q : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (h5 : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 5)
+    (ha : Odd (padicValNat 2 n)) (hq : q.Prime) (hqa : q ∣ padicValNat 2 n) : 1200 < q := by
+  obtain ⟨hP, _, E⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.setup hn h5
+  exact prime_index_gt_1200 hP E ha
+    (fun d hd => OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_R1.odd_two_divisor_mod_six
+      hP E (Nat.odd_iff.mp ha) hd) hq hqa
+
+end OddFiveIndexBound
+
+namespace OddFiveIndexBound
+
+lemma exponent_ne_one {a e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ a + 1) * (1 + 5 ^ e) * ∏ p ∈ P, (p + 1) =
+       2 ^ (a + 1) * 5 ^ e * ∏ p ∈ P, p) : a ≠ 1 := by
+  rintro rfl
+  obtain ⟨_, member, _, _, _, _, _, _⟩ :=
+    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.facts hP
+      (OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.hK5 e) E
+  have h3 := member 3 Nat.prime_three (by decide) (by decide) (by decide)
+  have h4 : 4 ∣ ∏ p ∈ P, (p+1) := Finset.dvd_prod_of_mem (fun p : ℕ => p+1) h3
+  have h5 : Odd (5 ^ e) := (by decide : Odd (5:ℕ)).pow
+  have he : 2 ∣ 1 + 5 ^ e := by obtain ⟨w, hw⟩ := h5; omega
+  have h8 : 8 ∣ 4 * (5 ^ e * ∏ p ∈ P, p) := by
+    rw [← Nat.mul_assoc]
+    norm_num at E
+    rw [← E, Nat.mul_assoc]
+    exact (mul_dvd_mul he h4).mul_left 3
+  have h2prod : 2 ∣ 5 ^ e * ∏ p ∈ P, p :=
+    Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 4) h8
+  rcases Nat.prime_two.dvd_mul.mp h2prod with h25 | h2P
+  · exact (by decide : ¬ 2 ∣ 5) (Nat.prime_two.dvd_of_dvd_pow h25)
+  · obtain ⟨p, hp, hd⟩ := (Nat.prime_two.prime.dvd_finsetProd_iff (fun t : ℕ => t)).mp h2P
+    exact (hP p hp).2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two (hP p hp).1).mp hd).symm
+
+
+lemma exponent_gt_1200 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (h5 : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 5)
+    (ha : Odd (padicValNat 2 n)) : 1200 < padicValNat 2 n := by
+  obtain ⟨hP, _, E⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.setup hn h5
+  obtain ⟨q, hq, hqa⟩ := Nat.exists_prime_and_dvd (exponent_ne_one hP E)
+  have h := Nat.odd_iff.mp ha
+  exact (prime_index_unitary hn h5 ha hq hqa).trans_le (Nat.le_of_dvd (by omega) hqa)
+
+end OddFiveIndexBound
+
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_R1_H2_R1_H3_R1_H1_R1
 
 -- Bound the prime indices for which two different residue classes have the same order.
@@ -1211,8 +3260,8 @@ def H1 : Prop := ∃ B : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ 1 + 5 ^ n.factorization 5 → p % 3 = 1) →
     1024 ∣ n.factorization 5 → n.factorization 5 % 4096 ≠ 2048 →
     n.factorization 5 % 16384 ≠ 8192 → n.factorization 5 % 65536 ≠ 32768 →
-    Odd (padicValNat 2 n) → 12 ≤ padicValNat 2 n → 79 ∣ n → 127 ∣ n → 199 ∣ n → 499 ∣ n →
-    ∀ q p r : ℕ, q.Prime → q % 6 = 1 → q ∣ padicValNat 2 n →
+    Odd (padicValNat 2 n) → 1200 < padicValNat 2 n → 79 ∣ n → 127 ∣ n → 199 ∣ n → 499 ∣ n →
+    ∀ q p r : ℕ, q.Prime → 1200 < q → q % 6 = 1 → q ∣ padicValNat 2 n →
     p.Prime → r.Prime → p ≠ r → p ∣ 2 ^ q + 1 → r ∣ 2 ^ q + 1 →
     p % 120 = 19 → 200000 < p → r % 8 = 1 → r % 5 ≠ 1 →
     orderOf (2 : ZMod p) = 2 * q → orderOf (2 : ZMod r) = 2 * q → q ≤ B
@@ -1226,8 +3275,8 @@ def H2 : Prop := ∃ F : ℕ → ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n 
     (∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ 1 + 5 ^ n.factorization 5 → p % 3 = 1) →
     1024 ∣ n.factorization 5 → n.factorization 5 % 4096 ≠ 2048 →
     n.factorization 5 % 16384 ≠ 8192 → n.factorization 5 % 65536 ≠ 32768 →
-    Odd (padicValNat 2 n) → 12 ≤ padicValNat 2 n → 79 ∣ n → 127 ∣ n → 199 ∣ n → 499 ∣ n →
-    ∀ q k r : ℕ, q.Prime → q % 6 = 1 → 2 ≤ k → q ^ k ∣ padicValNat 2 n →
+    Odd (padicValNat 2 n) → 1200 < padicValNat 2 n → 79 ∣ n → 127 ∣ n → 199 ∣ n → 499 ∣ n →
+    ∀ q k r : ℕ, q.Prime → 1200 < q → q % 6 = 1 → 2 ≤ k → q ^ k ∣ padicValNat 2 n →
     r.Prime → r ∣ (2 ^ (q ^ k) + 1) / (2 ^ (q ^ (k - 1)) + 1) →
     orderOf (2 : ZMod r) = 2 * q ^ k →
     (q % 4 = 3 → r % 8 = 1 ∧ (r % 5 = 2 ∨ r % 5 = 3)) → q ^ k ≤ F q
@@ -1242,6 +3291,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_
   obtain ⟨hP, _, E⟩ := OddFiveStructure.odd_balance hn hs
   have hlo := OddFiveStructure.exponent_at_least_thirteen hP E ho hd h14
   have hlarge : 12 ≤ a := by change 12 ≤ padicValNat 2 n; omega
+  have ha1200 := OddFiveIndexBound.exponent_gt_1200 hn hs ho
   have ha0 : a ≠ 0 := by omega
   obtain ⟨h79, h127, h199, h499⟩ := OMA.OddFive.forcedFour hn hs (by omega) hlarge ho
   apply Nat.le_of_dvd (Nat.factorial_pos _)
@@ -1252,11 +3302,12 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_
   | succ j =>
     have hpow := (hq.pow_dvd_iff_le_factorization ha0).mpr hk.ge
     have hqa := (dvd_pow_self q (Nat.succ_ne_zero j)).trans hpow
+    have hq1200 := OddFiveIndexBound.prime_index_unitary hn hs ho hq hqa
     have hq6 := hd q hqa
     obtain ⟨p, r, hp, hr, hne, hpd, hrd, hp120, hplarge, hr8, hr5, hop, hor⟩ :=
       OddFiveCompanion.prime_pair hn hs ho hd h14 hq hq6 hqa
     have hsmall := first n hn hs he hev hres hd h14 h5 h1024 h4096 h16384 h65536
-      ho hlarge h79 h127 h199 h499 q p r hq hq6 hqa
+      ho ha1200 h79 h127 h199 h499 q p r hq hq1200 hq6 hqa
       hp hr hne hpd hrd hp120 hplarge hr8 hr5 hop hor
     apply (hq.pow_dvd_iff_le_factorization (Nat.factorial_ne_zero C)).mp
     apply Nat.dvd_factorial (pow_pos hq.pos _)
@@ -1282,7 +3333,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_
           have := hs5 hc
           omega
       have hF := higher n hn hs he hev hres hd h14 h5 h1024 h4096 h16384 h65536
-        ho hlarge h79 h127 h199 h499 q (i+2) s hq hq6 (by omega) hpow hsp hsd hso hs8
+        ho ha1200 h79 h127 h199 h499 q (i+2) s hq hq1200 hq6 (by omega) hpow hsp hsd hso hs8
       have hm : q ∈ Finset.range (B+1) := Finset.mem_range.mpr (by omega)
       exact hF.trans ((Finset.le_sup (f := F) hm).trans (le_max_right B _))
 
