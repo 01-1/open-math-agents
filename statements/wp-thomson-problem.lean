@@ -8,10 +8,11 @@ Credit: @PieLord757
 
 The Thomson problem asks for the minimum electrostatic potential energy of `N` unit point charges
 on the unit sphere of `ℝ³`, where the energy of a configuration is `∑_{i<j} 1 / ‖xᵢ - xⱼ‖`.
-The general problem is open. The source's table records the solved cases; the smallest are
-`N = 2` (energy `1/2`, antipodal points), `N = 3` (energy `√3 ≈ 1.732050808`, an equilateral
-triangle on a great circle) and `N = 4` (energy `3√6/2 ≈ 3.674234614`, a regular tetrahedron).
-This file states those three solved values.
+The general problem is open. The source says exact minimum configurations are rigorously known
+only in a handful of cases (N = 1 to 6, 8 and 12). The smallest are `N = 2` (energy `1/2`,
+antipodal points), `N = 3` (energy `√3 ≈ 1.732050808`, an equilateral triangle on a great circle)
+and `N = 4` (energy `3√6/2 ≈ 3.674234614`, a regular tetrahedron), matching the energies in the
+source's table. This file states those three solved values.
 
 Conventions:
 * A configuration is an injective map `Fin N → EuclideanSpace ℝ (Fin 3)` with every point of norm
