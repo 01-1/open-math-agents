@@ -138,12 +138,15 @@ theorem seed_multiplicity {m : ℕ} (hm : Odd m) :
     obtain ⟨ab,res⟩ := prop t ht
     obtain ⟨AB,RES⟩ := prop (l*t) (hl.mul ht)
     obtain ⟨⟨x,hx⟩,⟨y,hy⟩⟩ := divs t (l*t) (dvd_mul_left _ _)
-    have ax : A t ≠ 0 := fun h => by rw [h,zero_mul] at ab; omega
-    have by' : B t ≠ 0 := fun h => by rw [h,mul_zero] at ab; omega
     have full : 4^(l*t)+1 = (4^t+1)*(x*y) := by
       rw [←AB,hx,hy,←ab]; ring
-    have xy : x*y ≠ 0 := fun h => by rw [h,mul_zero] at full; omega
-    rw [full,wm (by omega) xy,wm (mul_ne_zero_iff.mp xy).1 (mul_ne_zero_iff.mp xy).2]
+    have xy : x*y ≠ 0 := by
+      intro h
+      rw [h,mul_zero] at full
+      exact Nat.succ_ne_zero _ full
+    have split := wm (x := 4^t+1) (y := x*y) (Nat.succ_ne_zero _) xy
+    have pair := wm (x := x) (y := y) (mul_ne_zero_iff.mp xy).1 (mul_ne_zero_iff.mp xy).2
+    rw [full,split,pair]
     by_cases hk : l%8=5 ∨ l%8=7
     · rw [if_pos hk]
       have tr : t%8=1 ∨ t%8=3 ∨ t%8=5 ∨ t%8=7 := by
@@ -161,13 +164,17 @@ theorem seed_multiplicity {m : ℕ} (hm : Odd m) :
       Odd xs.prod ∧
       1 + 2 * xs.countP (fun l => decide (l%8=5 ∨ l%8=7)) ≤ W (4^xs.prod+1) := by
     induction xs with
-    | nil => exact ⟨by decide,by decide⟩
+    | nil =>
+      refine ⟨by decide, ?_⟩
+      change 1 ≤ W 5
+      exact factor_one_of_two (by decide : 5 % 3 = 2)
     | cons l xs ih =>
       have hodd := hxs l (by simp)
       obtain ⟨ht,hh⟩ := ih (fun p hp => hxs p (by simp [hp]))
       have hs := step xs.prod l ht hodd
       refine ⟨hodd.mul ht,?_⟩
-      by_cases h : l%8=5 ∨ l%8=7 <;> simp [List.countP_cons,h] at hs ⊢ <;> omega
+      simp only [List.countP_cons, List.prod_cons]
+      by_cases h : l%8=5 ∨ l%8=7 <;> simp [h] at hh hs ⊢ <;> omega
   have positive : m ≠ 0 := hm.pos.ne'
   have h := lc m.primeFactorsList (fun p hp => by
     have hd := Nat.dvd_of_mem_primeFactorsList hp
@@ -235,7 +242,7 @@ private lemma weight_support (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
     (∏ p ∈ S, p).primeFactorsList.countP (fun p => p%3 == 2) =
       (S.filter (fun p => p%3=2)).card := by
   induction S using Finset.induction_on with
-  | empty => decide
+  | empty => simp
   | @insert p S hn ih =>
     have hp := hS p (Finset.mem_insert_self p S)
     have old : ∀ q ∈ S, q.Prime := fun q hq => hS q (Finset.mem_insert_of_mem hq)
@@ -245,8 +252,8 @@ private lemma weight_support (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
 
 theorem seed_weight_upper {a c : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
     (hp : ∀ p ∈ S, p.Prime ∧ ¬p∣2^a*c)
-    (bal : (∏ p ∈ (2^a*c).primeFactors, 1+p^(2^a*c).factorization p)*
-      (∏ p ∈ S, 1+p) = (2*(2^a*c))*(∏ p ∈ S,p)) :
+    (bal : (∏ p ∈ (2^a*c).primeFactors, (1 + p^(2^a*c).factorization p))*
+      (∏ p ∈ S, (1 + p)) = (2*(2^a*c))*(∏ p ∈ S,p)) :
     (2^a+1).primeFactorsList.countP (fun p => p%3 == 2) ≤
       c.primeFactorsList.countP (fun p => p%3 == 2) +
         (S.filter (fun p => p%3=2)).card := by
@@ -255,7 +262,8 @@ theorem seed_weight_upper {a c : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
     intro p h
     refine ⟨(hp p h).1,?_⟩
     intro eq
-    exact (hp p h).2 (eq ▸ dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _)
+    subst p
+    exact (hp 2 h).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _)
   have e := OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R1.odd_balance_eq ha hc oddS bal
   have divides : 2^a+1 ∣ c*(∏ p ∈ S,p) := by
     rw [←e]
@@ -288,20 +296,20 @@ namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R1_H1_R2_H2_R2
 def H1 : Prop := ∀ c : ℕ, Odd c → (∀ p ∈ c.primeFactors, 2 ≤ c.factorization p) →
     ∃ K : ℕ, ∀ a : ℕ, ∀ S : Finset ℕ,
       let b := 2^a*c
-      let u := ∏ p ∈ b.primeFactors, 1+p^b.factorization p
+      let u := ∏ p ∈ b.primeFactors, (1 + p^b.factorization p)
       5 ≤ a → 1 < ordCompl[2] a → 4 ≤ S.card → S ⊆ Finset.Icc 3 u →
       (∀ p ∈ S, p.Prime ∧ ¬p ∣ b) →
-      u*(∏ p ∈ S,1+p) = (2*b)*(∏ p ∈ S,p) →
+      u*(∏ p ∈ S, (1 + p)) = (2*b)*(∏ p ∈ S,p) →
       (¬∃ m : ℕ, Odd m ∧ a=2*m) → (S.filter (fun p => p%3 ≠ 2 ∧ ∃ d : ℕ, d ∣ a ∧ d<a ∧ Odd (a/d) ∧ p ∣ 2^d+1)).card ≤ K
 
 /-- For a twice-odd exponent, only composite half-indices with the proved prime-multiplicity allowance remain. -/
 def H2 : Prop := ∀ c : ℕ, Odd c → (∀ p ∈ c.primeFactors, 2 ≤ c.factorization p) →
     ∃ K : ℕ, ∀ a : ℕ, ∀ S : Finset ℕ,
       let b := 2^a*c
-      let u := ∏ p ∈ b.primeFactors, 1+p^b.factorization p
+      let u := ∏ p ∈ b.primeFactors, (1 + p^b.factorization p)
       5 ≤ a → 1 < ordCompl[2] a → 4 ≤ S.card → S ⊆ Finset.Icc 3 u →
       (∀ p ∈ S, p.Prime ∧ ¬p ∣ b) →
-      u*(∏ p ∈ S,1+p) = (2*b)*(∏ p ∈ S,p) →
+      u*(∏ p ∈ S, (1 + p)) = (2*b)*(∏ p ∈ S,p) →
       ∀ m : ℕ, Odd m → a=2*m → ¬m.Prime →
       1 + 2*m.primeFactorsList.countP (fun l => decide (l%8=5 ∨ l%8=7)) ≤
         c.primeFactorsList.countP (fun p => p%3 == 2) + c.factorization 3 +
@@ -313,7 +321,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R1_H1_R2.H2 
   obtain ⟨K1,hK1⟩ := h1 c hc core
   obtain ⟨K2,hK2⟩ := h2 c hc core
   refine ⟨max K1 K2 + (c.factorization 3 + 1), ?_⟩
-  intro a S ha hao hcard hS hp eq
+  intro a S b u ha hao hcard hS hp eq
   let E := S.filter (fun p => p%3=2)
   let G := S.filter (fun p => p%3 ≠ 2 ∧ ∃ d : ℕ, d ∣ a ∧ d<a ∧ Odd (a/d) ∧ p ∣ 2^d+1)
   have he := GaussianSeedLayers.power_budget (a:=a) (S:=S) (T:=E) (j:=0)
