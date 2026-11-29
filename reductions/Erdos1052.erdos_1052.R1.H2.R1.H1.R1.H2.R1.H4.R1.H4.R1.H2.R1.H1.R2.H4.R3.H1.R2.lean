@@ -192,150 +192,139 @@ private lemma compressed_certificate {n g : ℕ} (factors : List (ℕ × ℕ))
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_16823 : Nat.Prime 16823 := by
-  apply hex_certificate (g := 5) [4,1,11,6] [((2,1),[2,0,13,11]),((13,1),[5,0,14]),((647,1),[1,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(13,1),(647,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(13,1),(647,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 647)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_21211 : Nat.Prime 21211 := by
-  apply hex_certificate (g := 2) [5,2,13,10] [((2,1),[2,9,6,13]),((3,1),[1,11,9,14]),((5,1),[1,0,9,2]),((7,1),[11,13,6]),((101,1),[13,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,1),(7,1),(101,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,1),(5,1),(7,1),(101,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 101)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_25793 : Nat.Prime 25793 := by
-  apply hex_certificate (g := 3) [6,4,12,0] [((2,6),[3,2,6,0]),((13,1),[7,12,0]),((31,1),[3,4,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,6),(13,1),(31,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,6),(13,1),(31,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 31)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_26717 : Nat.Prime 26717 := by
-  apply hex_certificate (g := 2) [6,8,5,12] [((2,2),[3,4,2,14]),((6679,1),[4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(6679,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(6679,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 6679)
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_28751 : Nat.Prime 28751 := by
-  apply hex_certificate (g := 14) [7,0,4,14] [((2,1),[3,8,2,7]),((5,4),[1,6,7,6]),((23,1),[4,14,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,4),(23,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 14) [(2,1),(5,4),(23,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 23)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_36767 : Nat.Prime 36767 := by
-  apply hex_certificate (g := 5) [8,15,9,14] [((2,1),[4,7,12,15]),((31,1),[4,10,2]),((593,1),[3,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(31,1),(593,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(31,1),(593,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 31)
-    · exact (by norm_num : Nat.Prime 593)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_38737 : Nat.Prime 38737 := by
-  apply hex_certificate (g := 5) [9,7,5,0] [((2,4),[4,11,10,8]),((3,2),[3,2,7,0]),((269,1),[9,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,2),(269,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,4),(3,2),(269,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 269)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_40577 : Nat.Prime 40577 := by
-  apply hex_certificate (g := 3) [9,14,8,0] [((2,7),[4,15,4,0]),((317,1),[8,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,7),(317,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,7),(317,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 317)
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_56533 : Nat.Prime 56533 := by
-  apply hex_certificate (g := 5) [13,12,13,4] [((2,2),[6,14,6,10]),((3,1),[4,9,9,12]),((7,1),[1,15,8,12]),((673,1),[5,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(7,1),(673,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,2),(3,1),(7,1),(673,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 673)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_63533 : Nat.Prime 63533 := by
-  apply hex_certificate (g := 3) [15,8,2,12] [((2,2),[7,12,1,6]),((7,1),[2,3,7,4]),((2269,1),[1,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(7,1),(2269,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,2),(7,1),(2269,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 2269)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_65537 : Nat.Prime 65537 := by
-  apply hex_certificate (g := 3) [1,0,0,0,0] [((2,16),[8,0,0,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,16)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,16)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl
     exact (by norm_num : Nat.Prime 2)
@@ -345,293 +334,273 @@ private lemma prime_65537 : Nat.Prime 65537 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_71347 : Nat.Prime 71347 := by
-  apply hex_certificate (g := 2) [1,1,6,11,2] [((2,1),[8,11,5,9]),((3,1),[5,12,14,6]),((11,1),[1,9,5,6]),((23,1),[12,1,14]),((47,1),[5,14,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(11,1),(23,1),(47,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,1),(11,1),(23,1),(47,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 47)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_80513 : Nat.Prime 80513 := by
-  apply hex_certificate (g := 3) [1,3,10,8,0] [((2,7),[9,13,4,0]),((17,1),[1,2,8,0]),((37,1),[8,8,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,7),(17,1),(37,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,7),(17,1),(37,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 37)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_96497 : Nat.Prime 96497 := by
-  apply hex_certificate (g := 3) [1,7,8,15,0] [((2,4),[11,12,7,8]),((37,1),[10,3,0]),((163,1),[2,5,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(37,1),(163,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,4),(37,1),(163,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 163)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_101653 : Nat.Prime 101653 := by
-  apply hex_certificate (g := 5) [1,8,13,1,4] [((2,2),[12,6,8,10]),((3,1),[8,4,5,12]),((43,1),[9,3,12]),((197,1),[2,0,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(43,1),(197,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,2),(3,1),(43,1),(197,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 197)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_107773 : Nat.Prime 107773 := by
-  apply hex_certificate (g := 2) [1,10,4,15,12] [((2,2),[13,2,7,14]),((3,1),[8,12,5,4]),((7,1),[3,12,2,4]),((1283,1),[5,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(7,1),(1283,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,1),(7,1),(1283,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 1283)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_116131 : Nat.Prime 116131 := by
-  apply hex_certificate (g := 2) [1,12,5,10,2] [((2,1),[14,2,13,1]),((3,1),[9,7,3,6]),((5,1),[5,10,11,10]),((7,2),[4,0,12,14]),((79,1),[5,11,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,1),(7,2),(79,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,1),(5,1),(7,2),(79,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 79)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_121283 : Nat.Prime 121283 := by
-  apply hex_certificate (g := 5) [1,13,9,12,2] [((2,1),[14,12,14,1]),((7,1),[4,3,10,14]),((8663,1),[14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(7,1),(8663,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(7,1),(8663,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 8663)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_128291 : Nat.Prime 128291 := by
-  apply hex_certificate (g := 2) [1,15,5,2,2] [((2,1),[15,10,9,1]),((5,1),[6,4,3,10]),((12829,1),[10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,1),(12829,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(5,1),(12829,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 12829)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_129749 : Nat.Prime 129749 := by
-  apply hex_certificate (g := 2) [1,15,10,13,4] [((2,2),[15,13,6,10]),((163,1),[3,1,12]),((199,1),[2,8,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(163,1),(199,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(163,1),(199,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 163)
-    · exact (by norm_num : Nat.Prime 199)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_130267 : Nat.Prime 130267 := by
-  apply hex_certificate (g := 5) [1,15,12,13,10] [((2,1),[15,14,6,13]),((3,2),[10,9,9,14]),((7237,1),[1,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(7237,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(3,2),(7237,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7237)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_226697 : Nat.Prime 226697 := by
-  apply hex_certificate (g := 3) [3,7,5,8,8] [((2,3),[1,11,10,12,4]),((43,1),[1,4,9,8]),((659,1),[1,5,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(43,1),(659,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(43,1),(659,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 659)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_229153 : Nat.Prime 229153 := by
-  apply hex_certificate (g := 15) [3,7,15,2,0] [((2,5),[1,11,15,9,0]),((3,1),[1,2,10,6,0]),((7,1),[7,15,14,0]),((11,1),[5,1,6,0]),((31,1),[1,12,14,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(3,1),(7,1),(11,1),(31,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 15) [(2,5),(3,1),(7,1),(11,1),(31,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 31)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_266837 : Nat.Prime 266837 := by
-  apply hex_certificate (g := 2) [4,1,2,5,4] [((2,2),[2,0,9,2,10]),((19,1),[3,6,13,12]),((3511,1),[4,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(19,1),(3511,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(19,1),(3511,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 19)
-    · exact (by norm_num : Nat.Prime 3511)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_430139 : Nat.Prime 430139 := by
-  apply hex_certificate (g := 2) [6,9,0,3,10] [((2,1),[3,4,8,1,13]),((431,1),[3,14,6]),((499,1),[3,5,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(431,1),(499,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(431,1),(499,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 431)
-    · exact (by norm_num : Nat.Prime 499)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_500177 : Nat.Prime 500177 := by
-  apply hex_certificate (g := 3) [7,10,1,13,0] [((2,4),[3,13,0,14,8]),((43,1),[2,13,7,0]),((727,1),[2,11,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(43,1),(727,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,4),(43,1),(727,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 727)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_580837 : Nat.Prime 580837 := by
-  apply hex_certificate (g := 5) [8,13,12,14,4] [((2,2),[4,6,14,7,2]),((3,1),[2,15,4,4,12]),((97,1),[1,7,6,4]),((499,1),[4,8,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(97,1),(499,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,2),(3,1),(97,1),(499,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 97)
-    · exact (by norm_num : Nat.Prime 499)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_953431 : Nat.Prime 953431 := by
-  apply hex_certificate (g := 3) [14,8,12,5,6] [((2,1),[7,4,6,2,11]),((3,1),[4,13,9,7,2]),((5,1),[2,14,8,13,14]),((61,1),[3,13,0,14]),((521,1),[7,2,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,1),(61,1),(521,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(5,1),(61,1),(521,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 61)
-    · exact (by norm_num : Nat.Prime 521)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_971851 : Nat.Prime 971851 := by
-  apply hex_certificate (g := 3) [14,13,4,4,10] [((2,1),[7,6,10,2,5]),((3,1),[4,15,1,6,14]),((5,2),[2,15,7,4,2]),((11,1),[1,5,9,1,14]),((19,1),[12,7,12,14]),((31,1),[7,10,7,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,2),(11,1),(19,1),(31,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(5,2),(11,1),(19,1),(31,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 19)
-    · exact (by norm_num : Nat.Prime 31)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1416167 : Nat.Prime 1416167 := by
-  apply hex_certificate (g := 5) [1,5,9,11,14,6] [((2,1),[10,12,13,15,3]),((71,1),[4,13,14,10]),((9973,1),[8,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(71,1),(9973,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(71,1),(9973,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 71)
-    · exact (by norm_num : Nat.Prime 9973)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1460773 : Nat.Prime 1460773 := by
-  apply hex_certificate (g := 7) [1,6,4,10,2,4] [((2,2),[11,2,5,1,2]),((3,2),[7,6,14,0,12]),((40577,1),[2,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,2),(40577,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,2),(3,2),(40577,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_40577
   · decide +kernel
   · decide +kernel
@@ -639,43 +608,40 @@ private lemma prime_1460773 : Nat.Prime 1460773 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2099863 : Nat.Prime 2099863 := by
-  apply hex_certificate (g := 3) [2,0,0,10,9,6] [((2,1),[1,0,0,5,4,11]),((3,2),[10,10,14,3,2]),((43,1),[11,14,12,2]),((2713,1),[3,0,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(43,1),(2713,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,2),(43,1),(2713,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 2713)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2234417 : Nat.Prime 2234417 := by
-  apply hex_certificate (g := 3) [2,2,1,8,3,0] [((2,4),[1,1,0,12,1,8]),((359,1),[1,8,5,0]),((389,1),[1,6,7,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(359,1),(389,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,4),(359,1),(389,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 359)
-    · exact (by norm_num : Nat.Prime 389)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2894911 : Nat.Prime 2894911 := by
-  apply hex_certificate (g := 3) [2,12,2,12,3,14] [((2,1),[1,6,1,6,1,15]),((3,1),[14,11,9,6,10]),((5,1),[8,13,5,10,6]),((96497,1),[1,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,1),(96497,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(5,1),(96497,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_96497
   · decide +kernel
   · decide +kernel
@@ -683,43 +649,40 @@ private lemma prime_2894911 : Nat.Prime 2894911 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_3994121 : Nat.Prime 3994121 := by
-  apply hex_certificate (g := 3) [3,12,15,2,0,8] [((2,3),[1,14,7,9,0,4]),((5,1),[12,3,0,6,8]),((13,1),[4,11,0,2,8]),((7681,1),[2,0,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(5,1),(13,1),(7681,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(5,1),(13,1),(7681,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 7681)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_5304641 : Nat.Prime 5304641 := by
-  apply hex_certificate (g := 3) [5,0,15,1,4,0] [((2,6),[2,8,7,8,10,0]),((5,1),[1,0,3,0,4,0]),((11,2),[7,5,11,12,0]),((137,1),[9,7,4,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,6),(5,1),(11,2),(137,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,6),(5,1),(11,2),(137,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 137)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_17161759 : Nat.Prime 17161759 := by
-  apply hex_certificate (g := 3) [1,0,5,13,14,1,14] [((2,1),[8,2,14,15,0,15]),((3,2),[5,7,4,10,0,10]),((953431,1),[1,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(953431,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,2),(953431,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_953431
   · decide +kernel
   · decide +kernel
@@ -727,12 +690,11 @@ private lemma prime_17161759 : Nat.Prime 17161759 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_17875337 : Nat.Prime 17875337 := by
-  apply hex_certificate (g := 3) [1,1,0,12,1,8,8] [((2,3),[8,8,6,0,12,4]),((2234417,1),[8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(2234417,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(2234417,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
+    · norm_num
     · exact prime_2234417
   · decide +kernel
   · decide +kernel
@@ -740,14 +702,13 @@ private lemma prime_17875337 : Nat.Prime 17875337 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_25781083 : Nat.Prime 25781083 := by
-  apply hex_certificate (g := 5) [1,8,9,6,3,5,10] [((2,1),[12,4,11,1,10,13]),((3,1),[8,3,2,1,1,14]),((37,1),[10,10,1,13,2]),((116131,1),[13,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(37,1),(116131,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(3,1),(37,1),(116131,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 37)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_116131
   · decide +kernel
   · decide +kernel
@@ -755,13 +716,12 @@ private lemma prime_25781083 : Nat.Prime 25781083 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_79882421 : Nat.Prime 79882421 := by
-  apply hex_certificate (g := 2) [4,12,2,14,8,11,4] [((2,2),[2,6,1,7,4,5,10]),((5,1),[15,3,12,8,2,4]),((3994121,1),[1,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(5,1),(3994121,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(5,1),(3994121,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
+    · norm_num
+    · norm_num
     · exact prime_3994121
   · decide +kernel
   · decide +kernel
@@ -769,78 +729,73 @@ private lemma prime_79882421 : Nat.Prime 79882421 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_117085139 : Nat.Prime 117085139 := by
-  apply hex_certificate (g := 2) [6,15,10,9,3,13,2] [((2,1),[3,7,13,4,9,14,9]),((73,1),[1,8,7,9,4,2]),((787,1),[2,4,5,2,6]),((1019,1),[1,12,0,13,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(73,1),(787,1),(1019,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(73,1),(787,1),(1019,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 73)
-    · exact (by norm_num : Nat.Prime 787)
-    · exact (by norm_num : Nat.Prime 1019)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_119782433 : Nat.Prime 119782433 := by
-  apply hex_certificate (g := 3) [7,2,3,11,12,2,0] [((2,5),[3,9,1,13,14,1,0]),((7,1),[1,0,5,1,10,14,0]),((11,1),[10,6,2,8,6,0]),((173,1),[10,9,0,10,0]),((281,1),[6,8,1,2,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(7,1),(11,1),(173,1),(281,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,5),(7,1),(11,1),(173,1),(281,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 173)
-    · exact (by norm_num : Nat.Prime 281)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_128083471 : Nat.Prime 128083471 := by
-  apply hex_certificate (g := 3) [7,10,2,6,6,0,14] [((2,1),[3,13,1,3,3,0,7]),((3,1),[2,8,11,7,7,5,10]),((5,1),[1,8,6,14,1,3,6]),((307,1),[6,5,13,11,10]),((13907,1),[2,3,15,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,1),(307,1),(13907,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(5,1),(307,1),(13907,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 307)
-    · exact (by norm_num : Nat.Prime 13907)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_160214521 : Nat.Prime 160214521 := by
-  apply hex_certificate (g := 7) [9,8,12,10,13,15,8] [((2,3),[4,12,6,5,6,15,12]),((3,1),[3,2,14,14,4,10,8]),((5,1),[1,14,8,14,15,9,8]),((359,1),[6,12,15,4,8]),((3719,1),[10,8,4,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,1),(5,1),(359,1),(3719,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,3),(3,1),(5,1),(359,1),(3719,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 359)
-    · exact (by norm_num : Nat.Prime 3719)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_164892691 : Nat.Prime 164892691 := by
-  apply hex_certificate (g := 10) [9,13,4,1,0,1,2] [((2,1),[4,14,10,0,8,0,9]),((3,2),[3,4,6,11,0,0,6]),((5,1),[1,15,7,3,6,6,10]),((17,1),[9,4,0,0,15,2]),((107773,1),[5,15,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(5,1),(17,1),(107773,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 10) [(2,1),(3,2),(5,1),(17,1),(107773,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 17)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_107773
   · decide +kernel
   · decide +kernel
@@ -848,110 +803,103 @@ private lemma prime_164892691 : Nat.Prime 164892691 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_184481113 : Nat.Prime 184481113 := by
-  apply hex_certificate (g := 15) [10,15,14,15,5,5,8] [((2,3),[5,7,15,7,10,10,12]),((3,1),[3,10,10,5,1,12,8]),((37,1),[4,12,1,4,7,8]),((83,1),[2,1,14,10,4,8]),((2503,1),[1,1,15,14,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,1),(37,1),(83,1),(2503,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 15) [(2,3),(3,1),(37,1),(83,1),(2503,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 83)
-    · exact (by norm_num : Nat.Prime 2503)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_231769777 : Nat.Prime 231769777 := by
-  apply hex_certificate (g := 5) [13,13,0,8,6,11,0] [((2,4),[6,14,8,4,3,5,8]),((3,1),[4,9,10,13,7,9,0]),((7,1),[1,15,9,3,7,13,0]),((37,1),[5,15,9,4,15,0]),((103,1),[2,2,5,5,13,0]),((181,1),[1,3,8,9,15,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(7,1),(37,1),(103,1),(181,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,4),(3,1),(7,1),(37,1),(103,1),(181,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 103)
-    · exact (by norm_num : Nat.Prime 181)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_414570151 : Nat.Prime 414570151 := by
-  apply hex_certificate (g := 3) [1,8,11,5,13,6,10,6] [((2,1),[12,5,10,14,11,5,3]),((3,5),[8,3,12,9,12,14,2]),((5,2),[4,15,1,2,10,14,14]),((149,1),[2,10,7,4,8,14]),((229,1),[1,11,9,15,10,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,5),(5,2),(149,1),(229,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,5),(5,2),(149,1),(229,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 149)
-    · exact (by norm_num : Nat.Prime 229)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_490520489 : Nat.Prime 490520489 := by
-  apply hex_certificate (g := 3) [1,13,3,12,11,15,10,8] [((2,3),[14,9,14,5,15,13,4]),((5233,1),[1,6,14,2,8]),((11717,1),[10,3,8,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(5233,1),(11717,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(5233,1),(11717,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5233)
-    · exact (by norm_num : Nat.Prime 11717)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_616318177 : Nat.Prime 616318177 := by
-  apply hex_certificate (g := 5) [2,4,11,12,4,4,14,0] [((2,5),[1,2,5,14,2,2,7,0]),((3,1),[12,3,14,12,1,10,0]),((37,1),[15,14,2,11,6,0]),((167,1),[3,8,5,0,2,0]),((1039,1),[9,0,13,2,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(3,1),(37,1),(167,1),(1039,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,5),(3,1),(37,1),(167,1),(1039,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 167)
-    · exact (by norm_num : Nat.Prime 1039)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_670297921 : Nat.Prime 670297921 := by
-  apply hex_certificate (g := 7) [2,7,15,3,14,15,4,0] [((2,6),[1,3,15,9,15,7,10,0]),((3,1),[13,5,1,4,15,12,0]),((5,1),[7,15,13,9,6,4,0]),((37,1),[1,1,4,6,14,4,0]),((113,1),[5,10,8,3,4,0]),((167,1),[3,13,3,14,12,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,6),(3,1),(5,1),(37,1),(113,1),(167,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,6),(3,1),(5,1),(37,1),(113,1),(167,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 113)
-    · exact (by norm_num : Nat.Prime 167)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_859638761 : Nat.Prime 859638761 := by
-  apply hex_certificate (g := 3) [3,3,3,13,0,11,14,8] [((2,3),[1,9,9,14,8,5,15,4]),((5,1),[10,3,15,6,8,12,8]),((37,1),[1,6,2,8,3,12,8]),((580837,1),[5,12,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(5,1),(37,1),(580837,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(5,1),(37,1),(580837,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 37)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_580837
   · decide +kernel
   · decide +kernel
@@ -959,13 +907,12 @@ private lemma prime_859638761 : Nat.Prime 859638761 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1406926747 : Nat.Prime 1406926747 := by
-  apply hex_certificate (g := 2) [5,3,13,11,15,15,9,10] [((2,1),[2,9,14,13,15,15,12,13]),((3,5),[1,11,15,3,15,15,13,14]),((2894911,1),[1,14,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,5),(2894911,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,5),(2894911,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_2894911
   · decide +kernel
   · decide +kernel
@@ -973,13 +920,12 @@ private lemma prime_1406926747 : Nat.Prime 1406926747 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1562147729 : Nat.Prime 1562147729 := by
-  apply hex_certificate (g := 3) [5,13,1,12,7,11,9,0] [((2,4),[2,14,8,14,3,13,12,8]),((4603,1),[5,2,13,11,0]),((21211,1),[1,1,15,11,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(4603,1),(21211,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,4),(4603,1),(21211,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 4603)
+    · norm_num
+    · norm_num
     · exact prime_21211
   · decide +kernel
   · decide +kernel
@@ -987,13 +933,12 @@ private lemma prime_1562147729 : Nat.Prime 1562147729 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2491255997 : Nat.Prime 2491255997 := by
-  apply hex_certificate (g := 2) [9,4,7,13,8,12,11,12] [((2,2),[4,10,3,14,12,6,5,14]),((9803,1),[3,14,0,11,4]),((63533,1),[9,9,2,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(9803,1),(63533,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(9803,1),(63533,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 9803)
+    · norm_num
+    · norm_num
     · exact prime_63533
   · decide +kernel
   · decide +kernel
@@ -1001,30 +946,28 @@ private lemma prime_2491255997 : Nat.Prime 2491255997 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2931542417 : Nat.Prime 2931542417 := by
-  apply hex_certificate (g := 3) [10,14,11,11,12,9,9,0] [((2,4),[5,7,5,13,14,4,12,8]),((11,1),[15,14,2,8,6,11,0]),((1913,1),[1,7,6,2,1,0]),((8707,1),[5,2,3,3,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(11,1),(1913,1),(8707,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,4),(11,1),(1913,1),(8707,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 1913)
-    · exact (by norm_num : Nat.Prime 8707)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_3855260977 : Nat.Prime 3855260977 := by
-  apply hex_certificate (g := 5) [14,5,12,10,9,13,3,0] [((2,4),[7,2,14,5,4,14,9,8]),((3,1),[4,12,9,8,13,15,1,0]),((7,1),[2,0,13,3,12,13,5,0]),((43,1),[5,5,8,0,15,9,0]),((266837,1),[3,8,7,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(7,1),(43,1),(266837,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,4),(3,1),(7,1),(43,1),(266837,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 43)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_266837
   · decide +kernel
   · decide +kernel
@@ -1032,12 +975,11 @@ private lemma prime_3855260977 : Nat.Prime 3855260977 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_6877110089 : Nat.Prime 6877110089 := by
-  apply hex_certificate (g := 3) [1,9,9,14,8,5,15,4,8] [((2,3),[12,12,15,4,2,15,10,4]),((859638761,1),[8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(859638761,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(859638761,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
+    · norm_num
     · exact prime_859638761
   · decide +kernel
   · decide +kernel
@@ -1045,30 +987,28 @@ private lemma prime_6877110089 : Nat.Prime 6877110089 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_11855874553 : Nat.Prime 11855874553 := by
-  apply hex_certificate (g := 5) [2,12,2,10,10,4,9,15,8] [((2,3),[1,6,1,5,5,2,4,15,12]),((3,1),[14,11,8,14,1,8,10,8]),((41,1),[1,1,3,12,5,9,3,8]),((1283,1),[8,13,0,0,10,8]),((9391,1),[1,3,4,3,8,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,1),(41,1),(1283,1),(9391,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,3),(3,1),(41,1),(1283,1),(9391,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 41)
-    · exact (by norm_num : Nat.Prime 1283)
-    · exact (by norm_num : Nat.Prime 9391)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_33045535519 : Nat.Prime 33045535519 := by
-  apply hex_certificate (g := 3) [7,11,1,10,10,13,11,1,14] [((2,1),[3,13,8,13,5,6,13,8,15]),((3,1),[2,9,0,8,14,4,9,0,10]),((43,1),[2,13,12,14,6,4,5,10]),((128083471,1),[1,0,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(43,1),(128083471,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(43,1),(128083471,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 43)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_128083471
   · decide +kernel
   · decide +kernel
@@ -1076,48 +1016,45 @@ private lemma prime_33045535519 : Nat.Prime 33045535519 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_35303273521 : Nat.Prime 35303273521 := by
-  apply hex_certificate (g := 19) [8,3,8,3,13,3,4,3,0] [((2,4),[4,1,12,1,14,9,10,1,8]),((3,1),[2,11,13,6,9,11,12,1,0]),((5,1),[1,10,4,13,9,0,10,7,0]),((79,1),[1,10,10,2,12,12,13,0]),((1303,1),[1,9,13,6,11,5,0]),((1429,1),[1,7,8,15,7,7,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(5,1),(79,1),(1303,1),(1429,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 19) [(2,4),(3,1),(5,1),(79,1),(1303,1),(1429,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 79)
-    · exact (by norm_num : Nat.Prime 1303)
-    · exact (by norm_num : Nat.Prime 1429)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_43872038849 : Nat.Prime 43872038849 := by
-  apply hex_certificate (g := 3) [10,3,6,15,10,2,15,12,0] [((2,6),[5,1,11,7,13,1,7,14,0]),((11,1),[14,13,11,9,10,7,4,0]),((41,1),[3,15,12,7,10,9,12,0]),((307,1),[8,8,4,9,1,4,0]),((4951,1),[8,7,3,6,4,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,6),(11,1),(41,1),(307,1),(4951,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,6),(11,1),(41,1),(307,1),(4951,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 41)
-    · exact (by norm_num : Nat.Prime 307)
-    · exact (by norm_num : Nat.Prime 4951)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_106358882131 : Nat.Prime 106358882131 := by
-  apply hex_certificate (g := 3) [1,8,12,3,7,11,11,15,5,2] [((2,1),[12,6,1,11,13,13,15,10,9]),((3,2),[8,4,1,2,9,3,15,12,6]),((5,1),[4,15,3,14,5,8,12,10,10]),((809,1),[7,13,6,1,1,0,2]),((1460773,1),[1,1,12,6,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(5,1),(809,1),(1460773,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,2),(5,1),(809,1),(1460773,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 809)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1460773
   · decide +kernel
   · decide +kernel
@@ -1125,14 +1062,13 @@ private lemma prime_106358882131 : Nat.Prime 106358882131 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_172186773197 : Nat.Prime 172186773197 := by
-  apply hex_certificate (g := 2) [2,8,1,7,2,1,10,6,12,12] [((2,2),[1,4,0,11,9,0,13,3,6,6]),((139,1),[4,9,13,5,14,1,14,4]),((8423,1),[1,3,7,14,13,5,4]),((36767,1),[4,7,7,5,11,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(139,1),(8423,1),(36767,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(139,1),(8423,1),(36767,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 139)
-    · exact (by norm_num : Nat.Prime 8423)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_36767
   · decide +kernel
   · decide +kernel
@@ -1140,14 +1076,13 @@ private lemma prime_172186773197 : Nat.Prime 172186773197 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_487824887233 : Nat.Prime 487824887233 := by
-  apply hex_certificate (g := 5) [7,1,9,4,10,1,0,13,12,0] [((2,6),[3,8,12,10,5,0,8,6,14,0]),((3,5),[2,5,13,12,3,5,10,15,4,0]),((1091,1),[1,10,10,6,11,15,4,0]),((28751,1),[1,0,2,14,6,4,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,6),(3,5),(1091,1),(28751,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,6),(3,5),(1091,1),(28751,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 1091)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_28751
   · decide +kernel
   · decide +kernel
@@ -1155,13 +1090,12 @@ private lemma prime_487824887233 : Nat.Prime 487824887233 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_715219449257 : Nat.Prime 715219449257 := by
-  apply hex_certificate (g := 3) [10,6,8,6,6,6,11,5,10,8] [((2,3),[5,3,4,3,3,3,5,10,13,4]),((13,1),[12,12,15,4,2,15,10,4,8]),((6877110089,1),[6,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(13,1),(6877110089,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(13,1),(6877110089,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 13)
+    · norm_num
+    · norm_num
     · exact prime_6877110089
   · decide +kernel
   · decide +kernel
@@ -1169,13 +1103,12 @@ private lemma prime_715219449257 : Nat.Prime 715219449257 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1150846739177 : Nat.Prime 1150846739177 := by
-  apply hex_certificate (g := 3) [1,0,11,15,3,12,15,10,2,14,8] [((2,3),[8,5,15,9,14,7,13,1,7,4]),((347,1),[12,5,10,14,11,5,3,8]),((414570151,1),[10,13,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(347,1),(414570151,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(347,1),(414570151,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 347)
+    · norm_num
+    · norm_num
     · exact prime_414570151
   · decide +kernel
   · decide +kernel
@@ -1183,15 +1116,14 @@ private lemma prime_1150846739177 : Nat.Prime 1150846739177 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1181818467481 : Nat.Prime 1181818467481 := by
-  apply hex_certificate (g := 13) [1,1,3,2,9,13,14,11,4,9,8] [((2,3),[8,9,9,4,14,15,5,10,4,12]),((3,1),[5,11,11,8,9,15,9,1,8,8]),((5,1),[3,7,0,8,5,15,11,13,11,8]),((7,1),[2,7,4,15,1,15,13,0,10,8]),((1406926747,1),[3,4,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,1),(5,1),(7,1),(1406926747,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 13) [(2,3),(3,1),(5,1),(7,1),(1406926747,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1406926747
   · decide +kernel
   · decide +kernel
@@ -1199,33 +1131,31 @@ private lemma prime_1181818467481 : Nat.Prime 1181818467481 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1759217765581 : Nat.Prime 1759217765581 := by
-  apply hex_certificate (g := 6) [1,9,9,9,9,8,12,12,12,12,12] [((2,2),[12,12,12,12,12,6,6,6,6,6]),((3,3),[8,8,8,8,8,4,4,4,4,4]),((5,1),[5,1,14,11,8,2,8,15,5,12]),((11,1),[2,5,3,12,8,1,2,9,14,4]),((31,1),[13,3,6,8,0,6,9,11,4]),((41,1),[9,15,13,8,0,4,15,14,12]),((43,1),[9,8,6,8,12,3,4,6,4]),((5419,1),[1,3,5,9,9,8,6,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,3),(5,1),(11,1),(31,1),(41,1),(43,1),(5419,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,2),(3,3),(5,1),(11,1),(31,1),(41,1),(43,1),(5419,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 31)
-    · exact (by norm_num : Nat.Prime 41)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 5419)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2543176502813 : Nat.Prime 2543176502813 := by
-  apply hex_certificate (g := 2) [2,5,0,2,1,2,1,12,14,1,12] [((2,2),[1,2,8,1,0,9,0,14,7,0,14]),((11,1),[3,5,13,4,7,7,6,15,13,4]),((37,1),[1,0,0,0,14,5,3,12,14,12]),((1562147729,1),[6,5,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(11,1),(37,1),(1562147729,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(11,1),(37,1),(1562147729,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 37)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1562147729
   · decide +kernel
   · decide +kernel
@@ -1233,32 +1163,30 @@ private lemma prime_2543176502813 : Nat.Prime 2543176502813 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2932031007403 : Nat.Prime 2932031007403 := by
-  apply hex_certificate (g := 3) [2,10,10,10,10,10,10,10,10,10,10] [((2,1),[1,5,5,5,5,5,5,5,5,5,5]),((3,1),[14,3,8,14,3,8,14,3,8,14]),((7,2),[6,1,8,6,1,8,6,1,8,6]),((43,1),[15,14,0,3,15,8,0,15,14]),((127,1),[5,6,0,1,5,8,0,5,6]),((337,1),[2,0,6,9,5,6,5,8,10]),((5419,1),[2,0,3,15,15,14,15,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(7,2),(43,1),(127,1),(337,1),(5419,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(7,2),(43,1),(127,1),(337,1),(5419,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 127)
-    · exact (by norm_num : Nat.Prime 337)
-    · exact (by norm_num : Nat.Prime 5419)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_10802801697427 : Nat.Prime 10802801697427 := by
-  apply hex_certificate (g := 2) [9,13,3,3,9,2,8,6,2,9,2] [((2,1),[4,14,9,9,12,9,4,3,1,4,9]),((3,2),[3,4,6,6,8,6,2,12,11,8,6]),((17,1),[9,3,15,4,4,13,10,11,7,2]),((35303273521,1),[1,3,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(17,1),(35303273521,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,2),(17,1),(35303273521,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_35303273521
   · decide +kernel
   · decide +kernel
@@ -1266,13 +1194,12 @@ private lemma prime_10802801697427 : Nat.Prime 10802801697427 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_46571330499581 : Nat.Prime 46571330499581 := by
-  apply hex_certificate (g := 2) [2,10,5,11,3,11,9,12,7,3,15,12] [((2,2),[1,5,2,13,9,13,12,14,3,9,15,14]),((5,1),[8,7,8,10,5,8,5,11,0,12,12]),((130267,1),[1,5,4,15,1,14,11,4]),((17875337,1),[2,7,12,1,1,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(5,1),(130267,1),(17875337,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(5,1),(130267,1),(17875337,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
+    · norm_num
+    · norm_num
     · exact prime_130267
     · exact prime_17875337
   · decide +kernel
@@ -1281,17 +1208,16 @@ private lemma prime_46571330499581 : Nat.Prime 46571330499581 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_53807065687951 : Nat.Prime 53807065687951 := by
-  apply hex_certificate (g := 6) [3,0,14,15,14,15,0,9,6,7,8,14] [((2,1),[1,8,7,7,15,7,8,4,11,3,12,7]),((3,1),[1,0,4,15,15,10,5,8,7,7,13,10]),((5,2),[9,12,9,9,6,3,5,1,4,11,6]),((47,1),[1,0,10,8,13,4,1,8,15,13,2]),((131,1),[5,15,10,2,1,1,10,8,13,10]),((257,1),[3,0,11,15,2,15,13,9,8,14]),((226697,1),[14,2,5,11,5,9,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,2),(47,1),(131,1),(257,1),(226697,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,1),(3,1),(5,2),(47,1),(131,1),(257,1),(226697,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 47)
-    · exact (by norm_num : Nat.Prime 131)
-    · exact (by norm_num : Nat.Prime 257)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_226697
   · decide +kernel
   · decide +kernel
@@ -1299,13 +1225,12 @@ private lemma prime_53807065687951 : Nat.Prime 53807065687951 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_119992081455319 : Nat.Prime 119992081455319 := by
-  apply hex_certificate (g := 3) [6,13,2,1,13,5,6,4,1,8,13,6] [((2,1),[3,6,9,0,14,10,11,2,0,12,6,11]),((3,1),[2,4,6,0,9,12,7,6,11,2,15,2]),((121283,1),[3,10,15,8,6,0,7,2]),((164892691,1),[11,1,10,9,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(121283,1),(164892691,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(121283,1),(164892691,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_121283
     · exact prime_164892691
   · decide +kernel
@@ -1314,14 +1239,13 @@ private lemma prime_119992081455319 : Nat.Prime 119992081455319 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_550340348533427 : Nat.Prime 550340348533427 := by
-  apply hex_certificate (g := 2) [1,15,4,8,8,1,8,15,10,13,10,11,2] [((2,1),[15,10,4,4,0,12,7,13,6,13,5,9]),((11,1),[2,13,8,0,11,12,7,3,14,5,5,6]),((757,1),[10,9,4,4,10,14,13,4,10,10]),((33045535519,1),[4,1,0,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(11,1),(757,1),(33045535519,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(11,1),(757,1),(33045535519,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 757)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_33045535519
   · decide +kernel
   · decide +kernel
@@ -1329,14 +1253,13 @@ private lemma prime_550340348533427 : Nat.Prime 550340348533427 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_661225890731381 : Nat.Prime 661225890731381 := by
-  apply hex_certificate (g := 2) [2,5,9,6,1,10,6,5,5,5,5,7,4] [((2,2),[1,2,12,11,0,13,3,2,10,10,10,11,10]),((5,1),[7,8,4,6,11,10,13,13,13,13,14,4]),((13,1),[2,14,4,2,9,6,10,4,1,10,4,4]),((2543176502813,1),[1,0,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(5,1),(13,1),(2543176502813,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(5,1),(13,1),(2543176502813,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 13)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_2543176502813
   · decide +kernel
   · decide +kernel
@@ -1344,16 +1267,15 @@ private lemma prime_661225890731381 : Nat.Prime 661225890731381 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_701037741981271 : Nat.Prime 701037741981271 := by
-  apply hex_certificate (g := 12) [2,7,13,9,7,1,1,9,5,11,14,5,6] [((2,1),[1,3,14,12,11,8,8,12,10,13,15,2,11]),((3,1),[13,4,8,7,11,0,8,7,3,15,7,2]),((5,1),[7,15,8,4,9,13,1,13,15,2,13,14]),((43,1),[14,13,3,14,2,10,4,3,10,0,2]),((6803,1),[1,7,15,14,2,8,10,0,1,2]),((79882421,1),[8,5,14,8,11,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,1),(43,1),(6803,1),(79882421,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 12) [(2,1),(3,1),(5,1),(43,1),(6803,1),(79882421,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 6803)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_79882421
   · decide +kernel
   · decide +kernel
@@ -1361,13 +1283,12 @@ private lemma prime_701037741981271 : Nat.Prime 701037741981271 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1515091275310643 : Nat.Prime 1515091275310643 := by
-  apply hex_certificate (g := 2) [5,6,1,15,7,10,13,4,4,6,6,3,2] [((2,1),[2,11,0,15,11,13,6,10,2,3,3,1,9]),((641,1),[2,2,6,5,3,11,13,6,9,3,2]),((1181818467481,1),[5,0,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(641,1),(1181818467481,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(641,1),(1181818467481,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 641)
+    · norm_num
+    · norm_num
     · exact prime_1181818467481
   · decide +kernel
   · decide +kernel
@@ -1375,15 +1296,14 @@ private lemma prime_1515091275310643 : Nat.Prime 1515091275310643 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_8111309451846641 : Nat.Prime 8111309451846641 := by
-  apply hex_certificate (g := 3) [1,12,13,1,3,1,6,6,8,10,6,3,15,0] [((2,4),[14,6,8,9,8,11,3,4,5,3,1,15,8]),((5,1),[5,12,3,7,0,4,7,11,5,4,7,3,0]),((13,1),[2,3,7,7,9,15,4,3,2,0,7,11,0]),((2357,1),[3,2,1,4,1,10,5,4,2,3,0]),((25793,1),[4,9,3,8,4,12,10,15,15,0]),((128291,1),[14,11,8,8,14,2,3,5,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(5,1),(13,1),(2357,1),(25793,1),(128291,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,4),(5,1),(13,1),(2357,1),(25793,1),(128291,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 2357)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_25793
     · exact prime_128291
   · decide +kernel
@@ -1392,14 +1312,13 @@ private lemma prime_8111309451846641 : Nat.Prime 8111309451846641 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_12375752136761179 : Nat.Prime 12375752136761179 := by
-  apply hex_certificate (g := 3) [2,11,15,7,10,14,5,5,15,0,9,15,5,10] [((2,1),[1,5,15,11,13,7,2,10,15,8,4,15,10,13]),((3,3),[14,10,7,14,4,12,7,5,0,3,5,1,14]),((11,3),[3,15,15,3,14,6,4,14,7,5,4,4,14]),((172186773197,1),[1,1,8,12,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,3),(11,3),(172186773197,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,3),(11,3),(172186773197,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_172186773197
   · decide +kernel
   · decide +kernel
@@ -1407,14 +1326,13 @@ private lemma prime_12375752136761179 : Nat.Prime 12375752136761179 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_42926547185607307 : Nat.Prime 42926547185607307 := by
-  apply hex_certificate (g := 3) [9,8,8,1,7,7,9,12,6,14,10,2,8,10] [((2,1),[4,12,4,0,11,11,12,14,3,7,5,1,4,5]),((3,1),[3,2,13,5,13,2,8,9,7,10,3,6,2,14]),((13,1),[11,11,11,3,0,9,5,14,1,2,0,3,2]),((550340348533427,1),[4,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(13,1),(550340348533427,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(13,1),(550340348533427,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 13)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_550340348533427
   · decide +kernel
   · decide +kernel
@@ -1422,17 +1340,16 @@ private lemma prime_42926547185607307 : Nat.Prime 42926547185607307 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_43464340002838801 : Nat.Prime 43464340002838801 := by
-  apply hex_certificate (g := 13) [9,10,6,10,9,6,4,2,4,4,1,9,1,0] [((2,4),[4,13,3,5,4,11,2,1,2,2,0,12,8,8]),((3,1),[3,3,7,8,13,12,12,0,12,1,5,13,11,0]),((5,2),[1,14,14,2,1,14,0,13,4,0,13,1,13,0]),((193,1),[12,12,13,2,5,10,8,10,4,13,1,0]),((401,1),[6,2,9,4,7,12,0,4,0,0,1,0]),((3607,1),[10,15,5,9,11,12,13,14,9,7,0]),((129749,1),[4,13,15,14,13,5,1,12,13,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(5,2),(193,1),(401,1),(3607,1),(129749,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 13) [(2,4),(3,1),(5,2),(193,1),(401,1),(3607,1),(129749,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 193)
-    · exact (by norm_num : Nat.Prime 401)
-    · exact (by norm_num : Nat.Prime 3607)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_129749
   · decide +kernel
   · decide +kernel
@@ -1440,13 +1357,12 @@ private lemma prime_43464340002838801 : Nat.Prime 43464340002838801 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_64082150767423457 : Nat.Prime 64082150767423457 := by
-  apply hex_certificate (g := 3) [14,3,10,10,6,0,6,8,14,15,6,15,14,0] [((2,5),[7,1,13,5,3,0,3,4,7,7,11,7,15,0]),((43,1),[5,4,11,6,7,7,3,8,14,7,15,10,0]),((46571330499581,1),[5,6,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(43,1),(46571330499581,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,5),(43,1),(46571330499581,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 43)
+    · norm_num
+    · norm_num
     · exact prime_46571330499581
   · decide +kernel
   · decide +kernel
@@ -1454,14 +1370,13 @@ private lemma prime_64082150767423457 : Nat.Prime 64082150767423457 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_99183883609707151 : Nat.Prime 99183883609707151 := by
-  apply hex_certificate (g := 15) [1,6,0,5,15,3,7,7,6,0,0,1,2,8,14] [((2,1),[11,0,2,15,9,11,11,11,0,0,0,9,4,7]),((3,1),[7,5,7,5,1,2,7,12,10,10,11,0,13,10]),((5,2),[4,6,7,9,7,1,7,14,0,0,0,3,11,6]),((661225890731381,1),[9,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,2),(661225890731381,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 15) [(2,1),(3,1),(5,2),(661225890731381,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_661225890731381
   · decide +kernel
   · decide +kernel
@@ -1469,13 +1384,12 @@ private lemma prime_99183883609707151 : Nat.Prime 99183883609707151 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_148509025641134149 : Nat.Prime 148509025641134149 := by
-  apply hex_certificate (g := 2) [2,0,15,9,12,2,12,0,7,4,7,7,8,4,4] [((2,2),[1,0,7,12,14,1,6,0,3,10,3,11,12,2,2]),((3,1),[10,15,13,14,11,9,5,7,12,2,7,13,6,12]),((12375752136761179,1),[12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(12375752136761179,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,1),(12375752136761179,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_12375752136761179
   · decide +kernel
   · decide +kernel
@@ -1483,35 +1397,33 @@ private lemma prime_148509025641134149 : Nat.Prime 148509025641134149 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_219974503780354777 : Nat.Prime 219974503780354777 := by
-  apply hex_certificate (g := 5) [3,0,13,8,1,10,5,4,13,7,8,8,10,13,8] [((2,3),[1,8,6,12,0,13,2,10,6,11,12,4,5,6,12]),((3,1),[1,0,4,8,0,8,12,6,15,2,8,2,14,4,8]),((53,1),[14,11,14,13,2,13,1,2,8,14,10,7,8]),((79,1),[9,14,4,7,9,15,13,11,13,7,9,10,8]),((263,1),[2,15,8,11,4,11,4,5,14,14,0,6,8]),((419,1),[1,13,13,7,11,12,15,14,10,14,7,4,8]),((2687,1),[4,10,7,4,15,6,4,15,9,9,2,8]),((7393,1),[1,11,0,15,11,14,4,0,12,13,13,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,1),(53,1),(79,1),(263,1),(419,1),(2687,1),(7393,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,3),(3,1),(53,1),(79,1),(263,1),(419,1),(2687,1),(7393,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 53)
-    · exact (by norm_num : Nat.Prime 79)
-    · exact (by norm_num : Nat.Prime 263)
-    · exact (by norm_num : Nat.Prime 419)
-    · exact (by norm_num : Nat.Prime 2687)
-    · exact (by norm_num : Nat.Prime 7393)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_19602880710043505617 : Nat.Prime 19602880710043505617 := by
-  apply hex_certificate (g := 11) [1,1,0,0,11,6,12,2,5,3,0,8,0,1,3,13,0] [((2,4),[8,8,0,5,11,6,1,2,9,8,4,0,0,9,14,8]),((3,3),[5,10,10,14,7,9,6,1,11,10,13,5,5,11,15,0]),((7,1),[2,6,13,13,0,15,7,3,0,6,14,13,11,9,11,0]),((73,1),[3,11,10,0,4,15,13,0,0,10,10,1,5,5,0]),((2347,1),[1,13,10,12,6,2,9,14,11,9,11,3,7,0]),((26717,1),[2,9,11,5,1,3,10,2,14,14,6,1,0]),((1416167,1),[12,9,6,14,3,15,15,5,3,11,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,3),(7,1),(73,1),(2347,1),(26717,1),(1416167,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 11) [(2,4),(3,3),(7,1),(73,1),(2347,1),(26717,1),(1416167,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 73)
-    · exact (by norm_num : Nat.Prime 2347)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_26717
     · exact prime_1416167
   · decide +kernel
@@ -1520,14 +1432,13 @@ private lemma prime_19602880710043505617 : Nat.Prime 19602880710043505617 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_6963303732703100243107 : Nat.Prime 6963303732703100243107 := by
-  apply hex_certificate (g := 5) [1,7,9,7,11,4,0,6,11,11,10,10,7,14,1,8,12,10,2] [((2,1),[11,12,11,13,10,0,3,5,13,13,5,3,15,0,12,6,5,1]),((3,1),[7,13,13,3,12,0,2,3,14,8,14,2,10,0,8,4,3,6]),((11701,1),[8,4,2,3,11,4,12,12,4,0,0,6,15,5,10]),((99183883609707151,1),[1,1,2,3,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(11701,1),(99183883609707151,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(3,1),(11701,1),(99183883609707151,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11701)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_99183883609707151
   · decide +kernel
   · decide +kernel
@@ -1535,15 +1446,14 @@ private lemma prime_6963303732703100243107 : Nat.Prime 6963303732703100243107 :=
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_10920513604018498900801 : Nat.Prime 10920513604018498900801 := by
-  apply hex_certificate (g := 11) [2,5,0,0,0,9,2,0,15,7,14,7,7,7,7,1,3,4,0] [((2,6),[1,2,8,0,0,4,9,0,7,11,15,3,11,11,11,8,9,10,0]),((3,1),[12,5,5,5,8,6,0,5,2,10,2,7,13,2,5,11,12,0]),((5,2),[7,6,6,6,8,3,9,12,11,2,14,4,11,1,6,10,4,0]),((53,1),[11,2,11,7,11,8,2,11,5,1,10,6,7,10,14,4,0]),((42926547185607307,1),[3,14,1,12,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,6),(3,1),(5,2),(53,1),(42926547185607307,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 11) [(2,6),(3,1),(5,2),(53,1),(42926547185607307,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 53)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_42926547185607307
   · decide +kernel
   · decide +kernel
@@ -1551,16 +1461,15 @@ private lemma prime_10920513604018498900801 : Nat.Prime 10920513604018498900801 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_161570233917996756046751 : Nat.Prime 161570233917996756046751 := by
-  apply hex_certificate (g := 7) [2,2,3,6,11,13,6,12,2,0,10,1,7,6,7,15,1,3,9,14] [((2,1),[1,1,1,11,5,14,11,6,1,0,5,0,11,11,3,15,8,9,12,15]),((5,3),[6,13,7,11,15,7,12,0,6,8,6,11,1,4,12,9,13,8,6]),((113,1),[4,13,8,2,12,15,1,13,11,13,7,6,13,10,9,12,7,14]),((137,1),[3,15,14,14,11,2,4,14,11,8,4,13,7,10,6,3,2,14]),((2503,1),[3,7,15,13,1,14,10,8,8,14,9,5,7,7,15,7,2]),((971851,1),[2,4,14,10,3,7,15,11,14,13,14,0,12,1,10]),((17161759,1),[2,1,7,2,7,11,10,13,9,14,15,12,10,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,3),(113,1),(137,1),(2503,1),(971851,1),(17161759,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,1),(5,3),(113,1),(137,1),(2503,1),(971851,1),(17161759,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 113)
-    · exact (by norm_num : Nat.Prime 137)
-    · exact (by norm_num : Nat.Prime 2503)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_971851
     · exact prime_17161759
   · decide +kernel
@@ -1569,13 +1478,12 @@ private lemma prime_161570233917996756046751 : Nat.Prime 16157023391799675604675
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_252859540275487731718277 : Nat.Prime 252859540275487731718277 := by
-  apply hex_certificate (g := 2) [3,5,8,11,8,11,0,11,8,13,4,11,6,1,2,5,9,8,8,4] [((2,2),[1,10,12,5,12,5,8,5,12,6,10,5,11,0,9,2,12,12,4,2]),((97,1),[8,13,5,0,9,11,13,4,9,7,3,5,12,8,15,7,0,4]),((430139,1),[8,2,8,7,11,6,2,9,11,10,10,14,5,4,12]),((1515091275310643,1),[9,15,2,9,9,6,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(97,1),(430139,1),(1515091275310643,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(97,1),(430139,1),(1515091275310643,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 97)
+    · norm_num
+    · norm_num
     · exact prime_430139
     · exact prime_1515091275310643
   · decide +kernel
@@ -1584,15 +1492,14 @@ private lemma prime_252859540275487731718277 : Nat.Prime 25285954027548773171827
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1425343275103126327372769 : Nat.Prime 1425343275103126327372769 := by
-  apply hex_certificate (g := 3) [1,2,13,13,4,0,3,8,6,7,1,15,7,7,8,15,3,10,11,14,0] [((2,5),[9,6,14,10,0,1,12,3,3,8,15,11,11,12,7,9,13,5,15,0]),((17,1),[1,1,12,1,2,13,6,2,4,2,15,0,7,0,8,6,12,13,14,0]),((43,1),[7,0,4,14,14,3,8,11,5,4,1,4,10,4,1,3,3,10,0]),((277,1),[1,1,6,15,2,2,6,6,0,8,6,14,6,8,15,3,4,6,0]),((219974503780354777,1),[6,2,13,14,14,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(17,1),(43,1),(277,1),(219974503780354777,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,5),(17,1),(43,1),(277,1),(219974503780354777,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 277)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_219974503780354777
   · decide +kernel
   · decide +kernel
@@ -1604,15 +1511,15 @@ private lemma prime_291280009243618888211558641 : Nat.Prime 29128000924361888821
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 89)
-    · exact (by norm_num : Nat.Prime 353)
-    · exact (by norm_num : Nat.Prime 397)
-    · exact (by norm_num : Nat.Prime 683)
-    · exact (by norm_num : Nat.Prime 2113)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_2931542417
   · decide +kernel
   · decide +kernel
@@ -1620,13 +1527,12 @@ private lemma prime_291280009243618888211558641 : Nat.Prime 29128000924361888821
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_692709477974487648734443327 : Nat.Prime 692709477974487648734443327 := by
-  apply hex_certificate (g := 3) [2,3,12,15,14,15,0,0,11,12,10,11,7,7,2,2,7,4,6,7,7,3,14] [((2,1),[1,1,14,7,15,7,8,0,5,14,5,5,11,11,9,1,3,10,3,3,11,9,15]),((3,2),[11,14,15,15,10,5,5,9,4,3,9,2,7,11,6,2,6,12,13,2,6,10]),((715219449257,1),[3,7,0,13,14,12,14,10,9,4,8,0,14]),((53807065687951,1),[11,11,5,7,3,3,8,12,5,14,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(715219449257,1),(53807065687951,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,2),(715219449257,1),(53807065687951,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_715219449257
     · exact prime_53807065687951
   · decide +kernel
@@ -1639,14 +1545,14 @@ private lemma prime_406716369713635222935883841065321 : Nat.Prime 40671636971363
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 29)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 41)
-    · exact (by norm_num : Nat.Prime 151)
-    · exact (by norm_num : Nat.Prime 3739)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_16823
     · exact prime_8111309451846641
   · decide +kernel
@@ -1659,10 +1565,10 @@ private lemma prime_4015437153292634231779389251064917 : Nat.Prime 4015437153292
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 3061)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_10802801697427
     · exact prime_119992081455319
   · decide +kernel
@@ -1671,13 +1577,12 @@ private lemma prime_4015437153292634231779389251064917 : Nat.Prime 4015437153292
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_163603443575307332430047071855052284747907 : Nat.Prime 163603443575307332430047071855052284747907 := by
-  apply hex_certificate (g := 2) [1,14,0,12,9,8,13,1,9,4,1,7,7,7,11,5,4,3,8,2,5,1,14,14,11,15,12,8,2,13,11,14,0,8,2] [((2,1),[15,0,6,4,12,6,8,12,10,0,11,11,11,13,10,10,1,12,1,2,8,15,7,5,15,14,4,1,6,13,15,0,4,1]),((2819,1),[2,11,10,9,5,3,0,2,14,13,14,1,4,2,2,4,2,9,12,9,6,14,12,8,11,1,10,12,14,4,13,6]),((71347,1),[1,11,9,10,0,14,13,3,1,2,14,1,13,10,15,7,13,11,5,10,3,1,9,10,12,3,11,14,14,7,6]),((406716369713635222935883841065321,1),[1,7,15,9,14,10,3,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(2819,1),(71347,1),(406716369713635222935883841065321,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(2819,1),(71347,1),(406716369713635222935883841065321,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 2819)
+    · norm_num
+    · norm_num
     · exact prime_71347
     · exact prime_406716369713635222935883841065321
   · decide +kernel
@@ -1690,10 +1595,10 @@ private lemma prime_275509565477848842604777623828011666349761 : Nat.Prime 27550
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 9767)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1150846739177
     · exact prime_6963303732703100243107
   · decide +kernel
@@ -1706,10 +1611,10 @@ private lemma prime_14767689550320172808742174828062347720350769 : Nat.Prime 147
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 83)
-    · exact (by norm_num : Nat.Prime 10909)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_490520489
     · exact prime_692709477974487648734443327
   · decide +kernel
@@ -1722,21 +1627,21 @@ private lemma prime_20988936657440586486151264256610222593863921 : Nat.Prime 209
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 19)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 73)
-    · exact (by norm_num : Nat.Prime 97)
-    · exact (by norm_num : Nat.Prime 109)
-    · exact (by norm_num : Nat.Prime 241)
-    · exact (by norm_num : Nat.Prime 257)
-    · exact (by norm_num : Nat.Prime 433)
-    · exact (by norm_num : Nat.Prime 577)
-    · exact (by norm_num : Nat.Prime 673)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_38737
     · exact prime_487824887233
   · decide +kernel
@@ -1749,8 +1654,8 @@ private lemma prime_302231429220543108236732017630881391885393600268795969 : Nat
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 79)
+    · norm_num
+    · norm_num
     · exact prime_2491255997
     · exact prime_148509025641134149
     · exact prime_161570233917996756046751
@@ -1764,9 +1669,9 @@ private lemma prime_615289613528856037467994537197468968883516815174256440810456
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 37)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_252859540275487731718277
     · exact prime_302231429220543108236732017630881391885393600268795969
   · decide +kernel
@@ -1779,9 +1684,9 @@ private lemma prime_337707341682536518003709893757969948253892963180186010484820
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 43)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_117085139
     · exact prime_106358882131
     · exact prime_4015437153292634231779389251064917
@@ -1796,16 +1701,16 @@ private lemma prime_863434773078615157312309042937256260064589172392764658348268
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 89)
-    · exact (by norm_num : Nat.Prime 257)
-    · exact (by norm_num : Nat.Prime 353)
-    · exact (by norm_num : Nat.Prime 397)
-    · exact (by norm_num : Nat.Prime 683)
-    · exact (by norm_num : Nat.Prime 2113)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_65537
     · exact prime_229153
     · exact prime_5304641
@@ -1823,14 +1728,14 @@ private lemma prime_152555719444154152886485583223939748198986993832442533088075
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 149)
-    · exact (by norm_num : Nat.Prime 223)
-    · exact (by norm_num : Nat.Prime 257)
-    · exact (by norm_num : Nat.Prime 593)
-    · exact (by norm_num : Nat.Prime 1777)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_80513
     · exact prime_25781083
     · exact prime_184481113
@@ -1848,14 +1753,14 @@ private lemma prime_120867093326019611839177157235297074116505969733988369933324
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 173)
-    · exact (by norm_num : Nat.Prime 257)
-    · exact (by norm_num : Nat.Prime 431)
-    · exact (by norm_num : Nat.Prime 4129)
-    · exact (by norm_num : Nat.Prime 9719)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_101653
     · exact prime_500177
     · exact prime_2099863
@@ -1873,198 +1778,184 @@ private lemma prime_120867093326019611839177157235297074116505969733988369933324
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_17183 : Nat.Prime 17183 := by
-  apply hex_certificate (g := 5) [4,3,1,14] [((2,1),[2,1,8,15]),((11,2),[6,1,10]),((71,1),[15,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(11,2),(71,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(11,2),(71,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 71)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_17443 : Nat.Prime 17443 := by
-  apply hex_certificate (g := 2) [4,4,2,2] [((2,1),[2,2,1,1]),((3,3),[1,6,11,6]),((17,1),[4,0,2]),((19,1),[3,9,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,3),(17,1),(19,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,3),(17,1),(19,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 19)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_17449 : Nat.Prime 17449 := by
-  apply hex_certificate (g := 14) [4,4,2,8] [((2,3),[2,2,1,4]),((3,1),[1,6,11,8]),((727,1),[1,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,1),(727,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 14) [(2,3),(3,1),(727,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 727)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_22133 : Nat.Prime 22133 := by
-  apply hex_certificate (g := 2) [5,6,7,4] [((2,2),[2,11,3,10]),((11,1),[7,13,12]),((503,1),[2,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(11,1),(503,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(11,1),(503,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 503)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_23633 : Nat.Prime 23633 := by
-  apply hex_certificate (g := 5) [5,12,5,0] [((2,4),[2,14,2,8]),((7,1),[13,3,0]),((211,1),[7,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(7,1),(211,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,4),(7,1),(211,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 211)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_23827 : Nat.Prime 23827 := by
-  apply hex_certificate (g := 2) [5,13,1,2] [((2,1),[2,14,8,9]),((3,1),[1,15,0,6]),((11,1),[8,7,6]),((19,2),[4,14,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(11,1),(19,2)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,1),(11,1),(19,2)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 19)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_23833 : Nat.Prime 23833 := by
-  apply hex_certificate (g := 5) [5,13,1,8] [((2,3),[2,14,8,12]),((3,2),[1,15,0,8]),((331,1),[4,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,2),(331,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,3),(3,2),(331,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 331)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_24943 : Nat.Prime 24943 := by
-  apply hex_certificate (g := 5) [6,1,6,14] [((2,1),[3,0,11,7]),((3,1),[2,0,7,10]),((4157,1),[6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(4157,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(3,1),(4157,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 4157)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_26317 : Nat.Prime 26317 := by
-  apply hex_certificate (g := 6) [6,6,12,12] [((2,2),[3,3,6,6]),((3,2),[2,2,4,4]),((17,1),[6,0,12]),((43,1),[2,6,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,2),(17,1),(43,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,2),(3,2),(17,1),(43,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 43)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_27031 : Nat.Prime 27031 := by
-  apply hex_certificate (g := 6) [6,9,9,6] [((2,1),[3,4,12,11]),((3,1),[2,3,3,2]),((5,1),[1,5,1,14]),((17,1),[6,3,6]),((53,1),[1,15,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,1),(17,1),(53,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,1),(3,1),(5,1),(17,1),(53,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 53)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_28001 : Nat.Prime 28001 := by
-  apply hex_certificate (g := 3) [6,13,6,0] [((2,5),[3,6,11,0]),((5,3),[1,5,14,0]),((7,1),[15,10,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(5,3),(7,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,5),(5,3),(7,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_31643 : Nat.Prime 31643 := by
-  apply hex_certificate (g := 2) [7,11,9,10] [((2,1),[3,13,12,13]),((13,1),[9,8,2]),((1217,1),[1,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(13,1),(1217,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(13,1),(1217,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 1217)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_33053 : Nat.Prime 33053 := by
-  apply hex_certificate (g := 2) [8,1,1,12] [((2,2),[4,0,8,14]),((8263,1),[4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(8263,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(8263,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 8263)
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_34367 : Nat.Prime 34367 := by
-  apply hex_certificate (g := 5) [8,6,3,14] [((2,1),[4,3,1,15]),((17183,1),[2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(17183,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(17183,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
+    · norm_num
     · exact prime_17183
   · decide +kernel
   · decide +kernel
@@ -2072,42 +1963,39 @@ private lemma prime_34367 : Nat.Prime 34367 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_43441 : Nat.Prime 43441 := by
-  apply hex_certificate (g := 11) [10,9,11,0] [((2,4),[5,4,13,8]),((3,1),[3,8,9,0]),((5,1),[2,1,15,0]),((181,1),[15,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(5,1),(181,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 11) [(2,4),(3,1),(5,1),(181,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 181)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_43691 : Nat.Prime 43691 := by
-  apply hex_certificate (g := 6) [10,10,10,10] [((2,1),[5,5,5,5]),((5,1),[2,2,2,2]),((17,1),[10,0,10]),((257,1),[10,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,1),(17,1),(257,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,1),(5,1),(17,1),(257,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 257)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_44267 : Nat.Prime 44267 := by
-  apply hex_certificate (g := 2) [10,12,14,10] [((2,1),[5,6,7,5]),((22133,1),[2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(22133,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(22133,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
+    · norm_num
     · exact prime_22133
   · decide +kernel
   · decide +kernel
@@ -2115,512 +2003,477 @@ private lemma prime_44267 : Nat.Prime 44267 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_46307 : Nat.Prime 46307 := by
-  apply hex_certificate (g := 2) [11,4,14,2] [((2,1),[5,10,7,1]),((13,2),[13,14,10]),((137,1),[1,5,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(13,2),(137,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(13,2),(137,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 137)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_47777 : Nat.Prime 47777 := by
-  apply hex_certificate (g := 3) [11,10,10,0] [((2,5),[5,13,5,0]),((1493,1),[2,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(1493,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,5),(1493,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 1493)
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_48341 : Nat.Prime 48341 := by
-  apply hex_certificate (g := 3) [11,12,13,4] [((2,2),[5,14,6,10]),((5,1),[2,5,12,4]),((2417,1),[1,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(5,1),(2417,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,2),(5,1),(2417,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 2417)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_60889 : Nat.Prime 60889 := by
-  apply hex_certificate (g := 21) [14,13,13,8] [((2,3),[7,6,14,12]),((3,1),[4,15,4,8]),((43,1),[5,8,8]),((59,1),[4,0,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,1),(43,1),(59,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 21) [(2,3),(3,1),(43,1),(59,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 59)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_61681 : Nat.Prime 61681 := by
-  apply hex_certificate (g := 29) [15,0,15,0] [((2,4),[7,8,7,8]),((3,1),[5,0,5,0]),((5,1),[3,0,3,0]),((257,1),[15,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(5,1),(257,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 29) [(2,4),(3,1),(5,1),(257,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 257)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_72251 : Nat.Prime 72251 := by
-  apply hex_certificate (g := 7) [1,1,10,3,10] [((2,1),[8,13,1,13]),((5,3),[3,8,7,2]),((17,2),[1,0,9,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,3),(17,2)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,1),(5,3),(17,2)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 17)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_76511 : Nat.Prime 76511 := by
-  apply hex_certificate (g := 7) [1,2,10,13,14] [((2,1),[9,5,6,15]),((5,1),[3,11,12,6]),((7,1),[2,10,11,2]),((1093,1),[4,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,1),(7,1),(1093,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,1),(5,1),(7,1),(1093,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 1093)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_77359 : Nat.Prime 77359 := by
-  apply hex_certificate (g := 3) [1,2,14,2,14] [((2,1),[9,7,1,7]),((3,1),[6,4,11,10]),((12893,1),[6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(12893,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(12893,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 12893)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_87931 : Nat.Prime 87931 := by
-  apply hex_certificate (g := 10) [1,5,7,7,10] [((2,1),[10,11,11,13]),((3,2),[7,2,7,14]),((5,1),[4,4,11,2]),((977,1),[5,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(5,1),(977,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 10) [(2,1),(3,2),(5,1),(977,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 977)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_96001 : Nat.Prime 96001 := by
-  apply hex_certificate (g := 7) [1,7,7,0,0] [((2,8),[11,11,8,0]),((3,1),[7,13,0,0]),((5,3),[4,11,0,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,8),(3,1),(5,3)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,8),(3,1),(5,3)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_98213 : Nat.Prime 98213 := by
-  apply hex_certificate (g := 2) [1,7,15,10,4] [((2,2),[11,15,13,2]),((43,1),[8,14,12]),((571,1),[10,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(43,1),(571,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(43,1),(571,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 571)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_100799 : Nat.Prime 100799 := by
-  apply hex_certificate (g := 17) [1,8,9,11,14] [((2,1),[12,4,13,15]),((101,1),[3,14,6]),((499,1),[12,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(101,1),(499,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 17) [(2,1),(101,1),(499,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 101)
-    · exact (by norm_num : Nat.Prime 499)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_115903 : Nat.Prime 115903 := by
-  apply hex_certificate (g := 3) [1,12,4,11,14] [((2,1),[14,2,5,15]),((3,2),[9,6,14,10]),((47,1),[9,10,2]),((137,1),[3,4,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(47,1),(137,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,2),(47,1),(137,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 47)
-    · exact (by norm_num : Nat.Prime 137)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_117709 : Nat.Prime 117709 := by
-  apply hex_certificate (g := 2) [1,12,11,12,12] [((2,2),[14,5,14,6]),((3,1),[9,9,4,4]),((17,1),[1,11,0,12]),((577,1),[12,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(17,1),(577,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,1),(17,1),(577,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 577)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_121369 : Nat.Prime 121369 := by
-  apply hex_certificate (g := 7) [1,13,10,1,8] [((2,3),[14,13,0,12]),((3,1),[9,14,0,8]),((13,1),[2,4,7,8]),((389,1),[1,3,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,1),(13,1),(389,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,3),(3,1),(13,1),(389,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 389)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_123931 : Nat.Prime 123931 := by
-  apply hex_certificate (g := 3) [1,14,4,1,10] [((2,1),[15,2,0,13]),((3,6),[10,1,5,14]),((5,1),[6,0,13,2]),((17,1),[1,12,7,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,6),(5,1),(17,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,6),(5,1),(17,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 17)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_131071 : Nat.Prime 131071 := by
-  apply hex_certificate (g := 3) [1,15,15,15,14] [((2,1),[15,15,15,15]),((3,1),[10,10,10,10]),((5,1),[6,6,6,6]),((17,1),[1,14,1,14]),((257,1),[1,15,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,1),(17,1),(257,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(5,1),(17,1),(257,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 257)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_137737 : Nat.Prime 137737 := by
-  apply hex_certificate (g := 5) [2,1,10,0,8] [((2,3),[1,0,13,0,4]),((3,2),[11,3,5,8]),((1913,1),[4,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,2),(1913,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,3),(3,2),(1913,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 1913)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_150769 : Nat.Prime 150769 := by
-  apply hex_certificate (g := 13) [2,4,12,15,0] [((2,4),[1,2,6,7,8]),((3,3),[12,4,5,0]),((349,1),[1,11,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,3),(349,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 13) [(2,4),(3,3),(349,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 349)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_155569 : Nat.Prime 155569 := by
-  apply hex_certificate (g := 13) [2,5,15,11,0] [((2,4),[1,2,15,13,8]),((3,1),[12,10,9,0]),((7,1),[5,6,13,0]),((463,1),[1,5,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(7,1),(463,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 13) [(2,4),(3,1),(7,1),(463,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 463)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_170353 : Nat.Prime 170353 := by
-  apply hex_certificate (g := 5) [2,9,9,7,0] [((2,4),[1,4,12,11,8]),((3,2),[13,13,13,0]),((7,1),[5,15,1,0]),((13,2),[3,3,3,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,2),(7,1),(13,2)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,4),(3,2),(7,1),(13,2)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 13)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_176417 : Nat.Prime 176417 := by
-  apply hex_certificate (g := 3) [2,11,1,2,0] [((2,5),[1,5,8,9,0]),((37,1),[1,2,10,0]),((149,1),[4,10,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(37,1),(149,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,5),(37,1),(149,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 149)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_180361 : Nat.Prime 180361 := by
-  apply hex_certificate (g := 21) [2,12,0,8,8] [((2,3),[1,6,0,4,4]),((3,3),[14,10,13,8]),((5,1),[8,12,14,8]),((167,1),[4,3,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,3),(5,1),(167,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 21) [(2,3),(3,3),(5,1),(167,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 167)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_184711 : Nat.Prime 184711 := by
-  apply hex_certificate (g := 3) [2,13,1,8,6] [((2,1),[1,6,8,12,3]),((3,1),[15,0,8,2]),((5,1),[9,0,4,14]),((47,1),[15,5,10]),((131,1),[5,8,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,1),(47,1),(131,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(5,1),(47,1),(131,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 47)
-    · exact (by norm_num : Nat.Prime 131)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_187507 : Nat.Prime 187507 := by
-  apply hex_certificate (g := 3) [2,13,12,7,2] [((2,1),[1,6,14,3,9]),((3,2),[15,4,2,6]),((11,1),[4,2,9,6]),((947,1),[12,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(11,1),(947,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,2),(11,1),(947,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 947)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_216173 : Nat.Prime 216173 := by
-  apply hex_certificate (g := 2) [3,4,12,6,12] [((2,2),[1,10,6,3,6]),((11,1),[4,12,12,4]),((17,3),[3,1,10,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(11,1),(17,3)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(11,1),(17,3)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 17)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_243367 : Nat.Prime 243367 := by
-  apply hex_certificate (g := 3) [3,11,6,10,6] [((2,1),[1,13,11,5,3]),((3,1),[1,3,12,14,2]),((47,1),[1,4,3,10]),((863,1),[1,1,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(47,1),(863,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(47,1),(863,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 47)
-    · exact (by norm_num : Nat.Prime 863)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_268501 : Nat.Prime 268501 := by
-  apply hex_certificate (g := 6) [4,1,8,13,4] [((2,2),[2,0,12,6,10]),((3,1),[1,5,13,9,12]),((5,3),[13,1,12,4]),((179,1),[5,13,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(5,3),(179,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,2),(3,1),(5,3),(179,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 179)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_340801 : Nat.Prime 340801 := by
-  apply hex_certificate (g := 11) [5,3,3,4,0] [((2,6),[2,9,9,10,0]),((3,1),[1,11,11,12,0]),((5,2),[1,0,10,4,0]),((71,1),[1,2,12,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,6),(3,1),(5,2),(71,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 11) [(2,6),(3,1),(5,2),(71,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 71)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_348937 : Nat.Prime 348937 := by
-  apply hex_certificate (g := 5) [5,5,3,0,8] [((2,3),[2,10,9,8,4]),((3,1),[1,12,6,5,8]),((7,1),[12,2,11,8]),((31,1),[2,11,15,8]),((67,1),[1,4,5,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,1),(7,1),(31,1),(67,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,3),(3,1),(7,1),(31,1),(67,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 31)
-    · exact (by norm_num : Nat.Prime 67)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_354689 : Nat.Prime 354689 := by
-  apply hex_certificate (g := 3) [5,6,9,8,0] [((2,7),[2,11,4,12,0]),((17,1),[5,1,8,0]),((163,1),[8,8,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,7),(17,1),(163,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,7),(17,1),(163,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 163)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_371851 : Nat.Prime 371851 := by
-  apply hex_certificate (g := 7) [5,10,12,8,10] [((2,1),[2,13,6,4,5]),((3,1),[1,14,4,2,14]),((5,2),[1,2,2,8,2]),((37,1),[2,7,4,2]),((67,1),[1,5,10,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,2),(37,1),(67,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,1),(3,1),(5,2),(37,1),(67,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 67)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_406247 : Nat.Prime 406247 := by
-  apply hex_certificate (g := 5) [6,3,2,14,6] [((2,1),[3,1,9,7,3]),((229,1),[6,14,14]),((887,1),[1,12,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(229,1),(887,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(229,1),(887,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 229)
-    · exact (by norm_num : Nat.Prime 887)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_419527 : Nat.Prime 419527 := by
-  apply hex_certificate (g := 5) [6,6,6,12,6] [((2,1),[3,3,3,6,3]),((3,3),[2,2,2,4,2]),((17,1),[6,0,6,6]),((457,1),[3,9,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,3),(17,1),(457,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(3,3),(17,1),(457,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 457)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_433507 : Nat.Prime 433507 := by
-  apply hex_certificate (g := 2) [6,9,13,6,2] [((2,1),[3,4,14,11,1]),((3,1),[2,3,4,7,6]),((72251,1),[6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(72251,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,1),(72251,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_72251
   · decide +kernel
   · decide +kernel
@@ -2628,12 +2481,11 @@ private lemma prime_433507 : Nat.Prime 433507 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_470837 : Nat.Prime 470837 := by
-  apply hex_certificate (g := 2) [7,2,15,3,4] [((2,2),[3,9,7,9,10]),((117709,1),[4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(117709,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(117709,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
+    · norm_num
     · exact prime_117709
   · decide +kernel
   · decide +kernel
@@ -2641,44 +2493,41 @@ private lemma prime_470837 : Nat.Prime 470837 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_504337 : Nat.Prime 504337 := by
-  apply hex_certificate (g := 5) [7,11,2,1,0] [((2,4),[3,13,9,0,8]),((3,1),[2,9,0,11,0]),((7,1),[1,1,9,7,0]),((19,1),[6,7,11,0]),((79,1),[1,8,15,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(7,1),(19,1),(79,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,4),(3,1),(7,1),(19,1),(79,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 19)
-    · exact (by norm_num : Nat.Prime 79)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_591181 : Nat.Prime 591181 := by
-  apply hex_certificate (g := 2) [9,0,5,4,12] [((2,2),[4,8,2,10,6]),((3,1),[3,0,1,12,4]),((5,1),[1,12,13,13,12]),((59,1),[2,7,2,4]),((167,1),[13,13,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(5,1),(59,1),(167,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,1),(5,1),(59,1),(167,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 59)
-    · exact (by norm_num : Nat.Prime 167)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_622277 : Nat.Prime 622277 := by
-  apply hex_certificate (g := 2) [9,7,14,12,4] [((2,2),[4,11,15,6,2]),((155569,1),[4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(155569,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(155569,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
+    · norm_num
     · exact prime_155569
   · decide +kernel
   · decide +kernel
@@ -2686,162 +2535,151 @@ private lemma prime_622277 : Nat.Prime 622277 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_644801 : Nat.Prime 644801 := by
-  apply hex_certificate (g := 3) [9,13,6,12,0] [((2,6),[4,14,11,6,0]),((5,2),[1,15,7,12,0]),((13,1),[12,1,12,0]),((31,1),[5,1,4,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,6),(5,2),(13,1),(31,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,6),(5,2),(13,1),(31,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 31)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_842887 : Nat.Prime 842887 := by
-  apply hex_certificate (g := 3) [12,13,12,8,6] [((2,1),[6,6,14,4,3]),((3,4),[4,4,9,8,2]),((11,2),[1,2,11,5,2]),((43,1),[4,12,9,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,4),(11,2),(43,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,4),(11,2),(43,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 43)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_994769 : Nat.Prime 994769 := by
-  apply hex_certificate (g := 3) [15,2,13,13,0] [((2,4),[7,9,6,14,8]),((79,1),[3,1,3,0]),((787,1),[4,15,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(79,1),(787,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,4),(79,1),(787,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 79)
-    · exact (by norm_num : Nat.Prime 787)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1028149 : Nat.Prime 1028149 := by
-  apply hex_certificate (g := 2) [15,11,0,3,4] [((2,2),[7,13,8,1,10]),((3,1),[5,3,10,11,12]),((11,1),[1,6,13,1,12]),((7789,1),[8,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(11,1),(7789,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,1),(11,1),(7789,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 7789)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1074001 : Nat.Prime 1074001 := by
-  apply hex_certificate (g := 7) [1,0,6,3,5,0] [((2,4),[8,3,1,10,8]),((3,1),[5,7,6,7,0]),((5,3),[3,4,7,1,0]),((179,1),[1,7,7,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(5,3),(179,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,4),(3,1),(5,3),(179,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 179)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1177637 : Nat.Prime 1177637 := by
-  apply hex_certificate (g := 2) [1,1,15,8,2,4] [((2,2),[8,15,12,1,2]),((37,1),[7,12,5,4]),((73,1),[3,15,0,4]),((109,1),[2,10,3,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(37,1),(73,1),(109,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(37,1),(73,1),(109,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 73)
-    · exact (by norm_num : Nat.Prime 109)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1205951 : Nat.Prime 1205951 := by
-  apply hex_certificate (g := 13) [1,2,6,6,11,14] [((2,1),[9,3,3,5,15]),((5,2),[3,10,14,2,6]),((89,1),[3,4,14,14]),((271,1),[1,1,6,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,2),(89,1),(271,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 13) [(2,1),(5,2),(89,1),(271,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 89)
-    · exact (by norm_num : Nat.Prime 271)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1603673 : Nat.Prime 1603673 := by
-  apply hex_certificate (g := 5) [1,8,7,8,5,8] [((2,3),[12,3,12,2,12]),((7,2),[3,7,14,14,8]),((4091,1),[1,8,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(7,2),(4091,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,3),(7,2),(4091,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 4091)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1790539 : Nat.Prime 1790539 := by
-  apply hex_certificate (g := 7) [1,11,5,2,4,10] [((2,1),[13,10,9,2,5]),((3,1),[9,1,11,6,14]),((107,1),[4,1,5,14]),((2789,1),[2,8,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(107,1),(2789,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,1),(3,1),(107,1),(2789,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 107)
-    · exact (by norm_num : Nat.Prime 2789)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1923169 : Nat.Prime 1923169 := by
-  apply hex_certificate (g := 7) [1,13,5,8,6,0] [((2,5),[14,10,12,3,0]),((3,1),[9,12,8,2,0]),((13,1),[2,4,1,14,0]),((23,1),[1,4,6,10,0]),((67,1),[7,0,2,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(3,1),(13,1),(23,1),(67,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,5),(3,1),(13,1),(23,1),(67,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 67)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1934483 : Nat.Prime 1934483 := by
-  apply hex_certificate (g := 2) [1,13,8,4,9,2] [((2,1),[14,12,2,4,9]),((11,1),[2,10,14,15,6]),((87931,1),[1,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(11,1),(87931,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(11,1),(87931,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 11)
+    · norm_num
+    · norm_num
     · exact prime_87931
   · decide +kernel
   · decide +kernel
@@ -2849,104 +2687,97 @@ private lemma prime_1934483 : Nat.Prime 1934483 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2020001 : Nat.Prime 2020001 := by
-  apply hex_certificate (g := 3) [1,14,13,2,10,0] [((2,5),[15,6,9,5,0]),((5,4),[6,2,10,2,0]),((101,1),[4,14,2,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(5,4),(101,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,5),(5,4),(101,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 101)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2582029 : Nat.Prime 2582029 := by
-  apply hex_certificate (g := 6) [2,7,6,6,0,12] [((2,2),[1,3,11,3,0,6]),((3,2),[13,2,2,0,4]),((17,1),[2,5,1,4,12]),((4219,1),[2,6,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,2),(17,1),(4219,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,2),(3,2),(17,1),(4219,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 4219)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2787601 : Nat.Prime 2787601 := by
-  apply hex_certificate (g := 7) [2,10,8,9,1,0] [((2,4),[1,5,4,4,8,8]),((3,1),[14,2,13,11,0]),((5,2),[8,8,1,13,0]),((23,1),[1,13,9,7,0]),((101,1),[6,11,13,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(5,2),(23,1),(101,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,4),(3,1),(5,2),(23,1),(101,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 101)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_3411721 : Nat.Prime 3411721 := by
-  apply hex_certificate (g := 21) [3,4,0,15,0,8] [((2,3),[1,10,0,7,8,4]),((3,8),[1,1,5,10,5,8]),((5,1),[10,6,9,6,8]),((13,1),[4,0,1,2,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,8),(5,1),(13,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 21) [(2,3),(3,8),(5,1),(13,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 13)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_3775501 : Nat.Prime 3775501 := by
-  apply hex_certificate (g := 10) [3,9,9,12,0,12] [((2,2),[1,12,12,14,0,6]),((3,2),[1,3,3,4,0,4]),((5,3),[11,8,5,9,12]),((839,1),[1,1,9,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,2),(5,3),(839,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 10) [(2,2),(3,2),(5,3),(839,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 839)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_4260133 : Nat.Prime 4260133 := by
-  apply hex_certificate (g := 5) [4,1,0,1,2,4] [((2,2),[2,0,8,0,9,2]),((3,2),[1,5,10,11,0,12]),((17,1),[3,13,2,14,4]),((6961,1),[2,6,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,2),(17,1),(6961,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,2),(3,2),(17,1),(6961,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 6961)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_4988699 : Nat.Prime 4988699 := by
-  apply hex_certificate (g := 2) [4,12,1,15,1,10] [((2,1),[2,6,0,15,8,13]),((11,1),[6,14,11,8,14]),((13,1),[5,13,11,0,2]),((17443,1),[1,1,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(11,1),(13,1),(17443,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(11,1),(13,1),(17443,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 13)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_17443
   · decide +kernel
   · decide +kernel
@@ -2954,13 +2785,12 @@ private lemma prime_4988699 : Nat.Prime 4988699 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_6700417 : Nat.Prime 6700417 := by
-  apply hex_certificate (g := 5) [6,6,3,13,8,0] [((2,7),[3,3,1,14,12,0]),((3,1),[2,2,1,4,8,0]),((17449,1),[1,8,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,7),(3,1),(17449,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,7),(3,1),(17449,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_17449
   · decide +kernel
   · decide +kernel
@@ -2968,13 +2798,12 @@ private lemma prime_6700417 : Nat.Prime 6700417 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_8475067 : Nat.Prime 8475067 := by
-  apply hex_certificate (g := 2) [8,1,5,1,11,10] [((2,1),[4,0,10,8,13,13]),((3,2),[2,11,1,11,3,14]),((470837,1),[1,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(470837,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,2),(470837,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_470837
   · decide +kernel
   · decide +kernel
@@ -2982,27 +2811,25 @@ private lemma prime_8475067 : Nat.Prime 8475067 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_8583937 : Nat.Prime 8583937 := by
-  apply hex_certificate (g := 7) [8,2,15,11,0,0] [((2,8),[4,1,7,13,8,0]),((3,1),[2,11,10,9,0,0]),((11177,1),[3,0,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,8),(3,1),(11177,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,8),(3,1),(11177,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11177)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_11249177 : Nat.Prime 11249177 := by
-  apply hex_certificate (g := 3) [10,11,10,6,1,8] [((2,3),[5,5,13,3,0,12]),((59,1),[2,14,8,12,8]),((23833,1),[1,13,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(59,1),(23833,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(59,1),(23833,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 59)
+    · norm_num
+    · norm_num
     · exact prime_23833
   · decide +kernel
   · decide +kernel
@@ -3010,27 +2837,25 @@ private lemma prime_11249177 : Nat.Prime 11249177 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_12729539 : Nat.Prime 12729539 := by
-  apply hex_certificate (g := 2) [12,2,3,12,12,2] [((2,1),[6,1,1,14,6,1]),((661,1),[4,11,3,10]),((9629,1),[5,2,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(661,1),(9629,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(661,1),(9629,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 661)
-    · exact (by norm_num : Nat.Prime 9629)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_12896021 : Nat.Prime 12896021 := by
-  apply hex_certificate (g := 2) [12,4,12,7,1,4] [((2,2),[6,2,6,3,8,10]),((5,1),[2,7,5,11,0,4]),((644801,1),[1,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(5,1),(644801,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(5,1),(644801,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
+    · norm_num
+    · norm_num
     · exact prime_644801
   · decide +kernel
   · decide +kernel
@@ -3038,14 +2863,13 @@ private lemma prime_12896021 : Nat.Prime 12896021 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_14267419 : Nat.Prime 14267419 := by
-  apply hex_certificate (g := 2) [13,9,11,4,1,10] [((2,1),[6,12,13,10,0,13]),((3,1),[4,8,9,1,5,14]),((11,1),[1,3,12,10,8,14]),((216173,1),[4,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(11,1),(216173,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,1),(11,1),(216173,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_216173
   · decide +kernel
   · decide +kernel
@@ -3053,13 +2877,12 @@ private lemma prime_14267419 : Nat.Prime 14267419 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_14928377 : Nat.Prime 14928377 := by
-  apply hex_certificate (g := 3) [14,3,12,9,15,8] [((2,3),[7,1,14,4,15,12]),((19,1),[11,15,13,2,8]),((98213,1),[9,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(19,1),(98213,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(19,1),(98213,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 19)
+    · norm_num
+    · norm_num
     · exact prime_98213
   · decide +kernel
   · decide +kernel
@@ -3067,28 +2890,26 @@ private lemma prime_14928377 : Nat.Prime 14928377 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_19192897 : Nat.Prime 19192897 := by
-  apply hex_certificate (g := 15) [1,2,4,13,12,4,0] [((2,6),[9,2,6,14,2,0]),((3,3),[6,1,9,14,12,0]),((29,1),[10,1,9,4,0]),((383,1),[12,3,12,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,6),(3,3),(29,1),(383,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 15) [(2,6),(3,3),(29,1),(383,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 29)
-    · exact (by norm_num : Nat.Prime 383)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_22253377 : Nat.Prime 22253377 := by
-  apply hex_certificate (g := 5) [1,5,3,8,15,4,0] [((2,6),[10,9,12,7,10,0]),((3,1),[7,1,2,15,12,0]),((115903,1),[12,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,6),(3,1),(115903,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,6),(3,1),(115903,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_115903
   · decide +kernel
   · decide +kernel
@@ -3096,108 +2917,101 @@ private lemma prime_22253377 : Nat.Prime 22253377 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_22366891 : Nat.Prime 22366891 := by
-  apply hex_certificate (g := 3) [1,5,5,4,10,10,10] [((2,1),[10,10,10,5,5,5]),((3,2),[7,1,12,3,8,14]),((5,1),[4,4,4,2,2,2]),((7,1),[3,0,12,1,8,6]),((13,1),[1,10,4,0,13,2]),((2731,1),[1,15,15,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(5,1),(7,1),(13,1),(2731,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,2),(5,1),(7,1),(13,1),(2731,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 2731)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_22624001 : Nat.Prime 22624001 := by
-  apply hex_certificate (g := 3) [1,5,9,3,7,0,0] [((2,8),[10,12,9,11,8,0]),((5,3),[4,5,0,11,0,0]),((7,1),[3,1,5,1,0,0]),((101,1),[3,6,11,0,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,8),(5,3),(7,1),(101,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,8),(5,3),(7,1),(101,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 101)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_22851329 : Nat.Prime 22851329 := by
-  apply hex_certificate (g := 3) [1,5,12,10,15,0,0] [((2,8),[10,14,5,7,8,0]),((23,1),[15,2,9,0,0]),((3881,1),[1,7,0,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,8),(23,1),(3881,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,8),(23,1),(3881,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 3881)
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_34156781 : Nat.Prime 34156781 := by
-  apply hex_certificate (g := 3) [2,0,9,3,0,14,12] [((2,2),[1,0,4,9,8,7,6]),((5,1),[6,8,3,12,15,12]),((7,1),[4,10,7,4,11,4]),((29,1),[1,1,15,8,13,12]),((47,1),[11,1,6,13,4]),((179,1),[2,14,9,6,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(5,1),(7,1),(29,1),(47,1),(179,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,2),(5,1),(7,1),(29,1),(47,1),(179,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 29)
-    · exact (by norm_num : Nat.Prime 47)
-    · exact (by norm_num : Nat.Prime 179)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_36558773 : Nat.Prime 36558773 := by
-  apply hex_certificate (g := 2) [2,2,13,13,7,11,4] [((2,2),[1,1,6,14,11,13,10]),((17,1),[2,0,13,0,7,4]),((43,1),[12,15,9,1,12]),((12503,1),[11,6,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(17,1),(43,1),(12503,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(17,1),(43,1),(12503,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 43)
-    · exact (by norm_num : Nat.Prime 12503)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_40932193 : Nat.Prime 40932193 := by
-  apply hex_certificate (g := 5) [2,7,0,9,3,6,0] [((2,5),[1,3,8,4,9,11,0]),((3,1),[13,0,3,1,2,0]),((7,1),[5,9,3,9,10,0]),((17,1),[2,4,11,13,6,0]),((3583,1),[2,12,10,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(3,1),(7,1),(17,1),(3583,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,5),(3,1),(7,1),(17,1),(3583,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 3583)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_46239731 : Nat.Prime 46239731 := by
-  apply hex_certificate (g := 6) [2,12,1,8,15,15,2] [((2,1),[1,6,0,12,7,15,9]),((5,1),[8,13,1,12,12,10]),((19,1),[2,5,2,2,8,6]),((243367,1),[11,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,1),(19,1),(243367,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,1),(5,1),(19,1),(243367,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 19)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_243367
   · decide +kernel
   · decide +kernel
@@ -3205,31 +3019,29 @@ private lemma prime_46239731 : Nat.Prime 46239731 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_62770849 : Nat.Prime 62770849 := by
-  apply hex_certificate (g := 13) [3,11,13,12,14,10,0] [((2,5),[1,13,14,14,7,5,0]),((3,1),[1,3,15,4,4,14,0]),((7,1),[8,8,13,4,6,0]),((29,1),[2,1,0,7,2,0]),((3221,1),[4,12,2,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(3,1),(7,1),(29,1),(3221,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 13) [(2,5),(3,1),(7,1),(29,1),(3221,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 29)
-    · exact (by norm_num : Nat.Prime 3221)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_70247461 : Nat.Prime 70247461 := by
-  apply hex_certificate (g := 2) [4,2,15,14,4,2,4] [((2,2),[2,1,7,15,2,1,2]),((3,1),[1,6,5,4,12,0,12]),((5,1),[13,6,6,0,13,4]),((37,1),[1,12,15,8,5,4]),((31643,1),[8,10,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(5,1),(37,1),(31643,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,1),(5,1),(37,1),(31643,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 37)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_31643
   · decide +kernel
   · decide +kernel
@@ -3237,47 +3049,44 @@ private lemma prime_70247461 : Nat.Prime 70247461 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_72778369 : Nat.Prime 72778369 := by
-  apply hex_certificate (g := 7) [4,5,6,8,2,8,0] [((2,7),[2,2,11,4,1,4,0]),((3,1),[1,7,2,2,11,8,0]),((13,1),[5,5,6,12,8,0]),((61,1),[1,2,3,4,8,0]),((239,1),[4,10,5,8,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,7),(3,1),(13,1),(61,1),(239,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,7),(3,1),(13,1),(61,1),(239,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 61)
-    · exact (by norm_num : Nat.Prime 239)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_180970973 : Nat.Prime 180970973 := by
-  apply hex_certificate (g := 2) [10,12,9,6,5,13,12] [((2,2),[5,6,4,11,2,14,14]),((7,1),[1,8,10,7,12,4,4]),((13,1),[13,4,6,10,4,12]),((19,1),[9,1,5,6,3,4]),((137,1),[1,4,2,7,15,12]),((191,1),[14,7,5,2,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(7,1),(13,1),(19,1),(137,1),(191,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(7,1),(13,1),(19,1),(137,1),(191,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 19)
-    · exact (by norm_num : Nat.Prime 137)
-    · exact (by norm_num : Nat.Prime 191)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_183619517 : Nat.Prime 183619517 := by
-  apply hex_certificate (g := 2) [10,15,1,12,15,11,12] [((2,2),[5,7,8,14,7,13,14]),((17,1),[10,4,12,15,15,12]),((61,1),[2,13,14,14,6,12]),((44267,1),[1,0,3,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(17,1),(61,1),(44267,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(17,1),(61,1),(44267,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 61)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_44267
   · decide +kernel
   · decide +kernel
@@ -3285,15 +3094,14 @@ private lemma prime_183619517 : Nat.Prime 183619517 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_202029703 : Nat.Prime 202029703 := by
-  apply hex_certificate (g := 3) [12,0,10,11,10,8,6] [((2,1),[6,0,5,5,13,4,3]),((3,1),[4,0,3,9,3,8,2]),((7,1),[1,11,8,6,3,12,10]),((79,1),[2,7,0,5,9,10]),((60889,1),[12,15,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(7,1),(79,1),(60889,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(7,1),(79,1),(60889,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 79)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_60889
   · decide +kernel
   · decide +kernel
@@ -3301,31 +3109,29 @@ private lemma prime_202029703 : Nat.Prime 202029703 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_229668251 : Nat.Prime 229668251 := by
-  apply hex_certificate (g := 7) [13,11,0,7,5,9,10] [((2,1),[6,13,8,3,10,12,13]),((5,3),[2,11,12,14,4,5,2]),((7,1),[1,15,4,10,3,1,6]),((37,1),[5,14,11,7,1,2]),((3547,1),[15,12,14,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,3),(7,1),(37,1),(3547,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,1),(5,3),(7,1),(37,1),(3547,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 3547)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_318194713 : Nat.Prime 318194713 := by
-  apply hex_certificate (g := 10) [1,2,15,7,4,4,1,8] [((2,3),[9,7,11,10,2,0,12]),((3,2),[6,5,2,6,12,0,8]),((11,1),[1,11,9,6,3,4,8]),((17,1),[1,1,13,9,10,9,8]),((23633,1),[3,4,9,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,2),(11,1),(17,1),(23633,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 10) [(2,3),(3,2),(11,1),(17,1),(23633,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 17)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_23633
   · decide +kernel
   · decide +kernel
@@ -3333,30 +3139,28 @@ private lemma prime_318194713 : Nat.Prime 318194713 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_916978591 : Nat.Prime 916978591 := by
-  apply hex_certificate (g := 11) [3,6,10,7,15,11,9,14] [((2,1),[1,11,5,3,15,13,12,15]),((3,3),[1,2,3,7,15,14,8,10]),((5,1),[10,14,14,6,5,8,6]),((11,1),[4,15,7,15,15,9,10]),((59,1),[14,13,2,6,15,10]),((5233,1),[2,10,12,7,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,3),(5,1),(11,1),(59,1),(5233,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 11) [(2,1),(3,3),(5,1),(11,1),(59,1),(5233,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 59)
-    · exact (by norm_num : Nat.Prime 5233)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1303841543 : Nat.Prime 1303841543 := by
-  apply hex_certificate (g := 5) [4,13,11,7,0,11,0,6] [((2,1),[2,6,13,11,8,5,8,3]),((337,1),[3,11,0,9,2,6]),((1934483,1),[2,10,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(337,1),(1934483,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(337,1),(1934483,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 337)
+    · norm_num
+    · norm_num
     · exact prime_1934483
   · decide +kernel
   · decide +kernel
@@ -3364,15 +3168,14 @@ private lemma prime_1303841543 : Nat.Prime 1303841543 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1326700741 : Nat.Prime 1326700741 := by
-  apply hex_certificate (g := 13) [4,15,1,3,13,8,12,4] [((2,2),[2,7,8,9,14,12,6,2]),((3,1),[1,10,5,11,15,2,14,12]),((5,1),[15,13,0,12,4,15,4]),((17,2),[4,10,6,13,0,8,4]),((76511,1),[4,3,11,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(5,1),(17,2),(76511,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 13) [(2,2),(3,1),(5,1),(17,2),(76511,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 17)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_76511
   · decide +kernel
   · decide +kernel
@@ -3380,29 +3183,27 @@ private lemma prime_1326700741 : Nat.Prime 1326700741 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_3173389601 : Nat.Prime 3173389601 := by
-  apply hex_certificate (g := 6) [11,13,2,6,1,5,2,0] [((2,5),[5,14,9,3,0,10,9,0]),((5,2),[2,5,13,4,6,10,10,0]),((571,1),[5,4,12,13,6,0]),((6947,1),[6,15,8,6,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(5,2),(571,1),(6947,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,5),(5,2),(571,1),(6947,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 571)
-    · exact (by norm_num : Nat.Prime 6947)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_3249797293 : Nat.Prime 3249797293 := by
-  apply hex_certificate (g := 2) [12,1,11,3,15,8,10,12] [((2,2),[6,0,13,9,15,12,5,6]),((3,2),[4,0,9,1,5,2,14,4]),((7,1),[1,11,10,11,15,14,15,4]),((12896021,1),[15,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,2),(7,1),(12896021,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,2),(7,1),(12896021,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_12896021
   · decide +kernel
   · decide +kernel
@@ -3410,62 +3211,58 @@ private lemma prime_3249797293 : Nat.Prime 3249797293 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_4204230617 : Nat.Prime 4204230617 := by
-  apply hex_certificate (g := 3) [15,10,9,7,7,7,13,8] [((2,3),[7,13,4,11,11,11,14,12]),((421,1),[9,8,6,0,15,8]),((809,1),[4,15,4,12,1,8]),((1543,1),[2,9,9,3,6,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(421,1),(809,1),(1543,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(421,1),(809,1),(1543,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 421)
-    · exact (by norm_num : Nat.Prime 809)
-    · exact (by norm_num : Nat.Prime 1543)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_4852463129 : Nat.Prime 4852463129 := by
-  apply hex_certificate (g := 3) [1,2,1,3,10,11,6,1,8] [((2,3),[9,0,9,13,5,11,0,12]),((193,1),[1,7,15,10,4,1,8]),((271,1),[1,1,1,3,8,6,8]),((11597,1),[6,6,2,7,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(193,1),(271,1),(11597,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(193,1),(271,1),(11597,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 193)
-    · exact (by norm_num : Nat.Prime 271)
-    · exact (by norm_num : Nat.Prime 11597)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_12752487613 : Nat.Prime 12752487613 := by
-  apply hex_certificate (g := 2) [2,15,8,1,11,8,4,11,12] [((2,2),[1,7,12,0,13,12,2,5,14]),((3,3),[15,13,5,14,8,1,9,4]),((67,1),[11,5,8,4,10,9,4]),((947,1),[12,13,7,10,5,4]),((1861,1),[6,8,8,15,8,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,3),(67,1),(947,1),(1861,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,3),(67,1),(947,1),(1861,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 67)
-    · exact (by norm_num : Nat.Prime 947)
-    · exact (by norm_num : Nat.Prime 1861)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_26159806891 : Nat.Prime 26159806891 := by
-  apply hex_certificate (g := 3) [6,1,7,3,14,15,9,10,10] [((2,1),[3,0,11,9,15,7,12,13,5]),((3,2),[2,0,7,11,15,10,8,8,14]),((5,1),[1,3,7,13,9,6,5,2,2]),((7,2),[13,14,11,15,13,10,8,6]),((17,1),[5,11,11,8,6,9,0,10]),((348937,1),[1,2,4,13,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(5,1),(7,2),(17,1),(348937,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,2),(5,1),(7,2),(17,1),(348937,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 17)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_348937
   · decide +kernel
   · decide +kernel
@@ -3473,15 +3270,14 @@ private lemma prime_26159806891 : Nat.Prime 26159806891 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_48980415881 : Nat.Prime 48980415881 := by
-  apply hex_certificate (g := 7) [11,6,7,7,5,13,5,8,8] [((2,3),[5,11,3,11,10,14,10,12,4]),((5,1),[2,4,7,14,4,5,13,14,8]),((11,1),[1,0,9,6,7,12,13,9,8]),((631,1),[4,10,0,7,0,11,8]),((176417,1),[4,3,12,8,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(5,1),(11,1),(631,1),(176417,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,3),(5,1),(11,1),(631,1),(176417,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 631)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_176417
   · decide +kernel
   · decide +kernel
@@ -3489,13 +3285,12 @@ private lemma prime_48980415881 : Nat.Prime 48980415881 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_75676151107 : Nat.Prime 75676151107 := by
-  apply hex_certificate (g := 3) [1,1,9,14,10,6,6,13,4,2] [((2,1),[8,12,15,5,3,3,6,10,1]),((3,2),[5,13,15,8,12,12,15,1,6]),((4204230617,1),[1,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,2),(4204230617,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,2),(4204230617,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_4204230617
   · decide +kernel
   · decide +kernel
@@ -3503,14 +3298,13 @@ private lemma prime_75676151107 : Nat.Prime 75676151107 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_125180975503 : Nat.Prime 125180975503 := by
-  apply hex_certificate (g := 3) [1,13,2,5,5,14,1,9,8,14] [((2,1),[14,9,2,10,15,0,12,12,7]),((3,4),[9,11,7,1,15,5,13,13,10]),((11,1),[2,10,6,4,14,5,15,6,10]),((70247461,1),[6,15,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,4),(11,1),(70247461,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,4),(11,1),(70247461,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_70247461
   · decide +kernel
   · decide +kernel
@@ -3518,14 +3312,13 @@ private lemma prime_125180975503 : Nat.Prime 125180975503 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_224561296787 : Nat.Prime 224561296787 := by
-  apply hex_certificate (g := 2) [3,4,4,8,14,5,7,5,9,2] [((2,1),[1,10,2,4,7,2,11,10,12,9]),((71,1),[11,12,8,5,0,8,13,14]),((317,1),[2,10,3,9,4,0,15,10]),((4988699,1),[10,15,13,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(71,1),(317,1),(4988699,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(71,1),(317,1),(4988699,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 71)
-    · exact (by norm_num : Nat.Prime 317)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_4988699
   · decide +kernel
   · decide +kernel
@@ -3533,32 +3326,30 @@ private lemma prime_224561296787 : Nat.Prime 224561296787 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_269089806001 : Nat.Prime 269089806001 := by
-  apply hex_certificate (g := 37) [3,14,10,7,0,0,9,6,11,0] [((2,4),[1,15,5,3,8,0,4,11,5,8]),((3,1),[1,4,14,2,5,5,8,7,9,0]),((5,3),[12,8,7,12,12,14,10,15,0]),((41,1),[1,8,7,3,1,15,7,3,0]),((107,1),[9,5,14,5,11,0,1,0]),((10223,1),[1,9,1,10,4,5,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(5,3),(41,1),(107,1),(10223,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 37) [(2,4),(3,1),(5,3),(41,1),(107,1),(10223,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 41)
-    · exact (by norm_num : Nat.Prime 107)
-    · exact (by norm_num : Nat.Prime 10223)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_275192035619 : Nat.Prime 275192035619 := by
-  apply hex_certificate (g := 2) [4,0,1,2,11,9,3,9,2,2] [((2,1),[2,0,0,9,5,12,9,12,9,1]),((47,1),[1,5,12,15,14,7,14,7,14]),((191,1),[5,5,14,0,12,13,5,14]),((331,1),[3,1,8,14,1,8,2,6]),((46307,1),[5,10,10,13,15,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(47,1),(191,1),(331,1),(46307,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(47,1),(191,1),(331,1),(46307,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 47)
-    · exact (by norm_num : Nat.Prime 191)
-    · exact (by norm_num : Nat.Prime 331)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_46307
   · decide +kernel
   · decide +kernel
@@ -3566,15 +3357,14 @@ private lemma prime_275192035619 : Nat.Prime 275192035619 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_286297736737 : Nat.Prime 286297736737 := by
-  apply hex_certificate (g := 7) [4,2,10,8,10,12,12,6,2,0] [((2,5),[2,1,5,4,5,6,6,3,1,0]),((3,1),[1,6,3,8,3,9,9,7,6,0]),((11,1),[6,0,15,5,5,8,6,6,0]),((79,2),[13,8,0,2,2,15,14,0]),((43441,1),[6,4,9,0,2,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(3,1),(11,1),(79,2),(43441,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,5),(3,1),(11,1),(79,2),(43441,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 79)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_43441
   · decide +kernel
   · decide +kernel
@@ -3582,12 +3372,11 @@ private lemma prime_286297736737 : Nat.Prime 286297736737 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_500723902013 : Nat.Prime 500723902013 := by
-  apply hex_certificate (g := 2) [7,4,9,5,7,8,6,6,3,12] [((2,2),[3,10,4,10,11,12,3,3,1,14]),((125180975503,1),[4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(125180975503,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(125180975503,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
+    · norm_num
     · exact prime_125180975503
   · decide +kernel
   · decide +kernel
@@ -3595,14 +3384,13 @@ private lemma prime_500723902013 : Nat.Prime 500723902013 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1113491139767 : Nat.Prime 1113491139767 := by
-  apply hex_certificate (g := 5) [1,0,3,4,1,3,14,6,12,11,6] [((2,1),[8,1,10,0,9,15,3,6,5,11]),((79,1),[3,4,8,1,13,15,4,6,10]),((821,1),[5,0,13,6,14,10,9,14]),((8583937,1),[1,15,10,11,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(79,1),(821,1),(8583937,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(79,1),(821,1),(8583937,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 79)
-    · exact (by norm_num : Nat.Prime 821)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_8583937
   · decide +kernel
   · decide +kernel
@@ -3610,31 +3398,29 @@ private lemma prime_1113491139767 : Nat.Prime 1113491139767 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1467129352609 : Nat.Prime 1467129352609 := by
-  apply hex_certificate (g := 11) [1,5,5,9,7,11,9,5,1,10,0] [((2,5),[10,10,12,11,13,12,10,8,13,0]),((3,2),[7,1,13,13,3,13,12,5,14,0]),((17,1),[1,4,1,7,15,11,13,7,10,0]),((67,1),[5,1,9,3,0,9,13,14,0]),((491,1),[11,2,1,9,14,12,14,0]),((9109,1),[9,9,9,10,3,2,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(3,2),(17,1),(67,1),(491,1),(9109,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 11) [(2,5),(3,2),(17,1),(67,1),(491,1),(9109,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 67)
-    · exact (by norm_num : Nat.Prime 491)
-    · exact (by norm_num : Nat.Prime 9109)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
   · decide +kernel
   · decide +kernel
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1481124532001 : Nat.Prime 1481124532001 := by
-  apply hex_certificate (g := 3) [1,5,8,13,9,14,6,12,15,2,0] [((2,5),[10,12,6,12,15,3,6,7,9,0]),((5,3),[4,4,15,8,6,1,5,12,10,0]),((2053,1),[2,11,0,0,5,12,10,0]),((180361,1),[7,13,4,14,2,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(5,3),(2053,1),(180361,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,5),(5,3),(2053,1),(180361,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 2053)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_180361
   · decide +kernel
   · decide +kernel
@@ -3642,15 +3428,14 @@ private lemma prime_1481124532001 : Nat.Prime 1481124532001 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1864388056649 : Nat.Prime 1864388056649 := by
-  apply hex_certificate (g := 3) [1,11,2,1,6,3,0,1,6,4,8] [((2,3),[13,9,0,11,1,8,0,11,2,4]),((13,2),[2,1,6,4,2,11,1,5,6,8]),((19,1),[1,6,13,8,11,15,2,9,9,8]),((173,1),[2,8,2,5,9,1,0,6,8]),((419527,1),[4,3,12,15,7,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(13,2),(19,1),(173,1),(419527,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,3),(13,2),(19,1),(173,1),(419527,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 19)
-    · exact (by norm_num : Nat.Prime 173)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_419527
   · decide +kernel
   · decide +kernel
@@ -3658,14 +3443,13 @@ private lemma prime_1864388056649 : Nat.Prime 1864388056649 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1920034729213 : Nat.Prime 1920034729213 := by
-  apply hex_certificate (g := 2) [1,11,15,0,10,15,12,14,12,15,12] [((2,2),[13,15,8,5,7,14,7,6,7,14]),((3,1),[9,5,0,3,10,9,10,4,5,4]),((2549,1),[2,12,14,5,10,15,8,12]),((62770849,1),[7,7,7,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(2549,1),(62770849,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,1),(2549,1),(62770849,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 2549)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_62770849
   · decide +kernel
   · decide +kernel
@@ -3673,14 +3457,13 @@ private lemma prime_1920034729213 : Nat.Prime 1920034729213 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1983342450029 : Nat.Prime 1983342450029 := by
-  apply hex_certificate (g := 2) [1,12,13,12,8,6,12,1,5,6,12] [((2,2),[14,6,14,4,3,6,0,10,11,6]),((23,1),[1,4,1,3,13,8,2,13,7,4]),((1511,1),[4,14,3,12,11,9,11,4]),((14267419,1),[2,1,15,0,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(23,1),(1511,1),(14267419,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(23,1),(1511,1),(14267419,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 1511)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_14267419
   · decide +kernel
   · decide +kernel
@@ -3688,17 +3471,16 @@ private lemma prime_1983342450029 : Nat.Prime 1983342450029 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2879347902817 : Nat.Prime 2879347902817 := by
-  apply hex_certificate (g := 15) [2,9,14,6,6,8,2,4,9,6,0] [((2,5),[1,4,15,3,3,4,1,2,4,11,0]),((3,1),[13,15,7,7,8,0,12,3,2,0]),((7,1),[5,15,12,5,8,0,5,3,10,0]),((11,1),[3,12,15,2,0,11,13,8,2,0]),((17,1),[2,7,6,15,7,1,1,3,6,0]),((19,1),[2,3,4,8,12,3,7,13,2,0]),((1205951,1),[2,4,6,14,10,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,5),(3,1),(7,1),(11,1),(17,1),(19,1),(1205951,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 15) [(2,5),(3,1),(7,1),(11,1),(17,1),(19,1),(1205951,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 19)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1205951
   · decide +kernel
   · decide +kernel
@@ -3706,14 +3488,13 @@ private lemma prime_2879347902817 : Nat.Prime 2879347902817 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_14233598036243 : Nat.Prime 14233598036243 := by
-  apply hex_certificate (g := 2) [12,15,2,0,4,8,14,0,9,1,2] [((2,1),[6,7,9,0,2,4,7,0,4,8,9]),((13,1),[15,14,14,12,10,8,7,6,13,10]),((53,1),[3,14,8,7,5,4,12,11,0,10]),((23827,1),[2,3,9,11,2,14,14,6]),((433507,1),[1,15,5,0,0,4,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(13,1),(53,1),(23827,1),(433507,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(13,1),(53,1),(23827,1),(433507,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 53)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_23827
     · exact prime_433507
   · decide +kernel
@@ -3722,16 +3503,15 @@ private lemma prime_14233598036243 : Nat.Prime 14233598036243 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_18632456228623 : Nat.Prime 18632456228623 := by
-  apply hex_certificate (g := 3) [1,0,15,2,3,4,14,15,4,15,0,14] [((2,1),[8,7,9,1,10,7,7,10,7,8,7]),((3,1),[5,10,6,1,1,10,5,1,10,5,10]),((59,1),[4,9,8,7,6,7,13,10,4,10]),((1109,1),[3,14,9,6,12,15,0,13,6]),((1381,1),[3,2,4,2,15,10,0,15,6]),((34367,1),[2,0,5,0,11,9,7,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(59,1),(1109,1),(1381,1),(34367,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(59,1),(1109,1),(1381,1),(34367,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 59)
-    · exact (by norm_num : Nat.Prime 1109)
-    · exact (by norm_num : Nat.Prime 1381)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_34367
   · decide +kernel
   · decide +kernel
@@ -3739,16 +3519,15 @@ private lemma prime_18632456228623 : Nat.Prime 18632456228623 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_27439122228481 : Nat.Prime 27439122228481 := by
-  apply hex_certificate (g := 7) [1,8,15,4,10,11,2,2,2,5,0,0] [((2,8),[12,7,10,5,5,9,1,1,2,8,0]),((3,3),[8,5,1,8,14,6,0,11,7,0,0]),((5,1),[4,15,13,11,11,13,3,10,1,0,0]),((17,1),[1,7,7,12,13,13,4,13,5,0,0]),((79,1),[5,0,13,14,8,5,4,11,0,0]),((591181,1),[2,12,4,3,9,0,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,8),(3,3),(5,1),(17,1),(79,1),(591181,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,8),(3,3),(5,1),(17,1),(79,1),(591181,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 79)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_591181
   · decide +kernel
   · decide +kernel
@@ -3756,18 +3535,17 @@ private lemma prime_27439122228481 : Nat.Prime 27439122228481 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_51942142483141 : Nat.Prime 51942142483141 := by
-  apply hex_certificate (g := 2) [2,15,3,13,11,8,15,3,9,10,12,4] [((2,2),[1,7,9,14,13,12,7,9,12,13,6,2]),((3,1),[15,11,15,3,13,10,6,8,8,14,12]),((5,1),[9,7,2,11,14,9,7,1,14,15,4]),((7,1),[6,11,15,10,12,11,5,1,6,1,12]),((13,1),[3,10,2,4,9,4,13,13,0,13,4]),((83,1),[9,1,11,5,1,14,11,1,10,12]),((2399,1),[5,0,10,8,8,14,7,11,12]),((47777,1),[4,0,12,13,0,8,4,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(5,1),(7,1),(13,1),(83,1),(2399,1),(47777,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,1),(5,1),(7,1),(13,1),(83,1),(2399,1),(47777,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 83)
-    · exact (by norm_num : Nat.Prime 2399)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_47777
   · decide +kernel
   · decide +kernel
@@ -3775,13 +3553,12 @@ private lemma prime_51942142483141 : Nat.Prime 51942142483141 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_90955997072327 : Nat.Prime 90955997072327 := by
-  apply hex_certificate (g := 5) [5,2,11,9,5,7,14,5,4,11,12,6] [((2,1),[2,9,5,12,10,11,15,2,10,5,14,3]),((23,1),[3,9,8,12,1,0,9,15,8,2,10]),((1028149,1),[5,4,5,14,1,6,14]),((1923169,1),[2,13,1,10,9,8,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(23,1),(1028149,1),(1923169,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(23,1),(1028149,1),(1923169,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 23)
+    · norm_num
+    · norm_num
     · exact prime_1028149
     · exact prime_1923169
   · decide +kernel
@@ -3790,16 +3567,15 @@ private lemma prime_90955997072327 : Nat.Prime 90955997072327 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_737539985835313 : Nat.Prime 737539985835313 := by
-  apply hex_certificate (g := 5) [2,9,14,12,9,14,8,13,13,0,5,3,0] [((2,4),[1,4,15,6,4,15,4,6,14,8,2,9,8]),((3,1),[13,15,9,8,10,2,15,4,5,7,1,0]),((11,1),[3,12,15,11,1,5,2,11,5,13,9,0]),((17,1),[2,7,7,5,4,9,14,14,14,2,3,0]),((1777,1),[6,0,10,2,12,7,3,8,3,0]),((46239731,1),[15,3,6,2,1,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(11,1),(17,1),(1777,1),(46239731,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,4),(3,1),(11,1),(17,1),(1777,1),(46239731,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 1777)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_46239731
   · decide +kernel
   · decide +kernel
@@ -3807,15 +3583,14 @@ private lemma prime_737539985835313 : Nat.Prime 737539985835313 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_800502326409847 : Nat.Prime 800502326409847 := by
-  apply hex_certificate (g := 3) [2,13,8,0,13,7,8,12,14,11,10,7,6] [((2,1),[1,6,12,0,6,11,12,6,7,5,13,3,11]),((3,1),[15,2,10,15,2,8,4,4,14,8,13,2]),((41,1),[1,1,12,1,14,3,11,10,1,13,8,6]),((43,1),[1,0,14,14,7,3,14,12,15,14,6,2]),((75676151107,1),[2,9,5,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(41,1),(43,1),(75676151107,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(41,1),(43,1),(75676151107,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 41)
-    · exact (by norm_num : Nat.Prime 43)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_75676151107
   · decide +kernel
   · decide +kernel
@@ -3823,14 +3598,13 @@ private lemma prime_800502326409847 : Nat.Prime 800502326409847 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1286423268572711 : Nat.Prime 1286423268572711 := by
-  apply hex_certificate (g := 11) [4,9,1,15,14,12,1,15,4,3,14,2,6] [((2,1),[2,4,8,15,15,6,0,15,10,1,15,1,3]),((5,1),[14,9,15,15,12,0,6,4,0,12,6,14]),((67,1),[1,1,7,6,6,13,14,1,4,1,14,2]),((1920034729213,1),[2,9,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,1),(67,1),(1920034729213,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 11) [(2,1),(5,1),(67,1),(1920034729213,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 67)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1920034729213
   · decide +kernel
   · decide +kernel
@@ -3838,15 +3612,14 @@ private lemma prime_1286423268572711 : Nat.Prime 1286423268572711 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_8447100712364371 : Nat.Prime 8447100712364371 := by
-  apply hex_certificate (g := 2) [1,14,0,2,9,7,14,5,5,7,10,9,5,2] [((2,1),[15,0,1,4,11,15,2,10,11,13,4,10,9]),((3,1),[10,0,0,13,13,4,12,7,2,8,13,12,6]),((5,1),[6,0,0,8,4,12,7,7,7,14,14,10,10]),((7,1),[4,4,9,8,3,6,9,14,7,15,3,9,14]),((1177637,1),[1,10,11,8,10,2,2,6,10]),((34156781,1),[14,11,13,8,14,5,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,1),(7,1),(1177637,1),(34156781,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,1),(5,1),(7,1),(1177637,1),(34156781,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1177637
     · exact prime_34156781
   · decide +kernel
@@ -3855,16 +3628,15 @@ private lemma prime_8447100712364371 : Nat.Prime 8447100712364371 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_12458723489217613 : Nat.Prime 12458723489217613 := by
-  apply hex_certificate (g := 5) [2,12,4,3,2,4,9,11,14,13,15,12,4,12] [((2,2),[1,6,2,1,9,2,4,13,15,6,15,14,2,6]),((3,4),[14,12,1,0,12,3,3,15,9,15,14,12,4]),((17,1),[2,9,10,8,9,10,14,13,1,12,3,8,12]),((2897,1),[3,14,9,4,13,6,0,0,12,8,12]),((10093,1),[1,1,15,6,7,8,6,12,1,15,12]),((77359,1),[2,5,7,15,5,15,2,1,7,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,4),(17,1),(2897,1),(10093,1),(77359,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,2),(3,4),(17,1),(2897,1),(10093,1),(77359,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 2897)
-    · exact (by norm_num : Nat.Prime 10093)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_77359
   · decide +kernel
   · decide +kernel
@@ -3872,17 +3644,16 @@ private lemma prime_12458723489217613 : Nat.Prime 12458723489217613 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_22625271329336833 : Nat.Prime 22625271329336833 := by
-  apply hex_certificate (g := 5) [5,0,6,1,9,0,7,12,8,8,2,14,0,0] [((2,9),[2,8,3,0,12,8,3,14,4,4,1,7,0,0]),((3,1),[1,10,12,11,3,0,2,9,8,2,11,10,0,0]),((13,1),[6,2,14,14,3,11,10,12,15,6,6,0,0]),((31,1),[2,9,7,12,10,13,10,11,10,1,2,0,0]),((263,1),[4,14,3,13,13,15,6,0,14,2,0,0]),((1009,1),[1,4,6,4,13,14,6,1,0,14,0,0]),((137737,1),[2,6,3,14,14,10,3,14,0,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,9),(3,1),(13,1),(31,1),(263,1),(1009,1),(137737,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,9),(3,1),(13,1),(31,1),(263,1),(1009,1),(137737,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 31)
-    · exact (by norm_num : Nat.Prime 263)
-    · exact (by norm_num : Nat.Prime 1009)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_137737
   · decide +kernel
   · decide +kernel
@@ -3890,14 +3661,13 @@ private lemma prime_22625271329336833 : Nat.Prime 22625271329336833 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_41113485425223749 : Nat.Prime 41113485425223749 := by
-  apply hex_certificate (g := 2) [9,2,1,0,7,15,4,6,3,15,10,8,4,4] [((2,2),[4,9,0,8,3,15,10,3,1,15,13,4,2,2]),((37,1),[3,15,2,9,11,10,7,15,3,14,1,15,4]),((149,1),[15,10,15,4,13,3,12,12,14,2,3,4]),((1864388056649,1),[5,6,2,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(37,1),(149,1),(1864388056649,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(37,1),(149,1),(1864388056649,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 149)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1864388056649
   · decide +kernel
   · decide +kernel
@@ -3905,13 +3675,12 @@ private lemma prime_41113485425223749 : Nat.Prime 41113485425223749 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_84471007123643711 : Nat.Prime 84471007123643711 := by
-  apply hex_certificate (g := 14) [1,2,12,1,9,14,14,15,5,6,12,9,13,3,14] [((2,1),[9,6,0,12,15,7,7,10,11,6,4,14,9,15]),((5,1),[3,12,0,5,2,15,12,10,10,15,5,2,10,6]),((8447100712364371,1),[10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,1),(8447100712364371,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 14) [(2,1),(5,1),(8447100712364371,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
+    · norm_num
+    · norm_num
     · exact prime_8447100712364371
   · decide +kernel
   · decide +kernel
@@ -3919,12 +3688,11 @@ private lemma prime_84471007123643711 : Nat.Prime 84471007123643711 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_168942014247287423 : Nat.Prime 168942014247287423 := by
-  apply hex_certificate (g := 5) [2,5,8,3,3,13,13,14,10,13,9,3,10,7,14] [((2,1),[1,2,12,1,9,14,14,15,5,6,12,9,13,3,15]),((84471007123643711,1),[2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(84471007123643711,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(84471007123643711,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
+    · norm_num
     · exact prime_84471007123643711
   · decide +kernel
   · decide +kernel
@@ -3932,14 +3700,13 @@ private lemma prime_168942014247287423 : Nat.Prime 168942014247287423 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_238495197879143209 : Nat.Prime 238495197879143209 := by
-  apply hex_certificate (g := 19) [3,4,15,4,14,1,14,6,14,3,9,0,11,2,8] [((2,3),[1,10,7,10,7,0,15,3,7,1,12,8,5,9,4]),((3,6),[1,1,10,6,15,5,15,7,10,1,3,0,3,11,8]),((17,1),[3,1,13,7,6,11,3,3,10,9,0,0,10,8]),((33053,1),[6,8,15,15,15,9,13,11,7,4,8]),((72778369,1),[12,3,5,3,2,7,2,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(3,6),(17,1),(33053,1),(72778369,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 19) [(2,3),(3,6),(17,1),(33053,1),(72778369,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_33053
     · exact prime_72778369
   · decide +kernel
@@ -3948,18 +3715,17 @@ private lemma prime_238495197879143209 : Nat.Prime 238495197879143209 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_432120791096026381 : Nat.Prime 432120791096026381 := by
-  apply hex_certificate (g := 2) [5,15,15,3,3,9,1,14,13,5,6,14,5,0,12] [((2,2),[2,15,15,9,9,12,8,15,6,10,11,7,2,8,6]),((3,2),[1,15,15,11,11,13,11,4,15,1,12,15,7,0,4]),((5,1),[1,3,3,0,10,5,0,6,2,10,10,15,10,9,12]),((17,1),[5,10,4,14,5,3,14,0,12,8,14,0,4,12]),((127,1),[12,1,6,9,4,4,12,7,3,9,4,15,4]),((419,1),[3,10,9,15,9,10,0,10,4,8,15,8,4]),((14153,1),[1,11,12,4,12,14,14,3,12,0,10,12]),((187507,1),[2,1,8,9,2,5,15,2,15,12,4])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,2),(5,1),(17,1),(127,1),(419,1),(14153,1),(187507,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,2),(5,1),(17,1),(127,1),(419,1),(14153,1),(187507,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 127)
-    · exact (by norm_num : Nat.Prime 419)
-    · exact (by norm_num : Nat.Prime 14153)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_187507
   · decide +kernel
   · decide +kernel
@@ -3967,13 +3733,12 @@ private lemma prime_432120791096026381 : Nat.Prime 432120791096026381 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_1869533805437661607 : Nat.Prime 1869533805437661607 := by
-  apply hex_certificate (g := 3) [1,9,15,1,14,11,1,7,4,0,11,2,3,1,10,6] [((2,1),[12,15,8,15,5,8,11,10,0,5,9,1,8,13,3]),((3,1),[8,10,5,15,9,0,7,12,0,3,11,6,5,14,2]),((622277,1),[2,11,11,8,0,13,2,6,5,6,14]),((500723902013,1),[3,8,15,8,9,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(622277,1),(500723902013,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(622277,1),(500723902013,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_622277
     · exact prime_500723902013
   · decide +kernel
@@ -3982,15 +3747,14 @@ private lemma prime_1869533805437661607 : Nat.Prime 1869533805437661607 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_4710883168879506001 : Nat.Prime 4710883168879506001 := by
-  apply hex_certificate (g := 19) [4,1,6,0,6,11,4,8,6,3,6,13,15,2,5,0] [((2,4),[2,0,11,0,3,5,10,4,3,1,11,6,15,9,2,8]),((3,2),[1,5,12,10,12,14,6,13,7,6,7,9,15,11,7,0]),((5,3),[13,1,3,4,8,10,8,1,3,14,2,12,10,1,0]),((41,2),[1,9,8,3,4,9,1,6,0,1,5,6,9,13,0]),((184711,1),[1,7,3,2,2,1,5,2,4,15,3,0]),((842887,1),[5,1,5,4,9,7,13,13,15,3,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,2),(5,3),(41,2),(184711,1),(842887,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 19) [(2,4),(3,2),(5,3),(41,2),(184711,1),(842887,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 41)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_184711
     · exact prime_842887
   · decide +kernel
@@ -3999,16 +3763,15 @@ private lemma prime_4710883168879506001 : Nat.Prime 4710883168879506001 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_18446744069414584321 : Nat.Prime 18446744069414584321 := by
-  apply hex_certificate (g := 7) [15,15,15,15,15,15,15,15,0,0,0,0,0,0,0,0] [((2,32),[7,15,15,15,15,15,15,15,8,0,0,0,0,0,0,0]),((3,1),[5,5,5,5,5,5,5,5,0,0,0,0,0,0,0,0]),((5,1),[3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0]),((17,1),[15,0,15,0,15,0,15,0,0,0,0,0,0,0,0]),((257,1),[15,15,0,0,15,15,0,0,0,0,0,0,0,0]),((65537,1),[15,15,15,15,0,0,0,0,0,0,0,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,32),(3,1),(5,1),(17,1),(257,1),(65537,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,32),(3,1),(5,1),(17,1),(257,1),(65537,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 257)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_65537
   · decide +kernel
   · decide +kernel
@@ -4016,17 +3779,16 @@ private lemma prime_18446744069414584321 : Nat.Prime 18446744069414584321 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_47970133603445383501 : Nat.Prime 47970133603445383501 := by
-  apply hex_certificate (g := 6) [2,9,9,11,8,2,6,5,11,0,13,6,4,2,1,4,12] [((2,2),[1,4,12,13,12,1,3,2,13,8,6,11,2,1,0,10,6]),((3,1),[13,13,14,8,0,12,12,9,0,4,7,6,11,5,12,4]),((5,3),[8,5,2,4,13,4,7,8,9,12,4,7,3,9,13,12]),((19,1),[2,3,0,9,11,1,2,13,3,6,9,9,7,11,0,4]),((89,1),[7,7,10,14,0,12,10,5,15,1,2,6,2,2,12]),((1483,1),[7,2,14,11,2,3,7,2,15,9,13,10,6,4]),((12752487613,1),[14,0,3,5,14,9,3,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(5,3),(19,1),(89,1),(1483,1),(12752487613,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,2),(3,1),(5,3),(19,1),(89,1),(1483,1),(12752487613,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 19)
-    · exact (by norm_num : Nat.Prime 89)
-    · exact (by norm_num : Nat.Prime 1483)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_12752487613
   · decide +kernel
   · decide +kernel
@@ -4034,14 +3796,13 @@ private lemma prime_47970133603445383501 : Nat.Prime 47970133603445383501 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_59105668059197932127 : Nat.Prime 59105668059197932127 := by
-  apply hex_certificate (g := 5) [3,3,4,4,1,8,3,15,1,13,0,10,5,0,2,5,14] [((2,1),[1,9,10,2,0,12,1,15,8,14,8,5,2,8,1,2,15]),((29,1),[1,12,4,8,14,1,3,13,4,13,13,0,11,9,7,6]),((37,1),[1,6,2,11,4,8,12,1,5,8,10,10,8,3,8,6]),((8475067,1),[6,5,7,12,6,10,10,9,10,3,10]),((3249797293,1),[4,3,12,0,15,2,1,9,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(29,1),(37,1),(8475067,1),(3249797293,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(29,1),(37,1),(8475067,1),(3249797293,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 29)
-    · exact (by norm_num : Nat.Prime 37)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_8475067
     · exact prime_3249797293
   · decide +kernel
@@ -4050,12 +3811,11 @@ private lemma prime_59105668059197932127 : Nat.Prime 59105668059197932127 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_64174511176018260947 : Nat.Prime 64174511176018260947 := by
-  apply hex_certificate (g := 2) [3,7,10,9,9,10,9,14,7,4,8,14,7,7,3,13,2] [((2,1),[1,11,13,4,12,13,4,15,3,10,4,7,3,11,9,14,9]),((24943,1),[9,2,3,15,13,8,3,14,8,7,12,4,14]),((1286423268572711,1),[12,2,13,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(24943,1),(1286423268572711,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(24943,1),(1286423268572711,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
+    · norm_num
     · exact prime_24943
     · exact prime_1286423268572711
   · decide +kernel
@@ -4064,16 +3824,15 @@ private lemma prime_64174511176018260947 : Nat.Prime 64174511176018260947 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_75233667462026213617 : Nat.Prime 75233667462026213617 := by
-  apply hex_certificate (g := 5) [4,1,4,1,3,10,13,15,3,9,15,14,15,11,8,15,0] [((2,4),[2,0,10,0,9,13,6,15,9,12,15,15,7,13,12,7,8]),((3,1),[1,5,12,0,6,8,15,5,1,3,5,4,15,14,8,5,0]),((7,1),[9,5,2,7,6,1,15,14,3,11,6,11,6,3,9,0]),((83,1),[12,9,4,4,9,0,9,1,10,9,10,0,5,5,0]),((9803,1),[1,11,4,3,15,7,11,1,12,0,5,4,13,0]),((275192035619,1),[1,0,4,11,8,10,5,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,1),(7,1),(83,1),(9803,1),(275192035619,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,4),(3,1),(7,1),(83,1),(9803,1),(275192035619,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 83)
-    · exact (by norm_num : Nat.Prime 9803)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_275192035619
   · decide +kernel
   · decide +kernel
@@ -4081,15 +3840,14 @@ private lemma prime_75233667462026213617 : Nat.Prime 75233667462026213617 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_94291866932171243501 : Nat.Prime 94291866932171243501 := by
-  apply hex_certificate (g := 3) [5,1,12,9,0,0,1,6,5,2,4,7,7,15,15,14,12] [((2,2),[2,8,14,4,8,0,0,11,2,9,2,3,11,15,15,15,6]),((5,3),[1,0,5,11,6,6,6,10,13,13,4,1,7,15,15,15,12]),((11,1),[7,6,15,5,13,1,9,4,13,4,12,5,1,7,4,4]),((557,1),[2,5,9,6,12,0,2,7,10,12,7,10,15,1,12]),((1603673,1),[3,5,7,9,13,8,8,5,12,1,12,12]),((19192897,1),[4,7,7,13,12,12,15,15,4,14,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(5,3),(11,1),(557,1),(1603673,1),(19192897,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,2),(5,3),(11,1),(557,1),(1603673,1),(19192897,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 557)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1603673
     · exact prime_19192897
   · decide +kernel
@@ -4098,14 +3856,13 @@ private lemma prime_94291866932171243501 : Nat.Prime 94291866932171243501 := by
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_243039394706896008911 : Nat.Prime 243039394706896008911 := by
-  apply hex_certificate (g := 7) [13,2,12,13,9,6,1,12,14,13,10,7,13,3,6,12,14] [((2,1),[6,9,6,6,12,11,0,14,7,6,13,3,14,9,11,6,7]),((5,1),[2,10,2,9,1,14,0,5,12,9,2,1,9,0,10,15,6]),((13,1),[1,0,3,7,3,2,14,14,8,8,6,15,5,15,0,8,6]),((1869533805437661607,1),[8,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,1),(13,1),(1869533805437661607,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 7) [(2,1),(5,1),(13,1),(1869533805437661607,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 13)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1869533805437661607
   · decide +kernel
   · decide +kernel
@@ -4113,14 +3870,13 @@ private lemma prime_243039394706896008911 : Nat.Prime 243039394706896008911 := b
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_381364611866507317969 : Nat.Prime 381364611866507317969 := by
-  apply hex_certificate (g := 11) [1,4,10,12,7,15,4,5,14,15,10,15,14,3,9,2,13,0] [((2,4),[10,5,6,3,15,10,2,15,7,13,7,15,1,12,9,6,8]),((3,2),[6,14,4,2,10,6,12,10,5,3,10,10,1,3,0,15,0]),((79,1),[4,2,15,14,5,14,13,12,2,5,13,15,3,12,3,0]),((36558773,1),[9,7,12,12,8,11,13,6,9,9,0]),((916978591,1),[6,0,13,5,2,1,7,11,3,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,4),(3,2),(79,1),(36558773,1),(916978591,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 11) [(2,4),(3,2),(79,1),(36558773,1),(916978591,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 79)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_36558773
     · exact prime_916978591
   · decide +kernel
@@ -4129,14 +3885,13 @@ private lemma prime_381364611866507317969 : Nat.Prime 381364611866507317969 := b
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2567116593690176996441 : Nat.Prime 2567116593690176996441 := by
-  apply hex_certificate (g := 6) [8,11,2,9,14,6,3,12,12,11,6,9,12,9,4,4,5,8] [((2,3),[4,5,9,4,15,3,1,14,6,5,11,4,14,4,10,2,2,12]),((5,1),[1,11,13,5,2,14,0,12,2,8,10,14,12,1,13,10,7,8]),((7,1),[1,3,14,1,6,10,0,8,10,15,5,8,4,1,5,2,14,8]),((100799,1),[5,10,7,10,11,8,2,2,12,10,14,1,10,8]),((90955997072327,1),[1,10,14,10,8,14,8])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,3),(5,1),(7,1),(100799,1),(90955997072327,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 6) [(2,3),(5,1),(7,1),(100799,1),(90955997072327,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_100799
     · exact prime_90955997072327
   · decide +kernel
@@ -4145,15 +3900,14 @@ private lemma prime_2567116593690176996441 : Nat.Prime 2567116593690176996441 :=
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_5519485418336288303251 : Nat.Prime 5519485418336288303251 := by
-  apply hex_certificate (g := 3) [1,2,11,3,6,3,15,5,8,7,13,6,2,12,8,14,8,9,2] [((2,1),[9,5,9,11,1,15,10,12,3,14,11,1,6,4,7,4,4,9]),((3,1),[6,3,11,12,11,15,12,8,2,9,12,11,9,8,4,13,8,6]),((5,3),[3,11,13,7,10,6,4,4,14,5,14,0,8,14,9,4,14,10]),((179,1),[1,10,11,14,12,5,4,13,15,12,14,7,14,15,10,2,6]),((41113485425223749,1),[2,0,12,6,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(5,3),(179,1),(41113485425223749,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,1),(3,1),(5,3),(179,1),(41113485425223749,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 179)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_41113485425223749
   · decide +kernel
   · decide +kernel
@@ -4161,15 +3915,14 @@ private lemma prime_5519485418336288303251 : Nat.Prime 5519485418336288303251 :=
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_9069145208822883441487 : Nat.Prime 9069145208822883441487 := by
-  apply hex_certificate (g := 5) [1,14,11,10,3,10,12,3,13,0,8,10,3,12,12,5,11,4,14] [((2,1),[15,5,13,1,13,6,1,14,8,4,5,1,14,6,2,13,10,7]),((3,1),[10,3,14,1,3,9,6,9,10,13,8,11,14,14,12,9,1,10]),((23,1),[1,5,6,0,2,8,14,1,4,3,2,8,8,3,5,1,14,2]),((389,1),[1,4,3,8,11,15,5,10,0,9,9,1,9,8,8,7,6]),((168942014247287423,1),[13,1,11,2])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(23,1),(389,1),(168942014247287423,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 5) [(2,1),(3,1),(23,1),(389,1),(168942014247287423,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 389)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_168942014247287423
   · decide +kernel
   · decide +kernel
@@ -4177,13 +3930,12 @@ private lemma prime_9069145208822883441487 : Nat.Prime 9069145208822883441487 :=
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_13076104954312123998277 : Nat.Prime 13076104954312123998277 := by
-  apply hex_certificate (g := 2) [2,12,4,13,11,6,8,14,15,12,6,0,11,9,11,14,0,4,4] [((2,2),[1,6,2,6,13,11,4,7,7,14,3,0,5,12,13,15,0,2,2]),((3,1),[14,12,4,9,2,2,15,10,9,7,5,9,3,3,15,5,6,12]),((4852463129,1),[2,7,3,6,10,12,1,8,2,14,4]),((224561296787,1),[13,8,14,12,0,8,9,2,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(4852463129,1),(224561296787,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,1),(4852463129,1),(224561296787,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_4852463129
     · exact prime_224561296787
   · decide +kernel
@@ -4196,12 +3948,12 @@ private lemma prime_201487636602438195784363 : Nat.Prime 20148763660243819578436
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 79)
-    · exact (by norm_num : Nat.Prime 2731)
-    · exact (by norm_num : Nat.Prime 8191)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_121369
     · exact prime_22366891
   · decide +kernel
@@ -4210,15 +3962,14 @@ private lemma prime_201487636602438195784363 : Nat.Prime 20148763660243819578436
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_604462909806215075725313 : Nat.Prime 604462909806215075725313 := by
-  apply hex_certificate (g := 3) [7,15,15,15,15,15,15,15,15,15,0,0,0,0,0,0,0,0,0,0] [((2,40),[3,15,15,15,15,15,15,15,15,15,8,0,0,0,0,0,0,0,0,0]),((7,1),[1,2,4,9,2,4,9,2,4,9,0,0,0,0,0,0,0,0,0,0]),((79,1),[1,9,14,12,8,14,9,5,1,0,0,0,0,0,0,0,0,0,0]),((8191,1),[4,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0]),((121369,1),[4,5,1,13,13,7,0,0,0,0,0,0,0,0,0,0])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,40),(7,1),(79,1),(8191,1),(121369,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 3) [(2,40),(7,1),(79,1),(8191,1),(121369,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 79)
-    · exact (by norm_num : Nat.Prime 8191)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_121369
   · decide +kernel
   · decide +kernel
@@ -4226,14 +3977,13 @@ private lemma prime_604462909806215075725313 : Nat.Prime 60446290980621507572531
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_33202453557274884104344751 : Nat.Prime 33202453557274884104344751 := by
-  apply hex_certificate (g := 17) [1,11,7,6,14,4,9,13,2,10,10,11,3,8,9,4,7,13,5,4,10,14] [((2,1),[13,11,11,7,2,4,14,9,5,5,5,9,12,4,10,3,14,10,10,5,7]),((5,3),[5,7,14,2,13,11,9,0,8,8,8,10,4,14,10,7,15,7,7,5,6]),((14983,1),[7,8,2,1,4,11,4,8,10,13,10,6,2,11,14,11,6,2]),((180970973,1),[2,8,11,12,15,8,7,15,11,8,9,5,15,8,6]),((48980415881,1),[2,6,8,8,5,6,1,1,4,13,1,11,14])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(5,3),(14983,1),(180970973,1),(48980415881,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 17) [(2,1),(5,3),(14983,1),(180970973,1),(48980415881,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 14983)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_180970973
     · exact prime_48980415881
   · decide +kernel
@@ -4246,12 +3996,12 @@ private lemma prime_75582488424179347083438319 : Nat.Prime 755824884241793470834
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 67)
-    · exact (by norm_num : Nat.Prime 853)
-    · exact (by norm_num : Nat.Prime 5399)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_800502326409847
   · decide +kernel
   · decide +kernel
@@ -4263,11 +4013,11 @@ private lemma prime_21034716362691221244732364781 : Nat.Prime 210347163626912212
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 907)
-    · exact (by norm_num : Nat.Prime 8719)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_406247
     · exact prime_14233598036243
   · decide +kernel
@@ -4276,13 +4026,12 @@ private lemma prime_21034716362691221244732364781 : Nat.Prime 210347163626912212
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_2973952464167943375245794685394763 : Nat.Prime 2973952464167943375245794685394763 := by
-  apply hex_certificate (g := 2) [9,2,10,0,8,14,10,13,0,3,9,7,2,12,10,5,12,10,8,5,8,11,6,10,9,15,4,10] [((2,1),[4,9,5,0,4,7,5,6,8,1,12,11,9,6,5,2,14,5,4,2,12,5,11,5,4,15,10,5]),((3,1),[3,0,14,0,2,15,8,15,0,1,3,2,6,4,3,7,4,3,8,1,13,9,2,3,8,10,6,14]),((14928377,1),[10,4,12,9,5,11,10,15,0,0,0,3,5,3,7,10,14,15,15,12,1,10]),((33202453557274884104344751,1),[5,5,6,11,11,13,6])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(3,1),(14928377,1),(33202453557274884104344751,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(3,1),(14928377,1),(33202453557274884104344751,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_14928377
     · exact prime_33202453557274884104344751
   · decide +kernel
@@ -4291,12 +4040,11 @@ private lemma prime_2973952464167943375245794685394763 : Nat.Prime 2973952464167
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_22267324975555118037241283257146989 : Nat.Prime 22267324975555118037241283257146989 := by
-  apply hex_certificate (g := 2) [4,4,9,13,13,2,7,7,9,3,2,6,15,8,11,6,7,0,1,13,3,4,15,7,13,9,14,6,12] [((2,2),[2,2,4,14,14,9,3,11,12,9,9,3,7,12,5,11,3,8,0,14,9,10,7,11,14,12,15,3,6]),((170353,1),[1,10,6,5,11,2,1,3,3,12,11,1,8,9,9,0,10,2,15,1,7,10,15,2,12]),((12729539,1),[5,10,6,15,5,1,2,4,10,3,4,14,14,5,6,1,1,8,9,7,1,2,4]),((2567116593690176996441,1),[7,14,3,9,6,4,13,7,4,4,12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(170353,1),(12729539,1),(2567116593690176996441,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(170353,1),(12729539,1),(2567116593690176996441,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
+    · norm_num
     · exact prime_170353
     · exact prime_12729539
     · exact prime_2567116593690176996441
@@ -4306,15 +4054,14 @@ private lemma prime_22267324975555118037241283257146989 : Nat.Prime 222673249755
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_130106157326452186912370564274107987 : Nat.Prime 130106157326452186912370564274107987 := by
-  apply hex_certificate (g := 2) [1,9,0,14,11,10,9,3,10,2,3,7,1,14,8,4,13,7,4,14,1,14,3,10,3,12,11,6,5,2] [((2,1),[12,8,7,5,13,4,9,13,1,1,11,8,15,4,2,6,11,10,7,0,15,1,13,1,14,5,11,2,9]),((31,1),[12,14,14,13,3,14,9,1,9,14,10,14,6,7,6,1,12,8,11,6,10,7,0,10,3,7,6,14]),((67,1),[5,15,11,14,0,2,3,4,1,7,11,15,8,0,1,2,7,15,4,1,6,8,0,8,8,12,4,6]),((1489,1),[4,4,14,13,14,3,10,11,12,7,8,3,2,10,2,12,9,11,9,2,15,10,9,11,11,11,2]),((21034716362691221244732364781,1),[5,14,6,1,5,10])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,1),(31,1),(67,1),(1489,1),(21034716362691221244732364781,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,1),(31,1),(67,1),(1489,1),(21034716362691221244732364781,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 31)
-    · exact (by norm_num : Nat.Prime 67)
-    · exact (by norm_num : Nat.Prime 1489)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_21034716362691221244732364781
   · decide +kernel
   · decide +kernel
@@ -4322,13 +4069,12 @@ private lemma prime_130106157326452186912370564274107987 : Nat.Prime 13010615732
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 private lemma prime_267207899706661416446895399085763869 : Nat.Prime 267207899706661416446895399085763869 := by
-  apply hex_certificate (g := 2) [3,3,7,6,5,13,13,9,10,14,5,13,3,10,8,8,13,4,1,5,14,7,11,9,14,3,6,13,1,12] [((2,2),[1,9,11,11,2,14,14,12,13,7,2,14,9,13,4,4,6,10,0,10,15,3,13,12,15,1,11,6,8,14]),((3,1),[1,1,2,7,7,4,9,13,14,4,12,9,11,14,2,13,9,12,0,7,4,13,3,13,15,6,7,9,11,4]),((22267324975555118037241283257146989,1),[12])] (by decide +kernel)
-  · change ∀ t ∈ ([(2,2),(3,1),(22267324975555118037241283257146989,1)] : List (ℕ × ℕ)), Nat.Prime t.1
-    intro t ht
+  apply compressed_certificate (g := 2) [(2,2),(3,1),(22267324975555118037241283257146989,1)] (by decide +kernel)
+  · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
+    · norm_num
+    · norm_num
     · exact prime_22267324975555118037241283257146989
   · decide +kernel
   · decide +kernel
@@ -4340,12 +4086,12 @@ private lemma prime_3457985087701649672129542329150878771058091627 : Nat.Prime 3
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 59)
-    · exact (by norm_num : Nat.Prime 149)
-    · exact (by norm_num : Nat.Prime 233)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_267207899706661416446895399085763869
   · decide +kernel
   · decide +kernel
@@ -4357,10 +4103,10 @@ private lemma prime_66189877376416536910469571972801055096366238040551 : Nat.Pri
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 31)
-    · exact (by norm_num : Nat.Prime 3967)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_22851329
     · exact prime_51942142483141
     · exact prime_9069145208822883441487
@@ -4374,9 +4120,9 @@ private lemma prime_463840287723948480420768289862982274834648178479273 : Nat.Pr
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 23)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_3457985087701649672129542329150878771058091627
   · decide +kernel
   · decide +kernel
@@ -4388,8 +4134,8 @@ private lemma prime_59172164645028610815834244303800378546656478925516031549 : N
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 163)
+    · norm_num
+    · norm_num
     · exact prime_27031
     · exact prime_183619517
     · exact prime_75233667462026213617
@@ -4404,11 +4150,11 @@ private lemma prime_471211668918301561515489208246219513333426679953187468148445
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 79)
-    · exact (by norm_num : Nat.Prime 2267)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1790539
     · exact prime_463840287723948480420768289862982274834648178479273
   · decide +kernel
@@ -4421,9 +4167,9 @@ private lemma prime_156526053252198186529930831721074614297836435029799608393894
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 71)
-    · exact (by norm_num : Nat.Prime 79)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_48341
     · exact prime_432120791096026381
     · exact prime_64174511176018260947
@@ -4438,11 +4184,11 @@ private lemma prime_887794514874294500114604143902514703409869050359101317733635
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 23)
-    · exact (by norm_num : Nat.Prime 5701)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_3411721
     · exact prime_18632456228623
     · exact prime_59172164645028610815834244303800378546656478925516031549
@@ -4456,9 +4202,9 @@ private lemma prime_285624632173230429471446310880260222307530705787496280822671
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 3583)
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_11249177
     · exact prime_2973952464167943375245794685394763
     · exact prime_66189877376416536910469571972801055096366238040551
@@ -4472,11 +4218,11 @@ private lemma prime_514032034228747931945571962470228019101894473686825197910636
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 79)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_1303841543
     · exact prime_285624632173230429471446310880260222307530705787496280822671511611429828488343309555877721891789
   · decide +kernel
@@ -4489,18 +4235,18 @@ private lemma prime_394116258262400061951449171583971188086227174396632099228669
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 97)
-    · exact (by norm_num : Nat.Prime 193)
-    · exact (by norm_num : Nat.Prime 241)
-    · exact (by norm_num : Nat.Prime 257)
-    · exact (by norm_num : Nat.Prime 641)
-    · exact (by norm_num : Nat.Prime 673)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_65537
     · exact prime_6700417
     · exact prime_22253377
@@ -4518,21 +4264,21 @@ private lemma prime_100847868911648689030440004617411935111661629336991398347647
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 11)
-    · exact (by norm_num : Nat.Prime 31)
-    · exact (by norm_num : Nat.Prime 41)
-    · exact (by norm_num : Nat.Prime 101)
-    · exact (by norm_num : Nat.Prime 251)
-    · exact (by norm_num : Nat.Prime 401)
-    · exact (by norm_num : Nat.Prime 601)
-    · exact (by norm_num : Nat.Prime 1801)
-    · exact (by norm_num : Nat.Prime 4001)
-    · exact (by norm_num : Nat.Prime 4051)
-    · exact (by norm_num : Nat.Prime 7001)
-    · exact (by norm_num : Nat.Prime 8101)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_28001
     · exact prime_61681
     · exact prime_96001
@@ -4562,32 +4308,32 @@ private lemma prime_271885316735384769356658727680242270943326918322953117867239
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 7)
-    · exact (by norm_num : Nat.Prime 13)
-    · exact (by norm_num : Nat.Prime 17)
-    · exact (by norm_num : Nat.Prime 19)
-    · exact (by norm_num : Nat.Prime 37)
-    · exact (by norm_num : Nat.Prime 73)
-    · exact (by norm_num : Nat.Prime 103)
-    · exact (by norm_num : Nat.Prime 109)
-    · exact (by norm_num : Nat.Prime 137)
-    · exact (by norm_num : Nat.Prime 241)
-    · exact (by norm_num : Nat.Prime 307)
-    · exact (by norm_num : Nat.Prime 409)
-    · exact (by norm_num : Nat.Prime 433)
-    · exact (by norm_num : Nat.Prime 613)
-    · exact (by norm_num : Nat.Prime 919)
-    · exact (by norm_num : Nat.Prime 953)
-    · exact (by norm_num : Nat.Prime 2143)
-    · exact (by norm_num : Nat.Prime 2857)
-    · exact (by norm_num : Nat.Prime 3061)
-    · exact (by norm_num : Nat.Prime 6529)
-    · exact (by norm_num : Nat.Prime 8161)
-    · exact (by norm_num : Nat.Prime 11119)
-    · exact (by norm_num : Nat.Prime 13669)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_26317
     · exact prime_38737
     · exact prime_43691
@@ -4618,12 +4364,12 @@ private lemma prime_298941067172116242013018161976220287758940207010187982689542
   · intro t ht
     simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num : Nat.Prime 2)
-    · exact (by norm_num : Nat.Prime 3)
-    · exact (by norm_num : Nat.Prime 5)
-    · exact (by norm_num : Nat.Prime 257)
-    · exact (by norm_num : Nat.Prime 317)
-    · exact (by norm_num : Nat.Prime 2687)
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
     · exact prime_504337
     · exact prime_994769
     · exact prime_202029703
@@ -9846,6 +9592,1436 @@ theorem bounded_of_outside_intervals (k : ℕ) (F : ℕ → ℕ) (mono : Monoton
   obtain ⟨T,sub,count,_,sep⟩ := large h rep av ev big
   have := separated_card_le_cover mono sep (fun p hp => cover p (sub hp))
   omega
+
+private lemma dyPrime_12289 : Nat.Prime 12289 := by
+  apply compressed_certificate (g:=11) [(2,12),(3,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> norm_num
+
+private lemma dyPrime_17903 : Nat.Prime 17903 := by
+  apply compressed_certificate (g:=5) [(2,1),(8951,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> norm_num
+
+private lemma dyPrime_19207 : Nat.Prime 19207 := by
+  apply compressed_certificate (g:=5) [(2,1),(3,2),(11,1),(97,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_21713 : Nat.Prime 21713 := by
+  apply compressed_certificate (g:=3) [(2,4),(23,1),(59,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_24749 : Nat.Prime 24749 := by
+  apply compressed_certificate (g:=2) [(2,2),(23,1),(269,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_43721 : Nat.Prime 43721 := by
+  apply compressed_certificate (g:=3) [(2,3),(5,1),(1093,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_44971 : Nat.Prime 44971 := by
+  apply compressed_certificate (g:=3) [(2,1),(3,1),(5,1),(1499,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_47459 : Nat.Prime 47459 := by
+  apply compressed_certificate (g:=2) [(2,1),(61,1),(389,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_87443 : Nat.Prime 87443 := by
+  apply compressed_certificate (g:=2) [(2,1),(43721,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> first | exact dyPrime_43721 | norm_num
+
+private lemma dyPrime_146477 : Nat.Prime 146477 := by
+  apply compressed_certificate (g:=2) [(2,2),(11,1),(3329,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_345727 : Nat.Prime 345727 := by
+  apply compressed_certificate (g:=3) [(2,1),(3,2),(19207,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> first | exact dyPrime_19207 | norm_num
+
+private lemma dyPrime_537091 : Nat.Prime 537091 := by
+  apply compressed_certificate (g:=7) [(2,1),(3,1),(5,1),(17903,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> first | exact dyPrime_17903 | norm_num
+
+private lemma dyPrime_3222547 : Nat.Prime 3222547 := by
+  apply compressed_certificate (g:=2) [(2,1),(3,1),(537091,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> first | exact dyPrime_537091 | norm_num
+
+private lemma dyPrime_3457271 : Nat.Prime 3457271 := by
+  apply compressed_certificate (g:=11) [(2,1),(5,1),(345727,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> first | exact dyPrime_345727 | norm_num
+
+private lemma dyPrime_4169729 : Nat.Prime 4169729 := by
+  apply compressed_certificate (g:=3) [(2,13),(509,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> norm_num
+
+private lemma dyPrime_6914543 : Nat.Prime 6914543 := by
+  apply compressed_certificate (g:=5) [(2,1),(3457271,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> first | exact dyPrime_3457271 | norm_num
+
+private lemma dyPrime_166560769 : Nat.Prime 166560769 := by
+  apply compressed_certificate (g:=13) [(2,10),(3,2),(11,1),(31,1),(53,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_330301441 : Nat.Prime 330301441 := by
+  apply compressed_certificate (g:=22) [(2,20),(3,2),(5,1),(7,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_6115414751 : Nat.Prime 6115414751 := by
+  apply compressed_certificate (g:=19) [(2,1),(5,3),(167,1),(146477,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> first | exact dyPrime_146477 | norm_num
+
+private lemma dyPrime_29918035969 : Nat.Prime 29918035969 := by
+  apply compressed_certificate (g:=14) [(2,16),(3,1),(19,1),(8009,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_52556480513 : Nat.Prime 52556480513 := by
+  apply compressed_certificate (g:=3) [(2,14),(1709,1),(1877,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_796870574081 : Nat.Prime 796870574081 := by
+  apply compressed_certificate (g:=11) [(2,20),(5,1),(7,1),(21713,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> first | exact dyPrime_21713 | norm_num
+
+private lemma dyPrime_951618129101 : Nat.Prime 951618129101 := by
+  apply compressed_certificate (g:=3) [(2,2),(5,2),(2953,1),(3222547,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> first | exact dyPrime_3222547 | norm_num
+
+private lemma dyPrime_1060999004161 : Nat.Prime 1060999004161 := by
+  apply compressed_certificate (g:=7) [(2,19),(3,2),(5,1),(44971,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> first | exact dyPrime_44971 | norm_num
+
+private lemma dyPrime_9516181291009 : Nat.Prime 9516181291009 := by
+  apply compressed_certificate (g:=11) [(2,16),(3,1),(7,1),(6914543,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> first | exact dyPrime_6914543 | norm_num
+
+private lemma dyPrime_150292432920577 : Nat.Prime 150292432920577 := by
+  apply compressed_certificate (g:=5) [(2,13),(3,1),(6115414751,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> first | exact dyPrime_6115414751 | norm_num
+
+private lemma dyPrime_21893 : Nat.Prime 21893 := by
+  apply compressed_certificate (g:=2) [(2,2),(13,1),(421,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_53773 : Nat.Prime 53773 := by
+  apply compressed_certificate (g:=2) [(2,2),(3,1),(4481,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_56611 : Nat.Prime 56611 := by
+  apply compressed_certificate (g:=26) [(2,1),(3,2),(5,1),(17,1),(37,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_59393 : Nat.Prime 59393 := by
+  apply compressed_certificate (g:=5) [(2,11),(29,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> norm_num
+
+private lemma dyPrime_64853 : Nat.Prime 64853 := by
+  apply compressed_certificate (g:=2) [(2,2),(31,1),(523,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_120833 : Nat.Prime 120833 := by
+  apply compressed_certificate (g:=3) [(2,11),(59,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> norm_num
+
+private lemma dyPrime_129707 : Nat.Prime 129707 := by
+  apply compressed_certificate (g:=2) [(2,1),(64853,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> first | exact dyPrime_64853 | norm_num
+
+private lemma dyPrime_138241 : Nat.Prime 138241 := by
+  apply compressed_certificate (g:=7) [(2,10),(3,3),(5,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_151553 : Nat.Prime 151553 := by
+  apply compressed_certificate (g:=3) [(2,12),(37,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> norm_num
+
+private lemma dyPrime_176129 : Nat.Prime 176129 := by
+  apply compressed_certificate (g:=3) [(2,12),(43,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> norm_num
+
+private lemma dyPrime_329729 : Nat.Prime 329729 := by
+  apply compressed_certificate (g:=3) [(2,11),(7,1),(23,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_420557 : Nat.Prime 420557 := by
+  apply compressed_certificate (g:=2) [(2,2),(47,1),(2237,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_557057 : Nat.Prime 557057 := by
+  apply compressed_certificate (g:=3) [(2,15),(17,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl <;> norm_num
+
+private lemma dyPrime_778241 : Nat.Prime 778241 := by
+  apply compressed_certificate (g:=6) [(2,13),(5,1),(19,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_1051649 : Nat.Prime 1051649 := by
+  apply compressed_certificate (g:=3) [(2,10),(13,1),(79,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_1198081 : Nat.Prime 1198081 := by
+  apply compressed_certificate (g:=14) [(2,11),(3,2),(5,1),(13,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_1841153 : Nat.Prime 1841153 := by
+  apply compressed_certificate (g:=3) [(2,11),(29,1),(31,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_2714731 : Nat.Prime 2714731 := by
+  apply compressed_certificate (g:=2) [(2,1),(3,1),(5,1),(17,1),(5323,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_3032801 : Nat.Prime 3032801 := by
+  apply compressed_certificate (g:=3) [(2,5),(5,2),(17,1),(223,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_4205569 : Nat.Prime 4205569 := by
+  apply compressed_certificate (g:=29) [(2,10),(3,1),(37,2)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_5019649 : Nat.Prime 5019649 := by
+  apply compressed_certificate (g:=7) [(2,11),(3,1),(19,1),(43,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_7760897 : Nat.Prime 7760897 := by
+  apply compressed_certificate (g:=3) [(2,10),(11,1),(13,1),(53,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_10039297 : Nat.Prime 10039297 := by
+  apply compressed_certificate (g:=13) [(2,12),(3,1),(19,1),(43,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_346364929 : Nat.Prime 346364929 := by
+  apply compressed_certificate (g:=23) [(2,10),(3,2),(7,2),(13,1),(59,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_11982063617 : Nat.Prime 11982063617 := by
+  apply compressed_certificate (g:=3) [(2,11),(53,1),(59,1),(1871,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+
+private lemma dyPrime_17043081217 : Nat.Prime 17043081217 := by
+  apply compressed_certificate (g:=5) [(2,11),(3,1),(7,2),(56611,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> first | exact dyPrime_56611 | norm_num
+
+private lemma dyPrime_74653163447 : Nat.Prime 74653163447 := by
+  apply compressed_certificate (g:=5) [(2,1),(733,1),(947,1),(53773,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> first | exact dyPrime_53773 | norm_num
+
+private lemma dyPrime_28590369924278273 : Nat.Prime 28590369924278273 := by
+  apply compressed_certificate (g:=5) [(2,11),(11,1),(17,1),(74653163447,1)] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
+  intro t ht
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl <;> first | exact dyPrime_74653163447 | norm_num
+
+private lemma root_of_hex {q d : ℕ} (digits : List ℕ) (qp : q.Prime)
+    (de : digits.foldl (fun x k => x*16+k) 0 = d)
+    (re : digits.foldl (fun x k => (x^16*17^k)%q) 1 = q-1) : q ∣ 17^d+1 := by
+  have ev := digit_power q 17 digits 0 1 (by simp)
+  rw [de,re] at ev
+  norm_num only [Nat.cast_ofNat] at ev
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  push_cast
+  rw [← ev, ← Nat.cast_add_one]
+  have plus : q-1+1=q := by have := qp.pos; omega
+  rw [plus,ZMod.natCast_self]
+
+private lemma seed_root {n d w q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17)
+    (eq : n.factorization 17 = d*w) (wo : Odd w)
+    (qp : q.Prime) (q2 : q ≠ 2) (hd : q ∣ 17^d+1) : q ∣ n := by
+  obtain ⟨z,_⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated h.2.ne' rep
+  have hm := Nat.mem_primeFactors.mpr ⟨(by decide : Nat.Prime 17),z,h.2.ne'⟩
+  have seed : q ∣ 1+17^(n.factorization 17) := by
+    rw [Nat.add_comm,eq,pow_mul]
+    exact hd.trans (by simpa using wo.nat_add_dvd_pow_add_pow (17^d) 1)
+  have v := seed.trans (Finset.dvd_prod_of_mem (fun p => 1+p^n.factorization p) hm)
+  rw [OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul h] at v
+  exact (qp.dvd_mul.mp v).resolve_left (fun bad => q2 ((Nat.prime_dvd_prime_iff_eq qp Nat.prime_two).mp bad))
+
+private lemma cannot_supply_square {n q s : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17)
+    (qp : q.Prime) (q2 : q ≠ 2) (q17 : q ≠ 17) (qn : q ∣ n)
+    (sp : s.Prime) (s2 : s ≠ 2) (s17 : s ≠ 17) (sq : s^2 ∣ q+1) : False := by
+  obtain ⟨_,simple⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated h.2.ne' rep
+  have hm := Nat.mem_primeFactors.mpr ⟨qp,qn,h.2.ne'⟩
+  have d := Finset.dvd_prod_of_mem (fun p => 1+p^n.factorization p) hm
+  rw [OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul h] at d
+  change 1+q^n.factorization q ∣ _ at d
+  rw [simple q hm q2 q17,pow_one,Nat.add_comm] at d
+  have co := ((Nat.coprime_primes sp Nat.prime_two).mpr s2).pow_left 2
+  exact s17 ((rep s).mp ⟨sp,s2,co.dvd_of_dvd_mul_left (sq.trans d)⟩)
+private def pathTip (q : ℕ) : List ℕ → ℕ
+  | [] => q
+  | p::xs => pathTip p xs
+
+private def validSeedPath (C : List ℕ) (q : ℕ) : List ℕ → Bool
+  | [] => true
+  | p::xs => decide (p ∈ C ∧ p ∣ q+1) && validSeedPath C p xs
+
+private lemma seedPath_dvd {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17) (C : List ℕ)
+    (prime : ∀ p∈C, p.Prime ∧ p≠2 ∧ p≠17) (xs : List ℕ) {q : ℕ}
+    (qm : q∈C) (qn : q∣n) (ok : validSeedPath C q xs = true) :
+    pathTip q xs ∈ C ∧ pathTip q xs ∣ n := by
+  induction xs generalizing q with
+  | nil => exact ⟨qm,qn⟩
+  | cons p xs ih =>
+    obtain ⟨v,next⟩ := Bool.and_eq_true_iff.mp ok
+    obtain ⟨pm,dp⟩ := of_decide_eq_true v
+    obtain ⟨pp,p2,p17⟩ := prime p pm
+    obtain ⟨qp,q2,q17⟩ := prime q qm
+    exact ih pm (successor_sources h rep pp p2 p17 qp q2 q17 qn dp).1 next
+
+private structure SeedCut where
+  d : ℕ
+  root : ℕ
+  s : ℕ
+  left : List ℕ
+  right : Option (List ℕ)
+
+private def validSeedCut (C : List ℕ) (z : SeedCut) : Bool :=
+  decide (z.root ∈ C ∧ z.s ∈ C ∧
+    (certificateDigits z.d).foldl (fun x k => x*16+k) 0 = z.d ∧
+    (certificateDigits z.d).foldl (fun x k => (x^16*17^k)%z.root) 1 = z.root-1 ∧
+    validSeedPath C z.root z.left = true) &&
+  match z.right with
+  | none => decide (z.s^2 ∣ pathTip z.root z.left + 1)
+  | some ys => decide (validSeedPath C z.root ys = true ∧
+      z.s ∣ pathTip z.root z.left + 1 ∧ z.s ∣ pathTip z.root ys + 1 ∧
+      pathTip z.root z.left ≠ pathTip z.root ys)
+
+private lemma seedCut_impossible {n w : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17) (C : List ℕ)
+    (prime : ∀ p∈C, p.Prime ∧ p≠2 ∧ p≠17) (z : SeedCut)
+    (eq : n.factorization 17=z.d*w) (wo : Odd w) (good : validSeedCut C z = true) : False := by
+  obtain ⟨header,ends⟩ := Bool.and_eq_true_iff.mp good
+  obtain ⟨qr,sr,de,re,lv⟩ := of_decide_eq_true header
+  obtain ⟨qp,q2,_⟩ := prime _ qr
+  obtain ⟨sp,s2,s17⟩ := prime _ sr
+  have qn := seed_root h rep eq wo qp q2 (root_of_hex _ qp de re)
+  obtain ⟨lm,ld⟩ := seedPath_dvd h rep C prime z.left qr qn lv
+  obtain ⟨lp,l2,l17⟩ := prime _ lm
+  cases e : z.right with
+  | none =>
+    rw [e] at ends
+    exact cannot_supply_square h rep lp l2 l17 ld sp s2 s17 (of_decide_eq_true ends)
+  | some ys =>
+    rw [e] at ends
+    obtain ⟨rv,ls,rs,ne⟩ := of_decide_eq_true ends
+    obtain ⟨rm,rd⟩ := seedPath_dvd h rep C prime ys qr qn rv
+    obtain ⟨rp,r2,r17⟩ := prime _ rm
+    exact ne ((successor_sources h rep sp s2 s17 lp l2 l17 ld ls).2.2.2 _ rp r2 r17 rd rs)
+
+private def seventeenCutPrimes : List ℕ :=
+  [3,5,7,13,29,59,71,89,109,227,251,283,521,1049,1061,1229,1697,2039,12289,21893,24749,47459,59393,65537,87443,120833,129707,138241,151553,176129,329729,420557,557057,778241,1051649,1198081,1841153,2714731,3032801,4169729,4205569,5019649,7760897,10039297,166560769,330301441,346364929,11982063617,17043081217,29918035969,52556480513,796870574081,951618129101,1060999004161,9516181291009,150292432920577,28590369924278273]
+
+private lemma seventeenCutPrime_valid (p : ℕ) (hp : p ∈ seventeenCutPrimes) : p.Prime ∧ p≠2 ∧ p≠17 := by
+  have h : seventeenCutPrimes.all (fun v => decide (v≠2 ∧ v≠17)) = true := by decide +kernel
+  refine ⟨?_,of_decide_eq_true (List.all_eq_true.mp h p hp)⟩
+  simp only [seventeenCutPrimes,List.mem_cons,List.not_mem_nil,or_false] at hp
+  rcases hp with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals first
+    | exact dyPrime_12289
+    | exact dyPrime_21893
+    | exact dyPrime_24749
+    | exact dyPrime_47459
+    | exact dyPrime_59393
+    | exact prime_65537
+    | exact dyPrime_87443
+    | exact dyPrime_120833
+    | exact dyPrime_129707
+    | exact dyPrime_138241
+    | exact dyPrime_151553
+    | exact dyPrime_176129
+    | exact dyPrime_329729
+    | exact dyPrime_420557
+    | exact dyPrime_557057
+    | exact dyPrime_778241
+    | exact dyPrime_1051649
+    | exact dyPrime_1198081
+    | exact dyPrime_1841153
+    | exact dyPrime_2714731
+    | exact dyPrime_3032801
+    | exact dyPrime_4169729
+    | exact dyPrime_4205569
+    | exact dyPrime_5019649
+    | exact dyPrime_7760897
+    | exact dyPrime_10039297
+    | exact dyPrime_166560769
+    | exact dyPrime_330301441
+    | exact dyPrime_346364929
+    | exact dyPrime_11982063617
+    | exact dyPrime_17043081217
+    | exact dyPrime_29918035969
+    | exact dyPrime_52556480513
+    | exact dyPrime_796870574081
+    | exact dyPrime_951618129101
+    | exact dyPrime_1060999004161
+    | exact dyPrime_9516181291009
+    | exact dyPrime_150292432920577
+    | exact dyPrime_28590369924278273
+    | norm_num
+
+/-- Each row supplies an exponent, a seed factor and a forbidden successor square
+or two paths to distinct suppliers of one simple prime. In the first nine rows the exponent is a power of two. -/
+private def seventeenSeedCuts : List SeedCut := [
+  ⟨256,150292432920577,7,[13],some [87443]⟩,
+  ⟨2048,52556480513,3,[],none⟩,
+  ⟨4096,4169729,3,[1061],none⟩,
+  ⟨8192,65537,3,[],none⟩,
+  ⟨16384,29918035969,5,[1049],none⟩,
+  ⟨32768,9516181291009,3,[951618129101],none⟩,
+  ⟨65536,1060999004161,5,[109],some [47459]⟩,
+  ⟨131072,330301441,3,[251],none⟩,
+  ⟨524288,796870574081,3,[],none⟩,
+  ⟨1536,166560769,3,[24749],none⟩,
+  ⟨2560,138241,13,[],none⟩,
+  ⟨3584,17043081217,3,[2714731,21893,89],none⟩,
+  ⟨6656,1051649,3,[],none⟩,
+  ⟨8704,28590369924278273,3,[3032801],none⟩,
+  ⟨14848,1841153,3,[],some [59]⟩,
+  ⟨18944,4205569,3,[5],some [420557]⟩,
+  ⟨22016,176129,3,[],none⟩,
+  ⟨27136,7760897,3,[],none⟩,
+  ⟨30208,346364929,5,[],some [2039]⟩,
+  ⟨3072,12289,5,[],some [1229]⟩,
+  ⟨5120,778241,3,[129707],none⟩,
+  ⟨7168,329729,3,[],some [5]⟩,
+  ⟨13312,1198081,3,[1697,283,71],none⟩,
+  ⟨17408,557057,3,[],some [227]⟩,
+  ⟨29696,59393,3,[521],none⟩,
+  ⟨37888,151553,3,[],some [29]⟩,
+  ⟨44032,10039297,5,[5019649],none⟩,
+  ⟨54272,11982063617,3,[],none⟩,
+  ⟨60416,120833,3,[],none⟩]
+
+private def lowOddDivisors : List ℕ := [3,5,7,13,17,29,37,43,53,59]
+
+private lemma checked_seed_cut {n d w : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17)
+    (eq : n.factorization 17=d*w) (wo : Odd w)
+    (known : seventeenSeedCuts.any (fun z => decide (z.d=d)) = true) : False := by
+  obtain ⟨z,zm,zd⟩ := List.any_eq_true.mp known
+  have valid : seventeenSeedCuts.all (validSeedCut seventeenCutPrimes) = true := by decide +kernel
+  exact seedCut_impossible h rep seventeenCutPrimes seventeenCutPrime_valid z
+    (by rwa [of_decide_eq_true zd]) wo (List.all_eq_true.mp valid z zm)
+
+private lemma cut_of_low_exponent {n t r w : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17)
+    (ht : t∈([9,10] : List ℕ)) (hr : r∈lowOddDivisors)
+    (eq : n.factorization 17=(2^t*r)*w) (wo : Odd w) : False := by
+  have table : ([9,10] : List ℕ).all (fun t => lowOddDivisors.all (fun r =>
+      seventeenSeedCuts.any (fun z => decide (z.d=2^t*r)))) = true := by decide +kernel
+  exact checked_seed_cut h rep eq wo (List.all_eq_true.mp (List.all_eq_true.mp table t ht) r hr)
+
+/-- Nine dyadic valuations are impossible regardless of the binary exponent or the support of the simple primes. -/
+theorem excluded_dyadic_seventeen_indices {n t w : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17)
+    (eq : n.factorization 17 = 2^t*w) (wo : Odd w) :
+    t ∉ ({8,11,12,13,14,15,16,17,19} : Finset ℕ) := by
+  intro ht
+  have mem : t ∈ ([8,11,12,13,14,15,16,17,19] : List ℕ) := by simpa using ht
+  have table : ([8,11,12,13,14,15,16,17,19] : List ℕ).all (fun t =>
+      seventeenSeedCuts.any (fun z => decide (z.d=2^t))) = true := by decide +kernel
+  exact checked_seed_cut h rep eq wo (List.all_eq_true.mp table t mem)
+
+theorem exponent_seventeen_dvd_512 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17)
+    (he : 256 ∣ n.factorization 17) : 512 ∣ n.factorization 17 := by
+  obtain ⟨w,hw⟩ := he
+  by_contra bad
+  have wo : Odd w := by rw [Nat.odd_iff]; omega
+  exact excluded_dyadic_seventeen_indices h rep (t:=8) (w:=w) (by simpa using hw) wo (by decide)
+
+/-- Seven consecutive valuations of the 17-exponent are impossible. -/
+theorem exponent_seventeen_dyadic_gap {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17)
+    (he : 2048 ∣ n.factorization 17) : 262144 ∣ n.factorization 17 := by
+  let e := n.factorization 17
+  by_cases ez : e = 0
+  · change 262144 ∣ e
+    rw [ez]; exact dvd_zero _
+  obtain ⟨t,w,wo,ee⟩ := Nat.exists_eq_two_pow_mul_odd ez
+  have th : 11 ≤ t := by
+    by_contra! small
+    have oddW := Nat.odd_iff.mp wo
+    change 2048 ∣ e at he
+    interval_cases t <;> norm_num at ee <;> omega
+  have all := excluded_dyadic_seventeen_indices h rep ee wo
+  have big : 18 ≤ t := by
+    by_contra! small
+    interval_cases t <;> exact all (by decide)
+  change 2^18 ∣ e
+  rw [ee]
+  exact (pow_dvd_pow 2 big).trans (dvd_mul_right _ _)
+
+/-- Either the 17-exponent reaches the dyadic threshold or it avoids all ten
+odd divisors tested in the two surviving low valuation classes. -/
+theorem exponent_seventeen_coprime_or_high {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17)
+    (he : 256 ∣ n.factorization 17) :
+    (n.factorization 17).Coprime 3347939732865 ∨ 262144 ∣ n.factorization 17 := by
+  by_contra! bad
+  let e := n.factorization 17
+  have ez : e ≠ 0 := by rintro zero; exact bad.2 (show 262144∣e by rw [zero]; exact dvd_zero _)
+  obtain ⟨t,w,wo,ee⟩ := Nat.exists_eq_two_pow_mul_odd ez
+  have larger : 9 ≤ t := by
+    have dv := exponent_seventeen_dvd_512 h rep he
+    change 512 ∣ e at dv
+    by_contra! small
+    have := Nat.odd_iff.mp wo
+    interval_cases t <;> norm_num at ee <;> omega
+  have smaller : t<11 := by
+    by_contra! large
+    apply bad.2 (exponent_seventeen_dyadic_gap h rep ?_)
+    change 2^11 ∣ e
+    rw [ee]
+    exact (pow_dvd_pow 2 large).trans (dvd_mul_right _ _)
+  obtain ⟨r,rp,rex,rb⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad.1
+  have hr : r∈lowOddDivisors := by
+    have sum : 3347939732865 = (lowOddDivisors).prod := by decide +kernel
+    rw [sum] at rb
+    have vals : ∀ z ∈ lowOddDivisors, z.Prime := by
+      intro z hz
+      simp only [lowOddDivisors,List.mem_cons,List.not_mem_nil,or_false] at hz
+      rcases hz with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+    have primeList (l : List ℕ) (good : ∀ z ∈ l,z.Prime) (divides : r∣l.prod) : r∈l := by
+      induction l with
+      | nil => exact (rp.not_dvd_one divides).elim
+      | cons z l ih =>
+        rcases rp.dvd_mul.mp divides with left | right
+        · exact List.mem_cons.mpr (Or.inl ((Nat.prime_dvd_prime_iff_eq rp (good z (by simp))).mp left))
+        · exact List.mem_cons.mpr (Or.inr (ih (fun x hx => good x (by simp [hx])) right))
+    exact primeList _ vals rb
+  have r2 : r≠2 := by rintro rfl; exact (by decide : 2 ∉ lowOddDivisors) hr
+  have dw : r∣w := (rp.dvd_mul.mp (show r∣2^t*w by simpa only [←ee] using rex)).resolve_left
+    (fun v => r2 ((Nat.prime_dvd_prime_iff_eq rp Nat.prime_two).mp (rp.dvd_of_dvd_pow v)))
+  obtain ⟨v,ev⟩ := dw
+  have vo : Odd v := (Nat.odd_mul.mp (ev ▸ wo)).2
+  apply cut_of_low_exponent h rep (t:=t) (r:=r) (w:=v)
+  · simp only [List.mem_cons,List.not_mem_nil,or_false]; omega
+  · exact hr
+  · change e = _; rw [ee,ev]; ring
+  · exact vo
+
+theorem exponent_seventeen_three_forces_dyadic {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 17)
+    (he : 256 ∣ n.factorization 17) (h3 : 3 ∣ n.factorization 17) :
+    262144 ∣ n.factorization 17 := by
+  exact (exponent_seventeen_coprime_or_high h rep he).resolve_left
+    (Nat.Prime.not_coprime_iff_dvd.mpr ⟨3,by decide,h3,by decide⟩)
+
+
+/-! Bounds for the least ordinary simple prime remaining after removing the fixed
+components 3, 5, 7, 13 and, when present, 67. We use Graham's decreasing
+prime paths as formalized by DPS0340 et al., and the residual abundancy
+identities and pure-leaf tail decomposition of proxical (PR #53794).
+The additional bounds use individually verified parent gaps and charge
+each terminal path involving an ordinary core factor to its own supplier. -/
+
+namespace ResidualPrimeBounds
+
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
+  (tail_bound zleaf_bound facts prime_dvd_prime_pow exists_child two_mul_le path_bound
+   one_add_le_B B_step B_nonneg B_anti prod_le_pow_of_card zleaf_form kernel_balance_one)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (balance_q)
+
+/-- Bound the weight of numbers with successor a power of two times a fixed odd part. -/
+private theorem one_fiber {Q : Finset ℕ} {u b : ℕ} (hb : 4 ≤ b)
+    (lo : ∀ x ∈ Q, b ≤ x) (form : ∀ x ∈ Q, ∃ k, x + 1 = 2 ^ k * u) :
+    ∏ x ∈ Q, (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ ((b : ℚ) + 1) / ((b : ℚ) - 3) := by
+  apply tail_bound Q.card Q b rfl hb lo
+  intro x hx y hy hxy
+  obtain ⟨k, hk⟩ := form x hx
+  obtain ⟨l, hl⟩ := form y hy
+  have hkl : k < l := by
+    by_contra! hn
+    have := Nat.mul_le_mul_right u (Nat.pow_le_pow_right (by decide : 0 < 2) hn)
+    omega
+  have := Nat.mul_le_mul_right u (Nat.pow_le_pow_right (by decide : 0 < 2) hkl)
+  rw [pow_succ, Nat.mul_right_comm (2 ^ k) 2 u, ← hk, ← hl] at this
+  omega
+
+/-- Separate the finitely many low powers of 17 and bound all remaining powers together. -/
+private theorem smooth_tail {S : Finset ℕ} {l : ℕ} (hl : 1 ≤ l)
+    (b : ℕ → ℕ) (hb : ∀ j < l, 4 ≤ b j)
+    (prime : ∀ p ∈ S, p.Prime ∧ p ≠ 2)
+    (form : ∀ p ∈ S, ∃ k j : ℕ, 1 ≤ k ∧ p + 1 = 2 ^ k * 17 ^ j)
+    (lo : ∀ p ∈ S, ∀ k j : ℕ, j < l → p + 1 = 2 ^ k * 17 ^ j → b j ≤ p) :
+    ∏ p ∈ S, (((p : ℚ) + 1) / ((p : ℚ) - 1)) ≤
+      (∏ j ∈ Finset.range l, (((b j : ℕ) : ℚ) + 1) / (((b j : ℕ) : ℚ) - 3)) *
+      ((17 : ℚ) ^ l / (17 ^ l - 3)) := by
+  classical
+  choose! K J spec using form
+  let B (p : ℕ) : ℚ := ((p : ℚ) + 1) / ((p : ℚ) - 1)
+  let low := S.filter (fun p => J p < l)
+  have small : ∏ x ∈ low, B x ≤
+      ∏ j ∈ Finset.range l, (((b j : ℕ) : ℚ) + 1) / (((b j : ℕ) : ℚ) - 3) := by
+    rw [← Finset.prod_fiberwise_of_maps_to (g := J) (t := Finset.range l)
+      (fun p (hp : p ∈ low) => Finset.mem_range.mpr (Finset.mem_filter.mp hp).2)]
+    apply Finset.prod_le_prod
+    · intro j _
+      apply Finset.prod_nonneg
+      intro p hp
+      exact B_nonneg (prime p (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).1).1.one_le
+    · intro j hj
+      apply one_fiber (u := 17 ^ j) (hb j (Finset.mem_range.mp hj))
+      · intro p hp
+        obtain ⟨hp', hpJ⟩ := Finset.mem_filter.mp hp
+        have hpS := (Finset.mem_filter.mp hp').1
+        exact lo p hpS (K p) j (Finset.mem_range.mp hj) (hpJ ▸ (spec p hpS).2)
+      · intro p hp
+        obtain ⟨hp', hpJ⟩ := Finset.mem_filter.mp hp
+        exact ⟨K p, hpJ ▸ (spec p (Finset.mem_filter.mp hp').1).2⟩
+  have large := zleaf_bound (z := 17) (by decide) l hl
+      (S.filter (fun p => ¬ J p < l)) (fun p hp => by
+        obtain ⟨hpS, hj⟩ := Finset.mem_filter.mp hp
+        exact ⟨K p, J p, (spec p hpS).1, Nat.le_of_not_gt hj, (spec p hpS).2⟩)
+  change (∏ p ∈ S, B p) ≤ _
+  rw [← Finset.prod_filter_mul_prod_filter_not S (fun p => J p < l)]
+  apply mul_le_mul small large
+  · exact Finset.prod_nonneg fun p hp => B_nonneg (prime p (Finset.mem_filter.mp hp).1).1.one_le
+  · apply Finset.prod_nonneg
+    intro j hj
+    have h : (4 : ℚ) ≤ b j := by exact_mod_cast hb j (Finset.mem_range.mp hj)
+    exact div_nonneg (by linarith) (by linarith)
+
+/-- Follow a decreasing odd-prime-divisor path within the primes left after removing a core.
+A path either reaches a pure 2,17 successor or uses one of the available core primes.
+Each available prime can end at most one path. -/
+private theorem residual_weight_slots {a e l : ℕ} {H : Finset ℕ} (W : ℕ → ℚ) (hH : ∀ p ∈ H, 1 ≤ W p) {P C D : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ a + 1) * (1 + 17 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (a + 1) * 17 ^ e * ∏ p ∈ P, p)
+    (available : ∀ p ∈ P \ C, ∀ c ∈ C, c ∣ p + 1 → c ∈ D)
+    (base : ∀ p ∈ P \ C, 1 + 1 / (p : ℚ) ≤ W p)
+    (upper : ∀ p ∈ P \ C, W p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1))
+    (hstep : ∀ p ∈ P \ C, ∀ q ∈ P \ C, p ∣ q + 1 →
+      (1 + 1 / (p : ℚ)) * W q ≤ W p)
+    (F : ℕ → ℚ) (hF : ∀ d ∈ D, 1 ≤ F d)
+    (cost : ∀ p ∈ P \ C, ∀ d ∈ D, d ∣ p + 1 → W p ≤ F d)
+    (hl : 1 ≤ l) (b : ℕ → ℕ) (hb : ∀ j < l, 4 ≤ b j)
+    (lo : ∀ p ∈ P \ C, p ∉ H → ∀ k j : ℕ, j < l → p + 1 = 2 ^ k * 17 ^ j → b j ≤ p) :
+    ∏ p ∈ P \ C, (1 + 1 / (p : ℚ)) ≤
+      ((∏ p ∈ H, W p) * ((∏ j ∈ Finset.range l, (((b j : ℕ) : ℚ) + 1) / (((b j : ℕ) : ℚ) - 3)) *
+       ((17 : ℚ) ^ l / (17 ^ l - 3)))) * (∏ d ∈ D, F d) := by
+  classical
+  let Q := P \ C
+  let B (p : ℕ) : ℚ := ((p : ℚ) + 1) / ((p : ℚ) - 1)
+  have prime (p : ℕ) (hp : p ∈ Q) := hP p (Finset.mem_sdiff.mp hp).1
+  obtain ⟨close, _, unique, _⟩ := facts hP (prime_dvd_prime_pow (by decide : Nat.Prime 17)) E
+  obtain ⟨g, hg⟩ := exists_child ({17} : Finset ℕ)
+  have neOne {p : ℕ} (h : g p ∈ Q) : g p ≠ 1 := (prime _ h).1.ne_one
+  have step (p : ℕ) (hp : p ∈ Q) (hc : g p ∈ Q) : 2 * g p ≤ p + 1 :=
+    two_mul_le (prime _ hc).1 (prime _ hc).2 (prime _ hp).1 (prime _ hp).2 (hg p).1
+  have inj {p r : ℕ} (hp : p ∈ Q) (hr : r ∈ Q) (hn : g p ≠ 1) (eq : g p = g r) : p = r := by
+    obtain ⟨hc, h2, h17⟩ := (hg p).2.2.1 hn
+    exact unique _ hc h2 h17 p (Finset.mem_sdiff.mp hp).1 r (Finset.mem_sdiff.mp hr).1
+      (hg p).1 (eq ▸ (hg r).1)
+  let L := Q.filter (fun p => g p ∉ Q)
+  have nonneg (p : ℕ) (hp : p ∈ Q) : 0 ≤ W p := (by positivity : (0 : ℚ) ≤ 1 + 1 / (p : ℚ)).trans (base p hp)
+  have path : ∏ p ∈ Q, (1 + 1 / (p : ℚ)) ≤ ∏ p ∈ L, W p :=
+    path_bound g W Q.card Q rfl (fun p hp => (prime p hp).1.pos)
+      (fun p hp hc => by have := step p hp hc; have := (prime _ hc).1.two_le; omega)
+      (fun _ hp _ hr hc eq => inj hp hr (neOne hc) eq)
+      base (fun p hp hc => hstep _ hc _ hp (hg p).1)
+  let S := L.filter (fun p => g p = 1)
+  let X := L.filter (fun p => ¬ g p = 1)
+  have toQ {p : ℕ} (hp : p ∈ L) : p ∈ Q := (Finset.mem_filter.mp hp).1
+  have toS {p : ℕ} (hp : p ∈ S) : p ∈ Q := toQ (Finset.mem_filter.mp hp).1
+  have toX {p : ℕ} (hp : p ∈ X) : p ∈ Q := toQ (Finset.mem_filter.mp hp).1
+  have form (p : ℕ) (hp : p ∈ S) : ∃ k j : ℕ, 1 ≤ k ∧ p + 1 = 2 ^ k * 17 ^ j := by
+    have hleaf := (hg p).2.1 (Finset.mem_filter.mp hp).2
+    by_cases pow2 : ∃ k : ℕ, p + 1 = 2 ^ k
+    · obtain ⟨k, hk⟩ := pow2
+      exact ⟨k, 0, by
+        by_contra! h
+        have hz : k = 0 := by omega
+        have := (prime p (toS hp)).1.pos
+        simp [hz] at hk
+        omega, by simpa using hk⟩
+    · obtain ⟨k, j, hk, _, hj⟩ := zleaf_form (by decide : Nat.Prime 17) (by decide)
+          (prime p (toS hp)).1 (prime p (toS hp)).2 hleaf pow2
+      exact ⟨k, j, hk, hj⟩
+  have label (p : ℕ) (hpX : p ∈ X) : g p ∈ D := by
+    obtain ⟨hpL, hn⟩ := Finset.mem_filter.mp hpX
+    obtain ⟨hc, h2, h17⟩ := (hg p).2.2.1 hn
+    have hgp := close (g p) hc h2 h17 p (Finset.mem_sdiff.mp (toX hpX)).1 (hg p).1
+    have hcC : g p ∈ C := by
+      by_contra hno
+      exact (Finset.mem_filter.mp hpL).2 (Finset.mem_sdiff.mpr ⟨hgp, hno⟩)
+    exact available p (toX hpX) (g p) hcC (hg p).1
+  have assign : Set.InjOn g ↑X := fun p hp r hr eq =>
+    inj (toX hp) (toX hr) (Finset.mem_filter.mp (show p ∈ X from hp)).2 eq
+  have xweight : ∏ p ∈ X, W p ≤ ∏ d ∈ D, F d := by
+    calc
+      ∏ p ∈ X, W p ≤ ∏ p ∈ X, F (g p) :=
+        Finset.prod_le_prod (fun p hp => nonneg p (toX hp))
+          (fun p hp => cost p (toX hp) (g p) (label p hp) (hg p).1)
+      _ = ∏ d ∈ X.image g, F d := (Finset.prod_image assign).symm
+      _ ≤ _ := by
+        apply Finset.prod_le_prod_of_subset_of_one_le
+        · intro d hd
+          obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hd
+          exact label p hp
+        · intro d hd
+          obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hd
+          exact zero_le_one.trans (hF _ (label p hp))
+        · exact fun d hd _ => hF d hd
+  let G := S.filter (fun p => p ∈ H)
+  let N := S.filter (fun p => p ∉ H)
+  have hn : ∏ p ∈ N, B p ≤ _ := smooth_tail hl b hb
+    (fun p hp => prime p (toS (Finset.mem_filter.mp hp).1))
+    (fun p hp => form p (Finset.mem_filter.mp hp).1)
+    (fun p hp => lo p (toS (Finset.mem_filter.mp hp).1) (Finset.mem_filter.mp hp).2)
+  have hur : ∏ p ∈ N, W p ≤ ∏ p ∈ N, B p := Finset.prod_le_prod
+    (fun p hp => nonneg p (toS (Finset.mem_filter.mp hp).1))
+    (fun p hp => upper p (toS (Finset.mem_filter.mp hp).1))
+  have hg₀ : ∏ p ∈ G, W p ≤ ∏ p ∈ H, W p := by
+    apply Finset.prod_le_prod_of_subset_of_one_le (fun p hp => (Finset.mem_filter.mp hp).2)
+    · intro p hp
+      exact nonneg p (toS (Finset.mem_filter.mp hp).1)
+    · exact fun p hp _ => hH p hp
+  have sw := mul_le_mul hg₀ (hur.trans hn)
+    (Finset.prod_nonneg fun p (hp : p ∈ N) => nonneg p (toS (Finset.mem_filter.mp hp).1))
+    (Finset.prod_nonneg fun p hp => (zero_le_one.trans (hH p hp)))
+  change (∏ p ∈ S.filter (fun p => p ∈ H), W p) * (∏ p ∈ S.filter (fun p => ¬p ∈ H), W p) ≤ _ at sw
+  rw [Finset.prod_filter_mul_prod_filter_not S] at sw
+  apply path.trans
+  rw [← Finset.prod_filter_mul_prod_filter_not L (fun p => g p = 1)]
+  exact mul_le_mul sw xweight
+    (Finset.prod_nonneg fun p hp => nonneg p (toX hp))
+    (le_trans (Finset.prod_nonneg fun p hp => nonneg p (toS hp)) sw)
+
+private theorem composite_of_divisor {p : ℕ} {witnesses : Finset ℕ}
+    (h : ∃ d ∈ witnesses, 1 < d ∧ d < p ∧ d ∣ p) : ¬ p.Prime := by
+  obtain ⟨d, _, h1, h2, hd⟩ := h
+  intro prime
+  rcases (Nat.dvd_prime prime).mp hd with eq | eq <;> omega
+
+/-- A finite check of the low powers suffices because every remaining power of two
+already exceeds the proposed bound. -/
+private theorem fiber_floor_ex {t l : ℕ} {H : Finset ℕ} {b : ℕ → ℕ}
+    (witnesses : Finset ℕ)
+    (cap : ∀ j < l, b j < 2 ^ 20)
+    (table : ∀ k : Fin 20, ∀ j : Fin l, let p := 2 ^ k.val * 17 ^ j.val - 1
+      t < p → p ∉ H → p < b j.val → ∃ d ∈ witnesses, 1 < d ∧ d < p ∧ d ∣ p)
+    {p k j : ℕ} (hp : p.Prime) (ht : t < p) (hH : p ∉ H) (hj : j < l)
+    (eq : p + 1 = 2 ^ k * 17 ^ j) : b j ≤ p := by
+  by_contra! small
+  have hk : k < 20 := by
+    by_contra! large
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < 2) large
+    have hprod := Nat.le_mul_of_pos_right (2 ^ k) (by positivity : 0 < 17 ^ j)
+    have := cap j hj
+    omega
+  have ep : 2 ^ k * 17 ^ j - 1 = p := by omega
+  have h := table ⟨k, hk⟩ ⟨j, hj⟩
+  dsimp only at h
+  rw [ep] at h
+  exact composite_of_divisor (h ht hH small) hp
+
+/-- Remove the known components from the exact unitary abundancy identity. -/
+private theorem residual_eq {a e : ℕ} {P C : Finset ℕ} {R : ℚ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ a + 1) * (1 + 17 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (a + 1) * 17 ^ e * ∏ p ∈ P, p)
+    (sub : C ⊆ P) (core : R * (∏ p ∈ C, (1 + 1 / (p : ℚ))) = 2) :
+    (1 + 1 / (2 : ℚ) ^ a) * (1 + 1 / (17 : ℚ) ^ e) *
+      ∏ p ∈ P \ C, (1 + 1 / (p : ℚ)) = R := by
+  have eq := balance_q hP (by positivity : 0 < 17 ^ e) E
+  have seed : ((1 + 17 ^ e : ℕ) : ℚ) / ((17 ^ e : ℕ) : ℚ) = 1 + 1 / (17 : ℚ) ^ e := by
+    push_cast
+    field_simp
+    ring
+  rw [seed, ← Finset.prod_sdiff (f := fun p : ℕ => 1 + 1 / (p : ℚ)) sub] at eq
+  have pos : 0 < ∏ p ∈ C, (1 + 1 / (p : ℚ)) := Finset.prod_pos fun _ _ => by positivity
+  apply mul_right_cancel₀ pos.ne'
+  rw [mul_assoc, eq, core]
+
+private abbrev C0 : Finset ℕ := {3,5,7,13,67}
+private abbrev D0 : Finset ℕ := {5,13,67}
+private abbrev C1 : Finset ℕ := {3,5,7,13,67,6967}
+private abbrev D1 : Finset ℕ := {5,6967}
+private abbrev atom (p : ℕ) : ℚ := 1 + 1 / (p : ℚ)
+private abbrev bw (p : ℕ) : ℚ := ((p : ℚ) + 1) / ((p : ℚ) - 1)
+private abbrev ppm (r : ℕ) : ℚ := 1 + (r : ℚ) / 1000000
+private abbrev shellShape (k : ℕ) : Prop :=
+  ∃ i : Fin 13, ∃ j : Fin 4, ∃ u v w : Fin 2,
+    k = 2 ^ i.val * 17 ^ j.val * 5 ^ u.val * 13 ^ v.val * 67 ^ w.val
+private abbrev shellValid (q : ℕ) : Prop :=
+  q.Prime ∧ ¬ 25 ∣ q + 1 ∧ ¬ 169 ∣ q + 1 ∧ ¬ 4489 ∣ q + 1
+
+private theorem small_cofactor_shape {a e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ a + 1) * (1 + 17 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (a + 1) * 17 ^ e * ∏ p ∈ P, p)
+    (far : ∀ p ∈ P \ C0, 5119 ≤ p)
+    (available : ∀ p ∈ P \ C0, ∀ c ∈ C0, c ∣ p + 1 → c ∈ D0)
+    {q : ℕ} (hq : q ∈ P \ C0) {k : ℕ} (hpos : 0 < k) (hk : k < 5119) (hd : k ∣ q + 1) :
+    shellShape k := by
+  obtain ⟨close, _, _, _, _, sq, _⟩ := facts hP (prime_dvd_prime_pow (by decide : Nat.Prime 17)) E
+  have support : k.primeFactors ⊆ ({2,17,5,13,67} : Finset ℕ) := by
+    intro c hc
+    obtain ⟨pc,dc,_⟩ := Nat.mem_primeFactors.mp hc
+    by_cases h2 : c = 2
+    · simp [h2]
+    by_cases h17 : c = 17
+    · simp [h17]
+    have dvd := dc.trans hd
+    have cp := close c pc h2 (by simpa using h17) q (Finset.mem_sdiff.mp hq).1 dvd
+    have cc : c ∈ C0 := by
+      by_contra! nc
+      have low := far c (Finset.mem_sdiff.mpr ⟨cp,nc⟩)
+      have lim := Nat.le_of_dvd hpos dc
+      omega
+    exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (available q hq c cc dvd))
+  have sqcap {c : ℕ} (pc : c.Prime) (h2 : c ≠ 2) (hz : c ∉ ({17} : Finset ℕ)) :
+      k.factorization c < 2 := by
+    by_contra! big
+    have dvd := (pc.pow_dvd_iff_le_factorization hpos.ne').mpr big
+    exact sq c pc h2 hz q (Finset.mem_sdiff.mp hq).1 (by simpa [pow_two] using dvd.trans hd)
+  have expcap {c j : ℕ} (pc : c.Prime) (large : 5119 ≤ c ^ j) : k.factorization c < j := by
+    by_contra! big
+    have := Nat.le_of_dvd hpos ((pc.pow_dvd_iff_le_factorization hpos.ne').mpr big)
+    omega
+  refine ⟨⟨_,expcap (c := 2) (j := 13) (by decide) (by decide)⟩,
+    ⟨_,expcap (c := 17) (j := 4) (by decide) (by decide)⟩,
+    ⟨_,sqcap (c := 5) (by decide) (by decide) (by decide)⟩,
+    ⟨_,sqcap (c := 13) (by decide) (by decide) (by decide)⟩,
+    ⟨_,sqcap (c := 67) (by decide) (by decide) (by decide)⟩, ?_⟩
+  calc k = ∏ c ∈ k.primeFactors, c ^ k.factorization c := Nat.prod_primeFactors_pow_factorization hpos.ne'
+       _ = ∏ c ∈ ({2,17,5,13,67} : Finset ℕ), c ^ k.factorization c := by
+            apply Finset.prod_subset support
+            intro c _ nc
+            have zero : k.factorization c = 0 := Finsupp.notMem_support_iff.mp (by simpa using nc)
+            simp [zero]
+       _ = _ := by simp [Finset.prod_insert, mul_assoc]
+
+private theorem shell_gap {d t q : ℕ} {exc witnesses : Finset ℕ}
+    (cap : t + 1 ≤ d * 5119) (table : ∀ i : Fin 13, ∀ j : Fin 4, ∀ u v w : Fin 2,
+      let p := d * (2 ^ i.val * 17 ^ j.val * 5 ^ u.val * 13 ^ v.val * 67 ^ w.val) - 1
+      5119 ≤ p → p < t → p ∈ exc ∨ (∃ f ∈ witnesses, 1 < f ∧ f < p ∧ f ∣ p) ∨
+      25 ∣ p + 1 ∨ 169 ∣ p + 1 ∨ 4489 ∣ p + 1)
+    (large : 5119 ≤ q) (valid : shellValid q)
+    (form : ∀ k, 0 < k → k < 5119 → k ∣ q + 1 → shellShape k)
+    (div : d ∣ q + 1) : q ∈ exc ∨ t ≤ q := by
+  by_contra! bad
+  obtain ⟨k,hk⟩ := div
+  have hpos : 0 < k := by
+    cases k with
+    | zero => simp at hk
+    | succ => exact Nat.succ_pos _
+  have small : k < 5119 := by
+    by_contra! h
+    have hle := Nat.mul_le_mul_left d h
+    omega
+  obtain ⟨i,j,u,v,w,hs⟩ := form k hpos small (hk ▸ dvd_mul_left _ _)
+  have eq : d * (2 ^ i.val * 17 ^ j.val * 5 ^ u.val * 13 ^ v.val * 67 ^ w.val) - 1 = q := by
+    rw [← hs]; omega
+  have h := table i j u v w
+  dsimp only at h
+  rw [eq] at h
+  rcases h large bad.2 with hit | cx | d5 | d13 | d67
+  · exact bad.1 hit
+  · exact composite_of_divisor cx valid.1
+  · exact valid.2.1 d5
+  · exact valid.2.2.1 d13
+  · exact valid.2.2.2 d67
+private abbrev shellForm (q : ℕ) : Prop := ∀ k, 0 < k → k < 5119 → k ∣ q + 1 → shellShape k
+
+private theorem gap5 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 5 ∣ q + 1) : q ∈ ({5119,5779,8839} : Finset ℕ) ∨ 9806 ≤ q :=
+  shell_gap (witnesses := {2,3,23}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap13 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 13 ∣ q + 1) : q ∈ ({6967,8839} : Finset ℕ) ∨ 14086 ≤ q :=
+  shell_gap (witnesses := {3,5,11}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap67 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 67 ∣ q + 1) : q ∈ ({6967,17419,18223} : Finset ℕ) ∨ 21741 ≤ q :=
+  shell_gap (witnesses := {2,3,5,7,11,23}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap6967 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 6967 ∣ q + 1) : q ∈ ({13933} : Finset ℕ) ∨ 24694 ≤ q :=
+  shell_gap (witnesses := {2}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap5119 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 5119 ∣ q + 1) : q ∈ (∅ : Finset ℕ) ∨ 245711 ≤ q :=
+  shell_gap (witnesses := {2,3,7,17,29,31,37}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap5779 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 5779 ∣ q + 1) : q ∈ (∅ : Finset ℕ) ∨ 92463 ≤ q :=
+  shell_gap (witnesses := {2,3,7,83}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap8839 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 8839 ∣ q + 1) : q ∈ (∅ : Finset ℕ) ∨ 70711 ≤ q :=
+  shell_gap (witnesses := {2,3,11}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap8191 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 8191 ∣ q + 1) : q ∈ ({16381} : Finset ℕ) ∨ 32763 ≤ q :=
+  shell_gap (witnesses := {2}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap16381 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 16381 ∣ q + 1) : q ∈ (∅ : Finset ℕ) ∨ 327619 ≤ q :=
+  shell_gap (witnesses := {2,3,7,181}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap78607 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 78607 ∣ q + 1) : q ∈ (∅ : Finset ℕ) ∨ 1257711 ≤ q :=
+  shell_gap (witnesses := {2,3,5,7}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap131071 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 131071 ∣ q + 1) : q ∈ (∅ : Finset ℕ) ∨ 1048567 ≤ q :=
+  shell_gap (witnesses := {2,3,11}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap13933 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 13933 ∣ q + 1) : q ∈ (∅ : Finset ℕ) ∨ 222927 ≤ q :=
+  shell_gap (witnesses := {2,3,5,11}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap17419 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 17419 ∣ q + 1) : q ∈ (∅ : Finset ℕ) ∨ 69675 ≤ q :=
+  shell_gap (witnesses := {2,11}) (by decide) (by decide +kernel) large valid form dv
+
+private theorem gap18223 {q : ℕ} (large : 5119 ≤ q) (valid : shellValid q)
+    (form : shellForm q) (dv : 18223 ∣ q + 1) : q ∈ (∅ : Finset ℕ) ∨ 72891 ≤ q :=
+  shell_gap (witnesses := {2,5}) (by decide) (by decide +kernel) large valid form dv
+
+private abbrev refined : Finset ℕ := {5119,5779,8839,8191,16381,78607,131071,13933,17419,18223}
+private def W5119 (p : ℕ) : ℚ :=
+  if p ∈ refined then ppm (if p = 5119 then 204 else if p = 5779 then 195 else if p = 8839 then 142 else if p = 8191 then 191 else if p = 16381 then 68 else if p = 78607 then 15 else if p = 131071 then 10 else if p = 13933 then 81 else if p = 17419 then 87 else 83)
+  else bw p
+
+private theorem path_weights5119 {Q : Finset ℕ}
+    (pr : ∀ q ∈ Q, q.Prime ∧ q ≠ 2)
+    (far : ∀ q ∈ Q, 5119 ≤ q) (ok : ∀ q ∈ Q, shellValid q) (shape : ∀ q ∈ Q, shellForm q) :
+    (∀ p ∈ Q, atom p ≤ W5119 p) ∧ (∀ p ∈ Q, W5119 p ≤ bw p) ∧
+    (∀ p ∈ Q, ∀ q ∈ Q, p ∣ q + 1 → atom p * W5119 q ≤ W5119 p) := by
+  have upper (p : ℕ) (hp : p ∈ Q) : W5119 p ≤ bw p := by
+    by_cases hs : p ∈ refined
+    · exact (by decide +kernel : ∀ r ∈ refined, W5119 r ≤ bw r) p hs
+    · simp [W5119, hs]
+  refine ⟨?_, upper, ?_⟩
+  · intro p hp
+    by_cases hs : p ∈ refined
+    · exact (by decide +kernel : ∀ r ∈ refined, atom r ≤ W5119 r) p hs
+    · simpa [W5119, hs, atom, bw] using one_add_le_B (pr p hp).1.two_le
+  intro p hp q hq hd
+  have unrefined {t : ℕ} (ht : 2 ≤ t) (hq' : t ≤ q) (ar : atom p * bw t ≤ W5119 p) :
+      atom p * W5119 q ≤ W5119 p :=
+    (mul_le_mul_of_nonneg_left ((upper q hq).trans (B_anti ht hq')) (by positivity)).trans ar
+  by_cases hs : p ∈ refined
+  swap
+  · rw [show W5119 p = bw p by simp [W5119, hs]]
+    exact (mul_le_mul_of_nonneg_left (upper q hq) (by positivity)).trans
+      (B_step (pr p hp).1.two_le (two_mul_le (pr p hp).1 (pr p hp).2 (pr q hq).1 (pr q hq).2 hd))
+  simp only [refined, Finset.mem_insert, Finset.mem_singleton] at hs
+  rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · have hx := gap5119 (far q hq) (ok q hq) (shape q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+  · have hx := gap5779 (far q hq) (ok q hq) (shape q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+  · have hx := gap8839 (far q hq) (ok q hq) (shape q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+  · rcases gap8191 (far q hq) (ok q hq) (shape q hq) hd with hx | hx
+    · have eq := Finset.mem_singleton.mp hx
+      subst q
+      decide +kernel
+    · exact unrefined (by decide) hx (by decide +kernel)
+  · have hx := gap16381 (far q hq) (ok q hq) (shape q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+  · have hx := gap78607 (far q hq) (ok q hq) (shape q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+  · have hx := gap131071 (far q hq) (ok q hq) (shape q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+  · have hx := gap13933 (far q hq) (ok q hq) (shape q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+  · have hx := gap17419 (far q hq) (ok q hq) (shape q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+  · have hx := gap18223 (far q hq) (ok q hq) (shape q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+
+private abbrev S5119 : Finset ℕ := {8191,78607,131071}
+private def floor5119 (j : ℕ) : ℕ := if j = 0 then 524287 else 1048575
+private def slotCost (d : ℕ) : ℚ :=
+  if d = 5 then ppm 204 else if d = 13 then ppm 142 else if d = 67 then ppm 92 else ppm 81
+
+private theorem charge5119 {q d : ℕ} (large : 5119 ≤ q) (ok : shellValid q)
+    (shape : shellForm q) (ne : q ≠ 6967) (upper : W5119 q ≤ bw q)
+    (hd : d ∈ ({5,13,67,6967} : Finset ℕ)) (dv : d ∣ q + 1) : W5119 q ≤ slotCost d := by
+  have generic {t : ℕ} (ht : 2 ≤ t) (hq : t ≤ q) (num : bw t ≤ slotCost d) :=
+    (upper.trans (B_anti ht hq)).trans num
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hd
+  rcases hd with rfl | rfl | rfl | rfl
+  · rcases gap5 large ok shape dv with hit | ht
+    · exact (by decide +kernel : ∀ r ∈ ({5119,5779,8839} : Finset ℕ), W5119 r ≤ slotCost 5) q hit
+    · exact generic (by decide) ht (by decide +kernel)
+  · rcases gap13 large ok shape dv with hit | ht
+    · exact (by decide +kernel : ∀ r ∈ ({6967,8839} : Finset ℕ), r ≠ 6967 → W5119 r ≤ slotCost 13) q hit ne
+    · exact generic (by decide) ht (by decide +kernel)
+  · rcases gap67 large ok shape dv with hit | ht
+    · exact (by decide +kernel : ∀ r ∈ ({6967,17419,18223} : Finset ℕ), r ≠ 6967 → W5119 r ≤ slotCost 67) q hit ne
+    · exact generic (by decide) ht (by decide +kernel)
+  · rcases gap6967 large ok shape dv with hit | ht
+    · exact (by decide +kernel : ∀ r ∈ ({13933} : Finset ℕ), W5119 r ≤ slotCost 6967) q hit
+    · exact generic (by decide) ht (by decide +kernel)
+
+private theorem underweight5119 {a e : ℕ} {P C D : Finset ℕ} {R : ℚ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ a + 1) * (1 + 17 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (a + 1) * 17 ^ e * ∏ p ∈ P, p)
+    (ha : 20 ≤ a) (he : 6 ≤ e) (core : C ⊆ P) (balance : R * ∏ p ∈ C, atom p = 2)
+    (available : ∀ p ∈ P \ C, ∀ c ∈ C, c ∣ p + 1 → c ∈ D)
+    (far : ∀ p ∈ P \ C, 5119 ≤ p) (ok : ∀ p ∈ P \ C, shellValid p)
+    (shape : ∀ p ∈ P \ C, shellForm p) (ne : ∀ p ∈ P \ C, p ≠ 6967)
+    (labels : D ⊆ ({5,13,67,6967} : Finset ℕ))
+    (numerical : (1 + 1 / (2 : ℚ) ^ 20) * (1 + 1 / (17 : ℚ) ^ 6) *
+      (((∏ p ∈ S5119, W5119 p) *
+      ((∏ j ∈ Finset.range 5, (((floor5119 j : ℕ) : ℚ) + 1) / (((floor5119 j : ℕ) : ℚ) - 3)) *
+      ((17 : ℚ) ^ 5 / (17 ^ 5 - 3)))) * (∏ d ∈ D, slotCost d)) < R) : False := by
+  have eq := residual_eq hP E core balance
+  obtain ⟨base,upper,step⟩ := path_weights5119 (fun p hp => hP p (Finset.mem_sdiff.mp hp).1) far ok shape
+  have weight := residual_weight_slots (H := S5119) W5119 (by decide +kernel) hP E available
+    base upper step slotCost
+    (fun d hd => (by decide +kernel : ∀ d ∈ ({5,13,67,6967} : Finset ℕ), 1 ≤ slotCost d) d (labels hd))
+    (fun p hp d hd dvd => charge5119 (far p hp) (ok p hp) (shape p hp) (ne p hp) (upper p hp) (labels hd) dvd)
+    (l := 5) (by decide) floor5119
+    (by intro j hj; interval_cases j <;> decide)
+    (fun p hp nex k j hj eq => fiber_floor_ex (t := 5118) (l := 5) (H := S5119)
+      {2,3,7,13,43,71,79,167,179,223} (by intro j hj; interval_cases j <;> decide)
+      (by decide +kernel) (hP p (Finset.mem_sdiff.mp hp).1).1 (far p hp) nex hj eq)
+  have pow2 : (2 : ℚ) ^ 20 ≤ 2 ^ a := pow_le_pow_right₀ (by norm_num) ha
+  have pow17 : (17 : ℚ) ^ 6 ≤ 17 ^ e := pow_le_pow_right₀ (by norm_num) he
+  have s2 := add_le_add_right (one_div_le_one_div_of_le (by positivity) pow2) 1
+  have s17 := add_le_add_right (one_div_le_one_div_of_le (by positivity) pow17) 1
+  have nn : (0 : ℚ) ≤ ∏ p ∈ P \ C, (1 + 1 / (p : ℚ)) :=
+      Finset.prod_nonneg fun _ _ => by positivity
+  have final := mul_le_mul (mul_le_mul s2 s17 (by positivity) (by positivity)) weight nn (by positivity)
+  rw [eq] at final
+  exact (not_lt_of_ge final) numerical
+
+/-- Any repeated-17 balance with 3,5,7,13,67 has a residual prime strictly below 5119. -/
+theorem exists_below_5119 {a e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ a + 1) * (1 + 17 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (a + 1) * 17 ^ e * ∏ p ∈ P, p)
+    (ha : 20 ≤ a) (he : 6 ≤ e) (core : C0 ⊆ P) :
+    ∃ p ∈ P \ C0, p < 5119 := by
+  by_contra! far
+  obtain ⟨_, _, unique, _, _, sq, _⟩ := facts hP (prime_dvd_prime_pow (by decide : Nat.Prime 17)) E
+  have already {C : Finset ℕ} (sub : C ⊆ P) {q : ℕ} (hq : q ∈ P \ C) {c s : ℕ}
+      (hs : s ∈ C) (pr : c.Prime) (h2 : c ≠ 2) (hz : c ∉ ({17} : Finset ℕ))
+      (dv : c ∣ q + 1) (ds : c ∣ s + 1) : False := by
+    have eq := unique c pr h2 hz q (Finset.mem_sdiff.mp hq).1 s (sub hs) dv ds
+    exact (Finset.mem_sdiff.mp hq).2 (eq ▸ hs)
+  have av0 (q : ℕ) (hq : q ∈ P \ C0) (c : ℕ) (hc : c ∈ C0) (dv : c ∣ q + 1) : c ∈ D0 := by
+    simp only [C0, Finset.mem_insert, Finset.mem_singleton] at hc
+    rcases hc with rfl | rfl | rfl | rfl | rfl
+    · exact (already core hq (s := 5) (by decide) (by decide) (by decide) (by decide) dv (by decide)).elim
+    · decide
+    · exact (already core hq (s := 13) (by decide) (by decide) (by decide) (by decide) dv (by decide)).elim
+    · decide
+    · decide
+  have valid (p : ℕ) (hp : p ∈ P \ C0) : shellValid p :=
+    ⟨(hP p (Finset.mem_sdiff.mp hp).1).1,
+      sq 5 (by decide) (by decide) (by decide) p (Finset.mem_sdiff.mp hp).1,
+      sq 13 (by decide) (by decide) (by decide) p (Finset.mem_sdiff.mp hp).1,
+      sq 67 (by decide) (by decide) (by decide) p (Finset.mem_sdiff.mp hp).1⟩
+  have shape (p : ℕ) (hp : p ∈ P \ C0) : shellForm p :=
+    fun _ hpos hk hd => small_cofactor_shape hP E far av0 hp hpos hk hd
+  by_cases hit : 6967 ∈ P
+  swap
+  · exact underweight5119 (R := 4355 / 4352) hP E ha he core (by decide +kernel) av0 far valid shape
+      (fun p hp eq => hit (eq ▸ (Finset.mem_sdiff.mp hp).1)) (by decide) (by decide +kernel)
+  have csub : C1 ⊆ P := by
+    intro p hp
+    have all : p ∈ C0 ∨ p = 6967 := by
+      simpa only [C1,C0,Finset.mem_insert,Finset.mem_singleton,or_assoc] using hp
+    exact all.elim (fun p0 => core p0) (fun eq => eq ▸ hit)
+  have incl {p : ℕ} (hp : p ∈ P \ C1) : p ∈ P \ C0 :=
+    Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hp).1, fun h => (Finset.mem_sdiff.mp hp).2 ((by decide : C0 ⊆ C1) h)⟩
+  have av1 (q : ℕ) (hq : q ∈ P \ C1) (c : ℕ) (hc : c ∈ C1) (dv : c ∣ q + 1) : c ∈ D1 := by
+    simp only [C1, Finset.mem_insert, Finset.mem_singleton] at hc
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact (already csub hq (s := 5) (by decide) (by decide) (by decide) (by decide) dv (by decide)).elim
+    · decide
+    · exact (already csub hq (s := 13) (by decide) (by decide) (by decide) (by decide) dv (by decide)).elim
+    · exact (already csub hq (s := 6967) (by decide) (by decide) (by decide) (by decide) dv (by decide)).elim
+    · exact (already csub hq (s := 6967) (by decide) (by decide) (by decide) (by decide) dv (by decide)).elim
+    · decide
+  exact underweight5119 (R := 4355 / 4352 * (6967 / 6968)) hP E ha he csub (by decide +kernel) av1
+    (fun p hp => far p (incl hp)) (fun p hp => valid p (incl hp)) (fun p hp => shape p (incl hp))
+    (fun p hp eq => (Finset.mem_sdiff.mp hp).2 (eq ▸ (by decide : 6967 ∈ C1)))
+    (by decide) (by decide +kernel)
+
+private abbrev core271 : Finset ℕ := {3,5,7,13}
+private abbrev slots271 : Finset ℕ := {5,13}
+private abbrev badChildren : Finset ℕ := {3,7,11,19,31,37,41,43,71,83}
+private abbrev blocked (q : ℕ) : Prop :=
+  (∃ d ∈ ({2,3,5,7,11,13,17,19,23,41} : Finset ℕ), 1 < d ∧ d < q ∧ d ∣ q) ∨ 25 ∣ q + 1 ∨ 169 ∣ q + 1 ∨ ∃ d ∈ badChildren, d ∣ q + 1
+private abbrev simpleWeight (p : ℕ) : ℚ := ((p : ℚ) + 1) / ((p : ℚ) - 1)
+private abbrev special271 : Finset ℕ := {271,541,577,1087,1153}
+private def profileWeight (p : ℕ) : ℚ :=
+  if p ∈ special271 then 1 + (if p = 271 then 6011 else if p = 541 then 2312
+    else if p = 577 then 2690 else if p = 1087 then 1013 else 955) / (1000000 : ℚ)
+  else simpleWeight p
+
+private theorem cofactor_gap {q d t N : ℕ} {exc : Finset ℕ}
+    (cap : t + 1 ≤ d * N) (table : ∀ k : Fin N, let u := d * k.val - 1
+      271 ≤ u → u < t → u ∉ exc → blocked u)
+    (large : 271 ≤ q) (ok : ¬blocked q) (dvd : d ∣ q + 1) : q ∈ exc ∨ t ≤ q := by
+  by_contra! bad
+  obtain ⟨k, hk⟩ := dvd
+  have hkN : k < N := by
+    by_contra! h
+    have := Nat.mul_le_mul_left d h
+    omega
+  have eq : d * k - 1 = q := by omega
+  have h := table ⟨k,hkN⟩
+  dsimp only at h
+  rw [eq] at h
+  exact ok (h large bad.2 bad.1)
+
+private theorem path_weights271 {Q : Finset ℕ}
+    (pr : ∀ q ∈ Q, q.Prime ∧ q ≠ 2)
+    (far : ∀ q ∈ Q, 271 ≤ q) (ok : ∀ q ∈ Q, ¬blocked q) :
+    (∀ p ∈ Q, 1 + 1 / (p : ℚ) ≤ profileWeight p) ∧
+    (∀ p ∈ Q, profileWeight p ≤ simpleWeight p) ∧
+    (∀ p ∈ Q, ∀ q ∈ Q, p ∣ q + 1 →
+      (1 + 1 / (p : ℚ)) * profileWeight q ≤ profileWeight p) := by
+  have upper (p : ℕ) (hp : p ∈ Q) : profileWeight p ≤ simpleWeight p := by
+    by_cases hs : p ∈ special271
+    · exact (by decide +kernel : ∀ r ∈ special271, profileWeight r ≤ simpleWeight r) p hs
+    · simp [profileWeight, hs]
+  refine ⟨?_, upper, ?_⟩
+  · intro p hp
+    by_cases hs : p ∈ special271
+    · exact (by decide +kernel : ∀ r ∈ special271, 1 + 1 / (r : ℚ) ≤ profileWeight r) p hs
+    · simpa [profileWeight, hs] using one_add_le_B (pr p hp).1.two_le
+  intro p hp q hq hd
+  have unrefined {t : ℕ} (ht : 2 ≤ t) (hq' : t ≤ q)
+      (ar : (1 + 1 / (p : ℚ)) * simpleWeight t ≤ profileWeight p) :
+      (1 + 1 / (p : ℚ)) * profileWeight q ≤ profileWeight p :=
+    (mul_le_mul_of_nonneg_left ((upper q hq).trans (B_anti ht hq')) (by positivity)).trans ar
+  by_cases hs : p ∈ special271
+  swap
+  · rw [show profileWeight p = simpleWeight p by simp [profileWeight, hs]]
+    exact (mul_le_mul_of_nonneg_left (upper q hq) (by positivity)).trans
+      (B_step (pr p hp).1.two_le (two_mul_le (pr p hp).1 (pr p hp).2 (pr q hq).1 (pr q hq).2 hd))
+  simp only [special271, Finset.mem_insert, Finset.mem_singleton] at hs
+  rcases hs with rfl | rfl | rfl | rfl | rfl
+  · rcases cofactor_gap (d := 271) (t := 1083) (N := 4) (exc := {541}) (by decide)
+        (by decide +kernel) (far q hq) (ok q hq) hd with hx | hx
+    · have eq := Finset.mem_singleton.mp hx
+      subst q
+      decide +kernel
+    · exact unrefined (by decide) hx (by decide +kernel)
+  · have hx := cofactor_gap (d := 541) (t := 4327) (N := 8) (exc := ∅) (by decide)
+        (by decide +kernel) (far q hq) (ok q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+  · rcases cofactor_gap (d := 577) (t := 2307) (N := 4) (exc := {1153}) (by decide)
+        (by decide +kernel) (far q hq) (ok q hq) hd with hx | hx
+    · have eq := Finset.mem_singleton.mp hx
+      subst q
+      decide +kernel
+    · exact unrefined (by decide) hx (by decide +kernel)
+  · have hx := cofactor_gap (d := 1087) (t := 21739) (N := 20) (exc := ∅) (by decide)
+        (by decide +kernel) (far q hq) (ok q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+  · have hx := cofactor_gap (d := 1153) (t := 23059) (N := 20) (exc := ∅) (by decide)
+        (by decide +kernel) (far q hq) (ok q hq) hd
+    exact unrefined (by decide) (hx.resolve_left (Finset.notMem_empty _)) (by decide +kernel)
+
+set_option maxHeartbeats 1400000 in
+set_option maxRecDepth 5000 in
+/-- Removing 3,5,7,13 always leaves a prime below 271. -/
+theorem exists_below_271 {a e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ a + 1) * (1 + 17 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (a + 1) * 17 ^ e * ∏ p ∈ P, p)
+    (ha : 20 ≤ a) (he : 4 ≤ e) (core : core271 ⊆ P) :
+    ∃ p ∈ P \ core271, p < 271 := by
+  by_contra! far
+  let H : Finset ℕ := {271,577,1087,2311,8191}
+  let b (j : ℕ) : ℕ := if j = 0 then 131071 else if j = 3 then 78607 else 1048575
+  have eq := residual_eq hP E (C := core271) (R := 65 / 64) core (by decide +kernel)
+  obtain ⟨close, _, unique, _, _, sq, _⟩ := facts hP (prime_dvd_prime_pow (by decide : Nat.Prime 17)) E
+  have available (p : ℕ) (hp : p ∈ P \ core271) (c : ℕ) (hc : c ∈ core271) (hd : c ∣ p + 1) :
+      c ∈ slots271 := by
+    have used {s : ℕ} (hs : s ∈ core271) (pc : c.Prime) (h2 : c ≠ 2)
+        (h17 : c ∉ ({17} : Finset ℕ)) (ds : c ∣ s + 1) : c ∈ slots271 := by
+      have eq := unique c pc h2 h17 p (Finset.mem_sdiff.mp hp).1 s (core hs) hd ds
+      exact ((Finset.mem_sdiff.mp hp).2 (eq ▸ hs)).elim
+    simp only [core271, Finset.mem_insert, Finset.mem_singleton] at hc
+    rcases hc with rfl | rfl | rfl | rfl
+    · exact used (s := 5) (by decide) (by decide) (by decide) (by decide) (by decide)
+    · decide
+    · exact used (s := 13) (by decide) (by decide) (by decide) (by decide) (by decide)
+    · decide
+  have ok (p : ℕ) (hp : p ∈ P \ core271) : ¬blocked p := by
+    have hpP := (Finset.mem_sdiff.mp hp).1
+    rintro (bad | d5 | d13 | ⟨c,hc,hd⟩)
+    · exact composite_of_divisor bad (hP p hpP).1
+    · exact sq 5 (by decide) (by decide) (by decide) p hpP d5
+    · exact sq 13 (by decide) (by decide) (by decide) p hpP d13
+    · obtain ⟨pc,h2,h17,small,unused⟩ := (by decide +kernel :
+        ∀ r ∈ badChildren, r.Prime ∧ r ≠ 2 ∧ r ∉ ({17} : Finset ℕ) ∧ r < 271 ∧ r ∉ slots271) c hc
+      have cp := close c pc h2 h17 p hpP hd
+      by_cases inside : c ∈ core271
+      · exact unused (available p hp c inside hd)
+      · exact (Nat.not_lt_of_ge (far c (Finset.mem_sdiff.mpr ⟨cp,inside⟩))) small
+  have mixed (p : ℕ) (hp : p ∈ P \ core271) (d : ℕ) (hd : d ∈ slots271) (dv : d ∣ p + 1) : 883 ≤ p := by
+    simp only [slots271, Finset.mem_insert, Finset.mem_singleton] at hd
+    rcases hd with rfl | rfl
+    · exact (cofactor_gap (N := 177) (exc := ∅) (by decide) (by decide +kernel)
+        (far p hp) (ok p hp) dv).resolve_left (Finset.notMem_empty _)
+    · exact (cofactor_gap (N := 68) (exc := ∅) (by decide) (by decide +kernel)
+        (far p hp) (ok p hp) dv).resolve_left (Finset.notMem_empty _)
+  have hb (j : ℕ) (hj : j < 5) : 4 ≤ b j := by interval_cases j <;> decide
+  have cap (j : ℕ) (hj : j < 5) : b j < 2 ^ 20 := by interval_cases j <;> decide
+  have lo (p : ℕ) (hp : p ∈ P \ core271) (notH : p ∉ H) (k j : ℕ)
+      (hj : j < 5) (shape : p + 1 = 2 ^ k * 17 ^ j) : b j ≤ p :=
+    fiber_floor_ex (t := 270) (l := 5) (H := H) {2,3,7,13,19,23,43,71,79,167,179,223}
+      cap (by decide +kernel) (hP p (Finset.mem_sdiff.mp hp).1).1 (far p hp) notH hj shape
+  obtain ⟨base,upper,step⟩ := path_weights271 (fun p hp => hP p (Finset.mem_sdiff.mp hp).1) far ok
+  have w := residual_weight_slots (H := H) profileWeight (by decide +kernel) hP E available
+    base upper step (fun _ => simpleWeight 883) (by decide +kernel)
+    (fun p hp d hd dvd => (upper p hp).trans (B_anti (by decide) (mixed p hp d hd dvd)))
+    (l := 5) (by decide) b hb lo
+  have pow2 : (2 : ℚ) ^ 20 ≤ 2 ^ a := pow_le_pow_right₀ (by norm_num) ha
+  have pow17 : (17 : ℚ) ^ 4 ≤ 17 ^ e := pow_le_pow_right₀ (by norm_num) he
+  have s2 := add_le_add_right (one_div_le_one_div_of_le (by positivity) pow2) 1
+  have s17 := add_le_add_right (one_div_le_one_div_of_le (by positivity) pow17) 1
+  have nn : (0 : ℚ) ≤ ∏ p ∈ P \ core271, (1 + 1 / (p : ℚ)) :=
+      Finset.prod_nonneg fun _ _ => by positivity
+  have final := mul_le_mul (mul_le_mul s2 s17 (by positivity) (by positivity)) w nn (by positivity)
+  rw [eq] at final
+  exact (not_lt_of_ge final) (by decide +kernel)
+
+set_option maxHeartbeats 1600000 in
+/-- A repeated-17 unitary-perfect number with components 5, 7 and 13 has a prime
+outside the basic core below 271. If 67 also occurs, it has a prime outside
+the enlarged core below 5119. -/
+theorem residual_prime_witnesses {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (hrep : ∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 17)
+    (ha : 20 ≤ padicValNat 2 n) (he : 6 ≤ n.factorization 17)
+    (h5n : 5 ∣ n) (h7n : 7 ∣ n) (h13n : 13 ∣ n) :
+    (∃ p ∈ n.primeFactors, p ∉ ({2,3,5,7,13,17} : Finset ℕ) ∧ p < 271) ∧
+    (67 ∣ n → ∃ p ∈ n.primeFactors,
+      p ∉ ({2,3,5,7,13,17,67} : Finset ℕ) ∧ p < 5119) := by
+  classical
+  have prime17 : Nat.Prime 17 := by decide
+  obtain ⟨h17n, simple⟩ := simple_of_unique_repeated hn.2.ne' hrep
+  obtain ⟨hP, E⟩ := kernel_balance_one hn
+    (Nat.mem_primeFactors.mpr ⟨prime17, h17n, hn.2.ne'⟩) (by decide) simple
+  rw [Nat.factorization_def n Nat.prime_two] at E
+  let P := (n.primeFactors.erase 2).filter (fun p => p ∉ ({17} : Finset ℕ))
+  change ∀ p ∈ P, p.Prime ∧ p ≠ 2 at hP
+  change (2 ^ (padicValNat 2 n) + 1) * (1 + 17 ^ (n.factorization 17)) * ∏ p ∈ P, (p + 1) =
+    2 ^ (padicValNat 2 n + 1) * 17 ^ (n.factorization 17) * ∏ p ∈ P, p at E
+  have pf {p : ℕ} (hp : p ∈ P) : p ∈ n.primeFactors :=
+    (Finset.mem_erase.mp (Finset.mem_filter.mp hp).1).2
+  have ne17 {p : ℕ} (hp : p ∈ P) : p ≠ 17 := by simpa using (Finset.mem_filter.mp hp).2
+  have mem (p : ℕ) (pr : p.Prime) (h2 : p ≠ 2) (hz : p ≠ 17) (hd : p ∣ n) : p ∈ P :=
+    Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨h2, Nat.mem_primeFactors.mpr ⟨pr, hd, hn.2.ne'⟩⟩,
+      by simpa using hz⟩
+  have h5 := mem 5 (by decide) (by decide) (by decide) h5n
+  have h7 := mem 7 (by decide) (by decide) (by decide) h7n
+  have h13 := mem 13 (by decide) (by decide) (by decide) h13n
+  obtain ⟨close, _⟩ := facts hP (prime_dvd_prime_pow prime17) E
+  have h3 := close 3 (by decide) (by decide) (by decide) 5 h5 (by decide)
+  have core : ({3,5,7,13} : Finset ℕ) ⊆ P := by
+    intro p hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl <;> assumption
+  constructor
+  · obtain ⟨p, hp, ht⟩ := exists_below_271 hP E ha (by omega) core
+    obtain ⟨hpP,hpC⟩ := Finset.mem_sdiff.mp hp
+    refine ⟨p, pf hpP, ?_, ht⟩
+    have nz := ne17 hpP
+    have n2 := (hP p hpP).2
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hpC ⊢
+    omega
+  · intro h67n
+    have h67 := mem 67 (by decide) (by decide) (by decide) h67n
+    have core' : C0 ⊆ P := by
+      intro p hp
+      simp only [C0, Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl | rfl | rfl | rfl <;> assumption
+    obtain ⟨p, hp, ht⟩ := exists_below_5119 hP E ha he core'
+    obtain ⟨hpP,hpC⟩ := Finset.mem_sdiff.mp hp
+    refine ⟨p, pf hpP, ?_, ht⟩
+    have nz := ne17 hpP
+    have n2 := (hP p hpP).2
+    simp only [C0, Finset.mem_insert, Finset.mem_singleton] at hpC ⊢
+    omega
+
+private theorem recover_balance {a e : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (eq : (1 + 1 / (2 : ℚ) ^ a) * (1 + 1 / (17 : ℚ) ^ e) * ∏ p ∈ P, atom p = 2) :
+    (2 ^ a + 1) * (1 + 17 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (a + 1) * 17 ^ e * ∏ p ∈ P, p := by
+  have cancel (x : ℚ) (hx : 0 < x) : (1 + 1 / x) * x = x + 1 := by
+    field_simp
+  have prod : (∏ p ∈ P, atom p) * ∏ p ∈ P, (p : ℚ) = ∏ p ∈ P, ((p : ℚ) + 1) := by
+    rw [← Finset.prod_mul_distrib]
+    exact Finset.prod_congr rfl fun p hp => cancel p (by exact_mod_cast (hP p hp).1.pos)
+  let x : ℚ := 2 ^ a
+  let y : ℚ := 17 ^ e
+  have calcQ : (x + 1) * (y + 1) * ∏ p ∈ P, ((p : ℚ) + 1) =
+      2 * x * y * ∏ p ∈ P, (p : ℚ) := by
+    rw [← cancel x (by dsimp [x]; positivity), ← cancel y (by dsimp [y]; positivity), ← prod]
+    change (1 + 1 / x) * (1 + 1 / y) * (∏ p ∈ P, atom p) = 2 at eq
+    calc
+      _ = ((1 + 1 / x) * (1 + 1 / y) * ∏ p ∈ P, atom p) * (x * y * ∏ p ∈ P, (p : ℚ)) := by ring
+      _ = _ := by rw [eq]; ring
+  dsimp [x,y] at calcQ
+  rw [pow_succ, Nat.mul_comm (2 ^ a) 2, Nat.add_comm 1]
+  apply Nat.cast_injective (R := ℚ)
+  push_cast
+  exact calcQ
+
+/-- The same cutoffs apply directly to the two exact residual equations of
+proxical's PR #53794, even without any graph-closure hypotheses. -/
+theorem residual_ratio_witness (with67 : Bool) {a e : ℕ} {S : Finset ℕ}
+    (ha : 20 ≤ a) (he : 6 ≤ e)
+    (hs : ∀ p ∈ S, p.Prime ∧ (if with67 then 1450 else 64) < p)
+    (eq : (1 + 1 / (2 : ℚ) ^ a) * (1 + 1 / (17 : ℚ) ^ e) * ∏ p ∈ S, atom p =
+      (if with67 then 4355 / 4352 else 65 / 64)) :
+    ∃ p ∈ S, p < (if with67 then 5119 else 271) := by
+  classical
+  let C : Finset ℕ := if with67 then C0 else core271
+  let R : ℚ := if with67 then 4355 / 4352 else 65 / 64
+  have low : ∀ p ∈ C, p ≤ (if with67 then 1450 else 64) := by cases with67 <;> decide +kernel
+  have corePrime : ∀ p ∈ C, p.Prime ∧ p ≠ 2 := by cases with67 <;> decide +kernel
+  have credit : R * (∏ p ∈ C, atom p) = 2 := by cases with67 <;> decide +kernel
+  have sep : Disjoint S C := Finset.disjoint_left.mpr fun {p} hp cs =>
+    (not_lt_of_ge (low p cs)) (hs p hp).2
+  let P := S ∪ C
+  have core : C ⊆ P := Finset.subset_union_right
+  have all (p : ℕ) (hp : p ∈ P) : p.Prime ∧ p ≠ 2 := by
+    rcases Finset.mem_union.mp hp with sp | cp
+    · obtain ⟨pr,gt⟩ := hs p sp
+      exact ⟨pr, by intro eq; subst p; cases with67 <;> norm_num at gt⟩
+    · exact corePrime p cp
+  have bal := recover_balance all (by
+    change _ * (∏ p ∈ S ∪ C, atom p) = 2
+    rw [Finset.prod_union sep, ← mul_assoc, eq]
+    exact credit)
+  have picked : ∃ p ∈ P \ C, p < (if with67 then 5119 else 271) := by
+    cases with67
+    · exact exists_below_271 all bal ha (by omega) core
+    · exact exists_below_5119 all bal ha he core
+  obtain ⟨p,hp,small⟩ := picked
+  obtain ⟨pu,nc⟩ := Finset.mem_sdiff.mp hp
+  exact ⟨p,(Finset.mem_union.mp pu).resolve_right nc,small⟩
+
+end ResidualPrimeBounds
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H1_R2_H4_R3.H1 := by
   rintro ⟨A,hA⟩ ⟨B,hB⟩
