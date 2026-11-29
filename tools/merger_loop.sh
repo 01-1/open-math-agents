@@ -4,7 +4,7 @@
 # verdict job per proof. Never checks out or runs pull request code.
 # GitHub's API budget for GITHUB_TOKEN is shared by every job of the repository, so polling is kept cheap: the runs
 # in progress are listed every loop (1-2 calls) and a run that leaves that list is read once; a full scan of the last
-# three hours runs every 10 minutes, in 30-minute slices (GitHub returns at most 1,000 runs per query: a single query
+# three hours runs every 10 minutes, in bounded time slices (GitHub returns at most 1,000 runs per query: a single query
 # over hours silently dropped the oldest runs, whose proofs then waited for hours without a verdict).
 # v3: a green check run means accepted and its title carries the PR number, so accepted runs need no artifact
 # download; the loop also restarts itself on a new version of this script pushed to main (state kept in done/).
@@ -182,10 +182,10 @@ LAST_STATE=0
 JQ_RUN='[.id, .head_sha, .run_attempt, .html_url, .updated_at, (.conclusion // ""), (.display_title // "")] | @tsv'
 remaining() { gh api rate_limit --jq '"\(.resources.core.remaining) \(.resources.core.reset)"' 2>/dev/null || echo "999 0"; }
 budget() {  # never let the repository run dry: other jobs (checks, deploys) need the API too; GraphQL is checked too
-  local rem reset grem greset; read -r rem reset grem greset < <(gh api rate_limit --jq '"\(.resources.core.remaining) \(.resources.core.reset) \(.resources.graphql.remaining) \(.resources.graphql.reset)"' 2>/dev/null || echo "999 0 999 0")
+  local rem reset grem greset limit; read -r rem reset grem greset limit < <(gh api rate_limit --jq '"\(.resources.core.remaining) \(.resources.core.reset) \(.resources.graphql.remaining) \(.resources.graphql.reset) \(.resources.core.limit)"' 2>/dev/null || echo "999 0 999 0 0")
   local NOWB TARGET_SLOTS CAP=$SLOTS
   NOWB=$(date -u +%s); review_worker_target "$NOWB"
-  echo "$(date -u +%H:%M:%S) budget ($([ -s "$OMA_TOKEN_FILE" ] && echo "App token" || echo GITHUB_TOKEN), limit $(gh api rate_limit --jq .resources.core.limit 2>/dev/null)): core $rem, graphql $grem, queue $(wc -l < "$ROOT/queue.tsv"), busy $(cat "$ROOT/busy" 2>/dev/null || echo ?)/$TARGET_SLOTS" >> "$ROOT/merger_out.txt"
+  echo "$(date -u +%H:%M:%S) budget ($([ -s "$OMA_TOKEN_FILE" ] && echo "App token" || echo GITHUB_TOKEN), limit ${limit:-0}): core $rem, graphql $grem, queue $(wc -l < "$ROOT/queue.tsv"), busy $(cat "$ROOT/busy" 2>/dev/null || echo ?)/$TARGET_SLOTS" >> "$ROOT/merger_out.txt"
   echo "budget: core $rem, graphql $grem, queue $(wc -l < "$ROOT/queue.tsv"), busy slots $(cat "$ROOT/busy" 2>/dev/null || echo ?)/$TARGET_SLOTS, verdicts in 10 min $(awk -v t=$(( $(date -u +%s) - 600 )) '$1 >= t' "$ROOT/verdicts.log" 2>/dev/null | wc -l)"
   # the wait never runs past the end of this job, and the queue is saved first (the next merger resumes it)
   if [ "${rem:-999}" -lt 300 ]; then echo "API budget low ($rem left), waiting for the reset"; touch "$ROOT/budget_low"; nap $(( reset - $(date -u +%s) + 5 )); fi
@@ -193,8 +193,27 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
   rm -f "$ROOT/budget_low"
   # Spread the budget over the hour: from the burn since the last look, the slots the dispatcher may use until the
   # reset (all of them while the budget lasts at the current pace; fewer, down to 2, when it would run out first).
+  local WINDOW_KEY="" policy="$ROOT/base/.github/merger-budget-windows" mode="" until="" extra="" generation=""
+  if (( TARGET_SLOTS > SLOTS )) && [[ -r "$policy" ]] &&
+      read -r mode until extra < "$policy" && [[ $mode == use && -z $extra && $until =~ ^[1-9][0-9]{9}$ ]] &&
+      (( NOWB < until )); then
+    # Never use an older credential's readings or keep a grant across an API error.
+    if [[ -s "$OMA_TOKEN_FILE" ]]; then generation=$(stat -c %i "$OMA_TOKEN_FILE" 2>/dev/null) || generation=""; fi
+    if [[ -n $generation && ${limit:-} =~ ^[1-9][0-9]*$ ]] &&
+        (( reset > NOWB && greset > NOWB && rem <= limit )); then
+      WINDOW_KEY="$generation.$limit.$reset.$greset"
+      restore_budget_window
+    else
+      WINDOW_TIME=(); WINDOW_REM=(); WINDOW_BURN=(); WINDOW_CAP=()
+      PREV_REM=""; unset BURN_AVG
+    fi
+  elif [[ -n ${LAST_WINDOW_KEY:-} ]]; then
+    WINDOW_TIME=(); WINDOW_REM=(); WINDOW_BURN=(); WINDOW_CAP=()
+    PREV_REM=""; unset BURN_AVG
+  fi
   if [ -n "${PREV_REM:-}" ] && [ "$NOWB" -gt "${PREV_T:-0}" ] && [ "${reset:-0}" = "${PREV_RESET:-}" ] && [ "${rem:-0}" -le "$PREV_REM" ] && [ "${reset:-0}" -gt "$NOWB" ]; then
     local comparable=1 BURN=$(( (PREV_REM - rem) * 60 / (NOWB - PREV_T) )) MINS=$(( (reset - NOWB) / 60 + 1 ))
+    local raw_burn=$BURN
     [ "$BURN" -gt 3000 ] && { BURN=0; comparable=0; }   # not one bucket's burn (two buckets answered in turn): ignored
     BURN_AVG=$(( (${BURN_AVG:-$BURN} * 2 + BURN) / 3 )); BURN=$BURN_AVG
     # Scale from observed capacity. On a missing or incomparable budget sample
@@ -206,11 +225,19 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
       (( measured > TARGET_SLOTS )) && measured=$TARGET_SLOTS
       CAP=$TARGET_SLOTS
     fi
+    # A nonadjacent pair may authorize more work only on a measured decrement.
+    # Use the higher of its immediate and smoothed rates for this grant.
+    if [[ -n $WINDOW_KEY && $WINDOW_KEY != "${LAST_WINDOW_KEY:-}" ]]; then
+      (( raw_burn > 0 )) || CAP=$SLOTS
+      (( raw_burn <= BURN )) || BURN=$raw_burn
+    fi
     local ceiling=$CAP
     [ "$BURN" -gt 0 ] && CAP=$(( measured * (rem - 500) / (BURN * MINS) ))
     [ "$CAP" -gt "$ceiling" ] && CAP=$ceiling; [ "$CAP" -lt 2 ] && CAP=2
     echo "$(date -u +%H:%M:%S) budget pace: $BURN calls/min, $MINS min to reset, slots allowed $CAP" >> "$ROOT/merger_out.txt"
   fi
+  if [[ -n "$WINDOW_KEY" ]]; then record_budget_window; fi
+  LAST_WINDOW_KEY=$WINDOW_KEY
   if (( CAP > SLOTS )); then
     printf '%s\n' "$(( NOWB + 45 ))" > "$ROOT/extra_slots_until.new" && mv "$ROOT/extra_slots_until.new" "$ROOT/extra_slots_until"
   fi
@@ -227,16 +254,42 @@ declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=()
 SYNC_PID=""; SYNC_SLOT=""; SYNC_REV=""
 sync_slot() {
   ( flock -w 300 7 || exit 1
-    if command -v rsync >/dev/null; then rsync -a --delete "$ROOT/base/" "$ROOT/base_$1/"; else rm -rf "$ROOT/base_$1"; cp -a "$ROOT/base" "$ROOT/base_$1"; fi
+    copy_review_checkout "$1"
   ) 7> "$ROOT/base.lock" || return 1
 }
-scan() {  # completed runs created in the last $1 seconds, in 30-minute slices (at most 1,000 runs per query)
-  local NOW A B FLOOR; NOW=$(date -u +%s); FLOOR=$(( START - INITIAL_BACK ))
-  A=$(( NOW - $1 )); [ "$A" -lt "$FLOOR" ] && A=$FLOOR      # never before what this merger is responsible for
-  for (( ; A < NOW; A += 1800 )); do
-    B=$(( A + 1800 ))
-    gh api --paginate "repos/$REPO/actions/workflows/check-proof.yml/runs?status=completed&per_page=100&created=$(iso $A)..$(iso $B)" \
-      --jq ".workflow_runs[] | select(.conclusion != \"cancelled\") | $JQ_RUN" 2>/dev/null || true
+# GitHub limits a filtered Actions listing to 1,000 runs even when it
+# reports a larger total. Read page one once and subdivide a saturated
+# interval before requesting the rest. The endpoints include both seconds.
+scan_window() {
+  local lo=$1 hi=$2 mid url first count rows
+  [[ ! -e "$ROOT/budget_low" ]] || return 1
+  url="repos/$REPO/actions/workflows/check-proof.yml/runs?status=completed&per_page=100&created=$(iso "$lo")..$(iso "$hi")"
+  rows=".workflow_runs[] | select(.conclusion != \"cancelled\") | $JQ_RUN"
+  first=$(gh api "$url" --jq ".total_count, ($rows)") || return 1
+  count=${first%%$'\n'*}
+  [[ "$count" =~ ^[0-9]+$ ]] || return 1
+  if (( count >= 1000 && lo < hi )); then
+    mid=$(( (lo + hi) / 2 ))
+    scan_window "$lo" "$mid" && scan_window "$(( mid + 1 ))" "$hi"
+    return
+  fi
+  if [[ "$first" == *$'\n'* ]]; then printf '%s\n' "${first#*$'\n'}"; fi
+  if (( count > 100 )); then
+    [[ ! -e "$ROOT/budget_low" ]] || return 1
+    gh api --paginate "$url&page=2" --jq "$rows" || return 1
+  fi
+  if (( count > 1000 )); then
+    echo "merger: more than 1,000 completed checks created in second $lo; batch recovery also needed" >&2
+  fi
+}
+scan() {
+  local now lo hi floor
+  now=$(date -u +%s); floor=$(( START - INITIAL_BACK )); lo=$(( now - $1 ))
+  (( lo >= floor )) || lo=$floor
+  while (( lo <= now )); do
+    hi=$(( lo + 599 )); (( hi <= now )) || hi=$now
+    scan_window "$lo" "$hi" || return 1
+    lo=$(( hi + 1 ))
   done
 }
 publish_pending() {  # the open pull requests, by problem id (their title), to the site: the desk stops handing them out
