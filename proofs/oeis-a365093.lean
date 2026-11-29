@@ -200,3 +200,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a365093.main) := by
   have : a 28 ≤ a 14 * a 14 := h 14 14 (by norm_num) (by norm_num)
   have h2 : a 14 * a 14 ≤ 47 * 47 := Nat.mul_le_mul h14 h14
   omega
+
+-- The statement statements/oeis-a365093.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
