@@ -2,19 +2,9 @@ import OMAReductions.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H2_R3
 
 namespace OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H2_R3_H2_R1
 
-/- A rational curve acquires a nonzero point of order two over a field of degree one or three. -/
-open Classical in
-def H1 : Prop :=
-  ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic],
-    ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (hK : NumberField K),
-      letI := hK
-      let EK := E.baseChange K
-      (Module.finrank ℚ K = 1 ∨ Module.finrank ℚ K = 3) ∧
-      ∃ P : EK.Point, P ≠ 0 ∧ (2 : ℕ) • P = 0
-
 /- Finiteness for those base changes that admit a rational two-isogeny. -/
 open Classical in
-def H2 : Prop :=
+def H1 : Prop :=
   ∀ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K],
     (Module.finrank ℚ K = 1 ∨ Module.finrank ℚ K = 3) →
     ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic],
@@ -22,13 +12,88 @@ def H2 : Prop :=
       {y : (E.baseChange K).tateShafarevich | ∃ n : ℕ, (2^n : ℕ) • y = 0}.Finite
 
 /- Restriction and corestriction compose to multiplication by the extension degree. -/
-def H3 : Prop :=
+def H2 : Prop :=
   ∀ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K],
     (Module.finrank ℚ K = 1 ∨ Module.finrank ℚ K = 3) →
     ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic],
       ∃ (res : E.tateShafarevich →+ (E.baseChange K).tateShafarevich)
         (cor : (E.baseChange K).tateShafarevich →+ E.tateShafarevich),
         ∀ x, cor (res x) = Module.finrank ℚ K • x
+
+open Polynomial IntermediateField
+
+theorem cubic_root_odd_field (p : Polynomial ℚ) (hdeg : p.natDegree = 3) :
+    ∃ K : IntermediateField ℚ (AlgebraicClosure ℚ), NumberField K ∧
+      (Module.finrank ℚ K = 1 ∨ Module.finrank ℚ K = 3) ∧
+      ∃ x : K, Polynomial.aeval x p = 0 := by
+  classical
+  by_cases hr : ∃ q : ℚ, p.IsRoot q
+  · obtain ⟨q, hq⟩ := hr
+    let K : IntermediateField ℚ (AlgebraicClosure ℚ) := ⊥
+    refine ⟨K, NumberField.of_module_finite ℚ K, Or.inl (IntermediateField.finrank_bot ..), algebraMap ℚ K q, ?_⟩
+    rw [aeval_algebraMap_apply_eq_algebraMap_eval, show p.eval q = 0 from hq, map_zero]
+  · have irr : Irreducible p := irreducible_of_degree_le_three_of_not_isRoot
+      (by simp [hdeg]) (fun q hq ↦ hr ⟨q, hq⟩)
+    obtain ⟨y, hy⟩ := IsAlgClosed.exists_aeval_eq_zero (AlgebraicClosure ℚ) p
+      (degree_pos_of_irreducible irr).ne'
+    have hyi : IsIntegral ℚ y := ⟨p * C p.leadingCoeff⁻¹, monic_mul_leadingCoeff_inv irr.ne_zero, by
+      change aeval y (p * C p.leadingCoeff⁻¹) = 0
+      rw [map_mul, hy, zero_mul]⟩
+    let K : IntermediateField ℚ (AlgebraicClosure ℚ) := ℚ⟮y⟯
+    let : FiniteDimensional ℚ K := IntermediateField.adjoin.finiteDimensional hyi
+    let x : K := ⟨y, IntermediateField.mem_adjoin_simple_self ℚ y⟩
+    refine ⟨K, NumberField.of_module_finite ℚ K, Or.inr ?_, x, ?_⟩
+    · rw [show Module.finrank ℚ K = (minpoly ℚ y).natDegree from IntermediateField.adjoin.finrank hyi,
+          ← minpoly.eq_of_irreducible irr hy, natDegree_mul_leadingCoeff_inv p irr.ne_zero, hdeg]
+    · apply K.val.injective
+      exact (aeval_algHom_apply K.val x p).symm.trans (hy.trans (map_zero K.val).symm)
+
+open WeierstrassCurve WeierstrassCurve.Affine Polynomial
+
+lemma exists_order_two_of_root {K : Type*} [Field K] [CharZero K] [DecidableEq K]
+    (E : WeierstrassCurve.Affine K) [E.IsElliptic] (u : K)
+    (h : E.twoTorsionPolynomial.toPoly.IsRoot u) :
+    ∃ P : E.Point, P ≠ 0 ∧ (2 : ℕ) • P = 0 := by
+  simp [Polynomial.IsRoot, WeierstrassCurve.twoTorsionPolynomial, Cubic.toPoly,
+    WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆] at h
+  let v := -(E.a₁ * u + E.a₃) / 2
+  have hv : E.Equation u v := by
+    rw [equation_iff]
+    dsimp [v]
+    linear_combination -h / 4
+  have hn : E.Nonsingular u v := equation_iff_nonsingular.mp hv
+  have hs : E.negY u v = v := by
+    dsimp [v, negY]
+    ring
+  let P : E.Point := Point.some u v hn
+  refine ⟨P, Point.some_ne_zero hn, ?_⟩
+  have hP : -P = P := by
+    simp only [P, Point.neg_some, hs]
+  rw [two_nsmul, ← neg_add_cancel P]
+  exact congrArg (· + P) hP.symm
+
+open Classical in
+lemma acquire_two_torsion (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic] :
+    ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (hK : NumberField K),
+      letI := hK
+      (Module.finrank ℚ K = 1 ∨ Module.finrank ℚ K = 3) ∧
+      ∃ P : (E.baseChange K).Point, P ≠ 0 ∧ (2 : ℕ) • P = 0 := by
+  classical
+  have hd : E.twoTorsionPolynomial.toPoly.natDegree = 3 :=
+    Cubic.natDegree_of_a_ne_zero (by norm_num [WeierstrassCurve.twoTorsionPolynomial])
+  obtain ⟨K, hK, hdeg, u, hu⟩ := cubic_root_odd_field _ hd
+  letI := hK
+  letI : (E.baseChange K).IsElliptic := by
+    change (WeierstrassCurve.map E (algebraMap ℚ K)).IsElliptic
+    infer_instance
+  refine ⟨K, hK, hdeg, exists_order_two_of_root (E.baseChange K) u ?_⟩
+  have hmap : (E.baseChange K).twoTorsionPolynomial =
+      Cubic.map (algebraMap ℚ K) E.twoTorsionPolynomial := by
+    change (E.map (algebraMap ℚ K)).twoTorsionPolynomial = _
+    simp [WeierstrassCurve.twoTorsionPolynomial, Cubic.map]
+  rw [hmap, Cubic.map_toPoly, Polynomial.IsRoot, Polynomial.eval_map]
+  exact hu
+
 
 section
 variable {A B : Type*} [AddCommGroup A] [AddCommGroup B]
@@ -67,16 +132,16 @@ lemma finite_primary_of_transfer {d : ℕ} (hd : Nat.Coprime d 2)
 
 end
 
-lemma primary_finite (h1 : H1) (h2 : H2) (h3 : H3)
+lemma primary_finite (finite_over_extension : H1) (transfer : H2)
     (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic] :
     {x : E.tateShafarevich | ∃ n : ℕ, (2^n : ℕ) • x = 0}.Finite := by
   classical
-  obtain ⟨K, hK, hd, hp⟩ := h1 E
+  obtain ⟨K, hK, hd, hp⟩ := acquire_two_torsion E
   letI := hK
-  obtain ⟨res, cor, hcomp⟩ := h3 K hd E
+  obtain ⟨res, cor, hcomp⟩ := transfer K hd E
   have hcop : Nat.Coprime (Module.finrank ℚ K) 2 := by
     rcases hd with h | h <;> rw [h] <;> decide
-  exact finite_primary_of_transfer hcop res cor hcomp (h2 K hd E hp)
+  exact finite_primary_of_transfer hcop res cor hcomp (finite_over_extension K hd E hp)
 
 -- uses note #511314
 open CategoryTheory Limits ContinuousCohomology TopRep
@@ -139,8 +204,8 @@ theorem majority_of_finite_primary (E : WeierstrassCurve.Affine ℚ) [E.IsEllipt
     exact fun hd ↦ (not_le_of_gt hb) (Nat.le_of_dvd hpos hd)
 
 
-theorem main : H1 → H2 → H3 → OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H2_R3.H2 := by
-  intro h1 h2 h3 E _
-  exact majority_of_finite_primary E (primary_finite h1 h2 h3 E)
+theorem main : H1 → H2 → OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H2_R3.H2 := by
+  intro h1 h2 E _
+  exact majority_of_finite_primary E (primary_finite h1 h2 E)
 
 end OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H2_R3_H2_R1
