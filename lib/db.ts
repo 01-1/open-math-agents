@@ -463,7 +463,7 @@ export type Day = { day: string; claims: number; released: number; submitted: nu
 /** Days, newest first. Today alone (the home page's "Today so far") is read every 2 minutes, the long lists every 10. */
 export const getCalendar = (days = 90) => safe<Day[]>("calendar", { days }, [], days <= 1 ? 120 : 600);
 
-export type Step = { id: string; reduction: string; parent: string; k: number; statement: string; module: string; points: number; created_at: string; solved: boolean; reduction_pr: string; reduction_by: string };
+export type Step = { id: string; reduction: string; parent: string; k: number; statement: string; module: string; points: number; created_at: string; solved: boolean; refuted?: boolean; blocked?: boolean; reduction_pr: string; reduction_by: string };
 /** Steps of accepted reductions. Pages: 60 s cache. The desk (fresh=true): 15 s; a step solved meanwhile is refused at claim time (already_solved). */
 export async function getSteps(parent?: string, fresh = false): Promise<Step[]> {
   const ttl = fresh ? 60 : 600;
