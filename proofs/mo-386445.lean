@@ -823,7 +823,7 @@ open Finset
 
 /-- The coefficient of degree `n` in a Cauchy product. -/
 noncomputable def conv (a b : ℕ → ℝ) (n : ℕ) : ℝ :=
-  ∑ kl ∈ Finset.antidiagonal n, a kl.1 * b kl.2
+  ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n, a kl.1 * b kl.2
 
 theorem conv_nonneg {a b : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hb : ∀ n, 0 ≤ b n) (n : ℕ) :
     0 ≤ conv a b n :=
@@ -846,7 +846,7 @@ theorem conv_mul_pow (a b : ℕ → ℝ) (x : ℝ) (n : ℕ) :
   simp only [conv, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro kl hkl
-  have he := Finset.mem_antidiagonal.mp hkl
+  have he := Finset.HasAntidiagonal.mem_antidiagonal.mp hkl
   rw [← he, pow_add]
   ring
 
@@ -856,7 +856,7 @@ theorem conv_le_max_of_hasSum {a b : ℕ → ℝ} {M B : ℝ}
     (hM : 0 ≤ M) (ha : ∀ n, a n ≤ M) (hb : ∀ n, 0 ≤ b n)
     (hsb : HasSum b B) (n : ℕ) : conv a b n ≤ M * B := by
   calc
-    conv a b n ≤ ∑ kl ∈ Finset.antidiagonal n, M * b kl.2 := by
+    conv a b n ≤ ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n, M * b kl.2 := by
       exact Finset.sum_le_sum (fun kl _ ↦ mul_le_mul_of_nonneg_right (ha kl.1) (hb kl.2))
     _ = M * ∑ j ∈ Finset.range (n + 1), b j := by
       rw [← Finset.mul_sum]
