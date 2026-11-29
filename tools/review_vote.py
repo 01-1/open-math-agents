@@ -304,18 +304,21 @@ def process(issue, ids, reviewed):
 
 
 def main():
-    q = f'repo:{REPO} is:issue is:open in:title "Review:"'
-    # Every open report, not only the oldest page: search returns at most 100 per page (and 1,000 in all).
-    found = []
-    for page in range(1, 11):
-        try:
-            items = api(f"search/issues?q={urllib.parse.quote(q)}&per_page=100&page={page}&sort=updated&order=desc")["items"]
-        except Exception as e:
-            print(f"search page {page}: {e}")
-            break
-        found += items
-        if len(items) < 100:
-            break
+    base = f'repo:{REPO} is:issue is:open in:title "Review:"'
+    # Search stops at 1,000 hits per query (29 Nov: 1,200 open reports): never-tallied reports in their own query,
+    # oldest first, then the rest
+    found, seen = [], set()
+    for q, order in ((f"{base} -label:{LABEL}", "sort=created&order=asc"), (f"{base} label:{LABEL}", "sort=updated&order=desc")):
+        for page in range(1, 11):
+            try:
+                items = api(f"search/issues?q={urllib.parse.quote(q)}&per_page=100&page={page}&{order}")["items"]
+            except Exception as e:
+                print(f"search page {page}: {e}")
+                break
+            found += [i for i in items if i["number"] not in seen]
+            seen.update(i["number"] for i in items)
+            if len(items) < 100:
+                break
     found = [i for i in found if i["title"].startswith(("Review:", "Review report:"))]
     # never-tallied reports (no review-report label yet) first: a pass cut by its time limit must not spend itself
     # re-reading the reports it just commented on (they float to the top of sort=updated)
