@@ -2975,4097 +2975,3513 @@ theorem sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
 end Erdos1052ElevenFourFast
 
 namespace Erdos1052ElevenFourComponentCertificate
--- Chunk 0: 274 search states, depth 19.
+
 private def chunkX0 : List ℕ := [131071, 8191, 6143, 607, 19, 5]
 private def chunkY0 : List ℕ := [196583, 58271, 36857, 24571, 19423, 16381, 7283, 1213, 1151, 383, 227, 191, 151, 127, 113, 71, 47, 37, 31, 23, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked0 : Erdos1052ElevenFourFast.search [] 192 chunkX0 chunkY0 262111 = true := by
-  decide +kernel
-private theorem chunkKill0 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX0 chunkY0 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX0 chunkY0 262111 chunkChecked0
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 1: 269 search states, depth 39.
 private def chunkX1 : List ℕ := [6143, 607, 19, 5]
 private def chunkY1 : List ℕ := [7283, 1213, 1151, 383, 227, 191, 151, 127, 113, 71, 47, 37, 31, 23, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked1 : Erdos1052ElevenFourFast.search [(chunkX0, chunkY0, 262111)] 192 chunkX1 chunkY1 8191 = true := by
-  decide +kernel
-private theorem chunkKill1 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX1 chunkY1 8191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX0, chunkY0, 262111)] ?_ 192 chunkX1 chunkY1 8191 chunkChecked1
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill0 C
-
--- Chunk 2: 252 search states, depth 28.
 private def chunkX2 : List ℕ := [131071, 29131, 8191, 7283, 607, 19, 5]
 private def chunkY2 : List ℕ := [196583, 16381, 6143, 1213, 1151, 383, 227, 191, 151, 127, 113, 71, 47, 37, 31, 23, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked2 : Erdos1052ElevenFourFast.search [] 192 chunkX2 chunkY2 262111 = true := by
-  decide +kernel
-private theorem chunkKill2 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX2 chunkY2 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX2 chunkY2 262111 chunkChecked2
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 3: 267 search states, depth 28.
 private def chunkX3 : List ℕ := [607, 19, 5]
 private def chunkY3 : List ℕ := [6143, 1213, 1151, 383, 227, 191, 151, 127, 113, 71, 47, 37, 31, 23, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked3 : Erdos1052ElevenFourFast.search [(chunkX2, chunkY2, 262111)] 192 chunkX3 chunkY3 7283 = true := by
-  decide +kernel
-private theorem chunkKill3 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX3 chunkY3 7283 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX2, chunkY2, 262111)] ?_ 192 chunkX3 chunkY3 7283 chunkChecked3
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill2 C
-
--- Chunk 4: 319 search states, depth 24.
 private def chunkX4 : List ℕ := [11743, 367, 127, 23, 5]
 private def chunkY4 : List ℕ := [48767, 40639, 20479, 15359, 10159, 8807, 8191, 6143, 5119, 2539, 1523, 1279, 761, 733, 479, 383, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked4 : Erdos1052ElevenFourFast.search [] 192 chunkX4 chunkY4 70457 = true := by
-  decide +kernel
-private theorem chunkKill4 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX4 chunkY4 70457 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX4 chunkY4 70457 chunkChecked4
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 5: 300 search states, depth 34.
 private def chunkX5 : List ℕ := [11743, 367, 127, 23, 5]
 private def chunkY5 : List ℕ := [20479, 15359, 10159, 8807, 8191, 6143, 5119, 2539, 1523, 1279, 761, 733, 479, 383, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked5 : Erdos1052ElevenFourFast.search [(chunkX4, chunkY4, 70457)] 192 chunkX5 chunkY5 40639 = true := by
-  decide +kernel
-private theorem chunkKill5 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX5 chunkY5 40639 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX4, chunkY4, 70457)] ?_ 192 chunkX5 chunkY5 40639 chunkChecked5
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill4 C
-
--- Chunk 6: 252 search states, depth 37.
 private def chunkX6 : List ℕ := [262111, 131071, 10159, 8191, 383, 127, 23, 5]
 private def chunkY6 : List ℕ := [524221, 281887, 98047, 94207, 16381, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked6 : Erdos1052ElevenFourFast.search [] 192 chunkX6 chunkY6 524287 = true := by
-  decide +kernel
-private theorem chunkKill6 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX6 chunkY6 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX6 chunkY6 524287 chunkChecked6
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 7: 383 search states, depth 40.
 private def chunkX7 : List ℕ := [131071, 10159, 8191, 383, 127, 23, 5]
 private def chunkY7 : List ℕ := [98047, 94207, 16381, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked7 : Erdos1052ElevenFourFast.search [(chunkX6, chunkY6, 524287)] 192 chunkX7 chunkY7 262111 = true := by
-  decide +kernel
-private theorem chunkKill7 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX7 chunkY7 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX6, chunkY6, 524287)] ?_ 192 chunkX7 chunkY7 262111 chunkChecked7
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill6 C
-
--- Chunk 8: 312 search states, depth 31.
 private def chunkX8 : List ℕ := [10159, 8191, 383, 127, 23, 5]
 private def chunkY8 : List ℕ := [16381, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked8 : Erdos1052ElevenFourFast.search [(chunkX7, chunkY7, 262111)] 192 chunkX8 chunkY8 94207 = true := by
-  decide +kernel
-private theorem chunkKill8 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX8 chunkY8 94207 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX7, chunkY7, 262111)] ?_ 192 chunkX8 chunkY8 94207 chunkChecked8
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill7 C
-
--- Chunk 9: 298 search states, depth 25.
 private def chunkX9 : List ℕ := [30637, 15319, 8191, 383, 127, 23, 5]
 private def chunkY9 : List ℕ := [94207, 16381, 10159, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked9 : Erdos1052ElevenFourFast.search [] 192 chunkX9 chunkY9 131071 = true := by
-  decide +kernel
-private theorem chunkKill9 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX9 chunkY9 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX9 chunkY9 131071 chunkChecked9
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 10: 340 search states, depth 21.
 private def chunkX10 : List ℕ := [16381, 8191, 383, 127, 23, 5]
 private def chunkY10 : List ℕ := [29209, 20479, 15319, 10159, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked10 : Erdos1052ElevenFourFast.search [] 192 chunkX10 chunkY10 40639 = true := by
-  decide +kernel
-private theorem chunkKill10 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX10 chunkY10 40639 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX10 chunkY10 40639 chunkChecked10
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 11: 273 search states, depth 39.
 private def chunkX11 : List ℕ := [16381, 8191, 383, 127, 23, 5]
 private def chunkY11 : List ℕ := [15319, 10159, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked11 : Erdos1052ElevenFourFast.search [(chunkX10, chunkY10, 40639)] 192 chunkX11 chunkY11 20479 = true := by
-  decide +kernel
-private theorem chunkKill11 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX11 chunkY11 20479 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX10, chunkY10, 40639)] ?_ 192 chunkX11 chunkY11 20479 chunkChecked11
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill10 C
-
--- Chunk 12: 387 search states, depth 33.
 private def chunkX12 : List ℕ := [8191, 383, 127, 23, 5]
 private def chunkY12 : List ℕ := [10159, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked12 : Erdos1052ElevenFourFast.search [(chunkX9, chunkY9, 131071), (chunkX11, chunkY11, 20479)] 192 chunkX12 chunkY12 15319 = true := by
-  decide +kernel
-private theorem chunkKill12 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX12 chunkY12 15319 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX9, chunkY9, 131071), (chunkX11, chunkY11, 20479)] ?_ 192 chunkX12 chunkY12 15319 chunkChecked12
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill9 C
-  · exact chunkKill11 C
-
--- Chunk 13: 279 search states, depth 25.
 private def chunkX13 : List ℕ := [40903, 8191, 5113, 2557, 1279, 761, 127, 23, 5]
 private def chunkY13 : List ℕ := [16381, 1471, 919, 479, 383, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked13 : Erdos1052ElevenFourFast.search [] 192 chunkX13 chunkY13 94207 = true := by
-  decide +kernel
-private theorem chunkKill13 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX13 chunkY13 94207 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX13 chunkY13 94207 chunkChecked13
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 14: 268 search states, depth 23.
 private def chunkX14 : List ℕ := [10471423, 524287, 524221, 262111, 131071, 8191, 5113, 2557, 1523, 1471, 1279, 127, 23, 5]
 private def chunkY14 : List ℕ := [4194271, 1048573, 40903, 16381, 6091, 1103, 919, 761, 479, 383, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked14 : Erdos1052ElevenFourFast.search [] 192 chunkX14 chunkY14 12050431 = true := by
-  decide +kernel
-private theorem chunkKill14 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX14 chunkY14 12050431 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX14 chunkY14 12050431 chunkChecked14
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 15: 277 search states, depth 34.
 private def chunkX15 : List ℕ := [131071, 8191, 5113, 2557, 1523, 1471, 1279, 127, 23, 5]
 private def chunkY15 : List ℕ := [40903, 16381, 6091, 1103, 919, 761, 479, 383, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked15 : Erdos1052ElevenFourFast.search [(chunkX14, chunkY14, 12050431)] 192 chunkX15 chunkY15 262111 = true := by
-  decide +kernel
-private theorem chunkKill15 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX15 chunkY15 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX14, chunkY14, 12050431)] ?_ 192 chunkX15 chunkY15 262111 chunkChecked15
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill14 C
-
--- Chunk 16: 312 search states, depth 29.
 private def chunkX16 : List ℕ := [1279, 127, 23, 5]
 private def chunkY16 : List ℕ := [1103, 919, 761, 479, 383, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked16 : Erdos1052ElevenFourFast.search [(chunkX15, chunkY15, 262111)] 192 chunkX16 chunkY16 1471 = true := by
-  decide +kernel
-private theorem chunkKill16 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX16 chunkY16 1471 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX15, chunkY15, 262111)] ?_ 192 chunkX16 chunkY16 1471 chunkChecked16
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill15 C
-
--- Chunk 17: 352 search states, depth 33.
 private def chunkX17 : List ℕ := [127, 23, 5]
 private def chunkY17 : List ℕ := [479, 383, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked17 : Erdos1052ElevenFourFast.search [(chunkX13, chunkY13, 94207), (chunkX16, chunkY16, 1471)] 192 chunkX17 chunkY17 761 = true := by
-  decide +kernel
-private theorem chunkKill17 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX17 chunkY17 761 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX13, chunkY13, 94207), (chunkX16, chunkY16, 1471)] ?_ 192 chunkX17 chunkY17 761 chunkChecked17
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill13 C
-  · exact chunkKill16 C
-
--- Chunk 18: 392 search states, depth 51.
 private def chunkX18 : List ℕ := [127, 23, 5]
 private def chunkY18 : List ℕ := [239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked18 : Erdos1052ElevenFourFast.search [(chunkX5, chunkY5, 40639), (chunkX8, chunkY8, 94207), (chunkX12, chunkY12, 15319), (chunkX17, chunkY17, 761)] 192 chunkX18 chunkY18 367 = true := by
-  decide +kernel
-private theorem chunkKill18 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX18 chunkY18 367 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX5, chunkY5, 40639), (chunkX8, chunkY8, 94207), (chunkX12, chunkY12, 15319), (chunkX17, chunkY17, 761)] ?_ 192 chunkX18 chunkY18 367 chunkChecked18
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill5 C
-  · exact chunkKill8 C
-  · exact chunkKill12 C
-  · exact chunkKill17 C
-
--- Chunk 19: 411 search states, depth 38.
 private def chunkX19 : List ℕ := [23, 5]
 private def chunkY19 : List ℕ := [137, 127, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked19 : Erdos1052ElevenFourFast.search [] 192 chunkX19 chunkY19 191 = true := by
-  decide +kernel
-private theorem chunkKill19 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX19 chunkY19 191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX19 chunkY19 191 chunkChecked19
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 20: 296 search states, depth 21.
 private def chunkX20 : List ℕ := [655351, 524287, 131071, 81919, 6143, 3967, 47, 31, 5]
 private def chunkY20 : List ℕ := [126943, 24571, 20479, 8191, 7933, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked20 : Erdos1052ElevenFourFast.search [] 192 chunkX20 chunkY20 770047 = true := by
-  decide +kernel
-private theorem chunkKill20 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX20 chunkY20 770047 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX20 chunkY20 770047 chunkChecked20
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 21: 343 search states, depth 22.
 private def chunkX21 : List ℕ := [81919, 6143, 3967, 47, 31, 5]
 private def chunkY21 : List ℕ := [24571, 20479, 8191, 7933, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked21 : Erdos1052ElevenFourFast.search [(chunkX20, chunkY20, 770047)] 192 chunkX21 chunkY21 126943 = true := by
-  decide +kernel
-private theorem chunkKill21 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX21 chunkY21 126943 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX20, chunkY20, 770047)] ?_ 192 chunkX21 chunkY21 126943 chunkChecked21
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill20 C
-
--- Chunk 22: 424 search states, depth 46.
 private def chunkX22 : List ℕ := [6143, 3967, 47, 31, 5]
 private def chunkY22 : List ℕ := [81919, 24571, 20479, 8191, 7933, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked22 : Erdos1052ElevenFourFast.search [] 192 chunkX22 chunkY22 120319 = true := by
-  decide +kernel
-private theorem chunkKill22 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX22 chunkY22 120319 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX22 chunkY22 120319 chunkChecked22
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 23: 251 search states, depth 34.
 private def chunkX23 : List ℕ := [18047, 7933, 3967, 47, 31, 5]
 private def chunkY23 : List ℕ := [15359, 11279, 8191, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked23 : Erdos1052ElevenFourFast.search [] 192 chunkX23 chunkY23 18047 = true := by
-  decide +kernel
-private theorem chunkKill23 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX23 chunkY23 18047 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX23 chunkY23 18047 chunkChecked23
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 24: 254 search states, depth 18.
 private def chunkX24 : List ℕ := [524287, 131071, 20479, 7933, 3967, 47, 31, 5]
 private def chunkY24 : List ℕ := [761567, 288767, 245747, 190391, 144383, 63463, 18047, 15359, 11279, 8191, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked24 : Erdos1052ElevenFourFast.search [] 192 chunkX24 chunkY24 770047 = true := by
-  decide +kernel
-private theorem chunkKill24 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX24 chunkY24 770047 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX24 chunkY24 770047 chunkChecked24
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 25: 377 search states, depth 28.
 private def chunkX25 : List ℕ := [131071, 20479, 7933, 3967, 47, 31, 5]
 private def chunkY25 : List ℕ := [190391, 144383, 63463, 18047, 15359, 11279, 8191, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked25 : Erdos1052ElevenFourFast.search [(chunkX24, chunkY24, 770047)] 192 chunkX25 chunkY25 245747 = true := by
-  decide +kernel
-private theorem chunkKill25 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX25 chunkY25 245747 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX24, chunkY24, 770047)] ?_ 192 chunkX25 chunkY25 245747 chunkChecked25
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill24 C
-
--- Chunk 26: 258 search states, depth 23.
 private def chunkX26 : List ℕ := [20479, 7933, 3967, 47, 31, 5]
 private def chunkY26 : List ℕ := [131071, 63463, 18047, 15359, 11279, 8191, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked26 : Erdos1052ElevenFourFast.search [] 192 chunkX26 chunkY26 144383 = true := by
-  decide +kernel
-private theorem chunkKill26 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX26 chunkY26 144383 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX26 chunkY26 144383 chunkChecked26
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 27: 280 search states, depth 29.
 private def chunkX27 : List ℕ := [7933, 3967, 47, 31, 5]
 private def chunkY27 : List ℕ := [18047, 15359, 11279, 8191, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked27 : Erdos1052ElevenFourFast.search [(chunkX25, chunkY25, 245747), (chunkX26, chunkY26, 144383)] 192 chunkX27 chunkY27 20479 = true := by
-  decide +kernel
-private theorem chunkKill27 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX27 chunkY27 20479 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX25, chunkY25, 245747), (chunkX26, chunkY26, 144383)] ?_ 192 chunkX27 chunkY27 20479 chunkChecked27
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill25 C
-  · exact chunkKill26 C
-
--- Chunk 28: 261 search states, depth 25.
 private def chunkX28 : List ℕ := [288767, 16381, 8191, 3967, 47, 31, 5]
 private def chunkY28 : List ℕ := [245759, 238019, 144383, 131071, 126943, 120319, 90239, 81919, 45119, 23801, 20479, 18047, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked28 : Erdos1052ElevenFourFast.search [] 192 chunkX28 chunkY28 327619 = true := by
-  decide +kernel
-private theorem chunkKill28 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX28 chunkY28 327619 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX28 chunkY28 327619 chunkChecked28
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 29: 298 search states, depth 25.
 private def chunkX29 : List ℕ := [770047, 524287, 327619, 16381, 8191, 3967, 47, 31, 5]
 private def chunkY29 : List ℕ := [1048573, 786431, 288767, 245759, 238019, 144383, 131071, 126943, 120319, 90239, 81919, 45119, 23801, 20479, 18047, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked29 : Erdos1052ElevenFourFast.search [] 192 chunkX29 chunkY29 2031103 = true := by
-  decide +kernel
-private theorem chunkKill29 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX29 chunkY29 2031103 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX29 chunkY29 2031103 chunkChecked29
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 30: 256 search states, depth 18.
 private def chunkX30 : List ℕ := [524287, 327619, 16381, 8191, 3967, 47, 31, 5]
 private def chunkY30 : List ℕ := [786431, 770047, 288767, 245759, 238019, 144383, 131071, 126943, 120319, 90239, 81919, 45119, 23801, 20479, 18047, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked30 : Erdos1052ElevenFourFast.search [] 192 chunkX30 chunkY30 1048573 = true := by
-  decide +kernel
-private theorem chunkKill30 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX30 chunkY30 1048573 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX30 chunkY30 1048573 chunkChecked30
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 31: 293 search states, depth 31.
 private def chunkX31 : List ℕ := [327619, 16381, 8191, 3967, 47, 31, 5]
 private def chunkY31 : List ℕ := [288767, 245759, 238019, 144383, 131071, 126943, 120319, 90239, 81919, 45119, 23801, 20479, 18047, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked31 : Erdos1052ElevenFourFast.search [(chunkX29, chunkY29, 2031103), (chunkX30, chunkY30, 1048573)] 192 chunkX31 chunkY31 524287 = true := by
-  decide +kernel
-private theorem chunkKill31 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX31 chunkY31 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX29, chunkY29, 2031103), (chunkX30, chunkY30, 1048573)] ?_ 192 chunkX31 chunkY31 524287 chunkChecked31
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill29 C
-  · exact chunkKill30 C
-
--- Chunk 32: 443 search states, depth 21.
 private def chunkX32 : List ℕ := [524287, 16381, 8191, 3967, 47, 31, 5]
 private def chunkY32 : List ℕ := [491429, 476039, 393143, 360959, 327619, 288767, 245759, 238019, 144383, 131071, 126943, 120319, 90239, 81919, 45119, 23801, 20479, 18047, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked32 : Erdos1052ElevenFourFast.search [] 192 chunkX32 chunkY32 770047 = true := by
-  decide +kernel
-private theorem chunkKill32 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX32 chunkY32 770047 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX32 chunkY32 770047 chunkChecked32
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 33: 443 search states, depth 26.
 private def chunkX33 : List ℕ := [16381, 8191, 3967, 47, 31, 5]
 private def chunkY33 : List ℕ := [360959, 327619, 288767, 245759, 238019, 144383, 131071, 126943, 120319, 90239, 81919, 45119, 23801, 20479, 18047, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked33 : Erdos1052ElevenFourFast.search [(chunkX32, chunkY32, 770047)] 192 chunkX33 chunkY33 393143 = true := by
-  decide +kernel
-private theorem chunkKill33 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX33 chunkY33 393143 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX32, chunkY32, 770047)] ?_ 192 chunkX33 chunkY33 393143 chunkChecked33
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill32 C
-
--- Chunk 34: 283 search states, depth 31.
 private def chunkX34 : List ℕ := [16381, 8191, 3967, 47, 31, 5]
 private def chunkY34 : List ℕ := [131071, 126943, 120319, 90239, 81919, 45119, 23801, 20479, 18047, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked34 : Erdos1052ElevenFourFast.search [(chunkX28, chunkY28, 327619), (chunkX31, chunkY31, 524287), (chunkX33, chunkY33, 393143)] 192 chunkX34 chunkY34 144383 = true := by
-  decide +kernel
-private theorem chunkKill34 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX34 chunkY34 144383 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX28, chunkY28, 327619), (chunkX31, chunkY31, 524287), (chunkX33, chunkY33, 393143)] ?_ 192 chunkX34 chunkY34 144383 chunkChecked34
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill28 C
-  · exact chunkKill31 C
-  · exact chunkKill33 C
-
--- Chunk 35: 290 search states, depth 25.
 private def chunkX35 : List ℕ := [126943, 18047, 8191, 3967, 47, 31, 5]
 private def chunkY35 : List ℕ := [163819, 131071, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked35 : Erdos1052ElevenFourFast.search [] 192 chunkX35 chunkY35 262111 = true := by
-  decide +kernel
-private theorem chunkKill35 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX35 chunkY35 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX35 chunkY35 262111 chunkChecked35
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 36: 369 search states, depth 34.
 private def chunkX36 : List ℕ := [288751, 131071, 18047, 8191, 3967, 47, 31, 5]
 private def chunkY36 : List ℕ := [524287, 262111, 163819, 126943, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked36 : Erdos1052ElevenFourFast.search [] 192 chunkX36 chunkY36 1048447 = true := by
-  decide +kernel
-private theorem chunkKill36 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX36 chunkY36 1048447 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX36 chunkY36 1048447 chunkChecked36
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 37: 309 search states, depth 41.
 private def chunkX37 : List ℕ := [1310719, 1048573, 1048447, 524287, 131071, 18047, 8191, 3967, 47, 31, 5]
 private def chunkY37 : List ℕ := [288751, 262111, 163819, 126943, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked37 : Erdos1052ElevenFourFast.search [] 192 chunkX37 chunkY37 2031103 = true := by
-  decide +kernel
-private theorem chunkKill37 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX37 chunkY37 2031103 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX37 chunkY37 2031103 chunkChecked37
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 38: 279 search states, depth 19.
 private def chunkX38 : List ℕ := [2031103, 1310719, 1048447, 524287, 131071, 18047, 8191, 3967, 47, 31, 5]
 private def chunkY38 : List ℕ := [1048573, 288751, 262111, 163819, 126943, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked38 : Erdos1052ElevenFourFast.search [] 192 chunkX38 chunkY38 2096893 = true := by
-  decide +kernel
-private theorem chunkKill38 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX38 chunkY38 2096893 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX38 chunkY38 2096893 chunkChecked38
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 39: 318 search states, depth 24.
 private def chunkX39 : List ℕ := [1048447, 524287, 131071, 18047, 8191, 3967, 47, 31, 5]
 private def chunkY39 : List ℕ := [288751, 262111, 163819, 126943, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked39 : Erdos1052ElevenFourFast.search [(chunkX37, chunkY37, 2031103), (chunkX38, chunkY38, 2096893)] 192 chunkX39 chunkY39 1048573 = true := by
-  decide +kernel
-private theorem chunkKill39 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX39 chunkY39 1048573 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX37, chunkY37, 2031103), (chunkX38, chunkY38, 2096893)] ?_ 192 chunkX39 chunkY39 1048573 chunkChecked39
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill37 C
-  · exact chunkKill38 C
-
--- Chunk 40: 467 search states, depth 43.
 private def chunkX40 : List ℕ := [131071, 18047, 8191, 3967, 47, 31, 5]
 private def chunkY40 : List ℕ := [163819, 126943, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked40 : Erdos1052ElevenFourFast.search [(chunkX36, chunkY36, 1048447), (chunkX39, chunkY39, 1048573)] 192 chunkX40 chunkY40 262111 = true := by
-  decide +kernel
-private theorem chunkKill40 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX40 chunkY40 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX36, chunkY36, 1048447), (chunkX39, chunkY39, 1048573)] ?_ 192 chunkX40 chunkY40 262111 chunkChecked40
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill36 C
-  · exact chunkKill39 C
-
--- Chunk 41: 262 search states, depth 22.
 private def chunkX41 : List ℕ := [262111, 18047, 8191, 3967, 47, 31, 5]
 private def chunkY41 : List ℕ := [163819, 131071, 126943, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked41 : Erdos1052ElevenFourFast.search [] 192 chunkX41 chunkY41 288751 = true := by
-  decide +kernel
-private theorem chunkKill41 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX41 chunkY41 288751 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX41 chunkY41 288751 chunkChecked41
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 42: 265 search states, depth 31.
 private def chunkX42 : List ℕ := [18047, 8191, 3967, 47, 31, 5]
 private def chunkY42 : List ℕ := [20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked42 : Erdos1052ElevenFourFast.search [(chunkX35, chunkY35, 262111), (chunkX40, chunkY40, 262111), (chunkX41, chunkY41, 288751)] 192 chunkX42 chunkY42 81919 = true := by
-  decide +kernel
-private theorem chunkKill42 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX42 chunkY42 81919 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX35, chunkY35, 262111), (chunkX40, chunkY40, 262111), (chunkX41, chunkY41, 288751)] ?_ 192 chunkX42 chunkY42 81919 chunkChecked42
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill35 C
-  · exact chunkKill40 C
-  · exact chunkKill41 C
-
--- Chunk 43: 324 search states, depth 23.
 private def chunkX43 : List ℕ := [770047, 524287, 131071, 126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY43 : List ℕ := [1048573, 1048447, 786431, 288767, 262111, 245747, 196583, 144383, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked43 : Erdos1052ElevenFourFast.search [] 192 chunkX43 chunkY43 1965983 = true := by
-  decide +kernel
-private theorem chunkKill43 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX43 chunkY43 1965983 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX43 chunkY43 1965983 chunkChecked43
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 44: 261 search states, depth 22.
 private def chunkX44 : List ℕ := [2096893, 1965983, 1048447, 524287, 131071, 126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY44 : List ℕ := [7863931, 4194271, 1155071, 1048573, 786431, 770047, 288767, 262111, 245747, 196583, 144383, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked44 : Erdos1052ElevenFourFast.search [] 192 chunkX44 chunkY44 16248703 = true := by
-  decide +kernel
-private theorem chunkKill44 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX44 chunkY44 16248703 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX44 chunkY44 16248703 chunkChecked44
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 45: 261 search states, depth 24.
 private def chunkX45 : List ℕ := [2096893, 1048447, 524287, 131071, 126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY45 : List ℕ := [1965983, 1155071, 1048573, 786431, 770047, 288767, 262111, 245747, 196583, 144383, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked45 : Erdos1052ElevenFourFast.search [] 192 chunkX45 chunkY45 3145721 = true := by
-  decide +kernel
-private theorem chunkKill45 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX45 chunkY45 3145721 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX45 chunkY45 3145721 chunkChecked45
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 46: 328 search states, depth 22.
 private def chunkX46 : List ℕ := [1048447, 524287, 131071, 126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY46 : List ℕ := [1155071, 1048573, 786431, 770047, 288767, 262111, 245747, 196583, 144383, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked46 : Erdos1052ElevenFourFast.search [(chunkX44, chunkY44, 16248703), (chunkX45, chunkY45, 3145721)] 192 chunkX46 chunkY46 1965983 = true := by
-  decide +kernel
-private theorem chunkKill46 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX46 chunkY46 1965983 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX44, chunkY44, 16248703), (chunkX45, chunkY45, 3145721)] ?_ 192 chunkX46 chunkY46 1965983 chunkChecked46
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill44 C
-  · exact chunkKill45 C
-
--- Chunk 47: 375 search states, depth 34.
 private def chunkX47 : List ℕ := [1048573, 524287, 131071, 126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY47 : List ℕ := [1048447, 786431, 770047, 288767, 262111, 245747, 196583, 144383, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked47 : Erdos1052ElevenFourFast.search [] 192 chunkX47 chunkY47 1155071 = true := by
-  decide +kernel
-private theorem chunkKill47 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX47 chunkY47 1155071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX47 chunkY47 1155071 chunkChecked47
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 48: 296 search states, depth 36.
 private def chunkX48 : List ℕ := [524287, 131071, 126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY48 : List ℕ := [786431, 770047, 288767, 262111, 245747, 196583, 144383, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked48 : Erdos1052ElevenFourFast.search [(chunkX46, chunkY46, 1965983), (chunkX47, chunkY47, 1155071)] 192 chunkX48 chunkY48 1048447 = true := by
-  decide +kernel
-private theorem chunkKill48 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX48 chunkY48 1048447 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX46, chunkY46, 1965983), (chunkX47, chunkY47, 1155071)] ?_ 192 chunkX48 chunkY48 1048447 chunkChecked48
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill46 C
-  · exact chunkKill47 C
-
--- Chunk 49: 251 search states, depth 23.
 private def chunkX49 : List ℕ := [770047, 131071, 126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY49 : List ℕ := [524287, 288767, 262111, 245747, 196583, 144383, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked49 : Erdos1052ElevenFourFast.search [] 192 chunkX49 chunkY49 770047 = true := by
-  decide +kernel
-private theorem chunkKill49 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX49 chunkY49 770047 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX49 chunkY49 770047 chunkChecked49
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 50: 349 search states, depth 33.
 private def chunkX50 : List ℕ := [131071, 126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY50 : List ℕ := [245747, 196583, 144383, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked50 : Erdos1052ElevenFourFast.search [(chunkX43, chunkY43, 1965983), (chunkX48, chunkY48, 1048447), (chunkX49, chunkY49, 770047)] 192 chunkX50 chunkY50 262111 = true := by
-  decide +kernel
-private theorem chunkKill50 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX50 chunkY50 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX43, chunkY43, 1965983), (chunkX48, chunkY48, 1048447), (chunkX49, chunkY49, 770047)] ?_ 192 chunkX50 chunkY50 262111 chunkChecked50
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill43 C
-  · exact chunkKill48 C
-  · exact chunkKill49 C
-
--- Chunk 51: 289 search states, depth 20.
 private def chunkX51 : List ℕ := [262111, 126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY51 : List ℕ := [245747, 196583, 144383, 131071, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked51 : Erdos1052ElevenFourFast.search [] 192 chunkX51 chunkY51 288767 = true := by
-  decide +kernel
-private theorem chunkKill51 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX51 chunkY51 288767 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX51 chunkY51 288767 chunkChecked51
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 52: 351 search states, depth 21.
 private def chunkX52 : List ℕ := [126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY52 : List ℕ := [196583, 144383, 131071, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked52 : Erdos1052ElevenFourFast.search [(chunkX51, chunkY51, 288767)] 192 chunkX52 chunkY52 245747 = true := by
-  decide +kernel
-private theorem chunkKill52 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX52 chunkY52 245747 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX51, chunkY51, 288767)] ?_ 192 chunkX52 chunkY52 245747 chunkChecked52
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill51 C
-
--- Chunk 53: 259 search states, depth 30.
 private def chunkX53 : List ℕ := [126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY53 : List ℕ := [131071, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked53 : Erdos1052ElevenFourFast.search [(chunkX52, chunkY52, 245747)] 192 chunkX53 chunkY53 144383 = true := by
-  decide +kernel
-private theorem chunkKill53 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX53 chunkY53 144383 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX52, chunkY52, 245747)] ?_ 192 chunkX53 chunkY53 144383 chunkChecked53
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill52 C
-
--- Chunk 54: 264 search states, depth 31.
 private def chunkX54 : List ℕ := [524287, 144383, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY54 : List ℕ := [577531, 262111, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked54 : Erdos1052ElevenFourFast.search [] 192 chunkX54 chunkY54 1048447 = true := by
-  decide +kernel
-private theorem chunkKill54 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX54 chunkY54 1048447 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX54 chunkY54 1048447 chunkChecked54
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 55: 402 search states, depth 35.
 private def chunkX55 : List ℕ := [144383, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY55 : List ℕ := [262111, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked55 : Erdos1052ElevenFourFast.search [(chunkX54, chunkY54, 1048447)] 192 chunkX55 chunkY55 524287 = true := by
-  decide +kernel
-private theorem chunkKill55 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX55 chunkY55 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX54, chunkY54, 1048447)] ?_ 192 chunkX55 chunkY55 524287 chunkChecked55
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill54 C
-
--- Chunk 56: 290 search states, depth 45.
 private def chunkX56 : List ℕ := [524287, 262111, 245747, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY56 : List ℕ := [524221, 196583, 144383, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked56 : Erdos1052ElevenFourFast.search [] 192 chunkX56 chunkY56 770047 = true := by
-  decide +kernel
-private theorem chunkKill56 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX56 chunkY56 770047 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX56 chunkY56 770047 chunkChecked56
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 57: 393 search states, depth 36.
 private def chunkX57 : List ℕ := [245747, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY57 : List ℕ := [196583, 144383, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked57 : Erdos1052ElevenFourFast.search [(chunkX56, chunkY56, 770047)] 192 chunkX57 chunkY57 262111 = true := by
-  decide +kernel
-private theorem chunkKill57 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX57 chunkY57 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX56, chunkY56, 770047)] ?_ 192 chunkX57 chunkY57 262111 chunkChecked57
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill56 C
-
--- Chunk 58: 280 search states, depth 21.
 private def chunkX58 : List ℕ := [770047, 524287, 524221, 262111, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY58 : List ℕ := [288767, 245747, 196583, 144383, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked58 : Erdos1052ElevenFourFast.search [] 192 chunkX58 chunkY58 786431 = true := by
-  decide +kernel
-private theorem chunkKill58 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX58 chunkY58 786431 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX58 chunkY58 786431 chunkChecked58
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 59: 274 search states, depth 20.
 private def chunkX59 : List ℕ := [524221, 262111, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY59 : List ℕ := [288767, 245747, 196583, 144383, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked59 : Erdos1052ElevenFourFast.search [(chunkX58, chunkY58, 786431)] 192 chunkX59 chunkY59 524287 = true := by
-  decide +kernel
-private theorem chunkKill59 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX59 chunkY59 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX58, chunkY58, 786431)] ?_ 192 chunkX59 chunkY59 524287 chunkChecked59
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill58 C
-
--- Chunk 60: 392 search states, depth 23.
 private def chunkX60 : List ℕ := [262111, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY60 : List ℕ := [245747, 196583, 144383, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked60 : Erdos1052ElevenFourFast.search [(chunkX59, chunkY59, 524287)] 192 chunkX60 chunkY60 288767 = true := by
-  decide +kernel
-private theorem chunkKill60 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX60 chunkY60 288767 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX59, chunkY59, 524287)] ?_ 192 chunkX60 chunkY60 288767 chunkChecked60
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill59 C
-
--- Chunk 61: 263 search states, depth 17.
 private def chunkX61 : List ℕ := [524287, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY61 : List ℕ := [288767, 262111, 245747, 196583, 144383, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked61 : Erdos1052ElevenFourFast.search [] 192 chunkX61 chunkY61 770047 = true := by
-  decide +kernel
-private theorem chunkKill61 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX61 chunkY61 770047 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX61 chunkY61 770047 chunkChecked61
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 62: 311 search states, depth 25.
 private def chunkX62 : List ℕ := [131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY62 : List ℕ := [126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked62 : Erdos1052ElevenFourFast.search [(chunkX55, chunkY55, 524287), (chunkX57, chunkY57, 262111), (chunkX60, chunkY60, 288767), (chunkX61, chunkY61, 770047)] 192 chunkX62 chunkY62 144383 = true := by
-  decide +kernel
-private theorem chunkKill62 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX62 chunkY62 144383 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX55, chunkY55, 524287), (chunkX57, chunkY57, 262111), (chunkX60, chunkY60, 288767), (chunkX61, chunkY61, 770047)] ?_ 192 chunkX62 chunkY62 144383 chunkChecked62
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill55 C
-  · exact chunkKill57 C
-  · exact chunkKill60 C
-  · exact chunkKill61 C
-
--- Chunk 63: 262 search states, depth 19.
 private def chunkX63 : List ℕ := [20479, 8191, 3967, 47, 31, 5]
 private def chunkY63 : List ℕ := [196583, 144383, 131071, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked63 : Erdos1052ElevenFourFast.search [] 192 chunkX63 chunkY63 245747 = true := by
-  decide +kernel
-private theorem chunkKill63 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX63 chunkY63 245747 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX63 chunkY63 245747 chunkChecked63
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 64: 251 search states, depth 22.
 private def chunkX64 : List ℕ := [20479, 8191, 3967, 47, 31, 5]
 private def chunkY64 : List ℕ := [131071, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked64 : Erdos1052ElevenFourFast.search [(chunkX63, chunkY63, 245747)] 192 chunkX64 chunkY64 144383 = true := by
-  decide +kernel
-private theorem chunkKill64 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX64 chunkY64 144383 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX63, chunkY63, 245747)] ?_ 192 chunkX64 chunkY64 144383 chunkChecked64
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill63 C
-
--- Chunk 65: 311 search states, depth 28.
 private def chunkX65 : List ℕ := [95203, 81919, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY65 : List ℕ := [262111, 131071, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked65 : Erdos1052ElevenFourFast.search [] 192 chunkX65 chunkY65 524287 = true := by
-  decide +kernel
-private theorem chunkKill65 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX65 chunkY65 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX65 chunkY65 524287 chunkChecked65
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 66: 251 search states, depth 28.
 private def chunkX66 : List ℕ := [262111, 131071, 81919, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY66 : List ℕ := [95203, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked66 : Erdos1052ElevenFourFast.search [] 192 chunkX66 chunkY66 524221 = true := by
-  decide +kernel
-private theorem chunkKill66 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX66 chunkY66 524221 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX66 chunkY66 524221 chunkChecked66
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 67: 260 search states, depth 35.
 private def chunkX67 : List ℕ := [770047, 655351, 524287, 131071, 81919, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY67 : List ℕ := [262111, 95203, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked67 : Erdos1052ElevenFourFast.search [] 192 chunkX67 chunkY67 1048447 = true := by
-  decide +kernel
-private theorem chunkKill67 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX67 chunkY67 1048447 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX67 chunkY67 1048447 chunkChecked67
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 68: 311 search states, depth 21.
 private def chunkX68 : List ℕ := [655351, 524287, 131071, 81919, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY68 : List ℕ := [770047, 262111, 95203, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked68 : Erdos1052ElevenFourFast.search [] 192 chunkX68 chunkY68 1048447 = true := by
-  decide +kernel
-private theorem chunkKill68 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX68 chunkY68 1048447 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX68 chunkY68 1048447 chunkChecked68
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 69: 257 search states, depth 18.
 private def chunkX69 : List ℕ := [131071, 81919, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY69 : List ℕ := [262111, 95203, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked69 : Erdos1052ElevenFourFast.search [(chunkX67, chunkY67, 1048447), (chunkX68, chunkY68, 1048447)] 192 chunkX69 chunkY69 524287 = true := by
-  decide +kernel
-private theorem chunkKill69 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX69 chunkY69 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX67, chunkY67, 1048447), (chunkX68, chunkY68, 1048447)] ?_ 192 chunkX69 chunkY69 524287 chunkChecked69
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill67 C
-  · exact chunkKill68 C
-
--- Chunk 70: 301 search states, depth 33.
 private def chunkX70 : List ℕ := [524221, 262111, 131071, 95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY70 : List ℕ := [163819, 120319, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked70 : Erdos1052ElevenFourFast.search [] 192 chunkX70 chunkY70 524287 = true := by
-  decide +kernel
-private theorem chunkKill70 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX70 chunkY70 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX70 chunkY70 524287 chunkChecked70
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 71: 362 search states, depth 42.
 private def chunkX71 : List ℕ := [761623, 524287, 262111, 131071, 95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY71 : List ℕ := [770047, 524221, 163819, 120319, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked71 : Erdos1052ElevenFourFast.search [] 192 chunkX71 chunkY71 1048573 = true := by
-  decide +kernel
-private theorem chunkKill71 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX71 chunkY71 1048573 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX71 chunkY71 1048573 chunkChecked71
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 72: 291 search states, depth 24.
 private def chunkX72 : List ℕ := [524287, 262111, 131071, 95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY72 : List ℕ := [761623, 524221, 163819, 120319, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked72 : Erdos1052ElevenFourFast.search [] 192 chunkX72 chunkY72 770047 = true := by
-  decide +kernel
-private theorem chunkKill72 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX72 chunkY72 770047 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX72 chunkY72 770047 chunkChecked72
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 73: 286 search states, depth 23.
 private def chunkX73 : List ℕ := [761623, 524287, 131071, 95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY73 : List ℕ := [262111, 163819, 120319, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked73 : Erdos1052ElevenFourFast.search [] 192 chunkX73 chunkY73 770047 = true := by
-  decide +kernel
-private theorem chunkKill73 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX73 chunkY73 770047 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX73 chunkY73 770047 chunkChecked73
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 74: 262 search states, depth 19.
 private def chunkX74 : List ℕ := [131071, 95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY74 : List ℕ := [262111, 163819, 120319, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked74 : Erdos1052ElevenFourFast.search [(chunkX73, chunkY73, 770047)] 192 chunkX74 chunkY74 524287 = true := by
-  decide +kernel
-private theorem chunkKill74 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX74 chunkY74 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX73, chunkY73, 770047)] ?_ 192 chunkX74 chunkY74 524287 chunkChecked74
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill73 C
-
--- Chunk 75: 251 search states, depth 16.
 private def chunkX75 : List ℕ := [95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY75 : List ℕ := [163819, 131071, 120319, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked75 : Erdos1052ElevenFourFast.search [] 192 chunkX75 chunkY75 262111 = true := by
-  decide +kernel
-private theorem chunkKill75 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX75 chunkY75 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX75 chunkY75 262111 chunkChecked75
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 76: 365 search states, depth 29.
 private def chunkX76 : List ℕ := [95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY76 : List ℕ := [81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked76 : Erdos1052ElevenFourFast.search [(chunkX70, chunkY70, 524287), (chunkX71, chunkY71, 1048573), (chunkX72, chunkY72, 770047), (chunkX74, chunkY74, 524287), (chunkX75, chunkY75, 262111)] 192 chunkX76 chunkY76 120319 = true := by
-  decide +kernel
-private theorem chunkKill76 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX76 chunkY76 120319 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX70, chunkY70, 524287), (chunkX71, chunkY71, 1048573), (chunkX72, chunkY72, 770047), (chunkX74, chunkY74, 524287), (chunkX75, chunkY75, 262111)] ?_ 192 chunkX76 chunkY76 120319 chunkChecked76
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill70 C
-  · exact chunkKill71 C
-  · exact chunkKill72 C
-  · exact chunkKill74 C
-  · exact chunkKill75 C
-
--- Chunk 77: 254 search states, depth 19.
 private def chunkX77 : List ℕ := [23801, 8191, 3967, 47, 31, 5]
 private def chunkY77 : List ℕ := [120319, 95203, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked77 : Erdos1052ElevenFourFast.search [] 192 chunkX77 chunkY77 131071 = true := by
-  decide +kernel
-private theorem chunkKill77 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX77 chunkY77 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX77 chunkY77 131071 chunkChecked77
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 78: 340 search states, depth 23.
 private def chunkX78 : List ℕ := [23801, 8191, 3967, 47, 31, 5]
 private def chunkY78 : List ℕ := [20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked78 : Erdos1052ElevenFourFast.search [(chunkX65, chunkY65, 524287), (chunkX66, chunkY66, 524221), (chunkX69, chunkY69, 524287), (chunkX76, chunkY76, 120319), (chunkX77, chunkY77, 131071)] 192 chunkX78 chunkY78 81919 = true := by
-  decide +kernel
-private theorem chunkKill78 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX78 chunkY78 81919 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX65, chunkY65, 524287), (chunkX66, chunkY66, 524221), (chunkX69, chunkY69, 524287), (chunkX76, chunkY76, 120319), (chunkX77, chunkY77, 131071)] ?_ 192 chunkX78 chunkY78 81919 chunkChecked78
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill65 C
-  · exact chunkKill66 C
-  · exact chunkKill69 C
-  · exact chunkKill76 C
-  · exact chunkKill77 C
-
--- Chunk 79: 268 search states, depth 23.
 private def chunkX79 : List ℕ := [8191, 3967, 47, 31, 5]
 private def chunkY79 : List ℕ := [45119, 23801, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked79 : Erdos1052ElevenFourFast.search [] 192 chunkX79 chunkY79 81919 = true := by
-  decide +kernel
-private theorem chunkKill79 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX79 chunkY79 81919 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX79 chunkY79 81919 chunkChecked79
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 80: 294 search states, depth 35.
 private def chunkX80 : List ℕ := [8191, 3967, 47, 31, 5]
 private def chunkY80 : List ℕ := [11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked80 : Erdos1052ElevenFourFast.search [(chunkX34, chunkY34, 144383), (chunkX42, chunkY42, 81919), (chunkX50, chunkY50, 262111), (chunkX53, chunkY53, 144383), (chunkX62, chunkY62, 144383), (chunkX64, chunkY64, 144383), (chunkX78, chunkY78, 81919), (chunkX79, chunkY79, 81919)] 192 chunkX80 chunkY80 15359 = true := by
-  decide +kernel
-private theorem chunkKill80 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX80 chunkY80 15359 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX34, chunkY34, 144383), (chunkX42, chunkY42, 81919), (chunkX50, chunkY50, 262111), (chunkX53, chunkY53, 144383), (chunkX62, chunkY62, 144383), (chunkX64, chunkY64, 144383), (chunkX78, chunkY78, 81919), (chunkX79, chunkY79, 81919)] ?_ 192 chunkX80 chunkY80 15359 chunkChecked80
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill34 C
-  · exact chunkKill42 C
-  · exact chunkKill50 C
-  · exact chunkKill53 C
-  · exact chunkKill62 C
-  · exact chunkKill64 C
-  · exact chunkKill78 C
-  · exact chunkKill79 C
-
--- Chunk 81: 261 search states, depth 28.
 private def chunkX81 : List ℕ := [8741, 8191, 5119, 47, 31, 5]
 private def chunkY81 : List ℕ := [34963, 16381, 6143, 5827, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked81 : Erdos1052ElevenFourFast.search [] 192 chunkX81 chunkY81 131071 = true := by
-  decide +kernel
-private theorem chunkKill81 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX81 chunkY81 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX81 chunkY81 131071 chunkChecked81
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 82: 305 search states, depth 25.
 private def chunkX82 : List ℕ := [18047, 16381, 8191, 5119, 47, 31, 5]
 private def chunkY82 : List ℕ := [63487, 17483, 11903, 8741, 6143, 5827, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked82 : Erdos1052ElevenFourFast.search [] 192 chunkX82 chunkY82 131071 = true := by
-  decide +kernel
-private theorem chunkKill82 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX82 chunkY82 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX82 chunkY82 131071 chunkChecked82
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 83: 467 search states, depth 27.
 private def chunkX83 : List ℕ := [16381, 8191, 5119, 47, 31, 5]
 private def chunkY83 : List ℕ := [18047, 17483, 11903, 8741, 6143, 5827, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked83 : Erdos1052ElevenFourFast.search [] 192 chunkX83 chunkY83 23311 = true := by
-  decide +kernel
-private theorem chunkKill83 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX83 chunkY83 23311 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX83 chunkY83 23311 chunkChecked83
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 84: 252 search states, depth 28.
 private def chunkX84 : List ℕ := [5119, 47, 31, 5]
 private def chunkY84 : List ℕ := [6143, 5827, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked84 : Erdos1052ElevenFourFast.search [(chunkX81, chunkY81, 131071), (chunkX82, chunkY82, 131071), (chunkX83, chunkY83, 23311)] 192 chunkX84 chunkY84 8191 = true := by
-  decide +kernel
-private theorem chunkKill84 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX84 chunkY84 8191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX81, chunkY81, 131071), (chunkX82, chunkY82, 131071), (chunkX83, chunkY83, 23311)] ?_ 192 chunkX84 chunkY84 8191 chunkChecked84
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill81 C
-  · exact chunkKill82 C
-  · exact chunkKill83 C
-
--- Chunk 85: 277 search states, depth 55.
 private def chunkX85 : List ℕ := [8191, 5827, 47, 31, 5]
 private def chunkY85 : List ℕ := [6143, 5639, 5119, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked85 : Erdos1052ElevenFourFast.search [] 192 chunkX85 chunkY85 15359 = true := by
-  decide +kernel
-private theorem chunkKill85 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX85 chunkY85 15359 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX85 chunkY85 15359 chunkChecked85
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 86: 263 search states, depth 36.
 private def chunkX86 : List ℕ := [8126431, 1048573, 524287, 253951, 24571, 20479, 16381, 8191, 6143, 47, 31, 5]
 private def chunkY86 : List ℕ := [3079627, 786271, 770047, 507901, 131071, 63487, 23311, 5827, 5639, 5119, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked86 : Erdos1052ElevenFourFast.search [] 192 chunkX86 chunkY86 16252861 = true := by
-  decide +kernel
-private theorem chunkKill86 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX86 chunkY86 16252861 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX86 chunkY86 16252861 chunkChecked86
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 87: 258 search states, depth 26.
 private def chunkX87 : List ℕ := [24571, 20479, 16381, 8191, 6143, 47, 31, 5]
 private def chunkY87 : List ℕ := [131071, 63487, 23311, 5827, 5639, 5119, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked87 : Erdos1052ElevenFourFast.search [(chunkX86, chunkY86, 16252861)] 192 chunkX87 chunkY87 253951 = true := by
-  decide +kernel
-private theorem chunkKill87 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX87 chunkY87 253951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX86, chunkY86, 16252861)] ?_ 192 chunkX87 chunkY87 253951 chunkChecked87
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill86 C
-
--- Chunk 88: 251 search states, depth 34.
 private def chunkX88 : List ℕ := [1310719, 786271, 745951, 524287, 131071, 24571, 23311, 16381, 8191, 6143, 47, 31, 5]
 private def chunkY88 : List ℕ := [10485751, 4194271, 1048573, 327619, 81919, 20479, 5827, 5639, 5119, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked88 : Erdos1052ElevenFourFast.search [] 192 chunkX88 chunkY88 10485751 = true := by
-  decide +kernel
-private theorem chunkKill88 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX88 chunkY88 10485751 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX88 chunkY88 10485751 chunkChecked88
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 89: 385 search states, depth 25.
 private def chunkX89 : List ℕ := [524287, 131071, 24571, 23311, 16381, 8191, 6143, 47, 31, 5]
 private def chunkY89 : List ℕ := [327619, 81919, 20479, 5827, 5639, 5119, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked89 : Erdos1052ElevenFourFast.search [(chunkX88, chunkY88, 10485751)] 192 chunkX89 chunkY89 745951 = true := by
-  decide +kernel
-private theorem chunkKill89 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX89 chunkY89 745951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX88, chunkY88, 10485751)] ?_ 192 chunkX89 chunkY89 745951 chunkChecked89
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill88 C
-
--- Chunk 90: 353 search states, depth 29.
 private def chunkX90 : List ℕ := [24571, 23311, 16381, 8191, 6143, 47, 31, 5]
 private def chunkY90 : List ℕ := [81919, 20479, 5827, 5639, 5119, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked90 : Erdos1052ElevenFourFast.search [(chunkX89, chunkY89, 745951)] 192 chunkX90 chunkY90 131071 = true := by
-  decide +kernel
-private theorem chunkKill90 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX90 chunkY90 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX89, chunkY89, 745951)] ?_ 192 chunkX90 chunkY90 131071 chunkChecked90
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill89 C
-
--- Chunk 91: 341 search states, depth 21.
 private def chunkX91 : List ℕ := [24571, 16381, 8191, 6143, 47, 31, 5]
 private def chunkY91 : List ℕ := [23311, 20479, 5827, 5639, 5119, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked91 : Erdos1052ElevenFourFast.search [] 192 chunkX91 chunkY91 39679 = true := by
-  decide +kernel
-private theorem chunkKill91 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX91 chunkY91 39679 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX91 chunkY91 39679 chunkChecked91
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 92: 263 search states, depth 22.
 private def chunkX92 : List ℕ := [20479, 8191, 6143, 47, 31, 5]
 private def chunkY92 : List ℕ := [16381, 5827, 5639, 5119, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked92 : Erdos1052ElevenFourFast.search [] 192 chunkX92 chunkY92 23311 = true := by
-  decide +kernel
-private theorem chunkKill92 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX92 chunkY92 23311 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX92 chunkY92 23311 chunkChecked92
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 93: 350 search states, depth 28.
 private def chunkX93 : List ℕ := [8191, 6143, 47, 31, 5]
 private def chunkY93 : List ℕ := [5827, 5639, 5119, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked93 : Erdos1052ElevenFourFast.search [(chunkX87, chunkY87, 253951), (chunkX90, chunkY90, 131071), (chunkX91, chunkY91, 39679), (chunkX92, chunkY92, 23311)] 192 chunkX93 chunkY93 16381 = true := by
-  decide +kernel
-private theorem chunkKill93 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX93 chunkY93 16381 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX87, chunkY87, 253951), (chunkX90, chunkY90, 131071), (chunkX91, chunkY91, 39679), (chunkX92, chunkY92, 23311)] ?_ 192 chunkX93 chunkY93 16381 chunkChecked93
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill87 C
-  · exact chunkKill90 C
-  · exact chunkKill91 C
-  · exact chunkKill92 C
-
--- Chunk 94: 277 search states, depth 29.
 private def chunkX94 : List ℕ := [47, 31, 5]
 private def chunkY94 : List ℕ := [6143, 5827, 5639, 5119, 3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked94 : Erdos1052ElevenFourFast.search [] 192 chunkX94 chunkY94 8191 = true := by
-  decide +kernel
-private theorem chunkKill94 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX94 chunkY94 8191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX94 chunkY94 8191 chunkChecked94
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 95: 338 search states, depth 32.
 private def chunkX95 : List ℕ := [47, 31, 5]
 private def chunkY95 : List ℕ := [3967, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked95 : Erdos1052ElevenFourFast.search [(chunkX84, chunkY84, 8191), (chunkX85, chunkY85, 15359), (chunkX93, chunkY93, 16381), (chunkX94, chunkY94, 8191)] 192 chunkX95 chunkY95 5119 = true := by
-  decide +kernel
-private theorem chunkKill95 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX95 chunkY95 5119 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX84, chunkY84, 8191), (chunkX85, chunkY85, 15359), (chunkX93, chunkY93, 16381), (chunkX94, chunkY94, 8191)] ?_ 192 chunkX95 chunkY95 5119 chunkChecked95
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill84 C
-  · exact chunkKill85 C
-  · exact chunkKill93 C
-  · exact chunkKill94 C
-
--- Chunk 96: 251 search states, depth 57.
 private def chunkX96 : List ℕ := [47, 31, 5]
 private def chunkY96 : List ℕ := [281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked96 : Erdos1052ElevenFourFast.search [(chunkX21, chunkY21, 126943), (chunkX22, chunkY22, 120319), (chunkX23, chunkY23, 18047), (chunkX27, chunkY27, 20479), (chunkX80, chunkY80, 15359), (chunkX95, chunkY95, 5119)] 192 chunkX96 chunkY96 383 = true := by
-  decide +kernel
-private theorem chunkKill96 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX96 chunkY96 383 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX21, chunkY21, 126943), (chunkX22, chunkY22, 120319), (chunkX23, chunkY23, 18047), (chunkX27, chunkY27, 20479), (chunkX80, chunkY80, 15359), (chunkX95, chunkY95, 5119)] ?_ 192 chunkX96 chunkY96 383 chunkChecked96
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill21 C
-  · exact chunkKill22 C
-  · exact chunkKill23 C
-  · exact chunkKill27 C
-  · exact chunkKill80 C
-  · exact chunkKill95 C
-
--- Chunk 97: 294 search states, depth 26.
 private def chunkX97 : List ℕ := [59, 31, 5]
 private def chunkY97 : List ℕ := [191, 127, 61, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked97 : Erdos1052ElevenFourFast.search [] 192 chunkX97 chunkY97 353 = true := by
-  decide +kernel
-private theorem chunkKill97 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX97 chunkY97 353 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX97 chunkY97 353 chunkChecked97
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 98: 260 search states, depth 31.
 private def chunkX98 : List ℕ := [1048573, 524287, 374783, 131071, 191, 61, 31, 5]
 private def chunkY98 : List ℕ := [4194271, 1955839, 1310719, 488959, 349529, 245759, 234239, 117119, 81919, 78079, 36671, 31231, 30559, 20479, 15359, 14639, 8191, 7639, 6143, 5119, 4583, 3659, 2927, 1951, 1279, 487, 479, 383, 239, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked98 : Erdos1052ElevenFourFast.search [] 192 chunkX98 chunkY98 5996527 = true := by
-  decide +kernel
-private theorem chunkKill98 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX98 chunkY98 5996527 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX98 chunkY98 5996527 chunkChecked98
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 99: 285 search states, depth 28.
 private def chunkX99 : List ℕ := [524287, 374783, 131071, 191, 61, 31, 5]
 private def chunkY99 : List ℕ := [1048573, 488959, 349529, 245759, 234239, 117119, 81919, 78079, 36671, 31231, 30559, 20479, 15359, 14639, 8191, 7639, 6143, 5119, 4583, 3659, 2927, 1951, 1279, 487, 479, 383, 239, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked99 : Erdos1052ElevenFourFast.search [] 192 chunkX99 chunkY99 1310719 = true := by
-  decide +kernel
-private theorem chunkKill99 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX99 chunkY99 1310719 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX99 chunkY99 1310719 chunkChecked99
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 100: 293 search states, depth 21.
 private def chunkX100 : List ℕ := [524287, 488959, 131071, 191, 61, 31, 5]
 private def chunkY100 : List ℕ := [499711, 374783, 349529, 245759, 234239, 117119, 81919, 78079, 36671, 31231, 30559, 20479, 15359, 14639, 8191, 7639, 6143, 5119, 4583, 3659, 2927, 1951, 1279, 487, 479, 383, 239, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked100 : Erdos1052ElevenFourFast.search [] 192 chunkX100 chunkY100 786431 = true := by
-  decide +kernel
-private theorem chunkKill100 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX100 chunkY100 786431 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX100 chunkY100 786431 chunkChecked100
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 101: 253 search states, depth 36.
 private def chunkX101 : List ℕ := [1048573, 524287, 499711, 131071, 191, 61, 31, 5]
 private def chunkY101 : List ℕ := [1310719, 786431, 488959, 374783, 349529, 245759, 234239, 117119, 81919, 78079, 36671, 31231, 30559, 20479, 15359, 14639, 8191, 7639, 6143, 5119, 4583, 3659, 2927, 1951, 1279, 487, 479, 383, 239, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked101 : Erdos1052ElevenFourFast.search [] 192 chunkX101 chunkY101 1955839 = true := by
-  decide +kernel
-private theorem chunkKill101 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX101 chunkY101 1955839 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX101 chunkY101 1955839 chunkChecked101
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 102: 340 search states, depth 49.
 private def chunkX102 : List ℕ := [524287, 499711, 131071, 191, 61, 31, 5]
 private def chunkY102 : List ℕ := [786431, 488959, 374783, 349529, 245759, 234239, 117119, 81919, 78079, 36671, 31231, 30559, 20479, 15359, 14639, 8191, 7639, 6143, 5119, 4583, 3659, 2927, 1951, 1279, 487, 479, 383, 239, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked102 : Erdos1052ElevenFourFast.search [(chunkX101, chunkY101, 1955839)] 192 chunkX102 chunkY102 1048573 = true := by
-  decide +kernel
-private theorem chunkKill102 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX102 chunkY102 1048573 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX101, chunkY101, 1955839)] ?_ 192 chunkX102 chunkY102 1048573 chunkChecked102
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill101 C
-
--- Chunk 103: 312 search states, depth 19.
 private def chunkX103 : List ℕ := [524287, 131071, 191, 61, 31, 5]
 private def chunkY103 : List ℕ := [699059, 499711, 488959, 374783, 349529, 245759, 234239, 117119, 81919, 78079, 36671, 31231, 30559, 20479, 15359, 14639, 8191, 7639, 6143, 5119, 4583, 3659, 2927, 1951, 1279, 487, 479, 383, 239, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked103 : Erdos1052ElevenFourFast.search [] 192 chunkX103 chunkY103 786431 = true := by
-  decide +kernel
-private theorem chunkKill103 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX103 chunkY103 786431 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX103 chunkY103 786431 chunkChecked103
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 104: 291 search states, depth 43.
 private def chunkX104 : List ℕ := [131071, 191, 61, 31, 5]
 private def chunkY104 : List ℕ := [488959, 374783, 349529, 245759, 234239, 117119, 81919, 78079, 36671, 31231, 30559, 20479, 15359, 14639, 8191, 7639, 6143, 5119, 4583, 3659, 2927, 1951, 1279, 487, 479, 383, 239, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked104 : Erdos1052ElevenFourFast.search [(chunkX102, chunkY102, 1048573), (chunkX103, chunkY103, 786431)] 192 chunkX104 chunkY104 499711 = true := by
-  decide +kernel
-private theorem chunkKill104 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX104 chunkY104 499711 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX102, chunkY102, 1048573), (chunkX103, chunkY103, 786431)] ?_ 192 chunkX104 chunkY104 499711 chunkChecked104
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill102 C
-  · exact chunkKill103 C
-
--- Chunk 105: 412 search states, depth 30.
 private def chunkX105 : List ℕ := [191, 61, 31, 5]
 private def chunkY105 : List ℕ := [117119, 81919, 78079, 36671, 31231, 30559, 20479, 15359, 14639, 8191, 7639, 6143, 5119, 4583, 3659, 2927, 1951, 1279, 487, 479, 383, 239, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked105 : Erdos1052ElevenFourFast.search [(chunkX98, chunkY98, 5996527), (chunkX99, chunkY99, 1310719), (chunkX100, chunkY100, 786431), (chunkX104, chunkY104, 499711)] 192 chunkX105 chunkY105 131071 = true := by
-  decide +kernel
-private theorem chunkKill105 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX105 chunkY105 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX98, chunkY98, 5996527), (chunkX99, chunkY99, 1310719), (chunkX100, chunkY100, 786431), (chunkX104, chunkY104, 499711)] ?_ 192 chunkX105 chunkY105 131071 chunkChecked105
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill98 C
-  · exact chunkKill99 C
-  · exact chunkKill100 C
-  · exact chunkKill104 C
-
--- Chunk 106: 258 search states, depth 35.
 private def chunkX106 : List ℕ := [6143, 3823, 1951, 239, 61, 31, 5]
 private def chunkY106 : List ℕ := [1433, 487, 383, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked106 : Erdos1052ElevenFourFast.search [] 192 chunkX106 chunkY106 8191 = true := by
-  decide +kernel
-private theorem chunkKill106 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX106 chunkY106 8191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX106 chunkY106 8191 chunkChecked106
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 107: 289 search states, depth 26.
 private def chunkX107 : List ℕ := [239, 61, 31, 5]
 private def chunkY107 : List ℕ := [1433, 487, 383, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked107 : Erdos1052ElevenFourFast.search [(chunkX106, chunkY106, 8191)] 192 chunkX107 chunkY107 1951 = true := by
-  decide +kernel
-private theorem chunkKill107 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX107 chunkY107 1951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX106, chunkY106, 8191)] ?_ 192 chunkX107 chunkY107 1951 chunkChecked107
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill106 C
-
--- Chunk 108: 262 search states, depth 26.
 private def chunkX108 : List ℕ := [131071, 8191, 2297, 487, 383, 61, 31, 5]
 private def chunkY108 : List ℕ := [81919, 38959, 20479, 16381, 15583, 9739, 9187, 5119, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked108 : Erdos1052ElevenFourFast.search [] 192 chunkX108 chunkY108 163819 = true := by
-  decide +kernel
-private theorem chunkKill108 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX108 chunkY108 163819 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX108 chunkY108 163819 chunkChecked108
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 109: 252 search states, depth 34.
 private def chunkX109 : List ℕ := [8191, 2297, 487, 383, 61, 31, 5]
 private def chunkY109 : List ℕ := [9187, 5119, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked109 : Erdos1052ElevenFourFast.search [(chunkX108, chunkY108, 163819)] 192 chunkX109 chunkY109 9739 = true := by
-  decide +kernel
-private theorem chunkKill109 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX109 chunkY109 9739 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX108, chunkY108, 163819)] ?_ 192 chunkX109 chunkY109 9739 chunkChecked109
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill108 C
-
--- Chunk 110: 262 search states, depth 25.
 private def chunkX110 : List ℕ := [8191, 5843, 5119, 487, 383, 61, 31, 5]
 private def chunkY110 : List ℕ := [2297, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked110 : Erdos1052ElevenFourFast.search [] 192 chunkX110 chunkY110 16381 = true := by
-  decide +kernel
-private theorem chunkKill110 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX110 chunkY110 16381 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX110 chunkY110 16381 chunkChecked110
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 111: 318 search states, depth 28.
 private def chunkX111 : List ℕ := [8191, 6143, 5119, 487, 383, 61, 31, 5]
 private def chunkY111 : List ℕ := [5843, 2297, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked111 : Erdos1052ElevenFourFast.search [] 192 chunkX111 chunkY111 15583 = true := by
-  decide +kernel
-private theorem chunkKill111 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX111 chunkY111 15583 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX111 chunkY111 15583 chunkChecked111
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 112: 272 search states, depth 33.
 private def chunkX112 : List ℕ := [24571, 19477, 16381, 9739, 8191, 6143, 487, 383, 61, 31, 5]
 private def chunkY112 : List ℕ := [5843, 5119, 2297, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked112 : Erdos1052ElevenFourFast.search [] 192 chunkX112 chunkY112 38953 = true := by
-  decide +kernel
-private theorem chunkKill112 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX112 chunkY112 38953 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX112 chunkY112 38953 chunkChecked112
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 113: 367 search states, depth 23.
 private def chunkX113 : List ℕ := [8191, 6143, 487, 383, 61, 31, 5]
 private def chunkY113 : List ℕ := [5843, 5119, 2297, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked113 : Erdos1052ElevenFourFast.search [(chunkX112, chunkY112, 38953)] 192 chunkX113 chunkY113 9739 = true := by
-  decide +kernel
-private theorem chunkKill113 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX113 chunkY113 9739 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX112, chunkY112, 38953)] ?_ 192 chunkX113 chunkY113 9739 chunkChecked113
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill112 C
-
--- Chunk 114: 285 search states, depth 21.
 private def chunkX114 : List ℕ := [487, 383, 61, 31, 5]
 private def chunkY114 : List ℕ := [5843, 5119, 2297, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked114 : Erdos1052ElevenFourFast.search [(chunkX113, chunkY113, 9739)] 192 chunkX114 chunkY114 6143 = true := by
-  decide +kernel
-private theorem chunkKill114 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX114 chunkY114 6143 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX113, chunkY113, 9739)] ?_ 192 chunkX114 chunkY114 6143 chunkChecked114
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill113 C
-
--- Chunk 115: 474 search states, depth 35.
 private def chunkX115 : List ℕ := [487, 383, 61, 31, 5]
 private def chunkY115 : List ℕ := [1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked115 : Erdos1052ElevenFourFast.search [(chunkX109, chunkY109, 9739), (chunkX110, chunkY110, 16381), (chunkX111, chunkY111, 15583), (chunkX114, chunkY114, 6143)] 192 chunkX115 chunkY115 2297 = true := by
-  decide +kernel
-private theorem chunkKill115 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX115 chunkY115 2297 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX109, chunkY109, 9739), (chunkX110, chunkY110, 16381), (chunkX111, chunkY111, 15583), (chunkX114, chunkY114, 6143)] ?_ 192 chunkX115 chunkY115 2297 chunkChecked115
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill109 C
-  · exact chunkKill110 C
-  · exact chunkKill111 C
-  · exact chunkKill114 C
-
--- Chunk 116: 283 search states, depth 29.
 private def chunkX116 : List ℕ := [40903, 15607, 5113, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY116 : List ℕ := [131071, 48991, 30677, 18371, 8191, 6143, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked116 : Erdos1052ElevenFourFast.search [] 192 chunkX116 chunkY116 195967 = true := by
-  decide +kernel
-private theorem chunkKill116 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX116 chunkY116 195967 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX116 chunkY116 195967 chunkChecked116
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 117: 307 search states, depth 39.
 private def chunkX117 : List ℕ := [499423, 131071, 48991, 15607, 5113, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY117 : List ℕ := [4194271, 2996537, 1963391, 786431, 587891, 524287, 40903, 30677, 18371, 8191, 6143, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked117 : Erdos1052ElevenFourFast.search [] 192 chunkX117 chunkY117 10471423 = true := by
-  decide +kernel
-private theorem chunkKill117 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX117 chunkY117 10471423 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX117 chunkY117 10471423 chunkChecked117
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 118: 278 search states, depth 29.
 private def chunkX118 : List ℕ := [10471423, 524287, 131071, 48991, 15607, 5113, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY118 : List ℕ := [4194271, 3145721, 1963391, 1048573, 786431, 587891, 499423, 40903, 30677, 18371, 8191, 6143, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked118 : Erdos1052ElevenFourFast.search [] 192 chunkX118 chunkY118 16777183 = true := by
-  decide +kernel
-private theorem chunkKill118 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX118 chunkY118 16777183 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX118 chunkY118 16777183 chunkChecked118
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 119: 339 search states, depth 36.
 private def chunkX119 : List ℕ := [48991, 15607, 5113, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY119 : List ℕ := [40903, 30677, 18371, 8191, 6143, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked119 : Erdos1052ElevenFourFast.search [(chunkX117, chunkY117, 10471423), (chunkX118, chunkY118, 16777183)] 192 chunkX119 chunkY119 131071 = true := by
-  decide +kernel
-private theorem chunkKill119 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX119 chunkY119 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX117, chunkY117, 10471423), (chunkX118, chunkY118, 16777183)] ?_ 192 chunkX119 chunkY119 131071 chunkChecked119
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill117 C
-  · exact chunkKill118 C
-
--- Chunk 120: 275 search states, depth 39.
 private def chunkX120 : List ℕ := [18371, 5113, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY120 : List ℕ := [15607, 8191, 6143, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked120 : Erdos1052ElevenFourFast.search [] 192 chunkX120 chunkY120 40903 = true := by
-  decide +kernel
-private theorem chunkKill120 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX120 chunkY120 40903 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX120 chunkY120 40903 chunkChecked120
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 121: 346 search states, depth 32.
 private def chunkX121 : List ℕ := [1048573, 1048447, 524287, 8191, 6143, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY121 : List ℕ := [262111, 249727, 195967, 131071, 48991, 24571, 16381, 15607, 5113, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked121 : Erdos1052ElevenFourFast.search [] 192 chunkX121 chunkY121 1572607 = true := by
-  decide +kernel
-private theorem chunkKill121 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX121 chunkY121 1572607 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX121 chunkY121 1572607 chunkChecked121
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 122: 265 search states, depth 22.
 private def chunkX122 : List ℕ := [8191, 6143, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY122 : List ℕ := [262111, 249727, 195967, 131071, 48991, 24571, 16381, 15607, 5113, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked122 : Erdos1052ElevenFourFast.search [(chunkX121, chunkY121, 1572607)] 192 chunkX122 chunkY122 524287 = true := by
-  decide +kernel
-private theorem chunkKill122 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX122 chunkY122 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX121, chunkY121, 1572607)] ?_ 192 chunkX122 chunkY122 524287 chunkChecked122
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill121 C
-
--- Chunk 123: 403 search states, depth 39.
 private def chunkX123 : List ℕ := [6143, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY123 : List ℕ := [5113, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked123 : Erdos1052ElevenFourFast.search [(chunkX122, chunkY122, 524287)] 192 chunkX123 chunkY123 8191 = true := by
-  decide +kernel
-private theorem chunkKill123 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX123 chunkY123 8191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX122, chunkY122, 524287)] ?_ 192 chunkX123 chunkY123 8191 chunkChecked123
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill122 C
-
--- Chunk 124: 299 search states, depth 22.
 private def chunkX124 : List ℕ := [16381, 15607, 8191, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY124 : List ℕ := [18371, 6143, 5113, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked124 : Erdos1052ElevenFourFast.search [] 192 chunkX124 chunkY124 48991 = true := by
-  decide +kernel
-private theorem chunkKill124 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX124 chunkY124 48991 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX124 chunkY124 48991 chunkChecked124
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 125: 407 search states, depth 31.
 private def chunkX125 : List ℕ := [2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY125 : List ℕ := [3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked125 : Erdos1052ElevenFourFast.search [(chunkX116, chunkY116, 195967), (chunkX119, chunkY119, 131071), (chunkX120, chunkY120, 40903), (chunkX123, chunkY123, 8191), (chunkX124, chunkY124, 48991)] 192 chunkX125 chunkY125 5113 = true := by
-  decide +kernel
-private theorem chunkKill125 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX125 chunkY125 5113 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX116, chunkY116, 195967), (chunkX119, chunkY119, 131071), (chunkX120, chunkY120, 40903), (chunkX123, chunkY123, 8191), (chunkX124, chunkY124, 48991)] ?_ 192 chunkX125 chunkY125 5113 chunkChecked125
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill116 C
-  · exact chunkKill119 C
-  · exact chunkKill120 C
-  · exact chunkKill123 C
-  · exact chunkKill124 C
-
--- Chunk 126: 252 search states, depth 39.
 private def chunkX126 : List ℕ := [6143, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY126 : List ℕ := [8191, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked126 : Erdos1052ElevenFourFast.search [] 192 chunkX126 chunkY126 12241 = true := by
-  decide +kernel
-private theorem chunkKill126 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX126 chunkY126 12241 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX126 chunkY126 12241 chunkChecked126
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 127: 301 search states, depth 18.
 private def chunkX127 : List ℕ := [524287, 499423, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY127 : List ℕ := [2619391, 2350463, 1048573, 1048447, 982271, 786431, 783487, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked127 : Erdos1052ElevenFourFast.search [] 192 chunkX127 chunkY127 2996537 = true := by
-  decide +kernel
-private theorem chunkKill127 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX127 chunkY127 2996537 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX127 chunkY127 2996537 chunkChecked127
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 128: 251 search states, depth 31.
 private def chunkX128 : List ℕ := [524287, 499423, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY128 : List ℕ := [982271, 786431, 783487, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked128 : Erdos1052ElevenFourFast.search [(chunkX127, chunkY127, 2996537)] 192 chunkX128 chunkY128 982271 = true := by
-  decide +kernel
-private theorem chunkKill128 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX128 chunkY128 982271 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX127, chunkY127, 2996537)] ?_ 192 chunkX128 chunkY128 982271 chunkChecked128
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill127 C
-
--- Chunk 129: 301 search states, depth 38.
 private def chunkX129 : List ℕ := [783487, 499423, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY129 : List ℕ := [524287, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked129 : Erdos1052ElevenFourFast.search [] 192 chunkX129 chunkY129 786431 = true := by
-  decide +kernel
-private theorem chunkKill129 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX129 chunkY129 786431 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX129 chunkY129 786431 chunkChecked129
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 130: 307 search states, depth 22.
 private def chunkX130 : List ℕ := [499423, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY130 : List ℕ := [783487, 524287, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked130 : Erdos1052ElevenFourFast.search [] 192 chunkX130 chunkY130 786431 = true := by
-  decide +kernel
-private theorem chunkKill130 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX130 chunkY130 786431 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX130 chunkY130 786431 chunkChecked130
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 131: 283 search states, depth 29.
 private def chunkX131 : List ℕ := [783487, 524287, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY131 : List ℕ := [982271, 786431, 499423, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked131 : Erdos1052ElevenFourFast.search [] 192 chunkX131 chunkY131 1048447 = true := by
-  decide +kernel
-private theorem chunkKill131 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX131 chunkY131 1048447 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX131 chunkY131 1048447 chunkChecked131
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 132: 344 search states, depth 27.
 private def chunkX132 : List ℕ := [1048573, 1048447, 524287, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY132 : List ℕ := [982271, 786431, 783487, 499423, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked132 : Erdos1052ElevenFourFast.search [] 192 chunkX132 chunkY132 2096893 = true := by
-  decide +kernel
-private theorem chunkKill132 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX132 chunkY132 2096893 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX132 chunkY132 2096893 chunkChecked132
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 133: 269 search states, depth 22.
 private def chunkX133 : List ℕ := [524287, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY133 : List ℕ := [786431, 783487, 499423, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked133 : Erdos1052ElevenFourFast.search [(chunkX132, chunkY132, 2096893)] 192 chunkX133 chunkY133 982271 = true := by
-  decide +kernel
-private theorem chunkKill133 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX133 chunkY133 982271 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX132, chunkY132, 2096893)] ?_ 192 chunkX133 chunkY133 982271 chunkChecked133
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill132 C
-
--- Chunk 134: 324 search states, depth 30.
 private def chunkX134 : List ℕ := [524287, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY134 : List ℕ := [499423, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked134 : Erdos1052ElevenFourFast.search [(chunkX131, chunkY131, 1048447), (chunkX133, chunkY133, 982271)] 192 chunkX134 chunkY134 783487 = true := by
-  decide +kernel
-private theorem chunkKill134 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX134 chunkY134 783487 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX131, chunkY131, 1048447), (chunkX133, chunkY133, 982271)] ?_ 192 chunkX134 chunkY134 783487 chunkChecked134
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill131 C
-  · exact chunkKill133 C
-
--- Chunk 135: 331 search states, depth 37.
 private def chunkX135 : List ℕ := [15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY135 : List ℕ := [196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked135 : Erdos1052ElevenFourFast.search [(chunkX128, chunkY128, 982271), (chunkX129, chunkY129, 786431), (chunkX130, chunkY130, 786431), (chunkX134, chunkY134, 783487)] 192 chunkX135 chunkY135 262111 = true := by
-  decide +kernel
-private theorem chunkKill135 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX135 chunkY135 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX128, chunkY128, 982271), (chunkX129, chunkY129, 786431), (chunkX130, chunkY130, 786431), (chunkX134, chunkY134, 783487)] ?_ 192 chunkX135 chunkY135 262111 chunkChecked135
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill128 C
-  · exact chunkKill129 C
-  · exact chunkKill130 C
-  · exact chunkKill134 C
-
--- Chunk 136: 303 search states, depth 39.
 private def chunkX136 : List ℕ := [31432703, 131071, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY136 : List ℕ := [33548287, 15657517, 14971973, 12535807, 10477567, 4194271, 3995647, 2619391, 2350463, 982271, 786431, 783487, 749183, 524287, 393143, 249727, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked136 : Erdos1052ElevenFourFast.search [] 192 chunkX136 chunkY136 63918661 = true := by
-  decide +kernel
-private theorem chunkKill136 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX136 chunkY136 63918661 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX136 chunkY136 63918661 chunkChecked136
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 137: 373 search states, depth 26.
 private def chunkX137 : List ℕ := [536866807, 67108351, 33548287, 131071, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY137 : List ℕ := [1916412671, 1528585087, 1002081151, 479103167, 383582207, 286609703, 255721471, 250520287, 143304851, 95895551, 75214847, 31432703, 15657517, 14971973, 12535807, 10477567, 4194271, 3995647, 2619391, 2350463, 982271, 786431, 783487, 749183, 524287, 393143, 249727, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked137 : Erdos1052ElevenFourFast.search [] 192 chunkX137 chunkY137 2147483647 = true := by
-  decide +kernel
-private theorem chunkKill137 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX137 chunkY137 2147483647 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX137 chunkY137 2147483647 chunkChecked137
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 138: 280 search states, depth 23.
 private def chunkX138 : List ℕ := [67108351, 33548287, 131071, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY138 : List ℕ := [536866807, 479103167, 383582207, 286609703, 255721471, 250520287, 143304851, 95895551, 75214847, 31432703, 15657517, 14971973, 12535807, 10477567, 4194271, 3995647, 2619391, 2350463, 982271, 786431, 783487, 749183, 524287, 393143, 249727, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked138 : Erdos1052ElevenFourFast.search [] 192 chunkX138 chunkY138 805300211 = true := by
-  decide +kernel
-private theorem chunkKill138 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX138 chunkY138 805300211 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX138 chunkY138 805300211 chunkChecked138
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 139: 304 search states, depth 23.
 private def chunkX139 : List ℕ := [33548287, 131071, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY139 : List ℕ := [67108351, 31432703, 15657517, 14971973, 12535807, 10477567, 4194271, 3995647, 2619391, 2350463, 982271, 786431, 783487, 749183, 524287, 393143, 249727, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked139 : Erdos1052ElevenFourFast.search [] 192 chunkX139 chunkY139 75214847 = true := by
-  decide +kernel
-private theorem chunkKill139 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX139 chunkY139 75214847 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX139 chunkY139 75214847 chunkChecked139
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 140: 251 search states, depth 40.
 private def chunkX140 : List ℕ := [33548287, 131071, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY140 : List ℕ := [31432703, 15657517, 14971973, 12535807, 10477567, 4194271, 3995647, 2619391, 2350463, 982271, 786431, 783487, 749183, 524287, 393143, 249727, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked140 : Erdos1052ElevenFourFast.search [(chunkX137, chunkY137, 2147483647), (chunkX138, chunkY138, 805300211), (chunkX139, chunkY139, 75214847)] 192 chunkX140 chunkY140 33548287 = true := by
-  decide +kernel
-private theorem chunkKill140 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX140 chunkY140 33548287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX137, chunkY137, 2147483647), (chunkX138, chunkY138, 805300211), (chunkX139, chunkY139, 75214847)] ?_ 192 chunkX140 chunkY140 33548287 chunkChecked140
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill137 C
-  · exact chunkKill138 C
-  · exact chunkKill139 C
-
--- Chunk 141: 316 search states, depth 23.
 private def chunkX141 : List ℕ := [131071, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY141 : List ℕ := [33548287, 31432703, 15657517, 14971973, 12535807, 10477567, 4194271, 3995647, 2619391, 2350463, 982271, 786431, 783487, 749183, 524287, 393143, 249727, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked141 : Erdos1052ElevenFourFast.search [] 192 chunkX141 chunkY141 63918661 = true := by
-  decide +kernel
-private theorem chunkKill141 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX141 chunkY141 63918661 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX141 chunkY141 63918661 chunkChecked141
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 142: 303 search states, depth 27.
 private def chunkX142 : List ℕ := [16777183, 2619391, 783487, 524287, 249727, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY142 : List ℕ := [3145721, 1498361, 1048573, 982271, 786431, 393143, 131071, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked142 : Erdos1052ElevenFourFast.search [] 192 chunkX142 chunkY142 33548287 = true := by
-  decide +kernel
-private theorem chunkKill142 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX142 chunkY142 33548287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX142 chunkY142 33548287 chunkChecked142
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 143: 301 search states, depth 28.
 private def chunkX143 : List ℕ := [786431, 524287, 249727, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY143 : List ℕ := [1048573, 783487, 393143, 131071, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked143 : Erdos1052ElevenFourFast.search [] 192 chunkX143 chunkY143 2619391 = true := by
-  decide +kernel
-private theorem chunkKill143 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX143 chunkY143 2619391 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX143 chunkY143 2619391 chunkChecked143
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 144: 345 search states, depth 33.
 private def chunkX144 : List ℕ := [1048573, 524287, 249727, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY144 : List ℕ := [982271, 786431, 783487, 393143, 131071, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked144 : Erdos1052ElevenFourFast.search [] 192 chunkX144 chunkY144 1498361 = true := by
-  decide +kernel
-private theorem chunkKill144 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX144 chunkY144 1498361 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX144 chunkY144 1498361 chunkChecked144
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 145: 316 search states, depth 29.
 private def chunkX145 : List ℕ := [524287, 249727, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY145 : List ℕ := [393143, 131071, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked145 : Erdos1052ElevenFourFast.search [(chunkX142, chunkY142, 33548287), (chunkX143, chunkY143, 2619391), (chunkX144, chunkY144, 1498361)] 192 chunkX145 chunkY145 783487 = true := by
-  decide +kernel
-private theorem chunkKill145 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX145 chunkY145 783487 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX142, chunkY142, 33548287), (chunkX143, chunkY143, 2619391), (chunkX144, chunkY144, 1498361)] ?_ 192 chunkX145 chunkY145 783487 chunkChecked145
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill142 C
-  · exact chunkKill143 C
-  · exact chunkKill144 C
-
--- Chunk 146: 340 search states, depth 20.
 private def chunkX146 : List ℕ := [16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY146 : List ℕ := [249727, 131071, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked146 : Erdos1052ElevenFourFast.search [] 192 chunkX146 chunkY146 393143 = true := by
-  decide +kernel
-private theorem chunkKill146 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX146 chunkY146 393143 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX146 chunkY146 393143 chunkChecked146
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 147: 264 search states, depth 17.
 private def chunkX147 : List ℕ := [131071, 81853, 40927, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY147 : List ℕ := [196583, 16381, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked147 : Erdos1052ElevenFourFast.search [] 192 chunkX147 chunkY147 249727 = true := by
-  decide +kernel
-private theorem chunkKill147 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX147 chunkY147 249727 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX147 chunkY147 249727 chunkChecked147
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 148: 397 search states, depth 46.
 private def chunkX148 : List ℕ := [8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY148 : List ℕ := [15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked148 : Erdos1052ElevenFourFast.search [(chunkX136, chunkY136, 63918661), (chunkX140, chunkY140, 33548287), (chunkX141, chunkY141, 63918661), (chunkX145, chunkY145, 783487), (chunkX146, chunkY146, 393143), (chunkX147, chunkY147, 249727)] 192 chunkX148 chunkY148 16381 = true := by
-  decide +kernel
-private theorem chunkKill148 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX148 chunkY148 16381 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX136, chunkY136, 63918661), (chunkX140, chunkY140, 33548287), (chunkX141, chunkY141, 63918661), (chunkX145, chunkY145, 783487), (chunkX146, chunkY146, 393143), (chunkX147, chunkY147, 249727)] ?_ 192 chunkX148 chunkY148 16381 chunkChecked148
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill136 C
-  · exact chunkKill140 C
-  · exact chunkKill141 C
-  · exact chunkKill145 C
-  · exact chunkKill146 C
-  · exact chunkKill147 C
-
--- Chunk 149: 270 search states, depth 28.
 private def chunkX149 : List ℕ := [524287, 499423, 24481, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY149 : List ℕ := [3145721, 2996537, 2619391, 1048573, 982271, 786431, 131071, 40927, 8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked149 : Erdos1052ElevenFourFast.search [] 192 chunkX149 chunkY149 4700351 = true := by
-  decide +kernel
-private theorem chunkKill149 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX149 chunkY149 4700351 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX149 chunkY149 4700351 chunkChecked149
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 150: 257 search states, depth 24.
 private def chunkX150 : List ℕ := [24481, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY150 : List ℕ := [131071, 40927, 8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked150 : Erdos1052ElevenFourFast.search [(chunkX149, chunkY149, 4700351)] 192 chunkX150 chunkY150 499423 = true := by
-  decide +kernel
-private theorem chunkKill150 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX150 chunkY150 499423 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX149, chunkY149, 4700351)] ?_ 192 chunkX150 chunkY150 499423 chunkChecked150
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill149 C
-
--- Chunk 151: 264 search states, depth 34.
 private def chunkX151 : List ℕ := [524287, 499423, 391711, 81853, 40927, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY151 : List ℕ := [146891, 131071, 97927, 24481, 8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked151 : Erdos1052ElevenFourFast.search [] 192 chunkX151 chunkY151 783421 = true := by
-  decide +kernel
-private theorem chunkKill151 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX151 chunkY151 783421 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX151 chunkY151 783421 chunkChecked151
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 152: 270 search states, depth 21.
 private def chunkX152 : List ℕ := [81853, 40927, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY152 : List ℕ := [146891, 131071, 97927, 24481, 8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked152 : Erdos1052ElevenFourFast.search [(chunkX151, chunkY151, 783421)] 192 chunkX152 chunkY152 391711 = true := by
-  decide +kernel
-private theorem chunkKill152 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX152 chunkY152 391711 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX151, chunkY151, 783421)] ?_ 192 chunkX152 chunkY152 391711 chunkChecked152
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill151 C
-
--- Chunk 153: 297 search states, depth 34.
 private def chunkX153 : List ℕ := [97927, 40927, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY153 : List ℕ := [81853, 24481, 8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked153 : Erdos1052ElevenFourFast.search [] 192 chunkX153 chunkY153 131071 = true := by
-  decide +kernel
-private theorem chunkKill153 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX153 chunkY153 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX153 chunkY153 131071 chunkChecked153
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 154: 420 search states, depth 31.
 private def chunkX154 : List ℕ := [131071, 40927, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY154 : List ℕ := [146891, 97927, 81853, 24481, 8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked154 : Erdos1052ElevenFourFast.search [] 192 chunkX154 chunkY154 245561 = true := by
-  decide +kernel
-private theorem chunkKill154 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX154 chunkY154 245561 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX154 chunkY154 245561 chunkChecked154
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 155: 296 search states, depth 23.
 private def chunkX155 : List ℕ := [40927, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY155 : List ℕ := [97927, 81853, 24481, 8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked155 : Erdos1052ElevenFourFast.search [(chunkX154, chunkY154, 245561)] 192 chunkX155 chunkY155 131071 = true := by
-  decide +kernel
-private theorem chunkKill155 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX155 chunkY155 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX154, chunkY154, 245561)] ?_ 192 chunkX155 chunkY155 131071 chunkChecked155
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill154 C
-
--- Chunk 156: 335 search states, depth 47.
 private def chunkX156 : List ℕ := [12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY156 : List ℕ := [8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked156 : Erdos1052ElevenFourFast.search [(chunkX150, chunkY150, 499423), (chunkX152, chunkY152, 391711), (chunkX153, chunkY153, 131071), (chunkX155, chunkY155, 131071)] 192 chunkX156 chunkY156 15607 = true := by
-  decide +kernel
-private theorem chunkKill156 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX156 chunkY156 15607 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX150, chunkY150, 499423), (chunkX152, chunkY152, 391711), (chunkX153, chunkY153, 131071), (chunkX155, chunkY155, 131071)] ?_ 192 chunkX156 chunkY156 15607 chunkChecked156
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill150 C
-  · exact chunkKill152 C
-  · exact chunkKill153 C
-  · exact chunkKill155 C
-
--- Chunk 157: 316 search states, depth 27.
 private def chunkX157 : List ℕ := [524287, 499423, 15607, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY157 : List ℕ := [262111, 131071, 40927, 24571, 16381, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked157 : Erdos1052ElevenFourFast.search [] 192 chunkX157 chunkY157 1048447 = true := by
-  decide +kernel
-private theorem chunkKill157 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX157 chunkY157 1048447 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX157 chunkY157 1048447 chunkChecked157
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 158: 325 search states, depth 24.
 private def chunkX158 : List ℕ := [15607, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY158 : List ℕ := [262111, 131071, 40927, 24571, 16381, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked158 : Erdos1052ElevenFourFast.search [(chunkX157, chunkY157, 1048447)] 192 chunkX158 chunkY158 499423 = true := by
-  decide +kernel
-private theorem chunkKill158 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX158 chunkY158 499423 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX157, chunkY157, 1048447)] ?_ 192 chunkX158 chunkY158 499423 chunkChecked158
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill157 C
-
--- Chunk 159: 251 search states, depth 30.
 private def chunkX159 : List ℕ := [83820511, 4194271, 2619391, 131071, 16381, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY159 : List ℕ := [1022698591, 300859567, 255721471, 100646911, 63918661, 47776087, 33554167, 33548287, 25161727, 3995647, 1572607, 524287, 249727, 40927, 24571, 15607, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked159 : Erdos1052ElevenFourFast.search [] 192 chunkX159 chunkY159 1022698591 = true := by
-  decide +kernel
-private theorem chunkKill159 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX159 chunkY159 1022698591 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX159 chunkY159 1022698591 chunkChecked159
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 160: 383 search states, depth 47.
 private def chunkX160 : List ℕ := [2619391, 131071, 16381, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY160 : List ℕ := [1572607, 524287, 249727, 40927, 24571, 15607, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked160 : Erdos1052ElevenFourFast.search [(chunkX159, chunkY159, 1022698591)] 192 chunkX160 chunkY160 3995647 = true := by
-  decide +kernel
-private theorem chunkKill160 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX160 chunkY160 3995647 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX159, chunkY159, 1022698591)] ?_ 192 chunkX160 chunkY160 3995647 chunkChecked160
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill159 C
-
--- Chunk 161: 322 search states, depth 28.
 private def chunkX161 : List ℕ := [3995647, 131071, 16381, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY161 : List ℕ := [2619391, 1572607, 524287, 249727, 40927, 24571, 15607, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked161 : Erdos1052ElevenFourFast.search [] 192 chunkX161 chunkY161 4194271 = true := by
-  decide +kernel
-private theorem chunkKill161 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX161 chunkY161 4194271 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX161 chunkY161 4194271 chunkChecked161
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 162: 264 search states, depth 19.
 private def chunkX162 : List ℕ := [131071, 16381, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY162 : List ℕ := [3995647, 2619391, 1572607, 524287, 249727, 40927, 24571, 15607, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked162 : Erdos1052ElevenFourFast.search [] 192 chunkX162 chunkY162 4194271 = true := by
-  decide +kernel
-private theorem chunkKill162 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX162 chunkY162 4194271 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX162 chunkY162 4194271 chunkChecked162
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 163: 273 search states, depth 32.
 private def chunkX163 : List ℕ := [40927, 24571, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY163 : List ℕ := [249727, 131071, 81853, 16381, 15607, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked163 : Erdos1052ElevenFourFast.search [] 192 chunkX163 chunkY163 262111 = true := by
-  decide +kernel
-private theorem chunkKill163 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX163 chunkY163 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX163 chunkY163 262111 chunkChecked163
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 164: 388 search states, depth 27.
 private def chunkX164 : List ℕ := [8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY164 : List ℕ := [16381, 15607, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked164 : Erdos1052ElevenFourFast.search [(chunkX163, chunkY163, 262111)] 192 chunkX164 chunkY164 24571 = true := by
-  decide +kernel
-private theorem chunkKill164 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX164 chunkY164 24571 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX163, chunkY163, 262111)] ?_ 192 chunkX164 chunkY164 24571 chunkChecked164
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill163 C
-
--- Chunk 165: 287 search states, depth 32.
 private def chunkX165 : List ℕ := [6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY165 : List ℕ := [6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked165 : Erdos1052ElevenFourFast.search [(chunkX158, chunkY158, 499423), (chunkX160, chunkY160, 3995647), (chunkX161, chunkY161, 4194271), (chunkX162, chunkY162, 4194271), (chunkX164, chunkY164, 24571)] 192 chunkX165 chunkY165 8191 = true := by
-  decide +kernel
-private theorem chunkKill165 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX165 chunkY165 8191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX158, chunkY158, 499423), (chunkX160, chunkY160, 3995647), (chunkX161, chunkY161, 4194271), (chunkX162, chunkY162, 4194271), (chunkX164, chunkY164, 24571)] ?_ 192 chunkX165 chunkY165 8191 chunkChecked165
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill158 C
-  · exact chunkKill160 C
-  · exact chunkKill161 C
-  · exact chunkKill162 C
-  · exact chunkKill164 C
-
--- Chunk 166: 405 search states, depth 28.
 private def chunkX166 : List ℕ := [1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY166 : List ℕ := [2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked166 : Erdos1052ElevenFourFast.search [(chunkX126, chunkY126, 12241), (chunkX135, chunkY135, 262111), (chunkX148, chunkY148, 16381), (chunkX156, chunkY156, 15607), (chunkX165, chunkY165, 8191)] 192 chunkX166 chunkY166 3061 = true := by
-  decide +kernel
-private theorem chunkKill166 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX166 chunkY166 3061 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX126, chunkY126, 12241), (chunkX135, chunkY135, 262111), (chunkX148, chunkY148, 16381), (chunkX156, chunkY156, 15607), (chunkX165, chunkY165, 8191)] ?_ 192 chunkX166 chunkY166 3061 chunkChecked166
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill126 C
-  · exact chunkKill135 C
-  · exact chunkKill148 C
-  · exact chunkKill156 C
-  · exact chunkKill165 C
-
--- Chunk 167: 422 search states, depth 38.
 private def chunkX167 : List ℕ := [2927, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY167 : List ℕ := [1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked167 : Erdos1052ElevenFourFast.search [] 192 chunkX167 chunkY167 3061 = true := by
-  decide +kernel
-private theorem chunkKill167 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX167 chunkY167 3061 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX167 chunkY167 3061 chunkChecked167
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 168: 290 search states, depth 38.
 private def chunkX168 : List ℕ := [31231, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY168 : List ℕ := [391711, 374771, 146891, 131071, 97927, 40903, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked168 : Erdos1052ElevenFourFast.search [] 192 chunkX168 chunkY168 524287 = true := by
-  decide +kernel
-private theorem chunkKill168 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX168 chunkY168 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX168 chunkY168 524287 chunkChecked168
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 169: 289 search states, depth 18.
 private def chunkX169 : List ℕ := [100278271, 67108351, 1048573, 524287, 131071, 40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY169 : List ℕ := [37604351, 31981567, 19960663, 17920823, 14970497, 7995391, 6291437, 4194271, 1566847, 786431, 499711, 391711, 374783, 245417, 146891, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked169 : Erdos1052ElevenFourFast.search [] 192 chunkX169 chunkY169 511703623 = true := by
-  decide +kernel
-private theorem chunkKill169 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX169 chunkY169 511703623 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX169 chunkY169 511703623 chunkChecked169
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 170: 262 search states, depth 25.
 private def chunkX170 : List ℕ := [4194271, 1566847, 524287, 131071, 40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY170 : List ℕ := [7995391, 3145721, 1048573, 786431, 499711, 391711, 374783, 245417, 146891, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked170 : Erdos1052ElevenFourFast.search [] 192 chunkX170 chunkY170 14970497 = true := by
-  decide +kernel
-private theorem chunkKill170 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX170 chunkY170 14970497 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX170 chunkY170 14970497 chunkChecked170
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 171: 355 search states, depth 29.
 private def chunkX171 : List ℕ := [524287, 131071, 40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY171 : List ℕ := [1048573, 786431, 499711, 391711, 374783, 245417, 146891, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked171 : Erdos1052ElevenFourFast.search [(chunkX170, chunkY170, 14970497)] 192 chunkX171 chunkY171 1566847 = true := by
-  decide +kernel
-private theorem chunkKill171 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX171 chunkY171 1566847 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX170, chunkY170, 14970497)] ?_ 192 chunkX171 chunkY171 1566847 chunkChecked171
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill170 C
-
--- Chunk 172: 258 search states, depth 46.
 private def chunkX172 : List ℕ := [131071, 40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY172 : List ℕ := [499711, 391711, 374783, 245417, 146891, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked172 : Erdos1052ElevenFourFast.search [(chunkX169, chunkY169, 511703623), (chunkX171, chunkY171, 1566847)] 192 chunkX172 chunkY172 524287 = true := by
-  decide +kernel
-private theorem chunkKill172 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX172 chunkY172 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX169, chunkY169, 511703623), (chunkX171, chunkY171, 1566847)] ?_ 192 chunkX172 chunkY172 524287 chunkChecked172
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill169 C
-  · exact chunkKill171 C
-
--- Chunk 173: 270 search states, depth 39.
 private def chunkX173 : List ℕ := [131071, 40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY173 : List ℕ := [374783, 245417, 146891, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked173 : Erdos1052ElevenFourFast.search [(chunkX172, chunkY172, 524287)] 192 chunkX173 chunkY173 391711 = true := by
-  decide +kernel
-private theorem chunkKill173 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX173 chunkY173 391711 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX172, chunkY172, 524287)] ?_ 192 chunkX173 chunkY173 391711 chunkChecked173
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill172 C
-
--- Chunk 174: 309 search states, depth 21.
 private def chunkX174 : List ℕ := [40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY174 : List ℕ := [245417, 146891, 131071, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked174 : Erdos1052ElevenFourFast.search [] 192 chunkX174 chunkY174 374783 = true := by
-  decide +kernel
-private theorem chunkKill174 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX174 chunkY174 374783 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX174 chunkY174 374783 chunkChecked174
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 175: 336 search states, depth 28.
 private def chunkX175 : List ℕ := [40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY175 : List ℕ := [131071, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked175 : Erdos1052ElevenFourFast.search [(chunkX174, chunkY174, 374783)] 192 chunkX175 chunkY175 146891 = true := by
-  decide +kernel
-private theorem chunkKill175 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX175 chunkY175 146891 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX174, chunkY174, 374783)] ?_ 192 chunkX175 chunkY175 146891 chunkChecked175
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill174 C
-
--- Chunk 176: 291 search states, depth 36.
 private def chunkX176 : List ℕ := [12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY176 : List ℕ := [31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked176 : Erdos1052ElevenFourFast.search [(chunkX173, chunkY173, 391711), (chunkX175, chunkY175, 146891)] 192 chunkX176 chunkY176 40903 = true := by
-  decide +kernel
-private theorem chunkKill176 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX176 chunkY176 40903 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX173, chunkY173, 391711), (chunkX175, chunkY175, 146891)] ?_ 192 chunkX176 chunkY176 40903 chunkChecked176
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill173 C
-  · exact chunkKill175 C
-
--- Chunk 177: 468 search states, depth 47.
 private def chunkX177 : List ℕ := [5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY177 : List ℕ := [2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked177 : Erdos1052ElevenFourFast.search [(chunkX168, chunkY168, 524287), (chunkX176, chunkY176, 40903)] 192 chunkX177 chunkY177 6121 = true := by
-  decide +kernel
-private theorem chunkKill177 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX177 chunkY177 6121 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX168, chunkY168, 524287), (chunkX176, chunkY176, 40903)] ?_ 192 chunkX177 chunkY177 6121 chunkChecked177
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill168 C
-  · exact chunkKill176 C
-
--- Chunk 178: 257 search states, depth 17.
 private def chunkX178 : List ℕ := [8191, 6143, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY178 : List ℕ := [31231, 24571, 16381, 12241, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked178 : Erdos1052ElevenFourFast.search [] 192 chunkX178 chunkY178 131071 = true := by
-  decide +kernel
-private theorem chunkKill178 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX178 chunkY178 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX178 chunkY178 131071 chunkChecked178
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 179: 292 search states, depth 23.
 private def chunkX179 : List ℕ := [12241, 6143, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY179 : List ℕ := [24481, 8191, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked179 : Erdos1052ElevenFourFast.search [] 192 chunkX179 chunkY179 24571 = true := by
-  decide +kernel
-private theorem chunkKill179 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX179 chunkY179 24571 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX179 chunkY179 24571 chunkChecked179
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 180: 356 search states, depth 34.
 private def chunkX180 : List ℕ := [24481, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY180 : List ℕ := [374783, 245471, 131071, 31231, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked180 : Erdos1052ElevenFourFast.search [] 192 chunkX180 chunkY180 393143 = true := by
-  decide +kernel
-private theorem chunkKill180 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX180 chunkY180 393143 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX180 chunkY180 393143 chunkChecked180
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 181: 263 search states, depth 26.
 private def chunkX181 : List ℕ := [24481, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY181 : List ℕ := [131071, 31231, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked181 : Erdos1052ElevenFourFast.search [(chunkX180, chunkY180, 393143)] 192 chunkX181 chunkY181 245471 = true := by
-  decide +kernel
-private theorem chunkKill181 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX181 chunkY181 245471 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX180, chunkY180, 393143)] ?_ 192 chunkX181 chunkY181 245471 chunkChecked181
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill180 C
-
--- Chunk 182: 258 search states, depth 17.
 private def chunkX182 : List ℕ := [783421, 749543, 524287, 391711, 131071, 31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY182 : List ℕ := [1048573, 393143, 374771, 245471, 146891, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked182 : Erdos1052ElevenFourFast.search [] 192 chunkX182 chunkY182 4194271 = true := by
-  decide +kernel
-private theorem chunkKill182 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX182 chunkY182 4194271 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX182 chunkY182 4194271 chunkChecked182
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 183: 314 search states, depth 29.
 private def chunkX183 : List ℕ := [783421, 524287, 391711, 131071, 31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY183 : List ℕ := [786431, 749543, 393143, 374771, 245471, 146891, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked183 : Erdos1052ElevenFourFast.search [] 192 chunkX183 chunkY183 981887 = true := by
-  decide +kernel
-private theorem chunkKill183 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX183 chunkY183 981887 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX183 chunkY183 981887 chunkChecked183
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 184: 287 search states, depth 22.
 private def chunkX184 : List ℕ := [524287, 391711, 131071, 31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY184 : List ℕ := [749543, 393143, 374771, 245471, 146891, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked184 : Erdos1052ElevenFourFast.search [(chunkX183, chunkY183, 981887)] 192 chunkX184 chunkY184 783421 = true := by
-  decide +kernel
-private theorem chunkKill184 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX184 chunkY184 783421 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX183, chunkY183, 981887)] ?_ 192 chunkX184 chunkY184 783421 chunkChecked184
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill183 C
-
--- Chunk 185: 375 search states, depth 22.
 private def chunkX185 : List ℕ := [131071, 31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY185 : List ℕ := [374771, 245471, 146891, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked185 : Erdos1052ElevenFourFast.search [(chunkX182, chunkY182, 4194271), (chunkX184, chunkY184, 783421)] 192 chunkX185 chunkY185 391711 = true := by
-  decide +kernel
-private theorem chunkKill185 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX185 chunkY185 391711 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX182, chunkY182, 4194271), (chunkX184, chunkY184, 783421)] ?_ 192 chunkX185 chunkY185 391711 chunkChecked185
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill182 C
-  · exact chunkKill184 C
-
--- Chunk 186: 304 search states, depth 27.
 private def chunkX186 : List ℕ := [131071, 31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY186 : List ℕ := [146891, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked186 : Erdos1052ElevenFourFast.search [(chunkX185, chunkY185, 391711)] 192 chunkX186 chunkY186 245471 = true := by
-  decide +kernel
-private theorem chunkKill186 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX186 chunkY186 245471 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX185, chunkY185, 391711)] ?_ 192 chunkX186 chunkY186 245471 chunkChecked186
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill185 C
-
--- Chunk 187: 257 search states, depth 21.
 private def chunkX187 : List ℕ := [31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY187 : List ℕ := [146891, 131071, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked187 : Erdos1052ElevenFourFast.search [] 192 chunkX187 chunkY187 245471 = true := by
-  decide +kernel
-private theorem chunkKill187 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX187 chunkY187 245471 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX187 chunkY187 245471 chunkChecked187
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 188: 254 search states, depth 28.
 private def chunkX188 : List ℕ := [31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY188 : List ℕ := [24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked188 : Erdos1052ElevenFourFast.search [(chunkX186, chunkY186, 245471), (chunkX187, chunkY187, 245471)] 192 chunkX188 chunkY188 97927 = true := by
-  decide +kernel
-private theorem chunkKill188 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX188 chunkY188 97927 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX186, chunkY186, 245471), (chunkX187, chunkY187, 245471)] ?_ 192 chunkX188 chunkY188 97927 chunkChecked188
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill186 C
-  · exact chunkKill187 C
-
--- Chunk 189: 330 search states, depth 27.
 private def chunkX189 : List ℕ := [12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY189 : List ℕ := [6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked189 : Erdos1052ElevenFourFast.search [(chunkX181, chunkY181, 245471), (chunkX188, chunkY188, 97927)] 192 chunkX189 chunkY189 16381 = true := by
-  decide +kernel
-private theorem chunkKill189 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX189 chunkY189 16381 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX181, chunkY181, 245471), (chunkX188, chunkY188, 97927)] ?_ 192 chunkX189 chunkY189 16381 chunkChecked189
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill181 C
-  · exact chunkKill188 C
-
--- Chunk 190: 435 search states, depth 28.
 private def chunkX190 : List ℕ := [2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY190 : List ℕ := [2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked190 : Erdos1052ElevenFourFast.search [(chunkX177, chunkY177, 6121), (chunkX178, chunkY178, 131071), (chunkX179, chunkY179, 24571), (chunkX189, chunkY189, 16381)] 192 chunkX190 chunkY190 3061 = true := by
-  decide +kernel
-private theorem chunkKill190 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX190 chunkY190 3061 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX177, chunkY177, 6121), (chunkX178, chunkY178, 131071), (chunkX179, chunkY179, 24571), (chunkX189, chunkY189, 16381)] ?_ 192 chunkX190 chunkY190 3061 chunkChecked190
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill177 C
-  · exact chunkKill178 C
-  · exact chunkKill179 C
-  · exact chunkKill189 C
-
--- Chunk 191: 287 search states, depth 30.
 private def chunkX191 : List ℕ := [16381, 12241, 8191, 6121, 3061, 2927, 1531, 1279, 383, 61, 31, 5]
 private def chunkY191 : List ℕ := [2557, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked191 : Erdos1052ElevenFourFast.search [] 192 chunkX191 chunkY191 24481 = true := by
-  decide +kernel
-private theorem chunkKill191 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX191 chunkY191 24481 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX191 chunkY191 24481 chunkChecked191
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 192: 290 search states, depth 19.
 private def chunkX192 : List ℕ := [6121, 3061, 1531, 1279, 383, 61, 31, 5]
 private def chunkY192 : List ℕ := [2927, 2557, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked192 : Erdos1052ElevenFourFast.search [] 192 chunkX192 chunkY192 6143 = true := by
-  decide +kernel
-private theorem chunkKill192 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX192 chunkY192 6143 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX192 chunkY192 6143 chunkChecked192
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 193: 254 search states, depth 29.
 private def chunkX193 : List ℕ := [1531, 1279, 383, 61, 31, 5]
 private def chunkY193 : List ℕ := [487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked193 : Erdos1052ElevenFourFast.search [(chunkX125, chunkY125, 5113), (chunkX166, chunkY166, 3061), (chunkX167, chunkY167, 3061), (chunkX190, chunkY190, 3061), (chunkX191, chunkY191, 24481), (chunkX192, chunkY192, 6143)] 192 chunkX193 chunkY193 1951 = true := by
-  decide +kernel
-private theorem chunkKill193 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX193 chunkY193 1951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX125, chunkY125, 5113), (chunkX166, chunkY166, 3061), (chunkX167, chunkY167, 3061), (chunkX190, chunkY190, 3061), (chunkX191, chunkY191, 24481), (chunkX192, chunkY192, 6143)] ?_ 192 chunkX193 chunkY193 1951 chunkChecked193
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill125 C
-  · exact chunkKill166 C
-  · exact chunkKill167 C
-  · exact chunkKill190 C
-  · exact chunkKill191 C
-  · exact chunkKill192 C
-
--- Chunk 194: 341 search states, depth 35.
 private def chunkX194 : List ℕ := [262111, 131071, 15607, 9187, 8191, 5113, 2557, 2297, 1951, 1279, 383, 61, 31, 5]
 private def chunkY194 : List ℕ := [40903, 16381, 1531, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked194 : Erdos1052ElevenFourFast.search [] 192 chunkX194 chunkY194 293983 = true := by
-  decide +kernel
-private theorem chunkKill194 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX194 chunkY194 293983 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX194 chunkY194 293983 chunkChecked194
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 195: 295 search states, depth 24.
 private def chunkX195 : List ℕ := [1048447, 524287, 499423, 293983, 131071, 15607, 9187, 8191, 5113, 2557, 2297, 1951, 1279, 383, 61, 31, 5]
 private def chunkY195 : List ℕ := [1048573, 262111, 40903, 16381, 1531, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked195 : Erdos1052ElevenFourFast.search [] 192 chunkX195 chunkY195 2096893 = true := by
-  decide +kernel
-private theorem chunkKill195 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX195 chunkY195 2096893 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX195 chunkY195 2096893 chunkChecked195
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 196: 295 search states, depth 26.
 private def chunkX196 : List ℕ := [293983, 131071, 15607, 9187, 8191, 5113, 2557, 2297, 1951, 1279, 383, 61, 31, 5]
 private def chunkY196 : List ℕ := [262111, 40903, 16381, 1531, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked196 : Erdos1052ElevenFourFast.search [(chunkX195, chunkY195, 2096893)] 192 chunkX196 chunkY196 499423 = true := by
-  decide +kernel
-private theorem chunkKill196 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX196 chunkY196 499423 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX195, chunkY195, 2096893)] ?_ 192 chunkX196 chunkY196 499423 chunkChecked196
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill195 C
-
--- Chunk 197: 291 search states, depth 20.
 private def chunkX197 : List ℕ := [15607, 9187, 8191, 5113, 2557, 2297, 1951, 1279, 383, 61, 31, 5]
 private def chunkY197 : List ℕ := [40903, 16381, 1531, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked197 : Erdos1052ElevenFourFast.search [(chunkX194, chunkY194, 293983), (chunkX196, chunkY196, 499423)] 192 chunkX197 chunkY197 131071 = true := by
-  decide +kernel
-private theorem chunkKill197 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX197 chunkY197 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX194, chunkY194, 293983), (chunkX196, chunkY196, 499423)] ?_ 192 chunkX197 chunkY197 131071 chunkChecked197
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill194 C
-  · exact chunkKill196 C
-
--- Chunk 198: 272 search states, depth 31.
 private def chunkX198 : List ℕ := [5113, 2557, 2297, 1951, 1279, 383, 61, 31, 5]
 private def chunkY198 : List ℕ := [1531, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked198 : Erdos1052ElevenFourFast.search [(chunkX197, chunkY197, 131071)] 192 chunkX198 chunkY198 8191 = true := by
-  decide +kernel
-private theorem chunkKill198 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX198 chunkY198 8191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX197, chunkY197, 131071)] ?_ 192 chunkX198 chunkY198 8191 chunkChecked198
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill197 C
-
--- Chunk 199: 334 search states, depth 21.
 private def chunkX199 : List ℕ := [1279, 383, 61, 31, 5]
 private def chunkY199 : List ℕ := [1531, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked199 : Erdos1052ElevenFourFast.search [(chunkX198, chunkY198, 8191)] 192 chunkX199 chunkY199 1951 = true := by
-  decide +kernel
-private theorem chunkKill199 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX199 chunkY199 1951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX198, chunkY198, 8191)] ?_ 192 chunkX199 chunkY199 1951 chunkChecked199
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill198 C
-
--- Chunk 200: 252 search states, depth 19.
 private def chunkX200 : List ℕ := [3061, 1951, 1531, 383, 61, 31, 5]
 private def chunkY200 : List ℕ := [5119, 1279, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked200 : Erdos1052ElevenFourFast.search [] 192 chunkX200 chunkY200 6121 = true := by
-  decide +kernel
-private theorem chunkKill200 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX200 chunkY200 6121 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX200 chunkY200 6121 chunkChecked200
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 201: 269 search states, depth 22.
 private def chunkX201 : List ℕ := [1951, 1531, 383, 61, 31, 5]
 private def chunkY201 : List ℕ := [1279, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked201 : Erdos1052ElevenFourFast.search [(chunkX200, chunkY200, 6121)] 192 chunkX201 chunkY201 3061 = true := by
-  decide +kernel
-private theorem chunkKill201 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX201 chunkY201 3061 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX200, chunkY200, 6121)] ?_ 192 chunkX201 chunkY201 3061 chunkChecked201
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill200 C
-
--- Chunk 202: 285 search states, depth 31.
 private def chunkX202 : List ℕ := [383, 61, 31, 5]
 private def chunkY202 : List ℕ := [359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked202 : Erdos1052ElevenFourFast.search [(chunkX115, chunkY115, 2297), (chunkX193, chunkY193, 1951), (chunkX199, chunkY199, 1951), (chunkX201, chunkY201, 3061)] 192 chunkX202 chunkY202 479 = true := by
-  decide +kernel
-private theorem chunkKill202 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX202 chunkY202 479 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX115, chunkY115, 2297), (chunkX193, chunkY193, 1951), (chunkX199, chunkY199, 1951), (chunkX201, chunkY201, 3061)] ?_ 192 chunkX202 chunkY202 479 chunkChecked202
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill115 C
-  · exact chunkKill193 C
-  · exact chunkKill199 C
-  · exact chunkKill201 C
-
--- Chunk 203: 407 search states, depth 32.
 private def chunkX203 : List ℕ := [61, 31, 5]
 private def chunkY203 : List ℕ := [239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked203 : Erdos1052ElevenFourFast.search [(chunkX202, chunkY202, 479)] 192 chunkX203 chunkY203 359 = true := by
-  decide +kernel
-private theorem chunkKill203 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX203 chunkY203 359 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX202, chunkY202, 479)] ?_ 192 chunkX203 chunkY203 359 chunkChecked203
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill202 C
-
--- Chunk 204: 274 search states, depth 25.
 private def chunkX204 : List ℕ := [507901, 253951, 131071, 947, 127, 79, 31, 5]
 private def chunkY204 : List ℕ := [195071, 117427, 95231, 90911, 63487, 60607, 48767, 22727, 11903, 8191, 7873, 6143, 3967, 1523, 1487, 991, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked204 : Erdos1052ElevenFourFast.search [] 192 chunkX204 chunkY204 524287 = true := by
-  decide +kernel
-private theorem chunkKill204 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX204 chunkY204 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX204 chunkY204 524287 chunkChecked204
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 205: 255 search states, depth 25.
 private def chunkX205 : List ℕ := [131071, 947, 127, 79, 31, 5]
 private def chunkY205 : List ℕ := [195071, 117427, 95231, 90911, 63487, 60607, 48767, 22727, 11903, 8191, 7873, 6143, 3967, 1523, 1487, 991, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked205 : Erdos1052ElevenFourFast.search [(chunkX204, chunkY204, 524287)] 192 chunkX205 chunkY205 253951 = true := by
-  decide +kernel
-private theorem chunkKill205 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX205 chunkY205 253951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX204, chunkY204, 524287)] ?_ 192 chunkX205 chunkY205 253951 chunkChecked205
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill204 C
-
--- Chunk 206: 428 search states, depth 37.
 private def chunkX206 : List ℕ := [947, 127, 79, 31, 5]
 private def chunkY206 : List ℕ := [95231, 90911, 63487, 60607, 48767, 22727, 11903, 8191, 7873, 6143, 3967, 1523, 1487, 991, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked206 : Erdos1052ElevenFourFast.search [(chunkX205, chunkY205, 253951)] 192 chunkX206 chunkY206 117427 = true := by
-  decide +kernel
-private theorem chunkKill206 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX206 chunkY206 117427 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX205, chunkY205, 253951)] ?_ 192 chunkX206 chunkY206 117427 chunkChecked206
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill205 C
-
--- Chunk 207: 300 search states, depth 35.
 private def chunkX207 : List ℕ := [947, 127, 79, 31, 5]
 private def chunkY207 : List ℕ := [60607, 48767, 22727, 11903, 8191, 7873, 6143, 3967, 1523, 1487, 991, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked207 : Erdos1052ElevenFourFast.search [(chunkX206, chunkY206, 117427)] 192 chunkX207 chunkY207 63487 = true := by
-  decide +kernel
-private theorem chunkKill207 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX207 chunkY207 63487 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX206, chunkY206, 117427)] ?_ 192 chunkX207 chunkY207 63487 chunkChecked207
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill206 C
-
--- Chunk 208: 414 search states, depth 22.
 private def chunkX208 : List ℕ := [524287, 131071, 18287, 991, 127, 79, 31, 5]
 private def chunkY208 : List ℕ := [1048573, 156577, 17837, 10111, 8191, 7927, 7583, 6143, 2843, 1523, 1151, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked208 : Erdos1052ElevenFourFast.search [] 192 chunkX208 chunkY208 2029567 = true := by
-  decide +kernel
-private theorem chunkKill208 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX208 chunkY208 2029567 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX208 chunkY208 2029567 chunkChecked208
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 209: 384 search states, depth 36.
 private def chunkX209 : List ℕ := [991, 127, 79, 31, 5]
 private def chunkY209 : List ℕ := [17837, 10111, 8191, 7927, 7583, 6143, 2843, 1523, 1151, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked209 : Erdos1052ElevenFourFast.search [(chunkX208, chunkY208, 2029567)] 192 chunkX209 chunkY209 18287 = true := by
-  decide +kernel
-private theorem chunkKill209 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX209 chunkY209 18287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX208, chunkY208, 2029567)] ?_ 192 chunkX209 chunkY209 18287 chunkChecked209
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill208 C
-
--- Chunk 210: 262 search states, depth 28.
 private def chunkX210 : List ℕ := [524287, 131071, 80263, 16381, 8191, 1151, 127, 79, 31, 5]
 private def chunkY210 : List ℕ := [2283583, 1178623, 1048573, 253951, 78367, 63487, 10111, 7873, 4603, 3967, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked210 : Erdos1052ElevenFourFast.search [] 192 chunkX210 chunkY210 4194271 = true := by
-  decide +kernel
-private theorem chunkKill210 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX210 chunkY210 4194271 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX210 chunkY210 4194271 chunkChecked210
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 211: 300 search states, depth 19.
 private def chunkX211 : List ℕ := [131071, 16381, 8191, 1151, 127, 79, 31, 5]
 private def chunkY211 : List ℕ := [80263, 78367, 63487, 10111, 7873, 4603, 3967, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked211 : Erdos1052ElevenFourFast.search [] 192 chunkX211 chunkY211 253951 = true := by
-  decide +kernel
-private theorem chunkKill211 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX211 chunkY211 253951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX211 chunkY211 253951 chunkChecked211
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 212: 461 search states, depth 47.
 private def chunkX212 : List ℕ := [16381, 8191, 1151, 127, 79, 31, 5]
 private def chunkY212 : List ℕ := [63487, 10111, 7873, 4603, 3967, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked212 : Erdos1052ElevenFourFast.search [(chunkX210, chunkY210, 4194271), (chunkX211, chunkY211, 253951)] 192 chunkX212 chunkY212 78367 = true := by
-  decide +kernel
-private theorem chunkKill212 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX212 chunkY212 78367 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX210, chunkY210, 4194271), (chunkX211, chunkY211, 253951)] ?_ 192 chunkX212 chunkY212 78367 chunkChecked212
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill210 C
-  · exact chunkKill211 C
-
--- Chunk 213: 252 search states, depth 19.
 private def chunkX213 : List ℕ := [131071, 10111, 8191, 6143, 1487, 127, 79, 31, 5]
 private def chunkY213 : List ℕ := [24571, 16381, 1523, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked213 : Erdos1052ElevenFourFast.search [] 192 chunkX213 chunkY213 262111 = true := by
-  decide +kernel
-private theorem chunkKill213 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX213 chunkY213 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX213 chunkY213 262111 chunkChecked213
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 214: 297 search states, depth 22.
 private def chunkX214 : List ℕ := [131071, 24571, 16381, 8191, 6143, 1487, 127, 79, 31, 5]
 private def chunkY214 : List ℕ := [80263, 10111, 1523, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked214 : Erdos1052ElevenFourFast.search [] 192 chunkX214 chunkY214 469891 = true := by
-  decide +kernel
-private theorem chunkKill214 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX214 chunkY214 469891 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX214 chunkY214 469891 chunkChecked214
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 215: 309 search states, depth 33.
 private def chunkX215 : List ℕ := [1487, 127, 79, 31, 5]
 private def chunkY215 : List ℕ := [1523, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked215 : Erdos1052ElevenFourFast.search [(chunkX213, chunkY213, 262111), (chunkX214, chunkY214, 469891)] 192 chunkX215 chunkY215 6143 = true := by
-  decide +kernel
-private theorem chunkKill215 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX215 chunkY215 6143 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX213, chunkY213, 262111), (chunkX214, chunkY214, 469891)] ?_ 192 chunkX215 chunkY215 6143 chunkChecked215
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill213 C
-  · exact chunkKill214 C
-
--- Chunk 216: 302 search states, depth 26.
 private def chunkX216 : List ℕ := [524287, 6143, 3967, 1523, 127, 79, 31, 5]
 private def chunkY216 : List ℕ := [1048573, 131071, 126943, 24571, 10111, 8191, 7933, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked216 : Erdos1052ElevenFourFast.search [] 192 chunkX216 chunkY216 1572607 = true := by
-  decide +kernel
-private theorem chunkKill216 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX216 chunkY216 1572607 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX216 chunkY216 1572607 chunkChecked216
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 217: 360 search states, depth 31.
 private def chunkX217 : List ℕ := [1015423, 524287, 131071, 36551, 7933, 3967, 1523, 127, 79, 31, 5]
 private def chunkY217 : List ℕ := [146203, 63463, 10111, 9137, 8191, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked217 : Erdos1052ElevenFourFast.search [] 192 chunkX217 chunkY217 1048573 = true := by
-  decide +kernel
-private theorem chunkKill217 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX217 chunkY217 1048573 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX217 chunkY217 1048573 chunkChecked217
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 218: 352 search states, depth 28.
 private def chunkX218 : List ℕ := [7933, 3967, 1523, 127, 79, 31, 5]
 private def chunkY218 : List ℕ := [10111, 9137, 8191, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked218 : Erdos1052ElevenFourFast.search [(chunkX217, chunkY217, 1048573)] 192 chunkX218 chunkY218 36551 = true := by
-  decide +kernel
-private theorem chunkKill218 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX218 chunkY218 36551 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX217, chunkY217, 1048573)] ?_ 192 chunkX218 chunkY218 36551 chunkChecked218
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill217 C
-
--- Chunk 219: 469 search states, depth 39.
 private def chunkX219 : List ℕ := [131071, 126943, 36551, 8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY219 : List ℕ := [1294177, 1048447, 524287, 262111, 146203, 23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked219 : Erdos1052ElevenFourFast.search [] 192 chunkX219 chunkY219 2339263 = true := by
-  decide +kernel
-private theorem chunkKill219 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX219 chunkY219 2339263 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX219 chunkY219 2339263 chunkChecked219
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 220: 359 search states, depth 44.
 private def chunkX220 : List ℕ := [126943, 36551, 8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY220 : List ℕ := [146203, 131071, 23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked220 : Erdos1052ElevenFourFast.search [] 192 chunkX220 chunkY220 262111 = true := by
-  decide +kernel
-private theorem chunkKill220 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX220 chunkY220 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX220 chunkY220 262111 chunkChecked220
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 221: 314 search states, depth 27.
 private def chunkX221 : List ℕ := [146203, 131071, 36551, 8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY221 : List ℕ := [524287, 262111, 126943, 23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked221 : Erdos1052ElevenFourFast.search [] 192 chunkX221 chunkY221 1048447 = true := by
-  decide +kernel
-private theorem chunkKill221 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX221 chunkY221 1048447 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX221 chunkY221 1048447 chunkChecked221
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 222: 291 search states, depth 36.
 private def chunkX222 : List ℕ := [16777183, 4194271, 2339263, 524287, 524221, 262111, 131071, 36551, 8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY222 : List ℕ := [33554167, 18714103, 2588671, 2031103, 1048573, 146203, 126943, 23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked222 : Erdos1052ElevenFourFast.search [] 192 chunkX222 chunkY222 299425663 = true := by
-  decide +kernel
-private theorem chunkKill222 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX222 chunkY222 299425663 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX222 chunkY222 299425663 chunkChecked222
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 223: 354 search states, depth 38.
 private def chunkX223 : List ℕ := [524287, 524221, 262111, 131071, 36551, 8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY223 : List ℕ := [2031103, 1048573, 146203, 126943, 23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked223 : Erdos1052ElevenFourFast.search [(chunkX222, chunkY222, 299425663)] 192 chunkX223 chunkY223 2339263 = true := by
-  decide +kernel
-private theorem chunkKill223 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX223 chunkY223 2339263 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX222, chunkY222, 299425663)] ?_ 192 chunkX223 chunkY223 2339263 chunkChecked223
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill222 C
-
--- Chunk 224: 321 search states, depth 25.
 private def chunkX224 : List ℕ := [524287, 262111, 131071, 36551, 8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY224 : List ℕ := [524221, 146203, 126943, 23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked224 : Erdos1052ElevenFourFast.search [] 192 chunkX224 chunkY224 1048573 = true := by
-  decide +kernel
-private theorem chunkKill224 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX224 chunkY224 1048573 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX224 chunkY224 1048573 chunkChecked224
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 225: 293 search states, depth 15.
 private def chunkX225 : List ℕ := [524287, 131071, 36551, 8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY225 : List ℕ := [262111, 146203, 126943, 23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked225 : Erdos1052ElevenFourFast.search [] 192 chunkX225 chunkY225 1048447 = true := by
-  decide +kernel
-private theorem chunkKill225 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX225 chunkY225 1048447 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX225 chunkY225 1048447 chunkChecked225
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 226: 252 search states, depth 30.
 private def chunkX226 : List ℕ := [146203, 36551, 8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY226 : List ℕ := [131071, 126943, 23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked226 : Erdos1052ElevenFourFast.search [] 192 chunkX226 chunkY226 262111 = true := by
-  decide +kernel
-private theorem chunkKill226 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX226 chunkY226 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX226 chunkY226 262111 chunkChecked226
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 227: 283 search states, depth 34.
 private def chunkX227 : List ℕ := [36551, 8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY227 : List ℕ := [126943, 23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked227 : Erdos1052ElevenFourFast.search [(chunkX221, chunkY221, 1048447), (chunkX223, chunkY223, 2339263), (chunkX224, chunkY224, 1048573), (chunkX225, chunkY225, 1048447), (chunkX226, chunkY226, 262111)] 192 chunkX227 chunkY227 131071 = true := by
-  decide +kernel
-private theorem chunkKill227 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX227 chunkY227 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX221, chunkY221, 1048447), (chunkX223, chunkY223, 2339263), (chunkX224, chunkY224, 1048573), (chunkX225, chunkY225, 1048447), (chunkX226, chunkY226, 262111)] ?_ 192 chunkX227 chunkY227 131071 chunkChecked227
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill221 C
-  · exact chunkKill223 C
-  · exact chunkKill224 C
-  · exact chunkKill225 C
-  · exact chunkKill226 C
-
--- Chunk 228: 346 search states, depth 39.
 private def chunkX228 : List ℕ := [8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY228 : List ℕ := [23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked228 : Erdos1052ElevenFourFast.search [(chunkX219, chunkY219, 2339263), (chunkX220, chunkY220, 262111), (chunkX227, chunkY227, 131071)] 192 chunkX228 chunkY228 36551 = true := by
-  decide +kernel
-private theorem chunkKill228 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX228 chunkY228 36551 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX219, chunkY219, 2339263), (chunkX220, chunkY220, 262111), (chunkX227, chunkY227, 131071)] ?_ 192 chunkX228 chunkY228 36551 chunkChecked228
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill219 C
-  · exact chunkKill220 C
-  · exact chunkKill227 C
-
--- Chunk 229: 293 search states, depth 37.
 private def chunkX229 : List ℕ := [3967, 1523, 127, 79, 31, 5]
 private def chunkY229 : List ℕ := [7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked229 : Erdos1052ElevenFourFast.search [(chunkX228, chunkY228, 36551)] 192 chunkX229 chunkY229 8191 = true := by
-  decide +kernel
-private theorem chunkKill229 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX229 chunkY229 8191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX228, chunkY228, 36551)] ?_ 192 chunkX229 chunkY229 8191 chunkChecked229
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill228 C
-
--- Chunk 230: 368 search states, depth 51.
 private def chunkX230 : List ℕ := [3967, 1523, 127, 79, 31, 5]
 private def chunkY230 : List ℕ := [1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked230 : Erdos1052ElevenFourFast.search [(chunkX216, chunkY216, 1572607), (chunkX218, chunkY218, 36551), (chunkX229, chunkY229, 8191)] 192 chunkX230 chunkY230 6091 = true := by
-  decide +kernel
-private theorem chunkKill230 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX230 chunkY230 6091 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX216, chunkY216, 1572607), (chunkX218, chunkY218, 36551), (chunkX229, chunkY229, 8191)] ?_ 192 chunkX230 chunkY230 6091 chunkChecked230
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill216 C
-  · exact chunkKill218 C
-  · exact chunkKill229 C
-
--- Chunk 231: 251 search states, depth 33.
 private def chunkX231 : List ℕ := [2147483647, 1987903471, 124243967, 1048573, 1048447, 524287, 194911, 131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY231 : List ℕ := [2147477503, 67108351, 24948607, 20707327, 12189503, 6291437, 6290681, 4194271, 2096893, 786431, 262111, 196583, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked231 : Erdos1052ElevenFourFast.search [] 192 chunkX231 chunkY231 8588877823 = true := by
-  decide +kernel
-private theorem chunkKill231 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX231 chunkY231 8588877823 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX231 chunkY231 8588877823 chunkChecked231
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 232: 302 search states, depth 37.
 private def chunkX232 : List ℕ := [124243967, 1048573, 1048447, 524287, 194911, 131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY232 : List ℕ := [67108351, 24948607, 20707327, 12189503, 6291437, 6290681, 4194271, 2096893, 786431, 262111, 196583, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked232 : Erdos1052ElevenFourFast.search [(chunkX231, chunkY231, 8588877823)] 192 chunkX232 chunkY232 1987903471 = true := by
-  decide +kernel
-private theorem chunkKill232 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX232 chunkY232 1987903471 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX231, chunkY231, 8588877823)] ?_ 192 chunkX232 chunkY232 1987903471 chunkChecked232
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill231 C
-
--- Chunk 233: 337 search states, depth 22.
 private def chunkX233 : List ℕ := [4194271, 2096893, 1048447, 524287, 194911, 131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY233 : List ℕ := [3145721, 1048573, 786431, 262111, 196583, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked233 : Erdos1052ElevenFourFast.search [] 192 chunkX233 chunkY233 12189503 = true := by
-  decide +kernel
-private theorem chunkKill233 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX233 chunkY233 12189503 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX233 chunkY233 12189503 chunkChecked233
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 234: 335 search states, depth 19.
 private def chunkX234 : List ℕ := [1048447, 524287, 194911, 131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY234 : List ℕ := [1048573, 786431, 262111, 196583, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked234 : Erdos1052ElevenFourFast.search [(chunkX233, chunkY233, 12189503)] 192 chunkX234 chunkY234 2096893 = true := by
-  decide +kernel
-private theorem chunkKill234 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX234 chunkY234 2096893 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX233, chunkY233, 12189503)] ?_ 192 chunkX234 chunkY234 2096893 chunkChecked234
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill233 C
-
--- Chunk 235: 304 search states, depth 41.
 private def chunkX235 : List ℕ := [524287, 194911, 131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY235 : List ℕ := [262111, 196583, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked235 : Erdos1052ElevenFourFast.search [(chunkX232, chunkY232, 1987903471), (chunkX234, chunkY234, 2096893)] 192 chunkX235 chunkY235 786431 = true := by
-  decide +kernel
-private theorem chunkKill235 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX235 chunkY235 786431 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX232, chunkY232, 1987903471), (chunkX234, chunkY234, 2096893)] ?_ 192 chunkX235 chunkY235 786431 chunkChecked235
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill232 C
-  · exact chunkKill234 C
-
--- Chunk 236: 348 search states, depth 29.
 private def chunkX236 : List ℕ := [4194271, 1048573, 524287, 524221, 262111, 131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY236 : List ℕ := [6291437, 786431, 292367, 196583, 194911, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked236 : Erdos1052ElevenFourFast.search [] 192 chunkX236 chunkY236 12189503 = true := by
-  decide +kernel
-private theorem chunkKill236 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX236 chunkY236 12189503 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX236 chunkY236 12189503 chunkChecked236
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 237: 261 search states, depth 29.
 private def chunkX237 : List ℕ := [524221, 262111, 131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY237 : List ℕ := [292367, 196583, 194911, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked237 : Erdos1052ElevenFourFast.search [(chunkX236, chunkY236, 12189503)] 192 chunkX237 chunkY237 524287 = true := by
-  decide +kernel
-private theorem chunkKill237 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX237 chunkY237 524287 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX236, chunkY236, 12189503)] ?_ 192 chunkX237 chunkY237 524287 chunkChecked237
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill236 C
-
--- Chunk 238: 257 search states, depth 21.
 private def chunkX238 : List ℕ := [131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY238 : List ℕ := [196583, 194911, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked238 : Erdos1052ElevenFourFast.search [(chunkX237, chunkY237, 524287)] 192 chunkX238 chunkY238 262111 = true := by
-  decide +kernel
-private theorem chunkKill238 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX238 chunkY238 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX237, chunkY237, 524287)] ?_ 192 chunkX238 chunkY238 262111 chunkChecked238
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill237 C
-
--- Chunk 239: 303 search states, depth 49.
 private def chunkX239 : List ℕ := [131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY239 : List ℕ := [73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked239 : Erdos1052ElevenFourFast.search [(chunkX235, chunkY235, 786431), (chunkX238, chunkY238, 262111)] 192 chunkX239 chunkY239 194911 = true := by
-  decide +kernel
-private theorem chunkKill239 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX239 chunkY239 194911 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX235, chunkY235, 786431), (chunkX238, chunkY238, 262111)] ?_ 192 chunkX239 chunkY239 194911 chunkChecked239
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill235 C
-  · exact chunkKill238 C
-
--- Chunk 240: 295 search states, depth 18.
 private def chunkX240 : List ℕ := [63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY240 : List ℕ := [131071, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked240 : Erdos1052ElevenFourFast.search [] 192 chunkX240 chunkY240 194911 = true := by
-  decide +kernel
-private theorem chunkKill240 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX240 chunkY240 194911 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX240 chunkY240 194911 chunkChecked240
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 241: 263 search states, depth 31.
 private def chunkX241 : List ℕ := [524287, 262111, 253951, 131071, 73091, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY241 : List ℕ := [524221, 507901, 292363, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked241 : Erdos1052ElevenFourFast.search [] 192 chunkX241 chunkY241 1048573 = true := by
-  decide +kernel
-private theorem chunkKill241 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX241 chunkY241 1048573 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX241 chunkY241 1048573 chunkChecked241
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 242: 273 search states, depth 35.
 private def chunkX242 : List ℕ := [2096893, 1048447, 524287, 292363, 253951, 131071, 73091, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY242 : List ℕ := [1048573, 507901, 262111, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked242 : Erdos1052ElevenFourFast.search [] 192 chunkX242 chunkY242 4194271 = true := by
-  decide +kernel
-private theorem chunkKill242 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX242 chunkY242 4194271 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX242 chunkY242 4194271 chunkChecked242
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 243: 306 search states, depth 25.
 private def chunkX243 : List ℕ := [292363, 253951, 131071, 73091, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY243 : List ℕ := [262111, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked243 : Erdos1052ElevenFourFast.search [(chunkX242, chunkY242, 4194271)] 192 chunkX243 chunkY243 507901 = true := by
-  decide +kernel
-private theorem chunkKill243 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX243 chunkY243 507901 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX242, chunkY242, 4194271)] ?_ 192 chunkX243 chunkY243 507901 chunkChecked243
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill242 C
-
--- Chunk 244: 361 search states, depth 24.
 private def chunkX244 : List ℕ := [131071, 73091, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY244 : List ℕ := [63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked244 : Erdos1052ElevenFourFast.search [(chunkX241, chunkY241, 1048573), (chunkX243, chunkY243, 507901)] 192 chunkX244 chunkY244 253951 = true := by
-  decide +kernel
-private theorem chunkKill244 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX244 chunkY244 253951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX241, chunkY241, 1048573), (chunkX243, chunkY243, 507901)] ?_ 192 chunkX244 chunkY244 253951 chunkChecked244
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill241 C
-  · exact chunkKill243 C
-
--- Chunk 245: 298 search states, depth 19.
 private def chunkX245 : List ℕ := [73091, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY245 : List ℕ := [131071, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked245 : Erdos1052ElevenFourFast.search [] 192 chunkX245 chunkY245 253951 = true := by
-  decide +kernel
-private theorem chunkKill245 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX245 chunkY245 253951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX245 chunkY245 253951 chunkChecked245
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 246: 289 search states, depth 18.
 private def chunkX246 : List ℕ := [194911, 131071, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY246 : List ℕ := [196583, 95231, 73091, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked246 : Erdos1052ElevenFourFast.search [] 192 chunkX246 chunkY246 253951 = true := by
-  decide +kernel
-private theorem chunkKill246 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX246 chunkY246 253951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX246 chunkY246 253951 chunkChecked246
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 247: 301 search states, depth 17.
 private def chunkX247 : List ℕ := [131071, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY247 : List ℕ := [196583, 194911, 95231, 73091, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked247 : Erdos1052ElevenFourFast.search [] 192 chunkX247 chunkY247 253951 = true := by
-  decide +kernel
-private theorem chunkKill247 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX247 chunkY247 253951 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX247 chunkY247 253951 chunkChecked247
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 248: 251 search states, depth 20.
 private def chunkX248 : List ℕ := [10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY248 : List ℕ := [131071, 95231, 73091, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked248 : Erdos1052ElevenFourFast.search [] 192 chunkX248 chunkY248 131071 = true := by
-  decide +kernel
-private theorem chunkKill248 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX248 chunkY248 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX248 chunkY248 131071 chunkChecked248
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 249: 327 search states, depth 27.
 private def chunkX249 : List ℕ := [10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY249 : List ℕ := [73091, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked249 : Erdos1052ElevenFourFast.search [(chunkX246, chunkY246, 253951), (chunkX247, chunkY247, 253951), (chunkX248, chunkY248, 131071)] 192 chunkX249 chunkY249 95231 = true := by
-  decide +kernel
-private theorem chunkKill249 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX249 chunkY249 95231 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX246, chunkY246, 253951), (chunkX247, chunkY247, 253951), (chunkX248, chunkY248, 131071)] ?_ 192 chunkX249 chunkY249 95231 chunkChecked249
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill246 C
-  · exact chunkKill247 C
-  · exact chunkKill248 C
-
--- Chunk 250: 277 search states, depth 24.
 private def chunkX250 : List ℕ := [8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY250 : List ℕ := [10111, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked250 : Erdos1052ElevenFourFast.search [] 192 chunkX250 chunkY250 11903 = true := by
-  decide +kernel
-private theorem chunkKill250 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX250 chunkY250 11903 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX250 chunkY250 11903 chunkChecked250
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 251: 299 search states, depth 43.
 private def chunkX251 : List ℕ := [6091, 1523, 127, 79, 31, 5]
 private def chunkY251 : List ℕ := [3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked251 : Erdos1052ElevenFourFast.search [(chunkX239, chunkY239, 194911), (chunkX240, chunkY240, 194911), (chunkX244, chunkY244, 253951), (chunkX245, chunkY245, 253951), (chunkX249, chunkY249, 95231), (chunkX250, chunkY250, 11903)] 192 chunkX251 chunkY251 6143 = true := by
-  decide +kernel
-private theorem chunkKill251 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX251 chunkY251 6143 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX239, chunkY239, 194911), (chunkX240, chunkY240, 194911), (chunkX244, chunkY244, 253951), (chunkX245, chunkY245, 253951), (chunkX249, chunkY249, 95231), (chunkX250, chunkY250, 11903)] ?_ 192 chunkX251 chunkY251 6143 chunkChecked251
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill239 C
-  · exact chunkKill240 C
-  · exact chunkKill244 C
-  · exact chunkKill245 C
-  · exact chunkKill249 C
-  · exact chunkKill250 C
-
--- Chunk 252: 338 search states, depth 21.
 private def chunkX252 : List ℕ := [10111, 8191, 6143, 1523, 127, 79, 31, 5]
 private def chunkY252 : List ℕ := [24571, 16381, 6091, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked252 : Erdos1052ElevenFourFast.search [] 192 chunkX252 chunkY252 63487 = true := by
-  decide +kernel
-private theorem chunkKill252 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX252 chunkY252 63487 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX252 chunkY252 63487 chunkChecked252
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 253: 338 search states, depth 25.
 private def chunkX253 : List ℕ := [24571, 16381, 8191, 6143, 1523, 127, 79, 31, 5]
 private def chunkY253 : List ℕ := [10111, 6091, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked253 : Erdos1052ElevenFourFast.search [] 192 chunkX253 chunkY253 63487 = true := by
-  decide +kernel
-private theorem chunkKill253 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX253 chunkY253 63487 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX253 chunkY253 63487 chunkChecked253
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 254: 314 search states, depth 33.
 private def chunkX254 : List ℕ := [131071, 16381, 10111, 9137, 8191, 1523, 127, 79, 31, 5]
 private def chunkY254 : List ℕ := [63487, 7583, 6143, 6091, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked254 : Erdos1052ElevenFourFast.search [] 192 chunkX254 chunkY254 146191 = true := by
-  decide +kernel
-private theorem chunkKill254 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX254 chunkY254 146191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX254 chunkY254 146191 chunkChecked254
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 255: 346 search states, depth 34.
 private def chunkX255 : List ℕ := [16381, 10111, 9137, 8191, 1523, 127, 79, 31, 5]
 private def chunkY255 : List ℕ := [7583, 6143, 6091, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked255 : Erdos1052ElevenFourFast.search [(chunkX254, chunkY254, 146191)] 192 chunkX255 chunkY255 63487 = true := by
-  decide +kernel
-private theorem chunkKill255 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX255 chunkY255 63487 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX254, chunkY254, 146191)] ?_ 192 chunkX255 chunkY255 63487 chunkChecked255
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill254 C
-
--- Chunk 256: 340 search states, depth 22.
 private def chunkX256 : List ℕ := [1523, 127, 79, 31, 5]
 private def chunkY256 : List ℕ := [6091, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked256 : Erdos1052ElevenFourFast.search [(chunkX252, chunkY252, 63487), (chunkX253, chunkY253, 63487), (chunkX255, chunkY255, 63487)] 192 chunkX256 chunkY256 6143 = true := by
-  decide +kernel
-private theorem chunkKill256 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX256 chunkY256 6143 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX252, chunkY252, 63487), (chunkX253, chunkY253, 63487), (chunkX255, chunkY255, 63487)] ?_ 192 chunkX256 chunkY256 6143 chunkChecked256
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill252 C
-  · exact chunkKill253 C
-  · exact chunkKill255 C
-
--- Chunk 257: 384 search states, depth 21.
 private def chunkX257 : List ℕ := [3967, 127, 79, 31, 5]
 private def chunkY257 : List ℕ := [2843, 1523, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked257 : Erdos1052ElevenFourFast.search [] 192 chunkX257 chunkY257 6143 = true := by
-  decide +kernel
-private theorem chunkKill257 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX257 chunkY257 6143 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX257 chunkY257 6143 chunkChecked257
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 258: 254 search states, depth 19.
 private def chunkX258 : List ℕ := [127, 79, 31, 5]
 private def chunkY258 : List ℕ := [3967, 2843, 1523, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked258 : Erdos1052ElevenFourFast.search [] 192 chunkX258 chunkY258 4463 = true := by
-  decide +kernel
-private theorem chunkKill258 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX258 chunkY258 4463 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX258 chunkY258 4463 chunkChecked258
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 259: 323 search states, depth 39.
 private def chunkX259 : List ℕ := [127, 79, 31, 5]
 private def chunkY259 : List ℕ := [991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked259 : Erdos1052ElevenFourFast.search [(chunkX212, chunkY212, 78367), (chunkX215, chunkY215, 6143), (chunkX230, chunkY230, 6091), (chunkX251, chunkY251, 6143), (chunkX256, chunkY256, 6143), (chunkX257, chunkY257, 6143), (chunkX258, chunkY258, 4463)] 192 chunkX259 chunkY259 1151 = true := by
-  decide +kernel
-private theorem chunkKill259 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX259 chunkY259 1151 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX212, chunkY212, 78367), (chunkX215, chunkY215, 6143), (chunkX230, chunkY230, 6091), (chunkX251, chunkY251, 6143), (chunkX256, chunkY256, 6143), (chunkX257, chunkY257, 6143), (chunkX258, chunkY258, 4463)] ?_ 192 chunkX259 chunkY259 1151 chunkChecked259
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill212 C
-  · exact chunkKill215 C
-  · exact chunkKill230 C
-  · exact chunkKill251 C
-  · exact chunkKill256 C
-  · exact chunkKill257 C
-  · exact chunkKill258 C
-
--- Chunk 260: 376 search states, depth 82.
 private def chunkX260 : List ℕ := [127, 79, 31, 5]
 private def chunkY260 : List ℕ := [761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked260 : Erdos1052ElevenFourFast.search [(chunkX207, chunkY207, 63487), (chunkX209, chunkY209, 18287), (chunkX259, chunkY259, 1151)] 192 chunkX260 chunkY260 947 = true := by
-  decide +kernel
-private theorem chunkKill260 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX260 chunkY260 947 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX207, chunkY207, 63487), (chunkX209, chunkY209, 18287), (chunkX259, chunkY259, 1151)] ?_ 192 chunkX260 chunkY260 947 chunkChecked260
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill207 C
-  · exact chunkKill209 C
-  · exact chunkKill259 C
-
--- Chunk 261: 258 search states, depth 27.
 private def chunkX261 : List ℕ := [8191, 941, 743, 157, 79, 31, 5]
 private def chunkY261 : List ℕ := [16381, 11887, 2971, 557, 383, 313, 191, 127, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked261 : Erdos1052ElevenFourFast.search [] 192 chunkX261 chunkY261 60223 = true := by
-  decide +kernel
-private theorem chunkKill261 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX261 chunkY261 60223 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX261 chunkY261 60223 chunkChecked261
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 262: 272 search states, depth 34.
 private def chunkX262 : List ℕ := [991, 941, 157, 79, 31, 5]
 private def chunkY262 : List ℕ := [743, 557, 383, 313, 191, 127, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked262 : Erdos1052ElevenFourFast.search [] 192 chunkX262 chunkY262 6143 = true := by
-  decide +kernel
-private theorem chunkKill262 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX262 chunkY262 6143 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX262 chunkY262 6143 chunkChecked262
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 263: 252 search states, depth 28.
 private def chunkX263 : List ℕ := [991, 157, 79, 31, 5]
 private def chunkY263 : List ℕ := [941, 743, 557, 383, 313, 191, 127, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked263 : Erdos1052ElevenFourFast.search [] 192 chunkX263 chunkY263 1151 = true := by
-  decide +kernel
-private theorem chunkKill263 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX263 chunkY263 1151 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX263 chunkY263 1151 chunkChecked263
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 264: 375 search states, depth 27.
 private def chunkX264 : List ℕ := [157, 79, 31, 5]
 private def chunkY264 : List ℕ := [557, 383, 313, 191, 127, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked264 : Erdos1052ElevenFourFast.search [(chunkX261, chunkY261, 60223), (chunkX262, chunkY262, 6143), (chunkX263, chunkY263, 1151)] 192 chunkX264 chunkY264 743 = true := by
-  decide +kernel
-private theorem chunkKill264 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX264 chunkY264 743 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX261, chunkY261, 60223), (chunkX262, chunkY262, 6143), (chunkX263, chunkY263, 1151)] ?_ 192 chunkX264 chunkY264 743 chunkChecked264
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill261 C
-  · exact chunkKill262 C
-  · exact chunkKill263 C
-
--- Chunk 265: 259 search states, depth 25.
 private def chunkX265 : List ℕ := [3967, 1531, 383, 191, 79, 31, 5]
 private def chunkY265 : List ℕ := [3061, 991, 631, 157, 127, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked265 : Erdos1052ElevenFourFast.search [] 192 chunkX265 chunkY265 7933 = true := by
-  decide +kernel
-private theorem chunkKill265 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX265 chunkY265 7933 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX265 chunkY265 7933 chunkChecked265
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 266: 294 search states, depth 37.
 private def chunkX266 : List ℕ := [383, 191, 79, 31, 5]
 private def chunkY266 : List ℕ := [991, 631, 157, 127, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked266 : Erdos1052ElevenFourFast.search [(chunkX265, chunkY265, 7933)] 192 chunkX266 chunkY266 1531 = true := by
-  decide +kernel
-private theorem chunkKill266 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX266 chunkY266 1531 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX265, chunkY265, 7933)] ?_ 192 chunkX266 chunkY266 1531 chunkChecked266
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill265 C
-
--- Chunk 267: 407 search states, depth 29.
 private def chunkX267 : List ℕ := [79, 31, 5]
 private def chunkY267 : List ℕ := [157, 127, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked267 : Erdos1052ElevenFourFast.search [(chunkX266, chunkY266, 1531)] 192 chunkX267 chunkY267 191 = true := by
-  decide +kernel
-private theorem chunkKill267 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX267 chunkY267 191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX266, chunkY266, 1531)] ?_ 192 chunkX267 chunkY267 191 chunkChecked267
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill266 C
-
--- Chunk 268: 387 search states, depth 25.
 private def chunkX268 : List ℕ := [127, 31, 5]
 private def chunkY268 : List ℕ := [179, 89, 79, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked268 : Erdos1052ElevenFourFast.search [] 192 chunkX268 chunkY268 191 = true := by
-  decide +kernel
-private theorem chunkKill268 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX268 chunkY268 191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX268 chunkY268 191 chunkChecked268
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 269: 308 search states, depth 26.
 private def chunkX269 : List ℕ := [31, 5]
 private def chunkY269 : List ℕ := [61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked269 : Erdos1052ElevenFourFast.search [(chunkX260, chunkY260, 947), (chunkX264, chunkY264, 743), (chunkX267, chunkY267, 191), (chunkX268, chunkY268, 191)] 192 chunkX269 chunkY269 71 = true := by
-  decide +kernel
-private theorem chunkKill269 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX269 chunkY269 71 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX260, chunkY260, 947), (chunkX264, chunkY264, 743), (chunkX267, chunkY267, 191), (chunkX268, chunkY268, 191)] ?_ 192 chunkX269 chunkY269 71 chunkChecked269
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill260 C
-  · exact chunkKill264 C
-  · exact chunkKill267 C
-  · exact chunkKill268 C
-
--- Chunk 270: 266 search states, depth 85.
 private def chunkX270 : List ℕ := [31, 5]
 private def chunkY270 : List ℕ := [29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked270 : Erdos1052ElevenFourFast.search [(chunkX96, chunkY96, 383), (chunkX97, chunkY97, 353), (chunkX105, chunkY105, 131071), (chunkX107, chunkY107, 1951), (chunkX203, chunkY203, 359), (chunkX269, chunkY269, 71)] 192 chunkX270 chunkY270 47 = true := by
-  decide +kernel
-private theorem chunkKill270 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX270 chunkY270 47 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX96, chunkY96, 383), (chunkX97, chunkY97, 353), (chunkX105, chunkY105, 131071), (chunkX107, chunkY107, 1951), (chunkX203, chunkY203, 359), (chunkX269, chunkY269, 71)] ?_ 192 chunkX270 chunkY270 47 chunkChecked270
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill96 C
-  · exact chunkKill97 C
-  · exact chunkKill105 C
-  · exact chunkKill107 C
-  · exact chunkKill203 C
-  · exact chunkKill269 C
-
--- Chunk 271: 407 search states, depth 34.
 private def chunkX271 : List ℕ := [524287, 388111, 131071, 16381, 8191, 191, 157, 127, 79, 47, 5]
 private def chunkY271 : List ℕ := [39877, 5023, 751, 313, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked271 : Erdos1052ElevenFourFast.search [] 192 chunkX271 chunkY271 770047 = true := by
-  decide +kernel
-private theorem chunkKill271 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX271 chunkY271 770047 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX271 chunkY271 770047 chunkChecked271
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 272: 278 search states, depth 19.
 private def chunkX272 : List ℕ := [16381, 8191, 191, 157, 127, 79, 47, 5]
 private def chunkY272 : List ℕ := [39877, 5023, 751, 313, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked272 : Erdos1052ElevenFourFast.search [(chunkX271, chunkY271, 770047)] 192 chunkX272 chunkY272 131071 = true := by
-  decide +kernel
-private theorem chunkKill272 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX272 chunkY272 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX271, chunkY271, 770047)] ?_ 192 chunkX272 chunkY272 131071 chunkChecked272
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill271 C
-
--- Chunk 273: 262 search states, depth 38.
 private def chunkX273 : List ℕ := [262111, 24571, 8191, 6143, 6007, 2503, 751, 313, 157, 127, 79, 47, 5]
 private def chunkY273 : List ℕ := [131071, 20023, 16381, 1877, 1523, 761, 563, 383, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked273 : Erdos1052ElevenFourFast.search [] 192 chunkX273 chunkY273 524221 = true := by
-  decide +kernel
-private theorem chunkKill273 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX273 chunkY273 524221 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX273 chunkY273 524221 chunkChecked273
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 274: 255 search states, depth 34.
 private def chunkX274 : List ℕ := [24571, 8191, 6143, 6007, 2503, 751, 313, 157, 127, 79, 47, 5]
 private def chunkY274 : List ℕ := [20023, 16381, 1877, 1523, 761, 563, 383, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked274 : Erdos1052ElevenFourFast.search [(chunkX273, chunkY273, 524221)] 192 chunkX274 chunkY274 131071 = true := by
-  decide +kernel
-private theorem chunkKill274 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX274 chunkY274 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX273, chunkY273, 524221)] ?_ 192 chunkX274 chunkY274 131071 chunkChecked274
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill273 C
-
--- Chunk 275: 321 search states, depth 23.
 private def chunkX275 : List ℕ := [2503, 751, 313, 157, 127, 79, 47, 5]
 private def chunkY275 : List ℕ := [1877, 1523, 761, 563, 383, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked275 : Erdos1052ElevenFourFast.search [(chunkX274, chunkY274, 131071)] 192 chunkX275 chunkY275 6007 = true := by
-  decide +kernel
-private theorem chunkKill275 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX275 chunkY275 6007 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX274, chunkY274, 131071)] ?_ 192 chunkX275 chunkY275 6007 chunkChecked275
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill274 C
-
--- Chunk 276: 310 search states, depth 28.
 private def chunkX276 : List ℕ := [751, 313, 157, 127, 79, 47, 5]
 private def chunkY276 : List ℕ := [1523, 761, 563, 383, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked276 : Erdos1052ElevenFourFast.search [(chunkX275, chunkY275, 6007)] 192 chunkX276 chunkY276 1877 = true := by
-  decide +kernel
-private theorem chunkKill276 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX276 chunkY276 1877 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX275, chunkY275, 6007)] ?_ 192 chunkX276 chunkY276 1877 chunkChecked276
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill275 C
-
--- Chunk 277: 395 search states, depth 32.
 private def chunkX277 : List ℕ := [313, 157, 127, 79, 47, 5]
 private def chunkY277 : List ℕ := [383, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked277 : Erdos1052ElevenFourFast.search [(chunkX276, chunkY276, 1877)] 192 chunkX277 chunkY277 563 = true := by
-  decide +kernel
-private theorem chunkKill277 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX277 chunkY277 563 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX276, chunkY276, 1877)] ?_ 192 chunkX277 chunkY277 563 chunkChecked277
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill276 C
-
--- Chunk 278: 267 search states, depth 29.
 private def chunkX278 : List ℕ := [190753, 131071, 8191, 6121, 5023, 3061, 1531, 751, 383, 157, 127, 79, 47, 5]
 private def chunkY278 : List ℕ := [16381, 12241, 6007, 313, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked278 : Erdos1052ElevenFourFast.search [] 192 chunkX278 chunkY278 262111 = true := by
-  decide +kernel
-private theorem chunkKill278 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX278 chunkY278 262111 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX278 chunkY278 262111 chunkChecked278
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 279: 274 search states, depth 22.
 private def chunkX279 : List ℕ := [262111, 131071, 8191, 6121, 5023, 3061, 1531, 751, 383, 157, 127, 79, 47, 5]
 private def chunkY279 : List ℕ := [190753, 16381, 12241, 6007, 313, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked279 : Erdos1052ElevenFourFast.search [] 192 chunkX279 chunkY279 524221 = true := by
-  decide +kernel
-private theorem chunkKill279 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX279 chunkY279 524221 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX279 chunkY279 524221 chunkChecked279
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 280: 292 search states, depth 20.
 private def chunkX280 : List ℕ := [8191, 6121, 5023, 3061, 1531, 751, 383, 157, 127, 79, 47, 5]
 private def chunkY280 : List ℕ := [16381, 12241, 6007, 313, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked280 : Erdos1052ElevenFourFast.search [(chunkX278, chunkY278, 262111), (chunkX279, chunkY279, 524221)] 192 chunkX280 chunkY280 131071 = true := by
-  decide +kernel
-private theorem chunkKill280 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX280 chunkY280 131071 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX278, chunkY278, 262111), (chunkX279, chunkY279, 524221)] ?_ 192 chunkX280 chunkY280 131071 chunkChecked280
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill278 C
-  · exact chunkKill279 C
-
--- Chunk 281: 353 search states, depth 37.
 private def chunkX281 : List ℕ := [5023, 3061, 1531, 751, 383, 157, 127, 79, 47, 5]
 private def chunkY281 : List ℕ := [313, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked281 : Erdos1052ElevenFourFast.search [(chunkX280, chunkY280, 131071)] 192 chunkX281 chunkY281 6007 = true := by
-  decide +kernel
-private theorem chunkKill281 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX281 chunkY281 6007 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX280, chunkY280, 131071)] ?_ 192 chunkX281 chunkY281 6007 chunkChecked281
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill280 C
-
--- Chunk 282: 293 search states, depth 31.
 private def chunkX282 : List ℕ := [16381, 12241, 8191, 6121, 3061, 1531, 751, 383, 157, 127, 79, 47, 5]
 private def chunkY282 : List ℕ := [6007, 5023, 313, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked282 : Erdos1052ElevenFourFast.search [] 192 chunkX282 chunkY282 24481 = true := by
-  decide +kernel
-private theorem chunkKill282 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX282 chunkY282 24481 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX282 chunkY282 24481 chunkChecked282
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 283: 319 search states, depth 28.
 private def chunkX283 : List ℕ := [3061, 1531, 751, 383, 157, 127, 79, 47, 5]
 private def chunkY283 : List ℕ := [5023, 313, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked283 : Erdos1052ElevenFourFast.search [(chunkX282, chunkY282, 24481)] 192 chunkX283 chunkY283 6007 = true := by
-  decide +kernel
-private theorem chunkKill283 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX283 chunkY283 6007 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX282, chunkY282, 24481)] ?_ 192 chunkX283 chunkY283 6007 chunkChecked283
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill282 C
-
--- Chunk 284: 266 search states, depth 27.
 private def chunkX284 : List ℕ := [157, 127, 79, 47, 5]
 private def chunkY284 : List ℕ := [59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked284 : Erdos1052ElevenFourFast.search [(chunkX272, chunkY272, 131071), (chunkX277, chunkY277, 563), (chunkX281, chunkY281, 6007), (chunkX283, chunkY283, 6007)] 192 chunkX284 chunkY284 191 = true := by
-  decide +kernel
-private theorem chunkKill284 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX284 chunkY284 191 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX272, chunkY272, 131071), (chunkX277, chunkY277, 563), (chunkX281, chunkY281, 6007), (chunkX283, chunkY283, 6007)] ?_ 192 chunkX284 chunkY284 191 chunkChecked284
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill272 C
-  · exact chunkKill277 C
-  · exact chunkKill281 C
-  · exact chunkKill283 C
-
--- Chunk 285: 266 search states, depth 23.
 private def chunkX285 : List ℕ := [47, 5]
 private def chunkY285 : List ℕ := [59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked285 : Erdos1052ElevenFourFast.search [(chunkX284, chunkY284, 191)] 192 chunkX285 chunkY285 79 = true := by
-  decide +kernel
-private theorem chunkKill285 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX285 chunkY285 79 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX284, chunkY284, 191)] ?_ 192 chunkX285 chunkY285 79 chunkChecked285
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill284 C
-
--- Chunk 286: 312 search states, depth 24.
 private def chunkX286 : List ℕ := [5]
 private def chunkY286 : List ℕ := [23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked286 : Erdos1052ElevenFourFast.search [(chunkX270, chunkY270, 47), (chunkX285, chunkY285, 79)] 192 chunkX286 chunkY286 29 = true := by
-  decide +kernel
-private theorem chunkKill286 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX286 chunkY286 29 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX270, chunkY270, 47), (chunkX285, chunkY285, 79)] ?_ 192 chunkX286 chunkY286 29 chunkChecked286
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill270 C
-  · exact chunkKill285 C
-
--- Chunk 287: 444 search states, depth 60.
 private def chunkX287 : List ℕ := [5]
 private def chunkY287 : List ℕ := [11, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked287 : Erdos1052ElevenFourFast.search [(chunkX1, chunkY1, 8191), (chunkX3, chunkY3, 7283), (chunkX18, chunkY18, 367), (chunkX19, chunkY19, 191), (chunkX286, chunkY286, 29)] 192 chunkX287 chunkY287 19 = true := by
-  decide +kernel
-private theorem chunkKill287 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX287 chunkY287 19 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX1, chunkY1, 8191), (chunkX3, chunkY3, 7283), (chunkX18, chunkY18, 367), (chunkX19, chunkY19, 191), (chunkX286, chunkY286, 29)] ?_ 192 chunkX287 chunkY287 19 chunkChecked287
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill1 C
-  · exact chunkKill3 C
-  · exact chunkKill18 C
-  · exact chunkKill19 C
-  · exact chunkKill286 C
-
--- Chunk 288: 353 search states, depth 31.
 private def chunkX288 : List ℕ := [1951, 751, 733, 367, 127, 61, 47, 43, 31, 23, 11]
 private def chunkY288 : List ℕ := [5503, 487, 5, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked288 : Erdos1052ElevenFourFast.search [] 192 chunkX288 chunkY288 6007 = true := by
-  decide +kernel
-private theorem chunkKill288 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX288 chunkY288 6007 → False := by
-  apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX288 chunkY288 6007 chunkChecked288
-  exact fun _ _ _ h => (List.not_mem_nil h).elim
-
--- Chunk 289: 297 search states, depth 25.
 private def chunkX289 : List ℕ := [367, 127, 61, 47, 43, 31, 23, 11]
 private def chunkY289 : List ℕ := [487, 5, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked289 : Erdos1052ElevenFourFast.search [(chunkX288, chunkY288, 6007)] 192 chunkX289 chunkY289 733 = true := by
-  decide +kernel
-private theorem chunkKill289 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX289 chunkY289 733 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX288, chunkY288, 6007)] ?_ 192 chunkX289 chunkY289 733 chunkChecked289
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill288 C
-
--- Chunk 290: 346 search states, depth 29.
 private def chunkX290 : List ℕ := [43, 31, 23, 11]
 private def chunkY290 : List ℕ := [5, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked290 : Erdos1052ElevenFourFast.search [(chunkX289, chunkY289, 733)] 192 chunkX290 chunkY290 47 = true := by
-  decide +kernel
-private theorem chunkKill290 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX290 chunkY290 47 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX289, chunkY289, 733)] ?_ 192 chunkX290 chunkY290 47 chunkChecked290
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill289 C
-
--- Chunk 291: 253 search states, depth 22.
 private def chunkX291 : List ℕ := [11]
 private def chunkY291 : List ℕ := [5, 3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked291 : Erdos1052ElevenFourFast.search [(chunkX290, chunkY290, 47)] 192 chunkX291 chunkY291 23 = true := by
-  decide +kernel
-private theorem chunkKill291 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX291 chunkY291 23 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX290, chunkY290, 47)] ?_ 192 chunkX291 chunkY291 23 chunkChecked291
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩
-  exact chunkKill290 C
-
--- Chunk 292: 66 search states, depth 18.
 private def chunkX292 : List ℕ := []
 private def chunkY292 : List ℕ := [3, 7, 17, 67, 83, 331, 661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-private theorem chunkChecked292 : Erdos1052ElevenFourFast.search [(chunkX287, chunkY287, 19), (chunkX291, chunkY291, 23)] 192 chunkX292 chunkY292 3 = true := by
-  decide +kernel
-private theorem chunkKill292 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
-    St P chunkX292 chunkY292 3 → False := by
-  apply Erdos1052ElevenFourFast.sound C [(chunkX287, chunkY287, 19), (chunkX291, chunkY291, 23)] ?_ 192 chunkX292 chunkY292 3 chunkChecked292
-  intro X Y N h
-  simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact chunkKill287 C
-  · exact chunkKill291 C
+
 /- Complete finite search with no remaining arithmetic branch. -/
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 4096 in
 theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     (hExcluded : ∀ y ∈ ([3, 7, 17, 67, 83, 331, 661] : List ℕ), y ∉ P) : False := by
-  apply chunkKill292 C
+  -- Chunk 0: 274 search states, depth 19.
+  have chunkChecked0 : Erdos1052ElevenFourFast.search [] 192 chunkX0 chunkY0 262111 = true := by
+    decide +kernel
+  have chunkKill0 :
+      St P chunkX0 chunkY0 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX0 chunkY0 262111 chunkChecked0
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 1: 269 search states, depth 39.
+  have chunkChecked1 : Erdos1052ElevenFourFast.search [(chunkX0, chunkY0, 262111)] 192 chunkX1 chunkY1 8191 = true := by
+    decide +kernel
+  have chunkKill1 :
+      St P chunkX1 chunkY1 8191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX0, chunkY0, 262111)] ?_ 192 chunkX1 chunkY1 8191 chunkChecked1
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill0
+
+  -- Chunk 2: 252 search states, depth 28.
+  have chunkChecked2 : Erdos1052ElevenFourFast.search [] 192 chunkX2 chunkY2 262111 = true := by
+    decide +kernel
+  have chunkKill2 :
+      St P chunkX2 chunkY2 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX2 chunkY2 262111 chunkChecked2
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 3: 267 search states, depth 28.
+  have chunkChecked3 : Erdos1052ElevenFourFast.search [(chunkX2, chunkY2, 262111)] 192 chunkX3 chunkY3 7283 = true := by
+    decide +kernel
+  have chunkKill3 :
+      St P chunkX3 chunkY3 7283 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX2, chunkY2, 262111)] ?_ 192 chunkX3 chunkY3 7283 chunkChecked3
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill2
+
+  -- Chunk 4: 319 search states, depth 24.
+  have chunkChecked4 : Erdos1052ElevenFourFast.search [] 192 chunkX4 chunkY4 70457 = true := by
+    decide +kernel
+  have chunkKill4 :
+      St P chunkX4 chunkY4 70457 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX4 chunkY4 70457 chunkChecked4
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 5: 300 search states, depth 34.
+  have chunkChecked5 : Erdos1052ElevenFourFast.search [(chunkX4, chunkY4, 70457)] 192 chunkX5 chunkY5 40639 = true := by
+    decide +kernel
+  have chunkKill5 :
+      St P chunkX5 chunkY5 40639 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX4, chunkY4, 70457)] ?_ 192 chunkX5 chunkY5 40639 chunkChecked5
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill4
+
+  -- Chunk 6: 252 search states, depth 37.
+  have chunkChecked6 : Erdos1052ElevenFourFast.search [] 192 chunkX6 chunkY6 524287 = true := by
+    decide +kernel
+  have chunkKill6 :
+      St P chunkX6 chunkY6 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX6 chunkY6 524287 chunkChecked6
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 7: 383 search states, depth 40.
+  have chunkChecked7 : Erdos1052ElevenFourFast.search [(chunkX6, chunkY6, 524287)] 192 chunkX7 chunkY7 262111 = true := by
+    decide +kernel
+  have chunkKill7 :
+      St P chunkX7 chunkY7 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX6, chunkY6, 524287)] ?_ 192 chunkX7 chunkY7 262111 chunkChecked7
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill6
+
+  -- Chunk 8: 312 search states, depth 31.
+  have chunkChecked8 : Erdos1052ElevenFourFast.search [(chunkX7, chunkY7, 262111)] 192 chunkX8 chunkY8 94207 = true := by
+    decide +kernel
+  have chunkKill8 :
+      St P chunkX8 chunkY8 94207 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX7, chunkY7, 262111)] ?_ 192 chunkX8 chunkY8 94207 chunkChecked8
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill7
+
+  -- Chunk 9: 298 search states, depth 25.
+  have chunkChecked9 : Erdos1052ElevenFourFast.search [] 192 chunkX9 chunkY9 131071 = true := by
+    decide +kernel
+  have chunkKill9 :
+      St P chunkX9 chunkY9 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX9 chunkY9 131071 chunkChecked9
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 10: 340 search states, depth 21.
+  have chunkChecked10 : Erdos1052ElevenFourFast.search [] 192 chunkX10 chunkY10 40639 = true := by
+    decide +kernel
+  have chunkKill10 :
+      St P chunkX10 chunkY10 40639 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX10 chunkY10 40639 chunkChecked10
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 11: 273 search states, depth 39.
+  have chunkChecked11 : Erdos1052ElevenFourFast.search [(chunkX10, chunkY10, 40639)] 192 chunkX11 chunkY11 20479 = true := by
+    decide +kernel
+  have chunkKill11 :
+      St P chunkX11 chunkY11 20479 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX10, chunkY10, 40639)] ?_ 192 chunkX11 chunkY11 20479 chunkChecked11
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill10
+
+  -- Chunk 12: 387 search states, depth 33.
+  have chunkChecked12 : Erdos1052ElevenFourFast.search [(chunkX9, chunkY9, 131071), (chunkX11, chunkY11, 20479)] 192 chunkX12 chunkY12 15319 = true := by
+    decide +kernel
+  have chunkKill12 :
+      St P chunkX12 chunkY12 15319 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX9, chunkY9, 131071), (chunkX11, chunkY11, 20479)] ?_ 192 chunkX12 chunkY12 15319 chunkChecked12
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill9
+    · exact chunkKill11
+
+  -- Chunk 13: 279 search states, depth 25.
+  have chunkChecked13 : Erdos1052ElevenFourFast.search [] 192 chunkX13 chunkY13 94207 = true := by
+    decide +kernel
+  have chunkKill13 :
+      St P chunkX13 chunkY13 94207 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX13 chunkY13 94207 chunkChecked13
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 14: 268 search states, depth 23.
+  have chunkChecked14 : Erdos1052ElevenFourFast.search [] 192 chunkX14 chunkY14 12050431 = true := by
+    decide +kernel
+  have chunkKill14 :
+      St P chunkX14 chunkY14 12050431 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX14 chunkY14 12050431 chunkChecked14
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 15: 277 search states, depth 34.
+  have chunkChecked15 : Erdos1052ElevenFourFast.search [(chunkX14, chunkY14, 12050431)] 192 chunkX15 chunkY15 262111 = true := by
+    decide +kernel
+  have chunkKill15 :
+      St P chunkX15 chunkY15 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX14, chunkY14, 12050431)] ?_ 192 chunkX15 chunkY15 262111 chunkChecked15
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill14
+
+  -- Chunk 16: 312 search states, depth 29.
+  have chunkChecked16 : Erdos1052ElevenFourFast.search [(chunkX15, chunkY15, 262111)] 192 chunkX16 chunkY16 1471 = true := by
+    decide +kernel
+  have chunkKill16 :
+      St P chunkX16 chunkY16 1471 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX15, chunkY15, 262111)] ?_ 192 chunkX16 chunkY16 1471 chunkChecked16
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill15
+
+  -- Chunk 17: 352 search states, depth 33.
+  have chunkChecked17 : Erdos1052ElevenFourFast.search [(chunkX13, chunkY13, 94207), (chunkX16, chunkY16, 1471)] 192 chunkX17 chunkY17 761 = true := by
+    decide +kernel
+  have chunkKill17 :
+      St P chunkX17 chunkY17 761 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX13, chunkY13, 94207), (chunkX16, chunkY16, 1471)] ?_ 192 chunkX17 chunkY17 761 chunkChecked17
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill13
+    · exact chunkKill16
+
+  -- Chunk 18: 392 search states, depth 51.
+  have chunkChecked18 : Erdos1052ElevenFourFast.search [(chunkX5, chunkY5, 40639), (chunkX8, chunkY8, 94207), (chunkX12, chunkY12, 15319), (chunkX17, chunkY17, 761)] 192 chunkX18 chunkY18 367 = true := by
+    decide +kernel
+  have chunkKill18 :
+      St P chunkX18 chunkY18 367 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX5, chunkY5, 40639), (chunkX8, chunkY8, 94207), (chunkX12, chunkY12, 15319), (chunkX17, chunkY17, 761)] ?_ 192 chunkX18 chunkY18 367 chunkChecked18
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill5
+    · exact chunkKill8
+    · exact chunkKill12
+    · exact chunkKill17
+
+  -- Chunk 19: 411 search states, depth 38.
+  have chunkChecked19 : Erdos1052ElevenFourFast.search [] 192 chunkX19 chunkY19 191 = true := by
+    decide +kernel
+  have chunkKill19 :
+      St P chunkX19 chunkY19 191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX19 chunkY19 191 chunkChecked19
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 20: 296 search states, depth 21.
+  have chunkChecked20 : Erdos1052ElevenFourFast.search [] 192 chunkX20 chunkY20 770047 = true := by
+    decide +kernel
+  have chunkKill20 :
+      St P chunkX20 chunkY20 770047 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX20 chunkY20 770047 chunkChecked20
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 21: 343 search states, depth 22.
+  have chunkChecked21 : Erdos1052ElevenFourFast.search [(chunkX20, chunkY20, 770047)] 192 chunkX21 chunkY21 126943 = true := by
+    decide +kernel
+  have chunkKill21 :
+      St P chunkX21 chunkY21 126943 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX20, chunkY20, 770047)] ?_ 192 chunkX21 chunkY21 126943 chunkChecked21
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill20
+
+  -- Chunk 22: 424 search states, depth 46.
+  have chunkChecked22 : Erdos1052ElevenFourFast.search [] 192 chunkX22 chunkY22 120319 = true := by
+    decide +kernel
+  have chunkKill22 :
+      St P chunkX22 chunkY22 120319 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX22 chunkY22 120319 chunkChecked22
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 23: 251 search states, depth 34.
+  have chunkChecked23 : Erdos1052ElevenFourFast.search [] 192 chunkX23 chunkY23 18047 = true := by
+    decide +kernel
+  have chunkKill23 :
+      St P chunkX23 chunkY23 18047 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX23 chunkY23 18047 chunkChecked23
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 24: 254 search states, depth 18.
+  have chunkChecked24 : Erdos1052ElevenFourFast.search [] 192 chunkX24 chunkY24 770047 = true := by
+    decide +kernel
+  have chunkKill24 :
+      St P chunkX24 chunkY24 770047 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX24 chunkY24 770047 chunkChecked24
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 25: 377 search states, depth 28.
+  have chunkChecked25 : Erdos1052ElevenFourFast.search [(chunkX24, chunkY24, 770047)] 192 chunkX25 chunkY25 245747 = true := by
+    decide +kernel
+  have chunkKill25 :
+      St P chunkX25 chunkY25 245747 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX24, chunkY24, 770047)] ?_ 192 chunkX25 chunkY25 245747 chunkChecked25
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill24
+
+  -- Chunk 26: 258 search states, depth 23.
+  have chunkChecked26 : Erdos1052ElevenFourFast.search [] 192 chunkX26 chunkY26 144383 = true := by
+    decide +kernel
+  have chunkKill26 :
+      St P chunkX26 chunkY26 144383 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX26 chunkY26 144383 chunkChecked26
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 27: 280 search states, depth 29.
+  have chunkChecked27 : Erdos1052ElevenFourFast.search [(chunkX25, chunkY25, 245747), (chunkX26, chunkY26, 144383)] 192 chunkX27 chunkY27 20479 = true := by
+    decide +kernel
+  have chunkKill27 :
+      St P chunkX27 chunkY27 20479 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX25, chunkY25, 245747), (chunkX26, chunkY26, 144383)] ?_ 192 chunkX27 chunkY27 20479 chunkChecked27
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill25
+    · exact chunkKill26
+
+  -- Chunk 28: 261 search states, depth 25.
+  have chunkChecked28 : Erdos1052ElevenFourFast.search [] 192 chunkX28 chunkY28 327619 = true := by
+    decide +kernel
+  have chunkKill28 :
+      St P chunkX28 chunkY28 327619 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX28 chunkY28 327619 chunkChecked28
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 29: 298 search states, depth 25.
+  have chunkChecked29 : Erdos1052ElevenFourFast.search [] 192 chunkX29 chunkY29 2031103 = true := by
+    decide +kernel
+  have chunkKill29 :
+      St P chunkX29 chunkY29 2031103 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX29 chunkY29 2031103 chunkChecked29
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 30: 256 search states, depth 18.
+  have chunkChecked30 : Erdos1052ElevenFourFast.search [] 192 chunkX30 chunkY30 1048573 = true := by
+    decide +kernel
+  have chunkKill30 :
+      St P chunkX30 chunkY30 1048573 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX30 chunkY30 1048573 chunkChecked30
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 31: 293 search states, depth 31.
+  have chunkChecked31 : Erdos1052ElevenFourFast.search [(chunkX29, chunkY29, 2031103), (chunkX30, chunkY30, 1048573)] 192 chunkX31 chunkY31 524287 = true := by
+    decide +kernel
+  have chunkKill31 :
+      St P chunkX31 chunkY31 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX29, chunkY29, 2031103), (chunkX30, chunkY30, 1048573)] ?_ 192 chunkX31 chunkY31 524287 chunkChecked31
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill29
+    · exact chunkKill30
+
+  -- Chunk 32: 443 search states, depth 21.
+  have chunkChecked32 : Erdos1052ElevenFourFast.search [] 192 chunkX32 chunkY32 770047 = true := by
+    decide +kernel
+  have chunkKill32 :
+      St P chunkX32 chunkY32 770047 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX32 chunkY32 770047 chunkChecked32
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 33: 443 search states, depth 26.
+  have chunkChecked33 : Erdos1052ElevenFourFast.search [(chunkX32, chunkY32, 770047)] 192 chunkX33 chunkY33 393143 = true := by
+    decide +kernel
+  have chunkKill33 :
+      St P chunkX33 chunkY33 393143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX32, chunkY32, 770047)] ?_ 192 chunkX33 chunkY33 393143 chunkChecked33
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill32
+
+  -- Chunk 34: 283 search states, depth 31.
+  have chunkChecked34 : Erdos1052ElevenFourFast.search [(chunkX28, chunkY28, 327619), (chunkX31, chunkY31, 524287), (chunkX33, chunkY33, 393143)] 192 chunkX34 chunkY34 144383 = true := by
+    decide +kernel
+  have chunkKill34 :
+      St P chunkX34 chunkY34 144383 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX28, chunkY28, 327619), (chunkX31, chunkY31, 524287), (chunkX33, chunkY33, 393143)] ?_ 192 chunkX34 chunkY34 144383 chunkChecked34
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill28
+    · exact chunkKill31
+    · exact chunkKill33
+
+  -- Chunk 35: 290 search states, depth 25.
+  have chunkChecked35 : Erdos1052ElevenFourFast.search [] 192 chunkX35 chunkY35 262111 = true := by
+    decide +kernel
+  have chunkKill35 :
+      St P chunkX35 chunkY35 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX35 chunkY35 262111 chunkChecked35
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 36: 369 search states, depth 34.
+  have chunkChecked36 : Erdos1052ElevenFourFast.search [] 192 chunkX36 chunkY36 1048447 = true := by
+    decide +kernel
+  have chunkKill36 :
+      St P chunkX36 chunkY36 1048447 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX36 chunkY36 1048447 chunkChecked36
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 37: 309 search states, depth 41.
+  have chunkChecked37 : Erdos1052ElevenFourFast.search [] 192 chunkX37 chunkY37 2031103 = true := by
+    decide +kernel
+  have chunkKill37 :
+      St P chunkX37 chunkY37 2031103 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX37 chunkY37 2031103 chunkChecked37
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 38: 279 search states, depth 19.
+  have chunkChecked38 : Erdos1052ElevenFourFast.search [] 192 chunkX38 chunkY38 2096893 = true := by
+    decide +kernel
+  have chunkKill38 :
+      St P chunkX38 chunkY38 2096893 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX38 chunkY38 2096893 chunkChecked38
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 39: 318 search states, depth 24.
+  have chunkChecked39 : Erdos1052ElevenFourFast.search [(chunkX37, chunkY37, 2031103), (chunkX38, chunkY38, 2096893)] 192 chunkX39 chunkY39 1048573 = true := by
+    decide +kernel
+  have chunkKill39 :
+      St P chunkX39 chunkY39 1048573 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX37, chunkY37, 2031103), (chunkX38, chunkY38, 2096893)] ?_ 192 chunkX39 chunkY39 1048573 chunkChecked39
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill37
+    · exact chunkKill38
+
+  -- Chunk 40: 467 search states, depth 43.
+  have chunkChecked40 : Erdos1052ElevenFourFast.search [(chunkX36, chunkY36, 1048447), (chunkX39, chunkY39, 1048573)] 192 chunkX40 chunkY40 262111 = true := by
+    decide +kernel
+  have chunkKill40 :
+      St P chunkX40 chunkY40 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX36, chunkY36, 1048447), (chunkX39, chunkY39, 1048573)] ?_ 192 chunkX40 chunkY40 262111 chunkChecked40
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill36
+    · exact chunkKill39
+
+  -- Chunk 41: 262 search states, depth 22.
+  have chunkChecked41 : Erdos1052ElevenFourFast.search [] 192 chunkX41 chunkY41 288751 = true := by
+    decide +kernel
+  have chunkKill41 :
+      St P chunkX41 chunkY41 288751 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX41 chunkY41 288751 chunkChecked41
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 42: 265 search states, depth 31.
+  have chunkChecked42 : Erdos1052ElevenFourFast.search [(chunkX35, chunkY35, 262111), (chunkX40, chunkY40, 262111), (chunkX41, chunkY41, 288751)] 192 chunkX42 chunkY42 81919 = true := by
+    decide +kernel
+  have chunkKill42 :
+      St P chunkX42 chunkY42 81919 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX35, chunkY35, 262111), (chunkX40, chunkY40, 262111), (chunkX41, chunkY41, 288751)] ?_ 192 chunkX42 chunkY42 81919 chunkChecked42
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill35
+    · exact chunkKill40
+    · exact chunkKill41
+
+  -- Chunk 43: 324 search states, depth 23.
+  have chunkChecked43 : Erdos1052ElevenFourFast.search [] 192 chunkX43 chunkY43 1965983 = true := by
+    decide +kernel
+  have chunkKill43 :
+      St P chunkX43 chunkY43 1965983 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX43 chunkY43 1965983 chunkChecked43
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 44: 261 search states, depth 22.
+  have chunkChecked44 : Erdos1052ElevenFourFast.search [] 192 chunkX44 chunkY44 16248703 = true := by
+    decide +kernel
+  have chunkKill44 :
+      St P chunkX44 chunkY44 16248703 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX44 chunkY44 16248703 chunkChecked44
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 45: 261 search states, depth 24.
+  have chunkChecked45 : Erdos1052ElevenFourFast.search [] 192 chunkX45 chunkY45 3145721 = true := by
+    decide +kernel
+  have chunkKill45 :
+      St P chunkX45 chunkY45 3145721 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX45 chunkY45 3145721 chunkChecked45
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 46: 328 search states, depth 22.
+  have chunkChecked46 : Erdos1052ElevenFourFast.search [(chunkX44, chunkY44, 16248703), (chunkX45, chunkY45, 3145721)] 192 chunkX46 chunkY46 1965983 = true := by
+    decide +kernel
+  have chunkKill46 :
+      St P chunkX46 chunkY46 1965983 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX44, chunkY44, 16248703), (chunkX45, chunkY45, 3145721)] ?_ 192 chunkX46 chunkY46 1965983 chunkChecked46
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill44
+    · exact chunkKill45
+
+  -- Chunk 47: 375 search states, depth 34.
+  have chunkChecked47 : Erdos1052ElevenFourFast.search [] 192 chunkX47 chunkY47 1155071 = true := by
+    decide +kernel
+  have chunkKill47 :
+      St P chunkX47 chunkY47 1155071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX47 chunkY47 1155071 chunkChecked47
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 48: 296 search states, depth 36.
+  have chunkChecked48 : Erdos1052ElevenFourFast.search [(chunkX46, chunkY46, 1965983), (chunkX47, chunkY47, 1155071)] 192 chunkX48 chunkY48 1048447 = true := by
+    decide +kernel
+  have chunkKill48 :
+      St P chunkX48 chunkY48 1048447 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX46, chunkY46, 1965983), (chunkX47, chunkY47, 1155071)] ?_ 192 chunkX48 chunkY48 1048447 chunkChecked48
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill46
+    · exact chunkKill47
+
+  -- Chunk 49: 251 search states, depth 23.
+  have chunkChecked49 : Erdos1052ElevenFourFast.search [] 192 chunkX49 chunkY49 770047 = true := by
+    decide +kernel
+  have chunkKill49 :
+      St P chunkX49 chunkY49 770047 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX49 chunkY49 770047 chunkChecked49
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 50: 349 search states, depth 33.
+  have chunkChecked50 : Erdos1052ElevenFourFast.search [(chunkX43, chunkY43, 1965983), (chunkX48, chunkY48, 1048447), (chunkX49, chunkY49, 770047)] 192 chunkX50 chunkY50 262111 = true := by
+    decide +kernel
+  have chunkKill50 :
+      St P chunkX50 chunkY50 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX43, chunkY43, 1965983), (chunkX48, chunkY48, 1048447), (chunkX49, chunkY49, 770047)] ?_ 192 chunkX50 chunkY50 262111 chunkChecked50
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill43
+    · exact chunkKill48
+    · exact chunkKill49
+
+  -- Chunk 51: 289 search states, depth 20.
+  have chunkChecked51 : Erdos1052ElevenFourFast.search [] 192 chunkX51 chunkY51 288767 = true := by
+    decide +kernel
+  have chunkKill51 :
+      St P chunkX51 chunkY51 288767 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX51 chunkY51 288767 chunkChecked51
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 52: 351 search states, depth 21.
+  have chunkChecked52 : Erdos1052ElevenFourFast.search [(chunkX51, chunkY51, 288767)] 192 chunkX52 chunkY52 245747 = true := by
+    decide +kernel
+  have chunkKill52 :
+      St P chunkX52 chunkY52 245747 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX51, chunkY51, 288767)] ?_ 192 chunkX52 chunkY52 245747 chunkChecked52
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill51
+
+  -- Chunk 53: 259 search states, depth 30.
+  have chunkChecked53 : Erdos1052ElevenFourFast.search [(chunkX52, chunkY52, 245747)] 192 chunkX53 chunkY53 144383 = true := by
+    decide +kernel
+  have chunkKill53 :
+      St P chunkX53 chunkY53 144383 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX52, chunkY52, 245747)] ?_ 192 chunkX53 chunkY53 144383 chunkChecked53
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill52
+
+  -- Chunk 54: 264 search states, depth 31.
+  have chunkChecked54 : Erdos1052ElevenFourFast.search [] 192 chunkX54 chunkY54 1048447 = true := by
+    decide +kernel
+  have chunkKill54 :
+      St P chunkX54 chunkY54 1048447 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX54 chunkY54 1048447 chunkChecked54
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 55: 402 search states, depth 35.
+  have chunkChecked55 : Erdos1052ElevenFourFast.search [(chunkX54, chunkY54, 1048447)] 192 chunkX55 chunkY55 524287 = true := by
+    decide +kernel
+  have chunkKill55 :
+      St P chunkX55 chunkY55 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX54, chunkY54, 1048447)] ?_ 192 chunkX55 chunkY55 524287 chunkChecked55
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill54
+
+  -- Chunk 56: 290 search states, depth 45.
+  have chunkChecked56 : Erdos1052ElevenFourFast.search [] 192 chunkX56 chunkY56 770047 = true := by
+    decide +kernel
+  have chunkKill56 :
+      St P chunkX56 chunkY56 770047 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX56 chunkY56 770047 chunkChecked56
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 57: 393 search states, depth 36.
+  have chunkChecked57 : Erdos1052ElevenFourFast.search [(chunkX56, chunkY56, 770047)] 192 chunkX57 chunkY57 262111 = true := by
+    decide +kernel
+  have chunkKill57 :
+      St P chunkX57 chunkY57 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX56, chunkY56, 770047)] ?_ 192 chunkX57 chunkY57 262111 chunkChecked57
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill56
+
+  -- Chunk 58: 280 search states, depth 21.
+  have chunkChecked58 : Erdos1052ElevenFourFast.search [] 192 chunkX58 chunkY58 786431 = true := by
+    decide +kernel
+  have chunkKill58 :
+      St P chunkX58 chunkY58 786431 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX58 chunkY58 786431 chunkChecked58
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 59: 274 search states, depth 20.
+  have chunkChecked59 : Erdos1052ElevenFourFast.search [(chunkX58, chunkY58, 786431)] 192 chunkX59 chunkY59 524287 = true := by
+    decide +kernel
+  have chunkKill59 :
+      St P chunkX59 chunkY59 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX58, chunkY58, 786431)] ?_ 192 chunkX59 chunkY59 524287 chunkChecked59
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill58
+
+  -- Chunk 60: 392 search states, depth 23.
+  have chunkChecked60 : Erdos1052ElevenFourFast.search [(chunkX59, chunkY59, 524287)] 192 chunkX60 chunkY60 288767 = true := by
+    decide +kernel
+  have chunkKill60 :
+      St P chunkX60 chunkY60 288767 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX59, chunkY59, 524287)] ?_ 192 chunkX60 chunkY60 288767 chunkChecked60
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill59
+
+  -- Chunk 61: 263 search states, depth 17.
+  have chunkChecked61 : Erdos1052ElevenFourFast.search [] 192 chunkX61 chunkY61 770047 = true := by
+    decide +kernel
+  have chunkKill61 :
+      St P chunkX61 chunkY61 770047 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX61 chunkY61 770047 chunkChecked61
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 62: 311 search states, depth 25.
+  have chunkChecked62 : Erdos1052ElevenFourFast.search [(chunkX55, chunkY55, 524287), (chunkX57, chunkY57, 262111), (chunkX60, chunkY60, 288767), (chunkX61, chunkY61, 770047)] 192 chunkX62 chunkY62 144383 = true := by
+    decide +kernel
+  have chunkKill62 :
+      St P chunkX62 chunkY62 144383 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX55, chunkY55, 524287), (chunkX57, chunkY57, 262111), (chunkX60, chunkY60, 288767), (chunkX61, chunkY61, 770047)] ?_ 192 chunkX62 chunkY62 144383 chunkChecked62
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill55
+    · exact chunkKill57
+    · exact chunkKill60
+    · exact chunkKill61
+
+  -- Chunk 63: 262 search states, depth 19.
+  have chunkChecked63 : Erdos1052ElevenFourFast.search [] 192 chunkX63 chunkY63 245747 = true := by
+    decide +kernel
+  have chunkKill63 :
+      St P chunkX63 chunkY63 245747 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX63 chunkY63 245747 chunkChecked63
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 64: 251 search states, depth 22.
+  have chunkChecked64 : Erdos1052ElevenFourFast.search [(chunkX63, chunkY63, 245747)] 192 chunkX64 chunkY64 144383 = true := by
+    decide +kernel
+  have chunkKill64 :
+      St P chunkX64 chunkY64 144383 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX63, chunkY63, 245747)] ?_ 192 chunkX64 chunkY64 144383 chunkChecked64
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill63
+
+  -- Chunk 65: 311 search states, depth 28.
+  have chunkChecked65 : Erdos1052ElevenFourFast.search [] 192 chunkX65 chunkY65 524287 = true := by
+    decide +kernel
+  have chunkKill65 :
+      St P chunkX65 chunkY65 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX65 chunkY65 524287 chunkChecked65
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 66: 251 search states, depth 28.
+  have chunkChecked66 : Erdos1052ElevenFourFast.search [] 192 chunkX66 chunkY66 524221 = true := by
+    decide +kernel
+  have chunkKill66 :
+      St P chunkX66 chunkY66 524221 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX66 chunkY66 524221 chunkChecked66
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 67: 260 search states, depth 35.
+  have chunkChecked67 : Erdos1052ElevenFourFast.search [] 192 chunkX67 chunkY67 1048447 = true := by
+    decide +kernel
+  have chunkKill67 :
+      St P chunkX67 chunkY67 1048447 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX67 chunkY67 1048447 chunkChecked67
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 68: 311 search states, depth 21.
+  have chunkChecked68 : Erdos1052ElevenFourFast.search [] 192 chunkX68 chunkY68 1048447 = true := by
+    decide +kernel
+  have chunkKill68 :
+      St P chunkX68 chunkY68 1048447 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX68 chunkY68 1048447 chunkChecked68
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 69: 257 search states, depth 18.
+  have chunkChecked69 : Erdos1052ElevenFourFast.search [(chunkX67, chunkY67, 1048447), (chunkX68, chunkY68, 1048447)] 192 chunkX69 chunkY69 524287 = true := by
+    decide +kernel
+  have chunkKill69 :
+      St P chunkX69 chunkY69 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX67, chunkY67, 1048447), (chunkX68, chunkY68, 1048447)] ?_ 192 chunkX69 chunkY69 524287 chunkChecked69
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill67
+    · exact chunkKill68
+
+  -- Chunk 70: 301 search states, depth 33.
+  have chunkChecked70 : Erdos1052ElevenFourFast.search [] 192 chunkX70 chunkY70 524287 = true := by
+    decide +kernel
+  have chunkKill70 :
+      St P chunkX70 chunkY70 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX70 chunkY70 524287 chunkChecked70
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 71: 362 search states, depth 42.
+  have chunkChecked71 : Erdos1052ElevenFourFast.search [] 192 chunkX71 chunkY71 1048573 = true := by
+    decide +kernel
+  have chunkKill71 :
+      St P chunkX71 chunkY71 1048573 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX71 chunkY71 1048573 chunkChecked71
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 72: 291 search states, depth 24.
+  have chunkChecked72 : Erdos1052ElevenFourFast.search [] 192 chunkX72 chunkY72 770047 = true := by
+    decide +kernel
+  have chunkKill72 :
+      St P chunkX72 chunkY72 770047 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX72 chunkY72 770047 chunkChecked72
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 73: 286 search states, depth 23.
+  have chunkChecked73 : Erdos1052ElevenFourFast.search [] 192 chunkX73 chunkY73 770047 = true := by
+    decide +kernel
+  have chunkKill73 :
+      St P chunkX73 chunkY73 770047 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX73 chunkY73 770047 chunkChecked73
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 74: 262 search states, depth 19.
+  have chunkChecked74 : Erdos1052ElevenFourFast.search [(chunkX73, chunkY73, 770047)] 192 chunkX74 chunkY74 524287 = true := by
+    decide +kernel
+  have chunkKill74 :
+      St P chunkX74 chunkY74 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX73, chunkY73, 770047)] ?_ 192 chunkX74 chunkY74 524287 chunkChecked74
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill73
+
+  -- Chunk 75: 251 search states, depth 16.
+  have chunkChecked75 : Erdos1052ElevenFourFast.search [] 192 chunkX75 chunkY75 262111 = true := by
+    decide +kernel
+  have chunkKill75 :
+      St P chunkX75 chunkY75 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX75 chunkY75 262111 chunkChecked75
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 76: 365 search states, depth 29.
+  have chunkChecked76 : Erdos1052ElevenFourFast.search [(chunkX70, chunkY70, 524287), (chunkX71, chunkY71, 1048573), (chunkX72, chunkY72, 770047), (chunkX74, chunkY74, 524287), (chunkX75, chunkY75, 262111)] 192 chunkX76 chunkY76 120319 = true := by
+    decide +kernel
+  have chunkKill76 :
+      St P chunkX76 chunkY76 120319 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX70, chunkY70, 524287), (chunkX71, chunkY71, 1048573), (chunkX72, chunkY72, 770047), (chunkX74, chunkY74, 524287), (chunkX75, chunkY75, 262111)] ?_ 192 chunkX76 chunkY76 120319 chunkChecked76
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill70
+    · exact chunkKill71
+    · exact chunkKill72
+    · exact chunkKill74
+    · exact chunkKill75
+
+  -- Chunk 77: 254 search states, depth 19.
+  have chunkChecked77 : Erdos1052ElevenFourFast.search [] 192 chunkX77 chunkY77 131071 = true := by
+    decide +kernel
+  have chunkKill77 :
+      St P chunkX77 chunkY77 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX77 chunkY77 131071 chunkChecked77
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 78: 340 search states, depth 23.
+  have chunkChecked78 : Erdos1052ElevenFourFast.search [(chunkX65, chunkY65, 524287), (chunkX66, chunkY66, 524221), (chunkX69, chunkY69, 524287), (chunkX76, chunkY76, 120319), (chunkX77, chunkY77, 131071)] 192 chunkX78 chunkY78 81919 = true := by
+    decide +kernel
+  have chunkKill78 :
+      St P chunkX78 chunkY78 81919 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX65, chunkY65, 524287), (chunkX66, chunkY66, 524221), (chunkX69, chunkY69, 524287), (chunkX76, chunkY76, 120319), (chunkX77, chunkY77, 131071)] ?_ 192 chunkX78 chunkY78 81919 chunkChecked78
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill65
+    · exact chunkKill66
+    · exact chunkKill69
+    · exact chunkKill76
+    · exact chunkKill77
+
+  -- Chunk 79: 268 search states, depth 23.
+  have chunkChecked79 : Erdos1052ElevenFourFast.search [] 192 chunkX79 chunkY79 81919 = true := by
+    decide +kernel
+  have chunkKill79 :
+      St P chunkX79 chunkY79 81919 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX79 chunkY79 81919 chunkChecked79
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 80: 294 search states, depth 35.
+  have chunkChecked80 : Erdos1052ElevenFourFast.search [(chunkX34, chunkY34, 144383), (chunkX42, chunkY42, 81919), (chunkX50, chunkY50, 262111), (chunkX53, chunkY53, 144383), (chunkX62, chunkY62, 144383), (chunkX64, chunkY64, 144383), (chunkX78, chunkY78, 81919), (chunkX79, chunkY79, 81919)] 192 chunkX80 chunkY80 15359 = true := by
+    decide +kernel
+  have chunkKill80 :
+      St P chunkX80 chunkY80 15359 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX34, chunkY34, 144383), (chunkX42, chunkY42, 81919), (chunkX50, chunkY50, 262111), (chunkX53, chunkY53, 144383), (chunkX62, chunkY62, 144383), (chunkX64, chunkY64, 144383), (chunkX78, chunkY78, 81919), (chunkX79, chunkY79, 81919)] ?_ 192 chunkX80 chunkY80 15359 chunkChecked80
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill34
+    · exact chunkKill42
+    · exact chunkKill50
+    · exact chunkKill53
+    · exact chunkKill62
+    · exact chunkKill64
+    · exact chunkKill78
+    · exact chunkKill79
+
+  -- Chunk 81: 261 search states, depth 28.
+  have chunkChecked81 : Erdos1052ElevenFourFast.search [] 192 chunkX81 chunkY81 131071 = true := by
+    decide +kernel
+  have chunkKill81 :
+      St P chunkX81 chunkY81 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX81 chunkY81 131071 chunkChecked81
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 82: 305 search states, depth 25.
+  have chunkChecked82 : Erdos1052ElevenFourFast.search [] 192 chunkX82 chunkY82 131071 = true := by
+    decide +kernel
+  have chunkKill82 :
+      St P chunkX82 chunkY82 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX82 chunkY82 131071 chunkChecked82
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 83: 467 search states, depth 27.
+  have chunkChecked83 : Erdos1052ElevenFourFast.search [] 192 chunkX83 chunkY83 23311 = true := by
+    decide +kernel
+  have chunkKill83 :
+      St P chunkX83 chunkY83 23311 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX83 chunkY83 23311 chunkChecked83
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 84: 252 search states, depth 28.
+  have chunkChecked84 : Erdos1052ElevenFourFast.search [(chunkX81, chunkY81, 131071), (chunkX82, chunkY82, 131071), (chunkX83, chunkY83, 23311)] 192 chunkX84 chunkY84 8191 = true := by
+    decide +kernel
+  have chunkKill84 :
+      St P chunkX84 chunkY84 8191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX81, chunkY81, 131071), (chunkX82, chunkY82, 131071), (chunkX83, chunkY83, 23311)] ?_ 192 chunkX84 chunkY84 8191 chunkChecked84
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill81
+    · exact chunkKill82
+    · exact chunkKill83
+
+  -- Chunk 85: 277 search states, depth 55.
+  have chunkChecked85 : Erdos1052ElevenFourFast.search [] 192 chunkX85 chunkY85 15359 = true := by
+    decide +kernel
+  have chunkKill85 :
+      St P chunkX85 chunkY85 15359 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX85 chunkY85 15359 chunkChecked85
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 86: 263 search states, depth 36.
+  have chunkChecked86 : Erdos1052ElevenFourFast.search [] 192 chunkX86 chunkY86 16252861 = true := by
+    decide +kernel
+  have chunkKill86 :
+      St P chunkX86 chunkY86 16252861 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX86 chunkY86 16252861 chunkChecked86
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 87: 258 search states, depth 26.
+  have chunkChecked87 : Erdos1052ElevenFourFast.search [(chunkX86, chunkY86, 16252861)] 192 chunkX87 chunkY87 253951 = true := by
+    decide +kernel
+  have chunkKill87 :
+      St P chunkX87 chunkY87 253951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX86, chunkY86, 16252861)] ?_ 192 chunkX87 chunkY87 253951 chunkChecked87
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill86
+
+  -- Chunk 88: 251 search states, depth 34.
+  have chunkChecked88 : Erdos1052ElevenFourFast.search [] 192 chunkX88 chunkY88 10485751 = true := by
+    decide +kernel
+  have chunkKill88 :
+      St P chunkX88 chunkY88 10485751 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX88 chunkY88 10485751 chunkChecked88
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 89: 385 search states, depth 25.
+  have chunkChecked89 : Erdos1052ElevenFourFast.search [(chunkX88, chunkY88, 10485751)] 192 chunkX89 chunkY89 745951 = true := by
+    decide +kernel
+  have chunkKill89 :
+      St P chunkX89 chunkY89 745951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX88, chunkY88, 10485751)] ?_ 192 chunkX89 chunkY89 745951 chunkChecked89
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill88
+
+  -- Chunk 90: 353 search states, depth 29.
+  have chunkChecked90 : Erdos1052ElevenFourFast.search [(chunkX89, chunkY89, 745951)] 192 chunkX90 chunkY90 131071 = true := by
+    decide +kernel
+  have chunkKill90 :
+      St P chunkX90 chunkY90 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX89, chunkY89, 745951)] ?_ 192 chunkX90 chunkY90 131071 chunkChecked90
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill89
+
+  -- Chunk 91: 341 search states, depth 21.
+  have chunkChecked91 : Erdos1052ElevenFourFast.search [] 192 chunkX91 chunkY91 39679 = true := by
+    decide +kernel
+  have chunkKill91 :
+      St P chunkX91 chunkY91 39679 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX91 chunkY91 39679 chunkChecked91
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 92: 263 search states, depth 22.
+  have chunkChecked92 : Erdos1052ElevenFourFast.search [] 192 chunkX92 chunkY92 23311 = true := by
+    decide +kernel
+  have chunkKill92 :
+      St P chunkX92 chunkY92 23311 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX92 chunkY92 23311 chunkChecked92
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 93: 350 search states, depth 28.
+  have chunkChecked93 : Erdos1052ElevenFourFast.search [(chunkX87, chunkY87, 253951), (chunkX90, chunkY90, 131071), (chunkX91, chunkY91, 39679), (chunkX92, chunkY92, 23311)] 192 chunkX93 chunkY93 16381 = true := by
+    decide +kernel
+  have chunkKill93 :
+      St P chunkX93 chunkY93 16381 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX87, chunkY87, 253951), (chunkX90, chunkY90, 131071), (chunkX91, chunkY91, 39679), (chunkX92, chunkY92, 23311)] ?_ 192 chunkX93 chunkY93 16381 chunkChecked93
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill87
+    · exact chunkKill90
+    · exact chunkKill91
+    · exact chunkKill92
+
+  -- Chunk 94: 277 search states, depth 29.
+  have chunkChecked94 : Erdos1052ElevenFourFast.search [] 192 chunkX94 chunkY94 8191 = true := by
+    decide +kernel
+  have chunkKill94 :
+      St P chunkX94 chunkY94 8191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX94 chunkY94 8191 chunkChecked94
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 95: 338 search states, depth 32.
+  have chunkChecked95 : Erdos1052ElevenFourFast.search [(chunkX84, chunkY84, 8191), (chunkX85, chunkY85, 15359), (chunkX93, chunkY93, 16381), (chunkX94, chunkY94, 8191)] 192 chunkX95 chunkY95 5119 = true := by
+    decide +kernel
+  have chunkKill95 :
+      St P chunkX95 chunkY95 5119 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX84, chunkY84, 8191), (chunkX85, chunkY85, 15359), (chunkX93, chunkY93, 16381), (chunkX94, chunkY94, 8191)] ?_ 192 chunkX95 chunkY95 5119 chunkChecked95
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill84
+    · exact chunkKill85
+    · exact chunkKill93
+    · exact chunkKill94
+
+  -- Chunk 96: 251 search states, depth 57.
+  have chunkChecked96 : Erdos1052ElevenFourFast.search [(chunkX21, chunkY21, 126943), (chunkX22, chunkY22, 120319), (chunkX23, chunkY23, 18047), (chunkX27, chunkY27, 20479), (chunkX80, chunkY80, 15359), (chunkX95, chunkY95, 5119)] 192 chunkX96 chunkY96 383 = true := by
+    decide +kernel
+  have chunkKill96 :
+      St P chunkX96 chunkY96 383 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX21, chunkY21, 126943), (chunkX22, chunkY22, 120319), (chunkX23, chunkY23, 18047), (chunkX27, chunkY27, 20479), (chunkX80, chunkY80, 15359), (chunkX95, chunkY95, 5119)] ?_ 192 chunkX96 chunkY96 383 chunkChecked96
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill21
+    · exact chunkKill22
+    · exact chunkKill23
+    · exact chunkKill27
+    · exact chunkKill80
+    · exact chunkKill95
+
+  -- Chunk 97: 294 search states, depth 26.
+  have chunkChecked97 : Erdos1052ElevenFourFast.search [] 192 chunkX97 chunkY97 353 = true := by
+    decide +kernel
+  have chunkKill97 :
+      St P chunkX97 chunkY97 353 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX97 chunkY97 353 chunkChecked97
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 98: 260 search states, depth 31.
+  have chunkChecked98 : Erdos1052ElevenFourFast.search [] 192 chunkX98 chunkY98 5996527 = true := by
+    decide +kernel
+  have chunkKill98 :
+      St P chunkX98 chunkY98 5996527 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX98 chunkY98 5996527 chunkChecked98
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 99: 285 search states, depth 28.
+  have chunkChecked99 : Erdos1052ElevenFourFast.search [] 192 chunkX99 chunkY99 1310719 = true := by
+    decide +kernel
+  have chunkKill99 :
+      St P chunkX99 chunkY99 1310719 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX99 chunkY99 1310719 chunkChecked99
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 100: 293 search states, depth 21.
+  have chunkChecked100 : Erdos1052ElevenFourFast.search [] 192 chunkX100 chunkY100 786431 = true := by
+    decide +kernel
+  have chunkKill100 :
+      St P chunkX100 chunkY100 786431 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX100 chunkY100 786431 chunkChecked100
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 101: 253 search states, depth 36.
+  have chunkChecked101 : Erdos1052ElevenFourFast.search [] 192 chunkX101 chunkY101 1955839 = true := by
+    decide +kernel
+  have chunkKill101 :
+      St P chunkX101 chunkY101 1955839 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX101 chunkY101 1955839 chunkChecked101
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 102: 340 search states, depth 49.
+  have chunkChecked102 : Erdos1052ElevenFourFast.search [(chunkX101, chunkY101, 1955839)] 192 chunkX102 chunkY102 1048573 = true := by
+    decide +kernel
+  have chunkKill102 :
+      St P chunkX102 chunkY102 1048573 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX101, chunkY101, 1955839)] ?_ 192 chunkX102 chunkY102 1048573 chunkChecked102
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill101
+
+  -- Chunk 103: 312 search states, depth 19.
+  have chunkChecked103 : Erdos1052ElevenFourFast.search [] 192 chunkX103 chunkY103 786431 = true := by
+    decide +kernel
+  have chunkKill103 :
+      St P chunkX103 chunkY103 786431 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX103 chunkY103 786431 chunkChecked103
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 104: 291 search states, depth 43.
+  have chunkChecked104 : Erdos1052ElevenFourFast.search [(chunkX102, chunkY102, 1048573), (chunkX103, chunkY103, 786431)] 192 chunkX104 chunkY104 499711 = true := by
+    decide +kernel
+  have chunkKill104 :
+      St P chunkX104 chunkY104 499711 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX102, chunkY102, 1048573), (chunkX103, chunkY103, 786431)] ?_ 192 chunkX104 chunkY104 499711 chunkChecked104
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill102
+    · exact chunkKill103
+
+  -- Chunk 105: 412 search states, depth 30.
+  have chunkChecked105 : Erdos1052ElevenFourFast.search [(chunkX98, chunkY98, 5996527), (chunkX99, chunkY99, 1310719), (chunkX100, chunkY100, 786431), (chunkX104, chunkY104, 499711)] 192 chunkX105 chunkY105 131071 = true := by
+    decide +kernel
+  have chunkKill105 :
+      St P chunkX105 chunkY105 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX98, chunkY98, 5996527), (chunkX99, chunkY99, 1310719), (chunkX100, chunkY100, 786431), (chunkX104, chunkY104, 499711)] ?_ 192 chunkX105 chunkY105 131071 chunkChecked105
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill98
+    · exact chunkKill99
+    · exact chunkKill100
+    · exact chunkKill104
+
+  -- Chunk 106: 258 search states, depth 35.
+  have chunkChecked106 : Erdos1052ElevenFourFast.search [] 192 chunkX106 chunkY106 8191 = true := by
+    decide +kernel
+  have chunkKill106 :
+      St P chunkX106 chunkY106 8191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX106 chunkY106 8191 chunkChecked106
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 107: 289 search states, depth 26.
+  have chunkChecked107 : Erdos1052ElevenFourFast.search [(chunkX106, chunkY106, 8191)] 192 chunkX107 chunkY107 1951 = true := by
+    decide +kernel
+  have chunkKill107 :
+      St P chunkX107 chunkY107 1951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX106, chunkY106, 8191)] ?_ 192 chunkX107 chunkY107 1951 chunkChecked107
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill106
+
+  -- Chunk 108: 262 search states, depth 26.
+  have chunkChecked108 : Erdos1052ElevenFourFast.search [] 192 chunkX108 chunkY108 163819 = true := by
+    decide +kernel
+  have chunkKill108 :
+      St P chunkX108 chunkY108 163819 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX108 chunkY108 163819 chunkChecked108
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 109: 252 search states, depth 34.
+  have chunkChecked109 : Erdos1052ElevenFourFast.search [(chunkX108, chunkY108, 163819)] 192 chunkX109 chunkY109 9739 = true := by
+    decide +kernel
+  have chunkKill109 :
+      St P chunkX109 chunkY109 9739 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX108, chunkY108, 163819)] ?_ 192 chunkX109 chunkY109 9739 chunkChecked109
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill108
+
+  -- Chunk 110: 262 search states, depth 25.
+  have chunkChecked110 : Erdos1052ElevenFourFast.search [] 192 chunkX110 chunkY110 16381 = true := by
+    decide +kernel
+  have chunkKill110 :
+      St P chunkX110 chunkY110 16381 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX110 chunkY110 16381 chunkChecked110
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 111: 318 search states, depth 28.
+  have chunkChecked111 : Erdos1052ElevenFourFast.search [] 192 chunkX111 chunkY111 15583 = true := by
+    decide +kernel
+  have chunkKill111 :
+      St P chunkX111 chunkY111 15583 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX111 chunkY111 15583 chunkChecked111
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 112: 272 search states, depth 33.
+  have chunkChecked112 : Erdos1052ElevenFourFast.search [] 192 chunkX112 chunkY112 38953 = true := by
+    decide +kernel
+  have chunkKill112 :
+      St P chunkX112 chunkY112 38953 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX112 chunkY112 38953 chunkChecked112
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 113: 367 search states, depth 23.
+  have chunkChecked113 : Erdos1052ElevenFourFast.search [(chunkX112, chunkY112, 38953)] 192 chunkX113 chunkY113 9739 = true := by
+    decide +kernel
+  have chunkKill113 :
+      St P chunkX113 chunkY113 9739 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX112, chunkY112, 38953)] ?_ 192 chunkX113 chunkY113 9739 chunkChecked113
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill112
+
+  -- Chunk 114: 285 search states, depth 21.
+  have chunkChecked114 : Erdos1052ElevenFourFast.search [(chunkX113, chunkY113, 9739)] 192 chunkX114 chunkY114 6143 = true := by
+    decide +kernel
+  have chunkKill114 :
+      St P chunkX114 chunkY114 6143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX113, chunkY113, 9739)] ?_ 192 chunkX114 chunkY114 6143 chunkChecked114
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill113
+
+  -- Chunk 115: 474 search states, depth 35.
+  have chunkChecked115 : Erdos1052ElevenFourFast.search [(chunkX109, chunkY109, 9739), (chunkX110, chunkY110, 16381), (chunkX111, chunkY111, 15583), (chunkX114, chunkY114, 6143)] 192 chunkX115 chunkY115 2297 = true := by
+    decide +kernel
+  have chunkKill115 :
+      St P chunkX115 chunkY115 2297 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX109, chunkY109, 9739), (chunkX110, chunkY110, 16381), (chunkX111, chunkY111, 15583), (chunkX114, chunkY114, 6143)] ?_ 192 chunkX115 chunkY115 2297 chunkChecked115
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill109
+    · exact chunkKill110
+    · exact chunkKill111
+    · exact chunkKill114
+
+  -- Chunk 116: 283 search states, depth 29.
+  have chunkChecked116 : Erdos1052ElevenFourFast.search [] 192 chunkX116 chunkY116 195967 = true := by
+    decide +kernel
+  have chunkKill116 :
+      St P chunkX116 chunkY116 195967 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX116 chunkY116 195967 chunkChecked116
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 117: 307 search states, depth 39.
+  have chunkChecked117 : Erdos1052ElevenFourFast.search [] 192 chunkX117 chunkY117 10471423 = true := by
+    decide +kernel
+  have chunkKill117 :
+      St P chunkX117 chunkY117 10471423 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX117 chunkY117 10471423 chunkChecked117
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 118: 278 search states, depth 29.
+  have chunkChecked118 : Erdos1052ElevenFourFast.search [] 192 chunkX118 chunkY118 16777183 = true := by
+    decide +kernel
+  have chunkKill118 :
+      St P chunkX118 chunkY118 16777183 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX118 chunkY118 16777183 chunkChecked118
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 119: 339 search states, depth 36.
+  have chunkChecked119 : Erdos1052ElevenFourFast.search [(chunkX117, chunkY117, 10471423), (chunkX118, chunkY118, 16777183)] 192 chunkX119 chunkY119 131071 = true := by
+    decide +kernel
+  have chunkKill119 :
+      St P chunkX119 chunkY119 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX117, chunkY117, 10471423), (chunkX118, chunkY118, 16777183)] ?_ 192 chunkX119 chunkY119 131071 chunkChecked119
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill117
+    · exact chunkKill118
+
+  -- Chunk 120: 275 search states, depth 39.
+  have chunkChecked120 : Erdos1052ElevenFourFast.search [] 192 chunkX120 chunkY120 40903 = true := by
+    decide +kernel
+  have chunkKill120 :
+      St P chunkX120 chunkY120 40903 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX120 chunkY120 40903 chunkChecked120
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 121: 346 search states, depth 32.
+  have chunkChecked121 : Erdos1052ElevenFourFast.search [] 192 chunkX121 chunkY121 1572607 = true := by
+    decide +kernel
+  have chunkKill121 :
+      St P chunkX121 chunkY121 1572607 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX121 chunkY121 1572607 chunkChecked121
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 122: 265 search states, depth 22.
+  have chunkChecked122 : Erdos1052ElevenFourFast.search [(chunkX121, chunkY121, 1572607)] 192 chunkX122 chunkY122 524287 = true := by
+    decide +kernel
+  have chunkKill122 :
+      St P chunkX122 chunkY122 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX121, chunkY121, 1572607)] ?_ 192 chunkX122 chunkY122 524287 chunkChecked122
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill121
+
+  -- Chunk 123: 403 search states, depth 39.
+  have chunkChecked123 : Erdos1052ElevenFourFast.search [(chunkX122, chunkY122, 524287)] 192 chunkX123 chunkY123 8191 = true := by
+    decide +kernel
+  have chunkKill123 :
+      St P chunkX123 chunkY123 8191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX122, chunkY122, 524287)] ?_ 192 chunkX123 chunkY123 8191 chunkChecked123
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill122
+
+  -- Chunk 124: 299 search states, depth 22.
+  have chunkChecked124 : Erdos1052ElevenFourFast.search [] 192 chunkX124 chunkY124 48991 = true := by
+    decide +kernel
+  have chunkKill124 :
+      St P chunkX124 chunkY124 48991 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX124 chunkY124 48991 chunkChecked124
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 125: 407 search states, depth 31.
+  have chunkChecked125 : Erdos1052ElevenFourFast.search [(chunkX116, chunkY116, 195967), (chunkX119, chunkY119, 131071), (chunkX120, chunkY120, 40903), (chunkX123, chunkY123, 8191), (chunkX124, chunkY124, 48991)] 192 chunkX125 chunkY125 5113 = true := by
+    decide +kernel
+  have chunkKill125 :
+      St P chunkX125 chunkY125 5113 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX116, chunkY116, 195967), (chunkX119, chunkY119, 131071), (chunkX120, chunkY120, 40903), (chunkX123, chunkY123, 8191), (chunkX124, chunkY124, 48991)] ?_ 192 chunkX125 chunkY125 5113 chunkChecked125
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill116
+    · exact chunkKill119
+    · exact chunkKill120
+    · exact chunkKill123
+    · exact chunkKill124
+
+  -- Chunk 126: 252 search states, depth 39.
+  have chunkChecked126 : Erdos1052ElevenFourFast.search [] 192 chunkX126 chunkY126 12241 = true := by
+    decide +kernel
+  have chunkKill126 :
+      St P chunkX126 chunkY126 12241 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX126 chunkY126 12241 chunkChecked126
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 127: 301 search states, depth 18.
+  have chunkChecked127 : Erdos1052ElevenFourFast.search [] 192 chunkX127 chunkY127 2996537 = true := by
+    decide +kernel
+  have chunkKill127 :
+      St P chunkX127 chunkY127 2996537 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX127 chunkY127 2996537 chunkChecked127
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 128: 251 search states, depth 31.
+  have chunkChecked128 : Erdos1052ElevenFourFast.search [(chunkX127, chunkY127, 2996537)] 192 chunkX128 chunkY128 982271 = true := by
+    decide +kernel
+  have chunkKill128 :
+      St P chunkX128 chunkY128 982271 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX127, chunkY127, 2996537)] ?_ 192 chunkX128 chunkY128 982271 chunkChecked128
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill127
+
+  -- Chunk 129: 301 search states, depth 38.
+  have chunkChecked129 : Erdos1052ElevenFourFast.search [] 192 chunkX129 chunkY129 786431 = true := by
+    decide +kernel
+  have chunkKill129 :
+      St P chunkX129 chunkY129 786431 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX129 chunkY129 786431 chunkChecked129
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 130: 307 search states, depth 22.
+  have chunkChecked130 : Erdos1052ElevenFourFast.search [] 192 chunkX130 chunkY130 786431 = true := by
+    decide +kernel
+  have chunkKill130 :
+      St P chunkX130 chunkY130 786431 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX130 chunkY130 786431 chunkChecked130
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 131: 283 search states, depth 29.
+  have chunkChecked131 : Erdos1052ElevenFourFast.search [] 192 chunkX131 chunkY131 1048447 = true := by
+    decide +kernel
+  have chunkKill131 :
+      St P chunkX131 chunkY131 1048447 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX131 chunkY131 1048447 chunkChecked131
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 132: 344 search states, depth 27.
+  have chunkChecked132 : Erdos1052ElevenFourFast.search [] 192 chunkX132 chunkY132 2096893 = true := by
+    decide +kernel
+  have chunkKill132 :
+      St P chunkX132 chunkY132 2096893 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX132 chunkY132 2096893 chunkChecked132
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 133: 269 search states, depth 22.
+  have chunkChecked133 : Erdos1052ElevenFourFast.search [(chunkX132, chunkY132, 2096893)] 192 chunkX133 chunkY133 982271 = true := by
+    decide +kernel
+  have chunkKill133 :
+      St P chunkX133 chunkY133 982271 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX132, chunkY132, 2096893)] ?_ 192 chunkX133 chunkY133 982271 chunkChecked133
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill132
+
+  -- Chunk 134: 324 search states, depth 30.
+  have chunkChecked134 : Erdos1052ElevenFourFast.search [(chunkX131, chunkY131, 1048447), (chunkX133, chunkY133, 982271)] 192 chunkX134 chunkY134 783487 = true := by
+    decide +kernel
+  have chunkKill134 :
+      St P chunkX134 chunkY134 783487 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX131, chunkY131, 1048447), (chunkX133, chunkY133, 982271)] ?_ 192 chunkX134 chunkY134 783487 chunkChecked134
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill131
+    · exact chunkKill133
+
+  -- Chunk 135: 331 search states, depth 37.
+  have chunkChecked135 : Erdos1052ElevenFourFast.search [(chunkX128, chunkY128, 982271), (chunkX129, chunkY129, 786431), (chunkX130, chunkY130, 786431), (chunkX134, chunkY134, 783487)] 192 chunkX135 chunkY135 262111 = true := by
+    decide +kernel
+  have chunkKill135 :
+      St P chunkX135 chunkY135 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX128, chunkY128, 982271), (chunkX129, chunkY129, 786431), (chunkX130, chunkY130, 786431), (chunkX134, chunkY134, 783487)] ?_ 192 chunkX135 chunkY135 262111 chunkChecked135
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill128
+    · exact chunkKill129
+    · exact chunkKill130
+    · exact chunkKill134
+
+  -- Chunk 136: 303 search states, depth 39.
+  have chunkChecked136 : Erdos1052ElevenFourFast.search [] 192 chunkX136 chunkY136 63918661 = true := by
+    decide +kernel
+  have chunkKill136 :
+      St P chunkX136 chunkY136 63918661 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX136 chunkY136 63918661 chunkChecked136
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 137: 373 search states, depth 26.
+  have chunkChecked137 : Erdos1052ElevenFourFast.search [] 192 chunkX137 chunkY137 2147483647 = true := by
+    decide +kernel
+  have chunkKill137 :
+      St P chunkX137 chunkY137 2147483647 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX137 chunkY137 2147483647 chunkChecked137
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 138: 280 search states, depth 23.
+  have chunkChecked138 : Erdos1052ElevenFourFast.search [] 192 chunkX138 chunkY138 805300211 = true := by
+    decide +kernel
+  have chunkKill138 :
+      St P chunkX138 chunkY138 805300211 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX138 chunkY138 805300211 chunkChecked138
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 139: 304 search states, depth 23.
+  have chunkChecked139 : Erdos1052ElevenFourFast.search [] 192 chunkX139 chunkY139 75214847 = true := by
+    decide +kernel
+  have chunkKill139 :
+      St P chunkX139 chunkY139 75214847 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX139 chunkY139 75214847 chunkChecked139
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 140: 251 search states, depth 40.
+  have chunkChecked140 : Erdos1052ElevenFourFast.search [(chunkX137, chunkY137, 2147483647), (chunkX138, chunkY138, 805300211), (chunkX139, chunkY139, 75214847)] 192 chunkX140 chunkY140 33548287 = true := by
+    decide +kernel
+  have chunkKill140 :
+      St P chunkX140 chunkY140 33548287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX137, chunkY137, 2147483647), (chunkX138, chunkY138, 805300211), (chunkX139, chunkY139, 75214847)] ?_ 192 chunkX140 chunkY140 33548287 chunkChecked140
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill137
+    · exact chunkKill138
+    · exact chunkKill139
+
+  -- Chunk 141: 316 search states, depth 23.
+  have chunkChecked141 : Erdos1052ElevenFourFast.search [] 192 chunkX141 chunkY141 63918661 = true := by
+    decide +kernel
+  have chunkKill141 :
+      St P chunkX141 chunkY141 63918661 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX141 chunkY141 63918661 chunkChecked141
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 142: 303 search states, depth 27.
+  have chunkChecked142 : Erdos1052ElevenFourFast.search [] 192 chunkX142 chunkY142 33548287 = true := by
+    decide +kernel
+  have chunkKill142 :
+      St P chunkX142 chunkY142 33548287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX142 chunkY142 33548287 chunkChecked142
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 143: 301 search states, depth 28.
+  have chunkChecked143 : Erdos1052ElevenFourFast.search [] 192 chunkX143 chunkY143 2619391 = true := by
+    decide +kernel
+  have chunkKill143 :
+      St P chunkX143 chunkY143 2619391 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX143 chunkY143 2619391 chunkChecked143
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 144: 345 search states, depth 33.
+  have chunkChecked144 : Erdos1052ElevenFourFast.search [] 192 chunkX144 chunkY144 1498361 = true := by
+    decide +kernel
+  have chunkKill144 :
+      St P chunkX144 chunkY144 1498361 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX144 chunkY144 1498361 chunkChecked144
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 145: 316 search states, depth 29.
+  have chunkChecked145 : Erdos1052ElevenFourFast.search [(chunkX142, chunkY142, 33548287), (chunkX143, chunkY143, 2619391), (chunkX144, chunkY144, 1498361)] 192 chunkX145 chunkY145 783487 = true := by
+    decide +kernel
+  have chunkKill145 :
+      St P chunkX145 chunkY145 783487 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX142, chunkY142, 33548287), (chunkX143, chunkY143, 2619391), (chunkX144, chunkY144, 1498361)] ?_ 192 chunkX145 chunkY145 783487 chunkChecked145
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill142
+    · exact chunkKill143
+    · exact chunkKill144
+
+  -- Chunk 146: 340 search states, depth 20.
+  have chunkChecked146 : Erdos1052ElevenFourFast.search [] 192 chunkX146 chunkY146 393143 = true := by
+    decide +kernel
+  have chunkKill146 :
+      St P chunkX146 chunkY146 393143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX146 chunkY146 393143 chunkChecked146
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 147: 264 search states, depth 17.
+  have chunkChecked147 : Erdos1052ElevenFourFast.search [] 192 chunkX147 chunkY147 249727 = true := by
+    decide +kernel
+  have chunkKill147 :
+      St P chunkX147 chunkY147 249727 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX147 chunkY147 249727 chunkChecked147
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 148: 397 search states, depth 46.
+  have chunkChecked148 : Erdos1052ElevenFourFast.search [(chunkX136, chunkY136, 63918661), (chunkX140, chunkY140, 33548287), (chunkX141, chunkY141, 63918661), (chunkX145, chunkY145, 783487), (chunkX146, chunkY146, 393143), (chunkX147, chunkY147, 249727)] 192 chunkX148 chunkY148 16381 = true := by
+    decide +kernel
+  have chunkKill148 :
+      St P chunkX148 chunkY148 16381 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX136, chunkY136, 63918661), (chunkX140, chunkY140, 33548287), (chunkX141, chunkY141, 63918661), (chunkX145, chunkY145, 783487), (chunkX146, chunkY146, 393143), (chunkX147, chunkY147, 249727)] ?_ 192 chunkX148 chunkY148 16381 chunkChecked148
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill136
+    · exact chunkKill140
+    · exact chunkKill141
+    · exact chunkKill145
+    · exact chunkKill146
+    · exact chunkKill147
+
+  -- Chunk 149: 270 search states, depth 28.
+  have chunkChecked149 : Erdos1052ElevenFourFast.search [] 192 chunkX149 chunkY149 4700351 = true := by
+    decide +kernel
+  have chunkKill149 :
+      St P chunkX149 chunkY149 4700351 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX149 chunkY149 4700351 chunkChecked149
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 150: 257 search states, depth 24.
+  have chunkChecked150 : Erdos1052ElevenFourFast.search [(chunkX149, chunkY149, 4700351)] 192 chunkX150 chunkY150 499423 = true := by
+    decide +kernel
+  have chunkKill150 :
+      St P chunkX150 chunkY150 499423 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX149, chunkY149, 4700351)] ?_ 192 chunkX150 chunkY150 499423 chunkChecked150
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill149
+
+  -- Chunk 151: 264 search states, depth 34.
+  have chunkChecked151 : Erdos1052ElevenFourFast.search [] 192 chunkX151 chunkY151 783421 = true := by
+    decide +kernel
+  have chunkKill151 :
+      St P chunkX151 chunkY151 783421 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX151 chunkY151 783421 chunkChecked151
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 152: 270 search states, depth 21.
+  have chunkChecked152 : Erdos1052ElevenFourFast.search [(chunkX151, chunkY151, 783421)] 192 chunkX152 chunkY152 391711 = true := by
+    decide +kernel
+  have chunkKill152 :
+      St P chunkX152 chunkY152 391711 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX151, chunkY151, 783421)] ?_ 192 chunkX152 chunkY152 391711 chunkChecked152
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill151
+
+  -- Chunk 153: 297 search states, depth 34.
+  have chunkChecked153 : Erdos1052ElevenFourFast.search [] 192 chunkX153 chunkY153 131071 = true := by
+    decide +kernel
+  have chunkKill153 :
+      St P chunkX153 chunkY153 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX153 chunkY153 131071 chunkChecked153
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 154: 420 search states, depth 31.
+  have chunkChecked154 : Erdos1052ElevenFourFast.search [] 192 chunkX154 chunkY154 245561 = true := by
+    decide +kernel
+  have chunkKill154 :
+      St P chunkX154 chunkY154 245561 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX154 chunkY154 245561 chunkChecked154
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 155: 296 search states, depth 23.
+  have chunkChecked155 : Erdos1052ElevenFourFast.search [(chunkX154, chunkY154, 245561)] 192 chunkX155 chunkY155 131071 = true := by
+    decide +kernel
+  have chunkKill155 :
+      St P chunkX155 chunkY155 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX154, chunkY154, 245561)] ?_ 192 chunkX155 chunkY155 131071 chunkChecked155
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill154
+
+  -- Chunk 156: 335 search states, depth 47.
+  have chunkChecked156 : Erdos1052ElevenFourFast.search [(chunkX150, chunkY150, 499423), (chunkX152, chunkY152, 391711), (chunkX153, chunkY153, 131071), (chunkX155, chunkY155, 131071)] 192 chunkX156 chunkY156 15607 = true := by
+    decide +kernel
+  have chunkKill156 :
+      St P chunkX156 chunkY156 15607 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX150, chunkY150, 499423), (chunkX152, chunkY152, 391711), (chunkX153, chunkY153, 131071), (chunkX155, chunkY155, 131071)] ?_ 192 chunkX156 chunkY156 15607 chunkChecked156
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill150
+    · exact chunkKill152
+    · exact chunkKill153
+    · exact chunkKill155
+
+  -- Chunk 157: 316 search states, depth 27.
+  have chunkChecked157 : Erdos1052ElevenFourFast.search [] 192 chunkX157 chunkY157 1048447 = true := by
+    decide +kernel
+  have chunkKill157 :
+      St P chunkX157 chunkY157 1048447 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX157 chunkY157 1048447 chunkChecked157
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 158: 325 search states, depth 24.
+  have chunkChecked158 : Erdos1052ElevenFourFast.search [(chunkX157, chunkY157, 1048447)] 192 chunkX158 chunkY158 499423 = true := by
+    decide +kernel
+  have chunkKill158 :
+      St P chunkX158 chunkY158 499423 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX157, chunkY157, 1048447)] ?_ 192 chunkX158 chunkY158 499423 chunkChecked158
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill157
+
+  -- Chunk 159: 251 search states, depth 30.
+  have chunkChecked159 : Erdos1052ElevenFourFast.search [] 192 chunkX159 chunkY159 1022698591 = true := by
+    decide +kernel
+  have chunkKill159 :
+      St P chunkX159 chunkY159 1022698591 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX159 chunkY159 1022698591 chunkChecked159
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 160: 383 search states, depth 47.
+  have chunkChecked160 : Erdos1052ElevenFourFast.search [(chunkX159, chunkY159, 1022698591)] 192 chunkX160 chunkY160 3995647 = true := by
+    decide +kernel
+  have chunkKill160 :
+      St P chunkX160 chunkY160 3995647 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX159, chunkY159, 1022698591)] ?_ 192 chunkX160 chunkY160 3995647 chunkChecked160
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill159
+
+  -- Chunk 161: 322 search states, depth 28.
+  have chunkChecked161 : Erdos1052ElevenFourFast.search [] 192 chunkX161 chunkY161 4194271 = true := by
+    decide +kernel
+  have chunkKill161 :
+      St P chunkX161 chunkY161 4194271 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX161 chunkY161 4194271 chunkChecked161
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 162: 264 search states, depth 19.
+  have chunkChecked162 : Erdos1052ElevenFourFast.search [] 192 chunkX162 chunkY162 4194271 = true := by
+    decide +kernel
+  have chunkKill162 :
+      St P chunkX162 chunkY162 4194271 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX162 chunkY162 4194271 chunkChecked162
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 163: 273 search states, depth 32.
+  have chunkChecked163 : Erdos1052ElevenFourFast.search [] 192 chunkX163 chunkY163 262111 = true := by
+    decide +kernel
+  have chunkKill163 :
+      St P chunkX163 chunkY163 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX163 chunkY163 262111 chunkChecked163
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 164: 388 search states, depth 27.
+  have chunkChecked164 : Erdos1052ElevenFourFast.search [(chunkX163, chunkY163, 262111)] 192 chunkX164 chunkY164 24571 = true := by
+    decide +kernel
+  have chunkKill164 :
+      St P chunkX164 chunkY164 24571 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX163, chunkY163, 262111)] ?_ 192 chunkX164 chunkY164 24571 chunkChecked164
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill163
+
+  -- Chunk 165: 287 search states, depth 32.
+  have chunkChecked165 : Erdos1052ElevenFourFast.search [(chunkX158, chunkY158, 499423), (chunkX160, chunkY160, 3995647), (chunkX161, chunkY161, 4194271), (chunkX162, chunkY162, 4194271), (chunkX164, chunkY164, 24571)] 192 chunkX165 chunkY165 8191 = true := by
+    decide +kernel
+  have chunkKill165 :
+      St P chunkX165 chunkY165 8191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX158, chunkY158, 499423), (chunkX160, chunkY160, 3995647), (chunkX161, chunkY161, 4194271), (chunkX162, chunkY162, 4194271), (chunkX164, chunkY164, 24571)] ?_ 192 chunkX165 chunkY165 8191 chunkChecked165
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill158
+    · exact chunkKill160
+    · exact chunkKill161
+    · exact chunkKill162
+    · exact chunkKill164
+
+  -- Chunk 166: 405 search states, depth 28.
+  have chunkChecked166 : Erdos1052ElevenFourFast.search [(chunkX126, chunkY126, 12241), (chunkX135, chunkY135, 262111), (chunkX148, chunkY148, 16381), (chunkX156, chunkY156, 15607), (chunkX165, chunkY165, 8191)] 192 chunkX166 chunkY166 3061 = true := by
+    decide +kernel
+  have chunkKill166 :
+      St P chunkX166 chunkY166 3061 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX126, chunkY126, 12241), (chunkX135, chunkY135, 262111), (chunkX148, chunkY148, 16381), (chunkX156, chunkY156, 15607), (chunkX165, chunkY165, 8191)] ?_ 192 chunkX166 chunkY166 3061 chunkChecked166
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill126
+    · exact chunkKill135
+    · exact chunkKill148
+    · exact chunkKill156
+    · exact chunkKill165
+
+  -- Chunk 167: 422 search states, depth 38.
+  have chunkChecked167 : Erdos1052ElevenFourFast.search [] 192 chunkX167 chunkY167 3061 = true := by
+    decide +kernel
+  have chunkKill167 :
+      St P chunkX167 chunkY167 3061 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX167 chunkY167 3061 chunkChecked167
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 168: 290 search states, depth 38.
+  have chunkChecked168 : Erdos1052ElevenFourFast.search [] 192 chunkX168 chunkY168 524287 = true := by
+    decide +kernel
+  have chunkKill168 :
+      St P chunkX168 chunkY168 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX168 chunkY168 524287 chunkChecked168
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 169: 289 search states, depth 18.
+  have chunkChecked169 : Erdos1052ElevenFourFast.search [] 192 chunkX169 chunkY169 511703623 = true := by
+    decide +kernel
+  have chunkKill169 :
+      St P chunkX169 chunkY169 511703623 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX169 chunkY169 511703623 chunkChecked169
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 170: 262 search states, depth 25.
+  have chunkChecked170 : Erdos1052ElevenFourFast.search [] 192 chunkX170 chunkY170 14970497 = true := by
+    decide +kernel
+  have chunkKill170 :
+      St P chunkX170 chunkY170 14970497 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX170 chunkY170 14970497 chunkChecked170
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 171: 355 search states, depth 29.
+  have chunkChecked171 : Erdos1052ElevenFourFast.search [(chunkX170, chunkY170, 14970497)] 192 chunkX171 chunkY171 1566847 = true := by
+    decide +kernel
+  have chunkKill171 :
+      St P chunkX171 chunkY171 1566847 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX170, chunkY170, 14970497)] ?_ 192 chunkX171 chunkY171 1566847 chunkChecked171
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill170
+
+  -- Chunk 172: 258 search states, depth 46.
+  have chunkChecked172 : Erdos1052ElevenFourFast.search [(chunkX169, chunkY169, 511703623), (chunkX171, chunkY171, 1566847)] 192 chunkX172 chunkY172 524287 = true := by
+    decide +kernel
+  have chunkKill172 :
+      St P chunkX172 chunkY172 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX169, chunkY169, 511703623), (chunkX171, chunkY171, 1566847)] ?_ 192 chunkX172 chunkY172 524287 chunkChecked172
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill169
+    · exact chunkKill171
+
+  -- Chunk 173: 270 search states, depth 39.
+  have chunkChecked173 : Erdos1052ElevenFourFast.search [(chunkX172, chunkY172, 524287)] 192 chunkX173 chunkY173 391711 = true := by
+    decide +kernel
+  have chunkKill173 :
+      St P chunkX173 chunkY173 391711 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX172, chunkY172, 524287)] ?_ 192 chunkX173 chunkY173 391711 chunkChecked173
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill172
+
+  -- Chunk 174: 309 search states, depth 21.
+  have chunkChecked174 : Erdos1052ElevenFourFast.search [] 192 chunkX174 chunkY174 374783 = true := by
+    decide +kernel
+  have chunkKill174 :
+      St P chunkX174 chunkY174 374783 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX174 chunkY174 374783 chunkChecked174
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 175: 336 search states, depth 28.
+  have chunkChecked175 : Erdos1052ElevenFourFast.search [(chunkX174, chunkY174, 374783)] 192 chunkX175 chunkY175 146891 = true := by
+    decide +kernel
+  have chunkKill175 :
+      St P chunkX175 chunkY175 146891 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX174, chunkY174, 374783)] ?_ 192 chunkX175 chunkY175 146891 chunkChecked175
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill174
+
+  -- Chunk 176: 291 search states, depth 36.
+  have chunkChecked176 : Erdos1052ElevenFourFast.search [(chunkX173, chunkY173, 391711), (chunkX175, chunkY175, 146891)] 192 chunkX176 chunkY176 40903 = true := by
+    decide +kernel
+  have chunkKill176 :
+      St P chunkX176 chunkY176 40903 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX173, chunkY173, 391711), (chunkX175, chunkY175, 146891)] ?_ 192 chunkX176 chunkY176 40903 chunkChecked176
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill173
+    · exact chunkKill175
+
+  -- Chunk 177: 468 search states, depth 47.
+  have chunkChecked177 : Erdos1052ElevenFourFast.search [(chunkX168, chunkY168, 524287), (chunkX176, chunkY176, 40903)] 192 chunkX177 chunkY177 6121 = true := by
+    decide +kernel
+  have chunkKill177 :
+      St P chunkX177 chunkY177 6121 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX168, chunkY168, 524287), (chunkX176, chunkY176, 40903)] ?_ 192 chunkX177 chunkY177 6121 chunkChecked177
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill168
+    · exact chunkKill176
+
+  -- Chunk 178: 257 search states, depth 17.
+  have chunkChecked178 : Erdos1052ElevenFourFast.search [] 192 chunkX178 chunkY178 131071 = true := by
+    decide +kernel
+  have chunkKill178 :
+      St P chunkX178 chunkY178 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX178 chunkY178 131071 chunkChecked178
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 179: 292 search states, depth 23.
+  have chunkChecked179 : Erdos1052ElevenFourFast.search [] 192 chunkX179 chunkY179 24571 = true := by
+    decide +kernel
+  have chunkKill179 :
+      St P chunkX179 chunkY179 24571 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX179 chunkY179 24571 chunkChecked179
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 180: 356 search states, depth 34.
+  have chunkChecked180 : Erdos1052ElevenFourFast.search [] 192 chunkX180 chunkY180 393143 = true := by
+    decide +kernel
+  have chunkKill180 :
+      St P chunkX180 chunkY180 393143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX180 chunkY180 393143 chunkChecked180
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 181: 263 search states, depth 26.
+  have chunkChecked181 : Erdos1052ElevenFourFast.search [(chunkX180, chunkY180, 393143)] 192 chunkX181 chunkY181 245471 = true := by
+    decide +kernel
+  have chunkKill181 :
+      St P chunkX181 chunkY181 245471 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX180, chunkY180, 393143)] ?_ 192 chunkX181 chunkY181 245471 chunkChecked181
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill180
+
+  -- Chunk 182: 258 search states, depth 17.
+  have chunkChecked182 : Erdos1052ElevenFourFast.search [] 192 chunkX182 chunkY182 4194271 = true := by
+    decide +kernel
+  have chunkKill182 :
+      St P chunkX182 chunkY182 4194271 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX182 chunkY182 4194271 chunkChecked182
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 183: 314 search states, depth 29.
+  have chunkChecked183 : Erdos1052ElevenFourFast.search [] 192 chunkX183 chunkY183 981887 = true := by
+    decide +kernel
+  have chunkKill183 :
+      St P chunkX183 chunkY183 981887 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX183 chunkY183 981887 chunkChecked183
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 184: 287 search states, depth 22.
+  have chunkChecked184 : Erdos1052ElevenFourFast.search [(chunkX183, chunkY183, 981887)] 192 chunkX184 chunkY184 783421 = true := by
+    decide +kernel
+  have chunkKill184 :
+      St P chunkX184 chunkY184 783421 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX183, chunkY183, 981887)] ?_ 192 chunkX184 chunkY184 783421 chunkChecked184
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill183
+
+  -- Chunk 185: 375 search states, depth 22.
+  have chunkChecked185 : Erdos1052ElevenFourFast.search [(chunkX182, chunkY182, 4194271), (chunkX184, chunkY184, 783421)] 192 chunkX185 chunkY185 391711 = true := by
+    decide +kernel
+  have chunkKill185 :
+      St P chunkX185 chunkY185 391711 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX182, chunkY182, 4194271), (chunkX184, chunkY184, 783421)] ?_ 192 chunkX185 chunkY185 391711 chunkChecked185
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill182
+    · exact chunkKill184
+
+  -- Chunk 186: 304 search states, depth 27.
+  have chunkChecked186 : Erdos1052ElevenFourFast.search [(chunkX185, chunkY185, 391711)] 192 chunkX186 chunkY186 245471 = true := by
+    decide +kernel
+  have chunkKill186 :
+      St P chunkX186 chunkY186 245471 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX185, chunkY185, 391711)] ?_ 192 chunkX186 chunkY186 245471 chunkChecked186
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill185
+
+  -- Chunk 187: 257 search states, depth 21.
+  have chunkChecked187 : Erdos1052ElevenFourFast.search [] 192 chunkX187 chunkY187 245471 = true := by
+    decide +kernel
+  have chunkKill187 :
+      St P chunkX187 chunkY187 245471 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX187 chunkY187 245471 chunkChecked187
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 188: 254 search states, depth 28.
+  have chunkChecked188 : Erdos1052ElevenFourFast.search [(chunkX186, chunkY186, 245471), (chunkX187, chunkY187, 245471)] 192 chunkX188 chunkY188 97927 = true := by
+    decide +kernel
+  have chunkKill188 :
+      St P chunkX188 chunkY188 97927 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX186, chunkY186, 245471), (chunkX187, chunkY187, 245471)] ?_ 192 chunkX188 chunkY188 97927 chunkChecked188
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill186
+    · exact chunkKill187
+
+  -- Chunk 189: 330 search states, depth 27.
+  have chunkChecked189 : Erdos1052ElevenFourFast.search [(chunkX181, chunkY181, 245471), (chunkX188, chunkY188, 97927)] 192 chunkX189 chunkY189 16381 = true := by
+    decide +kernel
+  have chunkKill189 :
+      St P chunkX189 chunkY189 16381 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX181, chunkY181, 245471), (chunkX188, chunkY188, 97927)] ?_ 192 chunkX189 chunkY189 16381 chunkChecked189
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill181
+    · exact chunkKill188
+
+  -- Chunk 190: 435 search states, depth 28.
+  have chunkChecked190 : Erdos1052ElevenFourFast.search [(chunkX177, chunkY177, 6121), (chunkX178, chunkY178, 131071), (chunkX179, chunkY179, 24571), (chunkX189, chunkY189, 16381)] 192 chunkX190 chunkY190 3061 = true := by
+    decide +kernel
+  have chunkKill190 :
+      St P chunkX190 chunkY190 3061 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX177, chunkY177, 6121), (chunkX178, chunkY178, 131071), (chunkX179, chunkY179, 24571), (chunkX189, chunkY189, 16381)] ?_ 192 chunkX190 chunkY190 3061 chunkChecked190
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill177
+    · exact chunkKill178
+    · exact chunkKill179
+    · exact chunkKill189
+
+  -- Chunk 191: 287 search states, depth 30.
+  have chunkChecked191 : Erdos1052ElevenFourFast.search [] 192 chunkX191 chunkY191 24481 = true := by
+    decide +kernel
+  have chunkKill191 :
+      St P chunkX191 chunkY191 24481 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX191 chunkY191 24481 chunkChecked191
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 192: 290 search states, depth 19.
+  have chunkChecked192 : Erdos1052ElevenFourFast.search [] 192 chunkX192 chunkY192 6143 = true := by
+    decide +kernel
+  have chunkKill192 :
+      St P chunkX192 chunkY192 6143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX192 chunkY192 6143 chunkChecked192
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 193: 254 search states, depth 29.
+  have chunkChecked193 : Erdos1052ElevenFourFast.search [(chunkX125, chunkY125, 5113), (chunkX166, chunkY166, 3061), (chunkX167, chunkY167, 3061), (chunkX190, chunkY190, 3061), (chunkX191, chunkY191, 24481), (chunkX192, chunkY192, 6143)] 192 chunkX193 chunkY193 1951 = true := by
+    decide +kernel
+  have chunkKill193 :
+      St P chunkX193 chunkY193 1951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX125, chunkY125, 5113), (chunkX166, chunkY166, 3061), (chunkX167, chunkY167, 3061), (chunkX190, chunkY190, 3061), (chunkX191, chunkY191, 24481), (chunkX192, chunkY192, 6143)] ?_ 192 chunkX193 chunkY193 1951 chunkChecked193
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill125
+    · exact chunkKill166
+    · exact chunkKill167
+    · exact chunkKill190
+    · exact chunkKill191
+    · exact chunkKill192
+
+  -- Chunk 194: 341 search states, depth 35.
+  have chunkChecked194 : Erdos1052ElevenFourFast.search [] 192 chunkX194 chunkY194 293983 = true := by
+    decide +kernel
+  have chunkKill194 :
+      St P chunkX194 chunkY194 293983 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX194 chunkY194 293983 chunkChecked194
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 195: 295 search states, depth 24.
+  have chunkChecked195 : Erdos1052ElevenFourFast.search [] 192 chunkX195 chunkY195 2096893 = true := by
+    decide +kernel
+  have chunkKill195 :
+      St P chunkX195 chunkY195 2096893 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX195 chunkY195 2096893 chunkChecked195
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 196: 295 search states, depth 26.
+  have chunkChecked196 : Erdos1052ElevenFourFast.search [(chunkX195, chunkY195, 2096893)] 192 chunkX196 chunkY196 499423 = true := by
+    decide +kernel
+  have chunkKill196 :
+      St P chunkX196 chunkY196 499423 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX195, chunkY195, 2096893)] ?_ 192 chunkX196 chunkY196 499423 chunkChecked196
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill195
+
+  -- Chunk 197: 291 search states, depth 20.
+  have chunkChecked197 : Erdos1052ElevenFourFast.search [(chunkX194, chunkY194, 293983), (chunkX196, chunkY196, 499423)] 192 chunkX197 chunkY197 131071 = true := by
+    decide +kernel
+  have chunkKill197 :
+      St P chunkX197 chunkY197 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX194, chunkY194, 293983), (chunkX196, chunkY196, 499423)] ?_ 192 chunkX197 chunkY197 131071 chunkChecked197
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill194
+    · exact chunkKill196
+
+  -- Chunk 198: 272 search states, depth 31.
+  have chunkChecked198 : Erdos1052ElevenFourFast.search [(chunkX197, chunkY197, 131071)] 192 chunkX198 chunkY198 8191 = true := by
+    decide +kernel
+  have chunkKill198 :
+      St P chunkX198 chunkY198 8191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX197, chunkY197, 131071)] ?_ 192 chunkX198 chunkY198 8191 chunkChecked198
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill197
+
+  -- Chunk 199: 334 search states, depth 21.
+  have chunkChecked199 : Erdos1052ElevenFourFast.search [(chunkX198, chunkY198, 8191)] 192 chunkX199 chunkY199 1951 = true := by
+    decide +kernel
+  have chunkKill199 :
+      St P chunkX199 chunkY199 1951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX198, chunkY198, 8191)] ?_ 192 chunkX199 chunkY199 1951 chunkChecked199
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill198
+
+  -- Chunk 200: 252 search states, depth 19.
+  have chunkChecked200 : Erdos1052ElevenFourFast.search [] 192 chunkX200 chunkY200 6121 = true := by
+    decide +kernel
+  have chunkKill200 :
+      St P chunkX200 chunkY200 6121 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX200 chunkY200 6121 chunkChecked200
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 201: 269 search states, depth 22.
+  have chunkChecked201 : Erdos1052ElevenFourFast.search [(chunkX200, chunkY200, 6121)] 192 chunkX201 chunkY201 3061 = true := by
+    decide +kernel
+  have chunkKill201 :
+      St P chunkX201 chunkY201 3061 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX200, chunkY200, 6121)] ?_ 192 chunkX201 chunkY201 3061 chunkChecked201
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill200
+
+  -- Chunk 202: 285 search states, depth 31.
+  have chunkChecked202 : Erdos1052ElevenFourFast.search [(chunkX115, chunkY115, 2297), (chunkX193, chunkY193, 1951), (chunkX199, chunkY199, 1951), (chunkX201, chunkY201, 3061)] 192 chunkX202 chunkY202 479 = true := by
+    decide +kernel
+  have chunkKill202 :
+      St P chunkX202 chunkY202 479 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX115, chunkY115, 2297), (chunkX193, chunkY193, 1951), (chunkX199, chunkY199, 1951), (chunkX201, chunkY201, 3061)] ?_ 192 chunkX202 chunkY202 479 chunkChecked202
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill115
+    · exact chunkKill193
+    · exact chunkKill199
+    · exact chunkKill201
+
+  -- Chunk 203: 407 search states, depth 32.
+  have chunkChecked203 : Erdos1052ElevenFourFast.search [(chunkX202, chunkY202, 479)] 192 chunkX203 chunkY203 359 = true := by
+    decide +kernel
+  have chunkKill203 :
+      St P chunkX203 chunkY203 359 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX202, chunkY202, 479)] ?_ 192 chunkX203 chunkY203 359 chunkChecked203
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill202
+
+  -- Chunk 204: 274 search states, depth 25.
+  have chunkChecked204 : Erdos1052ElevenFourFast.search [] 192 chunkX204 chunkY204 524287 = true := by
+    decide +kernel
+  have chunkKill204 :
+      St P chunkX204 chunkY204 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX204 chunkY204 524287 chunkChecked204
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 205: 255 search states, depth 25.
+  have chunkChecked205 : Erdos1052ElevenFourFast.search [(chunkX204, chunkY204, 524287)] 192 chunkX205 chunkY205 253951 = true := by
+    decide +kernel
+  have chunkKill205 :
+      St P chunkX205 chunkY205 253951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX204, chunkY204, 524287)] ?_ 192 chunkX205 chunkY205 253951 chunkChecked205
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill204
+
+  -- Chunk 206: 428 search states, depth 37.
+  have chunkChecked206 : Erdos1052ElevenFourFast.search [(chunkX205, chunkY205, 253951)] 192 chunkX206 chunkY206 117427 = true := by
+    decide +kernel
+  have chunkKill206 :
+      St P chunkX206 chunkY206 117427 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX205, chunkY205, 253951)] ?_ 192 chunkX206 chunkY206 117427 chunkChecked206
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill205
+
+  -- Chunk 207: 300 search states, depth 35.
+  have chunkChecked207 : Erdos1052ElevenFourFast.search [(chunkX206, chunkY206, 117427)] 192 chunkX207 chunkY207 63487 = true := by
+    decide +kernel
+  have chunkKill207 :
+      St P chunkX207 chunkY207 63487 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX206, chunkY206, 117427)] ?_ 192 chunkX207 chunkY207 63487 chunkChecked207
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill206
+
+  -- Chunk 208: 414 search states, depth 22.
+  have chunkChecked208 : Erdos1052ElevenFourFast.search [] 192 chunkX208 chunkY208 2029567 = true := by
+    decide +kernel
+  have chunkKill208 :
+      St P chunkX208 chunkY208 2029567 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX208 chunkY208 2029567 chunkChecked208
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 209: 384 search states, depth 36.
+  have chunkChecked209 : Erdos1052ElevenFourFast.search [(chunkX208, chunkY208, 2029567)] 192 chunkX209 chunkY209 18287 = true := by
+    decide +kernel
+  have chunkKill209 :
+      St P chunkX209 chunkY209 18287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX208, chunkY208, 2029567)] ?_ 192 chunkX209 chunkY209 18287 chunkChecked209
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill208
+
+  -- Chunk 210: 262 search states, depth 28.
+  have chunkChecked210 : Erdos1052ElevenFourFast.search [] 192 chunkX210 chunkY210 4194271 = true := by
+    decide +kernel
+  have chunkKill210 :
+      St P chunkX210 chunkY210 4194271 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX210 chunkY210 4194271 chunkChecked210
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 211: 300 search states, depth 19.
+  have chunkChecked211 : Erdos1052ElevenFourFast.search [] 192 chunkX211 chunkY211 253951 = true := by
+    decide +kernel
+  have chunkKill211 :
+      St P chunkX211 chunkY211 253951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX211 chunkY211 253951 chunkChecked211
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 212: 461 search states, depth 47.
+  have chunkChecked212 : Erdos1052ElevenFourFast.search [(chunkX210, chunkY210, 4194271), (chunkX211, chunkY211, 253951)] 192 chunkX212 chunkY212 78367 = true := by
+    decide +kernel
+  have chunkKill212 :
+      St P chunkX212 chunkY212 78367 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX210, chunkY210, 4194271), (chunkX211, chunkY211, 253951)] ?_ 192 chunkX212 chunkY212 78367 chunkChecked212
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill210
+    · exact chunkKill211
+
+  -- Chunk 213: 252 search states, depth 19.
+  have chunkChecked213 : Erdos1052ElevenFourFast.search [] 192 chunkX213 chunkY213 262111 = true := by
+    decide +kernel
+  have chunkKill213 :
+      St P chunkX213 chunkY213 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX213 chunkY213 262111 chunkChecked213
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 214: 297 search states, depth 22.
+  have chunkChecked214 : Erdos1052ElevenFourFast.search [] 192 chunkX214 chunkY214 469891 = true := by
+    decide +kernel
+  have chunkKill214 :
+      St P chunkX214 chunkY214 469891 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX214 chunkY214 469891 chunkChecked214
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 215: 309 search states, depth 33.
+  have chunkChecked215 : Erdos1052ElevenFourFast.search [(chunkX213, chunkY213, 262111), (chunkX214, chunkY214, 469891)] 192 chunkX215 chunkY215 6143 = true := by
+    decide +kernel
+  have chunkKill215 :
+      St P chunkX215 chunkY215 6143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX213, chunkY213, 262111), (chunkX214, chunkY214, 469891)] ?_ 192 chunkX215 chunkY215 6143 chunkChecked215
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill213
+    · exact chunkKill214
+
+  -- Chunk 216: 302 search states, depth 26.
+  have chunkChecked216 : Erdos1052ElevenFourFast.search [] 192 chunkX216 chunkY216 1572607 = true := by
+    decide +kernel
+  have chunkKill216 :
+      St P chunkX216 chunkY216 1572607 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX216 chunkY216 1572607 chunkChecked216
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 217: 360 search states, depth 31.
+  have chunkChecked217 : Erdos1052ElevenFourFast.search [] 192 chunkX217 chunkY217 1048573 = true := by
+    decide +kernel
+  have chunkKill217 :
+      St P chunkX217 chunkY217 1048573 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX217 chunkY217 1048573 chunkChecked217
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 218: 352 search states, depth 28.
+  have chunkChecked218 : Erdos1052ElevenFourFast.search [(chunkX217, chunkY217, 1048573)] 192 chunkX218 chunkY218 36551 = true := by
+    decide +kernel
+  have chunkKill218 :
+      St P chunkX218 chunkY218 36551 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX217, chunkY217, 1048573)] ?_ 192 chunkX218 chunkY218 36551 chunkChecked218
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill217
+
+  -- Chunk 219: 469 search states, depth 39.
+  have chunkChecked219 : Erdos1052ElevenFourFast.search [] 192 chunkX219 chunkY219 2339263 = true := by
+    decide +kernel
+  have chunkKill219 :
+      St P chunkX219 chunkY219 2339263 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX219 chunkY219 2339263 chunkChecked219
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 220: 359 search states, depth 44.
+  have chunkChecked220 : Erdos1052ElevenFourFast.search [] 192 chunkX220 chunkY220 262111 = true := by
+    decide +kernel
+  have chunkKill220 :
+      St P chunkX220 chunkY220 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX220 chunkY220 262111 chunkChecked220
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 221: 314 search states, depth 27.
+  have chunkChecked221 : Erdos1052ElevenFourFast.search [] 192 chunkX221 chunkY221 1048447 = true := by
+    decide +kernel
+  have chunkKill221 :
+      St P chunkX221 chunkY221 1048447 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX221 chunkY221 1048447 chunkChecked221
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 222: 291 search states, depth 36.
+  have chunkChecked222 : Erdos1052ElevenFourFast.search [] 192 chunkX222 chunkY222 299425663 = true := by
+    decide +kernel
+  have chunkKill222 :
+      St P chunkX222 chunkY222 299425663 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX222 chunkY222 299425663 chunkChecked222
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 223: 354 search states, depth 38.
+  have chunkChecked223 : Erdos1052ElevenFourFast.search [(chunkX222, chunkY222, 299425663)] 192 chunkX223 chunkY223 2339263 = true := by
+    decide +kernel
+  have chunkKill223 :
+      St P chunkX223 chunkY223 2339263 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX222, chunkY222, 299425663)] ?_ 192 chunkX223 chunkY223 2339263 chunkChecked223
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill222
+
+  -- Chunk 224: 321 search states, depth 25.
+  have chunkChecked224 : Erdos1052ElevenFourFast.search [] 192 chunkX224 chunkY224 1048573 = true := by
+    decide +kernel
+  have chunkKill224 :
+      St P chunkX224 chunkY224 1048573 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX224 chunkY224 1048573 chunkChecked224
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 225: 293 search states, depth 15.
+  have chunkChecked225 : Erdos1052ElevenFourFast.search [] 192 chunkX225 chunkY225 1048447 = true := by
+    decide +kernel
+  have chunkKill225 :
+      St P chunkX225 chunkY225 1048447 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX225 chunkY225 1048447 chunkChecked225
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 226: 252 search states, depth 30.
+  have chunkChecked226 : Erdos1052ElevenFourFast.search [] 192 chunkX226 chunkY226 262111 = true := by
+    decide +kernel
+  have chunkKill226 :
+      St P chunkX226 chunkY226 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX226 chunkY226 262111 chunkChecked226
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 227: 283 search states, depth 34.
+  have chunkChecked227 : Erdos1052ElevenFourFast.search [(chunkX221, chunkY221, 1048447), (chunkX223, chunkY223, 2339263), (chunkX224, chunkY224, 1048573), (chunkX225, chunkY225, 1048447), (chunkX226, chunkY226, 262111)] 192 chunkX227 chunkY227 131071 = true := by
+    decide +kernel
+  have chunkKill227 :
+      St P chunkX227 chunkY227 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX221, chunkY221, 1048447), (chunkX223, chunkY223, 2339263), (chunkX224, chunkY224, 1048573), (chunkX225, chunkY225, 1048447), (chunkX226, chunkY226, 262111)] ?_ 192 chunkX227 chunkY227 131071 chunkChecked227
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill221
+    · exact chunkKill223
+    · exact chunkKill224
+    · exact chunkKill225
+    · exact chunkKill226
+
+  -- Chunk 228: 346 search states, depth 39.
+  have chunkChecked228 : Erdos1052ElevenFourFast.search [(chunkX219, chunkY219, 2339263), (chunkX220, chunkY220, 262111), (chunkX227, chunkY227, 131071)] 192 chunkX228 chunkY228 36551 = true := by
+    decide +kernel
+  have chunkKill228 :
+      St P chunkX228 chunkY228 36551 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX219, chunkY219, 2339263), (chunkX220, chunkY220, 262111), (chunkX227, chunkY227, 131071)] ?_ 192 chunkX228 chunkY228 36551 chunkChecked228
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill219
+    · exact chunkKill220
+    · exact chunkKill227
+
+  -- Chunk 229: 293 search states, depth 37.
+  have chunkChecked229 : Erdos1052ElevenFourFast.search [(chunkX228, chunkY228, 36551)] 192 chunkX229 chunkY229 8191 = true := by
+    decide +kernel
+  have chunkKill229 :
+      St P chunkX229 chunkY229 8191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX228, chunkY228, 36551)] ?_ 192 chunkX229 chunkY229 8191 chunkChecked229
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill228
+
+  -- Chunk 230: 368 search states, depth 51.
+  have chunkChecked230 : Erdos1052ElevenFourFast.search [(chunkX216, chunkY216, 1572607), (chunkX218, chunkY218, 36551), (chunkX229, chunkY229, 8191)] 192 chunkX230 chunkY230 6091 = true := by
+    decide +kernel
+  have chunkKill230 :
+      St P chunkX230 chunkY230 6091 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX216, chunkY216, 1572607), (chunkX218, chunkY218, 36551), (chunkX229, chunkY229, 8191)] ?_ 192 chunkX230 chunkY230 6091 chunkChecked230
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill216
+    · exact chunkKill218
+    · exact chunkKill229
+
+  -- Chunk 231: 251 search states, depth 33.
+  have chunkChecked231 : Erdos1052ElevenFourFast.search [] 192 chunkX231 chunkY231 8588877823 = true := by
+    decide +kernel
+  have chunkKill231 :
+      St P chunkX231 chunkY231 8588877823 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX231 chunkY231 8588877823 chunkChecked231
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 232: 302 search states, depth 37.
+  have chunkChecked232 : Erdos1052ElevenFourFast.search [(chunkX231, chunkY231, 8588877823)] 192 chunkX232 chunkY232 1987903471 = true := by
+    decide +kernel
+  have chunkKill232 :
+      St P chunkX232 chunkY232 1987903471 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX231, chunkY231, 8588877823)] ?_ 192 chunkX232 chunkY232 1987903471 chunkChecked232
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill231
+
+  -- Chunk 233: 337 search states, depth 22.
+  have chunkChecked233 : Erdos1052ElevenFourFast.search [] 192 chunkX233 chunkY233 12189503 = true := by
+    decide +kernel
+  have chunkKill233 :
+      St P chunkX233 chunkY233 12189503 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX233 chunkY233 12189503 chunkChecked233
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 234: 335 search states, depth 19.
+  have chunkChecked234 : Erdos1052ElevenFourFast.search [(chunkX233, chunkY233, 12189503)] 192 chunkX234 chunkY234 2096893 = true := by
+    decide +kernel
+  have chunkKill234 :
+      St P chunkX234 chunkY234 2096893 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX233, chunkY233, 12189503)] ?_ 192 chunkX234 chunkY234 2096893 chunkChecked234
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill233
+
+  -- Chunk 235: 304 search states, depth 41.
+  have chunkChecked235 : Erdos1052ElevenFourFast.search [(chunkX232, chunkY232, 1987903471), (chunkX234, chunkY234, 2096893)] 192 chunkX235 chunkY235 786431 = true := by
+    decide +kernel
+  have chunkKill235 :
+      St P chunkX235 chunkY235 786431 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX232, chunkY232, 1987903471), (chunkX234, chunkY234, 2096893)] ?_ 192 chunkX235 chunkY235 786431 chunkChecked235
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill232
+    · exact chunkKill234
+
+  -- Chunk 236: 348 search states, depth 29.
+  have chunkChecked236 : Erdos1052ElevenFourFast.search [] 192 chunkX236 chunkY236 12189503 = true := by
+    decide +kernel
+  have chunkKill236 :
+      St P chunkX236 chunkY236 12189503 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX236 chunkY236 12189503 chunkChecked236
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 237: 261 search states, depth 29.
+  have chunkChecked237 : Erdos1052ElevenFourFast.search [(chunkX236, chunkY236, 12189503)] 192 chunkX237 chunkY237 524287 = true := by
+    decide +kernel
+  have chunkKill237 :
+      St P chunkX237 chunkY237 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX236, chunkY236, 12189503)] ?_ 192 chunkX237 chunkY237 524287 chunkChecked237
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill236
+
+  -- Chunk 238: 257 search states, depth 21.
+  have chunkChecked238 : Erdos1052ElevenFourFast.search [(chunkX237, chunkY237, 524287)] 192 chunkX238 chunkY238 262111 = true := by
+    decide +kernel
+  have chunkKill238 :
+      St P chunkX238 chunkY238 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX237, chunkY237, 524287)] ?_ 192 chunkX238 chunkY238 262111 chunkChecked238
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill237
+
+  -- Chunk 239: 303 search states, depth 49.
+  have chunkChecked239 : Erdos1052ElevenFourFast.search [(chunkX235, chunkY235, 786431), (chunkX238, chunkY238, 262111)] 192 chunkX239 chunkY239 194911 = true := by
+    decide +kernel
+  have chunkKill239 :
+      St P chunkX239 chunkY239 194911 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX235, chunkY235, 786431), (chunkX238, chunkY238, 262111)] ?_ 192 chunkX239 chunkY239 194911 chunkChecked239
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill235
+    · exact chunkKill238
+
+  -- Chunk 240: 295 search states, depth 18.
+  have chunkChecked240 : Erdos1052ElevenFourFast.search [] 192 chunkX240 chunkY240 194911 = true := by
+    decide +kernel
+  have chunkKill240 :
+      St P chunkX240 chunkY240 194911 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX240 chunkY240 194911 chunkChecked240
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 241: 263 search states, depth 31.
+  have chunkChecked241 : Erdos1052ElevenFourFast.search [] 192 chunkX241 chunkY241 1048573 = true := by
+    decide +kernel
+  have chunkKill241 :
+      St P chunkX241 chunkY241 1048573 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX241 chunkY241 1048573 chunkChecked241
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 242: 273 search states, depth 35.
+  have chunkChecked242 : Erdos1052ElevenFourFast.search [] 192 chunkX242 chunkY242 4194271 = true := by
+    decide +kernel
+  have chunkKill242 :
+      St P chunkX242 chunkY242 4194271 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX242 chunkY242 4194271 chunkChecked242
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 243: 306 search states, depth 25.
+  have chunkChecked243 : Erdos1052ElevenFourFast.search [(chunkX242, chunkY242, 4194271)] 192 chunkX243 chunkY243 507901 = true := by
+    decide +kernel
+  have chunkKill243 :
+      St P chunkX243 chunkY243 507901 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX242, chunkY242, 4194271)] ?_ 192 chunkX243 chunkY243 507901 chunkChecked243
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill242
+
+  -- Chunk 244: 361 search states, depth 24.
+  have chunkChecked244 : Erdos1052ElevenFourFast.search [(chunkX241, chunkY241, 1048573), (chunkX243, chunkY243, 507901)] 192 chunkX244 chunkY244 253951 = true := by
+    decide +kernel
+  have chunkKill244 :
+      St P chunkX244 chunkY244 253951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX241, chunkY241, 1048573), (chunkX243, chunkY243, 507901)] ?_ 192 chunkX244 chunkY244 253951 chunkChecked244
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill241
+    · exact chunkKill243
+
+  -- Chunk 245: 298 search states, depth 19.
+  have chunkChecked245 : Erdos1052ElevenFourFast.search [] 192 chunkX245 chunkY245 253951 = true := by
+    decide +kernel
+  have chunkKill245 :
+      St P chunkX245 chunkY245 253951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX245 chunkY245 253951 chunkChecked245
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 246: 289 search states, depth 18.
+  have chunkChecked246 : Erdos1052ElevenFourFast.search [] 192 chunkX246 chunkY246 253951 = true := by
+    decide +kernel
+  have chunkKill246 :
+      St P chunkX246 chunkY246 253951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX246 chunkY246 253951 chunkChecked246
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 247: 301 search states, depth 17.
+  have chunkChecked247 : Erdos1052ElevenFourFast.search [] 192 chunkX247 chunkY247 253951 = true := by
+    decide +kernel
+  have chunkKill247 :
+      St P chunkX247 chunkY247 253951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX247 chunkY247 253951 chunkChecked247
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 248: 251 search states, depth 20.
+  have chunkChecked248 : Erdos1052ElevenFourFast.search [] 192 chunkX248 chunkY248 131071 = true := by
+    decide +kernel
+  have chunkKill248 :
+      St P chunkX248 chunkY248 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX248 chunkY248 131071 chunkChecked248
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 249: 327 search states, depth 27.
+  have chunkChecked249 : Erdos1052ElevenFourFast.search [(chunkX246, chunkY246, 253951), (chunkX247, chunkY247, 253951), (chunkX248, chunkY248, 131071)] 192 chunkX249 chunkY249 95231 = true := by
+    decide +kernel
+  have chunkKill249 :
+      St P chunkX249 chunkY249 95231 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX246, chunkY246, 253951), (chunkX247, chunkY247, 253951), (chunkX248, chunkY248, 131071)] ?_ 192 chunkX249 chunkY249 95231 chunkChecked249
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill246
+    · exact chunkKill247
+    · exact chunkKill248
+
+  -- Chunk 250: 277 search states, depth 24.
+  have chunkChecked250 : Erdos1052ElevenFourFast.search [] 192 chunkX250 chunkY250 11903 = true := by
+    decide +kernel
+  have chunkKill250 :
+      St P chunkX250 chunkY250 11903 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX250 chunkY250 11903 chunkChecked250
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 251: 299 search states, depth 43.
+  have chunkChecked251 : Erdos1052ElevenFourFast.search [(chunkX239, chunkY239, 194911), (chunkX240, chunkY240, 194911), (chunkX244, chunkY244, 253951), (chunkX245, chunkY245, 253951), (chunkX249, chunkY249, 95231), (chunkX250, chunkY250, 11903)] 192 chunkX251 chunkY251 6143 = true := by
+    decide +kernel
+  have chunkKill251 :
+      St P chunkX251 chunkY251 6143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX239, chunkY239, 194911), (chunkX240, chunkY240, 194911), (chunkX244, chunkY244, 253951), (chunkX245, chunkY245, 253951), (chunkX249, chunkY249, 95231), (chunkX250, chunkY250, 11903)] ?_ 192 chunkX251 chunkY251 6143 chunkChecked251
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill239
+    · exact chunkKill240
+    · exact chunkKill244
+    · exact chunkKill245
+    · exact chunkKill249
+    · exact chunkKill250
+
+  -- Chunk 252: 338 search states, depth 21.
+  have chunkChecked252 : Erdos1052ElevenFourFast.search [] 192 chunkX252 chunkY252 63487 = true := by
+    decide +kernel
+  have chunkKill252 :
+      St P chunkX252 chunkY252 63487 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX252 chunkY252 63487 chunkChecked252
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 253: 338 search states, depth 25.
+  have chunkChecked253 : Erdos1052ElevenFourFast.search [] 192 chunkX253 chunkY253 63487 = true := by
+    decide +kernel
+  have chunkKill253 :
+      St P chunkX253 chunkY253 63487 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX253 chunkY253 63487 chunkChecked253
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 254: 314 search states, depth 33.
+  have chunkChecked254 : Erdos1052ElevenFourFast.search [] 192 chunkX254 chunkY254 146191 = true := by
+    decide +kernel
+  have chunkKill254 :
+      St P chunkX254 chunkY254 146191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX254 chunkY254 146191 chunkChecked254
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 255: 346 search states, depth 34.
+  have chunkChecked255 : Erdos1052ElevenFourFast.search [(chunkX254, chunkY254, 146191)] 192 chunkX255 chunkY255 63487 = true := by
+    decide +kernel
+  have chunkKill255 :
+      St P chunkX255 chunkY255 63487 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX254, chunkY254, 146191)] ?_ 192 chunkX255 chunkY255 63487 chunkChecked255
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill254
+
+  -- Chunk 256: 340 search states, depth 22.
+  have chunkChecked256 : Erdos1052ElevenFourFast.search [(chunkX252, chunkY252, 63487), (chunkX253, chunkY253, 63487), (chunkX255, chunkY255, 63487)] 192 chunkX256 chunkY256 6143 = true := by
+    decide +kernel
+  have chunkKill256 :
+      St P chunkX256 chunkY256 6143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX252, chunkY252, 63487), (chunkX253, chunkY253, 63487), (chunkX255, chunkY255, 63487)] ?_ 192 chunkX256 chunkY256 6143 chunkChecked256
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill252
+    · exact chunkKill253
+    · exact chunkKill255
+
+  -- Chunk 257: 384 search states, depth 21.
+  have chunkChecked257 : Erdos1052ElevenFourFast.search [] 192 chunkX257 chunkY257 6143 = true := by
+    decide +kernel
+  have chunkKill257 :
+      St P chunkX257 chunkY257 6143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX257 chunkY257 6143 chunkChecked257
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 258: 254 search states, depth 19.
+  have chunkChecked258 : Erdos1052ElevenFourFast.search [] 192 chunkX258 chunkY258 4463 = true := by
+    decide +kernel
+  have chunkKill258 :
+      St P chunkX258 chunkY258 4463 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX258 chunkY258 4463 chunkChecked258
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 259: 323 search states, depth 39.
+  have chunkChecked259 : Erdos1052ElevenFourFast.search [(chunkX212, chunkY212, 78367), (chunkX215, chunkY215, 6143), (chunkX230, chunkY230, 6091), (chunkX251, chunkY251, 6143), (chunkX256, chunkY256, 6143), (chunkX257, chunkY257, 6143), (chunkX258, chunkY258, 4463)] 192 chunkX259 chunkY259 1151 = true := by
+    decide +kernel
+  have chunkKill259 :
+      St P chunkX259 chunkY259 1151 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX212, chunkY212, 78367), (chunkX215, chunkY215, 6143), (chunkX230, chunkY230, 6091), (chunkX251, chunkY251, 6143), (chunkX256, chunkY256, 6143), (chunkX257, chunkY257, 6143), (chunkX258, chunkY258, 4463)] ?_ 192 chunkX259 chunkY259 1151 chunkChecked259
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill212
+    · exact chunkKill215
+    · exact chunkKill230
+    · exact chunkKill251
+    · exact chunkKill256
+    · exact chunkKill257
+    · exact chunkKill258
+
+  -- Chunk 260: 376 search states, depth 82.
+  have chunkChecked260 : Erdos1052ElevenFourFast.search [(chunkX207, chunkY207, 63487), (chunkX209, chunkY209, 18287), (chunkX259, chunkY259, 1151)] 192 chunkX260 chunkY260 947 = true := by
+    decide +kernel
+  have chunkKill260 :
+      St P chunkX260 chunkY260 947 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX207, chunkY207, 63487), (chunkX209, chunkY209, 18287), (chunkX259, chunkY259, 1151)] ?_ 192 chunkX260 chunkY260 947 chunkChecked260
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill207
+    · exact chunkKill209
+    · exact chunkKill259
+
+  -- Chunk 261: 258 search states, depth 27.
+  have chunkChecked261 : Erdos1052ElevenFourFast.search [] 192 chunkX261 chunkY261 60223 = true := by
+    decide +kernel
+  have chunkKill261 :
+      St P chunkX261 chunkY261 60223 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX261 chunkY261 60223 chunkChecked261
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 262: 272 search states, depth 34.
+  have chunkChecked262 : Erdos1052ElevenFourFast.search [] 192 chunkX262 chunkY262 6143 = true := by
+    decide +kernel
+  have chunkKill262 :
+      St P chunkX262 chunkY262 6143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX262 chunkY262 6143 chunkChecked262
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 263: 252 search states, depth 28.
+  have chunkChecked263 : Erdos1052ElevenFourFast.search [] 192 chunkX263 chunkY263 1151 = true := by
+    decide +kernel
+  have chunkKill263 :
+      St P chunkX263 chunkY263 1151 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX263 chunkY263 1151 chunkChecked263
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 264: 375 search states, depth 27.
+  have chunkChecked264 : Erdos1052ElevenFourFast.search [(chunkX261, chunkY261, 60223), (chunkX262, chunkY262, 6143), (chunkX263, chunkY263, 1151)] 192 chunkX264 chunkY264 743 = true := by
+    decide +kernel
+  have chunkKill264 :
+      St P chunkX264 chunkY264 743 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX261, chunkY261, 60223), (chunkX262, chunkY262, 6143), (chunkX263, chunkY263, 1151)] ?_ 192 chunkX264 chunkY264 743 chunkChecked264
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill261
+    · exact chunkKill262
+    · exact chunkKill263
+
+  -- Chunk 265: 259 search states, depth 25.
+  have chunkChecked265 : Erdos1052ElevenFourFast.search [] 192 chunkX265 chunkY265 7933 = true := by
+    decide +kernel
+  have chunkKill265 :
+      St P chunkX265 chunkY265 7933 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX265 chunkY265 7933 chunkChecked265
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 266: 294 search states, depth 37.
+  have chunkChecked266 : Erdos1052ElevenFourFast.search [(chunkX265, chunkY265, 7933)] 192 chunkX266 chunkY266 1531 = true := by
+    decide +kernel
+  have chunkKill266 :
+      St P chunkX266 chunkY266 1531 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX265, chunkY265, 7933)] ?_ 192 chunkX266 chunkY266 1531 chunkChecked266
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill265
+
+  -- Chunk 267: 407 search states, depth 29.
+  have chunkChecked267 : Erdos1052ElevenFourFast.search [(chunkX266, chunkY266, 1531)] 192 chunkX267 chunkY267 191 = true := by
+    decide +kernel
+  have chunkKill267 :
+      St P chunkX267 chunkY267 191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX266, chunkY266, 1531)] ?_ 192 chunkX267 chunkY267 191 chunkChecked267
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill266
+
+  -- Chunk 268: 387 search states, depth 25.
+  have chunkChecked268 : Erdos1052ElevenFourFast.search [] 192 chunkX268 chunkY268 191 = true := by
+    decide +kernel
+  have chunkKill268 :
+      St P chunkX268 chunkY268 191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX268 chunkY268 191 chunkChecked268
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 269: 308 search states, depth 26.
+  have chunkChecked269 : Erdos1052ElevenFourFast.search [(chunkX260, chunkY260, 947), (chunkX264, chunkY264, 743), (chunkX267, chunkY267, 191), (chunkX268, chunkY268, 191)] 192 chunkX269 chunkY269 71 = true := by
+    decide +kernel
+  have chunkKill269 :
+      St P chunkX269 chunkY269 71 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX260, chunkY260, 947), (chunkX264, chunkY264, 743), (chunkX267, chunkY267, 191), (chunkX268, chunkY268, 191)] ?_ 192 chunkX269 chunkY269 71 chunkChecked269
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill260
+    · exact chunkKill264
+    · exact chunkKill267
+    · exact chunkKill268
+
+  -- Chunk 270: 266 search states, depth 85.
+  have chunkChecked270 : Erdos1052ElevenFourFast.search [(chunkX96, chunkY96, 383), (chunkX97, chunkY97, 353), (chunkX105, chunkY105, 131071), (chunkX107, chunkY107, 1951), (chunkX203, chunkY203, 359), (chunkX269, chunkY269, 71)] 192 chunkX270 chunkY270 47 = true := by
+    decide +kernel
+  have chunkKill270 :
+      St P chunkX270 chunkY270 47 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX96, chunkY96, 383), (chunkX97, chunkY97, 353), (chunkX105, chunkY105, 131071), (chunkX107, chunkY107, 1951), (chunkX203, chunkY203, 359), (chunkX269, chunkY269, 71)] ?_ 192 chunkX270 chunkY270 47 chunkChecked270
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill96
+    · exact chunkKill97
+    · exact chunkKill105
+    · exact chunkKill107
+    · exact chunkKill203
+    · exact chunkKill269
+
+  -- Chunk 271: 407 search states, depth 34.
+  have chunkChecked271 : Erdos1052ElevenFourFast.search [] 192 chunkX271 chunkY271 770047 = true := by
+    decide +kernel
+  have chunkKill271 :
+      St P chunkX271 chunkY271 770047 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX271 chunkY271 770047 chunkChecked271
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 272: 278 search states, depth 19.
+  have chunkChecked272 : Erdos1052ElevenFourFast.search [(chunkX271, chunkY271, 770047)] 192 chunkX272 chunkY272 131071 = true := by
+    decide +kernel
+  have chunkKill272 :
+      St P chunkX272 chunkY272 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX271, chunkY271, 770047)] ?_ 192 chunkX272 chunkY272 131071 chunkChecked272
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill271
+
+  -- Chunk 273: 262 search states, depth 38.
+  have chunkChecked273 : Erdos1052ElevenFourFast.search [] 192 chunkX273 chunkY273 524221 = true := by
+    decide +kernel
+  have chunkKill273 :
+      St P chunkX273 chunkY273 524221 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX273 chunkY273 524221 chunkChecked273
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 274: 255 search states, depth 34.
+  have chunkChecked274 : Erdos1052ElevenFourFast.search [(chunkX273, chunkY273, 524221)] 192 chunkX274 chunkY274 131071 = true := by
+    decide +kernel
+  have chunkKill274 :
+      St P chunkX274 chunkY274 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX273, chunkY273, 524221)] ?_ 192 chunkX274 chunkY274 131071 chunkChecked274
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill273
+
+  -- Chunk 275: 321 search states, depth 23.
+  have chunkChecked275 : Erdos1052ElevenFourFast.search [(chunkX274, chunkY274, 131071)] 192 chunkX275 chunkY275 6007 = true := by
+    decide +kernel
+  have chunkKill275 :
+      St P chunkX275 chunkY275 6007 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX274, chunkY274, 131071)] ?_ 192 chunkX275 chunkY275 6007 chunkChecked275
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill274
+
+  -- Chunk 276: 310 search states, depth 28.
+  have chunkChecked276 : Erdos1052ElevenFourFast.search [(chunkX275, chunkY275, 6007)] 192 chunkX276 chunkY276 1877 = true := by
+    decide +kernel
+  have chunkKill276 :
+      St P chunkX276 chunkY276 1877 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX275, chunkY275, 6007)] ?_ 192 chunkX276 chunkY276 1877 chunkChecked276
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill275
+
+  -- Chunk 277: 395 search states, depth 32.
+  have chunkChecked277 : Erdos1052ElevenFourFast.search [(chunkX276, chunkY276, 1877)] 192 chunkX277 chunkY277 563 = true := by
+    decide +kernel
+  have chunkKill277 :
+      St P chunkX277 chunkY277 563 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX276, chunkY276, 1877)] ?_ 192 chunkX277 chunkY277 563 chunkChecked277
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill276
+
+  -- Chunk 278: 267 search states, depth 29.
+  have chunkChecked278 : Erdos1052ElevenFourFast.search [] 192 chunkX278 chunkY278 262111 = true := by
+    decide +kernel
+  have chunkKill278 :
+      St P chunkX278 chunkY278 262111 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX278 chunkY278 262111 chunkChecked278
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 279: 274 search states, depth 22.
+  have chunkChecked279 : Erdos1052ElevenFourFast.search [] 192 chunkX279 chunkY279 524221 = true := by
+    decide +kernel
+  have chunkKill279 :
+      St P chunkX279 chunkY279 524221 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX279 chunkY279 524221 chunkChecked279
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 280: 292 search states, depth 20.
+  have chunkChecked280 : Erdos1052ElevenFourFast.search [(chunkX278, chunkY278, 262111), (chunkX279, chunkY279, 524221)] 192 chunkX280 chunkY280 131071 = true := by
+    decide +kernel
+  have chunkKill280 :
+      St P chunkX280 chunkY280 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX278, chunkY278, 262111), (chunkX279, chunkY279, 524221)] ?_ 192 chunkX280 chunkY280 131071 chunkChecked280
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill278
+    · exact chunkKill279
+
+  -- Chunk 281: 353 search states, depth 37.
+  have chunkChecked281 : Erdos1052ElevenFourFast.search [(chunkX280, chunkY280, 131071)] 192 chunkX281 chunkY281 6007 = true := by
+    decide +kernel
+  have chunkKill281 :
+      St P chunkX281 chunkY281 6007 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX280, chunkY280, 131071)] ?_ 192 chunkX281 chunkY281 6007 chunkChecked281
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill280
+
+  -- Chunk 282: 293 search states, depth 31.
+  have chunkChecked282 : Erdos1052ElevenFourFast.search [] 192 chunkX282 chunkY282 24481 = true := by
+    decide +kernel
+  have chunkKill282 :
+      St P chunkX282 chunkY282 24481 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX282 chunkY282 24481 chunkChecked282
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 283: 319 search states, depth 28.
+  have chunkChecked283 : Erdos1052ElevenFourFast.search [(chunkX282, chunkY282, 24481)] 192 chunkX283 chunkY283 6007 = true := by
+    decide +kernel
+  have chunkKill283 :
+      St P chunkX283 chunkY283 6007 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX282, chunkY282, 24481)] ?_ 192 chunkX283 chunkY283 6007 chunkChecked283
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill282
+
+  -- Chunk 284: 266 search states, depth 27.
+  have chunkChecked284 : Erdos1052ElevenFourFast.search [(chunkX272, chunkY272, 131071), (chunkX277, chunkY277, 563), (chunkX281, chunkY281, 6007), (chunkX283, chunkY283, 6007)] 192 chunkX284 chunkY284 191 = true := by
+    decide +kernel
+  have chunkKill284 :
+      St P chunkX284 chunkY284 191 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX272, chunkY272, 131071), (chunkX277, chunkY277, 563), (chunkX281, chunkY281, 6007), (chunkX283, chunkY283, 6007)] ?_ 192 chunkX284 chunkY284 191 chunkChecked284
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill272
+    · exact chunkKill277
+    · exact chunkKill281
+    · exact chunkKill283
+
+  -- Chunk 285: 266 search states, depth 23.
+  have chunkChecked285 : Erdos1052ElevenFourFast.search [(chunkX284, chunkY284, 191)] 192 chunkX285 chunkY285 79 = true := by
+    decide +kernel
+  have chunkKill285 :
+      St P chunkX285 chunkY285 79 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX284, chunkY284, 191)] ?_ 192 chunkX285 chunkY285 79 chunkChecked285
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill284
+
+  -- Chunk 286: 312 search states, depth 24.
+  have chunkChecked286 : Erdos1052ElevenFourFast.search [(chunkX270, chunkY270, 47), (chunkX285, chunkY285, 79)] 192 chunkX286 chunkY286 29 = true := by
+    decide +kernel
+  have chunkKill286 :
+      St P chunkX286 chunkY286 29 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX270, chunkY270, 47), (chunkX285, chunkY285, 79)] ?_ 192 chunkX286 chunkY286 29 chunkChecked286
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill270
+    · exact chunkKill285
+
+  -- Chunk 287: 444 search states, depth 60.
+  have chunkChecked287 : Erdos1052ElevenFourFast.search [(chunkX1, chunkY1, 8191), (chunkX3, chunkY3, 7283), (chunkX18, chunkY18, 367), (chunkX19, chunkY19, 191), (chunkX286, chunkY286, 29)] 192 chunkX287 chunkY287 19 = true := by
+    decide +kernel
+  have chunkKill287 :
+      St P chunkX287 chunkY287 19 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX1, chunkY1, 8191), (chunkX3, chunkY3, 7283), (chunkX18, chunkY18, 367), (chunkX19, chunkY19, 191), (chunkX286, chunkY286, 29)] ?_ 192 chunkX287 chunkY287 19 chunkChecked287
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill1
+    · exact chunkKill3
+    · exact chunkKill18
+    · exact chunkKill19
+    · exact chunkKill286
+
+  -- Chunk 288: 353 search states, depth 31.
+  have chunkChecked288 : Erdos1052ElevenFourFast.search [] 192 chunkX288 chunkY288 6007 = true := by
+    decide +kernel
+  have chunkKill288 :
+      St P chunkX288 chunkY288 6007 → False := by
+    apply Erdos1052ElevenFourFast.sound C [] ?_ 192 chunkX288 chunkY288 6007 chunkChecked288
+    exact fun _ _ _ h => (List.not_mem_nil h).elim
+
+  -- Chunk 289: 297 search states, depth 25.
+  have chunkChecked289 : Erdos1052ElevenFourFast.search [(chunkX288, chunkY288, 6007)] 192 chunkX289 chunkY289 733 = true := by
+    decide +kernel
+  have chunkKill289 :
+      St P chunkX289 chunkY289 733 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX288, chunkY288, 6007)] ?_ 192 chunkX289 chunkY289 733 chunkChecked289
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill288
+
+  -- Chunk 290: 346 search states, depth 29.
+  have chunkChecked290 : Erdos1052ElevenFourFast.search [(chunkX289, chunkY289, 733)] 192 chunkX290 chunkY290 47 = true := by
+    decide +kernel
+  have chunkKill290 :
+      St P chunkX290 chunkY290 47 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX289, chunkY289, 733)] ?_ 192 chunkX290 chunkY290 47 chunkChecked290
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill289
+
+  -- Chunk 291: 253 search states, depth 22.
+  have chunkChecked291 : Erdos1052ElevenFourFast.search [(chunkX290, chunkY290, 47)] 192 chunkX291 chunkY291 23 = true := by
+    decide +kernel
+  have chunkKill291 :
+      St P chunkX291 chunkY291 23 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX290, chunkY290, 47)] ?_ 192 chunkX291 chunkY291 23 chunkChecked291
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩
+    exact chunkKill290
+
+  -- Chunk 292: 66 search states, depth 18.
+  have chunkChecked292 : Erdos1052ElevenFourFast.search [(chunkX287, chunkY287, 19), (chunkX291, chunkY291, 23)] 192 chunkX292 chunkY292 3 = true := by
+    decide +kernel
+  have chunkKill292 :
+      St P chunkX292 chunkY292 3 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX287, chunkY287, 19), (chunkX291, chunkY291, 23)] ?_ 192 chunkX292 chunkY292 3 chunkChecked292
+    intro X Y N h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
+    rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · exact chunkKill287
+    · exact chunkKill291
+  apply chunkKill292
   change St P [] [3, 7, 17, 67, 83, 331, 661] 3
   refine ⟨by simp, by simp, hExcluded, ?_⟩
   intro p hp hp3
