@@ -9,6 +9,11 @@ Every bipartite graph on 2 to 68 vertices with total deficit at most four
 from degree three, concentrated in one colour, contains a 4-, 6-, 8- or
 16-cycle. With girth at least ten the cycle supplied is a 16-cycle.
 
+More precisely, if all four cycles are absent, the full-degree side A and the
+opposite side B satisfy 39 ≤ |A| + D and 117 ≤ 3|B| + 4D, with D the actual
+total degree deficit. In particular the corresponding verified order limits are
+77, 75, 73, 70 and 68 as D rises from zero to four.
+
 The rooted tree and disjoint path lemmas come from the parent reduction.
 The counts here charge deficiencies at distinct levels only once and do
 not assume the graph is connected.
@@ -358,12 +363,13 @@ theorem sphereSlots (conn : G.Connected) (c : G.Coloring Bool)
     disj 3 5 (by decide)⟩), card_union_of_disjoint (disj 1 3 (by decide))] at cnt
   omega
 
-theorem branchTotalSmall (conn : G.Connected) (c : G.Coloring Bool)
+/-- In the absence of a sixteen-cycle, the three pairs of branches give a
+fifth-sphere lower bound that retains the actual total deficit. -/
+theorem threeBranchLowerBound (conn : G.Connected) (c : G.Coloring Bool)
     (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length)
     {h : V} (f : Fan G h 3) (floor : ∀ v, c v = c h → 3 ≤ G.degree v)
-    (budget : (∑ v, deficit G v) ≤ 4)
-    (pool : (univ.filter (fun z => G.dist h z = 5)).card ≤ 18) :
-    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16 := by
+    (none : ¬ ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16) :
+    72 ≤ 3 * (univ.filter (fun z => G.dist h z = 5)).card + 4 * ∑ v, deficit G v := by
   classical
   have each (p : Fin 3 × Fin 2) : 8 ≤ f.slots p + 2 * f.loss p 1 := by
     have b := sectorPaid f conn c short p
@@ -372,15 +378,15 @@ theorem branchTotalSmall (conn : G.Connected) (c : G.Coloring Bool)
   have tot := sum_le_sum (s := (univ : Finset (Fin 3 × Fin 2))) (fun p _ => each p)
   simp only [sum_add_distrib, ← mul_sum, sum_const, smul_eq_mul, card_univ, Fintype.card_prod,
     Fintype.card_fin] at tot
-  have cost := (totalLoss f conn c short 1 (by decide)).trans budget
-  have sum : 40 ≤ ∑ p, f.slots p := by omega
+  have cost := totalLoss f conn c short 1 (by decide)
+  have sum : 48 ≤ (∑ p, f.slots p) + 2 * ∑ v, deficit G v := by omega
   rw [Fintype.sum_prod_type] at sum
   simp only [Fin.sum_univ_three,Fin.sum_univ_two] at sum
-  by_contra no
   have small (i j : Fin 3) (ne : i ≠ j) :
-      f.slots (i,0) + f.slots (i,1) + f.slots (j,0) + f.slots (j,1) ≤ 26 := by
+      f.slots (i,0) + f.slots (i,1) + f.slots (j,0) + f.slots (j,1) ≤
+        (univ.filter (fun z => G.dist h z = 5)).card + 8 := by
     by_contra! big
-    exact no (pairGivesCycle f conn c short ne (by omega))
+    exact none (pairGivesCycle f conn c short ne (by omega))
   have x := small 0 1 (by decide)
   have y := small 0 2 (by decide)
   have z := small 1 2 (by decide)
@@ -410,13 +416,13 @@ theorem separateLosses (conn : G.Connected) (c : G.Coloring Bool)
   exact (Finset.sum_union apart (f := deficit G)).ge.trans
     (Finset.sum_le_sum_of_subset_of_nonneg (subset_univ _) (by simp))
 
-theorem branchTotalLarge (conn : G.Connected) (c : G.Coloring Bool)
+/-- Two branches charge deficits at depths two and four only once. -/
+theorem twoBranchLowerBound (conn : G.Connected) (c : G.Coloring Bool)
     (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length)
     {h : V} (f : Fan G h 2) (floor : ∀ v, c v ≠ c h → 3 ≤ G.degree v)
-    (budget : (∑ v, deficit G v) ≤ 4)
-    (pool : (univ.filter (fun z => G.dist h z = 5)).card ≤
-      19 + ∑ z ∈ univ.filter (fun z => G.dist h z = 2), deficit G z) :
-    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16 := by
+    (none : ¬ ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16) :
+    24 + (∑ z ∈ univ.filter (fun z => G.dist h z = 2), deficit G z) ≤
+      (univ.filter (fun z => G.dist h z = 5)).card + ∑ v, deficit G v := by
   classical
   have each (p : Fin 2 × Fin 2) : 8 ≤ f.slots p + f.loss p 2 := by
     have b := sectorPaid f conn c short p
@@ -425,13 +431,13 @@ theorem branchTotalLarge (conn : G.Connected) (c : G.Coloring Bool)
   have tot := sum_le_sum (s := (univ : Finset (Fin 2 × Fin 2))) (fun p _ => each p)
   simp only [sum_add_distrib, sum_const, smul_eq_mul, card_univ, Fintype.card_prod,
     Fintype.card_fin] at tot
-  have cost := (separateLosses conn c short f).trans budget
-  have sum : 28 + (∑ z ∈ univ.filter (fun z => G.dist h z = 2), deficit G z) ≤
-      ∑ p, f.slots p := by omega
+  have cost := separateLosses conn c short f
+  have sum : 32 + (∑ z ∈ univ.filter (fun z => G.dist h z = 2), deficit G z) ≤
+      (∑ p, f.slots p) + ∑ v, deficit G v := by omega
   rw [Fintype.sum_prod_type] at sum
   simp only [Fin.sum_univ_two] at sum
-  apply pairGivesCycle f conn c short (i := 0) (j := 1) (by decide)
-  omega
+  by_contra! small
+  apply none (pairGivesCycle f conn c short (i := 0) (j := 1) (by decide) (by omega))
 
 end
 end CleanHexGeometry
@@ -542,12 +548,15 @@ open scoped Classical
 noncomputable section
 variable {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-theorem connectedDeficitSixteen (conn : G.Connected) (c : G.Coloring Bool)
+/-- Separate color classes are forced to be large, independently of the graph order. -/
+theorem connectedPartBounds (conn : G.Connected) (c : G.Coloring Bool)
     (b : Bool) (existsHealthy : ∃ v, c v = b)
-    (cap : Fintype.card V ≤ 68) (floor : ∀ v, c v = b → 3 ≤ G.degree v)
+    (floor : ∀ v, c v = b → 3 ≤ G.degree v)
     (budget : (∑ v, deficit G v) ≤ 4)
-    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) :
-    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16 := by
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length)
+    (none : ¬ ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16) :
+    39 ≤ (univ.filter (fun v => c v = b)).card + ∑ v, deficit G v ∧
+    117 ≤ 3 * (univ.filter (fun v => c v ≠ b)).card + 4 * ∑ v, deficit G v := by
   classical
   let A := univ.filter (fun v => c v = b)
   let B := univ.filter (fun v => c v ≠ b)
@@ -573,8 +582,8 @@ theorem connectedDeficitSixteen (conn : G.Connected) (c : G.Coloring Bool)
     have e := c.valid hu
     have e' := c.valid ua
     exact (show ∀ x y z : Bool, x ≠ y → y ≠ z → x = z by decide) _ _ _ e e'
-  by_cases small : B.card ≤ 33
-  · obtain ⟨x,hx⟩ := existsHealthy
+  have opposite : 117 ≤ 3 * B.card + 4 * ∑ v, deficit G v := by
+    obtain ⟨x,hx⟩ := existsHealthy
     have asize := healthySide conn c short x (fun v hv => floor v (hv.trans hx)) budget
     rw [hx] at asize
     have outside : ¬ A ⊆ P := fun sub => by have := card_le_card sub; change 11 ≤ A.card at asize; omega
@@ -595,43 +604,44 @@ theorem connectedDeficitSixteen (conn : G.Connected) (c : G.Coloring Bool)
     dsimp only at pool
     rw [free,hc] at pool
     change 15 + _ ≤ B.card + 0 at pool
-    exact branchTotalSmall conn c short f (fun v eq => floor v (eq.trans hc)) budget (by omega)
-  · let Q := univ.filter (fun v => 2 ≤ (G.neighborFinset v ∩ P).card)
-    have qsize : Q.card ≤ 28 := crowdedBound short P psize
-    have outside : ¬ B ⊆ F ∪ Q := by
-      intro sub
-      have cnt := (card_le_card sub).trans (card_union_le ..)
-      omega
-    obtain ⟨h,hb,hm⟩ := Finset.not_subset.mp outside
-    have hc := (mem_filter.mp hb).2
-    have hF : h ∉ F := fun m => hm (mem_union_left _ m)
-    have hQ : h ∉ Q := fun m => hm (mem_union_right _ m)
-    have root : 3 ≤ G.degree h := by simpa [F] using hF
-    have few : (G.neighborFinset h ∩ P).card ≤ 1 := by simpa [Q] using hQ
-    let R := G.neighborFinset h \ P
-    have enough : 2 ≤ R.card := by
-      have part := card_sdiff_add_card_inter (G.neighborFinset h) P
-      rw [card_neighborFinset_eq_degree] at part
-      change 2 ≤ (G.neighborFinset h \ P).card
-      omega
-    have opp {v : V} (neq : c v ≠ c h) : c v = b := by
-      exact (show ∀ x y z : Bool, x ≠ y → y ≠ z → x = z by decide) _ _ _ neq hc
-    obtain ⟨f⟩ := buildFan R enough (by
-      intro u m
-      obtain ⟨un,up⟩ := mem_sdiff.mp m
-      have hu := (G.mem_neighborFinset ..).mp un
-      exact ⟨hu,floor u (opp (c.valid hu).symm),fun a ua _ => clean u up a ua⟩)
-    have pool := sphereSlots conn c short h root (fun z e => floor z (opp (c.valid e).symm))
-    dsimp only at pool
-    have eq : univ.filter (fun z => c z ≠ c h) = A := by
-      ext z
-      simp only [A,mem_filter,mem_univ,true_and]
-      exact ⟨opp,fun e eq => hc (eq.symm.trans e)⟩
-    rw [eq] at pool
-    have comp : B = Aᶜ := by ext z; simp [B,A]
-    have count := Finset.card_compl_add_card A
-    rw [← comp] at count
-    exact branchTotalLarge conn c short f (fun v ne => floor v (opp ne)) budget (by omega)
+    have depth := threeBranchLowerBound conn c short f (fun v eq => floor v (eq.trans hc)) none
+    omega
+  refine ⟨?_, opposite⟩
+  let Q := univ.filter (fun v => 2 ≤ (G.neighborFinset v ∩ P).card)
+  have qsize : Q.card ≤ 28 := crowdedBound short P psize
+  have outside : ¬ B ⊆ F ∪ Q := by
+    intro sub
+    have cnt := (card_le_card sub).trans (card_union_le ..)
+    omega
+  obtain ⟨h,hb,hm⟩ := Finset.not_subset.mp outside
+  have hc := (mem_filter.mp hb).2
+  have hF : h ∉ F := fun m => hm (mem_union_left _ m)
+  have hQ : h ∉ Q := fun m => hm (mem_union_right _ m)
+  have root : 3 ≤ G.degree h := by simpa [F] using hF
+  have few : (G.neighborFinset h ∩ P).card ≤ 1 := by simpa [Q] using hQ
+  let R := G.neighborFinset h \ P
+  have enough : 2 ≤ R.card := by
+    have part := card_sdiff_add_card_inter (G.neighborFinset h) P
+    rw [card_neighborFinset_eq_degree] at part
+    change 2 ≤ (G.neighborFinset h \ P).card
+    omega
+  have opp {v : V} (neq : c v ≠ c h) : c v = b := by
+    exact (show ∀ x y z : Bool, x ≠ y → y ≠ z → x = z by decide) _ _ _ neq hc
+  obtain ⟨f⟩ := buildFan R enough (by
+    intro u m
+    obtain ⟨un,up⟩ := mem_sdiff.mp m
+    have hu := (G.mem_neighborFinset ..).mp un
+    exact ⟨hu,floor u (opp (c.valid hu).symm),fun a ua _ => clean u up a ua⟩)
+  have pool := sphereSlots conn c short h root (fun z e => floor z (opp (c.valid e).symm))
+  dsimp only at pool
+  have eq : univ.filter (fun z => c z ≠ c h) = A := by
+    ext z
+    simp only [A,mem_filter,mem_univ,true_and]
+    exact ⟨opp,fun e eq => hc (eq.symm.trans e)⟩
+  rw [eq] at pool
+  have depth := twoBranchLowerBound conn c short f (fun v ne => floor v (opp ne)) none
+  change 39 ≤ A.card + ∑ v, deficit G v
+  omega
 
 end
 end CleanHexGeometry
@@ -640,13 +650,15 @@ namespace CleanHexGeometry
 open SimpleGraph Finset
 open scoped Classical
 
-/-- The one-sided girth theorem does not require connectedness. -/
-theorem oneSidedSixteen {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (c : G.Coloring Bool) (b : Bool) (live : 2 ≤ Fintype.card V) (cap : Fintype.card V ≤ 68)
+/-- Component sizes and their deficits both embed monotonically in the full graph. -/
+theorem oneSidedPartBounds {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (c : G.Coloring Bool) (b : Bool) (live : 2 ≤ Fintype.card V)
     (floor : ∀ v, c v = b → 3 ≤ G.degree v)
     (budget : (∑ v, (3 - G.degree v)) ≤ 4)
-    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) :
-    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16 := by
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length)
+    (none : ¬ ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16) :
+    39 ≤ (univ.filter (fun v => c v = b)).card + ∑ v, (3 - G.degree v) ∧
+    117 ≤ 3 * (univ.filter (fun v => c v ≠ b)).card + 4 * ∑ v, (3 - G.degree v) := by
   classical
   have ex : ∃ x, c x = b := by
     by_contra! no
@@ -669,21 +681,60 @@ theorem oneSidedSixteen {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRe
   let ck : K.Coloring Bool := c.comp inc
   have same (v : S) : K.degree v = G.degree v.val :=
     G.degree_induce_of_neighborSet_subset (fun _ e => C.mem_supp_of_adj_mem_supp v.property e)
-  have small : Fintype.card S ≤ 68 :=
-    (Fintype.card_le_of_injective (fun v : S => v.val) Subtype.val_injective).trans cap
-  have charged : (∑ v : S, deficit K v) ≤ 4 := by
-    change (∑ v : S, (3 - K.degree v)) ≤ 4
+  have charged : (∑ v : S, deficit K v) ≤ ∑ v, (3 - G.degree v) := by
+    change (∑ v : S, (3 - K.degree v)) ≤ ∑ v, (3 - G.degree v)
     simp_rw [same]
     rw [← Finset.sum_subtype S.toFinset (by simp) (fun z => 3 - G.degree z)]
-    exact (sum_le_sum_of_subset_of_nonneg (subset_univ _) (by simp)).trans budget
+    exact sum_le_sum_of_subset_of_nonneg (subset_univ _) (by simp)
   have lift {v : S} {p : K.Walk v v} (hp : p.IsCycle) : (p.map inc).IsCycle :=
     (Walk.isCycle_map_iff_of_injective (show Function.Injective inc from Subtype.val_injective)).mpr hp
   have minimal (v : S) (p : K.Walk v v) (hp : p.IsCycle) : 8 < p.length := by
     simpa using short _ (p.map inc) (lift hp)
   have xm : x ∈ S := by change G.connectedComponentMk x = C; rfl
-  obtain ⟨v,p,hp,lp⟩ := connectedDeficitSixteen K C.connected_toSimpleGraph ck b
-    ⟨⟨x,xm⟩,hx⟩ small (fun v eq => (same v).ge.trans' (floor v.val eq)) charged minimal
-  exact ⟨v.val,p.map inc,lift hp,(p.length_map inc).trans lp⟩
+  have avoids : ¬ ∃ (v : S) (p : K.Walk v v), p.IsCycle ∧ p.length = 16 := by
+    rintro ⟨v, p, hp, len⟩
+    exact none ⟨v.val, p.map inc, lift hp, (p.length_map inc).trans len⟩
+  have bounds := connectedPartBounds K C.connected_toSimpleGraph ck b ⟨⟨x,xm⟩,hx⟩
+    (fun v eq => (same v).ge.trans' (floor v.val eq)) (charged.trans budget) minimal avoids
+  have count (P : Bool → Prop) [DecidablePred P] :
+      (univ.filter (fun v : S => P (ck v))).card ≤ (univ.filter (fun v : V => P (c v))).card := by
+    apply card_le_card_of_injOn (fun v : S => v.val)
+    · intro v hv
+      exact mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hv).2⟩
+    · exact fun _ _ _ _ e => Subtype.ext e
+  obtain ⟨left, right⟩ := bounds
+  have cardA := count (· = b)
+  have cardB := count (· ≠ b)
+  constructor <;> omega
+
+/-- The total-size consequence keeps the exact deficit. For deficits zero through
+four this guarantees a sixteen-cycle through orders 77, 75, 73, 70 and 68. -/
+theorem oneSidedSixteenOfOrder {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (c : G.Coloring Bool) (b : Bool) (live : 2 ≤ Fintype.card V)
+    (floor : ∀ v, c v = b → 3 ≤ G.degree v) (budget : (∑ v, (3 - G.degree v)) ≤ 4)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length)
+    (size : Fintype.card V + (∑ v, (3 - G.degree v)) + 4 * (∑ v, (3 - G.degree v)) / 3 < 78) :
+    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16 := by
+  classical
+  by_contra none
+  obtain ⟨left, right⟩ := oneSidedPartBounds G c b live floor budget short none
+  let A := univ.filter (fun v => c v = b)
+  let B := univ.filter (fun v => c v ≠ b)
+  have comp : B = Aᶜ := by ext v; simp [A, B]
+  have count := Finset.card_compl_add_card A
+  rw [← comp] at count
+  change 39 ≤ A.card + _ at left
+  change 117 ≤ 3 * B.card + _ at right
+  omega
+
+/-- The original 68-vertex formulation follows from the adaptive bound. -/
+theorem oneSidedSixteen {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (c : G.Coloring Bool) (b : Bool) (live : 2 ≤ Fintype.card V) (cap : Fintype.card V ≤ 68)
+    (floor : ∀ v, c v = b → 3 ≤ G.degree v)
+    (budget : (∑ v, (3 - G.degree v)) ≤ 4)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) :
+    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16 := by
+  exact oneSidedSixteenOfOrder G c b live floor budget short (by omega)
 
 end CleanHexGeometry
 
