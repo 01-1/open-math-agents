@@ -4,10 +4,6 @@ namespace OMA.S_oeis_a250144
 
 open PowerSeries
 
-
-
-
-
 section Patterns
 
 variable {k : ℕ} (P : (Fin k → ℕ) → Prop) [DecidablePred P]
@@ -148,7 +144,6 @@ def pcs (j : ℕ) (v : Fin j) : ℕ :=
     Function.Surjective (Fin.cons v h : Fin (k + 1) → Fin j) ∧
       P (fun i => ((Fin.cons v h : Fin (k + 1) → Fin j) i : ℕ)))).card
 
-
 end Head
 
 lemma ch2 (n : ℕ) : ((n + 1).choose 2 : ℚ) = (n + 1) * n / 2 := by
@@ -267,9 +262,6 @@ theorem dp3_eq (WN : ℕ → ℕ → ℕ → Bool) (N : ℕ) : ∀ (L : ℕ) (a 
       rintro h - hc
       simp only [chain3, Fin.cons_zero, Bool.and_eq_true] at hc
       exact hW hc.1
-
-/-- The arrays counted by a window property of three, through dp3, split by the first two
-entries. -/
 
 /-- Windows of four. -/
 def wins4 (WN : ℕ → ℕ → ℕ → ℕ → Bool) : List ℕ → Bool
@@ -473,8 +465,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
 theorem empirical (n : ℕ) : (a n : ℚ) = (10 / 63) * n ^ 7 + (163 / 90) * n ^ 6 + (1421 / 180) * n ^ 5 + (625 / 36) * n ^ 4 + (751 / 36) * n ^ 3 + (2489 / 180) * n ^ 2 + (178 / 35) * n + 1 := by
   rw [a_eq]
   ring
-
-/-- Controls: the entry's data a(1..25). -/
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
