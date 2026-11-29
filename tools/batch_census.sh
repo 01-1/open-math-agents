@@ -42,9 +42,11 @@ if newest bcensus "$T/prev"; then
   cat "$T/prev/done.tsv" >> "$T/done.tsv" 2>/dev/null; cat "$T/prev/rej.tsv" >> "$T/rej.tsv" 2>/dev/null
   cat "$T/prev/verdicts.jsonl" >> "$T/verdicts.jsonl" 2>/dev/null; CURSOR=$(cat "$T/prev/cursor" 2>/dev/null)
 fi
+: > "$OUT/routes.tsv"
 for K in $(seq 0 $(( MAX_SHARDS - 1 ))); do
   if newest "bv-$K" "$T/s$K"; then
     cat "$T/s$K/done.tsv" >> "$T/done.tsv" 2>/dev/null; cat "$T/s$K/verdicts.jsonl" >> "$T/verdicts.jsonl" 2>/dev/null
+    if [[ -s "$T/s$K/routes.tsv" ]]; then cat "$T/s$K/routes.tsv" >> "$OUT/routes.tsv"; fi
   fi
 done
 # check-proof rejections, in 6-hour slices from the cursor minus 6 hours (the first time: from the start)
@@ -67,8 +69,19 @@ for PAGE in $(seq 1 10); do
 done
 # Run IDs are provisional. Only a PR + full head disposition can suppress a
 # redundant batch check. A failed read leaves the ordinary census in force.
-if gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/done.list?ref=merger-state" > "$T/merger-done"; then
+SNAP=$(gh api "repos/$REPO/branches/merger-state" --jq '[.commit.sha, .commit.commit.committer.date] | @tsv' 2>/dev/null) || SNAP=""
+IFS=$'\t' read -r STATE_SHA STATE_TIME <<< "$SNAP"
+if [[ "$STATE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
+    gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/done.list?ref=$STATE_SHA" > "$T/merger-done"; then
   LC_ALL=C sed -nE 's/^pr\.([0-9]+)\.([0-9a-f]{40})$/\1	\2/p' "$T/merger-done" > "$OUT/reviewed.tsv"
+  # Only infer missing decisions from a recent, consistent checkpoint. A failed
+  # read can still suppress duplicate work from positive head receipts.
+  SAVED=$(date -u -d "$STATE_TIME" +%s 2>/dev/null) || SAVED=0
+  AGE=$(( $(date -u +%s) - SAVED ))
+  if (( AGE >= 0 && AGE < 1200 )); then
+    gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/queue.tsv?ref=$STATE_SHA" > "$T/merger-queue.tmp" &&
+      mv "$T/merger-queue.tmp" "$T/merger-queue"
+  fi
 else
   : > "$OUT/reviewed.tsv"
 fi
@@ -80,7 +93,22 @@ done = {}
 for line in open(os.path.join(t, "done.tsv")):
     p = line.rstrip("\n").split("\t")
     if len(p) >= 3 and p[0].isdigit() and re.fullmatch(r"[0-9a-f]{40}", p[1]):
-        done[(p[0], p[1])] = p[2]
+        key = (p[0], p[1])
+        # Each shard inherits the last census. A later shard can contain an older copy.
+        if p[2].isdigit() and int(p[2]) > int(done.get(key, "0")):
+            done[key] = p[2]
+        elif key not in done:
+            done[key] = "0"
+with open(os.path.join(out, "recheck.tsv"), "w") as recovery:
+    if os.path.exists(os.path.join(t, "merger-queue")):
+        markers = set(open(os.path.join(t, "merger-done")).read().splitlines())
+        # An ambiguous queue title is enough reason to leave this head alone.
+        queued = {line.split("\t")[1] for line in open(os.path.join(t, "merger-queue"))
+                  if line.count("\t") >= 6}
+        for (pr, head), when in done.items():
+            if (0 < int(when) < time.time() - 6 * 3600 and head not in queued
+                    and f"b{pr}-{head[:12]}.3" in markers and f"pr.{pr}.{head}" not in markers):
+                recovery.write(f"{pr}\t{head}\t{when}\n")
 rej_from = os.environ.get("REJ_FROM", "")
 commented = set(open(os.path.join(t, "commented.txt")).read().split()) if os.path.exists(os.path.join(t, "commented.txt")) else set()
 rej, cursor = {}, ""
