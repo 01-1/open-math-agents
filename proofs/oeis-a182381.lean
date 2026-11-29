@@ -32,27 +32,14 @@ theorem key (C p g : ℕ) (hp : p.Prime) (hC : IsCarmichael C) (hpC : p ∣ C) (
   push_cast at h3
   rw [← h4]; exact h3
 
-theorem order_from_table {G : Type*} [Monoid G] (g : G) {k : ℕ}
-    (hk : 0 < k) (h : g ^ k = 1) (table : ∀ j : Fin k, g ^ (j : ℕ) = 1 → (j : ℕ) = 0) :
-    orderOf g = k := by
-  refine (orderOf_eq_iff hk).2 ⟨h, ?_⟩
-  intro j hj hp he
-  exact hp.ne' (table ⟨j, hj⟩ he)
-
 end OMA.A182381
 
-open OMA.A182381 in
+-- Golfed main: 3 has order 16 mod 17 and 2 has order 28 mod 29, so 16 and 28 divide C - 1.
 theorem OMA.solution : type_of% @OMA.S_oeis_a182381.main := by
   intro C hC h17 h29
-  have := hC.1
-  have k17 := orderOf_dvd_of_pow_eq_one (key C 17 3 (by decide) hC h17 (by decide))
-  have k29 := orderOf_dvd_of_pow_eq_one (key C 29 2 (by decide) hC h29 (by decide))
-  have e17 : orderOf (3 : ZMod 17) = 16 :=
-    order_from_table _ (by decide) (by decide) (by decide +kernel)
-  have e29 : orderOf (2 : ZMod 29) = 28 :=
-    order_from_table _ (by decide) (by decide) (by decide +kernel)
-  change orderOf (3 : ZMod 17) ∣ C-1 at k17
-  change orderOf (2 : ZMod 29) ∣ C-1 at k29
-  rw [e17] at k17
-  rw [e29] at k29
+  have h1 : 1 < C := hC.1
+  have e17 := orderOf_dvd_of_pow_eq_one (show (3 : ZMod 17) ^ (C - 1) = 1 by simpa using OMA.A182381.key C 17 3 (by norm_num) hC h17 (by norm_num))
+  have e29 := orderOf_dvd_of_pow_eq_one (show (2 : ZMod 29) ^ (C - 1) = 1 by simpa using OMA.A182381.key C 29 2 (by norm_num) hC h29 (by norm_num))
+  rw [(orderOf_eq_iff (x := (3 : ZMod 17)) (n := 16) (by norm_num)).2 (by decide +kernel)] at e17
+  rw [(orderOf_eq_iff (x := (2 : ZMod 29)) (n := 28) (by norm_num)).2 (by decide +kernel)] at e29
   exact ⟨C / 952, by omega⟩
