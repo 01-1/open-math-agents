@@ -9,6 +9,48 @@ three have been spent, a suitable binary prime must already be present. This
 gives a single search for both odd and even binary exponents.
 -/
 
+namespace FrontierTrial
+
+def trial (v : ℕ) : Bool :=
+  if Nat.blt 47 v then Nat.blt 1 (Nat.gcd v 307444891294245705)
+  else [3,5,7,11,13,17,19,23,29,31,37,41,43,47].any (fun q => v%q == 0 && Nat.blt q v)
+
+theorem trial_prime {p : ℕ} (hp : p.Prime) : trial p = false := by
+  unfold trial
+  split
+  next h =>
+    have large : 47 < p := Nat.blt_eq.mp h
+    have hnd : ¬ p ∣ 307444891294245705 := by
+      rw [show (307444891294245705 : ℕ) = 3*5*7*11*13*17*19*23*29*31*37*41*43*47 by decide]
+      intro hd
+      simp only [hp.dvd_mul,or_assoc] at hd
+      rcases hd with h3 | h5 | h7 | h11 | h13 | h17 | h19 | h23 | h29 | h31 | h37 | h41 | h43 | h47
+      · exact (Nat.not_le_of_lt (by omega : 3<p)) (Nat.le_of_dvd (by decide : 0<3) h3)
+      · exact (Nat.not_le_of_lt (by omega : 5<p)) (Nat.le_of_dvd (by decide : 0<5) h5)
+      · exact (Nat.not_le_of_lt (by omega : 7<p)) (Nat.le_of_dvd (by decide : 0<7) h7)
+      · exact (Nat.not_le_of_lt (by omega : 11<p)) (Nat.le_of_dvd (by decide : 0<11) h11)
+      · exact (Nat.not_le_of_lt (by omega : 13<p)) (Nat.le_of_dvd (by decide : 0<13) h13)
+      · exact (Nat.not_le_of_lt (by omega : 17<p)) (Nat.le_of_dvd (by decide : 0<17) h17)
+      · exact (Nat.not_le_of_lt (by omega : 19<p)) (Nat.le_of_dvd (by decide : 0<19) h19)
+      · exact (Nat.not_le_of_lt (by omega : 23<p)) (Nat.le_of_dvd (by decide : 0<23) h23)
+      · exact (Nat.not_le_of_lt (by omega : 29<p)) (Nat.le_of_dvd (by decide : 0<29) h29)
+      · exact (Nat.not_le_of_lt (by omega : 31<p)) (Nat.le_of_dvd (by decide : 0<31) h31)
+      · exact (Nat.not_le_of_lt (by omega : 37<p)) (Nat.le_of_dvd (by decide : 0<37) h37)
+      · exact (Nat.not_le_of_lt (by omega : 41<p)) (Nat.le_of_dvd (by decide : 0<41) h41)
+      · exact (Nat.not_le_of_lt (by omega : 43<p)) (Nat.le_of_dvd (by decide : 0<43) h43)
+      · exact (Nat.not_le_of_lt (by omega : 47<p)) (Nat.le_of_dvd (by decide : 0<47) h47)
+    rw [((Nat.Prime.coprime_iff_not_dvd hp).mpr hnd).gcd_eq_one]
+    decide
+  next =>
+    rw [List.any_eq_false]
+    intro q hq hc
+    have lower : ∀ q ∈ [3,5,7,11,13,17,19,23,29,31,37,41,43,47], 1 < q := by decide
+    have hq1 := lower q hq
+    rw [Bool.and_eq_true, beq_iff_eq, Nat.blt_eq] at hc
+    rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero hc.1) with h | h <;> omega
+
+end FrontierTrial
+
 namespace OMA.ThirteenFrontier
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts path_bound tail_bound exists_child two_mul_le B_step B_anti
@@ -44,10 +86,29 @@ def powMod (v : ℕ) : ℕ → ℕ → ℕ → ℕ
 
 /-- A certificate that the number `v` is not prime: a small proper factor, or the failure of Fermat's test to the
 base 2 or 3. -/
-def comp (v : ℕ) : Bool :=
-  [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47].any (fun q => v % q == 0 && Nat.blt q v) ||
-    (Nat.blt v (2 ^ 64) &&
-      (powMod v 8 2 (v - 1) != 1 % v || (Nat.blt 3 v && powMod v 8 3 (v - 1) != 1 % v)))
+def factorBucket0 (v : ℕ) : ℕ :=
+  let i := v % 31
+  (if Nat.blt i 15 then (if Nat.blt i 7 then (if Nat.blt i 3 then (if Nat.blt i 1 then 0x1 else (if Nat.blt i 2 then 0x98a6cdc20ab3c7c14da6b7a1e0a28804fd7a840a385472cc0acd3e889935e8e004082b732bfca9538ae675d66634e5666d80191086772265cdbe2d4c4346e49cd9fe60170d46e84f70a7 else 0x6a3fd52641b5be0d84c1734835369d38aaa5ec7850551afce050a0f36e249025d775cb5a7a7fe7b15f711279d044a252e97b6c6425a392577fb36493c86dcf66d4a104ab6604b7b43869bdf4b76120217ecdd4daed0694db150646785f8c111d8454f1b5)) else (if Nat.blt i 5 then (if Nat.blt i 4 then 0x18b295016d0cfe7d0f87cd071b3a8052882aca3071fb7d64190ca48ae60eda4b70d734f7be8c27c08a676bcf568f0dddf09125253bd07556c6280b3f59d39e5bd684c37417ad216db07c3347a07e30a4048630e8ccd46c8c2d4ab7895b4e32cf9323f19d else 0x12ba95b98c638ccae59584f9e24a0d48fa709cda66f80627db8beabaec617fc07e629f9c19ad8e4acb3ea26defdfe702bd949c8ded899f21c33359d2df1e9536972ec8c893d23bd1cde6edcb28c17c0fef02e81a99a5bf15) else (if Nat.blt i 6 then 0x397c77bf010867bbc098900bb8629277cac61f2f48b07d5a8142406cb39d17ac16927d6a4bf78b3b59235d824684b6b76821af9955baf89662d29e11c0bfecf0db1a0d583b015e7f1f9aabf0bb6a557f391968d8bbae15498c291e91374863bf else 0x4454d115e4e4cae59dae84fb823e1b8294229d9438b7f3ca7f2cd1a6cc56b3e9aed5f5cbb8cc6cb52df6ff0e79761fae6bcac1ca47a4930790e339eb0c5e4a9d44e261af033d6bfdd50e2c014663f4c435d2f9b4fccbdcfcd))) else (if Nat.blt i 11 then (if Nat.blt i 9 then (if Nat.blt i 8 then 0x5c3e6929447918f5f727cdd1200396e44d64f882ad321b241878b7cf000049ee983e33007086cbd7698c028c1cd9dc92a078758c20fc76635c096eadf6267dc5601f621a4deaa5f4664620af95ea586519f24550d5db63e34e927784abb10b70088081915cfadeb else 0xae14477e5bf7719b6cd38f3dc999d62c9806b3cfac8ab422dfdb7f317d93a2b453f95cd11b03b164cf1315c13227f1100c689737f88cd72b187cb643af26b401080858b29acaedbb35779eaa015979cf18a85645244c886092335d2ed35c722fc0bebf149bfb3f418f) else (if Nat.blt i 10 then 0xcdaf7a59779f073eb77862e369402c733cf225be8396a2725a9d6e40971c7d235522189e3b9130e9ce2c431f18f2ff2ed12098bb08c57ecac4642cafd7733c516d2cf2d98998cf59ca69384d593b9c48ca05096a5449cd47831eaa428451b00e9e58ad else 0x62c143eca382c56e64620d243041edf3657c80e931c139ded201f5818ecaed5ba80ed4055b3d4e734719073e5da3d47fd637e147f94d14473e21fc5f6b83f43f47f755f74f8b463d9c5e0679ca57f4276e46b4b07c59e02557b24d51e7b7a2353)) else (if Nat.blt i 13 then (if Nat.blt i 12 then 0x29924d957a3cd60753d829a15c93a5e4b4deae591b2daf7713744a7194c56397656a5df112390ee8d38a0ec7399f372a46227e9b8a42234c366246962097b6235396c91826305af938c6fe751b6fed9327d7e3d5133230c22bf80cd18d35fc7d87ac18a5d9f620509 else 0x103698bd00900034489d8a7d919b3feb8359e1c43e9f979234bb6d099d6ca847adc087abe3e53ed67df32088b61e8d5f00d4a4a1aff5a3a8547f8bf41fc47e2a8f469160b55ba78a8dbc5e1a7775e6a0f49f0d326cfcd) else (if Nat.blt i 14 then 0x4c443b7d0a3353005a0216d3e6d62a59e2960325d0bc369ce198e17a43883763c1914522bbfd364d26e869de441638615d2efa6e7bf017506c0124857e77a5ea64159c3062f92807f98173f2c516429c3d53de02fbb407caece6fc87053615d else 0x64b4c7ce8977e609c1e46ef3e7a3a471caa41ad61b942d6e20a510c4d625f0b018aa7eac3e89296f46c7828801734e1632ec55c7ff3a97cf7d4f86fbdac1c53ebb33c5da264388628b09e90a9ef5c15b)))) else (if Nat.blt i 23 then (if Nat.blt i 19 then (if Nat.blt i 17 then (if Nat.blt i 16 then 0xc5e379421f0c94b823392795210608d5c7fa889f82a0621101fe45d1b57f011fce3cac4fc130e7d66183cf5801b9a42251cc0b1a3a59159431ba96508779e716ee9e78178f6a9074ff3da6893d7b1f5f1678d5af6c6c0bf8641d0eee65b6709872f6a69cc13e66719693cf else 0x2210ddc3232b44806160873355aa707bc2e4550d45b180e69fe5530f5df9107645e545f78a4848d248def7a51c29932fafde2d68533a10e45e15996b848b74f887a7bfcc12ce91b34e18159aa278fedc1258a57) else (if Nat.blt i 18 then 0x86e5079a2e1671386f6435037282e47fc3cb04718743cc6b06a0be4c6327d286c93e01771ec97beeaf635aa8306095199be40d7e709c8fda6b70c30c36316217800209234c32c7e69b4622cfac6d60d4111b0a9e158fbd0ca73163fb12d0c343e6de58c3a29f else 0x296505aed78a73ba467b2d4f6bf34be90dc3a4ce1a5407b803b046f0b1a6719b251b9e85e1a67c0e73cf76af841e71e70c0938073c0a2c607c32dfd511ac911998de2ad8673a37ab625e34bff4dc86b4ce8b2d53c81)) else (if Nat.blt i 21 then (if Nat.blt i 20 then 0x446711caaf2834019dab5ac1800c18c2f37f9ddc6035712cd334a89afd0d17e85377fedcadfc19ccbab144b1bec8272552a8719a28b7c2ac997527bf712ed04206605094ee78a42434b15e0f04e962e89a71b9cd99223a8e20bc8a3868bdf77b1ed58db42824508357cf5d else 0x765d895ecc289bef02bc5a52d3f9633b3d1b4fbe879fa225c015f547c36c9d73a3458a84ad33758bb47f5b75996f02e85ec3d4efd61caff3c28ba7317648a93faab06fd9b117624524447f5c8ccf7eb58348916eee6762e9e6e286ac6567) else (if Nat.blt i 22 then 0x6219e4d7bcf4c33fff769c222a57b9d8e42318f8696b44ddbc7ecdc2b8623fda530e03ada51fe9182191f4bc8ffa4c5f1cd43d6bf2acec4d542fcf49b885dbb5b5def0e83e78d463e6623812693781284308239be41b0ca4a906c59c051c0dcbe7b0ce1979949c3bce6bc595 else 0x15551689b4ee99772be6689cd2ff9333d67f394d1eaa5fdf07d0f268c5efdc6122ab2c4cef49b0726fc6eb86b1f28b5969092aaa6cbfcc8541d3157b246bec83b2e5a77fcd57b39721adc384e5f72edea16935))) else (if Nat.blt i 27 then (if Nat.blt i 25 then (if Nat.blt i 24 then 0x18cec4b33968e38c49a0d26a578351c68bc57578bfa4001be1440b3291a69b036cab3e025affcda89b8380fd452fb193e36bd58a4dac9ba3d2424f1386412dd929d3d47f28b6fde9792fb22dd8f494afb673034dbe958590a0f2233922b9a7d7444bd10413 else 0x33503835bdb9781589f26d0a982070c9fa82361385752ab7b94f9e2f531904994409b3a1461b4113f48cc0437c02f740e77d301e1df274b6efd0e562065ebe176aba6bf5a6ae5cc19c2897aca4d09a9fc245df93d8bf3baba4dbcfa6ccb2ce926f2cd234658b5d) else (if Nat.blt i 26 then 0x519eb7f7b62d86fb49ae8e94b5667884960b5d89072825f0963ef8f3eecad8fd5fc0844496426e9e158525c997483f3975f173f5fa7833f09352f59667d85315f5699e93a360253f9aaac94b736ba6e60f003848af086856b796d1bd6a889bba49713e6b68b17380c8fdb51e5b9e4682118b30efb3 else 0x12cbc70a694668a852b7cc948888aad1be19a2916644f6687cb496a1a19f0f9e7d75ff687daf4e57083917d3fec9f6e9532a2a733963b619d14c3f96549cf010bcafbf874d6ca99110404d5b00ccc5721d5d3b1d84c3331aff)) else (if Nat.blt i 29 then (if Nat.blt i 28 then 0x5c3449aeb389aea93b42d372a5d97490c491d478519bae4ac210a9e1d5ea56778a67d3c6838b0e00e0baabc5344a1e4e29d83d6fb0a054b48a9bdbcb5099a99882d0de388fde12f5136e3c8bc9e57a37be08699bd7209214be22debaeebc224809aa7de226afa4750720d else 0x8722c4cd0daa453366f267ac4599c368631379bc95e4fd290e244cb2fa681096d84bc75bf5bb53216e2665e07370d70a881911512f9fe6507ea1fd1a2d2a7481cbcbf78f01f6242314ff2c5c015a1693765a722f57ff9ce5) else (if Nat.blt i 30 then 0x660197da7275f4742702e47c115b068edee99efcb66681ae6df30b69ac778b48a2253ad3cd9cc07b8293cb0ea36461d053896e81d2b84b4dfa34d66182eae6604b311d10828b027990cc4679f19dd else 0x1)))))
+
+def factorBucket1 (v : ℕ) : ℕ :=
+  let i := v % 19
+  (if Nat.blt i 9 then (if Nat.blt i 4 then (if Nat.blt i 2 then (if Nat.blt i 1 then 0x1 else 0x7f) else (if Nat.blt i 3 then 0x1483 else 0x14a45d)) else (if Nat.blt i 6 then (if Nat.blt i 5 then 0x35 else 0x1) else (if Nat.blt i 7 then 0x2749 else (if Nat.blt i 8 then 0xe9 else 0x3451)))) else (if Nat.blt i 14 then (if Nat.blt i 11 then (if Nat.blt i 10 then 0x15b63 else 0x8b) else (if Nat.blt i 12 then 0xc1 else (if Nat.blt i 13 then 0x1 else 0x1))) else (if Nat.blt i 16 then (if Nat.blt i 15 then 0x47 else 0x43) else (if Nat.blt i 17 then 0x1 else (if Nat.blt i 18 then 0xf491 else 0x1)))))
+
+def witness (v b : ℕ) : Bool :=
+  let d := Nat.gcd v b
+  Nat.blt 1 d && Nat.blt d v
+
+def hard (v : ℕ) : Bool := witness v (factorBucket0 v) || witness v (factorBucket1 v)
+
+theorem hard_prime {p : ℕ} (hp : p.Prime) : hard p = false := by
+  have hw (b : ℕ) : witness p b = false := by
+    apply Bool.eq_false_iff.mpr
+    intro h
+    simp only [witness, Bool.and_eq_true, Nat.blt_eq] at h
+    rcases (Nat.dvd_prime hp).mp (Nat.gcd_dvd_left p b) with e | e <;> omega
+  simp only [hard, hw, Bool.or_false]
+
+def comp (v : ℕ) : Bool := FrontierTrial.trial v || hard v
 
 /-- The open members of `X`: not closed, and dividing no `x + 1` with `x` in `X`. -/
 def opens (X : List ℕ) : List ℕ :=
@@ -228,41 +289,7 @@ theorem powMod_eq (v : ℕ) : ∀ (f b e : ℕ), e < 256 ^ f → powMod v f b e 
     rw [Nat.mul_mod, ← Nat.pow_mod, ← Nat.mul_mod]
 
 theorem not_comp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : comp p = false := by
-  have hfermat : ∀ b : ℕ, b.Prime → b ≠ p → b ^ (p - 1) % p = 1 % p := fun b hb hbp => by
-    have hcop : Nat.Coprime b p := (Nat.coprime_primes hb hp).mpr hbp
-    have h := Nat.ModEq.pow_totient hcop
-    rw [Nat.totient_prime hp] at h
-    exact h
-  have hsm : ∀ q ∈ [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47], 1 < q := by decide
-  unfold comp
-  rw [Bool.or_eq_false_iff]
-  refine ⟨?_, ?_⟩
-  · rw [List.any_eq_false]
-    intro q hq hc
-    rw [Bool.and_eq_true, beq_iff_eq, Nat.blt_eq] at hc
-    have hq1 : 1 < q := hsm q hq
-    rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero hc.1) with h | h <;> omega
-  · rw [Bool.and_eq_false_iff]
-    by_cases hlt : p < 2 ^ 64
-    · right
-      have hfuel : p - 1 < 256 ^ 8 := by
-        norm_num at hlt ⊢
-        omega
-      rw [Bool.or_eq_false_iff, powMod_eq p 8 2 (p - 1) hfuel, hfermat 2 Nat.prime_two (Ne.symm hp2)]
-      refine ⟨bne_self_eq_false' .., ?_⟩
-      rw [Bool.and_eq_false_iff]
-      by_cases h3 : 3 < p
-      · right
-        rw [powMod_eq p 8 3 (p - 1) hfuel, hfermat 3 Nat.prime_three (by omega)]
-        exact bne_self_eq_false' ..
-      · left
-        by_contra hb
-        rw [Bool.not_eq_false, Nat.blt_eq] at hb
-        exact h3 hb
-    · left
-      by_contra hb
-      rw [Bool.not_eq_false, Nat.blt_eq] at hb
-      exact hlt hb
+  simp [comp, hard_prime hp, FrontierTrial.trial_prime hp]
 
 theorem minOpt_none : ∀ l : List ℕ, minOpt l = none → l = []
   | [], _ => rfl
