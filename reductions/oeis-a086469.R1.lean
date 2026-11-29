@@ -9,7 +9,10 @@ Every other solution would require two distinct repeated prime factors and
 a smaller exponent on the least prime factor than on another prime.
 Replacing a prime power in a divisor by the same power of a smaller prime
 preserves its signature. Squarefree signatures are indexed by their cardinality,
-giving an upper bound at most three halves of the integer. The remaining family
+giving an upper bound at most three halves of the integer. With just two distinct
+prime factors, the least divisors of each signature yield a triangular geometric sum.
+Reducing it modulo a power of the larger prime rules out every additional solution.
+The remaining family
 twice a power of three is settled by four explicit signature minima.
 -/
 
@@ -460,6 +463,321 @@ theorem one_repeated {p M b : ℕ} (hp : p.Prime) (hm : Squarefree M) (hpc : ¬p
     · norm_num at hp
 end Murthy
 
+
+namespace Murthy
+open OMA.S_oeis_a086469 Finset
+theorem sig_pp {p : ℕ} (hp : p.Prime) (i : ℕ) :
+    primeSignature (p^i) = (fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) i := by
+  by_cases h : i=0
+  · simp [h,primeSignature]
+  · simpa [h,primeSignature] using (sig_primeLayer hp (r:=1) (by decide) h hp.not_dvd_one)
+theorem sig_pair {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p≠q) (i j : ℕ) :
+    primeSignature (p^i*q^j) = (fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) i + (fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) j := by
+  by_cases hi : i=0
+  · simp [hi,sig_pp hq]
+  · have hc : ¬p ∣ q^j := by
+      intro H
+      have h := hp.dvd_of_dvd_pow H
+      exact hne ((Nat.dvd_prime hq).mp h |>.resolve_left hp.ne_one)
+    rw [sig_primeLayer hp (pow_ne_zero _ hq.ne_zero) hi hc,sig_pp hq]
+    simp [hi]
+theorem pair_sig_unique {i j k l : ℕ} (h : (fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) i+(fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) j=(fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) k+(fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) l) :
+    (i=k ∧ j=l) ∨ (i=l ∧ j=k) := by
+  have raw := congrArg Multiset.sum h
+  have raw2 := congrArg (fun s : Multiset ℕ => (s.map (fun x => x*x)).sum) h
+  have ts (t : ℕ) : ((fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) t).sum=t ∧ (((fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) t).map (fun x=>x*x)).sum=t*t := by
+    by_cases ht : t=0 <;> simp [ht]
+  have hs : i+j=k+l := by simpa only [Multiset.sum_add,ts] using raw
+  have hs2 : i*i+j*j=k*k+l*l := by simpa only [Multiset.map_add,Multiset.sum_add,ts] using raw2
+  have he : ((i:ℤ)-k)*((i:ℤ)-l)=0 := by
+    zify at hs hs2
+    nlinarith [sq_nonneg ((i:ℤ)+j-k-l),congrArg (fun t : ℤ => t*t) hs,
+      congrArg (fun t : ℤ => t*(i:ℤ)) hs]
+  rcases mul_eq_zero.mp he with he|he
+  · left; omega
+  · right; omega
+private theorem swapped_ge {p q j i : ℕ} (hpq : p ≤ q) (hji : j ≤ i) :
+    p^i*q^j ≤ p^j*q^i := by
+  obtain ⟨t,rfl⟩ := Nat.exists_eq_add_of_le hji
+  have hsub := Nat.pow_le_pow_left hpq t
+  rw [pow_add,pow_add]
+  exact (by nlinarith [Nat.mul_le_mul_left (p^j*q^j) hsub])
+theorem pairRep {p q a b i j : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p<q)
+    (hij : (i,j) ∈ (fun (a b : ℕ) => ((Finset.range (a+1)) ×ˢ Finset.range (b+1)).filter (fun z => z.2 ≤ z.1 ∨ a < z.2)) a b) :
+    (fun (n : ℕ) (s : Multiset ℕ) => sInf {d : ℕ | d ∈ n.divisors ∧ primeSignature d = s}) (p^a*q^b) ((fun (z : ℕ × ℕ) => (fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) z.1 + (fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) z.2) (i,j)) = p^i*q^j := by
+  obtain ⟨⟨hi,hj⟩,horder⟩ : (i ≤ a ∧ j ≤ b) ∧ (j ≤ i ∨ a<j) := by simpa  using hij
+  let n := p^a*q^b
+  have h0 : n ≠ 0 := mul_ne_zero (pow_ne_zero _ hp.ne_zero) (pow_ne_zero _ hq.ne_zero)
+  have hd : p^i*q^j ∈ n.divisors := Nat.mem_divisors.mpr ⟨mul_dvd_mul (pow_dvd_pow p hi) (pow_dvd_pow q hj),h0⟩
+  have heq : primeSignature (p^i*q^j) = (fun (z : ℕ × ℕ) => (fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) z.1 + (fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) z.2) (i,j) := sig_pair hp hq hpq.ne i j
+  rw [←heq]
+  apply Nat.le_antisymm (rep_le hd)
+  obtain ⟨hm,hs⟩ := rep_mem (Finset.mem_image_of_mem primeSignature hd)
+  obtain ⟨u,v,hu,hv,hrep⟩ := exists_dvd_and_dvd_of_dvd_mul (Nat.mem_divisors.mp hm).1
+  obtain ⟨k,hk,rfl⟩ := (Nat.dvd_prime_pow hp).mp hu
+  obtain ⟨l,hl,rfl⟩ := (Nat.dvd_prime_pow hq).mp hv
+  rw [hrep] at hs ⊢
+  rw [sig_pair hp hq hpq.ne,sig_pair hp hq hpq.ne] at hs
+  rcases pair_sig_unique hs with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · rfl
+  · apply swapped_ge hpq.le (horder.resolve_right (by omega))
+end Murthy
+
+namespace Murthy
+open OMA.S_oeis_a086469 Finset
+
+theorem psigma_pair_sum {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p<q) (hab : a ≤ b) :
+    psigma (p^a*q^b) = ∑ z ∈ (fun (a b : ℕ) => ((Finset.range (a+1)) ×ˢ Finset.range (b+1)).filter (fun z => z.2 ≤ z.1 ∨ a < z.2)) a b,(fun (p q : ℕ) (z : ℕ × ℕ) => p^z.1*q^z.2) p q z := by
+  classical
+  let n := p^a*q^b
+  have hn : n ≠ 0 := mul_ne_zero (pow_ne_zero _ hp.ne_zero) (pow_ne_zero _ hq.ne_zero)
+  have EQ : n.divisors.image primeSignature = ((fun (a b : ℕ) => ((Finset.range (a+1)) ×ˢ Finset.range (b+1)).filter (fun z => z.2 ≤ z.1 ∨ a < z.2)) a b).image (fun (z : ℕ × ℕ) => (fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) z.1 + (fun (e : ℕ) => if e=0 then (0 : Multiset ℕ) else e ::ₘ 0) z.2) := by
+    ext s
+    constructor
+    · intro H
+      obtain ⟨d,hd,rfl⟩ := mem_image.mp H
+      obtain ⟨u,v,hu,hv,rfl⟩ := exists_dvd_and_dvd_of_dvd_mul (Nat.mem_divisors.mp hd).1
+      obtain ⟨i,hi,rfl⟩ := (Nat.dvd_prime_pow hp).mp hu
+      obtain ⟨j,hj,rfl⟩ := (Nat.dvd_prime_pow hq).mp hv
+      rw [sig_pair hp hq hpq.ne]
+      apply mem_image.mpr
+      by_cases hor : j ≤ i ∨ a < j
+      · exact ⟨(i,j),by simpa  using And.intro (And.intro hi hj) hor,rfl⟩
+      · refine ⟨(j,i),?_,by simp [add_comm]⟩
+        simp ; omega
+    · intro H
+      obtain ⟨⟨i,j⟩,hij,rfl⟩ := mem_image.mp H
+      obtain ⟨⟨hi,hj⟩,horder⟩ : (i ≤ a ∧ j ≤ b) ∧ (j ≤ i ∨ a<j) := by simpa  using hij
+      exact mem_image.mpr ⟨p^i*q^j,Nat.mem_divisors.mpr ⟨mul_dvd_mul (pow_dvd_pow p hi) (pow_dvd_pow q hj),hn⟩,
+        sig_pair hp hq hpq.ne i j⟩
+  change ∑ s ∈ n.divisors.image primeSignature, (fun (n : ℕ) (s : Multiset ℕ) => sInf {d : ℕ | d ∈ n.divisors ∧ primeSignature d = s}) n s = _
+  rw [EQ,Finset.sum_image]
+  · apply sum_congr rfl
+    rintro ⟨i,j⟩ hij
+    exact pairRep hp hq hpq hij
+  · rintro ⟨i,j⟩ h1 ⟨k,l⟩ h2 eq
+    obtain ⟨⟨hi,hj⟩,ho⟩ : (i ≤ a ∧ j ≤ b) ∧ (j ≤ i ∨ a<j) := by simpa  using h1
+    obtain ⟨⟨hk,hl⟩,ho'⟩ : (k ≤ a ∧ l ≤ b) ∧ (l ≤ k ∨ a<l) := by simpa  using h2
+    rcases pair_sig_unique eq with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
+    · rfl
+    · congr 1 <;> omega
+
+theorem pair_tri_mod {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p<q)
+    (hab : a < b) (H : psigma (p^a*q^b)=2*(p^a*q^b)) :
+    q^(a+1) ∣ ∑ i ∈ range (a+1), p^i*(∑ j ∈ range (i+1), q^j) := by
+  classical
+  let A := (range (a+1)) ×ˢ (range (b+1))
+  let low := A.filter (fun z => z.2 ≤ z.1)
+  let high := A.filter (fun z => a<z.2)
+  have hj (z : ℕ×ℕ) (hz : z ∈ A) : z.1 ≤ a := by
+    simpa using (Finset.mem_product.mp hz).1
+  have split : (fun (a b : ℕ) => ((Finset.range (a+1)) ×ˢ Finset.range (b+1)).filter (fun z => z.2 ≤ z.1 ∨ a < z.2)) a b = low ∪ high := by
+    ext u; simp [low,high,A]; tauto
+  have dis : Disjoint low high := by
+    rw [Finset.disjoint_left]
+    intro z h H
+    obtain ⟨hd,hl⟩ := mem_filter.mp h
+    have hu := (mem_filter.mp H).2
+    have := hj z hd
+    omega
+  have hass := psigma_pair_sum hp hq hpq hab.le
+  rw [split,Finset.sum_union dis,H] at hass
+  have hl : (∑ z ∈ low, (fun (p q : ℕ) (z : ℕ × ℕ) => p^z.1*q^z.2) p q z) = ∑ i ∈ range (a+1), p^i*(∑ j ∈ range (i+1), q^j) := by
+    rw [show low = A.filter (fun z => z.2 ≤ z.1) by rfl, Finset.sum_filter,show A = _ ×ˢ _ by rfl, sum_product]
+    apply sum_congr rfl
+    intro i hi
+    have ihi : i ≤ a := by simpa using hi
+    change (∑ j ∈ range (b+1), if j ≤ i then p^i*q^j else 0) = _
+    rw [←Finset.sum_filter, Finset.mul_sum]
+    have heq : (range (b+1)).filter (fun j => j ≤ i) = range (i+1) := by
+      ext j
+      simp; omega
+    rw [heq]
+  have hbig : q^(a+1) ∣ ∑ z ∈ high, (fun (p q : ℕ) (z : ℕ × ℕ) => p^z.1*q^z.2) p q z := by
+    apply dvd_sum
+    intro z hz
+    have hle : a+1 ≤ z.2 := (mem_filter.mp hz).2
+    exact (pow_dvd_pow q hle).trans (dvd_mul_left _ _)
+  have hc : q^(a+1) ∣ 2*(p^a*q^b) := (pow_dvd_pow q hab).trans ((dvd_mul_left _ _).trans (dvd_mul_left _ _))
+  rw [hass] at hc
+  rw [hl] at hc
+  exact (Nat.dvd_add_left hbig).mp hc
+end Murthy
+
+namespace Murthy
+open Finset
+private theorem weightedGeom (q : ℤ) (a : ℕ) :
+    (2*q-1)*((q-1)*(∑ i ∈ range (a+1), (2:ℤ)^i*(∑ j ∈ range (i+1), q^j))) +
+      (2*q-1)*(2^(a+1)-1)+q = q*(2*q)^(a+1) := by
+  have h : (q-1)*(∑ i ∈ range (a+1), (2:ℤ)^i*(∑ j ∈ range (i+1), q^j)) =
+      q*(∑ i ∈ range (a+1), (2*q)^i) - (∑ i ∈ range (a+1), (2:ℤ)^i) := by
+    simp only [Finset.mul_sum,←Finset.sum_sub_distrib]
+    apply sum_congr rfl
+    intro i hi
+    rw [←Finset.mul_sum,←Finset.mul_sum,←mul_assoc,mul_comm (q-1),mul_assoc,mul_geom_sum,pow_succ,mul_pow]
+    ring
+  rw [h]
+  have hq := mul_geom_sum (2*q) (a+1)
+  have h2 := mul_geom_sum (2:ℤ) (a+1)
+  norm_num only [Int.reduceSub,one_mul] at h2
+  rw [h2]
+  nlinarith [congrArg (fun t : ℤ => q*t) hq]
+
+private theorem small_congruence {q a : ℕ} (hq : 2 ≤ q)
+    (hd : q^(a+1) ∣ ∑ i ∈ range (a+1), 2^i*(∑ j ∈ range (i+1), q^j)) :
+    q^(a+1) ∣ (2*q-1)*(2^(a+1)-1)+q := by
+  have hd' : (q:ℤ)^(a+1) ∣ ∑ i ∈ range (a+1), (2:ℤ)^i*(∑ j ∈ range (i+1), (q:ℤ)^j) := by
+    exact_mod_cast hd
+  have hv : (q:ℤ)^(a+1) ∣ (q:ℤ)*(2*q)^(a+1) := by
+    rw [mul_pow]
+    exact (dvd_mul_left _ _).trans (dvd_mul_left _ _)
+  have hu := hd'.trans ((dvd_mul_left _ ((q:ℤ)-1)).trans (dvd_mul_left _ (2*(q:ℤ)-1)))
+  have H := dvd_sub hv hu
+  have Z := weightedGeom (q:ℤ) a
+  have E : (q:ℤ)*(2*q)^(a+1) - (2*q-1)*((q-1)*(∑ i ∈ range (a+1), (2:ℤ)^i*(∑ j ∈ range (i+1), (q:ℤ)^j))) =
+      (2*q-1)*(2^(a+1)-1)+q := by linarith
+  rw [E] at H
+  have v1 : 1 ≤ 2*q := by omega
+  have v2 : 1 ≤ (2:ℕ)^(a+1) := Nat.one_le_pow _ _ (by decide)
+  rw [←Int.natCast_dvd_natCast]
+  push_cast [Nat.cast_sub v1,Nat.cast_sub v2]
+  exact H
+
+private theorem powerGrowth {q A a : ℕ} (hq : 2≤q) (hbase : 5*2^A < q^A) (ha : A≤a) :
+    5*2^a < q^a := by
+  obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le ha
+  clear ha
+  induction k with
+  | zero => simpa using hbase
+  | succ k ih =>
+    rw [show A+(k+1) = (A+k)+1 by omega,pow_succ,pow_succ]
+    have h1 := Nat.mul_lt_mul_of_pos_right ih (by decide : 0<2)
+    have h2 := Nat.mul_le_mul_left (q^(A+k)) hq
+    nlinarith
+
+theorem pair_two_big {q a b : ℕ} (hq : q.Prime) (h2q : 2<q) (ha : 2≤a) (hab : a<b) :
+    OMA.S_oeis_a086469.psigma (2^a*q^b) ≠ 2*(2^a*q^b) := by
+  intro H
+  have hd := small_congruence hq.two_le (pair_tri_mod Nat.prime_two hq h2q hab H)
+  have hpos : 0 < (2*q-1)*(2^(a+1)-1)+q := by omega
+  have hbound := Nat.le_of_dvd hpos hd
+  have hmul := Nat.mul_le_mul (Nat.sub_le (2*q) 1) (Nat.sub_le (2^(a+1)) 1)
+  have hpow : 1≤(2:ℕ)^a := Nat.one_le_pow _ _ (by decide)
+  have hmq := Nat.mul_le_mul_left q hpow
+  have haux : q^(a+1) ≤ q*(5*2^a) := by
+    rw [pow_succ 2] at hmul hbound
+    nlinarith
+  have bound : q^a ≤ 5*2^a := by
+    rw [pow_succ,mul_comm] at haux
+    exact Nat.le_of_mul_le_mul_left haux hq.pos
+  by_cases q5 : 5≤q
+  · have hbase : 5*2^2<q^2 := lt_of_lt_of_le (by decide : 5*2^2<5^2) (Nat.pow_le_pow_left q5 _)
+    exact (not_lt_of_ge bound) (powerGrowth hq.two_le hbase ha)
+  · have eq : q=3 := by interval_cases q <;> first | rfl | norm_num at hq
+    subst q
+    by_cases a4 : 4≤a
+    · exact (not_lt_of_ge bound) (powerGrowth (by decide : 2≤3) (by decide : 5*2^4<3^4) a4)
+    · interval_cases a <;> norm_num at hd
+end Murthy
+
+namespace Murthy
+open OMA.S_oeis_a086469 Finset
+
+private theorem geomBound (p b : ℕ) (hp : 1 ≤ p) :
+    (p-1)*(∑ j ∈ range (b+1),p^j)+1 = p^(b+1) := by
+  have h : p=p-1+1 := by omega
+  induction b with
+  | zero => simp; omega
+  | succ b ih => rw [sum_range_succ,pow_succ p (b+1)]; nlinarith [congrArg (fun z => p^(b+1)*z) h]
+
+theorem oddPair {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime) (hp3 : 3 ≤ p) (hpq : p<q) :
+    psigma (p^a*q^b) ≠ 2*(p^a*q^b) := by
+  intro H
+  have hq5 : 5 ≤ q := by
+    by_contra! h
+    have eq : q=4 := by omega
+    subst q; norm_num at hq
+  have hnot : ¬q∣p^a := by
+    intro h; have z := hq.dvd_of_dvd_pow h
+    exact hpq.ne' (((Nat.dvd_prime hp).mp z).resolve_left hq.ne_one)
+  have hu := psigma_mul_upper b (pow_ne_zero a hp.ne_zero) hq hnot
+  rw [mul_comm (q^b),H] at hu
+  have hf := psigma_le_divisors (p^a)
+  rw [Nat.sum_divisors_prime_pow hp] at hf
+  let S := ∑ j ∈ range (a+1), p^j
+  let T := ∑ j ∈ range (b+1), q^j
+  change psigma (p^a) ≤ S at hf
+  change 2*(p^a*q^b) ≤ T*psigma (p^a) at hu
+  have hfull := hu.trans (Nat.mul_le_mul_left T hf)
+  have A := geomBound p a hp.one_le
+  have B := geomBound q b hq.one_le
+  change (p-1)*S+1=p^(a+1) at A
+  change (q-1)*T+1=q^(b+1) at B
+  have hz : 2*(p-1)*(q-1) ≥ p*q := by
+    obtain ⟨i,hi⟩ := Nat.exists_eq_add_of_le hp3
+    obtain ⟨j,hj⟩ := Nat.exists_eq_add_of_le hq5
+    rw [hi,hj,show 3+i-1=2+i by omega,show 5+j-1=4+j by omega]
+    nlinarith
+  have X := Nat.mul_le_mul_left ((p-1)*(q-1)) hfull
+  have Y := Nat.mul_le_mul_right (p^a*q^b) hz
+  have Z := congrArg₂ (· * ·) A B
+  rw [pow_succ,pow_succ] at Z
+  nlinarith
+
+theorem has_three {n : ℕ} (hn : 1<n) (ha : 2 ≤ n.factorization n.minFac)
+    (hmore : ∃ r : ℕ, r.Prime ∧ r∣n ∧ n.factorization n.minFac < n.factorization r)
+    (H : psigma n = 2*n) : 3 ≤ n.primeFactors.card := by
+  classical
+  obtain ⟨q,hq,hd,hab⟩ := hmore
+  let p := n.minFac
+  change n.factorization p < n.factorization q at hab
+  change 2 ≤ n.factorization p at ha
+  have hp : p.Prime := Nat.minFac_prime (by omega)
+  have hpq : p<q := lt_of_le_of_ne (Nat.minFac_le_of_dvd hq.two_le hd) (by intro h; rw [←h] at hab; omega)
+  have hpS : p ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hp,Nat.minFac_dvd n,by omega⟩
+  have hqS : q ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hq,hd,by omega⟩
+  by_contra! small
+  have sub : ({p,q} : Finset ℕ) ⊆ n.primeFactors := by
+    intro z hz
+    simp only [Finset.mem_insert,Finset.mem_singleton] at hz
+    rcases hz with rfl|rfl <;> assumption
+  have scard : ({p,q} : Finset ℕ).card=2 := by simp [hpq.ne]
+  have eq := Finset.eq_of_subset_of_card_le sub (by omega)
+  have Z := Nat.prod_primeFactors_pow_factorization (by omega : n≠0)
+  rw [←eq] at Z
+  simp only [Finset.prod_insert (by simp [hpq.ne] : p∉({q}:Finset ℕ)), Finset.prod_singleton] at Z
+  rw [Z] at H
+  by_cases h2 : p=2
+  · have hpq2 : 2 < q := h2 ▸ hpq
+    rw [h2] at H
+    have HA : 2 ≤ n.factorization 2 := h2 ▸ ha
+    have HAB : n.factorization 2 < n.factorization q := h2 ▸ hab
+    exact pair_two_big hq hpq2 HA HAB H
+  · exact oddPair hp hq (by have := hp.two_le; omega) hpq H
+
+end Murthy
+
+namespace Murthy
+theorem single_three {n : ℕ} (hn : 1<n) (hs : n.factorization n.minFac = 1)
+    (h : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p≠q ∧ p*p∣n ∧ q*q∣n) :
+    3 ≤ n.primeFactors.card := by
+  classical
+  obtain ⟨p,q,hp,hq,hpq,hdp,hdq⟩ := h
+  have h0 : n ≠ 0 := by omega
+  have pi := (hp.pow_dvd_iff_le_factorization h0).mp (by simpa [pow_two] using hdp : p^2 ∣ n)
+  have qi := (hq.pow_dvd_iff_le_factorization h0).mp (by simpa [pow_two] using hdq : q^2 ∣ n)
+  have hpmin : n.minFac ≠ p := by rintro eq; rw [←eq] at pi; omega
+  have hqmin : n.minFac ≠ q := by rintro eq; rw [←eq] at qi; omega
+  have SC : ({n.minFac,p,q} : Finset ℕ).card=3 := by simp [hpmin,hqmin,hpq]
+  have sub : ({n.minFac,p,q} : Finset ℕ) ⊆ n.primeFactors := by
+    intro r hr
+    simp only [Finset.mem_insert,Finset.mem_singleton] at hr
+    rcases hr with rfl|rfl|rfl
+    · exact Nat.mem_primeFactors.mpr ⟨Nat.minFac_prime (by omega),Nat.minFac_dvd n,h0⟩
+    · exact Nat.mem_primeFactors.mpr ⟨hp,(dvd_mul_right _ _).trans hdp,h0⟩
+    · exact Nat.mem_primeFactors.mpr ⟨hq,(dvd_mul_right _ _).trans hdq,h0⟩
+  simpa [SC] using Finset.card_le_card sub
+end Murthy
 namespace OMA.R_oeis_a086469_R1
 open OMA.S_oeis_a086469
 
@@ -470,13 +788,18 @@ def H1 : Prop := ∀ n : ℕ, 1 < n → n.factorization n.minFac = 1 →
     psigma n ≠ 2*n
 
 /-- When the smallest prime is repeated, any remaining counterexample
-must have a prime factor of strictly greater multiplicity. -/
-def H2 : Prop := ∀ n : ℕ, 1 < n → 2 ≤ n.factorization n.minFac →
+must have a prime factor of strictly greater multiplicity and at least three
+distinct prime factors overall. -/
+def H2 : Prop := ∀ n : ℕ, 1 < n → 3 ≤ n.primeFactors.card → 2 ≤ n.factorization n.minFac →
     (∃ r : ℕ, r.Prime ∧ r ∣ n ∧ n.factorization n.minFac < n.factorization r) →
     psigma n ≠ 2*n
 
-theorem main : H1 → H2 → type_of% @OMA.S_oeis_a086469.main := by
-  intro remSingle remRepeated n hn h
+theorem classify_at (n : ℕ) (hn : 1 ≤ n)
+    (remSingle : 1 < n → n.factorization n.minFac = 1 →
+      (∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ p*p ∣ n ∧ q*q ∣ n) → psigma n ≠ 2*n)
+    (remRepeated : 1 < n → 3 ≤ n.primeFactors.card → 2 ≤ n.factorization n.minFac →
+      (∃ r : ℕ, r.Prime ∧ r ∣ n ∧ n.factorization n.minFac < n.factorization r) → psigma n ≠ 2*n)
+    (h : psigma n = 2*n) : n=18 := by
   have non1 : n ≠ 1 := by
     rintro rfl
     have hb := Murthy.psigma_le_divisors 1
@@ -489,8 +812,8 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a086469.main := by
   by_cases two : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ p*p ∣ n ∧ q*q ∣ n
   · have pos := (Nat.minFac_prime non1).factorization_pos_of_dvd (by omega : n≠0) (Nat.minFac_dvd n)
     by_cases first : n.factorization n.minFac = 1
-    · exact False.elim (remSingle n hn1 first two h)
-    · exact False.elim (remRepeated n hn1 (by omega) hmore h)
+    · exact False.elim (remSingle hn1 first two h)
+    · exact False.elim (remRepeated hn1 (Murthy.has_three hn1 (by omega) hmore h) (by omega) hmore h)
   have hns : ¬ Squarefree n := by
     intro hs
     obtain ⟨r,hr,hd,lt⟩ := hmore
@@ -518,4 +841,17 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a086469.main := by
     exact two ⟨p,r,hp,hr,hrp,hp2,hsq.trans (he ▸ dvd_mul_left _ _)⟩
   rw [he] at h ⊢
   exact Murthy.one_repeated hp hsM hpc hb h
+/-- Unconditional classification for every number with at most two prime divisors. -/
+theorem two_prime_support {n : ℕ} (hn : 1 ≤ n) (hs : n.primeFactors.card ≤ 2)
+    (h : psigma n = 2*n) : n=18 := by
+  apply classify_at n hn _ _ h
+  · intro hn1 first both _
+    have := Murthy.single_three hn1 first both
+    omega
+  · intro _ triple _ _ _
+    omega
+
+theorem main : H1 → H2 → type_of% @OMA.S_oeis_a086469.main := by
+  intro remSingle remRepeated n hn h
+  exact classify_at n hn (remSingle n) (remRepeated n) h
 end OMA.R_oeis_a086469_R1
