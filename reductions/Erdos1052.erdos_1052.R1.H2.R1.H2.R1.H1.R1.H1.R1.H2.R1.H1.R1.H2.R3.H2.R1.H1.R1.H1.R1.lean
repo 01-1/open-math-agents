@@ -60,7 +60,7 @@ private theorem triple_budget {S : Finset ℕ} {z p w : ℕ}
       Finset.card_singleton]
   have hscard : 3 ≤ S.card := hcard3 ▸ Finset.card_le_card hsub
   have hprod3 : ∏ t ∈ ({w, p, z} : Finset ℕ), f t ≤ 5001 / 5000 :=
-    (Finset.prod_le_prod_of_subset_of_one_le hsub (fun t _ => by dsimp [f]; positivity)
+    (Finset.prod_le_prod_of_subset_of_one_le hsub (fun t _ => by positivity)
       (fun t _ _ => le_add_of_nonneg_right (by positivity))).trans hthin
   rw [Finset.prod_insert hwnot, Finset.prod_insert hpnot, Finset.prod_singleton] at hprod3
   have hzle : (z : ℚ) ≤ 63472 := by
@@ -87,7 +87,7 @@ private theorem triple_budget {S : Finset ℕ} {z p w : ℕ}
     have hmul := mul_le_mul_of_nonneg_right hstep (show 0 ≤ (p : ℚ) * (w : ℚ) by positivity)
     have hlhs : f w * f p * (63477 / 63472) * ((p : ℚ) * (w : ℚ)) =
         ((w : ℚ) + 5) * ((p : ℚ) + 5) * (63477 / 63472) := by
-      dsimp [f]; field_simp; ring
+      dsimp [f]; field_simp
     linarith
   have hexp : ((w : ℚ) + 5) * ((p : ℚ) + 5) * (63477 / 63472) =
       (63477 / 63472) * ((p : ℚ) * (w : ℚ)) + (317385 / 63472) * ((p : ℚ) + (w : ℚ)) +
@@ -95,6 +95,12 @@ private theorem triple_budget {S : Finset ℕ} {z p w : ℕ}
   have hbound : (41248 : ℚ) * ((p : ℚ) + (w : ℚ)) < (p : ℚ) * (w : ℚ) := by
     linarith
   exact ⟨hscard, by exact_mod_cast hbound⟩
+
+private theorem ne_of_mod_three {w x : ℕ} (hw : w % 3 = 2) (hx : x % 3 = 1) : w ≠ x := by
+  omega
+
+private theorem mod_twelve_of {x : ℕ} (h4 : x % 4 = 1) (h3 : x % 3 = 1) : x % 12 = 1 := by
+  omega
 
 def H1 : Prop :=
   ∀ z : Fin 63473, ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → ¬ Squarefree (n / 2 ^ padicValNat 2 n) →
@@ -148,6 +154,7 @@ def H2 : Prop :=
         Even (n.factorization w) ∧ (z : ℕ) ∣ 1 + p ^ n.factorization p ∧
         41248 * (p + w) < p * w) → padicValNat 2 n ≤ A
 
+set_option maxHeartbeats 1000000 in
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H2_R3_H2_R1_H1_R1.H1 := by
   intro h1 h2 z
   obtain ⟨A₁, hA₁⟩ := h1 z
@@ -164,11 +171,11 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
   have hweven : Even (n.factorization w) := hweven_all w hws hwmod3
   obtain ⟨hwprime, hw2, -⟩ := (hS w).mp hws
   have hw96 : w % 96 = 65 := mod96_of_binary_root hwprime hw2 h16 hwdvd hwmod3
-  have hwz : w ≠ (z : ℕ) := by omega
+  have hwz : w ≠ (z : ℕ) := ne_of_mod_three hwmod3 hz3
   by_cases hwp : w = p
   · subst w
     have hz4 : (z : ℕ) % 4 = 1 := hres hwmod3
-    have hz12 : (z : ℕ) % 12 = 1 := by omega
+    have hz12 : (z : ℕ) % 12 = 1 := mod_twelve_of hz4 hz3
     exact (hA₁ n hn hns S hS hadm hprod h4 h3 h5 h7 h19 hN h16 h64 h31 h223 h607 h3967 h48
       hthin hge h8191 h7933 h16381 h19423 hsmall q hq hlarge huniq hz hlink hz12
       ⟨p, hps, hpz, hp41249, hw96, hwdvd, hweven, hzdvd, hpair⟩).trans (le_max_left _ _)
