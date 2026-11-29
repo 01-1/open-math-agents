@@ -167,7 +167,6 @@ theorem coeff_support {m n i : ℕ} {r : Fin m → Fin (n+1)} (h : coeff i r ≠
   by_contra! hz
   exact h (by simp [coeff,hz.not_ge])
 
-
 theorem coeff_const_eq_zero {m n i : ℕ} (hi : i < m) (c : Fin (n+1)) (hc : c ≠ 0) :
     coeff i (fun _ : Fin m => c) = 0 := by
   by_contra h
@@ -258,7 +257,6 @@ theorem cyclic_weight_mod_two {α : Type*} [Fintype α] (a₀ : α) (h : ℕ)
   simp only [Fintype.card_fin, Nat.card_fin,Nat.ModEq] at hc
   convert! hc
 
-
 end Odious230
 
 namespace Odious230
@@ -323,8 +321,6 @@ theorem pack_sum {α : Type*} (s : Finset α) (e c : α → ℕ) (L : ℕ)
         omega
       obtain ⟨hv, hw⟩ := ih t ht he
       exact ⟨hv.trans_le (Nat.pow_le_pow_right (by positivity) (by omega)), hw⟩
-
-/-- Evaluate a natural polynomial in disjoint binary blocks. -/
 
 end Odious230
 
@@ -579,13 +575,9 @@ theorem progression_weight_residues (n A d q M H : ℕ) (hq : 0 < q) (hH : 0 < H
     change (Nat.digits 2 (scaledBlock (a t) d q (0 : Fin m → Fin (n+1)))).count 1 % H = _
     rw [scaled_zero]
 
-
 end Odious230
 
 namespace Odious230
-
-/-- Every finite tuple of polynomial binary-weight residues attained at `d` occurs
-arbitrarily far along every arithmetic progression through `d`. -/
 
 end Odious230
 
