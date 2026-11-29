@@ -64,3 +64,4 @@ end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R3_H3_R1.H1 :=
   fun n hn ha => OMA.Helpers.upn1052_two_adic_balance n hn ha
+-- Re-run after the statement or reduction merged upstream.
