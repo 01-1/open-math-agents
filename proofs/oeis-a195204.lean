@@ -208,3 +208,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a195204.main := by
   intro x n
   rw [OMA.A195204Aux.coeff_cf, show (0 : ℕ) = 2 * 0 by rfl, OMA.A195204Aux.T_formula]
   simp [OMA.A195204Aux.D]
+
+-- The statement statements/oeis-a195204.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
