@@ -133,7 +133,14 @@ ORDER_DIR=$(mktemp -d "$ROOT/merger-order.XXXXXXXX") || ORDER_DIR=""
 ORDER_ROWS="$ROOT/review-rows"; mkdir -p "$ORDER_ROWS" || ORDER_DIR=""
 ORDER_SEQ=0; ORDER_BROKEN=0; LAST_ORDER_RETRY=0
 declare -A SLOT_HEADS=() SLOT_TICKET=() SLOT_ROW=() SLOT_FAST=()
-wait_slots() { local i; for i in "${!SPID[@]}"; do [ -n "${SPID[$i]:-}" ] && wait "${SPID[$i]}" 2>/dev/null; SPID[$i]=""; done; }
+wait_slots() {
+  local i
+  for i in "${!SPID[@]}"; do
+    [ -n "${SPID[$i]:-}" ] && wait "${SPID[$i]}" 2>/dev/null
+    SPID[$i]=""
+  done
+  finish_slot_sync wait
+}
 iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ; }
 nap() { local S=$1 L=$(( END - $(date -u +%s) )); [ "$S" -gt "$L" ] && S=$L; [ "$S" -gt 0 ] && sleep "$S"; return 0; }
 # The merger's state (the queue, what was given, refused merges to retry, credits to resend) is pushed every 5 minutes
@@ -216,16 +223,12 @@ refresh() {  # main moved on (merges): pull it; each verdict slot's copy is sync
   BASE_REV=$(git -C "$ROOT/base" rev-parse HEAD 2>/dev/null || date +%s%N)
   TOOLS_REV=$(git -C "$ROOT/base" rev-parse HEAD:tools 2>/dev/null || echo "$BASE_REV")
 }
-declare -A SYNCED SYNCED_AT
-sync_slot() {  # $1 slot: bring its copy of main up to date (rsync: only what changed), never while it works
-  # Only when tools/ changed, or every 15 minutes: verdict_one.sh fetches main's statements, reductions and data
-  # itself and git_merge.sh fetches main, so a slot needs a fresh copy for the code only. (Re-syncing every slot after
-  # each refresh, one after the other in the dispatcher, left the slots without new work for most of the time.)
-  [ -d "$ROOT/base_$1" ] && [ "${SYNCED[$1]:-}" = "$TOOLS_REV" ] && [ $(( $(date +%s) - ${SYNCED_AT[$1]:-0} )) -lt 900 ] && return 0
+declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=()
+SYNC_PID=""; SYNC_SLOT=""; SYNC_REV=""
+sync_slot() {
   ( flock -w 300 7 || exit 1
     if command -v rsync >/dev/null; then rsync -a --delete "$ROOT/base/" "$ROOT/base_$1/"; else rm -rf "$ROOT/base_$1"; cp -a "$ROOT/base" "$ROOT/base_$1"; fi
   ) 7> "$ROOT/base.lock" || return 1
-  SYNCED[$1]=$TOOLS_REV; SYNCED_AT[$1]=$(date +%s)
 }
 scan() {  # completed runs created in the last $1 seconds, in 30-minute slices (at most 1,000 runs per query)
   local NOW A B FLOOR; NOW=$(date -u +%s); FLOOR=$(( START - INITIAL_BACK ))
@@ -533,6 +536,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
   fi
   review_worker_target "$NOW"
   HIGH_SLOT=$(( ${HIGH_SLOT:-0} > TARGET_SLOTS ? HIGH_SLOT : TARGET_SLOTS ))
+  finish_slot_sync
   running_reviews
   BUSY=0; NEW_CHECKOUT=0
   for (( i=1; i<=HIGH_SLOT; i++ )); do
@@ -543,13 +547,13 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     fi
     unset "SLOT_HEADS[$i]" "SLOT_TICKET[$i]" "SLOT_ROW[$i]" "SLOT_FAST[$i]"
     (( QI < ${#QL[@]} )) && can_admit_review_slot "$i" || continue
-    can_prepare_review_slot "$i" || continue
+    ready_review_slot "$i" || continue
     PICKED_HEAD=""
     if [[ "$OMA_ORDER_MODE" = use ]]; then pick_merger_row || continue; fi
     ROW=${QL[$QI]}
     IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE <<< "$ROW"; QI=$((QI + 1))
     [ -e "done/$ID.$ATT" ] && continue
-    if ! sync_slot "$i" || ! can_admit_review_slot "$i"; then QI=$(( QI - 1 )); break; fi
+    if ! can_admit_review_slot "$i"; then QI=$(( QI - 1 )); break; fi
     TRACK=0
     if [[ "$OMA_ORDER_MODE" != off || ( "$ORDER_BROKEN" = 0 && -f "$ORDER_ROWS/$ID.$ATT" ) ]]; then TRACK=1; fi
     if [[ "$TRACK" = 1 ]] && ! reserve_merger_turn "$ROW" "$ID.$ATT"; then
