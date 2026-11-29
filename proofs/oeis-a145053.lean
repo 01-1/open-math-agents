@@ -881,3 +881,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a145053.main := by
   · linear_combination (16 / 3 : ℚ) * e1 + (8 / 3 : ℚ) * e2
   · rw [pow_succ, pow_succ, pow_succ]
     linear_combination (16 / 3 : ℚ) * e1 + (8 / 3 : ℚ) * e2
+
+-- The statement statements/oeis-a145053.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
