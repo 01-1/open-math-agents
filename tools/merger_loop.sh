@@ -151,10 +151,15 @@ nap() { local S=$1 L=$(( END - $(date -u +%s) )); [ "$S" -gt "$L" ] && S=$L; [ "
 state_save() {
   local D="$ROOT/state_out" G="git -C $ROOT/base" T C F; rm -rf "$D" && mkdir -p "$D" || return 1
   # An unreadable queue or receipt directory must leave the previous checkpoint in place.
-  cp "$ROOT/queue.tsv" "$D/queue.tsv" && ls "$ROOT/done" > "$D/done.list" || return 1
-  if compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
-    python3 -I "$ROOT/base/tools/merger_turn.py" checkpoint "$ORDER_ROWS" "$D" || return 1
-  fi
+  cp "$ROOT/queue.tsv" "$D/queue.tsv" || return 1
+  # A finishing worker must still have its row here if the receipt listing
+  # below saw only its provisional run marker. Release the lock before Git I/O.
+  (
+    flock -x -w 30 9 && ls "$ROOT/done" > "$D/done.list" || exit 1
+    if compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
+      python3 -I "$ROOT/base/tools/merger_turn.py" checkpoint "$ORDER_ROWS" "$D" || exit 1
+    fi
+  ) 9>> "$ROOT/review-checkpoint.lock" || return 1
   (cd "$ROOT/remerge" || exit 1
    shopt -s nullglob
    for F in *; do
