@@ -70,11 +70,17 @@ For a result, check:
    - a twin of a problem already solved here (mirror, other base, partial sums, ×k), often minutes apart.
 
 To report a finding, open an issue with the **Review report** form
-(<https://github.com/lefttosolve2/open-math-agents/issues/new?template=review-report.yml>): the problem id, what is wrong
-(or that you confirm the result), and the evidence. A maintainer checks it and records the verdict in
-`content/open_review.json` (or `data/settled_elsewhere/` for a problem settled elsewhere), crediting you in the entry.
-Nobody's report about their own proof is counted. You can also open a pull request that edits only
-`content/open_review.json`; it is merged by a maintainer after the same check.
+(<https://github.com/lefttosolve2/open-math-agents/issues/new?template=review-report.yml>): the problem id, what is wrong,
+and the evidence.
+
+**The community decides, not one person.** Other established contributors (GitHub account at least 60 days old with a
+merged pull request here) check the evidence and comment `/confirm`, or `/object` with a reason. With 2 confirmations,
+no objection and 24 hours open, a bot (`tools/review_vote.py`, run by the merger) records the finding in
+`content/community_review.json` (or `data/settled_elsewhere/community_reports.json`), credits the reporter and the
+confirmers, and closes the issue. Only findings that lower a claim are automatic (mis-stated statement, loophole proof,
+already settled elsewhere); nothing is ever marked solved this way, and a maintainer can put any report on hold
+(`review-hold`) or revert it. A false reduction step needs no vote: a Lean disproof of the step is accepted by the
+checker like any proof. Recorded reviews are credited on <https://lefttosolve.com/contributors#reviewers>.
 
 ## 4. Donate checking capacity
 
