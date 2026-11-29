@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a357583
-import Mathlib
 
 /-
 A357583: the row polynomial of the convolution triangle satisfies R(m+1) = X * rec(m, 0), for
@@ -86,7 +85,6 @@ lemma main' {S : Type} [CommSemiring S] (w : ℕ → S) (conv : ℕ → ℕ → 
 end OMA.P357583
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a357583.main :=
-  ⟨fun m => OMA.P357583.main' OMA.S_oeis_a357583.givenWeight (OMA.S_oeis_a357583.convolution OMA.S_oeis_a357583.givenWeight) (fun _ => rfl)
-      (fun _ _ => rfl) (OMA.S_oeis_a357583.recursion OMA.S_oeis_a357583.givenWeight) (fun _ => rfl) (fun _ _ => rfl) m,
-    fun _ _ w m => OMA.P357583.main' w (OMA.S_oeis_a357583.convolution w) (fun _ => rfl) (fun _ _ => rfl)
-      (OMA.S_oeis_a357583.recursion w) (fun _ => rfl) (fun _ _ => rfl) m⟩
+  have h := fun (S : Type) [CommSemiring S] (w : ℕ → S) (m : ℕ) => OMA.P357583.main' w (OMA.S_oeis_a357583.convolution w)
+    (fun _ => rfl) (fun _ _ => rfl) (OMA.S_oeis_a357583.recursion w) (fun _ => rfl) (fun _ _ => rfl) m
+  ⟨h ℕ OMA.S_oeis_a357583.givenWeight, h⟩
