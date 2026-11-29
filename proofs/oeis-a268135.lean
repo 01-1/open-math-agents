@@ -11,19 +11,16 @@ private theorem sumBlocks {l low high : ℕ} (h : (Nat.digits 10 low).length ≤
   simpa [digitSum] using congrArg List.sum heq.symm
 
 private theorem family (k : ℕ) :
-    ∃ n ∈ properTerms, ¬ 10 ∣ n ∧ k < n := by
+    ∃ n ∈ {n ∈ properTerms | ¬ 10 ∣ n}, k < n := by
   let B := (10 : ℕ) ^ (12 + k)
   let n := 448999 + B * 448999
   have hn : 0 < n := by dsimp [n]; positivity
   have h6 : (Nat.digits 10 448999).length ≤ 12 + k := by
-    have : (Nat.digits 10 448999).length = 6 := by decide +kernel
-    omega
+    exact le_trans (by decide +kernel : _ ≤ 12) (by omega)
   have h12a : (Nat.digits 10 201600102001).length ≤ 12 + k := by
-    have : (Nat.digits 10 201600102001).length = 12 := by decide +kernel
-    omega
+    exact le_trans (by decide +kernel : _ ≤ 12) (by omega)
   have h12b : (Nat.digits 10 403200204002).length ≤ 12 + k := by
-    have : (Nat.digits 10 403200204002).length = 12 := by decide +kernel
-    omega
+    exact le_trans (by decide +kernel : _ ≤ 12) (by omega)
   have hs : digitSum n = 86 := by
     rw [show n = 448999 + 10 ^ (12+k) * 448999 by rfl, sumBlocks h6 (by decide)]
     decide +kernel
@@ -34,7 +31,9 @@ private theorem family (k : ℕ) :
     rw [hsq, show B = 10^(12+k) by rfl, sumBlocks h12a (by positivity),
       sumBlocks h12b (by decide)]
     decide +kernel
-  refine ⟨n, ⟨hn, hs2 ▸ hs ▸ (by decide : 43 ∣ 86), hs2 ▸ hs ▸ (by decide : 43 < 86)⟩, ?_, ?_⟩
+  refine ⟨n, ⟨⟨hn, ?_, ?_⟩, ?_⟩, ?_⟩
+  · rw [hs2, hs]; decide
+  · rw [hs2, hs]; decide
   · have hmod : n % 10 = 9 := by
       dsimp [n, B]
       rw [pow_add]
@@ -49,9 +48,5 @@ end OMA.S_oeis_a268135
 
 open OMA.S_oeis_a268135 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a268135.main := by
-  have hinf : {n ∈ properTerms | ¬ 10 ∣ n}.Infinite := by
-    apply Set.infinite_of_forall_exists_gt
-    intro k
-    obtain ⟨n, h, hlast, hlarge⟩ := family k
-    exact ⟨n, ⟨h, hlast⟩, hlarge⟩
+  have hinf := Set.infinite_of_forall_exists_gt family
   exact ⟨hinf.mono (fun _ h => h.1), hinf⟩
