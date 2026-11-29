@@ -261,3 +261,38 @@ echo 'Timed worker capacity, disk limit, budget pause, expiry, and checkout retr
     [[ -f "$ROOT/base_1/proofs/prior.lean" ]]
   fi
 )
+
+# Real Git packs survive source removal. The shared inode is limited to pack
+# data, and failure to create a link still produces a usable private checkout.
+(
+  if ! command -v rsync >/dev/null; then exit 0; fi
+  ROOT="$ROOT/pack-test"; base="$ROOT/base"
+  mkdir -p "$base/.github"
+  git -C "$base" init -q
+  echo sample > "$base/selected"
+  git -C "$base" add selected
+  git -C "$base" -c user.name=test -c user.email=test@localhost commit -qm sample
+  git -C "$base" repack -adq
+  packs=("$base"/.git/objects/pack/pack-*.pack)
+  [[ ${#packs[@]} == 1 && -f ${packs[0]} ]]
+  pack=${packs[0]#"$base/"}
+  echo "use 2 $expiry" > "$base/.github/merger-pack-slots"
+  copy_review_checkout 1
+  [[ "$ROOT/base_1/$pack" -ef "$base/$pack" ]]
+  for private in ".git/index" ".git/config" "${pack%.pack}.idx" selected; do
+    [[ ! "$ROOT/base_1/$private" -ef "$base/$private" ]]
+  done
+  copy_review_checkout 3
+  [[ ! "$ROOT/base_3/$pack" -ef "$base/$pack" ]]
+  ln() { return 1; }
+  copy_review_checkout 2
+  unset -f ln
+  [[ ! "$ROOT/base_2/$pack" -ef "$base/$pack" ]]
+  echo 'use 4 1000000000' > "$base/.github/merger-pack-slots"
+  copy_review_checkout 4
+  [[ ! "$ROOT/base_4/$pack" -ef "$base/$pack" ]]
+  mv "$base" "$ROOT/original"
+  for slot in 1 2 3 4; do
+    [[ $(git -C "$ROOT/base_$slot" show HEAD:selected) == sample ]]
+  done
+)
