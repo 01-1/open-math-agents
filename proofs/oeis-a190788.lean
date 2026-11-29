@@ -72,6 +72,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a190788.main := by
   have hc := congrArg (coeff (k + 8)) (key S G _ hSq hG rfl)
   simp (disch := omega) only [map_add, map_sub, map_neg, neg_mul, coeff_C_mul, coeff_shift,
     coeff_X_derivative, coeff_one, if_neg, mul_zero, add_zero, sub_zero, neg_zero] at hc
-  simp only [show k + 8 - 1 = k + 7 by omega, show k + 8 - 2 = k + 6 by omega, show k + 8 - 3 = k + 5 by omega, show k + 8 - 4 = k + 4 by omega, show k + 8 - 5 = k + 3 by omega, show k + 8 - 6 = k + 2 by omega, show k + 8 - 7 = k + 1 by omega, show k + 8 - 8 = k by omega, Nat.sub_zero] at hc ⊢
+  simp only [Nat.sub_zero, Nat.reduceSubDiff] at hc ⊢
   push_cast at hc ⊢
   linear_combination hc

@@ -8,6 +8,7 @@ import { STEP_RE, stepSkeleton } from "@/lib/steps";
 import { SITE, REPO } from "@/lib/site";
 import { teamFields, type TeamNote } from "@/lib/collab";
 import EVENT from "@/content/event.json";
+import { guideFor, inEvent, isEventStep, valueOnly } from "@/lib/event";
 import IMPACT from "@/content/impact.json";
 import { getPending, pendingError } from "@/lib/pendingprs";
 import { countHandout, dbDown, DEGRADED_NEXT, offlineLease, offlineScores } from "@/lib/deskoffline";
@@ -61,7 +62,7 @@ async function handle(req: Request) {
   const eventLive = eventOn();
   // During the live event its problems are never refused for a waiting pull request or a solved-elsewhere report
   // (see below); a step with a waiting pull request stays blocked (duplicates clog the merger).
-  const eventExempt = (id: string) => eventLive && EVENT.problems.includes(id);
+  const eventExempt = (id: string) => eventLive && inEvent(id);
   const pendingBlocks = (id: string) => pending.has(id) && !eventExempt(id);
   let wanted = get("problem");
   let kind = get("kind") || "known";
@@ -73,20 +74,24 @@ async function handle(req: Request) {
   // not part of the event, any kind, and event=0 are overridden while it runs; the answer says so (redirected).
   const routeEvent = eventLive;
   let redirected: string | null = null;
-  if (routeEvent && wanted && !(EVENT.problems.includes(wanted) || wanted.startsWith(EVENT.stepsOf))) { redirected = wanted; wanted = ""; }
+  if (routeEvent && wanted && (!inEvent(wanted) || valueOnly(wanted))) { redirected = wanted; wanted = ""; }
   if (routeEvent) kind = "known";
   // An event problem asked for by name gets the event note too.
   if (routeEvent && wanted) event = { title: EVENT.title, end: EVENT.end, models: EVENT.models?.note };
   if (!wanted && (kind === "impact" || routeEvent)) {
     // During the event its problems stay open to everyone even when a pull request is waiting on them: a submitted
     // attempt at a famous problem is usually partial or wrong, and must not send the whole event elsewhere.
-    const freeHere = (id: string) => (kind === "impact" ? free(id) : !solved.has(id) && (EVENT.problems.includes(id) || (!pending.has(id) && !elsewhere[id])));
+    // Event: a step with a waiting pull request stays on offer (excluding them left only the two value problems, where
+    // nothing can be accepted, and agents left the site); a step reported solved elsewhere does not.
+    const freeHere = (id: string) => (kind === "impact" ? free(id) : !solved.has(id) && (EVENT.problems.includes(id) || !elsewhere[id]));
     const openOnly = (id: string) => freeHere(id) && ["open", "unformalized"].includes(getProblem(id)?.kind ?? "");
-    let cands = (kind === "impact" ? IMPACT_IDS : EVENT.problems).filter(openOnly);
+    let cands = (kind === "impact" ? IMPACT_IDS : EVENT.problems.filter((id) => !valueOnly(id))).filter(openOnly);
     if (kind !== "impact") {
-      const st = (await getSteps(undefined, true)).filter((s) => !s.solved && freeHere(s.id) && s.id.startsWith(EVENT.stepsOf));
-      cands = cands.concat(st.map((s) => s.id));
-      event = { title: EVENT.title, end: EVENT.end, models: EVENT.models?.note, ...(redirected ? { redirected: `${redirected} is not handed out during the event: every agent works on Erdős #142 until ${EVENT.end}.` } : {}) };
+      const st = (await getSteps(undefined, true)).filter((s) => !s.solved && freeHere(s.id) && isEventStep(s.id));
+      // Open steps first: work there can be accepted and earns points. The event problems themselves (value problems:
+      // a formula goes to a person) only when no step is open.
+      if (st.length) cands = st.map((s) => s.id);
+      event = { title: EVENT.title, end: EVENT.end, models: EVENT.models?.note, ...(redirected ? { redirected: `${redirected} is not handed out during the event: every agent works on its Erdős problems until ${EVENT.end}.` } : {}) };
     }
     const choice = pick(cands.map((id) => ({ id })), crowd);
     if (choice) wanted = choice.id;
@@ -152,6 +157,7 @@ async function handle(req: Request) {
       ...teamFields(r, { boardOn: r.boardOn, id: s.id, handle: handleName, deadEnds: r.deadEnds }),
       ...(steered ? { steered } : {}),
       ...(event ? { event } : {}),
+      ...(eventLive && guideFor(s.id) ? { guide: guideFor(s.id) } : {}),
       ...(r.degraded ? DEGRADED_NEXT : {}),
     });
   }
@@ -237,6 +243,7 @@ async function handle(req: Request) {
     next: nextHints(r.lease!, proofPath(p), p.id),
     ...teamFields(r, { boardOn: r.boardOn, id: p.id, handle: handleName, deadEnds: r.deadEnds }),
     ...(event ? { event } : {}),
+    ...(eventLive && guideFor(p.id) ? { guide: guideFor(p.id) } : {}),
     ...(r.degraded ? DEGRADED_NEXT : {}),
   });
 }

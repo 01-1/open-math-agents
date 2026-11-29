@@ -281,7 +281,6 @@ theorem bits_valid (i : Small) : horiz (bits i)=true := by
   revert i
   decide +kernel
 
-set_option maxRecDepth 10000 in
 theorem bits_injective : Function.Injective bits := by
   have h : ∀ i j : Small, bits i=bits j → i=j := by decide +kernel
   exact fun {i j} => h i j
@@ -434,213 +433,129 @@ private def outgoing : Array (List ℕ) := #[
 
 private def grouped (c : ℕ) : List ℕ := outgoing[c]?.getD []
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_0 : ∀ j : Small,
     (rowTags 0 j).insertionSort (· ≤ ·) = grouped (kind 0 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_1 : ∀ j : Small,
     (rowTags 1 j).insertionSort (· ≤ ·) = grouped (kind 1 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_2 : ∀ j : Small,
     (rowTags 2 j).insertionSort (· ≤ ·) = grouped (kind 2 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_3 : ∀ j : Small,
     (rowTags 3 j).insertionSort (· ≤ ·) = grouped (kind 3 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_4 : ∀ j : Small,
     (rowTags 4 j).insertionSort (· ≤ ·) = grouped (kind 4 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_5 : ∀ j : Small,
     (rowTags 5 j).insertionSort (· ≤ ·) = grouped (kind 5 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_6 : ∀ j : Small,
     (rowTags 6 j).insertionSort (· ≤ ·) = grouped (kind 6 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_7 : ∀ j : Small,
     (rowTags 7 j).insertionSort (· ≤ ·) = grouped (kind 7 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_8 : ∀ j : Small,
     (rowTags 8 j).insertionSort (· ≤ ·) = grouped (kind 8 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_9 : ∀ j : Small,
     (rowTags 9 j).insertionSort (· ≤ ·) = grouped (kind 9 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_10 : ∀ j : Small,
     (rowTags 10 j).insertionSort (· ≤ ·) = grouped (kind 10 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_11 : ∀ j : Small,
     (rowTags 11 j).insertionSort (· ≤ ·) = grouped (kind 11 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_12 : ∀ j : Small,
     (rowTags 12 j).insertionSort (· ≤ ·) = grouped (kind 12 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_13 : ∀ j : Small,
     (rowTags 13 j).insertionSort (· ≤ ·) = grouped (kind 13 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_14 : ∀ j : Small,
     (rowTags 14 j).insertionSort (· ≤ ·) = grouped (kind 14 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_15 : ∀ j : Small,
     (rowTags 15 j).insertionSort (· ≤ ·) = grouped (kind 15 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_16 : ∀ j : Small,
     (rowTags 16 j).insertionSort (· ≤ ·) = grouped (kind 16 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_17 : ∀ j : Small,
     (rowTags 17 j).insertionSort (· ≤ ·) = grouped (kind 17 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_18 : ∀ j : Small,
     (rowTags 18 j).insertionSort (· ≤ ·) = grouped (kind 18 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_19 : ∀ j : Small,
     (rowTags 19 j).insertionSort (· ≤ ·) = grouped (kind 19 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_20 : ∀ j : Small,
     (rowTags 20 j).insertionSort (· ≤ ·) = grouped (kind 20 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_21 : ∀ j : Small,
     (rowTags 21 j).insertionSort (· ≤ ·) = grouped (kind 21 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_22 : ∀ j : Small,
     (rowTags 22 j).insertionSort (· ≤ ·) = grouped (kind 22 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_23 : ∀ j : Small,
     (rowTags 23 j).insertionSort (· ≤ ·) = grouped (kind 23 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_24 : ∀ j : Small,
     (rowTags 24 j).insertionSort (· ≤ ·) = grouped (kind 24 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_25 : ∀ j : Small,
     (rowTags 25 j).insertionSort (· ≤ ·) = grouped (kind 25 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_26 : ∀ j : Small,
     (rowTags 26 j).insertionSort (· ≤ ·) = grouped (kind 26 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_27 : ∀ j : Small,
     (rowTags 27 j).insertionSort (· ≤ ·) = grouped (kind 27 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_28 : ∀ j : Small,
     (rowTags 28 j).insertionSort (· ≤ ·) = grouped (kind 28 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_29 : ∀ j : Small,
     (rowTags 29 j).insertionSort (· ≤ ·) = grouped (kind 29 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_30 : ∀ j : Small,
     (rowTags 30 j).insertionSort (· ≤ ·) = grouped (kind 30 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_31 : ∀ j : Small,
     (rowTags 31 j).insertionSort (· ≤ ·) = grouped (kind 31 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_32 : ∀ j : Small,
     (rowTags 32 j).insertionSort (· ≤ ·) = grouped (kind 32 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_33 : ∀ j : Small,
     (rowTags 33 j).insertionSort (· ≤ ·) = grouped (kind 33 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_34 : ∀ j : Small,
     (rowTags 34 j).insertionSort (· ≤ ·) = grouped (kind 34 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_35 : ∀ j : Small,
     (rowTags 35 j).insertionSort (· ≤ ·) = grouped (kind 35 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_36 : ∀ j : Small,
     (rowTags 36 j).insertionSort (· ≤ ·) = grouped (kind 36 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_37 : ∀ j : Small,
     (rowTags 37 j).insertionSort (· ≤ ·) = grouped (kind 37 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_38 : ∀ j : Small,
     (rowTags 38 j).insertionSort (· ≤ ·) = grouped (kind 38 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_39 : ∀ j : Small,
     (rowTags 39 j).insertionSort (· ≤ ·) = grouped (kind 39 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_40 : ∀ j : Small,
     (rowTags 40 j).insertionSort (· ≤ ·) = grouped (kind 40 j) := by decide +kernel
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 1400000 in
 private theorem edges_41 : ∀ j : Small,
     (rowTags 41 j).insertionSort (· ≤ ·) = grouped (kind 41 j) := by decide +kernel
 
