@@ -17,7 +17,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R7.H1 := by
   intro p
   by_cases hp : p.Prime
   swap
-  · rw [Nat.factorization_eq_zero_of_non_prime _ hp]
+  · rw [Nat.factorization_eq_zero_of_not_prime _ hp]
     exact Nat.zero_le _
   haveI := Fact.mk hp
   have hsum : (n.descFactorial (k + 1)).factorization p
