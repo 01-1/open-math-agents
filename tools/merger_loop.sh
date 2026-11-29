@@ -603,25 +603,42 @@ spool() { local F="$SPOOL/.c.$BASHPID.$(date +%s%N)"; cat > "$F"; [ -s "$F" ] &&
 # - the dispatcher (this shell): merges what the pollers found into the queue (oldest pull request first) and keeps
 #   every slot busy; it also refreshes main and restarts in place on a new version of this script.
 poll_finished_runs() {
-  local id row sha attempt rest page
-  local -a departed=()
-  mapfile -t departed < <(comm -23 prev_ids now_ids)
+  local id row sha attempt rest page status misses before expiry extra
+  local -a departed=() statuses=(success)
   local -A listed=() expected=()
-  # Most departures are successful proof checks. A single page can serve many
-  # of these reads. Match the run, head and attempt observed in progress;
-  # slow checks, retries and failed reads use the usual individual lookup.
-  if (( ${#departed[@]} >= 4 )) && page=$(gh api \
-      "repos/$REPO/actions/workflows/check-proof.yml/runs?status=success&per_page=100" \
-      --jq ".workflow_runs[] | select(.status == \"completed\" and .conclusion == \"success\") | $JQ_RUN" 2>/dev/null); then
+  mapfile -t departed < <(comm -23 prev_ids now_ids)
+  misses=${#departed[@]}
+  # Look up only the exact attempts that have just left the in-progress list.
+  # Success and failure have separate listings. A short-lived marker enables
+  # one failure page when at least four departures still need direct reads.
+  if (( misses >= 4 )); then
+    if [[ ! -e "$ROOT/budget_low" && -r "$ROOT/base/.github/merger-failure-page" ]] &&
+        read -r expiry extra < "$ROOT/base/.github/merger-failure-page" &&
+        [[ -z $extra && $expiry =~ ^[1-9][0-9]{9}$ ]] && (( ${EPOCHSECONDS:-$(date -u +%s)} < expiry )); then
+      statuses+=(failure)
+    fi
+    for id in "${departed[@]}"; do
+      [[ $id =~ ^[0-9]+$ ]] && expected[$id]=""
+    done
     while IFS=$'\t' read -r id sha attempt rest; do
-      [[ -n "$id" ]] && expected[$id]="$sha.$attempt"
+      [[ $id =~ ^[0-9]+$ && ${expected[$id]+departed} ]] && expected[$id]="$sha.$attempt"
     done < prev_inprog.tsv
-    while IFS= read -r row; do
-      IFS=$'\t' read -r id sha attempt rest <<< "$row"
-      if [[ "$id" =~ ^[0-9]+$ && ${expected[$id]:-} == "$sha.$attempt" ]]; then
-        listed[$id]=$row
+    for status in "${statuses[@]}"; do
+      (( misses >= 4 )) || break
+      before=$misses
+      page=$(gh api "repos/$REPO/actions/workflows/check-proof.yml/runs?status=$status&per_page=100" \
+        --jq ".workflow_runs[] | select(.status == \"completed\" and .conclusion == \"$status\") | $JQ_RUN" 2>/dev/null) || break
+      while IFS= read -r row; do
+        IFS=$'\t' read -r id sha attempt rest <<< "$row"
+        if [[ $id =~ ^[0-9]+$ && ${expected[$id]:-} == "$sha.$attempt" && -z ${listed[$id]:-} ]]; then
+          listed[$id]=$row
+          misses=$(( misses - 1 ))
+        fi
+      done <<< "$page"
+      if [[ $status == failure ]]; then
+        echo "$(date -u +%H:%M:%S) finished checks: one failure page served $(( before - misses )) of $before remaining reads" >> "$ROOT/merger_out.txt"
       fi
-    done <<< "$page"
+    done
   fi
   for id in "${departed[@]}"; do
     if [[ -n ${listed[$id]:-} ]]; then
