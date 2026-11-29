@@ -66,6 +66,40 @@ theorem four_power_template (j : ℕ) :
     rw [pow_succ (2 : ℕ), pow_succ (4 : ℕ)]
     exact combine_templates (c := 2^j) (h := 2) (by positivity : 0 < (4:ℕ)^j) ih four_residue_template
 
+/- A four-color template on the 37 residues. The kernel checks the finite
+table for every start and step. A classical modulus-37 construction appears in
+Herwig, Heule, van Lambalgen and van Maaren, A New Method to Construct
+Lower Bounds for Van der Waerden Numbers, section 4.2. -/
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 4000000 in
+theorem thirtyseven_template :
+    ∃ tag : ℕ → Fin 4, ∀ a d : ℕ, tag (a%37) = tag ((a+d)%37) →
+      tag ((a+d)%37) = tag ((a+2*d)%37) → 37 ∣ d := by
+  let palette : Fin 37 → Fin 4 :=
+    ![0,3,0,1,3,3,0,1,2,1,1,0,1,0,0,2,2,3,1,2,2,0,1,1,3,3,2,3,2,2,1,2,3,0,0,2,3]
+  have table : ∀ a d : Fin 37, palette a = palette (a+d) →
+      palette (a+d) = palette (a+d+d) → d=0 := by
+    dsimp only [palette]
+    decide
+  let res (x : ℕ) : Fin 37 := ⟨x%37,Nat.mod_lt _ (by decide)⟩
+  have reduce (x : ℕ) : res (x%37) = res x := Fin.ext (Nat.mod_mod _ _)
+  have add (x y : ℕ) : res (x+y) = res x + res y := Fin.ext (Nat.add_mod _ _ _)
+  refine ⟨fun x => palette (res x),?_⟩
+  intro a d e₁ e₂
+  simp only [reduce] at e₁ e₂
+  rw [add] at e₁
+  rw [show a+2*d=a+d+d by omega,add (a+d) d,add a d] at e₂
+  exact Nat.dvd_iff_mod_eq_zero.mpr (congrArg Fin.val (table _ _ e₁ e₂))
+
+theorem thirtyseven_power_template (j : ℕ) :
+    ∃ tag : ℕ → Fin (4^j), ∀ a d : ℕ, tag (a%(37^j)) = tag ((a+d)%(37^j)) →
+      tag ((a+d)%(37^j)) = tag ((a+2*d)%(37^j)) → 37^j ∣ d := by
+  induction j with
+  | zero => exact ⟨fun _ => ⟨0,by simp⟩,fun _ _ _ _ => by simp⟩
+  | succ j ih =>
+    rw [pow_succ (4 : ℕ),pow_succ (37 : ℕ)]
+    exact combine_templates (c := 4^j) (h := 4) (by positivity : 0 < (37:ℕ)^j) ih thirtyseven_template
+
 /-- Lift a short-interval cover using the tag of a residue and the palette
 index of its quotient. -/
 theorem lift_palette {n m b c t : ℕ} (hb : 0 < b) (hn : n ≤ b*m)
