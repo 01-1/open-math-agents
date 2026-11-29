@@ -276,7 +276,7 @@ theorem card_le (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) :
   have hle := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by omega)).mp hdvd
   rw [Nat.factorization_mul (by norm_num) hn0, Finsupp.add_apply,
     Nat.Prime.factorization_self Nat.prime_two, Nat.factorization_def n Nat.prime_two] at hle
-  have herase := Finset.card_le_card_erase_add_one (s := n.primeFactors) (a := 2)
+  have herase := Finset.pred_card_le_card_erase (s := n.primeFactors) (a := 2)
   omega
 
 theorem main_lemma (A : ℕ) :
