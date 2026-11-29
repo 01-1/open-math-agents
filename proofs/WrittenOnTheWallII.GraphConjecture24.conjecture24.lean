@@ -3,10 +3,9 @@ import Mathlib.Combinatorics.SimpleGraph.Prod
 
 open SimpleGraph Finset
 
-universe u in
-theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture24.conjecture24.{u} := by
+theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture24.conjecture24 := by
   intro h
-  let A := ULift.{u} (Fin 8)
+  let A := ULift (Fin 8)
   let G : SimpleGraph (A × Fin 8) := ⊤ □ ⊤
   let d := (univ.image (distEven G)).min' (univ_nonempty.image _)
   let L := (univ.image (indepNeighborsCard G)).max' (univ_nonempty.image _)
