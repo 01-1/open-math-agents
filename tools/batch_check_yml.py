@@ -27,6 +27,11 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      early_shard:
+        description: "Prepare shard 0 while the census runs"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: [".github/workflows/batch-check.yml"]
@@ -179,7 +184,7 @@ TAIL = """      - name: Stop
 TRIAL = f"""  early:
     # Admit one worker alongside the census. It can prepare its sandbox and restore
     # Lean while the census is queued. No artifact means no worker or shard upload.
-    if: vars.OMA_EARLY_BATCH_SHARD == '1'
+    if: github.event_name == 'workflow_dispatch' && inputs.early_shard
     runs-on: ubuntu-latest
     timeout-minutes: {JOB_MINUTES + 45}
     strategy:
