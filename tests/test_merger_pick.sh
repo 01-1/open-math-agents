@@ -203,4 +203,29 @@ echo 'Passed merger queue selection, fallback and checkpoint checks.'
   (set +e; OMA_COMMENT_EVERY=99999999999 verdict b7-restored "$SHA_A" 3 url 0 1 failure 'batch #7' batch)
   grep -q 'pulls/7/files' api-calls
   grep -q 'invalid proof' work_1/reason.txt
+
+  # A 503 during a classic review previously created an exact-head receipt.
+  # The worker should retain the run and finish through the ordinary path later.
+  rm "done/pr.7.$SHA_A"
+  cp -R batch/b7-example batch/b7-retry
+  gh() {
+    case "$*" in
+      'api repos/fixture/repository/pulls/7')
+        if [[ -e "$ROOT/transient" ]]; then echo 'gh: HTTP 503' >&2; return 1; fi
+        cat "$ROOT/pr.json"
+        ;;
+      'api repos/fixture/repository/pulls/7/files') echo '[{"filename":"proofs/example.lean","status":"added"}]' ;;
+      *) return 1 ;;
+    esac
+  }
+  export -f gh
+  : > verdicts.log
+  touch transient done/b7-retry.3
+  OMA_ORDER_MODE=off
+  (set +e; verdict b7-retry "$SHA_A" 3 url 0 1 failure 'batch #7' batch; [[ $ORDER_RETRY == 1 ]])
+  [[ -e done/b7-retry.3 && ! -e "done/pr.7.$SHA_A" && ! -s verdicts.log ]]
+  grep -q 'worker failed before a decision, retained for retry' vlog.txt
+  rm transient; touch done/b7-retry.3
+  (set +e; OMA_COMMENT_EVERY=99999999999 verdict b7-retry "$SHA_A" 3 url 0 1 failure 'batch #7' batch)
+  [[ -e done/b7-retry.3 && -e "done/pr.7.$SHA_A" && $(wc -l < verdicts.log) == 1 ]]
 )
