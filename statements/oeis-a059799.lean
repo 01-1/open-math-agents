@@ -7,6 +7,9 @@ Source: https://oeis.org/A059799
 Credit: @JensFred
 
 The sequence lists primes n for which n plus the decimal reversal of n is a square.
+Mathlib stores the least significant digit first, so reversing the digit list
+before applying Nat.ofDigits gives the ordinary decimal reversal. The rule
+matches the complete published prefix through 378023, containing 34 primes.
 -/
 
 namespace OMA.S_oeis_a059799
