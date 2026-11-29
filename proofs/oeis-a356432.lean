@@ -418,7 +418,7 @@ end OMA.S_oeis_a356432
 
 namespace OMA.S_oeis_a356432
 
-theorem exact_of_surjective (hs : ∀ m, 0<m → ∃ n, term n=m) :
+theorem exact_of_surjective (hs : ∀ m : ℕ, Nat.lt 0 m → ∃ n : ℕ, term n = m) :
     Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m} := by
   refine ⟨?_, ?_, ?_⟩
   · intro n hn
