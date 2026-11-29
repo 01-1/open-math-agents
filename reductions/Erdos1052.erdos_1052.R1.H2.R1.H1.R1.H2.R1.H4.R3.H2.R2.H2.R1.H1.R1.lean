@@ -1320,12 +1320,15 @@ theorem main : H1 → H2 →
     · have hz : Nat.Prime 11 := by norm_num
       have e2 : 2 ≤ n.factorization 11 :=
         (hz.pow_dvd_iff_le_factorization unitary.2.ne').mp ((unique 11).mpr rfl).2.2
-      have e512 : 512 ≤ n.factorization 11 := Nat.le_of_dvd (by omega) high
+      have positive : 0 < n.factorization 11 :=
+        lt_of_lt_of_le (by decide : 0 < 2) e2
+      have e512 : 512 ≤ n.factorization 11 := Nat.le_of_dvd positive high
+      have e4 : 4 ≤ n.factorization 11 := (by decide : 4 ≤ 512).trans e512
       have extra := No13ElevenCompletion.physical_forced_241 unitary unique a4 d5 no13
-        large (by omega : 4 ≤ n.factorization 11)
+        large e4
       exact (hB n unitary unique a20 a28 a4 no3 d3 d5 d7 no13 high d31 d43 d61 d127 extra).trans
         ((Nat.le_max_right A B).trans (Nat.le_max_right 13 (max A B)))
-    · exact (show padicValNat 2 n ≤ 13 by omega).trans (Nat.le_max_left 13 (max A B))
+    · exact (Nat.le_of_lt_succ (lt_of_not_ge large)).trans (Nat.le_max_left 13 (max A B))
 
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R3_H2_R2_H2_R1_H1_R1
