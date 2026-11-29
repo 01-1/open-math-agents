@@ -9,13 +9,17 @@ import Mathlib.Tactic.NormNum.Prime
 In this branch of Erdős problem 1052, let e be the exponent of 11 and a the
 exponent of two. The parent assumes 64 divides e, 11 is the only repeated
 odd prime, and a is 2 modulo 4. We prove that the exact power of two dividing
-e has exponent 13 or at least 17. This leaves two families in which to bound a.
+e has exponent 13 or at least 17. We also show 7 divides n whenever a is 2
+modulo 4 in the repeated-eleven family, even without 64 dividing e.
+This leaves two families in which to bound a, both with 7 as a forced divisor.
 
 The unitary divisor product identity and the unique-source lemmas are from
 the upstream reductions imported here. The collision at three also occurs
 in PR #46528 for the preceding ranges. The factors of 11^(2^t)+1 can be
 looked up in FactorDB, for example https://factordb.com/index.php?id=1000000000017210397 .
 The local Lucas certificates and divisibility checks establish each factor used below.
+The proof forcing 7 also uses the upstream master_gen, mersenne_bound, and
+zleaves_one inequalities for the chains of prime divisors of p+1.
 
 Problem: https://www.erdosproblems.com/1052
 Credit: @NoahThatsWack
@@ -31,13 +35,13 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 /-- Bound a when the exponent of 11 is an odd multiple of 8192. -/
 def H1 : Prop := ∃ B : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11) →
-    n.factorization 11 % 16384 = 8192 → padicValNat 2 n % 4 = 2 →
+    7 ∣ n → n.factorization 11 % 16384 = 8192 → padicValNat 2 n % 4 = 2 →
     padicValNat 2 n % 20 ≠ 10 → padicValNat 2 n % 28 ≠ 14 → padicValNat 2 n ≤ B
 
 /-- Bound a when the exponent of 11 is a multiple of 131072. -/
 def H2 : Prop := ∃ B : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11) →
-    131072 ∣ n.factorization 11 → padicValNat 2 n % 4 = 2 →
+    7 ∣ n → 131072 ∣ n.factorization 11 → padicValNat 2 n % 4 = 2 →
     padicValNat 2 n % 20 ≠ 10 → padicValNat 2 n % 28 ≠ 14 → padicValNat 2 n ≤ B
 
 /-- Factor a prime divisor through a positive power. -/
@@ -493,12 +497,128 @@ theorem exponent_cases (n : ℕ) (perfect : Erdos1052.IsUnitaryPerfect n)
   have h131072 : 131072 ∣ n.factorization 11 := double_dvd_of_missing h65536 excluded65536
   exact Or.inr h131072
 
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
+  (master_gen one_add_le_B prime_dvd_prime_pow mersenne_bound two_pow_of_no_odd_prime B_nonneg)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1
+  (setup5 zleaves_one table_close kk_le)
+
+/-- Without 7, even the full allowed product over chains of simple primes is too small. -/
+theorem seven_mem {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ p ∈ P, p)
+    (hm4 : m % 4 = 2) (hm : 5 ≤ m) (he : 2 ≤ e) : 7 ∈ P := by
+  classical
+  by_contra h7
+  obtain ⟨_, _, noFive, onlyFive⟩ := setup5 hP (by decide : Nat.Prime 11) (by decide) E hm4
+  let β : ℕ → ℚ := fun p => if p = 3 then 8/5 else if p = 5 then 6/5 else if p = 7 then 1
+    else ((p : ℚ)+1)/((p : ℚ)-1)
+  have bd : ∀ p ∈ P, 1 + 1 / (p : ℚ) ≤ β p ∧ β p ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1) := by
+    intro p hp
+    by_cases h3 : p = 3
+    · subst p
+      norm_num [β]
+    by_cases h5 : p = 5
+    · subst p
+      norm_num [β]
+    have h7' : p ≠ 7 := fun h => h7 (h ▸ hp)
+    simpa [β,h3,h5,h7'] using one_add_le_B (hP p hp).1.two_le
+  obtain ⟨L,sub,leaf,master⟩ := master_gen hP (prime_dvd_prime_pow (e:=e) (by decide : Nat.Prime 11))
+    (by positivity) E β bd (fun p hp c hc hd _ neq => by
+      by_cases h3 : c = 3
+      · subst c
+        have p5 := onlyFive p hp hd
+        subst p
+        norm_num [β]
+      by_cases h5 : c = 5
+      · subst c
+        exact (noFive p hp hd).elim
+      have h7' : c ≠ 7 := fun h => h7 (h ▸ hc)
+      exact (neq (by simp [β,h3,h5,h7'])).elim)
+  have leaf' : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x+1 → c = 11 :=
+    fun x hx c a b d => Finset.mem_singleton.mp (leaf x hx c a b d)
+  have pos : ∀ x ∈ L, 0 < β x := fun x hx => lt_of_lt_of_le (by positivity) (bd x (sub hx)).1
+  have hM : ∏ x ∈ L.filter (fun x => ¬ 11 ∣ x+1), β x ≤
+      (β 3 * β 7 * β 31 * β 127) * (2048 / 2047) := by
+    apply mersenne_bound
+    · intro x hx
+      exact (hP x (sub (Finset.mem_filter.mp hx).1)).1
+    · intro x hx
+      obtain ⟨hL,hn⟩ := Finset.mem_filter.mp hx
+      exact two_pow_of_no_odd_prime (fun c hc h2 hd => hn (leaf' x hL c hc h2 hd ▸ hd))
+    · intro x hx
+      have hL := (Finset.mem_filter.mp hx).1
+      exact ⟨pos x hL,(bd x (sub hL)).2⟩
+    · norm_num [β]
+  have hZ := zleaves_one (z:=11) (s:=4) (q0:=43) (by decide) (by decide) (by decide)
+    (by intro k lo hi; interval_cases k <;> norm_num) (L:=L) (fun x hx => hP x (sub hx)) leaf'
+  let C : ℚ := (β 3 * β 7 * β 31 * β 127) * (2048 / 2047)
+  let Z : ℚ := (121/118) * ((44/42) * (176/174))
+  have hX : ∏ x ∈ L, β x ≤ C * Z := by
+    rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 11 ∣ x+1) β, mul_comm]
+    apply mul_le_mul hM _ (Finset.prod_nonneg fun x hx => (pos x (Finset.mem_filter.mp hx).1).le)
+      (by norm_num [C,β])
+    refine le_trans (Finset.prod_le_prod (fun x hx => (pos x (Finset.mem_filter.mp hx).1).le)
+      (fun x hx => (bd x (sub (Finset.mem_filter.mp hx).1)).2)) ?_
+    exact hZ.trans (by norm_num [Z])
+  apply table_close hm (master.trans (mul_le_mul_of_nonneg_left hX (by positivity))) (by positivity)
+    (kk_le (a:=11) (b:=2) (by decide) (by decide) he) (by norm_num [C,β])
+    (by norm_num [Z]) (le_refl Z)
+  norm_num [C,β,Z]
+
+/-- With these two forced simple primes the even component cannot be four. -/
+theorem even_exponent_ge_five {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2 ^ m + 1) * (1 + 11 ^ e) * ∏ p ∈ P, (p + 1) =
+      2 ^ (m + 1) * 11 ^ e * ∏ p ∈ P, p) (hm : m % 4 = 2) : 5 ≤ m := by
+  classical
+  by_contra! bad
+  have m2 : m = 2 := by omega
+  subst m
+  obtain ⟨h3,h5,_,_⟩ := setup5 hP (by decide : Nat.Prime 11) (by decide) E hm
+  have sub : ({3,5}:Finset ℕ) ⊆ P := by
+    intro x hx
+    simp only [Finset.mem_insert,Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl <;> assumption
+  have eight : (8/5:ℚ) ≤ ∏ p ∈ P, (1+1/(p:ℚ)) := by
+    have h := Finset.prod_le_prod_of_subset_of_one_le (f:=fun p : ℕ => 1+1/(p:ℚ)) sub
+      (fun p _ => by positivity) (fun p _ _ => by linarith [show (0:ℚ) ≤ 1/(p:ℚ) by positivity])
+    calc
+      (8/5 : ℚ) = (1+1/(3:ℚ))*(1+1/(5:ℚ)) := by norm_num
+      _ ≤ ∏ p ∈ P, (1+1/(p:ℚ)) := by simpa using h
+  have hpos : (0:ℚ) < ((11^e:ℕ):ℚ) := by positivity
+  have big : (1:ℚ) < ((1+11^e:ℕ):ℚ)/((11^e:ℕ):ℚ) := by
+    apply (lt_div_iff₀ hpos).mpr
+    push_cast
+    linarith
+  have eqn := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1.balance_q hP
+    (show 0 < 11 ^ e by positivity) E
+  have hprod := mul_le_mul_of_nonneg_left eight
+    (show 0 ≤ (1+1/(2:ℚ)^2)*(((1+11^e:ℕ):ℚ)/((11^e:ℕ):ℚ)) by positivity)
+  rw [eqn] at hprod
+  linarith
+
+/-- Seven is forced throughout the repeated-eleven family when the even exponent is 2 mod 4. -/
+theorem seven_divides (n : ℕ) (perfect : Erdos1052.IsUnitaryPerfect n)
+    (single : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 11)
+    (ha : padicValNat 2 n % 4 = 2) : 7 ∣ n := by
+  have hn : n ≠ 0 := perfect.2.ne'
+  obtain ⟨h11, simple⟩ :=
+    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated hn single
+  have mem11 : 11 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨by norm_num, h11, hn⟩
+  obtain ⟨hP,E⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.kernel_balance_one perfect mem11
+    (by decide) simple
+  have ha' : n.factorization 2 % 4 = 2 := by rwa [Nat.factorization_def n Nat.prime_two]
+  have he : 2 ≤ n.factorization 11 := ((by decide : Nat.Prime 11).pow_dvd_iff_le_factorization hn).mp
+    (((single 11).mpr rfl).2.2)
+  have seven := seven_mem hP E ha' (even_exponent_ge_five hP E ha') he
+  exact Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_filter.mp seven).1)
+
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H1_R1_H3_R1.H2 := by
   rintro ⟨B, boundExceptional⟩ ⟨C, boundTail⟩
   refine ⟨max B C, ?_⟩
   intro n hn unique h64 ha h20 h28
+  have h7 := seven_divides n hn unique ha
   rcases exponent_cases n hn unique h64 ha with he | he
-  · exact (boundExceptional n hn unique he ha h20 h28).trans (le_max_left B C)
-  · exact (boundTail n hn unique he ha h20 h28).trans (le_max_right B C)
+  · exact (boundExceptional n hn unique h7 he ha h20 h28).trans (le_max_left B C)
+  · exact (boundTail n hn unique h7 he ha h20 h28).trans (le_max_right B C)
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H1_R1_H3_R1_H2_R1
