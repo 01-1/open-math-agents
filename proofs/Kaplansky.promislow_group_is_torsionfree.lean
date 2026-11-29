@@ -230,34 +230,27 @@ def flip (d : ℤ) : Equiv.Perm ℤ where
   left_inv := by intro t; change d - (d - t) = t; omega
   right_inv := by intro t; change d - (d - t) = t; omega
 
-theorem shift_apply (d t : ℤ) : shift d t = t + d := rfl
-theorem shift_inv_apply (d t : ℤ) : (shift d)⁻¹ t = t - d := rfl
-theorem flip_apply (d t : ℤ) : flip d t = d - t := rfl
-theorem flip_inv_apply (d t : ℤ) : (flip d)⁻¹ t = d - t := rfl
+section
 
-@[simp] theorem shift_zero : shift 0 = 1 := by
-  ext t
-  simp [shift_apply]
+@[local simp] private theorem perm_mul_apply (f g : Equiv.Perm ℤ) (t : ℤ) :
+    (f * g) t = f (g t) := rfl
 
-theorem shift_mul (i j : ℤ) : shift i * shift j = shift (i + j) := by
-  ext t
-  simp only [Equiv.Perm.mul_apply, shift_apply]
-  omega
+@[local simp] private theorem perm_one_apply (t : ℤ) : (1 : Equiv.Perm ℤ) t = t := rfl
 
-theorem shift_mul_flip (i j : ℤ) : shift i * flip j = flip (i + j) := by
-  ext t
-  simp only [Equiv.Perm.mul_apply, shift_apply, flip_apply]
-  omega
+@[local simp] theorem shift_apply (d t : ℤ) : shift d t = t + d := rfl
+@[local simp] theorem shift_inv_apply (d t : ℤ) : (shift d)⁻¹ t = t - d := rfl
+@[local simp] theorem flip_apply (d t : ℤ) : flip d t = d - t := rfl
+@[local simp] theorem flip_inv_apply (d t : ℤ) : (flip d)⁻¹ t = d - t := rfl
 
-theorem flip_mul_shift (i j : ℤ) : flip i * shift j = flip (i - j) := by
-  ext t
-  simp only [Equiv.Perm.mul_apply, shift_apply, flip_apply]
-  omega
+@[simp] theorem shift_zero : shift 0 = 1 := by ext t; simp
 
-theorem flip_mul_flip (i j : ℤ) : flip i * flip j = shift (i - j) := by
-  ext t
-  simp only [Equiv.Perm.mul_apply, shift_apply, flip_apply]
-  omega
+theorem shift_mul (i j : ℤ) : shift i * shift j = shift (i + j) := by ext t; simp <;> omega
+
+theorem shift_mul_flip (i j : ℤ) : shift i * flip j = flip (i + j) := by ext t; simp <;> omega
+
+theorem flip_mul_shift (i j : ℤ) : flip i * shift j = flip (i - j) := by ext t; simp <;> omega
+
+theorem flip_mul_flip (i j : ℤ) : flip i * flip j = shift (i - j) := by ext t; simp <;> omega
 
 def shiftHom : Multiplicative ℤ →* Equiv.Perm ℤ where
   toFun t := shift t.toAdd
@@ -265,17 +258,13 @@ def shiftHom : Multiplicative ℤ →* Equiv.Perm ℤ where
   map_mul' t u := (shift_mul t.toAdd u.toAdd).symm
 
 theorem shift_zpow (d k : ℤ) : shift d ^ k = shift (k * d) := by
-  calc
-    shift d ^ k = shiftHom ((Multiplicative.ofAdd d) ^ k) := (shiftHom.map_zpow _ _).symm
-    _ = shift (k * d) := by
-      change shift (((Multiplicative.ofAdd d) ^ k).toAdd) = _
-      simp
+  simpa [shiftHom] using (shiftHom.map_zpow (Multiplicative.ofAdd d) k).symm
 
 theorem shift_eq_zero_of_pow {d : ℤ} {n : ℕ} (hn : 0 < n) (h : shift d ^ n = 1) : d = 0 := by
   have he : shift d ^ n = shift ((n : ℤ) * d) := by simpa using shift_zpow d n
   rw [he] at h
   have hzero : (n : ℤ) * d = 0 := by
-    simpa [shift_apply] using congrArg (fun f : Equiv.Perm ℤ => f 0) h
+    simpa using congrArg (fun f : Equiv.Perm ℤ => f 0) h
   exact (mul_eq_zero.mp hzero).resolve_left (by exact_mod_cast hn.ne')
 
 def makeAxis (A B : Equiv.Perm ℤ) (hx : B⁻¹ * A * A * B * A * A = 1)
@@ -294,34 +283,15 @@ def makeAxis (A B : Equiv.Perm ℤ) (hx : B⁻¹ * A * A * B * A * A = 1)
   simp [makeAxis, b, PresentedGroup.toGroup.of]
 
 def axisX : P →* Equiv.Perm ℤ := makeAxis (shift 1) (flip 0)
-  (by
-    ext t
-    simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, shift_apply, flip_apply, flip_inv_apply]
-    omega)
-  (by
-    ext t
-    simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, shift_apply, shift_inv_apply, flip_apply]
-    omega)
+  (by ext t; simp <;> omega) (by ext t; simp <;> omega)
 
 def axisY : P →* Equiv.Perm ℤ := makeAxis (flip 0) (shift 1)
-  (by
-    ext t
-    simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, shift_apply, shift_inv_apply, flip_apply]
-    omega)
-  (by
-    ext t
-    simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, shift_apply, flip_apply, flip_inv_apply]
-    omega)
+  (by ext t; simp <;> omega) (by ext t; simp <;> omega)
 
 def axisZ : P →* Equiv.Perm ℤ := makeAxis (flip 0) (flip 1)
-  (by
-    ext t
-    simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, flip_apply, flip_inv_apply]
-    omega)
-  (by
-    ext t
-    simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, flip_apply, flip_inv_apply]
-    omega)
+  (by ext t; simp <;> omega) (by ext t; simp <;> omega)
+
+end
 
 @[simp] theorem axisX_a : axisX a = shift 1 := by simp [axisX]
 @[simp] theorem axisY_b : axisY b = shift 1 := by simp [axisY]
