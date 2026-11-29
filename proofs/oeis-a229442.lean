@@ -4,12 +4,9 @@ namespace OMA.S_oeis_a229442
 
 open PowerSeries Finset
 
-
 instance {m q : ℕ} : DecidableRel (@lexLE m q) := fun u v => by unfold lexLE; infer_instance
 
-
 instance {n : ℕ} : DecidablePred (@good n) := fun x => by unfold good; infer_instance
-
 
 /-! ## Lexicographic order on `Fin.cons` -/
 
@@ -777,11 +774,6 @@ theorem conjecture :
     ∀ n : ℕ, 11 < n →
       (a n : ℤ) = 11 * a (n - 1) - 55 * a (n - 2) + 165 * a (n - 3) - 330 * a (n - 4) + 462 * a (n - 5) - 462 * a (n - 6) + 330 * a (n - 7) - 165 * a (n - 8) + 55 * a (n - 9) - 11 * a (n - 10) + a (n - 11) :=
   ⟨gf, recurrence⟩
-
-/-- Controls: the entry's data a(1..27), from a(1..11) and the relation (proved for an
-abstract sequence f, so that no tactic unfolds `a`). -/
-
-/-- Control by direct enumeration of all arrays with 1 row(s): a(1) = 7. -/
 
 end OMA.S_oeis_a229442
 
