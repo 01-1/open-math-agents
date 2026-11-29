@@ -37,3 +37,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R2_H2_R3_H4_R1_H2_R1.H2 :=
   show (q 1 - p 1) / ((p 0 + t * p 1) - (q 0 + t * q 1)) = s
   rw [div_eq_iff hne]
   linear_combination -heq
+
