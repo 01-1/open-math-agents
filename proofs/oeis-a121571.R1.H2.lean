@@ -2296,7 +2296,7 @@ private theorem seed_ok : Sound ∅ seed := by
     interval_cases k <;> simp [entry,seed] at h
 
 private theorem from_place {cap d a b i : ℕ} (h : (place cap d a b).testBit i=true) :
-    a.testBit i=true ∨ (d≤i ∧ b.testBit (i-d)=true) := by
+    a.testBit i=true ∨ (d ≤ i ∧ b.testBit (i-d)=true) := by
   unfold place at h
   split at h
   · exact Or.inl h
@@ -4814,7 +4814,7 @@ theorem first (ps : List ℕ) (s : Bank) :
   | cons p ps ih => simp only [extend,update,WideSeven.extend,ih]
 
 private theorem place_hit {cap d a b i : ℕ} (h : (WideSeven.place cap d a b).testBit i=true) :
-    a.testBit i=true ∨ (d≤i ∧ b.testBit (i-d)=true) := by
+    a.testBit i=true ∨ (d ≤ i ∧ b.testBit (i-d)=true) := by
   unfold WideSeven.place at h
   split at h
   · exact Or.inl h
