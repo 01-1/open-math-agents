@@ -42,6 +42,36 @@ function toProposal(d: Draft): Record<string, unknown> {
   return o;
 }
 
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** A preview of markdown-lite text with TeX math, like the problem page shows it (KaTeX loaded on first use). */
+function Preview({ text }: { text: string }) {
+  const [html, setHtml] = useState<string>("");
+  useEffect(() => {
+    let alive = true;
+    import("katex").then(({ default: katex }) => {
+      if (!alive) return;
+      const tex = (src: string, display: boolean) => katex.renderToString(src, { displayMode: display, throwOnError: false, strict: "ignore", trust: false });
+      const out = text.trim().split(/\n{2,}/).map((para) => {
+        const parts: string[] = [];
+        const re = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
+        let last = 0;
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(para))) {
+          parts.push(esc(para.slice(last, m.index)).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"));
+          parts.push(m[1] !== undefined ? tex(m[1], true) : tex(m[2]!, false));
+          last = m.index + m[0].length;
+        }
+        parts.push(esc(para.slice(last)).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"));
+        return `<p>${parts.join("")}</p>`;
+      }).join("");
+      setHtml(out);
+    }).catch(() => setHtml(`<p>${esc(text)}</p>`));
+    return () => { alive = false; };
+  }, [text]);
+  return <div className="statement pb-preview" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 function Counter({ value, k }: { value: string; k: keyof typeof LIMITS }) {
   const n = Array.from(value.trim()).length;
   const [lo, hi] = LIMITS[k];
@@ -53,6 +83,7 @@ export default function ProposalBuilder() {
   const [loaded, setLoaded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
+  const [preview, setPreview] = useState(false);
 
   useEffect(() => {
     try {
@@ -99,6 +130,12 @@ export default function ProposalBuilder() {
         <textarea className="input" rows={8} value={d.statement} onChange={(e) => set("statement", e.target.value)}
           placeholder="The exact question. Define the system or model, every quantity, every limit taken, and what would count as an answer." />
       </label>
+      {d.statement.trim() && (
+        <div className="pb-prev">
+          <button type="button" className="linkbtn" onClick={() => setPreview((x) => !x)} aria-expanded={preview}>{preview ? "Hide the preview" : "Preview the math"}</button>
+          {preview && <Preview text={d.statement} />}
+        </div>
+      )}
       <label className="pb-l">Why it is open <Counter value={d.why_open} k="why_open" />
         <textarea className="input" rows={4} value={d.why_open} onChange={(e) => set("why_open", e.target.value)}
           placeholder="Who stated it as open, where and when; the best known partial results; the most recent source you know." />

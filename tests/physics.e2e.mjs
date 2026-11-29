@@ -60,6 +60,9 @@ if (ON) {
     await form.getByRole("textbox", { name: /^Title/ }).fill("EXAMPLE ONLY: browser test proposal");
     ok(`${label} form: the id follows the title`, (await form.getByRole("textbox", { name: /^File\ name\ \(id\)/ }).inputValue()) === "example-only-browser-test-proposal");
     await form.getByRole("textbox", { name: /^The\ problem/ }).fill("EXAMPLE ONLY (browser test, not a real problem). Placeholder text with $x$ math, long enough for the eighty character rule.");
+    await form.getByRole("button", { name: "Preview the math" }).click();
+    await page.locator(".pb-preview .katex").first().waitFor({ timeout: 10000 });
+    ok(`${label} form: the math preview typesets the statement`, (await page.locator(".pb-preview .katex").count()) >= 1);
     await form.getByRole("textbox", { name: /^Why\ it\ is\ open/ }).fill("EXAMPLE ONLY: placeholder text for the browser test.");
     await form.getByRole("textbox", { name: /^References/ }).fill("https://example.org/test");
     await form.getByRole("button", { name: "Cosmology" }).click();
