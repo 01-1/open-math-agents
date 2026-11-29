@@ -2,7 +2,7 @@ import OMAReductions.R_Erdos1081_erdos_1081_variants_blomer_granville_R1_H2_R1
 import Mathlib
 
 /-!
-Direct elementary Lean proof of `Erdos1081.erdos_1081.variants.blomer_granville.R1.H2.R1.H1`:
+Elementary step proof of depth-2 hypothesis `Erdos1081.erdos_1081.variants.blomer_granville.R1.H2.R1.H1`:
 
 1. Finite Euler products, dyadic zeta/alternating-`chi4` bounds, and Rankin trick proving
    `G(z) = ∑_{d ∈ D(z)} 1 / φ(d) ≥ (1 / 20) * √(log z)` for `log z ≥ 40`.
@@ -548,7 +548,7 @@ private lemma dyadic_block_upper {u : ℝ} (hu : 0 ≤ u) (j : ℕ) :
       (n : ℝ) ^ (-u) ≤ ((2 ^ j : ℕ) : ℝ) ^ (-u) := by
     intro n hn
     have hle : 2 ^ j ≤ n := (Finset.mem_Ico.mp hn).1
-    have hpos : (0 : ℝ) < ((2 ^ j : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.pow_pos (by decide))
+    have hpos : (0 : ℝ) < ((2 ^ j : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.pow_pos (by decide : 0 < 2))
     exact rpow_neg_le_rpow_neg hpos (by exact_mod_cast hle) hu
   have hsum := Finset.sum_le_sum hterm
   rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul] at hsum
@@ -571,7 +571,7 @@ private lemma dyadic_block_lower {u : ℝ} (hu : 0 ≤ u) (j : ℕ) :
       ((2 ^ (j + 1) : ℕ) : ℝ) ^ (-u) ≤ (n : ℝ) ^ (-u) := by
     intro n hn
     rcases Finset.mem_Ico.mp hn with ⟨hle, hlt⟩
-    have hn0 : 0 < n := lt_of_lt_of_le (Nat.pow_pos (by decide)) hle
+    have hn0 : 0 < n := lt_of_lt_of_le (Nat.pow_pos (by decide : 0 < 2)) hle
     exact rpow_neg_le_rpow_neg (Nat.cast_pos.mpr hn0) (by exact_mod_cast hlt.le) hu
   have hsum := Finset.sum_le_sum hterm
   rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul] at hsum
