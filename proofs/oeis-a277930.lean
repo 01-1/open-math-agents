@@ -1,112 +1,110 @@
 import OMAStatements.S_oeis_a277930
-import Mathlib
 
--- Problem: oeis-a277930 (Schulte's identity with the Borel triangle)
--- Credit: @Aijy0264561
--- sum_i B(n,i) k^i = sum_s C(n,s) (k+1)^s (binomial theorem), and the Catalan-triangle Pascal rule
--- C(n+1,t) = C(n+1,t-1) + C(n,t) telescopes k P_{n+1}(k) + P_n(k) to Cat(n+1) (k+1)^(n+2);
--- induction on n adds the Catalan terms (at x = -k(k+1) the Catalan series sums to -k).
+/-!
+Proof of Schulte's August 2017 A277930 conjecture.
+Sources: https://oeis.org/A277930, https://oeis.org/A234950,
+and https://oeis.org/A009766.
 
-namespace OMA.A277930proof
+The statement uses the source's established Catalan-sum formula for the
+even coefficients and the defining binomial transform for Borel's triangle.
+The classical Catalan-triangle recurrence and Borel binomial transform
+are also described by Cai and Yan, arXiv:1804.01597, Section 2, and Barry,
+arXiv:2001.08799. These standard ingredients are proved here from the
+binomial definitions. Their weighted row identity then telescopes to the
+conjectured formula. No unproved identity or generating-function square
+root is used as a hypothesis.
+-/
 
-open OMA.S_oeis_a277930 Finset
+open Finset
 
-lemma C_pascal (n t : ℕ) : C (n + 1) (t + 1) = C (n + 1) t + C n (t + 1) := by
+namespace A277930Proof
+
+open OMA.S_oeis_a277930
+
+def Q (n : ℕ) (t : ℤ) : ℤ := ∑ s ∈ range (n+1), C n s * t^s
+
+lemma C_zero (n : ℕ) : C n 0 = 1 := by simp [C]
+
+lemma C_pascal (n s : ℕ) : C (n+1) (s+1) = C (n+1) s + C n (s+1) := by
+  have h₁ := Nat.choose_succ_succ' (n+s+1) n
+  have h₂ := Nat.choose_succ_succ' (n+s+1) (n+1)
+  zify at h₁ h₂
+  simp only [C]
+  rw [show n+1+(s+1) = n+s+2 by omega, show n+1+s = n+s+1 by omega,
+    show n+(s+1) = n+s+1 by omega]
+  linear_combination h₁ - h₂
+
+lemma C_above (n : ℕ) : C n (n+1) = 0 := by
+  simp only [C, show n+(n+1) = 2*n+1 by omega, Nat.choose_symm_half, sub_self]
+
+lemma C_diag (n : ℕ) : C n n = catalan n := by
+  have h : ((n : ℤ)+1)*(catalan n : ℤ) = Nat.choose (2*n) n := by
+    exact_mod_cast succ_mul_catalan_eq_centralBinom n
+  have h' : (Nat.choose (2*n) (n+1) : ℤ)*((n : ℤ)+1) =
+      (Nat.choose (2*n) n : ℤ)*n := by
+    exact_mod_cast (by simpa [show 2*n-n=n by omega] using Nat.choose_succ_right_eq (2*n) n)
   unfold C
-  rw [show n + 1 + (t + 1) = (n + t + 1) + 1 by ring, show n + 1 + t = n + t + 1 by ring,
-    show n + (t + 1) = n + t + 1 by ring]
-  rw [Nat.choose_succ_succ' (n + t + 1) n, Nat.choose_succ_succ' (n + t + 1) (n + 1)]
-  rw [show n + t + 1 = (n + t) + 1 by ring, Nat.choose_succ_succ' (n + t) n,
-    Nat.choose_succ_succ' (n + t) (n + 1)]
-  push_cast; ring
+  rw [show n+n=2*n by omega]
+  nlinarith
 
-lemma C_diag (m : ℕ) : C m m = (catalan m : ℤ) := by
-  unfold C
-  have h1 := Nat.choose_succ_right_eq (m + m) m
-  have h2 := succ_mul_catalan_eq_centralBinom m
-  rw [Nat.centralBinom_eq_two_mul_choose] at h2
-  have h1' : ((m + m).choose (m + 1) : ℤ) * (m + 1) = ((m + m).choose m : ℤ) * m := by
-    have := h1; rw [show m + m - m = m by omega] at this; exact_mod_cast this
-  have h2' : ((m : ℤ) + 1) * (catalan m : ℤ) = ((m + m).choose m : ℤ) := by
-    rw [show m + m = 2 * m by ring]; exact_mod_cast h2
-  have hm : ((m : ℤ) + 1) ≠ 0 := by positivity
-  apply mul_left_cancel₀ hm
-  linear_combination -h1' - h2'
+lemma weighted (n m : ℕ) (t : ℤ) :
+    (∑ s ∈ range (m+1), C n s*t^s) +
+      (t-1)*(∑ s ∈ range (m+1), C (n+1) s*t^s) = C (n+1) m*t^(m+1) := by
+  induction m with
+  | zero => simp [C_zero]
+  | succ m ih =>
+    rw [sum_range_succ (fun s => C n s*t^s) (m+1),
+      sum_range_succ (fun s => C (n+1) s*t^s) (m+1), C_pascal,
+      pow_succ t (m+1)]
+    linear_combination ih
 
-lemma C_above (n : ℕ) : C n (n + 1) = 0 := by
-  unfold C
-  rw [show n + (n + 1) = 2 * n + 1 by ring]
-  have := Nat.choose_symm_of_eq_add (show 2 * n + 1 = n + (n + 1) by ring)
-  rw [this]; ring
+lemma Q_step (n : ℕ) (t : ℤ) :
+    Q n t + (t-1)*Q (n+1) t = (catalan (n+1) : ℤ)*t^(n+2) := by
+  have h := weighted n (n+1) t
+  rw [sum_range_succ (fun s => C n s*t^s), C_above, zero_mul, add_zero,
+    C_diag] at h
+  exact h
 
-lemma C_zero (n : ℕ) : C n 0 = 1 := by unfold C; simp
+lemma binomial_eval (m N : ℕ) (h : m ≤ N) (k : ℤ) :
+    (∑ i ∈ range (N+1), (Nat.choose m i : ℤ)*k^i) = (k+1)^m := by
+  have he : (∑ i ∈ range (m+1), (Nat.choose m i : ℤ)*k^i) = (k+1)^m := by
+    simpa [mul_comm] using (add_pow k 1 m).symm
+  rw [← he]
+  symm
+  apply sum_subset (range_mono (by omega))
+  intro i hi hn
+  have hm : m < i := by simp only [mem_range] at hn; omega
+  simp [Nat.choose_eq_zero_of_lt hm]
 
-/-- The polynomial `∑ B(n,i) k^i` as a sum over the Catalan triangle in powers of `k+1`. -/
-lemma P_eq (n : ℕ) (y : ℤ) :
-    ∑ i ∈ range (n + 1), B n i * y ^ i = ∑ s ∈ range (n + 1), C n s * (y + 1) ^ s := by
-  unfold B
-  simp_rw [sum_mul]
+lemma B_eval (n : ℕ) (k : ℤ) :
+    (∑ i ∈ range (n+1), B n i*k^i) = Q n (k+1) := by
+  simp only [B, Q, sum_mul]
   rw [sum_comm]
   apply sum_congr rfl
   intro s hs
-  have hs' := mem_range.1 hs
-  rw [add_pow, mul_sum]
-  have e : ∀ x ∈ range (n + 1), (s.choose x : ℤ) * C n s * y ^ x =
-      C n s * (y ^ x * 1 ^ (s - x) * (s.choose x : ℤ)) := by intro x _; ring
-  rw [sum_congr rfl e]
-  symm
-  apply sum_subset (range_subset_range.2 (by omega))
-  intro i _ hi
-  have : s < i := by simp at hi; omega
-  simp [Nat.choose_eq_zero_of_lt this]
+  simp_rw [show ∀ i, (Nat.choose s i : ℤ)*C n s*k^i = C n s*((Nat.choose s i : ℤ)*k^i) by intro i; ring]
+  rw [← mul_sum, binomial_eval s n (by simp only [mem_range] at hs; omega)]
 
-/-- The telescoping identity `y P_{n+1} + P_n = Cat(n+1) (y+1)^(n+2)` in the variable `y+1`. -/
-lemma tele (n : ℕ) (z : ℤ) :
-    (z - 1) * ∑ s ∈ range (n + 2), C (n + 1) s * z ^ s + ∑ s ∈ range (n + 1), C n s * z ^ s =
-      (catalan (n + 1) : ℤ) * z ^ (n + 2) := by
-  have key : ∑ s ∈ range (n + 2), C (n + 1) s * z ^ s =
-      ∑ s ∈ range (n + 1), C (n + 1) s * z ^ (s + 1) + ∑ s ∈ range (n + 1), C n s * z ^ s := by
-    rw [sum_range_succ', C_zero]
-    have : ∀ s ∈ range (n + 1), C (n + 1) (s + 1) * z ^ (s + 1) =
-        C (n + 1) s * z ^ (s + 1) + C n (s + 1) * z ^ (s + 1) := by
-      intro s _; rw [C_pascal]; ring
-    rw [sum_congr rfl this, sum_add_distrib]
-    have h2 : ∑ s ∈ range (n + 1), C n (s + 1) * z ^ (s + 1) =
-        ∑ s ∈ range (n + 1), C n s * z ^ s - 1 := by
-      have := sum_range_succ' (fun s => C n s * z ^ s) (n + 1)
-      rw [sum_range_succ, C_above, C_zero] at this
-      simp at this; linarith
-    rw [h2]; ring
-  rw [key]
-  have h3 : ∑ s ∈ range (n + 2), C (n + 1) s * z ^ (s + 1) =
-      ∑ s ∈ range (n + 1), C (n + 1) s * z ^ (s + 1) + (catalan (n + 1) : ℤ) * z ^ (n + 2) := by
-    rw [sum_range_succ, C_diag]
-  have h4 : z * ∑ s ∈ range (n + 2), C (n + 1) s * z ^ s =
-      ∑ s ∈ range (n + 2), C (n + 1) s * z ^ (s + 1) := by
-    rw [mul_sum]; apply sum_congr rfl; intro s _; ring
-  rw [key] at h4
-  linear_combination h4 + h3
-
-theorem a277930 : type_of% @OMA.S_oeis_a277930.main := by
-  intro k n
-  unfold evenCoeff
-  set y : ℤ := (k : ℤ)
-  suffices h : -(∑ i ∈ range (n + 1), (catalan i : ℤ) * (-y * (y + 1)) ^ (i + 1)) =
-      y + (-y) ^ (n + 2) * ∑ i ∈ range (n + 1), B n i * y ^ i by
-    linear_combination 2 * h
+lemma a_formula (k n : ℕ) :
+    evenCoeff k n = 1+2*(k : ℤ)+2*(-(k : ℤ))^(n+2)*Q n (k+1) := by
   induction n with
-  | zero =>
-    simp [B, C]; ring
+  | zero => simp [evenCoeff, Q, C_zero]; ring
   | succ n ih =>
-    rw [sum_range_succ, neg_add, ih]
-    have ht := tele n (y + 1)
-    simp only [show n + 2 = n + 1 + 1 from rfl] at ht
-    rw [← P_eq (n + 1) y, ← P_eq n y] at ht
-    have hp : (-y * (y + 1)) ^ (n + 1 + 1) = (-y) ^ (n + 1 + 1) * (y + 1) ^ (n + 1 + 1) := by
-      rw [mul_pow]
-    rw [hp]
-    linear_combination (-y) ^ (n + 1 + 1) * ht
+    have h := Q_step n ((k : ℤ)+1)
+    simp only [add_sub_cancel_right] at h
+    have hp := congrArg (fun z : ℤ => (-(k : ℤ))^(n+2)*z) h
+    have ha : evenCoeff k (n+1) = evenCoeff k n - 2*(catalan (n+1) : ℤ)*(-(k : ℤ)*(k+1))^(n+2) := by
+      simp only [evenCoeff, sum_range_succ]
+      ring
+    rw [ha, ih, mul_pow, pow_succ (-(k : ℤ)) (n+2)]
+    linear_combination 2*hp
 
-end OMA.A277930proof
+theorem identity (k n : ℕ) :
+    evenCoeff k n = 1+2*(k : ℤ)+2*(-(k : ℤ))^(n+2)*
+      (∑ i ∈ range (n+1), B n i*(k : ℤ)^i) := by
+  rw [B_eval, a_formula]
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a277930.main := OMA.A277930proof.a277930
+end A277930Proof
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a277930.main :=
+  A277930Proof.identity
