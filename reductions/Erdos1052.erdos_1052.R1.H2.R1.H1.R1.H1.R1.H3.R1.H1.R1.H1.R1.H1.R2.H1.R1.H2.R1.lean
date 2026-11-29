@@ -3,21 +3,120 @@ import Mathlib.Tactic
 
 /-! Terminal primes in the ternary component with small order factors. -/
 
-open scoped Classical
-
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H1_R1_H1_R2_H1_R1_H2_R1
 
-/- The smooth part has 49 possible exponent pairs before the size test.
-Only 45 positive candidates reach the divisibility check on powers of three. -/
+/- Each lattice point has v=b*w, where b=d/gcd(d,1573). The square
+bound restricts w to at most 56 values. -/
+private theorem small_index {d g b a B v : ℕ}
+    (hd : d = g*b) (ha : 1573 = g*a) (hg : 0 < g) (hc : b.Coprime a)
+    (cap : 2*d < (b*(B+1))*(b*(B+1)))
+    (sq : v*v ≤ 2*d) (divides : d ∣ 1573*v) :
+    ∃ w : ℕ, v = b*w ∧ w ≤ B := by
+  rw [hd, ha, Nat.mul_assoc] at divides
+  have dv : b ∣ v := hc.dvd_of_dvd_mul_left (Nat.dvd_of_mul_dvd_mul_left hg divides)
+  obtain ⟨w,rfl⟩ := dv
+  refine ⟨w,rfl,?_⟩
+  by_contra! hw
+  have inc := Nat.mul_le_mul_left b (show B+1 ≤ w by omega)
+  exact (Nat.not_lt_of_ge ((Nat.mul_le_mul inc inc).trans sq)) cap
+
+private def ScreenAt (d : ℕ) : Prop :=
+  d ≤ 4948658 → ∀ v : ℕ, v*v ≤ 2*d → 0 < v → (v = 1 ∨ v % 4 = 3) →
+    d ∣ 1573*v → d ∣ 3^v-1 → v = 1 ∨ v = 3 ∨ v = 15 ∨ v = 195
+
+private theorem one_screen {d g b a B : ℕ} (hd : d = g*b) (ha : 1573 = g*a)
+    (hg : 0 < g) (hc : b.Coprime a) (cap : 2*d < (b*(B+1))*(b*(B+1)))
+    (test : ∀ w : Fin (B+1), let v := b*w.val;
+      0 < v → (v = 1 ∨ v % 4 = 3) → d ∣ 3^v-1 →
+      v=1 ∨ v=3 ∨ v=15 ∨ v=195) : ScreenAt d := by
+  intro _ v sq pos res divides period
+  obtain ⟨w,rfl,hw⟩ := small_index hd ha hg hc cap sq divides
+  exact test ⟨w,Nat.lt_succ_of_le hw⟩ pos res period
+
+private theorem too_large {d : ℕ} (high : 4948658 < d) : ScreenAt d :=
+  fun bound => False.elim ((Nat.not_lt_of_ge bound) high)
+
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 8000000 in
-private theorem finite_screen : ∀ i j : Fin 7,
-    let d : ℕ := 11 ^ i.val * 13 ^ j.val
-    d ≤ 4948658 →
-    (List.range (Nat.sqrt (2*d) + 1)).all (fun v =>
-      decide (0 < v → (v = 1 ∨ v % 4 = 3) → d ∣ 1573*v →
-        d ∣ 3^v-1 → v = 1 ∨ v = 3 ∨ v = 15 ∨ v = 195)) = true := by
-  decide
+private theorem finite_screen (i j : Fin 7) : ScreenAt (11^i.val * 13^j.val) := by
+  fin_cases i <;> fin_cases j
+  · exact one_screen (d := 1) (g := 1) (b := 1) (a := 1573) (B := 1)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 13) (g := 13) (b := 1) (a := 121) (B := 5)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 169) (g := 13) (b := 13) (a := 121) (B := 1)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 2197) (g := 13) (b := 169) (a := 121) (B := 0)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 28561) (g := 13) (b := 2197) (a := 121) (B := 0)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 371293) (g := 13) (b := 28561) (a := 121) (B := 0)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 4826809) (g := 13) (b := 371293) (a := 121) (B := 0)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 11) (g := 11) (b := 1) (a := 143) (B := 4)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 143) (g := 143) (b := 1) (a := 11) (B := 16)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 1859) (g := 143) (b := 13) (a := 11) (B := 4)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 24167) (g := 143) (b := 169) (a := 11) (B := 1)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 314171) (g := 143) (b := 2197) (a := 11) (B := 0)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 4084223) (g := 143) (b := 28561) (a := 11) (B := 0)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact too_large (d := 53094899) (by decide +kernel)
+  · exact one_screen (d := 121) (g := 121) (b := 1) (a := 13) (B := 15)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 1573) (g := 1573) (b := 1) (a := 1) (B := 56)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 20449) (g := 1573) (b := 13) (a := 1) (B := 15)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 265837) (g := 1573) (b := 169) (a := 1) (B := 4)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 3455881) (g := 1573) (b := 2197) (a := 1) (B := 1)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact too_large (d := 44926453) (by decide +kernel)
+  · exact too_large (d := 584043889) (by decide +kernel)
+  · exact one_screen (d := 1331) (g := 121) (b := 11) (a := 13) (B := 4)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 17303) (g := 1573) (b := 11) (a := 1) (B := 16)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 224939) (g := 1573) (b := 143) (a := 1) (B := 4)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 2924207) (g := 1573) (b := 1859) (a := 1) (B := 1)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact too_large (d := 38014691) (by decide +kernel)
+  · exact too_large (d := 494190983) (by decide +kernel)
+  · exact too_large (d := 6424482779) (by decide +kernel)
+  · exact one_screen (d := 14641) (g := 121) (b := 121) (a := 13) (B := 1)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 190333) (g := 1573) (b := 121) (a := 1) (B := 5)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 2474329) (g := 1573) (b := 1573) (a := 1) (B := 1)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact too_large (d := 32166277) (by decide +kernel)
+  · exact too_large (d := 418161601) (by decide +kernel)
+  · exact too_large (d := 5436100813) (by decide +kernel)
+  · exact too_large (d := 70669310569) (by decide +kernel)
+  · exact one_screen (d := 161051) (g := 121) (b := 1331) (a := 13) (B := 0)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact one_screen (d := 2093663) (g := 1573) (b := 1331) (a := 1) (B := 1)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact too_large (d := 27217619) (by decide +kernel)
+  · exact too_large (d := 353829047) (by decide +kernel)
+  · exact too_large (d := 4599777611) (by decide +kernel)
+  · exact too_large (d := 59797108943) (by decide +kernel)
+  · exact too_large (d := 777362416259) (by decide +kernel)
+  · exact one_screen (d := 1771561) (g := 121) (b := 14641) (a := 13) (B := 0)
+      rfl rfl (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact too_large (d := 23030293) (by decide +kernel)
+  · exact too_large (d := 299393809) (by decide +kernel)
+  · exact too_large (d := 3892119517) (by decide +kernel)
+  · exact too_large (d := 50597553721) (by decide +kernel)
+  · exact too_large (d := 657768198373) (by decide +kernel)
+  · exact too_large (d := 8550986578849) (by decide +kernel)
 
 private theorem smooth_endpoint {l v d i j : ℕ} (hl : l.Prime)
     (shape : l = 2*3^v-1) (pos : 0 < v) (res : v = 1 ∨ v % 4 = 3)
@@ -44,12 +143,10 @@ private theorem smooth_endpoint {l v d i j : ℕ} (hl : l.Prime)
     have step : (13:ℕ)^7 ≤ 13^j := Nat.pow_le_pow_right (by decide) h
     norm_num at step
     omega
+
   subst d
-  have test := finite_screen ⟨i,hi⟩ ⟨j,hj⟩ bound
-  have belongs : v ∈ List.range (Nat.sqrt (2*(11^i*13^j)) + 1) :=
-    List.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_sqrt.mpr sq))
-  have pass := (List.all_eq_true.mp test) v belongs
-  rcases (of_decide_eq_true pass) pos res divides period with h | h | h | h
+  have passed := finite_screen ⟨i,hi⟩ ⟨j,hj⟩ bound v sq pos res divides period
+  rcases passed with h | h | h | h
   · left
     simpa [h] using shape
   · right
@@ -62,6 +159,8 @@ private theorem smooth_endpoint {l v d i j : ℕ} (hl : l.Prime)
     subst l
     have bad := hl.eq_one_or_self_of_dvd 503 (by decide)
     exact False.elim ((by decide : ¬ (503 = 1 ∨ 503 = 2*3^195-1)) bad)
+
+open scoped Classical
 
 /-- Use the multiplicative order of three to shorten the exponent for one terminal prime. -/
 def H1 : Prop :=
