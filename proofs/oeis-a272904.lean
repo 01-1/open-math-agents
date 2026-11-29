@@ -338,3 +338,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a272904.main := by
   simp only [show k + 1 + 1 - 2 = k by omega, show k + 1 + 1 - 1 = k + 1 by omega]
   push_cast
   ring
+
+-- The statement statements/oeis-a272904.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
