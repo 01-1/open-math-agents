@@ -90,7 +90,7 @@ theorem eight_mod_sixteen {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPe
       have h173 : 173 ∣ n := component_dvd hn fy (by decide)
         (by rw [h, pow_one]; decide)
       exact Or.inr ⟨parity_member hn.2.ne' hS hpar (by decide) (by decide) (by decide) h41,
-        parity_member hn.2.ne' hS hpar (by decide) (by decide) (by decide) h173⟩
+        parity_member hn.2.ne' hS hpar (by norm_num) (by decide) (by decide) h173⟩
 
 def H1 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
