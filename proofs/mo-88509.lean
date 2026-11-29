@@ -13,72 +13,67 @@ import OMAStatements.S_mo_88509
 
 open Matrix
 
-private lemma rank_add_le' {m : ℕ} (A B : Matrix (Fin m) (Fin m) ℝ) :
+lemma Z1 {m : ℕ} (A B : Matrix (Fin m) (Fin m) ℝ) :
     (A + B).rank ≤ A.rank + B.rank := by
-  unfold rank
-  rw [mulVecLin_add]
+  unfold Matrix.rank
+  rw [Matrix.mulVecLin_add]
   exact le_trans (Submodule.finrank_mono (LinearMap.range_add_le _ _))
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
-private lemma part1 (m : ℕ) (A : Matrix (Fin m) (Fin m) ℝ) (hdet : (A - Aᵀ).det ≠ 0) :
+lemma Z2 (m : ℕ) (A : Matrix (Fin m) (Fin m) ℝ) (hdet : (A - Aᵀ).det ≠ 0) :
     Even m ∧ m ≤ 2 * A.rank := by
   constructor
   · by_contra hodd
     rw [Nat.not_even_iff_odd] at hodd
     apply hdet
     have h1 : (A - Aᵀ)ᵀ = -(A - Aᵀ) := by
-      rw [transpose_sub, transpose_transpose, neg_sub]
+      rw [Matrix.transpose_sub, Matrix.transpose_transpose, neg_sub]
     have h2 : (A - Aᵀ).det = -(A - Aᵀ).det := by
-      have h3 : ((A - Aᵀ)ᵀ).det = (A - Aᵀ).det := det_transpose _
-      rw [h1, det_neg, Fintype.card_fin, hodd.neg_one_pow, neg_one_mul] at h3
+      have h3 : ((A - Aᵀ)ᵀ).det = (A - Aᵀ).det := Matrix.det_transpose _
+      rw [h1, Matrix.det_neg, Fintype.card_fin, hodd.neg_one_pow, neg_one_mul] at h3
       exact h3.symm
     linarith
-  · have hu : IsUnit (A - Aᵀ) := (isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet)
-    have h1 : (A - Aᵀ).rank = m := by rw [rank_of_isUnit _ hu, Fintype.card_fin]
+  · have hu : IsUnit (A - Aᵀ) := (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet)
+    have h1 : (A - Aᵀ).rank = m := by rw [Matrix.rank_of_isUnit _ hu, Fintype.card_fin]
     have h2 : (A - Aᵀ).rank ≤ A.rank + (-Aᵀ).rank := by
       rw [sub_eq_add_neg]
-      exact rank_add_le' _ _
+      exact Z1 _ _
     have h3 : (-Aᵀ).rank ≤ Aᵀ.rank := by
-      have e : -Aᵀ = Aᵀ * (-1 : Matrix (Fin m) (Fin m) ℝ) := by rw [mul_neg, mul_one]
+      have e : -Aᵀ = Aᵀ * (-1 : Matrix (Fin m) (Fin m) ℝ) := by rw [Matrix.mul_neg, Matrix.mul_one]
       rw [e]
-      exact rank_mul_le_left _ _
-    rw [rank_transpose] at h3
+      exact Matrix.rank_mul_le_left _ _
+    rw [Matrix.rank_transpose] at h3
     omega
 
 theorem OMA.solution : type_of% @OMA.S_mo_88509.main := by
-  refine ⟨part1, fun k => ?_⟩
+  refine ⟨Z2, fun k => ?_⟩
   obtain ⟨M, hM⟩ : ∃ M : Matrix (Fin k ⊕ Fin k) (Fin k ⊕ Fin k) ℝ,
-      M = fromBlocks 0 1 0 0 := ⟨_, rfl⟩
+      M = Matrix.fromBlocks 0 1 0 0 := ⟨_, rfl⟩
   have hMM : M * M = 0 := by
-    rw [hM, fromBlocks_multiply]
+    rw [hM, Matrix.fromBlocks_multiply]
     simp
-  have hS : M - Mᵀ = fromBlocks 0 1 (-1) 0 := by
+  have hS : M - Mᵀ = Matrix.fromBlocks 0 1 (-1) 0 := by
     rw [hM]
-    ext (i | i) (j | j) <;> simp [one_apply, eq_comm]
-  have hneg : (-1 : Matrix (Fin k ⊕ Fin k) (Fin k ⊕ Fin k) ℝ) = fromBlocks (-1) 0 0 (-1) := by
-    rw [← fromBlocks_one, fromBlocks_neg]
+    ext (i | i) (j | j) <;> simp [Matrix.one_apply, eq_comm]
+  have hneg : (-1 : Matrix (Fin k ⊕ Fin k) (Fin k ⊕ Fin k) ℝ) = Matrix.fromBlocks (-1) 0 0 (-1) := by
+    rw [← Matrix.fromBlocks_one, Matrix.fromBlocks_neg]
     simp
   have hSS : (M - Mᵀ) * (M - Mᵀ) = -1 := by
-    rw [hS, fromBlocks_multiply, hneg]
+    rw [hS, Matrix.fromBlocks_multiply, hneg]
     simp
   have hdetS : (M - Mᵀ).det ≠ 0 := by
-    apply det_ne_zero_of_right_inverse (B := -(M - Mᵀ))
-    rw [mul_neg, hSS, neg_neg]
-  have hA : (M.submatrix finSumFinEquiv.symm finSumFinEquiv.symm) -
-      (M.submatrix finSumFinEquiv.symm finSumFinEquiv.symm)ᵀ =
-      (M - Mᵀ).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
-    ext i j
-    rfl
-  have hdetA : ((M.submatrix finSumFinEquiv.symm finSumFinEquiv.symm) -
-      (M.submatrix finSumFinEquiv.symm finSumFinEquiv.symm)ᵀ).det ≠ 0 := by
-    rw [hA, det_submatrix_equiv_self]
+    apply Matrix.det_ne_zero_of_right_inverse (B := -(M - Mᵀ))
+    rw [Matrix.mul_neg, hSS, neg_neg]
+  obtain ⟨A, hA⟩ : ∃ A, A = M.submatrix finSumFinEquiv.symm finSumFinEquiv.symm := ⟨_, rfl⟩
+  have hdetA : (A - Aᵀ).det ≠ 0 := by
+    rw [show A - Aᵀ = (M - Mᵀ).submatrix finSumFinEquiv.symm finSumFinEquiv.symm by
+      rw [hA]; ext i j; rfl, Matrix.det_submatrix_equiv_self]
     exact hdetS
-  have hAA : (M.submatrix finSumFinEquiv.symm finSumFinEquiv.symm) *
-      (M.submatrix finSumFinEquiv.symm finSumFinEquiv.symm) = 0 := by
-    rw [submatrix_mul_equiv, hMM]
+  have hAA : A * A = 0 := by
+    rw [hA, Matrix.submatrix_mul_equiv, hMM]
     rfl
-  refine ⟨M.submatrix finSumFinEquiv.symm finSumFinEquiv.symm, hdetA, ?_⟩
-  have h1 := rank_add_rank_le_card_of_mul_eq_zero hAA
+  refine ⟨A, hdetA, ?_⟩
+  have h1 := Matrix.rank_add_rank_le_card_of_mul_eq_zero hAA
   rw [Fintype.card_fin] at h1
-  have h2 := (part1 (k + k) _ hdetA).2
+  have h2 := (Z2 (k + k) _ hdetA).2
   omega
