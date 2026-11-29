@@ -20,7 +20,7 @@ lemma lower (n m : ℕ) (hm : 0 < m) (hsq : IsSquare (n ^ 2 + 7 * m)) :
     d n * (2 * n + d n) ≤ 7 * m := by
   obtain ⟨s, hs⟩ := hsq
   have hsn : n < s := by nlinarith
-  obtain ⟨e, rfl⟩ : ∃ e, s = n + e := ⟨s - n, by omega⟩
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hsn.le
   have h7 : 7 * m = e * (2 * n + e) := by nlinarith
   have hdvd : 7 ∣ e * (2 * n + e) := ⟨m, h7.symm⟩
   have hed : d n ≤ e := by
@@ -33,12 +33,12 @@ lemma lower (n m : ℕ) (hm : 0 < m) (hsq : IsSquare (n ^ 2 + 7 * m)) :
 lemma closed (n : ℕ) : 7 * a n = d n * (2 * n + d n) := by
   obtain ⟨q, hq⟩ := d_dvd n
   have hq0 : 0 < q := by have := d_pos n; omega
-  have hsq : IsSquare (n ^ 2 + 7 * (d n * q)) := ⟨n + d n, by nlinarith⟩
-  have hle : a n ≤ d n * q := Nat.find_min' (exists_m n) ⟨Nat.mul_pos (d_pos n) hq0, hsq⟩
-  have hspec := Nat.find_spec (exists_m n)
-  have hge := lower n (a n) hspec.1 hspec.2
-  rw [hq] at hge ⊢
-  have : 7 * a n ≤ 7 * (d n * q) := Nat.mul_le_mul_left 7 hle
+  suffices a n = d n * q by rw [this, hq]; ring
+  apply (Nat.find_eq_iff (exists_m n)).2
+  refine ⟨⟨Nat.mul_pos (d_pos n) hq0, ⟨n + d n, by nlinarith⟩⟩, ?_⟩
+  rintro m hm ⟨hm0, hsq⟩
+  have := lower n m hm0 hsq
+  rw [hq] at this
   nlinarith
 
 lemma d_periodic (N : ℕ) : d (N + 7) = d N := by unfold d; omega
@@ -50,8 +50,7 @@ theorem conjecture (n : ℕ) (hn : 15 ≤ n) : (a n : ℤ) = 2 * a (n - 7) - a (
   have c0 := closed N
   have c7 := closed (N + 7)
   have c14 := closed (N + 7 + 7)
-  rw [d_periodic] at c7 c14
-  rw [d_periodic] at c14
+  simp only [d_periodic] at c7 c14
   zify at c0 c7 c14
   linarith
 

@@ -13,11 +13,10 @@ open scoped Manifold ContDiff in
 theorem OMA.solution : type_of% @OMA.S_mo_451681.main := by
   intro E E' _ _ _ _ _ _ M N _ _ _ _ _ _ _ _ _ _ _ _ f hf U hU
   have hcont : Continuous f := hf.continuous
-  have hlc : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
-  have hUlc : LocallyCompactSpace U := hU.locallyCompactSpace
-  have hUsc : SigmaCompactSpace U := inferInstance
-  have hUs : IsSigmaCompact U := isSigmaCompact_iff_sigmaCompactSpace.mpr hUsc
-  have himg : IsSigmaCompact (f '' U) := hUs.image hcont
+  haveI : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
+  haveI : LocallyCompactSpace U := hU.locallyCompactSpace
+  have himg : IsSigmaCompact (f '' U) :=
+    (isSigmaCompact_iff_sigmaCompactSpace.mpr (inferInstance : SigmaCompactSpace U)).image hcont
   obtain ⟨K, hK, hKU⟩ := himg
   rw [← hKU]
   exact MeasurableSet.iUnion (fun n => (hK n).measurableSet)

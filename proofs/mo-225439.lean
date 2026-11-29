@@ -1,5 +1,9 @@
 import OMAStatements.S_mo_225439
 
+/-! Counterexample and original proof: @Genbox, PR #30573.
+Statement: @AkiRA-COM-FP, PR #13722. Shortening removes explicit finite-index inequality certificates;
+Mathlib's arithmetic normalization discharges these comparisons directly. -/
+
 open Set Matrix OMA.S_mo_225439
 open scoped BigOperators
 
@@ -11,12 +15,6 @@ private def axis (j : Fin 3) : V := Pi.single j 1
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_225439.main) := by
   classical
   intro claim
-  have f01 : (0 : Fin 3) ≠ 1 := by decide
-  have f02 : (0 : Fin 3) ≠ 2 := by decide
-  have f10 : (1 : Fin 3) ≠ 0 := by decide
-  have f12 : (1 : Fin 3) ≠ 2 := by decide
-  have f20 : (2 : Fin 3) ≠ 0 := by decide
-  have f21 : (2 : Fin 3) ≠ 1 := by decide
   let S : Finset V := {apex, axis 0, axis 2}
   let H := convexHull ℝ (S : Set V)
   have hs : (S : Set V) ⊆ stdSimplex ℝ (Fin 3) := by
@@ -26,8 +24,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_225439.main) := by
     · change (∀ i, 0 ≤ apex i) ∧ (∑ i, apex i) = 1
       constructor
       · intro i
-        by_cases h0 : i = 0 <;> by_cases h1 : i = 1 <;> norm_num [apex, h0, h1]
-      · norm_num [apex, Fin.sum_univ_three, f10, f20, f21]
+        by_cases h0 : i = 0 <;> by_cases h1 : i = 1 <;> norm_num +decide [apex, h0, h1]
+      · norm_num +decide [apex, Fin.sum_univ_three]
     · exact single_mem_stdSimplex ℝ 0
     · exact single_mem_stdSimplex ℝ 2
   have hsimplex : H ⊆ stdSimplex ℝ (Fin 3) :=
@@ -38,7 +36,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_225439.main) := by
     · intro z hz
       have hz' : z = apex ∨ z = axis 0 ∨ z = axis 2 := by simpa [S] using hz
       rcases hz' with rfl | rfl | rfl <;>
-        norm_num [K, apex, axis, Pi.single_apply, f01, f02, f10, f12, f20, f21]
+        norm_num +decide [K, apex, axis, Pi.single_apply]
     · intro x hx y hy a b ha hb hab
       change x 1 ≤ 1/3 ∧ 2 * x 1 ≤ x 0 at hx
       change y 1 ≤ 1/3 ∧ 2 * y 1 ≤ y 0 at hy
@@ -64,7 +62,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_225439.main) := by
     obtain ⟨a, b, ha, hb, hab, heq⟩ := hseg
     have hz := congrFun heq (1 : Fin 3)
     change a * x 1 + b * y 1 = apex 1 at hz
-    have hp1 : apex 1 = 1/3 := by norm_num [apex, f10]
+    have hp1 : apex 1 = 1/3 := by norm_num +decide [apex]
     rw [hp1] at hz
     have hxle : x 1 ≤ 1/3 := (hK hx).1
     have hyle : y 1 ≤ 1/3 := (hK hy).1
@@ -77,8 +75,6 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_225439.main) := by
       nlinarith [mul_le_mul_of_nonneg_left hxle ha.le, mul_lt_mul_of_pos_left hlt hb]
   rcases claim 3 S hsimplex apex hapex with hleft | hright
   · have h := hleft (axis 0) (subset_convexHull ℝ _ (by simp [S]))
-    norm_num [dotProduct, apex, axis, Pi.single_apply, Fin.sum_univ_three,
-      f01, f02, f10, f12, f20, f21] at h
+    norm_num +decide [dotProduct, apex, axis, Pi.single_apply, Fin.sum_univ_three] at h
   · have h := hright (axis 2) (subset_convexHull ℝ _ (by simp [S]))
-    norm_num [dotProduct, apex, axis, Pi.single_apply, Fin.sum_univ_three,
-      f01, f02, f10, f12, f20, f21] at h
+    norm_num +decide [dotProduct, apex, axis, Pi.single_apply, Fin.sum_univ_three] at h
