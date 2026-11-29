@@ -37,3 +37,11 @@ jobs:
           REPO: ${{ github.repository }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
         run: python3 -I base/tools/review_vote.py
+      - name: Tally physics review reports (only with the repository variable PHYSICS_PROPOSALS=1)
+        if: vars.PHYSICS_PROPOSALS == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          PHYSICS_PROPOSALS: "1"
+        run: python3 -I base/tools/physics_review_vote.py
