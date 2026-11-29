@@ -60,3 +60,4 @@ theorem OMA.solution : OMA.R_OeisA255916_conjecture_1_R2.H1 := by
   · exact OMA.A255916.key 38 37 1 3 (by norm_num) (by norm_num) (by norm_num) (by decide)
   · exact OMA.A255916.key 39 42 2 3 (by norm_num) (by norm_num) (by norm_num) (by decide)
   · exact OMA.A255916.key 40 41 4 0 (by norm_num) (by norm_num) (by norm_num) (by decide)
+
