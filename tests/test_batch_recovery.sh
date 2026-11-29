@@ -220,3 +220,62 @@ MOCK
   jq -e '.verdict == "fault"' "$dest/verdict.json" > /dev/null
   jq -e '.verdict == "accepted"' "$ROOT/old-verdict" > /dev/null
 )
+
+# The PR's merge base already has its reduction, but the sandbox was prepared
+# from older main. Keep the exact head eligible and test the fresh tree again.
+(
+  WS="$scratch/stale-checkout"; BC="$scratch/prerequisite-state"; W="$BC/work"
+  mkdir -p "$W/root" "$BC" && touch "$BC/done.tsv" "$BC/verdicts.jsonl"
+  git init -q -b main "$WS"
+  git -C "$WS" config user.name Replay; git -C "$WS" config user.email replay@example.com
+  git -C "$WS" commit -qm start --allow-empty
+  stale=$(git -C "$WS" rev-parse HEAD)
+  mkdir -p "$WS/reductions" "$WS/statements"
+  dep=reductions/sample.R1.lean
+  echo reduction > "$WS/$dep"; echo statement > "$WS/statements/sample.lean"
+  git -C "$WS" add . && git -C "$WS" commit -qm prerequisites
+  base=$(git -C "$WS" rev-parse HEAD)
+  git -C "$WS" switch -qc submission
+  mkdir "$WS/proofs"; echo proof > "$WS/proofs/sample.R1.H2.lean"
+  git -C "$WS" add proofs && git -C "$WS" commit -qm proof
+  head=$(git -C "$WS" rev-parse HEAD)
+  git -C "$WS" checkout -q --detach "$base"
+  git -C "$WS" merge -q --no-ff submission -m merge
+  merge=$(git -C "$WS" rev-parse HEAD)
+  git clone -q --bare "$WS" "$scratch/prerequisites.git"
+  git -C "$WS" remote add origin "file://$scratch/prerequisites.git"
+  git -C "$WS" checkout -q --detach "$stale"
+  reject() {
+    printf '%s' "$1" > "$W/file"
+    jq -n --arg dep "$2" '{verdict:"rejected",reason:"missing prerequisite",missingPrerequisite:$dep}' > "$W/verdict.json"
+  }
+  # Use prepare() to write the path exactly as it will appear on a real worker.
+  mkdir -p "$WS/tools" "$WS/data" "$WS/reductions" "$WS/statements"
+  (
+    cp() { return 1; }
+    prepare "$W" 11 "$merge"
+    jq -e '.verdict == "fault"' "$W/verdict.json" >/dev/null
+  )
+  if prepare "$W" 11 "$merge"; then echo "expected a sandbox check" >&2; exit 1; fi
+  jq -n --arg dep "$dep" '{verdict:"rejected",reason:"missing prerequisite",missingPrerequisite:$dep}' > "$W/verdict.json"
+  record "$W" 11 "$merge" "$head"
+  [[ $RECORDED == 0 && ! -s "$BC/done.tsv" && ! -s "$BC/verdicts.jsonl" && -f "$WS/$dep" ]]
+  # The retry still has to pass. Any new compile rejection records the usual result.
+  printf '{"verdict":"rejected","reason":"does not compile"}\n' > "$W/verdict.json"
+  record "$W" 11 "$merge" "$head"
+  [[ $RECORDED == 1 ]]; jq -e '.head == $h and .reason == "does not compile"' --arg h "$head" "$BC/verdicts.jsonl" >/dev/null
+  reject proofs/sample.lean statements/sample.lean
+  record "$W" 12 "$merge" "$head"; [[ $RECORDED == 0 ]]
+  reject proofs/other.lean statements/other.lean
+  record "$W" 13 "$merge" "$head"; [[ $RECORDED == 1 ]]
+  reject proofs/other.lean "$dep"
+  record "$W" 14 "$merge" "$head"; [[ $RECORDED == 1 ]]
+  # A removal on current main is authoritative. A failed refresh is a bounded checker fault.
+  git --git-dir="$scratch/prerequisites.git" update-ref refs/heads/main "$stale"
+  git -C "$WS" checkout -q --detach "$stale"
+  reject proofs/sample.R1.H2.lean "$dep"
+  record "$W" 15 "$merge" "$head"; [[ $RECORDED == 1 ]]
+  git -C "$WS" remote set-url origin "file://$scratch/missing-remote"
+  for attempt in 1 2 3; do record "$W" 16 "$merge" "$head"; done
+  tail -1 "$BC/verdicts.jsonl" | jq -e '.pr == 16 and .verdict == "fault"' >/dev/null
+)
