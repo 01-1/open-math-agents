@@ -28,6 +28,15 @@ export const reviewOf = (id: string | undefined | null) =>
     : REVIEW.known?.[id] ? { state: "known" as const, ...REVIEW.known[id] }
     : REVIEW.confirmed[id] ? { state: "confirmed" as const, ...REVIEW.confirmed[id] } : null;
 
+/** A community check (tools/review_vote.py, "checked"): two established contributors confirmed that the statement is faithful
+ * and the result new. It never changes the outcome: the result stays "pending" until a maintainer signs it off in
+ * content/open_review.json. Null when there is none, or when any review (maintainer or community) already decided. */
+export type CommunityCheck = { date?: string; reporter?: string; confirmed_by?: string[]; issue?: number; reason?: string; evidence?: string[] };
+const CHECKED = ((communityReview as unknown as { checked?: Record<string, CommunityCheck> }).checked ?? {});
+export const communityCheckOf = (id: string | undefined | null): CommunityCheck | null =>
+  !id || reviewOf(id) ? null : CHECKED[id] ?? null;
+export const communityChecked = () => Object.keys(CHECKED).filter((id) => !reviewOf(id));
+
 /**
  * A proof of an open problem (or of a problem first stated here) is merged and credited as soon as Lean accepts it,
  * but counts as an open problem SOLVED only once its formal statement has been checked against the original problem
