@@ -128,3 +128,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R1.H1 := by
   obtain ⟨w, rfl⟩ : ∃ w, v = w + 1 := ⟨v - 1, by omega⟩
   rw [OMA.Helpers.legendre396r3_eq_card p _ hp.pos, OMA.Helpers.legendre396r3_eq_card p _ hp.pos]
   exact OMA.Helpers.legendre396r3_shift p m hp w i hi
+-- Re-run after the statement or reduction merged upstream.
