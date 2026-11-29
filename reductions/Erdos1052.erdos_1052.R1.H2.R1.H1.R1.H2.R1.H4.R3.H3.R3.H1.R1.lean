@@ -956,6 +956,56 @@ private lemma elim_flags {m e : ℕ} {P : Finset ℕ}
   have hlast := hmain'.trans (mul_le_mul_of_nonneg_left hbig hfac0)
   linarith
 
+private lemma hfin_no103 : (1 + 1 / (2 : ℚ) ^ 20) * (((1 + 17 ^ 16 : ℕ) : ℚ) / ((17 ^ 16 : ℕ) : ℚ)) *
+    (((pWeight false true true true true true true 3 * pWeight false true true true true true true 7 *
+       pWeight false true true true true true true 31 * pWeight false true true true true true true 127) *
+      ((8192 / 8190) * (8192 / 8191))) *
+     (((pWeight false true true true true true true 67 * pWeight false true true true true true true 271 *
+        pWeight false true true true true true true 1087) * (17408 / 17406)) *
+      ((pWeight false true true true true true true 577 * (2312 / 2310) * (73984 / 73982)) *
+       ((39304 / 39302) * (83521 / 83518))))) < 2 := by
+  norm_num [pWeight, w13, w103, w61, w271]
+
+private lemma hfin_no271_577 : (1 + 1 / (2 : ℚ) ^ 20) * (((1 + 17 ^ 16 : ℕ) : ℚ) / ((17 ^ 16 : ℕ) : ℚ)) *
+    (((pWeight true true true false true true false 3 * pWeight true true true false true true false 7 *
+       pWeight true true true false true true false 31 * pWeight true true true false true true false 127) *
+      ((8192 / 8190) * (8192 / 8191))) *
+     (((pWeight true true true false true true false 67 * pWeight true true true false true true false 271 *
+        pWeight true true true false true true false 1087) * (17408 / 17406)) *
+      ((pWeight true true true false true true false 577 * (2312 / 2310) * (73984 / 73982)) *
+       ((39304 / 39302) * (83521 / 83518))))) < 2 := by
+  norm_num [pWeight, w13, w103, w61, w271]
+
+private lemma hfin_no271_487_823 : (1 + 1 / (2 : ℚ) ^ 20) * (((1 + 17 ^ 16 : ℕ) : ℚ) / ((17 ^ 16 : ℕ) : ℚ)) *
+    (((pWeight true false false false true true true 3 * pWeight true false false false true true true 7 *
+       pWeight true false false false true true true 31 * pWeight true false false false true true true 127) *
+      ((8192 / 8190) * (8192 / 8191))) *
+     (((pWeight true false false false true true true 67 * pWeight true false false false true true true 271 *
+        pWeight true false false false true true true 1087) * (17408 / 17406)) *
+      ((pWeight true false false false true true true 577 * (2312 / 2310) * (73984 / 73982)) *
+       ((39304 / 39302) * (83521 / 83518))))) < 2 := by
+  norm_num [pWeight, w13, w103, w61, w271]
+
+private lemma hfin_no487_541_577_823_1087 : (1 + 1 / (2 : ℚ) ^ 20) * (((1 + 17 ^ 16 : ℕ) : ℚ) / ((17 ^ 16 : ℕ) : ℚ)) *
+    (((pWeight true false false true false false false 3 * pWeight true false false true false false false 7 *
+       pWeight true false false true false false false 31 * pWeight true false false true false false false 127) *
+      ((8192 / 8190) * (8192 / 8191))) *
+     (((pWeight true false false true false false false 67 * pWeight true false false true false false false 271 *
+        pWeight true false false true false false false 1087) * (17408 / 17406)) *
+      ((pWeight true false false true false false false 577 * (2312 / 2310) * (73984 / 73982)) *
+       ((39304 / 39302) * (83521 / 83518))))) < 2 := by
+  norm_num [pWeight, w13, w103, w61, w271]
+
+private lemma lb_487_541 : (2 : ℚ) ≤
+    ∏ p ∈ ({3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 577, 487, 541} : Finset ℕ), (1 + 1 / (p : ℚ)) := by
+  repeat rw [Finset.prod_insert (by decide)]
+  rw [Finset.prod_singleton]; norm_num
+
+private lemma lb_487_823 : (2 : ℚ) ≤
+    ∏ p ∈ ({3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 577, 487, 823} : Finset ℕ), (1 + 1 / (p : ℚ)) := by
+  repeat rw [Finset.prod_insert (by decide)]
+  rw [Finset.prod_singleton]; norm_num
+
 def H1 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 17) →
@@ -992,7 +1042,6 @@ def H3 : Prop :=
     (487 ∣ n ∨ 823 ∣ n) →
     padicValNat 2 n ≤ A
 
-set_option maxHeartbeats 4000000 in
 theorem main : H1 → H2 → H3 →
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R3_H3_R3.H1 := by
   rintro ⟨A1, hA1⟩ ⟨A2, hA2⟩ ⟨A3, hA3⟩
@@ -1015,8 +1064,7 @@ theorem main : H1 → H2 → H3 →
   have h17P : 17 ∉ P := by simp [P]
   have hsq : 17 ^ 2 ∣ n := ((hs 17).mpr rfl).2.2
   have he2 : 2 ≤ n.factorization 17 := (hz.pow_dvd_iff_le_factorization hn0).mp hsq
-  obtain ⟨t, ht⟩ := h256
-  have he16 : 16 ≤ n.factorization 17 := by omega
+  have he16 : 16 ≤ n.factorization 17 := by obtain ⟨t, ht⟩ := h256; omega
   have hm20 : 20 ≤ n.factorization 2 := by
     rw [Nat.factorization_def n Nat.prime_two]; exact ha20'
   have h103 : 103 ∣ n := by
@@ -1024,7 +1072,7 @@ theorem main : H1 → H2 → H3 →
     exact elim_flags hP E h5P h17P hm20 he16 false true true true true true true
       (fun _ => notMemP 103 hno) (by intro h; cases h) (by intro h; cases h)
       (by intro h; cases h) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
-      (by norm_num [pWeight, w13, w103, w61, w271])
+      hfin_no103
   by_cases h271 : 271 ∣ n
   · by_cases h577 : 577 ∣ n
     · have hcore1 : ∀ p ∈ ({3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 577} : Finset ℕ), p ∣ n := by
@@ -1063,8 +1111,7 @@ theorem main : H1 → H2 → H3 →
           · exact memP 577 (by norm_num) (by decide) (by decide) h577
           · exact memP 487 (by norm_num) (by decide) (by decide) h487
           · exact memP 541 (by norm_num) (by decide) (by decide) h541
-        · repeat rw [Finset.prod_insert (by decide)]
-          rw [Finset.prod_singleton]; norm_num
+        · exact lb_487_541
       have hno487_823 : ¬ (487 ∣ n ∧ 823 ∣ n) := by
         rintro ⟨h487, h823⟩
         refine lower_kill hP E (S := {3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271, 577, 487, 823}) ?_ ?_
@@ -1085,8 +1132,7 @@ theorem main : H1 → H2 → H3 →
           · exact memP 577 (by norm_num) (by decide) (by decide) h577
           · exact memP 487 (by norm_num) (by decide) (by decide) h487
           · exact memP 823 (by norm_num) (by decide) (by decide) h823
-        · repeat rw [Finset.prod_insert (by decide)]
-          rw [Finset.prod_singleton]; norm_num
+        · exact lb_487_823
       exact (hA1 n hn hs h5 ha8 hnd12 h256 hcore1 hno487_541 hno487_823).trans
         ((le_max_left A1 _).trans (le_max_right 20 _))
     · have hcore2 : ∀ p ∈ ({3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 271} : Finset ℕ), p ∣ n := by
@@ -1112,7 +1158,7 @@ theorem main : H1 → H2 → H3 →
           (by intro h; cases h) (fun _ => notMemP 823 h823) (fun _ => notMemP 487 h487)
           (by intro h; cases h) (fun _ => notMemP 541 h541) (fun _ => notMemP 1087 h1087)
           (fun _ => notMemP 577 h577)
-          (by norm_num [pWeight, w13, w103, w61, w271])
+          hfin_no487_541_577_823_1087
       exact (hA2 n hn hs h5 ha8 hnd12 h256 hcore2 h577 hdisj).trans
         (((le_max_left A2 A3).trans (le_max_right A1 _)).trans (le_max_right 20 _))
   · have h577 : 577 ∣ n := by
@@ -1121,7 +1167,7 @@ theorem main : H1 → H2 → H3 →
         (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
         (fun _ => notMemP 271 h271) (by intro h; cases h) (by intro h; cases h)
         (fun _ => notMemP 577 hno)
-        (by norm_num [pWeight, w13, w103, w61, w271])
+        hfin_no271_577
     have hcore3 : ∀ p ∈ ({3, 7, 11, 13, 31, 43, 61, 67, 103, 127, 577} : Finset ℕ), p ∣ n := by
       intro p hp
       simp only [Finset.mem_insert, Finset.mem_singleton] at hp
@@ -1144,7 +1190,7 @@ theorem main : H1 → H2 → H3 →
       exact elim_flags hP E h5P h17P hm20 he16 true false false false true true true
         (by intro h; cases h) (fun _ => notMemP 823 h823) (fun _ => notMemP 487 h487)
         (fun _ => notMemP 271 h271) (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
-        (by norm_num [pWeight, w13, w103, w61, w271])
+        hfin_no271_487_823
     exact (hA3 n hn hs h5 ha8 hnd12 h256 hcore3 h271 hdisj).trans
       (((le_max_right A2 A3).trans (le_max_right A1 _)).trans (le_max_right 20 _))
 
