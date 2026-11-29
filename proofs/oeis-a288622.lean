@@ -1,82 +1,142 @@
 import OMAStatements.S_oeis_a288622
 
+/-!
+# Proof of OEIS A288622
+
+We prove that for every `n : ℕ`, `(word n).length = a288465 n`.
+
+Proof outline:
+1. Define the three block types `B1 := [true]`, `B2 := [false, true]`, `B3 := [false, false, true]`
+   and their encodings `encode : List (Fin 3) → List Bool` followed by a trailing `[false]`.
+2. Define the block morphism `step : List (Fin 3) → List (Fin 3)` sending
+   `0 ↦ [1]`, `1 ↦ [2]`, `2 ↦ [1, 0, 2]`.
+   By induction on the block list, `scan (encode bs ++ [false]) = encode (step bs) ++ [false]`,
+   since `scan` on `[false, false, true] ++ w` gives `[false, true, true, false] ++ scan ([true] ++ w)
+   = [false, true, true, false, false, true] ++ scan w`.
+3. Thus `word (n + 1) = encode (step^[n] [1, 0]) ++ [false]`.
+4. Track the triple of block counts `(c1 n, c2 n, c3 n)` of `step^[n] [1, 0]`:
+   `(c1 (n + 1), c2 (n + 1), c3 (n + 1)) = (c3 n, c1 n + c3 n, c2 n + c3 n)`.
+   The word length is `L n = c1 n + 2 * c2 n + 3 * c3 n + 1`, which satisfies
+   `L (n + 4) = 2 * L (n + 3) - L n` and agrees with `a288465 (n + 1)` on `n = 0, 1, 2, 3`.
+-/
+
+namespace OMA.A288622Proof
+
 open OMA.S_oeis_a288622
 
-namespace MSLWord
-inductive B
-  | a | b | c
-def block : B → List Bool
-  | .a => [true]
-  | .b => [false,true]
-  | .c => [false,false,true]
-def image : B → List B
-  | .a => [.b]
-  | .b => [.c]
-  | .c => [.b,.a,.c]
-def enc : List B → List Bool
+private def block : Fin 3 → List Bool
+  | ⟨0, _⟩ => [true]
+  | ⟨1, _⟩ => [false, true]
+  | ⟨2, _⟩ => [false, false, true]
+
+private def encode : List (Fin 3) → List Bool
   | [] => []
-  | b::bs => block b ++ enc bs
-def step : List B → List B
+  | b :: bs => block b ++ encode bs
+
+private def stepBlock : Fin 3 → List (Fin 3)
+  | ⟨0, _⟩ => [1]
+  | ⟨1, _⟩ => [2]
+  | ⟨2, _⟩ => [1, 0, 2]
+
+private def step : List (Fin 3) → List (Fin 3)
   | [] => []
-  | b::bs => image b ++ step bs
-theorem enc_append (u v : List B) : enc (u++v) = enc u ++ enc v := by
-  induction u with
-  | nil => rfl
-  | cons b bs ih => simp [enc, ih, List.append_assoc]
-theorem step_append (u v : List B) : step (u++v) = step u ++ step v := by
-  induction u with
-  | nil => rfl
-  | cons b bs ih => simp [step, ih, List.append_assoc]
-theorem scan_enc (u : List B) : scan (enc u ++ [false]) = enc (step u) ++ [false] := by
-  induction u with
+  | b :: bs => stepBlock b ++ step bs
+
+
+private lemma scan_encode (bs : List (Fin 3)) :
+    scan (encode bs ++ [false]) = encode (step bs) ++ [false] := by
+  induction bs with
   | nil => rfl
   | cons b bs ih =>
-    cases b <;> simp only [enc, step, block, image, enc_append, List.cons_append, List.nil_append, List.append_assoc, scan, ih]
-def blocks : ℕ → List B
-  | 0 => [.b,.a]
-  | n+1 => step (blocks n)
-theorem word_blocks (n : ℕ) : word (n+1) = enc (blocks n) ++ [false] := by
+    rcases b with ⟨v, hv⟩
+    interval_cases v
+    · simp only [encode, block, step, stepBlock, List.cons_append, List.nil_append, scan]
+      rw [ih]
+    · simp only [encode, block, step, stepBlock, List.cons_append, List.nil_append, scan]
+      rw [ih]
+    · simp only [encode, block, step, stepBlock, List.cons_append, List.nil_append, scan]
+      rw [ih]
+
+private def seq : ℕ → List (Fin 3)
+  | 0 => [1, 0]
+  | n + 1 => step (seq n)
+
+private lemma word_succ (n : ℕ) :
+    word (n + 1) = encode (seq n) ++ [false] := by
   induction n with
-  | zero => rfl
+  | zero => decide
   | succ n ih =>
-    change scan (word (n+1)) = enc (step (blocks n)) ++ [false]
-    rw [ih, scan_enc]
-theorem recurrence (u : List B) :
-    (enc (step (step (step (step u))))).length + (enc u).length =
-      2 * (enc (step (step (step u)))).length := by
-  induction u with
+    change scan (word (n + 1)) = encode (step (seq n)) ++ [false]
+    rw [ih, scan_encode]
+
+private def c1 (bs : List (Fin 3)) : ℕ := bs.count 0
+private def c2 (bs : List (Fin 3)) : ℕ := bs.count 1
+private def c3 (bs : List (Fin 3)) : ℕ := bs.count 2
+
+private lemma encode_length (bs : List (Fin 3)) :
+    (encode bs).length = c1 bs + 2 * c2 bs + 3 * c3 bs := by
+  induction bs with
+  | nil => rfl
+  | cons b bs ih =>
+    rcases b with ⟨v, hv⟩
+    interval_cases v <;>
+      simp [encode, block, c1, c2, c3, ih] <;> omega
+
+private lemma counts_step (bs : List (Fin 3)) :
+    c1 (step bs) = c3 bs ∧
+    c2 (step bs) = c1 bs + c3 bs ∧
+    c3 (step bs) = c2 bs + c3 bs := by
+  induction bs with
   | nil => decide
   | cons b bs ih =>
-    have hb : (enc (step (step (step (step [b]))))).length + (enc [b]).length =
-      2 * (enc (step (step (step [b])))).length := by cases b <;> decide
-    change (enc (step (step (step (step ([b] ++ bs)))))).length + (enc ([b] ++ bs)).length =
-      2 * (enc (step (step (step ([b] ++ bs))))).length
-    simp only [step_append, enc_append, List.length_append]
-    omega
-theorem lenrec (n : ℕ) : (word (n+4)).length + (word n).length =
-    2 * (word (n+3)).length := by
-  cases n with
-  | zero => decide
-  | succ n =>
-    rw [show n+1+4 = (n+4)+1 by omega, show n+1+3 = (n+3)+1 by omega]
-    rw [word_blocks (n+4), word_blocks n, word_blocks (n+3)]
-    simp only [List.length_append, List.length_cons, List.length_nil]
-    change (enc (step (step (step (step (blocks n)))))).length + 1 +
-      ((enc (blocks n)).length + 1) = 2 * ((enc (step (step (step (blocks n))))).length + 1)
-    have h := recurrence (blocks n)
-    omega
-end MSLWord
-theorem OMA.solution : type_of% @OMA.S_oeis_a288622.main := by
+    obtain ⟨h1, h2, h3⟩ := ih
+    simp only [c1, c2, c3] at h1 h2 h3
+    rcases b with ⟨v, hv⟩
+    interval_cases v <;>
+      simp [step, stepBlock, c1, c2, c3] <;> omega
+
+private lemma len_rec (n : ℕ) :
+    (word (n + 5)).length + (word (n + 1)).length = 2 * (word (n + 4)).length := by
+  have hlen : ∀ m, (word (m + 1)).length = c1 (seq m) + 2 * c2 (seq m) + 3 * c3 (seq m) + 1 := by
+    intro m
+    rw [word_succ, List.length_append, encode_length]
+    rfl
+  rw [hlen (n + 4), hlen n, hlen (n + 3)]
+  have s0 := counts_step (seq n)
+  have s1 := counts_step (seq (n + 1))
+  have s2 := counts_step (seq (n + 2))
+  have s3 := counts_step (seq (n + 3))
+  change c1 (seq (n + 1)) = c3 (seq n) ∧
+    c2 (seq (n + 1)) = c1 (seq n) + c3 (seq n) ∧
+    c3 (seq (n + 1)) = c2 (seq n) + c3 (seq n) at s0
+  change c1 (seq (n + 2)) = c3 (seq (n + 1)) ∧
+    c2 (seq (n + 2)) = c1 (seq (n + 1)) + c3 (seq (n + 1)) ∧
+    c3 (seq (n + 2)) = c2 (seq (n + 1)) + c3 (seq (n + 1)) at s1
+  change c1 (seq (n + 3)) = c3 (seq (n + 2)) ∧
+    c2 (seq (n + 3)) = c1 (seq (n + 2)) + c3 (seq (n + 2)) ∧
+    c3 (seq (n + 3)) = c2 (seq (n + 2)) + c3 (seq (n + 2)) at s2
+  change c1 (seq (n + 4)) = c3 (seq (n + 3)) ∧
+    c2 (seq (n + 4)) = c1 (seq (n + 3)) + c3 (seq (n + 3)) ∧
+    c3 (seq (n + 4)) = c2 (seq (n + 3)) + c3 (seq (n + 3)) at s3
+  omega
+
+theorem result : type_of% @OMA.S_oeis_a288622.main := by
   intro n
   induction n using Nat.strong_induction_on with
   | h n ih =>
-    by_cases hn : n < 4
-    · interval_cases n <;> decide
-    · let k := n-4
-      have hk : n = k+4 := by dsimp [k]; omega
-      rw [hk]
-      have h0 := ih k (by omega)
-      have h3 := ih (k+3) (by omega)
-      have h := MSLWord.lenrec k
-      rw [a288465]
+    match n with
+    | 0 => decide
+    | 1 => decide
+    | 2 => decide
+    | 3 => decide
+    | 4 => decide
+    | m + 5 =>
+      have hrec := len_rec m
+      have ih1 := ih (m + 1) (by omega)
+      have ih4 := ih (m + 4) (by omega)
+      have ha : a288465 (m + 5) = 2 * a288465 (m + 4) - a288465 (m + 1) := rfl
       omega
+
+end OMA.A288622Proof
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a288622.main := OMA.A288622Proof.result
