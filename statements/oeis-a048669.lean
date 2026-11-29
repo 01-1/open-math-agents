@@ -14,11 +14,13 @@ The quantifier over starting integers ranges over all integers, not just
 
 namespace OMA.S_oeis_a048669
 
+def HasCoprimeInEveryInterval (n length : ℕ) : Prop :=
+  ∀ i : ℤ, ∃ j : ℕ, j < length ∧ Nat.Coprime (Int.natAbs (i + (j : ℤ))) n
+
 def IsA048669 (g : {n : ℕ // 1 ≤ n} → ℕ) : Prop :=
   ∀ n : {n : ℕ // 1 ≤ n},
-    Set.IsLeast
-      {m : ℕ | ∀ i : ℤ, ∃ j : ℕ, j < m ∧ Nat.Coprime (Int.natAbs (i + (j : ℤ))) n.1}
-      (g n)
+    HasCoprimeInEveryInterval n.1 (g n) ∧
+      ∀ m : ℕ, m < g n → ¬ HasCoprimeInEveryInterval n.1 m
 
 theorem main : ∃! g : {n : ℕ // 1 ≤ n} → ℕ, IsA048669 g := by
   sorry
