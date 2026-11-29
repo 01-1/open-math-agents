@@ -25,7 +25,7 @@ theorem P005522.hl (m : ℕ) : (lucas (m + 2) : ℚ) = lucas (m + 1) + lucas m :
   ring
 
 theorem P005522.hb (j : ℕ) : (a (j + 1) : ℚ) = 1 + lucas (j + 1) + P005522.f j := by
-  simp only [a, P005522.f, show j + 1 ≠ 0 by omega, if_false, show 2 * (j + 1) - 1 = 2 * j + 1 by omega]
+  simp only [a, P005522.f, if_false, show 2 * (j + 1) - 1 = 2 * j + 1 by omega, Nat.reduceEqDiff]
   push_cast
   ring
 
@@ -46,9 +46,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a005522.main := by
   · norm_num [a, lucas]
   · norm_num [a, lucas]
   · simp only [show n + 1 + 1 + 1 + 1 + 1 + 1 = n + 6 by omega]
-    simp only [show n + 6 - 1 = n + 5 by omega, show n + 6 - 2 = n + 4 by omega, show n + 6 - 3 = n + 3 by omega, show n + 6 - 4 = n + 2 by omega, show n + 6 - 5 = n + 1 by omega]
+    simp only [Nat.reduceSubDiff]
     try simp only [show (n + 6 = 0) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 1) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 2) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 3) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 4) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 5) = False by simp only [eq_iff_iff, iff_false]; omega, if_false]
-    try simp only [show 1 ≤ n + 6 by omega, show 2 ≤ n + 6 by omega, show 3 ≤ n + 6 by omega, show 4 ≤ n + 6 by omega, show 5 ≤ n + 6 by omega, if_true]
+    try simp only [if_true, Nat.reduceLeDiff]
     simp only [P005522.hb]
     have l6 : (lucas (n + 6 + 1) : ℚ) = lucas (n + 5 + 1) + lucas (n + 4 + 1) := P005522.hl (n + 4 + 1)
     have l5 : (lucas (n + 5 + 1) : ℚ) = lucas (n + 4 + 1) + lucas (n + 3 + 1) := P005522.hl (n + 3 + 1)
