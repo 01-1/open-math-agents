@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3_R4_H1_R11
 import Mathlib
 
+/-! A shared autocorrelation identity gives both Fourier moment estimates. -/
+
 open Finset
 
 namespace U2Inverse
@@ -13,22 +15,25 @@ private def C (g : ZMod p → ℝ) (h : ZMod p) : ℝ := ∑ x, g x * g (x + h)
 
 private lemma corr (g : ZMod p → ℝ) (ξ : ZMod p) :
     F (C g) ξ = ((‖F g ξ‖ ^ 2 : ℝ) : ℂ) := by
-  rw [← Complex.conj_mul']
+  rw [Complex.ofReal_pow, ← Complex.conj_mul']
   simp only [F, C, map_sum, map_mul, Complex.conj_ofReal, ← AddChar.map_neg_eq_conj,
-    Complex.ofReal_sum, Complex.ofReal_mul, sum_mul_sum, sum_mul]
+    Complex.ofReal_sum, Complex.ofReal_mul]
+  rw [sum_mul_sum]
+  simp only [sum_mul]
   rw [sum_comm]
   refine sum_congr rfl fun x _ => ?_
   rw [← Equiv.sum_comp (Equiv.addLeft x)
     (fun y => (g x : ℂ) * e (-(ξ * x)) * ((g y : ℂ) * e (ξ * y)))]
   refine sum_congr rfl fun h _ => ?_
-  simpa only [Equiv.coe_addLeft, mul_mul_mul_comm, ← AddChar.map_add_eq_mul,
-    show -(ξ * x) + ξ * (x + h) = ξ * h by ring]
+  simp only [Equiv.coe_addLeft]
+  rw [mul_mul_mul_comm, ← AddChar.map_add_eq_mul, show -(ξ * x) + ξ * (x + h) = ξ * h by ring]
 
 private lemma parseval (g : ZMod p → ℝ) :
     ∑ ξ, ‖F g ξ‖ ^ 2 = (p : ℝ) * ∑ x, g x ^ 2 := by
   apply Complex.ofReal_injective
-  simp only [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_pow,
-    Complex.ofReal_natCast, ← corr, F]
+  simp only [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_natCast]
+  simp_rw [← corr]
+  simp only [F]
   rw [sum_comm]
   have orth (h : ZMod p) : ∑ ξ : ZMod p, e (ξ * h) = if h = 0 then (p : ℂ) else 0 := by
     simpa [ZMod.card, e] using AddChar.sum_mulShift h (ZMod.isPrimitive_stdAddChar p)
@@ -62,13 +67,15 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3
   have hg₂ : ∑ x, g x ^ 2 ≤ (p : ℝ) := by
     simpa [ZMod.card] using
       (sum_le_sum (fun x (_ : x ∈ (univ : Finset (ZMod p))) =>
-        show g x ^ 2 ≤ 1 from sq_le_one_iff_abs_le_one.mpr (hg x)))
+        show g x ^ 2 ≤ 1 by have := abs_le.mp (hg x); nlinarith))
   apply le_of_mul_le_mul_left _ hp
   calc (p : ℝ) * ∑ h, C g h ^ 2 = ∑ j, (‖F g j‖ ^ 2) ^ 2 := by
         rw [← parseval (C g)]
-        simp [corr, abs_of_nonneg (sq_nonneg _)]
+        simp [corr]
     _ ≤ ∑ j, ‖F g ξ‖ ^ 2 * ‖F g j‖ ^ 2 :=
-      sum_le_sum fun j hj => by rw [sq (‖F g j‖ ^ 2)]; gcongr; exact hξ j hj
+      sum_le_sum fun j hj => by
+        rw [sq (‖F g j‖ ^ 2)]
+        exact mul_le_mul_of_nonneg_right (hξ j hj) (sq_nonneg _)
     _ = ‖F g ξ‖ ^ 2 * ((p : ℝ) * ∑ x, g x ^ 2) := by rw [← mul_sum, parseval]
     _ ≤ ‖F g ξ‖ ^ 2 * ((p : ℝ) * p) := by gcongr
     _ = (p : ℝ) * (p * ‖F g ξ‖ ^ 2) := by ring
