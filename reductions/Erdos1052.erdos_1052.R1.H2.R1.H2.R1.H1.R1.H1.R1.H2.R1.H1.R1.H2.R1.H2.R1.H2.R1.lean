@@ -94,6 +94,7 @@ def H2 : Prop :=
   Odd ((1 + p ^ n.factorization p).factorization z))) →
     S.card = (s:ℕ) → (p:ℕ) ∈ S → (∀ z ∈ S, (p:ℕ) ≤ z) → padicValNat 2 n ≤ A
 
+set_option maxHeartbeats 800000 in
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H2_R1_H2_R1.H2 := by
   classical
   intro mass fixed
@@ -103,7 +104,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
     thirtyone twotwentythree sixseven nineseven lower tiny large mers banned1 banned2 last cutoff fermat pair
   have a64 : 64 ≤ padicValNat 2 n := by
     obtain ⟨t,u,z,k,ht,hu,eq,_⟩ := fermat
-    have u1 : 1 ≤ u := by obtain ⟨w,hw⟩ := hu; omega
+    have u1 : 1 ≤ u := hu.pos
     calc
       64 = 2 ^ 6 := by decide
       _ ≤ 2 ^ t := Nat.pow_le_pow_right (by decide) ht
@@ -119,8 +120,8 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
     obtain ⟨z,hz,p,hp,rest⟩ := pair
     exact ⟨z,hz⟩
   obtain ⟨count,minimum⟩ := bounded_pair nonempty sizes thin hm
-  let i : Fin 1907486884 := ⟨S.card,by omega⟩
-  let j : Fin 1907486883000000000001 := ⟨S.min' nonempty,by omega⟩
+  let i : Fin 1907486884 := ⟨S.card,Nat.lt_succ_of_le count⟩
+  let j : Fin 1907486883000000000001 := ⟨S.min' nonempty,Nat.lt_succ_of_le minimum⟩
   have bound := spec i j n hn nonsq S supp sizes thin four three five seven ninteen admitrows
     sixteen residue thirtyone twotwentythree sixseven nineseven lower tiny large mers banned1 banned2
     last cutoff fermat pair rfl (Finset.min'_mem S nonempty) (fun q hq => Finset.min'_le S q hq)
