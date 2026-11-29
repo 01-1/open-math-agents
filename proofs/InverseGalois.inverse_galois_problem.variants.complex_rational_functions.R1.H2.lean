@@ -4351,6 +4351,9 @@ end OMA.InverseGaloisQuotient
 theorem OMA.solution :
     OMA.R_InverseGalois_inverse_galois_problem_variants_complex_rational_functions_R1.H2 := by
   classical
-  intro n N hN hFiniteIndex _ _
+  unfold OMA.R_InverseGalois_inverse_galois_problem_variants_complex_rational_functions_R1.H2
+  intro n
+  dsimp only
+  intro N hN hFiniteIndex _ _
   exact OMA.InverseGaloisQuotient.quotient_of_all_realizations
     (RatFunc ℂ) StrategyBPart1c.realize_complex _ N
