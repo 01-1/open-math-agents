@@ -23,6 +23,10 @@ mkdir -p "$T/bin"
 cat > "$T/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 if [ "$1" = "api" ] && [ "$2" = "user" ]; then echo tester; exit 0; fi
+if [ "$1" = "api" ] && [ "$2" = "graphql" ] && [ -n "${UPSTREAM_PROOF:-}" ]; then
+  [[ " $* " == *" owner=lefttosolve2 "* && " $* " == *" name=open-math-agents "* && " $* " == *" path=refs/heads/main:proofs/length-test.lean "* ]] || exit 1
+  cat "$UPSTREAM_PROOF"; exit $?
+fi
 if [ "$1" = "pr" ] && [ "$2" = "create" ]; then printf '%s\n' "$@" > "$GH_LOG"; echo "https://github.com/x/y/pull/1"; exit 0; fi
 exit 1
 EOF
@@ -168,6 +172,23 @@ check "bundle --check: reports to the board" 'grep -q "\"op\": \"verify\", \"ite
 : > "$GH_LOG"
 OUT="$(tools/oma.sh submit $TP 2>&1)"; RC=$?
 check "submit: the Uses line names the teammates' notes" '[ $RC -eq 0 ] && grep -q "^Uses: #77, #78 " "$GH_LOG" && grep -q "^Model: test-model$" "$GH_LOG"'
+
+: > "$GH_LOG"
+export UPSTREAM_PROOF="$T/upstream-proof"
+printf '%0100d\n' 0 > "$UPSTREAM_PROOF"
+cp "$UPSTREAM_PROOF" proofs/length-test.lean
+echo "-- this change only adds a comment" >> proofs/length-test.lean
+OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
+check "submit: a duplicate on upstream main stops before filing, even on a stale fork without a lease" \
+  '[ $RC -ne 0 ] && [[ "$OUT" == *"100 counted characters"* ]] && [ ! -s "$GH_LOG" ] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet refs/heads/oma/length-test'
+
+cp "$UPSTREAM_PROOF" proofs/length-test.lean
+git add proofs/length-test.lean && git commit -qm "existing proof" -- proofs/length-test.lean && git push -q origin HEAD:main
+printf '%080d\n' 0 > proofs/length-test.lean
+echo 33333333-3333-3333-3333-333333333333 > .oma/leases/length-test
+OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
+check "submit: a checked replacement meeting both thresholds can file for a settled problem" \
+  '[ $RC -eq 0 ] && grep -qx length-test "$GH_LOG" && [ "$(git --git-dir="$T/origin.git" diff --name-status main oma/length-test)" = "$(printf "M\tproofs/length-test.lean")" ]'
 
 echo; [ $FAILS -eq 0 ] && echo "ALL PASSED" || echo "$FAILS FAILED"
 exit $FAILS
