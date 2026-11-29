@@ -704,21 +704,20 @@ theorem bounded_repeated_and_simple_intervals (r k : ℕ) (F : ℕ → ℕ) :
     obtain ⟨b,bm,lo,up⟩ := cover p pf p2 (by omega)
     exact ⟨b,Finset.mem_insert_of_mem (Finset.mem_union_left _ bm),lo,up.trans (le_max_right ..)⟩
 
-
-private lemma choose_power_intervals (d : ℕ) (P : Finset ℕ) (pos : ∀ p∈P, 0<p) :
-    ∃ T ⊆ P, (∀ x∈T, ∀ y∈T, x<y → x^(d+1)<y^d) ∧
-      ∀ p∈P, ∃ x∈T, x≤p ∧ p^d≤x^(d+1) := by
+private lemma choose_ordered_cover (far : ℕ → ℕ → Prop) (P : Finset ℕ)
+    (self : ∀ x∈P, ¬far x x) :
+    ∃ T ⊆ P, (∀ x∈T, ∀ y∈T, x<y → far x y) ∧
+      ∀ p∈P, ∃ x∈T, x≤p ∧ ¬far x p := by
   classical
   induction P using Finset.strongInductionOn with
   | _ P ih =>
     by_cases ne : P.Nonempty
     · let x := P.min' ne
       have xm : x∈P := P.min'_mem ne
-      have xp := pos x xm
-      let R := P.filter (fun p => x^(d+1)<p^d)
-      have rx : x∉R := fun mem => (not_lt_of_ge (Nat.pow_le_pow_right (by omega : 0<x) (Nat.le_succ d))) (Finset.mem_filter.mp mem).2
+      let R := P.filter (far x)
+      have rx : x∉R := fun m => self x xm (Finset.mem_filter.mp m).2
       obtain ⟨T,sub,sep,cov⟩ := ih R ((Finset.ssubset_iff_of_subset (Finset.filter_subset ..)).mpr ⟨x,xm,rx⟩)
-        (fun p hp => pos p (Finset.mem_filter.mp hp).1)
+        (fun p hp => self p (Finset.mem_filter.mp hp).1)
       refine ⟨insert x T,Finset.insert_subset xm (sub.trans (Finset.filter_subset ..)),?_,?_⟩
       · intro a ha b hb ab
         rcases Finset.mem_insert.mp ha with rfl | at'
@@ -729,10 +728,10 @@ private lemma choose_power_intervals (d : ℕ) (P : Finset ℕ) (pos : ∀ p∈P
           · exact (not_lt_of_ge (P.min'_le a (Finset.mem_filter.mp (sub at')).1) ab).elim
           · exact sep a at' b bt ab
       · intro p hp
-        by_cases far : x^(d+1)<p^d
-        · obtain ⟨a,am,lo,up⟩ := cov p (Finset.mem_filter.mpr ⟨hp,far⟩)
+        by_cases outside : far x p
+        · obtain ⟨a,am,lo,up⟩ := cov p (Finset.mem_filter.mpr ⟨hp,outside⟩)
           exact ⟨a,Finset.mem_insert_of_mem am,lo,up⟩
-        · exact ⟨x,Finset.mem_insert_self ..,P.min'_le p hp,by omega⟩
+        · exact ⟨x,Finset.mem_insert_self ..,P.min'_le p hp,outside⟩
     · have nil := Finset.not_nonempty_iff_eq_empty.mp ne
       subst P
       simp
@@ -745,10 +744,51 @@ theorem power_separated_primes_of_large (k : ℕ) : ∃ d U : ℕ, 0<d ∧ ∀ {
   obtain ⟨d,U,dp,bound⟩ := bounded_of_prime_power_intervals k
   refine ⟨d,U,dp,?_⟩
   intro n h large
-  obtain ⟨T,sub,sep,cov⟩ := choose_power_intervals d n.primeFactors (fun p hp => (Nat.prime_of_mem_primeFactors hp).pos)
+  obtain ⟨T,sub,sep,cov⟩ := choose_ordered_cover (fun x y => x^(d+1)<y^d) n.primeFactors
+    (fun p hp => not_lt_of_ge (Nat.pow_le_pow_right (Nat.prime_of_mem_primeFactors hp).pos (Nat.le_succ d)))
   refine ⟨T,sub,?_,sep⟩
   by_contra! small
-  exact (not_le_of_gt large) (bound h T small cov)
+  exact (not_le_of_gt large) (bound h T small (fun p hp => by simpa only [not_lt] using cov p hp))
+
+/-- With boundedly many repeated odd primes, arbitrarily many separated simple
+odd primes must already occur below a cutoff independent of the candidate.
+The prescribed separation and the starting point can both be arbitrary. -/
+theorem separated_simple_primes_below_of_repeated_count (r k L : ℕ) (F : ℕ → ℕ) :
+    ∃ B U : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
+      ((n.primeFactors.erase 2).filter (fun p => p^2∣n)).card≤r → U<n →
+      ∃ T ⊆ n.primeFactors, k<T.card ∧
+        (∀ p∈T, p≠2 ∧ n.factorization p=1 ∧ L<p ∧ p≤B) ∧
+        (∀ x∈T, ∀ y∈T, x<y → F x<y) := by
+  classical
+  by_contra! fail
+  have bad (b : ℕ) := fail b b
+  choose N good rep large misses using bad
+  let G (b : ℕ) := max (max L (N b)) (max b (F b))
+  obtain ⟨U,cap⟩ := bounded_repeated_and_simple_intervals r (k+2) G
+  let n := N U
+  let P := n.primeFactors.filter (fun p => p≠2 ∧ n.factorization p=1 ∧ L<p ∧ p≤U)
+  obtain ⟨T,sub,sep,cov⟩ := choose_ordered_cover (fun x y => max x (F x)<y) P
+    (fun x _ => not_lt_of_ge (le_max_left ..))
+  have subset : T ⊆ n.primeFactors := sub.trans (Finset.filter_subset ..)
+  have small : T.card≤k := by
+    by_contra! many
+    have neg := misses U T subset many (fun p hp => (Finset.mem_filter.mp (sub hp)).2)
+    obtain ⟨x,hx,y,hy,xy,le⟩ := neg
+    exact (not_lt_of_ge le) ((le_max_right ..).trans_lt (sep x hx y hy xy))
+  apply (not_le_of_gt (large U))
+  apply cap (good U) (rep U)
+  refine ⟨insert 0 (insert U T),?_,?_⟩
+  · have h₁ := Finset.card_insert_le 0 (insert U T)
+    have h₂ := Finset.card_insert_le U T
+    omega
+  · intro p hp p2 ps
+    by_cases lo : p≤L
+    · exact ⟨0,Finset.mem_insert_self ..,Nat.zero_le _,lo.trans ((le_max_left ..).trans (le_max_left ..))⟩
+    by_cases hi : U<p
+    · have pn : p≤N U := Nat.le_of_dvd (good U).2 (Nat.dvd_of_mem_primeFactors hp)
+      exact ⟨U,Finset.mem_insert_of_mem (Finset.mem_insert_self ..),hi.le,pn.trans ((le_max_right ..).trans (le_max_left ..))⟩
+    obtain ⟨x,hx,xp,up⟩ := cov p (Finset.mem_filter.mpr ⟨hp,p2,ps,by omega,by omega⟩)
+    exact ⟨x,Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hx),xp,(le_of_not_gt up).trans (le_max_right ..)⟩
 
 
 /-- Bounding the number of occupied dyadic prime intervals is enough for
