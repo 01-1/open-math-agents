@@ -10,7 +10,8 @@ Instead of lifting points to homogeneous coordinates with center-dependent
 ratios, this reduction works directly in the affine plane. The first step
 extracts a four-partite rainbow family of k-point lines, where each part
 meets every selected line in a single point; this holds unconditionally by a
-random four-coloring argument. The second step asks for a dense subfamily on
+random colouring with five colours: four parts and a fifth discard colour for the
+other k - 4 points of each line. The second step asks for a dense subfamily on
 which the intrinsic affine Menelaus ratio around every triangle of lines takes
 boundedly many values. From these two hypotheses, each rainbow line canonically
 yields an ordered triple of points whose unique affine division parameter
@@ -28,9 +29,9 @@ namespace OMA.R_Erdos588_erdos_588_R1_H1_R2
 open EuclideanGeometry SimpleGraph.TripartiteFromTriangles
 open scoped Classical
 
-/-- Every dense family of k-point lines admits a four-part partition of the
-point set such that a positive proportion of the k-point lines are rainbow,
-meeting each of the four parts in exactly one point. -/
+/-- Every dense family of k-point lines admits four pairwise disjoint subsets of the
+point set (not necessarily covering it) such that a positive proportion of the k-point
+lines are rainbow, meeting each of the four subsets in exactly one point. -/
 def H1 : Prop :=
   ∀ k : ℕ, 4 ≤ k → ∀ δ : ℝ, 0 < δ → ∃ ρ : ℝ, 0 < ρ ∧ ∃ N : ℕ,
     ∀ S : Finset ℝ², N ≤ S.card → NonCollinearFor (k + 1) (S : Set ℝ²) →
