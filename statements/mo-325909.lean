@@ -30,9 +30,9 @@ def grid {k : ℕ} (a : Fin k → ℝ) : Set ℝ :=
 
 /-- In the nontrivial case singled out in the source, the exact minimum area
 among all anchored placements is attained by a placement on the finite grid. -/
-theorem main (n : ℕ) (a b : Fin (n + 2) → ℝ)
-    (hpos : ∀ i, 0 < a i ∧ 0 < b i)
-    (hnontriv : ∀ i, ¬ (a 0 + a 1 ≤ a i ∧ b 0 + b 1 ≤ b i)) :
+theorem main : ∀ (n : ℕ) (a b : Fin (n + 2) → ℝ),
+    (∀ i, 0 < a i ∧ 0 < b i) →
+    (∀ i, ¬ (a 0 + a 1 ≤ a i ∧ b 0 + b 1 ≤ b i)) →
     ∃ x y : Fin (n + 2) → ℝ, anchored a b x y ∧
       (∀ i, x i ∈ grid a ∧ x i ∈ Set.Icc 0 (a i) ∧
             y i ∈ grid b ∧ y i ∈ Set.Icc 0 (b i)) ∧
