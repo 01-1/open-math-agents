@@ -29,8 +29,8 @@ and unitary-perfect identities are those in the imported merged reductions.
 
 /-!
 Exponent restrictions for the sole repeated odd prime 11.
-The 7321 → 523 → 131 closure chain was found during the hard019
-collaboration. All finite arithmetic below is checked by the Lean kernel.
+The previously known 7321 → 523 → 131 closure chain is used here with
+the compulsory prime 5. All finite arithmetic below is checked by the Lean kernel.
 -/
 
 namespace No13ElevenCompletion
@@ -1008,7 +1008,7 @@ private theorem product_peel_one (S : Finset ℕ) (β : ℕ → ℚ) (x : ℕ) (
   by_cases h : x∈S
   · rw [← Finset.mul_prod_erase _ _ h]
     exact mul_le_mul_of_nonneg_right hb hn
-  · rw [Finset.erase_eq_of_not_mem h]
+  · rw [Finset.erase_eq_of_notMem h]
     have hn' : 0≤∏ q∈S,β q := Finset.prod_nonneg hβ
     simpa using mul_le_mul_of_nonneg_right hb1 hn'
 
@@ -1045,7 +1045,7 @@ private theorem mersenne_cap (V : Finset ℕ) (β : ℕ → ℚ)
         norm_num [K, Finset.prod_insert, b3, b7, b31, b127, b8191]
         <;> ring
   have hlarge : (∏ p∈B,β p) ≤ (fun s : ℕ => (2:ℚ)^s/(2^s-3)) 17 := by
-    have shape (p : ℕ) (hp : p∈B) : ∃ i : ℕ, 8≤i ∧ p+1=2*4^i := by
+    have shape (p : ℕ) (hp : p∈B) : ∃ i : ℕ, 8 ≤ i ∧ p+1=2*4^i := by
       have pn := (mem_filter.mp hp).2
       have pV := hBV hp
       obtain ⟨k,hk⟩ := hshape p pV
@@ -1058,19 +1058,17 @@ private theorem mersenne_cap (V : Finset ℕ) (β : ℕ → ℚ)
           | succ n =>
             rw [pow_succ] at hk
             omega
-        have n3 : p≠3 := by intro h; exact pn (h ▸ by decide)
+        have n3 : p≠3 := by
+          rintro rfl
+          exact pn (by decide)
         omega
-      have k17 : 17≤k := by
-        by_contra! h
-        have table : ∀ k : Fin 17, let p := 2^k.val-1
-            p.Prime → p∈({3,7,31,127,8191}:Finset ℕ) := by decide +kernel
-        have hEq : 2^k-1=p := by omega
-        have c := table ⟨k,h⟩
-        dsimp only at c
-        rw [hEq] at c
-        exact pn (c (hP p pV))
-      obtain ⟨i,hi,hp4⟩ := mersenne_odd_form (hP p pV) p3 hk
-      exact ⟨i,by omega,hp4⟩
+      obtain ⟨i,_,hp4⟩ := mersenne_odd_form (hP p pV) p3 hk
+      refine ⟨i, ?_, hp4⟩
+      by_contra! hi
+      have hEq : p = 2*4^i-1 := by omega
+      have pp := hP p pV
+      rw [hEq] at pn pp
+      interval_cases i <;> first | exact pn (by decide) | norm_num at pp
     have ht := odd_dyadic_tail (Q:=B) (β:=β) (k₀:=8) (by decide) shape
       (fun p h => hβ p (hBV h))
     norm_num at ht ⊢
@@ -1078,8 +1076,10 @@ private theorem mersenne_cap (V : Finset ℕ) (β : ℕ → ℚ)
   have hp : ∏ p∈V,β p = (∏ p∈A,β p)*(∏ p∈B,β p) :=
     (Finset.prod_filter_mul_prod_filter_not V (·∈K) β).symm
   rw [hp]
+  have ha0 : 0 ≤ (∏ p∈A,β p) :=
+    Finset.prod_nonneg fun p h => (hβ p (Finset.mem_filter.mp h).1).1
   exact mul_le_mul hsmall hlarge
-    (Finset.prod_nonneg fun p h => (hβ p (hBV h)).1) (by positivity)
+    (Finset.prod_nonneg fun p h => (hβ p (hBV h)).1) (ha0.trans hsmall)
 
 
 set_option maxHeartbeats 1200000 in
@@ -1089,7 +1089,7 @@ private theorem ratI_pow_le {p m n : ℕ} (hp : 0<p) (hmn : m≤ n) :
   try dsimp only
   have hpos : (0:ℚ) < ((p^m : ℕ):ℚ) := by exact_mod_cast (pow_pos hp m)
   have hle : ((p^m : ℕ):ℚ) ≤ ((p^n : ℕ):ℚ) := by exact_mod_cast (Nat.pow_le_pow_right hp hmn)
-  exact add_le_add_left (one_div_le_one_div_of_le hpos hle) 1
+  exact add_le_add_right (one_div_le_one_div_of_le hpos hle) 1
 
 end E1052Force241
 
