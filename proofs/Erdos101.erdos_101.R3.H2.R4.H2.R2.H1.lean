@@ -80,3 +80,5 @@ end PairCount
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R4_H2_R2.H1 := by
   intro U
   exact PairCount.twelve_mul_lines4_le U
+
+-- re-run check now that the split has merged
