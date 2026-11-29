@@ -1,21 +1,10 @@
 import OMAStatements.S_oeis_a001845
-import Mathlib
+import Mathlib.Tactic.Ring
 
-open PowerSeries in
+open PowerSeries OMA.S_oeis_a001845 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a001845.main := by
-  have hD : ((1 : PowerSeries ℚ) - X) ^ 4
-      = C 1 * X ^ 0 + C (-4) * X ^ 1 + C 6 * X ^ 2 + C (-4) * X ^ 3 + C 1 * X ^ 4 := by
-    simp only [map_neg, map_ofNat, map_one]; ring
-  have hN : ((1 : PowerSeries ℚ) + X) ^ 3
-      = C 1 * X ^ 0 + C 3 * X ^ 1 + C 3 * X ^ 2 + C 1 * X ^ 3 := by
-    simp only [map_ofNat, map_one]; ring
-  rw [hD, hN]
-  ext n
-  simp only [mul_add, map_add, ← mul_assoc, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mul_C,
-    PowerSeries.coeff_mk]
-  rcases n with _ | _ | _ | _ | n
-  · simp [OMA.S_oeis_a001845.a]
-  · simp [OMA.S_oeis_a001845.a]; norm_num
-  · simp [OMA.S_oeis_a001845.a]; norm_num
-  · simp [OMA.S_oeis_a001845.a]; norm_num
-  · simp [OMA.S_oeis_a001845.a]; ring
+  ring_nf
+  ext1 n
+  rcases n with _ | _ | _ | _ | n <;>
+    simp (disch := omega) [a, coeff_X, coeff_X_pow, coeff_one,
+      coeff_mul_X_pow', coeff_succ_mul_X] <;> ring
