@@ -1,224 +1,181 @@
 import OMAStatements.S_oeis_a372015
 import Mathlib
 
-namespace LTS_A372015
+/-!
+Proof of John Tyler Rascoe's A372015 conjecture (July 30, 2024).
+Source: https://oeis.org/A372015.
 
-open Finset PowerSeries OMA.S_oeis_a372015
+The statement counts a marked adjacent pair by a left composition, a
+same-color pair, and a right composition. Their generating functions
+are multiplied. The independent enumeration verification is preserved
+in the earlier research artifact linked in the pull request.
 
-noncomputable def Q (a : ℕ → ℕ) : PowerSeries ℚ := PowerSeries.mk fun n => (a n : ℚ)
+The first recurrence gives (1-3X+X²)G=(1-X)². The middle-pair recurrence
+M(n+2)=M(n)+n+1 gives (1-X)²(1-X²)M=X². The product of the Fibonacci number
+and its self-convolution satisfies the resulting fifth-order recurrence.
+Equality of their power series proves the statement for every n.
 
-theorem qcoeff (a : ℕ → ℕ) (n : ℕ) : coeff n (Q a) = a n := by
-  simp [Q]
+The color convention and standard composition counts appear in Agarwal
+(2000), OEIS A088305, and Hopkins–Wang, JIS 27 (2024), Article 24.7.8.
+A375100 also records a bivariate generating function for this statistic.
+The source review found no published proof of this exact Fibonacci-product
+identity. These standard ingredients are not claimed as new results.
+-/
 
-theorem constant_nat (n : ℕ) : PowerSeries.C (n : ℚ) = (n : PowerSeries ℚ) :=
-  map_natCast (PowerSeries.C (R := ℚ)) n
+open OMA.S_oeis_a372015
+namespace A372015Proof
 
-theorem scaled_coeff (p : PowerSeries ℚ) (c : ℚ) (i n : ℕ) :
-    coeff n (p * (PowerSeries.C c * X ^ i)) =
-      if i ≤ n then coeff (n-i) p * c else 0 := by
-  rw [← mul_assoc, coeff_mul_X_pow']
-  split_ifs <;> simp
+def w (r k : ℕ) : ℕ := ((completions r k).map List.prod).sum
 
-def weight (r k : ℕ) : ℕ := ((completions r k).map List.prod).sum
+def uv : ℕ → ℕ × ℕ
+  | 0 => (1,0)
+  | n+1 => (2*(uv n).1+(uv n).2, (uv n).1+(uv n).2)
 
-theorem sum_products (xs : List (List ℕ)) (k : ℕ) :
-    (xs.map (fun x => k * x.prod)).sum = k * (xs.map List.prod).sum := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih => simp [ih, Nat.mul_add]
-
-theorem weight_step (r k : ℕ) :
-    weight (r+1) k = weight r (k+1) + k * weight r 1 := by
-  simp only [weight, completions, List.map_append, List.sum_append, List.map_map, Function.comp_def,
-    List.prod_cons, sum_products]
-
-theorem weight_linear (r k : ℕ) : weight r (k+2) + weight r k = 2 * weight r (k+1) := by
+lemma w_eq (r k : ℕ) : w r k = (uv r).1 * k + (uv r).2 := by
   induction r generalizing k with
-  | zero => simp [weight, completions] <;> omega
+  | zero => simp [w, completions, uv]
   | succ r ih =>
-      rw [weight_step, weight_step, weight_step]
-      have h := ih (k+1)
-      nlinarith
+    have h : w (r+1) k = w r (k+1) + k * w r 1 := by
+      simp [w, completions, List.map_map, Function.comp_def, List.sum_map_mul_left]
+    rw [h, ih, ih]
+    simp only [uv]
+    ring
 
-theorem color_step (n : ℕ) :
+lemma count_uv (n : ℕ) : coloredCount (n+1) = (uv n).1 + (uv n).2 := by
+  simpa [coloredCount, compositions, w] using w_eq n 1
+
+lemma count_rec (n : ℕ) :
     coloredCount (n+3) + coloredCount (n+1) = 3 * coloredCount (n+2) := by
-  change weight (n+2) 1 + weight n 1 = 3 * weight (n+1) 1
-  rw [weight_step (n+1) 1, weight_step n 2, weight_step n 1]
-  have h := weight_linear n 1
-  norm_num at h ⊢
-  omega
-
-theorem pairs_step (n : ℕ) : pairChoices (n+2) = pairChoices n + n + 1 := by
-  unfold pairChoices
-  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  rw [sum_range_succ (n := n+2), sum_range_succ' (n := n+1)]
-  simp only [Nat.sub_self, _root_.min_zero, zero_min, add_zero]
-  have h :
-      (∑ i ∈ range (n+1), min (i+1) (n+2-(i+1))) =
-      ∑ i ∈ range (n+1), (min i (n-i) + 1) := by
-    refine sum_congr rfl fun i hi => ?_
-    have : i ≤ n := by simpa using hi
-    omega
-  rw [h, sum_add_distrib]
-  simp [add_assoc]
-
-theorem color_series :
-    Q coloredCount * (1 - PowerSeries.C 3 * X + X ^ 2) = (1 - X) ^ 2 := by
-  have hpoly : (1 - X : PowerSeries ℚ) ^ 2 = 1 - PowerSeries.C 2 * X + X ^ 2 := by
-    rw [show PowerSeries.C (2 : ℚ) = (2 : PowerSeries ℚ) from constant_nat 2]
-    ring
-  rw [hpoly]
-  apply PowerSeries.ext
-  intro n
-  rw [show (1 - PowerSeries.C 3 * X + X^2 : PowerSeries ℚ) =
-    1 - PowerSeries.C 3 * X^1 + PowerSeries.C 1 * X^2 by simp]
-  simp only [mul_add, mul_sub, mul_one, map_add, map_sub, scaled_coeff, qcoeff, coeff_one,
-    coeff_X_pow, coeff_X, coeff_C_mul]
-  rcases n with _ | _ | _ | n
-  · norm_num [coloredCount, compositions, completions]
-  · norm_num [coloredCount, compositions, completions]
-  · norm_num [coloredCount, compositions, completions]
-  · have h : (coloredCount (n+3) : ℚ) + coloredCount (n+1) = 3 * coloredCount (n+2) := by
-      exact_mod_cast (color_step n)
-    simp
-    linarith
-
-theorem arithmetic_series :
-    Q (fun n => n+1) * (1 - X)^2 = 1 := by
-  have hpoly : (1 - X : PowerSeries ℚ) ^ 2 =
-      1 - PowerSeries.C 2 * X ^ 1 + PowerSeries.C 1 * X ^ 2 := by
-    rw [show PowerSeries.C (2 : ℚ) = (2 : PowerSeries ℚ) from constant_nat 2]
-    simp <;> ring
-  rw [hpoly]
-  apply PowerSeries.ext
-  intro n
-  simp only [mul_add, mul_sub, mul_one, map_add, map_sub, scaled_coeff, qcoeff, coeff_one]
-  rcases n with _ | _ | n
-  · norm_num
-  · norm_num
-  · simp
-    ring
-
-theorem pair_series_first :
-    Q pairChoices * (1 - X^2) = Q (fun n => n+1) * X^2 := by
-  apply PowerSeries.ext
-  intro n
-  simp only [mul_sub, mul_one, map_sub, coeff_mul_X_pow', qcoeff]
-  rcases n with _ | _ | n
-  · have h : pairChoices 0 = 0 := by decide +kernel
-    norm_num [h]
-  · have h : pairChoices 1 = 0 := by decide +kernel
-    norm_num [h]
-  · have h : (pairChoices (n+2) : ℚ) = pairChoices n + (n : ℚ) + 1 := by
-      exact_mod_cast (pairs_step n)
-    simp
-    linarith
-
-theorem pair_series :
-    Q pairChoices * ((1 - X)^2 * (1 - X^2)) = X^2 := by
-  calc
-    _ = (Q pairChoices * (1 - X^2)) * (1 - X)^2 := by ring
-    _ = (Q (fun n => n+1) * (1 - X)^2) * X^2 := by rw [pair_series_first]; ring
-    _ = _ := by rw [arithmetic_series, one_mul]
-
-theorem total_series :
-    Q totalPairs = Q coloredCount * (Q pairChoices * Q coloredCount) := by
-  apply PowerSeries.ext
-  intro n
-  simp [totalPairs, coeff_mul, qcoeff, Nat.cast_sum, Nat.cast_mul]
-
-theorem total_identity :
-    Q totalPairs * ((1 + X)^2 * (1 - 3*X + X^2)^2) = X^2 - X^4 := by
-  have hne : ((1 - (X : PowerSeries ℚ))^2 * (1 - X^2)) ≠ 0 := by
-    intro h
-    have ht := congrArg (constantCoeff (R := ℚ)) h
-    simp at ht
-  apply mul_right_cancel₀ hne
-  have hc : Q coloredCount * (1 - 3*X + X^2) = (1-X)^2 := by
-    simpa only [show PowerSeries.C (3 : ℚ) = (3 : PowerSeries ℚ) from constant_nat 3] using color_series
-  calc
-    _ = (Q coloredCount * (1 - 3*X + X^2))^2 *
-          (Q pairChoices * ((1 - X)^2 * (1 - X^2))) * (1 + X)^2 := by
-        rw [total_series]; ring
-    _ = _ := by rw [hc, pair_series]; ring
-
-theorem fib_step (n : ℕ) : (Nat.fib (n+2) : ℚ) = Nat.fib n + Nat.fib (n+1) := by
-  exact_mod_cast (Nat.fib_add_two (n := n))
-
-theorem fib_series : Q Nat.fib * (1 - X - X^2) = X := by
-  rw [show (1 - X - X^2 : PowerSeries ℚ) =
-    1 - PowerSeries.C 1 * X ^ 1 - PowerSeries.C 1 * X ^ 2 by simp]
-  apply PowerSeries.ext
-  intro n
-  simp only [mul_sub, mul_one, map_sub, scaled_coeff, qcoeff, coeff_X]
-  rcases n with _ | _ | n
-  · norm_num
-  · norm_num
-  · have h := fib_step n
-    simp
-    linarith
-
-theorem convolution_series : Q fibConvolution = (Q Nat.fib)^2 := by
-  rw [pow_two]
-  apply PowerSeries.ext
-  intro n
-  simp [fibConvolution, coeff_mul, qcoeff, Nat.cast_sum, Nat.cast_mul]
-
-theorem convolution_identity : Q fibConvolution * (1 - X - X^2)^2 = X^2 := by
-  rw [convolution_series, ← mul_pow, fib_series]
-
-theorem convolution_step (n : ℕ) :
-    (fibConvolution (n+4) : ℚ) = 2 * fibConvolution (n+3) + fibConvolution (n+2) -
-      2 * fibConvolution (n+1) - fibConvolution n := by
-  have h := congrArg (coeff (R := ℚ) (n+4)) convolution_identity
-  have hp : (1 - X - X^2 : PowerSeries ℚ)^2 =
-      1 - PowerSeries.C 2 * X^1 - PowerSeries.C 1 * X^2 +
-        PowerSeries.C 2 * X^3 + PowerSeries.C 1 * X^4 := by
-    rw [show PowerSeries.C (2 : ℚ) = (2 : PowerSeries ℚ) from constant_nat 2]
-    simp <;> ring
-  rw [hp] at h
-  simp only [mul_add, mul_sub, mul_one, map_add, map_sub, scaled_coeff, qcoeff, coeff_X_pow] at h
-  simp at h
-  linarith
-
-theorem total_step (n : ℕ) :
-    (totalPairs (n+6) : ℚ) = 4 * totalPairs (n+5) - 10 * totalPairs (n+3) +
-      4 * totalPairs (n+1) - totalPairs n := by
-  have h := congrArg (coeff (R := ℚ) (n+6)) total_identity
-  have hp : ((1 + X)^2 * (1 - 3*X + X^2)^2 : PowerSeries ℚ) =
-      1 - PowerSeries.C 4 * X^1 + PowerSeries.C 10 * X^3 -
-        PowerSeries.C 4 * X^5 + PowerSeries.C 1 * X^6 := by
-    rw [show PowerSeries.C (4 : ℚ) = (4 : PowerSeries ℚ) from constant_nat 4,
-      show PowerSeries.C (10 : ℚ) = (10 : PowerSeries ℚ) from constant_nat 10]
-    simp <;> ring
-  rw [hp] at h
-  simp only [mul_add, mul_sub, mul_one, map_add, map_sub, scaled_coeff, qcoeff, coeff_X_pow] at h
-  simp at h
-  linarith
-
-def product (n : ℕ) : ℕ := Nat.fib n * fibConvolution n
-
-theorem product_step (n : ℕ) :
-    (product (n+6) : ℚ) = 4 * product (n+5) - 10 * product (n+3) +
-      4 * product (n+1) - product n := by
-  simp only [product, Nat.cast_mul, fib_step (n+4), fib_step (n+3), fib_step (n+2),
-    fib_step (n+1), fib_step n,
-    convolution_step (n+2), convolution_step (n+1), convolution_step n]
+  simp only [show n+3=(n+2)+1 by omega, show n+2=(n+1)+1 by omega, count_uv, uv]
   ring
 
-theorem identity (n : ℕ) : totalPairs n = product n := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-      by_cases hn : n < 6
-      · interval_cases n <;> decide +kernel
-      · apply Nat.cast_injective (R := ℚ)
-        rw [show n = (n-6)+6 by omega, total_step, product_step]
-        rw [ih ((n-6)+5) (by omega), ih ((n-6)+3) (by omega),
-          ih ((n-6)+1) (by omega), ih (n-6) (by omega)]
+lemma pair_range (n : ℕ) : pairChoices n = ∑ k ∈ Finset.range (n+1), min k (n-k) := by
+  simp [pairChoices, Finset.Nat.sum_antidiagonal_eq_sum_range_succ]
 
-end LTS_A372015
+lemma pair_rec (n : ℕ) : pairChoices (n+2) = pairChoices n + n+1 := by
+  rw [pair_range, pair_range, show n+2+1=(n+2)+1 by omega, Finset.sum_range_succ]
+  simp only [Nat.sub_self, Nat.min_zero, add_zero]
+  rw [show n+2=(n+1)+1 by omega, Finset.sum_range_succ']
+  simp only [Nat.zero_min]
+  have h : ∀ k ∈ Finset.range (n+1), min (k+1) (n+2-(k+1)) = min k (n-k)+1 := by
+    intro k hk
+    have hk' := Finset.mem_range.mp hk
+    rw [show n+2-(k+1)=(n-k)+1 by omega, Nat.add_min_add_right]
+  simp_rw [Finset.sum_congr rfl h]
+  simp [Finset.sum_add_distrib, Nat.add_assoc]
 
-open OMA.S_oeis_a372015 in
+lemma conv_step (n : ℕ) : fibConvolution (n+1) =
+    ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n, Nat.fib (p.1+1) * Nat.fib p.2 := by
+  simp [fibConvolution, Finset.Nat.sum_antidiagonal_succ]
+
+lemma conv_rec (n : ℕ) : fibConvolution (n+2) =
+    fibConvolution (n+1) + fibConvolution n + Nat.fib (n+1) := by
+  rw [show n+2=(n+1)+1 by omega, conv_step, Finset.Nat.sum_antidiagonal_succ]
+  simp only [Nat.zero_add, Nat.fib_one, one_mul, Nat.add_assoc, Nat.fib_add_two,
+    add_mul, Finset.sum_add_distrib]
+  rw [← conv_step]
+  unfold fibConvolution
+  omega
+
+open PowerSeries
+
+def G : PowerSeries ℤ := mk fun n => (coloredCount n : ℤ)
+def M : PowerSeries ℤ := mk fun n => (pairChoices n : ℤ)
+def H : PowerSeries ℤ := mk fun n => (Nat.fib n * fibConvolution n : ℤ)
+noncomputable def Q : PowerSeries ℤ := 1 - 3*X + X^2
+
+lemma G_eq : Q * G = (1-X)^2 := by
+  have lhs : Q * G = G - C 3*(G*X^1) + G*X^2 := by
+    norm_num [Q, map_ofNat]; ring
+  have rhs : ((1-X)^2 : PowerSeries ℤ) = C 1 - C 2*X^1 + X^2 := by
+    norm_num [map_ofNat]; ring
+  rw [lhs,rhs]
+  ext n
+  simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', G, coeff_mk, coeff_C,
+    coeff_X_pow]
+  by_cases hn : 3 ≤ n
+  · simp (disch := omega) only [if_pos, if_neg]
+    have h := count_rec (n-3)
+    have he : n-3+3=n := by omega
+    have he1 : n-3+1=n-2 := by omega
+    have he2 : n-3+2=n-1 := by omega
+    rw [he,he1,he2] at h
+    have hz : (coloredCount n:ℤ)+(coloredCount (n-2):ℤ)=3*(coloredCount (n-1):ℤ) := by exact_mod_cast h
+    linarith
+  · interval_cases n <;> norm_num [coloredCount, compositions, completions]
+
+lemma M_eq : (1-X)^2 * (1-X^2) * M = X^2 := by
+  have lhs : (1-X)^2 * (1-X^2) * M = M - C 2*(M*X^1) + C 2*(M*X^3) - M*X^4 := by
+    norm_num [map_ofNat]; ring
+  rw [lhs]
+  ext n
+  simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', M, coeff_mk, coeff_X_pow]
+  by_cases hn : 4 ≤ n
+  · simp (disch := omega) only [if_pos, if_neg]
+    have h0 := pair_rec (n-4)
+    have h1 := pair_rec (n-3)
+    have h2 := pair_rec (n-2)
+    have e0 : n-4+2=n-2 := by omega
+    have e1 : n-3+2=n-1 := by omega
+    have e2 : n-2+2=n := by omega
+    rw [e0] at h0
+    rw [e1] at h1
+    rw [e2] at h2
+    omega
+  · interval_cases n <;> norm_num [pairChoices, Finset.Nat.antidiagonal_zero,
+      Finset.Nat.antidiagonal_succ]
+
+lemma h_rec (n : ℕ) :
+    (Nat.fib (n+5):ℤ) * fibConvolution (n+5)
+      - 5 * (Nat.fib (n+4):ℤ) * fibConvolution (n+4)
+      + 5 * (Nat.fib (n+3):ℤ) * fibConvolution (n+3)
+      + 5 * (Nat.fib (n+2):ℤ) * fibConvolution (n+2)
+      - 5 * (Nat.fib (n+1):ℤ) * fibConvolution (n+1)
+      + (Nat.fib n:ℤ) * fibConvolution n = 0 := by
+  simp only [Nat.fib_add_two, conv_rec, Nat.cast_add]
+  ring
+
+lemma H_eq : (1+X)*Q^2*H = X^2*(1-X) := by
+  have lhs : (1+X)*Q^2*H = H - C 5*(H*X^1) + C 5*(H*X^2)
+      + C 5*(H*X^3) - C 5*(H*X^4) + H*X^5 := by
+    norm_num [Q, map_ofNat]; ring
+  have rhs : (X^2*(1-X) : PowerSeries ℤ) = X^2-X^3 := by ring
+  rw [lhs,rhs]
+  ext n
+  simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', H, coeff_mk, coeff_X_pow]
+  by_cases hn : 5 ≤ n
+  · simp (disch := omega) only [if_pos, if_neg]
+    have h := h_rec (n-5)
+    have e5 : n-5+5=n := by omega
+    have e4 : n-5+4=n-1 := by omega
+    have e3 : n-5+3=n-2 := by omega
+    have e2 : n-5+2=n-3 := by omega
+    have e1 : n-5+1=n-4 := by omega
+    rw [e5,e4,e3,e2,e1] at h
+    linarith
+  · interval_cases n <;> norm_num [fibConvolution, Finset.Nat.antidiagonal_zero,
+      Finset.Nat.antidiagonal_succ, Nat.fib_add_two]
+
+lemma series_eq : G * (M*G) = H := by
+  have h : (1+X)*Q^2*(G*(M*G)) = X^2*(1-X) := by
+    calc
+      _ = (1+X)*(Q*G)^2*M := by ring
+      _ = (1+X)*((1-X)^2)^2*M := by rw [G_eq]
+      _ = (1-X)*((1-X)^2*(1-X^2)*M) := by ring
+      _ = _ := by rw [M_eq]; ring
+  have hn : (1+X)*Q^2 ≠ 0 := by
+    intro hz
+    have h0 := congrArg (coeff 0) hz
+    norm_num [Q, coeff_mul, Finset.Nat.antidiagonal_zero] at h0
+  exact mul_left_cancel₀ hn (h.trans H_eq.symm)
+
+lemma total_eq (n : ℕ) : totalPairs n = Nat.fib n * fibConvolution n := by
+  have h := congrArg (coeff n) series_eq
+  simp only [coeff_mul, G, M, H, coeff_mk] at h
+  exact_mod_cast h
+
+end A372015Proof
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a372015.main := by
   intro n
-  exact LTS_A372015.identity (n+1)
+  exact A372015Proof.total_eq (n+1)

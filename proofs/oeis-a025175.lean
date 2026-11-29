@@ -106,43 +106,12 @@ lemma main' (R S : PowerSeries ℚ) (hR : R = 1 - 4 * X + 16 * X ^ 2)
   have key := mul_left_cancel₀ hg red
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
-  have tp0 : coeff (k + 4) (C (-12 : ℚ) * (d⁄dX ℚ A * X ^ 0)) =
-      (-12 : ℚ) * (coeff (k + 5) A * ((k : ℚ) + 5)) := by
-    have e : k + 4 = k + 4 + 0 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 4 + 1 = k + 5 by omega]; push_cast; ring)
-  have tp1 : coeff (k + 4) (C (72 : ℚ) * (d⁄dX ℚ A * X ^ 1)) =
-      (72 : ℚ) * (coeff (k + 4) A * ((k : ℚ) + 4)) := by
-    have e : k + 4 = k + 3 + 1 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 3 + 1 = k + 4 by omega]; push_cast; ring)
-  have tp2 : coeff (k + 4) (C (-288 : ℚ) * (d⁄dX ℚ A * X ^ 2)) =
-      (-288 : ℚ) * (coeff (k + 3) A * ((k : ℚ) + 3)) := by
-    have e : k + 4 = k + 2 + 2 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 2 + 1 = k + 3 by omega]; push_cast; ring)
-  have tp3 : coeff (k + 4) (C (384 : ℚ) * (d⁄dX ℚ A * X ^ 3)) =
-      (384 : ℚ) * (coeff (k + 2) A * ((k : ℚ) + 2)) := by
-    have e : k + 4 = k + 1 + 3 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 1 + 1 = k + 2 by omega]; push_cast; ring)
-  have tq1 : coeff (k + 4) (C (-144 : ℚ) * (A * X ^ 1)) = (-144 : ℚ) * coeff (k + 3) A := by
-    have e : k + 4 = k + 3 + 1 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have th1 : coeff (k + 4) (C (-24 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 1)) = 0 := by
-    have e : k + 4 = k + 3 + 1 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
   have hc := congrArg (coeff (k + 4)) key
-  simp only [map_add, map_zero, tp0, tp1, tp2, tp3, tq1, th1] at hc
-  have g0 : a (k + 3) = coeff (k + 5) A := by
-    rw [ha', show k + 3 + 2 = k + 5 by omega]
-  have g1 : a (k + 3 - 1) = coeff (k + 4) A := by
-    rw [ha', show k + 3 - 1 + 2 = k + 4 by omega]
-  have g2 : a (k + 3 - 2) = coeff (k + 3) A := by
-    rw [ha', show k + 3 - 2 + 2 = k + 3 by omega]
-  have g3 : a (k + 3 - 3) = coeff (k + 2) A := by
-    rw [ha', show k + 3 - 3 + 2 = k + 2 by omega]
-  rw [g0, g1, g2, g3]
+  simp (disch := omega) only [map_add, map_sub, map_zero, coeff_C_mul, coeff_mul_X_pow',
+    coeff_derivative, coeff_one, if_pos, if_neg, mul_zero, Nat.add_sub_assoc, Nat.reduceSub,
+    Nat.add_zero, Nat.add_assoc, Nat.reduceAdd] at hc
+  simp (disch := omega) only [ha', Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero,
+    Nat.add_assoc, Nat.reduceAdd]
   push_cast at hc ⊢
   linear_combination (-1 / 12 : ℚ) * hc
 

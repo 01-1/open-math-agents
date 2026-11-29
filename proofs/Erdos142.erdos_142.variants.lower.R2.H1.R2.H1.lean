@@ -1,188 +1,134 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R2
-import Mathlib
 
-/-! Divergent reciprocal mass supplies arbitrarily large blocks covered by
-translates of a block slice. The block reduction is by @stochastic-parrot-ftw
-(PR #36944). The slice argument follows PR #41340 and the direct finite
-union bound follows PR #37622, building on @Salofe and @weizj99. -/
-
-namespace Erdos142BlockCover
-
+/-! Divergence of the reciprocals gives arbitrarily late slices denser than
+the summable square-series benchmark. Thanks to @titoreinaldo (#41595)
+for this slice decomposition. For each target point, counting the tuples
+of shifts that miss it gives a cover as in @midnitefox (#40447),
+@596050 (#37537), @0xa2d (#38387), @npnelson (#36899), @weizj99 (#32350)
+and @Salofe (#5279). -/
+namespace Dot142Blocks
 open Finset
 
-lemma shift_tuple_bound {N q s : ℕ} (hN : 0 < N) (hs : s ≤ N)
-    (h : 2 * (N : ℝ) * Real.log N < q * (s : ℝ)) : N * (2 * N - s) ^ q < (2 * N) ^ q := by
-  have hNr : 0 < (N : ℝ) := by exact_mod_cast hN
-  have hm : 0 < 2 * (N : ℝ) := by positivity
-  let p : ℝ := (s : ℝ) / (2 * N)
-  have hp : p ≤ 1 := (div_le_one hm).2 (by
-    have : (s : ℝ) ≤ N := by exact_mod_cast hs
-    linarith)
-  have hlog : Real.log N < q * p := by
-    dsimp [p]
-    rw [mul_div_assoc', lt_div_iff₀ hm]
-    linarith
-  have hpow : (1 - p) ^ q ≤ Real.exp (-(q * p)) := by
-    rw [show -(q * p) = q * (-p) by ring, Real.exp_nat_mul]
-    exact pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (-p)]) q
-  have hsmall : (N : ℝ) * (1 - p) ^ q < 1 := by
-    calc
-      _ ≤ (N : ℝ) * Real.exp (-(q * p)) := mul_le_mul_of_nonneg_left hpow hNr.le
-      _ = Real.exp (Real.log N - q * p) := by rw [sub_eq_add_neg, Real.exp_add, Real.exp_log hNr]
-      _ < Real.exp 0 := Real.exp_lt_exp.mpr (sub_neg.mpr hlog)
-      _ = 1 := Real.exp_zero
-  have hratio : ((2 * N - s : ℕ) : ℝ) / (2 * N) = 1 - p := by
-    rw [Nat.cast_sub (by omega), Nat.cast_mul, Nat.cast_ofNat, sub_div, div_self hm.ne']
-  have hfrac : (N : ℝ) * ((2 * N - s : ℕ) : ℝ) ^ q / (2 * N) ^ q < 1 := by
-    rwa [mul_div_assoc, ← div_pow, hratio]
-  have hreal := (div_lt_iff₀ (pow_pos hm q)).mp hfrac
-  rw [one_mul] at hreal
-  exact_mod_cast hreal
+noncomputable def slices (A : Set ℕ) (j : ℕ) : Finset ℕ := by
+  classical
+  exact (Icc 1 (4^j)).filter (fun b => 4*4^j+b ∈ A)
 
-lemma finite_cover : ∀ (N q : ℕ) (S : Finset ℕ), 0 < N → 0 < q → S ⊆ Icc 1 N →
-    2 * (N : ℝ) * Real.log N < q * (S.card : ℝ) →
+lemma slices_spec {A : Set ℕ} {j b : ℕ} :
+    b ∈ slices A j ↔ 1 ≤ b ∧ b ≤ 4^j ∧ 4*4^j+b ∈ A := by
+  classical
+  simp [slices, and_assoc]
+
+theorem reciprocalSummable (A : Set ℕ)
+    (cover : ∀ x ∈ A, ∃ j : ℕ, 4*4^j < x ∧ x ≤ 5*4^j)
+    (hs : Summable (fun j : ℕ => ((slices A j).card : ℝ)/(4:ℝ)^j)) :
+    Summable (A.indicator (fun n : ℕ => (n:ℝ)⁻¹)) := by
+  classical
+  let P := (j : ℕ) × ↥(slices A j)
+  let e (p : P) : ℕ := 4*4^p.1+p.2.val
+  have lift (x : A) : ∃ p : P, e p = x := by
+    obtain ⟨j, l, u⟩ := cover x x.property
+    let b := x.val-4*4^j
+    have h : 4*4^j+b=x.val := by dsimp [b]; omega
+    exact ⟨⟨j, b, slices_spec.2 ⟨by dsimp [b]; omega, by dsimp [b]; omega,
+      h ▸ x.property⟩⟩, h⟩
+  let pick (x : A) := (lift x).choose
+  have hp (x : A) : e (pick x) = x.val := (lift x).choose_spec
+  have hi : Function.Injective pick := fun x y E => Subtype.ext (by rw [← hp x, ← hp y, E])
+  have hsum : Summable (fun p : P => ((4:ℝ)^p.1)⁻¹) := by
+    refine (summable_sigma_of_nonneg (fun _ => by positivity)).2 ⟨fun _ => Summable.of_finite, ?_⟩
+    simpa [tsum_fintype, div_eq_mul_inv] using hs
+  have hrec : Summable (fun p : P => (e p : ℝ)⁻¹) := by
+    refine hsum.of_nonneg_of_le (fun _ => by positivity) (fun p => ?_)
+    apply inv_anti₀ (by positivity)
+    exact_mod_cast (show 4^p.1 ≤ e p from by dsimp [e]; omega)
+  exact summable_subtype_iff_indicator.1 ((hrec.comp_injective hi).congr (fun x => by simp [hp]))
+
+theorem denseBlocks (A : Set ℕ)
+    (cover : ∀ x ∈ A, ∃ j : ℕ, 4*4^j < x ∧ x ≤ 5*4^j)
+    (diverges : ¬ Summable (A.indicator (fun n : ℕ => (n:ℝ)⁻¹))) (J : ℕ) :
+    ∃ j : ℕ, J ≤ j ∧ 1 / ((j:ℝ)+1)^2 < ((slices A j).card:ℝ) / (4:ℝ)^j := by
+  by_contra! h
+  apply diverges (reciprocalSummable A cover _)
+  rw [← summable_nat_add_iff J]
+  have hsum := (summable_nat_add_iff (J+1)).2
+    (Real.summable_one_div_nat_pow.2 (show 1 < (2:ℕ) by decide))
+  refine hsum.of_nonneg_of_le (fun _ => by positivity) (fun i => ?_)
+  simpa only [Nat.cast_add, Nat.cast_one, add_assoc] using h (i+J) (by omega)
+
+lemma enoughShifts (j s : ℕ)
+    (h : 1 / ((j : ℝ) + 1)^2 < (s : ℝ) / (4 : ℝ)^j) :
+    2 * ((4 : ℕ)^j : ℝ) * Real.log ((4 : ℕ)^j) <
+      ((⌈Real.log ((4 : ℕ)^j)⌉₊ + 1)^4 : ℕ) * (s : ℝ) := by
+  push_cast
+  let l := Real.log ((4 : ℝ)^j)
+  let z := (⌈l⌉₊ : ℝ) + 1
+  change 2 * (4 : ℝ)^j * l < z^4 * s
+  have hjl : (j : ℝ) ≤ l := by
+    have h4 : 1 ≤ Real.log 4 := by
+      rw [Real.log_four_eq]
+      linarith [Real.log_two_gt_d9]
+    simpa [l, Real.log_pow] using mul_le_mul_of_nonneg_left h4 (Nat.cast_nonneg j)
+  have hlz : l + 1 ≤ z := add_le_add_left (Nat.le_ceil l) 1
+  have hjz : (j : ℝ) + 1 ≤ z := by linarith only [hjl, hlz]
+  have hz : 0 < z := by dsimp [z]; positivity
+  have hquad : 2 * l ≤ z^2 := by nlinarith only [sq_nonneg (z - 1), hlz]
+  have hd := (div_lt_div_iff₀ (by positivity : 0 < ((j : ℝ)+1)^2)
+    (by positivity : 0 < (4 : ℝ)^j)).1 h
+  calc
+    _ = (2 * l) * (4 : ℝ)^j := by ring
+    _ ≤ z^2 * (4 : ℝ)^j := mul_le_mul_of_nonneg_right hquad (by positivity)
+    _ < z^2 * ((s : ℝ) * ((j : ℝ) + 1)^2) :=
+      mul_lt_mul_of_pos_left (by linarith only [hd]) (by positivity)
+    _ ≤ z^2 * ((s : ℝ) * z^2) := by gcongr
+    _ = _ := by ring
+
+end Dot142Blocks
+
+open Finset Real in
+private theorem coverSmall :
+    ∀ (N q : ℕ) (S : Finset ℕ), 0 < N → 0 < q → S ⊆ Icc 1 N →
+    2 * (N : ℝ) * log N < (q : ℝ) * S.card →
     ∃ shifts : Fin q → ℕ, ∀ x ∈ Icc 1 N, ∃ t : Fin q, ∃ b ∈ S, x + N = shifts t + b := by
   intro N q S hN _ hS h
-  have hsN : S.card ≤ N := by simpa using card_le_card hS
-  let good (x : ℕ) := (univ : Finset (Fin (2 * N))).filter
-    (fun (r : Fin (2 * N)) => ∃ b ∈ S, x + N = r.val + b)
-  have goodCard (x : ℕ) (hx : x ∈ Icc 1 N) : S.card ≤ (good x).card := by
-    have hx' := mem_Icc.mp hx
-    let encode (b : S) : Fin (2 * N) :=
-      ⟨x + N - b.val, by have := mem_Icc.mp (hS b.prop); omega⟩
-    have hinj : Function.Injective encode := by
-      intro b b' heq
-      apply Subtype.ext
-      have := mem_Icc.mp (hS b.prop)
-      have := mem_Icc.mp (hS b'.prop)
-      have he := congrArg Fin.val heq
-      change x + N - b.val = x + N - b'.val at he
-      omega
-    have hsub : S.attach.image encode ⊆ good x := by
-      rintro r hr
-      obtain ⟨b, _, rfl⟩ := mem_image.mp hr
-      apply mem_filter.mpr
-      refine ⟨mem_univ _, b.val, b.prop, ?_⟩
-      have := mem_Icc.mp (hS b.prop)
-      change x + N = x + N - b.val + b.val
-      omega
-    rw [← card_attach, ← card_image_of_injective _ hinj]
-    exact card_le_card hsub
-  let bad x : Finset (Fin q → Fin (2 * N)) := Fintype.piFinset (fun _ => (good x)ᶜ)
-  have hbad : ((Icc 1 N).biUnion bad).card < Fintype.card (Fin q → Fin (2 * N)) := by
-    calc
-      _ ≤ ∑ x ∈ Icc 1 N, (bad x).card := card_biUnion_le
-      _ ≤ ∑ _x ∈ Icc 1 N, (2 * N - S.card) ^ q := by
-        apply sum_le_sum
-        intro x hx
-        dsimp [bad]
-        rw [Fintype.card_piFinset_const, card_compl, Fintype.card_fin]
-        exact Nat.pow_le_pow_left (Nat.sub_le_sub_left (goodCard x hx) _) q
-      _ = N * (2 * N - S.card) ^ q := by simp
-      _ < _ := by simpa using shift_tuple_bound hN hsN h
-  rw [← card_univ] at hbad
-  obtain ⟨f, _, hf⟩ := exists_mem_notMem_of_card_lt_card hbad
-  refine ⟨fun t => f t, fun x hx => ?_⟩
-  have hmiss : f ∉ bad x := fun hmem => hf (mem_biUnion.mpr ⟨x, hx, hmem⟩)
-  rw [Fintype.mem_piFinset] at hmiss
-  push Not at hmiss
-  obtain ⟨t, ht⟩ := hmiss
-  have hgood : f t ∈ good x := by simpa [mem_compl] using ht
-  obtain ⟨b, hb, heq⟩ := (mem_filter.mp hgood).2
-  exact ⟨t, b, hb, heq⟩
+  have hs : S.card ≤ N := by simpa using card_le_card hS
+  have hlt : N * (2 * N - S.card) ^ q < (2 * N) ^ q := by
+    have hsr : (S.card : ℝ) ≤ N := by exact_mod_cast hs
+    have hm : (0 : ℝ) < 2 * N := by positivity
+    have hd : (0 : ℝ) < 2 * N - S.card := by linarith
+    rw [← Nat.cast_lt (α := ℝ)]
+    push_cast [Nat.cast_sub (by omega : S.card ≤ 2*N)]
+    apply (log_lt_log_iff (by positivity) (by positivity)).1
+    rw [log_mul (by exact_mod_cast hN : (0 : ℝ) < N).ne' (pow_pos hd q).ne', log_pow, log_pow]
+    apply (mul_lt_mul_iff_right₀ hm).1
+    have hb := log_le_sub_one_of_pos (div_pos hd hm)
+    rw [log_div hd.ne' hm.ne', le_sub_iff_add_le, le_div_iff₀ hm] at hb
+    nlinarith [mul_le_mul_of_nonneg_left hb (Nat.cast_nonneg q)]
+  let A x := range (2 * N) \ S.image (x + N - ·)
+  let P (B : Finset ℕ) := Fintype.piFinset fun _ : Fin q => B
+  have hU : ((Icc 1 N).biUnion (P ∘ A)).card < (P (range (2 * N))).card := calc
+    _ ≤ (Icc 1 N).card * (2 * N - S.card) ^ q :=
+      card_biUnion_le_card_mul _ _ _ fun x hx => by
+        have hsub : S.image (x + N - ·) ⊆ range (2 * N) := by grind
+        have hcard : (S.image (x + N - ·)).card = S.card :=
+          card_image_of_injOn fun b hb b' hb' e => by grind
+        simp [P, A, card_sdiff_of_subset hsub, hcard]
+    _ < _ := by simpa [P] using hlt
+  obtain ⟨f, hf, hfu⟩ := exists_mem_notMem_of_card_lt_card hU
+  refine ⟨f, fun x hx => ?_⟩
+  simp [P, A] at hf hfu
+  grind [mem_Icc]
 
-open Filter Real
-
-noncomputable def slice (A : Set ℕ) (j : ℕ) : Finset ℕ := by
-  classical
-  exact (Icc 1 (4 ^ j)).filter (fun b => 4 * 4 ^ j + b ∈ A)
-
-lemma slice_mem {A : Set ℕ} {j b : ℕ} : b ∈ slice A j ↔ b ∈ Icc 1 (4 ^ j) ∧ 4 * 4 ^ j + b ∈ A := by
-  simp only [slice, mem_filter]
-
-set_option maxHeartbeats 600000 in
-lemma reciprocals_of_slices (A : Set ℕ)
-    (hA : ∀ x ∈ A, ∃ j : ℕ, 4 * 4 ^ j < x ∧ x ≤ 5 * 4 ^ j)
-    (hs : Summable (fun j : ℕ => ((slice A j).card : ℝ) / 4 ^ j)) :
-    Summable (A.indicator (fun n : ℕ => (n : ℝ)⁻¹)) := by
-  classical
-  choose j hjmin hjmax using fun x : A => hA x x.property
-  let encode (x : A) : Σ i : ℕ, ↥(slice A i) :=
-    ⟨j x, ⟨x.val - 4 * 4 ^ j x, slice_mem.mpr ⟨mem_Icc.mpr ⟨by have := hjmin x; omega,
-      by have := hjmax x; omega⟩, by
-        rw [Nat.add_sub_of_le (show 4 * 4 ^ j x ≤ x.val by have := hjmin x; omega)]
-        exact x.property⟩⟩⟩
-  have decode (x : A) : 4 * 4 ^ (encode x).1 + (encode x).2.val = x.val := by
-    dsimp [encode]
-    have := hjmin x
-    omega
-  have hinj : Function.Injective encode := by
-    intro x y he
-    apply Subtype.ext
-    rw [← decode x, he, decode y]
-  let mass : (Σ i : ℕ, ↥(slice A i)) → ℝ := fun ij => ((4 : ℝ) ^ ij.1)⁻¹
-  have hmass : Summable mass := by
-    refine (summable_sigma_of_nonneg (fun ij => by dsimp [mass]; positivity)).2 ⟨fun _ => (hasSum_fintype _).summable, ?_⟩
-    simpa only [mass, tsum_fintype, sum_const, card_univ, Fintype.card_coe, nsmul_eq_mul, div_eq_mul_inv] using hs
-  apply summable_subtype_iff_indicator.mp
-  refine Summable.of_nonneg_of_le (f := mass ∘ encode) (g := fun x : A => (x.val : ℝ)⁻¹)
-    (fun x => inv_nonneg.mpr (Nat.cast_nonneg _)) (fun x => ?_) (hmass.comp_injective hinj)
-  change (x.val : ℝ)⁻¹ ≤ ((4 : ℝ) ^ j x)⁻¹
-  apply inv_anti₀ (by positivity)
-  exact_mod_cast (show 4 ^ j x ≤ x.val by have := hjmin x; omega)
-
-/-! The block reduction and its palette size come from stochastic-parrot-ftw’s
-PR 36944. This proof groups reciprocal mass by an injection into the block slices. -/
-
-end Erdos142BlockCover
-
-open Erdos142BlockCover Finset Filter Real in
+open Dot142Blocks in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R2.H1 := by
-  intro A hA hdiv J
   classical
-  let palette (j : ℕ) := (⌈log ((4 ^ j : ℕ) : ℝ)⌉₊ + 1) ^ 4
-  by_contra hfail
-  have sparse (j : ℕ) (hj : J ≤ j) :
-      (palette j : ℝ) * (slice A j).card ≤ 2 * ((4 ^ j : ℕ) : ℝ) * log ((4 ^ j : ℕ) : ℝ) := by
-    by_contra! rich
-    apply hfail
-    obtain ⟨sh, hsh⟩ := finite_cover (4 ^ j) (palette j) (slice A j) (by positivity) (by dsimp [palette]; positivity)
-      (fun b hb => (slice_mem.mp hb).1) rich
-    refine ⟨j, hj, sh, fun x hx => ?_⟩
-    obtain ⟨t, b, hb, eq⟩ := hsh x hx
-    obtain ⟨hb₁, hb₂⟩ := slice_mem.mp hb
-    exact ⟨t, b, hb₁, hb₂, eq⟩
-  apply hdiv (reciprocals_of_slices A hA ?_)
-  refine Summable.of_norm_bounded_eventually_nat
-    ((Real.summable_nat_pow_inv.mpr (by decide : 1 < (2 : ℕ))).mul_left 2) ?_
-  filter_upwards [eventually_ge_atTop (max J 1)] with j hj
-  let L := log ((4 ^ j : ℕ) : ℝ)
-  have hj₁ : (1 : ℝ) ≤ j := by exact_mod_cast (le_of_max_le_right hj)
-  have log_four : 1 ≤ log 4 :=
-    ((lt_log_iff_exp_lt (by norm_num)).mpr (exp_one_lt_d9.trans (by norm_num))).le
-  have hLj : (j : ℝ) ≤ L := by
-    dsimp [L]
-    rw [Nat.cast_pow, Nat.cast_ofNat, log_pow]
-    exact le_mul_of_one_le_right (by positivity) log_four
-  have hL₁ : (1 : ℝ) ≤ L := hj₁.trans hLj
-  have hLpos : (0 : ℝ) < L := lt_of_lt_of_le zero_lt_one hL₁
-  have hq : L ^ 4 ≤ (palette j : ℝ) := by
-    change L ^ 4 ≤ (((⌈L⌉₊ + 1) ^ 4 : ℕ) : ℝ)
-    push_cast
-    exact pow_le_pow_left₀ hLpos.le ((Nat.le_ceil L).trans (by linarith)) _
-  have hq' : (j : ℝ) ^ 2 * L ≤ (palette j : ℝ) := by
-    calc
-      _ ≤ L ^ 2 * L := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hLj _) hLpos.le
-      _ = L ^ 3 := by ring
-      _ ≤ L ^ 4 := by rw [pow_succ]; exact le_mul_of_one_le_right (by positivity) hL₁
-      _ ≤ _ := hq
-  have hsparse := (mul_le_mul_of_nonneg_right hq' (show (0 : ℝ) ≤ (slice A j).card by positivity)).trans
-    (sparse j (le_of_max_le_left hj))
-  have hd : ((slice A j).card : ℝ) * (j : ℝ) ^ 2 ≤ 2 * (4 : ℝ) ^ j := by
-    apply le_of_mul_le_mul_left _ hLpos
-    dsimp [L] at hsparse ⊢
-    push_cast at hsparse ⊢
-    nlinarith only [hsparse]
-  rw [Real.norm_of_nonneg (by positivity), ← div_eq_mul_inv,
-    div_le_div_iff₀ (by positivity) (by positivity)]
-  exact hd
+  intro A hA hsum J
+  obtain ⟨j, hj, hlarge⟩ := denseBlocks A hA hsum J
+  refine ⟨j,hj,?_⟩
+  obtain ⟨f,hf⟩ := coverSmall (4^j) ((⌈Real.log ((4^j:ℕ):ℝ)⌉₊+1)^4)
+    (slices A j) (by positivity) (by positivity)
+    (fun b hb => Finset.mem_Icc.2 ⟨(slices_spec.1 hb).1,(slices_spec.1 hb).2.1⟩)
+    (by simpa only [Nat.cast_pow] using enoughShifts j _ hlarge)
+  refine ⟨f,fun x hx => ?_⟩
+  obtain ⟨t,b,hb,he⟩ := hf x hx
+  have ⟨l,u,m⟩ := slices_spec.1 hb
+  exact ⟨t,b,Finset.mem_Icc.2 ⟨l,u⟩,m,he⟩
