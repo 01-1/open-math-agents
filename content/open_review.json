@@ -31864,6 +31864,47 @@
     "https://mathoverflow.net/questions/387203"
    ],
    "reason": "Self-chosen answer to an algorithmic question. MO 387203 asks how to quickly decide vector subset sum for the two allowed targets. The statement proves correctness of a meet-in-the-middle test (Horowitz-Sahni), the 2^(n/2) half-sum sizes, the symmetry between the two targets, and a reduction from 1-D subset sum. The reduction is the NP-hardness observation Jukka Kohonen made in the comments. Classical content, and not a precise mathematical question with a formal answer."
+  },
+  "oeis-a005867": {
+   "date": "2026-11-28",
+   "pr": 40004,
+   "evidence": [
+    "https://oeis.org/A005867"
+   ],
+   "reason": "Disproof at the degenerate case n=0. There the 'prime(1)-rough numbers' are all positive integers (A000027), and (1-x)^2*Sum (k+1)x^k = 1 has degree 0, not a(0)=1, so no symmetric P of degree 1 exists. Irwin's conjecture (x*P(x)/(1-x-x^a+x^(a+1)) with P of order a(n)) holds for n>=1; for example 1+x for the odd numbers, and it is elementary by the r -> primorial-r symmetry. The disproof exploits a literal edge case of the listed range, not the substance."
+  },
+  "oeis-a078616": {
+   "date": "2026-11-28",
+   "pr": 40095,
+   "evidence": [
+    "https://oeis.org/A078616"
+   ],
+   "reason": "Disproof by an index slip. Since the signed count of distinct partitions containing 1 has g.f. x*Prod_{k>=2}(1-x^k) = x*eta(x)/(1-x), onesOdd(n)-onesEven(n) = a(n-1), not a(n). My computation confirms this, and the printed (Gutkovskiy-'corrected') comment is off by one. The Lean disproof uses n=0 (a(0)=1 vs 0). The corrected identity a(n-1) = onesOdd(n)-onesEven(n) is elementary and true."
+  },
+  "oeis-a207642": {
+   "date": "2026-11-28",
+   "pr": 40100,
+   "evidence": [
+    "https://oeis.org/A207642",
+    "https://oeis.org/A241061"
+   ],
+   "reason": "Disproof by an offset slip. Kimberling's partition count b(n) (distinct parts, max <= 1+2 min) equals A207642(n+1) for n>=2, not A207642(n): my computation gives a = 1,1,2,1,2,2,2,3,... and b(n>=1) = 1,1,2,2,2,3,3,... The Lean disproof uses n=2 (a(2)=2, b(2)=1). The shifted identity is not addressed."
+  },
+  "mo-368623": {
+   "date": "2026-11-28",
+   "pr": 40142,
+   "evidence": [
+    "https://mathoverflow.net/questions/368623"
+   ],
+   "reason": "The questions are open-ended: why monotonicity of ||A^m||^(1/m) fails, how badly, and whether ||A^m||^(1/m) <= f(A)||A^n||^(1/n). The statement picks its own answer: in the sup-operator norm, nonnegative 4x4 matrices with A^2=I and ||A|| large violate m=3 vs n=2 by any factor. That refutes only the asker's side remark about nonnegative matrices; it is trivial (A^3=A) and gives no f(A). The 2020 answer already shows failure for signed matrices. Self-chosen answer."
+  },
+  "mo-156846": {
+   "date": "2026-11-28",
+   "pr": 40091,
+   "evidence": [
+    "https://mathoverflow.net/questions/156846"
+   ],
+   "reason": "The question asks for a closed form for w. The statement instead asserts the system is solvable, and the disproof shows it is inconsistent with the constant C printed in the question. I checked that this exploits a printed slip: with the harmonic sum run to n+1, i.e. C = 2(n+1-H_(n+1))/(n(n+1)), the system is consistent for n=2..5, while the printed H_n makes it inconsistent. The closed-form question is not addressed."
   }
  },
  "known": {
@@ -58539,6 +58580,222 @@
     "https://arxiv.org/abs/2609.37744"
    ],
    "reason": "This PR (#3939, 2026-11-26/27) is the reduction R1 of Erdős 643(ii) into H1 (rank 3: ex(n;3) <= C(n,2) for all n) and H2 (rank >= 4: ex <= C(n,r-1)+n eventually), with binomial estimates adapted from Yilin Liu. The tree is closed by proofs/...R1.H1.lean, whose header says it is a port of Yilin Liu's icekylinx/jsp-000523-proof, registered as PALOMAR-2026-11-23-000012. That Palomar entry proves the rank-3 C(n,2) upper bound and the full asymptotic f(n;t) ~ C(n,t-1) for every t >= 3, i.e. #643(ii). H2 follows Huang-Ma-Yang (arXiv:2609.37744). The statement is faithful (forcingThreshold ~ C(n,t-1), t >= 3, consistent with Füredi's f(n;3) > C(n,2) infinitely often), but the result was public before the site proof; credit Yilin Liu."
+  },
+  "oeis-a298040": {
+   "date": "2026-11-28",
+   "pr": 40078,
+   "evidence": [
+    "https://oeis.org/A298040",
+    "https://github.com/the-omega-institute/trureturing/blob/3fe303d426ff72bfc902c69963b1db4065659313/D5/S3/StatisticalMechanics/KisrhombilleEdgeCoordination.lean"
+   ],
+   "reason": "Barker's g.f., closed form (9+(-1)^n)n for n>1 and recurrence (n>5) for the Dual(4.6.12) tetravalent-node coordination sequence are stated faithfully (the closed form's n>1 range avoids a(1)=4). But trureturing proves Barker's g.f. sorry-free in Lean (KisrhombilleEdgeCoordination.lean, committed 2026-11-07, with shell_formula giving the closed form), before the site proof; the other two claims follow at once."
+  },
+  "oeis-a323689": {
+   "date": "2026-11-28",
+   "pr": 40384,
+   "evidence": [
+    "https://oeis.org/A323689",
+    "https://github.com/the-omega-institute/trureturing/blob/3fe303d426ff72bfc902c69963b1db4065659313/D5/S1/Recurrence/Algebraic/HannaGaussianSquareParity.lean"
+   ],
+   "reason": "Hanna's conjecture (a(m) odd iff m is a square, m>=1) is stated faithfully, using the real part of the Gaussian-integer coefficient. trureturing already proves exactly this claim sorry-free in Lean (D5/S1/Recurrence/Algebraic/HannaGaussianSquareParity.lean, committed 2026-10-27, issue #21417), a month before the site proof."
+  },
+  "oeis-a324300": {
+   "date": "2026-11-28",
+   "pr": 40133,
+   "evidence": [
+    "https://oeis.org/A324300",
+    "https://github.com/the-omega-institute/trureturing/blob/3fe303d426ff72bfc902c69963b1db4065659313/D5/S1/Recurrence/Algebraic/HannaGaussianShiftedSquareParity.lean"
+   ],
+   "reason": "Hanna's conjecture (a(m) odd iff m = k(k+2)) is stated faithfully. trureturing already proves the same claim sorry-free in Lean (D5/S1/Recurrence/Algebraic/HannaGaussianShiftedSquareParity.lean, committed 2026-10-27, issue #21418), before the site proof."
+  },
+  "oeis-a333715": {
+   "date": "2026-11-28",
+   "pr": 39963,
+   "evidence": [
+    "https://oeis.org/A333715",
+    "https://doi.org/10.5281/zenodo.23411347",
+    "https://github.com/rbajaj5/a183068-supercongruence"
+   ],
+   "reason": "Bala's p^(3k) tower for a(n)=[x^(3n)]((1+x)/(1-x))^n, p>=5, is stated faithfully. Roberto Blanco Gómez, Zenodo 23411347 (2026-10-16), proves u(np^k)==u(np^(k-1)) mod p^(3k) for [x^(rN)]((1+x)^A(1-x)^(-B))^N and names A333715 and A333481 in the title. rbajaj5's C_{a,b;c} theorem (BalaAugustCoefficientPacket.md, eq. (2), before 2026-10-15) covers it too (a=1, b=-1, c=3)."
+  },
+  "oeis-a333481": {
+   "date": "2026-11-28",
+   "pr": 40424,
+   "evidence": [
+    "https://oeis.org/A333481",
+    "https://doi.org/10.5281/zenodo.23411347"
+   ],
+   "reason": "Bala's p^(3k) tower for a(n)=[x^n]S(x)^(2n) (large Schröder S), p>=5, is stated faithfully. I checked a(n)=2*A333715(n) for n<=6, so it is also a x2 twin of the site's A333715 (earlier PR 39963, same author). Blanco Gómez, Zenodo 23411347 (2026-10-16), proves the conjecture and names A333481 in its title."
+  },
+  "oeis-a352373": {
+   "date": "2026-11-28",
+   "pr": 40167,
+   "evidence": [
+    "https://oeis.org/A352373",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/CoefficientFramingCubicTower.md",
+    "https://doi.org/10.5281/zenodo.23424642"
+   ],
+   "reason": "Bala's p^(3k) tower for a(n)=[x^n](1/((1-x)^2(1-x^2)))^n = [x^n](1+x)^(-n)(1-x)^(-3n), p>=5, is stated faithfully. rbajaj5/a183068-supercongruence names A352373 as proved by its coefficient-framing theorem (CoefficientFramingCubicTower.md, bala_110_campaign.tsv 'proved-here', repo by 2026-10-15). Blanco Gómez, Zenodo 23424642 (2026-10-16), covers all integer exponents too."
+  },
+  "oeis-a370101": {
+   "date": "2026-11-28",
+   "pr": 40252,
+   "evidence": [
+    "https://oeis.org/A370101",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/CoefficientFramingCubicTower.md",
+    "https://doi.org/10.5281/zenodo.23424642"
+   ],
+   "reason": "Bala's p^(3r) tower for a(n)=[x^n]((1+x)^4/(1-x)^3)^n, p>=5, is stated faithfully. rbajaj5's coefficient-framing theorem names A370101 as proved (bala_110_campaign.tsv 'proved-here', repo by 2026-10-15), and Blanco Gómez, Zenodo 23424642 (2026-10-16), proves the (alpha,beta) family. The proof header says it adapts the site's A370100 proof."
+  },
+  "oeis-a361712": {
+   "date": "2026-11-28",
+   "pr": 40199,
+   "evidence": [
+    "https://oeis.org/A361712",
+    "https://doi.org/10.5281/zenodo.23377875"
+   ],
+   "reason": "Both of Bala's conjectures (a(p)==a(1) mod p^5 for p>=7; a(p^r)==a(p^(r-1)) mod p^(3r+3) for p>=5, r>=2) are stated faithfully. The proof header says it formalizes Roberto Blanco Gómez's October 2026 proof. That is Zenodo 23377875 (2026-10-14), 'Two Supercongruences for OEIS A361712', which proves exactly these two claims."
+  },
+  "oeis-a239359": {
+   "date": "2026-11-28",
+   "pr": 40074,
+   "evidence": [
+    "https://oeis.org/A239359",
+    "https://isitsolved.com/journal"
+   ],
+   "reason": "Barker's g.f. and recurrence (n>17) for Hardin's n X 6 0..2 arrays (left/above/NW-diagonal sum conditions mod 3) are stated faithfully: my brute force gives 7, 19, 39, 77. isitsolved iis:2611.00288 (filed 2026-11-28 10:43 UTC) lists A239359 as 'Barker g.f. proved; Barker recurrence (n>17) proved'. That predates the site proof commit (19:36 UTC)."
+  },
+  "oeis-a302984": {
+   "date": "2026-11-28",
+   "pr": 40307,
+   "evidence": [
+    "https://oeis.org/A302984",
+    "https://doi.org/10.5281/zenodo.24599782"
+   ],
+   "reason": "Disproof: 4375339279 has no representation x^2+2y^2+2^z+5*2^w. The Lean proof uses inert-prime obstructions over all z<33, w<30. The proof header credits Joey Lu (reported 2026-11-26, github joeyhlu/sun-representation-counterexamples) and Majdi Shadi Khaleel, Zenodo 24599782 (2026-11-27), which publishes the same least counterexample. Both predate the site proof."
+  },
+  "oeis-a162171": {
+   "date": "2026-11-28",
+   "pr": 40082,
+   "evidence": [
+    "https://oeis.org/A162171"
+   ],
+   "reason": "Tryczak's conjecture a(n) = n(n+1)/2*A000111(n-1) for the third column of the inverse of A162169 is stated faithfully (n x n truncation over Q). But the entry itself records 'The above conjecture by Tryczak is correct. With an offset of 2, the e.g.f. is x^2/2!*(sec(x)+tan(x))' - Peter Bala, Sep 08 2021, and the statement's own docstring says 'proved by Peter Bala'."
+  },
+  "oeis-a253631": {
+   "date": "2026-11-28",
+   "pr": 40062,
+   "evidence": [
+    "https://oeis.org/A253631",
+    "https://projecteuclid.org/journals/rocky-mountain-journal-of-mathematics/volume-50/issue-1"
+   ],
+   "reason": "The claim (every palindromic prime p>3 with palindromic square has only digits 0,1) is faithful. The proof header says it reuses proofs/oeis-a225603.lean (PR 32140, @laurilehtinen) for the same question, with only the target import adapted, and cites Tripathi, Rocky Mountain J. Math. 50 (2020), Theorem 4, for the classification. That makes it an earlier site twin plus a published result."
+  },
+  "oeis-a353047": {
+   "date": "2026-11-28",
+   "pr": 40153,
+   "evidence": [
+    "https://oeis.org/A353047",
+    "https://oeis.org/A222993",
+    "https://isitsolved.com/journal/df182c39e7cd"
+   ],
+   "reason": "Sloane's claim A353047(n+5) = 12*A222993(n) is stated with A222993 defined faithfully by least-squares slopes (my brute force reproduces 9,50,...,35064). It follows at once from Critzer's g.f. 12x^5/((1-2x)^2(1-x)^2(1-3x)) for A353047 and Barker's g.f. for A222993, whose denominators agree. Barker's g.f. was proved in isitsolved iis:2611.00233 (filed 2026-11-28 04:57 UTC), and the site already marked its own A222993 solve (PR 36796) known for that reason. Both predate this proof (19:38 UTC)."
+  },
+  "oeis-a042977": {
+   "date": "2026-11-28",
+   "pr": 40087,
+   "evidence": [
+    "https://oeis.org/A042977",
+    "https://arxiv.org/abs/1103.5640",
+    "https://arxiv.org/abs/1011.5940"
+   ],
+   "reason": "Linzer's conjecture (no derivative W0^(n), n>=1, vanishes on (-1/e,inf)) is stated faithfully. It is immediate from Kalugin-Jeffrey-Corless, 'Stieltjes, Poisson and other integral representations for functions of Lambert W' (arXiv:1103.5640, 2012), Theorem 3.3: W'(z) = (1/pi) Int_0^pi dv/(z + v csc v e^(-v cot v)) with v csc v e^(-v cot v) >= 1/e. Then (-1)^n W^(n+1)(x) = n!/pi Int dv/(x+g(v))^(n+1) > 0 for x > -1/e."
+  },
+  "oeis-a003285": {
+   "date": "2026-11-28",
+   "pr": 40079,
+   "evidence": [
+    "https://oeis.org/A003285"
+   ],
+   "reason": "The comment's 'apparent' recurrence b(n+2m) = C b(n+m) - (-1)^m b(n) for numerators and denominators of convergents of sqrt(d), with m the period, is classical. The period matrix M = prod [[a_i,1],[1,0]] over one period has det (-1)^m, so Cayley-Hamilton gives M^2 = tr(M) M - (-1)^m I, and the convergent vectors shift by M (Perron, Die Lehre von den Kettenbrüchen). The statement is faithful (all k>=0, nonsquare d)."
+  },
+  "oeis-a208393": {
+   "date": "2026-11-28",
+   "pr": 39659,
+   "evidence": [
+    "https://oeis.org/A208393",
+    "https://isitsolved.com/journal/5d378e127cf0"
+   ],
+   "reason": "Barker's g.f. and the closed form for n>2 are stated faithfully for Hardin's 2 X n 0..2 arrays (new values in row-major order, no element equal to more than two of its left/up/up-right neighbours). My brute force reproduces 2,14,117,1017,8838,76806. isitsolved iis:2611.00235 (filed 2026-11-28 05:09 UTC) lists A208393: 'Barker g.f. proved; Hardin recurrence (n>4) proved'. The closed form is the g.f.'s partial fractions. Both predate the site proof (19:24 UTC)."
+  },
+  "mo-448509": {
+   "date": "2026-11-28",
+   "pr": 40397,
+   "evidence": [
+    "https://mathoverflow.net/questions/448509",
+    "https://github.com/lefttosolve2/open-math-agents/pull/34378"
+   ],
+   "reason": "The question asks open-endedly for the complexity of finding a permutation similarity in terms of n and k. The statement is @connoranderson's self-chosen package: unique labels force the permutation, (#free)! candidates with #free <= 2(n^2-k)/n, and a padding reduction from graph isomorphism. His statement PR #34378 already linked a signed Lean proof on his fork (connoranderson/open-math-agents@92bb660). Known by the review rule; it is also a self-chosen answer to an open-ended question."
+  },
+  "mo-103590": {
+   "date": "2026-11-28",
+   "pr": 40225,
+   "evidence": [
+    "https://mathoverflow.net/questions/103590",
+    "https://github.com/lefttosolve2/open-math-agents/pull/34015"
+   ],
+   "reason": "The question ('do you know a norm bound for (i*Ti)^dagger?') is open-ended. The statement is @connoranderson's self-chosen answer: uniform bounds over all finite-dimensional compressions exist iff ||x||^2 <= C|<x,Tx>|, plus a unitary involution on C^2 with no bound. His statement PR #34015 already linked a signed fork proof (connoranderson/open-math-agents@6545f8b). Known by the review rule; it is also self-chosen."
+  },
+  "mo-319885": {
+   "date": "2026-11-28",
+   "pr": 40204,
+   "evidence": [
+    "https://mathoverflow.net/questions/319885",
+    "https://github.com/lefttosolve2/open-math-agents/pull/35596"
+   ],
+   "reason": "The answer is 'no': soft thresholding can increase the spectral norm (ternary 3^k family, smallest n=27, plus a sqrt(n) upper bound). This is @connoranderson's construction, and his statement PR #35596 already linked a signed Lean proof on his fork (commit 330a03b) before this proof PR (#40204, ethduke). Known by the review rule."
+  },
+  "mo-373858": {
+   "date": "2026-11-28",
+   "pr": 40171,
+   "evidence": [
+    "https://mathoverflow.net/questions/373858",
+    "https://github.com/lefttosolve2/open-math-agents/pull/34259"
+   ],
+   "reason": "The asymptotic question gets a two-sided answer: scale <= cond_2 <= 12*scale, with scale=(2m+1)((2m)!/m!)^2 and m=n-1. That is @connoranderson's statement, and his statement PR #34259 already linked a 'complete kernel-checked proof' on his fork (commit bd8714f) before this proof PR (#40171, EmadY). Known by the review rule."
+  },
+  "mo-389688": {
+   "date": "2026-11-28",
+   "pr": 40214,
+   "evidence": [
+    "https://mathoverflow.net/questions/389688",
+    "https://en.wikipedia.org/wiki/Loomis%E2%80%93Whitney_inequality"
+   ],
+   "reason": "mu(V)^2 <= mu(V_12)mu(V_13)mu(V_23) for measurable V in R^3 is the Loomis-Whitney inequality (1949). The question's comments point to it (Wikipedia link, and IMO 1992/5 for the discrete case). The statement is faithful (outer measure on the projections)."
+  },
+  "mo-326993": {
+   "date": "2026-11-28",
+   "pr": 40387,
+   "evidence": [
+    "https://mathoverflow.net/questions/326993"
+   ],
+   "reason": "The existence of a nonnegative f in L^1 of every bounded domain in R^3 with infinite Coulomb energy is faithful to the question. It was answered in the comments on the day it was asked (Willie Wong, 2019-04-02: f ~ |x|^(eps-3) near a point via f = Delta phi, and the asker thanked him). This is a standard Riesz-potential fact."
+  },
+  "mo-477608": {
+   "date": "2026-11-28",
+   "pr": 40125,
+   "evidence": [
+    "https://mathoverflow.net/questions/477608"
+   ],
+   "reason": "The statement says the Chan-Pak bound 2 cannot be improved to 3/2 under the 'no z covering exactly x,y' hypothesis. That is already answered on MO (Rimsky Korsakov, 2026-01-28): the antichain A_2 is a trivial counterexample, and a poset family has ratio approaching 2. This predates the site proof (2026-11-28)."
+  },
+  "mo-51186": {
+   "date": "2026-11-28",
+   "pr": 40134,
+   "evidence": [
+    "https://mathoverflow.net/questions/51186"
+   ],
+   "reason": "The q-analogue positivity criterion fails. The MO answer by Mohit Dutta (2026-11-27 19:44 UTC) gives exactly the site's counterexample, a_0=q, a_1=1-q+q^2, with all T(i,j) >= 0, together with a characterization. It predates the site proof (2026-11-28 ~20:52 UTC). The statement is faithful (Gaussian polynomials via the q-Pascal rule)."
   }
  },
  "reviewed": "2026-11-28"
