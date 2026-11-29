@@ -22,13 +22,13 @@ Complete proof of `OMA.R_Erdos643_erdos_643_parts_ii_R1.H2` following Huang, Ma,
 - Local starification (`OMA_LocalStar`): original elementary proof via intersecting-link
   covered-triangle dichotomy and Erdős–Ko–Rado matching bound.
 - Near-star reduction (`OMA_NearStar`): from merged `reductions/Erdos643.erdos_643.parts.ii.R1.H2.R1.lean`
-  by @MrSeizy (Apache-2.0).
+  (Apache-2.0).
 - Stability reduction and star-deficit bound (`OMA_Stab`, `OMA_Deficit`): from merged
   `reductions/Erdos643.erdos_643.parts.ii.R1.H2.R1.H1.R1.lean` and
-  `proofs/Erdos643.erdos_643.parts.ii.R1.H2.R1.H2.lean` by @justusklocke-cloud (Apache-2.0),
+  `proofs/Erdos643.erdos_643.parts.ii.R1.H2.R1.H2.lean` (Apache-2.0),
   with the path-mass hypothesis generalized to `(2 * t - 1) * m ≤ 2 * t * H.card`.
 - Local-center alignment (`OMA_DL`, `OMA_H2`, `OMA_Align`): from merged
-  `proofs/Erdos643.erdos_643.parts.ii.R1.H2.R1.H1.R1.H2.lean` by @peyton-thalman (Apache-2.0).
+  `proofs/Erdos643.erdos_643.parts.ii.R1.H2.R1.H1.R1.H2.lean` (Apache-2.0).
 -/
 
 section NearStarSec
@@ -503,7 +503,6 @@ bound imply stability at the full-star size threshold. The proof takes the
 error tolerance to be the reciprocal of the claimed integral multiplier.
 See Huang, Ma, and Yang, arXiv:2609.37744, Sections 2–3.
 
-Credit: @justusklocke-cloud
 -/
 
 namespace OMA_Stab
@@ -7617,7 +7616,6 @@ The auxiliary crude bound on induced hypergraphs uses a tripartite
 specialization of the charge method in arXiv:2610.34038, Section 2,
 together with rainbow coloring and coordinate-shift partitioning.
 
-Credit: @justusklocke-cloud
 -/
 
 open Finset
