@@ -19,3 +19,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H1_R2_H2_R2.H1 
   have hodd2 : ¬ 2 ∣ x / 2 := by omega
   rw [hx2, Nat.factorization_mul two_ne_zero (by omega), Finsupp.add_apply,
     Nat.prime_two.factorization_self, Nat.factorization_eq_zero_of_not_dvd hodd2]
+
