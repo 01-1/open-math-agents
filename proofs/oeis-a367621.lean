@@ -296,3 +296,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a367621.main := by
     rw [show 2 + 4 * j = (1 + 4 * j) + 1 by ring, pow_succ]; ring
   have : 0 < 3 ^ (1 + 4 * j) := by positivity
   omega
+
+-- The statement statements/oeis-a367621.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
