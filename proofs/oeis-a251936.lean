@@ -4,11 +4,6 @@ namespace OMA.S_oeis_a251936
 
 open PowerSeries
 
-
-
-
-
-
 section TripleCounts
 
 lemma card_piFinset_cons {α : Type*} [DecidableEq α] (s : Finset α) {L : ℕ}
@@ -101,7 +96,6 @@ lemma sum_ind_eq (n t : ℕ) (P : Prop) [Decidable P] :
   by_cases hP : P
   · simp [hP, Finset.sum_ite_eq', Finset.mem_range]
   · simp [hP]
-
 
 lemma sum_ind_le (n m : ℕ) (P : Prop) [Decidable P] (h : m ≤ n) :
     ∑ x ∈ Finset.range (n + 1), (if P ∧ x ≤ m then 1 else 0 : ℕ) = if P then m + 1 else 0 := by
@@ -460,8 +454,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       + 6 = 3 by omega, show ¬ q + 6 = 4 by omega, show ¬ q + 6 = 5 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's terms a(1..36). -/
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
