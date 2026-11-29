@@ -202,7 +202,7 @@ private theorem moderate_growth {M C x k a s : ℕ} (hk : 3≤k) (mp : 0 < M) (m
   have cp : 0<C := mp.trans_le mc
   have jpos : 1≤j := by dsimp [j]; omega
   have base2 : 2≤(2:ℕ)^j := by simpa using (Nat.pow_le_pow_right (by decide : 0<2) jpos)
-  have carry : C≤C^(u+1) := by simpa using (Nat.pow_le_pow_right cp (show 1≤u+1 by omega))
+  have carry : C≤C^(u+1) := by simpa using (Nat.pow_le_pow_right cp (Nat.succ_le_succ (Nat.zero_le u)))
   have whole : M*2^k ≤ 2^(j+1)*C^(u+1) := by
     have add := Nat.add_le_add bound carry
     have scale := Nat.mul_le_mul_right (C^(u+1)) (show 2^j+2≤2^(j+1) by rw [pow_succ]; omega)
@@ -244,7 +244,7 @@ def H1 : Prop :=
       u * (∏ p ∈ S, (1 + p)) = (2 * b) * ∏ p ∈ S, p →
       ∀ p ∈ S, ∀ (k : ℕ) (ms : List ℕ),
         (∏ q ∈ c.primeFactors, (1+q^c.factorization q)) < p →
-        3≤k → Odd k → 2^k=1+p → (∀ m∈ms, 2≤m ∧ Even m) →
+        3≤k → Odd k → 2^k=1+p → (∀ m∈ms, 2 ≤ m ∧ Even m) →
         (∀ xs∈ms.tails, xs.foldr (fun m v : ℕ => m*v-1) p ∈ S) →
         let M := ms.prod
         let C := ms.foldr (fun m v : ℕ => m*v+1) 1
@@ -265,7 +265,7 @@ def H2 : Prop :=
       u * (∏ p ∈ S, (1 + p)) = (2 * b) * ∏ p ∈ S, p →
       ∀ p ∈ S, ∀ (k : ℕ) (ms : List ℕ),
         (∏ q ∈ c.primeFactors, (1+q^c.factorization q)) < p →
-        3≤k → Odd k → 2^k=1+p → (∀ m∈ms, 2≤m ∧ Even m) →
+        3≤k → Odd k → 2^k=1+p → (∀ m∈ms, 2 ≤ m ∧ Even m) →
         (∀ xs∈ms.tails, xs.foldr (fun m v : ℕ => m*v-1) p ∈ S) →
         let M := ms.prod
         let C := ms.foldr (fun m v : ℕ => m*v+1) 1
@@ -293,7 +293,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H3_R3_H2_R3.H1 
   let M := ms.prod
   let C := ms.foldr (fun m v : ℕ => m*v+1) 1
   let x := ms.foldr (fun m v : ℕ => m*v-1) p
-  have ml : ∀ m∈ms, 2≤m := fun m h => (hm m h).1
+  have ml : ∀ m∈ms, 2 ≤ m := fun m h => (hm m h).1
   have cmax : C<2*M := loss_lt ml
   have mp : 0 < M := by omega
   have mc : M≤C := product_le_offset ms
