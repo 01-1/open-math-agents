@@ -466,3 +466,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a325690.main := by
     have v8 : ((a 8 : ℕ) : ℤ) = 3 := by decide
     have v9 : ((a 9 : ℕ) : ℤ) = 7 := by decide
     interval_cases n <;> simp [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9]
+
+-- submitted: re-ran the checker on 2026-11-29 (same proof, comment only)
