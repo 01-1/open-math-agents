@@ -8,7 +8,7 @@ prime w congruent to 2 modulo 3 with order of 4 modulo w equal to 2ℓ.
 Distinct ℓ therefore use distinct witnesses. Balance charges each w to c
 or to an odd shift divisible by 3.
 
-For any fixed odd z ≥ 3, mark trees meeting a Mersenne prime below 2^z. Every remaining core-free tree lies uniformly close to dyadic powers at all depths. When the root deficit squared is smaller than the root, its set bits determine forced ordinary primes and the Mersenne leaf. The forest estimates build on the path bounds of futurum-dev (PR 65946) and VestigeClub (PR 46557).
+For any fixed odd z ≥ 3, mark trees meeting a Mersenne prime below 2^z. Every remaining core-free tree lies uniformly close to dyadic powers at all depths. When the root deficit squared is smaller than the root, its set bits determine forced ordinary primes and the Mersenne leaf. A single bound now controls the product over arbitrary choices of descendants from distinct surviving roots. Near-dyadic descendants have no odd-square prefix of odd binary logarithm. The complementary cofactor of any product of surviving roots obeys an explicit lower bound. The forest estimates build on the path bounds of futurum-dev (PR 65946) and VestigeClub (PR 46557).
 
 For h in any fixed finite range this bounds the count independently of a.
 In particular, when (q−1)/6 is prime the bound is ω(c)+v₃(c)+1, since the
@@ -590,7 +590,7 @@ private theorem exists_prime_mod3 : ∀ N : ℕ, N % 3 = 2 → ∃ p, p.Prime �
       obtain ⟨p, hp, hpd, hp2⟩ := ih k hklt hk2
       exact ⟨p, hp, hpd.trans (Dvd.intro_left _ hk.symm), hp2⟩
 
-private theorem flat_relations {a c U : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
+theorem flat_relations {a c U : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
     (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c) (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
     (∀r∈S,∀q∈S,∀t∈S,r∣1+q → r∣1+t → q=t) ∧
     (∀r∈S,r∣2^a+1 → ∀q∈S,¬r∣1+q) ∧
@@ -611,7 +611,7 @@ private theorem flat_relations {a c U : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : O
   exact step r rr rt (fun mem=>rc (Nat.dvd_of_mem_primeFactors mem)) q qs (by simpa only [Nat.add_comm 1] using dv)
 
 /-- Each descendant can belong to the tree of only one seed root. -/
-private theorem unique_seed_of_descendant {a c U x t u : ℕ} {S : Finset ℕ} (ha : 0 < a) (hc : Odd c)
+theorem unique_seed_of_descendant {a c U x t u : ℕ} {S : Finset ℕ} (ha : 0 < a) (hc : Odd c)
     (hp : ∀ p ∈ S, p.Prime ∧ ¬ p ∣ 2 ^ a * c) (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q))
     (ht : t ∣ 2 ^ a + 1) (hu : u ∣ 2 ^ a + 1)
     (hxt : Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x t) (hxu : Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x u) :
@@ -631,7 +631,7 @@ private theorem unique_seed_of_descendant {a c U x t u : ℕ} {S : Finset ℕ} (
 
 /-- Counting marked descendants works even when a shifted prime has many odd
 factors. Each marked prime is charged to at most one direct seed 2q−1. -/
-private theorem direct_roots_meeting_markers {a c U : ℕ} {S : Finset ℕ} (markers : Finset ℕ)
+theorem direct_roots_meeting_markers {a c U : ℕ} {S : Finset ℕ} (markers : Finset ℕ)
     (ha : 0 < a) (hc : Odd c) (hp : ∀ p ∈ S, p.Prime ∧ ¬ p ∣ 2 ^ a * c)
     (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
     (S.filter (fun q => 2 * q - 1 ∈ S ∧ 2 * q - 1 ∣ 2 ^ a + 1 ∧
@@ -1250,6 +1250,313 @@ theorem canonical_deficit {t : ℕ} (tp : t.Prime) (n2 : t≠2) :
 
 end Erdos1052.EvenRay
 
+
+
+/- Binary prefixes excluded throughout a direct seed tree. -/
+namespace Erdos1052.FurtherTree
+open Finset Erdos1052.EvenRay
+open scoped Classical
+
+/-- An odd Mersenne exponent and a square prefix of odd binary logarithm
+make the prime attached to that prefix a nontrivial difference of squares. -/
+private theorem square_obstruction {d j i k : ℕ} (hk : 2≤k)
+    (leading : d/2^i=k^2) (width : Odd (Nat.log 2 (k^2)))
+    (terminal : Odd (j-Nat.log 2 d)) (three : 3≤j-Nat.log 2 d)
+    (pr : (2^(j-i)-d/2^i).Prime) : False := by
+  let h := Nat.log 2 (k^2)
+  have hi : h=Nat.log 2 d-i := by
+    change Nat.log 2 (k^2)=_
+    rw [←leading,Nat.log_div_base_pow]
+  obtain ⟨u,hu⟩ := width
+  change h=2*u+1 at hu
+  obtain ⟨v,hv⟩ := terminal
+  let n := u+v+1
+  have nn : j-i=n+n := by dsimp [n]; omega
+  let A := 2^n
+  have power : (2:ℕ)^(j-i)=A^2 := by rw [nn,pow_add,pow_two]
+  have before : k^2 < 2^(h+1) := Nat.lt_pow_succ_log_self (by decide) _
+  have big := Nat.pow_le_pow_right (by decide : 0<2) (show h+1+2≤j-i by omega)
+  rw [pow_add (2:ℕ) (h+1) 2, power] at big
+  have large : 1+k<A := by
+    by_contra! small
+    have bound := Nat.pow_le_pow_left small 2
+    nlinarith only [big,before,bound,show 0≤(k-2)^2 by positivity,hk]
+  rw [leading,power,sq_tsub_sq] at pr
+  exact Nat.not_prime_mul (by omega) (by omega) pr
+
+/-- A near-dyadic node in any clean direct component has no odd-square
+prefix with odd binary logarithm. The prefix 1001 is the smallest example. -/
+theorem no_square_prefix {a c U t x d j : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
+    (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c)
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q))
+    (ts : t∈S) (seed : t∣2^a+1)
+    (clean : ∀z∈S,Relation.ReflTransGen (fun y w : ℕ=>y∈S ∧ w∈S ∧ y∣1+w) z t →
+      z≠3 ∧ (1+z).Coprime c)
+    (xs : x∈S) (path : Relation.ReflTransGen (fun y w : ℕ=>y∈S ∧ w∈S ∧ y∣1+w) x t)
+    (od : Odd d) (near : x+d=2^j) (gap : d^2<x)
+    {i k : ℕ} (hk : 2≤k) (ko : Odd k) (width : Odd (Nat.log 2 (k^2))) : d/2^i≠k^2 := by
+  intro leading
+  obtain ⟨T,sub,reach,pure,tight⟩ := tight_seed_tree ha hc hp flat ts seed clean
+  have pr (z : ℕ) (h : z∈T) : z.Prime ∧ z≠2 := ⟨(hp z (sub h)).1,by
+    rintro rfl
+    exact (hp 2 (sub h)).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _)⟩
+  have form : t*1*(∏q∈T,(q+1))=2^(Nat.clog 2 t)*1*(∏q∈T,q) := by simpa using pure
+  have ker (r : ℕ) (rp : r.Prime) (dv : r∣1) : r∈(∅:Finset ℕ) := (rp.not_dvd_one dv).elim
+  have step := (OMA.LayerBudget.Generic.facts pr ker form).1
+  have cl (z : ℕ) (zs : z∈T) (r : ℕ) (rp : r.Prime) (nr : r≠2) (dv : r∣1+z) : r∈T :=
+    step r rp nr (by simp) z zs (by simpa only [Nat.add_comm 1] using dv)
+  have xt := (reach x xs).mpr path
+  have tw (z : ℕ) (h : z∈T) := (tight z h).le
+  have vals := (OMA.NearDyadicTree.positions cl tw od near gap xt).1
+  obtain ⟨L,_,inside,_,last,ep⟩ := OMA.NearDyadicTree.chain (fun z h=>(pr z h).1) cl tw od near gap xt
+  have n2 : j-Nat.log 2 d≠2 := by
+    intro eq
+    rw [eq] at last
+    have f := inside _ (List.getLast_mem (l:=x::L) (by simp))
+    exact (clean _ (sub f) ((reach _ (sub f)).mp f)).1 (by omega)
+  have bi : i∈d.bitIndices := by
+    rw [Nat.mem_bitIndices,Nat.testBit_eq_decide_div_mod_eq,leading,decide_eq_true_eq]
+    exact Nat.odd_iff.mp ko.pow
+  exact square_obstruction hk leading width (ep.odd_of_ne_two n2) (by have := ep.two_le; omega) (pr _ (vals i bi)).1
+
+/-- A uniform, core-only count at arbitrary depth. The excluded interval
+for the leading four bits is [9·2^i,10·2^i) for any i. -/
+theorem square_prefix_count {a c U : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
+    (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c)
+    (bal : (∏p∈(2^a*c).primeFactors,(1+p^(2^a*c).factorization p))*(∏q∈S,(1+q))
+      =2*(2^a*c)*(∏q∈S,q))
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    (S.filter (fun q=>2*q-1∈S ∧ 2*q-1∣2^a+1 ∧ ∃x∈S,
+      Relation.ReflTransGen (fun y w : ℕ=>y∈S ∧ w∈S ∧ y∣1+w) x (2*q-1) ∧
+      let d:=2^(Nat.clog 2 x)-x
+      d^2<x ∧ ∃i k : ℕ, 2≤k ∧ Odd k ∧ Odd (Nat.log 2 (k^2)) ∧ d/2^i=k^2)).card
+       ≤ (∑p∈c.primeFactors,c.factorization p)+1 := by
+  apply le_trans _ (discarded_count ha hc hp bal flat)
+  apply card_le_card
+  intro q h
+  obtain ⟨qs,ts,seed,x,xs,path,gap,i,k,hk,ko,width,pref⟩ := mem_filter.mp h
+  refine mem_filter.mpr ⟨qs,ts,seed,?_⟩
+  intro clean
+  have n2 : x≠2 := by
+    rintro rfl
+    exact (hp 2 xs).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _)
+  obtain ⟨odd,eq⟩ := canonical_deficit (hp x xs).1 n2
+  exact no_square_prefix ha hc hp flat ts seed (fun z zs p=>⟨by have := (clean z zs p).1; omega,(clean z zs p).2.2⟩)
+    xs path odd eq gap hk ko width pref
+
+end Erdos1052.FurtherTree
+
+
+/- Convergence of the product of the worst dyadic gaps across disjoint seed trees. -/
+namespace Erdos1052.FurtherTree
+open Finset Erdos1052.EvenRay OMA.LayerBudget
+open scoped Classical
+
+private theorem subtree_ratio {a c U y : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
+    (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c)
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q))
+    (ys : y∈S) (clean : ∀r∈S,Relation.ReflTransGen (fun u v : ℕ=>u∈S ∧ v∈S ∧ u∣1+v) r y →
+      (1+r).Coprime c) :
+    (2:ℚ)^(Nat.clog 2 y)/y ≤
+      ∏r∈S.filter (fun r=>Relation.ReflTransGen (fun u v : ℕ=>u∈S ∧ v∈S ∧ u∣1+v) r y),(1+1/(r:ℚ)) := by
+  obtain ⟨T,sub,reach,k,eq⟩ := ordinary_subtree_output ha hc hp flat ys clean
+  have repr : S.filter (fun r=>Relation.ReflTransGen (fun u v : ℕ=>u∈S ∧ v∈S ∧ u∣1+v) r y)=T := by
+    ext r
+    exact mem_filter.trans ⟨fun h=>(reach r h.1).mpr h.2,fun h=>⟨sub h,(reach r (sub h)).mp h⟩⟩
+  rw [repr,abundance (fun p h=>(hp p (sub h)).1)]
+  have den : 0<∏r∈T,r := prod_pos (fun p h=>(hp p (sub h)).1.pos)
+  have major : y≤2^k := Nat.le_of_mul_le_mul_right
+    ((Nat.mul_le_mul_left y (Finset.prod_le_prod' (s:=T) (fun r _=>Nat.le_succ r))).trans eq.le) den
+  apply (div_le_div_iff₀ (by exact_mod_cast (hp y ys).1.pos) (by exact_mod_cast den)).mpr
+  exact_mod_cast (show 2^(Nat.clog 2 y)*(∏r∈T,r) ≤ (∏r∈T,(r+1))*y by
+    rw [Nat.mul_comm _ y,eq]
+    exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) (Nat.clog_le_of_le_pow major)))
+
+/-- At most Ω(c)+1+M(b) exceptional roots suffice, simultaneously for every
+choice of one descendant per remaining tree. The entire product tends to one
+at the explicit rate 4·2^b/(4·2^b−3). -/
+theorem collective_tail {a c U b : ℕ} {S : Finset ℕ} (bo : Odd b) (b3 : 3≤b)
+    (ha : 0<a) (hc : Odd c) (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c)
+    (bal : (∏p∈(2^a*c).primeFactors,(1+p^(2^a*c).factorization p))*(∏q∈S,(1+q))
+      =2*(2^a*c)*(∏q∈S,q))
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    ∃ E : Finset ℕ, E⊆S ∧ E.card≤(∑p∈c.primeFactors,c.factorization p)+1+
+      (((range (b+1)).image (fun e : ℕ=>2^e-1)).filter Nat.Prime).card ∧
+    (∀q∈S\E, 2*q-1∈S → 2*q-1∣2^a+1 → ∀r∈S,
+      Relation.ReflTransGen (fun y w : ℕ=>y∈S ∧ w∈S ∧ y∣1+w) r (2*q-1) → r%3=1 ∧ Odd ((1+r).factorization 2) ∧ (1+r).Coprime c) ∧
+    ∀ (Q : Finset ℕ) (x : ℕ→ℕ), Q⊆S\E →
+      (∀q∈Q, 2*q-1∈S ∧ 2*q-1∣2^a+1 ∧ x q∈S ∧
+        Relation.ReflTransGen (fun u v : ℕ=>u∈S ∧ v∈S ∧ u∣1+v) (x q) (2*q-1)) →
+      (∏q∈Q,((2:ℚ)^(Nat.clog 2 (x q))/(x q:ℚ))) ≤ 4*(2:ℚ)^b/(4*(2:ℚ)^b-3) := by
+  let R (u v : ℕ) := Relation.ReflTransGen (fun u v : ℕ=>u∈S ∧ v∈S ∧ u∣1+v) u v
+  let M := ((range (b+1)).image (fun e : ℕ=>2^e-1)).filter Nat.Prime
+  let D := S.filter (fun q=>2*q-1∈S ∧ 2*q-1∣2^a+1 ∧ ¬∀r∈S,R r (2*q-1) →
+    r%3=1 ∧ Odd ((1+r).factorization 2) ∧ (1+r).Coprime c)
+  let B := S.filter (fun q=>2*q-1∈S ∧ 2*q-1∣2^a+1 ∧ ∃r∈M,R r (2*q-1))
+  have cardD := discarded_count ha hc hp bal flat
+  have cardB := direct_roots_meeting_markers M ha hc hp flat
+  refine ⟨D∪B,Finset.union_subset (filter_subset ..) (filter_subset ..),
+    (card_union_le _ _).trans (Nat.add_le_add cardD cardB),?_,?_⟩
+  · intro q hq ts seed r rs reach
+    have h := mem_sdiff.mp hq
+    by_contra fail
+    apply h.2
+    apply mem_union_left
+    apply mem_filter.mpr
+    exact ⟨h.1,ts,seed,fun all=>fail (all r rs reach)⟩
+  intro Q x sub roots
+  let T (q : ℕ) := S.filter (fun r=>R r (x q))
+  let P := Q.biUnion T
+  have seen {q r : ℕ} (h : r∈T q) : r∈S ∧ R r (x q) := mem_filter.mp h
+  have path {q r : ℕ} (hq : q∈Q) (h : r∈T q) : R r (2*q-1) := (seen h).2.trans (roots q hq).2.2.2
+  have clean (q : ℕ) (hq : q∈Q) (r : ℕ) (rs : r∈S) (reach : R r (2*q-1)) : (1+r).Coprime c := by
+    have ne := (mem_sdiff.mp (sub hq)).2
+    have qs := (mem_sdiff.mp (sub hq)).1
+    have all : ∀u∈S,R u (2*q-1) → u%3=1 ∧ Odd ((1+u).factorization 2) ∧ (1+u).Coprime c := by
+      by_contra fail
+      exact ne (mem_union_left _ (show q∈D from mem_filter.mpr ⟨qs,(roots q hq).1,(roots q hq).2.1,fail⟩))
+    exact (all r rs reach).2.2
+  have disj : (Q : Set ℕ).PairwiseDisjoint T := by
+    intro p ps q qs diff
+    apply Finset.disjoint_left.mpr
+    intro r rp rq
+    have eq := unique_seed_of_descendant ha hc hp flat (roots p ps).2.1 (roots q qs).2.1 (path ps rp) (path qs rq)
+    have pp := (hp p (mem_sdiff.mp (sub ps)).1).1.pos
+    have qp := (hp q (mem_sdiff.mp (sub qs)).1).1.pos
+    exact diff (by omega)
+  have sp : P⊆S := by
+    intro r h
+    obtain ⟨q,_,rt⟩ := mem_biUnion.mp h
+    exact (seen rt).1
+  have pr (r : ℕ) (rs : r∈P) : r.Prime ∧ r≠2 := ⟨(hp r (sp rs)).1,by
+    rintro rfl
+    exact (hp 2 (sp rs)).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _)⟩
+  obtain ⟨single,_,step⟩ := flat_relations ha hc hp flat
+  obtain ⟨L,ls,leaf,cap⟩ := forest_leaves P pr (by
+    intro z h r rp n2 d
+    obtain ⟨q,hq,zt⟩ := mem_biUnion.mp h
+    have dv : r∣1+z := by simpa only [Nat.add_comm 1] using d
+    have rc : ¬r∣c := fun t => ((Nat.Prime.not_coprime_iff_dvd).mpr ⟨r,rp,dv,t⟩) (clean q hq z (sp h) (path hq zt))
+    have rs := step r rp n2 rc z (sp h) dv
+    exact mem_biUnion.mpr ⟨q,hq,mem_filter.mpr ⟨rs,(seen zt).2.head ⟨rs,sp h,dv⟩⟩⟩) (by
+    intro r hr p hp z hz d e
+    exact single r (sp hr) p (sp hp) z (sp hz) (by simpa only [Nat.add_comm 1] using d) (by simpa only [Nat.add_comm 1] using e))
+  have tail := leaf_bound bo b3 L (by
+    intro r hr
+    obtain ⟨rp,e,he⟩ := leaf r hr
+    refine ⟨rp,?_,e,he⟩
+    by_contra! small
+    have eb : e≤b := by
+      by_contra! no
+      have low := Nat.pow_le_pow_right (by decide : 0<2) (show b+1≤e by omega)
+      have big := Nat.pow_le_pow_right (by decide : 0<2) (show 1≤b by omega)
+      rw [pow_succ,←he] at low
+      omega
+    have rm : r∈M := mem_filter.mpr ⟨mem_image.mpr ⟨e,mem_range.mpr (by omega),by omega⟩,rp⟩
+    obtain ⟨q,hq,rt⟩ := mem_biUnion.mp (ls hr)
+    have h := mem_sdiff.mp (sub hq)
+    exact h.2 (mem_union_right _ (show q∈B from mem_filter.mpr ⟨h.1,(roots q hq).1,(roots q hq).2.1,r,rm,path hq rt⟩)))
+  apply le_trans _ (cap.trans tail)
+  change _ ≤ ∏r∈Q.biUnion T,(1+1/(r:ℚ))
+  rw [prod_biUnion disj]
+  apply prod_le_prod (fun q _=>by positivity)
+  intro q hq
+  exact subtree_ratio ha hc hp flat (roots q hq).2.2.1 (fun r rs reach=>clean q hq r rs (reach.trans (roots q hq).2.2.2))
+
+end Erdos1052.FurtherTree
+
+
+/- The product of well-rounded direct roots leaves a large complementary
+divisor of the binary seed. -/
+namespace Erdos1052.FurtherTree
+open Finset
+open scoped Classical
+
+/-- The next dyadic multiple of the cofactor lies at least 2^j above 2^a.
+Comparing this exact integer spacing with the collective gap bounds the cofactor. -/
+private theorem dyadic_cofactor {a b j k D : ℕ} (ha : 0<a) (b3 : 3≤b)
+    (fact : k*D=2^a+1) (lower : D≤2^j)
+    (upper : (4*2^b-3)*2^j≤4*2^b*D) :
+    (4*2^b-3)*(D-1)≤3*k*D := by
+  let C := 4*2^b-3
+  have big := Nat.pow_le_pow_right (by decide : 0<2) b3
+  have span : 4*2^b=C+3 := by dsimp [C]; omega
+  have cb : 29≤C := by dsimp [C]; omega
+  have ab : 2≤2^a := Nat.pow_le_pow_right (by decide : 0<2) (show 1≤a by omega)
+  have kp : 0<k := by by_contra! zero; simp [show k=0 by omega] at fact
+  have dp : 0<D := by by_contra! zero; simp [show D=0 by omega] at fact
+  have dn : D≤2^a+1 := fact ▸ Nat.le_mul_of_pos_left D kp
+  change C*2^j≤4*2^b*D at upper
+  rw [span] at upper
+  have ja : j≤a := by
+    by_contra! no
+    have inc := Nat.pow_le_pow_right (by decide : 0<2) (show a+1≤j by omega)
+    rw [pow_succ] at inc
+    have ub := (Nat.mul_le_mul_left C inc).trans (upper.trans (Nat.mul_le_mul_left (C+3) dn))
+    have test : 29*(2^a-1)≤C*(2^a-1) := Nat.mul_le_mul_right _ cb
+    have zz : 2^a-1+1=2^a := by omega
+    nlinarith only [ub,test,zz,ab,show C*(2^a-1+1)=C*2^a by rw [zz]]
+  have pow : 2^(a-j)*2^j=2^a := by rw [←pow_add,Nat.sub_add_cancel ja]
+  have mult : 2^(a-j)<k := by
+    by_contra! fail
+    have lim := (Nat.mul_le_mul_left k lower).trans (Nat.mul_le_mul_right (2^j) fail)
+    omega
+  have step := Nat.mul_le_mul_right (2^j) (show 2^(a-j)+1≤k by omega)
+  rw [Nat.add_mul,pow,one_mul] at step
+  have cut := (Nat.mul_le_mul_left C step).trans (by
+    simpa only [Nat.mul_left_comm C k,Nat.mul_left_comm k (C+3)] using Nat.mul_le_mul_left k upper :
+    C*(k*2^j)≤(C+3)*(k*D))
+  have nn : D-1+1=D := by omega
+  have dl := Nat.mul_le_mul_left C lower
+  have de : C*(D-1+1)=C*D := by rw [nn]
+  change C*(D-1)≤3*k*D
+  nlinarith only [cut,dl,fact,de,show C*(k*D)=C*(2^a+1) by rw [fact]]
+
+/-- After at most Ω(c)+1+M(b) exceptions, any product D of remaining direct
+roots which divides the binary seed leaves cofactor k with
+(4·2^b−3)(D−1)≤3kD. In particular each nonempty product leaves k≥(4·2^b−3)/6. -/
+theorem complementary_factor {a c U b : ℕ} {S : Finset ℕ} (bo : Odd b) (b3 : 3≤b)
+    (ha : 0<a) (hc : Odd c) (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c)
+    (bal : (∏p∈(2^a*c).primeFactors,(1+p^(2^a*c).factorization p))*(∏q∈S,(1+q))
+      =2*(2^a*c)*(∏q∈S,q))
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    ∃ E : Finset ℕ, E⊆S ∧ E.card≤(∑p∈c.primeFactors,c.factorization p)+1+
+      (((range (b+1)).image (fun e : ℕ=>2^e-1)).filter Nat.Prime).card ∧
+    ∀ (Q : Finset ℕ), Q⊆S\E → (∀q∈Q, 2*q-1∈S ∧ 2*q-1∣2^a+1) →
+      let D:=∏q∈Q,(2*q-1)
+      ∀k : ℕ, k*D=2^a+1 → (4*2^b-3)*(D-1)≤3*k*D ∧ (Q.Nonempty → 4*2^b-3≤6*k) := by
+  obtain ⟨E,sub,card,_,tail⟩ := collective_tail bo b3 ha hc hp bal flat
+  refine ⟨E,sub,card,?_⟩
+  intro Q qs roots D k fact
+  let J := ∑q∈Q,Nat.clog 2 (2*q-1)
+  have mass := tail Q (fun q=>2*q-1) qs (fun q h=>⟨(roots q h).1,(roots q h).2,(roots q h).1,.refl⟩)
+  have pos : 0<D := prod_pos (fun q h=>(hp _ (roots q h).1).1.pos)
+  have lower : D≤2^J := by
+    have all := Finset.prod_le_prod' (s:=Q) (fun q (_ : q∈Q)=>Nat.le_pow_clog (by decide : 1<2) (2*q-1))
+    simpa only [D,J,Finset.prod_pow_eq_pow_sum] using all
+  rw [Finset.prod_div_distrib,Finset.prod_pow_eq_pow_sum,←Nat.cast_prod] at mass
+  change (2:ℚ)^J/(D:ℚ) ≤ 4*(2:ℚ)^b/(4*(2:ℚ)^b-3) at mass
+  have big := Nat.pow_le_pow_right (by decide : 0<2) b3
+  have band : 3≤4*2^b := by omega
+  have posC : 0<(4:ℚ)*2^b-3 := by
+    have lower : (8:ℚ)≤2^b := by exact_mod_cast big
+    linarith
+  have ineq := (div_le_div_iff₀ (by exact_mod_cast pos) posC).mp mass
+  have num : (4*2^b-3)*2^J≤4*2^b*D := by
+    exact_mod_cast (show ((4*2^b-3 : ℕ):ℚ)*(2:ℚ)^J≤4*(2:ℚ)^b*(D:ℚ) by
+      simpa only [Nat.cast_sub band,Nat.cast_pow,Nat.cast_mul,Nat.cast_ofNat,mul_comm (_^J)] using ineq)
+  have cost := dyadic_cofactor ha b3 fact lower num
+  refine ⟨cost,?_⟩
+  rintro ⟨q,h⟩
+  have lip := Nat.le_of_dvd pos (dvd_prod_of_mem (s:=Q) (fun q : ℕ=>2*q-1) h)
+  have two : 2≤D := (hp _ (roots q h).1).1.two_le.trans lip
+  have nn : D-1+1=D := by omega
+  have small : D≤2*(D-1) := by omega
+  apply Nat.le_of_mul_le_mul_right _ (show 0<D-1 by omega)
+  exact cost.trans (by nlinarith only [Nat.mul_le_mul_left (3*k) small])
+
+end Erdos1052.FurtherTree
+
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_R1_H2_R1
 
 open scoped Classical BigOperators
@@ -1276,7 +1583,7 @@ def H1 : Prop :=
       (P.filter (fun q => ¬ (2*q-1) ∣ U ∧ ¬ (2*q-1) ∣ 2^a+1)).card ≤ K
 
 
-/-- On the binary seed, count cofactor tails whose whole descendant tree meets the chosen dyadic cutoff. The small-deficit case also obeys the bit conditions below. -/
+/-- Bound families outside the cofactor cutoff whose every selection of descendants satisfies one joint dyadic bound. -/
 def H2 : Prop :=
   ∀ c : ℕ, Odd c → (∀ p ∈ c.primeFactors, 2 ≤ c.factorization p) →
     ∃ H z K : ℕ, Odd z ∧ 3≤z ∧ ∀ a : ℕ, ∀ S : Finset ℕ,
@@ -1290,21 +1597,25 @@ def H2 : Prop :=
         1 + s = 2 * q ∧ ordCompl[2] (1 + q) % 5 = 1 ∧ q % 5 = 2 ∧
         s % 3 = 1 ∧ s % 5 = 3 ∧ s % 8 = 5 ∧
         ∀ z ∈ S.erase s, ¬ q ∣ 1 + z)
+      let R := Relation.ReflTransGen (fun y w : ℕ=>y∈S ∧ w∈S ∧ y∣1+w)
       5 ≤ a → 4 ≤ S.card → S ⊆ Finset.Icc 3 u →
       (∀ p ∈ S, p.Prime ∧ ¬ p ∣ b) →
       u * (∏ p ∈ S, (1 + p)) = (2 * b) * (∏ p ∈ S, p) →
       1 + (∏ p ∈ c.primeFactors, (1+p^c.factorization p)).factorization 5 ≤
         c.factorization 5 + (if 5 ∣ c then 0 else 1) →
-      (P.filter (fun q => a % 4 = 2 ∧ (2*q-1) ∣ 2^a+1 ∧
-        ¬ (∃ h ∈ Finset.Icc 1 H, ∃ l : ℕ, l.Prime ∧ (l%8=5 ∨ l%8=7) ∧ q = 6*h*l+1) ∧
-        let t:=2*q-1
-        let j:=Nat.clog 2 t
-        let d:=2^j-t
-        (∀x∈S, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x t →
-          x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c ∧
-          (4*2^z-3)*2^(Nat.clog 2 x)≤4*2^z*x) ∧
-        (d^2<t → d.bitIndices.IsChain (fun i k=>Odd (k-i)) ∧ (j-Nat.log 2 d).Prime ∧
-          ∀i∈d.bitIndices, 2^(j-i)-d/2^i∈S))).card ≤ K
+      ∀Q : Finset ℕ, Q⊆P →
+        (∀q∈Q, a%4=2 ∧ 2*q-1∣2^a+1 ∧
+          ¬(∃h∈Finset.Icc 1 H, ∃l : ℕ, l.Prime ∧ (l%8=5 ∨ l%8=7) ∧ q=6*h*l+1) ∧
+          let t:=2*q-1
+          let j:=Nat.clog 2 t
+          let d:=2^j-t
+          (∀x∈S, R x t → x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c ∧
+            let g:=2^(Nat.clog 2 x)-x
+            g^2<x → ∀i k : ℕ, 2≤k → Odd k → Odd (Nat.log 2 (k^2)) → g/2^i≠k^2) ∧
+          (d^2<t → d.bitIndices.IsChain (fun i k=>Odd (k-i)) ∧ (j-Nat.log 2 d).Prime ∧
+            ∀i∈d.bitIndices, 2^(j-i)-d/2^i∈S)) →
+        (∀ A : Finset ℕ, A⊆Q → ∀f : ℕ→ℕ, (∀q∈A, f q∈S ∧ R (f q) (2*q-1)) →
+          (∏q∈A,((2:ℚ)^(Nat.clog 2 (f q))/(f q:ℚ)))≤4*(2:ℚ)^z/(4*(2:ℚ)^z-3)) → Q.card≤K
 
 
 -- The five Aurifeuillean factor and residue lemmas and the prime divisor lemma below
@@ -1823,61 +2134,53 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_
   have hplain : plain.card ≤ K0 := hK0 a S ha hsz hsub hPr hbal
   have htail : tail.card ≤ Ktree+K1 := by
     by_cases valid : 1 + U.factorization 5 ≤ c.factorization 5 + (if 5 ∣ c then 0 else 1)
-    · let clean (q : ℕ) := ∀x∈S, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1) →
-          x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c
-      let narrow (q : ℕ) := ∀x∈S, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1) →
-          (4*2^z-3)*2^(Nat.clog 2 x)≤4*2^z*x
-      let keep := fun q : ℕ => let t:=2*q-1
-        let j:=Nat.clog 2 t
-        let d:=2^j-t
-        (∀x∈S, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x t →
-          x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c ∧
-          (4*2^z-3)*2^(Nat.clog 2 x)≤4*2^z*x) ∧
-        (d^2<t → d.bitIndices.IsChain (fun i k=>Odd (k-i)) ∧ (j-Nat.log 2 d).Prime ∧
-          ∀i∈d.bitIndices, 2^(j-i)-d/2^i∈S)
-      let retained := P.filter (fun q=>a%4=2 ∧ (2*q-1)∣2^a+1 ∧ ¬cheap q ∧ keep q)
-      let dirty := S.filter (fun q=>2*q-1∈S ∧ 2*q-1∣2^a+1 ∧ ¬clean q)
-      let missed := S.filter (fun q=>2*q-1∈S ∧ 2*q-1∣2^a+1 ∧
-        (∀x∈S, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1) → (1+x).Coprime c) ∧
-        ∃x∈S, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1) ∧ 4*2^z*x<(4*2^z-3)*2^(Nat.clog 2 x))
-      have flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q) := by
+    · have flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q) := by
         have eq := hbal
         change (∏p∈(2^a*c).primeFactors,(1+p^(2^a*c).factorization p))*(∏q∈S,(1+q))=2*(2^a*c)*(∏q∈S,q) at eq
         rw [split_core (by omega) hc] at eq
         change (2^a+1)*U*(∏q∈S,(1+q))=_ at eq
         rw [eq,pow_succ]
         ring
-      have old : dirty.card≤(∑p∈c.primeFactors,c.factorization p)+1 :=
-        Erdos1052.EvenRay.discarded_count (by omega) hc hPr hbal flat
-      have loss : missed.card≤(((Finset.range (z+1)).image (fun e : ℕ=>2^e-1)).filter Nat.Prime).card :=
-        Erdos1052.EvenRay.clean_all_depth_exceptions hz hz3 (by omega) hc hPr flat
-      have left : retained.card≤K1 := hK1 a S ha hsz hsub hPr hbal valid
-      apply le_trans _ ((Finset.card_union_le _ _).trans (Nat.add_le_add
-        ((Finset.card_union_le _ _).trans (Nat.add_le_add old loss)) left))
-      apply Finset.card_le_card
-      intro q hq
-      obtain ⟨qp,aa,dv,nc⟩ := Finset.mem_filter.mp hq
-      obtain ⟨qt,s,ss,succ,_,_,_,_,_,_⟩ := Finset.mem_filter.mp qp
-      have qs : q∈S := (Finset.mem_filter.mp qt).1
-      have ts : 2*q-1∈S := by rwa [show 2*q-1=s by omega]
-      by_cases cl : clean q
-      · by_cases nr : narrow q
-        · refine Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨qp,aa,dv,nc,?_,?_⟩)
-          · intro x xs path
-            exact ⟨(cl x xs path).1,(cl x xs path).2.1,(cl x xs path).2.2,nr x xs path⟩
+      obtain ⟨E,_,card,cl,collect⟩ := Erdos1052.FurtherTree.collective_tail hz hz3 (by omega) hc hPr hbal flat
+      let Q := tail \ E
+      have entries q (qt : q∈tail) : q∈S ∧ 2*q-1∈S := by
+        obtain ⟨qp,_,_,_⟩ := Finset.mem_filter.mp qt
+        obtain ⟨tq,s,ss,e,_,_,_,_,_,_⟩ := Finset.mem_filter.mp qp
+        exact ⟨(Finset.mem_filter.mp tq).1,(show 2*q-1=s by omega) ▸ ss⟩
+      have original {q : ℕ} (h : q∈Q) : q∈tail := (Finset.mem_sdiff.mp h).1
+      have good {q : ℕ} (h : q∈Q) : q∈S\E :=
+        Finset.mem_sdiff.mpr ⟨(entries q (original h)).1,(Finset.mem_sdiff.mp h).2⟩
+      have qs : Q⊆P := fun q h=>(Finset.mem_filter.mp (original h)).1
+      have lim : Q.card≤K1 := by
+        apply hK1 a S ha hsz hsub hPr hbal valid Q qs
+        · intro q h
+          obtain ⟨qp,aa,dv,nc⟩ := Finset.mem_filter.mp (original h)
+          have ts := (entries q (original h)).2
+          have clean := cl q (good h) ts dv
+          refine ⟨aa,dv,nc,?_,?_⟩
+          · intro x xs px
+            obtain ⟨res,odd,cop⟩ := clean x xs px
+            refine ⟨res,odd,cop,?_⟩
+            intro g gap i k hk ko width
+            have n2 : x≠2 := by rintro rfl; exact (hPr 2 xs).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega : a≠0)) _)
+            obtain ⟨od,near⟩ := Erdos1052.EvenRay.canonical_deficit (hPr x xs).1 n2
+            exact Erdos1052.FurtherTree.no_square_prefix (by omega) hc hPr flat ts dv
+              (fun u us path=>⟨by have := (clean u us path).1; omega,(clean u us path).2.2⟩)
+              xs px od near gap hk ko width
           · intro gap
             have nt : 2*q-1≠2 := by rintro eq; have := (ht q qp).2; omega
             obtain ⟨od,near⟩ := Erdos1052.EvenRay.canonical_deficit (ht q qp).1 nt
-            obtain ⟨digits,leaf,steps⟩ := Erdos1052.EvenRay.near_dyadic_seed (by omega) hc hPr flat ts dv cl od near gap
+            obtain ⟨digits,leaf,steps⟩ := Erdos1052.EvenRay.near_dyadic_seed (by omega) hc hPr flat ts dv clean od near gap
             exact ⟨steps,leaf.2.2,fun i hi=>(digits i hi).1⟩
-        · apply Finset.mem_union_left _
-          apply Finset.mem_union_right _
-          apply Finset.mem_filter.mpr
-          refine ⟨qs,ts,dv,fun x xs path=>(cl x xs path).2.2,?_⟩
-          change ¬∀x∈S, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1) → (4*2^z-3)*2^(Nat.clog 2 x)≤4*2^z*x at nr
-          push Not at nr
-          exact nr
-      · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨qs,ts,dv,cl⟩))
+        · intro A aq f reach
+          exact collect A f (fun _ h=>good (aq h)) (fun q h=>⟨(entries q (original (aq h))).2,
+            (Finset.mem_filter.mp (original (aq h))).2.2.1,reach q h⟩)
+      have cover : tail ⊆ E∪Q := by
+        intro q h
+        by_cases e : q∈E
+        · exact Finset.mem_union_left _ e
+        · exact Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨h,e⟩)
+      exact (Finset.card_le_card cover).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add card lim))
     · have empty : tail = ∅ := by
         apply Finset.eq_empty_iff_forall_notMem.mpr
         intro q hq
