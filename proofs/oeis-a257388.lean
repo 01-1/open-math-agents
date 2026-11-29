@@ -1,59 +1,37 @@
 import OMAStatements.S_oeis_a257388
 
-/-!
-A257388: `a 0 = 1`, `a 1 = 4`, `a (n + 2) = 4 ^ (n + 2) + ∑ k : Fin (n + 1), a k * a (n - k)`.
-Let `A = ∑ a n X ^ n ∈ ℤ⟦X⟧`.
-1. Coefficient-by-coefficient, `A - A ^ 2 * X ^ 2 = ∑ 4 ^ n X ^ n`, so
-   `(1 - 4 * X) * (A - A ^ 2 * X ^ 2) = 1`.
-2. Differentiating and taking a polynomial combination eliminates `A ^ 2` and `A * A'` directly,
-   giving `X * (1 - 8 * X + 12 * X ^ 2 + 16 * X ^ 3) * A' + (2 - 16 * X + 28 * X ^ 2 + 24 * X ^ 3) * A = 2 - 4 * X`.
-3. Taking the coefficient of `X ^ n` for `n ≥ 3` yields Mathar's recurrence.
--/
+-- A257388: Mathar's recurrence, proved from the defining convolution recursion.
+-- With F the generating function, F - X^2 F^2 = 1/(1-4X), so (1-4X) G^2 = 1 - 4X - 4X^2 for
+-- G = 2 X^2 F - 1. Differentiating and eliminating G^2 gives a linear differential equation
+-- for F; its coefficient of X^(n+1) is the recurrence.
 
 open PowerSeries OMA.S_oeis_a257388
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a257388.main := by
-  let A : ℤ⟦X⟧ := mk a
-  have hA : ∀ m, coeff m A = a m := fun m => coeff_mk m a
-  have hB : A - A ^ 2 * X ^ 2 = mk (4 ^ ·) := by
-    ext m
-    rcases m with _ | _ | k
-    · simp [A, a]
-    · simp [A, a, coeff_mul_X_pow']
-    · rw [map_sub, coeff_mk, coeff_mk, show k + 1 + 1 = k + 2 from rfl, coeff_mul_X_pow,
-        sq, coeff_mul,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i A * coeff j A),
-        ← Fin.sum_univ_eq_sum_range]
-      simp [hA, a]
-  have h0 : (1 - C 4 * X) * (A - A ^ 2 * X ^ 2) = 1 := by
-    rw [hB]
-    ext m
-    rcases m with _ | k
-    · simp [sub_mul, mul_assoc]
-    · simp only [sub_mul, one_mul, mul_assoc, map_sub, coeff_C_mul, coeff_succ_X_mul, coeff_mk,
-        coeff_one, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, pow_succ']
-      ring
-  have h1 := congrArg (d⁄dX ℤ) h0
-  simp only [Derivation.leibniz, map_sub, Derivation.map_one_eq_zero, derivative_C, derivative_X,
-    derivative_pow, smul_eq_mul, mul_one, mul_zero, add_zero, Nat.cast_ofNat] at h1
-  let D := X * d⁄dX ℤ A
-  have key : (D + C 2 * A) + X * (C (-8) * D + C (-16) * A) +
-      X ^ 2 * (C 12 * D + C 28 * A) + X ^ 3 * (C 16 * D + C 24 * A) = C 2 - C 4 * X := by
-    simp only [D, map_neg, map_ofNat] at h0 h1 ⊢
-    linear_combination X * (1 - 4 * X) * (1 - 2 * X ^ 2 * A) * h1 +
-      (4 * X ^ 3 * (1 - 4 * X) * d⁄dX ℤ A + 4 * X ^ 2 * (1 - 6 * X) * A + 2 - 4 * X) * h0
-  have hD : ∀ m, coeff m D = a m * m := by
-    intro m
-    rcases m with _ | k
-    · simp [D]
-    · simp [D, A, coeff_derivative]
   intro n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
-  have hc := congrArg (coeff (k + 3)) key
-  simp only [map_add, map_sub, coeff_succ_X_mul, coeff_X_pow_mul', coeff_C_mul, coeff_C, coeff_X,
-    hD, hA] at hc
-  simp only [show 2 ≤ k + 3 by omega, show 3 ≤ k + 3 by omega, ↓reduceIte,
-    show k + 3 ≠ 0 by omega, show k + 3 ≠ 1 by omega, show k + 3 - 1 = k + 2 by omega,
-    show k + 3 - 2 = k + 1 by omega, show k + 3 - 3 = k by omega, mul_zero, sub_self] at hc ⊢
-  push_cast at hc ⊢
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+  have hW : (mk a : ℤ⟦X⟧) - X ^ 2 * mk a ^ 2 = mk ((4 : ℤ) ^ ·) := by
+    ext n
+    match n with
+    | 0 => simp [a]
+    | 1 => simp [a, coeff_X_pow_mul']
+    | n + 2 =>
+      rw [map_sub, coeff_X_pow_mul, sq, coeff_mul, coeff_mk, coeff_mk, a,
+        Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i (mk a) * coeff j (mk a)),
+        Fin.sum_univ_eq_sum_range (fun k => a k * a (n - k))]
+      simp
+  have hD : (1 - (X + X) - (X + X)) * (mk ((4 : ℤ) ^ ·) : ℤ⟦X⟧) = 1 := by
+    ext n; cases n <;> simp [sub_mul, add_mul, pow_succ] <;> ring
+  have hG : (1 - (X + X) - (X + X)) * ((X + X) * X * mk a - 1) ^ 2 = 1 - (X + X) - (X + X) - (X + X) ^ 2 := by
+    linear_combination (-4 * X ^ 2 * (1 - 4 * X)) * hW + (-4 * X ^ 2) * hD
+  have h := congrArg (d⁄dX ℤ) hG
+  simp [Derivation.leibniz, Derivation.leibniz_pow] at h
+  have hX : ∀ j, coeff j (X * d⁄dX ℤ (mk a)) = j * a j := fun j => by
+    cases j <;> simp [coeff_derivative, mul_comm]
+  have E : X * (8 • mk a + 4 • (X * d⁄dX ℤ (mk a)) + X * (X * (112 • mk a + 48 • (X * d⁄dX ℤ (mk a)) + X * (96 • mk a + 64 • (X * d⁄dX ℤ (mk a)))) - 64 • mk a - 32 • (X * d⁄dX ℤ (mk a)))) = 8 • X - 16 • X ^ 2 := by
+    simp only [nsmul_eq_mul, Nat.cast_ofNat]
+    linear_combination ((1 - 4 * X) * (2 * X ^ 2 * mk a - 1)) * h + (4 * (2 * X ^ 2 * mk a - 1) - 2 * (1 - 4 * X) * (4 * X * mk a + 2 * X * (X * d⁄dX ℤ (mk a)))) * hG
+  have E2 := congrArg (coeff (m + 4)) E
+  simp [hX, coeff_X, -nsmul_eq_mul] at E2
+  simp only [Nat.reduceSubDiff, Nat.add_sub_cancel]
+  push_cast [nsmul_eq_mul] at E2 ⊢
   linarith

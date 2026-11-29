@@ -208,6 +208,7 @@ Apache License
 Modified and golfed by @pmcao (2026).
 -/
 open scoped NNReal
+open Combinatorics
 abbrev Α:=DecidableEq
 abbrev Β:=Fintype
 open scoped Classical
@@ -275,24 +276,24 @@ open Combinatorics
 namespace Δ
 namespace Subspace
 variable {η α ι : Type*}
-lemma injective (V : Combinatorics.Subspace η α ι) :
+lemma injective (V : Subspace η α ι) :
     Function.Injective V := by
   intro x y ô
   funext e
   obtain ⟨i, hi⟩ := V.proper e
   simpa only [V.apply_inr hi] using congrFun ô i
 def range [Β (η → α)] [Α (ι → α)]
-    (V : Combinatorics.Subspace η α ι) : Finset (ι → α) :=
+    (V : Subspace η α ι) : Finset (ι → α) :=
   univ.image V
 @[simp]
 lemma mem_range [Β (η → α)] [Α (ι → α)]
-    {V : Combinatorics.Subspace η α ι} {w : ι → α} :
+    {V : Subspace η α ι} {w : ι → α} :
     w ∈ range V ↔ ∃ x, V x = w := by
   simp [range]
-def Ι (V : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) : Prop :=
+def Ι (V : Subspace η α ι) (A : Finset (ι → α)) : Prop :=
   ∀ x, V x ∈ A
-def compose (V : Combinatorics.Subspace η α ι) (W : Combinatorics.Subspace θ α η) :
-    Combinatorics.Subspace θ α ι where
+def compose (V : Subspace η α ι) (W : Subspace θ α η) :
+    Subspace θ α ι where
   idxFun i := (V.idxFun i).elim Sum.inl W.idxFun
   proper e := by
     obtain ⟨j, hj⟩ := W.proper e
@@ -300,29 +301,29 @@ def compose (V : Combinatorics.Subspace η α ι) (W : Combinatorics.Subspace θ
     refine ⟨i, ?_⟩
     simp only [hi, Sum.elim_inr, hj]
 @[simp]
-lemma Ψ (V : Combinatorics.Subspace η α ι) (W : Combinatorics.Subspace θ α η)
+lemma Ψ (V : Subspace η α ι) (W : Subspace θ α η)
     (x : θ → α) : compose V W x = V (W x) := by
   funext i
   cases hi : V.idxFun i
-  · simp [compose, Combinatorics.Subspace.coe_apply, hi]
-  · simp [compose, Combinatorics.Subspace.coe_apply, hi]
+  · simp [compose, Subspace.coe_apply, hi]
+  · simp [compose, Subspace.coe_apply, hi]
 def zq4 {m M : ℕ} (α : Type*) (hm : 1 ≤ m) (Ὴ : m ≤ M) :
-    Combinatorics.Subspace (Fin m) α (Fin M) where
+    Subspace (Fin m) α (Fin M) where
   idxFun i := Sum.inr <|
     if hi : i.val < m then ⟨i.val, hi⟩ else ⟨0, Nat.zero_lt_of_lt hm⟩
   proper e := by
     refine ⟨Fin.castLE Ὴ e, ?_⟩
     simp only [Fin.castLE, e.isLt, ↓reduceDIte]
 @[simp]
-lemma repeatInitial_map {β : Type*} {m M : ℕ} (α : Type*) (hm : 1 ≤ m) (Ὴ : m ≤ M)
+lemma aq {β : Type*} {m M : ℕ} (α : Type*) (hm : 1 ≤ m) (Ὴ : m ≤ M)
     (f : β → α) (x : Fin m → β) :
     zq4 α hm Ὴ (f ∘ x) = f ∘ zq4 β hm Ὴ x := by
   funext i
   simp only [Function.comp_apply]
   rw [(zq4 α hm Ὴ).apply_inr rfl, (zq4 β hm Ὴ).apply_inr rfl]
   rfl
-def concat (V : Combinatorics.Subspace η α ι) (W : Combinatorics.Subspace θ α κ) :
-    Combinatorics.Subspace (η ⊕ θ) α (ι ⊕ κ) where
+def concat (V : Subspace η α ι) (W : Subspace θ α κ) :
+    Subspace (η ⊕ θ) α (ι ⊕ κ) where
   idxFun := Sum.elim
     (λ i ↦ (V.idxFun i).elim Sum.inl (λ e ↦ Sum.inr <| Sum.inl e))
     (λ i ↦ (W.idxFun i).elim Sum.inl (λ e ↦ Sum.inr <| Sum.inr e))
@@ -337,35 +338,35 @@ def concat (V : Combinatorics.Subspace η α ι) (W : Combinatorics.Subspace θ 
       refine ⟨Sum.inr i, ?_⟩
       simp only [hi, Sum.elim_inr]
 @[simp]
-lemma concat_apply (V : Combinatorics.Subspace η α ι) (W : Combinatorics.Subspace θ α κ)
+lemma aC (V : Subspace η α ι) (W : Subspace θ α κ)
     (x : η → α) (y : θ → α) : concat V W (Sum.elim x y) =
       Sum.elim (V x) (W y) := by
   funext i
   cases i with
   | inl i =>
     cases hi : V.idxFun i <;>
-      simp [concat, Combinatorics.Subspace.coe_apply, hi]
+      simp [concat, Subspace.coe_apply, hi]
   | inr i =>
     cases hi : W.idxFun i <;>
-      simp [concat, Combinatorics.Subspace.coe_apply, hi]
-def Ô (l : Combinatorics.Line α ι) :
-    Combinatorics.Subspace (Fin 1) α ι :=
+      simp [concat, Subspace.coe_apply, hi]
+def Ô (l : Line α ι) :
+    Subspace (Fin 1) α ι :=
   l.toSubspaceUnit.reindex finOneEquiv.symm (Equiv.refl _) (Equiv.refl _)
 @[simp]
-lemma ÿ (l : Combinatorics.Line α ι) (x : Fin 1 → α) :
+lemma ÿ (l : Line α ι) (x : Fin 1 → α) :
     Ô l x = l (x 0) := by
   funext i
-  simp only [Ô, Combinatorics.Subspace.reindex_apply, Equiv.refl_apply,
-    Equiv.refl_symm, Function.comp_apply, Combinatorics.Line.toSubspaceUnit_apply]
+  simp only [Ô, Subspace.reindex_apply, Equiv.refl_apply,
+    Equiv.refl_symm, Function.comp_apply, Line.toSubspaceUnit_apply]
   exact congrArg (λ a ↦ l a i) (congrArg x (Fin.eq_zero _))
 def Θ [Β (η → α)] [Α (ι → α)]
-    (V : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) : ℚ≥0 :=
+    (V : Subspace η α ι) (A : Finset (ι → α)) : ℚ≥0 :=
   (univ.filter λ x ↦ V x ∈ A).dens
 def ῒ [Β (η → α)] [Α (ι → α)]
-    (V : Combinatorics.Subspace η α ι) :=
-  {l : Combinatorics.Line α ι // ∀ a, l a ∈ range V}
-def φ (V : Combinatorics.Subspace η α ι) (l : Combinatorics.Line α η) :
-    Combinatorics.Line α ι where
+    (V : Subspace η α ι) :=
+  {l : Line α ι // ∀ a, l a ∈ range V}
+def φ (V : Subspace η α ι) (l : Line α η) :
+    Line α ι where
   idxFun i := (V.idxFun i).elim some l.idxFun
   proper := by
     obtain ⟨e, he⟩ := l.proper
@@ -373,29 +374,29 @@ def φ (V : Combinatorics.Subspace η α ι) (l : Combinatorics.Line α η) :
     refine ⟨i, ?_⟩
     simp only [hi, Sum.elim_inr, he]
 @[simp]
-lemma zq2 (V : Combinatorics.Subspace η α ι) (l : Combinatorics.Line α η)
+lemma zq2 (V : Subspace η α ι) (l : Line α η)
     (a : α) : φ V l a = V (l a) := by
   funext i
   cases hi : V.idxFun i
-  · simp [φ, Combinatorics.Line.coe_apply, Combinatorics.Subspace.coe_apply, hi]
-  · simp [φ, Combinatorics.Line.coe_apply, Combinatorics.Subspace.coe_apply, hi]
+  · simp [φ, Line.coe_apply, Subspace.coe_apply, hi]
+  · simp [φ, Line.coe_apply, Subspace.coe_apply, hi]
 def ᾫ [Β (η → α)] [Α (ι → α)]
-    (V : Combinatorics.Subspace η α ι) (l : Combinatorics.Line α η) : ῒ V :=
+    (V : Subspace η α ι) (l : Line α η) : ῒ V :=
   ⟨φ V l, λ a ↦ mem_range.2 ⟨l a, (zq2 V l a).symm⟩⟩
 def Ί [Β (η → α)] [Α (ι → α)]
-    (V : Combinatorics.Subspace η α ι) (q : ῒ V) (a : α) : η → α :=
+    (V : Subspace η α ι) (q : ῒ V) (a : α) : η → α :=
   Classical.choose <| mem_range.1 (q.2 a)
 lemma å [Β (η → α)] [Α (ι → α)]
-    (V : Combinatorics.Subspace η α ι) (q : ῒ V) (a : α) :
+    (V : Subspace η α ι) (q : ῒ V) (a : α) :
     V (Ί V q a) = q.1 a :=
   Classical.choose_spec <| mem_range.1 (q.2 a)
-def ä (V : Combinatorics.Subspace η α ι) (e : η) : ι :=
+def ä (V : Subspace η α ι) (e : η) : ι :=
   Classical.choose <| V.proper e
-lemma ἦ (V : Combinatorics.Subspace η α ι) (e : η) :
+lemma ἦ (V : Subspace η α ι) (e : η) :
     V.idxFun (ä V e) = Sum.inr e :=
   Classical.choose_spec <| V.proper e
 def ὤ [Β (η → α)] [Α (ι → α)] [Nontrivial α]
-    (V : Combinatorics.Subspace η α ι) (q : ῒ V) : Combinatorics.Line α η where
+    (V : Subspace η α ι) (q : ῒ V) : Line α η where
   idxFun e := q.1.idxFun (ä V e)
   proper := by
     obtain ⟨j, hj⟩ := q.1.proper
@@ -417,7 +418,7 @@ def ὤ [Β (η → α)] [Α (ι → α)] [Nontrivial α]
         rw [← å V q a]
         rw [V.apply_inr (ἦ V e), V.apply_inr hVj]
 lemma ὁ [Β (η → α)] [Α (ι → α)] [Nontrivial α]
-    (V : Combinatorics.Subspace η α ι) (q : ῒ V) (a : α) :
+    (V : Subspace η α ι) (q : ῒ V) (a : α) :
     V (ὤ V q a) = q.1 a := by
   funext i
   cases hi : V.idxFun i with
@@ -431,16 +432,16 @@ lemma ὁ [Β (η → α)] [Α (ι → α)] [Nontrivial α]
     change q.1 a (ä V e) = q.1 a i
     rw [← å V q a]
     rw [V.apply_inr (ἦ V e), V.apply_inr hi]
-def linesEquiv [Β (η → α)] [Α (ι → α)]
-    [Nontrivial α] (V : Combinatorics.Subspace η α ι) :
-    Combinatorics.Line α η ≃ ῒ V := by
+def aG [Β (η → α)] [Α (ι → α)]
+    [Nontrivial α] (V : Subspace η α ι) :
+    Line α η ≃ ῒ V := by
   refine
     { toFun := ᾫ V
       invFun := ὤ V
       left_inv := ?_
       right_inv := ?_ }
   · intro l
-    apply Combinatorics.Line.coe_injective
+    apply Line.coe_injective
     funext a
     apply injective V
     rw [ὁ]
@@ -448,25 +449,25 @@ def linesEquiv [Β (η → α)] [Α (ι → α)]
   · intro q
     apply Subtype.ext
     change φ V (ὤ V q) = q.1
-    apply Combinatorics.Line.coe_injective
+    apply Line.coe_injective
     funext a
     rw [zq2]
     exact ὁ V q a
 def mapLine [Β (η → α)] [Α (ι → α)]
-    [Nontrivial α] (V : Combinatorics.Subspace η α ι) (l : Combinatorics.Line α η) :
-    Combinatorics.Line α ι :=
-  (linesEquiv V l).1
-lemma mapLine_eq_composeLine [Β (η → α)] [Α (ι → α)]
-    [Nontrivial α] (V : Combinatorics.Subspace η α ι) (l : Combinatorics.Line α η) :
+    [Nontrivial α] (V : Subspace η α ι) (l : Line α η) :
+    Line α ι :=
+  (aG V l).1
+lemma aj [Β (η → α)] [Α (ι → α)]
+    [Nontrivial α] (V : Subspace η α ι) (l : Line α η) :
     mapLine V l = φ V l :=
   rfl
 @[simp]
-lemma mapLine_apply [Β (η → α)] [Α (ι → α)]
-    [Nontrivial α] (V : Combinatorics.Subspace η α ι) (l : Combinatorics.Line α η)
+lemma aA [Β (η → α)] [Α (ι → α)]
+    [Nontrivial α] (V : Subspace η α ι) (l : Line α η)
     (a : α) : mapLine V l a = V (l a) := by
   exact zq2 V l a
 def Ï {β : Type*} [Β (η → β)] [Α (ι → α)]
-    (V : Combinatorics.Subspace η α ι) (e : β ↪ α) : Finset (ι → α) :=
+    (V : Subspace η α ι) (e : β ↪ α) : Finset (ι → α) :=
   univ.image λ x ↦ V (e ∘ x)
 end Subspace
 end Δ
@@ -478,27 +479,27 @@ namespace Δ
 def ὢ {α ι : Type*} (x y : ι → Option α) : Prop := ∀ i, x i = none ↔ y i = none
 namespace Line
 variable {α ι : Type*}
-def fillOption (l : Combinatorics.Line α ι) (v : Option α) : ι → Option α :=
+def fillOption (l : Line α ι) (v : Option α) : ι → Option α :=
   λ i ↦ (l.idxFun i).elim v some
 @[simp]
-lemma fillOption_some (l : Combinatorics.Line α ι) (a : α) :
+lemma ax (l : Line α ι) (a : α) :
     fillOption l (some a) = some ∘ l a := by
   funext i
-  cases h : l.idxFun i <;> simp [fillOption, Combinatorics.Line.coe_apply, h]
+  cases h : l.idxFun i <;> simp [fillOption, Line.coe_apply, h]
 end Line
 namespace Subspace
 variable {α η θ ι : Type*}
-def Ä (V : Combinatorics.Subspace η α ι) (x : η → Option α) : ι → Option α :=
+def Ä (V : Subspace η α ι) (x : η → Option α) : ι → Option α :=
   λ i ↦ Sum.elim some x (V.idxFun i)
-lemma Ἰ (V : Combinatorics.Subspace η α ι) (W : Combinatorics.Subspace θ α η)
+lemma Ἰ (V : Subspace η α ι) (W : Subspace θ α η)
     (x : θ → Option α) : Ä (compose V W) x = Ä V (Ä W x) := by
   funext i
   cases h : V.idxFun i <;> simp [Ä, compose, h]
-lemma ᾪ (V : Combinatorics.Subspace η α ι) (l : Combinatorics.Line α η) :
+lemma ᾪ (V : Subspace η α ι) (l : Line α η) :
     (φ V l).idxFun = Ä V l.idxFun :=
   rfl
-def ᾩ {ℓ : ℕ} {B B' : Type*} (V : Combinatorics.Subspace (Fin ℓ) α B)
-    (l : Combinatorics.Line α B') : Combinatorics.Subspace (Fin (ℓ + 1)) α (B ⊕ B') where
+def ᾩ {ℓ : ℕ} {B B' : Type*} (V : Subspace (Fin ℓ) α B)
+    (l : Line α B') : Subspace (Fin (ℓ + 1)) α (B ⊕ B') where
   idxFun := Sum.elim (λ b ↦ (V.idxFun b).map id Fin.succ)
     λ i ↦ (l.idxFun i).elim (Sum.inr 0) Sum.inl
   proper e := by
@@ -509,8 +510,8 @@ def ᾩ {ℓ : ℕ} {B B' : Type*} (V : Combinatorics.Subspace (Fin ℓ) α B)
     | succ j =>
       obtain ⟨b, hb⟩ := V.proper j
       exact ⟨Sum.inl b, by simp [hb]⟩
-lemma ὴ {ℓ : ℕ} {B B' : Type*} (V : Combinatorics.Subspace (Fin ℓ) α B)
-    (l : Combinatorics.Line α B') (x : Fin (ℓ + 1) → Option α) :
+lemma ὴ {ℓ : ℕ} {B B' : Type*} (V : Subspace (Fin ℓ) α B)
+    (l : Line α B') (x : Fin (ℓ + 1) → Option α) :
     Ä (ᾩ V l) x
       = Sum.elim (Ä V λ i ↦ x i.succ) (Line.fillOption l (x 0)) := by
   funext i
@@ -518,17 +519,17 @@ lemma ὴ {ℓ : ℕ} {B B' : Type*} (V : Combinatorics.Subspace (Fin ℓ) α B)
   | inl b => cases h : V.idxFun b <;> simp [Ä, ᾩ, h]
   | inr i => cases h : l.idxFun i <;> simp [Ä, ᾩ, Line.fillOption, h]
 def ΐ (α : Type*) [Nonempty α] {N n : ℕ} (h : N ≤ n) :
-    Combinatorics.Subspace (Fin N) α (Fin n) where
+    Subspace (Fin N) α (Fin n) where
   idxFun i := if hi : i.val < N then Sum.inr ⟨i.val, hi⟩ else Sum.inl (Classical.arbitrary α)
   proper e := ⟨Fin.castLE h e, by simp [Fin.castLE, e.isLt]⟩
 end Subspace
 namespace ᾮ
 variable {α : Type*}
-open _root_.Δ.Subspace _root_.Combinatorics.Subspace
+open _root_.Δ.Subspace _root_.Subspace
 lemma ᾔ (α : Type*) [Finite α] (C : Type*) [Finite C] (ℓ : ℕ) :
     ∀ (P S : Type) [Finite P] [Finite S], ∃ (B : Type) (_ : Finite B),
       ∀ χ : (P → Option α) → (B → Option α) → (S → Option α) → C,
-        ∃ V : Combinatorics.Subspace (Fin ℓ) α B,
+        ∃ V : Subspace (Fin ℓ) α B,
           ∀ (p : P → Option α) (s : S → Option α) (x y : Fin ℓ → Option α),
             ὢ x y → χ p (Ä V x) s = χ p (Ä V y) s := by
   induction ℓ with
@@ -544,7 +545,7 @@ lemma ᾔ (α : Type*) [Finite α] (C : Type*) [Finite C] (ℓ : ℕ) :
   | succ ℓ ih =>
     intro P S _ _
     obtain ⟨B, _, hB⟩ := ih P (Unit ⊕ S)
-    obtain ⟨B', _, hB'⟩ := Combinatorics.Line.exists_mono_in_high_dimension α
+    obtain ⟨B', _, hB'⟩ := Line.exists_mono_in_high_dimension α
       ((P → Option α) → (B → Option α) → (S → Option α) → C)
     refine ⟨B ⊕ B', inferInstance, ?_⟩
     intro χ
@@ -566,10 +567,10 @@ lemma ᾔ (α : Type*) [Finite α] (C : Type*) [Finite C] (ℓ : ℕ) :
       cases hy : y 0 with
       | none => simp [(ô 0).2 hy] at hx
       | some b =>
-        rw [Line.fillOption_some, Line.fillOption_some, hprof' a, hprof' b]
+        rw [Line.ax, Line.ax, hprof' a, hprof' b]
 lemma ᾼ (α : Type*) [Finite α] (C : Type*) [Finite C] (ℓ : ℕ) :
     ∃ N : ℕ, ∀ χ : (Fin N → Option α) → C,
-      ∃ V : Combinatorics.Subspace (Fin ℓ) α (Fin N),
+      ∃ V : Subspace (Fin ℓ) α (Fin N),
         ∀ x y : Fin ℓ → Option α, ὢ x y → χ (Ä V x) = χ (Ä V y) := by
   obtain ⟨B, _, hB⟩ := ᾔ α C ℓ PEmpty PEmpty
   have := Fintype.ofFinite B
@@ -582,14 +583,14 @@ lemma ᾼ (α : Type*) [Finite α] (C : Type*) [Finite C] (ℓ : ℕ) :
     intro z
     funext i
     cases h : V.idxFun ((Fintype.equivFin B).symm i) <;>
-      simp [Ä, Combinatorics.Subspace.reindex, h]
+      simp [Ä, Subspace.reindex, h]
   refine ⟨V.reindex (Equiv.refl _) (Equiv.refl _) (Fintype.equivFin B), ?_⟩
   intro x y ô
   rw [hw x, hw y]
   exact hV PEmpty.elim PEmpty.elim x y ô
-lemma exists_canonical_of_le (α : Type*) [Finite α] [Nonempty α] (C : Type*) [Finite C] (ℓ : ℕ) :
+lemma ai (α : Type*) [Finite α] [Nonempty α] (C : Type*) [Finite C] (ℓ : ℕ) :
     ∃ N : ℕ, ∀ n, N ≤ n → ∀ χ : (Fin n → Option α) → C,
-      ∃ V : Combinatorics.Subspace (Fin ℓ) α (Fin n),
+      ∃ V : Subspace (Fin ℓ) α (Fin n),
         ∀ x y : Fin ℓ → Option α, ὢ x y → χ (Ä V x) = χ (Ä V y) := by
   obtain ⟨N, hN⟩ := ᾼ α C ℓ
   refine ⟨N, ?_⟩
@@ -613,7 +614,7 @@ lemma ᾋ (C : Type*) [Finite C] (n : ℕ) :
         E.Nonempty ∧ (∀ i, (G i).Nonempty) ∧ (∀ i, Disjoint E (G i)) ∧
           (∀ i j, i ≠ j → Disjoint (G i) (G j)) ∧
           ∃ c, ∀ I : Finset (Fin n), d (E ∪ I.biUnion G) = c := by
-  obtain ⟨M, hM⟩ := Combinatorics.Subspace.exists_mono_in_high_dimension_fin Bool C (Fin (n + 1))
+  obtain ⟨M, hM⟩ := Subspace.exists_mono_in_high_dimension_fin Bool C (Fin (n + 1))
   refine ⟨M, ?_⟩
   intro d
   obtain ⟨W, c, hc⟩ := hM λ x ↦ d {i | x i}
@@ -643,7 +644,7 @@ lemma ᾋ (C : Type*) [Finite C] (n : ℕ) :
     simp only [mem_filter, mem_univ, true_and, mem_union, mem_biUnion]
     simp only [hS, hX]
     simp only [mem_filter, mem_univ, true_and]
-    rw [Combinatorics.Subspace.coe_apply]
+    rw [Subspace.coe_apply]
     cases h : W.idxFun i with
     | inl b => cases b <;> simp
     | inr j => simp
@@ -750,7 +751,7 @@ lemma ᾡ (C : Type*) [Finite C] (t : ℕ) :
         simp only [Fin.cons_succ]
         rw [← erase_eq_of_notMem h0, Ὸ]
         exact hf K hKne
-lemma exists_monochromaticUnions (C : Type*) [Finite C] (m : ℕ) :
+lemma ag (C : Type*) [Finite C] (m : ℕ) :
     ∃ D : ℕ, ∀ d : Finset (Fin D) → C, ∃ E : Fin m → Finset (Fin D),
       (∀ i, (E i).Nonempty) ∧ (∀ i j, i ≠ j → Disjoint (E i) (E j)) ∧
         ∃ c, ∀ J : Finset (Fin m), J.Nonempty → d (J.biUnion E) = c := by
@@ -783,10 +784,10 @@ open Finset
 open Combinatorics
 namespace Δ
 namespace Ñ
-open _root_.Δ.Subspace _root_.Combinatorics.Subspace
+open _root_.Δ.Subspace _root_.Subspace
 variable {α ι C : Type*} [Α ι] {m n : ℕ}
 def ὣ (a₀ : α) (E : Fin m → Finset ι) (hE : ∀ j, (E j).Nonempty)
-    (Ῠ : ∀ i j, i ≠ j → Disjoint (E i) (E j)) : Combinatorics.Subspace (Fin m) α ι where
+    (Ῠ : ∀ i j, i ≠ j → Disjoint (E i) (E j)) : Subspace (Fin m) α ι where
   idxFun i := if h : ∃ j, i ∈ E j then Sum.inr h.choose else Sum.inl a₀
   proper e := by
     obtain ⟨i, hi⟩ := hE e
@@ -837,18 +838,18 @@ lemma ὂ (x : Fin m → Option α) (J : Finset (Fin m))
     intro hi
     obtain ⟨j, -, Ἂ⟩ := mem_biUnion.1 hi
     exact h j Ἂ
-def extend [Nonempty C] (χ : Combinatorics.Line α (Fin n) → C)
+def extend [Nonempty C] (χ : Line α (Fin n) → C)
     (w : Fin n → Option α) : C :=
   if h : ∃ i, w i = none then χ ⟨w, h⟩ else Classical.arbitrary C
-lemma Ῡ [Nonempty C] (χ : Combinatorics.Line α (Fin n) → C)
-    (l : Combinatorics.Line α (Fin n)) : extend χ l.idxFun = χ l :=
+lemma Ῡ [Nonempty C] (χ : Line α (Fin n) → C)
+    (l : Line α (Fin n)) : extend χ l.idxFun = χ l :=
   dif_pos l.proper
 lemma ῳ (α : Type*) [Finite α] [Nonempty α] (C : Type*) [Finite C] [Nonempty C]
-    (m : ℕ) : ∃ N : ℕ, ∀ n, N ≤ n → ∀ χ : Combinatorics.Line α (Fin n) → C,
-      ∃ V : Combinatorics.Subspace (Fin m) α (Fin n),
-        ∃ c, ∀ l : Combinatorics.Line α (Fin m), χ (φ V l) = c := by
-  obtain ⟨L, hL⟩ := ᾭ.exists_monochromaticUnions C m
-  obtain ⟨N, hN⟩ := ᾮ.exists_canonical_of_le α C L
+    (m : ℕ) : ∃ N : ℕ, ∀ n, N ≤ n → ∀ χ : Line α (Fin n) → C,
+      ∃ V : Subspace (Fin m) α (Fin n),
+        ∃ c, ∀ l : Line α (Fin m), χ (φ V l) = c := by
+  obtain ⟨L, hL⟩ := ᾭ.ag C m
+  obtain ⟨N, hN⟩ := ᾮ.ai α C L
   refine ⟨N, ?_⟩
   intro n hn χ
   obtain ⟨V, hV⟩ := hN n hn (extend χ)
@@ -862,9 +863,9 @@ lemma ῳ (α : Type*) [Finite α] [Nonempty α] (C : Type*) [Finite C] [Nonempt
   obtain ⟨j, hj⟩ := l.proper
   exact ⟨j, by simpa using hj⟩
 def ῂ (k r m N : ℕ) : Prop :=
-  ∀ χ : Combinatorics.Line (Fin k) (Fin N) → Fin r,
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin k) (Fin N),
-      ∃ c, ∀ l : Combinatorics.Line (Fin k) (Fin m), χ (φ V l) = c
+  ∀ χ : Line (Fin k) (Fin N) → Fin r,
+    ∃ V : Subspace (Fin m) (Fin k) (Fin N),
+      ∃ c, ∀ l : Line (Fin k) (Fin m), χ (φ V l) = c
 def bound (alphabet colors dimension : ℕ) : ℕ :=
   sInf {N | ∀ n, N ≤ n → ῂ alphabet colors dimension n}
 lemma ὶ {k r m : ℕ} (hk : 1 ≤ k) (hr : 1 ≤ r) (n : ℕ)
@@ -873,20 +874,20 @@ lemma ὶ {k r m : ℕ} (hk : 1 ≤ k) (hr : 1 ≤ r) (n : ℕ)
   have : Nonempty (Fin r) := ⟨⟨0, hr⟩⟩
   exact Nat.sInf_mem (ῳ (Fin k) (Fin r) m) n hn
 lemma ᾥ {β : Type*} (e : α ≃ β)
-    (V : Combinatorics.Subspace (Fin m) β (Fin n)) (l : Combinatorics.Line α (Fin m)) :
+    (V : Subspace (Fin m) β (Fin n)) (l : Line α (Fin m)) :
     φ (V.reindex (Equiv.refl _) e.symm (Equiv.refl _)) l
-      = Combinatorics.Line.map e.symm (φ V (l.map e)) := by
-  apply Combinatorics.Line.ext
+      = Line.map e.symm (φ V (l.map e)) := by
+  apply Line.ext
   funext i
   cases h : V.idxFun i with
-  | inl b => simp [φ, Combinatorics.Subspace.reindex, Combinatorics.Line.map, h]
-  | inr j => simp [φ, Combinatorics.Subspace.reindex, Combinatorics.Line.map, h]
+  | inl b => simp [φ, Subspace.reindex, Line.map, h]
+  | inr j => simp [φ, Subspace.reindex, Line.map, h]
 lemma lines (α C : Type*) [Β α] [Nontrivial α] [Β C] [Nonempty C]
     [Α α] (m n : ℕ)
     (hn : bound (Fintype.card α) (Fintype.card C) m ≤ n)
-    (χ : Combinatorics.Line α (Fin n) → C) :
-    ∃ V : Combinatorics.Subspace (Fin m) α (Fin n),
-      ∃ c, ∀ l : Combinatorics.Line α (Fin m), χ (Subspace.mapLine V l) = c := by
+    (χ : Line α (Fin n) → C) :
+    ∃ V : Subspace (Fin m) α (Fin n),
+      ∃ c, ∀ l : Line α (Fin m), χ (Subspace.mapLine V l) = c := by
   obtain ⟨V, c, hc⟩ :=
     ὶ (k := Fintype.card α) (r := Fintype.card C) (m := m)
       (le_trans one_le_two Fintype.one_lt_card) Fintype.card_pos n hn
@@ -894,15 +895,15 @@ lemma lines (α C : Type*) [Β α] [Nontrivial α] [Β C] [Nonempty C]
   refine ⟨V.reindex (Equiv.refl _) (Fintype.equivFin α).symm (Equiv.refl _),
     (Fintype.equivFin C).symm c, ?_⟩
   intro l
-  rw [Subspace.mapLine_eq_composeLine, ᾥ, ← hc (l.map (Fintype.equivFin α)),
+  rw [Subspace.aj, ᾥ, ← hc (l.map (Fintype.equivFin α)),
     Equiv.symm_apply_apply]
-lemma lines_twoColor (α : Type*) [Β α] [Nontrivial α] [Α α]
+lemma az (α : Type*) [Β α] [Nontrivial α] [Α α]
     (m n : ℕ)
     (hn : bound (Fintype.card α) 2 m ≤ n)
-    (L : Finset (Combinatorics.Line α (Fin n))) :
-    ∃ V : Combinatorics.Subspace (Fin m) α (Fin n),
-      (∀ l : Combinatorics.Line α (Fin m), Subspace.mapLine V l ∈ L) ∨
-        (∀ l : Combinatorics.Line α (Fin m), Subspace.mapLine V l ∉ L) := by
+    (L : Finset (Line α (Fin n))) :
+    ∃ V : Subspace (Fin m) α (Fin n),
+      (∀ l : Line α (Fin m), Subspace.mapLine V l ∈ L) ∨
+        (∀ l : Line α (Fin m), Subspace.mapLine V l ∉ L) := by
   obtain ⟨V, c, hc⟩ :=
     lines α (Fin 2) m n hn λ l ↦ if l ∈ L then 0 else 1
   obtain rfl | ⟨c, rfl⟩ := c.eq_zero_or_eq_succ
@@ -924,7 +925,7 @@ open scoped BigOperators
 namespace Δ
 def Ζ (k : ℕ) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ N, ∀ n, N ≤ n → ∀ A : Finset (Fin n → Fin k),
-    δ * (k : ℝ) ^ n ≤ #A → ∃ l : Combinatorics.Line (Fin k) (Fin n), ∀ a, l a ∈ A
+    δ * (k : ℝ) ^ n ≤ #A → ∃ l : Line (Fin k) (Fin n), ∀ a, l a ∈ A
 namespace Subspace
 def ο (k : ℕ) (δ : ℝ) : ℕ := by
   exact if h : 0 < δ ∧ Ζ k then
@@ -933,20 +934,20 @@ def ο (k : ℕ) (δ : ℝ) : ℕ := by
 lemma zq9 {k : ℕ} (Μ : Ζ k) (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : ο k δ ≤ n) (A : Finset (Fin n → Fin k))
     (hA : δ * (k : ℝ) ^ n ≤ #A) :
-    ∃ l : Combinatorics.Line (Fin k) (Fin n), ∀ a, l a ∈ A := by
+    ∃ l : Line (Fin k) (Fin n), ∀ a, l a ∈ A := by
   rw [ο, dif_pos ⟨hδ, Μ⟩] at hn
   exact Nat.find_spec (Μ δ hδ) n hn A hA
 lemma ᾌ {k : ℕ} (Μ : Ζ k)
     (δ : ℝ) (hδ : 0 < δ) (n : ℕ) (hn : ο k δ ≤ n)
     (A : Finset (Fin n → Fin k)) (hA : δ * (k : ℝ) ^ n ≤ #A) :
-    ∃ V : Combinatorics.Subspace (Fin 1) (Fin k) (Fin n), Ι V A := by
+    ∃ V : Subspace (Fin 1) (Fin k) (Fin n), Ι V A := by
   obtain ⟨l, hl⟩ := zq9 Μ δ hδ n hn A hA
   refine ⟨Ô l, ?_⟩
   intro x
   rw [ÿ]
   exact hl _
 def ῗ (α ι : Type*) :
-    Combinatorics.Line α ι ≃
+    Line α ι ≃
       {f : ι → Option α // ¬ ∀ i, f i ≠ none} := by
   refine {
     toFun := λ l ↦ ⟨l.idxFun, by
@@ -994,22 +995,22 @@ def ᾠ (α ι : Type*) [Nonempty α] :
     funext i
     simp only [Function.comp_apply, Option.getD_some]
 lemma card_line (k m : ℕ) (hk : 0 < k)
-    [Β (Combinatorics.Line (Fin k) (Fin m))] :
-    Fintype.card (Combinatorics.Line (Fin k) (Fin m)) = (k + 1) ^ m - k ^ m := by
+    [Β (Line (Fin k) (Fin m))] :
+    Fintype.card (Line (Fin k) (Fin m)) = (k + 1) ^ m - k ^ m := by
   let : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
   rw [Fintype.card_congr (ῗ (Fin k) (Fin m)),
     Fintype.card_subtype_compl (λ f : Fin m → Option (Fin k) ↦ ∀ i, f i ≠ none),
     Fintype.card_pi_const, Fintype.card_option, Fintype.card_fin,
     Fintype.card_congr (ᾠ (Fin k) (Fin m)),
     Fintype.card_pi_const, Fintype.card_fin]
-abbrev lineFintype (k m : ℕ) : Β (Combinatorics.Line (Fin k) (Fin m)) :=
+abbrev aD (k m : ℕ) : Β (Line (Fin k) (Fin m)) :=
   Fintype.ofInjective (λ l ↦ l.idxFun) λ l₁ l₂ h ↦ by
     cases l₁
     cases l₂
     cases h
     rfl
 def ò {m n : ℕ} (hm : 1 ≤ m) (ἁ : m ≤ n) :
-    Combinatorics.Subspace (Fin m) (Fin 0) (Fin n) where
+    Subspace (Fin m) (Fin 0) (Fin n) where
   idxFun i := Sum.inr ⟨i.val % m, Nat.mod_lt _ (Nat.zero_lt_of_lt hm)⟩
   proper e := by
     refine ⟨Fin.castLE ἁ e, ?_⟩
@@ -1020,7 +1021,7 @@ lemma Ἓ {m n : ℕ} (hm : 1 ≤ m) (ἁ : m ≤ n)
     (A : Finset (Fin n → Fin 0)) : Ι (ò hm ἁ) A := by
   intro x
   exact Fin.elim0 (x ⟨0, Nat.zero_lt_of_lt hm⟩)
-lemma density_le_of_card_le {k n : ℕ} (hk : 0 < k) (δ : ℝ)
+lemma ak {k n : ℕ} (hk : 0 < k) (δ : ℝ)
     (A : Finset (Fin n → Fin k)) (hA : δ * (k : ℝ) ^ n ≤ #A) :
     δ ≤ (A.dens : ℝ) := by
   rw [nnratCast_dens]
@@ -1037,7 +1038,7 @@ lemma zq3 {k n : ℕ} (hk : 0 < k) (δ : ℝ)
     exact_mod_cast pow_pos hk n
   have þ := (le_div_iff₀ hpos).1 hA
   simpa only [Fintype.card_pi_const, Fintype.card_fin, Nat.cast_pow] using þ
-lemma exists_fiber_density {X Y : Type*} [Β X] [Β Y] [Nonempty Y] [Α Y]
+lemma al {X Y : Type*} [Β X] [Β Y] [Nonempty Y] [Α Y]
     (s : Finset X) (f : X → Y) :
     ∃ y, (s.filter λ x ↦ f x = y).dens ≥ (s.dens : ℝ) / Fintype.card Y := by
   let b : ℝ := #s / Fintype.card Y
@@ -1075,7 +1076,7 @@ lemma Ὀ {k p q : ℕ} (hk : 0 < k) (Μ : Ζ k)
     (δ : ℝ) (hδ : 0 < δ) (hq : ο k δ ≤ q)
     (A : Finset (Fin p ⊕ Fin q → Fin k)) (x : Fin p → Fin k)
     (hx : δ ≤ ((fiber A x).dens : ℝ)) :
-    ∃ l : Combinatorics.Line (Fin k) (Fin q), ∀ a, Sum.elim x (l a) ∈ A := by
+    ∃ l : Line (Fin k) (Fin q), ∀ a, Sum.elim x (l a) ∈ A := by
   obtain ⟨l, hl⟩ :=
     zq9 Μ δ hδ q hq (fiber A x)
       (zq3 hk δ (fiber A x) hx)
@@ -1085,12 +1086,12 @@ lemma Ὀ {k p q : ℕ} (hk : 0 < k) (Μ : Ζ k)
 lemma ά {k p q : ℕ} (hk : 0 < k) (Μ : Ζ k)
     (δ : ℝ) (hδ : 0 < δ) (hq : ο k (δ / 2) ≤ q)
     (A : Finset (Fin p ⊕ Fin q → Fin k)) (hA : δ ≤ (A.dens : ℝ)) :
-    letI := lineFintype k q
-    ∃ l : Combinatorics.Line (Fin k) (Fin q),
-      δ / (2 * Fintype.card (Combinatorics.Line (Fin k) (Fin q))) ≤
+    letI := aD k q
+    ∃ l : Line (Fin k) (Fin q),
+      δ / (2 * Fintype.card (Line (Fin k) (Fin q))) ≤
         ((univ.filter λ x : Fin p → Fin k ↦
           ∀ a, Sum.elim x (l a) ∈ A).dens : ℝ) := by
-  let := lineFintype k q
+  let := aD k q
   let B := univ.filter λ x : Fin p → Fin k ↦
     δ / 2 ≤ ((fiber A x).dens : ℝ)
   have hB : δ / 2 ≤ (B.dens : ℝ) := ᾊ hk δ hδ A hA
@@ -1099,20 +1100,20 @@ lemma ά {k p q : ℕ} (hk : 0 < k) (Μ : Ζ k)
     rw [not_nonempty_iff_eq_empty.1 h, dens_empty] at hB
     norm_num at hB
     linarith
-  have existsLine (x : {x // x ∈ B}) : ∃ l : Combinatorics.Line (Fin k) (Fin q),
+  have existsLine (x : {x // x ∈ B}) : ∃ l : Line (Fin k) (Fin q),
       ∀ a, Sum.elim x (l a) ∈ A :=
     Ὀ hk Μ (δ / 2) (by linarith) hq A x
       (by simpa only [B, mem_filter, mem_univ, true_and] using x.2)
   choose lineAt ῥ using existsLine
   let l₀ := lineAt ⟨hBne.choose, hBne.choose_spec⟩
-  let : Nonempty (Combinatorics.Line (Fin k) (Fin q)) := ⟨l₀⟩
-  let f : (Fin p → Fin k) → Combinatorics.Line (Fin k) (Fin q) := λ x ↦
+  let : Nonempty (Line (Fin k) (Fin q)) := ⟨l₀⟩
+  let f : (Fin p → Fin k) → Line (Fin k) (Fin q) := λ x ↦
     if hx : x ∈ B then lineAt ⟨x, hx⟩ else l₀
-  obtain ⟨l, hl⟩ := exists_fiber_density B f
+  obtain ⟨l, hl⟩ := al B f
   refine ⟨l, le_trans ?_ (le_trans hl ?_)⟩
   · simpa only [div_div] using
       div_le_div_of_nonneg_right hB
-        (by positivity : 0 ≤ (Fintype.card (Combinatorics.Line (Fin k) (Fin q)) : ℝ))
+        (by positivity : 0 ≤ (Fintype.card (Line (Fin k) (Fin q)) : ℝ))
   · exact_mod_cast dens_le_dens <| by
       intro x hx
       simp only [mem_filter, mem_univ, true_and] at hx ⊢
@@ -1125,7 +1126,7 @@ lemma î {k : ℕ} (Μ : Ζ k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ) :
     ∃ N, ∀ n, N ≤ n → ∀ A : Finset (Fin n → Fin k),
       δ * (k : ℝ) ^ n ≤ #A →
-        ∃ V : Combinatorics.Subspace (Fin m) (Fin k) (Fin n), Ι V A := by
+        ∃ V : Subspace (Fin m) (Fin k) (Fin n), Ι V A := by
   by_cases hk₀ : k = 0
   · subst k
     refine ⟨m, ?_⟩
@@ -1141,10 +1142,10 @@ lemma î {k : ℕ} (Μ : Ζ k)
       have hqpos : 0 < q := lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)
       have hq : ο k (δ / 2) ≤ q := le_max_right _ _
       let : Nonempty (Fin q) := ⟨⟨0, hqpos⟩⟩
-      let := lineFintype k q
-      let ε := δ / (2 * Fintype.card (Combinatorics.Line (Fin k) (Fin q)))
+      let := aD k q
+      let ε := δ / (2 * Fintype.card (Line (Fin k) (Fin q)))
       have hε : 0 < ε := by
-        have ᾰ : 0 < Fintype.card (Combinatorics.Line (Fin k) (Fin q)) :=
+        have ᾰ : 0 < Fintype.card (Line (Fin k) (Fin q)) :=
           Fintype.card_pos
         dsimp only [ε]
         exact div_pos hδ (by exact_mod_cast mul_pos (by norm_num : 0 < (2 : ℕ)) ᾰ)
@@ -1160,17 +1161,17 @@ lemma î {k : ℕ} (Μ : Ζ k)
         e.arrowCongr (Equiv.refl _)
       let A' := A.map wordEquiv.symm.toEmbedding
       have hA' : δ ≤ (A'.dens : ℝ) := by
-        simpa only [A', dens_map_equiv] using density_le_of_card_le hk δ A hA
+        simpa only [A', dens_map_equiv] using ak hk δ A hA
       obtain ⟨l, hl⟩ := ά hk Μ δ hδ hq A' hA'
       let C := univ.filter λ x : Fin p → Fin k ↦
         ∀ a, Sum.elim x (l a) ∈ A'
       have hC : ε ≤ (C.dens : ℝ) := by
         simpa only [ε, C] using hl
       obtain ⟨V, hV⟩ := hP p hPp C (zq3 hk ε C hC)
-      let W₀ : Combinatorics.Subspace (Fin (m + 1)) (Fin k) (Fin p ⊕ Fin q) :=
+      let W₀ : Subspace (Fin (m + 1)) (Fin k) (Fin p ⊕ Fin q) :=
         (Subspace.concat V (Ô l)).reindex finSumFinEquiv
           (Equiv.refl _) (Equiv.refl _)
-      let W : Combinatorics.Subspace (Fin (m + 1)) (Fin k) (Fin n) :=
+      let W : Subspace (Fin (m + 1)) (Fin k) (Fin n) :=
         W₀.reindex (Equiv.refl _) (Equiv.refl _) e
       refine ⟨W, ?_⟩
       intro z
@@ -1184,7 +1185,7 @@ lemma î {k : ℕ} (Μ : Ζ k)
       simp only [Equiv.symm_symm] at hx
       convert hx using 1
       funext i
-      simp only [W, W₀, Combinatorics.Subspace.reindex_apply, Equiv.refl_apply,
+      simp only [W, W₀, Subspace.reindex_apply, Equiv.refl_apply,
         Equiv.refl_symm]
       change (Subspace.concat V (Ô l)) (z ∘ finSumFinEquiv) (e.symm i) =
         wordEquiv (Sum.elim (V x) (l a)) i
@@ -1194,7 +1195,7 @@ lemma î {k : ℕ} (Μ : Ζ k)
         cases j with
         | inl j => rfl
         | inr j => exact congrArg z (congrArg finSumFinEquiv (congrArg Sum.inr (Fin.eq_zero j)))
-      rw [hz, Subspace.concat_apply, ÿ]
+      rw [hz, Subspace.aC, ÿ]
       rfl
 def ὀ (k m : ℕ) (δ : ℝ) : ℕ := by
   exact if h : 1 ≤ m ∧ 0 < δ ∧ Ζ k then
@@ -1204,14 +1205,14 @@ lemma ᾴ {k : ℕ} (Μ : Ζ k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : ὀ k m δ ≤ n) (A : Finset (Fin n → Fin k))
     (hA : δ * (k : ℝ) ^ n ≤ #A) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin k) (Fin n), Ι V A := by
+    ∃ V : Subspace (Fin m) (Fin k) (Fin n), Ι V A := by
   rw [ὀ, dif_pos ⟨hm, hδ, Μ⟩] at hn
   exact Nat.find_spec (î Μ m hm δ hδ) n hn A hA
 lemma exists_of_density {k : ℕ} (Μ : Ζ k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : ὀ k m δ ≤ n) (A : Finset (Fin n → Fin k))
     (hA : δ * (k : ℝ) ^ n ≤ #A) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin k) (Fin n), Ι V A := by
+    ∃ V : Subspace (Fin m) (Fin k) (Fin n), Ι V A := by
   exact ᾴ Μ m hm δ hδ n hn A hA
 def Ω {alphabet p q n : ℕ} (e : Fin p ⊕ Fin q ≃ Fin n)
     (A : Finset (Fin n → Fin alphabet)) : Finset (Fin p ⊕ Fin q → Fin alphabet) :=
@@ -1223,12 +1224,12 @@ lemma ᾏ {alphabet p q n : ℕ} {e : Fin p ⊕ Fin q ≃ Fin n}
   rw [Ω, mem_map_equiv, Equiv.symm_symm]
   rfl
 @[simp]
-lemma dens_splitWords {alphabet p q n : ℕ} (e : Fin p ⊕ Fin q ≃ Fin n)
+lemma aw {alphabet p q n : ℕ} (e : Fin p ⊕ Fin q ≃ Fin n)
     (A : Finset (Fin n → Fin alphabet)) : (Ω e A).dens = A.dens := by
   rw [Ω, dens_map_equiv]
 def ý {p q n : ℕ} (h : p + q = n) : Fin p ⊕ Fin q ≃ Fin n :=
   finSumFinEquiv.trans (finCongr h)
-def Ὣ (α : Type*) (m : ℕ) : Combinatorics.Subspace (Fin m) α (Fin m) where
+def Ὣ (α : Type*) (m : ℕ) : Subspace (Fin m) α (Fin m) where
   idxFun i := Sum.inr i
   proper e := ⟨e, rfl⟩
 @[simp]
@@ -1236,7 +1237,7 @@ lemma ᾦ {α : Type*} {m : ℕ} (x : Fin m → α) : Ὣ α m x = x := by
   funext i
   exact (Ὣ α m).apply_inr rfl
 def û {α η : Type*} {m p : ℕ} (u : Fin m → α)
-    (V : Combinatorics.Subspace η α (Fin p)) : Combinatorics.Subspace η α (Fin (m + p)) where
+    (V : Subspace η α (Fin p)) : Subspace η α (Fin (m + p)) where
   idxFun i :=
     match finSumFinEquiv.symm i with
     | Sum.inl j => Sum.inl (u j)
@@ -1245,15 +1246,15 @@ def û {α η : Type*} {m p : ℕ} (u : Fin m → α)
     obtain ⟨i, hi⟩ := V.proper e
     exact ⟨finSumFinEquiv (Sum.inr i), by simp only [Equiv.symm_apply_apply, hi]⟩
 @[simp]
-lemma prependFixed_apply {α η : Type*} {m p : ℕ} (u : Fin m → α)
-    (V : Combinatorics.Subspace η α (Fin p)) (x : η → α) :
+lemma am {α η : Type*} {m p : ℕ} (u : Fin m → α)
+    (V : Subspace η α (Fin p)) (x : η → α) :
     û u V x = Sum.elim u (V x) ∘ finSumFinEquiv.symm := by
   funext i
-  simp only [Function.comp_apply, Combinatorics.Subspace.coe_apply, û]
+  simp only [Function.comp_apply, Subspace.coe_apply, û]
   cases hi : finSumFinEquiv.symm i with
   | inl j => simp only [Sum.elim_inl, Sum.elim_inl, id_eq]
   | inr j =>
-      rw [Sum.elim_inr, Combinatorics.Subspace.coe_apply]
+      rw [Sum.elim_inr, Subspace.coe_apply]
 def ἂ {m p q r : ℕ} (e : Fin p ⊕ Fin q ≃ Fin r) :
     Fin (m + p) ⊕ Fin q ≃ Fin m ⊕ Fin r :=
   ((finSumFinEquiv.symm.sumCongr (Equiv.refl (Fin q))).trans
@@ -1262,7 +1263,7 @@ def ᾘ {m p q r n : ℕ} (h : m + r = n) (e : Fin p ⊕ Fin q ≃ Fin r) :
     Fin (m + p) ⊕ Fin q ≃ Fin n :=
   (ἂ e).trans (ý h)
 lemma ᾣ {alphabet η m p q r : ℕ} (e : Fin p ⊕ Fin q ≃ Fin r)
-    (u : Fin m → Fin alphabet) (V : Combinatorics.Subspace (Fin η) (Fin alphabet) (Fin p))
+    (u : Fin m → Fin alphabet) (V : Subspace (Fin η) (Fin alphabet) (Fin p))
     (x : Fin η → Fin alphabet) (y : Fin q → Fin alphabet) :
     Sum.elim (û u V x) y ∘ (ἂ e).symm =
       Sum.elim u (Sum.elim (V x) y ∘ e.symm) := by
@@ -1275,7 +1276,7 @@ lemma ᾣ {alphabet η m p q r : ℕ} (e : Fin p ⊕ Fin q ≃ Fin r)
       | inr d => simp [ἂ, hb]
 lemma ύ {alphabet η m p q r n : ℕ} (h : m + r = n)
     (e : Fin p ⊕ Fin q ≃ Fin r) (u : Fin m → Fin alphabet)
-    (V : Combinatorics.Subspace (Fin η) (Fin alphabet) (Fin p))
+    (V : Subspace (Fin η) (Fin alphabet) (Fin p))
     (x : Fin η → Fin alphabet) (y : Fin q → Fin alphabet) :
     Sum.elim (û u V x) y ∘ (ᾘ h e).symm =
       Sum.elim u (Sum.elim (V x) y ∘ e.symm) ∘
@@ -1284,7 +1285,7 @@ lemma ύ {alphabet η m p q r n : ℕ} (h : m + r = n)
   rfl
 lemma ὑ {alphabet η m p q r n : ℕ} (h : m + r = n)
     (e : Fin p ⊕ Fin q ≃ Fin r) (A : Finset (Fin n → Fin alphabet)) (u : Fin m → Fin alphabet)
-    (V : Combinatorics.Subspace (Fin η) (Fin alphabet) (Fin p)) (x : Fin η → Fin alphabet) :
+    (V : Subspace (Fin η) (Fin alphabet) (Fin p)) (x : Fin η → Fin alphabet) :
     fiber (Ω (ᾘ h e) A) (û u V x) =
       fiber (Ω e (fiber (Ω (ý h) A) u)) (V x) := by
   ext y
@@ -1319,14 +1320,14 @@ lemma ᾢ {alphabet m q : ℕ} (ñ : 0 < alphabet) {ε : ℝ} (hε : 0 < ε)
 def ú (alphabet dimension : ℕ) (ε : ℝ) (n : ℕ) : Prop :=
   ∀ A : Finset (Fin n → Fin alphabet),
     ∃ p q : ℕ, ∃ e : Fin p ⊕ Fin q ≃ Fin n, 0 < q ∧
-      ∃ V : Combinatorics.Subspace (Fin dimension) (Fin alphabet) (Fin p),
+      ∃ V : Subspace (Fin dimension) (Fin alphabet) (Fin p),
         ∀ x, (A.dens : ℝ) - ε ≤ ((fiber (Ω e A) (V x)).dens : ℝ)
 lemma Ὓ (alphabet dimension : ℕ) (ñ : 0 < alphabet)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ t n : ℕ, dimension * (t + 1) < n → ∀ A : Finset (Fin n → Fin alphabet),
       1 ≤ (A.dens : ℝ) + t * (ε / (alphabet : ℝ) ^ dimension) →
       ∃ p q : ℕ, ∃ e : Fin p ⊕ Fin q ≃ Fin n, 0 < q ∧
-        ∃ V : Combinatorics.Subspace (Fin dimension) (Fin alphabet) (Fin p),
+        ∃ V : Subspace (Fin dimension) (Fin alphabet) (Fin p),
           ∀ x, (A.dens : ℝ) - ε ≤ ((fiber (Ω e A) (V x)).dens : ℝ) := by
   intro t
   induction t using Nat.strong_induction_on with
@@ -1344,8 +1345,8 @@ lemma Ὓ (alphabet dimension : ℕ) (ñ : 0 < alphabet)
       push Not at hsucc
       obtain ⟨u₀, hu₀⟩ := hsucc
       obtain ⟨u, hu⟩ := ᾢ ñ hε (Ω (ý hd) A) u₀
-        (by rwa [dens_splitWords])
-      rw [dens_splitWords] at hu
+        (by rwa [aw])
+      rw [aw] at hu
       have hu₁ : ((fiber (Ω (ý hd) A) u).dens : ℝ) ≤ 1 := by
         exact_mod_cast dens_le_one (s := fiber (Ω (ý hd) A) u)
       have htR : (1 : ℝ) ≤ (t : ℝ) := by
@@ -1385,7 +1386,7 @@ def zq6 (alphabet dimension : ℕ) (ε : ℝ) : ℕ := by
   exact if h : 1 ≤ dimension ∧ 0 < ε then
     Nat.find (Ë alphabet dimension h.1 h.2)
   else 0
-lemma variableCutFibersBound_spec (alphabet dimension n : ℕ) (ὄ : 1 ≤ dimension)
+lemma af (alphabet dimension n : ℕ) (ὄ : 1 ≤ dimension)
     {ε : ℝ} (hε : 0 < ε) (hn : zq6 alphabet dimension ε ≤ n) :
     ú alphabet dimension ε n := by
   rw [zq6, dif_pos ⟨ὄ, hε⟩] at hn
@@ -1395,7 +1396,7 @@ lemma zq8 {k M : ℕ}
     {ι κ : Type*} [Β (κ → Fin (k + 1))]
     [Α (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
-    (W : Combinatorics.Subspace (Fin M) (Fin (k + 1)) ι) :
+    (W : Subspace (Fin M) (Fin (k + 1)) ι) :
     expect univ (λ y : κ → Fin (k + 1) ↦
       ((univ.filter λ x : Fin M → Fin k ↦
         Sum.elim (W (Fin.castSucc ∘ x)) y ∈ A).dens : ℝ)) =
@@ -1423,7 +1424,7 @@ lemma ø {k M : ℕ} (hk : 0 < k) (δ : ℝ)
     {ι κ : Type*} [Β (κ → Fin (k + 1))]
     [Α (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
-    (W : Combinatorics.Subspace (Fin M) (Fin (k + 1)) ι)
+    (W : Subspace (Fin M) (Fin (k + 1)) ι)
     (hW : ∀ x : Fin M → Fin k,
       δ / 2 ≤ ((fiber A (W (Fin.castSucc ∘ x))).dens : ℝ)) :
     ∃ y : κ → Fin (k + 1),
@@ -1446,12 +1447,12 @@ lemma ø {k M : ℕ} (hk : 0 < k) (δ : ℝ)
 lemma ὗ {k m M : ℕ} {ι κ ζ : Type*}
     [Α (ζ → Fin (k + 1))] (e : ι ⊕ κ ≃ ζ)
     (A : Finset (ζ → Fin (k + 1)))
-    (W : Combinatorics.Subspace (Fin M) (Fin (k + 1)) ι) (y : κ → Fin (k + 1))
-    (S : Combinatorics.Subspace (Fin m) (Fin k) (Fin M))
+    (W : Subspace (Fin M) (Fin (k + 1)) ι) (y : κ → Fin (k + 1))
+    (S : Subspace (Fin m) (Fin k) (Fin M))
     (hS : ∀ x, (Sum.elim (W (Fin.castSucc ∘ S x)) y) ∘ e.symm ∈ A) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) ζ,
+    ∃ V : Subspace (Fin m) (Fin (k + 1)) ζ,
       Ï V Fin.castSuccEmb ⊆ A := by
-  let lift_S : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin M) :=
+  let lift_S : Subspace (Fin m) (Fin (k + 1)) (Fin M) :=
     { idxFun := λ i ↦ (S.idxFun i).map (Fin.castSuccEmb : Fin k → Fin (k + 1)) id
       proper := λ e ↦ by
         obtain ⟨i, hi⟩ := S.proper e
@@ -1459,9 +1460,9 @@ lemma ὗ {k m M : ℕ} {ι κ ζ : Type*}
         simp [hi] }
   have h_lift_eval (x : Fin m → Fin k) : lift_S (Fin.castSuccEmb ∘ x) = Fin.castSucc ∘ S x := by
     ext i
-    simp [lift_S, Combinatorics.Subspace.coe_apply]
+    simp [lift_S, Subspace.coe_apply]
     cases S.idxFun i <;> simp
-  let concat_suffix : Combinatorics.Subspace (Fin M) (Fin (k + 1)) ζ :=
+  let concat_suffix : Subspace (Fin M) (Fin (k + 1)) ζ :=
     { idxFun := λ c ↦
         match e.symm c with
         | Sum.inl i => W.idxFun i
@@ -1475,9 +1476,9 @@ lemma ὗ {k m M : ℕ} {ι κ ζ : Type*}
     ext c
     simp only [Subspace.coe_apply, Function.comp_apply, concat_suffix]
     cases e.symm c with
-    | inl i => simp [Combinatorics.Subspace.coe_apply]
+    | inl i => simp [Subspace.coe_apply]
     | inr j => simp
-  let V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) ζ :=
+  let V : Subspace (Fin m) (Fin (k + 1)) ζ :=
     compose concat_suffix lift_S
   refine ⟨V, ?_⟩
   intro w hw
@@ -1487,9 +1488,9 @@ lemma ὗ {k m M : ℕ} {ι κ ζ : Type*}
   exact hS x
 lemma Ἃ {m n : ℕ} (hm : 1 ≤ m) (ἁ : m ≤ n)
     (A : Finset (Fin n → Fin 1)) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin 1) (Fin n),
+    ∃ V : Subspace (Fin m) (Fin 1) (Fin n),
       Ï V Fin.castSuccEmb ⊆ A := by
-  let V : Combinatorics.Subspace (Fin m) (Fin 1) (Fin n) :=
+  let V : Subspace (Fin m) (Fin 1) (Fin n) :=
     { idxFun := λ i ↦ if hi : i.val < m then Sum.inr ⟨i.val, hi⟩ else Sum.inl 0
       proper := λ e ↦ by
         refine ⟨Fin.castLE ἁ e, ?_⟩
@@ -1504,7 +1505,7 @@ lemma Ð {k : ℕ} (Μ : Ζ k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ) :
     ∃ N, ∀ n, N ≤ n → ∀ A : Finset (Fin n → Fin (k + 1)),
       δ * (k + 1 : ℝ) ^ n ≤ #A →
-        ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+        ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
           Ï V Fin.castSuccEmb ⊆ A := by
   by_cases hk₀ : k = 0
   · subst k
@@ -1517,11 +1518,11 @@ lemma Ð {k : ℕ} (Μ : Ζ k)
   intro n hn A hA
   have hM : 1 ≤ M := le_max_left _ _
   have hA' : δ ≤ (A.dens : ℝ) := by
-    apply density_le_of_card_le (Nat.zero_lt_succ k) δ A
+    apply ak (Nat.zero_lt_succ k) δ A
     convert hA using 1
     norm_num
   obtain ⟨p, q, e, _hq, W, hW⟩ :=
-    variableCutFibersBound_spec (k + 1) M n hM (by linarith) hn A
+    af (k + 1) M n hM (by linarith) hn A
   obtain ⟨y, hy⟩ :=
     ø hk δ (Ω e A) W λ x ↦ by
       linarith [hW (Fin.castSucc ∘ x)]
@@ -1542,16 +1543,16 @@ lemma ὓ {k : ℕ} (Μ : Ζ k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : Ã k m δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) (hA : δ * (k + 1 : ℝ) ^ n ≤ #A) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+    ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       Ï V Fin.castSuccEmb ⊆ A := by
   rw [Ã, dif_pos ⟨hm, hδ, Μ⟩] at hn
   exact Nat.find_spec (Ð Μ m hm δ hδ) n hn A hA
-lemma exists_restrictAlphabet_subset {k : ℕ} (Μ : Ζ k)
+lemma ae {k : ℕ} (Μ : Ζ k)
     (m : ℕ) (hm : 1 ≤ m) (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : Ã k m δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1)))
     (hA : δ * (k + 1 : ℝ) ^ n ≤ #A) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+    ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       Ï V Fin.castSuccEmb ⊆ A := by
   exact ὓ Μ m hm δ hδ n hn A hA
 end Subspace
@@ -1570,7 +1571,7 @@ def m₀ (k : ℕ) (δ : ℝ) : ℕ := by
 lemma m₀_pos (k : ℕ) (δ : ℝ) : 0 < m₀ k δ := by
   unfold m₀
   split <;> simp
-lemma m₀_antitone {k : ℕ} (Μ : Ζ k) {δ ρ : ℝ}
+lemma aF {k : ℕ} (Μ : Ζ k) {δ ρ : ℝ}
     (hδ : 0 < δ) (hδρ : δ ≤ ρ) : m₀ k ρ ≤ m₀ k δ := by
   rw [m₀, dif_pos ⟨hδ.trans_le hδρ, Μ⟩, m₀, dif_pos ⟨hδ, Μ⟩]
   apply Nat.succ_le_succ
@@ -1595,7 +1596,7 @@ lemma ἧ (k : ℕ) {m n : ℕ} (ἁ : m ≤ n) :
       apply pow_le_pow_left₀
       · positivity
       · exact_mod_cast Nat.le_succ k
-lemma θ_denominator_pos {k : ℕ} (hk : 2 ≤ k) (δ : ℝ) :
+lemma ar {k : ℕ} (hk : 2 ≤ k) (δ : ℝ) :
     0 < ((k + 1 : ℕ) : ℝ) ^ m₀ k δ - (k : ℝ) ^ m₀ k δ := by
   apply sub_pos.2
   apply pow_lt_pow_left₀
@@ -1605,16 +1606,16 @@ lemma θ_denominator_pos {k : ℕ} (hk : 2 ≤ k) (δ : ℝ) :
 def θ (k : ℕ) (δ : ℝ) : ℝ :=
   (δ / 4) /
     (((k + 1 : ℕ) : ℝ) ^ m₀ k δ - (k : ℝ) ^ m₀ k δ)
-lemma θ_mono_of_dhj {k : ℕ} (hk : 2 ≤ k) (Μ : Ζ k) {δ ρ : ℝ}
+lemma aB {k : ℕ} (hk : 2 ≤ k) (Μ : Ζ k) {δ ρ : ℝ}
     (hδ : 0 < δ) (hδρ : δ ≤ ρ) : θ k δ ≤ θ k ρ := by
   unfold θ
-  refine div_le_div₀ ?_ (by linarith) (θ_denominator_pos hk ρ) ?_
+  refine div_le_div₀ ?_ (by linarith) (ar hk ρ) ?_
   · exact div_nonneg (hδ.trans_le hδρ).le (by norm_num)
-  · exact ἧ k <| m₀_antitone Μ hδ hδρ
+  · exact ἧ k <| aF Μ hδ hδρ
 lemma θ_mono {k : ℕ} (hk : 2 ≤ k) {δ ρ : ℝ}
     (hδ : 0 < δ) (hδρ : δ ≤ ρ) : θ k δ ≤ θ k ρ := by
   by_cases Μ : Ζ k
-  · exact θ_mono_of_dhj hk Μ hδ hδρ
+  · exact aB hk Μ hδ hδρ
   · unfold θ
     rw [m₀, dif_neg (λ h ↦ Μ h.2), m₀, dif_neg (λ h ↦ Μ h.2)]
     apply div_le_div_of_nonneg_right
@@ -1623,7 +1624,7 @@ lemma θ_mono {k : ℕ} (hk : 2 ≤ k) {δ ρ : ℝ}
       linarith
 lemma θ_pos {k : ℕ} (hk : 2 ≤ k) {δ : ℝ} (hδ : 0 < δ) : 0 < θ k δ := by
   unfold θ
-  exact div_pos (by positivity) (θ_denominator_pos hk δ)
+  exact div_pos (by positivity) (ar hk δ)
 def η (k : ℕ) (δ : ℝ) : ℝ :=
   min (δ * θ k δ / 48) (min (θ k δ / 4) (δ / 6))
 lemma η_mono {k : ℕ} (hk : 2 ≤ k) {δ ρ : ℝ}
@@ -1664,7 +1665,7 @@ lemma γ_mono {k : ℕ} (hk : 2 ≤ k) {δ ρ : ℝ}
 lemma γ_pos {k : ℕ} (hk : 2 ≤ k) {δ : ℝ} (hδ : 0 < δ) : 0 < γ k δ := by
   unfold γ
   positivity [η_pos hk hδ]
-lemma η_lt_θ_div_two {k : ℕ} (hk : 2 ≤ k) {δ : ℝ} (hδ : 0 < δ) :
+lemma ay {k : ℕ} (hk : 2 ≤ k) {δ : ℝ} (hδ : 0 < δ) :
     η k δ < θ k δ / 2 := by
   unfold η
   apply lt_of_le_of_lt ((min_le_right _ _).trans (min_le_left _ _))
@@ -1672,13 +1673,13 @@ lemma η_lt_θ_div_two {k : ℕ} (hk : 2 ≤ k) {δ : ℝ} (hδ : 0 < δ) :
 lemma zq7 (k : ℕ) (δ : ℝ) : η k δ ≤ δ / 6 := by
   unfold η
   exact (min_le_right _ _).trans (min_le_right _ _)
-lemma γ_le_η_sq_div_two (k : ℕ) (δ : ℝ) : γ k δ ≤ η k δ ^ 2 / 2 := by
+lemma ap (k : ℕ) (δ : ℝ) : γ k δ ≤ η k δ ^ 2 / 2 := by
   unfold γ
   exact (min_le_right _ _).trans (min_le_left _ _)
-lemma γ_le_three_mul_η (k : ℕ) (δ : ℝ) : γ k δ ≤ 3 * η k δ := by
+lemma av (k : ℕ) (δ : ℝ) : γ k δ ≤ 3 * η k δ := by
   unfold γ
   exact (min_le_right _ _).trans (min_le_right _ _)
-lemma γ_mono_lowerBound {k : ℕ} (hk : 2 ≤ k) {δ₀ : ℝ} (hδ₀ : 0 < δ₀) :
+lemma au {k : ℕ} (hk : 2 ≤ k) {δ₀ : ℝ} (hδ₀ : 0 < δ₀) :
     0 < γ k δ₀ ∧ ∀ ρ, δ₀ ≤ ρ → γ k δ₀ ≤ γ k ρ := by
   constructor
   · exact γ_pos hk hδ₀
@@ -1688,13 +1689,13 @@ lemma θ_le_one {k : ℕ} (hk : 2 ≤ k) {δ : ℝ} (hδ₁ : δ ≤ 1) :
     θ k δ ≤ 1 := by
   unfold θ
   have hden_pos : 0 < ((k + 1 : ℕ) : ℝ) ^ m₀ k δ - (k : ℝ) ^ m₀ k δ :=
-    θ_denominator_pos hk δ
+    ar hk δ
   have ῧ : 1 ≤ ((k + 1 : ℕ) : ℝ) ^ m₀ k δ - (k : ℝ) ^ m₀ k δ := by
     have h1 : ((k + 1 : ℕ) : ℝ) ^ 1 - (k : ℝ) ^ 1 = (1 : ℝ) := by norm_num
     simpa [h1] using ἧ k (Nat.succ_le_of_lt (m₀_pos k δ))
   apply (div_le_one hden_pos).2
   linarith [hδ₁, ῧ]
-lemma large_intersection_complement_gain {k : ℕ} (hk : 2 ≤ k)
+lemma ab {k : ℕ} (hk : 2 ≤ k)
     {δ : ℝ} (hδ₀ : 0 < δ) :
     (δ + 6 * η k δ) * (1 - θ k δ / 4) ≤ δ - 3 * η k δ := by
   have hη : η k δ ≤ δ * θ k δ / 48 :=
@@ -1728,21 +1729,21 @@ lemma Ὃ {α ι ι' : Type*} [Β (ι → α)] [Β (ι' → α)]
     (e : ι ≃ ι') (D : Finset (ι → α)) : (Κ e D).dens = D.dens := by
   rw [Κ, dens_map_equiv]
 def ï {α η ι ω ν : Type*} (e : ι ≃ ω ⊕ ν) (z : ω → α)
-    (V : Combinatorics.Subspace η α ν) : Combinatorics.Subspace η α ι where
+    (V : Subspace η α ν) : Subspace η α ι where
   idxFun c := Sum.elim (λ a ↦ Sum.inl (z a)) V.idxFun (e c)
   proper x := by
     obtain ⟨c, hc⟩ := V.proper x
     exact ⟨e.symm (Sum.inr c), by simp only [Equiv.apply_symm_apply, Sum.elim_inr, hc]⟩
 @[simp]
 lemma Á {α η ι ω ν : Type*} (e : ι ≃ ω ⊕ ν) (z : ω → α)
-    (V : Combinatorics.Subspace η α ν) (x : η → α) :
+    (V : Subspace η α ν) (x : η → α) :
     ï e z V x = Sum.elim z (V x) ∘ e := by
   funext c
-  simp only [Combinatorics.Subspace.coe_apply, ï, Function.comp_apply]
+  simp only [Subspace.coe_apply, ï, Function.comp_apply]
   cases e c with
   | inl a => simp only [Sum.elim_inl, id_eq]
   | inr c =>
-      simp only [Sum.elim_inr, Combinatorics.Subspace.coe_apply]
+      simp only [Sum.elim_inr, Subspace.coe_apply]
 namespace Γ
 lemma reindex {α ι ι' : Type*}
     {i j : α} {D : Finset (ι → α)} (e : ι ≃ ι') (hD : Γ i j D) :
@@ -1770,7 +1771,7 @@ lemma compl {α ι : Type*} [Β (ι → α)] [Α (ι → α)]
   exact not_congr (hD ô)
 def Η {η α ι : Type*} [Β (η → α)]
     [Α (ι → α)] (D : Finset (ι → α))
-    (𝒱 : Set (Combinatorics.Subspace η α ι)) : Finset (ι → α) := by
+    (𝒱 : Set (Subspace η α ι)) : Finset (ι → α) := by
   exact D.filter λ w ↦ ∀ V ∈ 𝒱, w ∉ Subspace.range V
 def zq0 {r : ℕ} {X : Type*} [Β X]
     (D : Fin r → Finset X) : Finset X := by
@@ -1785,7 +1786,7 @@ def Ç (k m : ℕ) (β : ℝ) (n : ℕ) : Prop :=
   ∀ i : Fin k, ∀ D : Finset (Fin n → Fin (k + 1)),
     Γ i.castSucc (Fin.last k) D →
     2 * β ≤ (D.dens : ℝ) →
-    ∃ 𝒱 : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n)),
+    ∃ 𝒱 : Set (Subspace (Fin m) (Fin (k + 1)) (Fin n)),
       𝒱.Finite ∧
       (∀ V ∈ 𝒱, Subspace.Ι V D) ∧
       (𝒱.PairwiseDisjoint λ V ↦ (Subspace.range V : Set (Fin n → Fin (k + 1)))) ∧
@@ -1796,7 +1797,7 @@ lemma sdiff {α ι : Type*} [Α (ι → α)]
   intro x y ô
   simp only [mem_sdiff]
   rw [hD ô, hE ô]
-lemma fiber_congr {α ι κ : Type*} [Β (κ → α)] [Α (ι ⊕ κ → α)]
+lemma aE {α ι κ : Type*} [Β (κ → α)] [Α (ι ⊕ κ → α)]
     {i j : α} {D : Finset (ι ⊕ κ → α)} (hD : Γ i j D) {v w : ι → α}
     (hvw : ἰ i j v w) :
     Δ.fiber D v = Δ.fiber D w := by
@@ -1861,9 +1862,9 @@ lemma ἕ {k m b : ℕ} (Μ : Ζ k) (hm : 1 ≤ m)
     (i : Fin k) {β : ℝ} (hβ : 0 < β) (hb : Subspace.Ã k m β ≤ b)
     (E : Finset (Fin b → Fin (k + 1)))
     (hE : Γ i.castSucc (Fin.last k) E) (hdens : β ≤ (E.dens : ℝ)) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin b), Subspace.Ι V E := by
+    ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin b), Subspace.Ι V E := by
   obtain ⟨V, hV⟩ :=
-    Subspace.exists_restrictAlphabet_subset Μ m hm β hβ b hb E
+    Subspace.ae Μ m hm β hβ b hb E
       (by
         have þ := Subspace.zq3 (k := k + 1) (Nat.succ_pos k) β E hdens
         push_cast at þ ⊢
@@ -1899,13 +1900,13 @@ lemma ι {α ι ω ν ν₁ ν₂ : Type*} (e : ι ≃ ω ⊕ ν) (s : ν ≃ �
   cases hn : s n <;> simp [hn]
 def É {k m b : ℕ} (hm : 1 ≤ m) (ᾒ : m ≤ b)
     (E : Finset (Fin b → Fin (k + 1))) :
-    Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin b) := by
-  exact if h : ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin b),
+    Subspace (Fin m) (Fin (k + 1)) (Fin b) := by
+  exact if h : ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin b),
       Subspace.Ι V E then Classical.choose h
     else Subspace.zq4 (Fin (k + 1)) hm ᾒ
 lemma Ὥ {k m b : ℕ} (hm : 1 ≤ m) (ᾒ : m ≤ b)
     {E : Finset (Fin b → Fin (k + 1))}
-    (h : ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin b),
+    (h : ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin b),
       Subspace.Ι V E) :
     Subspace.Ι (É hm ᾒ E) E := by
   rw [É, dif_pos h]
@@ -1914,13 +1915,13 @@ namespace Γ
 @[simp]
 lemma ῃ {η α ι : Type*} [Β (η → α)] [Α (ι → α)]
     (D : Finset (ι → α)) :
-    Η D (∅ : Set (Combinatorics.Subspace η α ι)) = D := by
+    Η D (∅ : Set (Subspace η α ι)) = D := by
   simp only [Η, Set.mem_empty_iff_false, false_implies, implies_true,
     filter_true_of_mem]
 def À {α η : Type*} {r N n : ℕ}
     (e : Fin r ⊕ Fin N ≃ Fin n) (z : Fin r → α)
-    (V : Combinatorics.Subspace η α (Fin N)) :
-    Combinatorics.Subspace η α (Fin n) where
+    (V : Subspace η α (Fin N)) :
+    Subspace η α (Fin n) where
   idxFun i :=
     match e.symm i with
     | Sum.inl j => Sum.inl (z j)
@@ -1932,28 +1933,28 @@ def À {α η : Type*} {r N n : ℕ}
 @[simp]
 lemma Ù {α η : Type*} {r N n : ℕ}
     (e : Fin r ⊕ Fin N ≃ Fin n) (z : Fin r → α)
-    (V : Combinatorics.Subspace η α (Fin N)) (x : η → α) :
+    (V : Subspace η α (Fin N)) (x : η → α) :
     À e z V x =
       Sum.elim z (V x) ∘ e.symm := by
   funext i
   cases hi : e.symm i with
   | inl j =>
-      simp [À, Combinatorics.Subspace.coe_apply, hi,
+      simp [À, Subspace.coe_apply, hi,
         Sum.elim, Function.comp_apply]
   | inr j =>
-      simp [À, Combinatorics.Subspace.coe_apply, hi,
+      simp [À, Subspace.coe_apply, hi,
         Sum.elim, Function.comp_apply]
 lemma ὒ {α η : Type*} [Β α] [Β (η → α)]
     [Α α] {r N n : ℕ}
     (e : Fin r ⊕ Fin N ≃ Fin n) (D : Finset (Fin n → α))
-    (tiles : (Fin r → α) → Set (Combinatorics.Subspace η α (Fin N)))
+    (tiles : (Fin r → α) → Set (Subspace η α (Fin N)))
     (hfinite : ∀ z, (tiles z).Finite)
     (ς : ∀ z V, V ∈ tiles z →
       Subspace.Ι V (fiber (D.map
         (e.arrowCongr (Equiv.refl α)).symm.toEmbedding) z))
     (Χ : ∀ z, (tiles z).PairwiseDisjoint λ V ↦
       (Subspace.range V : Set (Fin N → α))) :
-    let global : Set (Combinatorics.Subspace η α (Fin n)) :=
+    let global : Set (Subspace η α (Fin n)) :=
       ⋃ z, À e z '' tiles z
     global.Finite ∧
       (∀ V ∈ global, Subspace.Ι V D) ∧
@@ -1991,10 +1992,10 @@ lemma ὒ {α η : Type*} [Β α] [Β (η → α)]
 lemma Ἔ {α η : Type*} [Β α] [Β (η → α)]
     [Α α] {r N n : ℕ}
     (e : Fin r ⊕ Fin N ≃ Fin n) (D : Finset (Fin n → α))
-    (tiles : (Fin r → α) → Set (Combinatorics.Subspace η α (Fin N)))
+    (tiles : (Fin r → α) → Set (Subspace η α (Fin N)))
     (z : Fin r → α) :
     let wordEquiv := e.arrowCongr (Equiv.refl α)
-    let global : Set (Combinatorics.Subspace η α (Fin n)) :=
+    let global : Set (Subspace η α (Fin n)) :=
       ⋃ z, À e z '' tiles z
     fiber ((Η D global).map wordEquiv.symm.toEmbedding) z =
       Η (fiber (D.map wordEquiv.symm.toEmbedding) z) (tiles z) := by
@@ -2030,7 +2031,7 @@ lemma ᾗ {ι : Type*} [Β ι] [Α ι]
     {k m S : ℕ} {β c : ℝ}
     (U R : Finset (ι → Fin (k + 1)))
     (newTiles oldTiles : Set
-      (Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι))
+      (Subspace (Fin m) (Fin (k + 1)) ι))
     (hnewfinite : newTiles.Finite) (holdfinite : oldTiles.Finite)
     (hRU : R ⊆ U)
     (ὧ : ∀ V ∈ newTiles, Subspace.Ι V R)
@@ -2098,7 +2099,7 @@ lemma ᾎ {k m b : ℕ} {ι ζ : Type*}
     (hB : B = λ z ↦ fiber (Κ e U) z)
     (good : Finset (ζ → Fin (k + 1)))
     (tile : (ζ → Fin (k + 1)) →
-      Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι)
+      Subspace (Fin m) (Fin (k + 1)) ι)
     (Ώ : tile = λ z ↦ ï e z (É hm ᾒ (B z)))
     (hpick : ∀ z ∈ good, Subspace.Ι (É hm ᾒ (B z)) (B z))
     (R : Finset (ι → Fin (k + 1)))
@@ -2224,7 +2225,7 @@ lemma ἇ {k : ℕ} (i : Fin k) (Μ : Ζ k)
       ∀ e : ι ≃ ω ⊕ Fin (T * b), ∀ U : Finset (ι → Fin (k + 1)),
         (∀ v : ω → Fin (k + 1),
           Γ i.castSucc (Fin.last k) (fiber (Κ e U) v)) →
-        ∃ 𝒱 : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι),
+        ∃ 𝒱 : Set (Subspace (Fin m) (Fin (k + 1)) ι),
           𝒱.Finite ∧ (∀ V ∈ 𝒱, Subspace.Ι V U) ∧
           (𝒱.PairwiseDisjoint λ V ↦ (Subspace.range V : Set (ι → Fin (k + 1)))) ∧
           (((Η U 𝒱).dens : ℝ) < 2 * β ∨
@@ -2272,7 +2273,7 @@ lemma ἇ {k : ℕ} (i : Fin k) (Μ : Ζ k)
       set good : Finset (ω ⊕ Fin (S * b) → Fin (k + 1)) :=
         univ.filter λ z ↦ β ≤ ((B z).dens : ℝ) with Ή
       set tile : (ω ⊕ Fin (S * b) → Fin (k + 1)) →
-          Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι :=
+          Subspace (Fin m) (Fin (k + 1)) ι :=
         λ z ↦ ï e₁ z (É hm ᾒ (B z)) with ῆ
       have hpick (z : ω ⊕ Fin (S * b) → Fin (k + 1)) (hz : z ∈ good) :
           Subspace.Ι (É hm ᾒ (B z)) (B z) :=
@@ -2307,7 +2308,7 @@ lemma ἇ {k : ℕ} (i : Fin k) (Μ : Ζ k)
           exact ᾬ (reindex _ (hins _)) _
         · intro u y y' hyy'
           rw [hB, hB]
-          exact fiber_congr (reindex s (hins u)) hyy'
+          exact aE (reindex s (hins u)) hyy'
         · intro u y y' ᾧ
           simp only [Ή, mem_filter, mem_univ, true_and]
           rw [ᾧ]
@@ -2404,7 +2405,7 @@ lemma ᾆ {k m N n : ℕ} {β : ℝ}
         simpa [wordEquiv, Equiv.arrowCongr, hc] using
           ô a ῐ hal j
   have existsLocal (z : Fin r → Fin (k + 1)) :
-      ∃ 𝒱 : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin N)),
+      ∃ 𝒱 : Set (Subspace (Fin m) (Fin (k + 1)) (Fin N)),
         𝒱.Finite ∧
         (∀ V ∈ 𝒱, Subspace.Ι V (slice z)) ∧
         (𝒱.PairwiseDisjoint λ V ↦
@@ -2415,13 +2416,13 @@ lemma ᾆ {k m N n : ℕ} {β : ℝ}
     · refine ⟨∅, Set.finite_empty, ?_, Set.pairwiseDisjoint_empty, ?_⟩
       · simp
       · have μ : Η (slice z)
-            (∅ : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin N))) =
+            (∅ : Set (Subspace (Fin m) (Fin (k + 1)) (Fin N))) =
               slice z := by
           simp [Η]
         rw [μ]
         exact lt_of_not_ge hz
   choose tiles ὸ Ἲ ὐ ἄ using existsLocal
-  let global : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n)) :=
+  let global : Set (Subspace (Fin m) (Fin (k + 1)) (Fin n)) :=
     ⋃ z, À e z '' tiles z
   obtain ⟨ἆ, æ, ë⟩ := ὒ e D tiles
     ὸ
@@ -2462,12 +2463,12 @@ lemma ᾶ (k m n : ℕ) (Μ : Ζ k) (hm : 1 ≤ m)
   rw [ᾇ, dif_pos ⟨Μ, hm, hβ₀⟩] at hn
   exact Nat.find_spec (Û k m Μ hm hβ₀) n hn
 def Í {η α ι : Type*} [Β (η → α)]
-    (V : Combinatorics.Subspace η α ι) (D : Finset (ι → α)) : Finset (η → α) := by
+    (V : Subspace η α ι) (D : Finset (ι → α)) : Finset (η → α) := by
   apply univ.filter
   intro x
   exact V x ∈ D
 lemma Ἠ {α η ι : Type*}
-    [Β (η → α)] {a b : α} (V : Combinatorics.Subspace η α ι) (D : Finset (ι → α))
+    [Β (η → α)] {a b : α} (V : Subspace η α ι) (D : Finset (ι → α))
     (hD : Γ a b D) : Γ a b (Í V D) := by
   intro x y ô
   simp only [Í, mem_filter, mem_univ, true_and]
@@ -2481,8 +2482,8 @@ lemma Ἠ {α η ι : Type*}
       exact ô c hca hcb e
 lemma ὡ {k d M n : ℕ}
     (D : Finset (Fin n → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n))
-    (𝒲 : Set (Combinatorics.Subspace (Fin d) (Fin (k + 1)) (Fin M)))
+    (V : Subspace (Fin M) (Fin (k + 1)) (Fin n))
+    (𝒲 : Set (Subspace (Fin d) (Fin (k + 1)) (Fin M)))
     (h𝒲 : 𝒲.Finite)
     (ς : ∀ W ∈ 𝒲, Subspace.Ι W (Í V D))
     (Χ : 𝒲.PairwiseDisjoint λ W ↦
@@ -2513,7 +2514,7 @@ lemma ὡ {k d M n : ℕ}
     simpa only [Subspace.Ψ] using hy.trans hx.symm
 lemma ἶ {α η ι : Type*}
     [Β (η → α)] [Β (ι → α)] [Α (ι → α)]
-    (V : Combinatorics.Subspace η α ι) (A : Finset (η → α)) :
+    (V : Subspace η α ι) (A : Finset (η → α)) :
     ((A.map ⟨V, Subspace.injective V⟩).dens : ℝ) =
       (A.dens : ℝ) * ((Subspace.range V).dens : ℝ) := by
   simp only [nnratCast_dens, Subspace.range, card_map]
@@ -2530,7 +2531,7 @@ def Ν (k r m : ℕ) (β : ℝ) (n : ℕ) : Prop :=
     ∀ D : Fin r → Finset (Fin n → Fin (k + 1)),
     (∀ i, Γ (Fin.castLE ᾑ i).castSucc (Fin.last k) (D i)) →
     2 * r * β ≤ ((zq0 D).dens : ℝ) →
-    ∃ 𝒱 : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n)),
+    ∃ 𝒱 : Set (Subspace (Fin m) (Fin (k + 1)) (Fin n)),
       𝒱.Finite ∧
       (∀ V ∈ 𝒱, Subspace.Ι V (zq0 D)) ∧
       (𝒱.PairwiseDisjoint λ V ↦ (Subspace.range V : Set (Fin n → Fin (k + 1)))) ∧
@@ -2561,11 +2562,11 @@ lemma ἡ {k m n : ℕ} {β : ℝ}
     norm_num
     exact μ
 lemma ἲ {k M n : ℕ} {β : ℝ} (hβ₀ : 0 < β)
-    (𝒱 : Set (Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n)))
+    (𝒱 : Set (Subspace (Fin M) (Fin (k + 1)) (Fin n)))
     (hfinite : 𝒱.Finite)
     (Χ : 𝒱.PairwiseDisjoint λ V ↦
       (Subspace.range V : Set (Fin n → Fin (k + 1))))
-    (localError : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n) →
+    (localError : Subspace (Fin M) (Fin (k + 1)) (Fin n) →
       Finset (Fin M → Fin (k + 1)))
     (hlocal : ∀ V, ((localError V).dens : ℝ) ≤ 2 * β) :
     let outer := hfinite.toFinset
@@ -2574,7 +2575,7 @@ lemma ἲ {k M n : ℕ} {β : ℝ} (hβ₀ : 0 < β)
     (errors.dens : ℝ) ≤ 2 * β := by
   dsimp only
   let outer := hfinite.toFinset
-  let innerError := λ V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
+  let innerError := λ V : Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
     (localError V).map ⟨V, Subspace.injective V⟩
   have ῌ : (outer : Set _).PairwiseDisjoint innerError := by
     intro V hV V' hV' hVV
@@ -2590,7 +2591,7 @@ lemma ἲ {k M n : ℕ} {β : ℝ} (hβ₀ : 0 < β)
   rw [dens_biUnion ῌ]
   change (NNRat.castHom ℝ) (∑ V ∈ outer, (innerError V).dens) ≤ 2 * β
   rw [map_sum (NNRat.castHom ℝ)]
-  have hsummand (V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
+  have hsummand (V : Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
       ((innerError V).dens : ℝ) ≤ 2 * β * ((Subspace.range V).dens : ℝ) := by
     dsimp only [innerError]
     rw [ἶ]
@@ -2598,7 +2599,7 @@ lemma ἲ {k M n : ℕ} {β : ℝ} (hβ₀ : 0 < β)
   apply (sum_le_sum λ V _ ↦ hsummand V).trans
   rw [← mul_sum]
   have Ὰ : (outer : Set _).PairwiseDisjoint
-      (λ V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
+      (λ V : Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
         Subspace.range V) := by
     intro V hV V' hV' hVV
     change Disjoint (Subspace.range V) (Subspace.range V')
@@ -2621,11 +2622,11 @@ lemma ἥ {k r m M n : ℕ}
     (D : Fin r.succ → Finset (Fin n → Fin (k + 1)))
     (D₀ : Fin r → Finset (Fin n → Fin (k + 1)))
     (ᾄ : zq0 D ⊆ zq0 D₀)
-    (𝒱 : Set (Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n)))
+    (𝒱 : Set (Subspace (Fin M) (Fin (k + 1)) (Fin n)))
     (hfinite : 𝒱.Finite)
-    (tiles : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n) →
-      Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin M))) :
-    let pullback := λ V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
+    (tiles : Subspace (Fin M) (Fin (k + 1)) (Fin n) →
+      Set (Subspace (Fin m) (Fin (k + 1)) (Fin M))) :
+    let pullback := λ V : Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
       Í V (D (Fin.last r))
     let global := ⋃ V : 𝒱, Subspace.compose V.val '' tiles V
     let errors := hfinite.toFinset.biUnion λ V ↦
@@ -2660,13 +2661,13 @@ lemma ὠ {k r m M n : ℕ}
     (D : Fin (r + 1) → Finset (Fin n → Fin (k + 1)))
     (D₀ : Fin r → Finset (Fin n → Fin (k + 1)))
     (hD₀ : ∀ i, D₀ i = D (Fin.castSucc i))
-    (𝒱 : Set (Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n)))
+    (𝒱 : Set (Subspace (Fin M) (Fin (k + 1)) (Fin n)))
     (hfinite : 𝒱.Finite)
     (ς : ∀ V ∈ 𝒱, Subspace.Ι V (zq0 D₀))
     (Χ : 𝒱.PairwiseDisjoint λ V ↦
       (Subspace.range V : Set (Fin n → Fin (k + 1))))
-    (tiles : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n) →
-      Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin M)))
+    (tiles : Subspace (Fin M) (Fin (k + 1)) (Fin n) →
+      Set (Subspace (Fin m) (Fin (k + 1)) (Fin M)))
     (ᾉ : ∀ V,
       (Subspace.compose V '' tiles V).Finite ∧
       (∀ U ∈ Subspace.compose V '' tiles V,
@@ -2744,13 +2745,13 @@ lemma Ὑ {k r m M n : ℕ}
   have hLast : Γ iLast.castSucc (Fin.last k) DLast := by
     convert hD (Fin.last r) using 1
     simp only [iLast, Fin.castLE, Fin.last, Fin.castSucc]
-  let pullback := λ V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
+  let pullback := λ V : Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
     Í V DLast
-  have hPullback (V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
+  have hPullback (V : Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
       Γ iLast.castSucc (Fin.last k) (pullback V) :=
     Ἠ V DLast hLast
-  have existsInner (V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
-      ∃ 𝒲 : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin M)),
+  have existsInner (V : Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
+      ∃ 𝒲 : Set (Subspace (Fin m) (Fin (k + 1)) (Fin M)),
         𝒲.Finite ∧
         (∀ W ∈ 𝒲, Subspace.Ι W (pullback V)) ∧
         (𝒲.PairwiseDisjoint λ W ↦
@@ -2761,21 +2762,21 @@ lemma Ὑ {k r m M n : ℕ}
     · refine ⟨∅, Set.finite_empty, ?_, Set.pairwiseDisjoint_empty, ?_⟩
       · simp
       · have μ : Η (pullback V)
-            (∅ : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin M))) = pullback V := by
+            (∅ : Set (Subspace (Fin m) (Fin (k + 1)) (Fin M))) = pullback V := by
           simp [Η]
         rw [μ]
         exact lt_of_not_ge hV
   choose tiles Ὺ ῄ Ῐ ῤ using existsInner
-  let composed := λ V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
+  let composed := λ V : Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
     Subspace.compose V '' tiles V
-  have hcomposed (V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
+  have hcomposed (V : Subspace (Fin M) (Fin (k + 1)) (Fin n)) :
       (composed V).Finite ∧
       (∀ U ∈ composed V, Subspace.Ι U DLast) ∧
       ((composed V).PairwiseDisjoint λ U ↦
         (Subspace.range U : Set (Fin n → Fin (k + 1)))) := by
     exact ὡ DLast V (tiles V)
       (Ὺ V) (ῄ V) (Ῐ V)
-  let global : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n)) :=
+  let global : Set (Subspace (Fin m) (Fin (k + 1)) (Fin n)) :=
     ⋃ V : 𝒱, composed V
   obtain ⟨ἆ, æ, ë⟩ :=
     ὠ D D₀ (λ _ ↦ rfl) 𝒱 hfinite
@@ -2785,7 +2786,7 @@ lemma Ὑ {k r m M n : ℕ}
   · simpa only [global, composed] using æ
   · simpa only [global, composed] using ë
   · let outer := hfinite.toFinset
-    let innerError := λ V : Combinatorics.Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
+    let innerError := λ V : Subspace (Fin M) (Fin (k + 1)) (Fin n) ↦
       (Η (pullback V) (tiles V)).map ⟨V, Subspace.injective V⟩
     let errors := outer.biUnion innerError
     have herrors : (errors.dens : ℝ) ≤ 2 * β := by
@@ -2862,7 +2863,7 @@ lemma ἑ {k r m N n : ℕ} {β : ℝ}
     simp only [τ, mem_map_equiv, I', I, Φ, slice, D',
       Equiv.symm_symm]
   have existsLocal (z : Fin q → Fin (k + 1)) :
-      ∃ 𝒱 : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin N)),
+      ∃ 𝒱 : Set (Subspace (Fin m) (Fin (k + 1)) (Fin N)),
         𝒱.Finite ∧
         (∀ V ∈ 𝒱, Subspace.Ι V (zq0 (slice z))) ∧
         (𝒱.PairwiseDisjoint λ V ↦
@@ -2873,13 +2874,13 @@ lemma ἑ {k r m N n : ℕ} {β : ℝ}
     · refine ⟨∅, Set.finite_empty, ?_, Set.pairwiseDisjoint_empty, ?_⟩
       · simp
       · have μ : Η (zq0 (slice z))
-            (∅ : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin N))) =
+            (∅ : Set (Subspace (Fin m) (Fin (k + 1)) (Fin N))) =
               zq0 (slice z) := by
           simp [Η]
         rw [μ]
         exact lt_of_not_ge hz
   choose tiles ὸ Ἲ ὐ ἄ using existsLocal
-  let global : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n)) :=
+  let global : Set (Subspace (Fin m) (Fin (k + 1)) (Fin n)) :=
     ⋃ z, À e z '' tiles z
   obtain ⟨ἆ, æ, ë⟩ := ὒ e I tiles
     ὸ
@@ -2928,14 +2929,14 @@ lemma ὃ (k r m n : ℕ) (Μ : Ζ k)
     dif_pos ⟨Μ, hr₀, ᾑ, hm, hβ₀⟩] at hn
   exact Nat.find_spec
     (Æ k r m Μ hr₀ ᾑ hm hβ₀) n hn
-lemma exists_disjoint_subspaces_iInter {k : ℕ} (r m n : ℕ) (Μ : Ζ k)
+lemma ad {k : ℕ} (r m n : ℕ) (Μ : Ζ k)
     (hr₀ : 1 ≤ r) (ᾑ : r ≤ k) (hm : 1 ≤ m)
     (β : ℝ) (hβ₀ : 0 < β)
     (hn : Τ k r m β ≤ n)
     (D : Fin r → Finset (Fin n → Fin (k + 1)))
     (hD : ∀ i, Γ (Fin.castLE ᾑ i).castSucc (Fin.last k) (D i))
     (hDβ : 2 * r * β ≤ ((zq0 D).dens : ℝ)) :
-    ∃ 𝒱 : Set (Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n)),
+    ∃ 𝒱 : Set (Subspace (Fin m) (Fin (k + 1)) (Fin n)),
       𝒱.Finite ∧
       (∀ V ∈ 𝒱, Subspace.Ι V (zq0 D)) ∧
       (𝒱.PairwiseDisjoint λ V ↦ (Subspace.range V : Set (Fin n → Fin (k + 1)))) ∧
@@ -2952,9 +2953,9 @@ open scoped BigOperators
 namespace Δ
 open Parameters
 def Ἕ {α ι : Type*} (A : Finset (ι → α)) : Prop :=
-  ∀ l : Combinatorics.Line α ι, ∃ a, l a ∉ A
+  ∀ l : Line α ι, ∃ a, l a ∉ A
 def pullback {η α ι : Type*} [Β (η → α)] [Α (ι → α)]
-    (V : Combinatorics.Subspace η α ι)
+    (V : Subspace η α ι)
     (A : Finset (ι → α)) : Finset (η → α) :=
   univ.filter λ x ↦ V x ∈ A
 def ἀ (k m : ℕ) (δ : ℝ) : ℕ :=
@@ -2971,15 +2972,15 @@ lemma ì {k M L : ℕ} (hk : 2 ≤ k)
     [Α (ι ⊕ κ → Fin (k + 1))]
     (hGR : Ñ.bound (k + 1) 2 M ≤ L)
     (A : Finset (ι ⊕ κ → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ))
-    (ᾃ : 1 ≤ L → ∃ U : Combinatorics.Subspace (Fin L) (Fin (k + 1)) ι,
+    (ᾃ : 1 ≤ L → ∃ U : Subspace (Fin L) (Fin (k + 1)) ι,
       ∀ x, (A.dens : ℝ) - η k δ ^ 2 / 2 ≤ ((fiber A (U x)).dens : ℝ)) :
-    ∃ W : Combinatorics.Subspace (Fin M) (Fin (k + 1)) ι,
+    ∃ W : Subspace (Fin M) (Fin (k + 1)) ι,
       (∀ x, δ - η k δ ^ 2 / 2 ≤ ((fiber A (W x)).dens : ℝ)) ∧
-      ((∀ l : Combinatorics.Line (Fin k) (Fin M),
+      ((∀ l : Line (Fin k) (Fin M),
           θ k δ ≤
             ((univ.filter λ y ↦
               ∀ a, Sum.elim (W (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ)) ∨
-        (∀ l : Combinatorics.Line (Fin k) (Fin M),
+        (∀ l : Line (Fin k) (Fin M),
           ((univ.filter λ y ↦
             ∀ a, Sum.elim (W (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) <
               θ k δ)) := by
@@ -2996,20 +2997,20 @@ lemma ì {k M L : ℕ} (hk : 2 ≤ k)
       by_contra hL
       obtain rfl : L = 0 := by omega
       obtain ⟨R, _⟩ :=
-        Ñ.lines_twoColor (Fin (k + 1)) M 0
+        Ñ.az (Fin (k + 1)) M 0
           (by simpa only [Fintype.card_fin] using hGR) ∅
       obtain ⟨i, _⟩ := R.proper ⟨0, hM⟩
       exact Fin.elim0 i
     obtain ⟨U, hU⟩ := ᾃ hL
-    let : Β (Combinatorics.Line (Fin (k + 1)) (Fin L)) :=
-      Subspace.lineFintype (k + 1) L
+    let : Β (Line (Fin (k + 1)) (Fin L)) :=
+      Subspace.aD (k + 1) L
     let goodLines :=
-      univ.filter λ q : Combinatorics.Line (Fin (k + 1)) (Fin L) ↦
+      univ.filter λ q : Line (Fin (k + 1)) (Fin L) ↦
         θ k δ ≤
           ((univ.filter λ y ↦
             ∀ a : Fin k, Sum.elim (U (q a.castSucc)) y ∈ A).dens : ℝ)
     obtain ⟨R, ἅ | hbad⟩ :=
-      Ñ.lines_twoColor (Fin (k + 1)) M L
+      Ñ.az (Fin (k + 1)) M L
         (by simpa only [Fintype.card_fin] using hGR) goodLines
     · refine ⟨Subspace.compose U R, ?_, Or.inl ?_⟩
       · intro x
@@ -3019,7 +3020,7 @@ lemma ì {k M L : ℕ} (hk : 2 ≤ k)
       · intro l
         have hl := ἅ (l.map Fin.castSucc)
         simpa only [goodLines, mem_filter, mem_univ, true_and,
-          Subspace.mapLine_apply, Combinatorics.Line.map_apply,
+          Subspace.aA, Line.map_apply,
           Subspace.Ψ] using hl
     · refine ⟨Subspace.compose U R, ?_, Or.inr ?_⟩
       · intro x
@@ -3029,7 +3030,7 @@ lemma ì {k M L : ℕ} (hk : 2 ≤ k)
       · intro l
         have hl := hbad (l.map Fin.castSucc)
         simp only [goodLines, mem_filter, mem_univ, true_and,
-          Subspace.mapLine_apply, Combinatorics.Line.map_apply] at hl
+          Subspace.aA, Line.map_apply] at hl
         simpa only [Subspace.Ψ] using lt_of_not_ge hl
   · have hM₀ : M = 0 := by omega
     subst M
@@ -3039,7 +3040,7 @@ lemma ì {k M L : ℕ} (hk : 2 ≤ k)
       simpa only [σ] using hA
     obtain ⟨x, _, hx⟩ :=
       exists_le_of_le_expect univ_nonempty havg
-    let W : Combinatorics.Subspace (Fin 0) (Fin (k + 1)) ι := {
+    let W : Subspace (Fin 0) (Fin (k + 1)) ι := {
       idxFun := λ i ↦ Sum.inl (x i)
       proper := λ e ↦ Fin.elim0 e
     }
@@ -3047,7 +3048,7 @@ lemma ì {k M L : ℕ} (hk : 2 ≤ k)
     · intro z
       have hW : W z = x := by
         funext i
-        simp only [W, Combinatorics.Subspace.coe_apply, Sum.elim_inl, id_eq]
+        simp only [W, Subspace.coe_apply, Sum.elim_inl, id_eq]
       rw [hW]
       dsimp only [ε] at hε₀
       linarith
@@ -3057,16 +3058,16 @@ lemma Ἅ {k m M : ℕ} (hm : 1 ≤ m) (Ὴ : m ≤ M)
     {δ : ℝ} {ι κ : Type*} [Β (κ → Fin (k + 1))]
     [Α (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
-    (W : Combinatorics.Subspace (Fin M) (Fin (k + 1)) ι)
+    (W : Subspace (Fin M) (Fin (k + 1)) ι)
     (Ἆ : ∀ x,
       δ - η k δ ^ 2 / 2 ≤ ((fiber A (W x)).dens : ℝ))
-    (ὕ : ∀ l : Combinatorics.Line (Fin k) (Fin M),
+    (ὕ : ∀ l : Line (Fin k) (Fin M),
       θ k δ ≤
         ((univ.filter λ y ↦
           ∀ a, Sum.elim (W (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ)) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι,
+    ∃ V : Subspace (Fin m) (Fin (k + 1)) ι,
       (∀ x, δ - η k δ ^ 2 / 2 ≤ ((fiber A (V x)).dens : ℝ)) ∧
-      ∀ l : Combinatorics.Line (Fin k) (Fin m),
+      ∀ l : Line (Fin k) (Fin m),
         θ k δ ≤
           ((univ.filter λ y ↦
             ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) := by
@@ -3080,7 +3081,7 @@ lemma Ἅ {k m M : ℕ} (hm : 1 ≤ m) (Ὴ : m ≤ M)
   · intro l
     let Rk := Subspace.zq4 (Fin k) hm Ὴ
     simpa only [V, R, Rk, Subspace.Ψ, Subspace.zq2,
-      Subspace.repeatInitial_map] using
+      Subspace.aq] using
         ὕ (Subspace.φ Rk l)
 lemma è {k M L : ℕ} (hk : 2 ≤ k)
     (m : ℕ) (hm : 1 ≤ m)
@@ -3092,18 +3093,18 @@ lemma è {k M L : ℕ} (hk : 2 ≤ k)
     (hGR : Ñ.bound (k + 1) 2 M ≤ L)
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
     (hA : δ ≤ (A.dens : ℝ))
-    (ᾃ : 1 ≤ L → ∃ U : Combinatorics.Subspace (Fin L) (Fin (k + 1)) ι,
+    (ᾃ : 1 ≤ L → ∃ U : Subspace (Fin L) (Fin (k + 1)) ι,
       ∀ x, (A.dens : ℝ) - η k δ ^ 2 / 2 ≤ ((fiber A (U x)).dens : ℝ)) :
-    (∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι,
+    (∃ V : Subspace (Fin m) (Fin (k + 1)) ι,
       (∀ x, δ - η k δ ^ 2 / 2 ≤ ((fiber A (V x)).dens : ℝ)) ∧
-      ∀ l : Combinatorics.Line (Fin k) (Fin m),
+      ∀ l : Line (Fin k) (Fin m),
         θ k δ ≤
           ((univ.filter λ y ↦
             ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ)) ∨
       ∃ M : ℕ, m₀ k δ ≤ M ∧
-        ∃ W : Combinatorics.Subspace (Fin M) (Fin (k + 1)) ι,
+        ∃ W : Subspace (Fin M) (Fin (k + 1)) ι,
           (∀ x, δ - η k δ ^ 2 / 2 ≤ ((fiber A (W x)).dens : ℝ)) ∧
-          ∀ l : Combinatorics.Line (Fin k) (Fin M),
+          ∀ l : Line (Fin k) (Fin M),
             ((univ.filter λ y ↦
               ∀ a, Sum.elim (W (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) <
                 θ k δ := by
@@ -3117,7 +3118,7 @@ lemma ἤ {k M : ℕ} (hk : 2 ≤ k)
     {ι κ : Type*} [Β (κ → Fin (k + 1))]
     [Α (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
-    (W : Combinatorics.Subspace (Fin M) (Fin (k + 1)) ι)
+    (W : Subspace (Fin M) (Fin (k + 1)) ι)
     (Ἆ : ∀ x,
       δ - η k δ ^ 2 / 2 ≤ ((fiber A (W x)).dens : ℝ)) :
     δ / 4 ≤
@@ -3150,10 +3151,10 @@ lemma Ἀ {k M : ℕ} (hk : 2 ≤ k)
     {ι κ : Type*} [Β (κ → Fin (k + 1))]
     [Α (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
-    (W : Combinatorics.Subspace (Fin M) (Fin (k + 1)) ι)
+    (W : Subspace (Fin M) (Fin (k + 1)) ι)
     (Ἆ : ∀ x,
       δ - η k δ ^ 2 / 2 ≤ ((fiber A (W x)).dens : ℝ)) :
-    ∃ l : Combinatorics.Line (Fin k) (Fin M),
+    ∃ l : Line (Fin k) (Fin M),
       θ k δ ≤
         ((univ.filter λ y ↦
           ∀ a, Sum.elim (W (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) := by
@@ -3166,7 +3167,7 @@ lemma Ἀ {k M : ℕ} (hk : 2 ≤ k)
     intro x
     simpa only [W₀, Subspace.Ψ] using Ἆ (R x)
   have hdense := ἤ hk hδ₀ hδ₁ A W₀ hW₀
-  let := Subspace.lineFintype k q
+  let := Subspace.aD k q
   let B := univ.filter λ y : κ → Fin (k + 1) ↦
     δ / 4 ≤
       ((univ.filter λ x : Fin q → Fin k ↦
@@ -3182,7 +3183,7 @@ lemma Ἀ {k M : ℕ} (hk : 2 ≤ k)
       m₀, dif_pos ⟨hδ₀, Μ⟩]
     omega
   have existsLine (y : κ → Fin (k + 1)) (hy : y ∈ B) :
-      ∃ l : Combinatorics.Line (Fin k) (Fin q),
+      ∃ l : Line (Fin k) (Fin q),
         ∀ a, Sum.elim (W₀ (Fin.castSucc ∘ l a)) y ∈ A := by
     let S := univ.filter λ x : Fin q → Fin k ↦
       Sum.elim (W₀ (Fin.castSucc ∘ x)) y ∈ A
@@ -3194,10 +3195,10 @@ lemma Ἀ {k M : ℕ} (hk : 2 ≤ k)
       simpa only [S, mem_filter, mem_univ, true_and] using hl a⟩
   choose lineAt ῥ using λ y : {y // y ∈ B} ↦ existsLine y y.2
   let l₀ := lineAt ⟨hBne.choose, hBne.choose_spec⟩
-  let : Nonempty (Combinatorics.Line (Fin k) (Fin q)) := ⟨l₀⟩
-  let f : (κ → Fin (k + 1)) → Combinatorics.Line (Fin k) (Fin q) := λ y ↦
+  let : Nonempty (Line (Fin k) (Fin q)) := ⟨l₀⟩
+  let f : (κ → Fin (k + 1)) → Line (Fin k) (Fin q) := λ y ↦
     if hy : y ∈ B then lineAt ⟨y, hy⟩ else l₀
-  obtain ⟨l, hl⟩ := Subspace.exists_fiber_density B f
+  obtain ⟨l, hl⟩ := Subspace.al B f
   have ὅ :
       (B.filter λ y ↦ f y = l) ⊆
         univ.filter λ y ↦
@@ -3210,14 +3211,14 @@ lemma Ἀ {k M : ℕ} (hk : 2 ≤ k)
     rw [← ᾱ]
     exact ῥ ⟨y, hy.1⟩ a
   have þ :
-      (Fintype.card (Combinatorics.Line (Fin k) (Fin q)) : ℝ) =
+      (Fintype.card (Line (Fin k) (Fin q)) : ℝ) =
         ((k + 1 : ℕ) : ℝ) ^ q - (k : ℝ) ^ q := by
     rw [Subspace.card_line k q (by omega), Nat.cast_sub]
     · simp only [Nat.cast_pow, Nat.cast_add, Nat.cast_one]
     · exact Nat.pow_le_pow_left (Nat.le_succ k) q
   have hθ :
       θ k δ ≤
-        (B.dens : ℝ) / Fintype.card (Combinatorics.Line (Fin k) (Fin q)) := by
+        (B.dens : ℝ) / Fintype.card (Line (Fin k) (Fin q)) := by
     unfold θ
     rw [← þ]
     exact div_le_div_of_nonneg_right hB (by positivity)
@@ -3225,16 +3226,16 @@ lemma Ἀ {k M : ℕ} (hk : 2 ≤ k)
   refine ⟨Subspace.φ Rk l, hθ.trans (hl.trans ?_)⟩
   exact_mod_cast dens_le_dens <| by
     simpa only [W₀, R, Rk, Subspace.Ψ, Subspace.zq2,
-      Subspace.repeatInitial_map] using ὅ
+      Subspace.aq] using ὅ
 lemma â {k : ℕ} (hk : 2 ≤ k)
     (Μ : Ζ k) (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     {ι κ : Type*} [Β (κ → Fin (k + 1))]
     [Α (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1))) :
     ¬ ∃ M : ℕ, m₀ k δ ≤ M ∧
-      ∃ W : Combinatorics.Subspace (Fin M) (Fin (k + 1)) ι,
+      ∃ W : Subspace (Fin M) (Fin (k + 1)) ι,
         (∀ x, δ - η k δ ^ 2 / 2 ≤ ((fiber A (W x)).dens : ℝ)) ∧
-        ∀ l : Combinatorics.Line (Fin k) (Fin M),
+        ∀ l : Line (Fin k) (Fin M),
           ((univ.filter λ y ↦
             ∀ a, Sum.elim (W (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) <
               θ k δ := by
@@ -3252,11 +3253,11 @@ lemma ἓ {k M L : ℕ} (hk : 2 ≤ k)
     (hGR : Ñ.bound (k + 1) 2 M ≤ L)
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
     (hA : δ ≤ (A.dens : ℝ))
-    (ᾃ : 1 ≤ L → ∃ U : Combinatorics.Subspace (Fin L) (Fin (k + 1)) ι,
+    (ᾃ : 1 ≤ L → ∃ U : Subspace (Fin L) (Fin (k + 1)) ι,
       ∀ x, (A.dens : ℝ) - η k δ ^ 2 / 2 ≤ ((fiber A (U x)).dens : ℝ)) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι,
+    ∃ V : Subspace (Fin m) (Fin (k + 1)) ι,
       (∀ x, δ - η k δ ^ 2 / 2 ≤ ((fiber A (V x)).dens : ℝ)) ∧
-      ∀ l : Combinatorics.Line (Fin k) (Fin m),
+      ∀ l : Line (Fin k) (Fin m),
         θ k δ ≤
           ((univ.filter λ y ↦ ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) := by
   obtain hV | ᾝ :=
@@ -3265,29 +3266,29 @@ lemma ἓ {k M L : ℕ} (hk : 2 ≤ k)
   · exact (â hk Μ δ hδ₀ hδ₁ A
       ᾝ).elim
 def ξ {α η ι κ : Type*} [Β (η → α)]
-    [Α (ι ⊕ κ → α)] (V : Combinatorics.Subspace η α ι)
+    [Α (ι ⊕ κ → α)] (V : Subspace η α ι)
     (A : Finset (ι ⊕ κ → α)) (y : κ → α) : Finset (η → α) :=
   univ.filter λ x ↦ Sum.elim (V x) y ∈ A
 def Õ {k m : ℕ} {ι κ : Type*}
-    [Β (Combinatorics.Line (Fin k) (Fin m))]
+    [Β (Line (Fin k) (Fin m))]
     [Α (ι ⊕ κ → Fin (k + 1))]
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι)
+    (V : Subspace (Fin m) (Fin (k + 1)) ι)
     (A : Finset (ι ⊕ κ → Fin (k + 1))) (y : κ → Fin (k + 1)) :
-    Finset (Combinatorics.Line (Fin k) (Fin m)) :=
+    Finset (Line (Fin k) (Fin m)) :=
   univ.filter λ l ↦ ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A
-def Subspace.fixSuffix {α η ι κ : Type*} (V : Combinatorics.Subspace η α ι)
-    (y : κ → α) : Combinatorics.Subspace η α (ι ⊕ κ) where
+def Subspace.ao {α η ι κ : Type*} (V : Subspace η α ι)
+    (y : κ → α) : Subspace η α (ι ⊕ κ) where
   idxFun := Sum.elim V.idxFun (Sum.inl ∘ y)
   proper e := by
     obtain ⟨i, hi⟩ := V.proper e
     exact ⟨Sum.inl i, hi⟩
 def Subspace.zq1 {α η ι κ ζ : Type*} (e : ι ⊕ κ ≃ ζ)
-    (V : Combinatorics.Subspace η α ι) (y : κ → α) :
-    Combinatorics.Subspace η α ζ :=
-  (Subspace.fixSuffix V y).reindex (Equiv.refl _) (Equiv.refl _) e
+    (V : Subspace η α ι) (y : κ → α) :
+    Subspace η α ζ :=
+  (Subspace.ao V y).reindex (Equiv.refl _) (Equiv.refl _) e
 lemma Ὅ {α η ι κ : Type*} [Nonempty α] [Β (η → α)]
     [Β (κ → α)] [Α (ι ⊕ κ → α)]
-    (V : Combinatorics.Subspace η α ι) (A : Finset (ι ⊕ κ → α)) (r : ℝ)
+    (V : Subspace η α ι) (A : Finset (ι ⊕ κ → α)) (r : ℝ)
     (hV : ∀ x, r ≤ ((fiber A (V x)).dens : ℝ)) :
     r ≤ 𝔼 y : κ → α, ((ξ V A y).dens : ℝ) := by
   have h_expect_eq : 𝔼 x : η → α, ((fiber A (V x)).dens : ℝ) =
@@ -3347,24 +3348,24 @@ lemma ᾕ {X : Type*} [Β X] [Nonempty X]
       mul_pos hη₀ hη₀, pow_pos hη₀ 3]
 lemma Ὤ {k m : ℕ} {ι κ : Type*}
     [Β (κ → Fin (k + 1))]
-    [Β (Combinatorics.Line (Fin k) (Fin m))]
-    [Nonempty (Combinatorics.Line (Fin k) (Fin m))]
+    [Β (Line (Fin k) (Fin m))]
+    [Nonempty (Line (Fin k) (Fin m))]
     [Α (ι ⊕ κ → Fin (k + 1))]
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι)
+    (V : Subspace (Fin m) (Fin (k + 1)) ι)
     (A : Finset (ι ⊕ κ → Fin (k + 1))) (θ : ℝ)
-    (hV : ∀ l : Combinatorics.Line (Fin k) (Fin m),
+    (hV : ∀ l : Line (Fin k) (Fin m),
       θ ≤ ((univ.filter λ y ↦
         ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ)) :
     θ ≤ 𝔼 y : κ → Fin (k + 1), ((Õ V A y).dens : ℝ) := by
-  have h_expect_eq : 𝔼 l : Combinatorics.Line (Fin k) (Fin m),
+  have h_expect_eq : 𝔼 l : Line (Fin k) (Fin m),
       ((univ.filter λ y ↦
         ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) =
       𝔼 y : κ → Fin (k + 1), ((Õ V A y).dens : ℝ) := by
     calc
-      𝔼 l : Combinatorics.Line (Fin k) (Fin m),
+      𝔼 l : Line (Fin k) (Fin m),
           ((univ.filter λ y ↦
             ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ)
-          = 𝔼 l : Combinatorics.Line (Fin k) (Fin m),
+          = 𝔼 l : Line (Fin k) (Fin m),
             𝔼 y : κ → Fin (k + 1),
             (Set.indicator (univ.filter λ y ↦
               ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A)
@@ -3373,16 +3374,16 @@ lemma Ὤ {k m : ℕ} {ι κ : Type*}
         intro l _
         rw [← expect_indicator_one]
       _ = 𝔼 y : κ → Fin (k + 1),
-          𝔼 l : Combinatorics.Line (Fin k) (Fin m),
+          𝔼 l : Line (Fin k) (Fin m),
           (Set.indicator (univ.filter λ y ↦
             ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A)
             (1 : (κ → Fin (k + 1)) → ℝ) y : ℝ) := by
-        rw [expect_comm (univ : Finset (Combinatorics.Line (Fin k) (Fin m)))
+        rw [expect_comm (univ : Finset (Line (Fin k) (Fin m)))
           (univ : Finset (κ → Fin (k + 1)))]
       _ = 𝔼 y : κ → Fin (k + 1),
-          𝔼 l : Combinatorics.Line (Fin k) (Fin m),
+          𝔼 l : Line (Fin k) (Fin m),
           (Set.indicator (Õ V A y)
-            (1 : Combinatorics.Line (Fin k) (Fin m) → ℝ) l : ℝ) := by
+            (1 : Line (Fin k) (Fin m) → ℝ) l : ℝ) := by
         apply expect_congr rfl
         intro y _
         apply expect_congr rfl
@@ -3393,10 +3394,10 @@ lemma Ὤ {k m : ℕ} {ι κ : Type*}
         · simp [h]
       _ = 𝔼 y : κ → Fin (k + 1), ((Õ V A y).dens : ℝ) := by
         simp
-  have h_θ_le_expect : θ ≤ 𝔼 l : Combinatorics.Line (Fin k) (Fin m),
+  have h_θ_le_expect : θ ≤ 𝔼 l : Line (Fin k) (Fin m),
       ((univ.filter λ y ↦
         ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ) :=
-    le_expect (univ_nonempty (α := Combinatorics.Line (Fin k) (Fin m)))
+    le_expect (univ_nonempty (α := Line (Fin k) (Fin m)))
       λ l _ => hV l
   exact h_θ_le_expect.trans h_expect_eq.le
 lemma ᾅ {X : Type*} [Β X] [Nonempty X]
@@ -3419,16 +3420,16 @@ lemma ἔ {X : Type*} [Β X]
     exact_mod_cast dens_le_one (s := S ∪ T)
   linarith [hunion, hle]
 lemma Ὧ {k m : ℕ} (hk : 2 ≤ k)
-    [Β (Combinatorics.Line (Fin k) (Fin m))]
-    [Nonempty (Combinatorics.Line (Fin k) (Fin m))]
+    [Β (Line (Fin k) (Fin m))]
+    [Nonempty (Line (Fin k) (Fin m))]
     (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     {ι κ : Type*} [Β (Fin m → Fin (k + 1))]
     [Β (κ → Fin (k + 1))]
     [Α (ι ⊕ κ → Fin (k + 1))]
     (A : Finset (ι ⊕ κ → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι)
+    (V : Subspace (Fin m) (Fin (k + 1)) ι)
     (Ἤ : ∀ x, δ - η k δ ^ 2 / 2 ≤ ((fiber A (V x)).dens : ℝ))
-    (ὕ : ∀ l : Combinatorics.Line (Fin k) (Fin m),
+    (ὕ : ∀ l : Line (Fin k) (Fin m),
       θ k δ ≤
         ((univ.filter λ y ↦
           ∀ a, Sum.elim (V (Fin.castSucc ∘ l a)) y ∈ A).dens : ℝ)) :
@@ -3465,41 +3466,41 @@ lemma Ὧ {k m : ℕ} (hk : 2 ≤ k)
     (univ.filter λ y ↦ δ - 2 * η k δ ≤ f y)
     (univ.filter λ y ↦ θ k δ / 2 ≤ g y)
     (η k δ) (θ k δ) hmostly hmany
-    (η_lt_θ_div_two hk hδ₀)
+    (ay hk hδ₀)
   refine ⟨y, ?_, ?_⟩
   · simpa only [mem_filter, mem_univ, true_and, f] using hy₁
   · simpa only [mem_filter, mem_univ, true_and, g] using hy₂
 lemma Subspace.zq5 {k m : ℕ} {ι κ ζ : Type*}
     [Β (Fin m → Fin (k + 1))]
-    [Β (Combinatorics.Line (Fin k) (Fin m))]
+    [Β (Line (Fin k) (Fin m))]
     [Α (ζ → Fin (k + 1))]
     [Α (ι ⊕ κ → Fin (k + 1))]
     (e : ι ⊕ κ ≃ ζ) (A : Finset (ζ → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) ι)
+    (V : Subspace (Fin m) (Fin (k + 1)) ι)
     (y : κ → Fin (k + 1)) :
     let A' := A.map ((e.arrowCongr (Equiv.refl _)).symm.toEmbedding)
     (Subspace.Θ (Subspace.zq1 e V y) A : ℝ) =
         ((ξ V A' y).dens : ℝ) ∧
-      ((univ.filter λ l : Combinatorics.Line (Fin k) (Fin m) ↦
+      ((univ.filter λ l : Line (Fin k) (Fin m) ↦
         ∀ a, Subspace.zq1 e V y (Fin.castSucc ∘ l a) ∈ A).dens : ℝ) =
         ((Õ V A' y).dens : ℝ) := by
   intro A'
   have Ά (x : Fin m → Fin (k + 1)) :
-      (Subspace.fixSuffix V y : (Fin m → Fin (k + 1)) → (ι ⊕ κ → Fin (k + 1))) x
+      (Subspace.ao V y : (Fin m → Fin (k + 1)) → (ι ⊕ κ → Fin (k + 1))) x
         = Sum.elim (V x) y := by
     ext j
     cases j with
     | inl i =>
-      simp [Subspace.fixSuffix, Combinatorics.Subspace.coe_apply]
+      simp [Subspace.ao, Subspace.coe_apply]
     | inr k =>
-      simp [Subspace.fixSuffix, Combinatorics.Subspace.coe_apply]
+      simp [Subspace.ao, Subspace.coe_apply]
   have h_eval (x : Fin m → Fin (k + 1)) :
       Subspace.zq1 e V y x = Sum.elim (V x) y ∘ e.symm := by
     calc
       Subspace.zq1 e V y x
-          = (Subspace.fixSuffix V y) x ∘ e.symm := by
+          = (Subspace.ao V y) x ∘ e.symm := by
         ext i
-        simp [Subspace.zq1, Combinatorics.Subspace.reindex_apply]
+        simp [Subspace.zq1, Subspace.reindex_apply]
       _ = Sum.elim (V x) y ∘ e.symm := by rw [Ά x]
   have ᾲ (x : Fin m → Fin (k + 1)) :
       Subspace.zq1 e V y x ∈ A ↔ Sum.elim (V x) y ∈ A' := by
@@ -3524,32 +3525,32 @@ lemma Subspace.zq5 {k m : ℕ} {ι κ ζ : Type*}
 def Ú (k m : ℕ) (δ : ℝ) : ℕ :=
   Ἧ k m δ
 lemma Ὕ {k : ℕ} (hk : 2 ≤ k) (Μ : Ζ k)
-    (m : ℕ) [Β (Combinatorics.Line (Fin k) (Fin m))]
-    [Nonempty (Combinatorics.Line (Fin k) (Fin m))]
+    (m : ℕ) [Β (Line (Fin k) (Fin m))]
+    [Nonempty (Line (Fin k) (Fin m))]
     (hm : 1 ≤ m) (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     (n : ℕ) (hn : Ú k m δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ)) :
-    (∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+    (∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       δ + η k δ ^ 2 / 2 ≤ (Subspace.Θ V A : ℝ)) ∨
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+    ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       δ - 2 * η k δ ≤ (Subspace.Θ V A : ℝ) ∧
       θ k δ / 2 ≤
-        ((univ.filter λ l : Combinatorics.Line (Fin k) (Fin m) ↦
+        ((univ.filter λ l : Line (Fin k) (Fin m) ↦
           ∀ a, V (Fin.castSucc ∘ l a) ∈ A).dens : ℝ) := by
   have hε₀ : 0 < η k δ ^ 2 / 2 := by
     positivity [η_pos hk hδ₀]
   obtain ⟨p, q, e, _hq, U, hU⟩ :=
-    Subspace.variableCutFibersBound_spec (k + 1) (ó k m δ) n
+    Subspace.af (k + 1) (ó k m δ) n
       (le_max_left _ _) hε₀ (by simpa only [Ú, Ἧ] using hn) A
   let A' := Subspace.Ω e A
   have hA' : δ ≤ (A'.dens : ℝ) := by
-    simpa only [A', Subspace.dens_splitWords] using hA
+    simpa only [A', Subspace.aw] using hA
   obtain ⟨W, hWfiber, hWlines⟩ :=
     ἓ hk Μ m hm δ hδ₀ hδ₁
       (ι := Fin p) (κ := Fin q) (M := ἀ k m δ)
       (L := ó k m δ) (le_max_left _ _) (le_max_right _ _)
       (le_max_right _ _) A' hA' (λ _ ↦ ⟨U, λ x ↦ by
-        simpa only [A', Subspace.dens_splitWords] using hU x⟩)
+        simpa only [A', Subspace.aw] using hU x⟩)
   obtain ⟨y, hy⟩ | ⟨y, hy, hylines⟩ :=
     Ὧ hk δ hδ₀ hδ₁ A' W hWfiber hWlines
   · left
@@ -3592,7 +3593,7 @@ def Ξ {k m : ℕ} (i : Fin k) (x : Fin m → Fin (k + 1)) :
   λ c ↦ if x c = Fin.last k then i.castSucc else x c
 def Ì {k m n : ℕ}
     (A : Finset (Fin n → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n))
+    (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
     (i : Fin k) : Finset (Fin m → Fin (k + 1)) :=
   univ.filter λ x ↦ V (Ξ i x) ∈ A
 def Ρ (k m : ℕ) : Finset (Fin m → Fin (k + 1)) :=
@@ -3621,7 +3622,7 @@ lemma ἠ (k m : ℕ) :
   simp only [Nat.cast_pow, Nat.cast_add, Nat.cast_one]
 lemma Ὁ {k m n : ℕ}
     (A : Finset (Fin n → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n)) (i : Fin k) :
+    (V : Subspace (Fin m) (Fin (k + 1)) (Fin n)) (i : Fin k) :
     Γ i.castSucc (Fin.last k) (Ì A V i) := by
   intro x y ô
   have hreplace : Ξ i x = Ξ i y := by
@@ -3654,14 +3655,14 @@ lemma Ὁ {k m n : ℕ}
         simpa only [Ξ, if_neg ὔ, if_neg Ἶ] using hxyc.symm
   simp only [Ì, mem_filter, mem_univ, true_and]
   rw [hreplace]
-def Ö {k m : ℕ} (l : Combinatorics.Line (Fin k) (Fin m)) :
+def Ö {k m : ℕ} (l : Line (Fin k) (Fin m)) :
     Fin m → Fin (k + 1) :=
   λ c ↦
     match l.idxFun c with
     | none => Fin.last k
     | some a => a.castSucc
 lemma ᾂ {k m : ℕ} :
-    Function.Injective (Ö : Combinatorics.Line (Fin k) (Fin m) →
+    Function.Injective (Ö : Line (Fin k) (Fin m) →
       (Fin m → Fin (k + 1))) := by
   intro l l' hll
   cases l with
@@ -3689,20 +3690,20 @@ lemma ᾂ {k m : ℕ} :
           simp only [Ö, hfc, hgc] at hc
           exact congrArg some (Fin.castSucc_injective k hc)
 lemma Ἒ {k m n : ℕ} (hk : 2 ≤ k)
-    [Β (Combinatorics.Line (Fin k) (Fin m))]
+    [Β (Line (Fin k) (Fin m))]
     {δ : ℝ} (hδ₀ : 0 < δ)
     (A : Finset (Fin n → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n))
+    (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
     (ᾈ : ((Ρ k m).dens : ℝ) ≤ 1 / 2)
     (ὕ : θ k δ / 2 ≤
-      ((univ.filter λ l : Combinatorics.Line (Fin k) (Fin m) ↦
+      ((univ.filter λ l : Line (Fin k) (Fin m) ↦
         ∀ a, V (Fin.castSucc ∘ l a) ∈ A).dens : ℝ)) :
     θ k δ / 4 ≤
       ((Γ.zq0 (Ì A V)).dens : ℝ) := by
-  let good := univ.filter λ l : Combinatorics.Line (Fin k) (Fin m) ↦
+  let good := univ.filter λ l : Line (Fin k) (Fin m) ↦
     ∀ a, V (Fin.castSucc ∘ l a) ∈ A
   let endpointEmbedding :
-      Combinatorics.Line (Fin k) (Fin m) ↪ (Fin m → Fin (k + 1)) :=
+      Line (Fin k) (Fin m) ↪ (Fin m → Fin (k + 1)) :=
     ⟨Ö, ᾂ⟩
   have ᾄ :
       good.map endpointEmbedding ⊆ Γ.zq0 (Ì A V) := by
@@ -3719,9 +3720,9 @@ lemma Ἒ {k m n : ℕ} (hk : 2 ≤ k)
       funext c
       cases hc : l.idxFun c with
       | none =>
-          simp [Ö, Ξ, Combinatorics.Line.coe_apply, hc]
+          simp [Ö, Ξ, Line.coe_apply, hc]
       | some a =>
-          simp [Ö, Ξ, Combinatorics.Line.coe_apply, hc,
+          simp [Ö, Ξ, Line.coe_apply, hc,
             Fin.castSucc_ne_last]
     change V (Ξ i (Ö l)) ∈ A
     rw [heval]
@@ -3735,18 +3736,18 @@ lemma Ἒ {k m n : ℕ} (hk : 2 ≤ k)
       θ k δ / 2 ≤ (good.dens : ℝ) := by
     simpa only [good] using ὕ
   have ῷ :
-      0 < (Fintype.card (Combinatorics.Line (Fin k) (Fin m)) : ℝ) := by
+      0 < (Fintype.card (Line (Fin k) (Fin m)) : ℝ) := by
     have hgoodpos : 0 < (good.dens : ℝ) :=
       (div_pos (θ_pos hk hδ₀) (by norm_num)).trans_le ἅ
     have hgne : good.Nonempty := by
       apply dens_pos.1
       exact_mod_cast hgoodpos
-    let : Nonempty (Combinatorics.Line (Fin k) (Fin m)) := ⟨hgne.choose⟩
+    let : Nonempty (Line (Fin k) (Fin m)) := ⟨hgne.choose⟩
     exact_mod_cast Fintype.card_pos
   rw [nnratCast_dens, card_map]
   rw [nnratCast_dens] at ἅ ᾈ
   have ᾰ :
-      (Fintype.card (Combinatorics.Line (Fin k) (Fin m)) : ℝ) =
+      (Fintype.card (Line (Fin k) (Fin m)) : ℝ) =
         ((k + 1 : ℕ) : ℝ) ^ m - (k : ℝ) ^ m := by
     rw [Subspace.card_line k m (by omega), Nat.cast_sub]
     · simp only [Nat.cast_pow, Nat.cast_add, Nat.cast_one]
@@ -3773,7 +3774,7 @@ lemma Ἒ {k m n : ℕ} (hk : 2 ≤ k)
   nlinarith [hhalf, ἅ, θ_pos hk hδ₀]
 lemma á {k m n : ℕ}
     (A : Finset (Fin n → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n))
+    (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
     (ð : Ἕ A) :
     pullback V A ∩ Γ.zq0 (Ì A V) ⊆
       Ρ k m := by
@@ -3781,19 +3782,19 @@ lemma á {k m n : ℕ}
   obtain ⟨hxpull, hxinter⟩ := mem_inter.1 hx
   simp only [Ρ, mem_filter, mem_univ, true_and]
   intro c hc
-  let p : Combinatorics.Line (Fin (k + 1)) (Fin m) := {
+  let p : Line (Fin (k + 1)) (Fin m) := {
     idxFun := λ i ↦ if x i = Fin.last k then none else some (x i)
     proper := ⟨c, if_pos hc⟩
   }
   have hp_last : p (Fin.last k) = x := by
     funext i
     by_cases hi : x i = Fin.last k <;>
-      simp only [p, Combinatorics.Line.coe_apply, hi, ↓reduceIte, Option.getD_none,
+      simp only [p, Line.coe_apply, hi, ↓reduceIte, Option.getD_none,
         Option.getD_some]
   have hp_cast (i : Fin k) : p i.castSucc = Ξ i x := by
     funext j
     by_cases hj : x j = Fin.last k <;>
-      simp only [p, Ξ, Combinatorics.Line.coe_apply, hj, ↓reduceIte,
+      simp only [p, Ξ, Line.coe_apply, hj, ↓reduceIte,
         Option.getD_none, Option.getD_some]
   obtain ⟨a, ha⟩ := ð (Subspace.φ V p)
   apply ha
@@ -3811,14 +3812,14 @@ lemma Ó {k m : ℕ} (hk : 2 ≤ k)
   rw [ἠ]
   exact ἃ hk hδ₀ ü
 lemma õ {k m n : ℕ} (hk : 2 ≤ k)
-    [Β (Combinatorics.Line (Fin k) (Fin m))]
+    [Β (Line (Fin k) (Fin m))]
     (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     (ü : Λ k δ ≤ m)
     (A : Finset (Fin n → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n))
+    (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
     (ð : Ἕ A)
     (ὕ : θ k δ / 2 ≤
-      ((univ.filter λ l : Combinatorics.Line (Fin k) (Fin m) ↦
+      ((univ.filter λ l : Line (Fin k) (Fin m) ↦
         ∀ a, V (Fin.castSucc ∘ l a) ∈ A).dens : ℝ)) :
     ∃ C : Fin k → Finset (Fin m → Fin (k + 1)),
       (∀ i, Γ i.castSucc (Fin.last k) (C i)) ∧
@@ -3857,15 +3858,15 @@ lemma Ὢ {X : Type*} [Β X] [Nonempty X]
   · exact ᾨ
 lemma Ἁ {k : ℕ} (hk : 2 ≤ k)
     (Μ : Ζ k) (m n : ℕ) (hm : 1 ≤ m)
-    [Nonempty (Combinatorics.Line (Fin k) (Fin m))]
+    [Nonempty (Line (Fin k) (Fin m))]
     (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     (ü : Λ k δ ≤ m)
     (hn : Ú k m δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ))
     (ð : Ἕ A)
-    (Ᾱ : ∀ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+    (Ᾱ : ∀ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       (Subspace.Θ V A : ℝ) < δ + η k δ ^ 2 / 2) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+    ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       ∃ C : Fin k → Finset (Fin m → Fin (k + 1)),
         (∀ i, Γ i.castSucc (Fin.last k) (C i)) ∧
         (δ + 6 * η k δ) *
@@ -3873,8 +3874,8 @@ lemma Ἁ {k : ℕ} (hk : 2 ≤ k)
           ((pullback V A ∩ (Γ.zq0 C)ᶜ).dens : ℝ) ∧
         δ - 3 * η k δ ≤
           ((pullback V A ∩ (Γ.zq0 C)ᶜ).dens : ℝ) := by
-  let : Β (Combinatorics.Line (Fin k) (Fin m)) :=
-    Fintype.ofInjective (λ l ↦ l.idxFun) λ _ _ h ↦ Combinatorics.Line.ext h
+  let : Β (Line (Fin k) (Fin m)) :=
+    Fintype.ofInjective (λ l ↦ l.idxFun) λ _ _ h ↦ Line.ext h
   obtain ⟨V, hV⟩ | ⟨V, hV, ὕ⟩ :=
     Ὕ hk Μ m hm δ hδ₀ hδ₁ n hn A hA
   · exact ((not_lt_of_ge hV) (Ᾱ V)).elim
@@ -3887,7 +3888,7 @@ lemma Ἁ {k : ℕ} (hk : 2 ≤ k)
   · simpa only [Subspace.Θ, pullback] using hV
   · exact hCdense
   · exact hAC
-  · exact large_intersection_complement_gain hk hδ₀
+  · exact ab hk hδ₀
 def Ε {k : ℕ} {X : Type*} [Β X] [Α X]
     (C : Fin k → Finset X) (i : Fin k) : Finset X :=
   (C i)ᶜ ∩ univ.filter λ x ↦ ∀ j, j < i → x ∈ C j
@@ -4058,7 +4059,7 @@ lemma ç {k : ℕ} (hk : 2 ≤ k)
     linarith [zq7 k δ]
   have hcoef : 3 * e ≤ 6 * e - g := by
     dsimp only [e, g]
-    linarith [γ_le_three_mul_η k δ]
+    linarith [av k δ]
   have hleft :
       3 * e * (δ / 2) ≤ (6 * e - g) * c := by
     exact mul_le_mul hcoef hc (by positivity) (by linarith)
@@ -4108,19 +4109,19 @@ lemma Ὦ {k : ℕ} {ι : Type*}
     Ê C⟩
 lemma Ἳ {k : ℕ} (hk : 2 ≤ k)
     (Μ : Ζ k) (m n : ℕ) (hm : 1 ≤ m)
-    [Nonempty (Combinatorics.Line (Fin k) (Fin m))]
+    [Nonempty (Line (Fin k) (Fin m))]
     (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     (ü : Λ k δ ≤ m)
     (hn : Ú k m δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ))
     (ð : Ἕ A) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+    ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       ∃ D : Fin k → Finset (Fin m → Fin (k + 1)),
         (∀ i, Γ i.castSucc (Fin.last k) (D i)) ∧
         γ k δ ≤ ((Γ.zq0 D).dens : ℝ) ∧
         (δ + γ k δ) * ((Γ.zq0 D).dens : ℝ) ≤
           ((pullback V A ∩ Γ.zq0 D).dens : ℝ) := by
-  by_cases ή : ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+  by_cases ή : ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       δ + η k δ ^ 2 / 2 ≤ (Subspace.Θ V A : ℝ)
   · obtain ⟨V, hV⟩ := ή
     let : Nonempty (Fin k) := ⟨⟨0, by omega⟩⟩
@@ -4136,13 +4137,13 @@ lemma Ἳ {k : ℕ} (hk : 2 ≤ k)
     · rw [hD]
       norm_num
       nlinarith [zq7 k δ,
-        γ_le_η_sq_div_two k δ, η_pos hk hδ₀,
+        ap k δ, η_pos hk hδ₀,
         sq_nonneg (1 - η k δ)]
     · rw [hD]
       norm_num
       change δ + γ k δ ≤ (Subspace.Θ V A : ℝ)
-      linarith [γ_le_η_sq_div_two k δ]
-  · have Ᾱ : ∀ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+      linarith [ap k δ]
+  · have Ᾱ : ∀ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
         (Subspace.Θ V A : ℝ) <
           δ + η k δ ^ 2 / 2 := by
       intro V
@@ -4203,10 +4204,10 @@ lemma Ἦ {k d m : ℕ}
     (D : Fin k → Finset (Fin m → Fin (k + 1)))
     (hD : ∀ i, Γ i.castSucc (Fin.last k) (D i))
     (Ὡ : γ k δ ≤ ((Γ.zq0 D).dens : ℝ)) :
-    ∃ 𝒱 : Finset (Combinatorics.Subspace (Fin d) (Fin (k + 1)) (Fin m)),
+    ∃ 𝒱 : Finset (Subspace (Fin d) (Fin (k + 1)) (Fin m)),
       𝒱.Nonempty ∧
       (∀ W ∈ 𝒱, Subspace.Ι W (Γ.zq0 D)) ∧
-      ((𝒱 : Set (Combinatorics.Subspace (Fin d) (Fin (k + 1)) (Fin m))).PairwiseDisjoint λ W ↦
+      ((𝒱 : Set (Subspace (Fin d) (Fin (k + 1)) (Fin m))).PairwiseDisjoint λ W ↦
         (Subspace.range W : Set (Fin m → Fin (k + 1)))) ∧
       ((Γ.Η (η := Fin d)
         (Γ.zq0 D) (𝒱 : Set _)).dens : ℝ) <
@@ -4214,7 +4215,7 @@ lemma Ἦ {k d m : ℕ}
   let β := γ k δ ^ 2 / (4 * (k : ℝ))
   have hγ₀ := γ_pos hk hδ₀
   have hγ₁ : γ k δ ≤ 1 := by
-    linarith [γ_le_three_mul_η k δ, zq7 k δ]
+    linarith [av k δ, zq7 k δ]
   have hβ₀ : 0 < β := by
     dsimp only [β]
     positivity
@@ -4228,7 +4229,7 @@ lemma Ἦ {k d m : ℕ}
     rw [hβ_simplify]
     nlinarith
   obtain ⟨𝒱, h𝒱finite, ς, Χ, μ⟩ :=
-    Γ.exists_disjoint_subspaces_iInter (k := k) k d m Μ (by omega) le_rfl hd
+    Γ.ad (k := k) k d m Μ (by omega) le_rfl hd
       β hβ₀ Ὠ D (by
         simpa only [Fin.castLE_rfl, id_eq] using hD) hDβ
   have h𝒱nonempty : 𝒱.Nonempty := by
@@ -4250,16 +4251,16 @@ lemma Ἦ {k d m : ℕ}
 lemma Ἱ {k d m n : ℕ}
     (hk : 2 ≤ k) {δ : ℝ} (hδ₀ : 0 < δ)
     (A : Finset (Fin n → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n))
+    (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
     (D : Fin k → Finset (Fin m → Fin (k + 1)))
     (Ὡ : γ k δ ≤ ((Γ.zq0 D).dens : ℝ))
     (Ἇ : (δ + γ k δ) *
         ((Γ.zq0 D).dens : ℝ) ≤
       ((pullback V A ∩ Γ.zq0 D).dens : ℝ))
-    (𝒱 : Finset (Combinatorics.Subspace (Fin d) (Fin (k + 1)) (Fin m)))
+    (𝒱 : Finset (Subspace (Fin d) (Fin (k + 1)) (Fin m)))
     (ς : ∀ W ∈ 𝒱, Subspace.Ι W (Γ.zq0 D))
     (Χ :
-      ((𝒱 : Set (Combinatorics.Subspace (Fin d) (Fin (k + 1)) (Fin m))).PairwiseDisjoint λ W ↦
+      ((𝒱 : Set (Subspace (Fin d) (Fin (k + 1)) (Fin m))).PairwiseDisjoint λ W ↦
       (Subspace.range W : Set (Fin m → Fin (k + 1)))))
     (μ :
       ((Γ.Η (η := Fin d)
@@ -4279,7 +4280,7 @@ lemma Ἱ {k d m n : ℕ}
     exact ς W hW z
   have ᾞ :
       Set.PairwiseDisjoint
-        (𝒱 : Set (Combinatorics.Subspace (Fin d) (Fin (k + 1)) (Fin m)))
+        (𝒱 : Set (Subspace (Fin d) (Fin (k + 1)) (Fin m)))
         Subspace.range := by
     intro W hW W' hW' hne
     apply disjoint_left.2
@@ -4290,7 +4291,7 @@ lemma Ἱ {k d m n : ℕ}
     exact_mod_cast (dens_biUnion ᾞ).symm
   have Έ :
       Set.PairwiseDisjoint
-        (𝒱 : Set (Combinatorics.Subspace (Fin d) (Fin (k + 1)) (Fin m)))
+        (𝒱 : Set (Subspace (Fin d) (Fin (k + 1)) (Fin m)))
         (λ W ↦ P ∩ Subspace.range W) := by
     intro W hW W' hW' hne
     exact (ᾞ hW hW' hne).mono
@@ -4339,10 +4340,10 @@ lemma Ἱ {k d m n : ℕ}
   rw [ΰ] at μ
   dsimp only [C, P] at Ὡ Ἇ μ hdecomp Ὲ hTdens ⊢
   nlinarith
-lemma Subspace.dens_inter_range_eq_relativeDensity_mul_range
+lemma Subspace.aa
     {η α ι : Type*} [Β (η → α)] [Β (ι → α)]
     [Α (ι → α)]
-    (W : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) :
+    (W : Subspace η α ι) (A : Finset (ι → α)) :
     ((A ∩ range W).dens : ℝ) =
       (Θ W A : ℝ) * ((range W).dens : ℝ) := by
   let B := univ.filter λ x : η → α ↦ W x ∈ A
@@ -4369,8 +4370,8 @@ lemma Subspace.dens_inter_range_eq_relativeDensity_mul_range
     simp only [card_univ]
 lemma ἣ {k d m n : ℕ}
     {δ : ℝ} (A : Finset (Fin n → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n))
-    (𝒱 : Finset (Combinatorics.Subspace (Fin d) (Fin (k + 1)) (Fin m)))
+    (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
+    (𝒱 : Finset (Subspace (Fin d) (Fin (k + 1)) (Fin m)))
     (h𝒱 : 𝒱.Nonempty)
     (hsum : (δ + γ k δ / 2) *
         ∑ W ∈ 𝒱, ((Subspace.range W).dens : ℝ) ≤
@@ -4386,17 +4387,17 @@ lemma ἣ {k d m n : ℕ}
           ((Subspace.range W).dens : ℝ) := by
       apply sum_lt_sum_of_nonempty h𝒱
       intro W hW
-      rw [Subspace.dens_inter_range_eq_relativeDensity_mul_range]
+      rw [Subspace.aa]
       apply mul_lt_mul_of_pos_right (h W hW)
       exact_mod_cast dens_pos.2
         ⟨W (λ _ ↦ 0), Subspace.mem_range.2 ⟨λ _ ↦ 0, rfl⟩⟩
     _ = (δ + γ k δ / 2) *
         ∑ W ∈ 𝒱, ((Subspace.range W).dens : ℝ) := by
       rw [mul_sum]
-lemma Subspace.relativeDensity_compose {α η ζ ι : Type*}
+lemma Subspace.ac {α η ζ ι : Type*}
     [Β (η → α)] [Β (ζ → α)] [Α (η → α)]
     [Α (ι → α)]
-    (V : Combinatorics.Subspace η α ι) (W : Combinatorics.Subspace ζ α η)
+    (V : Subspace η α ι) (W : Subspace ζ α η)
     (A : Finset (ι → α)) :
     (Θ (compose V W) A : ℝ) =
       (Θ W (pullback V A) : ℝ) := by
@@ -4407,14 +4408,14 @@ lemma Ò {k d m n : ℕ}
     (Ὠ : Γ.Τ k k d
       (γ k δ ^ 2 / (4 * (k : ℝ))) ≤ m)
     (A : Finset (Fin n → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n))
+    (V : Subspace (Fin m) (Fin (k + 1)) (Fin n))
     (D : Fin k → Finset (Fin m → Fin (k + 1)))
     (hD : ∀ i, Γ i.castSucc (Fin.last k) (D i))
     (Ὡ : γ k δ ≤ ((Γ.zq0 D).dens : ℝ))
     (Ἇ : (δ + γ k δ) *
         ((Γ.zq0 D).dens : ℝ) ≤
       ((pullback V A ∩ Γ.zq0 D).dens : ℝ)) :
-    ∃ W : Combinatorics.Subspace (Fin d) (Fin (k + 1)) (Fin n),
+    ∃ W : Subspace (Fin d) (Fin (k + 1)) (Fin n),
       δ + γ k δ / 2 ≤ (Subspace.Θ W A : ℝ) := by
   obtain ⟨𝒱, h𝒱, ς, Χ, μ⟩ :=
     Ἦ hk Μ hd hδ₀ hδ₁ Ὠ D hD Ὡ
@@ -4423,21 +4424,21 @@ lemma Ò {k d m n : ℕ}
       Ἱ hk hδ₀ A V D Ὡ Ἇ 𝒱
         ς Χ μ
   refine ⟨Subspace.compose V W, ?_⟩
-  rw [Subspace.relativeDensity_compose]
+  rw [Subspace.ac]
   exact hW
 lemma ᾳ {k : ℕ} (hk : 2 ≤ k) (Μ : Ζ k)
     (d : ℕ) (hd : 1 ≤ d) (δ : ℝ) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1)
     (n : ℕ) (hn : Â k d δ ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ)) :
-    (∃ l : Combinatorics.Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
-      ∃ V : Combinatorics.Subspace (Fin d) (Fin (k + 1)) (Fin n),
+    (∃ l : Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
+      ∃ V : Subspace (Fin d) (Fin (k + 1)) (Fin n),
         δ + γ k δ / 2 ≤ (Subspace.Θ V A : ℝ) := by
   by_cases ð : Ἕ A
   · obtain ⟨m, hm, ü, ἁ, Ὠ⟩ :=
       ᾙ hk Μ hd hδ₀ hδ₁ hn
     let : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
-    let : Nonempty (Combinatorics.Line (Fin k) (Fin m)) :=
-      ⟨Combinatorics.Line.diagonal (Fin k) (Fin m)⟩
+    let : Nonempty (Line (Fin k) (Fin m)) :=
+      ⟨Line.diagonal (Fin k) (Fin m)⟩
     obtain ⟨V, D, hD, Ὡ, Ἇ⟩ :=
       Ἳ hk Μ m n hm δ hδ₀ hδ₁ ü ἁ A hA ð
     exact Or.inr <|
@@ -4456,7 +4457,7 @@ open Parameters
 def ψ {ι : Type*} [Β ι] (w : ι → Fin 2) : Finset ι :=
   univ.filter λ i ↦ w i = 1
 lemma ὼ {ι : Type*} [Β ι] (x y : ι → Fin 2) :
-    (∃ l : Combinatorics.Line (Fin 2) ι, l 0 = x ∧ l 1 = y) ↔
+    (∃ l : Line (Fin 2) ι, l 0 = x ∧ l 1 = y) ↔
       ψ x ⊂ ψ y := by
   constructor
   · rintro ⟨l, hlx, hly⟩
@@ -4498,17 +4499,17 @@ lemma ὼ {ι : Type*} [Β ι] (x y : ι → Fin 2) :
         apply hix
         simp only [ψ, mem_filter, mem_univ, true_and]
         exact hxi₀
-    let l : Combinatorics.Line (Fin 2) ι :=
+    let l : Line (Fin 2) ι :=
       ⟨λ j ↦ if x j = 0 ∧ y j = 1 then none else some (x j), ⟨i, by simp [hxi₀, ῠ]⟩⟩
     refine ⟨l, ?_, ?_⟩
     · funext j
-      simp only [l, Combinatorics.Line.coe_apply]
+      simp only [l, Line.coe_apply]
       split
       · rename_i hj
         simp [hj.1]
       · simp
     · funext j
-      simp only [l, Combinatorics.Line.coe_apply]
+      simp only [l, Line.coe_apply]
       split
       · rename_i hj
         simp [hj.2]
@@ -4689,7 +4690,7 @@ def È {α : Type*} {m n : ℕ} (ἁ : m ≤ n)
     (x : Fin m → α) (y : Fin (n - m) → α) : Fin n → α :=
   Sum.elim x y ∘ (π ἁ).symm
 def Ἄ {α : Type*} {m n : ℕ} (ἁ : m ≤ n)
-    (y : Fin (n - m) → α) : Combinatorics.Subspace (Fin m) α (Fin n) where
+    (y : Fin (n - m) → α) : Subspace (Fin m) α (Fin n) where
   idxFun i := ((π ἁ).symm i).elim Sum.inr (Sum.inl ∘ y)
   proper e := by
     refine ⟨π ἁ (Sum.inl e), ?_⟩
@@ -4740,7 +4741,7 @@ lemma Ἑ {k m n : ℕ} (ἁ : m ≤ n)
   exact hy
 lemma ö {k m n : ℕ} (ἁ : m ≤ n)
     (A : Finset (Fin n → Fin (k + 1))) :
-    ∃ V : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (Fin n),
+    ∃ V : Subspace (Fin m) (Fin (k + 1)) (Fin n),
       (A.dens : ℝ) ≤ (Subspace.Θ V A : ℝ) := by
   obtain ⟨y, hy⟩ := Ἑ ἁ A
   refine ⟨Ἄ ἁ y, ?_⟩
@@ -4752,11 +4753,11 @@ lemma Ὂ {k R n j : ℕ} (hk : 2 ≤ k)
       Â k (d (t + 1))
         (δ + (t : ℝ) * (γ k δ / 2)) ≤ d t)
     (hj : j < R) (A : Finset (Fin n → Fin (k + 1)))
-    (V : Combinatorics.Subspace (Fin (d j)) (Fin (k + 1)) (Fin n))
+    (V : Subspace (Fin (d j)) (Fin (k + 1)) (Fin n))
     (hV : δ + (j : ℝ) * (γ k δ / 2) ≤
       (Subspace.Θ V A : ℝ)) :
-    (∃ l : Combinatorics.Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
-      ∃ W : Combinatorics.Subspace (Fin (d (j + 1))) (Fin (k + 1)) (Fin n),
+    (∃ l : Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
+      ∃ W : Subspace (Fin (d (j + 1))) (Fin (k + 1)) (Fin n),
         δ + ((j + 1 : ℕ) : ℝ) * (γ k δ / 2) ≤
           (Subspace.Θ W A : ℝ) := by
   let : Nontrivial (Fin (k + 1)) :=
@@ -4764,7 +4765,7 @@ lemma Ὂ {k R n j : ℕ} (hk : 2 ≤ k)
       simp only [Fintype.card_fin]
       omega)
   let ρ := δ + (j : ℝ) * (γ k δ / 2)
-  have hγ := γ_mono_lowerBound hk hδ
+  have hγ := au hk hδ
   have hρ₀ : 0 < ρ := by
     dsimp only [ρ]
     nlinarith [hγ.1, (Nat.cast_nonneg j : (0 : ℝ) ≤ (j : ℝ))]
@@ -4779,11 +4780,11 @@ lemma Ὂ {k R n j : ℕ} (hk : 2 ≤ k)
   · left
     use Subspace.mapLine V l
     intro a
-    simpa only [Subspace.mapLine_apply, pullback, mem_filter, mem_univ,
+    simpa only [Subspace.aA, pullback, mem_filter, mem_univ,
       true_and] using hl a
   · right
     use Subspace.compose V U
-    rw [Subspace.relativeDensity_compose]
+    rw [Subspace.ac]
     dsimp only [ρ] at hU
     have hδρ : δ ≤ δ + (j : ℝ) * (γ k δ / 2) := by
       nlinarith [hγ.1, (Nat.cast_nonneg j : (0 : ℝ) ≤ (j : ℝ))]
@@ -4796,15 +4797,15 @@ lemma Ἣ {k R n : ℕ} (hk : 2 ≤ k)
       Â k (d (j + 1))
         (δ + (j : ℝ) * (γ k δ / 2)) ≤ d j)
     (A : Finset (Fin n → Fin (k + 1)))
-    (V₀ : Combinatorics.Subspace (Fin (d 0)) (Fin (k + 1)) (Fin n))
+    (V₀ : Subspace (Fin (d 0)) (Fin (k + 1)) (Fin n))
     (hV₀ : δ ≤ (Subspace.Θ V₀ A : ℝ)) :
-    (∃ l : Combinatorics.Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
-      ∃ V : Combinatorics.Subspace (Fin (d R)) (Fin (k + 1)) (Fin n),
+    (∃ l : Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
+      ∃ V : Subspace (Fin (d R)) (Fin (k + 1)) (Fin n),
         δ + (R : ℝ) * (γ k δ / 2) ≤
           (Subspace.Θ V A : ℝ) := by
   suffices ∀ j, j ≤ R →
-      (∃ l : Combinatorics.Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
-        ∃ V : Combinatorics.Subspace (Fin (d j)) (Fin (k + 1)) (Fin n),
+      (∃ l : Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
+        ∃ V : Subspace (Fin (d j)) (Fin (k + 1)) (Fin n),
           δ + (j : ℝ) * (γ k δ / 2) ≤
             (Subspace.Θ V A : ℝ) by
     exact this R le_rfl
@@ -4824,7 +4825,7 @@ lemma Ἢ {k R n : ℕ} (hk : 2 ≤ k) (Μ : Ζ k)
     (ᾜ : ∀ j, j < R →
       Â k (d (j + 1)) (δ + (j : ℝ) * (γ k δ / 2)) ≤ d j)
     (hn : d 0 ≤ n) (A : Finset (Fin n → Fin (k + 1))) (hA : δ ≤ (A.dens : ℝ)) :
-    (∃ l : Combinatorics.Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
+    (∃ l : Line (Fin (k + 1)) (Fin n), ∀ a, l a ∈ A) ∨
       δ + (R : ℝ) * (γ k δ / 2) ≤ 1 := by
   obtain ⟨V₀, hV₀⟩ :=
     ö hn A
@@ -4834,7 +4835,7 @@ lemma Ἢ {k R n : ℕ} (hk : 2 ≤ k) (Μ : Ζ k)
   · apply Or.inr
     apply hV.trans
     exact_mod_cast dens_le_one (s := pullback V A)
-lemma density_hales_jewett_fin (k : ℕ) (hk : 2 ≤ k) : Ζ k := by
+lemma ah (k : ℕ) (hk : 2 ≤ k) : Ζ k := by
   induction k, hk using Nat.le_induction with
   | base => exact dhj_two
   | succ k hk Μ =>
@@ -4844,10 +4845,10 @@ lemma density_hales_jewett_fin (k : ℕ) (hk : 2 ≤ k) : Ζ k := by
       refine ⟨d 0, ?_⟩
       intro n hn A hA
       refine (Ἢ hk Μ hδ d hd ᾜ hn A ?_).resolve_right ?_
-      · exact Subspace.density_le_of_card_le (Nat.zero_lt_succ k) δ A hA
+      · exact Subspace.ak (Nat.zero_lt_succ k) δ A hA
       · exact not_le_of_gt hR
 end Δ
-namespace Combinatorics.Line
+namespace Line
 def Υ (k : ℕ) (δ : ℝ) : ℕ :=
   if 2 ≤ k then Δ.Subspace.ο k δ else 1
 lemma Ἴ (α : Type*) [Β α]
@@ -4878,14 +4879,14 @@ lemma Ἵ (α : Type*) [Β α]
   have hB : δ * (Fintype.card α : ℝ) ^ n ≤ #B := by
     simpa only [B, card_map] using hAδ
   obtain ⟨l, hl⟩ := Δ.Subspace.zq9
-    (Δ.density_hales_jewett_fin (Fintype.card α) hα)
+    (Δ.ah (Fintype.card α) hα)
     δ hδ n hn B hB
   refine ⟨l.map e.symm, ?_⟩
   intro x
   specialize hl (e x)
   rw [mem_map_equiv] at hl
   change (e.symm ∘ l (e x)) ∈ A at hl
-  rw [← e.symm_apply_apply x, Combinatorics.Line.map_apply]
+  rw [← e.symm_apply_apply x, Line.map_apply]
   exact hl
 lemma ὲ (α : Type*) [Β α] (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : Υ (Fintype.card α) δ ≤ n)
@@ -4901,7 +4902,7 @@ theorem exists_of_density (α : Type*) [Β α] (δ : ℝ) (hδ : 0 < δ)
     (A : Finset (Fin n → α)) (hAδ : δ * (Fintype.card α : ℝ) ^ n ≤ #A) :
     ∃ l : Line α (Fin n), ∀ x : α, l x ∈ A := by
   exact ὲ α δ hδ n hn A hAδ
-end Combinatorics.Line
+end Line
 end
 section
 open Finset
@@ -4924,8 +4925,8 @@ namespace Δ
 open Parameters
 namespace Line
 lemma ἐ {k m : ℕ} (hk : 1 ≤ k)
-    (l : Combinatorics.Line (Fin k) (Fin m)) :
-    ∃ P : Combinatorics.Ο ℕ k,
+    (l : Line (Fin k) (Fin m)) :
+    ∃ P : Ο ℕ k,
       ∀ a, P.term a = (finFunctionFinEquiv (l a) : ℕ) := by
   let d := ∑ i : Fin m, if l.idxFun i = none then k ^ (i : ℕ) else 0
   refine ⟨
@@ -4947,10 +4948,10 @@ lemma ἐ {k m : ℕ} (hk : 1 ≤ k)
     apply sum_congr rfl
     intro i _
     by_cases hi : l.idxFun i = none
-    · simp [Combinatorics.Line.coe_apply, hi]
+    · simp [Line.coe_apply, hi]
     · cases hli : l.idxFun i with
       | none => exact (hi hli).elim
-      | some b => simp [Combinatorics.Line.coe_apply, hli]
+      | some b => simp [Line.coe_apply, hli]
 end Line
 lemma ὺ {K : ℕ} (hK : 1 ≤ K) {δ : ℝ} (hδ : 0 < δ)
     {N : ℕ} (hN : 2 * K / δ ≤ N) (A : Finset ℕ) (hAN : A ⊆ range N)
@@ -5026,15 +5027,15 @@ lemma ὺ {K : ℕ} (hK : 1 ≤ K) {δ : ℝ} (hδ : 0 < δ)
       · rw [← hxq]
         exact (Nat.div_lt_iff_lt_mul (Nat.zero_lt_of_lt hK)).1 (Nat.lt_succ_self _)
 end Δ
-namespace Combinatorics.Ο
+namespace Ο
 def Υ (k : ℕ) (δ : ℝ) : ℕ :=
-  ⌈2 * (k ^ Combinatorics.Line.Υ k (δ / 2) : ℕ) / δ⌉₊
+  ⌈2 * (k ^ Line.Υ k (δ / 2) : ℕ) / δ⌉₊
 theorem ᾍ (k : ℕ) (hk : 3 ≤ k) (δ : ℝ) (hδ : 0 < δ)
     (n : ℕ) (hn : Υ k δ ≤ n) (A : Finset ℕ)
     (hAn : A ⊆ range n) (hAδ : δ * n ≤ #A) :
     ∃ P : Ο ℕ k, P.IsSubset (A : Set ℕ) := by
   have hk_one : 1 ≤ k := by grind
-  let m := Combinatorics.Line.Υ k (δ / 2)
+  let m := Line.Υ k (δ / 2)
   let K := k ^ m
   obtain ⟨q, _, hqA⟩ : ∃ q : ℕ, (q + 1) * K ≤ n ∧
       δ / 2 * K ≤ #(A ∩ Ico (q * K) ((q + 1) * K)) := by
@@ -5071,8 +5072,8 @@ theorem ᾍ (k : ℕ) (hk : 3 ≤ k) (δ : ℝ) (hδ : 0 < δ)
         rw [ῴ, Nat.add_sub_of_le hy.2.1]
         exact hy.1
       · rw [ῴ, Nat.add_sub_of_le hy.2.1]
-  obtain ⟨l, hl⟩ : ∃ l : Combinatorics.Line (Fin k) (Fin m), ∀ x : Fin k, l x ∈ B := by
-    apply Combinatorics.Line.exists_of_density (Fin k) (δ / 2)
+  obtain ⟨l, hl⟩ : ∃ l : Line (Fin k) (Fin m), ∀ x : Fin k, l x ∈ B := by
+    apply Line.exists_of_density (Fin k) (δ / 2)
     · positivity
     · simp [m]
     · rw [Fintype.card_fin, hBcard]
@@ -5088,14 +5089,14 @@ theorem ᾍ (k : ℕ) (hk : 3 ≤ k) (δ : ℝ) (hδ : 0 < δ)
   change q * K + P.term a ∈ A
   rw [hP]
   exact (mem_filter.1 (hl a)).2
-end Combinatorics.Ο
+end Ο
 end
 end
 open Filter
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H2_R4.H3 := by
   intro k hk T
   let δ := Real.exp (-T)
-  let M := Combinatorics.Ο.Υ k δ
+  let M := Ο.Υ k δ
   refine ⟨(M : ℝ)+1,fun N S hN hsub þ ð hparam => ?_⟩
   have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
   have hc : (0 : ℝ) < S.card := by exact_mod_cast þ
@@ -5111,7 +5112,7 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H2
       push_cast
       have h1 : (1:ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
       nlinarith only [hd,mul_le_mul_of_nonneg_left h1 hδ.le]
-    obtain ⟨P,hP⟩ := Combinatorics.Ο.ᾍ k (by omega)
+    obtain ⟨P,hP⟩ := Ο.ᾍ k (by omega)
       δ hδ (N+1) (ή.trans (Nat.le_succ _)) S
       (fun x hx => Finset.mem_range.2 (Nat.lt_succ_of_le (Finset.mem_Icc.1 (hsub hx)).2)) hsize
     exact ð ⟨P.start,P.diff,Nat.pos_of_ne_zero P.Ἷ,fun i hi => hP ⟨i,hi⟩⟩

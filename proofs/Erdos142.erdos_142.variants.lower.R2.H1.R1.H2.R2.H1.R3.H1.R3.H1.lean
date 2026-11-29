@@ -1,479 +1,346 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R3
-import Mathlib
+import Mathlib.Combinatorics.Additive.AP.Three.Behrend
 
-/-! Transport to an exact maximizer with nearly optimal cells. The interval
-extremizer and positive-step characterization follow the accepted lower.R3
-reduction by mucoucah. Behrend's quantitative bound is from Mathlib.
-The mixed digit product, bounded window, and cell deficit are as in the
-companion research note FlatExtremizers by npnelson. -/
-namespace Erdos142.GridTransportProof
-open Finset Filter Real
+/-! Bounded dilation to a grid with near-extremal occupancy in every cell. -/
 
-lemma apFree_iff {A : Set ℕ} {k : ℕ} (hk : 1 < k) :
-    A.IsAPOfLengthFree k ↔ ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ A := by
-  have hk' : (1 : ℕ∞) < (k : ℕ∞) := by exact_mod_cast hk
-  constructor
-  · rintro hA ⟨a, d, hd, hterms⟩
-    let f (i : ℕ) := a + i * d
-    let T := (Finset.range k).image f
-    have hf : Function.Injective f := fun i j hij =>
-      Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel hij)
-    have hT : ((T : Finset ℕ) : Set ℕ) = {a + n • d | (n : ℕ) (_ : n < (k : ℕ∞))} := by
-      ext x
-      simp [T, f]
-    have hcard : T.card = k := by simp [T, Finset.card_image_of_injective _ hf]
-    have hsub : (T : Set ℕ) ⊆ A := by
-      intro x hx
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
-      exact hterms i (Finset.mem_range.mp hi)
-    exact hk'.not_ge (hA _ hsub ⟨a, d, by simp [hcard], hT⟩)
-  · intro hno T hsub hT
-    obtain ⟨a, d, hcard, hterms⟩ := hT
-    have hmem (i : ℕ) (hi : i < k) : a + i * d ∈ T := by
-      rw [hterms]
-      exact ⟨i, by exact_mod_cast hi, by simp⟩
-    have hd : 0 < d := by
-      by_contra! h
-      have he : d = 0 := Nat.eq_zero_of_le_zero h
-      have hs : T = {a} := by
-        apply Set.Subset.antisymm
-        · rw [hterms, he]
-          rintro _ ⟨i, -, rfl⟩
-          simp
-        · apply Set.singleton_subset_iff.mpr
-          simpa using hmem 0 (by omega)
-      rw [hs] at hcard
-      exact hk'.ne (by simpa using hcard)
-    exact (hno ⟨a, d, hd, fun i hi => hsub (hmem i hi)⟩).elim
+open Finset Erdos142
+open OMA.R_Erdos142_erdos_142_variants_lower_R2
+open OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1 (free_of_noAP)
 
-lemma exists_maximizer {k : ℕ} (hk : 1 < k) (N : ℕ) :
-    ∃ S : Finset ℕ, S ⊆ Finset.Icc 1 N ∧ (S : Set ℕ).IsAPOfLengthFree k ∧
-      r k N = S.card := by
-  let C : Set ℕ := {m | ∃ S : Finset ℕ, ∃ _ : S ⊆ Finset.Icc 1 N,
-    ∃ _ : (S : Set ℕ).IsAPOfLengthFree k, S.card = m}
-  have hz : 0 ∈ C := by
-    refine ⟨∅, Finset.empty_subset _, (apFree_iff hk).mpr ?_, rfl⟩
-    rintro ⟨a, d, -, h⟩
-    simpa using h 0 (by omega)
-  have hb : BddAbove C := by
-    refine ⟨N, ?_⟩
-    rintro _ ⟨S, hS, -, rfl⟩
-    simpa using Finset.card_le_card hS
-  obtain ⟨S, hS, hf, he⟩ := Nat.sSup_mem ⟨0, hz⟩ hb
-  exact ⟨S, hS, hf, he.symm⟩
+private def cellValue (Q M i j u : ℕ) : ℕ := 1 + i * (Q*M) + j + u*Q
 
-private lemma card_le_r {k N : ℕ} {S : Finset ℕ} (hs : S ⊆ Icc 1 N)
-    (hf : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N :=
-  OMA.R_Erdos142_erdos_142_variants_lower_R2.card_le_maxCard hs hf
+private def gridCell (A : Finset ℕ) (Q M i j : ℕ) : Finset ℕ :=
+  (range M).filter (fun u => cellValue Q M i j u ∈ A)
 
-private lemma r_mono {k : ℕ} (_ : 1 < k) : Monotone (r k) :=
-  OMA.R_Erdos142_erdos_142_variants_lower_R2.maxCard_monotone k
+private theorem cell_split {m a b u v : ℕ} (hm : 0 < m) (ha : a < m) (hb : b < m)
+    (h : a + m*u = b + m*v) : u = v ∧ a = b := by
+  have e := congrArg (· / m) h
+  rw [Nat.add_mul_div_left _ _ hm, Nat.add_mul_div_left _ _ hm,
+    Nat.div_eq_of_lt ha, Nat.div_eq_of_lt hb, zero_add, zero_add] at e
+  exact ⟨e, by simpa only [e, add_right_cancel_iff] using h⟩
 
-private lemma extremizer {k : ℕ} (hk : 1 < k) (N : ℕ) :
-    ∃ S : Finset ℕ, S ⊆ Icc 1 N ∧ (S : Set ℕ).IsAPOfLengthFree k ∧ S.card = r k N := by
-  obtain ⟨S,s,f,e⟩ := exists_maximizer hk N
-  exact ⟨S,s,f,e.symm⟩
+private theorem cell_form (Q M i j u : ℕ) :
+    cellValue Q M i j u = 1 + (j + Q*(u+M*i)) := by
+  unfold cellValue
+  ring
 
-lemma r_mul_le {k : ℕ} (hk : 1 < k) (N q : ℕ) : r k (q * N) ≤ q * r k N := by
-  induction q with
+private theorem grid_total {A : Finset ℕ} {Q M : ℕ} (hQ : 0 < Q) (hM : 0 < M)
+    (hA : A ⊆ Icc 1 (Q*Q*M)) :
+    ∑ ij ∈ range Q ×ˢ range Q, (gridCell A Q M ij.1 ij.2).card = A.card := by
+  classical
+  rw [← card_sigma]
+  apply Finset.card_bij (fun z _ => cellValue Q M z.1.1 z.1.2 z.2)
+  · intro z hz
+    exact ((mem_filter.mp (mem_sigma.mp hz).2).2)
+  · rintro ⟨⟨i,j⟩,u⟩ hu ⟨⟨i',j'⟩,v⟩ hv eq
+    obtain ⟨m1, m2⟩ := mem_sigma.mp hu
+    obtain ⟨m1', m2'⟩ := mem_sigma.mp hv
+    have hj := mem_range.mp (mem_product.mp m1).2
+    have hj' := mem_range.mp (mem_product.mp m1').2
+    have hu' := mem_range.mp (mem_filter.mp m2).1
+    have hv' := mem_range.mp (mem_filter.mp m2').1
+    change cellValue Q M i j u = cellValue Q M i' j' v at eq
+    have eq' := Nat.add_left_cancel (by simpa only [cell_form] using eq :
+      1 + (j + Q*(u+M*i)) = 1 + (j' + Q*(v+M*i')))
+    obtain ⟨e1, e2⟩ := cell_split hQ hj hj' eq'
+    obtain ⟨e3, e4⟩ := cell_split hM hu' hv' e1
+    change j = j' at e2
+    change u = v at e4
+    subst i'
+    subst j'
+    subst v
+    rfl
+  · intro x hx
+    obtain ⟨lo, hi⟩ := mem_Icc.mp (hA hx)
+    let a := (x-1)/Q
+    let j := (x-1)%Q
+    let i := a/M
+    let u := a%M
+    have hj : j < Q := Nat.mod_lt _ hQ
+    have hu : u < M := Nat.mod_lt _ hM
+    have ha : a < Q*M := (Nat.div_lt_iff_lt_mul hQ).mpr (by
+      rw [show Q*M*Q = Q*Q*M by ring]
+      omega)
+    have hi' : i < Q := (Nat.div_lt_iff_lt_mul hM).mpr ha
+    have e1 : j + Q*a = x-1 := Nat.mod_add_div _ _
+    have e2 : u + M*i = a := Nat.mod_add_div _ _
+    have ev : cellValue Q M i j u = x := by rw [cell_form, e2, e1]; omega
+    exact ⟨⟨(i,j),u⟩, mem_sigma.mpr ⟨mem_product.mpr ⟨mem_range.mpr hi',mem_range.mpr hj⟩,
+      mem_filter.mpr ⟨mem_range.mpr hu, by rwa [ev]⟩⟩, ev⟩
+
+private theorem cell_cap {A : Finset ℕ} {Q M i j : ℕ} (hQ : 0 < Q)
+    (hA : (A : Set ℕ).IsAPOfLengthFree 4) : (gridCell A Q M i j).card ≤ r 4 M := by
+  let B := gridCell A Q M i j
+  let T := B.image (·+1)
+  have ht : T ⊆ Icc 1 M := by
+    intro x hx
+    obtain ⟨u, hu, rfl⟩ := mem_image.mp hx
+    have h := mem_range.mp (mem_filter.mp hu).1
+    exact mem_Icc.mpr ⟨by omega, by omega⟩
+  have ft : (T : Set ℕ).IsAPOfLengthFree 4 := by
+    apply free_of_noAP (k := 4) (by decide)
+    rintro ⟨a,d,hd,h⟩
+    have ha : 1 ≤ a := by
+      have x := h 0 (by decide)
+      have ha := mem_Icc.mp (ht (by simpa using x))
+      exact ha.1
+    apply no_positive_step (k := 4) (by decide) hA
+    refine ⟨cellValue Q M i j (a-1),d*Q,Nat.mul_pos hd hQ,fun l hl => ?_⟩
+    obtain ⟨u, hu, e⟩ := mem_image.mp (h l hl)
+    have e' : a-1+l*d = u := by omega
+    have hu' := (mem_filter.mp hu).2
+    change cellValue Q M i j u ∈ A at hu'
+    rw [←e'] at hu'
+    change cellValue Q M i j (a-1) + l*(d*Q) ∈ A
+    convert hu' using 1
+    unfold cellValue
+    ring
+  have hc : T.card = B.card := card_image_of_injective _ (fun _ _ h => Nat.add_right_cancel h)
+  have h := card_le_maxCard ht ft
+  rw [hc] at h
+  exact h
+
+private theorem grid_balance {A : Finset ℕ} {Q M p : ℕ} (hQ : 0 < Q) (hM : 0 < M) (hp : 0 < p)
+    (hA : A ⊆ Icc 1 (Q*Q*M)) (fA : (A : Set ℕ).IsAPOfLengthFree 4)
+    (total : (p*(Q*Q)-1)*r 4 M ≤ p*A.card)
+    (i j : ℕ) (hi : i < Q) (hj : j < Q) :
+    (p-1)*r 4 M ≤ p*(gridCell A Q M i j).card := by
+  let P := range Q ×ˢ range Q
+  have hmem : (i,j) ∈ P := mem_product.mpr ⟨mem_range.mpr hi,mem_range.mpr hj⟩
+  have hrest : (∑ ij ∈ P.erase (i,j), (gridCell A Q M ij.1 ij.2).card) ≤
+      (Q*Q-1)*r 4 M := by
+    calc
+      _ ≤ ∑ _ ∈ P.erase (i,j), r 4 M := sum_le_sum (fun _ _ => cell_cap hQ fA)
+      _ = _ := by simp [card_erase_of_mem hmem, P]
+  have hsum : A.card ≤ (gridCell A Q M i j).card + (Q*Q-1)*r 4 M := by
+    rw [← grid_total hQ hM hA, ← sum_erase_add _ _ hmem]
+    simpa only [add_comm] using Nat.add_le_add_left hrest (gridCell A Q M i j).card
+  have eq : p * (Q*Q-1) + (p-1) = p*(Q*Q)-1 := by
+    rw [Nat.mul_sub_left_distrib, mul_one]
+    have h := Nat.le_mul_of_pos_right p (Nat.mul_pos hQ hQ)
+    omega
+  have h : (p*(Q*Q-1))*r 4 M + (p-1)*r 4 M ≤
+      p*(gridCell A Q M i j).card + (p*(Q*Q-1))*r 4 M := by
+    calc
+      _ = (p*(Q*Q)-1)*r 4 M := by rw [← Nat.add_mul, eq]
+      _ ≤ p*A.card := total
+      _ ≤ _ := by simpa only [Nat.mul_add, Nat.mul_assoc] using Nat.mul_le_mul_left p hsum
+  omega
+open Real
+
+theorem exists_palette_scale (q : ℕ) (c : ℝ) (hc : 1 ≤ c) (hcq : c < q) :
+    ∃ j : ℕ, c ^ (j+1) < (rothNumberNat (q^j) : ℝ) := by
+  have hc0 : 0 < c := by linarith
+  have hq : (0:ℝ) < q := hc0.trans hcq
+  have hlc := log_nonneg hc
+  have hlq : 0 ≤ log (q:ℝ) := log_nonneg (hc.trans hcq.le)
+  let δ := log (q:ℝ) - log c
+  let C := 4 * sqrt (log (q:ℝ)) + log c
+  have hδ : 0 < δ := sub_pos.mpr (log_lt_log hc0 hcq)
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  obtain ⟨j, hj⟩ := exists_nat_gt ((C/δ)^2+1)
+  have hj0 : (0:ℝ) ≤ j := Nat.cast_nonneg _
+  have hs : C/δ < sqrt (j:ℝ) :=
+    (lt_sqrt (div_nonneg hC hδ.le)).2 (by linarith)
+  have hs1 : 1 ≤ sqrt (j:ℝ) := (le_sqrt (by norm_num) hj0).2 (by nlinarith)
+  have hsD := (div_lt_iff₀ hδ).1 hs
+  have hm := mul_le_mul_of_nonneg_right hs1 hlc
+  have growth : log c + 4 * sqrt ((j:ℝ)*log (q:ℝ)) < (j:ℝ)*δ := by
+    rw [sqrt_mul hj0]
+    calc
+      _ ≤ sqrt (j:ℝ)*C := by dsimp [C]; nlinarith only [hm]
+      _ < sqrt (j:ℝ)*(sqrt (j:ℝ)*δ) := mul_lt_mul_of_pos_left hsD (by linarith)
+      _ = _ := by rw [← mul_assoc, ← pow_two, sq_sqrt hj0]
+  refine ⟨j, ?_⟩
+  calc
+    c^(j+1) = exp (((j+1:ℕ):ℝ)*log c) := by rw [exp_nat_mul, exp_log hc0]
+    _ < exp ((j:ℝ)*log (q:ℝ) - 4*sqrt ((j:ℝ)*log (q:ℝ))) := by
+      apply exp_lt_exp.mpr
+      push_cast
+      dsimp [δ] at growth
+      linarith only [growth]
+    _ = ((q^j:ℕ):ℝ) * exp (-4*sqrt (log ((q^j:ℕ):ℝ))) := by
+      push_cast
+      rw [log_pow, sub_eq_add_neg, exp_add, exp_nat_mul, exp_log hq]
+      congr 2 <;> ring
+    _ ≤ _ := Behrend.roth_lower_bound
+
+theorem exists_regular_window (q : ℕ) (c : ℝ) (hc : 1 ≤ c) (hcq : c < q) :
+    ∃ J : ℕ, ∀ (f : ℕ → ℕ) (n : ℕ), 0 < f n →
+      (∀ j : ℕ, rothNumberNat (q^j) * f n ≤ f (q^(j+1)*n)) →
+      ∃ j ≤ J, c * (f (q^j*n) : ℝ) ≤ f (q^(j+1)*n) := by
+  obtain ⟨J, hJ⟩ := exists_palette_scale q c hc hcq
+  refine ⟨J, fun f n hfn hprod => ?_⟩
+  by_contra! fail
+  have hb (j : ℕ) (hj : j ≤ J+1) : (f (q^j*n) : ℝ) ≤ c^j * f n := by
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      calc
+        _ ≤ c * (f (q^j*n) : ℝ) := (fail j (by omega)).le
+        _ ≤ c * (c^j * f n) := mul_le_mul_of_nonneg_left (ih (by omega)) (by linarith)
+        _ = _ := by rw [pow_succ', mul_assoc]
+  have hupper := hb (J+1) le_rfl
+  have hlower : (rothNumberNat (q^J) : ℝ) * f n ≤ f (q^(J+1)*n) := by exact_mod_cast hprod J
+  have hfn' : (0 : ℝ) < f n := by exact_mod_cast hfn
+  exact (not_lt_of_ge (hlower.trans hupper)) (mul_lt_mul_of_pos_right hJ hfn')
+
+
+-- uses note #228567
+-- uses note #228576
+lemma high_eq {b x y s t : ℕ} (hs : 0 < s) (ht : 0 < t) (hS : s ≤ b) (hT : t ≤ b)
+    (h : b*x+s = b*y+t) : x = y := by
+  rcases lt_trichotomy x y with hl | he | hg
+  · have := Nat.mul_le_mul_left b (Nat.succ_le_of_lt hl)
+    rw [Nat.mul_succ] at this
+    omega
+  · exact he
+  · have := Nat.mul_le_mul_left b (Nat.succ_le_of_lt hg)
+    rw [Nat.mul_succ] at this
+    omega
+
+/-- A repeated sum in the encoded integers forces a repeated sum in the high digits. -/
+lemma high_mid {n a b c x y z : ℕ}
+    (hx : x ∈ Icc 1 n) (hy : y ∈ Icc 1 n) (hz : z ∈ Icc 1 n)
+    (h : (2*n*a+x)+(2*n*c+z)=(2*n*b+y)+(2*n*b+y)) : a+c=b+b := by
+  simp only [mem_Icc] at hx hy hz
+  apply high_eq (b:=2*n) (s:=x+z) (t:=y+y) (by omega) (by omega) (by omega) (by omega)
+  simpa only [Nat.mul_add, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using h
+
+/-- The high digits avoid three-term progressions and the low digits avoid four-term progressions. -/
+lemma tensor_bound (n D : ℕ) : rothNumberNat D * r 4 n ≤ r 4 (2*D*n) := by
+  classical
+  obtain ⟨S,hS,hfree,hcard⟩ := extremizer (by decide : 1<4) n
+  obtain ⟨H,hH,hHcard,hHfree⟩ := rothNumberNat_spec D
+  let code (p : ℕ × ℕ) := 2*n*p.1+p.2
+  let A := (H ×ˢ S).image code
+  have decode {x : ℕ} (hx : x ∈ A) : ∃ a ∈ H, ∃ u ∈ S, 2*n*a+u=x := by
+    obtain ⟨⟨a,u⟩,hp,he⟩ := mem_image.mp hx
+    exact ⟨a,(mem_product.mp hp).1,u,(mem_product.mp hp).2,he⟩
+  have hsize : A.card = H.card*S.card := by
+    rw [show A.card = (H ×ˢ S).card from card_image_of_injOn (by
+      rintro ⟨a,u⟩ hp ⟨b,v⟩ hq he
+      have hu := mem_Icc.mp (hS (mem_product.mp hp).2)
+      have hv := mem_Icc.mp (hS (mem_product.mp hq).2)
+      change 2*n*a+u=2*n*b+v at he
+      have H := high_eq (b:=2*n) hu.1 hv.1 (by omega : u≤2*n) (by omega : v≤2*n) he
+      subst b
+      exact Prod.ext rfl (Nat.add_left_cancel he)), card_product]
+  have hinside : A ⊆ Icc 1 (2*D*n) := by
+    intro x hx
+    obtain ⟨a,ha,u,hu,rfl⟩ := decode hx
+    have hblock := Nat.mul_le_mul_left (2*n) (Nat.succ_le_of_lt (mem_range.mp (hH ha)))
+    rw [Nat.mul_succ] at hblock
+    have low := mem_Icc.mp (hS hu)
+    apply mem_Icc.mpr
+    constructor
+    · omega
+    · calc
+        2*n*a+u ≤ 2*n*D := by omega
+        _ = 2*D*n := by ring
+  have hAP : (A : Set ℕ).IsAPOfLengthFree (4 : ℕ) := by
+    apply free_of_noAP (by decide)
+    rintro ⟨a,d,hd,hterms⟩
+    obtain ⟨v0,h0,u0,k0,e0⟩ := decode (hterms 0 (by decide))
+    obtain ⟨v1,h1,u1,k1,e1⟩ := decode (hterms 1 (by decide))
+    obtain ⟨v2,h2,u2,k2,e2⟩ := decode (hterms 2 (by decide))
+    obtain ⟨v3,h3,u3,k3,e3⟩ := decode (hterms 3 (by decide))
+    have s1 := high_mid (hS k0) (hS k1) (hS k2)
+      (show (2*n*v0+u0)+(2*n*v2+u2)=(2*n*v1+u1)+(2*n*v1+u1) by omega)
+    have s2 := high_mid (hS k1) (hS k2) (hS k3)
+      (show (2*n*v1+u1)+(2*n*v3+u3)=(2*n*v2+u2)+(2*n*v2+u2) by omega)
+    have eq0 := threeAPFree_iff_eq_right.mp hHfree h0 h1 h2 s1
+    have eq1 := threeAPFree_iff_eq_right.mp hHfree h1 h2 h3 s2
+    have eq2 : v1=v0 := by omega
+    subst v2; subst v3; subst v1
+    apply no_positive_step (by decide : 1<4) hfree ⟨u0,d,hd,?_⟩
+    intro i hi
+    interval_cases i
+    · simpa using k0
+    · change u0 + 1*d ∈ S
+      rw [show u0 + 1*d = u1 by omega]
+      exact k1
+    · change u0 + 2*d ∈ S
+      rw [show u0 + 2*d = u2 by omega]
+      exact k2
+    · change u0 + 3*d ∈ S
+      rw [show u0 + 3*d = u3 by omega]
+      exact k3
+  rw [←hHcard, ←hcard, ←hsize]
+  exact card_le_maxCard hinside hAP
+
+private theorem extremal_mul (k m n : ℕ) (hk : 1 < k) :
+    r k (m*n) ≤ m*r k n := by
+  induction m with
   | zero =>
     simp only [zero_mul]
-    obtain ⟨S, hS, -, hcard⟩ := exists_maximizer hk 0
-    rw [hcard]
-    simpa using Finset.card_le_card hS
-  | succ q ih =>
+    obtain ⟨S,hS,_,hcard⟩ := extremizer hk 0
+    have he : S = ∅ := by simpa using hS
+    rw [← hcard, he, card_empty]
+  | succ m ih =>
     rw [Nat.succ_mul, Nat.succ_mul]
-    exact (OMA.R_Erdos142_erdos_142_variants_lower_R2.maxCard_add_le k (q * N) N).trans (Nat.add_le_add_right ih _)
+    exact (maxCard_add_le k _ _).trans (Nat.add_le_add_right ih _)
 
-private lemma midpoint {B : Finset ℕ} (hf : (B : Set ℕ).IsAPOfLengthFree 3)
-    {i j k : ℕ} (hi : i ∈ B) (hj : j ∈ B) (hk : k ∈ B) (h : i+k = j+j) : i = j := by
-  have no := (apFree_iff (by decide : 1 < 3)).mp hf
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hgt
-  · apply no ⟨i, j-i, by omega, ?_⟩
-    intro t ht
-    interval_cases t <;> try simp only [zero_mul, one_mul, add_zero]
-    · exact hi
-    · simpa [show i+(j-i) = j by omega] using hj
-    · simpa [show i+2*(j-i) = k by omega] using hk
-  · apply no ⟨k, j-k, by omega, ?_⟩
-    intro t ht
-    interval_cases t <;> try simp only [zero_mul, one_mul, add_zero]
-    · exact hk
-    · simpa [show k+(j-k) = j by omega] using hj
-    · simpa [show k+2*(j-k) = i by omega] using hi
-
-theorem palette_lower (m : ℕ) :
-    (m:ℝ)*Real.exp (-4*Real.sqrt (Real.log m)) ≤ (r 3 m : ℝ) := by
-  obtain ⟨B,hB,hsize,hfree⟩ := rothNumberNat_spec m
-  let U := B.image Nat.succ
-  have hU : U ⊆ Icc 1 m := by
-    rintro _ hx
-    obtain ⟨b,hb,rfl⟩ := mem_image.mp hx
-    have := mem_range.mp (hB hb)
-    exact mem_Icc.mpr ⟨by omega,by omega⟩
-  have no : (U : Set ℕ).IsAPOfLengthFree 3 := by
-    apply (apFree_iff (by decide : 1 < 3)).mpr
-    rintro ⟨x,d,hd,h⟩
-    obtain ⟨i,hi,hx⟩ := mem_image.mp (by simpa using h 0 (by decide) : x ∈ U)
-    obtain ⟨j,hj,hy⟩ := mem_image.mp (by simpa using h 1 (by decide) : x+d ∈ U)
-    obtain ⟨k,hk,hz⟩ := mem_image.mp (h 2 (by decide))
-    have := hfree hi hj hk (by omega)
+private theorem extremal_positive {n : ℕ} (hn : 0 < n) : 0 < r 4 n := by
+  have hfree : (({1} : Finset ℕ) : Set ℕ).IsAPOfLengthFree 4 := by
+    apply free_of_noAP (k := 4) (by decide)
+    rintro ⟨a,d,hd,h⟩
+    have h0 := h 0 (by decide)
+    have h1 := h 1 (by decide)
+    simp at h0 h1
     omega
-  have bound := card_le_r hU no
-  rw [show U.card = rothNumberNat m by simpa [U,card_image_of_injective _ Nat.succ_injective] using hsize] at bound
-  exact (Behrend.roth_lower_bound (N := m)).trans (by exact_mod_cast bound)
+  exact lt_of_lt_of_le (by simp : 0 < ({1} : Finset ℕ).card)
+    (card_le_maxCard (by simpa using (show 1 ≤ n by omega)) hfree)
 
-theorem mixed_palette_product {k t m ℓ : ℕ} (length : 3 ≤ ℓ) (hk : 0 < k)
-    (space : 2*k*t ≤ m) : r 3 k * r ℓ t ≤ r ℓ m := by
-  classical
-  obtain ⟨B,hB,hb,bs⟩ := extremizer (by decide : 1 < 3) k
-  obtain ⟨T,hT,ht,ts⟩ := extremizer (show 1 < ℓ by omega) t
-  let code (p : ℕ × ℕ) := p.1 + 2*k*(p.2-1)
-  let U := (B ×ˢ T).image code
-  have bounds {p : ℕ × ℕ} (hp : p ∈ B ×ˢ T) :
-      p.1 ∈ Icc 1 k ∧ p.2 ∈ Icc 1 t := ⟨hB (mem_product.mp hp).1,hT (mem_product.mp hp).2⟩
-  have remn {p : ℕ × ℕ} (hp : p ∈ B ×ˢ T) : code p % (2*k) = p.1 := by
-    have := (mem_Icc.mp (bounds hp).1).2
-    simp [code,Nat.mod_eq_of_lt (by omega : p.1 < 2*k)]
-  have inj : Set.InjOn code (B ×ˢ T : Finset _) := by
-    intro p hp q hq he
-    have low := (remn hp).symm.trans ((congrArg (· % (2*k)) he).trans (remn hq))
-    have hi := (mem_Icc.mp (bounds hp).2).1
-    have hj := (mem_Icc.mp (bounds hq).2).1
-    have same : 2*k*(p.2-1) = 2*k*(q.2-1) := by simp_all only [code,Nat.add_right_inj]
-    have := Nat.eq_of_mul_eq_mul_left (by omega : 0 < 2*k) same
-    exact Prod.ext low (by omega)
-  have inRange : U ⊆ Icc 1 m := by
-    intro y hy
-    obtain ⟨p,hp,rfl⟩ := mem_image.mp hy
-    obtain ⟨i₁,i₂⟩ := mem_Icc.mp (bounds hp).1
-    obtain ⟨j₁,j₂⟩ := mem_Icc.mp (bounds hp).2
-    have step : 2*k*(p.2-1) + 2*k = 2*k*p.2 := by
-      rw [← Nat.mul_succ, show (p.2-1).succ = p.2 by omega]
-    have := Nat.mul_le_mul_left (2*k) j₂
-    exact mem_Icc.mpr ⟨by dsimp [code]; omega,by dsimp [code]; omega⟩
-  have quo {p : ℕ × ℕ} (hp : p ∈ B ×ˢ T) : code p / (2*k) = p.2-1 := by
-    have := (mem_Icc.mp (bounds hp).1).2
-    simp [code,Nat.add_mul_div_left _ _ (by omega : 0<2*k),Nat.div_eq_of_lt (by omega : p.1<2*k)]
-  have free : (U : Set ℕ).IsAPOfLengthFree ℓ := by
-    apply (apFree_iff (by omega)).mpr
-    rintro ⟨x,d,hd,h⟩
-    obtain ⟨p,hp,hx⟩ := mem_image.mp (by simpa using h 0 (by omega) : x ∈ U)
-    obtain ⟨q,hq,hy⟩ := mem_image.mp (by simpa using h 1 (by omega) : x+d ∈ U)
-    obtain ⟨s,hs,hz⟩ := mem_image.mp (h 2 (by omega))
-    have mid : code p + code s = code q + code q := by omega
-    have castMid : (p.1:ℤ) + (2*k:ℤ)*(p.2-1:ℕ) + ((s.1:ℤ)+(2*k:ℤ)*(s.2-1:ℕ)) =
-        (q.1:ℤ)+(2*k:ℤ)*(q.2-1:ℕ) + ((q.1:ℤ)+(2*k:ℤ)*(q.2-1:ℕ)) := by
-      dsimp [code] at mid
-      exact_mod_cast mid
-    have dvd : (2*(k:ℤ)) ∣ (p.1:ℤ) + s.1 - 2*q.1 :=
-      ⟨2*((q.2-1:ℕ):ℤ) - (p.2-1:ℕ) - (s.2-1:ℕ),by linarith only [castMid]⟩
-    have ip := mem_Icc.mp (bounds hp).1
-    have iq := mem_Icc.mp (bounds hq).1
-    have ir := mem_Icc.mp (bounds hs).1
-    have low := Int.eq_zero_of_abs_lt_dvd dvd (abs_lt.mpr ⟨by omega,by omega⟩)
-    have low' := midpoint hb (mem_product.mp hp).1 (mem_product.mp hq).1
-      (mem_product.mp hs).1 (by omega)
-    have diff : (2*k)*(q.2-1) = (2*k)*(p.2-1)+d := by
-      dsimp only [code] at hx hy
-      omega
-    have divs : (2*k:ℕ) ∣ d := by
-      have both : (2*k) ∣ (2*k)*(p.2-1)+d := diff ▸ dvd_mul_right _ _
-      exact (Nat.dvd_add_right (dvd_mul_right _ _)).mp both
-    obtain ⟨step,rfl⟩ := divs
-    have pos : 0 < step := by by_contra! e; simp [Nat.eq_zero_of_le_zero e] at hd
-    apply (apFree_iff (by omega : 1<ℓ)).mp ht ⟨p.2,step,pos,?_⟩
-    intro i hi
-    obtain ⟨v,hv,eq⟩ := mem_image.mp (h i hi)
-    rw [←hx,Nat.mul_left_comm i (2*k) step] at eq
-    have high := congrArg (· / (2*k)) eq
-    change code v / (2*k) = (code p + (2*k)*(i*step)) / (2*k) at high
-    rw [quo hv,Nat.add_mul_div_left _ _ (by omega),quo hp] at high
-    have := (mem_Icc.mp (bounds hp).2).1
-    have := (mem_Icc.mp (bounds hv).2).1
-    change p.2+i*step ∈ T
-    rw [show p.2+i*step = v.2 by omega]
-    exact (mem_product.mp hv).2
-  simpa [U,card_image_of_injOn inj,bs,ts] using card_le_r inRange free
-
-noncomputable def loss (k N : ℕ) : ℝ := Real.log ((N:ℝ) / r k N)
-
-def Flat (q : ℕ) (ε : ℝ) (M : ℕ) : Prop :=
-  loss 3 (q*M) ≤ loss 3 M + ε ∧ loss 4 (q*M) ≤ loss 4 M + ε
-
-private lemma rpos {k N : ℕ} (hk : 1 < k) (hn : 0 < N) : 0 < r k N := by
-  have sub : ({1} : Finset ℕ) ⊆ Icc 1 N := by simpa using (show 1 ≤ N by omega)
-  have free : (({1} : Finset ℕ) : Set ℕ).IsAPOfLengthFree k := by
-    apply (apFree_iff hk).mpr
-    rintro ⟨x,d,hd,step⟩
-    have e0 := step 0 (by omega)
-    have e1 := step 1 hk
-    simp at e0 e1
-    omega
-  exact le_trans (by simp) (card_le_r sub free)
-
-private lemma loss_log {k N : ℕ} (hk : 1 < k) (hn : 0 < N) :
-    loss k N = Real.log N - Real.log (r k N) := by
-  rw [loss,Real.log_div (by positivity) (by exact_mod_cast (rpos hk hn).ne')]
-
-private lemma mult_lower {k q M : ℕ} (hk : 1 < k) (hq : 0 < q) (hm : 0 < M) :
-    loss k M ≤ loss k (q*M) := by
-  have rk : (0:ℝ) < r k M := by exact_mod_cast rpos hk hm
-  have rn : (0:ℝ) < r k (q*M) := by exact_mod_cast rpos hk (Nat.mul_pos hq hm)
-  have cmp : (r k (q*M):ℝ) ≤ q * r k M := by exact_mod_cast r_mul_le hk M q
-  apply Real.log_le_log (by positivity)
-  rw [div_le_div_iff₀ rk rn,Nat.cast_mul]
-  nlinarith only [mul_le_mul_of_nonneg_left cmp (show (0:ℝ) ≤ M by positivity)]
-
-lemma behrend_loss {N : ℕ} (hn : 0 < N) : loss 3 N ≤ 4*Real.sqrt (Real.log N) := by
-  have b := palette_lower N
-  have pos : (0:ℝ) < r 3 N := by exact_mod_cast rpos (by decide) hn
-  rw [loss,Real.log_le_iff_le_exp (by positivity),div_le_iff₀ pos]
-  rw [show -4*Real.sqrt (Real.log N) = -(4*Real.sqrt (Real.log N)) by ring,Real.exp_neg] at b
-  rw [← div_eq_mul_inv,div_le_iff₀ (Real.exp_pos _)] at b
-  linarith
-
-theorem palette_transfer {k q M : ℕ} (hk : 3 ≤ k) (hq : 2 ≤ q) (hm : 0 < M) (b : ℕ) :
-    loss k (q^(b+1)*M) ≤ loss k M + Real.log q + 4*Real.sqrt (b*Real.log q) := by
-  have qp : 0 < q := by omega
-  have k2 : 1 < k := by omega
-  have B := mixed_palette_product (k := q^b) (t := M) (m := q^(b+1)*M)
-    hk (pow_pos qp b) (by
-    rw [pow_succ]
-    simpa only [Nat.mul_comm (q^b) q] using Nat.mul_le_mul_right M (Nat.mul_le_mul_right (q^b) hq))
-  have logB := Real.log_le_log (show (0:ℝ) < (r 3 (q^b):ℝ)*r k M by
-    have := rpos k2 hm
-    have := rpos (by decide : 1 < 3) (pow_pos qp b)
-    positivity) (show (r 3 (q^b):ℝ)*r k M ≤ r k (q^(b+1)*M) by exact_mod_cast B)
-  rw [Real.log_mul (by exact_mod_cast (rpos (by decide : 1 < 3) (pow_pos qp b)).ne')
-    (by exact_mod_cast (rpos k2 hm).ne')] at logB
-  have lower := behrend_loss (pow_pos qp b)
-  rw [loss_log (by decide) (pow_pos qp b),Nat.cast_pow,Real.log_pow] at lower
-  rw [loss_log k2 (Nat.mul_pos (pow_pos qp _) hm),loss_log k2 hm,
-    Nat.cast_mul,Nat.cast_pow,Real.log_mul (by positivity) (by positivity),Real.log_pow]
-  push_cast
-  linarith
-
-lemma long_enough {θ ε Q : ℝ} (ht : 0 ≤ θ) (he : 0 < ε) (hQ : 0 ≤ Q) :
-    ∃ b : ℕ, (1+θ)*(Q+4*Real.sqrt ((b:ℝ)*Q)) < (b+1)*ε := by
-  obtain ⟨n,hn⟩ := exists_nat_gt ((1+θ)*(Q+4*Real.sqrt Q+1)/ε+1)
-  have np : (1:ℝ) ≤ n := by
-    have : 0 ≤ (1+θ)*(Q+4*Real.sqrt Q+1)/ε := by positivity
-    linarith
-  have large : (1+θ)*(Q+4*Real.sqrt Q+1) < (n:ℝ)*ε := by
-    apply (div_lt_iff₀ he).mp; linarith
-  refine ⟨n^2,?_⟩
-  rw [Nat.cast_pow,Real.sqrt_mul (sq_nonneg _),Real.sqrt_sq (by positivity)]
-  nlinarith only [mul_lt_mul_of_pos_right large (show (0:ℝ)<n by linarith),
-    mul_nonneg (show 0 ≤ (1+θ)*Q by positivity) (sub_nonneg.mpr np),
-    mul_nonneg (show 0 ≤ 1+θ by linarith) (show (0:ℝ) ≤ n by positivity),he]
-
-private lemma accumulation {s u : ℕ → ℝ} (sm : Monotone s) (um : Monotone u) (a b : ℕ)
-    {ε : ℝ} (bad : ∀ j, a ≤ j → j < a+b →
-      ¬ (s (j+1) ≤ s j + ε ∧ u (j+1) ≤ u j + ε)) :
-    s a + u a + b*ε ≤ s (a+b) + u (a+b) := by
-  induction b with
-  | zero => simp
-  | succ b ih =>
-    have prev := ih (fun j lo hi => bad j lo (by omega))
-    have last := bad (a+b) (by omega) (by omega)
-    have l₁ := sm (Nat.le_succ (a+b))
-    have l₂ := um (Nat.le_succ (a+b))
-    push Not at last
-    push_cast
-    rw [← Nat.add_assoc]
-    by_cases e : s (a+b+1) ≤ s (a+b)+ε
-    · have := last e
-      linarith
-    · push Not at e
-      linarith
-
-private lemma geom_monotone {q k N : ℕ} (hq : 0 < q) (hk : 1 < k) (hn : 0<N) :
-    Monotone (fun j : ℕ => loss k (q^j*N)) := by
-  apply monotone_nat_of_le_succ
-  intro j
-  simpa only [pow_succ',Nat.mul_assoc] using mult_lower hk hq (Nat.mul_pos (pow_pos hq j) hn)
-
-theorem flat_window_at {q N b : ℕ} {ε : ℝ} (hq : 2 ≤ q) (hn : 0 < N)
-    (budget : 2*(Real.log q+4*Real.sqrt ((b:ℝ)*Real.log q)) < ((b:ℝ)+1)*ε) :
-    ∃ j ≤ b, Flat q ε (q^j*N) := by
-  have qp : 0 < q := by omega
-  by_contra! bad
-  have total := accumulation (geom_monotone qp (by decide : 1<3) hn)
-    (geom_monotone qp (by decide : 1<4) hn) 0 (b+1) (ε := ε)
-    (fun j _ hj => by
-      simpa only [Flat,pow_succ',Nat.mul_assoc] using bad j (by omega))
-  simp only [Nat.zero_add,pow_zero,one_mul,Nat.cast_add,Nat.cast_one] at total
-  linarith only [total,budget,palette_transfer (by decide : 3≤3) hq hn b,
-    palette_transfer (by decide : 3≤4) hq hn b]
-
-theorem flat_mass {k q m : ℕ} {ε : ℝ} (hk : 1 < k) (hq : 0 < q) (hm : 0 < m)
-    (flat : loss k (q*m) ≤ loss k m + ε) : (1-ε)*q*r k m ≤ (r k (q*m) : ℝ) := by
-  have exp_loss (n : ℕ) (hn : 0 < n) : Real.exp (-(loss k n)) = (r k n:ℝ)/n := by
-    rw [loss,Real.exp_neg,Real.exp_log (by
-      have h := rpos hk hn; positivity)]
-    simp
-  have cmp := Real.exp_le_exp.mpr (show -ε + -loss k m ≤ -loss k (q*m) by linarith)
-  rw [Real.exp_add,exp_loss m hm,exp_loss (q*m) (Nat.mul_pos hq hm),Nat.cast_mul] at cmp
-  have expbd := Real.add_one_le_exp (-ε)
-  have low : (1-ε)*((r k m:ℝ)/m) ≤ (r k (q*m):ℝ)/(q*m) :=
-    (mul_le_mul_of_nonneg_right (by linarith only [expbd] : 1-ε ≤ Real.exp (-ε)) (by positivity)).trans cmp
-  field_simp at low
-  nlinarith only [low]
-
-def hits (A : Finset ℕ) (a d n : ℕ) : ℕ := ∑ j ∈ range n, if a+j*d ∈ A then 1 else 0
-
-private lemma hits_add (A : Finset ℕ) (a d u v : ℕ) :
-    hits A a d (u+v) = hits A a d u + hits A (a+u*d) d v := by
-  simp only [hits,sum_range_add,Nat.add_mul,Nat.add_assoc]
-
-private lemma hits_partition (A : Finset ℕ) (a d n : ℕ) :
-    (∑ i ∈ range d, hits A (a+i) d n) = hits A a 1 (n*d) := by
-  induction n with
-  | zero => simp [hits]
-  | succ n ih =>
-    rw [Nat.succ_mul,hits_add]
-    calc
-      _ = (∑ i ∈ range d, hits A (a+i) d n) + ∑ i ∈ range d,
-          (if a+i+n*d ∈ A then 1 else 0) := by simp only [hits,sum_range_succ,sum_add_distrib]
-      _ = _ := by rw [ih]; simp [hits,Nat.add_right_comm]
-
-private lemma full_hits {A : Finset ℕ} {N : ℕ} (inside : A ⊆ Icc 1 N) :
-    hits A 1 1 N = A.card := by
-  let U := (range N).filter (fun x => 1+x ∈ A)
-  have mapped : U.image Nat.succ = A := by
-    ext z
-    constructor
-    · rintro hz
-      obtain ⟨x,hx,rfl⟩ := mem_image.mp hz
-      simpa [Nat.add_comm] using (mem_filter.mp hx).2
-    · intro hz
-      have zbd := mem_Icc.mp (inside hz)
-      obtain ⟨x,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : z ≠ 0)
-      exact mem_image.mpr ⟨x,mem_filter.mpr ⟨mem_range.mpr (by omega),by simpa [Nat.add_comm] using hz⟩,rfl⟩
-  have hcard := congrArg Finset.card mapped
-  simpa only [hits,U,mul_one,card_image_of_injective _ Nat.succ_injective,card_filter] using hcard
-
-theorem hits_le {A : Finset ℕ} {k a d n : ℕ} (hk : 1 < k) (hd : 0 < d)
-    (free : (A : Set ℕ).IsAPOfLengthFree k) : hits A a d n ≤ r k n := by
-  let U := (range n).filter (fun j => a+j*d ∈ A)
-  let B := U.image Nat.succ
-  have sub : B ⊆ Icc 1 n := by
-    intro z hz
-    obtain ⟨y,hy,rfl⟩ := mem_image.mp hz
-    have bd := mem_range.mp (mem_filter.mp hy).1
-    exact mem_Icc.mpr ⟨by omega,by omega⟩
-  have bf : (B : Set ℕ).IsAPOfLengthFree k := by
-    apply (apFree_iff hk).mpr
-    rintro ⟨x,t,ht,ap⟩
-    have hx : 1 ≤ x := (mem_Icc.mp (sub (by simpa using ap 0 (by omega)))).1
-    apply (apFree_iff hk).mp free ⟨a+(x-1)*d,t*d,Nat.mul_pos ht hd,?_⟩
-    intro i hi
-    obtain ⟨y,hy,eq⟩ := mem_image.mp (ap i hi)
-    have ey : y = x-1+i*t := by omega
-    have mem := (mem_filter.mp hy).2
-    change a+y*d ∈ A at mem
-    change _ ∈ A
-    convert mem using 1
-    rw [ey]; ring
-  simpa only [hits,B,U,card_image_of_injective _ Nat.succ_injective,card_filter] using card_le_r sub bf
-
-theorem grid_deficit {A : Finset ℕ} {k Q M : ℕ} (hk : 1 < k) (hQ : 0 < Q)
-    (inside : A ⊆ Icc 1 (Q*Q*M)) (free : (A : Set ℕ).IsAPOfLengthFree k)
-    {i j : ℕ} (hi : i < Q) (hj : j < Q) :
-    A.card + r k M ≤ hits A (1+i*(Q*M)+j) Q M + (Q*Q)*r k M := by
-  let f (u v : ℕ) := hits A (1+u*(Q*M)+v) Q M
-  have row (i : ℕ) : ∑ j ∈ range Q, f i j = hits A (1+i*(Q*M)) 1 (Q*M) := by
-    simpa only [f,Nat.mul_comm M Q] using hits_partition A (1+i*(Q*M)) Q M
-  have rows (s : ℕ) : (∑ i ∈ range s, ∑ j ∈ range Q, f i j) = hits A 1 1 (s*(Q*M)) := by
-    induction s with
-    | zero => simp [hits]
-    | succ s ih => rw [sum_range_succ,ih,row,Nat.succ_mul,hits_add,Nat.mul_one]
-  have total : (∑ i ∈ range Q, ∑ j ∈ range Q, f i j) = A.card := by
-    rw [rows,← Nat.mul_assoc]
-    exact full_hits inside
-  have cap (u v : ℕ) : f u v ≤ r k M := hits_le hk hQ free
-  have bound (u : ℕ) : (∑ v ∈ range Q, f u v) ≤ Q*r k M := by
-    simpa using sum_le_sum (s:=range Q) (fun v _ => cap u v)
-  have rest := sum_le_sum (s:=(range Q).erase i) (fun u _ => bound u)
-  have other := sum_le_sum (s:=(range Q).erase j) (fun v _ => cap i v)
-  simp only [sum_const,nsmul_eq_mul,card_erase_of_mem (mem_range.mpr hi),
-    card_erase_of_mem (mem_range.mpr hj),card_range] at rest other
-  have outer := sum_erase_add (range Q) (fun u => ∑ v ∈ range Q, f u v) (mem_range.mpr hi)
-  have inner := sum_erase_add (range Q) (f i) (mem_range.mpr hj)
-  rw [total] at outer
-  have e : Q-1+1=Q := by omega
-  have eq : (Q-1)*(Q*r k M)+(Q-1)*r k M+r k M = Q*Q*r k M := by
-    nlinarith only [congrArg (· * r k M) e,congrArg (· * (Q*r k M)) e]
-  change A.card+r k M ≤ f i j+_
-  calc
-    A.card+r k M =
-        (∑ u ∈ (range Q).erase i, ∑ v ∈ range Q, f u v) +
-        ((∑ v ∈ (range Q).erase j, f i v)+f i j)+r k M := by
-          rw [inner,outer]
-    _ ≤ (Q-1)*(Q*r k M)+((Q-1)*r k M+f i j)+r k M := by
-      gcongr
-      · exact_mod_cast rest
-      · exact_mod_cast other
-    _ = _ := by rw [← eq]; ring
-
-theorem near_optimal_grid_transport (Q p : ℕ) (hQ : 2 ≤ Q) (hp : 2 ≤ p) :
-    ∃ B : ℕ, 0 < B ∧ ∀ n : ℕ, 0 < n → ∃ (M : ℕ) (A : Finset ℕ), 0 < M ∧
-      Q*Q*M ≤ B*n ∧ r 3 (Q*Q*M)*n ≤ (Q*Q*M)*r 3 n ∧ r 4 n ≤ A.card ∧
-      A.card = r 4 (Q*Q*M) ∧ A ⊆ Icc 1 (Q*Q*M) ∧ (A : Set ℕ).IsAPOfLengthFree 4 ∧
-      ∀ i < Q, ∀ j < Q, ∀ T : Finset ℕ, T ⊆ Icc 1 M → (T : Set ℕ).IsAPOfLengthFree 4 →
-        (p-1)*T.card ≤ p*
-        ((range M).filter (fun u => 1+i*(Q*M)+j+u*Q ∈ A)).card := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R3.H1 := by
+  intro Q p hQ hp
   let q := Q*Q
-  have qp : 0<q := by dsimp [q]; positivity
-  have qq : 2≤q := by dsimp [q]; nlinarith
-  let ε := 1/((p:ℝ)*q)
-  have he : 0<ε := by dsimp [ε]; positivity
-  obtain ⟨b,budget⟩ := long_enough (θ:=1) (by norm_num) he
-    (Real.log_nonneg (show (1:ℝ) ≤ q by exact_mod_cast (show 1≤q by omega)))
-  norm_num only [one_add_one_eq_two] at budget
-  refine ⟨q*q^b,Nat.mul_pos qp (pow_pos qp b),?_⟩
+  let c : ℝ := q - 1/(p:ℝ)
+  have hq : 2 ≤ q := by dsimp [q]; nlinarith
+  have hqR : (2:ℝ) ≤ q := by exact_mod_cast hq
+  have hpN : 0 < p := by omega
+  have hpR : (0:ℝ) < p := by exact_mod_cast hpN
+  have hpinv : (1:ℝ)/(p:ℝ) ≤ 1 := (div_le_one hpR).2 (by exact_mod_cast (show 1 ≤ p by omega))
+  have hco : 1 ≤ c := by dsimp [c]; linarith
+  have hclt : c < q := sub_lt_self _ (by positivity)
+  have hqpos : 0 < q := by omega
+  obtain ⟨J,hJ⟩ := exists_regular_window q c hco hclt
+  refine ⟨q^(J+1), by positivity, ?_⟩
   intro n hn
-  obtain ⟨j,hj,flat⟩ := flat_window_at qq hn budget
+  have prod (j : ℕ) : rothNumberNat (q^j)*r 4 n ≤ r 4 (q^(j+1)*n) := by
+    apply (tensor_bound n (q^j)).trans (maxCard_monotone 4 ?_)
+    rw [pow_succ']
+    exact Nat.mul_le_mul_right n (Nat.mul_le_mul_right (q^j) hq)
+  obtain ⟨j,hj,flat⟩ := hJ (r 4) n (extremal_positive hn) prod
   let M := q^j*n
-  have hm : 0<M := Nat.mul_pos (pow_pos qp _) hn
-  obtain ⟨A,inside,free,card⟩ := exists_maximizer (by decide : 1<4) (q*M)
-  have grow : n ≤ q*M := by
-    rw [show q*M = (q*q^j)*n by dsimp [M]; ring]
-    exact Nat.le_mul_of_pos_left _ (Nat.mul_pos qp (pow_pos qp j))
-  have scaled : q*M ≤ (q*q^b)*n := by
-    calc
-      q*M ≤ q*(q^b*n) := Nat.mul_le_mul_left q (Nat.mul_le_mul_right n (Nat.pow_le_pow_right qp hj))
-      _ = _ := by ring
-  refine ⟨M,A,hm,scaled,?_,(r_mono (by decide) grow).trans card.le,card.symm,inside,free,?_⟩
-  · change r 3 (q*M)*n ≤ (q*M)*r 3 n
-    rw [show q*M = (q*q^j)*n by dsimp [M]; ring]
-    have h := Nat.mul_le_mul_right n (r_mul_le (by decide : 1<3) n (q*q^j))
-    convert h using 1
-    ring
-  intro i hi v hv T subT freeT
-  have mass := flat_mass (k:=4) (by decide) qp hm flat.2
-  rw [card] at mass
-  have low : (p:ℝ)*(q:ℝ)*r 4 M ≤ p*A.card + r 4 M := by
-    dsimp [ε] at mass
-    have clean := mul_le_mul_of_nonneg_left mass (show (0:ℝ) ≤ p by positivity)
-    have eq : (p:ℝ)*((1-1/((p:ℝ)*q))*q*r 4 M) = p*q*r 4 M-r 4 M := by
-      field_simp
-    rw [eq] at clean
-    linarith
-  have natlow : p*q*r 4 M ≤ p*A.card+r 4 M := by exact_mod_cast low
-  have slice := grid_deficit (by decide) (show 0<Q by omega) inside free hi hv
-  let H := hits A (1+i*(Q*M)+v) Q M
-  change A.card+r 4 M ≤ H+q*r 4 M at slice
-  have single : (p-1)*r 4 M ≤ p*H := by
-    have e : p-1+1=p := by omega
-    have eq := congrArg (· * r 4 M) e
-    nlinarith only [Nat.mul_le_mul_left p slice,natlow,eq]
-  have answer := (Nat.mul_le_mul_left (p-1) (card_le_r subT freeT)).trans single
-  simpa only [H,hits,card_filter] using answer
-
-end Erdos142.GridTransportProof
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R3.H1 :=
-  Erdos142.GridTransportProof.near_optimal_grid_transport
+  have hM : 0 < M := by dsimp [M]; positivity
+  have hscale : Q*Q*M = q^(j+1)*n := by simp [M, q, pow_succ', mul_assoc]
+  obtain ⟨A,hA,fA,cA⟩ := extremizer (by decide : 1 < 4) (Q*Q*M)
+  have hdilate : Q*Q*M ≤ q^(J+1)*n := by
+    rw [hscale]
+    exact Nat.mul_le_mul_right _ (pow_le_pow_right₀ (by omega) (Nat.succ_le_succ hj))
+  have hr3 : r 3 (Q*Q*M)*n ≤ (Q*Q*M)*r 3 n := by
+    rw [hscale]
+    exact (Nat.mul_le_mul_right n (extremal_mul 3 (q^(j+1)) n (by decide))).trans_eq (by ac_rfl)
+  have hr4 : r 4 n ≤ A.card := by
+    rw [cA,hscale]
+    apply maxCard_monotone 4
+    simpa using Nat.mul_le_mul_right n (one_le_pow₀ (by omega : 1 ≤ q) (n := j+1))
+  have flatA : c*(r 4 M : ℝ) ≤ A.card := by
+    rw [cA,hscale]
+    exact flat
+  have cancel : (p:ℝ)*c = (p:ℝ)*q-1 := by
+    dsimp [c]
+    field_simp
+  have hpq : 1 ≤ p*q := Nat.one_le_iff_ne_zero.mpr (by positivity)
+  have htotal : (p*q-1)*r 4 M ≤ p*A.card := by
+    have hreal : ((p:ℝ)*q-1)*(r 4 M : ℝ) ≤ (p:ℝ)*A.card := by
+      rw [← cancel, mul_assoc]
+      exact mul_le_mul_of_nonneg_left flatA hpR.le
+    have hcast : (((p*q-1)*r 4 M : ℕ):ℝ) ≤ ((p*A.card : ℕ):ℝ) := by
+      simpa only [Nat.cast_mul, Nat.cast_sub hpq, Nat.cast_one] using hreal
+    exact_mod_cast hcast
+  refine ⟨M,A,hM,hdilate,hr3,hr4,cA,hA,fA,?_⟩
+  intro i hi j' hj' T hT fT
+  exact (Nat.mul_le_mul_left (p-1) (card_le_maxCard hT fT)).trans
+    (grid_balance (by omega) hM hpN hA fA htotal i j' hi hj')

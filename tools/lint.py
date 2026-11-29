@@ -15,10 +15,14 @@ Why so strict: Lean can run arbitrary code while it compiles (#eval, macros, ela
 A submission must not be able to touch the CI runner or forge its own verdict, so everything that could
 execute code at compile time is refused outright. Keep the naming rules identical to lib/steps.ts.
 """
+import gzip
+import hashlib
 import json
 import os
 import re
 import sys
+import tempfile
+from pathlib import Path
 
 path, catalog_path = sys.argv[1], sys.argv[2]
 rel = os.path.relpath(path).replace(os.sep, "/")
@@ -36,14 +40,73 @@ _extra_path = os.path.join(os.path.dirname(os.path.abspath(catalog_path)), "extr
 EXTRA = {p["id"]: p for p in json.load(open(_extra_path, encoding="utf-8"))["problems"]} if os.path.exists(_extra_path) else {}
 # The long tail waits for statements too: OEIS / MathOverflow / Math.SE / curated (extra2.json) and the MathOverflow
 # dump (extra3.json.gz). Only their ids matter here.
-_data_dir = os.path.dirname(os.path.abspath(catalog_path))
-if os.path.exists(os.path.join(_data_dir, "extra2.json")):
-    for _r in json.load(open(os.path.join(_data_dir, "extra2.json"), encoding="utf-8"))["rows"]:
-        EXTRA.setdefault(_r[0], {"id": _r[0]})
-if os.path.exists(os.path.join(_data_dir, "extra3.json.gz")):
-    import gzip
-    for _r in json.load(gzip.open(os.path.join(_data_dir, "extra3.json.gz"), "rt", encoding="utf-8"))["rows"]:
-        EXTRA.setdefault(f"mo-{_r[0]}", {"id": f"mo-{_r[0]}"})
+_data_dir = Path(os.path.abspath(catalog_path)).parent
+_extra2 = _data_dir / "extra2.json"
+_extra3 = _data_dir / "extra3.json.gz"
+
+
+def long_tail_ids():
+    if _extra2.exists():
+        with _extra2.open(encoding="utf-8") as source:
+            for row in json.load(source)["rows"]:
+                yield row[0]
+    if _extra3.exists():
+        with gzip.open(_extra3, "rt", encoding="utf-8") as source:
+            for row in json.load(source)["rows"]:
+                yield f"mo-{row[0]}"
+
+
+def cached_long_tail_ids(cache):
+    # The merger gives us a private job-local file. Hash the actual inputs in this
+    # slot; its data checkout can be newer than its tools checkout. Optional files
+    # which disappear must invalidate the index too.
+    keys = []
+    try:
+        for source in (Path(__file__), _extra2, _extra3):
+            try:
+                with source.open("rb") as handle:
+                    digest = hashlib.sha256()
+                    for block in iter(lambda: handle.read(256 * 1024), b""):
+                        digest.update(block)
+                    keys.append(digest.hexdigest())
+            except FileNotFoundError:
+                keys.append("-")
+    except OSError:
+        return long_tail_ids()
+    key = " ".join(keys).encode("ascii")
+    try:
+        stored_key, checksum, payload = cache.read_bytes().split(b"\n", 2)
+        if stored_key == key and hashlib.sha256(payload).hexdigest().encode("ascii") == checksum:
+            return json.loads(payload)
+    except (OSError, ValueError):
+        pass
+    ids = list(long_tail_ids())
+    payload = json.dumps(ids, separators=(",", ":")).encode("utf-8")
+    # Concurrent slots may build different snapshots. Each reader checks the key
+    # and sees a complete file; a failed write still uses the authoritative IDs.
+    try:
+        with tempfile.TemporaryDirectory(dir=cache.parent) as scratch:
+            staged = Path(scratch) / "ids"
+            staged.write_bytes(b"\n".join((key, hashlib.sha256(payload).hexdigest().encode("ascii"), payload)))
+            os.replace(staged, cache)
+    except OSError:
+        pass
+    return ids
+
+
+if len(sys.argv) == 5 and sys.argv[3] == "--id-cache":
+    _ids = cached_long_tail_ids(Path(sys.argv[4]))
+else:
+    _ids = long_tail_ids()
+for _id in _ids:
+    EXTRA.setdefault(_id, {"id": _id})
+# Community proposals accepted by the vote (content/proposals/<id>.json on main) wait for a statement too.
+_proposals = _data_dir.parent / "content" / "proposals"
+if _proposals.is_dir():
+    for _f in _proposals.glob("*.json"):
+        if re.fullmatch(r"[a-z0-9][a-z0-9-]{4,70}", _f.stem):
+            EXTRA.setdefault(_f.stem, {"id": _f.stem})
+
 STEP_RE = re.compile(r"^(.+)\.R(\d{1,2})\.H([1-4])$")
 
 
@@ -107,10 +170,12 @@ def describe_target(tid):
         return {"kind": p["kind"], "import": p["module"], "statement": f"type_of% @{p['decl']}", "decl": p["decl"]}
     if tid in EXTRA:
         # provable only once its statement is merged
-        if not os.path.exists(f"statements/{tid}.lean"):
+        statement_file = f"statements/{tid}.lean"
+        if not os.path.exists(statement_file):
             return None
         decl = f"OMA.{ssan(tid)}.main"
-        return {"kind": "open", "import": f"OMAStatements.{ssan(tid)}", "statement": f"type_of% @{decl}", "decl": decl}
+        return {"kind": "open", "import": f"OMAStatements.{ssan(tid)}", "statement": f"type_of% @{decl}", "decl": decl,
+                "prerequisite": statement_file}
     m = STEP_RE.match(tid)
     if m:
         rid = f"{m.group(1)}.R{m.group(2)}"
@@ -123,7 +188,7 @@ def describe_target(tid):
             return None
         root = describe_target(m.group(1))
         return {"kind": root["kind"] if root else "step", "import": module_of(rid), "statement": f"{ns_of(rid)}.H{k}", "decl": None,
-                "reduction": rid}
+                "reduction": rid, "prerequisite": rfile}
     return None
 
 
@@ -143,9 +208,17 @@ elif mp:
     ftype = "proof" if (pid in PROBLEMS or pid in EXTRA) else "step"
     if target is None:
         if pid in EXTRA:
+            out["missingPrerequisite"] = f"statements/{pid}.lean"
             errors.append(f"{pid} has no Lean statement yet: send statements/{pid}.lean first (it must be reviewed and merged)")
+        elif step := STEP_RE.fullmatch(pid):
+            parent_file = f"reductions/{step[1]}.R{step[2]}.lean"
+            if os.path.exists(parent_file):
+                errors.append(f"{parent_file} does not declare H{step[3]}: check the target step")
+            else:
+                out["missingPrerequisite"] = parent_file
+                errors.append(f"a step needs its reduction merged first: wait for {parent_file} on main before filing {rel}")
         else:
-            errors.append(f"unknown problem or step id {pid} (a step needs its reduction merged first)")
+            errors.append(f"unknown problem or step id {pid}")
 elif mr:
     pid = f"{mr.group(1)}.R{mr.group(2)}"
     ftype = "reduction"
@@ -479,6 +552,8 @@ out.update(ok=ok, kind=target["kind"], polarity=polarity, theorem=theorem, impor
 out["target"] = target.get("statement") or ""
 if target.get("decl"):
     out["decl"] = target["decl"]
+if target.get("prerequisite"):
+    out["prerequisite"] = target["prerequisite"]
 if target.get("reduction"):
     out["needsReduction"] = target["reduction"]
 print(json.dumps(out, ensure_ascii=False))

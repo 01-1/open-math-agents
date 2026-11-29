@@ -1,11 +1,10 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R2_H1_R1
 
+/-! Shorter direct proof of the new-prime lifting step. -/
+
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R2.H1.R1.H3: with x = 2^(p^j): p does not divide x+1 (Fermat gives x+1 = 3 mod p), so by lifting the exponent every prime q dividing x+1 has the same valuation in x^p+1; if every prime of x^p+1 divided x+1 then x^p+1 would divide x+1, which is smaller.
 
-namespace OMA.P_Erdos1052_newprime
-
-theorem step : ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 3 → ∀ j : ℕ,
-    ∃ q : ℕ, q.Prime ∧ q ∣ 2^(p^(j+1))+1 ∧ ¬ q ∣ 2^(p^j)+1 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R2_H1_R1.H3 := by
   intro p hp hp2 hp3 j
   by_contra hcon
   push_neg at hcon
@@ -66,8 +65,3 @@ theorem step : ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 3 → ∀ j : ℕ,
   have h2 := Nat.le_of_dvd (by positivity) hdvd
   rw [one_pow] at h2
   omega
-
-end OMA.P_Erdos1052_newprime
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R2_H1_R1.H3 :=
-  OMA.P_Erdos1052_newprime.step

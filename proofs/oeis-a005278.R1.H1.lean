@@ -62,76 +62,11 @@ theorem allOkFrom_spec (a : ℕ) :
     · exact ih h.2 i hlt
     · exact h.1
 
--- Twenty blocks of 250 even numbers each, so that every kernel computation stays small.
-theorem block0 : allOkFrom (250 * 0) 250 = true := by decide +kernel
-
-theorem block1 : allOkFrom (250 * 1) 250 = true := by decide +kernel
-
-theorem block2 : allOkFrom (250 * 2) 250 = true := by decide +kernel
-
-theorem block3 : allOkFrom (250 * 3) 250 = true := by decide +kernel
-
-theorem block4 : allOkFrom (250 * 4) 250 = true := by decide +kernel
-
-theorem block5 : allOkFrom (250 * 5) 250 = true := by decide +kernel
-
-theorem block6 : allOkFrom (250 * 6) 250 = true := by decide +kernel
-
-theorem block7 : allOkFrom (250 * 7) 250 = true := by decide +kernel
-
-theorem block8 : allOkFrom (250 * 8) 250 = true := by decide +kernel
-
-theorem block9 : allOkFrom (250 * 9) 250 = true := by decide +kernel
-
-theorem block10 : allOkFrom (250 * 10) 250 = true := by decide +kernel
-
-theorem block11 : allOkFrom (250 * 11) 250 = true := by decide +kernel
-
-theorem block12 : allOkFrom (250 * 12) 250 = true := by decide +kernel
-
-theorem block13 : allOkFrom (250 * 13) 250 = true := by decide +kernel
-
-theorem block14 : allOkFrom (250 * 14) 250 = true := by decide +kernel
-
-theorem block15 : allOkFrom (250 * 15) 250 = true := by decide +kernel
-
-theorem block16 : allOkFrom (250 * 16) 250 = true := by decide +kernel
-
-theorem block17 : allOkFrom (250 * 17) 250 = true := by decide +kernel
-
-theorem block18 : allOkFrom (250 * 18) 250 = true := by decide +kernel
-
-theorem block19 : allOkFrom (250 * 19) 250 = true := by decide +kernel
-
-theorem blocks (j : ℕ) (hj : j < 20) : allOkFrom (250 * j) 250 = true := by
-  interval_cases j
-  · exact block0
-  · exact block1
-  · exact block2
-  · exact block3
-  · exact block4
-  · exact block5
-  · exact block6
-  · exact block7
-  · exact block8
-  · exact block9
-  · exact block10
-  · exact block11
-  · exact block12
-  · exact block13
-  · exact block14
-  · exact block15
-  · exact block16
-  · exact block17
-  · exact block18
-  · exact block19
+theorem all5000 : allOkFrom 0 5000 = true := by decide +kernel
 
 theorem ok_of_lt (i : ℕ) (hi : i < 5000) : ok (2 * i + 8) = true := by
-  have h := allOkFrom_spec (250 * (i / 250)) 250 (blocks (i / 250) (by omega)) (i % 250)
-    (Nat.mod_lt _ (by norm_num))
-  have e : 250 * (i / 250) + i % 250 = i := Nat.div_add_mod i 250
-  rw [e] at h
-  exact h
+  rw [← zero_add i]
+  exact allOkFrom_spec 0 5000 all5000 i hi
 
 theorem goldbach_small (N : ℕ) (hN : ok N = true) (hle : N ≤ 10000) :
     ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p < q ∧ p + q = N := by
