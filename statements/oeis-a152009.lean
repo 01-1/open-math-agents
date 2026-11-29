@@ -7,9 +7,9 @@ import Mathlib.Logic.Function.Iterate
 Source: https://oeis.org/A152009, John W. Layman (2008).
 
 Indices and values are represented here by their positive-integer values minus
-one. A strictly increasing enumeration describes the set of positions to
-delete; its complement must be infinite for the sieve to keep an infinite
-row. After removing its first element, a row retains its old positions
+one. The range of the input sequence gives the positions to delete, so
+their order and repetitions do not matter. The complement must be infinite
+for the sieve to keep an infinite row. After removing its first element, a row retains its old positions
 `1 + c(0), 1 + c(1), ...`, where `c` enumerates that complement. Starting
 with the row of all natural numbers, the successive removed heads are thus
 obtained by iterating this index map from zero.
@@ -39,7 +39,7 @@ def tri : ℕ → ℕ
   | k + 1 => tri k + k + 2
 
 theorem main :
-    ∀ f : ℕ → ℕ, StrictMono f → (Set.range f)ᶜ.Infinite →
+    ∀ f : ℕ → ℕ, (Set.range f)ᶜ.Infinite →
       ∀ k : ℕ, ∃ N : ℕ, ∀ m : ℕ, N ≤ m →
         ((sieve^[m]) f) k + 1 = (k + 1) * (k + 2) / 2 := by
   sorry
