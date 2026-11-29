@@ -7342,20 +7342,113 @@ theorem seventeen_component_profile {n t w r j : ℕ} (h : Erdos1052.IsUnitaryPe
   refine ⟨qp,q2,q17,qn,qs,?_⟩
   simpa only [g,b,M,Nat.cast_pow,Nat.cast_ofNat] using ord
 
-/-- Apart from one possible prime power, each prime power in the odd part of
-the 17-exponent forces a distinct ordinary prime outside both divisor sums. -/
-theorem exponent_seventeen_prime_powers {n t w : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+private def seedChildren (n B : ℕ) : Finset ℕ :=
+  (outsidePrimes n).filter (fun s => ∃ q ∈ ordinaryPrimes n, q ∣ B ∧ s ∣ q+1)
+
+private lemma count_seed_orders {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=17)
+    (S : Finset ℕ) (f : ℕ → ℕ) (B : ℕ)
+    (cover : ∀ M∈S, ∃ q ∈ ordinaryPrimes n, ∃ s∈outsidePrimes n, s∣q+1 ∧ f q=M ∧ q∣B) :
+    S.card≤(seedChildren n B).card := by
+  classical
+  choose! Q hm W hw edge ord root using cover
+  apply Finset.card_le_card_of_injOn (s:=S) (t:=seedChildren n B) W
+    (fun x hx => Finset.mem_filter.mpr ⟨hw x hx,Q x,hm x hx,root x hx,edge x hx⟩)
+  intro x hx y hy eq
+  have same := source_unique h rep (hw x hx) (hm x hx) (hm y hy) (edge x hx) (eq ▸ edge y hy)
+  exact (ord x hx).symm.trans (same ▸ ord y hy)
+/-- A prime in the 17-seed has its entire odd successor outside the repeated prime 17.
+The prime already belongs to its minimal dyadic component. -/
+theorem unabsorbed_seventeen_root {n t w : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ q, q.Prime ∧ q≠2 ∧ q^2∣n ↔ q=17)
+    (ee : n.factorization 17=2^t*w) (wo : Odd w) :
+    ∃ q∈ordinaryPrimes n, q ∣ 17^(2^t)+1 ∧ q ∣ 17^(n.factorization 17)+1 ∧
+      2^(t+1)∣q-1 ∧ ¬17∣q+1 := by
+  classical
+  let E := 2^t
+  let V := (17^E+1)/2
+  have od := Nat.odd_iff.mp ((by decide : Odd 17).pow (n:=E))
+  have eq : 2*V=17^E+1 := by dsimp [V]; omega
+  have ep : E≠0 := by dsimp [E]; positivity
+  have h4 := (show 17 ≡ 1 [MOD 4] by decide).pow E
+  change 17^E%4=1^E%4 at h4
+  rw [one_pow] at h4
+  have vo : V%2=1 := by omega
+  have d17 := dvd_pow_self 17 ep
+  have rem : V%17=9 := by omega
+  have vz : V ≠ 0 := by omega
+  have find : ∃ q∈V.primeFactors, ¬17∣q+1 := by
+    by_contra! bad
+    have all (q : ℕ) (hq : q∈V.primeFactors) : q^2 ≡ 1 [MOD 17] := by
+      have hd := bad q hq
+      have x : q%17=16 := by omega
+      exact ((show q ≡ 16 [MOD 17] from x).pow 2).trans (by decide : 16^2 ≡ 1 [MOD 17])
+    have modulus : V^2 ≡ 1 [MOD 17] := by
+      rw [Nat.prod_primeFactors_pow_factorization vz,← Finset.prod_pow]
+      apply Nat.ModEq.prod_one
+      intro q hq
+      rw [← pow_mul,Nat.mul_comm,pow_mul]
+      simpa using (all q hq).pow (V.factorization q)
+    have x := ((show V ≡ 9 [MOD 17] from rem).pow 2).symm.trans modulus
+    exact (by decide : ¬ (9^2 ≡ 1 [MOD 17])) x
+  obtain ⟨q,qm,no⟩ := find
+  obtain ⟨qp,qd,_⟩ := Nat.mem_primeFactors.mp qm
+  have q2 : q≠2 := by rintro rfl; omega
+  have q17 : q≠17 := by rintro rfl; omega
+  have qx : q∣17^E+1 := (qd.mul_left 2).trans (eq ▸ dvd_refl _)
+  have dn : 17^E+1∣17^(n.factorization 17)+1 := by
+    rw [ee,pow_mul]; simpa [E] using wo.nat_add_dvd_pow_add_pow (17^E) 1
+  have qs := qx.trans dn
+  obtain ⟨zn,_⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated h.2.ne' rep
+  have term := Finset.dvd_prod_of_mem (fun p : ℕ => 1+p^n.factorization p)
+    (Nat.mem_primeFactors.mpr ⟨(by decide : Nat.Prime 17),zn,h.2.ne'⟩)
+  rw [OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul h,Nat.add_comm 1 _] at term
+  have qn := (qp.dvd_mul.mp (qs.trans term)).resolve_left
+    (fun h => q2 ((Nat.prime_dvd_prime_iff_eq qp Nat.prime_two).mp h))
+  obtain ⟨k,hk⟩ := Nat.pow_pow_add_primeFactors_one_lt qp q2 qx
+  exact ⟨q,ordinary_of_dvd h.2.ne' qp q2 q17 qn,qx,qs,⟨k,by rw [Nat.mul_comm]; omega⟩,no⟩
+
+private lemma count_nearby_seed_orders {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ t, t.Prime ∧ t ≠ 2 ∧ t^2 ∣ n ↔ t=17)
+    (S : Finset ℕ) (f : ℕ → ℕ) (B L : ℕ)
+    (cover : ∀ M∈S, ∃ q∈ordinaryPrimes n, ∃ s∈outsidePrimes n, s∣q+1 ∧ f q=M ∧ q∣B ∧ s≤L) :
+    S.card ≤ ((seedChildren n B).filter (fun s => s ≤ L)).card := by
+  classical
+  choose! Q hQ W hW edge ord root size using cover
+  apply Finset.card_le_card_of_injOn (s:=S) (t:=(seedChildren n B).filter (fun s => s≤L)) W
+    (fun x hx => Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨hW x hx,Q x,hQ x hx,root x hx,edge x hx⟩,size x hx⟩)
+  intro x hx y hy eq
+  have same := source_unique h rep (hW x hx) (hQ x hx) (hQ y hy) (edge x hx) (eq ▸ edge y hy)
+  exact (ord x hx).symm.trans (same ▸ ord y hy)
+
+/-- Prime-power blocks with dyadic product at most X already have distinct
+outside children of the 17 seed of size at most 17^X+2. -/
+theorem seventeen_orders_in_prefix {n t w X : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=17)
     (ev : Even (n.factorization 17)) (ee : n.factorization 17=2^t*w) (wo : Odd w) :
-    (w.divisors.filter IsPrimePow).card ≤ (outsidePrimes n).card+1 := by
+    (w.divisors.filter (fun M => IsPrimePow M ∧ 2^t*M≤X)).card ≤
+      ((seedChildren n (17^(n.factorization 17)+1)).filter (fun s => s≤17^X+2)).card := by
   classical
   let f := fun q : ℕ => orderOf (-(17^(2^t) : ZMod q))
   let p0 := 2*17^(2^t)-1
-  let S := w.divisors.filter IsPrimePow
-  have sup : ∀ M ∈ S.erase (f p0), ∃ q ∈ ordinaryPrimes n, ∃ s ∈ outsidePrimes n, s ∣ q+1 ∧ f q=M := by
+  let S := w.divisors.filter (fun M => IsPrimePow M ∧ 2^t*M≤X)
+  have bound {q s D : ℕ} (edge : s∣q+1) (div : q∣17^D+1) (small : D≤X) :
+      s ≤ 17^X+2 := by
+    have qbound := Nat.le_of_dvd (by positivity : 0 < 17^D+1) div
+    have up := Nat.pow_le_pow_right (by decide : 0<17) small
+    have sbound := Nat.le_of_dvd (Nat.succ_pos q) edge
+    omega
+  change S.card ≤ _
+  by_cases available : S.Nonempty
+  swap
+  · simp [Finset.not_nonempty_iff_eq_empty.mp available]
+  obtain ⟨witness,hm⟩ := available
+  obtain ⟨_,ppw,mX⟩ := Finset.mem_filter.mp hm
+  have lim : 2^t ≤ X := (Nat.le_mul_of_pos_right _ ppw.one_lt.le).trans mX
+  have sup : ∀ M ∈ S.erase (f p0), ∃ q ∈ ordinaryPrimes n, ∃ s ∈ outsidePrimes n, s ∣ q+1 ∧ f q=M ∧ q ∣ 17^(n.factorization 17)+1 ∧ s≤17^X+2 := by
     intro M hm
     obtain ⟨ne,mem⟩ := Finset.mem_erase.mp hm
-    obtain ⟨md,pp⟩ := Finset.mem_filter.mp mem
+    obtain ⟨md,pp,cap⟩ := Finset.mem_filter.mp mem
     obtain ⟨r,k,rp,kp,ek⟩ := (isPrimePow_nat_iff M).mp pp
     obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero kp.ne'
     obtain ⟨U,ue,sq,info⟩ := seventeen_component_profile h rep ee wo rp (ek ▸ (Nat.mem_divisors.mp md).1)
@@ -7378,12 +7471,72 @@ theorem exponent_seventeen_prime_powers {n t w : ℕ} (h : Erdos1052.IsUnitaryPe
     have simple := ordinary_of_dvd h.2.ne' qp q2 q17 qn
     have q4 := root_mod_four (a:=2) qp q2 (by decide) ev (Or.inr root)
     obtain ⟨s,hs,edge⟩ := outside_child h rep simple q4 mixed
-    exact ⟨q,simple,s,hs,edge,ord.trans ek⟩
-  have bound := count_supplied_orders h rep _ f sup
+    have qsmall : q ∣ 17^(d*r)+1 := (Nat.dvd_of_mem_primeFactors hq).trans (ue ▸ dvd_mul_left _ _)
+    have de : d*r=2^t*M := by rw [← ek,pow_succ]; dsimp [d]; ring
+    exact ⟨q,simple,s,hs,edge,ord.trans ek,root,bound edge qsmall (de ▸ cap)⟩
+
+  obtain ⟨q,qm,qx,qseed,_,n17⟩ := unabsorbed_seventeen_root h rep ee wo
+  obtain ⟨qp,q2,q17,qn⟩ := ordinary_mem qm
+  have q4 := root_mod_four (a:=2) qp q2 (by decide) ev (Or.inr qseed)
+  have lost : q+1 ≠ 2*17^((q+1).factorization 17) := by
+    rw [Nat.factorization_eq_zero_of_not_dvd n17,pow_zero,mul_one]
+    have := qp.two_le
+    omega
+  obtain ⟨s,sm,ed⟩ := outside_child h rep qm q4 lost
+  have ord : f q=1 := by
+    have z := (ZMod.natCast_eq_zero_iff _ q).mpr qx
+    push_cast at z
+    have one : -(17^(2^t) : ZMod q)=1 := by linear_combination -z
+    dsimp [f]
+    rw [one,orderOf_one]
+  have expand := count_nearby_seed_orders h rep (insert 1 (S.erase (f p0))) f (17^(n.factorization 17)+1) (17^X+2)
+    (fun M hm => by
+      rcases Finset.mem_insert.mp hm with same | pos
+      · subst M
+        exact ⟨q,qm,s,sm,ed,ord,qseed,bound ed qx lim⟩
+      · exact sup M pos)
+  have o : 1 ∉ S := fun hx => not_isPrimePow_one (Finset.mem_filter.mp hx).2.1
+  rw [Finset.card_insert_of_notMem (fun hm => o (Finset.mem_of_mem_erase hm))] at expand
   change S.card ≤ _
-  by_cases yes : f p0 ∈ S
-  · rw [← Finset.card_erase_add_one yes]; omega
-  · rw [Finset.erase_eq_of_notMem yes] at bound; omega
+  by_cases mem : f p0 ∈ S
+  · rw [← Finset.card_erase_add_one mem]
+    exact expand
+  · rw [Finset.erase_eq_of_notMem mem] at expand
+    omega
+
+theorem local_seventeen_prime_powers {n t w X : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=17) (ev : Even (n.factorization 17))
+    (ee : n.factorization 17=2^t*w) (wo : Odd w) :
+    (w.divisors.filter (fun M => IsPrimePow M ∧ 2^t*M≤X)).card ≤
+      ((outsidePrimes n).filter (fun s => s≤17^X+2)).card := by
+  apply (seventeen_orders_in_prefix h rep ev ee wo).trans
+  apply Finset.card_le_card
+  intro s hs
+  obtain ⟨sm,le⟩ := Finset.mem_filter.mp hs
+  exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp sm).1,le⟩
+
+theorem seventeen_orders_le_seed_children {n t w : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=17) (ev : Even (n.factorization 17))
+    (ee : n.factorization 17=2^t*w) (wo : Odd w) :
+    (w.divisors.filter IsPrimePow).card ≤ (seedChildren n (17^(n.factorization 17)+1)).card := by
+  have bound := seventeen_orders_in_prefix (X:=2^t*w) h rep ev ee wo
+  have same : w.divisors.filter (fun M => IsPrimePow M ∧ 2^t*M≤2^t*w) = w.divisors.filter IsPrimePow := by
+    ext M
+    simp only [Finset.mem_filter]
+    exact ⟨fun h => ⟨h.1,h.2.1⟩,fun h => ⟨h.1,h.2,
+      Nat.mul_le_mul_left _ (Nat.le_of_dvd wo.pos (Nat.mem_divisors.mp h.1).1)⟩⟩
+  rw [same] at bound
+  exact bound.trans (Finset.card_le_card (Finset.filter_subset _ _))
+
+/-- Apart from one possible prime power, each prime power in the odd part of
+the 17-exponent forces a distinct ordinary prime outside both divisor sums. -/
+theorem exponent_seventeen_prime_powers {n t w : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=17)
+    (ev : Even (n.factorization 17)) (ee : n.factorization 17=2^t*w) (wo : Odd w) :
+    (w.divisors.filter IsPrimePow).card ≤ (outsidePrimes n).card+1 := by
+  have h17 := seventeen_orders_le_seed_children h rep ev ee wo
+  have sub : seedChildren n (17^(n.factorization 17)+1) ⊆ outsidePrimes n := Finset.filter_subset _ _
+  exact (h17.trans (Finset.card_le_card sub)).trans (Nat.le_succ _)
 
 private lemma nilpotent_pow_linear {R : Type*} [CommRing R] {z : R} (zero : (z-1)^2=0) (i : ℕ) :
     z^i=1+(i:R)*(z-1) := by
@@ -7923,19 +8076,20 @@ private lemma general_binary_component {n i m r j : ℕ} (h : Erdos1052.IsUnitar
     · exact ⟨U.minFac,Nat.mem_primeFactors.mpr ⟨Nat.minFac_prime (by omega),Nat.minFac_dvd _,by omega⟩,
         fun z => has (z ▸ Nat.minFac_dvd _)⟩
 
-private lemma count_preceding_prime_powers {m : ℕ} (Good : ℕ → Prop) [DecidablePred Good]
+private lemma count_preceding_power_cut {m : ℕ} (Cut : ℕ → Prop) [DecidablePred Cut]
+    (down : ∀ p q, p ≤ q → Cut q → Cut p) (Good : ℕ → Prop) [DecidablePred Good]
     (cover : ∀ r j : ℕ, r.Prime → r^(j+1)∣m →
       Good (r^(j+1)) ∨ (j≠0 ∧ Good (r^j))) :
-    let S := m.divisors.filter IsPrimePow
+    let S := m.divisors.filter (fun M => IsPrimePow M ∧ Cut M)
     S.card ≤ 2*((S.filter (Good)).card) := by
   classical
-  let S := m.divisors.filter IsPrimePow
+  let S := m.divisors.filter (fun M => IsPrimePow M ∧ Cut M)
   let G := S.filter (Good)
   let T := S.filter (fun M => ¬ Good M)
   have assign (M : ℕ) (ht : M∈T) : ∃ N∈G, N*N.minFac=M := by
     obtain ⟨ms,ng⟩ := Finset.mem_filter.mp ht
     have bad : ¬Good M := by simpa using ng
-    obtain ⟨md,pp⟩ := Finset.mem_filter.mp ms
+    obtain ⟨md,pp,cut⟩ := Finset.mem_filter.mp ms
     obtain ⟨r,k,rp,kp,ek⟩ := (isPrimePow_nat_iff M).mp pp
     obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero kp.ne'
     have dv := (Nat.mem_divisors.mp md).1
@@ -7943,7 +8097,7 @@ private lemma count_preceding_prime_powers {m : ℕ} (Good : ℕ → Prop) [Deci
     have rd := (Nat.pow_dvd_pow r (by omega : j≤j+1)).trans (ek ▸ dv)
     have goodmem : r^j ∈ G := Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
       ⟨Nat.mem_divisors.mpr ⟨rd,(Nat.mem_divisors.mp md).2⟩,(isPrimePow_nat_iff _).mpr
-        ⟨r,j,rp,by omega,rfl⟩⟩,by simpa using previous⟩
+        ⟨r,j,rp,by omega,rfl⟩,down _ _ (ek ▸ Nat.pow_le_pow_right rp.pos (by omega : j ≤ j+1)) cut⟩,by simpa using previous⟩
     exact ⟨r^j,goodmem,by rw [rp.pow_minFac nj,← pow_succ]; exact ek⟩
   choose! F hf using assign
   have le := Finset.card_le_card_of_injOn (s:=T) (t:=G) F (fun M h => (hf M h).1)
@@ -7951,6 +8105,14 @@ private lemma count_preceding_prime_powers {m : ℕ} (Good : ℕ → Prop) [Deci
   have partition : G.card+T.card=S.card := Finset.card_filter_add_card_filter_not Good
   change S.card≤2*G.card
   omega
+
+
+private lemma count_preceding_prime_powers {m : ℕ} (Good : ℕ → Prop) [DecidablePred Good]
+    (cover : ∀ r j : ℕ, r.Prime → r^(j+1)∣m →
+      Good (r^(j+1)) ∨ (j≠0 ∧ Good (r^j))) :
+    let S := m.divisors.filter IsPrimePow
+    S.card ≤ 2*((S.filter Good).card) := by
+  simpa using count_preceding_power_cut (m:=m) (fun _ => True) (fun _ _ _ _ => trivial) Good cover
 
 private lemma simple_seventeen_in_sixteen {r j : ℕ} (rp : r.Prime) (ro : Odd r) (nr : r≠17) :
     17∣16^(r^j)+1 ∧ ¬289∣16^(r^j)+1 := by
@@ -7966,12 +8128,14 @@ private lemma simple_seventeen_in_sixteen {r j : ℕ} (rp : r.Prime) (ro : Odd r
   rw [one_pow,show 16+1=17 by decide,padicValNat.self (by decide : 1<17),padicValNat.pow,rz] at lte
   omega
 
-/-- Outside the 4 times odd case every prime-power block has a distinct
-child. In that case every pair of successive blocks has at least one. -/
-theorem exponent_two_prime_powers_sharp {n i m : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+private lemma binary_mixed_order_cover {n i m : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (rep : ∀ q, q.Prime ∧ q≠2 ∧ q^2∣n ↔ q=17) (hi : 0 < i)
     (ea : padicValNat 2 n=2^i*m) (mo : Odd m) :
-    (m.divisors.filter IsPrimePow).card ≤ (if i=2 then 2 else 1)*(outsidePrimes n).card := by
+    let b := (2:ℕ)^(2^i)
+    let f := fun q : ℕ => orderOf (-(b : ZMod q))
+    let Good := fun M : ℕ => ∃ q∈ordinaryPrimes n, ∃ s∈outsidePrimes n, s ∣ q+1 ∧ f q=M
+    ∀ r j : ℕ, r.Prime → r^(j+1) ∣ m →
+      Good (r^(j+1)) ∨ (i=2 ∧ j≠0 ∧ Good (r^j)) := by
   classical
   let b := (2:ℕ)^(2^i)
   let f := fun q : ℕ => orderOf (-(b : ZMod q))
@@ -8035,20 +8199,137 @@ theorem exponent_two_prime_powers_sharp {n i m : ℕ} (h : Erdos1052.IsUnitaryPe
           rp ro rr xd ue (sU r17) spacing))
     · exact Or.inl (paid (binary_other_mixed (i:=i) (j:=j) hi ii rp ro r17
         (by simpa only [b,pow_mul] using ue) (sU r17) spacing))
+  exact cover
+
+/-- Outside the 4 times odd case every prime-power block has a distinct
+child. In that case every pair of successive blocks has at least one. -/
+theorem two_orders_le_seed_children {n i m : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ q, q.Prime ∧ q≠2 ∧ q^2∣n ↔ q=17) (hi : 0 < i)
+    (ea : padicValNat 2 n=2^i*m) (mo : Odd m) :
+    (m.divisors.filter IsPrimePow).card ≤ (if i=2 then 2 else 1)*(seedChildren n (2^(padicValNat 2 n)+1)).card := by
+  classical
+  let b := (2:ℕ)^(2^i)
+  let f := fun q : ℕ => orderOf (-(b : ZMod q))
+  let Good := fun M : ℕ => ∃ q∈ordinaryPrimes n, ∃ s∈outsidePrimes n, s ∣ q+1 ∧ f q=M
+  have cover := binary_mixed_order_cover h rep hi ea mo
   let S := m.divisors.filter IsPrimePow
+  have localize {M : ℕ} (hm : M∈S) (pd : Good M) : ∃ q ∈ ordinaryPrimes n,
+      ∃ s ∈ outsidePrimes n, s ∣ q+1 ∧ f q=M ∧ q ∣ 2^(padicValNat 2 n)+1 := by
+    obtain ⟨q,qm,s,sm,edge,ord⟩ := pd
+    refine ⟨q,qm,s,sm,edge,ord,?_⟩
+    obtain ⟨k,ek⟩ := (Nat.mem_divisors.mp (Finset.mem_filter.mp hm).1).1
+    let g := -(b : ZMod q)
+    have go : orderOf g=M := ord
+    have power : g^m=1 := by rw [ek,pow_mul,← go,pow_orderOf_eq_one,one_pow]
+    dsimp [g] at power
+    rw [mo.neg_pow] at power
+    rw [ea,pow_mul,← ZMod.natCast_eq_zero_iff]
+    push_cast
+    dsimp [b] at power
+    push_cast at power
+    linear_combination -power
   by_cases ii : i=2
   · rw [if_pos ii]
     have part := count_preceding_prime_powers Good (fun r j rp rd =>
       (cover r j rp rd).imp_right And.right)
-    have count := count_supplied_orders h rep (S.filter Good) f (fun _ hm => (Finset.mem_filter.mp hm).2)
+    have count := count_seed_orders h rep (S.filter Good) f (2^(padicValNat 2 n)+1)
+      (fun _ hm => localize (Finset.mem_filter.mp hm).1 (Finset.mem_filter.mp hm).2)
     exact part.trans (Nat.mul_le_mul_left 2 count)
   · rw [if_neg ii,one_mul]
-    apply count_supplied_orders h rep S f
+    apply count_seed_orders h rep S f
     intro M hm
+    apply localize hm
     obtain ⟨md,pp⟩ := Finset.mem_filter.mp hm
     obtain ⟨r,k,rp,kp,ek⟩ := (isPrimePow_nat_iff M).mp pp
     obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero kp.ne'
     exact ek ▸ (cover r j rp (ek ▸ (Nat.mem_divisors.mp md).1)).resolve_right (fun p => ii p.1)
+
+/-- The witnesses for small prime-power orders in the binary exponent occur
+among the outside primes below the matching exponential size threshold. -/
+theorem local_binary_prime_power_budget {n i m X : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ q, q.Prime ∧ q≠2 ∧ q^2∣n ↔ q=17) (hi : 0 < i)
+    (ea : padicValNat 2 n=2^i*m) (mo : Odd m) :
+    (m.divisors.filter (fun M => IsPrimePow M ∧ 2^i*M≤X)).card ≤
+      2*((outsidePrimes n).filter (fun s => s≤17^X+2)).card := by
+  classical
+  let b := (2:ℕ)^(2^i)
+  let f := fun q : ℕ => orderOf (-(b : ZMod q))
+  let Good := fun M : ℕ => ∃ q∈ordinaryPrimes n, ∃ s∈outsidePrimes n, s∣q+1 ∧ f q=M
+  let S := m.divisors.filter (fun M => IsPrimePow M ∧ 2^i*M≤X)
+  let T := (outsidePrimes n).filter (fun s => s≤17^X+2)
+  have cover := binary_mixed_order_cover h rep hi ea mo
+  have part := count_preceding_power_cut (m:=m) (fun M => 2^i*M≤X)
+    (fun _ _ le cap => (Nat.mul_le_mul_left _ le).trans cap) Good
+    (fun r j rp rd => (cover r j rp rd).imp_right And.right)
+  have pay (M : ℕ) (hm : M∈S.filter Good) :
+      ∃ q∈ordinaryPrimes n, ∃ s∈T, s∣q+1 ∧ f q=M := by
+    obtain ⟨ms,good⟩ := Finset.mem_filter.mp hm
+    obtain ⟨dm,_,limit⟩ := Finset.mem_filter.mp ms
+    obtain ⟨q,qm,s,sm,edge,eq⟩ := good
+    have om := mo.of_dvd_nat (Nat.mem_divisors.mp dm).1
+    have pow : (-(b:ZMod q))^M=1 := by rw [←eq]; exact pow_orderOf_eq_one _
+    rw [om.neg_pow] at pow
+    have qd : q ∣ 2^(2^i*M)+1 := by
+      rw [pow_mul,←ZMod.natCast_eq_zero_iff]
+      push_cast at pow ⊢
+      dsimp [b] at pow
+      push_cast at pow
+      linear_combination -pow
+    have ub := Nat.le_of_dvd (by positivity : 0 < 2^(2^i*M)+1) qd
+    have d := Nat.le_of_dvd (Nat.succ_pos q) edge
+    have ord := (Nat.pow_le_pow_right (by decide : 0<2) limit).trans
+      (Nat.pow_le_pow_left (by decide : 2≤17) X)
+    exact ⟨q,qm,s,Finset.mem_filter.mpr ⟨sm,by omega⟩,edge,eq⟩
+  choose! Q qmem W wmem child order using pay
+  have cnt := Finset.card_le_card_of_injOn (s:=S.filter Good) (t:=T) W wmem (by
+    intro x hx y hy same
+    have qeq := source_unique h rep (Finset.mem_filter.mp (wmem x hx)).1
+      (qmem x hx) (qmem y hy) (child x hx) (same ▸ child y hy)
+    exact (order x hx).symm.trans (qeq ▸ order y hy))
+  exact part.trans (Nat.mul_le_mul_left 2 cnt)
+/-- Outside the 4 times odd case every prime-power block has a distinct
+child. In that case every pair of successive blocks has at least one. -/
+theorem exponent_two_prime_powers_sharp {n i m : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ q, q.Prime ∧ q≠2 ∧ q^2∣n ↔ q=17) (hi : 0 < i)
+    (ea : padicValNat 2 n=2^i*m) (mo : Odd m) :
+    (m.divisors.filter IsPrimePow).card ≤ (if i=2 then 2 else 1)*(outsidePrimes n).card := by
+  have c := two_orders_le_seed_children h rep hi ea mo
+  have sub : seedChildren n (2^(padicValNat 2 n)+1) ⊆ outsidePrimes n := Finset.filter_subset _ _
+  exact c.trans (Nat.mul_le_mul_left _ (Finset.card_le_card sub))
+
+/-- An outside prime supplied by the 2 seed cannot also be supplied by
+the 17 seed. Its supplier is unique and the two seed terms are coprime. -/
+theorem disjoint_seed_children {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=17) :
+    Disjoint (seedChildren n (2^(padicValNat 2 n)+1))
+      (seedChildren n (17^(n.factorization 17)+1)) := by
+  have even := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_dvd_of_isUnitaryPerfect h
+  have pos := (Nat.prime_two.dvd_iff_one_le_factorization h.2.ne').mp even
+  rw [Nat.factorization_def n Nat.prime_two] at pos
+  have cop := coprime_two_and_seventeen h rep pos
+  apply Finset.disjoint_left.mpr
+  intro s hx hy
+  obtain ⟨sm,q,qm,qx,sq⟩ := Finset.mem_filter.mp hx
+  obtain ⟨_,t,tm,ty,st⟩ := Finset.mem_filter.mp hy
+  have same := source_unique h rep sm qm tm sq st
+  have dd := Nat.dvd_gcd qx (same ▸ ty)
+  rw [cop.gcd_eq_one] at dd
+  exact (ordinary_mem qm).1.not_dvd_one dd
+
+/-- Counts from the two seed terms can be added using distinct outside
+children, with a factor of two allowed for the binary blocks when i=2. -/
+theorem joint_prime_power_count {n i m t w : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=17) (hi : 0 < i)
+    (ea : padicValNat 2 n=2^i*m) (mo : Odd m) (ev : Even (n.factorization 17))
+    (ee : n.factorization 17=2^t*w) (wo : Odd w) :
+    let c := if i=2 then 2 else 1
+    (m.divisors.filter IsPrimePow).card+c*(w.divisors.filter IsPrimePow).card ≤
+      c*((seedChildren n (2^(padicValNat 2 n)+1)) ∪
+          (seedChildren n (17^(n.factorization 17)+1))).card := by
+  dsimp only
+  rw [Finset.card_union_of_disjoint (disjoint_seed_children h rep),Nat.mul_add]
+  exact Nat.add_le_add (two_orders_le_seed_children h rep hi ea mo)
+    (Nat.mul_le_mul_left _ (seventeen_orders_le_seed_children h rep ev ee wo))
 
 theorem exponent_two_prime_powers {n i m : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (rep : ∀ q, q.Prime ∧ q≠2 ∧ q^2∣n ↔ q=17) (hi : 0 < i)
@@ -8180,69 +8461,86 @@ private lemma ordinary_exception_count {n : ℕ} (h : Erdos1052.IsUnitaryPerfect
   change X.card ≤ _
   omega
 
+private lemma general_balance_weights {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p≠2 ∧ p^2 ∣ n ↔ p=z) :
+    let a := padicValNat 2 n
+    let e := n.factorization z
+    let W := insert (2^a) (insert (z^e) ((n.primeFactors.erase 2).erase z))
+    (∀ q ∈ W, 0<q) ∧ (∏ q ∈ W,(q+1))=2*∏q ∈ W,q ∧ (∏q ∈ W,q)=n := by
+  classical
+  let a := padicValNat 2 n
+  let e := n.factorization z
+  let P := (n.primeFactors.erase 2).erase z
+  have mem {p : ℕ} (hp : p∈P) : p.Prime ∧ p≠2 ∧ p≠z ∧ p∣n := by
+    obtain ⟨pz,hp⟩ := Finset.mem_erase.mp hp
+    obtain ⟨p2,hp⟩ := Finset.mem_erase.mp hp
+    obtain ⟨pp,pn,_⟩ := Nat.mem_primeFactors.mp hp
+    exact ⟨pp,p2,pz,pn⟩
+  have pr : Nat.Prime z := ((rep z).mpr rfl).1
+  have z2 : z ≠ 2 := ((rep z).mpr rfl).2.1
+  have twoZ : ¬ 2 ∣ z := fun dv => z2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two pr).mp dv).symm
+  have hd := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_dvd_of_isUnitaryPerfect h
+  have ap := (Nat.prime_two.dvd_iff_one_le_factorization h.2.ne').mp hd
+  rw [Nat.factorization_def n Nat.prime_two] at ap
+  change 1≤a at ap
+  have ep := (pr.pow_dvd_iff_le_factorization h.2.ne').mp ((rep z).mpr rfl).2.2
+  change 2≤e at ep
+  have m2 : 2 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,hd,h.2.ne'⟩
+  obtain ⟨zn,simple⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated h.2.ne' rep
+  have mz : z ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨pr,zn,h.2.ne'⟩
+  obtain ⟨_,E⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.kernel_balance_one h mz z2 simple
+  have setEq : (n.primeFactors.erase 2).filter (fun t => t ∉ ({z} : Finset ℕ))=P := by
+    ext t; simp [P,and_comm]
+  rw [setEq,Nat.factorization_def n Nat.prime_two] at E
+  change (2^a+1)*(1+z^e)*(∏p ∈ P,(p+1))=2^(a+1)*z^e*∏p ∈ P,p at E
+  have two : 2 ∣ 2^a := dvd_pow_self _ (by omega)
+  have zd : z ∣ z^e := dvd_pow_self _ (by omega)
+  have noz : z^e ∉ P := by
+    intro hm
+    obtain ⟨qp,_,ne,_⟩ := mem hm
+    exact ne ((Nat.prime_dvd_prime_iff_eq pr qp).mp zd).symm
+  have no2 : 2^a ∉ insert (z^e) P := by
+    intro hm
+    rcases Finset.mem_insert.mp hm with eq | hm2
+    · have bad := Nat.prime_two.dvd_of_dvd_pow (eq ▸ two)
+      exact twoZ bad
+    · obtain ⟨qp,ne,_,_⟩ := mem hm2
+      exact ne ((Nat.prime_dvd_prime_iff_eq Nat.prime_two qp).mp two).symm
+  change (∀ q ∈ insert (2^a) (insert (z^e) P), 0<q) ∧ _
+  refine ⟨?_,?_,?_⟩
+  · intro q hq
+    rcases Finset.mem_insert.mp hq with rfl | rest
+    · positivity
+    rcases Finset.mem_insert.mp rest with rfl | rest
+    · exact pow_pos pr.pos _
+    exact (mem rest).1.pos
+  · change (∏ q ∈ insert (2^a) (insert (z^e) P),(q+1))=2*∏q ∈ insert (2^a) (insert (z^e) P),q
+    simp only [Finset.prod_insert no2,Finset.prod_insert noz]
+    rw [pow_succ] at E
+    linear_combination E
+  · change (∏q ∈ insert (2^a) (insert (z^e) P),q)=n
+    rw [Finset.prod_insert no2,Finset.prod_insert noz]
+    have eqS : n.primeFactors=insert 2 (insert z P) := by
+      change n.primeFactors=insert 2 (insert z ((n.primeFactors.erase 2).erase z))
+      rw [Finset.insert_erase (Finset.mem_erase.mpr ⟨z2,mz⟩),Finset.insert_erase m2]
+    have n2 : 2 ∉ insert z P := by simp [P,Ne.symm z2]
+    have nz : z ∉ P := by simp [P]
+    have product := (Nat.prod_primeFactors_pow_factorization h.2.ne').symm
+    rw [eqS,Finset.prod_insert n2,Finset.prod_insert nz,Nat.factorization_def n Nat.prime_two] at product
+    convert product using 2
+    apply congrArg (z^e*·)
+    apply Finset.prod_congr rfl
+    intro q hq
+    obtain ⟨qp,q2,qz,qn⟩ := mem hq
+    rw [simple _ (Nat.mem_primeFactors.mpr ⟨qp,qn,h.2.ne'⟩) q2 qz,pow_one]
+
 private lemma balance_weights {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (rep : ∀ p, p.Prime ∧ p≠2 ∧ p^2 ∣ n ↔ p=17) :
     let a := padicValNat 2 n
     let e := n.factorization 17
     let W := insert (2^a) (insert (17^e) (ordinaryPrimes n))
     (∀ q ∈ W, 0<q) ∧ (∏ q ∈ W,(q+1))=2*∏q ∈ W,q ∧ (∏q ∈ W,q)=n := by
-  classical
-  let a := padicValNat 2 n
-  let e := n.factorization 17
-  let P := ordinaryPrimes n
-  have pr : Nat.Prime 17 := by decide
-  have hd := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_dvd_of_isUnitaryPerfect h
-  have ap := (Nat.prime_two.dvd_iff_one_le_factorization h.2.ne').mp hd
-  rw [Nat.factorization_def n Nat.prime_two] at ap
-  change 1≤a at ap
-  have ep := (pr.pow_dvd_iff_le_factorization h.2.ne').mp ((rep 17).mpr rfl).2.2
-  change 2≤e at ep
-  have m2 : 2 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,hd,h.2.ne'⟩
-  obtain ⟨zn,simple⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated h.2.ne' rep
-  have m17 : 17 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨pr,zn,h.2.ne'⟩
-  obtain ⟨_,E⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.kernel_balance_one h m17 (by decide) simple
-  have setEq : (n.primeFactors.erase 2).filter (fun t => t ∉ ({17} : Finset ℕ))=P := by
-    ext t; simp [P,ordinaryPrimes,and_comm]
-  rw [setEq,Nat.factorization_def n Nat.prime_two] at E
-  change (2^a+1)*(1+17^e)*(∏p ∈ P,(p+1))=2^(a+1)*17^e*∏p ∈ P,p at E
-  have two : 2 ∣ 2^a := dvd_pow_self _ (by omega)
-  have seventeen : 17 ∣ 17^e := dvd_pow_self _ (by omega)
-  have no17 : 17^e ∉ P := by
-    intro hm
-    obtain ⟨qp,_,ne,_⟩ := ordinary_mem hm
-    exact ne ((Nat.prime_dvd_prime_iff_eq pr qp).mp seventeen).symm
-  have no2 : 2^a ∉ insert (17^e) P := by
-    intro hm
-    rcases Finset.mem_insert.mp hm with eq | mem
-    · have bad := Nat.prime_two.dvd_of_dvd_pow (eq ▸ two)
-      exact (by decide : ¬ 2 ∣ 17) bad
-    · obtain ⟨qp,ne,_,_⟩ := ordinary_mem mem
-      exact ne ((Nat.prime_dvd_prime_iff_eq Nat.prime_two qp).mp two).symm
-  change (∀ q ∈ insert (2^a) (insert (17^e) P), 0<q) ∧ _
-  refine ⟨?_,?_,?_⟩
-  · intro q hq
-    rcases Finset.mem_insert.mp hq with rfl | rest
-    · positivity
-    rcases Finset.mem_insert.mp rest with rfl | rest
-    · positivity
-    exact (ordinary_mem rest).1.pos
-  · change (∏ q ∈ insert (2^a) (insert (17^e) P),(q+1))=2*∏q ∈ insert (2^a) (insert (17^e) P),q
-    simp only [Finset.prod_insert no2,Finset.prod_insert no17]
-    rw [pow_succ] at E
-    linear_combination E
-  · change (∏q ∈ insert (2^a) (insert (17^e) P),q)=n
-    rw [Finset.prod_insert no2,Finset.prod_insert no17]
-    have eqS : n.primeFactors=insert 2 (insert 17 P) := by ext q; simp [P,ordinaryPrimes,m2,m17]
-    have n2 : 2 ∉ insert 17 P := by simp [P,ordinaryPrimes]
-    have n17 : 17 ∉ P := by simp [P,ordinaryPrimes]
-    have z := (Nat.prod_primeFactors_pow_factorization h.2.ne').symm
-    rw [eqS,Finset.prod_insert n2,Finset.prod_insert n17,Nat.factorization_def n Nat.prime_two] at z
-    convert z using 2
-    apply congrArg (17^e*·)
-    apply Finset.prod_congr rfl
-    intro q hq
-    obtain ⟨qp,q2,q17,qn⟩ := ordinary_mem hq
-    rw [simple _ (Nat.mem_primeFactors.mpr ⟨qp,qn,h.2.ne'⟩) q2 q17,pow_one]
+  exact general_balance_weights h rep
 
 /-- If a new weight must appear just past each breached cutoff, and one
 small representative bounds its entire class, a finite number of classes
@@ -8350,13 +8648,10 @@ private lemma weight_loss (S : Finset ℕ) :
     rw [ratio]
     nlinarith [mul_nonneg spos (by positivity : 0≤1/((w:ℚ)+1))]
 
-/-- A candidate with an unaccounted weight past K must have one before the
-next cutoff. The integer gap in the partial divisor-sum product is at least one. -/
-theorem weight_gap_of_uniform_tail {W : Finset ℕ} {C : ℕ} (pos : ∀ w ∈ W, 0<w)
-    (balance : (∏ w ∈ W,(w+1)) = 2*∏ w ∈ W,w)
-    (tail : ∀ H : ℕ, (H:ℚ)*(∑ w ∈ W.filter (fun w => H<w),1/((w:ℚ)+1))≤C)
-    (K : ℕ) (large : ∃ w ∈ W, K<w) :
-    ∃ x ∈ W, K<x ∧ x≤2*C*K.factorial+1 := by
+private lemma next_weight_from_small_tail {W : Finset ℕ} (G : ℕ → ℕ) (pos : ∀ w ∈ W, 0<w)
+    (balance : (∏ w ∈ W,(w+1))=2*∏ w ∈ W,w)
+    (tail : ∀ K : ℕ, (2*(K.factorial:ℚ))*(∑ w ∈ W.filter (fun w => G K<w),1/((w:ℚ)+1))<1)
+    (K : ℕ) (large : ∃ w ∈ W, K<w) : ∃ x ∈ W, K<x ∧ x≤G K := by
   classical
   let A := W.filter (fun x => x≤K)
   let T := W.filter (fun x => ¬x≤K)
@@ -8401,7 +8696,7 @@ theorem weight_gap_of_uniform_tail {W : Finset ℕ} {C : ℕ} (pos : ∀ w ∈ W
   have div := Finset.prod_dvd_prod_of_subset _ _ (fun x:ℕ => x) sub
   rw [Finset.prod_Ico_id_eq_factorial] at div
   have du : (D:ℚ)≤(K.factorial:ℚ) := by exact_mod_cast Nat.le_of_dvd (Nat.factorial_pos K) div
-  let H := 2*C*K.factorial+1
+  let H := G K
   by_contra! fail
   have inc : T ⊆ W.filter (fun x => H<x) := by
     intro x hx
@@ -8412,10 +8707,26 @@ theorem weight_gap_of_uniform_tail {W : Finset ℕ} {C : ℕ} (pos : ∀ w ∈ W
   have big : 1≤(2*(K.factorial:ℚ))*sh := gap.trans
     (mul_le_mul (by linarith : 2*(D:ℚ)≤2*K.factorial) le
       (Finset.sum_nonneg (fun _ _ => by positivity)) (by positivity))
-  have te : (H:ℚ)*sh≤C := tail H
-  have up := mul_le_mul_of_nonneg_left te (by positivity : 0≤2*(K.factorial:ℚ))
-  have dn := mul_le_mul_of_nonneg_left big (by positivity : 0≤(H:ℚ))
-  have hh : (H:ℚ)=2*(C:ℚ)*(K.factorial:ℚ)+1 := by dsimp [H]; push_cast; ring
+  exact (not_lt_of_ge big) (tail K)
+
+/-- A candidate with an unaccounted weight past K must have one before the
+next cutoff. The integer gap in the partial divisor-sum product is at least one. -/
+theorem weight_gap_of_uniform_tail {W : Finset ℕ} {C : ℕ} (pos : ∀ w ∈ W, 0<w)
+    (balance : (∏ w ∈ W,(w+1)) = 2*∏ w ∈ W,w)
+    (tail : ∀ H : ℕ, (H:ℚ)*(∑ w ∈ W.filter (fun w => H<w),1/((w:ℚ)+1))≤C)
+    (K : ℕ) (large : ∃ w ∈ W, K<w) :
+    ∃ x ∈ W, K<x ∧ x≤2*C*K.factorial+1 := by
+  classical
+  let G := fun k : ℕ => 2*C*k.factorial+1
+  apply next_weight_from_small_tail G pos balance _ K large
+  intro k
+  let sh := ∑ x ∈ W.filter (fun x => G k<x),1/((x:ℚ)+1)
+  change 2*(k.factorial:ℚ)*sh<1
+  by_contra! big
+  have te : (G k:ℚ)*sh≤C := tail (G k)
+  have up := mul_le_mul_of_nonneg_left te (by positivity : 0≤2*(k.factorial:ℚ))
+  have dn := mul_le_mul_of_nonneg_left big (by positivity : 0≤(G k:ℚ))
+  have hh : (G k:ℚ)=2*(C:ℚ)*(k.factorial:ℚ)+1 := by dsimp [G]; push_cast; ring
   nlinarith only [dn,up,hh]
 
 open Classical in
@@ -8552,14 +8863,173 @@ theorem successor_forest_dyadic_moment {z : ℕ} (zlo : 2≤z) (P L : Finset ℕ
   change (∑ p ∈ P,f p) ≤64
   linarith
 
-/-- The reciprocal mass of all large simple primes has uniform dyadic
-decay when z is the only repeated odd prime. The injective child construction comes
-from @adammcarter (#1834). Related reciprocal tails in @ubuwaits
-(#23976) depend on the number of exceptional vertices. -/
-theorem reciprocal_tail_of_unique_repeated {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
-    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = z) (J : ℕ) :
-    (∑ p ∈ ((n.primeFactors.erase 2).erase z).filter (fun p => 2^J<p), (1:ℚ)/p)
-      ≤ 64*(2/3:ℚ)^J := by
+private lemma terminal_count_in_band {z : ℕ} (zlo : 2≤z) (S : Finset ℕ) (j : ℕ)
+    (pos : ∀ p ∈ S, 2<p) (cut : ∀ p ∈ S, p ≤ 2^(j+1))
+    (form : ∀ p ∈ S, ∃ u k : ℕ, p+1=2^(u+1)*z^k) : S.card ≤ (j+1)^2 := by
+  classical
+  choose! u k sh using form
+  let code := fun p : ℕ => (u p,k p)
+  have inj : Set.InjOn code (S:Set ℕ) := by
+    intro x hx y hy eq
+    have a : u x=u y := congrArg Prod.fst eq
+    have b : k x=k y := congrArg Prod.snd eq
+    have e := sh x hx
+    rw [a,b,← sh y hy] at e
+    omega
+  have map (p : ℕ) (hp : p ∈ S) : code p ∈ Finset.range (j+1) ×ˢ Finset.range (j+1) := by
+    have pp := pos p hp
+    have a : p+1=2*(2^(u p)*z^(k p)) := by rw [sh p hp,pow_succ]; ring
+    have lo : 2^(u p+k p) ≤ p-1 := calc
+      _ = 2^(u p)*2^(k p) := pow_add _ _ _
+      _ ≤ 2^(u p)*z^(k p) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left zlo _)
+      _ ≤ _ := by omega
+    have lim := (Nat.pow_lt_pow_iff_right (by decide : 1<2)).mp
+      (lo.trans_lt (show p-1<2^(j+1) by have := cut p hp; omega))
+    exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr (show u p<j+1 by omega),Finset.mem_range.mpr (show k p<j+1 by omega)⟩
+  have card := Finset.card_le_card_of_injOn (s:=S) (t:=Finset.range (j+1) ×ˢ Finset.range (j+1)) code map inj
+  simpa [pow_two] using card
+
+/-- Only quadratically many ordinary primes can occur in a single dyadic
+interval, independently of the size of the repeated prime or the number of leaves.
+Nonterminal vertices below the upper endpoint inject below the lower endpoint. -/
+theorem successor_forest_band_count {z : ℕ} (zlo : 2≤z) (P L : Finset ℕ) (g : ℕ → ℕ)
+    (pos : ∀ p ∈ P, 2<p)
+    (shape : ∀ p ∈ L, ∃ u k : ℕ, p+1=2^(u+1)*z^k)
+    (child : ∀ p ∈ P\L, g p ∈ P ∧ 2*(g p-1) ≤ p-1)
+    (unique : Set.InjOn g (↑(P\L) : Set ℕ)) (j : ℕ) :
+    (P.filter (fun p => 2^j<p ∧ p≤2^(j+1))).card ≤ (j+1)^2 := by
+  classical
+  let A := P.filter (fun p => p ≤ 2^(j+1))
+  let R := P.filter (fun p => p ≤ 2^j)
+  let B := P.filter (fun p => 2^j<p ∧ p≤2^(j+1))
+  let U := A.filter (fun p => p ∈ L)
+  let V := A.filter (fun p => p ∉ L)
+  have splitL : U.card+V.card=A.card := Finset.card_filter_add_card_filter_not (s:=A) (fun p => p∈L)
+  have a : A.filter (fun p => p≤2^j) = R := by
+    ext p
+    have d : 2^j≤2^(j+1) := Nat.pow_le_pow_right (by decide) (by omega)
+    simp only [A,R,Finset.mem_filter]
+    constructor <;> rintro ⟨h,t⟩
+    · exact ⟨h.1,t⟩
+    · exact ⟨⟨h,t.trans d⟩,t⟩
+  have b : A.filter (fun p => ¬p≤2^j) = B := by
+    ext p
+    simp [A,B,and_assoc,and_comm]
+  have splitB := Finset.card_filter_add_card_filter_not (s:=A) (fun p => p≤2^j)
+  rw [a,b] at splitB
+  have lo := terminal_count_in_band zlo U j
+    (fun p hp => pos p (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).1)
+    (fun _ hp => (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).2)
+    (fun p hp => shape p (Finset.mem_filter.mp hp).2)
+  have sub (p : ℕ) (hp : p ∈ V) : p ∈ P\L := by
+    obtain ⟨ha,nl⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_sdiff.mpr ⟨(Finset.mem_filter.mp ha).1,nl⟩
+  have map (p : ℕ) (hp : p ∈ V) : g p ∈ R := by
+    obtain ⟨gp,l⟩ := child p (sub p hp)
+    have cut := (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).2
+    have gpPos := pos _ gp
+    have pPos := pos _ (Finset.mem_sdiff.mp (sub p hp)).1
+    rw [pow_succ] at cut
+    exact Finset.mem_filter.mpr ⟨gp,by omega⟩
+  have card := Finset.card_le_card_of_injOn (s:=V) (t:=R) g map
+    (fun x hx y hy e => unique (sub x hx) (sub y hy) e)
+  change B.card ≤ _
+  omega
+
+/-- Quadratic counts in successive dyadic bands give the exact elementary
+envelope coming from the tail of the arithmetico-geometric series. -/
+theorem near_harmonic_bound_of_dyadic_counts (P : Finset ℕ)
+    (band : ∀ j : ℕ, (P.filter (fun p => 2^j<p ∧ p≤2^(j+1))).card ≤ (j+1)^2) (J : ℕ) :
+    (∑ p ∈ P.filter (fun p => 2^J<p), (1:ℚ)/p)
+      ≤ (2*(J:ℚ)^2+8*J+12)/(2:ℚ)^J := by
+  classical
+  let T := fun j : ℕ => P.filter (fun p => 2^j<p)
+  let B := fun j : ℕ => P.filter (fun p => 2^j<p ∧ p≤2^(j+1))
+  let R := fun j : ℕ => (2*(j:ℚ)^2+8*j+12)/(2:ℚ)^j
+  have step (j : ℕ) : (((j+1:ℕ):ℚ)^2)/(2:ℚ)^j+R (j+1)=R j := by
+    dsimp [R]
+    push_cast
+    rw [pow_succ]
+    field_simp
+    ring
+  have slice (j : ℕ) : (∑ p ∈ B j,(1:ℚ)/p) ≤ (((j+1:ℕ):ℚ)^2)/(2:ℚ)^j := calc
+    _ ≤ ∑ _p ∈ B j,(1:ℚ)/(2:ℚ)^j := by
+      apply Finset.sum_le_sum
+      intro p hp
+      apply one_div_le_one_div_of_le (by positivity)
+      exact_mod_cast (Finset.mem_filter.mp hp).2.1.le
+    _ = ((B j).card:ℚ)/(2:ℚ)^j := by simp [div_eq_mul_inv]
+    _ ≤ _ := by
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      exact_mod_cast band j
+  have run (l j : ℕ) (cover : ∀ p ∈ P,p≤2^(j+l)) : (∑ p ∈ T j,(1:ℚ)/p) ≤ R j := by
+    induction l generalizing j with
+    | zero =>
+      have emp : T j=∅ := Finset.eq_empty_iff_forall_notMem.mpr (by
+        intro p hp
+        obtain ⟨pm,gt⟩ := Finset.mem_filter.mp hp
+        have := cover p pm
+        simp only [Nat.add_zero] at this
+        omega)
+      rw [emp,Finset.sum_empty]
+      dsimp [R]
+      positivity
+    | succ l ih =>
+      have next := ih (j+1) (by simpa only [show j+1+l=j+(l+1) by omega] using cover)
+      have a : (T j).filter (fun p => p≤2^(j+1))=B j := by
+        ext p; simp [T,B,and_assoc]
+      have b : (T j).filter (fun p => ¬p≤2^(j+1))=T (j+1) := by
+        ext p
+        have up : 2^j ≤ 2^(j+1) := Nat.pow_le_pow_right (by decide) (by omega)
+        simp only [T,Finset.mem_filter,not_le]
+        constructor
+        · rintro ⟨⟨pm,_⟩,gt⟩; exact ⟨pm,gt⟩
+        · rintro ⟨pm,gt⟩; exact ⟨⟨pm,up.trans_lt gt⟩,gt⟩
+      have sum := Finset.sum_filter_add_sum_filter_not (T j) (fun p => p≤2^(j+1)) (fun p => (1:ℚ)/p)
+      rw [a,b] at sum
+      rw [←sum,←step]
+      exact add_le_add (slice _) next
+  apply run (P.sup id)
+  intro p hp
+  have lo : p≤P.sup id := Finset.le_sup (f:=id) hp
+  exact (lo.trans (show P.sup id≤J+P.sup id by omega)).trans (Nat.lt_pow_self (by decide : 1<2)).le
+
+/-- At most cubically many simple primes can occur below a dyadic cutoff. -/
+theorem cumulative_count_of_dyadic_counts (P : Finset ℕ) (pos : ∀ p ∈ P, 2<p)
+    (band : ∀ j : ℕ, (P.filter (fun p => 2^j<p ∧ p≤2^(j+1))).card ≤ (j+1)^2) (J : ℕ) :
+    (P.filter (fun p => p≤2^J)).card ≤ J^3 := by
+  classical
+  induction J with
+  | zero =>
+    have empty : P.filter (fun p => p≤2^0) = ∅ := Finset.eq_empty_iff_forall_notMem.mpr (by
+      intro p hp
+      obtain ⟨pm,le⟩ := Finset.mem_filter.mp hp
+      have := pos p pm
+      norm_num at le
+      omega)
+    rw [empty]; simp
+  | succ j ih =>
+    let A := P.filter (fun p => p≤2^(j+1))
+    have a : A.filter (fun p => p≤2^j)=P.filter (fun p => p≤2^j) := by
+      ext p
+      have up : 2^j≤2^(j+1) := Nat.pow_le_pow_right (by decide) (by omega)
+      simp only [A,Finset.mem_filter]
+      constructor
+      · rintro ⟨⟨pm,_⟩,l⟩; exact ⟨pm,l⟩
+      · rintro ⟨pm,l⟩; exact ⟨⟨pm,l.trans up⟩,l⟩
+    have b : A.filter (fun p => ¬p≤2^j)=P.filter (fun p => 2^j<p ∧ p≤2^(j+1)) := by
+      ext p; simp [A,and_assoc,and_comm]
+    have spl := Finset.card_filter_add_card_filter_not (s:=A) (fun p => p≤2^j)
+    rw [a,b] at spl
+    change A.card ≤ _
+    nlinarith [band j]
+
+private lemma unique_repeated_forest_structure {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = z) :
+    let P := (n.primeFactors.erase 2).erase z
+    ∃ (L : Finset ℕ) (g : ℕ → ℕ), (∀ p ∈ P,2<p) ∧ L ⊆ P ∧
+      (∀ p ∈ L,∃ u k : ℕ,p+1=2^(u+1)*z^k) ∧
+      (∀ p ∈ P\L,g p ∈ P ∧ 2*(g p-1)≤p-1) ∧ Set.InjOn g (↑(P\L):Set ℕ) := by
   classical
   have pr : Nat.Prime z := ((rep z).mpr rfl).1
   have z2 : z ≠ 2 := ((rep z).mpr rfl).2.1
@@ -8604,9 +9074,23 @@ theorem reciprocal_tail_of_unique_repeated {n z : ℕ} (h : Erdos1052.IsUnitaryP
     obtain ⟨xm,nl⟩ := nonleaf x hx
     obtain ⟨cp,c2,cz⟩ := (hg x).2.2.1 nl
     exact one (g x) cp c2 cz x xm y (nonleaf y hy).1 (hg x).1 (eq ▸ (hg y).1)
-  have M := successor_forest_dyadic_moment pr.two_le P L g pos (Finset.filter_subset _ _) leaf child unique
   have eq : (n.primeFactors.erase 2).erase z = P := by ext p; simp [P, and_comm, and_left_comm, and_assoc]
+  dsimp only
   rw [eq]
+  exact ⟨L,g,pos,Finset.filter_subset _ _,leaf,child,unique⟩
+
+/-- The reciprocal mass of all large simple primes has uniform dyadic
+decay when z is the only repeated odd prime. The injective child construction comes
+from @adammcarter (#1834). Related reciprocal tails in @ubuwaits
+(#23976) depend on the number of exceptional vertices. -/
+theorem reciprocal_tail_of_unique_repeated {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = z) (J : ℕ) :
+    (∑ p ∈ ((n.primeFactors.erase 2).erase z).filter (fun p => 2^J<p), (1:ℚ)/p)
+      ≤ 64*(2/3:ℚ)^J := by
+  classical
+  let P := (n.primeFactors.erase 2).erase z
+  obtain ⟨L,g,pos,sub,leaf,child,unique⟩ := unique_repeated_forest_structure h rep
+  have M := successor_forest_dyadic_moment ((rep z).mpr rfl).1.two_le P L g pos sub leaf child unique
   let S := P.filter (fun p => 2^J<p)
   let f := fun p : ℕ => (3/4:ℚ)^(p-1).log2
   have fs : (∑ p ∈ S,f p) ≤ 64 := (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
@@ -8629,6 +9113,318 @@ theorem reciprocal_tail_of_unique_repeated {n z : ℕ} (h : Erdos1052.IsUnitaryP
     _ ≤ ∑ p ∈ S,(2/3:ℚ)^J*f p := Finset.sum_le_sum point
     _ = (2/3:ℚ)^J*(∑ p ∈ S,f p) := (Finset.mul_sum ..).symm
     _ ≤ _ := by rw [mul_comm 64]; exact mul_le_mul_of_nonneg_left fs (by positivity)
+
+/-- Every dyadic band contains at most (j+1)^2 ordinary primes. The
+bound is uniform over all choices of the sole repeated odd prime. -/
+theorem ordinary_primes_per_dyadic_band {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=z) (j : ℕ) :
+    (((n.primeFactors.erase 2).erase z).filter (fun p => 2^j<p ∧ p≤2^(j+1))).card ≤ (j+1)^2 := by
+  obtain ⟨L,g,pos,_,shape,child,uniq⟩ := unique_repeated_forest_structure h rep
+  exact successor_forest_band_count ((rep z).mpr rfl).1.two_le _ L g pos shape child uniq j
+
+/-- The number of ordinary primes up to an arbitrary cutoff has cubic
+growth in its binary logarithm. -/
+theorem ordinary_count_below_of_unique_repeated {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=z) (H : ℕ) :
+    (((n.primeFactors.erase 2).erase z).filter (fun p => p≤H)).card ≤ (H.log2+1)^3 := by
+  classical
+  let P := (n.primeFactors.erase 2).erase z
+  obtain ⟨_,_,pos,_,_,_,_⟩ := unique_repeated_forest_structure h rep
+  have sub : P.filter (fun p => p≤H) ⊆ P.filter (fun p => p≤2^(H.log2+1)) := by
+    intro p hp
+    obtain ⟨pm,b⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨pm,b.trans (Nat.lt_log2_self (n:=H)).le⟩
+  exact (Finset.card_le_card sub).trans (cumulative_count_of_dyadic_counts P pos
+    (ordinary_primes_per_dyadic_band h rep) _)
+
+/-- Explicit reciprocal tail at an arbitrary positive cutoff. -/
+theorem reciprocal_tail_above_of_unique_repeated {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=z) (H : ℕ) (Hp : 0<H) :
+    (∑ p ∈ ((n.primeFactors.erase 2).erase z).filter (fun p => H<p),(1:ℚ)/p)
+      ≤ (4*(H.log2:ℚ)^2+16*H.log2+24)/(H:ℚ) := by
+  classical
+  let P := (n.primeFactors.erase 2).erase z
+  have sub : P.filter (fun p => H<p) ⊆ P.filter (fun p => 2^H.log2<p) := by
+    intro p hp
+    obtain ⟨pm,gt⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨pm,((Nat.le_log2 Hp.ne').mp (le_refl _)).trans_lt gt⟩
+  have b := near_harmonic_bound_of_dyadic_counts P (ordinary_primes_per_dyadic_band h rep) H.log2
+  apply (Finset.sum_le_sum_of_subset_of_nonneg (f:=fun p : ℕ => (1:ℚ)/p) sub (fun _ _ _ => by positivity)).trans
+  apply b.trans
+  have hg := Nat.lt_log2_self (n:=H)
+  rw [pow_succ] at hg
+  have cmp : (H:ℚ) ≤ (2:ℚ)^H.log2*2 := by exact_mod_cast hg.le
+  apply (div_le_div_iff₀ (by positivity) (by exact_mod_cast Hp)).mpr
+  have mul := mul_le_mul_of_nonneg_left cmp
+    (by positivity : 0 ≤ 2*(H.log2:ℚ)^2+8*H.log2+12)
+  nlinarith only [mul]
+
+private lemma seventeen_bound_with_count {a e B C L : ℕ} (P : Finset ℕ) (v s : ℕ → ℕ)
+    (balance : e ≤ a+1 + ∑ p ∈ P, v p) (prime : ∀ p ∈ P, p.Prime)
+    (small : ∀ p ∈ P, p≤B → v p≤C) (num : (P.filter (fun p => p≤B)).card≤C)
+    (seeds : ∀ p ∈ P, B < p → p ∣ 2^a+1 ∨ p ∣ 17^e+1)
+    (high : ∀ p ∈ P, B < p → 0 < s p ∧ 2*s p ≤ 17^L ∧ p+1=2*s p*17^(v p))
+    (mixed : (P.filter (fun p => B<p ∧ p+1 ≠ 2*17^(v p))).card ≤ C) :
+    e ≤ 4*a+4+2*C^2+2*(C^2*L) := by
+  classical
+  let Small := P.filter (fun p => p ≤ B)
+  let H := P.filter (fun p => ¬ p ≤ B)
+  let A := H.filter (fun p => p ∣ 2^a+1)
+  let R := H.filter (fun p => ¬ p ∣ 2^a+1)
+  let J := R.filter (fun p => p+1=2*17^(v p))
+  let M := R.filter (fun p => ¬ p+1=2*17^(v p))
+  have csplit : (∑ p ∈ Small,v p)+(∑ p ∈ H,v p) = ∑ p ∈ P,v p :=
+    Finset.sum_filter_add_sum_filter_not _ _ _
+  have asplit : (∑ p ∈ A,v p)+(∑ p ∈ R,v p) = ∑ p ∈ H,v p :=
+    Finset.sum_filter_add_sum_filter_not _ _ _
+  have jsplit : (∑ p ∈ J,v p)+(∑ p ∈ M,v p) = ∑ p ∈ R,v p :=
+    Finset.sum_filter_add_sum_filter_not _ _ _
+  have sb : (∑ p ∈ Small,v p) ≤ C^2 := calc
+    _ ≤ ∑ _p ∈ Small,C := Finset.sum_le_sum (fun p hp =>
+      small p (Finset.mem_filter.mp hp).1 (Finset.mem_filter.mp hp).2)
+    _ = Small.card*C := by simp
+    _ ≤ C^2 := by simpa only [pow_two] using Nat.mul_le_mul_right C num
+  have ha (p : ℕ) (hp : p ∈ A) : p ∈ P ∧ B<p ∧ p ∣ 2^a+1 := by
+    obtain ⟨hi,sd⟩ := Finset.mem_filter.mp hp
+    obtain ⟨mem,gt⟩ := Finset.mem_filter.mp hi
+    exact ⟨mem,by omega,sd⟩
+  have subA : A ⊆ (2^a+1).primeFactors := by
+    intro p hp
+    obtain ⟨mem,_,sd⟩ := ha p hp
+    exact Nat.mem_primeFactors.mpr ⟨prime p mem,sd,by positivity⟩
+  have term := (Finset.prod_dvd_prod_of_subset _ _ (fun q : ℕ => q) subA).trans
+    (Nat.prod_primeFactors_dvd (2^a+1))
+  have big (p : ℕ) (hp : p ∈ A) : 17^(v p) ≤ p := by
+    obtain ⟨mem,gt,_⟩ := ha p hp
+    obtain ⟨pos,_,shape⟩ := high p mem gt
+    have htwo := Nat.mul_le_mul_right (17^(v p)) (show 2 ≤ 2*s p by omega)
+    have nonzero : 0 < 17^(v p) := by positivity
+    omega
+  have sa := two_seed_valuation_budget v big (Nat.le_of_dvd (by positivity) term)
+  have hr (p : ℕ) (hp : p ∈ R) : p ∈ P ∧ B<p ∧ p ∣ 17^e+1 := by
+    obtain ⟨hi,abs⟩ := Finset.mem_filter.mp hp
+    obtain ⟨mem,gt⟩ := Finset.mem_filter.mp hi
+    exact ⟨mem,by omega,(seeds p mem (by omega)).resolve_left abs⟩
+  suffices e ≤ 2*(2*a)+4+2*C^2+2*(C^2*L) by omega
+  apply seventeen_exponent_additive_of_balance (a := 2*a) J M v (by omega)
+  · intro x hx y hy eq
+    have a := (Finset.mem_filter.mp hx).2
+    have b := (Finset.mem_filter.mp hy).2
+    rw [eq] at a
+    omega
+  · intro p hp
+    obtain ⟨mem,shape⟩ := Finset.mem_filter.mp hp
+    exact pure_seventeen_root_square shape (hr p mem).2.2
+  · apply (Finset.card_le_card (show M ⊆ P.filter (fun p => B<p ∧ p+1 ≠ 2*17^(v p)) by
+      intro p hp
+      obtain ⟨rm,ne⟩ := Finset.mem_filter.mp hp
+      obtain ⟨pm,gt,_⟩ := hr p rm
+      exact Finset.mem_filter.mpr ⟨pm,gt,ne⟩)).trans mixed
+  · intro p hp
+    obtain ⟨mem,gt,sd⟩ := hr p (Finset.mem_filter.mp hp).1
+    obtain ⟨pos,cap,shape⟩ := high p mem gt
+    exact seventeen_root_square_of_cap pos shape sd cap
+
+private lemma successor_count_with_budget {P : Finset ℕ} {a e B C Z : ℕ}
+    (hp : ∀ p ∈ P, 1 < p) (h2 : a = ∑ p ∈ P, (p+1).factorization 2)
+    (h17 : ∑ p ∈ P, (p+1).factorization 17 ≤ e)
+    (unit : ∀ p ∈ P, B < p → (p+1).factorization 2=1)
+    (mixed : ((P.filter (fun p => B < p)).filter (fun p => p+1 ≠ 2*17^((p+1).factorization 17))).card ≤ C)
+    (smallSum : (∑ p ∈ P.filter (fun p => ¬B<p), (p+1).factorization 2) ≤ Z)
+    (t : ℕ) : a ≤ Z + C + t + e/(t+1) := by
+  classical
+  let d := fun p : ℕ => (p+1).factorization 2
+  let k := fun p : ℕ => (p+1).factorization 17
+  let X := P.filter (fun p => B < p)
+  let S := P.filter (fun p => ¬ B < p)
+  let Pure := fun p : ℕ => p+1 = 2*17^(k p)
+  let Y := X.filter Pure
+  let L := Y.filter (fun p => k p ≤ t)
+  let H := Y.filter (fun p => ¬ k p ≤ t)
+  have mass : a = X.card + ∑ p ∈ S, d p := by
+    have hx : ∑ p ∈ X, d p = X.card := calc
+      _ = ∑ _p ∈ X, 1 := Finset.sum_congr rfl (fun p h =>
+        unit p (Finset.mem_filter.mp h).1 (Finset.mem_filter.mp h).2)
+      _ = _ := by simp
+    rw [h2,← hx]
+    exact (Finset.sum_filter_add_sum_filter_not P (fun p => B < p) d).symm
+  have small : ∑ p ∈ S, d p ≤ Z := smallSum
+  have partition : Y.card+(X.filter (fun p => ¬ Pure p)).card = X.card :=
+    Finset.card_filter_add_card_filter_not Pure
+  have pSize : X.card ≤ Y.card + C := by
+    change (X.filter (fun p => ¬ Pure p)).card ≤ C at mixed
+    omega
+  have pieces : L.card+H.card=Y.card := Finset.card_filter_add_card_filter_not (fun p => k p ≤ t)
+  have low : L.card ≤ t := by
+    have bound := Finset.card_le_card_of_injOn (s:=L) (t:=Finset.Icc 1 t) k (by
+      intro p h
+      obtain ⟨hy,le⟩ := Finset.mem_filter.mp h
+      obtain ⟨hx,ep⟩ := Finset.mem_filter.mp hy
+      have := hp p (Finset.mem_filter.mp hx).1
+      have nz : k p ≠ 0 := by
+        intro z
+        change p+1 = 2*17^(k p) at ep
+        rw [z] at ep
+        simp at ep
+        omega
+      exact Finset.mem_Icc.mpr ⟨by omega,le⟩) (by
+      intro p ph q qh eq
+      have pe := (Finset.mem_filter.mp (Finset.mem_filter.mp ph).1).2
+      have qe := (Finset.mem_filter.mp (Finset.mem_filter.mp qh).1).2
+      change p+1=2*17^(k p) at pe
+      change q+1=2*17^(k q) at qe
+      rw [eq] at pe
+      omega)
+    simpa using bound
+  have high : H.card ≤ e/(t+1) := by
+    apply (Nat.le_div_iff_mul_le (by omega : 0<t+1)).mpr
+    calc H.card*(t+1) = ∑ _p ∈ H, (t+1) := by simp
+         _ ≤ ∑ p ∈ H, k p := Finset.sum_le_sum (fun p h => by
+           have := (Finset.mem_filter.mp h).2
+           omega)
+         _ ≤ ∑ p ∈ P, k p := Finset.sum_le_sum_of_subset (fun p h =>
+           (Finset.mem_filter.mp (Finset.mem_filter.mp (Finset.mem_filter.mp h).1).1).1)
+         _ ≤ e := h17
+  omega
+
+private lemma successor_ordinary_support_bound {n p u B : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ q, q.Prime ∧ q ≠ 2 ∧ q^2 ∣ n ↔ q=17) (mem : p ∈ ordinaryPrimes n)
+    (div : u ∣ p+1) (u2 : ¬2∣u) (u17 : ¬17∣u)
+    (cap : ∀ q ∈ n.primeFactors, ¬q ∣ 2^(padicValNat 2 n)+1 →
+      ¬q ∣ 17^(n.factorization 17)+1 → q≤B) :
+    u ≤ B^((ordinaryPrimes n).filter (fun p => p≤B)).card := by
+  classical
+  obtain ⟨pp,p2,p17,pn⟩ := ordinary_mem mem
+  have pm := Nat.mem_primeFactors.mpr ⟨pp,pn,h.2.ne'⟩
+  obtain ⟨_,simple⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated h.2.ne' rep
+  have term := Finset.dvd_prod_of_mem (fun p : ℕ => 1+p^n.factorization p) pm
+  rw [simple p pm p2 p17,pow_one,Nat.add_comm 1 p,OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul h] at term
+  have un := (Nat.odd_iff.mpr (by omega : u%2=1)).coprime_two_right.dvd_of_dvd_mul_left (div.trans term)
+  have sq : Squarefree u := Nat.squarefree_iff_prime_squarefree.mpr (by
+    intro q qp qd
+    rw [←pow_two] at qd
+    have qu := (dvd_pow_self q (by decide : 2 ≠ 0)).trans qd
+    have eq := (rep q).mp ⟨qp,fun e => u2 (e ▸ qu),qd.trans un⟩
+    exact u17 (eq ▸ qu))
+  let T := (ordinaryPrimes n).filter (fun q => q≤B)
+  have sub : u.primeFactors ⊆ T := by
+    intro q hq
+    obtain ⟨qp,qu,_⟩ := Nat.mem_primeFactors.mp hq
+    have q2 : q≠2 := fun e => u2 (e ▸ qu)
+    have q17 : q≠17 := fun e => u17 (e ▸ qu)
+    obtain ⟨qn,ban2,ban17,_⟩ := successor_sources h rep qp q2 q17 pp p2 p17 pn (qu.trans div)
+    exact Finset.mem_filter.mpr ⟨ordinary_of_dvd h.2.ne' qp q2 q17 qn,
+      cap _ (Nat.mem_primeFactors.mpr ⟨qp,qn,h.2.ne'⟩) ban2 ban17⟩
+  have tl : 0<∏q ∈ T,q := Finset.prod_pos (fun q hq => (ordinary_mem (Finset.mem_filter.mp hq).1).1.pos)
+  have pr := Nat.le_of_dvd tl (Finset.prod_dvd_prod_of_subset _ _ (fun q:ℕ=>q) sub)
+  rw [Nat.prod_primeFactors_of_squarefree sq] at pr
+  apply pr.trans
+  simpa only [Finset.prod_const] using (Finset.prod_le_prod' (s:=T) (g:=fun _ => B)
+    (fun q hq => (Finset.mem_filter.mp hq).2))
+
+private lemma fifth_power_valuation_bound {a e X : ℕ} (x2 : 2≤X)
+    (lower : ∀ t : ℕ, a≤X^4+X^3+t+e/(t+1))
+    (upper : e≤4*a+4+2*(X^3)^2+2*((X^3)^2*(X^4+1))) :
+    a ≤ 5*X^5 := by
+  let t := X^5+3
+  have use := Nat.mul_le_mul_right (t+1) (lower t)
+  rw [Nat.add_mul] at use
+  have trunc := Nat.div_mul_le_self e (t+1)
+  have eq : a*(t+1)=a*X^5+4*a := by dsimp [t]; ring
+  rw [eq] at use
+  have ub : a*X^5 ≤ (X^4+X^3+t)*(t+1)+4+2*(X^3)^2+2*((X^3)^2*(X^4+1)) := by omega
+  have poly : (X^4+X^3+t)*(t+1)+4+2*(X^3)^2+2*((X^3)^2*(X^4+1)) ≤ (5*X^5)*X^5 := by
+    obtain ⟨v,rfl⟩ := Nat.exists_eq_add_of_le x2
+    dsimp [t]
+    ring_nf
+    omega
+  exact (Nat.le_of_mul_le_mul_right (ub.trans poly) (by positivity : 0<X^5))
+
+/-- In the even-exponent repeated-17 branch, a bound on primes outside
+both seed terms bounds the binary exponent by a polynomial in the
+binary logarithm of that bound. -/
+theorem exponent_bound_polylog_of_outside_cap {n B : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rep : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=17)
+    (av : Even (padicValNat 2 n)) (ev : Even (n.factorization 17)) (b2 : 2 ≤ B)
+    (cap : ∀ p ∈ n.primeFactors, ¬p ∣ 2^(padicValNat 2 n)+1 →
+      ¬p ∣ 17^(n.factorization 17)+1 → p≤B) :
+    padicValNat 2 n ≤ 5*(B.log2+1)^5 := by
+  classical
+  let X := B.log2+1
+  let a := padicValNat 2 n
+  let e := n.factorization 17
+  let P := ordinaryPrimes n
+  let v := fun p : ℕ => (p+1).factorization 17
+  let s := fun p : ℕ => ordCompl[17] ((p+1)/2)
+  have x2 : 2≤X := by
+    have := (Nat.le_log2 (by omega : B≠0)).mpr (show 2^1≤B by omega)
+    dsimp [X]; omega
+  have num : (P.filter (fun p => p≤B)).card ≤ X^3 :=
+    ordinary_count_below_of_unique_repeated h rep B
+  have bd : B+1≤2^X := Nat.lt_log2_self
+  have b17 : B≤17^X := (Nat.le_succ _).trans (bd.trans (Nat.pow_le_pow_left (by decide) X))
+  have dv := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_dvd_of_isUnitaryPerfect h
+  have ap := (Nat.prime_two.dvd_iff_one_le_factorization h.2.ne').mp dv
+  rw [Nat.factorization_def n Nat.prime_two] at ap
+  have pr : Nat.Prime 17 := by decide
+  have es := (pr.pow_dvd_iff_le_factorization h.2.ne').mp ((rep 17).mpr rfl).2.2
+  have ep : 0<e := by dsimp [e]; omega
+  obtain ⟨two,lo,hi⟩ := kernel_exponent_sums h rep (a:=a) (e:=e) rfl rfl ap ep
+  have shape (p : ℕ) (hp : p ∈ P) (big : B<p) := large_ordinary_shape h rep rfl rfl av ev cap hp big
+  have seeds (p : ℕ) (hp : p ∈ P) (big : B<p) : p ∣ 2^a+1 ∨ p ∣ 17^e+1 := by
+    by_contra! neg
+    obtain ⟨pp,_,_,pn⟩ := ordinary_mem hp
+    exact big.not_ge (cap p (Nat.mem_primeFactors.mpr ⟨pp,pn,h.2.ne'⟩) neg.1 neg.2)
+  let Mixed := P.filter (fun p => B<p ∧ p+1≠2*17^(v p))
+  have mixed : Mixed.card≤X^3 := by
+    have oc : (outsidePrimes n) ⊆ P.filter (fun p => p≤B) := by
+      intro p hp
+      obtain ⟨pm,n2,n17⟩ := Finset.mem_filter.mp hp
+      obtain ⟨pp,_,_,pn⟩ := ordinary_mem pm
+      exact Finset.mem_filter.mpr ⟨pm,cap p (Nat.mem_primeFactors.mpr ⟨pp,pn,h.2.ne'⟩) n2 n17⟩
+    apply (le_trans _ ((Finset.card_le_card oc).trans num))
+    apply count_supplied_orders h rep Mixed id
+    intro p hp
+    obtain ⟨pm,big,ne⟩ := Finset.mem_filter.mp hp
+    obtain ⟨pp,p2,_,_⟩ := ordinary_mem pm
+    have four := root_mod_four pp p2 av ev (seeds p pm big)
+    obtain ⟨q,qm,edge⟩ := outside_child h rep pm four ne
+    exact ⟨p,pm,q,qm,edge,rfl⟩
+  have smallSum : ∑ p ∈ P.filter (fun p => ¬B<p), (p+1).factorization 2 ≤ X^4 := calc
+    _ ≤ ∑ _p ∈ P.filter (fun p => ¬B<p), X := Finset.sum_le_sum (fun p hp => by
+      have b := (Finset.mem_filter.mp hp).2
+      apply Nat.factorization_le_of_le_pow
+      exact (show p+1≤B+1 by omega).trans bd)
+    _ = (P.filter (fun p => p≤B)).card*X := by simp
+    _ ≤ X^4 := by simpa only [pow_succ X 3] using Nat.mul_le_mul_right X num
+  have small (p : ℕ) (_ : p∈P) (pb : p≤B) : v p ≤ X^3 := by
+    have x3 : X ≤ X^3 := Nat.le_self_pow (by decide) X
+    apply le_trans _ x3
+    apply Nat.factorization_le_of_le_pow
+    exact (Nat.succ_le_succ pb).trans (bd.trans (Nat.pow_le_pow_left (by decide) X))
+  have high (p : ℕ) (hp : p∈P) (big : B<p) :
+      0<s p ∧ 2*s p≤17^(X^4+1) ∧ p+1=2*s p*17^(v p) := by
+    obtain ⟨_,sp,_,sh,sd,s2,s17⟩ := shape p hp big
+    have odd := Nat.odd_iff.mp ((ordinary_mem hp).1.odd_of_ne_two (ordinary_mem hp).2.1)
+    have sd' : s p ∣ p+1 := sd.trans (Nat.div_dvd_of_dvd (by omega : 2 ∣ p+1))
+    have b := successor_ordinary_support_bound h rep hp sd' s2 s17 cap
+    have ub : s p≤17^(X^4) := calc
+      _ ≤ B^((P.filter (fun p => p≤B)).card) := b
+      _ ≤ B^(X^3) := Nat.pow_le_pow_right (by omega) num
+      _ ≤ (17^X)^(X^3) := Nat.pow_le_pow_left b17 _
+      _ = _ := by rw [←pow_mul]; congr 1; ring
+    have twice : 2*s p≤17^(X^4+1) := by
+      rw [pow_succ,Nat.mul_comm _ 17]
+      exact Nat.mul_le_mul (by decide) ub
+    exact ⟨sp,twice,sh⟩
+  have upper := seventeen_bound_with_count P v s hi (fun p hp => (ordinary_mem hp).1)
+    small num seeds high mixed
+  apply fifth_power_valuation_bound x2 _ upper
+  intro t
+  apply successor_count_with_budget (B:=B) (P:=P) (fun p hp => (ordinary_mem hp).1.one_lt)
+    two lo (fun p hp big => (shape p hp big).1) _ smallSum t
+  simpa only [Finset.filter_filter] using mixed
+
 
 /-- A cap on the outside prime count and on the number of divisors of
 the odd part of the binary exponent suffices for finiteness. -/
@@ -8751,6 +9547,305 @@ theorem finite_even_repeated_seventeen_iff_outside_count :
     apply (Set.finite_Iic N).subset
     intro n hn
     exact upper n hn.1 hn.2.1 hn.2.2.1 hn.2.2.2 (bound n hn)
+
+private lemma filtered_reciprocal_insert (S : Finset ℕ) (x J : ℕ) :
+    (∑ p ∈ (insert x S).filter (fun p => 2^J<p),1/((p:ℚ)+1)) ≤
+    (2/3:ℚ)^J + ∑ p ∈ S.filter (fun p => 2^J<p),1/((p:ℚ)+1) := by
+  classical
+  by_cases hx : x∈S
+  · rw [Finset.insert_eq_of_mem hx]
+    linarith [show 0≤(2/3:ℚ)^J by positivity]
+  by_cases high : 2^J<x
+  · rw [Finset.filter_insert,if_pos high,Finset.sum_insert (fun k => hx (Finset.mem_filter.mp k).1)]
+    apply add_le_add_left
+    calc
+      1/((x:ℚ)+1) ≤ 1/(2:ℚ)^J := by
+        apply one_div_le_one_div_of_le (by positivity)
+        exact_mod_cast (show 2^J≤x+1 by omega)
+      _ = (1/2:ℚ)^J := by rw [div_pow,one_pow]
+      _ ≤ _ := pow_le_pow_left₀ (by norm_num) (by norm_num) _
+  · rw [Finset.filter_insert,if_neg high]
+    linarith [show 0≤(2/3:ℚ)^J by positivity]
+
+private lemma uniform_next_weight :
+    ∃ G : ℕ → ℕ, ∀ {n z : ℕ}, Erdos1052.IsUnitaryPerfect n →
+      (∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=z) →
+      let W := insert (2^(padicValNat 2 n)) (insert (z^(n.factorization z)) ((n.primeFactors.erase 2).erase z))
+      ∀ K : ℕ, (∃ w ∈ W, K<w) → ∃ x ∈ W, K<x ∧ x≤G K := by
+  classical
+  have small (K : ℕ) : ∃ j : ℕ, (2/3:ℚ)^j < 1/(132*(K.factorial:ℚ)) :=
+    exists_pow_lt_of_lt_one (by positivity) (by norm_num)
+  choose J tiny using small
+  let G := fun K : ℕ => 2^(J K)
+  refine ⟨G,?_⟩
+  intro n z h rep
+  let X := 2^(padicValNat 2 n)
+  let Y := z^(n.factorization z)
+  let P := (n.primeFactors.erase 2).erase z
+  let W := insert X (insert Y P)
+  obtain ⟨pos,bal,eq⟩ := general_balance_weights h rep
+  have tail (K : ℕ) : (2*(K.factorial:ℚ))*(∑ w ∈ W.filter (fun w => G K<w),1/((w:ℚ)+1))<1 := by
+    have v := reciprocal_tail_of_unique_repeated h rep (J K)
+    have sp : (∑ p ∈ P.filter (fun p => G K<p),1/((p:ℚ)+1)) ≤ 64*(2/3:ℚ)^(J K) := by
+      apply le_trans _ v
+      apply Finset.sum_le_sum
+      intro p hp
+      have pp := (Nat.prime_of_mem_primeFactors ((Finset.mem_erase.mp (Finset.mem_erase.mp (Finset.mem_filter.mp hp).1).2).2))
+      apply one_div_le_one_div_of_le (by exact_mod_cast pp.pos)
+      linarith
+    have x := filtered_reciprocal_insert (insert Y P) X (J K)
+    have y := filtered_reciprocal_insert P Y (J K)
+    have total : (∑ w ∈ W.filter (fun w => G K<w),1/((w:ℚ)+1)) ≤ 66*(2/3:ℚ)^(J K) := by
+      dsimp only [W,G] at *
+      linarith only [x,y,sp]
+    have e := (lt_div_iff₀ (by positivity : (0:ℚ)<132*(K.factorial:ℚ))).mp (tiny K)
+    have fac : (0:ℚ)<K.factorial := by exact_mod_cast Nat.factorial_pos K
+    nlinarith only [mul_le_mul_of_nonneg_left total (show (0:ℚ)≤2*K.factorial by positivity),e]
+  exact next_weight_from_small_tail G pos bal tail
+
+private lemma separated_prefix (k start : ℕ) (F G : ℕ → ℕ) (mono : Monotone F) :
+    ∃ X : ℕ, start≤X ∧ ∀ (W : Finset ℕ),
+      (∀ K : ℕ, (∃ w ∈ W, K<w) → ∃ x ∈ W, K<x ∧ x≤G K) →
+      (∃ w∈W, X<w) → ∃ T ⊆ W, k≤T.card ∧
+      (∀ x∈T, start<x ∧ x≤X) ∧ (∀ x∈T, ∀ y∈T, x<y → F x<y) := by
+  classical
+  induction k with
+  | zero =>
+    exact ⟨start,le_rfl,fun _ _ _ => ⟨∅,Finset.empty_subset _,by simp,by simp,by simp⟩⟩
+  | succ k ih =>
+    obtain ⟨X,sx,prev⟩ := ih
+    let H := max X (F X)
+    let Y := max H (G H)
+    have xh : X≤H := le_max_left .. 
+    have hy : H≤Y := le_max_left ..
+    refine ⟨Y,sx.trans (xh.trans hy),?_⟩
+    rintro W gap ⟨w,hw,big⟩
+    obtain ⟨T,sub,num,bounds,sep⟩ := prev W gap ⟨w,hw,(xh.trans hy).trans_lt big⟩
+    obtain ⟨q,qw,hq,qb⟩ := gap H ⟨w,hw,hy.trans_lt big⟩
+    have xq := xh.trans_lt hq
+    have qt : q∉T := fun z => (not_le_of_gt xq) (bounds q z).2
+    refine ⟨insert q T,Finset.insert_subset qw sub,by simpa [Finset.card_insert_of_notMem qt] using num,?_,?_⟩
+    · intro v hv
+      rcases Finset.mem_insert.mp hv with rfl | vt
+      · exact ⟨sx.trans_lt xq,qb.trans (le_max_right ..)⟩
+      · exact ⟨(bounds v vt).1,(bounds v vt).2.trans (xh.trans hy)⟩
+    · intro a ha b hb ab
+      rcases Finset.mem_insert.mp ha with rfl | at'
+      · rcases Finset.mem_insert.mp hb with rfl | bt
+        · omega
+        · have := (bounds b bt).2
+          omega
+      · rcases Finset.mem_insert.mp hb with rfl | bt
+        · exact ((mono (bounds a at').2).trans (le_max_right X (F X))).trans_lt hq
+        · exact sep a at' b bt ab
+
+/-- Uniformly in the repeated odd prime, arbitrarily large candidates must
+already contain any prescribed number of widely separated simple odd primes
+below a common finite cutoff. -/
+theorem separated_simple_primes_below (k start : ℕ) (F : ℕ → ℕ) (mono : Monotone F) :
+    ∃ X U : ℕ, ∀ {n z : ℕ}, Erdos1052.IsUnitaryPerfect n →
+      (∀ p, p.Prime ∧ p≠2 ∧ p^2 ∣ n ↔ p=z) → U<n →
+      ∃ T ⊆ (n.primeFactors.erase 2).erase z, k≤T.card ∧
+        (∀ p∈T, start<p ∧ p≤X) ∧ (∀ p∈T, ∀ q∈T, p<q → F p<q) := by
+  classical
+  obtain ⟨G,gap⟩ := uniform_next_weight
+  obtain ⟨X,_,witnesses⟩ := separated_prefix (k+2) start F G mono
+  refine ⟨X,X.factorial,?_⟩
+  intro n z h rep big
+  let A := 2^(padicValNat 2 n)
+  let B := z^(n.factorization z)
+  let P := (n.primeFactors.erase 2).erase z
+  let W := insert A (insert B P)
+  obtain ⟨pos,_,prod⟩ := general_balance_weights h rep
+  have large : ∃ w∈W, X<w := by
+    by_contra! small
+    have sub : W ⊆ Finset.Ico 1 (X+1) := fun w hw => Finset.mem_Ico.mpr ⟨pos w hw,Nat.lt_succ_of_le (small w hw)⟩
+    have dv := Finset.prod_dvd_prod_of_subset _ _ (fun p : ℕ => p) sub
+    rw [Finset.prod_Ico_id_eq_factorial] at dv
+    change (∏ w ∈ W,w)=n at prod
+    rw [prod] at dv
+    exact (not_le_of_gt big) (Nat.le_of_dvd (Nat.factorial_pos _) dv)
+  obtain ⟨T,tw,tc,bounds,sep⟩ := witnesses W (gap h rep) large
+  let S := (T.erase A).erase B
+  have st : S ⊆ T := fun p hp => (Finset.mem_erase.mp (Finset.mem_erase.mp hp).2).2
+  have sp : S ⊆ P := by
+    intro p hp
+    obtain ⟨pb,ha⟩ := Finset.mem_erase.mp hp
+    obtain ⟨pa,ht⟩ := Finset.mem_erase.mp ha
+    exact ((Finset.mem_insert.mp ((Finset.mem_insert.mp (tw ht)).resolve_left pa)).resolve_left pb)
+  have cardA := Finset.pred_card_le_card_erase (s:=T) (a:=A)
+  have cardB := Finset.pred_card_le_card_erase (s:=T.erase A) (a:=B)
+  refine ⟨S,sp,?_,fun p hp => bounds p (st hp),fun p hp q hq => sep p (st hp) q (st hq)⟩
+  dsimp only [S] at *
+  omega
+
+private lemma separated_card_le_cover {T A : Finset ℕ} {F : ℕ → ℕ} (mono : Monotone F)
+    (sep : ∀ x∈T, ∀ y∈T, x<y → F x<y)
+    (cover : ∀ x∈T, ∃ b∈A, b≤x ∧ x≤F b) : T.card≤A.card := by
+  classical
+  choose! L memL low up using cover
+  apply Finset.card_le_card_of_injOn L memL
+  intro x hx y hy eq
+  rcases lt_trichotomy x y with xy | same | yx
+  · exact False.elim ((not_le_of_gt (sep x hx y hy xy)) ((up y hy).trans (mono (eq ▸ low x hx))))
+  · exact same
+  · exact False.elim ((not_le_of_gt (sep y hy x hx yx)) ((up x hx).trans (mono (eq.symm ▸ low y hy))))
+
+/-- Boundedly many arbitrarily placed size intervals [b,F(b)] can cover
+all the simple odd prime divisors of only finitely many such candidates. -/
+theorem bounded_of_prime_intervals (k : ℕ) (F : ℕ → ℕ) (mono : Monotone F) :
+    ∃ U : ℕ, ∀ {n z : ℕ}, Erdos1052.IsUnitaryPerfect n →
+      (∀ p, p.Prime ∧ p≠2 ∧ p^2 ∣ n ↔ p=z) →
+      (∃ A : Finset ℕ, A.card≤k ∧ ∀ p ∈ (n.primeFactors.erase 2).erase z,
+        ∃ b ∈ A, b≤p ∧ p≤F b) → n≤U := by
+  obtain ⟨_,U,large⟩ := separated_simple_primes_below (k+1) 0 F mono
+  refine ⟨U,?_⟩
+  rintro n z h rep ⟨A,small,cover⟩
+  by_contra! big
+  obtain ⟨T,sub,count,_,sep⟩ := large h rep big
+  have := separated_card_le_cover mono sep (fun p hp => cover p (sub hp))
+  omega
+
+private lemma count_small_divisors (w b X : ℕ) :
+    (w.divisors.filter (fun d => b*d≤X)).card ≤
+      2^(w.divisors.filter (fun M => IsPrimePow M ∧ b*M≤X)).card := by
+  classical
+  let T := w.divisors.filter (fun M => IsPrimePow M ∧ b*M≤X)
+  let S := w.divisors.filter (fun d => b*d≤X)
+  let F := fun x : ℕ => T.filter (fun M => M∣x)
+  have reconstruct (x y : ℕ) (hx : x∈S) (same : F x ⊆ F y) : x∣y := by
+    obtain ⟨xw,small⟩ := Finset.mem_filter.mp hx
+    apply (Nat.dvd_iff_prime_pow_dvd_dvd _ _).mpr
+    intro p k pp pk
+    cases k with
+    | zero => simp
+    | succ j =>
+      have power := (isPrimePow_nat_iff _).mpr ⟨p,j+1,pp,Nat.succ_pos _,rfl⟩
+      have dw := Nat.mem_divisors.mpr ⟨pk.trans (Nat.mem_divisors.mp xw).1,(Nat.mem_divisors.mp xw).2⟩
+      have cut := (Nat.mul_le_mul_left b (Nat.le_of_dvd (Nat.pos_of_mem_divisors xw) pk)).trans small
+      exact (Finset.mem_filter.mp (same (Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨dw,power,cut⟩,pk⟩))).2
+  have count := Finset.card_le_card_of_injOn (s:=S) (t:=T.powerset) F
+    (fun _ _ => Finset.mem_powerset.mpr (Finset.filter_subset _ _))
+    (fun x hx y hy e => Nat.dvd_antisymm (reconstruct x y hx e.le) (reconstruct y x hy e.ge))
+  simpa [S,T] using count
+
+/-- All sufficiently large candidates on the even repeated-17 branch already
+have more than K outside primes below a common finite bound B. -/
+theorem many_outside_primes_below (K : ℕ) :
+    ∃ B U : ℕ, ∀ {n : ℕ}, Erdos1052.IsUnitaryPerfect n →
+      (∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=17) → Even (padicValNat 2 n) → Even (n.factorization 17) →
+      U<n → K<(((n.primeFactors.erase 2).erase 17).filter (fun p =>
+        (¬p∣2^(padicValNat 2 n)+1 ∧ ¬p∣17^(n.factorization 17)+1) ∧ p≤B)).card := by
+  classical
+  let D := K+2^(2*K)+2^K
+  have mono : Monotone (fun x : ℕ => (17:ℕ)^x) := fun _ _ le => Nat.pow_le_pow_right (by decide) le
+  obtain ⟨X,U,supply⟩ := separated_simple_primes_below (D+1) 0 _ mono
+  refine ⟨17^X+2,U,?_⟩
+  intro n h rep av ev big
+  rw [← Finset.filter_filter]
+  change K < ((outsidePrimes n).filter (fun p => p≤17^X+2)).card
+  by_contra! cap
+  let L := (outsidePrimes n).filter (fun p => p≤17^X+2)
+  let a := padicValNat 2 n
+  let e := n.factorization 17
+  have ad := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_dvd_of_isUnitaryPerfect h
+  have ap := (Nat.prime_two.dvd_iff_one_le_factorization h.2.ne').mp ad
+  rw [Nat.factorization_def n Nat.prime_two] at ap
+  have ep := (Nat.Prime.pow_dvd_iff_le_factorization (by decide : Nat.Prime 17) h.2.ne').mp ((rep 17).mpr rfl).2.2
+  obtain ⟨i,m,mo,ea⟩ := Nat.exists_eq_two_pow_mul_odd (by dsimp [a]; omega : a≠0)
+  obtain ⟨t,w,wo,ee⟩ := Nat.exists_eq_two_pow_mul_odd (by dsimp [e]; omega : e≠0)
+  have hi : 0 < i := by
+    by_contra! bad
+    rw [show i=0 by omega,pow_zero,one_mul] at ea
+    exact (Nat.not_even_iff_odd.mpr mo) (ea ▸ av)
+  have bm := (local_binary_prime_power_budget (X:=X) h rep hi ea mo).trans (Nat.mul_le_mul_left 2 cap)
+  have ew := (local_seventeen_prime_powers (X:=X) h rep ev ee wo).trans cap
+  let A := (m.divisors.filter (fun d => 2^i*d≤X)).image (fun d => 2^(i+1)*d)
+  let E := (w.divisors.filter (fun d => 2^t*d≤X)).image (fun d => 2^(t+1)*d)
+  have ac : A.card ≤ 2^(2*K) := Finset.card_image_le.trans ((count_small_divisors ..).trans
+    (Nat.pow_le_pow_right (by decide) bm))
+  have ec : E.card ≤ 2^K := Finset.card_image_le.trans ((count_small_divisors ..).trans
+    (Nat.pow_le_pow_right (by decide) ew))
+  obtain ⟨T,sub,count,cut,sep⟩ := supply h rep big
+  have cover (p : ℕ) (hp : p∈T) : ∃ b∈(L∪A)∪E, b≤p ∧ p≤17^b := by
+    have pm := sub hp
+    obtain ⟨pp,p2,_,_⟩ := ordinary_mem pm
+    have small := (cut p hp).2
+    by_cases bin : p∣2^a+1
+    · obtain ⟨d,hd,_,_,low,up⟩ := root_order_class (b:=2) (t:=i) (by decide) mo pp p2 (ea ▸ bin)
+      have sz := (Nat.mul_le_mul_right d (Nat.pow_le_pow_right (by decide : 0<2) (Nat.le_succ i))).trans (low.le.trans small)
+      exact ⟨_,Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨d,Finset.mem_filter.mpr ⟨hd,sz⟩,rfl⟩)),
+        low.le,up.trans (Nat.pow_le_pow_left (by decide) _)⟩
+    by_cases fer : p∣17^e+1
+    · obtain ⟨d,hd,_,_,low,up⟩ := root_order_class (b:=17) (t:=t) (by decide) wo pp p2 (ee ▸ fer)
+      have sz := (Nat.mul_le_mul_right d (Nat.pow_le_pow_right (by decide : 0<2) (Nat.le_succ t))).trans (low.le.trans small)
+      exact ⟨_,Finset.mem_union_right _ (Finset.mem_image.mpr ⟨d,Finset.mem_filter.mpr ⟨hd,sz⟩,rfl⟩),low.le,up⟩
+    have xp : X<17^X := Nat.lt_pow_self (by decide : 1<17)
+    have pl : p∈L := Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨pm,bin,fer⟩,by omega⟩
+    exact ⟨p,Finset.mem_union_left _ (Finset.mem_union_left _ pl),le_rfl,(Nat.lt_pow_self (by decide : 1<17)).le⟩
+  have tc := separated_card_le_cover mono sep cover
+  have union : ((L∪A)∪E).card ≤ D := (Finset.card_union_le ..).trans (Nat.add_le_add
+    ((Finset.card_union_le ..).trans (Nat.add_le_add cap ac)) ec)
+  omega
+
+/-- Uniformly in n, every sufficiently large candidate in this family has
+many outside primes that are widely separated and all lie below a fixed
+cutoff. The separation rule can grow arbitrarily rapidly. -/
+theorem separated_outside_primes_below (k start : ℕ) (F : ℕ → ℕ) (mono : Monotone F) :
+    ∃ X U : ℕ, ∀ {n : ℕ}, Erdos1052.IsUnitaryPerfect n →
+      (∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=17) → Even (padicValNat 2 n) → Even (n.factorization 17) →
+      U<n → ∃ T ⊆ ((n.primeFactors.erase 2).erase 17).filter (fun p =>
+        ¬p∣2^(padicValNat 2 n)+1 ∧ ¬p∣17^(n.factorization 17)+1),
+        k≤T.card ∧ (∀ p∈T, start<p ∧ p≤X) ∧ (∀ p∈T, ∀ q∈T, p<q → F p<q) := by
+  classical
+  have rule (H : ℕ) : ∃ B U : ℕ, ∀ {n : ℕ}, Erdos1052.IsUnitaryPerfect n →
+      (∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=17) → Even (padicValNat 2 n) → Even (n.factorization 17) →
+      U<n → ∃ p∈outsidePrimes n, H<p ∧ p≤B := by
+    obtain ⟨B,U,more⟩ := many_outside_primes_below (H+1)
+    refine ⟨B,U,?_⟩
+    intro n h rep av ev big
+    have num := more h rep av ev big
+    rw [← Finset.filter_filter] at num
+    change H+1 < ((outsidePrimes n).filter (fun p => p≤B)).card at num
+    by_contra! missing
+    have sub : (outsidePrimes n).filter (fun p => p≤B) ⊆ Finset.range (H+1) := by
+      intro p hp
+      obtain ⟨pm,pb⟩ := Finset.mem_filter.mp hp
+      have no := missing p pm
+      exact Finset.mem_range.mpr (by omega)
+    have le := Finset.card_le_card sub
+    rw [Finset.card_range] at le
+    omega
+  choose B U next using rule
+  let G := fun H => max (B H) (U H)
+  obtain ⟨X,_,witnesses⟩ := separated_prefix k start F G mono
+  refine ⟨X,U X,?_⟩
+  intro n h rep av ev large
+  obtain ⟨w,hw,lo,_⟩ := next X h rep av ev large
+  apply witnesses (outsidePrimes n) _ ⟨w,hw,lo⟩
+  rintro H ⟨q,hq,hlo⟩
+  by_cases big : U H<n
+  · obtain ⟨p,hp,lb,ub⟩ := next H h rep av ev big
+    exact ⟨p,hp,lb,ub.trans (le_max_left ..)⟩
+  · have pn := (ordinary_mem (Finset.mem_filter.mp hq).1).2.2.2
+    exact ⟨q,hq,hlo,((Nat.le_of_dvd h.2 pn).trans (by omega : n≤U H)).trans (le_max_right ..)⟩
+
+/-- For every fixed family of allowed interval shapes [b,F(b)], a bounded
+number of such intervals can cover the outside primes of only finitely many
+members of the even repeated-17 family. The endpoints may depend on n. -/
+theorem bounded_of_outside_intervals (k : ℕ) (F : ℕ → ℕ) (mono : Monotone F) :
+    ∃ U : ℕ, ∀ {n : ℕ}, Erdos1052.IsUnitaryPerfect n →
+      (∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=17) → Even (padicValNat 2 n) → Even (n.factorization 17) →
+      (∃ A : Finset ℕ, A.card≤k ∧ ∀ p ∈ ((n.primeFactors.erase 2).erase 17).filter (fun p =>
+        ¬p∣2^(padicValNat 2 n)+1 ∧ ¬p∣17^(n.factorization 17)+1),
+        ∃ b∈A, b≤p ∧ p≤F b) → n≤U := by
+  obtain ⟨_,U,large⟩ := separated_outside_primes_below (k+1) 0 F mono
+  refine ⟨U,?_⟩
+  rintro n h rep av ev ⟨A,small,cover⟩
+  by_contra! big
+  obtain ⟨T,sub,count,_,sep⟩ := large h rep av ev big
+  have := separated_card_le_cover mono sep (fun p hp => cover p (sub hp))
+  omega
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H1_R2_H4_R3.H1 := by
   rintro ⟨A,hA⟩ ⟨B,hB⟩
