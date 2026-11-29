@@ -9,3 +9,4 @@ theorem OMA.solution : OMA.R_wpc_barendregt_geuvers_klop_R1_H2_R1_H3_R1_H2_R1.H1
   have step : ∀ i, a i → e i := fun i ha => h3 i ha ((h2 i).mpr (h1 i ha))
   have hq : q := h4 (fun i hd => step (s i) ((h2 i).mp hd))
   exact h6 (step n h5) hq
+-- (check re-run after the reduction merged)
