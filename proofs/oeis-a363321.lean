@@ -307,3 +307,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a363321.main := by
   filter_upwards [hev, Filter.eventually_ge_atTop 1] with n h1 h2
   have hx : 0 ≤ (a n : ℝ) / (A005728 n : ℝ) := by positivity
   exact lt_of_pow_lt_pow_left₀ 8 hε.le ((hbound n h2).trans_lt h1)
+
+-- The statement statements/oeis-a363321.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
