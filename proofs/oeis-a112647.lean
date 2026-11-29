@@ -65,3 +65,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a112647.main) := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_map] at this
   simp at this
   exact OMA.Aux_oeis_a112647.a62 this
+
+-- The statement statements/oeis-a112647.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
