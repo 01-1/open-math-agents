@@ -32,13 +32,13 @@ def collatz (x : ℕ) : ℕ := if x % 2 = 0 then x / 2 else 3 * x + 1
 
 /-- First time `t ≥ 1` at which the orbit of `k` hits `k - 1` or
 `k + 1` (`0` when it never does). -/
-def hitAdj (k : ℕ) : ℕ :=
+noncomputable def hitAdj (k : ℕ) : ℕ :=
   sInf {t : ℕ | 1 ≤ t ∧
     (Nat.iterate collatz t k = k - 1 ∨ Nat.iterate collatz t k = k + 1)}
 
 /-- First time `t ≥ 1` at which the orbit of `k` hits `1`
 (`0` when it never does). -/
-def hitOne (k : ℕ) : ℕ :=
+noncomputable def hitOne (k : ℕ) : ℕ :=
   sInf {t : ℕ | 1 ≤ t ∧ Nat.iterate collatz t k = 1}
 
 /-- `k > 4` contributes the step count `L` to A355240. -/
