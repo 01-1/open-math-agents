@@ -243,3 +243,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H1_R1_H1_R1.H1 := by
     (hSmem q3 m3).2.1 h01 h12 h23 E
   rw [← hself, hP0, ha, e0, e1, e2, e3]
   norm_num
+-- Re-run after the statement or reduction merged upstream.
