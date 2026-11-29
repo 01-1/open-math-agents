@@ -383,3 +383,5 @@ end OMA.A335435Aux
 open OMA.S_oeis_a335435 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a335435.main :=
   OMA.A335435Aux.main_aux
+
+-- The statement statements/oeis-a335435.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
