@@ -388,7 +388,9 @@ theorem medium_prime {P : Finset ℕ} {m e : ℕ}
     one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) hm)
   have heseed : 1 / (11:ℚ)^e ≤ 1 / (11:ℚ)^6 :=
     one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) he)
-  have seeds := mul_le_mul (add_le_add_left hmseed 1) (add_le_add_left heseed 1)
+  have seedTwo : (1:ℚ) + 1/2^m ≤ 1 + 1/2^26 := by linarith only [hmseed]
+  have seedEleven : (1:ℚ) + 1/11^e ≤ 1 + 1/11^6 := by linarith only [heseed]
+  have seeds := mul_le_mul seedTwo seedEleven
     (by positivity : (0:ℚ) ≤ 1 + 1/(11:ℚ)^e) (by positivity : (0:ℚ) ≤ 1 + 1/(2:ℚ)^26)
   have bound := mul_le_mul seeds (mul_le_mul gap tailBound (zero_le_one.trans oneG) (by norm_num))
     (mul_nonneg posF.le (zero_le_one.trans oneG)) (by positivity)
