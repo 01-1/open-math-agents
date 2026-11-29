@@ -22,6 +22,9 @@ test("proposal rules: Python and TypeScript share one field vocabulary and one l
   assert.deepEqual(pyFields, [...PHYSICS_FIELDS]);
   const pyVerify = py.match(/^VERIFY = \[([^\]]*)\]/m)[1].match(/"([^"]+)"/g).map((s) => s.slice(1, -1));
   assert.deepEqual(pyVerify, VERIFY_KINDS);
+  const rec = readFileSync(new URL("../tools/physics_record.py", import.meta.url), "utf8");
+  const allowed = JSON.parse(rec.match(/^ALLOWED = (\{.*\})$/m)[1].replace(/'/g, '"'));
+  assert.deepEqual(allowed, ALLOWED_OUTCOMES, "tools/physics_record.py ALLOWED = ALLOWED_OUTCOMES");
 });
 
 test("proposal rules: duplicates by id and by normalized title", () => {

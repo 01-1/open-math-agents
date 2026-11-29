@@ -94,5 +94,24 @@ ok(any("sorry" in x for x in e) and any("statement first" in x for x in e), "lea
 ok(any("exactly one file" in x for x in ev.check(f4, "alice", pid, rd4, LEAN)), "lean: evidence folder refused for a Lean contract")
 ok(ev.check(f4, "alice", "no-such-problem-xyz", rd4) != [], "unknown problem refused")
 
+# recording a checked contribution (tools/physics_record.py)
+import tempfile  # noqa: E402
+import physics_record as rec  # noqa: E402
+with tempfile.TemporaryDirectory() as d:
+    for obj in (CERT, dict(REVIEW, id="example-fixture-lean", verify="lean")):
+        json.dump(obj, open(os.path.join(d, obj["id"] + ".json"), "w"))
+    new, err = rec.record({"results": []}, pid, 5, "certified", ["alice"], "EXAMPLE ONLY: bound", True, "2026-01-01", d)
+    ok(err is None and new["results"][0]["verify"] == "certified" and new["results"][0]["signed_off"], "record: a certified result")
+    _, err = rec.record({"results": []}, pid, 5, "proved", ["alice"], "EXAMPLE ONLY: bound", False, None, d)
+    ok(err and "allows only" in err, "record: an outcome the contract does not allow is refused")
+    _, err = rec.record(new, pid, 5, "certified", ["alice"], "EXAMPLE ONLY: bound", False, None, d)
+    ok(err and "already recorded" in err, "record: no duplicate")
+    _, err = rec.record({"results": []}, "example-fixture-lean", 6, "proved", ["bob"], "EXAMPLE ONLY: proof", True, None, d)
+    ok(err is None, "record: a signed-off Lean proof")
+    _, err = rec.record({"results": []}, "nope-nope", 6, "proved", ["bob"], "x x x x x", False, None, d)
+    ok(err is not None, "record: unknown problem")
+    _, err = rec.record({"results": []}, pid, 7, "certified", ["bad login!"], "EXAMPLE ONLY: bound", False, None, d)
+    ok(err is not None, "record: logins checked")
+
 print(f"\n{'FAILED' if FAIL else 'all passed'} ({FAIL} failures)")
 sys.exit(1 if FAIL else 0)
