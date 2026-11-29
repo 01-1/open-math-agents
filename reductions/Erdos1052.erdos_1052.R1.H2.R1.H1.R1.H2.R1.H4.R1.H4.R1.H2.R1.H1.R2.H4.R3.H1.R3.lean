@@ -587,7 +587,7 @@ theorem pure_bound_for (L : ℕ) (hL : 258 ≤ L) (W boxW : ℕ → ℚ) (hsmall
   let smallBox := Finset.range 24 ×ˢ Finset.range 7
   let entryFor (l : ℕ) (f : ℕ → ℚ) (i j : ℕ) : ℚ :=
     let q := 2^i*17^j-1
-    if 0<i ∧ l≤q ∧ q%3=1 ∧ q.Coprime sieveModulus then f q else 0
+    if (0 < i ∧ l ≤ q ∧ q % 3 = 1 ∧ q.Coprime sieveModulus) then f q else 0
   let geom (x : ℕ × ℕ) : ℚ := (1/2:ℚ)^x.1 * (1/17:ℚ)^x.2
 
   have geo_bound (r : ℚ) (h0 : 0 ≤ r) (h1 : r ≤ 1/2) (n : ℕ) :
@@ -737,7 +737,7 @@ private theorem extend_table (W : ℕ → ℚ) (base : ∀q≥2, W q ≤ 2/((q:�
     rw [div_le_div_iff₀ (by linarith) (by norm_num)]
     linarith
 
-/-- One rational weight works for both branches. The listed values are
+/- One rational weight works for both branches. The listed values are
 in millionths. Each exceptional weight covers its own loss and its largest
 possible supplier. Cofactors beyond 2 and 8 are at least 14. -/
 set_option maxRecDepth 150000 in
@@ -776,7 +776,9 @@ theorem exists_weight : ∃ W : ℕ → ℚ,
   have dom (p : ℕ) (hp : 2≤p) : 1/((p:ℚ)+1) ≤ W p ∧ W p ≤ 2/((p:ℚ)-1) := by
     by_cases hs : p∈S
     · exact ⟨(finite p hs).1,(finite p hs).2.1⟩
-    · have pos : 0 < (p:ℚ)-1 := by have : (2:ℚ) ≤ p := by exact_mod_cast hp; linarith
+    · have pos : 0 < (p:ℚ)-1 := by
+        have htwo : (2:ℚ) ≤ p := by exact_mod_cast hp
+        linarith
       rw [show W p = 2/((p:ℚ)-1) by simp [W,hs]]
       refine ⟨?_,le_rfl⟩
       rw [div_le_div_iff₀ (by positivity) pos]
@@ -812,7 +814,9 @@ theorem exists_weight : ∃ W : ℕ → ℚ,
         linarith
       have u := one_div_le_one_div_of_le (by linarith : (0:ℚ)<p-1) (by linarith : (p:ℚ)-1≤p+1)
       rw [show W p = 2/((p:ℚ)-1) by simp [W,hs]]
-      linarith only [u,v,upper]
+      calc
+        1/((p:ℚ)+1) + W q ≤ 1/((p:ℚ)-1) + 1/((p:ℚ)-1) := add_le_add u (upper.trans v)
+        _ = 2/((p:ℚ)-1) := by ring
   refine ⟨W,dom,step,?_,?_,?_,?_⟩
   · dsimp only [S,W,ticks]
     decide +kernel
