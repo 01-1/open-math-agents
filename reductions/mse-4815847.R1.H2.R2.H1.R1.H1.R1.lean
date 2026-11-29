@@ -8,7 +8,7 @@ The remaining near-unit slopes split at N(a-b)=b. Below that threshold all of th
 cuts are prefixes in the same lexicographic ordering, by (r+k,r).
 
 The binomial estimates and the endpoint bracketing proof are adapted from
-@YOHSUKE-TAKAHASHI's reduction in PR #60076. This file uses a new endpoint
+the reduction in PR #60076. This file uses a new endpoint
 and new finite certificates, and specializes the comparison to a last-row pivot.
 Source: https://math.stackexchange.com/questions/4815847
 -/
