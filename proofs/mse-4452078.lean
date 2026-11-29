@@ -10,7 +10,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mse_4452078.main) := by
     ((eventually_gt_atTop x₀).and (hl.eventually_ge_atTop 1))
   have h0 x (hx : t ≤ x) : f x ≠ 0 := by
     intro e
-    simpa [e] using (ht x hx).2
+    have h := (ht x hx).2
+    simp [e] at h
+    linarith
   have hD x (hx : t ≤ x) :=
     (hd x (ht x hx).1).hasDerivAt.inv (h0 x hx)
   let x := t + 2 * |(f t)⁻¹| + 1
