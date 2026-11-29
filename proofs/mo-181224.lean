@@ -50,13 +50,12 @@ private lemma cancel {α : Type*} [DecidableEq α] (S T : Finset α) :
   · have hfilter : T.powerset.filter (fun D => S ⊆ T \ D) = (T \ S).powerset := by
       ext D
       simp [Finset.subset_sdiff, h, disjoint_comm]
+    have he : T \ S = ∅ ↔ S = T := by
+      rw [Finset.sdiff_eq_empty_iff_subset]
+      exact ⟨fun ht => Finset.Subset.antisymm h ht, fun e => e.symm.le⟩
     rw [← Finset.sum_filter, hfilter, Finset.sum_powerset_neg_one_pow_card]
-    by_cases he : S = T
-    · simp [he]
-    · have hne : T \ S ≠ ∅ := fun h0 => he (Finset.Subset.antisymm h (Finset.sdiff_eq_empty_iff_subset.mp h0))
-      simp [hne, he]
-  · have he : S ≠ T := fun he => h (he ▸ Finset.Subset.rfl)
-    simp only [he, if_false]
+    simp only [he]
+  · rw [if_neg (fun e => h e.le)]
     exact Finset.sum_eq_zero fun D _ => if_neg (fun hs => h (hs.trans Finset.sdiff_subset))
 
 private lemma exact_edges {n k : ℕ} (T : Finset (Fin n × Fin n)) :
