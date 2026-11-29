@@ -6,7 +6,7 @@ Prints JSON {ok, type, problem, ..., errors}. Exit code 0 only if ok.
 
 Four kinds of file:
   proofs/<problem id>.lean      proves (or refutes) a catalogue problem: OMA.solution / OMA.disproof
-  proofs/<X>.R<n>.H<k>.lean     proves step H<k> of the merged reduction reductions/<X>.R<n>.lean
+  proofs/<X>.R<n>.H<k>.lean     proves or refutes step H<k> of the merged reduction reductions/<X>.R<n>.lean
   reductions/<X>.R<n>.lean      splits X (a problem or a step) into 2 to 4 hypotheses H1..Hk with H1 → … → Hk → X
   statements/<id>.lean          states, for the first time, a problem that had no Lean statement (data/extra.json);
                                 compiles with exactly one sorry (the body of main); merged only after human review
@@ -392,9 +392,15 @@ elif ftype == "proof":
     theorem = "OMA." + ("disproof" if disproof else "solution")
 elif ftype == "step":
     st = re.escape(target["statement"])
-    if len(re.findall(r"\btheorem\s+OMA\.solution\s*:\s*" + st + r"\s*:=", code)) != 1 or len(re.findall(r"\bOMA\.solution\b", code)) != 1:
-        errors.append(f"must contain exactly one `theorem OMA.solution : {target['statement']} := ...`")
-    theorem = "OMA.solution"
+    proof = re.findall(r"\btheorem\s+OMA\.solution\s*:\s*" + st + r"\s*:=", code)
+    disproof = re.findall(r"\btheorem\s+OMA\.disproof\s*:\s*¬\s*\(\s*" + st + r"\s*\)\s*:=", code)
+    if len(proof) + len(disproof) != 1 or len(re.findall(r"\bOMA\.(solution|disproof)\b", code)) != 1:
+        errors.append(f"must contain exactly one `theorem OMA.solution : {target['statement']} := ...` "
+                      f"or `theorem OMA.disproof : ¬ ({target['statement']}) := ...`, and no other mention of them")
+    if disproof and not Path(__file__).with_name("step-disproofs-enabled").is_file():
+        errors.append("step disproof submissions are not enabled yet; file a false-step review report")
+    polarity = "disproof" if disproof else "proof"
+    theorem = "OMA." + ("disproof" if disproof else "solution")
 elif ftype == "statement":
     ns = f"OMA.{ssan(pid)}"
     if not re.search(r"^namespace\s+" + re.escape(ns) + r"\s*$", code, re.M) or not re.search(r"^end\s+" + re.escape(ns) + r"\s*$", code, re.M):
