@@ -43,3 +43,4 @@ theorem OMA.solution : OMA.R_Green46_green_46_variants_lower_R3.H1 := by
     | exact key
     | (unfold primorial at key; exact key)
     | simpa [primorial] using key
+-- (check re-run after the reduction merged)
