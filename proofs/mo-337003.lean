@@ -15,7 +15,6 @@ import OMAStatements.S_mo_337003
 
 namespace OMA.P_mo_337003.Abs
 
-set_option linter.unusedSectionVars false
 
 variable {P I : Type} [DecidableEq I] (κ : P → I →₀ ℤ)
 
