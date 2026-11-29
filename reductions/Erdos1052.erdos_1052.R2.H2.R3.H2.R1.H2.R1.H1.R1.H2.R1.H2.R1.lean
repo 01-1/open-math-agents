@@ -26,6 +26,12 @@ y, the packet pays at least y² log(y)/6 binary digits. Each omitted prime of
 the same exact order consumes at least floor(log₂(4n+1)) more. The combined
 budget is at most φ(4n)+1, regardless of the ambient exponent.
 
+An odd prime r in the fixed source must divide the core, or every odd prime h
+with h² dividing r+1 must divide the core. Disjoint such pairs can force
+arbitrarily many additional repeated odd prime factors. The proof below gives
+a reduced prime progression for each requested count, and the three explicit
+pairs for bases congruent to 701 modulo 245701.
+
 The two remaining hypotheses ask for counts in a single fixed order,
 uniformly in n, according to the parity of the number of its distinct
 prime factors. They retain the free cutoff on the Cunningham cofactor,
@@ -2179,6 +2185,455 @@ theorem direct_order_degree_budget : ∃K : ℕ, ∀{c m U n : ℕ} {S R : Finse
   linarith
 end Erdos1052.FurtherTree
 
+/-! The following packet-membership and squarefreeness arguments are from
+OMA.LayerBudget.Generic in PR 70038, in the layer-budget argument extending
+futurum-dev's component decomposition from PR 65946. -/
+namespace OMA.Hereditary
+open Finset
+theorem S_mem {V k K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (hK : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ N)
+    (E : V * K' * ∏ p ∈ P, (p + 1) = 2 ^ k * K * ∏ p ∈ P, p)
+    {c : ℕ} (hc : c.Prime) (hc2 : c ≠ 2) (hcz : c ∉ N)
+    (hd : c ∣ V * K' * ∏ p ∈ P, (p + 1)) : c ∈ P := by
+  rw [E] at hd
+  rcases (Nat.Prime.dvd_mul hc).mp hd with h | h
+  · rcases (Nat.Prime.dvd_mul hc).mp h with h | h
+    · exact absurd ((Nat.prime_dvd_prime_iff_eq hc Nat.prime_two).mp (hc.dvd_of_dvd_pow h)) hc2
+    · exact absurd (hK c hc h) hcz
+  · obtain ⟨p, hp, hcp⟩ := (Prime.dvd_finsetProd_iff hc.prime _).mp h
+    rwa [(Nat.prime_dvd_prime_iff_eq hc (hP p hp).1).mp hcp]
+
+theorem S_sq {V k K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (hK : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ N)
+    (E : V * K' * ∏ p ∈ P, (p + 1) = 2 ^ k * K * ∏ p ∈ P, p)
+    {c : ℕ} (hc : c.Prime) (hc2 : c ≠ 2) (hcz : c ∉ N) :
+    ¬ c * c ∣ V * K' * ∏ p ∈ P, (p + 1) := by
+  intro hd
+  have hcP : c ∈ P := S_mem hP hK E hc hc2 hcz ((dvd_mul_right c c).trans hd)
+  rw [E, ← Finset.mul_prod_erase P (fun p => p) hcP, mul_left_comm] at hd
+  have h1 : c ∣ 2 ^ k * K * ∏ p ∈ P.erase c, p := Nat.dvd_of_mul_dvd_mul_left hc.pos hd
+  rcases (Nat.Prime.dvd_mul hc).mp h1 with h | h
+  · rcases (Nat.Prime.dvd_mul hc).mp h with h | h
+    · exact absurd ((Nat.prime_dvd_prime_iff_eq hc Nat.prime_two).mp (hc.dvd_of_dvd_pow h)) hc2
+    · exact absurd (hK c hc h) hcz
+  · obtain ⟨p, hp, hcp⟩ := (Prime.dvd_finsetProd_iff hc.prime _).mp h
+    have := (Nat.prime_dvd_prime_iff_eq hc (hP p (Finset.mem_of_mem_erase hp)).1).mp hcp
+    exact (Finset.ne_of_mem_erase hp) this.symm
+
+end OMA.Hereditary
+
+/-! Disjoint two-prime obstructions in any extension of an odd core. -/
+namespace OMA.Hereditary
+open Finset
+open scoped Classical
+
+theorem pair_forces_core {C F k r h : ℕ} {S : Finset ℕ}
+    (cp : 0<C) (ord : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : F*(∏q∈S,(q+1))=2^k*C*(∏q∈S,q))
+    (rp : r.Prime) (r2 : r≠2) (hp : h.Prime) (h2 : h≠2)
+    (source : r∣F) (edge : h^2∣r+1) : r∣C ∨ h∣C := by
+  by_cases rc : r∣C
+  · exact Or.inl rc
+  right
+  by_contra hc
+  have cs (q : ℕ) (qp : q.Prime) (dv : q∣C) := Nat.mem_primeFactors.mpr ⟨qp,dv,cp.ne'⟩
+  have eq : F*1*(∏q∈S,(q+1))=2^k*C*(∏q∈S,q) := by simpa using flat
+  have mem:=S_mem ord cs eq rp r2 (fun mem=>rc (Nat.dvd_of_mem_primeFactors mem))
+    (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left source 1) _)
+  have sq:=S_sq ord cs eq hp h2 (fun mem=>hc (Nat.dvd_of_mem_primeFactors mem))
+  exact sq (dvd_mul_of_dvd_right ((by simpa [pow_two] using edge : h*h∣r+1).trans
+    (Finset.dvd_prod_of_mem (fun q:ℕ=>q+1) mem)) _)
+
+/-- Every disjoint (h,r) gives a distinct prime factor of the cofactor v.
+The template p^(2z) works for every odd z. -/
+theorem pair_packing {p z v F k : ℕ} {T : Finset (ℕ×ℕ)} {S : Finset ℕ}
+    (pz : p.Prime) (vp : 0<v) (zo : Odd z)
+    (rows : ∀t∈T,t.1.Prime ∧ t.2.Prime ∧ 2<t.1 ∧ t.1<t.2 ∧ t.1≠p ∧ t.2≠p ∧
+      t.2∣p^2+1 ∧ t.1^2∣t.2+1)
+    (sep : ∀i∈T,∀j∈T,i≠j → i.1≠j.1 ∧ i.1≠j.2 ∧ i.2≠j.1 ∧ i.2≠j.2)
+    (source : p^(2*z)+1∣F) (ord : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : F*(∏q∈S,(q+1))=2^k*(p^(2*z)*v)*(∏q∈S,q)) :
+    T.card≤v.primeFactors.card := by
+  let f:=fun i:ℕ×ℕ=>if i.1∣v then i.1 else i.2
+  apply Finset.card_le_card_of_injOn f
+  · intro i hi
+    obtain ⟨hp,rp,h2,hr,hp',rp',src,edge⟩:=rows i hi
+    have rd : i.2∣F := src.trans ((by simpa [pow_mul] using zo.nat_add_dvd_pow_add_pow (p^2) 1 :
+      p^2+1∣p^(2*z)+1).trans source)
+    have cut:=pair_forces_core (Nat.mul_pos (pow_pos pz.pos _) vp) ord flat rp (by omega) hp (by omega) rd edge
+    have small {q : ℕ} (qp : q.Prime) (ne : q≠p) (d : q∣p^(2*z)*v) : q∣v :=
+      (qp.dvd_mul.mp d).resolve_left (fun po=>ne ((Nat.prime_dvd_prime_iff_eq qp pz).mp (qp.dvd_of_dvd_pow po)))
+    have sides : i.2∣v ∨ i.1∣v:=cut.imp (small rp rp') (small hp hp')
+    dsimp only [f];split
+    · rename_i dv;exact Nat.mem_primeFactors.mpr ⟨hp,dv,vp.ne'⟩
+    · rename_i no;exact Nat.mem_primeFactors.mpr ⟨rp,sides.resolve_right no,vp.ne'⟩
+  · intro i hi j hj same
+    by_contra neq
+    obtain ⟨a,b,c,d⟩:=sep i hi j hj neq
+    dsimp only [f] at same
+    split_ifs at same <;> contradiction
+
+end OMA.Hereditary
+
+/-! Every source prime in a balanced support may send a doubled odd prime
+only to the fixed core. -/
+namespace OMA.Hereditary
+open Finset
+theorem source_constraint {c F k : ℕ} {S : Finset ℕ} (cp : 0<c)
+    (ord : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : F*(∏q∈S,(q+1))=2^k*c*(∏q∈S,q)) :
+    ∀r∈F.primeFactors,r=2 ∨ r∣c ∨ ∀h∈(r+1).primeFactors,h≠2 → h^2∣r+1 → h∣c := by
+  intro r hr
+  by_cases two : r=2
+  · exact Or.inl two
+  right
+  by_cases rc : r∣c
+  · exact Or.inl rc
+  right
+  intro h hh h2 edge
+  exact (pair_forces_core cp ord flat (Nat.prime_of_mem_primeFactors hr) two
+    (Nat.prime_of_mem_primeFactors hh) h2 (Nat.dvd_of_mem_primeFactors hr) edge).resolve_left rc
+end OMA.Hereditary
+
+/-! Arbitrarily many disjoint prime pairs (h,r) with h²∣r+1 and r≡1 mod 4. -/
+namespace OMA.Hereditary
+open Finset
+open scoped Classical
+
+theorem square_pair_above {h : ℕ} (oh : Odd h) (hp : 0<h) (B : ℕ) :
+    ∃r>B,r.Prime ∧ r%4=1 ∧ h^2∣r+1 := by
+  let t:=2*h^2
+  let a:=t-1
+  have t0 : 0<t := by dsimp [t];positivity
+  have ca : a.Coprime t := (Nat.coprime_self_sub_left (by omega : 1≤t)).mpr (by simp)
+  have c2 := ca.of_dvd_right (show 2∣t from dvd_mul_right ..)
+  have cm : a.Coprime (4*h^2) := by
+    rw [show 4*h^2=2*t by dsimp [t];ring]
+    exact c2.mul_right ca
+  obtain ⟨r,rb,rp,modr⟩:=Nat.forall_exists_prime_gt_and_modEq B (by positivity : 4*h^2≠0) cm
+  have a1 : a+1=2*h^2:=by change t-1+1=t;omega
+  obtain ⟨u,ue⟩:=oh
+  have form : a=4*(2*u^2+2*u)+1 := by rw [ue] at a1;nlinarith
+  have rm:=modr.of_dvd (dvd_mul_right 4 (h^2))
+  have hm:=(modr.of_dvd (dvd_mul_left (h^2) 4)).add_right 1
+  refine ⟨r,rb,rp,?_,Nat.modEq_zero_iff_dvd.mp (hm.trans ?_)⟩
+  · change r%4=a%4 at rm
+    rw [rm,form,Nat.mul_add_mod_self_left]
+  · rw [a1];exact Nat.modEq_zero_iff_dvd.mpr (dvd_mul_left _ _)
+
+theorem prime_pairs (k : ℕ) : ∃T : Finset (ℕ×ℕ),T.card=k ∧
+    (∀t∈T,t.1.Prime ∧ t.2.Prime ∧ 2<t.1 ∧ t.1<t.2 ∧ t.2%4=1 ∧ t.1^2∣t.2+1) ∧
+    (∀i∈T,∀j∈T,i≠j → i.2<j.1 ∨ j.2 < i.1) := by
+  induction k with
+  | zero => exact ⟨∅,by simp,by simp,by simp⟩
+  | succ k ih =>
+    obtain ⟨T,card,rows,sep⟩:=ih
+    obtain ⟨h,large,hp⟩:=Nat.exists_infinite_primes (max 3 (T.sup Prod.snd+1))
+    have h2 : 2<h := by have := (Nat.le_max_left 3 (T.sup Prod.snd+1)).trans large;omega
+    obtain ⟨r,hr,rp,cls,edge⟩:=square_pair_above (hp.odd_of_ne_two h2.ne') hp.pos h
+    have before (i : ℕ×ℕ) (hi : i∈T) : i.2<h := by
+      have t:=((le_max_right 3 (T.sup Prod.snd+1)).trans large)
+      have u:=Finset.le_sup (f:=Prod.snd) hi
+      change i.2≤T.sup Prod.snd at u
+      omega
+    have fresh : (h,r)∉T := fun mem=>hr.asymm (before _ mem)
+    refine ⟨insert (h,r) T,by rw [card_insert_of_notMem fresh,card],?_,?_⟩
+    · intro i hi
+      rcases mem_insert.mp hi with rfl|inside
+      · exact ⟨hp,rp,h2,hr,cls,edge⟩
+      · exact rows i inside
+    · intro i hi j hj neq
+      rcases mem_insert.mp hi with rfl|old
+      · rcases mem_insert.mp hj with rfl|oldj
+        · exact (neq rfl).elim
+        · exact Or.inr (before j oldj)
+      · rcases mem_insert.mp hj with rfl|oldj
+        · exact Or.inl (before i old)
+        · exact sep i old j oldj neq
+
+end OMA.Hereditary
+
+/-! Simultaneous square roots of minus one give prime templates in arbitrarily high residue classes. -/
+namespace OMA.Hereditary
+open Finset
+open scoped Classical
+
+theorem simultaneous_square_primes (R : Finset ℕ)
+    (pr : ∀r∈R,r.Prime ∧ r%4=1) (B : ℕ) :
+    ∃p>B,p.Prime ∧ ∀r∈R,r∣p^2+1 := by
+  have one (r : ℕ) (h : r∈R) : ∃a : ℕ,r∣a^2+1 := by
+    obtain ⟨rp,cl⟩:=pr r h
+    let : Fact r.Prime:=⟨rp⟩
+    obtain ⟨z,ze⟩:=(@ZMod.exists_sq_eq_neg_one_iff r _).mpr (by omega : r%4≠3)
+    refine ⟨z.val,(ZMod.natCast_eq_zero_iff _ _).mp ?_⟩
+    push_cast
+    rw [ZMod.natCast_zmod_val,pow_two,←ze];ring
+  choose! a ha using one
+  have pair : Set.Pairwise R (fun r s : ℕ=>r.Coprime s) := by
+    intro r hr s hs dif
+    exact (Nat.coprime_primes (pr r hr).1 (pr s hs).1).mpr dif
+  let x:=Nat.chineseRemainderOfFinset a id R (fun r h=>(pr r h).1.ne_zero) pair
+  let M:=∏r∈R,r
+  have m0 : 0<M:=Finset.prod_pos (f:=fun r:ℕ=>r) (fun r h=>(pr r h).1.pos)
+  have residues (r : ℕ) (h : r∈R) : r∣x.val^2+1 :=
+    Nat.modEq_zero_iff_dvd.mp ((((x.property r h).pow 2).add_right 1).trans
+      (Nat.modEq_zero_iff_dvd.mpr (ha r h)))
+  have cop : x.val.Coprime M := by
+    apply Nat.Coprime.prod_right
+    intro r h
+    apply Nat.Coprime.symm
+    apply (pr r h).1.coprime_iff_not_dvd.mpr
+    intro d
+    exact (pr r h).1.not_dvd_one ((Nat.dvd_add_right (d.trans (dvd_pow_self _ (by decide : 2≠0)))).mp (residues r h))
+  obtain ⟨p,pb,pp,px⟩:=Nat.forall_exists_prime_gt_and_modEq B m0.ne' cop
+  refine ⟨p,pb,pp,?_⟩
+  intro r h
+  have rd : r∣M:=Finset.dvd_prod_of_mem id h
+  exact Nat.modEq_zero_iff_dvd.mp (((px.of_dvd rd).pow 2).add_right 1 |>.trans
+    (Nat.modEq_zero_iff_dvd.mpr (residues r h)))
+end OMA.Hereditary
+
+/-! Infinitely many prime-square templates force arbitrarily many further repeated core primes. -/
+namespace OMA.Hereditary
+open Finset
+open scoped Classical
+
+/-- Given k and a height B, some prime p>B forces at least k other odd core
+primes in every balanced extension of p^(2z), simultaneously for all odd z.
+The exponent on two and the other source factors are unrestricted. -/
+theorem many_forced_core_primes (k B : ℕ) : ∃p>B,p.Prime ∧
+    ∀ {z v F a : ℕ} {S : Finset ℕ}, 0<v → Odd z → p^(2*z)+1∣F →
+      (∀q∈S,q.Prime ∧ q≠2) → F*(∏q∈S,(q+1))=2^a*(p^(2*z)*v)*(∏q∈S,q) →
+      k≤v.primeFactors.card := by
+  obtain ⟨T,card,rows,sep⟩:=prime_pairs k
+  let R:=T.image Prod.snd
+  have pr (r : ℕ) (h : r∈R) : r.Prime ∧ r%4=1 := by
+    obtain ⟨i,hi,rfl⟩:=Finset.mem_image.mp h
+    have data:=rows i hi
+    exact ⟨data.2.1,data.2.2.2.2.1⟩
+  obtain ⟨p,big,pp,hit⟩:=simultaneous_square_primes R pr (max B (T.sup Prod.snd))
+  refine ⟨p,(le_max_left ..).trans_lt big,pp,?_⟩
+  intro z v F a S vp zo src ord flat
+  rw [←card]
+  apply pair_packing pp vp zo ?_ ?_ src ord flat
+  swap
+  · intro i hi j hj dif
+    have il:=(rows i hi).2.2.2.1
+    have jl:=(rows j hj).2.2.2.1
+    rcases sep i hi j hj dif with h|h <;> omega
+  intro i hi
+  obtain ⟨hp,rp,h2,hr,_,edge⟩:=rows i hi
+  have high: i.2<p := (Finset.le_sup (f:=Prod.snd) hi).trans_lt ((le_max_right ..).trans_lt big)
+  exact ⟨hp,rp,h2,hr,(hr.trans high).ne,high.ne,hit _ (Finset.mem_image_of_mem Prod.snd hi),edge⟩
+
+end OMA.Hereditary
+
+/-! A prime-power factor of an actual unitary perfect number can force
+arbitrarily many additional repeated odd prime factors. -/
+namespace OMA.Hereditary
+open Finset
+open scoped Classical
+
+theorem unitary_pair {n p r h : ℕ} (up : Erdos1052.IsUnitaryPerfect n)
+    (pm : p∈n.primeFactors) (rp : r.Prime) (r2 : r≠2) (hp : h.Prime) (h2 : h≠2)
+    (source : r∣1+p^n.factorization p) (edge : h^2∣r+1) : r^2∣n ∨ h^2∣n := by
+  obtain ⟨np,sum⟩:=OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_of_isUnitaryPerfect up
+  have flat := (OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_prod np.ne').symm.trans sum
+  have src (q : ℕ) (m : q∈n.primeFactors) : 1+q^n.factorization q∣2*n :=
+    flat ▸ Finset.dvd_prod_of_mem (fun s : ℕ=>1+s^n.factorization s) m
+  have rd : r∣n := ((rp.coprime_iff_not_dvd.mpr
+    (fun d=>r2 ((Nat.prime_dvd_prime_iff_eq rp Nat.prime_two).mp d)) : r.Coprime 2)).dvd_of_dvd_mul_left (source.trans (src p pm))
+  by_cases big : r^2∣n
+  · exact Or.inl big
+  right
+  have one : n.factorization r=1 := by
+    have le:=(rp.dvd_iff_one_le_factorization np.ne').mp rd
+    have lt:=mt ((rp.pow_dvd_iff_le_factorization np.ne').mpr) big
+    omega
+  have field:=src r (Nat.mem_primeFactors.mpr ⟨rp,rd,np.ne'⟩)
+  rw [one,pow_one,Nat.add_comm] at field
+  exact ((hp.coprime_iff_not_dvd.mpr (fun d=>h2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp d))).pow_left 2).dvd_of_dvd_mul_left (edge.trans field)
+
+theorem unitary_pair_count {n p : ℕ} {T : Finset (ℕ×ℕ)} (up : Erdos1052.IsUnitaryPerfect n)
+    (pp : p.Prime) (ex : n.factorization p%4=2)
+    (rows : ∀i∈T,i.1.Prime ∧ i.2.Prime ∧ 2 < i.1 ∧ i.1 < i.2 ∧ i.1≠p ∧ i.2≠p ∧ i.2∣p^2+1 ∧ i.1^2∣i.2+1)
+    (sep : ∀i∈T,∀j∈T,i≠j → i.1≠j.1 ∧ i.1≠j.2 ∧ i.2≠j.1 ∧ i.2≠j.2) :
+    T.card≤(n.primeFactors.filter (fun q=>q≠2 ∧ q≠p ∧ 2≤n.factorization q)).card := by
+  have ppow:=(pp.dvd_iff_one_le_factorization up.2.ne').mpr (by omega : 1≤n.factorization p)
+  have pm:=Nat.mem_primeFactors.mpr ⟨pp,ppow,up.2.ne'⟩
+  let z:=2*(n.factorization p/4)+1
+  have exponent : n.factorization p=2*z := by dsimp [z];omega
+  have odd : Odd z:=⟨_,rfl⟩
+  have root : p^2+1∣1+p^n.factorization p := by
+    rw [exponent,Nat.add_comm 1,pow_mul]
+    simpa using odd.nat_add_dvd_pow_add_pow (p^2) 1
+  let f:=fun i:ℕ×ℕ=>if i.1^2∣n then i.1 else i.2
+  apply Finset.card_le_card_of_injOn f
+  · intro i hi
+    obtain ⟨hp,rp,h2,hr,hn,rn,rd,edge⟩:=rows i hi
+    have sides:=unitary_pair up pm rp (by omega) hp (by omega) (rd.trans root) edge
+    have present {q : ℕ} (qp : q.Prime) (lo : 2<q) (ne : q≠p) (dv : q^2∣n) :
+        q∈n.primeFactors.filter (fun x=>x≠2 ∧ x≠p ∧ 2≤n.factorization x) :=
+      mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨qp,(dvd_pow_self _ (by decide : 2≠0)).trans dv,up.2.ne'⟩,
+        by omega,ne,(qp.pow_dvd_iff_le_factorization up.2.ne').mp dv⟩
+    dsimp only [f];split
+    · rename_i dv;exact present hp h2 hn dv
+    · rename_i no;exact present rp (h2.trans hr) rn (sides.resolve_right no)
+  · intro i hi j hj same
+    by_contra neq
+    obtain ⟨a,b,c,d⟩:=sep i hi j hj neq
+    dsimp only [f] at same
+    split_ifs at same <;> contradiction
+
+/-- For any k there are arbitrarily large primes p for which v_p(n)≡2
+modulo 4 forces k other repeated odd prime factors in every unitary perfect n. -/
+theorem unitary_prime_square_templates (k B : ℕ) : ∃p>B,p.Prime ∧
+    ∀n : ℕ,Erdos1052.IsUnitaryPerfect n → n.factorization p%4=2 →
+       k≤(n.primeFactors.filter (fun q=>q≠2 ∧ q≠p ∧ 2≤n.factorization q)).card := by
+  obtain ⟨T,card,rows,sep⟩:=prime_pairs k
+  let R:=T.image Prod.snd
+  have pr (r:ℕ) (h:r∈R) : r.Prime ∧ r%4=1 := by
+    obtain ⟨i,hi,rfl⟩:=mem_image.mp h
+    exact ⟨(rows i hi).2.1,(rows i hi).2.2.2.2.1⟩
+  obtain ⟨p,above,pp,hit⟩:=simultaneous_square_primes R pr (max B (T.sup Prod.snd))
+  refine ⟨p,(le_max_left ..).trans_lt above,pp,?_⟩
+  intro n up ex
+  rw [←card]
+  apply unitary_pair_count up pp ex ?_ ?_
+  swap
+  · intro i hi j hj dif
+    have il:=(rows i hi).2.2.2.1
+    have jl:=(rows j hj).2.2.2.1
+    rcases sep i hi j hj dif with h|h <;> omega
+  intro i hi
+  obtain ⟨hp,rp,h2,hr,_,edge⟩:=rows i hi
+  have large : i.2<p:=(Finset.le_sup (f:=Prod.snd) hi).trans_lt ((le_max_right ..).trans_lt above)
+  exact ⟨hp,rp,h2,hr,(hr.trans large).ne,large.ne,hit _ (mem_image_of_mem Prod.snd hi),edge⟩
+
+end OMA.Hereditary
+
+/-! Three disjoint necessary repeated prime divisors for 701 and its entire prime progression. -/
+namespace OMA.Hereditary
+open Finset
+open scoped Classical
+
+private theorem rows701 {p : ℕ} (phase : p ≡ 701 [MOD 245701]) :
+    let T : Finset (ℕ×ℕ):={(3,17),(7,97),(5,149)}
+    (∀i∈T,i.1.Prime ∧ i.2.Prime ∧ 2 < i.1 ∧ i.1 < i.2 ∧ i.1≠p ∧ i.2≠p ∧ i.2∣p^2+1 ∧ i.1^2∣i.2+1) ∧
+    (∀i∈T,∀j∈T,i≠j → i.1≠j.1 ∧ i.1≠j.2 ∧ i.2≠j.1 ∧ i.2≠j.2) := by
+  intro T
+  have all : 245701∣p^2+1:=Nat.modEq_zero_iff_dvd.mp (((phase.pow 2).add_right 1).trans (by decide))
+  have large : 701≤p := by
+    change p%245701=701%245701 at phase
+    have:=Nat.mod_le p 245701
+    norm_num at phase
+    omega
+  have rows : ∀i∈T,i.1.Prime ∧ i.2.Prime ∧ 2 < i.1 ∧ i.1 < i.2 ∧ i.2<701 ∧ i.2∣245701 ∧ i.1^2∣i.2+1 := by decide +kernel
+  refine ⟨?_,by decide +kernel⟩
+  intro i hi
+  obtain ⟨hp,rp,h2,hr,lo,dv,edge⟩:=rows i hi
+  exact ⟨hp,rp,h2,hr,(hr.trans (lo.trans_le large)).ne,(lo.trans_le large).ne,dv.trans all,edge⟩
+
+theorem original701 {p n : ℕ} (pp : p.Prime) (phase : p ≡ 701 [MOD 245701])
+    (up : Erdos1052.IsUnitaryPerfect n) (ex : n.factorization p%4=2) :
+    (3^2∣n ∨ 17^2∣n) ∧ (7^2∣n ∨ 97^2∣n) ∧ (5^2∣n ∨ 149^2∣n) ∧
+    3≤(n.primeFactors.filter (fun q=>q≠2 ∧ q≠p ∧ 2≤n.factorization q)).card := by
+  let T : Finset (ℕ×ℕ):={(3,17),(7,97),(5,149)}
+  obtain ⟨rows,sep⟩:=rows701 phase
+  have count:=unitary_pair_count up pp ex rows sep
+  have pm:=Nat.mem_primeFactors.mpr ⟨pp,(pp.dvd_iff_one_le_factorization up.2.ne').mpr (by omega : 1≤n.factorization p),up.2.ne'⟩
+  let z:=2*(n.factorization p/4)+1
+  have e : n.factorization p=2*z := by dsimp [z];omega
+  have odd : Odd z:=⟨_,rfl⟩
+  have root : p^2+1∣1+p^n.factorization p := by
+    rw [e,Nat.add_comm 1,pow_mul]
+    simpa using odd.nat_add_dvd_pow_add_pow (p^2) 1
+  have charge (i : ℕ×ℕ) (hi : i∈T) : i.1^2∣n ∨ i.2^2∣n := by
+    obtain ⟨hp,rp,h2,hr,_,_,dvd,edge⟩:=rows i hi
+    exact (unitary_pair up pm rp (by omega) hp (by omega) (dvd.trans root) edge).symm
+  have ct : (({(3,17),(7,97),(5,149)} : Finset (ℕ×ℕ))).card=3 := by decide
+  rw [ct] at count
+  exact ⟨charge (3,17) (by decide),charge (7,97) (by decide),charge (5,149) (by decide),count⟩
+
+theorem balanced701 {p z v F a : ℕ} {S : Finset ℕ} (pp : p.Prime) (phase : p ≡ 701 [MOD 245701])
+    (vp : 0<v) (zo : Odd z) (source : p^(2*z)+1∣F) (ord : ∀q∈S,q.Prime ∧ q≠2)
+    (bal : F*(∏q∈S,(q+1))=2^a*(p^(2*z)*v)*(∏q∈S,q)) : 3≤v.primeFactors.card := by
+  obtain ⟨rows,sep⟩:=rows701 phase
+  have h:=pair_packing pp vp zo rows sep source ord bal
+  have ct : (({(3,17),(7,97),(5,149)} : Finset (ℕ×ℕ))).card=3 := by decide
+  rw [ct] at h
+  exact h
+
+end OMA.Hereditary
+
+/-! For every prescribed number of additional repeated primes, an entire
+reduced arithmetic progression of prime bases has that requirement. -/
+namespace OMA.Hereditary
+open Finset
+open scoped Classical
+
+theorem unitary_prime_square_progression (k : ℕ) : ∃ M A : ℕ, 0<M ∧ A.Coprime M ∧
+    (∀B : ℕ, ∃p>B,p.Prime ∧ p ≡ A [MOD M]) ∧
+    ∀p : ℕ,p.Prime → M<p → p ≡ A [MOD M] → ∀n : ℕ,
+      Erdos1052.IsUnitaryPerfect n → n.factorization p%4=2 →
+      k≤(n.primeFactors.filter (fun q=>q≠2 ∧ q≠p ∧ 2≤n.factorization q)).card := by
+  obtain ⟨T,card,rows,sep⟩:=prime_pairs k
+  let R:=T.image Prod.snd
+  let M:=∏r∈R,r
+  have pr (r:ℕ) (h:r∈R) : r.Prime ∧ r%4=1 := by
+    obtain ⟨i,hi,rfl⟩:=mem_image.mp h
+    exact ⟨(rows i hi).2.1,(rows i hi).2.2.2.2.1⟩
+  have mp : 0<M:=Finset.prod_pos (f:=fun r:ℕ=>r) (fun r h=>(pr r h).1.pos)
+  obtain ⟨A,large,pp,hit⟩:=simultaneous_square_primes R pr M
+  have cop := pp.coprime_iff_not_dvd.mpr (fun d=>large.not_ge (Nat.le_of_dvd mp d))
+  refine ⟨M,A,mp,cop,fun B=>Nat.forall_exists_prime_gt_and_modEq B mp.ne' cop,?_⟩
+  intro p ppr high modp n up ex
+  rw [←card]
+  apply unitary_pair_count up ppr ex ?_ ?_
+  · intro i hi
+    obtain ⟨hp,rp,h2,hr,_,edge⟩:=rows i hi
+    have mem : i.2∈R:=mem_image_of_mem Prod.snd hi
+    have div : i.2∣M:=Finset.dvd_prod_of_mem id mem
+    have lim: i.2<p := (Nat.le_of_dvd mp div).trans_lt high
+    have src : i.2∣p^2+1 := Nat.modEq_zero_iff_dvd.mp ((((modp.of_dvd div).pow 2).add_right 1).trans
+      (Nat.modEq_zero_iff_dvd.mpr (hit _ mem)))
+    exact ⟨hp,rp,h2,hr,(hr.trans lim).ne,lim.ne,src,edge⟩
+  · intro i hi j hj d
+    have a:=(rows i hi).2.2.2.1
+    have b:=(rows j hj).2.2.2.1
+    rcases sep i hi j hj d with h|h <;> omega
+
+end OMA.Hereditary
+
+/-! Arbitrarily large prime-square templates eliminate whole original
+fixed-core direct-root balances for every binary exponent. -/
+namespace OMA.Hereditary
+open Finset
+open scoped Classical
+
+theorem direct_zero_templates (k B : ℕ) : ∃p>B,p.Prime ∧
+    ∀ {z v : ℕ},Odd z → 0<v → ¬p∣v → v.primeFactors.card<k →
+    let c:=p^(2*z)*v
+    let U:=∏r∈c.primeFactors,(1+r^c.factorization r)
+    ∀a (S : Finset ℕ), (∀q∈S,q.Prime ∧ q≠2) →
+      (2^a+1)*U*(∏q∈S,(q+1))≠2^(a+1)*c*(∏q∈S,q) := by
+  obtain ⟨p,pb,pp,rule⟩:=many_forced_core_primes k B
+  refine ⟨p,pb,pp,?_⟩
+  intro z v zo vp off low c U a S ord flat
+  have nz : 2*z≠0:=by have:=zo.pos;omega
+  have cm : p∈c.primeFactors:=Nat.mem_primeFactors.mpr ⟨pp,
+    dvd_mul_of_dvd_left (dvd_pow_self p nz) v,(Nat.mul_pos (pow_pos pp.pos _) vp).ne'⟩
+  have fac : c.factorization p=2*z := by
+    dsimp only [c]
+    rw [Nat.factorization_mul (pow_ne_zero _ pp.ne_zero) vp.ne',Finsupp.add_apply,
+      Nat.factorization_eq_zero_of_not_dvd off,add_zero,pp.factorization_pow]
+    simp
+  have src : p^(2*z)+1∣U := by
+    rw [Nat.add_comm _ 1,←fac];exact Finset.dvd_prod_of_mem (fun r:ℕ=>1+r^c.factorization r) cm
+  exact (not_le_of_gt low) (rule vp zo (dvd_mul_of_dvd_right src (2^a+1)) ord flat)
+
+end OMA.Hereditary
+
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1
 open Finset
 open scoped Classical
@@ -2203,6 +2658,7 @@ def H1 : Prop :=
     4≤S.card → S⊆Finset.Icc 3 (D m*U) →
     (∀p∈S,p.Prime ∧ ¬p∣4^m*c) →
     D m*U*(∏p∈S,(1+p))=2^(2*m+1)*c*(∏p∈S,p) →
+    (∀r∈(D m*U).primeFactors,r=2 ∨ r∣c ∨ ∀h∈(r+1).primeFactors,h≠2 → h^2∣r+1 → h∣c) →
     1+U.factorization 5≤c.factorization 5+(if 5∣c then 0 else 1) →
     (∀q∈Q, let v:=t q
       let r:=ordCompl[2] (1+q)
@@ -2237,6 +2693,7 @@ def H2 : Prop :=
     4≤S.card → S⊆Finset.Icc 3 (D m*U) →
     (∀p∈S,p.Prime ∧ ¬p∣4^m*c) →
     D m*U*(∏p∈S,(1+p))=2^(2*m+1)*c*(∏p∈S,p) →
+    (∀r∈(D m*U).primeFactors,r=2 ∨ r∣c ∨ ∀h∈(r+1).primeFactors,h≠2 → h^2∣r+1 → h∣c) →
     1+U.factorization 5≤c.factorization 5+(if 5∣c then 0 else 1) →
     (∀q∈Q, let v:=t q
       let r:=ordCompl[2] (1+q)
@@ -2297,6 +2754,8 @@ theorem main : H1 → H2 →
   have hpr (p : ℕ) (h : p∈S) : p.Prime ∧ p≠2 ∧ ¬p∣c := ⟨(hp p h).1,by
     rintro rfl;exact (hp 2 h).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega : a≠0)) _),
     fun d=>(hp p h).2 (dvd_mul_of_dvd_right d _)⟩
+  have hereditary:=OMA.Hereditary.source_constraint hc.pos
+    (fun q h=>⟨(hpr q h).1,(hpr q h).2.1⟩) form
   let t:=fun q : ℕ=>2*q-1
   have source (q : ℕ) (h : q∈Q) : q∈S ∧ t q∈S ∧ 5 < t q := by
     obtain ⟨qT,s,ss,e,_⟩ := Finset.mem_filter.mp (qP h)
@@ -2389,7 +2848,7 @@ theorem main : H1 → H2 →
   have absent : w∉ZV := by rintro mem;obtain ⟨q,v,e⟩ := Finset.mem_image.mp mem;exact abs q v e.symm
   rcases Nat.even_or_odd n.primeFactors.card with ev|od
   · obtain ⟨data,profile⟩ := common Be (Nat.le_max_right ..)
-    have res := evenBound m n S V mo (by omega) cn nm ev hsize (un ▸ hsub) hypP eqn val data profile
+    have res := evenBound m n S V mo (by omega) cn nm ev hsize (un ▸ hsub) hypP eqn hereditary val data profile
       ⟨w,ws,absent,wd,order,hi⟩ scale chains
     exact res.trans ((Nat.le_max_right ..).trans (Nat.le_max_right ..))
   · obtain ⟨data,profile⟩ := common Bo (Nat.le_max_left ..)
@@ -2402,7 +2861,7 @@ theorem main : H1 → H2 →
       obtain ⟨room,wo⟩ := Finset.mem_filter.mp h
       obtain ⟨belongs,miss⟩ := Finset.mem_sdiff.mp room
       exact Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨belongs,fun h=>miss (zsub h)⟩,wo⟩
-    have res := oddBound m n S V mo (by omega) cn nm od hsize (un ▸ hsub) hypP eqn val data profile ⟨w,ws,absent,wd,order,hi⟩ localPr scale chains
+    have res := oddBound m n S V mo (by omega) cn nm od hsize (un ▸ hsub) hypP eqn hereditary val data profile ⟨w,ws,absent,wd,order,hi⟩ localPr scale chains
     exact res.trans ((Nat.le_max_left ..).trans (Nat.le_max_right ..))
 
 end OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1
