@@ -33,6 +33,39 @@ theorem offsets_of_couple {c a b : ℕ} (h : IsCouple c a b) : pairAt c (2*(a*b)
   refine ⟨a+b,b-a,by omega,by nlinarith,?_⟩
   nlinarith [congrArg (fun n : ℕ => n^2) t,congrArg (fun n : ℕ => n*a) t]
 
+/-- Symmetric squares reconstruct a couple at the very same hypotenuse. -/
+theorem reconstruct_same {c d : ℕ} (hd : 0 < d) (h : pairAt c d) :
+    ∃ a b, IsCouple c a b ∧ 2*(a*b)=d := by
+  obtain ⟨A,B,⟨hA,hAB,hyp⟩,area⟩ := reconstruct_pair hd h
+  have eq4 : (A : ZMod 4)^2 + (B : ZMod 4)^2 = 0 := by
+    have eq := congrArg (fun n : ℕ => (n : ZMod 4)) hyp
+    push_cast at eq
+    rw [eq, mul_pow, show (2 : ZMod 4)^2 = 0 by decide, zero_mul]
+  have table : ∀ i j : ZMod 4, i^2+j^2=0 → (i=0 ∨ i=2) ∧ (j=0 ∨ j=2) := by decide +kernel
+  obtain ⟨ha,hb⟩ := table _ _ eq4
+  have even_of {u : ℕ} (e : (u : ZMod 4)=0 ∨ (u : ZMod 4)=2) : u=2*(u/2) := by
+    rcases e with e|e <;> have he := congrArg ZMod.val e <;>
+      simp only [ZMod.val_natCast, ZMod.val_zero, show (2 : ZMod 4).val=2 by decide] at he <;> omega
+  let a := A/2
+  let b := B/2
+  have ha' : A=2*a := even_of ha
+  have hb' : B=2*b := even_of hb
+  rw [ha',hb'] at hyp area
+  refine ⟨a,b,⟨by omega,by omega,?_⟩,?_⟩ <;> nlinarith
+
+/-- Every offset in a symmetric pair at a square center is a multiple of 24. -/
+theorem offset_multiple {c d : ℕ} (h : pairAt c d) : 24 ∣ d := by
+  obtain ⟨u,v,_,hu,hv⟩ := h
+  let squares : Finset (ZMod 48) := {0,1,4,9,16,25,33,36}
+  have sq : ∀ z : ZMod 48, z^2 ∈ squares := by decide +kernel
+  have table : ∀ a d : ZMod 48, a ∈ squares → a+d ∈ squares → a-d ∈ squares →
+      d=0 ∨ d=24 := by decide +kernel
+  have hu' : (u : ZMod 48)^2 = (c : ZMod 48)^2 + d := by simpa only [Nat.cast_pow, Nat.cast_add] using congrArg (fun n : ℕ => (n : ZMod 48)) hu
+  have hv' : (v : ZMod 48)^2 + d = (c : ZMod 48)^2 := by simpa only [Nat.cast_pow, Nat.cast_add] using congrArg (fun n : ℕ => (n : ZMod 48)) hv
+  have hh := table _ (d : ZMod 48) (sq c) (hu' ▸ sq u) (sub_eq_of_eq_add hv'.symm ▸ sq v)
+  rcases hh with h|h <;> have he := congrArg ZMod.val h <;>
+    simp only [ZMod.val_natCast, ZMod.val_zero, show (24 : ZMod 48).val=24 by decide] at he <;> omega
+
 private theorem prod_inj {c a b j k : ℕ} (ha : IsCouple c a b) (hj : IsCouple c j k)
     (h : a*b=j*k) : (a,b)=(j,k) := by
   obtain ⟨_,ab,ac⟩ := ha
@@ -145,6 +178,101 @@ private theorem sieve37 : sieve 37 := by
       x+2*y ∈ allowed → y=0 ∨ x+y=0 := by decide +kernel
   exact fun x y a b d e => table x y (test _ a) (test _ b) (test _ d) (test _ e)
 
+private abbrev opposite {p : ℕ} (u : ZMod p) : Prop :=
+  (∃ r : ZMod p, r^2=u) ∧ ∃ r : ZMod p, r^2 = -u
+
+private theorem zero_pair {p c d : ℕ} (hc : (c : ZMod p)=0) (h : pairAt c d) :
+    opposite (d : ZMod p) := by
+  obtain ⟨u,v,_,hu,hv⟩ := h
+  have he : (u : ZMod p)^2 = (c : ZMod p)^2 + d := by simpa only [Nat.cast_pow, Nat.cast_add] using congrArg (fun n : ℕ => (n : ZMod p)) hu
+  have hf : (v : ZMod p)^2 + d = (c : ZMod p)^2 := by simpa only [Nat.cast_pow, Nat.cast_add] using congrArg (fun n : ℕ => (n : ZMod p)) hv
+  rw [hc,zero_pow (by decide),zero_add] at he
+  rw [hc,zero_pow (by decide)] at hf
+  exact ⟨⟨u,he⟩,⟨v,by linear_combination hf⟩⟩
+
+private abbrev atZero (p : ℕ) : Prop :=
+  ∀ x y : ZMod p, opposite x → opposite y → opposite (x+y) → opposite (x+2*y) →
+    y=0 ∨ x+y=0
+
+private theorem absolute_sieve {p : ℕ} [hp : Fact p.Prime] (s : sieve p) (z : atZero p)
+    {c x y : ℕ} (a : pairAt c x) (b : pairAt c y) (d : pairAt c (x+y)) (e : pairAt c (x+2*y)) :
+    p ∣ y*(x+y) := by
+  by_cases hit : p ∣ c
+  · have hc := (ZMod.natCast_eq_zero_iff c p).mpr hit
+    have h₃ := zero_pair hc d
+    have h₄ := zero_pair hc e
+    push_cast at h₃ h₄
+    rcases z _ _ (zero_pair hc a) (zero_pair hc b) h₃ h₄ with h|h <;>
+      rw [← ZMod.natCast_eq_zero_iff] <;> push_cast <;> simp [h]
+  · exact (hp.out.dvd_mul.mp (by simpa only [Nat.mul_assoc] using lift_sieve s a b d e)).resolve_left hit
+
+private theorem zero3 : atZero 3 := by
+  let allowed : Finset (ZMod 3) := {0}
+  have test : ∀ t : ZMod 3, opposite t → t ∈ allowed := by decide +kernel
+  have table : ∀ x y : ZMod 3, x ∈ allowed → y ∈ allowed → x+y ∈ allowed →
+      x+2*y ∈ allowed → y=0 ∨ x+y=0 := by decide +kernel
+  exact fun x y a b d e => table x y (test _ a) (test _ b) (test _ d) (test _ e)
+
+private theorem zero5 : atZero 5 := by
+  let allowed : Finset (ZMod 5) := {0,1,4}
+  have test : ∀ t : ZMod 5, opposite t → t ∈ allowed := by decide +kernel
+  have table : ∀ x y : ZMod 5, x ∈ allowed → y ∈ allowed → x+y ∈ allowed →
+      x+2*y ∈ allowed → y=0 ∨ x+y=0 := by decide +kernel
+  exact fun x y a b d e => table x y (test _ a) (test _ b) (test _ d) (test _ e)
+
+private theorem zero7 : atZero 7 := by
+  let allowed : Finset (ZMod 7) := {0}
+  have test : ∀ t : ZMod 7, opposite t → t ∈ allowed := by decide +kernel
+  have table : ∀ x y : ZMod 7, x ∈ allowed → y ∈ allowed → x+y ∈ allowed →
+      x+2*y ∈ allowed → y=0 ∨ x+y=0 := by decide +kernel
+  exact fun x y a b d e => table x y (test _ a) (test _ b) (test _ d) (test _ e)
+
+private theorem zero11 : atZero 11 := by
+  let allowed : Finset (ZMod 11) := {0}
+  have test : ∀ t : ZMod 11, opposite t → t ∈ allowed := by decide +kernel
+  have table : ∀ x y : ZMod 11, x ∈ allowed → y ∈ allowed → x+y ∈ allowed →
+      x+2*y ∈ allowed → y=0 ∨ x+y=0 := by decide +kernel
+  exact fun x y a b d e => table x y (test _ a) (test _ b) (test _ d) (test _ e)
+
+private theorem zero13 : atZero 13 := by
+  let allowed : Finset (ZMod 13) := {0,1,3,4,9,10,12}
+  have test : ∀ t : ZMod 13, opposite t → t ∈ allowed := by decide +kernel
+  have table : ∀ x y : ZMod 13, x ∈ allowed → y ∈ allowed → x+y ∈ allowed →
+      x+2*y ∈ allowed → y=0 ∨ x+y=0 := by decide +kernel
+  exact fun x y a b d e => table x y (test _ a) (test _ b) (test _ d) (test _ e)
+
+private theorem zero19 : atZero 19 := by
+  let allowed : Finset (ZMod 19) := {0}
+  have test : ∀ t : ZMod 19, opposite t → t ∈ allowed := by decide +kernel
+  have table : ∀ x y : ZMod 19, x ∈ allowed → y ∈ allowed → x+y ∈ allowed →
+      x+2*y ∈ allowed → y=0 ∨ x+y=0 := by decide +kernel
+  exact fun x y a b d e => table x y (test _ a) (test _ b) (test _ d) (test _ e)
+
+private theorem zero31 : atZero 31 := by
+  let allowed : Finset (ZMod 31) := {0}
+  have test : ∀ t : ZMod 31, opposite t → t ∈ allowed := by decide +kernel
+  have table : ∀ x y : ZMod 31, x ∈ allowed → y ∈ allowed → x+y ∈ allowed →
+      x+2*y ∈ allowed → y=0 ∨ x+y=0 := by decide +kernel
+  exact fun x y a b d e => table x y (test _ a) (test _ b) (test _ d) (test _ e)
+
+/-- Seven of the modular obstructions hold even when the center vanishes modulo the prime. -/
+theorem offset_product_divisor {c x y : ℕ} (a : pairAt c x) (b : pairAt c y)
+    (d : pairAt c (x+y)) (e : pairAt c (x+2*y)) : 8843835 ∣ y*(x+y) := by
+  have d3 := @absolute_sieve 3 ⟨by decide⟩ sieve3 zero3 _ _ _ a b d e
+  have d5 := @absolute_sieve 5 ⟨by decide⟩ sieve5 zero5 _ _ _ a b d e
+  have d7 := @absolute_sieve 7 ⟨by decide⟩ sieve7 zero7 _ _ _ a b d e
+  have d11 := @absolute_sieve 11 ⟨by decide⟩ sieve11 zero11 _ _ _ a b d e
+  have d13 := @absolute_sieve 13 ⟨by decide⟩ sieve13 zero13 _ _ _ a b d e
+  have d19 := @absolute_sieve 19 ⟨by decide⟩ sieve19 zero19 _ _ _ a b d e
+  have d31 := @absolute_sieve 31 ⟨by decide⟩ sieve31 zero31 _ _ _ a b d e
+  have d15 : 15 ∣ y*(x+y) := (show Nat.Coprime 3 5 by decide).mul_dvd_of_dvd_of_dvd d3 d5
+  have d105 : 105 ∣ y*(x+y) := (show Nat.Coprime 15 7 by decide).mul_dvd_of_dvd_of_dvd d15 d7
+  have d1155 : 1155 ∣ y*(x+y) := (show Nat.Coprime 105 11 by decide).mul_dvd_of_dvd_of_dvd d105 d11
+  have d15015 : 15015 ∣ y*(x+y) := (show Nat.Coprime 1155 13 by decide).mul_dvd_of_dvd_of_dvd d1155 d13
+  have d285285 : 285285 ∣ y*(x+y) := (show Nat.Coprime 15015 19 by decide).mul_dvd_of_dvd_of_dvd d15015 d19
+  have d8843835 : 8843835 ∣ y*(x+y) := (show Nat.Coprime 285285 31 by decide).mul_dvd_of_dvd_of_dvd d285285 d31
+  exact d8843835
+
 private theorem tuple_offsets {c a b j k m n r t : ℕ}
     (ab : IsCouple c a b) (jk : IsCouple c j k) (mn : IsCouple c m n) (rt : IsCouple c r t)
     (nd : [(a,b),(j,k),(m,n),(r,t)].Nodup) (le₁ : a*b ≤ j*k)
@@ -170,20 +298,20 @@ private theorem tuple_offsets {c a b j k m n r t : ℕ}
 /-- Each symmetric pair supplies a positive ascending couple of the doubled hypotenuse. -/
 def H1 : Prop :=
   ∀ c d : ℕ, 0 < d → (∃ u v : ℕ, 0 < v ∧ u^2=c^2+d ∧ v^2+d=c^2) →
-    ∃ a b, IsCouple (2*c) a b ∧ a*b=2*d
+    ∃ a b, IsCouple c a b ∧ 2*(a*b)=d
 
-theorem reconstruction : H1 := fun _ _ hd h => reconstruct_pair hd h
+theorem reconstruction : H1 := fun _ _ hd h => reconstruct_same hd h
 
 /-- The remaining search uses two positive ordered offsets and a necessary residue constraint. -/
 def H2 : Prop :=
-  ∃ c x y : ℕ, 0<c ∧ 0<x ∧ x<y ∧ 161320394235 ∣ c*y*(x+y) ∧
+  ∃ c x y : ℕ, 0<c ∧ 0<x ∧ x<y ∧ 24 ∣ x ∧ 24 ∣ y ∧ 8843835 ∣ y*(x+y) ∧ 161320394235 ∣ c*y*(x+y) ∧
     ∀ d ∈ ({x,y,x+y,x+2*y} : Finset ℕ), ∃ u v : ℕ, 0<v ∧ u^2=c^2+d ∧ v^2+d=c^2
 
 /-- Every solution to the four-couple system passes the restricted offset search. -/
 theorem necessary : (type_of% @OMA.S_mo_375295.main) → H2 := by
   rintro ⟨c,a,b,j,k,m,n,r,t,hc,ab,jk,mn,rt,nd,le₁,_,_,sum,last⟩
   obtain ⟨x,y,hx,xy,h₁,h₂,h₃,h₄⟩ := tuple_offsets ab jk mn rt nd le₁ sum last
-  refine ⟨c,x,y,hc,hx,xy,?_,?_⟩
+  refine ⟨c,x,y,hc,hx,xy,offset_multiple h₁,offset_multiple h₂,offset_product_divisor h₁ h₂ h₃ h₄,?_,?_⟩
   · let n := c*y*(x+y)
     have d3 : 3 ∣ n := @lift_sieve 3 ⟨by decide⟩ sieve3 _ _ _ h₁ h₂ h₃ h₄
     have d5 : 5 ∣ n := @lift_sieve 5 ⟨by decide⟩ sieve5 _ _ _ h₁ h₂ h₃ h₄
@@ -251,12 +379,12 @@ theorem magic_at_hypotenuse {c a b j k m n r t : ℕ}
   · repeat' constructor <;> omega
 
 theorem main : H1 → H2 → type_of% @OMA.S_mo_375295.main := by
-  rintro reconstruct ⟨c,x,y,hc,hx,xy,_,pairs⟩
+  rintro reconstruct ⟨c,x,y,hc,hx,xy,_,_,_,_,pairs⟩
   obtain ⟨a,b,ab,p₁⟩ := reconstruct c x hx (pairs _ (by simp))
   obtain ⟨j,k,jk,p₂⟩ := reconstruct c y (by omega) (pairs _ (by simp))
   obtain ⟨m,n,mn,p₃⟩ := reconstruct c (x+y) (by omega) (pairs _ (by simp))
   obtain ⟨r,t,rt,p₄⟩ := reconstruct c (x+2*y) (by omega) (pairs _ (by simp))
-  refine ⟨2*c,a,b,j,k,m,n,r,t,by omega,ab,jk,mn,rt,?_,by omega,by omega,by omega,by omega,by omega⟩
+  refine ⟨c,a,b,j,k,m,n,r,t,hc,ab,jk,mn,rt,?_,by omega,by omega,by omega,by omega,by omega⟩
   have distinct {i j k l : ℕ} (h : i*j < k*l) : (i,j) ≠ (k,l) := by
     rintro ⟨⟩
     omega
