@@ -1,13 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R42
-/-!
-# The length-two extremal function is little-o of `N / log N`
-Two ingredients. A set with no two distinct elements already contains a two-term
-arithmetic progression, so the extremal length-two value is at most one. And a
-constant is little-o of `N / log N`, because `1 <= c * (N / log N)` is
-`log N <= c * N` and `log N / N -> 0`.
-The same statement appears as the third hypothesis of `lower.R42` and
-`lower.R48`.
--/
 open Asymptotics Erdos142 Filter Real
 open scoped Topology
 private lemma card_two_le_one : ∀ N : ℕ, r 2 N ≤ 1 := by
