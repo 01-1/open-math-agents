@@ -60,14 +60,15 @@ private theorem common_bit {x y s L : ℕ} (hx : x < 2^L)
   apply Nat.eq_of_testBit_eq
   intro j
   by_cases h : s = j
-  · subst j; simp [Nat.testBit_and, Nat.testBit_two_pow, hbit]
-  · simp [Nat.testBit_and, Nat.testBit_two_pow, h]
+  · subst j; simp [Nat.testBit_and, hbit]
+  · simp [Nat.testBit_and, h]
 
 private theorem count_power (s : ℕ) : popcount (2^s) = 1 := by
   have h := Nat.digits_base_pow_mul (b := 2) (k := s) (m := 1) (by decide) (by decide)
   rw [Nat.mul_one] at h
   have one : Nat.digits 2 1 = [1] := by decide
-  simp [popcount, h, one, List.count_replicate]
+  rw [popcount, h, one, List.count_append, List.count_replicate]
+  rfl
 
 /-- Every vertex x>1 has arbitrarily large eligible multiples. -/
 private theorem candidates (x B : ℕ) (hx : 1 < x) :
