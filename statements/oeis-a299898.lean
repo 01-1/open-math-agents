@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.RingTheory.PowerSeries.Basic
+import Mathlib.Data.Finset.Union
 
 /-!
 # OEIS A299898: coordination sequence of the ftu net
