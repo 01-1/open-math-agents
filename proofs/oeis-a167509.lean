@@ -39,3 +39,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a167509.main := by
     · exact big k h hnd
   · have := card_lt_of_not_nodup _ hnd
     omega
+
+-- The statement statements/oeis-a167509.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
