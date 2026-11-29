@@ -12,7 +12,178 @@ k ≥ 6, with e 3 = 40, e 4 = 102, e 5 = 240. The rest is algebra, proved below.
 
 namespace OMA.S_oeis_a307933
 
-open PowerSeries
+open PowerSeries SimpleGraph
+
+def stepZ (m : ℕ) : Fin 4 → ZMod m := ![1, 2, -1, -2]
+def Seqs (m : ℕ) := {d : Fin (m-1) → Fin 4 // Function.Injective (Fin.partialSum (fun j => stepZ m (d j)))}
+noncomputable def c (m : ℕ) : ℕ := Nat.card (Seqs m)
+
+theorem zmod_ne (n : ℕ) (hn : 3 ≤ n) :
+    (1 : ZMod (2*n)) ≠ 0 ∧ (2 : ZMod (2*n)) ≠ 0 ∧ (3 : ZMod (2*n)) ≠ 0 ∧ (4 : ZMod (2*n)) ≠ 0 := by
+  have key : ∀ j : ℕ, 0 < j → j < 2*n → (j : ZMod (2*n)) ≠ 0 := by
+    intro j hj0 hj h
+    rw [ZMod.natCast_eq_zero_iff] at h
+    exact absurd (Nat.le_of_dvd hj0 h) (by omega)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact_mod_cast key 1 (by omega) (by omega)
+  · exact_mod_cast key 2 (by omega) (by omega)
+  · exact_mod_cast key 3 (by omega) (by omega)
+  · exact_mod_cast key 4 (by omega) (by omega)
+
+theorem stepZ_injective (n : ℕ) (hn : 3 ≤ n) : Function.Injective (stepZ (2*n)) := by
+  obtain ⟨h1, h2, h3, h4⟩ := zmod_ne n hn
+  intro a b h
+  fin_cases a <;> fin_cases b <;> simp [stepZ] at h ⊢ <;>
+    first
+    | exact h1 (by linear_combination h) | exact h1 (by linear_combination -h)
+    | exact h2 (by linear_combination h) | exact h2 (by linear_combination -h)
+    | exact h3 (by linear_combination h) | exact h3 (by linear_combination -h)
+    | exact h4 (by linear_combination h) | exact h4 (by linear_combination -h)
+
+theorem stepZ_ne_zero (n : ℕ) (hn : 3 ≤ n) (k : Fin 4) : stepZ (2*n) k ≠ 0 := by
+  obtain ⟨h1, h2, -, -⟩ := zmod_ne n hn
+  fin_cases k <;> simp [stepZ, h1, h2]
+
+theorem adj_iff (n : ℕ) (hn : 3 ≤ n) (a b : ZMod (2*n)) :
+    (antiprism n).Adj a b ↔ ∃ k, b - a = stepZ (2*n) k := by
+  simp only [antiprism, circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨-, (h | h) | (h | h)⟩
+    · exact ⟨2, by simp [stepZ]; linear_combination -h⟩
+    · exact ⟨3, by simp [stepZ]; linear_combination -h⟩
+    · exact ⟨0, by simp [stepZ]; linear_combination h⟩
+    · exact ⟨1, by simp [stepZ]; linear_combination h⟩
+  · rintro ⟨k, hk⟩
+    refine ⟨fun hab => stepZ_ne_zero n hn k (by rw [← hk, hab, sub_self]), ?_⟩
+    fin_cases k <;> simp [stepZ] at hk
+    · exact Or.inr (Or.inl hk)
+    · exact Or.inr (Or.inr hk)
+    · exact Or.inl (Or.inl (by linear_combination -hk))
+    · exact Or.inl (Or.inr (by linear_combination -hk))
+
+/-- Lists that are supports of Hamiltonian paths. -/
+def hamLists (n : ℕ) : Set (List (ZMod (2 * n))) :=
+  {l | l ≠ [] ∧ l.IsChain (antiprism n).Adj ∧ ∀ x, l.count x = 1}
+
+theorem hamPaths_ncard_eq_lists (n : ℕ) : (hamPaths n).ncard = (hamLists n).ncard := by
+  classical
+  refine Set.ncard_congr (fun p _ => p.2.2.support) ?_ ?_ ?_
+  · rintro ⟨u, v, w⟩ hp
+    exact ⟨w.support_ne_nil, w.isChain_adj_support, hp⟩
+  · rintro ⟨u, v, w⟩ ⟨u', v', w'⟩ _ _ h
+    simp only at h
+    have hu : u = u' := by
+      have h1 := w.head_support; have h2 := w'.head_support
+      rw [← h1, ← h2]; simp [h]
+    subst hu
+    have hv : v = v' := by
+      have h1 := w.getLast_support; have h2 := w'.getLast_support
+      rw [← h1, ← h2]; simp [h]
+    subst hv
+    rw [Walk.ext_support h]
+  · rintro l ⟨hne, hc, hcount⟩
+    refine ⟨⟨l.head hne, l.getLast hne, Walk.ofSupport l hne hc⟩, ?_, ?_⟩
+    · show (Walk.ofSupport l hne hc).IsHamiltonian
+      intro x; rw [Walk.support_ofSupport]; exact hcount x
+    · exact Walk.support_ofSupport hne hc
+
+
+/-- The list of vertices of the walk starting at `x.1` with steps `x.2`. -/
+def psi (n : ℕ) (x : ZMod (2*n) × Seqs (2*n)) : List (ZMod (2*n)) :=
+  List.ofFn (fun i : Fin (2*n-1+1) => x.1 + Fin.partialSum (fun j => stepZ (2*n) (x.2.1 j)) i)
+
+/-- The step code of a difference. -/
+def code {m : ℕ} (z : ZMod m) : Fin 4 := if z = 1 then 0 else if z = 2 then 1 else if z = -1 then 2 else 3
+
+theorem stepZ_code (n : ℕ) (hn : 3 ≤ n) (k : Fin 4) : code (stepZ (2*n) k) = k := by
+  have hi := stepZ_injective n hn
+  fin_cases k
+  · simp [code, stepZ]
+  · have : (2 : ZMod (2*n)) ≠ 1 := fun h => by
+      have := hi (a₁ := 1) (a₂ := 0) (by simpa [stepZ] using h); simp at this
+    simp [code, stepZ, this]
+  · have e1 : (-1 : ZMod (2*n)) ≠ 1 := fun h => by
+      have := hi (a₁ := 2) (a₂ := 0) (by simpa [stepZ] using h); simp at this
+    have e2 : (-1 : ZMod (2*n)) ≠ 2 := fun h => by
+      have := hi (a₁ := 2) (a₂ := 1) (by simpa [stepZ] using h); simp at this
+    simp [code, stepZ, e1, e2]
+  · have e1 : (-2 : ZMod (2*n)) ≠ 1 := fun h => by
+      have := hi (a₁ := 3) (a₂ := 0) (by simpa [stepZ] using h); simp at this
+    have e2 : (-2 : ZMod (2*n)) ≠ 2 := fun h => by
+      have := hi (a₁ := 3) (a₂ := 1) (by simpa [stepZ] using h); simp at this
+    have e3 : (-2 : ZMod (2*n)) ≠ -1 := fun h => by
+      have := hi (a₁ := 3) (a₂ := 2) (by simpa [stepZ] using h); simp at this
+    simp [code, stepZ, e1, e2, e3]
+
+theorem hamLists_ncard (n : ℕ) (hn : 3 ≤ n) : (hamLists n).ncard = 2*n * c (2*n) := by
+  have : NeZero (2*n) := ⟨by omega⟩
+  have hcard : Nat.card (ZMod (2*n) × Seqs (2*n)) = 2*n * c (2*n) := by
+    rw [Nat.card_prod, Nat.card_zmod]; rfl
+  rw [← hcard, ← Set.ncard_univ (ZMod (2*n) × Seqs (2*n))]
+  symm
+  refine Set.ncard_congr (fun x _ => psi n x) ?_ ?_ ?_
+  · rintro ⟨u, d, hd⟩ -
+    set f := fun i : Fin (2*n-1+1) => u + Fin.partialSum (fun j => stepZ (2*n) (d j)) i with hf
+    have finj : Function.Injective f := fun i i' h => hd (add_left_cancel h)
+    have fsurj : Function.Surjective f :=
+      ((Fintype.bijective_iff_injective_and_card f).mpr ⟨finj, by simp [ZMod.card]; omega⟩).2
+    refine ⟨?_, ?_, ?_⟩
+    · rw [psi, Ne, List.ofFn_eq_nil_iff]; omega
+    · rw [psi, List.isChain_ofFn]
+      intro i hi
+      rw [adj_iff n hn]
+      refine ⟨d ⟨i, by omega⟩, ?_⟩
+      have := Fin.partialSum_succ (fun j => stepZ (2*n) (d j)) ⟨i, by omega⟩
+      simp only [Fin.succ_mk, Fin.castSucc_mk] at this
+      rw [this]; ring
+    · intro x
+      apply List.count_eq_one_of_mem (List.nodup_ofFn.2 finj)
+      rw [List.mem_ofFn]; exact fsurj x
+  · rintro ⟨u, d, hd⟩ ⟨u', d', hd'⟩ - - h
+    have h' := List.ofFn_injective h
+    have hu : u = u' := by simpa using congrFun h' 0
+    subst hu
+    have hps : ∀ i, Fin.partialSum (fun j => stepZ (2*n) (d j)) i =
+        Fin.partialSum (fun j => stepZ (2*n) (d' j)) i := fun i => add_left_cancel (congrFun h' i)
+    have hdd : d = d' := by
+      funext j
+      have e1 := hps j.succ; have e0 := hps j.castSucc
+      rw [Fin.partialSum_succ, Fin.partialSum_succ, e0] at e1
+      exact stepZ_injective n hn (add_left_cancel e1)
+    subst hdd; rfl
+  · rintro l ⟨hne, hc, hcount⟩
+    have hnd : l.Nodup := List.nodup_iff_count_eq_one.2 (fun x _ => hcount x)
+    have hmem : ∀ x, x ∈ l := fun x => List.count_pos_iff.1 (by rw [hcount x]; norm_num)
+    have hlen : l.length = 2*n-1+1 := by
+      have := List.toFinset_card_of_nodup hnd
+      rw [show l.toFinset = Finset.univ from Finset.eq_univ_of_forall
+        (fun x => List.mem_toFinset.2 (hmem x)), Finset.card_univ, ZMod.card] at this
+      omega
+    let d : Fin (2*n-1) → Fin 4 := fun j => code (l[j.val+1]'(by omega) - l[j.val]'(by omega))
+    have key : ∀ i : Fin (2*n-1+1),
+        l[0]'(by omega) + Fin.partialSum (fun j => stepZ (2*n) (d j)) i = l[i.val]'(by omega) := by
+      intro i
+      induction i using Fin.induction with
+      | zero => simp
+      | succ j ih =>
+        rw [Fin.partialSum_succ, ← add_assoc, ih]
+        have hadj := (List.isChain_iff_getElem.1 hc) j.val (by omega)
+        obtain ⟨k, hk⟩ := (adj_iff n hn _ _).1 hadj
+        simp only [d, Fin.val_castSucc, Fin.val_succ]
+        rw [hk, stepZ_code n hn, ← hk]; ring
+    have hdinj : Function.Injective (Fin.partialSum (fun j => stepZ (2*n) (d j))) := by
+      intro i i' h
+      have hl : l[i.val]'(by omega) = l[i'.val]'(by omega) := by rw [← key i, ← key i', h]
+      exact Fin.ext ((List.Nodup.getElem_inj_iff hnd).1 hl)
+    refine ⟨⟨l[0]'(by omega), d, hdinj⟩, Set.mem_univ _, ?_⟩
+    apply List.ext_getElem (by simp [psi, hlen])
+    intro i h1 h2
+    simp only [psi, List.getElem_ofFn]
+    exact key ⟨i, by simpa [psi] using h1⟩
+
+theorem bridge (n : ℕ) (hn : 3 ≤ n) : (hamPaths n).ncard = 2 * n * c (2*n) := by
+  rw [hamPaths_ncard_eq_lists, hamLists_ncard n hn]
+
 
 /-- Hamiltonian paths of the n-antiprism graph starting at a fixed vertex (by the combinatorial core). -/
 def e : ℕ → ℕ
@@ -32,9 +203,12 @@ theorem e_rec (k : ℕ) (hk : 6 ≤ k) :
   push_cast
   omega
 
-/-- The combinatorial core (OPEN GAP): directed Hamiltonian paths number 2n * e n. -/
-theorem hamPaths_ncard (n : ℕ) (hn : 3 ≤ n) : (hamPaths n).ncard = 2 * n * e n := by
+/-- The counting lemma (OPEN GAP): Hamiltonian paths from 0 in C_{2k}(1,2) number e k. -/
+theorem c_even (k : ℕ) (hk : 3 ≤ k) : c (2 * k) = e k := by
   sorry
+
+theorem hamPaths_ncard (n : ℕ) (hn : 3 ≤ n) : (hamPaths n).ncard = 2 * n * e n := by
+  rw [bridge n hn, c_even n hn]
 
 theorem a_eq (n : ℕ) (hn : 3 ≤ n) : (a n : ℤ) = n * e n := by
   have h := hamPaths_ncard n hn
