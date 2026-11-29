@@ -57,9 +57,14 @@ theorem admissible_counts :
 
 theorem special_prime_gt_five {p : ℕ} (hp : p.Prime) (hn : p ∉ small) : 5 < p := by
   have hlo := hp.two_le
-  by_contra! hhi
-  interval_cases p <;> norm_num [small] at hp hn
-  all_goals exact (by decide : ¬ Nat.Prime 4) hp
+  by_contra hnot
+  have hhi : p ≤ 5 := Nat.le_of_not_gt hnot
+  have cases : p = 2 ∨ p = 3 ∨ p = 4 ∨ p = 5 := by omega
+  rcases cases with rfl | rfl | rfl | rfl
+  · exact hn (by decide)
+  · exact hn (by decide)
+  · exact (by decide : ¬ Nat.Prime 4) hp
+  · exact hn (by decide)
 
 set_option maxRecDepth 20000 in
 theorem fourth_mod_240_aux :
