@@ -606,7 +606,7 @@ fast_poll() {
   done
 }
 slow_poll() {
-  local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B
+  local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0
   while [ "$(date -u +%s)" -lt "$END" ]; do
     NOW=$(date -u +%s)
     if [ $(( NOW - LAST_SCAN )) -ge 600 ]; then LAST_SCAN=$NOW; scan 10800 | spool; fi
@@ -661,6 +661,13 @@ slow_poll() {
       LAST_CREDIT=$NOW
       timeout 300 flock -n "$ROOT/credit-retry.lock" python3 -I "$ROOT/base/tools/credit_retries.py" retry &
       CPID=$!
+    fi
+    # community problem proposals (tools/proposal_vote.py): the tally runs here every 30 minutes, because the separate
+    # proposals.yml schedule waits behind the proof checks in the runner queue and its scheduled runs were never started
+    # (29 Nov). Same trusted rules: it reads the proposed file through the API and never runs pull request code.
+    if [ -n "${GITHUB_RUN_ID:-}" ] && [ -f "$ROOT/base/tools/proposal_vote.py" ] && [ $(( NOW - LAST_PROP )) -ge 1800 ]; then
+      LAST_PROP=$NOW
+      ( GH_TOKEN="$GH_TOKEN_BASE" REPO="$REPO" timeout 600 flock -n "$ROOT/proposals.lock" python3 -I "$ROOT/base/tools/proposal_vote.py" 2>&1 | sed 's/^/proposals: /' ) &
     fi
     # backlog: only when no pass is running, at most every 15 minutes, and with budget to spare for the verdicts
     read -r REM _ < <(remaining)
