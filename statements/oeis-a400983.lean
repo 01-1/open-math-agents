@@ -45,7 +45,7 @@ A400983): `GaoSet` has natural density `1`. -/
 theorem main :
     Filter.Tendsto
       (fun N : ℕ => ((Set.ncard (GaoSet ∩ Set.Icc 1 N) : ℕ) : ℝ) / N)
-      Filter.atTop (𝓝 1) := by
+      Filter.atTop (nhds 1) := by
   sorry
 
 end OMA.S_oeis_a400983
