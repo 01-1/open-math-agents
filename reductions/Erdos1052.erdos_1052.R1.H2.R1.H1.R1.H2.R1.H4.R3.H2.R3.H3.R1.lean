@@ -158,7 +158,7 @@ private theorem R67_17 {p : ℕ} (hp : p.Prime) (hd : 67 ∣ p + 1)
       have h1 : 2 ^ 5 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
       have h2' : 67 * 2 ^ 5 ≤ 67 * 2 ^ i := Nat.mul_le_mul_left 67 h1
       omega
-    have hp_eq : p = 67 * 2 ^ i - 1 := by rw [← hi, Nat.add_sub_cancel]
+    have hp_eq : p = 67 * 2 ^ i - 1 := by omega
     clear hlt hi h2 hp2
     interval_cases i
     · rw [hp_eq] at hp; norm_num at hp
@@ -194,7 +194,7 @@ private theorem R127_17 {p : ℕ} (hp : p.Prime) (hd : 127 ∣ p + 1)
       have h1 : 2 ^ 6 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
       have h2' : 127 * 2 ^ 6 ≤ 127 * 2 ^ i := Nat.mul_le_mul_left 127 h1
       omega
-    have hp_eq : p = 127 * 2 ^ i - 1 := by rw [← hi, Nat.add_sub_cancel]
+    have hp_eq : p = 127 * 2 ^ i - 1 := by omega
     clear hlt hi h2 hp2
     interval_cases i
     · rw [hp_eq] at hp; norm_num at hp
@@ -237,7 +237,7 @@ private theorem R5_classify {p : ℕ} (hp : p.Prime) (hd : 5 ∣ p + 1)
     | (exfalso; apply h19; rw [hk]; norm_num; done)
     | (exfalso; apply h23; rw [hk]; norm_num; done)
     | (exfalso; apply h41; rw [hk]; norm_num; done)
-    | (rw [hp_eq] at hp; norm_num at hp; done)
+    | (rw [hp_eq] at hp; norm_num at hp)
 
 private theorem z17_leaves_no67 {L : Finset ℕ} (hLp : ∀ x ∈ L, x.Prime ∧ x ≠ 2)
     (hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = 17) :
