@@ -8,7 +8,7 @@ prime w congruent to 2 modulo 3 with order of 4 modulo w equal to 2ℓ.
 Distinct ℓ therefore use distinct witnesses. Balance charges each w to c
 or to an odd shift divisible by 3.
 
-For any fixed odd z ≥ 3, mark trees meeting a Mersenne prime below 2^z. Every remaining core-free tree lies uniformly close to dyadic powers at all depths. When the root deficit squared is smaller than the root, its set bits determine forced ordinary primes and the Mersenne leaf. A single bound now controls the product over arbitrary choices of descendants from distinct surviving roots. Near-dyadic descendants have no odd-square prefix of odd binary logarithm. For prime r ≥ 7 equal to 3 or 5 modulo 8, each primitive Gaussian half of 4^r+1 supplies a distinct missing prime of order 4r. These pairs are disjoint between indices. The complementary cofactor of any product of surviving roots obeys an explicit lower bound. The forest estimates build on the path bounds of futurum-dev (PR 65946) and VestigeClub (PR 46557).
+For any fixed odd z ≥ 3, mark trees meeting a Mersenne prime below 2^z. Every remaining core-free tree lies uniformly close to dyadic powers at all depths. When the root deficit squared is smaller than the root, its set bits determine forced ordinary primes and the Mersenne leaf. A single bound now controls the product over arbitrary choices of descendants from distinct surviving roots. Near-dyadic descendants have no odd-square prefix of odd binary logarithm. For prime r ≥ 7 equal to 3 or 5 modulo 8, each primitive Gaussian half of 4^r+1 supplies a distinct missing prime of order 4r. These pairs are disjoint between indices. Above each prime-power layer of index r^j, j ≥ 2, an additional missing prime has exact order 4r^j. For odd m ≥ 7 and odd k the quotient (4^(mk)+1)/(4^m+1) needs Ω(k) omitted primes counted with multiplicity. Repeated omissions consume multiplicities of the fixed odd core. The complementary cofactor of any product of surviving roots obeys an explicit lower bound. The forest estimates build on the path bounds of futurum-dev (PR 65946) and VestigeClub (PR 46557).
 
 For h in any fixed finite range this bounds the count independently of a.
 In particular, when (q−1)/6 is prime the bound is ω(c)+v₃(c)+1, since the
@@ -2062,6 +2062,398 @@ theorem thin_fiber_count {a c U : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
 
 end Erdos1052.FurtherTree
 
+namespace Erdos1052.AurifeuilleTower
+
+/-- The smaller of the two Aurifeuillean denominators gives a quotient
+strictly inside a dyadic interval. Its product with the old seed divides
+the new seed. -/
+theorem factor_step (m k : ℕ) (hm : Odd m) (hm7 : 7 ≤ m) (hk : Odd k) (hk3 : 3 ≤ k) :
+    ∃ C t : ℕ, 2^t<C ∧ 3*C<4*2^t ∧ (4^m+1)*C ∣ 4^(m*k)+1 := by
+  let z : GaussianInt := ⟨1, 1⟩
+
+  let F (n : ℕ) : ℕ := (z ^ n - 1).norm.natAbs
+
+  let G (n : ℕ) : ℕ := (z ^ n + 1).norm.natAbs
+
+  have cast_F (n : ℕ) : (F n : ℤ) = (z ^ n - 1).norm :=
+    Int.natAbs_of_nonneg (GaussianInt.norm_nonneg _)
+
+  have cast_G (n : ℕ) : (G n : ℤ) = (z ^ n + 1).norm :=
+    Int.natAbs_of_nonneg (GaussianInt.norm_nonneg _)
+
+
+  have norm_dvd {u v : GaussianInt} (h : u ∣ v) : u.norm.natAbs ∣ v.norm.natAbs := by
+    obtain ⟨k, rfl⟩ := h
+    exact ⟨k.norm.natAbs, by rw [Zsqrtd.norm_mul, Int.natAbs_mul]⟩
+
+  have factor_dvd {n m : ℕ} (h : n ∣ m) : F n ∣ F m :=
+    norm_dvd (dvd_pow_sub_one_of_dvd h)
+
+  have other_factor_dvd (n k : ℕ) (hk : Odd k) : G n ∣ G (n * k) := by
+    apply norm_dvd
+    simpa [pow_mul] using hk.add_dvd_pow_add_pow (z ^ n) (1 : GaussianInt)
+
+  have factor_pair {n : ℕ} (hn : Odd n) : F n * G n = 4 ^ n + 1 := by
+    obtain ⟨k, hk⟩ := hn
+    have hshape : n = 2 * k + 1 := by omega
+    have h4 : z ^ 4 = ((-4 : ℤ) : GaussianInt) := by decide
+    have h2 : z ^ 2 = (⟨0, 2⟩ : GaussianInt) := by decide
+    have hprod : (z ^ n - 1) * (z ^ n + 1) = z ^ (4 * k) * z ^ 2 - 1 := by
+      rw [← pow_add, show 4*k+2 = n*2 by omega, pow_mul]
+      ring
+    apply Int.ofNat_injective
+    change ((F n * G n : ℕ) : ℤ) = ((4 ^ n + 1 : ℕ) : ℤ)
+    push_cast
+    rw [cast_F, cast_G, ← Zsqrtd.norm_mul, hprod, pow_mul, h4, ← Int.cast_pow, h2]
+    rw [hshape, pow_add, pow_mul]
+    simp [Zsqrtd.norm, Zsqrtd.re_mul, Zsqrtd.im_mul, sq]
+    ring_nf
+    rw [show (16 : ℤ) ^ k = (-4 : ℤ)^k * (-4 : ℤ)^k by rw [← mul_pow]; norm_num]
+    have hreal : ((-4 : GaussianInt) ^ k).re = (-4 : ℤ)^k := by
+      change (((-4 : ℤ) : GaussianInt)^k).re = _
+      rw [← Int.cast_pow, Zsqrtd.re_intCast]
+    have himag : ((-4 : GaussianInt) ^ k).im = 0 := by
+      change (((-4 : ℤ) : GaussianInt)^k).im = _
+      rw [← Int.cast_pow, Zsqrtd.im_intCast]
+    rw [hreal, himag]
+    ring
+
+  have coordinates_of_odd_power (j : ℕ) :
+      (((z ^ (2*j+1)).re = (2 : ℤ)^j) ∨ (z ^ (2*j+1)).re = -(2 : ℤ)^j) ∧
+      (((z ^ (2*j+1)).im = (2 : ℤ)^j) ∨ (z ^ (2*j+1)).im = -(2 : ℤ)^j) := by
+    induction j with
+    | zero => decide
+    | succ j ih =>
+      rw [show 2*(j+1)+1=(2*j+1)+2 by omega, pow_add,
+        show z^2=(⟨0,2⟩ : GaussianInt) by decide, Zsqrtd.re_mul, Zsqrtd.im_mul, pow_succ (2:ℤ)]
+      simp only [mul_zero, neg_one_mul, zero_add, add_zero]
+      rcases ih with ⟨hr | hr, hi | hi⟩ <;> rw [hr, hi] <;> simp
+
+
+  have opposite_deviations {m j : ℕ} (e : m=2*j+1) :
+      (F m + 2^(j+1) = 2^m+1 ∧ G m = 2^m+1+2^(j+1)) ∨
+      (G m + 2^(j+1) = 2^m+1 ∧ F m = 2^m+1+2^(j+1)) := by
+    let x := z^m
+    have hn : x.norm = (2:ℤ)^m := by
+      change (Zsqrtd.normMonoidHom (z^m)) = _
+      rw [map_pow, show Zsqrtd.normMonoidHom z = 2 by decide]
+    have hf : (F m : ℤ) = x.norm + 1 - 2*x.re := by
+      rw [cast_F]; change (x-1).norm = _
+      simp [Zsqrtd.norm]
+      ring
+    have hg : (G m : ℤ) = x.norm + 1 + 2*x.re := by
+      rw [cast_G]; change (x+1).norm = _
+      simp [Zsqrtd.norm]
+      ring
+    have signs : x.re = (2 : ℤ)^j ∨ x.re = -(2 : ℤ)^j := by
+      dsimp [x]; rw [e]; exact (coordinates_of_odd_power j).1
+    rw [hn] at hf hg
+    rcases signs with h | h
+    · left; rw [h] at hf hg
+      constructor <;> zify <;> rw [pow_succ] <;> linarith
+    · right; rw [h] at hf hg
+      constructor <;> zify <;> rw [pow_succ] <;> linarith
+
+  have interval_by_deviation {A T u d y : ℕ}
+      (hT : 2 ≤ T) (hu : 2 ≤ u) (hA : 8*T ≤ A)
+      (hd : d+T = A+1) (hlo : A*u^2+1 ≤ y+T*u)
+      (hhi : y ≤ A*u^2+1+T*u) : d*u^2 < y ∧ 3*y < 4*d*u^2 := by
+    obtain ⟨v, hv⟩ := Nat.exists_eq_add_of_le hu
+    obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le hT
+    obtain ⟨b, hb⟩ := Nat.exists_eq_add_of_le hA
+    have hs := congrArg (fun a : ℕ => a*u^2) hd
+    have low : u^2+T*u < T*u^2+1 := by rw [hv, ht]; ring_nf; omega
+    have high : 3*(A*u^2+1+T*u)+4*T*u^2 < 4*((A+1)*u^2) := by
+      rw [hb, hv, ht]; ring_nf; omega
+    constructor <;> nlinarith only [hs, hlo, hhi, low, high]
+
+
+  have layer_gap {m k : ℕ} (hm : Odd m) (hk : Odd k) (hm7 : 7 ≤ m) (hk3 : 3 ≤ k) :
+      ∃ D : ℕ, (D = F (m*k) / F m ∨ D = G (m*k) / G m) ∧
+        D ∣ (4^(m*k)+1)/(4^m+1) ∧ 2^(m*k-m) < D ∧ 3*D < 4*2^(m*k-m) := by
+    obtain ⟨j, hj⟩ := hm
+    have hmj : m = 2*j+1 := by omega
+    have hmOdd : Odd m := ⟨j, hj⟩
+    obtain ⟨b, hb⟩ := hk
+    have hkb : k = 2*b+1 := by omega
+    have hkOdd : Odd k := ⟨b, hb⟩
+    let l := m*b
+    let u := 2^l
+    have hidx : m*k = m+l*2 := by rw [hkb]; dsimp [l]; ring
+    have hl : 1 ≤ l := Nat.mul_pos (by omega) (by omega)
+    have hu : 2 ≤ u := Nat.pow_le_pow_right (by decide : 0 < 2) hl
+    have hbase : 2 ≤ 2^(j+1) := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 1 ≤ j+1)
+    have h8 : 8*2^(j+1) ≤ 2^m := by
+      rw [show 8*2^(j+1) = 2^(3+(j+1)) by rw [pow_add 2 3 (j+1)]; norm_num]
+      exact Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
+    have hscale : 2^(m*k-m) = u^2 := by
+      rw [show m*k-m=l*2 by omega, pow_mul]
+    have hcenter : 2^(m*k) = 2^m*u^2 := by rw [hidx, pow_add, pow_mul]
+    have hdelta : 2^(j+l+1) = 2^(j+1)*u := by rw [show j+l+1=j+1+l by omega, pow_add]
+    have hn := opposite_deviations (m:=m*k) (j:=j+l) (by omega)
+    rw [hcenter, hdelta] at hn
+    have hF : 2^m*u^2+1 ≤ F (m*k)+2^(j+1)*u ∧ F (m*k) ≤ 2^m*u^2+1+2^(j+1)*u := by omega
+    have hG : 2^m*u^2+1 ≤ G (m*k)+2^(j+1)*u ∧ G (m*k) ≤ 2^m*u^2+1+2^(j+1)*u := by omega
+    obtain ⟨f, hf⟩ := factor_dvd (dvd_mul_right m k)
+    obtain ⟨g, hg⟩ := other_factor_dvd m k hkOdd
+    have hprod : 4^(m*k)+1 = (4^m+1)*(f*g) := by
+      rw [← factor_pair (hmOdd.mul hkOdd), ← factor_pair hmOdd, hf, hg]; ring
+    have hquot : (4^(m*k)+1)/(4^m+1) = f*g := by
+      rw [hprod, Nat.mul_div_cancel_left _ (by positivity)]
+    have fpos : 0 < F m := by
+      have h := factor_pair hmOdd
+      by_contra! h0; rw [Nat.eq_zero_of_le_zero h0, zero_mul] at h; exact Nat.noConfusion h
+    have gpos : 0 < G m := by
+      have h := factor_pair hmOdd
+      by_contra! h0; rw [Nat.eq_zero_of_le_zero h0, mul_zero] at h; exact Nat.noConfusion h
+    have finish (d y x : ℕ) (he : y = d*x) (hd : d+2^(j+1)=2^m+1)
+        (hy : 2^m*u^2+1 ≤ y+2^(j+1)*u ∧ y ≤ 2^m*u^2+1+2^(j+1)*u) :
+        2^(m*k-m) < x ∧ 3*x < 4*2^(m*k-m) := by
+      obtain ⟨low, high⟩ := interval_by_deviation hbase hu h8 hd hy.1 hy.2
+      rw [he] at low high
+      rw [hscale]
+      exact ⟨Nat.lt_of_mul_lt_mul_left low, Nat.lt_of_mul_lt_mul_left
+        (show d*(3*x)<d*(4*u^2) by simpa only [mul_assoc, mul_left_comm, mul_comm] using high)⟩
+    rw [hquot]
+    rcases opposite_deviations hmj with ⟨hsmall,_⟩ | ⟨hsmall,_⟩
+    · exact ⟨f, Or.inl (by rw [hf, Nat.mul_div_cancel_left _ fpos]), dvd_mul_right f g,
+        finish _ _ _ hf hsmall hF⟩
+    · exact ⟨g, Or.inr (by rw [hg, Nat.mul_div_cancel_left _ gpos]), dvd_mul_left g f,
+        finish _ _ _ hg hsmall hG⟩
+  obtain ⟨D, _, hd, hlo, hhi⟩ := layer_gap hm hk hm7 hk3
+  have hmdiv : 4^m+1 ∣ 4^(m*k)+1 := by
+    simpa only [pow_mul, one_pow] using hk.nat_add_dvd_pow_add_pow (4^m) 1
+  refine ⟨D,m*k-m,hlo,hhi,?_⟩
+  obtain ⟨y,hy⟩ := hd
+  refine ⟨y,?_⟩
+  calc 4^(m*k)+1 = (4^m+1)*((4^(m*k)+1)/(4^m+1)) := (Nat.mul_div_cancel' hmdiv).symm
+       _ = _ := by rw [hy, Nat.mul_assoc]
+
+end Erdos1052.AurifeuilleTower
+
+namespace Erdos1052.FurtherTree
+open Finset
+open scoped Classical
+
+/-- If a prime occurs on both sides of this multiplicative layer, it must
+be the prime index multiplier. -/
+theorem overlap {m r u h : ℕ} (rp : r.Prime) (ro : Odd r) (up : u.Prime) (u2 : u≠2)
+    (old : u∣4^m+1) (new : u∣h) (eqn : 4^(m*r)+1=(4^m+1)*h) : u=r := by
+  let : Fact u.Prime := ⟨up⟩
+  by_contra ne
+  have non : ¬u∣4^m := fun hd=>up.not_dvd_one ((Nat.dvd_add_right hd).mp old)
+  have hL := padicValNat.pow_add_pow (up.odd_of_ne_two u2) old non ro
+  rw [one_pow,←pow_mul] at hL
+  have unused : padicValNat u r=0 := by
+    rw [← Nat.factorization_def _ up]
+    exact Nat.factorization_eq_zero_of_not_dvd (fun h=>ne ((Nat.prime_dvd_prime_iff_eq up rp).mp h))
+  have pos : 0<h := Nat.pos_of_mul_pos_left (show 0<(4^m+1)*h by rw [←eqn];positivity)
+  rw [unused,add_zero,eqn,padicValNat.mul (by positivity) pos.ne'] at hL
+  have hh := (up.dvd_iff_one_le_factorization pos.ne').mp new
+  rw [Nat.factorization_def _ up] at hh
+  omega
+
+/-- At any odd index m≥7, the layer from m to mk forces a prime absent
+from every chosen direct root. -/
+theorem layer_missing {m k N : ℕ} {Q : Finset ℕ} (hm : Odd m) (m7 : 7 ≤ m) (hk : Odd k) (k3 : 3≤k)
+    (block : 4^(m*k)+1∣N) (pr : ∀q∈Q,(2*q-1).Prime) (sq : ∀q∈Q,¬(2*q-1)*(2*q-1)∣N)
+    (joint : ∀A⊆Q,(∏q∈A,((2:ℚ)^(Nat.clog 2 (2*q-1))/(2*q-1:ℕ)))≤32/29) :
+    ∃u : ℕ, u.Prime ∧ 2<u ∧ u∣(4^(m*k)+1)/(4^m+1) ∧ ∀q∈Q,u≠2*q-1 := by
+  obtain ⟨D,s,lo,hi,step⟩ := AurifeuilleTower.factor_step m k hm m7 hk k3
+  have old : 4^m+1∣4^(m*k)+1 := by simpa [pow_mul] using hk.nat_add_dvd_pow_add_pow (4^m : ℕ) 1
+  have div : D ∣ (4^(m*k)+1)/(4^m+1) := by
+    apply Nat.dvd_of_mul_dvd_mul_left (by positivity : 0<4^m+1)
+    rwa [Nat.mul_div_cancel' old]
+  have ind : (4^(m*k)+1)/(4^m+1) ∣ 4^(m*k)+1 :=
+    Nat.div_dvd_of_dvd old
+  obtain ⟨u,up,ud,miss⟩ := missing (by omega : 0<D) lo (by omega) (div.trans (ind.trans block)) pr sq joint
+  have ub := ud.trans (div.trans ind)
+  have odd : u≠2 := by
+    intro e
+    have even : 2∣4^(m*k) := dvd_pow (by decide) (Nat.mul_ne_zero (by omega) (by omega))
+    rw [e] at ub
+    omega
+  exact ⟨u,up,by have := up.two_le; omega,ud.trans div,miss⟩
+
+/-- Every prime-power index r^(j+1) above the first layer forces an
+omitted prime of order exactly 4*r^(j+1). -/
+theorem power_missing {r j N : ℕ} {Q : Finset ℕ} (rp : r.Prime) (r7 : 7≤r) (j1 : 1≤j)
+    (block : 4^(r^(j+1))+1∣N) (pr : ∀q∈Q,(2*q-1).Prime) (sq : ∀q∈Q,¬(2*q-1)*(2*q-1)∣N)
+    (joint : ∀A⊆Q,(∏q∈A,((2:ℚ)^(Nat.clog 2 (2*q-1))/(2*q-1:ℕ)))≤32/29) :
+    ∃u : ℕ, u.Prime ∧ u∣4^(r^(j+1))+1 ∧ orderOf (2 : ZMod u)=4*r^(j+1) ∧
+      4*r^(j+1)+1≤u ∧ ∀q∈Q,u≠2*q-1 := by
+  let n:=r^j
+  have ro := rp.odd_of_ne_two (by omega)
+  have n7 : 7≤n := r7.trans (by simpa using Nat.pow_le_pow_right rp.pos j1)
+  have npos : 0<n := by omega
+  have bm : 4^(n*r)+1∣N := by simpa [n,pow_succ] using block
+  obtain ⟨u,up,u2,uq,abs⟩ := layer_missing ro.pow n7 ro (by omega) bm pr sq joint
+  have old : 4^n+1∣4^(n*r)+1 := by simpa [pow_mul] using ro.nat_add_dvd_pow_add_pow (4^n:ℕ) 1
+  have prod := Nat.mul_div_cancel' old
+  have ub : u∣4^(n*r)+1 := uq.trans (Nat.div_dvd_of_dvd old)
+  have fresh : ¬u∣4^n+1 := by
+    intro prev
+    have e := overlap rp ro up (by omega) prev uq prod.symm
+    subst u
+    let : Fact r.Prime := ⟨rp⟩
+    have fp : ∀i : ℕ,(4:ZMod r)^(r^i)=4 := by
+      intro i
+      induction i with
+      | zero => simp
+      | succ i ih => rw [pow_succ,pow_mul,ih,ZMod.pow_card]
+    have z := (ZMod.natCast_eq_zero_iff _ r).mpr prev
+    push_cast at z
+    change (4:ZMod r)^(r^j)+1=0 at z
+    rw [fp] at z
+    have five : r∣5 := (ZMod.natCast_eq_zero_iff 5 r).mp (by push_cast; linear_combination z)
+    have := Nat.le_of_dvd (by decide : 0<5) five
+    omega
+  obtain ⟨d,dv,ord⟩ := order_four_times_divisor up u2 ub
+  change d∣r^j*r at dv
+  rw [←pow_succ] at dv
+  obtain ⟨i,ij,di⟩ := (Nat.dvd_prime_pow rp).mp dv
+  have top : i=j+1 := by
+    by_contra no
+    have small : i≤j := by omega
+    have d0 : 0<d := di ▸ pow_pos rp.pos _
+    have prev := root_dvd_order_block d0 up ord
+    have dn : d∣n := di ▸ pow_dvd_pow r small
+    obtain ⟨t,ht⟩ := dn
+    have hdt : Odd (d*t) := by rw [←ht];exact ro.pow
+    have todd : Odd t := (Nat.odd_mul.mp hdt).2
+    apply fresh
+    exact prev.trans (by simpa [ht,pow_mul] using todd.nat_add_dvd_pow_add_pow (4^d:ℕ) 1)
+  rw [di,top] at ord
+  let : Fact u.Prime := ⟨up⟩
+  have unit : (2:ZMod u)≠0 := by
+    intro z
+    have div := (ZMod.natCast_eq_zero_iff 2 u).mp (by simpa using z)
+    exact (not_le_of_gt u2) (Nat.le_of_dvd (by decide) div)
+  have order := orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one unit)
+  rw [ord] at order
+  have high := Nat.le_of_dvd (by omega : 0<u-1) order
+  exact ⟨u,up,by simpa [n,pow_succ] using ub,ord,by omega,abs⟩
+
+private theorem count_mul (f : ℕ→Bool) {x y : ℕ} (hx : x≠0) (hy : y≠0) :
+    ((x*y).primeFactorsList.filter f).length=(x.primeFactorsList.filter f).length+
+    (y.primeFactorsList.filter f).length := by
+  simpa using ((Nat.perm_primeFactorsList_mul hx hy).filter f).length_eq
+
+/-- A general nested Gaussian quotient forces at least Ω(k) omissions,
+with prime factors counted with multiplicity. The result applies to every
+odd divisor chain simultaneously for the same direct-root set. -/
+theorem composite_layer_count {m k N : ℕ} {Q : Finset ℕ} (mo : Odd m) (m7 : 7 ≤ m) (ko : Odd k)
+    (block : 4^(m*k)+1∣N) (pr : ∀q∈Q,(2*q-1).Prime) (sq : ∀q∈Q,¬(2*q-1)*(2*q-1)∣N)
+    (joint : ∀A⊆Q,(∏q∈A,((2:ℚ)^(Nat.clog 2 (2*q-1))/(2*q-1:ℕ)))≤32/29) :
+    k.primeFactorsList.length ≤ ((((4^(m*k)+1)/(4^m+1)).primeFactorsList).filter
+      (fun u=>u∉Q.image (fun q=>2*q-1))).length := by
+  let f := fun u : ℕ => decide (u∉Q.image (fun q=>2*q-1))
+  let W := fun u : ℕ => (u.primeFactorsList.filter f).length
+  have oddList (L : List ℕ) (all : ∀t∈L,Odd t) : Odd L.prod := by
+    induction L with
+    | nil => decide
+    | cons p L ih => exact (all p List.mem_cons_self).mul (ih (fun t h=>all t (List.mem_cons_of_mem _ h)))
+  have chain (L : List ℕ) (good : ∀p∈L,Odd p ∧ 3≤p) (embed : 4^(m*L.prod)+1∣N) :
+      L.length+W (4^m+1)≤W (4^(m*L.prod)+1) := by
+    induction L with
+    | nil => simp
+    | cons p L ih =>
+      obtain ⟨po,p3⟩ := good p List.mem_cons_self
+      have lo : Odd L.prod := oddList L (fun v h=>(good v (List.mem_cons_of_mem _ h)).1)
+      let v := m*L.prod
+      have vo : Odd v := mo.mul lo
+      have v7 : 7≤v := m7.trans (Nat.le_mul_of_pos_right m lo.pos)
+      have ix : m*(p::L).prod=v*p := by simp [v]; ring
+      rw [ix] at embed ⊢
+      have old : 4^v+1∣4^(v*p)+1 := by simpa [pow_mul] using po.nat_add_dvd_pow_add_pow (4^v:ℕ) 1
+      have partialBound := ih (fun q h=>good q (List.mem_cons_of_mem _ h)) (old.trans embed)
+      change L.length + W (4^m+1) ≤ W (4^v+1) at partialBound
+      let t:=(4^(v*p)+1)/(4^v+1)
+      have mul : (4^v+1)*t=4^(v*p)+1 := Nat.mul_div_cancel' old
+      have tp : 0<t := Nat.pos_of_mul_pos_left (show 0<_*_ by rw [mul];positivity)
+      obtain ⟨u,up,_,ud,abs⟩ := layer_missing vo v7 po p3 embed pr sq joint
+      have mem : u∈t.primeFactorsList.filter f := by
+        apply List.mem_filter.mpr
+        refine ⟨(Nat.mem_primeFactorsList tp.ne').mpr ⟨up,ud⟩,?_⟩
+        apply decide_eq_true
+        rintro h
+        obtain ⟨q,hq,e⟩ := mem_image.mp h
+        exact abs q hq e.symm
+      have one : 0<W t := List.length_pos_of_mem mem
+      have delta : W (4^(v*p)+1)=W (4^v+1)+W t := mul ▸ count_mul f (by positivity) tp.ne'
+      simp only [List.length_cons]
+      omega
+  have good (p : ℕ) (h : p∈k.primeFactorsList) : Odd p ∧ 3≤p := by
+    have odd := ko.of_dvd_nat (Nat.dvd_of_mem_primeFactorsList h)
+    have two := (Nat.prime_of_mem_primeFactorsList h).two_le
+    exact ⟨odd,by have := Nat.odd_iff.mp odd;omega⟩
+  have all := chain k.primeFactorsList good (by simpa [Nat.prod_primeFactorsList ko.pos.ne'] using block)
+  rw [Nat.prod_primeFactorsList ko.pos.ne'] at all
+  have old : 4^m+1∣4^(m*k)+1 := by simpa [pow_mul] using ko.nat_add_dvd_pow_add_pow (4^m:ℕ) 1
+  have mul := Nat.mul_div_cancel' old
+  have pos : 0<(4^(m*k)+1)/(4^m+1) := Nat.pos_of_mul_pos_left (show 0<_*_ by rw [mul];positivity)
+  have split := count_mul f (x:=4^m+1) (by positivity) pos.ne'
+  rw [mul] at split
+  change W (4^(m*k)+1)=W (4^m+1)+W ((4^(m*k)+1)/(4^m+1)) at split
+  change _≤W _
+  omega
+
+/-- The multiplicity of every repeated omission is paid by the fixed core.
+Each remaining omission is an ordinary seed prime absent both from the
+selected direct roots and from the earlier index block. -/
+theorem composite_ordinary_count {a c U m k : ℕ} {S Q : Finset ℕ} (ha : 0<a) (hc : Odd c)
+    (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c)
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q))
+    (mo : Odd m) (m7 : 7 ≤ m) (ko : Odd k) (block : 4^(m*k)+1∣2^a+1)
+    (roots : ∀q∈Q,2*q-1∈S)
+    (joint : ∀A⊆Q,(∏q∈A,((2:ℚ)^(Nat.clog 2 (2*q-1))/(2*q-1:ℕ)))≤32/29) :
+    k.primeFactorsList.length ≤ c.primeFactorsList.length +
+      (S.filter (fun w=>w∣(4^(m*k)+1)/(4^m+1) ∧ ¬w∣4^m+1 ∧ w∉Q.image (fun q=>2*q-1))).card := by
+  let h:=(4^(m*k)+1)/(4^m+1)
+  let V:=∏w∈S,w
+  let P:=fun w : ℕ=>w∣h ∧ w∉Q.image (fun q=>2*q-1)
+  have vpos : V≠0 := Finset.prod_ne_zero_iff.mpr (fun q h=>(hp q h).1.ne_zero)
+  have pair z (h : z∈S) : z.Prime ∧ z≠2 := ⟨(hp z h).1,by
+    rintro rfl; exact (hp 2 h).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _)⟩
+  have form : (2^a+1)*U*(∏q∈S,(q+1))=2^(a+1)*c*(∏q∈S,q) := by simpa only [Nat.add_comm 1] using flat
+  have ker (w : ℕ) (wp : w.Prime) (dv : w∣c) : w∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨wp,dv,hc.pos.ne'⟩
+  obtain ⟨_,_,_,_,sq,_,_,_⟩ := OMA.LayerBudget.Generic.facts pair ker form
+  have ordinary (p : ℕ) (ps : p∈S) : ¬p*p∣2^a+1 := sq _ (pair p ps).1 (pair p ps).2
+    (fun d=>(hp p ps).2 (dvd_mul_of_dvd_right (Nat.dvd_of_mem_primeFactors d) _))
+  have lower := composite_layer_count mo m7 ko block (fun q h=>(pair _ (roots q h)).1) (fun q h=>ordinary _ (roots q h)) joint
+  have old : 4^m+1∣4^(m*k)+1 := by simpa [pow_mul] using ko.nat_add_dvd_pow_add_pow (4^m:ℕ) 1
+  have mul : (4^m+1)*h=4^(m*k)+1 := Nat.mul_div_cancel' old
+  have dv : h∣2^a+1 := (show h∣4^(m*k)+1 from Nat.div_dvd_of_dvd old).trans block
+  have odd : Odd (2^a+1) := Nat.odd_iff.mpr (by have := dvd_pow_self 2 ha.ne';omega)
+  have supply : 2^a+1∣c*V := by
+    apply ((Nat.coprime_two_right.mpr odd).pow_right (a+1)).dvd_of_dvd_mul_left
+    change 2^a+1∣2^(a+1)*(c*V)
+    rw [←mul_assoc,←flat]
+    exact dvd_mul_of_dvd_left (dvd_mul_right _ _) _
+  have sub := (Nat.primeFactorsList_sublist_of_dvd (dv.trans supply) (mul_ne_zero hc.pos.ne' vpos)).filter
+    (p:=fun w=>decide (P w))
+  have perm := Nat.primeFactorsList_unique S.prod_toList (fun q h=>(hp q (Finset.mem_toList.mp h)).1)
+  have SV : (V.primeFactorsList.filter P).length=(S.filter P).card := by
+    rw [← (perm.filter (p:=fun w=>decide (P w))).length_eq]
+    rw [←List.toFinset_card_of_nodup (S.nodup_toList.filter _),←List.filter_toFinset]
+    simp
+  have len := sub.length_le.trans_eq (count_mul (fun w=>decide (P w)) hc.pos.ne' vpos)
+  have subset : S.filter P⊆S.filter (fun w=>w∣h ∧ ¬w∣4^m+1 ∧ w∉Q.image (fun q=>2*q-1)) := by
+    intro w wm
+    obtain ⟨ws,wd,abs⟩ := mem_filter.mp wm
+    refine mem_filter.mpr ⟨ws,wd,?_,abs⟩
+    intro prev
+    exact ordinary w ws ((mul ▸ Nat.mul_dvd_mul prev wd).trans block)
+  have filters : h.primeFactorsList.filter (fun u=>u∉Q.image (fun q=>2*q-1))=h.primeFactorsList.filter P := by
+    apply List.filter_congr
+    intro w hw
+    simp [P,Nat.dvd_of_mem_primeFactorsList hw]
+  rw [filters] at lower
+  rw [SV] at len
+  exact lower.trans (len.trans (Nat.add_le_add (List.length_filter_le ..) (card_le_card subset)))
+
+end Erdos1052.FurtherTree
+
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_R1_H2_R1
 
 open scoped Classical BigOperators
@@ -2090,41 +2482,46 @@ def H1 : Prop :=
 
 /-- Bound families outside the cofactor cutoff whose every selection of descendants satisfies one joint dyadic bound. -/
 def H2 : Prop :=
-  ∀ c : ℕ, Odd c → (∀ p ∈ c.primeFactors, 2 ≤ c.factorization p) →
-    ∃ H z K : ℕ, Odd z ∧ 3≤z ∧ ∀ a : ℕ, ∀ S : Finset ℕ,
-      let b := 2 ^ a * c
-      let u := ∏ p ∈ b.primeFactors, (1 + p ^ b.factorization p)
-      let T := S.filter (fun q =>
-        let r := ordCompl[2] (1 + q)
-        r ∈ S ∧ 32 ∣ 1 + q ∧ (1 + q).factorization 2 % 4 = 3 ∧
-        r % 3 = 1 ∧ q % 3 = 1 ∧ (r % 5 = 1 ∨ r % 5 = 3))
-      let P := T.filter (fun q => ∃ s ∈ S,
-        1 + s = 2 * q ∧ ordCompl[2] (1 + q) % 5 = 1 ∧ q % 5 = 2 ∧
-        s % 3 = 1 ∧ s % 5 = 3 ∧ s % 8 = 5 ∧
-        ∀ z ∈ S.erase s, ¬ q ∣ 1 + z)
-      let B := fun r : ℕ=>r.Prime ∧ 7≤r ∧ (r%8=3 ∨ r%8=5) ∧ 4^r+1∣2^a+1
-      let R := Relation.ReflTransGen (fun y w : ℕ=>y∈S ∧ w∈S ∧ y∣1+w)
-      5 ≤ a → 4 ≤ S.card → S ⊆ Finset.Icc 3 u →
-      (∀ p ∈ S, p.Prime ∧ ¬ p ∣ b) →
-      u * (∏ p ∈ S, (1 + p)) = (2 * b) * (∏ p ∈ S, p) →
-      1 + (∏ p ∈ c.primeFactors, (1+p^c.factorization p)).factorization 5 ≤
-        c.factorization 5 + (if 5 ∣ c then 0 else 1) →
-      ∀Q : Finset ℕ, Q⊆P →
-        (∀q∈Q, a%4=2 ∧ 2*q-1∣2^a+1 ∧
-          ¬(∃h∈Finset.Icc 1 H, ∃l : ℕ, l.Prime ∧ (l%8=5 ∨ l%8=7) ∧ q=6*h*l+1) ∧
-          let t:=2*q-1
-          let j:=Nat.clog 2 t
-          let d:=2^j-t
-          (∀x∈S, R x t → x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c ∧
-            let g:=2^(Nat.clog 2 x)-x
-            g^2<x → ∀i k : ℕ, 2≤k → Odd k → Odd (Nat.log 2 (k^2)) → g/2^i≠k^2) ∧
-          (d^2<t → d.bitIndices.IsChain (fun i k=>Odd (k-i)) ∧ (j-Nat.log 2 d).Prime ∧
-            ∀i∈d.bitIndices, 2^(j-i)-d/2^i∈S) ∧
-          (∀r : ℕ, B r → t≠5 → t∣4^r+1 → 2<((4^r+1).primeFactors.erase 5).card)) →
-        (∀ A : Finset ℕ, A⊆Q → ∀f : ℕ→ℕ, (∀q∈A, f q∈S ∧ R (f q) (2*q-1)) →
-          (∏q∈A,((2:ℚ)^(Nat.clog 2 (f q))/(f q:ℚ)))≤4*(2:ℚ)^z/(4*(2:ℚ)^z-3)) →
-        (∀I : Finset ℕ, (∀r∈I,B r) → 2*I.card≤(((c.primeFactors∪S)\Q.image (fun q=>2*q-1)).filter
-          (fun w=>∃r∈I,orderOf (2 : ZMod w)=4*r)).card) → Q.card≤K
+  ∀c : ℕ, Odd c → (∀p∈ c.primeFactors, 2 ≤ c.factorization p) →
+    ∃H z K : ℕ, Odd z ∧ 3≤z ∧ ∀(a : ℕ) (S : Finset ℕ),
+    let b:=2^a*c
+    let u:=∏p∈ b.primeFactors, (1+p^b.factorization p)
+    let T:=S.filter (fun q=>
+      let r:=ordCompl[2] (1+q)
+      r∈S ∧ 32∣1+q ∧ (1+q).factorization 2%4=3 ∧
+      r%3=1 ∧ q%3=1 ∧ (r%5=1 ∨ r%5=3))
+    let P:=T.filter (fun q=> ∃s∈S,
+      1+s=2*q ∧ ordCompl[2] (1+q)%5=1 ∧ q%5=2 ∧
+      s%3=1 ∧ s%5=3 ∧ s%8=5 ∧
+      ∀z∈S.erase s, ¬q∣1+z)
+    let D (n : ℕ):=4^n+1
+    let N:=2^a+1
+    let R:=Relation.ReflTransGen (fun y w : ℕ=>y∈S ∧ w∈S ∧ y∣1+w)
+    5 ≤ a → 4 ≤ S.card → S ⊆ Finset.Icc 3 u →
+    (∀p∈ S, p.Prime ∧ ¬ p ∣ b) →
+    u * (∏p∈ S, (1+p)) = 2*b*(∏p∈ S, p) →
+    1+(∏p∈ c.primeFactors, (1+p^c.factorization p)).factorization 5 ≤
+      c.factorization 5 + (if 5 ∣ c then 0 else 1) →
+    ∀Q : Finset ℕ, Q⊆P →
+      let Z:=Q.image (fun q=>2*q-1)
+      let W:=fun n : ℕ=>((c.primeFactors∪S)\Z).filter (fun w=>orderOf (2:ZMod w)=4*n)
+      (∀q∈Q, a%4=2 ∧ 2*q-1∣N ∧
+        ¬(∃h∈Finset.Icc 1 H,∃l : ℕ, l.Prime ∧ (l%8=5 ∨ l%8=7) ∧ q=6*h*l+1) ∧
+        let t:=2*q-1
+        let j:=Nat.clog 2 t
+        let d:=2^j-t
+        (∀x∈S, R x t → x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c ∧
+          let g:=2^(Nat.clog 2 x)-x
+          g^2<x → ∀i k : ℕ, 2≤k → Odd k → Odd (Nat.log 2 (k^2)) → g/2^i≠k^2) ∧
+        (d^2<t → d.bitIndices.IsChain (fun i k=>Odd (k-i)) ∧ (j-Nat.log 2 d).Prime ∧
+          ∀i∈d.bitIndices, 2^(j-i)-d/2^i∈S)) →
+      (∀A : Finset ℕ, A⊆Q → ∀f : ℕ→ℕ, (∀q∈A, f q∈S ∧ R (f q) (2*q-1)) →
+        (∏q∈A,((2:ℚ)^(Nat.clog 2 (f q))/(f q:ℚ)))≤4*(2:ℚ)^z/(4*(2:ℚ)^z-3)) →
+      (∀r j : ℕ, r.Prime → 7≤r → (j≠0 ∨ r%8=3 ∨ r%8=5) →
+        let n:=r^(j+1)
+        D n∣N → (if j=0 then 2 else 1)≤(W n).card) →
+      (∀m k : ℕ, Odd m → 7 ≤ m → Odd k → D (m*k)∣N → k.primeFactorsList.length≤
+        c.primeFactorsList.length+(S.filter (fun w=>w∣D (m*k)/D m ∧ ¬w∣D m ∧ w∉Z)).card) → Q.card≤K
 
 
 -- The five Aurifeuillean factor and residue lemmas and the prime divisor lemma below
@@ -2668,7 +3065,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_
         rintro rfl; exact (hPr 2 h).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega : a≠0)) _)⟩
       have form : (2^a+1)*U*(∏p∈S,(p+1))=2^(a+1)*c*(∏p∈S,p) := by simpa only [Nat.add_comm 1] using flat
       have ker (r : ℕ) (rp : r.Prime) (d : r∣c) : r∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨rp,d,hc.pos.ne'⟩
-      obtain ⟨_,_,_,_,sq,_,_,_⟩ := OMA.LayerBudget.Generic.facts pair ker form
+      obtain ⟨_,supply,_,_,sq,_,_,_⟩ := OMA.LayerBudget.Generic.facts pair ker form
       have simple (q : ℕ) (h : q∈Q) : ¬(2*q-1)*(2*q-1)∣2^a+1 :=
         sq _ (pair _ (roots q h)).1 (pair _ (roots q h)).2
           (fun rc=>(hPr _ (roots q h)).2 (dvd_mul_of_dvd_right (Nat.dvd_of_mem_primeFactors rc) _))
@@ -2678,7 +3075,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_
           obtain ⟨qp,aa,dv,nc⟩ := Finset.mem_filter.mp (original h)
           have ts := (entries q (original h)).2
           have clean := cl q (good h) ts dv
-          refine ⟨aa,dv,nc,?_,?_,?_⟩
+          refine ⟨aa,dv,nc,?_,?_⟩
           · intro x xs px
             obtain ⟨res,odd,cop⟩ := clean x xs px
             refine ⟨res,odd,cop,?_⟩
@@ -2693,23 +3090,30 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_
             obtain ⟨od,near⟩ := Erdos1052.EvenRay.canonical_deficit (ht q qp).1 nt
             obtain ⟨digits,leaf,steps⟩ := Erdos1052.EvenRay.near_dyadic_seed (by omega) hc hPr flat ts dv clean od near gap
             exact ⟨steps,leaf.2.2,fun i hi=>(digits i hi).1⟩
-          · intro r hr n5 td
-            obtain ⟨rp,r7,res,block⟩ := hr
-            have miss := Erdos1052.FurtherTree.two_missing_count rp r7 res block (fun u hu=>(pair _ (roots u hu)).1) simple budget
-            let F := (4^r+1).primeFactors.erase 5
-            have tf : 2*q-1∈F := Finset.mem_erase.mpr ⟨n5,Nat.mem_primeFactors.mpr ⟨(pair _ ts).1,td,by positivity⟩⟩
-            have subf : (4^r+1).primeFactors.filter (fun w=>w≠5 ∧ ∀p∈Q,w≠2*p-1) ⊆ F.erase (2*q-1) := by
-              intro w hw
-              obtain ⟨wp,no,misses⟩ := Finset.mem_filter.mp hw
-              exact Finset.mem_erase.mpr ⟨misses q h,Finset.mem_erase.mpr ⟨no,wp⟩⟩
-            have low := miss.trans (Finset.card_le_card subf)
-            rw [Finset.card_erase_of_mem tf] at low
-            change 2<F.card
-            omega
         · intro A aq f reach
           exact collect A f (fun _ h=>good (aq h)) (fun q h=>⟨(entries q (original (aq h))).2,
             (Finset.mem_filter.mp (original (aq h))).2.2.1,reach q h⟩)
-        · exact Erdos1052.FurtherTree.flat_order_count (by omega) hc hPr flat roots budget
+        · intro r j rp r7 elig n block
+          by_cases zero : j=0
+          · subst j
+            have firstBlock : 4^r+1∣2^a+1 := by simpa [n] using block
+            have qual := elig.resolve_left (by simp)
+            have count := Erdos1052.FurtherTree.flat_order_count (by omega) hc hPr flat roots budget
+              ({r} : Finset ℕ) (fun v hv=>by obtain rfl := Finset.mem_singleton.mp hv;exact ⟨rp,r7,qual,firstBlock⟩)
+            simpa [n] using count
+          · obtain ⟨w,wp,wd,order,high,abs⟩ := Erdos1052.FurtherTree.power_missing rp r7
+              (by omega : 1≤j) block (fun q h=>(pair _ (roots q h)).1) simple budget
+            simp only [if_neg zero]
+            apply Finset.card_pos.mpr
+            refine ⟨w,Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨?_,?_⟩,order⟩⟩
+            · by_cases yes : w∈c.primeFactors
+              · exact Finset.mem_union_left _ yes
+              · exact Finset.mem_union_right _ (supply w wp (by have hpos : 0<r^(j+1) := pow_pos rp.pos _;omega) yes (wd.trans block))
+            · intro mem
+              obtain ⟨q,hq,e⟩ := Finset.mem_image.mp mem
+              exact abs q hq e.symm
+        · exact fun m k hm m7 hk emb=>Erdos1052.FurtherTree.composite_ordinary_count
+            (by omega) hc hPr flat hm m7 hk emb roots budget
       have cover : tail ⊆ E∪Q := by
         intro q h
         by_cases e : q∈E
