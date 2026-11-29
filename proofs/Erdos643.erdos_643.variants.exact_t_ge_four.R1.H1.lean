@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos643_erdos_643_variants_exact_t_ge_four_R1
+import Mathlib
 
 /-!
 This closes the existing stability hypothesis H1 using the accepted parent
@@ -10,8 +11,6 @@ The final proof body already constructs this exact H1; only its initial
 application of the parent reduction is omitted. No new mathematical result
 or proof priority is claimed.
 -/
-
-import Mathlib
 
 /-!
 # The exact extremal number for Erdős problem 643
