@@ -13,6 +13,12 @@ it is Q+6, seven greater than half the larger input. The latter statement also
 gives arbitrarily large examples for the preceding extremal question.
 
 The residual cases remove the lower-block collisions already classified here.
+At every length, a separator below the larger input also exists whenever either
+input uses only zero and one fixed nonzero digit from 1, 2, 3, 4, 5, 6, 8.
+The other input may have arbitrary digits. The proof locates an interior digit
+by aligning the endpoints of shifted copies. Small scalar probes recognize
+the allowed digit alphabets and reduce them to this carry test.
+
 Above Q the common lower products cancel: only the change in digit sum when
 adding the carry to a multiple of the input needs to be compared.
 
@@ -29,7 +35,7 @@ Credit: @csjune
 
 namespace OMA.R_mo_94765_R1_H1_R2
 open OMA.S_mo_94765
-open OMA.R_mo_94765_R1 (ds_block ds_complement ds_small ds_split)
+open OMA.R_mo_94765_R1 (ds_block ds_complement ds_small ds_split ds_succ_le)
 
 lemma nines_digit_sum {k u : ℕ} (hu : 0 < u) (hle : u ≤ 10^k) :
     digitSum (u*(10^k-1)) = 9*k := by
@@ -879,6 +885,7 @@ def H1 : Prop :=
     let boundary (x : ℕ) : Prop := ∃ h c : ℕ, 0<h ∧ h≤9 ∧ 0<c ∧ c≤9 ∧
       (x=h*Q+c ∨ x=(h+1)*Q-c)
     ((boundary a ∧ ¬boundary b) ∨ (¬boundary a ∧ boundary b)) →
+    (¬ ∃ x∈[a,b], ∃ d∈[1,2,3,4,5,6,8], ∀ i : ℕ, x/10^i%10=0 ∨ x/10^i%10=d) →
     (∀ t, 0<t → t<Q → digitSum (t*a)=digitSum (t*b)) →
     ∃ j r : ℕ, 0<j ∧ j≤9 ∧ 0<r ∧ r<Q ∧ j*Q+r<b ∧
       digitSum (j*a+r*a/Q)+digitSum (r*b/Q) ≠ digitSum (j*b+r*b/Q)+digitSum (r*a/Q)
@@ -890,6 +897,7 @@ def H2 : Prop :=
     let boundary (x : ℕ) : Prop := ∃ h c : ℕ, 0<h ∧ h≤9 ∧ 0<c ∧ c≤9 ∧
       (x=h*Q+c ∨ x=(h+1)*Q-c)
     ¬boundary a → ¬boundary b →
+    (¬ ∃ x∈[a,b], ∃ d∈[1,2,3,4,5,6,8], ∀ i : ℕ, x/10^i%10=0 ∨ x/10^i%10=d) →
     (∀ t, 0<t → t<Q → digitSum (t*a)=digitSum (t*b)) →
     ∃ j r : ℕ, 0<j ∧ j≤9 ∧ 0<r ∧ r<Q ∧ j*Q+r<b ∧
       digitSum (j*a+r*a/Q)+digitSum (r*b/Q) ≠ digitSum (j*b+r*b/Q)+digitSum (r*a/Q)
@@ -931,6 +939,561 @@ lemma known_probe_bound
     obtain ⟨t,tp,tq,neq⟩ := lo
     exact ⟨t,tp,by omega,by omega,neq⟩
 
+lemma add_units_bound (x c : ℕ) : digitSum (x+c) ≤ digitSum x + c := by
+  induction c with
+  | zero => simp
+  | succ c ih =>
+    exact (ds_succ_le (x+c)).trans (by omega)
+
+/-- Normalizing a raw decimal column loses digit sum precisely when that column overflows. -/
+lemma normalize_column (x c : ℕ) :
+    digitSum (10*x+c) ≤ digitSum x+c ∧
+    (digitSum (10*x+c) = digitSum x+c ↔ c<10) := by
+  rw [ds_split (10*x+c), show (10*x+c)/10=x+c/10 by omega,
+    show (10*x+c)%10=c%10 by omega]
+  have bound := add_units_bound x (c/10)
+  by_cases small : c<10
+  · simp [Nat.div_eq_of_lt small,Nat.mod_eq_of_lt small,small]
+  · omega
+
+/-- A weighted sum of three words preserves its raw digit total exactly when every
+    column is below ten before carrying. The statement includes arbitrarily long carry chains. -/
+lemma weighted_columns (p q r x y z : ℕ) :
+    digitSum (p*x+q*y+r*z) ≤ p*digitSum x+q*digitSum y+r*digitSum z ∧
+    (digitSum (p*x+q*y+r*z)=p*digitSum x+q*digitSum y+r*digitSum z ↔
+      ∀ j : ℕ, p*(x/10^j%10)+q*(y/10^j%10)+r*(z/10^j%10)<10) := by
+  suffices aux : ∀ n x y z : ℕ, x+y+z=n →
+      digitSum (p*x+q*y+r*z) ≤ p*digitSum x+q*digitSum y+r*digitSum z ∧
+      (digitSum (p*x+q*y+r*z)=p*digitSum x+q*digitSum y+r*digitSum z ↔
+        ∀ j : ℕ, p*(x/10^j%10)+q*(y/10^j%10)+r*(z/10^j%10)<10) from
+    aux _ x y z rfl
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    intro x y z hn
+    by_cases zero : n=0
+    · obtain ⟨rfl,rfl,rfl⟩ : x=0 ∧ y=0 ∧ z=0 := by omega
+      simp [digitSum]
+    let X := p*(x/10)+q*(y/10)+r*(z/10)
+    let c := p*(x%10)+q*(y%10)+r*(z%10)
+    let S := p*digitSum (x/10)+q*digitSum (y/10)+r*digitSum (z/10)
+    have lower := ih (x/10+y/10+z/10) (by omega) (x/10) (y/10) (z/10) rfl
+    change digitSum X ≤ S ∧ (digitSum X=S ↔ _) at lower
+    have normalized := normalize_column X c
+    have val : p*x+q*y+r*z=10*X+c := by
+      dsimp [X,c]
+      linear_combination p*(Nat.div_add_mod x 10).symm +
+        q*(Nat.div_add_mod y 10).symm + r*(Nat.div_add_mod z 10).symm
+    have budget : p*digitSum x+q*digitSum y+r*digitSum z=S+c := by
+      dsimp [S,c]
+      rw [ds_split x, ds_split y, ds_split z]
+      ring
+    rw [val,budget]
+    refine ⟨normalized.1.trans (Nat.add_le_add_right lower.1 c), ?_⟩
+    have tail (w j : ℕ) : w/10^(j+1)=w/10/10^j := by
+      rw [Nat.div_div_eq_div_mul,pow_succ']
+    constructor
+    · intro he j
+      have hc := normalized.2.mp (by omega)
+      have higher := lower.2.mp (by omega)
+      cases j with
+      | zero => simpa [c] using hc
+      | succ j => simpa only [tail] using higher j
+    · intro hcols
+      have hc : c<10 := by simpa [c] using hcols 0
+      have higher : digitSum X=S := lower.2.mpr (fun j => by
+        simpa only [tail] using hcols (j+1))
+      rw [normalized.2.mpr hc,higher]
+
+lemma scaled_columns (p x : ℕ) :
+    digitSum (p*x)=p*digitSum x ↔ ∀ j : ℕ, p*(x/10^j%10)<10 := by
+  simpa using (weighted_columns p 0 0 x 0 0).2
+
+lemma shift_sum (x i : ℕ) : digitSum (10^i*x) = digitSum x := by
+  simpa [digitSum] using ds_block i x 0 (by positivity)
+
+lemma shift_digit (x i j : ℕ) :
+    10^i*x/10^j%10 = if i≤j then x/10^(j-i)%10 else 0 := by
+  split_ifs with h
+  · obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le h
+    simp [pow_add,Nat.mul_div_mul_left]
+  · have e : i=j+(i-j) := by omega
+    have pos : 0 < (i-j) := by omega
+    have dvd : (10 : ℕ) ∣ 10^(i-j) := dvd_pow_self 10 pos.ne'
+    rw [show 10^i*x=10^j*(10^(i-j)*x) by rw [←Nat.mul_assoc,←pow_add,←e],
+      Nat.mul_div_cancel_left _ (by positivity)]
+    exact Nat.mod_eq_zero_of_dvd (dvd_mul_of_dvd_left dvd _)
+
+/-- The support tests use these three shifted copies of one word. A coefficient
+    can be zero, so the same criterion also handles a two-copy test. -/
+lemma shifted_columns (u v w i k x : ℕ) :
+    digitSum ((u+v*10^i+w*10^k)*x)=(u+v+w)*digitSum x ↔
+    ∀ j : ℕ, u*(x/10^j%10) +
+      v*(if i≤j then x/10^(j-i)%10 else 0) +
+      w*(if k≤j then x/10^(j-k)%10 else 0)<10 := by
+  have h := (weighted_columns u v w x (10^i*x) (10^k*x)).2
+  simp only [shift_digit,shift_sum] at h
+  simpa only [Nat.add_mul,Nat.mul_assoc] using h
+
+lemma larger_digit {a b : ℕ} (ab : a < b) :
+    ∃ h : ℕ, a/10^h%10 < b/10^h%10 := by
+  induction b using Nat.strong_induction_on generalizing a with
+  | h b ih =>
+    by_cases units : a%10 < b%10
+    · exact ⟨0,by simpa using units⟩
+    · have lt : a/10 < b/10 := by omega
+      obtain ⟨j,hj⟩ := ih (b/10) (by omega) lt
+      exact ⟨j+1,by simpa only [Nat.div_div_eq_div_mul,pow_succ'] using hj⟩
+
+lemma above_top {x k j : ℕ} (bound : x < 10^k*10) (hj : k<j) :
+    x/10^j%10=0 := by
+  have le : (10 : ℕ)^(k+1) ≤ 10^j := Nat.pow_le_pow_right (by decide) hj
+  rw [pow_succ] at le
+  simp [Nat.div_eq_of_lt (bound.trans_le le)]
+
+lemma top_digit_one {x k : ℕ} (low : 10^k≤x) (high : x<10^k*10)
+    (binary : ∀ j : ℕ, x/10^j%10≤1) : x/10^k%10=1 := by
+  have qp : 0 < (10 : ℕ)^k := by positivity
+  have ql := Nat.div_pos low qp
+  have qh := (Nat.div_lt_iff_lt_mul qp).mpr (by simpa [Nat.mul_comm] using high)
+  exact le_antisymm (binary k) (by rwa [Nat.mod_eq_of_lt qh])
+
+lemma only_leading_digit {x k i j : ℕ} (low : 10^k≤x) (high : x<10^k*10)
+    (gap : x<10^k+10^i) (ij : i≤j) (nz : x/10^j%10≠0) : j=k := by
+  by_contra ne
+  have jk : j<k := by
+    by_contra! le
+    exact nz (above_top high (by omega))
+  have small : x-10^k < 10^j := lt_of_lt_of_le (by omega : x-10^k<10^i)
+    (Nat.pow_le_pow_right (by decide : 0<10) ij)
+  have pk : (10 : ℕ)^k=10^j*10^(k-j) := by rw [←pow_add]; congr 1; omega
+  have e : x=10^j*10^(k-j)+(x-10^k) := by rw [←pk]; omega
+  have quot : x/10^j=10^(k-j) := by
+    conv_lhs => rw [e]
+    rw [Nat.mul_add_div (by positivity),Nat.div_eq_of_lt small,Nat.add_zero]
+  have dv : (10 : ℕ) ∣ 10^(k-j) := dvd_pow_self 10 (by omega)
+  exact nz (quot ▸ Nat.mod_eq_zero_of_dvd dv)
+
+/-- Two selected copies start a carry exactly when two occupied positions overlap. -/
+lemma pair_marks {x u v i : ℕ} (binary : ∀ j : ℕ, x/10^j%10≤1)
+    (us : u<10) (vs : v<10) (threshold : 10≤u+v) :
+    digitSum ((u+v*10^i)*x)=(u+v)*digitSum x ↔
+      ∀ j : ℕ, i≤j → x/10^j%10=0 ∨ x/10^(j-i)%10=0 := by
+  have cols := shifted_columns u v 0 i 0 x
+  simp only [zero_mul,add_zero] at cols
+  rw [cols]
+  constructor
+  · intro ok j ij
+    have h := ok j
+    rw [if_pos ij] at h
+    by_contra! ne
+    have a : x/10^j%10=1 := by have := binary j; omega
+    have b : x/10^(j-i)%10=1 := by have := binary (j-i); omega
+    rw [a,b,mul_one,mul_one] at h
+    omega
+  · intro ok j
+    have a := Nat.mul_le_mul_left u (binary j)
+    have b := Nat.mul_le_mul_left v (binary (j-i))
+    by_cases ij : i≤j
+    · rw [if_pos ij]
+      rcases ok j ij with hz|hz <;> rw [hz] <;> omega
+    · rw [if_neg ij]; omega
+
+/-- The outer copies of a word can overlap only at its leading position.
+    A third shifted copy reads the specified interior digit at that position. -/
+lemma triple_marks {x u v w i k : ℕ} (binary : ∀ j : ℕ, x/10^j%10≤1)
+    (high : x<10^k*10) (top : x/10^k%10=1) (unit : x%10=1) (ik : i≤k)
+    (uv : u+v<10) (uw : u+w<10) (vw : v+w<10) (threshold : 10≤u+v+w) :
+    digitSum ((u+v*10^i+w*10^k)*x)=(u+v+w)*digitSum x ↔ x/10^(k-i)%10=0 := by
+  rw [shifted_columns]
+  constructor
+  · intro ok
+    have h := ok k
+    simp only [top,if_pos ik,le_refl,if_true,Nat.sub_self,pow_zero,Nat.div_one,
+      unit,mul_one] at h
+    by_contra ne
+    have one : x/10^(k-i)%10=1 := by have := binary (k-i); omega
+    rw [one,mul_one] at h
+    omega
+  · intro zero j
+    have uBound := Nat.mul_le_mul_left u (binary j)
+    have vBound := Nat.mul_le_mul_left v (binary (j-i))
+    have wBound := Nat.mul_le_mul_left w (binary (j-k))
+    rcases lt_trichotomy j k with jk|rfl|kj
+    · rw [if_neg (by omega : ¬ k≤j)]
+      split_ifs <;> omega
+    · simp [zero,ik,top,unit,uw]
+    · rw [above_top high kj,if_pos (by omega : i≤j),if_pos kj.le]
+      omega
+
+
+/-- For two distinct decimal zero/one words, one admissible multiplier makes
+    the larger word carry and the smaller word stay carry-free. The same
+    construction works after replacing 1 by a digit d whenever three copies
+    can reach ten while two suitably weighted copies stay below ten. -/
+lemma support_probe {k x y d t : ℕ} (qx : 10^k≤x) (xy : x<y) (yq : y<10^k*10)
+    (xu : x%10=1) (yu : y%10=1)
+    (xb : ∀ j : ℕ, x/10^j%10≤1) (yb : ∀ j : ℕ, y/10^j%10≤1)
+    (three : 3≤t) (ten : t≤10) (short : d*(t-1)<10) (full : 10≤d*t) :
+    ∃ n : ℕ, 0<n ∧ n<y ∧ digitSum (n*(d*x))=d*t*digitSum x ∧
+      digitSum (n*(d*y))≠d*t*digitSum y := by
+  obtain ⟨h,diff⟩ := larger_digit xy
+  have hx : x/10^h%10=0 := by have := yb h; omega
+  have hy : y/10^h%10=1 := by have := yb h; omega
+  have topx := top_digit_one qx (xy.trans yq) xb
+  have topy := top_digit_one (qx.trans xy.le) yq yb
+  have hp : 0<h := by
+    by_contra! hz
+    simp [show h=0 by omega,xu] at hx
+  have hk : h<k := by
+    by_contra! ge
+    rcases eq_or_lt_of_le ge with e|e
+    · subst h; omega
+    · rw [above_top yq e] at hy; contradiction
+  let i := k-h
+  have ip : 0 < i := by dsimp [i]; omega
+  have ik : i<k := by dsimp [i]; omega
+  have back : k-i=h := by dsimp [i]; omega
+  let m := t-2
+  have mt : m+2=t := by dsimp [m]; omega
+  have mt' : m+1=t-1 := by omega
+  have mid : d*m+d < 10 := by
+    rw [←Nat.mul_succ,Nat.succ_eq_add_one,mt']; exact short
+  have twice : d+d<10 := by
+    have bound := Nat.mul_le_mul_left d (by omega : 2≤t-1)
+    omega
+  have total : d*m+d+d=d*t := by rw [←mt]; ring
+  have step : x+10≤y := by omega
+  by_cases fits : m+10^i+10^k < y
+  · have test (v : ℕ) (vb : ∀ j : ℕ, v/10^j%10≤1) (vq : v<10^k*10)
+        (vt : v/10^k%10=1) (vu : v%10=1) :
+        digitSum ((m+10^i+10^k)*(d*v))=d*t*digitSum v ↔ v/10^h%10=0 := by
+      have key := triple_marks (u:=d*m) (v:=d) (w:=d) vb vq vt vu ik.le mid mid twice
+        (show 10≤d*m+d+d by omega)
+      rw [back,total] at key
+      convert key using 1
+      ring_nf
+    exact ⟨_,by positivity,fits,(test x xb (xy.trans yq) topx xu).mpr hx,
+      fun eq => (by omega : y/10^h%10≠0) ((test y yb yq topy yu).mp eq)⟩
+  · have gap : x<10^k+10^i := by omega
+    have tot : d*(t-1)+d=d*t := by
+      rw [←Nat.mul_succ]; congr 1; omega
+    have ds : d<10 := by omega
+    have test (v : ℕ) (vb : ∀ j : ℕ, v/10^j%10≤1) :
+        digitSum (((t-1)+10^i)*(d*v))=d*t*digitSum v ↔
+          ∀ j : ℕ, i≤j → v/10^j%10=0 ∨ v/10^(j-i)%10=0 := by
+      have key := pair_marks (u:=d*(t-1)) (v:=d) (i:=i) vb short ds
+        (show 10≤d*(t-1)+d by omega)
+      rw [tot] at key
+      convert key using 1
+      ring_nf
+    have small : (t-1)+10^i < y := by
+      have e := Nat.pow_le_pow_right (n:=10) (by decide) (show i+1≤k by omega)
+      have p : 0 < (10 : ℕ)^i := by positivity
+      rw [pow_succ] at e
+      omega
+    refine ⟨_,by positivity,small,(test x xb).mpr ?_,?_⟩
+    · intro j ij
+      by_cases zero : x/10^j%10=0
+      · exact Or.inl zero
+      · have e := only_leading_digit qx (xy.trans yq) gap ij zero
+        exact Or.inr (by simpa [e,back] using hx)
+    · intro eq
+      have both := (test y yb).mp eq k ik.le
+      rw [back,topy,hy] at both
+      omega
+
+/-- Multiplication by five recognizes exactly the decimal words using 0 and 1.
+    Thus these words can also be distinguished from every other digit alphabet. -/
+lemma five_reads_binary (x : ℕ) :
+    digitSum (5*x)=5*digitSum x ↔ ∀ j : ℕ, x/10^j%10≤1 := by
+  rw [scaled_columns]
+  constructor <;> intro h j <;> have := h j <;> omega
+
+lemma binary_input {k a b : ℕ} (qa : 10^k≤a) (ab : a<b) (bq : b<10^k*10)
+    (ua : a%10≠0) (ub : b%10≠0) (same : digitSum a=digitSum b)
+    (either : (∀ j : ℕ, a/10^j%10≤1) ∨ (∀ j : ℕ, b/10^j%10≤1)) :
+    ∃ n : ℕ, 0<n ∧ n<b ∧ digitSum (n*a)≠digitSum (n*b) := by
+  have size : 5<b := by
+    by_contra! small
+    rw [ds_small a (by omega),ds_small b (by omega)] at same
+    omega
+  by_cases both : (∀ j : ℕ, a/10^j%10≤1) ∧ (∀ j : ℕ, b/10^j%10≤1)
+  · obtain ⟨ax,bx⟩ := both
+    have au : a%10=1 := by have := ax 0; simp at this; omega
+    have bu : b%10=1 := by have := bx 0; simp at this; omega
+    obtain ⟨n,p,l,e,ne⟩ := support_probe (d:=1) (t:=10) qa ab bq au bu ax bx
+      (by decide) (by decide) (by decide) (by decide)
+    simp only [one_mul] at e ne
+    exact ⟨n,p,l,fun h => ne (by rw [←same,←e,h])⟩
+  · refine ⟨5,by decide,size,?_⟩
+    intro eq
+    have iff : digitSum (5*a)=5*digitSum a ↔ digitSum (5*b)=5*digitSum b := by rw [same,eq]
+    rw [five_reads_binary,five_reads_binary] at iff
+    exact both (either.elim (fun h => ⟨h,iff.mp h⟩) (fun h => ⟨iff.mpr h,h⟩))
+
+
+lemma drop_binary {x : ℕ} (xb : ∀ j : ℕ, x/10^j%10≤1) (i j : ℕ) :
+    (x/10^i)/10^j%10≤1 := by simpa [Nat.div_div_eq_div_mul,pow_add] using xb (i+j)
+
+lemma scale_binary_block {x d : ℕ} (xb : ∀ j : ℕ, x/10^j%10≤1) (ds : d<10) (i : ℕ) :
+    (d*x)/10^i=d*(x/10^i) := by
+  induction i with
+  | zero => simp
+  | succ i ih =>
+    simp only [pow_succ,←Nat.div_div_eq_div_mul,ih]
+    let y := x/10^i
+    have e : d*y=10*(d*(y/10))+d*(y%10) := by
+      linear_combination d*(Nat.div_add_mod y 10).symm
+    have small : d*(y%10)<10 := by
+      have := Nat.mul_le_mul_left d (xb i)
+      simpa only [y] using (by omega : d*(x/10^i%10)<10)
+    change d*y/10=d*(y/10)
+    rw [e,Nat.mul_add_div (by decide),Nat.div_eq_of_lt small,Nat.add_zero]
+
+lemma scale_binary_digit {x d : ℕ} (xb : ∀ j : ℕ, x/10^j%10≤1) (ds : d<10) (j : ℕ) :
+    (d*x)/10^j%10=d*(x/10^j%10) := by
+  rw [scale_binary_block xb ds, Nat.mul_mod d (x/10^j) 10,Nat.mod_eq_of_lt ds]
+  exact Nat.mod_eq_of_lt (lt_of_le_of_lt (by simpa using Nat.mul_le_mul_left d (xb j)) ds)
+
+lemma scale_binary_sum {x d : ℕ} (xb : ∀ j : ℕ, x/10^j%10≤1) (ds : d<10) :
+    digitSum (d*x)=d*digitSum x :=
+  (scaled_columns d x).mpr fun j => lt_of_le_of_lt
+    (by simpa using Nat.mul_le_mul_left d (xb j)) ds
+
+/-- Scaling between two single nonzero digit alphabets is reversible when their
+    ratio after scaling is a decimal shift. This also recognizes arbitrary inputs. -/
+lemma transfer_alphabet {d c g l : ℕ} (ds : d<10) (cp : 0<c) (rel : g*d=c*10^l) (y : ℕ) :
+    (∃ x : ℕ, y=d*x ∧ ∀ j : ℕ, x/10^j%10≤1) ↔
+    (∃ z : ℕ, g*y=c*z ∧ ∀ j : ℕ, z/10^j%10≤1) := by
+  constructor
+  · rintro ⟨x,rfl,xb⟩
+    refine ⟨10^l*x,by rw [←Nat.mul_assoc,rel,Nat.mul_assoc],?_⟩
+    intro j
+    rw [shift_digit]; split_ifs <;> first | exact xb _ | decide
+  · rintro ⟨z,hz,zb⟩
+    have e : 10^l*y=d*z := by
+      apply Nat.eq_of_mul_eq_mul_left cp
+      calc c*(10^l*y) = (g*d)*y := by rw [rel,Nat.mul_assoc]
+           _ = d*(g*y) := by ring
+           _ = c*(d*z) := by rw [hz]; ring
+    have quotient := congrArg (fun w : ℕ => w/10^l) e
+    refine ⟨z/10^l,?_,drop_binary zb l⟩
+    simpa only [Nat.mul_div_cancel_left _ (by positivity : 0 < (10 : ℕ)^l),
+      scale_binary_block zb ds] using quotient
+
+lemma alphabet_from_digits {d x : ℕ} (cols : ∀ j : ℕ, x/10^j%10=0 ∨ x/10^j%10=d) :
+    ∃ y : ℕ, x=d*y ∧ ∀ j : ℕ, y/10^j%10≤1 := by
+  induction x using Nat.strong_induction_on with
+  | h x ih =>
+    by_cases zero : x=0
+    · exact ⟨0,by simp [zero],by simp⟩
+    have rest (j : ℕ) : x/10/10^j%10=0 ∨ x/10/10^j%10=d := by
+      simpa only [Nat.div_div_eq_div_mul,pow_succ'] using cols (j+1)
+    obtain ⟨y,hy,byb⟩ := ih (x/10) (by omega) rest
+    have unit : x%10=0 ∨ x%10=d := by simpa using cols 0
+    obtain ⟨e,he,val⟩ : ∃ e : ℕ, e≤1 ∧ x%10=d*e := by
+      rcases unit with hz|hd
+      · exact ⟨0,by decide,by simpa using hz⟩
+      · exact ⟨1,by decide,by simpa using hd⟩
+    refine ⟨10*y+e,?_,?_⟩
+    · calc x = 10*(x/10)+x%10 := (Nat.div_add_mod x 10).symm
+           _ = d*(10*y+e) := by rw [hy,val]; ring
+    · intro j
+      cases j with
+      | zero => simp; omega
+      | succ j =>
+        rw [pow_succ',←Nat.div_div_eq_div_mul,show (10*y+e)/10=y by omega]
+        exact byb j
+
+/-- When the digits are at most three, multiplying by four leaves the digit sum
+    unchanged exactly for the alphabet 0,3. A 1 or 2 makes it increase strictly. -/
+lemma fours_on_small_digits (x : ℕ) (small : ∀ j : ℕ, x/10^j%10≤3) :
+    digitSum x ≤ digitSum (4*x) ∧ (digitSum (4*x)=digitSum x ↔
+      ∀ j : ℕ, x/10^j%10=0 ∨ x/10^j%10=3) := by
+  induction x using Nat.strong_induction_on with
+  | h x ih =>
+    by_cases zero : x=0
+    · simp [zero]
+    let y := x/10
+    let e := x%10
+    have shift (j : ℕ) : x/10^(j+1)=y/10^j := by
+      simp only [y,Nat.div_div_eq_div_mul,pow_succ']
+    have es : e≤3 := by simpa [e] using small 0
+    obtain ⟨bound,key⟩ := ih y (by dsimp [y]; omega) (fun j => by simpa only [←shift] using small (j+1))
+    have plus : digitSum (4*y+1)=digitSum (4*y)+1 := by
+      rw [ds_split (4*y+1),ds_split (4*y),show (4*y+1)/10=(4*y)/10 by omega]
+      omega
+    have step : digitSum (4*x) = digitSum (4*y) + (if e=3 then 3 else 4*e) := by
+      rw [ds_split (4*x)]
+      by_cases hd : e=3
+      · rw [if_pos hd,show 4*x/10=4*y+1 by dsimp [e] at hd; dsimp [y]; omega,plus]
+        dsimp [e] at hd; omega
+      · rw [if_neg hd,show 4*x/10=4*y by dsimp [e] at hd es; dsimp [y]; omega]
+        dsimp [e] at *; omega
+    have splitx : digitSum x=digitSum y+e := ds_split x
+    rw [step,splitx]
+    refine ⟨by split_ifs <;> omega,?_⟩
+    constructor
+    · intro eq j
+      have whole : digitSum (4*y)=digitSum y := by split_ifs at eq <;> omega
+      cases j with
+      | zero =>
+        simp only [pow_zero,Nat.div_one]
+        change e=0 ∨ e=3
+        split_ifs at eq <;> omega
+      | succ j => rw [shift]; exact key.mp whole j
+    · intro all
+      have low : e=0 ∨ e=3 := by simpa [e] using all 0
+      have hi := key.mpr (fun j => by simpa only [shift] using all (j+1))
+      rcases low with hz|ht
+      · simp [hz,hi]
+      · simp [ht,hi]
+
+lemma three_signature (x : ℕ) :
+    (∃ y : ℕ, x=3*y ∧ ∀ j : ℕ, y/10^j%10≤1) ↔
+      digitSum (3*x)=3*digitSum x ∧ digitSum (4*x)=digitSum x := by
+  constructor
+  · rintro ⟨y,rfl,yb⟩
+    have cols (j : ℕ) : (3*y)/10^j%10=0 ∨ (3*y)/10^j%10=3 := by
+      rw [scale_binary_digit yb (by decide : 3<10)]
+      have := yb j; omega
+    refine ⟨(scaled_columns _ _).mpr (fun j => by rcases cols j with h|h <;> rw [h] <;> decide),
+      (fours_on_small_digits _ (fun j => by rcases cols j with h|h <;> omega)).2.mpr cols⟩
+  · rintro ⟨h3,h4⟩
+    have small (j : ℕ) : x/10^j%10≤3 := by have := (scaled_columns _ _).mp h3 j; omega
+    exact alphabet_from_digits ((fours_on_small_digits x small).2.mp h4)
+
+
+lemma one_signature (x : ℕ) :
+    (∃ y : ℕ, x=1*y ∧ ∀ j : ℕ, y/10^j%10≤1) ↔ digitSum (5*x)=5*digitSum x := by
+  simpa only [one_mul,exists_eq_left'] using (five_reads_binary x).symm
+
+/-- Five small probes after a decimal rescaling can recognize the specified
+    two-symbol alphabets even when the comparison word is arbitrary. -/
+lemma same_alphabet_of_probes {a b d : ℕ} (allowed : d∈[1,2,3,4,5,6,8]) (large : 625<b)
+    (eq : ∀ n : ℕ, 0<n → n<b → digitSum (n*a)=digitSum (n*b)) :
+    (∃ x : ℕ, a=d*x ∧ ∀ j : ℕ, x/10^j%10≤1) ↔
+    (∃ y : ℕ, b=d*y ∧ ∀ j : ℕ, y/10^j%10≤1) := by
+  obtain ⟨g,c,l,gp,gs,cc,rel⟩ :
+      ∃ g c l : ℕ, 0<g ∧ g≤125 ∧ (c=1 ∨ c=3) ∧ g*d=c*10^l := by
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at allowed
+    rcases allowed with rfl|rfl|rfl|rfl|rfl|rfl|rfl
+    · exact ⟨1,1,0,by decide⟩
+    · exact ⟨5,1,1,by decide⟩
+    · exact ⟨1,3,0,by decide⟩
+    · exact ⟨25,1,2,by decide⟩
+    · exact ⟨2,1,1,by decide⟩
+    · exact ⟨5,3,1,by decide⟩
+    · exact ⟨125,1,3,by decide⟩
+  have scalar (m : ℕ) (mp : 0 < m) (ms : m≤5) :
+      digitSum (m*(g*a))=digitSum (m*(g*b)) := by
+    have bound := Nat.mul_le_mul ms gs
+    simpa only [Nat.mul_assoc] using eq (m*g) (Nat.mul_pos mp gp) (by omega)
+  have base := eq g gp (by omega)
+  have ds : d<10 := by simp at allowed; omega
+  have cp : 0<c := by omega
+  rw [transfer_alphabet ds cp rel a,transfer_alphabet ds cp rel b]
+  rcases cc with rfl|rfl
+  · rw [one_signature,one_signature,scalar 5 (by decide) (by decide),base]
+  · rw [three_signature,three_signature,scalar 3 (by decide) (by decide),
+      scalar 4 (by decide) (by decide),base]
+
+lemma single_digit_pair {k a b d : ℕ} (allowed : d∈[1,2,3,4,5,6,8])
+    (qa : 10^k≤a) (ab : a<b) (bq : b<10^k*10) (ua : a%10≠0) (ub : b%10≠0)
+    (same : digitSum a=digitSum b)
+    (aa : ∃ x : ℕ, a=d*x ∧ ∀ j : ℕ, x/10^j%10≤1)
+    (ba : ∃ y : ℕ, b=d*y ∧ ∀ j : ℕ, y/10^j%10≤1) :
+    ∃ n : ℕ, 0<n ∧ n<b ∧ digitSum (n*a)≠digitSum (n*b) := by
+  obtain ⟨x,rfl,xb⟩ := aa
+  obtain ⟨y,rfl,yb⟩ := ba
+  obtain ⟨c,g,l,t,gp,gd,rel,t3,t10,short,full⟩ :
+      ∃ c g l t : ℕ, 0<g ∧ g≤d ∧ g*d=c*10^l ∧ 3≤t ∧ t≤10 ∧ c*(t-1)<10 ∧ 10≤c*t := by
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at allowed
+    rcases allowed with rfl|rfl|rfl|rfl|rfl|rfl|rfl
+    · exact ⟨1,1,0,10,by decide⟩
+    · exact ⟨2,1,0,5,by decide⟩
+    · exact ⟨3,1,0,4,by decide⟩
+    · exact ⟨4,1,0,3,by decide⟩
+    · exact ⟨1,2,1,10,by decide⟩
+    · exact ⟨3,5,1,4,by decide⟩
+    · exact ⟨4,5,1,3,by decide⟩
+  have dp : 0<d := gp.trans_le gd
+  have ds : d<10 := by simp at allowed; omega
+  have same' : digitSum x=digitSum y := Nat.eq_of_mul_eq_mul_left dp
+    (by simpa only [scale_binary_sum xb ds,scale_binary_sum yb ds] using same)
+  have qx : 10^k≤x := by
+    by_contra! small
+    have bound := Nat.div_pos qa (by positivity)
+    rw [scale_binary_block xb ds,Nat.div_eq_of_lt small,mul_zero] at bound
+    omega
+  have xy : x<y := by
+    by_contra! bad
+    exact (not_lt_of_ge (Nat.mul_le_mul_left d bad)) ab
+  have yq := lt_of_le_of_lt (Nat.le_mul_of_pos_left y dp) bq
+  have units (z : ℕ) (zb : ∀ j : ℕ, z/10^j%10≤1) (uz : (d*z)%10≠0) : z%10=1 := by
+    have one : z%10≤1 := by simpa using zb 0
+    rw [Nat.mul_mod] at uz
+    by_contra! ne
+    simp [show z%10=0 by omega] at uz
+  obtain ⟨n,np,ny,ev,diff⟩ := support_probe qx xy yq (units x xb ua) (units y yb ub)
+    xb yb t3 t10 short full
+  have shift (z : ℕ) : digitSum ((g*n)*(d*z))=digitSum (n*(c*z)) := by
+    have e : (g*n)*(d*z)=10^l*(n*(c*z)) := by
+      calc (g*n)*(d*z) = (g*d)*(n*z) := by ring
+           _ = _ := by rw [rel]; ring
+    rw [e,shift_sum]
+  refine ⟨g*n,Nat.mul_pos gp np,(Nat.mul_lt_mul_of_pos_left ny gp).trans_le
+    (Nat.mul_le_mul_right y gd),?_⟩
+  rw [shift,shift]
+  exact fun e => diff (by rw [←same',←ev,e])
+
+/-- Above the fixed finite recognition range, a single input supported on zero
+    and one of seven nonzero digits suffices, with no restriction on the other. -/
+lemma uniform_digit_large {k a b : ℕ} (large : 625<b)
+    (qa : 10^k≤a) (ab : a<b) (bq : b<10^k*10) (ua : a%10≠0) (ub : b%10≠0)
+    (same : digitSum a=digitSum b)
+    (covered : ∃ d∈[1,2,3,4,5,6,8], ∃ x : ℕ, (a=d*x ∨ b=d*x) ∧ ∀ j : ℕ, x/10^j%10≤1) :
+    ∃ n : ℕ, 0<n ∧ n<b ∧ digitSum (n*a)≠digitSum (n*b) := by
+  by_contra! eq
+  obtain ⟨d,allowed,x,side,xb⟩ := covered
+  have iff := same_alphabet_of_probes allowed large eq
+  have aa : ∃ x : ℕ, a=d*x ∧ ∀ j : ℕ, x/10^j%10≤1 := by
+    rcases side with left|right
+    · exact ⟨x,left,xb⟩
+    · exact iff.mpr ⟨x,right,xb⟩
+  obtain ⟨n,p,l,ne⟩ := single_digit_pair allowed qa ab bq ua ub same aa (iff.mp aa)
+  exact ne (eq n p l)
+
+/-- For every length, it suffices that either input have all of its nonzero
+    digits equal to one of 1, 2, 3, 4, 5, 6, 8. The other input is unrestricted. -/
+lemma uniform_digit_separation {k a b : ℕ} (qa : 10^k≤a) (ab : a<b) (bq : b<10^k*10)
+    (ua : a%10≠0) (ub : b%10≠0)
+    (covered : ∃ x∈[a,b], ∃ d∈[1,2,3,4,5,6,8],
+      ∀ j : ℕ, x/10^j%10=0 ∨ x/10^j%10=d) :
+    ∃ n : ℕ, 0<n ∧ n<b ∧ digitSum (n*a)≠digitSum (n*b) := by
+  by_cases same : digitSum a=digitSum b
+  · by_cases large : 625<b
+    · obtain ⟨x,mem,d,allowed,cols⟩ := covered
+      obtain ⟨y,val,yb⟩ := alphabet_from_digits cols
+      have side : x=a ∨ x=b := by simpa using mem
+      refine uniform_digit_large large qa ab bq ua ub same ⟨d,allowed,y,?_,yb⟩
+      rcases side with rfl|rfl
+      · exact Or.inl val
+      · exact Or.inr val
+    · by_cases zero : k=0
+      · subst k; norm_num at bq
+        rw [ds_small a (by omega),ds_small b bq] at same
+        omega
+      · have ks : k≤3 := by
+          by_contra! ge
+          have bound := Nat.pow_le_pow_right (by decide : 0<10) (show 4≤k by omega)
+          norm_num at bound; omega
+        obtain ⟨n,p,l,_,ne⟩ := known_probe_bound (by omega) qa ab bq ua ub (Or.inl ks)
+        exact ⟨n,p,l,ne⟩
+  · have power : 1≤(10 : ℕ)^k := Nat.one_le_pow _ _ (by decide)
+    exact ⟨1,by decide,by omega,by simpa using same⟩
+
 /-- The two remaining digit-increment tests also follow from the original
     equal-length conjecture, so they impose no strengthening. -/
 lemma reduction_converse (parent : OMA.R_mo_94765_R1.H1) : H1 ∧ H2 := by
@@ -940,8 +1503,8 @@ lemma reduction_converse (parent : OMA.R_mo_94765_R1.H1) : H1 ∧ H2 := by
     have q : 10≤10^k := Nat.pow_le_pow_right (by decide : 0<10) (show 1≤k by omega)
     have ds : digitSum a=digitSum b := by simpa using low 1 (by decide) (by omega)
     exact (upper_block_iff (show 1≤k by omega) bt low).mp (parent k a b qa ab bt ua ub ds)
-  exact ⟨fun k a b hk qa ab bt ua ub _ low => upper k a b hk qa ab bt ua ub low,
-    fun k a b hk qa ab bt ua ub _ _ low => upper k a b hk qa ab bt ua ub low⟩
+  exact ⟨fun k a b hk qa ab bt ua ub _ _ low => upper k a b hk qa ab bt ua ub low,
+    fun k a b hk qa ab bt ua ub _ _ _ low => upper k a b hk qa ab bt ua ub low⟩
 
 theorem main : H1 → H2 → OMA.R_mo_94765_R1.H1 := by
   intro h1 h2 k a b qa ab bt ua ub ds
@@ -951,6 +1514,9 @@ theorem main : H1 → H2 → OMA.R_mo_94765_R1.H1 := by
     rw [ds_small a (by omega),ds_small b bt] at ds
     omega
   have hk : 1≤k := by omega
+  by_cases alphabet : ∃ x∈[a,b], ∃ d∈[1,2,3,4,5,6,8],
+      ∀ i : ℕ, x/10^i%10=0 ∨ x/10^i%10=d
+  · exact uniform_digit_separation qa ab bt ua ub alphabet
   let Q := 10^k
   let boundary (x : ℕ) := ∃ h c : ℕ, 0<h ∧ h≤9 ∧ 0<c ∧ c≤9 ∧
     (x=h*Q+c ∨ x=(h+1)*Q-c)
@@ -964,10 +1530,10 @@ theorem main : H1 → H2 → OMA.R_mo_94765_R1.H1 := by
       omega
     by_cases ea : boundary a
     · have eb : ¬boundary b := fun h => covered (Or.inr ⟨ea,h⟩)
-      exact h1 k a b large qa ab bt ua ub (Or.inl ⟨ea,eb⟩) low
+      exact h1 k a b large qa ab bt ua ub (Or.inl ⟨ea,eb⟩) alphabet low
     · by_cases eb : boundary b
-      · exact h1 k a b large qa ab bt ua ub (Or.inr ⟨ea,eb⟩) low
-      · exact h2 k a b large qa ab bt ua ub ea eb low
+      · exact h1 k a b large qa ab bt ua ub (Or.inr ⟨ea,eb⟩) alphabet low
+      · exact h2 k a b large qa ab bt ua ub ea eb alphabet low
   · push Not at low
     obtain ⟨t,tp,tq,neq⟩ := low
     exact ⟨t,tp,lt_trans tq (qa.trans_lt ab),neq⟩
