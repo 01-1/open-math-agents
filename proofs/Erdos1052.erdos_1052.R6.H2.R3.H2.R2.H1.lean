@@ -290,3 +290,5 @@ end OMA.Timo1052BoundedTwo
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R6_H2_R3_H2_R2.H1 :=
   OMA.Timo1052BoundedTwo.main_lemma
+
+-- Re-run after the reduction merged upstream.
