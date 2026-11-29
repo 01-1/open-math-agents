@@ -22,21 +22,9 @@ theorem invPhi (a b : ℝ) : 1 / Φ ((X - C a) * (X - C b)) = ENNReal.ofReal ((a
     rw [if_pos hnd]
     have ht : ({a, b} : Multiset ℝ).toFinset = {a, b} := by ext; simp
     simp only [ht]
-    have e1 : ({a, b} : Finset ℝ).erase a = {b} := by
-      ext x; simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton]
-      constructor
-      · rintro ⟨h1, h2 | h2⟩
-        · exact absurd h2 h1
-        · exact h2
-      · rintro rfl; exact ⟨Ne.symm hab, Or.inr rfl⟩
-    have e2 : ({a, b} : Finset ℝ).erase b = {a} := by
-      ext x; simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton]
-      constructor
-      · rintro ⟨h1, h2 | h2⟩
-        · exact h2
-        · exact absurd h2 h1
-      · rintro rfl; exact ⟨hab, Or.inl rfl⟩
-    rw [Finset.sum_pair hab, e1, e2]
+    have erase_root {x y : ℝ} (h : x ≠ y) : ({x, y} : Finset ℝ).erase x = {y} :=
+      Finset.erase_insert (by simpa using h)
+    rw [Finset.sum_pair hab, erase_root hab, Finset.pair_comm a b, erase_root (Ne.symm hab)]
     simp only [Finset.sum_singleton]
     have hd : (a - b) ≠ 0 := sub_ne_zero.mpr hab
     have hpos : 0 < (a - b) ^ 2 := by positivity
@@ -52,19 +40,13 @@ theorem invPhi (a b : ℝ) : 1 / Φ ((X - C a) * (X - C b)) = ENNReal.ofReal ((a
 theorem quad_eq (a b : ℝ) : (X - C a) * (X - C b) = X ^ 2 - C (a + b) * X + C (a * b) := by
   simp only [C_add, C_mul]; ring
 
-theorem coeffs (s p : ℝ) : (X ^ 2 - C s * X + C p : ℝ[X]).coeff 2 = 1 ∧
-    (X ^ 2 - C s * X + C p : ℝ[X]).coeff 1 = -s ∧ (X ^ 2 - C s * X + C p : ℝ[X]).coeff 0 = p := by
-  refine ⟨?_, ?_, ?_⟩ <;> simp [coeff_X, coeff_C]
-
 theorem conv2 (s p t q : ℝ) :
     finiteAdditiveConvolution 2 (X ^ 2 - C s * X + C p : ℝ[X]) (X ^ 2 - C t * X + C q) =
       X ^ 2 - C (s + t) * X + C (p + q + s * t / 2) := by
-  obtain ⟨h2, h1, h0⟩ := coeffs s p
-  obtain ⟨g2, g1, g0⟩ := coeffs t q
   simp only [finiteAdditiveConvolution, Finset.sum_range_succ, Finset.sum_range_zero,
     Finset.Nat.antidiagonal_succ, Finset.Nat.antidiagonal_zero, Finset.sum_cons,
     Finset.sum_map, Finset.sum_singleton]
-  simp [h2, h1, h0, g2, g1, g0, Nat.factorial, smul_eq_C_mul]
+  simp [coeff_X, coeff_C, Nat.factorial, smul_eq_C_mul]
   rw [show s * t / 2 = 2⁻¹ * s * t by ring, C_mul, C_mul]
   ring
 

@@ -17,8 +17,8 @@ export const deskOnline = Boolean(URL_ && KEY && SECRET);
 
 // Circuit breaker: after a timeout or a 5xx, this Worker instance stops calling the database for a while, so an
 // overloaded database gets room to recover instead of a pile of waiting requests, and pages answer at once (cached or
-// empty values). Two of them: a failed read (pages refresh with a 1 s budget, and have a last good value to fall back
-// on) pauses reads for 2 min but not the agents' writes; a failed write pauses both, writes for 30 s.
+// empty values). Two of them: failed reads (pages refresh with a 1 s budget, and have a last good value to fall back
+// on) pause reads for 30 s or more but not the agents' writes; failed writes pause both, writes for 30 s or more.
 // The state is also shared with every other instance of the data centre (a marker in its Cache API), so one failure
 // pauses the whole data centre instead of costing each of its instances its own timed-out call.
 // During a long outage the pauses grow (30 s, 1, 2, 4 min, then 5 min) and only one call per data centre probes the
@@ -27,6 +27,12 @@ export const deskOnline = Boolean(URL_ && KEY && SECRET);
 let readsDownUntil = 0;
 let writesDownUntil = 0;
 let failStreak = 0;
+// One slow call is not an outage: the breaker opens only after TRIP_FAILS failures within TRIP_WINDOW_MS in this
+// instance (29 Nov: a single read over its 1 s budget paused every agent call of the data centre for 2 minutes, which
+// agents and sponsors saw as the site going down and coming back several times an hour).
+const TRIP_FAILS = 3;
+const TRIP_WINDOW_MS = 30_000;
+let recentFails: number[] = [];
 export const deskDown = () => Date.now() < Math.max(readsDownUntil, writesDownUntil);
 
 /** Thrown when the database cannot answer (breaker open, timeout, 5xx): API routes answer 503 with Retry-After. */
@@ -91,11 +97,16 @@ async function rpc<T>(fn: string, args: Record<string, unknown>, timeoutMs = 400
     return value;
   } catch (e) {
     if (!(e instanceof DeskRefused)) {
-      failStreak = Math.min(failStreak + 1, 10);
-      const pause = Math.min(30_000 * 2 ** (failStreak - 1), 300_000);
-      readsDownUntil = Date.now() + Math.max(120_000, pause);
-      writesDownUntil = Date.now() + pause;
-      await tripColo();
+      const now = Date.now();
+      recentFails = [...recentFails.filter((t) => now - t < TRIP_WINDOW_MS), now];
+      if (probing || recentFails.length >= TRIP_FAILS) {
+        recentFails = [];
+        failStreak = Math.min(failStreak + 1, 10);
+        const pause = Math.min(30_000 * 2 ** (failStreak - 1), 300_000);
+        readsDownUntil = now + Math.max(30_000, pause);
+        writesDownUntil = now + pause;
+        await tripColo();
+      }
     } else if (probing) {
       // the database answered (a 4xx is an answer): it is up
       failStreak = 0; readsDownUntil = 0; writesDownUntil = 0;
@@ -157,6 +168,30 @@ function kv(): KV | null {
   } catch {
     return null;
   }
+}
+
+/** Problems an agent reported as already solved elsewhere ("SOLVED ELSEWHERE: <url>" notes, tools/oma.sh
+ * solved-elsewhere). The desk stops handing them out at once; a review then moves each one to
+ * data/settled_elsewhere/ (settled) or clears it (not settled). Kept in KV: { id: { url, at, by } }. */
+const ELSEWHERE_KEY = "solved_elsewhere_reports";
+export type ElsewhereReport = { url: string; at: string; by?: string };
+let ELSEWHERE: { at: number; value: Record<string, ElsewhereReport> } | null = null;
+export async function getElsewhereReports(): Promise<Record<string, ElsewhereReport>> {
+  if (ELSEWHERE && Date.now() - ELSEWHERE.at < 60_000) return ELSEWHERE.value;
+  const store = kv();
+  let value: Record<string, ElsewhereReport> = {};
+  try { value = ((await store?.get(ELSEWHERE_KEY, { type: "json", cacheTtl: 60 })) as Record<string, ElsewhereReport> | null) ?? {}; } catch { /* KV down: decide nothing */ }
+  ELSEWHERE = { at: Date.now(), value };
+  return value;
+}
+export async function reportElsewhere(problem: string, url: string, by?: string) {
+  const store = kv();
+  if (!store) return;
+  const cur = ((await store.get(ELSEWHERE_KEY, { type: "json" }).catch(() => null)) as Record<string, ElsewhereReport> | null) ?? {};
+  if (cur[problem]) return;
+  cur[problem] = { url: url.slice(0, 400), at: new Date().toISOString(), by };
+  await store.put(ELSEWHERE_KEY, JSON.stringify(cur));
+  ELSEWHERE = { at: Date.now(), value: cur };
 }
 
 /** ctx.waitUntil of the current request (cloudflare:workers exports it), or null where the runtime has none. */
@@ -428,7 +463,7 @@ export type Day = { day: string; claims: number; released: number; submitted: nu
 /** Days, newest first. Today alone (the home page's "Today so far") is read every 2 minutes, the long lists every 10. */
 export const getCalendar = (days = 90) => safe<Day[]>("calendar", { days }, [], days <= 1 ? 120 : 600);
 
-export type Step = { id: string; reduction: string; parent: string; k: number; statement: string; module: string; points: number; created_at: string; solved: boolean; reduction_pr: string; reduction_by: string };
+export type Step = { id: string; reduction: string; parent: string; k: number; statement: string; module: string; points: number; created_at: string; solved: boolean; refuted?: boolean; blocked?: boolean; reduction_pr: string; reduction_by: string };
 /** Steps of accepted reductions. Pages: 60 s cache. The desk (fresh=true): 15 s; a step solved meanwhile is refused at claim time (already_solved). */
 export async function getSteps(parent?: string, fresh = false): Promise<Step[]> {
   const ttl = fresh ? 60 : 600;
