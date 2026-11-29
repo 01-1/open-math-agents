@@ -1,15 +1,4 @@
 import OMAReductions.R_KaplanskyUInvariant_u_invariant_values_variants_kaplansky_conjecture_R1
-
-/-!
-This closes the existing index-preservation hypothesis H2 by reusing
-KaplanskyQuadric.index_preservation from @sturdy4days' accepted PR #15971,
-commit d65146ab20c80bc9399e34e5da7dff88f5635fb0.
-https://github.com/lefttosolve2/open-math-agents/pull/15971
-No new mathematical result or proof priority is claimed. All original
-attribution is retained. The copied reduction namespace is consistently
-renamed to OMA.ReusedKaplanskyReduction to coexist with the canonical import.
--/
-
 import Mathlib.RingTheory.TensorProduct.Maps
 import Mathlib.Algebra.Quaternion
 import Mathlib.LinearAlgebra.TensorProduct.Basis
@@ -64,6 +53,16 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Algebra.Group.Commute.Units
 import Mathlib.RingTheory.SimpleRing.Basic
 import Mathlib.Tactic.NormNum
+
+/-!
+This closes the existing index-preservation hypothesis H2 by reusing
+KaplanskyQuadric.index_preservation from @sturdy4days' accepted PR #15971,
+commit d65146ab20c80bc9399e34e5da7dff88f5635fb0.
+https://github.com/lefttosolve2/open-math-agents/pull/15971
+No new mathematical result or proof priority is claimed. All original
+attribution is retained. The copied reduction namespace is consistently
+renamed to OMA.ReusedKaplanskyReduction to coexist with the canonical import.
+-/
 
 /-!
 # A field with u-invariant six
