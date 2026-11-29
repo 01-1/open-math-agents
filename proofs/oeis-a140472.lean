@@ -1,7 +1,5 @@
 import OMAStatements.S_oeis_a140472
 
-namespace OMA.P_a140472
-
 open OMA.S_oeis_a140472
 
 def g (n : ℕ) : ℕ := if n = 0 then 0 else (n + 2 ^ padicValNat 2 n) / 2
@@ -81,11 +79,7 @@ lemma eq_g (f : ℕ → ℕ) (hf : IsA140472 f) : ∀ n, f n = g n := by
       have hp := g_pos (n - 1) (by omega)
       rw [ih (n - g (n - 1)) (by omega), ih (n / 2) (by omega)]
 
-theorem main : (∃ f : ℕ → ℕ, IsA140472 f) ∧
-    ∀ f : ℕ → ℕ, IsA140472 f → ∀ n : ℕ, 0 < n → f n = (n + 2 ^ padicValNat 2 n) / 2 := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a140472.main := by
   refine ⟨⟨g, g_isA⟩, fun f hf n hn => ?_⟩
   rw [eq_g f hf n, g, if_neg (by omega)]
 
-end OMA.P_a140472
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a140472.main := OMA.P_a140472.main
