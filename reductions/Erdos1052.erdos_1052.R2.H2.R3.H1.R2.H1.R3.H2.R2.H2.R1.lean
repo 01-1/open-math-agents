@@ -82,7 +82,7 @@ theorem pure_exponents {p q k v : ℕ} (hp : p.Prime) (hq : q.Prime) (hq3 : 3 < 
       ((ZMod.natCast_eq_zero_iff p 3).mp hzero)
     have qle : q ≤ 1+p := Nat.le_of_dvd (by omega) ⟨2^v,by simpa only [Nat.mul_comm] using hpar⟩
     have qq : q = 4 := by omega
-    subst q
+    rw [qq] at hq
     exact (by decide : ¬ Nat.Prime 4) hq
   refine ⟨hk3,hko,hvo,?_⟩
   rintro rfl
