@@ -29,7 +29,10 @@ tick pr; gh api "repos/$REPO/pulls/$PR" > pr.json
 # The changed files and the checked file come from git (GitHub's merge ref of the pull request), which does not use
 # the API budget; the API is the fallback when the merge ref is missing or not at the checked commit.
 GITREF=0
-if git -C base fetch -q --depth 2 origin "refs/pull/$PR/merge" 2>/dev/null \
+if [[ -n ${GITHUB_WORKSPACE:-} && -r "$GITHUB_WORKSPACE/base/.github/merger-rejected-diff" ]] &&
+    PR="$PR" bash base/tools/rejected_diff.sh > files.json; then
+  tick filteredrefs
+elif git -C base fetch -q --depth 2 origin "refs/pull/$PR/merge" 2>/dev/null \
    && [ "$(git -C base rev-parse FETCH_HEAD^2 2>/dev/null)" = "$HEAD_SHA" ]; then
   git -C base diff --name-status FETCH_HEAD^1 FETCH_HEAD > names.txt
   python3 -I -c '
