@@ -75,8 +75,10 @@ private theorem hits_le (b : ℕ) (hb : 2 ≤ b) :
   · intro z hz
     have h := spec hz
     obtain ⟨hs,he,hspec⟩ := h
+    change s z + 8 ∈ (range (b^12)).filter _
     refine mem_filter.mpr ⟨mem_range.mpr (by omega), by omega, by omega, ?_⟩
     intro t ht p hp _ hlarge hd
+    change t ∈ Icc ((s z + 8) - 8) ((s z + 8) + 9) at ht
     obtain ⟨ht1,ht2⟩ := mem_Icc.mp ht
     let j : Fin 18 := ⟨t-s z,by omega⟩
     have htj : s z+j.val = t := by dsimp [j]; omega
