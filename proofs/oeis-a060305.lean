@@ -331,3 +331,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a060305.main := by
   intro hW n k hn hk
   have hp : (prime n).Prime := Nat.prime_nth_prime _
   exact OMA.A060305Aux.key (prime n) hp (hW _ hp) k hk
+
+-- The statement statements/oeis-a060305.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
