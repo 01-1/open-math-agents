@@ -192,3 +192,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a392135.main := by
   · intro m j _ hj
     rw [a_eq, a_eq]
     exact (small_mul m j (by omega)).1
+
+-- The statement statements/oeis-a392135.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
