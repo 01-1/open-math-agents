@@ -475,497 +475,497 @@ private def s243 := right s241 88
 private def s244 := right s234 113
 private def s245 := right s217 71
 set_option maxRecDepth 8000 in
-private theorem c2 : Closed s2 := checked rule1 24 _ (by decide +kernel)
+private def c2 : {s : St // Closed s} := ⟨s2, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c4 : Closed s4 := checked rule1 22 _ (by decide +kernel)
+private def c4 : {s : St // Closed s} := ⟨s4, checked rule1 22 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c6 : Closed s6 := checked rule1 25 _ (by decide +kernel)
+private def c6 : {s : St // Closed s} := ⟨s6, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c7 : Closed s7 := checked rule1 27 _ (by decide +kernel)
+private def c7 : {s : St // Closed s} := ⟨s7, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c5 : Closed s5 := bb 90 c6 c7
+private def c5 : {s : St // Closed s} := ⟨s5, bb 90 c6.2 c7.2⟩
 set_option maxRecDepth 8000 in
-private theorem c3 : Closed s3 := bb 82 c4 c5
+private def c3 : {s : St // Closed s} := ⟨s3, bb 82 c4.2 c5.2⟩
 set_option maxRecDepth 8000 in
-private theorem c1 : Closed s1 := bb 78 c2 c3
+private def c1 : {s : St // Closed s} := ⟨s1, bb 78 c2.2 c3.2⟩
 set_option maxRecDepth 8000 in
-private theorem c10 : Closed s10 := checked rule1 26 _ (by decide +kernel)
+private def c10 : {s : St // Closed s} := ⟨s10, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c12 : Closed s12 := checked rule1 28 _ (by decide +kernel)
+private def c12 : {s : St // Closed s} := ⟨s12, checked rule1 28 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c14 : Closed s14 := checked rule1 26 _ (by decide +kernel)
+private def c14 : {s : St // Closed s} := ⟨s14, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c15 : Closed s15 := checked rule1 26 _ (by decide +kernel)
+private def c15 : {s : St // Closed s} := ⟨s15, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c13 : Closed s13 := bb 100 c14 c15
+private def c13 : {s : St // Closed s} := ⟨s13, bb 100 c14.2 c15.2⟩
 set_option maxRecDepth 8000 in
-private theorem c11 : Closed s11 := bb 90 c12 c13
+private def c11 : {s : St // Closed s} := ⟨s11, bb 90 c12.2 c13.2⟩
 set_option maxRecDepth 8000 in
-private theorem c9 : Closed s9 := bb 82 c10 c11
+private def c9 : {s : St // Closed s} := ⟨s9, bb 82 c10.2 c11.2⟩
 set_option maxRecDepth 8000 in
-private theorem c18 : Closed s18 := checked rule1 25 _ (by decide +kernel)
+private def c18 : {s : St // Closed s} := ⟨s18, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c20 : Closed s20 := checked rule1 21 _ (by decide +kernel)
+private def c20 : {s : St // Closed s} := ⟨s20, checked rule1 21 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c24 : Closed s24 := checked rule1 20 _ (by decide +kernel)
+private def c24 : {s : St // Closed s} := ⟨s24, checked rule1 20 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c25 : Closed s25 := checked rule1 26 _ (by decide +kernel)
+private def c25 : {s : St // Closed s} := ⟨s25, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c23 : Closed s23 := bb 81 c24 c25
+private def c23 : {s : St // Closed s} := ⟨s23, bb 81 c24.2 c25.2⟩
 set_option maxRecDepth 8000 in
-private theorem c27 : Closed s27 := checked rule1 27 _ (by decide +kernel)
+private def c27 : {s : St // Closed s} := ⟨s27, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c28 : Closed s28 := checked rule1 27 _ (by decide +kernel)
+private def c28 : {s : St // Closed s} := ⟨s28, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c26 : Closed s26 := bb 52 c27 c28
+private def c26 : {s : St // Closed s} := ⟨s26, bb 52 c27.2 c28.2⟩
 set_option maxRecDepth 8000 in
-private theorem c22 : Closed s22 := bb 48 c23 c26
+private def c22 : {s : St // Closed s} := ⟨s22, bb 48 c23.2 c26.2⟩
 set_option maxRecDepth 8000 in
-private theorem c29 : Closed s29 := checked rule1 22 _ (by decide +kernel)
+private def c29 : {s : St // Closed s} := ⟨s29, checked rule1 22 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c21 : Closed s21 := bb 100 c22 c29
+private def c21 : {s : St // Closed s} := ⟨s21, bb 100 c22.2 c29.2⟩
 set_option maxRecDepth 8000 in
-private theorem c19 : Closed s19 := bb 90 c20 c21
+private def c19 : {s : St // Closed s} := ⟨s19, bb 90 c20.2 c21.2⟩
 set_option maxRecDepth 8000 in
-private theorem c17 : Closed s17 := bb 82 c18 c19
+private def c17 : {s : St // Closed s} := ⟨s17, bb 82 c18.2 c19.2⟩
 set_option maxRecDepth 8000 in
-private theorem c32 : Closed s32 := checked rule1 27 _ (by decide +kernel)
+private def c32 : {s : St // Closed s} := ⟨s32, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c33 : Closed s33 := checked rule1 27 _ (by decide +kernel)
+private def c33 : {s : St // Closed s} := ⟨s33, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c31 : Closed s31 := bb 64 c32 c33
+private def c31 : {s : St // Closed s} := ⟨s31, bb 64 c32.2 c33.2⟩
 set_option maxRecDepth 8000 in
-private theorem c34 : Closed s34 := checked rule1 29 _ (by decide +kernel)
+private def c34 : {s : St // Closed s} := ⟨s34, checked rule1 29 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c30 : Closed s30 := bb 82 c31 c34
+private def c30 : {s : St // Closed s} := ⟨s30, bb 82 c31.2 c34.2⟩
 set_option maxRecDepth 8000 in
-private theorem c16 : Closed s16 := bb 78 c17 c30
+private def c16 : {s : St // Closed s} := ⟨s16, bb 78 c17.2 c30.2⟩
 set_option maxRecDepth 8000 in
-private theorem c8 : Closed s8 := bb 76 c9 c16
+private def c8 : {s : St // Closed s} := ⟨s8, bb 76 c9.2 c16.2⟩
 set_option maxRecDepth 8000 in
-private theorem c0 : Closed s0 := bb 74 c1 c8
+private def c0 : {s : St // Closed s} := ⟨s0, bb 74 c1.2 c8.2⟩
 set_option maxRecDepth 8000 in
-private theorem c37 : Closed s37 := checked rule1 27 _ (by decide +kernel)
+private def c37 : {s : St // Closed s} := ⟨s37, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c41 : Closed s41 := checked rule1 23 _ (by decide +kernel)
+private def c41 : {s : St // Closed s} := ⟨s41, checked rule1 23 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c43 : Closed s43 := checked rule1 26 _ (by decide +kernel)
+private def c43 : {s : St // Closed s} := ⟨s43, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c45 : Closed s45 := checked rule1 25 _ (by decide +kernel)
+private def c45 : {s : St // Closed s} := ⟨s45, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c46 : Closed s46 := checked rule1 27 _ (by decide +kernel)
+private def c46 : {s : St // Closed s} := ⟨s46, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c44 : Closed s44 := bb 53 c45 c46
+private def c44 : {s : St // Closed s} := ⟨s44, bb 53 c45.2 c46.2⟩
 set_option maxRecDepth 8000 in
-private theorem c42 : Closed s42 := bb 48 c43 c44
+private def c42 : {s : St // Closed s} := ⟨s42, bb 48 c43.2 c44.2⟩
 set_option maxRecDepth 8000 in
-private theorem c40 : Closed s40 := bb 43 c41 c42
+private def c40 : {s : St // Closed s} := ⟨s40, bb 43 c41.2 c42.2⟩
 set_option maxRecDepth 8000 in
-private theorem c48 : Closed s48 := checked rule1 27 _ (by decide +kernel)
+private def c48 : {s : St // Closed s} := ⟨s48, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c50 : Closed s50 := checked rule1 23 _ (by decide +kernel)
+private def c50 : {s : St // Closed s} := ⟨s50, checked rule1 23 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c52 : Closed s52 := checked rule1 26 _ (by decide +kernel)
+private def c52 : {s : St // Closed s} := ⟨s52, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c53 : Closed s53 := checked rule1 24 _ (by decide +kernel)
+private def c53 : {s : St // Closed s} := ⟨s53, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c51 : Closed s51 := bb 116 c52 c53
+private def c51 : {s : St // Closed s} := ⟨s51, bb 116 c52.2 c53.2⟩
 set_option maxRecDepth 8000 in
-private theorem c49 : Closed s49 := bb 114 c50 c51
+private def c49 : {s : St // Closed s} := ⟨s49, bb 114 c50.2 c51.2⟩
 set_option maxRecDepth 8000 in
-private theorem c47 : Closed s47 := bb 112 c48 c49
+private def c47 : {s : St // Closed s} := ⟨s47, bb 112 c48.2 c49.2⟩
 set_option maxRecDepth 8000 in
-private theorem c39 : Closed s39 := bb 100 c40 c47
+private def c39 : {s : St // Closed s} := ⟨s39, bb 100 c40.2 c47.2⟩
 set_option maxRecDepth 8000 in
-private theorem c56 : Closed s56 := checked rule1 26 _ (by decide +kernel)
+private def c56 : {s : St // Closed s} := ⟨s56, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c58 : Closed s58 := checked rule1 26 _ (by decide +kernel)
+private def c58 : {s : St // Closed s} := ⟨s58, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c59 : Closed s59 := checked rule1 27 _ (by decide +kernel)
+private def c59 : {s : St // Closed s} := ⟨s59, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c57 : Closed s57 := bb 74 c58 c59
+private def c57 : {s : St // Closed s} := ⟨s57, bb 74 c58.2 c59.2⟩
 set_option maxRecDepth 8000 in
-private theorem c55 : Closed s55 := bb 72 c56 c57
+private def c55 : {s : St // Closed s} := ⟨s55, bb 72 c56.2 c57.2⟩
 set_option maxRecDepth 8000 in
-private theorem c60 : Closed s60 := checked rule1 3 _ (by decide +kernel)
+private def c60 : {s : St // Closed s} := ⟨s60, checked rule1 3 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c54 : Closed s54 := bb 100 c55 c60
+private def c54 : {s : St // Closed s} := ⟨s54, bb 100 c55.2 c60.2⟩
 set_option maxRecDepth 8000 in
-private theorem c38 : Closed s38 := bb 90 c39 c54
+private def c38 : {s : St // Closed s} := ⟨s38, bb 90 c39.2 c54.2⟩
 set_option maxRecDepth 8000 in
-private theorem c36 : Closed s36 := bb 82 c37 c38
+private def c36 : {s : St // Closed s} := ⟨s36, bb 82 c37.2 c38.2⟩
 set_option maxRecDepth 8000 in
-private theorem c64 : Closed s64 := checked rule1 28 _ (by decide +kernel)
+private def c64 : {s : St // Closed s} := ⟨s64, checked rule1 28 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c66 : Closed s66 := checked rule1 28 _ (by decide +kernel)
+private def c66 : {s : St // Closed s} := ⟨s66, checked rule1 28 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c67 : Closed s67 := checked rule1 25 _ (by decide +kernel)
+private def c67 : {s : St // Closed s} := ⟨s67, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c65 : Closed s65 := bb 100 c66 c67
+private def c65 : {s : St // Closed s} := ⟨s65, bb 100 c66.2 c67.2⟩
 set_option maxRecDepth 8000 in
-private theorem c63 : Closed s63 := bb 90 c64 c65
+private def c63 : {s : St // Closed s} := ⟨s63, bb 90 c64.2 c65.2⟩
 set_option maxRecDepth 8000 in
-private theorem c70 : Closed s70 := checked rule1 25 _ (by decide +kernel)
+private def c70 : {s : St // Closed s} := ⟨s70, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c72 : Closed s72 := checked rule1 24 _ (by decide +kernel)
+private def c72 : {s : St // Closed s} := ⟨s72, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c74 : Closed s74 := checked rule1 21 _ (by decide +kernel)
+private def c74 : {s : St // Closed s} := ⟨s74, checked rule1 21 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c76 : Closed s76 := checked rule1 24 _ (by decide +kernel)
+private def c76 : {s : St // Closed s} := ⟨s76, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c77 : Closed s77 := checked rule1 28 _ (by decide +kernel)
+private def c77 : {s : St // Closed s} := ⟨s77, checked rule1 28 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c75 : Closed s75 := bb 125 c76 c77
+private def c75 : {s : St // Closed s} := ⟨s75, bb 125 c76.2 c77.2⟩
 set_option maxRecDepth 8000 in
-private theorem c73 : Closed s73 := bb 117 c74 c75
+private def c73 : {s : St // Closed s} := ⟨s73, bb 117 c74.2 c75.2⟩
 set_option maxRecDepth 8000 in
-private theorem c71 : Closed s71 := bb 109 c72 c73
+private def c71 : {s : St // Closed s} := ⟨s71, bb 109 c72.2 c73.2⟩
 set_option maxRecDepth 8000 in
-private theorem c69 : Closed s69 := bb 85 c70 c71
+private def c69 : {s : St // Closed s} := ⟨s69, bb 85 c70.2 c71.2⟩
 set_option maxRecDepth 8000 in
-private theorem c79 : Closed s79 := checked rule1 26 _ (by decide +kernel)
+private def c79 : {s : St // Closed s} := ⟨s79, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c80 : Closed s80 := checked rule1 27 _ (by decide +kernel)
+private def c80 : {s : St // Closed s} := ⟨s80, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c78 : Closed s78 := bb 100 c79 c80
+private def c78 : {s : St // Closed s} := ⟨s78, bb 100 c79.2 c80.2⟩
 set_option maxRecDepth 8000 in
-private theorem c68 : Closed s68 := bb 90 c69 c78
+private def c68 : {s : St // Closed s} := ⟨s68, bb 90 c69.2 c78.2⟩
 set_option maxRecDepth 8000 in
-private theorem c62 : Closed s62 := bb 78 c63 c68
+private def c62 : {s : St // Closed s} := ⟨s62, bb 78 c63.2 c68.2⟩
 set_option maxRecDepth 8000 in
-private theorem c84 : Closed s84 := checked rule1 21 _ (by decide +kernel)
+private def c84 : {s : St // Closed s} := ⟨s84, checked rule1 21 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c86 : Closed s86 := checked rule1 20 _ (by decide +kernel)
+private def c86 : {s : St // Closed s} := ⟨s86, checked rule1 20 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c88 : Closed s88 := checked rule1 28 _ (by decide +kernel)
+private def c88 : {s : St // Closed s} := ⟨s88, checked rule1 28 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c89 : Closed s89 := checked rule1 23 _ (by decide +kernel)
+private def c89 : {s : St // Closed s} := ⟨s89, checked rule1 23 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c87 : Closed s87 := bb 100 c88 c89
+private def c87 : {s : St // Closed s} := ⟨s87, bb 100 c88.2 c89.2⟩
 set_option maxRecDepth 8000 in
-private theorem c85 : Closed s85 := bb 90 c86 c87
+private def c85 : {s : St // Closed s} := ⟨s85, bb 90 c86.2 c87.2⟩
 set_option maxRecDepth 8000 in
-private theorem c83 : Closed s83 := bb 82 c84 c85
+private def c83 : {s : St // Closed s} := ⟨s83, bb 82 c84.2 c85.2⟩
 set_option maxRecDepth 8000 in
-private theorem c91 : Closed s91 := checked rule1 26 _ (by decide +kernel)
+private def c91 : {s : St // Closed s} := ⟨s91, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c93 : Closed s93 := checked rule1 26 _ (by decide +kernel)
+private def c93 : {s : St // Closed s} := ⟨s93, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c96 : Closed s96 := checked rule1 26 _ (by decide +kernel)
+private def c96 : {s : St // Closed s} := ⟨s96, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c97 : Closed s97 := checked rule1 24 _ (by decide +kernel)
+private def c97 : {s : St // Closed s} := ⟨s97, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c95 : Closed s95 := bb 72 c96 c97
+private def c95 : {s : St // Closed s} := ⟨s95, bb 72 c96.2 c97.2⟩
 set_option maxRecDepth 8000 in
-private theorem c98 : Closed s98 := checked rule1 25 _ (by decide +kernel)
+private def c98 : {s : St // Closed s} := ⟨s98, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c94 : Closed s94 := bb 100 c95 c98
+private def c94 : {s : St // Closed s} := ⟨s94, bb 100 c95.2 c98.2⟩
 set_option maxRecDepth 8000 in
-private theorem c92 : Closed s92 := bb 90 c93 c94
+private def c92 : {s : St // Closed s} := ⟨s92, bb 90 c93.2 c94.2⟩
 set_option maxRecDepth 8000 in
-private theorem c90 : Closed s90 := bb 82 c91 c92
+private def c90 : {s : St // Closed s} := ⟨s90, bb 82 c91.2 c92.2⟩
 set_option maxRecDepth 8000 in
-private theorem c82 : Closed s82 := bb 78 c83 c90
+private def c82 : {s : St // Closed s} := ⟨s82, bb 78 c83.2 c90.2⟩
 set_option maxRecDepth 8000 in
-private theorem c99 : Closed s99 := checked rule1 3 _ (by decide +kernel)
+private def c99 : {s : St // Closed s} := ⟨s99, checked rule1 3 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c81 : Closed s81 := bb 119 c82 c99
+private def c81 : {s : St // Closed s} := ⟨s81, bb 119 c82.2 c99.2⟩
 set_option maxRecDepth 8000 in
-private theorem c61 : Closed s61 := bb 116 c62 c81
+private def c61 : {s : St // Closed s} := ⟨s61, bb 116 c62.2 c81.2⟩
 set_option maxRecDepth 8000 in
-private theorem c35 : Closed s35 := bb 113 c36 c61
+private def c35 : {s : St // Closed s} := ⟨s35, bb 113 c36.2 c61.2⟩
 set_option maxRecDepth 8000 in
-private theorem c103 : Closed s103 := checked rule1 24 _ (by decide +kernel)
+private def c103 : {s : St // Closed s} := ⟨s103, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c104 : Closed s104 := checked rule1 26 _ (by decide +kernel)
+private def c104 : {s : St // Closed s} := ⟨s104, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c102 : Closed s102 := bb 84 c103 c104
+private def c102 : {s : St // Closed s} := ⟨s102, bb 84 c103.2 c104.2⟩
 set_option maxRecDepth 8000 in
-private theorem c107 : Closed s107 := checked rule1 24 _ (by decide +kernel)
+private def c107 : {s : St // Closed s} := ⟨s107, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c108 : Closed s108 := checked rule1 29 _ (by decide +kernel)
+private def c108 : {s : St // Closed s} := ⟨s108, checked rule1 29 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c106 : Closed s106 := bb 76 c107 c108
+private def c106 : {s : St // Closed s} := ⟨s106, bb 76 c107.2 c108.2⟩
 set_option maxRecDepth 8000 in
-private theorem c112 : Closed s112 := checked rule1 21 _ (by decide +kernel)
+private def c112 : {s : St // Closed s} := ⟨s112, checked rule1 21 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c114 : Closed s114 := checked rule1 22 _ (by decide +kernel)
+private def c114 : {s : St // Closed s} := ⟨s114, checked rule1 22 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c116 : Closed s116 := checked rule1 23 _ (by decide +kernel)
+private def c116 : {s : St // Closed s} := ⟨s116, checked rule1 23 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c118 : Closed s118 := checked rule1 27 _ (by decide +kernel)
+private def c118 : {s : St // Closed s} := ⟨s118, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c119 : Closed s119 := checked rule1 23 _ (by decide +kernel)
+private def c119 : {s : St // Closed s} := ⟨s119, checked rule1 23 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c117 : Closed s117 := bb 112 c118 c119
+private def c117 : {s : St // Closed s} := ⟨s117, bb 112 c118.2 c119.2⟩
 set_option maxRecDepth 8000 in
-private theorem c115 : Closed s115 := bb 106 c116 c117
+private def c115 : {s : St // Closed s} := ⟨s115, bb 106 c116.2 c117.2⟩
 set_option maxRecDepth 8000 in
-private theorem c113 : Closed s113 := bb 100 c114 c115
+private def c113 : {s : St // Closed s} := ⟨s113, bb 100 c114.2 c115.2⟩
 set_option maxRecDepth 8000 in
-private theorem c111 : Closed s111 := bb 70 c112 c113
+private def c111 : {s : St // Closed s} := ⟨s111, bb 70 c112.2 c113.2⟩
 set_option maxRecDepth 8000 in
-private theorem c121 : Closed s121 := checked rule1 25 _ (by decide +kernel)
+private def c121 : {s : St // Closed s} := ⟨s121, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c122 : Closed s122 := checked rule1 29 _ (by decide +kernel)
+private def c122 : {s : St // Closed s} := ⟨s122, checked rule1 29 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c120 : Closed s120 := bb 61 c121 c122
+private def c120 : {s : St // Closed s} := ⟨s120, bb 61 c121.2 c122.2⟩
 set_option maxRecDepth 8000 in
-private theorem c110 : Closed s110 := bb 53 c111 c120
+private def c110 : {s : St // Closed s} := ⟨s110, bb 53 c111.2 c120.2⟩
 set_option maxRecDepth 8000 in
-private theorem c124 : Closed s124 := checked rule1 26 _ (by decide +kernel)
+private def c124 : {s : St // Closed s} := ⟨s124, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c125 : Closed s125 := checked rule1 31 _ (by decide +kernel)
+private def c125 : {s : St // Closed s} := ⟨s125, checked rule1 31 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c123 : Closed s123 := bb 90 c124 c125
+private def c123 : {s : St // Closed s} := ⟨s123, bb 90 c124.2 c125.2⟩
 set_option maxRecDepth 8000 in
-private theorem c109 : Closed s109 := bb 84 c110 c123
+private def c109 : {s : St // Closed s} := ⟨s109, bb 84 c110.2 c123.2⟩
 set_option maxRecDepth 8000 in
-private theorem c105 : Closed s105 := bb 82 c106 c109
+private def c105 : {s : St // Closed s} := ⟨s105, bb 82 c106.2 c109.2⟩
 set_option maxRecDepth 8000 in
-private theorem c101 : Closed s101 := bb 78 c102 c105
+private def c101 : {s : St // Closed s} := ⟨s101, bb 78 c102.2 c105.2⟩
 set_option maxRecDepth 8000 in
-private theorem c129 : Closed s129 := checked rule1 26 _ (by decide +kernel)
+private def c129 : {s : St // Closed s} := ⟨s129, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c131 : Closed s131 := checked rule1 23 _ (by decide +kernel)
+private def c131 : {s : St // Closed s} := ⟨s131, checked rule1 23 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c133 : Closed s133 := checked rule1 27 _ (by decide +kernel)
+private def c133 : {s : St // Closed s} := ⟨s133, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c134 : Closed s134 := checked rule1 25 _ (by decide +kernel)
+private def c134 : {s : St // Closed s} := ⟨s134, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c132 : Closed s132 := bb 100 c133 c134
+private def c132 : {s : St // Closed s} := ⟨s132, bb 100 c133.2 c134.2⟩
 set_option maxRecDepth 8000 in
-private theorem c130 : Closed s130 := bb 90 c131 c132
+private def c130 : {s : St // Closed s} := ⟨s130, bb 90 c131.2 c132.2⟩
 set_option maxRecDepth 8000 in
-private theorem c128 : Closed s128 := bb 88 c129 c130
+private def c128 : {s : St // Closed s} := ⟨s128, bb 88 c129.2 c130.2⟩
 set_option maxRecDepth 8000 in
-private theorem c137 : Closed s137 := checked rule1 26 _ (by decide +kernel)
+private def c137 : {s : St // Closed s} := ⟨s137, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c139 : Closed s139 := checked rule1 26 _ (by decide +kernel)
+private def c139 : {s : St // Closed s} := ⟨s139, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c140 : Closed s140 := checked rule1 24 _ (by decide +kernel)
+private def c140 : {s : St // Closed s} := ⟨s140, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c138 : Closed s138 := bb 61 c139 c140
+private def c138 : {s : St // Closed s} := ⟨s138, bb 61 c139.2 c140.2⟩
 set_option maxRecDepth 8000 in
-private theorem c136 : Closed s136 := bb 53 c137 c138
+private def c136 : {s : St // Closed s} := ⟨s136, bb 53 c137.2 c138.2⟩
 set_option maxRecDepth 8000 in
-private theorem c142 : Closed s142 := checked rule1 26 _ (by decide +kernel)
+private def c142 : {s : St // Closed s} := ⟨s142, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c145 : Closed s145 := checked rule1 25 _ (by decide +kernel)
+private def c145 : {s : St // Closed s} := ⟨s145, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c146 : Closed s146 := checked rule1 25 _ (by decide +kernel)
+private def c146 : {s : St // Closed s} := ⟨s146, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c144 : Closed s144 := bb 78 c145 c146
+private def c144 : {s : St // Closed s} := ⟨s144, bb 78 c145.2 c146.2⟩
 set_option maxRecDepth 8000 in
-private theorem c147 : Closed s147 := checked rule1 3 _ (by decide +kernel)
+private def c147 : {s : St // Closed s} := ⟨s147, checked rule1 3 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c143 : Closed s143 := bb 100 c144 c147
+private def c143 : {s : St // Closed s} := ⟨s143, bb 100 c144.2 c147.2⟩
 set_option maxRecDepth 8000 in
-private theorem c141 : Closed s141 := bb 90 c142 c143
+private def c141 : {s : St // Closed s} := ⟨s141, bb 90 c142.2 c143.2⟩
 set_option maxRecDepth 8000 in
-private theorem c135 : Closed s135 := bb 88 c136 c141
+private def c135 : {s : St // Closed s} := ⟨s135, bb 88 c136.2 c141.2⟩
 set_option maxRecDepth 8000 in
-private theorem c127 : Closed s127 := bb 84 c128 c135
+private def c127 : {s : St // Closed s} := ⟨s127, bb 84 c128.2 c135.2⟩
 set_option maxRecDepth 8000 in
-private theorem c151 : Closed s151 := checked rule1 24 _ (by decide +kernel)
+private def c151 : {s : St // Closed s} := ⟨s151, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c153 : Closed s153 := checked rule1 27 _ (by decide +kernel)
+private def c153 : {s : St // Closed s} := ⟨s153, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c155 : Closed s155 := checked rule1 23 _ (by decide +kernel)
+private def c155 : {s : St // Closed s} := ⟨s155, checked rule1 23 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c158 : Closed s158 := checked rule1 25 _ (by decide +kernel)
+private def c158 : {s : St // Closed s} := ⟨s158, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c160 : Closed s160 := checked rule1 27 _ (by decide +kernel)
+private def c160 : {s : St // Closed s} := ⟨s160, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c161 : Closed s161 := checked rule1 25 _ (by decide +kernel)
+private def c161 : {s : St // Closed s} := ⟨s161, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c159 : Closed s159 := bb 24 c160 c161
+private def c159 : {s : St // Closed s} := ⟨s159, bb 24 c160.2 c161.2⟩
 set_option maxRecDepth 8000 in
-private theorem c157 : Closed s157 := bb 16 c158 c159
+private def c157 : {s : St // Closed s} := ⟨s157, bb 16 c158.2 c159.2⟩
 set_option maxRecDepth 8000 in
-private theorem c162 : Closed s162 := checked rule1 28 _ (by decide +kernel)
+private def c162 : {s : St // Closed s} := ⟨s162, checked rule1 28 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c156 : Closed s156 := bb 100 c157 c162
+private def c156 : {s : St // Closed s} := ⟨s156, bb 100 c157.2 c162.2⟩
 set_option maxRecDepth 8000 in
-private theorem c154 : Closed s154 := bb 90 c155 c156
+private def c154 : {s : St // Closed s} := ⟨s154, bb 90 c155.2 c156.2⟩
 set_option maxRecDepth 8000 in
-private theorem c152 : Closed s152 := bb 88 c153 c154
+private def c152 : {s : St // Closed s} := ⟨s152, bb 88 c153.2 c154.2⟩
 set_option maxRecDepth 8000 in
-private theorem c150 : Closed s150 := bb 84 c151 c152
+private def c150 : {s : St // Closed s} := ⟨s150, bb 84 c151.2 c152.2⟩
 set_option maxRecDepth 8000 in
-private theorem c165 : Closed s165 := checked rule1 24 _ (by decide +kernel)
+private def c165 : {s : St // Closed s} := ⟨s165, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c167 : Closed s167 := checked rule1 22 _ (by decide +kernel)
+private def c167 : {s : St // Closed s} := ⟨s167, checked rule1 22 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c168 : Closed s168 := checked rule1 27 _ (by decide +kernel)
+private def c168 : {s : St // Closed s} := ⟨s168, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c166 : Closed s166 := bb 90 c167 c168
+private def c166 : {s : St // Closed s} := ⟨s166, bb 90 c167.2 c168.2⟩
 set_option maxRecDepth 8000 in
-private theorem c164 : Closed s164 := bb 88 c165 c166
+private def c164 : {s : St // Closed s} := ⟨s164, bb 88 c165.2 c166.2⟩
 set_option maxRecDepth 8000 in
-private theorem c171 : Closed s171 := checked rule1 28 _ (by decide +kernel)
+private def c171 : {s : St // Closed s} := ⟨s171, checked rule1 28 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c173 : Closed s173 := checked rule1 23 _ (by decide +kernel)
+private def c173 : {s : St // Closed s} := ⟨s173, checked rule1 23 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c175 : Closed s175 := checked rule1 33 _ (by decide +kernel)
+private def c175 : {s : St // Closed s} := ⟨s175, checked rule1 33 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c176 : Closed s176 := checked rule1 29 _ (by decide +kernel)
+private def c176 : {s : St // Closed s} := ⟨s176, checked rule1 29 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c174 : Closed s174 := bb 65 c175 c176
+private def c174 : {s : St // Closed s} := ⟨s174, bb 65 c175.2 c176.2⟩
 set_option maxRecDepth 8000 in
-private theorem c172 : Closed s172 := bb 61 c173 c174
+private def c172 : {s : St // Closed s} := ⟨s172, bb 61 c173.2 c174.2⟩
 set_option maxRecDepth 8000 in
-private theorem c170 : Closed s170 := bb 53 c171 c172
+private def c170 : {s : St // Closed s} := ⟨s170, bb 53 c171.2 c172.2⟩
 set_option maxRecDepth 8000 in
-private theorem c178 : Closed s178 := checked rule1 24 _ (by decide +kernel)
+private def c178 : {s : St // Closed s} := ⟨s178, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c180 : Closed s180 := checked rule1 28 _ (by decide +kernel)
+private def c180 : {s : St // Closed s} := ⟨s180, checked rule1 28 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c181 : Closed s181 := checked rule1 29 _ (by decide +kernel)
+private def c181 : {s : St // Closed s} := ⟨s181, checked rule1 29 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c179 : Closed s179 := bb 100 c180 c181
+private def c179 : {s : St // Closed s} := ⟨s179, bb 100 c180.2 c181.2⟩
 set_option maxRecDepth 8000 in
-private theorem c177 : Closed s177 := bb 90 c178 c179
+private def c177 : {s : St // Closed s} := ⟨s177, bb 90 c178.2 c179.2⟩
 set_option maxRecDepth 8000 in
-private theorem c169 : Closed s169 := bb 88 c170 c177
+private def c169 : {s : St // Closed s} := ⟨s169, bb 88 c170.2 c177.2⟩
 set_option maxRecDepth 8000 in
-private theorem c163 : Closed s163 := bb 84 c164 c169
+private def c163 : {s : St // Closed s} := ⟨s163, bb 84 c164.2 c169.2⟩
 set_option maxRecDepth 8000 in
-private theorem c149 : Closed s149 := bb 78 c150 c163
+private def c149 : {s : St // Closed s} := ⟨s149, bb 78 c150.2 c163.2⟩
 set_option maxRecDepth 8000 in
-private theorem c182 : Closed s182 := checked rule1 3 _ (by decide +kernel)
+private def c182 : {s : St // Closed s} := ⟨s182, checked rule1 3 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c148 : Closed s148 := bb 116 c149 c182
+private def c148 : {s : St // Closed s} := ⟨s148, bb 116 c149.2 c182.2⟩
 set_option maxRecDepth 8000 in
-private theorem c126 : Closed s126 := bb 113 c127 c148
+private def c126 : {s : St // Closed s} := ⟨s126, bb 113 c127.2 c148.2⟩
 set_option maxRecDepth 8000 in
-private theorem c100 : Closed s100 := bb 110 c101 c126
+private def c100 : {s : St // Closed s} := ⟨s100, bb 110 c101.2 c126.2⟩
 set_option maxRecDepth 8000 in
-private theorem c187 : Closed s187 := checked rule1 21 _ (by decide +kernel)
+private def c187 : {s : St // Closed s} := ⟨s187, checked rule1 21 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c189 : Closed s189 := checked rule1 23 _ (by decide +kernel)
+private def c189 : {s : St // Closed s} := ⟨s189, checked rule1 23 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c190 : Closed s190 := checked rule1 25 _ (by decide +kernel)
+private def c190 : {s : St // Closed s} := ⟨s190, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c188 : Closed s188 := bb 78 c189 c190
+private def c188 : {s : St // Closed s} := ⟨s188, bb 78 c189.2 c190.2⟩
 set_option maxRecDepth 8000 in
-private theorem c186 : Closed s186 := bb 76 c187 c188
+private def c186 : {s : St // Closed s} := ⟨s186, bb 76 c187.2 c188.2⟩
 set_option maxRecDepth 8000 in
-private theorem c191 : Closed s191 := checked rule1 24 _ (by decide +kernel)
+private def c191 : {s : St // Closed s} := ⟨s191, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c185 : Closed s185 := bb 110 c186 c191
+private def c185 : {s : St // Closed s} := ⟨s185, bb 110 c186.2 c191.2⟩
 set_option maxRecDepth 8000 in
-private theorem c194 : Closed s194 := checked rule1 26 _ (by decide +kernel)
+private def c194 : {s : St // Closed s} := ⟨s194, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c197 : Closed s197 := checked rule1 25 _ (by decide +kernel)
+private def c197 : {s : St // Closed s} := ⟨s197, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c199 : Closed s199 := checked rule1 29 _ (by decide +kernel)
+private def c199 : {s : St // Closed s} := ⟨s199, checked rule1 29 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c200 : Closed s200 := checked rule1 29 _ (by decide +kernel)
+private def c200 : {s : St // Closed s} := ⟨s200, checked rule1 29 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c198 : Closed s198 := bb 44 c199 c200
+private def c198 : {s : St // Closed s} := ⟨s198, bb 44 c199.2 c200.2⟩
 set_option maxRecDepth 8000 in
-private theorem c196 : Closed s196 := bb 30 c197 c198
+private def c196 : {s : St // Closed s} := ⟨s196, bb 30 c197.2 c198.2⟩
 set_option maxRecDepth 8000 in
-private theorem c203 : Closed s203 := checked rule1 25 _ (by decide +kernel)
+private def c203 : {s : St // Closed s} := ⟨s203, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c205 : Closed s205 := checked rule1 26 _ (by decide +kernel)
+private def c205 : {s : St // Closed s} := ⟨s205, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c207 : Closed s207 := checked rule1 24 _ (by decide +kernel)
+private def c207 : {s : St // Closed s} := ⟨s207, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c209 : Closed s209 := checked rule1 27 _ (by decide +kernel)
+private def c209 : {s : St // Closed s} := ⟨s209, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c210 : Closed s210 := checked rule1 27 _ (by decide +kernel)
+private def c210 : {s : St // Closed s} := ⟨s210, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c208 : Closed s208 := bb 120 c209 c210
+private def c208 : {s : St // Closed s} := ⟨s208, bb 120 c209.2 c210.2⟩
 set_option maxRecDepth 8000 in
-private theorem c206 : Closed s206 := bb 112 c207 c208
+private def c206 : {s : St // Closed s} := ⟨s206, bb 112 c207.2 c208.2⟩
 set_option maxRecDepth 8000 in
-private theorem c204 : Closed s204 := bb 108 c205 c206
+private def c204 : {s : St // Closed s} := ⟨s204, bb 108 c205.2 c206.2⟩
 set_option maxRecDepth 8000 in
-private theorem c202 : Closed s202 := bb 84 c203 c204
+private def c202 : {s : St // Closed s} := ⟨s202, bb 84 c203.2 c204.2⟩
 set_option maxRecDepth 8000 in
-private theorem c213 : Closed s213 := checked rule1 25 _ (by decide +kernel)
+private def c213 : {s : St // Closed s} := ⟨s213, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c214 : Closed s214 := checked rule1 26 _ (by decide +kernel)
+private def c214 : {s : St // Closed s} := ⟨s214, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c212 : Closed s212 := bb 70 c213 c214
+private def c212 : {s : St // Closed s} := ⟨s212, bb 70 c213.2 c214.2⟩
 set_option maxRecDepth 8000 in
-private theorem c215 : Closed s215 := checked rule1 24 _ (by decide +kernel)
+private def c215 : {s : St // Closed s} := ⟨s215, checked rule1 24 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c211 : Closed s211 := bb 84 c212 c215
+private def c211 : {s : St // Closed s} := ⟨s211, bb 84 c212.2 c215.2⟩
 set_option maxRecDepth 8000 in
-private theorem c201 : Closed s201 := bb 82 c202 c211
+private def c201 : {s : St // Closed s} := ⟨s201, bb 82 c202.2 c211.2⟩
 set_option maxRecDepth 8000 in
-private theorem c195 : Closed s195 := bb 78 c196 c201
+private def c195 : {s : St // Closed s} := ⟨s195, bb 78 c196.2 c201.2⟩
 set_option maxRecDepth 8000 in
-private theorem c193 : Closed s193 := bb 76 c194 c195
+private def c193 : {s : St // Closed s} := ⟨s193, bb 76 c194.2 c195.2⟩
 set_option maxRecDepth 8000 in
-private theorem c216 : Closed s216 := checked rule1 3 _ (by decide +kernel)
+private def c216 : {s : St // Closed s} := ⟨s216, checked rule1 3 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c192 : Closed s192 := bb 110 c193 c216
+private def c192 : {s : St // Closed s} := ⟨s192, bb 110 c193.2 c216.2⟩
 set_option maxRecDepth 8000 in
-private theorem c184 : Closed s184 := bb 71 c185 c192
+private def c184 : {s : St // Closed s} := ⟨s184, bb 71 c185.2 c192.2⟩
 set_option maxRecDepth 8000 in
-private theorem c220 : Closed s220 := checked rule1 26 _ (by decide +kernel)
+private def c220 : {s : St // Closed s} := ⟨s220, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c223 : Closed s223 := checked rule1 23 _ (by decide +kernel)
+private def c223 : {s : St // Closed s} := ⟨s223, checked rule1 23 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c224 : Closed s224 := checked rule1 27 _ (by decide +kernel)
+private def c224 : {s : St // Closed s} := ⟨s224, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c222 : Closed s222 := bb 49 c223 c224
+private def c222 : {s : St // Closed s} := ⟨s222, bb 49 c223.2 c224.2⟩
 set_option maxRecDepth 8000 in
-private theorem c226 : Closed s226 := checked rule1 25 _ (by decide +kernel)
+private def c226 : {s : St // Closed s} := ⟨s226, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c229 : Closed s229 := checked rule1 27 _ (by decide +kernel)
+private def c229 : {s : St // Closed s} := ⟨s229, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c231 : Closed s231 := checked rule1 25 _ (by decide +kernel)
+private def c231 : {s : St // Closed s} := ⟨s231, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c232 : Closed s232 := checked rule1 26 _ (by decide +kernel)
+private def c232 : {s : St // Closed s} := ⟨s232, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c230 : Closed s230 := bb 105 c231 c232
+private def c230 : {s : St // Closed s} := ⟨s230, bb 105 c231.2 c232.2⟩
 set_option maxRecDepth 8000 in
-private theorem c228 : Closed s228 := bb 73 c229 c230
+private def c228 : {s : St // Closed s} := ⟨s228, bb 73 c229.2 c230.2⟩
 set_option maxRecDepth 8000 in
-private theorem c233 : Closed s233 := checked rule1 22 _ (by decide +kernel)
+private def c233 : {s : St // Closed s} := ⟨s233, checked rule1 22 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c227 : Closed s227 := bb 84 c228 c233
+private def c227 : {s : St // Closed s} := ⟨s227, bb 84 c228.2 c233.2⟩
 set_option maxRecDepth 8000 in
-private theorem c225 : Closed s225 := bb 82 c226 c227
+private def c225 : {s : St // Closed s} := ⟨s225, bb 82 c226.2 c227.2⟩
 set_option maxRecDepth 8000 in
-private theorem c221 : Closed s221 := bb 78 c222 c225
+private def c221 : {s : St // Closed s} := ⟨s221, bb 78 c222.2 c225.2⟩
 set_option maxRecDepth 8000 in
-private theorem c219 : Closed s219 := bb 76 c220 c221
+private def c219 : {s : St // Closed s} := ⟨s219, bb 76 c220.2 c221.2⟩
 set_option maxRecDepth 8000 in
-private theorem c236 : Closed s236 := checked rule1 25 _ (by decide +kernel)
+private def c236 : {s : St // Closed s} := ⟨s236, checked rule1 25 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c239 : Closed s239 := checked rule1 22 _ (by decide +kernel)
+private def c239 : {s : St // Closed s} := ⟨s239, checked rule1 22 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c240 : Closed s240 := checked rule1 26 _ (by decide +kernel)
+private def c240 : {s : St // Closed s} := ⟨s240, checked rule1 26 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c238 : Closed s238 := bb 88 c239 c240
+private def c238 : {s : St // Closed s} := ⟨s238, bb 88 c239.2 c240.2⟩
 set_option maxRecDepth 8000 in
-private theorem c242 : Closed s242 := checked rule1 28 _ (by decide +kernel)
+private def c242 : {s : St // Closed s} := ⟨s242, checked rule1 28 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c243 : Closed s243 := checked rule1 27 _ (by decide +kernel)
+private def c243 : {s : St // Closed s} := ⟨s243, checked rule1 27 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c241 : Closed s241 := bb 88 c242 c243
+private def c241 : {s : St // Closed s} := ⟨s241, bb 88 c242.2 c243.2⟩
 set_option maxRecDepth 8000 in
-private theorem c237 : Closed s237 := bb 84 c238 c241
+private def c237 : {s : St // Closed s} := ⟨s237, bb 84 c238.2 c241.2⟩
 set_option maxRecDepth 8000 in
-private theorem c235 : Closed s235 := bb 82 c236 c237
+private def c235 : {s : St // Closed s} := ⟨s235, bb 82 c236.2 c237.2⟩
 set_option maxRecDepth 8000 in
-private theorem c244 : Closed s244 := checked rule1 3 _ (by decide +kernel)
+private def c244 : {s : St // Closed s} := ⟨s244, checked rule1 3 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c234 : Closed s234 := bb 113 c235 c244
+private def c234 : {s : St // Closed s} := ⟨s234, bb 113 c235.2 c244.2⟩
 set_option maxRecDepth 8000 in
-private theorem c218 : Closed s218 := bb 110 c219 c234
+private def c218 : {s : St // Closed s} := ⟨s218, bb 110 c219.2 c234.2⟩
 set_option maxRecDepth 8000 in
-private theorem c245 : Closed s245 := checked rule1 3 _ (by decide +kernel)
+private def c245 : {s : St // Closed s} := ⟨s245, checked rule1 3 _ (by decide +kernel)⟩
 set_option maxRecDepth 8000 in
-private theorem c217 : Closed s217 := bb 71 c218 c245
+private def c217 : {s : St // Closed s} := ⟨s217, bb 71 c218.2 c245.2⟩
 set_option maxRecDepth 8000 in
-private theorem c183 : Closed s183 := bb 68 c184 c217
+private def c183 : {s : St // Closed s} := ⟨s183, bb 68 c184.2 c217.2⟩
 
 end OMA.W314StepH2
 
@@ -982,9 +982,9 @@ theorem OMA.solution : OMA.R_Green14_W_3_14_R1_H1_R1_H2_R1_H4_R1_H2_R1.H2 := by
     have b97 : c 97 = false := blue 97 (by decide) (by decide)
     have b98 : c 98 = false := blue 98 (by decide) (by decide)
     rcases cond with ⟨b89, b86, b101, b104, b80, r77, r110⟩ | ⟨b89, b86, b101, b104, b80, r77, b110⟩ | ⟨b89, b86, b101, b104, b80, b77, r74⟩ | ⟨b89, b86, b101, b104, b80, b77, b74⟩
-    · exact fromCase hn [77,91,99,110] [80,86,89,92,93,94,95,96,97,98,101,104] c0 (redCons ⟨by decide,r77⟩ (redCons ⟨by decide,r91⟩ (redCons ⟨by decide,r99⟩ (redCons ⟨by decide,r110⟩ redNil)))) (blueCons b80 (blueCons b86 (blueCons b89 (blueCons b92 (blueCons b93 (blueCons b94 (blueCons b95 (blueCons b96 (blueCons b97 (blueCons b98 (blueCons b101 (blueCons b104 blueNil))))))))))))
-    · exact fromCase hn [77,91,99] [80,86,89,92,93,94,95,96,97,98,101,104,110] c35 (redCons ⟨by decide,r77⟩ (redCons ⟨by decide,r91⟩ (redCons ⟨by decide,r99⟩ redNil))) (blueCons b80 (blueCons b86 (blueCons b89 (blueCons b92 (blueCons b93 (blueCons b94 (blueCons b95 (blueCons b96 (blueCons b97 (blueCons b98 (blueCons b101 (blueCons b104 (blueCons b110 blueNil)))))))))))))
-    · exact fromCase hn [74,91,99] [77,80,86,89,92,93,94,95,96,97,98,101,104] c100 (redCons ⟨by decide,r74⟩ (redCons ⟨by decide,r91⟩ (redCons ⟨by decide,r99⟩ redNil))) (blueCons b77 (blueCons b80 (blueCons b86 (blueCons b89 (blueCons b92 (blueCons b93 (blueCons b94 (blueCons b95 (blueCons b96 (blueCons b97 (blueCons b98 (blueCons b101 (blueCons b104 blueNil)))))))))))))
-    · exact fromCase hn [91,99] [74,77,80,86,89,92,93,94,95,96,97,98,101,104] c183 (redCons ⟨by decide,r91⟩ (redCons ⟨by decide,r99⟩ redNil)) (blueCons b74 (blueCons b77 (blueCons b80 (blueCons b86 (blueCons b89 (blueCons b92 (blueCons b93 (blueCons b94 (blueCons b95 (blueCons b96 (blueCons b97 (blueCons b98 (blueCons b101 (blueCons b104 blueNil))))))))))))))
+    · exact fromCase hn [77,91,99,110] [80,86,89,92,93,94,95,96,97,98,101,104] c0.2 (redCons ⟨by decide,r77⟩ (redCons ⟨by decide,r91⟩ (redCons ⟨by decide,r99⟩ (redCons ⟨by decide,r110⟩ redNil)))) (blueCons b80 (blueCons b86 (blueCons b89 (blueCons b92 (blueCons b93 (blueCons b94 (blueCons b95 (blueCons b96 (blueCons b97 (blueCons b98 (blueCons b101 (blueCons b104 blueNil))))))))))))
+    · exact fromCase hn [77,91,99] [80,86,89,92,93,94,95,96,97,98,101,104,110] c35.2 (redCons ⟨by decide,r77⟩ (redCons ⟨by decide,r91⟩ (redCons ⟨by decide,r99⟩ redNil))) (blueCons b80 (blueCons b86 (blueCons b89 (blueCons b92 (blueCons b93 (blueCons b94 (blueCons b95 (blueCons b96 (blueCons b97 (blueCons b98 (blueCons b101 (blueCons b104 (blueCons b110 blueNil)))))))))))))
+    · exact fromCase hn [74,91,99] [77,80,86,89,92,93,94,95,96,97,98,101,104] c100.2 (redCons ⟨by decide,r74⟩ (redCons ⟨by decide,r91⟩ (redCons ⟨by decide,r99⟩ redNil))) (blueCons b77 (blueCons b80 (blueCons b86 (blueCons b89 (blueCons b92 (blueCons b93 (blueCons b94 (blueCons b95 (blueCons b96 (blueCons b97 (blueCons b98 (blueCons b101 (blueCons b104 blueNil)))))))))))))
+    · exact fromCase hn [91,99] [74,77,80,86,89,92,93,94,95,96,97,98,101,104] c183.2 (redCons ⟨by decide,r91⟩ (redCons ⟨by decide,r99⟩ redNil)) (blueCons b74 (blueCons b77 (blueCons b80 (blueCons b86 (blueCons b89 (blueCons b92 (blueCons b93 (blueCons b94 (blueCons b95 (blueCons b96 (blueCons b97 (blueCons b98 (blueCons b101 (blueCons b104 blueNil))))))))))))))
   obtain ⟨b, a, d, hd, hb, ht⟩ := key
   exact ⟨b, a, d, hd, Nat.lt_trans hb (by decide), ht⟩
