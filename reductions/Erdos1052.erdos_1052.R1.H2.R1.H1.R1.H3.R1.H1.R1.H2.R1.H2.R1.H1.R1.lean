@@ -1,10 +1,12 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R1
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 import Mathlib.NumberTheory.Multiplicity
 
 /-!
 Bounds for the branch in which five is simple and the exponent of three is twice an odd number.
 The first two cases pin down the remaining source of three. In the large-exponent case, every
-prime-power divisor of the odd part forces a distinct prime of specified order and size.
+nontrivial divisor of the odd part forces a distinct prime of specified order and size.
 -/
 
 namespace SimpleFiveBalance
@@ -508,6 +510,227 @@ theorem count_layers {n u : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (h3 : 3 ∈
 
 end SimpleFiveLayers
 
+/- Distinct primitive prime divisors in the even 3-exponent branch.
+
+The imprimitive-prime lemma is from @sebastianbachmaier, merged PR #3563,
+as restated by @JamesSlash in the merged proof of mo-383878. We apply it
+to the positive base 3 and indices 4d for odd d>1. The separate argument
+in characteristic two and the totient bound prove existence at every such index.
+-/
+
+namespace SimpleFiveAllDivisors
+open Polynomial Finset
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1 (cop2 dvd_of_dvd_two_mul dvd_two_mul_of_src)
+
+private theorem imprimitive_prime (a : ℤ) (ha : 2 ≤ |a|) (m q : ℕ) (hm : 0 < m) (hq : q.Prime) (hq2 : q ≠ 2)
+    (hqm : q ∣ m) (hqd : (q : ℤ) ∣ eval a (cyclotomic m ℤ)) :
+    (∀ t, t.Prime → t ∣ m → t ≤ q) ∧ ¬ ((q : ℤ) ^ 2 ∣ eval a (cyclotomic m ℤ)) := by
+  haveI := Fact.mk hq
+  obtain ⟨s, m', hm'q, hmeq⟩ := Nat.exists_eq_pow_mul_and_not_dvd hm.ne' q hq.one_lt.ne'
+  have hm'0 : m' ≠ 0 := by rintro rfl; simp at hmeq; omega
+  haveI : NeZero (m' : ZMod q) := ⟨by rw [Ne, ZMod.natCast_eq_zero_iff]; exact hm'q⟩
+  have hroot : IsRoot (cyclotomic (q ^ s * m') (ZMod q)) (a : ZMod q) := by
+    rw [IsRoot.def, ← hmeq]
+    have := cyclotomic.eval_apply a m (Int.castRingHom (ZMod q))
+    simp only [eq_intCast] at this
+    rw [this, ZMod.intCast_zmod_eq_zero_iff_dvd]; exact hqd
+  have hprim : IsPrimitiveRoot (a : ZMod q) m' :=
+    (isRoot_cyclotomic_prime_pow_mul_iff_of_charP).1 hroot
+  have ha0 : (a : ZMod q) ≠ 0 := hprim.ne_zero hm'0
+  have hdvd : m' ∣ q - 1 := by
+    rw [hprim.eq_orderOf]; exact ZMod.orderOf_dvd_card_sub_one ha0
+  have hm'le : m' ≤ q - 1 := Nat.le_of_dvd (by have := hq.two_le; omega) hdvd
+  refine ⟨fun t ht htm => ?_, ?_⟩
+  · rw [hmeq] at htm
+    rcases (Nat.Prime.dvd_mul ht).1 htm with h | h
+    · exact le_of_eq ((Nat.prime_dvd_prime_iff_eq ht hq).1 (ht.dvd_of_dvd_pow h))
+    · have := Nat.le_of_dvd (Nat.pos_of_ne_zero hm'0) h; omega
+  · have hs : s ≠ 0 := by
+      rintro rfl; simp at hmeq; exact hm'q (hmeq ▸ hqm)
+    have hmd : m = (q ^ (s - 1) * m') * q := by
+      rw [hmeq]
+      obtain ⟨s', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs
+      simp [pow_succ]; ring
+    have hdpos : 0 < q ^ (s - 1) * m' := by
+      have := hq.pos; positivity
+    have hb1 : (q : ℤ) ∣ a ^ (q ^ (s - 1) * m') - 1 := by
+      rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+      push_cast
+      rw [mul_comm, pow_mul, hprim.pow_eq_one, one_pow, sub_self]
+    obtain ⟨c, hc⟩ := hb1
+    have hbne : a ^ (q ^ (s - 1) * m') - 1 ≠ 0 := by
+      intro h0
+      have h2 : |a ^ (q ^ (s - 1) * m')| = |a| ^ (q ^ (s - 1) * m') := abs_pow _ _
+      have h3 : (2:ℤ) ≤ |a| ^ (q ^ (s - 1) * m') :=
+        le_trans ha (le_self_pow₀ (by linarith) hdpos.ne')
+      rw [show a ^ (q ^ (s - 1) * m') = 1 by linarith] at h2
+      simp at h2; linarith
+    have hdiv : (a ^ (q ^ (s - 1) * m') - 1) * eval a (cyclotomic m ℤ) ∣
+        (a ^ (q ^ (s - 1) * m')) ^ q - 1 := by
+      have hmem : q ^ (s - 1) * m' ∈ m.properDivisors := by
+        rw [Nat.mem_properDivisors]; refine ⟨⟨q, hmd⟩, ?_⟩
+        rw [hmd]; have := hq.two_le
+        nlinarith
+      have := eval_dvd (x := a) (X_pow_sub_one_mul_cyclotomic_dvd_X_pow_sub_one_of_dvd ℤ hmem)
+      rw [← pow_mul, ← hmd]
+      simpa [eval_mul, eval_sub, eval_pow, eval_X, eval_one] using this
+    have hS : eval a (cyclotomic m ℤ) ∣ ∑ i ∈ Finset.range q, (a ^ (q ^ (s - 1) * m')) ^ i := by
+      have hgeom : (a ^ (q ^ (s - 1) * m')) ^ q - 1 = (a ^ (q ^ (s - 1) * m') - 1) *
+          ∑ i ∈ Finset.range q, (a ^ (q ^ (s - 1) * m')) ^ i := by
+        rw [← geom_sum_mul]; ring
+      rw [hgeom] at hdiv
+      exact (mul_dvd_mul_iff_left hbne).1 hdiv
+    have key := odd_sq_dvd_geom_sum₂_sub (R := ℤ) 1 c (hq.odd_of_ne_two hq2)
+    simp only [one_pow, mul_one] at key
+    rw [show (1:ℤ) + q * c = a ^ (q ^ (s - 1) * m') by linarith] at key
+    intro hsq
+    have h3 : (q:ℤ) ^ 2 ∣ (q : ℤ) := by
+      have := (dvd_sub (hsq.trans hS) key)
+      simpa using this
+    have h4 : q ^ 2 ∣ q := by exact_mod_cast h3
+    have := Nat.le_of_dvd hq.pos h4
+    have := hq.two_le
+    nlinarith
+
+
+/-- For odd d>1 there is a prime at which the multiplicative order of 3 is exactly 4d. -/
+theorem primitive_three {d : ℕ} (ho : Odd d) (hd : 1 < d) :
+    ∃ p : ℕ, p.Prime ∧ orderOf (3 : ZMod p) = 4*d := by
+  let m := 4*d
+  let C := eval (3:ℤ) (cyclotomic m ℤ)
+  let N := C.natAbs
+  have hm : 1 < m := by dsimp [m]; omega
+  have low : 2 ^ m.totient < N := by
+    have bound := sub_one_pow_totient_lt_natAbs_cyclotomic_eval (n:=m) (q:=3) hm (by decide)
+    norm_num at bound
+    exact bound
+  have hN : 1 < N := lt_of_le_of_lt (Nat.one_le_two_pow) low
+  have rootAt (p : ℕ) (hpC : (p:ℤ) ∣ C) :
+      IsRoot (cyclotomic m (ZMod p)) (3 : ZMod p) := by
+    rw [IsRoot.def]
+    have h := cyclotomic.eval_apply (3:ℤ) m (Int.castRingHom (ZMod p))
+    simp only [eq_intCast, Int.cast_ofNat] at h
+    rw [h, ZMod.intCast_zmod_eq_zero_iff_dvd]
+    exact hpC
+  have oddC : ¬ (2:ℤ) ∣ C := by
+    intro hpC
+    haveI : NeZero (d : ZMod 2) := ⟨by simpa only [Ne, ZMod.natCast_eq_zero_iff]
+      using (Nat.not_even_iff_odd.mpr ho ∘ even_iff_two_dvd.mpr)⟩
+    have root2 : IsRoot (cyclotomic (2^2*d) (ZMod 2)) (3 : ZMod 2) := rootAt 2 hpC
+    have prim : IsPrimitiveRoot (3 : ZMod 2) d :=
+      isRoot_cyclotomic_prime_pow_mul_iff_of_charP.mp root2
+    have eq := prim.eq_orderOf
+    rw [show (3:ZMod 2)=1 by decide, orderOf_one] at eq
+    omega
+  by_contra! none
+  have bad (p : ℕ) (hp : p.Prime) (hpN : p ∣ N) :
+      p ∣ m ∧ (∀ t, t.Prime → t ∣ m → t ≤ p) ∧ ¬ (p^2 ∣ N) := by
+    have hpC : (p:ℤ) ∣ C := Int.natCast_dvd.mpr hpN
+    have hpm : p ∣ m := by
+      by_contra h
+      letI : Fact p.Prime := ⟨hp⟩
+      letI : NeZero (m : ZMod p) := ⟨by simpa only [Ne, ZMod.natCast_eq_zero_iff] using h⟩
+      exact none p hp (isRoot_cyclotomic_iff.mp (rootAt p hpC)).eq_orderOf.symm
+    have hp2 : p ≠ 2 := by rintro rfl; exact oddC (by exact_mod_cast hpC)
+    obtain ⟨hmax,hex⟩ := imprimitive_prime 3 (by norm_num) m p (by omega) hp hp2 hpm hpC
+    refine ⟨hpm,hmax,?_⟩
+    intro hs
+    apply hex
+    have z : (↑(p^2):ℤ) ∣ C := Int.natCast_dvd.mpr hs
+    exact_mod_cast z
+  obtain ⟨p,hp,hpN⟩ := Nat.exists_prime_and_dvd hN.ne'
+  obtain ⟨hpm,hmax,hex⟩ := bad p hp hpN
+  have same {q : ℕ} (hq : q.Prime) (hqN : q ∣ N) : q=p := by
+    obtain ⟨hqm,hqmax,_⟩ := bad q hq hqN
+    exact le_antisymm (hmax q hq hqm) (hqmax p hp hpm)
+  have eqN := Nat.eq_prime_pow_of_unique_prime_dvd (by omega : N ≠ 0) same
+  have eqe : N.factorization p = N.primeFactorsList.length := by
+    conv_lhs => rw [eqN]
+    simp [hp.factorization_pow]
+  have e1 : N.factorization p ≤ 1 := by
+    by_contra! contra
+    exact hex ((hp.pow_dvd_iff_le_factorization (by omega)).mpr contra)
+  have Nle : N ≤ p := by
+    calc
+      N = p ^ N.factorization p := by rwa [eqe]
+      _ ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos e1
+      _ = p := pow_one _
+  have pphi := Nat.le_of_dvd (Nat.totient_pos.mpr (by omega : 0 < m)) (Nat.totient_dvd_of_dvd hpm)
+  rw [Nat.totient_prime hp] at pphi
+  have grow := Nat.lt_two_pow_self (n:=m.totient)
+  omega
+
+private theorem odd_lift {a b e : ℕ} (ho : Odd e) (hd : a ∣ e) :
+    b ^ a + 1 ∣ b ^ e + 1 := by
+  obtain ⟨k,rfl⟩ := hd
+  have hk := ho.of_dvd_nat (dvd_mul_left k a)
+  simpa [pow_mul] using hk.nat_add_dvd_pow_add_pow (b^a) 1
+
+/-- The prime of order 4d divides the 3-component and hence divides n. -/
+theorem divisor_prime {n u d : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (h3 : 3 ∈ n.primeFactors) (he : n.factorization 3 = 2*u)
+    (hu : Odd u) (hdu : d ∣ u) (hd : 1 < d) :
+    ∃ p ∈ n.primeFactors, p ≠ 2 ∧ p ≠ 3 ∧ p ≠ 5 ∧ p ∣ 9^d+1 ∧
+      p ∣ 9^u+1 ∧ orderOf (3 : ZMod p) = 4*d ∧ 4*d ∣ p-1 := by
+  obtain ⟨p,hp,horder⟩ := primitive_three (hu.of_dvd_nat hdu) hd
+  haveI : Fact p.Prime := ⟨hp⟩
+  have hpow : (3 : ZMod p)^(4*d) = 1 := horder ▸ pow_orderOf_eq_one (3 : ZMod p)
+  have hz : (3 : ZMod p) ≠ 0 := by
+    intro eq; rw [eq,zero_pow (by omega : 4*d ≠ 0)] at hpow; exact zero_ne_one hpow
+  have hdiv := ZMod.orderOf_dvd_card_sub_one hz
+  rw [horder] at hdiv
+  have large := Nat.le_of_dvd (by have := hp.two_le; omega : 0 < p-1) hdiv
+  have hp2 : p ≠ 2 := by omega
+  have hnot : (3 : ZMod p)^(2*d) ≠ 1 := by
+    intro h
+    have dv := orderOf_dvd_of_pow_eq_one h
+    rw [horder] at dv
+    have := Nat.le_of_dvd (by omega : 0 < 2*d) dv
+    omega
+  have hs : ((3 : ZMod p)^(2*d))^2 = 1 := by
+    rw [← pow_mul,show 2*d*2=4*d by omega,hpow]
+  have hneg := (sq_eq_one_iff.mp hs).resolve_left hnot
+  have hpd : p ∣ 9^d+1 := by
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    push_cast
+    rw [show (9:ZMod p) = (3:ZMod p)^2 by norm_num, ←pow_mul, hneg, neg_add_cancel]
+  have hpu := hpd.trans (odd_lift hu hdu)
+  have comp : p ∣ 1 + 3 ^ n.factorization 3 := by rw [he,pow_mul,Nat.add_comm]; exact hpu
+  have pn := dvd_of_dvd_two_mul (cop2 hp hp2) (dvd_two_mul_of_src hn h3 comp)
+  exact ⟨p,Nat.mem_primeFactors.mpr ⟨hp,pn,hn.2.ne'⟩,hp2,by omega,by omega,hpd,hpu,horder,hdiv⟩
+
+/-- The nontrivial divisors of the odd half-exponent all require distinct primes. -/
+theorem divisors_card {n u : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (h3 : 3 ∈ n.primeFactors) (he : n.factorization 3 = 2*u) (hu : Odd u) :
+    u.divisors.card - 1 ≤ (n.primeFactors.filter (fun p =>
+      p ≠ 5 ∧ p%4 = 1 ∧ 4*u.minFac < p ∧ p ∣ 9^u+1)).card := by
+  classical
+  let D := u.divisors.erase 1
+  let T := n.primeFactors.filter (fun p => p ≠ 5 ∧ p%4 = 1 ∧ 4*u.minFac < p ∧ p ∣ 9^u+1)
+  have W (d : D) : ∃ p ∈ T, orderOf (3 : ZMod p) = 4*d.val := by
+    obtain ⟨hne,hmd⟩ := Finset.mem_erase.mp d.property
+    obtain ⟨hd,un⟩ := Nat.mem_divisors.mp hmd
+    have dp := Nat.pos_of_dvd_of_pos hd hu.pos
+    have gt : 1 < d.val := by omega
+    obtain ⟨p,hpn,h2,h3p,h5,hs,ht,ho,hdiv⟩ := divisor_prime hn h3 he hu hd gt
+    have hp := (Nat.prime_of_mem_primeFactors hpn).two_le
+    have h4 : 4 ∣ p-1 := (dvd_mul_right 4 _).trans hdiv
+    have lb := Nat.le_of_dvd (by omega : 0 < p-1) hdiv
+    have hmin := Nat.minFac_le_of_dvd gt hd
+    exact ⟨p,Finset.mem_filter.mpr ⟨hpn,h5,by omega,by omega,ht⟩,ho⟩
+  choose f hf ho using W
+  let g (d : D) : T := ⟨f d,hf d⟩
+  have inj : Function.Injective g := by
+    intro d e h
+    have same : f d = f e := congrArg Subtype.val h
+    have hd := ho d
+    rw [same,ho e] at hd
+    exact Subtype.ext (by omega)
+  have card := Finset.card_le_card_of_injective inj
+  simpa only [D,T,Finset.card_erase_of_mem (Nat.one_mem_divisors.mpr hu.pos.ne')] using card
+
+end SimpleFiveAllDivisors
+
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R1_H1_R1
 open Finset
 
@@ -554,7 +777,7 @@ def H2 : Prop :=
         4 ∣ n.factorization q ∧ q^4 ∣ n)) →
     padicValNat 2 n ≤ A
 
-/- Large odd part of the exponent of three, with primitive prime-power witnesses. -/
+/- Large odd part of the exponent of three, with primitive witnesses for all nontrivial divisors. -/
 def H3 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     ∀ S : Finset ℕ, (∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n) → 2 ≤ S.card →
@@ -578,6 +801,10 @@ def H3 : Prop :=
     (∑ l ∈ u.primeFactors, u.factorization l) ≤ T.card ∧
       (∑ l ∈ u.primeFactors.filter (fun l => l%5 = 2 ∨ l%5 = 3), u.factorization l) ≤
         (T.filter (fun p => p%5 = 2 ∨ p%5 = 3)).card) →
+    (∀ d : ℕ, d ∣ u → 1 < d → ∃ p ∈ n.primeFactors, p ≠ 2 ∧ p ≠ 3 ∧ p ≠ 5 ∧ p ∣ 9^d+1 ∧
+      p ∣ 9^u+1 ∧ orderOf (3 : ZMod p) = 4*d ∧ 4*d ∣ p-1) →
+    (u.divisors.card - 1 ≤ (n.primeFactors.filter (fun p =>
+      p ≠ 5 ∧ p%4 = 1 ∧ 4*u.minFac < p ∧ p ∣ 9^u+1)).card) →
     padicValNat 2 n ≤ A
 
 section
@@ -623,7 +850,9 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3
   · have u5 : ¬5∣u := forbidden 5 (by decide)
     exact (large n hn S hs hcard h3 hres h7 h5 e5 hsource onlyFive weights u hu he big forbidden
       (fun l j hl hd => SimpleFiveLayers.layer hn mem3 he hu u5 (l:=l) (j:=j) hl hd)
-      (SimpleFiveLayers.count_layers hn mem3 he hu u5)).trans (le_max_right _ _)
+      (SimpleFiveLayers.count_layers hn mem3 he hu u5)
+      (fun d hd hgt => SimpleFiveAllDivisors.divisor_prime hn mem3 he hu (d:=d) hd hgt)
+      (SimpleFiveAllDivisors.divisors_card hn mem3 he hu)).trans (le_max_right _ _)
 
 end
 
