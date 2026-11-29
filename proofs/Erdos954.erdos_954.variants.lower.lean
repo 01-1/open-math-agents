@@ -1,6 +1,11 @@
 import FormalConjectures.ErdosProblems.«954»
 
-/-! A shorter injection proof of the existing Rosen-sequence counting lower bound. -/
+/-!
+Modified from the existing proof in lefttosolve2/open-math-agents.
+Earlier contributors: danhab05, VestigeClub, Witek-ops.
+The present change shortens OMA.le_pairCount using Finset.card_le_card_of_injOn;
+the remaining mathematical argument and helper lemmas are retained.
+-/
 
 open Erdos954
 
