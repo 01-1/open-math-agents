@@ -35,10 +35,10 @@ def H1 : Prop :=
           (e.2.1 : ℝ²) 0 ≠ (e.2.2 : ℝ²) 0) →
       (∀ e ∈ T, (e.2.2 : ℝ²) = (a e : ℝ) • (e.1 : ℝ²) +
         (1 - (a e : ℝ)) • (e.2.1 : ℝ²)) →
-      η * (S.card : ℝ) ^ 4 ≤ ((T.product T).filter (fun p =>
+      η * (S.card : ℝ) ^ 4 ≤ (@Finset.filter _ (fun p =>
         ∃ f ∈ T, ∃ g ∈ T,
           f.1 = p.1.1 ∧ f.2.2 = p.2.2.2 ∧ g.1 = p.2.1 ∧ g.2.2 = p.1.2.2 ∧
-          a p.2 * a p.1 = a f * a g)).card
+          a p.2 * a p.1 = a f * a g) (fun _ => Classical.propDecidable _) (T.product T)).card
 
 /-- For a finite simple bipartite gain graph, an anchor rectangle with many
 opposite edges supplies vertex potentials on all those opposite edges. -/
@@ -46,10 +46,10 @@ def H2 : Prop :=
   ∀ (V E : Type) [Fintype V] (T : Finset E) (left right : E → V) (a : E → ℝˣ),
     (T : Set E).InjOn (fun e => (left e, right e)) →
     ∀ η : ℝ, 0 < η →
-    η * (Fintype.card V : ℝ) ^ 4 ≤ ((T.product T).filter (fun p =>
+    η * (Fintype.card V : ℝ) ^ 4 ≤ (@Finset.filter _ (fun p =>
       ∃ f ∈ T, ∃ g ∈ T,
         left f = left p.1 ∧ right f = right p.2 ∧
-        left g = left p.2 ∧ right g = right p.1 ∧ a p.2 * a p.1 = a f * a g)).card →
+        left g = left p.2 ∧ right g = right p.1 ∧ a p.2 * a p.1 = a f * a g) (fun _ => Classical.propDecidable _) (T.product T)).card →
     ∃ U ⊆ T, η * (Fintype.card V : ℝ) ^ 2 ≤ U.card ∧
       ∃ A B : V → ℝˣ, ∀ e ∈ U, A (left e) = B (right e) * a e
 
@@ -95,7 +95,7 @@ lemma unit_gain_unique {x y z : ℝ²} {a b : ℝˣ}
   apply Units.ext
   exact sub_eq_zero.mp ((smul_eq_zero.mp hzero).resolve_right (sub_ne_zero.mpr hne))
 
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 4000000 in
 theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R2_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1.H2 := by
   classical
   intro rectangles potentials ρ hρ
