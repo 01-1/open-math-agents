@@ -1,32 +1,5 @@
 import OMAStatements.S_mo_119202
-import Mathlib.FieldTheory.Galois.Basic
-import Mathlib.Algebra.Order.GroupWithZero.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.NumberTheory.NumberField.CMField
-import Mathlib.Algebra.Algebra.Rat
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
-import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
-import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.RingTheory.Polynomial.Eisenstein.Criterion
-import Mathlib.RingTheory.Polynomial.GaussLemma
-import Mathlib.Data.Nat.Prime.Int
-import Mathlib.Tactic.ComputeDegree
-import Mathlib.Tactic.IntervalCases
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
-import Mathlib.Algebra.Algebra.Hom.Rat
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Tactic.FunProp
+import Mathlib
 
 /- Source module SquareDescent -/
 section

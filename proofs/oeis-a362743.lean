@@ -122,75 +122,79 @@ namespace OMA.A362743Proof
 
 def seedSet : Finset ℕ := {2, 5, 6, 9, 17, 21, 26, 29, 41}
 
+/-- Kernel-checkable subset witnesses for `n = 19, …, 84`. -/
+def coverWitness : ℕ → Finset ℕ
+  | 19 => {2, 17}
+  | 20 => {5, 6, 9}
+  | 21 => {21}
+  | 22 => {2, 5, 6, 9}
+  | 23 => {6, 17}
+  | 24 => {2, 5, 17}
+  | 25 => {2, 6, 17}
+  | 26 => {9, 17}
+  | 27 => {6, 21}
+  | 28 => {5, 6, 17}
+  | 29 => {2, 6, 21}
+  | 30 => {2, 5, 6, 17}
+  | 31 => {5, 9, 17}
+  | 32 => {6, 9, 17}
+  | 33 => {2, 5, 9, 17}
+  | 34 => {2, 6, 9, 17}
+  | 35 => {5, 9, 21}
+  | 36 => {6, 9, 21}
+  | 37 => {5, 6, 9, 17}
+  | 38 => {2, 6, 9, 21}
+  | 39 => {2, 5, 6, 9, 17}
+  | 40 => {2, 17, 21}
+  | 41 => {5, 6, 9, 21}
+  | 42 => {2, 5, 9, 26}
+  | 43 => {2, 5, 6, 9, 21}
+  | 44 => {6, 17, 21}
+  | 45 => {2, 5, 17, 21}
+  | 46 => {2, 6, 17, 21}
+  | 47 => {9, 17, 21}
+  | 48 => {2, 5, 6, 9, 26}
+  | 49 => {5, 6, 17, 21}
+  | 50 => {2, 5, 17, 26}
+  | 51 => {2, 5, 6, 17, 21}
+  | 52 => {5, 9, 17, 21}
+  | 53 => {6, 9, 17, 21}
+  | 54 => {2, 5, 9, 17, 21}
+  | 55 => {2, 6, 9, 17, 21}
+  | 56 => {2, 5, 6, 17, 26}
+  | 57 => {5, 9, 17, 26}
+  | 58 => {5, 6, 9, 17, 21}
+  | 59 => {2, 5, 9, 17, 26}
+  | 60 => {2, 5, 6, 9, 17, 21}
+  | 61 => {5, 9, 21, 26}
+  | 62 => {6, 9, 21, 26}
+  | 63 => {5, 6, 9, 17, 26}
+  | 64 => {2, 6, 9, 21, 26}
+  | 65 => {2, 5, 6, 9, 17, 26}
+  | 66 => {2, 17, 21, 26}
+  | 67 => {5, 6, 9, 21, 26}
+  | 68 => {2, 5, 6, 9, 17, 29}
+  | 69 => {2, 5, 6, 9, 21, 26}
+  | 70 => {6, 17, 21, 26}
+  | 71 => {2, 5, 17, 21, 26}
+  | 72 => {2, 6, 17, 21, 26}
+  | 73 => {9, 17, 21, 26}
+  | 74 => {2, 5, 17, 21, 29}
+  | 75 => {5, 6, 17, 21, 26}
+  | 76 => {9, 17, 21, 29}
+  | 77 => {2, 5, 6, 17, 21, 26}
+  | 78 => {5, 9, 17, 21, 26}
+  | 79 => {6, 9, 17, 21, 26}
+  | 80 => {2, 5, 9, 17, 21, 26}
+  | 81 => {2, 6, 9, 17, 21, 26}
+  | 82 => {6, 9, 17, 21, 29}
+  | 83 => {2, 5, 9, 17, 21, 29}
+  | 84 => {5, 6, 9, 17, 21, 26}
+  | _ => ∅
+
 lemma seed_covers : A362743Interval.Covers seedSet 19 84 := by
   intro n hn hu
-  interval_cases n
-  · exact ⟨{2, 17}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9}, by decide, by decide⟩
-  · exact ⟨{21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9}, by decide, by decide⟩
-  · exact ⟨{6, 17}, by decide, by decide⟩
-  · exact ⟨{2, 5, 17}, by decide, by decide⟩
-  · exact ⟨{2, 6, 17}, by decide, by decide⟩
-  · exact ⟨{9, 17}, by decide, by decide⟩
-  · exact ⟨{6, 21}, by decide, by decide⟩
-  · exact ⟨{5, 6, 17}, by decide, by decide⟩
-  · exact ⟨{2, 6, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 17}, by decide, by decide⟩
-  · exact ⟨{5, 9, 17}, by decide, by decide⟩
-  · exact ⟨{6, 9, 17}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 17}, by decide, by decide⟩
-  · exact ⟨{2, 6, 9, 17}, by decide, by decide⟩
-  · exact ⟨{5, 9, 21}, by decide, by decide⟩
-  · exact ⟨{6, 9, 21}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 17}, by decide, by decide⟩
-  · exact ⟨{2, 6, 9, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 17}, by decide, by decide⟩
-  · exact ⟨{2, 17, 21}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 21}, by decide, by decide⟩
-  · exact ⟨{6, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 6, 17, 21}, by decide, by decide⟩
-  · exact ⟨{9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 26}, by decide, by decide⟩
-  · exact ⟨{5, 6, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 17, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 17, 21}, by decide, by decide⟩
-  · exact ⟨{5, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{6, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 6, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 17, 26}, by decide, by decide⟩
-  · exact ⟨{5, 9, 17, 26}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 17, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 17, 21}, by decide, by decide⟩
-  · exact ⟨{5, 9, 21, 26}, by decide, by decide⟩
-  · exact ⟨{6, 9, 21, 26}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 17, 26}, by decide, by decide⟩
-  · exact ⟨{2, 6, 9, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 17, 26}, by decide, by decide⟩
-  · exact ⟨{2, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 17, 29}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 9, 21, 26}, by decide, by decide⟩
-  · exact ⟨{6, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 6, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{9, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 17, 21, 29}, by decide, by decide⟩
-  · exact ⟨{5, 6, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{9, 17, 21, 29}, by decide, by decide⟩
-  · exact ⟨{2, 5, 6, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{5, 9, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{6, 9, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{2, 6, 9, 17, 21, 26}, by decide, by decide⟩
-  · exact ⟨{6, 9, 17, 21, 29}, by decide, by decide⟩
-  · exact ⟨{2, 5, 9, 17, 21, 29}, by decide, by decide⟩
-  · exact ⟨{5, 6, 9, 17, 21, 26}, by decide, by decide⟩
+  refine ⟨coverWitness n, ?_, ?_⟩ <;> interval_cases n <;> decide +kernel
 
 lemma seed_bound : ∀ x ∈ seedSet, x ≤ 41 := by decide
 
