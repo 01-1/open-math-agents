@@ -2,16 +2,17 @@ import OMAReductions.R_oeis_a359795_R1
 import Mathlib
 
 /-!
-# Odd values of A359795 at four times consecutive odd primes
+# Odd values of A359795 at four times a pair of odd primes
 
-An exceptional support consisting of two consecutive weights cannot collide
-with any ordinary support. The first two weights forced on the ordinary side
-are x and 8x. The remaining difference is 8x², smaller than the least possible
-increment at that binary digit.
+Write p_r for the r-th odd prime, starting with p_1 = 3. For r < s ≤ 3r+2,
+the exceptional value at 4 p_r p_s cannot arise from any ordinary support.
+The largest power of two dividing each residual fixes the next ordinary weight,
+and the required increment eventually exceeds the residual. In the code,
+the zero-based set indices are r-1 and s-1.
 
 The original reduction is due to RoaringRagnar. MMexicann recorded the
 modulo-three obstruction and the two-by-two exclusion in desk note 496913.
-Together these results leave separated pairs against at least six ordinary
+Together these results leave pairs beyond this index range against at least six ordinary
 weights, and exceptional supports with at least four weights.
 
 Source: https://oeis.org/A359795
@@ -175,12 +176,13 @@ theorem pairNoncollision (S T : Finset ℕ) (hS : S.card = 2) (hT : T.card = 2) 
 
 end Pairs
 
-namespace Adjacent
+namespace ClosePair
 
-/-- An arbitrary ordinary support cannot collide with an exceptional consecutive pair. -/
-theorem adjacentNoncollision (S : Finset ℕ) (c : ℕ) :
+/-- An arbitrary ordinary support cannot collide with an exceptional pair in the stated range. -/
+theorem closePairNoncollision (S : Finset ℕ) (c d : ℕ) (hcd : c < d)
+    (hbound : d ≤ 3 * c + 4) :
     (∑ I ∈ S.powerset, I.card.factorial * ∏ i ∈ I, 2 ^ (i + 1)) ≠
-    ∑ I ∈ ({c, c + 1} : Finset ℕ).powerset, (3 : ℕ).ascFactorial I.card * ∏ i ∈ I, 2 ^ (i + 1) := by
+    ∑ I ∈ ({c, d} : Finset ℕ).powerset, (3 : ℕ).ascFactorial I.card * ∏ i ∈ I, 2 ^ (i + 1) := by
   let W (m : ℕ) (S : Finset ℕ) : ℕ :=
     ∑ I ∈ S.powerset, m.ascFactorial I.card * ∏ i ∈ I, 2 ^ (i + 1)
   have rowEmpty (m : ℕ) : W m (∅ : Finset ℕ) = 1 := by
@@ -280,47 +282,154 @@ theorem adjacentNoncollision (S : Finset ℕ) (c : ℕ) :
 
   intro he
   simp only [← Nat.one_ascFactorial] at he
-  change W 1 S = W 3 ({c, c + 1} : Finset ℕ) at he
-  let x : ℕ := 2 ^ (c + 1)
-  have hx : 0 < x := by dsimp [x]; positivity
-  have hxe : x % 2 = 0 := by simp [x, pow_succ]
-  have h2 : (2 : ℕ) ^ (c + 1 + 1) = 2 * x := by simp [x, pow_succ, mul_comm]
-  have h8 : (2 : ℕ) ^ (c + 3 + 1) = 8 * x := by
-    rw [show c + 3 + 1 = (c + 1) + 3 by omega, pow_add]
-    norm_num [x, mul_comm]
-  have h8sq : (2 : ℕ) ^ (2 * c + 4 + 1) = 8 * x * x := by
-    rw [show 2 * c + 4 + 1 = (c + 1) + (c + 1) + 3 by omega, pow_add, pow_add]
-    norm_num [x]
-    ring
-  have hvalue : W 1 S = 1 + 9 * x + 24 * x * x := by
-    rw [he, rowPair 3 c (c + 1) (by omega), h2]
-    change 1 + 3 * x + 3 * (2 * x) + (3 + 1) * 3 * (x * (2 * x)) = _
-    ring
-  have hfirst : W 1 S = W 1 (∅ : Finset ℕ) + 2 ^ (c + 1) * (9 + 24 * x) := by
-    rw [hvalue, rowEmpty]
-    change 1 + 9 * x + 24 * x * x = 1 + x * (9 + 24 * x)
-    ring
-  have hc := (forcedAddition (Finset.empty_subset S) (k := c) (u := 9 + 24 * x)
-    (by omega) hfirst).1
-  have hsecond : W 1 S = W 1 ({c} : Finset ℕ) + 2 ^ (c + 3 + 1) * (1 + 3 * x) := by
-    rw [hvalue, rowSingleton, h8]
-    change 1 + 9 * x + 24 * x * x = 1 + 1 * x + 8 * x * (1 + 3 * x)
-    ring
-  have hc3 := (forcedAddition (Finset.singleton_subset_iff.mpr hc) (k := c + 3) (u := 1 + 3 * x)
-    (by omega) hsecond).1
-  have hpair : ({c, c + 3} : Finset ℕ) ⊆ S :=
-    Finset.insert_subset hc (Finset.singleton_subset_iff.mpr hc3)
-  have hthird : W 1 S = W 1 ({c, c + 3} : Finset ℕ) + 2 ^ (2 * c + 4 + 1) * 1 := by
-    rw [hvalue, rowPair 1 c (c + 3) (by omega), h8, h8sq]
-    change 1 + 9 * x + 24 * x * x =
-      1 + 1 * x + 1 * (8 * x) + (1 + 1) * 1 * (x * (8 * x)) + 8 * x * x * 1
-    ring
-  have hsmall := (forcedAddition hpair (k := 2 * c + 4) (u := 1) (by decide) hthird).2
-  rw [rowPair 2 c (c + 3) (by omega), h8] at hsmall
-  change 1 + 2 * x + 2 * (8 * x) + (2 + 1) * 2 * (x * (8 * x)) ≤ 1 at hsmall
-  omega
+  change W 1 S = W 3 ({c, d} : Finset ℕ) at he
+  by_cases hadj : d = c + 1
+  · subst d
+    let x : ℕ := 2 ^ (c + 1)
+    have hx : 0 < x := by dsimp [x]; positivity
+    have hxe : x % 2 = 0 := by simp [x, pow_succ]
+    have h2 : (2 : ℕ) ^ (c + 1 + 1) = 2 * x := by simp [x, pow_succ, mul_comm]
+    have h8 : (2 : ℕ) ^ (c + 3 + 1) = 8 * x := by
+      rw [show c + 3 + 1 = (c + 1) + 3 by omega, pow_add]
+      norm_num [x, mul_comm]
+    have h8sq : (2 : ℕ) ^ (2 * c + 4 + 1) = 8 * x * x := by
+      rw [show 2 * c + 4 + 1 = (c + 1) + (c + 1) + 3 by omega, pow_add, pow_add]
+      norm_num [x]
+      ring
+    have hvalue : W 1 S = 1 + 9 * x + 24 * x * x := by
+      rw [he, rowPair 3 c (c + 1) (by omega), h2]
+      change 1 + 3 * x + 3 * (2 * x) + (3 + 1) * 3 * (x * (2 * x)) = _
+      ring
+    have hfirst : W 1 S = W 1 (∅ : Finset ℕ) + 2 ^ (c + 1) * (9 + 24 * x) := by
+      rw [hvalue, rowEmpty]
+      change 1 + 9 * x + 24 * x * x = 1 + x * (9 + 24 * x)
+      ring
+    have hc := (forcedAddition (Finset.empty_subset S) (k := c) (u := 9 + 24 * x)
+      (by omega) hfirst).1
+    have hsecond : W 1 S = W 1 ({c} : Finset ℕ) + 2 ^ (c + 3 + 1) * (1 + 3 * x) := by
+      rw [hvalue, rowSingleton, h8]
+      change 1 + 9 * x + 24 * x * x = 1 + 1 * x + 8 * x * (1 + 3 * x)
+      ring
+    have hc3 := (forcedAddition (Finset.singleton_subset_iff.mpr hc) (k := c + 3) (u := 1 + 3 * x)
+      (by omega) hsecond).1
+    have hpair : ({c, c + 3} : Finset ℕ) ⊆ S :=
+      Finset.insert_subset hc (Finset.singleton_subset_iff.mpr hc3)
+    have hthird : W 1 S = W 1 ({c, c + 3} : Finset ℕ) + 2 ^ (2 * c + 4 + 1) * 1 := by
+      rw [hvalue, rowPair 1 c (c + 3) (by omega), h8, h8sq]
+      change 1 + 9 * x + 24 * x * x =
+        1 + 1 * x + 1 * (8 * x) + (1 + 1) * 1 * (x * (8 * x)) + 8 * x * x * 1
+      ring
+    have hsmall := (forcedAddition hpair (k := 2 * c + 4) (u := 1) (by decide) hthird).2
+    rw [rowPair 2 c (c + 3) (by omega), h8] at hsmall
+    change 1 + 2 * x + 2 * (8 * x) + (2 + 1) * 2 * (x * (8 * x)) ≤ 1 at hsmall
+    omega
+  · let x : ℕ := 2 ^ (c + 1)
+    let y : ℕ := 2 ^ (d + 1)
+    let k : ℕ := 2 * c + 3
+    let K : ℕ := 2 ^ (k + 1)
+    let B : ℕ := 3 + 12 * x
+    let C : ℕ := 1 + 6 * x + 12 * (x * x)
+    have hx : 0 < x := by dsimp [x]; positivity
+    have hxx : x ≤ x * x := Nat.le_mul_of_pos_right x hx
+    have hBC : B < C := by dsimp [B, C]; omega
+    have h2x : (2 : ℕ) ^ (c + 1 + 1) = 2 * x := by simp [x, pow_succ, mul_comm]
+    have hK : K = 4 * x * x := by
+      change (2 : ℕ) ^ (2 * c + 3 + 1) = 4 * x * x
+      rw [show 2 * c + 3 + 1 = (c + 1) + (c + 1) + 2 by omega, pow_add, pow_add]
+      norm_num [x]
+      ring
+    have weightStep (i j e : ℕ) (h : j = i + 1 + e) :
+        (2 : ℕ) ^ (j + 1) = 2 ^ (i + 1) * (2 * 2 ^ e) := by
+      rw [show j + 1 = (i + 1) + (e + 1) by omega, pow_add, pow_succ' 2 e]
+    have smallerPower (e : ℕ) (h : e + 1 ≤ c + 1) : 2 * 2 ^ e ≤ x := by
+      rw [← pow_succ' 2 e]
+      exact Nat.pow_le_pow_right (by decide) h
+    obtain ⟨g, hg⟩ := Nat.exists_eq_add_of_le (show c + 2 ≤ d by omega)
+    have hy2 : y = 2 ^ (c + 1 + 1) * (2 * 2 ^ g) := weightStep (c + 1) d g hg
+    have hyx : y = x * (4 * 2 ^ g) := by rw [hy2, h2x]; ring
+    have htotal : W 1 S = 1 + 3 * x + B * y := by
+      rw [he, rowPair 3 c d hcd.ne]
+      change 1 + 3 * x + 3 * y + (3 + 1) * 3 * (x * y) = _
+      dsimp [B]
+      ring
+    have hfirst : W 1 S = W 1 (∅ : Finset ℕ) + 2 ^ (c + 1) * (3 + 4 * (B * 2 ^ g)) := by
+      change W 1 S = W 1 (∅ : Finset ℕ) + x * (3 + 4 * (B * 2 ^ g))
+      rw [htotal, rowEmpty, hyx]
+      ring
+    have hc := (forcedAddition (Finset.empty_subset S) (k := c) (u := 3 + 4 * (B * 2 ^ g))
+      (by omega) hfirst).1
+    have hsecond : W 1 S = W 1 ({c} : Finset ℕ) +
+        2 ^ (c + 1 + 1) * (1 + 2 * (B * 2 ^ g)) := by
+      rw [htotal, rowSingleton, hy2, h2x]
+      change 1 + 3 * x + B * (2 * x * (2 * 2 ^ g)) =
+        1 + 1 * x + 2 * x * (1 + 2 * (B * 2 ^ g))
+      ring
+    have hc1 := (forcedAddition (Finset.singleton_subset_iff.mpr hc)
+      (k := c + 1) (u := 1 + 2 * (B * 2 ^ g)) (by omega) hsecond).1
+    have hpair : ({c, c + 1} : Finset ℕ) ⊆ S :=
+      Finset.insert_subset hc (Finset.singleton_subset_iff.mpr hc1)
+    have hprefix : W 1 ({c, c + 1} : Finset ℕ) = 1 + 3 * x + K := by
+      rw [rowPair 1 c (c + 1) (by omega), h2x, hK]
+      change 1 + 1 * x + 1 * (2 * x) + (1 + 1) * 1 * (x * (2 * x)) = _
+      ring
+    have hnext : W 2 ({c, c + 1} : Finset ℕ) = C := by
+      rw [rowPair 2 c (c + 1) (by omega), h2x]
+      change 1 + 2 * x + 2 * (2 * x) + (2 + 1) * 2 * (x * (2 * x)) = C
+      dsimp [C]
+      ring
+    have contradictionFor (i u : ℕ) (huOdd : u % 2 = 1) (huSmall : u < C)
+        (hdecomp : B * y = K + 2 ^ (i + 1) * u) : False := by
+      have hrow : W 1 S = W 1 ({c, c + 1} : Finset ℕ) + 2 ^ (i + 1) * u := by
+        rw [htotal, hprefix, hdecomp, ← Nat.add_assoc]
+      have hlarge := (forcedAddition hpair (k := i) (u := u) huOdd hrow).2
+      rw [hnext] at hlarge
+      omega
+    rcases lt_trichotomy d k with hdk | hdk | hkd
+    · obtain ⟨e, he⟩ := Nat.exists_eq_add_of_le (Nat.succ_le_of_lt hdk)
+      let q : ℕ := 2 * 2 ^ e
+      have hKe : K = y * q := weightStep d k e he
+      have heBound : e + 1 ≤ c + 1 := by dsimp [k] at he; omega
+      have hqB : q ≤ B := (smallerPower e heBound).trans (by dsimp [B]; omega)
+      have hqEven : q % 2 = 0 := by dsimp [q]; omega
+      let u := B - q
+      have hRel : q + u = B := by dsimp [u]; omega
+      have huOdd : u % 2 = 1 := by
+        have hBOdd : B % 2 = 1 := by dsimp [B]; omega
+        omega
+      have huSmall : u < C := by omega
+      apply contradictionFor d u huOdd huSmall
+      change B * y = K + y * u
+      rw [hKe, ← mul_add, hRel, mul_comm]
+    · have hyK : y = K := by simp [y, K, hdk]
+      have hPow : (2 : ℕ) ^ (k + 1 + 1) = 2 * K := by simp [K, pow_succ, mul_comm]
+      apply contradictionFor (k + 1) (1 + 6 * x) (by omega) (by dsimp [C]; omega)
+      rw [hyK, hPow]
+      dsimp [B]
+      ring
+    · obtain ⟨e, he⟩ := Nat.exists_eq_add_of_le (Nat.succ_le_of_lt hkd)
+      let q : ℕ := 2 * 2 ^ e
+      have hye : y = K * q := weightStep k d e he
+      have heBound : e + 1 ≤ c + 1 := by dsimp [k] at he; omega
+      have hqX : q ≤ x := smallerPower e heBound
+      let u := B * q - 1
+      have hProduct : B * q = 2 * (B * 2 ^ e) := by dsimp [q]; ring
+      have hPositive : 0 < B * q := by dsimp [B, q]; positivity
+      have hRel : 1 + u = B * q := by dsimp [u]; omega
+      have huOdd : u % 2 = 1 := by omega
+      have huSmall : u < C := by
+        have hmul : B * x = 3 * x + 12 * (x * x) := by dsimp [B]; ring
+        have hle := Nat.mul_le_mul_left B hqX
+        rw [hmul] at hle
+        dsimp [C]
+        omega
+      apply contradictionFor k u huOdd huSmall
+      change B * y = K + K * u
+      rw [hye]
+      calc
+        B * (K * q) = K * (B * q) := by ring
+        _ = K + K * u := by rw [← hRel]; ring
 
-end Adjacent
+end ClosePair
 
 private theorem ordinary_ne_one {S : Finset ℕ} (hs : S.Nonempty) :
     (∑ I ∈ S.powerset, I.card.factorial * ∏ k ∈ I, 2 ^ (k + 1)) ≠ 1 := by
@@ -335,9 +444,9 @@ private theorem ordinary_ne_one {S : Finset ℕ} (hs : S.Nonempty) :
   rw [pow_succ] at hbound
   omega
 
-/-- A pair of separated exceptional weights against at least six ordinary weights. -/
+/-- Two exceptional weights outside the proved range against at least six ordinary weights. -/
 def H1 : Prop :=
-  ∀ (S : Finset ℕ) (i j : ℕ), Even S.card → 6 ≤ S.card → i + 1 < j →
+  ∀ (S : Finset ℕ) (i j : ℕ), Even S.card → 6 ≤ S.card → 3 * i + 4 < j →
     (S.card : ZMod 3) =
       (∑ k ∈ S, (2 : ZMod 3) ^ (k + 1)) ^ 2 + ∑ k ∈ S, (2 : ZMod 3) ^ (k + 1) →
     (∑ I ∈ S.powerset, I.card.factorial * ∏ k ∈ I, 2 ^ (k + 1)) ≠
@@ -365,9 +474,8 @@ theorem main : H1 → H2 → OMA.R_oeis_a359795_R1.H1 := by
   by_cases ht2 : T.card = 2
   · have hS2 : S.card ≠ 2 := fun h => Pairs.pairNoncollision S T h ht2 heq
     obtain ⟨i, j, hij, rfl⟩ := Pairs.orderedPair ht2
-    by_cases hadj : j = i + 1
-    · subst j
-      exact Adjacent.adjacentNoncollision S i heq
+    by_cases hclose : j ≤ 3 * i + 4
+    · exact ClosePair.closePairNoncollision S i j hij hclose heq
     apply hpair S i j hS (by omega) (by omega) hm
     rw [Pairs.pairSum 3 i j hij.ne] at heq
     simpa using heq
