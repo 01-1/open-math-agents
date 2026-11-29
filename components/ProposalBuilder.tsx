@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { checkProposal, PHYSICS_FIELDS, VERIFY, VERIFY_KINDS, LIMITS, PROPOSAL_PR_PREFIX, type Verify } from "@/lib/physics-core";
+import { checkProposal, PHYSICS_FIELDS, VERIFY, VERIFY_KINDS, LIMITS, MAX_BYTES, PROPOSAL_PR_PREFIX, type Verify } from "@/lib/physics-core";
 import { newProposalUrl, PHYSICS_DIR } from "@/lib/physics-links";
 
 /**
@@ -78,7 +78,8 @@ function Counter({ value, k }: { value: string; k: keyof typeof LIMITS }) {
   return <span className={`pb-count${n && (n < lo || n > hi) ? " bad" : ""}`}>{n} / {lo}–{hi}</span>;
 }
 
-export default function ProposalBuilder() {
+/** knownIds / knownTitles: the catalogue at build time (ids and normalized titles), so the form refuses a duplicate as the vote does. */
+export default function ProposalBuilder({ knownIds = [], knownTitles = [] }: { knownIds?: string[]; knownTitles?: string[] }) {
   const [d, setD] = useState<Draft>(EMPTY);
   const [loaded, setLoaded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -104,7 +105,14 @@ export default function ProposalBuilder() {
   });
   const obj = useMemo(() => toProposal(d), [d]);
   const json = useMemo(() => JSON.stringify(obj, null, 2) + "\n", [obj]);
-  const errors = useMemo(() => checkProposal(obj, `${d.id}.json`), [obj, d.id]);
+  const known = useMemo(() => ({ ids: new Set(knownIds), titles: new Set(knownTitles) }), [knownIds, knownTitles]);
+  const errors = useMemo(() => {
+    const errs = checkProposal(obj, `${d.id}.json`, null, known);
+    // the vote also refuses a file over MAX_BYTES of UTF-8 (tools/proposal_vote.py), which non-Latin text can reach
+    const bytes = new TextEncoder().encode(json).length;
+    if (bytes > MAX_BYTES) errs.push(`the file is ${bytes} bytes, more than ${MAX_BYTES / 1000} KB: shorten the texts`);
+    return errs;
+  }, [obj, d.id, known, json]);
   const ghUrl = errors.length ? null : newProposalUrl(d.id, json);
   const tooLong = !errors.length && !newProposalUrl(d.id, json);
 
@@ -187,7 +195,7 @@ export default function ProposalBuilder() {
         <label className="pb-l">Year posed (optional)
           <input className="input" inputMode="numeric" value={d.year} onChange={(e) => set("year", e.target.value)} />
         </label>
-        <label className="pb-l">Your GitHub login
+        <label className="pb-l">Your GitHub login (the account that opens the pull request)
           <input className="input" value={d.proposer} onChange={(e) => set("proposer", e.target.value)} spellCheck={false} autoComplete="username" />
         </label>
       </div>
@@ -197,8 +205,8 @@ export default function ProposalBuilder() {
           {errors.length === 0 ? <span className="pb-ok">The file passes the format check.</span> : (
             <>
               <span>{errors.length} thing{errors.length === 1 ? "" : "s"} to fix before the vote.</span>{" "}
-              <button type="button" className="linkbtn" onClick={() => setShowErrors((s) => !s)}>{showErrors ? "Hide" : "Show"}</button>
-              {showErrors && <ul className="pb-errs">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+              <button type="button" className="linkbtn" onClick={() => setShowErrors((s) => !s)} aria-expanded={showErrors} aria-controls="pb-errs">{showErrors ? "Hide" : "Show"}</button>
+              {showErrors && <ul className="pb-errs" id="pb-errs">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
             </>
           )}
         </div>

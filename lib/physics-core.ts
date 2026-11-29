@@ -93,10 +93,15 @@ export const KEYS_REQUIRED = ["id", "title", "statement", "why_open", "reference
 export const KEYS_OPTIONAL = ["quantity", "authors", "year"] as const;
 
 export const ID_RE = /^[a-z0-9][a-z0-9-]{4,70}$/;
-export const URL_RE = /^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[^\s<>"'()[\]`]*)?$/;
+// Written so that JavaScript's RegExp (no "u" flag) and Python's re (tools/physics_check.py, fullmatch, re.A for BAD_RE)
+// agree on every string: an explicit list of whitespace instead of \s, ASCII-only case folding and word boundaries.
+export const URL_RE = /^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[^\x00-\x20\x7f-\x9f\u00a0\u1680\u2000-\u200b\u2028\u2029\u202f\u205f\u3000\ufeff<>"'()[\]`]*)?$/;
 export const LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 /** No raw HTML, no script-ish content, no TeX file or macro commands: texts are markdown and math only. */
-export const BAD_RE = /<\s*\/?\s*[a-zA-Z!]|javascript:|data:|\\(?:href|url|includegraphics|input|include|write|def|catcode)\b/i;
+export const BAD_RE = /<[\t\n\v\f\r ]*\/?[\t\n\v\f\r ]*[a-zA-Z!]|javascript:|data:|\\(?:href|url|includegraphics|input|include|write|def|catcode)\b/i;
+
+/** The largest proposal file the vote accepts, in bytes of UTF-8 (tools/physics_check.py MAX_BYTES). */
+export const MAX_BYTES = 20000;
 
 export const LIMITS = {
   title: [8, 160],
@@ -139,7 +144,7 @@ export function checkProposal(obj: unknown, filename: string | null, author?: st
   text("verify_note");
 
   const refs = o.references;
-  if (!Array.isArray(refs) || refs.length < 1 || refs.length > 10 || !refs.every((u) => typeof u === "string" && u.length <= 400 && URL_RE.test(u)))
+  if (!Array.isArray(refs) || refs.length < 1 || refs.length > 10 || !refs.every((u) => typeof u === "string" && Array.from(u).length <= 400 && URL_RE.test(u)))
     errs.push("references: 1 to 10 https links (the paper, review or forum post where the problem is stated as open)");
 
   const fields = o.fields;
@@ -162,7 +167,7 @@ export function checkProposal(obj: unknown, filename: string | null, author?: st
 
   if ("authors" in o) {
     const a = o.authors;
-    if (!Array.isArray(a) || a.length > 10 || !a.every((x) => typeof x === "string" && x.length >= 1 && x.length <= 80 && !BAD_RE.test(x)))
+    if (!Array.isArray(a) || a.length > 10 || !a.every((x) => typeof x === "string" && Array.from(x).length >= 1 && Array.from(x).length <= 80 && !BAD_RE.test(x)))
       errs.push("authors: up to 10 names of the people who posed the problem");
   }
   if ("year" in o) {

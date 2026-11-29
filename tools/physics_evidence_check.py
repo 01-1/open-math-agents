@@ -57,7 +57,7 @@ def check(files, author, pid, read=None, problem=None, statements_root=ROOT):
     prob = problem if problem is not None else load_problem(pid)
     if not prob:
         return [f"`{pid}` is not a physics problem of the catalogue (content/physics/problems/<id>.json)"]
-    if not physics_check.LOGIN_RE.match(author or ""):
+    if not physics_check.LOGIN_RE.fullmatch(author or ""):
         return ["unknown author"]
     if not files:
         return ["the pull request adds no file"]
@@ -95,7 +95,7 @@ def check(files, author, pid, read=None, problem=None, statements_root=ROOT):
 
     dirs = {os.path.dirname(p) for p in paths}
     dre = re.compile(rf"^evidence/physics/{re.escape(pid)}/([A-Za-z0-9-]+)-(\d+)$")
-    m = dre.match(next(iter(dirs))) if len(dirs) == 1 else None
+    m = dre.fullmatch(next(iter(dirs))) if len(dirs) == 1 else None
     if not m:
         errs.append(f"all files go in one folder evidence/physics/{pid}/<your-login>-<n>/")
         return errs

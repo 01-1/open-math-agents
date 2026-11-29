@@ -28,7 +28,7 @@ def record(data, problem, pr, outcome, by, summary, signed_off=False, date=None,
     """Return (new data, None) or (None, error). `problem` is the problem's id; its contract is read from the catalogue."""
     d = problems_dir or physics_check.DIR
     path = os.path.join(d, f"{problem}.json")
-    if not physics_check.ID_RE.match(problem or "") or not os.path.isfile(path):
+    if not physics_check.ID_RE.fullmatch(problem or "") or not os.path.isfile(path):
         return None, f"{problem} is not a physics problem of the catalogue"
     p = json.load(open(path, encoding="utf-8"))
     if physics_check.check(p, f"{problem}.json"):
@@ -39,7 +39,7 @@ def record(data, problem, pr, outcome, by, summary, signed_off=False, date=None,
     if signed_off and v != "lean" and outcome not in ("certified", "reviewed"):
         return None, "sign-off applies to Lean proofs, certified bounds and reviewed arguments"
     logins = [b.strip().lstrip("@") for b in by if b.strip()]
-    if not logins or not all(physics_check.LOGIN_RE.match(b) for b in logins):
+    if not logins or not all(physics_check.LOGIN_RE.fullmatch(b) for b in logins):
         return None, "--by: GitHub logins"
     if not (isinstance(pr, int) and pr > 0):
         return None, "--pr: the pull request number"

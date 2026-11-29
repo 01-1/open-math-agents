@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import {
   checkProposal, normTitle, buildCatalogue, statusOf, filterProblems, proposalTemplate, physicsBrief, VERIFY, VERIFY_KINDS, PHYSICS_FIELDS, ALLOWED_OUTCOMES,
+  LIMITS, MAX_BYTES, KEYS_REQUIRED, KEYS_OPTIONAL,
 } from "../lib/physics-core.ts";
 
 const fx = JSON.parse(readFileSync(new URL("./physics_fixtures.json", import.meta.url), "utf8"));
@@ -25,6 +26,16 @@ test("proposal rules: Python and TypeScript share one field vocabulary and one l
   const rec = readFileSync(new URL("../tools/physics_record.py", import.meta.url), "utf8");
   const allowed = JSON.parse(rec.match(/^ALLOWED = (\{.*\})$/m)[1].replace(/'/g, '"'));
   assert.deepEqual(allowed, ALLOWED_OUTCOMES, "tools/physics_record.py ALLOWED = ALLOWED_OUTCOMES");
+});
+
+test("proposal rules: Python and TypeScript share the length limits, the size limit and the keys", () => {
+  const py = readFileSync(new URL("../tools/physics_check.py", import.meta.url), "utf8");
+  const lim = Object.fromEntries([...py.match(/^LIMITS = \{(.*)\}$/m)[1].matchAll(/"(\w+)": \((\d+), (\d+)\)/g)].map((m) => [m[1], [+m[2], +m[3]]]));
+  assert.deepEqual(lim, Object.fromEntries(Object.entries(LIMITS).map(([k, v]) => [k, [...v]])));
+  assert.equal(Number(py.match(/^MAX_BYTES = (\d+)$/m)[1]), MAX_BYTES);
+  const list = (name) => py.match(new RegExp(`^${name} = \\[([^\\]]*)\\]`, "m"))[1].match(/"([^"]+)"/g).map((s) => s.slice(1, -1));
+  assert.deepEqual(list("KEYS_REQUIRED"), [...KEYS_REQUIRED]);
+  assert.deepEqual(list("KEYS_OPTIONAL"), [...KEYS_OPTIONAL]);
 });
 
 test("proposal rules: duplicates by id and by normalized title", () => {

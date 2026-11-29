@@ -1,6 +1,7 @@
 import Link from "@/components/Link";
 import ProposalBuilder from "@/components/ProposalBuilder";
-import { proposalTemplate, PROPOSAL_PR_PREFIX } from "@/lib/physics-core";
+import { normTitle, proposalTemplate, PROPOSAL_PR_PREFIX } from "@/lib/physics-core";
+import { physicsProblems } from "@/lib/physics";
 import { openProposalsUrl } from "@/lib/physics-links";
 
 export const metadata = {
@@ -34,7 +35,7 @@ export default function ProposePhysics() {
 
       <h2 id="form">1. Write the proposal</h2>
       <p>Fill in the form: it writes the file and checks it with the same rules as the vote.</p>
-      <ProposalBuilder />
+      <ProposalBuilder knownIds={physicsProblems().map((p) => p.id)} knownTitles={physicsProblems().map((p) => normTitle(p.title)).filter(Boolean)} />
 
       <details className="phys-details">
         <summary>Prefer to write the file by hand?</summary>

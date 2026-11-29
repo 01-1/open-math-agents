@@ -36,9 +36,14 @@ KEYS_REQUIRED = ["id", "title", "statement", "why_open", "references", "fields",
 KEYS_OPTIONAL = ["quantity", "authors", "year"]
 LIMITS = {"title": (8, 160), "statement": (80, 8000), "why_open": (40, 3000), "verify_note": (30, 600), "quantity": (10, 600)}
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{4,70}$")
-URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\s<>\"'()\[\]`]*)?$")
+# The patterns are written so that Python's re and JavaScript's RegExp (lib/physics-core.ts, no "u" flag) agree on every
+# string: always matched with fullmatch (Python's "$" also matches before a final newline), ASCII-only case folding and
+# word boundaries for BAD_RE (re.A), an explicit list of whitespace (the two engines' "\s" and strip() differ).
+URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\x00-\x20\x7f-\x9f\u00a0\u1680\u2000-\u200b\u2028\u2029\u202f\u205f\u3000\ufeff<>\"'()\[\]`]*)?$")
 LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
-BAD_RE = re.compile(r"<\s*/?\s*[a-zA-Z!]|javascript:|data:|\\(?:href|url|includegraphics|input|include|write|def|catcode)\b", re.I)
+BAD_RE = re.compile(r"<[\t\n\v\f\r ]*/?[\t\n\v\f\r ]*[a-zA-Z!]|javascript:|data:|\\(?:href|url|includegraphics|input|include|write|def|catcode)\b", re.I | re.A)
+# what JavaScript's String.prototype.trim() removes (lengths are measured on the trimmed text, as in the form)
+JS_WS = "\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
 MAX_BYTES = 20000
 PR_FOLDER = "content/physics/problems/"
 
@@ -73,7 +78,8 @@ def known_catalogue(skip_file=None, directory=None):
 
 
 def is_int(v):
-    return isinstance(v, int) and not isinstance(v, bool)
+    """An integer as JavaScript sees it: 2000 or 2000.0 (JSON.parse cannot tell them apart), never a boolean."""
+    return (isinstance(v, int) and not isinstance(v, bool)) or (isinstance(v, float) and v.is_integer())
 
 
 def check(obj, filename, author=None, known=None):
@@ -90,7 +96,7 @@ def check(obj, filename, author=None, known=None):
     if errs:
         return errs
     pid = obj["id"]
-    if not isinstance(pid, str) or not ID_RE.match(pid):
+    if not isinstance(pid, str) or not ID_RE.fullmatch(pid):
         errs.append("id: 5 to 71 characters, lowercase letters, digits and hyphens")
     elif filename is not None and filename != f"{pid}.json":
         errs.append(f"the file must be named content/physics/problems/{pid}.json")
@@ -98,7 +104,7 @@ def check(obj, filename, author=None, known=None):
     def text(k):
         v = obj[k]
         lo, hi = LIMITS[k]
-        if not isinstance(v, str) or not (lo <= len(v.strip()) <= hi):
+        if not isinstance(v, str) or not (lo <= len(v.strip(JS_WS)) <= hi):
             errs.append(f"{k}: text of {lo} to {hi} characters")
             return ""
         if BAD_RE.search(v):
@@ -110,7 +116,7 @@ def check(obj, filename, author=None, known=None):
     text("why_open")
     text("verify_note")
     refs = obj["references"]
-    if not isinstance(refs, list) or not (1 <= len(refs) <= 10) or not all(isinstance(u, str) and len(u) <= 400 and URL_RE.match(u) for u in refs):
+    if not isinstance(refs, list) or not (1 <= len(refs) <= 10) or not all(isinstance(u, str) and len(u) <= 400 and URL_RE.fullmatch(u) for u in refs):
         errs.append("references: 1 to 10 https links (the paper, review or forum post where the problem is stated as open)")
     fields = obj["fields"]
     if not isinstance(fields, list) or not (1 <= len(fields) <= 3) or not all(isinstance(f, str) and f in FIELDS for f in fields) \
@@ -127,7 +133,7 @@ def check(obj, filename, author=None, known=None):
     elif "quantity" in obj:
         errs.append("quantity: only for the certified and reproducible contracts")
     prop = obj["proposer"]
-    if not isinstance(prop, str) or not LOGIN_RE.match(prop):
+    if not isinstance(prop, str) or not LOGIN_RE.fullmatch(prop):
         errs.append("proposer: your GitHub login")
     elif author and prop.lower() != author.lower():
         errs.append(f"proposer must be the pull request's author (@{author})")

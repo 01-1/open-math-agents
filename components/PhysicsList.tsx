@@ -44,7 +44,7 @@ export default function PhysicsList({ rows, contracts, fields }: { rows: Physics
           {used.map((f) => <option key={f} value={f}>{f}</option>)}
         </select>
       </div>
-      {rows.length > 0 && <div className="count" aria-live="polite">{shown.length === rows.length ? `${rows.length} problems` : `${shown.length} of ${rows.length} problems`}</div>}
+      {rows.length > 0 && <div className="count" aria-live="polite">{shown.length === rows.length ? `${rows.length} problem${rows.length === 1 ? "" : "s"}` : `${shown.length} of ${rows.length} problem${rows.length === 1 ? "" : "s"}`}</div>}
       {rows.length === 0 ? (
         <div className="phys-empty">
           <b>No physics problem yet.</b>
