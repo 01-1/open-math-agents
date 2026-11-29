@@ -1,0 +1,62 @@
+# Select one queue row without dispatching a second green check for a busy PR revision.
+# QL[QI:] stays checkpointable. Only the selected row advances past the cursor.
+pick_merger_row() {
+  local pos index row id sha attempt url updated conclusion title mode number active
+  local limit=$(( QI + 2 * SLOTS + 1 ))
+  for ((pos=QI; pos<${#QL[@]} && pos<limit; pos++)); do
+    IFS=$'\t' read -r id sha attempt url updated conclusion title mode <<< "${QL[pos]}"
+    PICKED_HEAD=""
+    if [[ $conclusion == success && $sha =~ ^[a-f0-9]{40}$ ]]; then
+      if [[ -z $mode && $id =~ ^[0-9]+$ && $title =~ ^check-proof\ \#([0-9]+)$ ]]; then
+        PICKED_HEAD="${BASH_REMATCH[1]}.$sha"
+      elif [[ $mode == batch && $title =~ ^batch\ \#([0-9]+)$ ]]; then
+        number=${BASH_REMATCH[1]}
+        if [[ $id == "b$number-${sha:0:12}" || $id =~ ^b$number-${sha:0:12}-r[0-9]+$ ]]; then
+          PICKED_HEAD="$number.$sha"
+        fi
+      fi
+    fi
+    if [[ -n $PICKED_HEAD ]]; then
+      for active in "${SLOT_HEADS[@]}"; do
+        [[ $active == "$PICKED_HEAD" ]] && continue 2
+      done
+    fi
+    # Move the selected item to the cursor. Deferred items retain their order,
+    # their run IDs and their original completion markers (if any).
+    row=${QL[pos]}
+    for ((index=pos; index>QI; index--)); do QL[index]=${QL[index-1]}; done
+    QL[QI]=$row
+    return 0
+  done
+  return 1
+}
+
+# A partial result is discarded by the caller. The usual sort, deduplication
+# and completion markers stay with the dispatcher on both paths.
+rank_ordinary_review_rows() {
+  local control="$ROOT/base/.github/merger-queue-rank" mode expiry extra
+  [[ -r $control && ! -s pending.txt ]] || return 1
+  read -r mode expiry extra < "$control" || return 1
+  [[ $mode == use && -z $extra && $expiry =~ ^[1-9][0-9]{9}$ ]] && (( NOW < expiry )) || return 1
+  python3 -I "$ROOT/base/tools/merger_rank.py" > next.tsv && [[ ! -s pending.txt ]]
+}
+
+rank_merger_queue() {
+  rank_ordinary_review_rows && return 0
+  local ID SHA ATT URL UPD CONC TITLE MODE N P
+  : > next.tsv
+  while IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE; do
+    [ -n "$ID" ] || continue
+    [ -n "$CONC" ] || { echo "$ID" >> watch.txt; continue; }   # not finished yet
+    [ "$CONC" = skipped ] && continue   # check-proof switched off (vars.OMA_CHECK_PROOF): the batch checker answers
+    # a fork's first run waiting for approval never runs (no artifact, no verdict): the batch checker answers it
+    [ "$CONC" = action_required ] && { touch "done/$ID.$ATT"; continue; }
+    [ -e "done/$ID.$ATT" ] && continue
+    [ -s pending.txt ] && grep -qx "$SHA" pending.txt 2>/dev/null && { touch "done/$ID.$ATT"; continue; }   # an old verdict job reports it
+    N=999999; [[ "$TITLE" =~ ([0-9]+)$ ]] && N=${BASH_REMATCH[1]}
+    # rejections and faults first: they merge nothing, so the filing order does not apply to them, and their authors
+    # should hear at once; accepted runs stay oldest pull request first
+    P=1; [ "$CONC" = success ] || [ -n "${MODE:-}" ] || P=0
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$P" "$N" "$ID" "$SHA" "$ATT" "$URL" "$UPD" "$CONC" "$TITLE" "${MODE:-}" >> next.tsv
+  done < all.tsv
+}
