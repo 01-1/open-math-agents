@@ -4,9 +4,6 @@ namespace OMA.S_oeis_a252978
 
 open PowerSeries
 
-
-
-
 /-- The conditions of the entry on one row v with row index i. -/
 def RA (i : ℕ) (v : Fin 3 → ℕ) : Prop :=
   (∀ j : Fin 3, i = 0 → j.val = 0 → v j = 0) ∧
@@ -561,7 +558,6 @@ theorem sum_dig (b : ℕ) (hb : 0 < b) (g : (Fin 3 → Fin b) → ℕ) :
 /-- The position of a row of deficits in the tables. -/
 def code (r : Fin 3 → Fin 5) : ℕ := (r 0 : ℕ) + (r 1 : ℕ) * 5 + (r 2 : ℕ) * 25
 
-
 theorem dig_code (r : Fin 3 → Fin 5) : dig 5 (by norm_num) (code r) = r := by
   funext j
   apply Fin.ext
@@ -786,8 +782,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       show ¬ q + 8 = 6 by omega, show ¬ q + 8 = 7 by omega, if_true, if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's data a(1..37). -/
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
