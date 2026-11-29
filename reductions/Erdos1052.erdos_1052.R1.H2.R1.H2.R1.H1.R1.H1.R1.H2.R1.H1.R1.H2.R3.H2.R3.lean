@@ -203,15 +203,14 @@ theorem rank_from_tail {n : ℕ} {S P L : Finset ℕ} {M : ℕ}
   omega
 
 /-- Unitary balance lets a simple odd prime divide at most one simple successor. -/
-theorem unique_parent {n : ℕ} {S P : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+theorem unique_parent {n : ℕ} {S P : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (heven : 2 ∣ n)
     (hs : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
     (simple : ∀ p ∈ P, p.Prime ∧ p ≠ 2 ∧ p ∣ n ∧ p ∉ S) :
     ∀ r ∈ P, ∀ p ∈ P, ∀ q ∈ P,
       r ∣ p + 1 → r ∣ q + 1 → p = q := by
-  have heven := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_dvd_of_isUnitaryPerfect hn
   obtain ⟨K, K', R, hR, hK, _, _, balance, mem⟩ :=
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7.setup7 hn hs heven
-  have unique := (OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.facts hR hK balance).2.2.1
+  have unique := (OMA.R_Erdos1052_erdos_1052_R1_H2_R1.facts hR hK balance).2.2.1
   intro r hr p hp q hq
   obtain ⟨prime, odd, _, outside⟩ := simple r hr
   exact unique r prime odd outside p ((mem p).mpr (simple p hp))
@@ -305,7 +304,8 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
     have cutLo : 19423 < p := lt_of_lt_of_le (by decide : 19423 < 41348) lo
     exact only p ⟨⟨cutLo, prime, dvd, fun sq => outside ((hs p).mpr ⟨prime, odd, sq⟩)⟩, hi⟩
   have sub : L ⊆ P := Finset.filter_subset _ P
-  have unique := unique_parent hn hs simple
+  have heven : 2 ∣ n := dvd_of_one_le_padicValNat ((by decide : 1 ≤ 48).trans h48)
+  have unique := unique_parent hn heven hs simple
   have cut := terminal_restriction sub unique
   change (L.filter (fun p => ∀ r ∈ P, ¬ r ∣ p + 1)).card ≤ T at terms
   have leaves : (L.filter (fun p => ∀ r ∈ L, ¬ r ∣ p + 1)).card ≤ T + 11 :=
