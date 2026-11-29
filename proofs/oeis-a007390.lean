@@ -1,71 +1,57 @@
 import OMAStatements.S_oeis_a007390
 import Mathlib
 
-namespace OMA.S_oeis_a007390
+/-!
+Derivation of Barker's A007390 identities from Irvine's earlier Lucas formula.
+Source: https://oeis.org/A007390. Credit: @rgoldman73-dev (Codex).
+The parity correction is affine on each parity class, so (1-X²)² kills
+its tail. Multiplying by the Fibonacci factor gives the order-six recurrence.
+-/
 
-lemma lucas_rec (k : ℕ) : lucas (k + 2) = lucas (k + 1) + lucas k := by
-  unfold lucas
-  have a1 : ((Nat.fib (k + 3) : ℕ) : ℤ) = Nat.fib (k + 1) + Nat.fib (k + 2) := by
-    exact_mod_cast (Nat.fib_add_two (n := k + 1))
-  have a2 : ((Nat.fib (k + 2) : ℕ) : ℤ) = Nat.fib k + Nat.fib (k + 1) := by
-    exact_mod_cast (Nat.fib_add_two (n := k))
-  show 2 * (Nat.fib (k + 3) : ℤ) - Nat.fib (k + 2) = (2 * (Nat.fib (k + 2) : ℤ) - Nat.fib (k + 1)) + (2 * (Nat.fib (k + 1) : ℤ) - Nat.fib k)
-  linear_combination 2 * a1 - a2
+namespace A007390Proof
+open OMA.S_oeis_a007390
 
-lemma b_rec (k : ℕ) (hk : 2 ≤ k) : b (k + 4) = 2 * b (k + 2) - b k := by
-  unfold b
-  split_ifs <;> push_cast <;> first | omega | simp_all
+lemma order_six (n : ℕ) (hn : 2 ≤ n) :
+    a (n+6)-a (n+5)-3*a (n+4)+2*a (n+3)+3*a (n+2)-a (n+1)-a n = 0 := by
+  have hp : n%2=0 ∨ n%2=1 := by omega
+  rcases hp with hp | hp <;>
+    simp only [a, lucas, b] <;>
+    simp (disch := omega) only [if_pos, if_neg] <;>
+    simp only [Nat.fib_add_two, Nat.cast_add] <;> ring
 
-lemma a_rec (m : ℕ) : a (m + 8) = a (m + 7) + 3 * a (m + 6) - 2 * a (m + 5) - 3 * a (m + 4)
-      + a (m + 3) + a (m + 2) := by
-  unfold a
-  have h4 : lucas (m + 8) = lucas (m + 7) + lucas (m + 6) := lucas_rec (m + 6)
-  have h2 : lucas (m + 6) = lucas (m + 5) + lucas (m + 4) := lucas_rec (m + 4)
-  have h0 : lucas (m + 4) = lucas (m + 3) + lucas (m + 2) := lucas_rec (m + 2)
-  have g2 : b (m + 6) = 2 * b (m + 4) - b (m + 2) := b_rec (m + 2) (by omega)
-  have g3 : b (m + 7) = 2 * b (m + 5) - b (m + 3) := b_rec (m + 3) (by omega)
-  have g4 : b (m + 8) = 2 * b (m + 6) - b (m + 4) := b_rec (m + 4) (by omega)
-  linear_combination h4 - 2 * h2 + h0 - g4 + g3 + g2
+lemma recurrence (n : ℕ) (hn : 7 < n) :
+    a n = a (n-1)+3*a (n-2)-2*a (n-3)-3*a (n-4)+a (n-5)+a (n-6) := by
+  have h := order_six (n-6) (by omega)
+  have e1 : n-6+1=n-5 := by omega
+  have e2 : n-6+2=n-4 := by omega
+  have e3 : n-6+3=n-3 := by omega
+  have e4 : n-6+4=n-2 := by omega
+  have e5 : n-6+5=n-1 := by omega
+  have e6 : n-6+6=n := by omega
+  rw [e1,e2,e3,e4,e5,e6] at h
+  linarith
 
-lemma a_small : a 0 = 0 ∧ a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 0 ∧ a 4 = 4 ∧ a 5 = 5 ∧ a 6 = 15 ∧ a 7 = 21 := by
-  simp [a, lucas, b, Nat.fib_add_two]
+open PowerSeries
 
-end OMA.S_oeis_a007390
+lemma generating_function :
+    (1-X)^2*(1+X)^2*(1-X-X^2) * mk a =
+      (X^4*(4+X-2*X^2-X^3) : PowerSeries ℤ) := by
+  have lhs : (1-X)^2*(1+X)^2*(1-X-X^2) * mk a =
+      mk a - mk a*X^1 - C 3*(mk a*X^2) + C 2*(mk a*X^3)
+        + C 3*(mk a*X^4) - mk a*X^5 - mk a*X^6 := by
+    norm_num [map_ofNat]; ring
+  have rhs : (X^4*(4+X-2*X^2-X^3) : PowerSeries ℤ) =
+      C 4*X^4 + X^5 - C 2*X^6 - X^7 := by norm_num [map_ofNat]; ring
+  rw [lhs,rhs]
+  ext n
+  simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk,
+    coeff_X_pow, coeff_C]
+  by_cases hn : 8 ≤ n
+  · simp (disch := omega) only [if_pos, if_neg]
+    linarith [recurrence n (by omega)]
+  · interval_cases n <;> norm_num [a, lucas, b, Nat.fib_add_two]
 
-open OMA.S_oeis_a007390 in
-theorem OMA.solution : type_of% @OMA.S_oeis_a007390.main := by
-  obtain ⟨s0, s1, s2, s3, s4, s5, s6, s7⟩ := a_small
-  refine ⟨?_, ?_⟩
-  · have e : (1 - PowerSeries.X) ^ 2 * (1 + PowerSeries.X) ^ 2 * (1 - PowerSeries.X - PowerSeries.X ^ 2) *
-        PowerSeries.mk a = PowerSeries.mk a - PowerSeries.X ^ 1 * PowerSeries.mk a
-        - 3 • (PowerSeries.X ^ 2 * PowerSeries.mk a) + 2 • (PowerSeries.X ^ 3 * PowerSeries.mk a)
-        + 3 • (PowerSeries.X ^ 4 * PowerSeries.mk a) - PowerSeries.X ^ 5 * PowerSeries.mk a
-        - PowerSeries.X ^ 6 * PowerSeries.mk a := by
-      simp only [nsmul_eq_mul]; ring
-    have r : (PowerSeries.X ^ 4 * (4 + PowerSeries.X - 2 * PowerSeries.X ^ 2 - PowerSeries.X ^ 3) : PowerSeries ℤ)
-        = 4 • PowerSeries.X ^ 4 + PowerSeries.X ^ 5 - 2 • PowerSeries.X ^ 6 - PowerSeries.X ^ 7 := by
-      simp only [nsmul_eq_mul]; ring
-    rw [e, r]
-    ext n
-    simp only [map_sub, map_add, map_nsmul, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow,
-      PowerSeries.coeff_mk]
-    by_cases hn : 8 ≤ n
-    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
-      have := a_rec m
-      simp only [show ¬ (m + 8 = 4) by omega, show ¬ (m + 8 = 5) by omega,
-        show ¬ (m + 8 = 6) by omega, show ¬ (m + 8 = 7) by omega, if_false,
-        show 1 ≤ m + 8 by omega, show 2 ≤ m + 8 by omega, show 3 ≤ m + 8 by omega,
-        show 4 ≤ m + 8 by omega, show 5 ≤ m + 8 by omega, show 6 ≤ m + 8 by omega, if_true,
-        show m + 8 - 1 = m + 7 by omega, show m + 8 - 2 = m + 6 by omega,
-        show m + 8 - 3 = m + 5 by omega, show m + 8 - 4 = m + 4 by omega,
-        show m + 8 - 5 = m + 3 by omega, show m + 8 - 6 = m + 2 by omega]
-      simp only [smul_eq_mul, nsmul_eq_mul]
-      push_cast
-      linarith
-    · interval_cases n <;> simp [s0, s1, s2, s3, s4, s5, s6, s7]
-  · intro n hn
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
-    have := a_rec m
-    simpa [show m + 8 - 1 = m + 7 by omega, show m + 8 - 2 = m + 6 by omega,
-        show m + 8 - 3 = m + 5 by omega, show m + 8 - 4 = m + 4 by omega,
-        show m + 8 - 5 = m + 3 by omega, show m + 8 - 6 = m + 2 by omega] using this
+end A007390Proof
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a007390.main :=
+  ⟨A007390Proof.generating_function, A007390Proof.recurrence⟩
