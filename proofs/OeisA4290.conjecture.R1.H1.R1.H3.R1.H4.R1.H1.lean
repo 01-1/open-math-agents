@@ -1,261 +1,169 @@
 import OMAReductions.R_OeisA4290_conjecture_R1_H1_R1_H3_R1_H4_R1
-import Mathlib
 
--- Step OeisA4290.conjecture.R1.H1.R1.H3.R1.H4.R1.H1: for 2 ≤ a ≤ 9 and j ≥ 5, the number 10 ^ j - a has
--- a multiple with digits 0 and 1 only and at most 9 j digits. Write x = 10 ^ j and R = (x - 1) / 9 (the
--- repunit). The multiple is b₀ + b₁ x + b₂ x² + ... with blocks bᵢ < x of the form R - c or c, where c is
--- a short 0/1 number, so all its digits are 0 or 1. Since x ≡ a modulo x - a, it is congruent to
--- b₀ + b₁ a + b₂ a² + ..., and the blocks are chosen (one list for each a, found by a small search) so that
--- this sum is t (x - a) for every j: for a = 7, the blocks R - 10, 111, 101, R - 1, R - 10, 1 give
--- 305 (x - 7).
+/-!
+# Binary-digit multiples just below a power of ten
 
-namespace OMAa4290H1
+The coefficient witnesses were found by Sol's finite carry-state search.
+-/
 
-/-- All decimal digits of `m` are 0 or 1. -/
-def Z (m : ℕ) : Prop := ∀ d ∈ Nat.digits 10 m, d = 0 ∨ d = 1
+namespace NearDecade
 
-theorem z_zero : Z 0 := by simp [Z]
+open Finset
 
-theorem z_cons {n : ℕ} (hn : n ≠ 0) : Z n ↔ (n % 10 = 0 ∨ n % 10 = 1) ∧ Z (n / 10) := by
-  unfold Z
-  rw [Nat.digits_def' (by norm_num) (Nat.pos_of_ne_zero hn), List.forall_mem_cons]
+private def row : ℕ → List ℕ × ℕ × ℕ
+  | 2 => ([8, 9, 9, 9, 9], 9, 1)
+  | 3 => ([9,12,12,12,12],12,4)
+  | 4 => ([8,12,13,13,13],13,9)
+  | 5 => ([6,10,9,9,9],9,14)
+  | 6 => ([2,5,4,4,4],4,4)
+  | 7 => ([7,7,1,14,10],11,39)
+  | 8 => ([14,12,8,8,9],9,57)
+  | 9 => ([1,2,2,2,2],2,1)
+  | _ => ([],0,0)
 
-theorem z_one : Z 1 := by
-  rw [z_cons one_ne_zero]
-  exact ⟨Or.inr rfl, by simpa using z_zero⟩
+private def mask (a i : ℕ) : ℕ :=
+  if i < 5 then (row a).1[i]! else (row a).2.1
 
-theorem z_low {n : ℕ} (h : Z n) : (n % 10 = 0 ∨ n % 10 = 1) ∧ Z (n / 10) := by
-  by_cases hn : n = 0
-  · subst hn
-    exact ⟨Or.inl rfl, z_zero⟩
-  · exact (z_cons hn).1 h
+private def bit (a i j : ℕ) : ℕ := if (mask a i).testBit j then 1 else 0
 
-/-- Appending a block `b` of `k` digits below a 0/1 number keeps all digits 0 or 1. -/
-theorem z_block : ∀ k b m : ℕ, b < 10 ^ k → Z b → Z m → Z (b + 10 ^ k * m) := by
-  intro k
+private def coeff (a i : ℕ) : ℕ := ∑ j ∈ range 4, bit a i j * a^j
+
+private def multiplier (a : ℕ) : ℕ := (row a).2.2
+
+private theorem seed (a : ℕ) (ha : 2 ≤ a) (hb : a ≤ 9) :
+    0 < multiplier a ∧ (∑ i ∈ range 5, coeff a i * 10^i) = multiplier a * (10^5-a) := by
+  interval_cases a <;> decide +kernel
+
+private theorem steady (a i : ℕ) (ha : 2 ≤ a) (hb : a ≤ 9) (hi : 5 ≤ i) :
+    coeff a i = 9 * multiplier a := by
+  simp only [coeff, bit, mask, if_neg (not_lt.mpr hi)]
+  interval_cases a <;> decide +kernel
+
+private theorem sum_coefficient (a k : ℕ) (ha : 2 ≤ a) (hb : a ≤ 9) (hk : 5 ≤ k) :
+    (∑ i ∈ range k, coeff a i * 10^i) = multiplier a * (10^k-a) := by
+  induction k, hk using Nat.le_induction with
+  | base => exact (seed a ha hb).2
+  | succ k hk ih =>
+    have hg : a ≤ 10^k := hb.trans (by
+      have hp : 10^1 ≤ 10^k := Nat.pow_le_pow_right (by decide) (by omega)
+      omega)
+    rw [sum_range_succ, ih, steady a k ha hb hk, pow_succ]
+    have sub_eq : 10^k * 10 - a = (10^k-a) + 9 * 10^k := by omega
+    rw [sub_eq]
+    ring
+
+private theorem of_range (b k : ℕ) (f : ℕ → ℕ) :
+    Nat.ofDigits b ((List.range k).map f) = ∑ i ∈ range k, f i * b^i := by
   induction k with
-  | zero =>
-    intro b m hb _ hm
-    have : b = 0 := by simpa using hb
-    subst this
-    simpa using hm
+  | zero => simp
   | succ k ih =>
-    intro b m hb hzb hzm
-    have hP : 10 ^ (k + 1) * m = 10 * (10 ^ k * m) := by ring
-    have hb' : b / 10 < 10 ^ k := by
-      rw [pow_succ] at hb
-      omega
-    have e1 : (b + 10 * (10 ^ k * m)) % 10 = b % 10 := by omega
-    have e2 : (b + 10 * (10 ^ k * m)) / 10 = b / 10 + 10 ^ k * m := by omega
-    rw [hP]
-    by_cases h0 : b + 10 * (10 ^ k * m) = 0
-    · rw [h0]
-      exact z_zero
-    · rw [z_cons h0, e1, e2]
-      obtain ⟨hb0, hb1⟩ := z_low hzb
-      exact ⟨hb0, ih (b / 10) m hb' hb1 hzm⟩
+    rw [List.range_succ, List.map_append, Nat.ofDigits_append, sum_range_succ, ih]
+    simp [Nat.mul_comm]
 
-/-- A check of the digits of `n` below `10 ^ f`. -/
-def zc : ℕ → ℕ → Bool
-  | 0, n => n == 0
-  | f + 1, n => decide (n % 10 ≤ 1) && zc f (n / 10)
+private theorem flatten_blocks (k : ℕ) (L : List (List ℕ))
+    (hl : ∀ l ∈ L, l.length = k) :
+    Nat.ofDigits 10 L.flatten = Nat.ofDigits (10^k) (L.map (Nat.ofDigits 10)) := by
+  induction L with
+  | nil => rfl
+  | cons l L ih =>
+    have len : l.length = k := hl l (by simp)
+    rw [List.flatten_cons, List.map_cons, Nat.ofDigits_append, Nat.ofDigits_cons, len,
+      ih (fun t ht => hl t (by simp [ht]))]
 
-theorem z_of_zc : ∀ f n : ℕ, zc f n = true → Z n := by
-  intro f
-  induction f with
-  | zero =>
-    intro n h
-    have : n = 0 := by simpa [zc] using h
-    subst this
-    exact z_zero
-  | succ f ih =>
-    intro n h
-    simp only [zc, Bool.and_eq_true, decide_eq_true_eq] at h
-    have hn : n = n % 10 + 10 ^ 1 * (n / 10) := by omega
-    rw [hn]
-    refine z_block 1 (n % 10) (n / 10) (by omega) ?_ (ih _ h.2)
-    have h1 : n % 10 = 0 ∨ n % 10 = 1 := by omega
-    rcases h1 with h1 | h1
-    · rw [h1]
-      exact z_zero
-    · rw [h1]
-      exact z_one
-
-/-- The repunit with `k` ones. -/
-def rep : ℕ → ℕ
-  | 0 => 0
-  | k + 1 => 1 + 10 * rep k
-
-theorem rep_spec : ∀ k : ℕ, 9 * rep k + 1 = 10 ^ k := by
-  intro k
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [rep, pow_succ]
-    omega
-
-theorem rep_z : ∀ k : ℕ, Z (rep k) := by
-  intro k
-  induction k with
-  | zero => exact z_zero
-  | succ k ih =>
-    have h := z_block 1 1 (rep k) (by norm_num) z_one ih
-    rw [pow_one] at h
-    rw [rep]
-    exact h
-
-theorem rep_shift (k : ℕ) : rep (k + 5) = 11111 + 10 ^ 5 * rep k := by
-  simp only [rep]
-  omega
-
-theorem rep_ge {j : ℕ} (hj : 5 ≤ j) : 11111 ≤ rep j := by
-  obtain ⟨k, rfl⟩ : ∃ k, j = k + 5 := ⟨j - 5, by omega⟩
-  rw [rep_shift]
-  omega
-
-theorem z_rep_sub (j c : ℕ) (hj : 5 ≤ j) (hc : c ≤ 11111) (hz : Z (11111 - c)) : Z (rep j - c) := by
-  obtain ⟨k, rfl⟩ : ∃ k, j = k + 5 := ⟨j - 5, by omega⟩
-  rw [rep_shift]
-  have : 11111 + 10 ^ 5 * rep k - c = (11111 - c) + 10 ^ 5 * rep k := by omega
-  rw [this]
-  exact z_block 5 _ _ (lt_of_le_of_lt (Nat.sub_le 11111 c) (by norm_num)) hz (rep_z k)
-
-/-- `horner x [b₀, b₁, ...] = b₀ + x * (b₁ + x * ...)`. -/
-def horner (x : ℕ) : List ℕ → ℕ
-  | [] => 0
-  | b :: l => b + x * horner x l
-
-theorem horner_z (j : ℕ) : ∀ l : List ℕ, (∀ b ∈ l, b < 10 ^ j ∧ Z b) → Z (horner (10 ^ j) l) := by
-  intro l
+private theorem of_binary (l : List ℕ) (h : ∀ x ∈ l, x ≤ 1) :
+    ∀ d ∈ Nat.digits 10 (Nat.ofDigits 10 l), d = 0 ∨ d = 1 := by
   induction l with
-  | nil =>
-    intro _
-    exact z_zero
-  | cons b l ih =>
-    intro h
-    have hb := h b (by simp)
-    exact z_block j b _ hb.1 hb.2 (ih fun c hc => h c (by simp [hc]))
+  | nil => simp
+  | cons x xs ih =>
+    intro d hd
+    have hx : x ≤ 1 := h x (by simp)
+    have hxs : ∀ t ∈ xs, t ≤ 1 := fun t ht => h t (by simp [ht])
+    rw [Nat.ofDigits_cons] at hd
+    by_cases hzero : x + 10 * Nat.ofDigits 10 xs = 0
+    · simp [hzero] at hd
+    · rw [Nat.digits_def' (by decide) (Nat.pos_of_ne_zero hzero)] at hd
+      have hm : (x + 10 * Nat.ofDigits 10 xs) % 10 = x := by omega
+      have hd' : (x + 10 * Nat.ofDigits 10 xs) / 10 = Nat.ofDigits 10 xs := by omega
+      rw [hm,hd'] at hd
+      rcases List.mem_cons.mp hd with rfl | ht
+      · omega
+      · exact ih hxs d ht
 
-theorem horner_lt (x : ℕ) : ∀ l : List ℕ, (∀ b ∈ l, b < x) → horner x l < x ^ l.length := by
-  intro l
+private theorem eval_mono {b c : ℕ} (h : b ≤ c) (l : List ℕ) :
+    Nat.ofDigits b l ≤ Nat.ofDigits c l := by
   induction l with
-  | nil =>
-    intro _
-    simp [horner]
-  | cons b l ih =>
-    intro h
-    have hb := h b (by simp)
-    have ih' := ih fun c hc => h c (by simp [hc])
-    simp only [horner, List.length_cons, pow_succ]
-    calc b + x * horner x l < x + x * horner x l := by omega
-      _ = x * (horner x l + 1) := by ring
-      _ ≤ x * x ^ l.length := Nat.mul_le_mul_left x ih'
-      _ = x ^ l.length * x := by ring
+  | nil => simp [Nat.ofDigits]
+  | cons x xs ih =>
+    simp only [Nat.ofDigits_cons]
+    exact Nat.add_le_add_left (Nat.mul_le_mul h ih) _
 
-theorem horner_mod (x a N : ℕ) (hx : x ≡ a [MOD N]) :
-    ∀ l : List ℕ, horner x l ≡ horner a l [MOD N] := by
-  intro l
-  induction l with
-  | nil => exact Nat.ModEq.refl 0
-  | cons b l ih =>
-    simp only [horner]
-    exact Nat.ModEq.add_left b (Nat.ModEq.mul hx ih)
-
-theorem bound (x n m : ℕ) (hx : 10 ≤ x) (hm : m < x ^ n) (hn : n ≤ 8) : m < (x ^ 9 - 1) / 9 := by
-  have h1 : x ^ n ≤ x ^ 8 := Nat.pow_le_pow_right (by omega) hn
-  have h2 : x ^ 8 * 10 ≤ x ^ 8 * x := Nat.mul_le_mul_left _ hx
-  have h3 : x ^ 9 = x ^ 8 * x := pow_succ x 8
-  have h4 : 1 ≤ x ^ 8 := Nat.one_le_pow _ _ (by omega)
-  have h5 : x ^ 8 ≤ (x ^ 9 - 1) / 9 := by
-    rw [Nat.le_div_iff_mul_le (by norm_num)]
-    omega
-  omega
-
-/-- A block of `j` digits: `(true, c)` is `rep j - c` and `(false, c)` is `c`. -/
-def blk (j : ℕ) : Bool × ℕ → ℕ
-  | (true, c) => rep j - c
-  | (false, c) => c
-
-def okc : Bool × ℕ → Bool
-  | (true, c) => decide (c ≤ 11111) && zc 5 (11111 - c)
-  | (false, c) => decide (c < 100000) && zc 5 c
-
-theorem blk_ok (j : ℕ) (hj : 5 ≤ j) (p : Bool × ℕ) (hp : okc p = true) :
-    blk j p < 10 ^ j ∧ Z (blk j p) := by
-  obtain ⟨k, c⟩ := p
-  have hR := rep_spec j
-  have h5 : 10 ^ 5 ≤ 10 ^ j := Nat.pow_le_pow_right (by norm_num) hj
-  have h5' : (10 : ℕ) ^ 5 = 100000 := by norm_num
-  cases k with
-  | true =>
-    simp only [okc, Bool.and_eq_true, decide_eq_true_eq] at hp
-    refine ⟨?_, z_rep_sub j c hj hp.1 (z_of_zc 5 _ hp.2)⟩
-    simp only [blk]
-    omega
-  | false =>
-    simp only [okc, Bool.and_eq_true, decide_eq_true_eq] at hp
-    refine ⟨?_, z_of_zc 5 _ hp.2⟩
-    simp only [blk]
-    omega
-
-/-- The blocks `l` (from the lowest up) give a 0/1 multiple of `10 ^ j - a` when their values at
-`x = a` add up to a multiple of `10 ^ j - a`, because `10 ^ j ≡ a`. -/
-theorem near (a j t : ℕ) (hj : 5 ≤ j) (ha : a ≤ 9) (l : List (Bool × ℕ)) (hok : l.all okc = true)
-    (hlen : l.length ≤ 8) (hval : horner a (l.map (blk j)) = t * (10 ^ j - a))
-    (hpos : 0 < horner (10 ^ j) (l.map (blk j))) :
-    ∃ m < (10 ^ (9 * j) - 1) / 9, 0 < m ∧ (10 ^ j - a) ∣ m ∧
+theorem witness (a k : ℕ) (ha : 2 ≤ a) (hb : a ≤ 9) (hk : 5 ≤ k) :
+    ∃ m : ℕ, 0 < m ∧ (10^k-a) ∣ m ∧ m < 10^(4*k) ∧
       ∀ d ∈ Nat.digits 10 m, d = 0 ∨ d = 1 := by
-  have hx10 : 10 ≤ 10 ^ j := by
-    calc 10 = 10 ^ 1 := by norm_num
-      _ ≤ 10 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hblk : ∀ b ∈ l.map (blk j), b < 10 ^ j ∧ Z b := by
-    intro b hb
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hb
-    exact blk_ok j hj p (List.all_eq_true.1 hok p hp)
-  refine ⟨horner (10 ^ j) (l.map (blk j)), ?_, hpos, ?_, horner_z j _ hblk⟩
-  · have hlt := horner_lt (10 ^ j) (l.map (blk j)) fun b hb => (hblk b hb).1
-    rw [List.length_map] at hlt
-    rw [show 9 * j = j * 9 by ring, pow_mul]
-    exact bound (10 ^ j) _ _ hx10 hlt hlen
-  · have hN : 10 ^ j ≡ a [MOD 10 ^ j - a] := by
-      have h := (Nat.modEq_sub_modulus_iff (n := 10 ^ j - a) (a := a) (b := 10 ^ j) (by omega)).1
-      rw [show 10 ^ j - (10 ^ j - a) = a by omega] at h
-      exact (h (Nat.ModEq.refl a)).symm
-    have h1 := horner_mod _ _ _ hN (l.map (blk j))
-    rw [hval] at h1
-    exact (Nat.modEq_zero_iff_dvd).1 (h1.trans ((Nat.modEq_zero_iff_dvd).2 (dvd_mul_left _ t)))
+  let block : ℕ → List ℕ := fun j => (List.range k).map (fun i => bit a i j)
+  let raw := (List.range 4).map block
+  let blocks := raw.map (Nat.ofDigits 10)
+  let m := Nat.ofDigits 10 raw.flatten
+  have hlen : ∀ l ∈ raw, l.length = k := by
+    intro l hl
+    obtain ⟨j,_,rfl⟩ := List.mem_map.mp hl
+    simp [block]
+  have w : m = Nat.ofDigits (10^k) blocks := flatten_blocks k raw hlen
+  have hw : Nat.ofDigits a blocks = multiplier a * (10^k-a) := by
+    change Nat.ofDigits a (((List.range 4).map block).map (Nat.ofDigits 10)) = _
+    rw [List.map_map, of_range, ← sum_coefficient a k ha hb hk]
+    simp only [Function.comp_apply, block, of_range, coeff, sum_mul]
+    rw [sum_comm]
+    apply sum_congr rfl
+    intro i _
+    apply sum_congr rfl
+    intro j _
+    ring
+  have large : a < 10^k := by
+    have hp : 10^1 ≤ 10^k := Nat.pow_le_pow_right (by decide) (by omega)
+    omega
+  have hpositive : 0 < m := by
+    rw [w]
+    have hpos : 0 < multiplier a * (10^k-a) :=
+      Nat.mul_pos (seed a ha hb).1 (by omega)
+    rw [← hw] at hpos
+    exact hpos.trans_le (eval_mono large.le blocks)
+  have hmod : 10^k ≡ a [MOD (10^k-a)] := by
+    have eq : 10^k = a + (10^k-a) := by omega
+    unfold Nat.ModEq
+    conv_lhs => rw [eq]
+    simp
+  have eq_mod := Nat.ofDigits_modEq' _ _ _ hmod blocks
+  rw [← w, hw] at eq_mod
+  have hdvd : (10^k-a) ∣ m := by
+    have hprod : (10^k-a) ∣ multiplier a * (10^k-a) := dvd_mul_left _ _
+    have hzero := Nat.mod_eq_zero_of_dvd hprod
+    exact Nat.dvd_of_mod_eq_zero (Eq.trans eq_mod hzero)
+  have small : ∀ d ∈ raw.flatten, d ≤ 1 := by
+    intro d hd
+    obtain ⟨l, hl, hmem⟩ := List.mem_flatten.mp hd
+    obtain ⟨j,_,rfl⟩ := List.mem_map.mp hl
+    obtain ⟨i,_,rfl⟩ := List.mem_map.mp hmem
+    simp only [bit]
+    split <;> decide
+  have len : raw.flatten.length = 4*k := by
+    simp [raw, block, Function.comp_def]
+    omega
+  refine ⟨m,hpositive,hdvd,?_,of_binary _ small⟩
+  rw [←len]
+  exact Nat.ofDigits_lt_base_pow_length (by decide) (fun d hd => by have := small d hd; omega)
 
-end OMAa4290H1
+theorem below_record (a k : ℕ) (ha : 2 ≤ a) (hb : a ≤ 9) (hk : 5 ≤ k) :
+    ∃ m < (10^(9*k)-1)/9, 0 < m ∧ (10^k-a) ∣ m ∧
+      ∀ d ∈ Nat.digits 10 m, d = 0 ∨ d = 1 := by
+  obtain ⟨m, hp, hd, hlt, bits⟩ := witness a k ha hb hk
+  have hg : (∑ i ∈ range (9*k), 10^i) = (10^(9*k)-1)/9 := by
+    simpa using Nat.geomSum_eq (m := 10) (by decide) (9*k)
+  have hmax : 10^(4*k) ≤ (10^(9*k)-1)/9 := by
+    rw [← hg]
+    exact single_le_sum (fun i _ => Nat.zero_le (10^i)) (mem_range.mpr (by omega))
+  exact ⟨m,hlt.trans_le hmax,hp,hd,bits⟩
 
-open OMAa4290H1 in
-theorem OMA.solution : OMA.R_OeisA4290_conjecture_R1_H1_R1_H3_R1_H4_R1.H1 := by
-  intro a j ha hb hj
-  have hR := rep_spec j
-  have hR5 := rep_ge hj
-  interval_cases a
-  · exact near 2 j 1 hj (by norm_num) [(true, 1), (false, 0), (false, 0), (true, 0)] (by decide)
-      (by decide) (by simp only [List.map, blk, horner]; omega)
-      (by simp only [List.map, blk, horner]; omega)
-  · exact near 3 j 4 hj (by norm_num) [(false, 1), (false, 0), (true, 1), (true, 0)] (by decide)
-      (by decide) (by simp only [List.map, blk, horner]; omega)
-      (by simp only [List.map, blk, horner]; omega)
-  · exact near 4 j 9 hj (by norm_num) [(true, 11), (false, 0), (true, 1), (true, 0)] (by decide)
-      (by decide) (by simp only [List.map, blk, horner]; omega)
-      (by simp only [List.map, blk, horner]; omega)
-  · exact near 5 j 14 hj (by norm_num) [(true, 11), (false, 11), (false, 1), (true, 1)] (by decide)
-      (by decide) (by simp only [List.map, blk, horner]; omega)
-      (by simp only [List.map, blk, horner]; omega)
-  · exact near 6 j 4 hj (by norm_num) [(false, 10), (false, 1), (true, 1)] (by decide)
-      (by decide) (by simp only [List.map, blk, horner]; omega)
-      (by simp only [List.map, blk, horner]; omega)
-  · exact near 7 j 305 hj (by norm_num)
-      [(true, 10), (false, 111), (false, 101), (true, 1), (true, 10), (false, 1)] (by decide)
-      (by decide) (by simp only [List.map, blk, horner]; omega)
-      (by simp only [List.map, blk, horner]; omega)
-  · exact near 8 j 513 hj (by norm_num)
-      [(true, 111), (true, 11), (false, 11), (true, 0), (true, 1)] (by decide)
-      (by decide) (by simp only [List.map, blk, horner]; omega)
-      (by simp only [List.map, blk, horner]; omega)
-  · exact near 9 j 1 hj (by norm_num) [(false, 1), (true, 1)] (by decide)
-      (by decide) (by simp only [List.map, blk, horner]; omega)
-      (by simp only [List.map, blk, horner]; omega)
+end NearDecade
+
+theorem OMA.solution : OMA.R_OeisA4290_conjecture_R1_H1_R1_H3_R1_H4_R1.H1 := NearDecade.below_record
