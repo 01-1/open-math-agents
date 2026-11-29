@@ -16,6 +16,7 @@ private lemma witnesses_card : witnesses.card = 16 := by
 private lemma digits_len_4416662 : (Nat.digits 10 4416662).length = 7 := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 private lemma witnesses_subset :
     witnesses ⊆
       (Finset.Icc 1 9 ×ˢ Finset.Icc 0 9).filter (fun rs =>
