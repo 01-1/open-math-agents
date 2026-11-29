@@ -426,3 +426,4 @@ theorem upz1052_six : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFacto
 end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R1_H2_R1_H2_R1.H1 := OMA.Helpers.upz1052_six
+-- Re-run after the statement or reduction merged upstream.
