@@ -162,10 +162,11 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H
   refine ⟨max A₁ (max A₂ (max A₃ A₄)), ?_⟩
   intro n hn hnsq S hS hlarge hprod ha4 h4a hord hodd h3 hferm hoddpart hsum hz hcard
   let a := padicValNat 2 n
+  have ha_def : a = padicValNat 2 n := rfl
   have ha_ne : a ≠ 0 := by omega
   have h2sq : 2 ^ 2 ∣ a := by
     obtain ⟨c, hc⟩ := h4a
-    exact ⟨c, hc⟩
+    exact ⟨c, by rw [ha_def, hc]; norm_num⟩
   have hs2 : 2 ≤ a.factorization 2 :=
     (Nat.prime_two.pow_dvd_iff_le_factorization ha_ne).mp h2sq
   have ha_eq : 2 ^ a.factorization 2 * ordCompl[2] a = a :=
@@ -179,18 +180,18 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H
       a.factorization 2 = 4 ∨ 5 ≤ a.factorization 2 := by
     omega
   rcases hs_cases with hs | hs | hs | hs5
-  · obtain ⟨m, hm⟩ := hodd
+  · obtain ⟨m, hm⟩ := id hodd
     change ordCompl[2] a = 2 * m + 1 at hm
     have ha_val : 4 * (2 * m + 1) = a := by
       have htmp := ha_eq
-      rw [hs, hm] at htmp
-      exact htmp
+      rw [hm, hs] at htmp
+      simpa using htmp
     have ha8 : a % 8 = 4 := by omega
     have hodd17 : 17 ∣ n / 2 ^ a := by
       have htmp := hoddpart
       change 2 ^ (2 ^ a.factorization 2) + 1 ∣ n / 2 ^ a at htmp
       rw [hs] at htmp
-      exact htmp
+      simpa using htmp
     have h17n : 17 ∣ n := dvd_of_dvd_odd_part hodd17
     have hp17 : Nat.Prime 17 := by norm_num
     have hfac17 : n.factorization 17 = 1 := by
@@ -204,23 +205,23 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H
       omega
     exact (hA₁ n hn hnsq S hS hlarge hprod ha4 ha8 hord hodd h3 hfac17 hsum
       ⟨z, hzS, hzpr, hz137, hz24, hzdvd, hzev, hzv2⟩ hcard).trans (le_max_left _ _)
-  · obtain ⟨m, hm⟩ := hodd
+  · obtain ⟨m, hm⟩ := id hodd
     change ordCompl[2] a = 2 * m + 1 at hm
     have ha_val : 8 * (2 * m + 1) = a := by
       have htmp := ha_eq
-      rw [hs, hm] at htmp
-      exact htmp
+      rw [hm, hs] at htmp
+      simpa using htmp
     have ha16 : a % 16 = 8 := by omega
     have hodd257 : 257 ∣ n / 2 ^ a := by
       have htmp := hoddpart
       change 2 ^ (2 ^ a.factorization 2) + 1 ∣ n / 2 ^ a at htmp
       rw [hs] at htmp
-      exact htmp
+      simpa using htmp
     have h257n : 257 ∣ n := dvd_of_dvd_odd_part hodd257
     have h16z : 16 ∣ z - 1 := by
       have htmp := hdivz
       rw [hs] at htmp
-      exact htmp
+      simpa using htmp
     have hz48 : z % 48 = 17 := by
       obtain ⟨k, hk⟩ := h16z
       omega
@@ -228,23 +229,23 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H
     exact (hA₂ n hn hnsq S hS hlarge hprod ha4 ha16 hord hodd h3 h257n hsum
       ⟨z, hzS, hzpr, hz257, hz48, hzdvd, hzev, hzv2⟩ hcard).trans
       ((le_max_left _ _).trans (le_max_right _ _))
-  · obtain ⟨m, hm⟩ := hodd
+  · obtain ⟨m, hm⟩ := id hodd
     change ordCompl[2] a = 2 * m + 1 at hm
     have ha_val : 16 * (2 * m + 1) = a := by
       have htmp := ha_eq
-      rw [hs, hm] at htmp
-      exact htmp
+      rw [hm, hs] at htmp
+      simpa using htmp
     have ha32 : a % 32 = 16 := by omega
     have hodd65537 : 65537 ∣ n / 2 ^ a := by
       have htmp := hoddpart
       change 2 ^ (2 ^ a.factorization 2) + 1 ∣ n / 2 ^ a at htmp
       rw [hs] at htmp
-      exact htmp
+      simpa using htmp
     have h65537n : 65537 ∣ n := dvd_of_dvd_odd_part hodd65537
     have h32z : 32 ∣ z - 1 := by
       have htmp := hdivz
       rw [hs] at htmp
-      exact htmp
+      simpa using htmp
     have h16z : 16 ∣ z - 1 := (show 16 ∣ 32 by decide).trans h32z
     have hz96 : z % 96 = 65 := by
       obtain ⟨k, hk⟩ := h32z
