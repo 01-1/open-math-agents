@@ -76,3 +76,64 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   printf '1 %s m1\n2 %s m2\n2 %s m3\n' "$lost" "$reviewed" "$lost" > "$BC/expected"
   cmp "$BC/expected" "$BC/new.txt"
 )
+
+# Two shards exchange only complete, unambiguous file routes. Even on a
+# consumer, pick() sees only metadata derived from that shard's own Git refs.
+(
+  export PATH="$scratch/offline:$PATH"
+  m1=$(printf '%040d' 11); m2=$(printf '%040d' 12)
+  path=proofs/a.lean
+  own=$(python3 -I -c 'import sys,zlib;print(zlib.crc32(sys.argv[1].encode())%2)' "$path")
+  other=$((1-own))
+  printf '%s\t%s\t2\t1\t%s\t1\n' "$m1" "$lost" "$path" > "$BC/meta.tsv"
+  printf '%s\t%s\t2\t1\t%s\t1' "$m2" "$lost" "$path" >> "$BC/meta.tsv"
+  python3 -I "$repo/tools/batch_routes.py" publish "$BC/meta.tsv" "$BC/routes.tsv" "$own" 2
+  printf '%s\t%s\t%s\n' "$m1" "$lost" "$path" > "$BC/expected"
+  cmp "$BC/expected" "$BC/routes.tsv"
+  python3 -I "$repo/tools/batch_routes.py" load "$BC/routes.tsv" "$BC/other_routes.tsv" "$own" 2
+  [[ ! -s "$BC/other_routes.tsv" ]]
+  python3 -I "$repo/tools/batch_routes.py" load "$BC/routes.tsv" "$BC/other_routes.tsv" "$other" 2
+  printf '%s\t%s\n' "$m1" "$lost" > "$BC/expected"; cmp "$BC/expected" "$BC/other_routes.tsv"
+  : > "$BC/meta.tsv"; : > "$BC/rej.tsv"; : > "$BC/reviewed.tsv"
+  printf '1 %s %s\n2 %s %s\n3 %s %s\n' "$lost" "$m1" "$queued" "$m1" "$lost" "$m2" > "$BC/open.txt"
+  describe
+  tail -n +2 "$BC/open.txt" > "$BC/expected"; cmp "$BC/expected" "$BC/new.txt"
+  printf '%s\t%s\tproofs/other.lean\n' "$m1" "$lost" >> "$BC/routes.tsv"
+  python3 -I "$repo/tools/batch_routes.py" load "$BC/routes.tsv" "$BC/other_routes.tsv" "$other" 2
+  [[ ! -s "$BC/other_routes.tsv" ]]
+  describe; cmp "$BC/open.txt" "$BC/new.txt"
+)
+
+# An unavailable pinned commit sends only its chunk through named refs. A ref
+# that moved during either fetch is never described as the earlier merge.
+(
+  remote="$scratch/remote"; WS="$scratch/fetcher"; SHARDS=8; SHARD=0
+  git init -q "$remote"; git init -q "$WS"
+  git -C "$remote" config user.name Replay; git -C "$remote" config user.email replay@example.com
+  git -C "$remote" commit -q --allow-empty -m base
+  git -C "$remote" checkout -q -b submitted
+  mkdir "$remote/proofs"; echo proof > "$remote/proofs/example.lean"
+  git -C "$remote" add proofs && git -C "$remote" commit -qm submission
+  head=$(git -C "$remote" rev-parse HEAD)
+  git -C "$remote" checkout -q --detach HEAD^
+  git -C "$remote" merge -q --no-ff submitted -m merge
+  merged=$(git -C "$remote" rev-parse HEAD)
+  git -C "$remote" update-ref refs/pull/10/merge "$merged"
+  git -C "$remote" update-ref refs/pull/11/merge "$merged"
+  git -C "$WS" remote add origin "file://$remote"
+  : > "$BC/meta.tsv"; : > "$BC/rej.tsv"; : > "$BC/reviewed.tsv"; : > "$BC/other_routes.tsv"
+  printf '10 %s %s\n' "$head" "$merged" > "$BC/open.txt"
+  describe
+  [[ $(git -C "$WS" rev-parse refs/oma/m/10) = "$merged" ]]
+  cut -f1,2,4,5,6 "$BC/meta.tsv" > "$BC/actual"
+  printf '%s\t%s\t1\tproofs/example.lean\t1\n' "$merged" "$head" > "$BC/expected"
+  cmp "$BC/expected" "$BC/actual"
+  git -C "$WS" update-ref -d refs/oma/m/10
+  : > "$BC/meta.tsv"
+  absent=$(printf '%040d' 999)
+  printf '11 %s %s\n' "$head" "$absent" >> "$BC/open.txt"
+  describe
+  [[ $(git -C "$WS" rev-parse refs/oma/m/10) = "$merged" && $(git -C "$WS" rev-parse refs/oma/m/11) = "$merged" ]]
+  [[ $(cat "$BC/new_m.txt") = "$merged" ]]
+  cut -f1,2,4,5,6 "$BC/meta.tsv" > "$BC/actual"; cmp "$BC/expected" "$BC/actual"
+)
