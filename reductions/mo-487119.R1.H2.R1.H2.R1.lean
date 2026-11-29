@@ -2,8 +2,8 @@ import OMAReductions.R_mo_487119_R1_H2_R1
 import Mathlib
 
 /-! Hard-core reduction of mo-487119.R1.H2.R1.H2 (finalB k = k forces k prime, k odd, k ≠ 1).
-Owner decision 2026-11-29: the clause against a hypothesis that restricts the problem to its hard
-cases is waived for this step. H1 and H2 are the remaining hard cases; main proves every other case.
+H1 and H2 are the remaining hard cases; main proves every other case. No waiver of the reduction
+guard applies (an earlier header wrongly claimed one).
 The orbit is d_0 = 1, d_(i+1) = d_i + 1 + gcd(d_i, n), written inline as an iterate.
 
 main proves, for odd composite k: 3 ∣ k (T3.three_dvd); k % 3 = 2 (mod3_two); 5 ∣ k (F5.five_dvd);
