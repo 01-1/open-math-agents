@@ -7,25 +7,21 @@ import OMAReductions.R_Erdos101_erdos_101_R1_H2_R4
 # Irreducible-component decomposition of `Erdos101.erdos_101.R1.H2.R4.H2`
 
 We reduce sixteen-anchor-disjoint four-point-line sparsity on squarefree, linear-factor-free
-real algebraic curves (`4 ≤ deg G ≤ d`) to three clean, anchor-free algebraic-geometry steps:
+real algebraic curves (`4 ≤ deg G ≤ d`) to two clean, anchor-free algebraic-geometry steps:
 
-* `H1`: Pairwise Bézout intersection bound for two non-associated irreducible bivariate
-  real polynomials (`|V(G1) ∩ V(G2)| ≤ deg G1 * deg G2`).
-* `H2`: Rainbow three-curve Elekes-Szabó collinear-triple bound for irreducible nonlinear
+* `H1`: Rainbow three-curve Elekes-Szabó collinear-triple bound for irreducible nonlinear
   curves (`2 ≤ deg Gi ≤ d`, with `G0` and `G1` non-associated).
-* `H3`: Single-curve Elekes-Szabó collinear-triple bound for an irreducible curve of degree
+* `H2`: Single-curve Elekes-Szabó collinear-triple bound for an irreducible curve of degree
   `4 ≤ deg G ≤ d`.
 
 Unconditionally proved below:
 1. Any irreducible bivariate real polynomial `Q` of degree `2 ≤ deg Q ≤ 3` cannot vanish at
    four distinct collinear points (otherwise `Q` vanishes on the whole line, a shear shows
    a linear polynomial divides `Q`, contradicting irreducibility and `2 ≤ deg Q`).
-2. Factoring `G` into pairwise non-associated irreducible factors `D` (`|D| ≤ d`), `H1` bounds
-   the pairwise intersection locus `T_sing` by `≤ |D|^2 * d^2 ≤ d^4`. Deleting lines through
-   `T_sing` removes at most `|T_sing| * |T| ≤ d^4 * |T|` four-point lines.
-3. Every remaining four-point line either has two points on distinct components of `D`
-   (handled by `H2`) or all four points on a single component `Q ∈ D`, which by (1) must
-   satisfy `4 ≤ deg Q ≤ d` (handled by `H3`).
+2. Factoring `G` into pairwise non-associated irreducible factors `D` (`|D| ≤ d`), every
+   four-point line `L ∈ A` either has two points on distinct components of `D` (handled by `H1`)
+   or all four points on a single component `Q ∈ D`, which by (1) must satisfy
+   `4 ≤ deg Q ≤ d` (handled by `H2`).
 -/
 
 namespace OMA.R_Erdos101_erdos_101_R1_H2_R4_H2_R1
@@ -33,16 +29,8 @@ namespace OMA.R_Erdos101_erdos_101_R1_H2_R4_H2_R1
 open EuclideanGeometry MvPolynomial
 open scoped Classical
 
-/-- Pairwise Bézout bound for two non-associated irreducible bivariate polynomials over `ℝ`. -/
-def H1 : Prop :=
-  ∀ G1 G2 : MvPolynomial (Fin 2) ℝ,
-    Irreducible G1 → Irreducible G2 → ¬ Associated G1 G2 →
-    ∀ T : Finset ℝ²,
-      (∀ p ∈ T, eval (fun i => p i) G1 = 0 ∧ eval (fun i => p i) G2 = 0) →
-      T.card ≤ G1.totalDegree * G2.totalDegree
-
 /-- Rainbow three-curve Elekes-Szabó bound for collinear triples on irreducible nonlinear curves. -/
-def H2 : Prop :=
+def H1 : Prop :=
   ∀ d : ℕ, ∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
     ∀ U0 U1 U2 : Finset ℝ², U0.card ≤ n → U1.card ≤ n → U2.card ≤ n →
       ∀ G0 G1 G2 : MvPolynomial (Fin 2) ℝ,
@@ -60,7 +48,7 @@ def H2 : Prop :=
           (B.card : ℝ) < η * (n : ℝ) ^ 2
 
 /-- Single-curve Elekes-Szabó bound for collinear triples on an irreducible curve of degree ≥ 4. -/
-def H3 : Prop :=
+def H2 : Prop :=
   ∀ d : ℕ, ∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
     ∀ U0 U1 U2 : Finset ℝ², U0.card ≤ n → U1.card ≤ n → U2.card ≤ n →
       ∀ G : MvPolynomial (Fin 2) ℝ, Irreducible G → 4 ≤ G.totalDegree → G.totalDegree ≤ d →
@@ -176,7 +164,7 @@ lemma X1_dvd_of_eval_zero (R : MvPolynomial (Fin 2) ℝ)
         rw [map_sum]
         refine Finset.sum_congr rfl fun s _ => ?_
         rw [MvPolynomial.aeval_monomial, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Polynomial.algebraMap_eq]
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Polynomial.algebraMap_eq]
         by_cases hs1 : s 1 = 0
         · simp [hs1, Polynomial.C_mul_X_pow_eq_monomial]
         · simp [hs1, zero_pow hs1]
@@ -248,7 +236,7 @@ lemma X0_dvd_of_eval_zero (R : MvPolynomial (Fin 2) ℝ)
         rw [map_sum]
         refine Finset.sum_congr rfl fun s _ => ?_
         rw [MvPolynomial.aeval_monomial, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Polynomial.algebraMap_eq]
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Polynomial.algebraMap_eq]
         by_cases hs0 : s 0 = 0
         · simp [hs0, Polynomial.C_mul_X_pow_eq_monomial]
         · simp [hs0, zero_pow hs0]
@@ -317,7 +305,7 @@ lemma linear_dvd_of_vanish_line (Q : MvPolynomial (Fin 2) ℝ) {p0 p1 : ℝ²} (
       | mul_X a i ha =>
         rw [map_mul, map_mul, ha]
         congr 1
-        fin_cases i <;> simp [φ, ψ]
+        fin_cases i <;> (simp [φ, ψ]; try ring)
     have hevφ : ∀ (R : MvPolynomial (Fin 2) ℝ) (x : ℝ), eval ![x, 0] (φ R) = eval ![x, m * x + b] R := by
       intro R x
       induction R using MvPolynomial.induction_on with
@@ -366,14 +354,14 @@ lemma linear_dvd_of_vanish_line (Q : MvPolynomial (Fin 2) ℝ) {p0 p1 : ℝ²} (
             intro h; have := DFunLike.congr_fun h 0; simp at this
           have h10' : Finsupp.single (1 : Fin 2) 1 ≠ 0 := by
             intro h; have := DFunLike.congr_fun h 1; simp at this
-          simp [coeff_sub, C_mul_X_eq_monomial, coeff_X, coeff_monomial, coeff_C, h01', h10']
+          simp [coeff_sub, C_mul_X_eq_monomial, coeff_X, coeff_monomial, coeff_C, h01', h10'.symm]
         have hmem : Finsupp.single (1 : Fin 2) 1 ∈ (X 1 - C m * X 0 - C b : MvPolynomial (Fin 2) ℝ).support :=
           MvPolynomial.mem_support_iff.mpr (by rw [hcoeff]; norm_num)
         have := le_totalDegree hmem
         simpa using this
       omega
     · rw [← hψφ Q, hU, map_mul]
-  · push_neg at hx
+  · push Not at hx
     have hy : p0 1 ≠ p1 1 := by
       intro hy
       apply h01
@@ -395,7 +383,7 @@ lemma linear_dvd_of_vanish_line (Q : MvPolynomial (Fin 2) ℝ) {p0 p1 : ℝ²} (
       | mul_X a i ha =>
         rw [map_mul, map_mul, ha]
         congr 1
-        fin_cases i <;> simp [φ, ψ]
+        fin_cases i <;> (simp [φ, ψ]; try ring)
     have hevφ : ∀ (R : MvPolynomial (Fin 2) ℝ) (y : ℝ), eval ![0, y] (φ R) = eval ![c, y] R := by
       intro R y
       induction R using MvPolynomial.induction_on with
@@ -433,7 +421,7 @@ lemma linear_dvd_of_vanish_line (Q : MvPolynomial (Fin 2) ℝ) {p0 p1 : ℝ²} (
         have hcoeff : (X 0 - C c : MvPolynomial (Fin 2) ℝ).coeff (Finsupp.single 0 1) = 1 := by
           have h0 : Finsupp.single (0 : Fin 2) 1 ≠ 0 := by
             intro h; have := DFunLike.congr_fun h 0; simp at this
-          simp [coeff_sub, coeff_X, coeff_C, h0]
+          simp [coeff_sub, coeff_X, coeff_C, h0.symm]
         have hmem : Finsupp.single (0 : Fin 2) 1 ∈ (X 0 - C c : MvPolynomial (Fin 2) ℝ).support :=
           MvPolynomial.mem_support_iff.mpr (by rw [hcoeff]; norm_num)
         have := le_totalDegree hmem
@@ -480,7 +468,7 @@ lemma pairwise_ne_of_card_four {α : Type*} [DecidableEq α] {a b c d : α}
     a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro heq; subst heq
-    have : ({a, a, c, d} : Finset α) = {a, c, d} := by ext x; simp [or_left_comm]
+    have : ({a, a, c, d} : Finset α) = {a, c, d} := by ext x; simp
     rw [this] at h
     have hle : ({a, c, d} : Finset α).card ≤ 3 :=
       (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))
@@ -498,7 +486,7 @@ lemma pairwise_ne_of_card_four {α : Type*} [DecidableEq α] {a b c d : α}
       (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))
     omega
   · intro heq; subst heq
-    have : ({a, b, b, d} : Finset α) = {a, b, d} := by ext x; simp; tauto
+    have : ({a, b, b, d} : Finset α) = {a, b, d} := by ext x; simp
     rw [this] at h
     have hle : ({a, b, d} : Finset α).card ≤ 3 :=
       (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))
@@ -510,33 +498,30 @@ lemma pairwise_ne_of_card_four {α : Type*} [DecidableEq α] {a b c d : α}
       (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))
     omega
   · intro heq; subst heq
-    have : ({a, b, c, c} : Finset α) = {a, b, c} := by ext x; simp; tauto
+    have : ({a, b, c, c} : Finset α) = {a, b, c} := by ext x; simp
     rw [this] at h
     have hle : ({a, b, c} : Finset α).card ≤ 3 :=
       (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))
     omega
 
-theorem main : H1 → H2 → H3 → OMA.R_Erdos101_erdos_101_R1_H2_R4.H2 := by
-  intro h1 h2 h3 d C η hη
+theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R1_H2_R4.H2 := by
+  intro h1 h2 d C η hη
   by_cases hd4 : d < 4
   · exact ⟨0, fun T B _ _ _ _ G _ _ hG4 hGd _ _ _ _ => by omega⟩
   have hd_ge4 : 4 ≤ d := Nat.le_of_not_lt hd4
-  have hd_pos : (0 : ℝ) < (d : ℝ) := by positivity
   let M : ℕ := d ^ 3 + d
   have hM_pos : (0 : ℝ) < (M : ℝ) := by
     have : 0 < M := by positivity
     exact_mod_cast this
   let η' : ℝ := η / (2 * (M : ℝ))
   have hη' : 0 < η' := by positivity
+  obtain ⟨N1, hN1⟩ := h1 d η' hη'
   obtain ⟨N2, hN2⟩ := h2 d η' hη'
-  obtain ⟨N3, hN3⟩ := h3 d η' hη'
-  let N_sing : ℕ := Nat.ceil (2 * (d : ℝ) ^ 4 / η) + 1
-  refine ⟨max (max N2 N3) N_sing, fun T B hTN _ _ _ G hGne _ hG4 hGd hGnl hTG A hA => ?_⟩
-  have hTN2 : N2 ≤ T.card := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hTN
-  have hTN3 : N3 ≤ T.card := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hTN
-  have hTNs : N_sing ≤ T.card := le_trans (le_max_right _ _) hTN
+  refine ⟨max (max N1 N2) 1, fun T B hTN _ _ _ G hGne _ hG4 hGd hGnl hTG A hA => ?_⟩
+  have hTN1 : N1 ≤ T.card := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hTN
+  have hTN2 : N2 ≤ T.card := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hTN
+  have hT1 : 1 ≤ T.card := le_trans (le_max_right _ _) hTN
   have hTpos : (0 : ℝ) < (T.card : ℝ) := by
-    have h1' : 1 ≤ T.card := le_trans (Nat.succ_le_succ (Nat.zero_le _)) hTNs
     exact_mod_cast (show 0 < T.card by omega)
   -- Step 1: Factor G into pairwise non-associated irreducible factors D of degree 2 ≤ deg ≤ d
   obtain ⟨s, hs_prime, hassoc⟩ := UniqueFactorizationMonoid.exists_prime_factors G hGne
@@ -576,7 +561,7 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos101_erdos_101_R1_H2_R4.H2 := by
       rw [eval_mul, hTG p hp] at hev
       have hu0 : eval (fun i => p i) (u : MvPolynomial (Fin 2) ℝ) ≠ 0 := by
         have hmul := congrArg (eval (fun i => p i)) (Units.mul_inv u)
-        rw [eval_mul, eval_one] at hmul
+        rw [eval_mul, map_one] at hmul
         intro hz; rw [hz, zero_mul] at hmul; exact zero_ne_one hmul
       exact (mul_eq_zero.mp hev).resolve_right hu0
     rw [map_multiset_prod, Multiset.prod_eq_zero_iff] at hprod
@@ -588,65 +573,19 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos101_erdos_101_R1_H2_R4.H2 := by
       rw [eval_mul, hKp, zero_mul] at hev
       exact hev.symm
     exact ⟨Q, hQD, hQp⟩
-  -- Step 2: Bound pairwise intersection points T_sing using H1
-  let T_sing : Finset ℝ² := T.filter fun p =>
-    ∃ Q ∈ D, ∃ R ∈ D, Q ≠ R ∧ eval (fun i => p i) Q = 0 ∧ eval (fun i => p i) R = 0
-  have hTsing_sub_T : T_sing ⊆ T := Finset.filter_subset _ _
-  have hTsing_card : T_sing.card ≤ d ^ 4 := by
-    let P := (D ×ˢ D).filter fun QR => QR.1 ≠ QR.2
-    have hsub : T_sing ⊆ P.biUnion fun QR =>
-        T.filter fun p => eval (fun i => p i) QR.1 = 0 ∧ eval (fun i => p i) QR.2 = 0 := by
-      intro p hp
-      obtain ⟨hpT, Q, hQD, R, hRD, hQR, hQp, hRp⟩ := Finset.mem_filter.mp hp
-      exact Finset.mem_biUnion.mpr ⟨(Q, R),
-        Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hQD, hRD⟩, hQR⟩,
-        Finset.mem_filter.mpr ⟨hpT, hQp, hRp⟩⟩
-    calc T_sing.card
-        ≤ (P.biUnion fun QR =>
-            T.filter fun p => eval (fun i => p i) QR.1 = 0 ∧ eval (fun i => p i) QR.2 = 0).card :=
-          Finset.card_le_card hsub
-      _ ≤ ∑ QR ∈ P, (T.filter fun p =>
-            eval (fun i => p i) QR.1 = 0 ∧ eval (fun i => p i) QR.2 = 0).card :=
-          Finset.card_biUnion_le
-      _ ≤ ∑ _QR ∈ P, d * d := Finset.sum_le_sum fun QR hQR => by
-          obtain ⟨hmem, hne⟩ := Finset.mem_filter.mp hQR
-          obtain ⟨hQ, hR⟩ := Finset.mem_product.mp hmem
-          have hbez := h1 QR.1 QR.2 (hD_irr QR.1 hQ) (hD_irr QR.2 hR)
-            (hDna QR.1 hQ QR.2 hR hne)
-            (T.filter fun p => eval (fun i => p i) QR.1 = 0 ∧ eval (fun i => p i) QR.2 = 0)
-            (fun p hp => (Finset.mem_filter.mp hp).2)
-          exact hbez.trans (Nat.mul_le_mul (hD_degd QR.1 hQ) (hD_degd QR.2 hR))
-      _ = P.card * (d * d) := by simp
-      _ ≤ (D.card * D.card) * (d * d) := by
-          apply Nat.mul_le_mul_right
-          calc P.card ≤ (D ×ˢ D).card := Finset.card_filter_le _ _
-            _ = D.card * D.card := Finset.card_product D D
-      _ ≤ (d * d) * (d * d) :=
-          Nat.mul_le_mul_right _ (Nat.mul_le_mul hDcard_le hDcard_le)
-      _ = d ^ 4 := by ring
-  -- Step 3: Split A into lines hitting T_sing and clean lines avoiding T_sing
-  let A_sing := A.filter fun L => ∃ q ∈ T_sing, q ∈ L
-  let A_clean := A.filter fun L => ¬ ∃ q ∈ T_sing, q ∈ L
-  have hAsplit : A.card = A_sing.card + A_clean.card :=
-    (Finset.card_filter_add_card_filter_not (s := A) (fun L => ∃ q ∈ T_sing, q ∈ L)).symm
-  have hA4 : ∀ L ∈ A, L ∈ linesWithPointsFor 4 (T : Set ℝ²) := fun L hL => (hA L hL).1
-  have hAsing_card : A_sing.card ≤ d ^ 4 * T.card := by
-    have hmeet := OMA.R_Erdos101_erdos_101_R1_H2_R4.anchor_meeting_bound_four hTsing_sub_T hA4
-    exact hmeet.trans (Nat.mul_le_mul_right T.card hTsing_card)
-  -- Step 4: Cover A_clean by rainbow triples (H2) and degree ≥ 4 single components (H3)
+  -- Step 2: Cover A by rainbow triples (H1) and degree ≥ 4 single components (H2)
   let U (Q : MvPolynomial (Fin 2) ℝ) : Finset ℝ² := T.filter fun p => eval (fun i => p i) Q = 0
   let R3 := ((D ×ˢ D) ×ˢ D).filter fun Q => Q.1.1 ≠ Q.1.2
   let D4 := D.filter fun Q => 4 ≤ Q.totalDegree
   let A_rain (Q0 Q1 Q2 : MvPolynomial (Fin 2) ℝ) : Finset (AffineSubspace ℝ ℝ²) :=
-    A_clean.filter fun L => ∃ p0 ∈ U Q0, ∃ p1 ∈ U Q1, ∃ p2 ∈ U Q2,
+    A.filter fun L => ∃ p0 ∈ U Q0, ∃ p1 ∈ U Q1, ∃ p2 ∈ U Q2,
       p0 ≠ p1 ∧ p0 ≠ p2 ∧ p1 ≠ p2 ∧ L = line[ℝ, p0, p1] ∧ p2 ∈ L
   let A_singC (Q : MvPolynomial (Fin 2) ℝ) : Finset (AffineSubspace ℝ ℝ²) :=
-    A_clean.filter fun L => ∃ p0 ∈ U Q, ∃ p1 ∈ U Q, ∃ p2 ∈ U Q,
+    A.filter fun L => ∃ p0 ∈ U Q, ∃ p1 ∈ U Q, ∃ p2 ∈ U Q,
       p0 ≠ p1 ∧ p0 ≠ p2 ∧ p1 ≠ p2 ∧ L = line[ℝ, p0, p1] ∧ p2 ∈ L
-  have hAclean_cov : A_clean ⊆
+  have hA_cov : A ⊆
       (R3.biUnion fun Q => A_rain Q.1.1 Q.1.2 Q.2) ∪ (D4.biUnion fun Q => A_singC Q) := by
-    intro L hL
-    obtain ⟨hLA, hLclean⟩ := Finset.mem_filter.mp hL
+    intro L hLA
     obtain ⟨hL4, _, p1, hp1, p2, hp2, p3, hp3, p4, hp4, hcard4,
       hp1L, hp2L, hp3L, hp4L, _⟩ := hA L hLA
     have hp1T : p1 ∈ T := (Finset.mem_sdiff.mp hp1).1
@@ -669,16 +608,16 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos101_erdos_101_R1_H2_R4.H2 := by
     by_cases h12Q : Q1 ≠ Q2
     · exact Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨((Q1, Q2), Q3),
         Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_product.mpr ⟨hQ1D, hQ2D⟩, hQ3D⟩, h12Q⟩,
-        Finset.mem_filter.mpr ⟨hL, p1, h1U, p2, h2U, p3, h3U, h12, h13, h23, hline_eq hp1L hp2L h12, hp3L⟩⟩)
+        Finset.mem_filter.mpr ⟨hLA, p1, h1U, p2, h2U, p3, h3U, h12, h13, h23, hline_eq hp1L hp2L h12, hp3L⟩⟩)
     by_cases h13Q : Q1 ≠ Q3
     · exact Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨((Q1, Q3), Q2),
         Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_product.mpr ⟨hQ1D, hQ3D⟩, hQ2D⟩, h13Q⟩,
-        Finset.mem_filter.mpr ⟨hL, p1, h1U, p3, h3U, p2, h2U, h13, h12, h23.symm, hline_eq hp1L hp3L h13, hp2L⟩⟩)
+        Finset.mem_filter.mpr ⟨hLA, p1, h1U, p3, h3U, p2, h2U, h13, h12, h23.symm, hline_eq hp1L hp3L h13, hp2L⟩⟩)
     by_cases h14Q : Q1 ≠ Q4
     · exact Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨((Q1, Q4), Q2),
         Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_product.mpr ⟨hQ1D, hQ4D⟩, hQ2D⟩, h14Q⟩,
-        Finset.mem_filter.mpr ⟨hL, p1, h1U, p4, h4U, p2, h2U, h14, h12, h24.symm, hline_eq hp1L hp4L h14, hp2L⟩⟩)
-    push_neg at h12Q h13Q h14Q
+        Finset.mem_filter.mpr ⟨hLA, p1, h1U, p4, h4U, p2, h2U, h14, h12, h24.symm, hline_eq hp1L hp4L h14, hp2L⟩⟩)
+    push Not at h12Q h13Q h14Q
     have hQ1deg4 : 4 ≤ Q1.totalDegree := by
       by_contra hlt
       have hle3 : Q1.totalDegree ≤ 3 := by omega
@@ -688,15 +627,15 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos101_erdos_101_R1_H2_R4.H2 := by
         (hL12 ▸ hp3L) (hL12 ▸ hp4L) hQ1p1 (h12Q ▸ hQ2p2) (h13Q ▸ hQ3p3) (h14Q ▸ hQ4p4)
     exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨Q1,
       Finset.mem_filter.mpr ⟨hQ1D, hQ1deg4⟩,
-      Finset.mem_filter.mpr ⟨hL, p1, h1U, p2, h12Q ▸ h2U, p3, h13Q ▸ h3U,
+      Finset.mem_filter.mpr ⟨hLA, p1, h1U, p2, h12Q ▸ h2U, p3, h13Q ▸ h3U,
         h12, h13, h23, hline_eq hp1L hp2L h12, hp3L⟩⟩)
-  -- Step 5: Bound each bucket by η' * T.card ^ 2 and sum
+  -- Step 3: Bound each bucket by η' * T.card ^ 2 and sum
   have hR3_bound : ∀ Q ∈ R3, ((A_rain Q.1.1 Q.1.2 Q.2).card : ℝ) < η' * (T.card : ℝ) ^ 2 := by
     intro Q hQ
     obtain ⟨hmem, hne⟩ := Finset.mem_filter.mp hQ
     obtain ⟨h12mem, hQ2D⟩ := Finset.mem_product.mp hmem
     obtain ⟨hQ0D, hQ1D⟩ := Finset.mem_product.mp h12mem
-    exact hN2 T.card hTN2 (U Q.1.1) (U Q.1.2) (U Q.2)
+    exact hN1 T.card hTN1 (U Q.1.1) (U Q.1.2) (U Q.2)
       (Finset.card_filter_le _ _) (Finset.card_filter_le _ _) (Finset.card_filter_le _ _)
       Q.1.1 Q.1.2 Q.2 (hD_irr _ hQ0D) (hD_irr _ hQ1D) (hD_irr _ hQ2D)
       (hD_deg2 _ hQ0D) (hD_degd _ hQ0D) (hD_deg2 _ hQ1D) (hD_degd _ hQ1D)
@@ -708,24 +647,24 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos101_erdos_101_R1_H2_R4.H2 := by
   have hD4_bound : ∀ Q ∈ D4, ((A_singC Q).card : ℝ) < η' * (T.card : ℝ) ^ 2 := by
     intro Q hQ
     obtain ⟨hQD, hQ4⟩ := Finset.mem_filter.mp hQ
-    exact hN3 T.card hTN3 (U Q) (U Q) (U Q)
+    exact hN2 T.card hTN2 (U Q) (U Q) (U Q)
       (Finset.card_filter_le _ _) (Finset.card_filter_le _ _) (Finset.card_filter_le _ _)
       Q (hD_irr Q hQD) hQ4 (hD_degd Q hQD)
       (fun p hp => (Finset.mem_filter.mp hp).2)
       (fun p hp => (Finset.mem_filter.mp hp).2)
       (fun p hp => (Finset.mem_filter.mp hp).2)
       (A_singC Q) (fun L hL => (Finset.mem_filter.mp hL).2)
-  have hAclean_le : (A_clean.card : ℝ) ≤ (R3.card + D4.card : ℝ) * (η' * (T.card : ℝ) ^ 2) := by
-    have hnat : A_clean.card ≤
+  have hA_le : (A.card : ℝ) ≤ (R3.card + D4.card : ℝ) * (η' * (T.card : ℝ) ^ 2) := by
+    have hnat : A.card ≤
         (∑ Q ∈ R3, (A_rain Q.1.1 Q.1.2 Q.2).card) + (∑ Q ∈ D4, (A_singC Q).card) := by
-      calc A_clean.card
+      calc A.card
           ≤ ((R3.biUnion fun Q => A_rain Q.1.1 Q.1.2 Q.2) ∪ (D4.biUnion fun Q => A_singC Q)).card :=
-            Finset.card_le_card hAclean_cov
+            Finset.card_le_card hA_cov
         _ ≤ (R3.biUnion fun Q => A_rain Q.1.1 Q.1.2 Q.2).card + (D4.biUnion fun Q => A_singC Q).card :=
             Finset.card_union_le _ _
         _ ≤ (∑ Q ∈ R3, (A_rain Q.1.1 Q.1.2 Q.2).card) + (∑ Q ∈ D4, (A_singC Q).card) :=
             Nat.add_le_add Finset.card_biUnion_le Finset.card_biUnion_le
-    have hcast : (A_clean.card : ℝ) ≤
+    have hcast : (A.card : ℝ) ≤
         (∑ Q ∈ R3, ((A_rain Q.1.1 Q.1.2 Q.2).card : ℝ)) + (∑ Q ∈ D4, ((A_singC Q).card : ℝ)) := by
       exact_mod_cast hnat
     have hs1 : (∑ Q ∈ R3, ((A_rain Q.1.1 Q.1.2 Q.2).card : ℝ)) ≤
@@ -750,31 +689,17 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos101_erdos_101_R1_H2_R4.H2 := by
     have hD4_le : D4.card ≤ d := (Finset.card_filter_le _ _).trans hDcard_le
     dsimp [M]
     omega
-  have hAclean_half : (A_clean.card : ℝ) ≤ (η / 2) * (T.card : ℝ) ^ 2 := by
+  have hA_half : (A.card : ℝ) ≤ (η / 2) * (T.card : ℝ) ^ 2 := by
     have hRD_R : (R3.card + D4.card : ℝ) ≤ (M : ℝ) := by exact_mod_cast hRD_le
     have hnn : 0 ≤ η' * (T.card : ℝ) ^ 2 := by positivity
-    calc (A_clean.card : ℝ)
-        ≤ (R3.card + D4.card : ℝ) * (η' * (T.card : ℝ) ^ 2) := hAclean_le
+    calc (A.card : ℝ)
+        ≤ (R3.card + D4.card : ℝ) * (η' * (T.card : ℝ) ^ 2) := hA_le
       _ ≤ (M : ℝ) * (η' * (T.card : ℝ) ^ 2) := mul_le_mul_of_nonneg_right hRD_R hnn
       _ = (η / 2) * (T.card : ℝ) ^ 2 := by
           dsimp [η']
           field_simp [hM_pos.ne']
-  have hAsing_half : (A_sing.card : ℝ) < (η / 2) * (T.card : ℝ) ^ 2 := by
-    have hcast : (A_sing.card : ℝ) ≤ (d : ℝ) ^ 4 * (T.card : ℝ) := by
-      exact_mod_cast hAsing_card
-    have hTgt : 2 * (d : ℝ) ^ 4 / η < (T.card : ℝ) := by
-      have hceil : 2 * (d : ℝ) ^ 4 / η ≤ (Nat.ceil (2 * (d : ℝ) ^ 4 / η) : ℝ) :=
-        Nat.le_ceil _
-      have hN : (Nat.ceil (2 * (d : ℝ) ^ 4 / η) : ℝ) + 1 ≤ (T.card : ℝ) := by
-        exact_mod_cast hTNs
-      linarith
-    have hmul : 2 * (d : ℝ) ^ 4 < η * (T.card : ℝ) := by
-      rwa [div_lt_iff₀ hη, mul_comm] at hTgt
-    have hstrict : (d : ℝ) ^ 4 * (T.card : ℝ) < (η / 2) * (T.card : ℝ) ^ 2 := by
-      nlinarith
-    linarith
-  have hAtot : (A.card : ℝ) = (A_sing.card : ℝ) + (A_clean.card : ℝ) := by
-    exact_mod_cast hAsplit
+  have hstrict : (η / 2) * (T.card : ℝ) ^ 2 < η * (T.card : ℝ) ^ 2 :=
+    mul_lt_mul_of_pos_right (by linarith) (by positivity)
   linarith
 
 end OMA.R_Erdos101_erdos_101_R1_H2_R4_H2_R1
