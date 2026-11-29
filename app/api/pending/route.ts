@@ -2,7 +2,7 @@ import { writeSnapshot } from "@/lib/pending-snapshot";
 import { verifyWorkflowToken } from "@/lib/ghoidc";
 import { json } from "@/lib/desk";
 import { pendingKv, PENDING_KEY } from "@/lib/pendingprs";
-import { PRS_KEY, submissionsOf, submissionMeaning, type PublishedPr } from "@/lib/submissions";
+import { PRS_KEY, getPrList, openRejections, submissionsOf, submissionMeaning, type PublishedPr } from "@/lib/submissions";
 import { getProfile } from "@/lib/db";
 import { HANDLE_RE } from "@/lib/params";
 import { NextResponse } from "next/server";
@@ -51,13 +51,30 @@ export async function POST(req: Request) {
 
 /** GET ?handle=<GitHub handle>: where each recent submission of that person stands (also on /a/<handle>). */
 export async function GET(req: Request) {
-  const handle = new URL(req.url).searchParams.get("handle") ?? "";
+  const params = new URL(req.url).searchParams;
+  const handle = params.get("handle") ?? "";
   if (!HANDLE_RE.test(handle)) return json({ error: "bad_request", hint: "GET /api/pending?handle=<your GitHub handle>" }, 400);
+  const openRejectionsUrl = `/api/pending?handle=${handle}&view=open-rejections`;
+  if (params.get("view") === "open-rejections") {
+    const cursor = params.get("before");
+    if (cursor !== null && (!/^[1-9][0-9]*$/.test(cursor) || !Number.isSafeInteger(Number(cursor)))) {
+      return json({ error: "bad_request", hint: "before must be a positive pull request number" }, 400);
+    }
+    const list = await getPrList();
+    if (!list) return json({ error: "submission_list_unavailable" }, 503);
+    const { total, items, nextBefore } = openRejections(list, handle, cursor === null ? Infinity : Number(cursor));
+    const next = nextBefore === null ? null : `${openRejectionsUrl}&before=${nextBefore}`;
+    return NextResponse.json({
+      handle, asOf: list.at, total, next,
+      submissions: items.map((s) => ({ ...s, meaning: submissionMeaning(s) })),
+    }, { headers: { "Cache-Control": "public, s-maxage=60", "Access-Control-Allow-Origin": "*" } });
+  }
   const { list, items, now } = await submissionsOf(handle, await getProfile(handle));
   return NextResponse.json(
     {
       handle,
       asOf: list?.at ?? null,
+      openRejections: openRejectionsUrl,
       queue: list ? { ...list.queue, note: "Checks start roughly in the order the pull requests were opened; waits are estimates at the pace of the last hour (perHour verdicts)." } : null,
       sentNow: now ? { waitingBefore: now.waiting, expectedMinutes: now.minutes } : null,
       submissions: items.map((s) => ({ ...s, meaning: submissionMeaning(s) })),
