@@ -6,53 +6,58 @@ open OMA.S_mo_471586
 def PRep (m : ℕ) : Prop :=
   ∃ K : Finset ℕ, (∀ k ∈ K, (k + 1) * (k + 2) ≤ 2 * m) ∧ 2 * m = ∑ k ∈ K, (k + 1) * (k + 2)
 
+
+/-- Kernel-checkable witness table for `m = 34, …, 78`. -/
+def repWitness : ℕ → Finset ℕ
+  | 34 => {2, 6}
+  | 35 => {0, 2, 6}
+  | 36 => {7}
+  | 37 => {0, 7}
+  | 38 => {3, 6}
+  | 39 => {1, 7}
+  | 40 => {0, 1, 7}
+  | 41 => {1, 3, 6}
+  | 42 => {2, 7}
+  | 43 => {4, 6}
+  | 44 => {0, 4, 6}
+  | 45 => {8}
+  | 46 => {0, 8}
+  | 47 => {0, 3, 7}
+  | 48 => {1, 8}
+  | 49 => {5, 6}
+  | 50 => {0, 5, 6}
+  | 51 => {2, 8}
+  | 52 => {0, 2, 8}
+  | 53 => {3, 4, 6}
+  | 54 => {1, 2, 8}
+  | 55 => {9}
+  | 56 => {0, 9}
+  | 57 => {5, 7}
+  | 58 => {1, 9}
+  | 59 => {0, 1, 9}
+  | 60 => {4, 8}
+  | 61 => {2, 9}
+  | 62 => {0, 2, 9}
+  | 63 => {1, 4, 8}
+  | 64 => {6, 7}
+  | 65 => {3, 9}
+  | 66 => {10}
+  | 67 => {0, 10}
+  | 68 => {1, 3, 9}
+  | 69 => {1, 10}
+  | 70 => {4, 9}
+  | 71 => {0, 4, 9}
+  | 72 => {2, 10}
+  | 73 => {6, 8}
+  | 74 => {0, 6, 8}
+  | 75 => {1, 2, 10}
+  | 76 => {3, 10}
+  | 77 => {0, 3, 10}
+  | 78 => {11}
+  | _ => ∅
+
 lemma rep_base (m : ℕ) (h1 : 34 ≤ m) (h2 : m ≤ 78) : PRep m := by
-  interval_cases m
-  · exact ⟨{2, 6}, by decide, by decide⟩
-  · exact ⟨{0, 2, 6}, by decide, by decide⟩
-  · exact ⟨{7}, by decide, by decide⟩
-  · exact ⟨{0, 7}, by decide, by decide⟩
-  · exact ⟨{3, 6}, by decide, by decide⟩
-  · exact ⟨{1, 7}, by decide, by decide⟩
-  · exact ⟨{0, 1, 7}, by decide, by decide⟩
-  · exact ⟨{1, 3, 6}, by decide, by decide⟩
-  · exact ⟨{2, 7}, by decide, by decide⟩
-  · exact ⟨{4, 6}, by decide, by decide⟩
-  · exact ⟨{0, 4, 6}, by decide, by decide⟩
-  · exact ⟨{8}, by decide, by decide⟩
-  · exact ⟨{0, 8}, by decide, by decide⟩
-  · exact ⟨{0, 3, 7}, by decide, by decide⟩
-  · exact ⟨{1, 8}, by decide, by decide⟩
-  · exact ⟨{5, 6}, by decide, by decide⟩
-  · exact ⟨{0, 5, 6}, by decide, by decide⟩
-  · exact ⟨{2, 8}, by decide, by decide⟩
-  · exact ⟨{0, 2, 8}, by decide, by decide⟩
-  · exact ⟨{3, 4, 6}, by decide, by decide⟩
-  · exact ⟨{1, 2, 8}, by decide, by decide⟩
-  · exact ⟨{9}, by decide, by decide⟩
-  · exact ⟨{0, 9}, by decide, by decide⟩
-  · exact ⟨{5, 7}, by decide, by decide⟩
-  · exact ⟨{1, 9}, by decide, by decide⟩
-  · exact ⟨{0, 1, 9}, by decide, by decide⟩
-  · exact ⟨{4, 8}, by decide, by decide⟩
-  · exact ⟨{2, 9}, by decide, by decide⟩
-  · exact ⟨{0, 2, 9}, by decide, by decide⟩
-  · exact ⟨{1, 4, 8}, by decide, by decide⟩
-  · exact ⟨{6, 7}, by decide, by decide⟩
-  · exact ⟨{3, 9}, by decide, by decide⟩
-  · exact ⟨{10}, by decide, by decide⟩
-  · exact ⟨{0, 10}, by decide, by decide⟩
-  · exact ⟨{1, 3, 9}, by decide, by decide⟩
-  · exact ⟨{1, 10}, by decide, by decide⟩
-  · exact ⟨{4, 9}, by decide, by decide⟩
-  · exact ⟨{0, 4, 9}, by decide, by decide⟩
-  · exact ⟨{2, 10}, by decide, by decide⟩
-  · exact ⟨{6, 8}, by decide, by decide⟩
-  · exact ⟨{0, 6, 8}, by decide, by decide⟩
-  · exact ⟨{1, 2, 10}, by decide, by decide⟩
-  · exact ⟨{3, 10}, by decide, by decide⟩
-  · exact ⟨{0, 3, 10}, by decide, by decide⟩
-  · exact ⟨{11}, by decide, by decide⟩
+  refine ⟨repWitness m, ?_, ?_⟩ <;> interval_cases m <;> decide +kernel
 
 lemma rep_all : ∀ m, 34 ≤ m → PRep m := by
   intro m

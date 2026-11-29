@@ -1,108 +1,37 @@
 import OMAStatements.S_oeis_a024469
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.Tactic
+import Mathlib
 
-namespace OpenMath.A024469
+open Finset PowerSeries OMA.S_oeis_a024469
 
-open Finset PowerSeries
-
-open OMA.S_oeis_a024469
-
-private theorem partial_succ (n m : ℕ) :
-    weightedSum n (m + 1) = weightedSum n m + lucas (m + 1) * lucas (n - m) := by
-  simp only [weightedSum, Finset.sum_range_succ]
-
-private theorem partial_recur (n m : ℕ) (hm : m ≤ n + 1) :
-    weightedSum (n + 2) m = weightedSum (n + 1) m + weightedSum n m := by
-  unfold weightedSum
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun k hk => ?_
-  rw [Finset.mem_range] at hk
-  rw [show n + 2 - k = (n - k) + 2 by omega, lucas,
-    show n + 1 - k = (n - k) + 1 by omega, mul_add]
-
-private def d (n : ℕ) : ℤ := a (n + 2) - a (n + 1) - a n
-
-private theorem d_even (n : ℕ) : d (2 * n) = lucas (n + 1) * lucas n := by
-  unfold d a
-  rw [show (2*n+2+1)/2 = n+1 by omega,
-    show (2*n+1+1)/2 = n+1 by omega, show (2*n+1)/2 = n by omega,
-    partial_succ (2*n+2), partial_succ (2*n+1), partial_recur (2*n) n (by omega),
-    show 2*n+2-n = n+2 by omega, show 2*n+1-n = n+1 by omega, lucas]
-  ring
-
-private theorem d_odd (n : ℕ) : d (2 * n + 1) = lucas (n + 2) * lucas (n + 2) := by
-  unfold d a
-  rw [show (2*n+1+2+1)/2 = (n+1)+1 by omega,
-    show (2*n+1+1+1)/2 = n+1 by omega, show (2*n+1+1)/2 = n+1 by omega,
-    partial_succ, partial_recur (2*n+1) (n+1) (by omega),
-    show 2*n+1+2-(n+1)=n+2 by omega]
-  ring
-
-private theorem product_recur (p q : ℕ) :
-    lucas (p + 3) * lucas (q + 3) = 2 * (lucas (p + 2) * lucas (q + 2)) +
-      2 * (lucas (p + 1) * lucas (q + 1)) - lucas p * lucas q := by
-  have h2 (m : ℕ) : lucas (m + 2) = lucas (m + 1) + lucas m := rfl
-  have h3 (m : ℕ) : lucas (m + 3) = lucas (m + 2) + lucas (m + 1) := rfl
-  simp only [h3 p, h3 q, h2 p, h2 q]
-  ring
-
-private theorem d_recur (n : ℕ) :
-    d (n + 6) = 2*d (n + 4) + 2*d (n + 2) - d n := by
-  let k := n / 2
-  obtain he | ho : n = 2*k ∨ n = 2*k+1 := by omega
-  · rw [show n+6=2*(k+3) by omega, show n+4=2*(k+2) by omega,
-      show n+2=2*(k+1) by omega, he]
-    simp only [d_even]
-    simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using product_recur (k+1) k
-  · rw [show n+6=2*(k+3)+1 by omega, show n+4=2*(k+2)+1 by omega,
-      show n+2=2*(k+1)+1 by omega, ho]
-    simp only [d_odd]
-    simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using product_recur (k+2) (k+2)
-
-private theorem first_coeff (n : ℕ) :
-    coeff n (((1-X-X^2 : ℤ⟦X⟧) * mk a)) =
-      a n - (if 1 ≤ n then a (n-1) else 0) - (if 2 ≤ n then a (n-2) else 0) := by
-  have hp : (1-X-X^2 : ℤ⟦X⟧) = 1-X^1-X^2 := by simp
-  rw [hp]
-  simp only [sub_mul, one_mul, map_sub, coeff_X_pow_mul', coeff_mk]
-
-private theorem first_shifted (n : ℕ) :
-    coeff (n+2) (((1-X-X^2 : ℤ⟦X⟧) * mk a)) = d n := by
-  rw [first_coeff, if_pos (by omega), if_pos (by omega),
-    show n+2-1 = n+1 by omega, show n+2-2 = n by omega, d]
-
-private theorem second_coeff (n : ℕ) (P : ℤ⟦X⟧) :
-    coeff n ((1-C 2*X^2-C 2*X^4+X^6 : ℤ⟦X⟧) * P) =
-      coeff n P - 2*(if 2 ≤ n then coeff (n-2) P else 0) -
-        2*(if 4 ≤ n then coeff (n-4) P else 0) + (if 6 ≤ n then coeff (n-6) P else 0) := by
-  simp only [sub_mul, add_mul, one_mul, map_add, map_sub, mul_assoc, coeff_C_mul, coeff_X_pow_mul']
-
-private theorem expanded_formula : ((1-X-X^2 : ℤ⟦X⟧) * (1-C 2*X^2-C 2*X^4+X^6)) * mk a =
-    X + C 2 * X^2 + C 7 * X^3 - X^4 - C 4 * X^5 + C 2 * X^6 := by
-  rw [mul_comm (1-X-X^2 : ℤ⟦X⟧), mul_assoc]
+theorem OMA.solution : type_of% @OMA.S_oeis_a024469.main := by
+  have l (m : ℕ) : lucas (m + 2) = lucas (m + 1) + lucas m := rfl
+  have R (n m : ℕ) (hm : m ≤ n + 1) : weightedSum (n + 2) m = weightedSum (n + 1) m + weightedSum n m := by
+    rw [weightedSum, weightedSum, weightedSum, ← sum_add_distrib]
+    exact sum_congr rfl fun k hk => by
+      rw [show n + 2 - k = n - k + 2 by have := mem_range.1 hk; omega, show n + 1 - k = n - k + 1 by have := mem_range.1 hk; omega, l, mul_add]
+  have E (n) : a (2 * n + 2) - a (2 * n + 1) - a (2 * n) = lucas (n + 1) * lucas n := by
+    have := R (2 * n) n (by omega)
+    simp only [a, show (2 * n + 2 + 1) / 2 = n + 1 by omega, show (2 * n + 1 + 1) / 2 = n + 1 by omega, show (2 * n + 1) / 2 = n by omega]
+    simp only [weightedSum, sum_range_succ] at this ⊢
+    rw [this, show 2 * n + 2 - n = n + 2 by omega, show 2 * n + 1 - n = n + 1 by omega, l]
+    ring
+  have O (n) : a (2 * n + 3) - a (2 * n + 2) - a (2 * n + 1) = lucas (n + 2) * lucas (n + 2) := by
+    have := R (2 * n + 1) (n + 1) (by omega)
+    simp only [a, show (2 * n + 3 + 1) / 2 = n + 2 by omega, show (2 * n + 2 + 1) / 2 = n + 1 by omega, show (2 * n + 1 + 1) / 2 = n + 1 by omega]
+    simp only [weightedSum, sum_range_succ] at this ⊢
+    rw [show 2 * n + 3 = 2 * n + 1 + 2 by omega, this, show 2 * n + 1 + 2 - (n + 1) = n + 2 by omega]
+    ring
+  have r (k : ℕ) : a (k + 8) = a (k + 7) + 3 * a (k + 6) - 2 * a (k + 5) - 2 * a (k + 3) - 3 * a (k + 2) + a (k + 1) + a k := by
+    obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' k
+    · have := E (j + 3); have := E (j + 2); have := E (j + 1); have := E j
+      simp only [l, mul_add, add_mul, Nat.add_assoc] at *
+      linarith
+    · have := O (j + 3); have := O (j + 2); have := O (j + 1); have := O j
+      simp only [l, mul_add, add_mul, Nat.add_assoc] at *
+      linarith
+  simp only [map_ofNat]
+  ring_nf
   ext n
-  rw [second_coeff]
-  by_cases hn : n < 8
-  · interval_cases n <;>
-      simp only [map_add, map_sub, coeff_X, coeff_X_pow, coeff_C_mul] <;>
-      norm_num [first_coeff, a, weightedSum, lucas, Finset.sum_range_succ]
-  · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = k + 8 := ⟨n - 8, by omega⟩
-    simp only [map_add, map_sub, coeff_X, coeff_C_mul, coeff_X_pow]
-    simp [first_shifted, d_recur]
-    ring
-
-/-- Mathar's ordinary generating function, with numerator and denominator both negated. -/
-theorem main : ((1+X^2 : ℤ⟦X⟧) * (1+X-X^2) * (1-X-X^2)^2) * mk a =
-    X + C 2 * X^2 + C 7 * X^3 - X^4 - C 4 * X^5 + C 2 * X^6 := by
-  have hden :
-      ((1+X^2 : ℤ⟦X⟧) * (1+X-X^2) * (1-X-X^2)^2) =
-        (1-X-X^2) * (1-C 2*X^2-C 2*X^4+X^6) := by
-    simp
-    ring
-  rw [hden]
-  exact expanded_formula
-
-end OpenMath.A024469
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a024469.main := OpenMath.A024469.main
+  rcases n with _ | _ | _ | _ | _ | _ | _ | _ | n <;> simp [coeff_X_pow, coeff_X,
+    ← map_ofNat C, coeff_mul_C, coeff_X_pow_mul', -eq_intCast, r] <;>
+    first | ring1 | norm_num [a, weightedSum, lucas, Finset.sum_range_succ]
