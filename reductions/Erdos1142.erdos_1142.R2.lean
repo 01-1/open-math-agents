@@ -4,8 +4,9 @@ import Mathlib
 
 At prime cutoff B, inspect every required positive shift n−2^k. Reject it
 when it has a prime divisor at most B distinct from the shift itself.
-Candidates have at least six ones in binary, which excludes all unit
-differences. The dyadic theorems below give further necessary conditions. The theorem below proves the
+Candidates have at least six ones in binary. A period-36 argument proves
+this necessary for every sufficiently large solution. The final equivalence
+identifies exactly the remaining boundedness assertion. The theorem below proves the
 CRT hypothesis H1: arbitrarily large odd multiples of every chosen odd prime
 can simultaneously end in six binary ones. In particular no fixed prime
 cutoff can suffice to exclude all candidates.
@@ -320,5 +321,166 @@ theorem primitive_offset {n k d : ℕ} (h : Erdos1142Prop n) (hk : 11≤k) (smal
   have last := Nat.le_of_dvd (show 0<(d-1)/2 by omega) dvd
   omega
 
+
+set_option maxHeartbeats 2400000 in
+theorem at_least_six_binary_ones {n : ℕ} (h : Erdos1142Prop n) (size : 2^36+37<n) :
+    6 ≤ n.bitIndices.length := by
+  let M : ℕ := 73815
+  let choices : List ℕ := 0 :: (List.range 36).map (fun i => 2^i % M)
+  let shiftUnion (mask : ℕ) (xs : List ℕ) : ℕ :=
+    xs.foldr (fun a v => (mask <<< a) ||| v) 0
+  let reachable : ℕ → ℕ := Nat.rec (motive := fun _ => ℕ) 2 (fun _ mask => shiftUnion mask choices)
+
+  have shiftUnion_sound {mask i a : ℕ} {xs : List ℕ}
+      (bit : mask.testBit i=true) (mem : a∈xs) :
+      (shiftUnion mask xs).testBit (i+a)=true := by
+    induction xs with
+    | nil => simp at mem
+    | cons x xs ih =>
+      change (((mask <<< x) ||| shiftUnion mask xs).testBit (i+a))=true
+      rw [Nat.testBit_or,Bool.or_eq_true]
+      rcases List.mem_cons.mp mem with eq|hm
+      · subst x
+        exact Or.inl (by simp [Nat.testBit_shiftLeft,bit])
+      · exact Or.inr (ih hm)
+
+  have power_mem (k : ℕ) : 2^k%M ∈ choices := by
+    have period : 2^36 ≡ 1 [MOD M] := by decide
+    have fact : 2^k = 2^(k%36)*(2^36)^(k/36) := by rw [←pow_mul,←pow_add,Nat.mod_add_div]
+    have cong : 2^k ≡ 2^(k%36) [MOD M] := by
+      rw [fact]
+      simpa only [one_pow,mul_one] using (period.pow (k/36)).mul_left (2^(k%36))
+    apply List.mem_cons_of_mem
+    exact List.mem_map.mpr ⟨k%36,List.mem_range.mpr (Nat.mod_lt _ (by decide)),cong.symm⟩
+
+  let reducedSum (xs : List ℕ) := 1+(xs.map (fun j => 2^j%M)).sum
+
+  have reach_list (xs : List ℕ) : (reachable xs.length).testBit (reducedSum xs)=true := by
+    induction xs with
+    | nil => decide
+    | cons a xs ih =>
+      have h := shiftUnion_sound ih (power_mem a)
+      simpa [reducedSum,reachable,Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using h
+
+  have reach_mono {n j k : ℕ} (e : (reachable j).testBit n=true) (le : j≤k) :
+      (reachable k).testBit n=true := by
+    induction k,le using Nat.le_induction with
+    | base => exact e
+    | succ k _ ih =>
+      change (shiftUnion (reachable k) choices).testBit n = true
+      simpa only [Nat.add_zero] using shiftUnion_sound ih (show 0∈choices from List.mem_cons_self)
+
+  have sum_cong (xs : List ℕ) :
+      (xs.map (fun j => 2^j)).sum ≡ (xs.map (fun j => 2^j%M)).sum [MOD M] := by
+    induction xs with
+    | nil => rfl
+    | cons j xs ih => simpa only [List.map_cons,List.sum_cons] using ((Nat.mod_modEq (2^j) M).symm.add ih)
+
+  have sum_bound (xs : List ℕ) : (xs.map (fun j => 2^j%M)).sum ≤ xs.length*M := by
+    induction xs with
+    | nil => simp
+    | cons j xs ih =>
+      have less := Nat.mod_lt (2^j) (by decide : 0<M)
+      simp only [List.map_cons,List.sum_cons,List.length_cons,Nat.succ_mul]
+      omega
+
+  /- This is the project Mientka–Weitzenkamp certificate's elementary residue lemma. -/
+  have residue {n p e : ℕ} (h : Erdos1142Prop n) (hp : 1<p)
+      (he : 0<e) (size : 2^e+p<n) : ¬n ≡ 2^e [MOD p] := by
+    intro cong
+    have prime := h.2 e he (by omega)
+    have dvd := Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq cong)
+    rcases prime.eq_one_or_self_of_dvd p dvd with eq|eq <;> omega
+
+  have forced {n p : ℕ} (h : Erdos1142Prop n) (hp : 1<p) (size : 2^36+37<n)
+      (small : p≤37) (cover : (List.range p).all (fun r => r==0 ||
+        (List.range 36).any (fun j => r==2^(j+1)%p))=true) : p ∣ n := by
+    by_contra no
+    have nz : n%p≠0 := fun hz => no (Nat.dvd_of_mod_eq_zero hz)
+    have hr := List.all_eq_true.mp cover (n%p) (List.mem_range.mpr (Nat.mod_lt _ (by omega)))
+    simp only [beq_iff_eq.not.mpr nz, Bool.false_or] at hr
+    obtain ⟨j,hj,eq⟩ := List.any_eq_true.mp hr
+    have jl := List.mem_range.mp hj
+    have bnd : (2:ℕ)^(j+1)≤2^36 := Nat.pow_le_pow_right (by decide) (by omega)
+    exact residue h hp (by omega : 0<j+1) (by omega) (beq_iff_eq.mp eq)
+
+  have certificate :
+      (List.range 30).all (fun j => let u := 10545*j
+        u%7==1 || u%7==2 || u%7==4 || !(reachable 4).testBit u)=true := by decide +kernel
+
+  have odd_expansion {n : ℕ} (h : Erdos1142Prop n) (size : 2^36+37<n) :
+      n.bitIndices = 0 :: ((n/2).bitIndices.map (·+1)) := by
+    have hn := residue h (p:=2) (e:=1) (by decide) (by decide) ((by decide : 2^1+2<2^36+37).trans size)
+    change n%2≠0 at hn
+    have odd : n=2*(n/2)+1 := by clear * - hn; omega
+    exact (congrArg Nat.bitIndices odd).trans (Nat.bitIndices_two_mul_add_one _)
+
+  have small_index {j s : ℕ} (sm : s ≤ 1+4*73815) (sj : s=10545*j) : j<30 := by omega
+
+  by_contra! short
+  have d3 := forced h (p:=3) (by decide) size (by decide) (by decide +kernel)
+  have d5 := forced h (p:=5) (by decide) size (by decide) (by decide +kernel)
+  have d19 := forced h (p:=19) (by decide) size (by decide) (by decide +kernel)
+  have d37 := forced h (p:=37) (by decide) size (by decide) (by decide +kernel)
+  have dn : 10545 ∣ n := (by decide : Nat.Coprime 285 37).mul_dvd_of_dvd_of_dvd
+    ((by decide : Nat.Coprime 15 19).mul_dvd_of_dvd_of_dvd
+      ((by decide : Nat.Coprime 3 5).mul_dvd_of_dvd_of_dvd d3 d5) d19) d37
+  let xs := (n/2).bitIndices.map (·+1)
+  have digits : n.bitIndices=0::xs := odd_expansion h size
+  have small : xs.length≤4 := by
+    have lens : n.bitIndices.length = xs.length+1 := congrArg List.length digits
+    clear * - lens short
+    omega
+  have actual := Nat.sum_map_two_pow_bitIndices n
+  rw [digits] at actual
+  simp only [List.map_cons,List.sum_cons,pow_zero] at actual
+  let s := reducedSum xs
+  have cong : n ≡ s [MOD M] := by
+    calc n = 1+(xs.map (fun j => 2^j)).sum := actual.symm
+         _ ≡ s [MOD M] := (sum_cong xs).add_left 1
+  have ds : 10545 ∣ s := Nat.modEq_zero_iff_dvd.mp
+    ((cong.of_dvd (by decide : 10545 ∣ M)).symm.trans (Nat.modEq_zero_iff_dvd.mpr dn))
+  obtain ⟨j,sj⟩ := ds
+  have bnd := sum_bound xs
+  have sm : s ≤ 1+4*73815 := by
+    change 1+(xs.map (fun j => 2^j%M)).sum ≤ _
+    change (xs.map (fun j => 2^j%M)).sum ≤ xs.length*73815 at bnd
+    exact Nat.add_le_add_left (bnd.trans (Nat.mul_le_mul_right 73815 small)) 1
+  have hj : j<30 := small_index sm sj
+  have hit : (reachable 4).testBit (10545*j)=true := by rw [←sj]; exact reach_mono (reach_list xs) small
+  have ok := List.all_eq_true.mp certificate j (List.mem_range.mpr hj)
+  have c7 : n%7=(10545*j)%7 := (cong.of_dvd (by decide : 7∣M)).trans (congrArg (fun x : ℕ => x%7) sj)
+  have avoid (e : Fin 4) (pos : 0<e.val) : (10545*j)%7≠2^e.val%7 := by
+    intro eq
+    have le : (2:ℕ)^e.val≤2^3 := Nat.pow_le_pow_right (by decide) (Nat.le_of_lt_succ e.isLt)
+    exact residue h (p:=7) (by decide) pos ((Nat.add_le_add_right le 7).trans_lt ((by decide : 2^3+7<2^36+37).trans size)) (c7.trans eq)
+  have a1 := avoid ⟨3,by decide⟩ (by decide)
+  have a2 := avoid ⟨1,by decide⟩ (by decide)
+  have a4 := avoid ⟨2,by decide⟩ (by decide)
+  change (10545*j)%7≠1 at a1
+  change (10545*j)%7≠2 at a2
+  change (10545*j)%7≠4 at a4
+  simp [hit,a1,a2,a4] at ok
+
+
+/-- Every infinite solution set supplies a uniform bound on the least
+survivor of each truncated prime sieve. Together with main and the CRT
+construction this identifies the precise remaining assertion. -/
+theorem boundedness_necessary (inf : Infinite {n : ℕ | Erdos1142Prop n}) : H2 := by
+  intro L
+  have more := Set.infinite_iff_exists_gt.mp (Set.infinite_coe_iff.mp inf)
+  obtain ⟨n,hn,gt⟩ := more (max L (2^36+37))
+  have nL : L≤n := ((le_max_left _ _).trans_lt gt).le
+  have size : 2^36+37<n := (le_max_right _ _).trans_lt gt
+  have digits := at_least_six_binary_ones hn size
+  refine ⟨n,fun B => Nat.sInf_le ⟨nL,digits,?_⟩⟩
+  intro k p hk ht pp _ dvd
+  have pr := hn.2 k hk ht
+  exact ((Nat.prime_dvd_prime_iff_eq pp pr).mp dvd).symm
+
+/-- Boundedness of the least finite-sieve survivor is equivalent to the
+infinitude in Erdős 1142. The CRT side has been discharged unconditionally. -/
+theorem boundedness_iff : H2 ↔ Infinite {n : ℕ | Erdos1142Prop n} :=
+  ⟨main finite_sieve_unbounded, boundedness_necessary⟩
 
 end OMA.R_Erdos1142_erdos_1142_R2
