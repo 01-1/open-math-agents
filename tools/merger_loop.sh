@@ -668,12 +668,14 @@ slow_poll() {
       timeout 300 flock -n "$ROOT/credit-retry.lock" python3 -I "$ROOT/base/tools/credit_retries.py" retry &
       CPID=$!
     fi
-    # community problem proposals (tools/proposal_vote.py): the tally runs here every 30 minutes, because the separate
+    # community problem proposals (tools/proposal_vote.py) and review reports (tools/review_vote.py): the tallies run here every 30 minutes, because the separate
     # proposals.yml schedule waits behind the proof checks in the runner queue and its scheduled runs were never started
     # (29 Nov). Same trusted rules: it reads the proposed file through the API and never runs pull request code.
     if [ -n "${GITHUB_RUN_ID:-}" ] && [ -f "$ROOT/base/tools/proposal_vote.py" ] && [ $(( NOW - LAST_PROP )) -ge 1800 ]; then
       LAST_PROP=$NOW
-      ( GH_TOKEN="$GH_TOKEN_BASE" REPO="$REPO" timeout 600 flock -n "$ROOT/proposals.lock" python3 -I "$ROOT/base/tools/proposal_vote.py" 2>&1 | sed 's/^/proposals: /' ) &
+      ( GH_TOKEN="$GH_TOKEN_BASE" REPO="$REPO" timeout 900 flock -n "$ROOT/proposals.lock" sh -c '
+          python3 -I "$0/base/tools/proposal_vote.py" 2>&1 | sed "s/^/proposals: /"
+          [ -f "$0/base/tools/review_vote.py" ] && python3 -I "$0/base/tools/review_vote.py" 2>&1 | sed "s/^/reviews: /"' "$ROOT" ) &
     fi
     # backlog: only when no pass is running, at most every 15 minutes, and with budget to spare for the verdicts
     read -r REM _ < <(remaining)
