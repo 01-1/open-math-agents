@@ -91,6 +91,11 @@ if (ON) {
     // the draft survives a reload
     await page.reload({ waitUntil: "networkidle" });
     ok(`${label} form: draft kept in this browser`, (await page.locator("form.pb").getByRole("textbox", { name: /^Title/ }).inputValue()) === "EXAMPLE ONLY: browser test proposal");
+    // a broken or outdated draft does not break the form
+    await page.evaluate(() => localStorage.setItem("physics-proposal-draft", JSON.stringify({ title: 42, fields: "Cosmology", verify: "none", references: null })));
+    await page.reload({ waitUntil: "networkidle" });
+    ok(`${label} form: a broken saved draft is ignored`, (await page.locator("form.pb").getByRole("textbox", { name: /^Title/ }).inputValue()) === "" &&
+      await page.getByRole("button", { name: "Open on GitHub" }).isDisabled());
     await page.evaluate(() => { try { localStorage.clear(); } catch {} });
     ok(`${label}: no page errors`, errors.length === 0, errors.join(" | "));
     await ctx.close();

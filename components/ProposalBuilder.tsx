@@ -19,6 +19,21 @@ const EMPTY: Draft = {
 };
 const KEY = "physics-proposal-draft";
 
+/** A saved draft, keeping only values of the right type (an older or hand-edited draft must not break the form). */
+function restore(x: unknown): Draft {
+  const d: Draft = { ...EMPTY, fields: [] };
+  if (!x || typeof x !== "object") return d;
+  const o = x as Record<string, unknown>;
+  for (const k of Object.keys(EMPTY) as (keyof Draft)[]) {
+    const v = o[k];
+    if (k === "fields") d.fields = Array.isArray(v) ? v.filter((f): f is string => (PHYSICS_FIELDS as readonly unknown[]).includes(f)).slice(0, 3) : [];
+    else if (k === "idTouched") d.idTouched = v === true;
+    else if (k === "verify") d.verify = typeof v === "string" && (VERIFY_KINDS as string[]).includes(v) ? (v as Verify) : "";
+    else if (typeof v === "string") (d as Record<string, unknown>)[k] = v;
+  }
+  return d;
+}
+
 const slug = (t: string) =>
   t.normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/\$[^$]*\$/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
 
@@ -89,7 +104,7 @@ export default function ProposalBuilder({ knownIds = [], knownTitles = [] }: { k
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setD({ ...EMPTY, ...JSON.parse(raw) });
+      if (raw) setD(restore(JSON.parse(raw)));
     } catch { /* private window or blocked storage: start empty */ }
     setLoaded(true);
   }, []);
