@@ -35,13 +35,13 @@ def collatz (x : ℕ) : ℕ := if x % 2 = 0 then x / 2 else 3 * x + 1
 
 /-- The first time the orbit of `k` is a power of `2`
 (`sInf ∅ = 0` when none exists). -/
-def powHit (k : ℕ) : ℕ :=
+noncomputable def powHit (k : ℕ) : ℕ :=
   sInf {t : ℕ | ∃ e : ℕ, Nat.iterate collatz t k = 2 ^ e}
 
 /-- The first power of `2` appearing in the orbit of `k`; since the
 orbit then descends through powers of `2`, this is also the greatest
 power of `2` in the orbit. -/
-def maxPow2 (k : ℕ) : ℕ := Nat.iterate collatz (powHit k) k
+noncomputable def maxPow2 (k : ℕ) : ℕ := Nat.iterate collatz (powHit k) k
 
 /-- The conjecture of A355406: the set of positive integers which are
 not powers of `2` and whose Collatz trajectory's greatest power of `2`
@@ -49,10 +49,9 @@ differs from `16` has natural density `1/16`. -/
 theorem main :
     Filter.Tendsto
       (fun N : ℕ =>
-        (((Set.Icc 1 N).filter
-          (fun k : ℕ => (¬ ∃ e : ℕ, k = 2 ^ e) ∧ maxPow2 k ≠ 16)).card : ℝ)
+        ((Set.ncard ((Set.Icc 1 N) ∩ {k : ℕ | (¬ ∃ e : ℕ, k = 2 ^ e) ∧ maxPow2 k ≠ 16}) : ℝ))
           / (N : ℝ))
-      Filter.atTop (𝓝 (1 / 16 : ℝ)) := by
+      Filter.atTop (nhds (1 / 16 : ℝ)) := by
   sorry
 
 end OMA.S_oeis_a355406
