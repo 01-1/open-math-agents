@@ -132,9 +132,9 @@ source "$ROOT/base/tools/merger_workers.sh" || exit 1
 source "$ROOT/base/tools/merger_step_read.sh" || exit 1
 source "$ROOT/base/tools/merger_order.sh" || exit 1
 source "$ROOT/base/tools/merger_pick.sh" || exit 1
-ORDER_DIR=$(mktemp -d "$ROOT/merger-order.XXXXXXXX") || ORDER_DIR=""
-ORDER_ROWS="$ROOT/review-rows"; mkdir -p "$ORDER_ROWS" || ORDER_DIR=""
-ORDER_SEQ=0; ORDER_BROKEN=0; LAST_ORDER_RETRY=0
+ORDER_DIR=""; ORDER_ROWS="$ROOT/review-rows"
+ORDER_SEQ=0; ORDER_ADMIT_AFTER=0; LAST_ORDER_RETRY=0
+prepare_merger_order || echo "merger: review journal unavailable, will retry before admitting work" >&2
 declare -A SLOT_HEADS=() SLOT_TICKET=() SLOT_ROW=() SLOT_FAST=()
 wait_slots() {
   local i
@@ -226,7 +226,7 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
   fi
   echo "$(date -u +%H:%M:%S) budget ($([ -s "$OMA_TOKEN_FILE" ] && echo "App token" || echo GITHUB_TOKEN), limit ${limit:-0}): core $rem, graphql $grem, queue $(wc -l < "$ROOT/queue.tsv"), busy $(cat "$ROOT/busy" 2>/dev/null || echo ?)/$TARGET_SLOTS" >> "$ROOT/merger_out.txt"
   if (( TARGET_SLOTS > SLOTS )); then
-    free=$(df -Pm "$ROOT" | awk 'NR == 2 {print $4}') || free=""
+    free=$(review_disk_free) || free=""
     # Fetched objects accumulate even in already allocated slots. Leave room
     # for a checkout refresh and the 3 GiB reserve before issuing extra work.
     if [[ $free =~ ^[0-9]+$ ]] && (( free >= SZ + 3072 )); then disk_ok=1; fi
@@ -332,7 +332,8 @@ declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=() SYNC_PIDS=() SYNC_REVS=()
 COLD_SYNC=""
 sync_slot() {
   ( flock -s -w 300 7 || exit 1
-    copy_review_checkout "$1"
+    # A waiting copy can acquire the lock after free space has changed.
+    review_disk_fits "$SZ" && copy_review_checkout "$1"
   ) 7> "$ROOT/base.lock" || return 1
 }
 # GitHub limits a filtered Actions listing to 1,000 runs even when it
@@ -480,7 +481,7 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
 }
 verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot, $7 conclusion, $8 title, $9 mode
   local ID="$1" SHA="$2" ATT="$3" URL="$4" OLD="$5" B="$ROOT/base_$6" W="$ROOT/work_$6" CONC="$7" TITLE="$8" MODE="${9:-}" PR
-  rm -rf "$W"; mkdir -p "$W"; ln -s "$B" "$W/base"
+  rm -rf "$W" && mkdir -p "$W" && ln -s "$B" "$W/base" || return 1
   # green = accepted, but only for a run of the current check-proof (it ends with the step "Fail unless accepted"):
   # an old copy of the workflow on another branch is green whatever the verdict and is titled with the PR title, so
   # its title must never be trusted; those runs (and anything unusual) go through the artifact, whose pr.txt is the
@@ -506,7 +507,8 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
     fi
   fi
   if [ -n "$GREEN_PR" ]; then
-    mkdir -p "$W/artifact"; echo "$GREEN_PR" > "$W/artifact/pr.txt"; echo '{"verdict":"accepted","reason":""}' > "$W/artifact/verdict.json"
+    mkdir -p "$W/artifact" && printf '%s\n' "$GREEN_PR" > "$W/artifact/pr.txt" &&
+      printf '%s\n' '{"verdict":"accepted","reason":""}' > "$W/artifact/verdict.json" || return 1
   elif [ "$MODE" = batch ]; then
     # a batch checker verdict, read from a trusted batch-check run by tools/batch_verdicts.sh (attempt 3: never re-run)
     if [ ! -s "$ROOT/batch/$ID/verdict.json" ]; then
@@ -516,7 +518,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
       if [[ -n ${ORDER_ROW:-} ]]; then ORDER_RETRY=1; fi
       return 0
     fi
-    cp -r "$ROOT/batch/$ID" "$W/artifact"
+    cp -r "$ROOT/batch/$ID" "$W/artifact" || return 1
   elif ! gh run download "$ID" --repo "$REPO" -n verdict -D "$W/artifact" >/dev/null 2>&1; then
     # not finished yet (left the in-progress list for a re-run or a queue) or no artifact: look again later, twice at
     # most (an artifact that is gone stays gone; the batch checker answers that head instead)
@@ -577,20 +579,20 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   fi
   # An unexpected worker failure has no terminal decision. Keep its other green
   # check eligible instead of silently retiring that backup when it gets a slot.
-  if [[ -n ${ORDER_ROW:-} && $RC != 0 && ! -s "$W/reason.txt" && ! -e "$W/remerge.flag" && ! -e "$W/rerun.flag" ]]; then
+  if [[ $RC != 0 && ! -s "$W/reason.txt" && ! -e "$W/remerge.flag" && ! -e "$W/rerun.flag" ]]; then
     ORDER_RETRY=1
     echo "$(date -u +%H:%M:%S) #$PR run $ID.$ATT: worker failed before a decision, retained for retry" >> "$ROOT/vlog.txt"
-  else
-    [ -e "$W/remerge.flag" ] || [ -e "$W/rerun.flag" ] || touch "$ROOT/done/pr.$PR.$SHA"
+  elif [[ ! -e "$W/remerge.flag" && ! -e "$W/rerun.flag" ]]; then
+    touch "$ROOT/done/pr.$PR.$SHA" || { ORDER_RETRY=1; return 1; }
+    echo "$(date -u +%s) $PR" >> "$ROOT/verdicts.log"
   fi
-  echo "$(date -u +%s) $PR" >> "$ROOT/verdicts.log"
   git -C "$B" clean -fdq -- proofs reductions statements 2>/dev/null || true
 }
 refresh
 [ -n "${MERGER_RESUME:-}" ] || state_load || { echo "merger: checkpoint restore failed, leaving saved state intact" >&2; exit 1; }
 # As many slots as the disk holds (each has a full copy of main), keeping 3 GB free.
 SZ=$(du -sm "$ROOT/base" 2>/dev/null | cut -f1); SZ=$(( ${SZ:-500} + 20 ))
-HAVE=$(ls -d "$ROOT"/base_* 2>/dev/null | wc -l); FREE=$(df -Pm "$ROOT" | awk 'NR == 2 {print $4}')
+HAVE=$(ls -d "$ROOT"/base_* 2>/dev/null | wc -l); FREE=$(review_disk_free) || FREE=""
 MAXS=$(( (${FREE:-0} + HAVE * SZ - 3072) / SZ )); [ "$MAXS" -lt 1 ] && MAXS=1
 [ "$SLOTS" -gt "$MAXS" ] && { echo "merger: disk for $MAXS slots only (copy of main ${SZ} MB, ${FREE} MB free)"; SLOTS=$MAXS; }
 echo "merger: $SLOTS slots"
@@ -667,7 +669,7 @@ fast_poll() {
   done
 }
 slow_poll() {
-  local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0
+  local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0 LAST_BACKLOG_COPY=0
   while [ "$(date -u +%s)" -lt "$END" ]; do
     NOW=$(date -u +%s)
     if [ $(( NOW - LAST_SCAN )) -ge 600 ]; then LAST_SCAN=$NOW; scan 10800 | spool; fi
@@ -737,11 +739,15 @@ slow_poll() {
     # requests, so the pass had not run since 27 Nov and ~470 labelled pull requests waited for nobody)
     read -r REM _ < <(remaining)
     BACKLOG_EVERY=900; [ -s queue.tsv ] && BACKLOG_EVERY=3600
-    if { [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; } && [ $(( NOW - LAST_BACKLOG )) -ge $BACKLOG_EVERY ] && [ "${REM:-0}" -gt 1500 ]; then
-      LAST_BACKLOG=$NOW; B="$ROOT/backlog"; rm -rf "$B"; mkdir -p "$B"
-      ( flock -w 300 7; cp -a "$ROOT/base" "$B/base" ) 7> "$ROOT/base.lock"
-      ( cd "$B" && LANES=1 BACKLOG_MIN_BUDGET=800 timeout 3000 bash "$B/base/tools/backlog_pass.sh" 2>&1 | grep -E "merged|batch|done:|budget" | sed 's/^/backlog: /' ) &
-      BPID=$!
+    if { [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; } && [ $(( NOW - LAST_BACKLOG )) -ge $BACKLOG_EVERY ] &&
+       [ $(( NOW - LAST_BACKLOG_COPY )) -ge 60 ] && [ "${REM:-0}" -gt 1500 ]; then
+      LAST_BACKLOG_COPY=$NOW; B="$ROOT/backlog"
+      if ( flock -w 300 7 && rm -rf "$B" && review_disk_fits "$SZ" &&
+            mkdir -p "$B" && cp -a "$ROOT/base" "$B/base" ) 7> "$ROOT/base.lock"; then
+        LAST_BACKLOG=$NOW
+        ( cd "$B" && LANES=1 BACKLOG_MIN_BUDGET=800 timeout 3000 bash "$B/base/tools/backlog_pass.sh" 2>&1 | grep -E "merged|batch|done:|budget" | sed 's/^/backlog: /' ) &
+        BPID=$!
+      fi
     fi
     [ $(( NOW - LAST_STATE )) -ge 120 ] && state_save
     sleep 10
@@ -793,7 +799,8 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
   fi
   # every free slot takes the next item at once
   review_order_mode; finish_trial_mode
-  if (( NOW - LAST_ORDER_RETRY >= 60 )) && [[ "$ORDER_BROKEN" = 0 && ! -e "$ROOT/budget_low" ]]; then
+  review_coalescing_mode
+  if (( NOW - LAST_ORDER_RETRY >= 60 )) && [[ ! -e "$ROOT/budget_low" ]]; then
     LAST_ORDER_RETRY=$NOW
     if compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
       python3 -I "$ROOT/base/tools/merger_turn.py" recover "$ROOT" "$NOW" "${SLOT_ROW[@]}"
@@ -811,10 +818,10 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
       rm -f -- "${SLOT_TICKET[$i]}" "${SLOT_TICKET[$i]}.path" "${SLOT_TICKET[$i]}.path.tmp"
     fi
     unset "SLOT_HEADS[$i]" "SLOT_TICKET[$i]" "SLOT_ROW[$i]" "SLOT_FAST[$i]"
-    (( QI < ${#QL[@]} )) && can_admit_review_slot "$i" || continue
+    (( QI < ${#QL[@]} && NOW >= ORDER_ADMIT_AFTER )) && can_admit_review_slot "$i" || continue
     ready_review_slot "$i" || continue
     PICKED_HEAD=""; PICKED_SETTLED=0
-    if [[ "$OMA_ORDER_MODE" = use ]] || (( ${#HELD_BATCH_ROWS[@]} )); then pick_merger_row || continue; fi
+    if [[ "$OMA_ORDER_MODE" = use ]] || (( COALESCE_REVIEWS || ${#HELD_BATCH_ROWS[@]} )); then pick_merger_row || continue; fi
     ROW=${QL[$QI]}
     IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE <<< "$ROW"; QI=$((QI + 1))
     [ -e "done/$ID.$ATT" ] && continue
@@ -825,28 +832,27 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
       continue
     fi
     if ! can_admit_review_slot "$i"; then QI=$(( QI - 1 )); break; fi
-    TRACK=0
-    if [[ "$OMA_ORDER_MODE" != off || ( "$ORDER_BROKEN" = 0 && -f "$ORDER_ROWS/$ID.$ATT" ) ]]; then TRACK=1; fi
-    if [[ "$TRACK" = 1 ]] && ! reserve_merger_turn "$ROW" "$ID.$ATT"; then
-      # Return the row to the cursor. Finish prior admissions before resuming
-      # classic dispatch. Queue and checkpoints keep all deferred row metadata.
-      QI=$((QI - 1)); wait_slots; ORDER_BROKEN=1; OMA_ORDER_MODE=off
-      echo "$(date -u +%H:%M:%S) review-order disabled: unable to reserve a worker" >> "$ROOT/merger_out.txt"
+    if ! reserve_merger_turn "$ROW" "$ID.$ATT"; then
+      # A worker without a saved row could disappear on failure or handover.
+      QI=$((QI - 1)); ORDER_ADMIT_AFTER=$((NOW + 30))
+      echo "$(date -u +%H:%M:%S) review admission deferred: unable to save the queue row" >> "$ROOT/merger_out.txt"
       break
     fi
-    touch "done/$ID.$ATT"
+    if ! touch "done/$ID.$ATT"; then
+      exec {ORDER_FD}>&-
+      rm -f -- "$OMA_ORDER_TICKET"
+      QI=$((QI - 1)); ORDER_ADMIT_AFTER=$((NOW + 30))
+      echo "$(date -u +%H:%M:%S) review admission deferred: unable to mark the run in progress" >> "$ROOT/merger_out.txt"
+      break
+    fi
     OLD=0; [ "$(date -u -d "$UPD" +%s 2>/dev/null || echo 0)" -lt "$START" ] && OLD=1
     [ -n "${MODE:-}" ] && OLD=0   # requeued runs: checked by hand to have no verdict (or a refused merge)
     SLOT_ROW[$i]="$ID.$ATT"
-    if [[ "$TRACK" = 1 ]]; then
-      SLOT_TICKET[$i]=$OMA_ORDER_TICKET
-      if [[ "$OMA_ORDER_MODE" = use ]]; then SLOT_FAST[$i]=1; fi
-      if [[ -n "$PICKED_HEAD" ]]; then SLOT_HEADS[$i]=$PICKED_HEAD; fi
-      ordered_verdict "$ID" "$SHA" "$ATT" "$URL" "$OLD" "$i" "$CONC" "$TITLE" "${MODE:-}" & SPID[$i]=$!
-      exec {ORDER_FD}>&-
-    else
-      verdict "$ID" "$SHA" "$ATT" "$URL" "$OLD" "$i" "$CONC" "$TITLE" "${MODE:-}" & SPID[$i]=$!
-    fi
+    SLOT_TICKET[$i]=$OMA_ORDER_TICKET
+    if [[ "$OMA_ORDER_MODE" = use ]]; then SLOT_FAST[$i]=1; fi
+    if [[ -n "$PICKED_HEAD" ]]; then SLOT_HEADS[$i]=$PICKED_HEAD; fi
+    ordered_verdict "$ID" "$SHA" "$ATT" "$URL" "$OLD" "$i" "$CONC" "$TITLE" "${MODE:-}" & SPID[$i]=$!
+    exec {ORDER_FD}>&-
     BUSY=$((BUSY + 1)); RUNNING_REVIEWS=$(( RUNNING_REVIEWS + 1 ))
   done
   echo "$BUSY" > "$ROOT/busy"
