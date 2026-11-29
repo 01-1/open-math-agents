@@ -773,483 +773,6 @@ private def rangeCheck (g : Nat → Bool) (b : Nat) : Bool :=
   (List.range 32).all fun j =>
     let step := 32 * b + j
     if step < stepCount then g step else true
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block0 : rangeCheck checkStep 0 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block1 : rangeCheck checkStep 1 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block2 : rangeCheck checkStep 2 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block3 : rangeCheck checkStep 3 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block4 : rangeCheck checkStep 4 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block5 : rangeCheck checkStep 5 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block6 : rangeCheck checkStep 6 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block7 : rangeCheck checkStep 7 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block8 : rangeCheck checkStep 8 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block9 : rangeCheck checkStep 9 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block10 : rangeCheck checkStep 10 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block11 : rangeCheck checkStep 11 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block12 : rangeCheck checkStep 12 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block13 : rangeCheck checkStep 13 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block14 : rangeCheck checkStep 14 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block15 : rangeCheck checkStep 15 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block16 : rangeCheck checkStep 16 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block17 : rangeCheck checkStep 17 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block18 : rangeCheck checkStep 18 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block19 : rangeCheck checkStep 19 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block20 : rangeCheck checkStep 20 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block21 : rangeCheck checkStep 21 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block22 : rangeCheck checkStep 22 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block23 : rangeCheck checkStep 23 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block24 : rangeCheck checkStep 24 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block25 : rangeCheck checkStep 25 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block26 : rangeCheck checkStep 26 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block27 : rangeCheck checkStep 27 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block28 : rangeCheck checkStep 28 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block29 : rangeCheck checkStep 29 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block30 : rangeCheck checkStep 30 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block31 : rangeCheck checkStep 31 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block32 : rangeCheck checkStep 32 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block33 : rangeCheck checkStep 33 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block34 : rangeCheck checkStep 34 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block35 : rangeCheck checkStep 35 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block36 : rangeCheck checkStep 36 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block37 : rangeCheck checkStep 37 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block38 : rangeCheck checkStep 38 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block39 : rangeCheck checkStep 39 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block40 : rangeCheck checkStep 40 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block41 : rangeCheck checkStep 41 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block42 : rangeCheck checkStep 42 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block43 : rangeCheck checkStep 43 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block44 : rangeCheck checkStep 44 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block45 : rangeCheck checkStep 45 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block46 : rangeCheck checkStep 46 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block47 : rangeCheck checkStep 47 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block48 : rangeCheck checkStep 48 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block49 : rangeCheck checkStep 49 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block50 : rangeCheck checkStep 50 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block51 : rangeCheck checkStep 51 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block52 : rangeCheck checkStep 52 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block53 : rangeCheck checkStep 53 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block54 : rangeCheck checkStep 54 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block55 : rangeCheck checkStep 55 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block56 : rangeCheck checkStep 56 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block57 : rangeCheck checkStep 57 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block58 : rangeCheck checkStep 58 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block59 : rangeCheck checkStep 59 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block60 : rangeCheck checkStep 60 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block61 : rangeCheck checkStep 61 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block62 : rangeCheck checkStep 62 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block63 : rangeCheck checkStep 63 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block64 : rangeCheck checkStep 64 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block65 : rangeCheck checkStep 65 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block66 : rangeCheck checkStep 66 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block67 : rangeCheck checkStep 67 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block68 : rangeCheck checkStep 68 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block69 : rangeCheck checkStep 69 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block70 : rangeCheck checkStep 70 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block71 : rangeCheck checkStep 71 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block72 : rangeCheck checkStep 72 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block73 : rangeCheck checkStep 73 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block74 : rangeCheck checkStep 74 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block75 : rangeCheck checkStep 75 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block76 : rangeCheck checkStep 76 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block77 : rangeCheck checkStep 77 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block78 : rangeCheck checkStep 78 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block79 : rangeCheck checkStep 79 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block80 : rangeCheck checkStep 80 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block81 : rangeCheck checkStep 81 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block82 : rangeCheck checkStep 82 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block83 : rangeCheck checkStep 83 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block84 : rangeCheck checkStep 84 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block85 : rangeCheck checkStep 85 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block86 : rangeCheck checkStep 86 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block87 : rangeCheck checkStep 87 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block88 : rangeCheck checkStep 88 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block89 : rangeCheck checkStep 89 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block90 : rangeCheck checkStep 90 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block91 : rangeCheck checkStep 91 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block92 : rangeCheck checkStep 92 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block93 : rangeCheck checkStep 93 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block94 : rangeCheck checkStep 94 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block95 : rangeCheck checkStep 95 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block96 : rangeCheck checkStep 96 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block97 : rangeCheck checkStep 97 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block98 : rangeCheck checkStep 98 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block99 : rangeCheck checkStep 99 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block100 : rangeCheck checkStep 100 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block101 : rangeCheck checkStep 101 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block102 : rangeCheck checkStep 102 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block103 : rangeCheck checkStep 103 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block104 : rangeCheck checkStep 104 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block105 : rangeCheck checkStep 105 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block106 : rangeCheck checkStep 106 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block107 : rangeCheck checkStep 107 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block108 : rangeCheck checkStep 108 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block109 : rangeCheck checkStep 109 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block110 : rangeCheck checkStep 110 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block111 : rangeCheck checkStep 111 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block112 : rangeCheck checkStep 112 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block113 : rangeCheck checkStep 113 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block114 : rangeCheck checkStep 114 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block115 : rangeCheck checkStep 115 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block116 : rangeCheck checkStep 116 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block117 : rangeCheck checkStep 117 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block118 : rangeCheck checkStep 118 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block119 : rangeCheck checkStep 119 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block120 : rangeCheck checkStep 120 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block121 : rangeCheck checkStep 121 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block122 : rangeCheck checkStep 122 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block123 : rangeCheck checkStep 123 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block124 : rangeCheck checkStep 124 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block125 : rangeCheck checkStep 125 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block126 : rangeCheck checkStep 126 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block127 : rangeCheck checkStep 127 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block128 : rangeCheck checkStep 128 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block129 : rangeCheck checkStep 129 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block130 : rangeCheck checkStep 130 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block131 : rangeCheck checkStep 131 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block132 : rangeCheck checkStep 132 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block133 : rangeCheck checkStep 133 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block134 : rangeCheck checkStep 134 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block135 : rangeCheck checkStep 135 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block136 : rangeCheck checkStep 136 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block137 : rangeCheck checkStep 137 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block138 : rangeCheck checkStep 138 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block139 : rangeCheck checkStep 139 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block140 : rangeCheck checkStep 140 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block141 : rangeCheck checkStep 141 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block142 : rangeCheck checkStep 142 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block143 : rangeCheck checkStep 143 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block144 : rangeCheck checkStep 144 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block145 : rangeCheck checkStep 145 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block146 : rangeCheck checkStep 146 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block147 : rangeCheck checkStep 147 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block148 : rangeCheck checkStep 148 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block149 : rangeCheck checkStep 149 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block150 : rangeCheck checkStep 150 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block151 : rangeCheck checkStep 151 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block152 : rangeCheck checkStep 152 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block153 : rangeCheck checkStep 153 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block154 : rangeCheck checkStep 154 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block155 : rangeCheck checkStep 155 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block156 : rangeCheck checkStep 156 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block157 : rangeCheck checkStep 157 = true := by decide +kernel
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem block158 : rangeCheck checkStep 158 = true := by decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
@@ -1579,8 +1102,167 @@ private theorem selectBlock (g : Nat → Bool)
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
-private theorem allBlocks (b : Nat) (hb : b < 159) : rangeCheck checkStep b = true :=
-  selectBlock checkStep
+private theorem allBlocks (b : Nat) (hb : b < 159) : rangeCheck checkStep b = true := by
+  have block0 : rangeCheck checkStep 0 = true := by decide +kernel
+  have block1 : rangeCheck checkStep 1 = true := by decide +kernel
+  have block2 : rangeCheck checkStep 2 = true := by decide +kernel
+  have block3 : rangeCheck checkStep 3 = true := by decide +kernel
+  have block4 : rangeCheck checkStep 4 = true := by decide +kernel
+  have block5 : rangeCheck checkStep 5 = true := by decide +kernel
+  have block6 : rangeCheck checkStep 6 = true := by decide +kernel
+  have block7 : rangeCheck checkStep 7 = true := by decide +kernel
+  have block8 : rangeCheck checkStep 8 = true := by decide +kernel
+  have block9 : rangeCheck checkStep 9 = true := by decide +kernel
+  have block10 : rangeCheck checkStep 10 = true := by decide +kernel
+  have block11 : rangeCheck checkStep 11 = true := by decide +kernel
+  have block12 : rangeCheck checkStep 12 = true := by decide +kernel
+  have block13 : rangeCheck checkStep 13 = true := by decide +kernel
+  have block14 : rangeCheck checkStep 14 = true := by decide +kernel
+  have block15 : rangeCheck checkStep 15 = true := by decide +kernel
+  have block16 : rangeCheck checkStep 16 = true := by decide +kernel
+  have block17 : rangeCheck checkStep 17 = true := by decide +kernel
+  have block18 : rangeCheck checkStep 18 = true := by decide +kernel
+  have block19 : rangeCheck checkStep 19 = true := by decide +kernel
+  have block20 : rangeCheck checkStep 20 = true := by decide +kernel
+  have block21 : rangeCheck checkStep 21 = true := by decide +kernel
+  have block22 : rangeCheck checkStep 22 = true := by decide +kernel
+  have block23 : rangeCheck checkStep 23 = true := by decide +kernel
+  have block24 : rangeCheck checkStep 24 = true := by decide +kernel
+  have block25 : rangeCheck checkStep 25 = true := by decide +kernel
+  have block26 : rangeCheck checkStep 26 = true := by decide +kernel
+  have block27 : rangeCheck checkStep 27 = true := by decide +kernel
+  have block28 : rangeCheck checkStep 28 = true := by decide +kernel
+  have block29 : rangeCheck checkStep 29 = true := by decide +kernel
+  have block30 : rangeCheck checkStep 30 = true := by decide +kernel
+  have block31 : rangeCheck checkStep 31 = true := by decide +kernel
+  have block32 : rangeCheck checkStep 32 = true := by decide +kernel
+  have block33 : rangeCheck checkStep 33 = true := by decide +kernel
+  have block34 : rangeCheck checkStep 34 = true := by decide +kernel
+  have block35 : rangeCheck checkStep 35 = true := by decide +kernel
+  have block36 : rangeCheck checkStep 36 = true := by decide +kernel
+  have block37 : rangeCheck checkStep 37 = true := by decide +kernel
+  have block38 : rangeCheck checkStep 38 = true := by decide +kernel
+  have block39 : rangeCheck checkStep 39 = true := by decide +kernel
+  have block40 : rangeCheck checkStep 40 = true := by decide +kernel
+  have block41 : rangeCheck checkStep 41 = true := by decide +kernel
+  have block42 : rangeCheck checkStep 42 = true := by decide +kernel
+  have block43 : rangeCheck checkStep 43 = true := by decide +kernel
+  have block44 : rangeCheck checkStep 44 = true := by decide +kernel
+  have block45 : rangeCheck checkStep 45 = true := by decide +kernel
+  have block46 : rangeCheck checkStep 46 = true := by decide +kernel
+  have block47 : rangeCheck checkStep 47 = true := by decide +kernel
+  have block48 : rangeCheck checkStep 48 = true := by decide +kernel
+  have block49 : rangeCheck checkStep 49 = true := by decide +kernel
+  have block50 : rangeCheck checkStep 50 = true := by decide +kernel
+  have block51 : rangeCheck checkStep 51 = true := by decide +kernel
+  have block52 : rangeCheck checkStep 52 = true := by decide +kernel
+  have block53 : rangeCheck checkStep 53 = true := by decide +kernel
+  have block54 : rangeCheck checkStep 54 = true := by decide +kernel
+  have block55 : rangeCheck checkStep 55 = true := by decide +kernel
+  have block56 : rangeCheck checkStep 56 = true := by decide +kernel
+  have block57 : rangeCheck checkStep 57 = true := by decide +kernel
+  have block58 : rangeCheck checkStep 58 = true := by decide +kernel
+  have block59 : rangeCheck checkStep 59 = true := by decide +kernel
+  have block60 : rangeCheck checkStep 60 = true := by decide +kernel
+  have block61 : rangeCheck checkStep 61 = true := by decide +kernel
+  have block62 : rangeCheck checkStep 62 = true := by decide +kernel
+  have block63 : rangeCheck checkStep 63 = true := by decide +kernel
+  have block64 : rangeCheck checkStep 64 = true := by decide +kernel
+  have block65 : rangeCheck checkStep 65 = true := by decide +kernel
+  have block66 : rangeCheck checkStep 66 = true := by decide +kernel
+  have block67 : rangeCheck checkStep 67 = true := by decide +kernel
+  have block68 : rangeCheck checkStep 68 = true := by decide +kernel
+  have block69 : rangeCheck checkStep 69 = true := by decide +kernel
+  have block70 : rangeCheck checkStep 70 = true := by decide +kernel
+  have block71 : rangeCheck checkStep 71 = true := by decide +kernel
+  have block72 : rangeCheck checkStep 72 = true := by decide +kernel
+  have block73 : rangeCheck checkStep 73 = true := by decide +kernel
+  have block74 : rangeCheck checkStep 74 = true := by decide +kernel
+  have block75 : rangeCheck checkStep 75 = true := by decide +kernel
+  have block76 : rangeCheck checkStep 76 = true := by decide +kernel
+  have block77 : rangeCheck checkStep 77 = true := by decide +kernel
+  have block78 : rangeCheck checkStep 78 = true := by decide +kernel
+  have block79 : rangeCheck checkStep 79 = true := by decide +kernel
+  have block80 : rangeCheck checkStep 80 = true := by decide +kernel
+  have block81 : rangeCheck checkStep 81 = true := by decide +kernel
+  have block82 : rangeCheck checkStep 82 = true := by decide +kernel
+  have block83 : rangeCheck checkStep 83 = true := by decide +kernel
+  have block84 : rangeCheck checkStep 84 = true := by decide +kernel
+  have block85 : rangeCheck checkStep 85 = true := by decide +kernel
+  have block86 : rangeCheck checkStep 86 = true := by decide +kernel
+  have block87 : rangeCheck checkStep 87 = true := by decide +kernel
+  have block88 : rangeCheck checkStep 88 = true := by decide +kernel
+  have block89 : rangeCheck checkStep 89 = true := by decide +kernel
+  have block90 : rangeCheck checkStep 90 = true := by decide +kernel
+  have block91 : rangeCheck checkStep 91 = true := by decide +kernel
+  have block92 : rangeCheck checkStep 92 = true := by decide +kernel
+  have block93 : rangeCheck checkStep 93 = true := by decide +kernel
+  have block94 : rangeCheck checkStep 94 = true := by decide +kernel
+  have block95 : rangeCheck checkStep 95 = true := by decide +kernel
+  have block96 : rangeCheck checkStep 96 = true := by decide +kernel
+  have block97 : rangeCheck checkStep 97 = true := by decide +kernel
+  have block98 : rangeCheck checkStep 98 = true := by decide +kernel
+  have block99 : rangeCheck checkStep 99 = true := by decide +kernel
+  have block100 : rangeCheck checkStep 100 = true := by decide +kernel
+  have block101 : rangeCheck checkStep 101 = true := by decide +kernel
+  have block102 : rangeCheck checkStep 102 = true := by decide +kernel
+  have block103 : rangeCheck checkStep 103 = true := by decide +kernel
+  have block104 : rangeCheck checkStep 104 = true := by decide +kernel
+  have block105 : rangeCheck checkStep 105 = true := by decide +kernel
+  have block106 : rangeCheck checkStep 106 = true := by decide +kernel
+  have block107 : rangeCheck checkStep 107 = true := by decide +kernel
+  have block108 : rangeCheck checkStep 108 = true := by decide +kernel
+  have block109 : rangeCheck checkStep 109 = true := by decide +kernel
+  have block110 : rangeCheck checkStep 110 = true := by decide +kernel
+  have block111 : rangeCheck checkStep 111 = true := by decide +kernel
+  have block112 : rangeCheck checkStep 112 = true := by decide +kernel
+  have block113 : rangeCheck checkStep 113 = true := by decide +kernel
+  have block114 : rangeCheck checkStep 114 = true := by decide +kernel
+  have block115 : rangeCheck checkStep 115 = true := by decide +kernel
+  have block116 : rangeCheck checkStep 116 = true := by decide +kernel
+  have block117 : rangeCheck checkStep 117 = true := by decide +kernel
+  have block118 : rangeCheck checkStep 118 = true := by decide +kernel
+  have block119 : rangeCheck checkStep 119 = true := by decide +kernel
+  have block120 : rangeCheck checkStep 120 = true := by decide +kernel
+  have block121 : rangeCheck checkStep 121 = true := by decide +kernel
+  have block122 : rangeCheck checkStep 122 = true := by decide +kernel
+  have block123 : rangeCheck checkStep 123 = true := by decide +kernel
+  have block124 : rangeCheck checkStep 124 = true := by decide +kernel
+  have block125 : rangeCheck checkStep 125 = true := by decide +kernel
+  have block126 : rangeCheck checkStep 126 = true := by decide +kernel
+  have block127 : rangeCheck checkStep 127 = true := by decide +kernel
+  have block128 : rangeCheck checkStep 128 = true := by decide +kernel
+  have block129 : rangeCheck checkStep 129 = true := by decide +kernel
+  have block130 : rangeCheck checkStep 130 = true := by decide +kernel
+  have block131 : rangeCheck checkStep 131 = true := by decide +kernel
+  have block132 : rangeCheck checkStep 132 = true := by decide +kernel
+  have block133 : rangeCheck checkStep 133 = true := by decide +kernel
+  have block134 : rangeCheck checkStep 134 = true := by decide +kernel
+  have block135 : rangeCheck checkStep 135 = true := by decide +kernel
+  have block136 : rangeCheck checkStep 136 = true := by decide +kernel
+  have block137 : rangeCheck checkStep 137 = true := by decide +kernel
+  have block138 : rangeCheck checkStep 138 = true := by decide +kernel
+  have block139 : rangeCheck checkStep 139 = true := by decide +kernel
+  have block140 : rangeCheck checkStep 140 = true := by decide +kernel
+  have block141 : rangeCheck checkStep 141 = true := by decide +kernel
+  have block142 : rangeCheck checkStep 142 = true := by decide +kernel
+  have block143 : rangeCheck checkStep 143 = true := by decide +kernel
+  have block144 : rangeCheck checkStep 144 = true := by decide +kernel
+  have block145 : rangeCheck checkStep 145 = true := by decide +kernel
+  have block146 : rangeCheck checkStep 146 = true := by decide +kernel
+  have block147 : rangeCheck checkStep 147 = true := by decide +kernel
+  have block148 : rangeCheck checkStep 148 = true := by decide +kernel
+  have block149 : rangeCheck checkStep 149 = true := by decide +kernel
+  have block150 : rangeCheck checkStep 150 = true := by decide +kernel
+  have block151 : rangeCheck checkStep 151 = true := by decide +kernel
+  have block152 : rangeCheck checkStep 152 = true := by decide +kernel
+  have block153 : rangeCheck checkStep 153 = true := by decide +kernel
+  have block154 : rangeCheck checkStep 154 = true := by decide +kernel
+  have block155 : rangeCheck checkStep 155 = true := by decide +kernel
+  have block156 : rangeCheck checkStep 156 = true := by decide +kernel
+  have block157 : rangeCheck checkStep 157 = true := by decide +kernel
+  have block158 : rangeCheck checkStep 158 = true := by decide +kernel
+  exact selectBlock checkStep
     block0
     block1
     block2
@@ -1773,408 +1455,209 @@ private def seedCheck (b : Nat) : Bool :=
       decide (H4Data.lookup i = some (mixedEmit (H4Data.codeAt i)))
     else true
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed0 : seedCheck 0 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed1 : seedCheck 1 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed2 : seedCheck 2 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed3 : seedCheck 3 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed4 : seedCheck 4 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed5 : seedCheck 5 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed6 : seedCheck 6 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed7 : seedCheck 7 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed8 : seedCheck 8 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed9 : seedCheck 9 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed10 : seedCheck 10 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed11 : seedCheck 11 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed12 : seedCheck 12 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed13 : seedCheck 13 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed14 : seedCheck 14 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed15 : seedCheck 15 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed16 : seedCheck 16 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed17 : seedCheck 17 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed18 : seedCheck 18 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed19 : seedCheck 19 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed20 : seedCheck 20 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed21 : seedCheck 21 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed22 : seedCheck 22 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed23 : seedCheck 23 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed24 : seedCheck 24 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed25 : seedCheck 25 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed26 : seedCheck 26 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed27 : seedCheck 27 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed28 : seedCheck 28 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed29 : seedCheck 29 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed30 : seedCheck 30 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed31 : seedCheck 31 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed32 : seedCheck 32 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed33 : seedCheck 33 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed34 : seedCheck 34 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed35 : seedCheck 35 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed36 : seedCheck 36 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed37 : seedCheck 37 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed38 : seedCheck 38 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed39 : seedCheck 39 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed40 : seedCheck 40 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed41 : seedCheck 41 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed42 : seedCheck 42 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed43 : seedCheck 43 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed44 : seedCheck 44 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed45 : seedCheck 45 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed46 : seedCheck 46 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed47 : seedCheck 47 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed48 : seedCheck 48 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed49 : seedCheck 49 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed50 : seedCheck 50 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed51 : seedCheck 51 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed52 : seedCheck 52 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed53 : seedCheck 53 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed54 : seedCheck 54 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed55 : seedCheck 55 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed56 : seedCheck 56 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed57 : seedCheck 57 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed58 : seedCheck 58 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed59 : seedCheck 59 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed60 : seedCheck 60 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed61 : seedCheck 61 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed62 : seedCheck 62 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed63 : seedCheck 63 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed64 : seedCheck 64 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed65 : seedCheck 65 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed66 : seedCheck 66 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed67 : seedCheck 67 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed68 : seedCheck 68 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed69 : seedCheck 69 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed70 : seedCheck 70 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed71 : seedCheck 71 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed72 : seedCheck 72 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed73 : seedCheck 73 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed74 : seedCheck 74 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed75 : seedCheck 75 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed76 : seedCheck 76 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed77 : seedCheck 77 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed78 : seedCheck 78 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed79 : seedCheck 79 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed80 : seedCheck 80 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed81 : seedCheck 81 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed82 : seedCheck 82 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed83 : seedCheck 83 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed84 : seedCheck 84 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed85 : seedCheck 85 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed86 : seedCheck 86 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed87 : seedCheck 87 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed88 : seedCheck 88 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed89 : seedCheck 89 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed90 : seedCheck 90 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed91 : seedCheck 91 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed92 : seedCheck 92 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed93 : seedCheck 93 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed94 : seedCheck 94 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed95 : seedCheck 95 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed96 : seedCheck 96 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed97 : seedCheck 97 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed98 : seedCheck 98 = true := by decide +kernel
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-private theorem seed99 : seedCheck 99 = true := by decide +kernel
 
+set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
 private theorem allSeeds (b : Nat) (hb : b < 100) : seedCheck b = true := by
+  have seed0 : seedCheck 0 = true := by decide +kernel
+  have seed1 : seedCheck 1 = true := by decide +kernel
+  have seed2 : seedCheck 2 = true := by decide +kernel
+  have seed3 : seedCheck 3 = true := by decide +kernel
+  have seed4 : seedCheck 4 = true := by decide +kernel
+  have seed5 : seedCheck 5 = true := by decide +kernel
+  have seed6 : seedCheck 6 = true := by decide +kernel
+  have seed7 : seedCheck 7 = true := by decide +kernel
+  have seed8 : seedCheck 8 = true := by decide +kernel
+  have seed9 : seedCheck 9 = true := by decide +kernel
+  have seed10 : seedCheck 10 = true := by decide +kernel
+  have seed11 : seedCheck 11 = true := by decide +kernel
+  have seed12 : seedCheck 12 = true := by decide +kernel
+  have seed13 : seedCheck 13 = true := by decide +kernel
+  have seed14 : seedCheck 14 = true := by decide +kernel
+  have seed15 : seedCheck 15 = true := by decide +kernel
+  have seed16 : seedCheck 16 = true := by decide +kernel
+  have seed17 : seedCheck 17 = true := by decide +kernel
+  have seed18 : seedCheck 18 = true := by decide +kernel
+  have seed19 : seedCheck 19 = true := by decide +kernel
+  have seed20 : seedCheck 20 = true := by decide +kernel
+  have seed21 : seedCheck 21 = true := by decide +kernel
+  have seed22 : seedCheck 22 = true := by decide +kernel
+  have seed23 : seedCheck 23 = true := by decide +kernel
+  have seed24 : seedCheck 24 = true := by decide +kernel
+  have seed25 : seedCheck 25 = true := by decide +kernel
+  have seed26 : seedCheck 26 = true := by decide +kernel
+  have seed27 : seedCheck 27 = true := by decide +kernel
+  have seed28 : seedCheck 28 = true := by decide +kernel
+  have seed29 : seedCheck 29 = true := by decide +kernel
+  have seed30 : seedCheck 30 = true := by decide +kernel
+  have seed31 : seedCheck 31 = true := by decide +kernel
+  have seed32 : seedCheck 32 = true := by decide +kernel
+  have seed33 : seedCheck 33 = true := by decide +kernel
+  have seed34 : seedCheck 34 = true := by decide +kernel
+  have seed35 : seedCheck 35 = true := by decide +kernel
+  have seed36 : seedCheck 36 = true := by decide +kernel
+  have seed37 : seedCheck 37 = true := by decide +kernel
+  have seed38 : seedCheck 38 = true := by decide +kernel
+  have seed39 : seedCheck 39 = true := by decide +kernel
+  have seed40 : seedCheck 40 = true := by decide +kernel
+  have seed41 : seedCheck 41 = true := by decide +kernel
+  have seed42 : seedCheck 42 = true := by decide +kernel
+  have seed43 : seedCheck 43 = true := by decide +kernel
+  have seed44 : seedCheck 44 = true := by decide +kernel
+  have seed45 : seedCheck 45 = true := by decide +kernel
+  have seed46 : seedCheck 46 = true := by decide +kernel
+  have seed47 : seedCheck 47 = true := by decide +kernel
+  have seed48 : seedCheck 48 = true := by decide +kernel
+  have seed49 : seedCheck 49 = true := by decide +kernel
+  have seed50 : seedCheck 50 = true := by decide +kernel
+  have seed51 : seedCheck 51 = true := by decide +kernel
+  have seed52 : seedCheck 52 = true := by decide +kernel
+  have seed53 : seedCheck 53 = true := by decide +kernel
+  have seed54 : seedCheck 54 = true := by decide +kernel
+  have seed55 : seedCheck 55 = true := by decide +kernel
+  have seed56 : seedCheck 56 = true := by decide +kernel
+  have seed57 : seedCheck 57 = true := by decide +kernel
+  have seed58 : seedCheck 58 = true := by decide +kernel
+  have seed59 : seedCheck 59 = true := by decide +kernel
+  have seed60 : seedCheck 60 = true := by decide +kernel
+  have seed61 : seedCheck 61 = true := by decide +kernel
+  have seed62 : seedCheck 62 = true := by decide +kernel
+  have seed63 : seedCheck 63 = true := by decide +kernel
+  have seed64 : seedCheck 64 = true := by decide +kernel
+  have seed65 : seedCheck 65 = true := by decide +kernel
+  have seed66 : seedCheck 66 = true := by decide +kernel
+  have seed67 : seedCheck 67 = true := by decide +kernel
+  have seed68 : seedCheck 68 = true := by decide +kernel
+  have seed69 : seedCheck 69 = true := by decide +kernel
+  have seed70 : seedCheck 70 = true := by decide +kernel
+  have seed71 : seedCheck 71 = true := by decide +kernel
+  have seed72 : seedCheck 72 = true := by decide +kernel
+  have seed73 : seedCheck 73 = true := by decide +kernel
+  have seed74 : seedCheck 74 = true := by decide +kernel
+  have seed75 : seedCheck 75 = true := by decide +kernel
+  have seed76 : seedCheck 76 = true := by decide +kernel
+  have seed77 : seedCheck 77 = true := by decide +kernel
+  have seed78 : seedCheck 78 = true := by decide +kernel
+  have seed79 : seedCheck 79 = true := by decide +kernel
+  have seed80 : seedCheck 80 = true := by decide +kernel
+  have seed81 : seedCheck 81 = true := by decide +kernel
+  have seed82 : seedCheck 82 = true := by decide +kernel
+  have seed83 : seedCheck 83 = true := by decide +kernel
+  have seed84 : seedCheck 84 = true := by decide +kernel
+  have seed85 : seedCheck 85 = true := by decide +kernel
+  have seed86 : seedCheck 86 = true := by decide +kernel
+  have seed87 : seedCheck 87 = true := by decide +kernel
+  have seed88 : seedCheck 88 = true := by decide +kernel
+  have seed89 : seedCheck 89 = true := by decide +kernel
+  have seed90 : seedCheck 90 = true := by decide +kernel
+  have seed91 : seedCheck 91 = true := by decide +kernel
+  have seed92 : seedCheck 92 = true := by decide +kernel
+  have seed93 : seedCheck 93 = true := by decide +kernel
+  have seed94 : seedCheck 94 = true := by decide +kernel
+  have seed95 : seedCheck 95 = true := by decide +kernel
+  have seed96 : seedCheck 96 = true := by decide +kernel
+  have seed97 : seedCheck 97 = true := by decide +kernel
+  have seed98 : seedCheck 98 = true := by decide +kernel
+  have seed99 : seedCheck 99 = true := by decide +kernel
   interval_cases b
   · exact seed0
   · exact seed1
