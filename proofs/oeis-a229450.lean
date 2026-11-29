@@ -411,9 +411,6 @@ lemma F_pair (m : ℕ) (q : St) : A.F (2 * m) q = A.pair.F m q := by
       simp only [pair_stepOk, Bool.and_eq_true]
       exact if_neg (fun h' => h h'.1)
 
-/-- Both parity classes of the number of accepted arrays are polynomials, when the automaton that
-reads two rows at a time satisfies the hypotheses of `F_poly`. -/
-
 end RowAut
 
 end OMA.General
@@ -1043,18 +1040,6 @@ theorem A229428_row (h : ℕ) :
     PolyFrom (3 ^ (h + 1)) 0 (fun n => (T 1 (-1) false true (h + 1) (n + 1) : ℤ)) :=
   T_poly_row 1 (-1) false true not_zero_modEq_one h
 
-/-- The polynomials explicitly: for every width k + 1 there is a polynomial P of degree less than
-3 ^ (k + 1) with A229445(n, k + 1) = P(n) for every n ≥ 1. -/
-
-/-- For every number of rows h + 1 there is a polynomial P of degree less than 3 ^ (h + 1) with
-A229445(h + 1, n) = P(n) for every n ≥ 1. -/
-
-/-- For every width k + 1 there is a polynomial P of degree less than 3 ^ (k + 1) with
-A229428(n, k + 1) = P(n) for every n ≥ 1. -/
-
-/-- For every number of rows h + 1 there is a polynomial P of degree less than 3 ^ (h + 1) with
-A229428(h + 1, n) = P(n) for every n ≥ 1. -/
-
 end OMA.General.Mod3
 
 /-! # Transfer systems with an invariant
@@ -1300,7 +1285,6 @@ lemma rres_v1 : ∀ a c : Fin 3, ¬ ((c : ℤ) - a ≡ 1 [ZMOD 3]) → c = 1 →
 
 lemma rres_v2 : ∀ a c : Fin 3, ¬ ((c : ℤ) - a ≡ 1 [ZMOD 3]) → c = 2 → a = 2 ∨ a = 0 := by decide
 
-
 lemma JInv_mono (r : Fin (k + 1) → Fin 3) (hJ : JInv r) (j0 : ℕ) (hj0 : j0 ≤ k)
     (h2 : r ⟨j0, by omega⟩ ≠ 2) :
     ∀ d a (ha : j0 ≤ a) (hb : a + d ≤ k), r ⟨a, by omega⟩ ≤ r ⟨a + d, by omega⟩ := by
@@ -1536,25 +1520,15 @@ theorem T_poly_rows_sharp (k : ℕ) :
   rw [e]
   exact hc
 
-/-- A229445: row h + 1 (that is, (h + 1) X n arrays) is a polynomial in n of degree at most h + 1,
-for every n ≥ 1. -/
-
-/-- A229445, every row h + 1: Σ_{j=0}^{h+2} (-1)^j C(h + 2, j) A229445(h + 1, n + j) = 0 for every
-n ≥ 1 (characteristic polynomial (x - 1)^(h+2)), the entry's "Empirical for row n" recurrences
-for all rows at once. -/
-
 end OMA.General.Mod3
 
 namespace OMA.S_oeis_a229450
 
 open PowerSeries Finset
 
-
 instance {m q : ℕ} : DecidableRel (@lexLE m q) := fun u v => by unfold lexLE; infer_instance
 
-
 instance {n : ℕ} : DecidablePred (@good n) := fun x => by unfold good; infer_instance
-
 
 /-! ## Lexicographic order on `Fin.cons` -/
 
@@ -2082,7 +2056,6 @@ lemma cnt_eq : ∀ (m : ℕ) (t0 t1 t2 t3 t4 t5 : T2) (r : Fin (3 ^ 7)),
     · rw [if_pos h, if_pos (hc.1 h)]
     · rw [if_neg h, if_neg (fun h' => h (hc.2 h'))]
 
-
 def Sa (m : ℕ) : ℕ := sumL validRows (fun s : Fin (3 ^ 7) =>
     if okB .z (dg s 0) (dg s 1) && okB .z (dg s 1) (dg s 2) && okB .z (dg s 2) (dg s 3) && okB .z (dg s 3) (dg s 4) && okB .z (dg s 4) (dg s 5) && okB .z (dg s 5) (dg s 6) then
       cnt m (stpB .z (dg s 0) (dg s 1)) (stpB .z (dg s 1) (dg s 2)) (stpB .z (dg s 2) (dg s 3)) (stpB .z (dg s 3) (dg s 4)) (stpB .z (dg s 4) (dg s 5)) (stpB .z (dg s 5) (dg s 6)) s
@@ -2236,10 +2209,6 @@ theorem conjecture :
     ∀ n : ℕ, 8 < n →
       (a n : ℤ) = 8 * a (n - 1) - 28 * a (n - 2) + 56 * a (n - 3) - 70 * a (n - 4) + 56 * a (n - 5) - 28 * a (n - 6) + 8 * a (n - 7) - a (n - 8) :=
   ⟨gf, recurrence⟩
-
-/-- Controls: the entry's data a(1..27), from a(1..8) and the relation (proved for an
-abstract sequence f, so that no tactic unfolds `a`). -/
-
 
 end OMA.S_oeis_a229450
 
