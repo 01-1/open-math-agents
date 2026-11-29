@@ -51,10 +51,7 @@ theorem energy_le (A : Finset ℕ) (hS : IsSidon (A : Set ℕ)) (u : ℕ) :
       simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hx
       simp only [Finset.mem_coe, Finset.mem_offDiag, Finset.mem_range]
       obtain ⟨⟨⟨_, hb₁, hb₂⟩, h1⟩, h2⟩ := hx
-      refine ⟨hb₁, hb₂, ?_⟩
-      intro hb
-      apply h2
-      omega
+      exact ⟨hb₁, hb₂, fun hb => h2 (by omega)⟩
     · rintro ⟨⟨a₁, a₂⟩, ⟨b₁, b₂⟩⟩ hx ⟨⟨c₁, c₂⟩, ⟨d₁, d₂⟩⟩ hy hxy
       simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hx hy
       simp only [Prod.mk.injEq] at hxy ⊢
@@ -67,37 +64,26 @@ theorem energy_le (A : Finset ℕ) (hS : IsSidon (A : Set ℕ)) (u : ℕ) :
       · exact ⟨⟨h.1, h.2.symm⟩, rfl, rfl⟩
       · exact absurd h.1 h2
 
-/-- Window bound with an arbitrary left end point `m`. -/
-theorem window_bound_gen (A : Finset ℕ) (hS : IsSidon (A : Set ℕ)) (m D u : ℕ)
-    (hA : ∀ x ∈ A, m ≤ x ∧ x ≤ m + D) :
-    A.card ^ 2 * (u + 1) ≤ (A.card + u) * (D + u + 1) := by
-  have h1 := Finset.le_card_add_mul_addEnergy A (Finset.range (u + 1))
-  rw [Finset.card_range] at h1
-  have h2 : (A + Finset.range (u + 1)).card ≤ D + u + 1 := by
-    have hsub : A + Finset.range (u + 1) ⊆ Finset.Icc m (m + D + u) := by
-      intro y hy
-      rw [Finset.mem_add] at hy
-      obtain ⟨a, ha, b, hb, rfl⟩ := hy
-      have := hA a ha
-      rw [Finset.mem_range] at hb
-      rw [Finset.mem_Icc]
-      omega
-    have := Finset.card_le_card hsub
-    rw [Nat.card_Icc] at this
+/-- Erdős–Turán window counting: a Sidon set in `[0, D]` satisfies
+`|A|² (u + 1) ≤ (|A| + u) (D + u + 1)` for every `u`. -/
+theorem window_bound (A : Finset ℕ) (hS : IsSidon (A : Set ℕ)) (D u : ℕ)
+    (hA : ∀ x ∈ A, x ≤ D) : A.card ^ 2 * (u + 1) ≤ (A.card + u) * (D + u + 1) := by
+  have h1 := le_card_add_mul_addEnergy A (range (u + 1))
+  rw [card_range] at h1
+  have h2 : (A + range (u + 1)).card ≤ D + u + 1 := by
+    refine (card_le_card (t := range (D + u + 1)) ?_).trans (by simp)
+    intro y hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_add.mp hy
+    have := hA a ha
+    simp only [mem_range] at hb ⊢
     omega
   have h3 := energy_le A hS u
   have key : (u + 1) * (A.card ^ 2 * (u + 1)) ≤ (u + 1) * ((A.card + u) * (D + u + 1)) := by
     calc (u + 1) * (A.card ^ 2 * (u + 1)) = A.card ^ 2 * (u + 1) ^ 2 := by ring
-      _ ≤ (A + Finset.range (u + 1)).card * Finset.addEnergy A (Finset.range (u + 1)) := h1
+      _ ≤ (A + range (u + 1)).card * addEnergy A (range (u + 1)) := h1
       _ ≤ (D + u + 1) * (A.card * (u + 1) + (u + 1) * u) := Nat.mul_le_mul h2 h3
       _ = (u + 1) * ((A.card + u) * (D + u + 1)) := by ring
   exact Nat.le_of_mul_le_mul_left key (Nat.succ_pos u)
-
-/-- Erdős–Turán window counting: a Sidon set in `[0, D]` satisfies
-`|A|² (u + 1) ≤ (|A| + u) (D + u + 1)` for every `u`. -/
-theorem window_bound (A : Finset ℕ) (hS : IsSidon (A : Set ℕ)) (D u : ℕ)
-    (hA : ∀ x ∈ A, x ≤ D) : A.card ^ 2 * (u + 1) ≤ (A.card + u) * (D + u + 1) :=
-  window_bound_gen A hS 0 D u (fun x hx => ⟨Nat.zero_le x, by simpa using hA x hx⟩)
 
 /-- Some Sidon subset of `{1, ..., N}` attains `h N`. -/
 theorem exists_sidon_attaining (N : ℕ) :
@@ -146,8 +132,7 @@ theorem h_le (N : ℕ) (hN : 1 ≤ N) :
     rw [← ht4, show t ^ 4 = (t ^ 2) ^ 2 by ring]
     exact Real.sqrt_sq (by positivity)
   set u : ℕ := ⌊t ^ 3⌋₊ with hudef
-  have hx0 : (0 : ℝ) ≤ t ^ 3 := by positivity
-  have hu1 : (u : ℝ) ≤ t ^ 3 := Nat.floor_le hx0
+  have hu1 : (u : ℝ) ≤ t ^ 3 := Nat.floor_le (by positivity)
   have hu2 : t ^ 3 < (u : ℝ) + 1 := Nat.lt_floor_add_one _
   have hw := window_bound A hS N u (fun x hx => (Finset.mem_Icc.mp (hsub hx)).2)
   have hwR : ((A.card : ℕ) : ℝ) ^ 2 * ((u : ℝ) + 1) ≤
@@ -157,8 +142,7 @@ theorem h_le (N : ℕ) (hN : 1 ≤ N) :
     rw [ht4]
     linarith
   have hk := core (A.card : ℝ) t ((u : ℝ) + 1) ht1 (Nat.cast_nonneg _) hu2 (by linarith) hwR
-  rw [← hcard, hsq]
-  exact hk
+  rwa [← hcard, hsq]
 
 end OMA.E30
 
@@ -166,3 +150,4 @@ theorem OMA.solution : type_of% @Erdos30.erdos_30.variants.erdos_turan := by
   refine ⟨2, ?_⟩
   filter_upwards [Filter.eventually_ge_atTop (1 : ℕ)] with N hN
   exact OMA.E30.h_le N hN
+
