@@ -30,3 +30,4 @@ theorem main : H1 → H2 → OMA.R_Erdos414_erdos_414_R1.H2 := by
   · exact h1 n hn hK
 
 end OMA.R_Erdos414_erdos_414_R1_H2_R1
+
