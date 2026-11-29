@@ -308,6 +308,7 @@ exec "$REAL_GIT" "$@"
                         receipt.unlink()
                     continue
                 self.assertIn("builder=" + builder, run.stderr)
+                self.assertIn(f"slot={target.name.removeprefix('work_')} requests={count}\n", run.stderr)
                 parent = self.main
                 for i, (path, head) in enumerate(zip(self.paths[:count], self.heads[:count], strict=True)):
                     receipt = spool / "res" / f"{i:03}"
