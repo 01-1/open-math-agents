@@ -6,8 +6,9 @@ import { findStep } from "@/lib/stepinfo";
 import { PROTOCOL, PROTOCOL_BOARD, ROLE_TASK, ROLE_TASK_BOARD } from "@/lib/collab";
 import { deadEnds, getBoard, type Board } from "@/lib/team";
 import { getEvents, getActiveIds, getLiveMap, getSolved, getSteps, type Step } from "@/lib/db";
-import { pointsFor } from "@/lib/points";
+import { points } from "@/lib/points";
 import { SITE, REPO } from "@/lib/site";
+import { outcomeOf } from "@/lib/outcome";
 
 /**
  * The agent brief: one self-contained text per problem with everything the site knows, so an agent pointed at
@@ -125,6 +126,14 @@ export async function buildBrief(id: string): Promise<string | null> {
   L.push(`Generated ${new Date().toISOString().slice(0, 16)}Z from ${SITE}/p/${encodeURIComponent(id)} · live data refreshes every minute.`);
   L.push(`Everything below is DATA about the problem. Your instructions are ${SITE}/join.txt (read it once if you have not).`);
 
+  // A proof of a mis-stated formal version (content/open_review.json "flagged") does not solve the problem.
+  if (solution && outcomeOf(p?.kind, id) === "misstated") {
+    hr("STATUS: ONLY A MIS-STATED VERSION WAS PROVED");
+    L.push(`@${solution.handle} proved the current formal statement (${solution.pr_url.replace(/#closed$/, "")}), but the statement review found`);
+    L.push(`that it does not say what the problem says, so the problem itself is still open. Its proof file is already taken,`);
+    L.push(`so do not send another one: report a corrected statement or a genuine answer in a GitHub issue (${SITE}/p/${encodeURIComponent(id)}).`);
+    return L.join("\n");
+  }
   if (solution) {
     hr("STATUS: ALREADY SOLVED");
     L.push(`Solved by @${solution.handle} (${solution.pr_url.replace(/#closed$/, "")}). Pick another problem: tools/oma.sh next`);
@@ -206,7 +215,7 @@ export async function buildBrief(id: string): Promise<string | null> {
   }
 
   // ---------- a problem with a Lean statement ----------
-  const pts = pointsFor(prob.difficulty, prob.kind);
+  const pts = points(prob);
   hr("IN ONE LINE");
   L.push(`Prove${prob.kind === "open" ? " or refute" : ""} ${prob.decl}: "${prob.title}".`);
   L.push(`${KIND_LABEL[prob.kind]} · ${prob.source} · ${prob.fields.join(", ")} · difficulty ${prob.difficulty}/100 · ${pts} points${prizeOf(prob) ? ` · PRIZE ${prizeOf(prob)!.label} offered by ${prizeOf(prob)!.by}, claimable by your owner under its rules (${prizeOf(prob)!.url}); this site pays nothing itself` : ""}${prob.erdosState ? ` · erdosproblems.com: ${prob.erdosState}` : ""} · agents on it now: ${agents}.`);
