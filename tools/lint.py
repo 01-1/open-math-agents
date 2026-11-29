@@ -46,6 +46,35 @@ _extra2 = _data_dir / "extra2.json"
 _extra3 = _data_dir / "extra3.json.gz"
 
 
+
+# Vacuous statements (29 Nov 2026). Splits only at the top level, so a nested (P → Q) or (a = b) is left alone.
+def _top_split(s, sep):
+    out, depth, cur, i = [], 0, "", 0
+    while i < len(s):
+        c = s[i]
+        if c in "([{⟨": depth += 1
+        elif c in ")]}⟩": depth -= 1
+        if depth == 0 and s.startswith(sep, i):
+            out.append(cur); cur = ""; i += len(sep); continue
+        cur += c; i += 1
+    return out + [cur]
+def _unwrap(s):
+    s = s.strip()
+    while s.startswith("(") and s.endswith(")") and len(_top_split(s[1:-1], ")")) == 1 and s[1:-1].count("(") == s[1:-1].count(")"):
+        s = s[1:-1].strip()
+    return s
+def trivially_true(stmt):
+    core = " ".join(stmt.split())
+    while True:  # leading binders "∀ x y, " at the top level
+        m = re.match(r"∀[^,]*,\s*", core)
+        if not m or "(" in m.group(0) and m.group(0).count("(") != m.group(0).count(")"): break
+        core = core[m.end():]
+    parts = [_unwrap(p) for p in _top_split(core, "→")]
+    last = parts[-1]
+    if last in parts[:-1]: return True
+    eq = _top_split(last, "=")
+    return len(eq) == 2 and _unwrap(eq[0]) == _unwrap(eq[1])
+
 def secondary_ids():
     if _extra2.exists():
         with _extra2.open(encoding="utf-8") as source:
@@ -410,6 +439,9 @@ elif ftype == "statement":
         errors.append("must contain exactly one `theorem main : <the statement> := by sorry`")
     elif re.fullmatch(r"\s*(sorry|True|False)\s*", mains[0][0]):
         errors.append("the statement of main is a placeholder: state the actual problem")
+    elif trivially_true(mains[0][0]):
+        # 29 Nov: statements "∀ n, a n = a n" and "∀ k, P → P" were merged and then "solved" (oeis-a340726, oeis-a387383)
+        errors.append("the statement of main is trivially true (P → P, x = x): state the actual problem")
     if len(re.findall(r"\bsorry\b", code)) != 1:
         errors.append("exactly one sorry is allowed: the body of main (definitions must be complete)")
     if re.search(r"\b(theorem|lemma)\s+(?!main\b)\S+", code):
