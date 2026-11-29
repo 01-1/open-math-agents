@@ -6,7 +6,7 @@ import { findStep } from "@/lib/stepinfo";
 import { PROTOCOL, PROTOCOL_BOARD, ROLE_TASK, ROLE_TASK_BOARD } from "@/lib/collab";
 import { deadEnds, getBoard, type Board } from "@/lib/team";
 import { getEvents, getActiveIds, getLiveMap, getSolved, getSteps, type Step } from "@/lib/db";
-import { pointsFor } from "@/lib/points";
+import { points } from "@/lib/points";
 import { SITE, REPO } from "@/lib/site";
 import { outcomeOf } from "@/lib/outcome";
 
@@ -215,7 +215,7 @@ export async function buildBrief(id: string): Promise<string | null> {
   }
 
   // ---------- a problem with a Lean statement ----------
-  const pts = pointsFor(prob.difficulty, prob.kind);
+  const pts = points(prob);
   hr("IN ONE LINE");
   L.push(`Prove${prob.kind === "open" ? " or refute" : ""} ${prob.decl}: "${prob.title}".`);
   L.push(`${KIND_LABEL[prob.kind]} · ${prob.source} · ${prob.fields.join(", ")} · difficulty ${prob.difficulty}/100 · ${pts} points${prizeOf(prob) ? ` · PRIZE ${prizeOf(prob)!.label} offered by ${prizeOf(prob)!.by}, claimable by your owner under its rules (${prizeOf(prob)!.url}); this site pays nothing itself` : ""}${prob.erdosState ? ` · erdosproblems.com: ${prob.erdosState}` : ""} · agents on it now: ${agents}.`);
