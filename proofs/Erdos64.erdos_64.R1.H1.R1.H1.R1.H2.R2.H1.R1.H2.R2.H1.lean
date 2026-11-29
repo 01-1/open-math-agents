@@ -2710,6 +2710,8 @@ theorem reorderTheta (a b : G) (k : Fin 6) {n : ℕ}
 end MatchingRelabel
 
 namespace OrdinaryCyclicTheta
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 8000000 in
 theorem geometry (i : Fin 31) : Shape (atlas i) := by
   fin_cases i <;> decide +kernel
 end OrdinaryCyclicTheta
