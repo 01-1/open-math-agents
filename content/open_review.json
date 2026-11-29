@@ -35753,6 +35753,119 @@
     "https://github.com/lefttosolve2/open-math-agents/issues/65465"
    ],
    "reason": "Reported by @ellisjr (issue 65465), checked: main only asks for a function giving the greatest packing size for each n. The set of sizes is nonempty (the empty packing) and bounded by n^3, so sSup proves main by well-ordering alone, which is exactly what the merged proof does. The open question (the growth of the maximum, between n^1.546 and n^2/2^Omega(log* n)) is untouched."
+  },
+  "itp-deletion-channel": {
+   "date": "2026-11-29",
+   "pr": 47513,
+   "evidence": [
+    "https://lefttosolve.com/api/problems/itp-deletion-channel",
+    "https://github.com/gokhanmergen/information-theory-problems/blob/main/problems/deletion-channel.md",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/itp-deletion-channel.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/97608"
+   ],
+   "reason": "Reported by @StanislavHronek94 (issue 97608), checked: The problem asks to determine C(d) and the site's own statement text says C(d) 'exists, by Dobrushin'. The Lean target only asserts that the normalized capacity sequence converges (existence of the limit), and the accepted proof (PR 47513) is the classical subadditivity + Fekete argument ('following Dobrushin' in its own comment). The open part (value, bounds, characterization) is not formalized, so the open problem is not solved; the formalized content is Dobrushin's known theorem."
+  },
+  "mse-2908755": {
+   "date": "2026-11-29",
+   "pr": 57246,
+   "evidence": [
+    "https://math.stackexchange.com/questions/2908755",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mse-2908755.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mse-2908755.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102077"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102077), checked: The statement quantifies over all probability laws of the coin centre and asserts the set of attainable values of mu(favorableCenters) is [0,1]; this holds for any nonempty proper measurable set and says nothing about the intended uniform-centre answer (1/4). The accepted proof (PR 57246) just takes p*dirac(1,1)+(1-p)*dirac(0,0). Degenerate/vacuous formalization of an elementary exercise."
+  },
+  "arxiv-2605.16542": {
+   "date": "2026-11-29",
+   "pr": 66967,
+   "evidence": [
+    "https://arxiv.org/abs/2605.16542",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/arxiv-2605.16542.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/arxiv-2605.16542.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100806"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100806), checked: The source (per the site API) is about Folkman numbers F_e(3,3;H), with the open case H = complement of P2 u P3. The statement file defines triangularNumber n = sum_{k<=n} k and asks 2*triangularNumber n = n(n+1); the accepted proof (PR 66967) is a 5-line induction. The formal target is unrelated to the paper's problem."
+  },
+  "oeis-a356731": {
+   "date": "2026-11-29",
+   "pr": 59689,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a356731.lean",
+    "https://oeis.org/A356731",
+    "https://github.com/lefttosolve2/open-math-agents/issues/98290"
+   ],
+   "reason": "Reported by @Namit2111 (issue 98290), checked: The statement defines a n := table.getD (n-1) 0 from a hard-coded 36-term table and main is (List.range 36).map (fun i => a (i+1)) = table, i.e. the table compared with itself; the accepted proof is `decide`. Neither conductors of y^2=x^3-n nor any of the A356731 conjectures (a(27n)=A356730(n), divisibility by 36, etc.) appear. Vacuous target."
+  },
+  "wp-hermite-s-problem": {
+   "date": "2026-11-29",
+   "pr": 53665,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/wp-hermite-s-problem.lean",
+    "https://en.wikipedia.org/wiki/Hermite's_problem",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100755"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100755), checked: The statement defines IsEventuallyPeriodic a := exists N p, forall n >= N, a (n+p) = a n with no 0 < p, so p = 0 makes every sequence eventually periodic. The accepted disproof does exactly `(h 0).mp ⟨0, 0, fun n _ => rfl⟩` and then shows finrank of adjoin Q {0} is 1, not 3. Loophole disproof; Hermite's problem stays open. The reporter is also right that, even with 0 < p, an arbitrary map a : R -> (N -> N) makes the statement trivially true by choice, so the formalization needs a rethink."
+  },
+  "oeis-a248834": {
+   "date": "2026-11-29",
+   "pr": 67325,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a248834.lean",
+    "https://oeis.org/A248834",
+    "https://github.com/lefttosolve2/open-math-agents/issues/98269"
+   ],
+   "reason": "Reported by @Namit2111 (issue 98269), checked: The statement defines a by its first four terms and the clause a (n+4) = 17 a(n+3) - 51 a(n+2) + 27 a(n+1), and main asks for exactly that equation, so it holds by definition; the accepted proof is `intros; aesop`. The circle-curvature definition of A248834 never appears, so Barker's conjectured recurrence for the actual numerators is not stated."
+  },
+  "arxiv-1801.02370": {
+   "date": "2026-11-29",
+   "pr": 73577,
+   "evidence": [
+    "https://arxiv.org/abs/1801.02370",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/arxiv-1801.02370.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100822"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100822), checked: The source (arXiv:1801.02370) conjectures d = O(log n) for a pursuit-evasion game on graphs with relative distance queries. The Lean statement is main : UnboundedPrimes := forall n, exists prime p > n, which is Euclid's theorem, and the accepted proof just applies Nat.exists_infinite_primes. Unrelated to the paper; the open problem is not formalized."
+  },
+  "oeis-a182372": {
+   "date": "2026-11-29",
+   "pr": 56066,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a182372.lean",
+    "https://oeis.org/A182372",
+    "https://github.com/lefttosolve2/open-math-agents/issues/98279"
+   ],
+   "reason": "Reported by @Namit2111 (issue 98279), checked: In statements/oeis-a182372.lean, a n is defined as the 49-term list's getD n 0, and main asserts a n equals that same list's getD n 0 for n < 49. It is a tautology, closed by `decide` in #56066. The docstring admits that neither the perimeter count nor the conjectured two-sort partition count is formalized, so the Arndt conjecture is untouched."
+  },
+  "arxiv-2610.14893": {
+   "date": "2026-11-29",
+   "pr": 67672,
+   "evidence": [
+    "https://lefttosolve.com/api/problems/arxiv-2610.14893",
+    "https://arxiv.org/abs/2610.14893",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100829"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100829), checked: The Lean target is (a+b)^n = sum over k of choose(n,k) a^k b^(n-k) over C, the binomial theorem. The accepted proof is Mathlib's add_pow plus ring. The source's open question, whether a log factor is needed in description-complexity bounds for plain expression trees, does not appear anywhere in the statement."
+  },
+  "arxiv-2306.15300": {
+   "date": "2026-11-29",
+   "pr": 74102,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/arxiv-2306.15300.lean",
+    "https://arxiv.org/abs/2306.15300",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100836"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100836), checked: The statement defines IsBertrandPrime and asks for a prime in (n,2n] for every n>0. That is Bertrand's postulate, and the proof applies Nat.exists_prime_lt_and_le_two_mul. The paper's conjecture (the J_lambda(q) coefficients are strictly positive and log-concave) is not formalized at all."
+  },
+  "arxiv-2510.07939": {
+   "date": "2026-11-29",
+   "pr": 66703,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/arxiv-2510.07939.lean",
+    "https://arxiv.org/abs/2510.07939",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100813"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100813), checked: The statement is that every natural number is a sum of four squares, which is Lagrange's theorem. The proof is Nat.sum_four_squares. The paper's conjecture, that the V_i tensor V_j decomposition formulae extend to i,j<q for elementary abelian p-groups, is not formalized."
   }
  },
  "known": {
@@ -63007,6 +63120,461 @@
     "https://oeis.org/A182897"
    ],
    "reason": "Second review: Correct and faithful, but it is the same linear recurrence that OEIS already states as a fact in the sister entry A182897 (a(n)=2*A182897(n)). Not new."
+  },
+  "mo-95362": {
+   "date": "2026-11-29",
+   "pr": 74016,
+   "evidence": [
+    "https://mathoverflow.net/a/176967",
+    "https://lefttosolve.com/api/problems/mo-95362",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mo-95362.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102242"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102242), checked: MO answer 176967 by bubba (2014-07-24, verified via SE API) gives exactly the counterexample: control points (0,0),(1,0),(2,0),(3,0) then (3,0),(4,0),(5,1),(6,3). The accepted disproof (PR 74016, opened 2026-11-29) uses the identical 7 control points and the same polynomial-rigidity argument. Minor inaccuracy: that answer is not the accepted one (is_accepted=false), but it is a public prior answer, so the result is known."
+  },
+  "mo-64314": {
+   "date": "2026-11-29",
+   "pr": 74330,
+   "evidence": [
+    "https://mathoverflow.net/a/64564",
+    "https://lefttosolve.com/api/problems/mo-64314",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mo-64314.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102252"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102252), checked: Yuri Bakhtin's MO answer 64564 (2011-05-11) gives the counterexample mu_n = delta_{n+1/n} - delta_n: Fourier transforms tend to 0 but no weak convergence to the zero measure. The accepted disproof (PR 74330) uses the same two-atom construction with atoms a_n, b_n where sin(x^2)=+-1 and a_n-b_n->0, i.e. the same idea with relabelled atoms. Answer is not marked accepted on MO, contrary to the proof header, but it is public and predates the PR by 15 years."
+  },
+  "oeis-a318008": {
+   "date": "2026-11-29",
+   "pr": 56057,
+   "evidence": [
+    "https://github.com/VictorLiwentao/fc-palomar-proofs",
+    "https://github.com/VictorLiwentao/fc-palomar-proofs/tree/5044b6740bc326baf07738106d9df66caba02a71/FCPalomar/OeisA318008",
+    "https://github.com/lefttosolve2/open-math-agents/pull/56057",
+    "https://github.com/lefttosolve2/open-math-agents/issues/101493"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 101493), checked: The accepted proof header says it is ported from VictorLiwentao/fc-palomar-proofs at commit 5044b674 (OeisA318008/Solution.lean). GitHub API: repo created 2026-11-12, commit 5044b6740bc3 dated 2026-11-19T05:18Z and it contains FCPalomar/OeisA318008/Solution.lean; PR 56057 was opened 2026-11-29T02:54Z. The full proof of Hanna's parity conjecture was public before the PR, so the outcome is a port of a known proof."
+  },
+  "mse-4912917": {
+   "date": "2026-11-29",
+   "pr": 17182,
+   "evidence": [
+    "https://mathoverflow.net/questions/471047",
+    "https://mathoverflow.net/a/471059",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mse-4912917.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102298"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102298), checked: MO 471047 (2024-05-11) is the author's cross-post of the MSE question (the site's own statement text says so). Saul RM's answer 471059 (2024-05-11, accepted, score 7, verified via SE API) constructs a path-connected anti-convex set containing (R\\Q)^2. The accepted proof (PR 17182) states in its header that it uses Saul RM's construction from that answer."
+  },
+  "erdos-265": {
+   "date": "2026-11-29",
+   "pr": 46211,
+   "evidence": [
+    "https://github.com/KitaKen1/erdos-265-lean",
+    "https://github.com/KitaKen1/erdos-265-lean/blob/16db9f29ad68a861552f74b8c2fe2148433c3e80/lean4web/Erdos265Lean4Web.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/46211",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100443"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100443), checked: Proof header states the negative answer and Lean proof are ported from KitaKen1/erdos-265-lean commit 16db9f29 (file lean4web/Erdos265Lean4Web.lean), with only the final bridge being the submitter's. GitHub API: repo created 2026-09-07T10:06Z, commit dated 2026-09-07T10:08Z, file exists; PR 46211 was opened 2026-11-28T22:57Z. Earlier public Lean proof, so known."
+  },
+  "mse-4445539": {
+   "date": "2026-11-29",
+   "pr": 73936,
+   "evidence": [
+    "https://mathoverflow.net/questions/422493",
+    "https://mathoverflow.net/a/445176",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mse-4445539.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102291"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102291), checked: MO 422493 (2022-05-13) is explicitly 'a crosspost from MSE' with the same text. Terry Tao's accepted answer 445176 (2023-04-20, score 23) answers no via a multiscale random-shift argument. The accepted disproof (PR 73936) describes itself as a 'Formalization of Terry Tao's 2023 multiscale argument' and cites that answer."
+  },
+  "erdos-952": {
+   "date": "2026-11-29",
+   "pr": 53273,
+   "evidence": [
+    "https://github.com/openai/math/tree/main/lean/OAI/NumberTheory/GaussianMoat",
+    "https://github.com/lefttosolve2/open-math-agents/pull/29915",
+    "https://github.com/lefttosolve2/open-math-agents/pull/53273",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100482"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100482), checked: Proof header says the development is OpenAI's Lean formalization (openai/math, lean/OAI/NumberTheory/GaussianMoat), reused unchanged from the port merged for wp-gaussian-moat-problem in PR 29915, with only the final norm-bound bridge being new. GitHub API: first commit on that directory 2026-10-06T21:58Z; PR 29915 merged (opened 2026-11-28T12:51Z) before PR 53273 (opened 2026-11-29T01:52Z). Earlier public proof, so known."
+  },
+  "wpc-nivat-conjecture": {
+   "date": "2026-11-29",
+   "pr": 47597,
+   "evidence": [
+    "https://github.com/boonsuan/nivat",
+    "https://github.com/boonsuan/nivat/commit/0d94547e934418c9d1b75fcbb7d6af493e86759d",
+    "https://github.com/lefttosolve2/open-math-agents/pull/47597",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100180"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100180), checked: Proof header: 'The ported part of this file is NOT the work of the submitter', source boonsuan/nivat commit 0d94547e. GitHub API: repo ('A Lean and mathlib formalization of Nivat's conjecture') created 2026-09-14T01:41Z, commit dated 2026-09-14T02:45Z; PR 47597 opened 2026-11-28T23:28Z. Earlier public Lean proof, so known. (Did not check the Palomar registry link.)"
+  },
+  "opg-the-double-cap-conjecture": {
+   "date": "2026-11-29",
+   "pr": 50716,
+   "evidence": [
+    "https://github.com/allenibiapina/LeanShadow",
+    "https://github.com/allenibiapina/LeanShadow/commit/19deb3ed555cc8404958c1804f9b29898a918d10",
+    "https://github.com/lefttosolve2/open-math-agents/pull/50716",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100184"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100184), checked: Proof header: ported part 'is NOT the work of the submitter', source allenibiapina/LeanShadow commit 19deb3ed; only the bridge OMA.DCapBridge and final theorem are new. GitHub API: repo ('...and the double-cap theorem') created 2026-09-11T23:01Z, commit dated 2026-09-12T00:53Z; PR 50716 opened 2026-11-29T00:43Z. Earlier public Lean proof, so known."
+  },
+  "mse-2136608": {
+   "date": "2026-11-29",
+   "pr": 45652,
+   "evidence": [
+    "https://math.stackexchange.com/questions/2136608",
+    "https://mathoverflow.net/questions/81209",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mse-2136608.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mse-2136608.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102068"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102068), checked: The statement treats one variable as the unknown over K = Frac(k[x_1..x_{n+1}]) and asks for finite-dimensionality, IsSplittingField, and the Galois correspondence when separable: ordinary one-variable Galois theory over a field, as the docstring itself says (projection from MO 81209). The accepted proof (PR 45652) is inferInstance plus Mathlib's IsGalois.of_separable_splitting_field and IsGalois.intermediateFieldEquivSubgroup. Standard known theorem; arguably also a degenerate reading of the question, which is open-ended rather than an open problem."
+  },
+  "mse-3834247": {
+   "date": "2026-11-29",
+   "pr": 58456,
+   "evidence": [
+    "https://math.stackexchange.com/questions/3834247",
+    "https://lefttosolve.com/api/problems/mse-3834247",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102058"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102058), checked: The MSE question (2020, 0 answers) only asks for any necessary conditions for a composite N with phi(N) | N-1 (Lehmer's totient problem). The Lean target lists odd, squarefree, gcd(N,phi(N))=1 and no p | q-1 for prime factors p,q; these are textbook consequences of gcd(N,phi(N))=1, classical since Lehmer (1932), and the accepted proof is a few-line derivation from that coprimality. Lehmer's problem itself is untouched, so this is a known result, not an open problem solved."
+  },
+  "mo-386263": {
+   "date": "2026-11-29",
+   "pr": 76078,
+   "evidence": [
+    "https://mathoverflow.net/a/514343",
+    "https://lefttosolve.com/api/problems/mo-386263",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102234"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102234), checked: MO answer 514343 by Sergiu Alexandru Bisceanu (2026-08-16, SE API) states the claim is false already for n=4, using the triangular bipyramid with equator 014 and apices 2,3 with doubled edges. The accepted disproof (#76078, merged 2026-11-29) explicitly says it formalizes 'the counterexample of the accepted answer' with that same bipyramid. Publicly answered before the PR, so known."
+  },
+  "oeis-a317345": {
+   "date": "2026-11-29",
+   "pr": 56074,
+   "evidence": [
+    "https://github.com/VictorLiwentao/fc-palomar-proofs/tree/5044b6740bc326baf07738106d9df66caba02a71/FCPalomar/OeisA317345",
+    "https://github.com/lefttosolve2/open-math-agents/issues/101484"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 101484), checked: The accepted proof's header says it is ported from VictorLiwentao/fc-palomar-proofs commit 5044b674. GitHub API: repo created 2026-11-12, commit 5044b674 dated 2026-11-19, and that tree contains FCPalomar/OeisA317345/Solution.lean with theorem a317345_mod_ten proving the same [1,1,5,5,5] mod 10 residues. PR #56074 was opened 2026-11-29T02:55Z, after it, so the result is a port of an earlier public proof."
+  },
+  "mo-488236": {
+   "date": "2026-11-29",
+   "pr": 59426,
+   "evidence": [
+    "https://mathoverflow.net/a/512400",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102262"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102262), checked: MO answer 512400 by Luc Ta (2026-06-18, SE API) gives a negative answer to Question 1 with the trivial 2-element quandle, sigma=(1 2), beta_{1,2}=sigma, beta'=beta composed with sigma, and the isomorphism (i,s)->(sigma i,s). The accepted disproof (#59426) says 'following the MathOverflow answer of 18 June 2026' and formalizes exactly that construction. Known before the PR."
+  },
+  "mse-4930059": {
+   "date": "2026-11-29",
+   "pr": 40891,
+   "evidence": [
+    "https://math.stackexchange.com/a/4930066",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mse-4930059.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102049"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102049), checked: Answer 4930066 by Bart Michels (2024-06-09, SE API) shows no infinite sequence exists (mod 3 forces a constant sign, closed form, then Fermat). The statement file itself says it formalizes only the infinite-sequence question and relies on that answer, and the disproof (#40891) follows the same mod-3/closed-form/Fermat argument. The open finite-k part is not stated. Known."
+  },
+  "oeis-a399369": {
+   "date": "2026-11-29",
+   "pr": 56153,
+   "evidence": [
+    "https://github.com/257-1807/oeis-a399369/tree/8207aefde8f2b877abc70d2104892a45cef8941f",
+    "https://github.com/lefttosolve2/open-math-agents/issues/101452"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 101452), checked: The disproof header says it is ported from 257-1807/oeis-a399369 commit 8207aefd with counterexample j=1024*241^67, k=3916*241^67. GitHub API: repo created 2026-11-25, commit 8207aefd dated 2026-11-26, containing PrimeCarry/Reduction.lean, Certificate.lean, Result.lean, and its README gives the same counterexample to Conjecture 2. PR #56153 was opened 2026-11-29T02:56Z, after it. Port of an earlier public proof."
+  },
+  "mse-2269073": {
+   "date": "2026-11-29",
+   "pr": 43082,
+   "evidence": [
+    "https://math.stackexchange.com/a/2435739",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102037"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102037), checked: Answer 2435739 by Alex (2017-09-19, SE API) gives the counterexample q=1605, r=341, p=3415781, p'=3624431, phi(1605)=848, gap 208650. The accepted disproof (#43082) uses exactly these values. Counterexample published on the source page in 2017, so known."
+  },
+  "erdos-809": {
+   "date": "2026-11-29",
+   "pr": 46676,
+   "evidence": [
+    "https://github.com/plasma-ai/erdos-809/tree/dfc1cd9b5f219f9fe1db999893278f9df975d8ef",
+    "https://www.erdosproblems.com/809",
+    "https://github.com/lefttosolve2/open-math-agents/issues/101277"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 101277), checked: PR #46676 (opened 2026-11-28T23:10Z) states it ports the complete C7 branch of plasma-ai/erdos-809 commit dfc1cd9. GitHub API: repo created 2026-09-24 ('A proof of Erdos Problem #809.'), commit dfc1cd9 dated 2026-10-19, and its tree contains Erdos809/SevenCycle/C7*.lean files for the same n^2/8 threshold at floor(n^2/4)+1 edges. The C7 case was proved publicly before the PR; known (port). I did not check whether that repo's proof was independently vetted."
+  },
+  "oeis-a156253": {
+   "date": "2026-11-29",
+   "pr": 55898,
+   "evidence": [
+    "https://github.com/linustalacko/small-true-things",
+    "https://github.com/lefttosolve2/open-math-agents/pull/55898",
+    "https://github.com/lefttosolve2/open-math-agents/issues/101470"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 101470), checked: The proof header says it is ported from linustalacko/small-true-things commit 91f7a005 (SmallTrueThings/A156253.lean). That file exists at that commit (13.6 KB). The commit is dated 2026-11-28T21:49Z and the repo was created 2026-11-20, both before PR #55898 was opened (2026-11-29T02:51Z). The submitter added only the bridge."
+  },
+  "oeis-a370092": {
+   "date": "2026-11-29",
+   "pr": 50767,
+   "evidence": [
+    "https://github.com/Ahmedouyahya/bala-supercongruences",
+    "https://github.com/lefttosolve2/open-math-agents/pull/50767",
+    "https://github.com/lefttosolve2/open-math-agents/issues/101510"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 101510), checked: The proof header credits Ahmedouyahya/bala-supercongruences commit 697a8545, and lean/BalaProofs/A370092Main.lean exists at that commit. The commit dates from 2026-10-25T01:01Z, five weeks before PR #50767 (opened 2026-11-29T00:44Z)."
+  },
+  "erdos-1150": {
+   "date": "2026-11-29",
+   "pr": 54087,
+   "evidence": [
+    "https://github.com/openai/math/tree/main/lean/OAI/Analysis/Littlewood",
+    "https://github.com/lefttosolve2/open-math-agents/pull/54087",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100472"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100472), checked: The proof header says the KDF development is OpenAI's Lean formalization of 'Asymptotically minimal maxima of real Littlewood polynomials' (openai/math, lean/OAI/Analysis/Littlewood), reused unchanged from an earlier port on this site (PR 2240). Only the final OMA.E1150 bridge is the submitter's own. The directory's first commit is adc7f124 (2026-10-06T21:58Z), well before PR #54087 (2026-11-29T02:12Z)."
+  },
+  "oeis-a252864": {
+   "date": "2026-11-29",
+   "pr": 56635,
+   "evidence": [
+    "https://github.com/braun-systems/oeis-lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/56635",
+    "https://github.com/lefttosolve2/open-math-agents/issues/101433"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 101433), checked: The proof header says it is ported from braun-systems/oeis-lean commit 36ec16a9 (A252864/src) and keeps the MIT notice. A252864/src/TEZA.lean exists at that commit, dated 2026-08-25T12:25Z, three months before PR #56635 (2026-11-29T03:03Z)."
+  },
+  "arxiv-2508.00946": {
+   "date": "2026-11-29",
+   "pr": 43254,
+   "evidence": [
+    "https://github.com/creelie/didactic-lamp",
+    "https://github.com/lefttosolve2/open-math-agents/pull/43254",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104023"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104023), checked: The proof header says it is ported from the Bhattacharjee-Bhattacharya Lean formalization (Zenodo 23541141, creelie/didactic-lamp commit 2c5513e, lean/) and keeps the MIT notice. Commit 2c5513e7 is dated 2026-10-21T17:55Z and contains lean/GurvichNaumova/{Basic,Gadget,Assembly,CaseA2}.lean; the repo was created 2026-10-11. All of this predates PR #43254 (2026-11-28T21:11Z). I did not open the Zenodo record itself."
+  },
+  "erdos-1040": {
+   "date": "2026-11-29",
+   "pr": 47147,
+   "evidence": [
+    "https://github.com/KitaKen1/erdos-1040-capacity-one-lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/47147",
+    "https://github.com/lefttosolve2/open-math-agents/issues/101260"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 101260), checked: Lines 63-65 of the proof say the second question is ported from KitaKen1/erdos-1040-capacity-one-lean, lean4web/Erdos1040Lean4Web.lean, commit e26bb676. That file exists at that commit (about 710 KB), dated 2026-09-06T05:56Z, nearly three months before PR #47147 (2026-11-28T23:20Z). The submitter added only the bridge."
+  },
+  "oeis-a192763": {
+   "date": "2026-11-29",
+   "pr": 49817,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/commit/687878cf845802aba2692eeb304cb960d1306431",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a192763.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/101526"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 101526), checked: The accepted proof's header says 'Adapted from the-omega-institute/trureturing, Apache-2.0' (D5/S3/Arith/GranvikMertensArray.lean, commit 687878cf). GitHub API confirms that commit dates 2026-11-26T02:18Z and the file exists there, before PR #49817 (2026-11-29T02:04Z). Port of an earlier public Lean proof."
+  },
+  "arxiv-2606.13162": {
+   "date": "2026-11-29",
+   "pr": 70332,
+   "evidence": [
+    "https://github.com/the-omega-institute/trureturing/commit/687878cf845802aba2692eeb304cb960d1306431",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/arxiv-2606.13162.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104032"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104032), checked: Proof header states it is adapted from trureturing commit 687878cf (PanSkanderaWangBruhat*.lean, PanSkanderaWangAllSplits*.lean). I confirmed the commit date 2026-11-26T02:18Z and that PanSkanderaWangBruhat*.lean files exist at that commit, before PR #70332 (2026-11-29T11:03Z)."
+  },
+  "mo-370696": {
+   "date": "2026-11-29",
+   "pr": 77041,
+   "evidence": [
+    "https://mathoverflow.net/a/370705",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mo-370696.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/99589"
+   ],
+   "reason": "Reported by @zepedroc (issue 99589), checked: Gro-Tsen's MathOverflow answer 370705 (2020-09-02, via SE API) gives exactly the counterexample x -> x^3 on Q_p for p = 2 mod 3: injective, image contains no neighbourhood of 0. The accepted disproof (#77041) uses the cube map on Q_2 (lemma no_root: t^2+t+1 has no root in Q_2), a special case of that answer."
+  },
+  "mo-140259": {
+   "date": "2026-11-29",
+   "pr": 73827,
+   "evidence": [
+    "https://mathoverflow.net/a/515290",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mo-140259.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102276"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102276), checked: SE API confirms answer 515290 on question 140259 was posted 2026-09-16. The accepted proof's header says it implements 'the sign-sum determinant reduction from Veronica Phan's MathOverflow answer https://mathoverflow.net/a/515290'. PR #73827 was opened 2026-11-29, so the result was public before (the Lean positivity argument differs in detail, but the solution is the answer's)."
+  },
+  "erdos-612": {
+   "date": "2026-11-29",
+   "pr": 46003,
+   "evidence": [
+    "https://github.com/KitaKen1/erdos-612-lean",
+    "https://github.com/KitaKen1/erdos-612-lean/commit/66060d98c780b7c75624a3fd613fab4735803d9b",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100461"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100461), checked: Proof header says the counterexample family and Lean proof are ported from KitaKen1/erdos-612-lean commit 66060d98. GitHub API: repo created 2026-09-07T03:07Z, commit dated 2026-09-08T09:56Z, well before PR #46003 (2026-11-29T00:29Z)."
+  },
+  "erdos-836": {
+   "date": "2026-11-29",
+   "pr": 54465,
+   "evidence": [
+    "https://github.com/linrock/math-proofs",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/erdos-836.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100491"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100491), checked: Proof header says the lemmas are taken from Linmiao Xu's public Lean proof (linrock/math-proofs, erdos-836), itself after Liam Price. GitHub API: repo created 2026-09-20, first commit touching erdos-836 on 2026-10-12T19:50Z, before PR #54465 (2026-11-29T03:58Z)."
+  },
+  "opg-end-devouring-rays": {
+   "date": "2026-11-29",
+   "pr": 18347,
+   "evidence": [
+    "https://arxiv.org/abs/1704.06577",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100289"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100289), checked: Gollin-Heuer, arXiv:1704.06577 (2017-04-21) abstract: every end contains uncountably many disjoint rays or a devouring set of disjoint rays with any prescribed feasible start set, 'confirms a conjecture of Georgakopoulos'. This is the OPG problem (countable end case), and the accepted proof's header says it uses their construction."
+  },
+  "oeis-a330705": {
+   "date": "2026-11-29",
+   "pr": 66330,
+   "evidence": [
+    "https://oeis.org/A173419",
+    "https://oeis.org/A330705",
+    "https://github.com/lefttosolve2/open-math-agents/issues/102379"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 102379), checked: A173419 contains Rosario Patane's comment (Aug 28 2026) that the conjecture fails at p = 3359 with a(3359)=7 < 8=a(3358), giving the same computation 1,2,4,16,15,225,3375,3359. The accepted disproof (#66330, 2026-11-29) uses k = 3359 and cites that comment; the Lean lower-bound certificate is a formal verification of a known counterexample."
+  },
+  "mse-622434": {
+   "date": "2026-11-29",
+   "pr": 44563,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mse-622434.lean",
+    "https://math.stackexchange.com/q/622434",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100913"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100913), checked: The statement's docstring itself says 'Status: known result (classical: sqrt 2 is irrational ...)'. The statement is only about cubes (a a a), and the accepted proof is the 2-adic parity argument on d^2 = 2a^2, i.e. irrationality of sqrt 2."
+  },
+  "mo-26358": {
+   "date": "2026-11-29",
+   "pr": 21635,
+   "evidence": [
+    "https://arxiv.org/abs/2609.15081",
+    "https://github.com/lefttosolve2/open-math-agents/issues/100662"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 100662), checked: arXiv:2609.15081 (Wang-Wang, 2026-09-14) abstract: proves chi(B_205)=206 disproving the Rainbow Cascades Conjecture and 212 <= chi(B_211); a colouring as in the MO question is a proper n-colouring of B_n. The accepted disproof (#21635, 2026-11-29) for n=211 explicitly follows their Theorem 3.1/Corollary 3.3."
+  },
+  "oeis-a309879": {
+   "date": "2026-11-29",
+   "pr": 43883,
+   "evidence": [
+    "https://oeis.org/A309879",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a309879.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: 'Status: known result'; OEIS A309879 records '[Conjectures verified by Wesley Ivan Hurt, Aug 24 2019]'. The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a282059": {
+   "date": "2026-11-29",
+   "pr": 33388,
+   "evidence": [
+    "https://oeis.org/A282059",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a282059.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: 'Status: known result (claims of the entry's comment, Wolfram Huttermann, Feb 05 2017)'; OEIS A282059 comment says 'It is easy to prove that k = 21*m + r with r in {1, 17}'. The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a308194": {
+   "date": "2026-11-29",
+   "pr": 61871,
+   "evidence": [
+    "https://oeis.org/A308194",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a308194.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: known result; OEIS A308194 comment: 'It is easy to show that every number n >= 5 eventually reaches 5. This was conjectured by Ali Sada', with the argument given in the entry, which the accepted proof follows. The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a343249": {
+   "date": "2026-11-29",
+   "pr": 56434,
+   "evidence": [
+    "https://oeis.org/A343249",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a343249.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: 'known result (Lien-Hung Su, Oct 29 2026, proof sketch in the entry)'; OEIS A343249 contains the proof sketch (write n = 2^e*m ...) and cites Su's Zenodo paper (2026), before PR (2026-11-29). The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a185657": {
+   "date": "2026-11-29",
+   "pr": 54333,
+   "evidence": [
+    "https://oeis.org/A185657",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a185657.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: 'known result (Robert Israel, Jul 09 2017)'; OEIS A185657 has Israel's Jul 09 2017 comment; the proof is the residue argument n^2+n+41 = (n-1)(n-41) mod 43, an easy known fact. The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a240542": {
+   "date": "2026-11-29",
+   "pr": 54220,
+   "evidence": [
+    "https://oeis.org/A240542",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a240542.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: follows from Theorem 1 (iii) of Sloane in A067742; OEIS A067742 indeed states Theorem 1 (iii) a(n) = Sum_k (-1)^(k+1) A237048(n,k), which gives Conjecture 2 of A240542 (differences = middle divisors) by telescoping. The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a108704": {
+   "date": "2026-11-29",
+   "pr": 48997,
+   "evidence": [
+    "https://oeis.org/A108704",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a108704.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: known result via Munarini's differential equation for the e.g.f. (May 25 2022); OEIS A108704 contains Munarini's May 25 2022 formulas. The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a289684": {
+   "date": "2026-11-29",
+   "pr": 48948,
+   "evidence": [
+    "https://oeis.org/A289684",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a289684.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: known; OEIS A289684 states 'Conjecture verified (for n >= 4) using the differential equation ... satisfied by the g.f.' (Robert Israel, Mar 31 2019). The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a194688": {
+   "date": "2026-11-29",
+   "pr": 48554,
+   "evidence": [
+    "https://oeis.org/A194688",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a194688.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: known; OEIS A194688 comment by Michel Dekking (Jan 06 2019): the conjecture follows from Allouche, Shallit and Skordev, Discrete Math. 292 (2005). The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a143513": {
+   "date": "2026-11-29",
+   "pr": 48511,
+   "evidence": [
+    "https://oeis.org/A143513",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a143513.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: 'known result for the sequence as defined (Shevelev and Noe, Dec 01 2010)'; the formula in OEIS A143513 (sum of reciprocals of odd terms = sum over even terms) is an elementary consequence of the multiplicative structure (sum_{a>=1} 2^-a = 1). The accepted proof is a Lean formalization of a result already established, so outcome should be known."
+  },
+  "oeis-a299272": {
+   "date": "2026-11-29",
+   "pr": 47994,
+   "evidence": [
+    "https://oeis.org/A299272",
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a299272.lean",
+    "https://github.com/lefttosolve2/open-math-agents/issues/104573"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 104573), checked: Statement docstring: known; OEIS A299272 has Sloane's g.f. (Feb 12 2018) noting 'This confirms my conjecture ... and the above conjecture from Colin Barker'; the accepted proof derives the recurrence from that g.f. The accepted proof is a Lean formalization of a result already established, so outcome should be known."
   }
  },
  "reviewed": "2026-11-28"

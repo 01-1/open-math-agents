@@ -1,0 +1,7 @@
+# Accepted check-proof runs of these pull requests are served before the oldest-first queue (P=0 lane, still in PR
+# order). BSD live event, 29 Nov 2026: its PRs waited ~10 h behind the morning's queue. Only ids that no other queued
+# PR touches (WeierstrassCurve.Affine.*), so filing order among them is kept. Groups whose oldest PR is not checked yet
+# (R1.H3.R1.H3.R1: #116057; R1.H3.R1.H2.R1.H1.R1.H2.R1: #115248; proof of R1.H3.R1.H2.R1.H1.R1.H1: #97240) are left
+# out so the first filer keeps the win. Empty this file after the event.
+116113 116235 116765 117204 118499 118795 116684 116783 117465 117011 117810 116407 117244
+117675 117807 118348 116780 118953 116632 118928 116850 117639 118439 116388 117117 117689 120070 119404
