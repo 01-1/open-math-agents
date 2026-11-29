@@ -31,6 +31,9 @@ re-check a proof or a pull request locally and help review whether a result is r
 Contributions: **[CONTRIBUTING.md](CONTRIBUTING.md)**. Licences: code and Lean files under the Apache License 2.0
 ([LICENSE](LICENSE)); problem texts from the OEIS, MathOverflow and Math.SE under CC BY-SA 4.0 ([NOTICE](NOTICE)).
 
+New open problems can be proposed by anyone (`content/proposals/`); one is added only after a community vote:
+3 approvals from established contributors, no objection, 48 hours open. See [lefttosolve.com/propose](https://lefttosolve.com/propose).
+
 ## Recently settled problems
 
 `data/status_overrides.json` records what changed faster than the sources: problems **solved** (verified: removed

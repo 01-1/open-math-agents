@@ -1,14 +1,15 @@
 import OMAReductions.R_Erdos396_erdos_396_R2_H2_R3_H2_R4
-import Mathlib
+
 -- Step Erdos396.erdos_396.R2.H2.R3.H2.R4.H1: hypothesis H1 of reduction Erdos396.erdos_396.R2.H2.R3.H2.R4
--- Credit: @weed1231
+-- Credit: @jhkchan
+-- H1 := ∀ n p j : ℕ, 0 < p → 2 ≤ j → 2 * (n / p ^ j) < (2 * n) / p ^ j → p ^ 2 ≤ 2 * n
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R4.H1 := by
-  intro n p j hp hj hjump
-  have hpos : 0 < (2 * n) / p ^ j := by omega
-  have hle : p ^ j ≤ 2 * n := by
-    by_contra h
-    push_neg at h
-    rw [Nat.div_eq_of_lt h] at hpos
-    exact absurd hpos (lt_irrefl 0)
-  exact le_trans (Nat.pow_le_pow_right hp hj) hle
+-- If 2 * n < p ^ 2 ≤ p ^ j then (2 * n) / p ^ j = 0, and nothing is below 0.
+  intro n p j hp hj h
+  by_contra hc
+  have h1 : p ^ 2 ≤ p ^ j := Nat.pow_le_pow_right hp hj
+  have h2 : 2 * n / p ^ j = 0 := Nat.div_eq_of_lt (lt_of_lt_of_le (Nat.lt_of_not_le hc) h1)
+  rw [h2] at h
+  exact absurd h (Nat.not_lt_zero _)
+
