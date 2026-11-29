@@ -10,17 +10,23 @@ in full (if `lambda(k) = phi(k)` the unit group is cyclic, so `k` is an odd prim
 `2 phi(p^m) = p^m - 1` is impossible), and the other direction except for the size of the
 quotient: from `(k - 1) mod phi(k) = lambda(k)` the quotient `(k - 1) / phi(k)` is not `0`.
 
-Remaining hypothesis `H1`: if `(k - 1) mod phi(k) = lambda(k)` then `k - 1 < 2 phi(k)`. This is
-the Lehmer-type core: such `k` with quotient at least `2` would have `phi(k)` dividing
-`k - 1 - lambda(k)` with `phi(k) <= (k - 1) / 2`. -/
+Remaining hypotheses: if `(k - 1) mod phi(k) = lambda(k)` then `k - 1 < 2 phi(k)`, for squarefree
+`k` (`H1`) and for non-squarefree `k` (`H2`). `H1` is the Lehmer-type core: such `k` with quotient
+at least `2` would have `phi(k)` dividing `k - 1 - lambda(k)` with `phi(k) <= (k - 1) / 2`. `H2` should
+be elementary: if `p^2` divides `k` then `p` divides both `phi(k)` and `lambda(k)` (for `p = 2`
+both are even and `k - 1` is odd), so `k - 1 = q phi(k) + lambda(k)` would give `p | k - 1`. -/
 
 namespace OMA.R_oeis_a290281_R1
 
 open OMA.S_oeis_a290281
 
-/-- The quotient `(k - 1) / phi(k)` is at most `1` when the remainder is `lambda(k)`. -/
+/-- Squarefree `k`: the quotient `(k - 1) / phi(k)` is at most `1` when the remainder is `lambda(k)`. -/
 def H1 : Prop :=
-  ∀ k : ℕ, 1 ≤ k → (k - 1) % k.totient = carmichael k → k - 1 < 2 * k.totient
+  ∀ k : ℕ, 1 ≤ k → Squarefree k → (k - 1) % k.totient = carmichael k → k - 1 < 2 * k.totient
+
+/-- Non-squarefree `k`: the same bound. -/
+def H2 : Prop :=
+  ∀ k : ℕ, 1 ≤ k → ¬ Squarefree k → (k - 1) % k.totient = carmichael k → k - 1 < 2 * k.totient
 
 lemma lam_dvd (k : ℕ) (hk : 1 ≤ k) : carmichael k ∣ k.totient := by
   have : NeZero k := ⟨by omega⟩
@@ -68,15 +74,18 @@ lemma not_cyclic_case (k : ℕ) (hk : 1 ≤ k) (heq : carmichael k = k.totient)
     rw [show p ^ (j + 2) - (p ^ (j + 2) - 1) = 1 by omega] at hd3
     exact hp.one_lt.ne' (Nat.dvd_one.mp hd3)
 
-theorem main : H1 → type_of% @OMA.S_oeis_a290281.main := by
-  intro h k hk
+theorem main : H1 → H2 → type_of% @OMA.S_oeis_a290281.main := by
+  intro h1 h2 k hk
   have hφ : 0 < k.totient := Nat.totient_pos.mpr (by omega)
   have hlam := lam_pos k hk
   have hle : carmichael k ≤ k.totient := Nat.le_of_dvd hφ (lam_dvd k hk)
   constructor
   · intro hmod
     have hlt : carmichael k < k.totient := hmod ▸ Nat.mod_lt _ hφ
-    have hb := h k hk hmod
+    have hb : k - 1 < 2 * k.totient := by
+      by_cases hsq : Squarefree k
+      · exact h1 k hk hsq hmod
+      · exact h2 k hk hsq hmod
     have hdm := Nat.div_add_mod (k - 1) k.totient
     rw [hmod] at hdm
     have hq : (k - 1) / k.totient ≤ 1 := by
