@@ -238,7 +238,11 @@ private lemma A204707_gf :
   obtain ⟨h1, h2, h3⟩ := A204707_small
   by_cases hn3 : n ≤ 3
   · interval_cases n <;> simp [F, h1, h2, h3]
-  · simp (disch := omega) only [F, PowerSeries.coeff_mk, ite_eq_left, ite_eq_right,
+  · have whenTrue {p : Prop} [Decidable p] {x y : ℤ} (h : p) :
+        (if p then x else y) = x := by simp [h]
+    have whenFalse {p : Prop} [Decidable p] {x y : ℤ} (h : ¬ p) :
+        (if p then x else y) = y := by simp [h]
+    simp (disch := omega) only [F, PowerSeries.coeff_mk, whenTrue, whenFalse,
       mul_zero, sub_zero, add_zero]
     have hrec := A204707_rec (n - 4)
     simp only [show n - 4 + 4 = n by omega, show n - 4 + 3 = n - 1 by omega,
