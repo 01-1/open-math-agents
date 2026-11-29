@@ -64,3 +64,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R2.H1 := by
     · exact ⟨s, hspos, (OMA.Helpers.e396pd_shift_iff p i m s hp hi).mp hj⟩
   · rintro ⟨s, hspos, h⟩
     exact ⟨s + 1, by omega, (OMA.Helpers.e396pd_shift_iff p i m s hp hi).mpr h⟩
+-- Re-run after the statement or reduction merged upstream.
