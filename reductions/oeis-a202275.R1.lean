@@ -7,7 +7,7 @@ of the inputs was studied by Erdős and Dressler. This reduction derives an
 effective rational upper bound by Möbius inversion, proves both parity
 classifications of divisor sums and verifies the sharp small extrema.
 The two remaining certificates are the 1,160 finite dyadic grid counts and
-an explicit weighted prime progression estimate. The written proof including
+the q=4 case of a published prime progression estimate. The written proof including
 the finite computation and the application of Bennett–Martin–O'Bryant–Rechnitzer
 is at https://github.com/Mapika/open-math-agents/tree/7525ac6dc27ec1e1b07b7f044fd826e73aebed7b/research/divisor-sum-difference .
 -/
@@ -561,6 +561,291 @@ theorem candidates_le_pairs (n : ℕ) : (candidates n).card ≤ pairSum n := by
   exact Finset.card_biUnion_le.trans (Finset.sum_le_sum (fun t _ => Finset.card_image_le))
 end Krizek
 
+
+namespace Krizek.Weight
+open Finset
+
+private def piOne (z : ℕ) := ((Icc 1 z).filter fun p => Nat.Prime p ∧ p % 4 = 1).card
+
+/-- The upper half of Bennett–Martin–O’Bryant–Rechnitzer Corollary 1.6 at q=4. -/
+private def prime_bound : Prop := ∀ z : ℕ, 800≤z →
+    (piOne z : ℝ) ≤ z/(2*Real.log z)*(1+5/(2*Real.log z))
+
+private def ratio_bound : Prop := ∀ z e : ℕ, 800≤z → 0<e → 2^e≤z →
+    19044*e^2*piOne z ≤ (13800*e+50000)*z
+
+private theorem rationalize (hb : prime_bound) : ratio_bound := by
+  intro z e hz he hd
+  have rz : 0<(z:ℝ) := by exact_mod_cast (show 0<z by omega)
+  have re : 0<(e:ℝ) := by exact_mod_cast he
+  have powle : (2:ℝ)^e ≤ z := by exact_mod_cast hd
+  have logle := Real.log_le_log (by positivity : (0:ℝ)<2^e) powle
+  rw [Real.log_pow] at logle
+  have two := Real.log_two_gt_d9
+  have low : 0 < (69:ℝ)/100*e := by positivity
+  have comp : (69:ℝ)/100*e ≤ Real.log z := by
+    nlinarith [mul_nonneg re.le (show (0:ℝ) ≤ Real.log 2 - 69/100 by linarith)]
+  have inv := one_div_le_one_div_of_le (show 0 < 2*((69:ℝ)/100*e) by positivity)
+    (show 2*((69:ℝ)/100*e)≤2*Real.log z by linarith)
+  have cur := hb z hz
+  have mono : (z:ℝ)/(2*Real.log z)*(1+5/(2*Real.log z)) ≤
+        z/(2*((69:ℝ)/100*e))*(1+5/(2*((69:ℝ)/100*e))) := by
+    have logpos : 0 < Real.log z := low.trans_le comp
+    apply mul_le_mul
+    · simpa [div_eq_mul_inv] using mul_le_mul_of_nonneg_left inv rz.le
+    · simpa [div_eq_mul_inv] using add_le_add_left (mul_le_mul_of_nonneg_left inv (by norm_num : (0:ℝ)≤5)) 1
+    · positivity
+    · positivity
+  have H:=cur.trans mono
+  field_simp at H
+  exact_mod_cast (show (19044:ℝ)*e^2*piOne z ≤ (13800*e+50000)*z by
+    nlinarith)
+
+private theorem piFour (z : ℕ) : 4*piOne z≤z := by
+  have s : piOne z≤(Icc 1 (z/4)).card := by
+    apply Finset.card_le_card_of_injOn (fun p : ℕ => p/4)
+    · intro p hp
+      obtain ⟨hi,pr,hm⟩:=Finset.mem_filter.mp hp
+      have hz := (Finset.mem_Icc.mp hi).2
+      have := pr.two_le
+      change p/4 ∈ Icc 1 (z/4)
+      exact Finset.mem_Icc.mpr ⟨by omega,Nat.div_le_div_right hz⟩
+    · intro p hp q hq eq
+      have a:=(Finset.mem_filter.mp hp).2.2
+      have b:=(Finset.mem_filter.mp hq).2.2
+      dsimp at eq
+      omega
+  rw [Nat.card_Icc] at s
+  omega
+
+private def divisor (a t : ℕ) := (2^(a+1)-1)*t^2
+private def numerator (z : ℕ) := if 800≤z then 13800*z.log2+50000 else 1
+private def denominator (z : ℕ) := if 800≤z then 19044*z.log2^2 else 4
+private def weight (a t : ℕ) :=
+  let d := divisor a t
+  let z := 300000000/d
+  1000000000*numerator z/(denominator z*d)+1
+
+private theorem denominator_pos (z : ℕ) : 0<denominator z := by
+  unfold denominator
+  split
+  next hz =>
+    have h : 1 ≤ z.log2 := (Nat.le_log2 (show z≠0 by omega)).mpr (by norm_num;omega)
+    positivity
+  next => decide
+
+private theorem divisor_dominates (a t : ℕ) : 2^a*t^2≤divisor a t := by
+  apply Nat.mul_le_mul_right
+  rw [pow_succ]
+  have : 0<2^a := pow_pos (by decide) _
+  omega
+
+private theorem prefix_weight (hb : ratio_bound) {n a t : ℕ} (hn : 300000000≤n)
+    (ht : 0<t) : (piOne (n/divisor a t) : ℝ) ≤ n/1000000000*(weight a t) := by
+  let d := divisor a t
+  let z := 300000000/d
+  let x := n/d
+  have hd : 0<d := (Nat.mul_pos (pow_pos (by decide) _) (pow_pos ht 2)).trans_le (divisor_dominates a t)
+  have zx : z≤x := Nat.div_le_div_right hn
+  have num : denominator z*piOne x ≤ numerator z*x := by
+    unfold denominator numerator
+    by_cases hz : 800≤z
+    · simp only [if_pos hz]
+      have he : 1≤z.log2 := (Nat.le_log2 (show z≠0 by omega)).mpr (by norm_num;omega)
+      exact hb x z.log2 (hz.trans zx) he ((Nat.log2_self_le (by omega)).trans zx)
+    · simpa [if_neg hz] using piFour x
+  have pd := denominator_pos z
+  have ceil := (Nat.lt_mul_div_succ (1000000000*numerator z) (Nat.mul_pos pd hd)).le
+  change 1000000000*numerator z ≤ denominator z*d*weight a t at ceil
+  have cut : x*d≤n := Nat.div_mul_le_self _ _
+  have lhs : 1000000000*(piOne x) * (denominator z*d) ≤ n*(weight a t)*(denominator z*d) := by
+    calc
+      _ = 1000000000*(denominator z*piOne x)*d := by ring
+      _ ≤ 1000000000*(numerator z*x)*d := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ num)
+      _ = (1000000000*numerator z)*(x*d) := by ring
+      _ ≤ (denominator z*d*weight a t)*n := Nat.mul_le_mul ceil cut
+      _ = _ := by ring
+  have fin : 1000000000*piOne x ≤ n*weight a t :=
+    Nat.le_of_mul_le_mul_right lhs (Nat.mul_pos pd hd)
+  have finR : (1000000000:ℝ)*piOne x ≤ n*weight a t := by exact_mod_cast fin
+  change (piOne x : ℝ) ≤ _
+  linarith
+
+private def rootSet (n : ℕ) := (Icc 1 n).filter Odd
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+private theorem finite_core :
+    (∑ a ∈ range 13, ∑ t ∈ rootSet 301, weight a t) = 64567371 := by decide +kernel
+
+
+
+private noncomputable def geomW (a : ℕ) : ℝ := (1/2)^a
+private noncomputable def squareW (t : ℕ) : ℝ := 1/(t:ℝ)^2
+
+private theorem geom_range (b k : ℕ) :
+    (∑ a ∈ range k, geomW (b+a)) + 2*geomW (b+k) = 2*geomW b := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [sum_range_succ,show b+(k+1)=(b+k)+1 by omega]
+    unfold geomW at *
+    rw [pow_succ]
+    linarith
+
+private theorem geom_set (S : Finset ℕ) (b u : ℕ) (h : ∀ a ∈ S, b≤a ∧ a<u) :
+    (∑ a ∈ S,geomW a) ≤ 2*geomW b := by
+  have H := Finset.sum_le_sum_of_subset_of_nonneg (f:=geomW)
+    (show S ⊆ Ico b u from fun a ha => mem_Ico.mpr (h a ha))
+    (fun a _ _ => by unfold geomW; positivity)
+  rw [sum_Ico_eq_sum_range] at H
+  have eq := geom_range b (u-b)
+  have pos : 0 ≤ geomW (b+(u-b)) := by unfold geomW; positivity
+  linarith
+
+private theorem square_range (b k : ℕ) (hb : 2≤b) :
+    (∑ t ∈ range k, squareW (b+t)) + 1/((b:ℝ)+k-1) ≤ 1/((b:ℝ)-1) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [sum_range_succ]
+    push_cast
+    let y : ℝ := (b:ℝ)+k
+    have b2 : (2:ℝ)≤b := by exact_mod_cast hb
+    have hy : 1<y := by dsimp [y]; linarith [Nat.cast_nonneg (α:=ℝ) k]
+    have step : 1/y^2 + 1/y ≤ 1/(y-1) := by
+      rw [le_div_iff₀ (by linarith : 0<y-1)]
+      have pos : 0<y := by linarith
+      field_simp
+      nlinarith
+    have wy : squareW (b+k) = 1/y^2 := by simp [squareW,y]
+    rw [wy]
+    rw [show (b:ℝ)+((k:ℝ)+1)-1=y by dsimp [y];ring]
+    change (∑ t ∈ range k, squareW (b+t)) + 1/(y-1) ≤ _ at ih
+    linarith
+
+private theorem square_set (S : Finset ℕ) (b u : ℕ) (hb : 2≤b)
+    (h : ∀ t ∈ S, b≤t ∧ t<u) :
+    (∑ t ∈ S,squareW t)≤1/((b:ℝ)-1) := by
+  have H := Finset.sum_le_sum_of_subset_of_nonneg (f:=squareW)
+    (show S ⊆ Ico b u from fun t ht => mem_Ico.mpr (h t ht))
+    (fun t _ _ => by unfold squareW; positivity)
+  rw [sum_Ico_eq_sum_range] at H
+  have eq := square_range b (u-b) hb
+  have den : 0 < (b:ℝ)+(u-b:ℕ)-1 := by
+    have : (2:ℝ)≤b := by exact_mod_cast hb
+    linarith [Nat.cast_nonneg (α:=ℝ) (u-b)]
+  have := (one_div_pos.mpr den).le
+  linarith
+
+private theorem square_full (S : Finset ℕ) (u : ℕ) (hf : ∀ t∈S, 0<t ∧ t<u) :
+    (∑ t∈S,squareW t)≤2 := by
+  have big := square_set (S.erase 1) 2 u (by decide) (by
+    intro t ht
+    obtain ⟨ne,ins⟩:=mem_erase.mp ht
+    have := hf t ins
+    omega)
+  norm_num at big
+  by_cases one : 1∈S
+  · have eq := Finset.sum_erase_add (s:=S) squareW one
+    have : squareW 1=1 := by norm_num [squareW]
+    linarith
+  · rw [Finset.erase_eq_of_notMem one] at big
+    linarith
+
+
+private theorem rough_point (n a t : ℕ) (ht : 0<t) :
+    (piOne (n/divisor a t) : ℝ) ≤ n/4*geomW a*squareW t := by
+  let p := piOne (n/divisor a t)
+  have H : 4*p*(2^a*t^2) ≤ n := (Nat.mul_le_mul (piFour _) (divisor_dominates a t)).trans
+    (Nat.div_mul_le_self _ _)
+  have hr : (4:ℝ)*p*((2:ℝ)^a*(t:ℝ)^2)≤n := by exact_mod_cast H
+  have tp : (0:ℝ)<t := by exact_mod_cast ht
+  change (p:ℝ)≤_
+  unfold geomW squareW
+  rw [div_pow,one_pow]
+  field_simp
+  nlinarith
+
+private theorem rough_rectangle (n : ℕ) (S T : Finset ℕ) (ht : ∀ t ∈ T,0<t) :
+    (∑ a ∈ S, ∑ t ∈ T, (piOne (n/divisor a t):ℝ)) ≤
+      n/4*(∑ a ∈ S,geomW a)*(∑ t∈T,squareW t) := by
+  calc
+    _ ≤ ∑ a ∈ S,∑ t∈T,n/4*geomW a*squareW t :=
+      sum_le_sum fun a _ => sum_le_sum fun t tt => rough_point n a t (ht t tt)
+    _ = ∑ a∈S,(n:ℝ)/4*geomW a*(∑ t∈T,squareW t) := by simp only [mul_sum]
+    _ = _ := by rw [←sum_mul,←mul_sum]
+
+private theorem core_rectangle (hb : ratio_bound) (n : ℕ) (hn : 300000000≤n) (S T : Finset ℕ)
+    (ha : S ⊆ range 13) (ht : T ⊆ rootSet 301) :
+    (∑ a ∈ S, ∑ t ∈ T, (piOne (n/divisor a t):ℝ)) ≤ n/1000000000*64567371 := by
+  have sm : (∑ a∈S,∑ t∈T, weight a t) ≤ ∑ a∈range 13,∑ t∈rootSet 301,weight a t := by
+    refine (sum_le_sum (fun a (_ : a∈S) => sum_le_sum_of_subset_of_nonneg (f:=weight a) ht
+      (fun _ _ _ => Nat.zero_le _))).trans ?_
+    exact sum_le_sum_of_subset_of_nonneg ha (fun _ _ _ => Nat.zero_le _)
+  rw [finite_core] at sm
+  calc
+    _ ≤ ∑ a∈S,∑ t∈T,(n:ℝ)/1000000000*(weight a t : ℝ) :=
+      sum_le_sum fun a _ => sum_le_sum fun t tt => prefix_weight hb hn ((mem_Icc.mp (mem_filter.mp (ht tt)).1).1)
+    _ = (n:ℝ)/1000000000*(∑ a∈S,∑ t∈T,(weight a t : ℝ)) := by simp only [mul_sum]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (by exact_mod_cast sm) (by positivity)
+
+/-- The progression bound implies the exact weighted estimate in the registered reduction. -/
+theorem weighted_bound (hb : prime_bound) (n : ℕ) (hn : 300000000≤n) :
+    10000 * (∑ a ∈ range (n.log2+1), ∑ t ∈ (Icc 1 n.sqrt).filter Odd,
+      ((Icc 1 (n/((2^(a+1)-1)*t^2))).filter (fun p => Nat.Prime p ∧ p%4=1)).card) ≤ 667*n := by
+  let A:=range (n.log2+1)
+  let T:=rootSet n.sqrt
+  let S:=A.filter (fun a => a<13)
+  let G:=A.filter (fun a => ¬a<13)
+  let U:=T.filter (fun t => t≤301)
+  let V:=T.filter (fun t => ¬t≤301)
+  let P:=fun a t => (piOne (n/divisor a t):ℝ)
+  have aLimit {a} (h:a∈A) : a<n.log2+1 := mem_range.mp h
+  have tLimit {t} (h:t∈T) : 0<t ∧ t<n.sqrt+1 := by
+    obtain ⟨lo,hi⟩:=mem_Icc.mp (mem_filter.mp h).1
+    omega
+  have core := core_rectangle (rationalize hb) n hn S U
+    (fun a h => mem_range.mpr (mem_filter.mp h).2)
+    (fun t h => mem_filter.mpr ⟨mem_Icc.mpr
+      ⟨(tLimit (mem_filter.mp h).1).1,(mem_filter.mp h).2⟩,(mem_filter.mp (mem_filter.mp h).1).2⟩)
+  have halfsum := geom_set S 0 (n.log2+1) (fun a ha => ⟨Nat.zero_le _,aLimit (mem_filter.mp ha).1⟩)
+  have geomtail := geom_set G 13 (n.log2+1) (fun a ha =>
+    ⟨Nat.le_of_not_gt (mem_filter.mp ha).2,aLimit (mem_filter.mp ha).1⟩)
+  have squares := square_full T (n.sqrt+1) (fun _ h => tLimit h)
+  have sqtail := square_set V 302 (n.sqrt+1) (by decide) (fun t ht => by
+    have bounds:=tLimit (mem_filter.mp ht).1
+    have small:=(mem_filter.mp ht).2
+    exact ⟨by omega,bounds.2⟩)
+  norm_num [geomW] at halfsum geomtail
+  norm_num at sqtail
+  have left := rough_rectangle n G T (fun _ h => (tLimit h).1)
+  have right := rough_rectangle n S V (fun _ h => (tLimit (mem_filter.mp h).1).1)
+  have gnon (s : Finset ℕ) : 0≤∑ a∈s,geomW a := sum_nonneg (fun a _ => by unfold geomW;positivity)
+  have snon (s : Finset ℕ) : 0≤∑ t∈s,squareW t := sum_nonneg (fun t _ => by unfold squareW;positivity)
+  have lmax : (∑ a∈G,∑ t∈T,P a t) ≤ (n:ℝ)/4*(1/4096)*2 := left.trans (by
+    apply mul_le_mul _ squares (snon _) (by positivity)
+    exact mul_le_mul_of_nonneg_left geomtail (by positivity))
+  have rmax : (∑ a∈S,∑ t∈V,P a t) ≤ (n:ℝ)/4*2*(1/301) := right.trans (by
+    apply mul_le_mul _ sqtail (snon _) (by positivity)
+    exact mul_le_mul_of_nonneg_left halfsum (by positivity))
+  have row (a : ℕ) : (∑ t∈U,P a t)+(∑ t∈V,P a t)=∑ t∈T,P a t :=
+    sum_filter_add_sum_filter_not T _ _
+  have partition : (∑ a∈S,∑ t∈U,P a t)+(∑ a∈S,∑ t∈V,P a t)+(∑ a∈G,∑ t∈T,P a t)
+      =∑ a∈A,∑ t∈T,P a t := by
+    rw [←sum_add_distrib]
+    simp_rw [row]
+    exact sum_filter_add_sum_filter_not A _ _
+  change (∑ a∈S,∑ t∈U,P a t) ≤ _ at core
+  have answer : (10000:ℝ)*(∑ a∈A,∑ t∈T,P a t) ≤ 667*n := by
+    rw [←partition]
+    linarith [Nat.cast_nonneg (α:=ℝ) n]
+  change 10000*(∑ a∈A,∑ t∈T,piOne (n/divisor a t))≤667*n
+  dsimp only [P] at answer
+  exact_mod_cast answer
+
+end Krizek.Weight
+
 namespace Krizek
 open OMA.S_oeis_a202275 ArithmeticFunction
 
@@ -948,11 +1233,11 @@ def H1 : Prop := ∀ k b : ℕ, 4≤k → k≤22 → 64≤b → b<128 → b*2^k<
   let inputs := (Finset.Icc 1 u).filter fun j => sigma 1 j ≤ u
   inputs.card + (inputs.image (sigma 1)).card < b*2^k
 
-/-- Weighted count of primes in the progression 1 modulo 4, independent of σ. -/
-def H2 : Prop := ∀ n : ℕ, 300000000 ≤ n →
-  10000 * (∑ a ∈ Finset.range (n.log2+1), ∑ t ∈ (Finset.Icc 1 n.sqrt).filter Odd,
-    ((Finset.Icc 1 (n / ((2^(a+1)-1)*t^2))).filter
-      (fun p => Nat.Prime p ∧ p % 4 = 1)).card) ≤ 667*n
+/-- The q=4, a=1 specialization of Bennett–Martin–O’Bryant–Rechnitzer,
+Corollary 1.6, restricted to integer arguments. -/
+def H2 : Prop := ∀ z : ℕ, 800 ≤ z →
+  ((((Finset.Icc 1 z).filter (fun p => Nat.Prime p ∧ p % 4 = 1)).card : ℝ))
+    ≤ z/(2*Real.log z)*(1+5/(2*Real.log z))
 
 theorem combine
     (smallPrefix : ∀ {n : ℕ}, 1≤n → n≤1023 →
@@ -963,7 +1248,7 @@ theorem combine
     · exact grid_negative h1 big hi
     have bn : 300000000≤n := by omega
     have step := Nat.mul_le_mul_left 10000 (candidates_le_pairs n)
-    exact large_negative bn (input_tail bn) (step.trans (h2 n bn))
+    exact large_negative bn (input_tail bn) (step.trans (Weight.weighted_bound h2 n bn))
   refine ⟨?_,?_,?_⟩
   · intro n hn
     by_cases h : n≤1023
