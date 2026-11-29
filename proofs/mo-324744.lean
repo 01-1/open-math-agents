@@ -5,6 +5,26 @@ namespace OMA.P_mo_324744
 open OMA.S_mo_324744
 open scoped Matrix BigOperators
 
+private def zbinom (a b : ℤ) : ℤ :=
+  if 0 ≤ a ∧ 0 ≤ b then (a.toNat.choose b.toNat : ℤ) else 0
+
+private def staircasePartitions (n : ℕ) : Finset (Fin n → Fin n) :=
+  Finset.univ.filter fun lam =>
+    (∀ i j : Fin n, i ≤ j → (lam j : ℕ) ≤ (lam i : ℕ)) ∧
+    (∀ j : Fin n, (lam j : ℕ) ≤ n - 1 - j.val)
+
+private def innerMat (n : ℕ) (lam : Fin n → Fin n) : Matrix (Fin n) (Fin n) ℤ :=
+  Matrix.of fun i j => zbinom ((n - 1 - i.val : ℕ) : ℤ) ((lam j : ℤ) - (j.val : ℤ) + (i.val : ℤ))
+
+private def matQ1 (n : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
+  Matrix.of fun i j =>
+    zbinom ((i.val : ℤ) + (j.val : ℤ) + 1) (2 * (j.val : ℤ) - (i.val : ℤ)) +
+    zbinom ((i.val : ℤ) + (j.val : ℤ)) (2 * (j.val : ℤ) - (i.val : ℤ) - 1)
+
+private def matQ2 (n : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
+  Matrix.of fun i j =>
+    zbinom ((i.val : ℤ) + (j.val : ℤ)) (2 * (j.val : ℤ) - (i.val : ℤ))
+
 /-! ### Part 1: Binomial identities for `zbinom` -/
 
 private lemma zbinom_eq_zero_of_lt {a b : ℤ} (hb : b < 0) : zbinom a b = 0 := by
@@ -2499,7 +2519,104 @@ private lemma main_proof :
       (matQ2 n).det = ∑ lam ∈ staircasePartitions n, (innerMat n lam).det ^ 2 :=
   fun n => ⟨main_q1 n, main_q2 n⟩
 
+private lemma zbinom_nat_eq_cz (a : ℕ) (b : ℤ) : zbinom (a : ℤ) b = cz a b := by
+  unfold zbinom cz
+  simp [Nat.cast_nonneg]
+
+private lemma matQ1_eq_M1 (n : ℕ) : matQ1 n = M1 n := by
+  ext i j
+  simp only [matQ1, M1, Matrix.of_apply]
+  have hu1 : (i.val : ℤ) + (j.val : ℤ) + 1 =
+      (((i : ℕ) + 1 + ((j : ℕ) + 1) - 1 : ℕ) : ℤ) := by
+    have hi : (i : ℕ) = i.val := rfl
+    have hj : (j : ℕ) = j.val := rfl
+    omega
+  have hl1 : 2 * (j.val : ℤ) - (i.val : ℤ) =
+      2 * ((j : ℤ) + 1) - ((i : ℤ) + 1) - 1 := by
+    have hi : (i : ℤ) = (i.val : ℤ) := rfl
+    have hj : (j : ℤ) = (j.val : ℤ) := rfl
+    omega
+  have hu2 : (i.val : ℤ) + (j.val : ℤ) =
+      (((i : ℕ) + 1 + ((j : ℕ) + 1) - 2 : ℕ) : ℤ) := by
+    have hi : (i : ℕ) = i.val := rfl
+    have hj : (j : ℕ) = j.val := rfl
+    omega
+  have hl2 : 2 * (j.val : ℤ) - (i.val : ℤ) - 1 =
+      2 * ((j : ℤ) + 1) - ((i : ℤ) + 1) - 2 := by
+    have hi : (i : ℤ) = (i.val : ℤ) := rfl
+    have hj : (j : ℤ) = (j.val : ℤ) := rfl
+    omega
+  rw [hu1, hu2, hl2, hl1, zbinom_nat_eq_cz, zbinom_nat_eq_cz]
+
+private lemma matQ2_eq_M2 (n : ℕ) : matQ2 n = M2 n := by
+  ext i j
+  simp only [matQ2, M2, Matrix.of_apply]
+  have hu : (i.val : ℤ) + (j.val : ℤ) =
+      (((i : ℕ) + 1 + ((j : ℕ) + 1) - 2 : ℕ) : ℤ) := by
+    have hi : (i : ℕ) = i.val := rfl
+    have hj : (j : ℕ) = j.val := rfl
+    omega
+  have hl : 2 * (j.val : ℤ) - (i.val : ℤ) =
+      2 * ((j : ℤ) + 1) - ((i : ℤ) + 1) - 1 := by
+    have hi : (i : ℤ) = (i.val : ℤ) := rfl
+    have hj : (j : ℤ) = (j.val : ℤ) := rfl
+    omega
+  rw [hu, hl, zbinom_nat_eq_cz]
+
+private lemma innerMat_det_eq_D (n : ℕ) (lam : Fin n → Fin n) :
+    (innerMat n lam).det = D n (fun j => (lam j : ℕ)) := by
+  unfold innerMat D
+  congr 1
+  ext i j
+  simp only [Matrix.of_apply]
+  have hu : n - 1 - i.val = n - ((i : ℕ) + 1) := by omega
+  have hl : (lam j : ℤ) - (j.val : ℤ) + (i.val : ℤ) =
+      (((lam j : ℕ) : ℤ) - ((j : ℤ) + 1) + ((i : ℤ) + 1)) := by
+    have hi : (i : ℤ) = (i.val : ℤ) := rfl
+    have hj : (j : ℤ) = (j.val : ℤ) := rfl
+    have hl : (lam j : ℤ) = ((lam j : ℕ) : ℤ) := rfl
+    omega
+  rw [hu, hl, zbinom_nat_eq_cz]
+
+private lemma sum_staircase_eq_sum_stair (n : ℕ) (g : ℤ → ℤ) :
+    ∑ lam ∈ staircasePartitions n, g (innerMat n lam).det =
+      ∑ l ∈ stair n, g (D n l) := by
+  have himg : (staircasePartitions n).image (fun lam j => (lam j : ℕ)) = stair n := by
+    ext l
+    simp only [Finset.mem_image, staircasePartitions, stair, Finset.mem_filter,
+      Finset.mem_univ, true_and, Fintype.mem_piFinset, Finset.mem_range]
+    constructor
+    · rintro ⟨lam, ⟨hanti, hbd⟩, rfl⟩
+      refine ⟨fun i => ?_, hanti⟩
+      dsimp only
+      have hi := hbd i
+      have hilt := i.isLt
+      omega
+    · rintro ⟨hbd, hanti⟩
+      refine ⟨fun j => ⟨l j, by have hj := hbd j; omega⟩, ⟨hanti, fun j => ?_⟩, rfl⟩
+      show l j ≤ n - 1 - j.val
+      have hj := hbd j
+      omega
+  have hinj : Set.InjOn (fun (lam : Fin n → Fin n) (j : Fin n) => (lam j : ℕ))
+      (staircasePartitions n) := by
+    intro lam₁ _ lam₂ _ h
+    ext j
+    exact congrFun h j
+  rw [← himg, Finset.sum_image hinj]
+  apply Finset.sum_congr rfl
+  intro lam _
+  rw [innerMat_det_eq_D]
+
+private lemma main_upstream :
+    ∀ n : ℕ, 1 ≤ n →
+      (M1 n).det = (∑ l ∈ stair n, D n l) ^ 2 ∧
+      (M2 n).det = ∑ l ∈ stair n, D n l ^ 2 := by
+  intro n _
+  have h := main_proof n
+  rw [matQ1_eq_M1, matQ2_eq_M2] at h
+  rw [sum_staircase_eq_sum_stair n (fun x => x), sum_staircase_eq_sum_stair n (fun x => x ^ 2)] at h
+  exact h
+
 end OMA.P_mo_324744
 
-theorem OMA.solution : type_of% @OMA.S_mo_324744.main := OMA.P_mo_324744.main_proof
-
+theorem OMA.solution : type_of% @OMA.S_mo_324744.main := OMA.P_mo_324744.main_upstream
