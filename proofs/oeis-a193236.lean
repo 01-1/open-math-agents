@@ -57,34 +57,6 @@ private lemma coeff_pow_prime_eq_zero {p : ℕ} [Fact (Nat.Prime p)]
   rw [mul_pow, ← map_pow, ← pow_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow,
       if_neg (by intro heq; exact hnd ⟨k, by rw [heq, mul_comm]⟩), mul_zero]
 
-private lemma coeff_inv_of_dvd_supp {p : ℕ} (_hp : 0 < p) {g h : PowerSeries (ZMod p)}
-    (hg0 : PowerSeries.constantCoeff g = 1) (hgh : g * h = 1)
-    (hsupp : ∀ n, ¬ p ∣ n → PowerSeries.coeff n g = 0) :
-    ∀ n, ¬ p ∣ n → PowerSeries.coeff n h = 0 := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    intro hnd
-    have h0 := congrArg (PowerSeries.coeff n) hgh
-    have hn0 : n ≠ 0 := by rintro rfl; exact hnd (dvd_zero p)
-    rw [PowerSeries.coeff_one, if_neg hn0, PowerSeries.coeff_mul,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-          (fun i j => PowerSeries.coeff i g * PowerSeries.coeff j h),
-        Finset.sum_range_succ'] at h0
-    have htail : ∑ k ∈ Finset.range n,
-        PowerSeries.coeff (k + 1) g * PowerSeries.coeff (n - (k + 1)) h = 0 := by
-      refine Finset.sum_eq_zero fun k hk => ?_
-      rw [Finset.mem_range] at hk
-      by_cases hd : p ∣ k + 1
-      · have hnd' : ¬ p ∣ n - (k + 1) := by
-          intro hd'
-          have : p ∣ (n - (k + 1)) + (k + 1) := dvd_add hd' hd
-          rw [Nat.sub_add_cancel (by omega)] at this
-          exact hnd this
-        rw [ih (n - (k + 1)) (by omega) hnd', mul_zero]
-      · rw [hsupp (k + 1) hd, zero_mul]
-    rw [htail, zero_add, Nat.sub_zero, PowerSeries.coeff_zero_eq_constantCoeff, hg0, one_mul] at h0
-    exact h0
 
 private lemma coeff_mul_of_dvd_supp {p : ℕ} {g h : PowerSeries (ZMod p)} {r : ℕ}
     (hg : ∀ n, ¬ p ∣ n → PowerSeries.coeff n g = 0)

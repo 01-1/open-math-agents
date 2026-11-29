@@ -1,8 +1,8 @@
 import OMAStatements.S_oeis_a298211
 import Mathlib
 
--- Original proof: @avivorly, commit 47cb661800deb2ee9b7aa9a5947fb872fa5f85f4.
--- The counterexample and the safe/Sophie-prime certificates are retained.
+-- Original proof: @avivorly (#37496); prime-counting shortening: @MMexicann (#42577).
+-- Retains our prior #42703 bound a(19) ≥ 2 and the original n=3, k=19 counterexample.
 
 namespace OMA.A298211Proof
 
@@ -56,21 +56,17 @@ theorem count_safe_11 :
     Nat.count (fun p : ℕ => p.Prime ∧ ((p - 1) / 2).Prime) 11 = 2 := by
   norm_num [Nat.count_succ]
 
-theorem safe_3 : safe 3 = 11 := by
-  have h11 : Nat.Prime 11 ∧ Nat.Prime ((11 - 1) / 2) := ⟨by norm_num, by norm_num⟩
-  have h := Nat.nth_count (p := fun p : ℕ => p.Prime ∧ ((p - 1) / 2).Prime) (n := 11) h11
-  rw [count_safe_11] at h
-  exact h
+private theorem nth_two {p : ℕ → Prop} [DecidablePred p] {n : ℕ}
+    (h : Nat.count p n = 2) (hn : p n) : Nat.nth p 2 = n :=
+  h ▸ Nat.nth_count hn
+
+theorem safe_3 : safe 3 = 11 := nth_two count_safe_11 (by norm_num)
 
 theorem count_sophie_5 :
     Nat.count (fun p : ℕ => p.Prime ∧ (2 * p + 1).Prime) 5 = 2 := by
   norm_num [Nat.count_succ]
 
-theorem sophie_3 : sophie 3 = 5 := by
-  have h5 : Nat.Prime 5 ∧ Nat.Prime (2 * 5 + 1) := ⟨by norm_num, by norm_num⟩
-  have h := Nat.nth_count (p := fun p : ℕ => p.Prime ∧ (2 * p + 1).Prime) (n := 5) h5
-  rw [count_sophie_5] at h
-  exact h
+theorem sophie_3 : sophie 3 = 5 := nth_two count_sophie_5 (by norm_num)
 
 end OMA.A298211Proof
 
@@ -84,4 +80,3 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a298211.main) := by
   have h2 := OMA.A298211Proof.a_209_le
   have h3 := OMA.A298211Proof.a_19_ge
   omega
-
