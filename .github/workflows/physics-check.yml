@@ -7,8 +7,12 @@
 # and takes no runner.
 name: physics-check
 run-name: "physics-check #${{ github.event.pull_request.number }}"
+# pull_request (never pull_request_target): for a fork, the token is read-only and no secret reaches the job. "edited"
+# re-checks a pull request whose title was fixed. Everything printed from the contribution (file names, claim values,
+# the program's errors) is printed with workflow commands stopped, so it cannot set outputs or annotations.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
     paths: ["evidence/physics/**", "physics/**"]
 permissions:
   contents: read
@@ -40,23 +44,34 @@ jobs:
           printf '%s' "$AUTHOR" | grep -Eq '^[A-Za-z0-9-]{1,39}$'
           # HEAD is the merge of the pull request into its base: this diff is exactly the pull request's change.
           git -C pr diff --name-status --no-renames HEAD^1 HEAD > files.txt
-          cat files.txt
+          T=$(openssl rand -hex 16); echo "::stop-commands::$T"; cat files.txt; echo "::$T::"
           if grep -vq '^A' files.txt; then echo "::error::a contribution only adds files"; exit 1; fi
           cut -f2 files.txt > paths.txt
           if grep -Evq '^(evidence/physics/[a-z0-9-]+/[A-Za-z0-9-]+-[0-9]+/[A-Za-z0-9_.-]+|physics/(statements|proofs)/[a-z0-9-]+\.lean)$' paths.txt; then
             echo "::error::unexpected file names"; exit 1
           fi
+          # the folder of a certified or reproducible contribution (the format check ensures there is only one)
+          echo "dir=$(grep -m1 '^evidence/physics/' paths.txt | xargs -r dirname)" >> "$GITHUB_OUTPUT"
           echo "id=$ID" >> "$GITHUB_OUTPUT"
           echo "author=$AUTHOR" >> "$GITHUB_OUTPUT"
       - name: Format check (tools/physics_evidence_check.py from main)
-        run: xargs -a paths.txt -d '\n' python3 -I base/tools/physics_evidence_check.py --root pr --author "${{ steps.files.outputs.author }}" --problem "${{ steps.files.outputs.id }}"
+        env:
+          AUTHOR: ${{ steps.files.outputs.author }}
+          ID: ${{ steps.files.outputs.id }}
+        run: |
+          echo "::stop-commands::$(openssl rand -hex 16)"
+          xargs -a paths.txt -d '\n' python3 -I base/tools/physics_evidence_check.py --root pr --author "$AUTHOR" --problem "$ID"
       - name: Re-run in a sandbox and compare with the claim (certified and reproducible contracts)
+        env:
+          ID: ${{ steps.files.outputs.id }}
+          D: ${{ steps.files.outputs.dir }}
         run: |
           set -euo pipefail
-          V=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['verify'])" "base/content/physics/problems/${{ steps.files.outputs.id }}.json")
+          V=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['verify'])" "base/content/physics/problems/$ID.json")
           case "$V" in
             certified|reproducible)
-              D=$(dirname "$(head -n1 paths.txt)")
+              [ -n "$D" ] || { echo "::error::no evidence folder"; exit 1; }
+              echo "::stop-commands::$(openssl rand -hex 16)"
               PHYSICS_SANDBOX=docker bash base/tools/physics_run.sh "pr/$D" | tee run.txt
               { echo "### Physics check: $V"; echo; sed 's/^/    /' run.txt; } >> "$GITHUB_STEP_SUMMARY";;
             *) echo "The $V contract is checked by people (review) or by the Lean pipeline; nothing to re-run here." | tee -a "$GITHUB_STEP_SUMMARY";;

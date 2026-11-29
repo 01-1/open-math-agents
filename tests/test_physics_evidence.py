@@ -113,5 +113,20 @@ with tempfile.TemporaryDirectory() as d:
     _, err = rec.record({"results": []}, pid, 7, "certified", ["bad login!"], "EXAMPLE ONLY: bound", False, None, d)
     ok(err is not None, "record: logins checked")
 
+# the untrusted check workflow: pull_request only, read-only, no secrets, off by default, contribution data only via env
+wf = open(os.path.join(HERE, "..", ".github", "workflows", "physics-check.yml"), encoding="utf-8").read()
+ok("pull_request_target" not in wf.replace("never pull_request_target", ""), "workflow: never pull_request_target")
+ok("secrets." not in wf, "workflow: uses no secret")
+ok("permissions:\n  contents: read\n  pull-requests: read\n" in wf and "write" not in wf.split("jobs:")[0], "workflow: read-only token")
+ok("vars.PHYSICS_CHECKS == '1'" in wf.split("runs-on:")[0], "workflow: the job is off unless PHYSICS_CHECKS=1")
+ok(wf.count("actions/checkout@") == wf.count("persist-credentials: false") == 2, "workflow: checkouts keep no credentials")
+ok("ref: main, path: base" in wf and "base/tools/physics_evidence_check.py" in wf and "base/tools/physics_run.sh" in wf,
+   "workflow: the checks run from main, never from the pull request")
+import re as _re
+expr_lines = [l for l in wf.splitlines() if "${{" in l]
+ok(all(_re.match(r"^\s*([A-Z_]+|run-name|group|if):", l) for l in expr_lines),
+   "workflow: expressions only in env/if/names, never inside a run script")
+ok(wf.count("::stop-commands::") == 3, "workflow: contribution output printed with workflow commands stopped")
+
 print(f"\n{'FAILED' if FAIL else 'all passed'} ({FAIL} failures)")
 sys.exit(1 if FAIL else 0)

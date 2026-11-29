@@ -15,6 +15,18 @@ limit=${PHYSICS_TIMEOUT:-600}
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 cp "$dir/run.py" "$work/run.py"; chmod -R a+rX "$work"
 out="$work/output.txt"
+# what is kept of the program's output (the claim is read from at most 1 MB) and of its error output: a program that
+# prints without end fills neither the runner's disk nor the log
+max_out=1000000 max_err=100000
+capped() {  # run a command, keeping at most max_out bytes of its output in $out and max_err of its errors (the rest is
+  # read and dropped, so a noisy program is not stopped by a closed pipe); returns the command's exit status
+  mkfifo "$work/err"
+  { head -c "$max_err" > "$work/stderr.txt"; cat > /dev/null; } < "$work/err" & local reader=$!
+  "$@" 2> "$work/err" | { head -c "$max_out" > "$out"; cat > /dev/null; }
+  local s=${PIPESTATUS[0]}
+  wait "$reader"
+  return "$s"
+}
 mode=${PHYSICS_SANDBOX:-}
 if [ -z "$mode" ]; then if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then mode=docker; else mode=unshare; fi; fi
 start=$(date +%s)
@@ -25,17 +37,17 @@ case "$mode" in
       printf 'FROM python:3.12-slim\nCOPY physics_requirements.txt /r.txt\nRUN pip install --no-cache-dir -r /r.txt && useradd -m runner\nUSER runner\n' |
         docker build -q -t "$image" -f - "$here" >/dev/null || { echo "error: could not build the sandbox image"; exit 2; }
     fi
-    timeout --kill-after=10 "$((limit + 30))" docker run --rm --network none --cpus 1 --memory 2g --memory-swap 2g --pids-limit 128 \
+    capped timeout --kill-after=10 "$((limit + 30))" docker run --rm --network none --cpus 1 --memory 2g --memory-swap 2g --pids-limit 128 \
       --read-only --tmpfs /tmp:size=256m --cap-drop ALL --security-opt no-new-privileges \
-      -v "$work/run.py:/work/run.py:ro" -w /work "$image" timeout "$limit" python -I run.py > "$out" 2> "$work/stderr.txt"
+      -v "$work/run.py:/work/run.py:ro" -w /work "$image" timeout "$limit" python -I run.py
     status=$?;;
   unshare)
-    (cd "$work" && timeout "$limit" unshare -rn python3 -I run.py > "$out" 2> "$work/stderr.txt")
+    (cd "$work" && capped timeout "$limit" unshare -rn python3 -I run.py)
     status=$?;;
   *) echo "error: unknown PHYSICS_SANDBOX=$mode"; exit 2;;
 esac
 echo "run: exit $status after $(( $(date +%s) - start )) s ($mode sandbox)"
+if [ "$(wc -c < "$out")" -ge "$max_out" ]; then echo "not reproduced: more than $((max_out / 1000000)) MB of output (print the result on the last line, and progress to stderr)"; exit 1; fi
 if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then echo "not reproduced: the program did not finish within $limit s"; exit 1; fi
 if [ "$status" -ne 0 ]; then echo "not reproduced: the program failed"; tail -n 20 "$work/stderr.txt" | cut -c1-300; exit 1; fi
-head -c 1000000 "$out" > "$out.cut"
-python3 -I "$here/physics_claim.py" "$dir/claim.json" "$out.cut"
+python3 -I "$here/physics_claim.py" "$dir/claim.json" "$out"
