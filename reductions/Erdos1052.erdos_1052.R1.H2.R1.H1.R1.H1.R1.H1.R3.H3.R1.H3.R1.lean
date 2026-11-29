@@ -93,7 +93,9 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_
         intro bad
         have d := bad.trans (dvd_mul_right (q+1) (∏p∈T,(p+1)))
         rw [nxt] at d
-        have dd : 81*3 ∣ 81*(2^(a-7)*(∏p∈T,p)) := by convert d using 1 <;> ring
+        have dd : 81*3 ∣ 81*(2^(a-7)*(∏p∈T,p)) := by
+          change 243 ∣ 81*(2^(a-7)*(∏p∈T,p))
+          simpa only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using d
         exact no_three _ _ (fun p hp=>⟨(props p hp).1,(props p hp).2.1⟩)
           (Nat.dvd_of_mul_dvd_mul_left (by decide : 0<81) dd)
       have ea : 2^a = 4*2^(a-2) := by
@@ -116,7 +118,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_
       obtain ⟨y,ey⟩ := dvd
       have ylo : 1<y := by
         by_contra! h
-        interval_cases y <;> simp_all
+        rcases (by omega : y=0 ∨ y=1) with hy|hy <;> rw [hy] at ey <;> simp at ey <;> omega
       have normalized : x*y*(∏p∈P,(p+1))= (2^(a-7)*81)*(∏p∈P,p) := by simpa [←ey] using norm
       obtain ⟨L,R,dis,un,C,D,cd,left,right⟩ := SevenComponents.partition_source P x y _
         (fun p hp => ⟨(pr p hp).1,(pr p hp).2.1⟩) normalized
@@ -124,7 +126,9 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_
         by_contra! bad
         have both := Nat.mul_dvd_mul bad.1 bad.2
         rw [cd] at both
-        have dd : 81*9 ∣ 81*2^(a-7) := by convert both using 1 <;> ring
+        have dd : 81*9 ∣ 81*2^(a-7) := by
+          change 27*27 ∣ 81*2^(a-7)
+          simpa only [Nat.mul_comm] using both
         have nine := Nat.dvd_of_mul_dvd_mul_left (by decide : 0<81) dd
         have zz := Nat.prime_three.dvd_of_dvd_pow ((by decide : 3∣9).trans nine)
         exact (by decide : ¬3∣2) zz
