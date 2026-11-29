@@ -56,7 +56,8 @@ def partitionEntry (k v : ℕ) : Prop :=
   ∃ n s : ℕ, 2 ≤ n ∧ 1 ≤ s ∧ 2*s ≤ n ∧
     ((k = 2*before n + 2*s - 1 ∧ v = s) ∨ (k = 2*before n + 2*s ∧ v = n-s))
 
-theorem main (k : ℕ) : (∃ n : ℕ, 0 < n ∧ ladderCount n = k) ↔ partitionEntry k (Nat.sqrt (2*k-1)) := by
+theorem main : ∀ k : ℕ,
+    (∃ n : ℕ, 0 < n ∧ ladderCount n = k) ↔ partitionEntry k (Nat.sqrt (2*k-1)) := by
   sorry
 
 end OMA.S_oeis_a333574
