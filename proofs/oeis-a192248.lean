@@ -101,7 +101,8 @@ theorem key : mk cc * ((X - 1) * (X ^ 2 + X - 1) ^ 5) =
     -(-1 + 5 * X - 20 * X ^ 2 + 30 * X ^ 3 - 25 * X ^ 4 + 8 * X ^ 5) := by
   ring_nf
   ext1 n
-  simp only [map_add, map_sub, coeff_mk, coeff_mul_X_pow', coeff_X, coeff_X_pow, coeff_one, coeff_mul_ofNat]
+  simp only [map_add, map_sub, coeff_mk, coeff_mul_X_pow', coeff_X, coeff_X_pow, 
+    ← map_ofNat (C : ℚ →+* _), ← map_one (C : ℚ →+* _), coeff_mul_C, coeff_C]
   by_cases hn : n ≤ 10
   · interval_cases n <;> norm_num [cc, c, Nat.fib_add_two]
   · obtain ⟨j, rfl⟩ : ∃ j, n = j + 11 := ⟨n - 11, by omega⟩
