@@ -737,3 +737,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3_H2_R1.H1 := by
   refine le_trans ?_ (OMA.Helpers.rec17396_full k hk p hp)
   exact Finset.single_le_sum (f := fun i => padicValNat p (20021368432952099 - i))
     (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr (by omega))
+-- Re-run after the statement or reduction merged upstream.
