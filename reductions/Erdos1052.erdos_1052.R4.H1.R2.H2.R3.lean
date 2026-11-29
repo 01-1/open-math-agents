@@ -12,6 +12,14 @@ intervals suffices for the full finiteness conjecture. This reduces the
 uniform exponent bound to counts of intervals occupied by simple and by
 repeated primes. Whether these counts admit uniform bounds remains open.
 
+The only solutions whose odd prime divisors of exponent one occupy at most
+two dyadic bands are 6, 60, and 90. This allows an arbitrary collection of
+repeated primes. With three bands and binary exponent at least eight,
+every simple odd prime divisor is below 2^74. The odd-prime abundance
+bound and exact local divisibility also give a classification by square
+class. In the 1,024 square classes whose squarefree representatives have
+no prime factor above 29, the only solutions are 6, 60, 90, and 87360.
+
 We use the bounded-prime-count finiteness theorem of Subbarao and Warren
 through the parent library and the unitary divisor-sum product formula.
 -/
@@ -814,6 +822,1044 @@ theorem finite_unitary_perfect_iff_dyadic_bands :
     exact ⟨k,fun n h => bound ⟨n,h,rfl⟩⟩
   · rintro ⟨k,bound⟩
     exact (finite_of_occupied_dyadic_bands k).subset (fun n h => ⟨h,bound n h⟩)
+
+private lemma odd_square_loss (S : Finset ℕ) (w : ℕ → ℕ) {t : ℕ} (ht : 0<t)
+    (odd : ∀ p ∈ S, Odd p) (cut : ∀ p ∈ S, 2*t+1≤p)
+    (sq : ∀ p ∈ S, p^2≤w p) :
+    (∑ p ∈ S, 1/((w p:ℚ)+1)) ≤ 1/(4*(t:ℚ)) := by
+  classical
+  let b := fun p : ℕ => p/2-t
+  let u := fun i : ℕ => 1/(4*((t:ℚ)+i))
+  have shape (p : ℕ) (sp : p∈S) : p=2*(t+b p)+1 := by
+    obtain ⟨m,hm⟩ := odd p sp
+    have := cut p sp
+    dsimp [b]
+    omega
+  have inj : Set.InjOn b (S:Set ℕ) := by
+    intro p hp q hq e
+    rw [shape p hp,e,←shape q hq]
+  have dec (i : ℕ) : 0≤u i-u (i+1) := by
+    apply sub_nonneg.mpr
+    apply one_div_le_one_div_of_le (by positivity)
+    push_cast
+    linarith
+  have point (p : ℕ) (sp : p∈S) : 1/((w p:ℚ)+1) ≤ u (b p)-u (b p+1) := by
+    let v : ℚ := (t:ℚ)+b p
+    have vp : 0<v := by dsimp [v]; positivity
+    have q : (p:ℚ) = 2*v+1 := by dsimp [v]; exact_mod_cast shape p sp
+    have le : (p:ℚ)^2≤w p := by exact_mod_cast sq p sp
+    calc
+      _ ≤ 1/(4*v*(v+1)) := one_div_le_one_div_of_le (by positivity) (by nlinarith only [q,le])
+      _ = _ := by
+        change 1/(4*v*(v+1))=1/(4*v)-1/(4*((t:ℚ)+((b p+1:ℕ):ℚ)))
+        rw [Nat.cast_add,Nat.cast_one,←add_assoc]
+        change 1/(4*v*(v+1))=1/(4*v)-1/(4*(v+1))
+        field_simp; ring
+  let B := S.image b
+  let m := B.sup id+1
+  have sub : B ⊆ Finset.range m := fun i hi =>
+    Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.le_sup (f:=id) hi))
+  have tel (n : ℕ) : (∑ i ∈ Finset.range n, (u i-u (i+1)))=u 0-u n := by
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Finset.sum_range_succ,ih]; ring
+  calc
+    _ ≤ ∑ p ∈ S, (u (b p)-u (b p+1)) := Finset.sum_le_sum point
+    _ = ∑ i ∈ B, (u i-u (i+1)) := (Finset.sum_image (f:=fun i => u i-u (i+1)) inj).symm
+    _ ≤ ∑ i ∈ Finset.range m, (u i-u (i+1)) :=
+      Finset.sum_le_sum_of_subset_of_nonneg sub (fun i _ _ => dec i)
+    _ ≤ _ := by rw [tel]; have : 0≤u m := by dsimp [u]; positivity
+                simpa [u] using sub_le_self (u 0) this
+
+private lemma odd_inverse_product_bounds {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
+    let w := fun p : ℕ => p^n.factorization p
+    let V := ∏ p∈n.primeFactors.erase 2,(w p:ℚ)/((w p:ℚ)+1)
+    V ≤ (1+1/(2:ℚ)^n.factorization 2)/2 ∧ V≤3/4 := by
+  classical
+  let w := fun p : ℕ => p^n.factorization p
+  let f := fun p : ℕ => (w p:ℚ)/((w p:ℚ)+1)
+  let V := ∏ p∈n.primeFactors.erase 2,f p
+  have num : (∏ p∈n.primeFactors,(w p:ℚ))=n := by
+    exact_mod_cast OMA.R_Erdos1052_erdos_1052_R4.prod_ppow_eq h.2.ne'
+  have den : (∏ p∈n.primeFactors,((w p:ℚ)+1))=2*n := by
+    simpa only [add_comm] using (show (∏p∈n.primeFactors,(1+(w p:ℚ)))=2*n by
+      exact_mod_cast OMA.R_Erdos1052_erdos_1052_R4.balance_eq h)
+  have bal : (∏ p∈n.primeFactors,f p)=1/2 := by
+    rw [show (∏ p∈n.primeFactors,f p)=(∏ p∈n.primeFactors,(w p:ℚ))/(∏ p∈n.primeFactors,((w p:ℚ)+1)) from Finset.prod_div_distrib ..,num,den]
+    have nz : (n:ℚ)≠0 := by exact_mod_cast h.2.ne'
+    field_simp
+  change V ≤ _ ∧ V ≤ _
+  by_cases h2 : 2∈n.primeFactors
+  · have epos := Nat.prime_two.factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors h2)
+    have wn : 2 ≤ w 2 := Nat.le_self_pow (by omega) _
+    have wr : (2:ℚ) ≤ w 2 := by exact_mod_cast wn
+    have wp : (0:ℚ)<w 2 := by linarith
+    rw [←Finset.mul_prod_erase _ _ h2] at bal
+    change (w 2:ℚ)/((w 2:ℚ)+1)*V = 1/2 at bal
+    have veq : V=(1+1/(w 2:ℚ))/2 := by
+      field_simp at bal ⊢
+      linarith
+    rw [veq]
+    exact ⟨by simp [w],by have := one_div_le_one_div_of_le (by norm_num : (0:ℚ)<2) wr; linarith⟩
+  · have v : V=1/2 := by simpa [V,Finset.erase_eq_of_notMem h2] using bal
+    rw [v]
+    constructor
+    · linarith [show 0≤1/(2:ℚ)^n.factorization 2 by positivity]
+    · norm_num
+
+
+private def squareInverse (p : ℕ) : ℚ := (p:ℚ)^2/((p:ℚ)^2+1)
+private def simpleAdjustment (p : ℕ) : ℚ := ((p:ℚ)^2+1)/((p:ℚ)*((p:ℚ)+1))
+
+private lemma adjust_le_one {p : ℕ} (hp : 1≤p) : simpleAdjustment p≤1 := by
+  have h : (1:ℚ)≤p := by exact_mod_cast hp
+  apply (div_le_one (by positivity : 0<(p:ℚ)*(p+1))).mpr
+  nlinarith
+
+private lemma square_inverse_lower (P : Finset ℕ) (odd : ∀ p∈P, p.Prime ∧ p≠2) :
+    (8198:ℚ)/10000 ≤ ∏p∈P, squareInverse p := by
+  classical
+  let C := (Finset.range 101).filter (fun p => p.Prime ∧ p≠2)
+  let A := P.filter (fun p => p<101)
+  let B := P.filter (fun p => ¬p<101)
+  have sub : A ⊆ C := fun p m => Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Finset.mem_filter.mp m).2,odd p (Finset.mem_filter.mp m).1⟩
+  have le := Finset.prod_le_prod_of_subset_of_le_one (f:=squareInverse) sub
+    (fun p _ => by dsimp [squareInverse]; positivity)
+    (fun p _ _ => by dsimp [squareInverse]; apply (div_le_one (by positivity)).mpr; linarith)
+  have tail := odd_square_loss B (fun p => p^2) (t:=50) (by decide)
+    (fun p m => (odd p (Finset.mem_filter.mp m).1).1.odd_of_ne_two (odd p (Finset.mem_filter.mp m).1).2)
+    (fun p m => by have := (Finset.mem_filter.mp m).2; omega) (fun _ _ => le_rfl)
+  have inv := inverse_product_loss B (fun p => p^2)
+  push_cast at inv tail
+  have b : (199:ℚ)/200 ≤ ∏p∈B,squareInverse p := by dsimp [squareInverse]; linarith
+  have cert : (8198:ℚ)/10000 ≤ (∏p∈C,squareInverse p)*(199/200) := by decide +kernel
+  exact cert.trans ((mul_le_mul le b (by norm_num) (Finset.prod_nonneg (fun p _ => by dsimp [squareInverse]; positivity))).trans_eq
+    (Finset.prod_filter_mul_prod_filter_not ..))
+
+private lemma large_band_reciprocal (P : Finset ℕ) {j : ℕ} (big : 11≤j)
+    (prime : ∀ p∈P, p.Prime) (band : ∀ p∈P, 2^j≤p ∧ p<2^(j+1)) :
+    (∑p∈P,(1:ℚ)/p) ≤ 2/(j:ℚ) := by
+  classical
+  let x := 2^j
+  have composite : ¬Nat.Prime x := by
+    intro pr
+    change (2^j).Prime at pr
+    have hle := Nat.le_of_dvd (by decide : 0<2) (pr.dvd_of_dvd_pow (dvd_refl (2^j)))
+    have large := Nat.pow_le_pow_right (by decide : 0<2) big
+    norm_num at large
+    omega
+  have dv : (∏p∈P,p) ∣ (x+x).choose x := Finset.prod_primes_dvd _ (fun p m => (prime p m).prime)
+    (fun p m => by
+      have gt : x<p := lt_of_le_of_ne (band p m).1 (fun eq => composite (eq ▸ prime p m))
+      have hi := (band p m).2
+      rw [pow_succ] at hi
+      exact (prime p m).dvd_choose_add gt gt (by change p≤2^j+2^j; omega))
+  have ub : 2^(j*P.card) ≤ 2^(x+x) := calc
+    _ = ∏_p∈P, x := by simp [x,pow_mul]
+    _ ≤ ∏p∈P,p := Finset.prod_le_prod' fun p m => (band p m).1
+    _ ≤ (x+x).choose x := Nat.le_of_dvd (Nat.choose_pos (Nat.le_add_right x x)) dv
+    _ ≤ _ := Nat.choose_le_two_pow .. 
+  have count := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp ub
+  calc
+    _ ≤ ∑_p∈P, (1:ℚ)/x := Finset.sum_le_sum fun p m => one_div_le_one_div_of_le (by dsimp [x]; positivity) (by exact_mod_cast (band p m).1)
+    _ = (P.card:ℚ)/x := by simp [div_eq_mul_inv]
+    _ ≤ _ := by
+      apply (div_le_div_iff₀ (by dsimp [x]; positivity) (by exact_mod_cast (show 0<j by omega))).mpr
+      rw [mul_comm (P.card:ℚ)]
+      exact_mod_cast (show j*P.card≤2*x by omega)
+
+private def oddBand (j : ℕ) := (Finset.Ico (2^j) (2^(j+1))).filter (fun p => Nat.Prime p ∧ p≠2)
+private def bandFloor (j : ℕ) : ℚ := if j=2 then 65/84 else 8135/10000
+
+private def wheelScore (p : ℕ) := if p.Coprime 210 then 10000/p+1 else 0
+private def wheelTotal (x : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | b+1 => wheelTotal x b + wheelScore (x+b)
+private lemma wheelTotal_eq (x b : ℕ) : wheelTotal x b = ∑ p ∈ Finset.Ico x (x+b), wheelScore p := by
+  induction b with
+  | zero => simp [wheelTotal]
+  | succ b ih =>
+    rw [wheelTotal,ih,Nat.add_succ,Finset.sum_Ico_succ_top (Nat.le_add_right ..)]
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+private lemma adjustment_band (P : Finset ℕ) (j : ℕ)
+    (odd : ∀ p∈P, p.Prime ∧ p≠2) (band : ∀ p∈P, 2^j≤p ∧ p<2^(j+1)) :
+    bandFloor j ≤ ∏p∈P,simpleAdjustment p := by
+  classical
+  have sub : P ⊆ oddBand j := fun p m => Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr (band p m),odd p m⟩
+  by_cases tiny : j<5
+  · have cert : bandFloor j ≤ ∏p∈oddBand j,simpleAdjustment p := by interval_cases j <;> decide +kernel
+    exact cert.trans (Finset.prod_le_prod_of_subset_of_le_one sub (fun p _ => by dsimp [simpleAdjustment]; positivity)
+      (fun p m _ => adjust_le_one (Finset.mem_filter.mp m).2.1.one_lt.le))
+  have mass : (∑p∈P,(1:ℚ)/p)≤1865/10000 := by
+    by_cases big : 11≤j
+    · apply (large_band_reciprocal P big (fun p m => (odd p m).1) band).trans
+      apply (div_le_iff₀ (by exact_mod_cast (show 0<j by omega) : (0:ℚ)<j)).mpr
+      have : (11:ℚ)≤j := by exact_mod_cast big
+      linarith
+    let w := fun p : ℕ => 10000/p+1
+    have wt : ∀ p∈P, (1:ℚ)/p ≤ (w p:ℚ)/10000 := by
+      intro p m
+      have pp := (odd p m).1.pos
+      have rem := Nat.mod_lt 10000 pp
+      have div := Nat.mod_add_div 10000 p
+      have z : 10000≤w p*p := by dsimp [w]; rw [Nat.add_mul,Nat.one_mul,Nat.mul_comm (10000/p) p]; omega
+      apply (div_le_div_iff₀ (by exact_mod_cast pp) (by norm_num)).mpr
+      exact_mod_cast (by simpa using z : 1*10000≤w p*p)
+    have jj : 5≤j := by omega
+    have jj' : j≤10 := by omega
+    have cert : wheelTotal (2^j) (2^j)≤1865 := by interval_cases j <;> decide +kernel
+    have lower := Nat.pow_le_pow_right (by decide : 0<2) jj
+    have weight (p : ℕ) (pm : p∈P) : w p=wheelScore p := by
+      have pp := (odd p pm).1
+      have lo := (band p pm).1
+      have large : 7<p := by norm_num at lower; omega
+      have nd (q : ℕ) (pos : 0<q) (small : q≤7) : ¬p∣q := fun dv => by have := Nat.le_of_dvd pos dv; omega
+      have cop : p.Coprime 210 := pp.coprime_iff_not_dvd.mpr (by
+        change ¬p∣2*3*5*7
+        simp only [pp.dvd_mul]
+        exact fun h => by rcases h with ((h|h)|h)|h <;> exact nd _ (by decide) (by decide) h)
+      simp [wheelScore,cop,w]
+    have inclusion : P ⊆ Finset.Ico (2^j) (2^j+2^j) := fun p pm =>
+      Finset.mem_Ico.mpr ⟨(band p pm).1,by simpa [pow_succ,Nat.mul_two] using (band p pm).2⟩
+    have cnt : (∑p∈P,w p)≤1865 := calc
+      _ = ∑p∈P,wheelScore p := Finset.sum_congr rfl weight
+      _ ≤ _ := (Finset.sum_le_sum_of_subset_of_nonneg (f:=wheelScore) inclusion (by intros; omega)).trans ((wheelTotal_eq ..) ▸ cert)
+    calc
+      _ ≤ ∑p∈P,(w p:ℚ)/10000 := Finset.sum_le_sum wt
+      _ = (∑p∈P,(w p:ℚ))/10000 := by rw [Finset.sum_div]
+      _ ≤ _ := div_le_div_of_nonneg_right (by exact_mod_cast cnt) (by norm_num)
+  have loss := inverse_product_loss P id
+  have m := Finset.sum_le_sum (fun p (hp : p∈P) => one_div_le_one_div_of_le
+    (by exact_mod_cast (odd p hp).1.pos : (0:ℚ)<p) (show (p:ℚ)≤p+1 by linarith))
+  simp only [id_eq] at loss
+  have low : (8135:ℚ)/10000 ≤ ∏p∈P,(p:ℚ)/(p+1) := by linarith
+  rw [bandFloor,if_neg (by omega : j≠2)]
+  apply low.trans (Finset.prod_le_prod (fun p _ => by positivity) (fun p m => ?_))
+  have hp := (odd p m).1.pos
+  apply (div_le_div_iff₀ (by positivity) (by positivity : (0:ℚ)<p*(p+1))).mpr
+  nlinarith
+
+
+/-- Possible products of a bounded number of distinct odd components with a
+specified remaining abundancy. A branch stops once its least component alone
+would already make even the maximum remaining product too small. -/
+private def componentProducts : ℕ → ℕ → ℚ → Finset ℕ
+  | 0, _, r => if r=1 then {1} else ∅
+  | k+1, lo, r =>
+    if r=1 then {1} else
+    if k=0 then
+      let q := ⌈1/(r-1)⌉₊
+      if lo≤q ∧ q%2=1 ∧ 1+1/(q:ℚ)=r then {q} else ∅
+    else
+    let hi := ⌈(2:ℚ)^(k+1)/(r-1)⌉₊
+    let choices := (Finset.Icc lo hi).filter (fun q : ℕ => q%2=1 ∧ r≤(1+1/(q:ℚ))^(k+1))
+    choices.biUnion fun q => (componentProducts k (q+1) (r/(1+1/(q:ℚ)))).image (q*·)
+
+private lemma componentProducts_sound (k lo : ℕ) (r : ℚ) (S : Finset ℕ)
+    (card : S.card≤k) (pos : ∀ q∈S, 0<q) (low : ∀ q∈S, lo≤q)
+    (odd : ∀ q∈S, q%2=1) (rat : ∏q∈S,(1+1/(q:ℚ))=r) :
+    (∏q∈S,q) ∈ componentProducts k lo r := by
+  classical
+  induction k generalizing lo r S with
+  | zero =>
+    have nil := Finset.card_eq_zero.mp (by omega : S.card=0)
+    subst S; simp_all [componentProducts]
+  | succ k ih =>
+    rcases S.eq_empty_or_nonempty with nil | ne
+    · subst S; simp_all [componentProducts]
+    let q := S.min' ne
+    have qm : q∈S := S.min'_mem ne
+    have least : ∀p∈S,q≤p := fun p m => S.min'_le p m
+    have pq : (0:ℚ)<q := by exact_mod_cast pos q qm
+    have one : 1<r := by
+      rw [←rat,←Finset.mul_prod_erase S _ qm]
+      have := OMA.R_Erdos1052_erdos_1052_R4.one_le_prod_aux (S.erase q)
+      have : (0:ℚ)<1/q := by positivity
+      nlinarith
+    by_cases last : k=0
+    · subst k
+      have er : S.erase q=∅ := Finset.card_eq_zero.mp (by have := Finset.card_erase_add_one qm; omega)
+      have single : S={q} := by rw [←Finset.insert_erase qm,er]; rfl
+      have qr : 1+1/(q:ℚ)=r := by simpa [single] using rat
+      have val : ⌈1/(r-1)⌉₊=q := by
+        rw [←qr]; simp
+      rw [componentProducts,if_neg (ne_of_gt one),if_pos rfl,val,if_pos ⟨low q qm,odd q qm,qr⟩,single]
+      simp
+    have upper := OMA.R_Erdos1052_erdos_1052_R4.min_le_bound ⟨card,pos,rat⟩ qm least
+    have sharp : r ≤ (1+1/(q:ℚ))^(k+1) := by
+      calc
+        _ ≤ ∏_p∈S,(1+1/(q:ℚ)) := by
+          rw [←rat]
+          exact Finset.prod_le_prod (fun p m => by positivity) (fun p m =>
+            add_le_add_right (one_div_le_one_div_of_le pq (by exact_mod_cast least p m)) _)
+        _ = _ ^ S.card := by simp
+        _ ≤ _ := pow_le_pow_right₀ (le_add_of_nonneg_right (by positivity)) card
+    rw [componentProducts,if_neg (ne_of_gt one),if_neg last]
+    apply Finset.mem_biUnion.mpr
+    refine ⟨q,Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨low q qm,upper⟩,odd q qm,sharp⟩,?_⟩
+    apply Finset.mem_image.mpr
+    refine ⟨∏p∈S.erase q,p,?_,Finset.mul_prod_erase S (fun p : ℕ => p) qm⟩
+    apply ih
+    · have := Finset.card_erase_add_one qm; omega
+    · exact fun p m => pos p (Finset.mem_erase.mp m).2
+    · intro p m; have h := Finset.mem_erase.mp m
+      have := least p h.2; omega
+    · exact fun p m => odd p (Finset.mem_erase.mp m).2
+    · apply (eq_div_iff (by positivity : (1+1/(q:ℚ))≠0)).mpr
+      simpa only [mul_comm] using ((Finset.mul_prod_erase S (fun p : ℕ => (1+1/(p:ℚ))) qm).trans rat)
+
+-- A unitary perfect n has at most v_2(n) + 1 odd prime factors.
+private theorem odd_card_bound {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
+    (n.primeFactors.filter (fun p => p ≠ 2)).card ≤ padicValNat 2 n + 1 := by
+  have hpos : 0 < n := h.2
+  have h1 := OMA.R_Erdos1052_erdos_1052_R4.balance_eq h
+  have hev : ∀ p ∈ n.primeFactors.filter (fun p => p ≠ 2), 2 ∣ 1 + p ^ n.factorization p := by
+    intro p hp
+    obtain ⟨hp1, hp2⟩ := Finset.mem_filter.mp hp
+    have hpo : Odd p := (Nat.prime_of_mem_primeFactors hp1).odd_of_ne_two hp2
+    rw [add_comm, ← even_iff_two_dvd]
+    exact (hpo.pow).add_one
+  have hdvd : 2 ^ (n.primeFactors.filter (fun p => p ≠ 2)).card ∣ 2 * n := by
+    rw [← h1, ← Finset.prod_const]
+    exact (Finset.prod_dvd_prod_of_dvd _ _ hev).trans
+      (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _))
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hle := (padicValNat_dvd_iff_le (by omega : 2 * n ≠ 0)).mp hdvd
+  rw [padicValNat.mul (by norm_num) hpos.ne', padicValNat_self] at hle
+  omega
+
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 20000 in
+/-- Complete enumeration of the cases in which the binary component is at most 16. -/
+theorem classify_binary_exponent_at_most_four {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : n.factorization 2 ≤ 4) : n=6 ∨ n=60 ∨ n=90 := by
+  classical
+  let a := n.factorization 2
+  let w := fun p : ℕ => p^n.factorization p
+  let O := n.primeFactors.filter (fun p => p≠2)
+  let S := O.image w
+  have count := odd_card_bound h
+  rw [←Nat.factorization_def n Nat.prime_two] at count
+  have sc : S.card≤a+1 := Finset.card_image_le.trans count
+  have dat (q : ℕ) (qm : q∈S) : 3≤q ∧ q%2=1 := by
+    obtain ⟨p,pm,rfl⟩ := Finset.mem_image.mp qm
+    obtain ⟨pf,p2⟩ := Finset.mem_filter.mp pm
+    have pp := Nat.prime_of_mem_primeFactors pf
+    have ep := pp.factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors pf)
+    have base := pp.two_le
+    exact ⟨(show 3≤p by omega).trans (Nat.le_self_pow (by omega) _),Nat.odd_iff.mp (pp.odd_of_ne_two p2).pow⟩
+  have ⟨⟨_,_,rat⟩,total⟩ := OMA.R_Erdos1052_erdos_1052_R4.mem_good h (le_refl _)
+  change (∏q∈n.primeFactors.image w,(1+1/(q:ℚ)))=2 at rat
+  change (∏q∈n.primeFactors.image w,q)=n at total
+  by_cases two : 2∈n.primeFactors
+  · have az := Nat.prime_two.factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors two)
+    have eq : insert 2 O=n.primeFactors := by
+      ext q
+      simp only [Finset.mem_insert, O, Finset.mem_filter]
+      by_cases hh : q=2 <;> simp_all
+    have im : n.primeFactors.image w=insert (w 2) S := by change _=insert _ (O.image w); rw [←Finset.image_insert,eq]
+    have fresh : w 2∉S := by
+      rintro mem
+      obtain ⟨p,pm,ex⟩ := Finset.mem_image.mp mem
+      have pf := Finset.mem_filter.mp pm
+      exact pf.2 (OMA.R_Erdos1052_erdos_1052_R4.injOn_ppow n pf.1 two ex)
+    rw [im,Finset.prod_insert fresh] at rat total
+    have rs : ∏q∈S,(1+1/(q:ℚ))=2/(1+1/(2:ℚ)^a) := by
+      apply (eq_div_iff (by positivity : (1+1/(2:ℚ)^a)≠0)).mpr
+      rw [mul_comm]
+      simpa [w,a] using rat
+    have ms := componentProducts_sound (a+1) 3 _ S sc (fun q m => by have := (dat q m).1; omega)
+      (fun q m => (dat q m).1) (fun q m => (dat q m).2) rs
+    have cert (b : ℕ) (hb : 0<b) (hb' : b≤4) :
+        ∀ m∈componentProducts (b+1) 3 (2/(1+1/(2:ℚ)^b)), 2^b*m∈({6,60,90,1080,36720} : Finset ℕ) := by
+      interval_cases b <;> decide +kernel
+    have vals := cert a az ha _ ms
+    change 2^a*(∏q∈S,q)=n at total
+    rw [total] at vals
+    simp only [Finset.mem_insert,Finset.mem_singleton] at vals
+    rcases vals with h6 | h60 | h90 | rfl | rfl
+    · exact Or.inl h6
+    · exact Or.inr (Or.inl h60)
+    · exact Or.inr (Or.inr h90)
+    · have := OMA.R_Erdos1052_erdos_1052_R4.balance_eq h
+      have bad : ¬((∏p∈(1080:ℕ).primeFactors,(1+p^(1080:ℕ).factorization p))=2*1080) := by decide +kernel
+      exact (bad this).elim
+    · have := OMA.R_Erdos1052_erdos_1052_R4.balance_eq h
+      have bad : ¬((∏p∈(36720:ℕ).primeFactors,(1+p^(36720:ℕ).factorization p))=2*36720) := by decide +kernel
+      exact (bad this).elim
+  · have eq : O=n.primeFactors := Finset.filter_true_of_mem (fun q m z => two (z ▸ m))
+    have az : a=0 := by
+      apply Nat.factorization_eq_zero_of_not_dvd
+      exact fun dv => two (Nat.mem_primeFactors.mpr ⟨Nat.prime_two,dv,h.2.ne'⟩)
+    have rs : (∏q∈S,(1+1/(q:ℚ)))=2 := by simpa [S,eq] using rat
+    have ms := componentProducts_sound 1 3 _ S (by omega) (fun q m => by have := (dat q m).1; omega)
+      (fun q m => (dat q m).1) (fun q m => (dat q m).2) rs
+    have empty : componentProducts 1 3 2=∅ := by decide +kernel
+    rw [empty] at ms
+    simp at ms
+
+/-- Odd primes dividing the candidate exactly once. -/
+private abbrev simpleOddPrimes (n : ℕ) : Finset ℕ :=
+  (n.primeFactors.erase 2).filter (fun p => n.factorization p=1)
+
+private lemma square_model_on (n : ℕ) (hn : n≠0) (O : Finset ℕ) (sub : O ⊆ n.primeFactors.erase 2) :
+    (∏p∈O,squareInverse p)*(∏p∈O.filter (fun p => n.factorization p=1),simpleAdjustment p) ≤
+      ∏p∈O,((p^n.factorization p:ℕ):ℚ)/(((p^n.factorization p:ℕ):ℚ)+1) := by
+  classical
+  let S := O.filter (fun p => n.factorization p=1)
+  let w := fun p : ℕ => p^n.factorization p
+  have odd (p : ℕ) (m : p∈O) : p.Prime ∧ p≠2 :=
+    ⟨Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp (sub m)).2,(Finset.mem_erase.mp (sub m)).1⟩
+  have factor : (∏p∈O,squareInverse p)*(∏p∈S,simpleAdjustment p) ≤
+      ∏p∈O,(w p:ℚ)/((w p:ℚ)+1) := by
+    change _*(∏p∈O.filter _, _)≤_
+    rw [Finset.prod_filter,←Finset.prod_mul_distrib]
+    apply Finset.prod_le_prod
+    · intro p m
+      split_ifs <;> dsimp [squareInverse,simpleAdjustment] <;> positivity
+    · intro p m
+      have pp := (odd p m).1
+      have pr : (0:ℚ)<p := by exact_mod_cast pp.pos
+      by_cases e : n.factorization p=1
+      · simp only [e,if_true,w,pow_one]
+        dsimp [squareInverse,simpleAdjustment]
+        apply le_of_eq; field_simp
+      · simp only [e,if_false,mul_one]
+        have ep := pp.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp (sub m)).2)
+        have sq : (p:ℚ)^2≤w p := by exact_mod_cast (Nat.pow_le_pow_right pp.pos (by omega : 2≤n.factorization p))
+        apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+        nlinarith
+  exact factor
+
+private lemma square_model_le (n : ℕ) (hn : n≠0) :
+    (∏p∈n.primeFactors.erase 2,squareInverse p)*(∏p∈simpleOddPrimes n,simpleAdjustment p) ≤
+      ∏p∈n.primeFactors.erase 2,((p^n.factorization p:ℕ):ℚ)/(((p^n.factorization p:ℕ):ℚ)+1) :=
+  square_model_on n hn _ (fun _ m => m)
+
+/-- Reciprocal mass that the simple primes outside any two chosen dyadic
+bands must supply. Repeated primes can occur in any number of bands. -/
+theorem loss_outside_two_simple_bands {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (i j : ℕ) :
+    ((8198:ℚ)/10000*(65/84*(8135/10000))) *
+      (1-∑p∈(simpleOddPrimes n).filter (fun p => ¬(p.log2=i ∨ p.log2=j)),1/((p:ℚ)+1)) ≤
+      (1+1/(2:ℚ)^n.factorization 2)/2 := by
+  classical
+  let O := n.primeFactors.erase 2
+  let S := O.filter (fun p => n.factorization p=1)
+  let w := fun p : ℕ => p^n.factorization p
+  have odd (p : ℕ) (m : p∈O) : p.Prime ∧ p≠2 :=
+    ⟨Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp m).2,(Finset.mem_erase.mp m).1⟩
+  have factor := square_model_le n h.2.ne'
+  let T := S.filter (fun p => p.log2=i ∨ p.log2=j)
+  let R := S.filter (fun p => ¬(p.log2=i ∨ p.log2=j))
+  let z := if i=j then i+1 else j
+  have ne : i≠z := by dsimp [z]; split_ifs <;> omega
+  have index (p : ℕ) (m : p∈T) : p.log2=i ∨ p.log2=z := by
+    have d := (Finset.mem_filter.mp m).2
+    dsimp [z]; split_ifs <;> omega
+  have band (q t : ℕ) (pp : q.Prime) (ht : q.log2=t) : 2^t≤q ∧ q<2^(t+1) := by
+    subst t; exact ⟨(Nat.le_log2 pp.ne_zero).mp (le_refl _),Nat.lt_log2_self⟩
+  have oS (p : ℕ) (m : p∈T) := odd p (Finset.mem_filter.mp (Finset.mem_filter.mp m).1).1
+  have one := adjustment_band (T.filter (fun p => p.log2=i)) i
+    (fun p m => oS p (Finset.mem_filter.mp m).1)
+    (fun p m => band p i (oS p (Finset.mem_filter.mp m).1).1 (Finset.mem_filter.mp m).2)
+  have two := adjustment_band (T.filter (fun p => ¬p.log2=i)) z
+    (fun p m => oS p (Finset.mem_filter.mp m).1)
+    (fun p m => band p z (oS p (Finset.mem_filter.mp m).1).1 ((index p (Finset.mem_filter.mp m).1).resolve_left (Finset.mem_filter.mp m).2))
+  have ab := mul_le_mul one two (by dsimp [bandFloor]; split_ifs <;> norm_num)
+    (Finset.prod_nonneg (fun p _ => by dsimp [simpleAdjustment]; positivity))
+  rw [Finset.prod_filter_mul_prod_filter_not] at ab
+  have floors : (65:ℚ)/84*(8135/10000) ≤ bandFloor i*bandFloor z := by
+    dsimp [bandFloor]; split_ifs <;> first | omega | norm_num
+  have core := mul_le_mul (square_inverse_lower O odd) (floors.trans ab) (by norm_num)
+    (Finset.prod_nonneg (fun p _ => by dsimp [squareInverse]; positivity))
+  have rr := inverse_product_loss R id
+  simp only [id_eq] at rr
+  have rb : 1-(∑p∈R,1/((p:ℚ)+1)) ≤ ∏p∈R,simpleAdjustment p := by
+    apply rr.trans (Finset.prod_le_prod (fun p _ => by positivity) (fun p m => ?_))
+    have mo := (Finset.mem_filter.mp (Finset.mem_filter.mp m).1).1
+    have pr : (0:ℚ)<p := by exact_mod_cast (odd p mo).1.pos
+    apply (div_le_div_iff₀ (by positivity) (by positivity : (0:ℚ)<p*(p+1))).mpr
+    nlinarith
+  have last := (mul_le_mul_of_nonneg_left rb (by norm_num : 0≤(8198:ℚ)/10000*(65/84*(8135/10000)))).trans
+    (mul_le_mul_of_nonneg_right core (Finset.prod_nonneg (fun p _ => by dsimp [simpleAdjustment]; positivity)))
+  rw [mul_assoc (∏p∈O,squareInverse p) _ _,show (∏p∈T,simpleAdjustment p)*(∏p∈R,simpleAdjustment p) = ∏p∈S,simpleAdjustment p from
+     Finset.prod_filter_mul_prod_filter_not ..] at last
+  exact (last.trans factor).trans (odd_inverse_product_bounds h).1
+
+/-- If two dyadic bands contain every odd prime of exponent one, the
+binary exponent is at most four. The repeated primes are unrestricted. -/
+theorem binary_exponent_of_two_simple_bands {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (i j : ℕ) (cover : ∀ p∈n.primeFactors, p≠2 → n.factorization p=1 → p.log2=i ∨ p.log2=j) :
+    n.factorization 2 ≤ 4 := by
+  have empty : ((simpleOddPrimes n).filter (fun p => ¬(p.log2=i ∨ p.log2=j)))=∅ := by
+    apply Finset.filter_eq_empty_iff.mpr
+    intro p m neg
+    obtain ⟨mo,ep⟩ := Finset.mem_filter.mp m
+    exact neg (cover p (Finset.mem_erase.mp mo).2 (Finset.mem_erase.mp mo).1 ep)
+  have ub := loss_outside_two_simple_bands h i j
+  rw [empty,Finset.sum_empty] at ub
+  by_contra! ge
+  have powBound : (32:ℚ)≤2^n.factorization 2 := by
+    calc
+      (32:ℚ) = 2^5 := by norm_num
+      _ ≤ _ := pow_le_pow_right₀ (by norm_num) ge
+  have := one_div_le_one_div_of_le (by norm_num : (0:ℚ)<32) powBound
+  linarith
+
+
+/-- A classification allowing arbitrary repeated primes. -/
+theorem classify_two_simple_bands {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (i j : ℕ) (cover : ∀ p∈n.primeFactors, p≠2 → n.factorization p=1 → p.log2=i ∨ p.log2=j) :
+    n=6 ∨ n=60 ∨ n=90 :=
+  classify_binary_exponent_at_most_four h (binary_exponent_of_two_simple_bands h i j cover)
+
+
+/-- When the binary exponent is at least eight, the odd primes of exponent
+one outside any two dyadic bands supply more than 1/37 in reciprocal weight. -/
+theorem mass_outside_two_simple_bands {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 8≤n.factorization 2) (i j : ℕ) :
+    (1:ℚ)/37 < ∑p∈(simpleOddPrimes n).filter (fun p => ¬(p.log2=i ∨ p.log2=j)),1/((p:ℚ)+1) := by
+  have v := loss_outside_two_simple_bands h i j
+  have pw : (256:ℚ) ≤ 2^n.factorization 2 := (show (256:ℚ)=2^8 by norm_num) ▸
+    pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) ha
+  have := one_div_le_one_div_of_le (by norm_num : (0:ℚ)<256) pw
+  linarith
+
+/-- Three occupied bands are visible among the simple odd primes smaller
+than 37 times one plus the binary exponent, regardless of the remaining factors. -/
+theorem simple_prime_outside_two_bands_below {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 8≤n.factorization 2) (i j : ℕ) :
+    ∃ p∈simpleOddPrimes n, p.log2≠i ∧ p.log2≠j ∧ p<37*(n.factorization 2+1) := by
+  classical
+  let D := (simpleOddPrimes n).filter (fun p => ¬(p.log2=i ∨ p.log2=j))
+  let a := n.factorization 2
+  have sz := odd_card_bound h
+  rw [←Nat.factorization_def n Nat.prime_two] at sz
+  have cnt : D.card≤a+1 := (Finset.card_le_card (show D ⊆ n.primeFactors.filter (fun p => p≠2) from by
+    intro p m
+    have mo := (Finset.mem_filter.mp (Finset.mem_filter.mp m).1).1
+    exact Finset.mem_filter.mpr ⟨(Finset.mem_erase.mp mo).2,(Finset.mem_erase.mp mo).1⟩)).trans sz
+  by_contra! fail
+  have each (p : ℕ) (m : p∈D) : 37*(a+1)≤p := by
+    have q := Finset.mem_filter.mp m
+    exact fail p q.1 (fun e => q.2 (Or.inl e)) (fun e => q.2 (Or.inr e))
+  have upper : (∑p∈D,1/((p:ℚ)+1)) ≤ 1/37 := calc
+    _ ≤ ∑_p∈D,1/((37:ℚ)*(a+1)) := Finset.sum_le_sum fun p m =>
+      one_div_le_one_div_of_le (by positivity) ((show 37*((a:ℚ)+1) ≤ p by exact_mod_cast each p m).trans (by linarith))
+    _ = (D.card:ℚ)/(37*(a+1)) := by simp [div_eq_mul_inv]
+    _ ≤ ((a:ℚ)+1)/(37*(a+1)) := div_le_div_of_nonneg_right (by exact_mod_cast cnt) (by positivity)
+    _ = _ := by field_simp
+  exact (not_lt_of_ge upper) (mass_outside_two_simple_bands h ha i j)
+
+/-- When exactly three bands suffice, all simple odd prime divisors lie
+below an absolute cutoff, independently of the binary exponent. -/
+theorem simple_primes_below_of_three_bands {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 8≤n.factorization 2) (i j k : ℕ)
+    (cover : ∀ p∈simpleOddPrimes n, p.log2=i ∨ p.log2=j ∨ p.log2=k) :
+    ∀ p∈simpleOddPrimes n, p<2^74 := by
+  classical
+  have bound (u v t : ℕ) (cv : ∀ p∈simpleOddPrimes n, p.log2=u ∨ p.log2=v ∨ p.log2=t) : t<74 := by
+    by_contra! large
+    let D := (simpleOddPrimes n).filter (fun p => ¬(p.log2=u ∨ p.log2=v))
+    have odd (p : ℕ) (m : p∈D) := Nat.prime_of_mem_primeFactors
+      (Finset.mem_erase.mp (Finset.mem_filter.mp (Finset.mem_filter.mp m).1).1).2
+    have band (p : ℕ) (m : p∈D) : 2^t≤p ∧ p<2^(t+1) := by
+      have mm := Finset.mem_filter.mp m
+      have eq : p.log2=t := by rcases cv p mm.1 with e|e|e <;> tauto
+      rw [←eq]
+      exact ⟨(Nat.le_log2 (odd p m).ne_zero).mp (le_refl _),Nat.lt_log2_self⟩
+    have upper := large_band_reciprocal D (by omega : 11≤t) odd band
+    have m := Finset.sum_le_sum (fun p (hp : p∈D) => one_div_le_one_div_of_le
+      (by exact_mod_cast (odd p hp).pos : (0:ℚ)<p) (show (p:ℚ)≤p+1 by linarith))
+    have ub : (2:ℚ)/t≤1/37 := by
+      apply (div_le_iff₀ (by exact_mod_cast (show 0<t by omega))).mpr
+      have : (74:ℚ)≤t := by exact_mod_cast large
+      linarith
+    exact (not_lt_of_ge ((m.trans upper).trans ub)) (mass_outside_two_simple_bands h ha u v)
+  have bi := bound j k i (fun p m => by rcases cover p m with e|e|e <;> tauto)
+  have bj := bound i k j (fun p m => by rcases cover p m with e|e|e <;> tauto)
+  have bk := bound i j k cover
+  intro p m
+  apply Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide) ?_)
+  rcases cover p m with e|e|e <;> omega
+
+private abbrev grahamCore : Finset ℕ := {3,5,7,13}
+private abbrev smallOddBases : Finset ℕ := {3,5,7,11,13,17}
+
+private lemma no_double_simple {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    {p : ℕ} (m : p∈simpleOddPrimes n) : ¬p^2∣2*n := by
+  intro dv
+  obtain ⟨mo,e⟩ := Finset.mem_filter.mp m
+  obtain ⟨p2,pf⟩ := Finset.mem_erase.mp mo
+  have pp := Nat.prime_of_mem_primeFactors pf
+  have co := (pp.coprime_iff_not_dvd.mpr ((Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).not.mpr p2)).pow_left 2
+  have z := (pp.pow_dvd_iff_le_factorization h.2.ne').mp (co.dvd_of_dvd_mul_left dv)
+  omega
+
+/-- If every simple odd prime divisor is at most 17 and the binary exponent
+is at least five, their set is exactly {3,5,7,13}. -/
+theorem simple_odd_primes_forced_below_seventeen {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 5≤n.factorization 2) (small : ∀ p∈simpleOddPrimes n, p≤17) :
+    simpleOddPrimes n=grahamCore := by
+  classical
+  let S := simpleOddPrimes n
+  have sub : S ⊆ smallOddBases := by
+    intro p m
+    have mo := (Finset.mem_filter.mp m).1
+    have pp := Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp mo).2
+    have p2 := (Finset.mem_erase.mp mo).1
+    have range := small p m
+    interval_cases p <;> first | decide | contradiction
+  let f := fun p : ℕ => 1+p^n.factorization p
+  have divides : (∏p∈S,(p+1))∣2*n := by
+    rw [←OMA.R_Erdos1052_erdos_1052_R4.balance_eq h]
+    have eq : (∏p∈S,(p+1))=∏p∈S,f p := Finset.prod_congr rfl fun p m => by simp [f,(Finset.mem_filter.mp m).2,add_comm]
+    rw [eq]
+    exact Finset.prod_dvd_prod_of_subset _ _ _ (fun p m => (Finset.mem_erase.mp (Finset.mem_filter.mp m).1).2)
+  have squarefree (p : ℕ) (m : p∈S) : ¬p^2∣∏q∈S,(q+1) := fun dv => no_double_simple h m (dv.trans divides)
+  have lower := mul_le_mul_of_nonneg_right (square_inverse_lower (n.primeFactors.erase 2)
+    (fun p m => ⟨Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp m).2,(Finset.mem_erase.mp m).1⟩))
+    (Finset.prod_nonneg (s:=S) (f:=simpleAdjustment) (fun p _ => by dsimp [simpleAdjustment]; positivity))
+  have obs := (lower.trans (square_model_le n h.2.ne')).trans (odd_inverse_product_bounds h).1
+  have pw : (32:ℚ)≤2^n.factorization 2 := (show (32:ℚ)=2^5 by norm_num) ▸ pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) ha
+  have inv := one_div_le_one_div_of_le (by norm_num : (0:ℚ)<32) pw
+  have test : ∀ T ∈ smallOddBases.powerset, (∀ p∈T, ¬p^2∣∏q∈T,(q+1)) →
+      (8198:ℚ)/10000*(∏p∈T,simpleAdjustment p)≤33/64 → T=grahamCore := by decide +kernel
+  exact test S (Finset.mem_powerset.mpr sub) squarefree (by linarith)
+
+private lemma no_two_suppliers {n r p q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (rm : r∈simpleOddPrimes n) (pm : p∈n.primeFactors) (qm : q∈n.primeFactors) (ne : p≠q)
+    (dp : r∣1+p^n.factorization p) (dq : r∣1+q^n.factorization q) : False := by
+  let f := fun a : ℕ => 1+a^n.factorization a
+  have dd : r^2∣∏a∈({p,q}:Finset ℕ),f a := by
+    rw [Finset.prod_insert (by simpa using ne),Finset.prod_singleton,pow_two]
+    exact Nat.mul_dvd_mul dp dq
+  have sub : ({p,q}:Finset ℕ) ⊆ n.primeFactors := Finset.insert_subset pm (Finset.singleton_subset_iff.mpr qm)
+  have rest := dd.trans (Finset.prod_dvd_prod_of_subset _ _ f sub)
+  exact no_double_simple h rm ((OMA.R_Erdos1052_erdos_1052_R4.balance_eq h) ▸ rest)
+
+private lemma even_of_used_simple_three {n q c : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (three : 3∈simpleOddPrimes n) (cm : c∈simpleOddPrimes n) (dc : 3∣c+1)
+    (qm : q∈n.primeFactors) (ne : q≠c) (dq : 3∣q+1) : Even (n.factorization q) := by
+  by_contra notEven
+  have od := Nat.not_even_iff_odd.mp notEven
+  apply no_two_suppliers h three qm (Finset.mem_erase.mp (Finset.mem_filter.mp cm).1).2 ne
+  · simpa [add_comm] using dq.trans (show q+1∣q^n.factorization q+1 by simpa using od.nat_add_dvd_pow_add_pow (x:=q) (y:=1))
+  · simpa [(Finset.mem_filter.mp cm).2,add_comm] using dc
+
+private lemma even_when_three_taken {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (s : simpleOddPrimes n=grahamCore) (qm : q∈n.primeFactors) (q5 : q≠5) (d : 3∣q+1) :
+    Even (n.factorization q) :=
+  even_of_used_simple_three h (s ▸ (by decide : 3∈grahamCore)) (s ▸ (by decide : 5∈grahamCore)) (by decide) qm q5 d
+
+private lemma nonsimple_mod_four {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (s : simpleOddPrimes n=grahamCore) (sq : ∀ p∈n.primeFactors, p∉grahamCore → Even (n.factorization p))
+    {p : ℕ} (pf : p∈n.primeFactors) (out : p∉grahamCore) : p%4≠3 := by
+  intro p3
+  have pp := Nat.prime_of_mem_primeFactors pf
+  have : Fact p.Prime := ⟨pp⟩
+  have dv := (Nat.dvd_of_mem_primeFactors pf).trans (dvd_mul_left n 2)
+  rw [←OMA.R_Erdos1052_erdos_1052_R4.balance_eq h] at dv
+  obtain ⟨q,qm,qp⟩ := (pp.prime.dvd_finsetProd_iff _).mp dv
+  by_cases qc : q∈grahamCore
+  · have exp := (Finset.mem_filter.mp (s ▸ qc : q∈simpleOddPrimes n)).2
+    rw [exp,pow_one] at qp
+    have possibilities : (1+q)∣168 := by
+      simp only [grahamCore,Finset.mem_insert,Finset.mem_singleton] at qc
+      rcases qc with rfl|rfl|rfl|rfl <;> decide
+    have small := qp.trans possibilities
+    have val : ∀ t∈(168:ℕ).divisors, t.Prime → t%4=3 → t∈grahamCore := by decide +kernel
+    exact out (val p (Nat.mem_divisors.mpr ⟨small,by decide⟩) pp p3)
+  · obtain ⟨b,eq⟩ := sq q qm qc
+    rw [eq,pow_add] at qp
+    have zz := (ZMod.natCast_eq_zero_iff _ _).mpr qp
+    push_cast at zz
+    exact ZMod.mod_four_ne_three_of_sq_eq_neg_one (y:=(q:ZMod p)^b) (by linear_combination zz) p3
+
+
+private lemma square_tail_outside_core (R : Finset ℕ) (w : ℕ → ℕ)
+    (data : ∀ p∈R, p.Prime ∧ p≠2 ∧ p∉grahamCore ∧ p%4≠3 ∧ p^2≤w p) :
+    (∑p∈R,1/((w p:ℚ)+1)) ≤ 1/90 := by
+  classical
+  let C := (Finset.range 151).filter (fun p => p.Prime ∧ p≠2 ∧ p∉grahamCore ∧ p%4≠3)
+  let A := R.filter (fun p => p<151)
+  let B := R.filter (fun p => ¬p<151)
+  have sub : A ⊆ C := by
+    intro p m
+    obtain ⟨pr,n2,out,m4,_⟩ := data p (Finset.mem_filter.mp m).1
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Finset.mem_filter.mp m).2,pr,n2,out,m4⟩
+  have low : (∑p∈A,1/((w p:ℚ)+1)) ≤ ∑p∈C,1/((p:ℚ)^2+1) := by
+    apply (Finset.sum_le_sum (g:=fun p : ℕ => 1/((p:ℚ)^2+1)) _).trans
+      (Finset.sum_le_sum_of_subset_of_nonneg sub (fun _ _ _ => by positivity))
+    intro p m
+    have sq := (data p (Finset.mem_filter.mp m).1).2.2.2.2
+    exact one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right sq 1)
+  have high := odd_square_loss B w (t:=75) (by decide)
+    (fun p m => (data p (Finset.mem_filter.mp m).1).1.odd_of_ne_two (data p (Finset.mem_filter.mp m).1).2.1)
+    (fun p m => by have := (Finset.mem_filter.mp m).2; omega) (fun p m => (data p (Finset.mem_filter.mp m).1).2.2.2.2)
+  have bound : (∑p∈C,1/((p:ℚ)^2+1))+1/(4*75) ≤ 1/90 := by decide +kernel
+  exact (Finset.sum_filter_add_sum_filter_not R (fun p => p<151) _).symm.le.trans ((add_le_add low high).trans bound)
+
+private lemma saturated_core {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (C : Finset ℕ)
+    (sub : C⊆n.primeFactors)
+    (sat : ∏p∈C,(1+1/((p^n.factorization p:ℕ):ℚ))=2) :
+    n=∏p∈C,p^n.factorization p := by
+  classical
+  let w := fun p : ℕ => p^n.factorization p
+  let f := fun p : ℕ => 1+1/(w p:ℚ)
+  have rat := (OMA.R_Erdos1052_erdos_1052_R4.mem_good h (le_refl _)).1.2.2
+  rw [Finset.prod_image (OMA.R_Erdos1052_erdos_1052_R4.injOn_ppow n)] at rat
+  change (∏p∈n.primeFactors,f p)=2 at rat
+  change (∏p∈C,f p)=2 at sat
+  have all : n.primeFactors=C := by
+    by_contra ne
+    have neR : (n.primeFactors \ C).Nonempty := Finset.sdiff_nonempty.mpr (fun z => ne (Finset.Subset.antisymm z sub))
+    have gt : 1<∏p∈n.primeFactors \ C,f p := by
+      have z := Finset.prod_lt_prod_of_nonempty (s:=n.primeFactors \ C) (f:=fun _ => (1:ℚ))
+        (g:=f) (fun _ _ => zero_lt_one) (fun p m => by
+          have pw : (0:ℚ)<w p := by exact_mod_cast pow_pos (Nat.prime_of_mem_primeFactors (Finset.mem_sdiff.mp m).1).pos _
+          dsimp [f]; exact lt_add_of_pos_right _ (by positivity)) neR
+      simpa using z
+    have prod := Finset.prod_sdiff sub (f:=f)
+    rw [rat,sat] at prod
+    linarith
+  rw [←all,OMA.R_Erdos1052_erdos_1052_R4.prod_ppow_eq h.2.ne']
+
+/-- Only four unitary perfect numbers have every prime greater than 17
+occurring to even exponent. There is no bound on their number or size. -/
+theorem classify_odd_exponents_up_to_seventeen {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (smooth : ∀ p∈n.primeFactors, 17<p → Even (n.factorization p)) :
+    n=6 ∨ n=60 ∨ n=90 ∨ n=87360 := by
+  classical
+  by_cases low : n.factorization 2≤4
+  · rcases classify_binary_exponent_at_most_four h low with v|v|v <;> tauto
+  have ha : 5≤n.factorization 2 := by omega
+  have s := simple_odd_primes_forced_below_seventeen h ha (by
+    intro p m
+    by_contra! greater
+    obtain ⟨mo,e⟩ := Finset.mem_filter.mp m
+    have even := smooth p (Finset.mem_erase.mp mo).2 greater
+    rw [e] at even; exact (by decide : ¬Even (1:ℕ)) even)
+  have evenOff (p : ℕ) (pf : p∈n.primeFactors) (nc : p∉grahamCore) : Even (n.factorization p) := by
+    by_cases hi : 17<p
+    · exact smooth p pf hi
+    have pp := Nat.prime_of_mem_primeFactors pf
+    have alts : p=2 ∨ p=11 ∨ p=17 := by
+      have up : p≤17 := by omega
+      interval_cases p <;> first | decide | exact (nc (by decide)).elim | contradiction
+    rcases alts with rfl|rfl|rfl <;> exact even_when_three_taken h s pf (by decide) (by decide)
+  have two : 2∈n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,
+    (Nat.prime_two.dvd_iff_one_le_factorization h.2.ne').mpr (by omega),h.2.ne'⟩
+  have ae := evenOff 2 two (by decide)
+  let O := n.primeFactors.erase 2
+  let w := fun p : ℕ => p^n.factorization p
+  let f := fun p : ℕ => (w p:ℚ)/((w p:ℚ)+1)
+  have coreSub : grahamCore ⊆ O := fun p m => (Finset.mem_filter.mp (s ▸ m : p∈simpleOddPrimes n)).1
+  have ex (p : ℕ) (m : p∈grahamCore) : n.factorization p=1 := (Finset.mem_filter.mp (s ▸ m : p∈simpleOddPrimes n)).2
+  have exactCore : (∏p∈grahamCore,f p)=65/128 := by
+    rw [Finset.prod_congr rfl (g:=fun p : ℕ => (p:ℚ)/(p+1)) (fun p m => by simp [f,w,ex p m])]
+    decide +kernel
+  have tail := square_tail_outside_core (O \ grahamCore) w (by
+    intro p m
+    obtain ⟨mo,out⟩ := Finset.mem_sdiff.mp m
+    obtain ⟨p2,pf⟩ := Finset.mem_erase.mp mo
+    have pp := Nat.prime_of_mem_primeFactors pf
+    have pos := pp.factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors pf)
+    obtain ⟨b,hb⟩ := evenOff p pf out
+    exact ⟨pp,p2,out,nonsimple_mod_four h s evenOff pf out,Nat.pow_le_pow_right pp.pos (by omega)⟩)
+  have inv := inverse_product_loss (O \ grahamCore) w
+  have t : (89:ℚ)/90 ≤ ∏p∈O \ grahamCore,f p := by dsimp [f]; linarith
+  have prod := Finset.prod_sdiff coreSub (f:=f)
+  rw [exactCore] at prod
+  have upper := (odd_inverse_product_bounds h).1
+  change (∏p∈O,f p) ≤ _ at upper
+  have a6 : n.factorization 2=6 := by
+    by_contra nn
+    have ge : 8≤n.factorization 2 := by obtain ⟨b,hb⟩ := ae; omega
+    have pw : (256:ℚ)≤2^n.factorization 2 := (show (256:ℚ)=2^8 by norm_num) ▸ pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) ge
+    have := one_div_le_one_div_of_le (by norm_num : (0:ℚ)<256) pw
+    linarith
+  let C := insert 2 grahamCore
+  have v (p : ℕ) (m : p∈C) : n.factorization p=(if p=2 then 6 else 1) := by
+    by_cases q : p=2
+    · simpa [q] using a6
+    · rw [if_neg q]; exact ex p ((Finset.mem_insert.mp m).resolve_left q)
+  have cSub : C⊆n.primeFactors := Finset.insert_subset two (coreSub.trans (Finset.erase_subset ..))
+  have done := saturated_core h C cSub (by
+    rw [Finset.prod_congr rfl (g:=fun p : ℕ => 1+1/((p^(if p=2 then 6 else 1):ℕ):ℚ)) (fun p m => by rw [v p m])]
+    decide +kernel)
+  rw [Finset.prod_congr rfl (g:=fun p : ℕ => p^(if p=2 then 6 else 1)) (fun p m => by rw [v p m])] at done
+  exact Or.inr (Or.inr (Or.inr (done.trans (by decide +kernel))))
+
+private lemma perfect_of_balance {n : ℕ} (hn : 0<n)
+    (eq : ∏p∈n.primeFactors,(1+p^n.factorization p)=2*n) : Erdos1052.IsUnitaryPerfect n := by
+  have us := (OMA.R_Erdos1052_erdos_1052_R4.usig_eq_prod hn.ne').trans eq
+  have hset : n.properDivisors.filter (fun d => Nat.Coprime d (n/d))=Erdos1052.properUnitaryDivisors n := by
+    ext d
+    simp only [Finset.mem_filter,Nat.mem_properDivisors,Erdos1052.properUnitaryDivisors,Finset.mem_Ico]
+    constructor
+    · rintro ⟨⟨hd,lt⟩,hc⟩
+      exact ⟨⟨Nat.pos_of_dvd_of_pos hd hn,lt⟩,hd,hc⟩
+    · rintro ⟨⟨_,lt⟩,hd,hc⟩
+      exact ⟨⟨hd,lt⟩,hc⟩
+  rw [←Nat.insert_self_properDivisors hn.ne',Finset.sum_insert Nat.self_notMem_properDivisors,
+    ←Finset.sum_filter,hset,Nat.div_self hn,if_pos (Nat.coprime_one_right n)] at us
+  exact ⟨by omega,hn⟩
+
+/-- Exact membership when the simple odd primes fit in two dyadic bands. -/
+theorem unitary_perfect_in_two_simple_bands_iff (n : ℕ) :
+    (Erdos1052.IsUnitaryPerfect n ∧ ∃ i j : ℕ, ∀ p∈simpleOddPrimes n, p.log2=i ∨ p.log2=j) ↔
+      n=6 ∨ n=60 ∨ n=90 := by
+  constructor
+  · rintro ⟨h,i,j,cv⟩
+    exact classify_two_simple_bands h i j (fun p m p2 e => cv p (Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨p2,m⟩,e⟩))
+  · rintro (rfl|rfl|rfl)
+    · exact ⟨Erdos1052.isUnitaryPerfect_6,1,1,by decide +kernel⟩
+    · exact ⟨Erdos1052.isUnitaryPerfect_60,1,2,by decide +kernel⟩
+    · exact ⟨Erdos1052.isUnitaryPerfect_90,2,2,by decide +kernel⟩
+
+private abbrev primes29 : Finset ℕ := {3,5,7,11,13,17,19,23,29}
+private abbrev fourProfiles : Finset (Finset ℕ) :=
+  {grahamCore, {3,5,7,19}, {3,5,7,13,19}, {3,7,11,13,19}}
+private def adjustedSquareFloor (S : Finset ℕ) : ℚ :=
+  let M := ∏p∈S,(p+1)
+  if 81∣M then 899/1000 else if 27∣M then 878/1000 else 8198/10000
+
+private lemma three_weight_bound {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) {j : ℕ}
+    (j2 : 2≤j) (e : j≤n.factorization 3) :
+    ((8198:ℚ)/10000*(10/9)*((3:ℚ)^j/(3^j+1))) *
+      (∏p∈simpleOddPrimes n,simpleAdjustment p) ≤ (1+1/(2:ℚ)^n.factorization 2)/2 := by
+  classical
+  let O := n.primeFactors.erase 2
+  let A := O.erase 3
+  let S := simpleOddPrimes n
+  let w := fun p : ℕ => p^n.factorization p
+  let f := fun p : ℕ => (w p:ℚ)/((w p:ℚ)+1)
+  have three : 3∈O := Finset.mem_erase.mpr ⟨by decide,Nat.mem_primeFactors.mpr ⟨by decide,
+    ((by decide : Nat.Prime 3).dvd_iff_one_le_factorization h.2.ne').mpr (by omega),h.2.ne'⟩⟩
+  have eq : A.filter (fun p => n.factorization p=1)=S := by
+    ext p
+    change (p∈(O.erase 3).filter _) ↔ (p∈O.filter _)
+    simp only [Finset.mem_filter,Finset.mem_erase]
+    constructor
+    · rintro ⟨⟨_,m⟩,v⟩; exact ⟨m,v⟩
+    · rintro ⟨m,v⟩; refine ⟨⟨?_,m⟩,v⟩; rintro rfl; omega
+  have base := square_inverse_lower O (fun p m => ⟨Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp m).2,(Finset.mem_erase.mp m).1⟩)
+  rw [←Finset.mul_prod_erase O squareInverse three] at base
+  have sq3 : squareInverse 3=9/10 := by decide +kernel
+  rw [sq3] at base
+  have b : (8198:ℚ)/10000*(10/9)≤∏p∈A,squareInverse p := by change _≤∏p∈O.erase 3,_; linarith
+  have bm := square_model_on n h.2.ne' A (Finset.erase_subset ..)
+  rw [eq] at bm
+  have lower := (mul_le_mul_of_nonneg_right b (Finset.prod_nonneg (s:=S) (f:=simpleAdjustment) (fun p _ => by dsimp [simpleAdjustment]; positivity))).trans bm
+  have point : (3:ℚ)^j/(3^j+1) ≤ f 3 := by
+    have z : (3:ℚ)^j ≤ w 3 := by exact_mod_cast Nat.pow_le_pow_right (by decide : 0<3) e
+    apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+    linarith
+  have both := mul_le_mul point lower (mul_nonneg (by norm_num) (Finset.prod_nonneg (s:=S) (f:=simpleAdjustment) (fun p _ => by dsimp [simpleAdjustment]; positivity)))
+    (by dsimp [f]; positivity : (0:ℚ)≤f 3)
+  have ub := (odd_inverse_product_bounds h).1
+  change (∏p∈O,f p)≤_ at ub
+  rw [←Finset.mul_prod_erase O f three] at ub
+  calc
+    _ = ((3:ℚ)^j/(3^j+1))*((8198/10000*(10/9))*(∏p∈S,simpleAdjustment p)) := by dsimp only [S]; ring
+    _ ≤ _ := both.trans ub
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 20000 in
+/-- A finite list for the set of simple odd primes, with arbitrary repeated
+components, under the sole additional hypothesis that the simple primes are at most 29. -/
+theorem simple_profiles_below_twentynine {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (ha : 5≤n.factorization 2) (small : ∀p∈simpleOddPrimes n,p≤29) :
+    simpleOddPrimes n∈fourProfiles := by
+  classical
+  let S := simpleOddPrimes n
+  let M := ∏p∈S,(p+1)
+  have sub : S⊆primes29 := by
+    intro p m; have mo := (Finset.mem_filter.mp m).1
+    have pr := Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp mo).2
+    have p2 := (Finset.mem_erase.mp mo).1
+    have up := small p m
+    interval_cases p <;> first | decide | contradiction
+  have dvd : M∣2*n := by
+    rw [←OMA.R_Erdos1052_erdos_1052_R4.balance_eq h]
+    have eq : M=∏p∈S,(1+p^n.factorization p) := Finset.prod_congr rfl fun p m => by simp [(Finset.mem_filter.mp m).2,add_comm]
+    rw [eq]
+    exact Finset.prod_dvd_prod_of_subset _ _ _ (fun p m => (Finset.mem_erase.mp (Finset.mem_filter.mp m).1).2)
+  have v3 (j : ℕ) (d : 3^j∣M) : j≤n.factorization 3 := ((by decide : Nat.Prime 3).pow_dvd_iff_le_factorization h.2.ne').mp
+    (((by decide : Nat.Coprime 3 2).pow_left j).dvd_of_dvd_mul_left (d.trans dvd))
+  have ub : adjustedSquareFloor S*(∏p∈S,simpleAdjustment p)≤(1+1/(2:ℚ)^n.factorization 2)/2 := by
+    dsimp only [adjustedSquareFloor]
+    split_ifs with hi mid
+    · exact (mul_le_mul_of_nonneg_right (by norm_num : (899:ℚ)/1000≤8198/10000*(10/9)*(3^4/(3^4+1))) (Finset.prod_nonneg (fun p _ => by dsimp [simpleAdjustment]; positivity))).trans (three_weight_bound h (by decide) (v3 4 hi))
+    · exact (mul_le_mul_of_nonneg_right (by norm_num : (878:ℚ)/1000≤8198/10000*(10/9)*(3^3/(3^3+1))) (Finset.prod_nonneg (fun p _ => by dsimp [simpleAdjustment]; positivity))).trans (three_weight_bound h (by decide) (v3 3 mid))
+    · have base := square_inverse_lower (n.primeFactors.erase 2) (fun p m => ⟨Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp m).2,(Finset.mem_erase.mp m).1⟩)
+      exact ((mul_le_mul_of_nonneg_right base (Finset.prod_nonneg (s:=S) (f:=simpleAdjustment) (fun p _ => by dsimp [simpleAdjustment]; positivity))).trans (square_model_le n h.2.ne')).trans (odd_inverse_product_bounds h).1
+  have pw : (32:ℚ)≤2^n.factorization 2 := (show (32:ℚ)=2^5 by norm_num) ▸ pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) ha
+  have inv := one_div_le_one_div_of_le (by norm_num : (0:ℚ)<32) pw
+  have table : ∀ T∈primes29.powerset, (∀ p∈T, ¬p^2∣∏q∈T,(q+1)) →
+      adjustedSquareFloor T*(∏p∈T,simpleAdjustment p)≤33/64 → T∈fourProfiles := by decide +kernel
+  exact table S (Finset.mem_powerset.mpr sub) (fun p m d => no_double_simple h m (d.trans dvd)) (by linarith)
+
+
+private lemma no_square_supplier_of_19 {q e : ℕ} (he : Even e) : ¬19∣1+q^e := by
+  intro d
+  obtain ⟨b,eq⟩ := he
+  rw [eq,pow_add] at d
+  have zz := (ZMod.natCast_eq_zero_iff _ _).mpr d
+  push_cast at zz
+  have : Fact (Nat.Prime 19) := ⟨by decide⟩
+  exact ZMod.mod_four_ne_three_of_sq_eq_neg_one (y:=(q:ZMod 19)^b) (by linear_combination zz) (by decide)
+
+/-- Above 29, at least one prime must occur to odd exponent in every
+unitary perfect number except the first four. -/
+theorem classify_odd_exponents_up_to_twentynine {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (smooth : ∀p∈n.primeFactors, 29<p → Even (n.factorization p)) :
+    n=6 ∨ n=60 ∨ n=90 ∨ n=87360 := by
+  classical
+  by_cases lo : n.factorization 2≤4
+  · rcases classify_binary_exponent_at_most_four h lo with v|v|v <;> tauto
+  have ha : 5≤n.factorization 2 := by omega
+  let S := simpleOddPrimes n
+  have small (p : ℕ) (m : p∈S) : p≤29 := by
+    by_contra! hi
+    obtain ⟨mo,e⟩ := Finset.mem_filter.mp m
+    have ev := smooth p (Finset.mem_erase.mp mo).2 hi
+    rw [e] at ev
+    exact (by decide : ¬Even (1:ℕ)) ev
+  have profile : S∈fourProfiles := simple_profiles_below_twentynine h ha small
+  have basics : 3∈S ∧ 7∈S ∧ (5∈S ∨ 11∈S) := (by decide +kernel :
+    ∀ T∈fourProfiles, 3∈T ∧ 7∈T ∧ (5∈T ∨ 11∈T)) S profile
+  have used (q : ℕ) (qm : q∈n.primeFactors) (nc : q∉S) (dq : 3∣q+1) : Even (n.factorization q) := by
+    rcases basics.2.2 with c|c
+    · exact even_of_used_simple_three h basics.1 c (by decide) qm (fun e => nc (e ▸ c)) dq
+    · exact even_of_used_simple_three h basics.1 c (by decide) qm (fun e => nc (e ▸ c)) dq
+  have two : 2∈n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,
+    (Nat.prime_two.dvd_iff_one_le_factorization h.2.ne').mpr (by omega),h.2.ne'⟩
+  have even2 := used 2 two (fun m => (Finset.mem_erase.mp (Finset.mem_filter.mp m).1).1 rfl) (by decide)
+  by_cases special : S=({3,5,7,19}:Finset ℕ)
+  · have model := square_model_le n h.2.ne'
+    change _*(∏p∈S,simpleAdjustment p)≤_ at model
+    have lower := square_inverse_lower (n.primeFactors.erase 2)
+      (fun p m => ⟨Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp m).2,(Finset.mem_erase.mp m).1⟩)
+    have ub := ((mul_le_mul_of_nonneg_right lower (Finset.prod_nonneg (s:=S) (f:=simpleAdjustment)
+      (fun p _ => by dsimp [simpleAdjustment]; positivity))).trans model).trans (odd_inverse_product_bounds h).1
+    rw [special] at ub
+    have exactBand : (257:ℚ)/512 < (8198/10000)*(∏p∈({3,5,7,19}:Finset ℕ),simpleAdjustment p) := by decide +kernel
+    have a6 : n.factorization 2=6 := by
+      by_contra ne
+      have ge : 8≤n.factorization 2 := by obtain ⟨b,hb⟩ := even2; omega
+      have pw : (256:ℚ)≤2^n.factorization 2 := (show (256:ℚ)=2^8 by norm_num) ▸ pow_le_pow_right₀ (by norm_num : (1:ℚ)≤2) ge
+      have := one_div_le_one_div_of_le (by norm_num : (0:ℚ)<256) pw
+      linarith
+    have m19 : 19∈S := special ▸ (by decide)
+    have m5 : 5∈S := special ▸ (by decide : 5∈({3,5,7,19}:Finset ℕ))
+    exact (no_two_suppliers h (r:=5) m5 two
+      (Finset.mem_erase.mp (Finset.mem_filter.mp m19).1).2 (by decide)
+      (by rw [a6]; decide) (by rw [(Finset.mem_filter.mp m19).2]; decide)).elim
+  have s13 : 13∈S := (by decide +kernel : ∀ T∈fourProfiles, T≠({3,5,7,19}:Finset ℕ) → 13∈T) S profile special
+  have absent : 19∉n.primeFactors := by
+    intro found
+    have pp : Nat.Prime 19 := by decide
+    have dv := (Nat.dvd_of_mem_primeFactors found).trans (dvd_mul_left n 2)
+    rw [←OMA.R_Erdos1052_erdos_1052_R4.balance_eq h] at dv
+    obtain ⟨q,qm,qp⟩ := (pp.prime.dvd_finsetProd_iff _).mp dv
+    have prime := Nat.prime_of_mem_primeFactors qm
+    by_cases qs : q∈S
+    · rw [(Finset.mem_filter.mp qs).2,pow_one] at qp
+      have up := small q qs
+      have po := prime.pos
+      obtain ⟨t,et⟩ := qp
+      have eq : q=18 := by omega
+      subst q; exact (by decide : ¬Nat.Prime 18) prime
+    by_cases hi : 29<q
+    · exact no_square_supplier_of_19 (smooth q qm hi) qp
+    have alternatives : q=19 ∨ 3∣q+1 := by
+      have up : q≤29 := by omega
+      have s3 := basics.1; have s7 := basics.2.1
+      interval_cases q <;> first | decide | contradiction
+    rcases alternatives with rfl|dq
+    · have exp := pp.factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors qm)
+      have dd : 19∣19^n.factorization 19 := dvd_pow_self _ (by omega)
+      have z := (Nat.dvd_add_iff_left dd).mpr qp
+      exact (by decide : ¬19∣1) z
+    · exact no_square_supplier_of_19 (used q qm qs dq) qp
+  apply classify_odd_exponents_up_to_seventeen h
+  intro p pf big
+  by_cases hi : 29<p
+  · exact smooth p pf hi
+  have pp := Nat.prime_of_mem_primeFactors pf
+  have upper : p≤29 := by omega
+  have alt : p=23 ∨ p=29 := by
+    interval_cases p <;> first | decide | contradiction
+  have others := (by decide +kernel : ∀ T∈fourProfiles, 23∉T ∧ 29∉T) S profile
+  rcases alt with rfl|rfl
+  · exact used 23 pf others.1 (by decide)
+  · exact used 29 pf others.2 (by decide)
+
+/-- Exact classification of the 1,024 square classes represented by divisors
+of the product of all primes up to 29. -/
+theorem unitary_perfect_in_square_classes_through_29_iff (n : ℕ) :
+    (Erdos1052.IsUnitaryPerfect n ∧ ∃ d m : ℕ, d∣6469693230 ∧ n=d*m^2) ↔
+      n=6 ∨ n=60 ∨ n=90 ∨ n=87360 := by
+  constructor
+  · rintro ⟨h,d,m,dd,form⟩
+    apply classify_odd_exponents_up_to_twentynine h
+    intro p pf hi
+    have dn : d≠0 := by rintro rfl; simp at dd
+    have mn : m≠0 := by rintro rfl; simp at form; exact h.2.ne' form
+    have pp := Nat.prime_of_mem_primeFactors pf
+    have nd : ¬p∣d := by
+      intro dv
+      have cert : ∀q∈(6469693230:ℕ).primeFactors, q≤29 := by decide +kernel
+      exact (not_le_of_gt hi) (cert p (Nat.mem_primeFactors.mpr ⟨pp,dv.trans dd,by decide⟩))
+    rw [form,Nat.factorization_mul dn (pow_ne_zero _ mn),Finsupp.add_apply,Nat.factorization_eq_zero_of_not_dvd nd,zero_add,Nat.factorization_pow,Finsupp.smul_apply,smul_eq_mul]
+    exact ⟨_,two_mul _⟩
+  · rintro (rfl|rfl|rfl|rfl)
+    · exact ⟨Erdos1052.isUnitaryPerfect_6,6,1,by decide,by decide⟩
+    · exact ⟨Erdos1052.isUnitaryPerfect_60,15,2,by decide,by decide⟩
+    · exact ⟨Erdos1052.isUnitaryPerfect_90,10,3,by decide,by decide⟩
+    · exact ⟨perfect_of_balance (by decide) (by decide +kernel),1365,8,by decide,by decide⟩
+
+
+
+/-- For any further solution with every simple odd prime at most 29, there
+are only four possible sets of such primes, and a prime greater than 29
+congruent to one modulo three occurs to an odd exponent of at least three. -/
+theorem odd_prime_beyond_twentynine_of_small_simple_primes {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (small : ∀p∈simpleOddPrimes n,p≤29) (other : n∉({6,60,90,87360}:Finset ℕ)) :
+    simpleOddPrimes n∈fourProfiles ∧
+      ∃p∈n.primeFactors, 29<p ∧ p%3=1 ∧ 3≤n.factorization p ∧ Odd (n.factorization p) := by
+  classical
+  have exclude : ¬(n=6 ∨ n=60 ∨ n=90 ∨ n=87360) := by simpa using other
+  have ha : 5≤n.factorization 2 := by
+    by_contra! lo
+    rcases classify_binary_exponent_at_most_four h (by omega) with v|v|v <;> tauto
+  have pr := simple_profiles_below_twentynine h ha small
+  refine ⟨pr,?_⟩
+  have basics := (by decide +kernel : ∀T∈fourProfiles, 3∈T ∧ (5∈T ∨ 11∈T)) _ pr
+  by_contra! fail
+  apply exclude (classify_odd_exponents_up_to_twentynine h ?_)
+  intro p pf hi
+  by_contra ne
+  have od := Nat.not_even_iff_odd.mp ne
+  have pp := Nat.prime_of_mem_primeFactors pf
+  have pos := pp.factorization_pos_of_dvd h.2.ne' (Nat.dvd_of_mem_primeFactors pf)
+  have none : n.factorization p≠1 := fun e => (not_le_of_gt hi) (small p (Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨by omega,pf⟩,e⟩))
+  have big : 3≤n.factorization p := by have := Nat.odd_iff.mp od; omega
+  have n2 : p%3≠2 := by
+    intro v
+    rcases basics.2 with c|c
+    · exact ne (even_of_used_simple_three h basics.1 c (by decide) pf (by omega) (by omega))
+    · exact ne (even_of_used_simple_three h basics.1 c (by decide) pf (by omega) (by omega))
+  have n0 : p%3≠0 := by
+    intro v
+    have eq := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 3) pp).mp (Nat.dvd_of_mod_eq_zero v)
+    omega
+  exact fail p pf hi (by omega) big od
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R4_H1_R2.H2 := by
   rintro ⟨A,simple⟩ ⟨B,repeated⟩
