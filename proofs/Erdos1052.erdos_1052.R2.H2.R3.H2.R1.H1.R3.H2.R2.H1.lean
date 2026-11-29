@@ -432,3 +432,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H1_R3_H2_R2.H1 
   have hcard := card_le_sum_fact_two S (fun _ => 1) hne
   simp only [pow_one] at hcard
   omega
+
