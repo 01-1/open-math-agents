@@ -102,7 +102,7 @@ private theorem bounded (k D : ℕ) : ∃ C : ℕ, ∀ {A B : ℕ} {P : Finset �
     let non : P.Nonempty := ⟨q,hq⟩
     let p := P.min' non
     have hp : p∈P := P.min'_mem non
-    have pm : p≤m := (smallest non pos hb eq).trans
+    have pm : p ≤ m := (smallest non pos hb eq).trans
       (Nat.mul_le_mul hd (Nat.pow_le_pow_right (by decide) sz))
     by_cases same : q=p
     · exact same ▸ (pm.trans (le_max_left ..))
@@ -116,7 +116,7 @@ private theorem bounded (k D : ℕ) : ∃ C : ℕ, ∀ {A B : ℕ} {P : Finset �
       linear_combination eq'
     have s' : (P.erase p).card≤k := by rw [card_erase_of_mem hp]; omega
     have below := ihC s' (fun r hr => pos r (mem_erase.mp hr).2)
-      (Nat.mul_pos hb (by omega)) (Nat.mul_le_mul hd (by omega : p+1≤m+1)) reduced
+      (Nat.mul_pos hb (by omega)) (Nat.mul_le_mul hd (by omega : p + 1 ≤ m + 1)) reduced
       q (mem_erase.mpr ⟨same,hq⟩)
     exact below.trans (le_max_right ..)
 
