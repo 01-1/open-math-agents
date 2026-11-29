@@ -6356,8 +6356,8 @@ def slack (q : Nat) : ℚ := (coeff q-1)/((q:ℚ)-1)
 
 set_option maxHeartbeats 3000000 in
 set_option maxRecDepth 25000 in
-theorem score_bounds (q : Nat) : 320≤score q ∧ score q≤512 := by
-  have all : (List.range 35).all (fun i => decide (320≤score i ∧ score i≤512)) = true := by decide +kernel
+theorem score_bounds (q : Nat) : 320≤ score q ∧ score q≤512 := by
+  have all : (List.range 35).all (fun i => decide (320≤ score i ∧ score i≤512)) = true := by decide +kernel
   have ans := of_decide_eq_true (List.all_eq_true.mp all (q%35) (List.mem_range.mpr (Nat.mod_lt _ (by decide))))
   simpa only [score,Nat.mod_mod] using ans
 
@@ -6420,12 +6420,12 @@ theorem edge {n q r : Nat} (D : Data n) (hq : q∈H n) (hr : r∈H n) (d : r ∣
   have fq := score_bounds q
   have fr := score_bounds r
   have cq : (score q:ℚ)≤512 := by exact_mod_cast fq.2
-  have cr : (320:ℚ)≤score r := by exact_mod_cast fr.1
+  have cr : (320:ℚ)≤ score r := by exact_mod_cast fr.1
   have rq : (1:ℚ)<q := by exact_mod_cast (validH D hq).1.one_lt
   have rr : (1:ℚ)<r := by exact_mod_cast (validH D hr).1.one_lt
   have pos : 0≤coeff r-1 := by unfold coeff; linarith
   have fit {k : ℚ} (gap : k*((r:ℚ)-1)≤(q:ℚ)-1) (cw : coeff q≤k*(coeff r-1)) :
-      charge q≤slack r := by
+      charge q≤ slack r := by
     unfold charge slack
     apply (div_le_div_iff₀ (by linarith) (by linarith)).mpr
     calc
@@ -6452,7 +6452,7 @@ open ActualLow ActualHigh PrimePartition SmoothMass ExtraMass SixtyFour
 
 set_option maxHeartbeats 2000000 in
 theorem weight_limits (q : Nat) : 5/4≤coeff q ∧ coeff q≤2 := by
-  have lo : (320:ℚ)≤score q := by exact_mod_cast (score_bounds q).1
+  have lo : (320:ℚ)≤ score q := by exact_mod_cast (score_bounds q).1
   have hi : (score q:ℚ)≤512 := by exact_mod_cast (score_bounds q).2
   unfold coeff
   constructor <;> linarith
