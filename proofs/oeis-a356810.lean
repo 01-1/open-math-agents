@@ -342,3 +342,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a356810.main := by
   · exact h
   · have := strict r y ry1.le h yy2.le
     linarith
+
+-- The statement statements/oeis-a356810.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
