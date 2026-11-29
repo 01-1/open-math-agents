@@ -832,3 +832,4 @@ end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R1_H2_R2.H1 :=
   OMA.Helpers.upq1052_five_or_six
+-- Re-run after the statement or reduction merged upstream.
