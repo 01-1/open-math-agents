@@ -149,17 +149,24 @@ nap() { local S=$1 L=$(( END - $(date -u +%s) )); [ "$S" -gt "$L" ] && S=$L; [ "
 # to the branch merger-state, as one commit that replaces the previous one, and read back by the next merger: a
 # hand-over used to drop the whole queue (2,805 items on 28 November). Git, not the API: no budget. Never main.
 state_save() {
-  local D="$ROOT/state_out" G="git -C $ROOT/base" T C F; rm -rf "$D"; mkdir -p "$D"
-  cp "$ROOT/queue.tsv" "$D/queue.tsv" 2>/dev/null || : > "$D/queue.tsv"
-  ls "$ROOT/done" > "$D/done.list" 2>/dev/null
+  local D="$ROOT/state_out" G="git -C $ROOT/base" T C F; rm -rf "$D" && mkdir -p "$D" || return 1
+  # An unreadable queue or receipt directory must leave the previous checkpoint in place.
+  cp "$ROOT/queue.tsv" "$D/queue.tsv" && ls "$ROOT/done" > "$D/done.list" || return 1
   if compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
-    python3 -I "$ROOT/base/tools/merger_turn.py" checkpoint "$ORDER_ROWS" "$D" || return 0
+    python3 -I "$ROOT/base/tools/merger_turn.py" checkpoint "$ORDER_ROWS" "$D" || return 1
   fi
-  (cd "$ROOT/remerge" && for F in *; do [ -f "$F" ] && printf '%s\t%s\n' "$F" "$(cat "$F")"; done) > "$D/remerge.tsv" 2>/dev/null
-  cp "$ROOT/rejected.txt" "$D/rejected.txt" 2>/dev/null || : > "$D/rejected.txt"
+  (cd "$ROOT/remerge" || exit 1
+   shopt -s nullglob
+   for F in *; do
+     [ -f "$F" ] || continue
+     N=$(cat "$F") || { [[ ! -e $F ]] && continue; exit 1; }
+     printf '%s\t%s\n' "$F" "$N" || exit 1
+   done; exit 0) > "$D/remerge.tsv" || return 1
+  if [[ -e "$ROOT/rejected.txt" ]]; then cp "$ROOT/rejected.txt" "$D/rejected.txt" || return 1
+  else : > "$D/rejected.txt" || return 1; fi
   # Save every unconfirmed credit, including the one currently being retried.
   python3 -I "$ROOT/base/tools/credit_retries.py" snapshot > "$D/credit_retry.txt" || return 1
-  date -u +%s > "$D/saved"
+  date -u +%s > "$D/saved" || return 1
   tail -n 400 "$ROOT/vlog.txt" > "$D/vlog.txt" 2>/dev/null || : > "$D/vlog.txt"
   { tail -n 40 "$ROOT/merger_out.txt" 2>/dev/null; } > "$D/status.txt"
   T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt saved vlog.txt status.txt; do
@@ -170,15 +177,33 @@ state_save() {
 }
 state_load() {  # a new merger (not a restart in place): what the previous one left, if it is less than 12 hours old
   local G="git -C $ROOT/base" S
-  timeout 60 $G fetch -q --depth 1 origin merger-state 2>/dev/null || { echo "merger: no saved state"; return 0; }
-  S=$($G show FETCH_HEAD:saved 2>/dev/null || echo 0)
+  local rc ref files F D N delay=5
+  while ! timeout 60 $G fetch -q --depth 1 origin refs/heads/merger-state; do
+    # ls-remote exits 2 only when the server answered and the branch is absent.
+    # A network failure must not allow a cold runner to publish an empty queue.
+    rc=0; timeout 30 $G ls-remote --exit-code --refs origin refs/heads/merger-state >/dev/null || rc=$?
+    if (( rc == 2 )); then echo "merger: no saved state"; return 0; fi
+    (( $(date -u +%s) + delay < END )) || return 1
+    echo "merger: cannot fetch checkpoint, retrying in ${delay}s" >&2
+    sleep "$delay"; (( delay >= 30 )) || delay=$(( delay * 2 > 30 ? 30 : delay * 2 ))
+  done
+  ref=$($G rev-parse --verify 'FETCH_HEAD^{commit}') && S=$($G show "$ref:saved") || return 1
+  [[ $S =~ ^[1-9][0-9]{0,9}$ ]] || return 1
   [ $(( $(date -u +%s) - S )) -lt 43200 ] || { echo "merger: saved state too old, ignored"; return 0; }
-  $G show FETCH_HEAD:queue.tsv >> "$ROOT/queue.tsv" 2>/dev/null
-  (cd "$ROOT/done" && $G show FETCH_HEAD:done.list 2>/dev/null | grep -E '^[A-Za-z0-9._-]+$' | xargs -r touch)
-  $G show FETCH_HEAD:remerge.tsv 2>/dev/null | while IFS=$'\t' read -r F N; do
-    [[ "$F" =~ ^[0-9]+$ && "$N" =~ ^[0-9]+$ ]] && echo "$N" > "$ROOT/remerge/$F"; done
-  $G show FETCH_HEAD:rejected.txt >> "$ROOT/rejected.txt" 2>/dev/null
-  $G show FETCH_HEAD:credit_retry.txt >> "$CREDIT_RETRY_FILE" 2>/dev/null
+  D=$(mktemp -d "$ROOT/state-load.XXXXXXXX") || return 1
+  files=$($G ls-tree --name-only "$ref") || return 1
+  for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt; do
+    if grep -Fqx "$F" <<< "$files"; then $G show "$ref:$F" > "$D/$F" || return 1
+    elif [[ $F == queue.tsv || $F == done.list ]]; then return 1
+    else : > "$D/$F" || return 1; fi   # older checkpoints predate some of the retry files
+  done
+  cat "$D/queue.tsv" >> "$ROOT/queue.tsv" || return 1
+  (cd "$ROOT/done" && awk '/^[A-Za-z0-9._-]+$/' "$D/done.list" | xargs -r touch --) || return 1
+  while IFS=$'\t' read -r F N; do
+    if [[ "$F" =~ ^[0-9]+$ && "$N" =~ ^[0-9]+$ ]]; then echo "$N" > "$ROOT/remerge/$F" || return 1; fi
+  done < "$D/remerge.tsv"
+  cat "$D/rejected.txt" >> "$ROOT/rejected.txt" && cat "$D/credit_retry.txt" >> "$CREDIT_RETRY_FILE" || return 1
+  rm -rf "$D"
   echo "merger: resumed the saved state of $(iso "$S"): $(wc -l < "$ROOT/queue.tsv") queued, $(ls "$ROOT/done" | wc -l) given"
 }
 LAST_STATE=0
@@ -513,7 +538,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   git -C "$B" clean -fdq -- proofs reductions statements 2>/dev/null || true
 }
 refresh
-[ -n "${MERGER_RESUME:-}" ] || state_load
+[ -n "${MERGER_RESUME:-}" ] || state_load || { echo "merger: checkpoint restore failed, leaving saved state intact" >&2; exit 1; }
 # As many slots as the disk holds (each has a full copy of main), keeping 3 GB free.
 SZ=$(du -sm "$ROOT/base" 2>/dev/null | cut -f1); SZ=$(( ${SZ:-500} + 20 ))
 HAVE=$(ls -d "$ROOT"/base_* 2>/dev/null | wc -l); FREE=$(df -Pm "$ROOT" | awk 'NR == 2 {print $4}')

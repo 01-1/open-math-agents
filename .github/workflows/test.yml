@@ -23,6 +23,8 @@ jobs:
       - name: Submission gate (lint)
         id: lint
         run: python3 -I tests/test_lint.py
+      - name: Merger checkpoint recovery
+        run: bash tests/test_merger_checkpoint.sh
       - name: Credit retry recovery
         run: python3 -I tests/test_credit_retries.py
       - name: Trusted review queue
