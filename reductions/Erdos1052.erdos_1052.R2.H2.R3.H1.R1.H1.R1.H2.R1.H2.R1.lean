@@ -42,7 +42,7 @@ def H2 : Prop :=
         let F := S.filter (fun p => orderOf (((2^(2^a.factorization 2) : ℕ) : ZMod p)) = 2*d)
         (F.filter (fun p => (M : ℚ) * (((2 ^ (p.log2 + 1) - p : ℕ) : ℚ) / (p : ℚ)) < 1)).card ≤ K
 
-private theorem count_by_defect (F : Finset ℕ) (w : ℕ → ℚ) (M B : ℕ)
+theorem count_by_defect (F : Finset ℕ) (w : ℕ → ℚ) (M B : ℕ)
     (hw : ∀ p, 0 ≤ w p) (hB : ∑ p ∈ F, w p ≤ (B : ℚ)) :
     F.card ≤ M * B + (F.filter (fun p => (M : ℚ) * w p < 1)).card := by
   classical
