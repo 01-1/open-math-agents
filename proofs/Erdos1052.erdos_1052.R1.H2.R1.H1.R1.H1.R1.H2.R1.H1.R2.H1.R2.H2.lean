@@ -567,7 +567,7 @@ theorem low_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : 
   linarith
 
 
-/-- Proper-divisor witnesses, in frequency order. -/
+/- Proper-divisor witnesses, in frequency order. -/
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 4096 in
 def factors : List ℕ := [3, 5, 7, 11, 13, 17, 19, 23, 37, 29, 41, 31, 181, 47, 167, 229, 61, 157, 59, 83, 43, 103, 113, 163, 71, 193, 53, 557, 179, 743, 1033, 137, 197, 173, 1181, 829, 97, 89, 643, 239, 1681, 419, 941, 5441, 3019, 431, 331, 109, 479, 233, 701, 467, 283, 241, 227, 1531, 79, 757, 107, 257, 43427]
@@ -1092,6 +1092,7 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     (h5 : 5 ∈ P)
     (hExcluded : ∀ y ∈ ([3, 7, 17, 67, 83, 331, 661] : List ℕ), y ∉ P) : False := by
   apply chunkKill33 C
+  change St P [5] [3, 7, 17, 67, 83, 331, 661] 3
   refine ⟨by simpa using h5, by simp, hExcluded, ?_⟩
   intro p hp hp3
   have hpp := (C.hP p hp).1
@@ -1432,9 +1433,12 @@ theorem unitary_excluded {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
 
 end Erdos1052ElevenHighW
 
+set_option maxHeartbeats 0 in
 theorem OMA.solution :
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2_H1_R2.H2 := by
   refine ⟨0, ?_⟩
-  intro n h hiff he sieve1 sieve2 sieve3 sieve4 h5 hm ha nonsmooth weighted hw card nine
+  intro n
+  dsimp only
+  intro h hiff he sieve1 sieve2 sieve3 sieve4 h5 hm ha nonsmooth weighted hw card nine
   exact (Erdos1052ElevenHighW.unitary_excluded h hiff he ha (by norm_num at hm ⊢; omega) h5 hw).elim
 
