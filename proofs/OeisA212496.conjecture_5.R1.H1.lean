@@ -584,3 +584,4 @@ theorem OMA.solution : OMA.R_OeisA212496_conjecture_5_R1.H1 := by
   · exact OMA.A212496c5.key 78 _ OMA.A212496c5.v78 (by norm_num) (by norm_num) (by norm_num)
   · exact OMA.A212496c5.key 79 _ OMA.A212496c5.v79 (by norm_num) (by norm_num) (by norm_num)
   · exact OMA.A212496c5.key 80 _ OMA.A212496c5.v80 (by norm_num) (by norm_num) (by norm_num)
+
