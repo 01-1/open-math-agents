@@ -68,7 +68,7 @@ private theorem half_order_divides_exponent {p a d : ℕ} (phase : a % 32 = 16)
 
 private theorem prime_dvd_of_pow32_order {p a m M q : ℕ} (phase : a % 32 = 16)
     (hM : M = 32 * m) (root : p ∣ 2^a+1) (order : orderOf ((2 : ZMod p)^M) = q) : q ∣ a := by
-  have hexp : M * (a/16) = (32 * (a/16)) * m := by omega
+  have hexp : M * (a/16) = (32 * (a/16)) * m := by rw [hM, Nat.mul_right_comm]
   have hpow : ((2 : ZMod p)^M)^(a/16) = 1 := by
     rw [← pow_mul, hexp, pow_mul (2 : ZMod p) (32 * (a/16)) m,
       pow_mul (2 : ZMod p) 32 (a/16), half_power_eq_one phase root, one_pow]
