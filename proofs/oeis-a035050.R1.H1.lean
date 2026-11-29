@@ -10,10 +10,17 @@ import Mathlib
 
 namespace OMA.Aoeis_a035050Tab
 
+noncomputable section
+
 /-- `noDiv p f d = true`: no `m` with `d ≤ m`, `m * m ≤ p` divides `p` (checked with fuel `f`). -/
-def noDiv (p : ℕ) : ℕ → ℕ → Bool
-  | 0, _ => false
-  | f + 1, d => if Nat.blt p (d * d) then true else if Nat.beq (p % d) 0 then false else noDiv p f (d + 1)
+def noDiv (p f : ℕ) : ℕ → Bool :=
+  Nat.rec (motive := fun _ => ℕ → Bool) (fun _ => false)
+    (fun _ ih d => if Nat.blt p (d * d) then true else if Nat.beq (p % d) 0 then false else ih (d + 1)) f
+
+theorem noDiv_zero (p d : ℕ) : noDiv p 0 d = false := rfl
+
+theorem noDiv_succ (p f d : ℕ) : noDiv p (f + 1) d =
+    if Nat.blt p (d * d) then true else if Nat.beq (p % d) 0 then false else noDiv p f (d + 1) := rfl
 
 /-- Trial-division primality test with a fixed divisor budget `56757` (enough for every number checked here;
 a budget that ran out would make the check fail, never pass). -/
@@ -22,10 +29,10 @@ def isPrimeB (p : ℕ) : Bool := Nat.ble 2 p && noDiv p 56757 2
 theorem noDiv_sound (p : ℕ) : ∀ f d, noDiv p f d = true → ∀ m, d ≤ m → m * m ≤ p → ¬ m ∣ p := by
   intro f
   induction f with
-  | zero => intro d h; simp [noDiv] at h
+  | zero => intro d h; rw [noDiv_zero] at h; exact absurd h Bool.false_ne_true
   | succ f ih =>
     intro d h m hdm hmm hdiv
-    simp only [noDiv] at h
+    rw [noDiv_succ] at h
     by_cases h1 : Nat.blt p (d * d) = true
     · rw [Nat.blt_eq] at h1
       have : d * d ≤ m * m := Nat.mul_le_mul hdm hdm
@@ -106,6 +113,8 @@ theorem cover (n : ℕ) (h1 : 1 ≤ n) (h2 : n ≤ 30) : ∃ x, good n x = true 
   by_cases c0 : n < 26
   · exact chunk ok0 len0 (by omega) (by omega)
   exact chunk ok1 len1 (by omega) (by omega)
+
+end
 
 end OMA.Aoeis_a035050Tab
 
