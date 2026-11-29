@@ -9,9 +9,9 @@ open Finset
 open scoped Classical BigOperators
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one facts S_sq prod_primeFactors_pow_self)
 
-/-- The residual factor is composite. The Fermat witness uses modular exponentiation. -/
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1600000 in
+/-- The residual factor is composite. The Fermat witness uses modular exponentiation. -/
 private theorem residual_composite : ¬Nat.Prime ((3^764+1)/82) := by
   let C : ℕ := 404412670118735518547219780930428633350034799343354556607794233357798435755298041975196124955590112121161146347816624863502868206251516045260570476342512906589084946663280279079688749254887878566068047287158500471424547440875566793518463528276772900942560588646175460071034931172242195958462029837647418942425862054941771004517087438708138676407442754042044327601
   change ¬C.Prime
@@ -25,6 +25,7 @@ private theorem residual_composite : ¬Nat.Prime ((3^764+1)/82) := by
   have calcF : 2^404412670118735518547219780930428633350034799343354556607794233357798435755298041975196124955590112121161146347816624863502868206251516045260570476342512906589084946663280279079688749254887878566068047287158500471424547440875566793518463528276772900942560588646175460071034931172242195958462029837647418942425862054941771004517087438708138676407442754042044327600 % 404412670118735518547219780930428633350034799343354556607794233357798435755298041975196124955590112121161146347816624863502868206251516045260570476342512906589084946663280279079688749254887878566068047287158500471424547440875566793518463528276772900942560588646175460071034931172242195958462029837647418942425862054941771004517087438708138676407442754042044327601 = 265105782410237678545849834625234826749713135600681592175999158062861760392653222094322916072687697250794760749134857246741033834686078964492426785238989605093260188806581913140567647724484482006949477535636490764117110872048637971589190495397630806706215331009911840009891506471013338852450672529650479911512919044681985021640268034214444532249832102263040055761 := by norm_num1
   exact (by decide : 265105782410237678545849834625234826749713135600681592175999158062861760392653222094322916072687697250794760749134857246741033834686078964492426785238989605093260188806581913140567647724484482006949477535636490764117110872048637971589190495397630806706215331009911840009891506471013338852450672529650479911512919044681985021640268034214444532249832102263040055761 ≠ 1) (calcF.symm.trans cong)
 
+set_option maxRecDepth 8192 in
 private theorem primitive_seed {q : ℕ} (pr : q.Prime) (d : q∣(3^764+1)/82) :
     1000000 < q ∧ q%1528=1 := by
   let C : ℕ := (3^764+1)/82
@@ -69,9 +70,9 @@ private theorem primitive_seed {q : ℕ} (pr : q.Prime) (d : q∣(3^764+1)/82) :
     exact tab' t (mem_Icc.mpr ⟨by omega,by omega⟩) (eq ▸ dq)
   exact ⟨far,by omega⟩
 
-/-- The residue of the product of small prime factors determines j modulo 190. -/
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 3200000 in
+/-- The residue of the product of small prime factors determines j modulo 190. -/
 private theorem screen_shifts {q j : ℕ} (W : Finset ℕ)
     (sub : W ⊆ ({5,7,11,13,17,19,23,29,31,37,41,43}:Finset ℕ))
     (jl : j≤764) (ql : 1 < q) (res : q%1528=1) (shape : 1+q=2*3^j*(∏ z ∈ W,z)) :
@@ -140,6 +141,7 @@ private theorem screen_shifts {q j : ℕ} (W : Finset ℕ)
   rw [id] at block
   exact block ql
 
+set_option maxRecDepth 8192 in
 private theorem large_child {q : ℕ} (pr : q.Prime) (d : q∣((3^764+1)/82:ℕ)) (res : q%1528=1)
     (simple : ∀ z : ℕ, z.Prime → z≠2 → z≠3 → ¬z*z∣1+q) :
     ∃ z : ℕ, z.Prime ∧ 43 < z ∧ z∣1+q := by
@@ -154,7 +156,7 @@ private theorem large_child {q : ℕ} (pr : q.Prime) (d : q∣((3^764+1)/82:ℕ)
   have e2 : s.factorization 2=1 := by
     have lo := Nat.prime_two.factorization_pos_of_dvd pos.ne' d2
     have up : ¬2≤s.factorization 2 := fun h =>
-      (show ¬4∣s by omega) ((Nat.prime_two.pow_dvd_iff_le_factorization pos.ne').mpr h)
+      (show ¬4∣s by omega) (show 2^2 ∣ s from (Nat.prime_two.pow_dvd_iff_le_factorization pos.ne').mpr h)
     omega
   have get (z : ℕ) (hz : z∈W) : z∈s.primeFactors ∧ z≠2 ∧ z≠3 :=
     ⟨mem_of_mem_erase (mem_of_mem_erase hz),ne_of_mem_erase (mem_of_mem_erase hz),ne_of_mem_erase hz⟩
@@ -235,6 +237,7 @@ private theorem parity_seeds (m : ℕ) :
     have tab : ∀ j : Fin 4, j.val%2=1 → ¬5∣2^j.val+1 := by decide
     exact tab ⟨m%4,Nat.mod_lt _ (by decide)⟩ (by change m%4%2=1; rwa [Nat.mod_mod_of_dvd m (by decide : 2∣4)]) bad
 
+set_option maxRecDepth 8192 in
 private theorem fixed_structure {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hu : ∀ p, p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3) (he : n.factorization 3=764) (h5 : 5∣n) (h11 : 11∣n) :
     let C : ℕ := (3^764+1)/82
@@ -254,7 +257,7 @@ private theorem fixed_structure {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     have no : ¬2≤n.factorization z := fun h => n3 ((hu z).mp ⟨pr,n2,(pr.pow_dvd_iff_le_factorization n0).mpr h⟩)
     omega
   have three : 3∈n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_three,
-    Nat.dvd_of_factorization_pos (by omega : 0 < n.factorization 3),n0⟩
+    Nat.dvd_of_factorization_pos (by omega : n.factorization 3 ≠ 0),n0⟩
   obtain ⟨pr,E⟩ := kernel_balance_one hn three (by decide) simple
   rw [he] at E
   change (∀ p∈P, p.Prime ∧ p≠2) at pr
