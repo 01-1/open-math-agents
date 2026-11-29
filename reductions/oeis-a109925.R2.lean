@@ -243,7 +243,7 @@ private theorem not_perfect_power {n : Nat} (h : n ∈ erdosSet) (hn : 4200 < n)
 private theorem listed_iff (n : Nat) :
     n ∈ ([4, 7, 15, 21, 45, 75, 105] : List Nat) ↔
       n ∈ ({4, 7, 15, 21, 45, 75, 105} : Set Nat) := by
-  simp only [List.mem_cons, List.mem_singleton, Set.mem_insert_iff, Set.mem_singleton_iff]
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Set.mem_insert_iff, Set.mem_singleton_iff]
 
 private theorem checked_members {n : Nat} (h : n ∈ ({4, 7, 15, 21, 45, 75, 105} : Set Nat)) :
     n ∈ erdosSet := by
@@ -267,6 +267,9 @@ def H2 : Prop := ∀ n : Nat, 1000000000000 < n → n % 2 = 1 → 43730115 ∣ n
   (n % 7 = 3 ∨ n % 7 = 5 ∨ n % 7 = 6) →
   (∀ a k : Nat, 2 ≤ k → n ≠ a^k) → n ∉ erdosSet
 
+section Assembly
+
+set_option maxHeartbeats 1200000 in
 theorem main : H1 → H2 → type_of% @OMA.S_oeis_a109925.main := by
   intro h1 h2
   ext n
@@ -275,12 +278,14 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a109925.main := by
     have hc := candidate_properties hn
     rcases certified_sieve hc hn.1 with hsmall | ⟨hlim, hodd, hm⟩
     · exact (listed_iff n).mp hsmall
-    have hlarge : 4200 < n := by omega
+    have hlarge : 4200 < n := Nat.lt_trans (by decide : 4200 < 1000000000000) hlim
     have hp := not_perfect_power hn hlarge hm
-    rcases seven_cases hc hlarge with hz | hnr
+    rcases seven_cases (n := n) hc hlarge with hz | hnr
     · have hm7 : 306110805 ∣ n := Nat.lcm_dvd hm (Nat.dvd_of_mod_eq_zero hz : 7 ∣ n)
       exact False.elim (h1 n hlim hodd hm7 hp hn)
     · exact False.elim (h2 n hlim hodd hm hnr hp hn)
   · exact checked_members
+
+end Assembly
 
 end OMA.R_oeis_a109925_R2
