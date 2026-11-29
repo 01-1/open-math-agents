@@ -3446,6 +3446,52 @@ lemma b21_fin3r [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V} (hco
       exact ⟨(hA y hy).2.2, (hA y hy).2.1, (hA y hy).1⟩)
     (by rw [e8]; exact hx)
 
+lemma k3Vals {n a b c i : ℕ} (hn : n = 13) (hab : a < b) (hbc : b < c) (hi : 1 ≤ i ∧ i + 2 ≤ n)
+    (ea : 1 ≤ a ∧ a + 2 ≤ n) (eb : 1 ≤ b ∧ b + 2 ≤ n) (ec : 1 ≤ c ∧ c + 2 ≤ n)
+    (la : 3 ≤ a ∨ i < a) (lb : 3 ≤ b ∨ i < b) (lc : 3 ≤ c ∨ i < c)
+    (ra : a + 4 ≤ n ∨ a < i) (rb : b + 4 ≤ n ∨ b < i) (rc : c + 4 ≤ n ∨ c < i)
+    (mab : a + 2 ≤ b ∧ (a + 4 ≤ b ∨ (a < i ∧ i < b)))
+    (mbc : b + 2 ≤ c ∧ (b + 4 ≤ c ∨ (b < i ∧ i < c))) :
+    (i = 8 ∧ a = 3 ∧ b = 7 ∧ c = 9) ∨ (i = 4 ∧ a = 3 ∧ b = 5 ∧ c = 9) := by
+  subst hn
+  omega
+
+lemma k3Vals3 {n a b c i : ℕ} (hn : n = 13) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (hi : 1 ≤ i ∧ i + 2 ≤ n)
+    (ea : 1 ≤ a ∧ a + 2 ≤ n) (eb : 1 ≤ b ∧ b + 2 ≤ n) (ec : 1 ≤ c ∧ c + 2 ≤ n)
+    (la : 3 ≤ a ∨ i < a) (lb : 3 ≤ b ∨ i < b) (lc : 3 ≤ c ∨ i < c)
+    (ra : a + 4 ≤ n ∨ a < i) (rb : b + 4 ≤ n ∨ b < i) (rc : c + 4 ≤ n ∨ c < i)
+    (mab : a < b → a + 2 ≤ b ∧ (a + 4 ≤ b ∨ (a < i ∧ i < b)))
+    (mba : b < a → b + 2 ≤ a ∧ (b + 4 ≤ a ∨ (b < i ∧ i < a)))
+    (mac : a < c → a + 2 ≤ c ∧ (a + 4 ≤ c ∨ (a < i ∧ i < c)))
+    (mca : c < a → c + 2 ≤ a ∧ (c + 4 ≤ a ∨ (c < i ∧ i < a)))
+    (mbc : b < c → b + 2 ≤ c ∧ (b + 4 ≤ c ∨ (b < i ∧ i < c)))
+    (mcb : c < b → c + 2 ≤ b ∧ (c + 4 ≤ b ∨ (c < i ∧ i < b))) :
+    (i = 8 ∧ (a = 3 ∨ a = 7 ∨ a = 9) ∧ (b = 3 ∨ b = 7 ∨ b = 9) ∧ (c = 3 ∨ c = 7 ∨ c = 9)) ∨
+      (i = 4 ∧ (a = 3 ∨ a = 5 ∨ a = 9) ∧ (b = 3 ∨ b = 5 ∨ b = 9) ∧ (c = 3 ∨ c = 5 ∨ c = 9)) := by
+  rcases Nat.lt_or_gt_of_ne hab with h1 | h1 <;> rcases Nat.lt_or_gt_of_ne hac with h2 | h2 <;>
+    rcases Nat.lt_or_gt_of_ne hbc with h3 | h3
+  · have h := k3Vals hn h1 h3 hi ea eb ec la lb lc ra rb rc (mab h1) (mbc h3)
+    clear mab mba mac mca mbc mcb la lb lc ra rb rc ea eb ec hi
+    omega
+  · have h := k3Vals hn h2 h3 hi ea ec eb la lc lb ra rc rb (mac h2) (mcb h3)
+    clear mab mba mac mca mbc mcb la lb lc ra rb rc ea eb ec hi
+    omega
+  · exact absurd h2 (Nat.lt_asymm (h1.trans h3))
+  · have h := k3Vals hn h2 h1 hi ec ea eb lc la lb rc ra rb (mca h2) (mab h1)
+    clear mab mba mac mca mbc mcb la lb lc ra rb rc ea eb ec hi
+    omega
+  · have h := k3Vals hn h1 h2 hi eb ea ec lb la lc rb ra rc (mba h1) (mac h2)
+    clear mab mba mac mca mbc mcb la lb lc ra rb rc ea eb ec hi
+    omega
+  · exact absurd h3 (Nat.lt_asymm (h1.trans h2))
+  · have h := k3Vals hn h3 h2 hi eb ec ea lb lc la rb rc ra (mbc h3) (mca h2)
+    clear mab mba mac mca mbc mcb la lb lc ra rb rc ea eb ec hi
+    omega
+  · have h := k3Vals hn h3 h1 hi ec eb ea lc lb la rc rb ra (mcb h3) (mba h1)
+    clear mab mba mac mca mbc mcb la lb lc ra rb rc ea eb ec hi
+    omega
+
 set_option maxHeartbeats 4000000 in
 lemma Cadre.K3 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     (hconn : G.Connected) (hb : ∀ c : V, (G.induce {x | x ≠ c}).Connected)
@@ -3546,8 +3592,8 @@ lemma Cadre.K3 [Nontrivial V] [DecidableRel G.Adj] {x₀ : V} {l : List V}
     have mbc := hM b hbA c hcA
     have mcb := hM c hcA b hbA
     have hvals : (i₀ = 8 ∧ (a = 3 ∨ a = 7 ∨ a = 9) ∧ (b = 3 ∨ b = 7 ∨ b = 9) ∧ (c = 3 ∨ c = 7 ∨ c = 9)) ∨
-        (i₀ = 4 ∧ (a = 3 ∨ a = 5 ∨ a = 9) ∧ (b = 3 ∨ b = 5 ∨ b = 9) ∧ (c = 3 ∨ c = 5 ∨ c = 9)) := by
-      omega
+        (i₀ = 4 ∧ (a = 3 ∨ a = 5 ∨ a = 9) ∧ (b = 3 ∨ b = 5 ∨ b = 9) ∧ (c = 3 ∨ c = 5 ∨ c = 9)) :=
+      k3Vals3 hm13 hab hac hbc hi₀b e1 e2 e3 hLa hLb hLc hRa hRb hRc mab mba mac mca mbc mcb
     rcases hvals with ⟨hi8, -, -, -⟩ | ⟨hi4, -, -, -⟩
     · have m3 : 3 ∈ A := by rw [hAe]; omega
       have m7 : 7 ∈ A := by rw [hAe]; omega
