@@ -8,10 +8,10 @@ import Mathlib
 -- 3-ledger: a = 2 mod 4 gives 5 | 2^a + 1, so 5 | n, and 5 and 3 are simple; then 1 + 5 = 6 is a unitary
 -- factor of 2n divisible by 3, so no other simple prime r = 2 mod 3 can divide n (it would give 9 | n).
 -- If v_2(e) = k then 19^(2^k) + 1 divides 1 + 19^e, a unitary factor of 2n. This kills
--- v_2(e) = 8 (via 295667201 | 19^256+1, 2 mod 3), v_2(e) = 9 (via 2191178753 | 19^512+1, 2 mod 3), v_2(e) = 10 (chain 786433 -> 11 from 19^1024+1, ending in 11 = 2 mod 3), v_2(e) = 11 (via 286721 | 19^2048+1, 2 mod 3). A divisor = 2 mod 3 (odd, prime to 5 and 19) has a prime factor r = 2 mod 3 dividing n.
+-- v_2(e) = 8 (via 295667201 | 19^256+1, 2 mod 3), v_2(e) = 9 (via 2191178753 | 19^512+1, 2 mod 3), v_2(e) = 10 (chain 786433 -> 11 from 19^1024+1, ending in 11 = 2 mod 3), v_2(e) = 11 (via 286721 | 19^2048+1, 2 mod 3), v_2(e) = 12 (via 3141385388033 | 19^4096+1, 2 mod 3). A divisor = 2 mod 3 (odd, prime to 5 and 19) has a prime factor r = 2 mod 3 dividing n.
 -- 5-ledger: 5 | 2^a + 1 as well, so a simple prime r = 4 mod 5 dividing n would give 25 | 2n.
 -- Chain: a simple prime q of n puts its unitary factor 1 + q into 2n, so the odd primes of 1 + q divide n too.
--- What is left splits into H1 (v_2(e) = 12) and H2 (8192 | e).
+-- What is left splits into H1 (v_2(e) = 13) and H2 (16384 | e).
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H1_R1_H3_R1_H4_R1_H1_R1_H2_R1
 
@@ -162,11 +162,12 @@ theorem square_kill {n z p : ℕ} (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣
     (Nat.Coprime.pow_left 2 ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)).dvd_of_dvd_mul_left hd
   exact hpz ((hS p).mp ⟨hp, hp2, h⟩)
 
+set_option maxRecDepth 100000 in
 theorem split_two_adic {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 19) (he : 256 ∣ n.factorization 19)
     (ha : padicValNat 2 n % 4 = 2) :
-    (n.factorization 19 % 8192 = 4096) ∨
-      8192 ∣ n.factorization 19 := by
+    (n.factorization 19 % 16384 = 8192) ∨
+      16384 ∣ n.factorization 19 := by
   have hprod := OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul hn
   have hn0 : n ≠ 0 := by
     rintro rfl
@@ -208,18 +209,26 @@ theorem split_two_adic {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     have hd := (show 286721 ∣ 19 ^ 2048 + 1 from Nat.dvd_of_mod_eq_zero (by decide +kernel)).trans (ud_pow_add_one_dvd hn hzmem hK)
     exact ledger3_kill hn hS (by norm_num) (by norm_num) ha hd (by norm_num) (by norm_num) (by norm_num)
       (by norm_num)
-  by_cases hc : n.factorization 19 % 8192 = 4096
+  have h8192 : n.factorization 19 % 8192 = 0 := by
+    by_contra hne
+    have hK : n.factorization 19 % (2 * 4096) = 4096 := by
+      clear * - h4096 hne
+      omega
+    have hd := (show 3141385388033 ∣ 19 ^ 4096 + 1 from Nat.dvd_of_mod_eq_zero (by decide +kernel)).trans (ud_pow_add_one_dvd hn hzmem hK)
+    exact ledger3_kill hn hS (by norm_num) (by norm_num) ha hd (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)
+  by_cases hc : n.factorization 19 % 16384 = 8192
   · left
     exact hc
   · right
-    clear * - h4096 hc
+    clear * - h8192 hc
     exact Nat.dvd_of_mod_eq_zero (by omega)
 
--- the case v_2(v_19(n)) = 12.
+-- the case v_2(v_19(n)) = 13.
 def H1 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 19) →
-    n.factorization 19 % 8192 = 4096 →
+    n.factorization 19 % 16384 = 8192 →
     padicValNat 2 n % 4 = 2 →
     padicValNat 2 n % 20 ≠ 10 →
     padicValNat 2 n % 28 ≠ 14 →
@@ -230,11 +239,11 @@ def H1 : Prop :=
     (∃ C ∈ ([{7, 13, 127, 151, 1663, 2887}, {7, 13, 127, 151, 1663, 4831}, {7, 13, 127, 151, 1663, 5737}, {7, 13, 127, 151, 2887, 3301}] : List (Finset ℕ)), ∀ p ∈ C, p ∣ n) →
     padicValNat 2 n ≤ A
 
--- the case 8192 | v_19(n).
+-- the case 16384 | v_19(n).
 def H2 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 19) →
-    8192 ∣ n.factorization 19 →
+    16384 ∣ n.factorization 19 →
     padicValNat 2 n % 4 = 2 →
     padicValNat 2 n % 20 ≠ 10 →
     padicValNat 2 n % 28 ≠ 14 →
