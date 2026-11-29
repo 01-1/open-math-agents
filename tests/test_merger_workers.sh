@@ -21,6 +21,14 @@ review_worker_target "$NOW"
 for config in 'use 49' 'use 00' 'use 12 extra' 'other 12'; do
   echo "$config $expiry" > "$control"; review_worker_target "$NOW"; [[ "$TARGET_SLOTS" = 2 ]]
 done
+# The new ceiling is set by the running dispatcher. A helper loaded by an
+# older dispatcher still enforces its previous bound.
+MAX_TRIAL_SLOTS=56; MAXS=60
+for count in 55 56; do
+  echo "use $count $expiry" > "$control"; review_worker_target "$NOW"; [[ "$TARGET_SLOTS" = "$count" ]]
+done
+echo "use 57 $expiry" > "$control"; review_worker_target "$NOW"; [[ "$TARGET_SLOTS" = 2 ]]
+MAXS=12
 echo "use 40 $expiry" > "$control"
 review_worker_target "$NOW"; [[ "$TARGET_SLOTS" = 12 ]]
 review_worker_target "$expiry"; [[ "$TARGET_SLOTS" = 2 ]]
@@ -30,7 +38,7 @@ review_worker_target "$expiry"; [[ "$TARGET_SLOTS" = 2 ]]
 OMA_TOKEN_FILE=none
 gh() {
   [[ "${MOCK_DOWN:-0}" = 0 ]] || return 1
-  if [[ "${!#}" = .resources.core.limit ]]; then echo 15000; else echo "$rem_value $reset_value 9000 $reset_value"; fi
+  if [[ "${!#}" = .resources.core.limit ]]; then echo 15000; else echo "$rem_value $reset_value 9000 $reset_value 15000"; fi
 }
 nap() { :; }
 rem_value=13995; reset_value=$(( NOW + 3600 ))
@@ -60,6 +68,30 @@ FREE=5000; can_prepare_review_slot 3
 if can_prepare_review_slot 4; then exit 1; fi
 unset -f df
 
+# Alternate two observed windows. A first or stale observation cannot grant
+# extra slots, and a healthy window cannot lift a restriction in another one.
+(
+echo "use $expiry" > "$ROOT/base/.github/merger-budget-windows"
+echo token-generation > "$OMA_TOKEN_FILE"
+a=$(( NOW + 3500 )); b=$(( NOW + 3550 )); clock=$NOW
+date() {
+  if [[ "${!#}" == +%s ]]; then echo "$clock"; else command date "$@"; fi
+}
+observe() {
+  clock=$(( clock + 12 )); reset_value=$1; rem_value=$2; budget
+  [[ $(cat slots_cap) == "$3" ]]
+}
+observe "$a" 14000 2; observe "$b" 14000 2
+observe "$a" 13996 2; observe "$b" 13996 12; observe "$a" 13992 12
+observe "$b" 13100 2; observe "$a" 13988 2
+clock=$(( clock + 65 )); observe "$a" 13984 2
+MOCK_DOWN=1; observe "$a" 13980 2; MOCK_DOWN=0
+observe "$a" 13976 2; observe "$a" 13972 12
+mv "$OMA_TOKEN_FILE" old-generation; echo replacement > "$OMA_TOKEN_FILE"
+observe "$a" 13968 2
+rm "$ROOT/base/.github/merger-budget-windows" "$OMA_TOKEN_FILE"
+)
+rem_value=13995; sample 14000; [[ $(cat slots_cap) = 12 ]]
 # Run the actual dispatch loop with ordinary workers held open on a local signal.
 declare -A SPID=() SLOT_TICKET=() SLOT_HEADS=() SLOT_ROW=() SLOT_FAST=()
 ORDER_DIR="$ROOT/order"; mkdir -p "$ORDER_DIR"
@@ -103,3 +135,40 @@ step; [[ "$QI" = 5 && "$BUSY" = 2 ]]
 touch finish; wait
 step; finish_slot_sync wait; step; [[ "$QI" -ge 6 ]]
 echo 'Timed worker capacity, disk limit, budget pause, expiry, and checkout retry passed.'
+
+
+# A slot can read every pinned blob and materialize the selected submission.
+# Expiry or a failed conversion reconstructs the normal checkout, including
+# tracked files overwritten by a previous review.
+(
+  ROOT="$ROOT/copies"; mkdir -p "$ROOT/base"/{proofs,statements,reductions,tools,.github}
+  git -C "$ROOT/base" init -q
+  echo archived > "$ROOT/base/proofs/prior.lean"
+  echo trusted > "$ROOT/base/statements/existing.lean"
+  echo code > "$ROOT/base/tools/example"
+  git -C "$ROOT/base" add .
+  git -C "$ROOT/base" -c user.name=test -c user.email=test@example.org commit -qm fixture
+  echo 'use 1 4102444800' > "$ROOT/base/.github/merger-sparse-slots"
+  copy_review_checkout 2
+  [[ -f "$ROOT/base_2/proofs/prior.lean" ]]
+  if command -v rsync >/dev/null; then
+    copy_review_checkout 1
+    [[ ! -e "$ROOT/base_1/proofs/prior.lean" && -s "$ROOT/base_1/statements/existing.lean" ]]
+    [[ $(git -C "$ROOT/base_1" status --porcelain --untracked-files=no) == "" ]]
+    [[ $(git -C "$ROOT/base_1" write-tree) == "$(git -C "$ROOT/base" rev-parse 'HEAD^{tree}')" ]]
+    mkdir -p "$ROOT/base_1/proofs"
+    git -C "$ROOT/base_1" show HEAD:proofs/prior.lean > "$ROOT/base_1/proofs/prior.lean"
+    cmp "$ROOT/base_1/proofs/prior.lean" "$ROOT/base/proofs/prior.lean"
+    echo other > "$ROOT/base_1/proofs/stale.lean"
+    copy_review_checkout 1
+    [[ ! -e "$ROOT/base_1/proofs/stale.lean" && ! -e "$ROOT/base_1/proofs/prior.lean" ]]
+    git() { [[ " $* " != *" sparse-checkout set "* ]] && command git "$@"; }
+    copy_review_checkout 1
+    unset -f git
+    cmp "$ROOT/base_1/proofs/prior.lean" "$ROOT/base/proofs/prior.lean"
+    [[ $(git -C "$ROOT/base_1" config --bool core.sparseCheckout) != true ]]
+    echo 'use 1 1000000000' > "$ROOT/base/.github/merger-sparse-slots"
+    copy_review_checkout 1
+    [[ -f "$ROOT/base_1/proofs/prior.lean" ]]
+  fi
+)
