@@ -5,7 +5,9 @@ import Mathlib
 # Squarefree residual cases of Sun's four-square conjecture
 Integer rotations give w²+32y²+32z² for m²q whenever q ≡ 1 modulo 8
 and m is 9, 15, 21 or 35. Thus x=4 settles four infinite progressions
-n ≡ 1 modulo 8 with n ≡ 16 modulo m². Removing square factors of n and sums of two squares
+n ≡ 1 modulo 8 with n ≡ 16 modulo m². The same conclusion holds for
+every product m = p*q where p is three modulo four and q is any odd
+integer greater than one. Removing square factors of n and sums of two squares
 leaves the following two primitive input classes. The Legendre portion
 reuses the project's verified proof of mo-302465.R1.H1 (PR #67827).
 The two separately proposed reductions address the same residual class.
@@ -591,125 +593,15 @@ namespace OMA.R_mo_302465_R1_H2_R2
 
 def H1 : Prop := ∀ n b : ℕ, n=128*b+113 → Squarefree n →
     (¬ ∃ w x : ℤ, x ≠ 0 ∧ (n:ℤ)=w^2+x^2) →
-    (∀ m ∈ [9,15,21,35], ¬ m^2 ∣ n-16) →
+    (∀ p q : ℕ, p%4=3 → 1<q → q%2=1 → ¬ (p*q)^2 ∣ n-16) →
     ∃ w x y z : ℤ, x ≠ 0 ∧ (n:ℤ)=w^2+x^2*(1+2*y^2+2*z^2)
 
 def H2 : Prop := ∀ n a b : ℕ, 3 ≤ a → n=4^a*(8*b+7)+1 → Squarefree n →
     (¬ ∃ w x : ℤ, x ≠ 0 ∧ (n:ℤ)=w^2+x^2) →
-    (∀ m ∈ [9,15,21,35], ¬ m^2 ∣ n-16) →
+    (∀ p q : ℕ, p%4=3 → 1<q → q%2=1 → ¬ (p*q)^2 ∣ n-16) →
     ∃ w x y z : ℤ, x ≠ 0 ∧ (n:ℤ)=w^2+x^2*(1+2*y^2+2*z^2)
 
 section
-private theorem merge_pair {a b : Int} (h : (a+b)%8=0 ∧ (a-b)%8=0) :
-    a^2+b^2=32*((a+b)/8)^2+32*((a-b)/8)^2 := by
-  have h₁ := Int.emod_add_mul_ediv (a+b) 8
-  have h₂ := Int.emod_add_mul_ediv (a-b) 8
-  rw [h.1,Int.zero_add] at h₁
-  rw [h.2,Int.zero_add] at h₂
-  generalize (a+b)/8 = u at *
-  generalize (a-b)/8 = v at *
-  have ae : a=4*u+4*v := by omega
-  have be : b=4*u-4*v := by omega
-  rw [ae,be]; ring
-
-/- The columns of each certified integer rotation are orthogonal and have squared
-length m². A table on the three input residues modulo eight chooses a rotation. -/
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
-private theorem rotateCore (i : Fin 4) (x y z : Int) (cl : (x^2+y^2+z^2)%8=1) :
-    ∃ w u v : Int, ((![9,15,21,35] : Fin 4 → Int) i)^2*(x^2+y^2+z^2)=w^2+32*u^2+32*v^2 := by
-  let V := Int × Int × Int
-  let M := V × V × V
-  let norm (v : V) := v.1^2+v.2.1^2+v.2.2^2
-  let dot (a b : V) := a.1*b.1+a.2.1*b.2.1+a.2.2*b.2.2
-  let rot (r : M) (v : V) : V := ⟨dot r.1 v,dot r.2.1 v,dot r.2.2 v⟩
-  let gram (m : Int) (r : M) : Prop :=
-    let A : V := ⟨r.1.1,r.2.1.1,r.2.2.1⟩
-    let B : V := ⟨r.1.2.1,r.2.1.2.1,r.2.2.2.1⟩
-    let C : V := ⟨r.1.2.2,r.2.1.2.2,r.2.2.2.2⟩
-    norm A=m^2 ∧ norm B=m^2 ∧ norm C=m^2 ∧ dot A B=0 ∧ dot A C=0 ∧ dot B C=0
-  letI (m : Int) (r : M) : Decidable (gram m r) := by dsimp only [gram]; infer_instance
-  have iso {m : Int} {r : M} (h : gram m r) (v : V) : norm (rot r v)=m^2*norm v := by
-    obtain ⟨ha,hb,hc,hab,hac,hbc⟩ := h
-    dsimp only [norm,dot] at ha hb hc hab hac hbc
-    dsimp only [norm,dot,rot]
-    linear_combination v.1^2*ha+v.2.1^2*hb+v.2.2^2*hc+
-      2*v.1*v.2.1*hab+2*v.1*v.2.2*hac+2*v.2.1*v.2.2*hbc
-  let ready (v : V) : Prop :=
-    ((v.2.1+v.2.2)%8=0 ∧ (v.2.1-v.2.2)%8=0) ∨
-    ((v.1+v.2.2)%8=0 ∧ (v.1-v.2.2)%8=0) ∨
-    ((v.1+v.2.1)%8=0 ∧ (v.1-v.2.1)%8=0)
-  letI (v : V) : Decidable (ready v) := by dsimp only [ready]; infer_instance
-  let mult : Fin 4 → Int := ![9,15,21,35]
-  let matrices : Fin 4 → List M
-    | 0 => [⟨⟨9, 0, 0⟩, ⟨0, 9, 0⟩, ⟨0, 0, 9⟩⟩,
-        ⟨⟨3, 6, 6⟩, ⟨6, 3, -6⟩, ⟨-6, 6, -3⟩⟩,
-        ⟨⟨7, 4, 4⟩, ⟨4, 1, -8⟩, ⟨-4, 8, -1⟩⟩,
-        ⟨⟨3, 6, -6⟩, ⟨-6, -3, -6⟩, ⟨-6, 6, 3⟩⟩,
-        ⟨⟨1, 4, 8⟩, ⟨4, 7, -4⟩, ⟨-8, 4, -1⟩⟩,
-        ⟨⟨3, -6, 6⟩, ⟨6, -3, -6⟩, ⟨6, 6, 3⟩⟩]
-    | 1 => [⟨⟨11, 10, 2⟩, ⟨-2, 5, -14⟩, ⟨-10, 10, 5⟩⟩,
-        ⟨⟨15, 0, 0⟩, ⟨0, 15, 0⟩, ⟨0, 0, 15⟩⟩,
-        ⟨⟨11, -2, 10⟩, ⟨10, 5, -10⟩, ⟨-2, 14, 5⟩⟩,
-        ⟨⟨15, 0, 0⟩, ⟨0, 9, -12⟩, ⟨0, 12, 9⟩⟩,
-        ⟨⟨11, 2, -10⟩, ⟨-10, 5, -10⟩, ⟨2, 14, 5⟩⟩,
-        ⟨⟨9, 0, 12⟩, ⟨0, 15, 0⟩, ⟨-12, 0, 9⟩⟩]
-    | 2 => [⟨⟨19, 4, 8⟩, ⟨4, 13, -16⟩, ⟨-8, 16, 11⟩⟩,
-        ⟨⟨7, 14, 14⟩, ⟨14, 7, -14⟩, ⟨-14, 14, -7⟩⟩,
-        ⟨⟨19, 8, -4⟩, ⟨-8, 11, -16⟩, ⟨-4, 16, 13⟩⟩,
-        ⟨⟨7, 14, -14⟩, ⟨-14, -7, -14⟩, ⟨-14, 14, 7⟩⟩,
-        ⟨⟨11, 8, 16⟩, ⟨-8, 19, -4⟩, ⟨-16, -4, 13⟩⟩,
-        ⟨⟨7, -14, 14⟩, ⟨14, -7, -14⟩, ⟨14, 14, 7⟩⟩]
-    | 3 => [⟨⟨33, 6, 10⟩, ⟨6, 17, -30⟩, ⟨-10, 30, 15⟩⟩,
-        ⟨⟨35, 0, 0⟩, ⟨0, 35, 0⟩, ⟨0, 0, 35⟩⟩,
-        ⟨⟨33, 10, -6⟩, ⟨-10, 15, -30⟩, ⟨-6, 30, 17⟩⟩,
-        ⟨⟨35, 0, 0⟩, ⟨0, 21, -28⟩, ⟨0, 28, 21⟩⟩,
-        ⟨⟨33, -10, 6⟩, ⟨10, 15, -30⟩, ⟨6, 30, 17⟩⟩,
-        ⟨⟨21, 0, 28⟩, ⟨0, 35, 0⟩, ⟨-28, 0, 21⟩⟩]
-  have cert : ∀ j : Fin 4, (matrices j).all (fun r => decide (gram (mult j) r)) = true := by
-    decide +kernel
-  have cover : ∀ j : Fin 4, ∀ a b c : Fin 8,
-      let v : V := ⟨(a.val:Int),(b.val:Int),(c.val:Int)⟩
-      norm v % 8 = 1 → (matrices j).any (fun r => decide (ready (rot r v))) = true := by
-    decide +kernel
-  let idx (s : Int) : Fin 8 := ⟨(s%8).toNat,by
-    have lo := Int.emod_nonneg s (by decide : (8:Int) ≠ 0)
-    have hi := Int.emod_lt_of_pos s (by decide : (0:Int) < 8)
-    omega⟩
-  have ok (s : Int) : ((idx s).val:Int)=s%8 := Int.toNat_of_nonneg (Int.emod_nonneg _ (by decide))
-  let vec : V := ⟨x,y,z⟩
-  let rem : V := ⟨x%8,y%8,z%8⟩
-  have mod (s : Int) : s ≡ s%8 [ZMOD 8] := by simp [Int.ModEq]
-  have nc : norm vec ≡ norm rem [ZMOD 8] := (((mod x).pow 2).add ((mod y).pow 2)).add ((mod z).pow 2)
-  have dots (a : V) : dot a vec ≡ dot a rem [ZMOD 8] :=
-    (((mod x).mul_left a.1).add ((mod y).mul_left a.2.1)).add ((mod z).mul_left a.2.2)
-  have merge {a b c d : Int} (ac : a ≡ c [ZMOD 8]) (bd : b ≡ d [ZMOD 8])
-      (h : (c+d)%8=0 ∧ (c-d)%8=0) : (a+b)%8=0 ∧ (a-b)%8=0 :=
-    ⟨Eq.trans (ac.add bd) h.1,Eq.trans (ac.sub bd) h.2⟩
-  have tab := cover i (idx x) (idx y) (idx z)
-  simp only [ok] at tab
-  obtain ⟨r,member,check⟩ := List.any_eq_true.mp (tab (Eq.trans (Eq.symm nc) cl))
-  have preserves := iso (of_decide_eq_true (List.all_eq_true.mp (cert i) r member)) vec
-  have old : ready (rot r rem) := of_decide_eq_true check
-  have yes : ready (rot r vec) := by
-    rcases old with g|g|g
-    · exact Or.inl (merge (dots r.2.1) (dots r.2.2) g)
-    · exact Or.inr (Or.inl (merge (dots r.1) (dots r.2.2) g))
-    · exact Or.inr (Or.inr (merge (dots r.1) (dots r.2.1) g))
-  change ∃ w u v : Int, (mult i)^2*norm vec=w^2+32*u^2+32*v^2
-  rw [← preserves]
-  let V' := rot r vec
-  rcases yes with h|h|h
-  · refine ⟨V'.1,(V'.2.1+V'.2.2)/8,(V'.2.1-V'.2.2)/8,?_⟩
-    change V'.1^2+V'.2.1^2+V'.2.2^2=_
-    linarith [merge_pair h]
-  · refine ⟨V'.2.1,(V'.1+V'.2.2)/8,(V'.1-V'.2.2)/8,?_⟩
-    change V'.1^2+V'.2.1^2+V'.2.2^2=_
-    linarith [merge_pair h]
-  · refine ⟨V'.2.2,(V'.1+V'.2.1)/8,(V'.1-V'.2.1)/8,?_⟩
-    change V'.1^2+V'.2.1^2+V'.2.2^2=_
-    linarith [merge_pair h]
-
 private theorem strip_square (k s : Nat) (h : k^2*s % 8 = 1) : s%8=1 := by
   have tab : ∀ i j : Fin 8, (i.val^2*j.val)%8=1 → j.val=1 := by decide
   apply tab ⟨k%8,by omega⟩ ⟨s%8,by omega⟩
@@ -717,30 +609,306 @@ private theorem strip_square (k s : Nat) (h : k^2*s % 8 = 1) : s%8=1 := by
   rw [Nat.mul_mod, Nat.pow_mod] at h
   simpa only [Nat.mod_mul_mod] using h
 
-private theorem three {q : Nat} (hq : q%8=1) : ∃ A B C : Nat, A^2+B^2+C^2=q := by
+private theorem three_residue (n : ℕ) (rn : n%8=1 ∨ n%8=3) :
+    ∃ a b c : ℕ, a^2+b^2+c^2=n := by
   apply OMAmo302465R1H1Legendre.legendre_three_squares
-  intro a b eq
-  cases a with
-  | zero => simp at eq; omega
-  | succ a =>
-    rw [Nat.pow_succ] at eq
-    have dvd : 4 ∣ q := ⟨4^a*(8*b+7),by rw [eq]; ring⟩
+  intro i j h
+  cases i with
+  | zero => simp at h; omega
+  | succ i =>
+    have hd : 4 ∣ n := ⟨4^i*(8*j+7),by rw [h,pow_succ]; ring⟩
     omega
 
-theorem four_progressions (i : Fin 4) {n : Nat} (hn : 16 ≤ n) (cls : n%8=1)
-    (dv : (((![9,15,21,35] : Fin 4 → Nat) i))^2 ∣ n-16) :
-    ∃ w y z : Int, (n:Int) = w^2 + 4^2*(1+2*y^2+2*z^2) := by
-  obtain ⟨q,hm⟩ := dv
-  have hd : n=(((![9,15,21,35] : Fin 4 → Nat) i))^2*q+16 := by omega
-  have rem : (((![9,15,21,35] : Fin 4 → Nat) i))^2*q%8=1 := by omega
-  obtain ⟨A,B,C,h⟩ := three (strip_square _ _ rem)
-  have V : (A:Int)^2+(B:Int)^2+(C:Int)^2 = (q:Int) := by exact_mod_cast h
-  have qmod : (q:Int)%8=1 := by exact_mod_cast strip_square _ _ rem
-  obtain ⟨w,y,z,e⟩ := rotateCore i (A:Int) (B:Int) (C:Int) (by rw [V]; exact qmod)
-  have ident : (![9,15,21,35] : Fin 4 → Int) i = ((![9,15,21,35] : Fin 4 → Nat) i:Int) := by fin_cases i <;> rfl
-  rw [ident,V] at e
-  have cast : (n:Int)=(((![9,15,21,35] : Fin 4 → Nat) i):Int)^2*(q:Int)+16 := by exact_mod_cast hd
+private theorem signs {a : ℕ} (odd : a%2=1) : ∃ s : ℤ, (1+4*s)^2=(a:ℤ)^2 := by
+  have odd' : (a:ℤ)%2=1 := by exact_mod_cast odd
+  by_cases plus : (a:ℤ)%4=1
+  · exact ⟨((a:ℤ)-1)/4,by rw [show 1+4*(((a:ℤ)-1)/4)=(a:ℤ) by omega]⟩
+  · refine ⟨(-(a:ℤ)-1)/4,?_⟩
+    rw [show 1+4*((-(a:ℤ)-1)/4)= -(a:ℤ) by omega]
+    ring
+private theorem pair {a b : ℤ} (h₁ : (a : ZMod 8)+b=0) (h₂ : (a : ZMod 8)-b=0) :
+    a^2+b^2=32*((a+b)/8)^2+32*((a-b)/8)^2 := by
+  have p := (ZMod.intCast_zmod_eq_zero_iff_dvd (a+b) 8).mp (by push_cast; exact h₁)
+  have q := (ZMod.intCast_zmod_eq_zero_iff_dvd (a-b) 8).mp (by push_cast; exact h₂)
+  have ha : 8*((a+b)/8)=a+b := by omega
+  have hb : 8*((a-b)/8)=a-b := by omega
+  generalize (a+b)/8=g at *
+  generalize (a-b)/8=k at *
+  have ae : a=4*g+4*k := by omega
+  have be : b=4*g-4*k := by omega
+  rw [ae,be]; ring
+
+private theorem mixed_triple (n : ℕ) (hn : n%4=1 ∨ n%4=2) :
+    ∃ b c d : ℕ, b%2=1 ∧ d%2=0 ∧ b^2+c^2+d^2=n := by
+  have ok : ∀ i j : ℕ, n ≠ 4^i*(8*j+7) := by
+    intro i j eq
+    cases i with
+    | zero => simp at eq; omega
+    | succ i =>
+      have dv : 4 ∣ n := ⟨4^i*(8*j+7),by rw [eq,pow_succ]; ring⟩
+      omega
+  obtain ⟨x,y,z,sum⟩ := OMAmo302465R1H1Legendre.legendre_three_squares n ok
+  have m (x : ℕ) : x ≡ x%4 [MOD 4] := by simp [Nat.ModEq]
+  have eq := (((m x).pow 2).add ((m y).pow 2)).add ((m z).pow 2)
+  rw [sum] at eq
+  have tab : ∀ a b c : Fin 4, ((a.val^2+b.val^2+c.val^2)%4=1 ∨ (a.val^2+b.val^2+c.val^2)%4=2) →
+      (a.val%2=1 ∧ c.val%2=0) ∨ (a.val%2=1 ∧ b.val%2=0) ∨
+      (b.val%2=1 ∧ c.val%2=0) ∨ (b.val%2=1 ∧ a.val%2=0) ∨
+      (c.val%2=1 ∧ a.val%2=0) ∨ (c.val%2=1 ∧ b.val%2=0) := by decide
+  have cases := tab ⟨x%4,by omega⟩ ⟨y%4,by omega⟩ ⟨z%4,by omega⟩
+  dsimp at cases
+  change n%4= _ at eq
+  specialize cases (by rwa [← eq])
+  rcases cases with h|h|h|h|h|h
+  · exact ⟨x,y,z,by omega,by omega,sum⟩
+  · exact ⟨x,z,y,by omega,by omega,by linarith⟩
+  · exact ⟨y,x,z,by omega,by omega,by linarith⟩
+  · exact ⟨y,z,x,by omega,by omega,by linarith⟩
+  · exact ⟨z,y,x,by omega,by omega,by linarith⟩
+  · exact ⟨z,x,y,by omega,by omega,by linarith⟩
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 0 in
+theorem products (p q n : ℕ) (hp : p%4=3) (gt : 1<q) (odd : q%2=1) (hn : n%8=1) :
+    ∃ w y z : ℤ, ((p:ℤ)*q)^2*(n:ℤ)=w^2+32*y^2+32*z^2 := by
+  let V (R : Type) := R × R × R
+  let Q (R : Type) := R × R × R × R
+
+  let len {R : Type} [CommRing R] (v : V R) := v.1^2+v.2.1^2+v.2.2^2
+  let mass {R : Type} [CommRing R] (h : Q R) := h.1^2+h.2.1^2+h.2.2.1^2+h.2.2.2^2
+
+  let rotate {R : Type} [CommRing R] (h : Q R) (v : V R) : V R :=
+    let (a,b,c,d) := h
+    let (x,y,z) := v
+    ⟨(a^2+b^2-c^2-d^2)*x + 2*(b*c-a*d)*y + 2*(b*d+a*c)*z,
+     2*(b*c+a*d)*x + (a^2-b^2+c^2-d^2)*y + 2*(c*d-a*b)*z,
+     2*(b*d-a*c)*x + 2*(c*d+a*b)*y + (a^2-b^2-c^2+d^2)*z⟩
+
+
+  let move {R : Type} [CommRing R] (k : Fin 4) (h : Q R) (v : V R) : V R :=
+    match k with
+    | 0 => ⟨mass h*v.1,mass h*v.2.1,mass h*v.2.2⟩
+    | 1 => rotate h v
+    | 2 => rotate ⟨h.1,h.2.1,h.2.2.1,-h.2.2.2⟩ v
+    | 3 => rotate ⟨h.1,h.2.1,-h.2.2.1,h.2.2.2⟩ v
+
+  have size_move (k : Fin 4) (h : Q ℤ) (v : V ℤ) :
+      len (move k h v) = mass h ^ 2 * len v := by
+    obtain ⟨a,b,c,d⟩ := h
+    obtain ⟨x,y,z⟩ := v
+    fin_cases k <;> dsimp [len,move,mass,rotate] <;> ring
+
+  let rz (v : V ℤ) : V (ZMod 8) := ⟨v.1,v.2.1,v.2.2⟩
+  let qz (v : Q ℤ) : Q (ZMod 8) := ⟨v.1,v.2.1,v.2.2.1,v.2.2.2⟩
+
+  have cast_move (k : Fin 4) (h : Q ℤ) (v : V ℤ) :
+      rz (move k h v) = move k (qz h) (rz v) := by
+    obtain ⟨a,b,c,d⟩ := h
+    obtain ⟨x,y,z⟩ := v
+    fin_cases k <;> simp [rz,qz,move,mass,rotate]
+
+  let core {R : Type} [CommRing R] (j : Bool) : Q R := ⟨if j then 2 else 0,1,1,1⟩
+  let liftQ (j : Bool) (s t u : ℤ) : Q ℤ := ⟨if j then 2 else 0,1+4*s,1+4*t,1+4*u⟩
+
+  have residue_move (k : Fin 4) (j : Bool) (s t u : ℤ) (v : V (ZMod 8)) :
+      move k (qz (liftQ j s t u)) v = move k (core j) v := by
+    obtain ⟨x,y,z⟩ := v
+    have eight : (8 : ZMod 8)=0 := by decide
+    have sixteen : (16 : ZMod 8)=0 := by decide
+    have thirtytwo : (32 : ZMod 8)=0 := by decide
+    cases j <;> fin_cases k <;> apply Prod.ext
+    all_goals try apply Prod.ext
+    all_goals dsimp [qz,move,liftQ,core,rotate,mass]
+    all_goals push_cast
+    all_goals ring_nf
+    all_goals simp only [eight,sixteen,thirtytwo,mul_zero,zero_mul,add_zero,zero_add,sub_zero,zero_sub,neg_zero]
+    all_goals ring
+
+  let ready (v : V (ZMod 8)) : Prop :=
+    (v.2.1+v.2.2=0 ∧ v.2.1-v.2.2=0) ∨ (v.1+v.2.2=0 ∧ v.1-v.2.2=0) ∨
+    (v.1+v.2.1=0 ∧ v.1-v.2.1=0)
+  letI (v : V (ZMod 8)) : Decidable (ready v) := by dsimp only [ready]; infer_instance
+
+  have table : ∀ j l : Bool, ∀ x y z : ZMod 8,
+      len (x,y,z)=1 → ∃ i k : Fin 4, ready (move k (core l) (move i (core j) (x,y,z))) := by
+    decide
+  have factor (p : ℕ) (hp : p%4=3) :
+      ∃ (j : Bool) (s t u : ℤ), mass (liftQ j s t u) = (p:ℤ) := by
+    let j := decide (p%8=7)
+    let n := p - (if j then 4 else 0)
+    have hn : n%8=3 := by dsimp [n,j]; split <;> simp_all <;> omega
+    obtain ⟨a,b,c,e⟩ := three_residue n (Or.inr hn)
+    have table : ∀ a b c : Fin 4, (a.val^2+b.val^2+c.val^2)%4=3 →
+        a.val%2=1 ∧ b.val%2=1 ∧ c.val%2=1 := by decide
+    have rem : (a^2+b^2+c^2)%4=3 := by rw [e]; omega
+    have reduce (x : ℕ) : x ≡ x%4 [MOD 4] := by simp [Nat.ModEq]
+    have congr := (((reduce a).pow 2).add ((reduce b).pow 2)).add ((reduce c).pow 2)
+    have odd := table ⟨a%4,by omega⟩ ⟨b%4,by omega⟩ ⟨c%4,by omega⟩
+    dsimp at odd
+    have threeOdds := odd (Eq.trans (Eq.symm congr) rem)
+    obtain ⟨s,hs⟩ := signs (a:=a) (by omega)
+    obtain ⟨t,ht⟩ := signs (a:=b) (by omega)
+    obtain ⟨u,hu⟩ := signs (a:=c) (by omega)
+    refine ⟨j,s,t,u,?_⟩
+    dsimp [mass,liftQ]
+    rw [hs,ht,hu]
+    have sum : (a:ℤ)^2+(b:ℤ)^2+(c:ℤ)^2=(n:ℤ) := by exact_mod_cast e
+    by_cases h : p%8=7
+    · have E : j=true := by simp [j,h]
+      have P : n+4=p := by dsimp [n]; rw [E]; simp; omega
+      have P' : (n:ℤ)+4=p := by exact_mod_cast P
+      rw [E]; norm_num; linarith
+    · have E : j=false := by simp [j,h]
+      have P : n=p := by simp [n,E]
+      rw [E]; norm_num; rw [← P]; linarith
+  have extract {v : V ℤ} (h : ready (rz v)) :
+      ∃ w y z : ℤ, len v = w^2+32*y^2+32*z^2 := by
+    obtain ⟨a,b,c⟩ := v
+    dsimp [len,rz,ready] at *
+    rcases h with h|h|h
+    · exact ⟨a,(b+c)/8,(b-c)/8,by linarith [pair h.1 h.2]⟩
+    · exact ⟨b,(a+c)/8,(a-c)/8,by linarith [pair h.1 h.2]⟩
+    · exact ⟨c,(a+b)/8,(a-b)/8,by linarith [pair h.1 h.2]⟩
+  let coreOdd {R : Type} [CommRing R] (j : Bool) : Q R := ⟨1,2,if j then 2 else 0,0⟩
+  let liftOdd (j : Bool) (a b c d : ℤ) : Q ℤ :=
+    ⟨1+4*a,2+4*b,(if j then 2 else 0)+4*c,4*d⟩
+  let alt {R : Type} [CommRing R] (k : Fin 3) (h : Q R) (v : V R) : V R :=
+    match k with
+    | 0 => move 0 h v
+    | 1 => move 1 h v
+    | 2 => move 1 ⟨h.1,h.2.2.1,h.2.2.2,h.2.1⟩ v
+
+  have size_alt (k : Fin 3) (h : Q ℤ) (v : V ℤ) :
+      len (alt k h v)= mass h ^ 2*len v := by
+    fin_cases k
+    · exact size_move 0 h v
+    · exact size_move 1 h v
+    · let t : Q ℤ := ⟨h.1,h.2.2.1,h.2.2.2,h.2.1⟩
+      calc
+        len (move 1 t v) = mass t ^ 2*len v := size_move 1 t v
+        _ = mass h ^ 2*len v := by dsimp [t,mass]; ring
+
+  have cast_alt (k : Fin 3) (h : Q ℤ) (v : V ℤ) :
+      rz (alt k h v)=alt k (qz h) (rz v) := by
+    fin_cases k
+    · exact cast_move 0 h v
+    · exact cast_move 1 h v
+    · exact cast_move 1 ⟨h.1,h.2.2.1,h.2.2.2,h.2.1⟩ v
+
+  have residue_alt (k : Fin 3) (j : Bool) (a b c d : ℤ) (v : V (ZMod 8)) :
+      alt k (qz (liftOdd j a b c d)) v = alt k (coreOdd j) v := by
+    obtain ⟨x,y,z⟩ := v
+    have eight : (8 : ZMod 8)=0 := by decide
+    have sixteen : (16 : ZMod 8)=0 := by decide
+    have thirtytwo : (32 : ZMod 8)=0 := by decide
+    have twentyfour : (24 : ZMod 8)=0 := by decide
+    cases j <;> fin_cases k <;> apply Prod.ext
+    all_goals try apply Prod.ext
+    all_goals dsimp [alt,qz,move,liftOdd,coreOdd,rotate,mass]
+    all_goals push_cast
+    all_goals ring_nf
+    all_goals simp only [eight,sixteen,twentyfour,thirtytwo,mul_zero,zero_mul,add_zero,zero_add,sub_zero,zero_sub,neg_zero]
+    all_goals ring
+
+  have odd_table : ∀ j l : Bool, ∀ x y z : ZMod 8, len (x,y,z)=1 →
+      ∃ i : Fin 4, ∃ k : Fin 3, ready (alt k (coreOdd l) (move i (core j) (x,y,z))) := by
+    decide
+  have odd_factor (q : ℕ) (gt : 1<q) (cls : q%4=1) :
+      ∃ (j : Bool) (a b c d : ℤ), mass (liftOdd j a b c d) = (q:ℤ) := by
+    have decomp : ∃ (a : ℤ) (r : ℕ), (r%4=1 ∨ r%4=2) ∧
+        (q:ℤ)=(1+4*a)^2+4*(r:ℤ) := by
+      have cases : q%16=1 ∨ q%16=5 ∨ q%16=9 ∨ q%16=13 := by omega
+      rcases cases with h|h|h|h
+      · refine ⟨-1,(q-9)/4,Or.inr (by omega),?_⟩; norm_num; omega
+      · refine ⟨0,(q-1)/4,Or.inl (by omega),?_⟩; norm_num; omega
+      · refine ⟨0,(q-1)/4,Or.inr (by omega),?_⟩; norm_num; omega
+      · refine ⟨-1,(q-9)/4,Or.inl (by omega),?_⟩; norm_num; omega
+    obtain ⟨a,r,rem,E⟩ := decomp
+    obtain ⟨b,c,d,hb,hd,sum⟩ := mixed_triple r rem
+    let j := decide (c%2=1)
+    refine ⟨j,a,((b:ℤ)-1)/2,(c:ℤ)/2,(d:ℤ)/2,?_⟩
+    have B : 2+4*(((b:ℤ)-1)/2)=2*b := by omega
+    have D : 4*((d:ℤ)/2)=2*d := by omega
+    have C : (if j then 2 else 0)+4*((c:ℤ)/2)=2*c := by dsimp [j]; split <;> simp_all <;> omega
+    dsimp only [liftOdd,mass]
+    rw [B,C,D]
+    have S : (b:ℤ)^2+(c:ℤ)^2+(d:ℤ)^2=(r:ℤ) := by exact_mod_cast sum
+    linarith [E,S]
+  by_cases hq : q%4=3
+  ·
+    obtain ⟨a,b,c,e⟩ := three_residue n (Or.inl hn)
+    let v : V ℤ := ⟨a,b,c⟩
+    have norm : len v = (n:ℤ) := by dsimp [len,v]; exact_mod_cast e
+    have rem : (n:ZMod 8)=1 := by
+      simpa using (ZMod.natCast_eq_natCast_iff' n 1 8).mpr (by simpa using hn)
+    have cls : len (rz v)=1 := by
+      calc
+        len (rz v) = ((len v:ℤ):ZMod 8) := by simp [len,rz]
+        _ = 1 := by rw [norm]; simpa using rem
+    obtain ⟨j,s,t,u,hm⟩ := factor p hp
+    obtain ⟨j',s',t',u',hm'⟩ := factor q hq
+    obtain ⟨i,k,h⟩ := table j j' (rz v).1 (rz v).2.1 (rz v).2.2 cls
+    let A := liftQ j s t u
+    let B := liftQ j' s' t' u'
+    let out := move k B (move i A v)
+    have ok : ready (rz out) := by
+      dsimp only [out]
+      rw [cast_move,cast_move,residue_move,residue_move]
+      exact h
+    obtain ⟨w,y,z,o⟩ := extract ok
+    refine ⟨w,y,z,?_⟩
+    dsimp only [out] at o
+    rw [size_move,size_move,hm,hm',norm] at o
+    linarith only [o,show ((p:ℤ)*q)^2*(n:ℤ)=(q:ℤ)^2*((p:ℤ)^2*(n:ℤ)) by ring]
+
+  obtain ⟨a,b,c,e⟩ := three_residue n (Or.inl hn)
+  let v : V ℤ := ⟨a,b,c⟩
+  have norm : len v = (n:ℤ) := by dsimp [len,v]; exact_mod_cast e
+  have rem : (n:ZMod 8)=1 := by
+    simpa using (ZMod.natCast_eq_natCast_iff' n 1 8).mpr (by simpa using hn)
+  have cls : len (rz v)=1 := by
+    calc
+      len (rz v) = ((len v:ℤ):ZMod 8) := by simp [len,rz]
+      _ = 1 := by rw [norm]; simpa using rem
+  obtain ⟨j,s,t,u,hm⟩ := factor p hp
+  obtain ⟨l,A,B,C,D,hm'⟩ := odd_factor q gt (by omega)
+  obtain ⟨i,k,h⟩ := odd_table j l (rz v).1 (rz v).2.1 (rz v).2.2 cls
+  let r := liftQ j s t u
+  let r' := liftOdd l A B C D
+  let out := alt k r' (move i r v)
+  have ok : ready (rz out) := by
+    dsimp only [out]; rw [cast_alt,cast_move,residue_alt,residue_move]; exact h
+  obtain ⟨w,y,z,o⟩ := extract ok
+  refine ⟨w,y,z,?_⟩
+  dsimp only [out] at o; rw [size_alt,size_move,hm,hm',norm] at o
+  linarith only [o,show ((p:ℤ)*q)^2*(n:ℤ)=(q:ℤ)^2*((p:ℤ)^2*(n:ℤ)) by ring]
+
+/-- An infinite set of progressions yielding x=4 in Sun's conjecture. -/
+theorem families (p q n : ℕ) (hp : p%4=3) (gt : 1<q) (odd : q%2=1)
+    (size : 16 ≤ n) (cls : n%8=1) (dv : (p*q)^2 ∣ n-16) :
+    ∃ w y z : ℤ, (n:ℤ)=w^2+4^2*(1+2*y^2+2*z^2) := by
+  obtain ⟨r,hr⟩ := dv
+  have eq : n=(p*q)^2*r+16 := by omega
+  have mod : (p*q)^2*r%8=1 := by omega
+  have tab : ∀ i j : Fin 8, (i.val^2*j.val)%8=1 → j.val=1 := by decide
+  have rr : r%8=1 := by
+    apply tab ⟨(p*q)%8,by omega⟩ ⟨r%8,by omega⟩
+    dsimp
+    rw [Nat.mul_mod,Nat.pow_mod] at mod
+    simpa only [Nat.mod_mul_mod] using mod
+  obtain ⟨w,y,z,o⟩ := products p q r hp gt odd rr
+  have E : (n:ℤ)=((p:ℤ)*q)^2*r+16 := by exact_mod_cast eq
   exact ⟨w,y,z,by linarith⟩
+
+/-- The four progressions from the first version are immediate instances. -/
+theorem four_progressions (i : Fin 4) {n : Nat} (hn : 16 ≤ n) (cls : n%8=1)
+    (dv : ((![9,15,21,35] : Fin 4 → Nat) i)^2 ∣ n-16) :
+    ∃ w y z : Int, (n:Int) = w^2 + 4^2*(1+2*y^2+2*z^2) := by
+  fin_cases i
+  · exact families 3 3 n (by decide) (by decide) (by decide) hn cls dv
+  · exact families 3 5 n (by decide) (by decide) (by decide) hn cls dv
+  · exact families 3 7 n (by decide) (by decide) (by decide) hn cls dv
+  · exact families 7 5 n (by decide) (by decide) (by decide) hn cls dv
 
 private theorem twoSquares {n : Nat} {w x : Int} (nx : x ≠ 0) (h : (n:Int)=w^2+x^2) : (∃ w x y z : Int, x ≠ 0 ∧ (n:Int)=w^2+x^2*(1+2*y^2+2*z^2)) :=
   ⟨w,x,0,0,nx,by simpa using h⟩
@@ -782,12 +950,12 @@ private theorem hard_size {a b n : Nat} (ha : 2 ≤ a) (h : n = 4^a*(8*b+7)+1) :
   omega
 
 /-- Reduction to squarefree inputs in the residual class. Square multiples
-of four uniform multipliers in n-16, and sums of two squares, are handled
+of the admissible products in n-16, and sums of two squares, are handled
 unconditionally by explicit witnesses. -/
 theorem reduce (base :
     ∀ n a b : Nat, 2 ≤ a → n=4^a*(8*b+7)+1 → Squarefree n →
       (¬ ∃ w x : Int, x ≠ 0 ∧ (n:Int)=w^2+x^2) →
-      (∀ i : Fin 4, ¬ (((![9,15,21,35] : Fin 4 → Nat) i))^2 ∣ n-16) → (∃ w x y z : Int, x ≠ 0 ∧ (n:Int)=w^2+x^2*(1+2*y^2+2*z^2))) : OMA.R_mo_302465_R1.H2 := by
+      (∀ p q : ℕ, p%4=3 → 1<q → q%2=1 → ¬ (p*q)^2 ∣ n-16) → (∃ w x y z : Int, x ≠ 0 ∧ (n:Int)=w^2+x^2*(1+2*y^2+2*z^2))) : OMA.R_mo_302465_R1.H2 := by
   intro n hard
   obtain ⟨a,b,ha,eq⟩ := hard
   obtain ⟨size,cl⟩ := hard_size ha eq
@@ -804,11 +972,11 @@ theorem reduce (base :
       have cases : u=0 ∨ u=1 := by omega
       rcases cases with rfl|rfl <;> norm_num at e <;> omega
     have se : s = 4^u*(8*v+7)+1 := by omega
-    by_cases hit : ∃ i : Fin 4, (((![9,15,21,35] : Fin 4 → Nat) i))^2 ∣ s-16
-    · obtain ⟨i,div⟩ := hit
-      obtain ⟨w,y,z,h⟩ := four_progressions i (hard_size high se).1 sc div
+    by_cases pairHit : ∃ p q : ℕ, p%4=3 ∧ 1<q ∧ q%2=1 ∧ (p*q)^2 ∣ s-16
+    · obtain ⟨p,q,hp,gt,odd,dvd⟩ := pairHit
+      obtain ⟨w,y,z,h⟩ := families p q s hp gt odd (hard_size high se).1 sc dvd
       exact ⟨w,4,y,z,by decide,h⟩
-    · exact base s u v high se sf both (fun i hi => hit ⟨i,hi⟩)
+    · exact base s u v high se sf both (fun p q hp gt odd dvd => pairHit ⟨p,q,hp,gt,odd,dvd⟩)
   · obtain ⟨A,B,C,h⟩ := OMAmo302465R1H1Legendre.legendre_three_squares (s-1) (fun u v e => bad ⟨u,v,e⟩)
     have e : s=1+A^2+B^2+C^2 := by omega
     exact oneSquare (by exact_mod_cast e : (s:Int)=1+(A:Int)^2+(B:Int)^2+(C:Int)^2)
@@ -819,18 +987,10 @@ end
 theorem main : H1 → H2 → OMA.R_mo_302465_R1.H2 := by
   intro small large
   apply reduce
-  intro n a b le eq sf noSum missed
-  have none : ∀ m ∈ [9,15,21,35], ¬ m^2 ∣ n-16 := by
-    intro m hm
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hm
-    rcases hm with rfl|rfl|rfl|rfl
-    · exact missed 0
-    · exact missed 1
-    · exact missed 2
-    · exact missed 3
+  intro n a b le eq sf noSum missedProducts
   by_cases two : a=2
   · subst a
-    exact small n b (by norm_num at eq; omega) sf noSum none
-  · exact large n a b (by omega) eq sf noSum none
+    exact small n b (by norm_num at eq; omega) sf noSum missedProducts
+  · exact large n a b (by omega) eq sf noSum missedProducts
 
 end OMA.R_mo_302465_R1_H2_R2
