@@ -6844,6 +6844,7 @@ set_option maxRecDepth 4096 in
 theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     (hExcluded : ∀ y ∈ ([3, 7, 17, 67, 83, 331, 661] : List ℕ), y ∉ P) : False := by
   apply chunkKill292 C
+  change St P [] [3, 7, 17, 67, 83, 331, 661] 3
   refine ⟨by simp, by simp, hExcluded, ?_⟩
   intro p hp hp3
   have hpp := (C.hP p hp).1
