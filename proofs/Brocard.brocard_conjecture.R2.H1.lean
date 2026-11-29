@@ -162,3 +162,4 @@ theorem OMA.solution : OMA.R_Brocard_brocard_conjecture_R2.H1 := by
   · show 4 ≤ ((Finset.Ioo (173 ^ 2) (179 ^ 2)).filter Nat.Prime).card
     exact OMA.BroR2H1.four _ _ 29947 29959 29983 29989 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
