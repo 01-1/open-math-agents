@@ -184,3 +184,5 @@ end A205573Aux
 open OMA.S_oeis_a205573 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a205573.main := by
   refine ⟨fun n j h => A205573Aux.part1 n j h, fun j => ⟨j, fun n hn => A205573Aux.part1 n j (by omega)⟩⟩
+
+-- The statement statements/oeis-a205573.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
