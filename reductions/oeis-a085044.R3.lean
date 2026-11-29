@@ -183,6 +183,84 @@ all the scalar candidates on an arithmetic progression of positive density.
 Removing the density-zero success sets of the other formulas completes
 the proof. This argument places no restriction on searches or on
 constructions that use the factorization of the input.
+
+## A positive proportion of exponents for each fixed odd part of the root
+
+Fix an odd m > 0 and put M = τ(m²), the product of 2v_q(m)+1 over q|m.
+Let E range over positive integers. The E for which 4^E m² has a witness
+have positive lower natural density. This holds in particular for m = 1.
+The analytic input in this argument is unconditional. It is used in the
+written proof below. Lean checks the rescaling and the finite-multiplier
+implication in rescale_square_seed and exponent_cover.
+
+Choose C from 130,134,138 so that 3 divides M+C. More generally any
+C > 128 congruent to 2 modulo 4 with 3 dividing M+C works. Put
+b = ((M+C)/3−1)/2, a positive integer. Choose an odd prime r not dividing
+m such that 3 divides mr. For any h > 0 put B = 2^h m and A = r^b.
+
+Apply the almost-prime sieve at prime arguments to (Az−B)(Az+B).
+The two linear polynomials are primitive and have different roots.
+Neither vanishes on a unit at 2 or 3, since each of these primes divides
+exactly one of A,B. At every other prime there are at most two roots on
+units, fewer than the number of units. For all sufficiently large X the
+sieve gives at least a constant times X/(log X)^3 primes p in (X,2X]
+with Ω((Ap−B)(Ap+B)) ≤ 7, counting prime factors with multiplicity.
+This is the Diamond–Halberstam bound in Table 2, row 2, column 1, of
+Franze and Kao, https://arxiv.org/pdf/1812.11280, with their Theorem 1.
+The constants may depend on A and B. At most O_{A,B}(sqrt X) choices
+make either linear form a square. Discard these and p dividing 2mr.
+
+The two factors of x = (Ap−B)(Ap+B) are odd, positive, coprime and
+nonsquare. Coprimality follows since their gcd divides 2B and both are
+coprime to 2B. Put y = (Ap)², so y−x = 4^h m² and τ(y) = 3(2b+1) = M+C.
+The prime exponents of x sum to at most seven and at least two of them
+are odd, one from each factor. Enumerating the partitions of 2 through 7
+with at least two odd parts gives the following possibilities for V = τ(x).
+
+    4, 8, 12, 16, 20, 24, 32, 36, 40, 48, 64, 72, 96, 128
+
+Let D consist of the fourteen values d = (C−V)/2. All are positive odd
+integers. Let L be their lcm. For an arbitrary positive odd t, use the
+sieve with h = Lt. Whatever d it supplies, the integer (L/d)tM is odd.
+Define s by 2s+1 = (L/d)tM, set E = h+s and take k = 4^s x.
+Adjoining 4^s to either odd endpoint multiplies its divisor count by
+2s+1. Thus τ(4^E m²+k)−τ(k) = (2s+1)(M+2d) = (2E+1)M = τ(4^E m²).
+
+Write c_d = 2L+(L/d)M, so 2E+1 = c_d t. Every positive odd t produces a
+solved exponent, and each E comes from at most |D| choices of t. Counting
+positive odd t up to (2X+1)/max c_d proves a lower density of at least
+1/(|D| max c_d). For m = 1 we can take C = 134 and
+D = {3,19,31,35,43,47,49,51,55,57,59,61,63,65}. This gives
+L = 22964500715161005 and max c_d = 53583835002042345. The sieve chooses d,
+so this proves coverage of many exponents while leaving prescribed E open.
+In fact 2E+1 = (L/d)(2d+1)t is always composite for this choice at m = 1.
+The exact tests below also reach exponents for which 2E+1 is prime.
+
+There is also a bound on the gaps. Given large X, choose an admissible C
+within 12 of X^(1/16). Then L ≤ (C/2)^14. Choose h, a positive odd multiple
+of L, nearest to (X+1/2)/(1+M/C). It differs from that number by at most L
+for sufficiently large X. The construction gives E = h(1+M/(C−V))−1/2.
+Since V ≤ 128, we have |E−X| = O_m(L+X/C²) = O_m(X^(7/8)). Each application
+of the sieve fixes h and C before allowing the prime search to grow.
+
+For a prescribed even a there is an unconditional approximation as well.
+Put T = τ(a²), choose C from 60,64,68 with 3 dividing T+C, and use the
+same sieve with B = a, 3 dividing ar and r coprime to a. With
+b = ((T+C)/3−1)/2 and A = r^b, there are infinitely many k = (Ap−a)(Ap+a)
+for which τ(a²+k)−τ(k)−T = C−V is divisible by four and has absolute
+value at most 68.
+
+## Exact tests for a prescribed square
+
+For T = τ(a²), let u be the member of {1,2,3} with 3 dividing T+4u.
+Choose distinct odd primes r,s coprime to a with 3 dividing ar and s > 3.
+Put A = r^(((T+4u)/3−1)/2) and S = s^(u−1). Search for a prime p different
+from r such that P = (Ap−a)/S and Q = Ap+a are distinct primes other than s.
+Then k = SPQ has 4u divisors and a²+k = (Ap)² has T+4u divisors.
+The proof of factored_square_target checks the resulting witness given the
+prime certificates. An exact witness for 4^e also gives one for (2^e m)²
+by multiplying it by m² whenever m is odd and coprime to both endpoints.
+For a prescribed e, existence of a suitable prime triple remains unproved.
 -/
 
 namespace OMA.R_oeis_a085044_R3
@@ -326,6 +404,69 @@ theorem square_prime_triple {a b r s p q t : ℕ}
   have eq : a^2+s^b*p*t = (r^b*q)^2 := by rw [upper, ← lower]; ring
   have lhs := ((Nat.coprime_primes hs hp).mpr sp).pow_left b
   have rhs := (((Nat.coprime_primes hs ht).mpr st).pow_left b).mul_left
+    ((Nat.coprime_primes hp ht).mpr pt)
+  have sq := (((Nat.coprime_primes hr hq).mpr rq).pow_left (b*2)).pow_right 2
+  have kp := card_prime_power hp 1
+  have kt := card_prime_power ht 1
+  simp only [pow_one] at kp kt
+  refine ⟨Nat.mul_pos (Nat.mul_pos (pow_pos hs.pos _) hp.pos) ht.pos, ?_⟩
+  rw [eq, mul_pow, ← pow_mul, sq.card_divisors_mul, rhs.card_divisors_mul,
+    lhs.card_divisors_mul, card_prime_power hr, card_prime_power hq,
+    card_prime_power hs, kp, kt]
+  omega
+
+/-- Rescale odd endpoints so that their divisor-count difference equals the divisor
+count of their new gap. -/
+theorem rescale_square_seed {m h s d x y : ℕ} (hm : Odd m) (hx : Odd x) (hy : Odd y)
+    (gap : 4^h*m^2+x = y)
+    (diff : y.divisors.card = x.divisors.card+(m^2).divisors.card+2*d)
+    (adjust : (2*s+1)*d = h*(m^2).divisors.card) :
+    1 ≤ 4^s*x ∧ (4^(h+s)*m^2).divisors.card+(4^s*x).divisors.card =
+      (4^(h+s)*m^2+4^s*x).divisors.card := by
+  have card (j z : ℕ) (hz : Odd z) :
+      (4^j*z).divisors.card = (2*j+1)*z.divisors.card := by
+    have four : (4:ℕ)^j = 2^(2*j) := by rw [pow_mul]; norm_num
+    rw [four, dyadic _ hz]
+  have positive : 0 < x := Nat.pos_of_ne_zero (by rintro rfl; simp at hx)
+  have scaled : 4^(h+s)*m^2+4^s*x = 4^s*y := by rw [← gap, pow_add]; ring
+  refine ⟨Nat.mul_pos (by positivity) positive, ?_⟩
+  rw [scaled, card _ _ hm.pow, card _ _ hx, card _ _ hy, diff]
+  nlinarith only [adjust]
+
+/-- A bounded set of seed differences yields a finite set of multipliers covering
+every odd parameter. The seed supplied for each h may vary with h. -/
+theorem exponent_cover {m L : ℕ} (D : Finset ℕ) (hm : Odd m)
+    (count : Odd (m^2).divisors.card) (hL : Odd L) (divs : ∀ d ∈ D, d ∣ L)
+    (seed : ∀ h : ℕ, 0 < h → ∃ d ∈ D, ∃ x y : ℕ, Odd x ∧ Odd y ∧
+      4^h*m^2+x = y ∧ y.divisors.card = x.divisors.card+(m^2).divisors.card+2*d)
+    (t : ℕ) (ht : Odd t) :
+    ∃ d ∈ D, ∃ E k : ℕ, 2*E+1 = (2*L+L/d*(m^2).divisors.card)*t ∧
+      1 ≤ k ∧ (4^E*m^2).divisors.card+k.divisors.card = (4^E*m^2+k).divisors.card := by
+  have oddPos {u : ℕ} (hu : Odd u) : 0 < u :=
+    Nat.pos_of_ne_zero (by rintro rfl; simp at hu)
+  obtain ⟨d, hd, x, y, hx, hy, gap, diff⟩ := seed (L*t) (Nat.mul_pos (oddPos hL) (oddPos ht))
+  obtain ⟨g, hg⟩ := divs d hd
+  obtain ⟨hdOdd, hgOdd⟩ := Nat.odd_mul.mp (hg ▸ hL : Odd (d*g))
+  have quotient : L/d = g := by rw [hg, Nat.mul_div_cancel_left _ (oddPos hdOdd)]
+  obtain ⟨s, hs⟩ := (hgOdd.mul ht).mul count
+  have adjust : (2*s+1)*d = L*t*(m^2).divisors.card := by rw [← hs, hg]; ring
+  refine ⟨d, hd, L*t+s, 4^s*x, ?_, rescale_square_seed hm hx hy gap diff adjust⟩
+  calc
+    2*(L*t+s)+1 = 2*L*t+(2*s+1) := by ring
+    _ = (2*L+L/d*(m^2).divisors.card)*t := by rw [← hs, quotient]; ring
+
+/-- A prescribed square has a witness whenever the three displayed prime factors
+are certified. The two fixed prime powers have independent exponents. -/
+theorem factored_square_target {a b l r s p q t : ℕ}
+    (count : (a^2).divisors.card+4*(l+1) = 3*(2*b+1))
+    (hr : r.Prime) (hs : s.Prime) (hp : p.Prime) (hq : q.Prime) (ht : t.Prime)
+    (rq : r ≠ q) (sp : s ≠ p) (st : s ≠ t) (pt : p ≠ t)
+    (lower : s^l*p+a = r^b*q) (upper : t = r^b*q+a) :
+    1 ≤ s^l*p*t ∧ (a^2).divisors.card+(s^l*p*t).divisors.card =
+      (a^2+s^l*p*t).divisors.card := by
+  have eq : a^2+s^l*p*t = (r^b*q)^2 := by rw [upper, ← lower]; ring
+  have lhs := ((Nat.coprime_primes hs hp).mpr sp).pow_left l
+  have rhs := (((Nat.coprime_primes hs ht).mpr st).pow_left l).mul_left
     ((Nat.coprime_primes hp ht).mpr pt)
   have sq := (((Nat.coprime_primes hr hq).mpr rq).pow_left (b*2)).pow_right 2
   have kp := card_prime_power hp 1
