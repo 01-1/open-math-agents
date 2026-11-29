@@ -125,3 +125,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a351899.main := by
   rw [← pow_mul] at this
   exact this
 
+
+-- The statement statements/oeis-a351899.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
