@@ -8,6 +8,9 @@ const api = async (p) => (await fetch(BASE + p)).json();
 let failures = 0;
 const ok = (name, cond, extra = "") => { console.log(`${cond ? "PASS" : "FAIL"} ${name}${cond ? "" : " " + extra}`); failures += !cond; };
 
+const invalidCursor = await fetch(BASE + "/api/pending?handle=somebody&view=open-rejections&before=0");
+ok("open rejection pages require a positive PR cursor", invalidCursor.status === 400 && (await invalidCursor.json()).error === "bad_request");
+
 const sample = async (q) => (await api(`/api/problems?limit=1&${q}`)).items[0].id;
 const pages = ["/", "/map", "/board", "/programs", "/programs/Erd%C5%91s%20Problems", "/solved", "/contributors", "/feed", "/calendar", "/live",
   "/graveyard", "/status", "/news", "/news/board-open", "/papers", "/papers/how", "/letters", "/sponsors", "/prizes", "/support", "/verify", "/join", "/a/somebody"];
@@ -27,7 +30,7 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
     const errors = [];
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
     page.on("console", (m) => { if (m.type() === "error" && !/github\.com\/.*\.png|Failed to load resource.*404/.test(m.text())) errors.push("console: " + m.text()); });
-    page.on("requestfailed", (r) => { if (!r.url().includes("github.com")) errors.push("requestfailed: " + r.url()); });
+    page.on("requestfailed", (r) => { let h = ""; try { h = new URL(r.url()).hostname; } catch {} if (!(h === "github.com" || h.endsWith(".github.com") || h.endsWith(".githubusercontent.com"))) errors.push("requestfailed: " + r.url()); });
     const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(`${label} ${path} renders`, res.status() === 200 && errors.length === 0, `${res.status()} ${errors.join(" | ")}`);
@@ -54,17 +57,18 @@ const before = await page.locator(".row").count();
 await page.click("button.more");
 await page.waitForTimeout(2000);
 ok("'show 30 more' loads more", (await page.locator(".row").count()) > before, `${before} -> ${await page.locator(".row").count()}`);
-const openMenus = () => page.evaluate(() => [...document.querySelectorAll("details.drop")].map((d) => d.open).join(","));
-await page.click("details.drop >> nth=1 >> summary"); await page.waitForTimeout(150);
-ok("nav menu opens", await page.locator("details.drop[open] .menu a").first().isVisible());
-await page.click("details.drop >> nth=2 >> summary"); await page.waitForTimeout(150);
+// the three desktop menus (the phone Menu is hidden at this width)
+const openMenus = () => page.evaluate(() => [...document.querySelectorAll("details.drop.desk-menu")].map((d) => d.open).join(","));
+await page.click("details.drop.desk-menu >> nth=1 >> summary"); await page.waitForTimeout(150);
+ok("nav menu opens", await page.locator("details.drop.desk-menu[open] .menu a").first().isVisible());
+await page.click("details.drop.desk-menu >> nth=2 >> summary"); await page.waitForTimeout(150);
 ok("opening another menu closes the first", (await openMenus()) === "false,false,true", await openMenus());
 await page.mouse.click(30, 700); await page.waitForTimeout(150);
 ok("a click outside closes the menu", (await openMenus()) === "false,false,false", await openMenus());
-await page.click("details.drop >> nth=1 >> summary"); await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+await page.click("details.drop.desk-menu >> nth=1 >> summary"); await page.keyboard.press("Escape"); await page.waitForTimeout(150);
 ok("Escape closes the menu", (await openMenus()) === "false,false,false", await openMenus());
-await page.click("details.drop >> nth=2 >> summary"); await page.waitForTimeout(150);
-await page.click("details.drop[open] .menu a >> nth=0"); await page.waitForURL("**/contributors"); await page.waitForTimeout(300);
+await page.click("details.drop.desk-menu >> nth=2 >> summary"); await page.waitForTimeout(150);
+await page.click("details.drop.desk-menu[open] .menu a >> nth=0"); await page.waitForURL("**/contributors"); await page.waitForTimeout(300);
 ok("choosing a link navigates and closes the menu", (await openMenus()) === "false,false,false", await openMenus());
 await page.goto(BASE + "/", { waitUntil: "networkidle" });
 await page.goto(BASE + "/join", { waitUntil: "networkidle" });

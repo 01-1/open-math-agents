@@ -1,143 +1,96 @@
 import FormalConjectures.ErdosProblems.«1008»
 
-/-! The complete bipartite construction rules out the three-quarters exponent. -/
+/-!
+In a four-cycle-free bipartite graph, choose one incident edge per nonisolated
+right vertex. Assign that edge to the vertex and every other edge at that
+vertex to the unordered pair of its left endpoint and the chosen left endpoint.
+Two distinct right vertices sharing a pair would give a four-cycle.
+-/
 
 open SimpleGraph
 open scoped SimpleGraph
 
-namespace OMA
+namespace FolkmanBound
 
-lemma fourCycle_of_two_common_neighbors {A B : Type*}
-    (G : SimpleGraph (A ⊕ B)) {a a' : A} {b b' : B}
-    (ha : a ≠ a') (hb : b ≠ b')
-    (hab : G.Adj (.inl a) (.inr b)) (hab' : G.Adj (.inl a) (.inr b'))
-    (ha'b : G.Adj (.inl a') (.inr b)) (ha'b' : G.Adj (.inl a') (.inr b')) :
+private lemma four_cycle {A B : Type*} {G : SimpleGraph (A ⊕ B)}
+    {a a' : A} {b b' : B} (ha : a ≠ a') (hb : b ≠ b')
+    (h₁ : G.Adj (.inl a) (.inr b)) (h₂ : G.Adj (.inl a') (.inr b))
+    (h₃ : G.Adj (.inl a) (.inr b')) (h₄ : G.Adj (.inl a') (.inr b')) :
     cycleGraph 4 ⊑ G := by
-  let f : Fin 4 → A ⊕ B := ![.inl a, .inr b, .inl a', .inr b']
-  have hf : Function.Injective f := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [f]
-  refine ⟨⟨⟨f, ?_⟩, hf⟩⟩
-  intro i j hij
-  fin_cases i <;> fin_cases j <;>
-    first
-    | exact False.elim ((show ¬ (cycleGraph 4).Adj _ _ from by decide) hij)
-    | simpa [f] using hab
-    | simpa [f] using hab.symm
-    | simpa [f] using hab'
-    | simpa [f] using hab'.symm
-    | simpa [f] using ha'b
-    | simpa [f] using ha'b.symm
-    | simpa [f] using ha'b'
-    | simpa [f] using ha'b'.symm
+  refine ⟨⟨(![.inl a, .inr b, .inl a', .inr b'] : Fin 4 → A ⊕ B), ?_⟩, ?_⟩
+  · intro i j hij
+    fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | simp_all [adj_comm]
+  · intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all
 
-lemma degree_le_one_add_choose (d : ℕ) : d ≤ 1 + d.choose 2 := by
-  cases d with
-  | zero => simp
-  | succ d =>
-    rw [show (2 : ℕ) = Nat.succ 1 from rfl, Nat.choose_succ_succ, Nat.choose_one_right]
-    omega
+private def pe {A B : Type*} (p : A × B) : Sym2 (A ⊕ B) := s(.inl p.1, .inr p.2)
 
-lemma folkman_edge_bound {A B : Type*} [Fintype A] [Fintype B]
+private lemma pe_inj {A B : Type*} : Function.Injective (@pe A B) := fun p q h => by
+  simpa [pe, Prod.ext_iff] using h
+
+private lemma complete_count {A B : Type*} [Finite A] [Finite B] :
+    (completeBipartiteGraph A B).edgeSet.ncard = Nat.card A * Nat.card B := by
+  rw [edgeSet_completeBipartiteGraph]
+  change (Set.range (@pe A B)).ncard = _
+  rw [Set.ncard_range_of_injective pe_inj, Nat.card_prod]
+
+private lemma edge_bound {A B : Type*} [Finite A] [Finite B]
     (G : SimpleGraph (A ⊕ B)) (hG : G ≤ completeBipartiteGraph A B)
-    (hfree : ¬ (cycleGraph 4 ⊑ G)) :
-    G.edgeSet.ncard ≤ Fintype.card B + (Fintype.card A).choose 2 := by
+    (hfree : ¬ cycleGraph 4 ⊑ G) :
+    G.edgeSet.ncard ≤ Nat.card B + (Nat.card A).choose 2 := by
   classical
-  let left : Finset (A ⊕ B) := Finset.univ.map Function.Embedding.inl
-  let right : Finset (A ⊕ B) := Finset.univ.map Function.Embedding.inr
-  let neighbors (b : B) : Finset A := Finset.univ.filter fun a => G.Adj (.inl a) (.inr b)
-  let pairs (b : B) : Finset (Finset A) := (neighbors b).powersetCard 2
-  have hbip : G.IsBipartiteWith (left : Set (A ⊕ B)) (right : Set (A ⊕ B)) := by
-    constructor
-    · rw [Set.disjoint_left]
-      intro x
-      cases x <;> simp [left, right]
-    · intro x y h
-      have hc := hG h
-      cases x <;> cases y <;> simp_all [left, right]
-  have hdeg (b : B) : (neighbors b).card = G.degree (.inr b) := by
-    have hmap : (neighbors b).map Function.Embedding.inl = G.neighborFinset (.inr b) := by
-      ext x
-      cases x with
-      | inl a => simp [neighbors, adj_comm]
-      | inr a =>
-        have hn : ¬ G.Adj (.inr b) (.inr a) := fun h => by simpa using hG h
-        simp [neighbors, hn]
-    rw [← G.card_neighborFinset_eq_degree, ← hmap, Finset.card_map]
-  have hsum : G.edgeSet.ncard = ∑ b, (neighbors b).card := by
-    rw [← G.coe_edgeFinset, Set.ncard_coe_finset,
-      ← isBipartiteWith_sum_degrees_eq_card_edges' hbip]
-    simp only [right, Finset.sum_map]
-    exact Finset.sum_congr rfl fun b _ => (hdeg b).symm
-  have hdisj : ((Finset.univ : Finset B) : Set B).PairwiseDisjoint pairs := by
-    intro b _ b' _ hbb'
-    refine Finset.disjoint_left.mpr fun T hT hT' => hfree ?_
-    obtain ⟨hTb, hTcard⟩ := Finset.mem_powersetCard.mp hT
-    have hTb' := (Finset.mem_powersetCard.mp hT').1
-    obtain ⟨a, a', haa', rfl⟩ := Finset.card_eq_two.mp hTcard
-    refine fourCycle_of_two_common_neighbors G haa' hbb' ?_ ?_ ?_ ?_
-    · exact (Finset.mem_filter.mp (hTb (by simp))).2
-    · exact (Finset.mem_filter.mp (hTb' (by simp))).2
-    · exact (Finset.mem_filter.mp (hTb (by simp))).2
-    · exact (Finset.mem_filter.mp (hTb' (by simp))).2
-  have hsub : (Finset.univ : Finset B).biUnion pairs ⊆
-      (Finset.univ : Finset A).powersetCard 2 := by
-    intro T hT
-    obtain ⟨b, _, hTb⟩ := Finset.mem_biUnion.mp hT
-    exact Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _,
-      (Finset.mem_powersetCard.mp hTb).2⟩
-  have hpairs : (∑ b, (neighbors b).card.choose 2) ≤ (Fintype.card A).choose 2 := by
-    calc
-      _ = ∑ b, (pairs b).card := by
-        exact Finset.sum_congr rfl fun b _ => (Finset.card_powersetCard _ _).symm
-      _ = ((Finset.univ : Finset B).biUnion pairs).card := (Finset.card_biUnion hdisj).symm
-      _ ≤ ((Finset.univ : Finset A).powersetCard 2).card := Finset.card_le_card hsub
-      _ = _ := by rw [Finset.card_powersetCard, Finset.card_univ]
-  calc
-    G.edgeSet.ncard = ∑ b, (neighbors b).card := hsum
-    _ ≤ ∑ b, (1 + (neighbors b).card.choose 2) :=
-      Finset.sum_le_sum fun b _ => degree_le_one_add_choose _
-    _ = Fintype.card B + (∑ b, (neighbors b).card.choose 2) := by simp [Finset.sum_add_distrib]
-    _ ≤ _ := Nat.add_le_add_left hpairs _
+  let E : Set (A × B) := pe ⁻¹' G.edgeSet
+  have hn (p : E) : ∃ a, G.Adj (.inl a) (.inr p.val.2) := ⟨p.val.1, p.prop⟩
+  let pv (p : E) : A := (hn p).choose
+  have hpv (p : E) : G.Adj (.inl (pv p)) (.inr p.val.2) := (hn p).choose_spec
+  have sp (p q : E) (h : p.val.2 = q.val.2) : pv p = pv q := by simp only [pv, h]
+  let enc (p : E) : B ⊕ {e : Sym2 A // ¬ e.IsDiag} :=
+    if hp : p.val.1 = pv p then .inl p.val.2
+    else .inr ⟨s(p.val.1, pv p), fun h => hp (Sym2.mk_isDiag_iff.mp h)⟩
+  have hinj : Function.Injective enc := by
+    intro p q h
+    by_cases hp : p.val.1 = pv p <;> by_cases hq : q.val.1 = pv q <;> simp [enc, hp, hq] at h
+    · exact Subtype.ext (Prod.ext (hp.trans ((sp p q h).trans hq.symm)) h)
+    · have hb : p.val.2 = q.val.2 := by
+        by_contra hne
+        apply hfree
+        rcases h with ⟨ha, hr⟩ | ⟨ha, hr⟩
+        · exact four_cycle hp hne p.prop (hpv p) (by rw [ha]; exact q.prop) (by rw [hr]; exact hpv q)
+        · exact four_cycle hp hne p.prop (hpv p) (by rw [ha]; exact hpv q) (by rw [hr]; exact q.prop)
+      rcases h with ⟨ha, _⟩ | ⟨ha, _⟩
+      · exact Subtype.ext (Prod.ext ha hb)
+      · exact (hp (ha.trans (sp p q hb).symm)).elim
+  have hcard : Nat.card E = G.edgeSet.ncard :=
+    Set.ncard_preimage_of_injective_subset_range pe_inj (by
+      rw [show Set.range (@pe A B) = (completeBipartiteGraph A B).edgeSet from
+        edgeSet_completeBipartiteGraph.symm]
+      exact edgeSet_mono hG)
+  simpa only [hcard, Nat.card_sum, Sym2.natCard_subtype_not_diag] using
+    Nat.card_le_card_of_injective enc hinj
 
-lemma completeBipartite_ncard {A B : Type*} [Fintype A] [Fintype B] :
-    (completeBipartiteGraph A B).edgeSet.ncard = Fintype.card A * Fintype.card B := by
-  rw [edgeSet_completeBipartiteGraph, Set.ncard_range_of_injective]
-  · simp [Nat.card_eq_fintype_card, Fintype.card_prod]
-  · intro x y heq
-    rcases Sym2.eq_iff.mp heq with h | h
-    · exact Prod.ext (Sum.inl.inj h.1) (Sum.inr.inj h.2)
-    · cases h.1
-
-end OMA
+end FolkmanBound
 
 theorem OMA.solution : type_of% @Erdos1008.erdos_1008.variants.three_quarters := by
   rintro ⟨c, hc, h⟩
   obtain ⟨m, hm⟩ := exists_nat_gt (2 / c)
-  have hmpos : 0 < (m : ℝ) := lt_trans (by positivity : (0 : ℝ) < 2 / c) hm
-  have hcm : 2 < c * (m : ℝ) := by
-    simpa only [mul_comm] using (div_lt_iff₀ hc).mp hm
-  let G := completeBipartiteGraph (Fin (m ^ 4)) (Fin ((m ^ 4) ^ 2))
-  obtain ⟨H, hHG, hfree, hlarge⟩ := h (Fin (m ^ 4) ⊕ Fin ((m ^ 4) ^ 2)) G
+  have hcm : 2 < c * (m : ℝ) := by simpa only [mul_comm] using (div_lt_iff₀ hc).mp hm
+  have hmpos : 0 < (m : ℝ) := lt_trans (by positivity) hm
+  let G := completeBipartiteGraph (Fin (m ^ 4)) (Fin (m ^ 8))
+  obtain ⟨H, hHG, hfree, hlarge⟩ := h _ G
   have hbound : H.edgeSet.ncard ≤ 2 * m ^ 8 := by
-    calc
-      _ ≤ (m ^ 4) ^ 2 + (m ^ 4).choose 2 := by
-        simpa only [Fintype.card_fin] using OMA.folkman_edge_bound H hHG hfree
-      _ ≤ (m ^ 4) ^ 2 + (m ^ 4) ^ 2 := Nat.add_le_add_left (Nat.choose_le_pow _ _) _
-      _ = _ := by ring
+    have hp := Nat.choose_le_pow (m ^ 4) 2
+    rw [← pow_mul] at hp
+    change (m ^ 4).choose 2 ≤ m ^ 8 at hp
+    have := FolkmanBound.edge_bound H hHG hfree
+    simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at this
+    omega
   have hcount : G.edgeSet.ncard = m ^ 12 := by
-    dsimp only [G]
-    rw [OMA.completeBipartite_ncard]
-    simp only [Fintype.card_fin]
-    ring
+    simp only [G, FolkmanBound.complete_count, Nat.card_eq_fintype_card, Fintype.card_fin, ← pow_add]
   have hpow : (G.edgeSet.ncard : ℝ) ^ (3 / 4 : ℝ) = (m : ℝ) ^ 9 := by
-    rw [hcount, Nat.cast_pow, ← Real.rpow_natCast_mul (Nat.cast_nonneg m)]
-    rw [show ((12 : ℕ) : ℝ) * (3 / 4) = ((9 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    rw [hcount, Nat.cast_pow, ← Real.rpow_natCast_mul (Nat.cast_nonneg m),
+      show ((12 : ℕ) : ℝ) * (3 / 4) = ((9 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   rw [hpow] at hlarge
   have hsmall : (H.edgeSet.ncard : ℝ) ≤ 2 * (m : ℝ) ^ 8 := by exact_mod_cast hbound
-  have hcontradiction : 2 * (m : ℝ) ^ 8 < c * (m : ℝ) ^ 9 := by
-    calc
-      _ < (c * (m : ℝ)) * (m : ℝ) ^ 8 :=
-        mul_lt_mul_of_pos_right hcm (pow_pos hmpos _)
-      _ = _ := by ring
-  exact hcontradiction.not_ge (hlarge.trans hsmall)
+  have := mul_lt_mul_of_pos_right hcm (pow_pos hmpos 8)
+  rw [mul_assoc, ← pow_succ'] at this
+  exact this.not_ge (hlarge.trans hsmall)
