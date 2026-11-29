@@ -21,22 +21,22 @@ open scoped BigOperators
 private lemma cs_bounded {ι : Type*} [Fintype ι] (u v : ι → ℝ) (hu : ∀ i, |u i| ≤ 1) :
     (∑ i : ι, u i * v i) ^ 2 ≤ (Fintype.card ι : ℝ) * ∑ i : ι, v i ^ 2 := by
   have hcs : (∑ i : ι, u i * v i) ^ 2 ≤ (∑ i : ι, u i ^ 2) * (∑ i : ι, v i ^ 2) :=
-    Finset.sum_mul_sq_le_sq_mul_sq Finset.univ u v
+    sum_mul_sq_le_sq_mul_sq univ u v
   have hu2 : ∑ i : ι, u i ^ 2 ≤ (Fintype.card ι : ℝ) := by
     calc
       ∑ i : ι, u i ^ 2 ≤ ∑ _i : ι, (1 : ℝ) := by
-        refine Finset.sum_le_sum fun i _ => ?_
+        refine sum_le_sum fun i _ => ?_
         have h := abs_le.mp (hu i)
         nlinarith
       _ = (Fintype.card ι : ℝ) := by simp
-  have hv_nn : 0 ≤ ∑ i : ι, v i ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hv_nn : 0 ≤ ∑ i : ι, v i ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
   exact hcs.trans (mul_le_mul_of_nonneg_right hu2 hv_nn)
 
 private lemma sum_sq_shift {G : Type*} [AddCommGroup G] [Fintype G] (φ : G → ℝ) :
     (∑ d : G, φ d) ^ 2 = ∑ d : G, ∑ h : G, φ d * φ (d + h) := by
-  rw [sq, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun d _ => ?_
-  rw [Finset.mul_sum]
+  rw [sq, sum_mul]
+  refine sum_congr rfl fun d _ => ?_
+  rw [mul_sum]
   exact (Fintype.sum_equiv (Equiv.addLeft d) _ _ fun _ => rfl).symm
 
 private lemma mul_bij_sum {p : ℕ} [Fact p.Prime] {c : ZMod p} (hc : c ≠ 0) (φ : ZMod p → ℝ) :
@@ -81,22 +81,22 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
         (∑ d : ZMod p, f (y - c₁ * d) * u₂ (y + (c₂ - c₁) * d) *
           u₃ (y + (c₃ - c₁) * d) * u₄ (y + (c₄ - c₁) * d)) := by
       dsimp only [S]
-      rw [Finset.sum_comm]
+      rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ x : ZMod p,
             f x * u₁ (x + c₁ * d) * u₂ (x + c₂ * d) * u₃ (x + c₃ * d) * u₄ (x + c₄ * d) =
           ∑ d : ZMod p, ∑ y : ZMod p,
             u₁ y * (f (y - c₁ * d) * u₂ (y + (c₂ - c₁) * d) *
               u₃ (y + (c₃ - c₁) * d) * u₄ (y + (c₄ - c₁) * d)) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (c₁ * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
+        refine sum_congr rfl fun y _ => ?_
         have e1 : y - c₁ * d + c₁ * d = y := by ring
         have e2 : y - c₁ * d + c₂ * d = y + (c₂ - c₁) * d := by ring
         have e3 : y - c₁ * d + c₃ * d = y + (c₃ - c₁) * d := by ring
         have e4 : y - c₁ * d + c₄ * d = y + (c₄ - c₁) * d := by ring
         rw [e1, e2, e3, e4]; ring
-      rw [hre, Finset.sum_comm]
-      exact Finset.sum_congr rfl fun y _ => (Finset.mul_sum _ _ _).symm
+      rw [hre, sum_comm]
+      exact sum_congr rfl fun y _ => (mul_sum _ _ _).symm
     have hcs1 : S ^ 2 ≤ (p : ℝ) * ∑ y : ZMod p,
         (∑ d : ZMod p, f (y - c₁ * d) * u₂ (y + (c₂ - c₁) * d) *
           u₃ (y + (c₃ - c₁) * d) * u₄ (y + (c₄ - c₁) * d)) ^ 2 := by
@@ -108,38 +108,21 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
         (∑ d : ZMod p, f (y - c₁ * d) * u₂ (y + (c₂ - c₁) * d) *
           u₃ (y + (c₃ - c₁) * d) * u₄ (y + (c₄ - c₁) * d)) ^ 2 = T₁ := by
       simp_rw [sum_sq_shift]
-      rw [Finset.sum_comm]
+      rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ y : ZMod p, ∑ h₁ : ZMod p,
             (f (y - c₁ * d) * u₂ (y + (c₂ - c₁) * d) * u₃ (y + (c₃ - c₁) * d) * u₄ (y + (c₄ - c₁) * d)) *
             (f (y - c₁ * (d + h₁)) * u₂ (y + (c₂ - c₁) * (d + h₁)) *
               u₃ (y + (c₃ - c₁) * (d + h₁)) * u₄ (y + (c₄ - c₁) * (d + h₁))) =
           ∑ d : ZMod p, ∑ x : ZMod p, ∑ h₁ : ZMod p,
             F₁ h₁ x * U₂ h₁ (x + c₂ * d) * U₃ h₁ (x + c₃ * d) * U₄ h₁ (x + c₄ * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_add_sum (c₁ * d)]
-        refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun h₁ _ => ?_
-        have e1 : x + c₁ * d - c₁ * d = x := by ring
-        have e2 : x + c₁ * d - c₁ * (d + h₁) = x + (-c₁) * h₁ := by ring
-        have e3 : x + c₁ * d + (c₂ - c₁) * d = x + c₂ * d := by ring
-        have e4 : x + c₁ * d + (c₂ - c₁) * (d + h₁) = x + c₂ * d + (c₂ - c₁) * h₁ := by ring
-        have e5 : x + c₁ * d + (c₃ - c₁) * d = x + c₃ * d := by ring
-        have e6 : x + c₁ * d + (c₃ - c₁) * (d + h₁) = x + c₃ * d + (c₃ - c₁) * h₁ := by ring
-        have e7 : x + c₁ * d + (c₄ - c₁) * d = x + c₄ * d := by ring
-        have e8 : x + c₁ * d + (c₄ - c₁) * (d + h₁) = x + c₄ * d + (c₄ - c₁) * h₁ := by ring
-        rw [e1, e2, e3, e4, e5, e6, e7, e8]
+        refine sum_congr rfl fun x _ => sum_congr rfl fun h₁ _ => ?_
+        ring_nf
         dsimp only [F₁, U₂, U₃, U₄]; ring
       rw [hre]
       dsimp only [T₁]
-      calc
-        ∑ d : ZMod p, ∑ x : ZMod p, ∑ h₁ : ZMod p,
-            F₁ h₁ x * U₂ h₁ (x + c₂ * d) * U₃ h₁ (x + c₃ * d) * U₄ h₁ (x + c₄ * d)
-            = ∑ x : ZMod p, ∑ d : ZMod p, ∑ h₁ : ZMod p,
-                F₁ h₁ x * U₂ h₁ (x + c₂ * d) * U₃ h₁ (x + c₃ * d) * U₄ h₁ (x + c₄ * d) := Finset.sum_comm
-        _ = ∑ x : ZMod p, ∑ h₁ : ZMod p, ∑ d : ZMod p,
-              F₁ h₁ x * U₂ h₁ (x + c₂ * d) * U₃ h₁ (x + c₃ * d) * U₄ h₁ (x + c₄ * d) :=
-            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-        _ = ∑ h₁ : ZMod p, ∑ x : ZMod p, ∑ d : ZMod p,
-              F₁ h₁ x * U₂ h₁ (x + c₂ * d) * U₃ h₁ (x + c₃ * d) * U₄ h₁ (x + c₄ * d) := Finset.sum_comm
+      exact ((sum_comm).trans (sum_congr rfl fun _ _ => sum_comm)).trans (sum_comm)
     rwa [hT1_eq] at hcs1
   have hU2 : ∀ h₁ z, |U₂ h₁ z| ≤ 1 := fun _ _ => abs_mul_le_one (hu₂ _) (hu₂ _)
   have hU3 : ∀ h₁ z, |U₃ h₁ z| ≤ 1 := fun _ _ => abs_mul_le_one (hu₃ _) (hu₃ _)
@@ -155,22 +138,22 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
           U₄ q.1 (q.2 + (c₄ - c₂) * d)) := by
       rw [Fintype.sum_prod_type]
       dsimp only [T₁]
-      refine Finset.sum_congr rfl fun h₁ _ => ?_
-      rw [Finset.sum_comm]
+      refine sum_congr rfl fun h₁ _ => ?_
+      rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ x : ZMod p,
             F₁ h₁ x * U₂ h₁ (x + c₂ * d) * U₃ h₁ (x + c₃ * d) * U₄ h₁ (x + c₄ * d) =
           ∑ d : ZMod p, ∑ y : ZMod p,
             U₂ h₁ y * (F₁ h₁ (y - c₂ * d) * U₃ h₁ (y + (c₃ - c₂) * d) *
               U₄ h₁ (y + (c₄ - c₂) * d)) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (c₂ * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
+        refine sum_congr rfl fun y _ => ?_
         have e1 : y - c₂ * d + c₂ * d = y := by ring
         have e2 : y - c₂ * d + c₃ * d = y + (c₃ - c₂) * d := by ring
         have e3 : y - c₂ * d + c₄ * d = y + (c₄ - c₂) * d := by ring
         rw [e1, e2, e3]; ring
-      rw [hre, Finset.sum_comm]
-      exact Finset.sum_congr rfl fun y _ => (Finset.mul_sum _ _ _).symm
+      rw [hre, sum_comm]
+      exact sum_congr rfl fun y _ => (mul_sum _ _ _).symm
     have hcs2 : T₁ ^ 2 ≤ (p : ℝ) ^ 2 * ∑ h₁ : ZMod p, ∑ y : ZMod p,
         (∑ d : ZMod p, F₁ h₁ (y - c₂ * d) * U₃ h₁ (y + (c₃ - c₂) * d) *
           U₄ h₁ (y + (c₄ - c₂) * d)) ^ 2 := by
@@ -191,37 +174,22 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
         (∑ d : ZMod p, F₁ h₁ (y - c₂ * d) * U₃ h₁ (y + (c₃ - c₂) * d) *
           U₄ h₁ (y + (c₄ - c₂) * d)) ^ 2 = T₂ := by
       dsimp only [T₂]
-      refine Finset.sum_congr rfl fun h₁ _ => ?_
+      refine sum_congr rfl fun h₁ _ => ?_
       simp_rw [sum_sq_shift]
-      rw [Finset.sum_comm]
+      rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ y : ZMod p, ∑ h₂ : ZMod p,
             (F₁ h₁ (y - c₂ * d) * U₃ h₁ (y + (c₃ - c₂) * d) * U₄ h₁ (y + (c₄ - c₂) * d)) *
             (F₁ h₁ (y - c₂ * (d + h₂)) * U₃ h₁ (y + (c₃ - c₂) * (d + h₂)) *
               U₄ h₁ (y + (c₄ - c₂) * (d + h₂))) =
           ∑ d : ZMod p, ∑ x : ZMod p, ∑ h₂ : ZMod p,
             F₂ h₁ h₂ x * V₃ h₁ h₂ (x + c₃ * d) * V₄ h₁ h₂ (x + c₄ * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_add_sum (c₂ * d)]
-        refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun h₂ _ => ?_
-        have e1 : x + c₂ * d - c₂ * d = x := by ring
-        have e2 : x + c₂ * d - c₂ * (d + h₂) = x + (-c₂) * h₂ := by ring
-        have e3 : x + c₂ * d + (c₃ - c₂) * d = x + c₃ * d := by ring
-        have e4 : x + c₂ * d + (c₃ - c₂) * (d + h₂) = x + c₃ * d + (c₃ - c₂) * h₂ := by ring
-        have e5 : x + c₂ * d + (c₄ - c₂) * d = x + c₄ * d := by ring
-        have e6 : x + c₂ * d + (c₄ - c₂) * (d + h₂) = x + c₄ * d + (c₄ - c₂) * h₂ := by ring
-        rw [e1, e2, e3, e4, e5, e6]
+        refine sum_congr rfl fun x _ => sum_congr rfl fun h₂ _ => ?_
+        ring_nf
         dsimp only [F₂, V₃, V₄]; ring
       rw [hre]
-      calc
-        ∑ d : ZMod p, ∑ x : ZMod p, ∑ h₂ : ZMod p,
-            F₂ h₁ h₂ x * V₃ h₁ h₂ (x + c₃ * d) * V₄ h₁ h₂ (x + c₄ * d)
-            = ∑ x : ZMod p, ∑ d : ZMod p, ∑ h₂ : ZMod p,
-                F₂ h₁ h₂ x * V₃ h₁ h₂ (x + c₃ * d) * V₄ h₁ h₂ (x + c₄ * d) := Finset.sum_comm
-        _ = ∑ x : ZMod p, ∑ h₂ : ZMod p, ∑ d : ZMod p,
-              F₂ h₁ h₂ x * V₃ h₁ h₂ (x + c₃ * d) * V₄ h₁ h₂ (x + c₄ * d) :=
-            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-        _ = ∑ h₂ : ZMod p, ∑ x : ZMod p, ∑ d : ZMod p,
-              F₂ h₁ h₂ x * V₃ h₁ h₂ (x + c₃ * d) * V₄ h₁ h₂ (x + c₄ * d) := Finset.sum_comm
+      exact ((sum_comm).trans (sum_congr rfl fun _ _ => sum_comm)).trans (sum_comm)
     rwa [hT2_eq] at hcs2
   have hV3 : ∀ h₁ h₂ z, |V₃ h₁ h₂ z| ≤ 1 := fun _ _ _ => abs_mul_le_one (hU3 _ _) (hU3 _ _)
   have hV4 : ∀ h₁ h₂ z, |V₄ h₁ h₂ z| ≤ 1 := fun _ _ _ => abs_mul_le_one (hU4 _ _) (hU4 _ _)
@@ -236,20 +204,20 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
         (∑ d : ZMod p, F₂ q.1.1 q.1.2 (q.2 - c₃ * d) * V₄ q.1.1 q.1.2 (q.2 + (c₄ - c₃) * d)) := by
       rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
       dsimp only [T₂]
-      refine Finset.sum_congr rfl fun h₁ _ => Finset.sum_congr rfl fun h₂ _ => ?_
-      rw [Finset.sum_comm]
+      refine sum_congr rfl fun h₁ _ => sum_congr rfl fun h₂ _ => ?_
+      rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ x : ZMod p,
             F₂ h₁ h₂ x * V₃ h₁ h₂ (x + c₃ * d) * V₄ h₁ h₂ (x + c₄ * d) =
           ∑ d : ZMod p, ∑ y : ZMod p,
             V₃ h₁ h₂ y * (F₂ h₁ h₂ (y - c₃ * d) * V₄ h₁ h₂ (y + (c₄ - c₃) * d)) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (c₃ * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
+        refine sum_congr rfl fun y _ => ?_
         have e1 : y - c₃ * d + c₃ * d = y := by ring
         have e2 : y - c₃ * d + c₄ * d = y + (c₄ - c₃) * d := by ring
         rw [e1, e2]; ring
-      rw [hre, Finset.sum_comm]
-      exact Finset.sum_congr rfl fun y _ => (Finset.mul_sum _ _ _).symm
+      rw [hre, sum_comm]
+      exact sum_congr rfl fun y _ => (mul_sum _ _ _).symm
     have hcs3 : T₂ ^ 2 ≤ (p : ℝ) ^ 3 * ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ y : ZMod p,
         (∑ d : ZMod p, F₂ h₁ h₂ (y - c₃ * d) * V₄ h₁ h₂ (y + (c₄ - c₃) * d)) ^ 2 := by
       rw [hT2_rew]
@@ -268,32 +236,21 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
     have hT3_eq : ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ y : ZMod p,
         (∑ d : ZMod p, F₂ h₁ h₂ (y - c₃ * d) * V₄ h₁ h₂ (y + (c₄ - c₃) * d)) ^ 2 = T₃ := by
       dsimp only [T₃]
-      refine Finset.sum_congr rfl fun h₁ _ => Finset.sum_congr rfl fun h₂ _ => ?_
+      refine sum_congr rfl fun h₁ _ => sum_congr rfl fun h₂ _ => ?_
       simp_rw [sum_sq_shift]
-      rw [Finset.sum_comm]
+      rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ y : ZMod p, ∑ h₃ : ZMod p,
             (F₂ h₁ h₂ (y - c₃ * d) * V₄ h₁ h₂ (y + (c₄ - c₃) * d)) *
             (F₂ h₁ h₂ (y - c₃ * (d + h₃)) * V₄ h₁ h₂ (y + (c₄ - c₃) * (d + h₃))) =
           ∑ d : ZMod p, ∑ x : ZMod p, ∑ h₃ : ZMod p,
             F₃ h₁ h₂ h₃ x * W₄ h₁ h₂ h₃ (x + c₄ * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_add_sum (c₃ * d)]
-        refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun h₃ _ => ?_
-        have e1 : x + c₃ * d - c₃ * d = x := by ring
-        have e2 : x + c₃ * d - c₃ * (d + h₃) = x + (-c₃) * h₃ := by ring
-        have e3 : x + c₃ * d + (c₄ - c₃) * d = x + c₄ * d := by ring
-        have e4 : x + c₃ * d + (c₄ - c₃) * (d + h₃) = x + c₄ * d + (c₄ - c₃) * h₃ := by ring
-        rw [e1, e2, e3, e4]
+        refine sum_congr rfl fun x _ => sum_congr rfl fun h₃ _ => ?_
+        ring_nf
         dsimp only [F₃, W₄]; ring
       rw [hre]
-      calc
-        ∑ d : ZMod p, ∑ x : ZMod p, ∑ h₃ : ZMod p, F₃ h₁ h₂ h₃ x * W₄ h₁ h₂ h₃ (x + c₄ * d)
-            = ∑ x : ZMod p, ∑ d : ZMod p, ∑ h₃ : ZMod p, F₃ h₁ h₂ h₃ x * W₄ h₁ h₂ h₃ (x + c₄ * d) :=
-              Finset.sum_comm
-        _ = ∑ x : ZMod p, ∑ h₃ : ZMod p, ∑ d : ZMod p, F₃ h₁ h₂ h₃ x * W₄ h₁ h₂ h₃ (x + c₄ * d) :=
-            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-        _ = ∑ h₃ : ZMod p, ∑ x : ZMod p, ∑ d : ZMod p, F₃ h₁ h₂ h₃ x * W₄ h₁ h₂ h₃ (x + c₄ * d) :=
-            Finset.sum_comm
+      exact ((sum_comm).trans (sum_congr rfl fun _ _ => sum_comm)).trans (sum_comm)
     rwa [hT3_eq] at hcs3
   have hW4 : ∀ h₁ h₂ h₃ z, |W₄ h₁ h₂ h₃ z| ≤ 1 := fun _ _ _ _ => abs_mul_le_one (hV4 _ _ _) (hV4 _ _ _)
   let U : ℝ := ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ h₄ : ZMod p, ∑ x : ZMod p,
@@ -303,18 +260,18 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
         W₄ q.1.1.1 q.1.1.2 q.1.2 q.2 * (∑ d : ZMod p, F₃ q.1.1.1 q.1.1.2 q.1.2 (q.2 - c₄ * d)) := by
       rw [Fintype.sum_prod_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
       dsimp only [T₃]
-      refine Finset.sum_congr rfl fun h₁ _ => Finset.sum_congr rfl fun h₂ _ =>
-        Finset.sum_congr rfl fun h₃ _ => ?_
-      rw [Finset.sum_comm]
+      refine sum_congr rfl fun h₁ _ => sum_congr rfl fun h₂ _ =>
+        sum_congr rfl fun h₃ _ => ?_
+      rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ x : ZMod p, F₃ h₁ h₂ h₃ x * W₄ h₁ h₂ h₃ (x + c₄ * d) =
           ∑ d : ZMod p, ∑ y : ZMod p, W₄ h₁ h₂ h₃ y * F₃ h₁ h₂ h₃ (y - c₄ * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (c₄ * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
+        refine sum_congr rfl fun y _ => ?_
         have e1 : y - c₄ * d + c₄ * d = y := by ring
         rw [e1]; ring
-      rw [hre, Finset.sum_comm]
-      exact Finset.sum_congr rfl fun y _ => (Finset.mul_sum _ _ _).symm
+      rw [hre, sum_comm]
+      exact sum_congr rfl fun y _ => (mul_sum _ _ _).symm
     have hcs4 : T₃ ^ 2 ≤ (p : ℝ) ^ 4 * ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ y : ZMod p,
         (∑ d : ZMod p, F₃ h₁ h₂ h₃ (y - c₄ * d)) ^ 2 := by
       rw [hT3_rew]
@@ -333,23 +290,21 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
     have hU_eq : ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ y : ZMod p,
         (∑ d : ZMod p, F₃ h₁ h₂ h₃ (y - c₄ * d)) ^ 2 = (p : ℝ) * U := by
       dsimp only [U]
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun h₁ _ => ?_
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun h₂ _ => ?_
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun h₃ _ => ?_
+      rw [mul_sum]; refine sum_congr rfl fun h₁ _ => ?_
+      rw [mul_sum]; refine sum_congr rfl fun h₂ _ => ?_
+      rw [mul_sum]; refine sum_congr rfl fun h₃ _ => ?_
       simp_rw [sum_sq_shift]
-      rw [Finset.sum_comm]
+      rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ y : ZMod p, ∑ h₄ : ZMod p,
             F₃ h₁ h₂ h₃ (y - c₄ * d) * F₃ h₁ h₂ h₃ (y - c₄ * (d + h₄)) =
           ∑ _d : ZMod p, ∑ x : ZMod p, ∑ h₄ : ZMod p,
             F₃ h₁ h₂ h₃ x * F₃ h₁ h₂ h₃ (x + (-c₄) * h₄) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_add_sum (c₄ * d)]
-        refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun h₄ _ => ?_
-        have e1 : x + c₄ * d - c₄ * d = x := by ring
-        have e2 : x + c₄ * d - c₄ * (d + h₄) = x + (-c₄) * h₄ := by ring
-        rw [e1, e2]
-      rw [hre, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
-      congr 1; exact Finset.sum_comm
+        refine sum_congr rfl fun x _ => sum_congr rfl fun h₄ _ => ?_
+        ring_nf
+      rw [hre, sum_const, card_univ, ZMod.card, nsmul_eq_mul]
+      congr 1; exact sum_comm
     rw [hU_eq] at hcs4
     calc T₃ ^ 2 ≤ (p : ℝ) ^ 4 * ((p : ℝ) * U) := hcs4
       _ = (p : ℝ) ^ 5 * U := by ring
@@ -394,34 +349,27 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
         B3 ((-c₁) * h₁) ((-c₂) * h₂) ((-c₃) * h₃) x *
         B3 ((-c₁) * h₁) ((-c₂) * h₂) ((-c₃) * h₃) (x + (-c₄) * h₄) := by
       dsimp only [U]
-      refine Finset.sum_congr rfl fun h₁ _ => Finset.sum_congr rfl fun h₂ _ =>
-        Finset.sum_congr rfl fun h₃ _ => Finset.sum_congr rfl fun h₄ _ =>
-        Finset.sum_congr rfl fun x _ => by rw [hF3_eq, hF3_eq]
+      refine sum_congr rfl fun h₁ _ => sum_congr rfl fun h₂ _ =>
+        sum_congr rfl fun h₃ _ => sum_congr rfl fun h₄ _ =>
+        sum_congr rfl fun x _ => by rw [hF3_eq, hF3_eq]
     rw [hU1]
     rw [mul_bij_sum (neg_ne_zero.mpr hc₁) (fun a₁ =>
       ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ h₄ : ZMod p, ∑ x : ZMod p,
         B3 a₁ ((-c₂) * h₂) ((-c₃) * h₃) x * B3 a₁ ((-c₂) * h₂) ((-c₃) * h₃) (x + (-c₄) * h₄))]
-    refine Finset.sum_congr rfl fun a₁ _ => ?_
+    refine sum_congr rfl fun a₁ _ => ?_
     rw [mul_bij_sum (neg_ne_zero.mpr hc₂) (fun a₂ =>
       ∑ h₃ : ZMod p, ∑ h₄ : ZMod p, ∑ x : ZMod p,
         B3 a₁ a₂ ((-c₃) * h₃) x * B3 a₁ a₂ ((-c₃) * h₃) (x + (-c₄) * h₄))]
-    refine Finset.sum_congr rfl fun a₂ _ => ?_
+    refine sum_congr rfl fun a₂ _ => ?_
     rw [mul_bij_sum (neg_ne_zero.mpr hc₃) (fun a₃ =>
       ∑ h₄ : ZMod p, ∑ x : ZMod p,
         B3 a₁ a₂ a₃ x * B3 a₁ a₂ a₃ (x + (-c₄) * h₄))]
-    refine Finset.sum_congr rfl fun a₃ _ => ?_
+    refine sum_congr rfl fun a₃ _ => ?_
     rw [mul_bij_sum (neg_ne_zero.mpr hc₄) (fun a₄ =>
       ∑ x : ZMod p, B3 a₁ a₂ a₃ x * B3 a₁ a₂ a₃ (x + a₄))]
-    refine Finset.sum_congr rfl fun a₄ _ => Finset.sum_congr rfl fun x _ => ?_
+    refine sum_congr rfl fun a₄ _ => sum_congr rfl fun x _ => ?_
     dsimp only [B3]
-    have e1 : x + a₄ + a₁ = x + a₁ + a₄ := by ring
-    have e2 : x + a₄ + a₂ = x + a₂ + a₄ := by ring
-    have e3 : x + a₁ + a₄ + a₂ = x + a₁ + a₂ + a₄ := by ring
-    have e4 : x + a₄ + a₃ = x + a₃ + a₄ := by ring
-    have e5 : x + a₁ + a₄ + a₃ = x + a₁ + a₃ + a₄ := by ring
-    have e6 : x + a₂ + a₄ + a₃ = x + a₂ + a₃ + a₄ := by ring
-    have e7 : x + a₁ + a₂ + a₄ + a₃ = x + a₁ + a₂ + a₃ + a₄ := by ring
-    rw [e1, e2, e3, e4, e5, e6, e7]
+    ring_nf
   rwa [hU_cube] at hS16
 
 private lemma natCast_ne_zero_of_lt {p : ℕ} [Fact p.Prime] (n : ℕ) (hn0 : 0 < n) (hnp : n < p) :
@@ -448,10 +396,10 @@ theorem u4_nonuniformity :
   have hE_lt : E.card < p := by
     by_contra hge
     push Not at hge
-    have huniv : E = Finset.univ := Finset.eq_univ_of_card E (by
-      have hle : E.card ≤ Fintype.card (ZMod p) := Finset.card_le_univ E
+    have huniv : E = univ := eq_univ_of_card E (by
+      have hle : E.card ≤ Fintype.card (ZMod p) := card_le_univ E
       rw [ZMod.card] at hle ⊢; omega)
-    exact hfree ⟨0, 1, one_ne_zero, fun i _ => by rw [huniv]; exact Finset.mem_univ _⟩
+    exact hfree ⟨0, 1, one_ne_zero, fun i _ => by rw [huniv]; exact mem_univ _⟩
   have hα_nn : 0 ≤ α := by dsimp only [α]; positivity
   have hα_le1 : α ≤ 1 := by
     dsimp only [α]; rw [div_le_one hp_pos]; exact_mod_cast hE_lt.le
@@ -488,7 +436,7 @@ theorem u4_nonuniformity :
     have hinner : ∀ x : ZMod p,
         ∑ d : ZMod p, g x * g (x + d) * g (x + 2 * d) * g (x + 3 * d) * g (x + 4 * d) = g x := by
       intro x
-      rw [Finset.sum_eq_single (0 : ZMod p)]
+      rw [sum_eq_single (0 : ZMod p)]
       · simp only [add_zero, mul_zero, g]; split_ifs <;> norm_num
       · intro d _ hd0
         by_contra hne
@@ -499,15 +447,15 @@ theorem u4_nonuniformity :
         have h4 : x + 4 * d ∈ E := by by_contra hm; simp [g, hm] at hne
         refine hfree ⟨x, d, hd0, fun i hi => ?_⟩
         interval_cases i <;> simp [*]
-      · intro h0; exact absurd (Finset.mem_univ 0) h0
+      · intro h0; exact absurd (mem_univ 0) h0
     simp_rw [hinner, g]; simp
   have hΛα : Λ cα cα cα cα cα = (p : ℝ) ^ 2 * α ^ 5 := by
     dsimp only [Λ, cα]; simp [ZMod.card]; ring
   have htel : Λ g g g g g - Λ cα cα cα cα cα =
       Λ f g g g g + Λ cα f g g g + Λ cα cα f g g + Λ cα cα cα f g + Λ cα cα cα cα f := by
     dsimp only [Λ]
-    simp_rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun d _ => ?_
+    simp_rw [← sum_add_distrib, ← sum_sub_distrib]
+    refine sum_congr rfl fun x _ => sum_congr rfl fun d _ => ?_
     have hf_eq : ∀ z, f z = g z - cα z := fun _ => rfl
     simp only [hf_eq]; ring
   let U4 : ℝ := ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ h₄ : ZMod p, ∑ x : ZMod p,
@@ -520,62 +468,62 @@ theorem u4_nonuniformity :
   have hB1 : (Λ cα f g g g) ^ 16 ≤ (p : ℝ) ^ 27 * U4 := by
     have heq : Λ cα f g g g = ∑ x : ZMod p, ∑ d : ZMod p,
         f x * cα (x + (-1 : ZMod p) * d) * g (x + 1 * d) * g (x + 2 * d) * g (x + 3 * d) := by
-      dsimp only [Λ]; rw [Finset.sum_comm]
+      dsimp only [Λ]; rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ x : ZMod p,
             cα x * f (x + d) * g (x + 2 * d) * g (x + 3 * d) * g (x + 4 * d) =
           ∑ d : ZMod p, ∑ y : ZMod p,
             f y * cα (y + (-1 : ZMod p) * d) * g (y + 1 * d) * g (y + 2 * d) * g (y + 3 * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum d]
-        refine Finset.sum_congr rfl fun y _ => ?_
+        refine sum_congr rfl fun y _ => ?_
         have e1 : y - d + d = y := by ring
         have e2 : y - d + 2 * d = y + 1 * d := by ring
         have e3 : y - d + 3 * d = y + 2 * d := by ring
         have e4 : y - d + 4 * d = y + 3 * d := by ring
         have e0 : y - d = y + (-1 : ZMod p) * d := by ring
         rw [e1, e2, e3, e4, e0]; ring
-      rw [hre, Finset.sum_comm]
+      rw [hre, sum_comm]
     rw [heq]
     exact gvn4 f cα g g g hcα_bd hg_bd hg_bd hg_bd (-1) 1 2 3 (neg_ne_zero.mpr hc1) hc1 hc2 hc3
   have hB2 : (Λ cα cα f g g) ^ 16 ≤ (p : ℝ) ^ 27 * U4 := by
     have heq : Λ cα cα f g g = ∑ x : ZMod p, ∑ d : ZMod p,
         f x * cα (x + (-2 : ZMod p) * d) * cα (x + (-1 : ZMod p) * d) * g (x + 1 * d) * g (x + 2 * d) := by
-      dsimp only [Λ]; rw [Finset.sum_comm]
+      dsimp only [Λ]; rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ x : ZMod p,
             cα x * cα (x + d) * f (x + 2 * d) * g (x + 3 * d) * g (x + 4 * d) =
           ∑ d : ZMod p, ∑ y : ZMod p,
             f y * cα (y + (-2 : ZMod p) * d) * cα (y + (-1 : ZMod p) * d) * g (y + 1 * d) * g (y + 2 * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (2 * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
+        refine sum_congr rfl fun y _ => ?_
         have e1 : y - 2 * d + d = y + (-1 : ZMod p) * d := by ring
         have e2 : y - 2 * d + 2 * d = y := by ring
         have e3 : y - 2 * d + 3 * d = y + 1 * d := by ring
         have e4 : y - 2 * d + 4 * d = y + 2 * d := by ring
         have e0 : y - 2 * d = y + (-2 : ZMod p) * d := by ring
         rw [e1, e2, e3, e4, e0]; ring
-      rw [hre, Finset.sum_comm]
+      rw [hre, sum_comm]
     rw [heq]
     exact gvn4 f cα cα g g hcα_bd hcα_bd hg_bd hg_bd (-2) (-1) 1 2
       (neg_ne_zero.mpr hc2) (neg_ne_zero.mpr hc1) hc1 hc2
   have hB3 : (Λ cα cα cα f g) ^ 16 ≤ (p : ℝ) ^ 27 * U4 := by
     have heq : Λ cα cα cα f g = ∑ x : ZMod p, ∑ d : ZMod p,
         f x * cα (x + (-3 : ZMod p) * d) * cα (x + (-2 : ZMod p) * d) * cα (x + (-1 : ZMod p) * d) * g (x + 1 * d) := by
-      dsimp only [Λ]; rw [Finset.sum_comm]
+      dsimp only [Λ]; rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ x : ZMod p,
             cα x * cα (x + d) * cα (x + 2 * d) * f (x + 3 * d) * g (x + 4 * d) =
           ∑ d : ZMod p, ∑ y : ZMod p,
             f y * cα (y + (-3 : ZMod p) * d) * cα (y + (-2 : ZMod p) * d) * cα (y + (-1 : ZMod p) * d) * g (y + 1 * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (3 * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
+        refine sum_congr rfl fun y _ => ?_
         have e1 : y - 3 * d + d = y + (-2 : ZMod p) * d := by ring
         have e2 : y - 3 * d + 2 * d = y + (-1 : ZMod p) * d := by ring
         have e3 : y - 3 * d + 3 * d = y := by ring
         have e4 : y - 3 * d + 4 * d = y + 1 * d := by ring
         have e0 : y - 3 * d = y + (-3 : ZMod p) * d := by ring
         rw [e1, e2, e3, e4, e0]; ring
-      rw [hre, Finset.sum_comm]
+      rw [hre, sum_comm]
     rw [heq]
     exact gvn4 f cα cα cα g hcα_bd hcα_bd hcα_bd hg_bd (-3) (-2) (-1) 1
       (neg_ne_zero.mpr hc3) (neg_ne_zero.mpr hc2) (neg_ne_zero.mpr hc1) hc1
@@ -583,22 +531,22 @@ theorem u4_nonuniformity :
     have heq : Λ cα cα cα cα f = ∑ x : ZMod p, ∑ d : ZMod p,
         f x * cα (x + (-4 : ZMod p) * d) * cα (x + (-3 : ZMod p) * d) *
           cα (x + (-2 : ZMod p) * d) * cα (x + (-1 : ZMod p) * d) := by
-      dsimp only [Λ]; rw [Finset.sum_comm]
+      dsimp only [Λ]; rw [sum_comm]
       have hre : ∑ d : ZMod p, ∑ x : ZMod p,
             cα x * cα (x + d) * cα (x + 2 * d) * cα (x + 3 * d) * f (x + 4 * d) =
           ∑ d : ZMod p, ∑ y : ZMod p,
             f y * cα (y + (-4 : ZMod p) * d) * cα (y + (-3 : ZMod p) * d) *
               cα (y + (-2 : ZMod p) * d) * cα (y + (-1 : ZMod p) * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
+        refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (4 * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
+        refine sum_congr rfl fun y _ => ?_
         have e1 : y - 4 * d + d = y + (-3 : ZMod p) * d := by ring
         have e2 : y - 4 * d + 2 * d = y + (-2 : ZMod p) * d := by ring
         have e3 : y - 4 * d + 3 * d = y + (-1 : ZMod p) * d := by ring
         have e4 : y - 4 * d + 4 * d = y := by ring
         have e0 : y - 4 * d = y + (-4 : ZMod p) * d := by ring
         rw [e1, e2, e3, e4, e0]; ring
-      rw [hre, Finset.sum_comm]
+      rw [hre, sum_comm]
     rw [heq]
     exact gvn4 f cα cα cα cα hcα_bd hcα_bd hcα_bd hcα_bd (-4) (-3) (-2) (-1)
       (neg_ne_zero.mpr hc4) (neg_ne_zero.mpr hc3) (neg_ne_zero.mpr hc2) (neg_ne_zero.mpr hc1)
