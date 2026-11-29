@@ -3,9 +3,10 @@ import Mathlib
 
 /-!
 Shrink the aligned modulus using a Mersenne divisor of the odd part of the
-window factorial. With `k = log₂(L+1)`, the modulus needs `k−1` fewer powers of
-two. The boundary congruence forces at least `k−1` high binary carries, and the
-other prime thresholds are unchanged. The odd-prime alignment follows R2 and
+window factorial. The modulus needs `k−1` fewer powers of two when `2^k−1`
+divides `L!` and the remaining power of two exceeds `L`. The logarithmic choice
+always works for `L ≥ 16`; at width 19 one can take `k = 12` and save 2^11.
+The boundary congruence forces at least `k−1` high binary carries. The odd-prime alignment follows R2 and
 @futurum-dev's checked small-prime argument.
 -/
 
@@ -278,17 +279,15 @@ private lemma two_rows_dvd_factorial {x y L : ℕ} (hx : 1 ≤ x) (hxL : x ≤ L
   simp only [mem_insert, mem_singleton] at hz
   exact mem_range.mpr (by omega)
 
-private theorem factorial_split {L : ℕ} (hL : 16 ≤ L) :
-    2 ^ (Nat.log 2 (L + 1) - 1) * (L.factorial / 2 ^ (Nat.log 2 (L + 1) - 1)) = L.factorial := by
-  have hdepth := (log_alignment_depth hL).2.1
-  exact Nat.mul_div_cancel' ((Nat.prime_two.pow_dvd_iff_le_factorization (Nat.factorial_ne_zero L)).mpr
-    ((Nat.sub_le _ _).trans ((by omega : Nat.log 2 (L + 1) ≤ 2 * Nat.log 2 (L + 1)).trans hdepth)))
+private theorem factorial_split {L k : ℕ} (hv : k - 1 ≤ L.factorial.factorization 2) :
+    2 ^ (k - 1) * (L.factorial / 2 ^ (k - 1)) = L.factorial :=
+  Nat.mul_div_cancel' ((Nat.prime_two.pow_dvd_iff_le_factorization (Nat.factorial_ne_zero L)).mpr hv)
 
-private lemma small_pow_odd {p L : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hL : 16 ≤ L) (hpL : p ≤ L) :
-    p ^ (max (L.factorial.factorization p) (Nat.log p L + 1)) ∣ (L.factorial / 2 ^ (Nat.log 2 (L + 1) - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) := by
+private lemma small_pow_odd {p L k : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hv : k - 1 ≤ L.factorial.factorization 2) (hpL : p ≤ L) :
+    p ^ (max (L.factorial.factorization p) (Nat.log p L + 1)) ∣ (L.factorial / 2 ^ (k - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) := by
   let m := Nat.log p L
   let P := ∏ q ∈ (Ioc (L / 2) L).filter Nat.Prime, q
-  have hf := factorial_split hL
+  have hf := factorial_split hv
   have hLn : L ≠ 0 := (hp.pos.trans_le hpL).ne'
   have hm : 1 ≤ m := (Nat.le_log_iff_pow_le hp.one_lt hLn).mpr (by simpa using hpL)
   have hpm := Nat.pow_log_le_self p hLn
@@ -316,7 +315,7 @@ private lemma small_pow_odd {p L : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hL : 1
       have hprod : p ∣ P := dvd_prod_of_mem _ (mem_filter.mpr
         ⟨mem_Ioc.mpr ⟨by omega, hpL⟩, hp⟩)
       simpa [he, pow_two] using mul_dvd_mul (Nat.dvd_factorial hp.pos hpL) hprod
-  have hfull : p ^ max (L.factorial.factorization p) (m + 1) ∣ 2 ^ (Nat.log 2 (L + 1) - 1) * (L.factorial / 2 ^ (Nat.log 2 (L + 1) - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) := by
+  have hfull : p ^ max (L.factorial.factorization p) (m + 1) ∣ 2 ^ (k - 1) * (L.factorial / 2 ^ (k - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) := by
     rw [← mul_assoc, hf]
     rcases max_choice (L.factorial.factorization p) (m + 1) with e | e
     · simpa only [e] using hF
@@ -325,18 +324,15 @@ private lemma small_pow_odd {p L : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hL : 1
     (le_antisymm (Nat.le_of_dvd (by decide) h) hp.two_le))
   exact ((hcp.pow_right _).pow_left _).dvd_of_dvd_mul_left hfull
 
-private lemma binary_alignment {n L : ℕ} (hL : 16 ≤ L) (hn : L ≤ n)
-    (hdiv : (L.factorial / 2 ^ (Nat.log 2 (L + 1) - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) ∣ n + 1) :
+private lemma binary_alignment {n L k : ℕ} (hk : 2 ≤ k)
+    (hv : k - 1 ≤ L.factorial.factorization 2)
+    (ha : L < 2 ^ (L.factorial.factorization 2 - (k - 1)))
+    (hM : 2 ^ k - 1 ∣ L.factorial) (hn : L ≤ n)
+    (hdiv : (L.factorial / 2 ^ (k - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) ∣ n + 1) :
     (n.descFactorial L).factorization 2 ≤ n.centralBinom.factorization 2 := by
-  let k := Nat.log 2 (L + 1)
   let d := k - 1
   let a := L.factorial.factorization 2 - d
-  have ⟨hk, hdepth, hM, ha⟩ := log_alignment_depth hL
-  change 4 ≤ k at hk
-  change 2 * k ≤ L.factorial.factorization 2 at hdepth
-  change 2 ^ k - 1 ≤ L at hM
-  change L < 2 ^ a at ha
-  have hf : 2 ^ d * (L.factorial / 2 ^ d) = L.factorial := factorial_split hL
+  have hf : 2 ^ d * (L.factorial / 2 ^ d) = L.factorial := factorial_split hv
   have hfne : L.factorial / 2 ^ d ≠ 0 := by
     intro hz
     exact Nat.factorial_ne_zero L (by simpa [hz] using hf.symm)
@@ -356,35 +352,65 @@ private lemma binary_alignment {n L : ℕ} (hL : 16 ≤ L) (hn : L ≤ n)
     ((Nat.prime_two.coprime_iff_not_dvd).mpr
       (fun h => (Nat.not_even_iff_odd.mpr hmOdd) (even_iff_two_dvd.mpr h))).symm
   have hmDvd : 2 ^ k - 1 ∣ 2 ^ d * (L.factorial / 2 ^ d) := by
-    rw [hf]
-    exact Nat.dvd_factorial hmpositive hM
+    rwa [hf]
   have hmN : 2 ^ k - 1 ∣ n + 1 :=
     (((hcp.pow_right d).dvd_of_dvd_mul_left hmDvd).mul_right _).trans hdiv
   rw [mirrorNat Nat.prime_two hn ha hdiv₂]
-  have hs := mersenne_carries (by omega : 2 ≤ k) hdiv₂ hmN
+  have hs := mersenne_carries hk hdiv₂ hmN
   dsimp [a, d] at hs
   omega
 
-/-- The weakened progression pays every prime up to the window length. -/
-def H1 : Prop := ∀ n L : ℕ, 16 ≤ L → L ≤ n → (L.factorial / 2 ^ (Nat.log 2 (L + 1) - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) ∣ n + 1 →
+
+/-- Every Mersenne divisor of the factorial may be used, within the binary valuation budget. -/
+def H1 : Prop := ∀ n L k : ℕ, 2 ≤ k → k - 1 ≤ L.factorial.factorization 2 →
+  L < 2 ^ (L.factorial.factorization 2 - (k - 1)) → 2 ^ k - 1 ∣ L.factorial → L ≤ n →
+  (L.factorial / 2 ^ (k - 1) * ∏ p ∈ (Ioc (L / 2) L).filter Nat.Prime, p) ∣ n + 1 →
   ∀ p : ℕ, p.Prime → p ≤ L →
     (n.descFactorial L).factorization p ≤ n.centralBinom.factorization p
 
-/-- At the smaller alignment it remains to find an endpoint that pays the larger primes. -/
+/-- Search for a suitable Mersenne divisor and an endpoint paying the larger primes. -/
 def H2 : Prop := ∀ k : ℕ, 17 ≤ k →
     (∃ n : ℕ, n.descFactorial (k + 1) ∣ n.centralBinom) →
-    ∃ n : ℕ, k + 2 ≤ n ∧ ((k + 2).factorial / 2 ^ (Nat.log 2 (k + 3) - 1) * ∏ p ∈ (Ioc ((k + 2) / 2) (k + 2)).filter Nat.Prime, p) ∣ n + 1 ∧
+    ∃ s n : ℕ, Nat.log 2 (k + 3) ≤ s ∧ s - 1 ≤ (k + 2).factorial.factorization 2 ∧
+      k + 2 < 2 ^ ((k + 2).factorial.factorization 2 - (s - 1)) ∧
+      2 ^ s - 1 ∣ (k + 2).factorial ∧ k + 2 ≤ n ∧
+      ((k + 2).factorial / 2 ^ (s - 1) * ∏ p ∈ (Ioc ((k + 2) / 2) (k + 2)).filter Nat.Prime, p) ∣ n + 1 ∧
       ∀ p : ℕ, p.Prime → k + 2 < p →
         (n.descFactorial (k + 2)).factorization p ≤ n.centralBinom.factorization p
 
-/-- The new arithmetic step is independent of the existence hypothesis. -/
+/-- A choice of the Mersenne divisor exists at every relevant window length. -/
+theorem logarithmic_option {L : ℕ} (hL : 16 ≤ L) :
+    let k := Nat.log 2 (L + 1)
+    2 ≤ k ∧ k - 1 ≤ L.factorial.factorization 2 ∧
+      L < 2 ^ (L.factorial.factorization 2 - (k - 1)) ∧ 2 ^ k - 1 ∣ L.factorial := by
+  let k := Nat.log 2 (L + 1)
+  change 2 ≤ k ∧ k - 1 ≤ L.factorial.factorization 2 ∧
+    L < 2 ^ (L.factorial.factorization 2 - (k - 1)) ∧ 2 ^ k - 1 ∣ L.factorial
+  obtain ⟨hk,hv,hM,hdepth⟩ := log_alignment_depth hL
+  change 4 ≤ k at hk
+  change 2 * k ≤ L.factorial.factorization 2 at hv
+  change 2 ^ k - 1 ≤ L at hM
+  have hP : (2 : ℕ) ^ 2 ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) (by omega)
+  exact ⟨by omega,by omega,hdepth,Nat.dvd_factorial (by omega) hM⟩
+
+/-- At width 19 the exponent 12 saves eleven factors of two. -/
+theorem first_window_option :
+    12 - 1 ≤ (19 : ℕ).factorial.factorization 2 ∧
+      19 < 2 ^ ((19 : ℕ).factorial.factorization 2 - (12 - 1)) ∧ 2 ^ 12 - 1 ∣ (19 : ℕ).factorial := by
+  have hv : (19 : ℕ).factorial.factorization 2 = 16 := by
+    rw [Nat.factorization_factorial Nat.prime_two (n := 19) (b := 5) (by decide)]
+    decide
+  rw [hv]
+  decide +kernel
+
+/-- The arithmetic payment result is independent of the existence hypothesis. -/
 theorem payment : H1 := by
-  intro n L hL hn hd p hp hpL
+  intro n L k hk hbudget hdepth hm hn hd p hp hpL
   by_cases he : p = 2
   · subst p
-    exact binary_alignment hL hn hd
+    exact binary_alignment hk hbudget hdepth hm hn hd
   · let a := max (L.factorial.factorization p) (Nat.log p L + 1)
-    have hpa : p ^ a ∣ n + 1 := (small_pow_odd hp he hL hpL).trans hd
+    have hpa : p ^ a ∣ n + 1 := (small_pow_odd hp he hbudget hpL).trans hd
     have hb : L < p ^ a := (Nat.lt_pow_succ_log_self hp.one_lt L).trans_le
       (Nat.pow_le_pow_right hp.pos (le_max_right _ _))
     rw [mirrorNat hp hn hb hpa]
@@ -393,12 +419,13 @@ theorem payment : H1 := by
 
 theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R1_H2_R1.H3 := by
   intro hsmall hsearch k hk hprev
-  obtain ⟨n, hn, ha, hlarge⟩ := hsearch k hk hprev
+  obtain ⟨s, n, hs, hv, hd, hm, hn, ha, hlarge⟩ := hsearch k hk hprev
+  have hs₂ : 2 ≤ s := (logarithmic_option (show 16 ≤ k + 2 by omega)).1.trans hs
   refine ⟨n, (Nat.factorization_prime_le_iff_dvd (Nat.descFactorial_pos.mpr hn).ne'
     (Nat.centralBinom_ne_zero n)).mp ?_⟩
   intro p hp
   by_cases hlarge' : k + 2 < p
   · exact hlarge p hp hlarge'
-  · exact hsmall n (k + 2) (by omega) hn ha p hp (by omega)
+  · exact hsmall n (k + 2) s hs₂ hv hd hm hn ha p hp (by omega)
 
 end OMA.R_Erdos396_erdos_396_R1_H2_R1_H3_R4
