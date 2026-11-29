@@ -4,13 +4,12 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H3_R1_H1_
 -- Credit: @e-zl
 
 /-!
-# Six forced alternatives for the repeated prime 11
+# Four possible intersections in the repeated-11 branch
 
-Remove the eight known simple primes from the exact unitary balance. If all six
-candidates are absent, the remaining prime-divisor paths terminate either at one
-of five free core primes or at a number of the form 2^u 11^v - 1. The explicit
-upper bound for their product is strictly below the required residual abundancy.
-The remaining gap estimates may therefore assume one of the two cases below.
+Free ordinary divisors of q+1 occur only once in the balance. For each
+excluded pattern a finite divisor enumeration bounds the eligible small primes.
+Weights for their increasing supplier chains, followed by uniform geometric
+tails, fall strictly short of the required residual product.
 -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H3_R1_H1_R1_H2_R1_H3_R1_H2_R1
@@ -223,13 +222,13 @@ private theorem composite_of_divisor {p : ℕ} {witnesses : Finset ℕ}
 already exceeds the proposed bound. -/
 private theorem fiber_floor_ex {t l : ℕ} {H : Finset ℕ} {b : ℕ → ℕ}
     (witnesses : Finset ℕ)
-    (cap : ∀ j < l, b j < 2 ^ 20)
-    (table : ∀ k : Fin 20, ∀ j : Fin l, let p := 2 ^ k.val * 11 ^ j.val - 1
+    (cap : ∀ j < l, b j < 2 ^ 24)
+    (table : ∀ k : Fin 24, ∀ j : Fin l, let p := 2 ^ k.val * 11 ^ j.val - 1
       t < p → p ∉ H → p < b j.val → ∃ d ∈ witnesses, 1 < d ∧ d < p ∧ d ∣ p)
     {p k j : ℕ} (hp : p.Prime) (ht : t < p) (hH : p ∉ H) (hj : j < l)
     (eq : p + 1 = 2 ^ k * 11 ^ j) : b j ≤ p := by
   by_contra! small
-  have hk : k < 20 := by
+  have hk : k < 24 := by
     by_contra! large
     have hpow := Nat.pow_le_pow_right (by decide : 0 < 2) large
     have hprod := Nat.le_mul_of_pos_right (2 ^ k) (by positivity : 0 < 11 ^ j)
@@ -259,266 +258,891 @@ private theorem residual_eq {a e : ℕ} {P C : Finset ℕ} {R : ℚ}
   apply mul_right_cancel₀ pos.ne'
   rw [mul_assoc, eq, core]
 
-private abbrev core : Finset ℕ := {3,5,7,31,43,61,127,241}
-private abbrev free : Finset ℕ := {7,43,61,127,241}
-private abbrev hits : Finset ℕ := {223,307,487,601,853,967}
-private abbrev outside : Finset ℕ := {13,17,19,23,29,37,41,47,53,67,71,73,79,83,97,103,131,137,139,157,173,197,199,211,227,229,271,307,331,337,367,379,439}
-private abbrev bw (p : ℕ) : ℚ := ((p : ℚ) + 1) / ((p : ℚ) - 1)
-private def floorAt : ℕ → ℕ
-  | 7 => 1231
-  | 43 => 5503
-  | 61 => 1951
-  | 127 => 1777
-  | 241 => 3373
-  | _ => 4
-private def fiberFloor : ℕ → ℕ
-  | 0 => 131071
-  | 4 => 117127
-  | _ => 1000000
-private abbrev exceptions : Finset ℕ := {5323,8191}
+/-- Check only divisors below the cutoff. A branch is discarded as soon as its
+partial product exceeds the cutoff, independently of the remaining factors. -/
+private abbrev checkDivs (cap : ℕ) (test : ℕ → Bool) (parts : List (ℕ × ℕ)) : ℕ → Bool :=
+  parts.foldr (fun pe next d => (List.range (pe.2+1)).all (fun k =>
+    decide (cap < d*pe.1^k) || next (d*pe.1^k))) test
 
-private abbrev bad (p : ℕ) : Prop :=
-  ¬ p.Prime ∨ 3 ∣ p+1 ∨ 5 ∣ p+1 ∨ 31 ∣ p+1 ∨
-  (∃ r ∈ free, r*r ∣ p+1) ∨ ∃ r ∈ outside, r < p ∧ r ∣ p+1
+private theorem checked_divisor {cap n acc : ℕ} (test : ℕ → Bool) (parts : List (ℕ × ℕ))
+    (pr : ∀ pe ∈ parts, pe.1.Prime) (hn : acc*n ≤ cap)
+    (dv : n ∣ (parts.map (fun pe => pe.1^pe.2)).prod)
+    (checked : checkDivs cap test parts acc = true) : test (acc*n) = true := by
+  induction parts generalizing n acc with
+  | nil =>
+    have eq : n=1 := Nat.dvd_one.mp (by simpa using dv)
+    simpa [eq] using checked
+  | cons pe rest ih =>
+    simp only [List.map_cons,List.prod_cons] at dv
+    obtain ⟨a,b,ha,hb,eq⟩ := exists_dvd_and_dvd_of_dvd_mul dv
+    obtain ⟨k,hk,hpow⟩ := (Nat.dvd_prime_pow (pr pe (by simp))).mp ha
+    have posb : 0 < b := by
+      apply Nat.pos_of_dvd_of_pos hb
+      apply List.prod_pos
+      intro t ht
+      obtain ⟨v,hv,rfl⟩ := List.mem_map.mp ht
+      exact pow_pos (pr v (by simp [hv])).pos _
+    have small : acc*pe.1^k ≤ cap := by
+      rw [eq,hpow,← Nat.mul_assoc] at hn
+      exact (Nat.le_mul_of_pos_right _ posb).trans hn
+    have go := List.all_eq_true.mp checked k (List.mem_range.mpr (by omega : k<pe.2+1))
+    simp only [Bool.or_eq_true,decide_eq_true_eq] at go
+    have sub := ih (fun t ht => pr t (by simp [ht])) (n := b) (acc := acc*pe.1^k)
+      (by simpa only [Nat.mul_assoc,← hpow,← eq] using hn) hb (go.resolve_left (by omega))
+    simpa only [Nat.mul_assoc,← hpow,← eq] using sub
+
+private theorem closure_table {cap M : ℕ} {C S X : Finset ℕ} (parts : List (ℕ × ℕ))
+    (divs : List ℕ)
+    (pr : ∀ pe ∈ parts, pe.1.Prime) (prod : (parts.map (fun pe => pe.1^pe.2)).prod=M)
+    (test : checkDivs (cap+1) (fun n => let p := n-1
+      decide (p ∈ S ∨ p ∈ C ∨ p ∈ X ∨ p = 13 ∨ p < 2 ∨
+        ∃ d ∈ divs, 1<d ∧ d<p ∧ d ∣ p)) parts 1 = true) :
+    ∀ k : Fin (cap/2+1), let p := 2*k.val+1
+      p+1 ∣ M → p ≤ cap → p.Prime → p ∉ C → p ∉ X → p ≠ 13 → p ∈ S := by
+  intro k p dvd hp pp nc nx ne
+  rw [← prod] at dvd
+  have h := checked_divisor _ parts pr (by omega : 1*(p+1)≤cap+1) dvd test
+  simp only [one_mul,Nat.add_sub_cancel,decide_eq_true_eq] at h
+  rcases h with good | c | x | eq | low | ⟨d,_,lo,hi,dd⟩
+  · exact good
+  · exact (nc c).elim
+  · exact (nx x).elim
+  · exact (ne eq).elim
+  · have := pp.two_le
+    omega
+  · rcases (Nat.dvd_prime pp).mp dd with h | h <;> omega
 
 
-/-- One explicit divisor is enough for every rejection. Packing 32 witnesses
-per numeral lets the kernel check the tables with small integer operations. -/
-private abbrev cert (p w : ℕ) : Prop :=
-  p < 2 ∨ (1 < w ∧ w < p ∧ w ∣ p) ∨
-  ((w=3 ∨ w=5 ∨ w=31) ∧ w ∣ p+1) ∨
-  (w ∈ free ∧ w*w ∣ p+1) ∨ (w ∈ outside ∧ w < p ∧ w ∣ p+1)
+private abbrev B (p : ℕ) : ℚ := ((p : ℚ)+1)/((p : ℚ)-1)
+private abbrev fiberBase (_j : ℕ) : ℕ := 10000000
+private abbrev exceptions : Finset ℕ := {5323,8191,117127,131071,524287,7496191}
+private abbrev lowPure : Finset ℕ := {3,7,31,43,127,241,967}
 
-private theorem cert_bad {p w : ℕ} (h : cert p w) : bad p := by
-  rcases h with low | ⟨lo,hi,dv⟩ | ⟨k,dv⟩ | ⟨hr,dv⟩ | ⟨hr,lt,dv⟩
-  · exact Or.inl (fun hp => (Nat.not_le_of_gt low) hp.two_le)
-  · left
-    intro hp
-    rcases (Nat.dvd_prime hp).mp dv with h | h <;> omega
-  · rcases k with rfl | rfl | rfl
-    · exact Or.inr (Or.inl dv)
-    · exact Or.inr (Or.inr (Or.inl dv))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl dv)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨w,hr,dv⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨w,hr,lt,dv⟩))))
-
-private def smallBlock : ℕ → ℕ
-  | 0 => 4080043722538801230544903038010944985708399893728991271681980560576847429496974411740217344
-  | 1 => 6261910263224557950732632122850455384826666110798174603812140737213725954951998376892784708610
-  | 2 => 10433704242562696109666740793214466176632254209064721437189619663455247145681229232061544403970
-  | 3 => 4084022308430090379197413840736231075996482863289015128582356203936326406359955909755542530
-  | 4 => 6262005749289742904948078489445952915437983112245246342872974283454139037383633007628307663874
-  | 5 => 6261854563037257158967723566214633994317539239424692766032479397258767672792733546336003038210
-  | 6 => 4099936651995196314737357867241395413032214300771331699624379269180700252545694945935197186
-  | 7 => 6261870477365645167801273495766588229401664879858408920498653909681676572914449865792987073538
-  | 8 => 14605553922217140420108625630229836633461723888316942525181727350880848072213569801991990807554
-  | 9 => 22949253281154190351964529075907210674204163605702618378375740539650045104441682039345625711618
-  | 10 => 6261858541607971332921851413982985547199768008542576828075761061920972177094844816225556499458
-  | 11 => 6261854563025874347901349589610821724660004868998064496875641388918085194344307472466224090114
-  | 12 => 10433712199726890119511275117302691072384446523046821704679450542527362770077613657716133204994
-  | 13 => 6261858541607971332921847963122976188376470877897210230840571397320279991613074277131823877122
-  | 14 => 6261854563025874344282846800928235565823097791676900404233568264038133212073379939655650118658
-  | 15 => 14605553922088135067602763597556433603402639832001866566349090634449672325537818552197300892674
-  | 16 => 6262387693539099896269358044008410526479927925116369148372969842915492881709121143694535166978
-  | 17 => 10433704242574078935207125924489384898742548265169747265859320601738894674072049889900895409154
-  | 18 => 39636655977872191364916304488123529853503315066903648287254912420899388731521310775873466549250
-  | 19 => 6261862520197656886395241265576725553295342586796211439897117264008901521488230743403650878466
-  | 20 => 22949253281192132828759600908737367783099899953928538436442121678966563082323523263958374943746
-  | 21 => 39636651999286300117380444399600832747242818725582456901003964432434957026785233950560896762882
-  | 22 => 6262578665680852630240601399729426320535331203012632387563072784439526765929987294570781608962
-  | 23 => 27121102960694806128377847873279510779542565217495314461688876339998549104600366747158751226882
-  | 24 => 35464802319753272605465665503279337492380717049388227933809329166058941102491056061362586260482
-  | 25 => 6261858541607971332922017055882144484272105773812091484293620431923512607959846161143199435778
-  | 26 => 6261854563025874329808835646252192637360984900197831510958593661073153042754372771975876582402
-  | 27 => 10433736071242237792888587560824039645643789756951832870404742047482501847310675093344089019394
-  | 28 => 6261858541626942708822489848561428003872409900660497818046022506134557277832436005177464458242
-  | 29 => 14605553922091929339164389185998397112887466442290953134119559804931608923984681991017546648578
-  | 30 => 2311474710994516994
-  | _ => 0
-
-private theorem smallCert : ∀ k : Fin 968, let p := k.val
-    p ∉ core → p ∉ hits → p ≠ 13 → cert p ((smallBlock (k.val/32) / 1024^(k.val%32))%1024) := by decide +kernel
-
-private theorem small_table : ∀ k : Fin 968, let p := k.val
-    p ∉ core → p ∉ hits → p ≠ 13 → bad p := by
-  intro k p x y z
-  exact cert_bad (smallCert k x y z)
-
-private def slot7Block : ℕ → ℕ
-  | 0 => 4194261059690423170155550652903496907742959341461761305058215470819654953646841342497904396288
-  | 1 => 4235001779217094365171377471837277533313614840889555411029579560334992267559192602234527418368
-  | 2 => 4177964810733132536673695688966973913498067827239338600633732621420854400484856575784379222019
-  | 3 => 4177964771879723196710841725627612346199663011912478776679324027499346421786513191902064412683
-  | 4 => 4182038843832397726931931561218223802920503103228745841173055668609058285237649620015359461381
-  | 5 => 2858679501385896521596666316563426659240249347
-  | _ => 0
-
-private theorem slot7Cert : ∀ k : Fin 176, let p := 7*k.val-1
-    967 < p → p < 1231 → cert p ((slot7Block (k.val/32) / 1024^(k.val%32))%1024) := by decide +kernel
-
-private theorem slot7 : ∀ k : Fin 176, let p := 7*k.val-1
-    967 < p → p < 1231 → bad p := by
-  intro k p x y
-  exact cert_bad (slot7Cert k x y)
-
-private def slot43Block : ℕ → ℕ
-  | 0 => 4177964771879747281465403087396221882451482603230692280763043752014467112602199730324826490880
-  | 1 => 4182038843832397726949600045345980979690511246488507707921632809261207273917134414426888210437
-  | 2 => 4177964775765159172853973179000112374290322148653065478392060265013913544438718101213745776643
-  | 3 => 4177964771879732460085048099182359769212121852356737600922332228611910149998625898292663289859
-  | _ => 0
-
-private theorem slot43Cert : ∀ k : Fin 128, let p := 43*k.val-1
-    967 < p → p < 5503 → cert p ((slot43Block (k.val/32) / 1024^(k.val%32))%1024) := by decide +kernel
-
-private theorem slot43 : ∀ k : Fin 128, let p := 43*k.val-1
-    967 < p → p < 5503 → bad p := by
-  intro k p x y
-  exact cert_bad (slot43Cert k x y)
-
-private def slot61Block : ℕ → ℕ
-  | 0 => 4235001779217098070500564578457812716077972458029064706619741295067951141907608885621934786560
-  | _ => 0
-
-private theorem slot61Cert : ∀ k : Fin 32, let p := 61*k.val-1
-    967 < p → p < 1951 → cert p ((slot61Block (k.val/32) / 1024^(k.val%32))%1024) := by decide +kernel
-
-private theorem slot61 : ∀ k : Fin 32, let p := 61*k.val-1
-    967 < p → p < 1951 → bad p := by
-  intro k p x y
-  exact cert_bad (slot61Cert k x y)
-
-private def slot127Block : ℕ → ℕ
-  | 0 => 2726249219308725450496523845118083467264
-  | _ => 0
-
-private theorem slot127Cert : ∀ k : Fin 14, let p := 127*k.val-1
-    967 < p → p < 1777 → cert p ((slot127Block (k.val/32) / 1024^(k.val%32))%1024) := by decide +kernel
-
-private theorem slot127 : ∀ k : Fin 14, let p := 127*k.val-1
-    967 < p → p < 1777 → bad p := by
-  intro k p x y
-  exact cert_bad (slot127Cert k x y)
-
-private def slot241Block : ℕ → ℕ
-  | 0 => 2731566131291908635319951043018710059008
-  | _ => 0
-
-private theorem slot241Cert : ∀ k : Fin 14, let p := 241*k.val-1
-    967 < p → p < 3373 → cert p ((slot241Block (k.val/32) / 1024^(k.val%32))%1024) := by decide +kernel
-
-private theorem slot241 : ∀ k : Fin 14, let p := 241*k.val-1
-    967 < p → p < 3373 → bad p := by
-  intro k p x y
-  exact cert_bad (slot241Cert k x y)
-private theorem slot_table (d p : ℕ) (hd : d ∈ free) (hfar : 967 < p)
-    (dvd : d ∣ p+1) (valid : ¬ bad p) : floorAt d ≤ p := by
-  by_contra! low
-  obtain ⟨k,hk⟩ := dvd
-  simp only [free, Finset.mem_insert, Finset.mem_singleton] at hd
-  rcases hd with rfl | rfl | rfl | rfl | rfl
-  · change p < 1231 at low
-    have t := slot7 ⟨k, by omega⟩
-    dsimp only at t
-    rw [show 7*k-1=p by omega] at t
-    exact valid (t hfar low)
-  · change p < 5503 at low
-    have t := slot43 ⟨k, by omega⟩
-    dsimp only at t
-    rw [show 43*k-1=p by omega] at t
-    exact valid (t hfar low)
-  · change p < 1951 at low
-    have t := slot61 ⟨k, by omega⟩
-    dsimp only at t
-    rw [show 61*k-1=p by omega] at t
-    exact valid (t hfar low)
-  · change p < 1777 at low
-    have t := slot127 ⟨k, by omega⟩
-    dsimp only at t
-    rw [show 127*k-1=p by omega] at t
-    exact valid (t hfar low)
-  · change p < 3373 at low
-    have t := slot241 ⟨k, by omega⟩
-    dsimp only at t
-    rw [show 241*k-1=p by omega] at t
-    exact valid (t hfar low)
-
-/-- If all six candidates are absent, the contribution of the remaining primes
-falls strictly short of the abundancy required by the balance equation. -/
-theorem forced_prime {a e : ℕ} {P : Finset ℕ}
-    (ha : 64 ≤ a) (ha4 : a % 4 = 2) (he : 194 ≤ e)
-    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (excl : 13 ∉ P)
-    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) :
-    ∃ p ∈ hits, p ∈ P := by
-  classical
-  by_contra! miss
-  obtain ⟨close, _, unique, seed, _, square, _, _⟩ :=
+/-- A support prime below the cutoff must occur in the certified list. The proper
+ordinary prime divisors of its successor have already been classified by induction.
+The power bounds on 2 and 11 follow from the cutoff alone. -/
+private theorem small_support {a e cap M : ℕ} {P C D S X : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (ex : 13 ∉ P) (excluded : ∀ p ∈ X, p ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p)
+    (available : ∀ p ∈ P \ C, ∀ d ∈ C, d ∣ p+1 → d ∈ D)
+    (upper : cap ≤ 2000000) (evenM : 2^22 ∣ M) (elevenM : 11^7 ∣ M)
+    (slots : ∀ r ∈ D, r ∣ M) (res : ∀ r ∈ S, r ∣ M)
+    (table : ∀ k : Fin (cap/2+1), let p := 2*k.val+1
+      p+1 ∣ M → p ≤ cap → p.Prime → p ∉ C → p ∉ X → p ≠ 13 → p ∈ S) :
+    ∀ p, p ≤ cap → p ∈ P \ C → p ∈ S := by
+  obtain ⟨close, _, _, _, _, square, _, _⟩ :=
     facts hP (prime_dvd_prime_pow (by decide : Nat.Prime 11)) E
-  have banned (p : ℕ) (hp : p ∈ P \ core) :
-      ¬ 3 ∣ p+1 ∧ ¬ 5 ∣ p+1 ∧ ¬ 31 ∣ p+1 := by
-    obtain ⟨inP, outC⟩ := Finset.mem_sdiff.mp hp
-    refine ⟨?_, seed 5 (by decide) (by decide) (by decide) (five_dvd_two_pow_add_one ha4) p inP, ?_⟩
-    · intro d
-      have eq := unique 3 (by decide) (by decide) (by decide) p inP 5 (incl (by decide : 5 ∈ core)) d (by decide)
-      exact outC (eq ▸ (by decide : 5 ∈ core))
-    · intro d
-      have eq := unique 31 (by decide) (by decide) (by decide) p inP 61 (incl (by decide : 61 ∈ core)) d (by decide)
-      exact outC (eq ▸ (by decide : 61 ∈ core))
-  have valid (p : ℕ) (hp : p ∈ P \ core)
-      (earlier : ∀ r, r < p → r ≤ 967 → r ∈ P \ core → False) : ¬ bad p := by
-    obtain ⟨inP, _⟩ := Finset.mem_sdiff.mp hp
-    obtain ⟨n3,n5,n31⟩ := banned p hp
-    rintro (np | d | d | d | ⟨r,hr,d⟩ | ⟨r,hr,lt,d⟩)
-    · exact np (hP p inP).1
-    · exact n3 d
-    · exact n5 d
-    · exact n31 d
-    · obtain ⟨pr,n2,n11⟩ := (by decide +kernel :
-        ∀ r ∈ free, r.Prime ∧ r ≠ 2 ∧ r ∉ ({11} : Finset ℕ)) r hr
-      exact square r pr n2 n11 p inP d
-    · obtain ⟨pr,n2,n11,nC,cap⟩ := (by decide +kernel :
-        ∀ r ∈ outside, r.Prime ∧ r ≠ 2 ∧ r ∉ ({11} : Finset ℕ) ∧ r ∉ core ∧ r ≤ 967) r hr
-      exact earlier r lt cap (Finset.mem_sdiff.mpr ⟨close r pr n2 n11 p inP d,nC⟩)
-  have noneSmall (p : ℕ) : p ≤ 967 → p ∈ P \ core → False := by
-    induction p using Nat.strong_induction_on with
-    | h p ih =>
-      intro cap hp
-      obtain ⟨inP,outC⟩ := Finset.mem_sdiff.mp hp
-      have notHit : p ∉ hits := fun h => miss p h inP
-      have ne13 : p ≠ 13 := fun h => excl (h ▸ inP)
-      exact valid p hp ih (small_table ⟨p,by omega⟩ outC notHit ne13)
-  have far (p : ℕ) (hp : p ∈ P \ core) : 967 < p := by
-    by_contra! low
-    exact noneSmall p low hp
-  have av (p : ℕ) (hp : p ∈ P \ core) (c : ℕ) (hc : c ∈ core) (dvd : c ∣ p+1) : c ∈ free := by
-    by_contra nf
-    have small := (by decide : ∀ c ∈ core, c ∉ free → c = 3 ∨ c = 5 ∨ c = 31) c hc nf
-    obtain ⟨n3,n5,n31⟩ := banned p hp
-    rcases small with rfl | rfl | rfl <;> contradiction
-  have pr (p : ℕ) (hp : p ∈ P \ core) := hP p (Finset.mem_sdiff.mp hp).1
-  have eq := residual_eq (R := 2809875635/2791309312) hP E incl (by decide +kernel)
-  have weight := residual_weight_slots (C := core) (D := free) (H := exceptions)
-    bw (by decide +kernel) hP E av
-    (fun p hp => one_add_le_B (pr p hp).1.two_le) (fun _ _ => le_rfl)
-    (fun p hp q hq dv => B_step (pr p hp).1.two_le
-      (two_mul_le (pr p hp).1 (pr p hp).2 (pr q hq).1 (pr q hq).2 dv))
-    (fun d => bw (floorAt d)) (by decide +kernel)
-    (fun p hp d hd dv => B_anti
-      ((by decide : ∀ d ∈ free, 2 ≤ floorAt d) d hd)
-      (slot_table d p hd (far p hp) dv (valid p hp (fun r _ => noneSmall r))))
-    (l := 6) (by decide) fiberFloor (by intro j hj; interval_cases j <;> decide)
-    (fun p hp nex k j hj feq => fiber_floor_ex (t := 967) (l := 6) (H := exceptions)
-      {2,3,5,7,17,23,41,229} (by intro j hj; interval_cases j <;> decide)
-      (by decide +kernel) (pr p hp).1 (far p hp) nex hj feq)
-  have pow2 : (2 : ℚ)^20 ≤ 2^a := pow_le_pow_right₀ (by norm_num) (by omega)
-  have pow11 : (11 : ℚ)^6 ≤ 11^e := pow_le_pow_right₀ (by norm_num) (by omega)
+  intro p
+  induction p using Nat.strong_induction_on with
+  | h p ih =>
+    intro hp mem
+    obtain ⟨inp,outC⟩ := Finset.mem_sdiff.mp mem
+    obtain ⟨prime,ne2⟩ := hP p inp
+    have dvd : p+1 ∣ M := by
+      apply (Nat.dvd_iff_prime_pow_dvd_dvd _ _).2
+      intro r k pr dv
+      have small := Nat.le_of_dvd (by omega : 0 < p+1) dv
+      by_cases z : k=0
+      · simp [z]
+      have rd : r ∣ p+1 := (dvd_pow_self r (by omega : k≠0)).trans dv
+      by_cases two : r=2
+      · subst r
+        apply Dvd.dvd.trans _ evenM
+        apply pow_dvd_pow
+        by_contra! big
+        have := Nat.pow_le_pow_right (by decide : 0<2) (show 22≤k by omega)
+        norm_num at this
+        omega
+      by_cases el : r=11
+      · subst r
+        apply Dvd.dvd.trans _ elevenM
+        apply pow_dvd_pow
+        by_contra! big
+        have := Nat.pow_le_pow_right (by decide : 0<11) (show 7≤k by omega)
+        norm_num at this
+        omega
+      have nz : r ∉ ({11} : Finset ℕ) := by simpa using el
+      have h1 : k=1 := by
+        by_contra ne
+        have hsq : r^2 ∣ p+1 := (pow_dvd_pow r (by omega : 2≤k)).trans dv
+        exact square r pr two nz p inp (by simpa [pow_two] using hsq)
+      rw [h1,pow_one]
+      by_cases inside : r ∈ C
+      · exact slots _ (available p mem r inside rd)
+      have ir := close r pr two nz p inp rd
+      have before := two_mul_le pr two prime ne2 rd
+      have r2 := pr.two_le
+      exact res _ (ih r (by omega) (by omega) (Finset.mem_sdiff.mpr ⟨ir,inside⟩))
+    have odd := prime.odd_of_ne_two ne2
+    obtain ⟨k,hk⟩ := odd
+    have t := table ⟨k,by omega⟩
+    dsimp only at t
+    rw [show 2*k+1=p by omega] at t
+    exact t dvd hp prime outC (fun m => excluded p m inp) (fun eq => ex (eq ▸ inp))
+
+/-- A table entry bounds the weight of a chain starting at a listed prime. Above the
+cutoff the elementary bound B applies. The transition test includes every listed
+successor and the smallest possible unlisted successor. -/
+private theorem obstruction {a e cap M : ℕ} {P C D S X : Finset ℕ} (W F : ℕ → ℚ) (R : ℚ)
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e) (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (incl : C ⊆ P) (ex : 13 ∉ P) (excluded : ∀ p ∈ X, p ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p)
+    (reserved : ∀ d ∈ C, d ∉ D → d=5 ∨
+      (d.Prime ∧ d ≠ 2 ∧ d ≠ 11 ∧ ∃ r ∈ C, d ∣ r+1))
+    (lower : 8191 ≤ cap) (upper : cap ≤ 2000000) (evenM : 2^22 ∣ M) (elevenM : 11^7 ∣ M)
+    (slots : ∀ r ∈ D, r ∣ M) (res : ∀ r ∈ S, r ∣ M)
+    (table : ∀ k : Fin (cap/2+1), let p := 2*k.val+1
+      p+1 ∣ M → p ≤ cap → p.Prime → p ∉ C → p ∉ X → p ≠ 13 → p ∈ S)
+    (pure : ∀ p ∈ lowPure, p ∉ S)
+    (weight : ∀ p ∈ S, 1+1/(p:ℚ) ≤ W p ∧ W p ≤ B p ∧
+      (1+1/(p:ℚ))*B (max (cap+1) (2*p-1)) ≤ W p ∧
+      ∀ q ∈ S, p ∣ q+1 → (1+1/(p:ℚ))*W q ≤ W p)
+    (unit : ∀ p ∈ exceptions, 1 ≤ W p)
+    (largeExc : ∀ p ∈ exceptions, cap < p → W p=B p)
+    (price : ∀ d ∈ D, 1 ≤ F d ∧ B (cap+1) ≤ F d ∧ ∀ p ∈ S, d ∣ p+1 → W p ≤ F d)
+    (coreValue : R*(∏ p ∈ C, (1+1/(p:ℚ)))=2)
+    (gap : (1+1/(2:ℚ)^20)*(1+1/(11:ℚ)^6)*
+      (((∏ p ∈ exceptions, W p) * ((∏ j ∈ Finset.range 8,
+        (((fiberBase j : ℕ) : ℚ)+1)/(((fiberBase j : ℕ) : ℚ)-3)) * ((11:ℚ)^8/(11^8-3)))) *
+        (∏ d ∈ D, F d)) < R) : False := by
+  obtain ⟨_,_,unique,seed,_,_,_,_⟩ := facts hP (prime_dvd_prime_pow (by decide : Nat.Prime 11)) E
+  have av (p : ℕ) (hp : p ∈ P \ C) (d : ℕ) (hd : d ∈ C) (dv : d ∣ p+1) : d ∈ D := by
+    by_contra out
+    obtain ⟨inp,outC⟩ := Finset.mem_sdiff.mp hp
+    rcases reserved d hd out with rfl | ⟨pr,n2,n11,r,ir,dr⟩
+    · exact seed 5 (by decide) (by decide) (by decide) (five_dvd_two_pow_add_one ha4) p inp dv
+    · have eq := unique _ pr n2 (by simpa using n11) p inp r (incl ir) dv dr
+      exact outC (eq ▸ ir)
+  have small := small_support hP ex excluded E av upper evenM elevenM slots res table
+  let V (p : ℕ) := if p ≤ cap then W p else B p
+  have prime (p : ℕ) (hp : p ∈ P \ C) := hP p (Finset.mem_sdiff.mp hp).1
+  have base (p : ℕ) (hp : p ∈ P \ C) : 1+1/(p:ℚ) ≤ V p := by
+    by_cases h : p ≤ cap
+    · simpa [V,h] using (weight p (small p h hp)).1
+    · simpa [V,h] using one_add_le_B (prime p hp).1.two_le
+  have up (p : ℕ) (hp : p ∈ P \ C) : V p ≤ B p := by
+    by_cases h : p ≤ cap
+    · simpa [V,h] using (weight p (small p h hp)).2.1
+    · simp [V,h]
+  have step (p : ℕ) (hp : p ∈ P \ C) (q : ℕ) (hq : q ∈ P \ C) (dvd : p ∣ q+1) :
+      (1+1/(p:ℚ))*V q ≤ V p := by
+    have grow := two_mul_le (prime p hp).1 (prime p hp).2 (prime q hq).1 (prime q hq).2 dvd
+    by_cases sm : p ≤ cap
+    · obtain ⟨_,_,above,nextW⟩ := weight p (small p sm hp)
+      by_cases sq : q ≤ cap
+      · simpa [V,sm,sq] using nextW q (small q sq hq) dvd
+      · have cmp := B_anti (show 2 ≤ max (cap+1) (2*p-1) by omega)
+            (show max (cap+1) (2*p-1) ≤ q by omega)
+        simpa [V,sm,sq] using (mul_le_mul_of_nonneg_left cmp (by positivity : (0:ℚ) ≤ 1+1/(p:ℚ))).trans above
+    · rw [show V p=B p by simp [V,sm]]
+      exact (mul_le_mul_of_nonneg_left (up q hq) (by positivity)).trans (B_step (prime p hp).1.two_le grow)
+  have cost (p : ℕ) (hp : p ∈ P \ C) (d : ℕ) (hd : d ∈ D) (dvd : d ∣ p+1) : V p ≤ F d := by
+    by_cases h : p ≤ cap
+    · simpa [V,h] using (price d hd).2.2 p (small p h hp) dvd
+    · simpa [V,h] using (B_anti (show 2≤cap+1 by omega) (show cap+1≤p by omega)).trans (price d hd).2.1
+  have excEq (p : ℕ) (hp : p ∈ exceptions) : V p=W p := by
+    by_cases sm : p ≤ cap
+    · simp [V,sm]
+    · simp [V,sm,largeExc p hp (by omega)]
+  have w := residual_weight_slots (C := C) (D := D) (H := exceptions) V
+    (fun p hp => (excEq p hp).symm ▸ unit p hp) hP E av base up step F (fun d hd => (price d hd).1) cost
+    (l := 8) (by decide) fiberBase (by intro j hj; interval_cases j <;> decide)
+    (fun p hp nex k j hj feq => fiber_floor_ex (t := 1) (l := 8) (H := exceptions ∪ lowPure)
+      {2,3,5,7,17,19,23,41,47,83,229,257,457,743} (by intro j hj; interval_cases j <;> decide)
+      (by decide +kernel) (prime p hp).1 (prime p hp).1.one_lt
+      (fun m => (Finset.mem_union.mp m).elim nex (fun h =>
+        pure p h (small p (by have := (by decide : ∀ r ∈ lowPure, r ≤ 967) p h; omega) hp))) hj feq)
+  rw [Finset.prod_congr rfl excEq] at w
+  have eq := residual_eq hP E incl coreValue
+  have pow2 : (2:ℚ)^20 ≤ 2^a := pow_le_pow_right₀ (by norm_num) (by omega)
+  have pow11 : (11:ℚ)^6 ≤ 11^e := pow_le_pow_right₀ (by norm_num) (by omega)
   have s2 := add_le_add_right (one_div_le_one_div_of_le (by positivity) pow2) 1
   have s11 := add_le_add_right (one_div_le_one_div_of_le (by positivity) pow11) 1
-  have nn : (0 : ℚ) ≤ ∏ p ∈ P \ core, (1+1/(p:ℚ)) := Finset.prod_nonneg fun _ _ => by positivity
-  have final := mul_le_mul (mul_le_mul s2 s11 (by positivity) (by positivity)) weight nn (by positivity)
+  have nn : (0:ℚ) ≤ ∏ p ∈ P \ C, (1+1/(p:ℚ)) := Finset.prod_nonneg fun p hp => by positivity
+  have final := mul_le_mul (mul_le_mul s2 s11 (by positivity) (by positivity)) w nn (by positivity)
   rw [eq] at final
-  exact (not_lt_of_ge final) (by decide +kernel)
+  exact (not_lt_of_ge final) gap
 
+private abbrev core : Finset ℕ := {3,5,7,31,43,61,127,241}
+private abbrev hits : Finset ℕ := {223,307,487,601,853,967}
+
+private theorem case_incl {P I : Finset ℕ} (inc : core ⊆ P) (eq : P ∩ hits = I) : core ∪ I ⊆ P := by
+  rw [← eq]
+  exact Finset.union_subset inc Finset.inter_subset_left
+
+private theorem case_excl {P I : Finset ℕ} (eq : P ∩ hits = I) : ∀ p ∈ hits \ I, p ∉ P := by
+  rintro p hp mem
+  obtain ⟨h,n⟩ := Finset.mem_sdiff.mp hp
+  exact n (eq ▸ Finset.mem_inter.mpr ⟨mem,h⟩)
+
+private theorem remaining_floor {a e L : ℕ} {C P : Finset ℕ} {R : ℚ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p)
+    (inc : C ⊆ P) (v : R*(∏ p ∈ C, (1+1/(p:ℚ)))=2)
+    (bound : 0<L ∧ R < 1+1/((L:ℚ)-1)) : ∀ p ∈ P \ C, L ≤ p := by
+  intro p hp
+  by_contra! low
+  have pp := (hP p (Finset.mem_sdiff.mp hp).1).1.pos
+  have den : (0:ℚ) < p := by exact_mod_cast pp
+  have cmp : (p:ℚ) ≤ (L:ℚ)-1 := by exact_mod_cast (show (p:ℤ) ≤ (L:ℤ)-1 by omega)
+  have lower := add_le_add_right (one_div_le_one_div_of_le den cmp) 1
+  have all : 1+1/(p:ℚ) ≤ ∏ r ∈ P \ C, (1+1/(r:ℚ)) := by
+    rw [← Finset.mul_prod_erase _ (fun r : ℕ => 1+1/(r:ℚ)) hp]
+    exact le_mul_of_one_le_right (by positivity)
+      (Finset.one_le_prod (fun r _ => le_add_of_nonneg_right (by positivity)))
+  have eq := residual_eq hP E inc v
+  have x : (1:ℚ) ≤ 1+1/(2:ℚ)^a := le_add_of_nonneg_right (by positivity)
+  have y : (1:ℚ) ≤ 1+1/(11:ℚ)^e := le_add_of_nonneg_right (by positivity)
+  have prodle := le_mul_of_one_le_left
+    (by positivity : 0 ≤ ∏ r ∈ P \ C, (1+1/(r:ℚ))) (one_le_mul_of_one_le_of_one_le x y)
+  rw [eq] at prodle
+  exact (not_lt_of_ge (lower.trans (all.trans prodle))) bound.2
+
+private theorem excess {a e : ℕ} {C P : Finset ℕ} {R : ℚ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p)
+    (incl : C ⊆ P) (v : R * (∏ p ∈ C, (1+1/(p:ℚ)))=2) (low : R<1) : False := by
+  have eq := residual_eq hP E incl v
+  have a1 : (1:ℚ) ≤ 1+1/(2:ℚ)^a := le_add_of_nonneg_right (by positivity)
+  have e1 : (1:ℚ) ≤ 1+1/(11:ℚ)^e := le_add_of_nonneg_right (by positivity)
+  have pp : (1:ℚ) ≤ ∏ p ∈ P \ C, (1+1/(p:ℚ)) := Finset.one_le_prod (fun p _ => le_add_of_nonneg_right (by positivity))
+  have h := one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le a1 e1) pp
+  rw [eq] at h
+  exact (not_lt_of_ge h) low
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem rejectEmpty {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = ∅) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 1231 => 315469/315136
+    | 1693 => 3470159/3467264
+    | 1777 => 3642233/3639296
+    | 1951 => 249917/249728
+    | 2683 => 2749087/2747392
+    | 3373 => 6911639/6907904
+    | 3583 => 28679/28664
+    | 5323 => 2662/2661
+    | 5503 => 2752/2751
+    | 8191 => 4096/4095
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 7 => 315469/315136
+    | 43 => 2752/2751
+    | 241 => 6911639/6907904
+    | 61 => 249917/249728
+    | 127 => 3642233/3639296
+    | _ => 1
+  apply obstruction (cap := 8192) (M := 2582035624950447583059885335818826405204060589742352236544) (S := {1231,1693,1777,1951,2683,3373,3583,5323,5503,8191}) (D := {7,43,61,127,241})
+    W F (2809875635/2791309312) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 8192) (M := 2582035624950447583059885335818826405204060589742352236544) [(2, 22), (11, 7), (7, 1), (43, 1), (61, 1), (127, 1), (241, 1), (1231, 1), (1693, 1), (1777, 1), (1951, 1), (2683, 1), (3373, 1), (3583, 1), (5323, 1), (5503, 1), (8191, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 47]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject223 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {223}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 1783 => 5352223/5349000
+    | 1951 => 5856244/5852625
+    | 2683 => 16104671/16098000
+    | 5323 => 31945331/31938000
+    | 5503 => 2064086/2063625
+    | 8191 => 6144256/6142875
+    | 9811 => 58874453/58866000
+    | 15493 => 185935747/185916000
+    | 15607 => 46825951/46821000
+    | 16381 => 196592191/196572000
+    | 20983 => 62954623/62949000
+    | 29401 => 14701/14700
+    | 30271 => 15136/15135
+    | 31231 => 15616/15615
+    | 42943 => 21472/21471
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 223 => 5352223/5349000
+    | 43 => 2064086/2063625
+    | 241 => 14701/14700
+    | 61 => 5856244/5852625
+    | 127 => 185935747/185916000
+    | _ => 1
+  apply obstruction (cap := 48000) (M := 3189320522368442760830173280928689554419312266196008208405780345004296179695115829248) (S := {1783,1951,2683,5323,5503,8191,9811,15493,15607,16381,20983,29401,30271,31231,42943}) (D := {43,61,127,223,241})
+    W F (89514609515/89321897984) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 48000) (M := 3189320522368442760830173280928689554419312266196008208405780345004296179695115829248) [(2, 22), (11, 7), (43, 1), (61, 1), (127, 1), (223, 1), (241, 1), (1783, 1), (1951, 1), (2683, 1), (5323, 1), (5503, 1), (8191, 1), (9811, 1), (15493, 1), (15607, 1), (16381, 1), (20983, 1), (29401, 1), (30271, 1), (31231, 1), (42943, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 47, 67, 73, 97, 107, 109, 127, 181]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject307 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {307}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 613 => 9824307/9806000
+    | 1951 => 1952061/1950875
+    | 2683 => 21472671/21464000
+    | 4903 => 19616613/19612000
+    | 5323 => 42593331/42584000
+    | 5503 => 1376043/1375750
+    | 8191 => 2048064/2047625
+    | 15493 => 247911747/247888000
+    | 15607 => 62433951/62428000
+    | 16381 => 262120191/262096000
+    | 20983 => 83938623/83932000
+    | 29401 => 470446701/470416000
+    | 30271 => 15136473/15135500
+    | 31231 => 3904122/3903875
+    | 42943 => 21472/21471
+    | 58321 => 29161/29160
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 43 => 1376043/1375750
+    | 241 => 470446701/470416000
+    | 307 => 9824307/9806000
+    | 61 => 1952061/1950875
+    | 127 => 247911747/247888000
+    | _ => 1
+  apply obstruction (cap := 64000) (M := 43996121298859904559767886973790643905050237816182240002395151916058166564468699552546816) (S := {613,1951,2683,4903,5323,5503,8191,15493,15607,16381,20983,29401,30271,31231,42943,58321}) (D := {43,61,127,241,307})
+    W F (123233117135/122817609728) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 64000) (M := 43996121298859904559767886973790643905050237816182240002395151916058166564468699552546816) [(2, 22), (11, 7), (43, 1), (61, 1), (127, 1), (241, 1), (307, 1), (613, 1), (1951, 1), (2683, 1), (4903, 1), (5323, 1), (5503, 1), (8191, 1), (15493, 1), (15607, 1), (16381, 1), (20983, 1), (29401, 1), (30271, 1), (31231, 1), (42943, 1), (58321, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 47, 61, 67, 71, 73, 97, 107, 109, 127, 137, 149, 181]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject487 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {487}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 1231 => 315469/315136
+    | 1693 => 3470159/3467264
+    | 1777 => 3642233/3639296
+    | 3373 => 6911639/6907904
+    | 3583 => 28679/28664
+    | 5323 => 2662/2661
+    | 5503 => 2752/2751
+    | 8191 => 4096/4095
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 487 => 4097/4096
+    | 7 => 315469/315136
+    | 43 => 2752/2751
+    | 241 => 6911639/6907904
+    | 127 => 3642233/3639296
+    | _ => 1
+  apply obstruction (cap := 8192) (M := 3938069842474111929405474289664014649567694559379456) (S := {1231,1693,1777,3373,3583,5323,5503,8191}) (D := {7,43,127,241,487})
+    W F (22432941545/22330474496) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 8192) (M := 3938069842474111929405474289664014649567694559379456) [(2, 22), (11, 7), (7, 1), (43, 1), (127, 1), (241, 1), (487, 1), (1231, 1), (1693, 1), (1777, 1), (3373, 1), (3583, 1), (5323, 1), (5503, 1), (8191, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject601 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {601}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 1201 => 2462297/2459648
+    | 1951 => 249917/249728
+    | 2683 => 2749087/2747392
+    | 5323 => 2662/2661
+    | 8191 => 4096/4095
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 601 => 2462297/2459648
+    | 241 => 4097/4096
+    | 61 => 249917/249728
+    | 127 => 4097/4096
+    | _ => 1
+  apply obstruction (cap := 8192) (M := 25139006649037643477058055668880419848192) (S := {1201,1951,2683,5323,8191}) (D := {61,127,241,601})
+    W F (5610416135/5582618624) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 8192) (M := 25139006649037643477058055668880419848192) [(2, 22), (11, 7), (61, 1), (127, 1), (241, 1), (601, 1), (1201, 1), (1951, 1), (2683, 1), (5323, 1), (8191, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 37, 41, 47]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject853 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {853}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 5323 => 2662/2661
+    | 5503 => 2752/2751
+    | 6823 => 3412/3411
+    | 8191 => 4096/4095
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 241 => 4097/4096
+    | 43 => 2752/2751
+    | 853 => 3412/3411
+    | 127 => 4097/4096
+    | _ => 1
+  apply obstruction (cap := 8192) (M := 150215665849275819384434488773793808384) (S := {5323,5503,6823,8191}) (D := {43,127,241,853})
+    W F (5613170765/5582618624) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 8192) (M := 150215665849275819384434488773793808384) [(2, 22), (11, 7), (43, 1), (127, 1), (241, 1), (853, 1), (5323, 1), (5503, 1), (6823, 1), (8191, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 31, 37, 41]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject967 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {967}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 1231 => 315469/315136
+    | 1693 => 3470159/3467264
+    | 1777 => 3642233/3639296
+    | 1933 => 3961799/3958784
+    | 1951 => 249917/249728
+    | 2683 => 2749087/2747392
+    | 3373 => 6911639/6907904
+    | 3583 => 28679/28664
+    | 5323 => 2662/2661
+    | 5503 => 2752/2751
+    | 8191 => 4096/4095
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 967 => 3961799/3958784
+    | 7 => 315469/315136
+    | 43 => 2752/2751
+    | 241 => 6911639/6907904
+    | 61 => 249917/249728
+    | 127 => 3642233/3639296
+    | _ => 1
+  apply obstruction (cap := 8192) (M := 4826369392549251077178951328451244323697887299012891966422646784) (S := {1231,1693,1777,1933,1951,2683,3373,3583,5323,5503,8191}) (D := {7,43,61,127,241,967})
+    W F (2717149739045/2701987414016) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 8192) (M := 4826369392549251077178951328451244323697887299012891966422646784) [(2, 22), (11, 7), (7, 1), (43, 1), (61, 1), (127, 1), (241, 1), (967, 1), (1231, 1), (1693, 1), (1777, 1), (1933, 1), (1951, 1), (2683, 1), (3373, 1), (3583, 1), (5323, 1), (5503, 1), (8191, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 47]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject487_601 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {487,601}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 1201 => 2462297/2459648
+    | 5323 => 2662/2661
+    | 8191 => 4096/4095
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 601 => 2462297/2459648
+    | 241 => 4097/4096
+    | 127 => 4097/4096
+    | 487 => 4097/4096
+    | _ => 1
+  apply obstruction (cap := 8192) (M := 38341517443715068766315058254839808) (S := {1201,5323,8191}) (D := {127,241,487,601})
+    W F (44791355045/44660948992) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 8192) (M := 38341517443715068766315058254839808) [(2, 22), (11, 7), (127, 1), (241, 1), (487, 1), (601, 1), (1201, 1), (5323, 1), (8191, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 37, 41]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject487_967 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {487,967}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 1231 => 924077/923250
+    | 1693 => 10164847/10158000
+    | 1777 => 10668889/10662000
+    | 1933 => 11604967/11598000
+    | 3373 => 20245687/20238000
+    | 3583 => 1344112/1343625
+    | 5323 => 15973331/15969000
+    | 5503 => 2064172/2063625
+    | 8191 => 4096/4095
+    | 9631 => 3612301/3611625
+    | 13537 => 6769/6768
+    | 15583 => 7792/7791
+    | 16381 => 8191/8190
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 967 => 11604967/11598000
+    | 487 => 7792/7791
+    | 7 => 924077/923250
+    | 43 => 2064172/2063625
+    | 241 => 20245687/20238000
+    | 127 => 10668889/10662000
+    | _ => 1
+  apply obstruction (cap := 24000) (M := 244977971966638042224944631389939514917412052501275060539630371658421764096) (S := {1231,1693,1777,1933,3373,3583,5323,5503,8191,9631,13537,15583,16381}) (D := {7,43,127,241,487,967})
+    W F (21692654474015/21615899312128) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 24000) (M := 244977971966638042224944631389939514917412052501275060539630371658421764096) [(2, 22), (11, 7), (7, 1), (43, 1), (127, 1), (241, 1), (487, 1), (967, 1), (1231, 1), (1693, 1), (1777, 1), (1933, 1), (3373, 1), (3583, 1), (5323, 1), (5503, 1), (8191, 1), (9631, 1), (13537, 1), (15583, 1), (16381, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 67, 137]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject601_967 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {601,967}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 1201 => 2462297/2459648
+    | 1933 => 3961799/3958784
+    | 1951 => 249917/249728
+    | 2683 => 2749087/2747392
+    | 5323 => 2662/2661
+    | 8191 => 4096/4095
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 967 => 3961799/3958784
+    | 241 => 4097/4096
+    | 601 => 2462297/2459648
+    | 61 => 249917/249728
+    | 127 => 4097/4096
+    | _ => 1
+  apply obstruction (cap := 8192) (M := 46990107757454302601395165294883638464858816512) (S := {1201,1933,1951,2683,5323,8191}) (D := {61,127,241,601,967})
+    W F (5425272402545/5403974828032) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 8192) (M := 46990107757454302601395165294883638464858816512) [(2, 22), (11, 7), (61, 1), (127, 1), (241, 1), (601, 1), (967, 1), (1201, 1), (1933, 1), (1951, 1), (2683, 1), (5323, 1), (8191, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 37, 41, 47]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject853_967 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {853,967}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 1933 => 3961799/3958784
+    | 5323 => 2662/2661
+    | 5503 => 2752/2751
+    | 6823 => 3412/3411
+    | 8191 => 4096/4095
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 967 => 3961799/3958784
+    | 43 => 2752/2751
+    | 241 => 4097/4096
+    | 853 => 3412/3411
+    | 127 => 4097/4096
+    | _ => 1
+  apply obstruction (cap := 8192) (M := 280784774977790703627398175195351898363265024) (S := {1933,5323,5503,6823,8191}) (D := {43,127,241,853,967})
+    W F (5427936129755/5403974828032) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 8192) (M := 280784774977790703627398175195351898363265024) [(2, 22), (11, 7), (43, 1), (127, 1), (241, 1), (853, 1), (967, 1), (1933, 1), (5323, 1), (5503, 1), (6823, 1), (8191, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 31, 37, 41]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject307_487 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {307,487}) : False := by
+  by_cases h613 : 613 ∈ P
+  · have inC : (insert 613 (core ∪ {307,487}) : Finset ℕ) ⊆ P := Finset.insert_subset h613 (case_incl incl eq)
+    exact excess hP E inC (R := 1964484738155/1965081755648) (by decide +kernel) (by decide +kernel)
+  have omitted : ∀ p ∈ insert 613 (hits \ {307,487}), p ∉ P := by
+    intro p hp
+    rcases Finset.mem_insert.mp hp with rfl | m
+    · exact h613
+    · exact case_excl eq p m
+  let W : ℕ → ℚ := fun p => match p with
+    | 5323 => 15973331/15969000
+    | 5503 => 2064172/2063625
+    | 8191 => 4096/4095
+    | 15583 => 7792/7791
+    | 16381 => 8191/8190
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 487 => 7792/7791
+    | 43 => 2064172/2063625
+    | 241 => 12001/12000
+    | 307 => 12001/12000
+    | 127 => 12001/12000
+    | _ => 1
+  apply obstruction (cap := 24000) (M := 985030419334601563893423066728494806390013952) (S := {5323,5503,8191,15583,16381}) (D := {43,127,241,307,487})
+    W F (983844722045/982540877824) ha ha4 he hP (case_incl incl eq) ex omitted E
+  case table =>
+    apply closure_table (cap := 24000) (M := 985030419334601563893423066728494806390013952) [(2, 22), (11, 7), (43, 1), (127, 1), (241, 1), (307, 1), (487, 1), (5323, 1), (5503, 1), (8191, 1), (15583, 1), (16381, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 31, 37, 41, 67]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem reject487_601_967 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {487,601,967}) : False := by
+  let W : ℕ → ℚ := fun p => match p with
+    | 1201 => 601001202/600484375
+    | 1933 => 483500967/483250000
+    | 5323 => 7320514641/7319078125
+    | 8191 => 360448/360381
+    | 15583 => 243500487/243484375
+    | 16381 => 360404/360381
+    | 19231 => 4808009616/4807609375
+    | 38431 => 600501201/600484375
+    | 38461 => 9615519231/9615218750
+    | 58321 => 14580529161/14580218750
+    | 85711 => 2678505357/2678468750
+    | 117127 => 7320514641/7320437500
+    | 131071 => 2048004096/2047984375
+    | 145441 => 36360572721/36360250000
+    | 234211 => 29276558553/29276312500
+    | 234733 => 58683617367/58683250000
+    | 262111 => 131056/131055
+    | 307687 => 19230538461/19230437500
+    | 307711 => 4808009616/4807984375
+    | 342847 => 5357010714/5356984375
+    | 423103 => 6611013222/6610984375
+    | 466567 => 29160558321/29160437500
+    | 468421 => 117105734211/117105250000
+    | 493567 => 7712015424/7711984375
+    | 524221 => 262111/262110
+    | 524287 => 262144/262143
+    | 578881 => 289441/289440
+    | 581767 => 290884/290883
+    | 676147 => 338074/338073
+    | 680767 => 340384/340383
+    | 720763 => 360382/360381
+    | 933151 => 466576/466575
+    | 979423 => 489712/489711
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 487 => 243500487/243484375
+    | 967 => 483500967/483250000
+    | 241 => 14580529161/14580218750
+    | 601 => 601001202/600484375
+    | 127 => 338074/338073
+    | _ => 1
+  apply obstruction (cap := 1000000) (M := 3477548961671860210431019291685386508254926364111098715588094573619879534142430241191922032728876201875712576700920178558687501700794830719807791442703238640751824627652910458252244222225414094848) (S := {1201,1933,5323,8191,15583,16381,19231,38431,38461,58321,85711,117127,131071,145441,234211,234733,262111,307687,307711,342847,423103,466567,468421,493567,524221,524287,578881,581767,676147,680767,720763,933151,979423}) (D := {127,241,487,601,967})
+    W F (43313240328515/43231798624256) ha ha4 he hP (case_incl incl eq) ex (case_excl eq) E
+  case table =>
+    apply closure_table (cap := 1000000) (M := 3477548961671860210431019291685386508254926364111098715588094573619879534142430241191922032728876201875712576700920178558687501700794830719807791442703238640751824627652910458252244222225414094848) [(2, 22), (11, 7), (127, 1), (241, 1), (487, 1), (601, 1), (967, 1), (1201, 1), (1933, 1), (5323, 1), (8191, 1), (15583, 1), (16381, 1), (19231, 1), (38431, 1), (38461, 1), (58321, 1), (85711, 1), (117127, 1), (131071, 1), (145441, 1), (234211, 1), (234733, 1), (262111, 1), (307687, 1), (307711, 1), (342847, 1), (423103, 1), (466567, 1), (468421, 1), (493567, 1), (524221, 1), (524287, 1), (578881, 1), (581767, 1), (676147, 1), (680767, 1), (720763, 1), (933151, 1), (979423, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 67, 73, 79, 89, 97, 101, 109, 139, 157, 163, 181, 229, 257, 271, 293, 359, 383, 433, 773]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 2500000 in
+private theorem force613 {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) (eq : P ∩ hits = {307,967}) : 613 ∈ P := by
+  by_contra h613
+  have omitted : ∀ p ∈ insert 613 (hits \ {307,967}), p ∉ P := by
+    intro p hp
+    rcases Finset.mem_insert.mp hp with rfl | m
+    · exact h613
+    · exact case_excl eq p m
+  let W : ℕ → ℚ := fun p => match p with
+    | 1933 => 15472967/15464000
+    | 1951 => 1952122/1950875
+    | 2683 => 10736671/10732000
+    | 5323 => 21297331/21292000
+    | 5503 => 688043/687875
+    | 8191 => 4096/4095
+    | 15493 => 123959747/123944000
+    | 15607 => 31217951/31214000
+    | 16381 => 8191/8190
+    | 20983 => 10492/10491
+    | 29401 => 14701/14700
+    | 30271 => 15136/15135
+    | 31231 => 15616/15615
+    | 117127 => 58564/58563
+    | 131071 => 65536/65535
+    | 524287 => 262144/262143
+    | 7496191 => 3748096/3748095
+    | _ => 1
+  let F : ℕ → ℚ := fun p => match p with
+    | 967 => 15472967/15464000
+    | 43 => 688043/687875
+    | 241 => 14701/14700
+    | 307 => 16001/16000
+    | 61 => 1952122/1950875
+    | 127 => 123959747/123944000
+    | _ => 1
+  apply obstruction (cap := 32000) (M := 10925290866055590083184971772459381949552064890755995702921090905788739148054528) (S := {1933,1951,2683,5323,5503,8191,15493,15607,16381,20983,29401,30271,31231}) (D := {43,61,127,241,307,967})
+    W F (119166424269545/118887446216704) ha ha4 he hP (case_incl incl eq) ex omitted E
+  case table =>
+    apply closure_table (cap := 32000) (M := 10925290866055590083184971772459381949552064890755995702921090905788739148054528) [(2, 22), (11, 7), (43, 1), (61, 1), (127, 1), (241, 1), (307, 1), (967, 1), (1933, 1), (1951, 1), (2683, 1), (5323, 1), (5503, 1), (8191, 1), (15493, 1), (15607, 1), (16381, 1), (20983, 1), (29401, 1), (30271, 1), (31231, 1)] [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 47, 67, 73, 109]
+    ·
+      intro pe member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+      rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num1
+    · decide +kernel
+    · decide +kernel
+  all_goals decide +kernel
+
+private abbrev patterns : Finset (Finset ℕ) := {{223,487},{223,967},{307,967},{307,487,967}}
+
+/-- Every possible support has one of these four intersections. -/
+theorem four_patterns {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (ex : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) : P ∩ hits ∈ patterns := by
+  classical
+  let I := P ∩ hits
+  have sub : I ∈ hits.powerset := Finset.mem_powerset.mpr Finset.inter_subset_right
+  have tbl := (by decide +kernel : ∀ I ∈ hits.powerset, I ∈ patterns ∨
+    (∃ d ∈ ({7,43,61} : Finset ℕ), ∃ p ∈ I, ∃ q ∈ I, p≠q ∧ d ∣ p+1 ∧ d ∣ q+1) ∨
+    I = {223,487,967} ∨ I = ∅ ∨ I = {223} ∨ I = {307} ∨ I = {487} ∨ I = {601} ∨ I = {853} ∨ I = {967} ∨ I = {487,601} ∨ I = {487,967} ∨ I = {601,967} ∨ I = {853,967} ∨ I = {307,487} ∨ I = {487,601,967}) I sub
+  rcases tbl with ok | clash | above | b0 | b1 | b2 | b3 | b4 | b5 | b6 | b7 | b8 | b9 | b10 | b11 | b12
+  · exact ok
+  · obtain ⟨d,hd,p,hp,q,hq,ne,dp,dq⟩ := clash
+    obtain ⟨pr,n2,n11⟩ := (by decide : ∀ r ∈ ({7,43,61} : Finset ℕ), r.Prime ∧ r≠2 ∧ r ∉ ({11} : Finset ℕ)) d hd
+    have un := (facts hP (prime_dvd_prime_pow (by decide : Nat.Prime 11)) E).2.2.1
+    exact (ne (un d pr n2 n11 p (Finset.mem_inter.mp hp).1 q (Finset.mem_inter.mp hq).1 dp dq)).elim
+  · have inc := case_incl incl above
+    have eq := residual_eq (R := 691065992529335/691708777988096) hP E inc (by decide +kernel)
+    have q2 : (1:ℚ) ≤ 1+1/(2:ℚ)^a := le_add_of_nonneg_right (by positivity)
+    have q11 : (1:ℚ) ≤ 1+1/(11:ℚ)^e := le_add_of_nonneg_right (by positivity)
+    have pp : (1:ℚ) ≤ ∏ p ∈ P \ (core ∪ {223,487,967}), (1+1/(p:ℚ)) :=
+      Finset.one_le_prod (fun p _ => le_add_of_nonneg_right (by positivity))
+    have h := one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le q2 q11) pp
+    rw [eq] at h
+    norm_num at h
+  · exact (rejectEmpty ha ha4 he hP incl ex E b0).elim
+  · exact (reject223 ha ha4 he hP incl ex E b1).elim
+  · exact (reject307 ha ha4 he hP incl ex E b2).elim
+  · exact (reject487 ha ha4 he hP incl ex E b3).elim
+  · exact (reject601 ha ha4 he hP incl ex E b4).elim
+  · exact (reject853 ha ha4 he hP incl ex E b5).elim
+  · exact (reject967 ha ha4 he hP incl ex E b6).elim
+  · exact (reject487_601 ha ha4 he hP incl ex E b7).elim
+  · exact (reject487_967 ha ha4 he hP incl ex E b8).elim
+  · exact (reject601_967 ha ha4 he hP incl ex E b9).elim
+  · exact (reject853_967 ha ha4 he hP incl ex E b10).elim
+  · exact (reject307_487 ha ha4 he hP incl ex E b11).elim
+  · exact (reject487_601_967 ha ha4 he hP incl ex E b12).elim
 /-- Every simple prime congruent to three modulo four has a unique larger
 supplier. Both distinguished factors are one plus a square. -/
 private abbrev linked (P : Finset ℕ) : Prop :=
@@ -545,28 +1169,80 @@ private theorem linked_of_balance {a e : ℕ} {P : Finset ℕ} (ha : Even a) (he
     rintro t ⟨ht,_,hd⟩
     exact (facts hP (prime_dvd_prime_pow (by decide : Nat.Prime 11)) E).2.2.1 r pr n2 nz t ht q hq hd dv
 
-private abbrev sevens : Finset ℕ := {223,307,601,853}
 
-/-- The case with an identified supplier of seven. A supplier of 61
-also excludes the exponent class two modulo four. -/
+private abbrev seven : Finset ℕ := {223,307,487,601,613,853,967}
+private abbrev fullPatterns : Finset (Finset ℕ) := {{223,487},{223,967},{307,613,967},{307,487,967}}
+
+/-- The support contains exactly one of 223 and 307. In the latter case 967 occurs,
+and exactly one of 487 and 613 occurs. -/
+theorem support_patterns {a e : ℕ} {P : Finset ℕ}
+    (ha : 64 ≤ a) (ha4 : a%4=2) (he : 194 ≤ e)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (incl : core ⊆ P) (excl : 13 ∉ P)
+    (E : (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p) : P ∩ seven ∈ fullPatterns := by
+  classical
+  have pat := four_patterns ha ha4 he hP incl excl E
+  have merge : P ∩ seven = (P ∩ hits) ∪ (P ∩ {613}) := by
+    rw [show seven = hits ∪ {613} by decide, Finset.inter_union_distrib_left]
+  have in613 (h : 613 ∈ P) : P ∩ ({613} : Finset ℕ) = {613} := Finset.inter_eq_right.mpr (by simpa using h)
+  have out613 (h : 613 ∉ P) : P ∩ ({613} : Finset ℕ) = ∅ := by
+    ext r
+    simp only [Finset.mem_inter,Finset.mem_singleton,Finset.notMem_empty,iff_false,not_and]
+    rintro hp rfl
+    exact h hp
+  have consume (h : 613 ∈ P) : 307 ∈ P ∩ hits := by
+    have cl := (facts hP (prime_dvd_prime_pow (by decide : Nat.Prime 11)) E).1
+    exact Finset.mem_inter.mpr ⟨cl 307 (by norm_num1) (by decide) (by decide) 613 h (by decide),by decide⟩
+  simp only [patterns,Finset.mem_insert,Finset.mem_singleton] at pat
+  rcases pat with pat | pat | pat | pat
+  · have no : 613 ∉ P := by
+      intro h
+      have bad := consume h
+      rw [pat] at bad
+      exact (by decide : 307 ∉ ({223,487} : Finset ℕ)) bad
+    rw [merge,pat,out613 no]
+    decide
+  · have no : 613 ∉ P := by
+      intro h
+      have bad := consume h
+      rw [pat] at bad
+      exact (by decide : 307 ∉ ({223,967} : Finset ℕ)) bad
+    rw [merge,pat,out613 no]
+    decide
+  · rw [merge,pat,in613 (force613 ha ha4 he hP incl excl E pat)]
+    decide
+  · have no : 613 ∉ P := by
+      intro hp
+      have inc := Finset.insert_subset hp (case_incl incl pat)
+      exact excess hP E inc (R := 1899656741795885/1902199139467264) (by decide +kernel) (by decide +kernel)
+    rw [merge,pat,out613 no]
+    decide
+
+/-- The uniform gap estimate with 223 supplying seven. -/
 def H1 : Prop :=
   ∃ D : ℕ, ∀ (a e : ℕ) (P : Finset ℕ), 194 ≤ e → (e%4=2 ∨ 8192 ∣ e) →
     64 ≤ a → a%4=2 → (∀ p ∈ P, p.Prime ∧ p ≠ 2) → 11 ∉ P →
     ({3,5,7,31,43,61,127,241} : Finset ℕ) ⊆ P → 13 ∉ P →
     (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p →
-    (∀ r ∈ P, r % 4 = 3 → ∃! q, q ∈ P ∧ 2*r ≤ q+1 ∧ r ∣ q+1) → (∃ s ∈ ({223,307,601,853} : Finset ℕ), s ∈ P ∧ ∀ q ∈ P, 7 ∣ q+1 → q=s) →
-    ((487 ∈ P ∨ 853 ∈ P) → 8192 ∣ e) →
+    (∀ r ∈ P, r % 4 = 3 → ∃! q, q ∈ P ∧ 2*r ≤ q+1 ∧ r ∣ q+1) →
+    (∀ q ∈ P, 7 ∣ q+1 → q=223) →
+    (P ∩ ({223,307,487,601,613,853,967} : Finset ℕ) ∈ ({{223,487},{223,967}} : Finset (Finset ℕ))) →
+    (P ∩ ({223,307,487,601,613,853,967} : Finset ℕ) = {223,487} → ∀ r ∈ P \ ({3,5,7,31,43,61,127,223,241,487} : Finset ℕ), 9626 ≤ r) →
+    (P ∩ ({223,307,487,601,613,853,967} : Finset ℕ) = {223,967} → ∀ r ∈ P \ ({3,5,7,31,43,61,127,223,241,967} : Finset ℕ), 892 ≤ r) →
+    (487 ∈ P → 8192 ∣ e) →
     (∏ p ∈ P, p) ≤ D * (2*(∏ p ∈ P, p) - ∏ p ∈ P, (p+1))
 
-/-- With all four candidate suppliers of seven absent, the support must
-contain 487 or 967, and each of these must itself have a larger supplier. -/
+/-- The uniform gap estimate with 307 supplying seven. -/
 def H2 : Prop :=
   ∃ D : ℕ, ∀ (a e : ℕ) (P : Finset ℕ), 194 ≤ e → (e%4=2 ∨ 8192 ∣ e) →
     64 ≤ a → a%4=2 → (∀ p ∈ P, p.Prime ∧ p ≠ 2) → 11 ∉ P →
     ({3,5,7,31,43,61,127,241} : Finset ℕ) ⊆ P → 13 ∉ P →
     (2^a+1)*(1+11^e)*∏ p ∈ P, (p+1) = 2^(a+1)*11^e*∏ p ∈ P, p →
-    (∀ r ∈ P, r % 4 = 3 → ∃! q, q ∈ P ∧ 2*r ≤ q+1 ∧ r ∣ q+1) → (∀ s ∈ ({223,307,601,853} : Finset ℕ), s ∉ P) →
-    (487 ∈ P ∨ 967 ∈ P) → (487 ∈ P → 8192 ∣ e) →
+    (∀ r ∈ P, r % 4 = 3 → ∃! q, q ∈ P ∧ 2*r ≤ q+1 ∧ r ∣ q+1) →
+    (∀ q ∈ P, 7 ∣ q+1 → q=307) →
+    (P ∩ ({223,307,487,601,613,853,967} : Finset ℕ) ∈ ({{307,613,967},{307,487,967}} : Finset (Finset ℕ))) →
+    (P ∩ ({223,307,487,601,613,853,967} : Finset ℕ) = {307,613,967} → ∀ r ∈ P \ ({3,5,7,31,43,61,127,241,307,613,967} : Finset ℕ), 1401 ≤ r) →
+    (P ∩ ({223,307,487,601,613,853,967} : Finset ℕ) = {307,487,967} → ∀ r ∈ P \ ({3,5,7,31,43,61,127,241,307,487,967} : Finset ℕ), 3418 ≤ r) →
+    (487 ∈ P → 8192 ∣ e) →
     (∏ p ∈ P, p) ≤ D * (2*(∏ p ∈ P, p) - ∏ p ∈ P, (p+1))
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H3_R1_H1_R1_H2_R1_H3_R1.H2 := by
@@ -577,31 +1253,56 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_
   have ee : Even e := Nat.even_iff.mpr (by rcases cls with m | ⟨k,hk⟩ <;> omega)
   have link := linked_of_balance ea ee hP zP E
   have f := facts hP (prime_dvd_prime_pow (by decide : Nat.Prime 11)) E
-  have exp61 (hit : 487 ∈ P ∨ 853 ∈ P) : 8192 ∣ e := by
+  have exp61 (hit : 487 ∈ P) : 8192 ∣ e := by
     rcases cls with c | d
     · have hd : 61 ∣ 1+11^e := (by decide : 61 ∣ 1+11^2).trans
         (OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.one_add_pow_dvd_of_odd_mul (e0 := 2) c)
-      have no := f.2.2.2.2.2.2.2 61 (by decide) (by decide) (by decide) hd
-      rcases hit with h | h
-      · exact False.elim (no 487 h (by decide))
-      · exact False.elim (no 853 h (by decide))
+      exact (f.2.2.2.2.2.2.2 61 (by decide) (by decide) (by decide) hd 487 hit (by decide)).elim
     · exact d
-  by_cases known : ∃ s ∈ sevens, s ∈ P
-  · obtain ⟨s,hs,sp⟩ := known
-    have dv := (by decide : ∀ s ∈ sevens, 7 ∣ s+1) s hs
-    apply (h1 a e P he cls ha ha4 hP zP incl excl E link ⟨s,hs,sp,?_⟩ exp61).trans
-      (Nat.mul_le_mul_right _ (le_max_left _ _))
-    intro q hq dq
-    exact f.2.2.1 7 (by decide) (by decide) (by decide) q hq s sp dq dv
-  · push Not at known
-    obtain ⟨p,hp,inp⟩ := forced_prime ha ha4 he hP incl excl E
-    have rest := (by decide : ∀ p ∈ hits, p ∈ sevens ∨ p=487 ∨ p=967) p hp
-    have either : 487 ∈ P ∨ 967 ∈ P := by
-      rcases rest with hs | rfl | rfl
-      · exact (known p hs inp).elim
-      · exact Or.inl inp
-      · exact Or.inr inp
-    exact (h2 a e P he cls ha ha4 hP zP incl excl E link known either (fun h => exp61 (Or.inl h))).trans
-      (Nat.mul_le_mul_right _ (le_max_right _ _))
+  have pattern := support_patterns ha ha4 he hP incl excl E
+  have split := (by decide +kernel : ∀ I ∈ fullPatterns,
+    (I ∈ ({{223,487},{223,967}} : Finset (Finset ℕ))) ∨
+    (I ∈ ({{307,613,967},{307,487,967}} : Finset (Finset ℕ)))) _ pattern
+  rcases split with g | g
+  · have hit := (by decide : ∀ I ∈ ({{223,487},{223,967}} : Finset (Finset ℕ)), 223 ∈ I) _ g
+    have inp := (Finset.mem_inter.mp hit).1
+    have single := fun q (hq : q ∈ P) (dv : 7 ∣ q+1) => f.2.2.1 7 (by decide) (by decide) (by decide) q hq 223 inp dv (by decide)
+    have floor0 (ids : P ∩ seven = {223,487}) : ∀ r ∈ P \ ({3,5,7,31,43,61,127,223,241,487} : Finset ℕ), 9626 ≤ r := by
+      have inc : ({3,5,7,31,43,61,127,223,241,487} : Finset ℕ) ⊆ P := by
+        intro r hr
+        rcases (by decide : ∀ r ∈ ({3,5,7,31,43,61,127,223,241,487} : Finset ℕ), r ∈ core ∨ r ∈ ({223,487} : Finset ℕ)) r hr with h | h
+        · exact incl h
+        · rw [← ids] at h
+          exact (Finset.mem_inter.mp h).1
+      exact remaining_floor hP E inc (R := 714649423505/714575183872) (by decide +kernel) (by decide +kernel)
+    have floor1 (ids : P ∩ seven = {223,967}) : ∀ r ∈ P \ ({3,5,7,31,43,61,127,223,241,967} : Finset ℕ), 892 ≤ r := by
+      have inc : ({3,5,7,31,43,61,127,223,241,967} : Finset ℕ) ⊆ P := by
+        intro r hr
+        rcases (by decide : ∀ r ∈ ({3,5,7,31,43,61,127,223,241,967} : Finset ℕ), r ∈ core ∨ r ∈ ({223,967} : Finset ℕ)) r hr with h | h
+        · exact incl h
+        · rw [← ids] at h
+          exact (Finset.mem_inter.mp h).1
+      exact remaining_floor hP E inc (R := 86560627401005/86463597248512) (by decide +kernel) (by decide +kernel)
+    exact (h1 a e P he cls ha ha4 hP zP incl excl E link single g floor0 floor1 exp61).trans (Nat.mul_le_mul_right _ (le_max_left _ _))
+  · have hit := (by decide : ∀ I ∈ ({{307,613,967},{307,487,967}} : Finset (Finset ℕ)), 307 ∈ I) _ g
+    have inp := (Finset.mem_inter.mp hit).1
+    have single := fun q (hq : q ∈ P) (dv : 7 ∣ q+1) => f.2.2.1 7 (by decide) (by decide) (by decide) q hq 307 inp dv (by decide)
+    have floor0 (ids : P ∩ seven = {307,613,967}) : ∀ r ∈ P \ ({3,5,7,31,43,61,127,241,307,613,967} : Finset ℕ), 1401 ≤ r := by
+      have inc : ({3,5,7,31,43,61,127,241,307,613,967} : Finset ℕ) ⊆ P := by
+        intro r hr
+        rcases (by decide : ∀ r ∈ ({3,5,7,31,43,61,127,241,307,613,967} : Finset ℕ), r ∈ core ∨ r ∈ ({307,613,967} : Finset ℕ)) r hr with h | h
+        · exact incl h
+        · rw [← ids] at h
+          exact (Finset.mem_inter.mp h).1
+      exact remaining_floor hP E inc (R := 237944684290655/237774892433408) (by decide +kernel) (by decide +kernel)
+    have floor1 (ids : P ∩ seven = {307,487,967}) : ∀ r ∈ P \ ({3,5,7,31,43,61,127,241,307,487,967} : Finset ℕ), 3418 ≤ r := by
+      have inc : ({3,5,7,31,43,61,127,241,307,487,967} : Finset ℕ) ⊆ P := by
+        intro r hr
+        rcases (by decide : ∀ r ∈ ({3,5,7,31,43,61,127,241,307,487,967} : Finset ℕ), r ∈ core ∨ r ∈ ({307,487,967} : Finset ℕ)) r hr with h | h
+        · exact incl h
+        · rw [← ids] at h
+          exact (Finset.mem_inter.mp h).1
+      exact remaining_floor hP E inc (R := 951377846217515/951099569733632) (by decide +kernel) (by decide +kernel)
+    exact (h2 a e P he cls ha ha4 hP zP incl excl E link single g floor0 floor1 exp61).trans (Nat.mul_le_mul_right _ (le_max_right _ _))
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H3_R1_H1_R1_H2_R1_H3_R1_H2_R1
