@@ -1089,3 +1089,5 @@ end OMA.P341262
 open OMA.S_oeis_a341262 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a341262.main := by
   exact OMA.P341262.target_form
+
+-- The statement statements/oeis-a341262.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
