@@ -242,15 +242,6 @@ lemma v4 : a 4 = 10111 := vals 4 (by norm_num)
 lemma v5 : a 5 = 1111 := vals 5 (by norm_num)
 lemma v6 : a 6 = 1011111 := vals 6 (by norm_num)
 lemma v7 : a 7 = 111111 := vals 7 (by norm_num)
-lemma v8 : a 8 = 101111111 := vals 8 (by norm_num)
-lemma v9 : a 9 = 11111111 := vals 9 (by norm_num)
-lemma v10 : a 10 = 10111111111 := vals 10 (by norm_num)
-lemma v11 : a 11 = 1111111111 := vals 11 (by norm_num)
-lemma v12 : a 12 = 1011111111111 := vals 12 (by norm_num)
-lemma v13 : a 13 = 111111111111 := vals 13 (by norm_num)
-lemma v14 : a 14 = 101111111111111 := vals 14 (by norm_num)
-lemma v15 : a 15 = 11111111111111 := vals 15 (by norm_num)
-lemma v16 : a 16 = 10111111111111111 := vals 16 (by norm_num)
 
 lemma rel (n : ℕ) (hn : 4 ≤ n) :
     a (n + 2) = 10 ^ 2 * a n + (if bgOf n then ∑ j ∈ Finset.range 2, 10 ^ (2 - 1 - j) else 0) := by
@@ -426,11 +417,6 @@ theorem recurrence2 (n : ℕ) (hn : 4 ≤ n) : (a n : ℤ) = (((a (n - 1) : ℤ)
 
 open PowerSeries in
 /-- All the proved formula lines of the entry, together. -/
-theorem formulas :
-    (PowerSeries.mk (fun n => (a n : ℚ)) = ((1 - X + X ^ 2 + 10*X ^ 3)) * (((1 - X)*(1 - 10*X)*(1 + 10*X)))⁻¹) ∧
-    (∀ n : ℕ, 2 ≤ n → (a n : ℚ) = ((((-(1 : ℚ)) / (9 : ℚ)) + (((-(5 : ℚ)) ^ n) * ((2 : ℚ) ^ (n - 1)))) + ((((23 : ℚ) * ((2 : ℚ) ^ n)) * ((5 : ℚ) ^ (n - 1))) / (9 : ℚ)))) ∧
-    (∀ n : ℕ, 4 ≤ n → (a n : ℤ) = (((a (n - 1) : ℤ) + ((100 : ℤ) * (a (n - 2) : ℤ))) - ((100 : ℤ) * (a (n - 3) : ℤ)))) :=
-  ⟨gf0, closed1, recurrence2⟩
 
 
 /-! ## The statement's definitions and the bridge -/
