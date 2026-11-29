@@ -16,6 +16,8 @@ The new adapter labels the disjoint open sign regions, uses connectedness to
 keep a nonzero segment in one region, and obtains C=60^3 by the degree bound.
 -/
 
+noncomputable section
+
 namespace OMA
 open Finset MvPolynomial
 open scoped Classical
@@ -3534,3 +3536,5 @@ theorem partition_bridge
 
 theorem OMA.solution : OMA.R_Erdos95_erdos_95_variants_guth_katz_R1_H1_R1.H1 :=
   partition_bridge (fun S D hD => OMA.partition_of_degree_budget OMA.odd_zero S D hD)
+
+end
