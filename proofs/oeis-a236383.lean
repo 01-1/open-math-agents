@@ -52,3 +52,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a236383.main := by
         = (100 * c + 20 * n) * (P * 10 + 1) + n ^ 2 := by ring
     rw [h3, ← hc]
     ring
+
+-- Re-sent after the statement was merged on main.
