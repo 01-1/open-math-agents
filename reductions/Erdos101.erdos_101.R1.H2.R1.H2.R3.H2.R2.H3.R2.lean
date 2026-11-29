@@ -109,6 +109,39 @@ theorem two_partners : H1 := by
     _ ≤ ∑ _u ∈ U, 2 := sum_le_sum fun u hu => by simpa [fiber] using hpartner u hu
     _ = 2 * U.card := by simp [Nat.mul_comm]
 
+private theorem secants_swap_card (U V : Finset ℝ²) (z : ℝ²) :
+    (secants U V z).card = (secants V U z).card := by
+  have hswap (A B : Finset ℝ²) (q : ℝ² × ℝ²) (hq : q ∈ secants A B z) :
+      q.swap ∈ secants B A z := by
+    obtain ⟨hab, hza, hzb, hz⟩ := mem_filter.mp hq
+    obtain ⟨ha, hb⟩ := mem_product.mp hab
+    have hline : line[ℝ, q.1, q.2] = line[ℝ, q.2, q.1] :=
+      AffineSubspace.affineSpan_pair_comm
+    exact mem_filter.mpr ⟨mem_product.mpr ⟨hb, ha⟩, hzb, hza, hline ▸ hz⟩
+  exact Finset.card_bij' (fun q _ => q.swap) (fun q _ => q.swap)
+    (hswap U V) (hswap V U) (fun _ _ => rfl) (fun _ _ => rfl)
+
+/-- The finite secant bound uses the smaller endpoint sample, with no size bound
+on the center sample. -/
+theorem unbalanced_secant_bound (hcap : H1) (T U V W : Finset ℝ²)
+    (hu : U ⊆ T) (hv : V ⊆ T) (hw : W ⊆ T) (hd : Disjoint U V)
+    (hT : NonCollinearFor 5 (T : Set ℝ²))
+    (Q : Finset ((ℝ² × ℝ²) × (ℝ² × ℝ²))) :
+    let P z := (U ×ˢ V).filter (fun p => z ≠ p.1 ∧ z ≠ p.2 ∧ z ∈ line[ℝ, p.1, p.2])
+    (∀ q ∈ Q, ∃ z ∈ W, (q.1.1, q.2.1) ∈ P z ∧ (q.1.2, q.2.2) ∈ P z) →
+    Q.card ≤ (∑ z ∈ W, (P z).card) * (2 * min U.card V.card) := by
+  intro P hQ
+  refine count_two_secants Q W P _ hQ fun z hz => ?_
+  have hU : (P z).card ≤ 2 * U.card :=
+    hcap T U V hu hv hd hT z (hw hz)
+  have hV : (P z).card ≤ 2 * V.card := by
+    change (secants U V z).card ≤ _
+    rw [secants_swap_card]
+    exact hcap T V U hv hu hd.symm hT z (hw hz)
+  rcases le_total U.card V.card with h | h
+  · simpa [min_eq_left h] using hU
+  · simpa [min_eq_right h] using hV
+
 theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R1_H2_R1_H2_R3_H2_R2.H3 := by
   intro hcap htrip d η hη
   obtain ⟨N, hN⟩ := htrip d (η / 2) (by positivity)
@@ -127,9 +160,10 @@ theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R1_H2_R1_H2_R3_H2_R2.H3 :=
     obtain ⟨hv, hv'⟩ := mem_product.mp hmV
     exact ⟨z,hz,mem_filter.mpr ⟨mem_product.mpr ⟨hu,hv⟩,hza,hzv,hzL⟩,
       mem_filter.mpr ⟨mem_product.mpr ⟨hu',hv'⟩,hzb,hzw,hzL'⟩⟩
-  have hbound (z : ℝ²) (hz : z ∈ W) : (P z).card ≤ 2 * n :=
-    (hcap T U V hT_U hT_V hUV hNC z (hT_W hz)).trans (Nat.mul_le_mul_left 2 hU)
-  have hnat := count_two_secants Q W P (2 * n) hmap hbound
+  have hbalanced : 2 * min U.card V.card ≤ 2 * n :=
+    Nat.mul_le_mul_left 2 ((min_le_left _ _).trans hU)
+  have hnat := (unbalanced_secant_bound hcap T U V W hT_U hT_V hT_W hUV hNC Q hmap).trans
+    (Nat.mul_le_mul_left (∑ z ∈ W, (P z).card) hbalanced)
   have hreal : (Q.card : ℝ) ≤ (∑ z ∈ W, (P z).card : ℕ) * (2 * (n : ℝ)) := by
     exact_mod_cast hnat
   have hsmall : (↑(∑ z ∈ W, (P z).card) : ℝ) ≤ (η / 2) * (n : ℝ) ^ 2 :=
