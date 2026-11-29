@@ -188,6 +188,7 @@ private theorem fill_four {S : Finset ℕ} (cap : S.card ≤ 4)
 
 private theorem supplier_residue {q e : ℕ} (qp : q.Prime) (q17 : q≠17) (dvd : 17 ∣ 1+q^e) :
     q%17≠1 ∧ ((q%17=7 ∨ q%17=3) → e%16=8) := by
+  letI : Fact (Nat.Prime 17) := ⟨by decide⟩
   have nz : (q:ZMod 17)≠0 := fun h => q17 ((Nat.prime_dvd_prime_iff_eq
     (by decide : Nat.Prime 17) qp).mp ((ZMod.natCast_eq_zero_iff q 17).mp h)).symm
   have fermat : (q:ZMod 17)^16=1 := ZMod.pow_card_sub_one_eq_one nz
