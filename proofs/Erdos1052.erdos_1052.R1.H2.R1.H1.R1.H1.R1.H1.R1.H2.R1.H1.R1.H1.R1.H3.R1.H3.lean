@@ -1,6 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1_H3_R1
 
-/-! For the odd exponent with 5, 7, 17 present and 11 absent, the six available factors of 3 in the successor product give a finite search. The search and soundness lemmas are adapted from @aroth01. The peeled balance and forced primes are from the parent reduction by @Raimo33. -/
+/-! In a unitary perfect number whose only repeated odd prime power is 3^7, an odd exponent of 2 and the divisors 5, 7 and 17 force 11 to divide the number. The dyadic search is adapted from @aroth01 and the peeled balance is from @Raimo33. -/
 namespace OMA.OddSevenSearch
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts path_bound tail_bound exists_child two_mul_le B_step B_anti
@@ -1440,14 +1440,79 @@ theorem root_false {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : ∀ X, Inv P X 13 
   exact d3
 
 set_option maxRecDepth 100000 in
+theorem excluded {m : ℕ} {P : Finset ℕ} (hp : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (h3P : 3 ∉ P)
+    (E : (2^m+1)*(1+3^7)*(∏ p ∈ P,(p+1)) = 2^(m+1)*3^7*(∏ p ∈ P,p))
+    (hodd : Odd m) (hf : 5 ∈ P) (hg : 7 ∈ P) (hs : 17 ∈ P) (h11 : 11 ∉ P) : False := by
+  have hn3 : ∀ {c : ℕ}, c ≠ 3 → c ∉ ({3} : Finset ℕ) := fun h h' => h (Finset.mem_singleton.mp h')
+  obtain ⟨S1, _, S3, _, _, S6, S7, S8⟩ := facts hp (prime_dvd_prime_pow (z := 3) (e := 7) (by norm_num)) E
+  have hdiv : 547 ∣ 1+3^7 := by decide
+  have h547 := S7 547 (by norm_num) (by decide) (hn3 (by decide)) hdiv
+  have h137 := S1 137 (by norm_num) (by decide) (hn3 (by decide)) 547 h547 (by decide)
+  have h23 := S1 23 (by norm_num) (by decide) (hn3 (by decide)) 137 h137 (by decide)
+  have closed := S8 547 (by norm_num) (by decide) (hn3 (by decide)) hdiv
+  have hm := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1.lower_e7 hp h3P E
+  have hj := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.three_dvd_two_pow_add_one (Nat.odd_iff.mp hodd)
+  have hled : ¬ 3^7 ∣ ∏ p ∈ P,(p+1) := by
+    intro h
+    have hprod := Nat.mul_dvd_mul hj h
+    have h8 : 3^7 * 3 ∣ (2^m+1)*(1+3^7)*(∏ p ∈ P,(p+1)) := by
+      convert Nat.dvd_mul_right_of_dvd hprod (1+3^7) using 1 <;> ring
+    rw [E, show 2^(m+1)*3^7*(∏ p ∈ P,p) = 3^7*(2^(m+1)*(∏ p ∈ P,p)) by ring] at h8
+    have hh := Nat.dvd_of_mul_dvd_mul_left (by decide : 0<3^7) h8
+    rcases Nat.prime_three.dvd_mul.mp hh with htwo | hsup
+    · exact (by decide : ¬ 3 ∣ 2) (Nat.prime_three.dvd_of_dvd_pow htwo)
+    obtain ⟨p,hpP,hd⟩ := (Prime.dvd_finsetProd_iff Nat.prime_three.prime _).mp hsup
+    exact h3P (((Nat.prime_dvd_prime_iff_eq Nat.prime_three (hp p hpP).1).mp hd).symm ▸ hpP)
+  have C : Ctx P m := { hP := hp, hz := h3P, E := E
+                        s1 := fun c hc hc2 hcz => S1 c hc hc2 (hn3 hcz)
+                        s3 := fun c hc hc2 hcz => S3 c hc hc2 (hn3 hcz)
+                        s6 := fun c hc hc2 hcz => S6 c hc hc2 (hn3 hcz)
+                        hc547 := closed, hc5 := closed, led := hled, hm := by omega }
+  apply root_false C x0
+  apply inv_root C _ (by decide +kernel) _ (by decide) (by decide)
+  · intro x hx
+    simp only [x0, List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl|rfl|rfl|rfl|rfl|rfl <;> assumption
+  · intro p hpP hlt
+    have hpr := (hp p hpP).1
+    have hn2 := (hp p hpP).2
+    interval_cases p <;> first | decide | exact absurd hpr (by decide) | exact False.elim (h3P hpP) | exact False.elim (h11 hpP) | exact False.elim (hn2 rfl)
+
+theorem exclude_unitary {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 3)
+    (he : n.factorization 3 = 7) (ho : Odd (padicValNat 2 n))
+    (h5 : 5 ∣ n) (h7 : 7 ∣ n) (h17 : 17 ∣ n) (h11 : ¬ 11 ∣ n) : False := by
+  have hn0 : n ≠ 0 := h.2.ne'
+  have hs : ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ 3 → n.factorization r = 1 := by
+    intro r hr hr2 hr3
+    have hrp := Nat.prime_of_mem_primeFactors hr
+    have hpos := hrp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hr)
+    have : ¬ 2 ≤ n.factorization r := fun he' =>
+      hr3 ((hS r).mp ⟨hrp, hr2, (hrp.pow_dvd_iff_le_factorization hn0).mpr he'⟩)
+    omega
+  have hzn : 3 ∣ n := Nat.dvd_of_factorization_pos (by rw [he]; norm_num)
+  have hzpf : 3 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨by norm_num, hzn, h.2.ne'⟩
+  obtain ⟨hP, E⟩ := kernel_balance_one h hzpf (by norm_num) hs
+  rw [Nat.factorization_def n Nat.prime_two, he] at E
+  have h3P : 3 ∉ (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({3} : Finset ℕ)) :=
+    fun h => (Finset.mem_filter.mp h).2 (Finset.mem_singleton_self 3)
+  have mem {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h3 : p ≠ 3) (hd : p ∣ n) :
+      p ∈ (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({3} : Finset ℕ)) :=
+    Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨h2,Nat.mem_primeFactors.mpr ⟨hp,hd,hn0⟩⟩,
+      fun z => h3 (Finset.mem_singleton.mp z)⟩
+  exact excluded hP h3P E ho (mem (by decide) (by decide) (by decide) h5)
+    (mem (by decide) (by decide) (by decide) h7) (mem (by decide) (by decide) (by decide) h17)
+    (fun z => h11 (Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp (Finset.mem_filter.mp z).1).2))
+
+set_option maxRecDepth 100000 in
 theorem result : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1_H3_R1.H3 := by
-  refine ⟨255, ?_⟩
+  refine ⟨0, ?_⟩
   intro R hR ho hv hw he
   let b := ∑ x ∈ R, (x+1).factorization 2
   change Odd (b+12) at ho
   change (2^(b+12)+1)*(∏ x ∈ R, (x+1)) = 2^b*5355*(∏ x ∈ R, x) at he
-  change b+12 ≤ 255
-  by_contra! hbig
+  exfalso
   let D : Finset ℕ := {5,7,17,23,137,547}
   let P := D ∪ R
   have dis : Disjoint D R := by
@@ -1471,30 +1536,9 @@ theorem result : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_
         simp only [show (∏ p ∈ D,(p+1)) = 1568139264 from by dsimp [D]; decide +kernel,
           show (∏ p ∈ D,p) = 1025540215 from by dsimp [D]; decide +kernel, pow_add]
         ring
-  have hled : ¬ 3^7 ∣ ∏ p ∈ P,(p+1) := by
-    have hpos : (∏ p ∈ P,(p+1)) ≠ 0 := (Finset.prod_pos (fun x _ => Nat.succ_pos x)).ne'
-    intro h
-    have hh := (Nat.prime_three.pow_dvd_iff_le_factorization hpos).mp h
-    rw [Nat.factorization_prod_apply (fun x _ => Nat.succ_ne_zero x)] at hh
-    change 7 ≤ ∑ x ∈ D ∪ R, (x+1).factorization 3 at hh
-    rw [Finset.sum_union dis, hw] at hh
-    exact (by dsimp [D]; decide +kernel : ¬ 7 ≤ (∑ x ∈ D, (x+1).factorization 3) + 1) hh
-  have hn3 : ∀ {c : ℕ}, c ≠ 3 → c ∉ ({3} : Finset ℕ) := fun h h' => h (Finset.mem_singleton.mp h')
-  obtain ⟨S1, _, S3, _, _, S6, _, S8⟩ := facts hp (prime_dvd_prime_pow (z := 3) (e := 7) (by norm_num)) E
-  have h547 := S8 547 (by norm_num) (by norm_num) (hn3 (by norm_num)) (by norm_num)
-  have C : Ctx P (b+12) := {
-    hP := hp, hz := h3P, E := E
-    s1 := fun c hc hc2 hcz => S1 c hc hc2 (hn3 hcz)
-    s3 := fun c hc hc2 hcz => S3 c hc hc2 (hn3 hcz)
-    s6 := fun c hc hc2 hcz => S6 c hc hc2 (hn3 hcz)
-    hc547 := h547, hc5 := h547, led := hled, hm := by omega }
-  apply root_false C x0
-  apply inv_root C _ (by decide +kernel) _ (by decide) (by decide)
-  · intro x hx
-    exact Finset.mem_union_left _ (by simpa [x0, D, or_assoc] using hx)
-  · intro p hpP hlt
-    have hpr := (hp p hpP).1
-    have hn2 := (hp p hpP).2
-    interval_cases p <;> first | decide | exact absurd hpr (by decide) | exact h3P.elim hpP | exact False.elim (h3P hpP) | exact False.elim (h11 hpP) | exact False.elim (hn2 rfl)
+  exact excluded hp h3P E ho
+    (Finset.mem_union_left _ (by decide : 5 ∈ D)) (Finset.mem_union_left _ (by decide : 7 ∈ D))
+    (Finset.mem_union_left _ (by decide : 17 ∈ D)) h11
 end OMA.OddSevenSearch
+
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1_H3_R1.H3 := OMA.OddSevenSearch.result
