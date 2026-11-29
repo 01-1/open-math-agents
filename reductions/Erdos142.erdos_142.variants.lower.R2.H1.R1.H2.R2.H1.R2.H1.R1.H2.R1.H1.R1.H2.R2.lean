@@ -251,4 +251,59 @@ theorem main : H1 → H2 → OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2
     exact ⟨B,ba,bn,bfree,sz.trans
       (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (le_max_right _ _)))⟩
 
+private theorem centered_scalar (r : ℕ) : 2*(r+1)^2*3^r ≤ 7*5^r := by
+  by_cases small : r<3
+  · interval_cases r <;> decide
+  have lo : 3≤r := by omega
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le lo
+  induction j with
+  | zero => decide
+  | succ j ih =>
+    let d := 3+j
+    have growth : 3*(d+2)^2 ≤ 5*(d+1)^2 := by
+      dsimp [d]
+      nlinarith [Nat.zero_le (j^2)]
+    change 2*((d+1)+1)^2*3^(d+1) ≤ 7*5^(d+1)
+    calc
+      _ = (2*3^d)*(3*(d+2)^2) := by rw [pow_succ (3:ℕ) d]; ring
+      _ ≤ (2*3^d)*(5*(d+1)^2) := Nat.mul_le_mul_left _ growth
+      _ = 5*(2*(d+1)^2*3^d) := by ring
+      _ ≤ 5*(7*5^d) := Nat.mul_le_mul_left _ ih
+      _ = _ := by rw [pow_succ (5:ℕ) d]; ring
+
+theorem centered_count : H1 := by
+  classical
+  intro N r W sub non cap
+  let coord := fun x : Fin r → ℕ => (Finset.univ.filter fun i => x i=1).card
+  let V := fun k : ℕ => W.filter (fun x => coord x=k)
+  let I := Finset.range (r+1)
+  have into : ∀ x ∈ W, coord x ∈ I := by
+    intro x hx
+    have le := Finset.card_le_card (Finset.filter_subset (fun i : Fin r => x i=1) Finset.univ)
+    simpa [coord,I,Nat.lt_succ_iff] using le
+  have ni : I.Nonempty := ⟨0,Finset.mem_range.mpr (by omega)⟩
+  obtain ⟨k,hk,maximal⟩ := I.exists_max_image (fun j => (V j).card) ni
+  have total : W.card ≤ (r+1)*(V k).card := calc
+    _ = ∑ j ∈ I, (V j).card := Finset.card_eq_sum_card_fiberwise (f := coord) (fun x hx => into x hx)
+    _ ≤ ∑ _j ∈ I, (V k).card := Finset.sum_le_sum (fun j hj => maximal j hj)
+    _ = _ := by simp [I]
+  have nz : (V k).Nonempty := by
+    apply Finset.card_pos.mp
+    by_contra! zero
+    have bad : (V k).card=0 := by omega
+    rw [bad,mul_zero] at total
+    exact (Nat.not_le_of_gt (Finset.card_pos.mpr non)) total
+  refine ⟨k,nz,?_⟩
+  have amax : W.card ≤ 3^r := (Finset.card_le_card sub).trans_eq (Behrend.card_box r 3)
+  have s := centered_scalar r
+  have h : 2*W.card^3 ≤ 2*(7*N*(V k).card^2) := calc
+    _ = 2*(W.card*W.card^2) := by ring
+    _ ≤ 2*(3^r*((r+1)*(V k).card)^2) :=
+      Nat.mul_le_mul_left 2 (Nat.mul_le_mul amax (Nat.pow_le_pow_left total 2))
+    _ = (2*(r+1)^2*3^r)*(V k).card^2 := by ring
+    _ ≤ (7*5^r)*(V k).card^2 := Nat.mul_le_mul_right _ s
+    _ ≤ (7*(2*N))*(V k).card^2 := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ cap)
+    _ = _ := by ring
+  exact Nat.le_of_mul_le_mul_left h (by decide : 0<2)
+
 end OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R2_H1_R1_H2_R1_H1_R1_H2_R2
