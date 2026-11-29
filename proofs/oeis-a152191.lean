@@ -13,7 +13,7 @@ import OMAStatements.S_oeis_a152191
 -- period 6, which fixes the square of the second half product, and its sign comes from the
 -- number of factors with 6k > n. Their product is (-1)^(n+1) F_n A101675(n-1), an integer.
 
-open Finset Complex Polynomial OMA.S_oeis_a152191
+open Finset Complex OMA.S_oeis_a152191
 
 namespace P152191
 
@@ -22,12 +22,13 @@ lemma key_prod (n : ℕ) (hn : 0 < n) (x : ℂ) :
   set ζ := Complex.exp (2 * Real.pi * Complex.I / n)
   have hζ : IsPrimitiveRoot ζ n := Complex.isPrimitiveRoot_exp n hn.ne'
   haveI : NeZero n := ⟨hn.ne'⟩
-  have h := congrArg (Polynomial.eval x) (X_pow_sub_one_eq_prod hn hζ)
-  simp only [eval_sub, eval_pow, eval_X, eval_one, eval_prod, eval_C] at h
+  have h := congrArg (Polynomial.eval x) (Polynomial.X_pow_sub_one_eq_prod hn hζ)
+  simp only [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one,
+    Polynomial.eval_prod, Polynomial.eval_C] at h
   rw [h]
-  have himg : nthRootsFinset n (1 : ℂ) = (range n).image (fun k => ζ ^ k) := by
+  have himg : Polynomial.nthRootsFinset n (1 : ℂ) = (range n).image (fun k => ζ ^ k) := by
     ext μ
-    rw [mem_nthRootsFinset hn, mem_image]
+    rw [Polynomial.mem_nthRootsFinset hn, mem_image]
     constructor
     · intro hμ
       obtain ⟨i, hi, rfl⟩ := hζ.eq_pow_of_pow_eq_one hμ
@@ -256,9 +257,6 @@ lemma H_sign (q r : ℕ) (hr1 : 1 ≤ r) (hr2 : r < 6) :
 
 def vr (r : ℕ) : ℤ := if r = 0 then 0 else if r = 3 then -2 else if r = 4 then -1 else 1
 
-lemma sq_pos_eq {x a : ℝ} (ha : 0 ≤ a) (hx : 0 < x) (h : x ^ 2 = a ^ 2) : x = a :=
-  (pow_left_inj₀ hx.le ha two_ne_zero).mp h
-
 lemma Hm1 (q r : ℕ) (hr : r < 6) (hn : 0 < 6 * q + r) : H (6 * q + r) (-1) = vr r := by
   have hf := full_identity (6 * q + r) hn (-1)
   have hfold := fold (6 * q + r) hn (-1)
@@ -315,27 +313,15 @@ lemma raw_eq (n : ℕ) : raw n = H n 3 * H n (-1) := by
     push_cast; ring
   rw [hx, Real.cos_two_mul, Real.sin_sq]; ring
 
-theorem final : ∀ n : ℕ, 0 < n →
-    round (raw n) = (-1 : ℤ) ^ (n + 1) * (Nat.fib n : ℤ) * OMA.S_oeis_a152191.coeff (n - 1) := by
+end P152191
+
+open P152191 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a152191.main := by
   intro n hn
   rw [raw_eq, H3 n hn]
   obtain ⟨q, r, hr, rfl⟩ : ∃ q r, r < 6 ∧ n = 6 * q + r := ⟨n / 6, n % 6, Nat.mod_lt _ (by norm_num), (Nat.div_add_mod n 6).symm⟩
-  rw [Hm1 q r hr hn, show ((Nat.fib (6 * q + r) : ℝ) * (vr r : ℝ)) = (((Nat.fib (6 * q + r) : ℤ) * vr r : ℤ) : ℝ) by push_cast; ring, round_intCast]
+  rw [Hm1 q r hr hn, show ((Nat.fib (6 * q + r) : ℝ) * (vr r : ℝ)) = (((Nat.fib (6 * q + r) : ℤ) * vr r : ℤ) : ℝ) by push_cast; ring, round_intCast, show 6 * q + r + 1 = 2 * (3 * q) + (r + 1) by ring, pow_add, pow_mul]
   interval_cases r
-  · have hc : OMA.S_oeis_a152191.coeff (6 * q + 0 - 1) = 0 := by
-      unfold OMA.S_oeis_a152191.coeff; rw [show (6 * q + 0 - 1) % 6 = 5 by omega]; rfl
-    rw [hc]; simp [vr]
-  · rw [show 6 * q + 1 - 1 = 6 * q by omega, show 6 * q + 1 + 1 = 2 * (3 * q + 1) by omega, pow_mul]
-    simp [vr, OMA.S_oeis_a152191.coeff]
-  · rw [show 6 * q + 2 - 1 = 6 * q + 1 by omega, show 6 * q + 2 + 1 = 2 * (3 * q + 1) + 1 by omega, pow_succ, pow_mul]
-    simp [vr, OMA.S_oeis_a152191.coeff, Nat.add_mod]
-  · rw [show 6 * q + 3 - 1 = 6 * q + 2 by omega, show 6 * q + 3 + 1 = 2 * (3 * q + 2) by omega, pow_mul]
-    simp [vr, OMA.S_oeis_a152191.coeff, Nat.add_mod]
-  · rw [show 6 * q + 4 - 1 = 6 * q + 3 by omega, show 6 * q + 4 + 1 = 2 * (3 * q + 2) + 1 by omega, pow_succ, pow_mul]
-    simp [vr, OMA.S_oeis_a152191.coeff, Nat.add_mod]
-  · rw [show 6 * q + 5 - 1 = 6 * q + 4 by omega, show 6 * q + 5 + 1 = 2 * (3 * q + 3) by omega, pow_mul]
-    simp [vr, OMA.S_oeis_a152191.coeff, Nat.add_mod]
-
-end P152191
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a152191.main := P152191.final
+  · rw [show coeff (6 * q + 0 - 1) = 0 by unfold coeff; rw [show (6 * q + 0 - 1) % 6 = 5 by omega]; rfl]
+    simp [vr]
+  all_goals rw [Nat.add_sub_assoc (by norm_num)]; simp [vr, coeff, Nat.add_mod]
