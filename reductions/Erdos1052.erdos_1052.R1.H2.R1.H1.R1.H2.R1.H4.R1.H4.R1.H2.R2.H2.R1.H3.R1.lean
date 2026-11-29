@@ -8,10 +8,10 @@ import Mathlib
 -- 3-ledger: a = 2 mod 4 gives 5 | 2^a + 1, so 5 | n, and 5 and 3 are simple; then 1 + 5 = 6 is a unitary
 -- factor of 2n divisible by 3, so no other simple prime r = 2 mod 3 can divide n (it would give 9 | n).
 -- If v_2(e) = k then 53^(2^k) + 1 divides 1 + 53^e, a unitary factor of 2n. This kills
--- v_2(e) = 8 (via 36353 | 53^256+1, 2 mod 3), v_2(e) = 9 (via 25601 | 53^512+1, 2 mod 3), v_2(e) = 10 (chain 212756577833231216641 -> 11 from 53^1024+1, ending in 11 = 2 mod 3), v_2(e) = 11 (via 25995071489 | 53^2048+1, 2 mod 3). A divisor = 2 mod 3 (odd, prime to 5 and 53) has a prime factor r = 2 mod 3 dividing n.
+-- v_2(e) = 8 (via 36353 | 53^256+1, 2 mod 3), v_2(e) = 9 (via 25601 | 53^512+1, 2 mod 3), v_2(e) = 10 (chain 212756577833231216641 -> 11 from 53^1024+1, ending in 11 = 2 mod 3), v_2(e) = 11 (via 25995071489 | 53^2048+1, 2 mod 3), v_2(e) = 12 (chain 6279254532097 -> 6761 from 53^4096+1, ending in 6761 = 2 mod 3), v_2(e) = 13 (chain 497221633 -> 2731987 -> 97571 from 53^8192+1, ending in 97571 = 2 mod 3), v_2(e) = 14 (via 65537 | 53^16384+1, 2 mod 3), v_2(e) = 15 (chain 2752513 -> 1376257 -> 43 -> 11 from 53^32768+1, ending in 11 = 2 mod 3), v_2(e) = 16 (chain 983826433 -> 173 from 53^65536+1, ending in 173 = 2 mod 3), v_2(e) = 17 (chain 786433 -> 11 from 53^131072+1, ending in 11 = 2 mod 3). A divisor = 2 mod 3 (odd, prime to 5 and 53) has a prime factor r = 2 mod 3 dividing n.
 -- 5-ledger: 5 | 2^a + 1 as well, so a simple prime r = 4 mod 5 dividing n would give 25 | 2n.
 -- Chain: a simple prime q of n puts its unitary factor 1 + q into 2n, so the odd primes of 1 + q divide n too.
--- What is left splits into H1 (v_2(e) = 12) and H2 (8192 | e).
+-- What is left splits into H1 (v_2(e) = 18) and H2 (524288 | e).
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R2_H2_R1_H3_R1
 
@@ -242,11 +242,20 @@ theorem prime_212756577833231216641 : Nat.Prime 212756577833231216641 := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
 
+set_option maxRecDepth 100000 in
+theorem prime_6279254532097 : Nat.Prime 6279254532097 := by
+  refine prime_of_cert 6279254532097 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 7, 13, 109, 25759]
+    (by norm_num) (by norm_num) ?_ (by norm_num) (by decide +kernel)
+  intro r hr
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+set_option maxRecDepth 100000 in
 theorem split_two_adic {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53) (he : n.factorization 53 % 256 = 0)
     (ha : padicValNat 2 n % 4 = 2) :
-    (n.factorization 53 % 8192 = 4096) ∨
-      n.factorization 53 % 8192 = 0 := by
+    (n.factorization 53 % 524288 = 262144) ∨
+      n.factorization 53 % 524288 = 0 := by
   have hprod := OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul hn
   have hn0 : n ≠ 0 := by
     rintro rfl
@@ -287,29 +296,93 @@ theorem split_two_adic {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     have hd := (show 25995071489 ∣ 53 ^ 2048 + 1 from Nat.dvd_of_mod_eq_zero (by decide +kernel)).trans (ud_pow_add_one_dvd hn hzmem hK)
     exact ledger3_kill hn hS (by norm_num) (by norm_num) ha hd (by norm_num) (by norm_num) (by norm_num)
       (by norm_num)
-  by_cases hc : n.factorization 53 % 8192 = 4096
+  have h8192 : n.factorization 53 % 8192 = 0 := by
+    by_contra hne
+    have hK : n.factorization 53 % (2 * 4096) = 4096 := by
+      clear * - h4096 hne
+      omega
+    have c0 : 6279254532097 ∣ 2 * n := (show 6279254532097 ∣ 53 ^ 4096 + 1 from Nat.dvd_of_mod_eq_zero (by decide +kernel)).trans (ud_pow_add_one_dvd hn hzmem hK)
+    have c1 : 6761 ∣ 2 * n := (show 6761 ∣ 6279254532097 + 1 from Nat.dvd_of_mod_eq_zero (by norm_num)).trans
+      (chain_step hn hS prime_6279254532097 (by norm_num) (by norm_num) c0)
+    exact ledger3_kill hn hS (by norm_num) (by norm_num) ha c1 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)
+  have h16384 : n.factorization 53 % 16384 = 0 := by
+    by_contra hne
+    have hK : n.factorization 53 % (2 * 8192) = 8192 := by
+      clear * - h8192 hne
+      omega
+    have c0 : 497221633 ∣ 2 * n := (show 497221633 ∣ 53 ^ 8192 + 1 from Nat.dvd_of_mod_eq_zero (by decide +kernel)).trans (ud_pow_add_one_dvd hn hzmem hK)
+    have c1 : 2731987 ∣ 2 * n := (show 2731987 ∣ 497221633 + 1 from Nat.dvd_of_mod_eq_zero (by norm_num)).trans
+      (chain_step hn hS (by norm_num : Nat.Prime 497221633) (by norm_num) (by norm_num) c0)
+    have c2 : 97571 ∣ 2 * n := (show 97571 ∣ 2731987 + 1 from Nat.dvd_of_mod_eq_zero (by norm_num)).trans
+      (chain_step hn hS (by norm_num : Nat.Prime 2731987) (by norm_num) (by norm_num) c1)
+    exact ledger3_kill hn hS (by norm_num) (by norm_num) ha c2 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)
+  have h32768 : n.factorization 53 % 32768 = 0 := by
+    by_contra hne
+    have hK : n.factorization 53 % (2 * 16384) = 16384 := by
+      clear * - h16384 hne
+      omega
+    have hd := (show 65537 ∣ 53 ^ 16384 + 1 from Nat.dvd_of_mod_eq_zero (by decide +kernel)).trans (ud_pow_add_one_dvd hn hzmem hK)
+    exact ledger3_kill hn hS (by norm_num) (by norm_num) ha hd (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)
+  have h65536 : n.factorization 53 % 65536 = 0 := by
+    by_contra hne
+    have hK : n.factorization 53 % (2 * 32768) = 32768 := by
+      clear * - h32768 hne
+      omega
+    have c0 : 2752513 ∣ 2 * n := (show 2752513 ∣ 53 ^ 32768 + 1 from Nat.dvd_of_mod_eq_zero (by decide +kernel)).trans (ud_pow_add_one_dvd hn hzmem hK)
+    have c1 : 1376257 ∣ 2 * n := (show 1376257 ∣ 2752513 + 1 from Nat.dvd_of_mod_eq_zero (by norm_num)).trans
+      (chain_step hn hS (by norm_num : Nat.Prime 2752513) (by norm_num) (by norm_num) c0)
+    have c2 : 43 ∣ 2 * n := (show 43 ∣ 1376257 + 1 from Nat.dvd_of_mod_eq_zero (by norm_num)).trans
+      (chain_step hn hS (by norm_num : Nat.Prime 1376257) (by norm_num) (by norm_num) c1)
+    have c3 : 11 ∣ 2 * n := (show 11 ∣ 43 + 1 from Nat.dvd_of_mod_eq_zero (by norm_num)).trans
+      (chain_step hn hS (by norm_num : Nat.Prime 43) (by norm_num) (by norm_num) c2)
+    exact ledger3_kill hn hS (by norm_num) (by norm_num) ha c3 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)
+  have h131072 : n.factorization 53 % 131072 = 0 := by
+    by_contra hne
+    have hK : n.factorization 53 % (2 * 65536) = 65536 := by
+      clear * - h65536 hne
+      omega
+    have c0 : 983826433 ∣ 2 * n := (show 983826433 ∣ 53 ^ 65536 + 1 from Nat.dvd_of_mod_eq_zero (by decide +kernel)).trans (ud_pow_add_one_dvd hn hzmem hK)
+    have c1 : 173 ∣ 2 * n := (show 173 ∣ 983826433 + 1 from Nat.dvd_of_mod_eq_zero (by norm_num)).trans
+      (chain_step hn hS (by norm_num : Nat.Prime 983826433) (by norm_num) (by norm_num) c0)
+    exact ledger3_kill hn hS (by norm_num) (by norm_num) ha c1 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)
+  have h262144 : n.factorization 53 % 262144 = 0 := by
+    by_contra hne
+    have hK : n.factorization 53 % (2 * 131072) = 131072 := by
+      clear * - h131072 hne
+      omega
+    have c0 : 786433 ∣ 2 * n := (show 786433 ∣ 53 ^ 131072 + 1 from Nat.dvd_of_mod_eq_zero (by decide +kernel)).trans (ud_pow_add_one_dvd hn hzmem hK)
+    have c1 : 11 ∣ 2 * n := (show 11 ∣ 786433 + 1 from Nat.dvd_of_mod_eq_zero (by norm_num)).trans
+      (chain_step hn hS (by norm_num : Nat.Prime 786433) (by norm_num) (by norm_num) c0)
+    exact ledger3_kill hn hS (by norm_num) (by norm_num) ha c1 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)
+  by_cases hc : n.factorization 53 % 524288 = 262144
   · left
     exact hc
   · right
-    clear * - h4096 hc
+    clear * - h262144 hc
     omega
 
--- the case v_2(v_53(n)) = 12.
+-- the case v_2(v_53(n)) = 18.
 def H1 : Prop :=
   ∃ B : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53) →
-    n.factorization 53 % 8192 = 4096 →
+    n.factorization 53 % 524288 = 262144 →
     padicValNat 2 n % 20 ≠ 10 →
     padicValNat 2 n % 28 ≠ 14 →
     padicValNat 2 n % 4 = 2 →
     (∀ p ∈ ({7, 13, 127, 211, 421} : Finset ℕ), p ∣ n) →
     padicValNat 2 n ≤ B
 
--- the case 8192 | v_53(n).
+-- the case 524288 | v_53(n).
 def H2 : Prop :=
   ∃ B : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 53) →
-    n.factorization 53 % 8192 = 0 →
+    n.factorization 53 % 524288 = 0 →
     padicValNat 2 n % 20 ≠ 10 →
     padicValNat 2 n % 28 ≠ 14 →
     padicValNat 2 n % 4 = 2 →
