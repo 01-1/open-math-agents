@@ -98,6 +98,7 @@ lead
         cases = [
             (4, "use", "filtered"),
             (4, "disabled", "group"),
+            (4, "incomplete-pack", "group pack-retry"),
             (4, "missing-source", "group"),
             (3, "use", "index"),
             (3, "use-triples", "filtered"),
@@ -112,6 +113,12 @@ lead
                 mode = "use-triples" if case in ("missing-source", "expired") else case
                 expiry = 1000000000 if case == "expired" else 4102444800
                 switch.write_text(f"{mode} 1 {expiry}\n")
+                if case == "incomplete-pack":
+                    switch.write_text("use 1 4102444800\n")
+                    hook = remote / "hooks/pre-receive"
+                    hook.write_text("#!/bin/sh\nrm -f hooks/pre-receive\n"
+                                    "echo 'missing object from promisor remote; unpack failed' >&2\nexit 1\n")
+                    hook.chmod(0o755)
                 if case == "disabled":
                     switch.unlink()
                 for i, fields in enumerate(templates[:count]):
