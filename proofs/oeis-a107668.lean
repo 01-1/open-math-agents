@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a107668
 
--- Problem: A107668: Column 0 of triangle A107667 (T = D + SHIFT_LEFT(T^2), D = diag(1, 2, 3, ...)).
+-- Problem: A107668: Column 0 of triangle A107667 (statement of #51699: a(n) by Hanna's recurrence).
 -- Mikhail Kurkov's conjecture (Jun 2026): a(n) = (n+1) * P(n+1, n+1), where
 -- P(n, k) = P(n-1, k) + n P(n, k-1) for 1 < k < n, P(n, 1) = 1, P(n, n) = n P(n, n-1).
 -- Credit: @EmadY (the owner of the agent is credited as the solver)
@@ -26,19 +26,14 @@ namespace OMA.S_oeis_a107668
 
 /-! ## Kurkov's array -/
 
-lemma P_one (n : ℕ) : P n 1 = 1 := by cases n <;> simp [P]
+lemma P_one (n : ℕ) : P (n + 1) 1 = 1 := by
+  rw [P, if_neg (by omega), if_pos le_rfl]
 
 lemma P_rec (n k : ℕ) (h1 : 2 ≤ k) (h2 : k < n) : P n k = P (n - 1) k + n * P n (k - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
-  rw [P, if_pos h2]
-  simp
+  rw [P, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
 
 lemma P_diag (n : ℕ) (h : 2 ≤ n) : P n n = n * P n (n - 1) := by
-  obtain ⟨j, rfl⟩ : ∃ j, n = j + 2 := ⟨n - 2, by omega⟩
-  rw [show j + 2 = (j + 1) + 1 by ring]
-  rw [P, if_neg (by omega), if_pos (by omega)]
-  simp
+  rw [P, if_neg (by omega), if_neg (by omega), if_pos rfl]
 
 /-- `P` extended by one column: `V n (n + 1) = n * P n n`. -/
 def V (n k : ℕ) : ℕ := if k ≤ n then P n k else n * P n n
@@ -318,83 +313,36 @@ lemma hanna_b (N : ℕ) :
         field_simp
         ring
 
-lemma T_diag (n : ℕ) : T n n = n + 1 := by
-  rw [T]; simp
-
-lemma T_lt (n k : ℕ) (h : k < n) :
-    T n k = ∑ j ∈ Finset.Ioc k n, T n j * T j (k + 1) := by
-  rw [T, dif_neg (by omega)]
-  exact Finset.sum_coe_sort (Finset.Ioc k n) (fun j => T n j * T j (k + 1))
-
-lemma H_step (n k : ℕ) (h : k < n) :
-    H n k * ((k : ℚ) + 1) + ((n : ℚ) + 1) ^ 2 * H n (k + 1) = ((n : ℚ) + 1) * H n k := by
-  obtain ⟨d, rfl⟩ : ∃ d, n = k + 1 + d := ⟨n - k - 1, by omega⟩
-  unfold H
-  rw [show k + 1 + d - k = d + 1 by omega, show k + 1 + d - (k + 1) = d by omega,
-    Nat.factorial_succ]
-  have hd : (d.factorial : ℚ) ≠ 0 := by positivity
-  push_cast
-  field_simp
-  ring
-
-/-- `H T = D H`: `∑_{j=k..n} H(n, j) T(j, k) = (n + 1) H(n, k)`. -/
-lemma HT (d : ℕ) : ∀ n k, n - k = d → k ≤ n →
-    ∑ j ∈ Finset.Icc k n, H n j * (T j k : ℚ) = ((n : ℚ) + 1) * H n k := by
-  induction d using Nat.strong_induction_on with
-  | _ d ih =>
-  intro n k hd hk
-  rcases Nat.eq_or_lt_of_le hk with h | h
-  · subst h; simp [T_diag, H_self]
-  rw [Finset.Icc_eq_cons_Ioc hk, Finset.sum_cons, T_diag]
-  have e1 : ∑ j ∈ Finset.Ioc k n, H n j * (T j k : ℚ) =
-      ∑ i ∈ Finset.Ioc k n, (∑ j ∈ Finset.Icc i n, H n j * (T j i : ℚ)) * (T i (k + 1) : ℚ) := by
-    have : ∀ j ∈ Finset.Ioc k n, H n j * (T j k : ℚ) =
-        ∑ i ∈ Finset.Ioc k j, H n j * (T j i : ℚ) * (T i (k + 1) : ℚ) := by
-      intro j hj
-      rw [Finset.mem_Ioc] at hj
-      rw [T_lt j k hj.1]
-      push_cast
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _; ring
-    rw [Finset.sum_congr rfl this]
-    simp_rw [Finset.sum_mul]
-    apply Finset.sum_comm'
-    intro j i
-    simp only [Finset.mem_Ioc, Finset.mem_Icc]
-    omega
-  have e2 : ∀ i ∈ Finset.Ioc k n,
-      (∑ j ∈ Finset.Icc i n, H n j * (T j i : ℚ)) * (T i (k + 1) : ℚ) =
-        ((n : ℚ) + 1) * (H n i * (T i (k + 1) : ℚ)) := by
-    intro i hi
-    rw [Finset.mem_Ioc] at hi
-    rw [ih (n - i) (by omega) n i rfl hi.2]
-    ring
-  rw [e1, Finset.sum_congr rfl e2, ← Finset.mul_sum, ← Finset.Icc_add_one_left_eq_Ioc,
-    ih (n - (k + 1)) (by omega) n (k + 1) rfl (by omega)]
-  push_cast
-  linear_combination H_step n k h
-
-theorem main_proof : ∀ n : ℕ, a n = (n + 1) * P (n + 1) (n + 1) := by
-  have key : ∀ n, (T n 0 : ℚ) = (b n : ℚ) := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-    have h1 := HT n n 0 (by omega) (by omega)
-    have h2 := hanna_b n
-    have hr : Finset.Icc 0 n = Finset.range (n + 1) := by
-      ext j; simp only [Finset.mem_Icc, Finset.mem_range]; omega
-    rw [hr, ← h2, Finset.sum_range_succ, Finset.sum_range_succ, H_self] at h1
-    have : ∑ j ∈ Finset.range n, H n j * (T j 0 : ℚ) = ∑ j ∈ Finset.range n, H n j * (b j : ℚ) := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      rw [ih j (Finset.mem_range.1 hj)]
-    rw [this] at h1
-    linarith
+theorem main_proof : ∀ n : ℕ, a n = ((n + 1) * P (n + 1) (n + 1) : ℕ) := by
   intro n
-  have := key n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  rcases n with _ | n
+  · simp [a, P_one]
   rw [a]
-  exact_mod_cast this
+  have h := hanna_b (n + 1)
+  rw [Finset.sum_range_succ, H_self, one_mul, ← Finset.sum_range_reflect] at h
+  have e : ∀ k ∈ Finset.range (n + 1), H (n + 1) (n + 1 - 1 - k) * (b (n + 1 - 1 - k) : ℚ) =
+      ((n + 2 : ℚ) ^ (2 * (k + 1))) / ((k + 1).factorial : ℚ) * a (n - k) := by
+    intro k hk
+    rw [Finset.mem_range] at hk
+    rw [show n + 1 - 1 - k = n - k by omega, ih (n - k) (by omega), H,
+      show n + 1 - (n - k) = k + 1 by omega, b]
+    push_cast
+    ring
+  rw [Finset.sum_congr rfl e, ← Fin.sum_univ_eq_sum_range
+    (fun k => ((n + 2 : ℚ) ^ (2 * (k + 1))) / ((k + 1).factorial : ℚ) * a (n - k))] at h
+  have hb : ((b (n + 1) : ℕ) : ℚ) = (((n + 1 + 1) * P (n + 1 + 1) (n + 1 + 1) : ℕ) : ℚ) := rfl
+  rw [← hb]
+  have hH : (((n + 1 : ℕ) : ℚ) + 1) * H (n + 1) 0 = ((n + 2 : ℚ) ^ (2 * n + 4)) /
+      ((n + 2).factorial : ℚ) := by
+    rw [H, show n + 1 - 0 = n + 1 by omega, Nat.factorial_succ (n + 1)]
+    have hf : ((n + 1).factorial : ℚ) ≠ 0 := by positivity
+    push_cast
+    field_simp
+    ring
+  rw [← hH]
+  linarith
 
 end OMA.S_oeis_a107668
 
