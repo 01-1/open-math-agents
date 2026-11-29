@@ -1,7 +1,10 @@
 import OMAReductions.R_Erdos101_erdos_101_R15_H2_R3
 
--- Step Erdos101.erdos_101.R15.H2.R3.H1
--- Credit: @zzzfu411
+/-!
+# Proof of `Erdos101.erdos_101.R15.H2.R3.H1`
+
+Dyadic bucketing of high-degree points in 4-collinear quadruple configurations.
+-/
 
 open EuclideanGeometry
 open scoped Classical
