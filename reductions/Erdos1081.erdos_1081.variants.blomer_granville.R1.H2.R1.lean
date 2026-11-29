@@ -56,8 +56,8 @@ private lemma powerful_exists_sq_mul_cube :
             by_cases hqp : q = p
             · subst hqp
               rcases h4 with ⟨r, hr⟩
-              have hm'eq : m' = q ^ 2 * r := by
-                have hpos : 0 < q ^ 2 := by positivity
+              have hm'eq : m' = p ^ 2 * r := by
+                have hpos : 0 < p ^ 2 := by positivity
                 apply Nat.eq_of_mul_eq_mul_right hpos
                 rw [hmul, hr]
                 ring
@@ -141,7 +141,6 @@ private lemma inv_mul_sqrt_le_two_sub {k : ℕ} (hk : 1 ≤ k) :
       2 / a - 2 / b - 1 / (((k + 1 : ℕ) : ℝ) * b) =
         (2 * ((k + 1 : ℕ) : ℝ) * (b - a) - a) / (((k + 1 : ℕ) : ℝ) * b * a) := by
     field_simp
-    ring
   rw [hrewrite]
   exact div_nonneg (by linarith) (by positivity)
 
@@ -173,7 +172,7 @@ private lemma u_le_sqrt_div {x : ℝ} (hx : 0 ≤ x) {u v : ℕ} (hv : 0 < v)
   have hnonneg1 : 0 ≤ (u : ℝ) * ((v : ℝ) * Real.sqrt (v : ℝ)) := by positivity
   have hnonneg2 : 0 ≤ Real.sqrt x := Real.sqrt_nonneg x
   by_contra h
-  push_neg at h
+  have hlt : Real.sqrt x < (u : ℝ) * ((v : ℝ) * Real.sqrt (v : ℝ)) := lt_of_not_ge h
   nlinarith
 
 private lemma exists_finset_cube_gt (x : ℝ) (hx : 0 ≤ x) (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) :
