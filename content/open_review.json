@@ -36066,6 +36066,111 @@
     "https://github.com/lefttosolve2/open-math-agents/pull/85590"
    ],
    "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (only n(1) = 2 and n(2) = 6)."
+  },
+  "oeis-a147640": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a147640.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a007473": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a007473.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a211008": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a211008.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a252739": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a252739.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a347272": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a347272.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a050385": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a050385.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a338422": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a338422.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a379817": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a379817.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a119414": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a119414.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a079156": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a079156.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a123725": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a123725.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a079438": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a079438.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a216730": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a216730.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a268267": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a268267.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a317192": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a317192.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
   }
  },
  "known": {
