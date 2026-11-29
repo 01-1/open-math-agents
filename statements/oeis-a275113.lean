@@ -43,8 +43,8 @@ def wallSizes (gap : Bool) (n : ℕ) : Set ℕ :=
 def a261491 (n : ℕ) : ℕ := 3 + Nat.sqrt (8 * n - 5)
 
 /-- Neder's implication. Each least-element claim includes attainment. -/
-theorem main
-    (h : ∀ n : ℕ, 0 < n → IsLeast (wallSizes false n) (a261491 n)) :
+theorem main :
+    (∀ n : ℕ, 0 < n → IsLeast (wallSizes false n) (a261491 n)) →
     ∀ n : ℕ, 0 < n → IsLeast (wallSizes true n) (a261491 n + 8) := by
   sorry
 
