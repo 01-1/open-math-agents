@@ -8,7 +8,8 @@ Every odd prime in the binary cofactor C=(2^a+1)/17 is simple, belongs to the cl
 and cannot occur in any other unitary Euler factor. The full component is squarefree.
 Every divisor d>1 of a/4 has a primitive witness p in C with 24d dividing p-1.
 The arithmetic obstruction table rules out 59 further prime divisors of a/4.
-It remains to bound a top-order witness separately for the middle and endpoint second cores.
+In the endpoint branch an abundancy obstruction eliminates z=5 and forces q=5 and 7∣n.
+It remains to bound a top-order witness for the middle second cores and for the 41761 survivor.
 
 The general squarefree binomial and cyclotomic arguments follow the OddFiveSeeds development
 in the merged 5-core proof R1.H2.R1.H1.R1.H2.R1.H3.R1.H2.R1.H1.R1.H2.R1.H1
@@ -37,21 +38,44 @@ def H1 : Prop :=
 
 /-- Bound a primitive prime in the binary component in the remaining two possible cores. -/
 def H2 : Prop :=
-  ∃B : ℕ, ∀n z q : ℕ,
+  ∃B : ℕ, ∀n : ℕ,
     let a:=padicValNat 2 n
     let u:=a/4
     let C:=(2^a+1)/17
-    Erdos1052.IsUnitaryPerfect n → (∀p,p∈({17,z}:Finset ℕ) ↔ p.Prime ∧ p≠2 ∧ p^2∣n) →
-    z.Prime → z≠17 → n.factorization 3=1 → a%8=4 → n.primeFactors.card%2=1 →
-    q∈n.primeFactors → q%9=5 → n.factorization q=1 →
-    (∀p∈n.primeFactors,p%3=2 → n.factorization p%2=1 → p=q) →
-    padicValNat 2 (n.factorization 17)=2 → z∈({5,41761}:Finset ℕ) →
-    ((if z=5 then 10 else if z=19 ∨ z=79 then 8 else if z=157 then 4 else 3)≤padicValNat 2 (n.factorization z)) →
-    (∀d∈([3,5,7,9,11,13,15,17,19,21,23,25,29,31,35,41,49,59,61,67,71,79,83,97,103,109,111,113,129,139,151,157,159,163,179,181,197,215,219,223,227,233,259,265,271,277,293,313,331,367,401,409,421,439,449,467,547,607,643,653,659,673,691,727,733,757,769,773,797,811,823,839,853,857,877,907,911,967,1033,1087,1093,1103,1231,1249,1259,1279,1297,1303,1319,1327,1361,1423,1429,1433,1453,1459,1499,1531,1567,1721,1783,1831,1867,1889,1987]:List ℕ), ¬d∣u) → Squarefree (2^a+1) → a.Coprime (2^a+1) →
-    (∀p∈C.primeFactors,p≠q ∧ p≠z ∧ p%24=1 ∧ n.factorization p=1 ∧
+    let P:=(((n.primeFactors.erase 2).erase 17).erase 41761)
+    Erdos1052.IsUnitaryPerfect n →
+    (∀p,p∈({17,41761}:Finset ℕ) ↔ p.Prime ∧ p≠2 ∧ p^2∣n) →
+    n.factorization 3=1 → a%8=4 → n.primeFactors.card%2=1 →
+    5∈n.primeFactors → n.factorization 5=1 →
+    (∀p∈n.primeFactors,p%3=2 → n.factorization p%2=1 → p=5) →
+    padicValNat 2 (n.factorization 17)=2 → 3≤padicValNat 2 (n.factorization 41761) →
+    (∀d∈([3,5,7,9,11,13,15,17,19,21,23,25,29,31,35,41,49,59,61,67,71,79,83,97,103,109,111,113,129,139,151,157,159,163,179,181,197,215,219,223,227,233,259,265,271,277,293,313,331,367,401,409,421,439,449,467,547,607,643,653,659,673,691,727,733,757,769,773,797,811,823,839,853,857,877,907,911,967,1033,1087,1093,1103,1231,1249,1259,1279,1297,1303,1319,1327,1361,1423,1429,1433,1453,1459,1499,1531,1567,1721,1783,1831,1867,1889,1987]:List ℕ),¬d∣u) → Squarefree (2^a+1) → a.Coprime (2^a+1) →
+    (∀p∈C.primeFactors,p≠5 ∧ p≠41761 ∧ p%24=1 ∧ n.factorization p=1 ∧
       ∀r∈n.primeFactors,r≠2 → ¬p∣r^(n.factorization r)+1) →
     (∀d,d∣u → 1<d → ∃p∈C.primeFactors,orderOf (2:ZMod p)=8*d ∧ 24*d∣p-1) →
-    1<u → ∃p∈C.primeFactors,orderOf (2:ZMod p)=8*u ∧ 6*a<p ∧ p≤B
+    (7∈P ∧
+    (∀c∈P,c%8≠1 → ∃r∈P,c∣r+1 ∧ 2*c≤r+1 ∧ (5≤c → r%6=1) ∧ ∀v∈P,c∣v+1 → v=r) ∧
+    (∀c∈P,∃w∈P,w%24=1 ∧ (∀v∈P,¬w∣v+1) ∧
+      (w∣2^a+1 ∨ w∣17^(n.factorization 17)+1 ∨ w∣41761^(n.factorization 41761)+1) ∧
+      Relation.ReflTransGen (fun i j:ℕ => j∈P ∧ i<j ∧ i∣j+1) c w)) → 1<u →
+    ∃p∈C.primeFactors,orderOf (2:ZMod p)=8*u ∧ 6*a<p ∧ p≤B
+
+/-- Rule out the 5-core endpoint and characterize the ordinary supplier forest. -/
+def H3 : Prop :=
+  ∀n z q : ℕ, let a:=padicValNat 2 n
+    let P:=(((n.primeFactors.erase 2).erase 17).erase 41761)
+    Erdos1052.IsUnitaryPerfect n → a%8=4 → 1<a/4 →
+    (∀p,p∈({17,z}:Finset ℕ) ↔ p.Prime ∧ p≠2 ∧ p^2∣n) → z.Prime → z≠17 →
+    q∈n.primeFactors → q%9=5 → n.factorization q=1 →
+    (∀p∈n.primeFactors,p%3=2 → n.factorization p%2=1 → p=q) →
+    padicValNat 2 (n.factorization 17)=2 → (z=5 ∨ z=41761) →
+    (z=5 → 4≤padicValNat 2 (n.factorization z)) →
+    (z=41761 → 4∣n.factorization z) →
+    z=41761 ∧ q=5 ∧ (7∈P ∧
+    (∀c∈P,c%8≠1 → ∃r∈P,c∣r+1 ∧ 2*c≤r+1 ∧ (5≤c → r%6=1) ∧ ∀v∈P,c∣v+1 → v=r) ∧
+    (∀c∈P,∃w∈P,w%24=1 ∧ (∀v∈P,¬w∣v+1) ∧
+      (w∣2^a+1 ∨ w∣17^(n.factorization 17)+1 ∨ w∣41761^(n.factorization 41761)+1) ∧
+      Relation.ReflTransGen (fun i j:ℕ => j∈P ∧ i<j ∧ i∣j+1) c w))
 
 open Polynomial
 private lemma mod_three_prod : ∀ l : List ℕ, (∀ p ∈ l, p % 3 = 1) → l.prod % 3 = 1
@@ -505,8 +529,40 @@ private theorem tabulated {a z : ℕ} (a4 : a%8=4)
       (Nat.pos_of_dvd_of_pos dc (Nat.pos_of_ne_zero Cn)).ne'
     exact bad modone
 
-theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H3_R1_H1_R2_H2_R2_H2_R1_H3_R1.H3 := by
-  rintro ⟨B,core⟩ ⟨D,edge⟩
+private theorem endpoint_from_forest : H3 → H2 → (∃B : ℕ, ∀n z q : ℕ,
+    let a:=padicValNat 2 n
+    let u:=a/4
+    let C:=(2^a+1)/17
+    Erdos1052.IsUnitaryPerfect n → (∀p,p∈({17,z}:Finset ℕ) ↔ p.Prime ∧ p≠2 ∧ p^2∣n) →
+    z.Prime → z≠17 → n.factorization 3=1 → a%8=4 → n.primeFactors.card%2=1 →
+    q∈n.primeFactors → q%9=5 → n.factorization q=1 →
+    (∀p∈n.primeFactors,p%3=2 → n.factorization p%2=1 → p=q) →
+    padicValNat 2 (n.factorization 17)=2 → z∈({5,41761}:Finset ℕ) →
+    ((if z=5 then 10 else if z=19 ∨ z=79 then 8 else if z=157 then 4 else 3)≤padicValNat 2 (n.factorization z)) →
+    (∀d∈([3,5,7,9,11,13,15,17,19,21,23,25,29,31,35,41,49,59,61,67,71,79,83,97,103,109,111,113,129,139,151,157,159,163,179,181,197,215,219,223,227,233,259,265,271,277,293,313,331,367,401,409,421,439,449,467,547,607,643,653,659,673,691,727,733,757,769,773,797,811,823,839,853,857,877,907,911,967,1033,1087,1093,1103,1231,1249,1259,1279,1297,1303,1319,1327,1361,1423,1429,1433,1453,1459,1499,1531,1567,1721,1783,1831,1867,1889,1987]:List ℕ), ¬d∣u) → Squarefree (2^a+1) → a.Coprime (2^a+1) →
+    (∀p∈C.primeFactors,p≠q ∧ p≠z ∧ p%24=1 ∧ n.factorization p=1 ∧
+      ∀r∈n.primeFactors,r≠2 → ¬p∣r^(n.factorization r)+1) →
+    (∀d,d∣u → 1<d → ∃p∈C.primeFactors,orderOf (2:ZMod p)=8*d ∧ 24*d∣p-1) →
+    1<u → ∃p∈C.primeFactors,orderOf (2:ZMod p)=8*u ∧ 6*a<p ∧ p≤B) := by
+  rintro uniform ⟨B,remaining⟩
+  refine ⟨B,?_⟩
+  intro n z q a u C upn rep zp z17 v3 a4 card qm cls qone unique phase opts lower old sq cop isolated prim big
+  have endpoints : z=5 ∨ z=41761 := by simpa only [Finset.mem_insert,Finset.mem_singleton] using opts
+  have zl : z=5 → 4≤padicValNat 2 (n.factorization z) := by
+    rintro rfl
+    exact (by decide : 4≤10).trans (by simpa using lower)
+  have ze : z=41761 → 4∣n.factorization z := by
+    rintro rfl
+    have bound : 3≤padicValNat 2 (n.factorization 41761) := by simpa using lower
+    exact (pow_dvd_pow 2 (by omega : 2≤padicValNat 2 (n.factorization 41761))).trans pow_padicValNat_dvd
+  obtain ⟨rfl,rfl,chain⟩ := uniform n z q upn a4 big rep zp z17 qm cls qone unique phase endpoints zl ze
+  exact remaining n upn rep v3 a4 card qm qone unique phase (by simpa using lower)
+    old sq cop isolated prim chain big
+
+
+theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H3_R1_H1_R2_H2_R2_H2_R1_H3_R1.H3 := by
+  rintro ⟨B,core⟩ residual obstruction
+  obtain ⟨D,edge⟩ := endpoint_from_forest obstruction residual
   refine ⟨max 4 (max B D),?_⟩
   intro n z q S a s upn rep zp z17 v3 a4 ev card qmem qres qone unique cl q_once s1 exclusions opts c12 c17 c24 forbid classes phase low
   let C := (2^a+1)/17
