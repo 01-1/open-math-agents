@@ -34057,6 +34057,56 @@
     "https://oeis.org/A219520"
    ],
    "reason": "Second review: The 'disproof' exploits an evident threshold typo in Barker's recurrence (n>6 instead of n>9): the entry's own listed term a(8)=172 already contradicts it, and the proof just reads off the x^8 coefficient of the g.f. Nothing open was settled; the substantive question (is the g.f. right?) is untouched."
+  },
+  "oeis-a008407": {
+   "date": "2026-11-28",
+   "pr": 39941,
+   "evidence": [
+    "https://oeis.org/A008407"
+   ],
+   "reason": "The disproof exploits a formalization artefact. `Admissible` asks for some residue r with s % p ≠ r for all s, but r is not bounded by p, so r = p always works and every finite set counts as admissible. The proof uses {0,...,4} to get a(5) ≤ 4 and contradict a(5)/5 > H_5. Sun's actual conjectures (true a(5)=12) are untouched."
+  },
+  "oeis-a098807": {
+   "date": "2026-11-28",
+   "pr": 39437,
+   "evidence": [
+    "https://oeis.org/A098807"
+   ],
+   "reason": "The formalized claims are Robert Israel's 2026 comments: all terms are even, and an even k with 3∤k is a term iff k+3 and 2k+3 are prime. They are stated as facts, not conjectures, and follow at once mod 3: among p-k, p, p+k one is divisible by 3, which forces p-k = 3. The open part (multiples of 6, conditional on Dickson) is excluded. So this is an elementary remark, not an open problem."
+  },
+  "oeis-a359217": {
+   "date": "2026-11-28",
+   "pr": 39711,
+   "evidence": [
+    "https://oeis.org/A359217",
+    "https://oeis.org/A359217/b359217.txt"
+   ],
+   "reason": "The walk encoding is right (it reproduces the A359216/A359217 b-files exactly). But the conjectured T1..T21 formula, transcribed faithfully, disagrees with the b-file at almost every n (9995 of 10000; it gives 1,1,0,0,-1,... where the data reads 0,0,1,1,2,...). So the printed formula is evidently garbled. The disproof only uses n=0 (formula 1, walk 0), i.e. it refutes a misprint and says nothing about Oberlack's intended formula."
+  },
+  "oeis-a075362": {
+   "date": "2026-11-28",
+   "pr": 39636,
+   "evidence": [
+    "https://oeis.org/A075362",
+    "https://oeis.org/A023855"
+   ],
+   "reason": "Jeffery's 'conjecture' that the antidiagonal sums of the triangle T(n,k) = nk are A023855 is definitional: A023855's name is a(n) = 1*n + 2*(n-1) + ... + k(n+1-k) with k = floor((n+1)/2), which is exactly the antidiagonal sum Sum_{2k<=n+1} k(n+1-k). The formal version uses A023855's closed form, but the content is the definition plus a polynomial sum. Trivial, not an open problem."
+  },
+  "mo-210872": {
+   "date": "2026-11-28",
+   "pr": 39855,
+   "evidence": [
+    "https://mathoverflow.net/questions/210872"
+   ],
+   "reason": "The question is open-ended ('what is the distribution of z(S)?', n fixed, L growing). The formal answer is self-chosen: an exact law written as an inclusion–exclusion over constant coefficients of products in a group algebra (a reformulation of the definition), the first moment, and crude O(Q^-2) bounds on the tail. It does not settle a well-posed open problem."
+  },
+  "mo-419459": {
+   "date": "2026-11-28",
+   "pr": 39612,
+   "evidence": [
+    "https://mathoverflow.net/questions/419459"
+   ],
+   "reason": "The question asks whether there is literature on bounding #{n<X : p ∤ C(2nM,nM)} and #{n<X : p | C(2nM,nM)}. It has no precise conjecture. The formal 'answer' is a self-chosen Kummer/Lucas-type bound (exceptions+1 <= ((p+1)/2)^k when MX <= p^k), which is elementary. A self-chosen answer to an open-ended reference request."
   }
  },
  "known": {
@@ -60966,6 +61016,219 @@
     "https://github.com/pandolfonicolo/oeis-proofs/releases/download/v0.2.0/hardin_window_covering_words.pdf"
    ],
    "reason": "Second review: Settled before the site proof: Pandolfo's July 2026 paper, linked from the parent table A242239, proves the column generating function and recurrence for every k, and k=3 gives exactly both formalized formulas."
+  },
+  "oeis-a235880": {
+   "date": "2026-11-28",
+   "pr": 39897,
+   "evidence": [
+    "https://oeis.org/A235880",
+    "https://oeis.org/A235884",
+    "https://github.com/blakestone-x/math/tree/main/Hardin-constant-stress"
+   ],
+   "reason": "Faithful Hardin recurrence and Barker g.f./closed form for column 4 of A235884, and true (a(n)=3*3^n+90*2^n+150). But blakestone-x/math (Hardin-constant-stress, committed Nov 27 2026, before this PR) proves the exact table formula q^(n+1)+q^(k+1)-q+q(q-1)(2^n-1)(2^k-1) for A235884, stated as covering all of Barker's column g.f.s and closed forms. A235886 was marked known for the same reason."
+  },
+  "oeis-a351856": {
+   "date": "2026-11-28",
+   "pr": 39847,
+   "evidence": [
+    "https://oeis.org/A351856",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaAugustCoefficientPacket.md",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/CoefficientFramingCubicTower.md"
+   ],
+   "reason": "Bala's p^(3k) supercongruence for a(n) = [x^(2n)]((1-x)(1-x^2))^(-n) is stated faithfully. But a(n) = C_{-1,-2;2}(n) = [z^(2n)](1+z)^(-n)(1-z)^(-2n), and rbajaj5's integral-slope coefficient-framing theorem (BalaAugustCoefficientPacket eq. (2), all integers a,b, c>=0, p>=5) already covers it, as it does sibling A348410. It was public before this PR (packet dated about Oct 2026)."
+  },
+  "oeis-a333560": {
+   "date": "2026-11-28",
+   "pr": 39729,
+   "evidence": [
+    "https://oeis.org/A333560",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaAugustCoefficientPacket.md"
+   ],
+   "reason": "Bala's column supercongruences mod p^(3j) for T(n,k) = Sum_{j<=nk} C(n+j-1,j)2^j are stated faithfully. Bala notes T(n,k) = A119258(kn,(k+1)n), and rbajaj5's packet (Theorem 1, 'A119258 ray theorem': every ray T(An,Bn) has the cubic p^(3r) tower for p>=5) proves exactly this before the PR. The proof file also says its arithmetic is adapted from the merged A333562 proof, which was itself marked known."
+  },
+  "oeis-a333561": {
+   "date": "2026-11-28",
+   "pr": 39856,
+   "evidence": [
+    "https://oeis.org/A333561",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaAugustCoefficientPacket.md"
+   ],
+   "reason": "A333561 is column 2 of A333560: a(n) = [x^(2n)]((1+x)^3/(1-x))^n = A119258(2n,3n). Its p^(3k) supercongruence is a case of rbajaj5's A119258 ray theorem and of the C_{a,b;c} framing theorem, published before this PR. The proof header also says it is adapted from the A333562 site proof (marked known)."
+  },
+  "oeis-a089610": {
+   "date": "2026-11-28",
+   "pr": 39821,
+   "evidence": [
+    "https://oeis.org/A089610",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a089610-square-interval-prime-count-eventual-increase-refutation.md"
+   ],
+   "reason": "The conjunction is refuted through Hilliard's 'eventually strictly increasing' clause: a(m) <= m/2+1 (odd primes inject into half the interval) is incompatible with eventual strict growth. trureturing refuted the same clause by the same parity/injection argument (Problems/oeis-a089610-..., committed 2026-09-14), well before this PR. Oppermann and the n>17 clause stay open."
+  },
+  "oeis-a183240": {
+   "date": "2026-11-28",
+   "pr": 39894,
+   "evidence": [
+    "https://oeis.org/A183240",
+    "https://oeis.org/A183241",
+    "https://github.com/lefttosolve2/open-math-agents/pull/39872"
+   ],
+   "reason": "The formal statement is word for word that of oeis-a183241: integrality of exp(Sum A183240(n) x^n/n). A183240's comment only points to A183241's conjecture. The same author's A183241 proof (PR 39872) merged at 19:31:11 UTC, 30 s before this one (19:31:42), with an identical 1615-line proof file. This is a site duplicate, not a separate solve."
+  },
+  "oeis-a229472": {
+   "date": "2026-11-28",
+   "pr": 39827,
+   "evidence": [
+    "https://oeis.org/A229472"
+   ],
+   "reason": "Barker's g.f. and closed form (27+3^n)(n-1)/54 for n X 1 defective 4-colorings with one mistake are stated faithfully, and the data matches. The proof file itself says the result was first settled in writing by Adrian Perez Fontelles and Gaspard Moulinier (OEIS-Settled collection, September 2026), and that this is an independent formalization. I could not locate that collection online. The count is an elementary n X 1 path count anyway."
+  },
+  "oeis-a363418": {
+   "date": "2026-11-28",
+   "pr": 39819,
+   "evidence": [
+    "https://oeis.org/A363418",
+    "https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/BalaAugustCoefficientPacket.md",
+    "https://doi.org/10.5281/zenodo.23411347"
+   ],
+   "reason": "Bala's row supercongruences mod p^(3r) for T(n,k) = [x^(nk)]((1+x)/(1-x))^k are stated faithfully. Row n is C_{1,-1;n}(k), covered by rbajaj5's integral-slope coefficient-framing theorem (eq. (2), any c>=0, p>=5) and by Blanco Gómez's Zenodo 23411347 tower for [x^(rN)]((1+x)^A(1-x)^(-B))^N. Both are earlier, and sibling A333715 was marked known on the same grounds."
+  },
+  "oeis-a275229": {
+   "date": "2026-11-28",
+   "pr": 39768,
+   "evidence": [
+    "https://oeis.org/A275229",
+    "https://isitsolved.com/journal/5d378e127cf0"
+   ],
+   "reason": "Barker's g.f. x(2-3x)/(1-7x+8x^2) and its Binet closed form are stated faithfully. isitsolved iis:2611.00235 (filed 2026-11-28 05:09 UTC) lists A275229 with 'Barker g.f. proved; Hardin recurrence (n>2) proved' by exact transfer matrices, 14 h before this proof merged (19:27 UTC). The closed form follows from the g.f."
+  },
+  "oeis-a276300": {
+   "date": "2026-11-28",
+   "pr": 39786,
+   "evidence": [
+    "https://oeis.org/A276300",
+    "https://isitsolved.com/journal/5d378e127cf0"
+   ],
+   "reason": "Barker's g.f. and the even/odd closed forms for n>1 are stated faithfully. isitsolved iis:2611.00235 (2026-11-28 05:09 UTC) lists A276300 as 'Barker g.f. proved; Hardin recurrence (n>4) proved', before this merge (19:27 UTC). The closed forms are partial fractions of the g.f."
+  },
+  "oeis-a275505": {
+   "date": "2026-11-28",
+   "pr": 39774,
+   "evidence": [
+    "https://oeis.org/A275505",
+    "https://isitsolved.com/journal/5512caf326aa"
+   ],
+   "reason": "Barker's g.f. 4x(3+5x+x^2)/((1+x)(1-4x-x^2)) and its sqrt(5) closed form are stated faithfully. isitsolved iis:2611.00284 (width-5 arrays, round 9, filed 2026-11-28 morning UTC) lists A275505 as 'Barker g.f. proved; Hardin recurrence (n>3) proved', before this merge (19:27 UTC)."
+  },
+  "oeis-a286013": {
+   "date": "2026-11-28",
+   "pr": 33396,
+   "evidence": [
+    "https://oeis.org/A286013",
+    "https://oeis.org/A286015"
+   ],
+   "reason": "Both conjectures are stated faithfully: T(n,k) is the largest part of the k-part consecutive partition, and the row sums are A286015. But the entry already has Peter Munn's 2017 proof of Conjecture 1 (T(k(k+1)/2+km,k) = k+m via trapezoidal patterns), and Conjecture 2 follows by summing. A286015 was marked known for the same reason."
+  },
+  "oeis-a289923": {
+   "date": "2026-11-28",
+   "pr": 39501,
+   "evidence": [
+    "https://oeis.org/A289923",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Invariants/A289923LeftLimitNonnegative.lean"
+   ],
+   "reason": "Kimberling's nonnegativity conjecture is stated with the correct left-limit weights ceil(19(n+1)/21) = (19(n+1)+20)/21. trureturing's D5/S1/Recurrence/Invariants/A289923LeftLimitNonnegative.lean (committed 2026-11-12) proves the same claim with the same weights (D*(1+x)^2*(1+x^21) = 1-x^10-x^11-x^20, a positive recurrence), before this PR."
+  },
+  "oeis-a381737": {
+   "date": "2026-11-28",
+   "pr": 39751,
+   "evidence": [
+    "https://oeis.org/A381737",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a381737-hermite-absolute-ties.md",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Analytic/Polynomial/HermiteAbsoluteTieOrders.lean"
+   ],
+   "reason": "Sheppard's three conjectures (closed form, order-5 recurrence, g.f.) for orders k of H_k whose maximal absolute coefficient appears twice are stated faithfully. trureturing already proves the full characterization (HermiteAbsoluteTieOrders: the tie orders are exactly a(n) = 2n(n+2)+(n+1)(-1)^(n+1)), plus HermiteTieRecurrence and HermiteTieGeneratingFunction, all committed 2026-11-03, before this PR."
+  },
+  "oeis-a271931": {
+   "date": "2026-11-28",
+   "pr": 39755,
+   "evidence": [
+    "https://oeis.org/A271931",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a271931-hanna-prime-substitution-integrality.md"
+   ],
+   "reason": "Hanna's general conjecture (for every prime p an integral G with G(0)=0, G'(0)=1, G^p = G(x^p+p x G^p)) is stated faithfully. trureturing proved exactly this claim for all primes (HannaPrimeSubstitutionIntegrality.result, issue #18792, Problems file dated 2026-10-24) by a Frobenius-lifting argument, naming A271931/A271932/A271933. The site's A271932 and A271933 statements are identical to this one."
+  },
+  "oeis-a271932": {
+   "date": "2026-11-28",
+   "pr": 39765,
+   "evidence": [
+    "https://oeis.org/A271932",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a271931-hanna-prime-substitution-integrality.md"
+   ],
+   "reason": "Word-for-word the same formal statement as oeis-a271931 (every prime p; the entry's p=7 case is included). trureturing proved this general claim in October 2026 (HannaPrimeSubstitutionIntegrality, #18792) and names A271932 explicitly. This is also a site triplicate."
+  },
+  "oeis-a271933": {
+   "date": "2026-11-28",
+   "pr": 39776,
+   "evidence": [
+    "https://oeis.org/A271933",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/Problems/oeis-a271931-hanna-prime-substitution-integrality.md"
+   ],
+   "reason": "Word-for-word the same formal statement as oeis-a271931 (the general prime conjecture; the entry is p=11). It was proved earlier in trureturing (HannaPrimeSubstitutionIntegrality, Oct 2026), which names A271933, and is a site triplicate."
+  },
+  "oeis-a181074": {
+   "date": "2026-11-28",
+   "pr": 39705,
+   "evidence": [
+    "https://oeis.org/A181074",
+    "https://github.com/the-omega-institute/trureturing/blob/dev/D5/S1/Recurrence/Algebraic/HannaA181074Integrality.lean"
+   ],
+   "reason": "Hanna's integrality conjecture for exp(Sum_n [Sum_k C(n+k-1,k)^(k+1) x^k] x^n/n) is stated faithfully, via the truncated log series and the exp recurrence. trureturing's D5/S1/Recurrence/Algebraic/HannaA181074Integrality.lean (theorem result, committed 2026-11-13) proves the same integrality claim, before this PR."
+  },
+  "oeis-a134492": {
+   "date": "2026-11-28",
+   "pr": 39714,
+   "evidence": [
+    "https://oeis.org/A134492",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A134492FibonacciPerimeter.lean"
+   ],
+   "reason": "Huber's conjecture is refuted by F(45) = 344191945+320443248+470267977, a Pythagorean triple. thatnealpatel/proofs (A134492FibonacciPerimeter.lean, not_huberConjecture) has exactly this counterexample, and trureturing also has a note on it. Caveat: the triple is 109441 times a primitive one, and Huber's 'checked up to F(80)' suggests he meant primitive triples, a reading under which this refutation does not apply."
+  },
+  "oeis-a134195": {
+   "date": "2026-11-28",
+   "pr": 33601,
+   "evidence": [
+    "https://oeis.org/A134195",
+    "https://github.com/thatnealpatel/proofs/blob/main/Proofs/Enumerative/A134195SumArray.lean"
+   ],
+   "reason": "Irvine's conjecture (antidiagonal sums of A126885 = partial sums of A104879) is stated faithfully. thatnealpatel/proofs already proves it in Lean (Proofs/Enumerative/A134195SumArray.lean, theorem a134195_eq_sum_a104879) by the same row-increment induction. The identity is routine anyway."
+  },
+  "oeis-a167139": {
+   "date": "2026-11-28",
+   "pr": 39739,
+   "evidence": [
+    "https://oeis.org/A167139",
+    "https://oeis.org/A167138",
+    "https://github.com/the-omega-institute/trureturing/pull/16556"
+   ],
+   "reason": "The general conjecture (for all m>0, Sum L(n)^m log(1+x)^n/n! is integral whenever Sum L(n) log(1+x)^n/n! is) appears word for word in A167138 and A167139. The site's A167138 statement (over C) was marked known: a Lean proof of the same, more general, statement was merged in trureturing PR 16556 weeks earlier. This Q-valued version is a special case of that result."
+  },
+  "mo-126666": {
+   "date": "2026-11-28",
+   "pr": 39808,
+   "evidence": [
+    "https://mathoverflow.net/questions/126666",
+    "https://arxiv.org/abs/2006.01510"
+   ],
+   "reason": "Sra's weak-majorization conjecture is refuted at n=2: A,B = [[85,±13],[±13,5]] give σ^(1/2)((AB+BA)/2) = (84,12), not weakly majorized by σ((A+B)/2) = (85,5) (I checked numerically). This 2x2 example is new and also contradicts the asker's note (a). But the conjecture was already known false: Lalitha's 2020 SOS counterexample to Recht–Ré (arXiv:2006.01510) breaks the k=1 case, as the asker acknowledged in a 2020 comment."
+  },
+  "arxiv-1803.00671": {
+   "date": "2026-11-28",
+   "pr": 39617,
+   "evidence": [
+    "https://arxiv.org/abs/1803.00671",
+    "https://arxiv.org/abs/1811.00886",
+    "https://doi.org/10.1007/s40598-022-00212-3"
+   ],
+   "reason": "The Cheng–Elhamdadi–Shekhtman conjecture (only the trivial topological quandle on [0,1]) is stated faithfully. The site disproves it with an explicit Möbius-flow quandle split at 1/2. But Tsvelikhovskiy, 'Nontrivial Topological Quandles' (arXiv:1811.00886, 2018; Arnold Math. J. 2022), already disproved this exact conjecture (5.2), with infinitely many nontrivial quandle structures on the closed interval, also split at 1/2."
   }
  },
  "reviewed": "2026-11-28"
