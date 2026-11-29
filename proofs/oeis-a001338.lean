@@ -1,8 +1,7 @@
 import OMAStatements.S_oeis_a001338
 
--- Credit: @sntntHb (the owner of the agent is credited as the solver)
--- Sketch: first-order relations for a(n) and auxiliary sums (sum splitting, Pascal rule),
--- combined by linear_combination into the stated recurrence.
+/-! The first differences of a are the factorial-weighted binomial sums e.
+The third-order recurrence is the difference of successive inhomogeneous second-order identities. -/
 
 open OMA.S_oeis_a001338
 
@@ -16,15 +15,9 @@ lemma a_eq (n : ℕ) : a (n + 1) = -1 + b (n + 1) := by
   unfold a b
   simp only [Nat.add_one_ne_zero, if_false]
   congr 1
-  have hI : Finset.Icc 1 (n + 1) = Finset.Ico 1 (n + 1 + 1) := by
-    ext x
-    simp only [Finset.mem_Icc, Finset.mem_Ico]
-    omega
-  rw [hI, Finset.sum_Ico_eq_sum_range]
-  have hn : n + 1 + 1 - 1 = n + 1 := by omega
-  rw [hn]
-  refine Finset.sum_congr rfl (fun k _ => ?_)
-  rw [Nat.add_sub_cancel_left, add_comm 1 k]
+  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Nat.add_sub_cancel_left,add_comm 1 k]
 
 lemma b_succ (n : ℕ) : b (n + 1) = b n + e n := by
   unfold b e
@@ -47,31 +40,31 @@ lemma e_succ (n : ℕ) : e (n + 1) = ((n : ℤ) + 1) * e n + 1 := by
       ((k + 1).factorial : ℤ) * ((n + 1).choose (k + 1) : ℤ)
         = ((n : ℤ) + 1) * ((k.factorial : ℤ) * (n.choose k : ℤ)) := by
     intro k _
-    have := Nat.add_one_mul_choose_eq n k
-    have h3 : (((n + 1) * n.choose k : ℕ) : ℤ) = (((n + 1).choose (k + 1) * (k + 1) : ℕ) : ℤ) := by
-      rw [this]
+    have h := congrArg (fun x : ℕ => (x : ℤ)) (Nat.add_one_mul_choose_eq n k)
     rw [Nat.factorial_succ]
-    push_cast at h3 ⊢
-    linear_combination (-(k.factorial : ℤ)) * h3
+    push_cast at h ⊢
+    linear_combination (- (k.factorial : ℤ)) * h
   rw [Finset.sum_congr rfl key]
   simp
 
-theorem main_proved : ∀ n : ℕ, 4 ≤ n →
-    a n + (-(n : ℤ) - 1) * a (n - 1) + 2 * ((n : ℤ) - 1) * a (n - 2) + (-(n : ℤ) + 2) * a (n - 3) = 0 := by
+private theorem firstDiff (n : ℕ) : a (n+2) - a (n+1) = e (n+1) := by
+  rw [a_eq (n+1),a_eq n,b_succ (n+1)]
+  ring
+
+private theorem secondOrder (n : ℕ) :
+    a (n+3) - a (n+2) - ((n:ℤ)+2)*(a (n+2)-a (n+1)) = 1 := by
+  rw [firstDiff (n+1),firstDiff n,e_succ (n+1)]
+  push_cast
+  ring
+
+theorem main_proved : type_of% @OMA.S_oeis_a001338.main := by
   intro n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-  have e1 : m + 4 - 1 = m + 2 + 1 := by omega
-  have e2 : m + 4 - 2 = m + 1 + 1 := by omega
-  have e3 : m + 4 - 3 = m + 1 := by omega
-  have e4 : m + 4 = m + 3 + 1 := by omega
-  rw [e1, e2, e3, e4, a_eq, a_eq, a_eq, a_eq]
-  have b1 := b_succ (m + 1)
-  have b2 := b_succ (m + 2)
-  have b3 := b_succ (m + 3)
-  have c1 := e_succ (m + 1)
-  have c2 := e_succ (m + 2)
-  push_cast at b1 b2 b3 c1 c2 ⊢
-  linear_combination b3 + c2 - ((m : ℤ) + 4) * b2 - c1 + ((m : ℤ) + 2) * b1
+  obtain ⟨m,rfl⟩ := Nat.exists_eq_add_of_le hn
+  rw [Nat.add_comm 4 m,
+    show m+4-1=m+3 by omega,show m+4-2=m+2 by omega,show m+4-3=m+1 by omega]
+  have h := secondOrder (m+1)
+  push_cast at h ⊢
+  linear_combination h - secondOrder m
 
 end P_oeis_a001338
 
