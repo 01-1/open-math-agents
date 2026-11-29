@@ -5,26 +5,34 @@ Reduction SumnerUniversalTournamentConjecture.sumner_conjecture.R1.H3.R1.H3.R2 o
 SumnerUniversalTournamentConjecture.sumner_conjecture.R1.H3.R1.H3.
 Credit: @Stefano299
 
-Directed-path hearts. Call an oriented tree a *path-heart tree* if it has a directed path
-`u 0 → u 1 → ⋯ → u h` such that every vertex off the path lies in `A` (in-degree one) or in `B`
-(out-degree one), with no arc between `A` and `B` (so `A` hangs off the path as out-branchings and
-`B` feeds into it as in-branchings), and every path vertex has a neighbour off the path.
-This is the Heart condition of R1 / R1.H3.R1 with a heart of *any* size, provided the heart is a
-directed path.
+Directed-path hearts. Let `u 0 → u 1 → ⋯ → u h` be a directed path in an oriented tree such that
+every vertex off the path lies in `A` (in-degree one) or in `B` (out-degree one), with no arc
+between `A` and `B` (so `A` hangs off the path as out-branchings and `B` feeds into it as
+in-branchings), and `A`, `B` are both nonempty. This is the Heart condition of R1 / R1.H3.R1 with
+a heart of *any* size, provided the heart is a directed path.
 
-Proved here, unconditionally (`path_heart_branch : H1`, theorem `embeds_path_heart`): every
-path-heart tree on `n` vertices embeds in every tournament on `2n - 2` vertices. Proof: put the
+Let `s⁺` = number of sinks of the out-forest `path ∪ A` with the path arcs deleted (the leaves of
+`A` and the path vertices without an `A`-child) and `s⁻` = number of sources of the in-forest
+`path ∪ B` with the path arcs deleted (the leaves of `B` and the path vertices without a
+`B`-parent). Let `a` be the length of an initial run `u 0, …, u (a-1)` without `A`-children and
+`b` the length of a final run `u (h-b+1), …, u h` without `B`-parents.
+
+Proved here, unconditionally (`path_heart_branch : H1`, theorem `embeds_path_heart`): if
+`s⁺ + s⁻ ≤ n + a + b`, the tree embeds in every tournament on `2n - 2` vertices. Proof: put the
 path on consecutive vertices of a median order (consecutive vertices of a median order are joined
-forward), embed the out-forest `path ∪ A` greedily to the right and the in-forest `path ∪ B`
-greedily to the left (`greedy_right_interval` / `greedy_left_interval` of R1). The two intervals
-fit in `2n - 2` vertices because sinks(path ∪ A) + sources(path ∪ B) ≤ n: a path vertex cannot be
-both, since it has a neighbour off the path.
+forward), embed `path ∪ A` greedily to the right and `path ∪ B` greedily to the left
+(`greedy_right_interval` / `greedy_left_interval` of R1, using their prefix refinement for the two
+runs). The two intervals overlap exactly in the path and fit in `2n - 2` vertices by the count.
 
-This covers trees of the open core R1.H3.R1.H3 (heart order ≥ 5), e.g. n = 10, k = 5: the
-directed path u0 → u1 → u2 → u3 → u4 with u0 → l0, l1 → u1, u2 → l2, l3 → u3, l4 → u4 has no heart
-of order ≤ 4 (checked by brute force) but is a path-heart tree.
+The count holds in particular when every path vertex has a neighbour off the path (then no vertex
+is counted twice, so `s⁺ + s⁻ ≤ n`); path vertices without branches are allowed when compensated
+by non-leaf branch vertices, by path vertices with both an `A`-child and a `B`-parent, or by the
+two end runs. This covers trees of the open core R1.H3.R1.H3 (heart order ≥ 5), e.g. n = 10,
+k = 5: the directed path u0 → u1 → u2 → u3 → u4 with u0 → l0, l1 → u1, u2 → l2, l3 → u3, l4 → u4
+has no heart of order ≤ 4 (checked by brute force). By brute force over all oriented trees with
+n = 10 in the open core (2342 up to isomorphism), 56 satisfy H1's hypothesis.
 
-Remaining step: H2 = R1.H3.R1.H3 restricted to trees that are not path-heart trees.
+Remaining step: H2 = R1.H3.R1.H3 restricted to trees that fail H1's hypothesis.
 -/
 
 namespace OMA.R_SumnerUniversalTournamentConjecture_sumner_conjecture_R1_H3_R1_H3_R2
@@ -42,7 +50,12 @@ def H1 : Prop :=
         (∀ x ∈ A, #{z | D.Adj z x} = 1) ∧
         (∀ y : W, (∀ i, y ≠ u i) → y ∉ A → #{z | D.Adj y z} = 1) ∧
         (∀ x ∈ A, ∀ y : W, (∀ i, y ≠ u i) → y ∉ A → ¬ D.Adj x y ∧ ¬ D.Adj y x) ∧
-        (∀ i, ∃ z : W, (∀ j, z ≠ u j) ∧ (D.Adj (u i) z ∨ D.Adj z (u i)))) →
+        A.Nonempty ∧ (∃ y : W, (∀ i, y ≠ u i) ∧ y ∉ A) ∧
+        ∃ a b : ℕ, a ≤ h + 1 ∧ b ≤ h + 1 ∧
+          (∀ i : Fin (h + 1), i.val < a → ∀ z ∈ A, ¬ D.Adj (u i) z) ∧
+          (∀ i : Fin (h + 1), h < i.val + b → ∀ z : W, z ∉ A → (∀ j, z ≠ u j) → ¬ D.Adj z (u i)) ∧
+          #{w | (w ∈ A ∨ ∃ i, w = u i) ∧ ∀ z ∈ A, ¬ D.Adj w z} +
+            #{w | w ∉ A ∧ ∀ z : W, z ∉ A → (∀ i, z ≠ u i) → ¬ D.Adj z w} ≤ n + a + b) →
     ∀ {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj],
       Fintype.card V = 2 * n - 2 → G.IsTournament → Embeds D G
 
@@ -51,12 +64,17 @@ def H2 : Prop :=
     ∀ {W : Type} [Fintype W] [DecidableEq W] (D : Digraph W) [DecidableRel D.Adj],
       Fintype.card W = n → IsOrientedTree D →
       (¬ (∃ h : ℕ, ∃ u : Fin (h + 1) → W, Function.Injective u ∧
-        (∀ i : Fin h, D.Adj (u i.castSucc) (u i.succ)) ∧
-        ∃ A : Finset W, (∀ i, u i ∉ A) ∧
-          (∀ x ∈ A, #{z | D.Adj z x} = 1) ∧
-          (∀ y : W, (∀ i, y ≠ u i) → y ∉ A → #{z | D.Adj y z} = 1) ∧
-          (∀ x ∈ A, ∀ y : W, (∀ i, y ≠ u i) → y ∉ A → ¬ D.Adj x y ∧ ¬ D.Adj y x) ∧
-          (∀ i, ∃ z : W, (∀ j, z ≠ u j) ∧ (D.Adj (u i) z ∨ D.Adj z (u i))))) →
+          (∀ i : Fin h, D.Adj (u i.castSucc) (u i.succ)) ∧
+          ∃ A : Finset W, (∀ i, u i ∉ A) ∧
+            (∀ x ∈ A, #{z | D.Adj z x} = 1) ∧
+            (∀ y : W, (∀ i, y ≠ u i) → y ∉ A → #{z | D.Adj y z} = 1) ∧
+            (∀ x ∈ A, ∀ y : W, (∀ i, y ≠ u i) → y ∉ A → ¬ D.Adj x y ∧ ¬ D.Adj y x) ∧
+            A.Nonempty ∧ (∃ y : W, (∀ i, y ≠ u i) ∧ y ∉ A) ∧
+            ∃ a b : ℕ, a ≤ h + 1 ∧ b ≤ h + 1 ∧
+              (∀ i : Fin (h + 1), i.val < a → ∀ z ∈ A, ¬ D.Adj (u i) z) ∧
+              (∀ i : Fin (h + 1), h < i.val + b → ∀ z : W, z ∉ A → (∀ j, z ≠ u j) → ¬ D.Adj z (u i)) ∧
+              #{w | (w ∈ A ∨ ∃ i, w = u i) ∧ ∀ z ∈ A, ¬ D.Adj w z} +
+                #{w | w ∉ A ∧ ∀ z : W, z ∉ A → (∀ i, z ≠ u i) → ¬ D.Adj z w} ≤ n + a + b)) →
       (¬ ∃ (u : Fin 4 → W), Function.Injective u ∧
         (∀ i : Fin 4, i.val ≠ 0 → ∃ j : Fin 4, j.val < i.val ∧ (D.Adj (u j) (u i) ∨ D.Adj (u i) (u j))) ∧
         ∃ A : Finset W, (∀ i : Fin 4, u i ∉ A) ∧
@@ -122,7 +140,13 @@ theorem embeds_path_heart {n : ℕ}
     (hBout : ∀ y : W, (∀ i, y ≠ u i) → y ∉ A →
       (Finset.univ.filter (fun z : W => D.Adj y z)).card = 1)
     (hnocross : ∀ x ∈ A, ∀ y : W, (∀ i, y ≠ u i) → y ∉ A → ¬ D.Adj x y ∧ ¬ D.Adj y x)
-    (hoff : ∀ i, ∃ z : W, (∀ j, z ≠ u j) ∧ (D.Adj (u i) z ∨ D.Adj z (u i))) :
+    (hA_ne : A.Nonempty) (hB_ne : ∃ y : W, (∀ i, y ≠ u i) ∧ y ∉ A)
+    (a b : ℕ) (ha : a ≤ h + 1) (hb : b ≤ h + 1)
+    (hpa : ∀ i : Fin (h + 1), i.val < a → ∀ z ∈ A, ¬ D.Adj (u i) z)
+    (hpb : ∀ i : Fin (h + 1), h < i.val + b → ∀ z : W, z ∉ A → (∀ j, z ≠ u j) → ¬ D.Adj z (u i))
+    (hcount : (Finset.univ.filter (fun w : W => (w ∈ A ∨ ∃ i, w = u i) ∧ ∀ z ∈ A, ¬ D.Adj w z)).card +
+      (Finset.univ.filter (fun w : W => w ∉ A ∧ ∀ z : W, z ∉ A → (∀ i, z ≠ u i) → ¬ D.Adj z w)).card
+        ≤ n + a + b) :
     Embeds D G := by
   classical
   obtain ⟨T, hT, hO⟩ := hD
@@ -254,54 +278,119 @@ theorem embeds_path_heart {n : ℕ}
       exact ⟨k, congrArg Subtype.val this, rfl⟩
   let Kp := Finset.univ.filter (fun w : Splus => ∀ y : Splus, ¬ Dp.Adj w y)
   let Km := Finset.univ.filter (fun w : Sminus => ∀ y : Sminus, ¬ Dm.Adj y w)
-  have hKsum : Kp.card + Km.card ≤ n := by
-    have hdisj : Disjoint (Kp.map (Function.Embedding.subtype _))
-        (Km.map (Function.Embedding.subtype _)) := by
-      rw [Finset.disjoint_left]
-      intro w hwp hwm
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hwp
-      obtain ⟨y, hy, hyx⟩ := Finset.mem_map.mp hwm
-      simp only [Function.Embedding.coe_subtype] at hyx
-      have hxA : x.1 ∉ A := by rw [← hyx]; exact Finset.mem_compl.mp y.2
-      have hxU : x.1 ∈ U := by
-        rcases Finset.mem_union.mp x.2 with h1 | h1
-        · exact h1
-        · exact absurd h1 hxA
-      obtain ⟨i, hi⟩ := (hmemU _).mp hxU
-      obtain ⟨z, hzU, hz⟩ := hoff i
-      have hzU' : z ∉ U := fun hz' => by
-        obtain ⟨j, rfl⟩ := (hmemU z).mp hz'
-        exact hzU j rfl
-      rcases hz with hz | hz
-      · by_cases hzA : z ∈ A
-        · have hzS : z ∈ Splus := Finset.mem_union_right _ hzA
-          refine (Finset.mem_filter.mp hx).2 ⟨z, hzS⟩ ⟨?_, fun hp => hzU' (hisP_U _ _ hp)⟩
-          show D.Adj x.1 z
-          rw [← hi]; exact hz
-        · exact hzU' (hisP_U _ _ (hout_m i z (Finset.mem_compl.mpr hzA) hz))
-      · by_cases hzA : z ∈ A
-        · exact hzU' (hisP_U' _ _ (hin_p i z (Finset.mem_union_right _ hzA) hz))
-        · have hzS : z ∈ Sminus := Finset.mem_compl.mpr hzA
-          refine (Finset.mem_filter.mp hy).2 ⟨z, hzS⟩ ⟨?_, fun hp => hzU' (hisP_U' _ _ hp)⟩
-          show D.Adj z y.1
-          rw [hyx, ← hi]; exact hz
-    have hcu := Finset.card_union_of_disjoint hdisj
-    have hle := Finset.card_le_univ (Kp.map (Function.Embedding.subtype _) ∪
-      Km.map (Function.Embedding.subtype _))
-    rw [hcu, Finset.card_map, Finset.card_map, hW] at hle
-    exact hle
-  have hKp_pos : 1 ≤ Kp.card := by
-    obtain ⟨w, _, hwmax⟩ := Finset.exists_max_image (Finset.univ : Finset Splus)
+  have hKp_le : Kp.card ≤ (Finset.univ.filter
+      (fun w : W => (w ∈ A ∨ ∃ i, w = u i) ∧ ∀ z ∈ A, ¬ D.Adj w z)).card := by
+    rw [← Finset.card_map (Function.Embedding.subtype _)]
+    refine Finset.card_le_card (fun w hw => ?_)
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hw
+    simp only [Function.Embedding.coe_subtype, Finset.mem_filter, Finset.mem_univ, true_and]
+    refine ⟨?_, fun z hzA hDz => (Finset.mem_filter.mp hx).2 ⟨z, Finset.mem_union_right _ hzA⟩
+      ⟨hDz, fun hp => ?_⟩⟩
+    · rcases Finset.mem_union.mp x.2 with h1 | h1
+      · obtain ⟨i, hi⟩ := (hmemU _).mp h1
+        exact Or.inr ⟨i, hi.symm⟩
+      · exact Or.inl h1
+    · obtain ⟨i, -, hzi⟩ := hp
+      have hz' : z = u i.succ := hzi
+      exact huA _ (hz' ▸ hzA)
+  have hKm_le : Km.card ≤ (Finset.univ.filter
+      (fun w : W => w ∉ A ∧ ∀ z : W, z ∉ A → (∀ i, z ≠ u i) → ¬ D.Adj z w)).card := by
+    rw [← Finset.card_map (Function.Embedding.subtype _)]
+    refine Finset.card_le_card (fun w hw => ?_)
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hw
+    simp only [Function.Embedding.coe_subtype, Finset.mem_filter, Finset.mem_univ, true_and]
+    refine ⟨Finset.mem_compl.mp x.2, fun z hzA hzU hDz => (Finset.mem_filter.mp hx).2
+      ⟨z, Finset.mem_compl.mpr hzA⟩ ⟨hDz, fun hp => ?_⟩⟩
+    obtain ⟨i, hzi, -⟩ := hp
+    exact hzU _ hzi
+  -- prefix path vertices without `A`-children are sinks of `Dp`
+  have hpre_p : ∀ j : Fin (h + 1), j.val < a → ∀ y : Splus, ¬ Dp.Adj ⟨u j, hu_plus j⟩ y := by
+    intro j hj y hy
+    rcases Finset.mem_union.mp y.2 with hyU | hyA
+    · obtain ⟨k, hk⟩ := (hmemU _).mp hyU
+      apply hy.2
+      have := hin_p k (u j) (hu_plus j) (by rw [hk]; exact hy.1)
+      rwa [hk] at this
+    · exact hpa j hj y.1 hyA hy.1
+  -- suffix path vertices without `B`-parents are sources of `Dm`
+  have hpre_m : ∀ j : Fin (h + 1), j.val < b →
+      ∀ y : Sminus, ¬ Dm.Adj y ⟨u (Fin.rev j), hu_minus _⟩ := by
+    intro j hj y hy
+    by_cases hyU : y.1 ∈ U
+    · obtain ⟨k, hk⟩ := (hmemU _).mp hyU
+      apply hy.2
+      have := hout_m k (u (Fin.rev j)) (hu_minus _) (by rw [hk]; exact hy.1)
+      rwa [hk] at this
+    · refine hpb (Fin.rev j) ?_ y.1 (Finset.mem_compl.mp y.2) (hnotU _ hyU) hy.1
+      rw [Fin.val_rev]; have := j.isLt; omega
+  have hKp_ge : a + 1 ≤ Kp.card := by
+    let SA := Finset.univ.filter (fun x : Splus => x.1 ∈ A)
+    obtain ⟨xa, hxa⟩ := hA_ne
+    obtain ⟨w, hwSA, hwmax⟩ := Finset.exists_max_image SA
       (fun x => (T.induce (Splus : Set W)).dist ⟨u 0, hu_plus 0⟩ x)
-      ⟨⟨u 0, hu_plus 0⟩, Finset.mem_univ _⟩
-    refine Finset.one_le_card.mpr ⟨w, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun y hy => ?_⟩⟩
-    have := hrank_p w y hy.1; have := hwmax y (Finset.mem_univ _); omega
-  have hKm_pos : 1 ≤ Km.card := by
-    obtain ⟨w, _, hwmax⟩ := Finset.exists_max_image (Finset.univ : Finset Sminus)
+      ⟨⟨xa, Finset.mem_union_right _ hxa⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxa⟩⟩
+    have hwA : w.1 ∈ A := (Finset.mem_filter.mp hwSA).2
+    let pre : Finset Splus := Finset.univ.map
+      ⟨fun j : Fin a => ⟨u (Fin.castLE ha j), hu_plus _⟩, fun j1 j2 hj =>
+        Fin.castLE_injective ha (hu_inj (congrArg Subtype.val hj))⟩
+    have hpre_card : pre.card = a := by simp [pre]
+    have hw_notpre : w ∉ pre := by
+      intro hw
+      obtain ⟨j, -, hj⟩ := Finset.mem_map.mp hw
+      exact huA _ ((congrArg Subtype.val hj) ▸ hwA)
+    have hsub : insert w pre ⊆ Kp := by
+      intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hx
+      · refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun y hy => ?_⟩
+        rcases Finset.mem_union.mp y.2 with hyU | hyA
+        · obtain ⟨k, hk⟩ := (hmemU _).mp hyU
+          have hp := hin_p k x.1 x.2 (by rw [hk]; exact hy.1)
+          obtain ⟨i, hi⟩ := (hmemU _).mp (hisP_U' _ _ hp)
+          exact huA i (by rw [hi]; exact hwA)
+        · have h1 := hrank_p x y hy.1
+          have h2 := hwmax y (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyA⟩)
+          omega
+      · obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hx
+        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+        exact hpre_p (Fin.castLE ha j) (by simp)
+    have := Finset.card_le_card hsub
+    rw [Finset.card_insert_of_notMem hw_notpre, hpre_card] at this
+    exact this
+  have hKm_ge : b + 1 ≤ Km.card := by
+    let SB := Finset.univ.filter (fun x : Sminus => x.1 ∉ U)
+    obtain ⟨yb, hybU, hybA⟩ := hB_ne
+    have hybU' : yb ∉ U := fun h' => by
+      obtain ⟨i, hi⟩ := (hmemU _).mp h'
+      exact hybU i hi.symm
+    obtain ⟨w, hwSB, hwmax⟩ := Finset.exists_max_image SB
       (fun x => (T.induce (Sminus : Set W)).dist ⟨u (Fin.last h), hu_minus _⟩ x)
-      ⟨⟨u (Fin.last h), hu_minus _⟩, Finset.mem_univ _⟩
-    refine Finset.one_le_card.mpr ⟨w, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun y hy => ?_⟩⟩
-    have := hrank_m w y hy.1; have := hwmax y (Finset.mem_univ _); omega
+      ⟨⟨yb, Finset.mem_compl.mpr hybA⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hybU'⟩⟩
+    have hwU : w.1 ∉ U := (Finset.mem_filter.mp hwSB).2
+    let pre : Finset Sminus := Finset.univ.map
+      ⟨fun j : Fin b => ⟨u (Fin.rev (Fin.castLE hb j)), hu_minus _⟩, fun j1 j2 hj =>
+        Fin.castLE_injective hb (Fin.rev_injective (hu_inj (congrArg Subtype.val hj)))⟩
+    have hpre_card : pre.card = b := by simp [pre]
+    have hw_notpre : w ∉ pre := by
+      intro hw
+      obtain ⟨j, -, hj⟩ := Finset.mem_map.mp hw
+      exact hwU ((congrArg Subtype.val hj) ▸ huU _)
+    have hsub : insert w pre ⊆ Km := by
+      intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hx
+      · refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun y hy => ?_⟩
+        by_cases hyU : y.1 ∈ U
+        · obtain ⟨k, hk⟩ := (hmemU _).mp hyU
+          have hp := hout_m k x.1 x.2 (by rw [hk]; exact hy.1)
+          exact hwU (hisP_U _ _ hp)
+        · have h1 := hrank_m x y hy.1
+          have h2 := hwmax y (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyU⟩)
+          omega
+      · obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hx
+        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+        exact hpre_m (Fin.castLE hb j) (by simp)
+    have := Finset.card_le_card hsub
+    rw [Finset.card_insert_of_notMem hw_notpre, hpre_card] at this
+    exact this
   -- cardinalities
   have hUcard : U.card = h + 1 := by
     rw [Finset.card_image_of_injective _ hu_inj, Finset.card_univ, Fintype.card_fin]
@@ -318,7 +407,7 @@ theorem embeds_path_heart {n : ℕ}
     omega
   have hSm_ge : h + 1 ≤ Fintype.card Sminus := by
     rw [Fintype.card_coe, ← hUcard]; exact Finset.card_le_card hUsub
-  obtain ⟨lenL, hlenL⟩ : ∃ l : ℕ, l = Fintype.card Sminus + Km.card - 1 := ⟨_, rfl⟩
+  obtain ⟨lenL, hlenL⟩ : ∃ l : ℕ, l = Fintype.card Sminus + Km.card - 1 - b := ⟨_, rfl⟩
   obtain ⟨lo, hlo⟩ : ∃ l : ℕ, l = lenL - (h + 1) := ⟨_, rfl⟩
   have hlenL_ge : h + 1 ≤ lenL := by omega
   have hlenL_le : lenL ≤ Fintype.card V := by omega
@@ -343,10 +432,10 @@ theorem embeds_path_heart {n : ℕ}
         exact hno z ⟨(Finset.mem_filter.mp hz).2, fun hp => hwU (hisP_U _ _ hp)⟩
       · rintro ⟨j, rfl⟩ z hz
         exact hz.2 (hin_p j z.1 z.2 hz.1))
-    (by omega) 0 (Nat.zero_le _) (fun j hj => absurd hj (Nat.not_lt_zero _))
+    (by omega) a ha (fun j hj => hpre_p j hj)
     (by
       rw [hSp_card]
-      change h + 1 + A.card + Kp.card ≤ Fintype.card V - lo + 1 + 0
+      change h + 1 + A.card + Kp.card ≤ Fintype.card V - lo + 1 + a
       omega)
   -- left embedding of the in-forest `path ∪ B`
   let roots_m : Fin (h + 1) → Sminus := fun j => ⟨u (Fin.rev j), hu_minus _⟩
@@ -370,9 +459,9 @@ theorem embeds_path_heart {n : ℕ}
         exact hno z ⟨(Finset.mem_filter.mp hz).2, fun hp => hwU (hisP_U' _ _ hp)⟩
       · rintro ⟨j, rfl⟩ z hz
         exact hz.2 (hout_m (Fin.rev j) z.1 z.2 hz.1))
-    (by omega) 0 (Nat.zero_le _) (fun j hj => absurd hj (Nat.not_lt_zero _))
+    (by omega) b hb (fun j hj => hpre_m j hj)
     (by
-      change Fintype.card Sminus + Km.card ≤ lenL + 1 + 0
+      change Fintype.card Sminus + Km.card ≤ lenL + 1 + b
       omega)
   have hfp_u : ∀ i, (fp ⟨u i, hu_plus i⟩).val = lo + i.val := by
     intro i
@@ -470,19 +559,25 @@ theorem embeds_path_heart {n : ℕ}
 
 theorem path_heart_branch : H1 := by
   intro n W _ _ D _ hW hD hP V _ _ G _ hV hG
-  obtain ⟨h, u, hu_inj, hpath, A, huA, hAin, hBout, hnocross, hoff⟩ := hP
-  exact embeds_path_heart D hW hD G hV hG h u hu_inj hpath A huA hAin hBout hnocross hoff
+  obtain ⟨h, u, hu_inj, hpath, A, huA, hAin, hBout, hnocross, hA_ne, hB_ne, a, b, ha, hb, hpa, hpb,
+    hcount⟩ := hP
+  exact embeds_path_heart D hW hD G hV hG h u hu_inj hpath A huA hAin hBout hnocross hA_ne hB_ne
+    a b ha hb hpa hpb hcount
 
 theorem main : H1 → H2 → OMA.R_SumnerUniversalTournamentConjecture_sumner_conjecture_R1_H3_R1.H3 := by
   intro h1 h2 n hn W _ _ D _ hW hD hnoH4 hk1 hk2 hk3 V _ _ G _ hV hG h2s hex
   by_cases hP : (∃ h : ℕ, ∃ u : Fin (h + 1) → W, Function.Injective u ∧
       (∀ i : Fin h, D.Adj (u i.castSucc) (u i.succ)) ∧
       ∃ A : Finset W, (∀ i, u i ∉ A) ∧
-        (∀ x ∈ A, (Finset.univ.filter (fun z : W => D.Adj z x)).card = 1) ∧
-        (∀ y : W, (∀ i, y ≠ u i) → y ∉ A →
-          (Finset.univ.filter (fun z : W => D.Adj y z)).card = 1) ∧
+        (∀ x ∈ A, #{z | D.Adj z x} = 1) ∧
+        (∀ y : W, (∀ i, y ≠ u i) → y ∉ A → #{z | D.Adj y z} = 1) ∧
         (∀ x ∈ A, ∀ y : W, (∀ i, y ≠ u i) → y ∉ A → ¬ D.Adj x y ∧ ¬ D.Adj y x) ∧
-        (∀ i, ∃ z : W, (∀ j, z ≠ u j) ∧ (D.Adj (u i) z ∨ D.Adj z (u i))))
+        A.Nonempty ∧ (∃ y : W, (∀ i, y ≠ u i) ∧ y ∉ A) ∧
+        ∃ a b : ℕ, a ≤ h + 1 ∧ b ≤ h + 1 ∧
+          (∀ i : Fin (h + 1), i.val < a → ∀ z ∈ A, ¬ D.Adj (u i) z) ∧
+          (∀ i : Fin (h + 1), h < i.val + b → ∀ z : W, z ∉ A → (∀ j, z ≠ u j) → ¬ D.Adj z (u i)) ∧
+          #{w | (w ∈ A ∨ ∃ i, w = u i) ∧ ∀ z ∈ A, ¬ D.Adj w z} +
+            #{w | w ∉ A ∧ ∀ z : W, z ∉ A → (∀ i, z ≠ u i) → ¬ D.Adj z w} ≤ n + a + b)
   · exact h1 n D hW hD hP G hV hG
   · exact h2 n hn D hW hD hP hnoH4 hk1 hk2 hk3 G hV hG h2s hex
 
