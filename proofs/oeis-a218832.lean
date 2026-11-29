@@ -88,8 +88,8 @@ lemma key (m : ℕ) (hm : 1 ≤ m) :
 
 lemma neg_one_pow_sq (n : ℕ) : (-1 : ℤ) ^ (n ^ 2) = (-1) ^ n := by
   rcases Nat.even_or_odd n with h | h
-  · rw [h.neg_one_pow, (Nat.even_pow.mpr ⟨h, two_ne_zero⟩).neg_one_pow]
-  · rw [h.neg_one_pow, (Odd.pow h).neg_one_pow]
+  · rw [h.neg_one_pow, (Nat.even_pow.2 ⟨h, two_ne_zero⟩).neg_one_pow]
+  · rw [h.neg_one_pow, h.pow.neg_one_pow]
 
 /-- The closed form, multiplied by 8, in ℤ. -/
 lemma closed (n : ℕ) (hn : 1 ≤ n) :
@@ -138,13 +138,9 @@ lemma gf : ((X - 1) ^ 5 * (X + 1) : PowerSeries ℤ) * PowerSeries.mk (fun n => 
     have d5 := closed (m + 5) (by omega)
     have d6 := closed (m + 6) (by omega)
     have d7 := closed (m + 7) (by omega)
-    simp only [show 6 ≤ m + 7 by omega, show 5 ≤ m + 7 by omega, show 4 ≤ m + 7 by omega,
-      show 2 ≤ m + 7 by omega, show 1 ≤ m + 7 by omega, if_true,
-      show m + 7 ≠ 5 by omega, show m + 7 ≠ 6 by omega, show m + 7 ≠ 4 by omega,
-      show m + 7 ≠ 3 by omega, show m + 7 ≠ 2 by omega, if_false,
-      show m + 7 - 6 = m + 1 by omega, show m + 7 - 5 = m + 2 by omega,
-      show m + 7 - 4 = m + 3 by omega, show m + 7 - 2 = m + 5 by omega,
-      show m + 7 - 1 = m + 6 by omega]
+    simp (disch := omega) only [if_pos, if_neg, show m + 7 - 6 = m + 1 by omega,
+      show m + 7 - 5 = m + 2 by omega, show m + 7 - 4 = m + 3 by omega,
+      show m + 7 - 2 = m + 5 by omega, show m + 7 - 1 = m + 6 by omega]
     push_cast at d1 d2 d3 d5 d6 d7
     have : 8 * ((a (m + 1) : ℤ) - 4 * a (m + 2) + 5 * a (m + 3) - 5 * a (m + 5) + 4 * a (m + 6)
         - a (m + 7)) = 0 := by
@@ -153,11 +149,9 @@ lemma gf : ((X - 1) ^ 5 * (X + 1) : PowerSeries ℤ) * PowerSeries.mk (fun n => 
 
 theorem sol : type_of% @OMA.S_oeis_a218832.main := by
   refine ⟨fun n hn => ?_, gf⟩
-  have h := closed n hn
+  have h := congrArg (Int.cast : ℤ → ℚ) (closed n hn)
   rw [eq_div_iff (by norm_num : (8 : ℚ) ≠ 0)]
-  have h' : ((8 * (a n : ℤ) : ℤ) : ℚ) =
-      ((7 + (-1) ^ n - 8 * (n : ℤ) ^ 2 + 2 * (n : ℤ) ^ 4 : ℤ) : ℚ) := by rw [h]
-  push_cast at h'
+  push_cast at h
   linarith
 
 end OMA.P218832
