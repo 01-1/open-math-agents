@@ -144,6 +144,30 @@ lemma edge_candidates {c p M : ℕ} {allowed forbidden smaller : Finset ℕ}
     have := Nat.mul_le_mul_left c (show M ≤ k by omega)
     omega
 
+/-- Recheck a table using small divisibility witnesses. A proper divisor
+certifies compositeness, so no primality search is needed for the table. -/
+private lemma edge_table {c M : ℕ} {allowed forbidden smaller : Finset ℕ}
+    (check : ∀ i : Fin M, let v := c*(i : ℕ)-1
+      v ∈ allowed ∨ v ∈ forbidden ∨ c*c ∣ v+1 ∨
+      (∃ d ∈ forbidden, d ∣ v+1) ∨ (∃ d ∈ smaller, d ∣ v+1 ∧ d < c) ∨
+      v < 2 ∨ ∃ d ∈ ({2,3,5,7,11,17} : Finset ℕ), d ∣ v ∧ 1 < d ∧ d < v) :
+    ∀ i : Fin M, let v := c*(i : ℕ)-1
+      v.Prime → v ∉ forbidden → ¬ c*c ∣ v+1 →
+      (∀ d ∈ forbidden, ¬ d ∣ v+1) → (∀ d ∈ smaller, d ∣ v+1 → c ≤ d) →
+      v ∈ allowed := by
+  intro i
+  dsimp only
+  intro hp hf hsq hnone least
+  rcases check i with keep | banned | square | ⟨d, hd, dv⟩ | ⟨d, hd, dv, lt⟩ |
+    tiny | ⟨d, _, dv, h1, hlt⟩
+  · exact keep
+  · exact (hf banned).elim
+  · exact (hsq square).elim
+  · exact (hnone d hd dv).elim
+  · exact (lt.not_ge (least d hd dv)).elim
+  · exact (tiny.not_ge hp.two_le).elim
+  · rcases hp.eq_one_or_self_of_dvd d dv with h | h <;> omega
+
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 2400000 in
 /-- If 37 is absent, the equality of abundancies requires 67 and at least
@@ -251,14 +275,14 @@ private lemma sparse_impossible {a e : ℕ} {P : Finset ℕ}
       norm_num [β, w5, w19, w151, w223]
     by_cases e7 : c = 7
     · subst c
-      obtain hnear | hfar := candidates 7 p 58 {223} (by decide) (by decide) (by decide) hp hd least (by decide +kernel)
+      obtain hnear | hfar := candidates 7 p 58 {223} (by decide) (by decide) (by decide) hp hd least (edge_table (by decide +kernel))
       · have eq : p = 223 := Finset.mem_singleton.mp hnear
         subst p
         norm_num [β, w5, w19, w151, w223]
       · exact far_step (c := 7) (N := 405) (by decide) hfar hb (by norm_num [β, w5, w19, w151, w223])
     by_cases e19 : c = 19
     · subst c
-      obtain hnear | hfar := candidates 19 p 27 {151} (by decide) (by decide) (by decide) hp hd least (by decide +kernel)
+      obtain hnear | hfar := candidates 19 p 27 {151} (by decide) (by decide) (by decide) hp hd least (edge_table (by decide +kernel))
       · have eq : p = 151 := Finset.mem_singleton.mp hnear
         subst p
         norm_num [β, w5, w19, w151, w223]
@@ -270,7 +294,7 @@ private lemma sparse_impossible {a e : ℕ} {P : Finset ℕ}
     · subst c
       by_cases hm : mode = true
       · subst mode
-        obtain hnear | hfar := candidates 67 p 32 ∅ (by decide) (by decide) (by decide) hp hd least (by decide +kernel)
+        obtain hnear | hfar := candidates 67 p 32 ∅ (by decide) (by decide) (by decide) hp hd least (edge_table (by decide +kernel))
         · exact (Finset.notMem_empty _ hnear).elim
         · exact far_step (c := 67) (N := 2143) (by decide) hfar hb (by norm_num [β, w5, w19, w151, w223])
       · exact (h67 (by cases mode <;> first | rfl | exact False.elim (hm rfl)) hc).elim
@@ -278,18 +302,18 @@ private lemma sparse_impossible {a e : ℕ} {P : Finset ℕ}
     · subst c
       by_cases hm : mode = false
       · subst mode
-        obtain hnear | hfar := candidates 127 p 32 ∅ (by decide) (by decide) (by decide) hp hd least (by decide +kernel)
+        obtain hnear | hfar := candidates 127 p 32 ∅ (by decide) (by decide) (by decide) hp hd least (edge_table (by decide +kernel))
         · exact (Finset.notMem_empty _ hnear).elim
         · exact far_step (c := 127) (N := 4063) (by decide) hfar hb (by norm_num [β, w5, w19, w151, w223])
       · exact (h127 (by cases mode <;> first | rfl | exact False.elim (hm rfl)) hc).elim
     by_cases e151 : c = 151
     · subst c
-      obtain hnear | hfar := candidates 151 p 27 ∅ (by decide) (by decide) (by decide) hp hd least (by decide +kernel)
+      obtain hnear | hfar := candidates 151 p 27 ∅ (by decide) (by decide) (by decide) hp hd least (edge_table (by decide +kernel))
       · exact (Finset.notMem_empty _ hnear).elim
       · exact far_step (c := 151) (N := 4076) (by decide) hfar hb (by norm_num [β, w5, w19, w151, w223])
     by_cases e223 : c = 223
     · subst c
-      obtain hnear | hfar := candidates 223 p 8 ∅ (by decide) (by decide) (by decide) hp hd least (by decide +kernel)
+      obtain hnear | hfar := candidates 223 p 8 ∅ (by decide) (by decide) (by decide) hp hd least (edge_table (by decide +kernel))
       · exact (Finset.notMem_empty _ hnear).elim
       · exact far_step (c := 223) (N := 1783) (by decide) hfar hb (by norm_num [β, w5, w19, w151, w223])
     by_cases e271 : c = 271
