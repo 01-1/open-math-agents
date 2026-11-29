@@ -33,3 +33,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R2.H1 := by
     Finset.offDiag_card] at h1
   have h2 : T.card * T.card - T.card = T.card * (T.card - 1) := by rw [Nat.mul_sub_one]
   omega
+-- Re-run after the statement or reduction merged upstream.
