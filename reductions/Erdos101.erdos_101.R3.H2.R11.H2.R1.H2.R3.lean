@@ -5,11 +5,13 @@ import OMAReductions.R_Erdos101_erdos_101_R3_H2_R11_H2_R1
 
 Starting with a quadratically dense family of four-point lines generated in
 one round from O(n^(1/2)) anchors, retain half the lines with every incident
-point generated in two rounds from O(n^(7/16)) of the original anchors.
+point generated in two rounds from O(n^(3/8)) of the original anchors.
 
-For each point of large degree, a packing of witness sets gives many disjoint
-ways to recover a line through the point from at most eight anchors. Sampling
-the anchors recovers two distinct lines through most such points. The
+Each pencil line uses at most eight witness anchors. Two candidates which share
+five anchors have an endpoint on a secant through a prescribed anchor pair,
+giving at most 256 such neighbors per candidate. A second-moment bound at
+sampling rate proportional to n^(-1/8) recovers two distinct lines through
+most high-degree points. The
 remaining sparsity question keeps the original disjoint-witness and anchor
 degree conditions and adds the smaller generating set.
 -/
@@ -28,7 +30,7 @@ def H1 : Prop :=
     NonCollinearFor 5 (T : Set ℝ²) → B.card^2 ≤ C*T.card → (T : Set ℝ²) ⊆ close B →
     ∀ F : Finset (AffineSubspace ℝ ℝ²), (∀ L∈F, L∈linesWithPointsFor 4 (T : Set ℝ²)) →
     T.card^2 ≤ s*F.card →
-    ∃ A ⊆ B, A.card^16 ≤ E*T.card^7 ∧ ∃ G ⊆ F, F.card ≤ 2*G.card ∧
+    ∃ A ⊆ B, A.card^8 ≤ E*T.card^3 ∧ ∃ G ⊆ F, F.card ≤ 2*G.card ∧
       ∀ L∈G, ∀ p∈T, p∈L → p∈close (close A)
 
 /-- Sparsity when all four points on every counted line have a common small
@@ -47,7 +49,7 @@ def H2 : Prop :=
       (fun p => ∃ b ∈ B, a ≠ b ∧ p ∈ line[ℝ,a,b])).card) →
     (∀ L ∈ F, L ∈ linesWithPointsFor 4 (T : Set ℝ²) ∧
       (∀ p ∈ B, p ∉ L) ∧ ((T.filter (fun p => p ∈ L)) : Set ℝ²).PairwiseDisjoint W) →
-    (∃ A ⊆ B, A.card^16 ≤ E*T.card^7 ∧ ∀ L∈F, ∀ p∈T, p∈L → p∈close (close A)) →
+    (∃ A ⊆ B, A.card^8 ≤ E*T.card^3 ∧ ∀ L∈F, ∀ p∈T, p∈L → p∈close (close A)) →
     s*F.card < T.card^2
 
 theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R3_H2_R11_H2_R1.H2 := by
