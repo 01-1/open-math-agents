@@ -1,0 +1,391 @@
+import OMAReductions.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2_H2_R1
+import Mathlib
+
+/-!
+Three collinear points represented by intersections of distinct pairs of anchor
+secants yield a nonzero rational polynomial relation on their twelve anchors.
+The common-endpoint count uses the argument of @bennybuoy in R3.H2.R11.H2.R1.
+-/
+
+-- Credit: @kumagi
+
+namespace OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2_H2_R1_H2_R1
+
+open EuclideanGeometry
+
+private def cross {R : Type*} [CommRing R] (p q : Fin 3 → R) : Fin 3 → R :=
+  ![p 1 * q 2 - p 2 * q 1, p 2 * q 0 - p 0 * q 2, p 0 * q 1 - p 1 * q 0]
+
+private def lift {R : Type*} [CommRing R] (p : Fin 2 → R) : Fin 3 → R :=
+  ![p 0, p 1, 1]
+
+private def dot {R : Type*} [CommRing R] (a b : Fin 3 → R) : R :=
+  a 0 * b 0 + a 1 * b 1 + a 2 * b 2
+
+private def det {R : Type*} [CommRing R] (a b c : Fin 3 → R) : R := dot a (cross b c)
+
+private def intersection {R : Type*} [CommRing R] (a b c d : Fin 2 → R) : Fin 3 → R :=
+  cross (cross (lift a) (lift b)) (cross (lift c) (lift d))
+
+private def witnessDet {R : Type*} [CommRing R] (x : Fin 12 → Fin 2 → R) : R :=
+  det
+    (intersection (x 0) (x 1) (x 2) (x 3))
+    (intersection (x 4) (x 5) (x 6) (x 7))
+    (intersection (x 8) (x 9) (x 10) (x 11))
+
+private theorem line_coordinate {p a b : ℝ²} (h : p ∈ line[ℝ,a,b]) :
+    ∃ t : ℝ, ∀ i : Fin 2, p i = a i + t*(b i-a i) := by
+  obtain ⟨t,ht⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp h
+  refine ⟨t,fun i => ?_⟩
+  rw [← ht,AffineMap.lineMap_apply]
+  change t*(b i-a i)+a i = _
+  ring
+
+private theorem line_dot_zero {p a b : ℝ²} (h : p ∈ line[ℝ,a,b]) :
+    dot (cross (lift (fun i => a i)) (lift (fun i => b i))) (lift (fun i => p i)) = 0 := by
+  obtain ⟨t,ht⟩ := line_coordinate h
+  simp [dot,cross,lift,ht]
+  ring
+
+private theorem collinear_det_zero {p q r : ℝ²} (hr : r ∈ line[ℝ,p,q]) :
+    det (lift (fun i => p i)) (lift (fun i => q i)) (lift (fun i => r i)) = 0 := by
+  obtain ⟨t,ht⟩ := line_coordinate hr
+  simp [det,dot,cross,lift,ht]
+  ring
+
+private theorem cross_at_common_point (l m : Fin 3 → ℝ) (p : Fin 2 → ℝ)
+    (hl : dot l (lift p)=0) (hm : dot m (lift p)=0) :
+    cross l m = fun i => cross l m 2 * lift p i := by
+  funext i
+  change l 0*p 0+l 1*p 1+l 2*1=0 at hl
+  change m 0*p 0+m 1*p 1+m 2*1=0 at hm
+  simp only [mul_one] at hl hm
+  fin_cases i
+  · simp [cross,lift]
+    linear_combination l 1 * hm - m 1 * hl
+  · simp [cross,lift]
+    linear_combination m 0 * hl - l 0 * hm
+  · simp [lift]
+
+private theorem intersection_scale {p a b c d : ℝ²}
+    (ab : p ∈ line[ℝ,a,b]) (cd : p ∈ line[ℝ,c,d]) :
+    ∃ t : ℝ, intersection (fun i => a i) (fun i => b i)
+      (fun i => c i) (fun i => d i) = fun i => t * lift (fun j => p j) i := by
+  exact ⟨_, cross_at_common_point _ _ _ (line_dot_zero ab) (line_dot_zero cd)⟩
+
+private theorem overlap_det_zero (x : Fin 12 → ℝ²) {p q r : ℝ²}
+    (hp : p∈line[ℝ,x 0,x 1] ∧ p∈line[ℝ,x 2,x 3])
+    (hq : q∈line[ℝ,x 4,x 5] ∧ q∈line[ℝ,x 6,x 7])
+    (hr : r∈line[ℝ,x 8,x 9] ∧ r∈line[ℝ,x 10,x 11])
+    (line : r ∈ line[ℝ,p,q]) :
+    witnessDet (fun j i => x j i) = 0 := by
+  obtain ⟨a,ha⟩ := intersection_scale hp.1 hp.2
+  obtain ⟨b,hb⟩ := intersection_scale hq.1 hq.2
+  obtain ⟨c,hc⟩ := intersection_scale hr.1 hr.2
+  have hzero := collinear_det_zero line
+  unfold witnessDet
+  simp only [intersection] at ha hb hc ⊢
+  rw [ha,hb,hc]
+  calc
+    _ = a*b*c*(det (lift (fun i => p i)) (lift (fun i => q i)) (lift (fun i => r i))) := by
+      simp [det,dot,cross]
+      ring
+    _ = 0 := by rw [hzero,mul_zero]
+
+private noncomputable def poly : MvPolynomial (Fin 12 × Fin 2) ℚ :=
+  witnessDet (fun j i => MvPolynomial.X (j,i))
+
+private theorem evaluation (x : Fin 12 → ℝ²) :
+    MvPolynomial.aeval (fun ij : Fin 12 × Fin 2 => x ij.1 ij.2) poly =
+      witnessDet (fun j i => x j i) := by
+  simp [poly,witnessDet,intersection,det,dot,cross,lift]
+
+private theorem poly_nonzero : poly ≠ 0 := by
+  let coords : Fin 12 → Fin 2 → ℚ := fun j i =>
+    if i=0 then
+      if j=5 then 2 else if j=1 ∨ j=4 ∨ j=6 ∨ j=7 ∨ j=9 then 1 else 0
+    else
+      if j=11 then 2 else if j=3 ∨ j=7 ∨ j=8 ∨ j=9 ∨ j=10 then 1 else 0
+  let eval := MvPolynomial.eval (fun ij : Fin 12 × Fin 2 => coords ij.1 ij.2)
+  have value : eval poly = witnessDet coords := by
+    dsimp only [eval]
+    simp [poly,witnessDet,intersection,det,dot,cross,lift]
+  have one : witnessDet coords = 1 := by decide +kernel
+  intro zero
+  have eq := congrArg eval zero
+  rw [value,one,map_zero] at eq
+  exact one_ne_zero eq
+
+/-- Three collinear intersections with twelve proposed anchors cannot
+have algebraically independent anchor coordinates. -/
+theorem collinear_intersections_dependent (x : Fin 12 → ℝ²) {p q r : ℝ²}
+    (hp : p∈line[ℝ,x 0,x 1] ∧ p∈line[ℝ,x 2,x 3])
+    (hq : q∈line[ℝ,x 4,x 5] ∧ q∈line[ℝ,x 6,x 7])
+    (hr : r∈line[ℝ,x 8,x 9] ∧ r∈line[ℝ,x 10,x 11])
+    (line : r ∈ line[ℝ,p,q]) :
+    ¬ AlgebraicIndependent ℚ (fun ij : Fin 12 × Fin 2 => x ij.1 ij.2) := by
+  intro independent
+  have zero : MvPolynomial.aeval (fun ij : Fin 12 × Fin 2 => x ij.1 ij.2) poly = 0 :=
+    (evaluation x).trans (overlap_det_zero x hp hq hr line)
+  exact poly_nonzero (independent (zero.trans (map_zero _).symm))
+
+
+open Finset
+open scoped Classical
+
+private theorem append_injective {α : Type*} {m n : ℕ}
+    {f : Fin m → α} {g : Fin n → α} (hf : Function.Injective f) (hg : Function.Injective g)
+    (dis : Disjoint (Set.range f) (Set.range g)) : Function.Injective (Fin.append f g) :=
+  Fin.append_injective_iff.mpr ⟨hf,hg,fun i j eq =>
+    Set.disjoint_left.mp dis (Set.mem_range_self i) ⟨j,eq.symm⟩⟩
+
+private theorem append_range {α : Type*} {m n : ℕ} (f : Fin m → α) (g : Fin n → α) :
+    Set.range (Fin.append f g) = Set.range f ∪ Set.range g := by
+  ext a
+  constructor
+  · rintro ⟨i,rfl⟩
+    refine Fin.addCases (motive := fun i => Fin.append f g i ∈ Set.range f ∪ Set.range g) ?_ ?_ i
+    · intro j
+      simp only [Fin.append_left]
+      exact Or.inl (Set.mem_range_self _)
+    · intro j
+      simp only [Fin.append_right]
+      exact Or.inr (Set.mem_range_self _)
+  · rintro (⟨i,rfl⟩ | ⟨i,rfl⟩)
+    · exact ⟨Fin.castAdd n i,Fin.append_left f g i⟩
+    · exact ⟨Fin.natAdd m i,Fin.append_right f g i⟩
+
+private def independent (B : Finset ℝ²) : Prop :=
+  ∀ x : Fin 12 → ℝ², Function.Injective x → (∀ i, x i ∈ B) →
+    AlgebraicIndependent ℚ (fun ij : Fin 12 × Fin 2 => x ij.1 ij.2)
+
+private theorem pairwise_witnesses_depend (B : Finset ℝ²) (algebra : independent B)
+    (f g h : Fin 4 → ℝ²)
+    (fi : Function.Injective f) (gi : Function.Injective g) (hi : Function.Injective h)
+    (fB : ∀ i, f i ∈ B) (gB : ∀ i, g i ∈ B) (hB : ∀ i, h i ∈ B)
+    (fg : Disjoint (Set.range f) (Set.range g)) (fh : Disjoint (Set.range f) (Set.range h))
+    (gh : Disjoint (Set.range g) (Set.range h))
+    {p q r : ℝ²} (hp : p∈line[ℝ,f 0,f 1] ∧ p∈line[ℝ,f 2,f 3])
+    (hq : q∈line[ℝ,g 0,g 1] ∧ q∈line[ℝ,g 2,g 3])
+    (hr : r∈line[ℝ,h 0,h 1] ∧ r∈line[ℝ,h 2,h 3]) (col : r∈line[ℝ,p,q]) :
+    False := by
+  let x : Fin 12 → ℝ² := Fin.append f (Fin.append g h)
+  have d : Disjoint (Set.range f) (Set.range (Fin.append g h)) := by
+    rw [append_range]
+    apply Set.disjoint_left.mpr
+    intro y yf oth
+    rcases oth with yg | yh
+    · exact Set.disjoint_left.mp fg yf yg
+    · exact Set.disjoint_left.mp fh yf yh
+  have inj : Function.Injective x := append_injective fi (append_injective gi hi gh) d
+  have xB : ∀ i, x i ∈ B := by
+    intro i
+    have hmem : x i ∈ Set.range x := Set.mem_range_self _
+    change x i ∈ Set.range (Fin.append f (Fin.append g h)) at hmem
+    rw [append_range,append_range] at hmem
+    rcases hmem with ⟨i,e⟩ | (⟨i,e⟩ | ⟨i,e⟩)
+    · exact e ▸ fB i
+    · exact e ▸ gB i
+    · exact e ▸ hB i
+  exact collinear_intersections_dependent x hp hq hr col (algebra x inj xB)
+
+private theorem shared_anchor {p a b c d : ℝ²}
+    (out : p ≠ a) (outb : p ≠ b)
+    (in1 : p∈line[ℝ,a,b]) (in2 : p∈line[ℝ,c,d])
+    (apart : line[ℝ,a,b] ≠ line[ℝ,c,d]) :
+    a≠c ∧ a≠d ∧ b≠c ∧ b≠d := by
+  have common {x : ℝ²} (h1 : x ∈ line[ℝ,a,b]) (h2 : x ∈ line[ℝ,c,d]) (ne : p≠x) : False :=
+    apart ((affineSpan_pair_eq_of_mem_of_mem_of_ne in1 h1 ne).symm.trans
+      (affineSpan_pair_eq_of_mem_of_mem_of_ne in2 h2 ne))
+  exact ⟨(fun e => common (left_mem_affineSpan_pair ℝ a b) (by simpa only [e] using left_mem_affineSpan_pair ℝ c d) out),
+    (fun e => common (left_mem_affineSpan_pair ℝ a b) (by simpa only [e] using right_mem_affineSpan_pair ℝ c d) out),
+    (fun e => common (right_mem_affineSpan_pair ℝ a b) (by simpa only [e] using left_mem_affineSpan_pair ℝ c d) outb),
+    (fun e => common (right_mem_affineSpan_pair ℝ a b) (by simpa only [e] using right_mem_affineSpan_pair ℝ c d) outb)⟩
+
+
+private lemma union_bound {ι α : Type*} [DecidableEq α]
+    (I : Finset ι) (f : ι → Finset α) (k : ℕ) (h : ∀ i ∈ I, (f i).card ≤ k) :
+    (I.biUnion f).card ≤ I.card * k := calc
+  _ ≤ ∑ i ∈ I, (f i).card := card_biUnion_le
+  _ ≤ ∑ _i ∈ I, k := sum_le_sum h
+  _ = _ := by simp
+
+private lemma secant_bound (T : Finset ℝ²) (cap : NonCollinearFor 5 (T : Set ℝ²))
+    (a b : ℝ²) : (T.filter (fun p => p ∈ line[ℝ,a,b])).card ≤ 4 := by
+  by_contra! large
+  obtain ⟨S,hS,hfive⟩ := exists_subset_card_eq (show 5 ≤ _ from large)
+  apply cap (S : Set ℝ²) (fun p hp => (mem_filter.mp (hS hp)).1) S.finite_toSet
+    (by simpa using hfive)
+  have col : Collinear ℝ (line[ℝ,a,b] : Set ℝ²) := by
+    rw [collinear_iff_of_mem (left_mem_affineSpan_pair ℝ a b)]
+    refine ⟨b -ᵥ a,fun p hp => ?_⟩
+    obtain ⟨r,hr⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp hp
+    exact ⟨r,by rw [← hr,AffineMap.lineMap_apply]⟩
+  exact col.subset fun p hp => (mem_filter.mp (hS hp)).2
+
+/-- Four-point lines from a base whose twelve-anchor coordinate tuples are
+independent must have a collision between two chosen witness sets. -/
+theorem independent_anchor_bound (T B : Finset ℝ²)
+    (A : Finset (AffineSubspace ℝ ℝ²)) (cap : NonCollinearFor 5 (T : Set ℝ²))
+    (algebra : independent B)
+    (gen : ∀ p ∈ T, p∈B ∨ ∃ a∈B, ∃ b∈B, ∃ c∈B, ∃ d∈B,
+      a≠b ∧ c≠d ∧ line[ℝ,a,b]≠line[ℝ,c,d] ∧ p∈line[ℝ,a,b] ∧ p∈line[ℝ,c,d])
+    (rich : ∀ L∈A, L ∈ linesWithPointsFor 4 ((T \ B : Finset ℝ²) : Set ℝ²)) :
+    A.card ≤ 16*B.card*T.card := by
+  classical
+  let U := T \ B
+  have pick (p : ℝ²) (hp : p∈U) :
+      ∃ w : Fin 4 → ℝ², Function.Injective w ∧ (∀ i, w i∈B) ∧
+        (p∈line[ℝ,w 0,w 1] ∧ p∈line[ℝ,w 2,w 3]) ∧
+        ∀ i, ∃ z∈B, p∈line[ℝ,w i,z] := by
+    obtain ⟨ht,out⟩ := mem_sdiff.mp hp
+    obtain ⟨a,ha,b,hb,c,hc,d,hd,hab,hcd,distinct,haLine,hcLine⟩ :=
+      (gen p ht).resolve_left out
+    have hpa : p≠a := fun eq => out (eq.symm ▸ ha)
+    have hpb : p≠b := fun eq => out (eq.symm ▸ hb)
+    obtain ⟨ac,ad,bc,bd⟩ := shared_anchor hpa hpb haLine hcLine distinct
+    let w : Fin 4 → ℝ² := ![a,b,c,d]
+    refine ⟨w,?_ , ?_,⟨haLine,hcLine⟩,?_⟩
+    · intro i j same
+      fin_cases i <;> fin_cases j <;>
+        simp [w,hab,hcd,ac,ad,bc,bd,Ne.symm hab,Ne.symm hcd,
+          Ne.symm ac,Ne.symm ad,Ne.symm bc,Ne.symm bd] at same ⊢
+    · intro i
+      fin_cases i
+      exacts [ha,hb,hc,hd]
+    · intro i
+      fin_cases i
+      · exact ⟨b,hb,haLine⟩
+      · refine ⟨a,ha,?_⟩
+        change p∈line[ℝ,b,a]
+        simpa only [Set.pair_comm b a] using haLine
+      · exact ⟨d,hd,hcLine⟩
+      · refine ⟨c,hc,?_⟩
+        change p∈line[ℝ,d,c]
+        simpa only [Set.pair_comm d c] using hcLine
+  choose! witness inject anchor lines partner using pick
+  let W (p : ℝ²) := (univ : Finset (Fin 4)).image (witness p)
+  have wsize (p : ℝ²) : (W p).card ≤ 4 := by
+    exact card_image_le.trans_eq (by simp)
+  let near (a : ℝ²) := B.biUnion (fun b => T.filter (fun p => p ∈ line[ℝ,a,b]))
+  let nbr (p : ℝ²) := (W p).biUnion near
+  have nsize (p : ℝ²) : (nbr p).card ≤ 16*B.card := calc
+    _ ≤ (W p).card*(B.card*4) := by
+      apply union_bound
+      intro b _
+      exact union_bound B _ 4 (fun r _ => secant_bound T cap b r)
+    _ ≤ 4*(B.card*4) := Nat.mul_le_mul_right _ (wsize p)
+    _ = _ := by ring
+  let collisions := U.biUnion (fun p => (nbr p).image (fun r => line[ℝ,p,r]))
+  have count : collisions.card ≤ U.card*(16*B.card) :=
+    union_bound _ _ _ (fun p _ => card_image_le.trans (nsize p))
+  have allbad : A ⊆ collisions := by
+    intro L hL
+    by_contra good
+    obtain ⟨⟨p,hpu,q,hqu,pq,eqL⟩,cnt⟩ := rich L hL
+    have pL : p∈L := eqL ▸ left_mem_affineSpan_pair ℝ p q
+    have qL : q∈L := eqL ▸ right_mem_affineSpan_pair ℝ p q
+    let V := U.filter (fun x => x∈L)
+    have cv : V.card=4 := by
+      rw [← Set.ncard_coe_finset, show (V:Set ℝ²) = (L:Set ℝ²) ∩ (U:Set ℝ²) by
+        ext a; simp [V,and_comm]]
+      exact cnt
+    have third : ∃ r∈V, r∉({p,q}:Finset ℝ²) := by
+      by_contra! no
+      have sub : V⊆({p,q}:Finset ℝ²) := fun r hr => no r hr
+      have low := card_le_card sub
+      rw [cv,Finset.card_pair pq] at low
+      omega
+    obtain ⟨r,hr,houtside⟩ := third
+    obtain ⟨hru,rL⟩ := mem_filter.mp hr
+    have rP : r≠p := fun e => houtside (by simp [e])
+    have rQ : r≠q := fun e => houtside (by simp [e])
+    have sep {x y : ℝ²} (xu : x∈U) (yu : y∈U) (xL : x∈L) (yL : y∈L) (ne : x≠y) :
+        Disjoint (Set.range (witness x)) (Set.range (witness y)) := by
+      apply Set.disjoint_left.mpr
+      rintro a ⟨i,ai⟩ ⟨j,aj⟩
+      have aw : a∈W x := mem_image.mpr ⟨i,mem_univ _,ai⟩
+      obtain ⟨b,bB,yline⟩ := partner y yu j
+      have yn : y∈nbr x := mem_biUnion.mpr ⟨a,aw,mem_biUnion.mpr
+        ⟨b,bB,mem_filter.mpr ⟨(mem_sdiff.mp yu).1,by rwa [← aj]⟩⟩⟩
+      apply good
+      apply mem_biUnion.mpr
+      refine ⟨x,xu,mem_image.mpr ⟨y,yn,?_⟩⟩
+      rw [← eqL] at xL yL ⊢
+      exact affineSpan_pair_eq_of_mem_of_mem_of_ne xL yL ne
+    exact pairwise_witnesses_depend B algebra (witness p) (witness q) (witness r)
+      (inject p hpu) (inject q hqu) (inject r hru) (anchor p hpu) (anchor q hqu) (anchor r hru)
+      (sep hpu hqu pL qL pq) (sep hpu hru pL rL rP.symm) (sep hqu hru qL rL rQ.symm)
+      (lines p hpu) (lines q hqu) (lines r hru) (eqL.symm ▸ rL)
+  calc
+    A.card ≤ collisions.card := card_le_card allbad
+    _ ≤ U.card*(16*B.card) := count
+    _ ≤ T.card*(16*B.card) := Nat.mul_le_mul_right _ (card_le_card sdiff_subset)
+    _ = _ := by ring
+
+
+private def problemFor (extra : Finset ℝ² → Prop) : Prop :=
+  ∀ s C : ℕ, 4 ≤ s → 5 ≤ C → ∃ N : ℕ, ∀ T B : Finset ℝ², N ≤ T.card →
+    NonCollinearFor 5 (T : Set ℝ²) → B ⊆ T → 4 * T.card < B.card ^ 2 → B.card ^ 2 ≤ C * T.card → extra B →
+    (∀ p ∈ T, p ∈ B ∨ ∃ a ∈ B, ∃ b ∈ B, ∃ c ∈ B, ∃ d ∈ B,
+        a ≠ b ∧ c ≠ d ∧ line[ℝ, a, b] ≠ line[ℝ, c, d] ∧
+        p ∈ line[ℝ, a, b] ∧ p ∈ line[ℝ, c, d]) →
+    (∀ G ⊆ B,
+      let U := T.filter fun p => ¬ (p ∈ G ∨ ∃ a ∈ G, ∃ b ∈ G, ∃ c ∈ G, ∃ d ∈ G,
+        a ≠ b ∧ c ≠ d ∧ line[ℝ, a, b] ≠ line[ℝ, c, d] ∧
+        p ∈ line[ℝ, a, b] ∧ p ∈ line[ℝ, c, d])
+      (∀ L ∈ linesWithPointsFor 4 (T : Set ℝ²),
+        3 ≤ ((T.filter fun p => p ∈ L).filter (fun p => p ∉ U)).card →
+        ∃ a ∈ G, ∃ b ∈ G, a ≠ b ∧ line[ℝ, a, b] = L) →
+      T.card ^ 2 ≤ s * U.card ^ 2) →
+    ∀ A : Finset (AffineSubspace ℝ ℝ²),
+      (∀ L ∈ A, L ∈ linesWithPointsFor 4 ((T \ B : Finset ℝ²) : Set ℝ²) ∧ (∀ b ∈ B, b ∉ L) ∧
+        ∀ p ∈ T, ∀ q ∈ T, p ∈ L → q ∈ L → p ≠ q → p 0 ≠ q 0 ∧ p 1 ≠ q 1) →
+      T.card ^ 2 ≤ 8 * s * (linesWithPointsFor 2 ((T \ B : Finset ℝ²) : Set ℝ²)).ncard →
+      3 * T.card ^ 2 ≤ s * ((T \ B).card * ((T \ B).card - 1)) →
+      4 * s * A.card < T.card ^ 2
+
+
+/-- The case in which all twelve distinct anchors have independent coordinates. -/
+def H1 : Prop := problemFor independent
+
+/-- It remains to treat bases with a dependent twelve-anchor tuple. -/
+def H2 : Prop := problemFor (fun B =>
+  ∃ x : Fin 12 → ℝ², Function.Injective x ∧ (∀ i, x i ∈ B) ∧
+    ¬ AlgebraicIndependent ℚ (fun ij : Fin 12 × Fin 2 => x ij.1 ij.2))
+
+/-- Only collisions can occur when the anchor coordinates are independent. -/
+theorem independent_case : H1 := by
+  intro s C hs hC
+  let K : ℕ := 64*s
+  refine ⟨K^2*C+1,?_⟩
+  intro T B big cap sub low budget algebra gen expansion A rich doubles pairs
+  have count := independent_anchor_bound T B A cap algebra gen (fun L hL => (rich L hL).1)
+  have large : K^2*C < T.card := by omega
+  have pos : 0 < T.card := by omega
+  have squared : (K*B.card)^2 < T.card^2 := calc
+    _ = K^2*B.card^2 := by ring
+    _ ≤ K^2*(C*T.card) := Nat.mul_le_mul_left _ budget
+    _ = (K^2*C)*T.card := by ring
+    _ < T.card*T.card := Nat.mul_lt_mul_of_pos_right large pos
+    _ = _ := by ring
+  have scale : K*B.card < T.card := by nlinarith only [squared]
+  calc
+    _ ≤ (4*s)*(16*B.card*T.card) := Nat.mul_le_mul_left _ count
+    _ = (K*B.card)*T.card := by dsimp [K]; ring
+    _ < T.card*T.card := Nat.mul_lt_mul_of_pos_right scale pos
+    _ = _ := by ring
+
+theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2_H2_R1.H2 := by
+  intro yes no s C hs hC
+  obtain ⟨A,hA⟩ := yes s C hs hC
+  obtain ⟨B,hB⟩ := no s C hs hC
+  refine ⟨max A B,?_⟩
+  intro T F size cap sub low budget gen expansion D rich pairs enough
+  by_cases algebra : independent F
+  · exact hA T F ((le_max_left ..).trans size) cap sub low budget algebra gen expansion D rich pairs enough
+  · unfold independent at algebra
+    push Not at algebra
+    exact hB T F ((le_max_right ..).trans size) cap sub low budget algebra gen expansion D rich pairs enough
+
+end OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2_H2_R1_H2_R1
