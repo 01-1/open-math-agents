@@ -7,7 +7,11 @@ For F = 2^(2^s)+1, splitting the balance at 3 limits even depths s.
 If 3 does not divide the core, a second prime divisor of F+1 is 3 modulo 8.
 Either this prime is paid by the core, or its own shift forces a core prime
 congruent to 2 modulo 3. Moreover each prime ℓ dividing 2^s-1 with ℓ≡5 mod 6
-is an order of −2 at a prime of the fixed core.
+is an order of −2 at a prime of the fixed core. For a three-free odd
+prime-square core the whole Mersenne number 2^s−1 must itself be prime.
+Every prime divisor of that number has an order witness at the unique prime
+congruent to 3 modulo 8 in (F+1)/6. Three such factors, counted with
+multiplicity, would require a third copy of the core prime.
 
 This uses cbastean’s reduction #49293 and its Fermat-divisor argument,
 credited there to 596050, ayutaz and aroth01. Fable’s terminal-fork handoff
@@ -50,6 +54,7 @@ def H2 : Prop :=
       Odd (padicValNat 2 a) →
       (∀ ℓ : ℕ, ℓ.Prime → ℓ % 6 = 5 → ℓ ∣ 2 ^ padicValNat 2 a - 1 →
         ∃ q ∈ c.primeFactors, q % 3 = 2 ∧ orderOf (-2 : ZMod q) = ℓ) →
+      (∀ r : ℕ, r.Prime → c = r^2 → (2 ^ padicValNat 2 a - 1).Prime) →
       a = 2 ^ padicValNat 2 a
 
 private lemma mul_val {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) :
@@ -209,6 +214,20 @@ private lemma prime_two_mod_three {n : ℕ} (hn : n % 3 = 2) :
       obtain ⟨q,hq,hd,hm⟩ := ihy hy
       exact ⟨q,hq,dvd_mul_of_dvd_right hd _,hm⟩
 
+private lemma order_neg_two {p ℓ : ℕ} (hp : p.Prime) (p3 : p≠3) (hl : ℓ.Prime)
+    (odd : Odd ℓ) (div : p ∣ 2^ℓ+1) : orderOf (-2 : ZMod p)=ℓ := by
+  have cd := (ZMod.natCast_eq_zero_iff (2^ℓ+1) p).mpr div
+  push_cast at cd
+  have po : (-2 : ZMod p)^ℓ=1 := by
+    rw [odd.neg_pow]
+    linear_combination -cd
+  have neOne : (-2 : ZMod p) ≠ 1 := by
+    intro eq
+    have z : ((3 : ℕ) : ZMod p) = 0 := by push_cast; linear_combination -eq
+    exact p3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp ((ZMod.natCast_eq_zero_iff 3 p).mp z))
+  exact ((Nat.dvd_prime hl).mp (orderOf_dvd_of_pow_eq_one po)).resolve_left
+    (fun h => neOne (orderOf_eq_one_iff.mp h))
+
 /-- Each prime ℓ ≡ 5 mod 6 in the exponent minus one occurs as an order at a fixed-core prime. -/
 theorem finite_prime_filter {a k c u ℓ : ℕ} {S : Finset ℕ}
     (ha : 5 ≤ a) (hc : 0 < c) (hu : 0 < u) (primes : ∀ s ∈ S, s.Prime)
@@ -232,18 +251,7 @@ theorem finite_prime_filter {a k c u ℓ : ℕ} {S : Finset ℕ}
   have hq3 : q ≠ 3 := by omega
   have inCore := exponent_filter ha hc hu primes ht h3c bal divides hq hq2 (by omega) hd
   let : Fact q.Prime := ⟨hq⟩
-  have cz := (ZMod.natCast_eq_zero_iff (2^ℓ+1) q).mpr hd
-  push_cast at cz
-  have odd : Odd ℓ := ⟨3*j+2, by omega⟩
-  have hp : (-2 : ZMod q)^ℓ = 1 := by
-    rw [odd.neg_pow]
-    linear_combination -cz
-  have neOne : (-2 : ZMod q) ≠ 1 := by
-    intro eq
-    have z : ((3 : ℕ) : ZMod q) = 0 := by push_cast; linear_combination -eq
-    exact hq3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp ((ZMod.natCast_eq_zero_iff 3 q).mp z))
-  have ord := (Nat.dvd_prime hl).mp (orderOf_dvd_of_pow_eq_one hp)
-  have exactOrder := ord.resolve_left (fun h => neOne (orderOf_eq_one_iff.mp h))
+  have exactOrder := order_neg_two hq hq3 hl (show Odd ℓ from ⟨3*j+2,by omega⟩) hd
   have nz : (-2 : ZMod q) ≠ 0 := by
     apply neg_ne_zero.mpr
     exact fun h => hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp ((ZMod.natCast_eq_zero_iff 2 q).mp h))
@@ -278,31 +286,67 @@ private lemma prime_not_one_mod_eight {n : ℕ} (nz : n ≠ 0) (res : n%8 ≠ 1)
     · obtain ⟨p,hp,hd,hm⟩ := ihx (left_ne_zero_of_mul nz) hx
       exact ⟨p,hp,dvd_mul_of_dvd_left hd _,hm⟩
 
-/-- Removing the single factor of three leaves another prime 3 modulo 8. -/
-theorem second_three_mod_eight {a : ℕ} (ha : 5≤a) (prime : (2^a+1).Prime)
-    (prev : ¬3 ∣ a-1) :
-    ∃ p, p.Prime ∧ p≠3 ∧ p%8=3 ∧ p ∣ 1+(2^a+1) := by
+private lemma third_of_seed {a : ℕ} (ha : 5≤a) (prime : (2^a+1).Prime)
+    (prev : ¬3 ∣ a-1) : ∃ n : ℕ, 3*n=2^(a-1)+1 ∧
+      1+(2^a+1)=6*n ∧ n%8=3 ∧ ¬3 ∣ n := by
   have val : (1+(2^a+1)).factorization 3=1 := by
     rw [seed_cost ha prime, show (a-1).factorization 3=0 from Nat.factorization_eq_zero_of_not_dvd prev]
   have notNine : ¬9 ∣ 1+(2^a+1) := by
     intro h
     have high := (Nat.prime_three.pow_dvd_iff_le_factorization (by positivity : 1+(2^a+1)≠0)).mp
       (show 3^2 ∣ 1+(2^a+1) from h)
-    change 2≤Nat.factorization _ 3 at high
+    change 2 ≤ Nat.factorization _ 3 at high
     omega
   have three : 3 ∣ 1+(2^a+1) := by
     by_contra h
     have low : (1+(2^a+1)).factorization 3=0 := Nat.factorization_eq_zero_of_not_dvd h
     omega
   have sixteen : 16 ∣ 2^a := pow_dvd_pow 2 (show 4≤a by omega)
-  have h6 : 6 ∣ 1+(2^a+1) := by omega
-  obtain ⟨n,hn⟩ := h6
-  have mod8 : n%8=3 := by omega
+  obtain ⟨n,hn⟩ : 6 ∣ 1+(2^a+1) := by omega
+  have e : 2^a = 2^(a-1)*2 := by rw [←pow_succ, Nat.sub_add_cancel (by omega : 1≤a)]
+  exact ⟨n,by omega,hn,by omega,by omega⟩
+
+/-- Removing the single factor of three leaves another prime 3 modulo 8. -/
+theorem second_three_mod_eight {a : ℕ} (ha : 5≤a) (prime : (2^a+1).Prime)
+    (prev : ¬3 ∣ a-1) :
+    ∃ p, p.Prime ∧ p≠3 ∧ p%8=3 ∧ p ∣ 1+(2^a+1) := by
+  obtain ⟨n,_,hn,mod8,free⟩ := third_of_seed ha prime prev
   obtain ⟨p,hp,hd,bad⟩ := prime_not_one_mod_eight (n := n) (by omega) (by omega)
   have p2 : p≠2 := by rintro rfl; omega
   have p3 : p≠3 := by rintro rfl; omega
   have div := hd.trans (show n ∣ 1+(2^a+1) from ⟨6, by omega⟩)
   exact ⟨p,hp,p3,(child_mod_eight ha prime hp p2 div).resolve_left bad, div⟩
+
+private lemma next_core_prime {a k c u p : ℕ} {S : Finset ℕ}
+    (ha : 5 ≤ a) (primes : ∀ s ∈ S, s.Prime)
+    (onlySeed : ∀ s ∈ S.erase (2^a+1), ¬3 ∣ 1+s)
+    (bal : u * (∏ s ∈ S, (1+s)) = (2*(2^k*c))*(∏ s ∈ S, s))
+    (hp : p.Prime) (p3 : p≠3) (mod8 : p%8=3) (div : p ∣ 1+(2^a+1)) (inside : p ∈ S) :
+    ∃ q, q.Prime ∧ q∣c ∧ q≠2 ∧ q%3=2 ∧ q∣1+p := by
+  have p2 : p≠2 := by omega
+  have pMod : p%3 ≠ 0 := by
+    intro zero
+    exact p3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
+      (Nat.dvd_of_mod_eq_zero zero)).symm
+  have pSmall : p < 2^a+1 := by
+    have six : 2 ∣ 2^a := dvd_pow_self 2 (by omega)
+    have pdbl := (Nat.coprime_two_left.mpr (hp.odd_of_ne_two p2)).mul_dvd_of_dvd_of_dvd
+      (show 2 ∣ 1+(2^a+1) by omega) div
+    have hle := Nat.le_of_dvd (by positivity) pdbl
+    have big := Nat.pow_le_pow_right (by decide : 0<2) ha
+    omega
+  have no3 := onlySeed p (Finset.mem_erase.mpr ⟨pSmall.ne,inside⟩)
+  have mod3 : p%3=1 := by omega
+  let m := (1+p)/4
+  have form : 1+p=4*m := by dsimp [m]; omega
+  have m2 : m%3=2 := by omega
+  obtain ⟨q,hq,hqd,qres⟩ := prime_two_mod_three m2
+  have q2 : q≠2 := by rintro rfl; omega
+  have qle := Nat.le_of_dvd (show 0 < m by omega) hqd
+  have qs : q < 2^a+1 := by omega
+  have qout : q ∉ S := fun hin => (onlySeed q (Finset.mem_erase.mpr ⟨qs.ne,hin⟩)) (by omega)
+  have dq : q ∣ 1+p := hqd.trans ⟨4,by omega⟩
+  exact ⟨q,hq,paid_outside_support primes inside bal hq q2 qout dq,q2,qres,dq⟩
 
 /-- A second prime 3 modulo 8, or a factor of its next shift, must occur in the core. -/
 theorem core_obstruction {a k c u : ℕ} {S : Finset ℕ}
@@ -313,32 +357,223 @@ theorem core_obstruction {a k c u : ℕ} {S : Finset ℕ}
   obtain ⟨_,_,prev,onlySeed⟩ := core_free ha hc hu primes ht h3c bal
   obtain ⟨p,hp,p3,mod8,div⟩ := second_three_mod_eight ha (primes _ ht) prev
   have p2 : p≠2 := by omega
-  have pMod : p%3 ≠ 0 := by
-    intro zero
-    exact p3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
-      (Nat.dvd_of_mod_eq_zero zero)).symm
   by_cases inside : p ∈ S
-  · have pSmall : p < 2^a+1 := by
-      have six : 2 ∣ 2^a := dvd_pow_self 2 (by omega)
-      have pdbl := (Nat.coprime_two_left.mpr (hp.odd_of_ne_two p2)).mul_dvd_of_dvd_of_dvd
-        (show 2 ∣ 1+(2^a+1) by omega) div
-      have hle := Nat.le_of_dvd (by positivity) pdbl
-      have big := Nat.pow_le_pow_right (by decide : 0<2) ha
-      omega
-    have no3 := onlySeed p (Finset.mem_erase.mpr ⟨pSmall.ne,inside⟩)
-    have mod3 : p%3=1 := by omega
-    let m := (1+p)/4
-    have form : 1+p=4*m := by dsimp [m]; omega
-    have m2 : m%3=2 := by omega
-    obtain ⟨q,hq,hqd,qres⟩ := prime_two_mod_three m2
-    have q2 : q≠2 := by rintro rfl; omega
-    have qle := Nat.le_of_dvd (show 0 < m by omega) hqd
-    have qs : q < 2^a+1 := by omega
-    have qout : q ∉ S := fun hin => (onlySeed q (Finset.mem_erase.mpr ⟨qs.ne,hin⟩)) (by omega)
-    have dq : q ∣ 1+p := hqd.trans ⟨4,by omega⟩
-    exact ⟨q,hq,paid_outside_support primes inside bal hq q2 qout dq,q2, Or.inl qres⟩
+  · obtain ⟨q,hq,paid,q2,res,_⟩ := next_core_prime ha primes onlySeed bal hp p3 mod8 div inside
+    exact ⟨q,hq,paid,q2,Or.inl res⟩
   · refine ⟨p,hp,paid_outside_support primes ht bal hp p2 inside div,p2,?_⟩
+    have nonzero : p%3≠0 := fun hz => p3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
+      (Nat.dvd_of_mod_eq_zero hz)).symm
     omega
+
+private lemma core_budget {k u d m : ℕ} {S : Finset ℕ}
+    (prime : d.Prime) (d2 : d≠2) (primes : ∀ s ∈ S, s.Prime) (outside : d ∉ S)
+    (bal : u * (∏ s ∈ S, (1+s)) = (2*(2^k*d^2))*(∏ s ∈ S, s))
+    (cost : d^m ∣ ∏ s ∈ S, (1+s)) : m ≤ 2 := by
+  have eq := cost.mul_left u
+  rw [bal] at eq
+  have cop : d.Coprime (∏ s ∈ S,s) := Nat.coprime_prod_right_iff.mpr fun s hs =>
+    (Nat.coprime_primes prime (primes s hs)).mpr (fun he => outside (he ▸ hs))
+  have two := (Nat.coprime_primes prime Nat.prime_two).mpr d2
+  have whole := ((two.mul_right (two.pow_right k)).mul_right cop).pow_left m
+  apply (Nat.pow_dvd_pow_iff_le_right prime.one_lt).mp
+  apply whole.dvd_of_dvd_mul_left
+  simpa only [mul_assoc,mul_left_comm,mul_comm] using eq
+
+private lemma budget {k u d : ℕ} {S : Finset ℕ}
+    (prime : d.Prime) (d2 : d≠2) (primes : ∀ s ∈ S, s.Prime) (outside : d ∉ S)
+    (bal : u * (∏ s ∈ S, (1+s)) = (2*(2^k*d^2))*(∏ s ∈ S, s)) :
+    (S.filter (fun x => d ∣ 1+x)).card ≤ 2 := by
+  let T := S.filter (fun x => d ∣ 1+x)
+  have factors : d^T.card ∣ ∏ s ∈ T, (1+s) := by
+    rw [← Finset.prod_const]
+    exact Finset.prod_dvd_prod_of_dvd _ _ fun x hx => (Finset.mem_filter.mp hx).2
+  have sub : T ⊆ S := Finset.filter_subset _ _
+  exact core_budget prime d2 primes outside bal
+    (factors.trans (Finset.prod_dvd_prod_of_subset _ _ _ sub))
+
+private lemma paid_child {a k u p d : ℕ} {S : Finset ℕ}
+    (ha : 5≤a) (primes : ∀ s ∈ S, s.Prime) (ht : 2^a+1 ∈ S)
+    (onlySeed : ∀ s ∈ S.erase (2^a+1), ¬3 ∣ 1+s)
+    (bal : u * (∏ s ∈ S, (1+s)) = (2*(2^k*d^2))*(∏ s ∈ S, s))
+    (hd : d.Prime) (pd : p≠d) (hp : p.Prime) (p3 : p≠3) (mod8 : p%8=3) (div : p ∣ 1+(2^a+1)) :
+    p ∈ S.filter (fun x => d ∣ 1+x) := by
+  have p2 : p≠2 := by omega
+  have inside : p ∈ S := by
+    by_contra out
+    exact pd ((Nat.prime_dvd_prime_iff_eq hp hd).mp (hp.dvd_of_dvd_pow
+      (paid_outside_support primes ht bal hp p2 out div)))
+  obtain ⟨q,hq,paid,_,_,dq⟩ := next_core_prime ha primes onlySeed bal hp p3 mod8 div inside
+  have eq := (Nat.prime_dvd_prime_iff_eq hq hd).mp (hq.dvd_of_dvd_pow paid)
+  exact Finset.mem_filter.mpr ⟨inside,eq ▸ dq⟩
+
+private lemma no_square {a k u p d : ℕ} {S : Finset ℕ}
+    (primes : ∀ s ∈ S, s.Prime) (ht : 2^a+1 ∈ S)
+    (bal : u * (∏ s ∈ S, (1+s)) = (2*(2^k*d^2))*(∏ s ∈ S, s))
+    (hd : d.Prime) (pd : p≠d) (hp : p.Prime) (mod8 : p%8=3) : ¬p^2 ∣ 1+(2^a+1) := by
+  have hsquare := OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_R1.squarefree_support primes
+  have two := (Nat.coprime_primes hp Nat.prime_two).mpr (show p≠2 by omega)
+  have copCore := (Nat.coprime_primes hp hd).mpr pd
+  have cop : p.Coprime (2*(2^k*d^2)) := two.mul_right ((two.pow_right k).mul_right (copCore.pow_right 2))
+  intro hd
+  have big := (hd.trans (Finset.dvd_prod_of_mem (fun s : ℕ => 1+s) ht)).mul_left u
+  rw [bal] at big
+  exact Nat.squarefree_iff_prime_squarefree.mp hsquare p hp
+    (by simpa only [pow_two] using (cop.pow_left 2).dvd_of_dvd_mul_left big)
+
+private lemma unique_child {a k u n d : ℕ} {S : Finset ℕ}
+    (ha : 5≤a) (primes : ∀ s ∈ S, s.Prime) (ht : 2^a+1 ∈ S) (hd : d.Prime) (d2 : d≠2) (outside : d ∉ S)
+    (onlySeed : ∀ s ∈ S.erase (2^a+1), ¬3 ∣ 1+s)
+    (bal : u * (∏ s ∈ S, (1+s)) = (2*(2^k*d^2))*(∏ s ∈ S, s))
+    (hn : 1+(2^a+1)=6*n) (res : n%8=3) (free : ¬3 ∣ n)
+    {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (dp : p∣n) (dr : r∣n)
+    (pm : p%8=3) (rm : r%8=3) : p=r := by
+  by_contra ne
+  have nd : n ∣ 1+(2^a+1) := ⟨6,by omega⟩
+  have small {x : ℕ} (dx : x∣n) : x < 2^a+1 := by
+    have := Nat.le_of_dvd (show 0<n by omega) dx
+    omega
+  let f (x : ℕ) := if x=d then 2^a+1 else x
+  have mem {x : ℕ} (hx : x.Prime) (dx : x∣n) (xm : x%8=3) :
+      f x ∈ S.filter (fun i => d ∣ 1+i) := by
+    by_cases xd : x=d
+    · rw [show f x = 2^a+1 by simp [f,xd]]
+      exact Finset.mem_filter.mpr ⟨ht,(xd ▸ dx : d∣n).trans nd⟩
+    · simpa [f,xd] using paid_child ha primes ht onlySeed bal hd xd hx (fun eq => free (eq ▸ dx)) xm (dx.trans nd)
+  have inj {x y : ℕ} (dx : x∣n) (dy : y∣n) (xy : x≠y) : f x ≠ f y := by
+    have := small dx
+    have := small dy
+    dsimp [f]
+    split_ifs <;> omega
+  have once {x y : ℕ} (hx : x.Prime) (hy : y.Prime) (dy : y∣n)
+      (xm : x%8=3) (ym : y%8=3) (xy : x≠y) : ¬x^2∣n := by
+    intro twice
+    by_cases xd : x=d
+    · subst x
+      have yd := Ne.symm xy
+      have ymem := paid_child ha primes ht onlySeed bal hd yd hy (fun eq => free (eq ▸ dy)) ym (dy.trans nd)
+      obtain ⟨ys,pay⟩ := Finset.mem_filter.mp ymem
+      have subset : ({2^a+1,y} : Finset ℕ) ⊆ S := by simp [Finset.insert_subset_iff,ht,ys]
+      have prod := Finset.prod_dvd_prod_of_subset _ _ (fun i : ℕ => 1+i) subset
+      rw [Finset.prod_pair (small dy).ne'] at prod
+      have cost : d^3 ∣ ∏ i ∈ S, (1+i) := (Nat.mul_dvd_mul (twice.trans nd) pay).trans prod
+      have := core_budget hd d2 primes outside bal cost
+      omega
+    · exact no_square primes ht bal hd xd hx xm (twice.trans nd)
+  obtain ⟨w,hw⟩ := ((Nat.coprime_primes hp hr).mpr ne).mul_dvd_of_dvd_of_dvd dp dr
+  have wm : w%8=3 := by
+    rw [hw, Nat.mul_mod, Nat.mul_mod p r, pm, rm] at res
+    simpa using res
+  obtain ⟨z,hz,dz,zm⟩ := prime_not_one_mod_eight (n := w) (by omega) (by omega)
+  have dn := dz.trans (show w∣n from ⟨p*r,by rw [hw,mul_comm]⟩)
+  have z2 : z≠2 := by rintro rfl; omega
+  have z8 := (child_mod_eight ha (primes _ ht) hz z2 (dn.trans nd)).resolve_left zm
+  have zp : z≠p := by
+    rintro rfl
+    obtain ⟨j,hj⟩ := dz
+    apply once hz hr dr pm rm ne
+    exact ⟨r*j,by rw [hw,hj,pow_two]; ring⟩
+  have zr : z≠r := by
+    rintro rfl
+    obtain ⟨j,hj⟩ := dz
+    apply once hz hp dp rm pm (Ne.symm ne)
+    exact ⟨p*j,by rw [hw,hj,pow_two]; ring⟩
+  have subset : ({f z,f p,f r} : Finset ℕ) ⊆ S.filter (fun x => d ∣ 1+x) := by
+    simp [Finset.insert_subset_iff,mem hz dn z8,mem hp dp pm,mem hr dr rm]
+  have bound := (Finset.card_le_card subset).trans (budget hd d2 primes outside bal)
+  simp [inj dn dp zp,inj dn dr zr,inj dp dr ne] at bound
+
+private lemma order_witness {a n ℓ : ℕ} (ha : 5≤a) (prime : (2^a+1).Prime)
+    (hn : 3*n=2^(a-1)+1) (hs : 1+(2^a+1)=6*n) (free : ¬3∣n)
+    (odd : Odd (a-1)) (hl : ℓ.Prime) (dl : ℓ∣a-1) :
+    ∃ p : ℕ, p.Prime ∧ p∣n ∧ p%8=3 ∧ orderOf (-2 : ZMod p)=ℓ := by
+  have l2 : ℓ≠2 := fun eq => (Nat.not_even_iff_odd.mpr odd) (even_iff_two_dvd.mpr (eq ▸ dl))
+  have ol := hl.odd_of_ne_two l2
+  obtain ⟨j,hj⟩ := dl
+  have oj : Odd j := by
+    by_contra ho
+    obtain ⟨i,hi⟩ := Nat.not_odd_iff_even.mp ho
+    apply (Nat.not_even_iff_odd.mpr odd)
+    exact ⟨ℓ*i, by rw [hj,hi,mul_add]⟩
+  have sub := oj.nat_add_dvd_pow_add_pow (2^ℓ) 1
+  rw [one_pow, ←pow_mul, ←hj, ←hn] at sub
+  have three : 3∣2^ℓ+1 := by simpa using ol.nat_add_dvd_pow_add_pow 2 1
+  obtain ⟨m,hm⟩ := three
+  rw [hm] at sub
+  have dm := Nat.dvd_of_mul_dvd_mul_left (by decide : 0<3) sub
+  have lge := hl.two_le
+  have eight : 8 ∣ 2^ℓ := pow_dvd_pow 2 (show 3≤ℓ by omega)
+  have m8 : m%8=3 := by omega
+  obtain ⟨p,hp,dp,bad⟩ := prime_not_one_mod_eight (n:=m) (by omega) (by omega)
+  have dn := dp.trans dm
+  have p2 : p≠2 := by rintro rfl; omega
+  have p3 : p≠3 := fun eq => free (eq ▸ dn)
+  have p8 := (child_mod_eight ha prime hp p2 (dn.trans ⟨6,by omega⟩)).resolve_left bad
+  exact ⟨p,hp,dn,p8,order_neg_two hp p3 hl ol (dp.trans ⟨3,by omega⟩)⟩
+
+private lemma mersenne_of_prime_power {s p e : ℕ} (hs : 2≤ s) (hp : p.Prime)
+    (power : 2^s-1=p^e) : (2^s-1).Prime := by
+  have four : 4 ∣ 2^s := pow_dvd_pow 2 hs
+  have spos : 0 < 2^s := by positivity
+  have pm : p^e%4=3 := by omega
+  have odd : Odd e := by
+    by_contra no
+    obtain ⟨i,hi⟩ := Nat.not_odd_iff_even.mp no
+    rw [hi,pow_add,Nat.mul_mod] at pm
+    have small := Nat.mod_lt (p^i) (by decide : 0<4)
+    interval_cases (p^i%4) <;> norm_num at pm
+  have p2 : p≠2 := by
+    rintro rfl
+    have ep : e≠0 := by rintro rfl; norm_num at pm
+    have : 2 ∣ 2^e := dvd_pow_self 2 ep
+    omega
+  obtain ⟨j,hj⟩ := hp.odd_of_ne_two p2
+  obtain ⟨i,hi⟩ := odd
+  have sq : p^2 ≡ 1 [MOD 2*(p+1)] := by
+    have eq : p^2=1+j*(2*(p+1)) := by rw [hj]; ring
+    change p^2 % (2*(p+1)) = 1 % (2*(p+1))
+    rw [eq, Nat.add_mul_mod_self_right]
+  have me : p^e ≡ p [MOD 2*(p+1)] := by
+    rw [show e=2*i+1 by omega, pow_succ, pow_mul]
+    simpa using (sq.pow i).mul_right p
+  have div : p+1 ∣ 2^s := by
+    have := (show Odd e from ⟨i,hi⟩).nat_add_dvd_pow_add_pow p 1
+    simpa [show p^e+1=2^s by omega] using this
+  obtain ⟨t,ts,ht⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp div
+  have same : t=s := by
+    by_contra uneq
+    have hi2 : 2*(p+1) ∣ 2^s := by
+      rw [ht, ←pow_succ']
+      exact pow_dvd_pow 2 (by omega)
+    have rem := me.add_right 1
+    change (p^e+1) % (2*(p+1)) = (p+1) % (2*(p+1)) at rem
+    rw [show p^e+1=2^s by omega, Nat.mod_eq_zero_of_dvd hi2, Nat.mod_eq_of_lt (by omega)] at rem
+    omega
+  rw [same] at ht
+  rwa [show 2^s-1=p by omega]
+
+/-- In a three-free odd prime-square core balance, a large full Fermat seed requires a Mersenne prime
+at the preceding exponent. -/
+theorem prime_square_predecessor {s k u d : ℕ} (freeCore : ¬3 ∣ d^2) {S : Finset ℕ} (ha : 5≤2^s) (hu : 0<u)
+    (primes : ∀ x ∈ S, x.Prime) (ht : 2^(2^s)+1 ∈ S) (hd : d.Prime) (d2 : d≠2) (outside : d ∉ S)
+    (bal : u * (∏ x ∈ S, (1+x)) = (2*(2^k*d^2))*(∏ x ∈ S, x)) :
+    (2^s-1).Prime := by
+  obtain ⟨_,_,prev,onlySeed⟩ := core_free ha (pow_pos hd.pos 2) hu primes ht freeCore bal
+  obtain ⟨n,hn,shift,res,free⟩ := third_of_seed ha (primes _ ht) prev
+  have hs : 2≤ s := by by_contra! small; interval_cases s <;> norm_num at ha
+  have even : 2 ∣ 2^s := dvd_pow_self 2 (by omega)
+  have odd : Odd (2^s-1) := ⟨(2^s-1)/2,by omega⟩
+  let r := (2^s-1).minFac
+  have hr : r.Prime := Nat.minFac_prime (by omega)
+  have dr : r∣2^s-1 := Nat.minFac_dvd _
+  have witness {ℓ : ℕ} := @order_witness (2^s) n ℓ ha (primes _ ht) hn shift free odd
+  obtain ⟨p,hp,dp,pm,ep⟩ := witness hr dr
+  apply mersenne_of_prime_power hs hr
+  apply Nat.eq_prime_pow_of_unique_prime_dvd (by omega)
+  intro ℓ hl dl
+  obtain ⟨q,hq,dq,qm,eq⟩ := witness hl dl
+  have same := unique_child ha primes ht hd d2 outside onlySeed bal shift res free hp hq dp dq pm qm
+  subst q
+  exact eq.symm.trans ep
 
 -- uses note #271924
 private theorem even_depth {s : ℕ} (hs : Even s) (hs0 : s ≠ 0) :
@@ -402,6 +637,17 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R1_H1_
         obtain ⟨q,hq,paid,hm,order,_⟩ := finite_prime_filter exp hc.pos nz
           (fun s hs => (primes s hs).1) ht three bal hl res div
         exact ⟨q,Nat.mem_primeFactors.mpr ⟨hq,paid,hc.pos.ne'⟩,hm,order⟩
+      · intro r hr eq
+        have r2 : r≠2 := by
+          rintro rfl
+          rw [eq] at hc
+          exact (by decide : ¬ Odd (2^2 : ℕ)) hc
+        have rd : r ∣ c := eq ▸ dvd_pow_self r (by decide : 2≠0)
+        have out : r ∉ S := fun hin => (primes r hin).2 (dvd_mul_of_dvd_right rd (2^a))
+        have bal' : u * (∏ x ∈ S, (1+x)) = (2*(2^a*c))*(∏ x ∈ S,x) := bal
+        rw [eq] at bal'
+        exact prime_square_predecessor (eq ▸ three) exp nz (fun s hs => (primes s hs).1)
+          ht hr r2 out bal'
     · refine ⟨0,2,?_⟩
       intro a S b u F ha card Klt depth sub primes bal prime big powers
       obtain ⟨ht,exp,nz⟩ := prime_level (by omega) hc (fun s hs => (primes s hs).1) bal prime big (by omega)
