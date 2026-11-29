@@ -1501,7 +1501,7 @@ theorem necessary {n : ℕ} (nz : n≠0) (perfect : (∏p∈n.primeFactors,(p^n.
       by_cases one : n.factorization p=1
       · have single : p∈simple n\F := Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨mem,two,one⟩,out⟩
         rw [if_pos single,show X p=(p:ℚ) by simp [X,one]]
-        split_ifs <;> first | linarith [sq_nonneg (1/(p:ℚ))] | rfl
+        split_ifs <;> linarith [sq_nonneg (1/(p:ℚ))]
       · have repeated := (rep p).mpr ⟨pr,two,(pr.pow_dvd_iff_le_factorization nz).mpr (by omega)⟩
         have pow : (p:ℚ)^2≤X p := by
           apply pow_le_pow_right₀ (by exact_mod_cast pr.one_le); omega
@@ -1646,7 +1646,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_
       p=2 ∨ p∈E1052FixedRoots.fixedSet false := by
     simpa [E1052FixedRoots.fixedSet] using only p pr pn lt
   obtain ⟨p,hp,lo,abs⟩ := E1052DirectObstruction.nondirect hn.2.ne' S perfect rep
-    (fun q h => by have := (positive q h).2; omega) thin k0 k1
-    (by rwa [fact]) (by rwa [fact]) fixed small
+    (fun q h => (positive q h).2) thin k0 k1
+    (by simpa only [fact] using b48) (by simpa only [fact] using d16) fixed small
   rw [fact] at abs
-  exact (abs (direct p hp (by omega))).elim
+  exact (abs (direct p hp (lt_of_le_of_lt lo (by decide : 80000<280000)))).elim
