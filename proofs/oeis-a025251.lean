@@ -20,7 +20,6 @@ theorem dnum (n : ℕ) [n.AtLeastTwo] : derivative ℚ (OfNat.ofNat n : ℚ⟦X�
   rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]
   exact Derivation.map_natCast _ n
 
-set_option maxHeartbeats 4000000 in
 theorem key (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 2 * X ^ 2 - 8 * X ^ 3 + X ^ 4)
     (hG : G * (2 + (0) * S) = 1 + X ^ 2 + (-1) * S) :
     (-4 + 8 * X ^ 2 + 32 * X ^ 3 - 4 * X ^ 4) * derivative ℚ G + (-8 * X - 48 * X ^ 2 + 8 * X ^ 3) * G = -8 * X - 24 * X ^ 2 + 8 * X ^ 3 + 8 * X ^ 4 := by
@@ -49,7 +48,6 @@ theorem key (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 2 * X ^ 2 - 8 * X ^ 3 + X ^ 4)
   linear_combination (-1) ^ 2 * S * hdS - 2 * (-1) ^ 2 * derivative ℚ S * hS -
       (2 * (0) * (1 - 2 * X ^ 2 - 8 * X ^ 3 + X ^ 4) + (-1) * (-4 * X - 24 * X ^ 2 + 4 * X ^ 3)) * hk + 2 * (-1) * (1 - 2 * X ^ 2 - 8 * X ^ 3 + X ^ 4) * hdk
 
-set_option maxHeartbeats 4000000 in
 theorem keyC (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 2 * X ^ 2 - 8 * X ^ 3 + X ^ 4)
     (hG : G * (2 + (0) * S) = 1 + X ^ 2 + (-1) * S) :
     derivative ℚ G * C (-4) + derivative ℚ G * X * X * C 8 +
@@ -62,7 +60,6 @@ theorem keyC (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 2 * X ^ 2 - 8 * X ^ 3 + X ^ 4)
   simp only [map_ofNat, map_neg]
   linear_combination h
 
-set_option maxHeartbeats 4000000 in
 theorem rel (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 2 * X ^ 2 - 8 * X ^ 3 + X ^ 4)
     (hG : G * (2 + (0) * S) = 1 + X ^ 2 + (-1) * S) (m : ℕ) :
     (-4) * ((m : ℚ) + 6) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1) G + 8 * ((m : ℚ) + 4) * coeff (m + 1 + 1 + 1 + 1) G +
@@ -78,20 +75,16 @@ theorem rel (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 - 2 * X ^ 2 - 8 * X ^ 3 + X ^ 4)
 /-- The sequence extended by 0 at index 0. -/
 def gs (a : ℕ → ℚ) : ℕ → ℚ := fun n => if n = 0 then 0 else a n
 
-set_option maxHeartbeats 4000000 in
 theorem gs_zero (a : ℕ → ℚ) : gs a 0 = 0 := if_pos rfl
 
-set_option maxHeartbeats 4000000 in
 theorem gs_pos (a : ℕ → ℚ) (k : ℕ) (hk : k ≠ 0) : gs a k = a k := if_neg hk
 
-set_option maxHeartbeats 4000000 in
 theorem convR (g : ℕ → ℚ) (n : ℕ) :
     coeff n (PowerSeries.mk g * PowerSeries.mk g) = ∑ k ∈ Finset.range (n + 1), g k * g (n - k) := by
   rw [PowerSeries.coeff_mul]
   simp only [PowerSeries.coeff_mk]
   exact Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => g i * g j) n
 
-set_option maxHeartbeats 4000000 in
 theorem conv (g : ℕ → ℚ) (hg0 : g 0 = 0) (n : ℕ) :
     coeff n (PowerSeries.mk g * PowerSeries.mk g) = ∑ k ∈ Finset.Icc 1 (n - 1), g k * g (n - k) := by
   rw [convR]
@@ -109,7 +102,6 @@ theorem conv (g : ℕ → ℚ) (hg0 : g 0 = 0) (n : ℕ) :
     · rw [hg0, zero_mul]
     · rw [Nat.sub_self, hg0, mul_zero]
 
-set_option maxHeartbeats 4000000 in
 theorem quadC (a : ℕ → ℚ) (h1 : a 1 = 0) (h2 : a 2 = 1) (h3 : a 3 = 2)
     (hrec : ∀ n : ℕ, 4 ≤ n → a n = ∑ k ∈ Finset.Icc 1 (n - 3), a k * a (n - k)) :
     PowerSeries.mk (gs a) * PowerSeries.mk (gs a) =
@@ -145,7 +137,6 @@ theorem quadC (a : ℕ → ℚ) (h1 : a 1 = 0) (h2 : a 2 = 1) (h3 : a 3 = 2)
     rw [map_sub, hq, sub_zero, hL]
     simp [gs]
 
-set_option maxHeartbeats 4000000 in
 theorem quad (a : ℕ → ℚ) (h1 : a 1 = 0) (h2 : a 2 = 1) (h3 : a 3 = 2)
     (hrec : ∀ n : ℕ, 4 ≤ n → a n = ∑ k ∈ Finset.Icc 1 (n - 3), a k * a (n - k)) :
     PowerSeries.mk (gs a) * PowerSeries.mk (gs a) = (1 + X ^ 2) * PowerSeries.mk (gs a) - (X ^ 2 + 2 * X ^ 3) := by
@@ -155,7 +146,6 @@ theorem quad (a : ℕ → ℚ) (h1 : a 1 = 0) (h2 : a 2 = 1) (h3 : a 3 = 2)
 
 end A025251Aux
 
-set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a025251.main := by
   intro a h1 h2 h3 hrec n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 + 1 + 1 + 1 + 1 + 1 + 1 := ⟨n - 7, by omega⟩
