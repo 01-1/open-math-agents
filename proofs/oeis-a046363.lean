@@ -46,3 +46,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a046363.main := by
   obtain ⟨P, hPB, hP⟩ := Nat.exists_infinite_primes (B + 6)
   have := hB (show P ∈ {P : ℕ | P.Prime ∧ 5 < P} from ⟨hP, by omega⟩)
   omega
+
+-- The statement statements/oeis-a046363.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
