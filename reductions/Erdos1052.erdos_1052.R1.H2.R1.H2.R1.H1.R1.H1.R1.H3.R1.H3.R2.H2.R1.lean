@@ -506,7 +506,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
   by_cases hc10 : S.card ≤ 10
   · exact (hA n hn hns S hS ha1 ha2 h4 h3 h5 h7 h19 hall h16 h64n h31 hgap
       h223 h991 h1783 h48 hY h2s h128 h8 h14 h7927 h7927sq hc10).trans (le_max_left A B)
-  · have h11 : 11 ≤ S.card := by omega
+  · have h11 : 11 ≤ S.card := Nat.lt_of_not_ge hc10
     exact (hB n hn hns S hS ha1 ha2 h4 h3 h5 h7 h19 hall h16 h64n h31 hgap
       h223 h991 h1783 h48 hY h2s h128 h8 h14 h7927 h7927sq h11 hc13).trans (le_max_right A B)
 
