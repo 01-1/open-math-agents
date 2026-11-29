@@ -96,7 +96,7 @@ private theorem reduce_induced (a : ℕ) (ha : 2 ≤ a) (B : ℝ)
       omega
     let S : Set V := {x}ᶜ
     have hsize' : Fintype.card S = n-1 := by
-      rw [Fintype.card_compl_set, Fintype.card_unique, hsize]
+      rw [Fintype.card_compl_set, hsize, Set.fintypeCard_eq_ncard, Set.ncard_singleton]
     have hd : G.degree x ≤ a := by
       simpa only [← Set.fintypeCard_eq_ncard, G.card_neighborSet_eq_degree] using hx
     have ec {U : Type} [Fintype U] (J : SimpleGraph U) [DecidableRel J.Adj] :
