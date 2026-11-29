@@ -1,8 +1,9 @@
 import OMAReductions.R_OeisA135508_conjecture_R1_H2_R1
 import Mathlib.NumberTheory.LSeries.PrimesInAP
+import Mathlib.Data.ZMod.QuotientRing
 
 /-!
-# A finite test for each prime modulus in McEachen's conjecture
+# Finite tests and a residue-class sieve for McEachen's conjecture
 
 diregoblin's note 113360 gives the fixed-modulus argument. Heroic297 identified
 the residue class modulo 3q and the unresolved uniform bound in note 90185.
@@ -10,6 +11,13 @@ Dirichlet's theorem supplies a prime in that class, and Hennyrick's prime-index
 lemma (PR 1354) introduces the modulus into the sequence. We give the cutoff,
 prove its finite-prefix equivalence in the original sequence, and apply it to
 480059959, whose first such witness is reached at multiplier 25.
+
+harshshah1618 supplied the recurrence and prime-input criterion (PR 640).
+MattGaiser proved the existence of arbitrarily large witnesses and eventual
+divisibility of the sequence by every positive integer (desk notes 41780 and
+41784). We use the squarefree odd case, Hennyrick's persistence result, and
+the Chinese remainder theorem to count the reduced classes in which failures
+can occur. The example modulo 1155 has an explicit cutoff.
 -/
 
 namespace OMA.R_OeisA135508_conjecture_R1_H2_R1_H2_R1
@@ -45,17 +53,28 @@ theorem exists_prime_witness {q : ℕ} (hq : q.Prime) (five : 5 ≤ q) :
   exact ⟨s, prime, hs, mod3.trans bmod,
     Nat.modEq_zero_iff_dvd.mp ((modq.add_right 2).trans divides.modEq_zero_nat)⟩
 
+open OMA.R_OeisA135508_conjecture_R1_H2_R1 (divides_later three_persists)
+
+/-- A common factor with a modulus already present in the sequence forces the target. -/
+theorem value_of_sieve_factor {M n p : ℕ} (hn : 1 ≤ n) (present : M ∣ x n)
+    (hp : p.Prime) (five : 5 ≤ p) (later : n + 3 ≤ p) (shared : ¬ (p-2).Coprime M) :
+    a (p-1) = p := by
+  obtain ⟨q, hq, factor, divisor⟩ := Nat.Prime.not_coprime_iff_dvd.mp shared
+  have index : q ∣ x (p-3) := divisor.trans (divides_later hn (by omega) present)
+  have common := Nat.not_coprime_of_dvd_of_dvd hq.one_lt index factor
+  change Nat.gcd (x (p-3)) (p-2) ≠ 1 at common
+  have positive := Nat.gcd_pos_of_pos_right (x (p-3)) (show 0 < p-2 by omega)
+  apply (prime_target_iff hp five).2
+  rw [a_eq_div_gcd _ (by omega), show p-3+1 = p-2 by omega]
+  exact ne_of_lt (Nat.div_lt_self (by omega) (by omega))
+
 /-- At p = s+3 the sequence index p−3 has already reached the witness. -/
 theorem value_after_witness {q s p : ℕ} (hq : 1 < q) (hs : s.Prime)
     (large : 5 < s) (residue : s % 3 = 2) (introduces : q ∣ s+2)
     (hp : p.Prime) (divides : q ∣ p-2) (later : s+3 ≤ p) : a (p-1) = p := by
   have index : q ∣ x (p-3) := witness_divides_later hs large residue introduces (by omega)
-  have common := Nat.not_coprime_of_dvd_of_dvd hq index divides
-  change Nat.gcd (x (p-3)) (p-2) ≠ 1 at common
-  have positive := Nat.gcd_pos_of_pos_right (x (p-3)) (show 0 < p-2 by omega)
-  apply (prime_target_iff hp (by omega)).2
-  rw [a_eq_div_gcd _ (by omega), show p-3+1 = p-2 by omega]
-  exact ne_of_lt (Nat.div_lt_self (by omega) (by omega))
+  exact value_of_sieve_factor (by omega) index hp (by omega) (by omega)
+    (Nat.not_coprime_of_dvd_of_dvd hq divides (dvd_refl q))
 
 theorem eventually_in_progression {q : ℕ} (hq : q.Prime) (five : 5 ≤ q) :
     ∃ B : ℕ, ∀ p : ℕ, p.Prime → B ≤ p → p ≡ 2 [MOD q] → a (p-1) = p := by
@@ -185,5 +204,184 @@ theorem remaining_iff_parent : H2 ↔ OMA.R_OeisA135508_conjecture_R1_H2_R1.H2 :
   refine ⟨main witnesses_exist, ?_⟩
   intro parent q s hq big fixed hs large mod3 shift first p small hp five residue composite least
   exact parent p hp five residue composite (least ▸ big)
+
+private theorem squarefree_sieve_witness (S : Finset ℕ)
+    (primes : ∀ q ∈ S, q.Prime ∧ 2 < q) :
+    ∃ n : ℕ, 1 ≤ n ∧ (∏ q ∈ S, q) ∣ x n := by
+  induction S using Finset.induction_on with
+  | empty => exact ⟨1, by decide, by simp⟩
+  | @insert q S fresh ih =>
+    obtain ⟨hq, odd⟩ := primes q (Finset.mem_insert_self _ _)
+    have old := fun r (hr : r ∈ S) => primes r (Finset.mem_insert_of_mem hr)
+    obtain ⟨n, hn, previous⟩ := ih old
+    have occurs : ∃ t : ℕ, 1 ≤ t ∧ q ∣ x t := by
+      by_cases five : 5 ≤ q
+      · obtain ⟨t, ht, large, residue, factor⟩ := exists_prime_witness hq five
+        exact ⟨t, by omega, witness_divides_later ht large residue factor le_rfl⟩
+      · have four : q ≠ 4 := fun h => (by decide : ¬ Nat.Prime 4) (h ▸ hq)
+        obtain rfl : q = 3 := by omega
+        exact ⟨4, by decide, three_persists 4 le_rfl⟩
+    obtain ⟨t, ht, new⟩ := occurs
+    have coprime : q.Coprime (∏ r ∈ S, r) := Nat.coprime_prod_right_iff.mpr fun r hr =>
+      (Nat.coprime_primes hq (old r hr).1).mpr (fun eq => fresh (eq ▸ hr))
+    refine ⟨max t n, ht.trans (le_max_left _ _), ?_⟩
+    rw [Finset.prod_insert fresh]
+    exact coprime.mul_dvd_of_dvd_of_dvd (divides_later ht (le_max_left _ _) new)
+      (divides_later hn (le_max_right _ _) previous)
+
+private theorem sieve_units_iff (M k : ℕ) (hk : 2 ≤ k) :
+    (IsUnit (k : ZMod M) ∧ IsUnit ((k : ZMod M)-2)) ↔ k.Coprime M ∧ (k-2).Coprime M := by
+  have cast : ((k-2 : ℕ) : ZMod M) = (k : ZMod M)-2 := by
+    rw [Nat.cast_sub hk]
+    rfl
+  rw [← cast, ZMod.isUnit_iff_coprime, ZMod.isUnit_iff_coprime]
+
+/-- Beyond one cutoff, every failing prime is a unit and stays a unit after subtracting two. -/
+theorem finite_sieve_obstruction (S : Finset ℕ) (primes : ∀ q ∈ S, q.Prime ∧ 2 < q) :
+    ∃ B : ℕ, ∀ p : ℕ, p.Prime → B ≤ p → a (p-1) ≠ p →
+      IsUnit (p : ZMod (∏ q ∈ S, q)) ∧ IsUnit ((p : ZMod (∏ q ∈ S, q)) - 2) := by
+  let M := ∏ q ∈ S, q
+  obtain ⟨n, hn, present⟩ := squarefree_sieve_witness S primes
+  refine ⟨max 5 (max (n+3) (S.sup id + 1)), ?_⟩
+  intro p hp after fail
+  have five : 5 ≤ p := by omega
+  have before : n + 3 ≤ p := by omega
+  have unit : p.Coprime M := Nat.coprime_prod_right_iff.mpr fun q hq => by
+    have le : q ≤ S.sup id := Finset.le_sup (f := id) hq
+    exact hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt (primes q hq).1.pos (by omega))
+  have shifted : (p-2).Coprime M := by
+    by_contra h
+    exact fail (value_of_sieve_factor hn present hp five before h)
+  exact (sieve_units_iff M p hp.two_le).mpr ⟨unit, shifted⟩
+
+private theorem local_sieve_counts {q : ℕ} (hq : q.Prime) (large : 2 < q) :
+    Nat.card {r : ZMod q // r ≠ 0} = q-1 ∧
+    Nat.card {r : ZMod q // r ≠ 0 ∧ r ≠ 2} = q-2 := by
+  classical
+  let : NeZero q := ⟨hq.ne_zero⟩
+  have distinct : (2 : ZMod q) ≠ 0 := by
+    change ((2 : ℕ) : ZMod q) ≠ 0
+    exact fun h => (Nat.not_dvd_of_pos_of_lt (by decide) large) ((ZMod.natCast_eq_zero_iff ..).mp h)
+  have oneFilter : (Finset.univ.filter (fun r : ZMod q => r ≠ 0)) = Finset.univ.erase 0 := by
+    ext r
+    simp
+  have twoFilter : (Finset.univ.filter (fun r : ZMod q => r ≠ 0 ∧ r ≠ 2)) =
+      (Finset.univ.erase 0).erase 2 := by
+    ext r
+    simp [and_comm]
+  have twoMem : (2 : ZMod q) ∈ Finset.univ.erase 0 := by simp [distinct]
+  simp only [Nat.card_eq_fintype_card, Fintype.card_subtype, oneFilter, twoFilter,
+    Finset.card_erase_of_mem twoMem, Finset.card_erase_of_mem (Finset.mem_univ (0 : ZMod q)),
+    Finset.card_univ, ZMod.card]
+  exact ⟨trivial, by omega⟩
+
+/-- Exact counts modulo a product of distinct odd primes, including the empty product. -/
+theorem finite_sieve_counts (S : Finset ℕ) (primes : ∀ q ∈ S, q.Prime ∧ 2 < q) :
+    Nat.card {r : ZMod (∏ q ∈ S, q) // IsUnit r} = ∏ q ∈ S, (q-1) ∧
+    Nat.card {r : ZMod (∏ q ∈ S, q) // IsUnit r ∧ IsUnit (r-2)} = ∏ q ∈ S, (q-2) := by
+  classical
+  let q : S → ℕ := Subtype.val
+  let (i : S) : Fact (q i).Prime := ⟨(primes i i.property).1⟩
+  have coprime : Pairwise (fun i j : S => (q i).Coprime (q j)) := fun {i j} hij =>
+    (Nat.coprime_primes (primes i i.property).1 (primes j j.property).1).mpr
+      (fun h => hij (Subtype.ext h))
+  let e := ZMod.prodEquivPi q coprime
+  have units (r : ZMod (∏ i, q i)) : IsUnit r ↔ ∀ i, e r i ≠ 0 := by
+    rw [← MulEquiv.isUnit_map e, Pi.isUnit_iff]
+    simp only [isUnit_iff_ne_zero]
+  have count (P : ZMod (∏ i, q i) → Prop) (Q : (i : S) → ZMod (q i) → Prop)
+      (compatible : ∀ r, P r ↔ ∀ i, Q i (e r i)) :
+      Nat.card {r // P r} = ∏ i, Nat.card {z // Q i z} := by
+    exact (Nat.card_congr ((e.toEquiv.subtypeEquiv compatible).trans Equiv.subtypePiEquivPi)).trans
+      Nat.card_pi
+  have both (r : ZMod (∏ i, q i)) :
+      (IsUnit r ∧ IsUnit (r-2)) ↔ ∀ i, e r i ≠ 0 ∧ e r i ≠ 2 := by
+    rw [units, units, ← forall_and]
+    simp only [map_sub, map_ofNat, Pi.sub_apply, Pi.ofNat_apply, sub_ne_zero]
+  have single := count _ (fun _ z => z ≠ 0) units
+  have double := count _ (fun _ z => z ≠ 0 ∧ z ≠ 2) both
+  have localCount (i : S) := local_sieve_counts (primes i i.property).1 (primes i i.property).2
+  rw [Finset.prod_congr rfl (fun i _ => (localCount i).1)] at single
+  rw [Finset.prod_congr rfl (fun i _ => (localCount i).2)] at double
+  have modulus : (∏ i : S, q i) = ∏ k ∈ S, k := Finset.prod_coe_sort S id
+  rw [modulus] at single double
+  simpa only [Finset.prod_coe_sort S (fun k : ℕ => k-1), Finset.prod_coe_sort S (fun k : ℕ => k-2)]
+    using And.intro single double
+
+/-- For a natural representative at least two, the sieve excludes exactly the
+two congruences 0 and 2 at each prime in the product. -/
+theorem sieve_residue_iff (S : Finset ℕ) (primes : ∀ q ∈ S, q.Prime) {k : ℕ} (hk : 2 ≤ k) :
+    (IsUnit (k : ZMod (∏ q ∈ S, q)) ∧ IsUnit ((k : ZMod (∏ q ∈ S, q))-2)) ↔
+      ∀ q ∈ S, ¬ k ≡ 0 [MOD q] ∧ ¬ k ≡ 2 [MOD q] := by
+  rw [sieve_units_iff _ k hk, Nat.coprime_prod_right_iff, Nat.coprime_prod_right_iff]
+  have unit (j q : ℕ) (hq : q ∈ S) : j.Coprime q ↔ ¬ q ∣ j :=
+    Nat.coprime_comm.trans (primes q hq).coprime_iff_not_dvd
+  have shift (q : ℕ) : k ≡ 2 [MOD q] ↔ q ∣ k-2 := Nat.ModEq.comm.trans (Nat.modEq_iff_dvd' hk)
+  constructor
+  · rintro ⟨h, h'⟩ q hq
+    exact ⟨fun h0 => (unit k q hq).mp (h q hq) (Nat.modEq_zero_iff_dvd.mp h0),
+      fun h2 => (unit (k-2) q hq).mp (h' q hq) ((shift q).mp h2)⟩
+  · intro h
+    exact ⟨fun q hq => (unit k q hq).mpr (fun hd => (h q hq).1 (Nat.modEq_zero_iff_dvd.mpr hd)),
+      fun q hq => (unit (k-2) q hq).mpr (fun hd => (h q hq).2 ((shift q).mpr hd))⟩
+
+/-- All four primes divide the original sequence by index 53. -/
+theorem modulus_1155_at_53 : 1155 ∣ x 53 := by
+  have three := three_persists 53 (by decide)
+  have five : 5 ∣ x 53 := divides_later (m := 3) (by decide) (by decide) (by decide)
+  have seven : 7 ∣ x 53 := witness_divides_later (r := 47) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
+  have eleven : 11 ∣ x 53 := witness_divides_later (r := 53) (by decide) (by decide)
+    (by decide) (by decide) le_rfl
+  have fifteen := (by decide : Nat.Coprime 3 5).mul_dvd_of_dvd_of_dvd three five
+  have part := (by decide : Nat.Coprime 15 7).mul_dvd_of_dvd_of_dvd fifteen seven
+  exact (by decide : Nat.Coprime 105 11).mul_dvd_of_dvd_of_dvd part eleven
+
+/-- For primes at least 56, a common factor of p−2 and 1155 suffices. -/
+theorem sieve_1155 {p : ℕ} (hp : p.Prime) (cutoff : 56 ≤ p) (shared : ¬ (p-2).Coprime 1155) :
+    a (p-1) = p :=
+  value_of_sieve_factor (by decide) modulus_1155_at_53 hp (by omega) cutoff shared
+
+/-- Every failing prime from 56 onward belongs to one of the surviving classes. -/
+theorem sieve_1155_obstruction {p : ℕ} (hp : p.Prime) (cutoff : 56 ≤ p) (fail : a (p-1) ≠ p) :
+    IsUnit (p : ZMod 1155) ∧ IsUnit ((p : ZMod 1155)-2) := by
+  have reduced (q : ℕ) (pos : 0 < q) (small : q < 56) : p.Coprime q :=
+    hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt pos (lt_of_lt_of_le small cutoff))
+  have unit : p.Coprime (3 * 5 * 7 * 11) := by
+    simp only [Nat.coprime_mul_iff_right]
+    exact ⟨⟨⟨reduced 3 (by decide) (by decide), reduced 5 (by decide) (by decide)⟩,
+      reduced 7 (by decide) (by decide)⟩, reduced 11 (by decide) (by decide)⟩
+  have shifted : (p-2).Coprime 1155 := by
+    by_contra h
+    exact fail (sieve_1155 hp cutoff h)
+  exact (sieve_units_iff 1155 p hp.two_le).mpr ⟨unit, shifted⟩
+
+/-- Of the 480 reduced classes modulo 1155, only 135 survive the two residue tests. -/
+theorem sieve_1155_counts :
+    Nat.card {r : ZMod 1155 // IsUnit r} = 480 ∧
+    Nat.card {r : ZMod 1155 // IsUnit r ∧ IsUnit (r-2)} = 135 := by
+  have counts := finite_sieve_counts ({3, 5, 7, 11} : Finset ℕ) (by
+    intro q hq
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hq
+    rcases hq with rfl | rfl | rfl | rfl <;> decide)
+  norm_num [Finset.prod_insert] at counts
+  exact counts
+
+private theorem card_split_complement {α : Type*} [Fintype α] (P Q : α → Prop) :
+    Nat.card {r // P r ∧ ¬ Q r} = Nat.card {r // P r} - Nat.card {r // P r ∧ Q r} := by
+  classical
+  have no := (Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter P (fun r => ¬ Q r))).symm
+  have yes := Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter P Q)
+  calc
+    _ = Nat.card {r : Subtype P // ¬ Q r.val} := no
+    _ = Nat.card (Subtype P) - Nat.card {r : Subtype P // Q r.val} := by
+      simp only [Nat.card_eq_fintype_card, Fintype.card_subtype_compl]
+    _ = _ := congrArg (fun n => Nat.card (Subtype P) - n) yes
+
+/-- Exactly 345 reduced classes have a shared factor after subtracting two. -/
+theorem sieve_1155_covered_count :
+    Nat.card {r : ZMod 1155 // IsUnit r ∧ ¬ IsUnit (r-2)} = 345 := by
+  rw [card_split_complement IsUnit (fun r : ZMod 1155 => IsUnit (r-2)),
+    sieve_1155_counts.1, sieve_1155_counts.2]
 
 end OMA.R_OeisA135508_conjecture_R1_H2_R1_H2_R1
