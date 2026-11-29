@@ -3,8 +3,10 @@ import OMAStatements.S_mo_501605
 -- Problem: The Gaussian completely monotone conjecture (entropy along the heat flow)
 -- Upstream: statements/mo-501605.lean (declaration OMA.S_mo_501605.main)
 -- Credit: @tyluh
--- Prior work: Gu and Sellke refuted this conjecture in print (arXiv:2605.11656, May 2026, order 5).
--- This file is an independent machine-checked disproof with a different counterexample.
+-- Prior work: the conjecture was already refuted in print. Gu and Sellke (arXiv:2605.11656, May 2026)
+-- gave an atomic law failing at order 5. Zou, Fan, Gao and Wang (arXiv:2608.30275, August 2026) gave
+-- log-concave counterexamples from a two-frequency entropy calculation on the circle with a Gaussian
+-- window, the same kind of construction as below. What is new here is the machine-checked proof.
 --
 -- Disproof at order m = 32 in dimension d = 1.
 -- Law of X: density  g_v(y) (1 + (1/5) cos 2πy + (2/5) cos 4πy) / Z  on the line, with g_v the
