@@ -1,57 +1,13 @@
 import OMAStatements.S_oeis_a201686
-import Mathlib
-
-lemma OMA.ch (b c : ℕ) : ((b + c).choose b : ℚ) = (b + c).factorial / (b.factorial * c.factorial) :=
-  Nat.cast_add_choose ℚ
-
-lemma OMA.ch' (b c : ℕ) : ((b + c).choose c : ℚ) = (b + c).factorial / (b.factorial * c.factorial) := by
-  rw [← Nat.choose_symm_add]; exact OMA.ch b c
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a201686.main := by
-  intro n hn
-  simp only [OMA.S_oeis_a201686.a]
-  obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' n
-  · obtain ⟨i, rfl⟩ : ∃ i, j = i + 2 := ⟨j - 2, by omega⟩
-    rw [show 2 * (i + 2) - 1 = (i + 1) + (i + 2) by omega,
-      show 2 * (i + 2) - 2 = (i + 1) + (i + 1) by omega,
-      show 2 * (i + 2) - 3 = i + (i + 1) by omega, show 2 * (i + 2) - 4 = i + i by omega,
-      show 2 * (i + 2) = (i + 2) + (i + 2) by ring]
-    rw [show (i + 2 + (i + 2)) / 2 = i + 2 by omega, show (i + 1 + (i + 2)) / 2 = i + 1 by omega,
-      show (i + 1 + (i + 1)) / 2 = i + 1 by omega, show (i + (i + 1)) / 2 = i by omega,
-      show (i + i) / 2 = i by omega]
-    qify
-    simp only [OMA.ch, OMA.ch']
-    simp only [show i + 2 + (i + 2) = (i + i) + 3 + 1 by ring,
-      show i + 1 + (i + 2) = (i + i) + 2 + 1 by ring,
-      show i + 1 + (i + 1) = (i + i) + 1 + 1 by ring, show i + (i + 1) = (i + i) + 1 by ring,
-      show i + 2 = i + 1 + 1 by ring, show (i + i) + 3 = (i + i) + 2 + 1 by ring,
-      show (i + i) + 2 = (i + i) + 1 + 1 by ring, Nat.factorial_succ]
-    have : ((i + i).factorial : ℚ) ≠ 0 := by positivity
-    have : (i.factorial : ℚ) ≠ 0 := by positivity
-    push_cast
-    field_simp
-    ring
-  · obtain ⟨i, rfl⟩ : ∃ i, j = i + 2 := ⟨j - 2, by omega⟩
-    rw [show 2 * (i + 2) + 1 - 1 = (i + 2) + (i + 2) by omega,
-      show 2 * (i + 2) + 1 - 2 = (i + 1) + (i + 2) by omega,
-      show 2 * (i + 2) + 1 - 3 = (i + 1) + (i + 1) by omega,
-      show 2 * (i + 2) + 1 - 4 = i + (i + 1) by omega,
-      show 2 * (i + 2) + 1 = (i + 2) + (i + 3) by ring]
-    rw [show (i + 2 + (i + 3)) / 2 = i + 2 by omega, show (i + 2 + (i + 2)) / 2 = i + 2 by omega,
-      show (i + 1 + (i + 2)) / 2 = i + 1 by omega,
-      show (i + 1 + (i + 1)) / 2 = i + 1 by omega, show (i + (i + 1)) / 2 = i by omega]
-    qify
-    simp only [OMA.ch, OMA.ch']
-    simp only [show i + 2 + (i + 3) = (i + i) + 4 + 1 by ring,
-      show i + 2 + (i + 2) = (i + i) + 3 + 1 by ring,
-      show i + 1 + (i + 2) = (i + i) + 2 + 1 by ring,
-      show i + 1 + (i + 1) = (i + i) + 1 + 1 by ring, show i + (i + 1) = (i + i) + 1 by ring,
-      show i + 3 = i + 2 + 1 by ring, show i + 2 = i + 1 + 1 by ring,
-      show (i + i) + 4 = (i + i) + 3 + 1 by ring,
-      show (i + i) + 3 = (i + i) + 2 + 1 by ring,
-      show (i + i) + 2 = (i + i) + 1 + 1 by ring, Nat.factorial_succ]
-    have : ((i + i).factorial : ℚ) ≠ 0 := by positivity
-    have : (i.factorial : ℚ) ≠ 0 := by positivity
-    push_cast
-    field_simp
-    ring
+  intro n h
+  obtain ⟨k, rfl⟩ := le_iff_exists_add'.1 h
+  have u (i : ℕ) : (2*i+1) * (2*i).choose i = (2*i+1).choose i * (i+1) :=
+    i.choose_symm_half ▸ Nat.add_one_mul_choose_eq ..
+  have q (i : ℕ) : (2*i+2).choose (i+1) = 2 * (2*i+1).choose i :=
+    by rw [Nat.choose_succ_succ', i.choose_symm_half]; omega
+  zify at u q
+  obtain ⟨i, rfl | rfl⟩ := k.even_or_odd' <;> simp [S_oeis_a201686.a, add_assoc, Nat.mul_add_div]
+  grind [u i, q i, q (i+1)]
+  grind [q i, u (i+1), q (i+1), u (i+2)]
