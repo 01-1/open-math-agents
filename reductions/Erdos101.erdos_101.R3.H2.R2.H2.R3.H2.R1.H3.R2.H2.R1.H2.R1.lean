@@ -7,7 +7,8 @@ polynomial relation on their twelve anchors. Witness-set collisions account
 for at most 16 |B| |T| lines. A maximal disjoint family of dependent tuples
 controls the remaining lines. Any subbase avoiding the determinant
 relation bounds those lines by the number of omitted anchors. This
-includes generic anchors on the parabola as well as generic plane points.
+includes generic plane points and generic parameters of a rational
+polynomial graph with three noncollinear rational sample points.
 
 The shared-anchor count uses @bennybuoy's argument in R3.H2.R11.H2.R1.
 -/
@@ -288,38 +289,137 @@ theorem determinantFree_of_independent {B : Finset ℝ²} (algebra : independent
     (evaluation x).trans zero
   exact poly_nonzero (algebra x inj inside (v.trans (map_zero _).symm))
 
-private noncomputable def parabolaPoly : MvPolynomial (Fin 12) ℚ :=
-  witnessDet (fun j => ![MvPolynomial.X j,(MvPolynomial.X j)^2])
+private theorem vertex_cross {R : Type*} [CommRing R] (a b c : Fin 3 → R) :
+    cross (cross a b) (cross a c) = fun i => det a b c * a i := by
+  funext i
+  fin_cases i <;> simp [cross,det,dot] <;> ring
 
-private theorem parabola_poly_nonzero : parabolaPoly ≠ 0 := by
-  let params : Fin 12 → ℚ := ![0,1,2,3,0,2,1,4,0,4,1,2]
-  let eval := MvPolynomial.eval params
-  have term : eval parabolaPoly = witnessDet (fun j => ![params j,(params j)^2]) := by
-    dsimp only [eval]
-    simp [parabolaPoly,witnessDet,intersection,det,dot,cross,lift]
-  have good : witnessDet (fun j => ![params j,(params j)^2]) ≠ 0 := by decide +kernel
+private theorem three_specialization {R : Type*} [CommRing R] (a b c : Fin 2 → R) :
+    witnessDet (![a,b,a,c,b,c,b,a,c,a,c,b] : Fin 12 → Fin 2 → R) =
+      (det (lift a) (lift b) (lift c))^4 := by
+  change det
+    (cross (cross (lift a) (lift b)) (cross (lift a) (lift c)))
+    (cross (cross (lift b) (lift c)) (cross (lift b) (lift a)))
+    (cross (cross (lift c) (lift a)) (cross (lift c) (lift b))) = _
+  rw [vertex_cross,vertex_cross,vertex_cross]
+  have turn : det (lift b) (lift c) (lift a) = det (lift a) (lift b) (lift c) := by
+    simp [det,dot,cross]
+    ring
+  have turn' : det (lift c) (lift a) (lift b) = det (lift a) (lift b) (lift c) := by
+    simp [det,dot,cross]
+    ring
+  rw [turn,turn']
+  set d := det (lift a) (lift b) (lift c) with hd
+  calc
+    _ = d^3*det (lift a) (lift b) (lift c) := by
+      simp [det,dot,cross]
+      ring
+    _ = d^4 := by rw [← hd]; ring
+
+private noncomputable def graphCoords {R : Type*} [CommRing R] [Algebra ℚ R]
+    (f : Polynomial ℚ) (t : R) : Fin 2 → R :=
+  ![t,f.eval₂ (algebraMap ℚ R) t]
+
+private noncomputable def graphPoly (f : Polynomial ℚ) : MvPolynomial (Fin 12) ℚ :=
+  witnessDet (fun j => graphCoords f (MvPolynomial.X j))
+
+private theorem map_witnessDet {R S : Type*} [CommRing R] [CommRing S]
+    (f : R →+* S) (x : Fin 12 → Fin 2 → R) :
+    f (witnessDet x) = witnessDet (fun j i => f (x j i)) := by
+  simp [witnessDet,intersection,det,dot,cross,lift]
+
+private theorem graph_eval {R : Type*} [CommRing R] [Algebra ℚ R]
+    (f : Polynomial ℚ) (t : Fin 12 → R) :
+    MvPolynomial.aeval t (graphPoly f) = witnessDet (fun j => graphCoords f (t j)) := by
+  have map_poly (j : Fin 12) :
+      MvPolynomial.aeval t (f.eval₂ (algebraMap ℚ (MvPolynomial (Fin 12) ℚ)) (MvPolynomial.X j)) =
+        f.eval₂ (algebraMap ℚ R) (t j) := by
+    change (MvPolynomial.aeval t).toRingHom
+      (f.eval₂ (algebraMap ℚ (MvPolynomial (Fin 12) ℚ)) (MvPolynomial.X j)) = _
+    rw [Polynomial.hom_eval₂]
+    have coefficient : (MvPolynomial.aeval t).toRingHom.comp
+        (algebraMap ℚ (MvPolynomial (Fin 12) ℚ)) = algebraMap ℚ R := by
+      apply RingHom.ext
+      intro a
+      exact (MvPolynomial.aeval t).commutes a
+    rw [coefficient]
+    simp
+  unfold graphPoly
+  change (MvPolynomial.aeval t).toRingHom (witnessDet _) = _
+  rw [map_witnessDet]
+  congr 1
+  funext j i
+  fin_cases i
+  · simp [graphCoords]
+  · exact map_poly j
+
+private theorem graphPoly_nonzero (f : Polynomial ℚ) (u v w : ℚ)
+    (noncol : det (lift (graphCoords f u)) (lift (graphCoords f v)) (lift (graphCoords f w)) ≠ 0) :
+    graphPoly f ≠ 0 := by
+  let t : Fin 12 → ℚ := ![u,v,u,w,v,w,v,u,w,u,w,v]
+  let a := graphCoords f u
+  let b := graphCoords f v
+  let c := graphCoords f w
+  have coords : (fun j => graphCoords f (t j)) = ![a,b,a,c,b,c,b,a,c,a,c,b] := by
+    funext j
+    fin_cases j <;> rfl
   intro zero
-  have value := congrArg eval zero
-  rw [term,map_zero] at value
-  exact good value
+  have h := congrArg (MvPolynomial.aeval t) zero
+  rw [graph_eval,coords,three_specialization,map_zero] at h
+  exact (pow_ne_zero 4 noncol) h
 
-/-- The determinant condition also holds for a parabola whose parameters
-are algebraically independent in each tuple of twelve distinct anchors. -/
-theorem determinantFree_of_parabola (B : Finset ℝ²)
-    (curve : ∀ p∈B, p 1=(p 0)^2)
+/-- Any rational polynomial graph with three noncollinear rational sample
+points satisfies the determinant condition at independent parameters. -/
+theorem determinantFree_of_graph (B : Finset ℝ²) (f : Polynomial ℚ) (u v w : ℚ)
+    (noncol : det (lift (graphCoords f u)) (lift (graphCoords f v)) (lift (graphCoords f w)) ≠ 0)
+    (curve : ∀ p∈B, p 1=f.eval₂ (algebraMap ℚ ℝ) (p 0))
     (params : ∀ x : Fin 12 → ℝ², Function.Injective x → (∀ i, x i∈B) →
       AlgebraicIndependent ℚ (fun j => x j 0)) : determinantFree B := by
   intro x inj inside zero
-  have coords : (fun j i => x j i) = fun j => ![x j 0,(x j 0)^2] := by
+  have coords : (fun j i => x j i) = fun j => graphCoords f (x j 0) := by
     funext j i
     fin_cases i
     · rfl
     · exact curve (x j) (inside j)
-  have ev : MvPolynomial.aeval (fun j => x j 0) parabolaPoly =
-      witnessDet (fun j i => x j i) := by
-    rw [coords]
-    simp [parabolaPoly,witnessDet,intersection,det,dot,cross,lift]
-  exact parabola_poly_nonzero (params x inj inside ((ev.trans zero).trans (map_zero _).symm))
+  have ev : MvPolynomial.aeval (fun j => x j 0) (graphPoly f) = 0 := by
+    rw [graph_eval,← coords,zero]
+  exact graphPoly_nonzero f u v w noncol (params x inj inside (ev.trans (map_zero _).symm))
+
+/-- For a nonlinear rational polynomial, three noncollinear rational
+sample points exist. -/
+theorem determinantFree_of_nonaffine_graph (B : Finset ℝ²) (f : Polynomial ℚ)
+    (nonaffine : ∀ b a : ℚ, f ≠ Polynomial.C b + Polynomial.C a * Polynomial.X)
+    (curve : ∀ p∈B, p 1=f.eval₂ (algebraMap ℚ ℝ) (p 0))
+    (params : ∀ x : Fin 12 → ℝ², Function.Injective x → (∀ i, x i∈B) →
+      AlgebraicIndependent ℚ (fun j => x j 0)) : determinantFree B := by
+  let g : Polynomial ℚ := Polynomial.C (f.eval 0) +
+    Polynomial.C (f.eval 1-f.eval 0) * Polynomial.X
+  obtain ⟨w, hw⟩ : ∃ w : ℚ, f.eval w ≠ g.eval w := by
+    by_contra! all
+    exact nonaffine _ _ (Polynomial.funext all)
+  apply determinantFree_of_graph B f 0 1 w _ curve params
+  have point (z : ℚ) : lift (graphCoords f z) = ![z,f.eval z,1] := by
+    funext i
+    fin_cases i <;> simp [lift,graphCoords,Algebra.algebraMap_self,Polynomial.eval₂_id]
+  have detValue : det (lift (graphCoords f (0:ℚ))) (lift (graphCoords f (1:ℚ)))
+      (lift (graphCoords f w)) = f.eval w-g.eval w := by
+    rw [point,point,point]
+    simp [det,dot,cross,g,Matrix.cons_val_one,Matrix.cons_val_two]
+    ring
+  rw [detValue]
+  exact sub_ne_zero.mpr hw
+
+/-- In particular, a parabola with independent anchor parameters satisfies
+the determinant condition. -/
+theorem determinantFree_of_parabola (B : Finset ℝ²)
+    (curve : ∀ p∈B, p 1=(p 0)^2)
+    (params : ∀ x : Fin 12 → ℝ², Function.Injective x → (∀ i, x i∈B) →
+      AlgebraicIndependent ℚ (fun j => x j 0)) : determinantFree B := by
+  apply determinantFree_of_graph B (Polynomial.X^2) 0 1 2 _ _ params
+  · norm_num [graphCoords,det,dot,cross,lift]
+    decide +kernel
+  · intro p hp
+    simpa using curve p hp
 
 /-- A family of disjoint dependent anchor tuples of the given size. -/
 private def blocks (B : Finset ℝ²) (m : ℕ) : Prop :=
