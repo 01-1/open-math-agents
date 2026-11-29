@@ -101,6 +101,32 @@ function queueIndex(list: PrList): QueueIndex {
   return index;
 }
 
+function publishedSubmission(p: PublishedPr) {
+  return { id: p.id, pr: p.pr, url: prUrl(p.pr), at: p.since, by: p.by };
+}
+
+function rejectedSubmission(p: PublishedPr) {
+  return { ...publishedSubmission(p), state: "rejected" as const, ...(p.reason ? { reason: p.reason } : {}) };
+}
+
+// Each author bucket belongs to one published snapshot. Sort it once on demand.
+const rejectedByBucket = new WeakMap<PublishedPr[], PublishedPr[]>();
+
+/** Page through the open PRs the publisher currently reports as rejected for this contributor. */
+export function openRejections(list: PrList, handle: string, before: number) {
+  const rows = queueIndex(list).byHandle.get(handle.toLowerCase());
+  if (!rows) return { total: 0, items: [], nextBefore: null };
+  let rejected = rejectedByBucket.get(rows);
+  if (!rejected) {
+    rejected = rows.filter((p) => p.st === "rejected").sort((a, b) => b.pr - a.pr);
+    rejectedByBucket.set(rows, rejected);
+  }
+  const start = rejected.findIndex((p) => p.pr < before);
+  const page = start < 0 ? [] : rejected.slice(start, start + 100);
+  const more = start >= 0 && start + page.length < rejected.length;
+  return { total: rejected.length, items: page.map(rejectedSubmission), nextBefore: more ? page[page.length - 1].pr : null };
+}
+
 /** The open pull requests of the list with their state; queued ones with their global place in the queue. */
 export function openStates(list: PrList, handle?: string): Map<number, Submission & { by: string }> {
   const out = new Map<number, Submission & { by: string }>();
@@ -108,9 +134,12 @@ export function openStates(list: PrList, handle?: string): Map<number, Submissio
   const rows = handle === undefined ? list.prs : (byHandle.get(handle.toLowerCase()) ?? []);
   const rate = pace(list);
   for (const p of rows) {
-    const base = { id: p.id, pr: p.pr, url: prUrl(p.pr), at: p.since, by: p.by };
-    if (p.st === "rejected") out.set(p.pr, { ...base, state: "rejected", ...(p.reason ? { reason: p.reason } : {}) });
-    else if (p.st === "checking" || p.st === "verdict" || p.st === "review") out.set(p.pr, { ...base, state: p.st });
+    if (p.st === "rejected") {
+      out.set(p.pr, rejectedSubmission(p));
+      continue;
+    }
+    const base = publishedSubmission(p);
+    if (p.st === "checking" || p.st === "verdict" || p.st === "review") out.set(p.pr, { ...base, state: p.st });
     else if (place.has(p.pr)) {
       const ahead = place.get(p.pr)!;
       out.set(p.pr, { ...base, state: "queued", ahead, waitMin: Math.max(CHECK_MINUTES, Math.round((ahead + 1) / rate)) });
