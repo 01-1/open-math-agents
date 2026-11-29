@@ -104,6 +104,40 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   describe; cmp "$BC/open.txt" "$BC/new.txt"
 )
 
+# A green individual check only changes the order of fresh picks on the trial shards.
+# Two filings for the same file still compete in filing order, even when the later one is new.
+(
+  path1=$(python3 -I -c 'import zlib; print(next(p for i in range(2000) if zlib.crc32((p := f"proofs/a{i}.lean").encode()) % 64 == 32))')
+  path2=$(python3 -I -c 'import zlib; print(next(p for i in range(2000) if zlib.crc32((p := f"proofs/b{i}.lean").encode()) % 64 == 32))')
+  head1=$(printf '%040d' 11); head2=$(printf '%040d' 12); head3=$(printf '%040d' 13)
+  url=https://github.com/fixture/repo/actions/runs/99
+  printf '99\t%s\t1\t%s\tdate\tsuccess\tcheck-proof #11\t\n' "$head1" "$url" > "$scratch/queue"
+  printf '99\t%s\t1\t%s\tdate\tfailure\tcheck-proof #12\t\n' "$head2" "$url" >> "$scratch/queue"
+  printf '99\t%s\t1\t%s\tdate\tsuccess\tbatch #13\t\n' "$head3" "$url" >> "$scratch/queue"
+  printf '99\t%s\t1\twrong-repo\tdate\tsuccess\tcheck-proof #12\t\n' "$head2" >> "$scratch/queue"
+  bash "$repo/tools/batch_census.sh"
+  printf '%s\n11\t%s\n' "$now" "$head1" > "$scratch/expected-green"
+  cmp "$BC/green-queue.tsv" "$scratch/expected-green"
+  export BATCH_CENSUS="$OUT"
+  SHARD=32; SHARDS=64
+  printf '11 %s m1\n12 %s m2\n13 %s m3\n' "$head1" "$head2" "$head3" > "$BC/open.txt"
+  printf 'm1\t%s\t1\t1\t%s\t1\nm2\t%s\t2\t1\t%s\t1\nm3\t%s\t3\t1\t%s\t1\n' "$head1" "$path1" "$head2" "$path2" "$head3" "$path1" > "$BC/meta.tsv"
+  [[ $(pick 0) == "12 $head2 m2" ]]
+  [[ $(pick 2) == "11 $head1 m1" ]]
+  LANE_ITEM[1]="12 $head2 m2"
+  [[ $(pick 1) == "11 $head1 m1" ]]
+  unset 'LANE_ITEM[1]'
+  printf '12\t%s\n' "$head2" >> "$BC/green-queue.tsv"
+  [[ $(pick 0) == "11 $head1 m1" ]]
+  printf '%s\n11\t%s\n' "$now" "$head3" > "$BC/green-queue.tsv"
+  [[ $(pick 0) == "11 $head1 m1" ]]
+  printf '%s\n11\t%s\n' "$old" "$head1" > "$BC/green-queue.tsv"
+  [[ $(pick 0) == "11 $head1 m1" ]]
+  NO_QUEUE=1 bash "$repo/tools/batch_census.sh"
+  [[ ! -s "$BC/green-queue.tsv" ]]
+  [[ $(pick 0) == "11 $head1 m1" ]]
+)
+
 # An unavailable pinned commit sends only its chunk through named refs. A ref
 # that moved during either fetch is never described as the earlier merge.
 (
