@@ -103,3 +103,4 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H2
             rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
     have key : (p : ℝ) * η / 2 * M ≤ (T.card : ℝ) * M := by nlinarith
     exact le_of_mul_le_mul_right key hM0
+-- Re-run after the statement or reduction merged upstream.
