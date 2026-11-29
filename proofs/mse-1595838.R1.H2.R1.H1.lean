@@ -44,3 +44,4 @@ theorem OMA.solution : OMA.R_mse_1595838_R1_H2_R1.H1 := by
   have hsq' := Nat.pow_lt_pow_left hn' (by decide : (2 : ℕ) ≠ 0)
   have hB := (totBound (Nat.fib m)).1
   omega
+
