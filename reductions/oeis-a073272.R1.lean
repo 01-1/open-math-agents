@@ -7,21 +7,30 @@ import OMAStatements.S_oeis_a073272
 
 Write `p < p' < p''` for `prime(n), prime(n+1), prime(n+2)`, `g = p' - p` and `h = p'' - p'`.
 The floor `b` equals `p'` exactly when `p'^2 <= p p'' < p'^2 + p'`. For odd primes the gaps are
-even, so this forces `h >= g + 2` and then `p < g^2 + g`, which contradicts `g h <= p'`.
+even, so this forces `h >= g + 2` and then `p (h - g - 1) < g^2 + g`, which contradicts the gap bounds.
 Proved here: that argument, the bound `b >= p`, and the cases `n <= 9` by direct evaluation
 (the zeros are at `n = 1, 3, 8`, with `b = 3, 7, 23`).
 
-Remaining hypothesis `H1`: `g * h <= p'` for every `n >= 1` other than `n = 3` and `n = 8`.
-This is the same prime-gap bound that the reduction oeis-a022462.R1 isolates. -/
+Remaining hypotheses, two prime-gap bounds of size `sqrt p'`, split by the gap difference:
+`H1`: if `h = g + 2` then `g * h <= p'` (for `n >= 1` other than `n = 3, 8`);
+`H2`: if `h >= g + 4` then `g * h <= 3 p'`.
+Both are checked for all primes below `2 * 10^7`. -/
 
 namespace OMA.R_oeis_a073272_R1
 
 open OMA.S_oeis_a073272
 
-/-- The product of two consecutive prime gaps is at most the middle prime. -/
+/-- Gaps `g, g + 2`: their product is at most the middle prime (except `n = 3, 8`). -/
 def H1 : Prop :=
   ∀ n : ℕ, n ≥ 1 → n ≠ 3 → n ≠ 8 →
+    prime1 (n + 2) - prime1 (n + 1) = prime1 (n + 1) - prime1 n + 2 →
     (prime1 (n + 1) - prime1 n) * (prime1 (n + 2) - prime1 (n + 1)) ≤ prime1 (n + 1)
+
+/-- Gaps `g, h` with `h >= g + 4`: their product is at most three times the middle prime. -/
+def H2 : Prop :=
+  ∀ n : ℕ, n ≥ 1 →
+    prime1 (n + 1) - prime1 n + 4 ≤ prime1 (n + 2) - prime1 (n + 1) →
+    (prime1 (n + 1) - prime1 n) * (prime1 (n + 2) - prime1 (n + 1)) ≤ 3 * prime1 (n + 1)
 
 lemma nth_vals : Nat.nth Nat.Prime 0 = 2 ∧ Nat.nth Nat.Prime 1 = 3 ∧ Nat.nth Nat.Prime 2 = 5 ∧
     Nat.nth Nat.Prime 3 = 7 ∧ Nat.nth Nat.Prime 4 = 11 ∧ Nat.nth Nat.Prime 5 = 13 ∧
@@ -73,8 +82,10 @@ lemma prime1_odd (n : ℕ) (hn : 2 ≤ n) : Odd (prime1 n) := by
     omega
   · exact h
 
-/-- The core inequality: with even gaps and `g h <= p'`, the floor is never `p'`. -/
-lemma core (p g h : ℕ) (hg : 0 < g) (hgh : g * h ≤ p + g) (ge : Even g) (he : Even h)
+/-- The core inequality: with even gaps and the gap bounds, the floor is never `p'`. -/
+lemma core (p g h : ℕ) (hg : 0 < g)
+    (hb1 : h = g + 2 → g * h ≤ p + g) (hb2 : g + 4 ≤ h → g * h ≤ 3 * (p + g))
+    (ge : Even g) (he : Even h)
     (h1 : (p + g) * (p + g) ≤ p * (p + g + h)) (h2 : p * (p + g + h) < (p + g) * (p + g + 1)) :
     False := by
   have hp : 0 < p := by
@@ -85,14 +96,20 @@ lemma core (p g h : ℕ) (hg : 0 < g) (hgh : g * h ≤ p + g) (ge : Even g) (he 
     by_contra hc
     push Not at hc
     nlinarith
-  have hhg2 : g + 2 ≤ h := by
+  have hhg2 : h = g + 2 ∨ g + 4 ≤ h := by
     obtain ⟨a, rfl⟩ := ge
     obtain ⟨c, rfl⟩ := he
     omega
-  nlinarith
+  rcases hhg2 with e | e
+  · have := hb1 e
+    subst e
+    nlinarith
+  · have := hb2 e
+    obtain ⟨d, rfl⟩ : ∃ d, h = g + 4 + d := ⟨h - (g + 4), by omega⟩
+    nlinarith
 
-theorem main : H1 → type_of% @OMA.S_oeis_a073272.main := by
-  intro hH n hn
+theorem main : H1 → H2 → type_of% @OMA.S_oeis_a073272.main := by
+  intro hH hH2 n hn
   rcases Nat.lt_or_ge n 10 with hlt | hge
   · obtain ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10⟩ := nth_vals
     interval_cases n <;>
@@ -120,9 +137,18 @@ theorem main : H1 → type_of% @OMA.S_oeis_a073272.main := by
       rw [hb] at d1 d2
       obtain ⟨g, hg⟩ : ∃ g, p' = p + g := ⟨p' - p, by omega⟩
       obtain ⟨h, hh⟩ : ∃ h, p'' = p + g + h := ⟨p'' - p', by omega⟩
-      have hgh := hH n hn (by omega) (by omega)
-      rw [← hp, ← hp', ← hp'', hg, hh, show p + g + h - (p + g) = h by omega,
-        show p + g - p = g by omega] at hgh
+      have hb1 : h = g + 2 → g * h ≤ p + g := by
+        intro e
+        have := hH n hn (by omega) (by omega) (by rw [← hp, ← hp', ← hp'']; omega)
+        rw [← hp, ← hp', ← hp'', hg, hh, show p + g + h - (p + g) = h by omega,
+          show p + g - p = g by omega] at this
+        exact this
+      have hb2 : g + 4 ≤ h → g * h ≤ 3 * (p + g) := by
+        intro e
+        have := hH2 n hn (by rw [← hp, ← hp', ← hp'']; omega)
+        rw [← hp, ← hp', ← hp'', hg, hh, show p + g + h - (p + g) = h by omega,
+          show p + g - p = g by omega] at this
+        exact this
       have o1 := prime1_odd n (by omega)
       have o2 := prime1_odd (n + 1) (by omega)
       have o3 := prime1_odd (n + 2) (by omega)
@@ -138,7 +164,7 @@ theorem main : H1 → type_of% @OMA.S_oeis_a073272.main := by
         rcases o3 with ⟨c, hc⟩
         exact ⟨c - a, by omega⟩
       rw [hg, hh] at d1 d2
-      exact core p g h (by omega) hgh ge he (by linarith) (by nlinarith)
+      exact core p g h (by omega) hb1 hb2 ge he (by linarith) (by nlinarith)
     constructor
     · intro hz
       exfalso
