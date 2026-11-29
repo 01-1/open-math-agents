@@ -53,26 +53,19 @@ theorem edge_sq (a b : Fin 7) (h : E a b = true) :
     | (norm_num [sx, sy]; done)
     | (simp [sx, sy] <;> ring_nf <;> nlinarith [h3, h11, h33])
 
-theorem sx_bounds (j : Fin 7) : 0 ≤ sx j ∧ sx j ≤ 2 := by
+theorem sq_facts : √3 < 1.74 ∧ 1.73 < √3 ∧ √11 < 3.32 ∧ 3.31 < √11 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have h11 : √11 ^ 2 = 11 := Real.sq_sqrt (by norm_num)
   have p3 := Real.sqrt_nonneg 3
   have p11 := Real.sqrt_nonneg 11
-  have a1 : √3 < 1.74 := by nlinarith
-  have a2 : 1.73 < √3 := by nlinarith
-  have b1 : √11 < 3.32 := by nlinarith
-  have b2 : 3.31 < √11 := by nlinarith
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
+
+theorem sx_bounds (j : Fin 7) : 0 ≤ sx j ∧ sx j ≤ 2 := by
+  obtain ⟨a1, a2, b1, b2⟩ := sq_facts
   fin_cases j <;> constructor <;> simp [sx] <;> linarith
 
 theorem sxy_inj (a b : Fin 7) (hx : sx a = sx b) (hy : sy a = sy b) : a = b := by
-  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have h11 : √11 ^ 2 = 11 := Real.sq_sqrt (by norm_num)
-  have p3 := Real.sqrt_nonneg 3
-  have p11 := Real.sqrt_nonneg 11
-  have a1 : √3 < 1.74 := by nlinarith
-  have a2 : 1.73 < √3 := by nlinarith
-  have b1 : √11 < 3.32 := by nlinarith
-  have b2 : 3.31 < √11 := by nlinarith
+  obtain ⟨a1, a2, b1, b2⟩ := sq_facts
   fin_cases a <;> fin_cases b <;> simp [sx, sy] at hx hy ⊢ <;> linarith
 
 theorem pt_inj {i i' : ℕ} {a b : Fin 7} (h : pt i a = pt i' b) : i = i' ∧ a = b := by
@@ -82,24 +75,20 @@ theorem pt_inj {i i' : ℕ} {a b : Fin 7} (h : pt i a = pt i' b) : i = i' ∧ a 
     rw [← pt1 i a, ← pt1 i' b, h]
   have ba := sx_bounds a
   have bb := sx_bounds b
-  have hii : i = i' := by
-    rcases Nat.lt_trichotomy i i' with hlt | heq | hgt
-    · have : (i : ℝ) + 1 ≤ i' := by exact_mod_cast hlt
+  obtain rfl : i = i' := by
+    rcases Nat.lt_trichotomy i i' with h | h | h
+    · have : (i : ℝ) + 1 ≤ i' := by exact_mod_cast h
       linarith
-    · exact heq
-    · have : (i' : ℝ) + 1 ≤ i := by exact_mod_cast hgt
+    · exact h
+    · have : (i' : ℝ) + 1 ≤ i := by exact_mod_cast h
       linarith
-  subst hii
-  refine ⟨rfl, sxy_inj a b (by linarith) h1⟩
+  exact ⟨rfl, sxy_inj a b (by linarith) h1⟩
 
 theorem main (m : ℕ) : Erdos1070.f (7 * m) ≤ 2 * m := by
   classical
   let φ : Fin m × Fin 7 → EuclideanSpace ℝ (Fin 2) := fun ij => pt ij.1 ij.2
-  have hφ : Function.Injective φ := by
-    rintro ⟨i, a⟩ ⟨i', b⟩ h
-    obtain ⟨h1, h2⟩ := pt_inj h
-    simp only [Prod.mk.injEq]
-    exact ⟨Fin.ext h1, h2⟩
+  have hφ : Function.Injective φ := fun _ _ h =>
+    Prod.ext (Fin.ext (pt_inj h).1) (pt_inj h).2
   set X : Finset (EuclideanSpace ℝ (Fin 2)) := Finset.univ.image φ with hX
   have hcard : X.card = 7 * m := by
     rw [hX, Finset.card_image_of_injective _ hφ, Finset.card_univ, Fintype.card_prod,
@@ -145,19 +134,12 @@ theorem main (m : ℕ) : Erdos1070.f (7 * m) ≤ 2 * m := by
     have hE' : E a b = true := by simpa using hE
     have hab : a ≠ b := by
       rintro rfl
-      rw [E_irrefl] at hE'
-      exact Bool.false_ne_true hE'
+      simp [E_irrefl] at hE'
     have ha' : φ (i, a) ∈ sv := (Finset.mem_filter.mp (Finset.mem_filter.mp ha).2).2
     have hb' : φ (i, b) ∈ sv := (Finset.mem_filter.mp (Finset.mem_filter.mp hb).2).2
     obtain ⟨va, hva, hva'⟩ := Finset.mem_image.mp ha'
     obtain ⟨vb, hvb, hvb'⟩ := Finset.mem_image.mp hb'
-    have hne : va ≠ vb := by
-      intro h
-      apply hab
-      have : φ (i, a) = φ (i, b) := by rw [← hva', ← hvb', h]
-      have := hφ this
-      simp only [Prod.mk.injEq] at this
-      exact this.2
+    have hne : va ≠ vb := fun h => hab (Prod.ext_iff.1 (hφ (hva'.symm.trans ((congrArg Subtype.val h).trans hvb')))).2
     apply hs.isIndepSet (Finset.mem_coe.mpr hva) (Finset.mem_coe.mpr hvb) hne
     show dist (va : EuclideanSpace ℝ (Fin 2)) (vb : EuclideanSpace ℝ (Fin 2)) = 1
     rw [hva', hvb']
@@ -174,3 +156,4 @@ end OMA.O2
 theorem OMA.solution : type_of% @Erdos1070.erdos_1070.variants.moser_spindle := by
   intro m
   exact OMA.O2.main m
+
