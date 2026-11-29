@@ -525,6 +525,21 @@ theorem loss_and_shapes_all {a e : ℕ} {P C D : Finset ℕ}
 end ResidualRoots
 
 
+/-- The product of the small prime divisors used in the finite tables. -/
+private abbrev sieveModulus : ℕ := 767498852677554752434733073185974684631000245
+
+private theorem prime_coprime_sieve {p : ℕ} (hp : p.Prime) (h : 257 < p) :
+    p.Coprime sieveModulus :=
+  (hp.coprime_factorial_of_lt h).coprime_dvd_right
+    (show sieveModulus ∣ Nat.factorial 257 by decide +kernel)
+
+private abbrev passesSieve (p : ℕ) : Prop := p ≤ 257 ∨ p.Coprime sieveModulus
+
+private theorem prime_passesSieve {p : ℕ} (hp : p.Prime) : passesSieve p := by
+  rcases le_or_gt p 257 with h | h
+  · exact Or.inl h
+  · exact Or.inr (prime_coprime_sieve hp h)
+
 namespace ResidualNumeric
 open Finset
 
@@ -567,12 +582,12 @@ open Finset
 theorem pure_bound_for (L : ℕ) (hL : 258 ≤ L) (W boxW : ℕ → ℚ) (hsmall : ∀q≥L, q.Prime → W q ≤ boxW q)
     (hpos : ∀q≥L, 0 ≤ boxW q) (hbig : ∀q≥L, W q ≤ 2/((q:ℚ)-1)) (R : Finset ℕ) (i j : ℕ → ℕ)
     (hr : ∀q∈R, 0 < i q ∧ L≤q ∧ q%3=1 ∧ q.Prime ∧ q+1=2^(i q)*17^(j q)) :
-    ∑ q∈R, W q ≤ (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ L≤q ∧ q%3=1 ∧ q.Coprime (Nat.factorial 257) then boxW q else 0) + 1/1000000 := by
+    ∑ q∈R, W q ≤ (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ L≤q ∧ q%3=1 ∧ q.Coprime sieveModulus then boxW q else 0) + 1/1000000 := by
   let weight (q : ℕ) : ℚ := 2/((q:ℚ)-1)
   let smallBox := Finset.range 24 ×ˢ Finset.range 7
   let entryFor (l : ℕ) (f : ℕ → ℚ) (i j : ℕ) : ℚ :=
     let q := 2^i*17^j-1
-    if 0<i ∧ l≤q ∧ q%3=1 ∧ q.Coprime (Nat.factorial 257) then f q else 0
+    if 0<i ∧ l≤q ∧ q%3=1 ∧ q.Coprime sieveModulus then f q else 0
   let geom (x : ℕ × ℕ) : ℚ := (1/2:ℚ)^x.1 * (1/17:ℚ)^x.2
 
   have geo_bound (r : ℚ) (h0 : 0 ≤ r) (h1 : r ≤ 1/2) (n : ℕ) :
@@ -651,11 +666,11 @@ theorem pure_bound_for (L : ℕ) (hL : 258 ≤ L) (W boxW : ℕ → ℚ) (hsmall
     have he : ∑ x∈E, W (val x) ≤ ∑ x∈smallBox, entryFor L boxW x.1 x.2 := calc
       _ ≤ ∑ x∈E, entryFor L boxW x.1 x.2 := sum_le_sum (fun x h => by
         obtain ⟨hi,hl,h3,hp⟩ := hx x (mem_filter.mp (mem_filter.mp h).1).1
-        change W (val x) ≤ if 0<x.1 ∧ L≤val x ∧ val x%3=1 ∧ (val x).Coprime (Nat.factorial 257) then boxW (val x) else 0
-        rw [if_pos ⟨hi,hl,h3,hp.coprime_factorial_of_lt (by omega)⟩]
+        change W (val x) ≤ if 0<x.1 ∧ L≤val x ∧ val x%3=1 ∧ (val x).Coprime sieveModulus then boxW (val x) else 0
+        rw [if_pos ⟨hi,hl,h3,prime_coprime_sieve hp (by omega)⟩]
         exact hsmall _ hl hp)
       _ ≤ _ := sum_le_sum_of_subset_of_nonneg esub (fun x _ _ => by
-        change 0 ≤ if 0<x.1 ∧ L≤val x ∧ val x%3=1 ∧ (val x).Coprime (Nat.factorial 257) then boxW (val x) else 0
+        change 0 ≤ if 0<x.1 ∧ L≤val x ∧ val x%3=1 ∧ (val x).Coprime sieveModulus then boxW (val x) else 0
         split_ifs with h
         · exact hpos _ h.2.1
         · exact le_rfl)
@@ -691,7 +706,7 @@ private theorem extend_table (W : ℕ → ℚ) (base : ∀q≥2, W q ≤ 2/((q:�
     (hp : q.Prime) (h3 : q%3=1) (hI : t < 2^I) (hJ : t < 17^4)
     (hfloor : floorPrice ≤ price d) (hprod : 2000000 ≤ floorPrice*(t-1))
     (tab : ∀ i ∈ range I, ∀ j ∈ range 4, let x := 2^i*17^j*d-1
-       lo ≤ x → x<t → x.Prime → x%3=1 → W x ≤ (price d:ℚ)/1000000) :
+       lo ≤ x → x<t → passesSieve x → x%3=1 → W x ≤ (price d:ℚ)/1000000) :
     W q ≤ (price d:ℚ)/1000000 := by
   by_cases low : q<t
   · have hi' : 2^i ≤ q+1 := by
@@ -711,7 +726,7 @@ private theorem extend_table (W : ℕ → ℚ) (base : ∀q≥2, W q ≤ 2/((q:�
     have hh := tab i (mem_range.mpr hi) j (mem_range.mpr hj)
     dsimp only at hh
     rw [←hij, Nat.add_sub_cancel] at hh
-    exact hh hlo low hp h3
+    exact hh hlo low (prime_passesSieve hp) h3
   · have htmp := hprod.trans (Nat.mul_le_mul hfloor (Nat.sub_le_sub_right (Nat.le_of_not_gt low) 1))
     have qone : 1 ≤ q := by omega
     have h : (2000000:ℚ) ≤ (price d:ℚ)*((q:ℚ)-1) := by
@@ -730,8 +745,8 @@ set_option maxHeartbeats 12000000 in
 theorem exists_weight : ∃ W : ℕ → ℚ,
       (∀ p : ℕ, 2≤p → 1/((p:ℚ)+1) ≤ W p ∧ W p ≤ 2/((p:ℚ)-1)) ∧
       (∀ p q : ℕ, p.Prime → q.Prime → p%3=1 → q%3=1 → p∣q+1 → 1/((p:ℚ)+1) + W q ≤ W p) ∧
-      (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 271≤q ∧ q%3=1 ∧ q.Coprime (Nat.factorial 257) then W q else 0) ≤ 11000/1000000 ∧
-      (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 5119≤q ∧ q%3=1 ∧ q.Coprime (Nat.factorial 257) then W q else 0) ≤ 230/1000000 ∧
+      (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 271≤q ∧ q%3=1 ∧ q.Coprime sieveModulus then W q else 0) ≤ 11000/1000000 ∧
+      (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 5119≤q ∧ q%3=1 ∧ q.Coprime sieveModulus then W q else 0) ≤ 230/1000000 ∧
       (∀ d ∈ ({5,13,65} : Finset ℕ), ∀ i j q : ℕ, q+1=2^i*17^j*d → 271≤q → q.Prime → q%3=1 → W q ≤ (((if 5∣d then 1570 else 0) + (if 13∣d then 2270 else 0) : ℕ):ℚ)/1000000) ∧
       (∀ d ∈ ({5,13,65,67,335,871,4355} : Finset ℕ), ∀ i j q : ℕ, q+1=2^i*17^j*d → 5119≤q → q.Prime → q%3=1 → W q ≤ (((if 5∣d then 224 else 0) + (if 13∣d then 142 else 0) + (if 67∣d then 85 else 0) : ℕ):ℚ)/1000000) := by
   let S : Finset ℕ := {271,541,577,1087,1153,5119,5779,6967,8191,13933,16381,18223,78607,131071}
@@ -753,8 +768,8 @@ theorem exists_weight : ∃ W : ℕ → ℚ,
   let W (p : ℕ) : ℚ := if p∈S then (ticks p:ℚ)/1000000 else 2/((p:ℚ)-1)
   have finite : ∀ p ∈ S,
       1/((p:ℚ)+1) ≤ W p ∧ W p ≤ 2/((p:ℚ)-1) ∧
-      ((2*p-1).Prime → 1/((p:ℚ)+1)+W (2*p-1) ≤ W p) ∧
-      ((8*p-1).Prime → 1/((p:ℚ)+1)+W (8*p-1) ≤ W p) ∧
+      (passesSieve (2*p-1) → 1/((p:ℚ)+1)+W (2*p-1) ≤ W p) ∧
+      (passesSieve (8*p-1) → 1/((p:ℚ)+1)+W (8*p-1) ≤ W p) ∧
       1/((p:ℚ)+1)+2/(14*(p:ℚ)-2) ≤ W p := by
     dsimp only [S,W,ticks]
     decide +kernel
@@ -776,11 +791,11 @@ theorem exists_weight : ∃ W : ℕ → ℚ,
     · rcases j with _ | j
       · have he : q=2*p-1 := by simp at eq; omega
         subst q
-        exact (finite p hs).2.2.1 hq
+        exact (finite p hs).2.2.1 (prime_passesSieve hq)
       rcases j with _ | j
       · have he : q=8*p-1 := by norm_num at eq; omega
         subst q
-        exact (finite p hs).2.2.2.1 hq
+        exact (finite p hs).2.2.2.1 (prime_passesSieve hq)
       have mult : 14*p ≤ q+1 := by
         rw [eq]
         exact Nat.mul_le_mul_right p (by omega : 14 ≤ 6*(j+2)+2)
@@ -806,7 +821,7 @@ theorem exists_weight : ∃ W : ℕ → ℚ,
   · let price := fun d : ℕ => ((if 5∣d then 1570 else 0) + (if 13∣d then 2270 else 0) : ℕ)
     have low : ∀ d ∈ ({5,13,65} : Finset ℕ), ∀ i ∈ range 12, ∀ j ∈ range 4,
         let q := 2^i*17^j*d-1
-        271≤q → q<2000 → q.Prime → q%3=1 → W q ≤ (price d:ℚ)/1000000 := by
+        271≤q → q<2000 → passesSieve q → q%3=1 → W q ≤ (price d:ℚ)/1000000 := by
       dsimp only [S,W,ticks,price]
       decide +kernel
     have prices : ∀ d ∈ ({5,13,65} : Finset ℕ), 0<d ∧ 1570≤price d := by
@@ -818,7 +833,7 @@ theorem exists_weight : ∃ W : ℕ → ℚ,
   · let price := fun d : ℕ => ((if 5∣d then 224 else 0) + (if 13∣d then 142 else 0) + (if 67∣d then 85 else 0) : ℕ)
     have low : ∀ d ∈ ({5,13,65,67,335,871,4355} : Finset ℕ), ∀ i ∈ range 16, ∀ j ∈ range 4,
         let q := 2^i*17^j*d-1
-        5119≤q → q<25000 → q.Prime → q%3=1 → W q ≤ (price d:ℚ)/1000000 := by
+        5119≤q → q<25000 → passesSieve q → q%3=1 → W q ≤ (price d:ℚ)/1000000 := by
       dsimp only [S,W,ticks,price]
       decide +kernel
     have prices : ∀ d ∈ ({5,13,65,67,335,871,4355} : Finset ℕ), 0<d ∧ 85≤price d := by
@@ -843,8 +858,8 @@ private theorem masks_absent {d : ℕ} (h : d ∣ 65) (hne : d ≠ 1) : d ∈ ({
   simpa [hset,hne] using (Nat.mem_divisors.mpr ⟨h,(by decide : 65 ≠ 0)⟩)
 
 private theorem mass (W : ℕ → ℚ) (dom : (∀ p : ℕ, 2≤p → 1/((p:ℚ)+1) ≤ W p ∧ W p ≤ 2/((p:ℚ)-1)))
-    (pure_absent : (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 271≤q ∧ q%3=1 ∧ q.Coprime (Nat.factorial 257) then W q else 0) ≤ 11000/1000000)
-    (pure_present : (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 5119≤q ∧ q%3=1 ∧ q.Coprime (Nat.factorial 257) then W q else 0) ≤ 230/1000000)
+    (pure_absent : (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 271≤q ∧ q%3=1 ∧ q.Coprime sieveModulus then W q else 0) ≤ 11000/1000000)
+    (pure_present : (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 5119≤q ∧ q%3=1 ∧ q.Coprime sieveModulus then W q else 0) ≤ 230/1000000)
     (special_absent : (∀ d ∈ ({5,13,65} : Finset ℕ), ∀ i j q : ℕ, q+1=2^i*17^j*d → 271≤q → q.Prime → q%3=1 → W q ≤ (((if 5∣d then 1570 else 0) + (if 13∣d then 2270 else 0) : ℕ):ℚ)/1000000))
     (special_present : (∀ d ∈ ({5,13,65,67,335,871,4355} : Finset ℕ), ∀ i j q : ℕ, q+1=2^i*17^j*d → 5119≤q → q.Prime → q%3=1 → W q ≤ (((if 5∣d then 224 else 0) + (if 13∣d then 142 else 0) + (if 67∣d then 85 else 0) : ℕ):ℚ)/1000000))
     (b : Bool) (R : Finset ℕ) (i j d : ℕ → ℕ)
@@ -874,7 +889,7 @@ private theorem mass (W : ℕ → ℚ) (dom : (∀ p : ℕ, 2≤p → 1/((p:ℚ)
         obtain ⟨hpr,h3,hl,_,he,hd⟩ := hp q hm
         refine (special_absent (d q) (masks_absent hd hn) (i q) (j q) q he hl hpr h3).trans_eq ?_
         split_ifs <;> norm_num)
-    change ∑ q∈P,W q ≤ (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 271≤q ∧ q%3=1 ∧ q.Coprime (Nat.factorial 257) then W q else 0) + 1/1000000 at hP
+    change ∑ q∈P,W q ≤ (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 271≤q ∧ q%3=1 ∧ q.Coprime sieveModulus then W q else 0) + 1/1000000 at hP
     change _ ≤ (14841:ℚ)/1000000
     linarith only [split,hP,pure_absent,hU]
   | true =>
@@ -885,7 +900,7 @@ private theorem mass (W : ℕ → ℚ) (dom : (∀ p : ℕ, 2≤p → 1/((p:ℚ)
         obtain ⟨hpr,h3,hl,_,he,hd⟩ := hp q hm
         refine (special_present (d q) (masks_present hd hn) (i q) (j q) q he hl hpr h3).trans_eq ?_
         split_ifs <;> norm_num)
-    change ∑ q∈P,W q ≤ (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 5119≤q ∧ q%3=1 ∧ q.Coprime (Nat.factorial 257) then W q else 0) + 1/1000000 at hP
+    change ∑ q∈P,W q ≤ (∑ x ∈ (Finset.range 24 ×ˢ Finset.range 7), let q := 2^x.1*17^x.2-1; if 0<x.1 ∧ 5119≤q ∧ q%3=1 ∧ q.Coprime sieveModulus then W q else 0) + 1/1000000 at hP
     change _ ≤ (682:ℚ)/1000000
     linarith only [split,hP,pure_present,hU]
 
