@@ -8,8 +8,8 @@ small primes in F, and reduce the fixed numerator and denominator to V and D.
 If a prime in T is 2 modulo 3, we count its contribution, the full power of
 3 in the binary exponent, and the one in V against D. If every prime in T is
 1 modulo 3, and D divides 847, the graph of prime divisors of the numbers p+1
-for p in T gives 43579264 D ≤ 8980335 V for a ≥ 7. This excludes both 121 and
-1089 as the odd repeated core at any odd binary exponent.
+for p in T gives 43579264 D ≤ 8980335 V for a ≥ 7. This excludes 121, 1089, and 148225 as the odd repeated core at any odd
+binary exponent. The last core forces 3, 13, 31 and 61 and gives (D,V)=(847,4096).
 
 PR #73752 by @sarrazola develops forced-prime cancellation and a ternary
 budget, and excludes other fixed cores by analyzing cyclotomic factors.
@@ -914,15 +914,151 @@ theorem coprime_denominator {a D V : ℕ} {T : Finset ℕ} (ha : Odd a) (hd : 0 
 
 end OMA.ResidualTernaryBound
 
+namespace OMA.Core148225Forcing
+
+/-- The odd exponent forces 3. The fixed unitary divisor sum forces 13 and 61,
+and the factor 1+61 then forces 31. -/
+theorem forced {a : ℕ} {S : Finset ℕ}
+    (_ha : 0 < a) (ho : Odd a) (hpr : ∀ p ∈ S, p.Prime)
+    (bal : (2^a+1)*158600*(∏ p ∈ S, (1+p)) =
+      2*(2^a*148225)*(∏ p ∈ S, p)) : ({3,13,31,61} : Finset ℕ) ⊆ S := by
+  have member {r : ℕ} (pr : r.Prime) (c2 : r.Coprime 2) (cc : r.Coprime 148225)
+      (left : r ∣ (2^a+1)*158600*(∏ p ∈ S, (1+p))) : r ∈ S := by
+    rw [bal] at left
+    have dv := (c2.mul_right ((c2.pow_right a).mul_right cc)).dvd_of_dvd_mul_left left
+    rw [← Nat.primeFactors_prod hpr]
+    exact Nat.mem_primeFactors.mpr ⟨pr, dv,
+      Finset.prod_ne_zero_iff.mpr (fun p hp => (hpr p hp).ne_zero)⟩
+  have h3 : (3 : ℕ) ∣ 2^a+1 := by
+    simpa using ho.nat_add_dvd_pow_add_pow 2 1
+  have mem3 : 3 ∈ S := member (by decide) (by decide) (by decide)
+    (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h3 _) _)
+  have mem13 : 13 ∈ S := member (by decide) (by decide) (by decide)
+    (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (by decide : 13 ∣ (158600 : ℕ)) _) _)
+  have mem61 : 61 ∈ S := member (by decide) (by decide) (by decide)
+    (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (by decide : 61 ∣ (158600 : ℕ)) _) _)
+  have mem31 : 31 ∈ S := member (by decide) (by decide) (by decide)
+    (dvd_mul_of_dvd_right ((by decide : 31 ∣ 1+(61 : ℕ)).trans
+      (Finset.dvd_prod_of_mem (fun p : ℕ => 1+p) mem61)) _)
+  intro p hp
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+  rcases hp with rfl | rfl | rfl | rfl
+  · exact mem3
+  · exact mem13
+  · exact mem31
+  · exact mem61
+
+set_option maxRecDepth 8192 in
+/-- Numerical unitary divisor sum and the two factors after gcd reduction. -/
+theorem numerals :
+    (∏ p ∈ (148225 : ℕ).primeFactors, (1+p^(148225 : ℕ).factorization p)) = 158600 ∧
+    let F := ({3,13,31,61} : Finset ℕ)
+    let N := 3*158600*(∏ p ∈ F, (1+p))
+    let M := 148225*(∏ p ∈ F, p)
+    M/M.gcd N = 847 ∧ N/M.gcd N = 4096 := by
+  decide +kernel
+
+end OMA.Core148225Forcing
+
+/- The reduced unitary-divisor balance for the fixed odd core 148225. -/
+
+namespace OMA.Core148225
+
+open Finset
+
+/-- The reduced numerator 4096 and denominator 847 violate the minimum ratio
+once the four indicated residual primes have been excluded. -/
+theorem residual_contradiction {a : ℕ} {T : Finset ℕ} (ha : Odd a)
+    (hp : ∀ p ∈ T, p.Prime ∧ 3≤p) (n3 : 3∉T) (n7 : 7∉T) (n11 : 11∉T) (n31 : 31∉T)
+    (norm : (2^a+1)*4096*(∏ p ∈ T, (1+p)) = 6*2^a*847*(∏ p ∈ T, p)) : False := by
+  have hseed : 3 ∣ 2^a+1 := by simpa using ha.nat_add_dvd_pow_add_pow 2 1
+  have hdiv := Nat.div_mul_cancel hseed
+  have reduced : ((2^a+1)/3)*4096*(∏ p ∈ T, (1+p)) = 2^(a+1)*847*(∏ p ∈ T, p) := by
+    apply (Nat.mul_left_inj (by decide : (3:ℕ)≠0)).mp
+    calc
+      ((2^a+1)/3)*4096*(∏ p ∈ T, (1+p))*3 =
+        (((2^a+1)/3)*3)*4096*(∏ p ∈ T, (1+p)) := by ring
+      _ = 6*2^a*847*(∏ p ∈ T, p) := by rw [hdiv]; exact norm
+      _ = 2^(a+1)*847*(∏ p ∈ T, p)*3 := by rw [pow_succ]; ring
+  have no3 (p : ℕ) (h : p∈T) : ¬3∣p := fun hd =>
+    n3 ((((hp p h).1.dvd_iff_eq (by decide : (3:ℕ)≠1)).mp hd) ▸ h)
+  have nprod : ¬3 ∣ ∏ p ∈ T, p := by
+    intro hd
+    obtain ⟨p,h,d⟩ := (Nat.prime_three.prime.dvd_finsetProd_iff _).mp hd
+    exact no3 p h d
+  have rhs : ¬ 3 ∣ 2^(a+1)*847*(∏ p ∈ T, p) := by
+    intro hd
+    rcases Nat.prime_three.dvd_mul.mp hd with hd|hd
+    · rcases Nat.prime_three.dvd_mul.mp hd with hd|hd
+      · exact (by decide : ¬3∣2) (Nat.prime_three.dvd_of_dvd_pow hd)
+      · exact (by decide : ¬3∣847) hd
+    · exact nprod hd
+  have one (p : ℕ) (h : p∈T) : p%3=1 := by
+    have h0 : p%3≠0 := fun hz => no3 p h (Nat.dvd_of_mod_eq_zero hz)
+    by_contra hn
+    have d : 3 ∣ 1+p := by omega
+    have du := d.trans (dvd_prod_of_mem (fun s : ℕ => 1+s) h)
+    exact rhs (reduced ▸ dvd_mul_of_dvd_right du _)
+  have oddp (p : ℕ) (h : p∈T) : Odd p :=
+    (hp p h).1.odd_of_ne_two (by have := (hp p h).2; omega)
+  have room := OMA.Core847Gap.binary_room (by decide : 512∣4096) (by decide : Odd 847) oddp reduced
+  have limit := OMA.Core847Bound.minimum_ratio (fun p h => ⟨(hp p h).1,one p h⟩)
+    n7 n11 n31 (dvd_refl 847) (by decide : 0<847) (by omega : 7≤a) norm
+  norm_num at limit
+
+/-- Cancellation of the four forced primes leaves the impossible residual balance. -/
+theorem exclusion_of_forced {a : ℕ} {S : Finset ℕ} (ha : Odd a)
+    (ps : ∀ p ∈ S, p.Prime ∧ 3≤p ∧ ¬p∣2^a*148225)
+    (bal : (∏ p ∈ (2^a*148225).primeFactors, (1+p^(2^a*148225).factorization p))*
+      (∏ p ∈ S, (1+p)) = 2*(2^a*148225)*(∏ p ∈ S, p))
+    (sub : ({3,13,31,61} : Finset ℕ)⊆S) : False := by
+  let F : Finset ℕ := {3,13,31,61}
+  let T := S\F
+  have hn := (OMA.ResidualNormalizedBalance.normalized ha.pos (by decide : Odd 148225) sub
+    (fun p hp => (ps p (sub hp)).1.pos) bal).2.2
+  let M := 148225*(∏ p ∈ F, p)
+  let N := 3*(∏ p ∈ (148225:ℕ).primeFactors, (1+p^(148225:ℕ).factorization p))*(∏ p ∈ F, (1+p))
+  have facts := OMA.Core148225Forcing.numerals
+  have num : N/M.gcd N=4096 := by
+    dsimp only [N,M,F]
+    rw [facts.1]
+    exact facts.2.2
+  have den : M/M.gcd N=847 := by
+    dsimp only [N,M,F]
+    rw [facts.1]
+    exact facts.2.1
+  change (2^a+1)*(N/M.gcd N)*(∏ p ∈ T, (1+p))=6*2^a*(M/M.gcd N)*(∏ p ∈ T, p) at hn
+  rw [num,den] at hn
+  have core_forbidden (p : ℕ) (d : p∣148225) : p∉T := fun h =>
+    (ps p (mem_sdiff.mp h).1).2.2 (dvd_mul_of_dvd_right d _)
+  exact residual_contradiction ha (fun p h => ⟨(ps p (mem_sdiff.mp h).1).1,
+      (ps p (mem_sdiff.mp h).1).2.1⟩)
+    (fun h => (mem_sdiff.mp h).2 (by decide))
+    (core_forbidden 7 (by decide)) (core_forbidden 11 (by decide))
+    (fun h => (mem_sdiff.mp h).2 (by decide)) hn
+
+/-- The core 5²·7²·11² admits no completion for any odd binary exponent. -/
+theorem exclusion {a c : ℕ} {S : Finset ℕ} (hc : c=148225) (ha : Odd a)
+    (ps : ∀ p ∈ S, p.Prime ∧ 3≤p ∧ ¬p∣2^a*c)
+    (bal : (∏ p ∈ (2^a*c).primeFactors, (1+p^(2^a*c).factorization p))*
+      (∏ p ∈ S, (1+p)) = 2*(2^a*c)*(∏ p ∈ S, p)) : False := by
+  subst c
+  apply exclusion_of_forced ha ps bal
+  apply OMA.Core148225Forcing.forced ha.pos ha (fun p hp => (ps p hp).1)
+  rw [OMA.ResidualNormalizedBalance.sigma_pow_mul ha.pos (by decide : Odd 148225)] at bal
+  simpa only [OMA.Core148225Forcing.numerals.1] using bal
+
+end OMA.Core148225
+
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H1_R1_H2_R1_H1_R1_H2_R2
 
 def H1 : Prop :=
   ∀ c : ℕ, Odd c → (∀ t ∈ c.primeFactors, 2 ≤ c.factorization t) →
-    (∃ t ∈ c.primeFactors, t % 3 ≠ 1) → c ≠ 121 → c ≠ 1089 →
+    (∃ t ∈ c.primeFactors, t % 3 ≠ 1) → c ≠ 121 → c ≠ 1089 → c ≠ 148225 →
     ∀ m : ℕ, ∃ L : ℕ, ∀ (a : ℕ) (S : Finset ℕ),
     let b := 2^a*c
     let u := ∏ t ∈ b.primeFactors, (1+t^b.factorization t)
-    let F := S ∩ ({3,5,7,11,31,61} : Finset ℕ)
+    let F := S ∩ ({3,5,7,11,13,31,61} : Finset ℕ)
     let T := S \ F
     let M := c*(∏ t ∈ F,t)
     let N := 3*(∏ t ∈ c.primeFactors,(1+t^c.factorization t))*(∏ t ∈ F,(1+t))
@@ -941,11 +1077,11 @@ def H1 : Prop :=
 
 def H2 : Prop :=
   ∀ c : ℕ, Odd c → (∀ t ∈ c.primeFactors, 2 ≤ c.factorization t) →
-    (∃ t ∈ c.primeFactors, t % 3 ≠ 1) → c ≠ 121 → c ≠ 1089 →
+    (∃ t ∈ c.primeFactors, t % 3 ≠ 1) → c ≠ 121 → c ≠ 1089 → c ≠ 148225 →
     ∀ m : ℕ, ∃ L : ℕ, ∀ (a : ℕ) (S : Finset ℕ),
     let b := 2^a*c
     let u := ∏ t ∈ b.primeFactors, (1+t^b.factorization t)
-    let F := S ∩ ({3,5,7,11,31,61} : Finset ℕ)
+    let F := S ∩ ({3,5,7,11,13,31,61} : Finset ℕ)
     let T := S \ F
     let M := c*(∏ t ∈ F,t)
     let N := 3*(∏ t ∈ c.primeFactors,(1+t^c.factorization t))*(∏ t ∈ F,(1+t))
@@ -965,29 +1101,33 @@ def H2 : Prop :=
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H1_R1_H2_R1_H1_R1.H2 := by
   classical
   intro h1 h2 c hc mult mixed m
-  by_cases already : c = 121 ∨ c = 1089
+  by_cases already : (c = 121 ∨ c = 1089) ∨ c = 148225
   · refine ⟨0,?_⟩
     intro a S
     dsimp only
     intro ha _ sub primes bal parity _ comp
-    exact False.elim ((OMA.FixedCores121And1089.exclusion already (Nat.odd_iff.mpr parity)
-      (fun t ht => ⟨(primes t ht).1,(Finset.mem_Icc.mp (sub ht)).1,(primes t ht).2⟩) bal))
-  have c121 : c ≠ 121 := fun e => already (Or.inl e)
-  have c1089 : c ≠ 1089 := fun e => already (Or.inr e)
-  obtain ⟨B,hB⟩ := h1 c hc mult mixed c121 c1089 m
-  obtain ⟨C,hC⟩ := h2 c hc mult mixed c121 c1089 m
+    have support (t : ℕ) (ht : t ∈ S) : t.Prime ∧ 3 ≤ t ∧ ¬ t ∣ 2^a*c :=
+      ⟨(primes t ht).1,(Finset.mem_Icc.mp (sub ht)).1,(primes t ht).2⟩
+    exact False.elim (already.elim
+      (fun hc => OMA.FixedCores121And1089.exclusion hc (Nat.odd_iff.mpr parity) support bal)
+      (fun hc => OMA.Core148225.exclusion hc (Nat.odd_iff.mpr parity) support bal))
+  have c121 : c ≠ 121 := fun e => already (Or.inl (Or.inl e))
+  have c1089 : c ≠ 1089 := fun e => already (Or.inl (Or.inr e))
+  have c148225 : c ≠ 148225 := fun e => already (Or.inr e)
+  obtain ⟨B,hB⟩ := h1 c hc mult mixed c121 c1089 c148225 m
+  obtain ⟨C,hC⟩ := h2 c hc mult mixed c121 c1089 c148225 m
   refine ⟨max B C,?_⟩
   intro a S
   dsimp only
   intro ha four sub primes bal parity count comp p r hp hr hpr hlo hhi q hq
-  let F := S ∩ ({3,5,7,11,31,61} : Finset ℕ)
+  let F := S ∩ ({3,5,7,11,13,31,61} : Finset ℕ)
   let T := S \ F
   let M := c*(∏ t ∈ F,t)
   let N := 3*(∏ t ∈ c.primeFactors,(1+t^c.factorization t))*(∏ t ∈ F,(1+t))
   let D := M/(M.gcd N)
   let V := N/(M.gcd N)
   have Fsub : F ⊆ S := Finset.inter_subset_left
-  have pout {s : ℕ} (hs : s ∈ ({3,5,7,11,31,61} : Finset ℕ)) : s ∉ T := by
+  have pout {s : ℕ} (hs : s ∈ ({3,5,7,11,13,31,61} : Finset ℕ)) : s ∉ T := by
     intro h
     exact (Finset.mem_sdiff.mp h).2 (Finset.mem_inter.mpr ⟨(Finset.mem_sdiff.mp h).1,hs⟩)
   have primeT (s : ℕ) (hs : s ∈ T) : s.Prime := (primes s (Finset.mem_sdiff.mp hs).1).1
@@ -1011,7 +1151,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H1_R1_H2_
         intro e
         have hdiv : 3 ∣ s := Nat.dvd_of_mod_eq_zero e
         have eq : 3 = s := (Nat.dvd_prime (primeT s hs)).mp hdiv |>.resolve_left (by decide)
-        exact (pout (show 3 ∈ ({3,5,7,11,31,61} : Finset ℕ) by decide)) (eq ▸ hs)
+        exact (pout (show 3 ∈ ({3,5,7,11,13,31,61} : Finset ℕ) by decide)) (eq ▸ hs)
       omega
     have price (cap : D∣847) : 43579264*D ≤ 8980335*V :=
       OMA.Core847Bound.minimum_ratio (fun s hs => ⟨primeT s hs,good s hs⟩)
