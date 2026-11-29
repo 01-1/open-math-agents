@@ -47,6 +47,24 @@ app_token() {  # mint an installation token for this repository from the App's k
   return 0
 }
 app_token
+# GitHub's job timeout includes standby. The shell keeps its PID across an exec
+# reload, including a reload from a version that did not export the job start.
+if [ -z "${MERGER_JOB_START:-}" ]; then
+  MERGER_JOB_START=$(date -u +%s)
+  STEP_AGE=$(ps -o etimes= -p "$$" 2>/dev/null | tr -d ' ')
+  if [[ "$STEP_AGE" =~ ^[0-9]+$ ]]; then MERGER_JOB_START=$(( MERGER_JOB_START - STEP_AGE )); fi
+  if [[ ${GITHUB_RUN_ID:-} =~ ^[0-9]+$ && ${GITHUB_RUN_ATTEMPT:-} =~ ^[0-9]+$ ]]; then
+    # The run's creation time can precede runner assignment by hours. Use this
+    # attempt's merge job, including checkout. One read for the life of the job.
+    JOB_STARTED=$(gh api "repos/$REPO/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+      --jq '[.jobs[] | select(.name == "merge") | .started_at] | if length == 1 then .[0] else empty end' 2>/dev/null) || JOB_STARTED=""
+    if [ -n "$JOB_STARTED" ]; then
+      JOB_EPOCH=$(date -u -d "$JOB_STARTED" +%s 2>/dev/null) || JOB_EPOCH=""
+      if [[ "$JOB_EPOCH" =~ ^[1-9][0-9]*$ ]] && (( JOB_EPOCH <= MERGER_JOB_START )); then MERGER_JOB_START=$JOB_EPOCH; fi
+    fi
+  fi
+  export MERGER_JOB_START
+fi
 export CREDIT_RETRY_FILE="$ROOT/credit_retry.txt"; touch "$CREDIT_RETRY_FILE"
 # Credit ledger: credit.sh appends a line per merge (tools/ledger_entry.py), tools/ledger_post.sh sends them to the site.
 export LEDGER_FILE="$ROOT/ledger.jsonl"; touch "$LEDGER_FILE"
@@ -101,6 +119,11 @@ else
   START=$(date -u +%s); END=$(( START + ${MERGER_SECONDS:-20400} ))   # 5 h 40 min, under the 6 h job limit
   BPID=""; LAST_BACKLOG=0; LAST_SCAN=0
 fi
+# START stays the actual takeover time for the discovery window. Cap only the
+# shutdown deadline, including one inherited from an older dispatcher.
+JOB_END=$(( MERGER_JOB_START + ${MERGER_SECONDS:-20400} ))
+if (( END > JOB_END )); then END=$JOB_END; fi
+echo "merger: job deadline $(date -u -d "@$END" +%FT%TZ)"
 touch "$ROOT/queue.tsv"
 SLOTS=${SLOTS:-32}; declare -A SPID; LAST_REFRESH=0; LAST_OLD=0; OLDJOBS=1; LAST_CREDIT=0; REQ_SHA=""; LAST_PENDING=0; CPID=""
 wait_slots() { local i; for i in $(seq 1 "$SLOTS"); do [ -n "${SPID[$i]:-}" ] && wait "${SPID[$i]}" 2>/dev/null; SPID[$i]=""; done; }
