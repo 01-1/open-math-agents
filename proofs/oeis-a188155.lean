@@ -10,7 +10,7 @@ theorem term (w : Profile) (h : w.2.1 ≤ 9 ∧ w.2.2 ≤ 9) (k : ℕ) :
   obtain ⟨c, a, b⟩ := w
   obtain ⟨ha, hb⟩ := h
   simp only at ha hb
-  simp only [placed, Nat.cast_sub (show a ≤ k + 9 by omega), Nat.cast_sub (show a ≤ k + 10 by omega), Nat.cast_sub (show a ≤ k + 11 by omega), Nat.cast_sub (show a ≤ k + 12 by omega), Nat.cast_sub (show b ≤ k + 9 by omega), Nat.cast_sub (show b ≤ k + 10 by omega), Nat.cast_sub (show b ≤ k + 11 by omega), Nat.cast_sub (show b ≤ k + 12 by omega)]
+  simp (disch := omega) only [placed, Nat.cast_sub]
   push_cast
   ring
 
@@ -38,11 +38,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a188155.main := by
   refine ⟨fun n => ?_, P188155.rec2⟩
   rcases Nat.lt_or_ge n 12 with hn | hn
   · interval_cases n <;> decide +kernel
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 12 := ⟨n - 12, by omega⟩
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 12 ≤ n)
     have hr := P188155.rec2 k
     have hz : numerator (k + 12) = 0 := by
       unfold numerator
       split_ifs <;> first | omega | rfl
-    simp only [lag, show 0 ≤ k + 12 by omega, show 1 ≤ k + 12 by omega, show 2 ≤ k + 12 by omega, show 3 ≤ k + 12 by omega, if_true, Nat.sub_zero, show k + 12 - 1 = k + 11 by omega, show k + 12 - 2 = k + 10 by omega, show k + 12 - 3 = k + 9 by omega]
+    simp (disch := omega) only [lag, if_true, Nat.sub_zero, show k + 12 - 1 = k + 11 by omega, show k + 12 - 2 = k + 10 by omega, show k + 12 - 3 = k + 9 by omega, if_pos, if_neg]
     rw [hz]
     linarith

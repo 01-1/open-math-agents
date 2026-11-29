@@ -36,11 +36,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a188787.main := by
   refine ⟨fun n => ?_, P188787.rec2⟩
   rcases Nat.lt_or_ge n 8 with hn | hn
   · interval_cases n <;> decide +kernel
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 8 ≤ n)
-    have hr := P188787.rec2 k
-    have hz : numerator (k + 8) = 0 := by
-      unfold numerator
-      split_ifs <;> first | omega | rfl
-    simp (disch := omega) only [lag, if_true, Nat.sub_zero, show k + 8 - 1 = k + 7 by omega, show k + 8 - 2 = k + 6 by omega, show k + 8 - 3 = k + 5 by omega, show k + 8 - 4 = k + 4 by omega, show k + 8 - 5 = k + 3 by omega, if_pos, if_neg]
-    rw [hz]
-    linarith
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 8 := ⟨n - 8, by omega⟩
+    simp [lag, numerator]
+    linarith [P188787.rec2 k]
