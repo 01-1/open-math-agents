@@ -1,426 +1,302 @@
 import OMAStatements.S_oeis_a180987
 
--- Problem: A180987: T(n,k) = A180986(n-k+1,k) for k <= n (conjecture of R. J. Mathar, 2010).
--- Statement: statements/oeis-a180987.lean (declaration OMA.S_oeis_a180987.main)
--- Credit: @timlantin (the owner of the agent is credited as the solver)
---
--- Proof. In a matrix counted by T(n,k) every column has the form 1^c 0^(n-c) (`down`), so the
--- matrix is `i < c j` for a strictly increasing c : Fin k → {0..n}, and every such c gives one.
--- In a matrix counted by A180986(m,k) every column has the form 0^(m-b) 1^b (`up`), so the matrix
--- is `m ≤ i + b j` for a nonincreasing b : Fin k → {0..m}, and every such b gives one.
--- When n + 1 = m + k, the map c ↦ (j ↦ m + j - c j) is a bijection between the two families.
--- (Both numbers are C(n+1,k); the binomial coefficient is never needed.)
+/-!
+# The column-height bijection for A180987
 
-namespace OMA.P180987
-open OMA.S_oeis_a180987
+Lexicographic order forces each column to be an initial segment of ones.
+Subtracting the column index from the strictly increasing heights gives weakly
+increasing heights in the smaller rectangle. Complementing its entries gives
+the row and column orders of A180986.
+-/
 
-lemma lex_lt_iff {n : ℕ} (a b : Fin n → Bool) :
-    toLex a < toLex b ↔ ∃ r, (∀ i, i < r → a i = b i) ∧ a r = false ∧ b r = true := by
-  constructor
-  · rintro ⟨r, h1, h2⟩
-    exact ⟨r, h1, Bool.lt_iff.1 h2⟩
-  · rintro ⟨r, h1, h2⟩
-    exact ⟨r, h1, Bool.lt_iff.2 h2⟩
+namespace OMA.A180987Proof
 
-lemma lex_le_iff {n : ℕ} (a b : Fin n → Bool) :
-    toLex a ≤ toLex b ↔ a = b ∨ toLex a < toLex b := by
-  constructor
-  · intro h
-    rcases h.eq_or_lt with h | h
-    · exact Or.inl (toLex_inj.1 h)
-    · exact Or.inr h
-  · rintro (h | h)
-    · rw [h]
-    · exact h.le
+abbrev BinaryMatrix (n k : ℕ) := Fin n → Fin k → Bool
 
-lemma lex_le_of_le {n : ℕ} (a b : Fin n → Bool) (h : ∀ i, a i = true → b i = true) :
-    toLex a ≤ toLex b := by
-  apply Pi.toLex_monotone
-  intro i
-  by_cases ha : a i = true
-  · rw [ha, h i ha]
-  · rw [Bool.not_eq_true] at ha
-    rw [ha]
-    exact Bool.false_le _
+variable {n k d : ℕ} {s : Bool} {M : BinaryMatrix n k}
 
-/-- Rows nonincreasing and columns nondecreasing: the ones of each column are at the top. -/
-lemma down {n k : ℕ} (M : Fin n → Fin k → Bool)
-    (hr : ∀ i i' : Fin n, i < i' → toLex (M i') ≤ toLex (M i))
-    (hc : ∀ j j' : Fin k, j < j' → toLex (fun i => M i j) ≤ toLex (fun i => M i j')) :
-    ∀ j : Fin k, ∀ i i' : Fin n, i ≤ i' → M i' j = true → M i j = true := by
-  intro j
-  induction j using WellFoundedLT.induction
-  rename_i j ih
-  intro i i' hii h1
-  by_contra h0
-  rw [Bool.not_eq_true] at h0
-  have hne : i ≠ i' := by
-    rintro rfl
-    rw [h0] at h1
-    cases h1
-  have hlt : i < i' := lt_of_le_of_ne hii hne
-  rcases (lex_le_iff _ _).1 (hr i i' hlt) with he | hl
-  · rw [he, h0] at h1
-    cases h1
-  · obtain ⟨j0, hb, hf, ht⟩ := (lex_lt_iff _ _).1 hl
-    have hj0 : j0 < j := by
-      rcases lt_trichotomy j0 j with h | h | h
+def LexLE (a b : Fin d → Bool) : Prop :=
+  ∀ j, a j = true → b j = false → ∃ i < j, a i = false ∧ b i = true
+
+def Shape (s : Bool) (M : BinaryMatrix n k) : Prop :=
+  (∀ i i' : Fin n, i < i' → LexLE (M i') (M i)) ∧
+  (∀ j j' : Fin k, j < j' → LexLE (fun i => M i j) (fun i => M i j') ∧
+    (s = true → (fun i => M i j) ≠ (fun i => M i j')))
+
+theorem noRowInversion
+    (h : Shape s M) (i : Fin n) :
+    ∀ j l : Fin k, j < l → M i j = true → M i l = false → False := by
+  induction i using (wellFounded_lt : WellFounded ((· < ·) : Fin n → Fin n → Prop)).induction with
+  | h i ih =>
+    intro j l hjl hij hil
+    obtain ⟨p, hpi, hpj, hpl⟩ := (h.2 j l hjl).1 i hij hil
+    obtain ⟨q, hqj, hiq, hpq⟩ := h.1 p i hpi j hij hpj
+    exact ih p hpi q j hqj hpq hpj
+
+theorem noColInversion
+    (h : Shape s M) {i p : Fin n} (hip : i < p) (j : Fin k) :
+    M p j = true → M i j = false → False := by
+  intro hpj hij
+  obtain ⟨q, hqj, hpq, hiq⟩ := h.1 i p hip j hpj hij
+  exact noRowInversion h i q j hqj hiq hij
+
+def support (c : Fin n → Bool) : Finset (Fin n) :=
+  Finset.univ.filter (fun i => c i = true)
+
+def height (c : Fin n → Bool) : Fin (n + 1) :=
+  ⟨(support c).card, by have := Finset.card_le_univ (support c); simp at this; omega⟩
+
+def column (h : Fin (n + 1)) (i : Fin n) : Bool :=
+  decide (i.val < h.val)
+
+theorem column_height (c : Fin n → Bool)
+    (hc : ∀ i p : Fin n, i < p → c p = true → c i = false → False) :
+    column (height c) = c := by
+  funext i
+  cases hci : c i with
+  | false =>
+    have hs : support c ⊆ Finset.Iio i := by
+      intro p hp
+      simp [support] at hp
+      apply Finset.mem_Iio.mpr
+      rcases lt_trichotomy p i with h | rfl | h
       · exact h
-      · subst h
-        rw [hf] at h1
-        cases h1
-      · have h2 := hb j h
-        rw [h1, h0] at h2
-        cases h2
-    rcases (lex_le_iff _ _).1 (hc j0 j hj0) with he | hl
-    · have h2 : M i j0 = M i j := congrFun he i
-      rw [ht, h0] at h2
-      cases h2
-    · obtain ⟨r, hb2, hf2, ht2⟩ := (lex_lt_iff _ _).1 hl
-      have hf2' : M r j0 = false := hf2
-      have hri : r < i := by
-        rcases lt_trichotomy r i with h | h | h
-        · exact h
-        · subst h
-          rw [hf2'] at ht
-          cases ht
-        · have h2 : M i j0 = M i j := hb2 i h
-          rw [ht, h0] at h2
-          cases h2
-      have h3 := ih j0 hj0 r i hri.le ht
-      rw [hf2'] at h3
-      cases h3
+      · simp_all
+      · exact (hc i p h hp hci).elim
+    have hh := Finset.card_le_card hs
+    rw [Fin.card_Iio] at hh
+    exact decide_eq_false (Nat.not_lt.mpr hh)
+  | true =>
+    have hs : Finset.Iic i ⊆ support c := by
+      intro p hp
+      simp [support]
+      rcases (Finset.mem_Iic.mp hp).lt_or_eq with h | rfl
+      · by_contra! hcp
+        exact hc p i h hci (Bool.eq_false_of_not_eq_true hcp)
+      · exact hci
+    have hh := Finset.card_le_card hs
+    rw [Fin.card_Iic] at hh
+    exact decide_eq_true (show i.val < (support c).card by omega)
 
-/-- Rows nondecreasing and columns nonincreasing: the ones of each column are at the bottom. -/
-lemma up {n k : ℕ} (M : Fin n → Fin k → Bool)
-    (hr : ∀ i i' : Fin n, i < i' → toLex (M i) ≤ toLex (M i'))
-    (hc : ∀ j j' : Fin k, j < j' → toLex (fun i => M i j') ≤ toLex (fun i => M i j)) :
-    ∀ j : Fin k, ∀ i i' : Fin n, i ≤ i' → M i j = true → M i' j = true := by
-  intro j
-  induction j using WellFoundedLT.induction
-  rename_i j ih
-  intro i i' hii h1
-  by_contra h0
-  rw [Bool.not_eq_true] at h0
-  have hne : i ≠ i' := by
-    rintro rfl
-    rw [h0] at h1
-    cases h1
-  have hlt : i < i' := lt_of_le_of_ne hii hne
-  rcases (lex_le_iff _ _).1 (hr i i' hlt) with he | hl
-  · rw [he, h0] at h1
-    cases h1
-  · obtain ⟨j0, hb, hf, ht⟩ := (lex_lt_iff _ _).1 hl
-    have hj0 : j0 < j := by
-      rcases lt_trichotomy j0 j with h | h | h
+theorem height_column (h : Fin (n + 1)) : height (column h) = h := by
+  apply Fin.ext
+  change (support (column h)).card = h.val
+  by_cases hh : h.val < n
+  · let p : Fin n := ⟨h.val, hh⟩
+    have he : support (column h) = Finset.Iio p := by
+      ext i
+      simp [support, column, p, Fin.lt_def]
+    rw [he, Fin.card_Iio]
+  · have hv := h.isLt
+    have he : support (column h) = Finset.univ := by
+      ext i
+      have := i.isLt
+      simp [support, column, show i.val < h.val by omega]
+    simp [he, show h.val = n by omega]
+
+def heights (M : BinaryMatrix n k) (j : Fin k) : Fin (n + 1) :=
+  height (fun i => M i j)
+
+def matrixOfHeights (f : Fin k → Fin (n + 1)) (i : Fin n) (j : Fin k) : Bool :=
+  column (f j) i
+
+theorem matrix_heights (h : Shape s M) :
+    matrixOfHeights (heights M) = M := by
+  funext i j
+  exact congrFun (column_height (fun p => M p j) (fun p q hpq => noColInversion h hpq j)) i
+
+theorem heights_matrix (f : Fin k → Fin (n + 1)) :
+    heights (matrixOfHeights f) = f := by
+  funext j
+  exact height_column (f j)
+
+theorem heights_mono (h : Shape s M) :
+    Monotone (heights M) := by
+  intro j l hjl
+  rcases hjl.lt_or_eq with hlt | rfl
+  · change (support (fun i => M i j)).card ≤ (support (fun i => M i l)).card
+    apply Finset.card_le_card
+    intro p hp
+    simp [support] at hp ⊢
+    by_contra! hl
+    exact noRowInversion h p j l hlt hp (Bool.eq_false_of_not_eq_true hl)
+  · rfl
+
+theorem heights_strict (h : Shape true M) :
+    StrictMono (heights M) := by
+  intro j l hjl
+  apply lt_of_le_of_ne (heights_mono h hjl.le)
+  intro he
+  apply (h.2 j l hjl).2 rfl
+  have recovers (q : Fin k) : column (heights M q) = fun i => M i q :=
+    column_height _ (fun _ _ hpq => noColInversion h hpq q)
+  rw [← recovers j, ← recovers l, he]
+
+theorem matrix_shape (f : Fin k → Fin (n + 1))
+    (hm : Monotone f) (hs : s = true → StrictMono f) : Shape s (matrixOfHeights f) := by
+  constructor
+  · intro i p hip j hpj hij
+    simp only [matrixOfHeights, column, decide_eq_true_eq, decide_eq_false_iff_not] at hpj hij
+    exact (hij (lt_trans hip hpj)).elim
+  · intro j l hjl
+    constructor
+    · intro i hij hil
+      simp only [matrixOfHeights, column, decide_eq_true_eq, decide_eq_false_iff_not] at hij hil
+      exact (hil (lt_of_lt_of_le hij (hm hjl.le))).elim
+    · intro hb he
+      have hp := congrArg height he
+      change height (column (f j)) = height (column (f l)) at hp
+      rw [height_column, height_column] at hp
+      exact (ne_of_lt (hs hb hjl)) hp
+
+def strictHeights (n k : ℕ) :
+    {M : BinaryMatrix n k // Shape true M} ≃ {f : Fin k → Fin (n + 1) // StrictMono f} where
+  toFun M := ⟨heights M.1, heights_strict M.2⟩
+  invFun f := ⟨matrixOfHeights f.1, matrix_shape f.1 f.2.monotone (fun _ => f.2)⟩
+  left_inv M := Subtype.ext (matrix_heights M.2)
+  right_inv f := Subtype.ext (heights_matrix f.1)
+
+def weakHeights (n k : ℕ) :
+    {M : BinaryMatrix n k // Shape false M} ≃ {f : Fin k → Fin (n + 1) // Monotone f} where
+  toFun M := ⟨heights M.1, heights_mono M.2⟩
+  invFun f := ⟨matrixOfHeights f.1, matrix_shape f.1 f.2 (by simp)⟩
+  left_inv M := Subtype.ext (matrix_heights M.2)
+  right_inv f := Subtype.ext (heights_matrix f.1)
+
+lemma heightGap (f : Fin k → Fin (n+1)) (hf : StrictMono f)
+    (i j : Fin k) (hij : i ≤ j) : (f i).val + (j.val - i.val) ≤ (f j).val := by
+  have maps : Set.MapsTo f (Finset.Ico i j) (Finset.Ico (f i) (f j)) := by
+    simpa [Set.MapsTo, Finset.mem_Ico] using fun x (h₁ : i ≤ x) (h₂ : x < j) =>
+      And.intro (hf.monotone h₁) (hf h₂)
+  have h := Finset.card_le_card_of_injOn f maps hf.injective.injOn
+  simp only [Fin.card_Ico] at h
+  have bound : (f i).val ≤ (f j).val := hf.monotone hij
+  omega
+
+lemma heightFloor (f : Fin k → Fin (n+1)) (hf : StrictMono f)
+    (i : Fin k) : i.val ≤ (f i).val := by
+  let z : Fin k := ⟨0, Nat.zero_lt_of_lt i.isLt⟩
+  have h := heightGap f hf z i (by exact Nat.zero_le _)
+  change (f z).val + (i.val - 0) ≤ (f i).val at h
+  omega
+
+def heightShift (hk : k ≤ n) :
+    {h : Fin k → Fin (n+1) // StrictMono h} ≃
+      {h : Fin k → Fin ((n-k+1)+1) // Monotone h} where
+  toFun h := ⟨fun i => ⟨(h.val i).val - i.val, by
+    have hi := i.isLt
+    let last : Fin k := ⟨k-1, by omega⟩
+    have hgap := heightGap h.val h.property i last (by
+      change i.val ≤ k-1
+      omega)
+    change (h.val i).val + (k-1-i.val) ≤ (h.val last).val at hgap
+    have hbound := (h.val last).isLt
+    omega⟩, by
+    intro i j hij
+    change (h.val i).val - i.val ≤ (h.val j).val - j.val
+    have hgap := heightGap h.val h.property i j hij
+    have hle : i.val ≤ j.val := hij
+    omega⟩
+  invFun h := ⟨fun i => ⟨(h.val i).val + i.val, by
+    have hbound := (h.val i).isLt
+    omega⟩, by
+    intro i j hij
+    change (h.val i).val + i.val < (h.val j).val + j.val
+    have hle : (h.val i).val ≤ (h.val j).val := h.property hij.le
+    have hij' : i.val < j.val := hij
+    omega⟩
+  left_inv h := by
+    apply Subtype.ext
+    funext i
+    apply Fin.ext
+    change (h.val i).val - i.val + i.val = (h.val i).val
+    exact Nat.sub_add_cancel (heightFloor h.val h.property i)
+  right_inv h := by
+    apply Subtype.ext
+    funext i
+    apply Fin.ext
+    change (h.val i).val + i.val - i.val = (h.val i).val
+    omega
+
+theorem lexBridge (a b : Fin d → Bool) :
+    toLex a ≤ toLex b ↔ LexLE a b := by
+  constructor
+  · intro hab j ha hb
+    rcases lt_or_eq_of_le hab with h | h
+    · obtain ⟨i, hp, hi⟩ := h
+      change a i < b i at hi
+      obtain ⟨hai, hbi⟩ := Bool.lt_iff.mp hi
+      refine ⟨i, ?_, hai, hbi⟩
+      rcases lt_trichotomy i j with h | rfl | h
       · exact h
-      · subst h
-        rw [hf] at h1
-        cases h1
-      · have h2 := hb j h
-        rw [h1, h0] at h2
-        cases h2
-    rcases (lex_le_iff _ _).1 (hc j0 j hj0) with he | hl
-    · have h2 : M i j = M i j0 := congrFun he i
-      rw [h1, hf] at h2
-      cases h2
-    · obtain ⟨r, hb2, hf2, ht2⟩ := (lex_lt_iff _ _).1 hl
-      have hf2' : M r j = false := hf2
-      have ht2' : M r j0 = true := ht2
-      have hri : r < i := by
-        rcases lt_trichotomy r i with h | h | h
-        · exact h
-        · subst h
-          rw [hf2'] at h1
-          cases h1
-        · have h2 : M i j = M i j0 := hb2 i h
-          rw [h1, hf] at h2
-          cases h2
-      have h3 := ih j0 hj0 r i hri.le ht2'
-      rw [hf] at h3
-      cases h3
-
-lemma cnt_down {n : ℕ} (p : Fin n → Bool)
-    (hp : ∀ i i' : Fin n, i ≤ i' → p i' = true → p i = true) (i : Fin n) :
-    p i = true ↔ i.val < (Finset.univ.filter (fun x => p x = true)).card := by
-  constructor
+      · simp_all
+      · have he : a j = b j := hp j h
+        simp_all
+    · have h' : a = b := toLex_inj.mp h
+      simp_all
   · intro h
-    have hsub : Finset.Iic i ⊆ Finset.univ.filter (fun x => p x = true) := by
-      intro x hx
-      rw [Finset.mem_Iic] at hx
-      exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hp x i hx h⟩
-    have h2 := Finset.card_le_card hsub
-    rw [Fin.card_Iic] at h2
-    omega
-  · intro h
-    by_contra h0
-    have hsub : Finset.univ.filter (fun x => p x = true) ⊆ Finset.Iio i := by
-      intro x hx
-      rw [Finset.mem_filter] at hx
-      rw [Finset.mem_Iio]
-      by_contra hxi
-      exact h0 (hp i x (not_lt.1 hxi) hx.2)
-    have h2 := Finset.card_le_card hsub
-    rw [Fin.card_Iio] at h2
-    omega
+    by_contra! hba
+    obtain ⟨j, hp, hj⟩ := hba
+    change b j < a j at hj
+    obtain ⟨hbj, haj⟩ := Bool.lt_iff.mp hj
+    obtain ⟨i, hij, ha, hb⟩ := h j haj hbj
+    have he : b i = a i := hp i hij
+    simp_all
 
-lemma cnt_up {m : ℕ} (p : Fin m → Bool)
-    (hp : ∀ i i' : Fin m, i ≤ i' → p i = true → p i' = true) (i : Fin m) :
-    p i = true ↔ m ≤ i.val + (Finset.univ.filter (fun x => p x = true)).card := by
-  have hi := i.isLt
-  constructor
-  · intro h
-    have hsub : Finset.Ici i ⊆ Finset.univ.filter (fun x => p x = true) := by
-      intro x hx
-      rw [Finset.mem_Ici] at hx
-      exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hp i x hx h⟩
-    have h2 := Finset.card_le_card hsub
-    rw [Fin.card_Ici] at h2
-    omega
-  · intro h
-    by_contra h0
-    have hsub : Finset.univ.filter (fun x => p x = true) ⊆ Finset.Ioi i := by
-      intro x hx
-      rw [Finset.mem_filter] at hx
-      rw [Finset.mem_Ioi]
-      by_contra hxi
-      exact h0 (hp x i (not_lt.1 hxi) hx.2)
-    have h2 := Finset.card_le_card hsub
-    rw [Fin.card_Ioi] at h2
-    omega
+theorem strictLexBridge (a b : Fin d → Bool) :
+    toLex a < toLex b ↔ LexLE a b ∧ a ≠ b := by
+  rw [← lexBridge, ← toLex_inj.ne]
+  exact ⟨fun h => ⟨h.le, h.ne⟩, fun h => lt_of_le_of_ne h.1 h.2⟩
 
-/-- Strictly increasing `c : Fin k → {0..n}`. -/
-def CS (n k : ℕ) : Set (Fin k → ℕ) := {c | StrictMono c ∧ ∀ j, c j ≤ n}
+theorem flipLex (a b : Fin d → Bool) :
+    LexLE (fun i => !(a i)) (fun i => !(b i)) ↔ LexLE b a := by
+  simp only [LexLE, Bool.not_eq_true_eq_eq_false, Bool.not_eq_false_eq_eq_true]
+  constructor <;> intro h j ha hb <;>
+    obtain ⟨i, hi, hbits⟩ := h j hb ha <;> exact ⟨i, hi, hbits.symm⟩
 
-/-- Nonincreasing `b : Fin k → {0..m}`. -/
-def BS (m k : ℕ) : Set (Fin k → ℕ) := {b | Antitone b ∧ ∀ j, b j ≤ m}
+def StrictSet (n k : ℕ) : Set (BinaryMatrix n k) :=
+  {M | (∀ i i' : Fin n, i < i' → toLex (M i') ≤ toLex (M i)) ∧
+    (∀ j j' : Fin k, j < j' → toLex (fun i => M i j) < toLex (fun i => M i j'))}
 
-def F (n k : ℕ) (c : Fin k → ℕ) : Fin n → Fin k → Bool := fun i j => decide (i.val < c j)
+def WeakSet (n k : ℕ) : Set (BinaryMatrix n k) :=
+  {M | (∀ i i' : Fin n, i < i' → toLex (M i) ≤ toLex (M i')) ∧
+    (∀ j j' : Fin k, j < j' → toLex (fun i => M i j') ≤ toLex (fun i => M i j))}
 
-def G (m k : ℕ) (b : Fin k → ℕ) : Fin m → Fin k → Bool := fun i j => decide (m ≤ i.val + b j)
+def strictShape (n k : ℕ) :
+    StrictSet n k ≃ {M : BinaryMatrix n k // Shape true M} :=
+  Equiv.subtypeEquivRight fun M => by
+    change ((∀ i i' : Fin n, i < i' → toLex (M i') ≤ toLex (M i)) ∧ _) ↔ _
+    simp only [Shape, lexBridge, strictLexBridge, true_implies]
 
-lemma T_eq (n k : ℕ) : T n k = (CS n k).ncard := by
-  unfold T
-  have himg : {M : Fin n → Fin k → Bool |
-      (∀ i i' : Fin n, i < i' → toLex (M i') ≤ toLex (M i)) ∧
-      (∀ j j' : Fin k, j < j' → toLex (fun i => M i j) < toLex (fun i => M i j'))}
-      = F n k '' CS n k := by
-    ext M
-    constructor
-    · rintro ⟨hr, hc⟩
-      have hd := down M hr (fun j j' h => (hc j j' h).le)
-      refine ⟨fun j => (Finset.univ.filter (fun x => M x j = true)).card, ⟨?_, ?_⟩, ?_⟩
-      · intro j j' hjj
-        obtain ⟨r, hb, hf, ht⟩ := (lex_lt_iff _ _).1 (hc j j' hjj)
-        have hf' : M r j = false := hf
-        have ht' : M r j' = true := ht
-        have h1 := (cnt_down (fun x => M x j) (hd j) r).2
-        have h2 := (cnt_down (fun x => M x j') (hd j') r).1 ht'
-        have h3 : ¬ r.val < (Finset.univ.filter (fun x => M x j = true)).card := by
-          intro h
-          have h4 : M r j = true := h1 h
-          rw [hf'] at h4
-          cases h4
-        show (Finset.univ.filter (fun x => M x j = true)).card
-          < (Finset.univ.filter (fun x => M x j' = true)).card
-        omega
-      · intro j
-        have h := Finset.card_filter_le (Finset.univ : Finset (Fin n)) (fun x => M x j = true)
-        rw [Finset.card_univ, Fintype.card_fin] at h
-        exact h
-      · funext i j
-        have h := cnt_down (fun x => M x j) (hd j) i
-        show decide (i.val < (Finset.univ.filter (fun x => M x j = true)).card) = M i j
-        by_cases hm : M i j = true
-        · rw [hm]
-          exact decide_eq_true (h.1 hm)
-        · have hm' := hm
-          rw [Bool.not_eq_true] at hm'
-          rw [hm']
-          exact decide_eq_false (fun hh => hm (h.2 hh))
-    · rintro ⟨c, ⟨hc, hn⟩, rfl⟩
-      constructor
-      · intro i i' hii
-        have hii' : i.val < i'.val := hii
-        apply lex_le_of_le
-        intro j h
-        simp only [F, decide_eq_true_eq] at h ⊢
-        omega
-      · intro j j' hjj
-        have h1 := hc hjj
-        have h2 := hn j'
-        rw [lex_lt_iff]
-        refine ⟨⟨c j, by omega⟩, ?_, ?_, ?_⟩
-        · intro i hi
-          have hi' : i.val < c j := hi
-          have hi2 : i.val < c j' := by omega
-          simp only [F]
-          rw [decide_eq_true hi', decide_eq_true hi2]
-        · simp only [F]
-          exact decide_eq_false (lt_irrefl _)
-        · simp only [F]
-          exact decide_eq_true h1
-  rw [himg]
-  apply Set.InjOn.ncard_image
-  intro c hc c' hc' h
-  funext j
-  by_contra hne
-  have hn := hc.2 j
-  have hn' := hc'.2 j
-  rcases lt_or_gt_of_ne hne with hlt | hlt
-  · have h2 := congrFun (congrFun h ⟨c j, by omega⟩) j
-    simp only [F, decide_eq_decide] at h2
-    omega
-  · have h2 := congrFun (congrFun h ⟨c' j, by omega⟩) j
-    simp only [F, decide_eq_decide] at h2
-    omega
+def flipMatrix (M : BinaryMatrix n k) : BinaryMatrix n k :=
+  fun i j => !(M i j)
 
-lemma A_eq (m k : ℕ) : A180986 m k = (BS m k).ncard := by
-  unfold A180986
-  have himg : {M : Fin m → Fin k → Bool |
-      (∀ i i' : Fin m, i < i' → toLex (M i) ≤ toLex (M i')) ∧
-      (∀ j j' : Fin k, j < j' → toLex (fun i => M i j') ≤ toLex (fun i => M i j))}
-      = G m k '' BS m k := by
-    ext M
-    constructor
-    · rintro ⟨hr, hc⟩
-      have hu := up M hr hc
-      refine ⟨fun j => (Finset.univ.filter (fun x => M x j = true)).card, ⟨?_, ?_⟩, ?_⟩
-      · intro j j' hjj
-        show (Finset.univ.filter (fun x => M x j' = true)).card
-          ≤ (Finset.univ.filter (fun x => M x j = true)).card
-        rcases hjj.eq_or_lt with he | hlt
-        · rw [he]
-        · rcases (lex_le_iff _ _).1 (hc j j' hlt) with he | hl
-          · have h2 : ∀ x, M x j' = M x j := fun x => congrFun he x
-            simp only [h2]
-            exact le_rfl
-          · obtain ⟨r, hb, hf, ht⟩ := (lex_lt_iff _ _).1 hl
-            have hf' : M r j' = false := hf
-            have ht' : M r j = true := ht
-            have h1 := (cnt_up (fun x => M x j') (hu j') r).2
-            have h2 := (cnt_up (fun x => M x j) (hu j) r).1 ht'
-            have h3 : ¬ m ≤ r.val + (Finset.univ.filter (fun x => M x j' = true)).card := by
-              intro h
-              have h4 : M r j' = true := h1 h
-              rw [hf'] at h4
-              cases h4
-            omega
-      · intro j
-        have h := Finset.card_filter_le (Finset.univ : Finset (Fin m)) (fun x => M x j = true)
-        rw [Finset.card_univ, Fintype.card_fin] at h
-        exact h
-      · funext i j
-        have h := cnt_up (fun x => M x j) (hu j) i
-        show decide (m ≤ i.val + (Finset.univ.filter (fun x => M x j = true)).card) = M i j
-        by_cases hm : M i j = true
-        · rw [hm]
-          exact decide_eq_true (h.1 hm)
-        · have hm' := hm
-          rw [Bool.not_eq_true] at hm'
-          rw [hm']
-          exact decide_eq_false (fun hh => hm (h.2 hh))
-    · rintro ⟨b, ⟨hb, hm⟩, rfl⟩
-      constructor
-      · intro i i' hii
-        have hii' : i.val < i'.val := hii
-        apply lex_le_of_le
-        intro j h
-        simp only [G, decide_eq_true_eq] at h ⊢
-        omega
-      · intro j j' hjj
-        have h1 := hb hjj.le
-        apply lex_le_of_le
-        intro i h
-        simp only [G, decide_eq_true_eq] at h ⊢
-        omega
-  rw [himg]
-  apply Set.InjOn.ncard_image
-  intro b hb b' hb' h
-  funext j
-  by_contra hne
-  have hn := hb.2 j
-  have hn' := hb'.2 j
-  rcases lt_or_gt_of_ne hne with hlt | hlt
-  · have h2 := congrFun (congrFun h ⟨m - b' j, by omega⟩) j
-    simp only [G, decide_eq_decide] at h2
-    omega
-  · have h2 := congrFun (congrFun h ⟨m - b j, by omega⟩) j
-    simp only [G, decide_eq_decide] at h2
-    omega
+theorem flipRow (M : BinaryMatrix n k) (i : Fin n) :
+    flipMatrix M i = fun j => !(M i j) := rfl
 
-lemma gap {k : ℕ} (c : Fin k → ℕ) (hc : StrictMono c) :
-    ∀ d : ℕ, ∀ j j' : Fin k, j'.val = j.val + d → c j + d ≤ c j' := by
-  intro d
-  induction d with
-  | zero =>
-    intro j j' h
-    have he : j' = j := Fin.ext h
-    rw [he]
-    exact le_rfl
-  | succ d ih =>
-    intro j j' h
-    have hlt := j'.isLt
-    have h1 := ih j ⟨j.val + d, by omega⟩ rfl
-    have h2 : (⟨j.val + d, by omega⟩ : Fin k) < j' := by
-      show j.val + d < j'.val
-      omega
-    have h3 := hc h2
-    omega
+theorem flipShape (M : BinaryMatrix n k) :
+    Shape false (flipMatrix M) ↔ M ∈ WeakSet n k := by
+  simp only [Shape, flipRow, Bool.false_eq_true, false_implies, and_true,
+    WeakSet, Set.mem_ofPred_eq, lexBridge, flipLex]
 
-lemma bij (n k m : ℕ) (hnm : n + 1 = m + k) : (CS n k).ncard = (BS m k).ncard := by
-  have hlow : ∀ c ∈ CS n k, ∀ j : Fin k, j.val ≤ c j := by
-    intro c hc j
-    have hj := j.isLt
-    have h := gap c hc.1 j.val ⟨0, by omega⟩ j (by simp)
-    omega
-  have hhigh : ∀ c ∈ CS n k, ∀ j : Fin k, c j ≤ m + j.val := by
-    intro c hc j
-    have hj := j.isLt
-    have h := gap c hc.1 (k - 1 - j.val) j ⟨k - 1, by omega⟩ (by simp; omega)
-    have h2 := hc.2 ⟨k - 1, by omega⟩
-    omega
-  apply Set.ncard_congr (fun c _ => fun j => m + j.val - c j)
-  · intro c hc
-    refine ⟨?_, ?_⟩
-    · intro j j' hjj
-      have hjj' : j.val ≤ j'.val := hjj
-      have h := gap c hc.1 (j'.val - j.val) j j' (by omega)
-      have h1 := hhigh c hc j
-      have h2 := hhigh c hc j'
-      show m + j'.val - c j' ≤ m + j.val - c j
-      omega
-    · intro j
-      have h := hlow c hc j
-      show m + j.val - c j ≤ m
-      omega
-  · intro c c' hc hc' h
-    funext j
-    have h0 : m + j.val - c j = m + j.val - c' j := congrFun h j
-    have h1 := hhigh c hc j
-    have h2 := hhigh c' hc' j
-    omega
-  · intro b hb
-    refine ⟨fun j => m + j.val - b j, ⟨?_, ?_⟩, ?_⟩
-    · intro j j' hjj
-      have hjj' : j.val < j'.val := hjj
-      have h := hb.1 hjj.le
-      have h1 := hb.2 j
-      have h2 := hb.2 j'
-      show m + j.val - b j < m + j'.val - b j'
-      omega
-    · intro j
-      have hj := j.isLt
-      show m + j.val - b j ≤ n
-      omega
-    · funext j
-      have h1 := hb.2 j
-      show m + j.val - (m + j.val - b j) = b j
-      omega
+theorem flip_twice (M : BinaryMatrix n k) : flipMatrix (flipMatrix M) = M := by
+  funext i j
+  simp [flipMatrix]
 
-end OMA.P180987
+def weakShape (n k : ℕ) :
+    WeakSet n k ≃ {M : BinaryMatrix n k // Shape false M} where
+  toFun M := ⟨flipMatrix M.val, (flipShape M.val).mpr M.property⟩
+  invFun M := ⟨flipMatrix M.val, (flipShape _).mp (by rw [flip_twice]; exact M.property)⟩
+  left_inv M := Subtype.ext (flip_twice M.val)
+  right_inv M := Subtype.ext (flip_twice M.val)
+
+end OMA.A180987Proof
+
+open OMA.A180987Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a180987.main := by
-  intro n k hk hkn
-  rw [OMA.P180987.T_eq, OMA.P180987.A_eq]
-  exact OMA.P180987.bij n k (n - k + 1) (by omega)
+  intro n k _ hk
+  change (StrictSet n k).ncard = (WeakSet (n - k + 1) k).ncard
+  apply Set.ncard_congr'
+  exact (strictShape n k).trans <| (strictHeights n k).trans <| (heightShift hk).trans <|
+    (weakHeights (n - k + 1) k).symm.trans (weakShape (n - k + 1) k).symm
