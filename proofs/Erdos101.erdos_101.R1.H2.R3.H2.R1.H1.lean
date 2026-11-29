@@ -64,27 +64,22 @@ open scoped Classical
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R3_H2_R1.H1 := by
   intro S A hA
   let Av := A.filter (fun L => ∃ p ∈ S, ∃ q ∈ S, p ∈ L ∧ q ∈ L ∧ p ≠ q ∧ p 0 = q 0)
+  have fiber (L) (hL : L ∈ Av) : ∃ x : ℝ, (L : Set ℝ²) = {u : ℝ² | u 0 = x} := by
+    obtain ⟨hA', p, _, q, _, hp, hq, hpq, hx⟩ := Finset.mem_filter.mp hL
+    refine ⟨p 0, ?_⟩
+    rw [← Erdos101R1H2R3H2R1H1.line_eq_of_four (hA L hA') hp hq hpq]
+    exact Erdos101R1H2R3H2R1H1.vertical_line_eq hpq hx
   have hdisj : (Av : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint (fun L => S.filter (fun r => r ∈ L)) := by
-    intro L₁ hL₁ L₂ hL₂ hne
-    obtain ⟨hL₁A, p₁, _, q₁, _, hp₁, hq₁, hpq₁, h0₁⟩ := Finset.mem_filter.mp hL₁
-    obtain ⟨hL₂A, p₂, _, q₂, _, hp₂, hq₂, hpq₂, h0₂⟩ := Finset.mem_filter.mp hL₂
-    have heq₁ : (L₁ : Set ℝ²) = {u : ℝ² | u 0 = p₁ 0} := by
-      rw [← Erdos101R1H2R3H2R1H1.line_eq_of_four (hA L₁ hL₁A) hp₁ hq₁ hpq₁]
-      exact Erdos101R1H2R3H2R1H1.vertical_line_eq hpq₁ h0₁
-    have heq₂ : (L₂ : Set ℝ²) = {u : ℝ² | u 0 = p₂ 0} := by
-      rw [← Erdos101R1H2R3H2R1H1.line_eq_of_four (hA L₂ hL₂A) hp₂ hq₂ hpq₂]
-      exact Erdos101R1H2R3H2R1H1.vertical_line_eq hpq₂ h0₂
+    intro L hL M hM hne
+    obtain ⟨x, hx⟩ := fiber L hL
+    obtain ⟨y, hy⟩ := fiber M hM
     apply Finset.disjoint_left.mpr
-    intro r hr₁ hr₂
-    have hr₁' : r 0 = p₁ 0 := by
-      have : r ∈ (L₁ : Set ℝ²) := (Finset.mem_filter.mp hr₁).2
-      rw [heq₁] at this; exact this
-    have hr₂' : r 0 = p₂ 0 := by
-      have : r ∈ (L₂ : Set ℝ²) := (Finset.mem_filter.mp hr₂).2
-      rw [heq₂] at this; exact this
-    apply hne
-    apply SetLike.coe_injective
-    rw [heq₁, heq₂, ← hr₁', ← hr₂']
+    intro r hr hs
+    have hrL : r ∈ (L : Set ℝ²) := (Finset.mem_filter.mp hr).2
+    have hrM : r ∈ (M : Set ℝ²) := (Finset.mem_filter.mp hs).2
+    rw [hx, Set.mem_ofPred_eq] at hrL
+    rw [hy, Set.mem_ofPred_eq] at hrM
+    exact hne (SetLike.coe_injective (by rw [hx, hy, ← hrL, ← hrM]))
   have hcard4 : ∀ L ∈ Av, (S.filter (fun r => r ∈ L)).card = 4 := fun L hL =>
     Erdos101R1H2R3H2R1H1.four_points (hA L (Finset.mem_filter.mp hL).1)
   have hsub : Av.biUnion (fun L => S.filter (fun r => r ∈ L)) ⊆ S := by
