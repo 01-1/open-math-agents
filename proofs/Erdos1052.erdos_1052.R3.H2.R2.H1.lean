@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R2
+import Mathlib
 
 -- Finiteness argument adapted from the accepted R1 reduction by adammcarter; balance formula from the target parent.
 open OMA.R_Erdos1052_erdos_1052_R3_H2_R2
