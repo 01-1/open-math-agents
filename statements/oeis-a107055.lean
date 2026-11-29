@@ -3,7 +3,8 @@ import Mathlib
 /-!
 # Paul Hanna's ratio conjecture for OEIS A107055
 
-Source: https://oeis.org/A107055, with offset zero.
+Source: https://oeis.org/A107055, with offset one. Lean index `n` is
+OEIS index `n + 1`.
 The rational triangle in the definition is the inverse of the lower-triangular
 power matrix `(k^j)`, as described at https://oeis.org/A079901. Its row `k`
 evaluated at `x` is the `k`th row of the solution to the system with right
@@ -21,7 +22,7 @@ noncomputable def inverseRow (x : ℝ) (k : ℕ) : ℝ :=
 termination_by k
 decreasing_by exact j.isLt
 
-noncomputable def a (n : ℕ) : ℤ := ⌊∑' k : ℕ, inverseRow (n : ℝ) k⌋
+noncomputable def a (n : ℕ) : ℤ := ⌊∑' k : ℕ, inverseRow ((n + 1 : ℕ) : ℝ) k⌋
 
 theorem main :
     Tendsto (fun n : ℕ => (a (n + 1) : ℝ) / (a n : ℝ)) atTop
