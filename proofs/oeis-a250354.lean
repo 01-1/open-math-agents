@@ -3,9 +3,11 @@ import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
+-- Original proof by @eliayousf.
 namespace A250354
 
 open OMA.S_oeis_a250354
@@ -44,16 +46,11 @@ private abbrev Outside {r : ℕ} (s : Block r) := {i : Fin 5 // i ∉ s.val}
 private def encode {n r : ℕ} (h : 0 < r) (s : Block r)
     (w : {w : ArrayChoice n // uniform w s.val}) :
     Fin (n + 1 - (gap h s).val) × (Outside s → Fin (n + 1)) :=
-  (⟨value w.val (lower h s) - (upper h s).val, by
+  (⟨(w.val (upper h s)).val, by
     have e := w.property _ (lower_mem h s) _ (upper_mem h s)
-    have hp := (w.val (lower h s)).isLt
-    have hl := (bounds h s (upper_mem h s)).1
-    unfold value at e
-    change value w.val (lower h s) - (upper h s).val <
-      n + 1 - ((upper h s).val - (lower h s).val)
-    unfold value
+    have hl := (w.val (lower h s)).isLt
+    simp only [value, gap] at e ⊢
     omega⟩, fun i => w.val i.val)
-
 private def decode {n r : ℕ} (h : 0 < r) (s : Block r)
     (b : Fin (n + 1 - (gap h s).val) × (Outside s → Fin (n + 1))) :
     {w : ArrayChoice n // uniform w s.val} :=
@@ -62,7 +59,7 @@ private def decode {n r : ℕ} (h : 0 < r) (s : Block r)
       have hb := b.1.isLt
       have hl := (bounds h s hi).1
       have hlu := (bounds h s (upper_mem h s)).1
-      change b.1.val < n + 1 - ((upper h s).val - (lower h s).val) at hb
+      simp only [gap] at hb
       omega⟩ else b.2 ⟨i, hi⟩, by
     intro i hi j hj
     have hi' := (bounds h s hi).2
@@ -80,28 +77,23 @@ private def uniformEquiv {n r : ℕ} (h : 0 < r) (s : Block r) :
     funext i
     by_cases hi : i ∈ s.val
     · apply Fin.ext
-      have e0 := w.property _ (lower_mem h s) _ (upper_mem h s)
-      have e1 := w.property _ (lower_mem h s) _ hi
+      have e := w.property _ (upper_mem h s) _ hi
       simp only [encode, decode, dif_pos hi, value] at *
       omega
     · simp [encode, decode, hi]
   right_inv b := by
     apply Prod.ext
     · apply Fin.ext
-      have h₀ := (bounds h s (lower_mem h s)).2
-      simp only [encode, decode, dif_pos (lower_mem h s), value]
-      omega
+      simp [encode, decode, upper_mem]
     · funext i
       have hi := i.property
       simp [encode, decode, hi]
 
 private theorem outside_card {r : ℕ} (s : Block r) :
     Fintype.card (Outside s) = 5 - r := by
-  have hc : Fintype.card {i : Fin 5 // i ∈ s.val} = r := by
-    rw [Fintype.card_subtype]
-    simpa using s.property
-  change Fintype.card {i : Fin 5 // ¬i ∈ s.val} = _
-  rw [Fintype.card_subtype_compl, Fintype.card_fin, hc]
+  unfold Outside
+  rw [Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_subtype]
+  simpa using congrArg (5 - ·) s.property
 
 private theorem uniform_card (n : ℕ) {r : ℕ} (h : 0 < r) (s : Block r) :
     Fintype.card {w : ArrayChoice n // uniform w s.val} =
@@ -113,38 +105,11 @@ private def gapCount {r : ℕ} (h : 0 < r) (d : Fin 5) : ℕ :=
   (Finset.univ.filter fun s : Block r => gap h s = d).card
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem gap_three : ∀ d : Fin 5, gapCount (r := 3) (by decide) d =
-    if d.val = 2 then 3 else if d.val = 3 then 4 else if d.val = 4 then 3 else 0 := by
+set_option maxHeartbeats 8000000 in
+private theorem gap_counts : ∀ (r : Fin 3) (d : Fin 5),
+    gapCount (r := r.val + 3) (by omega) d =
+      (5 - d.val) * Nat.choose (d.val - 1) (r.val + 1) := by
   decide
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem gap_four : ∀ d : Fin 5, gapCount (r := 4) (by decide) d =
-    if d.val = 3 then 2 else if d.val = 4 then 3 else 0 := by
-  decide
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem gap_five : ∀ d : Fin 5, gapCount (r := 5) (by decide) d =
-    if d.val = 4 then 1 else 0 := by
-  decide
-
-private theorem sum_by_gap {r : ℕ} (h : 0 < r) (f : Fin 5 → ℕ) :
-    (∑ s : Block r, f (gap h s)) = ∑ d : Fin 5, gapCount h d * f d := by
-  calc
-    _ = ∑ s : Block r, ∑ d : Fin 5, if gap h s = d then f d else 0 := by
-      apply Finset.sum_congr rfl
-      intro s _
-      simp
-    _ = ∑ d : Fin 5, ∑ s : Block r, if gap h s = d then f d else 0 :=
-      Finset.sum_comm
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro d _
-      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-      rfl
-
 private noncomputable def totalBlocks (n r : ℕ) : ℕ :=
   ∑ s : Block r, Fintype.card {w : ArrayChoice n // uniform w s.val}
 
@@ -152,27 +117,31 @@ private theorem total_by_gap (n : ℕ) {r : ℕ} (h : 0 < r) :
     totalBlocks n r = ∑ d : Fin 5, gapCount h d * ((n + 1 - d.val) * (n + 1)^(5 - r)) := by
   unfold totalBlocks
   simp only [uniform_card n h]
-  exact sum_by_gap h (fun d => (n + 1 - d.val) * (n + 1)^(5 - r))
+  simpa only [gapCount, Finset.sum_const, Nat.nsmul_eq_mul] using
+    (Finset.sum_fiberwise' Finset.univ (gap h)
+      (fun d => (n + 1 - d.val) * (n + 1)^(5 - r))).symm
+
+private theorem gap_sub (n : ℕ) :
+    n + 1 - 2 = n - 1 ∧ 1 + n - 2 = n - 1 ∧
+    n + 1 - 3 = n - 2 ∧ 1 + n - 3 = n - 2 ∧
+    n + 1 - 4 = n - 3 ∧ 1 + n - 4 = n - 3 := by
+  omega
 
 private theorem total_three (n : ℕ) :
     totalBlocks n 3 = (n + 1)^2 * (3 * (n - 1) + 4 * (n - 2) + 3 * (n - 3)) := by
   rw [total_by_gap n (by decide : 0 < 3)]
-  norm_num [gap_three, Fin.sum_univ_succ]
-  rw [show n + 1 - 2 = n - 1 by omega, show n + 1 - 3 = n - 2 by omega,
-    show n + 1 - 4 = n - 3 by omega]
-  ring
+  norm_num [gap_counts (0 : Fin 3), Nat.choose, Fin.sum_univ_succ]
+  ring_nf <;> simp only [gap_sub n] <;> ring
 
 private theorem total_four (n : ℕ) :
     totalBlocks n 4 = (n + 1) * (2 * (n - 2) + 3 * (n - 3)) := by
   rw [total_by_gap n (by decide : 0 < 4)]
-  norm_num [gap_four, Fin.sum_univ_succ]
-  rw [show n + 1 - 3 = n - 2 by omega, show n + 1 - 4 = n - 3 by omega]
-  ring
+  norm_num [gap_counts (1 : Fin 3), Nat.choose, Fin.sum_univ_succ]
+  ring_nf <;> simp only [gap_sub n] <;> ring
 
 private theorem total_five (n : ℕ) : totalBlocks n 5 = n - 3 := by
   rw [total_by_gap n (by decide : 0 < 5)]
-  norm_num [gap_five, Fin.sum_univ_succ]
-  omega
+  norm_num [gap_counts (2 : Fin 3), Nat.choose, Fin.sum_univ_succ] <;> omega
 
 private theorem pos_mem {n : ℕ} {w : ArrayChoice n} {t : ℕ} {i : Fin 5} :
     i ∈ positions w t ↔ value w i = t := by simp [positions]
@@ -238,13 +207,13 @@ private theorem witness_total {n : ℕ} (w : ArrayChoice n) :
   by_cases hb : bad w
   · obtain ⟨t, ht⟩ := hb
     have hb' : bad w := ⟨t, ht⟩
-    rw [witness_card (by decide : 3 ≤ 3) w t ht, witness_card (by decide : 3 ≤ 5) w t ht,
-      witness_card (by decide : 3 ≤ 4) w t ht, if_pos hb']
+    have h (r) (hr : 3 ≤ r) := witness_card hr w t ht
+    simp (disch := decide) only [h, if_pos hb']
     have hu := positions_small w t
     generalize hm : (positions w t).card = m at *
     interval_cases m <;> decide
-  · rw [witness_empty (by decide : 3 ≤ 3) w hb, witness_empty (by decide : 3 ≤ 5) w hb,
-      witness_empty (by decide : 3 ≤ 4) w hb, if_neg hb]
+  · have h (r) (hr : 3 ≤ r) := witness_empty hr w hb
+    simp (disch := decide) only [h, if_neg hb, mul_zero, add_zero]
 
 private def swap (n r : ℕ) :
     (Σ s : Block r, {w : ArrayChoice n // uniform w s.val}) ≃
@@ -266,9 +235,7 @@ private theorem indicator {α : Type*} [Fintype α] (p : α → Prop)
 private theorem bad_equation (n : ℕ) :
     totalBlocks n 3 + 6 * totalBlocks n 5 =
       3 * totalBlocks n 4 + Fintype.card {w : ArrayChoice n // bad w} := by
-  simp only [total_as_witnesses]
-  rw [Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum, ← indicator bad,
-    ← Finset.sum_add_distrib]
+  simp only [total_as_witnesses, Finset.mul_sum, ← indicator bad, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun w _ => witness_total w
 
 private theorem count_with_bad (n : ℕ) (hn : 0 < n) :
@@ -278,42 +245,35 @@ private theorem count_with_bad (n : ℕ) (hn : 0 < n) :
   rw [if_neg (by omega), Nat.card_eq_fintype_card, Fintype.card_subtype_compl]
   rw [Nat.sub_add_cancel h, Fintype.card_pi_const, Fintype.card_fin]
 
+private def excluded (n : ℕ) : ℕ :=
+  (n + 1)^2 * (3 * (n - 1) + 4 * (n - 2) + 3 * (n - 3)) + 6 * (n - 3)
+
+private def possible (n : ℕ) : ℕ :=
+  (n + 1)^5 + 3 * ((n + 1) * (2 * (n - 2) + 3 * (n - 3)))
+
 private theorem count_eq (n : ℕ) (hn : 0 < n) :
-    a n + (n + 1)^2 * (3 * (n - 1) + 4 * (n - 2) + 3 * (n - 3)) + 6 * (n - 3) =
-      (n + 1)^5 + 3 * ((n + 1) * (2 * (n - 2) + 3 * (n - 3))) := by
+    a n + excluded n = possible n := by
   have h0 := bad_equation n
   have h1 := count_with_bad n hn
   rw [total_three, total_four, total_five] at h0
+  unfold excluded possible
   omega
 
-private theorem count (n : ℕ) (hn : 0 < n) :
-    a n = (n + 1)^5 + 3 * ((n + 1) * (2 * (n - 2) + 3 * (n - 3))) -
-      ((n + 1)^2 * (3 * (n - 1) + 4 * (n - 2) + 3 * (n - 3)) + 6 * (n - 3)) := by
-  have h := count_eq n hn
-  omega
-
+private theorem count (n : ℕ) (hn : 0 < n) : a n = possible n - excluded n :=
+  Nat.eq_sub_of_add_eq (count_eq n hn)
 private theorem polynomial (n : ℕ) (hn : 3 ≤ n) :
     (a n : ℤ) = (n : ℤ)^5 + 5 * n^4 + 25 * n^2 + 5 * n := by
   have h := congrArg (fun t : ℕ => (t : ℤ)) (count_eq n (by omega))
+  unfold excluded possible at h
   push_cast at h
-  rw [Int.ofNat_sub (show 1 ≤ n by omega), Int.ofNat_sub (show 2 ≤ n by omega),
-    Int.ofNat_sub hn] at h
+  simp (disch := omega) only [Int.ofNat_sub] at h
   norm_num at h
-  calc
-    (a n : ℤ) = (n + 1)^5 + 3 * ((n + 1) * (2 * (n - 2) + 3 * (n - 3))) -
-      (((n : ℤ) + 1)^2 * (3 * (n - 1) + 4 * (n - 2) + 3 * (n - 3)) + 6 * (n - 3)) := by omega
-    _ = _ := by ring
+  linear_combination h
 
-private theorem recurrence (n : ℕ) (hn : 3 ≤ n) :
-    (a (n + 6) : ℤ) - 6 * a (n + 5) + 15 * a (n + 4) - 20 * a (n + 3) +
-      15 * a (n + 2) - 6 * a (n + 1) + a n = 0 := by
-  rw [polynomial (n + 6) (Nat.le_add_right_of_le hn),
-    polynomial (n + 5) (Nat.le_add_right_of_le hn),
-    polynomial (n + 4) (Nat.le_add_right_of_le hn),
-    polynomial (n + 3) (Nat.le_add_right_of_le hn),
-    polynomial (n + 2) (Nat.le_add_right_of_le hn),
-    polynomial (n + 1) (Nat.le_add_right_of_le hn), polynomial n hn]
-  push_cast
+private theorem recurrence (n : ℕ) (hn : 9 ≤ n) :
+    (a n : ℤ) - 6 * a (n - 1) + 15 * a (n - 2) - 20 * a (n - 3) +
+      15 * a (n - 4) - 6 * a (n - 5) + a (n - 6) = 0 := by
+  simp (disch := omega) only [polynomial, Int.ofNat_sub]
   ring
 
 open PowerSeries in
@@ -340,33 +300,15 @@ private theorem series :
     PowerSeries.coeff_X_pow]
   by_cases hn : n < 9
   · have h0 : a 0 = 0 := by simp [a]
-    interval_cases n <;> norm_num [h0, count]
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  simp only [if_pos (show 1 ≤ k + 6 by omega), if_pos (show 2 ≤ k + 6 by omega),
-    if_pos (show 3 ≤ k + 6 by omega), if_pos (show 4 ≤ k + 6 by omega),
-    if_pos (show 5 ≤ k + 6 by omega), if_pos (show 6 ≤ k + 6 by omega),
-    if_neg (show k + 6 ≠ 1 by omega), if_neg (show k + 6 ≠ 2 by omega),
-    if_neg (show k + 6 ≠ 3 by omega), if_neg (show k + 6 ≠ 4 by omega),
-    if_neg (show k + 6 ≠ 5 by omega), if_neg (show k + 6 ≠ 6 by omega),
-    if_neg (show k + 6 ≠ 7 by omega), if_neg (show k + 6 ≠ 8 by omega)]
-  change (a (k + 6) : ℤ) - 6 * a (k + 5) + 15 * a (k + 4) - 20 * a (k + 3) +
-    15 * a (k + 2) - 6 * a (k + 1) + a k = _
-  have hk := recurrence k (by omega)
-  omega
+    interval_cases n <;> norm_num [h0, count, excluded, possible]
+  simp (disch := omega) only [if_pos, if_neg, mul_zero, add_zero, sub_zero]
+  exact recurrence n (by omega)
 
-private theorem exactRecurrence :
-    ∀ n : ℕ, 8 < n →
-      (a n : ℤ) = 6 * a (n - 1) - 15 * a (n - 2) + 20 * a (n - 3) -
-        15 * a (n - 4) + 6 * a (n - 5) - a (n - 6) := by
+theorem solve : type_of% @main := by
+  refine ⟨series, ?_⟩
   intro n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  have hk := recurrence k (by omega)
-  simp only [show k + 6 - 1 = k + 5 by omega, show k + 6 - 2 = k + 4 by omega,
-    show k + 6 - 3 = k + 3 by omega, show k + 6 - 4 = k + 2 by omega,
-    show k + 6 - 5 = k + 1 by omega, show k + 6 - 6 = k by omega]
+  have h := recurrence n (by omega)
   omega
-
-theorem solve : type_of% @main := ⟨series, exactRecurrence⟩
 
 end A250354
 
