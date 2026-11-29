@@ -12,14 +12,15 @@ with b even and b > 0, described by the same breadth-first numbering as in R3.H2
 step is that every tree of this class is graceful; the second is the remaining inductive step,
 for trees that are not such a spider with b > 0 of either parity.
 
-Literature. The spiders S(1^a, 2^b, 3^c) with b + c odd are covered by Panda and Mishra (2015)
-and Shan and Zhong (2026); when b is even this is the sub-case with c odd. Spiders without
-whose leg lengths differ by at most one are graceful by Bahls, Lake and Wertheim (2010), which
-covers a = 0 and c = 0. The sub-case with a, b, c all positive and b, c both even is, to our
-knowledge, not covered in that literature. The first step
-settles it by reducing to the b odd labeling of R3.H2.R1: label S(1^(a+1), 2^(b-1), 3^c) with
-the centre at 0 and a leaf at the top label, complement, and hang a new vertex with the new
-top label from that leaf.
+Literature. This case is a known result. For an odd number of legs, the labeling in the proof of
+Bahls, Lake and Wertheim (2010), for spiders whose leg lengths differ by at most one, gives the
+centre the label 0. Two lemmas of Panpa and Poomsa-ard (2016), as quoted by Saengsura and
+Poomsa-ard (2025), extend a labeling with the centre at 0 by further legs of length one, and by
+further legs of length one together with one more leg of any length. Together these cover every
+S(1^a, 2^b, 3^c). See also Panda and Mishra (2015) and Shan and Zhong (2026). The first step is a
+formal proof of the case b even and positive, by reducing to the b odd labeling of R3.H2.R1:
+label S(1^(a+1), 2^(b-1), 3^c) with the centre at 0 and a leaf at the top label, complement, and
+hang a new vertex with the new top label from that leaf.
 -/
 
 namespace OMA.R_GracefulLabeling_graceful_tree_conjecture_R3_H2_R1_H2_R1
