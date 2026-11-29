@@ -84,7 +84,7 @@ function communityProposals() {
     if (!p || typeof p.id !== "string" || `${p.id}.json` !== f || typeof p.title !== "string" || typeof p.statement !== "string") return [];
     const refs = (p.references ?? []).filter((u) => typeof u === "string" && u.startsWith("https://"));
     const statement = `${p.statement.trim()}\n\n**Why it is open** (from the proposer): ${String(p.why_open ?? "").trim()}` +
-      (refs.length > 1 ? `\n\nReferences: ${refs.join(" · ")}` : "");
+      (refs.length > 1 ? `\n\nReferences: ${refs.map((u, i) => `[${i + 1}](${u})`).join(" · ")}` : "");
     return [{
       id: p.id, title: p.title, source: "Community proposals", kind: "unformalized", category: "unformalized", fields: p.fields ?? [], tags: [],
       statement, ref: refs[0] ?? null, authors: p.authors ?? [], fame: 40, difficulty: 60, area: "", decl: "", lean: "", module: "", file: "",
