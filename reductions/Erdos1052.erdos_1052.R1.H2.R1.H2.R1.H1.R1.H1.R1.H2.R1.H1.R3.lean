@@ -87,7 +87,7 @@ theorem repeated_prime_lower_bound {S : Finset ℕ}
       have hsub : ({p} : Finset ℕ) ⊆ S := Finset.singleton_subset_iff.mpr hmem
       have h := Finset.prod_le_prod_of_subset_of_one_le (f := fun z : ℕ => (1:ℚ) + 5 / z) hsub
         (fun z _ => by positivity)
-        (fun z _ _ => by have h : (0:ℚ) ≤ 5 / (z : ℚ) := by positivity; linarith)
+        (fun z _ _ => le_add_of_nonneg_right (by positivity))
       simpa using h
   have hb := h1.trans hthin
   have hpq : 0 < (p : ℚ) := by exact_mod_cast hp.pos
@@ -232,10 +232,12 @@ def H2 : Prop := ∀ p : ℕ, ∃ B : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfe
     0 < h → h ∣ padicValNat 2 n → Odd (padicValNat 2 n / h) →
     padicValNat 2 n / h ≤ B
 
+set_option maxHeartbeats 1600000 in
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1.H1 := by
   classical
   rintro ⟨C, hwitness⟩ hlocal
-  choose B hB using hlocal
+  let B (p : ℕ) : ℕ := Classical.choose (hlocal p)
+  have hB (p : ℕ) := Classical.choose_spec (hlocal p)
   let weight (p : ℕ) := (orderOf (2 : ZMod p) / 2) * B p
   refine ⟨∑ p ∈ Finset.range (C + 1), weight p, ?_⟩
   intro n hn hsq S hS hfloor hprod h4 h3 h5 h7 h19 hsuper h16 h64 h31 hsmall
@@ -247,9 +249,9 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
   have heven := (hsuper S (fun _ hz => hz)
     (fun z hz => ⟨((hS z).mp hz).1, hfloor z hz⟩) hprod).2 p hpS hp3
   obtain ⟨hpos, _, hdiv, hodd⟩ :=
-    half_order_of_dvd_two_pow_add_one (by omega) hp hp2 hpseed
+    half_order_of_dvd_two_pow_add_one (lt_of_lt_of_le (by decide : 0 < 48) h48) hp hp2 hpseed
   have hcard := thinKernel_point_bound (fun x hx => (hfloor x hx).2) hprod hpS
-  have hexcl := six_exclusions hn hS hthin (by omega) hsmall
+  have hexcl := six_exclusions hn hS hthin ((by decide : 1 ≤ 48).trans h48) hsmall
   have hquot := hB p n hn hsq S hS hfloor hprod h4 h3 h5 h7 h19 hsuper h16 h64 h31
     hsmall h223 h607 h3967 h48 hthin h8191 hpS hp3 heven hpseed hcard hexcl hpos hdiv hodd
   have hweight : padicValNat 2 n ≤ weight p := by
@@ -258,6 +260,6 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
         (Nat.mul_div_cancel' hdiv).symm
       _ ≤ weight p := Nat.mul_le_mul_left _ hquot
   exact hweight.trans (Finset.single_le_sum (f := weight)
-    (fun x _ => Nat.zero_le (weight x)) (Finset.mem_range.mpr (by omega : p < C + 1)))
+    (fun x _ => Nat.zero_le (weight x)) (Finset.mem_range.mpr (Nat.lt_succ_of_le hpC)))
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R3
