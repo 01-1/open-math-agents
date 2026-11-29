@@ -31753,6 +31753,117 @@
     "As stated, the conjecture fails at n=5; the Lean statement proves only the corrected range n>=6 and does not formalize the failure. Same pattern as earlier flagged index-slip cases: announce as 'false at n=5, true from n=6', not as a proof of Mathar's conjecture."
    ],
    "reason": "Second review: Fidelity: Mathar's 2015 recurrence n a(n) + 2(-2n+3)a(n-1) + 8(n-3)a(n-2) + 6(-2n+9)a(n-3) + 4(n-6)a(n-4) = 0 is FALSE at n=5, the first index where all terms exist; my exact computation gives LHS = 2 at n=5 and 0 for n=6..19. The site's main states only the corrected range n>=6, as its docstring admits ('false as stated at n = 5'). The definition (a(1..3)=2,-2,1 and the convolution for n>=4, which reproduces a(4)=2) is faithful. Prior (local sweep): A-number absent from trureturing file names (90,655, ls-tree at fetch), thatnealpatel tree, np/rb/trur id lists, Blanco Gomez bg.txt, joaquimmj paper + repo, Cohen paper/table, Kallat dir, blakestone tree, Munoz claims.json; absent from 28 isitsolved journal papers (2611.00206-00361, html+md) and iis_amap; no site proof of a sister entry with the same statement. Triviality: the corrected recurrence is a routine algebraic-g.f. identity."
+  },
+  "oeis-a107882": {
+   "date": "2026-11-28",
+   "pr": 40860,
+   "evidence": [
+    "https://oeis.org/A107882",
+    "https://oeis.org/A107880",
+    "https://oeis.org/A107876"
+   ],
+   "reason": "Weaker than the source and near-definitional. The entry defines a(n) by the g.f. 1 = Sum a(k) x^k (1-x)^(2+k(k+1)/2) (a column of a power of A107876). The statement never uses that: it defines a(n) as the number of bounded weakly increasing lists, taken from the subpartition comment in A107876, and proves this count equals Irwin's nested sums. The 35-line proof is one induction with a sum reflection, since the nested sums enumerate the same lists in reverse. The link between the g.f. sequence and the subpartition count, which is the content of Irwin's conjecture, is assumed. Both counts do match the data numerically."
+  },
+  "oeis-a107886": {
+   "date": "2026-11-28",
+   "pr": 40851,
+   "evidence": [
+    "https://oeis.org/A107886",
+    "https://oeis.org/A107884",
+    "https://oeis.org/A107876"
+   ],
+   "reason": "Weaker than the source and near-definitional. The entry defines a(n) by the g.f. 1 = Sum a(k) x^k (1-x)^(3+k(k+1)/2) (a column of a power of A107876). The statement never uses that: it defines a(n) as the number of bounded weakly increasing lists, taken from the subpartition comment in A107876, and proves this count equals Irwin's nested sums. The 35-line proof is one induction with a sum reflection, since the nested sums enumerate the same lists in reverse. The link between the g.f. sequence and the subpartition count, which is the content of Irwin's conjecture, is assumed. Both counts do match the data numerically."
+  },
+  "oeis-a107877": {
+   "date": "2026-11-28",
+   "pr": 40238,
+   "evidence": [
+    "https://oeis.org/A107877",
+    "https://oeis.org/A107876",
+    "https://oeis.org/A107876"
+   ],
+   "reason": "Weaker than the source and near-definitional. The entry defines a(n) by the g.f. 1 = Sum a(k) x^k (1-x)^(1+k(k+1)/2) (a column of a power of A107876). The statement never uses that: it defines a(n) as the number of bounded weakly increasing lists, taken from the subpartition comment in A107876, and proves this count equals Irwin's nested sums. The 35-line proof is one induction with a sum reflection, since the nested sums enumerate the same lists in reverse. The link between the g.f. sequence and the subpartition count, which is the content of Irwin's conjecture, is assumed. Both counts do match the data numerically."
+  },
+  "oeis-a107878": {
+   "date": "2026-11-28",
+   "pr": 40558,
+   "evidence": [
+    "https://oeis.org/A107878",
+    "https://oeis.org/A107876",
+    "https://oeis.org/A107876"
+   ],
+   "reason": "Weaker than the source and near-definitional. The entry defines a(n) by the g.f. 1 = Sum a(k) x^k (1-x)^((k+1)(k+2)/2) (a column of a power of A107876). The statement never uses that: it defines a(n) as the number of bounded weakly increasing lists, taken from the subpartition comment in A107876, and proves this count equals Irwin's nested sums. The 35-line proof is one induction with a sum reflection, since the nested sums enumerate the same lists in reverse. The link between the g.f. sequence and the subpartition count, which is the content of Irwin's conjecture, is assumed. Both counts do match the data numerically."
+  },
+  "oeis-a236755": {
+   "date": "2026-11-28",
+   "pr": 40865,
+   "evidence": [
+    "https://oeis.org/A236755",
+    "https://oeis.org/A236535",
+    "https://oeis.org/A236754"
+   ],
+   "reason": "Trivial under the chosen model, the same as its site twin A236754, which is flagged. With the reflection model (x -> 2c - x), a lap over an even list is the translation by twice the alternating sum of the centers. For n == 2 mod 4 that sum is odd, so every ordering expands; for 4 | n one ordering with alternating sum 0 and one without suffice. The model reproduces the data (16 at n=4 and 35712 at n=8, both checked), but the conjecture reduces to this parity observation."
+  },
+  "oeis-a098301": {
+   "date": "2026-11-28",
+   "pr": 40568,
+   "evidence": [
+    "https://oeis.org/A098301",
+    "https://oeis.org/A007655",
+    "https://oeis.org/A046184",
+    "https://oeis.org/A055793"
+   ],
+   "reason": "The disproof exploits an offset mismatch. Dement's 2004 identity 4*A007655(n+1) + A046184(n) = A055793(n+2) + a(n+1) is refuted at n=1 using A098301's current offset 0 (a(2) = 16). I checked that with a(n+1) read as the (n+1)-th term, i.e. offset 1 (equivalently a(n) at offset 0), the identity holds for every n I tested (n <= 6 with exact Pell-type sequences). The intended relation between the Pell-family sequences is true. The counterexample is an indexing artefact, not a refutation of the mathematical claim."
+  },
+  "oeis-a001953": {
+   "date": "2026-11-28",
+   "pr": 40539,
+   "evidence": [
+    "https://oeis.org/A001953",
+    "https://oeis.org/A049473"
+   ],
+   "reason": "Wrong sequence. Kimberling's comment (copied verbatim from A049473) is about a(n) = A049473(n) = round(n/sqrt 2): then s(a(n)) ~ 1/(2a^2) ~ 1/n^2, and the two-sided bound is tight. The statement plugs in A001953(n) = floor((n+1/2) sqrt 2) instead. The disproof is the degenerate n = 1 case (a(1) = 2, and 1 < s(1) = zeta(3) - 1 fails), so it exploits the misreading, not the conjecture."
+  },
+  "oeis-a081739": {
+   "date": "2026-11-28",
+   "pr": 40209,
+   "evidence": [
+    "https://oeis.org/A081739",
+    "https://oeis.org/A076547"
+   ],
+   "reason": "Definitional. The statement takes A076547 by its name formula b(n) = (2^n - 1 - N)/2^n with N = num(B_{2^(n+1)}) = A000367(2^n), and a(n) = -(N+1)/2^n. Then b(n) - 1 = -(1+N)/2^n = a(n) identically. The proof is field_simp; ring. Mathar's conjecture is just the algebraic relation between the two definitions."
+  },
+  "mo-476806": {
+   "date": "2026-11-28",
+   "pr": 40947,
+   "evidence": [
+    "https://mathoverflow.net/questions/476806"
+   ],
+   "reason": "Self-chosen answer to an open-ended question. MO 476806 asks for the value of sup f(X) over X > 0 with tr X <= 1 when P != Q. The statement does not give a value. It proves a reduction: the sup equals a function maximized over a planar disk, at points characterized by two first-order conditions, plus a strict-threshold test via 2x2 budgets. loup blanc's answer (2024) already derives the stationarity conditions and the 2-D reduction idea. A characterization chosen by the solver is not an answer to 'what is the value'."
+  },
+  "mo-332636": {
+   "date": "2026-11-28",
+   "pr": 40731,
+   "evidence": [
+    "https://mathoverflow.net/questions/332636"
+   ],
+   "reason": "Self-chosen answer to an open-ended question. MO 332636 (no answers) asks what can be said about the solution set of min_{M in subspace} ||X - M||_2 (dimension, common eigenvectors, uniqueness conditions). The statement proves one chosen characterization: the affine span of the minimizer set is an explicitly defined 'directions' subspace, with uniqueness iff it is 0. The math may be correct, but the formal theorem is the solver's own choice of answer."
+  },
+  "mo-442949": {
+   "date": "2026-11-28",
+   "pr": 40582,
+   "evidence": [
+    "https://mathoverflow.net/questions/442949"
+   ],
+   "reason": "Partial result, weaker than the source. MO 442949 (Garcia's problem, no answers) asks for a fixed arrangement of lengths and turning angles (sum <= pi/2) that maximizes the end-to-end distance. The statement proves only that any optimal length order is unimodal and that strictly decreasing length order is never optimal (n >= 2). The comments already conjecture the unimodality. It does not identify the optimal arrangement asked for."
+  },
+  "mo-387203": {
+   "date": "2026-11-28",
+   "pr": 40443,
+   "evidence": [
+    "https://mathoverflow.net/questions/387203"
+   ],
+   "reason": "Self-chosen answer to an algorithmic question. MO 387203 asks how to quickly decide vector subset sum for the two allowed targets. The statement proves correctness of a meet-in-the-middle test (Horowitz-Sahni), the 2^(n/2) half-sum sizes, the symmetry between the two targets, and a reduction from 1-D subset sum. The reduction is the NP-hardness observation Jukka Kohonen made in the comments. Classical content, and not a precise mathematical question with a formal answer."
   }
  },
  "known": {
@@ -58263,6 +58374,171 @@
     "https://github.com/lefttosolve2/open-math-agents/pull/20855"
    ],
    "reason": "Second review: Fidelity: cyclic n-gon on the unit circle (n>=3, strictly increasing angles), P a convex combination of vertices, sum of chord distances <= cos(pi/n) * sum of tangent-line distances, with equality for regular polygons; this is the asker's sec(pi/n) inequality (closed polygon including the boundary). Leak: the statement PR #20855 by @connoranderson (merged 10:33Z) links a '[Complete kernel-checked proof]' at github.com/connoranderson/open-math-agents/blob/d1dac9e.../proofs/mo-244984.lean, with a sketch (weighted AM-GM). The merged proof (#30408, carl2sheriff, 16:17Z) differs textually (similarity 0.15). Prior: SE API shows no answer; local proof libraries and isitsolved journal negative; no site twin."
+  },
+  "oeis-a293688": {
+   "date": "2026-11-28",
+   "pr": 40579,
+   "evidence": [
+    "https://oeis.org/A293688",
+    "https://arxiv.org/abs/2307.01471",
+    "https://cs.uwaterloo.ca/journals/JIS/VOL26/Dekking2/dek9.html",
+    "https://oeis.org/A073869"
+   ],
+   "reason": "The statement is faithful: the partial sums of the Wythoff swap A002251 equal (n+1)G(n), and I checked this for n < 20000. But it is exactly Dekking's theorem that the averaged Wythoff swap sequence is Hofstadter's G (Murthy's conjecture in A073869). M. Dekking, 'On Hofstadter's G-sequence', JIS 26 (2023) 23.9.2, arXiv:2307.01471. Sloane's 2019 remark in the entry predates that paper."
+  },
+  "oeis-a114534": {
+   "date": "2026-11-28",
+   "pr": 40657,
+   "evidence": [
+    "https://oeis.org/A114534"
+   ],
+   "reason": "The rank-2 claim for the n X n Fibonacci matrix (n >= 2) is faithful but already settled. The entry itself says 'True for n>= 2, see Weston paper' (Jhixon S. Macias, Sep 02 2026). It is also immediate: rows obey F(m+j) = F(m)F(j+1) + F(m-1)F(j), giving rank <= 2, and a nonzero 2x2 minor gives rank >= 2. The proof is exactly this argument."
+  },
+  "oeis-a006234": {
+   "date": "2026-11-28",
+   "pr": 40761,
+   "evidence": [
+    "https://oeis.org/A006234"
+   ],
+   "reason": "The statement formalizes the spanning-tree comment: the book graph S_{n-2} x P_2 has n*3^(n-4) spanning trees for n >= 4. The entry itself says 'This conjecture is true - see Doslic (2013)' (N. J. A. Sloane, Dec 28 2013), and the proof header says it proves 'a theorem of Doslic, 2013'. The open comment in the entry (Simay's compositions) is not the one formalized."
+  },
+  "oeis-a088226": {
+   "date": "2026-11-28",
+   "pr": 40493,
+   "evidence": [
+    "https://oeis.org/A088226",
+    "https://raw.githubusercontent.com/thatnealpatel/proofs/main/Proofs/Enumerative/A088226EquivalentlyStephanHalf.lean"
+   ],
+   "reason": "Stephan's conjecture is stated with the index shift of his PARI program (a(n) = m(n-1)/2). That shift is needed, since the literal wording fails at n = 2. But thatnealpatel/proofs already has Proofs/Enumerative/A088226EquivalentlyStephanHalf.lean, which proves the same block formula and the shifted distance interpretation, and notes the same off-by-one. The site proof uses the same block argument."
+  },
+  "oeis-a220956": {
+   "date": "2026-11-28",
+   "pr": 40791,
+   "evidence": [
+    "https://oeis.org/A220956",
+    "https://oeis.org/A267824",
+    "http://matwbn.icm.edu.pl/ksiazki/aa/aa71/aa7144.pdf"
+   ],
+   "reason": "The biconditional '(C(2n,n) - C(2n-2,n-1)) mod n^2 = n+2 iff n is an odd prime' is refuted at n = 16843^2 = 283686649. The counterexample follows from a known fact. Since C(2n,n) - C(2n-2,n-1) = w(3n-2)/(2n-1) with w = C(2n-1,n-1), and (3n-2)/(2n-1) == n+2 (mod n^2), w == 1 (mod n^2) implies the condition. McIntosh (Acta Arith. 71 (1995)) proved w == 1 (mod n^2) for n the square of a Wolstenholme prime (OEIS A267824 lists 283686649). The formal statement is faithful."
+  },
+  "oeis-a209721": {
+   "date": "2026-11-28",
+   "pr": 40469,
+   "evidence": [
+    "https://oeis.org/A209721",
+    "https://github.com/the-omega-institute/trureturing"
+   ],
+   "reason": "Faithful (a(n) = N(n)/4 for (n+1) X 3 0..2 arrays with distinct clockwise edge differences; my transfer matrix reproduces the data, and all four conjectures, from Hardin, Barker, Peterson and Beck, hold to n = 39). But trureturing already has sorry-free Lean proofs of all of them. D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean (2026-11-06) covers the recurrence and the g.f. HardinBarkerA209721BeckPeterson.lean (2026-11-20) covers a(n) = 2a(n-2) - 1 and a(n) = A029744(n+1) + 1. Both predate the site proof (2026-11-28)."
+  },
+  "oeis-a369435": {
+   "date": "2026-11-28",
+   "pr": 40318,
+   "evidence": [
+    "https://oeis.org/A369435",
+    "https://oeis.org/A372312"
+   ],
+   "reason": "The conjecture A(n,n) = (n+1)*A321189(n) is stated faithfully (both sides via their e.g.f. definitions). But the entry itself annotates it '[This is true. - Peter Luschny, Apr 26 2024]' and gives A(n,n) = A372312(n). So it was settled in the source before the site proof."
+  },
+  "oeis-a103910": {
+   "date": "2026-11-28",
+   "pr": 40563,
+   "evidence": [
+    "https://oeis.org/A103910"
+   ],
+   "reason": "Both conjectures (rows n >= 2 sum to 0; T(n+k,n) = A010048(n+k-1,k) T(k,1)) are stated faithfully for the inverse Fibonomial triangle. But Peter Bala's formula block in the entry (Jun 30 2026) proves them: the triangle is the generalized Riordan array (1/E(x), x) with g.f. E(xz)/E(z). 'It follows that the n-th row polynomial is Sum T(k,0) A010048(n,k) x^(n-k) and that for n > 0 the row sums are zero. See the above conjectures.' The column relation is the same row-polynomial identity. The site sister A103995 was flagged for a related reason."
+  },
+  "oeis-a333482": {
+   "date": "2026-11-28",
+   "pr": 40551,
+   "evidence": [
+    "https://oeis.org/A333482",
+    "https://github.com/rbajaj5/a183068-supercongruence"
+   ],
+   "reason": "Bala's p^(3k) supercongruence (p >= 5) for a(n) = [x^(2n)] S(x)^n (large Schröder) is stated faithfully. But the entry's own formula a(n) = (1/3) Sum_k C(3n,k) C(5n-k-1,3n-1) equals (1/3)[z^(2n)] (1+z)^(3n) (1-z)^(-3n), which I checked for n <= 6. That is (1/3) C_{3,-3;2}(n), and rbajaj5/a183068-supercongruence (BALA-RAYS Claim 1, BalaAugustCoefficientPacket.md, repo state of 2026-10-15) proves the p^(3r) tower for every C_{a,b;c}, p >= 5. It is the same route as the earlier known verdicts on A103885 and A370102."
+  },
+  "oeis-a099188": {
+   "date": "2026-11-28",
+   "pr": 40503,
+   "evidence": [
+    "https://oeis.org/A099188",
+    "https://github.com/lefttosolve2/open-math-agents/pull/31095"
+   ],
+   "reason": "Wilson's conjecture (the shortest integer-vertex, integer-edge polygonal path from (0,0) to (n,n) has length 2*ceil(n/sqrt 2)) is formalized faithfully. The lower bound uses t >= (x+y)/sqrt2 and t == x+y (mod 2); the upper bound needs a construction. But the proof header itself says: 'Earlier full-cone proof by Liungang: https://github.com/lefttosolve2/open-math-agents/pull/31095'. In that statement PR (opened 2026-11-28, before this proof, commit 19:48 UTC), Liungang gives a proof sketch with standalone and project-format Lean proofs. This site proof by a different person (Dugongue) uses a different Pell-transform construction. Earlier public proof by another person, so known; credit Liungang."
+  },
+  "mo-284994": {
+   "date": "2026-11-28",
+   "pr": 40924,
+   "evidence": [
+    "https://mathoverflow.net/questions/284994"
+   ],
+   "reason": "Faithful: if f in Z[x] takes integer values at omega^j for j = 1..n, then f(omega^(p^e)) == f(omega^(p^(e-1))) mod p^e. But darij grinberg settled this in comments on the question on 2017-11-01. f is WLOG a Z-combination of x^0 + x^d + ... + x^(n-d) for d | n ('even modulo n', Desarmenien), whose values at omega^k are n/d or 0, and the claim follows (indeed the values form a ghost-Witt vector). The asker accepted the argument. Public proof by a different person, so known; credit darij grinberg."
+  },
+  "mo-282627": {
+   "date": "2026-11-28",
+   "pr": 40750,
+   "evidence": [
+    "https://mathoverflow.net/questions/282627"
+   ],
+   "reason": "The formal statement (for r <= R, the centred ball B_R minimizes W_p(uniform(A), uniform(B_r)) over regions A of volume |B_R|, p in [1,oo)) matches the question after the comment exchange (the R < r regime was set aside). Tu XuShan's 2018 answer gives the proof idea: symmetrize by rotation using convexity of W_p, reduce to a radial 1-D problem with density bounded by the volume constraint, and conclude A = B_R when R >= r. The site proof follows the same route. This is an earlier public (sketch) solution by another person."
+  },
+  "mo-7969": {
+   "date": "2026-11-28",
+   "pr": 40361,
+   "evidence": [
+    "https://mathoverflow.net/questions/7969"
+   ],
+   "reason": "The statement formalizes only part 3 of Bjorn Poonen's 2009 answer (for d = 2^n - 1, at least half of the +-1 polynomials of degree d are irreducible, via f(x+1) == x^d mod 2 and Eisenstein). The statement header says so. The open asymptotic question ('about how many') is not formalized. The result is proved in the top-voted answer."
+  },
+  "mo-167999": {
+   "date": "2026-11-28",
+   "pr": 40566,
+   "evidence": [
+    "https://mathoverflow.net/questions/167999"
+   ],
+   "reason": "Faithful to Nick Gill's proposition (2014): for symmetric A in F_q with |A| >= 2, A g_1 + ... + A g_n = F_q with n <= C log q / log|A|. Gill sketched a proof himself (with Roche-Newton for large sets), and Terry Tao's comments give a complete argument: Lemma 2.50 of Tao-Vu gives |A + gA| = |A|^2 for small A, iterated, with Exercise 2.8.4 for |A| >= q^(1/4). Settled in the thread by other people before the site proof."
+  },
+  "mse-2722327": {
+   "date": "2026-11-28",
+   "pr": 40437,
+   "evidence": [
+    "https://math.stackexchange.com/questions/2722327"
+   ],
+   "reason": "Weaker than the source and classical. MSE 2722327 asks for (a) existence of L(z) for all z, (b) entireness, and (c) zeros iff z in Z+. The statement covers only the 'if' part of (c): sum_{k<2^n} t_k k^m -> 0 for each positive integer m. The question's own update calls this 'certainly true' (Prouhet / Prouhet-Tarry-Escott: the sum vanishes once n > m), and the statement header admits it. (a), (b) and the open zero question are not formalized."
+  },
+  "mse-5099016": {
+   "date": "2026-11-28",
+   "pr": 40613,
+   "evidence": [
+    "https://math.stackexchange.com/questions/5099016"
+   ],
+   "reason": "Faithful: a finite connected simple graph with an even-degree vertex can be emptied by reductions (remove an even-degree vertex v with all of its neighbours or an odd number of them, degrees taken in the current induced subgraph). But Viktor Katić posted a complete answer on MSE on 2026-03-04, before the site proof. It defines 'peculiar' (all-odd) and 'starry' graphs, proves Lemma 1 (C[S] is complete, etc.) and every non-peculiar connected graph is starry, which yields the result by induction. Public proof by a different person, so known; credit Katić. His answer is unaccepted with score 0, and I did not re-verify every step."
+  },
+  "wp-hadamard-s-maximal-determinant-problem": {
+   "date": "2026-11-28",
+   "pr": 40843,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Hadamard%27s_maximal_determinant_problem"
+   ],
+   "reason": "The statement formalizes only classical theorems from the Wikipedia page: Hadamard's bound n^(n/2) with attainability only for n = 1, 2 or 4|n; Barba's bound for odd n; the Ehlich-Wojtas bound for n == 2 mod 4; D(n) = 2^(n-1) D01(n-1); and 2^(n-1) | det. These are textbook results (Hadamard 1893, Barba 1933, Ehlich 1964, Wojtas 1964, Williamson). The open part, the value of D(n) in general (and the Hadamard conjecture), is explicitly left out. The Lean proof formalizes known results."
+  },
+  "arxiv-1910.02345": {
+   "date": "2026-11-28",
+   "pr": 40823,
+   "evidence": [
+    "https://arxiv.org/abs/1910.02345",
+    "https://arxiv.org/abs/2512.19003"
+   ],
+   "reason": "The Zartash-Robeva conjecture is stated faithfully for every d: convolving an MTP2 density with the standard Gaussian gives an MTP2 function. It was already settled. Madiman, Melbourne and Roberto, 'The stability of log-supermodularity under convolution' (arXiv:2512.19003, Dec 2025), prove that log-concave product densities preserve log-supermodularity, and state that this confirms the Zartash-Robeva conjecture for the standard Gaussian. It also follows from classical Karlin-Rinott (1980) results: f(y) exp(sum x_i y_i) is MTP2 on R^(2d), and marginals of MTP2 are MTP2. The site proof uses the Ahlswede-Daykin four-functions route."
+  },
+  "Erdos643.erdos_643.parts.ii": {
+   "date": "2026-11-28",
+   "pr": 3939,
+   "evidence": [
+    "https://www.erdosproblems.com/643",
+    "https://data.palomar-registry.org/api/v1/results?q=Erd%C5%91s%20643",
+    "https://arxiv.org/abs/2609.37744"
+   ],
+   "reason": "This PR (#3939, 2026-11-26/27) is the reduction R1 of Erdős 643(ii) into H1 (rank 3: ex(n;3) <= C(n,2) for all n) and H2 (rank >= 4: ex <= C(n,r-1)+n eventually), with binomial estimates adapted from Yilin Liu. The tree is closed by proofs/...R1.H1.lean, whose header says it is a port of Yilin Liu's icekylinx/jsp-000523-proof, registered as PALOMAR-2026-11-23-000012. That Palomar entry proves the rank-3 C(n,2) upper bound and the full asymptotic f(n;t) ~ C(n,t-1) for every t >= 3, i.e. #643(ii). H2 follows Huang-Ma-Yang (arXiv:2609.37744). The statement is faithful (forcingThreshold ~ C(n,t-1), t >= 3, consistent with Füredi's f(n;3) > C(n,2) infinitely often), but the result was public before the site proof; credit Yilin Liu."
   }
  },
  "reviewed": "2026-11-28"
