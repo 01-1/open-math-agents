@@ -15,6 +15,8 @@
 # Needs: GH_TOKEN REPO [OMA_SITE]; base/ (a checkout of main) in the current directory.
 set -uo pipefail
 export MERGER_V2=1 MERGER_V3=1
+# Requests above this tested ceiling cannot grant extra admissions.
+MAX_TRIAL_SLOTS=56
 # Every GitHub call has a time limit: one call that never answers must not stall all verdicts.
 GH_BIN="$(type -P gh)"; export GH_BIN
 ROOT="$PWD"; mkdir -p "$ROOT/done" "$ROOT/remerge"
@@ -126,8 +128,6 @@ if (( END > JOB_END )); then END=$JOB_END; fi
 echo "merger: job deadline $(date -u -d "@$END" +%FT%TZ)"
 touch "$ROOT/queue.tsv"
 SLOTS=${SLOTS:-32}; declare -A SPID; LAST_REFRESH=0; LAST_OLD=0; OLDJOBS=1; LAST_CREDIT=0; REQ_SHA=""; LAST_PENDING=0; CPID=""
-# Requests above this tested ceiling cannot grant extra admissions.
-MAX_TRIAL_SLOTS=56
 source "$ROOT/base/tools/merger_workers.sh" || exit 1
 source "$ROOT/base/tools/merger_order.sh" || exit 1
 source "$ROOT/base/tools/merger_pick.sh" || exit 1
