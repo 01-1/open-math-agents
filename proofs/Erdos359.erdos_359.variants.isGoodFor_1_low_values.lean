@@ -40,5 +40,5 @@ theorem OMA.solution : type_of% @Erdos359.erdos_359.variants.isGoodFor_1_low_val
       · obtain ⟨a,_,b,hb,e⟩ := r m l (h j le_rfl ▸ hm)
         have s : Icc a b ⊆ Iic j := Icc_subset_Iic_self.trans (Iic_subset_Iic.mpr hb)
         exact t a b s (e.trans (k a b s).symm)
-  rw [Set.image_congr H]
-  simpa using Finset.coe_inj.mpr (show (Iic 7).image B = {1,2,4,5,8,10,14,15} by decide)
+  rw [Set.image_congr (s := Set.Iic 7) (fun i hi => H i hi), show Set.Iic 7 = {0, 1, 2, 3, 4, 5, 6, 7} by ext; simp; omega]
+  simp [Set.image_insert_eq, B]
