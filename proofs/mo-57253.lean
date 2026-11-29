@@ -14,6 +14,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_57253.main := by
     fin_cases i <;> fin_cases j <;> simp [L, M, Fin.sum_univ_three] <;> ring
   refine ⟨M, ?_, ?_⟩
   · rw [← hM]
-    exact PosDef.conjTranspose_mul_self L (mulVec_injective_of_det_ne_zero (by norm_num [L, det_fin_three]))
+    exact PosDef.conjTranspose_mul_self L (mulVec_injective_of_det_ne_zero (by norm_num [L, det_fin_three, cons_val_two]))
   · rw [charpoly_fin_two]
     simp [M, a, trace_fin_two, det_fin_two, Fin.succAbove]
