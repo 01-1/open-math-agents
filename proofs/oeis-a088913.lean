@@ -1,253 +1,142 @@
 import OMAStatements.S_oeis_a088913
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
+import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
 
-/-!
-# Proof of Bala's conjecture on OEIS A088913: a(n) = Lucas(6n) - Lucas(2n)
-
-Write u = phi^(2n), v = psi^(2n) (so u * v = 1), F = Fibonacci(4n), x = phi / F, c = v^2.
-The Euclidean algorithm on (1, x) has remainders
-(1 - c) x, c x, c (1 - c) x, c^2 x, c^2 (1 - c) x, ...
-with quotients fib(4n+1) - fib(4n) - 1, 1, 5 fib(2n)^2, 1, 5 fib(2n)^2, 1, ...
-so kappa(x) = x / (1 - c) by two geometric series, and the claim follows from Binet.
--/
-
-namespace OMABala
+namespace OMA.A088913
 
 open OMA.S_oeis_a088913
 
-/-- Conjugate of the golden ratio. -/
-noncomputable def psi : ℝ := (1 - Real.sqrt 5) / 2
+/-- Identify a Euclidean step by its quotient and a remainder in the required interval. -/
+theorem step_of (a b r : ℝ) (q : ℤ) (hb : 0 < b) (hr : 0 ≤ r) (hlt : r < b)
+    (h : a = q * b + r) : euclidStep (a, b) = (b, r) := by
+  have hf : ⌊a / b⌋ = q := Int.floor_eq_iff.mpr ⟨(le_div_iff₀ hb).mpr (by linarith),
+    (div_lt_iff₀ hb).mpr (by linarith)⟩
+  simp [euclidStep, hb.ne', hf]
+  linarith
 
-theorem s_sq : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-
-theorem phi_sq : phi ^ 2 = phi + 1 := by
-  have h := s_sq
-  unfold phi
-  nlinarith
-
-theorem psi_sq : psi ^ 2 = psi + 1 := by
-  have h := s_sq
-  unfold psi
-  nlinarith
-
-theorem phi_psi : phi * psi = -1 := by
-  have h := s_sq
-  unfold phi psi
-  nlinarith
-
-theorem phi_sub_psi : phi - psi = Real.sqrt 5 := by
-  unfold phi psi
-  ring
-
-theorem phi_add_psi : phi + psi = 1 := by
-  unfold phi psi
-  ring
-
-theorem phi_step (k : ℕ) : phi ^ (k + 1 + 1) = phi ^ k + phi ^ (k + 1) := by
-  calc phi ^ (k + 1 + 1) = phi ^ k * phi ^ 2 := by ring
-    _ = phi ^ k + phi ^ (k + 1) := by rw [phi_sq]; ring
-
-theorem psi_step (k : ℕ) : psi ^ (k + 1 + 1) = psi ^ k + psi ^ (k + 1) := by
-  calc psi ^ (k + 1 + 1) = psi ^ k * psi ^ 2 := by ring
-    _ = psi ^ k + psi ^ (k + 1) := by rw [psi_sq]; ring
-
-/-- Binet formula for Fibonacci numbers. -/
-theorem binet (k : ℕ) : (Nat.fib k : ℝ) * Real.sqrt 5 = phi ^ k - psi ^ k ∧
-    (Nat.fib (k + 1) : ℝ) * Real.sqrt 5 = phi ^ (k + 1) - psi ^ (k + 1) := by
-  induction k with
-  | zero =>
-    constructor
-    · simp
-    · simp [phi_sub_psi]
-  | succ k ih =>
-    refine ⟨ih.2, ?_⟩
-    rw [Nat.fib_add_two, phi_step, psi_step]
+/-- After the first quotient, successive pairs of remainders sum to x, xt, xt², and so on. -/
+theorem kappa_closed (x t : ℝ) (b c : ℤ) (hx : 0 < x) (ht : 0 < t) (hhalf : t < 1 / 2)
+    (hb : 1 / x = (b : ℝ) - t) (hc : 1 / t = (c : ℝ) - t) :
+    kappa x = x / (1 - t) := by
+  have ht' : 0 < 1 - t := by linarith
+  have hs (y : ℝ) (hy : 0 < y) :
+      euclidStep (y, y * (1 - t)) = (y * (1 - t), y * t) := by
+    apply step_of _ _ _ 1 (by positivity) (by positivity) (by gcongr; linarith)
     push_cast
-    rw [add_mul]
-    linarith [ih.1, ih.2]
-
-/-- Binet formula for Lucas numbers. -/
-theorem lucas_binet (k : ℕ) : (lucas k : ℝ) = phi ^ k + psi ^ k ∧
-    (lucas (k + 1) : ℝ) = phi ^ (k + 1) + psi ^ (k + 1) := by
-  induction k with
-  | zero =>
-    constructor
-    · simp [lucas]; norm_num
-    · simp [lucas, phi_add_psi]
-  | succ k ih =>
-    refine ⟨ih.2, ?_⟩
-    have h : lucas (k + 1 + 1) = lucas k + lucas (k + 1) := by simp [lucas]
-    rw [h, phi_step, psi_step]
-    push_cast
-    linarith [ih.1, ih.2]
-
-/-- One Euclidean step, given the division with remainder. -/
-theorem step_eq (p b r : ℝ) (q : ℤ) (hb : 0 < b) (h : p = q * b + r) (h0 : 0 ≤ r) (h1 : r < b) :
-    euclidStep (p, b) = (b, r) := by
-  have hfl : ⌊p / b⌋ = q := by
-    rw [Int.floor_eq_iff, le_div_iff₀ hb, div_lt_iff₀ hb]
-    constructor <;> nlinarith
-  have hr : p - (q : ℝ) * b = r := by rw [h]; ring
-  simp [euclidStep, hb.ne', hfl, hr]
-
-/-- The remainder sum when the Euclidean algorithm becomes 2-periodic up to the scale factor c. -/
-theorem kappa_eq (x c : ℝ) (q1 q3 : ℤ) (hx : 0 < x) (hc0 : 0 < c) (hc : c < 1 / 2)
-    (h1 : 1 = q1 * x + (1 - c) * x) (h3 : 1 - c = q3 * c + c * (1 - c)) :
-    kappa x = x / (1 - c) := by
-  have hcx : 0 < c * x := mul_pos hc0 hx
-  have hccx : 0 < c * c * x := by positivity
-  have E1 : euclidStep (1, x) = (x, (1 - c) * x) :=
-    step_eq 1 x _ q1 hx h1 (by nlinarith) (by nlinarith)
-  have E2 : euclidStep (x, (1 - c) * x) = ((1 - c) * x, c * x) :=
-    step_eq x _ _ 1 (by nlinarith) (by push_cast; ring) hcx.le (by nlinarith)
-  have E3 : ∀ m : ℕ, euclidStep (c ^ m * ((1 - c) * x), c ^ m * (c * x)) =
-      (c ^ m * (c * x), c ^ (m + 1) * ((1 - c) * x)) := by
-    intro m
-    have hm : 0 < c ^ m := pow_pos hc0 m
-    have hm1 : 0 < c ^ m * (c * x) := by positivity
-    have hm2 : 0 < c ^ m * (c * c * x) := by positivity
-    have hm3 : 0 < c ^ m * (c * (1 - 2 * c) * x) :=
-      mul_pos hm (mul_pos (mul_pos hc0 (by linarith)) hx)
-    refine step_eq _ _ _ q3 hm1 ?_ ?_ ?_
-    · rw [pow_succ]; linear_combination (c ^ m * x) * h3
-    · rw [pow_succ]; nlinarith
-    · rw [pow_succ]; nlinarith
-  have E4 : ∀ m : ℕ, euclidStep (c ^ m * (c * x), c ^ (m + 1) * ((1 - c) * x)) =
-      (c ^ (m + 1) * ((1 - c) * x), c ^ (m + 1) * (c * x)) := by
-    intro m
-    have hm : 0 < c ^ m := pow_pos hc0 m
-    have hm2 : 0 < c ^ m * (c * c * x) := by positivity
-    have hm3 : 0 < c ^ m * (c * (1 - 2 * c) * x) :=
-      mul_pos hm (mul_pos (mul_pos hc0 (by linarith)) hx)
-    have hm4 : 0 < c ^ m * (c * (1 - c) * x) :=
-      mul_pos hm (mul_pos (mul_pos hc0 (by linarith)) hx)
-    refine step_eq _ _ _ 1 ?_ ?_ ?_ ?_
-    · rw [pow_succ]; nlinarith
-    · rw [pow_succ]; push_cast; ring
-    · rw [pow_succ]; nlinarith
-    · rw [pow_succ]; nlinarith
-  have O : ∀ m : ℕ, euclidStep^[2 * m + 1 + 1] (1, x) = (c ^ m * ((1 - c) * x), c ^ m * (c * x)) := by
-    intro m
-    induction m with
+    ring
+  have hl (y : ℝ) (hy : 0 < y) :
+      euclidStep (y * (1 - t), y * t) = (y * t, y * t * (1 - t)) := by
+    refine step_of _ _ _ (c - 2) (by positivity) (by positivity) ?_ ?_
+    · simpa using mul_lt_mul_of_pos_left (show 1 - t < 1 by linarith) (mul_pos hy ht)
+    · push_cast
+      linear_combination y * ((div_eq_iff ht.ne').mp hc)
+  -- Two steps multiply both entries of the Euclidean pair by t.
+  have pairs (k : ℕ) : (euclidStep^[2 * k + 1]) (1, x) =
+      (x * t ^ k, x * t ^ k * (1 - t)) := by
+    induction k with
     | zero =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_zero_apply,
-        E1, E2]
-      simp
-    | succ m ih =>
-      have e : 2 * (m + 1) + 1 + 1 = (2 * m + 1 + 1) + 1 + 1 := by ring
-      rw [e, Function.iterate_succ_apply', Function.iterate_succ_apply', ih, E3, E4]
-  have Oeven : ∀ m : ℕ, (euclidStep^[2 * m + 1 + 1] (1, x)).2 = c ^ m * (c * x) := by
-    intro m
-    rw [O m]
-  have Oodd : ∀ m : ℕ, (euclidStep^[2 * m + 1] (1, x)).2 = c ^ m * ((1 - c) * x) := by
-    intro m
-    cases m with
-    | zero =>
-      rw [Function.iterate_succ_apply', Function.iterate_zero_apply, E1]
-      simp
-    | succ m =>
-      have e : 2 * (m + 1) + 1 = (2 * m + 1 + 1) + 1 := by ring
-      rw [e, Function.iterate_succ_apply', O m, E3]
-  have hg := hasSum_geometric_of_lt_one hc0.le (by linarith : c < 1)
-  have hsum : HasSum (fun k : ℕ => (euclidStep^[k + 1] (1, x)).2)
-      ((1 - c)⁻¹ * ((1 - c) * x) + (1 - c)⁻¹ * (c * x)) := by
-    apply HasSum.even_add_odd
-    · simpa only [Oodd] using hg.mul_right ((1 - c) * x)
-    · simpa only [Oeven] using hg.mul_right (c * x)
-  unfold kappa
-  rw [hsum.tsum_eq]
+      simp only [Nat.mul_zero, zero_add, Function.iterate_one, pow_zero, mul_one]
+      refine step_of _ _ _ (b - 1) hx (by positivity) ?_ ?_
+      · simpa using mul_lt_mul_of_pos_left (show 1 - t < 1 by linarith) hx
+      · push_cast
+        linear_combination (div_eq_iff hx.ne').mp hb
+    | succ k ih =>
+      rw [show 2 * (k + 1) + 1 = (2 * k + 1).succ.succ by omega,
+        Function.iterate_succ_apply', Function.iterate_succ_apply', ih,
+        hs _ (by positivity), hl _ (by positivity), pow_succ, mul_assoc x]
+  let f (k : ℕ) := ((euclidStep^[k + 1]) (1, x)).2
+  have he (k : ℕ) : f (2 * k) = (x * (1 - t)) * t ^ k := by
+    change ((euclidStep^[2 * k + 1]) (1, x)).2 = _
+    rw [pairs]
+    ring
+  have ho (k : ℕ) : f (2 * k + 1) = (x * t) * t ^ k := by
+    change ((euclidStep^[(2 * k + 1).succ]) (1, x)).2 = _
+    rw [Function.iterate_succ_apply', pairs, hs _ (by positivity)]
+    ring
+  have hg := hasSum_geometric_of_lt_one ht.le (show t < 1 by linarith)
+  have hg₀ : HasSum (fun k => f (2 * k)) ((x * (1 - t)) * (1 - t)⁻¹) := by
+    simpa only [he] using hg.mul_left (x * (1 - t))
+  have hg₁ : HasSum (fun k => f (2 * k + 1)) ((x * t) * (1 - t)⁻¹) := by
+    simpa only [ho] using hg.mul_left (x * t)
+  change ∑' k, f k = _
+  rw [(hg₀.even_add_odd hg₁).tsum_eq]
   ring
 
-end OMABala
+end OMA.A088913
 
-open OMA.S_oeis_a088913 OMABala in
+namespace OMA.S_oeis_a088913
+
+open Real
+
+theorem phi_eq : phi = goldenRatio := rfl
+
+theorem conj_even_pow {k : ℕ} (hk : Even k) :
+    goldenConj ^ k = (goldenRatio ^ k)⁻¹ := by
+  have h : goldenConj = -(goldenRatio⁻¹) := by rw [inv_goldenRatio, neg_neg]
+  rw [h, hk.neg_pow, inv_pow]
+
+theorem fib_four_quot (n : ℕ) (hn : 1 ≤ n) :
+    (Nat.fib (4 * n) : ℝ) / phi =
+      (Nat.fib (4 * n - 1) : ℝ) - (phi ^ (4 * n))⁻¹ := by
+  have h := fib_succ_sub_goldenRatio_mul_fib (4 * n)
+  rw [conj_even_pow ((by decide : Even 4).mul_right n),
+    Nat.fib_add_one (by omega : 4 * n ≠ 0), Nat.cast_add] at h
+  have hi : goldenRatio⁻¹ = goldenRatio - 1 := by
+    rw [inv_goldenRatio]
+    linarith [goldenRatio_add_goldenConj]
+  rw [phi_eq, div_eq_mul_inv, hi]
+  linarith
+
+theorem lucas_binet (k : ℕ) : (lucas k : ℝ) = goldenRatio ^ k + goldenConj ^ k := by
+  induction k using Nat.twoStepInduction with
+  | zero => norm_num [lucas]
+  | one => simp [lucas]
+  | more k ih jh =>
+    rw [lucas, Nat.cast_add, ih, jh]
+    simp only [pow_add, goldenRatio_sq, goldenConj_sq, pow_one]
+    ring
+
+theorem lucas_four_pow (n : ℕ) :
+    phi ^ (4 * n) = (lucas (4 * n) : ℝ) - (phi ^ (4 * n))⁻¹ := by
+  rw [phi_eq, lucas_binet, conj_even_pow ((by decide : Even 4).mul_right n)]
+  ring
+
+/-- With u = φ^(2n), Binet's formulas reduce the quotient to (u - 1/u)(u² - 1/u²). -/
+theorem close_algebra (n : ℕ)
+    (hk : kappa (phi / (Nat.fib (4*n) : ℝ)) =
+      (phi / (Nat.fib (4*n) : ℝ)) / (1 - (phi ^ (4*n))⁻¹)) :
+    a n = (lucas (6*n) : ℝ) - (lucas (2*n) : ℝ) := by
+  have hnum : (lucas (2*n) : ℝ) + (lucas (2*n+1) : ℝ) * phi =
+      phi ^ (2*n) * (Real.sqrt 5 * phi) := by
+    rw [phi_eq, lucas_binet, lucas_binet, pow_succ, pow_succ, ← goldenRatio_sub_goldenConj]
+    linear_combination (goldenConj ^ (2*n) + goldenRatio ^ (2*n)) * goldenRatio_mul_goldenConj
+  rw [a, hk, hnum, coe_fib_eq, lucas_binet, lucas_binet, phi_eq]
+  rw [conj_even_pow ((by decide : Even 4).mul_right n), conj_even_pow ((by decide : Even 6).mul_right n),
+    conj_even_pow (even_two_mul n)]
+  rw [show 4*n = 2*n*2 by omega, show 6*n = 2*n*3 by omega,
+    pow_mul goldenRatio (2*n) 2, pow_mul goldenRatio (2*n) 3]
+  have hu : goldenRatio ^ (2*n) ≠ 0 := pow_ne_zero _ goldenRatio_ne_zero
+  generalize goldenRatio ^ (2*n) = u at hu ⊢
+  simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+  field_simp [goldenRatio_ne_zero]
+  ring
+
+end OMA.S_oeis_a088913
+
+open Real OMA.S_oeis_a088913
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a088913.main := by
   intro n hn
-  have hs5 := s_sq
-  have hs0 : 0 < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
-  have hs1 : 1 < Real.sqrt 5 := by nlinarith
-  have hphi1 : 1 < phi := by unfold phi; linarith
-  have hphi0 : 0 < phi := by linarith
-  obtain ⟨u, hu⟩ : ∃ u : ℝ, u = phi ^ (2 * n) := ⟨_, rfl⟩
-  obtain ⟨v, hv⟩ : ∃ v : ℝ, v = psi ^ (2 * n) := ⟨_, rfl⟩
-  have huv : u * v = 1 := by
-    rw [hu, hv, ← mul_pow, phi_psi, pow_mul]
-    norm_num
-  have hu2 : 2 < u := by
-    have h2 : (2 : ℝ) < phi ^ 2 := by rw [phi_sq]; linarith
-    have h3 : (phi ^ 2) ^ 1 ≤ (phi ^ 2) ^ n := pow_le_pow_right₀ (by linarith) hn
-    rw [hu, pow_mul]
-    linarith
-  have hv0 : 0 < v := by
-    by_contra h
-    push_neg at h
-    nlinarith
-  have hv2 : v < 1 / 2 := by nlinarith
-  have hc0 : 0 < v ^ 2 := by positivity
-  have hc : v ^ 2 < 1 / 2 := by nlinarith
-  have p4 : phi ^ (4 * n) = u ^ 2 := by
-    rw [hu, ← pow_mul]; congr 1; ring
-  have q4 : psi ^ (4 * n) = v ^ 2 := by
-    rw [hv, ← pow_mul]; congr 1; ring
-  have p6 : phi ^ (6 * n) = u ^ 3 := by
-    rw [hu, ← pow_mul]; congr 1; ring
-  have q6 : psi ^ (6 * n) = v ^ 3 := by
-    rw [hv, ← pow_mul]; congr 1; ring
-  have hF : (Nat.fib (4 * n) : ℝ) * Real.sqrt 5 = u ^ 2 - v ^ 2 := by
-    rw [(binet (4 * n)).1, p4, q4]
-  have hG : (Nat.fib (4 * n + 1) : ℝ) * Real.sqrt 5 = u ^ 2 * phi - v ^ 2 * psi := by
-    rw [(binet (4 * n)).2, pow_succ, pow_succ, p4, q4]
-  have hH : (Nat.fib (2 * n) : ℝ) * Real.sqrt 5 = u - v := by
-    rw [(binet (2 * n)).1, hu, hv]
-  have hL2 : (lucas (2 * n) : ℝ) = u + v := by
-    rw [(lucas_binet (2 * n)).1, hu, hv]
-  have hL2' : (lucas (2 * n + 1) : ℝ) = u * phi + v * psi := by
-    rw [(lucas_binet (2 * n)).2, pow_succ, pow_succ, hu, hv]
-  have hL6 : (lucas (6 * n) : ℝ) = u ^ 3 + v ^ 3 := by
-    rw [(lucas_binet (6 * n)).1, p6, q6]
-  have hF0 : (0 : ℝ) < (Nat.fib (4 * n) : ℝ) := Nat.cast_pos.mpr (Nat.fib_pos.mpr (by omega))
-  obtain ⟨F, hFd⟩ : ∃ F : ℝ, F = (Nat.fib (4 * n) : ℝ) := ⟨_, rfl⟩
-  obtain ⟨G, hGd⟩ : ∃ G : ℝ, G = (Nat.fib (4 * n + 1) : ℝ) := ⟨_, rfl⟩
-  obtain ⟨H, hHd⟩ : ∃ H : ℝ, H = (Nat.fib (2 * n) : ℝ) := ⟨_, rfl⟩
-  rw [← hFd] at hF hF0
-  rw [← hGd] at hG
-  rw [← hHd] at hH
-  have hkey : F - (G - F) * phi + phi * v ^ 2 = 0 := by
-    have h : (F - (G - F) * phi + phi * v ^ 2) * Real.sqrt 5 = 0 := by
-      linear_combination (1 + phi) * hF - phi * hG - (phi * v ^ 2) * phi_sub_psi
-        - (u ^ 2 - v ^ 2) * phi_sq
-    exact (mul_eq_zero.mp h).resolve_right hs0.ne'
-  have h5 : 5 * H ^ 2 = (u - v) ^ 2 := by
-    rw [← hH, mul_pow, hs5]; ring
-  have hx : 0 < phi / F := div_pos hphi0 hF0
-  have h1 : (1 : ℝ) = (((Nat.fib (4 * n + 1) : ℤ) - (Nat.fib (4 * n) : ℤ) - 1 : ℤ) : ℝ) * (phi / F)
-      + (1 - v ^ 2) * (phi / F) := by
-    push_cast
-    rw [← hFd, ← hGd]
-    have e : (G - F - 1 + (1 - v ^ 2)) * phi = F := by linear_combination -hkey
-    calc (1 : ℝ) = F / F := (div_self hF0.ne').symm
-      _ = (G - F - 1 + (1 - v ^ 2)) * phi / F := by rw [e]
-      _ = (G - F - 1) * (phi / F) + (1 - v ^ 2) * (phi / F) := by ring
-  have h3 : 1 - v ^ 2 = ((5 * (Nat.fib (2 * n) : ℤ) ^ 2 : ℤ) : ℝ) * v ^ 2 + v ^ 2 * (1 - v ^ 2) := by
-    push_cast
-    rw [← hHd, h5]
-    linear_combination (-(1 + u * v - 2 * v ^ 2)) * huv
-  have hk := kappa_eq (phi / F) (v ^ 2) _ _ hx hc0 hc h1 h3
-  have hN : (lucas (2 * n) : ℝ) + (lucas (2 * n + 1) : ℝ) * phi = u * phi * Real.sqrt 5 := by
-    rw [hL2, hL2']
-    linear_combination (u + v) * phi_psi + (u * phi) * phi_sub_psi
-  have hne : (1 : ℝ) - v ^ 2 ≠ 0 := by linarith
-  have hfin : u * phi * Real.sqrt 5 / (phi / F / (1 - v ^ 2)) = u * (F * Real.sqrt 5) * (1 - v ^ 2) := by
-    have hp := hphi0.ne'
-    have hf := hF0.ne'
-    field_simp
-  unfold a
-  rw [← hFd, hk, hN, hfin, hF, hL6, hL2]
-  linear_combination (-u * (u * v + 1) - v + v ^ 3) * huv
+  apply close_algebra n
+  have hf : 0 < (Nat.fib (4 * n) : ℝ) := by
+    exact_mod_cast Nat.fib_pos.mpr (show 0 < 4 * n by omega)
+  have hp : 0 < phi := goldenRatio_pos
+  have htwo : (2 : ℝ) < phi ^ (4 * n) := calc
+    (2 : ℝ) < goldenRatio ^ 2 := by rw [goldenRatio_sq]; linarith [one_lt_goldenRatio]
+    _ ≤ phi ^ (4 * n) := pow_le_pow_right₀ one_lt_goldenRatio.le (by omega)
+  apply OMA.A088913.kappa_closed _ _ (Nat.fib (4 * n - 1) : ℤ) (lucas (4 * n) : ℤ)
+    (div_pos hp hf) (by positivity)
+  · simpa only [one_div] using one_div_lt_one_div_of_lt (by norm_num : (0 : ℝ) < 2) htwo
+  · simpa only [one_div, inv_div, Int.cast_natCast] using fib_four_quot n hn
+  · simpa only [one_div, inv_inv, Int.cast_natCast] using lucas_four_pow n

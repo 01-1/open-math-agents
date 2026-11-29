@@ -1,25 +1,10 @@
 import OMAStatements.S_mo_18633
-import Mathlib
 
 open CategoryTheory Limits AlgebraicGeometry
 
-universe u
-
-theorem OMA.solution : type_of% @OMA.S_mo_18633.main := by
-  intro X
+theorem OMA.solution : type_of% @OMA.S_mo_18633.main := fun X =>
   have h : OMA.S_mo_18633.HasAffineIntersections X ↔
-      IsAffineHom (pullback.diagonal (terminal.from X)) := by
-    constructor
-    · intro h
-      apply isAffineHom_diagonal_iff.mpr
-      intro U hU V hV W hW hVa hWa
-      exact h V W hVa hWa
-    · intro h
-      letI := h
-      intro U V hU hV
-      exact hU.inf hV
-  refine ⟨?_, h⟩
-  intro hsep
-  letI := hsep
-  apply h.mpr
-  infer_instance
+      IsAffineHom (pullback.diagonal (terminal.from X)) :=
+    ⟨fun h => isAffineHom_diagonal_iff.2 fun _ _ _ _ _ _ => h _ _,
+      fun h _ _ hU hV => by have := h; exact hU.inf hV⟩
+  ⟨fun hsep => by have := hsep; exact h.2 inferInstance, h⟩
