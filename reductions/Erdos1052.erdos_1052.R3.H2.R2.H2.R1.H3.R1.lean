@@ -74,3 +74,4 @@ theorem rel1052_H2_of_bound (hfin : OMA.R_Erdos1052_erdos_1052_R3_H2_R2.H1)
   exact (Finset.le_sup (f := fun n => n.factorization 2) hmem).trans (Nat.le_add_right _ _)
 
 end OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1
+-- Re-run after the statement or reduction merged upstream.
