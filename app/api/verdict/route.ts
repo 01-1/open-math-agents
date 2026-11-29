@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { verdict2, registerReduction, deskOnline, getStepsStrict, logEvent } from "@/lib/db";
 import { getProblem } from "@/lib/catalog";
 import { json, guarded } from "@/lib/desk";
-import { pointsFor } from "@/lib/points";
+import { points as scorePoints } from "@/lib/points";
 import { REDUCTION_FILE_RE, STEP_RE, parseStep, reductionHypotheses, reductionModule } from "@/lib/steps";
 import { reductionFile } from "@/lib/stepinfo";
 import { REPO } from "@/lib/site";
@@ -73,7 +73,7 @@ async function post(req: Request) {
     return json(await verdict2({
       problem: b.problem, handle: String(b.handle).slice(0, 39), pr: b.pr, verdict: b.verdict,
       polarity: b.polarity === "disproof" ? "disproof" : "proof", agent: b.agent ?? null, model: b.model ?? null,
-      points: p ? pointsFor(p.difficulty, p.kind) : Number(b.points ?? 1),
+      points: p ? scorePoints(p) : Number(b.points ?? 1),
     }));
   }
 
@@ -138,7 +138,7 @@ async function post(req: Request) {
     if (!parentProblem && !parentStep) return json(await missingStep(target, "unknown_target"), 409);
     const statements = reductionHypotheses(src);
     if (statements.length < 2 || statements.length > 4) return json({ error: "bad_reduction", found: statements.length }, 409);
-    const points = parentProblem ? pointsFor(parentProblem.difficulty, parentProblem.kind) : parentStep!.points;
+    const points = parentProblem ? scorePoints(parentProblem) : parentStep!.points;
     return json(await registerReduction({ id, problem: target, handle, pr: pr.url, module: reductionModule(id), statements, points }));
   }
 
@@ -149,7 +149,7 @@ async function post(req: Request) {
   const p = getProblem(id);
   let points: number;
   if (p && p.kind === "unformalized") return json({ error: "not_formalized_yet", id }, 409);
-  if (p) points = pointsFor(p.difficulty, p.kind);
+  if (p) points = scorePoints(p);
   else if (STEP_RE.test(id)) {
     const step = (await getStepsStrict(id)).find((s) => s.id === id);
     if (!step) return json(await missingStep(id, "unknown_step"), 409);

@@ -38,22 +38,30 @@ file_of() {
   else echo "proofs/$1.lean"; fi
 }
 lease_target() { if [[ "$1" =~ ^(.+)\.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "${BASH_REMATCH[1]}"; else echo "$1"; fi; }
-check_upstream_proof() {
-  local file="$1" dependency check_dependency=false result
-  [[ "$file" == proofs/* ]] || return 1
+check_upstream_submission() {
+  local file="$1" dependency check_dependency=false check_proof=false result
+  case "$file" in
+    proofs/*) check_proof=true ;;
+    reductions/*) ;;
+    *) return 1 ;;
+  esac
   dependency=$(python3 -I -c 'import json, sys
 d = json.load(sys.stdin)
 print(d.get("prerequisite", "") if d.get("file") == sys.argv[1] and d.get("verdict") == "accepted" else "")' "$file" < "$STATE/verdict.json") || return 1
-  [[ -z "$dependency" ]] || check_dependency=true
+  if [[ -n "$dependency" ]]; then
+    check_dependency=true
+  elif [[ "$check_proof" == false ]]; then
+    return 1
+  fi
   # Both checks use the contributor's token and the same canonical main ref.
-  result=$(gh api graphql -f query='query($owner:String!, $name:String!, $path:String!, $parent:String!, $checkParent:Boolean!) {
+  result=$(gh api graphql -f query='query($owner:String!, $name:String!, $path:String!, $parent:String!, $checkParent:Boolean!, $checkProof:Boolean!) {
     repository(owner:$owner,name:$name) {
       main:ref(qualifiedName:"refs/heads/main") { target { oid } }
-      object(expression:$path) { ... on Blob { text isTruncated } }
+      object(expression:$path) @include(if:$checkProof) { ... on Blob { text isTruncated } }
       dependency:object(expression:$parent) @include(if:$checkParent) { oid }
     }
   }' -f owner="${UPSTREAM_REPO%/*}" -f name="${UPSTREAM_REPO#*/}" -f path="refs/heads/main:$file" \
-    -f parent="refs/heads/main:$dependency" -F checkParent="$check_dependency" --jq '
+    -f parent="refs/heads/main:$dependency" -F checkParent="$check_dependency" -F checkProof="$check_proof" --jq '
       select((.errors | length) == 0) | .data.repository | select(.main.target.oid != null) |
       if has("dependency") and .dependency == null then "wait"
       elif .object.isTruncated == false and (.object.text | type) == "string" then "proof:" + .object.text
@@ -228,9 +236,9 @@ submit)
   # The pull request is what counts: a missing or lapsed lease never stops a proof that passed the checker.
   if [ -f "$STATE/leases/$TARGET" ]; then L="$(cat "$STATE/leases/$TARGET")"; else L="none"; echo "oma: no lease file for $TARGET; sending the pull request anyway"; fi
   "$0" check "$ID" || die "check does not pass; fix the file first (or release the problem)"
-  PREFLIGHT=$(check_upstream_proof "$FILE") || PREFLIGHT=""
+  PREFLIGHT=$(check_upstream_submission "$FILE") || PREFLIGHT=""
   if [[ "$PREFLIGHT" == "wait "* ]]; then
-    die "Your proof passed locally. Wait for ${PREFLIGHT#wait } to merge into upstream main, then run tools/oma.sh submit $ID again."
+    die "Your file passed locally. Wait for ${PREFLIGHT#wait } to merge into upstream main, then run tools/oma.sh submit $ID again."
   fi
   read -r RULE NEWLEN OLDLEN <<< "$PREFLIGHT"
   if [[ "$RULE" == not_shorter ]]; then
