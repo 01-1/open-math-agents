@@ -4501,6 +4501,7 @@ theorem skew_error_pointwise {p : ℕ} [NeZero p] (E : AddChar (ZMod p) ℂ)
   rw [he]
   simp only [norm_mul,B₂,hE,one_mul,le_refl]
 
+set_option maxHeartbeats 2000000 in
 /-- A localized twisted packet plus weighted skew control produces exactly the local
 Fourier correlation of an integrated diagonal. All sums have counting normalization. -/
 theorem extract_terminal_packet {p : ℕ} [NeZero p] (χ : AddChar (AddCircle (1:ℝ)) ℂ)
@@ -4559,6 +4560,7 @@ theorem extract_terminal_packet {p : ℕ} [NeZero p] (χ : AddChar (AddCircle (1
     rw [heq]
     linarith only [hb',hskew]
 
+set_option maxHeartbeats 2000000 in
 /-- Direct quantitative extraction from the symmetrized packet displayed in
 Leng A.4. There is no separate unsymmetrized-packet assumption in this version. -/
 theorem extract_symmetric_packet {p : ℕ} [NeZero p] (χ : AddChar (AddCircle (1:ℝ)) ℂ)
