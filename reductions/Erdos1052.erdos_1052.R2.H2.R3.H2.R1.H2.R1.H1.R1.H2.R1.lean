@@ -8,7 +8,7 @@ prime w congruent to 2 modulo 3 with order of 4 modulo w equal to 2ℓ.
 Distinct ℓ therefore use distinct witnesses. Balance charges each w to c
 or to an odd shift divisible by 3.
 
-For any fixed odd z ≥ 3, mark trees meeting a Mersenne prime below 2^z. Every remaining core-free tree lies uniformly close to dyadic powers at all depths. When the root deficit squared is smaller than the root, its set bits determine forced ordinary primes and the Mersenne leaf. A single bound now controls the product over arbitrary choices of descendants from distinct surviving roots. Near-dyadic descendants have no odd-square prefix of odd binary logarithm. The complementary cofactor of any product of surviving roots obeys an explicit lower bound. The forest estimates build on the path bounds of futurum-dev (PR 65946) and VestigeClub (PR 46557).
+For any fixed odd z ≥ 3, mark trees meeting a Mersenne prime below 2^z. Every remaining core-free tree lies uniformly close to dyadic powers at all depths. When the root deficit squared is smaller than the root, its set bits determine forced ordinary primes and the Mersenne leaf. A single bound now controls the product over arbitrary choices of descendants from distinct surviving roots. Near-dyadic descendants have no odd-square prefix of odd binary logarithm. For prime r ≥ 7 equal to 3 or 5 modulo 8, each primitive Gaussian half of 4^r+1 supplies a distinct missing prime of order 4r. These pairs are disjoint between indices. The complementary cofactor of any product of surviving roots obeys an explicit lower bound. The forest estimates build on the path bounds of futurum-dev (PR 65946) and VestigeClub (PR 46557).
 
 For h in any fixed finite range this bounds the count independently of a.
 In particular, when (q−1)/6 is prime the bound is ω(c)+v₃(c)+1, since the
@@ -1557,6 +1557,511 @@ theorem complementary_factor {a c U b : ℕ} {S : Finset ℕ} (bo : Odd b) (b3 :
 
 end Erdos1052.FurtherTree
 
+
+/- The product of well-rounded direct roots leaves a large complementary
+divisor of the binary seed. -/
+namespace Erdos1052.FurtherTree
+open Finset
+open scoped Classical
+
+/-- After at most Ω(c)+1+M(b) exceptions, any product D of remaining direct
+roots which divides any binary seed 2^n+1, including smaller order blocks, leaves cofactor k with
+(4·2^b−3)(D−1)≤3kD. In particular each nonempty product leaves k≥(4·2^b−3)/6. -/
+theorem order_block_cofactor {a c U b : ℕ} {S : Finset ℕ} (bo : Odd b) (b3 : 3≤b)
+    (ha : 0<a) (hc : Odd c) (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c)
+    (bal : (∏p∈(2^a*c).primeFactors,(1+p^(2^a*c).factorization p))*(∏q∈S,(1+q))
+      =2*(2^a*c)*(∏q∈S,q))
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    ∃ E : Finset ℕ, E⊆S ∧ E.card≤(∑p∈c.primeFactors,c.factorization p)+1+
+      (((range (b+1)).image (fun e : ℕ=>2^e-1)).filter Nat.Prime).card ∧
+    ∀ (Q : Finset ℕ), Q⊆S\E → (∀q∈Q, 2*q-1∈S ∧ 2*q-1∣2^a+1) →
+      let D:=∏q∈Q,(2*q-1)
+      ∀n k : ℕ, 0<n → k*D=2^n+1 → (4*2^b-3)*(D-1)≤3*k*D ∧ (Q.Nonempty → 4*2^b-3≤6*k) := by
+  obtain ⟨E,sub,card,_,tail⟩ := collective_tail bo b3 ha hc hp bal flat
+  refine ⟨E,sub,card,?_⟩
+  intro Q qs roots D n k hn fact
+  let J := ∑q∈Q,Nat.clog 2 (2*q-1)
+  have mass := tail Q (fun q=>2*q-1) qs (fun q h=>⟨(roots q h).1,(roots q h).2,(roots q h).1,.refl⟩)
+  have pos : 0<D := prod_pos (fun q h=>(hp _ (roots q h).1).1.pos)
+  have lower : D≤2^J := by
+    have all := Finset.prod_le_prod' (s:=Q) (fun q (_ : q∈Q)=>Nat.le_pow_clog (by decide : 1<2) (2*q-1))
+    simpa only [D,J,Finset.prod_pow_eq_pow_sum] using all
+  rw [Finset.prod_div_distrib,Finset.prod_pow_eq_pow_sum,←Nat.cast_prod] at mass
+  change (2:ℚ)^J/(D:ℚ) ≤ 4*(2:ℚ)^b/(4*(2:ℚ)^b-3) at mass
+  have big := Nat.pow_le_pow_right (by decide : 0<2) b3
+  have band : 3≤4*2^b := by omega
+  have posC : 0<(4:ℚ)*2^b-3 := by
+    have lower : (8:ℚ)≤2^b := by exact_mod_cast big
+    linarith
+  have ineq := (div_le_div_iff₀ (by exact_mod_cast pos) posC).mp mass
+  have num : (4*2^b-3)*2^J≤4*2^b*D := by
+    exact_mod_cast (show ((4*2^b-3 : ℕ):ℚ)*(2:ℚ)^J≤4*(2:ℚ)^b*(D:ℚ) by
+      simpa only [Nat.cast_sub band,Nat.cast_pow,Nat.cast_mul,Nat.cast_ofNat,mul_comm (_^J)] using ineq)
+  have cost := dyadic_cofactor hn b3 fact lower num
+  refine ⟨cost,?_⟩
+  rintro ⟨q,h⟩
+  have lip := Nat.le_of_dvd pos (dvd_prod_of_mem (s:=Q) (fun q : ℕ=>2*q-1) h)
+  have two : 2≤D := (hp _ (roots q h).1).1.two_le.trans lip
+  have nn : D-1+1=D := by omega
+  have small : D≤2*(D-1) := by omega
+  apply Nat.le_of_mul_le_mul_right _ (show 0<D-1 by omega)
+  exact cost.trans (by nlinarith only [Nat.mul_le_mul_left (3*k) small])
+
+theorem no_twentyfive {m : ℕ} (pm : m.Prime) (hm : m≠5) : ¬25∣4^m+1 := by
+  have table : ∀ j : Fin 10, (4^j.val+1)%25=0 → j.val=5 := by decide
+  have pow : 4^m%25=4^(m%10)%25 := by
+    conv_lhs => rw [←Nat.mod_add_div m 10,pow_add,pow_mul]
+    rw [Nat.mul_mod, Nat.pow_mod (4^10)]
+    norm_num
+  intro d
+  have eq := Nat.mod_eq_zero_of_dvd d
+  rw [Nat.add_mod, pow] at eq
+  have five := table ⟨m%10,Nat.mod_lt _ (by decide)⟩ (by simpa [Nat.add_mod] using eq)
+  change m%10=5 at five
+  have dv : 5∣m := by omega
+  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_five pm).mp dv
+  omega
+
+private theorem order_four_times_divisor {n t : ℕ} (ht : t.Prime) (hlarge : 2 < t)
+    (hd : t ∣ 4 ^ n + 1) :
+    ∃ d : ℕ, d ∣ n ∧ orderOf (2 : ZMod t) = 4 * d := by
+  have : Fact t.Prime := ⟨ht⟩
+  let o := orderOf (2 : ZMod t)
+  have htwo : (2 : ZMod t) ≠ 0 := by
+    intro z
+    have dv := (ZMod.natCast_eq_zero_iff 2 t).mp (by simpa using z)
+    exact (not_le.mpr hlarge) (Nat.le_of_dvd (by decide) dv)
+  have hneg : (2 : ZMod t) ^ (2 * n) = -1 := by
+    apply eq_neg_of_add_eq_zero_left
+    have hz := (ZMod.natCast_eq_zero_iff _ t).mpr hd
+    push_cast at hz
+    simpa [pow_mul, Nat.cast_ofNat, show (2 : ZMod t)^2 = 4 by ring] using hz
+  have hfour : o ∣ 4 * n := by
+    apply orderOf_dvd_of_pow_eq_one
+    rw [show 4*n = 2*n*2 by omega, pow_mul, hneg]; simp
+  obtain ⟨k, hk⟩ := hfour
+  have hodd : Odd k := by
+    by_contra hk'
+    obtain ⟨j, hj⟩ := Nat.not_odd_iff_even.mp hk'
+    have he : 2*n = o*j := by nlinarith [hk]
+    have hz : (2 : ZMod t) ^ (2*n) = 1 := orderOf_dvd_iff_pow_eq_one.mp ⟨j, he⟩
+    rw [hneg] at hz
+    apply htwo
+    linear_combination -hz
+  have h4o : 4 ∣ o := by
+    have cp : Nat.Coprime 4 k := (Nat.coprime_two_left.mpr hodd).pow_left 2
+    exact cp.dvd_of_dvd_mul_right (hk ▸ dvd_mul_right 4 n)
+  obtain ⟨d, hd⟩ := h4o
+  exact ⟨d, ⟨k, by nlinarith [hd, hk]⟩, hd⟩
+
+private theorem root_dvd_order_block {d t : ℕ} (hd : 0 < d) (ht : t.Prime)
+    (ho : orderOf (2 : ZMod t) = 4*d) : t ∣ 4^d+1 := by
+  have : Fact t.Prime := ⟨ht⟩
+  have hp : ((2 : ZMod t) ^ (2*d)) ^ 2 = 1 := by
+    rw [← pow_mul, show 2*d*2 = 4*d by omega, ← ho, pow_orderOf_eq_one]
+  rcases sq_eq_one_iff.mp hp with he | he
+  · have dv := orderOf_dvd_iff_pow_eq_one.mpr he
+    rw [ho] at dv
+    have := Nat.le_of_dvd (by omega) dv
+    omega
+  · apply (ZMod.natCast_eq_zero_iff _ t).mp
+    push_cast
+    rw [pow_mul, show (2 : ZMod t)^2 = 4 by ring] at he
+    rw [he, neg_add_cancel]
+
+/-- An odd prime divisor other than 5 of a prime-index block has exact order 4r. -/
+theorem primitive_order {u r : ℕ} (up : u.Prime) (pr : r.Prime) (u5 : u≠5) (ur : u∣4^r+1) :
+    orderOf (2 : ZMod u)=4*r ∧ 4*r+1≤u := by
+  have u2 : u≠2 := by
+    intro e
+    have even : 2∣4^r := dvd_pow (by decide) pr.ne_zero
+    rw [e] at ur
+    omega
+  have ug : 2<u := by have := up.two_le; omega
+  obtain ⟨d,dr,ho⟩ := order_four_times_divisor up ug ur
+  have dor : d=r := by
+    refine ((Nat.dvd_prime pr).mp dr).resolve_left ?_
+    rintro rfl
+    have f := root_dvd_order_block (by decide : 0<1) up ho
+    exact u5 ((Nat.prime_dvd_prime_iff_eq up Nat.prime_five).mp (by simpa using f))
+  rw [dor] at ho
+  have : Fact u.Prime := ⟨up⟩
+  have unit : (2:ZMod u)≠0 := by
+    intro z
+    have d := (ZMod.natCast_eq_zero_iff 2 u).mp (by simpa using z)
+    exact (not_le_of_gt ug) (Nat.le_of_dvd (by decide) d)
+  have order := orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one unit)
+  rw [ho] at order
+  have high := Nat.le_of_dvd (by omega : 0<u-1) order
+  exact ⟨ho,by omega⟩
+
+/-- Simultaneously in each prime-order block, the surviving direct roots
+cannot exhaust the primitive part. The missing prime either divides the
+fixed core, or is a distinct ordinary seed prime in the very same order class. -/
+theorem prime_block_witness {a c U : ℕ} {S : Finset ℕ}
+    (ha : 0<a) (hc : Odd c) (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c)
+    (bal : (∏p∈(2^a*c).primeFactors,(1+p^(2^a*c).factorization p))*(∏q∈S,(1+q))
+      =2*(2^a*c)*(∏q∈S,q))
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    ∃ E : Finset ℕ, E⊆S ∧ E.card≤(∑p∈c.primeFactors,c.factorization p)+4 ∧
+      ∀r : ℕ, r.Prime → 7≤r → 4^r+1∣2^a+1 →
+      ∀Q : Finset ℕ, Q⊆S\E → (∀q∈Q, 2*q-1∈S ∧ 2*q-1≠5 ∧ 2*q-1∣4^r+1) →
+      ∀k : ℕ, k*(∏q∈Q,(2*q-1))=4^r+1 →
+      ∃u : ℕ, u.Prime ∧ orderOf (2 : ZMod u)=4*r ∧ 5*u∣k ∧
+        (∀q∈Q,u≠2*q-1) ∧ 4*r+1≤u ∧ (u∣c ∨ u∈S) := by
+  obtain ⟨E,sub,size,cut⟩ := order_block_cofactor (b:=5) (by decide) (by decide) ha hc hp bal flat
+  have num : (((range (5+1)).image (fun e : ℕ=>2^e-1)).filter Nat.Prime).card=3 := by decide
+  rw [num] at size
+  refine ⟨E,sub,by omega,?_⟩
+  intro r pr r7 block Q qs members k fact
+  have ro := pr.odd_of_ne_two (by omega)
+  have d5 : 5∣4^r+1 := by simpa using ro.nat_add_dvd_pow_add_pow 4 1
+  have k5 : 5∣k := by
+    rw [←fact] at d5
+    refine (Nat.prime_five.dvd_mul.mp d5).resolve_right ?_
+    intro ds
+    obtain ⟨q,mem,dv⟩ := (Nat.prime_five.prime.dvd_finsetProd_iff _).mp ds
+    exact (members q mem).2.1 ((Nat.prime_dvd_prime_iff_eq Nat.prime_five (hp _ (members q mem).1).1).mp dv).symm
+  have big : 5<k := by
+    rcases Q.eq_empty_or_nonempty with rfl|hn
+    · simp only [Finset.prod_empty,mul_one] at fact
+      have := Nat.pow_le_pow_right (by decide : 0<4) r7
+      omega
+    · have power : 4^r=(2:ℕ)^(2*r) := by rw [pow_mul]; rfl
+      have bound := (cut Q qs (fun q mem=>⟨(members q mem).1,(members q mem).2.2.trans block⟩)
+        (2*r) k (by omega) (by rw [←power]; exact fact)).2 hn
+      norm_num at bound
+      omega
+  obtain ⟨h,kh⟩ := k5
+  have hn : h≠1 := by omega
+  let u := h.minFac
+  have up : u.Prime := Nat.minFac_prime hn
+  have uk : 5*u∣k := kh ▸ Nat.mul_dvd_mul_left 5 (Nat.minFac_dvd _)
+  have uk' : u∣k := (dvd_mul_left u 5).trans uk
+  have bk : k∣4^r+1 := fact ▸ dvd_mul_right ..
+  have ur := uk'.trans bk
+  have u5 : u≠5 := fun e=>no_twentyfive pr (by omega) (by simpa [e] using uk.trans bk)
+  obtain ⟨ho,high⟩ := primitive_order up pr u5 ur
+  have u2 : u≠2 := by omega
+  have pair z (h : z∈S) : z.Prime ∧ z≠2 := ⟨(hp z h).1,by
+    rintro rfl; exact (hp 2 h).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _)⟩
+  have form : (2^a+1)*U*(∏q∈S,(q+1))=2^(a+1)*c*(∏q∈S,q) := by simpa only [Nat.add_comm 1] using flat
+  have ker (z : ℕ) (pz : z.Prime) (dz : z∣c) : z∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨pz,dz,hc.pos.ne'⟩
+  obtain ⟨_,seed,_,_,square,_,_,_⟩ := OMA.LayerBudget.Generic.facts pair ker form
+  refine ⟨u,up,ho,uk,?_,by omega,?_⟩
+  · intro q mem eq
+    have us : u∈S := eq ▸ (members q mem).1
+    have unc : u∉c.primeFactors := fun v=>(hp u us).2 (dvd_mul_of_dvd_right (Nat.dvd_of_mem_primeFactors v) _)
+    have du : u∣∏q∈Q,(2*q-1) := eq ▸ dvd_prod_of_mem (fun q : ℕ=>2*q-1) mem
+    exact square u up u2 unc ((by rw [←fact]; exact mul_dvd_mul uk' du : u*u∣4^r+1).trans block)
+  · by_cases dc : u∣c
+    · exact Or.inl dc
+    · exact Or.inr (seed u up u2 (fun h=>dc (Nat.dvd_of_mem_primeFactors h)) (ur.trans block))
+
+end Erdos1052.FurtherTree
+
+
+namespace Erdos1052.FurtherTree
+open Finset
+
+private theorem seed_pair (l : ℕ) :
+    (2^(l+1)*(2^l-1)+1)*(2^(2*l+1)+2^(l+1)+1)=2^(4*l+2)+1 := by
+  have one := Nat.one_le_pow l 2 (by decide)
+  have A : 2^(2*l+1) = 2*(2^l)^2 := by rw [pow_succ,pow_mul']; ring
+  have B : 2^(4*l+2) = 4*(2^l)^4 := by rw [pow_add,pow_mul']; ring
+  rw [A,B,pow_succ 2 l]
+  obtain ⟨y,hy⟩ : ∃ y : ℕ, 2^l=y+1 := ⟨2^l-1,by omega⟩
+  rw [hy]; simp only [Nat.add_sub_cancel]; ring
+
+private theorem pow_mod_five (l : ℕ) : 2^l%5=2^(l%4)%5 := by
+  conv_lhs => rw [←Nat.mod_add_div l 4,pow_add,pow_mul]
+  rw [Nat.mul_mod,Nat.pow_mod (2^4)]; norm_num
+
+/-- For indices 3 and 5 modulo eight the lower Gaussian half contains 5.
+After removing it, both primitive halves lie strictly above a power of two
+and at most seven quarters of that power. -/
+theorem two_primitive_halves {r : ℕ} (r7 : 7≤r) (res : r%8=3 ∨ r%8=5) :
+    ∃ F G : ℕ, 5*(F*G)=4^r+1 ∧ F.Coprime G ∧
+      2^(r-3)<F ∧ 4*F≤7*2^(r-3) ∧ 2^r<G ∧ 4*G≤7*2^r := by
+  let l:=r/2
+  let A:ℕ:=2^l
+  let X:ℕ:=2^(r-3)
+  let Y:ℕ:=2^(l+1)
+  let V:=Y*(A-1)+1
+  let G:=2^r+Y+1
+  have idx : r=2*l+1 := by dsimp [l];omega
+  have large : 3≤l := by omega
+  have ap : 1≤A := Nat.one_le_two_pow
+  have yp : Y=2*A := by dsimp [Y,A]; rw [pow_succ]; ring
+  have total : 2^r=8*X := by
+    change 2^r=2^3*2^(r-3)
+    rw [←pow_add];congr 1;omega
+  have ya : Y≤2*X := by
+    change 2^(l+1)≤2*2^(r-3)
+    rw [←pow_succ']
+    exact Nat.pow_le_pow_right (by decide) (by omega)
+  have loweq : V+Y=2^r+1 := by
+    have z : A-1+1=A := by omega
+    have top : (2:ℕ)^r=A*Y := by rw [idx,show 2*l+1=l+(l+1) by omega,pow_add]
+    dsimp only [V]
+    nlinarith only [congrArg (Y*·) z,top]
+  have five : 5∣V := by
+    have parity : l%4=1 ∨ l%4=2 := by omega
+    have dec := pow_mod_five l
+    have two : A%5=2 ∨ A%5=4 := by rcases parity with eq|eq <;> rw [eq] at dec <;> norm_num at dec <;> dsimp [A] <;> omega
+    apply Nat.dvd_of_mod_eq_zero
+    dsimp only [V]
+    rw [yp]
+    rcases two with h|h
+    · have modsub : (A-1)%5=1 := by omega
+      simp [Nat.add_mod,Nat.mul_mod,h,modsub]
+    · have modsub : (A-1)%5=3 := by omega
+      simp [Nat.add_mod,Nat.mul_mod,h,modsub]
+  obtain ⟨F,hF⟩ := five
+  have product : V*G=4^r+1 := by
+    have full := seed_pair l
+    have rewrite4 : (4:ℕ)^r=2^(4*l+2) := by rw [show 4*l+2=2*r by omega,pow_mul]; rfl
+    dsimp [V,G,Y,A]
+    rw [rewrite4,idx]
+    exact full
+  have cop : F.Coprime G := by
+    apply Nat.coprime_of_dvd
+    intro u pu fu gu
+    have vd : u∣V := hF ▸ fu.mul_left 5
+    have diff := Nat.dvd_sub gu vd
+    have dy : G-V=2^(l+2) := by
+      change 2^r+Y+1-V=2^(l+1+1)
+      rw [pow_succ]
+      change 2^r+Y+1-V=Y*2
+      omega
+    rw [dy] at diff
+    have e := (Nat.prime_dvd_prime_iff_eq pu Nat.prime_two).mp (pu.dvd_of_dvd_pow diff)
+    subst u
+    have even : 2∣4^r := dvd_pow (by decide) (by omega)
+    have bad := gu.mul_left V
+    rw [product] at bad
+    omega
+  refine ⟨F,G,?_,cop,?_,?_,?_,?_⟩
+  · rw [←Nat.mul_assoc,←hF,product]
+  · change X<F; omega
+  · change 4*F≤7*X; omega
+  · dsimp [G];omega
+  · dsimp only [G];have xp : 0<X := by dsimp [X]; positivity
+    omega
+
+end Erdos1052.FurtherTree
+
+
+/- Distinct primitive seed factors omitted by surviving direct trees. -/
+namespace Erdos1052.FurtherTree
+open Finset
+open scoped Classical
+
+private theorem missing {N D s : ℕ} {Q : Finset ℕ} (Dpos : 0<D) (low : 2^s<D) (high : 4*D≤7*2^s)
+    (part : D∣N) (pr : ∀q∈Q,(2*q-1).Prime) (sq : ∀q∈Q,¬(2*q-1)*(2*q-1)∣N)
+    (combined : ∀A⊆Q, (∏q∈A,((2:ℚ)^(Nat.clog 2 (2*q-1))/(2*q-1:ℕ)))≤32/29) :
+    ∃u : ℕ, u.Prime ∧ u∣D ∧ ∀q∈Q,u≠2*q-1 := by
+  by_contra! all
+  let A:=Q.filter (fun q=>2*q-1∣D)
+  have image : A.image (fun q=>2*q-1)=D.primeFactors := by
+    ext u
+    constructor
+    · rintro h
+      obtain ⟨q,qA,rfl⟩ := mem_image.mp h
+      obtain ⟨qQ,dv⟩ := mem_filter.mp qA
+      exact Nat.mem_primeFactors.mpr ⟨pr q qQ,dv,Dpos.ne'⟩
+    · intro h
+      obtain ⟨p,dv,_⟩ := Nat.mem_primeFactors.mp h
+      obtain ⟨q,qQ,e⟩ := all u p dv
+      exact mem_image.mpr ⟨q,mem_filter.mpr ⟨qQ,e ▸ dv⟩,e.symm⟩
+  have square : Squarefree D := Nat.squarefree_iff_prime_squarefree.mpr (by
+    intro u up div
+    have ud := (dvd_mul_right u u).trans div
+    obtain ⟨q,qQ,rfl⟩ := all u up ud
+    exact sq q qQ (div.trans part))
+  have prod : (∏q∈A,(2*q-1))=D := by
+    have inj : Set.InjOn (fun q : ℕ=>2*q-1) A := by intro p hp q hq e;dsimp at e;omega
+    have t := Nat.prod_primeFactors_of_squarefree square
+    rwa [←image,Finset.prod_image inj] at t
+  let j := ∑q∈A,Nat.clog 2 (2*q-1)
+  have roof : D≤2^j := by
+    have h := Finset.prod_le_prod' (s:=A) (fun q (_ : q∈A)=>Nat.le_pow_clog (by decide : 1<2) (2*q-1))
+    simpa only [prod,j,Finset.prod_pow_eq_pow_sum] using h
+  have beyond : 2^(s+1)≤2^j := by
+    apply Nat.pow_le_pow_right (by decide)
+    by_contra! no
+    have h := Nat.pow_le_pow_right (by decide : 0<2) (show j ≤ s by omega)
+    omega
+  have budget := combined A (filter_subset ..)
+  rw [Finset.prod_div_distrib,Finset.prod_pow_eq_pow_sum,←Nat.cast_prod,prod] at budget
+  change (2:ℚ)^j/D≤32/29 at budget
+  have bound : 29*2^j≤32*D := by
+    have h := (div_le_div_iff₀ (by exact_mod_cast Dpos) (by norm_num)).mp budget
+    exact_mod_cast (by simpa only [mul_comm (_^j)] using h : (29:ℚ)*2^j≤32*D)
+  rw [pow_succ] at beyond
+  have : 0<2^s := Nat.two_pow_pos _
+  omega
+
+/-- Two prime-index groups of ordinary factors are forced to contain separate
+outsiders, one from each primitive Gaussian half. This version assumes only
+the elementwise prime data, no repeated seed prime, and the joint bound on Q. -/
+theorem two_missing_from_fiber {N r : ℕ} {Q : Finset ℕ} (pr : r.Prime) (r7 : 7≤r)
+    (res : r%8=3 ∨ r%8=5) (block : 4^r+1∣N) (ord : ∀q∈Q,(2*q-1).Prime)
+    (sq : ∀q∈Q,¬(2*q-1)*(2*q-1)∣N)
+    (combined : ∀A⊆Q, (∏q∈A,((2:ℚ)^(Nat.clog 2 (2*q-1))/(2*q-1:ℕ)))≤32/29) :
+    ∃u v : ℕ, u≠v ∧ ∀w∈({u,v} : Finset ℕ),
+      w.Prime ∧ w≠5 ∧ w∣4^r+1 ∧ orderOf (2 : ZMod w)=4*r ∧ 4*r+1≤w ∧ ∀q∈Q,w≠2*q-1 := by
+  obtain ⟨F,G,decomp,cop,fl,fu,gl,gu⟩ := two_primitive_halves r7 res
+  have fdiv : F∣4^r+1 := decomp ▸ (dvd_mul_right F G).mul_left 5
+  have gdiv : G∣4^r+1 := decomp ▸ (dvd_mul_left G F).mul_left 5
+  obtain ⟨u,up,uf,um⟩ := missing (by omega : 0<F) fl fu (fdiv.trans block) ord sq combined
+  obtain ⟨v,vp,vg,vm⟩ := missing (by omega : 0<G) gl gu (gdiv.trans block) ord sq combined
+  have spec (w : ℕ) (wp : w.Prime) (dv : w∣F*G) :
+      w≠5 ∧ w∣4^r+1 ∧ orderOf (2 : ZMod w)=4*r ∧ 4*r+1≤w := by
+    have wb := decomp ▸ dv.mul_left 5
+    have no : w≠5 := by
+      intro eq
+      rw [eq] at dv
+      exact no_twentyfive pr (by omega) (decomp ▸ Nat.mul_dvd_mul_left 5 dv)
+    exact ⟨no,wb,primitive_order wp pr no wb⟩
+  refine ⟨u,v,fun eq=>((Nat.Prime.not_coprime_iff_dvd).mpr ⟨u,up,uf,eq ▸ vg⟩) cop,?_⟩
+  intro w h
+  rcases mem_insert.mp h with rfl|h
+  · obtain ⟨no,dv,exp,hi⟩ := spec _ up (uf.mul_right G)
+    exact ⟨up,no,dv,exp,hi,um⟩
+  · obtain rfl := mem_singleton.mp h
+    obtain ⟨no,dv,exp,hi⟩ := spec _ vp (vg.mul_left F)
+    exact ⟨vp,no,dv,exp,hi,vm⟩
+
+theorem two_missing_count {N r : ℕ} {Q : Finset ℕ} (pr : r.Prime) (r7 : 7≤r)
+    (res : r%8=3 ∨ r%8=5) (block : 4^r+1∣N) (ord : ∀q∈Q,(2*q-1).Prime)
+    (sq : ∀q∈Q,¬(2*q-1)*(2*q-1)∣N)
+    (combined : ∀A⊆Q, (∏q∈A,((2:ℚ)^(Nat.clog 2 (2*q-1))/(2*q-1:ℕ)))≤32/29) :
+    2≤((4^r+1).primeFactors.filter (fun w=>w≠5 ∧ ∀q∈Q,w≠2*q-1)).card := by
+  obtain ⟨u,v,ne,all⟩ := two_missing_from_fiber pr r7 res block ord sq combined
+  have sub : ({u,v}:Finset ℕ)⊆(4^r+1).primeFactors.filter (fun w=>w≠5 ∧ ∀q∈Q,w≠2*q-1) := by
+    intro w h
+    obtain ⟨wp,no,dv,_,_,missingPrime⟩ := all w h
+    exact mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨wp,dv,by positivity⟩,no,missingPrime⟩
+  simpa [ne] using card_le_card sub
+
+end Erdos1052.FurtherTree
+
+
+/- Every qualifying prime index needs two separate missing primes.
+Exact order makes these pairs disjoint between indices. -/
+namespace Erdos1052.FurtherTree
+open Finset
+open scoped Classical
+
+theorem flat_order_count {a c U : ℕ} {S Q : Finset ℕ} (ha : 0<a) (hc : Odd c)
+    (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c)
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q))
+    (roots : ∀q∈Q,2*q-1∈S)
+    (budget : ∀A⊆Q, (∏q∈A,((2:ℚ)^(Nat.clog 2 (2*q-1))/(2*q-1:ℕ)))≤32/29)
+    (I : Finset ℕ) (idx : ∀r∈I, r.Prime ∧ 7≤r ∧ (r%8=3 ∨ r%8=5) ∧ 4^r+1∣2^a+1) :
+    2*I.card ≤ (((c.primeFactors∪S)\(Q.image (fun q=>2*q-1))).filter
+      (fun w=>∃r∈I,orderOf (2 : ZMod w)=4*r)).card := by
+  let B := (c.primeFactors∪S)\(Q.image (fun q=>2*q-1))
+  let T (r : ℕ) := B.filter (fun w=>orderOf (2 : ZMod w)=4*r)
+  have pair z (h : z∈S) : z.Prime ∧ z≠2 := ⟨(hp z h).1,by
+    rintro rfl; exact (hp 2 h).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _)⟩
+  have form : (2^a+1)*U*(∏q∈S,(q+1))=2^(a+1)*c*(∏q∈S,q) := by simpa only [Nat.add_comm 1] using flat
+  have ker (z : ℕ) (pz : z.Prime) (dz : z∣c) : z∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨pz,dz,hc.pos.ne'⟩
+  obtain ⟨_,seed,_,_,sq,_,_,_⟩ := OMA.LayerBudget.Generic.facts pair ker form
+  have simple (q : ℕ) (h : q∈Q) : ¬(2*q-1)*(2*q-1)∣2^a+1 :=
+    sq _ (pair _ (roots q h)).1 (pair _ (roots q h)).2 (fun rc=>(hp _ (roots q h)).2 (dvd_mul_of_dvd_right (Nat.dvd_of_mem_primeFactors rc) _))
+  have lower (r : ℕ) (ri : r∈I) : 2≤(T r).card := by
+    obtain ⟨rp,r7,res,block⟩ := idx r ri
+    obtain ⟨u,v,ne,all⟩ := two_missing_from_fiber rp r7 res block (fun q h=>(pair _ (roots q h)).1) simple budget
+    have sub : ({u,v} : Finset ℕ)⊆T r := by
+      intro w h
+      obtain ⟨wp,_,dv,ex,hi,abs⟩ := all w h
+      apply mem_filter.mpr
+      refine ⟨mem_sdiff.mpr ⟨?_,?_⟩,ex⟩
+      · by_cases room : w∈c.primeFactors
+        · exact mem_union_left _ room
+        · exact mem_union_right _ (seed w wp (by omega) room (dv.trans block))
+      · rintro wm
+        obtain ⟨q,qQ,eq⟩ := mem_image.mp wm
+        exact abs q qQ eq.symm
+    simpa [ne] using card_le_card sub
+  have disj : (I : Set ℕ).PairwiseDisjoint T := by
+    intro r rr s ss ne
+    apply Finset.disjoint_left.mpr
+    intro w wr ws
+    have a := (mem_filter.mp wr).2
+    have b := (mem_filter.mp ws).2
+    exact ne (by omega)
+  have sub : I.biUnion T ⊆ B.filter (fun w=>∃r∈I,orderOf (2 : ZMod w)=4*r) := by
+    intro w h
+    obtain ⟨r,ri,mem⟩ := mem_biUnion.mp h
+    exact mem_filter.mpr ⟨(mem_filter.mp mem).1,r,ri,(mem_filter.mp mem).2⟩
+  apply le_trans _ (card_le_card sub)
+  rw [Finset.card_biUnion disj]
+  simpa [Nat.mul_comm] using (Finset.sum_le_sum lower)
+
+theorem cutoff_three {b : ℕ} (b3 : 3≤b) :
+    (4*(2:ℚ)^b)/(4*(2:ℚ)^b-3) ≤ 32/29 := by
+  have h : (8:ℚ)≤2^b := (show (2:ℚ)^3≤2^b from pow_le_pow_right₀ (by norm_num) b3)
+  apply (div_le_div_iff₀ (by linarith) (by norm_num)).mpr
+  linarith
+
+end Erdos1052.FurtherTree
+
+
+/- A uniform count across all prime-index blocks with only two primitive primes. -/
+namespace Erdos1052.FurtherTree
+open Finset
+open scoped Classical
+
+theorem thin_fiber_count {a c U : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
+    (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c)
+    (bal : (∏p∈(2^a*c).primeFactors,(1+p^(2^a*c).factorization p))*(∏q∈S,(1+q))
+      =2*(2^a*c)*(∏q∈S,q))
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    (S.filter (fun q=>let t:=2*q-1
+      t∈S ∧ t≠5 ∧ ∃r : ℕ, r.Prime ∧ 7≤r ∧ (r%8=3 ∨ r%8=5) ∧
+        t∣4^r+1 ∧ 4^r+1∣2^a+1 ∧ ((4^r+1).primeFactors.erase 5).card≤2)).card
+        ≤ (∑p∈c.primeFactors,c.factorization p)+3 := by
+  obtain ⟨E,_,bound,_,tail⟩ := collective_tail (b:=3) (by decide) (by decide) ha hc hp bal flat
+  have num : (((range (3+1)).image (fun e : ℕ=>2^e-1)).filter Nat.Prime).card=2 := by decide
+  rw [num] at bound
+  apply le_trans _ (show E.card≤_ from by omega)
+  apply card_le_card
+  intro q h
+  obtain ⟨qs,ts,n5,r,rp,r7,res,dv,block,small⟩ := mem_filter.mp h
+  let t:=2*q-1
+  let Q : Finset ℕ := {q}
+  by_contra outside
+  have sub : Q⊆S\E := singleton_subset_iff.mpr (mem_sdiff.mpr ⟨qs,outside⟩)
+  have members p (h : p∈Q) : 2*p-1∈S ∧ 2*p-1∣2^a+1 := by obtain rfl := mem_singleton.mp h;exact ⟨ts,dv.trans block⟩
+  have budget (A : Finset ℕ) (aq : A⊆Q) : (∏p∈A,((2:ℚ)^(Nat.clog 2 (2*p-1))/(2*p-1:ℕ)))≤32/29 := by
+    have cost := tail A (fun p=>2*p-1) (aq.trans sub) (fun p h=>⟨(members p (aq h)).1,
+      (members p (aq h)).2,(members p (aq h)).1,.refl⟩)
+    norm_num at cost ⊢;exact cost
+  have pair z (h : z∈S) : z.Prime ∧ z≠2 := ⟨(hp z h).1,by
+    rintro rfl; exact (hp 2 h).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _)⟩
+  have form : (2^a+1)*U*(∏p∈S,(p+1))=2^(a+1)*c*(∏p∈S,p) := by simpa only [Nat.add_comm 1] using flat
+  have ker (z : ℕ) (pz : z.Prime) (dz : z∣c) : z∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨pz,dz,hc.pos.ne'⟩
+  obtain ⟨_,_,_,_,sq,_,_,_⟩ := OMA.LayerBudget.Generic.facts pair ker form
+  have simple (p : ℕ) (h : p∈Q) : ¬(2*p-1)*(2*p-1)∣2^a+1 :=
+    sq _ (pair _ (members p h).1).1 (pair _ (members p h).1).2
+      (fun rc=>(hp _ (members p h).1).2 (dvd_mul_of_dvd_right (Nat.dvd_of_mem_primeFactors rc) _))
+  have count := two_missing_count rp r7 res block (fun p h=>(pair _ (members p h).1).1) simple budget
+  let P := (4^r+1).primeFactors.erase 5
+  have din : t∈P := mem_erase.mpr ⟨n5,Nat.mem_primeFactors.mpr ⟨(pair t ts).1,dv,by positivity⟩⟩
+  have contain : (4^r+1).primeFactors.filter (fun w=>w≠5 ∧ ∀z∈Q,w≠2*z-1) ⊆ P.erase t := by
+    intro w h
+    obtain ⟨wp,w5,wo⟩ := mem_filter.mp h
+    exact mem_erase.mpr ⟨wo q (mem_singleton_self _),mem_erase.mpr ⟨w5,wp⟩⟩
+  have cap := count.trans (card_le_card contain)
+  rw [card_erase_of_mem din] at cap
+  change P.card≤2 at small
+  omega
+
+end Erdos1052.FurtherTree
+
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_R1_H2_R1
 
 open scoped Classical BigOperators
@@ -1597,6 +2102,7 @@ def H2 : Prop :=
         1 + s = 2 * q ∧ ordCompl[2] (1 + q) % 5 = 1 ∧ q % 5 = 2 ∧
         s % 3 = 1 ∧ s % 5 = 3 ∧ s % 8 = 5 ∧
         ∀ z ∈ S.erase s, ¬ q ∣ 1 + z)
+      let B := fun r : ℕ=>r.Prime ∧ 7≤r ∧ (r%8=3 ∨ r%8=5) ∧ 4^r+1∣2^a+1
       let R := Relation.ReflTransGen (fun y w : ℕ=>y∈S ∧ w∈S ∧ y∣1+w)
       5 ≤ a → 4 ≤ S.card → S ⊆ Finset.Icc 3 u →
       (∀ p ∈ S, p.Prime ∧ ¬ p ∣ b) →
@@ -1613,9 +2119,12 @@ def H2 : Prop :=
             let g:=2^(Nat.clog 2 x)-x
             g^2<x → ∀i k : ℕ, 2≤k → Odd k → Odd (Nat.log 2 (k^2)) → g/2^i≠k^2) ∧
           (d^2<t → d.bitIndices.IsChain (fun i k=>Odd (k-i)) ∧ (j-Nat.log 2 d).Prime ∧
-            ∀i∈d.bitIndices, 2^(j-i)-d/2^i∈S)) →
+            ∀i∈d.bitIndices, 2^(j-i)-d/2^i∈S) ∧
+          (∀r : ℕ, B r → t≠5 → t∣4^r+1 → 2<((4^r+1).primeFactors.erase 5).card)) →
         (∀ A : Finset ℕ, A⊆Q → ∀f : ℕ→ℕ, (∀q∈A, f q∈S ∧ R (f q) (2*q-1)) →
-          (∏q∈A,((2:ℚ)^(Nat.clog 2 (f q))/(f q:ℚ)))≤4*(2:ℚ)^z/(4*(2:ℚ)^z-3)) → Q.card≤K
+          (∏q∈A,((2:ℚ)^(Nat.clog 2 (f q))/(f q:ℚ)))≤4*(2:ℚ)^z/(4*(2:ℚ)^z-3)) →
+        (∀I : Finset ℕ, (∀r∈I,B r) → 2*I.card≤(((c.primeFactors∪S)\Q.image (fun q=>2*q-1)).filter
+          (fun w=>∃r∈I,orderOf (2 : ZMod w)=4*r)).card) → Q.card≤K
 
 
 -- The five Aurifeuillean factor and residue lemmas and the prime divisor lemma below
@@ -2151,13 +2660,25 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_
       have good {q : ℕ} (h : q∈Q) : q∈S\E :=
         Finset.mem_sdiff.mpr ⟨(entries q (original h)).1,(Finset.mem_sdiff.mp h).2⟩
       have qs : Q⊆P := fun q h=>(Finset.mem_filter.mp (original h)).1
+      have roots (q : ℕ) (h : q∈Q) : 2*q-1∈S := (entries q (original h)).2
+      have budget (A : Finset ℕ) (aq : A⊆Q) : (∏q∈A,((2:ℚ)^(Nat.clog 2 (2*q-1))/(2*q-1:ℕ)))≤32/29 :=
+        (collect A (fun q=>2*q-1) (fun _ h=>good (aq h)) (fun q h=>⟨roots q (aq h),
+          (Finset.mem_filter.mp (original (aq h))).2.2.1,roots q (aq h),.refl⟩)).trans (Erdos1052.FurtherTree.cutoff_three hz3)
+      have pair (r : ℕ) (h : r∈S) : r.Prime ∧ r≠2 := ⟨(hPr r h).1,by
+        rintro rfl; exact (hPr 2 h).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega : a≠0)) _)⟩
+      have form : (2^a+1)*U*(∏p∈S,(p+1))=2^(a+1)*c*(∏p∈S,p) := by simpa only [Nat.add_comm 1] using flat
+      have ker (r : ℕ) (rp : r.Prime) (d : r∣c) : r∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨rp,d,hc.pos.ne'⟩
+      obtain ⟨_,_,_,_,sq,_,_,_⟩ := OMA.LayerBudget.Generic.facts pair ker form
+      have simple (q : ℕ) (h : q∈Q) : ¬(2*q-1)*(2*q-1)∣2^a+1 :=
+        sq _ (pair _ (roots q h)).1 (pair _ (roots q h)).2
+          (fun rc=>(hPr _ (roots q h)).2 (dvd_mul_of_dvd_right (Nat.dvd_of_mem_primeFactors rc) _))
       have lim : Q.card≤K1 := by
         apply hK1 a S ha hsz hsub hPr hbal valid Q qs
         · intro q h
           obtain ⟨qp,aa,dv,nc⟩ := Finset.mem_filter.mp (original h)
           have ts := (entries q (original h)).2
           have clean := cl q (good h) ts dv
-          refine ⟨aa,dv,nc,?_,?_⟩
+          refine ⟨aa,dv,nc,?_,?_,?_⟩
           · intro x xs px
             obtain ⟨res,odd,cop⟩ := clean x xs px
             refine ⟨res,odd,cop,?_⟩
@@ -2172,9 +2693,23 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_
             obtain ⟨od,near⟩ := Erdos1052.EvenRay.canonical_deficit (ht q qp).1 nt
             obtain ⟨digits,leaf,steps⟩ := Erdos1052.EvenRay.near_dyadic_seed (by omega) hc hPr flat ts dv clean od near gap
             exact ⟨steps,leaf.2.2,fun i hi=>(digits i hi).1⟩
+          · intro r hr n5 td
+            obtain ⟨rp,r7,res,block⟩ := hr
+            have miss := Erdos1052.FurtherTree.two_missing_count rp r7 res block (fun u hu=>(pair _ (roots u hu)).1) simple budget
+            let F := (4^r+1).primeFactors.erase 5
+            have tf : 2*q-1∈F := Finset.mem_erase.mpr ⟨n5,Nat.mem_primeFactors.mpr ⟨(pair _ ts).1,td,by positivity⟩⟩
+            have subf : (4^r+1).primeFactors.filter (fun w=>w≠5 ∧ ∀p∈Q,w≠2*p-1) ⊆ F.erase (2*q-1) := by
+              intro w hw
+              obtain ⟨wp,no,misses⟩ := Finset.mem_filter.mp hw
+              exact Finset.mem_erase.mpr ⟨misses q h,Finset.mem_erase.mpr ⟨no,wp⟩⟩
+            have low := miss.trans (Finset.card_le_card subf)
+            rw [Finset.card_erase_of_mem tf] at low
+            change 2<F.card
+            omega
         · intro A aq f reach
           exact collect A f (fun _ h=>good (aq h)) (fun q h=>⟨(entries q (original (aq h))).2,
             (Finset.mem_filter.mp (original (aq h))).2.2.1,reach q h⟩)
+        · exact Erdos1052.FurtherTree.flat_order_count (by omega) hc hPr flat roots budget
       have cover : tail ⊆ E∪Q := by
         intro q h
         by_cases e : q∈E
