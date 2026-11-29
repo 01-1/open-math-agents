@@ -129,6 +129,37 @@ build_group() {
   done
 }
 
+# Waiting workers hold their private Git objects until they receive a result.
+# The temporary reader gets the objects by hash and reconfirms every live head.
+# Only this builder and its push may read the workers' object directories.
+build_from_slots() {
+  local stage head ref pair
+  local -a refs=()
+  for pair in "${pins[@]}"; do refs+=("refs/pull/${pair%% *}/head"); done
+  timeout 15 $G ls-remote --refs origin "${refs[@]}" > gm_remote_heads || return 1
+  [[ $(wc -l < gm_remote_heads) -eq ${#pins[@]} ]] || return 1
+  for pair in "${pins[@]}"; do
+    head=${pair#* }; ref="refs/pull/${pair%% *}/head"
+    grep -Fqx -- "$head"$'\t'"$ref" gm_remote_heads || return 1
+  done
+  timeout 15 $G fetch -q --depth=1 --no-tags origin "+refs/heads/main:refs/oma/main" &&
+    MAIN=$($G rev-parse --verify refs/oma/main) || return 1
+  stage=$(mktemp -d "$PWD/gm-slots.XXXXXXXX") && git init -q --bare "$stage" &&
+    git --git-dir="$stage" config include.path "$MYREPO/config" || return 1
+  # The server already owns main and the checked heads. Reproduce the same
+  # depth-one boundaries used by the ordinary grouped fetch.
+  { echo "$MAIN"; cut -f1 gm_remote_heads; } | sort -u > "$stage/shallow" || return 1
+  {
+    printf 'update refs/oma/main %s\n' "$MAIN"
+    while IFS=$'\t' read -r head ref; do printf 'update %s %s\n' "$ref" "$head"; done < gm_remote_heads
+  } | GIT_ALTERNATE_OBJECT_DIRECTORIES="$slot_objects" git --git-dir="$stage" update-ref --stdin || return 1
+  T1=$(date +%s.%N)
+  GIT_DIR="$stage" GIT_ALTERNATE_OBJECT_DIRECTORIES="$slot_objects" try_group_build "$minimum" || return 1
+  push_context=(--no-lazy-fetch --git-dir="$stage")
+  push_env=("GIT_ALTERNATE_OBJECT_DIRECTORIES=$slot_objects")
+  BUILDER=slots; transfer_note=""
+}
+
 # The private slot stays a complete repository. Only this disposable group
 # repository may fetch filtered objects. The group's verified receipts and the
 # ordinary non-forced push share one writer lock on either path.
@@ -136,11 +167,11 @@ try_filtered_group() {
   local policy="${GITHUB_WORKSPACE:-}/base/.github/merger-filtered-groups"
   local slot="${PWD##*/work_}" mode limit until extra r pr head path change pid title src blob source_slot
   local -a wants=("+refs/heads/main:refs/oma/main") pins=()
-  local minimum
+  local minimum slot_objects="$MYREPO/objects"
   [[ ${#REQS[@]} -ge 3 && -n ${GITHUB_WORKSPACE:-} && $slot =~ ^[1-9][0-9]*$ && -r $policy ]] || return 1
   read -r mode limit until extra < "$policy" || return 1
   case "$mode" in
-    use) minimum=4 ;;
+    use|use-slot-objects) minimum=4 ;;
     use-triples) minimum=3 ;;
     *) return 1 ;;
   esac
@@ -156,12 +187,20 @@ try_filtered_group() {
     source_slot=${src#"$GITHUB_WORKSPACE/base_"}
     [[ $pr =~ ^[1-9][0-9]*$ && $head =~ ^[0-9a-f]{40}$ && $source_slot != "$src" &&
         $source_slot =~ ^[1-9][0-9]*/\.git$ ]] || return 1
+    pins+=("$pr $head")
+    if [[ $mode == use-slot-objects ]]; then
+      [[ $src != *:* && -d $src/objects ]] || return 1
+      slot_objects+=":$src/objects"
+      continue
+    fi
     # The submitting slot has already read this blob. Its ID is only a fetch
     # hint. The builder independently resolves head:path and verifies the diff.
     blob=$(git --git-dir="$src" rev-parse --verify "$head:$path") && [[ $blob =~ ^[0-9a-f]{40}$ ]] || return 1
     wants+=("+refs/pull/$pr/head:refs/oma/heads/$pr" "$blob")
-    pins+=("$pr $head")
   done
+  if [[ $mode == use-slot-objects ]]; then
+    build_from_slots; return $?
+  fi
   if [[ ! -d $stage ]]; then
     git init -q --bare "$stage" &&
       git --git-dir="$stage" config include.path "$MYREPO/config" &&
@@ -210,7 +249,7 @@ prepare_group() {
 lead() {
   local TRY REQS R P H F M PID B64 SRC MAIN TIP C TREE CHANGES RES OUT HEADS INDEX_TIP BUILDER N=0 IDX="$PWD/gm_index_lead"
   local stage="$PWD/gm-filtered.git" transfer_note="" complete_objects=0
-  local -a push_context=()
+  local -a push_context=() push_env=()
   find "$Q/res" -type f -mmin +30 -delete 2>/dev/null   # results nobody came back for
   for TRY in 1 2 3 4 5 6 7 8 9 10; do
     REQS=()
@@ -222,7 +261,7 @@ lead() {
     [ "${#REQS[@]}" -gt 0 ] || return 0
     # main and every head not here yet, in one fetch
     T0=$(date +%s.%N)
-    push_context=(); transfer_note=""
+    push_context=(); push_env=(); transfer_note=""
     if (( complete_objects )) || ! try_filtered_group; then
       prepare_group || { sleep 5; continue; }
       if (( complete_objects )); then transfer_note=" pack-retry"; fi
@@ -231,10 +270,10 @@ lead() {
     if [ "$TIP" != "$MAIN" ]; then
       # push.negotiate: find what GitHub already has through the fetch protocol, which sees refs/pull/*, so the heads'
       # trees and blobs (already on GitHub) are not sent again; without it a chain of ten merges uploaded ten trees
-      if OUT=$($G "${push_context[@]}" -c push.negotiate=true push -q origin "$TIP:refs/heads/main" 2>&1); then
+      if OUT=$(env "${push_env[@]}" $G "${push_context[@]}" -c push.negotiate=true push -q origin "$TIP:refs/heads/main" 2>&1); then
         N=$(grep -c $'\tOK\t' gm_results)
         echo "group commit: $N merges in one push ($TIP) fetch=$(echo "$T1 - $T0" | bc)s build=$(echo "$T2 - $T1" | bc)s push=$(echo "$(date +%s.%N) - $T2" | bc)s builder=$BUILDER$transfer_note" >&2
-      elif [[ $BUILDER == filtered && $OUT == *"from promisor remote"* && $OUT == *"unpack failed"* ]]; then
+      elif [[ ( $BUILDER == filtered || $BUILDER == slots ) && $OUT == *"from promisor remote"* && $OUT == *"unpack failed"* ]]; then
         # The receiver rejected this incomplete pack. Re-read main and rebuild
         # with the ordinary checkout before returning individual receipts.
         complete_objects=1

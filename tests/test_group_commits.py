@@ -97,6 +97,9 @@ lead
 '''
         cases = [
             (4, "use", "filtered"),
+            (4, "use-slot-objects", "slots"),
+            (4, "missing-slot", "group"),
+            (3, "use-slot-objects", "index"),
             (4, "disabled", "group"),
             (4, "incomplete-pack", "group pack-retry"),
             (4, "missing-source", "group"),
@@ -111,6 +114,8 @@ lead
                 server("update-ref", "refs/heads/main", self.main)
                 switch = policy / "merger-filtered-groups"
                 mode = "use-triples" if case in ("missing-source", "expired") else case
+                if case == "missing-slot":
+                    mode = "use-slot-objects"
                 expiry = 1000000000 if case == "expired" else 4102444800
                 switch.write_text(f"{mode} 1 {expiry}\n")
                 if case == "incomplete-pack":
@@ -125,7 +130,7 @@ lead
                     fields = fields.copy()
                     fields[0] = str(i + 1)
                     fields[4] = str(os.getpid())
-                    fields[6] = str(writer / ".git") if case != "missing-source" else "-"
+                    fields[6] = str(writer / ".git") if case not in ("missing-source", "missing-slot") else "-"
                     (self.req / str(i)).write_text("\t".join(fields) + "\n")
                 run = subprocess.run(["bash", "-u", "-c", script], cwd=work, text=True,
                                      env=dict(os.environ, GITHUB_WORKSPACE=str(root), Q=str(spool)), capture_output=True)
