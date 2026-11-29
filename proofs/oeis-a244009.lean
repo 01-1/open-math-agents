@@ -80,3 +80,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a244009.main := by
     have := Nat.factorial_pos (N + 1); positivity
   field_simp
   rfl
+
+-- The statement statements/oeis-a244009.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
