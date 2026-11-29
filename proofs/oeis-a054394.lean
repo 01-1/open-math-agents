@@ -360,3 +360,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a054394.main := by
     (-2 * X ^ 2 * z ^ 4 + X ^ 2 * z ^ 2 - 6 * X ^ 2 * z + 3 * X ^ 2 + X * z ^ 4 + 3 * X * z ^ 3 -
       3 * X * z ^ 2 + 8 * X * z - 4 * X - z ^ 3 + z ^ 2 - 2 * z + 1) * hq
 
+
+-- The statement statements/oeis-a054394.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
