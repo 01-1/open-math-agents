@@ -23,13 +23,12 @@ theorem main : H1 → H2 → type_of% @OeisA71532.conjecture3 := by
   have hLc : c ≤ L := ge_of_tendsto hL hev
   have hL0 : 0 < L := lt_of_lt_of_le hc hLc
   refine ⟨L, hL0, ?_⟩
-  have hx : ∀ᶠ n : ℕ in atTop, 0 < (Real.log (n : ℝ) ^ 2) := eventually_gt_atTop 0
   refine Asymptotics.isEquivalent_of_tendsto_one ?_
   have h3 := hL.div_const L
   rw [div_self hL0.ne'] at h3
   refine h3.congr' ?_
-  filter_upwards [hx] with n hx0
+  filter_upwards with n
   simp only [Pi.div_apply]
-  rw [div_div]; ring
+  rw [div_div, mul_comm]
 
 end OMA.R_OeisA71532_conjecture3_R1
