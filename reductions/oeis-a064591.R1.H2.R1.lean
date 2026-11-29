@@ -8,13 +8,16 @@ A prime p divides both d and n/d precisely on the divisor block p times the
 divisors of n/p². The intersections of these blocks yield an inclusion-exclusion
 formula using only ordinary divisor sums. With one squared prime the
 classification is proved here. With two there is an explicit three-term test,
-and odd numbers are already excluded. The final equivalence identifies the
+and any solution there is even and has a third distinct prime divisor. The final equivalence identifies the
 two remaining arithmetic questions.
 
 The definition and the even perfect family are from the parent reduction.
 For background see Ligh and Wall, "Functions of nonunitary divisors" (1987),
 and Hagis, "Odd nonunitary perfect numbers" (1990). The parallel MathOverflow
-reduction #90581 treats numbers whose odd part is squarefree.
+reduction #90581 treats numbers whose odd part is squarefree. The exclusion of
+numbers supported on 2 and one odd prime was previously observed in the
+2024 answer https://mathoverflow.net/a/463487. Here it follows directly from
+the two-block identity after clearing a geometric denominator.
 -/
 
 namespace OMA.R_oeis_a064591_R1_H2_R1
@@ -508,6 +511,119 @@ theorem odd_support_exclusion {n p q : ℕ} (h : IsNonunitaryPerfect n) (ho : Od
   rw [← split] at small
   omega
 
+/-- The ordinary geometric divisor sum, cleared of its denominator. -/
+theorem geometric_sigma_int {p : ℕ} (hp : p.Prime) (j : ℕ) :
+    ((p:ℤ)-1)*(sigma 1 (p^j) : ℤ) = (p:ℤ)^(j+1)-1 := by
+  rw [sigma_one_apply_prime_pow hp]
+  push_cast
+  exact mul_geom_sum (p:ℤ) (j+1)
+
+/-- Bounding the larger prime power below by its square gives a strict gap. -/
+theorem two_prime_gap {p A Q : ℤ} (p3 : 3≤p) (ap : 1≤A) (distinct : A≠p)
+    (high : p^2≤Q) : Q*(2*A-2*p+1) ≠ (p+1)*A+p-2 := by
+  intro eq
+  have rhs : 0<(p+1)*A+p-2 := by nlinarith [mul_nonneg (by omega : 0≤p+1) (by omega : 0≤A-1)]
+  have coef : 0<2*A-2*p+1 := by
+    by_contra! h
+    have := mul_nonpos_of_nonneg_of_nonpos (by nlinarith [sq_nonneg p] : 0≤Q) h
+    omega
+  have diff : 1≤A-p := by omega
+  have scaled := mul_le_mul_of_nonneg_right high coef.le
+  have larger : 2<(2*p+1)*(A-p) := calc
+    2 < 2*p+1 := by omega
+    _ = (2*p+1)*1 := by ring
+    _ ≤ (2*p+1)*(A-p) := mul_le_mul_of_nonneg_left diff (by omega)
+  have gap := mul_pos (by omega : 0<p-1) (by omega : 0<(2*p+1)*(A-p)-2)
+  nlinarith only [scaled,gap,eq]
+
+/-- Elimination of the two geometric sums in the pair-block equation. -/
+theorem pair_polynomial {p x y s t : ℤ} (hs : s=2*x-1) (ht : (p-1)*t=p*y-1)
+    (h : 4*p^2*x*y+2*p*s*t = 2*s*(t+(p+p^2)*y)+p*(8*x-1)*t) :
+    (p^2*y)*(2*(4*x)-2*p+1) = (p+1)*(4*x)+p-2 := by
+  subst s
+  linear_combination -(p-1)*h+(2-p-4*x*(p+1))*ht
+
+/-- When the only prime factors are 2 and p, both cannot occur to exponent at least two. -/
+theorem powers_pair_test {p : ℕ} (hp : p.Prime) (odd : p≠2) (i j : ℕ) :
+    let m := 2^i*p^j
+    (2*p)*(2*p)*m+2*p*sigma 1 m ≠ 2*sigma 1 (p*p*m)+p*sigma 1 (2*2*m) := by
+  dsimp only
+  intro eq
+  have cp := (Nat.coprime_primes Nat.prime_two hp).mpr odd.symm
+  have mult (a b : ℕ) : sigma 1 (2^a*p^b) = sigma 1 (2^a)*sigma 1 (p^b) :=
+    isMultiplicative_sigma.map_mul_of_coprime ((cp.pow_left a).pow_right b)
+  rw [show p*p*(2^i*p^j)=2^i*p^(j+2) by ring,
+      show 2*2*(2^i*p^j)=2^(i+2)*p^j by ring,mult,mult,mult] at eq
+  have step : sigma 1 (p^(j+2)) = sigma 1 (p^j) + (p+p^2)*p^j := by
+    rw [sigma_one_apply_prime_pow hp,sigma_one_apply_prime_pow hp,sum_range_succ,sum_range_succ]
+    ring
+  rw [step] at eq
+  let x : ℤ := 2^i
+  let y : ℤ := (p:ℤ)^j
+  let s : ℤ := sigma 1 (2^i)
+  let t : ℤ := sigma 1 (p^j)
+  have hs : s=2*x-1 := by simpa [s,x,pow_succ,mul_comm] using geometric_sigma_int Nat.prime_two i
+  have ht : ((p:ℤ)-1)*t=p*y-1 := by simpa [t,y,pow_succ,mul_comm] using geometric_sigma_int hp j
+  have hs2 : (sigma 1 (2^(i+2)):ℤ)=8*x-1 := by
+    convert geometric_sigma_int Nat.prime_two (i+2) using 1 <;> norm_num [x,pow_succ]
+    ring
+  have eqZ := congrArg (fun n : ℕ => (n:ℤ)) eq
+  push_cast at eqZ
+  rw [hs2] at eqZ
+  have poly := pair_polynomial (p:=(p:ℤ)) (x:=x) (y:=y) (s:=s) (t:=t) hs ht (by
+    dsimp only [x,y,s,t] at *
+    linear_combination eqZ)
+  have xp : 0<x := by dsimp [x]; positivity
+  have yp0 : 0<y := by
+    have pp : (0:ℤ)<p := by exact_mod_cast hp.pos
+    dsimp [y]
+    positivity
+  have yp : 1≤y := by omega
+  have p3 : 3≤p := by have := hp.two_le; omega
+  have parity : (4*x:ℤ)≠(p:ℤ) := by obtain ⟨u,hu⟩ := hp.odd_of_ne_two odd; omega
+  apply two_prime_gap (p:=(p:ℤ)) (A:=4*x) (Q:=(p:ℤ)^2*y) (by exact_mod_cast p3) (by omega) parity _ poly
+  nlinarith [mul_nonneg (sq_nonneg (p:ℤ)) (by omega : 0≤y-1)]
+
+/-- Removing the two full prime powers leaves a unit if there are no other prime divisors. -/
+theorem powers_of_pair_support {m p q : ℕ} (hm : 0 < m) (hp : p.Prime) (hq : q.Prime)
+    (cover : ∀ r : ℕ, r.Prime → r ∣ m → r=p ∨ r=q) : ∃ i j : ℕ, m=p^i*q^j := by
+  let u := ordCompl[p] m
+  let v := ordCompl[q] u
+  have hu : 0<u := Nat.ordCompl_pos p hm.ne'
+  have vu : v ∣ u := Nat.ordCompl_dvd u q
+  have um : u ∣ m := Nat.ordCompl_dvd m p
+  have one : v=1 := by
+    by_contra ne
+    obtain ⟨r,hr,rv⟩ := Nat.exists_prime_and_dvd ne
+    rcases cover r hr (rv.trans (vu.trans um)) with rfl|rfl
+    · exact (Nat.not_dvd_ordCompl hp hm.ne') (rv.trans vu)
+    · exact (Nat.not_dvd_ordCompl hq hu.ne') rv
+  have vf : q^(u.factorization q)*v=u := Nat.ordProj_mul_ordCompl_eq_self u q
+  rw [one,mul_one] at vf
+  have uf : p^(m.factorization p)*u=m := Nat.ordProj_mul_ordCompl_eq_self m p
+  exact ⟨_,_,uf.symm.trans (congrArg (p^(m.factorization p)*·) vf.symm)⟩
+
+/-- If the even two-block equation holds, m has a prime divisor outside the two blocks. -/
+theorem third_prime_required {p q m : ℕ} (hp : p.Prime) (hq : q.Prime) (lt : p<q)
+    (hm : 0 < m) (he : Even ((p*q)*(p*q)*m))
+    (equation : (p*q)*(p*q)*m+p*q*sigma 1 m=p*sigma 1 (q*q*m)+q*sigma 1 (p*p*m)) :
+    ∃ r : ℕ, r.Prime ∧ r ∣ m ∧ r≠p ∧ r≠q := by
+  by_contra none
+  have cover (r : ℕ) (hr : r.Prime) (rd : r ∣ m) : r=p ∨ r=q := by
+    by_cases a : r=p
+    · exact Or.inl a
+    · exact Or.inr (by by_contra b; exact none ⟨r,hr,rd,a,b⟩)
+  obtain ⟨i,j,rfl⟩ := powers_of_pair_support hm hp hq cover
+  have q2 : q≠2 := by have := hp.two_le; omega
+  by_cases p2 : p=2
+  · subst p
+    exact powers_pair_test hq q2 i j equation
+  · have a := hp.odd_of_ne_two p2
+    have b := hq.odd_of_ne_two q2
+    have odd : Odd ((p*q)*(p*q)*(p^i*q^j)) :=
+      ((a.mul b).mul (a.mul b)).mul ((show Odd (p^i) from a.pow).mul (show Odd (q^j) from b.pow))
+    exact odd.not_two_dvd_nat he.two_dvd
+
 /-- A single squared prime gives the known family, including the assertion
 that the repeated prime itself is 2. -/
 def H1 : Prop :=
@@ -515,11 +631,12 @@ def H1 : Prop :=
     (∀ q : ℕ, q.Prime → q*q ∣ n → q=p) →
     p=2 ∧ ∃ m : ℕ, Even m ∧ m.Perfect ∧ n=4*m
 
-/-- Exactly two repeated primes in an even number. All sums are ordinary σ. -/
+/-- Exactly two repeated primes in an even number with another prime divisor. All sums are ordinary σ. -/
 def H2 : Prop :=
   ∀ p q m : ℕ, p.Prime → q.Prime → p < q → 0 < m →
     let n := (p*q)*(p*q)*m
     Even n → (∀ r : ℕ, r.Prime → r*r ∣ n → r=p ∨ r=q) →
+      (∃ r : ℕ, r.Prime ∧ r ∣ m ∧ r≠p ∧ r≠q) →
       n + p*q*sigma 1 m ≠ p*sigma 1 (q*q*m) + q*sigma 1 (p*p*m)
 
 /-- Three or more repeated primes. The remaining equality is an explicit
@@ -598,7 +715,9 @@ theorem main : H1 → H2 → H3 → OMA.R_oeis_a064591_R1.H2 := by
   rw [← nm] at exact_sum
   have e := exact_sum cover
   rw [h.2] at e
-  exact (forbidden even cover e).elim
+  have more := third_prime_required sq_a.1 sq_b.1 lt hm (by rw [← nm]; exact even)
+    (by rw [← nm]; exact e)
+  exact (forbidden even cover more e).elim
 
 theorem residual_equivalence : OMA.R_oeis_a064591_R1.H2 ↔ H2 ∧ H3 := by
   constructor
@@ -611,7 +730,7 @@ theorem residual_equivalence : OMA.R_oeis_a064591_R1.H2 ↔ H2 ∧ H3 := by
     constructor
     · intro p q m hp hq lt hm
       dsimp only
-      intro _ cover eq
+      intro _ cover _ eq
       let n := (p*q)*(p*q)*m
       have pos : 0 < n := by dsimp [n]; have := hp.pos; have := hq.pos; positivity
       have sigma_n := (pair_blocks hp hq lt.ne hm).2 cover
