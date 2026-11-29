@@ -317,3 +317,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a039924.main := by
   rw [Finset.sum_congr rfl hev, Finset.sum_congr rfl hod]
   simp
   ring
+
+-- The statement statements/oeis-a039924.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
