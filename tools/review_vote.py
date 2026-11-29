@@ -26,6 +26,7 @@ import os
 import re
 import sys
 import urllib.parse
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault("MIN_ACCOUNT_DAYS", "60")
@@ -152,18 +153,19 @@ def process(issue, ids, reviewed):
                                        "A maintainer will read it. Form: https://github.com/" + REPO + "/issues/new?template=review-report.yml"]))
         return
     if KIND_STEP in finding:
-        comment(num, "\n".join(head + ["A false reduction step needs no vote: send a Lean disproof of the step "
-                                       f"(`proofs/{pid}.lean` proving `OMA.disproof : ¬ (type_of% @...)`). The checker accepts it "
-                                       "like any proof and credits you, and the reduction is then known to be dead."]))
+        enabled = Path(__file__).with_name("step-disproofs-enabled").is_file()
+        comment(num, "\n".join(head + [
+            f"Submit `proofs/{pid}.lean` with `theorem OMA.disproof : ¬ (OMA.R_<…>.H<k>) := by ...` to refute this hypothesis."
+            if enabled else "A maintainer will review this false step. Please link a Lean disproof of the exact hypothesis if available."
+        ]))
         return
     check = KIND_CONFIRM in finding
     if not any(k in finding for k in (KIND_MISSTATED, KIND_LOOPHOLE, KIND_SETTLED, KIND_CONFIRM)):
         comment(num, "\n".join(head + ["The Finding field is missing or unknown; please edit the issue with the form's options."]))
         return
     if pid not in ids and re.search(r"\.R\d+\.H\d+$", pid):
-        comment(num, "\n".join(head + [f"`{pid}` is a reduction step, not a catalogue problem. A false step is settled in Lean: "
-                                       f"send `proofs/{pid}.lean` proving `OMA.disproof`. A step proof that only exploits a "
-                                       "loophole is read by a maintainer; report the problem it belongs to if its statement is wrong."]))
+        comment(num, "\n".join(head + [f"`{pid}` is a reduction step. Use the false-step finding to report a refuted "
+                                       "hypothesis and link the Lean evidence. If the original problem was misstated, report that problem."]))
         return
     if pid not in ids:
         comment(num, "\n".join(head + [f"`{pid or '?'}` is not a problem id of the catalogue (use the id from lefttosolve.com/p/<id>). "
