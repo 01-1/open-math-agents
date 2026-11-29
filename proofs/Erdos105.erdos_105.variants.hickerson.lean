@@ -16,9 +16,7 @@ lemma pt_one (z : ℤ × ℤ) : pt z 1 = z.2 := by simp [pt]
 
 lemma pt_ext {u v : ℝ²} (h0 : u 0 = v 0) (h1 : u 1 = v 1) : u = v := by
   ext i
-  fin_cases i
-  · exact h0
-  · exact h1
+  fin_cases i <;> assumption
 
 lemma pt_injective : Function.Injective pt := by
   intro a b h
@@ -30,38 +28,24 @@ lemma pt_injective : Function.Injective pt := by
 lemma mem_line_of_cross (p q c : ℝ²) (hpq : p ≠ q)
     (h : (q 0 - p 0) * (c 1 - p 1) = (q 1 - p 1) * (c 0 - p 0)) :
     c ∈ line[ℝ, p, q] := by
+  rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
   by_cases hx : q 0 - p 0 = 0
-  · have hy : q 1 - p 1 ≠ 0 := by
-      intro hy
-      apply hpq
-      apply pt_ext <;> linarith
-    have hc : c = AffineMap.lineMap p q ((c 1 - p 1) / (q 1 - p 1)) := by
-      apply pt_ext
-      · simp only [AffineMap.lineMap_apply_module', PiLp.add_apply, PiLp.smul_apply,
-          PiLp.sub_apply, smul_eq_mul]
-        have : c 0 - p 0 = 0 := by
-          rcases mul_eq_zero.mp (by rw [hx, zero_mul] at h; exact h.symm) with h' | h'
-          · exact absurd h' hy
-          · exact h'
-        rw [hx]; linarith
-      · simp only [AffineMap.lineMap_apply_module', PiLp.add_apply, PiLp.smul_apply,
-          PiLp.sub_apply, smul_eq_mul]
-        field_simp
-        ring
-    rw [hc]
-    exact AffineMap.lineMap_mem_affineSpan_pair _ _ _
-  · have hc : c = AffineMap.lineMap p q ((c 0 - p 0) / (q 0 - p 0)) := by
-      apply pt_ext
-      · simp only [AffineMap.lineMap_apply_module', PiLp.add_apply, PiLp.smul_apply,
-          PiLp.sub_apply, smul_eq_mul]
-        field_simp
-        ring
-      · simp only [AffineMap.lineMap_apply_module', PiLp.add_apply, PiLp.smul_apply,
-          PiLp.sub_apply, smul_eq_mul]
-        field_simp
-        linear_combination h
-    rw [hc]
-    exact AffineMap.lineMap_mem_affineSpan_pair _ _ _
+  · have hy : q 1 - p 1 ≠ 0 := fun hy => hpq (pt_ext (by linarith) (by linarith))
+    refine ⟨(c 1 - p 1) / (q 1 - p 1), pt_ext ?_ ?_⟩ <;>
+      simp only [AffineMap.lineMap_apply_module', PiLp.add_apply, PiLp.smul_apply,
+        PiLp.sub_apply, smul_eq_mul]
+    · rw [hx, mul_zero, zero_add]
+      rw [hx, zero_mul] at h
+      linarith [(mul_eq_zero.mp h.symm).resolve_left hy]
+    · field_simp
+      ring
+  · refine ⟨(c 0 - p 0) / (q 0 - p 0), pt_ext ?_ ?_⟩ <;>
+      simp only [AffineMap.lineMap_apply_module', PiLp.add_apply, PiLp.smul_apply,
+        PiLp.sub_apply, smul_eq_mul]
+    · field_simp
+      ring
+    · field_simp
+      linear_combination -h
 
 lemma cross_of_mem_line (p q c : ℝ²) (h : c ∈ line[ℝ, p, q]) :
     (q 0 - p 0) * (c 1 - p 1) = (q 1 - p 1) * (c 0 - p 0) := by
@@ -101,10 +85,8 @@ theorem OMA.solution : type_of% @Erdos105.erdos_105.variants.hickerson := by
   have hnc : ¬ Collinear ℝ ((OMA.A0.image OMA.pt : Finset ℝ²) : Set ℝ²) := by
     intro hcol
     obtain ⟨m1, m2, m3⟩ := OMA.triple_mem
-    have hne : OMA.pt (168,0) ≠ OMA.pt (280,560) := by
-      intro he
-      have := OMA.pt_injective he
-      simp at this
+    have hne : OMA.pt (168,0) ≠ OMA.pt (280,560) := fun he => by
+      simpa using OMA.pt_injective he
     have hmem := hcol.mem_affineSpan_of_mem_of_ne
       (by simpa using Finset.mem_image_of_mem OMA.pt m1)
       (by simpa using Finset.mem_image_of_mem OMA.pt m2)
@@ -121,3 +103,4 @@ theorem OMA.solution : type_of% @Erdos105.erdos_105.variants.hickerson := by
   apply OMA.mem_line_of_cross _ _ _ hpq
   simp only [OMA.pt_zero, OMA.pt_one]
   exact_mod_cast hcross
+
