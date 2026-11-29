@@ -16,3 +16,4 @@ theorem OMA.solution : OMA.R_Erdos470_erdos_470_parts_i_R3.H1 := by
     exact Nat.mem_properDivisors.mpr
       ⟨Nat.mul_dvd_mul_right hi'.1 k, Nat.mul_lt_mul_of_lt_of_le hi'.2 le_rfl hk⟩
   · rw [Finset.sum_image (fun a _ b _ h => Nat.eq_of_mul_eq_mul_right hk h), ← Finset.sum_mul, hsum]
+-- (check re-run after the reduction merged)
