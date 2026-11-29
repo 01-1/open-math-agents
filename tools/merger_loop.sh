@@ -157,7 +157,8 @@ state_save() {
   fi
   (cd "$ROOT/remerge" && for F in *; do [ -f "$F" ] && printf '%s\t%s\n' "$F" "$(cat "$F")"; done) > "$D/remerge.tsv" 2>/dev/null
   cp "$ROOT/rejected.txt" "$D/rejected.txt" 2>/dev/null || : > "$D/rejected.txt"
-  cp "$CREDIT_RETRY_FILE" "$D/credit_retry.txt" 2>/dev/null || : > "$D/credit_retry.txt"
+  # Save every unconfirmed credit, including the one currently being retried.
+  python3 -I "$ROOT/base/tools/credit_retries.py" snapshot > "$D/credit_retry.txt" || return 1
   date -u +%s > "$D/saved"
   tail -n 400 "$ROOT/vlog.txt" > "$D/vlog.txt" 2>/dev/null || : > "$D/vlog.txt"
   { tail -n 40 "$ROOT/merger_out.txt" 2>/dev/null; } > "$D/status.txt"
@@ -597,12 +598,10 @@ slow_poll() {
       echo "merger: requeued $(grep -vc '^#' base/tools/requeue.tsv) runs"
     fi
     # credits the site did not record (it answered an error): retry every 10 minutes, at most 5 minutes per pass
-    if [ -s "$CREDIT_RETRY_FILE" ] && [ $(( NOW - LAST_CREDIT )) -ge 600 ] && { [ -z "$CPID" ] || ! kill -0 "$CPID" 2>/dev/null; }; then
-      LAST_CREDIT=$NOW; sort -u "$CREDIT_RETRY_FILE" > credit_all.txt; head -n 30 credit_all.txt > credit_todo.txt
-      tail -n +31 credit_all.txt > "$CREDIT_RETRY_FILE"
-      ( C="$ROOT/credit_work"; rm -rf "$C"; mkdir -p "$C"; cd "$C"
-        timeout 300 bash -c 'for P in $(cat "$1"); do bash "$2/tools/credit.sh" "$P" >/dev/null 2>&1 || true; done' _ "$ROOT/credit_todo.txt" "$ROOT/base" || true
-        echo "merger: retried $(wc -l < "$ROOT/credit_todo.txt") credits in the background" ) &
+    if { [ -s "$CREDIT_RETRY_FILE" ] || [ -s "$ROOT/credit_todo.txt" ]; } &&
+       [ $(( NOW - LAST_CREDIT )) -ge 600 ] && { [ -z "$CPID" ] || ! kill -0 "$CPID" 2>/dev/null; }; then
+      LAST_CREDIT=$NOW
+      timeout 300 flock -n "$ROOT/credit-retry.lock" python3 -I "$ROOT/base/tools/credit_retries.py" retry &
       CPID=$!
     fi
     # backlog: only when no pass is running, at most every 15 minutes, and with budget to spare for the verdicts
