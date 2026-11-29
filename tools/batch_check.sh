@@ -49,7 +49,9 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
     echo '{"verdict":"rejected","reason":"the one change must be a new file proofs/<id>.lean, reductions/<id>.R<n>.lean or statements/<id>.lean (letters, digits, _ . - only), or a shorter version of a proofs/<id>.lean already on main"}' > "$W/verdict.json"; return 0
   fi
   # The tree the check sees: main as it is now (hard links, read-only in the sandbox) plus the submitted file.
-  cp -al "$WS/tools" "$WS/data" "$WS/reductions" "$WS/statements" "$W/root/"
+  if ! cp -al "$WS/tools" "$WS/data" "$WS/reductions" "$WS/statements" "$W/root/"; then
+    echo '{"verdict":"fault","reason":"could not prepare the trusted checker tree"}' > "$W/verdict.json"; return 0
+  fi
   mkdir -p "$W/root/$(dirname "$F")"; rm -f "$W/root/$F"
   git -C "$WS" show "$M:$F" > "$W/root/$F" 2>/dev/null || { echo '{"verdict":"fault","reason":"could not read the submitted file"}' > "$W/verdict.json"; return 0; }
   # Already on main? (shortest-proof rule for a proof; anything else is turned away)
@@ -136,6 +138,36 @@ PY
 )
   [ -n "$OUT" ] || return 0
   V=$(printf '%s' "$OUT" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["verdict"])')
+  # A worker may have copied main just before a prerequisite landed. Its presence
+  # in the merge's first parent is a reason to refresh main. Only a complete
+  # new check can decide the submission.
+  if [[ $V == rejected && -s "$W/file" ]] && grep -q '"missingPrerequisite"' "$W/verdict.json"; then
+    local dependency entry proof problem
+    dependency=$(jq -er '.missingPrerequisite | strings' "$W/verdict.json") || dependency=""
+    proof=$(<"$W/file")
+    problem=${proof#proofs/}
+    local pattern="^proofs/[A-Za-z0-9_.'-]+\.lean$"
+    if [[ $proof =~ $pattern ]] &&
+       { [[ $dependency == "statements/$problem" ]] ||
+         [[ $problem =~ ^(.+\.R[0-9]{1,2})\.H[1-4]\.lean$ && $dependency == "reductions/${BASH_REMATCH[1]}.lean" ]]; } &&
+       [[ ! -e "$W/root/$dependency" ]]; then
+      if [[ ! -f "$WS/$dependency" ]]; then
+        if entry=$(git -C "$WS" ls-tree "$M^1" -- "$dependency" 2>/dev/null); then
+          case "$entry" in
+            "100644 blob "*|"100755 blob "*) refresh_worker_main || V=fault ;;
+          esac
+        else
+          V=fault
+        fi
+      fi
+      if [[ $V == fault ]]; then
+        OUT=$(jq -c '.verdict = "fault" | .reason = "could not verify the prerequisite against main"' <<< "$OUT") || return 0
+      elif [[ -f "$WS/$dependency" ]]; then
+        log "#$PR: main now has the prerequisite; keeping this head eligible for a full check"
+        return 0
+      fi
+    fi
+  fi
   if [ "$V" = fault ]; then
     local T; T=$(( $(cat "$BC/tries.$PR.$H" 2>/dev/null || echo 0) + 1 )); echo "$T" > "$BC/tries.$PR.$H"
     if [ "$T" -lt 3 ]; then log "#$PR ${H:0:10}: fault (attempt $T), retried later: $(printf '%s' "$OUT" | head -c 300)"; return 0; fi
@@ -207,7 +239,7 @@ describe() {
   # merge commits not held yet (refs are compared, not objects: asking a partial clone for a missing object fetches it)
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
   awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/missing.txt"
-  if (( SHARDS >= 8 && SHARD < 8 )); then
+  if (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 16) )); then
     fetch_batch_refs
   else
     awk '{print "+refs/pull/" $1 "/merge:refs/oma/m/" $1}' "$BC/missing.txt" \
@@ -248,7 +280,7 @@ PY
 pick() {  # $1 pick counter
   printf '%s\n' "${LANE_ITEM[@]}" | awk 'NF {print $1}' > "$BC/running.txt"
   python3 -I - "$BC" "$SHARD" "$SHARDS" "$1" <<'PY'
-import os, sys, zlib
+import os, sys, time, zlib
 bc, shard, shards, n = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 def rows(name, k):
     path = os.path.join(bc, name)
@@ -278,6 +310,21 @@ for key, items in groups.items():
     cands.append((max(i[3] for i in items), p, h, m))
 if cands:
     c = min(cands, key=lambda c: c[1]) if n % 3 == 2 else max(cands, key=lambda c: (c[0], -c[1]))
+    # On fresh turns only, prefer an eligible file whose first filing still needs a check.
+    # A queued result is a scheduling hint. Keep the oldest turn and the all-green fallback.
+    if n % 3 != 2 and shards == 64 and 32 <= shard < 40:
+        try:
+            with open(os.path.join(os.environ.get("BATCH_CENSUS", "/mnt/oma/census"), "green-queue.tsv")) as source:
+                age = time.time() - int(source.readline())
+                green = {tuple(line.split()) for line in source} if 0 <= age < 7200 else set()
+        except (OSError, ValueError):
+            green = set()
+        if (str(c[1]), c[2]) in green:
+            unchecked = (item for item in cands if (str(item[1]), item[2]) not in green)
+            preferred = max(unchecked, key=lambda item: (item[0], -item[1]), default=c)
+            if preferred != c:
+                print(f"batch: chose unchecked PR #{preferred[1]} while #{c[1]} waits for the merger", file=sys.stderr)
+            c = preferred
     print(c[1], c[2], c[3])
 PY
 }
@@ -294,6 +341,13 @@ read_extra_lane() {
       [[ $run == "$GITHUB_RUN_ID" && $shard == "$SHARD" && -z $rest && $until =~ ^[1-9][0-9]{9}$ ]]; then
     EXTRA_UNTIL=$until
   fi
+}
+
+refresh_worker_main() {
+  EXTRA_UNTIL=0
+  git -C "$WS" fetch -q --depth 1 origin main 2>/dev/null && git -C "$WS" checkout -q -f FETCH_HEAD 2>/dev/null || return 1
+  LAST_MAIN=$(date -u +%s)
+  read_extra_lane
 }
 
 extra_lane_ready() {
@@ -353,10 +407,7 @@ worker() {
     fi
     # main as it is now, at most every 2 minutes, only while no check is being prepared (they read it)
     if [ $(( NOW - LAST_MAIN )) -ge 120 ]; then
-      EXTRA_UNTIL=0
-      if git -C "$WS" fetch -q --depth 1 origin main 2>/dev/null && git -C "$WS" checkout -q -f FETCH_HEAD 2>/dev/null; then
-        LAST_MAIN=$NOW; read_extra_lane
-      fi
+      refresh_worker_main || true
     fi
     # open pull requests (GitHub keeps refs/pull/<n>/merge only while a pull request is open and mergeable), at most
     # every 15 seconds
