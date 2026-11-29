@@ -2,6 +2,8 @@ import OMAReductions.R_Erdos396_erdos_396_R1_H2_R3
 
 -- Step Erdos396.erdos_396.R1.H2.R3.H1: hypothesis H1 of reduction Erdos396.erdos_396.R1.H2.R3
 -- Credit: @edzhuang
+-- Library consolidation; @DPS0340's PR #42620 already used the direct
+-- product-factorization route. The carry and large-prime arguments are unchanged.
 -- The refined carry criterion. Compare p-adic valuations prime by prime:
 --   * the valuation of n (n - 1) ... (n - k) is the sum of the valuations of its factors;
 --   * by Kummer's theorem (Nat.factorization_choose) the valuation of choose (2n) n is the number of
@@ -10,22 +12,13 @@ import OMAReductions.R_Erdos396_erdos_396_R1_H2_R3
 
 namespace OMA.P_Erdos396_R1_H2_R3_H1
 
-lemma descFactorial_ne_zero_of_le {n m : ℕ} (h : m ≤ n) : Nat.descFactorial n m ≠ 0 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.descFactorial_succ]
-    exact mul_ne_zero (by omega) (ih (by omega))
-
 lemma factorization_descFactorial_eq_sum {n m : ℕ} (h : m ≤ n) (p : ℕ) :
     (Nat.descFactorial n m).factorization p =
       ∑ i ∈ Finset.range m, (n - i).factorization p := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.descFactorial_succ,
-      Nat.factorization_mul (by omega) (descFactorial_ne_zero_of_le (by omega)),
-      Finsupp.coe_add, Pi.add_apply, Finset.sum_range_succ, ih (by omega), add_comm]
+  rw [Nat.descFactorial_eq_prod_range]
+  exact Nat.factorization_prod_apply (fun i hi => by
+    have := Finset.mem_range.mp hi
+    omega)
 
 /-- Kummer's theorem for the central binomial coefficient, with the range used by the step. -/
 lemma carries (p n : ℕ) (hp : p.Prime) :
@@ -62,7 +55,7 @@ end OMA.P_Erdos396_R1_H2_R3_H1
 open OMA.P_Erdos396_R1_H2_R3_H1 in
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3.H1 := by
   intro k n hkn hs hl
-  rw [← Nat.factorization_le_iff_dvd (descFactorial_ne_zero_of_le (by omega))
+  rw [← Nat.factorization_le_iff_dvd ((Nat.descFactorial_pos.mpr (show k + 1 ≤ n by omega)).ne')
     (Nat.centralBinom_ne_zero n)]
   intro p
   by_cases hp : p.Prime
