@@ -66,7 +66,7 @@ lemma step_ok (t : ℕ) (s s' : Bool × ℕ) (ht : t + 1 ≤ W) (hs : ∀ i, sta
     rw [hcells j hj]
     show rule (state t ((j : ℤ) - W - 1)) (state t ((j : ℤ) - W)) (state t ((j : ℤ) - W + 1)) = _
     rw [hs, hs, hs]
-  · rw [light_cone (t + 1) i (by push_cast; omega)]
+  · rw [light_cone (t + 1) i (by omega)]
     unfold decode
     rw [if_neg hw, hbg, hb]
     rfl
@@ -172,25 +172,26 @@ lemma stepV (t : ℕ) (ht : 5 ≤ t) (i : ℤ) :
     rule (V t (i - 1)) (V t i) (V t (i + 1)) = V (t + 1) i := by
   obtain ⟨q, hq, hqq⟩ : ∃ q, q < 2 ∧ (t - 5) % 2 = q := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
   have hq1 : (t + 1 - 5) % 2 = (q + 1) % 2 := by omega
+  have caseSplit : (i ≤ -(t : ℤ) - 3) ∨ (i = -(t : ℤ) - 2) ∨ (i + t + 1 = 0) ∨ (i + t + 1 = 1) ∨ (i + t + 1 = 2) ∨ (i + t + 1 = 3) ∨ (3 < i + t + 1 ∧ i < -1 - 1 ∧ (i + t + 1) % 2 = 0) ∨ (3 < i + t + 1 ∧ i < -1 - 1 ∧ (i + t + 1) % 2 = 1) ∨ (i = -2) ∨ (i = -1) ∨ (i = 0) ∨ (i = 1) ∨ (i = 2) ∨ (1 + 1 < i ∧ 3 < (t : ℤ) + 1 - i ∧ ((t : ℤ) + 1 - i) % 2 = 0) ∨ (1 + 1 < i ∧ 3 < (t : ℤ) + 1 - i ∧ ((t : ℤ) + 1 - i) % 2 = 1) ∨ ((t : ℤ) + 1 - i = 3) ∨ ((t : ℤ) + 1 - i = 2) ∨ ((t : ℤ) + 1 - i = 1) ∨ ((t : ℤ) + 1 - i = 0) ∨ (i = (t : ℤ) + 2) ∨ ((t : ℤ) + 3 ≤ i) := by omega
   interval_cases q
-  · rcases (by omega : (i ≤ -(t : ℤ) - 3) ∨ (i = -(t : ℤ) - 2) ∨ (i + t + 1 = 0) ∨ (i + t + 1 = 1) ∨ (i + t + 1 = 2) ∨ (i + t + 1 = 3) ∨ (3 < i + t + 1 ∧ i < -1 - 1 ∧ (i + t + 1) % 2 = 0) ∨ (3 < i + t + 1 ∧ i < -1 - 1 ∧ (i + t + 1) % 2 = 1) ∨ (i = -2) ∨ (i = -1) ∨ (i = 0) ∨ (i = 1) ∨ (i = 2) ∨ (1 + 1 < i ∧ 3 < (t : ℤ) + 1 - i ∧ ((t : ℤ) + 1 - i) % 2 = 0) ∨ (1 + 1 < i ∧ 3 < (t : ℤ) + 1 - i ∧ ((t : ℤ) + 1 - i) % 2 = 1) ∨ ((t : ℤ) + 1 - i = 3) ∨ ((t : ℤ) + 1 - i = 2) ∨ ((t : ℤ) + 1 - i = 1) ∨ ((t : ℤ) + 1 - i = 0) ∨ (i = (t : ℤ) + 2) ∨ ((t : ℤ) + 3 ≤ i)) with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-    · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega), hqq, hq1]
+  · rcases caseSplit with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+    · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega), hqq, hq1]
       decide
-    · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega), hqq, hq1]
+    · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega), hqq, hq1]
       decide
-    · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_el t ht (i + 1) 0 (by omega) (by norm_num), V_el (t + 1) (by omega) i 0 (by push_cast; omega) (by norm_num), hqq, hq1]
+    · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_el t ht (i + 1) 0 (by omega) (by norm_num), V_el (t + 1) (by omega) i 0 (by omega) (by norm_num), hqq, hq1]
       decide
-    · rw [V_out t (i - 1) (by push_cast; omega), V_el t ht i 0 (by omega) (by norm_num), V_el t ht (i + 1) 1 (by omega) (by norm_num), V_el (t + 1) (by omega) i 1 (by push_cast; omega) (by norm_num), hqq, hq1]
+    · rw [V_out t (i - 1) (by omega), V_el t ht i 0 (by omega) (by norm_num), V_el t ht (i + 1) 1 (by omega) (by norm_num), V_el (t + 1) (by omega) i 1 (by omega) (by norm_num), hqq, hq1]
       decide
-    · rw [V_el t ht (i - 1) 0 (by omega) (by norm_num), V_el t ht i 1 (by omega) (by norm_num), V_fll t ht (i + 1) 0 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 0 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_el t ht (i - 1) 0 (by omega) (by norm_num), V_el t ht i 1 (by omega) (by norm_num), V_fll t ht (i + 1) 0 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 0 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_el t ht (i - 1) 1 (by omega) (by norm_num), V_fll t ht i 0 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 1 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 1 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_el t ht (i - 1) 1 (by omega) (by norm_num), V_fll t ht i 0 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 1 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 1 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_fll t ht (i - 1) 0 (by omega) (by omega) (by omega), V_fll t ht i 1 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 0 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 0 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_fll t ht (i - 1) 0 (by omega) (by omega) (by omega), V_fll t ht i 1 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 0 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 0 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_fll t ht (i - 1) 1 (by omega) (by omega) (by omega), V_fll t ht i 0 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 1 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 1 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_fll t ht (i - 1) 1 (by omega) (by omega) (by omega), V_fll t ht i 0 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 1 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 1 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_fll t ht (i - 1) 0 (by omega) (by omega) (by omega), V_fll t ht i 1 (by omega) (by omega) (by omega), V_co t ht (i + 1) 0 (by omega) (by norm_num), V_fll (t + 1) (by omega) i 0 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_fll t ht (i - 1) 0 (by omega) (by omega) (by omega), V_fll t ht i 1 (by omega) (by omega) (by omega), V_co t ht (i + 1) 0 (by omega) (by norm_num), V_fll (t + 1) (by omega) i 0 (by omega) (by omega) (by omega), hqq, hq1]
       decide
     · rw [V_fll t ht (i - 1) 1 (by omega) (by omega) (by omega), V_co t ht i 0 (by omega) (by norm_num), V_co t ht (i + 1) 1 (by omega) (by norm_num), V_co (t + 1) (by omega) i 0 (by omega) (by norm_num), hqq, hq1]
       decide
@@ -198,42 +199,42 @@ lemma stepV (t : ℕ) (ht : 5 ≤ t) (i : ℤ) :
       decide
     · rw [V_co t ht (i - 1) 1 (by omega) (by norm_num), V_co t ht i 2 (by omega) (by norm_num), V_flr t ht (i + 1) 1 (by omega) (by omega) (by omega), V_co (t + 1) (by omega) i 2 (by omega) (by norm_num), hqq, hq1]
       decide
-    · rw [V_co t ht (i - 1) 2 (by omega) (by norm_num), V_flr t ht i 1 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 0 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 0 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_co t ht (i - 1) 2 (by omega) (by norm_num), V_flr t ht i 1 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 0 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 0 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_flr t ht (i - 1) 0 (by omega) (by omega) (by omega), V_flr t ht i 1 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 0 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 0 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_flr t ht (i - 1) 0 (by omega) (by omega) (by omega), V_flr t ht i 1 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 0 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 0 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_flr t ht (i - 1) 1 (by omega) (by omega) (by omega), V_flr t ht i 0 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 1 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 1 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_flr t ht (i - 1) 1 (by omega) (by omega) (by omega), V_flr t ht i 0 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 1 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 1 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_flr t ht (i - 1) 1 (by omega) (by omega) (by omega), V_flr t ht i 0 (by omega) (by omega) (by omega), V_er t ht (i + 1) 1 (by omega) (by norm_num), V_flr (t + 1) (by omega) i 1 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_flr t ht (i - 1) 1 (by omega) (by omega) (by omega), V_flr t ht i 0 (by omega) (by omega) (by omega), V_er t ht (i + 1) 1 (by omega) (by norm_num), V_flr (t + 1) (by omega) i 1 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_flr t ht (i - 1) 0 (by omega) (by omega) (by omega), V_er t ht i 1 (by omega) (by norm_num), V_er t ht (i + 1) 0 (by omega) (by norm_num), V_flr (t + 1) (by omega) i 0 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_flr t ht (i - 1) 0 (by omega) (by omega) (by omega), V_er t ht i 1 (by omega) (by norm_num), V_er t ht (i + 1) 0 (by omega) (by norm_num), V_flr (t + 1) (by omega) i 0 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_er t ht (i - 1) 1 (by omega) (by norm_num), V_er t ht i 0 (by omega) (by norm_num), V_out t (i + 1) (by push_cast; omega), V_er (t + 1) (by omega) i 1 (by push_cast; omega) (by norm_num), hqq, hq1]
+    · rw [V_er t ht (i - 1) 1 (by omega) (by norm_num), V_er t ht i 0 (by omega) (by norm_num), V_out t (i + 1) (by omega), V_er (t + 1) (by omega) i 1 (by omega) (by norm_num), hqq, hq1]
       decide
-    · rw [V_er t ht (i - 1) 0 (by omega) (by norm_num), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_er (t + 1) (by omega) i 0 (by push_cast; omega) (by norm_num), hqq, hq1]
+    · rw [V_er t ht (i - 1) 0 (by omega) (by norm_num), V_out t i (by omega), V_out t (i + 1) (by omega), V_er (t + 1) (by omega) i 0 (by omega) (by norm_num), hqq, hq1]
       decide
-    · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega), hqq, hq1]
+    · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega), hqq, hq1]
       decide
-    · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega), hqq, hq1]
+    · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega), hqq, hq1]
       decide
-  · rcases (by omega : (i ≤ -(t : ℤ) - 3) ∨ (i = -(t : ℤ) - 2) ∨ (i + t + 1 = 0) ∨ (i + t + 1 = 1) ∨ (i + t + 1 = 2) ∨ (i + t + 1 = 3) ∨ (3 < i + t + 1 ∧ i < -1 - 1 ∧ (i + t + 1) % 2 = 0) ∨ (3 < i + t + 1 ∧ i < -1 - 1 ∧ (i + t + 1) % 2 = 1) ∨ (i = -2) ∨ (i = -1) ∨ (i = 0) ∨ (i = 1) ∨ (i = 2) ∨ (1 + 1 < i ∧ 3 < (t : ℤ) + 1 - i ∧ ((t : ℤ) + 1 - i) % 2 = 0) ∨ (1 + 1 < i ∧ 3 < (t : ℤ) + 1 - i ∧ ((t : ℤ) + 1 - i) % 2 = 1) ∨ ((t : ℤ) + 1 - i = 3) ∨ ((t : ℤ) + 1 - i = 2) ∨ ((t : ℤ) + 1 - i = 1) ∨ ((t : ℤ) + 1 - i = 0) ∨ (i = (t : ℤ) + 2) ∨ ((t : ℤ) + 3 ≤ i)) with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-    · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega), hqq, hq1]
+  · rcases caseSplit with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+    · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega), hqq, hq1]
       decide
-    · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega), hqq, hq1]
+    · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega), hqq, hq1]
       decide
-    · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_el t ht (i + 1) 0 (by omega) (by norm_num), V_el (t + 1) (by omega) i 0 (by push_cast; omega) (by norm_num), hqq, hq1]
+    · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_el t ht (i + 1) 0 (by omega) (by norm_num), V_el (t + 1) (by omega) i 0 (by omega) (by norm_num), hqq, hq1]
       decide
-    · rw [V_out t (i - 1) (by push_cast; omega), V_el t ht i 0 (by omega) (by norm_num), V_el t ht (i + 1) 1 (by omega) (by norm_num), V_el (t + 1) (by omega) i 1 (by push_cast; omega) (by norm_num), hqq, hq1]
+    · rw [V_out t (i - 1) (by omega), V_el t ht i 0 (by omega) (by norm_num), V_el t ht (i + 1) 1 (by omega) (by norm_num), V_el (t + 1) (by omega) i 1 (by omega) (by norm_num), hqq, hq1]
       decide
-    · rw [V_el t ht (i - 1) 0 (by omega) (by norm_num), V_el t ht i 1 (by omega) (by norm_num), V_fll t ht (i + 1) 0 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 0 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_el t ht (i - 1) 0 (by omega) (by norm_num), V_el t ht i 1 (by omega) (by norm_num), V_fll t ht (i + 1) 0 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 0 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_el t ht (i - 1) 1 (by omega) (by norm_num), V_fll t ht i 0 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 1 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 1 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_el t ht (i - 1) 1 (by omega) (by norm_num), V_fll t ht i 0 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 1 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 1 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_fll t ht (i - 1) 0 (by omega) (by omega) (by omega), V_fll t ht i 1 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 0 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 0 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_fll t ht (i - 1) 0 (by omega) (by omega) (by omega), V_fll t ht i 1 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 0 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 0 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_fll t ht (i - 1) 1 (by omega) (by omega) (by omega), V_fll t ht i 0 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 1 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 1 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_fll t ht (i - 1) 1 (by omega) (by omega) (by omega), V_fll t ht i 0 (by omega) (by omega) (by omega), V_fll t ht (i + 1) 1 (by omega) (by omega) (by omega), V_fll (t + 1) (by omega) i 1 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_fll t ht (i - 1) 1 (by omega) (by omega) (by omega), V_fll t ht i 0 (by omega) (by omega) (by omega), V_co t ht (i + 1) 0 (by omega) (by norm_num), V_fll (t + 1) (by omega) i 1 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_fll t ht (i - 1) 1 (by omega) (by omega) (by omega), V_fll t ht i 0 (by omega) (by omega) (by omega), V_co t ht (i + 1) 0 (by omega) (by norm_num), V_fll (t + 1) (by omega) i 1 (by omega) (by omega) (by omega), hqq, hq1]
       decide
     · rw [V_fll t ht (i - 1) 0 (by omega) (by omega) (by omega), V_co t ht i 0 (by omega) (by norm_num), V_co t ht (i + 1) 1 (by omega) (by norm_num), V_co (t + 1) (by omega) i 0 (by omega) (by norm_num), hqq, hq1]
       decide
@@ -241,23 +242,23 @@ lemma stepV (t : ℕ) (ht : 5 ≤ t) (i : ℤ) :
       decide
     · rw [V_co t ht (i - 1) 1 (by omega) (by norm_num), V_co t ht i 2 (by omega) (by norm_num), V_flr t ht (i + 1) 0 (by omega) (by omega) (by omega), V_co (t + 1) (by omega) i 2 (by omega) (by norm_num), hqq, hq1]
       decide
-    · rw [V_co t ht (i - 1) 2 (by omega) (by norm_num), V_flr t ht i 0 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 1 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 1 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_co t ht (i - 1) 2 (by omega) (by norm_num), V_flr t ht i 0 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 1 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 1 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_flr t ht (i - 1) 0 (by omega) (by omega) (by omega), V_flr t ht i 1 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 0 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 0 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_flr t ht (i - 1) 0 (by omega) (by omega) (by omega), V_flr t ht i 1 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 0 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 0 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_flr t ht (i - 1) 1 (by omega) (by omega) (by omega), V_flr t ht i 0 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 1 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 1 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_flr t ht (i - 1) 1 (by omega) (by omega) (by omega), V_flr t ht i 0 (by omega) (by omega) (by omega), V_flr t ht (i + 1) 1 (by omega) (by omega) (by omega), V_flr (t + 1) (by omega) i 1 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_flr t ht (i - 1) 1 (by omega) (by omega) (by omega), V_flr t ht i 0 (by omega) (by omega) (by omega), V_er t ht (i + 1) 1 (by omega) (by norm_num), V_flr (t + 1) (by omega) i 1 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_flr t ht (i - 1) 1 (by omega) (by omega) (by omega), V_flr t ht i 0 (by omega) (by omega) (by omega), V_er t ht (i + 1) 1 (by omega) (by norm_num), V_flr (t + 1) (by omega) i 1 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_flr t ht (i - 1) 0 (by omega) (by omega) (by omega), V_er t ht i 1 (by omega) (by norm_num), V_er t ht (i + 1) 0 (by omega) (by norm_num), V_flr (t + 1) (by omega) i 0 (by push_cast; omega) (by push_cast; omega) (by omega), hqq, hq1]
+    · rw [V_flr t ht (i - 1) 0 (by omega) (by omega) (by omega), V_er t ht i 1 (by omega) (by norm_num), V_er t ht (i + 1) 0 (by omega) (by norm_num), V_flr (t + 1) (by omega) i 0 (by omega) (by omega) (by omega), hqq, hq1]
       decide
-    · rw [V_er t ht (i - 1) 1 (by omega) (by norm_num), V_er t ht i 0 (by omega) (by norm_num), V_out t (i + 1) (by push_cast; omega), V_er (t + 1) (by omega) i 1 (by push_cast; omega) (by norm_num), hqq, hq1]
+    · rw [V_er t ht (i - 1) 1 (by omega) (by norm_num), V_er t ht i 0 (by omega) (by norm_num), V_out t (i + 1) (by omega), V_er (t + 1) (by omega) i 1 (by omega) (by norm_num), hqq, hq1]
       decide
-    · rw [V_er t ht (i - 1) 0 (by omega) (by norm_num), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_er (t + 1) (by omega) i 0 (by push_cast; omega) (by norm_num), hqq, hq1]
+    · rw [V_er t ht (i - 1) 0 (by omega) (by norm_num), V_out t i (by omega), V_out t (i + 1) (by omega), V_er (t + 1) (by omega) i 0 (by omega) (by norm_num), hqq, hq1]
       decide
-    · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega), hqq, hq1]
+    · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega), hqq, hq1]
       decide
-    · rw [V_out t (i - 1) (by push_cast; omega), V_out t i (by push_cast; omega), V_out t (i + 1) (by push_cast; omega), V_out (t + 1) i (by push_cast; omega), hqq, hq1]
+    · rw [V_out t (i - 1) (by omega), V_out t i (by omega), V_out t (i + 1) (by omega), V_out (t + 1) i (by omega), hqq, hq1]
       decide
 
 lemma base_ok : (∀ j < 2 * W + 1, decode (stages.getD 5 default) ((j : ℤ) - W) = V 5 ((j : ℤ) - W)) ∧
@@ -328,17 +329,17 @@ lemma cnt_split (n : ℕ) (hn : 5 ≤ n) :
     rw [V_el n hn _ k (by omega) (by omega)]
   · refine Finset.sum_congr rfl fun k hk => ?_
     have hk' := Finset.mem_range.mp hk
-    rw [V_fll n hn _ ((2 + k) % 2) (by push_cast; omega) (by push_cast; omega) (by push_cast; omega)]
+    rw [V_fll n hn _ ((2 + k) % 2) (by omega) (by omega) (by omega)]
   · refine Finset.sum_congr rfl fun k hk => ?_
     have hk' := Finset.mem_range.mp hk
-    rw [V_co n hn _ k (by push_cast; omega) (by omega)]
+    rw [V_co n hn _ k (by omega) (by omega)]
   · rw [← Finset.sum_range_reflect]
     refine Finset.sum_congr rfl fun k hk => ?_
     have hk' := Finset.mem_range.mp hk
-    rw [V_flr n hn _ ((2 + k) % 2) (by push_cast; omega) (by push_cast; omega) (by push_cast; omega)]
+    rw [V_flr n hn _ ((2 + k) % 2) (by omega) (by omega) (by omega)]
   · refine Finset.sum_congr rfl fun k hk => ?_
     have hk' := Finset.mem_range.mp hk
-    rw [V_er n hn _ (1 - k) (by push_cast; omega) (by omega)]
+    rw [V_er n hn _ (1 - k) (by omega) (by omega)]
 
 
 lemma cntn0 (n : ℕ) (h1 : 5 ≤ n) (h2 : n % 2 = 0) :
