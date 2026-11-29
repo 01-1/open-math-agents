@@ -918,3 +918,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a186232.main := by
   refine ⟨Real.exp L, ?_, ?_⟩
   · simp only [cast_a]; exact ha
   · simp only [cast_b]; exact hb
+
+-- The statement statements/oeis-a186232.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
