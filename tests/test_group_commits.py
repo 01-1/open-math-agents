@@ -95,25 +95,116 @@ G="git -C base"; MAXCHAIN=60; RACE="non-fast-forward"; MYREPO=$(git -C base rev-
 ID=(-c user.name=fixture -c user.email=fixture@example.test)
 lead
 '''
-        for case, builder in (("enabled", "filtered"), ("disabled", "group"), ("missing-source", "group")):
-            with self.subTest(case=case):
+        cases = [
+            (2, "small-fetch", "index small-fetch"),
+            (3, "small-fetch", "index small-fetch"),
+            (2, "small-fallback", "index small-fetch-fallback"),
+            (2, "small-expired", "index"),
+            (4, "use", "filtered"),
+            (4, "use-slot-objects", "slots"),
+            (4, "missing-slot", "group"),
+            (4, "other-slot", "filtered"),
+            (4, "invalid-slot-limit", "group"),
+            (3, "use-slot-objects", "index"),
+            (4, "disabled", "group"),
+            (4, "refused-group", None),
+            (4, "incomplete-pack", "group pack-retry"),
+            (4, "missing-source", "group"),
+            (3, "use", "index"),
+            (3, "use-triples", "filtered"),
+            (2, "use-triples", "index"),
+            (3, "expired", "index"),
+            (3, "missing-source", "index"),
+        ]
+        for count, case, builder in cases:
+            with self.subTest(count=count, case=case):
                 server("update-ref", "refs/heads/main", self.main)
                 switch = policy / "merger-filtered-groups"
-                switch.write_text("use 1 4102444800\n")
+                mode = "use-triples" if case in ("missing-source", "expired") else case
+                if case == "missing-slot":
+                    mode = "use-slot-objects"
+                expiry = 1000000000 if case == "expired" else 4102444800
+                if mode == "use-slot-objects":
+                    switch.write_text(f"{mode} 1 {expiry} 1\n")
+                elif case == "other-slot":
+                    switch.write_text(f"use-slot-objects 2 {expiry} 1\n")
+                elif case == "invalid-slot-limit":
+                    switch.write_text(f"use-slot-objects 1 {expiry} 2\n")
+                else:
+                    switch.write_text(f"{mode} 1 {expiry}\n")
+                if case == "other-slot":
+                    (policy / "merger-group-build").write_text("use 2 4102444800\n")
+                    target = root / "work_2"
+                    work.rename(target)
+                else:
+                    target = work
+                small = case.startswith("small-")
+                if small:
+                    # A fresh leader has only its own head. The waiting slots
+                    # retain their private request refs for the ordinary fallback.
+                    small_control = policy / "merger-small-fetch"
+                    limit = 1000000000 if case == "small-expired" else 4102444800
+                    small_control.write_text(f"use 1 {limit}\n")
+                    leader = work / "leader"
+                    self.git("init", "-q", str(leader), inside=False)
+                    self.git("-C", str(leader), "remote", "add", "origin", remote.as_uri(), inside=False)
+                    self.git("-C", str(leader), "fetch", "-q", "--depth=1", "origin", "refs/pull/1/head", inside=False)
+                    shutil.copytree(writer / "tools", leader / "tools")
+                    (work / "base").unlink()
+                    (work / "base").symlink_to(leader, target_is_directory=True)
+                    for i, head in enumerate(self.heads[:count], 1):
+                        self.git("update-ref", f"refs/oma/req/{i}", head)
+                    if case == "small-fallback":
+                        server("update-ref", "refs/heads/contributor", self.heads[1])
+                        server("update-ref", "-d", "refs/pull/2/head")
+                if case == "incomplete-pack":
+                    switch.write_text("use 1 4102444800\n")
+                    hook = remote / "hooks/pre-receive"
+                    hook.write_text("#!/bin/sh\nrm -f hooks/pre-receive\n"
+                                    "echo 'missing object from promisor remote; unpack failed' >&2\nexit 1\n")
+                    hook.chmod(0o755)
+                if case == "refused-group":
+                    (root / "merger_out.txt").touch()
+                    hook = remote / "hooks/pre-receive"
+                    hook.write_text("#!/bin/sh\nrm -f hooks/pre-receive\n"
+                                    "echo 'remote detail that stays private' >&2\nexit 1\n")
+                    hook.chmod(0o755)
                 if case == "disabled":
                     switch.unlink()
-                for i, fields in enumerate(templates):
+                for i, fields in enumerate(templates[:count]):
                     fields = fields.copy()
                     fields[0] = str(i + 1)
                     fields[4] = str(os.getpid())
-                    fields[6] = str(writer / ".git") if case != "missing-source" else "-"
+                    fields[6] = str(writer / ".git") if case not in ("missing-source", "missing-slot") else "-"
                     (self.req / str(i)).write_text("\t".join(fields) + "\n")
-                run = subprocess.run(["bash", "-u", "-c", script], cwd=work, text=True,
+                run = subprocess.run(["bash", "-u", "-c", script], cwd=target, text=True,
                                      env=dict(os.environ, GITHUB_WORKSPACE=str(root), Q=str(spool)), capture_output=True)
+                if small:
+                    if case == "small-fallback":
+                        server("update-ref", "refs/pull/2/head", self.heads[1])
+                        server("update-ref", "-d", "refs/heads/contributor")
+                    small_control.unlink()
+                    (work / "base").unlink()
+                    (work / "base").symlink_to(writer, target_is_directory=True)
+                    shutil.rmtree(leader)
+                    if case == "small-expired":
+                        self.assertNotIn("small-fetch", run.stderr)
+                if case == "other-slot":
+                    target.rename(work)
+                    (policy / "merger-group-build").write_text("use 1 4102444800\n")
                 self.assertEqual(run.returncode, 0, run.stderr)
+                if case == "refused-group":
+                    self.assertEqual(server("rev-parse", "main"), self.main)
+                    self.assertRegex((root / "merger_out.txt").read_text(),
+                                     r"^\d\d:\d\d:\d\d writer fallback: 4/4 individual, slot=1, builder=group, reason=other-refusal\n$")
+                    for i in range(count):
+                        receipt = spool / "res" / str(i)
+                        self.assertEqual(receipt.read_text(), "ALONE\t-\n")
+                        receipt.unlink()
+                    continue
                 self.assertIn("builder=" + builder, run.stderr)
                 parent = self.main
-                for i, (path, head) in enumerate(zip(self.paths, self.heads, strict=True)):
+                for i, (path, head) in enumerate(zip(self.paths[:count], self.heads[:count], strict=True)):
                     receipt = spool / "res" / str(i)
                     result, commit = receipt.read_text().strip().split("\t")
                     self.assertEqual(result, "OK")
