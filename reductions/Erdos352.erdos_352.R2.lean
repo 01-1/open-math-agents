@@ -64,7 +64,6 @@ lemma polygon_cover {K : Set (ℝ × ℝ)} (kc : IsCompact K)
     obtain ⟨z,hz⟩ := Set.mem_iUnion.mp (cover hx)
     obtain ⟨hzL,hxz⟩ := Set.mem_iUnion.mp hz
     refine ⟨corners z,Finset.mem_image.mpr ⟨z,fin.mem_toFinset.mpr hzL,rfl⟩,?_⟩
-    change x ∈ convexHull ℝ (corners z : Set (ℝ × ℝ))
     rw [show convexHull ℝ (corners z : Set (ℝ × ℝ)) = Metric.closedBall z r from square_description z hr.le]
     exact Metric.ball_subset_closedBall hxz
   · have near (x : ℝ × ℝ) (hx : x ∈ U F) : ∃ z ∈ K, dist x z ≤ r := by
@@ -112,6 +111,7 @@ lemma point_witness {A : Set ℝ²} (p q r : ℝ × ℝ) :
     φ p ∈ A → φ q ∈ A → φ r ∈ A → D p q r = 2 →
     ∃ t : Affine.Triangle ℝ ℝ², (∀ i : Fin 3, t.points i ∈ A) ∧
       triangle_area (t.points 0) (t.points 1) (t.points 2) = 1 := by
+  dsimp only
   let φ := fun (p : (ℝ × ℝ)) => WithLp.toLp 2 ![p.1,p.2]
   let D := fun (p q r : (ℝ × ℝ)) => (q.1-p.1)*(r.2-p.2)-(q.2-p.2)*(r.1-p.1)
   intro hp hq hr hd
@@ -129,8 +129,9 @@ lemma point_witness {A : Set ℝ²} (p q r : ℝ × ℝ) :
     have hz : triangle_area (φ q) (φ r) (φ p) = 0 := by unfold triangle_area; rw [hk,hl]; simp
     rw [coord] at hz
     change D p q r = 2 at hd
-    dsimp [D] at hz hd
-    linarith
+    have cyc : D q r p = D p q r := by dsimp [D]; ring
+    rw [cyc,hd] at hz
+    norm_num at hz
   refine ⟨⟨![φ p,φ q,φ r],ai⟩,?_,?_⟩
   · intro i
     fin_cases i
@@ -152,7 +153,8 @@ theorem main : H1 → H2 → type_of% @Erdos352.erdos_352 := by
     apply EReal.coe_ennreal_lt_coe_ennreal_iff.mp
     have h : ((b:ℝ):EReal) < (volume A : EReal) :=
       (EReal.coe_lt_coe_iff.mpr (by linarith : (b:ℝ)<b+1)).trans_le large
-    simpa using h
+    rw [← ENNReal.ofReal_natCast b, EReal.coe_ennreal_ofReal, max_eq_left (Nat.cast_nonneg b)]
+    exact h
   let φ := fun (p : (ℝ × ℝ)) => WithLp.toLp 2 ![p.1,p.2]
   let D := fun (p q r : (ℝ × ℝ)) => (q.1-p.1)*(r.2-p.2)-(q.2-p.2)*(r.1-p.1)
   let U := fun (F : Finset (Finset (ℝ × ℝ))) => {p : (ℝ × ℝ) | ∃ s ∈ F, p ∈ convexHull ℝ (s : Set (ℝ × ℝ))}
