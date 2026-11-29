@@ -90,7 +90,7 @@ MAXCHAIN=${OMA_MAX_CHAIN:-60}
 try_group_build() {
   local control="${GITHUB_WORKSPACE:-}/base/.github/merger-group-build"
   local slot="${PWD##*/work_}" mode limit expiry extra
-  [[ ${#REQS[@]} -ge 4 && -n ${GITHUB_WORKSPACE:-} && -s $control &&
+  [[ ${#REQS[@]} -ge $1 && -n ${GITHUB_WORKSPACE:-} && -s $control &&
       $slot =~ ^[1-9][0-9]*$ ]] || return 1
   read -r mode limit expiry extra < "$control" || return 1
   [[ $mode == use && -z $extra && $limit =~ ^[1-9][0-9]?$ &&
@@ -136,8 +136,15 @@ try_filtered_group() {
   local policy="${GITHUB_WORKSPACE:-}/base/.github/merger-filtered-groups"
   local slot="${PWD##*/work_}" mode limit until extra r pr head path change pid title src blob source_slot
   local -a wants=("+refs/heads/main:refs/oma/main") pins=()
-  [[ ${#REQS[@]} -ge 4 && -n ${GITHUB_WORKSPACE:-} && $slot =~ ^[1-9][0-9]*$ && -r $policy ]] || return 1
-  read -r mode limit until extra < "$policy" && [[ $mode == use && -z $extra && $limit =~ ^[1-9][0-9]?$ &&
+  local minimum
+  [[ ${#REQS[@]} -ge 3 && -n ${GITHUB_WORKSPACE:-} && $slot =~ ^[1-9][0-9]*$ && -r $policy ]] || return 1
+  read -r mode limit until extra < "$policy" || return 1
+  case "$mode" in
+    use) minimum=4 ;;
+    use-triples) minimum=3 ;;
+    *) return 1 ;;
+  esac
+  [[ ${#REQS[@]} -ge $minimum && -z $extra && $limit =~ ^[1-9][0-9]?$ &&
       $until =~ ^[1-9][0-9]{9}$ ]] && (( slot <= limit && ${EPOCHSECONDS:-$(date -u +%s)} < until )) || return 1
   transfer_note=" filtered-fallback"
   local free
@@ -168,7 +175,7 @@ try_filtered_group() {
   done
   MAIN=$(git --git-dir="$stage" rev-parse --verify refs/oma/main) || return 1
   T1=$(date +%s.%N)
-  GIT_DIR="$stage" try_group_build || return 1
+  GIT_DIR="$stage" try_group_build "$minimum" || return 1
   # Sending a small verified chain must never hydrate an entire partial clone.
   push_context=(--no-lazy-fetch --git-dir="$stage")
   transfer_note=""
@@ -196,7 +203,7 @@ prepare_group() {
     || $G fetch -q --no-tags --depth 1 origin "+refs/heads/main:refs/oma/main" || return 1
   MAIN=$($G rev-parse refs/oma/main); TIP=$MAIN; T1=$(date +%s.%N)
   BUILDER=index
-  if try_group_build; then BUILDER=group; else TIP=$MAIN; build_group; fi
+  if try_group_build 4; then BUILDER=group; else TIP=$MAIN; build_group; fi
 }
 
 # The leader, holding the main lock: every live request in the spool (oldest first, at most MAXCHAIN) in one push.
