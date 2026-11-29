@@ -11,7 +11,7 @@ private def D0 : R →ₗ[ℤ] R :=
   (TrivSqZeroExt.inrHom ℤ ℤ).comp (TrivSqZeroExt.sndHom ℤ ℤ)
 
 private lemma D0_mul (x y : R) : D0 (x * y) = x * D0 y + y * D0 x := by
-  ext <;> (simp [D0, TrivSqZeroExt.fst_mul, TrivSqZeroExt.snd_mul]; ring)
+  ext <;> simp [D0, TrivSqZeroExt.fst_mul, TrivSqZeroExt.snd_mul] <;> ring
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_221795.main) := by
   intro h
