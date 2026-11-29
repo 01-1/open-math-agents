@@ -859,6 +859,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
   LIVE_SLOT_LIMIT=$(( TARGET_SLOTS + HANDOFF_SLOTS ))
   HIGH_SLOT=$(( ${HIGH_SLOT:-0} > LIVE_SLOT_LIMIT ? HIGH_SLOT : LIVE_SLOT_LIMIT ))
   finish_slot_sync
+  reclaim_review_disk
   running_reviews
   NEW_CHECKOUT=0
   for (( i=1; i<=HIGH_SLOT; i++ )); do
