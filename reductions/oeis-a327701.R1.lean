@@ -118,7 +118,11 @@ theorem prime_predecessor_max (q : ℕ) (hp : q.Prime) (ho : Odd q) :
             simpa using (rev_two_digits (n := q + 1) (t := 0) (by omega) (by omega))
           rw [wrap, base_rev]
           exact ⟨by omega, by omega⟩
-        · have ne : nextCompo (b (q + 1) j) ≠ q := fun e => nonprime (e ▸ hp)
+        · have ne : nextCompo (b (q + 1) j) ≠ q := by
+            intro e
+            apply nonprime
+            rw [e]
+            exact hp
           rw [rev_one_digit (by omega) (by omega)]
           exact ⟨by omega, by omega⟩
   refine ⟨?_, ?_⟩
@@ -139,7 +143,11 @@ theorem prime_base_escape (n : ℕ) (hp : n.Prime) (hn : 2 < n) : ∃ j, n ≤ b
     have old := bound j
     obtain ⟨ltc, nonprime, lec⟩ :=
       composite_bounds (show 1 < n + 1 by omega) hc (show b n j < n + 1 by omega)
-    have ne : nextCompo (b n j) ≠ n := fun e => nonprime (e ▸ hp)
+    have ne : nextCompo (b n j) ≠ n := by
+      intro e
+      apply nonprime
+      rw [e]
+      exact hp
     rw [b, if_neg step]
     by_cases above : nextCompo (b n j) = n + 1
     · rw [above, rev_two_digits (by omega) (by omega), Nat.mul_one]
