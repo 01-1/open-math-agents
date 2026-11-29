@@ -55,7 +55,7 @@ theorem terms_eq (j : ℕ) :
   | succ k => rw [terms, count_eq]; push_cast; ring
 
 open PowerSeries in
-theorem gf : ((1 : PowerSeries ℤ) - X)^6 * mk terms =
+theorem gf : ((1 : PowerSeries ℤ) - X)^6 * PowerSeries.mk terms =
     (2*X * (7 + 45*X + 9*X^2 - X^3) : PowerSeries ℤ) := by
   have e1 : ((1 - X)^6 : PowerSeries ℤ) =
       1 - C 6 * X^1 + C 15 * X^2 - C 20 * X^3 + C 15 * X^4 - C 6 * X^5 + X^6 := by
