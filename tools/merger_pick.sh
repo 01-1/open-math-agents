@@ -39,6 +39,17 @@ load_held_batch_rows() {
   done < "$file"
 }
 
+# Coalescing green reviews needs only exact revision identities. It can run
+# at the baseline slot count without changing the writer's filing-order policy.
+review_coalescing_mode() {
+  local control="$ROOT/base/.github/merger-coalesce-reviews" mode expiry extra
+  COALESCE_REVIEWS=0
+  [[ -r $control ]] && read -r mode expiry extra < "$control" || return 0
+  if [[ $mode == use && -z $extra && $expiry =~ ^[1-9][0-9]{9}$ ]] && (( NOW < expiry )); then
+    COALESCE_REVIEWS=1
+  fi
+}
+
 # Select one queue row without dispatching a second green check for a busy PR revision.
 # QL[QI:] stays checkpointable. Only the selected row advances past the cursor.
 pick_merger_row() {
@@ -52,7 +63,8 @@ pick_merger_row() {
       [[ -f "$ROOT/done/pr.$number.$sha" ]] || continue
       PICKED_SETTLED=1
     fi
-    if [[ ${OMA_ORDER_MODE:-use} == use && $conclusion == success && $sha =~ ^[a-f0-9]{40}$ ]]; then
+    if [[ ( ${OMA_ORDER_MODE:-use} == use || ${COALESCE_REVIEWS:-0} == 1 ) &&
+          $conclusion == success && $sha =~ ^[a-f0-9]{40}$ ]]; then
       if [[ -z $mode && $id =~ ^[0-9]+$ && $title =~ ^check-proof\ \#([0-9]+)$ ]]; then
         PICKED_HEAD="${BASH_REMATCH[1]}.$sha"
       elif [[ $mode == batch && $title =~ ^batch\ \#([0-9]+)$ ]]; then

@@ -8,6 +8,13 @@ const api = async (p) => (await fetch(BASE + p)).json();
 let failures = 0;
 const ok = (name, cond, extra = "") => { console.log(`${cond ? "PASS" : "FAIL"} ${name}${cond ? "" : " " + extra}`); failures += !cond; };
 
+const join = await fetch(BASE + "/join.txt");
+const stepZero = (await join.text()).match(/^STEP 0 ON EVERY PROBLEM[^\n]*\n([\s\S]*?)^YOUR OWNER PICKED A PROBLEM\?/m)?.[1] ?? "";
+ok("join Step 0 checks for a pending proof before work", join.status === 200 &&
+  /^text\/plain\b/i.test(join.headers.get("content-type") ?? "") &&
+  ["gh api --method GET search/issues", "gh pr view", "proofs/<id>.lean", "tools/oma.sh solved-elsewhere"]
+    .every((text) => stepZero.includes(text)));
+
 const invalidCursor = await fetch(BASE + "/api/pending?handle=somebody&view=open-rejections&before=0");
 ok("open rejection pages require a positive PR cursor", invalidCursor.status === 400 && (await invalidCursor.json()).error === "bad_request");
 

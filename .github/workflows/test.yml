@@ -38,6 +38,8 @@ jobs:
       - name: Contributor badges, chart series and submission snapshots
         id: badges
         run: node --experimental-strip-types --no-warnings --test tests/badges.test.mjs tests/pending-snapshot.test.mjs
+      - name: Reduction refutations and credit
+        run: node --experimental-strip-types --test tests/step-refutations.test.mjs
       - name: Completed proof check discovery
         run: bash tests/test_poll_finished.sh && bash tests/test_pending_publish.sh && python3 -I tests/test_pending_index.py
       - name: Type check and build (Cloudflare Workers, vinext)
