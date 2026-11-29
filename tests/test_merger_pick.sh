@@ -84,6 +84,48 @@ for item in "$bad" "$retry" "$legacy" "$wrong_batch" "$unknown"; do expect "$ite
 [[ $(checkpoint) == "$batch" ]]
 echo 'Passed merger queue selection, fallback and checkpoint checks.'
 
+# A diagnosed negative remains byte-for-byte checkpointable. Only an
+# independent terminal receipt for that PR and full SHA releases its old run.
+(
+  ROOT=$(mktemp -d); trap 'rm -rf -- "$ROOT"' EXIT
+  loop=$(cd "$(dirname "$0")/../tools" && pwd)/merger_loop.sh
+  cd "$ROOT"; mkdir -p base/.github done
+  REPO=fixture/repo; SLOT_HEADS=()
+  failure=$(printf 'b10-%.12s\t%s\t3\thttps://github.com/%s/actions/runs/900#pr-10-%.12s\tdate\tfailure\tbatch #10\tbatch' "$SHA_A" "$SHA_A" "$REPO" "$SHA_A")
+  newer=${failure/900#/901#}
+  for mode in use off; do
+    OMA_ORDER_MODE=$mode
+    printf '%s\n' "$failure" "$check" "${failure/fixture\/repo/other\/repo}" "$batch" > base/.github/merger-held-batch.tsv
+    load_held_batch_rows
+    [[ ${#HELD_BATCH_ROWS[@]} == 1 ]]
+    QL=("$failure" "$check" "$newer" "$other"); QI=0
+    pick_merger_row
+    [[ ${QL[QI]} == "$check" && $PICKED_SETTLED == 0 ]]
+    QI=$((QI + 1)); pick_merger_row
+    [[ ${QL[QI]} == "$newer" && $PICKED_SETTLED == 0 ]]
+    QI=$((QI + 1)); pick_merger_row
+    [[ ${QL[QI]} == "$other" ]]
+    QI=$((QI + 1)); [[ $(checkpoint) == "$failure" && ! -e done/b10-aaaaaaaaaaaa.3 ]]
+    touch "done/pr.10.$SHA_B" "done/pr.11.$SHA_A"
+    if pick_merger_row; then exit 1; fi
+    saved=$(checkpoint); QL=("$saved"); QI=0; load_held_batch_rows
+    if pick_merger_row; then exit 1; fi
+    touch "done/pr.10.$SHA_A"
+    pick_merger_row
+    [[ ${QL[QI]} == "$failure" && $PICKED_SETTLED == 1 ]]
+    # The dispatcher's settled branch only retires this exact run.
+    ID=b10-aaaaaaaaaaaa; ATT=3
+    sed -n '/^    if (( PICKED_SETTLED )); then/,/^    fi$/p' "$loop" > settled.sh
+    for _attempt in 1; do source settled.sh; exit 1; done
+    [[ -f done/b10-aaaaaaaaaaaa.3 && $(wc -l <<< "$(ls done)") -eq 4 ]]
+    rm -f done/*
+  done
+  QL=("$failure"); QI=0
+  rm base/.github/merger-held-batch.tsv; load_held_batch_rows
+  pick_merger_row
+    [[ ${QL[QI]} == "$failure" && $PICKED_SETTLED == 0 ]]
+)
+
 # Compare the rank input to the unchanged sorts, including durable effects of
 # rows handled by the ordinary reader after a partial or unavailable fast read.
 (
