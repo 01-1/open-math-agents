@@ -39,7 +39,10 @@ lemma pure_source_uncontracted {n a m b S r : ℕ}
       rw [List.prod_cons, Nat.mul_mod, ok q (by simp), ih (fun x h => ok x (by simp [h]))]
   have res := product_one S.primeFactorsList (fun q hq =>
     pure q (Nat.prime_of_mem_primeFactorsList hq) (Nat.dvd_of_mem_primeFactorsList hq))
-  rw [Nat.prod_primeFactorsList (by omega : S ≠ 0)] at res
+  have nonzero : S ≠ 0 := by
+    intro h
+    simp [h] at source
+  rw [Nat.prod_primeFactorsList nonzero] at res
   have impossible (p : ℕ) (pp : p.Prime) (prior : 3*p=2^(b+2)+1) : False := by
     rw [pow_add] at prior
     have four : (2 : ℕ)^2 = 4 := by decide
@@ -68,7 +71,11 @@ lemma ordinary_prime_unique_source {n r t w : ℕ} (hn : Erdos1052.IsUnitaryPerf
     (hr : r ∈ n.primeFactors) (ht : t ∈ n.primeFactors)
     (wrd : w ∣ 1+r^n.factorization r) (wtd : w ∣ 1+t^n.factorization t) : r=t := by
   by_contra ne
-  have sub : ({r,t} : Finset ℕ) ⊆ n.primeFactors := by simpa using And.intro hr ht
+  have sub : ({r,t} : Finset ℕ) ⊆ n.primeFactors  := by
+    intro x hx
+    rcases Finset.mem_insert.mp hx with h | h
+    · simpa only [h] using hr
+    · simpa only [Finset.mem_singleton.mp h] using ht
   have part := Finset.prod_dvd_prod_of_subset _ _ (fun p => 1+p^n.factorization p) sub
   rw [Finset.prod_pair ne,prod_eq_two_mul hn] at part
   have d : w^2 ∣ 2*n := by simpa [pow_two] using (mul_dvd_mul wrd wtd).trans part
@@ -84,8 +91,8 @@ lemma child_prime_separation {n b S r q : ℕ} (pf : Erdos1052.IsUnitaryPerfect 
     ¬q∣S ∧ q∣n ∧ q+1∣2*n := by
   have nz := pf.2.ne'
   have twoF : n.factorization 2 = b := (Nat.factorization_def n Nat.prime_two).trans bin.symm
-  have twoM := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,
-    Nat.dvd_of_factorization_pos (show 0<n.factorization 2 by omega),nz⟩
+  have twoM : 2 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,
+    Nat.dvd_of_factorization_pos (show n.factorization 2≠0 by omega),nz⟩
   have rM := Nat.mem_primeFactors.mpr ⟨pr,rd,nz⟩
   have rF := ordinary_prime_exponent pf profile pr (by omega) (by omega) rd
   have q2 : q≠2 := by rintro rfl; omega
