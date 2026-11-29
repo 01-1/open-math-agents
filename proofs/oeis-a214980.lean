@@ -27,7 +27,8 @@ Sources: Clark Kimberling, Lucas Representations of Positive Integers,
 Journal of Integer Sequences 23 (2020), article 20.9.5, section 6.
 https://cs.uwaterloo.ca/journals/JIS/VOL23/Kimberling/kimber12.html
 https://oeis.org/A214979 and https://oeis.org/A214980.
-The registry translations are by Sudharsan Rajendiran.
+The A214979 registry translation was submitted by romechenko.
+The A214980 translation credits Sudharsan Rajendiran.
 -/
 
 namespace KimberlingOrdered
