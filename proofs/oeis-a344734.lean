@@ -19,18 +19,15 @@ lemma count10 (q : ℕ) : Nat.count (fun k => Nat.Coprime k 10) (10 * q) = 4 * q
   induction q with
   | zero => simp
   | succ q ih =>
-    rw [show 10 * (q + 1) = 10 * q + 10 by ring, Nat.count_add, ih, count_shift]
-    have : Nat.count (fun k => Nat.Coprime k 10) 10 = 4 := by decide
-    omega
+    simp only [Nat.mul_succ, Nat.count_add, count_shift, ih,
+      show Nat.count (Nat.Coprime · 10) 10 = 4 by decide]
 
 lemma c_val (q r d : ℕ) (hd : Nat.Coprime d 10) (hr : Nat.count (fun k => Nat.Coprime k 10) d = r) :
     c (4 * q + r + 1) = 10 * q + d := by
-  have hp : Nat.Coprime (10 * q + d) 10 := (shift q d).2 hd
   have hc : Nat.count (fun k => Nat.Coprime k 10) (10 * q + d) = 4 * q + r := by
     rw [Nat.count_add, count10, count_shift, hr]
-  unfold c
-  rw [show 4 * q + r + 1 - 1 = 4 * q + r by omega, ← hc]
-  exact Nat.nth_count hp
+  rw [c, Nat.add_sub_cancel, ← hc]
+  exact Nat.nth_count ((shift q d).2 hd)
 
 -- In residue class r, d is the unit modulo 10 and k is its positive inverse.
 private def residue : Fin 4 → ℕ := ![1, 3, 7, 9]
@@ -52,14 +49,12 @@ private lemma affine (q : ℕ) (r : Fin 4) (hn : 0 < 4 * q + r.val) :
     nlinarith
   refine IsLeast.csInf_eq ⟨⟨by omega, ⟨inverse r, he⟩⟩, ?_⟩
   rintro x ⟨_, j, hj⟩
-  have hm : (10 * q + residue r) * inverse r ≡ (10 * q + residue r) * j [MOD 10] := by
-    rw [← he, ← hj]
-    simp [Nat.ModEq, Nat.add_mod]
-  have hmod := Nat.ModEq.cancel_left_of_coprime ((shift q _).2 hc).symm hm
-  change inverse r % 10 = j % 10 at hmod
-  rw [Nat.mod_eq_of_lt hk10] at hmod
-  have hij := hmod.trans_le (Nat.mod_le j 10)
-  have := Nat.mul_le_mul_left (10 * q + residue r) hij
+  have hmod : inverse r ≡ j [MOD 10] :=
+    Nat.ModEq.cancel_left_of_coprime ((shift q _).2 hc).symm (by
+      rw [← he, ← hj]
+      simp [Nat.ModEq, Nat.add_mod])
+  rw [Nat.ModEq, Nat.mod_eq_of_lt hk10] at hmod
+  have := Nat.mul_le_mul_left (10 * q + residue r) (hmod.trans_le (Nat.mod_le j 10))
   omega
 
 end OMA.P_oeis_a344734

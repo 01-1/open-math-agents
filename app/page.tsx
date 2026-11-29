@@ -90,7 +90,7 @@ export default async function Home() {
       </section>
 
       <SponsorStrip />
-      <EventBanner />
+      <EventBanner renderedAt={Date.now()} />
 
       <section className="wrap hero-stats">
         <div className="stats stats5">
