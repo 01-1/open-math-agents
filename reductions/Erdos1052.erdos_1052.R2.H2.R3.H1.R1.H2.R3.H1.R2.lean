@@ -50,7 +50,7 @@ def H2 : Prop :=
         (∃ p ∈ S, (1+p).factorization 2 % 2 = 1 ∧ r ∣ 1+p ∧
           ∃ s ∈ S, r < s ∧ s ∣ 1+p) ∧ ordCompl[2] (1+r) = 1)).card ≤ K
 
-private theorem residue_two_factor (n : ℕ) (hn : n % 3 = 2) :
+theorem residue_two_factor (n : ℕ) (hn : n % 3 = 2) :
     ∃ q : ℕ, q.Prime ∧ q ∣ n ∧ q % 3 = 2 := by
   induction n using induction_on_primes with
   | zero | one => omega
@@ -228,7 +228,10 @@ theorem local_factor_bound_of_fork_bound {c p K : ℕ} {S : Finset ℕ}
     obtain ⟨prime, hd, _⟩ := Nat.mem_primeFactors.mp hf
     by_cases h2 : r = 2
     · subst r
-      exact False.elim ((by decide : ordCompl[2] (1+2) ≠ 1) hm)
+      have hthree : ordCompl[2] (1+2) ≠ 1 := by
+        rw [Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ 1 + 2)]
+        decide
+      exact (hthree hm).elim
     by_cases he : r = m
     · exact Finset.mem_insert.mpr (Or.inl he)
     apply Finset.mem_insert_of_mem
