@@ -337,3 +337,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a296361.main := by
       simp only [Nat.sub_zero] at h
       linarith
     exact_mod_cast h'
+
+-- The statement statements/oeis-a296361.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
