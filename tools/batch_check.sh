@@ -214,6 +214,23 @@ fetch_batch_refs() {
   done
 }
 
+# A failed diff-tree can emit part of a merge's file list. Retry in at most
+# eight local groups so one unreadable tree need not hold all the others.
+retry_batch_diffs() {
+  local count size
+  local -a parents=()
+  : > "$BC/new_diffs.txt" || return 1
+  count=$(wc -l < "$BC/new_parents.txt") || return 1
+  size=$(( (count + 7) / 8 ))
+  (( size > 0 )) || return 0
+  while mapfile -t -n "$size" parents && (( ${#parents[@]} )); do
+    if printf '%s\n' "${parents[@]}" | awk 'NF == 3 {print $1, $2}' |
+        git --no-lazy-fetch -C "$WS" diff-tree --stdin -r --name-status --no-renames > "$BC/diff_group.tmp" 2>/dev/null; then
+      cat "$BC/diff_group.tmp" >> "$BC/new_diffs.txt" || return 1
+    fi
+  done < "$BC/new_parents.txt"
+}
+
 # describe(): for each open pull request's merge commit not described yet, one line of meta.tsv:
 # merge, head, head commit time, number of changed paths, the path (when there is one), touches proofs/reductions/statements
 describe() {
@@ -250,7 +267,9 @@ describe() {
   [ -s "$BC/new_m.txt" ] || return 0
   git -C "$WS" log --no-walk=unsorted --stdin --format='%H %P' < "$BC/new_m.txt" > "$BC/new_parents.txt" 2>/dev/null
   awk 'NF == 3 {print $3}' "$BC/new_parents.txt" | git -C "$WS" log --no-walk=unsorted --stdin --format='%H %ct' > "$BC/new_times.txt" 2>/dev/null
-  awk 'NF == 3 {print $1, $2}' "$BC/new_parents.txt" | git -C "$WS" diff-tree --stdin -r --name-status --no-renames > "$BC/new_diffs.txt" 2>/dev/null
+  awk 'NF == 3 {print $1, $2}' "$BC/new_parents.txt" | git -C "$WS" diff-tree --stdin -r --name-status --no-renames > "$BC/new_diffs.txt" 2>/dev/null || {
+    retry_batch_diffs || return 0
+  }
   python3 -I - "$BC" <<'PY' >> "$BC/meta.tsv"
 import os, re, sys
 bc = sys.argv[1]
