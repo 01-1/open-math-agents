@@ -1,29 +1,26 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1
 
--- Step Erdos1052.erdos_1052.R3.H2.R2.H2.R1.H2: hypothesis H2 of reduction Erdos1052.erdos_1052.R3.H2.R2.H2.R1
--- Credit: @Lexovian
-
-private lemma pow_mod_four_of_one (x k : ℕ) (hx : x % 4 = 1) : x ^ k % 4 = 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, Nat.mul_mod, ih, hx]
+-- Step Erdos1052.erdos_1052.R3.H2.R3.H2: hypothesis H2 of reduction Erdos1052.erdos_1052.R3.H2.R3
+-- Credit: @jaredwilder
+-- H2 := ∀ p e : ℕ, p.Prime → p ≠ 2 → (Even e ∨ p % 4 = 1) →     (1 + p ^ e).factorization 2 = 1
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1.H2 := by
-  intro p e hp hp2 hcase
-  have hpodd : p % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
-  have hmod1 : p ^ e % 4 = 1 := by
-    rcases hcase with ⟨k, hk⟩ | h4
-    · have hsq : (p ^ 2) % 4 = 1 := by
-        have h13 : p % 4 = 1 ∨ p % 4 = 3 := by omega
-        rcases h13 with h | h <;> rw [pow_two, Nat.mul_mod, h]
-      rw [hk, ← two_mul, pow_mul]
-      exact pow_mod_four_of_one _ _ hsq
-    · exact pow_mod_four_of_one _ _ h4
-  have hne : 1 + p ^ e ≠ 0 := by positivity
-  have h2dvd : 2 ^ 1 ∣ 1 + p ^ e := by omega
-  have h4ndvd : ¬ 2 ^ 2 ∣ 1 + p ^ e := by omega
-  have hge : 1 ≤ (1 + p ^ e).factorization 2 :=
-    (Nat.prime_two.pow_dvd_iff_le_factorization hne).mp h2dvd
-  have hlt : ¬ 2 ≤ (1 + p ^ e).factorization 2 := fun hle =>
-    h4ndvd ((Nat.prime_two.pow_dvd_iff_le_factorization hne).mpr hle)
+  intro p e hp hp2 h
+  have hodd := hp.odd_of_ne_two hp2
+  have hpow : p^e % 4 = 1 := by
+    rcases h with ⟨k,rfl⟩ | h
+    · rw [← two_mul, pow_mul, Nat.pow_mod]
+      have hp' : p^2 % 4 = 1 := by
+        rw [Nat.pow_mod]
+        obtain ⟨j,hj⟩ := hodd
+        have hh : p % 4 = 1 ∨ p % 4 = 3 := by omega
+        rcases hh with hh | hh <;> rw [hh]
+      rw [hp']; simp
+    · rw [Nat.pow_mod,h]; simp
+  have hmod : (1+p^e)%4=2 := by omega
+  have h2 : 2 ∣ 1+p^e := by omega
+  have h4 : ¬ 2^2 ∣ 1+p^e := by omega
+  have hpos : 1+p^e ≠ 0 := by positivity
+  have hlow := (Nat.prime_two.dvd_iff_one_le_factorization hpos).mp h2
+  have hhigh := mt (Nat.prime_two.pow_dvd_iff_le_factorization hpos).mpr h4
   omega
