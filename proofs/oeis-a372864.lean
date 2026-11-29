@@ -254,3 +254,5 @@ end A372864Aux
 open OMA.S_oeis_a372864 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a372864.main :=
   ⟨A372864Aux.part1, ⟨36, A372864Aux.part2⟩⟩
+
+-- The statement statements/oeis-a372864.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
