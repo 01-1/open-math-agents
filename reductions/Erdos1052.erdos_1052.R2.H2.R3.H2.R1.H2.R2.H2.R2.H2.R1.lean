@@ -13,6 +13,12 @@ distinct pairs q, 2q−1 in the support with 2q−1 dividing 2^a+1.
 We also exclude every nontrivial squareful core with at most 2^s divisors
 whose prime factors are all at least 700s for some positive s.
 
+We strip finite certificates of forced ordinary primes from arbitrary squareful
+cores. Exceeding the capacity of any odd prime forbids a balance. A reduced
+dyadic weight or abundance gap bounds the exponent independently of the
+support. Three further tests cancel charges from fixed powers of 3 and 5.
+The mixed core 225 never balances for a ≡ 2 mod 4.
+
 The parent exponent reduction is due to dogaozden. The multiplicative
 weight is from TexanJimBo's PR 59230, and the component and Mersenne-leaf
 arguments build on futurum-dev's PR 65946, VestigeClub's PR 46557 and
@@ -7286,21 +7292,22 @@ path to five or to three gives a double demand. -/
 namespace OMA.QuinticZero
 open Finset OMA.LayerBudget
 
-private theorem path_end {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+private theorem path_end {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (r : ℕ) (xs : List ℕ) (ent : r∣p^5+1)
     (ok : ∀q∈r::xs,q.Prime ∧ q≠2 ∧ q≠p)
     (edge : (r::xs).IsChain (fun q w : ℕ => w∣q+1))
     (bad : let y := (r::xs).getLastD 0; 5∣y+1 ∨ (y≠5 ∧ 3∣y+1)) : False := by
-  have ker (q : ℕ) (qr : q.Prime) (d : q∣p^5) : q∈({p}:Finset ℕ) := mem_singleton.mpr
+  have ker (q : ℕ) (qr : q.Prime) (d : q∣p^e) : q∈({p}:Finset ℕ) := mem_singleton.mpr
     ((Nat.prime_dvd_prime_iff_eq qr pp).mp (qr.dvd_of_dvd_pow d))
   obtain ⟨step,seed,unique,noshift,_,_,fixed,_⟩ := Generic.facts pr ker flat
   have fseed : 5∣4^m+1 := by simpa using om.nat_add_dvd_pow_add_pow 4 1
   have off5 : 5∉({p}:Finset ℕ) := by simp; omega
   have off3 : 3∉({p}:Finset ℕ) := by simp; omega
   have f := seed 5 (by decide) (by decide) off5 fseed
-  have start := fixed r (ok r (by simp)).1 (ok r (by simp)).2.1 (by simpa using (ok r (by simp)).2.2) ent
+  have start := fixed r (ok r (by simp)).1 (ok r (by simp)).2.1 (by simpa using (ok r (by simp)).2.2) (ent.trans divU)
   clear ent fixed
   induction xs generalizing r with
   | nil =>
@@ -7330,6 +7337,7 @@ private lemma prime_of_lucas_list (n g : ℕ) (f : List (ℕ × ℕ))
   obtain ⟨hxprime, hxpow⟩ := hcert x hx
   have he := (Nat.prime_dvd_prime_iff_eq hq hxprime).mp (hq.dvd_of_dvd_pow hqr)
   rwa [he]
+
 
 private theorem fold_member {α : Type*} {P : α → Prop} (L : List α)
     (h : L.foldr (fun x rest => P x ∧ rest) True) : ∀x∈L,P x := by
@@ -7423,21 +7431,23 @@ private theorem pq56133869941 : Nat.Prime 56133869941 := lucas_factors 11 [(2,2)
 private theorem pq467137615771 : Nat.Prime 467137615771 := lucas_factors 2 [(2,1),(3,2),(5,1),(7,2),(107,1),(989971,1)] ⟨pq2,pq3,pq5,pq7,pq107,pq989971,trivial⟩
 private theorem pq6025580931781 : Nat.Prime 6025580931781 := lucas_factors 6 [(2,2),(3,3),(5,1),(29,1),(41,1),(53,1),(113,1),(1567,1)] ⟨pq2,pq3,pq5,pq29,pq41,pq53,pq113,pq1567,trivial⟩
 
-private theorem compact_path {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+private theorem compact_path {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (r : ℕ) (xs : List ℕ)
     (hp : (r::xs).foldr (fun q rest => q.Prime ∧ rest) True)
     (ok : r∣p^5+1 ∧ (∀q∈r::xs, q≠2 ∧ q≠p) ∧
       (r::xs).IsChain (fun q y=>y∣q+1) ∧
       (let y := (r::xs).getLastD 0; 5∣y+1 ∨ (y≠5 ∧ 3∣y+1)) := by decide +kernel) : False := by
-  exact path_end pp p7 om pr flat r xs ok.1 (fun q h=>⟨fold_member _ hp q h,ok.2.1 q h⟩) ok.2.2.1 ok.2.2.2
+  exact path_end pp p7 om pr divU flat r xs ok.1 (fun q h=>⟨fold_member _ hp q h,ok.2.1 q h⟩) ok.2.2.1 ok.2.2.2
 
-private theorem graph0 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph0 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([7, 13, 31, 37, 43, 61, 67, 73, 97, 103] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
@@ -7450,11 +7460,12 @@ private theorem graph0 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p)
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 3931 [983] ⟨pq3931,pq983,trivial⟩
   · exact row 1171 [293] ⟨pq1171,pq293,trivial⟩
-private theorem graph1 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph1 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([127, 151, 157, 163, 181, 193, 211, 223, 241] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
@@ -7466,11 +7477,12 @@ private theorem graph1 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p)
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 2461933381 [81667, 17] ⟨pq2461933381,pq81667,pq17,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
-private theorem graph2 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph2 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([271, 277, 283, 307, 313, 331, 337, 367, 373] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
@@ -7482,11 +7494,12 @@ private theorem graph2 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p)
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 23 [] ⟨pq23,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
-private theorem graph3 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph3 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([397, 421, 433, 457, 463, 487] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 199 [] ⟨pq199,trivial⟩
@@ -7495,11 +7508,12 @@ private theorem graph3 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p)
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 29 [] ⟨pq29,trivial⟩
   · exact row 56133869941 [28066934971, 131] ⟨pq56133869941,pq28066934971,pq131,trivial⟩
-private theorem graph4 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph4 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([523, 541, 547, 571, 577, 601, 607, 613] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
@@ -7510,11 +7524,12 @@ private theorem graph4 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p)
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
-private theorem graph5 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph5 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([631, 643, 661, 673, 691, 727, 733] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 79 [] ⟨pq79,trivial⟩
@@ -7524,11 +7539,12 @@ private theorem graph5 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p)
   · exact row 151 [19] ⟨pq151,pq19,trivial⟩
   · exact row 71 [] ⟨pq71,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
-private theorem graph6 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph6 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([751, 757, 787, 811, 823, 853] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 47 [] ⟨pq47,trivial⟩
@@ -7537,11 +7553,12 @@ private theorem graph6 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p)
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 281791 [17] ⟨pq281791,pq17,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
-private theorem graph7 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph7 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([877, 883, 907, 937, 967, 991, 997] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
@@ -7551,11 +7568,12 @@ private theorem graph7 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p)
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 8501 [] ⟨pq8501,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
-private theorem graph8 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph8 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([1021, 1033, 1051, 1063, 1087, 1093, 1117, 1123] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 73 [37, 19] ⟨pq73,pq37,pq19,trivial⟩
@@ -7566,11 +7584,12 @@ private theorem graph8 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p)
   · exact row 547 [137] ⟨pq547,pq137,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 281 [] ⟨pq281,trivial⟩
-private theorem graph9 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph9 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([1153, 1171, 1201, 1213, 1231, 1237] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 71 [] ⟨pq71,trivial⟩
@@ -7579,11 +7598,12 @@ private theorem graph9 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p)
   · exact row 607 [19] ⟨pq607,pq19,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 619 [] ⟨pq619,trivial⟩
-private theorem graph10 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph10 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([1291, 1297, 1303, 1321, 1327] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl
   · exact row 17 [] ⟨pq17,trivial⟩
@@ -7591,11 +7611,12 @@ private theorem graph10 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p
   · exact row 163 [41] ⟨pq163,pq41,trivial⟩
   · exact row 661 [331, 83] ⟨pq661,pq331,pq83,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
-private theorem graph11 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph11 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([1381, 1423, 1447, 1453, 1471, 1483] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
@@ -7604,11 +7625,12 @@ private theorem graph11 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p
   · exact row 1021 [73, 37, 19] ⟨pq1021,pq73,pq37,pq19,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 53 [] ⟨pq53,trivial⟩
-private theorem graph12 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph12 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([1531, 1543, 1567, 1597, 1621] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
@@ -7616,11 +7638,12 @@ private theorem graph12 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p
   · exact row 6025580931781 [151, 19] ⟨pq6025580931781,pq151,pq19,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 811 [29] ⟨pq811,pq29,trivial⟩
-private theorem graph13 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph13 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([1627, 1657, 1663, 1693, 1723, 1741, 1747] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
@@ -7630,11 +7653,12 @@ private theorem graph13 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 67 [17] ⟨pq67,pq17,trivial⟩
   · exact row 19 [] ⟨pq19,trivial⟩
-private theorem graph14 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph14 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([1753, 1777, 1783, 1801, 1831, 1861, 1867, 1873] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 41 [] ⟨pq41,trivial⟩
@@ -7645,22 +7669,24 @@ private theorem graph14 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 937 [67, 17] ⟨pq937,pq67,pq17,trivial⟩
-private theorem graph15 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph15 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([1933, 1951, 1987, 1993] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 467137615771 [59] ⟨pq467137615771,pq59,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
-private theorem graph16 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph16 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([2011, 2017, 2053, 2083, 2113] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl
   · exact row 503 [] ⟨pq503,trivial⟩
@@ -7668,11 +7694,12 @@ private theorem graph16 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p
   · exact row 11 [] ⟨pq11,trivial⟩
   · exact row 521 [] ⟨pq521,trivial⟩
   · exact row 151 [19] ⟨pq151,pq19,trivial⟩
-private theorem graph17 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph17 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([2131, 2137, 2143, 2161, 2203, 2221] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
@@ -7681,11 +7708,12 @@ private theorem graph17 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p
   · exact row 23 [] ⟨pq23,trivial⟩
   · exact row 19 [] ⟨pq19,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
-private theorem graph18 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph18 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([2251, 2281, 2287, 2293, 2311, 2341, 2347, 2371] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact row 11 [] ⟨pq11,trivial⟩
@@ -7696,11 +7724,12 @@ private theorem graph18 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p
   · exact row 41 [] ⟨pq41,trivial⟩
   · exact row 587 [] ⟨pq587,trivial⟩
   · exact row 11 [] ⟨pq11,trivial⟩
-private theorem graph19 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
+private theorem graph19 {p m e U : ℕ} {S : Finset ℕ} (pp : p.Prime) (big : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q))
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q))
     (member : p∈([2377, 2383, 2437, 2467, 2473] : List ℕ)) : False := by
-  have row := @compact_path p m S pp big om pr flat
+  have row := @compact_path p m e U S pp big om pr divU flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
   rcases member with rfl|rfl|rfl|rfl|rfl
   · exact row 29 [] ⟨pq29,trivial⟩
@@ -7750,10 +7779,11 @@ set_option maxRecDepth 6000 in
 private theorem cover19 : (List.range' 2375 125).all (fun n=>([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47] : List ℕ).any (fun d=>1<d && d<n && n%d==0) || decide (3∣n^5+1) || decide (5∣n^5+1) || decide (n∈([2377, 2383, 2437, 2467, 2473] : List ℕ)))=true := by decide +kernel
 /-- Every fixed fifth-power source from seven to 2499 repeats a demand on
 three or five, directly or along a path of at most four ordinary primes. -/
-theorem small_impossible {m p : ℕ} (om : Odd m) (pp : p.Prime) (big : 7≤p) (cap : p<2500)
+theorem source_multiple_impossible {m p e U : ℕ} (om : Odd m) (pp : p.Prime) (big : 7≤p) (cap : p<2500)
     {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False := by
-  have ker (q : ℕ) (pq : q.Prime) (d : q∣p^5) : q∈({p}:Finset ℕ) :=
+    (divU : p^5+1∣U)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q)) : False := by
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣p^e) : q∈({p}:Finset ℕ) :=
     mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq pp).mp (pq.dvd_of_dvd_pow d))
   obtain ⟨step,binary,uniq,sep,_,_,fixed,apart⟩ := Generic.facts pr ker flat
   have b5 : 5∣4^m+1 := by simpa using om.nat_add_dvd_pow_add_pow 4 1
@@ -7766,49 +7796,62 @@ theorem small_impossible {m p : ℕ} (om : Odd m) (pp : p.Prime) (big : 7≤p) (
     rcases ev with ((⟨d,_,ok⟩|d)|d)|h
     · simp only [Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at ok
       rcases (Nat.dvd_prime pp).mp (Nat.dvd_of_mod_eq_zero ok.2) with h|h <;> omega
-    · exact (apart 3 (by decide) (by decide) (by simp;omega) d 5 h5 (by decide)).elim
+    · exact (apart 3 (by decide) (by decide) (by simp;omega) (d.trans divU) 5 h5 (by decide)).elim
     · have sq := Generic.S_sq pr ker flat (by decide : Nat.Prime 5) (by decide) (by simp;omega)
-      exact (sq ((Nat.mul_dvd_mul b5 d).mul_right _)).elim
+      exact (sq ((Nat.mul_dvd_mul b5 (d.trans divU)).mul_right _)).elim
     · exact h
   by_cases hi0 : p<125
-  · exact graph0 pp big om pr flat (use 7 118 _ (by omega) (by omega) cover0)
+  · exact graph0 pp big om pr divU flat (use 7 118 _ (by omega) (by omega) cover0)
   by_cases hi1 : p<250
-  · exact graph1 pp big om pr flat (use 125 125 _ (by omega) (by omega) cover1)
+  · exact graph1 pp big om pr divU flat (use 125 125 _ (by omega) (by omega) cover1)
   by_cases hi2 : p<375
-  · exact graph2 pp big om pr flat (use 250 125 _ (by omega) (by omega) cover2)
+  · exact graph2 pp big om pr divU flat (use 250 125 _ (by omega) (by omega) cover2)
   by_cases hi3 : p<500
-  · exact graph3 pp big om pr flat (use 375 125 _ (by omega) (by omega) cover3)
+  · exact graph3 pp big om pr divU flat (use 375 125 _ (by omega) (by omega) cover3)
   by_cases hi4 : p<625
-  · exact graph4 pp big om pr flat (use 500 125 _ (by omega) (by omega) cover4)
+  · exact graph4 pp big om pr divU flat (use 500 125 _ (by omega) (by omega) cover4)
   by_cases hi5 : p<750
-  · exact graph5 pp big om pr flat (use 625 125 _ (by omega) (by omega) cover5)
+  · exact graph5 pp big om pr divU flat (use 625 125 _ (by omega) (by omega) cover5)
   by_cases hi6 : p<875
-  · exact graph6 pp big om pr flat (use 750 125 _ (by omega) (by omega) cover6)
+  · exact graph6 pp big om pr divU flat (use 750 125 _ (by omega) (by omega) cover6)
   by_cases hi7 : p<1000
-  · exact graph7 pp big om pr flat (use 875 125 _ (by omega) (by omega) cover7)
+  · exact graph7 pp big om pr divU flat (use 875 125 _ (by omega) (by omega) cover7)
   by_cases hi8 : p<1125
-  · exact graph8 pp big om pr flat (use 1000 125 _ (by omega) (by omega) cover8)
+  · exact graph8 pp big om pr divU flat (use 1000 125 _ (by omega) (by omega) cover8)
   by_cases hi9 : p<1250
-  · exact graph9 pp big om pr flat (use 1125 125 _ (by omega) (by omega) cover9)
+  · exact graph9 pp big om pr divU flat (use 1125 125 _ (by omega) (by omega) cover9)
   by_cases hi10 : p<1375
-  · exact graph10 pp big om pr flat (use 1250 125 _ (by omega) (by omega) cover10)
+  · exact graph10 pp big om pr divU flat (use 1250 125 _ (by omega) (by omega) cover10)
   by_cases hi11 : p<1500
-  · exact graph11 pp big om pr flat (use 1375 125 _ (by omega) (by omega) cover11)
+  · exact graph11 pp big om pr divU flat (use 1375 125 _ (by omega) (by omega) cover11)
   by_cases hi12 : p<1625
-  · exact graph12 pp big om pr flat (use 1500 125 _ (by omega) (by omega) cover12)
+  · exact graph12 pp big om pr divU flat (use 1500 125 _ (by omega) (by omega) cover12)
   by_cases hi13 : p<1750
-  · exact graph13 pp big om pr flat (use 1625 125 _ (by omega) (by omega) cover13)
+  · exact graph13 pp big om pr divU flat (use 1625 125 _ (by omega) (by omega) cover13)
   by_cases hi14 : p<1875
-  · exact graph14 pp big om pr flat (use 1750 125 _ (by omega) (by omega) cover14)
+  · exact graph14 pp big om pr divU flat (use 1750 125 _ (by omega) (by omega) cover14)
   by_cases hi15 : p<2000
-  · exact graph15 pp big om pr flat (use 1875 125 _ (by omega) (by omega) cover15)
+  · exact graph15 pp big om pr divU flat (use 1875 125 _ (by omega) (by omega) cover15)
   by_cases hi16 : p<2125
-  · exact graph16 pp big om pr flat (use 2000 125 _ (by omega) (by omega) cover16)
+  · exact graph16 pp big om pr divU flat (use 2000 125 _ (by omega) (by omega) cover16)
   by_cases hi17 : p<2250
-  · exact graph17 pp big om pr flat (use 2125 125 _ (by omega) (by omega) cover17)
+  · exact graph17 pp big om pr divU flat (use 2125 125 _ (by omega) (by omega) cover17)
   by_cases hi18 : p<2375
-  · exact graph18 pp big om pr flat (use 2250 125 _ (by omega) (by omega) cover18)
-  exact graph19 pp big om pr flat (use 2375 125 _ (by omega) (by omega) cover19)
+  · exact graph18 pp big om pr divU flat (use 2250 125 _ (by omega) (by omega) cover18)
+  exact graph19 pp big om pr divU flat (use 2375 125 _ (by omega) (by omega) cover19)
+/-- The finite path contradictions apply to every odd multiple of exponent five. -/
+theorem odd_multiple_impossible {m p t : ℕ} (om : Odd m) (pp : p.Prime) (big : 7≤p)
+    (cap : p<2500) (ot : Odd t) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^(5*t)+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^(5*t)*(∏q∈S,q)) : False := by
+  have divU : p^5+1∣p^(5*t)+1 := by simpa [pow_mul] using ot.nat_add_dvd_pow_add_pow (p^5) 1
+  exact source_multiple_impossible om pp big cap pr divU flat
+
+/-- No fixed fifth-power source from seven through 2499 balances in this class. -/
+theorem small_impossible {m p : ℕ} (om : Odd m) (pp : p.Prime) (big : 7≤p) (cap : p<2500)
+    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False :=
+  source_multiple_impossible om pp big cap pr dvd_rfl flat
+
 /-- No prime fifth-power core balances when the binary exponent is two modulo four. -/
 theorem impossible {p m l : ℕ} (pp : p.Prime) (np : p≠2) (idx : m=2*l+1)
     {S : Finset ℕ} (ordinary : ∀q∈S,q.Prime ∧ q≠2 ∧ q≠p)
@@ -7844,6 +7887,790 @@ theorem high_empty {p m l : ℕ} (pp : p.Prime) (p2 : p≠2) (idx : m=2*l+1)
   omega
 
 end OMA.QuarticExact
+
+
+/- Cancel fixed charges on the prime three, then apply the disjoint ranked-forest estimate. Mersenne-leaf contributions use futurum-dev’s geometric bound (PR 65946). -/
+namespace OMA.ThreeCoreRank
+open Finset OMA.LayerBudget
+
+private theorem mersenne_leaves (L : Finset ℕ) (defn : ∀ q∈L, q.Prime ∧ q≠3 ∧ ∃ e, q+1=2^e) :
+    (∏q∈L,(fun p : ℕ=>((p:ℚ)+1)/((p:ℚ)-1)) q) ≤ 128/87 := by
+  have late := leaf_bound (b:=3) (by decide) (by decide) (L.erase 7) (by
+    intro q hq
+    obtain ⟨ne,mem⟩ := mem_erase.mp hq
+    obtain ⟨pr,nq,e,eq⟩ := defn q mem
+    refine ⟨pr,?_,e,eq⟩
+    by_contra! low
+    have four := mersenne_small pr eq (by norm_num at low; omega)
+    norm_num at low
+    omega)
+  by_cases seven : 7∈L
+  · rw [←mul_prod_erase L (fun p : ℕ=>((p:ℚ)+1)/((p:ℚ)-1)) seven]
+    norm_num at late ⊢
+    linarith
+  · rw [erase_eq_of_notMem seven] at late
+    norm_num at late ⊢
+    linarith
+
+private theorem pure_cap {T : Finset ℕ} (pr : ∀q∈T,q.Prime ∧ q≠2 ∧ q≠3)
+    (cl : ∀q∈T,∀r,r.Prime → r≠2 → r∣q+1 → r∈T)
+    (un : ∀r∈T,∀q∈T,∀s∈T,r∣q+1 → r∣s+1 → q=s) :
+    (∏q∈T,(1+1/(q:ℚ)))≤128/87 := by
+  obtain ⟨L,sub,leaves,cost⟩ := forest_leaves T (fun q h=>⟨(pr q h).1,(pr q h).2.1⟩) cl un
+  exact cost.trans (mersenne_leaves L (fun q h=>⟨(leaves q h).1,(pr q (sub h)).2.2,(leaves q h).2⟩))
+
+/-- Strip the forced ordinary prime 5 and cancel d common to the remaining
+core and its unitary sum. Only the prime powers in g can pay for impure
+paths in the residual three-free forest. -/
+theorem transfer {c U d g m : ℕ} (om : Odd m) (hc : 0<c) (cd : c=3*d*g) (ud : d∣U)
+    (off5 : ¬5∣c) {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) :
+    (5*(c:ℚ))*((4^m:ℕ):ℚ) ≤ (128/87:ℚ)*(∏r∈g.primeFactors,∏i∈range (g.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1)))*(3*U)*(((4^m:ℕ):ℚ)+1) := by
+  classical
+  have pair q (h : q∈S) := And.intro (ord q h).1 (ord q h).2.1
+  have ker (r : ℕ) (rp : r.Prime) (dv : r∣c) : r∈c.primeFactors :=
+    Nat.mem_primeFactors.mpr ⟨rp,dv,hc.ne'⟩
+  obtain ⟨_,seed,_,_,_,_,_,_⟩ := Generic.facts pair ker flat
+  have ds : 5∣4^m+1 := by simpa using om.nat_add_dvd_pow_add_pow 4 1
+  have f := seed 5 (by decide) (by decide) (fun z=>off5 (Nat.dvd_of_mem_primeFactors z)) ds
+  let P := S.erase 5
+  have ps : P⊆S := erase_subset ..
+  have pow : (2:ℕ)^(2*m)=4^m := by rw [pow_mul]; rfl
+  have ep : (2:ℕ)^(2*m+1)=2*4^m := by rw [pow_succ,pow,mul_comm]
+  have mass : (3*U)*(4^m+1)*(∏q∈P,(q+1))=5*c*4^m*(∏q∈P,q) := by
+    rw [←mul_prod_erase S (fun q : ℕ=>q+1) f,←mul_prod_erase S (fun q : ℕ=>q) f,ep] at flat
+    apply Nat.eq_of_mul_eq_mul_left (by decide : 0<2)
+    dsimp only [P]; linear_combination flat
+  have dp : 0<d := by by_contra! no; rw [show d=0 by omega] at cd; simp at cd; omega
+  have gp : 0<g := by by_contra! no; rw [show g=0 by omega] at cd; simp at cd; omega
+  obtain ⟨H,hH⟩ := ds
+  obtain ⟨V,hV⟩ := ud
+  have bal : (H*V)*(∏q∈P,(q+1))=2^(2*m)*g*(∏q∈P,q) := by
+    apply Nat.eq_of_mul_eq_mul_left (show 0<15*d by positivity)
+    rw [cd,hV,hH] at mass
+    rw [pow]; linear_combination mass
+  have gd : g∣c := by rw [cd]; exact dvd_mul_left ..
+  have three : 3∣c := by rw [cd,mul_assoc]; exact dvd_mul_right ..
+  obtain ⟨Q,qs,cl,un,_,bound⟩ := OMA.CoreTailSplit.split_ranked gp (fun q h=>⟨(ord q (ps h)).1,
+    (ord q (ps h)).2.1,fun dv=>(ord q (ps h)).2.2 (dv.trans gd)⟩) bal
+  have localcap := pure_cap (fun q h=>⟨(ord q (ps (qs h))).1,(ord q (ps (qs h))).2.1,
+    fun e=>(ord q (ps (qs h))).2.2 (e ▸ three)⟩) cl un
+  let D : ℚ := ∏r∈g.primeFactors,∏i∈range (g.factorization r),(((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1))
+  have dpos : 0≤D := by
+    apply prod_nonneg; intro r hr; apply prod_nonneg; intro i _
+    have two := (Nat.prime_of_mem_primeFactors hr).two_le
+    have rk : 2≤r*(i+1) := two.trans (by simpa using Nat.mul_le_mul_left r (show 1 ≤ i+1 by omega))
+    have one : (1:ℚ)<(r*(i+1):ℕ) := by exact_mod_cast (show 1<r*(i+1) by omega)
+    exact div_nonneg (by positivity) (by linarith)
+  have cap := bound.trans (mul_le_mul_of_nonneg_right localcap dpos)
+  have den : (0:ℚ)<(∏q∈P,q : ℕ) := by exact_mod_cast Finset.prod_pos (fun q h=>(ord q (ps h)).1.pos)
+  have eq : ((3:ℚ)*U)*(((4^m:ℕ):ℚ)+1)*((∏q∈P,(q+1):ℕ):ℚ)=5*c*((4^m:ℕ):ℚ)*((∏q∈P,q : ℕ):ℚ) := by
+    exact_mod_cast mass
+  rw [abundance (fun q h=>(ord q (ps h)).1)] at cap
+  have raw := (div_le_iff₀ den).mp cap
+  have product := mul_le_mul_of_nonneg_left raw (show 0≤(3*(U:ℚ))*(((4^m:ℕ):ℚ)+1) by positivity)
+  apply (mul_le_mul_iff_left₀ den).mp
+  nlinarith only [eq,product]
+
+end OMA.ThreeCoreRank
+
+/- The exact rank transfer gives an a-independent bound whenever its rational coefficient is below 5c. -/
+namespace OMA.ThreeCoreRank
+open Finset
+
+theorem cap {c U d g m : ℕ} (om : Odd m) (hc : 0<c) (cd : c=3*d*g) (ud : d∣U)
+    (off5 : ¬5∣c) {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) :
+    let K := (128/87:ℚ)*(∏r∈g.primeFactors,∏i∈range (g.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1)))*(3*U)
+    K<5*c → ((4^m:ℕ):ℚ)≤K/(5*c-K) := by
+  intro K less
+  have t := transfer om hc cd ud off5 ord flat
+  change (5*(c:ℚ))*((4^m:ℕ):ℚ)≤K*(((4^m:ℕ):ℚ)+1) at t
+  exact (le_div_iff₀ (by linarith : (0:ℚ)<5*c-K)).mpr (by linarith)
+
+end OMA.ThreeCoreRank
+
+/- Convert the exact residual charge into a bound on the binary exponent. -/
+namespace OMA.ThreeCoreRank
+open Finset
+
+private theorem canonical_decomposition {c : ℕ} (hc : 0<c) (three : 3∣c) :
+    c=3*3^(c.factorization 3-1)*ordCompl[3] c := by
+  have h := Nat.prime_three.factorization_pos_of_dvd hc.ne' three
+  have he : c.factorization 3-1+1=c.factorization 3 := by omega
+  rw [←pow_succ',he]
+  exact (Nat.ordProj_mul_ordCompl_eq_self c 3).symm
+
+/-- Extract the full three-part of the core. Cancellation pays for every
+copy except the one furnished by the forced shift of five. -/
+theorem canonical_cap {c U m : ℕ} (om : Odd m) (hc : 0<c) (three : 3∣c) (off5 : ¬5∣c)
+    (cancel : 3^(c.factorization 3-1)∣U) {S : Finset ℕ}
+    (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) :
+    let g := ordCompl[3] c
+    let K := (128/87:ℚ)*(∏r∈g.primeFactors,∏i∈range (g.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1)))*(3*U)
+    K<5*c → 2*m≤2*⌈K/(5*c-K)⌉₊ := by
+  intro g K less
+  have bound := cap om hc (canonical_decomposition hc three) cancel off5 ord flat less
+  change ((4^m:ℕ):ℚ)≤K/(5*c-K) at bound
+  have ex : (4:ℕ)^m≤⌈K/(5*c-K)⌉₊ := Nat.cast_le.mp (bound.trans (Nat.le_ceil _))
+  have low : m<4^m := Nat.lt_pow_self (by decide)
+  omega
+
+end OMA.ThreeCoreRank
+
+namespace OMA.ThreeCoreRank
+open Finset OMA.LayerBudget
+
+/-- Remove ordinary three and cancel the fixed factor of five in the binary source. -/
+theorem five_transfer {c U d g m : ℕ} (om : Odd m) (hc : 0<c) (cd : c=5*d*g) (ud : 3*d∣U)
+    (off3 : ¬3∣c) {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) :
+    (3*(c:ℚ))*((4^m:ℕ):ℚ) ≤ (128/87:ℚ)*(∏r∈g.primeFactors,∏i∈range (g.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1)))*(2*U)*(((4^m:ℕ):ℚ)+1) := by
+  classical
+  have pair q (h : q∈S) := And.intro (ord q h).1 (ord q h).2.1
+  have ker (r : ℕ) (rp : r.Prime) (dv : r∣c) : r∈c.primeFactors :=
+    Nat.mem_primeFactors.mpr ⟨rp,dv,hc.ne'⟩
+  obtain ⟨_,_,_,_,_,_,fixed,_⟩ := Generic.facts pair ker flat
+  have ds : 5∣4^m+1 := by simpa using om.nat_add_dvd_pow_add_pow 4 1
+  have f := fixed 3 (by decide) (by decide) (fun z=>off3 (Nat.dvd_of_mem_primeFactors z)) ((dvd_mul_right 3 d).trans ud)
+  let P := S.erase 3
+  have ps : P⊆S := erase_subset ..
+  have pow : (2:ℕ)^(2*m)=4^m := by rw [pow_mul]; rfl
+  have ep : (2:ℕ)^(2*m+1)=2*4^m := by rw [pow_succ,pow,mul_comm]
+  have mass : (2*U)*(4^m+1)*(∏q∈P,(q+1))=3*c*4^m*(∏q∈P,q) := by
+    rw [←mul_prod_erase S (fun q : ℕ=>q+1) f,←mul_prod_erase S (fun q : ℕ=>q) f,ep] at flat
+    apply Nat.eq_of_mul_eq_mul_left (by decide : 0<2)
+    dsimp only [P]; linear_combination flat
+  have dp : 0<d := by by_contra! no; rw [show d=0 by omega] at cd; simp at cd; omega
+  have gp : 0<g := by by_contra! no; rw [show g=0 by omega] at cd; simp at cd; omega
+  obtain ⟨H,hH⟩ := ds
+  obtain ⟨V,hV⟩ := ud
+  have bal : (2*H*V)*(∏q∈P,(q+1))=2^(2*m)*g*(∏q∈P,q) := by
+    apply Nat.eq_of_mul_eq_mul_left (show 0<15*d by positivity)
+    rw [cd,hV,hH] at mass
+    rw [pow]; linear_combination mass
+  have gd : g∣c := by rw [cd]; exact dvd_mul_left ..
+  obtain ⟨Q,qs,cl,un,_,bound⟩ := OMA.CoreTailSplit.split_ranked gp (fun q h=>⟨(ord q (ps h)).1,
+    (ord q (ps h)).2.1,fun dv=>(ord q (ps h)).2.2 (dv.trans gd)⟩) bal
+  have localcap := pure_cap (fun q h=>⟨(ord q (ps (qs h))).1,(ord q (ps (qs h))).2.1,
+    (mem_erase.mp (qs h)).1⟩) cl un
+  let D : ℚ := ∏r∈g.primeFactors,∏i∈range (g.factorization r),(((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1))
+  have dpos : 0≤D := by
+    apply prod_nonneg; intro r hr; apply prod_nonneg; intro i _
+    have two := (Nat.prime_of_mem_primeFactors hr).two_le
+    have rk : 2≤r*(i+1) := two.trans (by simpa using Nat.mul_le_mul_left r (show 1 ≤ i+1 by omega))
+    have one : (1:ℚ)<(r*(i+1):ℕ) := by exact_mod_cast (show 1<r*(i+1) by omega)
+    exact div_nonneg (by positivity) (by linarith)
+  have cap := bound.trans (mul_le_mul_of_nonneg_right localcap dpos)
+  have den : (0:ℚ)<(∏q∈P,q : ℕ) := by exact_mod_cast Finset.prod_pos (fun q h=>(ord q (ps h)).1.pos)
+  have eq : ((2:ℚ)*U)*(((4^m:ℕ):ℚ)+1)*((∏q∈P,(q+1):ℕ):ℚ)=3*c*((4^m:ℕ):ℚ)*((∏q∈P,q : ℕ):ℚ) := by
+    exact_mod_cast mass
+  rw [abundance (fun q h=>(ord q (ps h)).1)] at cap
+  have raw := (div_le_iff₀ den).mp cap
+  have product := mul_le_mul_of_nonneg_left raw (show 0≤(2*(U:ℚ))*(((4^m:ℕ):ℚ)+1) by positivity)
+  apply (mul_le_mul_iff_left₀ den).mp
+  nlinarith only [eq,product]
+
+
+private theorem five_decomposition {c : ℕ} (hc : 0<c) (five : 5∣c) :
+    c=5*5^(c.factorization 5-1)*ordCompl[5] c := by
+  have h := (by decide : Nat.Prime 5).factorization_pos_of_dvd hc.ne' five
+  have he : c.factorization 5-1+1=c.factorization 5 := by omega
+  rw [←pow_succ',he]
+  exact (Nat.ordProj_mul_ordCompl_eq_self c 5).symm
+
+/-- Extract the full five-part after cancelling the fixed divisor of the binary source. -/
+theorem five_canonical_cap {c U m : ℕ} (om : Odd m) (hc : 0<c) (five : 5∣c) (off3 : ¬3∣c)
+    (cancel : 3*5^(c.factorization 5-1)∣U) {S : Finset ℕ}
+    (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) :
+    let g := ordCompl[5] c
+    let K := (128/87:ℚ)*(∏r∈g.primeFactors,∏i∈range (g.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1)))*(2*U)
+    K<3*c → 2*m≤2*⌈K/(3*c-K)⌉₊ := by
+  intro g K less
+  have big := five_transfer om hc (five_decomposition hc five) cancel off3 ord flat
+  change (3*(c:ℚ))*((4^m:ℕ):ℚ)≤K*(((4^m:ℕ):ℚ)+1) at big
+  have bound : ((4^m:ℕ):ℚ)≤K/(3*c-K) := (le_div_iff₀ (by linarith : (0:ℚ)<3*c-K)).mpr (by linarith)
+  change ((4^m:ℕ):ℚ)≤K/(3*c-K) at bound
+  have ex : (4:ℕ)^m≤⌈K/(3*c-K)⌉₊ := Nat.cast_le.mp (bound.trans (Nat.le_ceil _))
+  have low : m<4^m := Nat.lt_pow_self (by decide)
+  omega
+
+end OMA.ThreeCoreRank
+
+namespace OMA.ThreeCoreRank
+open Finset OMA.LayerBudget
+
+/-- The binary source contains five at odd indices. Cancel every fixed
+charge in the core before applying the three-free forest estimate. -/
+theorem common_fixed_cap {c U m : ℕ} (om : Odd m) (hc : 0<c) (three : 3∣c)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) :
+    let g := c/c.gcd (5*U)
+    let K := (128/87:ℚ)*(∏r∈g.primeFactors,∏i∈range (g.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1)))*U
+    K<2*c → 2*m≤2*⌈K/(2*c-K)⌉₊ := by
+  classical
+  intro g K less
+  let d := c.gcd (5*U)
+  have dp : 0<d := Nat.gcd_pos_of_pos_left _ hc
+  have cd : d*g=c := by dsimp [d,g]; exact Nat.mul_div_cancel' (Nat.gcd_dvd_left ..)
+  have gd : g∣c := cd ▸ dvd_mul_left ..
+  have gp : 0<g := by
+    apply Nat.pos_of_ne_zero
+    intro z
+    rw [z,mul_zero] at cd
+    exact hc.ne' cd.symm
+  have five : 5∣4^m+1 := by simpa using om.nat_add_dvd_pow_add_pow 4 1
+  obtain ⟨v,hv⟩ : d∣(4^m+1)*U := by
+    exact (Nat.gcd_dvd_right c (5*U)).trans (Nat.mul_dvd_mul_right five U)
+  have bal : v*(∏q∈S,(q+1))=2^(2*m+1)*g*(∏q∈S,q) := by
+    apply Nat.eq_of_mul_eq_mul_left dp
+    rw [hv,←cd] at flat
+    linear_combination flat
+  obtain ⟨Q,qs,cl,un,_,bound⟩ := OMA.CoreTailSplit.split_ranked gp (fun q h=>⟨(ord q h).1,
+    (ord q h).2.1,fun dv=>(ord q h).2.2 (dv.trans gd)⟩) bal
+  have localcap := pure_cap (fun q h=>⟨(ord q (qs h)).1,(ord q (qs h)).2.1,
+    fun e=>(ord q (qs h)).2.2 (e ▸ three)⟩) cl un
+  let D : ℚ := ∏r∈g.primeFactors,∏i∈range (g.factorization r),
+    (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1))
+  have dpos : 0≤D := by
+    apply prod_nonneg; intro r hr; apply prod_nonneg; intro i _
+    have two := (Nat.prime_of_mem_primeFactors hr).two_le
+    have rk : 2≤r*(i+1) := two.trans (by simpa using Nat.mul_le_mul_left r (show 1 ≤ i+1 by omega))
+    have one : (1:ℚ)<(r*(i+1):ℕ) := by exact_mod_cast (show 1<r*(i+1) by omega)
+    exact div_nonneg (by positivity) (by linarith)
+  have cap := bound.trans (mul_le_mul_of_nonneg_right localcap dpos)
+  have den : (0:ℚ)<(∏q∈S,q : ℕ) := by exact_mod_cast Finset.prod_pos (fun q h=>(ord q h).1.pos)
+  have pow : (2:ℕ)^(2*m+1)=2*4^m := by rw [pow_succ,pow_mul,mul_comm]; rfl
+  rw [pow] at flat
+  have mass : ((((4^m:ℕ):ℚ)+1)*U)*((∏q∈S,(q+1):ℕ):ℚ)=2*((4^m:ℕ):ℚ)*c*((∏q∈S,q:ℕ):ℚ) := by
+    exact_mod_cast flat
+  rw [abundance (fun q h=>(ord q h).1)] at cap
+  have raw := (div_le_iff₀ den).mp cap
+  have prod := mul_le_mul_of_nonneg_left raw (show 0≤(((4^m:ℕ):ℚ)+1)*U by positivity)
+  have big : (2*(c:ℚ))*((4^m:ℕ):ℚ)≤K*(((4^m:ℕ):ℚ)+1) := by
+    apply (mul_le_mul_iff_left₀ den).mp
+    change 2*c*((4^m:ℕ):ℚ)*_≤(128/87*D*U)*_*_
+    nlinarith only [mass,prod]
+  have bound : ((4^m:ℕ):ℚ)≤K/(2*c-K) := (le_div_iff₀ (by linarith : (0:ℚ)<2*c-K)).mpr (by linarith)
+  have ex : (4:ℕ)^m≤⌈K/(2*c-K)⌉₊ := Nat.cast_le.mp (bound.trans (Nat.le_ceil _))
+  have low : m<4^m := Nat.lt_pow_self (by decide)
+  omega
+end OMA.ThreeCoreRank
+namespace OMA.SmallCoreCancellation
+open Finset
+
+/-- A single bound for the three computable tests, uniform in the support and index. -/
+theorem bounded {c U : ℕ} (hc : 0<c) :
+    let D (g : ℕ) : ℚ := ∏r∈g.primeFactors,∏i∈range (g.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1))
+    let K₃ := (128/87:ℚ)*D (ordCompl[3] c)*(3*U)
+    let K₅ := (128/87:ℚ)*D (ordCompl[5] c)*(2*U)
+    let K := (128/87:ℚ)*D (c/c.gcd (5*U))*U
+    ∃A:ℕ, ∀m, Odd m → ∀S : Finset ℕ, (∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c) →
+      (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q) →
+      ((3∣c ∧ ¬5∣c ∧ 3^(c.factorization 3-1)∣U ∧ K₃<5*c) ∨
+       (5∣c ∧ ¬3∣c ∧ 3*5^(c.factorization 5-1)∣U ∧ K₅<3*c) ∨
+       (3∣c ∧ K<2*c)) → 2*m≤A := by
+  intro D K₃ K₅ K
+  refine ⟨2*⌈K₃/(5*c-K₃)⌉₊+2*⌈K₅/(3*c-K₅)⌉₊+2*⌈K/(2*c-K)⌉₊,?_⟩
+  intro m om S ord flat test
+  rcases test with ⟨three,five,can,t⟩|⟨five,three,can,t⟩|⟨three,t⟩
+  · have b : 2*m≤2*⌈K₃/(5*c-K₃)⌉₊ := OMA.ThreeCoreRank.canonical_cap om hc three five can ord flat t
+    omega
+  · have b : 2*m≤2*⌈K₅/(3*c-K₅)⌉₊ := OMA.ThreeCoreRank.five_canonical_cap om hc five three can ord flat t
+    omega
+  · have b : 2*m≤2*⌈K/(2*c-K)⌉₊ := OMA.ThreeCoreRank.common_fixed_cap om hc three ord flat t
+    omega
+
+end OMA.SmallCoreCancellation
+
+/- Strip a fixed, checkable set of ordinary primes before estimating the
+remaining core. The same certificate applies to every admissible exponent. -/
+namespace OMA.ResidualClosure
+open Finset
+
+/-- Trace a missing prime upwards inside the finite certificate. Its largest
+missing member is forced either by the fixed source or by a larger member. -/
+theorem support {V U c k : ℕ} (hc : 0<c) {S T : Finset ℕ}
+    (ord : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : V*U*(∏q∈S,(q+1))=2^k*c*(∏q∈S,q))
+    (cert : ∀q∈T,q.Prime ∧ q≠2 ∧ ¬q∣c ∧
+      (q∣V*U ∨ ∃r∈T,q<r ∧ q∣r+1)) : T⊆S := by
+  classical
+  have eq : (V*U)*1*(∏q∈S,(q+1))=2^k*c*(∏q∈S,q) := by simpa using flat
+  obtain ⟨step,seed,_⟩ := OMA.LayerBudget.Generic.facts (N:=c.primeFactors) ord
+    (fun p pp d=>Nat.mem_primeFactors.mpr ⟨pp,d,hc.ne'⟩) eq
+  by_contra ns
+  obtain ⟨r,rt,rs⟩ := Finset.not_subset.mp ns
+  let B := T\S
+  have bn : B.Nonempty := ⟨r,Finset.mem_sdiff.mpr ⟨rt,rs⟩⟩
+  let q := B.max' bn
+  have qm : q∈B := B.max'_mem bn
+  obtain ⟨qt,qs⟩ := Finset.mem_sdiff.mp qm
+  obtain ⟨qp,q2,off,source⟩ := cert q qt
+  have qc : q∉c.primeFactors := fun h=>off (Nat.dvd_of_mem_primeFactors h)
+  apply qs
+  rcases source with d | ⟨y,yt,lt,d⟩
+  · exact seed q qp q2 qc d
+  · apply step q qp q2 qc y _ d
+    by_contra ys
+    exact lt.not_ge (B.le_max' y (Finset.mem_sdiff.mpr ⟨yt,ys⟩))
+
+/-- Reduce the exact balance by the common divisor of the two fixed products.
+The remaining ordinary primes avoid every prime of the reduced core. -/
+theorem normalize {V k U c : ℕ} (hc : 0<c) (cu : c≤U) {S T : Finset ℕ}
+    (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : V*U*(∏q∈S,(q+1))=2^k*c*(∏q∈S,q)) (sub : T⊆S) :
+    let N := U*(∏q∈T,(q+1))
+    let D := c*(∏q∈T,q)
+    let g := N.gcd D
+    let X := N/g
+    let h := D/g
+    0<h ∧ h≤X ∧ (∀q∈S\T,q.Prime ∧ q≠2 ∧ ¬q∣h) ∧
+      V*X*(∏q∈S\T,(q+1))=2^k*h*(∏q∈S\T,q) := by
+  classical
+  intro N D g X h
+  have dp : 0<D := Nat.mul_pos hc (Finset.prod_pos (fun q t=>(ord q (sub t)).1.pos))
+  have nd : D≤N := Nat.mul_le_mul cu (Finset.prod_le_prod' (fun q _=>Nat.le_succ q))
+  have gp : 0<g := Nat.gcd_pos_of_pos_right _ dp
+  have gd : g∣D := Nat.gcd_dvd_right ..
+  have gn : g∣N := Nat.gcd_dvd_left ..
+  have dh : h*g=D := Nat.div_mul_cancel gd
+  have nx : X*g=N := Nat.div_mul_cancel gn
+  refine ⟨Nat.div_pos (Nat.le_of_dvd dp gd) gp,Nat.div_le_div_right nd,?_,?_⟩
+  · intro q mem
+    obtain ⟨qs,qt⟩ := Finset.mem_sdiff.mp mem
+    obtain ⟨pp,q2,qc⟩ := ord q qs
+    refine ⟨pp,q2,fun div=>?_⟩
+    have dd : q∣D := div.trans (dh ▸ dvd_mul_right h g)
+    rcases pp.dvd_mul.mp dd with bad | d
+    · exact qc bad
+    · obtain ⟨r,rt,qr⟩ := (pp.prime.dvd_finsetProd_iff _).mp d
+      have eq := (Nat.prime_dvd_prime_iff_eq pp (ord r (sub rt)).1).mp qr
+      exact qt (eq ▸ rt)
+  · apply Nat.eq_of_mul_eq_mul_right gp
+    rw [←Finset.prod_sdiff sub (f:=fun q : ℕ=>q+1),←Finset.prod_sdiff sub (f:=fun q : ℕ=>q)] at flat
+    calc _ = V*(X*g)*(∏q∈S\T,(q+1)) := by ring
+         _ = 2^k*(h*g)*(∏q∈S\T,q) := by rw [nx,dh]; dsimp [N,D]; linear_combination flat
+         _ = _ := by ring
+
+/-- Once fixed forced primes have been removed, a ratio at least two is
+impossible. Either of two further integer tests bounds the binary exponent. -/
+theorem bound {a c U : ℕ} (ha : a%4=2) (hc : 0<c) (cu : c≤U) {S T : Finset ℕ}
+    (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (2^a+1)*U*(∏q∈S,(q+1))=2^(a+1)*c*(∏q∈S,q))
+    (cert : ∀q∈T,q.Prime ∧ q≠2 ∧ ¬q∣c ∧ (q∣5*U ∨ ∃r∈T,q<r ∧ q∣r+1)) :
+    let N := U*(∏q∈T,(q+1))
+    let D := c*(∏q∈T,q)
+    let X := N/N.gcd D
+    let h := D/N.gcd D
+    (2*h≤X ∨ (h.primeFactorsList.map (Nat.clog 2)).sum≤(X.primeFactorsList.map (Nat.clog 2)).sum ∨
+      (h.Coprime 15 ∧ 249*X<250*(∏p∈h.primeFactors,(p-1)^h.factorization p))) →
+      a ≤ max (max 6 (4*Nat.log 2 (h+1)+2)) (249*X) := by
+  classical
+  intro N D X h test
+  let l := a/4
+  let m := 2*l+1
+  have me : 2*m=a := by dsimp [m,l]; omega
+  have power : 4^m=2^a := by rw [←me,pow_mul]; rfl
+  have odd : Odd m := ⟨l,rfl⟩
+  have seed : 5∣2^a+1 := by rw [←power]; simpa using odd.nat_add_dvd_pow_add_pow 4 1
+  have sub := support hc (fun q qs=>⟨(ord q qs).1,(ord q qs).2.1⟩) flat (T:=T) (by
+    intro q qt
+    obtain ⟨p,nt,off,root⟩ := cert q qt
+    exact ⟨p,nt,off,root.imp (fun d=>d.trans (Nat.mul_dvd_mul_right seed U)) id⟩)
+  obtain ⟨hp,hx,ordinary,bal⟩ := normalize hc cu ord flat sub
+  change 0<h at hp
+  change h≤X at hx
+  change (2^a+1)*X*(∏q∈S\T,(q+1))=2^(a+1)*h*(∏q∈S\T,q) at bal
+  rcases test with heavy | tight | ⟨cop,gap⟩
+  · have rp : 0<∏q∈S\T,q := Finset.prod_pos (fun q t=>(ordinary q t).1.pos)
+    have lo : ∏q∈S\T,q ≤ ∏q∈S\T,(q+1) := Finset.prod_le_prod' (fun q _=>Nat.le_succ q)
+    have n := Nat.mul_le_mul (Nat.mul_le_mul_left (2^a+1) heavy) lo
+    rw [bal,pow_succ] at n
+    nlinarith only [n,Nat.mul_pos hp rp]
+  · have lim := OMA.TightCore.binary_exponent_cap ha hp (hp.trans_le hx) (fun q t=>(ordinary q t).1)
+        (by simpa only [Nat.add_comm 1] using bal) tight
+    exact lim.trans (le_max_left ..)
+  · have cap := OMA.CoreGapArithmetic.cap (m:=m) (l:=l) rfl hp hx cop gap ordinary
+        (by simpa only [power,me] using bal)
+    rw [power] at cap
+    exact (Nat.lt_two_pow_self (n:=a)).le.trans (cap.le.trans (le_max_right ..))
+
+end OMA.ResidualClosure
+
+/- A finite certificate of obligatory ordinary primes gives a necessary valuation inequality at every odd prime. -/
+namespace OMA.ResidualClosure
+open Finset
+
+theorem capacity {B V k U c : ℕ} (hc : 0<c) (bp : 0<B) (up : 0<U) (vb : B∣V)
+    {S T : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : V*U*(∏q∈S,(q+1))=2^k*c*(∏q∈S,q))
+    (cert : ∀q∈T,q.Prime ∧ q≠2 ∧ ¬q∣c ∧ (q∣B*U ∨ ∃r∈T,q<r ∧ q∣r+1))
+    {r : ℕ} (pr : r.Prime) (nt : r≠2) :
+    (B*U*(∏q∈T,(q+1))).factorization r ≤ c.factorization r + (if r∣c then 0 else 1) := by
+  classical
+  have sub := support hc (fun q qs=>⟨(ord q qs).1,(ord q qs).2.1⟩) flat (T:=T) (by
+    intro q qt
+    obtain ⟨p,n2,off,s⟩:=cert q qt
+    exact ⟨p,n2,off,s.imp (fun d=>d.trans (Nat.mul_dvd_mul_right vb U)) id⟩)
+  have dv : B*U*(∏q∈T,(q+1))∣2^k*c*(∏q∈S,q) := by
+    rw [←flat,←Finset.prod_sdiff sub (f:=fun q : ℕ=>q+1)]
+    exact Nat.mul_dvd_mul (Nat.mul_dvd_mul_right vb U) (dvd_mul_left ..)
+  have pn : (∏q∈S,q)≠0 := Finset.prod_ne_zero_iff.mpr (fun q mem=>(ord q mem).1.ne_zero)
+  have sn : 0<∏q∈T,(q+1) := Finset.prod_pos (fun q _=>by omega)
+  have kn : (2^k:ℕ)≠0 := by positivity
+  have v := ((Nat.factorization_le_iff_dvd (Nat.mul_pos (Nat.mul_pos bp up) sn).ne'
+    (mul_ne_zero (mul_ne_zero kn hc.ne') pn)).mpr dv) r
+  have hv : (∏q∈S,q).factorization r=if r∈S then 1 else 0 := by
+    rw [Nat.factorization_prod (fun q h=>(ord q h).1.ne_zero),Finsupp.finsetSum_apply]
+    rw [Finset.sum_congr rfl (fun q h=>by rw [(ord q h).1.factorization,Finsupp.single_apply])]
+    exact Finset.sum_ite_eq' S r _
+  have nod : ¬r∣2^k := fun d=>nt ((Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp (pr.dvd_of_dvd_pow d))
+  simp only [Nat.factorization_mul (mul_ne_zero kn hc.ne') pn,Nat.factorization_mul kn hc.ne',
+    Finsupp.add_apply,Nat.factorization_eq_zero_of_not_dvd nod,zero_add,hv] at v
+  by_cases h : r∣c
+  · have out : r∉S := fun mem=>(ord r mem).2.2 h
+    simpa only [if_pos h,if_neg out,add_zero] using v
+  · simp only [if_neg h]
+    split_ifs at v <;> omega
+
+end OMA.ResidualClosure
+
+/- Choose a fixed closure certificate before the binary exponent or support. -/
+namespace OMA.ResidualClosure
+open Finset
+
+theorem uniform {U c : ℕ} (hc : 0<c) (cu : c≤U) :
+    ∃K : ℕ, ∀ a (S : Finset ℕ), a%4=2 →
+      (∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c) →
+      (2^a+1)*U*(∏q∈S,(q+1))=2^(a+1)*c*(∏q∈S,q) →
+      (¬∀ T : Finset ℕ, (∀q∈T,q.Prime ∧ q≠2 ∧ ¬q∣c ∧
+        (q∣5*U ∨ ∃r∈T,q<r ∧ q∣r+1)) →
+        let N:=U*(∏q∈T,(q+1))
+        let D:=c*(∏q∈T,q)
+        let X:=N/N.gcd D
+        let h:=D/N.gcd D
+        X<2*h ∧ (X.primeFactorsList.map (Nat.clog 2)).sum<(h.primeFactorsList.map (Nat.clog 2)).sum ∧
+        (¬h.Coprime 15 ∨ 250*(∏p∈h.primeFactors,(p-1)^h.factorization p)≤249*X) ∧
+        ∀ r : ℕ, r.Prime → r≠2 → (5*N).factorization r≤c.factorization r+(if r∣c then 0 else 1)) → a≤K := by
+  classical
+  let cert (T : Finset ℕ) := ∀q∈T,q.Prime ∧ q≠2 ∧ ¬q∣c ∧ (q∣5*U ∨ ∃r∈T,q<r ∧ q∣r+1)
+  let good (T : Finset ℕ) :=
+    let N:=U*(∏q∈T,(q+1))
+    let D:=c*(∏q∈T,q)
+    let X:=N/N.gcd D
+    let h:=D/N.gcd D
+    X<2*h ∧ (X.primeFactorsList.map (Nat.clog 2)).sum<(h.primeFactorsList.map (Nat.clog 2)).sum ∧
+      (¬h.Coprime 15 ∨ 250*(∏p∈h.primeFactors,(p-1)^h.factorization p)≤249*X) ∧
+      ∀ r : ℕ, r.Prime → r≠2 → (5*N).factorization r≤c.factorization r+(if r∣c then 0 else 1)
+  by_cases all : ∀T, cert T → good T
+  · exact ⟨0, fun _ _ _ _ _ bad=>(bad all).elim⟩
+  push Not at all
+  obtain ⟨T,ct,bad⟩ := all
+  let N:=U*(∏q∈T,(q+1))
+  let D:=c*(∏q∈T,q)
+  let X:=N/N.gcd D
+  let h:=D/N.gcd D
+  refine ⟨max (max 6 (4*Nat.log 2 (h+1)+2)) (249*X),?_⟩
+  intro a S ar ord flat _
+  let l:=a/4
+  have odd : Odd (2*l+1) := ⟨l,rfl⟩
+  have pf : 4^(2*l+1)=2^a := by
+    rw [show a=2*(2*l+1) by dsimp [l]; omega,pow_mul]; rfl
+  have seed : 5∣2^a+1 := by rw [←pf]; simpa using odd.nat_add_dvd_pow_add_pow 4 1
+  have cap (r : ℕ) (rp : r.Prime) (r2 : r≠2) : (5*N).factorization r≤c.factorization r+(if r∣c then 0 else 1) := by
+    simpa only [N,mul_assoc] using capacity hc (by decide : 0<5) (hc.trans_le cu) seed ord flat ct rp r2
+  apply bound ar hc cu ord flat ct
+  by_contra! no
+  apply bad
+  exact ⟨by omega,by omega,by by_cases cop : h.Coprime 15; exact Or.inr (by grind); exact Or.inl cop,cap⟩
+
+end OMA.ResidualClosure
+
+/- Reuse a forced-prime certificate to separate the remaining odd core from the ordinary forest. -/
+namespace OMA.ResidualClosure
+open Finset
+
+theorem extract {c U B a X d : ℕ} {S T F : Finset ℕ}
+    (hc : 0<c) (cu : c≤U) (bp : 0<B) (seed : B∣2^a+1)
+    (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (2^a+1)*U*(∏q∈S,(q+1))=2^(a+1)*c*(∏q∈S,q))
+    (ct : ∀q∈T,q.Prime ∧ q≠2 ∧ ¬q∣c ∧ (q∣B*U ∨ ∃r∈T,q<r ∧ q∣r+1))
+    (cf : ∀q∈F,q∣c ∨ q∈T)
+    (num : let N:=U*(∏q∈T,(q+1)); let D:=c*(∏q∈T,q); N/N.gcd D=X)
+    (den : let N:=U*(∏q∈T,(q+1)); let D:=c*(∏q∈T,q); D/N.gcd D=B*d) :
+    ∃ Q : Finset ℕ, ∃ C : ℕ, (∀q∈Q,q.Prime ∧ q≠2 ∧ ¬q∣d) ∧ (∀q∈Q,q∉F) ∧
+      C*(∏q∈Q,(q+1))=2^(a+1)*d*(∏q∈Q,q) ∧
+      (∏q∈Q,(1+1/(q:ℚ)))*((2^a:ℕ)+1:ℚ)*X=(2^a:ℕ)*(2*B*d:ℕ) := by
+  classical
+  have sub := support hc (fun q h=>⟨(ord q h).1,(ord q h).2.1⟩) flat (T:=T) (by
+    intro q qt
+    obtain ⟨qp,n2,off,force⟩ := ct q qt
+    exact ⟨qp,n2,off,force.imp (fun h=>h.trans (Nat.mul_dvd_mul_right seed U)) id⟩)
+  obtain ⟨_,_,ord',eq⟩ := normalize hc cu ord flat sub
+  dsimp only at num den
+  rw [den] at ord'
+  rw [num,den] at eq
+  let Q:=S\T
+  obtain ⟨z,hz⟩:=seed
+  refine ⟨Q,z*X,fun q h=>⟨(ord' q h).1,(ord' q h).2.1,fun dv=>(ord' q h).2.2 (dvd_mul_of_dvd_right dv _)⟩,?_,?_,?_⟩
+  · intro q h inF
+    rcases cf q inF with dv|mem
+    · exact (ord q (mem_sdiff.mp h).1).2.2 dv
+    · exact (mem_sdiff.mp h).2 mem
+  · apply Nat.eq_of_mul_eq_mul_left bp
+    rw [hz] at eq
+    dsimp only [Q]
+    linear_combination eq
+  · have pq : (0:ℚ)<(∏q∈Q,q : ℕ) := by exact_mod_cast prod_pos (fun q h=>(ord' q h).1.pos)
+    have raw : ((2^a:ℕ)+1:ℚ)*X*(∏q∈Q,(q+1):ℕ)=(2^a:ℕ)*(2*B*d:ℕ)*(∏q∈Q,q:ℕ) := by
+      have eq' : (2^a+1)*X*(∏q∈Q,(q+1))=2^a*(2*B*d)*(∏q∈Q,q) := by
+        rw [pow_succ] at eq
+        dsimp only [Q]; linear_combination eq
+      exact_mod_cast eq'
+    rw [OMA.LayerBudget.abundance (T:=Q) (fun q h=>(ord' q h).1)]
+    rw [div_mul_eq_mul_div,div_mul_eq_mul_div,div_eq_iff pq.ne']
+    linear_combination raw
+
+end OMA.ResidualClosure
+
+/- Recover the ordinary-prime forest with one exceptional prime of arbitrary multiplicity. -/
+namespace OMA.ResidualGaps
+open Finset
+private theorem used_bound {p C t j : ℕ} (pp : p.Prime) (p2 : p≠2) {Q : Finset ℕ}
+    (pr : ∀q∈Q,q.Prime ∧ q≠p) (flat : C*(∏q∈Q,(q+1))=2^t*p^j*(∏q∈Q,q)) :
+    (∑q∈Q,(q+1).factorization p)≤j := by
+  have qp : (∏q∈Q,q)≠0 := prod_ne_zero_iff.mpr (fun q h=>(pr q h).1.ne_zero)
+  have qsp : (∏q∈Q,(q+1))≠0 := prod_ne_zero_iff.mpr (fun q _=>by omega)
+  have cp : C≠0 := by
+    intro he; rw [he,zero_mul] at flat
+    exact (Nat.mul_ne_zero (Nat.mul_ne_zero (by positivity) (pow_ne_zero j pp.ne_zero)) qp) flat.symm
+  have right : ¬p∣(∏q∈Q,q) := by
+    intro d
+    obtain ⟨q,qs,dv⟩ := (pp.prime.dvd_finsetProd_iff _).mp d
+    exact (pr q qs).2 ((Nat.prime_dvd_prime_iff_eq pp (pr q qs).1).mp dv).symm
+  have n2 : ¬p∣2^t := fun d=>(fun x=>p2 ((Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).mp x)) (pp.dvd_of_dvd_pow d)
+  have v := congrArg (fun n : ℕ=>n.factorization p) flat
+  simp only [Nat.factorization_mul cp qsp,Nat.factorization_mul (mul_ne_zero (by positivity : (2:ℕ)^t≠0) (pow_ne_zero j pp.ne_zero)) qp,
+    Nat.factorization_mul (by positivity : 2^t≠0) (pow_ne_zero j pp.ne_zero),Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd right,Nat.factorization_eq_zero_of_not_dvd n2,
+    Nat.factorization_pow_self pp,zero_add,add_zero,
+    Nat.factorization_prod (fun q (_ : q∈Q)=>show q+1≠0 by omega),Finsupp.finsetSum_apply] at v
+  omega
+
+theorem model {p C t j J : ℕ} (pp : p.Prime) (p2 : p≠2) {Q O : Finset ℕ} {lo hi : ℚ}
+    (pr : ∀q∈Q,q.Prime ∧ q≠2 ∧ q≠p) (off : ∀q∈Q,q∉O)
+    (flat : C*(∏q∈Q,(q+1))=2^t*p^j*(∏q∈Q,q)) (jj : j≤J)
+    (low : lo≤(∏q∈Q,(1+1/(q:ℚ)))) (high : (∏q∈Q,(1+1/(q:ℚ)))≤hi) : ((∀q∈Q,q.Prime ∧ q≠2) ∧ (∀q∈Q,q∉O) ∧
+      (∀q∈Q,∀r,r.Prime → r≠2 → r≠p → r∣q+1 → r∈Q) ∧
+      (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+      (∀q∈Q,∀r,r.Prime → r≠2 → r≠p → ¬r*r∣q+1) ∧
+      (∑q∈Q,(q+1).factorization p)≤J ∧ lo≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤hi) := by
+  have pair q (h : q∈Q) := And.intro (pr q h).1 (pr q h).2.1
+  have eq : C*1*(∏q∈Q,(q+1))=2^t*p^j*(∏q∈Q,q) := by simpa using flat
+  have ker (r : ℕ) (rr : r.Prime) (dv : r∣p^j) : r∈({p}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq rr pp).mp (rr.dvd_of_dvd_pow dv))
+  obtain ⟨cl,_,un,_,_,simple,_,_⟩ := OMA.LayerBudget.Generic.facts pair ker eq
+  exact ⟨pair,off,(fun q qs r rr n2 n3=>cl r rr n2 (by simpa using n3) q qs),
+    (fun r rs=>un r (pr r rs).1 (pr r rs).2.1 (by simpa using (pr r rs).2.2)),
+    (fun q qs r rr n2 n3=>simple r rr n2 (by simpa using n3) q qs),
+    (used_bound pp p2 (fun q h=>⟨(pr q h).1,(pr q h).2.2⟩) flat).trans jj,low,high⟩
+
+
+
+end OMA.ResidualGaps
+
+namespace OMA.ResidualGaps
+open Finset
+section
+variable {Q : Finset ℕ}
+variable (m : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,7,13}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤2 ∧ (18/13:ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(45/32:ℚ)))
+include m
+private theorem twoTwentyFive5 (pref : Q.filter (·≤17)=({17}:Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := OMA.ThreeCharged.branch (A:=({17}:Finset ℕ)) (B:=17) (J:=4) (n:=3) (rem:=0) (R:=(∅:Finset ℕ)) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (OMA.ThreeCharged.checked_factors (D:=(∅:Finset ℕ)) (by decide +kernel))
+  simp at mem
+private theorem twoTwentyFive4 (pref : Q.filter (·≤43)=({43,31,23,11}:Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := OMA.ThreeCharged.branch (A:=({23,31,43}:Finset ℕ)) (B:=52) (J:=5) (n:=5) (rem:=0) (R:=(∅:Finset ℕ)) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (OMA.ThreeCharged.checked_factors (D:=({3}:Finset ℕ)) (by decide +kernel))
+  simp at mem
+private theorem twoTwentyFive3 (pref : Q.filter (·≤31)=({31,23,11}:Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := OMA.ThreeCharged.branch (A:=({11,23,31}:Finset ℕ)) (B:=43) (J:=5) (n:=5) (rem:=0) (R:=({43}:Finset ℕ)) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (OMA.ThreeCharged.checked_factors (D:=(∅:Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact twoTwentyFive4 m added
+private theorem twoTwentyFive2 (pref : Q.filter (·≤23)=({23,11}:Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := OMA.ThreeCharged.branch (A:=({11,23}:Finset ℕ)) (B:=32) (J:=5) (n:=5) (rem:=0) (R:=({31}:Finset ℕ)) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (OMA.ThreeCharged.checked_factors (D:=(∅:Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact twoTwentyFive3 m added
+private theorem twoTwentyFive1 (pref : Q.filter (·≤11)=({11}:Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := OMA.ThreeCharged.branch (A:=({11}:Finset ℕ)) (B:=29) (J:=4) (n:=3) (rem:=1) (R:=({23}:Finset ℕ)) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (OMA.ThreeCharged.checked_factors (D:=({3}:Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact twoTwentyFive2 m added
+private theorem twoTwentyFive0 (pref : Q.filter (·≤2)=(∅:Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := OMA.ThreeCharged.branch (A:=(∅:Finset ℕ)) (B:=18) (J:=4) (n:=3) (rem:=2) (R:=({11,17}:Finset ℕ)) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (OMA.ThreeCharged.checked_factors (D:=({2,3}:Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact twoTwentyFive1 m added
+  · exact twoTwentyFive5 m added
+theorem twoTwentyFive : False := by
+  apply twoTwentyFive0 m
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro q h
+  obtain ⟨mem,le⟩ := Finset.mem_filter.mp h
+  have p := (m.1 q mem).1.two_le
+  have d := (m.1 q mem).2
+  change q≤2 at le
+  omega
+end
+end OMA.ResidualGaps
+
+/- The mixed core 225 cannot balance at a binary exponent congruent to two modulo four. -/
+namespace OMA.ResidualGaps
+open Finset
+
+theorem binary_five {a : ℕ} (ar : a%4=2) : 5∣2^a+1 := by
+  let l:=a/4
+  have odd : Odd (2*l+1) := ⟨l,rfl⟩
+  rw [show a=2*(2*l+1) by dsimp [l]; omega,pow_mul]
+  simpa using odd.nat_add_dvd_pow_add_pow 4 1
+
+theorem core225 {a : ℕ} {S : Finset ℕ} (ar : a%4=2)
+    (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣225)
+    (flat : (2^a+1)*260*(∏q∈S,(q+1))=2^(a+1)*225*(∏q∈S,q)) : False := by
+  have seed:=binary_five ar
+  let T : Finset ℕ:={7,13}
+  let F : Finset ℕ:={3,5,7,13}
+  have ct (q : ℕ) (qt : q∈T) : q.Prime ∧ q≠2 ∧ ¬q∣225 ∧ (q∣5*260 ∨ ∃r∈T,q<r ∧ q∣r+1) := by
+    simp only [T,mem_insert,mem_singleton] at qt
+    rcases qt with rfl|rfl
+    · exact ⟨by decide,by decide,by decide,Or.inr ⟨13,by decide,by decide,by decide⟩⟩
+    · exact ⟨by decide,by decide,by decide,Or.inl (by decide)⟩
+  have cf (q : ℕ) (qF : q∈F) : q∣225 ∨ q∈T := by
+    simp only [F,mem_insert,mem_singleton] at qF
+    rcases qF with rfl|rfl|rfl|rfl <;> decide
+  obtain ⟨Q,C,qs,off,bal,ratio⟩ := OMA.ResidualClosure.extract (X:=64) (d:=3^2)
+    (by decide : 0<225) (by decide : 225≤260) (by decide) seed ord flat ct cf
+    (by decide +kernel) (by decide +kernel)
+  by_cases big : 6≤a
+  · have two : (64:ℚ)≤((2^a:ℕ):ℚ) := by
+      exact_mod_cast Nat.pow_le_pow_right (by decide : 0<2) big
+    let A := ∏q∈Q,(1+1/(q:ℚ))
+    change A*((2^a:ℕ)+1:ℚ)*64=(2^a:ℕ)*(2*5*3^2:ℕ) at ratio
+    norm_num only [show 2*5*3^2=90 by decide,Nat.cast_ofNat] at ratio
+    have pos : (0:ℚ)<((2^a:ℕ):ℚ)+1 := by positivity
+    have pr (q : ℕ) (h : q∈Q) : q.Prime ∧ q≠2 ∧ q≠3 :=
+      ⟨(qs q h).1,(qs q h).2.1,fun e=>(qs q h).2.2 (e ▸ (by decide : 3∣3^2))⟩
+    apply twoTwentyFive
+    apply model (C:=C) (t:=a+1) (j:=2) Nat.prime_three (by decide) pr off bal le_rfl
+    · change (18/13:ℚ)≤A
+      by_contra! small
+      nlinarith only [ratio,two,mul_lt_mul_of_pos_right small pos]
+    · change A≤(45/32:ℚ)
+      by_contra! large
+      nlinarith only [ratio,mul_lt_mul_of_pos_right large pos]
+  · have small : a=2 := by omega
+    subst a
+    have norm := OMA.ResidualClosure.normalize (T:=T) (by decide : 0<225) (by decide : 225≤260) ord flat
+    have sub := OMA.ResidualClosure.support (T:=T) (by decide : 0<225)
+      (fun q h=>⟨(ord q h).1,(ord q h).2.1⟩) flat ct
+    obtain ⟨_,_,_,eq⟩:=norm sub
+    rw [show (260*(∏q∈T,(q+1)))/(260*(∏q∈T,(q+1))).gcd (225*(∏q∈T,q))=64 by decide +kernel,
+        show (225*(∏q∈T,q))/(260*(∏q∈T,(q+1))).gcd (225*(∏q∈T,q))=45 by decide +kernel] at eq
+    change (2^2+1)*64*(∏q∈S\T,(q+1))=2^(2+1)*45*(∏q∈S\T,q) at eq
+    -- The reduced support is fixed by normalization.
+    have oddQ : Odd (∏q∈S\T,q) := Finset.prod_induction _ Odd (fun _ _=>Odd.mul) odd_one
+      (fun q h=>(ord q (mem_sdiff.mp h).1).1.odd_of_ne_two (ord q (mem_sdiff.mp h).1).2.1)
+    obtain ⟨k,eqk⟩:=oddQ
+    rw [eqk] at eq
+    omega
+
+end OMA.ResidualGaps
+
+/- A core with both 3 and 5 whose fixed ordinary closure meets every odd multiplicity budget. -/
+namespace OMA.SmallCoreCancellation
+open Finset
+
+theorem both_residual_example :
+    let c : ℕ := 119965006472625
+    let U : ℕ := 122919330794400
+    let g := c/c.gcd (5*U)
+    let K := (128/87:ℚ)*(∏r∈g.primeFactors,∏i∈range (g.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1)))*U
+    c=3^4*5^3*17^2*29^3*41^2 ∧ Odd c ∧ (∀p∈c.primeFactors,2≤c.factorization p) ∧
+    U=(∏p∈c.primeFactors,(1+p^c.factorization p)) ∧
+    5*U*(7+1)*(271+1)=2^12*(3^4*5^3*7*17*29^3*41*271) ∧
+    K/(2*c)=60704/71775 ∧
+    (¬∃p e : ℕ, p.Prime ∧ 2≤e ∧ e≤5 ∧ c=p^e) ∧
+    (¬(1<c ∧ ∃s : ℕ, 0<s ∧ (∀p∈c.primeFactors,700*s≤p) ∧
+      (∏p∈c.primeFactors,(c.factorization p+1))≤2^s)) ∧
+    (∀m, Odd m → ∀S : Finset ℕ, (∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c) →
+      (4^m+1)*U*(∏q∈S,(q+1))≠2^(2*m+1)*c*(∏q∈S,q)) := by
+  intro c U g K
+  have dp : 3∣c := by decide +kernel
+  have fp : 5∣c := by decide +kernel
+  have pc : 0<c := by decide +kernel
+  have test : K<2*c := by decide +kernel
+  have bound : 2*⌈K/(2*c-K)⌉₊=12 := by decide +kernel
+  have op : Odd c := by decide +kernel
+  refine ⟨by decide +kernel,op,by decide +kernel,by decide +kernel,by decide +kernel,by decide +kernel,?_,?_,?_⟩
+  · rintro ⟨p,e,pp,_,_,eq⟩
+    rw [eq] at dp fp
+    have h := (Nat.prime_dvd_prime_iff_eq Nat.prime_three pp).mp (Nat.prime_three.dvd_of_dvd_pow dp)
+    have five : Nat.Prime 5 := by decide
+    have k := (Nat.prime_dvd_prime_iff_eq five pp).mp (five.dvd_of_dvd_pow fp)
+    omega
+  · rintro ⟨_,s,sp,large,_⟩
+    have := large 3 (Nat.mem_primeFactors.mpr ⟨Nat.prime_three,dp,pc.ne'⟩)
+    omega
+  · intro m om S ord flat
+    have lim : 2*m≤2*⌈K/(2*c-K)⌉₊ := OMA.ThreeCoreRank.common_fixed_cap om pc dp ord flat test
+    rw [bound] at lim
+    have pair q (h : q∈S) := And.intro (ord q h).1 (ord q h).2.1
+    have ker (r : ℕ) (rp : r.Prime) (dv : r∣c) : r∈c.primeFactors :=
+      Nat.mem_primeFactors.mpr ⟨rp,dv,pc.ne'⟩
+    obtain ⟨_,_,_,_,_,_,fixed,_⟩ := OMA.LayerBudget.Generic.facts pair ker flat
+    have seven := fixed 7 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    have large := fixed 271 (by norm_num) (by decide) (by decide +kernel) (by decide +kernel)
+    have sub : ({7,271}:Finset ℕ)⊆S := by simpa only [insert_subset_iff,singleton_subset_iff] using (show 7∈S ∧ 271∈S from ⟨seven,large⟩)
+    have div := prod_dvd_prod_of_subset {7,271} S (fun z : ℕ=>z+1) sub
+    rw [prod_pair (by decide : (7:ℕ)≠271)] at div
+    have full := Nat.mul_dvd_mul ((show 32∣U by decide +kernel).mul_left (4^m+1)) ((show 128∣(7+1)*(271+1) by decide).trans div)
+    rw [flat,mul_assoc] at full
+    have co : Nat.Coprime 2 (c*(∏q∈S,q)) := op.coprime_two_left.mul_right
+      (Nat.Coprime.prod_right fun q h=>(Nat.coprime_primes Nat.prime_two (ord q h).1).mpr (ord q h).2.1.symm)
+    have dv := (co.pow_left 12).dvd_of_dvd_mul_right full
+    have le := Nat.le_of_dvd (show 0<2^(2*m+1) by positivity) dv
+    have lt : 2*m+1<12 := by obtain ⟨k,h⟩:=om; omega
+    exact (not_le_of_gt (Nat.pow_lt_pow_right (by decide : 1<2) lt)) le
+end OMA.SmallCoreCancellation
+
 
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_R2_H2_R1
 
@@ -7899,6 +8726,11 @@ def H2 : Prop :=
   ∀ c : ℕ, Odd c → (∀ p ∈ c.primeFactors, 2 ≤ c.factorization p) →
     let U := ∏ p ∈ c.primeFactors, (1 + p ^ c.factorization p)
     let L := ∏ p ∈ c.primeFactors, (p - 1) ^ c.factorization p
+    let f (g : ℕ) : ℚ := ∏r∈g.primeFactors,∏i∈Finset.range (g.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1))
+    let K₃ := (128/87:ℚ)*f (ordCompl[3] c)*(3*U)
+    let K₅ := (128/87:ℚ)*f (ordCompl[5] c)*(2*U)
+    let K := (128/87:ℚ)*f (c/c.gcd (5*U))*U
     ∃ A : ℕ, ∀ a : ℕ, ∀ S : Finset ℕ,
       let b := 2 ^ a * c
       let u := ∏ p ∈ b.primeFactors, (1 + p ^ b.factorization p)
@@ -7906,6 +8738,18 @@ def H2 : Prop :=
       (¬∃ p e : ℕ, p.Prime ∧ 2≤e ∧ e≤5 ∧ c=p^e) →
       (¬(1<c ∧ ∃s : ℕ, 0<s ∧ (∀p∈c.primeFactors,700*s≤p) ∧
           (∏p∈c.primeFactors,(c.factorization p+1))≤2^s)) →
+      (∀ T : Finset ℕ, (∀q∈T,q.Prime ∧ q≠2 ∧ ¬q∣c ∧
+        (q∣5*U ∨ ∃r∈T,q<r ∧ q∣r+1)) →
+        let N:=U*(∏q∈T,(q+1))
+        let D:=c*(∏q∈T,q)
+        let X:=N/N.gcd D
+        let h:=D/N.gcd D
+        X<2*h ∧ (X.primeFactorsList.map (Nat.clog 2)).sum<(h.primeFactorsList.map (Nat.clog 2)).sum ∧
+        (¬h.Coprime 15 ∨ 250*(∏p∈h.primeFactors,(p-1)^h.factorization p)≤249*X) ∧
+        ∀ r : ℕ,r.Prime → r≠2 → (5*N).factorization r≤c.factorization r+(if r∣c then 0 else 1)) →
+      (¬((3∣c ∧ ¬5∣c ∧ 3^(c.factorization 3-1)∣U ∧ K₃<5*c) ∨
+       (5∣c ∧ ¬3∣c ∧ 3*5^(c.factorization 5-1)∣U ∧ K₅<3*c) ∨
+       (3∣c ∧ K<2*c))) → c≠225 → (¬∃ p t : ℕ,p.Prime ∧ 7≤p ∧ p<2500 ∧ Odd t ∧ c=p^(5*t)) →
       a % 4 = 2 → 5 ≤ a → 4 ≤ S.card → S ⊆ Finset.Icc 3 u →
       (∀ p ∈ S, p.Prime ∧ ¬ p ∣ b) →
       u * (∏ p ∈ S, (1 + p)) = (2 * b) * (∏ p ∈ S, p) →
@@ -7918,7 +8762,14 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_
   let U := ∏ p ∈ c.primeFactors, (1 + p ^ c.factorization p)
   let L := ∏ p ∈ c.primeFactors, (p-1) ^ c.factorization p
   let D := 8*Nat.clog 2 c+4*max 30 (Nat.clog 2 (16*c^2))+2
-  refine ⟨A+B+D+2*(249*U),?_⟩
+  let f (g : ℕ) : ℚ := ∏r∈g.primeFactors,∏i∈Finset.range (g.factorization r),
+    (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1))
+  let K₃ := (128/87:ℚ)*f (ordCompl[3] c)*(3*U)
+  let K₅ := (128/87:ℚ)*f (ordCompl[5] c)*(2*U)
+  let K := (128/87:ℚ)*f (c/c.gcd (5*U))*U
+  obtain ⟨K0,hK⟩:=OMA.ResidualClosure.uniform (U:=U) hc.pos (OMA.GeneralDirectCap.unitary_ge hc.pos)
+  obtain ⟨E,hE⟩:=OMA.SmallCoreCancellation.bounded (U:=U) hc.pos
+  refine ⟨A+B+D+2*(249*U)+K0+E,?_⟩
   intro a S b u ha hsz hsub hp hbal
   by_cases ar : a%4=2
   · let l := a/4
@@ -7934,6 +8785,37 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_
       rw [split_core (a:=a) (by omega) hc] at hbal
       rw [←pow,←ax,pow_succ]
       simpa only [U,Nat.add_comm 1,mul_assoc, mul_comm, mul_left_comm] using hbal
+    have flat' : (2^a+1)*U*(∏q∈S,(q+1))=2^(a+1)*c*(∏q∈S,q) := by rw [pow,ax]; exact flat
+    by_cases closed : ∀ T : Finset ℕ, (∀q∈T,q.Prime ∧ q≠2 ∧ ¬q∣c ∧
+        (q∣5*U ∨ ∃r∈T,q<r ∧ q∣r+1)) →
+        let N:=U*(∏q∈T,(q+1))
+        let D:=c*(∏q∈T,q)
+        let X:=N/N.gcd D
+        let h:=D/N.gcd D
+        X<2*h ∧ (X.primeFactorsList.map (Nat.clog 2)).sum<(h.primeFactorsList.map (Nat.clog 2)).sum ∧
+        (¬h.Coprime 15 ∨ 250*(∏p∈h.primeFactors,(p-1)^h.factorization p)≤249*X) ∧
+        ∀ r : ℕ,r.Prime → r≠2 → (5*N).factorization r≤c.factorization r+(if r∣c then 0 else 1)
+    swap
+    · have lim:=hK a S ar oc flat' closed
+      omega
+    by_cases sc : (3∣c ∧ ¬5∣c ∧ 3^(c.factorization 3-1)∣U ∧ K₃<5*c) ∨
+       (5∣c ∧ ¬3∣c ∧ 3*5^(c.factorization 5-1)∣U ∧ K₅<3*c) ∨
+       (3∣c ∧ K<2*c)
+    · have lim:=hE m ⟨l,rfl⟩ S oc flat sc
+      omega
+    by_cases smallCore : c=225
+    · have val : U=260 := by dsimp [U]; rw [smallCore]; decide +kernel
+      rw [val,smallCore] at flat'
+      exact (OMA.ResidualGaps.core225 ar (smallCore ▸ oc) flat').elim
+    by_cases fifth : ∃ p t : ℕ,p.Prime ∧ 7≤p ∧ p<2500 ∧ Odd t ∧ c=p^(5*t)
+    · obtain ⟨p,t,pp,big,top,odd,powc⟩:=fifth
+      have nz : 5*t≠0 := Nat.mul_ne_zero (by decide) odd.pos.ne'
+      have val : U=p^(5*t)+1 := by
+        dsimp [U]; rw [powc,Nat.primeFactors_prime_pow nz pp,Finset.prod_singleton,
+          Nat.factorization_pow_self pp,Nat.add_comm]
+      rw [val,powc] at flat
+      exact (OMA.QuinticZero.odd_multiple_impossible ⟨l,rfl⟩ pp big top odd
+        (fun q mem=>⟨(oc q mem).1,(oc q mem).2.1⟩) flat).elim
     by_cases power : ∃p e : ℕ,p.Prime ∧ 2≤e ∧ e≤5 ∧ c=p^e
     · obtain ⟨p,e,pp,el,eu,ec⟩ := power
       have pd : p∣c := ec ▸ dvd_pow_self p (by omega)
@@ -7953,7 +8835,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_
       exact (OMA.CoreGapArithmetic.ranked_squareful_impossible core (show m=2*l+1 from rfl)
         squareful sp large tau oc flat).elim
     by_cases rest : 250*L≤249*U ∨ 3∣c ∨ 5∣c
-    · have lim := hB a S rest power ranked ar ha hsz hsub hp hbal
+    · have lim := hB a S rest power ranked closed sc smallCore fifth ar ha hsz hsub hp hbal
       omega
     have c3 : ¬3∣c := fun h=>rest (Or.inr (Or.inl h))
     have c5 : ¬5∣c := fun h=>rest (Or.inr (Or.inr h))
