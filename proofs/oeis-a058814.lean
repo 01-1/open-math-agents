@@ -146,7 +146,7 @@ theorem noninc {r a b : ℕ} (hab : a ≤ b) (hb : b ≤ p r) :
 theorem isTerm_iff (r n : ℕ) (hn : 0 < n) :
     hasQuotient (r+1) n ↔ (1/10 : ℚ) ≤ ratio r n ∧ ratio r n < 1 := by
   let m := (r+1)*n
-  have hm : 0<m := Nat.mul_pos (by omega) hn
+  have hm : 0 < (m) := Nat.mul_pos (by omega) hn
   have hcUpper : digitCount n ≤ m ↔ n.factorial < 10^m :=
     Nat.digits_length_le_iff (by decide) _
   have hcLower : m-1 < digitCount n ↔ 10^(m-1) ≤ n.factorial :=
@@ -162,8 +162,8 @@ theorem isTerm_iff (r n : ℕ) (hn : 0 < n) :
   rw [le_div_iff₀ hd, div_lt_one₀ hd]
   have hleft : (1/10:ℚ)*10^m = 10^(m-1) := by rw [hp]; ring
   rw [hleft]
-  change (0<n ∧ digitCount n = m) ↔ _
-  rw [and_iff_right hn,show digitCount n = m ↔ m-1<digitCount n ∧ digitCount n≤m by omega,
+  change (0 < n ∧ digitCount n = m) ↔ _
+  rw [and_iff_right hn,show digitCount n = m ↔ m-1 < digitCount n ∧ digitCount n ≤ m by omega,
     hcLower,hcUpper]
   constructor
   · rintro ⟨h₁,h₂⟩
@@ -247,13 +247,13 @@ theorem upper_cert (r : ℕ) : (10:ℚ)^(r+2) ≤ ratio r (upper r) := by
 end BlockBounds
 
 
-theorem q_ge_ten (r : ℕ) : (10:ℚ)≤q r := by
+theorem q_ge_ten (r : ℕ) : (10:ℚ) ≤ q r := by
   unfold q
   exact_mod_cast p_ge_ten r
 
 theorem ratio_at_one (r : ℕ) : ratio r 1 < 1 := by
   have hq := q_ge_ten r
-  simpa [ratio] using (div_lt_one₀ (q_pos r)).2 (show (1:ℚ)<q r by linarith)
+  simpa [ratio] using (div_lt_one₀ (q_pos r)).2 (show (1:ℚ) < q r by linarith)
 
 theorem ratio_at_two (r : ℕ) : ratio r 2 < (1/10:ℚ) := by
   have h : (10:ℚ)^2 ≤ q r ^ 2 := pow_le_pow_left₀ (by norm_num) (q_ge_ten r) 2
@@ -320,10 +320,10 @@ theorem equal_quotient {r s n : ℕ} (hn : 2 ≤ n)
 
 theorem pair (r : ℕ) :
     ∃ n : ℕ, hasQuotient (r+1) n ∧ hasQuotient (r+1) (n+1) := by
-  have ex : ∃ z : ℕ, 2≤z ∧ 1≤ratio r z :=
+  have ex : ∃ z : ℕ, 2 ≤ z ∧ 1 ≤ ratio r z :=
     ⟨upper r, (lower_ge_two r).trans (upper_ge_lower r), ratio_late r _ le_rfl⟩
   let z := Nat.find ex
-  have zspec : 2≤z ∧ 1≤ratio r z := Nat.find_spec ex
+  have zspec : 2 ≤ z ∧ 1 ≤ ratio r z := Nat.find_spec ex
   have zu : z ≤ upper r := Nat.find_min' ex ⟨(lower_ge_two r).trans (upper_ge_lower r),
     ratio_late r _ le_rfl⟩
   have zl : lower r ≤ z := by
@@ -336,7 +336,7 @@ theorem pair (r : ℕ) :
     omega
   have hn0 : 2 ≤ n := (by have := p_ge_ten r; omega)
   have hz : n+2=z := by dsimp [n]; omega
-  have hbefore (i : ℕ) (hi : 2 ≤ i) (hiz : i<z) : ratio r i < 1 := by
+  have hbefore (i : ℕ) (hi : 2 ≤ i) (hiz : i < z) : ratio r i < 1 := by
     by_contra! h
     exact Nat.find_min ex hiz ⟨hi,h⟩
   have hsmall (i : ℕ) (hi : i+1 ≤ upper r) : ratio r (i+1) ≤ (31/10:ℚ) * ratio r i := by
@@ -353,18 +353,18 @@ theorem pair (r : ℕ) :
   exact ⟨n, (isTerm_iff r n (by omega)).mpr ⟨e,hbefore n hn0 (by omega)⟩,
     (isTerm_iff r (n+1) (by omega)).mpr ⟨e',hbefore (n+1) (by omega) (by omega)⟩⟩
 
-theorem triple : ∃ k n : ℕ, 0<k ∧ ∀ i<3, hasQuotient k (n+i) := by
+theorem triple : ∃ k n : ℕ, 0 < k ∧ ∀ i < 3, hasQuotient k (n+i) := by
   refine ⟨1,22,by decide,?_⟩
   intro i hi
   interval_cases i <;> (unfold hasQuotient digitCount; decide)
 
-theorem any_quotient {n : ℕ} (hn : 0<n) (hd : n ∣ digitCount n) :
+theorem any_quotient {n : ℕ} (hn : 0 < n) (hd : n ∣ digitCount n) :
     ∃ r : ℕ, hasQuotient (r+1) n := by
   obtain ⟨k,hk⟩ := hd
   have hpos : 0 < digitCount n :=
-    (Nat.lt_digits_length_iff (by decide : 1<10) n.factorial).2
+    (Nat.lt_digits_length_iff (by decide : 1 < 10) n.factorial).2
       (by simpa using Nat.succ_le_of_lt (Nat.factorial_pos n))
-  have hk0 : 0<k := by
+  have hk0 : 0 < k := by
     by_contra! h
     have : k=0 := by omega
     rw [this,mul_zero] at hk
@@ -374,9 +374,9 @@ theorem any_quotient {n : ℕ} (hn : 0<n) (hd : n ∣ digitCount n) :
   use hn
   rw [hK,hk,mul_comm]
 
-theorem no_four : ¬ ∃ n : ℕ, 0<n ∧ ∀ i<4, (n+i) ∣ digitCount (n+i) := by
+theorem no_four : ¬ ∃ n : ℕ, 0 < n ∧ ∀ i < 4, (n+i) ∣ digitCount (n+i) := by
   rintro ⟨n,hn,h⟩
-  have hn2 : 2≤n := by
+  have hn2 : 2 ≤ n := by
     by_contra! hh
     have he : n=1 := by omega
     subst n
