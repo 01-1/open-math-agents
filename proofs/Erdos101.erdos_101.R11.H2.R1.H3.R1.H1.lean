@@ -207,6 +207,7 @@ private lemma sum_wt_not_disjoint {α : Type*} [DecidableEq α] (p : ℝ) {Z F :
   rw [hR, Finset.sum_sub_distrib, sum_wt, Finset.sum_ite_eq' F.powerset ∅]
   simp [wt]
 
+set_option maxHeartbeats 2000000 in
 private lemma sum_wt_pow_half {α : Type*} [DecidableEq α] (p : ℝ) :
     ∀ (𝒯 : Finset (Finset α)) (Z : Finset α),
       (∀ T ∈ 𝒯, T ⊆ Z) →
@@ -293,6 +294,7 @@ private lemma sum_wt_pow_half {α : Type*} [DecidableEq α] (p : ℝ) :
       rw [hrew, Finset.sum_sub_distrib, sum_wt, Finset.sum_ite_eq' T₀.powerset T₀]
       simp [wt, hT₀card]
     rw [hfirst, Finset.card_insert_of_notMem hnotmem, pow_succ']
+    ring
 
 private lemma one_sub_pow_four_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     1 - (1 - p) ^ 4 ≤ 4 * p := by
@@ -325,6 +327,7 @@ end R11H2R1H3R1H1
 open Finset R11H2R1H3R1H1
 open scoped BigOperators
 
+set_option maxHeartbeats 2000000 in
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R11_H2_R1_H3_R1.H1 := by
   intro η hη
   let R₀ : ℕ := max 20 (Nat.ceil (48 * (2560 / η) ^ 5) + 1)
@@ -418,8 +421,13 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R11_H2_R1_H3_R1.H1 := by
                 refine Finset.sum_le_sum fun S hS => ?_
                 have hlt : 2 * (Q.filter (fun F => Disjoint F S)).card < Q.card :=
                   (Finset.mem_filter.mp hS).2
-                have hpart :=
-                  Finset.filter_card_add_filter_neg_card_eq_card (s := Q) (p := fun F => Disjoint F S)
+                have hpart :
+                    (Q.filter (fun F => Disjoint F S)).card +
+                      (Q.filter (fun F => ¬ Disjoint F S)).card = Q.card := by
+                  rw [← Finset.card_union_of_disjoint]
+                  · congr 1; ext F; simp only [Finset.mem_union, Finset.mem_filter]; tauto
+                  · exact Finset.disjoint_left.mpr fun F h1 h2 =>
+                      (Finset.mem_filter.mp h2).2 (Finset.mem_filter.mp h1).2
                 have hle : Q.card ≤ 2 * (Q.filter (fun F => ¬ Disjoint F S)).card := by omega
                 have hle' : (Q.card : ℝ) / 2 ≤ ((Q.filter (fun F => ¬ Disjoint F S)).card : ℝ) := by
                   have : (Q.card : ℝ) ≤ 2 * ((Q.filter (fun F => ¬ Disjoint F S)).card : ℝ) := by
@@ -635,12 +643,23 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R11_H2_R1_H3_R1.H1 := by
   have hBad_lt : ∑ S ∈ Bad, wt p Z S < 1 := by
     have h1 : ∑ S ∈ Bad, wt p Z S ≤
         ∑ S ∈ Bad1, wt p Z S + ∑ S ∈ Bad2, wt p Z S + ∑ x ∈ Z, ∑ S ∈ Bad3 x, wt p Z S := by
-      have hu1 := Finset.sum_union_le (f := wt p Z) (s₁ := Bad1 ∪ Bad2) (s₂ := Z.biUnion Bad3)
-        (fun S _ => hwt0 S)
-      have hu2 := Finset.sum_union_le (f := wt p Z) (s₁ := Bad1) (s₂ := Bad2)
-        (fun S _ => hwt0 S)
-      have hu3 : ∑ S ∈ Z.biUnion Bad3, wt p Z S ≤ ∑ x ∈ Z, ∑ S ∈ Bad3 x, wt p Z S :=
-        Finset.sum_biUnion_le (f := wt p Z) (s := Z) (t := Bad3) (fun S _ => hwt0 S)
+      have hunion : ∀ A B : Finset (Finset α),
+          ∑ S ∈ A ∪ B, wt p Z S ≤ ∑ S ∈ A, wt p Z S + ∑ S ∈ B, wt p Z S := by
+        intro A B
+        have h := Finset.sum_union_inter (s₁ := A) (s₂ := B) (f := wt p Z)
+        have hnn : 0 ≤ ∑ S ∈ A ∩ B, wt p Z S := Finset.sum_nonneg fun S _ => hwt0 S
+        linarith
+      have hu1 := hunion (Bad1 ∪ Bad2) (Z.biUnion Bad3)
+      have hu2 := hunion Bad1 Bad2
+      have hbi : ∀ T : Finset α,
+          ∑ S ∈ T.biUnion Bad3, wt p Z S ≤ ∑ x ∈ T, ∑ S ∈ Bad3 x, wt p Z S := by
+        intro T
+        induction T using Finset.induction_on with
+        | empty => simp
+        | @insert x s hx ih =>
+          rw [Finset.biUnion_insert, Finset.sum_insert hx]
+          exact (hunion (Bad3 x) (s.biUnion Bad3)).trans (add_le_add le_rfl ih)
+      have hu3 := hbi Z
       linarith
     have hB3_sum : ∑ x ∈ Z, ∑ S ∈ Bad3 x, wt p Z S < 1 / 3 := by
       have hZne : Z.Nonempty := by
