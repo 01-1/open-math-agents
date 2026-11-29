@@ -402,3 +402,5 @@ end OMA.MO456138Aux
 open OMA.S_mo_456138 in
 theorem OMA.solution : type_of% @OMA.S_mo_456138.main :=
   OMA.MO456138Aux.main_aux
+
+-- The statement statements/mo-456138.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
