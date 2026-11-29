@@ -128,3 +128,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a082235.main) := by
   have hx2 : x = 2 := by omega
   rw [hx2] at hxg
   simp [A082235Disproof.good] at hxg
+
+-- The statement statements/oeis-a082235.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
