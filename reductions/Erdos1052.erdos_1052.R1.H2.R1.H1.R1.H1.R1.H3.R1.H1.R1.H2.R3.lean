@@ -265,13 +265,244 @@ theorem root_large {q : ℕ} (hp : q.Prime) (hq : q ∣ core) : 1000000 < q := b
   rw [hb, Nat.mod_add_mod, ← hqk, Nat.add_comm] at check
   exact check (Nat.mod_eq_zero_of_dvd (hq.trans core_dvd))
 
+/-- The residue modulo three is determined by the parity of the quotient
+of q-1 by the exact order of three. -/
+private theorem core_residue_pair {q : ℕ} (hp : q.Prime) (hq : q ∣ core) :
+    (q%16=1 ∧ q%3=1) ∨ (q%16=9 ∧ q%3=2) := by
+  obtain ⟨q2,q3,_⟩ := core_excludes hq
+  have gt : 2<q := lt_of_le_of_ne hp.two_le q2.symm
+  let _ : Fact q.Prime := ⟨hp⟩
+  let _ : Fact (2<q) := ⟨gt⟩
+  let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  obtain ⟨k,hk⟩ := period_dvd hp hq
+  have q4 : q%4=1 := by omega
+  have half : q/2=764*k := by omega
+  have neg : (3:ZMod q)^764=-1 := by
+    have h := (ZMod.natCast_eq_zero_iff _ _).mpr (hq.trans core_dvd)
+    push_cast at h
+    exact eq_neg_of_add_eq_zero_right h
+  have euler := legendreSym.eq_pow q ((3:ℕ):ℤ)
+  have recip := legendreSym.quadratic_reciprocity_one_mod_four (p:=q) (q:=3) q4 (by decide)
+  rw [← recip, legendreSym.mod] at euler
+  have no3 : ¬3∣q := fun h => q3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h).symm
+  have qm : q%3=1 ∨ q%3=2 := by omega
+  push_cast at euler
+  rw [half, pow_mul, neg] at euler
+  rcases Nat.even_or_odd k with even | odd
+  · refine Or.inl ⟨?_,?_⟩
+    · have := Nat.even_iff.mp even
+      omega
+    · rcases qm with q1 | q2
+      · exact q1
+      have z : (q:ℤ)%3=2 := by exact_mod_cast q2
+      change (legendreSym 3 ((q:ℤ)%3) : ZMod q) = (-1)^k at euler
+      rw [z, show legendreSym 3 (2:ℤ) = -1 by decide +kernel,
+        even.neg_one_pow] at euler
+      push_cast at euler
+      exact (ZMod.neg_one_ne_one euler).elim
+  · refine Or.inr ⟨?_,?_⟩
+    · have := Nat.odd_iff.mp odd
+      omega
+    · rcases qm with q1 | q2
+      · have z : (q:ℤ)%3=1 := by exact_mod_cast q1
+        change (legendreSym 3 ((q:ℤ)%3) : ZMod q) = (-1)^k at euler
+        rw [z, show legendreSym 3 (1:ℤ) = 1 by decide +kernel,
+          odd.neg_one_pow] at euler
+        push_cast at euler
+        exact (ZMod.neg_one_ne_one euler.symm).elim
+      · exact q2
+
+private theorem factor_small_successor {q : ℕ} (q8 : q%8=1)
+    (all : ∀ p, p.Prime → p∣q+1 → p ∈ ({2,3,5,11,17} : Finset ℕ)) :
+    let f := (q+1).factorization
+    q+1=2*(3^f 3 * 5^f 5 * 11^f 11 * 17^f 17) := by
+  intro f
+  have nz : q+1≠0 := by omega
+  have t₂ : f 2 = 1 := by
+    have divisor : 2∣q+1 := by omega
+    have pos := Nat.prime_two.factorization_pos_of_dvd nz divisor
+    have no : ¬(2:ℕ)^2∣q+1 := by omega
+    have high : ¬2≤f 2 := fun h => no ((Nat.prime_two.pow_dvd_iff_le_factorization nz).mpr h)
+    change 0<f 2 at pos
+    omega
+  let P : Finset ℕ := {2,3,5,11,17}
+  have hsub : (q+1).primeFactors ⊆ P := by
+    intro p hp
+    exact all p (Nat.prime_of_mem_primeFactors hp) (Nat.dvd_of_mem_primeFactors hp)
+  calc
+    q+1 = ∏ p ∈ (q+1).primeFactors, p ^ f p := Nat.prod_primeFactors_pow_factorization nz
+    _ = ∏ p ∈ P, p ^ f p := by
+      apply Finset.prod_subset hsub
+      intro p _ h
+      have zero : f p=0 := by
+        have t : p ∉ (q+1).factorization.support := by
+          rwa [Nat.support_factorization]
+        exact Finsupp.notMem_support_iff.mp t
+      rw [zero,pow_zero]
+    _ = _ := by
+      simp [P,t₂]
+      ring
+
+/-- If a successor used only the three small ordinary primes, either five
+would be its source at residue two modulo three or seventeen at residue one. -/
+private theorem small_successor_targets {q : ℕ} (hp : q.Prime) (hq : q∣core)
+    (all : ∀ p, p.Prime → p∣q+1 → p ∈ ({2,3,5,11,17} : Finset ℕ))
+    (no5sq : ¬ 5*5 ∣ q+1) (no11 : ¬ 11*11 ∣ q+1) :
+    (q%3=2 → 5∣q+1) ∧ (q%3=1 → 17∣q+1) := by
+  let f := (q+1).factorization
+  have nz : q+1≠0 := by omega
+  obtain ⟨k,hk⟩ := period_dvd hp hq
+  have lower : 2 ≤ q := hp.two_le
+  have q8 : q%8=1 := by omega
+  have fact := factor_small_successor q8 all
+  have eleven : f 11 ≤ 1 := by
+    have p11 : Nat.Prime 11 := by decide
+    by_contra! large
+    exact no11 (by simpa only [pow_two] using (p11.pow_dvd_iff_le_factorization nz).mpr large)
+  have res := core_residue_pair hp hq
+  have five : f 5 ≤ 1 := by
+    have p5 : Nat.Prime 5 := by decide
+    by_contra! large
+    exact no5sq (by simpa only [pow_two] using (p5.pow_dvd_iff_le_factorization nz).mpr large)
+  have pow3 (a : ℕ) : (3:ZMod 8)^a=1 ∨ (3:ZMod 8)^a=3 := by
+    have sq : (3:ZMod 8)^2=1 := by decide
+    rcases Nat.even_or_odd a with ev|od
+    · obtain ⟨k,hk⟩ := ev
+      apply Or.inl
+      rw [hk, ←two_mul, pow_mul, sq, one_pow]
+    · obtain ⟨k,hk⟩ := od
+      apply Or.inr
+      rw [hk, pow_add, pow_mul, sq, one_pow, one_mul, pow_one]
+  constructor
+  · intro mod3
+    have q16 : q%16=9 := by omega
+    by_contra no5
+    have f5 : f 5=0 := by
+      dsimp [f]
+      by_contra hn
+      exact no5 (Nat.dvd_of_factorization_pos hn)
+    have ratio : (3^f 3 * 11^f 11 * 17^f 17) % 8 = 5 := by
+      change q+1=2*(3^f 3 * 5^f 5 * 11^f 11 * 17^f 17) at fact
+      rw [f5,pow_zero,mul_one] at fact
+      omega
+    have cast : (3:ZMod 8)^f 3 * (11:ZMod 8)^f 11 * (17:ZMod 8)^f 17 = 5 := by
+      have z := (ZMod.natCast_eq_natCast_iff' (3^f 3 * 11^f 11 * 17^f 17) 5 8).mpr (by simpa using ratio)
+      push_cast at z
+      exact z
+    rw [show (17:ZMod 8) = 1 by decide, one_pow, mul_one] at cast
+    rcases (by omega : f 11=0 ∨ f 11=1) with f11 | f11
+    all_goals
+      rw [f11] at cast
+      rcases pow3 (f 3) with h | h <;> rw [h] at cast <;>
+        revert cast <;> decide +kernel
+  · intro mod3
+    have q16 : q%16=1 := by omega
+    have no3 : ¬3∣q+1 := by omega
+    have f3 : f 3=0 := by
+      dsimp [f]
+      by_contra hn
+      exact no3 (Nat.dvd_of_factorization_pos hn)
+    have ratio : (5^f 5 * 11^f 11 * 17^f 17) % 8 = 1 := by
+      change q+1=2*(3^f 3 * 5^f 5 * 11^f 11 * 17^f 17) at fact
+      rw [f3,pow_zero,one_mul] at fact
+      omega
+    have cast : (5:ZMod 8)^f 5 * (11:ZMod 8)^f 11 * (17:ZMod 8)^f 17 = 1 := by
+      have z := (ZMod.natCast_eq_natCast_iff' (5^f 5 * 11^f 11 * 17^f 17) 1 8).mpr (by simpa using ratio)
+      push_cast at z
+      exact z
+    rw [show (17:ZMod 8) = 1 by decide, one_pow, mul_one] at cast
+    have zeros : f 5=0 ∧ f 11=0 := by
+      rcases (by omega : f 5=0 ∨ f 5=1) with a | a <;>
+        rcases (by omega : f 11=0 ∨ f 11=1) with b | b
+      · exact ⟨a,b⟩
+      all_goals
+        exfalso
+        rw [a,b] at cast
+        revert cast
+        decide +kernel
+    by_contra no17
+    have f17 : f 17=0 := by
+      dsimp [f]
+      by_contra hn
+      exact no17 (Nat.dvd_of_factorization_pos hn)
+    change q+1=2*(3^f 3 * 5^f 5 * 11^f 11 * 17^f 17) at fact
+    rw [f3,zeros.1,zeros.2,f17] at fact
+    norm_num at fact
+    omega
+
+/-- At least one successor leaves the finite set of small candidate primes. -/
+private theorem successor_beyond_small {m : ℕ} {P : Finset ℕ}
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (E : (2^m+1)*(1+3^764)*∏ p ∈ P, (p+1) =
+      2^(m+1)*3^764*∏ p ∈ P, p) (free : Squarefree core) :
+    ∃ q s : ℕ, q.Prime ∧ q∣core ∧ s.Prime ∧
+      s∉({2,3,5,7,11,17,41} : Finset ℕ) ∧ s∣q+1 := by
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 3^764 → c ∈ ({3} : Finset ℕ) :=
+    prime_dvd_prime_pow Nat.prime_three
+  obtain ⟨close, _, unique, _, _, square, seed, seed_disjoint⟩ := facts hP hK E
+  have no3 {c : ℕ} (hc : c ≠ 3) : c ∉ ({3} : Finset ℕ) :=
+    fun hm => hc (Finset.mem_singleton.mp hm)
+  have u41 : 41∣1+3^764 := by decide +kernel
+  have p41 : 41 ∈ P := seed 41 (by decide) (by decide) (no3 (by decide)) u41
+  have root {q : ℕ} (qp : q.Prime) (qd : q∣core) : q∈P := by
+    have ⟨q2,q3,_⟩ := core_excludes qd
+    exact seed q qp q2 (no3 q3) (qd.trans core_dvd)
+  by_contra! missing
+  have targets {q : ℕ} (qp : q.Prime) (qd : q∣core) :
+      (q%3=2 → 5∣q+1) ∧ (q%3=1 → 17∣q+1) := by
+    have pQ := root qp qd
+    apply small_successor_targets qp qd ?_
+      (square 5 (by decide) (by decide) (no3 (by decide)) q pQ)
+      (square 11 (by decide) (by decide) (no3 (by decide)) q pQ)
+    intro s sp sd
+    have sm : s ∈ ({2,3,5,7,11,17,41} : Finset ℕ) := by
+      by_contra bad
+      exact missing q s qp qd sp bad sd
+    simp only [Finset.mem_insert, Finset.mem_singleton] at sm ⊢
+    rcases sm with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr (Or.inl rfl))
+    · exact ((core_excludes qd).2.2
+        (unique 7 (by decide) (by decide) (no3 (by decide)) q pQ 41 p41 sd (by decide))).elim
+    · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+    · exact (seed_disjoint 41 (by decide) (by decide) (no3 (by decide)) u41 q pQ sd).elim
+  have allOne (q : ℕ) (hq : q ∈ core.primeFactors) : q%3=1 := by
+    obtain ⟨qp,qd,_⟩ := Nat.mem_primeFactors.mp hq
+    rcases core_residue_pair qp qd with good | bad
+    · exact good.2
+    have q5 := (targets qp qd).1 bad.2
+    have rest (r : ℕ) (hr : r ∈ core.primeFactors.erase q) : r ≡ 1 [MOD 3] := by
+      obtain ⟨rp,rd,_⟩ := Nat.mem_primeFactors.mp (Finset.mem_of_mem_erase hr)
+      rcases core_residue_pair rp rd with good | bad
+      · exact good.2
+      have r5 := (targets rp rd).1 bad.2
+      exact (Finset.ne_of_mem_erase hr
+        (unique 5 (by decide) (by decide) (no3 (by decide)) r (root rp rd) q (root qp qd) r5 q5)).elim
+    have pr : (∏ r ∈ core.primeFactors.erase q, r) ≡ 1 [MOD 3] := Nat.ModEq.prod_one rest
+    have hd : q ≡ 2 [MOD 3] := bad.2
+    have c : core ≡ 2 [MOD 3] := by
+      rw [← Nat.prod_primeFactors_of_squarefree free, ← Finset.mul_prod_erase _ _ hq]
+      simpa only [mul_one] using hd.mul pr
+    exact ((by decide +kernel : ¬ core ≡ 2 [MOD 3]) c).elim
+  have more := many_factors (Nat.le_of_lt core_big) core_composite free
+  obtain ⟨q,hq⟩ := more.nonempty
+  obtain ⟨r,hr,hne⟩ := more.exists_ne q
+  obtain ⟨qp,qd,_⟩ := Nat.mem_primeFactors.mp hq
+  obtain ⟨rp,rd,_⟩ := Nat.mem_primeFactors.mp hr
+  exact hne (unique 17 (by decide) (by decide) (no3 (by decide))
+    r (root rp rd) q (root qp qd) ((targets rp rd).2 (allOne r hr)) ((targets qp qd).2 (allOne q hq)))
+
 /-- The values form two disjoint successor chains, besides the seed 41 and its successor 7. -/
 private def support (n : ℕ) : Prop :=
   ∃ q r s t : ℕ, [7,41,q,r,s,t].Nodup ∧
     (∀ p ∈ [7,41,q,r,s,t], p.Prime ∧ p ≠ 2 ∧ p ≠ 3 ∧ p ∣ n) ∧
     q ∣ core ∧ r ∣ core ∧ 1000000 < q ∧ 1000000 < r ∧ 1528 ∣ q-1 ∧ 1528 ∣ r-1 ∧
     q % (191^2) ≠ 1 ∧ s ∣ q+1 ∧ t ∣ r+1 ∧
-    (∀ p : ℕ, p.Prime → p ∣ core → ¬ p ∣ 2^(padicValNat 2 n)+1)
+    (∀ p : ℕ, p.Prime → p ∣ core → ¬ p ∣ 2^(padicValNat 2 n)+1) ∧
+    ∃ u v : ℕ, u.Prime ∧ u∣core ∧ v.Prime ∧
+      v∉({2,3,5,7,11,17,41} : Finset ℕ) ∧ v∣u+1 ∧ v∣n
 
 /-- The multiplicative balance gives a squarefree core. Its prime divisors have order
 1528 for base 3. If q + 1 were 2 times a power of 3, quadratic reciprocity would
@@ -306,6 +537,15 @@ theorem forced_support {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     have dvd : c ∣ core := (dvd_mul_right c c).trans sq
     obtain ⟨c2,c3,_⟩ := core_excludes dvd
     exact S_sq hP hK E hc c2 (no3 c3) (((sq.trans core_dvd).mul_left _).mul_right _)
+  obtain ⟨u,v,up,ud,vp,vout,vd⟩ := successor_beyond_small hP E free
+  have uP : u ∈ P := (by
+    obtain ⟨u2,u3,_⟩ := core_excludes ud
+    exact seed u up u2 (no3 u3) (ud.trans core_dvd))
+  have v2 : v ≠ 2 := fun e => vout (by simp [e])
+  have v3 : v ≠ 3 := fun e => vout (by simp [e])
+  have vP : v ∈ P := close v vp v2 (no3 v3) u uP vd
+  have vn : v∣n :=
+    Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_filter.mp vP).1)
   have no_binary (c : ℕ) (hc : c.Prime) (hd : c ∣ core) :
       ¬ c ∣ 2^(padicValNat 2 n)+1 := by
     rw [← Nat.factorization_def n Nat.prime_two]
@@ -359,7 +599,8 @@ theorem forced_support {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   have dsr : s ≠ r := fun eq => seed_disjoint r rp r2 (no3 r3) ur q mq (eq ▸ sd)
   have dtq : t ≠ q := fun eq => seed_disjoint q qp q2 (no3 q3) uq r mr (eq ▸ td)
   have dtr : t ≠ r := fun eq => seed_disjoint r rp r2 (no3 r3) ur r mr (eq ▸ td)
-  refine ⟨q,r,s,t,?_,?_,qd,rd,root_large qp qd,root_large rp rd,qperiod,rperiod,qspecial,sd,td,no_binary⟩
+  refine ⟨q,r,s,t,?_,?_,qd,rd,root_large qp qd,root_large rp rd,qperiod,rperiod,qspecial,sd,td,no_binary,
+    ⟨u,v,up,ud,vp,vout,vd,vn⟩⟩
   · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, List.nodup_nil, and_true]
     push Not
     exact ⟨⟨by decide, by omega, by omega, Ne.symm ds7, Ne.symm dt7⟩,
