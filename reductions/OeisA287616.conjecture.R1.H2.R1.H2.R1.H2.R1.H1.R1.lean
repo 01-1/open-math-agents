@@ -2,7 +2,7 @@ import OMAReductions.R_OeisA287616_conjecture_R1_H2_R1_H2_R1_H2_R1
 
 /-! # Further descents for the good-pentagonal residual branch of A287616
 
-The rank and the elementary gcd transport lemmas are from @0jz's reduction #52743.
+The rank and the elementary gcd transport lemmas are from the reduction in PR #52743.
 The rational isometries are the matrices Puv, Puw and Pvw of Cao, Guo, Qiu, Feng
 and Gao, arXiv:2606.26035, §4. Here we also exploit a tie in the primary weight:
 strict decrease of the coordinate sum gives new descent regions within the
