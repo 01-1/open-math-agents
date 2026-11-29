@@ -111,7 +111,7 @@ exec "$REAL_GIT" "$@"
         expected = []
         for pr, (key, head, path) in zip(('20', '21'), records, strict=True):
             result, sha = self.result(key)
-            self.assertEqual(result, 'OK')
+            self.assertEqual(result, 'JOURNALED')
             self.assertEqual(self.git(self.remote, 'show', '-s', '--format=%P', sha), f'{previous} {head}')
             self.assertEqual(self.git(self.remote, 'diff', '--name-only', previous, sha), path)
             expected.append([pr, head, sha])
@@ -126,25 +126,28 @@ exec "$REAL_GIT" "$@"
         self.git(fresh, 'remote', 'add', 'origin', self.remote.as_uri())
         inbox, cursor = fresh / 'credit.txt', fresh / 'cursor'
         self.assertEqual(group_receipt.recover(fresh, inbox, cursor), 2)
-        self.assertEqual(inbox.read_text(), '20\n21\n')
+        credit = ''.join(' '.join(member) + '\n' for member in expected)
+        self.assertEqual(inbox.read_text(), credit)
         self.assertEqual(cursor.read_text().strip(), receipt)
         self.assertIsNone(group_receipt.recover(fresh, inbox, cursor))
         out = self.queue(22)
         self.assertIn('journaled', self.lead().stderr)
-        self.assertEqual(self.result(out[0])[0], 'OK')
+        status, merge = self.result(out[0])
+        self.assertEqual(status, 'JOURNALED')
+        latest = f'22 {out[1]} {merge}\n'
         self.assertEqual(group_receipt.recover(fresh, inbox, cursor), 1)
-        self.assertEqual(inbox.read_text(), '20\n21\n22\n')
+        self.assertEqual(inbox.read_text(), credit + latest)
         older_checkpoint = fresh / 'older-cursor'
         older_checkpoint.write_text(receipt + '\n')
         restored_inbox = fresh / 'restored-inbox.txt'
         self.assertEqual(group_receipt.recover(fresh, restored_inbox, older_checkpoint), 1)
-        self.assertEqual(restored_inbox.read_text(), '22\n')
+        self.assertEqual(restored_inbox.read_text(), latest)
         absent_cursor = fresh / 'absent-cursor'
         absent_cursor.write_text('f' * 40 + '\n')
         with self.assertRaises(ValueError):
             group_receipt.recover(fresh, inbox, absent_cursor)
         self.assertEqual(absent_cursor.read_text().strip(), 'f' * 40)
-        self.assertEqual(inbox.read_text(), '20\n21\n22\n')
+        self.assertEqual(inbox.read_text(), credit + latest)
 
     def test_unconfirmed_push_defers_review_and_expiry_restores_baseline(self):
         revision = self.queue(20)

@@ -21,6 +21,7 @@ state_load                         # a genuine first run has no state branch
 printf 'first pending row\nsecond pending row\n' > "$ROOT/queue.tsv"
 touch "$ROOT/done/pr.101.head"; echo 2 > "$ROOT/remerge/102"
 echo 101 > "$CREDIT_RETRY_FILE"; echo 103 > "$ROOT/rejected.txt"
+printf '104 %040d %040d\n' 3 4 >> "$CREDIT_RETRY_FILE"
 printf "%040d\n" 2 > "$ROOT/writer-receipt.cursor"
 state_save
 saved=$(git -C "$tmp/remote" rev-parse refs/heads/merger-state)

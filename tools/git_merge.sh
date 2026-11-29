@@ -487,6 +487,7 @@ lead() {
     while IFS=$'\t' read -r R S X; do
       if (( push_refused )) && [[ $S == OK ]]; then S=ALONE; X=-; fi
       [[ $S != ALONE ]] || individual=$((individual + 1))
+      if [[ $S == OK && $transfer_note == *journal* ]]; then S=JOURNALED; fi
       printf '%s\t%s\n' "$S" "$X" > "$Q/res/.$R"; mv "$Q/res/.$R" "$Q/res/$R"; rm -f "$Q/req/$R"
     done < gm_results
     (( individual == 0 )) || log_individual_fallback "$individual" "$reason"
@@ -504,6 +505,7 @@ for ROUND in 1 2 3 4 5 6 7 8 9 10 11 12; do
     IFS=$'\t' read -r S X < "$Q/res/$RID"; rm -f "$Q/res/$RID"
     case "$S" in
       OK) echo "$X"; exit 0 ;;
+      JOURNALED) : > writer-receipt.flag; echo "$X"; exit 0 ;;
       RULE) fail "$X" 2 ;;
       DEFER) fail "durable group publication not confirmed" 3 ;;
       FAIL) fail "$X" ;;

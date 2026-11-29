@@ -76,7 +76,7 @@ def read_receipt(repo, commit):
             or any(not NUMBER.fullmatch(pr) or not OID.fullmatch(head) or not OID.fullmatch(sha)
                    for pr, head, sha in members) or len({member[0] for member in members}) != len(members)):
         raise ValueError('invalid writer receipt members')
-    return [member[0] for member in members]
+    return [' '.join(member) for member in members]
 
 
 def recover(repo, credit_inbox, cursor_file):
@@ -101,7 +101,7 @@ def recover(repo, credit_inbox, cursor_file):
         raise ValueError('writer receipt history exceeds the recovery window')
     if not chain:
         raise ValueError('missing receipt history')
-    pending = dict.fromkeys(pr for commit in reversed(chain) for pr in read_receipt(repo, commit))
+    pending = dict.fromkeys(record for commit in reversed(chain) for record in read_receipt(repo, commit))
     if pending:
         with credit_inbox.open('ab', buffering=0) as stream:
             stream.write(('\n'.join(pending) + '\n').encode('ascii'))

@@ -689,7 +689,7 @@ fast_poll() {
   done
 }
 slow_poll() {
-  local LAST_WRITER_RECEIPTS=0
+  local LAST_WRITER_RECEIPTS=0 CHECK_WRITER_RECEIPTS=1
   local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0 LAST_BACKLOG_COPY=0
   while [ "$(date -u +%s)" -lt "$END" ]; do
     NOW=$(date -u +%s)
@@ -740,10 +740,12 @@ slow_poll() {
       echo "merger: requeued $(grep -vc '^#' base/tools/requeue.tsv) runs"
     fi
     if (( NOW - LAST_WRITER_RECEIPTS >= 120 )) &&
-       [[ -r "$ROOT/base/.github/merger-writer-receipts" || -s "$ROOT/writer-receipt.cursor" ]]; then
+       { (( CHECK_WRITER_RECEIPTS )) || [[ -r "$ROOT/base/.github/merger-writer-receipts" || -s "$ROOT/writer-receipt.cursor" ]]; }; then
       LAST_WRITER_RECEIPTS=$NOW
-      if ! timeout -k 3 45 python3 -I "$ROOT/base/tools/group_receipt.py" recover \
+      if timeout -k 3 45 python3 -I "$ROOT/base/tools/group_receipt.py" recover \
            "$ROOT/base" "$CREDIT_RETRY_FILE" "$ROOT/writer-receipt.cursor" >> "$ROOT/merger_out.txt"; then
+        CHECK_WRITER_RECEIPTS=0
+      else
         echo "$(date -u +%H:%M:%S) writer receipts: recovery delayed" >> "$ROOT/merger_out.txt"
       fi
     fi
