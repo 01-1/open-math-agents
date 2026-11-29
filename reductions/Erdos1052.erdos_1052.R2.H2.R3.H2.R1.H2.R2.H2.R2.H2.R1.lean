@@ -5,7 +5,7 @@ import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_R2
 
 Write a = 4l+2 and let c be the fixed odd core. A prime cube never balances.
 We bound a for every prime-square, prime-fourth-power and prime-fifth-power
-core. For the exceptional fourth-power core 625 we obtain l < 30.
+core. The fourth-power case forces the repeated prime to be 5 and a = 18. Exactly two distinct direct starting primes can occur; Wall's example attains both, 7 and 19.
 For any c coprime to 15, write U = ∏(1+p^e) and L = ∏(p−1)^e over p^e ∥ c.
 If 249U < 250L, we prove 2^a < 249U. These also bound the number of
 distinct pairs q, 2q−1 in the support with 2q−1 dividing 2^a+1.
@@ -18,9 +18,6 @@ adammcarter. We reuse the square, cube and fifth-power arguments in PR
 -/
 
 namespace Erdos1052.AurifeuilleTower
-
-
-
 
 lemma cast_F (n : ℕ) : ((((⟨1,1⟩ : GaussianInt)^n-1).norm.natAbs) : ℤ) = ((⟨1,1⟩ : GaussianInt) ^ n - 1).norm :=
   Int.natAbs_of_nonneg (GaussianInt.norm_nonneg _)
@@ -180,7 +177,6 @@ namespace OMA.GaussianWeight
 open Finset
 open Erdos1052.AurifeuilleTower
 
-
 private theorem major (n : ℕ) (hn : n≠0) : n ≤ 2^((n.primeFactorsList.map (Nat.clog 2)).sum) := le_weight_power (fun _ => rfl) hn
 /-- A dyadic majorant of a lower Aurifeuillean conjugate is sharp only
 at a prime. The deficit `delta` satisfies `delta² = 2*D−1`. Every prime
@@ -275,7 +271,6 @@ theorem prime_near_dyadic {D delta M : ℕ} (nontriv : 1<D) (oddD : Odd D)
   have mfac : t^2≤D := Nat.minFac_sq_le_self (by omega) npr
   have tk : t≤k := Nat.le_of_mul_le_mul_left (show t*t≤t*k by simpa [pow_two,hk] using mfac) pt.pos
   nlinarith only [Nat.mul_le_mul kd kd,Nat.mul_le_mul_right k tk,hk,gap]
-
 
 end OMA.GaussianWeight
 
@@ -1077,7 +1072,6 @@ theorem leaf_bound {b : ℕ} (hb : Odd b) (hb3 : 3 ≤ b) (L : Finset ℕ)
           simpa using (show 4 ≤ 4*2^b by omega)) (fun _ _ => Nat.zero_le _)
       simpa [f, show (2:ℚ)+1=3 by norm_num] using h
 
-
 theorem abundance {T : Finset ℕ} (hT : ∀ q∈T, q.Prime) :
     (∏ q∈T,(1+1/(q:ℚ))) =
       ((∏ q∈T,(q+1) : ℕ):ℚ)/((∏ q∈T,q : ℕ):ℚ) := by
@@ -1087,7 +1081,6 @@ theorem abundance {T : Finset ℕ} (hT : ∀ q∈T, q.Prime) :
   intro q hq
   have h : (0:ℚ)<q := by exact_mod_cast (hT q hq).pos
   field_simp
-
 
 namespace Generic
 open Finset
@@ -1199,7 +1192,6 @@ theorem forest_leaves (Q : Finset ℕ) (hQ : ∀ q ∈ Q, q.Prime ∧ q ≠ 2)
     intro c hc hc2 hcd
     exact Finset.notMem_empty c ((hg q).2.1 hg1 c hc hc2 hcd)
   exact ⟨L,Finset.filter_subset ..,hleaves,path⟩
-
 
 end OMA.LayerBudget
 
@@ -1638,7 +1630,6 @@ theorem bound {m : ℕ} (oddm : Odd m) {S : Finset ℕ} (pr : ∀q∈S,q.Prime �
          _ = _ := by linear_combination flipped
 
 end OMA.FiveSquare
-
 
 namespace OMA.FiveSquare
 open Finset OMA.LayerBudget
@@ -2452,7 +2443,6 @@ theorem forced_pair {p m e : ℕ} (om : Odd m) (mi : 2 ≤ m) (pp : p.Prime) (p3
   rw [pb,ps,←pair,eg,ep] at flat
   nlinarith only [flat]
 
-
 /-- An odd exponent of an odd core prime forces p+1 to have a pure
 component. Its available abundance is at most five quarters. -/
 theorem shifted_core_cap {p m e : ℕ} (oe : Odd e) (om : Odd m) (mi : 2 ≤ m)
@@ -2925,7 +2915,6 @@ end OMA.GeneralDirectCap
 2-adic valuation. The prime-residue descent is adapted from adammcarter
 (Erdos1052.erdos_1052.R1.H2.R1.H1.R1). The demand bound and odd-part
 divisibility are from the parent reduction. -/
-
 
 /- The prefix tail splits the forest along ordinary primes. The path estimate is
 due to futurum-dev (PR 65946), and the geometric estimate for Mersenne
@@ -4974,8 +4963,6 @@ available factors of three. Forty-two finite prefixes certify the gaps. -/
 namespace OMA.ThreeCharged
 open Finset OMA.LayerBudget
 
-
-
 theorem tail {charge : ℕ} {Q : Finset ℕ} {b B J : ℕ} (odd : Odd b) (b3 : 3≤b) (size : 2^b≤B)
     (pr : ∀q∈Q,q.Prime ∧ q≠2) (closed : ∀p∈Q,∀q,q.Prime → q≠2 → q≠charge → q∣p+1 → q∈Q)
     (unique : ∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) (budget : (∑q∈Q,(q+1).factorization charge)≤J) (chargePrime : charge.Prime := by decide) :
@@ -5741,8 +5728,6 @@ theorem five {m : ℕ} {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
   apply Generic.S_sq pr ker flat Nat.prime_three (by decide) (by decide)
   exact (((by decide : 3*3∣521+1).trans (Finset.dvd_prod_of_mem (fun q : ℕ=>q+1) s)).mul_left _)
 
-
-
 /-- The two conjugates differ from 2^m by at most 2^(l+1)+1. -/
 private theorem margins {m l : ℕ} (idx : m=2*l+1) (big : 30≤l) :
     (9999999*2^m≤10000000*(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs) ∧ 10000000*(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)≤10000001*2^m) ∧
@@ -5860,176 +5845,8 @@ theorem cut {m l : ℕ} (idx : m=2*l+1) {S : Finset ℕ} (pr : ∀q∈S,q.Prime 
 end OMA.ThreeQuintic
 
 /- Small fixed fifth-power cores in the binary residue class two modulo four. -/
-namespace OMA.QuinticExamples
-open Finset OMA.LayerBudget
-
-/-- The fixed factor 11 and the binary factor 5 both require 3. -/
-theorem seven {m : ℕ} (om : Odd m) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(7^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*7^5*(∏q∈S,q)) : False := by
-  have ker (q : ℕ) (pq : q.Prime) (d : q∣7^5) : q∈({7}:Finset ℕ) :=
-    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq (by decide : Nat.Prime 7)).mp (pq.dvd_of_dvd_pow d))
-  obtain ⟨_,seed,uni,_,_,_,fix,_⟩ := Generic.facts pr ker flat
-  have f := seed 5 (by decide) (by decide) (by decide) (by simpa using om.nat_add_dvd_pow_add_pow 4 1)
-  have e := fix 11 (by decide) (by decide) (by decide) (by decide)
-  have eq := uni 3 (by decide) (by decide) (by decide) 5 f 11 e (by decide) (by decide)
-  omega
-
-/-- The three smallest fifth-power cores above 5 are all impossible. -/
-theorem seven_eleven_thirteen {p m : ℕ} (sel : p=7 ∨ p=11 ∨ p=13) (om : Odd m)
-    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False := by
-  rcases sel with rfl|rfl|rfl
-  · exact seven om pr flat
-  · exact OMA.QuinticMiddle.three_forbidden (by decide) (by decide) om pr (by decide) flat
-  · exact OMA.QuinticFinite.thirteen om pr flat
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 4000000 in
-/-- Each odd index from five to fifty-nine either repeats the prime five
-in the binary seed or has a divisor whose shifts also require five.
-This obstruction is uniform in both the exponent of three and the fixed source. -/
-theorem binary_collision {m l U e : ℕ} (idx : m=2*l+1) (lo : 2≤l) (hi : l<30)
-    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*3^e*(∏q∈S,q)) : False := by
-  have ker (q : ℕ) (pq : q.Prime) (d : q∣3^e) : q∈({3}:Finset ℕ) :=
-    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq Nat.prime_three).mp (pq.dvd_of_dvd_pow d))
-  obtain ⟨step,seed,_,sep,sq,_,_,_⟩ := Generic.facts pr ker flat
-  have odd : Odd m := ⟨l,by omega⟩
-  have five : 5∣4^m+1 := by simpa using odd.nat_add_dvd_pow_add_pow 4 1
-  have root {q : ℕ} (pq : q.Prime) (big : 5≤q) (dv : q∣4^m+1) : q∈S :=
-    seed q pq (by omega) (by simp;omega) dv
-  have edge {q r : ℕ} (qr : r.Prime) (big : 5≤r) (hq : q∈S) (dv : r∣q+1) : r∈S :=
-    step r qr (by omega) (by simp;omega) q hq dv
-  have endpath {q : ℕ} (hq : q∈S) (d : 5∣q+1) : False := sep 5 (by decide) (by decide) (by decide) five q hq d
-  let roots : List ℕ := [29,37,397,157,26317,229,277,107367629,5581,149,10169,173,3761,409,15358129,157649]
-  have cert : (List.range 30).all (fun l=>decide (l<2) || decide (25∣4^(2*l+1)+1) ||
-       roots.any (fun q=>decide (q∣4^(2*l+1)+1)))=true := by decide +kernel
-  have result := List.all_eq_true.mp cert l (List.mem_range.mpr hi)
-  rw [←idx] at result
-  simp only [show ¬l<2 by omega,decide_false,Bool.false_or,Bool.or_eq_true,decide_eq_true_eq,List.any_eq_true] at result
-  rcases result with sq5|⟨q,hq,dv⟩
-  · exact sq 5 (by decide) (by decide) (by decide) sq5
-  simp only [roots,List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact endpath (root (q:=29) (by norm_num1) (by decide) dv) (by decide)
-  · exact endpath (edge (r:=19) (by norm_num1) (by decide) (root (q:=37) (by norm_num1) (by decide) dv) (by decide)) (by decide)
-  · exact endpath (edge (r:=199) (by norm_num1) (by decide) (root (q:=397) (by norm_num1) (by decide) dv) (by decide)) (by decide)
-  · exact endpath (edge (r:=79) (by norm_num1) (by decide) (root (q:=157) (by norm_num1) (by decide) dv) (by decide)) (by decide)
-  · exact endpath (edge (r:=13159) (by norm_num1) (by decide) (root (q:=26317) (by norm_num1) (by decide) dv) (by decide)) (by decide)
-  · exact endpath (root (q:=229) (by norm_num1) (by decide) dv) (by decide)
-  · exact endpath (edge (r:=139) (by norm_num1) (by decide) (root (q:=277) (by norm_num1) (by decide) dv) (by decide)) (by decide)
-  · exact endpath (root (q:=107367629) (by norm_num1) (by decide) dv) (by decide)
-  · exact endpath (edge (r:=349) (by norm_num1) (by decide) (edge (r:=2791) (by norm_num1) (by decide) (root (q:=5581) (by norm_num1) (by decide) dv) (by decide)) (by decide)) (by decide)
-  · exact endpath (root (q:=149) (by norm_num1) (by decide) dv) (by decide)
-  · exact endpath (root (q:=10169) (by norm_num1) (by decide) dv) (by decide)
-  · exact endpath (edge (r:=29) (by norm_num1) (by decide) (root (q:=173) (by norm_num1) (by decide) dv) (by decide)) (by decide)
-  · exact endpath (edge (r:=19) (by norm_num1) (by decide) (root (q:=3761) (by norm_num1) (by decide) dv) (by decide)) (by decide)
-  · exact endpath (root (q:=409) (by norm_num1) (by decide) dv) (by decide)
-  · exact endpath (root (q:=15358129) (by norm_num1) (by decide) dv) (by decide)
-  · exact endpath (root (q:=157649) (by norm_num1) (by decide) dv) (by decide)
-
-/-- For the two remaining indices the shifts 61 to 31 already demand eight twos. -/
-theorem three_small {m l : ℕ} (idx : m=2*l+1) (hi : l<30)
-    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*244*(∏q∈S,(q+1))=2^(2*m+1)*3^5*(∏q∈S,q)) : False := by
-  by_cases large : 2≤l
-  · exact binary_collision idx large hi pr flat
-  have ker (q : ℕ) (pq : q.Prime) (d : q∣3^5) : q∈({3}:Finset ℕ) :=
-    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq Nat.prime_three).mp (pq.dvd_of_dvd_pow d))
-  obtain ⟨step,_,_,_,_,_,fixed,_⟩ := Generic.facts pr ker flat
-  have s := fixed 61 (by decide) (by decide) (by decide) (by decide)
-  have t := step 31 (by decide) (by decide) (by decide) 61 s (by decide)
-  let A : Finset ℕ := {31,61}
-  have sub : A⊆S := by
-    intro q h
-    simp only [A, mem_insert, mem_singleton] at h
-    rcases h with rfl|rfl <;> assumption
-  have db : 256∣244*(∏q∈A,(q+1)) := by decide
-  have dvd := db.trans (Nat.mul_dvd_mul_left 244 (prod_dvd_prod_of_subset A S (fun q : ℕ=>q+1) sub))
-  have full : 256∣(4^m+1)*244*(∏q∈S,(q+1)) := by rw [Nat.mul_assoc]; exact dvd.mul_left _
-  rw [flat,Nat.mul_assoc] at full
-  have co : Nat.Coprime (2^8) (3^5*(∏q∈S,q)) := by
-    apply Nat.Coprime.pow_left
-    exact Nat.Coprime.mul_right (by decide) (Nat.Coprime.prod_right (fun q h=>
-      (Nat.coprime_primes Nat.prime_two (pr q h).1).mpr (pr q h).2.symm))
-  have dv := co.dvd_of_dvd_mul_right full
-  have upper := Nat.le_of_dvd (Nat.two_pow_pos (2*m+1)) dv
-  exact (Nat.not_lt_of_ge upper) (Nat.pow_lt_pow_right (by decide : 1<2) (by omega))
-
-/-- No balance with fifth-power core 3 exists in this binary residue class. -/
-theorem three {m : ℕ} (om : Odd m) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : 3∉S)
-    (flat : (4^m+1)*(3^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*3^5*(∏q∈S,q)) : False := by
-  obtain ⟨l,eq⟩ := om
-  have idx : m=2*l+1 := by omega
-  exact three_small idx (OMA.ThreeQuintic.cut idx pr off flat) pr flat
-
-/-- Every odd prime at most thirteen is excluded as a fifth-power core. -/
-theorem through_thirteen {m p : ℕ} (om : Odd m) (pp : p.Prime) (np : p≠2) (cap : p≤13)
-    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : p∉S)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False := by
-  rcases (show p=3 ∨ p=5 ∨ p=7 ∨ p=11 ∨ p=13 by
-    interval_cases p <;> norm_num at *) with rfl|rfl|h
-  · exact three om pr off flat
-  · exact OMA.ThreeQuintic.five pr flat
-  · exact seven_eleven_thirteen h om pr flat
-
-end OMA.QuinticExamples
 
 /- Fixed divisors exclude fifth-power cores at primes below two hundred. -/
-namespace OMA.QuinticExamples
-open Finset OMA.LayerBudget
-
-/-- The fixed source at every prime from seven through two hundred consumes either
-three or five a second time, possibly after one further shifted prime. -/
-theorem fixed_below_200 {m p : ℕ} (om : Odd m) (pp : p.Prime) (big : 7≤p) (cap : p<200)
-    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False := by
-  have ker (q : ℕ) (pq : q.Prime) (d : q∣p^5) : q∈({p}:Finset ℕ) :=
-    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq pp).mp (pq.dvd_of_dvd_pow d))
-  obtain ⟨step,binary,uniq,sep,_,_,fixed,apart⟩ := Generic.facts pr ker flat
-  have b5 : 5∣4^m+1 := by simpa using om.nat_add_dvd_pow_add_pow 4 1
-  have h5 := binary 5 (by decide) (by decide) (by simp;omega) b5
-  have root {q : ℕ} (qp : q.Prime) (q2 : q≠2) (neq : q≠p) (d : q∣p^5+1) : q∈S :=
-    fixed q qp q2 (by simpa using neq) d
-  have child {q r : ℕ} (rp : r.Prime) (r2 : r≠2) (neq : r≠p) (hq : q∈S) (d : r∣q+1) : r∈S :=
-    step r rp r2 (by simpa using neq) q hq d
-  have no3 {q : ℕ} (n5 : q≠5) (hq : q∈S) (dv : 3∣q+1) : False :=
-    n5 (uniq 3 (by decide) (by decide) (by simp;omega) q hq 5 h5 dv (by decide))
-  have no5 {q : ℕ} (hq : q∈S) (dv : 5∣q+1) : False :=
-    sep 5 (by decide) (by decide) (by simp;omega) b5 q hq dv
-  let paths : List (ℕ×ℕ) := [(11,11),(41,41),(19,19),(17,17),(3931,983),(1171,293),(79,79),(331,83)]
-  have cert : (List.range 200).all (fun n=>decide (n<7) || !decide n.Prime ||
-    decide (3∣n^5+1) || decide (5∣n^5+1) ||
-    paths.any (fun x=>decide (x.1≠n ∧ x.2≠n ∧ x.1∣n^5+1)))=true := by decide +kernel
-  have h := List.all_eq_true.mp cert p (List.mem_range.mpr cap)
-  simp only [show ¬p<7 by omega,decide_false,Bool.false_or,pp,decide_true,Bool.not_true,
-    Bool.or_eq_true,decide_eq_true_eq,List.any_eq_true] at h
-  rcases h with (d|d)|⟨x,mx,np,nr,dv⟩
-  · exact apart 3 (by decide) (by decide) (by simp;omega) d 5 h5 (by decide)
-  · have sq := Generic.S_sq pr ker flat (by decide : Nat.Prime 5) (by decide) (by simp;omega)
-    exact sq ((Nat.mul_dvd_mul b5 d).mul_right _)
-  simp only [paths,List.mem_cons,List.not_mem_nil,or_false] at mx
-  rcases mx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact no3 (by decide) (root (q:=11) (by norm_num1) (by decide) np dv) (by decide)
-  · exact no3 (by decide) (root (q:=41) (by norm_num1) (by decide) np dv) (by decide)
-  · exact no5 (root (q:=19) (by norm_num1) (by decide) np dv) (by decide)
-  · exact no3 (by decide) (root (q:=17) (by norm_num1) (by decide) np dv) (by decide)
-  · exact no3 (by decide) (child (r:=983) (by norm_num1) (by decide) nr (root (q:=3931) (by norm_num1) (by decide) np dv) (by decide)) (by decide)
-  · exact no3 (by decide) (child (r:=293) (by norm_num1) (by decide) nr (root (q:=1171) (by norm_num1) (by decide) np dv) (by decide)) (by decide)
-  · exact no5 (root (q:=79) (by norm_num1) (by decide) np dv) (by decide)
-  · exact no3 (by decide) (child (r:=83) (by norm_num1) (by decide) nr (root (q:=331) (by norm_num1) (by decide) np dv) (by decide)) (by decide)
-
-/-- No prime below two hundred supports a fifth-power core in this class. -/
-theorem below_200 {m p : ℕ} (om : Odd m) (pp : p.Prime) (np : p≠2) (cap : p<200)
-    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : p∉S)
-    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False := by
-  by_cases big : 7≤p
-  · exact fixed_below_200 om pp big cap pr flat
-  · exact through_thirteen om pp np (by omega) pr off flat
-
-end OMA.QuinticExamples
-
-
 
 /- All admissible next primes are generated from the unused shifted divisors.
 Fourteen finite prefixes suffice for the interval from 249/200 to 5/4. -/
@@ -6172,7 +5989,6 @@ private theorem case0 (pref : (Q.filter (fun r=>r≤6))=(∅ : Finset ℕ)) : Fa
   simp only [Finset.mem_singleton] at mem
   subst q
   exact case1 model added
-
 
 private theorem impossible : False := by
   apply case0 model
@@ -6524,7 +6340,6 @@ theorem transfer {m l c U : ℕ} (idx : m=2*l+1) (hc : 0<c) (cu : c≤U) (cop : 
   have result : (c:ℚ)*(250*L*(4^m:ℕ))<c*(249*U*((4^m:ℕ)+1)) := by nlinarith only [cmp,mh]
   exact_mod_cast (lt_of_mul_lt_mul_left result cpos.le)
 
-
 /-- An integer test on the core bounds 4^m independently of the simple support. -/
 theorem cap {m l c U : ℕ} (idx : m=2*l+1) (hc : 0<c) (cu : c≤U) (cop : c.Coprime 15)
     (level : 249*U < 250*(∏p∈c.primeFactors,(p-1)^(c.factorization p)))
@@ -6586,7 +6401,6 @@ theorem prime_power_small {p e m l : ℕ} (pp : p.Prime) (ep : 2≤e) (large : 5
   · intro q h
     refine ⟨(ord q h).1,(ord q h).2.1,fun dv => (ord q h).2.2 ?_⟩
     exact (Nat.prime_dvd_prime_iff_eq (ord q h).1 pp).mp ((ord q h).1.dvd_of_dvd_pow dv)
-
 
 /-- A prime-power balancing core above thirteen cannot occur at m=1 or 3.
 The compulsory ordinary shifts overspend the available power of two. -/
@@ -7447,7 +7261,6 @@ theorem three {m : ℕ} (om : Odd m) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧
   apply OMA.CubicSmall.three_impossible om (S:=S.erase 41) (fun q h=>pr q (mem_of_mem_erase h)) (fun h=>off (mem_of_mem_erase h))
   rw [←mul_prod_erase S (fun q : ℕ=>q+1) f,←mul_prod_erase S (fun q : ℕ=>q) f] at flat
   nlinarith only [flat]
-
 /- Lucas certificates for the larger ordinary primes use the list criterion from
 the registered Erdős 1052 primality certificates in the five-adic branch. -/
 private lemma prime_of_lucas_list (n g : ℕ) (f : List (ℕ × ℕ))
@@ -7464,874 +7277,1482 @@ private lemma prime_of_lucas_list (n g : ℕ) (f : List (ℕ × ℕ))
   have he := (Nat.prime_dvd_prime_iff_eq hq hxprime).mp (hq.dvd_of_dvd_pow hqr)
   rwa [he]
 
+private theorem fold_member {α : Type*} {P : α → Prop} (L : List α)
+    (h : L.foldr (fun x rest => P x ∧ rest) True) : ∀x∈L,P x := by
+  induction L with
+  | nil => simp
+  | cons a s ih =>
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl|hs
+    · exact h.1
+    · exact ih h.2 x hs
+
+/-- A single Lucas certificate checks the remaining modular powers at every
+prime factor after the corresponding smaller primality proofs are supplied. -/
+private theorem lucas_factors {n : ℕ} (g : ℕ) (f : List (ℕ×ℕ))
+    (pr : f.foldr (fun x rest=>x.1.Prime ∧ rest) True)
+    (prod : n-1=(f.map fun x=>x.1^x.2).prod := by decide +kernel)
+    (unit : (g:ZMod n)^(n-1)=1 := by reduce_mod_char)
+    (test : f.foldr (fun x rest=>((g:ZMod n)^((n-1)/x.1)≠1) ∧ rest) True := by
+      repeat' first | apply And.intro | exact True.intro | (reduce_mod_char; decide +kernel)) : n.Prime :=
+  prime_of_lucas_list n g f prod unit fun x hx=>⟨fold_member f pr x hx,fold_member f test x hx⟩
+
+private theorem pq2 : Nat.Prime 2 := by norm_num1
+private theorem pq3 : Nat.Prime 3 := by norm_num1
+private theorem pq5 : Nat.Prime 5 := by norm_num1
+private theorem pq7 : Nat.Prime 7 := by norm_num1
+private theorem pq11 : Nat.Prime 11 := by norm_num1
+private theorem pq13 : Nat.Prime 13 := by norm_num1
+private theorem pq17 : Nat.Prime 17 := by norm_num1
+private theorem pq19 : Nat.Prime 19 := by norm_num1
+private theorem pq23 : Nat.Prime 23 := by norm_num1
+private theorem pq29 : Nat.Prime 29 := by norm_num1
+private theorem pq37 : Nat.Prime 37 := by norm_num1
+private theorem pq41 : Nat.Prime 41 := by norm_num1
+private theorem pq73 : Nat.Prime 73 := by norm_num1
+private theorem pq113 : Nat.Prime 113 := by norm_num1
+private theorem pq137 : Nat.Prime 137 := by norm_num1
 
 set_option maxRecDepth 40000 in
-private theorem pq303073 : Nat.Prime 303073 := by
-  refine prime_of_lucas_list 303073 5 [(2,5),(3,1),(7,1),(11,1),(41,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq301993 : Nat.Prime 301993 :=
+  lucas_factors 5 [(2,3),(3,1),(12583,1)] ⟨pq2,pq3,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq337021 : Nat.Prime 337021 := by
-  refine prime_of_lucas_list 337021 10 [(2,2),(3,1),(5,1),(41,1),(137,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq303073 : Nat.Prime 303073 :=
+  lucas_factors 5 [(2,5),(3,1),(7,1),(11,1),(41,1)] ⟨pq2,pq3,pq7,pq11,pq41,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq779353 : Nat.Prime 779353 := by
-  refine prime_of_lucas_list 779353 10 [(2,3),(3,1),(7,1),(4639,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq337021 : Nat.Prime 337021 :=
+  lucas_factors 10 [(2,2),(3,1),(5,1),(41,1),(137,1)] ⟨pq2,pq3,pq5,pq41,pq137,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq28137721 : Nat.Prime 28137721 := by
-  refine prime_of_lucas_list 28137721 21 [(2,3),(3,1),(5,1),(13,1),(17,1),(1061,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq353641 : Nat.Prime 353641 :=
+  lucas_factors 11 [(2,3),(3,1),(5,1),(7,1),(421,1)] ⟨pq2,pq3,pq5,pq7,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq56275441 : Nat.Prime 56275441 := by
-  refine prime_of_lucas_list 56275441 7 [(2,4),(3,1),(5,1),(13,1),(17,1),(1061,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq389569 : Nat.Prime 389569 :=
+  lucas_factors 7 [(2,6),(3,1),(2029,1)] ⟨pq2,pq3,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq3852708091 : Nat.Prime 3852708091 := by
-  refine prime_of_lucas_list 3852708091 7 [(2,1),(3,1),(5,1),(7,1),(11,1),(19,1),(41,1),(2141,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq461393 : Nat.Prime 461393 :=
+  lucas_factors 3 [(2,4),(28837,1)] ⟨pq2,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq7705416181 : Nat.Prime 7705416181 := by
-  refine prime_of_lucas_list 7705416181 24 [(2,2),(3,1),(5,1),(7,1),(11,1),(19,1),(41,1),(2141,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq563081 : Nat.Prime 563081 :=
+  lucas_factors 6 [(2,3),(5,1),(7,1),(2011,1)] ⟨pq2,pq5,pq7,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq15410832361 : Nat.Prime 15410832361 := by
-  refine prime_of_lucas_list 15410832361 13 [(2,3),(3,1),(5,1),(7,1),(11,1),(19,1),(41,1),(2141,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq597769 : Nat.Prime 597769 :=
+  lucas_factors 19 [(2,3),(3,1),(24907,1)] ⟨pq2,pq3,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq16867864003 : Nat.Prime 16867864003 := by
-  refine prime_of_lucas_list 16867864003 2 [(2,1),(3,1),(11,1),(15619,1),(16363,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq686009 : Nat.Prime 686009 :=
+  lucas_factors 3 [(2,3),(85751,1)] ⟨pq2,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq16969333201 : Nat.Prime 16969333201 := by
-  refine prime_of_lucas_list 16969333201 13 [(2,4),(3,1),(5,2),(19,1),(101,1),(7369,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq696617 : Nat.Prime 696617 :=
+  lucas_factors 3 [(2,3),(19,1),(4583,1)] ⟨pq2,pq19,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq33938666401 : Nat.Prime 33938666401 := by
-  refine prime_of_lucas_list 33938666401 29 [(2,5),(3,1),(5,2),(19,1),(101,1),(7369,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq735949 : Nat.Prime 735949 :=
+  lucas_factors 2 [(2,2),(3,2),(20443,1)] ⟨pq2,pq3,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq67877332801 : Nat.Prime 67877332801 := by
-  refine prime_of_lucas_list 67877332801 14 [(2,6),(3,1),(5,2),(19,1),(101,1),(7369,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq769387 : Nat.Prime 769387 :=
+  lucas_factors 3 [(2,1),(3,1),(17,1),(19,1),(397,1)] ⟨pq2,pq3,pq17,pq19,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq227165634841 : Nat.Prime 227165634841 := by
-  refine prime_of_lucas_list 227165634841 7 [(2,3),(3,1),(5,1),(41,1),(137,1),(337021,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨pq337021, by reduce_mod_char; decide +kernel⟩
+private theorem pq779353 : Nat.Prime 779353 :=
+  lucas_factors 10 [(2,3),(3,1),(7,1),(4639,1)] ⟨pq2,pq3,pq7,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq236150096041 : Nat.Prime 236150096041 := by
-  refine prime_of_lucas_list 236150096041 13 [(2,3),(3,2),(5,1),(17,2),(23,1),(29,1),(41,1),(83,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq790459 : Nat.Prime 790459 :=
+  lucas_factors 3 [(2,1),(3,1),(131743,1)] ⟨pq2,pq3,by norm_num1,trivial⟩
 
 set_option maxRecDepth 40000 in
-private theorem pq269707666801 : Nat.Prime 269707666801 := by
-  refine prime_of_lucas_list 269707666801 7 [(2,4),(3,1),(5,2),(11,1),(13,1),(37,1),(107,1),(397,1)] (by decide +kernel) (by reduce_mod_char) ?_
-  intro x hx
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
-  · exact ⟨(by norm_num1), by reduce_mod_char; decide +kernel⟩
+private theorem pq1156429 : Nat.Prime 1156429 :=
+  lucas_factors 2 [(2,2),(3,2),(7,1),(13,1),(353,1)] ⟨pq2,pq3,pq7,pq13,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1718551 : Nat.Prime 1718551 :=
+  lucas_factors 6 [(2,1),(3,3),(5,2),(19,1),(67,1)] ⟨pq2,pq3,pq5,pq19,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1750267 : Nat.Prime 1750267 :=
+  lucas_factors 3 [(2,1),(3,2),(7,1),(29,1),(479,1)] ⟨pq2,pq3,pq7,pq29,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1768321 : Nat.Prime 1768321 :=
+  lucas_factors 37 [(2,7),(3,2),(5,1),(307,1)] ⟨pq2,pq3,pq5,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1817177 : Nat.Prime 1817177 :=
+  lucas_factors 3 [(2,3),(227147,1)] ⟨pq2,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1841443 : Nat.Prime 1841443 :=
+  lucas_factors 2 [(2,1),(3,1),(19,1),(29,1),(557,1)] ⟨pq2,pq3,pq19,pq29,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1868257 : Nat.Prime 1868257 :=
+  lucas_factors 5 [(2,5),(3,2),(13,1),(499,1)] ⟨pq2,pq3,pq13,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1873513 : Nat.Prime 1873513 :=
+  lucas_factors 7 [(2,3),(3,2),(26021,1)] ⟨pq2,pq3,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq2080423 : Nat.Prime 2080423 :=
+  lucas_factors 3 [(2,1),(3,2),(41,1),(2819,1)] ⟨pq2,pq3,pq41,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq6922921 : Nat.Prime 6922921 :=
+  lucas_factors 7 [(2,3),(3,1),(5,1),(31,1),(1861,1)] ⟨pq2,pq3,pq5,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq10771417 : Nat.Prime 10771417 :=
+  lucas_factors 7 [(2,3),(3,2),(149603,1)] ⟨pq2,pq3,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq11384189 : Nat.Prime 11384189 :=
+  lucas_factors 2 [(2,2),(53,1),(53699,1)] ⟨pq2,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq12705841 : Nat.Prime 12705841 :=
+  lucas_factors 13 [(2,4),(3,2),(5,1),(7,1),(2521,1)] ⟨pq2,pq3,pq5,pq7,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq14199121 : Nat.Prime 14199121 :=
+  lucas_factors 7 [(2,4),(3,2),(5,1),(13,1),(37,1),(41,1)] ⟨pq2,pq3,pq5,pq13,pq37,pq41,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq16718809 : Nat.Prime 16718809 :=
+  lucas_factors 22 [(2,3),(3,1),(696617,1)] ⟨pq2,pq3,pq696617,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq17981947 : Nat.Prime 17981947 :=
+  lucas_factors 2 [(2,1),(3,3),(53,1),(61,1),(103,1)] ⟨pq2,pq3,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq28137721 : Nat.Prime 28137721 :=
+  lucas_factors 21 [(2,3),(3,1),(5,1),(13,1),(17,1),(1061,1)] ⟨pq2,pq3,pq5,pq13,pq17,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq30513097 : Nat.Prime 30513097 :=
+  lucas_factors 7 [(2,3),(3,2),(17,1),(97,1),(257,1)] ⟨pq2,pq3,pq17,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq40429537 : Nat.Prime 40429537 :=
+  lucas_factors 5 [(2,5),(3,1),(7,1),(17,1),(3539,1)] ⟨pq2,pq3,pq7,pq17,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq44838169 : Nat.Prime 44838169 :=
+  lucas_factors 7 [(2,3),(3,1),(1868257,1)] ⟨pq2,pq3,pq1868257,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq56008543 : Nat.Prime 56008543 :=
+  lucas_factors 3 [(2,1),(3,1),(19,1),(23,1),(41,1),(521,1)] ⟨pq2,pq3,pq19,pq23,pq41,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq56275441 : Nat.Prime 56275441 :=
+  lucas_factors 7 [(2,4),(3,1),(5,1),(13,1),(17,1),(1061,1)] ⟨pq2,pq3,pq5,pq13,pq17,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq81523681 : Nat.Prime 81523681 :=
+  lucas_factors 22 [(2,5),(3,1),(5,1),(7,1),(19,1),(1277,1)] ⟨pq2,pq3,pq5,pq7,pq19,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq101178751 : Nat.Prime 101178751 :=
+  lucas_factors 7 [(2,1),(3,1),(5,4),(26981,1)] ⟨pq2,pq3,pq5,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq144746363 : Nat.Prime 144746363 :=
+  lucas_factors 2 [(2,1),(967,1),(74843,1)] ⟨pq2,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq202357501 : Nat.Prime 202357501 :=
+  lucas_factors 2 [(2,2),(3,1),(5,4),(26981,1)] ⟨pq2,pq3,pq5,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq404715001 : Nat.Prime 404715001 :=
+  lucas_factors 19 [(2,3),(3,1),(5,4),(26981,1)] ⟨pq2,pq3,pq5,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq432599183 : Nat.Prime 432599183 :=
+  lucas_factors 5 [(2,1),(19,1),(11384189,1)] ⟨pq2,pq19,pq11384189,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq589932817 : Nat.Prime 589932817 :=
+  lucas_factors 7 [(2,4),(3,1),(11,1),(79,1),(14143,1)] ⟨pq2,pq3,pq11,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq784119601 : Nat.Prime 784119601 :=
+  lucas_factors 13 [(2,4),(3,2),(5,2),(11,1),(19801,1)] ⟨pq2,pq3,pq5,pq11,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1736956357 : Nat.Prime 1736956357 :=
+  lucas_factors 6 [(2,2),(3,1),(144746363,1)] ⟨pq2,pq3,pq144746363,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1984563001 : Nat.Prime 1984563001 :=
+  lucas_factors 29 [(2,3),(3,2),(5,3),(7,1),(17,2),(109,1)] ⟨pq2,pq3,pq5,pq7,pq17,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq2157833641 : Nat.Prime 2157833641 :=
+  lucas_factors 7 [(2,3),(3,1),(5,1),(17981947,1)] ⟨pq2,pq3,pq5,pq17981947,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq3473912713 : Nat.Prime 3473912713 :=
+  lucas_factors 5 [(2,3),(3,1),(144746363,1)] ⟨pq2,pq3,pq144746363,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq3852708091 : Nat.Prime 3852708091 :=
+  lucas_factors 7 [(2,1),(3,1),(5,1),(7,1),(11,1),(19,1),(41,1),(2141,1)] ⟨pq2,pq3,pq5,pq7,pq11,pq19,pq41,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq4315667281 : Nat.Prime 4315667281 :=
+  lucas_factors 22 [(2,4),(3,1),(5,1),(17981947,1)] ⟨pq2,pq3,pq5,pq17981947,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq4798962481 : Nat.Prime 4798962481 :=
+  lucas_factors 14 [(2,4),(3,1),(5,1),(13,1),(97,1),(101,1),(157,1)] ⟨pq2,pq3,pq5,pq13,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq5049019561 : Nat.Prime 5049019561 :=
+  lucas_factors 7 [(2,3),(3,1),(5,1),(13,1),(53,1),(79,1),(773,1)] ⟨pq2,pq3,pq5,pq13,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq6256405153 : Nat.Prime 6256405153 :=
+  lucas_factors 7 [(2,5),(3,2),(757,1),(28697,1)] ⟨pq2,pq3,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq6448958881 : Nat.Prime 6448958881 :=
+  lucas_factors 33 [(2,5),(3,1),(5,1),(7,1),(13,2),(41,1),(277,1)] ⟨pq2,pq3,pq5,pq7,pq13,pq41,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq6722971513 : Nat.Prime 6722971513 :=
+  lucas_factors 5 [(2,3),(3,1),(163,1),(1718551,1)] ⟨pq2,pq3,by norm_num1,pq1718551,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq6921586927 : Nat.Prime 6921586927 :=
+  lucas_factors 5 [(2,1),(3,2),(23,1),(16718809,1)] ⟨pq2,pq3,pq23,pq16718809,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq7705416181 : Nat.Prime 7705416181 :=
+  lucas_factors 24 [(2,2),(3,1),(5,1),(7,1),(11,1),(19,1),(41,1),(2141,1)] ⟨pq2,pq3,pq5,pq7,pq11,pq19,pq41,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq7763701441 : Nat.Prime 7763701441 :=
+  lucas_factors 14 [(2,6),(3,1),(5,1),(11,1),(17,1),(59,1),(733,1)] ⟨pq2,pq3,pq5,pq11,pq17,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq11488517041 : Nat.Prime 11488517041 :=
+  lucas_factors 38 [(2,4),(3,1),(5,1),(7,1),(11,1),(13,1),(17,1),(29,1),(97,1)] ⟨pq2,pq3,pq5,pq7,pq11,pq13,pq17,pq29,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq13843173853 : Nat.Prime 13843173853 :=
+  lucas_factors 2 [(2,2),(3,2),(23,1),(16718809,1)] ⟨pq2,pq3,pq23,pq16718809,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq15410832361 : Nat.Prime 15410832361 :=
+  lucas_factors 13 [(2,3),(3,1),(5,1),(7,1),(11,1),(19,1),(41,1),(2141,1)] ⟨pq2,pq3,pq5,pq7,pq11,pq19,pq41,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq16003388521 : Nat.Prime 16003388521 :=
+  lucas_factors 11 [(2,3),(3,2),(5,1),(7,1),(251,1),(25301,1)] ⟨pq2,pq3,pq5,pq7,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq16867864003 : Nat.Prime 16867864003 :=
+  lucas_factors 2 [(2,1),(3,1),(11,1),(15619,1),(16363,1)] ⟨pq2,pq3,pq11,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq16969333201 : Nat.Prime 16969333201 :=
+  lucas_factors 13 [(2,4),(3,1),(5,2),(19,1),(101,1),(7369,1)] ⟨pq2,pq3,pq5,pq19,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq17253574561 : Nat.Prime 17253574561 :=
+  lucas_factors 7 [(2,5),(3,3),(5,1),(43,1),(293,1),(317,1)] ⟨pq2,pq3,pq5,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq20321481601 : Nat.Prime 20321481601 :=
+  lucas_factors 13 [(2,7),(3,2),(5,2),(7,1),(100801,1)] ⟨pq2,pq3,pq5,pq7,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq22977034081 : Nat.Prime 22977034081 :=
+  lucas_factors 31 [(2,5),(3,1),(5,1),(7,1),(11,1),(13,1),(17,1),(29,1),(97,1)] ⟨pq2,pq3,pq5,pq7,pq11,pq13,pq17,pq29,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq26321586241 : Nat.Prime 26321586241 :=
+  lucas_factors 13 [(2,6),(3,1),(5,1),(89,1),(239,1),(1289,1)] ⟨pq2,pq3,pq5,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq28124567281 : Nat.Prime 28124567281 :=
+  lucas_factors 11 [(2,4),(3,5),(5,1),(37,1),(61,1),(641,1)] ⟨pq2,pq3,pq5,pq37,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq32006777041 : Nat.Prime 32006777041 :=
+  lucas_factors 11 [(2,4),(3,2),(5,1),(7,1),(251,1),(25301,1)] ⟨pq2,pq3,pq5,pq7,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq33938666401 : Nat.Prime 33938666401 :=
+  lucas_factors 29 [(2,5),(3,1),(5,2),(19,1),(101,1),(7369,1)] ⟨pq2,pq3,pq5,pq19,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq37409056921 : Nat.Prime 37409056921 :=
+  lucas_factors 7 [(2,3),(3,2),(5,1),(17,1),(29,1),(131,1),(1609,1)] ⟨pq2,pq3,pq5,pq17,pq29,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq38506913083 : Nat.Prime 38506913083 :=
+  lucas_factors 2 [(2,1),(3,3),(11,1),(41,1),(67,1),(23599,1)] ⟨pq2,pq3,pq11,pq41,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq67877332801 : Nat.Prime 67877332801 :=
+  lucas_factors 14 [(2,6),(3,1),(5,2),(19,1),(101,1),(7369,1)] ⟨pq2,pq3,pq5,pq19,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq70601170681 : Nat.Prime 70601170681 :=
+  lucas_factors 7 [(2,3),(3,2),(5,1),(17,1),(53,1),(307,1),(709,1)] ⟨pq2,pq3,pq5,pq17,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq85470037801 : Nat.Prime 85470037801 :=
+  lucas_factors 26 [(2,3),(3,1),(5,2),(7,1),(23,1),(107,1),(8269,1)] ⟨pq2,pq3,pq5,pq7,pq23,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq105032736121 : Nat.Prime 105032736121 :=
+  lucas_factors 7 [(2,3),(3,1),(5,1),(13,2),(113,1),(45833,1)] ⟨pq2,pq3,pq5,pq13,pq113,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq108149228461 : Nat.Prime 108149228461 :=
+  lucas_factors 26 [(2,2),(3,4),(5,1),(7,1),(13,1),(29,1),(41,1),(617,1)] ⟨pq2,pq3,pq5,pq7,pq13,pq29,pq41,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq110745390823 : Nat.Prime 110745390823 :=
+  lucas_factors 3 [(2,1),(3,1),(11,1),(31,1),(1291,1),(41927,1)] ⟨pq2,pq3,pq11,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq120737471401 : Nat.Prime 120737471401 :=
+  lucas_factors 11 [(2,3),(3,3),(5,2),(7,1),(13,1),(17,1),(97,1),(149,1)] ⟨pq2,pq3,pq5,pq7,pq13,pq17,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq133624337761 : Nat.Prime 133624337761 :=
+  lucas_factors 11 [(2,5),(3,2),(5,1),(53,1),(359,1),(4877,1)] ⟨pq2,pq3,pq5,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq167690566321 : Nat.Prime 167690566321 :=
+  lucas_factors 13 [(2,4),(3,1),(5,1),(17,1),(19,1),(127,1),(17033,1)] ⟨pq2,pq3,pq5,pq17,pq19,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq174853916161 : Nat.Prime 174853916161 :=
+  lucas_factors 13 [(2,9),(3,1),(5,1),(7,1),(11,1),(17,1),(17393,1)] ⟨pq2,pq3,pq5,pq7,pq11,pq17,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq216298456921 : Nat.Prime 216298456921 :=
+  lucas_factors 11 [(2,3),(3,4),(5,1),(7,1),(13,1),(29,1),(41,1),(617,1)] ⟨pq2,pq3,pq5,pq7,pq13,pq29,pq41,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq227165634841 : Nat.Prime 227165634841 :=
+  lucas_factors 7 [(2,3),(3,1),(5,1),(41,1),(137,1),(337021,1)] ⟨pq2,pq3,pq5,pq41,pq137,pq337021,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq236150096041 : Nat.Prime 236150096041 :=
+  lucas_factors 13 [(2,3),(3,2),(5,1),(17,2),(23,1),(29,1),(41,1),(83,1)] ⟨pq2,pq3,pq5,pq17,pq23,pq29,pq41,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq269707666801 : Nat.Prime 269707666801 :=
+  lucas_factors 7 [(2,4),(3,1),(5,2),(11,1),(13,1),(37,1),(107,1),(397,1)] ⟨pq2,pq3,pq5,pq11,pq13,pq37,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq303957468361 : Nat.Prime 303957468361 :=
+  lucas_factors 11 [(2,3),(3,2),(5,1),(7,2),(13,1),(17,1),(77969,1)] ⟨pq2,pq3,pq5,pq7,pq13,pq17,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq356641641361 : Nat.Prime 356641641361 :=
+  lucas_factors 21 [(2,4),(3,3),(5,1),(17,1),(23,1),(37,1),(101,1),(113,1)] ⟨pq2,pq3,pq5,pq17,pq23,pq37,by norm_num1,pq113,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq494026946041 : Nat.Prime 494026946041 :=
+  lucas_factors 13 [(2,3),(3,1),(5,1),(83,1),(499,1),(99401,1)] ⟨pq2,pq3,pq5,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq526511408281 : Nat.Prime 526511408281 :=
+  lucas_factors 7 [(2,3),(3,1),(5,1),(11,1),(13,2),(23,1),(89,1),(1153,1)] ⟨pq2,pq3,pq5,pq11,pq13,pq23,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq539096783161 : Nat.Prime 539096783161 :=
+  lucas_factors 7 [(2,3),(3,1),(5,1),(13,1),(17,1),(509,1),(39937,1)] ⟨pq2,pq3,pq5,pq13,pq17,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq605441180401 : Nat.Prime 605441180401 :=
+  lucas_factors 26 [(2,4),(3,1),(5,2),(7,1),(73,1),(131,1),(7537,1)] ⟨pq2,pq3,pq5,pq7,pq73,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq698052650881 : Nat.Prime 698052650881 :=
+  lucas_factors 14 [(2,7),(3,1),(5,1),(13,1),(17,1),(61,1),(149,1),(181,1)] ⟨pq2,pq3,pq5,pq13,pq17,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq795223177321 : Nat.Prime 795223177321 :=
+  lucas_factors 14 [(2,3),(3,1),(5,1),(11,1),(13,1),(17,1),(89,1),(109,1),(281,1)] ⟨pq2,pq3,pq5,pq11,pq13,pq17,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq914721449881 : Nat.Prime 914721449881 :=
+  lucas_factors 11 [(2,3),(3,1),(5,1),(7,1),(83,1),(97,1),(135257,1)] ⟨pq2,pq3,pq5,pq7,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1256240888281 : Nat.Prime 1256240888281 :=
+  lucas_factors 39 [(2,3),(3,2),(5,1),(7,1),(17,1),(29,1),(37,1),(27329,1)] ⟨pq2,pq3,pq5,pq7,pq17,pq29,pq37,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1550435471521 : Nat.Prime 1550435471521 :=
+  lucas_factors 11 [(2,5),(3,1),(5,1),(13,1),(17,1),(83,1),(293,1),(601,1)] ⟨pq2,pq3,pq5,pq13,pq17,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq1818631539961 : Nat.Prime 1818631539961 :=
+  lucas_factors 7 [(2,3),(3,1),(5,1),(17,1),(23,1),(691,1),(56093,1)] ⟨pq2,pq3,pq5,pq17,pq23,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq2418436052761 : Nat.Prime 2418436052761 :=
+  lucas_factors 29 [(2,3),(3,1),(5,1),(7,1),(13,1),(17,2),(19,1),(53,1),(761,1)] ⟨pq2,pq3,pq5,pq7,pq13,pq17,pq19,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq2484329722201 : Nat.Prime 2484329722201 :=
+  lucas_factors 11 [(2,3),(3,2),(5,2),(83,1),(109,1),(373,1),(409,1)] ⟨pq2,pq3,pq5,by norm_num1,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq3014713114561 : Nat.Prime 3014713114561 :=
+  lucas_factors 17 [(2,6),(3,3),(5,1),(7,2),(29,1),(41,1),(53,1),(113,1)] ⟨pq2,pq3,pq5,pq7,pq29,pq41,by norm_num1,pq113,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq3045613188841 : Nat.Prime 3045613188841 :=
+  lucas_factors 7 [(2,3),(3,1),(5,1),(131,1),(157,1),(541,1),(2281,1)] ⟨pq2,pq3,pq5,by norm_num1,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq5121667335721 : Nat.Prime 5121667335721 :=
+  lucas_factors 7 [(2,3),(3,1),(5,1),(13,2),(17,1),(149,1),(179,1),(557,1)] ⟨pq2,pq3,pq5,pq13,pq17,by norm_num1,by norm_num1,by norm_num1,trivial⟩
+
+set_option maxRecDepth 40000 in
+private theorem pq5522257821121 : Nat.Prime 5522257821121 :=
+  lucas_factors 29 [(2,6),(3,1),(5,1),(17,1),(19,1),(113,1),(173,1),(911,1)] ⟨pq2,pq3,pq5,pq17,pq19,pq113,by norm_num1,by norm_num1,trivial⟩
+
+private theorem compact_path {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (r : ℕ) (xs : List ℕ)
+    (hp : (r::xs).foldr (fun q rest => q.Prime ∧ rest) True)
+    (ok : r∣p^4+1 ∧ (∀q∈r::xs, q≠2 ∧ q≠p) ∧
+      (r::xs).IsChain (fun q y=>y∣q+1) ∧
+      (let y := (r::xs).getLastD 0; 5∣y+1 ∨ (y≠5 ∧ 3∣y+1)) := by decide +kernel) : False := by
+  exact path_end pp p7 om pr flat r xs ok.1 (fun q h=>⟨fold_member _ hp q h,ok.2.1 q h⟩) ok.2.2.1 ok.2.2.2
 
 set_option maxRecDepth 40000 in
 set_option maxHeartbeats 10000000 in
-private theorem graph32 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+private theorem graphBlock0 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
     (pr : ∀q∈S,q.Prime ∧ q≠2)
     (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
-    (member : p∈([13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] : List ℕ)) : False := by
+    (member : p∈([7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
   simp only [List.mem_cons,List.not_mem_nil,or_false] at member
-  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · apply path_end pp p7 om pr flat 14281 [37,19] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 17 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 17 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 56275441 [28137721,67,17] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl|rfl|rfl
-    · exact ⟨pq56275441,by decide,by decide⟩
-    · exact ⟨pq28137721,by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 4201 [11] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 17 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 241 [11] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 15410832361 [7705416181,3852708091,6619] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl|rfl|rfl
-    · exact ⟨pq15410832361,by decide,by decide⟩
-    · exact ⟨pq7705416181,by decide,by decide⟩
-    · exact ⟨pq3852708091,by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 137 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 4153 [67,17] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 41 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 67877332801 [33938666401,16969333201,137] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl|rfl|rfl
-    · exact ⟨pq67877332801,by decide,by decide⟩
-    · exact ⟨pq33938666401,by decide,by decide⟩
-    · exact ⟨pq16969333201,by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 227165634841 [3709] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨pq227165634841,by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 41 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 34033 [11] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 236150096041 [16867864003,19] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl|rfl
-    · exact ⟨pq236150096041,by decide,by decide⟩
-    · exact ⟨pq16867864003,by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 93553 [29] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 89 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 269707666801 [19] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨pq269707666801,by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 17 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 457 [229] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 241 [11] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 779353 [47] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨pq779353,by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 17 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 3001 [19] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 41 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 73 [37,19] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 37537 [137] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 303073 [151537,17] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl|rfl
-    · exact ⟨pq303073,by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 18257 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 17 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
-  · apply path_end pp p7 om pr flat 36713 [] (by decide +kernel) _ (by decide +kernel) (by decide +kernel)
-    intro x hx
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl
-    · exact ⟨(by norm_num1),by decide,by decide⟩
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 1201 [601,43,11] ⟨by norm_num1,by norm_num1,by norm_num1,pq11,trivial⟩
+  · exact row 7321 [523,131] ⟨by norm_num1,by norm_num1,by norm_num1,trivial⟩
+  · exact row 14281 [37,19] ⟨by norm_num1,pq37,pq19,trivial⟩
+  · exact row 41761 [19] ⟨by norm_num1,pq19,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 139921 [43,11] ⟨by norm_num1,by norm_num1,pq11,trivial⟩
+  · exact row 353641 [151,19] ⟨pq353641,by norm_num1,pq19,trivial⟩
+  · exact row 409 [] ⟨by norm_num1,trivial⟩
+  · exact row 89 [] ⟨by norm_num1,trivial⟩
+  · exact row 137 [] ⟨pq137,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 25153 [12577,19] ⟨by norm_num1,by norm_num1,pq19,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 6922921 [37,19] ⟨pq6922921,pq37,pq19,trivial⟩
+  · exact row 10753 [19] ⟨by norm_num1,pq19,trivial⟩
+  · exact row 12705841 [50023,37,19] ⟨pq12705841,by norm_num1,pq37,pq19,trivial⟩
+  · exact row 14199121 [144889] ⟨pq14199121,by norm_num1,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window0 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 0 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock1 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 281 [] ⟨by norm_num1,trivial⟩
+  · exact row 233 [] ⟨by norm_num1,trivial⟩
+  · exact row 89 [] ⟨by norm_num1,trivial⟩
+  · exact row 56275441 [28137721,67,17] ⟨pq56275441,pq28137721,by norm_num1,pq17,trivial⟩
+  · exact row 4201 [11] ⟨by norm_num1,pq11,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 81523681 [8821,11] ⟨pq81523681,by norm_num1,pq11,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 113 [] ⟨pq113,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 617 [] ⟨by norm_num1,trivial⟩
+  · exact row 7001 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 113 [] ⟨pq113,trivial⟩
+  · exact row 601 [43,11] ⟨by norm_num1,by norm_num1,pq11,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 769 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 301993 [11] ⟨pq301993,pq11,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window50 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 50 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock2 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 257 [] ⟨by norm_num1,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
+  · exact row 784119601 [56008543,1750267,347] ⟨pq784119601,pq56008543,pq1750267,by norm_num1,trivial⟩
+  · exact row 241 [11] ⟨by norm_num1,pq11,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 977 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 137 [] ⟨pq137,trivial⟩
+  · exact row 809 [] ⟨by norm_num1,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
+  · exact row 1984563001 [1327,83] ⟨pq1984563001,by norm_num1,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 30593 [] ⟨by norm_num1,trivial⟩
+  · exact row 241 [11] ⟨by norm_num1,pq11,trivial⟩
+  · exact row 569 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 353 [] ⟨by norm_num1,trivial⟩
+  · exact row 25673 [] ⟨by norm_num1,trivial⟩
+  · exact row 33937 [71] ⟨by norm_num1,by norm_num1,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window100 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 100 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock3 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 2897 [] ⟨by norm_num1,trivial⟩
+  · exact row 4798962481 [8929] ⟨pq4798962481,by norm_num1,trivial⟩
+  · exact row 5049019561 [1789] ⟨pq5049019561,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 6448958881 [37,19] ⟨pq6448958881,pq37,pq19,trivial⟩
+  · exact row 10771417 [769387,192347] ⟨pq10771417,pq769387,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 7763701441 [283,71] ⟨pq7763701441,by norm_num1,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 39089 [] ⟨by norm_num1,trivial⟩
+  · exact row 54217 [27109] ⟨by norm_num1,by norm_num1,trivial⟩
+  · exact row 2657 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 1489 [] ⟨by norm_num1,trivial⟩
+  · exact row 137 [] ⟨pq137,trivial⟩
+  · exact row 3769 [] ⟨by norm_num1,trivial⟩
+  · exact row 15410832361 [7705416181,3852708091,6619] ⟨pq15410832361,pq7705416181,pq3852708091,by norm_num1,trivial⟩
+  · exact row 137 [] ⟨pq137,trivial⟩
+  · exact row 17253574561 [79] ⟨pq17253574561,by norm_num1,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window150 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 150 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock4 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 977 [] ⟨by norm_num1,trivial⟩
+  · exact row 81649 [] ⟨by norm_num1,trivial⟩
+  · exact row 20321481601 [199] ⟨pq20321481601,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 22977034081 [11488517041,39937,19] ⟨pq22977034081,pq11488517041,by norm_num1,pq19,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 26321586241 [1841443,11] ⟨pq26321586241,pq1841443,pq11,trivial⟩
+  · exact row 28124567281 [631,79] ⟨pq28124567281,by norm_num1,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 401 [] ⟨by norm_num1,trivial⟩
+  · exact row 32006777041 [16003388521,11] ⟨pq32006777041,pq16003388521,pq11,trivial⟩
+  · exact row 6353 [] ⟨by norm_num1,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
+  · exact row 37409056921 [30513097,11] ⟨pq37409056921,pq30513097,pq11,trivial⟩
+  · exact row 449 [] ⟨by norm_num1,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 25657 [12829] ⟨by norm_num1,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window200 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 200 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock5 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 4153 [67,17] ⟨by norm_num1,by norm_num1,pq17,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 67877332801 [33938666401,16969333201,137] ⟨pq67877332801,pq33938666401,pq16969333201,pq137,trivial⟩
+  · exact row 70601170681 [349] ⟨pq70601170681,by norm_num1,trivial⟩
+  · exact row 953 [] ⟨by norm_num1,trivial⟩
+  · exact row 26113 [11] ⟨by norm_num1,pq11,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 81569 [] ⟨by norm_num1,trivial⟩
+  · exact row 85470037801 [67,17] ⟨pq85470037801,by norm_num1,pq17,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 59417 [] ⟨by norm_num1,trivial⟩
+  · exact row 105032736121 [164299] ⟨pq105032736121,by norm_num1,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window250 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 250 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock6 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 69497 [] ⟨by norm_num1,trivial⟩
+  · exact row 120737471401 [19] ⟨pq120737471401,pq19,trivial⟩
+  · exact row 2377 [29] ⟨by norm_num1,pq29,trivial⟩
+  · exact row 133624337761 [1867,467] ⟨pq133624337761,by norm_num1,by norm_num1,trivial⟩
+  · exact row 521 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 2273 [] ⟨by norm_num1,trivial⟩
+  · exact row 313 [157,79] ⟨by norm_num1,by norm_num1,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 167690566321 [27793,1069] ⟨pq167690566321,by norm_num1,by norm_num1,trivial⟩
+  · exact row 174853916161 [3511,439] ⟨pq174853916161,by norm_num1,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 409 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 113 [] ⟨pq113,trivial⟩
+  · exact row 216298456921 [108149228461,11] ⟨pq216298456921,pq108149228461,pq11,trivial⟩
+  · exact row 227165634841 [3709] ⟨pq227165634841,by norm_num1,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window300 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 300 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock7 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 34033 [11] ⟨by norm_num1,pq11,trivial⟩
+  · exact row 236150096041 [16867864003,19] ⟨pq236150096041,pq16867864003,pq19,trivial⟩
+  · exact row 93553 [29] ⟨by norm_num1,pq29,trivial⟩
+  · exact row 89 [] ⟨by norm_num1,trivial⟩
+  · exact row 269707666801 [19] ⟨pq269707666801,pq19,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 137 [] ⟨pq137,trivial⟩
+  · exact row 7057 [3529] ⟨by norm_num1,by norm_num1,trivial⟩
+  · exact row 1553 [] ⟨by norm_num1,trivial⟩
+  · exact row 303957468361 [43,11] ⟨pq303957468361,by norm_num1,pq11,trivial⟩
+  · exact row 1289 [] ⟨by norm_num1,trivial⟩
+  · exact row 24097 [12049] ⟨by norm_num1,by norm_num1,trivial⟩
+  · exact row 929 [] ⟨by norm_num1,trivial⟩
+  · exact row 356641641361 [283,71] ⟨pq356641641361,by norm_num1,by norm_num1,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 132961 [19] ⟨by norm_num1,pq19,trivial⟩
+  · exact row 929 [] ⟨by norm_num1,trivial⟩
+  · exact row 3449 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window350 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 350 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock8 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 31649 [] ⟨by norm_num1,trivial⟩
+  · exact row 89 [] ⟨by norm_num1,trivial⟩
+  · exact row 494026946041 [44838169] ⟨pq494026946041,pq44838169,trivial⟩
+  · exact row 461393 [] ⟨pq461393,trivial⟩
+  · exact row 526511408281 [4315667281,2157833641,23] ⟨pq526511408281,pq4315667281,pq2157833641,pq23,trivial⟩
+  · exact row 539096783161 [38506913083,19] ⟨pq539096783161,pq38506913083,pq19,trivial⟩
+  · exact row 3209 [] ⟨by norm_num1,trivial⟩
+  · exact row 89 [] ⟨by norm_num1,trivial⟩
+  · exact row 1993 [997,499] ⟨by norm_num1,by norm_num1,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 605441180401 [37,19] ⟨pq605441180401,pq37,pq19,trivial⟩
+  · exact row 68281 [34141,43,11] ⟨by norm_num1,by norm_num1,by norm_num1,pq11,trivial⟩
+  · exact row 113 [] ⟨pq113,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 698052650881 [2080423,19] ⟨pq698052650881,pq2080423,pq19,trivial⟩
+  · exact row 1433 [] ⟨by norm_num1,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window400 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 400 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock9 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 953 [] ⟨by norm_num1,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
+  · exact row 795223177321 [19] ⟨pq795223177321,pq19,trivial⟩
+  · exact row 353 [] ⟨by norm_num1,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 233 [] ⟨by norm_num1,trivial⟩
+  · exact row 914721449881 [499] ⟨pq914721449881,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 929 [] ⟨by norm_num1,trivial⟩
+  · exact row 1601 [] ⟨by norm_num1,trivial⟩
+  · exact row 457 [229] ⟨by norm_num1,by norm_num1,trivial⟩
+  · exact row 241 [11] ⟨by norm_num1,pq11,trivial⟩
+  · exact row 779353 [47] ⟨pq779353,by norm_num1,trivial⟩
+  · exact row 137 [] ⟨pq137,trivial⟩
+  · exact row 597769 [] ⟨pq597769,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
+  · exact row 3473912713 [1736956357,1156429] ⟨pq3473912713,pq1736956357,pq1156429,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window450 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 450 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock10 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 1256240888281 [379] ⟨pq1256240888281,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 2393 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 257 [] ⟨by norm_num1,trivial⟩
+  · exact row 1297 [11] ⟨by norm_num1,pq11,trivial⟩
+  · exact row 15737 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 1297 [11] ⟨by norm_num1,pq11,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 2441 [] ⟨by norm_num1,trivial⟩
+  · exact row 13001 [] ⟨by norm_num1,trivial⟩
+  · exact row 1550435471521 [110745390823,13843173853,6921586927,432599183] ⟨pq1550435471521,pq110745390823,pq13843173853,pq6921586927,pq432599183,trivial⟩
+  · exact row 40429537 [23] ⟨pq40429537,pq23,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 617 [] ⟨by norm_num1,trivial⟩
+  · exact row 1818631539961 [735949] ⟨pq1818631539961,pq735949,trivial⟩
+  · exact row 28433 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window500 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 500 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock11 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531, 1543] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 3217 [1609] ⟨by norm_num1,by norm_num1,trivial⟩
+  · exact row 155201 [] ⟨by norm_num1,trivial⟩
+  · exact row 17929 [] ⟨by norm_num1,trivial⟩
+  · exact row 6256405153 [26449] ⟨pq6256405153,by norm_num1,trivial⟩
+  · exact row 449 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 113 [] ⟨pq113,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 6722971513 [19] ⟨pq6722971513,pq19,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 2418436052761 [2239] ⟨pq2418436052761,by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 1721 [] ⟨by norm_num1,trivial⟩
+  · exact row 2484329722201 [37,19] ⟨pq2484329722201,pq37,pq19,trivial⟩
+  · exact row 201209 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window550 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 550 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock12 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597, 1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663, 1667, 1669] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 1657 [829] ⟨by norm_num1,by norm_num1,trivial⟩
+  · exact row 401 [] ⟨by norm_num1,trivial⟩
+  · exact row 3014713114561 [139] ⟨pq3014713114561,by norm_num1,trivial⟩
+  · exact row 3045613188841 [43,11] ⟨pq3045613188841,by norm_num1,pq11,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 281 [] ⟨by norm_num1,trivial⟩
+  · exact row 21169 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 1817177 [] ⟨pq1817177,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 233 [] ⟨by norm_num1,trivial⟩
+  · exact row 457 [229] ⟨by norm_num1,by norm_num1,trivial⟩
+  · exact row 15217 [1087,17] ⟨by norm_num1,by norm_num1,pq17,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 3001 [19] ⟨by norm_num1,pq19,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window600 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 600 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock13 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([1693, 1697, 1699, 1709, 1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 37537 [137] ⟨by norm_num1,pq137,trivial⟩
+  · exact row 303073 [151537,17] ⟨pq303073,by norm_num1,pq17,trivial⟩
+  · exact row 18257 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 36713 [] ⟨by norm_num1,trivial⟩
+  · exact row 60257 [] ⟨by norm_num1,trivial⟩
+  · exact row 389569 [] ⟨pq389569,trivial⟩
+  · exact row 3457 [19] ⟨by norm_num1,pq19,trivial⟩
+  · exact row 109609 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 5121667335721 [37,19] ⟨pq5121667335721,pq37,pq19,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 5522257821121 [1768321,617] ⟨pq5522257821121,pq1768321,by norm_num1,trivial⟩
+  · exact row 41 [] ⟨pq41,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window650 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 650 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 10000000 in
+private theorem graphBlock14 {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q))
+    (member : p∈([1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901, 1907, 1913, 1931, 1933, 1949, 1951, 1973, 1979, 1987, 1993, 1997, 1999] : List ℕ)) : False := by
+  have row := @compact_path p m S pp p7 om pr flat
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at member
+  rcases member with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 563081 [] ⟨pq563081,trivial⟩
+  · exact row 1873513 [19] ⟨pq1873513,pq19,trivial⟩
+  · exact row 313 [157,79] ⟨by norm_num1,by norm_num1,by norm_num1,trivial⟩
+  · exact row 113 [] ⟨pq113,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 54673 [27337,13669] ⟨by norm_num1,by norm_num1,by norm_num1,trivial⟩
+  · exact row 281 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 686009 [] ⟨pq686009,trivial⟩
+  · exact row 589932817 [213589] ⟨pq589932817,by norm_num1,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
+  · exact row 131849 [] ⟨by norm_num1,trivial⟩
+  · exact row 404715001 [202357501,101178751,790459] ⟨pq404715001,pq202357501,pq101178751,pq790459,trivial⟩
+  · exact row 409 [] ⟨by norm_num1,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 73 [37,19] ⟨pq73,pq37,pq19,trivial⟩
+  · exact row 17 [] ⟨pq17,trivial⟩
+  · exact row 569 [] ⟨by norm_num1,trivial⟩
 
-set_option maxRecDepth 12000 in
-private theorem window700 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 700 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock0 : (List.range' 7 82).all (fun p => decide (p∈([7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window750 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 750 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock1 : (List.range' 89 104).all (fun p => decide (p∈([89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window800 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 800 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock2 : (List.range' 193 118).all (fun p => decide (p∈([193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window850 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 850 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock3 : (List.range' 311 122).all (fun p => decide (p∈([311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window900 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 900 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock4 : (List.range' 433 136).all (fun p => decide (p∈([433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window950 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 950 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock5 : (List.range' 569 114).all (fun p => decide (p∈([569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window1000 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1000 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock6 : (List.range' 683 144).all (fun p => decide (p∈([683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window1050 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1050 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock7 : (List.range' 827 144).all (fun p => decide (p∈([827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window1100 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1100 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock8 : (List.range' 971 126).all (fun p => decide (p∈([971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window1150 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1150 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock9 : (List.range' 1097 152).all (fun p => decide (p∈([1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window1200 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1200 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock10 : (List.range' 1249 174).all (fun p => decide (p∈([1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window1250 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1250 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock11 : (List.range' 1423 126).all (fun p => decide (p∈([1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531, 1543] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window1300 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1300 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock12 : (List.range' 1549 144).all (fun p => decide (p∈([1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597, 1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663, 1667, 1669] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window1350 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1350 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock13 : (List.range' 1693 168).all (fun p => decide (p∈([1693, 1697, 1699, 1709, 1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window1400 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1400 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
+set_option maxRecDepth 10000 in
+private theorem coverBlock14 : (List.range' 1861 139).all (fun p => decide (p∈([1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901, 1907, 1913, 1931, 1933, 1949, 1951, 1973, 1979, 1987, 1993, 1997, 1999] : List ℕ)) ||
+    ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem window1450 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1450 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 12000 in
-private theorem window1500 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1500 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 12000 in
-private theorem window1550 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1550 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 12000 in
-private theorem window1600 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1600 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 12000 in
-private theorem window1650 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1650 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 12000 in
-private theorem window1700 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1700 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 12000 in
-private theorem window1750 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1750 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 12000 in
-private theorem window1800 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1800 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 12000 in
-private theorem window1850 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1850 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 12000 in
-private theorem window1900 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1900 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 12000 in
-private theorem window1950 :
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  (List.range' 1950 50).all (fun x => (x<7 || x∈[13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] || ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)) || good x)=true := by decide +kernel
-
-set_option maxRecDepth 120000 in
-set_option maxHeartbeats 4000000 in
-/-- The integer allocation test isolates only 32 primes below 2000. -/
-theorem split {p : ℕ} (p7 : 7≤p) (sm : p<2000) (pp : p.Prime) :
-    p∈([13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721] : List ℕ) ∨
-    ∀e, e∣p^4 → ∀s : ℕ, p^4+1≤2^s*e → 4*(2^s*e)≤5*p^4 →
-      ∀d,d∣p^4/e → 1<d → 5*(p^4/e)*2^(Nat.log 2 d)<4*2^s*d := by
-  let L : List ℕ := [13,19,53,103,107,151,211,419,421,599,601,607,821,823,827,829,839,853,857,859,1201,1213,1217,1657,1663,1667,1669,1693,1697,1699,1709,1721]
-  change p∈L ∨ _
-  by_cases pl : p∈L
-  · exact Or.inl pl
-  right
-  let good (x : ℕ) := (List.range 5).all fun j=>
-    let s := Nat.log2 (x^(4-j))+1
-    5*x^4 < 4*2^s*x^j || (List.range (5-j)).all fun v=>
-      v==0 || 5*x^(4-j)*2^(Nat.log2 (x^v)) < 4*2^s*x^v
-  let reject (x : ℕ) := ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<x && x%d==0)
-  let test := fun x : ℕ => (x<7 || x∈L || reject x) || good x
-  have use (n : ℕ) (lo : n≤p) (hi : p<n+50) (cert : (List.range' n 50).all test=true) :
-      test p=true := List.all_eq_true.mp cert p (List.mem_range'.mpr ⟨p-n,by omega,by simp; omega⟩)
-  let j := p/50
-  have jl : j≤39 := by dsimp [j]; omega
-  have lo : 50*j≤p := by dsimp [j]; omega
-  have hi : p<50*j+50 := by dsimp [j]; omega
-  have chk : test p=true := by
-    apply use (50*j) lo hi
-    interval_cases j
-    · exact window0
-    · exact window50
-    · exact window100
-    · exact window150
-    · exact window200
-    · exact window250
-    · exact window300
-    · exact window350
-    · exact window400
-    · exact window450
-    · exact window500
-    · exact window550
-    · exact window600
-    · exact window650
-    · exact window700
-    · exact window750
-    · exact window800
-    · exact window850
-    · exact window900
-    · exact window950
-    · exact window1000
-    · exact window1050
-    · exact window1100
-    · exact window1150
-    · exact window1200
-    · exact window1250
-    · exact window1300
-    · exact window1350
-    · exact window1400
-    · exact window1450
-    · exact window1500
-    · exact window1550
-    · exact window1600
-    · exact window1650
-    · exact window1700
-    · exact window1750
-    · exact window1800
-    · exact window1850
-    · exact window1900
-    · exact window1950
-  have nr : reject p = false := by
-    by_contra! y
-    have existsD := List.any_eq_true.mp (Bool.eq_true_of_not_eq_false y)
-    obtain ⟨d,_,ev⟩ := existsD
-    simp only [Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at ev
-    have div := (Nat.dvd_prime pp).mp (Nat.dvd_of_mod_eq_zero ev.2)
-    omega
-  have nb : ¬p<7 := by omega
-  simp only [test,nb,pl,decide_false,nr,Bool.false_or] at chk
-  simp only [good,Nat.log2_eq_log_two] at chk
-  intro e ed s lo lim d dd d1
-  obtain ⟨j,j4,rfl⟩ := (Nat.dvd_prime_pow pp).mp ed
-  have prod : p^(4-j)*p^j=p^4 := by rw [←pow_add]; congr 1; omega
-  have dj : p^4/p^j=p^(4-j) := by rw [←prod,Nat.mul_div_cancel _ (pow_pos pp.pos _)]
-  rw [dj] at dd ⊢
-  obtain ⟨v,vhi,rfl⟩ := (Nat.dvd_prime_pow pp).mp dd
-  have vn : v≠0 := by rintro rfl; simp at d1
-  have pow : p^(4-j)<2^s := by
-    apply Nat.lt_of_mul_lt_mul_right
-    calc p^(4-j)*p^j=p^4 := prod
-       _ < 2^s*p^j := by omega
-  have sp : Nat.log 2 (p^(4-j))+1 ≤ s :=
-    (Nat.log_lt_of_lt_pow (by positivity) pow)
-  have powle := Nat.pow_le_pow_right (by decide : 0<2) sp
-  have cj := List.all_eq_true.mp chk j (List.mem_range.mpr (by omega))
-  have hi : ¬5*p^4<4*2^(Nat.log 2 (p^(4-j))+1)*p^j := by
-    have u := Nat.mul_le_mul_right (p^j) (Nat.mul_le_mul_left 4 powle)
-    nlinarith only [u,lim]
-  change (decide (5*p^4<4*2^(Nat.log 2 (p^(4-j))+1)*p^j) || _) = true at cj
-  simp only [hi,decide_false,Bool.false_or] at cj
-  have cv := List.all_eq_true.mp cj v (List.mem_range.mpr (by omega))
-  change ((v==0) || decide (_<4*2^(Nat.log 2 (p^(4-j))+1)*p^v))=true at cv
-  simp only [beq_eq_false_iff_ne.mpr vn,Bool.false_or,decide_eq_true_eq] at cv
-  exact cv.trans_le (Nat.mul_le_mul_right (p^v) (Nat.mul_le_mul_left 4 powle))
-
-/-- Every prime fourth-power core in the finite range except five has a
-uniform binary-exponent bound. The dual allocation disposes of all but
-32 cases, and their ordinary prime paths are contradictory. -/
-theorem small_bound {p m l : ℕ} {S : Finset ℕ} (sm : p<2000) (p7 : 7≤p) (pp : p.Prime)
-    (idx : m=2*l+1) (ordinary : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣p^4)
-    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q)) :
-    l < max 6 (Nat.clog 2 (16*(p^4)^2)) := by
-  rcases split p7 sm pp with listed|avoid
-  · exact (graph32 pp p7 (by exact ⟨l,by omega⟩) (fun q h=>⟨(ordinary q h).1,(ordinary q h).2.1⟩) flat listed).elim
-  · have c3 := (Nat.coprime_primes pp Nat.prime_three).mpr (by omega : p≠3)
-    have c5 := (Nat.coprime_primes pp Nat.prime_five).mpr (by omega : p≠5)
-    have cop : (p^4).Coprime 15 := (c3.mul_right c5).pow_left 4
-    exact OMA.GeneralComponent.two_component_bound idx (pow_pos pp.pos _) (by omega) cop avoid ordinary flat
+/-- Every ordinary prime path in this entire finite range collides with the seed
+supply at three or five, independently of the binary exponent. -/
+theorem small_impossible {p m : ℕ} {S : Finset ℕ} (pp : p.Prime) (p7 : 7≤p) (sm : p<2000) (om : Odd m)
+    (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q)) : False := by
+  have use (n m : ℕ) (L : List ℕ) (lo : n≤p) (hi : p<n+m)
+      (cert : (List.range' n m).all (fun p => decide (p∈L) ||
+        ([2,3,5,7,11,13,17,19,23,29,31,37,41,43] : List ℕ).any (fun d=>1<d && d<p && p%d==0))=true) : p∈L := by
+    have loc : p∈List.range' n m := List.mem_range'.mpr ⟨p-n,by omega,by simp; omega⟩
+    have found := List.all_eq_true.mp cert p loc
+    rcases Bool.or_eq_true_iff.mp found with here|bad
+    · exact of_decide_eq_true here
+    · obtain ⟨d,_,ev⟩ := List.any_eq_true.mp bad
+      simp only [Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at ev
+      rcases (Nat.dvd_prime pp).mp (Nat.dvd_of_mod_eq_zero ev.2) with h|h <;> omega
+  by_cases hi0 : p<89
+  · exact graphBlock0 pp p7 om pr flat (use 7 82 _ (by omega) (by omega) coverBlock0)
+  by_cases hi1 : p<193
+  · exact graphBlock1 pp p7 om pr flat (use 89 104 _ (by omega) (by omega) coverBlock1)
+  by_cases hi2 : p<311
+  · exact graphBlock2 pp p7 om pr flat (use 193 118 _ (by omega) (by omega) coverBlock2)
+  by_cases hi3 : p<433
+  · exact graphBlock3 pp p7 om pr flat (use 311 122 _ (by omega) (by omega) coverBlock3)
+  by_cases hi4 : p<569
+  · exact graphBlock4 pp p7 om pr flat (use 433 136 _ (by omega) (by omega) coverBlock4)
+  by_cases hi5 : p<683
+  · exact graphBlock5 pp p7 om pr flat (use 569 114 _ (by omega) (by omega) coverBlock5)
+  by_cases hi6 : p<827
+  · exact graphBlock6 pp p7 om pr flat (use 683 144 _ (by omega) (by omega) coverBlock6)
+  by_cases hi7 : p<971
+  · exact graphBlock7 pp p7 om pr flat (use 827 144 _ (by omega) (by omega) coverBlock7)
+  by_cases hi8 : p<1097
+  · exact graphBlock8 pp p7 om pr flat (use 971 126 _ (by omega) (by omega) coverBlock8)
+  by_cases hi9 : p<1249
+  · exact graphBlock9 pp p7 om pr flat (use 1097 152 _ (by omega) (by omega) coverBlock9)
+  by_cases hi10 : p<1423
+  · exact graphBlock10 pp p7 om pr flat (use 1249 174 _ (by omega) (by omega) coverBlock10)
+  by_cases hi11 : p<1549
+  · exact graphBlock11 pp p7 om pr flat (use 1423 126 _ (by omega) (by omega) coverBlock11)
+  by_cases hi12 : p<1693
+  · exact graphBlock12 pp p7 om pr flat (use 1549 144 _ (by omega) (by omega) coverBlock12)
+  by_cases hi13 : p<1861
+  · exact graphBlock13 pp p7 om pr flat (use 1693 168 _ (by omega) (by omega) coverBlock13)
+  exact graphBlock14 pp p7 om pr flat (use 1861 139 _ (by omega) (by omega) coverBlock14)
 
 end OMA.QuarticFinite
 
+/- The finite divisor paths and the uniform large-prime estimate leave the
+single possible fourth-power core 625. -/
 namespace OMA.QuarticBound
 open Finset
 
-/-- The forced divisor paths, the large-prime gap, and the exceptional
-625 component together give a bound independent of the binary exponent. -/
-theorem bound {p m l : ℕ} (pp : p.Prime) (p2 : p≠2) (idx : m=2*l+1)
+/-- Every balanced odd prime fourth-power core in this binary class is 625. -/
+theorem only_five {p m l : ℕ} (pp : p.Prime) (p2 : p≠2) (idx : m=2*l+1)
     {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ q≠p)
-    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q)) :
-    l < max 30 (Nat.clog 2 (16*(p^4)^2)) := by
-  have om : Odd m := ⟨l,idx⟩
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q)) : p=5 := by
   have pair q (h : q∈S) := And.intro (ord q h).1 (ord q h).2.1
   have off : p∉S := fun h=>(ord p h).2.2 rfl
-  by_cases large : 2000≤p
-  · exact (OMA.CoreGapArithmetic.large_prime_impossible pp (by decide : 2≤4) large idx ord flat).elim
+  have om : Odd m := ⟨l,by omega⟩
+  by_contra five
+  by_cases big : 2000≤p
+  · exact OMA.CoreGapArithmetic.large_prime_impossible pp (by decide : 2≤4) big idx ord flat
   by_cases three : p=3
   · subst p
-    exact (OMA.QuarticFinite.three om pair off flat).elim
-  by_cases five : p=5
-  · subst p
-    exact (OMA.FiveQuartic.cut idx pair off flat).trans_le (le_max_left ..)
+    exact OMA.QuarticFinite.three om pair off flat
   have p7 : 7≤p := by
     by_contra! sm
     interval_cases p <;> norm_num at *
-  have cop q (h : q∈S) : ¬q∣p^4 := fun d=>(ord q h).2.2
-    ((Nat.prime_dvd_prime_iff_eq (ord q h).1 pp).mp ((ord q h).1.dvd_of_dvd_pow d))
-  have cutoff := OMA.QuarticFinite.small_bound (by omega) p7 pp idx
-    (fun q h=>⟨(ord q h).1,(ord q h).2.1,cop q h⟩) flat
+  exact OMA.QuarticFinite.small_impossible pp p7 (by omega) om pair flat
+
+/-- The Gaussian component bounds at 625 give an absolute bound on its index. -/
+theorem absolute {p m l : ℕ} (pp : p.Prime) (p2 : p≠2) (idx : m=2*l+1)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ q≠p)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q)) : l<30 := by
+  obtain rfl := only_five pp p2 idx ord flat
+  exact OMA.FiveQuartic.cut idx (fun q h=>⟨(ord q h).1,(ord q h).2.1⟩)
+    (fun h=>(ord 5 h).2.2 rfl) flat
+
+/-- The bound in the uniform prime-power format. -/
+theorem bound {p m l : ℕ} (pp : p.Prime) (p2 : p≠2) (idx : m=2*l+1)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ q≠p)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q)) :
+    l < max 30 (Nat.clog 2 (16*(p^4)^2)) :=
+  (absolute pp p2 idx ord flat).trans_le (le_max_left ..)
+
+/-- The binary exponent is at most 118 for all odd prime fourth-power cores. -/
+theorem exponent {p m l : ℕ} (pp : p.Prime) (p2 : p≠2) (idx : m=2*l+1)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ q≠p)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q)) : 2*m≤118 := by
+  have h := absolute pp p2 idx ord flat
   omega
 
 end OMA.QuarticBound
+
+/- Exact fourth-power direct successors. Wall's known unitary perfect number
+has binary exponent 18 and realizes both values. -/
+namespace OMA.QuarticExact
+open Finset OMA.LayerBudget
+
+/-- A finite ordinary prime subtree cannot consume more twos than the binary budget. -/
+private theorem binary_budget {m : ℕ} {A S : Finset ℕ}
+    (pr : ∀q∈S,q.Prime ∧ q≠2) (sub : A⊆S) (spent : 2^(2*m+2)∣626*(∏q∈A,(q+1)))
+    (flat : (4^m+1)*626*(∏q∈S,(q+1))=2^(2*m+1)*5^4*(∏q∈S,q)) : False := by
+  have dv := spent.trans (Nat.mul_dvd_mul_left 626 (prod_dvd_prod_of_subset A S (fun q : ℕ=>q+1) sub))
+  have full : 2^(2*m+2)∣(4^m+1)*626*(∏q∈S,(q+1)) := by rw [Nat.mul_assoc]; exact dv.mul_left _
+  rw [flat,Nat.mul_assoc] at full
+  have cop : Nat.Coprime (2^(2*m+2)) (5^4*(∏q∈S,q)) := by
+    apply Nat.Coprime.pow_left
+    exact Nat.Coprime.mul_right (by decide) (Nat.Coprime.prod_right (fun q h=>
+      (Nat.coprime_primes Nat.prime_two (pr q h).1).mpr (pr q h).2.symm))
+  have lower := Nat.le_of_dvd (Nat.two_pow_pos (2*m+1)) (cop.dvd_of_dvd_mul_right full)
+  exact (Nat.not_lt_of_ge lower) (Nat.pow_lt_pow_right (by decide : 1<2) (by omega))
+
+private theorem five_budget {m : ℕ} {A S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (off : 5∉S) (sub : A⊆S) (spent : 5^5∣(4^m+1)*(∏q∈A,(q+1)))
+    (flat : (4^m+1)*626*(∏q∈S,(q+1))=2^(2*m+1)*5^4*(∏q∈S,q)) : False := by
+  have dv := spent.trans (Nat.mul_dvd_mul_left _ (prod_dvd_prod_of_subset A S (fun q : ℕ=>q+1) sub))
+  have full := dv.mul_left 626
+  have eq : 626*((4^m+1)*(∏q∈S,(q+1)))=5^4*(2^(2*m+1)*(∏q∈S,q)) := by linear_combination flat
+  rw [eq] at full
+  have cop : Nat.Coprime (5^5) (2^(2*m+1)*(∏q∈S,q)) := by
+    apply Nat.Coprime.pow_left
+    apply Nat.Coprime.mul_right ((by decide : Nat.Coprime 5 2).pow_right _)
+    exact Nat.Coprime.prod_right (fun q h=>(Nat.coprime_primes Nat.prime_five (pr q h).1).mpr (fun e=>off (e.symm ▸ h)))
+  exact (by decide : ¬5^5∣5^4) (cop.dvd_of_dvd_mul_right full)
+
+set_option maxRecDepth 30000 in
+/-- The finite binary index remaining at 625 is precisely nine. -/
+private theorem small_index {m l : ℕ} (idx : m=2*l+1) (hi : l<30)
+    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : 5∉S)
+    (flat : (4^m+1)*626*(∏q∈S,(q+1))=2^(2*m+1)*5^4*(∏q∈S,q)) : m=9 := by
+  have ker (q : ℕ) (qp : q.Prime) (dv : q∣5^4) : q∈({5}:Finset ℕ) := mem_singleton.mpr
+    ((Nat.prime_dvd_prime_iff_eq qp Nat.prime_five).mp (qp.dvd_of_dvd_pow dv))
+  obtain ⟨step,seed,unique,sep,sq,edgeSq,fixed,_⟩ := Generic.facts pr ker flat
+  have born {q : ℕ} (pq : q.Prime) (ok : q≠2 ∧ q≠5) (dv : q∣4^m+1) : q∈S :=
+    seed q pq ok.1 (by simpa using ok.2) dv
+  have edge {q r : ℕ} (rp : r.Prime) (ok : r≠2 ∧ r≠5) (qs : q∈S) (dv : r∣q+1) : r∈S :=
+    step r rp ok.1 (by simpa using ok.2) q qs dv
+  have collision {r x y : ℕ} (rp : r.Prime) (ok : r≠2 ∧ r≠5) (xy : x≠y)
+      (xs : x∈S) (ys : y∈S) (dx : r∣x+1) (dy : r∣y+1) : False :=
+    xy (unique r rp ok.1 (by simpa using ok.2) x xs y ys dx dy)
+  have repeatEdge {r x : ℕ} (rp : r.Prime) (ok : r≠2 ∧ r≠5) (xs : x∈S) (dx : r*r∣x+1) : False :=
+    edgeSq r rp ok.1 (by simpa using ok.2) x xs dx
+  have repeatRoot {r : ℕ} (rp : r.Prime) (ok : r≠2 ∧ r≠5) (dx : r*r∣4^m+1) : False :=
+    sq r rp ok.1 (by simpa using ok.2) dx
+  have crossing {r x : ℕ} (rp : r.Prime) (ok : r≠2 ∧ r≠5) (dx : r∣4^m+1) (xs : x∈S) (dv : r∣x+1) : False :=
+    sep r rp ok.1 (by simpa using ok.2) dx x xs dv
+  have fixed313 := fixed 313 (by norm_num1) (by decide) (by decide) (by decide)
+  have fixed157 := edge (r:=157) (by norm_num1) (by decide) fixed313 (by decide)
+  have fixed79 := edge (r:=79) (by norm_num1) (by decide) fixed157 (by decide)
+  subst m
+  interval_cases l
+  · exfalso
+    apply binary_budget pr (A:={79}) _ (by decide) flat
+    intro x h
+    simp only [mem_singleton] at h
+    rw [h]; exact fixed79
+  · exfalso
+    have m13 := born (q:=13) (by norm_num1) (by decide) (by decide)
+    apply binary_budget pr (A:={79,157,313,13}) _ (by decide) flat
+    intro x h
+    simp only [mem_insert,mem_singleton] at h
+    rcases h with rfl|rfl|rfl|rfl <;> assumption
+  · exfalso
+    have m41 := born (q:=41) (by norm_num1) (by decide) (by decide)
+    have m3 := edge (r:=3) (by norm_num1) (by decide) m41 (by decide)
+    have m7 := edge (r:=7) (by norm_num1) (by decide) m41 (by decide)
+    apply binary_budget pr (A:={79,157,313,41,3,7}) _ (by decide) flat
+    intro x h
+    simp only [mem_insert,mem_singleton] at h
+    rcases h with rfl|rfl|rfl|rfl|rfl|rfl <;> assumption
+  · exfalso
+    have m29 := born (q:=29) (by norm_num1) (by decide) (by decide)
+    have m113 := born (q:=113) (by norm_num1) (by decide) (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m29 m113 (by decide) (by decide)
+  · rfl
+  · exfalso
+    have m2113 := born (q:=2113) (by norm_num1) (by decide) (by decide)
+    have m151 := edge (r:=151) (by norm_num1) (by decide) m2113 (by decide)
+    have m19 := edge (r:=19) (by norm_num1) (by decide) m151 (by decide)
+    have m397 := born (q:=397) (by norm_num1) (by decide) (by decide)
+    have m199 := edge (r:=199) (by norm_num1) (by decide) m397 (by decide)
+    apply five_budget pr off (A:={79,19,199}) _ (by decide) flat
+    intro x h
+    simp only [mem_insert,mem_singleton] at h
+    rcases h with rfl|rfl|rfl <;> assumption
+  · exfalso
+    have m53 := born (q:=53) (by norm_num1) (by decide) (by decide)
+    exact repeatEdge (r:=3) (by norm_num1) (by decide) m53 (by decide)
+  · exfalso
+    have m13 := born (q:=13) (by norm_num1) (by decide) (by decide)
+    have m41 := born (q:=41) (by norm_num1) (by decide) (by decide)
+    exact collision (r:=7) (by norm_num1) (by decide) (by decide) m13 m41 (by decide) (by decide)
+  · exfalso
+    have m137 := born (q:=137) (by norm_num1) (by decide) (by decide)
+    have m23 := edge (r:=23) (by norm_num1) (by decide) m137 (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m137 m23 (by decide) (by decide)
+  · exfalso
+    have m457 := born (q:=457) (by norm_num1) (by decide) (by decide)
+    exact crossing (r:=229) (by norm_num1) (by decide) (by decide) m457 (by decide)
+  · exfalso
+    have m29 := born (q:=29) (by norm_num1) (by decide) (by decide)
+    have m113 := born (q:=113) (by norm_num1) (by decide) (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m29 m113 (by decide) (by decide)
+  · exfalso
+    have m1013 := born (q:=1013) (by norm_num1) (by decide) (by decide)
+    exact repeatEdge (r:=13) (by norm_num1) (by decide) m1013 (by decide)
+  · exfalso
+    have m41 := born (q:=41) (by norm_num1) (by decide) (by decide)
+    have m101 := born (q:=101) (by norm_num1) (by decide) (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m41 m101 (by decide) (by decide)
+  · exfalso
+    have m246241 := born (q:=246241) (by norm_num1) (by decide) (by decide)
+    have m123121 := edge (r:=123121) (by norm_num1) (by decide) m246241 (by decide)
+    have m61561 := edge (r:=61561) (by norm_num1) (by decide) m123121 (by decide)
+    have m30781 := edge (r:=30781) (by norm_num1) (by decide) m61561 (by decide)
+    have m15391 := edge (r:=15391) (by norm_num1) (by decide) m30781 (by decide)
+    exact crossing (r:=13) (by norm_num1) (by decide) (by decide) m15391 (by decide)
+  · exfalso
+    have m107367629 := born (q:=107367629) (by norm_num1) (by decide) (by decide)
+    have m8501 := edge (r:=8501) (by norm_num1) (by decide) m107367629 (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m107367629 m8501 (by decide) (by decide)
+  · exfalso
+    have m5581 := born (q:=5581) (by norm_num1) (by decide) (by decide)
+    have m2791 := edge (r:=2791) (by norm_num1) (by decide) m5581 (by decide)
+    have m349 := edge (r:=349) (by norm_num1) (by decide) m2791 (by decide)
+    have m8681 := born (q:=8681) (by norm_num1) (by decide) (by decide)
+    have m1447 := edge (r:=1447) (by norm_num1) (by decide) m8681 (by decide)
+    have m181 := edge (r:=181) (by norm_num1) (by decide) m1447 (by decide)
+    exact collision (r:=7) (by norm_num1) (by decide) (by decide) m349 m181 (by decide) (by decide)
+  · exfalso
+    have m13 := born (q:=13) (by norm_num1) (by decide) (by decide)
+    have m2113 := born (q:=2113) (by norm_num1) (by decide) (by decide)
+    exact collision (r:=7) (by norm_num1) (by decide) (by decide) m13 m2113 (by decide) (by decide)
+  · exfalso
+    have m29 := born (q:=29) (by norm_num1) (by decide) (by decide)
+    have m41 := born (q:=41) (by norm_num1) (by decide) (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m29 m41 (by decide) (by decide)
+  · exfalso
+    have m149 := born (q:=149) (by norm_num1) (by decide) (by decide)
+    have m593 := born (q:=593) (by norm_num1) (by decide) (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m149 m593 (by decide) (by decide)
+  · exfalso
+    exact repeatRoot (r:=13) (by norm_num1) (by decide) (by decide)
+  · exfalso
+    have m10169 := born (q:=10169) (by norm_num1) (by decide) (by decide)
+    exact repeatEdge (r:=3) (by norm_num1) (by decide) m10169 (by decide)
+  · exfalso
+    have m173 := born (q:=173) (by norm_num1) (by decide) (by decide)
+    have m29 := edge (r:=29) (by norm_num1) (by decide) m173 (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m173 m29 (by decide) (by decide)
+  · exfalso
+    have m13 := born (q:=13) (by norm_num1) (by decide) (by decide)
+    have m41 := born (q:=41) (by norm_num1) (by decide) (by decide)
+    exact collision (r:=7) (by norm_num1) (by decide) (by decide) m13 m41 (by decide) (by decide)
+  · exfalso
+    have m3761 := born (q:=3761) (by norm_num1) (by decide) (by decide)
+    exact repeatEdge (r:=3) (by norm_num1) (by decide) m3761 (by decide)
+  · exfalso
+    have m29 := born (q:=29) (by norm_num1) (by decide) (by decide)
+    have m113 := born (q:=113) (by norm_num1) (by decide) (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m29 m113 (by decide) (by decide)
+  · exfalso
+    have m137 := born (q:=137) (by norm_num1) (by decide) (by decide)
+    have m23 := edge (r:=23) (by norm_num1) (by decide) m137 (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m137 m23 (by decide) (by decide)
+  · exfalso
+    have m15358129 := born (q:=15358129) (by norm_num1) (by decide) (by decide)
+    have m1535813 := edge (r:=1535813) (by norm_num1) (by decide) m15358129 (by decide)
+    exact repeatEdge (r:=3) (by norm_num1) (by decide) m1535813 (by decide)
+  · exfalso
+    have m41 := born (q:=41) (by norm_num1) (by decide) (by decide)
+    have m2113 := born (q:=2113) (by norm_num1) (by decide) (by decide)
+    exact collision (r:=7) (by norm_num1) (by decide) (by decide) m41 m2113 (by decide) (by decide)
+  · exfalso
+    have m457 := born (q:=457) (by norm_num1) (by decide) (by decide)
+    exact crossing (r:=229) (by norm_num1) (by decide) (by decide) m457 (by decide)
+  · exfalso
+    have m1181 := born (q:=1181) (by norm_num1) (by decide) (by decide)
+    have m197 := edge (r:=197) (by norm_num1) (by decide) m1181 (by decide)
+    exact collision (r:=3) (by norm_num1) (by decide) (by decide) m1181 m197 (by decide) (by decide)
+
+/-- A quartic core in this binary class forces the exponent of two to equal eighteen. -/
+theorem exponent_eq {p m l : ℕ} (pp : p.Prime) (p2 : p≠2) (idx : m=2*l+1)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ q≠p)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q)) :
+    p=5 ∧ m=9 := by
+  obtain rfl := OMA.QuarticBound.only_five pp p2 idx ord flat
+  exact ⟨rfl,small_index idx (OMA.QuarticBound.absolute pp p2 idx ord flat)
+    (fun q h=>⟨(ord q h).1,(ord q h).2.1⟩) (fun h=>(ord 5 h).2.2 rfl) flat⟩
+
+/-- A direct prime successor in the simple support can arise only from seven or nineteen. -/
+theorem direct_subset {p m l : ℕ} (pp : p.Prime) (p2 : p≠2) (idx : m=2*l+1)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ q≠p)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q)) :
+    S.filter (fun q=>2*q-1∈S ∧ 2*q-1∣4^m+1) ⊆ {7,19} := by
+  obtain ⟨rfl,rfl⟩ := exponent_eq pp p2 idx ord flat
+  intro q h
+  obtain ⟨qs,ts,dv⟩ := Finset.mem_filter.mp h
+  have tp := (ord _ ts).1
+  have tq := (ord q qs).1
+  have fac : (4:ℕ)^9+1=5*13*37*109 := by decide
+  have lim : 2*q-1∣5*13*37*109 := fac ▸ dv
+  rcases tp.dvd_mul.mp lim with re|hh
+  · rcases tp.dvd_mul.mp re with re|hh
+    · rcases tp.dvd_mul.mp re with a|b
+      · have e := (Nat.prime_dvd_prime_iff_eq tp Nat.prime_five).mp a
+        exact ((ord _ ts).2.2 e).elim
+      · have e := (Nat.prime_dvd_prime_iff_eq tp (by decide : Nat.Prime 13)).mp b
+        exact Finset.mem_insert.mpr (Or.inl (by omega))
+    · have e := (Nat.prime_dvd_prime_iff_eq tp (by decide : Nat.Prime 37)).mp hh
+      exact Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr (by omega)))
+  · have e := (Nat.prime_dvd_prime_iff_eq tp (by decide : Nat.Prime 109)).mp hh
+    have eq : q=55 := by omega
+    exact ((by decide : ¬Nat.Prime 55) (eq ▸ tq)).elim
+
+theorem direct_count {p m l : ℕ} (pp : p.Prime) (p2 : p≠2) (idx : m=2*l+1)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ q≠p)
+    (flat : (4^m+1)*(p^4+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^4*(∏q∈S,q)) :
+    (S.filter (fun q=>2*q-1∈S ∧ 2*q-1∣4^m+1)).card ≤ 2 := by
+  exact (Finset.card_le_card (direct_subset pp p2 idx ord flat)).trans (by decide)
+
+set_option maxRecDepth 8192 in
+/-- The simple odd support of Wall's unitary perfect number attains the bound. -/
+theorem wall_attains :
+    ∃S : Finset ℕ, (∀q∈S,q.Prime ∧ q≠2 ∧ q≠5) ∧
+    (4^9+1)*(5^4+1)*(∏q∈S,(q+1))=2^19*5^4*(∏q∈S,q) ∧
+    (S.filter (fun q=>2*q-1∈S ∧ 2*q-1∣4^9+1))=({7,19}:Finset ℕ) := by
+  refine ⟨{3,7,11,13,19,37,79,109,157,313},?_,by decide,by decide⟩
+  intro q h
+  simp only [mem_insert,mem_singleton] at h
+  rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num
+
+end OMA.QuarticExact
+
+/- Squareful cores whose least prime is large compared with their total
+prime multiplicity cannot support a balance in the two-mod-four class. -/
+namespace OMA.CoreGapArithmetic
+open Finset OMA.LayerBudget
+
+/-- Compare each shifted prime power with a common factor, then apply
+Bernoulli's inequality once to the sum of the exponents. -/
+private theorem product_level {P : Finset ℕ} {e : ℕ→ℕ} {E : ℕ} (count : ∑p∈P,e p=E)
+    (positive : 0<E) {z : ℚ} (pos : 0≤z)
+    (base : ∀p∈P, 2≤p)
+    (upper : ∀p∈P, (p:ℚ)^(e p)+1≤((p:ℚ)+z)^(e p))
+    (size : ∀p∈P, 1000*(E:ℚ)*(1+z)≤3*((p:ℚ)+z)) :
+    997*(∏p∈P,(p^(e p)+1))≤1000*(∏p∈P,(p-1)^(e p)) := by
+  let u : ℚ := 3/(1000*(E:ℚ))
+  have ep : (1:ℚ)≤E := by exact_mod_cast positive
+  have den : 0<1000*(E:ℚ) := by positivity
+  have un : 0≤u := by dsimp [u]; positivity
+  have ul : u≤1 := (div_le_iff₀ den).mpr (by linarith)
+  have bern := one_add_mul_le_pow (by linarith : -(2:ℚ)≤ -u) E
+  have eu : (E:ℚ)*u=3/1000 := by dsimp [u]; field_simp
+  have blo : (997/1000:ℚ)≤(1-u)^E := by
+    rw [show (1:ℚ)+ -u=1-u by ring] at bern
+    linarith
+  have ind (p : ℕ) (h : p∈P) : (1-u)^(e p)*((p:ℚ)^(e p)+1)≤((p:ℚ)-1)^(e p) := by
+    have loss : 1+z ≤ u*((p:ℚ)+z) := by
+      dsimp [u]
+      rw [div_mul_eq_mul_div,le_div_iff₀ den]
+      nlinarith only [size p h]
+    have step : (1-u)*((p:ℚ)+z)≤(p:ℚ)-1 := by linarith
+    calc _ ≤ (1-u)^(e p)*((p:ℚ)+z)^(e p) := mul_le_mul_of_nonneg_left (upper p h) (pow_nonneg (by linarith) _)
+         _ = ((1-u)*((p:ℚ)+z))^(e p) := (mul_pow ..).symm
+         _ ≤ _ := pow_le_pow_left₀ (mul_nonneg (by linarith) (by positivity)) step _
+  have all := Finset.prod_le_prod (s:=P) (fun p (_ : p∈P) =>
+    mul_nonneg (pow_nonneg (show 0≤1-u by linarith) (e p)) (show 0≤(p:ℚ)^(e p)+1 by positivity)) ind
+  rw [Finset.prod_mul_distrib,Finset.prod_pow_eq_pow_sum,count] at all
+  have lhs := (mul_le_mul_of_nonneg_right blo (show 0≤∏p∈P,((p:ℚ)^(e p)+1) by positivity)).trans all
+  have casts : ((∏p∈P,(p-1)^(e p) : ℕ):ℚ)=∏p∈P,((p:ℚ)-1)^(e p) := by
+    push_cast
+    apply Finset.prod_congr rfl
+    intro p h
+    rw [Nat.cast_sub (show 1≤p by have := base p h; omega),Nat.cast_one]
+  have num : (997:ℚ)*((∏p∈P,(p^(e p)+1) : ℕ):ℚ)≤1000*((∏p∈P,(p-1)^(e p) : ℕ):ℚ) := by
+    rw [casts]
+    push_cast
+    linarith only [lhs]
+  exact_mod_cast num
+
+/-- All odd components are large relative to their total multiplicity.
+This version also permits exponent one. -/
+theorem mixed_level {c E : ℕ} (count : ∑p∈c.primeFactors,c.factorization p=E) (positive : 0<E)
+    (large : ∀p∈c.primeFactors,2000*E≤3*(p+1)) :
+    997*(∏p∈c.primeFactors,(p^(c.factorization p)+1))≤1000*(∏p∈c.primeFactors,(p-1)^(c.factorization p)) := by
+  apply product_level count positive (z:=1) (by norm_num) (fun p h=>(Nat.prime_of_mem_primeFactors h).two_le)
+  · intro p h
+    have ep := ((Nat.prime_of_mem_primeFactors h).factorization_pos_of_dvd (Nat.mem_primeFactors.mp h).2.2 (Nat.dvd_of_mem_primeFactors h)).ne'
+    have inc := Nat.pow_lt_pow_left (show p<p+1 by omega) ep
+    exact_mod_cast (show p^(c.factorization p)+1≤(p+1)^(c.factorization p) from inc)
+  · intro p h
+    have num : (2000:ℚ)*E≤3*((p:ℚ)+1) := by exact_mod_cast large p h
+    nlinarith only [num]
+
+/-- Multiplicity at least two permits the stronger cutoff 334 times the
+total multiplicity, uniformly in the number of distinct core primes. -/
+theorem squareful_mixed_level {c E : ℕ} (count : ∑p∈c.primeFactors,c.factorization p=E) (positive : 0<E)
+    (sq : ∀p∈c.primeFactors,2≤c.factorization p) (large : ∀p∈c.primeFactors,334*E≤p) :
+    997*(∏p∈c.primeFactors,(p^(c.factorization p)+1))≤1000*(∏p∈c.primeFactors,(p-1)^(c.factorization p)) := by
+  apply product_level count positive (z:=1/1000) (by norm_num) (fun p h=>(Nat.prime_of_mem_primeFactors h).two_le)
+  · intro p h
+    have sum := Finset.single_le_sum (f:=c.factorization) (fun _ _=>Nat.zero_le _) h
+    rw [count] at sum
+    have ge := sq p h
+    have big : (500:ℚ)≤p := by exact_mod_cast (show 500≤p by have := large p h; omega)
+    have base : (p:ℚ)^2+1≤((p:ℚ)+1/1000)^2 := by nlinarith only [big]
+    let d := c.factorization p-2
+    have repr : c.factorization p=2+d := by dsimp [d]; omega
+    have rest : (1:ℚ)≤(p:ℚ)^d := one_le_pow₀ (by linarith)
+    have step := mul_le_mul base (pow_le_pow_left₀ (by positivity) (show (p:ℚ)≤p+1/1000 by linarith) d)
+      (show 0≤(p:ℚ)^d by positivity) (sq_nonneg _)
+    rw [repr,pow_add,pow_add]
+    nlinarith only [step,rest]
+  · intro p h
+    have num : (334:ℚ)*E≤p := by exact_mod_cast large p h
+    nlinarith only [num,Nat.cast_nonneg (α:=ℚ) E]
+
+/-- The short indices are impossible once the core is nontrivial and all
+its primes exceed thirteen. The compulsory shifts use more twos than are
+available from the right side. -/
+private theorem mixed_short {m c U : ℕ} (hc : 0<c) (high : ∀p∈c.primeFactors,15<p)
+    (ev : 2∣U) (small : m=1 ∨ m=3) {S : Finset ℕ}
+    (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) : False := by
+  classical
+  have prime q (h : q∈S) : q.Prime ∧ q≠2 := ⟨(ord q h).1,(ord q h).2.1⟩
+  have ker (q : ℕ) (qp : q.Prime) (d : q∣c) : q∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨qp,d,hc.ne'⟩
+  obtain ⟨step,seed,_,_,_,_,_,_⟩ := Generic.facts prime ker flat
+  have off (q : ℕ) (sm : q≤15) : q∉c.primeFactors := fun h=>sm.not_gt (high q h)
+  have odd : Nat.Coprime 2 (c*(∏q∈S,q)) :=
+    (Nat.prime_two.coprime_iff_not_dvd.mpr (fun d=>off 2 (by decide) (ker 2 Nat.prime_two d))).mul_right
+      (Nat.Coprime.prod_right fun q h=>(Nat.coprime_primes Nat.prime_two (prime q h).1).mpr (prime q h).2.symm)
+  have h5 := seed 5 (by decide) (by decide) (off 5 (by decide)) (by rcases small with rfl|rfl <;> decide)
+  have h3 := step 3 (by decide) (by decide) (off 3 (by decide)) 5 h5 (by decide)
+  rcases small with rfl | rfl
+  · let T : Finset ℕ := {3,5}
+    have sub : T⊆S := by intro q h; simp only [T,Finset.mem_insert,Finset.mem_singleton] at h; rcases h with rfl|rfl <;> assumption
+    have div : 8∣∏q∈S,(q+1) := (by decide : 8∣∏q∈T,(q+1)).trans (Finset.prod_dvd_prod_of_subset T S (fun q : ℕ=>q+1) sub)
+    have dv := Nat.mul_dvd_mul (ev.mul_left (4^1+1)) div
+    rw [flat,Nat.mul_assoc] at dv
+    exact (by decide : ¬16∣2^(2*1+1)) ((odd.pow_left 4).dvd_of_dvd_mul_right dv)
+  · have h13 := seed 13 (by decide) (by decide) (off 13 (by decide)) (by decide)
+    have h7 := step 7 (by decide) (by decide) (off 7 (by decide)) 13 h13 (by decide)
+    let T : Finset ℕ := {3,5,7,13}
+    have sub : T⊆S := by intro q h; simp only [T,Finset.mem_insert,Finset.mem_singleton] at h; rcases h with rfl|rfl|rfl|rfl <;> assumption
+    have div : 128∣∏q∈S,(q+1) := (by decide : 128∣∏q∈T,(q+1)).trans (Finset.prod_dvd_prod_of_subset T S (fun q : ℕ=>q+1) sub)
+    have dv := Nat.mul_dvd_mul (ev.mul_left (4^3+1)) div
+    rw [flat,Nat.mul_assoc] at dv
+    exact (by decide : ¬256∣2^(2*3+1)) ((odd.pow_left 8).dvd_of_dvd_mul_right dv)
+
+private theorem exclude_of_level {c m l : ℕ} (core : 1<c) (idx : m=2*l+1)
+    (high : ∀p∈c.primeFactors,15<p)
+    (level : 997*(∏p∈c.primeFactors,(p^(c.factorization p)+1))≤1000*(∏p∈c.primeFactors,(p-1)^(c.factorization p)))
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*(∏p∈c.primeFactors,(p^(c.factorization p)+1))*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) : False := by
+  have hc : 0<c := by omega
+  have cu : c≤∏p∈c.primeFactors,(p^(c.factorization p)+1) := calc
+    c = ∏p∈c.primeFactors,p^(c.factorization p) := (Nat.prod_factorization_pow_eq_self hc.ne').symm
+    _ ≤ _ := Finset.prod_le_prod' (fun _ _=>Nat.le_succ _)
+  have cop : c.Coprime 15 := by
+    by_contra no
+    obtain ⟨p,rp,dc,df⟩ := Nat.Prime.not_coprime_iff_dvd.mp no
+    exact (Nat.le_of_dvd (by decide : 0<15) df).not_gt (high p (Nat.mem_primeFactors.mpr ⟨rp,dc,hc.ne'⟩))
+  have mp := Nat.minFac_prime core.ne'
+  have mm : c.minFac∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨mp,Nat.minFac_dvd _,hc.ne'⟩
+  have op := mp.odd_of_ne_two (by have := high _ mm; omega)
+  have even : 2∣c.minFac^(c.factorization c.minFac)+1 := by have := Nat.odd_iff.mp (op.pow (n:=c.factorization c.minFac)); omega
+  exact mixed_short hc high (even.trans (dvd_prod_of_mem (fun p => p^(c.factorization p)+1) mm))
+    (small_index idx hc cu cop level ord flat) ord flat
+
+/-- No balance in the two-mod-four binary residue class has a squareful core whose
+each prime is at least 334 times the total prime multiplicity. -/
+theorem separated_squareful_impossible {c m l E : ℕ} (core : 1<c) (idx : m=2*l+1)
+    (count : ∑p∈c.primeFactors,c.factorization p=E)
+    (squareful : ∀p∈c.primeFactors,2≤c.factorization p) (large : ∀p∈c.primeFactors,334*E≤p)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*(∏p∈c.primeFactors,(p^(c.factorization p)+1))*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) : False := by
+  have mm : c.minFac∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.minFac_prime core.ne',Nat.minFac_dvd _,by omega⟩
+  have sm := Finset.single_le_sum (f:=c.factorization) (fun _ _=>Nat.zero_le _) mm
+  rw [count] at sm
+  have ep : 0<E := by have := squareful _ mm; omega
+  exact exclude_of_level core idx (fun p h=>by have := large p h; omega)
+    (squareful_mixed_level count ep squareful large) ord flat
+
+/-- Without a multiplicity restriction the bound uses 2000 E ≤ 3(p+1). -/
+theorem separated_impossible {c m l E : ℕ} (core : 1<c) (idx : m=2*l+1)
+    (count : ∑p∈c.primeFactors,c.factorization p=E) (large : ∀p∈c.primeFactors,2000*E≤3*(p+1))
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*(∏p∈c.primeFactors,(p^(c.factorization p)+1))*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) : False := by
+  have mp := Nat.minFac_prime core.ne'
+  have mm : c.minFac∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨mp,Nat.minFac_dvd _,by omega⟩
+  have sm := Finset.single_le_sum (f:=c.factorization) (fun _ _=>Nat.zero_le _) mm
+  rw [count] at sm
+  have ep : 0<E := (mp.factorization_pos_of_dvd (by omega : c≠0) (Nat.minFac_dvd _)).trans_le sm
+  exact exclude_of_level core idx (fun p h=>by have := large p h; omega)
+    (mixed_level count ep large) ord flat
+
+end OMA.CoreGapArithmetic
 
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_R2_H2_R1
 
@@ -8355,7 +8776,6 @@ private lemma split_core {a c : ℕ} (ha : 0 < a) (hc : Odd c) :
   intro p hp
   have hne : 2 ≠ p := fun e => h2 (e ▸ hp)
   rw [hf, if_neg hne, zero_add]
-
 
 /-- The Gaussian bounds apply to each of the four possible local exponents. -/
 private theorem prime_power_cut {p e m l : ℕ} (pp : p.Prime) (op : Odd p) (el : 2≤e) (eu : e≤5)
