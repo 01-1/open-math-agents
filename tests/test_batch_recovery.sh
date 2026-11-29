@@ -6,7 +6,7 @@ python3 -I "$repo/tests/test_batch_artifacts.py"
 python3 -I "$repo/tests/test_batch_handover.py"
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-export FIXTURE=$scratch REPO=fixture/repo MAX_SHARDS=0
+export FIXTURE=$scratch REPO=fixture/repo MAX_SHARDS=0 GITHUB_SERVER_URL="file://$scratch/remotes"
 export SHARD=0 SHARDS=1 WS=$repo BC="$scratch/state" OUT="$scratch/state"
 mkdir -p "$scratch/bin" "$scratch/prior"
 export PATH="$scratch/bin:$PATH"
@@ -27,8 +27,8 @@ case "$*" in
   *'artifacts?name=bcensus'*) printf '1\t42\n' ;;
   *'actions/runs/42 '*) echo 42 ;;
   *'artifacts/1/zip') cat "$FIXTURE/prior.zip" ;;
-  *'branches/merger-state '*) printf '%040d\t%s\n' 1 "$SAVED" ;;
-  *'contents/done.list?'*) cat "$FIXTURE/markers" ;;
+  *'branches/merger-state '*) [ "${NO_BRANCH:-0}" = 0 ] && printf '%s\t%s\n' "${FIXTURE_SHA:-0000000000000000000000000000000000000001}" "$SAVED" ;;
+  *'contents/done.list?'*) [ "${NO_DONE:-0}" = 0 ] && cat "$FIXTURE/markers" ;;
   *'contents/queue.tsv?'*) [ "${NO_QUEUE:-0}" = 0 ] && cat "$FIXTURE/queue" ;;
   *'check-proof.yml/runs?'*|*'search/issues?'*) exit 0 ;;
   *) echo "unexpected API request $*" >&2; exit 1 ;;
@@ -79,6 +79,31 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   cmp "$BC/expected" "$BC/new.txt"
 )
 
+# Refresh only exact dispositions. A newer head of the same PR and provisional
+# run markers remain selectable, and a failed read keeps the last good file.
+(
+  export WS="$scratch/worker-repo" BC="$scratch/worker-state"
+  mkdir -p "$BC"
+  git init -q "$WS"
+  git -C "$WS" config user.name test
+  git -C "$WS" config user.email test@example.org
+  git -C "$WS" remote add origin "$WS"
+  printf '9\t%s\n' "$lost" > "$BC/reviewed.tsv"
+  printf 'pr.3.%s\npr.3.short\nb4-0123456789ab.3\n' "$queued" > "$WS/done.list"
+  git -C "$WS" add done.list
+  git -C "$WS" commit -qm checkpoint
+  git -C "$WS" branch merger-state
+  refresh_reviewed_heads
+  printf '3\t%s\n9\t%s\n' "$queued" "$lost" > "$BC/expected"
+  cmp "$BC/expected" "$BC/reviewed.tsv"
+  printf '3 %s m1\n4 %s m2\n' "$reviewed" "$queued" > "$BC/open.txt"
+  printf 'm1\t%s\t1\t1\tproofs/a.lean\t1\nm2\t%s\t2\t1\tproofs/b.lean\t1\n' "$reviewed" "$queued" > "$BC/meta.tsv"
+  [[ $(pick 2) == "3 $reviewed m1" ]]
+  git -C "$WS" branch -D merger-state >/dev/null
+  if refresh_reviewed_heads 2>/dev/null; then exit 1; fi
+  cmp "$BC/expected" "$BC/reviewed.tsv"
+)
+
 # Two shards exchange only complete, unambiguous file routes. Even on a
 # consumer, pick() sees only metadata derived from that shard's own Git refs.
 (
@@ -104,6 +129,23 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   python3 -I "$repo/tools/batch_routes.py" load "$BC/routes.tsv" "$BC/other_routes.tsv" "$other" 2
   [[ ! -s "$BC/other_routes.tsv" ]]
   describe; cmp "$BC/open.txt" "$BC/new.txt"
+)
+
+# A new cohort can use the same verified census without restarting a wave.
+(
+  export BC="$scratch/route-worker" BATCH_CENSUS="$scratch/route-census" SHARDS=64
+  mkdir -p "$BC" "$BATCH_CENSUS"
+  printf '%s\t%s\tproofs/a.lean\n' "$lost" "$reviewed" > "$BATCH_CENSUS/routes.tsv"
+  for SHARD in 24 31; do
+    load_worker_routes
+    python3 -I "$WS/tools/batch_routes.py" load "$BATCH_CENSUS/routes.tsv" "$BC/expected" "$SHARD" "$SHARDS"
+    cmp "$BC/expected" "$BC/other_routes.tsv"
+    rm "$BC/other_routes.tsv"
+  done
+  SHARD=32; load_worker_routes; [[ ! -e "$BC/other_routes.tsv" ]]
+  SHARD=24; SHARDS=48; load_worker_routes; [[ ! -e "$BC/other_routes.tsv" ]]
+  SHARDS=64; mv "$BATCH_CENSUS/routes.tsv" "$BATCH_CENSUS/saved"
+  load_worker_routes; [[ ! -e "$BC/other_routes.tsv" ]]
 )
 
 # A green individual check only changes the order of fresh picks on the trial shards.
@@ -138,6 +180,48 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   NO_QUEUE=1 bash "$repo/tools/batch_census.sh"
   [[ ! -s "$BC/green-queue.tsv" ]]
   [[ $(pick 0) == "11 $head1 m1" ]]
+)
+
+# The REST API can time out on a large checkpoint. Its replacement is a
+# bounded Git read; only a fresh, complete queue can establish a lost review.
+(
+  remote="$scratch/remotes/fixture/repo.git"
+  git init -q -b merger-state "$remote"
+  git -C "$remote" config user.name Replay
+  git -C "$remote" config user.email replay@example.com
+  cp "$scratch/markers" "$remote/done.list"
+  printf '99\t%s\t1\thttps://github.com/fixture/repo/actions/runs/99\tdate\tsuccess\tcheck-proof #3\n' "$queued" > "$remote/queue.tsv"
+  git -C "$remote" add done.list queue.tsv
+  git -C "$remote" commit -qm checkpoint
+  pin=$(git -C "$remote" rev-parse HEAD)
+  NO_BRANCH=1 bash "$repo/tools/batch_census.sh"
+  [[ $(cat "$BC/reviewed.tsv") == "$(printf '2\t%s' "$reviewed")" ]]
+  [[ $(cat "$BC/recheck.tsv") == "$(printf '1\t%s\t%s' "$lost" "$old")" ]]
+  [[ $(tail -1 "$BC/green-queue.tsv") == "$(printf '3\t%s' "$queued")" ]]
+  cp "$BC/recheck.tsv" "$scratch/expected-recheck"
+  cp "$BC/reviewed.tsv" "$scratch/expected-reviewed"
+  # A newer checkpoint now makes #1 ineligible. A partial API read of the
+  # earlier commit must finish from that same commit, even after the ref moves.
+  printf 'pr.1.%s\n' "$lost" >> "$remote/done.list"
+  git -C "$remote" commit -qam newer
+  NO_DONE=1 FIXTURE_SHA="$pin" bash "$repo/tools/batch_census.sh"
+  cmp "$BC/reviewed.tsv" "$scratch/expected-reviewed"
+  cmp "$BC/recheck.tsv" "$scratch/expected-recheck"
+  NO_QUEUE=1 FIXTURE_SHA="$pin" bash "$repo/tools/batch_census.sh"
+  cmp "$BC/recheck.tsv" "$scratch/expected-recheck"
+  # A failed queue read retains positive receipts only. It must not recover
+  # from the previous invocation's queue or infer a decision from an old one.
+  git -C "$remote" rm -q queue.tsv
+  git -C "$remote" commit -qm 'missing optional queue'
+  NO_BRANCH=1 bash "$repo/tools/batch_census.sh"
+  [[ -s "$BC/reviewed.tsv" && ! -s "$BC/recheck.tsv" && ! -s "$BC/green-queue.tsv" ]]
+  cp "$scratch/queue" "$remote/queue.tsv"
+  git -C "$remote" add queue.tsv
+  GIT_COMMITTER_DATE="$old +0000" git -C "$remote" commit -qm 'old checkpoint'
+  NO_BRANCH=1 bash "$repo/tools/batch_census.sh"
+  [[ -s "$BC/reviewed.tsv" && ! -s "$BC/recheck.tsv" && ! -s "$BC/green-queue.tsv" ]]
+  NO_BRANCH=1 GITHUB_SERVER_URL="file://$scratch/absent" bash "$repo/tools/batch_census.sh"
+  [[ ! -s "$BC/reviewed.tsv" && ! -s "$BC/recheck.tsv" && ! -s "$BC/green-queue.tsv" ]]
 )
 
 # An unavailable pinned commit sends only its chunk through named refs. A ref
