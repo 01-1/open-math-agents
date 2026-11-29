@@ -10,7 +10,7 @@ theorem term (w : Profile) (h : w.2.1 ≤ 7 ∧ w.2.2.1 ≤ 7 ∧ w.2.2.2 ≤ 7)
   obtain ⟨c, a, b, e⟩ := w
   obtain ⟨ha, hb, he⟩ := h
   simp only at ha hb he
-  simp only [placed, Nat.cast_sub (show a ≤ k + 7 by omega), Nat.cast_sub (show a ≤ k + 8 by omega), Nat.cast_sub (show a ≤ k + 9 by omega), Nat.cast_sub (show a ≤ k + 10 by omega), Nat.cast_sub (show a ≤ k + 11 by omega), Nat.cast_sub (show b ≤ k + 7 by omega), Nat.cast_sub (show b ≤ k + 8 by omega), Nat.cast_sub (show b ≤ k + 9 by omega), Nat.cast_sub (show b ≤ k + 10 by omega), Nat.cast_sub (show b ≤ k + 11 by omega), Nat.cast_sub (show e ≤ k + 7 by omega), Nat.cast_sub (show e ≤ k + 8 by omega), Nat.cast_sub (show e ≤ k + 9 by omega), Nat.cast_sub (show e ≤ k + 10 by omega), Nat.cast_sub (show e ≤ k + 11 by omega)]
+  simp (disch := omega) only [placed, Nat.cast_sub]
   push_cast
   ring
 
@@ -38,11 +38,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a187169.main := by
   refine ⟨fun n => ?_, P187169.rec2⟩
   rcases Nat.lt_or_ge n 11 with hn | hn
   · interval_cases n <;> decide +kernel
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 11 := ⟨n - 11, by omega⟩
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 11 ≤ n)
     have hr := P187169.rec2 k
     have hz : numerator (k + 11) = 0 := by
       unfold numerator
       split_ifs <;> first | omega | rfl
-    simp only [lag, show 0 ≤ k + 11 by omega, show 1 ≤ k + 11 by omega, show 2 ≤ k + 11 by omega, show 3 ≤ k + 11 by omega, show 4 ≤ k + 11 by omega, if_true, Nat.sub_zero, show k + 11 - 1 = k + 10 by omega, show k + 11 - 2 = k + 9 by omega, show k + 11 - 3 = k + 8 by omega, show k + 11 - 4 = k + 7 by omega]
+    simp (disch := omega) only [lag, if_true, Nat.sub_zero, show k + 11 - 1 = k + 10 by omega, show k + 11 - 2 = k + 9 by omega, show k + 11 - 3 = k + 8 by omega, show k + 11 - 4 = k + 7 by omega, if_pos, if_neg]
     rw [hz]
     linarith

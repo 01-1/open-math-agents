@@ -140,9 +140,8 @@ theorem closed (n : ℕ) (hn : 3 < n) :
 /-- Barker's recurrence, for n > 8. -/
 theorem recurrence (n : ℕ) (hn : 8 < n) :
     (a n : ℤ) = a (n - 1) + 2 * a (n - 2) - 2 * a (n - 3) - a (n - 4) + a (n - 5) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-  simp only [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-    show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m by omega]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 5 ≤ n)
+  simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
   have e5 := closed_mul (m + 5) (by omega)
   have e4 := closed_mul (m + 4) (by omega)
   have e3 := closed_mul (m + 3) (by omega)
@@ -186,21 +185,11 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((1 - X) ^ 3 * (1 + X) ^ 2)
     have h7 : (a 7 : ℤ) = 37 := by rw [closed 7 (by norm_num)]; norm_num
     have h8 : (a 8 : ℤ) = 42 := by rw [closed 8 (by norm_num)]; norm_num
     interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7, h8]
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 9 := ⟨n - 9, by omega⟩
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 9 ≤ n)
     have := recurrence (m + 9) (by omega)
-    simp only [show m + 9 - 1 = m + 8 by omega, show m + 9 - 2 = m + 7 by omega,
-      show m + 9 - 3 = m + 6 by omega, show m + 9 - 4 = m + 5 by omega,
-      show m + 9 - 5 = m + 4 by omega] at this
-    rw [if_pos (show 1 ≤ m + 9 by omega), if_pos (show 2 ≤ m + 9 by omega),
-      if_pos (show 3 ≤ m + 9 by omega), if_pos (show 4 ≤ m + 9 by omega),
-      if_pos (show 5 ≤ m + 9 by omega),
-      show m + 9 - 1 = m + 8 by omega, show m + 9 - 2 = m + 7 by omega,
-      show m + 9 - 3 = m + 6 by omega, show m + 9 - 4 = m + 5 by omega,
-      show m + 9 - 5 = m + 4 by omega]
-    rw [if_neg (show ¬ (m + 9 = 0) by omega), if_neg (show ¬ (m + 9 = 1) by omega),
-      if_neg (show ¬ (m + 9 = 3) by omega), if_neg (show ¬ (m + 9 = 4) by omega),
-      if_neg (show ¬ (m + 9 = 5) by omega), if_neg (show ¬ (m + 9 = 6) by omega),
-      if_neg (show ¬ (m + 9 = 7) by omega), if_neg (show ¬ (m + 9 = 8) by omega)]
+    simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero] at this
+    simp (disch := omega) only [if_pos, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
+    simp (disch := omega) only [if_neg]
     linarith
 
 /-- Barker's three conjectures. -/

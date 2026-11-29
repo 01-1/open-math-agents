@@ -32,29 +32,14 @@ theorem key (C p g : ℕ) (hp : p.Prime) (hC : IsCarmichael C) (hpC : p ∣ C) (
   push_cast at h3
   rw [← h4]; exact h3
 
-theorem d17 : ∀ r : Fin 16, (3 : ZMod 17) ^ (r : ℕ) = 1 → r = 0 := by decide +kernel
-
-theorem d29 : ∀ r : Fin 28, (2 : ZMod 29) ^ (r : ℕ) = 1 → r = 0 := by decide +kernel
-
 end OMA.A182381
 
+-- Golfed main: 3 has order 16 mod 17 and 2 has order 28 mod 29, so 16 and 28 divide C - 1.
 theorem OMA.solution : type_of% @OMA.S_oeis_a182381.main := by
   intro C hC h17 h29
   have h1 : 1 < C := hC.1
-  have k17 := OMA.A182381.key C 17 3 (by norm_num) hC h17 (by norm_num)
-  have k29 := OMA.A182381.key C 29 2 (by norm_num) hC h29 (by norm_num)
-  have e17 : (C - 1) % 16 = 0 := by
-    have hd := Nat.div_add_mod (C - 1) 16
-    rw [← hd, pow_add, pow_mul] at k17
-    have h16 : ((3 : ℕ) : ZMod 17) ^ 16 = 1 := by decide +kernel
-    rw [h16, one_pow, one_mul] at k17
-    have := OMA.A182381.d17 ⟨(C - 1) % 16, Nat.mod_lt _ (by norm_num)⟩ (by simpa using k17)
-    simpa [Fin.ext_iff] using this
-  have e29 : (C - 1) % 28 = 0 := by
-    have hd := Nat.div_add_mod (C - 1) 28
-    rw [← hd, pow_add, pow_mul] at k29
-    have h28 : ((2 : ℕ) : ZMod 29) ^ 28 = 1 := by decide +kernel
-    rw [h28, one_pow, one_mul] at k29
-    have := OMA.A182381.d29 ⟨(C - 1) % 28, Nat.mod_lt _ (by norm_num)⟩ (by simpa using k29)
-    simpa [Fin.ext_iff] using this
+  have e17 := orderOf_dvd_of_pow_eq_one (show (3 : ZMod 17) ^ (C - 1) = 1 by simpa using OMA.A182381.key C 17 3 (by norm_num) hC h17 (by norm_num))
+  have e29 := orderOf_dvd_of_pow_eq_one (show (2 : ZMod 29) ^ (C - 1) = 1 by simpa using OMA.A182381.key C 29 2 (by norm_num) hC h29 (by norm_num))
+  rw [(orderOf_eq_iff (x := (3 : ZMod 17)) (n := 16) (by norm_num)).2 (by decide +kernel)] at e17
+  rw [(orderOf_eq_iff (x := (2 : ZMod 29)) (n := 28) (by norm_num)).2 (by decide +kernel)] at e29
   exact ⟨C / 952, by omega⟩

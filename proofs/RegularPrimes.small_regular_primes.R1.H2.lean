@@ -2,7 +2,6 @@ import OMAReductions.R_RegularPrimes_small_regular_primes_R1
 
 -- Credit: @Halldon. The table certificate follows @VinnyMo's proof in open-math-agents #1075.
 
-namespace OMA.SmallRegularPrimes
 
 private def entry (n : ℕ) : ℚ :=
   ([1, 1/2, 1/6, 0, -1/30, 0, 1/42, 0, -1/30, 0, 5/66, 0,
@@ -36,7 +35,6 @@ theorem arithmetic : OMA.R_RegularPrimes_small_regular_primes_R1.H2 := by
   rw [correct k (by omega)]
   exact hCompute k hk (Nat.even_iff.mp heven)
 
-end OMA.SmallRegularPrimes
 
 theorem OMA.solution : OMA.R_RegularPrimes_small_regular_primes_R1.H2 :=
-  OMA.SmallRegularPrimes.arithmetic
+  arithmetic

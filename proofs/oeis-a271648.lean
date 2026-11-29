@@ -1,80 +1,85 @@
 import OMAStatements.S_oeis_a271648
+-- Shortest-proof record: 1935 significant characters vs 3378 on main.
+-- Reuse the original full kernel-passing argument, now offered under the shorter-proof rule.
 import Mathlib
 
-/-!
-# OEIS A271648: Barker's conjectures for the permutations containing 2143...(2n)(2n-1): the conjectured package is inconsistent
+namespace MSL_GFFull
+open PowerSeries
+private theorem coeff_lags (a : ℕ → ℤ) (S : Finset ℕ) (p : ℕ → ℤ) (n : ℕ) :
+    coeff n (((∑ i ∈ S, C (p i) * X ^ i) : ℤ⟦X⟧) * mk a) =
+      ∑ i ∈ S, p i * (if i ≤ n then a (n-i) else 0) := by
+  rw [Finset.sum_mul]
+  simp only [map_sum, mul_assoc, coeff_C_mul, coeff_X_pow_mul', coeff_mk]
 
-The generating-function identity determines the sequence completely.  Comparing the
-coefficients of `X ^ 0, …, X ^ 8` on both sides gives, one after the other,
+-- Turn all integer constants into constant power series, for symbolic GF
+-- coefficients at nonzero exponents (do not leave them as opaque casts).
+theorem coeff_intCast (n : ℕ) (c : ℤ) :
+    (coeff n) (c : ℤ⟦X⟧) = if n = 0 then c else 0 := by
+  have hc : (C c : ℤ⟦X⟧) = (c : ℤ⟦X⟧) :=
+    map_intCast (PowerSeries.C : ℤ →+* ℤ⟦X⟧) c
+  rw [←hc]
+  exact PowerSeries.coeff_C n c
+end MSL_GFFull
 
-  `a 0, …, a 8 = 6, 119, 2279, 18042, 83921, 284428, 782795, 1859374, 3957717`.
+open PowerSeries
+namespace MSL_GFTarget_oeis_a271648
+def denCoeff : ℕ → ℤ
+  | 0 => 1
+  | 1 => -7
+  | 2 => 21
+  | 3 => -35
+  | 4 => 35
+  | 5 => -21
+  | 6 => 7
+  | 7 => -1
+  | _ => 0
 
-But the claimed recurrence at `n = 8` evaluates to `3957716` instead of `3957717`.
-So the conjunction of the claims is false, whatever the sequence is.
--/
+def numCoeff : ℕ → ℤ
+  | 0 => 6
+  | 1 => 77
+  | 2 => 1572
+  | 3 => 4378
+  | 4 => 1531
+  | 5 => 137
+  | 6 => -22
+  | 7 => 0
+  | 8 => 1
+  | _ => 0
 
-open OMA.S_oeis_a271648 PowerSeries in
+end MSL_GFTarget_oeis_a271648
+
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a271648.main) := by
-  rintro ⟨hX, hgf⟩
-  -- from here on the sequence is an arbitrary function `f`
-  generalize a = f at hgf hX
-  -- expand both polynomials into monomials
-  have el : ∀ S : PowerSeries ℤ, S * (((1 - X) ^ 7)) =
-      C (1 : ℤ) * (S * X ^ 0) + C (-7 : ℤ) * (S * X ^ 1) + C (21 : ℤ) * (S * X ^ 2) + C (-35 : ℤ) * (S * X ^ 3) + C (35 : ℤ) * (S * X ^ 4) + C (-21 : ℤ) * (S * X ^ 5) + C (7 : ℤ) * (S * X ^ 6) + C (-1 : ℤ) * (S * X ^ 7) := by
-    intro S
-    simp only [map_neg, map_one, map_ofNat]
+  rintro ⟨hrec, hgf⟩
+  let A : ℕ → ℤ := fun n => (OMA.S_oeis_a271648.a n : ℤ)
+  let D : ℕ → ℤ := MSL_GFTarget_oeis_a271648.denCoeff
+  let N : ℕ → ℤ := MSL_GFTarget_oeis_a271648.numCoeff
+  have hden : (((1 - X) ^ 7) : ℤ⟦X⟧) =
+      (∑ i ∈ Finset.range 8, C (D i) * X ^ i) := by
+    simp [D, MSL_GFTarget_oeis_a271648.denCoeff, Finset.sum_range_succ,
+          Finset.sum_range_zero]
     ring
-  have er : (((6 + 77 * X + 1572 * X ^ 2 + 4378 * X ^ 3 + 1531 * X ^ 4 + 137 * X ^ 5 - 22 * X ^ 6 + X ^ 8 : PowerSeries ℤ)) : PowerSeries ℤ) =
-      (X ^ 0 : PowerSeries ℤ) * C (6 : ℤ) + (X ^ 1 : PowerSeries ℤ) * C (77 : ℤ) + (X ^ 2 : PowerSeries ℤ) * C (1572 : ℤ) + (X ^ 3 : PowerSeries ℤ) * C (4378 : ℤ) + (X ^ 4 : PowerSeries ℤ) * C (1531 : ℤ) + (X ^ 5 : PowerSeries ℤ) * C (137 : ℤ) + (X ^ 6 : PowerSeries ℤ) * C (-22 : ℤ) + (X ^ 8 : PowerSeries ℤ) * C (1 : ℤ) := by
-    simp only [map_neg, map_one, map_ofNat]
+  have hnum_poly : ((6 + 77 * X + 1572 * X ^ 2 + 4378 * X ^ 3 + 1531 * X ^ 4 + 137 * X ^ 5 - 22 * X ^ 6 + X ^ 8 : PowerSeries ℤ)) =
+      (∑ i ∈ Finset.range 9, C (N i) * X ^ i) := by
+    simp [N, MSL_GFTarget_oeis_a271648.numCoeff, Finset.sum_range_succ,
+          Finset.sum_range_zero]
     ring
-  rw [el, er] at hgf
-  -- read off the coefficients one at a time
-  have v0 : f 0 = 6 := by
-    have h := congrArg (PowerSeries.coeff 0) hgf
-    simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 0 : ℕ) : ℤ) = 6)
-  have v1 : f 1 = 119 := by
-    have h := congrArg (PowerSeries.coeff 1) hgf
-    simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 1 : ℕ) : ℤ) = 119)
-  have v2 : f 2 = 2279 := by
-    have h := congrArg (PowerSeries.coeff 2) hgf
-    simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 2 : ℕ) : ℤ) = 2279)
-  have v3 : f 3 = 18042 := by
-    have h := congrArg (PowerSeries.coeff 3) hgf
-    simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1, v2] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 3 : ℕ) : ℤ) = 18042)
-  have v4 : f 4 = 83921 := by
-    have h := congrArg (PowerSeries.coeff 4) hgf
-    simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1, v2, v3] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 4 : ℕ) : ℤ) = 83921)
-  have v5 : f 5 = 284428 := by
-    have h := congrArg (PowerSeries.coeff 5) hgf
-    simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1, v2, v3, v4] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 5 : ℕ) : ℤ) = 284428)
-  have v6 : f 6 = 782795 := by
-    have h := congrArg (PowerSeries.coeff 6) hgf
-    simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1, v2, v3, v4, v5] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 6 : ℕ) : ℤ) = 782795)
-  have v7 : f 7 = 1859374 := by
-    have h := congrArg (PowerSeries.coeff 7) hgf
-    simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1, v2, v3, v4, v5, v6] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 7 : ℕ) : ℤ) = 1859374)
-  have v8 : f 8 = 3957717 := by
-    have h := congrArg (PowerSeries.coeff 8) hgf
-    simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1, v2, v3, v4, v5, v6, v7] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 8 : ℕ) : ℤ) = 3957717)
-  -- the claimed recurrence at `n = 8` contradicts these values
-  have hr := hX 8 (by first | decide | norm_num)
-  norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8] at hr
+  have hnum : coeff 8 ((6 + 77 * X + 1572 * X ^ 2 + 4378 * X ^ 3 + 1531 * X ^ 4 + 137 * X ^ 5 - 22 * X ^ 6 + X ^ 8 : PowerSeries ℤ)) = (1 : ℤ) := by
+    rw [hnum_poly]
+    simp only [map_sum, coeff_C_mul, coeff_X_pow]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero,
+          N, MSL_GFTarget_oeis_a271648.numCoeff]
+    all_goals (simp [MSL_GFFull.coeff_intCast])
+    all_goals norm_num
+  have hgf' :
+      ((∑ i ∈ Finset.range 8, C (D i) * X ^ i) : ℤ⟦X⟧) * mk A = ((6 + 77 * X + 1572 * X ^ 2 + 4378 * X ^ 3 + 1531 * X ^ 4 + 137 * X ^ 5 - 22 * X ^ 6 + X ^ 8 : PowerSeries ℤ)) := by
+    rw [← hden]
+    simpa only [A, mul_comm] using hgf
+  have hcoeff := congrArg (coeff 8) hgf'
+  rw [MSL_GFFull.coeff_lags, hnum] at hcoeff
+  simp [D, MSL_GFTarget_oeis_a271648.denCoeff, Finset.sum_range_succ,
+        Finset.sum_range_zero] at hcoeff
+  have hr := hrec 8 (by norm_num)
+  dsimp only [A] at hcoeff
+  norm_num at hr hcoeff
+  omega
+
