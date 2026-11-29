@@ -3,7 +3,7 @@ import Mathlib
 
 /-
 This shorter proof adapts the accepted A395156 formalization
-(https://github.com/lefttosolve2/open-math-agents/pull/67399).
+(https://github.com/lefttosolve2/open-math-agents/pull/67339).
 The transfer reconciles the two definitions of the center and of the nearest divisors.
 SPDX-License-Identifier: Apache-2.0
 -/
