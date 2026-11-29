@@ -77,9 +77,8 @@ const indexes = new WeakMap<PrList, QueueIndex>();
 function queueIndex(list: PrList): QueueIndex {
   const cached = indexes.get(list);
   if (cached) return cached;
-  // Checks start in the order the pull requests were opened: the ones being checked mark the head of the queue (their
-  // median: a re-run of an old pull request does not move it). An open pull request older than that with no state of
-  // its own was checked earlier (its verdict is a comment). With no check running (the batch checker), the last 3 hours.
+  // The median filing time among running checks estimates the front of the queue. An older submission can
+  // still be waiting for its first result. Without running checks, estimate places for the last three hours.
   const running = list.prs.filter((p) => p.st === "checking").map((p) => p.since).sort();
   const head = running.length ? running[Math.floor(running.length / 2)] : new Date(Date.parse(list.at) - 3 * 3600_000).toISOString();
   const waiting = list.prs.filter((p) => !p.st && p.since >= head).sort((a, b) => a.since.localeCompare(b.since) || a.pr - b.pr);
@@ -115,7 +114,7 @@ export function openStates(list: PrList, handle?: string): Map<number, Submissio
     else if (place.has(p.pr)) {
       const ahead = place.get(p.pr)!;
       out.set(p.pr, { ...base, state: "queued", ahead, waitMin: Math.max(CHECK_MINUTES, Math.round((ahead + 1) / rate)) });
-    } else out.set(p.pr, { ...base, state: "checked" });
+    } else out.set(p.pr, { ...base, state: "sent" });
   }
   return out;
 }
@@ -161,3 +160,13 @@ export const STATE_TEXT: Record<SubmissionState, string> = {
   checked: "Checked: the verdict is in a comment on the pull request",
   fault: "Checker fault (our side): re-run automatically",
 };
+
+export function submissionMeaning(s: Submission): string {
+  if (s.state === "sent" && s.pr != null) return "Submission recorded. Check the existing pull request for updates";
+  if (s.state === "rejected" && !s.reason) return "Check the pull request and its check logs for the rejection reason before pushing a correction";
+  if (s.state === "rejected" && s.reason?.includes("has no Lean statement yet: send statements/"))
+    return "Wait for the Lean statement to merge into main before updating this pull request";
+  if (s.state === "rejected" && s.reason?.includes("(a step needs its reduction merged first)"))
+    return "Check the step ID. If its reduction is still open, wait for it to merge into main before updating this pull request";
+  return STATE_TEXT[s.state];
+}
