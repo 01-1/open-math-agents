@@ -18,11 +18,13 @@ the b legs of length 2, then the c legs of length 3), the second vertices of the
 are a+b+c+1..a+2b+2c in the same order, and the third vertices are a+2b+2c+1..m. The
 relation E x y says that x is the parent of y in this numbering.
 
-Literature. Huang, Kotzig and Rosa (1982) labelled several families of spiders. The spiders
-S(1^a, 2^b, 3^c) with b + c odd are covered by Panda and Mishra (2015), Shan and Zhong (2026)
-and Superdock. When b is odd this includes the sub-case with c even. The sub-case with b and c
-both odd is, to our knowledge, not covered in that literature; the first step settles it with
-an explicit labeling that gives the centre the label 0.
+Literature. This case is a known result. For an odd number of legs, the labeling in the proof of
+Bahls, Lake and Wertheim (2010), for spiders whose leg lengths differ by at most one, gives the
+centre the label 0. Two lemmas of Panpa and Poomsa-ard (2016), as quoted by Saengsura and
+Poomsa-ard (2025), extend a labeling with the centre at 0 by further legs of length one, and by
+further legs of length one together with one more leg of any length. Together these cover every
+S(1^a, 2^b, 3^c). See also Panda and Mishra (2015) and Shan and Zhong (2026). The first step is a
+formal proof of the case b odd, with an explicit labeling that gives the centre the label 0.
 -/
 
 namespace OMA.R_GracefulLabeling_graceful_tree_conjecture_R3_H2_R1
