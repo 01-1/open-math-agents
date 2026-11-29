@@ -1,8 +1,11 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R8_H2_R3
 import Mathlib
 
--- Step Erdos1052.erdos_1052.R8.H2.R3.H1: Bang's theorem (1886) for 2^a + 1 (a >= 4).
--- Adapted and trimmed from merged proofs/Erdos1052.erdos_1052.R5.H1.lean (@Hankyone, @JamesSlash, @sebastianbachmaier).
+/-!
+# Proof of `Erdos1052.erdos_1052.R8.H2.R3.H1`
+
+Bang's theorem (1886) for `2^a + 1` (`a ≥ 4`).
+-/
 
 open Polynomial
 
