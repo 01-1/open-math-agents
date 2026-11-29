@@ -36,7 +36,7 @@ def H2 : Prop :=
     (∑ j ∈ Finset.range ((p-1)/23+1), w j * w (p-1-23*j)) = 0 → τ p ≠ 0
 
 theorem main : H1 → H2 → OMA.R_RamanujanTau_lehmer_ramanujan_tau_R1.H4 := by
-  intro h1 h2 w p hp hlo hres htest
+  intro h1 h2 p hp hlo hres htest
   by_cases h : p ≤ 62189
   · exact h1 p hp hlo h hres htest
   · exact h2 p hp (by omega) hres htest
