@@ -15,3 +15,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R1_H3_R3.H2 := by
     ⟨(m - 9).factorial, by rw [mul_comm, Nat.factorial_mul_descFactorial hm]⟩
   have := (Nat.Prime.dvd_factorial hp).mp (h.trans h2)
   omega
+
