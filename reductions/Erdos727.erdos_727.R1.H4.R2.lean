@@ -39,12 +39,10 @@ private theorem enough_small_carries {n k p : ℕ} (hp : p.Prime)
     obtain ⟨hlo,hhi⟩ := mem_Ico.mp hj
     have hq := hvers j hhi.le
     have hd : p^j ∣ n % p^j + (k+1) := by
-      have e : n % p^j + (k+1) = (n+k+1) - p^j*(n/p^j) := by
-        have := Nat.mod_add_div n (p^j)
-        omega
-      rw [e]
-      exact Nat.dvd_sub hq (Nat.dvd_mul_right _ _)
-    have lb := Nat.le_of_dvd (by omega : 0 < n % p^j + (k+1)) hd
+      have hzero : n+(k+1) ≡ 0 [MOD p^j] :=
+        Nat.modEq_zero_iff_dvd.mpr (by simpa only [Nat.add_assoc] using hq)
+      exact Nat.modEq_zero_iff_dvd.mp (((Nat.mod_modEq n (p^j)).add_right (k+1)).trans hzero)
+    have lb := Nat.le_of_dvd (Nat.succ_pos (n % p^j+k)) hd
     have hg : j < p^j := Nat.lt_pow_self hp.one_lt
     have hcarry : p^j ≤ 2*(n % p^j) := by omega
     have hlim := Nat.le_log_of_pow_le hp.one_lt
