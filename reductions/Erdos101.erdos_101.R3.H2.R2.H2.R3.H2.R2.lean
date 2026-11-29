@@ -55,3 +55,4 @@ theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3.H2 := by
     omega
 
 end OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R2
+-- Re-run after the statement or reduction merged upstream.
