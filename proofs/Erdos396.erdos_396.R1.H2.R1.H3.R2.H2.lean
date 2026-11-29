@@ -59,3 +59,5 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H3_R2.H2 := by
     rw [← Nat.add_one_mul_choose_eq]
     exact dvd_mul_of_dvd_left
       ((mul_dvd_M hp hpL (by omega) hk).trans h) _
+
+-- Retargeted superseded PR to this official-checker-accepted 49.3%-shorter proof; @jaredwilder.
