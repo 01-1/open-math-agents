@@ -284,8 +284,10 @@ private theorem classify_source {n z p : ℕ} {S : Finset ℕ}
       rw [shape]
       simpa using Nat.mul_lt_mul_of_pos_left sp.one_lt dp
     have divides : z^d+1 ∣ z^(n.factorization z)+1 := by
-      rw [shape,pow_mul]
-      simpa only [one_pow] using (so.nat_add_dvd_pow_add_pow (x := z^d) (y := 1))
+      calc
+        z^d+1 ∣ (z^d)^s+1 := by
+          simpa only [one_pow] using (so.nat_add_dvd_pow_add_pow (x := z^d) (y := 1))
+        _ = z^(n.factorization z)+1 := by rw [← pow_mul, ← shape]
     have z3 : 3 ≤ z := by have := zp.two_le; omega
     obtain ⟨q,hq,oq,dq⟩ := order_witness hn zn z3 (zp.odd_of_ne_two z2) big pd divides
     have pe' : p ∣ n.factorization z := ⟨m,em⟩
