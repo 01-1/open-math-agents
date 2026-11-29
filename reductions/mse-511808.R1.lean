@@ -22,12 +22,13 @@ H1 (linear sieve, lower bound): c * pi(x) * V(x) - R(x) ≤ |S(x)| for large x.
   Chapter 6. R(x) sums over more moduli than the theorem needs, and S(x) drops at most p = 2.
 H2 (Bombieri-Vinogradov, level x ^ (1/3)): R(x) ≤ eps * x / log x ^ 2 for large x, for every eps > 0.
   Bombieri, On the large sieve, Mathematika 12 (1965); A. I. Vinogradov (1965);
-  Iwaniec and Kowalski, Theorem 17.1 (with A = 3, and li(x) replaced by pi(x) through the
+  Iwaniec and Kowalski, Section 17.3 (with A = 3, and li(x) replaced by pi(x) through the
   prime number theorem with remainder). Strictly easier than the target: it has no sieve in it.
 H3 (Chebyshev and Mertens): c * x / log x ^ 2 ≤ pi(x) * V(x) for large x.
   Chebyshev (1852), pi(x) ≥ c x / log x; Mertens (1874), third theorem, the product over
   primes q ≤ z of (1 - 1 / q) is asymptotic to exp(-gamma) / log z
-  (Hardy and Wright, Theorems 7 and 429).
+  (Hardy and Wright, An Introduction to the Theory of Numbers, Section 22.8;
+  Mertens, J. reine angew. Math. 78 (1874), 46-62).
 
 main proves, with no further input: every p in S(x) has Omega(p + 2) ≤ 20 (21 prime factors,
 each with q ^ 21 > x + 2, would give (p + 2) ^ 21 > (x + 2) ^ 21), so S(x) lies in the target
@@ -39,6 +40,9 @@ them. Numerically R(x) log x ^ 2 / x = 0.183, 0.129, 0.105, 0.082 at x = 10^4, 1
 4 * 10^6 (decreasing, as H2 says); V(x) = 1 below x = 3 ^ 21.
 
 Source of the problem: https://math.stackexchange.com/questions/511808
+The statement with twenty is Theorem 12.3 of K. Kedlaya, MIT 18.785 notes, Brun's combinatorial
+sieve, https://kskedlaya.org/ant/chap-brun.html (proved there with Brun's sieve and the prime
+number theorem in progressions; the route above is the linear sieve variant of the same proof).
 -/
 -- Credit: @wispiANt
 namespace OMA.R_mse_511808_R1
