@@ -991,7 +991,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R9_H2_R3.H1 := by
     ⟨Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp hp).2, (Finset.mem_erase.mp hp).1⟩
   have hpow : ∏ p ∈ n.primeFactors.erase 2, 2 ^ (1 + p).factorization 2 =
       2 ^ (padicValNat 2 n + 1) := by
-    rw [← Finset.prod_pow_eq_pow_sum, hv2]
+    rw [Finset.prod_pow_eq_pow_sum, hv2]
   have hsplit : ∏ p ∈ n.primeFactors.erase 2, (p + 1) =
       (∏ p ∈ n.primeFactors.erase 2, 2 ^ (1 + p).factorization 2) *
         ∏ p ∈ n.primeFactors.erase 2, ordCompl[2] (1 + p) := by
