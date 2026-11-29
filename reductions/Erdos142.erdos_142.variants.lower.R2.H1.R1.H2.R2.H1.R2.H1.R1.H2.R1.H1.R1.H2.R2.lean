@@ -263,7 +263,9 @@ private theorem centered_scalar (r : ℕ) : 2*(r+1)^2*3^r ≤ 7*5^r := by
     let d := 3+j
     have growth : 3*(d+2)^2 ≤ 5*(d+1)^2 := by
       dsimp [d]
-      nlinarith [Nat.zero_le (j^2)]
+      calc
+        _ ≤ 3*(3+j+2)^2 + (2*j^2+10*j+5) := Nat.le_add_right _ _
+        _ = _ := by ring
     change 2*((d+1)+1)^2*3^(d+1) ≤ 7*5^(d+1)
     calc
       _ = (2*3^d)*(3*(d+2)^2) := by rw [pow_succ (3:ℕ) d]; ring
