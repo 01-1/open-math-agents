@@ -100,7 +100,10 @@ theorem prime_mod_sixty {n z : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   change q ∣ 2^a+1 at hd
   have hEven : Even a := ⟨a/2, by omega⟩
   have hOdd : Odd (2^a+1) := (even_two.pow_of_ne_zero (by omega : a ≠ 0)).add_odd odd_one
-  have hq2 : q ≠ 2 := fun h => (Nat.odd_iff_not_two_dvd.mp hOdd) (h ▸ hd)
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    have hpar := Nat.odd_iff.mp hOdd
+    omega
   have h4 := mod_four_of_dvd_one_add_pow_even (p := 2) hq hq2 hEven (by simpa only [add_comm] using hd)
   have hzrange : z = 11 ∨ z = 17 ∨ z = 19 := by simpa using hzset
   have hqz : q ≠ z := fun h => (seed_avoids_core hz hzset ha) (h ▸ hd)
@@ -114,7 +117,14 @@ theorem prime_mod_sixty {n z : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have hqp : q ∈ P := seed q hq hq2 (by simpa using hqz) hd'
   have hthree : ¬3 ∣ q+1 := fun h => hq5 (unique 3 (by decide) (by decide) (by simp; omega) q hqp 5 five h (by decide))
   have hq3 : ¬3 ∣ q := fun h => (show q ≠ 3 by omega) ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hq).mp h).symm
-  have h12 : q % 12 = 1 := by omega
+  have mod_twelve (r : ℕ) (hm4 : r % 4 = 1) (hn3 : ¬ 3 ∣ r) (hn3' : ¬ 3 ∣ r + 1) :
+      r % 12 = 1 := by
+    have e3 := Nat.mod_mod_of_dvd r (by decide : 3 ∣ 12)
+    have e4 := Nat.mod_mod_of_dvd r (by decide : 4 ∣ 12)
+    have hm3 : r % 3 = 1 := by omega
+    have hlt := Nat.mod_lt r (by decide : 0 < 12)
+    omega
+  have h12 := mod_twelve q h4 hq3 hthree
   have h5a : ¬5 ∣ q+1 := separate 5 (by decide) (by decide) (by simp; omega)
     (five_dvd_two_pow_add_one ha') q hqp
   have h5b : ¬5 ∣ q := fun h => hq5 ((Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 5) hq).mp h).symm
@@ -146,7 +156,7 @@ theorem aurif_seed_factors {b : ℕ} (hb : Odd b) :
     nlinarith [congrArg (fun n : ℕ => n * (2 ^ b + 1 + 2 ^ ((b + 1) / 2))) hsub]
   exact ⟨hprod, ⟨_, hprod.symm⟩, ⟨_, ((mul_comm _ _).trans hprod).symm⟩⟩
 
-theorem five_sign_exclusive (b : ℕ) (hb : Odd b)
+theorem five_sign_exclusive (b : ℕ)
     (hm : 5 ∣ (2 : ℕ)^b + 1 - 2^((b+1)/2)) :
     ¬ 5 ∣ (2 : ℕ)^b + 1 + 2^((b+1)/2) := by
   intro hp
@@ -190,27 +200,42 @@ theorem component_growth {b : ℕ} (hb : Odd b) :
   have hstep : (2 : ℕ)^b = 2^(b-1)*2 := by
     conv_lhs => rw [show b = (b-1)+1 by omega, pow_succ]
   by_cases heq : b = 1
-  · subst b
+  · rw [heq]
     decide
   have hh : (b + 1)/2 ≤ b - 1 := by omega
   have hp := Nat.pow_le_pow_right (by decide : 0 < 2) hh
-  constructor <;> omega
+  constructor
+  · apply Nat.le_sub_of_add_le
+    calc
+      2 ^ (b - 1) + 2 ^ ((b + 1) / 2) ≤ 2 ^ (b - 1) + 2 ^ (b - 1) := Nat.add_le_add_left hp _
+      _ = 2 ^ b := by simpa only [mul_two] using hstep.symm
+      _ ≤ _ := Nat.le_add_right _ _
+  · exact (Nat.pow_le_pow_right (by decide : 0 < 2) (Nat.sub_le b 1)).trans
+      ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _))
 
+
+set_option maxHeartbeats 1600000 in
 theorem main : H1 → H2 →
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H1_R1.H3 := by
+  have halve (a : ℕ) (ha : a % 4 = 2) (h20 : a % 20 ≠ 10) (h28 : a % 28 ≠ 14) :
+      a = 2 * (a / 2) ∧ Odd (a / 2) ∧ ¬ 5 ∣ (a / 2) ∧ ¬ 7 ∣ (a / 2) := by
+    refine ⟨by omega, ⟨(a / 2) / 2, by omega⟩, ?_, ?_⟩
+    · rintro ⟨k, hk⟩
+      omega
+    · rintro ⟨k, hk⟩
+      omega
   rintro ⟨Cminus, hminus⟩ ⟨Cplus, hplus⟩
   let C := max Cminus Cplus
   let P := ∏ p ∈ (Finset.range (C + 1)).filter (fun p => p.Prime ∧ p % 60 ∈ ({1, 13, 37} : Finset ℕ)), p
   refine ⟨2 * (1 + Nat.log 2 P), ?_⟩
   intro n hn z hz hzset huniq he _ _ _ h20 h28 _ _ _ _ _ ha
   let b := padicValNat 2 n / 2
-  have hab : padicValNat 2 n = 2 * b := by dsimp [b]; omega
-  have hb : Odd b := ⟨b / 2, by omega⟩
   have hz29 : z ≠ 29 := by
     simp only [Finset.mem_insert, Finset.mem_singleton] at hzset
     omega
-  have hb5 : ¬ 5 ∣ b := by omega
-  have hb7 : ¬ 7 ∣ b := by have := h28 hz29; omega
+  obtain ⟨hab, hb, hb5, hb7⟩ := halve (padicValNat 2 n) ha h20 (h28 hz29)
+  change padicValNat 2 n = 2 * b at hab
+  change Odd b at hb
   let X := 2 ^ b + 1 - 2 ^ ((b + 1) / 2)
   let Y := 2 ^ b + 1 + 2 ^ ((b + 1) / 2)
   obtain ⟨_, hXd, hYd⟩ := aurif_seed_factors hb
@@ -231,13 +256,13 @@ theorem main : H1 → H2 →
     exact ⟨hr, hC p hp hr hpd⟩
   have hbnd : b ≤ 1 + Nat.log 2 P := by
     by_cases hx : 5 ∣ X
-    · have hy : ¬ 5 ∣ Y := five_sign_exclusive b hb hx
+    · have hy : ¬ 5 ∣ Y := five_sign_exclusive b hx
       apply liftBound Y hYd hYg hy
       intro p hp hr hd
       exact (hplus n hn z hz hzset huniq he b hb hab hb5 hb7 hy p hp hr hd).trans (le_max_right _ _)
     · apply liftBound X hXd hXg hx
       intro p hp hr hd
       exact (hminus n hn z hz hzset huniq he b hb hab hb5 hb7 hx p hp hr hd).trans (le_max_left _ _)
-  omega
+  exact hab.le.trans (Nat.mul_le_mul_left 2 hbnd)
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H1_R1_H3_R2
