@@ -10,6 +10,9 @@ For any c coprime to 15, write U = ∏(1+p^e) and L = ∏(p−1)^e over p^e ∥ 
 If 249U < 250L, we prove 2^a < 249U. These also bound the number of
 distinct pairs q, 2q−1 in the support with 2q−1 dividing 2^a+1.
 
+We also exclude every nontrivial squareful core with at most 2^s divisors
+whose prime factors are all at least 700s for some positive s.
+
 The parent exponent reduction is due to dogaozden. The multiplicative
 weight is from TexanJimBo's PR 59230, and the component and Mersenne-leaf
 arguments build on futurum-dev's PR 65946, VestigeClub's PR 46557 and
@@ -8754,6 +8757,237 @@ theorem separated_impossible {c m l E : ℕ} (core : 1<c) (idx : m=2*l+1)
 
 end OMA.CoreGapArithmetic
 
+/- Telescoping bounds for individual core losses and their joint product. -/
+namespace OMA.CoreTailSplit
+open Finset
+
+private theorem rank_factor_pow {r k : ℕ} (hr : 2≤r) (hk : 2*k≤r) (i : ℕ) :
+    (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1))^k ≤ ((i:ℚ)+1+1)/((i:ℚ)+1) := by
+  let j : ℚ := (i:ℚ)+1
+  let x : ℚ := (r*(i+1):ℕ)
+  have j1 : 1≤j := by dsimp [j]; linarith [Nat.cast_nonneg (α:=ℚ) i]
+  have j0 : 0<j := by linarith
+  have r2 : (2:ℚ)≤r := by exact_mod_cast hr
+  have kr : (2:ℚ)*k≤r := by exact_mod_cast hk
+  have eq : x=r*j := by simp [x,j]
+  have x2 : 2≤x := by rw [eq]; nlinarith [mul_nonneg (sub_nonneg.mpr r2) j0.le]
+  have x0 : 0<x := by linarith
+  have kl : (k:ℚ)*(j+1)≤x := calc
+    _ ≤ k*(2*j) := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    _ ≤ _ := by rw [eq]; nlinarith [mul_nonneg (sub_nonneg.mpr kr) j0.le]
+  have recip : 1/x≤1 := (div_le_iff₀ x0).mpr (by linarith)
+  have bern := one_add_mul_le_pow (by linarith : -(2:ℚ)≤-(1/x)) k
+  have step : j/(j+1)≤ ((x-1)/x)^k := calc
+    _ ≤ 1+(k:ℚ)*(-(1/x)) := by
+      rw [div_le_iff₀ (by linarith : (0:ℚ)<j+1)]
+      field_simp
+      nlinarith
+    _ ≤ _ := by
+      have dd : 1+ -(1/x)=(x-1)/x := by field_simp; ring
+      rwa [dd] at bern
+  change (x/(x-1))^k≤(j+1)/j
+  calc
+    _ = 1/(((x-1)/x)^k) := by rw [one_div,←inv_pow,inv_div]
+    _ ≤ 1/(j/(j+1)) := one_div_le_one_div_of_le (div_pos j0 (by linarith)) step
+    _ = _ := by simp
+
+/-- Raising the loss for an exponent e to any power k ≤ r/2 costs at most e+1.
+The bound applies uniformly in both the size and multiplicity of a core prime. -/
+theorem ranked_power_bound {r k : ℕ} (hr : 2≤r) (hk : 2*k≤r) (e : ℕ) :
+    (∏i∈range e,(((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1)))^k≤(e:ℚ)+1 := by
+  induction e with
+  | zero => simp
+  | succ e ih =>
+    rw [prod_range_succ,mul_pow]
+    have pos : 1<((r*(e+1):ℕ):ℚ) := by
+      exact_mod_cast (show 1<r*(e+1) from hr.trans (by simpa using Nat.mul_le_mul_left r (show 1≤e+1 by omega)))
+    calc
+      _ ≤ ((e:ℚ)+1)*(((e:ℚ)+1+1)/((e:ℚ)+1)) :=
+        mul_le_mul ih (rank_factor_pow hr hk e) (pow_nonneg (div_nonneg (by positivity) (by linarith)) _) (by positivity)
+      _ = _ := by push_cast; field_simp
+
+/-- A lower bound on every core prime converts the entire ranked multiplier
+into a bound from the prime exponents alone. -/
+theorem ranked_product_power_bound {c k : ℕ} (hk : ∀r∈c.primeFactors,2*k≤r) :
+    (∏r∈c.primeFactors,∏i∈range (c.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1)))^k ≤
+      ∏r∈c.primeFactors,(((c.factorization r:ℕ):ℚ)+1) := by
+  rw [←Finset.prod_pow]
+  apply prod_le_prod
+  · intro r hr
+    apply pow_nonneg
+    apply prod_nonneg
+    intro i _
+    have two := (Nat.prime_of_mem_primeFactors hr).two_le
+    have big : 2≤r*(i+1) := two.trans (by simpa using Nat.mul_le_mul_left r (show 1 ≤ i+1 by omega))
+    have bg : (1:ℚ)<(r*(i+1):ℕ) := by exact_mod_cast (show 1<r*(i+1) by omega)
+    exact div_nonneg (by positivity) (by linarith)
+  exact fun r hr=>ranked_power_bound (Nat.prime_of_mem_primeFactors hr).two_le (hk r hr) _
+
+end OMA.CoreTailSplit
+
+/- A uniform bound for the unitary divisor sum of a squareful core with large prime factors. -/
+namespace OMA.SquarefulUnitaryRatio
+open Finset
+
+/-- The product of (1+1/p^e) over distinct integers exceeding b is at most
+(b+1)/b when each exponent is at least two. This integral form also covers b=0. -/
+theorem product_bound (P : Finset ℕ) (e : ℕ → ℕ) (b : ℕ)
+    (large : ∀p∈P,b<p) (squareful : ∀p∈P,2≤e p) :
+    b*(∏p∈P,(1+p^(e p))) ≤ (b+1)*(∏p∈P,p^(e p)) := by
+  induction P using Finset.induction_on_min generalizing b with
+  | empty => simp
+  | insert a P least ih =>
+    have floor := large a (Finset.mem_insert_self a P)
+    have ap : 0<a := by omega
+    have ae := squareful a (Finset.mem_insert_self a P)
+    have far := ih a least (fun p h=>squareful p (Finset.mem_insert_of_mem h))
+    have powge : a^2≤a^(e a) := Nat.pow_le_pow_right ap ae
+    have margin : b*(a+1)<a^2 := by
+      nlinarith only [Nat.mul_le_mul_right (a+1) (show b+1≤a by omega)]
+    have improve : b*(a+1)+1≤(b+1)*a := by nlinarith only [floor]
+    have first : b*(1+a^(e a))*(a+1) ≤ (b+1)*a*a^(e a) := by
+      nlinarith only [Nat.mul_le_mul_right (a^(e a)) improve,margin,powge]
+    have fresh : a∉P := fun h=>(Nat.lt_irrefl a) (least a h)
+    rw [Finset.prod_insert fresh,Finset.prod_insert fresh]
+    apply Nat.le_of_mul_le_mul_left _ ap
+    calc a*(b*((1+a^(e a))*(∏p∈P,(1+p^(e p))))) = b*(1+a^(e a))*(a*(∏p∈P,(1+p^(e p)))) := by ring
+         _ ≤ b*(1+a^(e a))*((a+1)*(∏p∈P,p^(e p))) := Nat.mul_le_mul_left _ far
+         _ = (b*(1+a^(e a))*(a+1))*(∏p∈P,p^(e p)) := by ring
+         _ ≤ ((b+1)*a*a^(e a))*(∏p∈P,p^(e p)) := Nat.mul_le_mul_right _ first
+         _ = a*((b+1)*(a^(e a)*(∏p∈P,p^(e p)))) := by ring
+
+/-- A squareful core whose prime divisors are all at least 1001 has
+unitary divisor sum at most 1001/1000 times the core. -/
+theorem bound {c : ℕ} (hc : 0<c)
+    (squareful : ∀p∈c.primeFactors,2≤c.factorization p)
+    (large : ∀p∈c.primeFactors,1001≤p) :
+    1000*(∏p∈c.primeFactors,(1+p^c.factorization p)) ≤ 1001*c := by
+  have h := product_bound c.primeFactors (fun p=>c.factorization p) 1000 large squareful
+  have prod : (∏p∈c.primeFactors,p^c.factorization p)=c := Nat.prod_factorization_pow_eq_self hc.ne'
+  exact h.trans_eq (congrArg (1001*·) prod)
+
+end OMA.SquarefulUnitaryRatio
+
+namespace OMA.CoreGapArithmetic
+open Finset
+
+/-- The total number of divisors of the core controls the product of the
+ranked branch costs. The exponent m must consequently be 1 or 3. -/
+theorem ranked_small_index {m l c U s : ℕ} (idx : m=2*l+1) (hc : 0<c) (cu : c≤U)
+    (cop : c.Coprime 15) (sp : 0<s) (large : ∀p∈c.primeFactors,700*s≤p)
+    (tau : (∏p∈c.primeFactors,(c.factorization p+1))≤2^s) (ratio : 1000*U≤1001*c)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) : m=1 ∨ m=3 := by
+  classical
+  obtain ⟨P,ps,red⟩ := OMA.GeneralComponent.strip idx cop ord flat
+  have op q (h : q∈P) := ord q (ps h)
+  obtain ⟨Q,qs,cl,un,si,cap⟩ := OMA.CoreTailSplit.split_ranked (C:=(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*U) hc op red
+  let A := ∏q∈P,(1+1/(q:ℚ))
+  let B := ∏q∈Q,(1+1/(q:ℚ))
+  have mass := abundance_identity idx (fun q h=>(op q h).1) red
+  change A*(4*(U:ℚ))*((4^m:ℕ)+1)=5*(c:ℚ)*(4^m:ℕ) at mass
+  have monot : B≤A := by
+    apply Finset.prod_le_prod_of_subset_of_one_le qs
+    · intro q hs; positivity
+    · intro q h _; exact le_add_of_nonneg_right (by positivity)
+  have up : 0<(U:ℚ) := by exact_mod_cast hc.trans_le cu
+  have comp : (c:ℚ)≤U := by exact_mod_cast cu
+  have cu4 := mul_le_mul_of_nonneg_right comp (show (0:ℚ)≤(4^m:ℕ) by positivity)
+  have high : A≤5/4 := by
+    by_contra! fail
+    have bad := mul_lt_mul_of_pos_right fail (show (0:ℚ)<4*U*((4^m:ℕ)+1) by positivity)
+    nlinarith only [bad,mass,cu4,up]
+  have small := OMA.QuarterGap.below (fun q h=>⟨(op q (qs h)).1,(op q (qs h)).2.1⟩) cl un si (monot.trans high)
+  change B<249/200 at small
+  let D : ℚ := ∏r∈c.primeFactors,∏i∈range (c.factorization r),
+      (((r*(i+1):ℕ):ℚ)/(((r*(i+1):ℕ):ℚ)-1))
+  have cost : D^(350*s)≤∏r∈c.primeFactors,(((c.factorization r:ℕ):ℚ)+1) :=
+    OMA.CoreTailSplit.ranked_product_power_bound (fun r h=>by have := large r h; omega)
+  have tau' : (∏r∈c.primeFactors,(((c.factorization r:ℕ):ℚ)+1))≤(2:ℚ)^s := by exact_mod_cast tau
+  have two : (2:ℚ)≤(501/500:ℚ)^350 := by decide +kernel
+  have exp : (2:ℚ)^s≤(501/500:ℚ)^(350*s) := by
+    rw [pow_mul]; exact pow_le_pow_left₀ (by norm_num) two s
+  have bound : D≤501/500 := le_of_pow_le_pow_left₀ (by positivity : 350*s≠0) (by norm_num) (cost.trans (tau'.trans exp))
+  change A≤B*D at cap
+  have bpos : 0≤B := by dsimp [B]; positivity
+  have aq := cap.trans (mul_le_mul_of_nonneg_left bound bpos)
+  have smallA : A < (249/200:ℚ)*(501/500) := aq.trans_lt (mul_lt_mul_of_pos_right small (by norm_num))
+  have scalar := mul_lt_mul_of_pos_right smallA (show (0:ℚ)<4*U*((4^m:ℕ)+1) by positivity)
+  have rc : (1000:ℚ)*U ≤ 1001*c := by exact_mod_cast ratio
+  have replace := mul_le_mul_of_nonneg_right rc (show (0:ℚ)≤((4^m:ℕ):ℚ)+1 by positivity)
+  have cp : (0:ℚ)<c := by exact_mod_cast hc
+  have low : (4:ℕ)^m<1024 := by
+    by_contra! far
+    have scale := mul_le_mul_of_nonneg_left (show (1024:ℚ)≤((4^m:ℕ):ℚ) by exact_mod_cast far) cp.le
+    nlinarith only [scalar,mass,replace,scale,cp]
+  by_contra! no
+  have big := Nat.pow_le_pow_right (by decide : 0<4) (show 5 ≤ m by omega)
+  norm_num at big
+  omega
+
+/-- For a repeated core prime p with exponent e the lower bound on p needed
+to forbid a balance grows only logarithmically in e. -/
+theorem logarithmic_prime_power_impossible {p e m l s : ℕ} (pp : p.Prime)
+    (ep : 2≤e) (sp : 0<s) (far : 700*s≤p) (divisors : e+1≤2^s) (idx : m=2*l+1)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ q≠p)
+    (flat : (4^m+1)*(p^e+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q)) : False := by
+  have s2 : 2 ≤ s := by
+    by_contra! h
+    rw [show s=1 by omega,pow_one] at divisors
+    omega
+  have high : 1001≤p := by omega
+  have en : e≠0 := by omega
+  have ps := Nat.primeFactors_prime_pow en pp
+  have cop : (p^e).Coprime 15 := by
+    apply Nat.Coprime.pow_left
+    exact (pp.coprime_iff_not_dvd).mpr (fun d=>by have := Nat.le_of_dvd (by decide : 0<15) d; omega)
+  have pe : p≤p^e := Nat.le_self_pow en p
+  obtain small := ranked_small_index (c:=p^e) (U:=p^e+1) idx (pow_pos pp.pos _) (by omega) cop sp
+    (by simpa only [ps,mem_singleton,forall_eq] using far)
+    (by simpa only [ps,prod_singleton,Nat.factorization_pow_self pp] using divisors)
+    (by omega) (fun q h=>⟨(ord q h).1,(ord q h).2.1,fun d=>(ord q h).2.2
+      ((Nat.prime_dvd_prime_iff_eq (ord q h).1 pp).mp ((ord q h).1.dvd_of_dvd_pow d))⟩) flat
+  exact short_impossible pp (by omega) small ord flat
+
+end OMA.CoreGapArithmetic
+
+namespace OMA.CoreGapArithmetic
+open Finset
+
+/-- A nontrivial squareful core with at most 2^s divisors cannot balance if
+each prime divisor is at least 700s. -/
+theorem ranked_squareful_impossible {c m l s : ℕ} (core : 1<c) (idx : m=2*l+1)
+    (squareful : ∀p∈c.primeFactors,2≤c.factorization p)
+    (sp : 0<s) (large : ∀p∈c.primeFactors,700*s≤p)
+    (tau : (∏p∈c.primeFactors,(c.factorization p+1))≤2^s)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*(∏p∈c.primeFactors,(1+p^c.factorization p))*(∏q∈S,(q+1))=
+      2^(2*m+1)*c*(∏q∈S,q)) : False := by
+  have hc : 0<c := by omega
+  have high (p : ℕ) (h : p∈c.primeFactors) : 15<p := by have := large p h; omega
+  have cop : c.Coprime 15 := by
+    by_contra no
+    obtain ⟨p,rp,dc,df⟩ := Nat.Prime.not_coprime_iff_dvd.mp no
+    exact (Nat.le_of_dvd (by decide : 0<15) df).not_gt (high p (Nat.mem_primeFactors.mpr ⟨rp,dc,hc.ne'⟩))
+  have rp := Nat.minFac_prime core.ne'
+  have mm : c.minFac∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨rp,Nat.minFac_dvd _,hc.ne'⟩
+  have op := rp.odd_of_ne_two (by have := high _ mm; omega)
+  have ev : 2∣1+c.minFac^(c.factorization c.minFac) := by
+    have := Nat.odd_iff.mp (op.pow (n:=c.factorization c.minFac)); omega
+  have first := Finset.single_le_prod' (f:=fun p=>c.factorization p+1)
+    (fun p (_ : p∈c.primeFactors)=>show 1≤c.factorization p+1 by omega) mm
+  have s2 : 2 ≤ s := by
+    by_contra! h
+    have pos := squareful _ mm
+    rw [show s=1 by omega,pow_one] at tau
+    omega
+  have ratio := OMA.SquarefulUnitaryRatio.bound hc squareful (fun p h=>by have := large p h; omega)
+  have short := ranked_small_index idx hc (OMA.GeneralDirectCap.unitary_ge hc) cop sp large tau ratio ord flat
+  exact mixed_short hc high (ev.trans (dvd_prod_of_mem (fun p=>1+p^c.factorization p) mm)) short ord flat
+
+end OMA.CoreGapArithmetic
+
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_R2_H2_R1
 
 -- The odd core factorization below is from Denyven’s reduction in PR 45259.
@@ -8821,6 +9055,8 @@ def H2 : Prop :=
       let u := ∏ p ∈ b.primeFactors, (1 + p ^ b.factorization p)
       (250*L ≤ 249*U ∨ 3∣c ∨ 5∣c) →
       (¬∃ p e : ℕ, p.Prime ∧ 2≤e ∧ e≤5 ∧ c=p^e) →
+      (¬(1<c ∧ ∃s : ℕ, 0<s ∧ (∀p∈c.primeFactors,700*s≤p) ∧
+          (∏p∈c.primeFactors,(c.factorization p+1))≤2^s)) →
       a % 4 = 2 → 5 ≤ a → 4 ≤ S.card → S ⊆ Finset.Icc 3 u →
       (∀ p ∈ S, p.Prime ∧ ¬ p ∣ b) →
       u * (∏ p ∈ S, (1 + p)) = (2 * b) * (∏ p ∈ S, p) →
@@ -8862,8 +9098,13 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_
       rw [←ec] at cut
       have lg := Nat.clog_mono_right 2 (Nat.le_of_dvd hc.pos pd)
       dsimp only [D]; omega
+    by_cases ranked : 1<c ∧ ∃s : ℕ, 0<s ∧ (∀p∈c.primeFactors,700*s≤p) ∧
+        (∏p∈c.primeFactors,(c.factorization p+1))≤2^s
+    · obtain ⟨core,s,sp,large,tau⟩ := ranked
+      exact (OMA.CoreGapArithmetic.ranked_squareful_impossible core (show m=2*l+1 from rfl)
+        squareful sp large tau oc flat).elim
     by_cases rest : 250*L≤249*U ∨ 3∣c ∨ 5∣c
-    · have lim := hB a S rest power ar ha hsz hsub hp hbal
+    · have lim := hB a S rest power ranked ar ha hsz hsub hp hbal
       omega
     have c3 : ¬3∣c := fun h=>rest (Or.inr (Or.inl h))
     have c5 : ¬5∣c := fun h=>rest (Or.inr (Or.inr h))
