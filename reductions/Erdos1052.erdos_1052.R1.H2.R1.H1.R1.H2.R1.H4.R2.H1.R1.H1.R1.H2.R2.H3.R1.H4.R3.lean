@@ -1666,7 +1666,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_
   intro a U hj hr ha hda h488 he hemod hje hdis h607 h991 hpr hquota hw hbinary hcomp
   let m := a / 8
   have ham : 8*m=a := by dsimp [m]; omega
-  have hm : 1<m := by omega
+  have hm : Nat.lt 1 m := by omega
   have rough : ∀ q : ℕ, q.Prime → q ∣ m → 197 ≤ q := by
     intro q hq hdiv
     by_contra! hs
