@@ -135,13 +135,12 @@ private theorem repeated_coprime (d q k : ℕ) (hd : 0 < d) (hd9 : d ≤ 9) (hc 
       have hshort : k*r < 9*k := by
         rw [Nat.mul_comm 9 k]
         exact Nat.mul_lt_mul_of_pos_left (by omega) hk
-      have has : 10^(k*r) + geom 10 (k*r) ≤ geom 10 (9*k) := by
-        have hm : k*r+1 ≤ 9*k := by omega
-        have h₁ : geom 10 (k*r+1) ≤ geom 10 (9*k) := sum_le_sum_of_subset (range_mono hm)
-        simpa [geom, sum_range_succ, add_comm] using h₁
+      have increasing : StrictMono (geom 10) := by
+        apply strictMono_nat_of_lt_succ
+        intro i
+        simp [geom, sum_range_succ]
       rw [hval, he, ← geom_blocks]
-      have hp : 0 < 10^(k*r) := by positivity
-      omega
+      exact increasing hshort
     · rw [hval]
       have hstrict := Nat.mul_lt_mul_of_pos_right (lt_of_le_of_ne hsize he) hg
       rw [← geom_blocks] at hstrict
