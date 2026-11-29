@@ -95,6 +95,7 @@ lemma unit_gain_unique {x y z : ℝ²} {a b : ℝˣ}
   apply Units.ext
   exact sub_eq_zero.mp ((smul_eq_zero.mp hzero).resolve_right (sub_ne_zero.mpr hne))
 
+set_option maxHeartbeats 2000000 in
 theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R2_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1.H2 := by
   classical
   intro rectangles potentials ρ hρ
@@ -150,4 +151,3 @@ theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R2_H1_R1_H1_R1_H1_R1_H2_R1
   simpa [F, e.1.property, e.2.2.property, hx, hz0, hb_eq] using hPotential e he
 
 end OMA.R_Erdos101_erdos_101_R2_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1
-
