@@ -1,107 +1,111 @@
 import OMAReductions.R_Erdos101_erdos_101_R6_H2_R3
 
-/-! Fix a first anchor and consider all lines meeting it at a four-fold point.
-Each of these lines has many choices for a second anchor after omitting the
-first intersection. Averaging over the second anchor gives the transverse family. -/
+/-!
+# Two anchor lines with a positive proportion of common transversals
+
+The three other lines at each quadruple point give nine ordered anchor pairs
+per ordered pair of distinct points. Average the resulting exact count.
+
+Credit: @manolosake
+-/
 
 open EuclideanGeometry Finset
-open scoped Classical
-open OMA.R_Erdos101_erdos_101_R6_H2_R3 (dual_two_lines_inter_unique)
+open scoped Classical Finset
 
-namespace OMA.DualTransversals
+private abbrev Incident (a q : ℝ²) :=
+  q 1 = a 0 * q 0 - a 1
 
-private abbrev incident (a q : ℝ²) : Prop := q 1 = a 0 * q 0 - a 1
+private def Transverse (Q : Finset ℝ²) (b : ℝ²) (p : ℝ² × ℝ²) : Prop :=
+  p.1 ≠ p.2 ∧ b ≠ p.1 ∧ b ≠ p.2 ∧
+    ∃ q r, q ∈ Q ∧ r ∈ Q ∧ q ≠ r ∧
+      Incident p.1 q ∧ Incident b q ∧ Incident p.2 r ∧ Incident b r
 
-/-- On a fixed line, distinct marked crossings give distinct partner lines. -/
-private theorem partner_count (A T : Finset ℝ²) (b : ℝ²)
-    (hb : ∀ q ∈ T, incident b q)
-    (hcross : ∀ q ∈ T, 1 < (A.filter fun a => incident a q).card) :
-    T.card ≤ (A.filter fun a => a ≠ b ∧ ∃ q ∈ T, incident a q).card := by
-  have pick (q) (hq : q ∈ T) : ∃ a ∈ A, a ≠ b ∧ incident a q := by
-    obtain ⟨a, ha, hne⟩ := exists_mem_ne (hcross q hq) b
-    exact ⟨a, (mem_filter.mp ha).1, hne, (mem_filter.mp ha).2⟩
-  let f (q : ℝ²) := if hq : q ∈ T then (pick q hq).choose else b
-  have spec (q) (hq : q ∈ T) : f q ∈ A ∧ f q ≠ b ∧ incident (f q) q := by
-    simpa only [f, dif_pos hq] using (pick q hq).choose_spec
-  apply card_le_card_of_injOn f
-  · intro q hq
-    obtain ⟨ha, hne, hi⟩ := spec q hq
-    exact mem_filter.mpr ⟨ha, hne, q, hq, hi⟩
-  · intro q hq r hr he
-    obtain ⟨_, hne, hi⟩ := spec q hq
-    exact dual_two_lines_inter_unique hne hi (hb q hq)
-      (he ▸ (spec r hr).2.2) (hb r hr)
+/-- Each marked point on `b` lies on three further lines. Distinct points have
+ disjoint sets of partners. An ordered pair of points therefore gives nine
+ different ordered pairs of anchors. -/
+private theorem anchor_pairs (A Q : Finset ℝ²) {b : ℝ²} (hb : b ∈ A)
+    (hfour : ∀ q ∈ Q, (A.filter (fun a => Incident a q)).card = 4) :
+    9 * (Q.filter (Incident b)).offDiag.card ≤
+      ((A ×ˢ A).bipartiteAbove (Transverse Q) b).card := by
+  let marks := Q.filter (Incident b)
+  let partners (q : ℝ²) := (A.filter (fun a => Incident a q)).erase b
+  let patch (u : ℝ² × ℝ²) := partners u.1 ×ˢ partners u.2
+  have three {q} (hq : q ∈ marks) : (partners q).card = 3 := by
+    have mark := mem_filter.mp hq
+    dsimp [partners]
+    rw [card_erase_of_mem (mem_filter.mpr ⟨hb, mark.2⟩), hfour q mark.1]
+  have info {a q} (h : a ∈ partners q) : a ≠ b ∧ a ∈ A ∧ Incident a q :=
+    by simpa [partners] using h
+  have unique {q r a} (hq : q ∈ marks) (hr : r ∈ marks)
+      (h₁ : a ∈ partners q) (h₂ : a ∈ partners r) : q = r :=
+    OMA.R_Erdos101_erdos_101_R6_H2_R3.dual_two_lines_inter_unique (info h₁).1
+      (info h₁).2.2 (mem_filter.mp hq).2 (info h₂).2.2 (mem_filter.mp hr).2
+  have hd : (marks.offDiag : Set _).PairwiseDisjoint patch := by
+    intro u hu v hv hne
+    apply disjoint_left.mpr
+    simp only [patch, mem_product]
+    rintro p ⟨hp₁, hp₂⟩ ⟨ht₁, ht₂⟩
+    have left := mem_offDiag.mp hu
+    have right := mem_offDiag.mp hv
+    exact hne (Prod.ext (unique left.1 right.1 hp₁ ht₁) (unique left.2.1 right.2.1 hp₂ ht₂))
+  have hcard : (marks.offDiag.biUnion patch).card = 9 * marks.offDiag.card := by
+    rw [card_biUnion hd]
+    have each u (hu : u ∈ marks.offDiag) : (patch u).card = 9 := by
+      obtain ⟨h₁, h₂, _⟩ := mem_offDiag.mp hu
+      simp [patch, three h₁, three h₂]
+    simp [sum_congr rfl each, Nat.mul_comm]
+  rw [← hcard]
+  apply card_le_card
+  intro p hp
+  obtain ⟨u, hu, hp⟩ := mem_biUnion.mp hp
+  obtain ⟨h₁, h₂, hne⟩ := mem_offDiag.mp hu
+  obtain ⟨ha, hc⟩ := mem_product.mp hp
+  exact mem_filter.mpr
+    ⟨mem_product.mpr ⟨(info ha).2.1, (info hc).2.1⟩,
+     fun h => hne (unique h₁ h₂ ha (h ▸ hc)), (info ha).1.symm, (info hc).1.symm,
+     u.1, u.2, (mem_filter.mp h₁).1, (mem_filter.mp h₂).1, hne, (info ha).2.2,
+     (mem_filter.mp h₁).2, (info hc).2.2, (mem_filter.mp h₂).2⟩
 
-private theorem extract : OMA.R_Erdos101_erdos_101_R6_H2_R3.H1 := by
+private theorem many_pairs {M : Finset ℝ²} {x : ℝ}
+    (hx : 2 ≤ x) (hk : x ≤ M.card) :
+    x ^ 2 / 2 ≤ (M.offDiag.card : ℝ) := by
+  have size : 2 ≤ M.card := by exact_mod_cast hx.trans hk
+  rw [offDiag_card, ← Nat.mul_sub_one, Nat.cast_mul,
+    Nat.cast_sub (show 1 ≤ M.card by omega)]
+  have hs := mul_self_le_mul_self (by linarith : 0 ≤ x) hk
+  nlinarith [mul_nonneg (Nat.cast_nonneg M.card) (sub_nonneg.mpr (hx.trans hk))]
+
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R3.H1 := by
   intro η hη
-  obtain ⟨N, hN⟩ := exists_nat_ge (2 / η)
-  refine ⟨η ^ 2 / 2, by positivity, N, ?_⟩
-  intro A Q hNA _ hfour hdeg
-  have hsize : 2 ≤ η * (A.card : ℝ) := by
-    have h := (div_le_iff₀ hη).mp (hN.trans (by exact_mod_cast hNA : (N : ℝ) ≤ A.card))
-    linarith
-  have hpos : 0 < A.card := by
-    by_contra! h
-    have hz : A.card = 0 := by omega
-    norm_num [hz] at hsize
-  obtain ⟨a₁, h₁⟩ := card_pos.mp hpos
-  let points (b : ℝ²) := Q.filter (incident b)
-  let S := A.filter fun b => b ≠ a₁ ∧ ∃ q ∈ points a₁, incident b q
-  have cross (q) (hq : q ∈ Q) : 1 < (A.filter fun a => incident a q).card := by
-    rw [show (A.filter fun a => incident a q).card = 4 from hfour q hq]
-    decide
-  have hS : η * A.card ≤ (S.card : ℝ) := by
-    apply (hdeg a₁ h₁).trans
-    exact_mod_cast partner_count A (points a₁) a₁ (fun q h => (mem_filter.mp h).2)
-      (fun q h => cross q (mem_filter.mp h).1)
-  let R (b a : ℝ²) := a ≠ a₁ ∧ a ≠ b ∧ ∃ q₁ q₂ : ℝ², q₁ ∈ Q ∧ q₂ ∈ Q ∧
-    q₁ ≠ q₂ ∧ incident a₁ q₁ ∧ incident b q₁ ∧ incident a q₂ ∧ incident b q₂
-  have rows (b) (hb : b ∈ S) : η * A.card / 2 ≤ ((A.bipartiteAbove R b).card : ℝ) := by
-    obtain ⟨hbA, hbne, q₁, hq₁, hb₁⟩ := mem_filter.mp hb
-    obtain ⟨hq₁Q, ha₁⟩ := mem_filter.mp hq₁
-    let T := (points b).erase q₁
-    have hT (q) (hq : q ∈ T) : q ≠ q₁ ∧ q ∈ Q ∧ incident b q := by
-      obtain ⟨hne, hp⟩ := mem_erase.mp hq
-      exact ⟨hne, mem_filter.mp hp⟩
-    have hc := partner_count A T b (fun q h => (hT q h).2.2) (fun q h => cross q (hT q h).2.1)
-    have hsub : (A.filter fun a => a ≠ b ∧ ∃ q ∈ T, incident a q) ⊆ A.bipartiteAbove R b := by
-      intro a ha
-      obtain ⟨haA, hab, q₂, hq₂, ha₂⟩ := mem_filter.mp ha
-      obtain ⟨hne, hq₂Q, hb₂⟩ := hT q₂ hq₂
-      have haa : a ≠ a₁ := by
-        rintro rfl
-        exact hne (dual_two_lines_inter_unique hbne hb₂ ha₂ hb₁ ha₁)
-      exact mem_filter.mpr ⟨haA, haa, hab, q₁, q₂, hq₁Q, hq₂Q, hne.symm, ha₁, hb₁, ha₂, hb₂⟩
-    have he : T.card + 1 = (points b).card :=
-      card_erase_add_one (mem_filter.mpr ⟨hq₁Q, hb₁⟩)
-    have hcount : (points b).card ≤ (A.bipartiteAbove R b).card + 1 :=
-      he ▸ Nat.add_le_add_right (hc.trans (card_le_card hsub)) 1
-    have hd : η * A.card ≤ ((points b).card : ℝ) := hdeg b hbA
-    have hcount' : ((points b).card : ℝ) ≤ (A.bipartiteAbove R b).card + 1 := by exact_mod_cast hcount
-    linarith
-  obtain ⟨a₂, h₂, hmax⟩ := exists_max_image A (fun a => (S.bipartiteBelow R a).card) ⟨a₁, h₁⟩
-  let B := S.bipartiteBelow R a₂
-  have havg := card_nsmul_le_card_nsmul (R := ℝ) R rows
-    (show ∀ a ∈ A, ((S.bipartiteBelow R a).card : ℝ) ≤ B.card from
-      fun a ha => by exact_mod_cast hmax a ha)
-  simp only [nsmul_eq_mul] at havg
-  have hn : 0 < (A.card : ℝ) := by exact_mod_cast hpos
-  have hB : η ^ 2 / 2 * A.card ≤ (B.card : ℝ) := by
-    apply le_of_mul_le_mul_left (a := (A.card : ℝ)) _ hn
-    calc
-      _ = (η * A.card) * (η * A.card / 2) := by ring
-      _ ≤ (S.card : ℝ) * (η * A.card / 2) := mul_le_mul_of_nonneg_right hS (by positivity)
-      _ ≤ _ := havg
-  have hBpos : 0 < (B.card : ℝ) := lt_of_lt_of_le (by positivity) hB
-  obtain ⟨b, hb⟩ := card_pos.mp (show 0 < B.card by exact_mod_cast hBpos)
-  have info (b) (hb : b ∈ B) : b ∈ S ∧ R b a₂ := (mem_bipartiteBelow R).mp hb
-  refine ⟨a₁, a₂, h₁, h₂, (info b hb).2.1.symm, B, ?_, ?_, ?_, hB, ?_⟩
-  · exact fun b hb => (mem_filter.mp (info b hb).1).1
-  · exact fun h => (mem_filter.mp (info a₁ h).1).2.1 rfl
-  · exact fun h => (info a₂ h).2.2.1 rfl
-  · exact fun b hb => (info b hb).2.2.2
-
-end OMA.DualTransversals
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R3.H1 :=
-  OMA.DualTransversals.extract
+  obtain ⟨N, hN⟩ := exists_nat_gt (2 / η)
+  let c := 9 * η ^ 2 / 2
+  have hc : 0 < c := by positivity
+  refine ⟨c, hc, N, ?_⟩
+  intro A Q hAN _ hfour hdegree
+  have hn : 2 / η < (A.card : ℝ) := hN.trans_le (by exact_mod_cast hAN)
+  have hpos := (by positivity : 0 < 2 / η).trans hn
+  have htwo : 2 ≤ η * (A.card : ℝ) := by
+    linarith only [(div_lt_iff₀ hη).mp hn]
+  have hA : A.Nonempty := card_pos.mp (by exact_mod_cast hpos)
+  let R := Transverse Q
+  have hrow (b : ℝ²) (hb : b ∈ A) :
+      c * (A.card : ℝ) ^ 2 ≤ (((A ×ˢ A).bipartiteAbove R b).card : ℝ) := by
+    have count := (Nat.cast_le (α := ℝ)).mpr (anchor_pairs A Q hb hfour)
+    push_cast at count
+    dsimp [c, R]
+    nlinarith only [count, many_pairs htwo (hdegree b hb)]
+  have hpair : ∃ p ∈ A ×ˢ A, c * (A.card : ℝ) ≤ ((A.bipartiteBelow R p).card : ℝ) := by
+    by_contra! hall
+    have h := card_nsmul_lt_card_nsmul_of_le_of_lt R (hA.product hA) hrow hall
+    simp only [nsmul_eq_mul, card_product, Nat.cast_mul] at h
+    nlinarith only [h]
+  obtain ⟨⟨u,v⟩, huv, hB⟩ := hpair
+  let B := A.bipartiteBelow R (u,v)
+  have spec {b : ℝ²} (hb : b ∈ B) : Transverse Q b (u,v) :=
+    (mem_filter.mp hb).2
+  have positive := (mul_pos hc hpos).trans_le hB
+  obtain ⟨b, hb⟩ : B.Nonempty := card_pos.mp (by exact_mod_cast positive)
+  exact ⟨u, v, (mem_product.mp huv).1, (mem_product.mp huv).2, (spec hb).1,
+    B, filter_subset ..,
+    fun hu => (spec hu).2.1 rfl, fun hv => (spec hv).2.2.1 rfl,
+    hB, fun _ hx => (spec hx).2.2.2⟩
