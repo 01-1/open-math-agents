@@ -14,7 +14,9 @@ open interval `(√a, √a · log a)` for every `i ∈ {1, ..., n}`?
 `log` is the natural logarithm. The second part of the question (the minimum such `a_n`) asks for
 a value the source does not conjecture, and is not stated.
 
-Formalized from the text of the question in the MathOverflow data dump of 2026-09-30.
+The only answer on the page (Seva, 2016) is a heuristic: the expected number of suitable `b` is of
+order `a ^ (1 - n / 2) * (log a) ^ n`, so for `n ≥ 3` the answer is plausibly negative; no proof is
+given. A comment (GH from MO) observes that `n = 2` is fine.
 -/
 
 namespace OMA.S_mo_230725
