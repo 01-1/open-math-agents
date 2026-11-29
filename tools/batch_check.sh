@@ -207,7 +207,7 @@ describe() {
   # merge commits not held yet (refs are compared, not objects: asking a partial clone for a missing object fetches it)
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
   awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/missing.txt"
-  if (( SHARDS >= 8 && SHARD < 8 )); then
+  if (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 16) )); then
     fetch_batch_refs
   else
     awk '{print "+refs/pull/" $1 "/merge:refs/oma/m/" $1}' "$BC/missing.txt" \
