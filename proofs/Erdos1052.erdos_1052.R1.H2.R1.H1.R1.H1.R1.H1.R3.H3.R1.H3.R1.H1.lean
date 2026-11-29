@@ -174,74 +174,23 @@ theorem allocation {S X : Finset ℕ} {c : ℕ} {u : ℕ → ℕ}
 end SevenFrontier
 
 namespace SevenSearch
-def powMod (b e m : Nat) : Nat :=
-  if e = 0 then 1%m else
-    let h := powMod b (e/2) m
-    let t := (h*h)%m
-    if e%2 == 1 then (t*b)%m else t
-termination_by e
 
-def possiblePrime (p : Nat) : Bool := Id.run do
-  if p ≤ 1 then return false
-  for t in [2,3,5,7,11,13,17,19,23,29,31] do
-    if p%t == 0 then return p == t
-  return [2,3,5,7,11].all (fun t => powMod t p p == t%p)
+private def componentBad (p m : ℕ) := decide (1 < p.gcd m ∧ p.gcd m < p)
 
+private theorem componentBad_false {p : ℕ} (hp : p.Prime) (m : ℕ) : componentBad p m = false := by
+  rcases hp.eq_one_or_self_of_dvd (p.gcd m) (Nat.gcd_dvd_left _ _) with h | h <;> simp [componentBad,h]
 
-theorem powMod_correct (b e m : ℕ) : powMod b e m = b^e % m := by
-  induction e using Nat.strong_induction_on with
-  | h e ih =>
-    rw [powMod]
-    split
-    · rename_i h
-      simp [h]
-    · rename_i ne
-      have small : e/2<e := by omega
-      rw [ih _ small]
-      by_cases parity : e%2=1
-      · simp only [parity,beq_self_eq_true,ite_true]
-        have ex : e = e/2+e/2+1 := by omega
-        conv_rhs => rw [ex,pow_succ,pow_add]
-        simp only [Nat.mul_mod_mod,Nat.mod_mul_mod]
-      · have ex : e=e/2+e/2 := by omega
-        have eq : (e%2==1)=false := by simpa using parity
-        simp only [eq,Bool.false_eq_true,ite_false]
-        conv_rhs => rw [ex,pow_add]
-        simp only [Nat.mul_mod_mod,Nat.mod_mul_mod]
+private def componentBank0 (i : ℕ) : ℕ :=
+  (if i<15 then (if i<7 then (if i<3 then (if i<1 then 255 else (if i<2 then 230290035547 else 1139179395)) else (if i<5 then (if i<4 then 59095 else 265) else (if i<6 then 22605 else 23381169))) else (if i<11 then (if i<9 then (if i<8 then 3 else 105) else (if i<10 then 10403204119 else 87472597)) else (if i<13 then (if i<12 then 26341 else 83) else (if i<14 then 3317677 else 211)))) else (if i<23 then (if i<19 then (if i<17 then (if i<16 then 474107235 else 3) else (if i<18 then 1405 else 125096523)) else (if i<21 then (if i<20 then 55 else 127231633995) else (if i<22 then 9320754399 else 13))) else (if i<27 then (if i<25 then (if i<24 then 601281390975498295 else 27335) else (if i<26 then 3817833 else 1058047)) else (if i<29 then (if i<28 then 7011967019247152349 else 1615985907) else (if i<30 then 1 else 609765)))))
 
-theorem fermat_necessary {p : ℕ} (hp : p.Prime) (b : ℕ) :
-    powMod b p p = b % p := by
-  letI : Fact p.Prime := ⟨hp⟩
-  rw [powMod_correct]
-  apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
-  push_cast
-  exact ZMod.pow_card _
+private def componentBank1 (i : ℕ) : ℕ :=
+  (if i<15 then (if i<7 then (if i<3 then (if i<1 then 3 else (if i<2 then 5 else 1)) else (if i<5 then (if i<4 then 1 else 1) else (if i<6 then 1 else 1))) else (if i<11 then (if i<9 then (if i<8 then 1 else 1) else (if i<10 then 1 else 1)) else (if i<13 then (if i<12 then 1 else 1) else (if i<14 then 1 else 1)))) else (if i<23 then (if i<19 then (if i<17 then (if i<16 then 1 else 1) else (if i<18 then 1 else 1)) else (if i<21 then (if i<20 then 1 else 71) else (if i<22 then 1 else 1))) else (if i<27 then (if i<25 then (if i<24 then 1 else 1) else (if i<26 then 1 else 1)) else (if i<29 then (if i<28 then 1 else 1) else (if i<30 then 1 else 1)))))
 
-set_option maxHeartbeats 1000000 in
+def possiblePrime (p : ℕ) : Bool := !(p<2 || componentBad p 307444891294245705 || componentBad p (componentBank0 ((p/1)%31)) || componentBad p (componentBank1 ((p/32)%31)))
+
 theorem prime_passes {p : ℕ} (hp : p.Prime) : possiblePrime p = true := by
-  have big : ¬p≤1 := by have := hp.two_le; omega
-  have test (b : ℕ) : (powMod b p p == b%p)=true := by simp [fermat_necessary hp]
-  have trial (t : ℕ) (ht:t.Prime) (d : p%t=0) : (p==t)=true := by
-    have h := (Nat.prime_dvd_prime_iff_eq ht hp).mp (Nat.dvd_of_mod_eq_zero d)
-    simp [h]
-  by_cases tiny : p≤31
-  · interval_cases p <;> first | decide +kernel | norm_num at hp
-  have nd (t : ℕ) (ht : t.Prime) (lt : t≤31) : p%t≠0 := by
-    intro dv
-    have e := (Nat.prime_dvd_prime_iff_eq ht hp).mp (Nat.dvd_of_mod_eq_zero dv)
-    omega
-  have v2 := nd 2 (by norm_num) (by decide)
-  have v3 := nd 3 (by norm_num) (by decide)
-  have v5 := nd 5 (by norm_num) (by decide)
-  have v7 := nd 7 (by norm_num) (by decide)
-  have v11 := nd 11 (by norm_num) (by decide)
-  have v13 := nd 13 (by norm_num) (by decide)
-  have v17 := nd 17 (by norm_num) (by decide)
-  have v19 := nd 19 (by norm_num) (by decide)
-  have v23 := nd 23 (by norm_num) (by decide)
-  have v29 := nd 29 (by norm_num) (by decide)
-  have v31 := nd 31 (by norm_num) (by decide)
-  simp [possiblePrime,big,List.forIn_cons,List.forIn_nil,test,v2,v3,v5,v7,v11,v13,v17,v19,v23,v29,v31]
+  have ge : ¬p<2 := Nat.not_lt.mpr hp.two_le
+  simp [possiblePrime,ge,componentBad_false hp]
 
 end SevenSearch
 
@@ -668,1472 +617,607 @@ theorem certify {t : Key} {h : Data} {kids : List Key}
 end SevenComponents
 
 namespace SevenComponents
+structure ComponentCell : Type where
+  key : Key
+  impossible : Impossible key
+
+def fullCell (t : Key) (h : Data) (ks : List ComponentCell)
+    (ok : PriceOK t h := by decide +kernel)
+    (tab : Table t h := by decide +kernel)
+    (edges : Edges t h.z (ks.map ComponentCell.key) := by decide +kernel) : ComponentCell :=
+  ⟨t,certify ok tab edges (by
+    intro k hk
+    obtain ⟨v,_,rfl⟩ := List.mem_map.mp hk
+    exact v.impossible)⟩
+
+def abundantCell (t : Key)
+    (ok : (1+1/(2:ℚ)^100)*(3^t.c*(∏ f ∈ t.X, f) : ℕ)<t.D := by decide +kernel) : ComponentCell :=
+  ⟨t,abundant t ok⟩
+
+private def k1_0 := abundantCell ⟨19,0,256,{13,19}⟩
+private def k1_1 := abundantCell ⟨31,0,2048,{5,13,31}⟩
+private def k1_2 := abundantCell ⟨103,0,8192,{79,103}⟩
+private def k1_3 := abundantCell ⟨127,0,131072,{13,79,127}⟩
+private def k1_4 := abundantCell ⟨157,0,2048,{13,157}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_0 : Impossible ⟨19,0,256,{13,19}⟩ := abundant _ (by decide +kernel)
+private def k1_5 := fullCell ⟨1663,0,1048576,{631,1663}⟩ ⟨8191,81032,13,2/81031,fun f=>if f=631 then 2/81031 else if f=1663 then 2/81031 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_1 : Impossible ⟨31,0,2048,{5,13,31}⟩ := abundant _ (by decide +kernel)
+private def k1_6 := fullCell ⟨631,0,8192,{13,631}⟩ ⟨8191,44744,13,2/44743,fun f=>if f=13 then 2/44743 else if f=631 then 2/44743 else 0⟩ [k1_5]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_2 : Impossible ⟨103,0,8192,{79,103}⟩ := abundant _ (by decide +kernel)
+private def k1_7 := fullCell ⟨1663,0,131072,{79,1663}⟩ ⟨8191,25845,13,2/25844,fun f=>if f=79 then 2/10110 else if f=1663 then 2/25844 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_3 : Impossible ⟨127,0,131072,{13,79,127}⟩ := abundant _ (by decide +kernel)
+private def k1_8 := fullCell ⟨79,0,1024,{13,79}⟩ ⟨2053,20541,13,2/20540,fun f=>if f=13 then 2/2052 else if f=79 then 2/2052 else 0⟩ [k1_2,k1_3,k1_4,k1_6,k1_7]
+private def k1_9 := abundantCell ⟨127,0,65536,{5,103,127}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_4 : Impossible ⟨157,0,2048,{13,157}⟩ := abundant _ (by decide +kernel)
+private def k1_10 := fullCell ⟨103,0,512,{5,103}⟩ ⟨823,10301,11,2/10300,fun f=>if f=5 then 2/1278 else if f=103 then 2/822 else 0⟩ [k1_9]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_5 : Impossible ⟨1663,0,1048576,{631,1663}⟩ := by
-  apply certify (h:=⟨8191,81032,13,2/81031,fun f=>if f=631 then 2/81031 else if f=1663 then 2/81031 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_11 := fullCell ⟨127,0,8192,{5,13,127}⟩ ⟨1039,9173,11,2/9172,fun f=>if f=5 then 2/1038 else if f=13 then 2/1038 else if f=127 then 2/2538 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_6 : Impossible ⟨631,0,8192,{13,631}⟩ := by
-  apply certify (h:=⟨8191,44744,13,2/44743,fun f=>if f=13 then 2/44743 else if f=631 then 2/44743 else 0⟩) (kids:=[⟨1663,0,1048576,{631,1663}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_5
+private def k1_12 := fullCell ⟨13,0,64,{5,13}⟩ ⟨1039,3901,11,2/3900,fun f=>if f=5 then 2/1038 else if f=13 then 2/1038 else 0⟩ [k1_0,k1_1,k1_8,k1_10,k1_11]
+private def k1_13 := abundantCell ⟨37,0,8192,{7,31,37}⟩
+private def k1_14 := abundantCell ⟨61,0,8192,{7,19,61}⟩
+private def k1_15 := abundantCell ⟨127,0,524288,{7,19,31,127}⟩
+private def k1_16 := abundantCell ⟨151,0,32768,{7,31,151}⟩
+private def k1_17 := abundantCell ⟨991,0,134217728,{223,607,991}⟩
+private def k1_18 := abundantCell ⟨1213,0,8388608,{31,223,1213}⟩
+private def k1_19 := abundantCell ⟨1783,0,33554432,{31,607,1783}⟩
+private def k1_20 := abundantCell ⟨8191,0,8796093022208,{223,607,7933,8191}⟩
+private def k1_21 := abundantCell ⟨131071,0,36028797018963968,{223,19423,63463,131071}⟩
+private def k1_22 := abundantCell ⟨155383,0,2199023255552,{223,63463,155383}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_7 : Impossible ⟨1663,0,131072,{79,1663}⟩ := by
-  apply certify (h:=⟨8191,25845,13,2/25844,fun f=>if f=79 then 2/10110 else if f=1663 then 2/25844 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_23 := fullCell ⟨1048573,0,288230376151711744,{223,19423,63463,1048573}⟩ ⟨8662657,50097718,25,2/50097717,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=63463 then 2/50097717 else if f=1048573 then 2/50097717 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_8 : Impossible ⟨79,0,1024,{13,79}⟩ := by
-  apply certify (h:=⟨2053,20541,13,2/20540,fun f=>if f=13 then 2/2052 else if f=79 then 2/2052 else 0⟩) (kids:=[⟨103,0,8192,{79,103}⟩,⟨127,0,131072,{13,79,127}⟩,⟨157,0,2048,{13,157}⟩,⟨631,0,8192,{13,631}⟩,⟨1663,0,131072,{79,1663}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl|rfl
-  · exact node_1_2
-  · exact node_1_3
-  · exact node_1_4
-  · exact node_1_6
-  · exact node_1_7
+private def k1_24 := fullCell ⟨524287,0,144115188075855872,{223,19423,63463,524287}⟩ ⟨8662657,31365738,25,2/31365737,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=63463 then 2/31365737 else if f=524287 then 2/16777182 else 0⟩ [k1_23]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_9 : Impossible ⟨127,0,65536,{5,103,127}⟩ := abundant _ (by decide +kernel)
+private def k1_25 := fullCell ⟨63463,0,274877906944,{223,19423,63463}⟩ ⟨8662657,15702470,25,2/15702469,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=63463 then 2/15702469 else 0⟩ [k1_21,k1_22,k1_24]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_10 : Impossible ⟨103,0,512,{5,103}⟩ := by
-  apply certify (h:=⟨823,10301,11,2/10300,fun f=>if f=5 then 2/1278 else if f=103 then 2/822 else 0⟩) (kids:=[⟨127,0,65536,{5,103,127}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_9
+private def k1_26 := fullCell ⟨1048573,0,4835703278458516698824704,{223,131071,155383,1015423,1048573}⟩ ⟨4194271,39061783,23,2/39061782,fun f=>if f=223 then 2/39061782 else if f=131071 then 2/4194270 else if f=155383 then 2/39061782 else if f=1015423 then 2/8123382 else if f=1048573 then 2/39061782 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_11 : Impossible ⟨127,0,8192,{5,13,127}⟩ := by
-  apply certify (h:=⟨1039,9173,11,2/9172,fun f=>if f=5 then 2/1038 else if f=13 then 2/1038 else if f=127 then 2/2538 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_27 := fullCell ⟨1015423,0,2417851639229258349412352,{223,131071,155383,524287,1015423}⟩ ⟨4194271,27626716,23,2/27626715,fun f=>if f=223 then 2/27626715 else if f=131071 then 2/4194270 else if f=155383 then 2/27626715 else if f=524287 then 2/16777182 else if f=1015423 then 2/8123382 else 0⟩ [k1_26]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_12 : Impossible ⟨13,0,64,{5,13}⟩ := by
-  apply certify (h:=⟨1039,3901,11,2/3900,fun f=>if f=5 then 2/1038 else if f=13 then 2/1038 else 0⟩) (kids:=[⟨19,0,256,{13,19}⟩,⟨31,0,2048,{5,13,31}⟩,⟨79,0,1024,{13,79}⟩,⟨103,0,512,{5,103}⟩,⟨127,0,8192,{5,13,127}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl|rfl
-  · exact node_1_0
-  · exact node_1_1
-  · exact node_1_8
-  · exact node_1_10
-  · exact node_1_11
+private def k1_28 := fullCell ⟨524287,0,18889465931478580854784,{223,7933,131071,155383,524287}⟩ ⟨1048573,21213791,21,2/21213790,fun f=>if f=223 then 2/21213790 else if f=7933 then 2/21213790 else if f=131071 then 2/4194270 else if f=155383 then 2/21213790 else if f=524287 then 2/1048572 else 0⟩ [k1_27]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_13 : Impossible ⟨37,0,8192,{7,31,37}⟩ := abundant _ (by decide +kernel)
+private def k1_29 := fullCell ⟨155383,0,36028797018963968,{223,7933,131071,155383}⟩ ⟨1015423,13008419,21,2/13008418,fun f=>if f=223 then 2/13008418 else if f=7933 then 2/1015422 else if f=131071 then 2/4194270 else if f=155383 then 2/13008418 else 0⟩ [k1_28]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_14 : Impossible ⟨61,0,8192,{7,19,61}⟩ := abundant _ (by decide +kernel)
+private def k1_30 := fullCell ⟨131071,0,4503599627370496,{223,7933,19423,131071}⟩ ⟨524287,6356525,19,2/6356524,fun f=>if f=223 then 2/6356524 else if f=7933 then 2/1015422 else if f=19423 then 2/6356524 else if f=131071 then 2/4194270 else 0⟩ [k1_29]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_15 : Impossible ⟨127,0,524288,{7,19,31,127}⟩ := abundant _ (by decide +kernel)
+private def k1_31 := fullCell ⟨155383,0,274877906944,{223,7933,155383}⟩ ⟨524287,5080117,19,2/5080116,fun f=>if f=223 then 2/5080116 else if f=7933 then 2/1015422 else if f=155383 then 2/5080116 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_16 : Impossible ⟨151,0,32768,{7,31,151}⟩ := abundant _ (by decide +kernel)
+private def k1_32 := fullCell ⟨19423,0,34359738368,{223,7933,19423}⟩ ⟨524287,3462811,19,2/3462810,fun f=>if f=223 then 2/3462810 else if f=7933 then 2/1015422 else if f=19423 then 2/3462810 else 0⟩ [k1_25,k1_30,k1_31]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_17 : Impossible ⟨991,0,134217728,{223,607,991}⟩ := abundant _ (by decide +kernel)
+private def k1_33 := fullCell ⟨7933,0,1073741824,{223,607,7933}⟩ ⟨63463,976339,17,2/976338,fun f=>if f=223 then 2/976338 else if f=607 then 2/976338 else if f=7933 then 2/63462 else 0⟩ [k1_20,k1_32]
+private def k1_34 := abundantCell ⟨19423,0,281474976710656,{223,3967,16381,19423}⟩
+private def k1_35 := abundantCell ⟨131071,0,36893488147419103232,{223,607,16381,126943,131071}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_18 : Impossible ⟨1213,0,8388608,{31,223,1213}⟩ := abundant _ (by decide +kernel)
+private def k1_36 := fullCell ⟨126943,0,281474976710656,{223,607,16381,126943}⟩ ⟨524287,11857091,19,2/11857090,fun f=>if f=223 then 2/11857090 else if f=607 then 2/11857090 else if f=16381 then 2/11857090 else if f=126943 then 2/11857090 else 0⟩ [k1_35]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_19 : Impossible ⟨1783,0,33554432,{31,607,1783}⟩ := abundant _ (by decide +kernel)
+private def k1_37 := fullCell ⟨1769281,0,2417851639229258349412352,{607,16381,131071,1048573,1769281}⟩ ⟨4194271,25217836,23,2/25217835,fun f=>if f=607 then 2/19886532 else if f=16381 then 2/19886532 else if f=131071 then 2/4194270 else if f=1048573 then 2/25217835 else if f=1769281 then 2/14154246 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_20 : Impossible ⟨8191,0,8796093022208,{223,607,7933,8191}⟩ := abundant _ (by decide +kernel)
+private def k1_38 := fullCell ⟨1048573,0,1208925819614629174706176,{223,607,3967,16381,131071,1048573}⟩ ⟨2031103,24189052,21,2/24189051,fun f=>if f=223 then 2/7077126 else if f=607 then 2/17326206 else if f=3967 then 2/2031102 else if f=16381 then 2/19886532 else if f=131071 then 2/4194270 else if f=1048573 then 2/24189051 else 0⟩ [k1_37]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_21 : Impossible ⟨131071,0,36028797018963968,{223,19423,63463,131071}⟩ := abundant _ (by decide +kernel)
+private def k1_39 := fullCell ⟨524287,0,604462909807314587353088,{223,607,3967,16381,131071,524287}⟩ ⟨1769281,19654962,21,2/19654961,fun f=>if f=223 then 2/1769280 else if f=607 then 2/17326206 else if f=3967 then 2/1769280 else if f=16381 then 2/19654961 else if f=131071 then 2/4194270 else if f=524287 then 2/16777182 else 0⟩ [k1_38]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_22 : Impossible ⟨155383,0,2199023255552,{223,63463,155383}⟩ := abundant _ (by decide +kernel)
+private def k1_40 := fullCell ⟨131071,0,1152921504606846976,{223,607,3967,16381,131071}⟩ ⟨1769281,12866126,21,2/12866125,fun f=>if f=223 then 2/1769280 else if f=607 then 2/12866125 else if f=3967 then 2/1769280 else if f=16381 then 2/12866125 else if f=131071 then 2/4194270 else 0⟩ [k1_39]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_23 : Impossible ⟨1048573,0,288230376151711744,{223,19423,63463,1048573}⟩ := by
-  apply certify (h:=⟨8662657,50097718,25,2/50097717,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=63463 then 2/50097717 else if f=1048573 then 2/50097717 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_41 := fullCell ⟨16381,0,8796093022208,{223,607,3967,16381}⟩ ⟨524287,5470290,19,2/5470289,fun f=>if f=223 then 2/1769280 else if f=607 then 2/5470289 else if f=3967 then 2/1769280 else if f=16381 then 2/5470289 else 0⟩ [k1_34,k1_36,k1_40]
+private def k1_42 := abundantCell ⟨262111,0,151115727451828646838272,{223,126943,131071,155383,262111}⟩
+private def k1_43 := abundantCell ⟨1048447,0,316912650057057350374175801344,{223,126943,131071,155383,524287,1048447}⟩
+private def k1_44 := abundantCell ⟨1048573,0,4951760157141521099596496896,{223,8191,126943,131071,155383,1048573}⟩
+private def k1_45 := abundantCell ⟨16777183,0,324518553658426726783156020576256,{223,8191,155383,4194271,16248703,16777183}⟩
+private def k1_46 := abundantCell ⟨116916223,0,42535295865117307932921825928971026432,{8191,155383,524287,16248703,33554167,116916223}⟩
+private def k1_47 := abundantCell ⟨2079833983,0,42535295865117307932921825928971026432,{155383,524287,233803903,1073733343,2079833983}⟩
+private def k1_48 := abundantCell ⟨2147483647,0,713623846352979940529142984724747568191373312,{155383,524287,16248703,233803903,1073733343,2147483647}⟩
+private def k1_49 := abundantCell ⟨5091590143,0,10889035741470030830827987437816582766592,{524287,16248703,233803903,1073733343,5091590143}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_24 : Impossible ⟨524287,0,144115188075855872,{223,19423,63463,524287}⟩ := by
-  apply certify (h:=⟨8662657,31365738,25,2/31365737,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=63463 then 2/31365737 else if f=524287 then 2/16777182 else 0⟩) (kids:=[⟨1048573,0,288230376151711744,{223,19423,63463,1048573}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_23
+private def k1_50 := fullCell ⟨1073733343,0,332306998946228968225951765070086144,{155383,524287,16248703,233803903,1073733343}⟩ ⟨478830393343,1964303603412,39,2/1964303603411,fun f=>if f=155383 then 2/1964303603411 else if f=524287 then 2/1964303603411 else if f=16248703 then 2/1964303603411 else if f=233803903 then 2/478830393342 else if f=1073733343 then 2/1964303603411 else 0⟩ [k1_47,k1_48,k1_49]
+private def k1_51 := abundantCell ⟨5091590143,0,93536104789177786765035829293842113257979682750464,{524287,33554167,233803903,2079833983,2147483647,5091590143}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_25 : Impossible ⟨63463,0,274877906944,{223,19423,63463}⟩ := by
-  apply certify (h:=⟨8662657,15702470,25,2/15702469,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=63463 then 2/15702469 else 0⟩) (kids:=[⟨131071,0,36028797018963968,{223,19423,63463,131071}⟩,⟨155383,0,2199023255552,{223,63463,155383}⟩,⟨524287,0,144115188075855872,{223,19423,63463,524287}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_21
-  · exact node_1_22
-  · exact node_1_24
+private def k1_52 := fullCell ⟨2147483647,0,2854495385411919762116571938898990272765493248,{155383,524287,33554167,233803903,2079833983,2147483647}⟩ ⟨478830393343,3259579826996,39,2/3259579826995,fun f=>if f=155383 then 2/3259579826995 else if f=524287 then 2/3259579826995 else if f=33554167 then 2/3259579826995 else if f=233803903 then 2/478830393342 else if f=2079833983 then 2/3259579826995 else if f=2147483647 then 2/3259579826995 else 0⟩ [k1_51]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_26 : Impossible ⟨1048573,0,4835703278458516698824704,{223,131071,155383,1015423,1048573}⟩ := by
-  apply certify (h:=⟨4194271,39061783,23,2/39061782,fun f=>if f=223 then 2/39061782 else if f=131071 then 2/4194270 else if f=155383 then 2/39061782 else if f=1015423 then 2/8123382 else if f=1048573 then 2/39061782 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_53 := fullCell ⟨5091590143,0,43556142965880123323311949751266331066368,{524287,33554167,233803903,2079833983,5091590143}⟩ ⟨300062221880,300062221879,39,2/300062221878,fun f=>if f=524287 then 2/300062221878 else if f=33554167 then 2/300062221878 else if f=233803903 then 2/300062221878 else if f=2079833983 then 2/300062221878 else if f=5091590143 then 2/300062221878 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_27 : Impossible ⟨1015423,0,2417851639229258349412352,{223,131071,155383,524287,1015423}⟩ := by
-  apply certify (h:=⟨4194271,27626716,23,2/27626715,fun f=>if f=223 then 2/27626715 else if f=131071 then 2/4194270 else if f=155383 then 2/27626715 else if f=524287 then 2/16777182 else if f=1015423 then 2/8123382 else 0⟩) (kids:=[⟨1048573,0,4835703278458516698824704,{223,131071,155383,1015423,1048573}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_26
+private def k1_54 := fullCell ⟨2079833983,0,1329227995784915872903807060280344576,{155383,524287,33554167,233803903,2079833983}⟩ ⟨181327283794,181327283793,39,2/181327283792,fun f=>if f=155383 then 2/181327283792 else if f=524287 then 2/181327283792 else if f=33554167 then 2/181327283792 else if f=233803903 then 2/181327283792 else if f=2079833983 then 2/181327283792 else 0⟩ [k1_52,k1_53]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_28 : Impossible ⟨524287,0,18889465931478580854784,{223,7933,131071,155383,524287}⟩ := by
-  apply certify (h:=⟨1048573,21213791,21,2/21213790,fun f=>if f=223 then 2/21213790 else if f=7933 then 2/21213790 else if f=131071 then 2/4194270 else if f=155383 then 2/21213790 else if f=524287 then 2/1048572 else 0⟩) (kids:=[⟨1015423,0,2417851639229258349412352,{223,131071,155383,524287,1015423}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_27
+private def k1_55 := fullCell ⟨5091590143,0,730750818665451459101842416358141509827966271488,{524287,16248703,33554167,233803903,2147483647,5091590143}⟩ ⟨317375572812,317375572811,39,2/317375572810,fun f=>if f=524287 then 2/317375572810 else if f=16248703 then 2/317375572810 else if f=33554167 then 2/317375572810 else if f=233803903 then 2/317375572810 else if f=2147483647 then 2/317375572810 else if f=5091590143 then 2/317375572810 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_29 : Impossible ⟨155383,0,36028797018963968,{223,7933,131071,155383}⟩ := by
-  apply certify (h:=⟨1015423,13008419,21,2/13008418,fun f=>if f=223 then 2/13008418 else if f=7933 then 2/1015422 else if f=131071 then 2/4194270 else if f=155383 then 2/13008418 else 0⟩) (kids:=[⟨524287,0,18889465931478580854784,{223,7933,131071,155383,524287}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_28
+private def k1_56 := fullCell ⟨2147483647,0,22300745198530623141535718272648361505980416,{155383,524287,16248703,33554167,233803903,2147483647}⟩ ⟨195508616781,195508616780,39,2/195508616779,fun f=>if f=155383 then 2/195508616779 else if f=524287 then 2/195508616779 else if f=16248703 then 2/195508616779 else if f=33554167 then 2/195508616779 else if f=233803903 then 2/195508616779 else if f=2147483647 then 2/195508616779 else 0⟩ [k1_55]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_30 : Impossible ⟨131071,0,4503599627370496,{223,7933,19423,131071}⟩ := by
-  apply certify (h:=⟨524287,6356525,19,2/6356524,fun f=>if f=223 then 2/6356524 else if f=7933 then 2/1015422 else if f=19423 then 2/6356524 else if f=131071 then 2/4194270 else 0⟩) (kids:=[⟨155383,0,36028797018963968,{223,7933,131071,155383}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_29
+private def k1_57 := fullCell ⟨233803903,0,10384593717069655257060992658440192,{155383,524287,16248703,33554167,233803903}⟩ ⟨5091590143,92104807201,33,2/92104807200,fun f=>if f=155383 then 2/5091590142 else if f=524287 then 2/92104807200 else if f=16248703 then 2/92104807200 else if f=33554167 then 2/92104807200 else if f=233803903 then 2/92104807200 else 0⟩ [k1_50,k1_54,k1_56]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_31 : Impossible ⟨155383,0,274877906944,{223,7933,155383}⟩ := by
-  apply certify (h:=⟨524287,5080117,19,2/5080116,fun f=>if f=223 then 2/5080116 else if f=7933 then 2/1015422 else if f=155383 then 2/5080116 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_58 := fullCell ⟨1108813087,0,83076749736557242056487941267521536,{8191,524287,16248703,1073733343,1108813087}⟩ ⟨2079833983,26307781310,31,2/26307781309,fun f=>if f=8191 then 2/26307781309 else if f=524287 then 2/26307781309 else if f=16248703 then 2/2079833982 else if f=1073733343 then 2/26307781309 else if f=1108813087 then 2/26307781309 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_32 : Impossible ⟨19423,0,34359738368,{223,7933,19423}⟩ := by
-  apply certify (h:=⟨524287,3462811,19,2/3462810,fun f=>if f=223 then 2/3462810 else if f=7933 then 2/1015422 else if f=19423 then 2/3462810 else 0⟩) (kids:=[⟨63463,0,274877906944,{223,19423,63463}⟩,⟨131071,0,4503599627370496,{223,7933,19423,131071}⟩,⟨155383,0,274877906944,{223,7933,155383}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_25
-  · exact node_1_30
-  · exact node_1_31
+private def k1_59 := fullCell ⟨1073733343,0,2596148429267413814265248164610048,{223,8191,155383,524287,16248703,1073733343}⟩ ⟨2079833983,23132585535,31,2/23132585534,fun f=>if f=223 then 2/23132585534 else if f=8191 then 2/23132585534 else if f=155383 then 2/5091590142 else if f=524287 then 2/23132585534 else if f=16248703 then 2/2079833982 else if f=1073733343 then 2/23132585534 else 0⟩ [k1_58]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_33 : Impossible ⟨7933,0,1073741824,{223,607,7933}⟩ := by
-  apply certify (h:=⟨63463,976339,17,2/976338,fun f=>if f=223 then 2/976338 else if f=607 then 2/976338 else if f=7933 then 2/63462 else 0⟩) (kids:=[⟨8191,0,8796093022208,{223,607,7933,8191}⟩,⟨19423,0,34359738368,{223,7933,19423}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_20
-  · exact node_1_32
+private def k1_60 := fullCell ⟨1108813087,0,2596148429267413814265248164610048,{8191,524287,16248703,33554167,1108813087}⟩ ⟨2079833983,20678384339,31,2/20678384338,fun f=>if f=8191 then 2/20678384338 else if f=524287 then 2/20678384338 else if f=16248703 then 2/2079833982 else if f=33554167 then 2/20678384338 else if f=1108813087 then 2/20678384338 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_34 : Impossible ⟨19423,0,281474976710656,{223,3967,16381,19423}⟩ := abundant _ (by decide +kernel)
+private def k1_61 := fullCell ⟨33554167,0,81129638414606681695789005144064,{223,8191,155383,524287,16248703,33554167}⟩ ⟨2079833983,19032261872,31,2/19032261871,fun f=>if f=223 then 2/19032261871 else if f=8191 then 2/19032261871 else if f=155383 then 2/5091590142 else if f=524287 then 2/19032261871 else if f=16248703 then 2/2079833982 else if f=33554167 then 2/19032261871 else 0⟩ [k1_46,k1_57,k1_59,k1_60]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_35 : Impossible ⟨131071,0,36893488147419103232,{223,607,16381,126943,131071}⟩ := abundant _ (by decide +kernel)
+private def k1_62 := fullCell ⟨116916223,0,5316911983139663491615228241121378304,{8191,155383,524287,4194271,16248703,116916223}⟩ ⟨2079833983,3773063754,31,2/3773063753,fun f=>if f=8191 then 2/3773063753 else if f=155383 then 2/3773063753 else if f=524287 then 2/3773063753 else if f=4194271 then 2/3773063753 else if f=16248703 then 2/2079833982 else if f=116916223 then 2/3773063753 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_36 : Impossible ⟨126943,0,281474976710656,{223,607,16381,126943}⟩ := by
-  apply certify (h:=⟨524287,11857091,19,2/11857090,fun f=>if f=223 then 2/11857090 else if f=607 then 2/11857090 else if f=16381 then 2/11857090 else if f=126943 then 2/11857090 else 0⟩) (kids:=[⟨131071,0,36893488147419103232,{223,607,16381,126943,131071}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_35
+private def k1_63 := fullCell ⟨16248703,0,10141204801825835211973625643008,{223,8191,155383,524287,4194271,16248703}⟩ ⟨233803903,2852514209,29,2/2852514208,fun f=>if f=223 then 2/233803902 else if f=8191 then 2/233803902 else if f=155383 then 2/1108813086 else if f=524287 then 2/2852514208 else if f=4194271 then 2/2852514208 else if f=16248703 then 2/2079833982 else 0⟩ [k1_45,k1_61,k1_62]
+private def k1_64 := abundantCell ⟨116916223,0,10633823966279326983230456482242756608,{8191,126943,155383,16777183,33554167,116916223}⟩
+private def k1_65 := abundantCell ⟨259979263,0,5316911983139663491615228241121378304,{155383,16777183,33554167,233803903,259979263}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_37 : Impossible ⟨1769281,0,2417851639229258349412352,{607,16381,131071,1048573,1769281}⟩ := by
-  apply certify (h:=⟨4194271,25217836,23,2/25217835,fun f=>if f=607 then 2/19886532 else if f=16381 then 2/19886532 else if f=131071 then 2/4194270 else if f=1048573 then 2/25217835 else if f=1769281 then 2/14154246 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_66 := fullCell ⟨2147483647,0,178405961588244985132285746181186892047843328,{126943,155383,16777183,233803903,1073733343,2147483647}⟩ ⟨4159668223,65842841479,33,2/65842841478,fun f=>if f=126943 then 2/4159668222 else if f=155383 then 2/5091590142 else if f=16777183 then 2/65842841478 else if f=233803903 then 2/65842841478 else if f=1073733343 then 2/65842841478 else if f=2147483647 then 2/65842841478 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_38 : Impossible ⟨1048573,0,1208925819614629174706176,{223,607,3967,16381,131071,1048573}⟩ := by
-  apply certify (h:=⟨2031103,24189052,21,2/24189051,fun f=>if f=223 then 2/7077126 else if f=607 then 2/17326206 else if f=3967 then 2/2031102 else if f=16381 then 2/19886532 else if f=131071 then 2/4194270 else if f=1048573 then 2/24189051 else 0⟩) (kids:=[⟨1769281,0,2417851639229258349412352,{607,16381,131071,1048573,1769281}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_37
+private def k1_67 := fullCell ⟨1073733343,0,83076749736557242056487941267521536,{126943,155383,16777183,233803903,1073733343}⟩ ⟨4159668223,45353090215,33,2/45353090214,fun f=>if f=126943 then 2/4159668222 else if f=155383 then 2/5091590142 else if f=16777183 then 2/45353090214 else if f=233803903 then 2/45353090214 else if f=1073733343 then 2/45353090214 else 0⟩ [k1_66]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_39 : Impossible ⟨524287,0,604462909807314587353088,{223,607,3967,16381,131071,524287}⟩ := by
-  apply certify (h:=⟨1769281,19654962,21,2/19654961,fun f=>if f=223 then 2/1769280 else if f=607 then 2/17326206 else if f=3967 then 2/1769280 else if f=16381 then 2/19654961 else if f=131071 then 2/4194270 else if f=524287 then 2/16777182 else 0⟩) (kids:=[⟨1048573,0,1208925819614629174706176,{223,607,3967,16381,131071,1048573}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_38
+private def k1_68 := fullCell ⟨233803903,0,2596148429267413814265248164610048,{126943,155383,16777183,33554167,233803903}⟩ ⟨2147483647,30866746425,31,2/30866746424,fun f=>if f=126943 then 2/4159668222 else if f=155383 then 2/5091590142 else if f=16777183 then 2/30866746424 else if f=33554167 then 2/30866746424 else if f=233803903 then 2/30866746424 else 0⟩ [k1_65,k1_67]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_40 : Impossible ⟨131071,0,1152921504606846976,{223,607,3967,16381,131071}⟩ := by
-  apply certify (h:=⟨1769281,12866126,21,2/12866125,fun f=>if f=223 then 2/1769280 else if f=607 then 2/12866125 else if f=3967 then 2/1769280 else if f=16381 then 2/12866125 else if f=131071 then 2/4194270 else 0⟩) (kids:=[⟨524287,0,604462909807314587353088,{223,607,3967,16381,131071,524287}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_39
+private def k1_69 := fullCell ⟨1108813087,0,42535295865117307932921825928971026432,{8191,16777183,259979263,1073733343,1108813087}⟩ ⟨2147483647,59476922167,31,2/59476922166,fun f=>if f=8191 then 2/59476922166 else if f=16777183 then 2/59476922166 else if f=259979263 then 2/33277345662 else if f=1073733343 then 2/59476922166 else if f=1108813087 then 2/59476922166 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_41 : Impossible ⟨16381,0,8796093022208,{223,607,3967,16381}⟩ := by
-  apply certify (h:=⟨524287,5470290,19,2/5470289,fun f=>if f=223 then 2/1769280 else if f=607 then 2/5470289 else if f=3967 then 2/1769280 else if f=16381 then 2/5470289 else 0⟩) (kids:=[⟨19423,0,281474976710656,{223,3967,16381,19423}⟩,⟨126943,0,281474976710656,{223,607,16381,126943}⟩,⟨131071,0,1152921504606846976,{223,607,3967,16381,131071}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_34
-  · exact node_1_36
-  · exact node_1_40
+private def k1_70 := fullCell ⟨1073733343,0,1329227995784915872903807060280344576,{223,8191,155383,16777183,259979263,1073733343}⟩ ⟨2147483647,41406886625,31,2/41406886624,fun f=>if f=223 then 2/41406886624 else if f=8191 then 2/41406886624 else if f=155383 then 2/5091590142 else if f=16777183 then 2/41406886624 else if f=259979263 then 2/33277345662 else if f=1073733343 then 2/41406886624 else 0⟩ [k1_69]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_42 : Impossible ⟨262111,0,151115727451828646838272,{223,126943,131071,155383,262111}⟩ := abundant _ (by decide +kernel)
+private def k1_71 := fullCell ⟨1108813087,0,1329227995784915872903807060280344576,{8191,16777183,33554167,259979263,1108813087}⟩ ⟨2147483647,36817015503,31,2/36817015502,fun f=>if f=8191 then 2/36817015502 else if f=16777183 then 2/36817015502 else if f=33554167 then 2/36817015502 else if f=259979263 then 2/33277345662 else if f=1108813087 then 2/36817015502 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_43 : Impossible ⟨1048447,0,316912650057057350374175801344,{223,126943,131071,155383,524287,1048447}⟩ := abundant _ (by decide +kernel)
+private def k1_72 := fullCell ⟨259979263,0,41538374868278621028243970633760768,{223,8191,155383,16777183,33554167,259979263}⟩ ⟨2147483647,29882974070,31,2/29882974069,fun f=>if f=223 then 2/29882974069 else if f=8191 then 2/29882974069 else if f=155383 then 2/5091590142 else if f=16777183 then 2/29882974069 else if f=33554167 then 2/29882974069 else if f=259979263 then 2/29882974069 else 0⟩ [k1_70,k1_71]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_44 : Impossible ⟨1048573,0,4951760157141521099596496896,{223,8191,126943,131071,155383,1048573}⟩ := abundant _ (by decide +kernel)
+private def k1_73 := fullCell ⟨1073733343,0,649037107316853453566312041152512,{223,8191,126943,155383,16777183,1073733343}⟩ ⟨1108813087,15970568632,31,2/15970568631,fun f=>if f=223 then 2/1108813086 else if f=8191 then 2/15970568631 else if f=126943 then 2/4159668222 else if f=155383 then 2/1108813086 else if f=16777183 then 2/15970568631 else if f=1073733343 then 2/15970568631 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_45 : Impossible ⟨16777183,0,324518553658426726783156020576256,{223,8191,155383,4194271,16248703,16777183}⟩ := abundant _ (by decide +kernel)
+private def k1_74 := fullCell ⟨33554167,0,20282409603651670423947251286016,{223,8191,126943,155383,16777183,33554167}⟩ ⟨1108813087,13902699408,31,2/13902699407,fun f=>if f=223 then 2/1108813086 else if f=8191 then 2/13902699407 else if f=126943 then 2/4159668222 else if f=155383 then 2/1108813086 else if f=16777183 then 2/13902699407 else if f=33554167 then 2/13902699407 else 0⟩ [k1_64,k1_68,k1_72,k1_73]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_46 : Impossible ⟨116916223,0,42535295865117307932921825928971026432,{8191,155383,524287,16248703,33554167,116916223}⟩ := abundant _ (by decide +kernel)
+private def k1_75 := fullCell ⟨116916223,0,1329227995784915872903807060280344576,{8191,126943,155383,4194271,16777183,116916223}⟩ ⟨259979263,3515893557,29,2/3515893556,fun f=>if f=8191 then 2/3515893556 else if f=126943 then 2/259979262 else if f=155383 then 2/3515893556 else if f=4194271 then 2/3515893556 else if f=16777183 then 2/3515893556 else if f=116916223 then 2/3515893556 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_47 : Impossible ⟨2079833983,0,42535295865117307932921825928971026432,{155383,524287,233803903,1073733343,2079833983}⟩ := abundant _ (by decide +kernel)
+private def k1_76 := fullCell ⟨16777183,0,2535301200456458802993406410752,{223,8191,126943,155383,4194271,16777183}⟩ ⟨233803903,2703038436,29,2/2703038435,fun f=>if f=223 then 2/233803902 else if f=8191 then 2/233803902 else if f=126943 then 2/259979262 else if f=155383 then 2/1108813086 else if f=4194271 then 2/2703038435 else if f=16777183 then 2/2703038435 else 0⟩ [k1_74,k1_75]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_48 : Impossible ⟨2147483647,0,713623846352979940529142984724747568191373312,{155383,524287,16248703,233803903,1073733343,2147483647}⟩ := abundant _ (by decide +kernel)
+private def k1_77 := fullCell ⟨33554167,0,633825300114114700748351602688,{223,8191,126943,155383,524287,33554167}⟩ ⟨116916223,1497059646,27,2/1497059645,fun f=>if f=223 then 2/116916222 else if f=8191 then 2/233803902 else if f=126943 then 2/259979262 else if f=155383 then 2/1108813086 else if f=524287 then 2/1497059645 else if f=33554167 then 2/1073733342 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_49 : Impossible ⟨5091590143,0,10889035741470030830827987437816582766592,{524287,16248703,233803903,1073733343,5091590143}⟩ := abundant _ (by decide +kernel)
+private def k1_78 := fullCell ⟨4194271,0,79228162514264337593543950336,{223,8191,126943,155383,524287,4194271}⟩ ⟨116916223,1035194966,27,2/1035194965,fun f=>if f=223 then 2/116916222 else if f=8191 then 2/233803902 else if f=126943 then 2/259979262 else if f=155383 then 2/1035194965 else if f=524287 then 2/1035194965 else if f=4194271 then 2/1035194965 else 0⟩ [k1_63,k1_76,k1_77]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_50 : Impossible ⟨1073733343,0,332306998946228968225951765070086144,{155383,524287,16248703,233803903,1073733343}⟩ := by
-  apply certify (h:=⟨478830393343,1964303603412,39,2/1964303603411,fun f=>if f=155383 then 2/1964303603411 else if f=524287 then 2/1964303603411 else if f=16248703 then 2/1964303603411 else if f=233803903 then 2/478830393342 else if f=1073733343 then 2/1964303603411 else 0⟩) (kids:=[⟨2079833983,0,42535295865117307932921825928971026432,{155383,524287,233803903,1073733343,2079833983}⟩,⟨2147483647,0,713623846352979940529142984724747568191373312,{155383,524287,16248703,233803903,1073733343,2147483647}⟩,⟨5091590143,0,10889035741470030830827987437816582766592,{524287,16248703,233803903,1073733343,5091590143}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_47
-  · exact node_1_48
-  · exact node_1_49
+private def k1_79 := fullCell ⟨16248703,0,316912650057057350374175801344,{223,8191,131071,155383,524287,16248703}⟩ ⟨16777183,365661220,25,2/365661219,fun f=>if f=223 then 2/116916222 else if f=8191 then 2/233803902 else if f=131071 then 2/67108350 else if f=155383 then 2/365661219 else if f=524287 then 2/16777182 else if f=16248703 then 2/365661219 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_51 : Impossible ⟨5091590143,0,93536104789177786765035829293842113257979682750464,{524287,33554167,233803903,2079833983,2147483647,5091590143}⟩ := abundant _ (by decide +kernel)
+private def k1_80 := fullCell ⟨524287,0,2475880078570760549798248448,{223,8191,126943,131071,155383,524287}⟩ ⟨16777183,298489166,25,2/298489165,fun f=>if f=223 then 2/116916222 else if f=8191 then 2/233803902 else if f=126943 then 2/259979262 else if f=131071 then 2/67108350 else if f=155383 then 2/298489165 else if f=524287 then 2/16777182 else 0⟩ [k1_43,k1_44,k1_78,k1_79]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_52 : Impossible ⟨2147483647,0,2854495385411919762116571938898990272765493248,{155383,524287,33554167,233803903,2079833983,2147483647}⟩ := by
-  apply certify (h:=⟨478830393343,3259579826996,39,2/3259579826995,fun f=>if f=155383 then 2/3259579826995 else if f=524287 then 2/3259579826995 else if f=33554167 then 2/3259579826995 else if f=233803903 then 2/478830393342 else if f=2079833983 then 2/3259579826995 else if f=2147483647 then 2/3259579826995 else 0⟩) (kids:=[⟨5091590143,0,93536104789177786765035829293842113257979682750464,{524287,33554167,233803903,2079833983,2147483647,5091590143}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_51
+private def k1_81 := fullCell ⟨4194271,0,38685626227668133590597632,{223,126943,155383,2096893,4194271}⟩ ⟨16248703,156995919,25,2/156995918,fun f=>if f=223 then 2/116916222 else if f=126943 then 2/16248702 else if f=155383 then 2/156995918 else if f=2096893 then 2/156995918 else if f=4194271 then 2/33554166 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_53 : Impossible ⟨5091590143,0,43556142965880123323311949751266331066368,{524287,33554167,233803903,2079833983,5091590143}⟩ := by
-  apply certify (h:=⟨300062221880,300062221879,39,2/300062221878,fun f=>if f=524287 then 2/300062221878 else if f=33554167 then 2/300062221878 else if f=233803903 then 2/300062221878 else if f=2079833983 then 2/300062221878 else if f=5091590143 then 2/300062221878 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_82 := fullCell ⟨2096893,0,1208925819614629174706176,{223,126943,131071,155383,2096893}⟩ ⟨16248703,110880648,25,2/110880647,fun f=>if f=223 then 2/110880647 else if f=126943 then 2/16248702 else if f=131071 then 2/67108350 else if f=155383 then 2/110880647 else if f=2096893 then 2/110880647 else 0⟩ [k1_81]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_54 : Impossible ⟨2079833983,0,1329227995784915872903807060280344576,{155383,524287,33554167,233803903,2079833983}⟩ := by
-  apply certify (h:=⟨181327283794,181327283793,39,2/181327283792,fun f=>if f=155383 then 2/181327283792 else if f=524287 then 2/181327283792 else if f=33554167 then 2/181327283792 else if f=233803903 then 2/181327283792 else if f=2079833983 then 2/181327283792 else 0⟩) (kids:=[⟨2147483647,0,2854495385411919762116571938898990272765493248,{155383,524287,33554167,233803903,2079833983,2147483647}⟩,⟨5091590143,0,43556142965880123323311949751266331066368,{524287,33554167,233803903,2079833983,5091590143}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_52
-  · exact node_1_53
+private def k1_83 := fullCell ⟨1048447,0,604462909807314587353088,{223,126943,131071,155383,1048447}⟩ ⟨4194271,69844379,23,2/69844378,fun f=>if f=223 then 2/69844378 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=155383 then 2/69844378 else if f=1048447 then 2/69844378 else 0⟩ [k1_82]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_55 : Impossible ⟨5091590143,0,730750818665451459101842416358141509827966271488,{524287,16248703,33554167,233803903,2147483647,5091590143}⟩ := by
-  apply certify (h:=⟨317375572812,317375572811,39,2/317375572810,fun f=>if f=524287 then 2/317375572810 else if f=16248703 then 2/317375572810 else if f=33554167 then 2/317375572810 else if f=233803903 then 2/317375572810 else if f=2147483647 then 2/317375572810 else if f=5091590143 then 2/317375572810 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_84 := fullCell ⟨155383,0,4722366482869645213696,{223,8191,126943,131071,155383}⟩ ⟨4194271,40136133,23,2/40136132,fun f=>if f=223 then 2/40136132 else if f=8191 then 2/40136132 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=155383 then 2/40136132 else 0⟩ [k1_42,k1_80,k1_83]
+private def k1_85 := abundantCell ⟨4194271,0,1267650600228229401496703205376,{223,19423,126943,524221,1048573,4194271}⟩
+private def k1_86 := abundantCell ⟨8662657,0,79228162514264337593543950336,{126943,131071,524221,1048573,8662657}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_56 : Impossible ⟨2147483647,0,22300745198530623141535718272648361505980416,{155383,524287,16248703,33554167,233803903,2147483647}⟩ := by
-  apply certify (h:=⟨195508616781,195508616780,39,2/195508616779,fun f=>if f=155383 then 2/195508616779 else if f=524287 then 2/195508616779 else if f=16248703 then 2/195508616779 else if f=33554167 then 2/195508616779 else if f=233803903 then 2/195508616779 else if f=2147483647 then 2/195508616779 else 0⟩) (kids:=[⟨5091590143,0,730750818665451459101842416358141509827966271488,{524287,16248703,33554167,233803903,2147483647,5091590143}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_55
+private def k1_87 := fullCell ⟨536866807,0,10889035741470030830827987437816582766592,{19423,524221,1048573,16248703,116916223,536866807}⟩ ⟨636452863,13490773965,31,2/13490773964,fun f=>if f=19423 then 2/636452862 else if f=524221 then 2/13490773964 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else if f=116916223 then 2/13490773964 else if f=536866807 then 2/13490773964 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_57 : Impossible ⟨233803903,0,10384593717069655257060992658440192,{155383,524287,16248703,33554167,233803903}⟩ := by
-  apply certify (h:=⟨5091590143,92104807201,33,2/92104807200,fun f=>if f=155383 then 2/5091590142 else if f=524287 then 2/92104807200 else if f=16248703 then 2/92104807200 else if f=33554167 then 2/92104807200 else if f=233803903 then 2/92104807200 else 0⟩) (kids:=[⟨1073733343,0,332306998946228968225951765070086144,{155383,524287,16248703,233803903,1073733343}⟩,⟨2079833983,0,1329227995784915872903807060280344576,{155383,524287,33554167,233803903,2079833983}⟩,⟨2147483647,0,22300745198530623141535718272648361505980416,{155383,524287,16248703,33554167,233803903,2147483647}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_50
-  · exact node_1_54
-  · exact node_1_56
+private def k1_88 := fullCell ⟨116916223,0,1361129467683753853853498429727072845824,{19423,524221,1048573,16248703,67108351,116916223}⟩ ⟨636452863,10781517091,31,2/10781517090,fun f=>if f=19423 then 2/636452862 else if f=524221 then 2/10781517090 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else if f=67108351 then 2/10781517090 else if f=116916223 then 2/10781517090 else 0⟩ [k1_87]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_58 : Impossible ⟨1108813087,0,83076749736557242056487941267521536,{8191,524287,16248703,1073733343,1108813087}⟩ := by
-  apply certify (h:=⟨2079833983,26307781310,31,2/26307781309,fun f=>if f=8191 then 2/26307781309 else if f=524287 then 2/26307781309 else if f=16248703 then 2/2079833982 else if f=1073733343 then 2/26307781309 else if f=1108813087 then 2/26307781309 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_89 := fullCell ⟨536866807,0,20769187434139310514121985316880384,{223,19423,524221,1048573,16248703,536866807}⟩ ⟨554410111,6263464105,31,2/6263464104,fun f=>if f=223 then 2/554410110 else if f=19423 then 2/554410110 else if f=524221 then 2/6263464104 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else if f=536866807 then 2/6263464104 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_59 : Impossible ⟨1073733343,0,2596148429267413814265248164610048,{223,8191,155383,524287,16248703,1073733343}⟩ := by
-  apply certify (h:=⟨2079833983,23132585535,31,2/23132585534,fun f=>if f=223 then 2/23132585534 else if f=8191 then 2/23132585534 else if f=155383 then 2/5091590142 else if f=524287 then 2/23132585534 else if f=16248703 then 2/2079833982 else if f=1073733343 then 2/23132585534 else 0⟩) (kids:=[⟨1108813087,0,83076749736557242056487941267521536,{8191,524287,16248703,1073733343,1108813087}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_58
+private def k1_90 := fullCell ⟨67108351,0,2596148429267413814265248164610048,{223,19423,524221,1048573,16248703,67108351}⟩ ⟨554410111,5609070657,31,2/5609070656,fun f=>if f=223 then 2/554410110 else if f=19423 then 2/554410110 else if f=524221 then 2/5609070656 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else if f=67108351 then 2/5609070656 else 0⟩ [k1_88,k1_89]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_60 : Impossible ⟨1108813087,0,2596148429267413814265248164610048,{8191,524287,16248703,33554167,1108813087}⟩ := by
-  apply certify (h:=⟨2079833983,20678384339,31,2/20678384338,fun f=>if f=8191 then 2/20678384338 else if f=524287 then 2/20678384338 else if f=16248703 then 2/2079833982 else if f=33554167 then 2/20678384338 else if f=1108813087 then 2/20678384338 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_91 := fullCell ⟨116916223,0,2658455991569831745807614120560689152,{19423,131071,524221,1048573,16248703,116916223}⟩ ⟨636452863,4136263872,31,2/4136263871,fun f=>if f=19423 then 2/636452862 else if f=131071 then 2/4136263871 else if f=524221 then 2/4136263871 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else if f=116916223 then 2/4136263871 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_61 : Impossible ⟨33554167,0,81129638414606681695789005144064,{223,8191,155383,524287,16248703,33554167}⟩ := by
-  apply certify (h:=⟨2079833983,19032261872,31,2/19032261871,fun f=>if f=223 then 2/19032261871 else if f=8191 then 2/19032261871 else if f=155383 then 2/5091590142 else if f=524287 then 2/19032261871 else if f=16248703 then 2/2079833982 else if f=33554167 then 2/19032261871 else 0⟩) (kids:=[⟨116916223,0,42535295865117307932921825928971026432,{8191,155383,524287,16248703,33554167,116916223}⟩,⟨233803903,0,10384593717069655257060992658440192,{155383,524287,16248703,33554167,233803903}⟩,⟨1073733343,0,2596148429267413814265248164610048,{223,8191,155383,524287,16248703,1073733343}⟩,⟨1108813087,0,2596148429267413814265248164610048,{8191,524287,16248703,33554167,1108813087}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl
-  · exact node_1_46
-  · exact node_1_57
-  · exact node_1_59
-  · exact node_1_60
+private def k1_92 := fullCell ⟨16248703,0,5070602400912917605986812821504,{223,19423,131071,524221,1048573,16248703}⟩ ⟨554410111,3055343892,31,2/3055343891,fun f=>if f=223 then 2/554410110 else if f=19423 then 2/554410110 else if f=131071 then 2/3055343891 else if f=524221 then 2/3055343891 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else 0⟩ [k1_90,k1_91]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_62 : Impossible ⟨116916223,0,5316911983139663491615228241121378304,{8191,155383,524287,4194271,16248703,116916223}⟩ := by
-  apply certify (h:=⟨2079833983,3773063754,31,2/3773063753,fun f=>if f=8191 then 2/3773063753 else if f=155383 then 2/3773063753 else if f=524287 then 2/3773063753 else if f=4194271 then 2/3773063753 else if f=16248703 then 2/2079833982 else if f=116916223 then 2/3773063753 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_93 := fullCell ⟨1048573,0,39614081257132168796771975168,{223,19423,126943,131071,524221,1048573}⟩ ⟨67108351,1060750139,27,2/1060750138,fun f=>if f=223 then 2/116916222 else if f=19423 then 2/554410110 else if f=126943 then 2/259979262 else if f=131071 then 2/67108350 else if f=524221 then 2/1060750138 else if f=1048573 then 2/1060750138 else 0⟩ [k1_85,k1_86,k1_92]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_63 : Impossible ⟨16248703,0,10141204801825835211973625643008,{223,8191,155383,524287,4194271,16248703}⟩ := by
-  apply certify (h:=⟨233803903,2852514209,29,2/2852514208,fun f=>if f=223 then 2/233803902 else if f=8191 then 2/233803902 else if f=155383 then 2/1108813086 else if f=524287 then 2/2852514208 else if f=4194271 then 2/2852514208 else if f=16248703 then 2/2079833982 else 0⟩) (kids:=[⟨16777183,0,324518553658426726783156020576256,{223,8191,155383,4194271,16248703,16777183}⟩,⟨33554167,0,81129638414606681695789005144064,{223,8191,155383,524287,16248703,33554167}⟩,⟨116916223,0,5316911983139663491615228241121378304,{8191,155383,524287,4194271,16248703,116916223}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_45
-  · exact node_1_61
-  · exact node_1_62
+private def k1_94 := fullCell ⟨8662657,0,1267650600228229401496703205376,{126943,524221,524287,4194271,8662657}⟩ ⟨16248703,129666029,25,2/129666028,fun f=>if f=126943 then 2/16248702 else if f=524221 then 2/129666028 else if f=524287 then 2/16777182 else if f=4194271 then 2/33554166 else if f=8662657 then 2/17325312 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_64 : Impossible ⟨116916223,0,10633823966279326983230456482242756608,{8191,126943,155383,16777183,33554167,116916223}⟩ := abundant _ (by decide +kernel)
+private def k1_95 := fullCell ⟨4194271,0,633825300114114700748351602688,{223,19423,126943,524221,524287,4194271}⟩ ⟨16248703,123528659,25,2/123528658,fun f=>if f=223 then 2/116916222 else if f=19423 then 2/123528658 else if f=126943 then 2/16248702 else if f=524221 then 2/123528658 else if f=524287 then 2/16777182 else if f=4194271 then 2/33554166 else 0⟩ [k1_94]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_65 : Impossible ⟨259979263,0,5316911983139663491615228241121378304,{155383,16777183,33554167,233803903,259979263}⟩ := abundant _ (by decide +kernel)
+private def k1_96 := fullCell ⟨524287,0,19807040628566084398385987584,{223,19423,126943,131071,524221,524287}⟩ ⟨8662657,95424496,25,2/95424495,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=126943 then 2/16248702 else if f=131071 then 2/67108350 else if f=524221 then 2/95424495 else if f=524287 then 2/16777182 else 0⟩ [k1_93,k1_95]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_66 : Impossible ⟨2147483647,0,178405961588244985132285746181186892047843328,{126943,155383,16777183,233803903,1073733343,2147483647}⟩ := by
-  apply certify (h:=⟨4159668223,65842841479,33,2/65842841478,fun f=>if f=126943 then 2/4159668222 else if f=155383 then 2/5091590142 else if f=16777183 then 2/65842841478 else if f=233803903 then 2/65842841478 else if f=1073733343 then 2/65842841478 else if f=2147483647 then 2/65842841478 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_97 := fullCell ⟨524221,0,37778931862957161709568,{223,19423,126943,131071,524221}⟩ ⟨4194271,30453807,23,2/30453806,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=524221 then 2/30453806 else 0⟩ [k1_96]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_67 : Impossible ⟨1073733343,0,83076749736557242056487941267521536,{126943,155383,16777183,233803903,1073733343}⟩ := by
-  apply certify (h:=⟨4159668223,45353090215,33,2/45353090214,fun f=>if f=126943 then 2/4159668222 else if f=155383 then 2/5091590142 else if f=16777183 then 2/45353090214 else if f=233803903 then 2/45353090214 else if f=1073733343 then 2/45353090214 else 0⟩) (kids:=[⟨2147483647,0,178405961588244985132285746181186892047843328,{126943,155383,16777183,233803903,1073733343,2147483647}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_66
+private def k1_98 := fullCell ⟨1048573,0,19807040628566084398385987584,{223,19423,126943,131071,262111,1048573}⟩ ⟨4194271,49953506,23,2/49953505,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=262111 then 2/49953505 else if f=1048573 then 2/49953505 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_68 : Impossible ⟨233803903,0,2596148429267413814265248164610048,{126943,155383,16777183,33554167,233803903}⟩ := by
-  apply certify (h:=⟨2147483647,30866746425,31,2/30866746424,fun f=>if f=126943 then 2/4159668222 else if f=155383 then 2/5091590142 else if f=16777183 then 2/30866746424 else if f=33554167 then 2/30866746424 else if f=233803903 then 2/30866746424 else 0⟩) (kids:=[⟨259979263,0,5316911983139663491615228241121378304,{155383,16777183,33554167,233803903,259979263}⟩,⟨1073733343,0,83076749736557242056487941267521536,{126943,155383,16777183,233803903,1073733343}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_65
-  · exact node_1_67
+private def k1_99 := fullCell ⟨524287,0,9903520314283042199192993792,{223,19423,126943,131071,262111,524287}⟩ ⟨4194271,33834814,23,2/33834813,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=262111 then 2/33834813 else if f=524287 then 2/16777182 else 0⟩ [k1_98]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_69 : Impossible ⟨1108813087,0,42535295865117307932921825928971026432,{8191,16777183,259979263,1073733343,1108813087}⟩ := by
-  apply certify (h:=⟨2147483647,59476922167,31,2/59476922166,fun f=>if f=8191 then 2/59476922166 else if f=16777183 then 2/59476922166 else if f=259979263 then 2/33277345662 else if f=1073733343 then 2/59476922166 else if f=1108813087 then 2/59476922166 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_100 := fullCell ⟨262111,0,18889465931478580854784,{223,19423,126943,131071,262111}⟩ ⟨4194271,18507556,23,2/18507555,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=262111 then 2/18507555 else 0⟩ [k1_97,k1_99]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_70 : Impossible ⟨1073733343,0,1329227995784915872903807060280344576,{223,8191,155383,16777183,259979263,1073733343}⟩ := by
-  apply certify (h:=⟨2147483647,41406886625,31,2/41406886624,fun f=>if f=223 then 2/41406886624 else if f=8191 then 2/41406886624 else if f=155383 then 2/5091590142 else if f=16777183 then 2/41406886624 else if f=259979263 then 2/33277345662 else if f=1073733343 then 2/41406886624 else 0⟩) (kids:=[⟨1108813087,0,42535295865117307932921825928971026432,{8191,16777183,259979263,1073733343,1108813087}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_69
+private def k1_101 := fullCell ⟨131071,0,590295810358705651712,{223,8191,19423,126943,131071}⟩ ⟨524287,10371026,19,2/10371025,fun f=>if f=223 then 2/8662656 else if f=8191 then 2/1048446 else if f=19423 then 2/8662656 else if f=126943 then 2/10371025 else if f=131071 then 2/4194270 else 0⟩ [k1_84,k1_100]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_71 : Impossible ⟨1108813087,0,1329227995784915872903807060280344576,{8191,16777183,33554167,259979263,1108813087}⟩ := by
-  apply certify (h:=⟨2147483647,36817015503,31,2/36817015502,fun f=>if f=8191 then 2/36817015502 else if f=16777183 then 2/36817015502 else if f=33554167 then 2/36817015502 else if f=259979263 then 2/33277345662 else if f=1108813087 then 2/36817015502 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_102 := fullCell ⟨1048573,0,2417851639229258349412352,{223,126943,155383,524221,1048573}⟩ ⟨16248703,69875454,25,2/69875453,fun f=>if f=223 then 2/69875453 else if f=126943 then 2/16248702 else if f=155383 then 2/69875453 else if f=524221 then 2/69875453 else if f=1048573 then 2/69875453 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_72 : Impossible ⟨259979263,0,41538374868278621028243970633760768,{223,8191,155383,16777183,33554167,259979263}⟩ := by
-  apply certify (h:=⟨2147483647,29882974070,31,2/29882974069,fun f=>if f=223 then 2/29882974069 else if f=8191 then 2/29882974069 else if f=155383 then 2/5091590142 else if f=16777183 then 2/29882974069 else if f=33554167 then 2/29882974069 else if f=259979263 then 2/29882974069 else 0⟩) (kids:=[⟨1073733343,0,1329227995784915872903807060280344576,{223,8191,155383,16777183,259979263,1073733343}⟩,⟨1108813087,0,1329227995784915872903807060280344576,{8191,16777183,33554167,259979263,1108813087}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_70
-  · exact node_1_71
+private def k1_103 := fullCell ⟨524287,0,1208925819614629174706176,{223,126943,155383,524221,524287}⟩ ⟨16248703,40148445,25,2/40148444,fun f=>if f=223 then 2/40148444 else if f=126943 then 2/16248702 else if f=155383 then 2/40148444 else if f=524221 then 2/40148444 else if f=524287 then 2/16777182 else 0⟩ [k1_102]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_73 : Impossible ⟨1073733343,0,649037107316853453566312041152512,{223,8191,126943,155383,16777183,1073733343}⟩ := by
-  apply certify (h:=⟨1108813087,15970568632,31,2/15970568631,fun f=>if f=223 then 2/1108813086 else if f=8191 then 2/15970568631 else if f=126943 then 2/4159668222 else if f=155383 then 2/1108813086 else if f=16777183 then 2/15970568631 else if f=1073733343 then 2/15970568631 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_104 := fullCell ⟨524221,0,2305843009213693952,{223,126943,155383,524221}⟩ ⟨16248703,19281638,25,2/19281637,fun f=>if f=223 then 2/19281637 else if f=126943 then 2/16248702 else if f=155383 then 2/19281637 else if f=524221 then 2/19281637 else 0⟩ [k1_103]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_74 : Impossible ⟨33554167,0,20282409603651670423947251286016,{223,8191,126943,155383,16777183,33554167}⟩ := by
-  apply certify (h:=⟨1108813087,13902699408,31,2/13902699407,fun f=>if f=223 then 2/1108813086 else if f=8191 then 2/13902699407 else if f=126943 then 2/4159668222 else if f=155383 then 2/1108813086 else if f=16777183 then 2/13902699407 else if f=33554167 then 2/13902699407 else 0⟩) (kids:=[⟨116916223,0,10633823966279326983230456482242756608,{8191,126943,155383,16777183,33554167,116916223}⟩,⟨233803903,0,2596148429267413814265248164610048,{126943,155383,16777183,33554167,233803903}⟩,⟨259979263,0,41538374868278621028243970633760768,{223,8191,155383,16777183,33554167,259979263}⟩,⟨1073733343,0,649037107316853453566312041152512,{223,8191,126943,155383,16777183,1073733343}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl
-  · exact node_1_64
-  · exact node_1_68
-  · exact node_1_72
-  · exact node_1_73
+private def k1_105 := fullCell ⟨262111,0,1152921504606846976,{223,126943,155383,262111}⟩ ⟨524287,13208718,19,2/13208717,fun f=>if f=223 then 2/13208717 else if f=126943 then 2/13208717 else if f=155383 then 2/13208717 else if f=262111 then 2/13208717 else 0⟩ [k1_104]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_75 : Impossible ⟨116916223,0,1329227995784915872903807060280344576,{8191,126943,155383,4194271,16777183,116916223}⟩ := by
-  apply certify (h:=⟨259979263,3515893557,29,2/3515893556,fun f=>if f=8191 then 2/3515893556 else if f=126943 then 2/259979262 else if f=155383 then 2/3515893556 else if f=4194271 then 2/3515893556 else if f=16777183 then 2/3515893556 else if f=116916223 then 2/3515893556 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_106 := fullCell ⟨155383,0,36028797018963968,{223,8191,126943,155383}⟩ ⟨524287,8103937,19,2/8103936,fun f=>if f=223 then 2/8103936 else if f=8191 then 2/1048446 else if f=126943 then 2/8103936 else if f=155383 then 2/8103936 else 0⟩ [k1_105]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_76 : Impossible ⟨16777183,0,2535301200456458802993406410752,{223,8191,126943,155383,4194271,16777183}⟩ := by
-  apply certify (h:=⟨233803903,2703038436,29,2/2703038435,fun f=>if f=223 then 2/233803902 else if f=8191 then 2/233803902 else if f=126943 then 2/259979262 else if f=155383 then 2/1108813086 else if f=4194271 then 2/2703038435 else if f=16777183 then 2/2703038435 else 0⟩) (kids:=[⟨33554167,0,20282409603651670423947251286016,{223,8191,126943,155383,16777183,33554167}⟩,⟨116916223,0,1329227995784915872903807060280344576,{8191,126943,155383,4194271,16777183,116916223}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_74
-  · exact node_1_75
+private def k1_107 := fullCell ⟨126943,0,4503599627370496,{223,8191,19423,126943}⟩ ⟨262111,4905763,19,2/4905762,fun f=>if f=223 then 2/4905762 else if f=8191 then 2/262110 else if f=19423 then 2/4905762 else if f=126943 then 2/4905762 else 0⟩ [k1_101,k1_106]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_77 : Impossible ⟨33554167,0,633825300114114700748351602688,{223,8191,126943,155383,524287,33554167}⟩ := by
-  apply certify (h:=⟨116916223,1497059646,27,2/1497059645,fun f=>if f=223 then 2/116916222 else if f=8191 then 2/233803902 else if f=126943 then 2/259979262 else if f=155383 then 2/1108813086 else if f=524287 then 2/1497059645 else if f=33554167 then 2/1073733342 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_108 := fullCell ⟨4194271,0,633825300114114700748351602688,{155383,524221,1048573,1769281,4194271}⟩ ⟨14154247,122869984,25,2/122869983,fun f=>if f=155383 then 2/122869983 else if f=524221 then 2/122869983 else if f=1048573 then 2/122869983 else if f=1769281 then 2/14154246 else if f=4194271 then 2/33554166 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_78 : Impossible ⟨4194271,0,79228162514264337593543950336,{223,8191,126943,155383,524287,4194271}⟩ := by
-  apply certify (h:=⟨116916223,1035194966,27,2/1035194965,fun f=>if f=223 then 2/116916222 else if f=8191 then 2/233803902 else if f=126943 then 2/259979262 else if f=155383 then 2/1035194965 else if f=524287 then 2/1035194965 else if f=4194271 then 2/1035194965 else 0⟩) (kids:=[⟨16248703,0,10141204801825835211973625643008,{223,8191,155383,524287,4194271,16248703}⟩,⟨16777183,0,2535301200456458802993406410752,{223,8191,126943,155383,4194271,16777183}⟩,⟨33554167,0,633825300114114700748351602688,{223,8191,126943,155383,524287,33554167}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_63
-  · exact node_1_76
-  · exact node_1_77
+private def k1_109 := fullCell ⟨1769281,0,19807040628566084398385987584,{131071,155383,524221,1048573,1769281}⟩ ⟨14154247,92697325,25,2/92697324,fun f=>if f=131071 then 2/67108350 else if f=155383 then 2/92697324 else if f=524221 then 2/92697324 else if f=1048573 then 2/92697324 else if f=1769281 then 2/14154246 else 0⟩ [k1_108]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_79 : Impossible ⟨16248703,0,316912650057057350374175801344,{223,8191,131071,155383,524287,16248703}⟩ := by
-  apply certify (h:=⟨16777183,365661220,25,2/365661219,fun f=>if f=223 then 2/116916222 else if f=8191 then 2/233803902 else if f=131071 then 2/67108350 else if f=155383 then 2/365661219 else if f=524287 then 2/16777182 else if f=16248703 then 2/365661219 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_110 := fullCell ⟨2031103,0,5070602400912917605986812821504,{223,131071,155383,524221,1048573,2031103}⟩ ⟨4194271,95807492,23,2/95807491,fun f=>if f=223 then 2/95807491 else if f=131071 then 2/4194270 else if f=155383 then 2/95807491 else if f=524221 then 2/95807491 else if f=1048573 then 2/95807491 else if f=2031103 then 2/16248822 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_80 : Impossible ⟨524287,0,2475880078570760549798248448,{223,8191,126943,131071,155383,524287}⟩ := by
-  apply certify (h:=⟨16777183,298489166,25,2/298489165,fun f=>if f=223 then 2/116916222 else if f=8191 then 2/233803902 else if f=126943 then 2/259979262 else if f=131071 then 2/67108350 else if f=155383 then 2/298489165 else if f=524287 then 2/16777182 else 0⟩) (kids:=[⟨1048447,0,316912650057057350374175801344,{223,126943,131071,155383,524287,1048447}⟩,⟨1048573,0,4951760157141521099596496896,{223,8191,126943,131071,155383,1048573}⟩,⟨4194271,0,79228162514264337593543950336,{223,8191,126943,155383,524287,4194271}⟩,⟨16248703,0,316912650057057350374175801344,{223,8191,131071,155383,524287,16248703}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl
-  · exact node_1_43
-  · exact node_1_44
-  · exact node_1_78
-  · exact node_1_79
+private def k1_111 := fullCell ⟨1048573,0,9903520314283042199192993792,{223,3967,131071,155383,524221,1048573}⟩ ⟨4194271,65099832,23,2/65099831,fun f=>if f=223 then 2/7077126 else if f=3967 then 2/7077126 else if f=131071 then 2/4194270 else if f=155383 then 2/65099831 else if f=524221 then 2/65099831 else if f=1048573 then 2/65099831 else 0⟩ [k1_109,k1_110]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_81 : Impossible ⟨4194271,0,38685626227668133590597632,{223,126943,155383,2096893,4194271}⟩ := by
-  apply certify (h:=⟨16248703,156995919,25,2/156995918,fun f=>if f=223 then 2/116916222 else if f=126943 then 2/16248702 else if f=155383 then 2/156995918 else if f=2096893 then 2/156995918 else if f=4194271 then 2/33554166 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_112 := fullCell ⟨1769281,0,9903520314283042199192993792,{131071,155383,524221,524287,1769281}⟩ ⟨4194271,46763523,23,2/46763522,fun f=>if f=131071 then 2/4194270 else if f=155383 then 2/46763522 else if f=524221 then 2/46763522 else if f=524287 then 2/16777182 else if f=1769281 then 2/14154246 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_82 : Impossible ⟨2096893,0,1208925819614629174706176,{223,126943,131071,155383,2096893}⟩ := by
-  apply certify (h:=⟨16248703,110880648,25,2/110880647,fun f=>if f=223 then 2/110880647 else if f=126943 then 2/16248702 else if f=131071 then 2/67108350 else if f=155383 then 2/110880647 else if f=2096893 then 2/110880647 else 0⟩) (kids:=[⟨4194271,0,38685626227668133590597632,{223,126943,155383,2096893,4194271}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_81
+private def k1_113 := fullCell ⟨2031103,0,2535301200456458802993406410752,{223,131071,155383,524221,524287,2031103}⟩ ⟨4194271,50064211,23,2/50064210,fun f=>if f=223 then 2/50064210 else if f=131071 then 2/4194270 else if f=155383 then 2/50064210 else if f=524221 then 2/50064210 else if f=524287 then 2/16777182 else if f=2031103 then 2/16248822 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_83 : Impossible ⟨1048447,0,604462909807314587353088,{223,126943,131071,155383,1048447}⟩ := by
-  apply certify (h:=⟨4194271,69844379,23,2/69844378,fun f=>if f=223 then 2/69844378 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=155383 then 2/69844378 else if f=1048447 then 2/69844378 else 0⟩) (kids:=[⟨2096893,0,1208925819614629174706176,{223,126943,131071,155383,2096893}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_82
+private def k1_114 := fullCell ⟨524287,0,4951760157141521099596496896,{223,3967,131071,155383,524221,524287}⟩ ⟨4194271,40164241,23,2/40164240,fun f=>if f=223 then 2/7077126 else if f=3967 then 2/7077126 else if f=131071 then 2/4194270 else if f=155383 then 2/40164240 else if f=524221 then 2/40164240 else if f=524287 then 2/16777182 else 0⟩ [k1_111,k1_112,k1_113]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_84 : Impossible ⟨155383,0,4722366482869645213696,{223,8191,126943,131071,155383}⟩ := by
-  apply certify (h:=⟨4194271,40136133,23,2/40136132,fun f=>if f=223 then 2/40136132 else if f=8191 then 2/40136132 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=155383 then 2/40136132 else 0⟩) (kids:=[⟨262111,0,151115727451828646838272,{223,126943,131071,155383,262111}⟩,⟨524287,0,2475880078570760549798248448,{223,8191,126943,131071,155383,524287}⟩,⟨1048447,0,604462909807314587353088,{223,126943,131071,155383,1048447}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_42
-  · exact node_1_80
-  · exact node_1_83
+private def k1_115 := fullCell ⟨524221,0,9444732965739290427392,{223,3967,131071,155383,524221}⟩ ⟨1769281,20467939,21,2/20467938,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=131071 then 2/4194270 else if f=155383 then 2/20467938 else if f=524221 then 2/20467938 else 0⟩ [k1_114]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_85 : Impossible ⟨4194271,0,1267650600228229401496703205376,{223,19423,126943,524221,1048573,4194271}⟩ := abundant _ (by decide +kernel)
+private def k1_116 := fullCell ⟨1769281,0,9903520314283042199192993792,{131071,155383,262111,1048573,1769281}⟩ ⟨4194271,31266407,23,2/31266406,fun f=>if f=131071 then 2/4194270 else if f=155383 then 2/31266406 else if f=262111 then 2/31266406 else if f=1048573 then 2/31266406 else if f=1769281 then 2/14154246 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_86 : Impossible ⟨8662657,0,79228162514264337593543950336,{126943,131071,524221,1048573,8662657}⟩ := abundant _ (by decide +kernel)
+private def k1_117 := fullCell ⟨1048573,0,4951760157141521099596496896,{223,3967,131071,155383,262111,1048573}⟩ ⟨2031103,29038635,21,2/29038634,fun f=>if f=223 then 2/7077126 else if f=3967 then 2/2031102 else if f=131071 then 2/4194270 else if f=155383 then 2/29038634 else if f=262111 then 2/29038634 else if f=1048573 then 2/29038634 else 0⟩ [k1_116]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_87 : Impossible ⟨536866807,0,10889035741470030830827987437816582766592,{19423,524221,1048573,16248703,116916223,536866807}⟩ := by
-  apply certify (h:=⟨636452863,13490773965,31,2/13490773964,fun f=>if f=19423 then 2/636452862 else if f=524221 then 2/13490773964 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else if f=116916223 then 2/13490773964 else if f=536866807 then 2/13490773964 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_118 := fullCell ⟨524287,0,2475880078570760549798248448,{223,3967,131071,155383,262111,524287}⟩ ⟨1769281,22740913,21,2/22740912,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=131071 then 2/4194270 else if f=155383 then 2/22740912 else if f=262111 then 2/22740912 else if f=524287 then 2/16777182 else 0⟩ [k1_117]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_88 : Impossible ⟨116916223,0,1361129467683753853853498429727072845824,{19423,524221,1048573,16248703,67108351,116916223}⟩ := by
-  apply certify (h:=⟨636452863,10781517091,31,2/10781517090,fun f=>if f=19423 then 2/636452862 else if f=524221 then 2/10781517090 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else if f=67108351 then 2/10781517090 else if f=116916223 then 2/10781517090 else 0⟩) (kids:=[⟨536866807,0,10889035741470030830827987437816582766592,{19423,524221,1048573,16248703,116916223,536866807}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_87
+private def k1_119 := fullCell ⟨262111,0,4722366482869645213696,{223,3967,131071,155383,262111}⟩ ⟨1769281,14275062,21,2/14275061,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=131071 then 2/4194270 else if f=155383 then 2/14275061 else if f=262111 then 2/14275061 else 0⟩ [k1_115,k1_118]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_89 : Impossible ⟨536866807,0,20769187434139310514121985316880384,{223,19423,524221,1048573,16248703,536866807}⟩ := by
-  apply certify (h:=⟨554410111,6263464105,31,2/6263464104,fun f=>if f=223 then 2/554410110 else if f=19423 then 2/554410110 else if f=524221 then 2/6263464104 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else if f=536866807 then 2/6263464104 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_120 := fullCell ⟨155383,0,147573952589676412928,{223,3967,8191,131071,155383}⟩ ⟨524287,8893422,19,2/8893421,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=8191 then 2/1048446 else if f=131071 then 2/4194270 else if f=155383 then 2/8893421 else 0⟩ [k1_119]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_90 : Impossible ⟨67108351,0,2596148429267413814265248164610048,{223,19423,524221,1048573,16248703,67108351}⟩ := by
-  apply certify (h:=⟨554410111,5609070657,31,2/5609070656,fun f=>if f=223 then 2/554410110 else if f=19423 then 2/554410110 else if f=524221 then 2/5609070656 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else if f=67108351 then 2/5609070656 else 0⟩) (kids:=[⟨116916223,0,1361129467683753853853498429727072845824,{19423,524221,1048573,16248703,67108351,116916223}⟩,⟨536866807,0,20769187434139310514121985316880384,{223,19423,524221,1048573,16248703,536866807}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_88
-  · exact node_1_89
+private def k1_121 := fullCell ⟨131071,0,18446744073709551616,{223,3967,8191,19423,131071}⟩ ⟨262111,5436279,19,2/5436278,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=8191 then 2/262110 else if f=19423 then 2/5436278 else if f=131071 then 2/4194270 else 0⟩ [k1_120]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_91 : Impossible ⟨116916223,0,2658455991569831745807614120560689152,{19423,131071,524221,1048573,16248703,116916223}⟩ := by
-  apply certify (h:=⟨636452863,4136263872,31,2/4136263871,fun f=>if f=19423 then 2/636452862 else if f=131071 then 2/4136263871 else if f=524221 then 2/4136263871 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else if f=116916223 then 2/4136263871 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_122 := fullCell ⟨155383,0,1125899906842624,{223,3967,8191,155383}⟩ ⟨262111,4507257,19,2/4507256,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=8191 then 2/262110 else if f=155383 then 2/4507256 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_92 : Impossible ⟨16248703,0,5070602400912917605986812821504,{223,19423,131071,524221,1048573,16248703}⟩ := by
-  apply certify (h:=⟨554410111,3055343892,31,2/3055343891,fun f=>if f=223 then 2/554410110 else if f=19423 then 2/554410110 else if f=131071 then 2/3055343891 else if f=524221 then 2/3055343891 else if f=1048573 then 2/2147477502 else if f=16248703 then 2/2079833982 else 0⟩) (kids:=[⟨67108351,0,2596148429267413814265248164610048,{223,19423,524221,1048573,16248703,67108351}⟩,⟨116916223,0,2658455991569831745807614120560689152,{19423,131071,524221,1048573,16248703,116916223}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_90
-  · exact node_1_91
+private def k1_123 := fullCell ⟨19423,0,140737488355328,{223,3967,8191,19423}⟩ ⟨262111,3307875,19,2/3307874,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=8191 then 2/262110 else if f=19423 then 2/3307874 else 0⟩ [k1_107,k1_121,k1_122]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_93 : Impossible ⟨1048573,0,39614081257132168796771975168,{223,19423,126943,131071,524221,1048573}⟩ := by
-  apply certify (h:=⟨67108351,1060750139,27,2/1060750138,fun f=>if f=223 then 2/116916222 else if f=19423 then 2/554410110 else if f=126943 then 2/259979262 else if f=131071 then 2/67108350 else if f=524221 then 2/1060750138 else if f=1048573 then 2/1060750138 else 0⟩) (kids:=[⟨4194271,0,1267650600228229401496703205376,{223,19423,126943,524221,1048573,4194271}⟩,⟨8662657,0,79228162514264337593543950336,{126943,131071,524221,1048573,8662657}⟩,⟨16248703,0,5070602400912917605986812821504,{223,19423,131071,524221,1048573,16248703}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_85
-  · exact node_1_86
-  · exact node_1_92
+private def k1_124 := fullCell ⟨8191,0,4398046511104,{223,607,3967,8191}⟩ ⟨126943,1057276,17,2/1057275,fun f=>if f=223 then 2/1057275 else if f=607 then 2/1057275 else if f=3967 then 2/126942 else if f=8191 then 2/262110 else 0⟩ [k1_41,k1_123]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_94 : Impossible ⟨8662657,0,1267650600228229401496703205376,{126943,524221,524287,4194271,8662657}⟩ := by
-  apply certify (h:=⟨16248703,129666029,25,2/129666028,fun f=>if f=126943 then 2/16248702 else if f=524221 then 2/129666028 else if f=524287 then 2/16777182 else if f=4194271 then 2/33554166 else if f=8662657 then 2/17325312 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_125 := fullCell ⟨19423,0,17179869184,{223,3967,19423}⟩ ⟨126943,478626,17,2/478625,fun f=>if f=223 then 2/478625 else if f=3967 then 2/126942 else if f=19423 then 2/155382 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_95 : Impossible ⟨4194271,0,633825300114114700748351602688,{223,19423,126943,524221,524287,4194271}⟩ := by
-  apply certify (h:=⟨16248703,123528659,25,2/123528658,fun f=>if f=223 then 2/116916222 else if f=19423 then 2/123528658 else if f=126943 then 2/16248702 else if f=524221 then 2/123528658 else if f=524287 then 2/16777182 else if f=4194271 then 2/33554166 else 0⟩) (kids:=[⟨8662657,0,1267650600228229401496703205376,{126943,524221,524287,4194271,8662657}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_94
+private def k1_126 := fullCell ⟨3967,0,536870912,{223,607,3967}⟩ ⟨126943,354024,17,2/354023,fun f=>if f=223 then 2/354023 else if f=607 then 2/354023 else if f=3967 then 2/126942 else 0⟩ [k1_33,k1_124,k1_125]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_96 : Impossible ⟨524287,0,19807040628566084398385987584,{223,19423,126943,131071,524221,524287}⟩ := by
-  apply certify (h:=⟨8662657,95424496,25,2/95424495,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=126943 then 2/16248702 else if f=131071 then 2/67108350 else if f=524221 then 2/95424495 else if f=524287 then 2/16777182 else 0⟩) (kids:=[⟨1048573,0,39614081257132168796771975168,{223,19423,126943,131071,524221,1048573}⟩,⟨4194271,0,633825300114114700748351602688,{223,19423,126943,524221,524287,4194271}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_93
-  · exact node_1_95
+private def k1_127 := fullCell ⟨16381,0,68719476736,{31,223,607,16381}⟩ ⟨19423,300034,15,2/300033,fun f=>if f=31 then 2/37632 else if f=223 then 2/300033 else if f=607 then 2/19422 else if f=16381 then 2/300033 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_97 : Impossible ⟨524221,0,37778931862957161709568,{223,19423,126943,131071,524221}⟩ := by
-  apply certify (h:=⟨4194271,30453807,23,2/30453806,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=524221 then 2/30453806 else 0⟩) (kids:=[⟨524287,0,19807040628566084398385987584,{223,19423,126943,131071,524221,524287}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_96
+private def k1_128 := fullCell ⟨8191,0,34359738368,{31,223,607,8191}⟩ ⟨19423,244154,15,2/244153,fun f=>if f=31 then 2/37632 else if f=223 then 2/244153 else if f=607 then 2/19422 else if f=8191 then 2/244153 else 0⟩ [k1_127]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_98 : Impossible ⟨1048573,0,19807040628566084398385987584,{223,19423,126943,131071,262111,1048573}⟩ := by
-  apply certify (h:=⟨4194271,49953506,23,2/49953505,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=262111 then 2/49953505 else if f=1048573 then 2/49953505 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_129 := fullCell ⟨607,0,4194304,{31,223,607}⟩ ⟨19423,155662,15,2/155661,fun f=>if f=31 then 2/37632 else if f=223 then 2/155661 else if f=607 then 2/19422 else 0⟩ [k1_17,k1_18,k1_19,k1_126,k1_128]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_99 : Impossible ⟨524287,0,9903520314283042199192993792,{223,19423,126943,131071,262111,524287}⟩ := by
-  apply certify (h:=⟨4194271,33834814,23,2/33834813,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=262111 then 2/33834813 else if f=524287 then 2/16777182 else 0⟩) (kids:=[⟨1048573,0,19807040628566084398385987584,{223,19423,126943,131071,262111,1048573}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_98
+private def k1_130 := fullCell ⟨7927,0,268435456,{19,1783,7927}⟩ ⟨8191,174828,13,2/174827,fun f=>if f=19 then 2/174827 else if f=1783 then 2/174827 else if f=7927 then 2/174827 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_100 : Impossible ⟨262111,0,18889465931478580854784,{223,19423,126943,131071,262111}⟩ := by
-  apply certify (h:=⟨4194271,18507556,23,2/18507555,fun f=>if f=223 then 2/8662656 else if f=19423 then 2/8662656 else if f=126943 then 2/16248702 else if f=131071 then 2/4194270 else if f=262111 then 2/18507555 else 0⟩) (kids:=[⟨524221,0,37778931862957161709568,{223,19423,126943,131071,524221}⟩,⟨524287,0,9903520314283042199192993792,{223,19423,126943,131071,262111,524287}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_97
-  · exact node_1_99
+private def k1_131 := fullCell ⟨1783,0,33554432,{19,991,1783}⟩ ⟨8191,132959,13,2/132958,fun f=>if f=19 then 2/37656 else if f=991 then 2/37656 else if f=1783 then 2/132958 else 0⟩ [k1_130]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_101 : Impossible ⟨131071,0,590295810358705651712,{223,8191,19423,126943,131071}⟩ := by
-  apply certify (h:=⟨524287,10371026,19,2/10371025,fun f=>if f=223 then 2/8662656 else if f=8191 then 2/1048446 else if f=19423 then 2/8662656 else if f=126943 then 2/10371025 else if f=131071 then 2/4194270 else 0⟩) (kids:=[⟨155383,0,4722366482869645213696,{223,8191,126943,131071,155383}⟩,⟨262111,0,18889465931478580854784,{223,19423,126943,131071,262111}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_84
-  · exact node_1_100
+private def k1_132 := fullCell ⟨991,0,4194304,{19,223,991}⟩ ⟨7927,64414,13,2/64413,fun f=>if f=19 then 2/37656 else if f=223 then 2/64413 else if f=991 then 2/7926 else 0⟩ [k1_131]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_102 : Impossible ⟨1048573,0,2417851639229258349412352,{223,126943,155383,524221,1048573}⟩ := by
-  apply certify (h:=⟨16248703,69875454,25,2/69875453,fun f=>if f=223 then 2/69875453 else if f=126943 then 2/16248702 else if f=155383 then 2/69875453 else if f=524221 then 2/69875453 else if f=1048573 then 2/69875453 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_133 := fullCell ⟨1783,0,1048576,{19,31,1783}⟩ ⟨3967,45632,13,2/45631,fun f=>if f=19 then 2/45631 else if f=31 then 2/3966 else if f=1783 then 2/45631 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_103 : Impossible ⟨524287,0,1208925819614629174706176,{223,126943,155383,524221,524287}⟩ := by
-  apply certify (h:=⟨16248703,40148445,25,2/40148444,fun f=>if f=223 then 2/40148444 else if f=126943 then 2/16248702 else if f=155383 then 2/40148444 else if f=524221 then 2/40148444 else if f=524287 then 2/16777182 else 0⟩) (kids:=[⟨1048573,0,2417851639229258349412352,{223,126943,155383,524221,1048573}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_102
+private def k1_134 := fullCell ⟨223,0,131072,{19,31,223}⟩ ⟨3967,33434,13,2/33433,fun f=>if f=19 then 2/33433 else if f=31 then 2/3966 else if f=223 then 2/33433 else 0⟩ [k1_129,k1_132,k1_133]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_104 : Impossible ⟨524221,0,2305843009213693952,{223,126943,155383,524221}⟩ := by
-  apply certify (h:=⟨16248703,19281638,25,2/19281637,fun f=>if f=223 then 2/19281637 else if f=126943 then 2/16248702 else if f=155383 then 2/19281637 else if f=524221 then 2/19281637 else 0⟩) (kids:=[⟨524287,0,1208925819614629174706176,{223,126943,155383,524221,524287}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_103
+private def k1_135 := fullCell ⟨1213,0,524288,{433,1213}⟩ ⟨3463,33490,13,2/33489,fun f=>if f=433 then 2/3462 else if f=1213 then 2/33489 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_105 : Impossible ⟨262111,0,1152921504606846976,{223,126943,155383,262111}⟩ := by
-  apply certify (h:=⟨524287,13208718,19,2/13208717,fun f=>if f=223 then 2/13208717 else if f=126943 then 2/13208717 else if f=155383 then 2/13208717 else if f=262111 then 2/13208717 else 0⟩) (kids:=[⟨524221,0,2305843009213693952,{223,126943,155383,524221}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_104
+private def k1_136 := fullCell ⟨607,0,262144,{433,607}⟩ ⟨3463,22955,13,2/22954,fun f=>if f=433 then 2/3462 else if f=607 then 2/19422 else 0⟩ [k1_135]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_106 : Impossible ⟨155383,0,36028797018963968,{223,8191,126943,155383}⟩ := by
-  apply certify (h:=⟨524287,8103937,19,2/8103936,fun f=>if f=223 then 2/8103936 else if f=8191 then 2/1048446 else if f=126943 then 2/8103936 else if f=155383 then 2/8103936 else 0⟩) (kids:=[⟨262111,0,1152921504606846976,{223,126943,155383,262111}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_105
+private def k1_137 := fullCell ⟨433,0,8192,{19,433}⟩ ⟨3463,14104,13,2/14103,fun f=>if f=19 then 2/14103 else if f=433 then 2/3462 else 0⟩ [k1_136]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_107 : Impossible ⟨126943,0,4503599627370496,{223,8191,19423,126943}⟩ := by
-  apply certify (h:=⟨262111,4905763,19,2/4905762,fun f=>if f=223 then 2/4905762 else if f=8191 then 2/262110 else if f=19423 then 2/4905762 else if f=126943 then 2/4905762 else 0⟩) (kids:=[⟨131071,0,590295810358705651712,{223,8191,19423,126943,131071}⟩,⟨155383,0,36028797018963968,{223,8191,126943,155383}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_101
-  · exact node_1_106
+private def k1_138 := fullCell ⟨991,0,4194304,{7,607,991}⟩ ⟨1213,17913,11,2/17912,fun f=>if f=7 then 2/3582 else if f=607 then 2/1212 else if f=991 then 2/7926 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_108 : Impossible ⟨4194271,0,633825300114114700748351602688,{155383,524221,1048573,1769281,4194271}⟩ := by
-  apply certify (h:=⟨14154247,122869984,25,2/122869983,fun f=>if f=155383 then 2/122869983 else if f=524221 then 2/122869983 else if f=1048573 then 2/122869983 else if f=1769281 then 2/14154246 else if f=4194271 then 2/33554166 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_139 := fullCell ⟨607,0,131072,{7,31,607}⟩ ⟨1213,14251,11,2/14250,fun f=>if f=7 then 2/3582 else if f=31 then 2/3966 else if f=607 then 2/1212 else 0⟩ [k1_138]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_109 : Impossible ⟨1769281,0,19807040628566084398385987584,{131071,155383,524221,1048573,1769281}⟩ := by
-  apply certify (h:=⟨14154247,92697325,25,2/92697324,fun f=>if f=131071 then 2/67108350 else if f=155383 then 2/92697324 else if f=524221 then 2/92697324 else if f=1048573 then 2/92697324 else if f=1769281 then 2/14154246 else 0⟩) (kids:=[⟨4194271,0,633825300114114700748351602688,{155383,524221,1048573,1769281,4194271}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_108
+private def k1_140 := fullCell ⟨991,0,131072,{7,19,991}⟩ ⟨1063,12622,11,2/12621,fun f=>if f=7 then 2/1062 else if f=19 then 2/1062 else if f=991 then 2/7926 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_110 : Impossible ⟨2031103,0,5070602400912917605986812821504,{223,131071,155383,524221,1048573,2031103}⟩ := by
-  apply certify (h:=⟨4194271,95807492,23,2/95807491,fun f=>if f=223 then 2/95807491 else if f=131071 then 2/4194270 else if f=155383 then 2/95807491 else if f=524221 then 2/95807491 else if f=1048573 then 2/95807491 else if f=2031103 then 2/16248822 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_141 := fullCell ⟨31,0,4096,{7,19,31}⟩ ⟨1063,10690,11,2/10689,fun f=>if f=7 then 2/1062 else if f=19 then 2/1062 else if f=31 then 2/3966 else 0⟩ [k1_13,k1_14,k1_15,k1_16,k1_134,k1_137,k1_139,k1_140]
+private def k1_142 := abundantCell ⟨73,0,512,{7,73}⟩
+private def k1_143 := abundantCell ⟨223,0,1048576,{37,127,223}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_111 : Impossible ⟨1048573,0,9903520314283042199192993792,{223,3967,131071,155383,524221,1048573}⟩ := by
-  apply certify (h:=⟨4194271,65099832,23,2/65099831,fun f=>if f=223 then 2/7077126 else if f=3967 then 2/7077126 else if f=131071 then 2/4194270 else if f=155383 then 2/65099831 else if f=524221 then 2/65099831 else if f=1048573 then 2/65099831 else 0⟩) (kids:=[⟨1769281,0,19807040628566084398385987584,{131071,155383,524221,1048573,1769281}⟩,⟨2031103,0,5070602400912917605986812821504,{223,131071,155383,524221,1048573,2031103}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_109
-  · exact node_1_110
+private def k1_144 := fullCell ⟨127,0,32768,{7,37,127}⟩ ⟨1777,18421,11,2/18420,fun f=>if f=7 then 2/1776 else if f=37 then 2/8286 else if f=127 then 2/1776 else 0⟩ [k1_143]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_112 : Impossible ⟨1769281,0,9903520314283042199192993792,{131071,155383,524221,524287,1769281}⟩ := by
-  apply certify (h:=⟨4194271,46763523,23,2/46763522,fun f=>if f=131071 then 2/4194270 else if f=155383 then 2/46763522 else if f=524221 then 2/46763522 else if f=524287 then 2/16777182 else if f=1769281 then 2/14154246 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_145 := fullCell ⟨223,0,8192,{37,223}⟩ ⟨1783,8391,11,2/8390,fun f=>if f=37 then 2/8390 else if f=223 then 2/1782 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_113 : Impossible ⟨2031103,0,2535301200456458802993406410752,{223,131071,155383,524221,524287,2031103}⟩ := by
-  apply certify (h:=⟨4194271,50064211,23,2/50064210,fun f=>if f=223 then 2/50064210 else if f=131071 then 2/4194270 else if f=155383 then 2/50064210 else if f=524221 then 2/50064210 else if f=524287 then 2/16777182 else if f=2031103 then 2/16248822 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_146 := fullCell ⟨37,0,256,{7,37}⟩ ⟨3583,5181,13,2/5180,fun f=>if f=7 then 2/3582 else if f=37 then 2/5180 else 0⟩ [k1_142,k1_144,k1_145]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_114 : Impossible ⟨524287,0,4951760157141521099596496896,{223,3967,131071,155383,524221,524287}⟩ := by
-  apply certify (h:=⟨4194271,40164241,23,2/40164240,fun f=>if f=223 then 2/7077126 else if f=3967 then 2/7077126 else if f=131071 then 2/4194270 else if f=155383 then 2/40164240 else if f=524221 then 2/40164240 else if f=524287 then 2/16777182 else 0⟩) (kids:=[⟨1048573,0,9903520314283042199192993792,{223,3967,131071,155383,524221,1048573}⟩,⟨1769281,0,9903520314283042199192993792,{131071,155383,524221,524287,1769281}⟩,⟨2031103,0,2535301200456458802993406410752,{223,131071,155383,524221,524287,2031103}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_111
-  · exact node_1_112
-  · exact node_1_113
+private def k1_147 := fullCell ⟨127,0,16384,{7,19,127}⟩ ⟨151,2333,9,2/2332,fun f=>if f=7 then 2/222 else if f=19 then 2/150 else if f=127 then 2/1776 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_115 : Impossible ⟨524221,0,9444732965739290427392,{223,3967,131071,155383,524221}⟩ := by
-  apply certify (h:=⟨1769281,20467939,21,2/20467938,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=131071 then 2/4194270 else if f=155383 then 2/20467938 else if f=524221 then 2/20467938 else 0⟩) (kids:=[⟨524287,0,4951760157141521099596496896,{223,3967,131071,155383,524221,524287}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_114
+private def k1_148 := fullCell ⟨19,0,128,{7,19}⟩ ⟨151,1597,9,2/1596,fun f=>if f=7 then 2/222 else if f=19 then 2/150 else 0⟩ [k1_141,k1_146,k1_147]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_116 : Impossible ⟨1769281,0,9903520314283042199192993792,{131071,155383,262111,1048573,1769281}⟩ := by
-  apply certify (h:=⟨4194271,31266407,23,2/31266406,fun f=>if f=131071 then 2/4194270 else if f=155383 then 2/31266406 else if f=262111 then 2/31266406 else if f=1048573 then 2/31266406 else if f=1769281 then 2/14154246 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_149 := fullCell ⟨487,0,4294967296,{127,223,313,487}⟩ ⟨1783,15677,11,2/15676,fun f=>if f=127 then 2/15676 else if f=223 then 2/1782 else if f=313 then 2/2502 else if f=487 then 2/15582 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_117 : Impossible ⟨1048573,0,4951760157141521099596496896,{223,3967,131071,155383,262111,1048573}⟩ := by
-  apply certify (h:=⟨2031103,29038635,21,2/29038634,fun f=>if f=223 then 2/7077126 else if f=3967 then 2/2031102 else if f=131071 then 2/4194270 else if f=155383 then 2/29038634 else if f=262111 then 2/29038634 else if f=1048573 then 2/29038634 else 0⟩) (kids:=[⟨1769281,0,9903520314283042199192993792,{131071,155383,262111,1048573,1769281}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_116
+private def k1_150 := fullCell ⟨313,0,536870912,{61,127,223,313}⟩ ⟨1783,11202,11,2/11201,fun f=>if f=61 then 2/1950 else if f=127 then 2/11201 else if f=223 then 2/1782 else if f=313 then 2/2502 else 0⟩ [k1_149]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_118 : Impossible ⟨524287,0,2475880078570760549798248448,{223,3967,131071,155383,262111,524287}⟩ := by
-  apply certify (h:=⟨1769281,22740913,21,2/22740912,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=131071 then 2/4194270 else if f=155383 then 2/22740912 else if f=262111 then 2/22740912 else if f=524287 then 2/16777182 else 0⟩) (kids:=[⟨1048573,0,4951760157141521099596496896,{223,3967,131071,155383,262111,1048573}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_117
+private def k1_151 := fullCell ⟨487,0,2147483648,{127,157,223,487}⟩ ⟨1783,9672,11,2/9671,fun f=>if f=127 then 2/9671 else if f=157 then 2/5022 else if f=223 then 2/1782 else if f=487 then 2/9671 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_119 : Impossible ⟨262111,0,4722366482869645213696,{223,3967,131071,155383,262111}⟩ := by
-  apply certify (h:=⟨1769281,14275062,21,2/14275061,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=131071 then 2/4194270 else if f=155383 then 2/14275061 else if f=262111 then 2/14275061 else 0⟩) (kids:=[⟨524221,0,9444732965739290427392,{223,3967,131071,155383,524221}⟩,⟨524287,0,2475880078570760549798248448,{223,3967,131071,155383,262111,524287}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_115
-  · exact node_1_118
+private def k1_152 := fullCell ⟨223,0,268435456,{61,127,157,223}⟩ ⟨1783,7764,11,2/7763,fun f=>if f=61 then 2/1950 else if f=127 then 2/7763 else if f=157 then 2/5022 else if f=223 then 2/1782 else 0⟩ [k1_150,k1_151]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_120 : Impossible ⟨155383,0,147573952589676412928,{223,3967,8191,131071,155383}⟩ := by
-  apply certify (h:=⟨524287,8893422,19,2/8893421,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=8191 then 2/1048446 else if f=131071 then 2/4194270 else if f=155383 then 2/8893421 else 0⟩) (kids:=[⟨262111,0,4722366482869645213696,{223,3967,131071,155383,262111}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_119
+private def k1_153 := fullCell ⟨487,0,134217728,{7,127,313,487}⟩ ⟨1777,8382,11,2/8381,fun f=>if f=7 then 2/1776 else if f=127 then 2/1776 else if f=313 then 2/2502 else if f=487 then 2/8381 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_121 : Impossible ⟨131071,0,18446744073709551616,{223,3967,8191,19423,131071}⟩ := by
-  apply certify (h:=⟨262111,5436279,19,2/5436278,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=8191 then 2/262110 else if f=19423 then 2/5436278 else if f=131071 then 2/4194270 else 0⟩) (kids:=[⟨155383,0,147573952589676412928,{223,3967,8191,131071,155383}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_120
+private def k1_154 := fullCell ⟨313,0,16777216,{7,61,127,313}⟩ ⟨853,6912,11,2/6911,fun f=>if f=7 then 2/852 else if f=61 then 2/852 else if f=127 then 2/1776 else if f=313 then 2/2502 else 0⟩ [k1_153]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_122 : Impossible ⟨155383,0,1125899906842624,{223,3967,8191,155383}⟩ := by
-  apply certify (h:=⟨262111,4507257,19,2/4507256,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=8191 then 2/262110 else if f=155383 then 2/4507256 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_155 := fullCell ⟨157,0,8388608,{7,61,127,157}⟩ ⟨487,5434,9,2/5433,fun f=>if f=7 then 2/852 else if f=61 then 2/486 else if f=127 then 2/1776 else if f=157 then 2/5022 else 0⟩ [k1_152,k1_154]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_123 : Impossible ⟨19423,0,140737488355328,{223,3967,8191,19423}⟩ := by
-  apply certify (h:=⟨262111,3307875,19,2/3307874,fun f=>if f=223 then 2/1769280 else if f=3967 then 2/1769280 else if f=8191 then 2/262110 else if f=19423 then 2/3307874 else 0⟩) (kids:=[⟨126943,0,4503599627370496,{223,8191,19423,126943}⟩,⟨131071,0,18446744073709551616,{223,3967,8191,19423,131071}⟩,⟨155383,0,1125899906842624,{223,3967,8191,155383}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_107
-  · exact node_1_121
-  · exact node_1_122
+private def k1_156 := fullCell ⟨223,0,134217728,{61,79,127,223}⟩ ⟨487,4829,9,2/4828,fun f=>if f=61 then 2/486 else if f=79 then 2/630 else if f=127 then 2/4828 else if f=223 then 2/1782 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_124 : Impossible ⟨8191,0,4398046511104,{223,607,3967,8191}⟩ := by
-  apply certify (h:=⟨126943,1057276,17,2/1057275,fun f=>if f=223 then 2/1057275 else if f=607 then 2/1057275 else if f=3967 then 2/126942 else if f=8191 then 2/262110 else 0⟩) (kids:=[⟨16381,0,8796093022208,{223,607,3967,16381}⟩,⟨19423,0,140737488355328,{223,3967,8191,19423}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_41
-  · exact node_1_123
+private def k1_157 := fullCell ⟨127,0,4194304,{7,61,79,127}⟩ ⟨487,3818,9,2/3817,fun f=>if f=7 then 2/852 else if f=61 then 2/486 else if f=79 then 2/630 else if f=127 then 2/1776 else 0⟩ [k1_155,k1_156]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_125 : Impossible ⟨19423,0,17179869184,{223,3967,19423}⟩ := by
-  apply certify (h:=⟨126943,478626,17,2/478625,fun f=>if f=223 then 2/478625 else if f=3967 then 2/126942 else if f=19423 then 2/155382 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_158 := fullCell ⟨223,0,2097152,{61,157,223}⟩ ⟨313,3882,9,2/3881,fun f=>if f=61 then 2/486 else if f=157 then 2/312 else if f=223 then 2/1782 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_126 : Impossible ⟨3967,0,536870912,{223,607,3967}⟩ := by
-  apply certify (h:=⟨126943,354024,17,2/354023,fun f=>if f=223 then 2/354023 else if f=607 then 2/354023 else if f=3967 then 2/126942 else 0⟩) (kids:=[⟨7933,0,1073741824,{223,607,7933}⟩,⟨8191,0,4398046511104,{223,607,3967,8191}⟩,⟨19423,0,17179869184,{223,3967,19423}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_33
-  · exact node_1_124
-  · exact node_1_125
+private def k1_159 := fullCell ⟨157,0,65536,{7,61,157}⟩ ⟨313,3123,9,2/3122,fun f=>if f=7 then 2/852 else if f=61 then 2/486 else if f=157 then 2/312 else 0⟩ [k1_158]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_127 : Impossible ⟨16381,0,68719476736,{31,223,607,16381}⟩ := by
-  apply certify (h:=⟨19423,300034,15,2/300033,fun f=>if f=31 then 2/37632 else if f=223 then 2/300033 else if f=607 then 2/19422 else if f=16381 then 2/300033 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_160 := fullCell ⟨79,0,32768,{7,61,79}⟩ ⟨223,2447,9,2/2446,fun f=>if f=7 then 2/222 else if f=61 then 2/486 else if f=79 then 2/630 else 0⟩ [k1_157,k1_159]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_128 : Impossible ⟨8191,0,34359738368,{31,223,607,8191}⟩ := by
-  apply certify (h:=⟨19423,244154,15,2/244153,fun f=>if f=31 then 2/37632 else if f=223 then 2/244153 else if f=607 then 2/19422 else if f=8191 then 2/244153 else 0⟩) (kids:=[⟨16381,0,68719476736,{31,223,607,16381}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_127
+private def k1_161 := fullCell ⟨139,0,1048576,{61,127,139}⟩ ⟨277,2668,9,2/2667,fun f=>if f=61 then 2/486 else if f=127 then 2/2667 else if f=139 then 2/276 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_129 : Impossible ⟨607,0,4194304,{31,223,607}⟩ := by
-  apply certify (h:=⟨19423,155662,15,2/155661,fun f=>if f=31 then 2/37632 else if f=223 then 2/155661 else if f=607 then 2/19422 else 0⟩) (kids:=[⟨991,0,134217728,{223,607,991}⟩,⟨1213,0,8388608,{31,223,1213}⟩,⟨1783,0,33554432,{31,607,1783}⟩,⟨3967,0,536870912,{223,607,3967}⟩,⟨8191,0,34359738368,{31,223,607,8191}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl|rfl
-  · exact node_1_17
-  · exact node_1_18
-  · exact node_1_19
-  · exact node_1_126
-  · exact node_1_128
+private def k1_162 := fullCell ⟨127,0,262144,{5,7,61,127}⟩ ⟨223,2410,9,2/2409,fun f=>if f=5 then 2/1278 else if f=7 then 2/222 else if f=61 then 2/486 else if f=127 then 2/1776 else 0⟩ [k1_161]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_130 : Impossible ⟨7927,0,268435456,{19,1783,7927}⟩ := by
-  apply certify (h:=⟨8191,174828,13,2/174827,fun f=>if f=19 then 2/174827 else if f=1783 then 2/174827 else if f=7927 then 2/174827 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_163 := fullCell ⟨61,0,2048,{5,7,61}⟩ ⟨139,1718,9,2/1717,fun f=>if f=5 then 2/138 else if f=7 then 2/138 else if f=61 then 2/486 else 0⟩ [k1_160,k1_162]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_131 : Impossible ⟨1783,0,33554432,{19,991,1783}⟩ := by
-  apply certify (h:=⟨8191,132959,13,2/132958,fun f=>if f=19 then 2/37656 else if f=991 then 2/37656 else if f=1783 then 2/132958 else 0⟩) (kids:=[⟨7927,0,268435456,{19,1783,7927}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_130
+private def k1_164 := fullCell ⟨127,0,2097152,{7,31,79,127}⟩ ⟨157,2177,9,2/2176,fun f=>if f=7 then 2/222 else if f=31 then 2/432 else if f=79 then 2/156 else if f=127 then 2/1776 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_132 : Impossible ⟨991,0,4194304,{19,223,991}⟩ := by
-  apply certify (h:=⟨7927,64414,13,2/64413,fun f=>if f=19 then 2/37656 else if f=223 then 2/64413 else if f=991 then 2/7926 else 0⟩) (kids:=[⟨1783,0,33554432,{19,991,1783}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_131
+private def k1_165 := fullCell ⟨79,0,16384,{7,31,79}⟩ ⟨157,1582,9,2/1581,fun f=>if f=7 then 2/222 else if f=31 then 2/432 else if f=79 then 2/156 else 0⟩ [k1_164]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_133 : Impossible ⟨1783,0,1048576,{19,31,1783}⟩ := by
-  apply certify (h:=⟨3967,45632,13,2/45631,fun f=>if f=19 then 2/45631 else if f=31 then 2/3966 else if f=1783 then 2/45631 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_166 := fullCell ⟨31,0,1024,{5,7,31}⟩ ⟨127,1246,7,2/1245,fun f=>if f=5 then 2/138 else if f=7 then 2/138 else if f=31 then 2/432 else 0⟩ [k1_163,k1_165]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_134 : Impossible ⟨223,0,131072,{19,31,223}⟩ := by
-  apply certify (h:=⟨3967,33434,13,2/33433,fun f=>if f=19 then 2/33433 else if f=31 then 2/3966 else if f=223 then 2/33433 else 0⟩) (kids:=[⟨607,0,4194304,{31,223,607}⟩,⟨991,0,4194304,{19,223,991}⟩,⟨1783,0,1048576,{19,31,1783}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_129
-  · exact node_1_132
-  · exact node_1_133
+private def k1_167 := fullCell ⟨7,0,32,{5,7}⟩ ⟨79,701,7,2/700,fun f=>if f=5 then 2/78 else if f=7 then 2/138 else 0⟩ [k1_12,k1_148,k1_166]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_135 : Impossible ⟨1213,0,524288,{433,1213}⟩ := by
-  apply certify (h:=⟨3463,33490,13,2/33489,fun f=>if f=433 then 2/3462 else if f=1213 then 2/33489 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_168 := fullCell ⟨19,0,16,{19}⟩ ⟨31,317,5,2/316,fun f=>if f=19 then 2/36 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_136 : Impossible ⟨607,0,262144,{433,607}⟩ := by
-  apply certify (h:=⟨3463,22955,13,2/22954,fun f=>if f=433 then 2/3462 else if f=607 then 2/19422 else 0⟩) (kids:=[⟨1213,0,524288,{433,1213}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_135
+private def k1_169 := fullCell ⟨5,0,4,{5}⟩ ⟨31,251,5,2/250,fun f=>if f=5 then 2/78 else 0⟩ [k1_167,k1_168]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_137 : Impossible ⟨433,0,8192,{19,433}⟩ := by
-  apply certify (h:=⟨3463,14104,13,2/14103,fun f=>if f=19 then 2/14103 else if f=433 then 2/3462 else 0⟩) (kids:=[⟨607,0,262144,{433,607}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_136
+private def k1_170 := fullCell ⟨103,0,262144,{43,61,103}⟩ ⟨127,2357,7,2/2356,fun f=>if f=43 then 2/2356 else if f=61 then 2/486 else if f=103 then 2/822 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_138 : Impossible ⟨991,0,4194304,{7,607,991}⟩ := by
-  apply certify (h:=⟨1213,17913,11,2/17912,fun f=>if f=7 then 2/3582 else if f=607 then 2/1212 else if f=991 then 2/7926 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_171 := fullCell ⟨61,0,32768,{13,43,61}⟩ ⟨127,1794,7,2/1793,fun f=>if f=13 then 2/1116 else if f=43 then 2/1116 else if f=61 then 2/486 else 0⟩ [k1_170]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_139 : Impossible ⟨607,0,131072,{7,31,607}⟩ := by
-  apply certify (h:=⟨1213,14251,11,2/14250,fun f=>if f=7 then 2/3582 else if f=31 then 2/3966 else if f=607 then 2/1212 else 0⟩) (kids:=[⟨991,0,4194304,{7,607,991}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_138
+private def k1_172 := fullCell ⟨43,0,16384,{13,31,43}⟩ ⟨103,1284,7,2/1283,fun f=>if f=13 then 2/102 else if f=31 then 2/990 else if f=43 then 2/1116 else 0⟩ [k1_171]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_140 : Impossible ⟨991,0,131072,{7,19,991}⟩ := by
-  apply certify (h:=⟨1063,12622,11,2/12621,fun f=>if f=7 then 2/1062 else if f=19 then 2/1062 else if f=991 then 2/7926 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_173 := fullCell ⟨61,0,8192,{11,13,61}⟩ ⟨103,1150,7,2/1149,fun f=>if f=11 then 2/570 else if f=13 then 2/102 else if f=61 then 2/486 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_141 : Impossible ⟨31,0,4096,{7,19,31}⟩ := by
-  apply certify (h:=⟨1063,10690,11,2/10689,fun f=>if f=7 then 2/1062 else if f=19 then 2/1062 else if f=31 then 2/3966 else 0⟩) (kids:=[⟨37,0,8192,{7,31,37}⟩,⟨61,0,8192,{7,19,61}⟩,⟨127,0,524288,{7,19,31,127}⟩,⟨151,0,32768,{7,31,151}⟩,⟨223,0,131072,{19,31,223}⟩,⟨433,0,8192,{19,433}⟩,⟨607,0,131072,{7,31,607}⟩,⟨991,0,131072,{7,19,991}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact node_1_13
-  · exact node_1_14
-  · exact node_1_15
-  · exact node_1_16
-  · exact node_1_134
-  · exact node_1_137
-  · exact node_1_139
-  · exact node_1_140
+private def k1_174 := fullCell ⟨31,0,4096,{11,13,31}⟩ ⟨103,921,7,2/920,fun f=>if f=11 then 2/570 else if f=13 then 2/102 else if f=31 then 2/920 else 0⟩ [k1_172,k1_173]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_142 : Impossible ⟨73,0,512,{7,73}⟩ := abundant _ (by decide +kernel)
+private def k1_175 := fullCell ⟨13,0,128,{11,13}⟩ ⟨43,573,7,2/572,fun f=>if f=11 then 2/42 else if f=13 then 2/102 else 0⟩ [k1_174]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_143 : Impossible ⟨223,0,1048576,{37,127,223}⟩ := abundant _ (by decide +kernel)
+private def k1_176 := fullCell ⟨11,0,64,{7,11}⟩ ⟨31,356,5,2/355,fun f=>if f=7 then 2/222 else if f=11 then 2/42 else 0⟩ [k1_175]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_144 : Impossible ⟨127,0,32768,{7,37,127}⟩ := by
-  apply certify (h:=⟨1777,18421,11,2/18420,fun f=>if f=7 then 2/1776 else if f=37 then 2/8286 else if f=127 then 2/1776 else 0⟩) (kids:=[⟨223,0,1048576,{37,127,223}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_143
+private def k1_177 := fullCell ⟨13,1,32,{13}⟩ ⟨31,335,5,2/46,fun f=>if f=13 then 2/102 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_145 : Impossible ⟨223,0,8192,{37,223}⟩ := by
-  apply certify (h:=⟨1783,8391,11,2/8390,fun f=>if f=37 then 2/8390 else if f=223 then 2/1782 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k1_178 := fullCell ⟨7,1,16,{7}⟩ ⟨23,253,5,2/22,fun f=>if f=7 then 2/40 else 0⟩ [k1_176,k1_177]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_1_146 : Impossible ⟨37,0,256,{7,37}⟩ := by
-  apply certify (h:=⟨3583,5181,13,2/5180,fun f=>if f=7 then 2/3582 else if f=37 then 2/5180 else 0⟩) (kids:=[⟨73,0,512,{7,73}⟩,⟨127,0,32768,{7,37,127}⟩,⟨223,0,8192,{37,223}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_142
-  · exact node_1_144
-  · exact node_1_145
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_147 : Impossible ⟨127,0,16384,{7,19,127}⟩ := by
-  apply certify (h:=⟨151,2333,9,2/2332,fun f=>if f=7 then 2/222 else if f=19 then 2/150 else if f=127 then 2/1776 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_148 : Impossible ⟨19,0,128,{7,19}⟩ := by
-  apply certify (h:=⟨151,1597,9,2/1596,fun f=>if f=7 then 2/222 else if f=19 then 2/150 else 0⟩) (kids:=[⟨31,0,4096,{7,19,31}⟩,⟨37,0,256,{7,37}⟩,⟨127,0,16384,{7,19,127}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_141
-  · exact node_1_146
-  · exact node_1_147
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_149 : Impossible ⟨487,0,4294967296,{127,223,313,487}⟩ := by
-  apply certify (h:=⟨1783,15677,11,2/15676,fun f=>if f=127 then 2/15676 else if f=223 then 2/1782 else if f=313 then 2/2502 else if f=487 then 2/15582 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_150 : Impossible ⟨313,0,536870912,{61,127,223,313}⟩ := by
-  apply certify (h:=⟨1783,11202,11,2/11201,fun f=>if f=61 then 2/1950 else if f=127 then 2/11201 else if f=223 then 2/1782 else if f=313 then 2/2502 else 0⟩) (kids:=[⟨487,0,4294967296,{127,223,313,487}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_149
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_151 : Impossible ⟨487,0,2147483648,{127,157,223,487}⟩ := by
-  apply certify (h:=⟨1783,9672,11,2/9671,fun f=>if f=127 then 2/9671 else if f=157 then 2/5022 else if f=223 then 2/1782 else if f=487 then 2/9671 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_152 : Impossible ⟨223,0,268435456,{61,127,157,223}⟩ := by
-  apply certify (h:=⟨1783,7764,11,2/7763,fun f=>if f=61 then 2/1950 else if f=127 then 2/7763 else if f=157 then 2/5022 else if f=223 then 2/1782 else 0⟩) (kids:=[⟨313,0,536870912,{61,127,223,313}⟩,⟨487,0,2147483648,{127,157,223,487}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_150
-  · exact node_1_151
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_153 : Impossible ⟨487,0,134217728,{7,127,313,487}⟩ := by
-  apply certify (h:=⟨1777,8382,11,2/8381,fun f=>if f=7 then 2/1776 else if f=127 then 2/1776 else if f=313 then 2/2502 else if f=487 then 2/8381 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_154 : Impossible ⟨313,0,16777216,{7,61,127,313}⟩ := by
-  apply certify (h:=⟨853,6912,11,2/6911,fun f=>if f=7 then 2/852 else if f=61 then 2/852 else if f=127 then 2/1776 else if f=313 then 2/2502 else 0⟩) (kids:=[⟨487,0,134217728,{7,127,313,487}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_153
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_155 : Impossible ⟨157,0,8388608,{7,61,127,157}⟩ := by
-  apply certify (h:=⟨487,5434,9,2/5433,fun f=>if f=7 then 2/852 else if f=61 then 2/486 else if f=127 then 2/1776 else if f=157 then 2/5022 else 0⟩) (kids:=[⟨223,0,268435456,{61,127,157,223}⟩,⟨313,0,16777216,{7,61,127,313}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_152
-  · exact node_1_154
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_156 : Impossible ⟨223,0,134217728,{61,79,127,223}⟩ := by
-  apply certify (h:=⟨487,4829,9,2/4828,fun f=>if f=61 then 2/486 else if f=79 then 2/630 else if f=127 then 2/4828 else if f=223 then 2/1782 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_157 : Impossible ⟨127,0,4194304,{7,61,79,127}⟩ := by
-  apply certify (h:=⟨487,3818,9,2/3817,fun f=>if f=7 then 2/852 else if f=61 then 2/486 else if f=79 then 2/630 else if f=127 then 2/1776 else 0⟩) (kids:=[⟨157,0,8388608,{7,61,127,157}⟩,⟨223,0,134217728,{61,79,127,223}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_155
-  · exact node_1_156
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_158 : Impossible ⟨223,0,2097152,{61,157,223}⟩ := by
-  apply certify (h:=⟨313,3882,9,2/3881,fun f=>if f=61 then 2/486 else if f=157 then 2/312 else if f=223 then 2/1782 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_159 : Impossible ⟨157,0,65536,{7,61,157}⟩ := by
-  apply certify (h:=⟨313,3123,9,2/3122,fun f=>if f=7 then 2/852 else if f=61 then 2/486 else if f=157 then 2/312 else 0⟩) (kids:=[⟨223,0,2097152,{61,157,223}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_158
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_160 : Impossible ⟨79,0,32768,{7,61,79}⟩ := by
-  apply certify (h:=⟨223,2447,9,2/2446,fun f=>if f=7 then 2/222 else if f=61 then 2/486 else if f=79 then 2/630 else 0⟩) (kids:=[⟨127,0,4194304,{7,61,79,127}⟩,⟨157,0,65536,{7,61,157}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_157
-  · exact node_1_159
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_161 : Impossible ⟨139,0,1048576,{61,127,139}⟩ := by
-  apply certify (h:=⟨277,2668,9,2/2667,fun f=>if f=61 then 2/486 else if f=127 then 2/2667 else if f=139 then 2/276 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_162 : Impossible ⟨127,0,262144,{5,7,61,127}⟩ := by
-  apply certify (h:=⟨223,2410,9,2/2409,fun f=>if f=5 then 2/1278 else if f=7 then 2/222 else if f=61 then 2/486 else if f=127 then 2/1776 else 0⟩) (kids:=[⟨139,0,1048576,{61,127,139}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_161
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_163 : Impossible ⟨61,0,2048,{5,7,61}⟩ := by
-  apply certify (h:=⟨139,1718,9,2/1717,fun f=>if f=5 then 2/138 else if f=7 then 2/138 else if f=61 then 2/486 else 0⟩) (kids:=[⟨79,0,32768,{7,61,79}⟩,⟨127,0,262144,{5,7,61,127}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_160
-  · exact node_1_162
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_164 : Impossible ⟨127,0,2097152,{7,31,79,127}⟩ := by
-  apply certify (h:=⟨157,2177,9,2/2176,fun f=>if f=7 then 2/222 else if f=31 then 2/432 else if f=79 then 2/156 else if f=127 then 2/1776 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_165 : Impossible ⟨79,0,16384,{7,31,79}⟩ := by
-  apply certify (h:=⟨157,1582,9,2/1581,fun f=>if f=7 then 2/222 else if f=31 then 2/432 else if f=79 then 2/156 else 0⟩) (kids:=[⟨127,0,2097152,{7,31,79,127}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_164
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_166 : Impossible ⟨31,0,1024,{5,7,31}⟩ := by
-  apply certify (h:=⟨127,1246,7,2/1245,fun f=>if f=5 then 2/138 else if f=7 then 2/138 else if f=31 then 2/432 else 0⟩) (kids:=[⟨61,0,2048,{5,7,61}⟩,⟨79,0,16384,{7,31,79}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_163
-  · exact node_1_165
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_167 : Impossible ⟨7,0,32,{5,7}⟩ := by
-  apply certify (h:=⟨79,701,7,2/700,fun f=>if f=5 then 2/78 else if f=7 then 2/138 else 0⟩) (kids:=[⟨13,0,64,{5,13}⟩,⟨19,0,128,{7,19}⟩,⟨31,0,1024,{5,7,31}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_1_12
-  · exact node_1_148
-  · exact node_1_166
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_168 : Impossible ⟨19,0,16,{19}⟩ := by
-  apply certify (h:=⟨31,317,5,2/316,fun f=>if f=19 then 2/36 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_169 : Impossible ⟨5,0,4,{5}⟩ := by
-  apply certify (h:=⟨31,251,5,2/250,fun f=>if f=5 then 2/78 else 0⟩) (kids:=[⟨7,0,32,{5,7}⟩,⟨19,0,16,{19}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_167
-  · exact node_1_168
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_170 : Impossible ⟨103,0,262144,{43,61,103}⟩ := by
-  apply certify (h:=⟨127,2357,7,2/2356,fun f=>if f=43 then 2/2356 else if f=61 then 2/486 else if f=103 then 2/822 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_171 : Impossible ⟨61,0,32768,{13,43,61}⟩ := by
-  apply certify (h:=⟨127,1794,7,2/1793,fun f=>if f=13 then 2/1116 else if f=43 then 2/1116 else if f=61 then 2/486 else 0⟩) (kids:=[⟨103,0,262144,{43,61,103}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_170
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_172 : Impossible ⟨43,0,16384,{13,31,43}⟩ := by
-  apply certify (h:=⟨103,1284,7,2/1283,fun f=>if f=13 then 2/102 else if f=31 then 2/990 else if f=43 then 2/1116 else 0⟩) (kids:=[⟨61,0,32768,{13,43,61}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_171
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_173 : Impossible ⟨61,0,8192,{11,13,61}⟩ := by
-  apply certify (h:=⟨103,1150,7,2/1149,fun f=>if f=11 then 2/570 else if f=13 then 2/102 else if f=61 then 2/486 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_174 : Impossible ⟨31,0,4096,{11,13,31}⟩ := by
-  apply certify (h:=⟨103,921,7,2/920,fun f=>if f=11 then 2/570 else if f=13 then 2/102 else if f=31 then 2/920 else 0⟩) (kids:=[⟨43,0,16384,{13,31,43}⟩,⟨61,0,8192,{11,13,61}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_172
-  · exact node_1_173
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_175 : Impossible ⟨13,0,128,{11,13}⟩ := by
-  apply certify (h:=⟨43,573,7,2/572,fun f=>if f=11 then 2/42 else if f=13 then 2/102 else 0⟩) (kids:=[⟨31,0,4096,{11,13,31}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_174
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_176 : Impossible ⟨11,0,64,{7,11}⟩ := by
-  apply certify (h:=⟨31,356,5,2/355,fun f=>if f=7 then 2/222 else if f=11 then 2/42 else 0⟩) (kids:=[⟨13,0,128,{11,13}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_1_175
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_177 : Impossible ⟨13,1,32,{13}⟩ := by
-  apply certify (h:=⟨31,335,5,2/46,fun f=>if f=13 then 2/102 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_178 : Impossible ⟨7,1,16,{7}⟩ := by
-  apply certify (h:=⟨23,253,5,2/22,fun f=>if f=7 then 2/40 else 0⟩) (kids:=[⟨11,0,64,{7,11}⟩,⟨13,1,32,{13}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_176
-  · exact node_1_177
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_1_179 : Impossible ⟨3,1,2,∅⟩ := by
-  apply certify (h:=⟨11,151,5,2/10,fun f=>0⟩) (kids:=[⟨5,0,4,{5}⟩,⟨7,1,16,{7}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_1_169
-  · exact node_1_178
-theorem charge1_impossible : Impossible ⟨3,1,2,∅⟩ := node_1_179
+private def k1_179 := fullCell ⟨3,1,2,∅⟩ ⟨11,151,5,2/10,fun f=>0⟩ [k1_169,k1_178]
+theorem charge1_impossible : Impossible ⟨3,1,2,∅⟩ := k1_179.impossible
 end SevenComponents
 
 /- Explicit finite component certificates. Each closed finite test is checked by the kernel. -/
 namespace SevenComponents
+private def k2_0 := abundantCell ⟨5,1,16,{5}⟩
+private def k2_1 := abundantCell ⟨7,2,64,{7}⟩
+private def k2_2 := abundantCell ⟨31,1,1024,{11,31}⟩
+private def k2_3 := abundantCell ⟨47,0,2048,{43,47}⟩
+private def k2_4 := abundantCell ⟨127,1,16384,{43,127}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_0 : Impossible ⟨5,1,16,{5}⟩ := abundant _ (by decide +kernel)
+private def k2_5 := fullCell ⟨191,0,8192,{43,191}⟩ ⟨5503,23466,13,2/23465,fun f=>if f=43 then 2/5502 else if f=191 then 2/23465 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_1 : Impossible ⟨7,2,64,{7}⟩ := abundant _ (by decide +kernel)
+private def k2_6 := fullCell ⟨257,0,256,{257}⟩ ⟨4111,12851,13,2/12850,fun f=>if f=257 then 2/4110 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_2 : Impossible ⟨31,1,1024,{11,31}⟩ := abundant _ (by decide +kernel)
+private def k2_7 := fullCell ⟨383,0,16384,{43,383}⟩ ⟨1531,11626,11,2/11625,fun f=>if f=43 then 2/5502 else if f=383 then 2/1530 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_3 : Impossible ⟨47,0,2048,{43,47}⟩ := abundant _ (by decide +kernel)
+private def k2_8 := fullCell ⟨43,1,128,{43}⟩ ⟨1031,7741,11,2/6142,fun f=>if f=43 then 2/1030 else 0⟩ [k2_3,k2_4,k2_5,k2_6,k2_7]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_4 : Impossible ⟨127,1,16384,{43,127}⟩ := abundant _ (by decide +kernel)
+private def k2_9 := fullCell ⟨6007,0,8388608,{11,127,6007}⟩ ⟨8191,185249,13,2/185248,fun f=>if f=11 then 2/185248 else if f=127 then 2/185248 else if f=6007 then 2/185248 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_5 : Impossible ⟨191,0,8192,{43,191}⟩ := by
-  apply certify (h:=⟨5503,23466,13,2/23465,fun f=>if f=43 then 2/5502 else if f=191 then 2/23465 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_10 := fullCell ⟨751,0,1048576,{11,127,751}⟩ ⟨8191,128617,13,2/128616,fun f=>if f=11 then 2/128616 else if f=127 then 2/128616 else if f=751 then 2/128616 else 0⟩ [k2_9]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_6 : Impossible ⟨257,0,256,{257}⟩ := by
-  apply certify (h:=⟨4111,12851,13,2/12850,fun f=>if f=257 then 2/4110 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_11 := fullCell ⟨1033,0,131072,{127,1033}⟩ ⟨8191,66147,13,2/66146,fun f=>if f=127 then 2/66146 else if f=1033 then 2/8262 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_7 : Impossible ⟨383,0,16384,{43,383}⟩ := by
-  apply certify (h:=⟨1531,11626,11,2/11625,fun f=>if f=43 then 2/5502 else if f=383 then 2/1530 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_12 := fullCell ⟨127,0,65536,{11,47,127}⟩ ⟨8191,37367,13,2/37366,fun f=>if f=11 then 2/37366 else if f=47 then 2/37366 else if f=127 then 2/37366 else 0⟩ [k2_10,k2_11]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_8 : Impossible ⟨43,1,128,{43}⟩ := by
-  apply certify (h:=⟨1031,7741,11,2/6142,fun f=>if f=43 then 2/1030 else 0⟩) (kids:=[⟨47,0,2048,{43,47}⟩,⟨127,1,16384,{43,127}⟩,⟨191,0,8192,{43,191}⟩,⟨257,0,256,{257}⟩,⟨383,0,16384,{43,383}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl|rfl
-  · exact node_2_3
-  · exact node_2_4
-  · exact node_2_5
-  · exact node_2_6
-  · exact node_2_7
+private def k2_13 := fullCell ⟨47,0,512,{11,47}⟩ ⟨751,6205,11,2/6204,fun f=>if f=11 then 2/1032 else if f=47 then 2/750 else 0⟩ [k2_12]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_9 : Impossible ⟨6007,0,8388608,{11,127,6007}⟩ := by
-  apply certify (h:=⟨8191,185249,13,2/185248,fun f=>if f=11 then 2/185248 else if f=127 then 2/185248 else if f=6007 then 2/185248 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_14 := fullCell ⟨131,0,16384,{127,131}⟩ ⟨523,3946,11,2/3945,fun f=>if f=127 then 2/3945 else if f=131 then 2/522 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_10 : Impossible ⟨751,0,1048576,{11,127,751}⟩ := by
-  apply certify (h:=⟨8191,128617,13,2/128616,fun f=>if f=11 then 2/128616 else if f=127 then 2/128616 else if f=751 then 2/128616 else 0⟩) (kids:=[⟨6007,0,8388608,{11,127,6007}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_2_9
+private def k2_15 := fullCell ⟨191,0,262144,{11,127,191}⟩ ⟨3990,3989,13,2/3988,fun f=>if f=11 then 2/3988 else if f=127 then 2/3988 else if f=191 then 2/3988 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_11 : Impossible ⟨1033,0,131072,{127,1033}⟩ := by
-  apply certify (h:=⟨8191,66147,13,2/66146,fun f=>if f=127 then 2/66146 else if f=1033 then 2/8262 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_16 := fullCell ⟨127,1,4096,{11,127}⟩ ⟨263,3089,9,2/382,fun f=>if f=11 then 2/262 else if f=127 then 2/760 else 0⟩ [k2_14,k2_15]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_12 : Impossible ⟨127,0,65536,{11,47,127}⟩ := by
-  apply certify (h:=⟨8191,37367,13,2/37366,fun f=>if f=11 then 2/37366 else if f=47 then 2/37366 else if f=127 then 2/37366 else 0⟩) (kids:=[⟨751,0,1048576,{11,127,751}⟩,⟨1033,0,131072,{127,1033}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_2_10
-  · exact node_2_11
+private def k2_17 := fullCell ⟨131,0,128,{131}⟩ ⟨523,2184,11,2/2183,fun f=>if f=131 then 2/522 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_13 : Impossible ⟨47,0,512,{11,47}⟩ := by
-  apply certify (h:=⟨751,6205,11,2/6204,fun f=>if f=11 then 2/1032 else if f=47 then 2/750 else 0⟩) (kids:=[⟨127,0,65536,{11,47,127}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_2_12
+private def k2_18 := fullCell ⟨11,1,32,{11}⟩ ⟨191,1981,9,2/190,fun f=>if f=11 then 2/262 else 0⟩ [k2_2,k2_8,k2_13,k2_16,k2_17]
+private def k2_19 := abundantCell ⟨67,0,4096,{61,67}⟩
+private def k2_20 := abundantCell ⟨487,0,16777216,{127,271,487}⟩
+private def k2_21 := abundantCell ⟨541,0,4194304,{61,127,541}⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_14 : Impossible ⟨131,0,16384,{127,131}⟩ := by
-  apply certify (h:=⟨523,3946,11,2/3945,fun f=>if f=127 then 2/3945 else if f=131 then 2/522 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_22 := fullCell ⟨1951,0,67108864,{127,271,1951}⟩ ⟨8191,121447,13,2/121446,fun f=>if f=127 then 2/121446 else if f=271 then 2/34686 else if f=1951 then 2/15606 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_15 : Impossible ⟨191,0,262144,{11,127,191}⟩ := by
-  apply certify (h:=⟨3990,3989,13,2/3988,fun f=>if f=11 then 2/3988 else if f=127 then 2/3988 else if f=191 then 2/3988 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_23 := fullCell ⟨271,0,2097152,{61,127,271}⟩ ⟨8191,64316,13,2/64315,fun f=>if f=61 then 2/15492 else if f=127 then 2/15492 else if f=271 then 2/34686 else 0⟩ [k2_20,k2_21,k2_22]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_16 : Impossible ⟨127,1,4096,{11,127}⟩ := by
-  apply certify (h:=⟨263,3089,9,2/382,fun f=>if f=11 then 2/262 else if f=127 then 2/760 else 0⟩) (kids:=[⟨131,0,16384,{127,131}⟩,⟨191,0,262144,{11,127,191}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_2_14
-  · exact node_2_15
+private def k2_24 := fullCell ⟨1087,0,67108864,{127,487,1087}⟩ ⟨8191,38894,13,2/38893,fun f=>if f=127 then 2/38893 else if f=487 then 2/15582 else if f=1087 then 2/38893 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_17 : Impossible ⟨131,0,128,{131}⟩ := by
-  apply certify (h:=⟨523,2184,11,2/2183,fun f=>if f=131 then 2/522 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_25 := fullCell ⟨487,0,1048576,{17,127,487}⟩ ⟨8191,25762,13,2/25761,fun f=>if f=17 then 2/25761 else if f=127 then 2/25761 else if f=487 then 2/15582 else 0⟩ [k2_24]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_18 : Impossible ⟨11,1,32,{11}⟩ := by
-  apply certify (h:=⟨191,1981,9,2/190,fun f=>if f=11 then 2/262 else 0⟩) (kids:=[⟨31,1,1024,{11,31}⟩,⟨43,1,128,{43}⟩,⟨47,0,512,{11,47}⟩,⟨127,1,4096,{11,127}⟩,⟨131,0,128,{131}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl|rfl
-  · exact node_2_2
-  · exact node_2_8
-  · exact node_2_13
-  · exact node_2_16
-  · exact node_2_17
+private def k2_26 := fullCell ⟨127,0,131072,{17,61,127}⟩ ⟨1087,14704,11,2/14703,fun f=>if f=17 then 2/1086 else if f=61 then 2/1950 else if f=127 then 2/14703 else 0⟩ [k2_23,k2_25]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_19 : Impossible ⟨67,0,4096,{61,67}⟩ := abundant _ (by decide +kernel)
+private def k2_27 := fullCell ⟨487,0,131072,{271,487}⟩ ⟨541,8750,11,2/8749,fun f=>if f=271 then 2/540 else if f=487 then 2/8749 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_20 : Impossible ⟨487,0,16777216,{127,271,487}⟩ := abundant _ (by decide +kernel)
+private def k2_28 := fullCell ⟨271,0,16384,{61,271}⟩ ⟨541,6748,11,2/6747,fun f=>if f=61 then 2/1950 else if f=271 then 2/540 else 0⟩ [k2_27]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_21 : Impossible ⟨541,0,4194304,{61,127,541}⟩ := abundant _ (by decide +kernel)
+private def k2_29 := fullCell ⟨61,0,1024,{17,61}⟩ ⟨487,4787,9,2/4786,fun f=>if f=17 then 2/1086 else if f=61 then 2/486 else 0⟩ [k2_19,k2_26,k2_28]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_22 : Impossible ⟨1951,0,67108864,{127,271,1951}⟩ := by
-  apply certify (h:=⟨8191,121447,13,2/121446,fun f=>if f=127 then 2/121446 else if f=271 then 2/34686 else if f=1951 then 2/15606 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_30 := fullCell ⟨127,0,262144,{31,67,127}⟩ ⟨991,11294,11,2/11293,fun f=>if f=31 then 2/990 else if f=67 then 2/2142 else if f=127 then 2/7872 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_23 : Impossible ⟨271,0,2097152,{61,127,271}⟩ := by
-  apply certify (h:=⟨8191,64316,13,2/64315,fun f=>if f=61 then 2/15492 else if f=127 then 2/15492 else if f=271 then 2/34686 else 0⟩) (kids:=[⟨487,0,16777216,{127,271,487}⟩,⟨541,0,4194304,{61,127,541}⟩,⟨1951,0,67108864,{127,271,1951}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_2_20
-  · exact node_2_21
-  · exact node_2_22
+private def k2_31 := fullCell ⟨67,0,2048,{31,67}⟩ ⟨991,4298,11,2/4297,fun f=>if f=31 then 2/990 else if f=67 then 2/2142 else 0⟩ [k2_30]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_24 : Impossible ⟨1087,0,67108864,{127,487,1087}⟩ := by
-  apply certify (h:=⟨8191,38894,13,2/38893,fun f=>if f=127 then 2/38893 else if f=487 then 2/15582 else if f=1087 then 2/38893 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_32 := fullCell ⟨127,0,65536,{17,31,127}⟩ ⟨271,3364,9,2/3363,fun f=>if f=17 then 2/270 else if f=31 then 2/990 else if f=127 then 2/3363 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_25 : Impossible ⟨487,0,1048576,{17,127,487}⟩ := by
-  apply certify (h:=⟨8191,25762,13,2/25761,fun f=>if f=17 then 2/25761 else if f=127 then 2/25761 else if f=487 then 2/15582 else 0⟩) (kids:=[⟨1087,0,67108864,{127,487,1087}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_2_24
+private def k2_33 := fullCell ⟨31,0,512,{17,31}⟩ ⟨271,2109,9,2/2108,fun f=>if f=17 then 2/270 else if f=31 then 2/990 else 0⟩ [k2_29,k2_31,k2_32]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_26 : Impossible ⟨127,0,131072,{17,61,127}⟩ := by
-  apply certify (h:=⟨1087,14704,11,2/14703,fun f=>if f=17 then 2/1086 else if f=61 then 2/1950 else if f=127 then 2/14703 else 0⟩) (kids:=[⟨271,0,2097152,{61,127,271}⟩,⟨487,0,1048576,{17,127,487}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_2_23
-  · exact node_2_25
+private def k2_34 := fullCell ⟨17,0,16,{17}⟩ ⟨67,851,7,2/850,fun f=>if f=17 then 2/66 else 0⟩ [k2_33]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_27 : Impossible ⟨487,0,131072,{271,487}⟩ := by
-  apply certify (h:=⟨541,8750,11,2/8749,fun f=>if f=271 then 2/540 else if f=487 then 2/8749 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_35 := fullCell ⟨61,1,8192,{47,61}⟩ ⟨127,1473,7,2/190,fun f=>if f=47 then 2/280 else if f=61 then 2/486 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_28 : Impossible ⟨271,0,16384,{61,271}⟩ := by
-  apply certify (h:=⟨541,6748,11,2/6747,fun f=>if f=61 then 2/1950 else if f=271 then 2/540 else 0⟩) (kids:=[⟨487,0,131072,{271,487}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_2_27
+private def k2_36 := fullCell ⟨47,1,4096,{31,47}⟩ ⟨127,1113,7,2/190,fun f=>if f=31 then 2/742 else if f=47 then 2/280 else 0⟩ [k2_35]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_29 : Impossible ⟨61,0,1024,{17,61}⟩ := by
-  apply certify (h:=⟨487,4787,9,2/4786,fun f=>if f=17 then 2/1086 else if f=61 then 2/486 else 0⟩) (kids:=[⟨67,0,4096,{61,67}⟩,⟨127,0,131072,{17,61,127}⟩,⟨271,0,16384,{61,271}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_2_19
-  · exact node_2_26
-  · exact node_2_28
+private def k2_37 := fullCell ⟨61,2,512,{61}⟩ ⟨71,1039,7,2/140,fun f=>if f=61 then 2/486 else 0⟩ []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_30 : Impossible ⟨127,0,262144,{31,67,127}⟩ := by
-  apply certify (h:=⟨991,11294,11,2/11293,fun f=>if f=31 then 2/990 else if f=67 then 2/2142 else if f=127 then 2/7872 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
+private def k2_38 := fullCell ⟨31,2,256,{31}⟩ ⟨71,850,7,2/140,fun f=>if f=31 then 2/556 else 0⟩ [k2_36,k2_37]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem node_2_31 : Impossible ⟨67,0,2048,{31,67}⟩ := by
-  apply certify (h:=⟨991,4298,11,2/4297,fun f=>if f=31 then 2/990 else if f=67 then 2/2142 else 0⟩) (kids:=[⟨127,0,262144,{31,67,127}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_2_30
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_2_32 : Impossible ⟨127,0,65536,{17,31,127}⟩ := by
-  apply certify (h:=⟨271,3364,9,2/3363,fun f=>if f=17 then 2/270 else if f=31 then 2/990 else if f=127 then 2/3363 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_2_33 : Impossible ⟨31,0,512,{17,31}⟩ := by
-  apply certify (h:=⟨271,2109,9,2/2108,fun f=>if f=17 then 2/270 else if f=31 then 2/990 else 0⟩) (kids:=[⟨61,0,1024,{17,61}⟩,⟨67,0,2048,{31,67}⟩,⟨127,0,65536,{17,31,127}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl
-  · exact node_2_29
-  · exact node_2_31
-  · exact node_2_32
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_2_34 : Impossible ⟨17,0,16,{17}⟩ := by
-  apply certify (h:=⟨67,851,7,2/850,fun f=>if f=17 then 2/66 else 0⟩) (kids:=[⟨31,0,512,{17,31}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_2_33
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_2_35 : Impossible ⟨61,1,8192,{47,61}⟩ := by
-  apply certify (h:=⟨127,1473,7,2/190,fun f=>if f=47 then 2/280 else if f=61 then 2/486 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_2_36 : Impossible ⟨47,1,4096,{31,47}⟩ := by
-  apply certify (h:=⟨127,1113,7,2/190,fun f=>if f=31 then 2/742 else if f=47 then 2/280 else 0⟩) (kids:=[⟨61,1,8192,{47,61}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl
-  · exact node_2_35
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_2_37 : Impossible ⟨61,2,512,{61}⟩ := by
-  apply certify (h:=⟨71,1039,7,2/140,fun f=>if f=61 then 2/486 else 0⟩) (kids:=[]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  simp
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_2_38 : Impossible ⟨31,2,256,{31}⟩ := by
-  apply certify (h:=⟨71,850,7,2/140,fun f=>if f=31 then 2/556 else 0⟩) (kids:=[⟨47,1,4096,{31,47}⟩,⟨61,2,512,{61}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl
-  · exact node_2_36
-  · exact node_2_37
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private theorem node_2_39 : Impossible ⟨3,2,8,∅⟩ := by
-  apply certify (h:=⟨47,541,7,2/46,fun f=>0⟩) (kids:=[⟨5,1,16,{5}⟩,⟨7,2,64,{7}⟩,⟨11,1,32,{11}⟩,⟨17,0,16,{17}⟩,⟨31,2,256,{31}⟩]) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hq
-  rcases hq with rfl|rfl|rfl|rfl|rfl
-  · exact node_2_0
-  · exact node_2_1
-  · exact node_2_18
-  · exact node_2_34
-  · exact node_2_38
-theorem charge2_impossible : Impossible ⟨3,2,8,∅⟩ := node_2_39
+private def k2_39 := fullCell ⟨3,2,8,∅⟩ ⟨47,541,7,2/46,fun f=>0⟩ [k2_0,k2_1,k2_18,k2_34,k2_38]
+theorem charge2_impossible : Impossible ⟨3,2,8,∅⟩ := k2_39.impossible
 end SevenComponents
 
 namespace SevenComponents
@@ -5747,1069 +4831,3853 @@ end Search243
 
 /- Bounded numerical certificates for every surviving support prefix. -/
 
-namespace GroupedFixedSearch243
-open Search243
 
-abbrev State := FlexiblePrefix CombinedPrimeScreen.reject
+/-! Prune all supersets of a product whose first double already exceeds the current floor. -/
 
-theorem c (fuel tape : ℕ) {X : List ℕ} {N : ℕ} (hN : 4 ≤ N := by decide)
-    (ok : flexTapeWith (fusedNext CombinedPrimeScreen.reject) (fastFlexHetero CombinedPrimeScreen.reject)
-      fuel (cacheFrom X) N tape ≠ 0 := by decide +kernel) : State X N :=
-  flexTapeWithClose (fusedNext_eq _) (fastFlexHetero_eq _) fuel N tape X hN ok
+namespace Search243
 
-theorem j {X : List ℕ} {N : ℕ} (M : ℕ) (ch : State X M) (hN : 4 ≤ N := by decide)
-    (eq : fusedNext CombinedPrimeScreen.reject (cacheFrom X) (cacheMetric (cacheFrom X) N) = M :=
-      by decide +kernel) : State X N := flexJump hN ((fusedNext_eq ..).symm.trans eq) ch
+open RootFloor
 
-theorem s {X : List ℕ} {N : ℕ} (M : ℕ) (yes : State (M::X) (M+1)) (no : State X (M+1))
-    (eq : cacheMetric (cacheFrom X) N = M := by decide +kernel) : State X N := by
+theorem floorStream_of_large (reject : ℕ → Bool) (N fuel count a stop : ℕ)
+    (hs : stop ≤ 2*a-1) : floorStream reject N fuel count a stop = stop := by
+  induction count generalizing a with
+  | zero => rfl
+  | succ count ih =>
+    rw [floorStream, shiftBaseFloor_eq]
+    have big : stop ≤ baseFloor reject N stop fuel a := by
+      unfold baseFloor
+      apply series_ge_of_start reject N le_rfl
+      have hmul := Nat.le_mul_of_pos_left (2*a) (Nat.two_pow_pos (((N+1)/(2*a)).log2))
+      omega
+    have bounded := baseFloor_cap_min reject N (le_refl stop) fuel a
+    have hcut : baseFloor reject N stop fuel a = stop := by omega
+    rw [hcut]
+    exact ih (3*a) (by omega)
+
+theorem floorSubset_le (reject : ℕ → Bool) (N cap fuel t : ℕ) (rs : List ℕ) (a stop : ℕ) :
+    subsetScan (fun u s => floorStream reject N fuel t u s) cap rs a stop ≤ stop := by
+  induction rs generalizing a stop with
+  | nil => exact floorStream_le ..
+  | cons r rs ih =>
+    simp only [subsetScan]
+    split
+    · exact (ih _ _).trans (ih _ _)
+    · exact ih _ _
+
+theorem floorSubset_of_large (reject : ℕ → Bool) (N cap fuel t : ℕ) (rs : List ℕ)
+    (pos : ∀ q ∈ rs, 0 < q) (a stop : ℕ) (hs : stop ≤ 2*a-1) :
+    subsetScan (fun u s => floorStream reject N fuel t u s) cap rs a stop = stop := by
+  induction rs generalizing a with
+  | nil => exact floorStream_of_large _ _ _ _ _ _ hs
+  | cons q qs ih =>
+    have hq := pos q (List.mem_cons_self ..)
+    have tail : ∀ y ∈ qs, 0<y := fun y hy => pos y (List.mem_cons_of_mem q hy)
+    simp only [subsetScan, ih tail a hs]
+    split
+    · apply ih tail
+      have h := Nat.le_mul_of_pos_right a hq
+      omega
+    · rfl
+
+def floorSubsetTight (reject : ℕ → Bool) (N fuel t : ℕ) : List ℕ → ℕ → ℕ → ℕ
+  | [], a, stop => floorStream reject N fuel t a stop
+  | q::qs, a, stop =>
+    let after := floorSubsetTight reject N fuel t qs a stop
+    let next := a*q
+    if 2*next ≤ after then floorSubsetTight reject N fuel t qs next after else after
+
+theorem floorSubsetTight_eq (reject : ℕ → Bool) (N cap fuel t : ℕ) (rs : List ℕ)
+    (pos : ∀ q ∈ rs, 0 < q) (a stop : ℕ) (hs : stop ≤ cap) :
+    floorSubsetTight reject N fuel t rs a stop =
+    subsetScan (fun u s => floorStream reject N fuel t u s) cap rs a stop := by
+  induction rs generalizing a stop with
+  | nil => rfl
+  | cons q qs ih =>
+    have tail : ∀ y ∈ qs, 0<y := fun y hy => pos y (List.mem_cons_of_mem q hy)
+    simp only [floorSubsetTight, subsetScan, ih tail a stop hs]
+    generalize he : subsetScan (fun u s => floorStream reject N fuel t u s) cap qs a stop = d
+    have hd : d ≤ cap := he ▸ (floorSubset_le reject N cap fuel t qs a stop).trans hs
+    by_cases h : 2*(a*q) ≤ d
+    · rw [if_pos h, if_pos (show a*q ≤ cap by omega)]
+      exact ih tail _ _ hd
+    · rw [if_neg h]
+      split
+      · exact (floorSubset_of_large _ _ _ _ _ _ tail _ _ (by omega)).symm
+      · rfl
+
+def tightOrdinary (reject : ℕ → Bool) (N cap fuel k r : ℕ) (rs : List ℕ) : ℕ :=
+  if 2*r ≤ cap then floorSubsetTight reject N fuel (k+1) rs r cap else cap
+
+theorem tightOrdinary_eq (reject : ℕ → Bool) (N cap fuel k r : ℕ) (rs : List ℕ)
+    (pos : ∀ q ∈ rs, 0 < q) : tightOrdinary reject N cap fuel k r rs = ordinaryFloor reject N cap fuel k r rs := by
+  rw [tightOrdinary, ordinaryFloor]
+  by_cases h : 2*r ≤ cap
+  · rw [if_pos h, if_pos (show r ≤ cap by omega)]
+    exact floorSubsetTight_eq _ _ _ _ _ _ pos _ _ le_rfl
+  · rw [if_neg h]
+    split
+    · exact (floorSubset_of_large _ _ _ _ _ _ pos _ _ (by omega)).symm
+    · rfl
+
+def tightGroupedFloors (reject : ℕ → Bool) (N cap fuel k : ℕ) : List ℕ → List ℕ
+  | [] => []
+  | r :: rs => tightOrdinary reject N cap fuel k r rs :: tightGroupedFloors reject N cap fuel k rs
+
+theorem tightGroupedFloors_eq (reject : ℕ → Bool) (N cap fuel k : ℕ) (rs : List ℕ)
+    (pos : ∀ q ∈ rs, 0 < q) :
+    tightGroupedFloors reject N cap fuel k rs = groupedFloors reject N cap fuel k rs := by
+  induction rs with
+  | nil => rfl
+  | cons q qs ih =>
+    have ht : ∀ y ∈ qs, 0<y := fun y hy => pos y (List.mem_cons_of_mem q hy)
+    simp only [tightGroupedFloors, groupedFloors, ih ht, tightOrdinary_eq _ _ _ _ _ _ _ ht]
+
+def tightFlexHetero (reject : ℕ → Bool) (cap : ℕ) (s : Cache) (N : ℕ) : Bool :=
+  if s.avail.Pairwise (· > ·) ∧ (s.avail.all fun q => decide (3 < q)) = true then
+    let specialRows := RootFloor.table reject N cap 6 [] s.budget
+    let v := tightGroupedFloors reject N cap 6 s.budget s.avail
+    let u := RootFloor.lookup cap 3 specialRows
+    let m := RootFloor.lookup cap 0 specialRows
+    decide (s.num*(2^64+1)*tailNumer v u m s.budget < s.den*2^64*tailDenom v u m s.budget)
+  else flexHetero reject cap s N
+
+theorem tightFlexHetero_eq (reject : ℕ → Bool) (cap : ℕ) (s : Cache) (N : ℕ) :
+    tightFlexHetero reject cap s N = flexHetero reject cap s N := by
+  rw [← fastFlexHetero_eq, tightFlexHetero, fastFlexHetero]
+  split
+  · rename_i h
+    have hp : ∀ q ∈ s.avail, 3 < q := by simpa using List.all_eq_true.mp h.2
+    rw [tightGroupedFloors_eq _ _ _ _ _ _ (fun q hq => lt_trans (by decide) (hp q hq))]
+  · rfl
+
+end Search243
+
+section
+
+/- Kernel-checked packed upper, jump and split instructions at explicit cache states. -/
+
+namespace Search243.PricedTree
+
+structure Verified (P : Prop) : Type where
+  result : P
+
+def State (reject : ℕ → Bool) (test : ℕ → Cache → ℕ → Bool) (X : List ℕ) (N : ℕ) : Prop :=
+  ∀ (Q : Finset ℕ) (_ : Rules Q), (∀ p ∈ Q, reject p = false) →
+    (∀ t xs n, 4 ≤ n → Prefix Q xs n → test t (cacheFrom xs) n = false) → Prefix Q X N → False
+
+def tape (next : Cache → ℕ → ℕ) (test : ℕ → Cache → ℕ → Bool) : ℕ → Cache → ℕ → ℕ → ℕ
+  | 0, _, _, _ => 0
+  | f+1, s, n, w =>
+    let L := cacheMetric s n
+    let k := w%8
+    let rem := w/8
+    if k<4 then if test k s L then rem else 0
+    else if k=4 then tape next test f s (next s L) rem
+    else
+      let a := tape next test f (cacheInsert s L) (L+1) rem
+      if a=0 then 0 else tape next test f s (L+1) a
+
+theorem close {reject : ℕ → Bool} {next : Cache → ℕ → ℕ} {test : ℕ → Cache → ℕ → Bool}
+    (hnxt : ∀ s n, next s n = cacheNext reject s n) (f n w : ℕ) (X : List ℕ)
+    (hn : 4 ≤ n) (checked : tape next test f (cacheFrom X) n w ≠ 0) : State reject test X n := by
   intro Q R hr ht hx
-  apply flexSplit yes no Q R hr ht
-  rw [←eq]
-  exact prefix_metric R hx
-
-theorem p0 : State [2293,103,47,43,37,31,19,13,11,7,5] 2294 :=
-  c 29 59496232600239449228870207289315029443471003566204991289708519009643078959749059997741801913797179219494646999562549250244770101425432486066809571131766163485081809020036126246303606667701463101614751201524724012141466224202720441262893960335038038833310272154720867822042558
-
-theorem p1 : State [3181,103,47,43,37,31,19,13,11,7,5] 3182 :=
-  c 37 47292940898798194442357871127245173525876946072847316325322985831181686841654521328403728458728227197654039922681003974348221177977295476492103811851185510862469833703985438784667783512156014534859331395993910814465884515700915810990504475910238788219787352858189921614527182359404489047119598449702683514023649484246594365567519158442479169762101265185005551325759862871649366658985292463607471186494056380194126721103105804419667158081498484962603864075006854492950467214125746129306527512032070270627606462
-
-theorem p2 : State [126943,13183,8191,5503,3967,103,47,43,37,31,19,13,11,7,5] 126944 :=
-  c 24 2740498789191363139491026087050906113244606420411592711971320065398526171159952665546243845657484191660077905973296287783315401704873786569846648766
-
-theorem p3 : State [131071,13183,8191,5503,3967,103,47,43,37,31,19,13,11,7,5] 262112 :=
-  c 39 10879973579520370839762700059520336128923841419900177093770061578209676233692779376141551400107764723830253825522186664945858155071501578136466654739781388324013106321883964553121609985092033366096648945028103025490019561839080322034260159023103603420325701060702943297781135704737240554745885080312283432387360387315854825429163329399441205752117741288114077288562852291947252850694272262173725267842879923510209621560577300792341824698568594857895805008403825326334984463267935127932164648670389924564181088752285701875747703865362160720823049188870349547320382628667104574708682835771341938196504026282145109261640816676488515673565414103503169548206817179010121647222718
-
-theorem p4 : State [13183,8191,5503,3967,103,47,43,37,31,19,13,11,7,5] 131072 :=
-  c 19 63059731016750287527628519577072924543616414516119829803157254983175089897264595352235988708832579665260478
-
-theorem p5 : State [8191,5503,3967,103,47,43,37,31,19,13,11,7,5] 13184 :=
-  c 40 509853959105678581948120202674864892139858965885049986579177881576338573663368474544457959010646785757279925593568682146004823087590934095606774083463264139151689746316203279853735272818731587745365780752838046016144925861705612814337600728358749529793064900985411493530471814865583550
-
-theorem p6 : State [5503,3967,103,47,43,37,31,19,13,11,7,5] 7621 :=
-  flexSplit (c 17 35604421589194357541052556033093566) (j 7933 (flexSplit (c 17 407520957138836230960764804189500493867416528948697398143448501411357278455984062) (j 8191 (flexSplit (j 13183 (flexSplit (j 126943 (flexSplit p2 (j 131071 (flexSplit (j 262111 (flexSplit (c 19 6367415957028898839226282001913729671040039785569017199281439744548680257994174) p3)) p4)))) p5)) (c 4 56254)))))
-
-theorem p7 : State [131071,8191,7933,7621,3967,103,47,43,37,31,19,13,11,7,5] 131072 :=
-  c 41 70250166370966823159455391962355993466570104668193399424651195963191934117816844490948924519858279847358669768484767219273445684871463075039575145611970124931378988866294453579221798933896824482999159942180087816378040945489690472229058157705180598952818004455602744866016479484370607832547084280324786531791614873665282008501886830825397797464083417619332951987053498026109984104962367326246653284185002414344236894252240804700279355748722189923915080460843202635319838019878359332177681533389028410840174472195291519139724603462502323213492134015346835984717646716617544745595838387853613573518427245181152560594727036225567920036792070473248702
-
-theorem p8 : State [8191,7933,7621,3967,103,47,43,37,31,19,13,11,7,5] 131072 :=
-  c 25 25639231918835593434799460207325235072929316931126085995830885904153892732742065420939445235771568936117952699556389104656676861575366072981541937766812785613966790964534234461911009293312719540385253067957442998367053179494270198806687706605258128413255555868726424094716733509241056780406813052685886518879368383055093320081345580413757419454
-
-theorem p9 : State [7621,3967,103,47,43,37,31,19,13,11,7,5] 7934 :=
-  c 37 9864618117279286013385135219014026929044485287293155501213561974912092445873373008865424538711794784107954490375011812678860810443175913118920848719237668079482993114724802118460090997014208524213485180450625521847775340491297883105600633142080806879706030007172840323705424746580636979966707971301719542591422
-
-theorem p10 : State [3967,103,47,43,37,31,19,13,11,7,5] 7622 :=
-  c 32 18473174770012604213653588661376758649348072001339386359474581217298571291720870218756534686311396572846938187221153072443252741042986185766042260310804083320577315243556426858761017254764269178535201374842950250430
-
-theorem p11 : State [103,47,43,37,31,19,13,11,7,5] 3968 :=
-  c 17 1920371274276753791355204933482672237499887991966657784057144541078657148824095922277291973282520362942
-
-theorem p12 : State [103,47,43,37,31,19,13,11,7,5] 2294 :=
-  j 3181 (flexSplit p1 (j 3967 (flexSplit (j 5503 (flexSplit (j 7621 p6) (j 7621 (flexSplit (j 7933 (flexSplit (j 8191 (flexSplit (j 131071 (flexSplit p7 p8)) (c 5 449982))) p9)) p10)))) p11)))
-
-theorem p13 : State [991,751,127,47,43,37,31,19,13,11,7,5] 992 :=
-  c 40 1023436251400720309625880196998929180211664104757508884296105604579982492985097778464641870055234827160333693107133130710285173234947147578479591921882506070544476959183070410603569926417127663751861175208430290811534478071536393290282774591899719339623670028250647432423716865468323587135160364567882937590539021596669471072371106680140721638427893252952311759295081982920316938968588126446081999242886137855110991101019127651649293456179241312217086438109016491418795477750360280594016784902227232866853546566235563065974763098831438317752561708430255724561217122450483562860973080542089800270183942606472688828686510187177171088273342
-
-theorem p14 : State [9397,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 9398 :=
-  c 46 121041063610586189629771689729877859153818313186061842771756071290793940874719607659446008183032453083440633733058802198082034386339916138291504454825904706168919407333806515319332290936058972473981193476061809233305811511564501930962772578396406586926176539771954163255580411451281181751631700250251806416393528280209400067957631261732355131567492310448171298582462
-
-theorem p15 : State [63487,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 63488 :=
-  c 34 526161636924132156715824719791789320524411091025059439829456099491870980887371156960153033666002674852036962203469526896524697142148458327511984461383120665025634525159256872327151785090323781630524862
-
-theorem p16 : State [507901,253951,131071,75181,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 507902 :=
-  c 20 15498580871955920086628406936732551753021352772595460292950191303937359339011072298091983535615084818366
-
-theorem p17 : State [2405791,524287,253951,131071,75181,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 2405792 :=
-  c 22 2380001609084886439726792931288338381630222018880749914645728707089667174391330517943284742317261449275676657515363520461426913214
-
-theorem p18 : State [524287,253951,131071,75181,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 2405792 :=
-  c 35 115841299448328414378687105494097125211605178133536374436704535115408158914740650846115394011110170063035740307405016278399099982101480035546875068309113155198661810109067600286708098856557490454439450415343150612031056686155894167688723429217879666471578769588656773988725215430558446992780686341881392301879329005411739617901290526122090992777938524911652843328880792171191401767509739157207133677438408240221043348076258372613308489252748351575935460882592741980196347190926592556293704403893855395761677097257725401002244076365342581265040987761812607943269489651348214297682395235711929920672163595355820626240551999751298403773407155160859157312816596242006025456950713279720087025707773956333566816939966
-
-theorem p19 : State [253951,131071,75181,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 524288 :=
-  c 34 180232334422260758475581234525519566290671610725203478754807069294067171287880515572422881794975538472300926117128638039903483663749189164001448404124887680341531533541270788896917747471249038697428562620582621816643094630048987111557819816775599352472422533824155220079047949220677947158755161607784636346591410933970644894133659251204900079880313636138947627843509910720923862611324000329414376462009075600331603253054695855791097000449870241011485393418281385353080996480824101075458723023113024171966
-
-theorem p20 : State [37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 75181 :=
-  flexSplit (j 131071 (flexSplit (j 186247 (flexSplit (c 15 69552224222753618308728235195894) (j 253951 (flexSplit (j 507901 (flexSplit p16 (j 524287 (flexSplit (j 2405791 (flexSplit p17 p18)) p19)))) (c 15 17132287435438051219145194998))))) (c 11 518267867734781200399806))) (c 9 483696798818238)
-
-theorem p21 : State [1117,751,127,47,43,37,31,19,13,11,7,5] 7873 :=
-  flexSplit (c 2 110) (j 8191 (flexSplit (j 9397 (flexSplit p14 (j 16381 (flexSplit (j 37113 (j 37591 (flexSplit (j 63487 (flexSplit p15 (j 75181 p20))) (c 14 2452633988438144775584867009835668360549625790)))) (c 6 28769782))))) (c 8 14726164414)))
-
-theorem p22 : State [3181,1663,751,127,47,43,37,31,19,13,11,7,5] 3182 :=
-  c 40 2812926396702796030507992968572863782750754857766050509010458301334060105232654239994463092063232202056498249272335477738989273062309804263549992136590111010461219356665803960234321520720408062457532899637325070704276949361826669178522325354278800812660859794920223587479194514527572155745425207926310990852859525496482802971162545082409864216198231921641535264784485264346610801468929989985934509893311952819539050200065170582228867694117053625197127474413349152995468109123241142516673154981308395454
-
-theorem p23 : State [37591,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 37592 :=
-  c 30 165689286013646684978373512152160728677031190330246801317176563892027678395603737121051413678871365147360347014083670491602038566477256670515125384947171706332974157407595950838926808592623086526318175053823635503431584529588681917051756682396727928773645698049128844237075983129757670502726469204388622137898990824894
-
-theorem p24 : State [190753,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 190754 :=
-  c 22 670577609660420745487482784257357465982771992880670677459631339902406942372965702078644306604634904604280960393386947473204577116232563688435646
-
-theorem p25 : State [524221,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 524222 :=
-  c 18 114462507609518761032015854157753106392173440724047321925629588829588410140007577272717510700990
-
-theorem p26 : State [3405823,1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 3405824 :=
-  c 28 108223519251125073575312023203488687683266722677107784666397852375760139973176875725274623915540512428680720985709009046242406234462680604937125719782788233711706349146743791736264063515587276739427700856630052534203534660270698076026684009863251475493374002163646
-
-theorem p27 : State [4696261,4194271,1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 4696262 :=
-  c 19 58671569305692949994951278787179292296582973633091687256720885383534583826822752593322399198051774
-
-theorem p28 : State [6152191,4194271,1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 6152192 :=
-  c 30 44576839868233607686720053546820122326876636913885753329866545267404273674261292860688925715339054191650516828585150214942277131315706109062230822664653897833353024470953260738186996353051047894129174117351816899242168123615197244304959624813687123245247296248591864252669777155318479101870609047138163855384004765314267861343948655455871684960556126107510654032454166293836775822710653144415464338105467941072011774731590271770918855885643682255409771580831156583559264724484845843922411246655267996430288462962329196758378730320974695363553794447562037493468062848220718443648034630394365748110569322625213849845435976482512058474076769840979771203607511445284123377793757118
-
-theorem p29 : State [4194271,1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 6152192 :=
-  c 20 1792272733149498937506813862493616554741670968892200807540884877027756622223878642604170801086
-
-theorem p30 : State [1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 4194272 :=
-  c 26 2178668648297267331639732443053547030976593245711889427433941612282259228403060409397181024869061389501906825343327773934731675038961560759562592085953489932684687066612518437573014018445390703288650311927776221249140887679016077893755771042048443306578788839350754170933125500620536074832421023109972611643903757795979783187226058424169801062056900968140389294697700566266745188286
-
-theorem p31 : State [524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 1048574 :=
-  c 32 564950803952764107256369015616189523216289760475086532659242836334553973429734044637126087167668087634933065679180982488150342597626482022496775737458696951372370497714923484235012484181898418801302072352275902
-
-theorem p32 : State [524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 699008 :=
-  j 1048573 (flexSplit (j 2288287 (flexSplit (c 9 7541811273150) (j 3405823 (flexSplit p26 (j 4194271 (flexSplit (j 4696261 (flexSplit p27 (j 5457817 (flexSplit (c 13 265915265357890757051477950) (j 6152191 (flexSplit p28 p29)))))) p30)))))) p31)
-
-theorem p33 : State [131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 262112 :=
-  c 21 58728916416524634759943606566054081473800387599410571495203248921105581918073215577744129608380350
-
-theorem p34 : State [63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 131071 :=
-  flexSplit (j 190753 (flexSplit p24 (j 262111 (flexSplit (j 404113 (flexSplit (c 9 60462097989110) (j 524221 (flexSplit p25 (j 524287 (flexSplit (j 699007 (flexSplit (c 6 1843355070) p32)) (c 7 1857547710))))))) p33)))) (c 19 5930133035037437042066781847560061636156553813594521797522096530386878)
-
-theorem p35 : State [3967,1663,751,127,47,43,37,31,19,13,11,7,5] 5503 :=
-  flexSplit (c 6 28769782) (j 6007 (flexSplit (c 8 483706426850750) (j 7933 (flexSplit (j 8191 (flexSplit (j 37591 (flexSplit p23 (j 63463 (flexSplit (j 131071 p34) (c 12 265915127041367499591351798))))) (c 9 951032970686))) (c 12 16982681611188431964925030334)))))
-
-theorem p36 : State [63487,37591,8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 63488 :=
-  c 22 7390412796994109302609532157156627579174468533076344568950537828752168876194651348306529357885374
-
-theorem p37 : State [507901,262111,253951,131071,75181,37591,8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 507902 :=
-  c 32 1752551687483670929257814366251254538292406263477202764404901551015464366285439790792662990104685210873526136934426515345725213418289652380599754485017846397594756341699067215294
-
-theorem p38 : State [1048573,524287,524221,262111,253951,131071,75181,37591,8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 1048574 :=
-  c 34 24928617989310494655325158668467957778593545582221157102829560874474831752044853045028952187109301308840595860580733821480171991698282679071517882405133219763651649544226656458431742005110059898903602087388793497819516732435381553138229296226898375547747095130053761656867589933921199440181985142683659302660949424275411685725746073031148910090524667090747492141522671749531505371773418083868371675112537838271156080665561656766
-
-theorem p39 : State [524287,524221,262111,253951,131071,75181,37591,8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 1048574 :=
-  c 36 11373180957291991270824369661824518613241579067416417000664233613938824970758701891611590234659461392358397327119863746443410766916262005550671093763288162116294370460472604214511877919796211726478111392112542093507606118985853452927443637447315173210282002519573224585011586665701677942208028548965415797342147266119505929010678
-
-theorem p40 : State [131071,75181,37591,8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 131072 :=
-  j 253951 (flexSplit (j 262111 (flexSplit (j 507901 (flexSplit p37 (j 524221 (flexSplit (j 524287 (flexSplit (j 1048573 (flexSplit p38 p39)) (c 2 110))) (c 10 7539544518590))))) (c 10 3869574122172350))) (c 7 942723821502))
-
-theorem p41 : State [6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 8192 :=
-  c 33 1921968476317552418013861966688551620962381912625897187832659150327478614632127930223897530142629294014
-
-theorem p42 : State [6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 7873 :=
-  flexSplit (c 7 230157814) (j 8191 (flexSplit (j 33067 (j 37591 (flexSplit (j 63487 (flexSplit p36 (j 75181 (flexSplit (j 131071 (flexSplit p40 (c 11 247063954268614590))) (c 4 56254))))) (c 6 118092135870)))) p41))
-
-theorem p43 : State [5503,1663,751,127,47,43,37,31,19,13,11,7,5] 6008 :=
-  c 47 7421311833462966308417493651649736894195263408232628076077594895574445257540116876089378766356251894396560021234610871888767805563363216762439775194453557063770490925810035050746013011914097232034020505576176813314334517855195438242685509560841965915003359428089926546878398
-
-theorem p44 : State [1048573,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 1048574 :=
-  c 39 27059379804037985506869109211033925915866061152162223347688219326747632307309247496611554981719331776609584098748502619535404435405919476026342662133544831467132474730640642581850595055555845381237896218594025475127686374571728526023179486669679740522131167188386927863799632778262318357705016511892365619642844138802465012732342008581548070914275272683202015882510463306086707415535756131064537284606644225289496758301675298527990231362709842392409168080355447356935671829685871244569316134702425326955660695874175579159650385618219802368494910246647833032296648268105262179706225478973589088121775606473264983486
-
-theorem p45 : State [3405823,1202743,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 3405824 :=
-  c 32 1421647618892593955941586417673008072279090079539923759888464989603835629244718361582961034053624261790023331806746004652707241256023141625857219251901914121425936675641555723204646869446961021161726789049265280024587258415006843845526395309835656716284748025293174752833622553744599456612546432028038447761077179341460880486334
-
-theorem p46 : State [9621943,8126431,4194271,1202743,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 9621944 :=
-  c 30 2207133651430919937961412490853761871770742261374358429976254962048046631742242678703402503720749410946575808498870679145550191732299206505010881081884514535015774154579073455296143776267823969334373147671781076462028604248016781540740258956956520481563297797106561172455276057712477609381138860078220741845914579095619150787455168040095629848887305130609023395263469284393572128749151874100253696776715122343417911034060248453332763168384850996344688609592028421008506213866882682598649335252176517172818161016141030873405025083406252693169024837287503720382
-
-theorem p47 : State [8126431,4194271,1202743,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 9621944 :=
-  c 21 4209209162783317606093057953112668392790720098678996577180651576598528803060808394920362331231291407569614017806499655059868508427690598598201513253836509298620551284448204008448297857817127119155359678
-
-theorem p48 : State [524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 1048574 :=
-  j 1202743 (flexSplit (j 2288287 (flexSplit (c 18 12424188054649516214040725976297662894603247091198939085938987560615552740798) (j 3405823 (flexSplit p45 (j 4194271 (flexSplit (j 8126431 (flexSplit (j 9621943 (flexSplit p46 p47)) (c 18 6352267285448477812410076638364975670835012615343704051733240989242695637266366))) (c 10 1014386231378303512510))))))) (c 6 14746836926))
-
-theorem p49 : State [18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 131071 :=
-  flexSplit (j 150343 (flexSplit (j 253951 (flexSplit (j 507901 (flexSplit (c 21 5522866783963655488425956777947914761854581352571681189621694) (j 524287 (flexSplit (j 1048573 (flexSplit p44 p48)) (c 4 56310))))) (c 8 14726168054))) (c 7 942723821502))) (c 9 482546789642174)
-
-theorem p50 : State [8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 9397 :=
-  flexSplit (j 10663 (flexSplit (c 6 232193526) (j 16381 (flexSplit (j 18793 (flexSplit (j 63487 (flexSplit (c 5 450038) (j 126975 (j 131071 p49)))) (c 3 886))) (c 6 28769726))))) (c 13 15849775528062971838)
-
-theorem p51 : State [1663,751,127,47,43,37,31,19,13,11,7,5] 3967 :=
-  flexSplit (j 5503 p35) (j 5503 (flexSplit (j 6007 (flexSplit (j 7873 p42) p43)) (j 6007 (flexSplit (j 7873 (flexSplit (c 11 60316354310078) (j 8191 (flexSplit (j 9397 p50) (c 7 1840771006))))) (c 13 33169145673954363356929982)))))
-
-theorem p52 : State [3967,3301,3181,751,127,47,43,37,31,19,13,11,7,5] 3968 :=
-  c 62 924623268803666431540423118278774169749262062310884814550810282550143191195115296236679842023258416332706830818036253884979601441716502235576911464997018358146406960024622867060229812646447586252971414564104429493329355211373081438241332883343260017540794659153457847748945390533459466851525646784235618503467564671517526554113633723387547476821108384383101511375510946557616193449396196844583946708312262476624674993459023274837953139708562399175278478078759911195307448370218361975480208002754154913380049357540587392311892451579881908771228797293704929166525261731842617824998349487144498147779879947910745324142630743275172311081147803643488144276480972212571238999204705439174995962996655787683335743962558
-
-theorem p53 : State [3301,3181,751,127,47,43,37,31,19,13,11,7,5] 3968 :=
-  c 41 11546122191768576241018811449793453725753937493206359493645332995469080237734079722447138152810326268546059270251531250377156749405378169236501469341145773984900242792829290322676456181571248579908743005250717919089116468835435391143581131576205787364073263518411268042065718128579218400948718855326927331509846984633852615741610290249481228891944120522309741165109481650255045500778109557036992222910140408308650047195704601419415976593618068767838137250270546915528258834156098816194557022244103058616254
-
-theorem p54 : State [3181,751,127,47,43,37,31,19,13,11,7,5] 3302 :=
-  c 27 1103419528962982580971429543461899029882163599208256776439698024644338991827079173539596012071123562718095210939226939008295822690241736191206954820324104018174264930020756873394265104509226136174524840538046
-
-theorem p55 : State [751,127,47,43,37,31,19,13,11,7,5] 3182 :=
-  c 42 1061749470663928080452765602637013634475779795075832788342810133229133256907688255426313921729415622380977900419206558351120572960958314628721255646727073802349299978143680558856218361126541044172330185049580530352365530829897823760266012606854619311288379575462834754777074393455645635153838585344439486884733058888280515066894368345285736579210813859926362208416533335644496597337816216992859582672796597902639065743043499434509307135318417949100236423923215771248151912204199545360652408090445484241130074439744917274420380068672554168713947419242430
-
-theorem p56 : State [751,127,47,43,37,31,19,13,11,7,5] 1663 :=
-  flexSplit (j 2293 (flexSplit (c 1 13) (j 3181 (flexSplit p22 (j 3967 p51))))) (j 2293 (flexSplit (c 18 99280868036863185642309303882017009854834471086263410389941065991539822161854) (j 3181 (flexSplit (j 3301 (flexSplit (j 3967 (flexSplit p52 p53)) p54)) p55))))
-
-theorem p57 : State [127,47,43,37,31,19,13,11,7,5] 752 :=
-  c 20 188748349016222526762598054697269709260566212283780139851714421082709933875666914011114491785977479990892658895894219288627490898821356196349004818840247037886
-
-theorem p58 : State [47,43,37,31,19,13,11,7,5] 103 :=
-  flexSplit (j 2293 (flexSplit p0 p12)) (j 127 (flexSplit (j 751 (flexSplit (j 991 (flexSplit p13 (j 1117 (flexSplit (j 6007 (flexSplit (c 17 598787634140680164913462743088399162244598) (j 7873 p21))) (j 1663 p56))))) p57)) (c 2 110)))
-
-theorem p59 : State [1031,73,61,43,37,31,19,13,11,7,5] 1032 :=
-  c 29 11226503046580131804972468922270956478918577817341970944668225741288232927164999223026277058578056309391270310656724461367800410810654141011176762109886
-
-theorem p60 : State [1117,73,61,43,37,31,19,13,11,7,5] 1118 :=
-  c 35 261667181369119171663489287577477254930757729921551616976721514852482435951264463292118732855143512537412517813415967264315997188408642046237560409284206535303370769166408992025593442196936854673765366610433464993240779825463349358736967994161910273135126626051951963643775118710478434238
-
-theorem p61 : State [131071,8191,4127,1951,1663,73,61,43,37,31,19,13,11,7,5] 131072 :=
-  c 39 1083211238427893648619982254095685866929755198032889513691246664859841573600627899515095763303820658535068544238462011964391693498740199982444886236482640628196961668413063603628735426230359882916643557586578358834855260508701526852396826565692918599270096741634367913473600088546640461143845717770369663256672399669318784054666522662031033741929686824229854227177123512451315528195929962947011934099829980548176520520547047893101535144574953214592956550073823138905534
-
-theorem p62 : State [8191,4127,1951,1663,73,61,43,37,31,19,13,11,7,5] 131072 :=
-  c 22 4709172743479106004478034797446489063339837059989410228753172054466490864675536649200527945498498323821233923181199031747558071083133765037211019663853763347873030871621249363527382410575963397723302319705159769640183661936659794446424714096455872980834154537266156865580809108356590457392147491119165374
-
-theorem p63 : State [499423,131071,15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 499424 :=
-  c 33 11004005217523437754643513627099203502623552273897921088179800704786656473478059486788665542590776055673708804692071836112170197333559156049766371824693409087136724102218144890768689601671293227998841651935547566451725372266582686793150
-
-theorem p64 : State [1048447,524287,131071,15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 1048574 :=
-  c 40 51335366590065978568628741096635574906453332214199240526228744058914583755727709580958376701963140283234483671622545989503942105539154904760285925721721250228499285534504198631549360217761311787582286103350470183073257563771162787385164615763982298449676746979998056950539937217599196409407098624027490925364912984237119346433800084783253821278056756199642062885505452100007174744152634102865201340261946479681329397572322381000610993649622658116204702515584625858045405843117741992452114213537065527689640643980157571356839828907060742744245917905038555451371289472435171634383195147527972189095073066898591749736413659078968221232072475950833438878517923126489863165678284505817683517027348414
-
-theorem p65 : State [131071,15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 262111 :=
-  flexSplit (c 14 739700108295777163845287369912191243448524701174780551645606684098038) (j 499423 (flexSplit p63 (j 524287 (flexSplit (j 786431 (flexSplit (c 14 10024786639036296323959293506576109379046049021430) (j 1048447 (flexSplit (j 1048573 (flexSplit (c 13 168543822151081801868142184210032967944178193057785544182) p64)) (c 16 92658329421111373634021419626220474959767589344870773578918149455294))))) (c 11 33160382479652648254173118)))))
-
-theorem p66 : State [15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 131072 :=
-  c 31 3489601312587292464162167840430030827964064178928575015088737344044247600612244869712583383799718927478019710299885842322601564156673308345987005152202577400371448387723678381557011611048858039452937441761774487906992727674359826468837172862963709189623054906551689784206689192802091780644924659398481405200338631920634690874956146842238260195155729419154164756350496970030884126792417616452877769217693249778039419530494770834233276185756354171173295480673351314334475062222128217625830736425179712758529709251253388871802286014
-
-theorem p67 : State [242797,131071,16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 242798 :=
-  c 26 240318765327692122492666062954106667753197602884645811672553019988202906944006695331374471881279664062
-
-theorem p68 : State [33548287,1048573,524287,249727,131071,16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 33548288 :=
-  c 28 1660462808814451853347554050631969688910482756458238772540218499276742989872647029112417500799626078621266938541135092620362394466587632740326276708771797920216509992619451356789496864903803141582177109415510436086239702035047130053102423916348778270759490397002442239820885848999420690924104744927375387452405116488083572548608837303405395796176183010178134391637812738680178933875745846537724600570279027858555431766635060258878983632284306881252937620524523131335777810855746304785729289851034642948048653661863255994302
-
-theorem p69 : State [1048573,524287,249727,131071,16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 33548288 :=
-  c 33 53708328581409216966855065391445114265305002020377862353149293650743918057823967159729629177533918780285974142514297505927718098184399360461788667986354383806411114433109386639775596758944049341079034814325375948429664326222117681151003906446261581306862612155997648898240414619336199182573242097828591760185196903114994835286805680079839392702361534
-
-theorem p70 : State [524287,249727,131071,16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 1048574 :=
-  c 26 2309157741995035414375210890033969993909843707295195433985166520158856184511240169711043914976877142495729800394788264930836650083933707617425926340956466664569147977888917173803320141038199852002205182078456950718
-
-theorem p71 : State [131071,16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 149504 :=
-  j 242797 (flexSplit p67 (j 249727 (flexSplit (j 393143 (flexSplit (c 13 1011974558725912886718) (j 524287 (flexSplit (j 1048573 (flexSplit (j 32372443 (j 33548287 (flexSplit p68 p69))) p70)) (c 5 28830654))))) (c 12 4461325139826556908683719993978814))))
-
-theorem p72 : State [16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 131072 :=
-  c 22 10177290845799600759387577862593195374944443199213130937941447948337971307948293577149963274948652468478188996130771399090692189637655655931198741073843586775289096140055255896236817241373070668006665386324451502156826585853886
-
-theorem p73 : State [8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 8192 :=
-  j 15607 (flexSplit (j 131071 (flexSplit (j 262111 p65) p66)) (j 16381 (flexSplit (j 79823 (flexSplit (c 18 4780177358855023485153688116306715535703486) (j 131071 (flexSplit (j 149503 (flexSplit (c 4 7094) p71)) p72)))) (c 8 483699061157310))))
-
-theorem p74 : State [6143,1951,1663,73,61,43,37,31,19,13,11,7,5] 6144 :=
-  c 46 6799198517787936290219257024899318830726716112202104443891702700160237021180707796309995054965874821731024864822042848743796964747849301022552348553586948756490496934202087979319106023757184204473238241408751852749437544357405822016381949337644417511902350679084493242276069730978907668548289715356585179820825686619327127047779175226232189826371758022858708677340866533548226093016865207938980910570251234505387019664991167765627499470455237291473081145662334627334680240621779105371728954462835945730931886040211775222149054
-
-theorem p75 : State [262111,249727,131071,12553,8191,6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 262112 :=
-  c 40 2471707992898157757295038421404008955957346883759585335071353318752295115033568752782028313842682721839252694815819857708523802431045947934086624203876700630122692681733360171534265836683369037550502636274775169581324424582546984537059526574504129844405343157010080913650717055470529256980777749747043160497495802924589288109852928630009315366889809959321502147189773633855186433931764381044446184780438790492741566008375379957233841220899820904315475536776455498407245591868979263626117356364273908522108626951561775929242905278311093377016283115097907381855512169587289364123306020643999486002570894391410875543043496630292741277881768859727398025633346613182
-
-theorem p76 : State [249727,131071,12553,8191,6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 262112 :=
-  c 21 4333449565791419124975618544266648429036615966199412065813961586770308707245125065457288632901712403296742468277468662
-
-theorem p77 : State [131071,12553,8191,6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 249728 :=
-  c 27 27201391541669766888641205821646805489134679143647389376783576372646673014603962675712638221196346355970442411317775425048097799555256507773342574089365422023464094220248936382
-
-theorem p78 : State [8191,6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 12554 :=
-  c 18 30069805951073380103728426119944374274820222544007456833744362366240551861522730264740947873054555582
-
-theorem p79 : State [6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 8191 :=
-  flexSplit (j 12553 (flexSplit (j 79823 (flexSplit (c 16 1253094894368822197538440962556305503513862467518) (j 131071 (flexSplit (j 196583 (flexSplit (c 13 285159260111215930321683591731314110) (j 249727 (flexSplit (j 262111 (flexSplit p75 p76)) p77)))) (c 15 41149103596917419938561139118833456002168029412552638))))) p78)) (c 6 232189886)
-
-theorem p80 : State [1951,1663,73,61,43,37,31,19,13,11,7,5] 6278 :=
-  c 41 19877428862217451879516737103055248345287144266533387525455236523127604018983448139737459879053222889482986837318731769396221506521035449823112658117855848752467166636552400643874852118875462468558470796259385683308204257214
-
-theorem p81 : State [1951,1663,73,61,43,37,31,19,13,11,7,5] 4127 :=
-  flexSplit (j 8191 (flexSplit (j 131071 (flexSplit p61 p62)) (c 8 7557762481598))) (j 5503 (flexSplit (j 6143 (flexSplit (c 8 944722407350) (j 8191 (flexSplit p73 (c 17 156637591363965979621850721722271259987642642366))))) (j 6143 (flexSplit p74 (j 6277 (flexSplit (j 8191 p79) p80))))))
-
-theorem p82 : State [1663,73,61,43,37,31,19,13,11,7,5] 1952 :=
-  c 17 3500518265080139362192932981797684982423583079348109071805808775563686579873627503245360574
-
-theorem p83 : State [73,61,43,37,31,19,13,11,7,5] 1664 :=
-  c 19 1135987802974830219895584328636604911150337367742641451740016302329350924145916379960704614935631857810748005290656283979710
-
-theorem p84 : State [194101,131071,13183,8191,191,103,61,43,37,31,19,13,11,7,5] 194102 :=
-  c 30 32218483701270546164162773017926373737980991446912921509102793303431704316082927561953538400778641740107054526
-
-theorem p85 : State [262111,131071,13183,8191,191,103,61,43,37,31,19,13,11,7,5] 262112 :=
-  c 46 15528140072505296292545946842282160452440059806697664552533368408800635901998267754127998086716358095831846127791902754259524045764758950947941157221229240475919961990453334073270145879539029159368711416921607738990244482935378954611129674987189144677744425243203763519882871800328146345631514029437158979654711433916763224328350333026208360287571637823262366780381599681560083294012870041550237243137189939759897387645909075551995782035614910486290692637571128948154737315004590707159849483784301087760719457122305012885016074173807281410675378955200562736699607659319333504733385947108917832531023970199599670679033841760036939537394125217980497971650735313159182031706445184933743144014963671080396946714059012304830
-
-theorem p86 : State [8191,191,103,61,43,37,31,19,13,11,7,5] 13184 :=
-  c 19 9758061013425850937773750457259265572615027304571168693938002741876290442797657236195322191721055747545104983294570388453789661917118
-
-theorem p87 : State [191,103,61,43,37,31,19,13,11,7,5] 7622 :=
-  j 8191 (flexSplit (j 13183 (flexSplit (j 72223 (flexSplit (c 17 169693194523362879161896851529945097024386878967316737982) (j 131071 (flexSplit (j 194101 (flexSplit p84 (j 262111 (flexSplit p85 (c 11 2125243020458969132814823358))))) (c 13 74848492799112795811854983172193045442494))))) p86)) (c 5 3596222))
-
-theorem p88 : State [487,383,103,61,43,37,31,19,13,11,7,5] 488 :=
-  c 25 165851377531770668959667518790126869102340861908109238377876223025824448016444135060518563599300343451880891124391311504256666211405191291472240125257342696416929276932585918674342036966596013950567005292105189808443894209963625326929620311007858958065038029939465693219650896425453085510422234004177689253285832945598
-
-theorem p89 : State [3181,1951,1531,823,383,103,61,43,37,31,19,13,11,7,5] 3182 :=
-  c 44 216416839248315150215625893248774029357290625841999479211221041692177793797861185296334301456092610232431423374893983644859173863109927817264635464143300865329962724821945855721369154447796971179518721269448680223322522049990637455284133908567936419063331705861513701494343619601639350732741934533083874130262825151443715730094382236678875821554369089155415458762143313502098498368872557210773343886672672440337966307646575140108825881868799737488582714845797514340376417719183155936440273269452889737807684264396702386786881311690054984322822010345295198658435961410842488355865407873426664258267688463140399083454
-
-theorem p90 : State [1951,1531,823,383,103,61,43,37,31,19,13,11,7,5] 3182 :=
-  c 32 45983756472882652929484045361065339398831304858311202649474695215995441404470954073413502389064009759138038235443318687827555340948726604113734059935133630
-
-theorem p91 : State [3181,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 3182 :=
-  c 57 96104747601784803398702652466954273843577090166607086820270209842093194284539694232019124252688437045043293017328744810646763788787940927902165723346409248233548738250965740739351671520538231506646395144229135289896554064988100528230585652497829002285382781237716458387588486137392431539583030212371980878811300259873716456304368773354018228551631763227637692228953871809373074033439779206211408608507524935762923757702328339393494030699118083610059483145446957474768864211660571191737787514789688330819607757365069268354822031893302747837574162053937237031159591444043653717363441876509612540686270
-
-theorem p92 : State [4513,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 4514 :=
-  c 29 42916205238587968297736269577365985415093163497951061527430540889057676675691403126977820177438429584120972974391006501780448332409647506938355646
-
-theorem p93 : State [16381,12241,8191,6121,5503,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 16382 :=
-  c 41 2262797496766136148757161557378308018230725924909108315368940952689597605172256520093631708300162953249494974914618444275963228781734201576306958291206228794432558703764147081779321510353601911654319468353906459278039012381289051422585775350285677966452107016576216332900288908833627700032975105982
-
-theorem p94 : State [24481,12241,8191,6121,5503,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 24482 :=
-  c 49 115841300505832775113015275621867500238542113292939657976109984392788654682494919512920168871728329073245684584050369304950974806264231946903679449313375272538437084747087950056017508611430323292120141743788146655943155837345387320501343899291077881214768858851563112481842381674241018657900618959569218103778896402523421025727765781732461016316729829578623257573045027756642993027137354285476115120510319908029348766117484278006504773951588860058877054118320225536363450670910026595887383971219058535753854258432481051916964705150004848319061437079929638258007412778700713265880045624281455848993323141580302833788028950978012201280215288609259957179726453520065841049970216529424620616158367220248466899595198
-
-theorem p95 : State [3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 5503 :=
-  flexSplit (j 6121 (flexSplit (j 8191 (flexSplit (j 12241 (flexSplit (j 16381 (flexSplit p93 (j 24481 (flexSplit p94 (c 9 33239545227537384658956222))))) (c 7 14742450110))) (c 5 3596222))) (c 3 7038))) (c 13 64920680593052713873342)
-
-theorem p96 : State [823,383,103,61,43,37,31,19,13,11,7,5] 1531 :=
-  flexSplit (j 1951 (flexSplit (j 3061 (flexSplit (c 17 10764032692366974972263221736023582530140602421701167017918) (j 3181 (flexSplit p89 p90)))) (j 3061 (flexSplit (j 3181 (flexSplit p91 (j 4513 (flexSplit p92 (j 5503 p95))))) (c 9 33239390914189972955983806))))) (c 9 483696767135678)
-
-theorem p97 : State [103,61,43,37,31,19,13,11,7,5] 384 :=
-  c 21 3500518236915457559549652287401819146886282484454358544333473943542566031274818449515966398
-
-theorem p98 : State [103,61,43,37,31,19,13,11,7,5] 191 :=
-  flexSplit (j 5503 (flexSplit (c 18 193907945387962564482257322333595645121445923703615133990784540898420845502) (j 7621 (flexSplit (c 13 69708055133904327841473418198462) p87)))) (j 257 (flexSplit (c 17 106602023916748633880639517716253489637494287877828283974019820475419661600904777265086) (j 383 (flexSplit (j 487 (flexSplit p88 (j 823 (flexSplit (j 1531 p96) (c 23 2820971877813230139411976626631808660479961786091669345516908478))))) p97))))
-
-theorem p99 : State [191,127,61,43,37,31,19,13,11,7,5] 192 :=
-  c 20 3500532685515235837951694031358074280134845498384160438923726386120751628710138098107514358
-
-theorem p100 : State [257,127,61,43,37,31,19,13,11,7,5] 258 :=
-  c 48 17187465667098239931421492980183137763650138289234783109230193733780163795148456357297489034033151250595925893681309721383016256765480137061138822234514224699149851267854459661478573066269502292599610486766168411542138285426195327564067598469660269146709843947130635711075877984640529059817380628974893261785915388146193481123190825238649537790304331899753900056949248562162894385428756831922334809707072849145614931281444591219094830478534497145242333329973880733608383448692340563224096430812499532073839608039979478031079995246869773904011004330505304548033482491802761439806985759872774475420117002418574253954127820681389212710977813577150
-
-theorem p101 : State [3061,1663,1531,487,383,127,61,43,37,31,19,13,11,7,5] 3062 :=
-  c 57 15515162548160485546275177909238535195306225313432265099629087213884463078877098089288353274239999666504339063308976233500835315327153688562072671411273877860571367365828490077421535319225475796518254683091757338068181387233858325832955111169270819195822827887944454528327708774456386294318487330190526809500919166456456894552376007578233626139948842308797572955119951018524719806051834547781866337960617819792636256107945208948388720295797268786115083644481545169103803486381709470093314965718154951757458541164708544784988634797600553838412468936113070299765824791503671214792073513155733568551612347581160750120842561137948004444771864240906644788693427957016255428328077912648835552324368274918921044806135604572094
-
-theorem p102 : State [383,127,61,43,37,31,19,13,11,7,5] 384 :=
-  j 487 (flexSplit (j 975 (j 1117 (flexSplit (c 28 6352263530885932995634795220647626854879757098084817728249987562786334877413310) (j 1531 (flexSplit (j 1663 (flexSplit (j 3061 (flexSplit p101 (c 4 56254))) (c 19 5143570495779225212835452790041580157027271248179134))) (c 3 7038)))))) (c 9 117943561206))
-
-theorem p103 : State [61,43,37,31,19,13,11,7,5] 74 :=
-  j 103 (flexSplit (j 191 p98) (j 127 (flexSplit (j 191 (flexSplit p99 (j 257 (flexSplit p100 (j 311 (flexSplit (c 4 56254) (j 383 (flexSplit p102 (c 13 146189066065969274334790412380151967678))))))))) (c 9 944724704638))))
-
-theorem p104 : State [4127,127,103,73,43,37,31,19,13,11,7,5] 4128 :=
-  c 26 773109647615962742065482566552254778468391208429291880115532839750496217089186276012265557977440045390201982791442219511758943502952662990088875034132343339056510
-
-theorem p105 : State [4943,127,103,73,43,37,31,19,13,11,7,5] 4944 :=
-  c 30 7656511112412705813839263808696715227610197943981052505485552859602089234656595021091878801839562981007242565943931431587368048223755560412511269275411074263567890574319506662700454598143934
-
-theorem p106 : State [131071,18541,5503,127,103,73,43,37,31,19,13,11,7,5] 131072 :=
-  c 33 2059906599753696281031130639392143623052697647593175434319949595470015853940306857329164151869638513069524695379606515315827040305769453291270874079061843368164615390899473511741242969258804483800744809377163278511691022307011766339482916404925168005010692388653976853693922399947757790489343115982331148755042695320275091080709143056851384339982475350645168696753680900697035018746905698271910122600117975158510276054412568129053762767194145687742788809747076585484665431431728203884965528510227071329614838951825580028528699725189935166180770672574
-
-theorem p107 : State [18541,5503,127,103,73,43,37,31,19,13,11,7,5] 131072 :=
-  c 25 526151437267891794923809851380997002994277359698860516880585884372089962181179316602549569654634869772049862146592692899138325800040503419210413196064479130771681586266675096373252127637389412465897406
-
-theorem p108 : State [26161,5503,127,103,73,43,37,31,19,13,11,7,5] 26162 :=
-  c 32 145386151365817212038057707493293829682213811570062790788466757776554147016915483159461792613954360082153186096935244141529682278344641502826683461989184589907097705320175421577779470187910140931345154713236499913679804121286427568843769540423084605698783099682636188500954527282588818225068966942172780737989876645245334106096337984338281923746860318235726237192533887865803472291235451260130810048580307543286686798262358460616149202414963696235648777705206436400714724667326
-
-theorem p109 : State [5503,127,103,73,43,37,31,19,13,11,7,5] 26162 :=
-  c 29 28370029375200842752487579464482019474947380146660705031915843173567253273470886438848573224401082232768899782290853890741056484215921504380429068900704368808587633873795870887367932174780008595183486368093044705389877879847953844340166255245721400701073870913378447294
-
-theorem p110 : State [6428671,524287,131071,13183,6143,127,103,73,43,37,31,19,13,11,7,5] 6428672 :=
-  c 19 624512999899526437825329990375121257795247796791029643356230099558542934803316650997341101468469301181492825344034122820543371550650302
-
-theorem p111 : State [524287,131071,13183,6143,127,103,73,43,37,31,19,13,11,7,5] 6428672 :=
-  c 29 12559590807461681347997846689148127853860373141804503890154544148501478157203716550809619353598695610861758600600937969114309150559769536215032407091346884027182177793339714352535608866639339064936537329898606779575032892672017539039813215309841831975637679763363180714751458477824164516298079799427002306624141727269667290760510959743787807588533275716308725986025941904794686373865832416922724974906122701273928600465528769151685189198011902225851254361485168386898663797771312478391367546325912521419709654071911389861864772911710744257687007110460597931838767385467488724475924593505363258008028075376590056380869688294126191406223995591961206825498455341991302685211147017865341108187070
-
-theorem p112 : State [131071,13183,6143,127,103,73,43,37,31,19,13,11,7,5] 524288 :=
-  c 22 1406278993695194291581514988687023236913609739330334626481668671630962801817112825824757078628886540213444683331991433110296640830238683569472640348094
-
-theorem p113 : State [13183,6143,127,103,73,43,37,31,19,13,11,7,5] 131072 :=
-  c 24 3911849228595100116678826035368544272109837068038334781517574801427094023666363378687535150059249112099606831600817468140779654492268016699503106275037704816492856610496129139365996727405113278
-
-theorem p114 : State [18541,6143,127,103,73,43,37,31,19,13,11,7,5] 18542 :=
-  c 36 250358219166785222592075654704362345905798563121086174056753599186323204435475448717343367933139030493739893768239756849654031419027217430063743874457483987467984288581509466946847199566166224374
-
-theorem p115 : State [6143,127,103,73,43,37,31,19,13,11,7,5] 18542 :=
-  c 34 18999206664783378008815511030007126358174696621019444428215263360466616860532667106172133939793759771191256620310494474211927142919736306066257414967925715674367990235798656062280535081691172672600874152363435190328802589927350190302717300988244496100739991640936776484603805030270192877596030685598919154080508783868722403567604135514354955706774772861369139101816863066909332854679675073575095372713758255876488434820910544781217163182689928634334278052675712733840407236666629735731332153234474932594887716121780411031843477095188488876536240930010137200724465676222
-
-theorem p116 : State [12553,6277,127,103,73,43,37,31,19,13,11,7,5] 12554 :=
-  c 44 640938866549195988498570109630661475540558345128784378617898241766368643591786335076897993104889638196736306466396331338153994352394868357504879857655939161350523222301102462861245498927454002849309229196899632901004264996303285886085668081417740576079009659520800791063949981676783896655814611447526742370672705546428730407935267713621444753631570393158991256933247444526206046557638431460940282180575828664750894710976010653608461852878414462982761768776847943774783129080405743917068222
-
-theorem p117 : State [6277,127,103,73,43,37,31,19,13,11,7,5] 12554 :=
-  c 31 13704686947882247073156792518844883272674691620647184502115606919844474735495098758883915513410824185796746586893397651302170797202697881299814891911537384115826380285598585438757660183226832013005378502678601593191648688039036427162453809754342539124442187573666144986526818703681124923529098668849314115149638941280676070095921502240935787040065655951440646380531118350843180597737443307534579453396215880868628164062308054851494898036670
-
-theorem p118 : State [9343,7873,127,103,73,43,37,31,19,13,11,7,5] 9344 :=
-  c 43 4980527991533221365945297332903088045355274551920432500840639566723185924692001554158953515078763841222725557561816163350294404923100190456470054575457201122258117770261232534048532024729068088480270256928708985439599998740507974242311564180581420499050022571012408687767265449809705660456047473376387972884390533522079458921418655805615784336315122317516824091560507634246103030389178638324244264003414569189346576165670000208702798983739340584111450193105627004629201508251264779055593519507287323493940595621152685753202142213237126352353181248177350707116680834388062142
-
-theorem p119 : State [7873,127,103,73,43,37,31,19,13,11,7,5] 9344 :=
-  c 31 939788652541539273455464281576635864354209907248747450794364119239420162173368554011098086729017034761387200361121094783897001812762403588085220597304610565026466365787976320503696295921165378535028655854741029713806818901082971481300952071639237435348351580725524582808990495072345890297752574261131461345841426572323779743341172714151298420096164013287632872735037625861801743193793047900408017245004236221170444351692393947805009133267545090912190
-
-theorem p120 : State [524287,63487,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 699008 :=
-  c 43 100476726461278576890986833403743790994225684689284225002697838889326986573618281481477258347058056507141514071846035191705089586686308903867193153998699908694878156977196794375426737195664220945395359403881355536940598937600187258241393880949929495711163671508898077447889229980872538925831099320669882716430337729966394894917287878636022680800968367493185565857732370585077942290221117062898840641428143240093794308448303309553038685424056913918516749563290628529756454048502542876621737148710089613303749928333548303277940629572141012532740401610428702965809360523273947527294706881395529148603780246820947583182579184257755764206247486013996941545129847068300457796173803727003051630755262
-
-theorem p121 : State [63487,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524288 :=
-  c 23 394995622397707903920436976222707737708577228475320280181898486321304207633646155431370752479249340673812655915604306871288646359208123967988849518171964698735144894
-
-theorem p122 : State [79103,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 79104 :=
-  c 26 19877428269671032925885783206810737583867974494025538080186231388798002395075117638990588996844825486828926697006097587851560863508285264362860913400812966500600270550124564605403515105804079301134976722822091566684575854526
-
-theorem p123 : State [95231,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 95232 :=
-  c 28 750948418800649849752075204665540066109519370445418596919378077788707205164912399639383370285827917536257668193090253934229784922444444271404070119501657001293473531623153406812009439649393664272417652856659205198796291568595388584164875216613310
-
-theorem p124 : State [131063,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 131064 :=
-  c 36 9993547015721197812901849008868752739046779409879855240286916750817875855400816110977452497937874350523765331642559073913668592191130676307647460760572287795330924367936646436789034948177833713066515415823621556881572209214105474479298365383279396514526225839353906766618609421902793691701762362336258375045389714498850047760678315241992013660050211728710192354612885099841992385375343160194824908639411413455745891011493069286750653988830080080459394781480879354207415666394959605362622
-
-theorem p125 : State [156971,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 156972 :=
-  c 23 395832343408220809480812024466238474759286626611869847332080760924271514682583441348943384097720191076071745303956849666220534482137794090085662322046961804633927614
-
-theorem p126 : State [210943,195071,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 210944 :=
-  c 22 19207635429941577536780140844182946942299973257650719180930554824079299590513088302412546462217937914695924394417760195974010731966
-
-theorem p127 : State [253951,195071,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253952 :=
-  c 40 2731563864429044159679962845780047759358436529818674073303401141666501222706368580831721124656032132218090389723028578056886892276699076666407525214894587038758672770793615754058704332544951253389567763392542250954917027242809699400494879348896315224158971514454629320913106725196103210005040605727034103951775159000646758782933114339708673001257213171895659308236018378797920701941334191685821329669875290340105341011105454741512831697173080350282138658397262482373210985664984012984951845902207181241395938868551274503161429540198580135394736986240223964898754864084755170779570601406
-
-theorem p128 : State [195071,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253952 :=
-  c 32 178082294027195640604913294849108896099134258826905073785369198804559296315546194587154737715654700397965993238451425444783263378353100909211648293763447338105440528080679724872562882904686871233147612886072118857862307218368043290543094454230171340980001333760708222061837410217819944754052944613370321541803701467771540598718
-
-theorem p129 : State [33554167,8126431,4194271,3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 33554168 :=
-  c 31 356963564233742124347462413886604166658222129552898860789609683983413576836218451238856683244010657470755233988359723407873749429631487604968381213097425713921795590417476455225035221448924187557409344293358652558282636956044787231941342421107216338636403604962026536003557971179789793196287274506781854608003750456594423357722215050797587796996315063556836707952556394310881900134105837264992690811916257851628837607543575267796883409348940974253735273460798405792258326797547828416087641335721288731564233100306526291769804339568646566813491463200691996951316358146433233248322177383259298148785763799326585004206768665387805117174040727296422322602683790229644221743162453950
-
-theorem p130 : State [8126431,4194271,3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 33554168 :=
-  c 17 27945080018486071292888918652243533015681271935252965015619355255663562615961129258086821822
-
-theorem p131 : State [4194271,3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 8126432 :=
-  c 21 163367120733193461442152379057795902639771224922005048905239091213987789334630837399956852315642368574593763117171431135142628210162278559678
-
-theorem p132 : State [3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272 :=
-  c 30 124650768953998999603851084408962148619376229326071652047318929906514659889654966983353987213116476415539813391583990249329129447360173047397048462459677575130474939047314831592778548225891135561947610572222696825814556565833990293758008502226678883249385248587014134515696567840702
-
-theorem p133 : State [524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 3145328 :=
-  c 30 357324852990311248499902746690416829795461227269844550870696032811816975242728010837236318196073945776601029776070120087603820415605240834678592360915841848718439761556019307045146095571948306132478779030583148900875752545061982083980455870
-
-theorem p134 : State [253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507901 :=
-  flexSplit (c 18 195673889911829938082399087582648749369431737089239333743687145014970777078) (j 524287 (flexSplit (j 2789585 (j 3145327 (flexSplit (j 4194271 (flexSplit (j 7698631 (flexSplit (c 19 3282001703126867238908641630258479665776900456373256113494697834013429624746012606) (j 8126431 (flexSplit (j 33554167 (flexSplit p129 p130)) p131)))) p132)) p133))) (c 12 9418886160809647981248723736918816161214)))
-
-theorem p135 : State [196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253952 :=
-  c 37 358081587974876866629548872636760107036632767907459277899628894645121062583287259422775115102766146346875635414272709798302777703671770120745277002948665574951736025600682719025561359470727818639576642606556815339056291233400972659362885566
-
-theorem p136 : State [507901,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507902 :=
-  c 30 13622291614714910663711715944223991044888784283131465581026345207663672659085288922916957490126922359265523067816787821930985549992791535923619136448616769077346746141920891949504071880922329540743028286262018560030973128637054505815230379916650800734608775966654
-
-theorem p137 : State [11184127,1048447,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 11184128 :=
-  c 19 2066376878195222704533805942380444793094917028956282836790888997075632953141478338421176249890686033775619207102
-
-theorem p138 : State [12189647,1048447,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12189648 :=
-  c 27 65630212608618243502643918155703926833134008444599411314092549109695759942176171251064379084260103775592129818439968195300581671198043607977398647755947090707053326937838320780543348767526337434844606
-
-theorem p139 : State [12855967,1048447,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12855968 :=
-  c 34 26421648685072812992489713192294407324239478866050952628523281429582435758591967921351817552369242236480641567678385620389313470848967624561355056949562052256191563559368220683904738888231618709367870527352427208639256271200473847129883454456278470190647996350
-
-theorem p140 : State [1048447,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12855968 :=
-  c 34 1569948844348428461269228026254991843493853537057305446866407180198329971269980905810908909852590645783835256072165314574342406988906141102508964692905537070840209037652970461195244036797904112023961722222523315018621070346838710396794120671599628005332261944484573521355906709604433597767805599569899870058340330511615081886252943992578015702780837214195739631421511109626069060763658683635482853673971321859723737004265468162907201117321715159742541199600894404472160274989112476314332228123018745760342172635087052729921206281174982744166728011392321028209286509193285035606588492048567646044770681212188415776013395239892985185461152945297411365311213925523245892409015979388249396998078
-
-theorem p141 : State [11184127,1048573,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 11184128 :=
-  c 18 11325775478836853058106759431414260423871995065258163436641183990361481480452010205803075951346058125621565551065171777135853598084897071445630976257982
-
-theorem p142 : State [12189647,1048573,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12189648 :=
-  c 30 104899082787518521053026719256700002877733863344939412997868220813702907492675255617100032576686106030945912581901116194632545886112060796770530169418159891411579999766481837739379076740661893189469802179293959000857237354594760710345433967424207017439660579467774439627577495177796826436446288537345910337001514525893713458029379677988640163360702
-
-theorem p143 : State [1048573,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12189648 :=
-  c 38 52962276525168612333977411442474360459867259736722479765701691327932947159212805792581484263722515047471735033510408946739189380951025786813421820818104641942618148461058460319126804219571169523151096497970496613400809938228740093565820681143909268143723929357646435060484325098538942656220732133731327416287881791159250952254496626008941380775262982706264145211355719194912196021503904092495876140632765705047611272369008068880424739680252394655185903900080507567656917210215456069016628934137906416782510378802868291712881728626356341358098163979800397607942480825180406875845367859794361430717140232887332798
-
-theorem p144 : State [524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 1048574 :=
-  c 30 12397560813193619621948973340773978244601736559184507254435552702264333495635286287009327588853513146611488666560916494552113588521263472680227933157421016848370249739511515220944706855729852804357182994289884708243547645592230363360606294007837529871213853622104480147206092120626827263521918640457692548092967584701147366785717378674058363082091628237432749469963559916916517930047620546309701495260316379783826527664171231069521579666810568055331656280413243824524251382196089190456265828729043315791184638242750
-
-theorem p145 : State [699007,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 699008 :=
-  c 33 1326816530655367283569737441686836170136690022921129033219927141047655874015953975774434763161245798116340997089393336053820620608384304690753639653031827833105662485877823348675543102935227108627005133523916225638144927244353433409021086500294227928839902202105515141583853661881331344392363053809776422406093937569726
-
-theorem p146 : State [780287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 780288 :=
-  c 21 915427412796700446048909540324651612782392468124672038205130957828382396321950322500582156005310
-
-theorem p147 : State [786431,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 786432 :=
-  c 22 25506028267836604463196822236667355635640469241285294520265017093729346517427056752404144510086161275126109155913024755027136135773550860980674091260959083714632740798
-
-theorem p148 : State [253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 786432 :=
-  c 42 1305620918798506783153072235728825751647214974024182687729039080141863037967658009412284048079330775771340177032126613146644132972057708939565136527031863639364212336224212587906648194938910367258695209312527619792736331278310237800975581837045819124108747433455926747569860455182783638251435053735170267124612993821619240223951634489414053628881639574329453262148589590983303897298181685031013397936112153052884727311490557071427964115653023603561276439884260179511329418994069389529729994388214690560589809018729379306553038818995038502231413165048890865600487800186152664428478
-
-theorem p149 : State [253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524287 :=
-  flexSplit (j 1048447 (flexSplit (j 11184127 (flexSplit p137 (j 12189647 (flexSplit p138 (j 12855967 (flexSplit p139 p140)))))) (j 1048573 (flexSplit (j 11184127 (flexSplit p141 (j 12189647 (flexSplit p142 p143)))) p144)))) (j 528383 (flexSplit (c 17 86969091256805176022780612835807435516789256791454639943614) (j 699007 (flexSplit p145 (j 780287 (flexSplit p146 (j 786431 (flexSplit p147 p148))))))))
-
-theorem p150 : State [524221,262111,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524222 :=
-  c 19 34909388492128427496949489900062681821966684042019582680468495288485660503516410197479978307292732830089775219354598846
-
-theorem p151 : State [262111,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524222 :=
-  c 33 14907555551356614721326576645443752220502148201065414251321388637198573870507550926806339473592430290442722771351962794767381081161567271951997116916231267518081896472254791061949353384658706765506527624251370632939959264812048356798655813149834237810313109494628360224247516963958945670138010246710519673318451096399909453128583137917101978980993670524132783033230476912478852734936833349797529238152917660407483325911321766966775342849402206805642564397660180636464073253783772618500084808853045572300777962252454566468238161237704835703548911013053284737902220304627711620640929064024969276459411178743446884795397156106174
-
-theorem p152 : State [338581,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 338582 :=
-  c 32 430026047811320095207495466794676468432097337467720579097830956744719108046333354735767101503762069651771318133591325265487631506575313723485464194580066083345004431713822783105786006302967597555086448052208962720401149132281186810911855886643911742834528254133869305485637340508063987683276495304802940300456132491398961284563632619742827082183307198
-
-theorem p153 : State [210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 338582 :=
-  c 36 24162914229309541285773580049151575170143562999080798595462094881862169575746742643114353879756447403819335439289936680379966251245754622748647901863517609112826547986227260612674678354171111998527157576195295141181414930233644563922972332602512009015910248771571248192842789738168940611175835032751212637453021897115849134053627442135557429660657042496918359126796758951597108765059461351553060889935557813759196623599984754355960209884045760465048769214418108498078033776126954076908945609047332686269312135102
-
-theorem p154 : State [210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253951 :=
-  flexSplit (j 507901 (flexSplit p136 (j 524287 p149))) (j 262111 (flexSplit (j 338581 (flexSplit (c 11 64920685378658818289598) (j 524221 (flexSplit p150 p151)))) (j 262127 (flexSplit (c 15 740539316020174727292049936504151082202632630321906690792797467570110) (j 338581 (flexSplit p152 p153))))))
-
-theorem p155 : State [54001663,524221,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 54001664 :=
-  c 37 430576570494731830966446908461064665383515785263695437152794974339580230483723307304653653470841593492161819839791566098863636296426017527032041594510707604389250678604143378293885187691540521042482567656787865133985904874973721768162991935018263174300853310174077304961994972241771268781652333869401944252073454567049643301641323401471872007411592638
-
-theorem p156 : State [524221,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 54001664 :=
-  c 43 1943502542230277814807191828386684623980861300446690208682918649203628623698713461662277143771246161427311926071862843306665799334767512048017189905475130867093883864130333987974209818818453498038906236506321559922305524890018154622846604533467447525142777679076120007370892370772749312220090499814136770086143827862380593438158902722596976587267136783497927798902680200834072805840197368726997919580063670853049071175375750678815828085527108118816751438702830362930209130250760488330588835443746614676991903742862102937303063467172015618909164677406776453168776544663063560023329046333142674843136217760205533675601722772821374862297571953801047863243449727224737089088319705956663111462744778390830714480586525503422
-
-theorem p157 : State [799014911,54001663,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 799014912 :=
-  c 18 9758061262734186533528931955207399620965530907362289043547403159370406997229952567937416627738430988067397668840153557717324100763070
-
-theorem p158 : State [805304831,54001663,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 805304832 :=
-  c 28 347816983723124254368271229051969334399386040126501670653523147898419556204289713264148343882170693890132584229779842702940818085793147085103306784606210831807893052984507386271965240175407967282640199862193364252276392863999350827627486871964420226398520737848387479909422867541408165029195669134482654473219835387826663358
-
-theorem p159 : State [54001663,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 805304832 :=
-  c 33 26766966695083335363804669617338376116359110934247447689500127222136389024235388821708115214742292839125181253574726260258633972806270001501753745886306575993885333985103734475184460461127844291176158938736353942494654657817372040293184179053632541875004743338924034263326199482065447364815877099805054749291314789131250900977003903069756899971908841909768441925594215933085750863880634529982983360202921417992126672987491750169284438974
-
-theorem p160 : State [205695487,67108351,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 205695488 :=
-  c 23 46081140267689819486048826356123338284333278336918677341726011813915306330982430714818185658205177793414229923562757618375406118360917039375606666623643582
-
-theorem p161 : State [67108351,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 270532092 :=
-  c 45 411552671578904374411287921400636407550472569950285088502615409499154896924745165077150048635111589178839735301994709074650620098444974274860961051456564944333498383829716486065816975061353299444918927473190249971809179649736070471954259633154970456652367408555907366144299968948853446725662150783777872423053408159437955430317466335976086903545087667971074398245419769819484351380172120405459420543136542203355420806142219137617761902258655283042703914196380999223854588881108777953908082450900507885911674074564329294723049231936262806431141883001883894272298502337963510999024098929528654041698962682571505445354276315056976970752966604853110295100899259291317366495796845498075492080009605054
-
-theorem p162 : State [524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 67108352 :=
-  c 31 8437377500626606912966905923319150701896329102147917036954693701625583375257949376499226086616579905874690936331535240639870793614742662643432954193956509235928453559112246761182307975947166824665233200138214527883661543955179537805418187364575300524225561690694398476205082470058900127701020901925821049327028930934901091854099530422921791957405630033970263941148546256406085067916481655989438167865294585765183795953397175170884466787279649695503330856572007920118100581722799522041142547719454242802766112750253691355949191084068662967805401563393982
-
-theorem p163 : State [524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 54001663 :=
-  flexSplit (j 798914327 (flexSplit (c 10 1013127233262134459838) (j 799013387 (flexSplit (c 10 33197635679383249013669310) (j 799014911 (flexSplit p157 (j 805304831 (flexSplit p158 p159)))))))) (j 67108351 (flexSplit (j 205695487 (flexSplit p160 (j 270532091 (flexSplit (c 13 1086891627830229023826451594742) p161)))) p162))
-
-theorem p164 : State [507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524288 :=
-  c 30 84916255793203529664756098856452926644366608704361768093940081017499164804430625047759835499581785949038584603864460368889556979396763419713484366980308203791121987307897645846021714784436152870725574626097621951329729188999519542540471858078893526449968834827315251814892154793152679898633463961890131475592215225167806
-
-theorem p165 : State [12855967,524287,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12855968 :=
-  c 28 2218720802543256596220062321755637391671917114919888601008814131370707055616448394557096272153913184959417152856357531582
-
-theorem p166 : State [54001663,16777183,524287,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 54001664 :=
-  c 30 347383939182228422047655895836071609459147279627424165074485985782147350598359629204356792733507419497110498585008357847495031512015875211894443911575444976457842513235240140505603781556663080306302413190709682860881407697950077752549362113445316813266674490765371252049946468640330905283189754873431609777260436553444326846
-
-theorem p167 : State [16777183,524287,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 54001664 :=
-  c 41 141555704801557067721874422105080855032747983124758808532146088984097698322559686193261469243460605215456096818477195920376765472768975822360137807918145228015418109736697196014364363100037449288803991227474460837805706261706732705667618504335905398091114872627774812801199244319864698953588208020592292591610570108577984253618527369373849448643049989145676559264221355836785118953687422276044769245995043965585046809369574040313418913830052732207729848834764196156427042138952302881760121383943344083094198432320283621069549728546527955106833703789998754230206
-
-theorem p168 : State [524287,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 16777184 :=
-  c 36 15117550585129260609124749634708002526546496731105799769442993526717905064795819618664913899822812917400848553784717030105069072171407600633184130950702658594498022973614546484157745561185174078878305323727192995011695412692505765392363671703666226885599155133036750616772654352688801272022582722045342496448336127169120317940885841729410908948138596825134628794302
-
-theorem p169 : State [524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524288 :=
-  c 37 509477530430429743008825276959310436257837847472888928972975815633595428548716249116491046274518760809028682480467187394366982581894713186518461678340326455388597694272800661743446186367076560611237175353440047129590874192135313863966578111378852488065132170367952735719562118145813968985210975258933888596830678695246029412209320402371496263280215380166746721930661871125014776112028122729736991386530204518246313585689127872582290931141494370551412401408239930854399144143887092644853322698404605953063284950546468458500653449241909034585482652239430020238564020075151840908326616016024646911550377147839944348734252761811375496147287408273475441973706597908385744472394445595945615542243406056513154932998609406009507262
-
-theorem p170 : State [524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524287 :=
-  flexSplit (j 12855967 (flexSplit p165 (j 13605887 (flexSplit (c 5 450038) (j 16776191 (flexSplit (c 13 33206924608002599877041598) (j 16777183 (flexSplit (j 49938431 (flexSplit (c 10 4182761149424792369557438) (j 54001663 (flexSplit p166 p167)))) p168)))))))) p169
-
-theorem p171 : State [528383,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 528384 :=
-  c 26 128454939574350438691474327502856619304395130416297330160829131014714873765928856699618632113763979708933032933204483239153898642954334062074783709584246394940260429904859206569203301500193729146814
-
-theorem p172 : State [566911,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 566912 :=
-  c 39 1798673497078462440943378208085241351559044105087305874421289309130265272373160402729598712307290408562633925063399159500736665067919420099234600837985293256587921810054841954164178020675863226605117461721493203947238347438988175374056427584416980366783504770945486951072180768374027117338412300160855544637157971633267838042844049133744455754505604903449494819674919745927043012527309282126897106822227299321101409494735348068115446605741069869169093386462873888228833882017292575229678884448000259751100360193758486175566960259006
-
-theorem p173 : State [3145721,699007,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 3145722 :=
-  c 21 917655674958283777603077328675102542905573069376410506741489237020518273211556070071139481648574
-
-theorem p174 : State [3587711,699007,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 3587712 :=
-  c 29 163367126302295496659522754500458718383787770433981371494225997245603831432124396022786728094788317168557018403887112973851365486271372455870
-
-theorem p175 : State [699007,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 3587712 :=
-  c 36 24530336691648554591773547971586706433571599271631472305482248855561207446877277432143448074871361866056388068532206418272468053196199956932062861248867367108576069965525176631603987102170484536812529007359184022600151513837000147462537697589338269947304110108513777990050664434372920368663080207725846640205129839896154467646653815605628838465216155563533198289916937637921697395620803584986700181745831210358444597384321726549985839889721878799648042656801007975449767110300118631106538685568646566449687194808404883946290267987419612293657577656605019966816015615174137981095490617248633550155549375434849412349004228380893207807985957234416215360369835646717706771568052103303944466366
-
-theorem p176 : State [786431,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 786432 :=
-  c 30 22868790591379919903993775788186677106909518545272292873537181074492684595468683547544658027985001830651960098697902040755807834446630580945300492423660403028963628544583755064407005838307413583720397182870203814006540782092022489536314441206
-
-theorem p177 : State [803497,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 803498 :=
-  c 34 128454940739348809815135274110828860277805507325165636119109538659243811708300931231827019799047689731028498648685630116171008014085137767109249675972888260365650399044414885599304632768473815809526
-
-theorem p178 : State [524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 803498 :=
-  c 35 13854402585802486552260213678307425429042463311605338216791839083115814342363082935611464228274641685942817974473799987450564504327723241933818043526484605440822404483952958143286888415956298334813004322988558901706542009831522485958532935697785526240778313353454190199393529400502209273460772748206954155490416230262606429953600872184861975989045153799996588909949750259104333750963434456348081927166803482957658124284163046243290716502691259658012611365352911703278147177544131930369581685278093270060450007901843625967967241189364787169468736350624752252914281291576969455535771604776249141120599159462066634325438
-
-theorem p179 : State [524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 566912 :=
-  j 699007 (flexSplit (j 3047411 (flexSplit (c 8 126530842502656651198) (j 3145721 (flexSplit p173 (j 3587711 (flexSplit p174 p175)))))) (j 780287 (flexSplit (c 15 1255749330965154552925758720044492051794708364790) (j 786431 (flexSplit p176 (j 803497 (flexSplit p177 p178)))))))
-
-theorem p180 : State [262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507901 :=
-  flexSplit (j 524221 (flexSplit (j 54001663 (flexSplit p155 p156)) (j 524287 (flexSplit (j 54001663 p163) p164)))) (j 524221 (flexSplit (j 524287 p170) (j 524287 (flexSplit (j 528383 (flexSplit p171 (j 566911 (flexSplit p172 p179)))) (c 16 11663078676686141186546848633203216329238082431639568387458572479422)))))
-
-theorem p181 : State [262127,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262128 :=
-  c 35 34477170947648666446430618316838792653067526117520137781193488849113083154342818998713023992216143766637122878767031627507543981202636699942552015256994608443352944595911382526094724871633751335609014886631555258214031579125738526759380534639338707784282243751998271770066715559247990445343479319279945446653461715294765565763126475828828588703226961956888400054925552807884201433084693826218321422871217892578106356135623927588059168664465366355731725504210344368878380575023705781092577564552364063643532362545363038334426440548683749634390378321635176382
-
-theorem p182 : State [528383,524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 528384 :=
-  c 44 613075832071594133278403042817022755863436809383895971293936160154914205960898845608286792894446707660992323479432026056491766942153526663976646224125878134939697622315331034907161402479849557029906946229739673514998555393411293855026936646941623658074283834052485515423075285830135932099549786658560439458087102026189642040278466846506448768270665632130146132041840242730654346263710728153984958
-
-theorem p183 : State [566911,524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 566912 :=
-  c 33 46683814147779556587500930328416401597345219606957937315968657658273088609936085379748343986081439411458123767170613434103395840321521261631627238524386366402667766519256632506279641618921130122867765603341387262506026039575305205970628425246137737883752592239502972629074337269581539157663809648068644159776744431474353800849325502
-
-theorem p184 : State [896927,699007,524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 896928 :=
-  c 23 42825711959976828501795378418257660175887472333649462608314301912873241958975263503022551371952562992707598322135142481476638487670636528942182334
-
-theorem p185 : State [699007,524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 896928 :=
-  c 38 1401918081388983903747221658051763543801773262938993398964068486264747780517102548476002271445639615721174957593936953845390721855307935969846138132158831560375878272564058435187138331223859910868959400461705991712858800748985993661271368830842896488337946892138006788135109130435853482878706368344836545842007827283818384374782498293949280412192910850767070886618920805491551403819560954325817091846313282136286026174460137818396070438683173034199260933793033439778638564636943782101134380242077019160089659890117948033897014243145940046565601337782509491552182287958246780586775451267006
-
-theorem p186 : State [524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 699008 :=
-  c 31 10444924238498541490687412274861965683330447505532486445053431140798076200145659781067211676213072808582634506633784240252299308982423592863259518645267351773497030781948947940662620650610979752760922209802269341097823456471604202591509163239773488951881074018014431633019774583049301240589548188821363113614697757782371699731601580708165331249091019872719361122094751430035138735744761945451252839349748630443146303346304903672821474519038349222939337256896510042655229968347610844287241450507681019827302299712781452347040793357483841556226507486267260771657071202872847715004350
-
-theorem p187 : State [253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507902 :=
-  c 38 21904684345388655660136092858328251592512448033180807043046476426935158344463760663468203817258975538291940746957759372192462132962683484293449428773189360717378091204942854719034437429783632984892555171635719826628889133820220300843905434906074727101126660830644697149649357735515887468285135137976615301641290836058382985394597370248998745683319382531433646771442504697629640554580176940694142450046874820017996850023745350270575986106926893119297697965900478594747336908472082944964522703669387156339251377610705725468722353503069136275469180011584997707925531563866139814030286254014
-
-theorem p188 : State [253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262128 :=
-  j 507901 (flexSplit (j 524287 (flexSplit (j 528383 (flexSplit p182 (j 566911 (flexSplit p183 (j 699007 (flexSplit (j 786431 (flexSplit (c 22 208207077992184162001279977283905616841976887612663164999703919206019332194954899390) (j 896927 (flexSplit p184 p185)))) p186)))))) (c 15 11582291078688752614778981912552809346609466344826628925233907362750))) p187)
-
-theorem p189 : State [262127,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262128 :=
-  c 27 2002336102459859685406744628943164126039594787388160353929181124944025248261129598420010543030549072857096759716293204743371295203318932770930376145913393496062841206570397794555528385509929250750
-
-theorem p190 : State [338581,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 338582 :=
-  c 31 11397238460784389205060614737412078618565545747394824092882997878782917671725084784350027572029942429171661937647212955650197271282074739216848120331662331554896105969571854449114661381458051728275928032605403080530557520196826942261179507739621152143028783050636175211742330369841379004330031000741287332967932016870383580606398
-
-theorem p191 : State [524221,408703,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524222 :=
-  c 37 52962276499667617767016651284781760311777036188804225360850610998146072951148033923403673838483975419485651154337152559302693356282272323724355954164924113584271895648251713816633355513897028302338721098069017664989874715151540933708827612721396884909278261794969204792253145969856125266829295522975551907146363370443325237684873453116254627152281493840241838618281754716434996733839509689446248303836588627807741418491328450257812915206626498350980805828549585141270108860440075060350830115363543205405657582159482786776007490291491871573110080175198067295931008002114219828820816625455317541893735007249199038
-
-theorem p192 : State [408703,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524222 :=
-  c 23 16530798226267326357614768443191986093810083247389756145985823625974899923579831768721187743562899697623684083646
-
-theorem p193 : State [524221,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524222 :=
-  c 37 170214194117716572753170038796946439701916754040552394344024432482461532871607893016047846356341674536372932798795096982962141195562077679294406613142543245823236233305124649750460673949087082900055098113338837399172432358333561256916145192514437831377008159739592632810677306106307990691064747518730320170304027673768962470286070417272108845033224991321358454870921078957825287615717240396162562757013025098286685490115440883555985790077691715025325982210956645048217285812403571338632506950469963163588535231256887422769358033761732534691384147677493420889865467083537510097762939431017717686448254251731736085814505514499943334650172748435431548899384583356174422503358
-
-theorem p194 : State [262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524222 :=
-  c 23 37224048665476768232086910991425205772572160430743883403581590324060873992712836913237774220156354628083729801643749838339895230
-
-theorem p195 : State [131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262112 :=
-  c 25 38823283874607860338698342138546131739702601059426871905260312852669459430930238683440574638224901784420660599360864084767010416714475132272214223584346334715510469629872702590154326700679532319973926779240842941486067646
-
-theorem p196 : State [131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253951 :=
-  flexSplit (j 262111 (flexSplit (j 262127 (flexSplit (c 13 8115089849876568047094) (j 507901 p180))) (j 262127 (flexSplit p181 p188)))) (j 262111 (flexSplit (j 262127 (flexSplit p189 (j 338581 (flexSplit p190 (j 408703 (flexSplit (j 524221 (flexSplit p191 p192)) (j 524221 (flexSplit p193 p194)))))))) p195))
-
-theorem p197 : State [131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 195071 :=
-  flexSplit (j 210943 (flexSplit p126 (j 253951 (flexSplit p127 p128)))) (j 196583 (flexSplit (j 210943 (flexSplit (c 19 1554569181009707813782915586032662015952999776273284851754141408112611684286) (j 253951 (flexSplit (j 507901 p134) p135)))) (j 210943 (flexSplit (j 253951 p154) (j 253951 p196)))))
-
-theorem p198 : State [156971,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 156972 :=
-  c 24 541688299987280370928406289975592809990246668536696533447342092754161331293918738723448046323082350742504434961215422
-
-theorem p199 : State [195071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 195072 :=
-  c 27 998181669706165115470016316106917497842583508539494433518977463480230745738082062419685090341057384325374498339421436167457805550655508322709439220735873233325298222309958404620592120435380932804265052325718198339053742626976822945987524420642256003616139587940014251364727186517950
-
-theorem p200 : State [196583,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 196584 :=
-  c 21 2214037341218659537952882753820368159806055350404566992865410922151893770969767895498845652875864921344431839022411411390
-
-theorem p201 : State [262111,253951,210943,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262112 :=
-  c 34 13485757833793399393381429002401256025979691450777333935451395356911446980758938715521348604853159942233091338113217317109472059934542850609113595227103905542731979694873250767002389370000308676854541774533986797430218086889168038822572284989968076178720763459762231315031981638058956758122395387780798458958608442554185651582023446023957566169917006627950186061343702758911425593274945573020271211606188968558423362344615153704017259000944466767326191588451807791468426054900114060735612168804484266667636526574182268473319562995441985735477781763179947061646466254348853158056916055951252833953734752195286387897560441291794428559370845461254442980986488138750016058579884819008227036587166004670398
-
-theorem p202 : State [253951,210943,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262112 :=
-  c 25 250889589670545266853374644311294758270826324651000260471424488808485817208492333946755592681709878464680898980111971293478301555275172086496607372626987319683217472423683202879934952955619045310
-
-theorem p203 : State [210943,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253952 :=
-  c 26 456363621395150776531626615537382138320187300990418545677000870829310343286813920456827521359538729985862210588019865739895996666779264595480767869662071377960017659053944114524188606
-
-theorem p204 : State [9343,8191,127,103,73,43,37,31,19,13,11,7,5] 210944 :=
-  c 27 82307773975417561281362918751307318981332281762038559390729137583566538689797437716888013507256850428555384603787098267248767911952306954555147825862391512023980172390630628709823665772871657706307996066060038974874650681000247204748159963951758061349374141730664062748992173225685765988213996947844363254644594011115925070377828465051317700229694767779026733288665513088583230386542471940561813739663294
-
-theorem p205 : State [9343,8191,127,103,73,43,37,31,19,13,11,7,5] 131071 :=
-  flexSplit (j 156971 (flexSplit p125 (j 195071 p197))) (j 156971 (flexSplit p198 (j 195071 (flexSplit p199 (j 196583 (flexSplit p200 (j 210943 (flexSplit (j 253951 (flexSplit (j 262111 (flexSplit p201 p202)) p203)) p204))))))))
-
-theorem p206 : State [9343,8191,127,103,73,43,37,31,19,13,11,7,5] 63487 :=
-  flexSplit (j 524287 (flexSplit (j 699007 (flexSplit (c 20 6822529301403337819976264451760344945964345543308838596222390905472666380863845919587774) p120)) p121)) (j 66047 (flexSplit (c 18 794146013164727023368618958715887150520241528540793120460058359124423331278782) (j 76631 (flexSplit (c 16 329186983147151965796158390124661664064447456585904062) (j 79103 (flexSplit p122 (j 95231 (flexSplit p123 (j 131063 (flexSplit p124 (j 131071 p205)))))))))))
-
-theorem p207 : State [63487,9887,8191,127,103,73,43,37,31,19,13,11,7,5] 63488 :=
-  c 25 70469904196397274312453868626833199267078130245149717335404668989057202561125316680789209870279036262060633631532839232897093011739625841104361922605901907003467990846007015186701943421335027585821800610394046
-
-theorem p208 : State [74167,9887,8191,127,103,73,43,37,31,19,13,11,7,5] 74168 :=
-  c 37 2625330862081908794258138854108904847691833544103484153489352546893024434546102511137993715987432340069195936713303775780004367714217139797698119409819726690856050573880236134468935538327932330407216962682449922189109430405038895272189917358379661132683402790867568226662226819653606598364639982095922945653152219993562368450360140624286631201564580072807987184259546185282778929493189850012000995838579784939492248238941416743583838267725669707808877814670235301049775953479817249030202453950
-
-theorem p209 : State [100447,9887,8191,127,103,73,43,37,31,19,13,11,7,5] 100448 :=
-  c 47 815136711588936611426194095965861080694566472996870263464510494263429652226359420016086815290611349353471614357838152281183097062900291503471079935298414515083538291871681476504536795207627846309873577349229221267736746666803865270633912745174435094602205095082622823555706403386817112038305723861565624860480790167836644740977864134164570593011150525372610490170608345742423743827425030110694231547850372301890757147483867811934142
-
-theorem p210 : State [9887,8191,127,103,73,43,37,31,19,13,11,7,5] 100448 :=
-  c 45 3058900800351366828777540970244149834897605479637509328288827977479269527166771663855914601008989871348908918039019621200795172651520620595639138719000122847158026033514087251674144716551631889587557376006296752055165368678679463859615192499344382950924728212042907552505291781693537454164732040440947864400992786475379077866113119961036008614613040651070829245605785533110384403634681739277759753013156811413245499150232356269559420935604001407575179147378277281310654558639881434356480450640289062895048369931247043182843543268818940277809990406475888629236819088911687331924213000866365468767975305838489746728427148330413384902550097272766782942181595265040855273034347581317565902782
-
-theorem p211 : State [48767,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 48768 :=
-  c 26 159022254888493855927707984638351068642821431686915925012027133354296936680959313006785004762606291015939033016608242563936846645784272188972983272863917627197490814541998711095222364973810679740796821682762930550075012382142
-
-theorem p212 : State [63977,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 63978 :=
-  c 43 37029558129743439098511210268234018766498313115164466817469138418292595910554464576959437148330822936881396857532769954966254220959701184045901035097911837839358502595921098834043645762154044192933228652422523731806468812430160685109824699077628647929788832333657610330843052113534146330780988891426732122001599413843705161868889148467795594440684391025850669239538722604444876485565234594831677148219662224783831582418647754754517383899368476861053176849952374481383422742753407225992448233132377564117530846638751755237376951105215439555981615138657130257269387198
-
-theorem p213 : State [74167,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 74168 :=
-  c 39 603282093109112708095528199073694771021943608563714618941996704163703108208647936924138708470159469946534026217051632129245082787452326408728465389970105926885100186222350281265339097811266495131307931284375249246231279221446770219471144180713537618108296381007360464715659618779700552907768411627499601236616711857229206527915740401580944053762963783292291756506924633592124257635932997055785876086020019066034023271450322567594393568456443509209571929878468007731449837685177438587171833566858368339304366636464582690298714859188562129815712395833990442193623989903031177264584267138778117974701608456435176688170005945820486965053946871884601463794298814
-
-theorem p214 : State [79103,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 79104 :=
-  c 24 1306584823863427498654697666308492589420002578275848986256888011320824436156433702252479118650001988776923489040454521770426366536286283460542
-
-theorem p215 : State [149503,131071,85303,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 149504 :=
-  c 36 783210524685755952267757691974800723625235406923535296828525305655470997149567867179972848938164133860450848885510100529393619841507414359056516568549045811417227566989814723697568073259653003811716347855728410899355190636784332548648100205683838183347415963535271378569863957510532305760170379568810898310777856910531383851480588396261310
-
-theorem p216 : State [195071,131071,85303,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 195072 :=
-  c 31 9578987813236165720773770592380304769384029153229645257088586270013919991979324736777629454348923848432800741238850945595745833614370020068587514692618347525600139549329292419677392527532060669141179850530581060078783814416809804543521473124141313485485460300049211160800151908235082008204871327681133045936964227225602014101165461485947144281012265931282709197334533904565734131389572014927806
-
-theorem p217 : State [131071,85303,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 195072 :=
-  c 48 14263267399701559053836570357460313131917930233540854942417628029456671305999065953252481399080474347057515953846263098967389298171532806044246223657467362041666736627834806280958097259082525484891226381589982127349645015137249937357530662743067827258237238750311030306125423511025607141398813275292422194293421259879641793913933725013456440483001307909050446321717034681022078814460042824644066206650245753779265845401069842330020876950331849102775778709091819492844128300367775032152845821891339299145313180776991328438506288312254
-
-theorem p218 : State [85303,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 131072 :=
-  c 33 547451522324117049149605049531644222056960088533032605569106988377350684366940584305347463004099937480978726898416978079761052121940190228241259788537356802860137859359400241565628709513775604099913021141453842280290466609801467139881919315983207973824062138211944481252351594343638360747929534
-
-theorem p219 : State [10663,8191,127,103,73,43,37,31,19,13,11,7,5] 85304 :=
-  c 25 170746608191246766410405286326686681856393923508938352002387371897824085699782246379913426679302181241833432697557222557178940937119484508334972049321705134499531087645591490836405810080048974433368693192335653058439304329348050055102
-
-theorem p220 : State [10663,8191,127,103,73,43,37,31,19,13,11,7,5] 74168 :=
-  j 79103 (flexSplit p214 (j 85303 (flexSplit (j 90227 (flexSplit (c 15 44182752117340871942832173172443567750294787284434150888533950) (j 131071 (flexSplit (j 149503 (flexSplit p215 (j 156971 (flexSplit (c 26 44077708745888110430380676785610435206130055376428867276959678) (j 195071 (flexSplit p216 p217)))))) p218)))) p219)))
-
-theorem p221 : State [11903,8191,127,103,73,43,37,31,19,13,11,7,5] 11904 :=
-  c 26 12970627549969839226559855830597155547527157575908924554031006880413783511236927441043866931512325296541006703596851369272207879590242496726108262161954755151504271470526
-
-theorem p222 : State [1048447,524287,131071,25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 1048448 :=
-  c 37 1024435196750216368247771285915285131371609469847538210537319812687485232812921344637080689108322322520964047907427236586073139325522116402823952638133123521694834782991392471795026146582014520221165067013434424930021133590920598262337768555709295199305168715891658180620310460972897426799997048119083993604502961491181134902222952597607794077475236382358372203874799704727038333926723593308385029602198814854281134409960219815515672778836780666669438175594428013634950627124950165447195795570669730491923635297232090004010809440272441431889720992466617870356379618561422635646830478850761368547753243566512254118654652622113628313350078
-
-theorem p223 : State [524287,131071,25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 1048448 :=
-  c 31 172977466629155101113004367595066748258281710047030656660454554741176313196680782681723192602025492938147184141207456429836500754941260435525770511567845703087961143318712076663300132982507506618631737577749697872946032908548677781893330275907650253765791855448344249483007045649063733755096505272287721667640773440488606363957899197093405846956291922990933753851453760397031742324661452945061834195055484334014
-
-theorem p224 : State [131071,25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 524288 :=
-  c 34 5595001718400806557527148785040158071007861629895577569859208768631117059940838785857517390283121051428637456468590825558678019328569718843762641462602383989168755759408418251829997512457437957599745998383005276895490030554497847618432958
-
-theorem p225 : State [253951,25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 253952 :=
-  c 38 622565636943342833327191082889307539527315732320999676190912073017202849132103540818519816881886583147670822858579148490788088306177281129547526583446446984935098614233430377215391093737909693214483245482511379759613345104088616746207051119687334150870690671278779403512330185208294190205943390486276473999797912214777417575070835338495628812025885909063983408081583993095629071746781844798497472662214911522523999624196919191351995912560378708716804264283867278524762617251237756410309422289917494318264456135571764199180702325946841147137958507021842241668349395646508990
-
-theorem p226 : State [25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 253952 :=
-  c 25 5747945790507062775989491271570474913843443839737091985086264725747585190061434034212442386014622310702757080212126070370786825220917705745298866499743678
-
-theorem p227 : State [25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 95231 :=
-  flexSplit (c 3 7038) (j 131071 (flexSplit (j 524287 (flexSplit (j 1048447 (flexSplit p222 p223)) p224)) (j 195071 (flexSplit (c 18 86112025442934698298708945758412738136411534675045317865406) (j 196583 (flexSplit (c 10 247064102306311614) (j 253951 (flexSplit p225 p226))))))))
-
-theorem p228 : State [507901,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 507902 :=
-  c 19 2558006587960767408788269238334951790847846112458486010567063531041458376737322481130358957692580402753234326682183361167165939408034328510
-
-theorem p229 : State [4194271,1048447,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272 :=
-  c 26 1621328393758704052580015602586045166799061487913938335181816473977924279489910337936238118647699047708344288367061162358979807787066864907535873933591566980798633208766
-
-theorem p230 : State [1048447,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272 :=
-  c 37 65564122682210404902223786064500781602452050053032325027732569166396650213994412535119860968356789862932738826445235812003864846497196032197714825539505387783836444321422131929120109439555836365411577730386812209395659926170990930283537675258249979433111769071053565193995801028858394836788797041525193991723373598020774835636574046198097040126702254188695412102708278399493162213132428427652619697076534678089702930668481027328210489780463540576814229800024096773970250822144383431025910444011712477864946989518485872183843611020672768527465062894210030184680678869265265849718661928668564014884176994565239756169426993422201671089123262
-
-theorem p231 : State [3348481,1048573,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 3348482 :=
-  c 23 5798707538383188186442225343401893776243714790478308471176835066839147443366907501403588750190856747634936297790899717592135251068047347178608277527162814
-
-theorem p232 : State [1048573,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 3348482 :=
-  c 33 44620629702794690226747034528363137673105610292461626981030112296538667451706701880524668892631113792916138103546982153873572227578398773659813787644087408383972460116195990643435740605809258387486289974842538506579237364633039155467194092571791279799495557994171500186689598489091783828685296760757180023072815329701234236246384258924235815019381476769386077961202767867835463807964802896686282886348732499481972249688540425024723024099913561643319428329108178550757955997647642686739921063529061854530192453916218303352717606523012955426589152126369774211491244605775216147054853040270438122444580569244269324855122658112937693274865587789055017763674540002682205695712620478
-
-theorem p233 : State [524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 1048574 :=
-  c 33 1200267334549529694022666105493753707939740399218752177582487852714288963638717251440025097137489745985943049616064994419678239681443640255022135325688118511319524000905097086794842612097798344247897878299247724583663626946430768217321913616498435828211244241906474216241202038072246283733060407358572807378078256040839648467187868140650667765956979314573891030196173650818744765593620078915518
-
-theorem p234 : State [253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 524288 :=
-  c 32 605168785815999100975351656078237639276852343452620806488930061739611731463671835046217115073559238813393931033123419488363004942434956753367977599984275068829757659265310758870278956235370102331313005895567606158192574
-
-theorem p235 : State [131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 253952 :=
-  c 33 441899488277727127099573748634366203768992032435558224239502029406661578630806032857898306767118397107190749438494853622788565263542325682688645872391235363336271762194084253077699453186571772920807014123896556773557989390998008188995401811396143046373132752993211270622284636350354183649969664065302125778959383552484952279094334325097706172020603628640307729888948894528056962590775018900196806657930780172546698986936690995783135513173267270733589552620712886470454071899009016819987964796032934874582783813948588091296048226507386649195825039310243475466489025795813006597967820784029664279155050626684744248036180060554111505434256269998810537515772971659600193081078605267748891383491602011817504702
-
-theorem p236 : State [131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 253951 :=
-  flexSplit (j 507901 (flexSplit p228 (j 524287 (flexSplit (j 1048447 (flexSplit (j 3348481 (flexSplit (c 24 55068558075669590742029162198839924138676389664801081250274967716469476050717827749867454) (j 4194271 (flexSplit p229 p230)))) (j 1048573 (flexSplit (j 3348481 (flexSplit p231 p232)) p233)))) p234)))) p235
-
-theorem p237 : State [28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 131072 :=
-  c 29 250889589666030731687636180957718790976239448543485017119076810735628715149645971854623541323847018034436851463762789579800821534500530562201425374795591798537395452411458682651721380166486454206
-
-theorem p238 : State [63487,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 63488 :=
-  c 26 22119880153756405975077946082061343351144465910007717697285289702830673551066292370385760442632217012231535977487386371990907667490306431155514896318
-
-theorem p239 : State [149503,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 149504 :=
-  c 45 8072685416079703197465146847230090030719611081932238437332064607076834558064126872212900532787498860792459218112722980675370855505573800880935678264469415105780688248697493083171512106476356180389939814015858516157162118636315151219890539771985478860748770712848132242462787756028837906835421483690961713329309558049461487820708827000611796178820005588680194011215380842775899049417170908224234111002335500974641594437029952668710332015919531798707556543360958
-
-theorem p240 : State [507901,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 507902 :=
-  c 33 3096537764602082482830938301600630615240518785023682607976140829939906490447091434532097353725566954738553929789367112462728824343117075895534810647928904200739931892174313289501408387775213285637684434829649922901444766574412647364865857458018185150
-
-theorem p241 : State [3348481,2113471,524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 3348482 :=
-  c 29 72021915665811967812835317722586690062160543676722759627228183613212612446779134711547451909084729513572051698347982059966707651007956931155222436494797951795417477260298252714923718253227983958260531456957076741564323812415700213395518230125766955029069816653745958532760472376384601590500582086009579683306362952487916052712242904538530343654005035426213727328564907063641738080677822
-
-theorem p242 : State [13393927,8126431,4194271,2113471,524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 13393928 :=
-  c 39 150033380867210111065063279546491633388225500561000088220689389687854685544782903277411019682530476850488393588374196404804134130494132078942227118477449652500738958677355906402000900880211139858894701645844916574921673399466646678369270680960048722382759218078821972063227437902978408966104319958414386785308495710844605441306285455346806095736059915811914585860410352881345422588206057779134
-
-theorem p243 : State [8126431,4194271,2113471,524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 13393928 :=
-  c 34 857661389035770245783596482991122694570499277755631357745715819907972497446633463719277873053540936392371785218103195226019126933068568821505942174246371634348987260120258480197434634060336335975440057209903697700217179503214379216386709964818239304126448569776775460109274623896128660170883678960516294182913302642140869359585711784068674271840217775147275578745760407055439551741014845316447161640174989380270524051407586466878618788989386636133319149644661260822561979754861292044319874229857577092665942754095013983678398
-
-theorem p244 : State [4194271,2113471,524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 8126432 :=
-  c 15 17749736158376995549060230973141756894221012971760825365554495221824266445297820770015894450434808470123495746151856730046
-
-theorem p245 : State [524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 524288 :=
-  j 1048573 (flexSplit (c 19 55062855013217549250157494365098757009055708112385087647146969888571467773364921262108606) (j 2097147 (j 2113471 (flexSplit (j 3348481 (flexSplit p241 (j 4194271 (flexSplit (j 8126431 (flexSplit (j 13393927 (flexSplit p242 p243)) p244)) (c 13 1255754514306817760873990597676931593549647703998))))) (c 12 4145638067495544051986366)))))
-
-theorem p246 : State [131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 131072 :=
-  j 149503 (flexSplit p239 (j 253951 (flexSplit (j 262111 (flexSplit (j 507901 (flexSplit p240 (j 524221 (flexSplit (j 524287 (flexSplit p245 (c 2 110))) (c 10 60384822128574))))) (c 13 1013394841198449651646))) (c 17 146190972614814839037269728733217681342))))
-
-theorem p247 : State [33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 131072 :=
-  c 36 188349466536702583443450810888417591798491473806577689661273613962069021525641680880290837528622511875208113151666105818021212575715470025358796572327012986814
-
-theorem p248 : State [48767,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 48768 :=
-  c 36 14679756109791168247395471463503860117240904144762776070150686813529908284123254262057233121931853779325933512003824774716897115027771406977128242606698155287961402070061985285139286843744789345947834564022238667023699819920007185540381452268092876367288539239972509884055381643746927679454541763742355839198919918429414427373929283953588400263433986131048306933826371673914053236142044436964801217801964324505086234846762654835683977822874860515262
-
-theorem p249 : State [13183,8191,127,103,73,43,37,31,19,13,11,7,5] 48768 :=
-  c 33 268549381900692234318054463895478136339858525354260277037573454267920326865381056065562058957489863467902191621639425059383512826788293374101846156546314861839911141654027295540270125871889370121560737659347069834143509440613728799866430209452468083077465480151039839422872969326020591248405774833117456572259470854265759375166911460458867691544739546354470541128314011577560695957346703979341866381996978921419893726357751484956173480307969974543189995596267474364053587605496783655694854910475843430787531384732694146323095222626105775064269488355459034827674489930218274660130224840179676074111095585049709322766854569276125773297914150334
-
-theorem p250 : State [13183,8191,127,103,73,43,37,31,19,13,11,7,5] 28031 :=
-  flexSplit (j 131071 (flexSplit (j 253951 p236) p237)) (j 31991 (flexSplit (c 25 852586378897508891580531671047888279007032793465037564644049782136345440280712503320510) (j 33023 (flexSplit (j 63487 (flexSplit p238 (j 74167 (flexSplit (c 18 193855813167286606917140070315051277207577079487600521901539285634136141758) (j 131071 (flexSplit p246 p247)))))) (j 48767 (flexSplit p248 p249))))))
-
-theorem p251 : State [566911,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 566912 :=
-  c 31 9326926625071689713213323985836970360699663023446194250036100301167960340191359541185047809253937974788447151204560716308381036374758704929887335489106290030974337968547507204780942187058449232051308687732429913226885479317238432130084756444980425253060303185786664440313824208409081113383674789546189772793637368411563521575674127806866553047675931697697145931282485262162136436658825513138718955755372980602175786830901887525546938782038692935368819811272585550028417315631038
-
-theorem p252 : State [786431,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 786432 :=
-  c 33 3795885745899689964950073888164472609614739922254472697432718473254958480117958960523116238686250896736255698896380463023716557076104396858212526769451839730505746430994538293812450327816249821014126747959774757553833045458912840891016136418391321091253030265517735843809824177670126457142540963533152001509456979232101451802963577860552752456695438378608034333968204194672706859317973717394084932943928326716551178929034120692564470015230390648317193544883393675227517187506066662361387487874335431536936626369422995387250191071860789189676843188986255673038974899783084197858438395757817027677393309079801934495988087285663220165292227128561886597266095482029485490063370490003946650427370801499780310958545301438
-
-theorem p253 : State [1226111,1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 1226112 :=
-  c 16 58671557305795029608045214847590712509172196938246045978060917528062328657423262333768370822806974
-
-theorem p254 : State [2729983,2373247,1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 2729984 :=
-  c 23 75666480848520910448116297688652364995457591417519676905625939400472894832742704296460027032981587724206077642390639815170214930387749368552931213409720418643002777291512734488124497352637751267467009236512514493902782
-
-theorem p255 : State [4194271,2373247,1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272 :=
-  c 27 25279837468575372231924187140554100049582381298738217986632721274252007278589559426035855860200034116159383168844932086570605892053311282820855342065199820545321827774
-
-theorem p256 : State [2373247,1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272 :=
-  c 35 6165620516024537541034606222558530637387309417758909232804711712943806709132001072032431727178837236054860576852366360114411675002434302323947374045494127399725965205295162195434726627283278464472126603969022187262873212456621270442767179450072359339584582699951743238014417839752360871018882367460926527053654342529607793656781592238328454757605162781204932772543191031540315245787312798790332025176205012811929884380126180109642412961167445240570694270693078837081953582106149793124034356739742764967640834857171679185540973893667730823713518149083322801824916599965616782068278005491330541548203966
-
-theorem p257 : State [1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 2373248 :=
-  c 37 182765344887682290763857543864320932729999808532401922333878139673728163603302509210049118304143574175219392248972711877940805212902558639313599849651799083882424156742795307276881994370172506046602980066188135842598783945662973474083784447784354241114818201416526985955426685476022731103443867857960798584626314087627649846559680937230578740454449676691128194125053147707164400203825069277085581500546084852859041464694219213068402611053194094199533380885945869286728343503366251230560111098259575811922582686026779094214975719386523111767376067596418327258528793204637784449666631174248269524002938258214714604085654140509293745596765425957321436845924951818380384377299900559294
-
-theorem p258 : State [1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 1226111 :=
-  flexSplit p253 (j 2373247 (flexSplit (j 2452223 (flexSplit (c 2 110) (j 2729983 (flexSplit p254 (j 3047423 (flexSplit (c 8 7557762481654) (j 3401471 (flexSplit (c 15 561488401277712335722753690431422) (j 4194271 (flexSplit p255 p256)))))))))) p257))
-
-theorem p259 : State [524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 1048574 :=
-  c 30 1424652485014786277882905764519503953813595137851587878909958195191304353824073202895202549227919369901177514006017677695300151765544957153262589230326105980505131764295293175762602040201900684028629809155358995538816811466526563138270064434051414327709378363629574818312134380781561234176780563991659773809468163138221395144638
-
-theorem p260 : State [131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 524288 :=
-  c 27 504477844076034565826106800179118903499880686971427715052617924337928765131608016536305379984630430018825662
-
-theorem p261 : State [18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 210943 :=
-  c 36 509475423432704150846672586738299682426747693242333224962277482311324703450742730140075935626439678639887979235327431071389801088397291079074557175470840324398596653313937091608463726529418964561321184544650824316210930084184732710041711620881462649307784845953442800616862518117539166211193658825623715234918369046102990183149710180165751523959288640364243028704930766307808856813610737399720009797403341342074456335998246458681696614084044805601016063706275827111650308991836280725682061880037230237098663092510205545387371247336960028101406584649010316013901513460316077943405577663998674716759400123313915688802962988391054029346140850863603564570832373727226511128279234463754709165564212444524141410159935361038122487
-
-theorem p262 : State [18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 131071 :=
-  flexSplit (j 393143 (flexSplit (c 14 80367957920778469392574493092017347591988389576182) (j 408703 (flexSplit (c 12 557664733287059951111240526298614) (j 524287 (flexSplit (j 566911 (flexSplit p251 (j 786431 (flexSplit p252 (j 1048573 (flexSplit (j 1226111 p258) p259)))))) p260)))))) (j 210943 p261)
-
-theorem p263 : State [19157,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 19158 :=
-  c 27 1737217262975729716403081447614790475837216613672103889880620780434393515428025872535560618919311607007268717971549246367394473216455704610270044554868209409101709993022391578558
-
-theorem p264 : State [50221,25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 50222 :=
-  c 24 4653006083184442399314483370200918181982341134502504740677044173455932513838961115047816708709238577544132117503123699764526526
-
-theorem p265 : State [9642623,524287,131071,63487,25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 9642624 :=
-  c 25 669151728977118881161809092382460812544426398936222436631792445888864274349058406269767303122982855005468163241430808961724214862738194274377662
-
-theorem p266 : State [524287,131071,63487,25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 9642624 :=
-  c 45 332448228366176255384657348022023754494650304225581150162920640458554239446734865984423265581460546071973809989698911400189990277129638610649784732821496650307095667714816915022769102799290244863327286971693432066964097547252328564846830465481634295169028339323150125888758181975206773330437648054964115538728952688730718698035148895006705040684415018839625777136976620387662613857313302506885606959852067522280289558885340117061773279840910147399783169153909567954033324532796003772131338032833165210990196073854533415201110290141599048491087870036793097952968479196317390211736390891601005422462583840322860722100240622423992397781622955349092838105286394872271204286
-
-theorem p267 : State [25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 63488 :=
-  c 32 1235689045470203408917347139199853094784004144654050328834791957818304072493023720856113187278427264747728936081004665181889079874644841215086551483811361961051626276197001475449789475775010024087884070009526746822146699069849437928523550844803810671924216105618932921147342124008796208392847056178969065779134
-
-theorem p268 : State [25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 39551 :=
-  flexSplit (c 8 14761323510) (j 48767 (flexSplit (c 13 74670543089422239648510434901801836474302) (j 50221 (flexSplit p264 (j 63487 (flexSplit (j 131071 (flexSplit (j 524287 (flexSplit (j 9642623 (flexSplit p265 p266)) (c 7 14745034174))) (c 21 12410108504829652786954220603688049455315370587628124451748462981959034597310))) p267))))))
-
-theorem p269 : State [4194271,131071,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272 :=
-  c 37 5434640370764330540214957992509225693470796456539063396953970095614770224588443766614148695830550241588933378675495793705278619951113679423386031936117030318163220537959292045120653531389108698034157214422573682961473749010650206886261392823292733134139708183294263255670722822761465675585967850230507982994507989232906174
-
-theorem p270 : State [131071,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272 :=
-  c 33 11215198385015399250150938586660700448020604649184622495777537202576652807502923486698258862585106518809196443457144467795140287548787750015526368205331729901700740225703849460727636479960784748922348058215367867099747780320807141146669370590933627418864385495496738860332819671415334025790958667458034848828599665528749673206143908189180243371076426794076650982080100165038592731327765966574110733337446569055685668797641399340580988253361566380177637447383475367246067680079324084289751744890433279140327751819460080719649869340094144232522845849884960646938768066117340823722572193198014
-
-theorem p271 : State [507901,253951,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 507902 :=
-  c 31 18754177183470361348331349313279069179816509570756366882060178136588148526017718353941181184491850921118929718544842701815929881093802553415198481003181445747155532392987431310487334649251499119763925761046128529699063345740410745274498102906372154810935374656455870985749830306738833469709220240262562480607839408011736822368870562752428090210393160731299057118066514124401212523477852745662
-
-theorem p272 : State [528383,524287,253951,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 528384 :=
-  c 27 139729435937195563629605623614063481358573541914231611326449301850451748595306421382519312385467474020550310931754962529711299654443370241483526433456334184691929932078023808968205918684448507991467105069259561094760775491232056511438973553904657149619904158487129843233439168678589337586203390787206550813243117441632260641183058328236560594347472294148510419550437613333394205962174
-
-theorem p273 : State [524287,253951,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 528384 :=
-  c 30 105121233030937156046152966219704886324471867327231708402083832682373442014656484192941894218490425079269023455265505248994320318161239808367212084840908654313646498928350594917406490876173352923784143671366611245769171474979311891854713174350248420066995469780164860075263221373743820608461099665325823842352384175134910838979558614135945712824254
-
-theorem p274 : State [52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 131072 :=
-  j 149503 (flexSplit (c 13 2300136700638627517388071953690754550) (j 253951 (flexSplit (j 393143 (flexSplit (c 5 450038) (j 507901 (flexSplit p271 (j 524287 (flexSplit (j 528383 (flexSplit p272 p273)) (c 8 60462131309502))))))) (c 17 2452645557994485398465864888549182616379322302))))
-
-theorem p275 : State [63487,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 63488 :=
-  c 39 253851097948642819687103318785151360572116283147479226645431750053799197508824538283569055292319232423502505415704177110993115046901003860630728624893788540548654483730687293860338903949746394953172445925450339923416949676943901331517378722005681478817672709310407442993149879863043428019434487974801852009976015996921082724350970441955872463146944276127321906217731485630
-
-theorem p276 : State [26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 63488 :=
-  c 35 17187170435324295682926388765644707290146033992089948812378071800039356113457717809260016777763438235152707583346772118203567272213439231288372911089543676657228051289502676332741833331780901124914888819810417847338002664749479919273962780784127715734555941578006639663595508167336969456974747615964589174860699939941759922864732182816315123014592083401277322146893883591643798000031458687322994950955859455202115622563946284418513845359037480535731333520664794339188126054642957852769531888198870660216699401673674331078074931323399291191699252290891663656343743372955105017572155511469181988036098824415641883682850258784065494971081025122238
-
-theorem p277 : State [26573,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 26574 :=
-  c 24 202666159796289641190644150067346225077486692238683398761210137956487773643002929928671990875102118482158463085683122760978459852706654687016504096264173679365204996030
-
-theorem p278 : State [16381,8191,127,103,73,43,37,31,19,13,11,7,5] 26574 :=
-  c 39 119008411061844429117907684122562019044623332974860104293248134699048164988771008453224849477096153948077365333805465778625567495894933885500064044591194938901275993291969425582715237349300861097645792487785114606063140392115329092455192843035579751559201407503776847748187467769209130749668917354579563022359769707496782371973054268216157783376905206383064642388323911238304738592245486236913269885132459988587276320600862273002263644392104199712750825138224061530038072187556802528955868354436163485295359998938267495325837415465160474846795773197580677250942501582242013257895559959220841075436875055943400416502896945524670
-
-theorem p279 : State [16381,8191,127,103,73,43,37,31,19,13,11,7,5] 25111 :=
-  flexSplit (j 39551 p268) (j 26161 (flexSplit (j 52321 (flexSplit (j 131071 (flexSplit (j 4194271 (flexSplit p269 p270)) p274)) (j 54311 (flexSplit (c 8 483706426850750) (j 63487 (flexSplit p275 p276)))))) (j 26573 (flexSplit p277 p278))))
-
-theorem p280 : State [18541,8191,127,103,73,43,37,31,19,13,11,7,5] 18542 :=
-  c 33 449075181908219255343255576367051756116836697609078340901654215918022024514014770566181263471370358884704148796404595398380069522225943970114429213578367062901783240900576998259450041091742742322268980301689646288404550856098765040720922868725932598738323774662929899512707293423577125656641511422018009153895657805651366139107292897943148796516225944875434590607449291552253978172793162862325328112221146770028408614936158241824457553688362430
-
-theorem p281 : State [131071,52321,50221,26161,25111,8191,127,103,73,43,37,31,19,13,11,7,5] 131072 :=
-  c 46 15347500136482425446343050135461731816794682080610254088600971640631320201427901861096285402581601725253886998941917462373633192309130393174230215695772550253363618890447772287177977448435646814181366676095734949010216057684515066113796684886919674852434771841694358641967151499218705961664028133381578974527471118654673245348973925894854412223247312330817886954763061466280793949611863149460125722477721079590863213568468136757657507919308263130727389986065342267295118150456607087739138769567774755241944562085318381497861445814582656331710
-
-theorem p282 : State [52321,50221,26161,25111,8191,127,103,73,43,37,31,19,13,11,7,5] 131072 :=
-  c 30 1286059012892966369608549002081907689245302280760535275974135499988205141399939290031532147061646512601994249031260375627814655558237425867660061481954715924878220008891679356626717823768900990655058442812193378745730630243586980997703834247011394663321773350962414154843579094973270813083554167269117712988191569943317114265698395123920056271348131246826019221176907224793338683254936551973845236182974
-
-theorem p283 : State [50221,26161,25111,8191,127,103,73,43,37,31,19,13,11,7,5] 52322 :=
-  c 26 2857830291758068385571443887873465141070324046235355811725435461815016139157427674368517557769917576316958168297847426522296926914880215839086011048432978703527473049876545321607792292447321586203925150345233766373623360521942866889115692990
-
-theorem p284 : State [26161,25111,8191,127,103,73,43,37,31,19,13,11,7,5] 50222 :=
-  c 32 4310807913028616052488816599564714320694620495444643929173620515250458681522151468987684767736559828442047523699713800070700857785336508336777572881974074682551948056907077014039402202056800762202047750812510360868134577929419831305386653109271505757417273425980472662504553271272405767149086236929166880187518433877345138320534127415175630584096367762306326148224264493911740494753838471525563814059907513094761290257170272987770909683129163745925988758630882209754368445909826180202166250011580654420806689381265012796732177735179341418872890938141437886
-
-theorem p285 : State [8191,127,103,73,43,37,31,19,13,11,7,5] 25112 :=
-  c 45 4916315334252066531080821521676852552209523449783529780819141573866659622813462553333153161571696247872555723271286649617852466815536449774493424613573307239956653615879964970247819063967250211607687920063073865403975845218916754074659102142266778667678747249522835899462385993086197055365558596540894027889025010944804219635442413830473903348800210229453744179947403450600658710690542452110782398
-
-theorem p286 : State [8191,127,103,73,43,37,31,19,13,11,7,5] 16382 :=
-  j 18541 (flexSplit p280 (j 19157 (flexSplit (c 22 6837067566514658363442185842858423959711215922430303928735120664450434203213820128391102) (j 25111 (flexSplit (j 26161 (flexSplit (j 50221 (flexSplit (j 52321 (flexSplit (j 131071 (flexSplit p281 p282)) p283)) p284)) (c 17 437566589210005083241799713215205087801896745593548048090623890945329211506032126681935806))) p285)))))
-
-theorem p287 : State [8191,127,103,73,43,37,31,19,13,11,7,5] 13183 :=
-  flexSplit (j 25111 (flexSplit (j 95231 p227) (j 28031 p250))) (j 13577 (flexSplit (c 22 195863675430525206484548774902127725517483336145633366329228038724715802558) (j 16381 (flexSplit (j 18541 (flexSplit (j 95231 (flexSplit (c 8 14726164414) (j 131071 p262))) (j 19157 (flexSplit p263 (j 25111 p279))))) p286))))
-
-theorem p288 : State [8191,127,103,73,43,37,31,19,13,11,7,5] 9887 :=
-  flexSplit (j 63487 (flexSplit p207 (j 74167 (flexSplit p208 (j 100447 (flexSplit p209 p210)))))) (j 10663 (flexSplit (j 39551 (flexSplit (c 19 285245924385477063515388319700021182) (j 48767 (flexSplit p211 (j 63977 (flexSplit p212 (j 74167 (flexSplit p213 p220)))))))) (j 11903 (flexSplit p221 (j 13183 p287)))))
-
-theorem p289 : State [127,103,73,43,37,31,19,13,11,7,5] 8192 :=
-  c 30 62863361096080066152765575236865442725578154678411540068339554902379099569522826648503960613184966111109186320488826928147815853215821362059291821864389644864326236308865251227424745323292026080615369410548206529446608480555693041244037346963686795706646572639727494453366289366097403837325771444430667837618190722986325186374733995405313144795751868684752921370807225654606529239019374005870542235160656574414746183326859466578268172901629132629910194762810831140452098936222176520984595981614069327945187011299631641842969489701246402000023486
-
-theorem p290 : State [127,103,73,43,37,31,19,13,11,7,5] 6277 :=
-  flexSplit (j 11903 (flexSplit (c 8 483225390510014) (j 12553 (flexSplit p116 p117)))) (j 7873 (flexSplit (j 9343 (flexSplit p118 p119)) (j 8191 (flexSplit (j 9343 (flexSplit (j 53147 (flexSplit (c 1 13) (j 63487 p206))) (j 9887 p288))) p289))))
-
-theorem p291 : State [127,103,73,43,37,31,19,13,11,7,5] 5503 :=
-  flexSplit (j 18541 (flexSplit (j 79103 (flexSplit (c 4 56310) (j 95231 (flexSplit (c 12 265353148280203044770803646) (j 131071 (flexSplit p106 p107)))))) (j 19157 (flexSplit (c 27 3036267931653159489332409787468681240133010022396861168210576141765803390) (j 26161 (flexSplit p108 p109)))))) (j 6143 (flexSplit (j 13183 (flexSplit (j 131071 (flexSplit (j 524287 (flexSplit (j 6428671 (flexSplit p110 p111)) p112)) p113)) (j 18541 (flexSplit p114 p115)))) (j 6277 p290)))
-
-theorem p292 : State [103,73,43,37,31,19,13,11,7,5] 128 :=
-  c 21 1792272733149535469248179615998125935722427617359823007754991099370948268272815175707064761790
-
-theorem p293 : State [43,37,31,19,13,11,7,5] 61 :=
-  flexSplit (j 73 (flexSplit (j 1031 (flexSplit p59 (j 1117 (flexSplit p60 (j 1663 (flexSplit (j 1951 (flexSplit (j 4127 p81) p82)) p83)))))) p103)) (j 73 (flexSplit (j 103 (flexSplit (j 127 (flexSplit (j 4127 (flexSplit p104 (j 4943 (flexSplit p105 (j 5503 p291))))) p292)) (c 14 4461336240189252524469557602774974))) (c 13 2284194729129509739909967284486533054)))
-
-theorem p294 : State [751,487,73,61,47,37,31,19,13,11,7,5] 752 :=
-  c 33 2155116287047013037597922177814661030557939875871277622242477082541471963381726362936659576754131180754624422397110472523523668234810125999247103565533734585892132170011436708119032146023488852618020384702
-
-theorem p295 : State [487,73,61,47,37,31,19,13,11,7,5] 752 :=
-  c 50 4023238487053301951916267586898954111822000578739610386741791246542578836534594185945252751201751529182421990128261407406383181651781767647539391209244858173584571939524324821541889380696287784047875985575650708394369489612113584142728659634337645073767811652786491950673884231905966431237699181787788911261894574843197817211712845557505159004601137881085423410202212165407775502105819391774571766525823294502186180130347551803007948714177076744830093376872487256581789096760035894793851720166080395760392897161379595405224473226831036885508259262
-
-theorem p296 : State [73,61,47,37,31,19,13,11,7,5] 488 :=
-  c 42 570971364496780477232143380837102343185920046423620045728597211804702349004259032560079218713756086410167833674827189097351391706423621185577217016509560059208875591177398267725746418336932357469892095799317612636760152248178860713645922761409825789348621762601790065124514569441838015522150857217323732786116464589647187755334905352138866226207443873932203796314364577515715575202705342
-
-theorem p297 : State [13183,9343,8191,7933,6007,3967,751,127,103,73,47,37,31,19,13,11,7,5] 13184 :=
-  c 31 2277072278500070650021171032419740914485899832891808459225677124978185361875334969756443292484413483783071328489150808602541140168457311965112262239913007422952967646537781766941807287181581361866766135331569320576283320301955725542382367653902254885352679529113021527492844459869180300678438836301492001779695869737147338451064626214288226263907444368958113958117970057989241128080480037180689220860681825900416528586441535999212277980770543700547920009790361433683930116030
-
-theorem p298 : State [9343,8191,7933,6007,3967,751,127,103,73,47,37,31,19,13,11,7,5] 13184 :=
-  c 28 7016891684275466400592101458432649085341569224389404531183508426382846611177435302842123610621757812556088897424380234089179632463499503653119489575171477914745390963894231418621337426008635679882786836194071811335200955830668162350848062010769114742998772607243050054420567785542791575314852659858371537822858132608662961495634215658109703867672470848859958522034981689612310392855417297421423849320795563023674153287463112672621119644889022
-
-theorem p299 : State [8191,7933,6007,3967,751,127,103,73,47,37,31,19,13,11,7,5] 9344 :=
-  c 18 30069214595705398905467955066942799677315504598809872547911799743742461250019166411163601090088234942
-
-theorem p300 : State [751,127,103,73,47,37,31,19,13,11,7,5] 2341 :=
-  j 3967 (flexSplit (j 6007 (flexSplit (j 7933 (flexSplit (j 8191 (flexSplit (j 9343 (flexSplit (j 13183 (flexSplit p297 p298)) p299)) (c 7 7610510041022))) (c 13 9356056783279946382703315775320087064510))) (c 13 1252763172249927062287045892214712893838240509886))) (c 11 17018577065611644585339776958))
-
-theorem p301 : State [823,127,103,73,47,37,31,19,13,11,7,5] 824 :=
-  c 21 258292658245116407919232504218684657505690182868788443304616246705614322534568477034696083570112324562048511934
-
-theorem p302 : State [13183,8191,1033,991,127,103,73,47,37,31,19,13,11,7,5] 13184 :=
-  c 34 2306862573029215549246086030196846375817022879678428992165791419805069591210787321375754098198052867531409258174736793550660890388283299712751557565262318183277203798173206662219118766483292408719366865955451886807630915051813792700734198020643490625807261609477467560199356950665572526161478548095923396334836005678121269293842912358841118169108203702022373530715033463239865913125092246833081813039083044214185533899906065073224481389976246078437469240011066500132290465383374993679390100196462714323023481799752123837472998475489073304537315611421823798300369654756808757715776738808160645418075290000964508996449323380619231399008367846366539149246
-
-theorem p303 : State [8191,1033,991,127,103,73,47,37,31,19,13,11,7,5] 13184 :=
-  c 20 123165659779449210527613344620221857716542492974888339135984848820353349651568689906986202789739407077310
-
-theorem p304 : State [1033,991,127,103,73,47,37,31,19,13,11,7,5] 8192 :=
-  c 29 3962975163877690407683266394304628784743480784432761494738092815121969300646342763668273567520700791053640870290478106717214261673040402651834149766726147357756235493096977909846282950597766710776829154632697475028593474032670951898665736155244709403678765694363880831273573848067490217728646360655451475612950008024133375574230604777016126979301079583043787496705748926
-
-theorem p305 : State [127,103,73,47,37,31,19,13,11,7,5] 751 :=
-  flexSplit (j 2341 p300) (j 823 (flexSplit p301 (j 991 (flexSplit (j 1033 (flexSplit (j 7927 (flexSplit (c 16 306584713008056409027369012412478347152424382) (j 8191 (flexSplit (j 13183 (flexSplit p302 p303)) p304)))) (c 5 450486))) (c 14 69560740268548173299535719660990)))))
-
-theorem p306 : State [47,37,31,19,13,11,7,5] 61 :=
-  flexSplit (j 73 (flexSplit (j 487 (flexSplit (j 751 (flexSplit p294 p295)) p296)) (c 11 8695092533661602060217735937470))) (j 73 (flexSplit (j 103 (flexSplit (j 127 (flexSplit (j 751 p305) (c 2 110))) (c 4 56254))) (c 5 1845157822)))
-
-theorem p307 : State [67231,1951,823,191,127,103,73,61,37,31,19,13,11,7,5] 67232 :=
-  c 42 58936886698516042951057226863048067034100980316164395380093545496567231362964957546803488656052234668835128065312130804544573748791200285943243097839375440106931049755651459863659681239765784051935167822329577428332929442108094218351766602839207573858001307446569905592554499979190882213062481454429406386510132688075111133413440444929387317532706162852833540432419895131100283178369580546207277803336490219967516431301983444642565528827450085083614179386482466146786011068546803911661024896937492604563986451627935423568789104056033214
-
-theorem p308 : State [74167,1951,823,191,127,103,73,61,37,31,19,13,11,7,5] 74168 :=
-  c 36 73497459254406492239602917072148260620809567811138787815784818784233049481602659564412763907843734241410602722061780469806088522589365700597163716072336392220707946925894300965254398389438923012592510792841150860543397452672426791511430381603629897901306003336720331055597117589766515105812356886425534
-
-theorem p309 : State [1951,823,191,127,103,73,61,37,31,19,13,11,7,5] 74168 :=
-  c 40 482190800562125872760454023142474578798101346306740700461477732870800768915528917357053656004639860541653302822524933421558480123853431207065941487555648005195276175962117947836411186734001926245393892419008116222281814230851992017835937024341955312857821320304738366300302436368968270471173940244365787443166802427861391875528726028171978321347083181242245780905492380975454899238382150822869243671288647176978888338081986699326522290366788374858821566
-
-theorem p310 : State [823,191,127,103,73,61,37,31,19,13,11,7,5] 1952 :=
-  c 34 133655156817411968332989853527297493694729560029609295258386355264772555582842263639383195225376123926552381149930352222480868323162312708997535534599965586200939927716333740161456629020023942683116768023437776729986268426289292437775835860665976007028684144032541030846158250530868083781566
-
-theorem p311 : State [263,127,103,73,61,37,31,19,13,11,7,5] 264 :=
-  c 43 69490731111934464702166106115955936883757353302600409644085047882489037519793865155823315693881814439993361977715931930029774929654974931966859001383005176534009701097640640736079937666630332125118803332491056332240831471069757271310664894268464313815252708794954024294363839588262903736219263859163127819366037767303790533450502705002750365421382408717225228623692350596714266446787054798579643827692412846288838312625381122941554745065556875800596128661709533763858366
-
-theorem p312 : State [127,103,73,61,37,31,19,13,11,7,5] 264 :=
-  c 42 9326926540482931970495210541995792651890564843768874719115149153393748979572233471881421583841952157654803210645878702963231053639401810400535453221387046560446566330711012932669054368583211243560070915897677230115145524731442316619443735363562697307291709871589230601838959096297371985773533959420865269810920024120963324232540984234929717081630703410996713018783825989278751242097119831013521234061943180587947673771580908643384056274158799165560909817399975158989238111563710
-
-theorem p313 : State [103,73,61,37,31,19,13,11,7,5] 104 :=
-  j 127 (flexSplit (j 191 (flexSplit (j 823 (flexSplit (j 1951 (flexSplit (j 67231 (flexSplit p307 (j 74167 (flexSplit p308 p309)))) p310)) (c 9 60462099852790))) (j 263 (flexSplit p311 p312)))) (c 10 65373801470219251580350))
-
-theorem p314 : State [37,31,19,13,11,7,5] 43 :=
-  flexSplit (j 47 (flexSplit (j 103 p58) (j 61 p293))) (j 47 (flexSplit (j 61 p306) (j 61 (flexSplit (j 73 (flexSplit (j 103 (flexSplit p313 (c 13 1089193427894180668124795203518))) (c 13 18273557833036077919279738275892031422))) (c 12 35690524228851232148068260699172798)))))
-
-theorem p315 : State [5503,751,607,127,103,61,47,43,31,19,13,11,7,5] 5504 :=
-  c 27 103765074771621653413218289175295277105246577245456222760244164097388578098955655864274436779369717564811837204939133282542123950981411372304816088487591118408670452342718
-
-theorem p316 : State [19423,6007,751,607,127,103,61,47,43,31,19,13,11,7,5] 19424 :=
-  c 43 111069428387570379942790020805616892354176701235993159039332543615559191439707892799348588863520677489610757896992955287325434575341042618774308234726220918657378871615744036144666359804071625369080631702777387201793431778598720856493037216413861414965407373909521310911355847451177073137300128669925506091270614091142933803823298098991233143924630885644489031295182513807721945554487794012186893438413087875330755522744337513628133442001984516115726896115287594079763872865291090660359924607844757811485367904166575719652834516545301699072597556043299179583638227165132469939736521608385789479930524218443689529143230
-
-theorem p317 : State [6007,751,607,127,103,61,47,43,31,19,13,11,7,5] 19424 :=
-  c 39 18959097437759129501452822396775689688764626896697968704180682375414110884766531456236709169085165346124831689853236192919646198544206877582314675162535924714573147471438655392185151187698862897927685004369596596173271586572275593404802767312630060954997476376436036565095238077317784565521266723223080651329168781163436153407983825448662526726189393521249479446768081254100247604077634730722807965152785109909007678963438008663812888470463125427032806661191035823429048282064945460065641439819620231914893952969175479059593168993822072223483439092261231446655380716990
-
-theorem p318 : State [31231,13183,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 31232 :=
-  c 18 9758188275952205764430794162333949744131709704878948784067737334229852227700925003842831847433503200468300883649904890731859023753150
-
-theorem p319 : State [131071,52201,13183,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 190753 :=
-  c 46 508247072519490433261236806433585792865069894742233999799483115436201173797254687246183724562007079217438119358767485170689278004656263655855695885936357316058231144115136952093456469356987252751105000538849606873154731595672538160363934111356755672156694900361870035405227514587336779924213709424811427870789544207314395492649556099819497676994442549091786586505471476739047639968272215488543708521341848449449602979461082253596428459443019013247509113862448904512895345916978834510654533689263380793244872416786088658318025850692052587675914325663001613575351605140661995267568928919260191385902637525856436953756422595881486174632811737217858931099937916380002239616090370536556388316672877540124588970916488758222093815
-
-theorem p320 : State [13183,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 52202 :=
-  c 26 20464052703645232964313143457598313627003907094189711152708696012026578093779302323682461434813527575325093105764873383130189521754192080830
-
-theorem p321 : State [499711,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 499712 :=
-  c 36 882985665280648033303863486001139394960338407993329578809800914957993504196604996881681345197775438672654428347260163094169224478018781525699377464945611904915155185694178855297920099857978117969890637123749593228444433813490771264626879107872604964004908902490203446516825217245299679622857942803582670648883815803647653147868683942853324206357456674907015128019731023030781451088579790690683784319488768419465033074354080325450781320510966
-
-theorem p322 : State [3340927,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 3340928 :=
-  c 35 180231935625251896270783138063041224191770108759829610814682891068450723344451240922102231590494674722781741538008117989988451026149214036686354420988178314872869496585174052968652896503910169121297247795526776856073899355912794698670072607243454383223218668857102837230063580636382805312155972018646003003345574983186327176679234740938525125984770631956467168300217081629018018369332457638920794335860725522922398578177175387570759445217071907018469808871426568619408470915958541197152695881201619005374
-
-theorem p323 : State [8999383,7995391,6152191,4194271,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 8999384 :=
-  c 36 126279401217333085743590402239660107830735135995376975981263436137893607991717690816076083419259229916993934305374201479979630642018907635626366077873343524167203838564074921057588715440236699350467203695047736840784873612977372770793990705940587210468106238699384723931976889224937244699736718605956090952717118183791289185339844952069912947340720511248348434176150841950947218832855608290724878720768300345007218528437928086410502158009339551832257366585278
-
-theorem p324 : State [7995391,6152191,4194271,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 8999384 :=
-  c 33 13311779560499783152107264263697200921648033531034252296753187302659826921908334251515844167703470240930296843939001710407394000159416523128163458838746176497108599949437174951253377584852304243747694139492183191330026332446400336436198680184739844182205690939661784325930486346284031467651281321280542876097616971606182251376119031142242323746231042379454230708883348113290140668065681062756896322036883527113627197315819590849162360319280668529671750661849865205758896697809000176414599263390353305289563176756768990293950
-
-theorem p325 : State [6152191,4194271,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 7995392 :=
-  c 27 5835376531480461294840746186187956901182478885203887911096050788429944055205440494847493785046151026194618493845758823733485273771656799151304894580115227642821219685142456989418495784202423233922078410885663042616672901394671085149578220503755519609255600098886515705514361766357738955927406498266741004895137242726552810959925182
-
-theorem p326 : State [4194271,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 6152192 :=
-  c 18 297791004132997532931349267927296062888987782933443286447097148085070796044831235794417337303509417785381699409128368266754650046
-
-theorem p327 : State [524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 4194272 :=
-  c 19 28004131446282838061466754121824693265787644394190299111378652882340203266799787688738119614
-
-theorem p328 : State [131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 524287 :=
-  flexSplit (j 2835749 (j 3340927 (flexSplit p322 (j 4194271 (flexSplit (j 5863807 (flexSplit (c 14 1255748950690118324704854619400019616725160685502) (j 6152191 (flexSplit (j 7995391 (flexSplit (j 8999383 (flexSplit p323 p324)) p325)) p326)))) p327))))) (c 2 110)
-
-theorem p329 : State [16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 26162 :=
-  c 29 9864661996238393707146175655451771241846013057444026562320897332034252407959025274709827194967772286954588837625533879014061014164434827108099637059977957899379539964628983918589381947926876856894249848937792013861335640245648257978652064139904952359192887845992478236624569818936765397693934146055085836172734
-
-theorem p330 : State [20983,19423,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 20984 :=
-  c 31 21322425739917262033809740447965336383601693252798045579530640267317896368464593060863670887429597188132722916398026157282374466437627489189066055934942886470798098864463139429550875941111952322696283316445659787808688727832370573246
-
-theorem p331 : State [26161,19423,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 26162 :=
-  c 46 924771934653066556921410112374402112885708903586012097748629855618295102875089215562605141408857495391811550568746802563689393023938291297629958317265246426834388300611002164479191984414296656871754597282944035669460842985388643738052642660372771184299092758178024927090736356257524560724904779172086209976940044890001875067851280249437131999201637468220251907271122636909476090560579071724485864768139213007083055468771259590370704362308143315507662231787867920257315773292453094109752145298222443117601109056463835836829037491313283193393527801000334510064898992779132255871932899463028909513099286814274775323377753265932377599849526191690936498542779728129293164088710651411120121216336195201298570638487486
-
-theorem p332 : State [19423,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 26162 :=
-  c 42 174820130523299864779717798729410312325143129613744987174456281242049463335901250439226165368498964242258478703385229594242214918678718546949054430488734090157838177727035658322585767335543116060447984600140227515388459559011929859271795459294387815147263747621392846361808217572079596230689469337315493873700074606289866331174553558415418292430233738422958521340025353447886746322056978060991874870271182422302244396563988595307453676027870399534783175572077884851082739737890508143432251401127759152498466004631863018017850208256368417340292549303667421501448988147925734971823332752830
-
-theorem p333 : State [8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 19424 :=
-  c 44 462326163894677386702651893385423031275513275547718950455419861276788087433935123909794236635100884378025334579712656796837356248243520291667176229574037855503716477970110431950772640140415505401784070280163021021267709659634263685101890549494138404040532934981644961988190134782435011583885459578527445938421457120832074281412486864566633328183601043315879870
-
-theorem p334 : State [8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 16381 :=
-  flexSplit (j 20983 (flexSplit (c 14 8169310656245123739582) (j 26161 (flexSplit (j 131071 (flexSplit (j 499711 (flexSplit p321 (j 524287 p328))) (c 13 8695132994961055983812416077246))) p329)))) (j 19423 (flexSplit (j 20983 (flexSplit p330 (j 26161 (flexSplit p331 p332)))) p333))
-
-theorem p335 : State [8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 13183 :=
-  flexSplit (j 31231 (flexSplit p318 (j 52201 (flexSplit (j 91621 (flexSplit (c 17 41049184888481995929779424604806250590939388770250686) (j 131071 (flexSplit (j 190753 p319) (c 19 11582237301852669261417483985556931421841158597965238011552797028286))))) p320)))) (j 15493 (flexSplit (c 15 1167041034606761284201633449707237535222) (j 16381 p334)))
-
-theorem p336 : State [131071,31231,8191,5503,823,607,127,103,61,47,43,31,19,13,11,7,5] 131072 :=
-  c 43 1021963242428181801623382611470409188470520085012221764776490129202471684018682297264476117597843577583518842139178868572805652586793889579873587712492044739724493599059708452629832590854408130773552303148676453925450203696457769042903468502128362164627111590776750210707079336938668317786565638856199003780832968285807984515274406326384172596808969997148375929934359288259656728909612007674852116523879726411317489445211933484633340024189839139091304942589722310859692971981887533288056718336719765198101906263554947149902466605128301862143185209452788497345696853134217871352858381094910457544301152165266752761627664806478789641990078
-
-theorem p337 : State [31231,8191,5503,823,607,127,103,61,47,43,31,19,13,11,7,5] 131072 :=
-  c 23 277069190804670044966987051553015283288029912963596094598492561048849628455076687420775238983845047721192659890686881726
-
-theorem p338 : State [607,127,103,61,47,43,31,19,13,11,7,5] 824 :=
-  c 40 875011066777752123004904510466846166023372443854628775670245838472503851793232691718219275710394823145735924931080812006190919876191710849286232834166491708191855111640788230018396269992069788072740846129617042420062016651573975607530602971148185556553310436814215207018020460163516788747201073690904812379395062723047645001131090593881785058000415422205791457594766506271273063731209741271687182681275722588187330947679914561982865275088830
-
-theorem p339 : State [607,127,103,61,47,43,31,19,13,11,7,5] 751 :=
-  flexSplit (j 5503 (flexSplit p315 (j 6007 (flexSplit (j 15493 (flexSplit (c 12 146190983319091726313633651495970758590) (j 19423 (flexSplit p316 p317)))) (j 8191 (flexSplit (j 13183 p335) (c 13 5511195324488698723812005438280872825302985063094769132761022))))))) (j 823 (flexSplit (j 5503 (flexSplit (j 8191 (flexSplit (j 31231 (flexSplit (j 131071 (flexSplit p336 p337)) (c 7 118090100662))) (c 11 16982681613348189460972400574))) (c 18 13353472449999315893450232128047095255847061563414031814500560388326977395049910497214))) p338))
-
-theorem p340 : State [127,103,61,47,43,31,19,13,11,7,5] 608 :=
-  c 47 179979337261154523660139475610627564567477692214657920219768035327564116870263501737712203915151589890864633508266742113612900177176169762412085575621529787627534642668077401933646622757824776826465156560080033757397756412830622707024830596253853728194121568342268457086475801092187600030548140758943476377268653044054278075554631932243084455561696017705875358896917513652376122959512848652167453657798381943015639180248913414839519090712142380935753412394310674097249030389675553207592303810404836700094
-
-theorem p341 : State [103,61,47,43,31,19,13,11,7,5] 128 :=
-  c 26 1133282353400707526744565495553949663293034667456808724745188481248154627296442680192436638232026509473210473806393824476606
-
-theorem p342 : State [43,31,19,13,11,7,5] 47 :=
-  flexSplit (j 61 (flexSplit (j 103 (flexSplit (j 127 (flexSplit (j 487 (flexSplit (c 9 483697840877494) (j 607 (flexSplit (j 751 p339) p340)))) p341)) (c 14 557664730566994011396015870930878))) (c 7 944720310206))) (c 17 26081000878904974514274985013318612209433520233235319331791066308182561977416806334)
-
-theorem p343 : State [11,7,5] 14 :=
-  c 19 27944964655949407669290809667187846380246554746921520082792020505632841623118204693636706238
-
-theorem p344 : State [7,5] 12 :=
-  c 21 985307716292061853830920695368105105031918913881444801694438466513920451594840389506179420358835678474174
-
-theorem p345 : State [7,5] 11 :=
-  flexSplit (j 13 (flexSplit (j 19 (flexSplit (j 31 (flexSplit (j 37 (flexSplit (j 43 p314) (j 43 (flexSplit (j 47 p342) (c 13 642943658194435572496039105766398294881857479372734))))) (c 13 11582237296481080828543181101574080079708226522673862030418710884286))) (c 17 5522843970132197150136042510627672452162537219926594149937086))) p343)) p344
-
-theorem root : State [] 5 :=
-  flexSplit (j 7 (flexSplit (j 11 p345) (c 5 3603838))) (c 9 33239408029878336444166078)
-
-end GroupedFixedSearch243
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R3_H3_R1_H3_R1.H1 :=
-  OMA.ShiftedCofactor.target_of_flexible_prefix GroupedFixedSearch243.root
+  induction f generalizing X n w with
+  | zero => exact checked rfl
+  | succ f ih =>
+    let L := cacheMetric (cacheFrom X) n
+    have hl : 4 ≤ L := hn.trans (Nat.le_max_left ..)
+    have hL : Prefix Q X L := prefix_metric R hx
+    simp only [tape] at checked
+    split at checked
+    · split at checked
+      · rename_i impossible
+        rw [ht _ _ _ hl hL] at impossible
+        contradiction
+      · exact checked rfl
+    · split at checked
+      · have b := firstAllowed_bounds reject (N:=L) (stop:=2*L-1) (by omega)
+            (raw L (budget X) (avail X))
+        change L ≤ nextAllowed reject X L ∧ nextAllowed reject X L ≤ 2*L-1 at b
+        rw [hnxt,cacheNext_eq] at checked
+        exact ih _ _ _ (hl.trans b.1) checked (prefix_jump R hr hl hL)
+      · split at checked
+        · exact checked rfl
+        · rename_i yes
+          by_cases hmem : L ∈ Q
+          · change tape next test f (cacheInsert (cacheFrom X) L) (L+1) (w/8) ≠ 0 at yes
+            rw [cacheInsert_eq R hl hL hmem] at yes
+            exact ih _ _ _ (by omega) yes (prefix_include hL hmem)
+          · exact ih _ _ _ (by omega) checked (prefix_exclude hL hmem)
+
+theorem jump {reject : ℕ → Bool} {test : ℕ → Cache → ℕ → Bool} {X : List ℕ} {N M : ℕ}
+    (hn : 4 ≤ N) (step : cacheNext reject (cacheFrom X) (cacheMetric (cacheFrom X) N) = M)
+    (child : State reject test X M) : State reject test X N := by
+  intro Q R hr ht h
+  apply child Q R hr ht
+  rw [←step,cacheNext_eq]
+  exact prefix_jump R hr (hn.trans (Nat.le_max_left ..)) (prefix_metric R h)
+
+theorem branch {reject : ℕ → Bool} {test : ℕ → Cache → ℕ → Bool} {X : List ℕ} {N L : ℕ}
+    (step : cacheMetric (cacheFrom X) N = L)
+    (yes : State reject test (L::X) (L+1)) (no : State reject test X (L+1)) :
+    State reject test X N := by
+  intro Q R hr ht pref
+  have p : Prefix Q X (cacheMetric (cacheFrom X) N) := prefix_metric R pref
+  rw [step] at p
+  by_cases h : L ∈ Q
+  · exact yes Q R hr ht (prefix_include p h)
+  · exact no Q R hr ht (prefix_exclude p h)
+
+end Search243.PricedTree
+
+end
+
+section
+
+/- A telescoping rational upper bound for finite sets with fourfold gaps between shifts. -/
+
+namespace OMA
+
+theorem fourfold_tail_step {x : ℚ} (hx : 4 ≤ x) :
+    (x+1)/(x-1) * (3*((4*x+3)+1)/(3*(4*x+3)-5)) ≤ 3*(x+1)/(3*x-5) := by
+  rw [div_mul_div_comm]
+  apply (div_le_div_iff₀ (mul_pos (by linarith) (by linarith)) (by linarith)).2
+  nlinarith
+
+theorem fourfold_gap_product (M : Finset ℕ) (m : ℕ) (hm : 4 ≤ m)
+    (floor : ∀ p ∈ M, m ≤ p)
+    (gap : ∀ p ∈ M, ∀ q ∈ M, p < q → 4*(p+1) ≤ q+1) :
+    (∏ p ∈ M, ((p : ℚ)+1)/((p : ℚ)-1)) ≤ 3*((m : ℚ)+1)/(3*(m : ℚ)-5) := by
+  induction M using Finset.induction_on_min generalizing m with
+  | empty =>
+    have hm' : (4 : ℚ) ≤ m := by exact_mod_cast hm
+    rw [Finset.prod_empty]
+    apply (le_div_iff₀ (by linarith)).2
+    linarith
+  | insert p M smallest ih =>
+    have hp := floor p (Finset.mem_insert_self p M)
+    have hmp : (m : ℚ) ≤ p := by exact_mod_cast hp
+    have hm' : (4 : ℚ) ≤ m := by exact_mod_cast hm
+    have hp' : (4 : ℚ) ≤ p := hm'.trans hmp
+    have rest := ih (4*p+3) (by omega) (fun q hq => by
+      have := gap p (Finset.mem_insert_self p M) q (Finset.mem_insert_of_mem hq) (smallest q hq)
+      omega) (fun s hs t ht => gap s (Finset.mem_insert_of_mem hs) t (Finset.mem_insert_of_mem ht))
+    push_cast at rest
+    have pnot : p ∉ M := fun hp => (lt_irrefl p) (smallest p hp)
+    rw [Finset.prod_insert pnot]
+    apply (mul_le_mul_of_nonneg_left rest (div_nonneg (by linarith) (by linarith))).trans
+    apply (fourfold_tail_step hp').trans
+    apply (div_le_div_iff₀ (by linarith) (by linarith)).2
+    nlinarith
+
+end OMA
+
+end
+
+section
+
+namespace OMA
+
+/-- Two distinct Mersenne primes above 3 have exponents separated by at least two. -/
+theorem mersenne_prime_fourfold {p q e f : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp4 : 4 ≤ p) (hpq : p < q) (pe : p+1 = 2^e) (qe : q+1 = 2^f) :
+    4 * (p+1) ≤ q+1 := by
+  have ep := Nat.Prime.of_mersenne (show (2^e-1).Prime by simpa [← pe] using hp)
+  have fp := Nat.Prime.of_mersenne (show (2^f-1).Prime by simpa [← qe] using hq)
+  have en : e ≠ 2 := by rintro rfl; norm_num at pe; omega
+  have fn_ : f ≠ 2 := by rintro rfl; norm_num at qe; omega
+  obtain ⟨u, hu⟩ := ep.odd_of_ne_two en
+  obtain ⟨v, hv⟩ := fp.odd_of_ne_two fn_
+  have hef : e < f := by
+    by_contra! h
+    have := Nat.pow_le_pow_right (by decide : 0 < 2) h
+    omega
+  have h2 : e+2 ≤ f := by omega
+  have hpow := Nat.pow_le_pow_right (by decide : 0 < 2) h2
+  rw [pe, qe]
+  simpa [pow_add, Nat.mul_comm] using hpow
+
+/-- Upper bound for the combined abundancy tails rooted at pure Mersenne labels. -/
+theorem mersenne_gap_product (M : Finset ℕ) (m : ℕ) (hm : 4 ≤ m)
+    (floor : ∀ p ∈ M, m ≤ p)
+    (pure : ∀ p ∈ M, p.Prime ∧ ∃ e : ℕ, p+1 = 2^e) :
+    (∏ p ∈ M, ((p : ℚ)+1)/((p : ℚ)-1)) ≤ 3*((m : ℚ)+1)/(3*(m : ℚ)-5) := by
+  apply fourfold_gap_product M m hm floor
+  intro p hp q hq hpq
+  obtain ⟨pp, e, pe⟩ := pure p hp
+  obtain ⟨qp, f, qe⟩ := pure q hq
+  exact mersenne_prime_fourfold pp qp (hm.trans (floor p hp)) hpq pe qe
+
+end OMA
+
+end
+
+section
+
+namespace OMA
+
+/-- A certified list of possible Mersenne heads below a cutoff can be charged
+individually. The remaining heads satisfy the fourfold product bound. -/
+theorem mersenne_table_product (M S : Finset ℕ) (m t : ℕ) (hm : 4 ≤ m) (ht : 4 ≤ t)
+    (floor : ∀ p ∈ M, m ≤ p) (pure : ∀ p ∈ M, p.Prime ∧ ∃ e : ℕ, p+1 = 2^e)
+    (cover : ∀ p ∈ M, p < t → p ∈ S) :
+    (∏ p ∈ M, ((p : ℚ)+1)/((p : ℚ)-1)) ≤
+      (∏ p ∈ S.filter (m ≤ ·), ((p : ℚ)+1)/((p : ℚ)-1)) *
+        (3*((t : ℚ)+1)/(3*(t : ℚ)-5)) := by
+  classical
+  let B := fun p : ℕ => ((p : ℚ)+1)/((p : ℚ)-1)
+  have one {p} (hp : 4 ≤ p) : 1 ≤ B p := by
+    have hp' : (4 : ℚ) ≤ p := by exact_mod_cast hp
+    dsimp [B]
+    rw [le_div_iff₀ (by linarith)]
+    linarith
+  have high := mersenne_gap_product (M.filter fun p => ¬p < t) t ht
+    (fun p hp => le_of_not_gt (Finset.mem_filter.mp hp).2)
+    (fun p hp => pure p (Finset.mem_filter.mp hp).1)
+  have sub : M.filter (· < t) ⊆ S.filter (m ≤ ·) := by
+    intro p hp
+    obtain ⟨hM, ht'⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨cover p hM ht', floor p hM⟩
+  have low : (∏ p ∈ M.filter (· < t), B p) ≤ ∏ p ∈ S.filter (m ≤ ·), B p :=
+    Finset.prod_le_prod_of_subset_of_one_le sub
+      (fun p hp => zero_le_one.trans (one (hm.trans (floor p (Finset.mem_filter.mp hp).1))))
+      (fun p hp _ => one (hm.trans (Finset.mem_filter.mp hp).2))
+  change (∏ p ∈ M, B p) ≤ _
+  rw [← Finset.prod_filter_mul_prod_filter_not M (· < t) B]
+  exact mul_le_mul low high
+    (Finset.prod_nonneg fun p hp => zero_le_one.trans (one (hm.trans (floor p (Finset.mem_filter.mp hp).1))))
+    (Finset.prod_nonneg fun p hp => zero_le_one.trans (one (hm.trans (Finset.mem_filter.mp hp).2)))
+
+end OMA
+
+end
+
+section
+
+/- Round the bit length of a lower bound to the next admissible odd exponent. -/
+
+namespace OMA
+
+def oddExponentFloor (m : ℕ) : ℕ :=
+  max 3 (if (m.log2 + 1) % 2 = 1 then m.log2 + 1 else m.log2 + 2)
+
+theorem oddExponentFloor_le {m p e : ℕ} (hp : p.Prime) (hpow : p+1 = 2^e)
+    (hmp : m ≤ p) (hm : 4 ≤ m) : oddExponentFloor m ≤ e := by
+  have ep := Nat.Prime.of_mersenne (show (2^e-1).Prime by simpa [← hpow] using hp)
+  have ne : e ≠ 2 := by rintro rfl; norm_num at hpow; omega
+  obtain ⟨a, ha⟩ := ep.odd_of_ne_two ne
+  have e2 := ep.two_le
+  have lt : m.log2 < e := (Nat.log2_lt (show m ≠ 0 by omega)).2 (by omega)
+  rw [oddExponentFloor]
+  split <;> omega
+
+theorem oddExponentFloor_odd (m : ℕ) : oddExponentFloor m % 2 = 1 := by
+  rw [oddExponentFloor]
+  split <;> omega
+
+theorem lt_pow_oddExponentFloor (m : ℕ) : m < 2^(oddExponentFloor m) := by
+  have h : m.log2 + 1 ≤ oddExponentFloor m := by rw [oddExponentFloor]; split <;> omega
+  exact Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide : 0 < 2) h)
+
+end OMA
+
+end
+
+section
+
+/- Explicit divisor certificates for the excluded prime Mersenne exponents through 127. -/
+
+namespace OMA
+
+def mersenneExponents127 : Finset ℕ := {3, 5, 7, 13, 17, 19, 31, 61, 89, 107, 127}
+
+def mersenneDivisor127 : ℕ → ℕ
+  | 11 => 23
+  | 23 => 47
+  | 29 => 233
+  | 37 => 223
+  | 41 => 13367
+  | 43 => 431
+  | 47 => 2351
+  | 53 => 6361
+  | 59 => 179951
+  | 67 => 193707721
+  | 71 => 228479
+  | 73 => 439
+  | 79 => 2687
+  | 83 => 167
+  | 97 => 11447
+  | 101 => 7432339208719
+  | 103 => 2550183799
+  | 109 => 745988807
+  | 113 => 3391
+  | _ => 1
+
+set_option maxRecDepth 4000 in
+theorem mersenneDivisor127_spec : ∀ i : Fin 128, 3 ≤ i.val → i.val.Prime →
+    i.val ∉ mersenneExponents127 →
+    1 < mersenneDivisor127 i.val ∧ mersenneDivisor127 i.val < 2^i.val-1 ∧
+      mersenneDivisor127 i.val ∣ 2^i.val-1 := by decide +kernel
+
+theorem mersenne_exponent_mem127 {e : ℕ} (hlo : 3 ≤ e) (hhi : e ≤ 127)
+    (hp : (2^e-1).Prime) : e ∈ mersenneExponents127 := by
+  by_contra hn
+  have ⟨ht, hl, hd⟩ := mersenneDivisor127_spec ⟨e, by omega⟩ hlo (Nat.Prime.of_mersenne hp) hn
+  change 1 < mersenneDivisor127 e at ht
+  change mersenneDivisor127 e < 2^e-1 at hl
+  change mersenneDivisor127 e ∣ 2^e-1 at hd
+  rcases (Nat.dvd_prime hp).mp hd with he | he <;> omega
+
+theorem mersenne_prime_exponent_mem127 {p e : ℕ} (hp : p.Prime) (he : p+1 = 2^e)
+    (hlo : 3 ≤ e) (hhi : e ≤ 127) : e ∈ mersenneExponents127 := by
+  apply mersenne_exponent_mem127 hlo hhi
+  simpa [← he] using hp
+
+end OMA
+
+end
+
+section
+
+/- The exact finite Mersenne factor for exponents through 127, followed by a fourfold tail. -/
+
+namespace OMA
+
+def mersenneHeads127 (m : ℕ) : Finset ℕ :=
+  (mersenneExponents127.filter (oddExponentFloor m ≤ ·)).image (fun e => 2^e-1)
+
+def mersenneRemainder127 (m : ℕ) : ℕ := 2 ^ max 129 (oddExponentFloor m) - 1
+
+def mersenneFactor127 (m : ℕ) : ℚ :=
+  (∏ p ∈ mersenneHeads127 m, ((p : ℚ)+1)/((p : ℚ)-1)) *
+    (3*((mersenneRemainder127 m : ℚ)+1)/(3*(mersenneRemainder127 m : ℚ)-5))
+
+theorem mersenne_factor127_bound (M : Finset ℕ) (m : ℕ) (hm : 4 ≤ m)
+    (floor : ∀ p ∈ M, m ≤ p) (pure : ∀ p ∈ M, p.Prime ∧ ∃ e : ℕ, p+1 = 2^e) :
+    (∏ p ∈ M, ((p : ℚ)+1)/((p : ℚ)-1)) ≤ mersenneFactor127 m := by
+  let t := mersenneRemainder127 m
+  have ht : 4 ≤ t := by
+    have p3 := Nat.pow_le_pow_right (by decide : 0 < 2)
+      (show 3 ≤ max 129 (oddExponentFloor m) by omega)
+    change 4 ≤ 2 ^ max 129 (oddExponentFloor m) - 1
+    omega
+  have cover (p : ℕ) (hp : p ∈ M) (small : p < t) : p ∈ mersenneHeads127 m := by
+    obtain ⟨pp, e, he⟩ := pure p hp
+    have oe := oddExponentFloor_le pp he (floor p hp) hm
+    have e3 : 3 ≤ e := (le_max_left .. : 3 ≤ oddExponentFloor m).trans oe
+    have eMax : e < max 129 (oddExponentFloor m) := by
+      by_contra! h
+      have := Nat.pow_le_pow_right (by decide : 0 < 2) h
+      change p < 2 ^ max 129 (oddExponentFloor m) - 1 at small
+      omega
+    have en : e ≠ 128 := by
+      rintro rfl
+      have ep := Nat.Prime.of_mersenne (show (2^128-1).Prime by simpa [← he] using pp)
+      norm_num at ep
+    have ec : e ∈ mersenneExponents127 := mersenne_prime_exponent_mem127 pp he e3 (by omega)
+    exact Finset.mem_image.mpr ⟨e, Finset.mem_filter.mpr ⟨ec,oe⟩, by omega⟩
+  have hSet : (mersenneHeads127 m).filter (m ≤ ·) = mersenneHeads127 m := by
+    apply Finset.filter_true_of_mem
+    intro p hp
+    obtain ⟨e,he,rfl⟩ := Finset.mem_image.mp hp
+    have := (lt_pow_oddExponentFloor m).trans_le
+      (Nat.pow_le_pow_right (by decide : 0 < 2) (Finset.mem_filter.mp he).2)
+    omega
+  simpa [mersenneFactor127, hSet, t] using
+    mersenne_table_product M (mersenneHeads127 m) m t hm ht floor pure cover
+
+end OMA
+
+end
+
+section
+
+/- Integer upper bounds for the Mersenne product, using just one denominator per cutoff. -/
+
+namespace OMA
+
+/-- For a finite head product `P/Q`, this table stores `⌊256Q/(P-Q)⌋`. -/
+def mersenneCheapDen (e : ℕ) : ℕ :=
+  if 127 < e then 32*(3*2^(max 129 e)-8) else
+  if e ≤ 3 then 575 else
+  if e ≤ 5 then 3051 else
+  if e ≤ 7 then 15860 else
+  if e ≤ 13 then 972350 else
+  if e ≤ 17 then 13420902 else
+  if e ≤ 19 then 67092228 else
+  if e ≤ 31 then 274877906431 else
+  if e ≤ 61 then 295147904079837007610 else
+  if e ≤ 89 then 79227860283578046806641198620 else
+  if e ≤ 107 then 20769161024785386989409118331408616 else
+  16333553612205046246241981156724874149680
+
+theorem mersenneCheapDen_pos (e : ℕ) : 0 < mersenneCheapDen e := by
+  unfold mersenneCheapDen
+  split
+  · have h := Nat.pow_le_pow_right (by decide : 0 < 2) (show 2 ≤ max 129 e by omega)
+    norm_num at h
+    omega
+  · split_ifs <;> decide
+
+def mersenneAtExponent127 (e : ℕ) : ℚ :=
+  let heads : Finset ℕ := (mersenneExponents127.filter (e ≤ ·)).image (fun t => 2^t-1)
+  let rem : ℕ := 2^(max 129 e)-1
+  (∏ p ∈ heads, ((p : ℚ)+1)/((p : ℚ)-1)) * (3*((rem : ℚ)+1)/(3*(rem : ℚ)-5))
+
+set_option maxRecDepth 8000 in
+theorem mersenneCheapDen_small : ∀ i : Fin 128, i.val % 2 = 1 →
+    mersenneAtExponent127 i.val ≤ ((mersenneCheapDen i.val : ℚ)+256)/(mersenneCheapDen i.val : ℚ) := by
+  decide +kernel
+
+theorem mersenneAtExponent127_large (e : ℕ) (h : 127 < e) :
+    mersenneAtExponent127 e = ((mersenneCheapDen e : ℚ)+256)/(mersenneCheapDen e : ℚ) := by
+  have emp : mersenneExponents127.filter (e ≤ ·) = ∅ := by
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    intro t ht
+    obtain ⟨hm,he⟩ := Finset.mem_filter.mp ht
+    simp only [mersenneExponents127, Finset.mem_insert, Finset.mem_singleton] at hm
+    omega
+  have hb := Nat.pow_le_pow_right (by decide : 0 < 2) (show 2 ≤ max 129 e by omega)
+  norm_num at hb
+  have h1 : 1 ≤ 2 ^ max 129 e := by omega
+  have h8 : 8 ≤ 3 * 2 ^ max 129 e := by omega
+  have hq : (4 : ℚ) ≤ 2 ^ max 129 e := by exact_mod_cast hb
+  simp only [mersenneAtExponent127,emp, Finset.image_empty, Finset.prod_empty, one_mul,
+    mersenneCheapDen, if_pos h, Nat.cast_sub h1, Nat.cast_sub h8, Nat.cast_mul, Nat.cast_pow,
+    Nat.cast_ofNat, Nat.cast_one]
+  field_simp
+  ring
+
+theorem mersenneFactor127_le_cheap (m : ℕ) :
+    mersenneFactor127 m ≤ ((mersenneCheapDen (oddExponentFloor m) : ℚ)+256)/
+      (mersenneCheapDen (oddExponentFloor m) : ℚ) := by
+  change mersenneAtExponent127 (oddExponentFloor m) ≤ _
+  by_cases hs : oddExponentFloor m < 128
+  · exact mersenneCheapDen_small ⟨_,hs⟩ (oddExponentFloor_odd m)
+  · exact (mersenneAtExponent127_large _ (by omega)).le
+
+end OMA
+
+end
+
+section
+
+/- Exact integer inequalities for the product bounds of ordinary and reserved suffix primes. -/
+
+namespace Search243.MarkedArithmetic
+open Finset OMA.HeteroTail
+
+private theorem tailFraction (O : List ℕ) (lo : ℕ → ℕ) (k : ℕ)
+    (hn : O.Nodup) (lc : ∀ t, 4 ≤ lo t) :
+    ((∏ r ∈ O.toFinset, (((lo r:ℕ):ℚ)+1)/(((lo r:ℕ):ℚ)-1)) *
+      ((((lo 3:ℕ):ℚ)+1)/(((lo 3:ℕ):ℚ)-1))^k * (((lo 0:ℕ):ℚ)+1)) /
+      (((lo 0:ℕ):ℚ)-3) =
+    (tailNumer (O.map lo) (lo 3) (lo 0) k : ℚ) /
+      (tailDenom (O.map lo) (lo 3) (lo 0) k : ℚ) := by
+  have one t : 1 ≤ lo t := by have := lc t; omega
+  have three : 3 ≤ lo 0 := by have := lc 0; omega
+  have pn : (∏ r ∈ O.toFinset, (((lo r:ℕ):ℚ)+1)) = (((O.map lo).map (·+1)).prod : ℕ) := by
+    have h := congrArg (Nat.cast : ℕ → ℚ) (List.prod_toFinset (fun r => lo r + 1) hn)
+    simpa only [Nat.cast_prod,Nat.cast_add,Nat.cast_one,List.map_map,Function.comp_def] using h
+  have pd : (∏ r ∈ O.toFinset, (((lo r:ℕ):ℚ)-1)) = (((O.map lo).map (·-1)).prod : ℕ) := by
+    have h := congrArg (Nat.cast : ℕ → ℚ) (List.prod_toFinset (fun r => lo r - 1) hn)
+    simpa only [Nat.cast_prod,Nat.cast_sub (one _),Nat.cast_one,List.map_map,Function.comp_def] using h
+  rw [Finset.prod_div_distrib,pn,pd]
+  simp only [tailNumer,tailDenom,Nat.cast_mul,Nat.cast_pow,Nat.cast_add,Nat.cast_one,
+    Nat.cast_sub (one _), Nat.cast_sub three,Nat.cast_ofNat,div_pow]
+  simp only [div_eq_mul_inv,mul_inv_rev]
+  ac_rfl
+
+private theorem prefixWeight {X : List ℕ} (hn : X.Nodup) (pos : ∀ p ∈ X.toFinset, 0 < p) :
+    (∏ p ∈ X.toFinset, (1+1/(p:ℚ))) = (num X:ℚ)/X.prod := by
+  have eq : (∏ p ∈ X.toFinset, (1+1/(p:ℚ))) = ∏ p ∈ X.toFinset, (((p:ℚ)+1)/p) := by
+    apply prod_congr rfl
+    intro p hp
+    have pp : (0:ℚ)<p := by exact_mod_cast pos p hp
+    field_simp
+  rw [eq,Finset.prod_div_distrib]
+  have pn : (∏ p ∈ X.toFinset, (p+1)) = num X := List.prod_toFinset _ hn
+  have pd : (∏ p ∈ X.toFinset, p) = X.prod := by simpa using List.prod_toFinset id hn
+  have cn := congrArg (Nat.cast : ℕ → ℚ) pn
+  have cd := congrArg (Nat.cast : ℕ → ℚ) pd
+  simp only [Nat.cast_prod,Nat.cast_add,Nat.cast_one] at cn cd
+  rw [cn,cd]
+
+/-- Clears all denominators in the locked suffix weight estimate. -/
+theorem deficit_false {Q : Finset ℕ} {X : List ℕ} {H N k m : ℕ}
+    (pr : ∀ q ∈ Q, q.Prime) (pref : Prefix Q X N)
+    (F : List ℕ) (hnF : F.Nodup) (lo : ℕ → ℕ) (lc : ∀ r, 4 ≤ lo r)
+    (hN : 4 ≤ N)
+    (lower : (243/128 : ℚ)*((H:ℚ)/(H+1)) ≤ ∏ p ∈ Q, (((p:ℚ)+1)/p))
+    (tail : (∏ p ∈ Q \ X.toFinset, (1+1/(p:ℚ))) ≤ (((N:ℚ)+1)/N)^m *
+      ((∏ r ∈ F.toFinset, B (lo r)) * B (lo 3)^k * (((lo 0):ℚ)+1)/(((lo 0):ℚ)-3))) :
+    ¬ 128*(H+1)*num X*tailNumer (F.map lo) (lo 3) (lo 0) k*(N+1)^m <
+      243*H*X.prod*tailDenom (F.map lo) (lo 3) (lo 0) k*N^m := by
+  classical
+  have sub : X.toFinset ⊆ Q := fun p hp => ((pref.2 p).mp (List.mem_toFinset.mp hp)).1
+  have prodPos : 0 < X.prod := List.prod_pos fun p hp => (pr p ((pref.2 p).mp hp).1).pos
+  have crossQ : (∏ q ∈ Q, (((q:ℚ)+1)/q)) = ∏ q ∈ Q, (1+1/(q:ℚ)) := by
+    apply prod_congr rfl
+    intro q hq
+    have qp : (0:ℚ)<q := by exact_mod_cast (pr q hq).pos
+    field_simp
+  rw [crossQ, ← Finset.prod_sdiff (f:=fun p : ℕ => 1+1/(p:ℚ)) sub,
+    prefixWeight pref.1 (fun p hp => (pr p (sub hp)).pos)] at lower
+  simp only [B] at tail
+  rw [tailFraction F lo k hnF lc] at tail
+  let v := F.map lo
+  let A := tailNumer v (lo 3) (lo 0) k
+  let D := tailDenom v (lo 3) (lo 0) k
+  have denPos : 0 < D := by
+    have p : 0 < (v.map (·-1)).prod := by
+      apply List.prod_pos
+      intro i hi
+      obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hi
+      obtain ⟨t,_,rfl⟩ := List.mem_map.mp hr
+      have := lc t
+      omega
+    have h3 := lc 3
+    have h0 := lc 0
+    exact Nat.mul_pos (Nat.mul_pos p (pow_pos (by omega : 0 < lo 3-1) _)) (by omega)
+  have bound : (243/128 : ℚ)*((H:ℚ)/(H+1)) ≤
+      ((((N:ℚ)+1)/N)^m * ((A:ℚ)/D))*((num X:ℚ)/X.prod) :=
+    lower.trans (mul_le_mul_of_nonneg_right tail (by positivity))
+  rw [div_pow,div_mul_div_comm,div_mul_div_comm,div_mul_div_comm] at bound
+  have dp : (0:ℚ) < D := by exact_mod_cast denPos
+  have xp : (0:ℚ) < X.prod := by exact_mod_cast prodPos
+  have np : (0:ℚ) < N := by exact_mod_cast (show 0<N by omega)
+  have cross := (div_le_div_iff₀ (by positivity) (by positivity)).mp bound
+  apply not_lt.mpr
+  change 243*H*X.prod*D*N^m ≤ 128*(H+1)*num X*A*(N+1)^m
+  exact_mod_cast (show 243*(H:ℚ)*X.prod*D*(N:ℚ)^m ≤
+      128*((H:ℚ)+1)*num X*A*((N:ℚ)+1)^m by
+    simpa only [mul_assoc,mul_comm,mul_left_comm] using cross)
+
+end Search243.MarkedArithmetic
+
+end
+
+section
+
+/- Clear the denominators of a marked-tail estimate with an arbitrary pure-head fraction. -/
+
+namespace Search243.MarkedPureFraction
+open Finset OMA.HeteroTail
+
+def tailNumer (floors : List ℕ) (ternary u k : ℕ) : ℕ :=
+  (floors.map (·+1)).prod * (ternary+1)^k * u
+
+def tailDenom (floors : List ℕ) (ternary v k : ℕ) : ℕ :=
+  (floors.map (·-1)).prod * (ternary-1)^k * v
+
+theorem tailFraction (F : List ℕ) (lo : ℕ → ℕ) (k u v : ℕ)
+    (hn : F.Nodup) (lc : ∀ t, 4 ≤ lo t) :
+    (∏ r ∈ F.toFinset, B (lo r)) * B (lo 3)^k * ((u:ℚ)/v) =
+      (tailNumer (F.map lo) (lo 3) u k : ℚ) / (tailDenom (F.map lo) (lo 3) v k : ℚ) := by
+  have one t : 1 ≤ lo t := by have := lc t; omega
+  have pn : (∏ r ∈ F.toFinset, ((lo r:ℚ)+1)) = (((F.map lo).map (·+1)).prod : ℕ) := by
+    have h := congrArg (Nat.cast : ℕ → ℚ) (List.prod_toFinset (fun r => lo r + 1) hn)
+    simpa only [Nat.cast_prod,Nat.cast_add,Nat.cast_one,List.map_map,Function.comp_def] using h
+  have pd : (∏ r ∈ F.toFinset, ((lo r:ℚ)-1)) = (((F.map lo).map (·-1)).prod : ℕ) := by
+    have h := congrArg (Nat.cast : ℕ → ℚ) (List.prod_toFinset (fun r => lo r - 1) hn)
+    simpa only [Nat.cast_prod,Nat.cast_sub (one _),Nat.cast_one,List.map_map,Function.comp_def] using h
+  simp only [B,Finset.prod_div_distrib,pn,pd,tailNumer,tailDenom,Nat.cast_mul,Nat.cast_pow,
+    Nat.cast_add,Nat.cast_one,Nat.cast_sub (one _),div_pow]
+  simp only [div_eq_mul_inv,mul_inv_rev]
+  ac_rfl
+
+private theorem prefixWeight {X : List ℕ} (hn : X.Nodup) (pos : ∀ p ∈ X.toFinset, 0 < p) :
+    (∏ p ∈ X.toFinset, (1+1/(p:ℚ))) = (num X:ℚ)/X.prod := by
+  calc
+    (∏ p ∈ X.toFinset, (1+1/(p:ℚ))) = ∏ p ∈ X.toFinset, (((p:ℚ)+1)/p) := by
+      apply prod_congr rfl
+      intro p hp
+      have pp : (0:ℚ)<p := by exact_mod_cast pos p hp
+      field_simp
+    _ = _ := by
+      rw [Finset.prod_div_distrib]
+      have pn : (∏ p ∈ X.toFinset, (p+1)) = num X := List.prod_toFinset _ hn
+      have pd : (∏ p ∈ X.toFinset, p) = X.prod := by simpa using List.prod_toFinset id hn
+      have cn := congrArg (Nat.cast : ℕ → ℚ) pn
+      have cd := congrArg (Nat.cast : ℕ → ℚ) pd
+      simp only [Nat.cast_prod,Nat.cast_add,Nat.cast_one] at cn cd
+      rw [cn,cd]
+
+/-- A positive pure denominator allows the semantic marked estimate to be tested in naturals. -/
+theorem deficit_false {Q : Finset ℕ} {X : List ℕ} {H N k m u v : ℕ}
+    (pr : ∀ q ∈ Q, q.Prime) (pref : Prefix Q X N)
+    (F : List ℕ) (hnF : F.Nodup) (lo : ℕ → ℕ) (lc : ∀ r, 4 ≤ lo r)
+    (hN : 4 ≤ N) (hv : 0 < v)
+    (lower : (243/128 : ℚ)*((H:ℚ)/(H+1)) ≤ ∏ p ∈ Q, (((p:ℚ)+1)/p))
+    (tail : (∏ p ∈ Q \ X.toFinset, (1+1/(p:ℚ))) ≤ (((N:ℚ)+1)/N)^m *
+      ((∏ r ∈ F.toFinset, B (lo r)) * B (lo 3)^k * ((u:ℚ)/v))) :
+    ¬ 128*(H+1)*num X*tailNumer (F.map lo) (lo 3) u k*(N+1)^m <
+      243*H*X.prod*tailDenom (F.map lo) (lo 3) v k*N^m := by
+  classical
+  have sub : X.toFinset ⊆ Q := fun p hp => ((pref.2 p).mp (List.mem_toFinset.mp hp)).1
+  have prodPos : 0 < X.prod := List.prod_pos fun p hp => (pr p ((pref.2 p).mp hp).1).pos
+  have crossQ : (∏ q ∈ Q, (((q:ℚ)+1)/q)) = ∏ q ∈ Q, (1+1/(q:ℚ)) := by
+    apply prod_congr rfl
+    intro q hq
+    have qp : (0:ℚ)<q := by exact_mod_cast (pr q hq).pos
+    field_simp
+  rw [crossQ, ← Finset.prod_sdiff (f:=fun p : ℕ => 1+1/(p:ℚ)) sub,
+    prefixWeight pref.1 (fun p hp => (pr p (sub hp)).pos)] at lower
+  rw [tailFraction F lo k u v hnF lc] at tail
+  let A := tailNumer (F.map lo) (lo 3) u k
+  let D := tailDenom (F.map lo) (lo 3) v k
+  have denPos : 0 < D := by
+    have p : 0 < ((F.map lo).map (·-1)).prod := by
+      apply List.prod_pos
+      intro i hi
+      obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hi
+      obtain ⟨t,_,rfl⟩ := List.mem_map.mp hr
+      have := lc t
+      omega
+    have h3 := lc 3
+    exact Nat.mul_pos (Nat.mul_pos p (pow_pos (by omega : 0 < lo 3-1) _)) hv
+  have bound : (243/128 : ℚ)*((H:ℚ)/(H+1)) ≤
+      ((((N:ℚ)+1)/N)^m * ((A:ℚ)/D))*((num X:ℚ)/X.prod) :=
+    lower.trans (mul_le_mul_of_nonneg_right tail (by positivity))
+  rw [div_pow,div_mul_div_comm,div_mul_div_comm,div_mul_div_comm] at bound
+  have dp : (0:ℚ) < D := by exact_mod_cast denPos
+  have xp : (0:ℚ) < X.prod := by exact_mod_cast prodPos
+  have np : (0:ℚ) < N := by exact_mod_cast (show 0<N by omega)
+  have cross := (div_le_div_iff₀ (by positivity) (by positivity)).mp bound
+  apply not_lt.mpr
+  change 243*H*X.prod*D*N^m ≤ 128*(H+1)*num X*A*(N+1)^m
+  exact_mod_cast (show 243*(H:ℚ)*X.prod*D*(N:ℚ)^m ≤
+      128*((H:ℚ)+1)*num X*A*((N:ℚ)+1)^m by
+    simpa only [mul_assoc,mul_comm,mul_left_comm] using cross)
+
+end Search243.MarkedPureFraction
+
+end
+
+section
+
+/- Give each dyadic root shape its own one-successor bound before grouping labels. -/
+
+namespace Search243.SuccessorTable
+open Finset RootFloor
+
+def scan (reject : ℕ → Bool) (lift : ℕ → ℕ) (n cap : ℕ) : ℕ → ℕ → ℕ
+  | 0, s => min cap (max n (s-1))
+  | f+1, s => if cap ≤ s-1 then cap else
+    if n ≤ s-1 ∧ reject (s-1) = false then min cap (lift (s-1)) else
+    scan reject lift n cap f (2*s)
+
+theorem scan_le {reject : ℕ → Bool} {lift : ℕ → ℕ} {n cap p : ℕ}
+    (lo : ∀ t, t ≤ lift t) (hi : ∀ t, lift t ≤ 2*t+1) (hp : n ≤ p)
+    (allowed : reject p = false) (fuel s e : ℕ) (eq : p+1=2^e*s) :
+    scan reject lift n cap fuel s ≤ lift p := by
+  have small := Nat.le_mul_of_pos_left s (Nat.two_pow_pos e)
+  induction fuel generalizing s e with
+  | zero => exact (min_le_right ..).trans <| (max_le hp (by omega)).trans (lo p)
+  | succ f ih =>
+    rw [scan]
+    split
+    · exact le_trans (by omega) (lo p)
+    · split
+      · apply (min_le_right ..).trans
+        cases e with
+        | zero => simp only [pow_zero,one_mul] at eq; rw [show s-1=p by omega]
+        | succ e =>
+          rw [pow_succ,mul_assoc] at eq
+          have spos : 0 < s := by by_contra! z; simp [show s=0 by omega] at eq
+          have := Nat.le_mul_of_pos_left (2*s) (Nat.two_pow_pos e)
+          have := hi (s-1)
+          have := lo p
+          omega
+      · rename_i fail
+        cases e with
+        | zero =>
+          simp only [pow_zero,one_mul] at eq
+          exact (fail (by simpa [show s-1=p by omega] using And.intro hp allowed)).elim
+        | succ e =>
+          rw [pow_succ,mul_assoc] at eq
+          exact ih (2*s) e eq (Nat.le_mul_of_pos_left _ (Nat.two_pow_pos e))
+
+def base (reject : ℕ → Bool) (lift : ℕ → ℕ) (n cap fuel z : ℕ) : ℕ :=
+  let v := 2*z
+  scan reject lift n cap fuel (2^((n+1)/v).log2*v)
+
+theorem base_le {reject : ℕ → Bool} {lift : ℕ → ℕ} {n cap p a z : ℕ}
+    (lo : ∀ t, t ≤ lift t) (hi : ∀ t, lift t ≤ 2*t+1) (fuel : ℕ) (hp : n ≤ p)
+    (allowed : reject p = false) (ha : 0 < a) (eq : p+1=2^a*z) :
+    base reject lift n cap fuel z ≤ lift p := by
+  obtain ⟨a,rfl⟩ := Nat.exists_eq_succ_of_ne_zero ha.ne'
+  have z0 : 0 < 2*z := by by_contra! h; simp [show z=0 by omega] at eq
+  have eq' : p+1=2^a*(2*z) := by rw [eq,pow_succ,mul_assoc]
+  let l := ((n+1)/(2*z)).log2
+  have divle : (n+1)/(2*z) ≤ 2^a := by
+    have := Nat.div_le_div_right (c:=2*z) (show n+1 ≤ p+1 by omega)
+    simpa [eq',Nat.mul_div_cancel _ z0] using this
+  have la : l ≤ a := by
+    by_cases h : (n+1)/(2*z)=0
+    · simp [l,h]
+    · have := (Nat.log2_lt h).mpr (show (n+1)/(2*z)<2^(a+1) by
+        rw [pow_succ]; have := Nat.two_pow_pos a; omega)
+      change ((n+1)/(2*z)).log2 ≤ a
+      omega
+  apply scan_le lo hi hp allowed fuel _ (a-l)
+  change p+1=2^(a-l)*(2^l*(2*z))
+  rw [←mul_assoc, ←pow_add, Nat.sub_add_cancel la, ←eq']
+
+def table (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel : ℕ) (free : List ℕ) (k : ℕ) :=
+  (RootFloor.tagged cap free).flatMap fun s => (List.range (k+1)).map fun j =>
+    let t := RootFloor.label s.2 j
+    (t, base reject (lift t) n cap fuel (3^j*s.1))
+
+theorem scan_lo {reject : ℕ → Bool} {lift : ℕ → ℕ} {n cap : ℕ} (hcap : n ≤ cap)
+    (lo : ∀r, r ≤ lift r) (fuel s : ℕ) : n ≤ scan reject lift n cap fuel s := by
+  induction fuel generalizing s with
+  | zero => exact le_min hcap (Nat.le_max_left ..)
+  | succ fuel ih =>
+    rw [scan]
+    split
+    · exact hcap
+    · split
+      · rename_i good; exact le_min hcap (good.1.trans (lo _))
+      · exact ih _
+
+theorem floor_lo {reject : ℕ → Bool} {lift : ℕ → ℕ → ℕ} {n cap fuel k t : ℕ}
+    (free : List ℕ) (hcap : n ≤ cap) (lo : ∀ t r, r ≤ lift t r) :
+    n ≤ lookup cap t (table reject lift n cap fuel free k) := by
+  have all : ∀r ∈ table reject lift n cap fuel free k, n ≤ r.2 := by
+    intro r hr
+    obtain ⟨s,_,hj⟩ := List.mem_flatMap.mp hr
+    obtain ⟨j,_,rfl⟩ := List.mem_map.mp hj
+    exact scan_lo hcap (lo _) _ _
+  generalize table reject lift n cap fuel free k = rows at *
+  induction rows with
+  | nil => exact hcap
+  | cons r rs ih =>
+    have tail := ih (fun s hs => all s (List.mem_cons_of_mem _ hs))
+    simp only [lookup]; split <;> [exact le_min (all r List.mem_cons_self) tail; exact tail]
+
+theorem root_floor {reject : ℕ → Bool} {lift : ℕ → ℕ → ℕ} {n cap fuel p a j k : ℕ}
+    {free : List ℕ} (lo : ∀ t r, r ≤ lift t r) (hi : ∀ t r, lift t r ≤ 2*r+1)
+    (F : Finset ℕ) (hp : n ≤ p) (ok : reject p = false) (sub : ∀ r∈F,r∈free)
+    (pos : ∀r∈F, 0<r) (ha : 0<a) (hj : j≤k) (eq : p+1 = 2^a*(3^j*(∏r∈F,r))) :
+    lookup cap (label (F.sup id) j) (table reject lift n cap fuel free k) ≤ lift (label (F.sup id) j) p := by
+  by_cases pc : cap ≤ p
+  · exact (lookup_le_cap ..).trans (pc.trans (lo ..))
+  have size : ∏r∈F,r ≤ cap := by
+    have t := (Nat.le_mul_of_pos_left (∏r∈F,r) (by positivity : 0<3^j)).trans
+      (Nat.le_mul_of_pos_left _ (by positivity : 0<2^a))
+    omega
+  let t := label (F.sup id) j
+  have member : (t, base reject (lift t) n cap fuel (3^j*(∏r∈F,r))) ∈
+      table reject lift n cap fuel free k := by
+    apply List.mem_flatMap.mpr
+    refine ⟨_,tagged_mem free F sub pos size,List.mem_map.mpr ⟨j,List.mem_range.mpr (by omega),rfl⟩⟩
+  exact (lookup_le_of_mem member).trans (base_le (lo _) (hi _) fuel hp ok ha eq)
+
+end Search243.SuccessorTable
+
+end
+
+section
+
+namespace OMA.SupplierSkip
+
+/-- Excluding the first candidate upward primes forces the next supplier
+to be at least `2*j*p-1`. -/
+theorem successor_floor {p r j : ℕ} (po : Odd p) (ro : Odd r) (dv : p ∣ r+1)
+    (possible : ℕ → Prop) (hr : possible r)
+    (excluded : ∀ i, 0 < i → i<j → ¬ possible (2*i*p-1)) :
+    2*j*p ≤ r+1 := by
+  obtain ⟨s,hs⟩ := dv
+  have hE : Even (p*s) := hs ▸ (Nat.even_add_one.mpr (Nat.not_even_iff_odd.mpr ro))
+  have es : Even s := (Nat.even_mul.mp hE).resolve_left (Nat.not_even_iff_odd.mpr po)
+  obtain ⟨i,hi⟩ := es
+  have h : r+1=2*i*p := by rw [hs,hi]; ring
+  have i0 : 0 < i := by
+    by_contra! z
+    have : i=0 := by omega
+    simp [this] at h
+  have ji : j ≤ i := by
+    by_contra! b
+    exact excluded i i0 b (show possible (2*i*p-1) by rwa [←h,Nat.add_sub_cancel])
+  rw [h]
+  exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ ji)
+
+def cap (p : ℕ) : ℚ := ((p:ℚ)+1)/(p-1)
+
+def weight (j p : ℕ) : ℚ := (j:ℚ)*(p+1)/(j*p-1)
+
+theorem wheel_reject {q b : ℕ} (large : b<q)
+    (fails : (Nat.gcd q (primorial b))≠1) : ¬ q.Prime := by
+  intro prime
+  exact fails (prime.coprime_iff_not_dvd.mpr (fun d => (not_le_of_gt large) (prime.dvd_primorial_iff.mp d)))
+
+theorem weight_le_cap {j p : ℕ} (hj : 1≤j) (hp : 2≤p) : weight j p ≤ cap p := by
+  have j1 : (1:ℚ)≤j := by exact_mod_cast hj
+  have p2 : (2:ℚ)≤p := by exact_mod_cast hp
+  have jp : (2:ℚ)≤j*p := by nlinarith [mul_nonneg (sub_nonneg.mpr j1) (show (0:ℚ)≤p by positivity)]
+  unfold weight cap
+  rw [div_le_div_iff₀ (by linarith) (by linarith)]
+  nlinarith [mul_nonneg (sub_nonneg.mpr j1) (show (0:ℚ)≤p+1 by positivity)]
+
+theorem one_factor_le_weight {j p : ℕ} (hj : 1≤j) (hp : 2≤p) :
+    1+1/(p:ℚ) ≤ weight j p := by
+  have j1 : (1:ℚ)≤j := by exact_mod_cast hj
+  have p2 : (2:ℚ)≤p := by exact_mod_cast hp
+  have jp : (2:ℚ)≤j*p := by nlinarith [mul_nonneg (sub_nonneg.mpr j1) (show (0:ℚ)≤p by positivity)]
+  unfold weight
+  rw [show 1+1/(p:ℚ)=(p+1)/p by field_simp, div_le_div_iff₀ (by linarith) (by linarith)]
+  nlinarith
+
+/-- Any sound weighting for the next vertex can be composed with the
+one-step improved supplier weight of the previous vertex. -/
+theorem chain_step {p r j : ℕ} (hp : 2≤p) (hj : 1≤j) (rise : 2*j*p≤r+1)
+    {v : ℚ} (hv : v≤cap r) : (1+1/(p:ℚ))*v ≤ weight j p := by
+  have j1 : (1:ℚ)≤j := by exact_mod_cast hj
+  have p2 : (2:ℚ)≤p := by exact_mod_cast hp
+  have b : 2*(j:ℚ)*p ≤ r+1 := by exact_mod_cast rise
+  have jp : (2:ℚ)≤j*p := by nlinarith [mul_nonneg (sub_nonneg.mpr j1) (show (0:ℚ)≤p by positivity)]
+  have hcap : cap r ≤ ((j:ℚ)*p)/(j*p-1) := by
+    unfold cap
+    rw [div_le_div_iff₀ (by linarith) (by linarith)]
+    nlinarith
+  calc (1+1/(p:ℚ))*v ≤ (1+1/(p:ℚ))*((j*p)/(j*p-1)) :=
+          mul_le_mul_of_nonneg_left (hv.trans hcap) (by positivity)
+       _ = _ := by unfold weight; field_simp
+
+theorem rounded_floor {p j e : ℕ} (hj : 1≤j) (hp : 2≤p) (he : 2≤e)
+    (rounding : (j+1)*(e-1)≤2*(j*p-1)) : weight j p ≤ cap e := by
+  have j1 : (1:ℚ)≤j := by exact_mod_cast hj
+  have p2 : (2:ℚ)≤p := by exact_mod_cast hp
+  have e2 : (2:ℚ)≤e := by exact_mod_cast he
+  have jp : 1≤j*p := Nat.one_le_iff_ne_zero.mpr (by positivity)
+  have j2 : (2:ℚ)≤j*p := by nlinarith [mul_nonneg (sub_nonneg.mpr j1) (show (0:ℚ)≤p by positivity)]
+  have ro : (((j+1)*(e-1) : ℕ) : ℚ) ≤ (2*(j*p-1) : ℕ) := by exact_mod_cast rounding
+  push_cast [Nat.cast_sub (show 1≤e by omega), Nat.cast_sub jp] at ro
+  unfold weight cap
+  rw [div_le_div_iff₀ (by linarith) (by linarith)]
+  nlinarith
+
+/-- Effective floor for a chain head whose possible children have already
+been bounded by a common floor. This form composes to arbitrary depth. -/
+theorem rounded_parent {p f e : ℕ} (hp : 2≤p) (hf : 2≤f) (he : 2≤e)
+    (rounding : (2*p+f+1)*(e-1)≤2*p*(f-1)) :
+    (1+1/(p:ℚ))*cap f ≤ cap e := by
+  have p2 : (2:ℚ)≤p := by exact_mod_cast hp
+  have f2 : (2:ℚ)≤f := by exact_mod_cast hf
+  have e2 : (2:ℚ)≤e := by exact_mod_cast he
+  have ro : (((2*p+f+1)*(e-1) : ℕ) : ℚ) ≤ (2*p*(f-1) : ℕ) := by exact_mod_cast rounding
+  push_cast [Nat.cast_sub (show 1≤e by omega), Nat.cast_sub (show 1≤f by omega)] at ro
+  unfold cap
+  rw [show 1+1/(p:ℚ)=(p+1)/p by field_simp, div_mul_div_comm,
+    div_le_div_iff₀ (mul_pos (by linarith) (by linarith)) (by linarith)]
+  nlinarith
+
+/-- At each fixed odd shape, every candidate after the first is at least
+the double of the first plus one. Its full weight is therefore already
+bounded by the bare first factor. -/
+theorem later_shape {p r : ℕ} (hp : 2≤p) (later : 2*p+1≤r) :
+    cap r ≤ 1+1/(p:ℚ) := by
+  have p2 : (2:ℚ)≤p := by exact_mod_cast hp
+  have g : 2*(p:ℚ)+1≤r := by exact_mod_cast later
+  unfold cap
+  rw [show 1+1/(p:ℚ)=(p+1)/p by field_simp, div_le_div_iff₀ (by linarith) (by linarith)]
+  nlinarith
+
+end OMA.SupplierSkip
+
+end
+
+section
+
+/- Charge each regular and ternary head its own proved path weight. -/
+
+open Finset
+
+namespace OMA.HeteroTail
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
+
+private theorem one_le_B_heads {n : ℕ} (hn : 2 ≤ n) : 1 ≤ B n := by
+  have hn' : (2:ℚ) ≤ n := by exact_mod_cast hn
+  dsimp [B]
+  rw [le_div_iff₀ (by linarith)]
+  linarith
+
+/-- The largest ordinary divisor defines one chosen edge per prime. Every external edge
+has its own certified lower bound on its incident prime. A separate common lower bound
+is permitted for the pure ternary and pure Mersenne heads. -/
+theorem bound_priced_heads (Q O : Finset ℕ) (N k : ℕ) (lo : ℕ → ℕ) (hN : 4 ≤ N)
+    (hlo : ∀ r ∈ O, 2 ≤ lo r) (h3 : 2 ≤ lo 3) (_h0 : 4 ≤ lo 0)
+    (U : ℚ)
+    (pureBound : ∀ M : Finset ℕ, (∀ p ∈ M, lo 0 ≤ p) →
+      (∀ p ∈ M, p.Prime ∧ ∃ e : ℕ, p+1 = 2^e) → (∏ p ∈ M, B p) ≤ U)
+    (hQ : ∀ p ∈ Q, p.Prime) (hge : ∀ p ∈ Q, N ≤ p)
+    (budget : (∑ p ∈ Q, (p+1).factorization 3) ≤ k)
+    (child : ∀ c : ℕ, c.Prime → 5 ≤ c → ∀ p ∈ Q, c ∣ p+1 →
+      (c ∈ Q ∨ c ∈ O) ∧ ∀ r ∈ Q, c ∣ r+1 → r=p)
+    (w : ℕ → ℚ)
+    (leafWeight : ∀ p ∈ Q, 1+1/(p:ℚ) ≤ w p)
+    (stepWeight : ∀ q ∈ Q, top q ∈ Q → 2*top q ≤ q+1 →
+      (1+1/(top q:ℚ))*w q ≤ w (top q))
+    (baseWeight : ∀ p ∈ Q, w p ≤ B p)
+    (heads : ∀ p ∈ Q, top p ∉ Q → top p ≠ 0 ∨ 3 ∣ p+1 →
+      w p ≤ B (lo (if top p=0 ∧ 3∣p+1 then 3 else top p)))
+    (pureHeads : ∀ p ∈ Q, top p=0 → ¬3∣p+1 → lo 0 ≤ p) :
+    (∏ p ∈ Q, (1+1/(p:ℚ))) ≤ (∏ r ∈ O, B (lo r)) * B (lo 3)^k *
+      U := by
+  classical
+  have props {p : ℕ} (ht : top p ≠ 0) : (top p).Prime ∧ 5 ≤ top p ∧ top p ∣ p+1 := by
+    obtain ⟨hm,hle⟩ := Finset.mem_filter.mp (top_mem ht)
+    exact ⟨Nat.prime_of_mem_primeFactors hm,hle,Nat.dvd_of_mem_primeFactors hm⟩
+  have edge {q : ℕ} (hq : q ∈ Q) (ht : top q ≠ 0) :=
+    child _ (props ht).1 (props ht).2.1 q hq (props ht).2.2
+  have nz {p : ℕ} (h : top p ∈ Q) : top p ≠ 0 := (hQ _ h).ne_zero
+  have twice {p : ℕ} (hp : p ∈ Q) (ht : top p ∈ Q) : 2*top p ≤ p+1 := by
+    have hg := hge p hp
+    have hg' := hge _ ht
+    exact two_mul_le (hQ _ ht) (by omega) (hQ _ hp) (by omega) (props (nz ht)).2.2
+  let L := Q.filter (fun q => top q ∉ Q)
+  have LQ : L ⊆ Q := Finset.filter_subset _ _
+  have wn {q} (hq : q ∈ Q) : 0 ≤ w q := (show (0:ℚ) ≤ 1+1/(q:ℚ) by positivity).trans (leafWeight q hq)
+  have path : (∏ p ∈ Q, (1+1/(p:ℚ))) ≤ ∏ p ∈ L, w p :=
+    path_bound top w Q.card Q rfl (fun q hq => (hQ q hq).pos)
+      (fun p hp ht => by have := twice hp ht; have := (hQ _ ht).two_le; omega)
+      (fun p hp q hq ht he => ((edge hp (nz ht)).2 q hq (he ▸ (props (nz (he ▸ ht))).2.2)).symm)
+      leafWeight
+      (fun q hq ht => stepWeight q hq ht (twice hq ht))
+  let A := L.filter (fun p => top p ≠ 0)
+  let C := L.filter (fun p => ¬top p ≠ 0)
+  let D := C.filter (fun p => 3 ∣ p+1)
+  let M := C.filter (fun p => ¬3 ∣ p+1)
+  have AL : A ⊆ L := Finset.filter_subset _ _
+  have CL : C ⊆ L := Finset.filter_subset _ _
+  have DC : D ⊆ C := Finset.filter_subset _ _
+  have MC : M ⊆ C := Finset.filter_subset _ _
+  have outside {q} (hq : q ∈ A) : top q ∈ O :=
+    ((edge (LQ (AL hq)) (mem_filter.mp hq).2).1).resolve_left (mem_filter.mp (AL hq)).2
+  have headL {q} (hq : q ∈ L) := heads q (LQ hq) (mem_filter.mp hq).2
+  have aBound : (∏ q ∈ A, w q) ≤ ∏ r ∈ O, B (lo r) := by
+    calc
+      _ ≤ ∏ q ∈ A, B (lo (top q)) := Finset.prod_le_prod
+        (fun q hq => wn (LQ (AL hq))) (fun q hq => by
+          simpa [(mem_filter.mp hq).2] using headL (AL hq) (Or.inl (mem_filter.mp hq).2))
+      _ = ∏ r ∈ A.image top, B (lo r) := by
+        symm
+        apply Finset.prod_image
+        intro x hx y hy he
+        exact ((edge (LQ (AL hx)) (mem_filter.mp hx).2).2 y (LQ (AL hy))
+          (he ▸ (props (mem_filter.mp hy).2).2.2)).symm
+      _ ≤ _ := Finset.prod_le_prod_of_subset_of_one_le (by
+        intro r hr; obtain ⟨q,hq,rfl⟩ := mem_image.mp hr; exact outside hq)
+        (by intro r hr; obtain ⟨q,hq,rfl⟩ := mem_image.mp hr
+            exact (by norm_num : (0:ℚ) ≤ 1).trans (one_le_B_heads (hlo _ (outside hq))))
+        (fun r hr _ => one_le_B_heads (hlo r hr))
+  have dCard : D.card ≤ k := calc
+    D.card = ∑ _ ∈ D, 1 := by simp
+    _ ≤ ∑ q ∈ D, (q+1).factorization 3 := Finset.sum_le_sum fun q hq =>
+      Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero q) (mem_filter.mp hq).2
+    _ ≤ ∑ q ∈ Q, (q+1).factorization 3 := Finset.sum_le_sum_of_subset_of_nonneg
+      (DC.trans (CL.trans LQ)) (by simp)
+    _ ≤ k := budget
+  have dBound : (∏ q ∈ D, w q) ≤ B (lo 3)^k := by
+    refine le_trans ?_ (pow_le_pow_right₀ (one_le_B_heads h3) dCard)
+    rw [← Finset.prod_const]
+    apply Finset.prod_le_prod (fun q hq => wn (LQ (CL (DC hq))))
+    intro q hq
+    simpa [not_not.mp (mem_filter.mp (DC hq)).2, (mem_filter.mp hq).2]
+      using headL (CL (DC hq)) (Or.inr (mem_filter.mp hq).2)
+  have mBound : (∏ q ∈ M, w q) ≤ U := by
+    have pure {p : ℕ} (hp : p ∈ M) : p+1 = 2^(p+1).primeFactorsList.length := by
+      apply Nat.eq_prime_pow_of_unique_prime_dvd (Nat.succ_ne_zero p)
+      intro t ht hd
+      by_contra hn
+      have ht3 : t ≠ 3 := fun he => (mem_filter.mp hp).2 (he ▸ hd)
+      have ht5 : 5 ≤ t := by have := ht.two_le; have := ht.eq_two_or_odd; omega
+      have mem : t ∈ ordinary p := mem_filter.mpr
+        ⟨Nat.mem_primeFactors.mpr ⟨ht,hd,Nat.succ_ne_zero p⟩,ht5⟩
+      have := le_top mem
+      rw [not_not.mp (mem_filter.mp (MC hp)).2] at this
+      omega
+    apply (Finset.prod_le_prod (fun q hq => wn (LQ (CL (MC hq)))) (fun q hq => baseWeight q (LQ (CL (MC hq))))).trans
+    apply pureBound
+    · intro q hq
+      exact pureHeads q (LQ (CL (MC hq))) (not_not.mp (mem_filter.mp (MC hq)).2) (mem_filter.mp hq).2
+    · intro p hp
+      exact ⟨hQ p (LQ (CL (MC hp))), _, pure hp⟩
+  apply path.trans
+  rw [← Finset.prod_filter_mul_prod_filter_not L (fun q => top q ≠ 0) w]
+  change (∏ p ∈ A, w p) * (∏ p ∈ C, w p) ≤ _
+  rw [← Finset.prod_filter_mul_prod_filter_not C (fun q => 3 ∣ q+1) w]
+  have ad0 : 0 ≤ ∏ q ∈ D, w q := Finset.prod_nonneg fun q hq => wn (LQ (CL (DC hq)))
+  have am0 : 0 ≤ ∏ q ∈ M, w q := Finset.prod_nonneg fun q hq => wn (LQ (CL (MC hq)))
+  have a0 : 0 ≤ ∏ r ∈ O, B (lo r) := Finset.prod_nonneg fun r hr => by linarith [one_le_B_heads (hlo r hr)]
+  have pos := pow_nonneg (le_trans (by norm_num : (0:ℚ) ≤ 1) (one_le_B_heads h3)) k
+  rw [← mul_assoc]
+  exact mul_le_mul (mul_le_mul aBound dBound ad0 a0) mBound am0 (mul_nonneg a0 pos)
+
+end OMA.HeteroTail
+
+end
+
+section
+
+/- Two levels of certified supplier prices plug into the exact root assignment. -/
+
+namespace OMA.HeteroTail
+open Finset OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
+
+private theorem one_factor_floor {p e : ℕ} (hp : 2 ≤ p) (he : 2 ≤ e) (upper : e≤2*p+1) :
+    1+1/(p:ℚ) ≤ B e := by
+  have pr : (2:ℚ)≤p := by exact_mod_cast hp
+  have er : (2:ℚ)≤e := by exact_mod_cast he
+  have br : (e:ℚ)≤2*p+1 := by exact_mod_cast upper
+  unfold B
+  rw [show 1+1/(p:ℚ)=(p+1)/p by field_simp,div_le_div_iff₀ (by linarith) (by linarith)]
+  nlinarith
+
+/-- Each head with an ordinary or ternary label may be charged at its second
+effective floor. The pure head retains its independent Mersenne product bound.
+The two effective floors may come from different finite successor scans. -/
+theorem bound_two_layer (Q O : Finset ℕ) (N k : ℕ) (lo e₁ e₂ : ℕ → ℕ) (hN : 4≤N)
+    (hlo : ∀ r∈O, 2≤lo r) (h3 : 2≤lo 3) (h0 : 4≤lo 0)
+    (U : ℚ) (pureBound : ∀ M : Finset ℕ, (∀ p∈M, lo 0≤p) →
+      (∀ p∈M, p.Prime ∧ ∃ e : ℕ, p+1=2^e) → (∏ p∈M, B p)≤U)
+    (hQ : ∀ p∈Q, p.Prime) (hge : ∀ p∈Q, N≤p)
+    (budget : (∑ p∈Q, (p+1).factorization 3)≤k)
+    (child : ∀ c : ℕ, c.Prime → 5≤c → ∀ p∈Q, c∣p+1 →
+      (c∈Q ∨ c∈O) ∧ ∀r∈Q, c∣r+1 → r=p)
+    (ranges : ∀ p∈Q, (2≤e₁ p ∧ e₁ p≤2*p+1) ∧ (2≤e₂ p ∧ e₂ p≤2*p+1))
+    (layer₁ : ∀ p∈Q, ∀ r∈Q, p∣r+1 → (1+1/(p:ℚ))*B r≤B (e₁ p))
+    (layer₂ : ∀ p∈Q, ∀ r∈Q, p∣r+1 → (1+1/(p:ℚ))*B (e₁ r)≤B (e₂ p))
+    (heads : ∀ p∈Q, top p∉Q →
+      let label := if top p=0 ∧ 3∣p+1 then 3 else top p
+      lo label ≤ if label=0 then p else e₂ p) :
+    (∏ p∈Q, (1+1/(p:ℚ))) ≤ (∏ r∈O, B (lo r)) * B (lo 3)^k * U := by
+  let w p := min (B p) (min (B (e₁ p)) (B (e₂ p)))
+  have tdiv {r : ℕ} (ne : top r≠0) : top r ∣ r+1 :=
+    Nat.dvd_of_mem_primeFactors (mem_filter.mp (top_mem ne)).1
+  refine bound_priced_heads Q O N k lo hN hlo h3 h0 U pureBound hQ hge budget child w ?_ ?_ ?_ ?_ ?_
+  · intro p hp
+    obtain ⟨⟨a,b⟩,⟨c,d⟩⟩ := ranges p hp
+    exact le_min (one_add_le_B (hQ p hp).two_le) (le_min
+      (one_factor_floor (hQ p hp).two_le a b) (one_factor_floor (hQ p hp).two_le c d))
+  · intro r hr tr twice
+    have f0 : (0:ℚ)≤1+1/(top r:ℚ) := by positivity
+    have div := tdiv (hQ _ tr).ne_zero
+    apply le_min
+    · exact (mul_le_mul_of_nonneg_left (min_le_left ..) f0).trans (B_step (hQ _ tr).two_le twice)
+    · apply le_min
+      · exact (mul_le_mul_of_nonneg_left (min_le_left ..) f0).trans (layer₁ _ tr r hr div)
+      · exact (mul_le_mul_of_nonneg_left ((min_le_right ..).trans (min_le_left ..)) f0).trans
+          (layer₂ _ tr r hr div)
+  · intro p _; exact min_le_left ..
+  · intro p hp outside charged
+    let label := if top p=0 ∧ 3∣p+1 then 3 else top p
+    have lh := heads p hp outside
+    have labelPos : label≠0 ∧ 2≤lo label := by
+      by_cases t : top p=0
+      · have d := charged.resolve_left (not_not_intro t)
+        simpa [label,t,d] using h3
+      · have hmem := mem_filter.mp (top_mem t)
+        have pp := Nat.prime_of_mem_primeFactors hmem.1
+        have o := ((child _ pp hmem.2 p hp (tdiv t)).1).resolve_left outside
+        simpa [label,t] using And.intro t (hlo _ o)
+    change lo label ≤ if label=0 then p else e₂ p at lh
+    rw [if_neg labelPos.1] at lh
+    exact ((min_le_right ..).trans (min_le_right ..)).trans (B_anti labelPos.2 lh)
+  · intro p hp t nd
+    have outside : top p∉Q := by rw [t]; intro h; exact (hQ 0 h).ne_zero rfl
+    simpa [t,nd] using heads p hp outside
+
+end OMA.HeteroTail
+
+end
+
+section
+
+/- Lower bounds on child prices obtained by scanning the possible odd successors. -/
+
+namespace OMA.SuccessorScan
+
+open OMA.SupplierSkip OMA.HeteroTail
+
+def candidate (p i : ℕ) := 2*i*p-1
+
+private lemma candidate_mono {p i k : ℕ} (h : i ≤ k) : candidate p i ≤ candidate p k :=
+  Nat.sub_le_sub_right (Nat.mul_le_mul_right p (Nat.mul_le_mul_left 2 h)) 1
+
+/-- Minimize the current bound over all surviving candidates. Later candidates
+are at least the current candidate, so the scan can stop as soon as it reaches the bound. -/
+def scanFrom (reject : ℕ → Bool) (price : ℕ → ℕ) (p : ℕ) : ℕ → ℕ → ℕ → ℕ
+  | 0, _, best => best
+  | fuel+1, i, best =>
+    let q := candidate p i
+    if best ≤ q then best else
+      scanFrom reject price p fuel (i+1) (if reject q then best else min best (price q))
+
+/-- Candidates with index above `J` are accounted for by the initial bound. -/
+def childFloor (reject : ℕ → Bool) (price : ℕ → ℕ) (J p : ℕ) :=
+  scanFrom reject price p J 1 (candidate p (J+1))
+
+private theorem scan_le_best {reject : ℕ → Bool} {price : ℕ → ℕ} {p fuel i best : ℕ} :
+    scanFrom reject price p fuel i best ≤ best := by
+  induction fuel generalizing i best with
+  | zero => exact le_rfl
+  | succ fuel ih =>
+    rw [scanFrom]
+    split
+    · exact le_rfl
+    · refine ih.trans ?_
+      split
+      · exact le_rfl
+      · exact min_le_left ..
+
+private theorem scan_le_price {reject : ℕ → Bool} {price : ℕ → ℕ} {p k : ℕ}
+    (allowed : reject (candidate p k) = false) (valid : candidate p k ≤ price (candidate p k))
+    {fuel i best : ℕ} (lo : i ≤ k) (hi : k < i+fuel) :
+    scanFrom reject price p fuel i best ≤ price (candidate p k) := by
+  induction fuel generalizing i best with
+  | zero => omega
+  | succ fuel ih =>
+    rw [scanFrom]
+    split
+    · next h => exact h.trans ((candidate_mono lo).trans valid)
+    · by_cases h : i = k
+      · subst i
+        simp only [allowed, Bool.false_eq_true, ↓reduceIte]
+        exact scan_le_best.trans (min_le_right ..)
+      · exact ih (by omega) (by omega)
+
+theorem childFloor_le {reject : ℕ → Bool} {price : ℕ → ℕ} {p r J : ℕ} {Q : Finset ℕ}
+    (po : Odd p) (ro : Odd r) (dv : p ∣ r+1) (hr : r ∈ Q)
+    (allowed : ∀ q ∈ Q, reject q = false) (valid : r ≤ price r) :
+    childFloor reject price J p ≤ price r := by
+  by_cases hex : ∃ i, 0 < i ∧ i ≤ J ∧ candidate p i = r
+  · obtain ⟨i,hi,hiJ,rfl⟩ := hex
+    exact scan_le_price (allowed _ hr) valid hi (by omega)
+  · have h := successor_floor (j:=J+1) po ro dv (·=r) rfl (by
+      intro i hi hij eqn
+      exact hex ⟨i,hi,by omega,eqn⟩)
+    have d : candidate p (J+1) ≤ r := by unfold candidate; omega
+    exact scan_le_best.trans (d.trans valid)
+
+private lemma scan_lower {reject : ℕ → Bool} {price : ℕ → ℕ} {p fuel i best : ℕ}
+    (hp : 2 ≤ p) (rise : ∀ q, 2 ≤ q → q ≤ price q)
+    (hi : 1 ≤ i) (hb : candidate p 1 ≤ best) :
+    candidate p 1 ≤ scanFrom reject price p fuel i best := by
+  induction fuel generalizing i best with
+  | zero => exact hb
+  | succ fuel ih =>
+    rw [scanFrom]
+    split
+    · exact hb
+    · apply ih (by omega)
+      split
+      · exact hb
+      · apply le_min hb
+        have hm := candidate_mono (p:=p) hi
+        have hmin : 2 ≤ candidate p 1 := by simp only [candidate, mul_one]; omega
+        exact hm.trans (rise _ (hmin.trans hm))
+
+theorem childFloor_lower {reject : ℕ → Bool} {price : ℕ → ℕ} {p J : ℕ}
+    (hp : 2 ≤ p) (rise : ∀ q, 2 ≤ q → q ≤ price q) :
+    2*p-1 ≤ childFloor reject price J p := by
+  simpa only [childFloor, candidate, mul_one] using (scan_lower (reject:=reject) (fuel:=J) hp rise
+    (le_refl 1) (candidate_mono (p:=p) (by omega : 1 ≤ J+1)))
+
+/-- Convert the edge bound into the largest integral floor justified by the rounding inequality. -/
+def rounded (p f : ℕ) := 1 + 2*p*(f-1)/(2*p+f+1)
+
+theorem rounded_ge {p f : ℕ} (hp : 2 ≤ p) (hf : 2*p-1 ≤ f) : p ≤ rounded p f := by
+  have hp1 : 1 ≤ p := by omega
+  have hf1 : 1 ≤ f := by omega
+  have prod : (p-1)*(2*p+f+1) ≤ 2*p*(f-1) := by
+    have h : (p+1)*(2*p) ≤ (p+1)*(f+1) := Nat.mul_le_mul_left _ (by omega)
+    zify [hp1,hf1] at h ⊢
+    nlinarith
+  have h := (Nat.le_div_iff_mul_le (by omega : 0 < 2*p+f+1)).mpr prod
+  unfold rounded
+  omega
+
+def nextFloor (reject : ℕ → Bool) (price : ℕ → ℕ) (J p : ℕ) : ℕ :=
+  rounded p (childFloor reject price J p)
+
+theorem nextFloor_ge {reject : ℕ → Bool} {price : ℕ → ℕ} {p J : ℕ}
+    (hp : 2 ≤ p) (rise : ∀ q, 2 ≤ q → q ≤ price q) :
+    p ≤ nextFloor reject price J p := rounded_ge hp (childFloor_lower hp rise)
+
+private theorem rounded_price {p f : ℕ} (hp : 2 ≤ p) (hfb : 2*p-1 ≤ f) :
+    (1+1/(p:ℚ))*B f ≤ B (rounded p f) := by
+  apply rounded_parent hp (by omega) (hp.trans (rounded_ge hp hfb))
+  unfold rounded
+  rw [Nat.add_sub_cancel_left, Nat.mul_comm (2*p+f+1)]
+  exact Nat.div_mul_le_self _ _
+
+theorem terminal_price {reject : ℕ → Bool} {price : ℕ → ℕ} {p J : ℕ}
+    (hp : 2 ≤ p) (rise : ∀ q, 2 ≤ q → q ≤ price q) :
+    1+1/(p:ℚ) ≤ B (nextFloor reject price J p) := by
+  let f := childFloor reject price J p
+  have hfb : 2*p-1 ≤ f := childFloor_lower hp rise
+  have hf : (2:ℚ) ≤ f := by exact_mod_cast (show 2 ≤ f by omega)
+  have hb : 1 ≤ B f := by
+    unfold B
+    rw [le_div_iff₀ (by linarith)]
+    linarith
+  exact (le_mul_of_one_le_right (by positivity) hb).trans (rounded_price hp hfb)
+
+theorem edge_price {reject : ℕ → Bool} {price : ℕ → ℕ} {p r J : ℕ} {Q : Finset ℕ}
+    (hp : 2 ≤ p) (hr2 : 2 ≤ r) (po : Odd p) (ro : Odd r) (dv : p ∣ r+1) (hr : r ∈ Q)
+    (allowed : ∀ q ∈ Q, reject q = false) (rise : ∀ q, 2 ≤ q → q ≤ price q) :
+    (1+1/(p:ℚ))*B (price r) ≤ B (nextFloor reject price J p) := by
+  let f := childFloor reject price J p
+  have hfb : 2*p-1 ≤ f := childFloor_lower hp rise
+  have hf : 2 ≤ f := by omega
+  have hb : B (price r) ≤ B f :=
+    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.B_anti hf (childFloor_le po ro dv hr allowed (rise r hr2))
+  exact (mul_le_mul_of_nonneg_left hb (by positivity : (0:ℚ) ≤ 1+1/(p:ℚ))).trans (rounded_price hp hfb)
+
+end OMA.SuccessorScan
+
+end
+
+section
+
+/- Per-label bounds with one or two actual finite successor scans. -/
+
+namespace OMA.ScannedHeads
+open Finset HeteroTail SuccessorScan OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
+
+def first (two : Bool) (reject : ℕ → Bool) (J p : ℕ) :=
+  if two then nextFloor reject id J p else p
+
+def price (two : Bool) (reject : ℕ → Bool) (J p : ℕ) :=
+  nextFloor reject (first two reject J) J p
+
+private theorem next_upper (reject : ℕ → Bool) (f : ℕ → ℕ) (J p : ℕ) :
+    nextFloor reject f J p ≤ 2*p+1 := by
+  let b := childFloor reject f J p
+  change 1+2*p*(b-1)/(2*p+b+1) ≤ 2*p+1
+  have m : 2*p*(b-1) ≤ (2*p+b+1)*(2*p) := by
+    rw [Nat.mul_comm (2*p+b+1)]
+    exact Nat.mul_le_mul_left _ (by omega)
+  have d := Nat.div_le_of_le_mul m
+  omega
+
+theorem first_ge (two : Bool) (reject : ℕ → Bool) (J : ℕ) {p : ℕ} (hp : 2≤p) :
+    p≤first two reject J p := by
+  cases two
+  · exact le_rfl
+  · exact nextFloor_ge hp (fun _ _ => le_rfl)
+
+theorem price_range (two : Bool) (reject : ℕ → Bool) (J : ℕ) {p : ℕ} (hp : 2≤p) :
+    p≤price two reject J p ∧ price two reject J p≤2*p+1 :=
+  ⟨nextFloor_ge hp (fun _ h => first_ge two reject J h), next_upper ..⟩
+
+/-- This lift supplies the global range conditions of SuccessorTable; the
+small value guard is only needed for the table's universally quantified API. -/
+def tableLift (two : Bool) (reject : ℕ → Bool) (J tag p : ℕ) :=
+  if tag=0 ∨ p<2 then p else price two reject J p
+
+theorem tableLift_range (two : Bool) (reject : ℕ → Bool) (J tag p : ℕ) :
+    p≤tableLift two reject J tag p ∧ tableLift two reject J tag p≤2*p+1 := by
+  unfold tableLift
+  split
+  · omega
+  · next h => exact price_range two reject J (by omega)
+
+theorem tableLift_eq {two : Bool} {reject : ℕ → Bool} {J tag p : ℕ} (hp : 2≤p) :
+    tableLift two reject J tag p = if tag=0 then p else price two reject J p := by
+  simp [tableLift,show ¬p<2 by omega]
+
+/-- Set `two` to false to use one successor scan, or true for two nested scans.
+Every numerical premise beyond the original ledger is discharged by the actual
+per-label table lookup and the sound rejection predicate. -/
+theorem bound (two : Bool) (reject : ℕ → Bool) (J : ℕ) (Q O : Finset ℕ)
+    (N k : ℕ) (lo : ℕ → ℕ) (hN : 4≤N)
+    (hlo : ∀ r∈O, 2≤lo r) (h3 : 2≤lo 3) (h0 : 4≤lo 0)
+    (U : ℚ) (pureBound : ∀ M : Finset ℕ, (∀ p∈M, lo 0≤p) →
+      (∀ p∈M, p.Prime ∧ ∃ e : ℕ, p+1=2^e) → (∏ p∈M, B p)≤U)
+    (hQ : ∀ p∈Q, p.Prime) (hge : ∀ p∈Q, N≤p)
+    (allowed : ∀ p∈Q, reject p=false)
+    (budget : (∑ p∈Q, (p+1).factorization 3)≤k)
+    (child : ∀ c : ℕ, c.Prime → 5≤c → ∀ p∈Q, c∣p+1 →
+      (c∈Q ∨ c∈O) ∧ ∀r∈Q, c∣r+1 → r=p)
+    (heads : ∀ p∈Q, top p∉Q →
+      let label := if top p=0 ∧ 3∣p+1 then 3 else top p
+      lo label ≤ if label=0 then p else price two reject J p) :
+    (∏ p∈Q, (1+1/(p:ℚ))) ≤ (∏ r∈O, B (lo r))*B (lo 3)^k*U := by
+  have po (p : ℕ) (hp : p∈Q) : Odd p := (hQ p hp).odd_of_ne_two (by have := hge p hp; omega)
+  apply bound_two_layer Q O N k lo (first two reject J) (price two reject J)
+    hN hlo h3 h0 U pureBound hQ hge budget child _ _ _ heads
+  · intro p hp
+    have p2 := (hQ p hp).two_le
+    have lo1 := first_ge two reject J p2
+    have rg := price_range two reject J p2
+    refine ⟨⟨p2.trans lo1,?_⟩,p2.trans rg.1,rg.2⟩
+    cases two
+    · change p≤2*p+1; omega
+    · exact next_upper .. 
+  · intro p hp r hr dv
+    cases two
+    · apply B_step (hQ p hp).two_le
+      exact two_mul_le (hQ p hp) (by have := hge p hp; omega)
+        (hQ r hr) (by have := hge r hr; omega) dv
+    · exact edge_price (hQ p hp).two_le (hQ r hr).two_le (po p hp) (po r hr)
+        dv hr allowed (fun _ _ => le_rfl)
+  · intro p hp r hr dv
+    exact edge_price (hQ p hp).two_le (hQ r hr).two_le (po p hp) (po r hr)
+      dv hr allowed (fun _ h => first_ge two reject J h)
+
+end OMA.ScannedHeads
+
+end
+
+section
+
+/- The small-prime wheel used by the finite successor scan. -/
+
+namespace OMA.SupplierWheel
+
+def reject (p : ℕ) : Bool :=
+  p==23 || p==137 || p==547 || (43<p && Nat.gcd p 6541380665835015 != 1)
+
+private theorem wheel_dvd : 6541380665835015 ∣ primorial 43 := by
+  exact ⟨2,by decide +kernel⟩
+
+theorem allowed {p : ℕ} (prime : p.Prime) (exc : p∉({23,137,547} : Finset ℕ)) :
+    reject p=false := by
+  have e23 : p≠23 := by intro h; exact exc (by simp [h])
+  have e137 : p≠137 := by intro h; exact exc (by simp [h])
+  have e547 : p≠547 := by intro h; exact exc (by simp [h])
+  by_cases big : 43<p
+  · have cop := prime.coprime_iff_not_dvd.mpr (fun d : p∣6541380665835015 =>
+      (not_le_of_gt big) (prime.dvd_primorial_iff.mp (d.trans wheel_dvd)))
+    simp [reject,e23,e137,e547,big,cop.gcd_eq_one]
+  · simp [reject,e23,e137,e547,big]
+
+end OMA.SupplierWheel
+
+end
+
+section
+
+/- Finite Mersenne and odd-successor bounds for the three-unit residual. -/
+
+namespace Search243.OldPriced
+
+open OMA
+
+def lift (depth : ℕ) (tag p : ℕ) : ℕ :=
+  if depth = 0 then p else
+    ScannedHeads.tableLift (decide (1 < depth)) SupplierWheel.reject 16 tag p
+
+def floorAt (depth : ℕ) (s : Cache) (n : ℕ) : ℕ → ℕ :=
+  let rows := SuccessorTable.table CombinedPrimeScreen.reject (lift depth) n (16*n) 7 s.avail s.budget
+  fun tag => RootFloor.lookup (16*n) tag rows
+
+def fractionCut (s : Cache) (floors : List ℕ) (ternary pure : ℕ) : Bool :=
+  let d := mersenneCheapDen (oddExponentFloor pure)
+  decide (s.num*(2^64+1)*MarkedPureFraction.tailNumer floors ternary (d+256) s.budget <
+    s.den*2^64*MarkedPureFraction.tailDenom floors ternary d s.budget)
+
+def cut (depth : ℕ) (s : Cache) (n : ℕ) : Bool :=
+  let lo := floorAt depth s n
+  fractionCut s (s.avail.map lo) (lo 3) (lo 0)
+
+end Search243.OldPriced
+
+end
+
+section
+
+/- Candidate screening and successor floors for a prime support with reserved labels. -/
+
+namespace Search243.MarkedShape
+open Finset OMA.HeteroTail
+
+theorem scan {Q D : Finset ℕ} {X F : List ℕ} {N k : ℕ}
+    (pr : ∀ p ∈ Q, p.Prime) (n4 : 4 ≤ N) (pref : Prefix Q X N)
+    (ledger : ∀ r : ℕ, r.Prime → 5 ≤ r →
+      (∑ q ∈ Q, (q+1).factorization r) ≤ if r ∈ Q then 1 else 0)
+    (reserved : ∀ r ∈ D, ∀ p ∈ Q, ¬r ∣ p+1)
+    (free : ∀ r ∈ avail X, r ∉ D → r ∈ F)
+    (ternary : (∑ q ∈ Q \ X.toFinset, (q+1).factorization 3) ≤ k)
+    {p : ℕ} (hp : p ∈ Q) (lo : N ≤ p) (hi : p < 2*N-1) : p ∈ raw N k F := by
+  have ps : p ∈ Q \ X.toFinset := mem_sdiff.mpr
+    ⟨hp,fun hx => lo.not_gt ((pref.2 p).mp (List.mem_toFinset.mp hx)).2⟩
+  apply shape (pr p hp) lo n4 hi
+  · exact (Finset.single_le_sum (f := fun q : ℕ => (q+1).factorization 3)
+      (fun _ _ => Nat.zero_le _) ps).trans ternary
+  · intro r rp r5 dv
+    obtain ⟨hr,one⟩ := ledger_shape_factors pr pref.2 ledger hp lo hi n4 r rp r5 dv
+    exact ⟨free r hr (fun rd => reserved r rd p hp dv),one⟩
+
+private theorem successor_form {p : ℕ}
+    (simple : ∀ r ∈ ordinary p, (p+1).factorization r = 1) :
+    p+1 = 2^(p+1).factorization 2 *
+      (3^(p+1).factorization 3 * (∏ r ∈ ordinary p, r)) := by
+  let n := p+1
+  let S := ordinary p
+  have cover : n.primeFactors ⊆ insert 2 (insert 3 S) := by
+    intro c hc
+    by_cases two : c = 2
+    · simp [two]
+    by_cases three : c = 3
+    · simp [three]
+    have pc := Nat.prime_of_mem_primeFactors hc
+    have four : c ≠ 4 := fun e => (by decide : ¬Nat.Prime 4) (e ▸ pc)
+    have five : 5 ≤ c := by have := pc.two_le; omega
+    exact mem_insert_of_mem (mem_insert_of_mem (mem_filter.mpr ⟨hc,five⟩))
+  have expand := Finset.prod_subset (f := fun c => c^n.factorization c) cover (by
+    intro c _ outside
+    have z : n.factorization c = 0 := by simpa [← Finsupp.notMem_support_iff] using outside
+    simp [z])
+  calc
+    n = _ := (Nat.prod_primeFactors_pow_factorization (Nat.succ_ne_zero p)).trans expand
+    _ = _ := by
+      rw [Finset.prod_insert (by simp [S,ordinary]), Finset.prod_insert (by simp [S,ordinary])]
+      congr 2
+      exact Finset.prod_congr rfl fun r hr => by simp [show n.factorization r = 1 from simple r hr]
+
+theorem floor {Q D : Finset ℕ} {X F : List ℕ} {N k cap fuel p : ℕ} {reject : ℕ → Bool}
+    (pr : ∀ r ∈ Q, r.Prime) (n4 : 4 ≤ N) (pref : Prefix Q X N)
+    (ledger : ∀ r : ℕ, r.Prime → 5 ≤ r →
+      (∑ q ∈ Q, (q+1).factorization r) ≤ if r ∈ Q then 1 else 0)
+    (reserved : ∀ r ∈ D, ∀ q ∈ Q, ¬r ∣ q+1)
+    (free : ∀ r ∈ avail X, r ∉ D → r ∈ F)
+    (ternary : (∑ q ∈ (Q \ X.toFinset) \ D, (q+1).factorization 3) ≤ k)
+    (hp : p ∈ (Q \ X.toFinset) \ D) (ok : reject p = false)
+    (head : top p ∉ (Q \ X.toFinset) \ D) :
+    RootFloor.lookup cap (if top p = 0 ∧ 3 ∣ p+1 then 3 else top p)
+      (RootFloor.table reject N cap fuel F k) ≤ p := by
+  classical
+  have ps := (mem_sdiff.mp hp).1
+  obtain ⟨pq,px⟩ := mem_sdiff.mp ps
+  have ge : N ≤ p := by
+    by_contra! lt
+    exact px (List.mem_toFinset.mpr ((pref.2 p).mpr ⟨pq,lt⟩))
+  have sub : X.toFinset ⊆ Q := fun r hr => ((pref.2 r).mp (List.mem_toFinset.mp hr)).1
+  have front {r : ℕ} (hr : r ∈ ordinary p) :
+      (r ∈ Q \ X.toFinset ∨ r ∈ (avail X).toFinset) ∧ r ∉ D ∧ (p+1).factorization r = 1 := by
+    obtain ⟨rf,r5⟩ := mem_filter.mp hr
+    have rp := Nat.prime_of_mem_primeFactors rf
+    have div := Nat.dvd_of_mem_primeFactors rf
+    have one : (∑ q ∈ Q, (q+1).factorization r) ≤ 1 :=
+      (ledger r rp r5).trans (by split <;> omega)
+    have low := rp.factorization_pos_of_dvd (Nat.succ_ne_zero p) div
+    have high := (Finset.single_le_sum (f := fun q : ℕ => (q+1).factorization r)
+      (fun _ _ => Nat.zero_le _) pq).trans one
+    exact ⟨(ledger_frontier_child sub ledger rp r5 ps div).1,fun rd => reserved r rd p pq div,le_antisymm high low⟩
+  have ordinary_free {r : ℕ} (hr : r ∈ ordinary p) : r ∈ F := by
+    have nz : top p ≠ 0 := by
+      have lower := le_top hr
+      have five := (Finset.mem_filter.mp hr).2
+      omega
+    obtain ⟨whereTop,unmarked,_⟩ := front (top_mem nz)
+    have a : top p ∈ (avail X).toFinset := whereTop.resolve_left (fun h => head (mem_sdiff.mpr ⟨h,unmarked⟩))
+    have lt := (le_top hr).trans_lt ((pref.2 _).mp (List.mem_filter.mp (List.mem_toFinset.mp a)).1).2
+    obtain ⟨w,rm,_⟩ := front hr
+    apply free r _ rm
+    apply List.mem_toFinset.mp
+    apply w.resolve_left
+    intro rs
+    obtain ⟨rq,rx⟩ := mem_sdiff.mp rs
+    exact rx (List.mem_toFinset.mpr ((pref.2 _).mpr ⟨rq,lt⟩))
+  have even : 2 ∣ p+1 := by
+    obtain ⟨i,hi⟩ := (pr p pq).odd_of_ne_two (by omega)
+    exact ⟨i+1,by omega⟩
+  have ha := Nat.prime_two.factorization_pos_of_dvd (Nat.succ_ne_zero p) even
+  have hj := (Finset.single_le_sum (f := fun q : ℕ => (q+1).factorization 3)
+    (fun _ _ => Nat.zero_le _) hp).trans ternary
+  have pos (r) (hr : r ∈ ordinary p) : 0 < r := Nat.lt_of_lt_of_le (by decide : 0 < 5) (mem_filter.mp hr).2
+  have bound := RootFloor.root_floor (cap:=cap) (fuel:=fuel) (ordinary p) ge ok
+    (fun _ hr => ordinary_free hr) pos ha hj (successor_form fun _ hr => (front hr).2.2)
+  rw [RootFloor.label_eq pos] at bound
+  by_cases ne : (ordinary p).Nonempty
+  · have ht : top p = (ordinary p).max' ne := by simp [top,ne]
+    have nz := (pos _ ((ordinary p).max'_mem ne)).ne'
+    simpa [ne,ht,nz] using bound
+  · have ht : top p = 0 := by simp [top,ne]
+    by_cases dv : 3 ∣ p+1
+    · have hv := Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero p) dv
+      simpa [ne,ht,dv,hv.ne'] using bound
+    · have z := Nat.factorization_eq_zero_of_not_dvd dv
+      simpa [ne,ht,dv,z] using bound
+
+end Search243.MarkedShape
+
+end
+
+section
+
+/- Specialize the successor-sensitive lower table to every ordinary marked-family head. -/
+
+namespace Search243.SuccessorTable
+open Finset OMA.HeteroTail
+
+private theorem successor_form {p : ℕ}
+    (simple : ∀ r ∈ ordinary p, (p+1).factorization r = 1) :
+    p+1 = 2^(p+1).factorization 2 *
+      (3^(p+1).factorization 3 * (∏ r ∈ ordinary p, r)) := by
+  let n := p+1
+  let S := ordinary p
+  have cover : n.primeFactors ⊆ insert 2 (insert 3 S) := by
+    intro c hc
+    by_cases two : c = 2
+    · simp [two]
+    by_cases three : c = 3
+    · simp [three]
+    have pc := Nat.prime_of_mem_primeFactors hc
+    have four : c ≠ 4 := fun e => (by decide : ¬Nat.Prime 4) (e ▸ pc)
+    have five : 5 ≤ c := by have := pc.two_le; omega
+    exact mem_insert_of_mem (mem_insert_of_mem (mem_filter.mpr ⟨hc,five⟩))
+  have expand := Finset.prod_subset (f := fun c => c^n.factorization c) cover (by
+    intro c _ outside
+    have z : n.factorization c = 0 := by simpa [← Finsupp.notMem_support_iff] using outside
+    simp [z])
+  calc
+    n = _ := (Nat.prod_primeFactors_pow_factorization (Nat.succ_ne_zero p)).trans expand
+    _ = _ := by
+      rw [Finset.prod_insert (by simp [S,ordinary]), Finset.prod_insert (by simp [S,ordinary])]
+      congr 2
+      exact Finset.prod_congr rfl fun r hr => by simp [show n.factorization r = 1 from simple r hr]
+
+theorem marked_floor {Q D : Finset ℕ} {X F : List ℕ} {N k cap fuel p : ℕ} {reject : ℕ → Bool}
+    {lift : ℕ → ℕ → ℕ} (lo : ∀ t r, r ≤ lift t r) (hi : ∀t r, lift t r ≤ 2*r+1)
+    (pr : ∀ r ∈ Q, r.Prime) (n4 : 4 ≤ N) (pref : Prefix Q X N)
+    (ledger : ∀ r : ℕ, r.Prime → 5 ≤ r →
+      (∑ q ∈ Q, (q+1).factorization r) ≤ if r ∈ Q then 1 else 0)
+    (reserved : ∀ r ∈ D, ∀ q ∈ Q, ¬r ∣ q+1)
+    (free : ∀ r ∈ avail X, r ∉ D → r ∈ F)
+    (ternary : (∑ q ∈ (Q \ X.toFinset) \ D, (q+1).factorization 3) ≤ k)
+    (hp : p ∈ (Q \ X.toFinset) \ D) (ok : reject p = false)
+    (head : top p ∉ (Q \ X.toFinset) \ D) :
+    RootFloor.lookup cap (if top p = 0 ∧ 3 ∣ p+1 then 3 else top p)
+      (SuccessorTable.table reject lift N cap fuel F k) ≤ lift (if top p = 0 ∧ 3 ∣ p+1 then 3 else top p) p := by
+  classical
+  have ps := (mem_sdiff.mp hp).1
+  obtain ⟨pq,px⟩ := mem_sdiff.mp ps
+  have ge : N ≤ p := by
+    by_contra! lt
+    exact px (List.mem_toFinset.mpr ((pref.2 p).mpr ⟨pq,lt⟩))
+  have sub : X.toFinset ⊆ Q := fun r hr => ((pref.2 r).mp (List.mem_toFinset.mp hr)).1
+  have front {r : ℕ} (hr : r ∈ ordinary p) :
+      (r ∈ Q \ X.toFinset ∨ r ∈ (avail X).toFinset) ∧ r ∉ D ∧ (p+1).factorization r = 1 := by
+    obtain ⟨rf,r5⟩ := mem_filter.mp hr
+    have rp := Nat.prime_of_mem_primeFactors rf
+    have div := Nat.dvd_of_mem_primeFactors rf
+    have one : (∑ q ∈ Q, (q+1).factorization r) ≤ 1 :=
+      (ledger r rp r5).trans (by split <;> omega)
+    have low := rp.factorization_pos_of_dvd (Nat.succ_ne_zero p) div
+    have high := (Finset.single_le_sum (f := fun q : ℕ => (q+1).factorization r)
+      (fun _ _ => Nat.zero_le _) pq).trans one
+    exact ⟨(ledger_frontier_child sub ledger rp r5 ps div).1,fun rd => reserved r rd p pq div,le_antisymm high low⟩
+  have ordinary_free {r : ℕ} (hr : r ∈ ordinary p) : r ∈ F := by
+    have nz : top p ≠ 0 := by
+      have lower := le_top hr
+      have five := (Finset.mem_filter.mp hr).2
+      omega
+    obtain ⟨whereTop,unmarked,_⟩ := front (top_mem nz)
+    have a : top p ∈ (avail X).toFinset := whereTop.resolve_left (fun h => head (mem_sdiff.mpr ⟨h,unmarked⟩))
+    have lt := (le_top hr).trans_lt ((pref.2 _).mp (List.mem_filter.mp (List.mem_toFinset.mp a)).1).2
+    obtain ⟨w,rm,_⟩ := front hr
+    apply free r _ rm
+    apply List.mem_toFinset.mp
+    apply w.resolve_left
+    intro rs
+    obtain ⟨rq,rx⟩ := mem_sdiff.mp rs
+    exact rx (List.mem_toFinset.mpr ((pref.2 _).mpr ⟨rq,lt⟩))
+  have even : 2 ∣ p+1 := by
+    obtain ⟨i,hi⟩ := (pr p pq).odd_of_ne_two (by omega)
+    exact ⟨i+1,by omega⟩
+  have ha := Nat.prime_two.factorization_pos_of_dvd (Nat.succ_ne_zero p) even
+  have hj := (Finset.single_le_sum (f := fun q : ℕ => (q+1).factorization 3)
+    (fun _ _ => Nat.zero_le _) hp).trans ternary
+  have pos (r) (hr : r ∈ ordinary p) : 0 < r := Nat.lt_of_lt_of_le (by decide : 0 < 5) (mem_filter.mp hr).2
+  have bound := SuccessorTable.root_floor (cap:=cap) (fuel:=fuel) lo hi (ordinary p) ge ok
+    (fun _ hr => ordinary_free hr) pos ha hj (successor_form fun _ hr => (front hr).2.2)
+  rw [RootFloor.label_eq pos] at bound
+  by_cases ne : (ordinary p).Nonempty
+  · have ht : top p = (ordinary p).max' ne := by simp [top,ne]
+    have nz := (pos _ ((ordinary p).max'_mem ne)).ne'
+    simpa [ne,ht,nz] using bound
+  · have ht : top p = 0 := by simp [top,ne]
+    by_cases dv : 3 ∣ p+1
+    · have hv := Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero p) dv
+      simpa [ne,ht,dv,hv.ne'] using bound
+    · have z := Nat.factorization_eq_zero_of_not_dvd dv
+      simpa [ne,ht,dv,z] using bound
+
+end Search243.SuccessorTable
+
+end
+
+section
+
+/- Inject a proved Mersenne product bound into the heterogeneous unseen-prime bound. -/
+
+open Finset
+
+namespace OMA.HeteroTail
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
+
+private theorem one_le_B_pure {n : ℕ} (hn : 2 ≤ n) : 1 ≤ B n := by
+  have hn' : (2:ℚ) ≤ n := by exact_mod_cast hn
+  dsimp [B]
+  rw [le_div_iff₀ (by linarith)]
+  linarith
+
+/-- The largest ordinary divisor defines one chosen edge per prime. Every external edge
+has its own certified lower bound on its incident prime. A separate common lower bound
+is permitted for the pure ternary and pure Mersenne heads. -/
+theorem bound_with_pure (Q O : Finset ℕ) (N k : ℕ) (lo : ℕ → ℕ) (hN : 4 ≤ N)
+    (hlo : ∀ r ∈ O, 2 ≤ lo r) (h3 : 2 ≤ lo 3) (_h0 : 4 ≤ lo 0)
+    (U : ℚ)
+    (pureBound : ∀ M : Finset ℕ, (∀ p ∈ M, lo 0 ≤ p) →
+      (∀ p ∈ M, p.Prime ∧ ∃ e : ℕ, p+1 = 2^e) → (∏ p ∈ M, B p) ≤ U)
+    (hQ : ∀ p ∈ Q, p.Prime) (hge : ∀ p ∈ Q, N ≤ p)
+    (budget : (∑ p ∈ Q, (p+1).factorization 3) ≤ k)
+    (child : ∀ c : ℕ, c.Prime → 5 ≤ c → ∀ p ∈ Q, c ∣ p+1 →
+      (c ∈ Q ∨ c ∈ O) ∧ ∀ r ∈ Q, c ∣ r+1 → r=p)
+    (heads : ∀ p ∈ Q, top p ∉ Q → lo (if top p = 0 ∧ 3 ∣ p+1 then 3 else top p) ≤ p) :
+    (∏ p ∈ Q, (1+1/(p:ℚ))) ≤ (∏ r ∈ O, B (lo r)) * B (lo 3)^k *
+      U := by
+  classical
+  have props {p : ℕ} (ht : top p ≠ 0) : (top p).Prime ∧ 5 ≤ top p ∧ top p ∣ p+1 := by
+    obtain ⟨hm,hle⟩ := Finset.mem_filter.mp (top_mem ht)
+    exact ⟨Nat.prime_of_mem_primeFactors hm,hle,Nat.dvd_of_mem_primeFactors hm⟩
+  have edge {q : ℕ} (hq : q ∈ Q) (ht : top q ≠ 0) :=
+    child _ (props ht).1 (props ht).2.1 q hq (props ht).2.2
+  have nz {p : ℕ} (h : top p ∈ Q) : top p ≠ 0 := (hQ _ h).ne_zero
+  have twice {p : ℕ} (hp : p ∈ Q) (ht : top p ∈ Q) : 2*top p ≤ p+1 := by
+    have hg := hge p hp
+    have hg' := hge _ ht
+    exact two_mul_le (hQ _ ht) (by omega) (hQ _ hp) (by omega) (props (nz ht)).2.2
+  let L := Q.filter (fun q => top q ∉ Q)
+  have LQ : L ⊆ Q := Finset.filter_subset _ _
+  have path : (∏ p ∈ Q, (1+1/(p:ℚ))) ≤ ∏ p ∈ L, B p :=
+    path_bound top B Q.card Q rfl (fun q hq => (hQ q hq).pos)
+      (fun p hp ht => by have := twice hp ht; have := (hQ _ ht).two_le; omega)
+      (fun p hp q hq ht he => ((edge hp (nz ht)).2 q hq (he ▸ (props (nz (he ▸ ht))).2.2)).symm)
+      (fun q hq => one_add_le_B (hQ q hq).two_le)
+      (fun q hq ht => B_step (hQ _ ht).two_le (twice hq ht))
+  let A := L.filter (fun p => top p ≠ 0)
+  let C := L.filter (fun p => ¬top p ≠ 0)
+  let D := C.filter (fun p => 3 ∣ p+1)
+  let M := C.filter (fun p => ¬3 ∣ p+1)
+  have AL : A ⊆ L := Finset.filter_subset _ _
+  have CL : C ⊆ L := Finset.filter_subset _ _
+  have DC : D ⊆ C := Finset.filter_subset _ _
+  have MC : M ⊆ C := Finset.filter_subset _ _
+  have outside {q} (hq : q ∈ A) : top q ∈ O :=
+    ((edge (LQ (AL hq)) (mem_filter.mp hq).2).1).resolve_left (mem_filter.mp (AL hq)).2
+  have headL {q} (hq : q ∈ L) := heads q (LQ hq) (mem_filter.mp hq).2
+  have aBound : (∏ q ∈ A, B q) ≤ ∏ r ∈ O, B (lo r) := by
+    calc
+      _ ≤ ∏ q ∈ A, B (lo (top q)) := Finset.prod_le_prod
+        (fun q hq => B_nonneg (hQ q (LQ (AL hq))).pos) (fun q hq => by
+          apply B_anti (hlo _ (outside hq))
+          simpa [(mem_filter.mp hq).2] using headL (AL hq))
+      _ = ∏ r ∈ A.image top, B (lo r) := by
+        symm
+        apply Finset.prod_image
+        intro x hx y hy he
+        exact ((edge (LQ (AL hx)) (mem_filter.mp hx).2).2 y (LQ (AL hy))
+          (he ▸ (props (mem_filter.mp hy).2).2.2)).symm
+      _ ≤ _ := Finset.prod_le_prod_of_subset_of_one_le (by
+        intro r hr; obtain ⟨q,hq,rfl⟩ := mem_image.mp hr; exact outside hq)
+        (by intro r hr; obtain ⟨q,hq,rfl⟩ := mem_image.mp hr
+            exact (by norm_num : (0:ℚ) ≤ 1).trans (one_le_B_pure (hlo _ (outside hq))))
+        (fun r hr _ => one_le_B_pure (hlo r hr))
+  have dCard : D.card ≤ k := calc
+    D.card = ∑ _ ∈ D, 1 := by simp
+    _ ≤ ∑ q ∈ D, (q+1).factorization 3 := Finset.sum_le_sum fun q hq =>
+      Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero q) (mem_filter.mp hq).2
+    _ ≤ ∑ q ∈ Q, (q+1).factorization 3 := Finset.sum_le_sum_of_subset_of_nonneg
+      (DC.trans (CL.trans LQ)) (by simp)
+    _ ≤ k := budget
+  have dBound : (∏ q ∈ D, B q) ≤ B (lo 3)^k := by
+    refine le_trans ?_ (pow_le_pow_right₀ (one_le_B_pure h3) dCard)
+    rw [← Finset.prod_const]
+    apply Finset.prod_le_prod (fun q hq => B_nonneg (hQ q (LQ (CL (DC hq)))).pos)
+    intro q hq
+    apply B_anti h3
+    simpa [not_not.mp (mem_filter.mp (DC hq)).2, (mem_filter.mp hq).2]
+      using headL (CL (DC hq))
+  have mBound : (∏ q ∈ M, B q) ≤ U := by
+    have pure {p : ℕ} (hp : p ∈ M) : p+1 = 2^(p+1).primeFactorsList.length := by
+      apply Nat.eq_prime_pow_of_unique_prime_dvd (Nat.succ_ne_zero p)
+      intro t ht hd
+      by_contra hn
+      have ht3 : t ≠ 3 := fun he => (mem_filter.mp hp).2 (he ▸ hd)
+      have ht5 : 5 ≤ t := by have := ht.two_le; have := ht.eq_two_or_odd; omega
+      have mem : t ∈ ordinary p := mem_filter.mpr
+        ⟨Nat.mem_primeFactors.mpr ⟨ht,hd,Nat.succ_ne_zero p⟩,ht5⟩
+      have := le_top mem
+      rw [not_not.mp (mem_filter.mp (MC hp)).2] at this
+      omega
+    apply pureBound
+    · intro q hq
+      simpa [not_not.mp (mem_filter.mp (MC hq)).2,(mem_filter.mp hq).2] using headL (CL (MC hq))
+    · intro p hp
+      exact ⟨hQ p (LQ (CL (MC hp))), _, pure hp⟩
+  apply path.trans
+  rw [← Finset.prod_filter_mul_prod_filter_not L (fun q => top q ≠ 0) B]
+  change (∏ p ∈ A, B p) * (∏ p ∈ C, B p) ≤ _
+  rw [← Finset.prod_filter_mul_prod_filter_not C (fun q => 3 ∣ q+1) B]
+  have ad0 : 0 ≤ ∏ q ∈ D, B q := Finset.prod_nonneg fun q hq => B_nonneg (hQ q (LQ (CL (DC hq)))).pos
+  have am0 : 0 ≤ ∏ q ∈ M, B q := Finset.prod_nonneg fun q hq => B_nonneg (hQ q (LQ (CL (MC hq)))).pos
+  have a0 : 0 ≤ ∏ r ∈ O, B (lo r) := Finset.prod_nonneg fun r hr => by linarith [one_le_B_pure (hlo r hr)]
+  have pos := pow_nonneg (le_trans (by norm_num : (0:ℚ) ≤ 1) (one_le_B_pure h3)) k
+  rw [← mul_assoc]
+  exact mul_le_mul (mul_le_mul aBound dBound ad0 a0) mBound am0 (mul_nonneg a0 pos)
+
+end OMA.HeteroTail
+
+end
+
+section
+
+/- An integer-table Mersenne factor for the heterogeneous unseen-prime product. -/
+
+open Finset
+
+namespace OMA.HeteroTail
+
+theorem boundCheap (Q O : Finset ℕ) (N k : ℕ) (lo : ℕ → ℕ) (hN : 4 ≤ N)
+    (hlo : ∀ r ∈ O, 2 ≤ lo r) (h3 : 2 ≤ lo 3) (h0 : 4 ≤ lo 0)
+    (hQ : ∀ p ∈ Q, p.Prime) (hge : ∀ p ∈ Q, N ≤ p)
+    (budget : (∑ p ∈ Q, (p+1).factorization 3) ≤ k)
+    (child : ∀ c : ℕ, c.Prime → 5 ≤ c → ∀ p ∈ Q, c ∣ p+1 →
+      (c ∈ Q ∨ c ∈ O) ∧ ∀ r ∈ Q, c ∣ r+1 → r=p)
+    (heads : ∀ p ∈ Q, top p ∉ Q → lo (if top p = 0 ∧ 3 ∣ p+1 then 3 else top p) ≤ p) :
+    let d : ℚ := mersenneCheapDen (oddExponentFloor (lo 0))
+    (∏ p ∈ Q, (1+1/(p:ℚ))) ≤ (∏ r ∈ O, B (lo r)) * B (lo 3)^k * ((d+256)/d) :=
+  bound_with_pure Q O N k lo hN hlo h3 h0 _
+    (fun M floor pure =>
+      (mersenne_factor127_bound M (lo 0) h0 floor pure).trans (mersenneFactor127_le_cheap (lo 0)))
+    hQ hge budget child heads
+
+end OMA.HeteroTail
+
+end
+
+section
+
+/- Soundness of the three-unit priced cut under the original unmarked ledger. -/
+
+namespace Search243.OldPriced
+
+open Finset OMA OMA.HeteroTail
+
+theorem lift_range (depth tag p : ℕ) : p ≤ lift depth tag p ∧ lift depth tag p ≤ 2*p+1 := by
+  by_cases h : depth=0
+  · simp only [lift,if_pos h]
+    omega
+  · simpa only [lift,if_neg h] using
+      ScannedHeads.tableLift_range (decide (1 < depth)) SupplierWheel.reject 16 tag p
+
+theorem wheel_of_rules {Q : Finset ℕ} (R : Rules Q) (p : ℕ) (hp : p ∈ Q) :
+    SupplierWheel.reject p = false := by
+  apply SupplierWheel.allowed (R.prime p hp)
+  obtain ⟨h23,h137,h547⟩ := R.clean p hp
+  simp [h23,h137,h547]
+
+theorem cut_false {Q : Finset ℕ} {X : List ℕ} {n : ℕ} (depth : ℕ)
+    (pr : ∀ p ∈ Q, p.Prime)
+    (ternary : (∑ p ∈ Q, (p+1).factorization 3) ≤ 3)
+    (ledger : ∀ r : ℕ, r.Prime → 5 ≤ r →
+      (∑ p ∈ Q, (p+1).factorization r) ≤ if r ∈ Q then 1 else 0)
+    (lower : (243/128 : ℚ)*(((2^64 : ℕ) : ℚ)/(((2^64 : ℕ) : ℚ)+1)) ≤
+      ∏ p ∈ Q, (((p:ℚ)+1)/p))
+    (root_ok : ∀ p ∈ Q, CombinedPrimeScreen.reject p = false)
+    (edge_ok : ∀ p ∈ Q, SupplierWheel.reject p = false)
+    (hn : 4 ≤ n) (px : Prefix Q X n) : cut depth (cacheFrom X) n = false := by
+  classical
+  let V := Q \ X.toFinset
+  let F := avail X
+  let k := budget X
+  let lo := floorAt depth (cacheFrom X) n
+  let d := mersenneCheapDen (oddExponentFloor (lo 0))
+  let tag := fun p : ℕ => if top p=0 ∧ 3∣p+1 then 3 else top p
+  have sub : X.toFinset ⊆ Q := fun p hp => ((px.2 p).mp (List.mem_toFinset.mp hp)).1
+  have node {p : ℕ} (hp : p ∈ V) : p ∈ Q := (mem_sdiff.mp hp).1
+  have ge (p : ℕ) (hp : p ∈ V) : n ≤ p := by
+    by_contra! lt
+    exact (mem_sdiff.mp hp).2 (List.mem_toFinset.mpr ((px.2 p).mpr ⟨node hp,lt⟩))
+  have budgetV : (∑ p ∈ V, (p+1).factorization 3) ≤ k := prefix_budget_le px.1 sub ternary
+  have child (c : ℕ) (pc : c.Prime) (hc : 5≤c) (p : ℕ) (hp : p∈V) (dvd : c∣p+1) :
+      (c ∈ V ∨ c ∈ F.toFinset) ∧ ∀ r∈V, c∣r+1 → r=p :=
+    ledger_frontier_child sub ledger pc hc hp dvd
+  have floor4 (t : ℕ) : 4 ≤ lo t := hn.trans <|
+    SuccessorTable.floor_lo F (by omega : n ≤ 16*n) (fun a b => (lift_range depth a b).1)
+  have head (p : ℕ) (hp : p∈V) (ht : top p ∉ V) : lo (tag p) ≤ lift depth (tag p) p := by
+    apply SuccessorTable.marked_floor (D:=∅) (F:=F) (lift:=lift depth) (cap:=16*n) (fuel:=7)
+      (fun a b => (lift_range depth a b).1) (fun a b => (lift_range depth a b).2) pr hn px ledger
+      (by simp) (fun _ h _ => h) (by simpa [V,k,cacheFrom] using budgetV)
+      (by simpa [V] using hp) (root_ok p (node hp))
+    simpa [V] using ht
+  have tail : (∏ p ∈ V, (1+1/(p:ℚ))) ≤
+      (∏ r ∈ F.toFinset, B (lo r))*B (lo 3)^k*(((d:ℚ)+256)/d) := by
+    by_cases zero : depth=0
+    · apply boundCheap V F.toFinset n k lo hn (fun r _ => (by omega : 2≤4).trans (floor4 r))
+        ((by omega : 2≤4).trans (floor4 3)) (floor4 0) (fun p hp => pr p (node hp)) ge budgetV child
+      intro p hp ht
+      simpa only [tag,lift,if_pos zero] using head p hp ht
+    · apply ScannedHeads.bound (decide (1<depth)) SupplierWheel.reject 16 V F.toFinset n k lo hn
+        (fun r _ => (by omega : 2≤4).trans (floor4 r))
+        ((by omega : 2≤4).trans (floor4 3)) (floor4 0) (((d:ℚ)+256)/d)
+        (fun M floors shape => (mersenne_factor127_bound M (lo 0) (floor4 0) floors shape).trans
+          (mersenneFactor127_le_cheap (lo 0))) (fun p hp => pr p (node hp)) ge
+        (fun p hp => edge_ok p (node hp)) budgetV child
+      intro p hp ht
+      simpa only [tag,lift,if_neg zero,ScannedHeads.tableLift_eq (pr p (node hp)).two_le] using head p hp ht
+  have test := MarkedPureFraction.deficit_false (H:=2^64) (u:=d+256) (v:=d) (k:=k) (m:=0)
+    pr px F (avail_nodup px.1) lo floor4 hn (mersenneCheapDen_pos _) lower
+    (by simpa only [pow_zero,one_mul,Nat.cast_add,Nat.cast_ofNat] using tail)
+  apply decide_eq_false
+  change ¬ 128*num X*(2^64+1)*MarkedPureFraction.tailNumer (F.map lo) (lo 3) (d+256) k <
+    243*X.prod*2^64*MarkedPureFraction.tailDenom (F.map lo) (lo 3) d k
+  rw [Nat.mul_right_comm 128,Nat.mul_right_comm 243]
+  simpa only [pow_zero,mul_one] using test
+
+end Search243.OldPriced
+
+end
+
+section
+
+/- Group the rows whose greatest ordinary label is the newly inserted prime. -/
+
+namespace Search243.SuccessorTable
+
+open RootFloor (tagged label lookup lookup_le_cap)
+
+def groupRows (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (N cap fuel r : ℕ) (rs : List ℕ)
+    (k : ℕ) : List (ℕ × ℕ) :=
+  ((tagged cap rs).filter (fun zu => r*zu.1 ≤ cap)).flatMap fun zu =>
+    (List.range (k+1)).map fun j => (r, base reject (lift r) N cap fuel (3^j*(r*zu.1)))
+
+theorem table_cons_group (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (N cap fuel r : ℕ)
+    (rs : List ℕ) (k : ℕ) (hr : 3 < r) (hs : ∀ q ∈ rs, q < r) :
+    table reject lift N cap fuel (r::rs) k =
+      table reject lift N cap fuel rs k ++ groupRows reject lift N cap fuel r rs k := by
+  simp only [table, tagged, List.flatMap_append, groupRows, List.filter_map, List.flatMap_map,
+    Function.comp_def]
+  apply congrArg (List.append (table reject lift N cap fuel rs k))
+  simp only [List.flatMap_def]
+  apply congrArg List.flatten
+  apply List.map_congr_left
+  intro u hu
+  have b := RootFloor.tagged_lt_largest (by omega : 0 < r) rs hs u (List.mem_filter.mp hu).1
+  simp only [max_eq_left b.le, label, show r ≠ 0 by omega, false_and, if_false]
+
+theorem groupRows_tag (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (N cap fuel r : ℕ)
+    (rs : List ℕ) (k : ℕ) : ∀ u ∈ groupRows reject lift N cap fuel r rs k, u.1 = r := by
+  intro u hu
+  obtain ⟨_, _, hu⟩ := List.mem_flatMap.mp hu
+  obtain ⟨_, _, rfl⟩ := List.mem_map.mp hu
+  rfl
+
+theorem table_lt_largest (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (N cap fuel r : ℕ)
+    (rs : List ℕ) (k : ℕ) (hr : 3 < r) (hs : ∀ q ∈ rs, q < r) :
+    ∀ u ∈ table reject lift N cap fuel rs k, u.1 < r := by
+  intro u hu
+  obtain ⟨z, hz, hj⟩ := List.mem_flatMap.mp hu
+  obtain ⟨j, _, rfl⟩ := List.mem_map.mp hj
+  have b := RootFloor.tagged_lt_largest (by omega : 0 < r) rs hs z hz
+  change label z.2 j < r
+  unfold label
+  split <;> assumption
+
+theorem lookup_cons_other (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (N cap fuel r : ℕ)
+    (rs : List ℕ) (k : ℕ) (hr : 3 < r) (hs : ∀ q ∈ rs, q < r) (t : ℕ) (hne : t ≠ r) :
+    lookup cap t (table reject lift N cap fuel (r::rs) k) =
+      lookup cap t (table reject lift N cap fuel rs k) := by
+  rw [table_cons_group reject lift N cap fuel r rs k hr hs, RootFloor.group_lookup_append,
+    RootFloor.group_lookup_missing cap t (groupRows reject lift N cap fuel r rs k)
+      (fun u hu => (groupRows_tag reject lift N cap fuel r rs k u hu) ▸ Ne.symm hne)]
+  exact min_eq_left (lookup_le_cap ..)
+
+theorem lookup_cons_self (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (N cap fuel r : ℕ)
+    (rs : List ℕ) (k : ℕ) (hr : 3 < r) (hs : ∀ q ∈ rs, q < r) :
+    lookup cap r (table reject lift N cap fuel (r::rs) k) =
+      lookup cap r (groupRows reject lift N cap fuel r rs k) := by
+  rw [table_cons_group reject lift N cap fuel r rs k hr hs, RootFloor.group_lookup_append,
+    RootFloor.group_lookup_missing cap r (table reject lift N cap fuel rs k)
+      (fun u hu => (table_lt_largest reject lift N cap fuel r rs k hr hs u hu).ne)]
+  exact min_eq_right (lookup_le_cap ..)
+
+end Search243.SuccessorTable
+
+end
+
+section
+
+/- Stream successive powers of three, using the current minimum as the scan cap. -/
+
+namespace Search243.SuccessorTable
+
+theorem scan_input_floor {reject : ℕ → Bool} {lift : ℕ → ℕ} {n cap floor : ℕ}
+    (lo : ∀ p, p ≤ lift p) (hc : floor ≤ cap) (fuel s : ℕ) (hs : floor ≤ s-1) :
+    floor ≤ scan reject lift n cap fuel s := by
+  induction fuel generalizing s with
+  | zero => exact le_min hc (hs.trans (le_max_right ..))
+  | succ f ih =>
+    rw [scan]
+    split
+    · exact hc
+    split
+    · exact le_min hc (hs.trans (lo _))
+    · exact ih (2*s) (by omega)
+
+theorem scan_at_most_cap (reject : ℕ → Bool) (lift : ℕ → ℕ) (n cap fuel s : ℕ) :
+    scan reject lift n cap fuel s ≤ cap := by
+  induction fuel generalizing s with
+  | zero => exact min_le_left ..
+  | succ f ih =>
+    rw [scan]
+    split
+    · exact le_rfl
+    split
+    · exact min_le_left ..
+    · exact ih _
+
+theorem scan_shrink_cap {reject : ℕ → Bool} {lift : ℕ → ℕ} {n cap stop : ℕ}
+    (lo : ∀ p, p ≤ lift p) (hs : stop ≤ cap) (fuel s : ℕ) :
+    scan reject lift n stop fuel s = min stop (scan reject lift n cap fuel s) := by
+  induction fuel generalizing s with
+  | zero => simp [scan, ← min_assoc, min_eq_left hs]
+  | succ f ih =>
+    by_cases ht : stop ≤ s-1
+    · rw [scan, if_pos ht]
+      exact (min_eq_left (scan_input_floor lo hs (f+1) s ht)).symm
+    · have hc : ¬ cap ≤ s-1 := by omega
+      simp only [scan, if_neg ht, if_neg hc]
+      split
+      · rw [←min_assoc, min_eq_left hs]
+      · exact ih _
+
+theorem base_shrink_cap {reject : ℕ → Bool} {lift : ℕ → ℕ} {n cap stop : ℕ}
+    (lo : ∀ p, p ≤ lift p) (hs : stop ≤ cap) (fuel z : ℕ) :
+    base reject lift n stop fuel z = min stop (base reject lift n cap fuel z) :=
+  scan_shrink_cap lo hs fuel _
+
+theorem base_eq_cap_of_input {reject : ℕ → Bool} {lift : ℕ → ℕ} {n cap : ℕ}
+    (lo : ∀ p, p ≤ lift p) (fuel z : ℕ) (h : cap ≤ 2*z-1) :
+    base reject lift n cap fuel z = cap := by
+  apply le_antisymm (scan_at_most_cap ..)
+  apply scan_input_floor lo le_rfl
+  have bigger := Nat.le_mul_of_pos_left (2*z) (Nat.two_pow_pos (((n+1)/(2*z)).log2))
+  omega
+
+def floorStream (reject : ℕ → Bool) (lift : ℕ → ℕ) (n fuel : ℕ) : ℕ → ℕ → ℕ → ℕ
+  | 0, _, stop => stop
+  | count+1, z, stop => if stop ≤ 2*z-1 then stop else
+      floorStream reject lift n fuel count (3*z) (base reject lift n stop fuel z)
+
+theorem floorStream_stop_of_input (reject : ℕ → Bool) (lift : ℕ → ℕ) (n fuel count z stop : ℕ)
+    (hs : stop ≤ 2*z-1) : floorStream reject lift n fuel count z stop = stop := by
+  cases count <;> simp [floorStream, hs]
+
+theorem floorStream_le (reject : ℕ → Bool) (lift : ℕ → ℕ) (n fuel count z stop : ℕ) :
+    floorStream reject lift n fuel count z stop ≤ stop := by
+  induction count generalizing z stop with
+  | zero => exact le_rfl
+  | succ c ih =>
+    rw [floorStream]
+    split
+    · exact le_rfl
+    · exact (ih _ _).trans (scan_at_most_cap ..)
+
+theorem floorStream_eq (reject : ℕ → Bool) (lift : ℕ → ℕ) (n fuel count z stop cap : ℕ)
+    (lo : ∀ p, p ≤ lift p) (hs : stop ≤ cap) :
+    floorStream reject lift n fuel count z stop =
+      (List.range count).foldl (fun acc j => min acc (base reject lift n cap fuel (3^j*z))) stop := by
+  induction count generalizing z stop with
+  | zero => rfl
+  | succ c ih =>
+    rw [List.range_succ_eq_map, List.foldl_cons, List.foldl_map]
+    simp only [pow_zero, one_mul, pow_succ, Nat.mul_assoc]
+    rw [← base_shrink_cap lo hs]
+    have hnext : base reject lift n stop fuel z ≤ cap := (scan_at_most_cap ..).trans hs
+    rw [← ih (3*z) (base reject lift n stop fuel z) hnext]
+    rw [floorStream]
+    split
+    · rename_i he
+      rw [base_eq_cap_of_input lo fuel z he]
+      exact (floorStream_stop_of_input reject lift n fuel c (3*z) stop (by omega)).symm
+    · rfl
+
+end Search243.SuccessorTable
+
+end
+
+section
+
+/- Stream the effective successor prices of subsets with the same largest free label. -/
+
+namespace Search243.SuccessorTable
+open RootFloor
+
+theorem group_scan_fold (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k r : ℕ) (rs : List ℕ)
+    (rise : ∀ t p, p ≤ lift t p) :
+    lookup cap r (groupRows reject lift n cap fuel r rs k) =
+      (products cap rs).foldl (fun s z => if r*z ≤ cap then
+          floorStream reject (lift r) n fuel (k+1) (r*z) s else s) cap := by
+  rw [floor_lookup_fold, groupRows, List.foldl_flatMap, List.foldl_filter, ← tagged_products, List.foldl_map]
+  generalize tagged cap rs = D
+  suffices hs : ∀ s ≤ cap,
+    D.foldl (fun w z => if r*z.1 ≤ cap then (List.range (k+1)).foldl
+      (fun a j => min a (base reject (lift r) n cap fuel (3^j*(r*z.1)))) w else w) s =
+    D.foldl (fun w z => if r*z.1 ≤ cap then floorStream reject (lift r) n fuel (k+1) (r*z.1) w else w) s by
+    simpa only [List.foldl_map, decide_eq_true_eq, if_true, min_comm] using hs cap le_rfl
+  induction D with
+  | nil => intros; rfl
+  | cons z zs ih =>
+    intro s hs
+    simp only [List.foldl_cons]
+    by_cases hz : r*z.1 ≤ cap
+    · simp only [if_pos hz, ← floorStream_eq reject (lift r) n fuel (k+1) (r*z.1) s cap (rise r) hs]
+      exact ih _ ((floorStream_le ..).trans hs)
+    · simpa only [if_neg hz] using ih s hs
+
+def ordinaryFloor (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k r : ℕ) (rs : List ℕ) : ℕ :=
+  if r ≤ cap then subsetScan (fun u s => floorStream reject (lift r) n fuel (k+1) u s) cap rs r cap
+  else cap
+
+theorem ordinaryFloor_eq (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k r : ℕ) (rs : List ℕ)
+    (rise : ∀ t p, p ≤ lift t p) (hr : 0 < r) (hs : ∀ q ∈ rs, 0 < q) :
+    ordinaryFloor reject lift n cap fuel k r rs = lookup cap r (groupRows reject lift n cap fuel r rs k) := by
+  rw [group_scan_fold _ _ _ _ _ _ _ _ rise, ordinaryFloor]
+  split
+  · rename_i h
+    exact subsetScan_spec _ _ (hr.trans_le h) _ hs _ _ hr h
+  · rename_i h
+    have pos : ∀ z ∈ products cap rs, 0 < z := by
+      induction rs with
+      | nil => simp [products]
+      | cons q qs ih =>
+        intro z hz
+        rcases List.mem_append.mp hz with hm | hm
+        · exact ih (fun y hy => hs y (by simp [hy])) z hm
+        · obtain ⟨x,hx,rfl⟩ := List.mem_map.mp (List.mem_filter.mp hm).1
+          exact Nat.mul_pos (hs _ (by simp)) (ih (fun y hy => hs y (by simp [hy])) _ hx)
+    have skip (t z : ℕ) (hz : z ∈ products cap rs) :
+        (if r*z ≤ cap then floorStream reject (lift r) n fuel (k+1) (r*z) t else t) = t := by
+      have := Nat.le_mul_of_pos_right r (pos z hz)
+      rw [if_neg (by omega)]
+    rw [scanFoldCong (products cap rs) skip]
+    simp
+
+def groupedFloors (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k : ℕ) : List ℕ → List ℕ
+  | [] => []
+  | r :: rs => ordinaryFloor reject lift n cap fuel k r rs :: groupedFloors reject lift n cap fuel k rs
+
+theorem groupedFloors_eq (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k : ℕ) (F : List ℕ)
+    (rise : ∀ t p, p ≤ lift t p) (hs : F.Pairwise (· > ·)) (hp : ∀ q ∈ F, 3 < q) :
+    groupedFloors reject lift n cap fuel k F =
+      F.map (fun t => lookup cap t (table reject lift n cap fuel F k)) := by
+  induction F with
+  | nil => rfl
+  | cons r rs ih =>
+    obtain ⟨hhead,htail⟩ := List.pairwise_cons.mp hs
+    have hr := hp r (List.mem_cons_self ..)
+    have ht : ∀ q ∈ rs, 3 < q := fun q hq => hp q (List.mem_cons_of_mem r hq)
+    simp only [groupedFloors, List.map_cons]
+    congr 1
+    · rw [lookup_cons_self reject lift n cap fuel r rs k hr hhead]
+      exact ordinaryFloor_eq reject lift n cap fuel k r rs rise (by omega)
+        (fun q hq => lt_trans (by decide) (ht q hq))
+    · rw [ih htail ht]
+      apply List.map_congr_left
+      intro t htr
+      exact (lookup_cons_other reject lift n cap fuel r rs k hr hhead t (hhead t htr).ne).symm
+
+theorem grouped_small (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k tag : ℕ) (hsmall : tag ≤ 3)
+    (F : List ℕ) (hs : F.Pairwise (· > ·)) (hp : ∀ q ∈ F, 3 < q) :
+    lookup cap tag (table reject lift n cap fuel F k) = lookup cap tag (table reject lift n cap fuel [] k) := by
+  induction F with
+  | nil => rfl
+  | cons r rs ih =>
+    obtain ⟨hhead,htail⟩ := List.pairwise_cons.mp hs
+    have hr := hp r (List.mem_cons_self ..)
+    rw [lookup_cons_other reject lift n cap fuel r rs k hr hhead tag (by omega)]
+    exact ih htail (fun q hq => hp q (List.mem_cons_of_mem r hq))
+
+end Search243.SuccessorTable
+
+end
+
+section
+
+/- Prune positive subset products against the current minimum successor price. -/
+
+namespace Search243.SuccessorTable
+
+private theorem subset_floor_le (reject : ℕ → Bool) (lift : ℕ → ℕ) (n cap fuel count : ℕ)
+    (rs : List ℕ) (a stop : ℕ) :
+    subsetScan (fun u s => floorStream reject lift n fuel count u s) cap rs a stop ≤ stop := by
+  induction rs generalizing a stop with
+  | nil => exact floorStream_le ..
+  | cons r rs ih =>
+    rw [subsetScan]
+    split
+    · exact (ih _ _).trans (ih _ _)
+    · exact ih _ _
+
+private theorem subset_floor_of_large (reject : ℕ → Bool) (lift : ℕ → ℕ) (n cap fuel count : ℕ)
+    (rs : List ℕ) (pos : ∀ q ∈ rs, 0 < q) (a stop : ℕ) (hs : stop ≤ 2*a-1) :
+    subsetScan (fun u s => floorStream reject lift n fuel count u s) cap rs a stop = stop := by
+  induction rs generalizing a with
+  | nil => exact floorStream_stop_of_input _ _ _ _ _ _ _ hs
+  | cons q qs ih =>
+    have hq := pos q (List.mem_cons_self ..)
+    have tail : ∀ y ∈ qs, 0 < y := fun y hy => pos y (List.mem_cons_of_mem q hy)
+    simp only [subsetScan, ih tail a hs]
+    split
+    · apply ih tail
+      have := Nat.le_mul_of_pos_right a hq
+      omega
+    · rfl
+
+def tightSubset (reject : ℕ → Bool) (lift : ℕ → ℕ) (n fuel count : ℕ) : List ℕ → ℕ → ℕ → ℕ
+  | [], a, stop => floorStream reject lift n fuel count a stop
+  | q::qs, a, stop =>
+    let after := tightSubset reject lift n fuel count qs a stop
+    let next := a*q
+    if 2*next ≤ after then tightSubset reject lift n fuel count qs next after else after
+
+theorem tightSubset_eq (reject : ℕ → Bool) (lift : ℕ → ℕ) (n cap fuel count : ℕ) (rs : List ℕ)
+    (pos : ∀ q ∈ rs, 0 < q) (a stop : ℕ) (hs : stop ≤ cap) :
+    tightSubset reject lift n fuel count rs a stop =
+      subsetScan (fun u s => floorStream reject lift n fuel count u s) cap rs a stop := by
+  induction rs generalizing a stop with
+  | nil => rfl
+  | cons q qs ih =>
+    have tail : ∀ y ∈ qs, 0 < y := fun y hy => pos y (List.mem_cons_of_mem q hy)
+    simp only [tightSubset, subsetScan, ih tail a stop hs]
+    generalize he : subsetScan (fun u s => floorStream reject lift n fuel count u s) cap qs a stop = d
+    have hd : d ≤ cap := he ▸ (subset_floor_le reject lift n cap fuel count qs a stop).trans hs
+    by_cases h : 2*(a*q) ≤ d
+    · rw [if_pos h, if_pos (show a*q ≤ cap by omega)]
+      exact ih tail _ _ hd
+    · rw [if_neg h]
+      split
+      · exact (subset_floor_of_large _ _ _ _ _ _ _ tail _ _ (by omega)).symm
+      · rfl
+
+def tightOrdinary (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k r : ℕ) (rs : List ℕ) : ℕ :=
+  if 2*r ≤ cap then tightSubset reject (lift r) n fuel (k+1) rs r cap else cap
+
+theorem tightOrdinary_eq (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k r : ℕ) (rs : List ℕ)
+    (pos : ∀ q ∈ rs, 0 < q) :
+    tightOrdinary reject lift n cap fuel k r rs = ordinaryFloor reject lift n cap fuel k r rs := by
+  rw [tightOrdinary, ordinaryFloor]
+  by_cases h : 2*r ≤ cap
+  · rw [if_pos h, if_pos (show r ≤ cap by omega)]
+    exact tightSubset_eq _ _ _ _ _ _ _ pos _ _ le_rfl
+  · rw [if_neg h]
+    split
+    · exact (subset_floor_of_large _ _ _ _ _ _ _ pos _ _ (by omega)).symm
+    · rfl
+
+def tightGroupedFloors (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k : ℕ) : List ℕ → List ℕ
+  | [] => []
+  | r::rs => tightOrdinary reject lift n cap fuel k r rs :: tightGroupedFloors reject lift n cap fuel k rs
+
+theorem tightGroupedFloors_eq (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k : ℕ) (F : List ℕ)
+    (_rise : ∀ t p, p ≤ lift t p) (pos : ∀ q ∈ F, 0 < q) :
+    tightGroupedFloors reject lift n cap fuel k F = groupedFloors reject lift n cap fuel k F := by
+  induction F with
+  | nil => rfl
+  | cons r rs ih =>
+    have tail : ∀ y ∈ rs, 0 < y := fun y hy => pos y (List.mem_cons_of_mem r hy)
+    simp only [tightGroupedFloors, groupedFloors, ih tail, tightOrdinary_eq _ _ _ _ _ _ _ _ tail]
+
+end Search243.SuccessorTable
+
+end
+
+section
+
+/- Direct formulas for the pure and ternary successor floors of an empty free list. -/
+
+namespace Search243.SuccessorTable
+open RootFloor
+
+private theorem special_rows (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k : ℕ) :
+    table reject lift n cap fuel [] k =
+      (0, base reject (lift 0) n cap fuel 1) ::
+        (List.range k).map (fun j => (3, base reject (lift 3) n cap fuel (3^j*3))) := by
+  simp [table, tagged, List.range_succ_eq_map, List.map_map, Function.comp_def, label, pow_succ]
+
+private theorem lookup_zero_threes (cap : ℕ) (w : ℕ → ℕ) (js : List ℕ) :
+    lookup cap 0 (js.map (fun j => (3,w j))) = cap := by
+  induction js with
+  | nil => rfl
+  | cons j js ih => simpa [lookup] using ih
+
+theorem pureFloor_eq (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k : ℕ) :
+    lookup cap 0 (table reject lift n cap fuel [] k) = base reject (lift 0) n cap fuel 1 := by
+  rw [special_rows]
+  simp only [lookup, lookup_zero_threes]
+  exact min_eq_left (scan_at_most_cap ..)
+
+private theorem lookup_threes_fold (cap : ℕ) (w : ℕ → ℕ) (js : List ℕ) :
+    lookup cap 3 (js.map (fun j => (3,w j))) =
+      js.foldl (fun acc j => min acc (w j)) cap := by
+  have aux (xs : List ℕ) (stop : ℕ) (hs : stop ≤ cap) :
+      min stop (lookup cap 3 (xs.map (fun j => (3,w j)))) =
+        xs.foldl (fun acc j => min acc (w j)) stop := by
+    induction xs generalizing stop with
+    | nil => exact min_eq_left hs
+    | cons j xs ih =>
+      change min stop (min (w j) (lookup cap 3 (xs.map (fun i => (3,w i))))) = _
+      rw [← min_assoc]
+      exact ih _ ((min_le_left ..).trans hs)
+  simpa only [min_eq_right (lookup_le_cap ..)] using aux js cap le_rfl
+
+theorem ternaryFloor_eq (reject : ℕ → Bool) (lift : ℕ → ℕ → ℕ) (n cap fuel k : ℕ)
+    (rise : ∀ p, p ≤ lift 3 p) :
+    lookup cap 3 (table reject lift n cap fuel [] k) = floorStream reject (lift 3) n fuel k 3 cap := by
+  rw [special_rows, floorStream_eq reject (lift 3) n fuel k 3 cap cap rise le_rfl]
+  exact lookup_threes_fold cap _ _
+
+alias lookup_zero_nil := pureFloor_eq
+alias lookup_three_nil := ternaryFloor_eq
+
+end Search243.SuccessorTable
+
+end
+
+section
+
+/- Closed-form first-level supplier price with a small integer divisor. -/
+
+namespace OMA.ScannedHeads
+open SuccessorScan
+
+def firstIndex (reject : ℕ → Bool) (p : ℕ) : ℕ → ℕ → ℕ
+  | 0, i => i
+  | k+1, i => if reject (candidate p i) then firstIndex reject p k (i+1) else i
+
+def fastPrice (reject : ℕ → Bool) (J p : ℕ) :=
+  let j := firstIndex reject p J 1
+  1+(2*(j*p-1))/(j+1)
+
+private lemma firstIndex_ge (reject : ℕ → Bool) (p k i : ℕ) :
+    i ≤ firstIndex reject p k i := by
+  induction k generalizing i with
+  | zero => exact le_rfl
+  | succ k ih =>
+    simp only [firstIndex]
+    split
+    · exact (Nat.le_succ i).trans (ih _)
+    · exact le_rfl
+
+private theorem later {p i : ℕ} (hp : 0<p) (hi : 0 < i) (k : ℕ) :
+    candidate p i < candidate p (i+(k+1)) := by
+  have pos₁ : 0<2*i*p := by positivity
+  have pos₂ : 0<2*(k+1)*p := by positivity
+  unfold candidate
+  rw [show 2*(i+(k+1))*p=2*i*p+2*(k+1)*p by ring]
+  omega
+
+private theorem stopped (reject : ℕ → Bool) (p k i best : ℕ) (le : best≤candidate p i) :
+    scanFrom reject id p k i best=best := by
+  cases k <;> simp [scanFrom,le]
+
+private theorem id_scan (reject : ℕ → Bool) {p : ℕ} (hp : 0<p) (k i : ℕ) (hi : 0 < i) :
+    scanFrom reject id p k i (candidate p (i+k))=candidate p (firstIndex reject p k i) := by
+  induction k generalizing i with
+  | zero => simp [scanFrom,firstIndex]
+  | succ k ih =>
+    have lt := later hp hi k
+    rw [scanFrom,if_neg (Nat.not_le.mpr lt),firstIndex]
+    cases hit : reject (candidate p i) with
+    | true =>
+      simp only [ite_true]
+      simpa only [show i+1+k=i+(k+1) by omega] using ih (i+1) (by omega)
+    | false =>
+      simp only [Bool.false_eq_true,if_false,id_eq,min_eq_right lt.le]
+      exact stopped reject p k (i+1) _ (later hp hi 0).le
+
+private theorem rounded_candidate {p j : ℕ} (pp : 0<p) (pj : 0<j) :
+    rounded p (candidate p j)=1+2*(j*p-1)/(j+1) := by
+  have jj : 0<j*p := by positivity
+  have hh : 1≤2*j*p := by rw [Nat.mul_assoc]; omega
+  have num : 2*j*p-1-1=2*(j*p-1) := by rw [Nat.mul_assoc]; omega
+  have den : 2*p+(2*j*p-1)+1=(2*p)*(j+1) := by
+    rw [Nat.add_assoc, Nat.sub_add_cancel hh]
+    ring
+  unfold rounded candidate
+  rw [num,den,Nat.mul_div_mul_left _ _ (by positivity)]
+
+theorem fastPrice_eq {p : ℕ} (hp : 0<p) (reject : ℕ → Bool) (J : ℕ) :
+    fastPrice reject J p=price false reject J p := by
+  change _ = rounded p (scanFrom reject (first false reject J) p J 1 (candidate p (J+1)))
+  have eq : first false reject J = id := rfl
+  rw [eq,show J+1=1+J by omega,id_scan reject hp J 1 (by decide)]
+  exact (rounded_candidate hp (firstIndex_ge reject p J 1)).symm
+
+def fastTableLift (reject : ℕ → Bool) (J tag p : ℕ) :=
+  if tag=0 ∨ p<2 then p else fastPrice reject J p
+
+theorem fastTableLift_eq (reject : ℕ → Bool) (J : ℕ) :
+    fastTableLift reject J = tableLift false reject J := by
+  funext tag p
+  unfold fastTableLift tableLift
+  split
+  · rfl
+  · next h => exact fastPrice_eq (by omega) reject J
+
+end OMA.ScannedHeads
+
+end
+
+section
+
+/- Equivalent streaming evaluation for the finite list of successor prices. -/
+
+namespace Search243.OldPriced
+
+open OMA
+
+def fastLift (depth : ℕ) : ℕ → ℕ → ℕ :=
+  if depth = 1 then ScannedHeads.fastTableLift SupplierWheel.reject 16 else lift depth
+
+private theorem fastLift_eq (depth : ℕ) : fastLift depth = lift depth := by
+  by_cases h : depth=1
+  · subst depth
+    exact ScannedHeads.fastTableLift_eq SupplierWheel.reject 16
+  · simp only [fastLift,if_neg h]
+
+def fastCut (depth : ℕ) (s : Cache) (n : ℕ) : Bool :=
+  if s.avail.Pairwise (· > ·) ∧ (s.avail.all fun q => decide (3 < q)) = true then
+    let g := fastLift depth
+    let ordinary := SuccessorTable.tightGroupedFloors CombinedPrimeScreen.reject g n (16*n) 7 s.budget s.avail
+    let three := SuccessorTable.floorStream CombinedPrimeScreen.reject (g 3) n 7 s.budget 3 (16*n)
+    let pure := SuccessorTable.base CombinedPrimeScreen.reject (g 0) n (16*n) 7 1
+    fractionCut s ordinary three pure
+  else cut depth s n
+
+theorem fastCut_eq (depth : ℕ) (s : Cache) (n : ℕ) : fastCut depth s n = cut depth s n := by
+  rw [fastCut]
+  split
+  · rename_i hs
+    have hp : ∀ q∈s.avail, 3<q := by simpa using List.all_eq_true.mp hs.2
+    have rise := fun t p => (lift_range depth t p).1
+    rw [fastLift_eq]
+    dsimp only
+    rw [SuccessorTable.tightGroupedFloors_eq _ _ _ _ _ _ _ rise
+      (fun q hq => lt_trans (by decide) (hp q hq)),SuccessorTable.groupedFloors_eq _ _ _ _ _ _ _ rise hs.1 hp]
+    unfold cut floorAt
+    dsimp only
+    rw [SuccessorTable.grouped_small _ _ _ _ _ _ 3 (by decide) _ hs.1 hp,
+      SuccessorTable.grouped_small _ _ _ _ _ _ 0 (by decide) _ hs.1 hp,
+      SuccessorTable.lookup_three_nil _ _ _ _ _ _ (rise 3),SuccessorTable.lookup_zero_nil]
+  · rfl
+
+end Search243.OldPriced
+
+end
+
+section
+
+/- An explicit three-charge proof tree with separately priced terminal inequalities. -/
+
+namespace Search243.PricedProof
+open PricedTree
+
+def test (tag : ℕ) (s : Cache) (n : ℕ) : Bool :=
+  if tag=0 then tightFlexHetero CombinedPrimeScreen.reject (16*n) s n
+  else OldPriced.fastCut (tag-1) s n
+
+abbrev S := PricedTree.State CombinedPrimeScreen.reject test
+
+theorem c {X : List ℕ} {N : ℕ} (f w : ℕ) (hn : 4 ≤ N := by decide)
+    (ok : tape (fusedNext CombinedPrimeScreen.reject) test f (cacheFrom X) N w ≠ 0 := by decide +kernel) :
+    S X N := close (fusedNext_eq _) f N w X hn ok
+
+theorem cached {X : List ℕ} {N : ℕ} (s : Cache) (f w : ℕ) (eq : s = cacheFrom X := by rfl)
+    (hn : 4 ≤ N := by decide)
+    (ok : tape (fusedNext CombinedPrimeScreen.reject) test f s N w ≠ 0 := by decide +kernel) :
+    S X N := c f w hn (eq ▸ ok)
+
+theorem j {X : List ℕ} {N : ℕ} (M : ℕ) (child : S X M) (hn : 4 ≤ N := by decide)
+    (eq : fusedNext CombinedPrimeScreen.reject (cacheFrom X) (cacheMetric (cacheFrom X) N) = M :=
+      by decide +kernel) : S X N := jump hn ((fusedNext_eq ..).symm.trans eq) child
+
+theorem b {X : List ℕ} {N : ℕ} (L : ℕ) (yes : S (L::X) (L+1)) (no : S X (L+1))
+    (eq : cacheMetric (cacheFrom X) N = L := by decide +kernel) : S X N :=
+  branch eq yes no
+
+private def p0 : Verified (S [2293,103,47,43,37,31,19,13,11,7,5] 2294) :=
+  ⟨cached ⟨[2293,103,47,43],0,0xaf8916bf00000000,0xaf926d5d5c7674c9⟩ 28 0x140b964b09b02565852963b2cb00725961b2cb12702b2cb0852cb2cb1cb11494b2c9658e2360961165963814b2c1629639258c0b2c51596596596596581592c⟩
+
+private def p1 : Verified (S [3181,103,47,43,37,31,19,13,11,7,5] 3182) :=
+  ⟨cached ⟨[3181,103,47,31],0,0xf37c174b00000000,0xf390a1c40e814621⟩ 34 0x524ecb180e4b2cb1381c964b0b09596596342c6a5899b2cb2c725964b2cb0cb2cb2c0e58058504acb1272c26cb2cb2cb21162b2cb2c20d92c802b2c8a052c20856592cb2cb001659658c0b2c52cb2cb2c001965963962b2c0e126c055964b2c26c0e592c71152592cb2cb2596272cb2c⟩
+
+private def p2 : Verified (S [126943,13183,8191,5503,3967,103,47,43,37,31,19,13,11,7,5] 126944) :=
+  ⟨c 22 0x21d8dc08d962564b2cb0c48d9658e152c0ac96580d86cb2cb2c0a580d82cb2c08d961b2c085962b2c⟩
+
+private def p3 : Verified (S [262111,131071,13183,8191,5503,3967,103,47,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨c 19 0x5100d9659610e152c840b2c36596596585d92c⟩
+
+private def p4 : Verified (S [131071,13183,8191,5503,3967,103,47,43,37,31,19,13,11,7,5] 445184) :=
+  ⟨cached ⟨[131071,13183,8191,5503,3967,47,37],0,0x148504bf2dc00000000000000000000,0x14850ac9da7f3639fcb38be8be6727b⟩ 32 0x145ab2cb13882b2cb2c6d2890725965902b2cb2c50d96596201592cb0a825965962441b2cb2c0e470ab230ac72cb21b2cb2cb2c12c52cb2c492441b2cb2596596052cb0102cb258ecb1302cb0876580196596345592c512204b2cb2c965964b2cb1052c21596472c7238e44acb2cb2cb2cb2cb2c⟩
+
+private def p5 : Verified (S [13183,8191,5503,3967,103,47,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨c 17 0xa76309d9658439659604acb1a415965814b2cb2cb2c⟩
+
+private def p6 : Verified (S [8191,5503,3967,103,47,43,37,31,19,13,11,7,5] 13184) :=
+  ⟨cached ⟨[8191,5503,3967,103,47,37],0,0x33000bcc400000000000000,0x330131da2e8a9e9ee56f0fb⟩ 40 0x2158529658e136136581cb0296589c414b2296596596596581d840b1970296288836596036102596584096580d825965964b2c964b1cb2c71c06c56596596596592c⟩
+
+private def p7 : Verified (S [8191,5503,3967,103,47,43,37,31,19,13,11,7,5] 13183) :=
+  ⟨b 13183 (j 126943 (b 126943 p2.result (j 131071 (b 131071 (j 262111 (b 262111 p3.result (j 407221 (b 407221 (c 13 0x2921658958159659624acb2c0e592c) (j 445183 (b 445183 (c 17 0x212285965965853415900b01b2cb2cb2cb2c) p4.result)))))) p5.result)))) p6.result⟩
+
+private def p8 : Verified (S [524287,131071,8191,7933,7621,3967,103,47,43,37,31,19,13,11,7,5] 524288) :=
+  ⟨cached ⟨[524287,131071,8191,7933,7621,47,43],0,0x88cd79c63f94e0000000000000000000000,0x88cd93a34b23a8f6f9577c2c66b32387af5⟩ 33 0x149596389052cb2cb132e596588d81416596588836592c52cb2cb1280196581596596389270902c964b2cb2cb1121420d92c325965964b2cb2c488365965888882b2596596596596241c96592c41306596592cb0b92c96585cb145019600a4b2c96596592cb13565814b14b2c454414b2c965964b2c⟩
+
+private def p9 : Verified (S [8191,7933,7621,3967,103,47,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[8191,7933,7621,47,43],0,0x88cd79c63f94e0000000000000,0x88cde923f44d431503ffca7af5⟩ 25 0x2594ac0ecb2cb2c2c3b2cb1b49cb2cb0052cb1280d96596580296580581cb2cb2cb2c680b2c44016596596036392cb02b2cb1076582c0ac02cb2cb100acb2c16000cb2cb2c02cb2cb2c⟩
+
+private def p10 : Verified (S [7933,7621,3967,103,47,43,37,31,19,13,11,7,5] 8191) :=
+  ⟨b 8191 (j 131071 (b 131071 (j 243871 (b 243871 (c 10 0x51b1c40d964b2c) (j 262111 (b 262111 (c 12 0x148596144d964b03964b2c) (j 524223 (j 524287 (b 524287 p8.result (c 21 0x1442965961090203b25964b2cb2cb2c)))))))) p9.result)) (c 2 0x54)⟩
+
+private def p11 : Verified (S [7621,3967,103,47,43,37,31,19,13,11,7,5] 7934) :=
+  ⟨cached ⟨[7621,3967,47,43],0,0x235014136c8000000000,0x23526f20ce019167c6a7⟩ 36 0x200b09690b2c70d89242cb2cb02965842b2002c960164b2cb2cb2c415883965919b2cb258e288836596106cb2c614b2c9627258e4b2c41d960962b2cb2cb2cb258d382cb15964b2cb2c⟩
+
+private def p12 : Verified (S [3967,103,47,43,37,31,19,13,11,7,5] 7622) :=
+  ⟨c 30 0x82159658922a592cb128580e596168596052c52cb2cb2cb2592c4dd89cb2cb0a0e4b2c0a596596002c565964b2cb2c⟩
+
+private def p13 : Verified (S [3967,103,47,43,37,31,19,13,11,7,5] 5503) :=
+  ⟨b 5503 (j 7621 (b 7621 (c 13 0x801396592c015964b2c) (j 7933 (b 7933 (c 16 0x121592c8d585106cb2cb2c89456582cb2c) (j 8191 (b 8191 (j 13183 p7.result) (c 1 0xa))))))) (j 7621 (b 7621 (j 7933 (b 7933 (j 8191 p10.result) p11.result)) p12.result))⟩
+
+private def p14 : Verified (S [103,47,43,37,31,19,13,11,7,5] 3968) :=
+  ⟨c 15 0x504acb2c200165965962015889b2cb2cb0016032596589cb2cb2c⟩
+
+private def p15 : Verified (S [8191,991,751,127,47,43,37,31,19,13,11,7,5] 8192) :=
+  ⟨cached ⟨[8191,991,751,127,43,37,13],0,0x224de26200000000000000,0x224de51c486fc43861e1c3⟩ 34 0x50b0582c32c245961b1cb0582cb14b1c163b2581d8ac2e5892b2c760765909b25961b2c081b2cb2c1658a5892b2c163685962b2c76206c282b05964b2c0ac96596156430002cb2cb2cb2c02c164b00b259600059658a5963164b10b0592c⟩
+
+private def p16 : Verified (S [991,751,127,47,43,37,31,19,13,11,7,5] 8192) :=
+  ⟨cached ⟨[991,751,127,43,37,13],0,0x1126f13100000000000,0x11277bca0287f65be3d⟩ 30 0x524cb9659642ec215965814b01b2c3658882e592cb2208b96592cb2596306cb2cb1416596596146c96028052c96592c0a5960b2cb2c⟩
+
+private def p17 : Verified (S [9397,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 9398) :=
+  ⟨cached ⟨[9397,8191,1117,751,31],0,0x58b4c16c6eec0000000000000,0x58b4f2f4c57c5ea481bb6d95d⟩ 43 0x17138a1b2cb0ab1846cb2cb2cb1b41d963814b1440581496585136596226cb2cb2c605964b2cb1056592cb02b2cb2c52cb025658ac514b2cb1c0acb2cb08565800b2c01596596588856596386c72cb2c⟩
+
+private def p18 : Verified (S [63487,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 63488) :=
+  ⟨c 34 0x2526d102cb2596596269052cb0296364096596592cb2cb0a0a5964b1206596592c0659659610a59643658a596592c⟩
+
+private def p19 : Verified (S [507901,253951,131071,75181,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨c 18 0x906cb1388076596592c0a5802b2c96052c96596052c890165964b2c⟩
+
+private def p20 : Verified (S [2405791,524287,253951,131071,75181,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 2405792) :=
+  ⟨c 20 0x592a592cb087259600a592cb2c2a591102cb2580581072cb2cb0d9658a412cb2c⟩
+
+private def p21 : Verified (S [4194271,524287,253951,131071,75181,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 4194272) :=
+  ⟨cached ⟨[4194271,524287,253951,75181,16381,1117,751],0,0x6291cce91823c83432f0b1930000000000000000000000000000,0x6291cea9b23411fcdc4927983970e1dbfe54cd81ffe855476df7⟩ 28 0x5a4159658158829659620e59600ac9639659659624acb1240cb2cb2c4c902cb03960965965963040b2c965965962065960562b2c32cb1441496592c20cb2c96032c32cb2cb110a5965842965814b0056592cb2c0a5814b2581592c0a592cb04b2c⟩
+
+private def p22 : Verified (S [524287,253951,131071,75181,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 4194272) :=
+  ⟨cached ⟨[524287,253951,131071,75181,16381,1117,751],0,0x18a47f8c85cf34f4a736800000000000000000000000000,0x18a4805f3ebe20d940024ee73f0b74f8e7e58af2db9f4e9⟩ 30 0x149d96176345cb2cb13b1a4c8364b2cb2c40d961405804b2c965965962842b2c0a580cb22b2cb258a032cb2270cb2cb2c404b2c12c3659658920a59659626cc365964b1432cb2cb2cb2c⟩
+
+private def p23 : Verified (S [253951,131071,75181,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 524288) :=
+  ⟨cached ⟨[253951,131071,75181,16381,1117,751],0,0x3148ff190b9e69e94e6d0000000000000000000000,0x314906e79e59357da6b452a5086b8aff412afe0b17⟩ 31 0xa8e22ecb0b4ecb2589d91001596596001596580952c9658e596592c402b2596072588812c965962b2c7090a4b2cb2c963065964b2cb2cb0344296592c96589248c0acb2cb2cb2c493225965965814b1402c565961b2cb258894ac964b2c8e106cb258acb1471c36596596206584296592cb2cb2c⟩
+
+private def p24 : Verified (S [131071,75181,37591,16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 186247) :=
+  ⟨b 186247 (c 13 0x208512965965964) (j 253951 (b 253951 (j 507901 (b 507901 p19.result (j 524287 (b 524287 (j 2405791 (b 2405791 p20.result (j 4194271 (b 4194271 p21.result p22.result)))) p23.result)))) (c 9 0x1283965964)))⟩
+
+private def p25 : Verified (S [16381,8191,1117,751,127,47,43,37,31,19,13,11,7,5] 16382) :=
+  ⟨j 37113 (j 37591 (b 37591 (j 63487 (b 63487 p18.result (j 75181 (b 75181 (j 131071 (b 131071 (j 186247 p24.result) (c 4 0xb8ac))) (c 5 0x288b2c))))) (c 11 0x12e589106cb2cb2c)))⟩
+
+private def p26 : Verified (S [1117,751,127,47,43,37,31,19,13,11,7,5] 6007) :=
+  ⟨b 6007 (c 13 0x5972c202b25965964) (j 7873 (b 7873 (c 1 0x9) (j 8191 (b 8191 (j 9397 (b 9397 p17.result (j 16381 (b 16381 p25.result (c 4 0x8564))))) (c 3 0x10ec)))))⟩
+
+private def p27 : Verified (S [3181,1663,751,127,47,43,37,31,19,13,11,7,5] 3182) :=
+  ⟨cached ⟨[3181,1663,751,127,31],0,0x1659e42362800000000000,0x165b2129b8e6a252ac2259⟩ 35 0x20976176465cb1c0a452cb14b2cb2c965962205960b2c898764b2c964b2c08832cb2cb258a584d9090e596585c4a592c42c763881965960563165962042964b25964b0d962841965961965805814b2c96156056236592c06c4ac962164b2cb2cb2cb2c⟩
+
+private def p28 : Verified (S [37591,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 37592) :=
+  ⟨cached ⟨[37591,8191,7933,1663,751,43],0,0x3defd309277744400000000000000000,0x3defe30e374579a83d3abb14c3125b6f⟩ 28 0x24396581d9624a592c4a5883965803964b00164b2cb0c443b2cb2cb2c72cb1276589106592cb2c96472585446cb2cb2c44bb259627140a580cb00b25964b2cb0902cb2c16596596472c⟩
+
+private def p29 : Verified (S [190753,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 190754) :=
+  ⟨c 21 0x16d241cb2cb2cb197659620e5963902964b14161b2cb1482cb1d9658c4b11964b2c⟩
+
+private def p30 : Verified (S [3405823,1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 3405824) :=
+  ⟨cached ⟨[3405823,1048573,262111,131071,63463,751,127,43,37],0,0x54e57b1132e82dbe731779f448000000000000000000000000000000,0x54e57c22c39cad6dbc21540b7a3c69690c7295c23d136d5952742763⟩ 27 0xa1638609658619659621620acb2c62c4ac76588c0658608e596592cb2c2a4b02b029659112acb2c12cb2c0ac204b2cb2588d965961361b2292cb2c46c888165964b2c⟩
+
+private def p31 : Verified (S [18785047,6152191,4194271,1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 18785048) :=
+  ⟨cached ⟨[18785047,6152191,4194271,1048573,262111,1663,127,43],0,0x2aed332d68db3f786fc69159263e30f0daa000000000000000000000000000000000,0x2aed33441560872e6bd49c07e8d1376ed7f4ac95283f89d9122d64af3995188d987b⟩ 27 0x15147228a58a59659614a58d5825962361b12b21441b2cb2c965964b13b24b2c32c49d962562163844b2cb2cb201622acb2c49196596256452cb2c48ab2cb1452cb2cb2c⟩
+
+private def p32 : Verified (S [6152191,4194271,1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 18785048) :=
+  ⟨cached ⟨[6152191,4194271,1048573,262111,63463,1663,127,43,37],0,0x26569fb63da028071a67e95cee459c00000000000000000000000000000000,0x26569fecbb533b654241a2458ab48009effff8df8169acb2ad8e2c5e2aa43d⟩ 25 0x2920a59659620a58058a1b2cb2cb122acb2c48596016252cb2c62c4ac84cb2588836592c965894b22840b2c96116112cb2cb2cb2c42c8858d5961441b2c964b2c96052c52c804b0d965965814b020acb24b2c28196581d96596249cb2c964b2c⟩
+
+private def p33 : Verified (S [4194271,1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 6152192) :=
+  ⟨c 15 0x2e2441b2cb2c489b2cb2cb10365842764b2cb2c⟩
+
+private def p34 : Verified (S [1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 4194272) :=
+  ⟨cached ⟨[1048573,262111,131071,63463,1663,751,127,43,37],0,0x1a233efb4a040eb303e06f70000000000000000000000000000,0x1a233fd044d76b8537d56812b943247aeb2269204b035eaf09d⟩ 23 0xa3624acb11b2596152c6e10e5965964b2c0ac48b92c32cb2cb0825cb2592c40581596012c36592c70d9659658dd8e000d965965912804b0d9658a585cb14b2cb1489589396592cb2cb2c⟩
+
+private def p35 : Verified (S [1048573,524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 3405823) :=
+  ⟨b 3405823 p30.result (j 4194271 (b 4194271 (j 4696261 (b 4696261 (c 14 0x542a4b2c12c721205964b2592c) (j 5457817 (b 5457817 (c 10 0x5288592cb01b2c) (j 6152191 (b 6152191 (j 18785047 (b 18785047 p31.result p32.result)) p33.result)))))) p34.result))⟩
+
+private def p36 : Verified (S [524287,262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨c 32 0xb49d965892b2cb1a0a596249a49102c965964b13301b2cb2596596596596592c⟩
+
+private def p37 : Verified (S [262111,131071,63463,8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 524221) :=
+  ⟨b 524221 (c 14 0xb8e589072cb2c964449b2cb2c) (j 524287 (b 524287 (j 699007 (b 699007 (c 4 0x5432c) (j 1048573 (b 1048573 (j 2288287 (b 2288287 (c 4 0x5452c) (j 3405823 p35.result))) p36.result)))) (c 3 0x12ac)))⟩
+
+private def p38 : Verified (S [8191,7933,3967,1663,751,127,47,43,37,31,19,13,11,7,5] 63463) :=
+  ⟨b 63463 (j 131071 (b 131071 (j 190753 (b 190753 p29.result (j 262111 (b 262111 (j 404113 (b 404113 (c 7 0xa0a5964) (j 524221 p37.result))) (c 17 0x2da49d965965813403b2cb11962b2cb2cb2c))))) (c 15 0x25ab2c21580b8e592cb2cb2c))) (c 6 0x1495964)⟩
+
+private def p39 : Verified (S [3967,1663,751,127,47,43,37,31,19,13,11,7,5] 5503) :=
+  ⟨b 5503 (c 4 0x8564) (j 6007 (b 6007 (c 5 0x2a392c) (j 7933 (b 7933 (j 8191 (b 8191 (j 37591 (b 37591 p28.result (j 63463 p38.result))) (c 6 0x140d92c))) (c 10 0x2c0564b14b2c)))))⟩
+
+private def p40 : Verified (S [63487,37591,8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 63488) :=
+  ⟨c 21 0x924296596581056230096596006c961965965964260565964b2c⟩
+
+private def p41 : Verified (S [507901,262111,253951,131071,75181,37591,8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨c 29 0x25052c0ec214b14414b2c12cb1056592cb2cb2cb228a03609619659639659624426829658acb2596596592c⟩
+
+private def p42 : Verified (S [1048573,524287,524221,262111,253951,131071,75181,37591,8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨cached ⟨[1048573,524221,253951,131071,75181,6007,5503,1663],0,0x24241a5e7f6e7406b3c45e0111d6944600000000000000000000000000000000,0x24241b62a3c32c4ebdfccab9243f3bc164ca3dbbfb8251064c203a0bddd43bb1⟩ 34 0x495658930259658c09658158658a596592c4e58809659632659608a19658e3215960562025965965964b2c10856581585c12cb2cb0b82596312c52cb18962960965964b2cb224158890acb1056592c965964b2cb2cb1470906cb259609638258259658e4b2c52c⟩
+
+private def p43 : Verified (S [524287,524221,262111,253951,131071,75181,37591,8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨cached ⟨[524287,524221,253951,131071,75181,6007,5503,1663],0,0x24241ee3034ad4700e525fcb5dd00000000000000000000000000000000,0x242422296a2af036cb0710ca776532245e310f652e6549b949f2f7e96c5⟩ 36 0xa21256596581252cb2c71a2a596288196582012c52cb2cb1012cb04b0ab10765964b2cb2c2ec45cb2c50381588096596592cb2c65496592cb1296052cb2c053b2c965965965964⟩
+
+private def p44 : Verified (S [253951,131071,75181,37591,8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 253952) :=
+  ⟨j 262111 (b 262111 (j 507901 (b 507901 p41.result (j 524221 (b 524221 (j 524287 (b 524287 (j 1048573 (b 1048573 p42.result p43.result)) (c 1 0x9))) (c 4 0x872c))))) (c 5 0x243b2c))⟩
+
+private def p45 : Verified (S [8191,6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 37591) :=
+  ⟨b 37591 (j 63487 (b 63487 p40.result (j 75181 (b 75181 (j 131071 (b 131071 (j 253951 (b 253951 p44.result (c 3 0x10ec))) (c 1 0xb))) (c 3 0x106c))))) (c 2 0x5c)⟩
+
+private def p46 : Verified (S [6007,5503,1663,751,127,47,43,37,31,19,13,11,7,5] 8192) :=
+  ⟨c 26 0x21264229cb2596589c865965965964314b2cb2c⟩
+
+private def p47 : Verified (S [5503,1663,751,127,47,43,37,31,19,13,11,7,5] 6008) :=
+  ⟨cached ⟨[5503,1663,751,127,37,31],0,0x26a9534420000000000000,0x26acc7bc6348018dd00d63⟩ 45 0x4016072c70c2db8e17620acb1126592cb00b03965901b0d9659659658d20a5965962301b04b2cb1496596596260d96591cb2cb1472cb2c565965960241b2592cb2c⟩
+
+private def p48 : Verified (S [3405823,1048573,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 3405824) :=
+  ⟨c 26 0x1723895912564b1032c30a965964b2c96172592cb1c72cb19b24b2c⟩
+
+private def p49 : Verified (S [4194271,1048573,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 4194272) :=
+  ⟨cached ⟨[4194271,1048573,253951,150343,16381,6007,1663,43],0,0x1ed9f56b5e6b099050fb62dcc14918e518000000000000000000000000000000,0x1ed9f5d3cc64501c80752a131f6ff48d58c2bced77221dbcc89cefefc2ba0baf⟩ 32 0x2d3b2c91172cb1812c088165964965965898164b2c60592c0ac40581cb2c8a006c96581cb2cb2cb259600a592c52c02c025964365965898164b2c6e4b00b0816072cb25964b2c00cb25825805804b2c9658c3965912415965964405804b2cb01962b15965851b2c46cb0ab2cb2c06c52c52cb2cb20164b2c⟩
+
+private def p50 : Verified (S [2288287,1202743,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 2288288) :=
+  ⟨c 18 0x145d96244096596588d825965814b02964b2c72c⟩
+
+private def p51 : Verified (S [3405823,1202743,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 3405824) :=
+  ⟨cached ⟨[3405823,1202743,524287,253951,131071,16381,6007,43],0,0x1cbc37c3f8f7442463f88a5d786d325800000000000000000000000000000000,0x1cbc38459044428ea6a30955fa8bd736f47f60117666b7d71b0227a1f645ca2d⟩ 32 0x14c2b120659659659634dc0a4b2cb2cb1052cb0392c52cb2c41cb2c6a136422c10096112cb2c020965965809b2cb2cb2c32cb01b25965804b1a48d965964509b01b01b2c365880b2c9659658d24a5965964514b2cb2c⟩
+
+private def p52 : Verified (S [16252861,9621943,8126431,4194271,1202743,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 16252862) :=
+  ⟨c 15 0x204b04b0d895888365960361b14b2cb2c02c21592cb2c⟩
+
+private def p53 : Verified (S [16777183,9621943,8126431,4194271,1202743,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 16777184) :=
+  ⟨cached ⟨[16777183,9621943,8126431,4194271,16381,6007,1663,43],0,0x9d494fc28650d7135f4d1413ebfd640bde92c796abad2740000000000000000000000000000000000,0x9d4950253fa710a8885e37c878d8f9f6acfa92fae5281ec412deef55f93edbcae9fab8009159e9f4b⟩ 21 0xb862840b2c96596085589096596036012cb2c9658e4b08b1246596596226cb21064b2592c21496596596306cb0992c102b1176592cb2cb2c⟩
+
+private def p54 : Verified (S [9621943,8126431,4194271,1202743,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 16777184) :=
+  ⟨cached ⟨[9621943,8126431,4194271,524287,16381,6007,1663,43],0,0x9d49636bb2be4d6b28fa79333b23cb705800d296c6000000000000000000000000000000000,0x9d49646bb598f3113fb370fe9a69cbde50423b536ecde00c9cc08f8acbbfc00ea1bc9ad9e15⟩ 24 0x5276589012cb2c415961241b2592cb14b2cb2c48096596206cb0832cb0cb2cb1c51c20596012c565965961890b2c22c06c12cb2c70d88a9658a596206cb0d96596580d92cb2c⟩
+
+private def p55 : Verified (S [8126431,4194271,1202743,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 9621944) :=
+  ⟨c 18 0x169d8dc4c296596596596348296596588296588096581584cb2596588096580d86596086032cb2cb2cb2c⟩
+
+private def p56 : Verified (S [1202743,524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 3405823) :=
+  ⟨b 3405823 p51.result (j 4194271 (b 4194271 (j 8126431 (b 8126431 (j 9621943 (b 9621943 (j 16252861 (b 16252861 p52.result (j 16777183 (b 16777183 p53.result p54.result)))) p55.result)) (c 17 0x14d3b1b682b2cb2cb2cb2c))) (c 2 0x5c)))⟩
+
+private def p57 : Verified (S [524287,253951,150343,131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 1048573) :=
+  ⟨b 1048573 (j 2288287 (b 2288287 (c 2 0x54) (j 3405823 (b 3405823 p48.result (j 4194271 (b 4194271 p49.result (c 1 0xb))))))) (j 1202743 (b 1202743 (j 2288287 (b 2288287 p50.result (j 3405823 p56.result))) (c 3 0x14ac)))⟩
+
+private def p58 : Verified (S [131071,18793,16381,9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨j 150343 (b 150343 (j 253951 (b 253951 (j 507901 (b 507901 (c 15 0x17094ec964b08564b2c485964b2c) (j 524287 (b 524287 (j 1048573 p57.result) (c 1 0xa))))) (c 2 0x5c))) (c 2 0x5c))⟩
+
+private def p59 : Verified (S [9397,8191,6007,1663,751,127,47,43,37,31,19,13,11,7,5] 10664) :=
+  ⟨j 16381 (b 16381 (j 18793 (b 18793 (j 63487 (b 63487 (c 3 0x2e4) (j 126975 (j 131071 (b 131071 p58.result (c 2 0x5c)))))) (c 1 0xa))) (c 1 0xb))⟩
+
+private def p60 : Verified (S [1663,751,127,47,43,37,31,19,13,11,7,5] 6007) :=
+  ⟨b 6007 (j 7873 (b 7873 (c 7 0x80a4b2c) (j 8191 (b 8191 (j 9397 (b 9397 (j 10663 (b 10663 (c 5 0x4b964) p59.result)) (c 10 0x8160015964b2c))) (c 3 0x10ec))))) (c 11 0x109056596586c)⟩
+
+private def p61 : Verified (S [1663,751,127,47,43,37,31,19,13,11,7,5] 3967) :=
+  ⟨b 3967 (j 5503 p39.result) (j 5503 (b 5503 (j 6007 (b 6007 (j 7873 (b 7873 (c 2 0x54) (j 8191 (b 8191 (j 33067 (j 37591 p45.result)) p46.result)))) p47.result)) (j 6007 p60.result)))⟩
+
+private def p62 : Verified (S [2293,751,127,47,43,37,31,19,13,11,7,5] 2294) :=
+  ⟨c 16 0xa204b2cb1870b92cb2cb0006596196584cb2cb2c⟩
+
+private def p63 : Verified (S [7933,3967,3301,3181,751,127,47,43,37,31,19,13,11,7,5] 7934) :=
+  ⟨cached ⟨[7933,3301,3181,751],0,0x533a43944d0843b6000000000000,0x533d2c79c7679639948094876129⟩ 30 0x128832cb019603643259659659187644a380d8a59628cd964b2c02c4a59642a589c9620ac0a5964b2c40580d965964b2cb2c4e056242c9620ac20d96592cb10160b2cb2cb2cb2cb2c⟩
+
+private def p64 : Verified (S [3967,3301,3181,751,127,47,43,37,31,19,13,11,7,5] 7934) :=
+  ⟨cached ⟨[3967,3301,3181,751],0,0x2af78db085ba5000000000000,0x2afa71418e4b7e21aabe3e09d⟩ 56 0x100a40d84a052491412440b2cb2cb25965964b2596592cb2cb2cb2596596040580cb2c965881b00564b2c961443b2c0ec0ac4e3b2c0e4b14b2cb2cb2592cb2cb2c⟩
+
+private def p65 : Verified (S [3301,3181,751,127,47,43,37,31,19,13,11,7,5] 3968) :=
+  ⟨cached ⟨[3301,3181,751,31],0,0x2c5a60b637760000000000,0x2c60390d8b8037e44b5de3⟩ 40 0x24384260592cb2cb2cb2c04052cb2cb0396206c84c05cb2c41cb0296592cb2cb258c8565814b0144bb258a03659659659600a59601659659604a2514b2c4a0560360b059659659659644dd964b0396045592cb0d96596596101d961480b2596232cb2cb2c492725964b2c005962b08b2cb2cb2cb2c⟩
+
+private def p66 : Verified (S [3181,751,127,47,43,37,31,19,13,11,7,5] 3302) :=
+  ⟨c 23 0x5240016596596588396006c449965902964b2cb2cb2c6105195259659659658419630ecb24b2c041b2592cb2cb2c⟩
+
+private def p67 : Verified (S [751,127,47,43,37,31,19,13,11,7,5] 3182) :=
+  ⟨cached ⟨[751,127,43,37,31,13],0,0x46d2578000000000,0x46e6dfdef9aba163⟩ 38 0x291005965961005965802b2c601b2c414b2cb2cb2cb2c70906596584016596002cb0072c8e03005659658629659619659659659658910422659659659658c200cb14314048725964b2cb25965965965803962854b02b2c8dc0a5894b2c0a589256592c482965964b2cb2c965965960200b2596592cb2cb2c⟩
+
+private def p68 : Verified (S [751,127,47,43,37,31,19,13,11,7,5] 3181) :=
+  ⟨b 3181 (j 3301 (b 3301 (j 3967 (b 3967 (j 6007 (b 6007 (c 19 0x43b1406c20392cb2cb22965964) (j 6361 (b 6361 (c 8 0x170836592c) (j 7933 (b 7933 p63.result p64.result)))))) p65.result)) p66.result)) p67.result⟩
+
+private def p69 : Verified (S [751,127,47,43,37,31,19,13,11,7,5] 1117) :=
+  ⟨b 1117 (j 6007 p26.result) (j 1663 (b 1663 (j 2293 (b 2293 (c 1 0x8) (j 3181 (b 3181 p27.result (j 3967 p61.result))))) (j 2293 (b 2293 p62.result (j 3181 p68.result)))))⟩
+
+private def p70 : Verified (S [127,47,43,37,31,19,13,11,7,5] 752) :=
+  ⟨c 19 0x142c62cb08b2588d85d96221cb2cb09b0032cb003619659659658c20acb2cb24b2c⟩
+
+private def p71 : Verified (S [47,43,37,31,19,13,11,7,5] 103) :=
+  ⟨b 103 (j 2293 (b 2293 p0.result (j 3181 (b 3181 p1.result (j 3967 (b 3967 (j 5503 p13.result) p14.result)))))) (j 127 (b 127 (j 751 (b 751 (j 991 (b 991 (j 8191 (b 8191 p15.result p16.result)) (j 1117 p69.result))) p70.result)) (c 1 0x9)))⟩
+
+private def p72 : Verified (S [1031,73,61,43,37,31,19,13,11,7,5] 1032) :=
+  ⟨c 29 0x28006cb2cb2221d96581d90d96128b96592c4c5962485962160160b0596590d96592cb00b2cb2c⟩
+
+private def p73 : Verified (S [1117,73,61,43,37,31,19,13,11,7,5] 1118) :=
+  ⟨cached ⟨[1117,73,61],1,0x4ea0123038000000,0x4eac1cf79d2355ad⟩ 32 0x956041d96596441cb01b21448725965965900b1582cb2cb2c9628d2b0bb12762450b2cb2c09052c765965965965912b15965964b2c⟩
+
+private def p74 : Verified (S [131071,8191,4127,1951,1663,73,61,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[131071,8191,4127,1951,1663,73],0,0xe0d1b401e02000000000000000000,0xe0d220fd7a0b18e3a353022fe6caf⟩ 38 0x5c6cab1032cb2c0ac56592c414b2c684b2cb02962965881960065964b12b2116396396406cb2c40d9659658540a59658a596080d96596596581976236581d8acb259629658d205d96586cb192ecb2c52c41cb2c21cb2c0e596592cb2cb1206c365814b14b2cb10360b2cb2c0ac06c36592c⟩
+
+private def p75 : Verified (S [8191,4127,1951,1663,73,61,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[8191,4127,1951,1663,73],0,0x7068da00f0100000000000000,0x706948b3615f3d21703a39351⟩ 21 0x24b96584cb1401c365961b2cb2c2400e5965965888005965965800165960b0d9658400a596596002c365805965800b2c160b2cb2c212841b2c02cb2cb2cb03b030a5964b2c005964b2c090360564b2cb2c52c52cb2c⟩
+
+private def p76 : Verified (S [499423,131071,15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 499424) :=
+  ⟨cached ⟨[499423,131071,8191,5503,1663,73],1,0x220099a88ad9ecb91800000000000000000000,0x22009de30aee9f3e2c927f5b111cbe5ed95167⟩ 32 0x50b2276396204260d8a5965914965965963205964b2cb10b2c09592c42c96252c9622ac0ec36596589000592cb2cb25965882b2c082b2c96592c⟩
+
+private def p77 : Verified (S [3145721,2096893,1048447,524287,131071,15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 3145722) :=
+  ⟨c 15 0x2e384d9640ac81216596596240d9658a072c96588cb2cb2c⟩
+
+private def p78 : Verified (S [3405823,2096893,1048447,524287,131071,15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 3405824) :=
+  ⟨cached ⟨[3405823,2096893,524287,131071,15607,5503,73],1,0xe7d2822d737523c0770355cb00000000000000000000000000000,0xe7d28640b0c2a9a47f5f2662b1991daf3e4cbd7d7d0d6252619eb⟩ 30 0x29d81cb090ac20d964b2cb2cb2142c362b1a16586c32c06c96592c42c685961b2c56056581d96362cb1588582c0a58ac56584016592cb2c48d9658e296596261392cb2cb14b2cb09962b2c6ac160b10b10b2c162965894165961b18b20161b0d9611659621658a3b2cb2c⟩
+
+private def p79 : Verified (S [1048447,524287,131071,15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 2096894) :=
+  ⟨c 15 0xa7624acb2c4ac294b2cb2c41026592cb2cb2c⟩
+
+private def p80 : Verified (S [1048447,524287,131071,15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 1048448) :=
+  ⟨j 1048573 (b 1048573 (c 12 0x5396296381586cb1c365964) (j 2096893 (b 2096893 (j 2410313 (b 2410313 (c 2 0x5c) (j 3145721 (b 3145721 p77.result (j 3405823 (b 3405823 p78.result (c 14 0x292b190acb2cb2588591956586c52cb2c))))))) p79.result)))⟩
+
+private def p81 : Verified (S [131071,15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 262111) :=
+  ⟨b 262111 (c 14 0x149016596588b96596350d963165964) (j 499423 (b 499423 p76.result (j 524287 (b 524287 (j 786431 (b 786431 (c 11 0x5052cb1272c515965964) (j 1048447 (b 1048447 p80.result (c 14 0xa1644ac1624acb1d96206596592c))))) (c 6 0x141cb2c)))))⟩
+
+private def p82 : Verified (S [132071,15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 132072) :=
+  ⟨c 17 0x434058a59620acb2cb2c000b059658e072cb1896096596589cb2c⟩
+
+private def p83 : Verified (S [15607,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 132072) :=
+  ⟨cached ⟨[15607,8191,5503,1663,73],1,0x23b1f639e1906a000000000000000,0x23b211326cb6752ba985341d3f987⟩ 28 0x2904acb2c09d96242c881b0cb2c52c960162b2596596581d89248596596246cb2cb2c2d316596585cb1202cb2c42c40596586cb14b2cb2c480b2586cb00b2c42cb00b2cb2c214b2c80036596056582cb2c4924a0b2cb2cb0296332cb2cb1c0a2b2cb1072cb25962b2c⟩
+
+private def p84 : Verified (S [242797,131071,16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 242798) :=
+  ⟨c 23 0x21586c0ac41056592cb2c4500a596581596596592c2ac96052c02cb2c⟩
+
+private def p85 : Verified (S [33548287,1048573,524287,249727,131071,16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 33548288) :=
+  ⟨cached ⟨[33548287,1048573,249727,131071,5503,1663,73],1,0x11d793f5111d8fb9b50d1b1d840000000000000000000000000000,0x11d793fea3422d757439291b2c1699966793d45da824e9066977f9⟩ 25 0x168d8ac6ac4e59639620ac96221cb2cb0852cb0a8a5965964b2cb2c42c8a272596391188296596592cb2cb12b14b12415965964b1c92cb1056581588852c9659658158800a5964b2cb11042b2cb2cb0001596596052cb2cb2c0e588d963360b2c960561b0d82cb2c⟩
+
+private def p86 : Verified (S [1048573,524287,249727,131071,16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 33548288) :=
+  ⟨cached ⟨[1048573,249727,131071,16381,5503,1663,73],1,0x8ec350d052b05e121141a80000000000000000000000000,0x8ec351644c6db2f63c2d961a80bde2da3dcaf58fa95e007⟩ 31 0xa49cb2cb134a5965888b25882b03b2cb2006cb1c12cb01b04b0d964b1430d96372cb14b08b212acb2cb2cb2cb1c46c4a589056596445052cb0296296592cb0076386cb25841b2c9658acb2cb2c06c52cb0cb2c⟩
+
+private def p87 : Verified (S [524287,249727,131071,16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨cached ⟨[524287,249727,131071,16381,5503,1663,73],1,0x8ec362a8bf0575f2c0000000000000000000000000,0x8ec36c28f0b560183e3221c3e7129e2dbb7388b553⟩ 26 0x5a0acb0396596228802c8a596596002c9659659624ec4819659658c0965805902b22025964b259608159259659638a0764b2cb1076580cb2cb2c⟩
+
+private def p88 : Verified (S [131071,16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 249727) :=
+  ⟨b 249727 (j 393143 (b 393143 (c 8 0x10a582c52c) (j 524287 (b 524287 (j 1048573 (b 1048573 (j 32372443 (j 33548287 (b 33548287 p85.result p86.result))) p87.result)) (c 3 0x14ac))))) (c 8 0xa66cb0072cb2c)⟩
+
+private def p89 : Verified (S [16381,8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[16381,5503,1951,1663,73],1,0x25771ce8b5582a800000000000000,0x257740a683f352b6594d721c2c42d⟩ 21 0x14ec4ac0ec45cb01b2cb2c0a582cb2cb1c72c4e200d96596296586cb2c21a5649659606e20ecb2596586cb0216584d92cb2c⟩
+
+private def p90 : Verified (S [8191,5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 16381) :=
+  ⟨b 16381 (j 79823 (b 79823 (c 15 0x21802cb0a32c50d96596592c) (j 131071 (b 131071 (j 149503 (b 149503 (c 1 0xb) (j 242797 (b 242797 p84.result (j 249727 p88.result))))) p89.result)))) (c 4 0xa52c)⟩
+
+private def p91 : Verified (S [5503,1951,1663,73,61,43,37,31,19,13,11,7,5] 6143) :=
+  ⟨b 6143 (c 5 0x53b24) (j 8191 (b 8191 (j 15607 (b 15607 (j 131071 (b 131071 (j 262111 p81.result) (j 132071 (b 132071 p82.result p83.result)))) (j 16381 p90.result))) (c 15 0x28a2acb090ecb25964b2c)))⟩
+
+private def p92 : Verified (S [6143,1951,1663,73,61,43,37,31,19,13,11,7,5] 6144) :=
+  ⟨cached ⟨[6143,1951,1663,73,43],0,0x53a754d706000000000000,0x53abf87b8188f02d1fa68f⟩ 41 0x407658e10ac41596150596002cb2cb2c445962164b2c9659600e59638c80acb0a46cb2cb2cb0b49856205412cb2cb2cb2cb2cb2072c41c96580852cb25814b2cb25842b2c0ac36592cb03963365814b14b2cb2cb2c44d96056592c6dcb2c2510e5965965964b2c04841cb2cb25964b2c⟩
+
+private def p93 : Verified (S [1048573,524287,262111,249727,131071,12553,8191,6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨cached ⟨[1048573,262111,249727,131071,12553,1663],1,0x1f3178b48d15b8755aca8e668440000000000000000000000000,0x1f3178c72001a81b95cbf0b27f8e54a9aa6ef1b795c116a60d77⟩ 21 0x142c694b2c2e40e4b1c06cb2c56596596242c961b1102cb2c02c0a596052c51596596036036580296586cb258e59658e1525882b2c965841b2c06c214b2cb2c02c0acb02962965964b2c⟩
+
+private def p94 : Verified (S [524287,262111,249727,131071,12553,8191,6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨cached ⟨[524287,262111,249727,131071,12553,1663],1,0x1f317c9abca9100a7ccbde0000000000000000000000000,0x1f317ea067bfbb8f88f6da60c8807a41c15b45f8b2dfb83⟩ 32 0x2905659604e2562b12b08365801964b2cb1c52596384a96592cb2cb2c96348596036288cb2c52cb2c32c72cb2c49052cb0902c965841b2596596592cb0b22cb01b2cb1cb2c⟩
+
+private def p95 : Verified (S [249727,131071,12553,8191,6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨c 18 0x50b124acb2c49246cb2cb2cb1241d965965964⟩
+
+private def p96 : Verified (S [131071,12553,8191,6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 249728) :=
+  ⟨c 25 0x53b224ac5658858e24e592c71052cb2c86cb2c4e1b2cb1a361b2cb2cb2c⟩
+
+private def p97 : Verified (S [131071,12553,8191,6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 196583) :=
+  ⟨b 196583 (c 12 0x856448836596592c) (j 249727 (b 249727 (j 262111 (b 262111 (j 524221 (b 524221 (c 12 0x283b15960645964b14b2c) (j 524287 (b 524287 (j 1048573 (b 1048573 p93.result p94.result)) (c 6 0x14a58ac))))) p95.result)) p96.result))⟩
+
+private def p98 : Verified (S [6277,1951,1663,73,61,43,37,31,19,13,11,7,5] 6278) :=
+  ⟨j 8191 (b 8191 (j 12553 (b 12553 (j 79823 (b 79823 (c 11 0x82ecb2206cb0596162cb2c) (j 131071 (b 131071 (j 196583 p97.result) (c 11 0x14507659658ac))))) (c 12 0x1281b2c06cb258c396584956596592c))) (c 1 0xb))⟩
+
+private def p99 : Verified (S [1951,1663,73,61,43,37,31,19,13,11,7,5] 6278) :=
+  ⟨c 38 0x141589ab2cb039621642ac4105659624d326072c52cb2cb2c96596592cb0c21cb1cb2c0e58e4b2cb2cb2cb2c⟩
+
+private def p100 : Verified (S [1951,1663,73,61,43,37,31,19,13,11,7,5] 4127) :=
+  ⟨b 4127 (j 8191 (b 8191 (j 131071 (b 131071 p74.result p75.result)) (c 6 0x140d92c))) (j 5503 (b 5503 (j 6143 p91.result) (j 6143 (b 6143 p92.result (j 6277 (b 6277 p98.result p99.result))))))⟩
+
+private def p101 : Verified (S [1663,73,61,43,37,31,19,13,11,7,5] 1952) :=
+  ⟨c 15 0x25d8ac362000b2cb2c00196596596000d96592c⟩
+
+private def p102 : Verified (S [5503,191,103,61,43,37,31,19,13,11,7,5] 5504) :=
+  ⟨c 14 0x20d80596026c965841b2c36585022cb2c96586c⟩
+
+private def p103 : Verified (S [194101,131071,13183,8191,191,103,61,43,37,31,19,13,11,7,5] 194102) :=
+  ⟨c 30 0xa400564b2596052c010440b2cb2cb2c96452596072c9659640e592c⟩
+
+private def p104 : Verified (S [335743,262111,131071,13183,8191,191,103,61,43,37,31,19,13,11,7,5] 335744) :=
+  ⟨c 24 0x4a61cb0216596248d962164b2c06cb2cb25842965965803964b1cb2c⟩
+
+private def p105 : Verified (S [499711,262111,131071,13183,8191,191,103,61,43,37,31,19,13,11,7,5] 499712) :=
+  ⟨cached ⟨[499711,262111,131071,13183,191,43,37],0,0x1d1b0bffed435e0000000000000000000000,0x1d1b126e1e159a8b25736dca31df36541cbf⟩ 39 0x2193620e585b80802cb25800b2c8a596002cb22962b2c5659659659640e580589106cb2c96306c02cb08565801b2cb2cb2596596581c96036392cb2cb2c32c⟩
+
+private def p106 : Verified (S [262111,131071,13183,8191,191,103,61,43,37,31,19,13,11,7,5] 499712) :=
+  ⟨cached ⟨[262111,131071,13183,191,61,43,37],0,0x3d12fbcd7c5b0000000000000000000,0x3d13114e49ca7c21284eb0e927b8341⟩ 38 0x20b965893b110acb2cb141603658158e072c44ab1cb0852cb2cb2cb2cb158859140ec964b2cb0396171c501b0296592cb2cb2c0ec0ac0a152c96596592cb039640ac2e4b01b0596596586c01592cb2cb2c⟩
+
+private def p107 : Verified (S [13183,8191,191,103,61,43,37,31,19,13,11,7,5] 72223) :=
+  ⟨b 72223 (c 15 0x5972042c1659658d01659600a582cb2cb2c) (j 131071 (b 131071 (j 194101 (b 194101 p103.result (j 262111 (b 262111 (j 335743 (b 335743 p104.result (j 499711 (b 499711 p105.result p106.result)))) (c 5 0x4bb03b2c))))) (c 4 0xb72c)))⟩
+
+private def p108 : Verified (S [8191,191,103,61,43,37,31,19,13,11,7,5] 13184) :=
+  ⟨c 15 0xb7630acb2581580d9614a596585292cb0c96584056592cb2c⟩
+
+private def p109 : Verified (S [487,383,103,61,43,37,31,19,13,11,7,5] 488) :=
+  ⟨cached ⟨[487,383,103,43,37],0,0x48595e21c000000000,0x4867c7b1e5c07cbb07⟩ 23 0x12e58110ecb2cb1b0a596032580d9259602ac92c215964963802965964b2cb2cb2372584cb0ab08440b2cb2cb2c20592cb2cb024c196596596272cb1468d96596016032c82cb2cb2c⟩
+
+private def p110 : Verified (S [8191,3181,1951,1531,823,383,103,61,43,37,31,19,13,11,7,5] 8192) :=
+  ⟨cached ⟨[8191,3181,1951,1531,823],0,0x21d506b0ed4088c800000000000000,0x21d52390acfce7421954fef37bd629⟩ 36 0x2c85602e588d965965963088564b2cb1242cb0596596120cb2c714b0d96590596585a4ecb1b441965965962562454b2cb2c44052cb25960562965810082b2cb25964b2cb2cb2cb227122a596596592c48852cb2cb1000cb2cb2c3659610acb03b2c52cb2c⟩
+
+private def p111 : Verified (S [3181,1951,1531,823,383,103,61,43,37,31,19,13,11,7,5] 8192) :=
+  ⟨c 28 0x5a5090acb2581272cb2c48b92cb13041b2cb2cb2cb2c9658424a59658ecb2cb2c⟩
+
+private def p112 : Verified (S [1951,1531,823,383,103,61,43,37,31,19,13,11,7,5] 3182) :=
+  ⟨c 30 0x50040b2c96106cb2385590840cb2cb2c0ac0e0765965964b2c814b0396592c0e592cb2cb2c⟩
+
+private def p113 : Verified (S [6121,3181,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 6122) :=
+  ⟨cached ⟨[6121,3181,823,61],0,0x27a9163fef90529636580000000000,0x27aaafbbfa178e3ebb4da57c6634a5⟩ 54 0x29b85c0ac4c396344945596102cb00b01b2cb00b01b2c06c36596592c485964b2cb2cb2596596592c21d964b2c08836596584816596188016592cb2cb2cb0c01c9601659659658e441116596589d88816586cb2c2059659659600ecb20b2c⟩
+
+private def p114 : Verified (S [3181,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 6122) :=
+  ⟨cached ⟨[3181,3061,823,61],0,0x1a890c760beb23efc0000000000,0x1a8b3a9575f6155397a51733d5d⟩ 31 0x4072cb03b1941106cb2cb2cb1246cb01b0d96589591396442c42c3658a01659603658839658659658ac0e592cb2cb2cb2c⟩
+
+private def p115 : Verified (S [4513,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 4514) :=
+  ⟨c 27 0x900d841b2c9024d4b2cb2c441b0d9658a1960564b2cb1c0ac42cb25962965965960025960b2c⟩
+
+private def p116 : Verified (S [16381,12241,8191,6121,5503,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 16382) :=
+  ⟨cached ⟨[16381,12241,5503,823,61,37],0,0x668153513fe5a0b6da62bc390000000000000000,0x6681fd81876f336c8e74bca6b5f64d6c71e25045⟩ 35 0x1289b2c9639104029659659607610e58a5965964b2c50a0a59610a596052596596056452cb2c52cb1c0ac0806805658d4365815882965964b2cb2c96596596590072c964b2c⟩
+
+private def p117 : Verified (S [262111,131071,31231,24481,12241,8191,6121,5503,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨cached ⟨[262111,131071,31231,24481,5503,823,37],0,0x247f5974c99f1e2c240fcc484fed2800000000000000000000000,0x247f5e66c37cf0760684455daeabab23c2f423a61b1ce3a62c057⟩ 31 0x28052c294b2c28856586cb1196106cb05965815882b2c52cb01b2c40d9658059659659659621621629658a056585c26c8a296196596596592c4a592c⟩
+
+private def p118 : Verified (S [131071,31231,24481,12241,8191,6121,5503,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨cached ⟨[131071,31231,24481,8191,5503,823,37],0,0x9201f5e2d5932549ba8d05896c0000000000000000000000,0x92022e2d0ae75bcccf6ac4a79115197d1e18c6e4d5536e89⟩ 40 0x2124acb2c0ac2400a5965965840964b039614a5962692765962b2c440b2cb02b1106c96596052c52cb2cb02b1052cb2c4ec0e580d965814b1cb0d96581d884b2cb0296292c72c362b2c46cb2cb2cb0a2e596592cb2cb2cb1b804b2581496421cb2c12cb2cb2c⟩
+
+private def p119 : Verified (S [12241,8191,6121,5503,3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 12242) :=
+  ⟨j 16381 (b 16381 p116.result (j 24481 (b 24481 (j 31231 (b 31231 (j 131071 (b 131071 (j 262111 (b 262111 p117.result p118.result)) (c 9 0x5c442b2cb2c))) (c 6 0x126580d92c))) (c 9 0x122c440b2cb2c))))⟩
+
+private def p120 : Verified (S [3061,1531,823,383,103,61,43,37,31,19,13,11,7,5] 4513) :=
+  ⟨b 4513 p115.result (j 5503 (b 5503 (j 6121 (b 6121 (j 8191 (b 8191 (j 12241 (b 12241 p119.result (c 4 0x852c))) (c 1 0xa))) (c 1 0x9))) (c 9 0x9002b2cb2c)))⟩
+
+private def p121 : Verified (S [1531,823,383,103,61,43,37,31,19,13,11,7,5] 1951) :=
+  ⟨b 1951 (j 3061 (b 3061 (c 12 0x40164b0816580d96470591072cb2cb2c) (j 3181 (b 3181 (j 8191 (b 8191 p110.result p111.result)) p112.result)))) (j 3061 (b 3061 (j 3181 (b 3181 (j 6121 (b 6121 p113.result p114.result)) (j 4513 p120.result))) (c 3 0x14ec)))⟩
+
+private def p122 : Verified (S [103,61,43,37,31,19,13,11,7,5] 257) :=
+  ⟨b 257 (c 16 0x25d90204cb2cb2c76102cb0906c965964b2c) (j 383 (b 383 (j 487 (b 487 p109.result (j 823 (b 823 (j 1531 (b 1531 (j 1951 p121.result) (c 4 0x952c))) (c 9 0x8413b2cb2c))))) (c 13 0x58b10b10b14b2c72cb19b2c)))⟩
+
+private def p123 : Verified (S [103,61,43,37,31,19,13,11,7,5] 191) :=
+  ⟨b 191 (j 5503 (b 5503 p102.result (j 7621 (b 7621 (c 7 0xa72c0a592c) (j 8191 (b 8191 (j 13183 (b 13183 (j 72223 p107.result) p108.result)) (c 1 0xb))))))) (j 257 p122.result)⟩
+
+private def p124 : Verified (S [15583,9397,8221,8191,4111,1663,487,257,127,61,43,37,31,19,13,11,7,5] 15584) :=
+  ⟨cached ⟨[15583,9397,8221,8191,1663],0,0x3571e8e19f1ddbc013fb80000000000000000,0x3572c200eae810220287b239e2075014e9771⟩ 31 0x12897634559658558e1b2c02586c0ecb2cb2cb2c09052cb2cb1202c001b2cb2cb1d86cb2c0ac705964b2c49052cb2cb1c42cb2c401b2cb0836582cb0b960b2c1658acb0802cb2c214b2c0a58acb2c361b2cb1076589586cb2c⟩
+
+private def p125 : Verified (S [9397,8221,8191,4111,1663,487,257,127,61,43,37,31,19,13,11,7,5] 15584) :=
+  ⟨cached ⟨[9397,8221,8191,1663,487],0,0xe0c110d9160af81dc4000000000000000,0xe0c853350fb9085449007280999ff65af⟩ 26 0x50412094b25965963643b2c962205960b2cb2cb2c0d449056592cb0cb2cb2c0ec28b96592c205964b2c2c0b1282cb2c964b2cb2cb2c⟩
+
+private def p126 : Verified (S [1663,487,257,127,61,43,37,31,19,13,11,7,5] 4111) :=
+  ⟨b 4111 (j 8191 (b 8191 (j 8221 (b 8221 (j 9397 (b 9397 (j 15583 (b 15583 p124.result p125.result)) (c 6 0x205804b2c))) (c 12 0x141588052cb2cb2c))) (c 1 0xb))) (c 1 0xa)⟩
+
+private def p127 : Verified (S [1048573,524287,131071,24481,16381,15583,12241,8191,6361,6121,3181,3061,1663,1531,487,383,127,61,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨cached ⟨[1048573,131071,24481,16381,15583,6361,1663,127],0,0x26bd32a2f3d40f0b188d3baea93d6934105e6360000000000000000000000000000,0x26bd344b7920b862e4b6758bb6b163371993fa17c518318ae02b794e74288940c13⟩ 32 0xb20d9658638a29629659658c3b2c414b2c80d8259658e2714204b2c06c12cb2596596096596289d89281586012c36596592cb2c514b2c96156280d801b2cb25964205961b0d9659610a592c9638a036052cb25961564b2c⟩
+
+private def p128 : Verified (S [524287,131071,24481,16381,15583,12241,8191,6361,6121,3181,3061,1663,1531,487,383,127,61,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨c 20 0x52215962414b2c96596581d853964b120a596592cb2c70a482b2cb2c96368052c96596592cb2c⟩
+
+private def p129 : Verified (S [15583,12241,8191,6361,6121,3181,3061,1663,1531,487,383,127,61,43,37,31,19,13,11,7,5] 16381) :=
+  ⟨b 16381 (j 24481 (b 24481 (j 131071 (b 131071 (j 524287 (b 524287 (j 1048573 (b 1048573 p127.result p128.result)) (c 1 0xb))) (c 1 0x9))) (c 2 0x54))) (c 1 0xa)⟩
+
+private def p130 : Verified (S [6361,6121,3181,3061,1663,1531,487,383,127,61,43,37,31,19,13,11,7,5] 6362) :=
+  ⟨j 8191 (b 8191 (j 12241 (b 12241 (j 12721 (b 12721 (c 8 0xa8a4b1876592c) (j 15583 (b 15583 (j 16381 p129.result) (c 3 0x10ac))))) (c 8 0xa86012cb2c))) (c 1 0xb))⟩
+
+private def p131 : Verified (S [1531,487,383,127,61,43,37,31,19,13,11,7,5] 1663) :=
+  ⟨b 1663 (j 3061 (b 3061 (j 3181 (b 3181 (j 6121 (b 6121 (j 6361 (b 6361 p130.result (c 9 0x8042b2cb2c))) (c 1 0xb))) (c 10 0x4901cb2cb2c))) (c 1 0xa))) (c 7 0x532ecb2c)⟩
+
+private def p132 : Verified (S [127,61,43,37,31,19,13,11,7,5] 383) :=
+  ⟨b 383 (j 487 (b 487 (j 975 (j 1117 (b 1117 (c 24 0x402839620ac488564b2cb2cb2cb2cb2c) (j 1531 (b 1531 (j 1663 p131.result) (c 1 0xa)))))) (c 4 0xb164))) (c 7 0x29ab2c72c)⟩
+
+private def p133 : Verified (S [127,61,43,37,31,19,13,11,7,5] 257) :=
+  ⟨b 257 (j 487 (b 487 (j 1513 (j 1663 (b 1663 (j 3327 (j 4111 p126.result)) (c 3 0x166c)))) (c 1 0xa))) (j 311 (b 311 (c 2 0x5c) (j 383 p132.result)))⟩
+
+private def p134 : Verified (S [61,43,37,31,19,13,11,7,5] 73) :=
+  ⟨b 73 (j 1031 (b 1031 p72.result (j 1117 (b 1117 p73.result (j 1663 (b 1663 (j 1951 (b 1951 (j 4127 p100.result) p101.result)) (c 14 0x28d86c48d961b10005965964b2c))))))) (j 103 (b 103 (j 191 p123.result) (j 127 (b 127 (j 191 (b 191 (c 17 0x14ac6ecb08b11014b2cb2cb2c2e5964) (j 257 p133.result))) (c 5 0x28582c)))))⟩
+
+private def p135 : Verified (S [4127,127,103,73,43,37,31,19,13,11,7,5] 4128) :=
+  ⟨c 24 0x2d802cb2cb029658e0b1c965815891b10765884b2cb13b00b2c42cb2cb258acb02560b0596582c⟩
+
+private def p136 : Verified (S [4943,127,103,73,43,37,31,19,13,11,7,5] 4944) :=
+  ⟨c 27 0x2cbb01b2cb0872cb2c0ac02cb1180d88396352cb2c30d965965854b2cb01b03b2596591064596582cb2c⟩
+
+private def p137 : Verified (S [131071,18541,5503,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[131071,18541,5503,103,31],1,0xb7b40fa845f000000000000000,0xb7b44d44392f29913773962a19⟩ 32 0x285885898b2c76581cb2c6d8560b2c64288d82cb2cb2cb02b1c72c963b2cb25965814b1072cb012ac964b1422c713b2596596029806cb25964b2cb2cb2c4ac4ec29352cb2cb1c414b2c84021cb2cb2c965965962162b2cb25882965800165965890b2c36402c162b1c0ac0acb2c52c96596052cb14b2c⟩
+
+private def p138 : Verified (S [18541,5503,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨c 24 0x29cb0bb234ec4d596396581140d96596592cb1c0a5963814b2c42c72c3658059659659605600a59658ec2acb2c⟩
+
+private def p139 : Verified (S [19157,5503,127,103,73,43,37,31,19,13,11,7,5] 19158) :=
+  ⟨c 21 0x24801d965964b0c00172cb2c6e596596436582c⟩
+
+private def p140 : Verified (S [26161,5503,127,103,73,43,37,31,19,13,11,7,5] 26162) :=
+  ⟨cached ⟨[26161,5503,73,31],1,0x819954b093880000000000,0x819a4661167c32a5ac53b3⟩ 25 0xa76249cb2cb1c21cb159659658880ecb2cb2c41580596586581032cb2c3659610d4b2cb2c49052cb2c4858859638159617659620159659659658e2b1ab158ac4ac161b18b0582cb259658ac62c42c365882b259630acb10b20563962b2cb2cb2c⟩
+
+private def p141 : Verified (S [5503,127,103,73,43,37,31,19,13,11,7,5] 26162) :=
+  ⟨cached ⟨[5503,127,103,73,31],1,0x144a574640000000000,0x144aaff1ec2c10e4b23⟩ 28 0xb161b058cd82cb12b0d8ac2ac32cb2c1622ac9658c0b2c0ac01592cb2cb02b2251449a102b2cb2c96588812c9659607258a586cb2cb2cb2c⟩
+
+private def p142 : Verified (S [5503,127,103,73,43,37,31,19,13,11,7,5] 18541) :=
+  ⟨b 18541 (j 79103 (b 79103 (c 1 0xb) (j 95231 (b 95231 (c 9 0x86c0b2cb2c) (j 131071 (b 131071 p137.result p138.result)))))) (j 19157 (b 19157 p139.result (j 26161 (b 26161 p140.result p141.result))))⟩
+
+private def p143 : Verified (S [6428671,524287,131071,13183,6143,127,103,73,43,37,31,19,13,11,7,5] 6428672) :=
+  ⟨c 18 0x52b1036596206cb2c004b2c161b2c004b2c96246c52c961b2c4e580d9258a386cb11b2cb2c⟩
+
+private def p144 : Verified (S [8126401,524287,131071,13183,6143,127,103,73,43,37,31,19,13,11,7,5] 8126402) :=
+  ⟨c 24 0xa56380cb2cb10165901b2c51396352c3658acb2c32cb181659099658a58a4b2c488364b2cb258ac⟩
+
+private def p145 : Verified (S [524287,131071,13183,6143,127,103,73,43,37,31,19,13,11,7,5] 8126402) :=
+  ⟨cached ⟨[524287,131071,13183,6143,127,73,43,31],0,0x48e76340e0000000000000000000000,0x48e7644d76c79ec96ba6d6d256816dd⟩ 24 0x14ac6ecb10b11b2c6ac4acb2cb1396351056180d965804b2cb2cb2cb1bb1852cb13365965893b2c48032c9659658907259658958a5965882b2c4e012cb2c01d9659607658659658da44d96596585cb0296156102c960164b2cb2cb02961b0812cb2cb14722562562561b2cb25961b2cb2c⟩
+
+private def p146 : Verified (S [131071,13183,6143,127,103,73,43,37,31,19,13,11,7,5] 524288) :=
+  ⟨c 22 0x14e591a16581cb2c96341cb2c40d96581d8a5960764480b2c8a58acb2cb2cb01b14b2c⟩
+
+private def p147 : Verified (S [13183,6143,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[13183,6143,127,73,43,31],0,0x48e76340e0000000000000,0x48e791de2d64020a0a16dd⟩ 21 0x218b2c361400b2cb2c02c4ac6e58dd8ac02592cb2c365965885860b2c685962362b0296382cb25962363405965964b2c6acb2c⟩
+
+private def p148 : Verified (S [18541,6143,127,103,73,43,37,31,19,13,11,7,5] 18542) :=
+  ⟨c 36 0x856441590a4890acb259659638542ec70902cb25841b2c96596596252c8a2361b2cb2cb1216592cb2cb2c964⟩
+
+private def p149 : Verified (S [24571,6143,127,103,73,43,37,31,19,13,11,7,5] 24572) :=
+  ⟨cached ⟨[24571,127,103,73,43,31],0,0x87e057829f000000000000,0x87e1e771b117e6ac1f1dd1⟩ 22 0x25580d96056589272cb2c243b2596588106cb2c805842b2c0a592cb2cb2cb2072c8058ec565960488b2cb2c02c36586c405964b2c⟩
+
+private def p150 : Verified (S [6143,127,103,73,43,37,31,19,13,11,7,5] 24572) :=
+  ⟨cached ⟨[6143,127,103,73,43,31],0,0x16a6558400000000000,0x16a6d498b0227d933a3⟩ 30 0x2d28059658885659612824ecb2cb2cb2c21d92c09152cb2cb2588a06596192cb01b2cb2cb2cb0a961615965908764b1b48cb2cb2cb2cb02b206439612dc360365965898b00b2cb2cb2cb2cb0cb2cb2c⟩
+
+private def p151 : Verified (S [6143,127,103,73,43,37,31,19,13,11,7,5] 13183) :=
+  ⟨b 13183 (j 131071 (b 131071 (j 524287 (b 524287 (j 6428671 (b 6428671 p143.result (j 8126401 (b 8126401 p144.result p145.result)))) p146.result)) p147.result)) (j 18541 (b 18541 p148.result (j 24571 (b 24571 p149.result p150.result))))⟩
+
+private def p152 : Verified (S [12553,6277,127,103,73,43,37,31,19,13,11,7,5] 12554) :=
+  ⟨cached ⟨[12553,127,103,31],1,0x46ef265c5ca4a000000000,0x46ef522c0a7e57a287dfd9⟩ 37 0x52165891b05965885883b2c72c52cb10b0589016589ab1450596592c562365965850b2cb0d965962160b058e252cb10165962165885960365964605962161160b00b2c1636559658ac02cb2c02cb2cb2cb03961b1cb2c094b2cb11b1c5658e23659630acb0002cb2c7659630acb258ec62cb2c⟩
+
+private def p153 : Verified (S [6277,127,103,73,43,37,31,19,13,11,7,5] 12554) :=
+  ⟨cached ⟨[6277,127,103,31],1,0x1724cb8c21000000000,0x172552ab9ac3af87c51⟩ 29 0x146c36236102cb2c605960042b2cb2cb0296006cb2cb2cb0d895883965842b2cb2c702b03b2cb2c49d8ac5658858d94a596596402c86cb2cb029658e388836592c40592c48d960b2cb2c56585276422cb2cb2cb1cb2c0acb2c⟩
+
+private def p154 : Verified (S [210943,131071,9343,7873,127,103,73,43,37,31,19,13,11,7,5] 210944) :=
+  ⟨cached ⟨[210943,131071,9343,7873,43],1,0x1aa4857ae7a1a800000000000000000,0x1aa488eef5fd707e6e958d788f1ca63⟩ 22 0x14ac68d964b158c006cb25965814b0596201d92cb2c4ac80196596116032cb1132cb2c52c06586580d96584d84d8059659624a002cb2cb2cb2c42c46596136036426cb2cb019658a0164b2cb2c⟩
+
+private def p155 : Verified (S [131071,9343,7873,127,103,73,43,37,31,19,13,11,7,5] 210944) :=
+  ⟨c 30 0x16ac1624acb1249336016036592cb2cb2cb1149c454b2c965840b2c80580d964b259659659620acb02b2cb15964⟩
+
+private def p156 : Verified (S [7873,127,103,73,43,37,31,19,13,11,7,5] 9344) :=
+  ⟨cached ⟨[7873,103,73,43],1,0x1d0700c2eb000000000,0x1d07e7ab79d89b5b01d⟩ 31 0x2c582c36256120592cb2cb1296256056588c16596585d81c96592c4e00e59659658515618159659638158ecb1296296588956102c964b2cb08b1592c2ac96596596056016580d96596221172cb2c965843b2cb03964b2c⟩
+
+private def p157 : Verified (S [786431,524287,63487,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 786432) :=
+  ⟨c 14 0x14ac441b2cb2c41496589012cb2cb2c0a592c⟩
+
+private def p158 : Verified (S [524287,63487,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 896928) :=
+  ⟨cached ⟨[524287,63487,9343,8191,127,103,43],1,0x215eba52fa000000000000000000000,0x215ebddde3762ce6588bc41823e89dd⟩ 32 0x162c362163b10b2c4acb158ac0e586cb0d8158059625659658858ec560b08b2c6a5962b1b961b2c51225592cb25960165962162160b14b2c76032cb1c02c405965805961b2596240cb2c96152c36596152c4acb2c4c592c495960b2c70cb2c0a596588832c365961b2c26c0ac2e596591496580592cb2c⟩
+
+private def p159 : Verified (S [524287,63487,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 699007) :=
+  ⟨b 699007 (c 17 0x292160b2cb1d8e28c2b2596596046cb2c52c) (j 780287 (b 780287 (c 8 0x290565964) (j 786431 (b 786431 p157.result (j 803497 (b 803497 (c 12 0x142c16256052596591016592c) (j 896927 (b 896927 (c 17 0xb86c49106cb2cb2c514365961b2c) p158.result))))))))⟩
+
+private def p160 : Verified (S [63487,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524288) :=
+  ⟨c 20 0x2c29658e581cb0902cb259658e152cb2c090b2cb10165962b2c0e216432cb2c561b05960041964b2cb2c⟩
+
+private def p161 : Verified (S [66047,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 66048) :=
+  ⟨c 16 0x109446c96596002cb2c42c9604acb1d882b2cb2c⟩
+
+private def p162 : Verified (S [79103,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 79104) :=
+  ⟨c 24 0x169d81d9658439638d052cb2cb2cb2c46c4ac961564b2c61c8191643659659658024e59658e59658e4b14b2c⟩
+
+private def p163 : Verified (S [95231,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 95232) :=
+  ⟨cached ⟨[95231,9343,8191,127,103,43],0,0x641c2ef8ee0000000000000000,0x641c688fab6452364cad408223⟩ 27 0x5a161b2c8c589cb02b2c02cb2c42c16242c52c095908365841b2cb2592cb2cb2cb1bb138d592cb0d86cb22564b2c512b0b9658a1364b2cb2c⟩
+
+private def p164 : Verified (S [131063,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 131064) :=
+  ⟨cached ⟨[131063,9343,8191,103,31],0,0x89c70bbe347400000000000000,0x89c774ec201b59771806204f3b⟩ 35 0x291005965965843b2c0e58115658e432cb2cb0252c46cb01b2cb129640acb2cb2cb0c004b2c16584ab080e592cb2cb01b2cb2c01d890b19b2c963494b2036006cb2c96596282cb110920ac26cb25965965964b2cb2c0859658ca76406cb2cb10b2c402441b2cb2cb2cb259624422ec20d965965965964b2c⟩
+
+private def p165 : Verified (S [156971,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 156972) :=
+  ⟨c 20 0x14924ecb2cb1056202cb2cb2cb2240596596149106cb2cb2c480b2c960763b2c4e5965962b2c⟩
+
+private def p166 : Verified (S [210943,195071,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 210944) :=
+  ⟨c 21 0x290725962480b2cb2c402b0c06cb2cb2c4ac855860b2c02c80592cb2cb2cb2c72c⟩
+
+private def p167 : Verified (S [253951,195071,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253952) :=
+  ⟨cached ⟨[253951,195071,131071,9343,8191,103,43],0,0x6353f69afc2400000000000000000000000,0x6354076e8bc2b28dad0c621c58e61099023⟩ 38 0x17138829628acb2580d80cb2cb2cb2c52c4ec49d89396589cb1406c12cb2cb2cb1b489b2cb2c51036586032c10052c9659604a252cb2c96586cb2cb1c365965962482b11b2cb2cb0a962712964b2cb1c71cb01b2cb01b2cb1396152c40cb2c004b2596596150cb2cb1c965965964b1345c96596592c⟩
+
+private def p168 : Verified (S [195071,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253952) :=
+  ⟨cached ⟨[195071,131071,9343,8191,103,43,31],0,0x19a20e177ae00000000000000000000,0x19a2190c8da0d6c1ae66b9f046ecfdd⟩ 30 0xb68a96596245a9659659658d076202cb2392cb2c565960362b1a5658e22ecb122acb2c401964b2c52cb2c50d825965964b1c49052cb2c42cb2cb25880b2c8dd92cb2c⟩
+
+private def p169 : Verified (S [7698631,4194271,3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 7698632) :=
+  ⟨c 16 0x24bb109638d1b2c96596288836596589592cb2c⟩
+
+private def p170 : Verified (S [205695487,33554167,8126431,4194271,3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 205695488) :=
+  ⟨c 13 0x51b1c56584d81596056036588d9659605603658e1b0596032cb2c⟩
+
+private def p171 : Verified (S [260045791,33554167,8126431,4194271,3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 260045792) :=
+  ⟨cached ⟨[260045791,33554167,3145327,524287,9343,127,103,43],0,0x2338d58177d943c39e75d0625d792b972116be00000000000000000000000000000000,0x2338d583c54aa7bfe3caed77c58b14603d5adcccb5d710e1d8caf36a3356e1537f8393⟩ 23 0x16cd962b11b0d8c2b2c02cb2c2059659620acb0296112c0ac4ec904b2cb2cb2c02c064b2c5159658a072cb105658a0562b2c36596152c52c405962825964b2c52c2ec28592c52cb02b14b2c62592cb2c500b2580592c0ac52cb2c⟩
+
+private def p172 : Verified (S [33554167,8126431,4194271,3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 260045792) :=
+  ⟨c 20 0x2958e58da56596246cb19b1206cb2c06cb2cb2c96366cb22881b2c12cb14b01b2cb2c⟩
+
+private def p173 : Verified (S [8126431,4194271,3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 33554168) :=
+  ⟨c 16 0xb882b0596585d82c8a0160365814b0d96580cb0cb2cb2c⟩
+
+private def p174 : Verified (S [4194271,3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 8126432) :=
+  ⟨c 19 0xa48296596581d8a289d92596580cb2cb1136584d8e4301b2c3659658a392cb1cb2c⟩
+
+private def p175 : Verified (S [3145327,524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272) :=
+  ⟨cached ⟨[3145327,524287,253951,131071,9343,127,103,43],0,0x9620b1ea012f923cf8000000000000000000000000000,0x9620b5d706e169cc3c2748875aaa342430b64b139c89b⟩ 29 0x2958924acb2cb1396350b4a596280d86cb02961b2cb2c7259659659624e596052c60b964b2cb1472cb2cb1c612240b2c965964b14b2cb2c⟩
+
+private def p176 : Verified (S [524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 3145328) :=
+  ⟨c 30 0x2d58924acb2cb1b4a284016592c02c86cb0872cb2cb2cb1036586cb2cb2c49a703b0d965965882b2c52cb2cb2c⟩
+
+private def p177 : Verified (S [524287,253951,196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 3145327) :=
+  ⟨b 3145327 (j 4194271 (b 4194271 (j 7698631 (b 7698631 p169.result (j 8126431 (b 8126431 (j 33554167 (b 33554167 (j 205695487 (b 205695487 p170.result (j 260045791 (b 260045791 p171.result p172.result)))) p173.result)) p174.result)))) p175.result)) p176.result⟩
+
+private def p178 : Verified (S [196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253952) :=
+  ⟨cached ⟨[196583,131071,9343,127,103,43,31],0,0x19d4eadcc3ab8000000000000000000,0x19d4f5f8aae0dfe570f1c069a22ce95⟩ 36 0x142c4ac565885814b144e4b0d96588396592cb2c093091500b0392cb09b0d9639659659658a5965891b2c41cb2c96592cb2c⟩
+
+private def p179 : Verified (S [196583,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 196584) :=
+  ⟨j 210943 (b 210943 (c 14 0xa41d8a4b2cb1a96149d81d964b2cb2c) (j 253951 (b 253951 (j 507901 (b 507901 (c 14 0x29c3658c2b2c5628a292cb1c965964) (j 524287 (b 524287 (j 2789585 (j 3145327 p177.result)) (c 9 0x2558e588396592c))))) p178.result)))⟩
+
+private def p180 : Verified (S [507901,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨cached ⟨[507901,210943,131071,9343,8191,127,43],1,0x3406c2d1810ddd6a000000000000000000000000,0x3406c63bda839e66dc50afdfa7dfb0c6a497fd97⟩ 29 0x521658ac0a592c4ac96268d882b2c965961562561b2596342cb220ec961404b2c962210365964b2c96296032c22cb2cb2cb129620ac32c36596292cb2c⟩
+
+private def p181 : Verified (S [11184127,1048447,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 11184128) :=
+  ⟨c 18 0x5296285596106596581590a504b2cb2c240965965884b03b0cb1586cb2cb2c⟩
+
+private def p182 : Verified (S [12189647,1048447,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12189648) :=
+  ⟨cached ⟨[12189647,1048447,524287,210943,131071,9343,127,43],0,0x2703d9f48fe15fbc4f840000000000000000000000000000000,0x2703da0681c65beace7789e996bcc23f0fae04fd931b42669cd⟩ 26 0x282964b107658ac2ec2e4b2c2159258e200d960361b2cb2c000b2cb2c014b25814b2582596596288906cb2cb0cb0806cb2582596596592c⟩
+
+private def p183 : Verified (S [12855967,1048447,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12855968) :=
+  ⟨cached ⟨[12855967,1048447,524287,253951,210943,131071,127],1,0x2925d0a899a34372b8c80000000000000000000000000000000,0x2925d0be76158c8e0230bdbc9ddf8fddd6111d0491bbb255c3d⟩ 32 0x29296586c48596452cb10b10b2c02cb14b13961b0036592cb058a056136596076136596052c2d12e592cb2c965865962361965898b0d8e5965814b03b2580d8e4b2cb19b2cb2c⟩
+
+private def p184 : Verified (S [32505727,16777183,1048447,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 32505728) :=
+  ⟨cached ⟨[32505727,16777183,1048447,210943,131071,9343,127,43],1,0x680a38358c5ccf55b4213ad4000000000000000000000000000000000,0x680a3856dbb3894d9dbf95e68ee40a43d29d5ee7a7d400a690e031d83⟩ 27 0xb56441cb2c12cb1b92c72c698b2cb0b96590296396596589586c49596402c962442b2c96592cb1488cb2cb12964b1420d92c36592c4e58ac0ac50812cb2cb01b2cb1a16580d96388d825962814b2c9658e406c9658858ac965962560b1272cb1292c2ec160b25964404b2596012cb2cb2c⟩
+
+private def p185 : Verified (S [16777183,1048447,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 32505728) :=
+  ⟨c 18 0x168596356252c72cb2c2ac62c8c812c96592cb2c51012cb0d92c40cb2c36580d8a1b2cb2c⟩
+
+private def p186 : Verified (S [1048447,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 11184127) :=
+  ⟨b 11184127 p181.result (j 12189647 (b 12189647 p182.result (j 12855967 (b 12855967 p183.result (j 16776191 (b 16776191 (c 10 0x5106580cb2cb2c) (j 16777183 (b 16777183 (j 32505727 (b 32505727 p184.result p185.result)) (c 8 0x14ac71596116012cb2c)))))))))⟩
+
+private def p187 : Verified (S [11184127,1048573,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 11184128) :=
+  ⟨c 17 0x952c455962881b2c965840b01b2c965880b2c02c0e4b2cb009609658958ac46c72cb04b2cb2c⟩
+
+private def p188 : Verified (S [12189647,1048573,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12189648) :=
+  ⟨cached ⟨[12189647,1048573,210943,131071,9343,8191,127,43],0,0x27050d3c7e86c1f6333e1000000000000000000000000000000,0x27050d4e842e2d49ea5f74d4cad4994dbf45082983fa6ee49e7⟩ 30 0x5052c9624ecb158dd854965854b1056591202c36596052c96392cb2c0a5882b04b2c0a592cb10362b2c0a592cb2cb1470012cb0032cb2cb00365801965965965964b010acb24b00b1042cb2cb1cb1c0acb2c52cb2c⟩
+
+private def p189 : Verified (S [12855967,1048573,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12855968) :=
+  ⟨cached ⟨[12855967,1048573,253951,210943,131071,8191,127],1,0x292714bc85725bd12ee32000000000000000000000000000000,0x292714d276d2b46cc6831dd49ace52636358d5dd98957537937⟩ 29 0xa0a5961b02b0396581d849065965965964b10b10b2c760b0589582c162b158a29609609658058a5865961b0d962162b1588d8acb1456586c42c162b25960160b02b0d86cb02b05960b13b258a596052c28832cb14b2596586cb2c⟩
+
+private def p190 : Verified (S [1048573,524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12855968) :=
+  ⟨cached ⟨[1048573,253951,210943,131071,9343,8191,127,43],1,0x35b46d26fbdc4eb500000000000000000000000000000,0x35b46d89b480bc56195ac040e977c62e585d7517f4269⟩ 35 0x2e3b12b02b2c46cb2c49b88102c0059659658e106cb01b0d960360365861b2c10d96596596592cb2596116012cb2c46c21d805814b2c96596588856280d86cb2c06c025964b2cb2c⟩
+
+private def p191 : Verified (S [524287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨cached ⟨[524287,253951,210943,131071,9343,8191,127,43],1,0x35b473dd8a580000000000000000000000000000,0x35b4779b8aede662b48d421b65dce947c41ae9dd⟩ 25 0x2dc36585cb2c492b2cb2c72c6d10acb2c493b2402582596596072cb2cb2c96256272cb130acb2c4ac0e4b03964b2cb12b1cb0d9628e402c365814b158acb2c02c06cb0d96596052c6cb9659603610ecb2c960362514b2cb19844b2cb2cb01965963454b2c96180d965882b2c12cb2cb2c⟩
+
+private def p192 : Verified (S [699007,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 699008) :=
+  ⟨cached ⟨[699007,253951,210943,131071,9343,8191],1,0x479a26ba4e827380000000000000000000000000,0x479a2df4477565ca69458bca3074f1187f9f395d⟩ 29 0x14a58e252c414b10525965841b25965965814b1036582cb2c2acb1241d964b2c44902c96580d9659658e585106596592cb2cb1a0a584cb2c32cb2c5140e592c36596585052cb2c21592cb2c⟩
+
+private def p193 : Verified (S [780287,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 780288) :=
+  ⟨c 18 0x21c4e29658e40658c2b2c9659659612a2b2cb2c⟩
+
+private def p194 : Verified (S [786431,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 786432) :=
+  ⟨c 21 0x25272cb2256252c4a5914b2c50b964b2cb0ab2240592cb1452cb2cb2cb11510364460965960b2cb2cb2c⟩
+
+private def p195 : Verified (S [803497,253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 803498) :=
+  ⟨c 21 0x53b125658e588586c682964325965895901b259658a2562b2c46cb2cb2c⟩
+
+private def p196 : Verified (S [253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 803498) :=
+  ⟨cached ⟨[253951,210943,131071,9343,8191,127,43],1,0x6b68e7bb14b000000000000000000000000,0x6b68fca4357053737388f2a7ea0ecfd1623⟩ 38 0x2858858e2b2c45cb2596585129052cb2cb2cb0396260d86cb2c4d260d841b2cb2c964b2cb20564815965965892241b2cb2cb009659624ac96052c892b2c70bb25960b2cb13841b2596580cb08214b1286c36596592cb2c48b26cb2cb2c96592c41d964b2cb2cb2c⟩
+
+private def p197 : Verified (S [253951,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524287) :=
+  ⟨b 524287 (j 1048447 (b 1048447 (j 11184127 p186.result) (j 1048573 (b 1048573 (j 11184127 (b 11184127 p187.result (j 12189647 (b 12189647 p188.result (j 12855967 (b 12855967 p189.result p190.result)))))) p191.result)))) (j 528383 (b 528383 (c 14 0x2dc8d2b05961215965964b2c) (j 699007 (b 699007 p192.result (j 780287 (b 780287 p193.result (j 786431 (b 786431 p194.result (j 803497 (b 803497 p195.result p196.result))))))))))⟩
+
+private def p198 : Verified (S [524221,262111,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524222) :=
+  ⟨c 18 0xa5615658ac495962405964b1ab2cb0296596256106cb2592c⟩
+
+private def p199 : Verified (S [524287,262111,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524288) :=
+  ⟨cached ⟨[524287,262111,210943,131071,9343,127,43,31],1,0x376e37f9b9355800000000000000000000000000,0x376e3c4883578958afb2b20b0947e24da548857d⟩ 26 0xb562b1589cb1cb2c52c713b120acb2cb2c42c0ac0a5965880b2c06cb04b2c40392c9658658e180586cb2c96596052cb2c42c163160b2c4858acb2c4ac564b10b0d8c1b1d964b11b2c0a5965892b1596442c96216256396592c9639600a592cb2c4e4b18362b2c8a596306c56592c40d96472cb2c⟩
+
+private def p200 : Verified (S [262111,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524288) :=
+  ⟨c 18 0xa162b11b2c4a596252cb0296589588072cb183659659628a59658ac⟩
+
+private def p201 : Verified (S [262127,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262128) :=
+  ⟨c 14 0x929052cb2cb2c401b2cb10361b2cb10361b2cb2c⟩
+
+private def p202 : Verified (S [338581,210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 338582) :=
+  ⟨cached ⟨[338581,210943,131071,9343,8191],1,0x8f344d749d04e7000000000000000000000,0x8f3472927217a3fa6da07c3d1e9f2f13fa1⟩ 29 0xb7639625634e59646a59658958ac614b2c06cb2c293b2c962841b2c3659618e596256448d964b2cb1c5090ecb259659638a05614ac96592cb2cb1a29c32cb2cb2c9620e5964b2c⟩
+
+private def p203 : Verified (S [210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 338582) :=
+  ⟨cached ⟨[210943,131071,9343,8191,127,43,31],1,0x1bb7f9bcaa800000000000000000000,0x1bb8064959bc4db9be42c24d13b49dd⟩ 33 0x2d58ac36316582c6858d596589396596346c48596052cb2cb2c49cb2c4a28e4b2cb2cb1252cb135159659658d251d9659658d2b1a16585452cb2cb2c4e2042b2cb1036581584a965964065965965842564b2cb2cb2c4a38a4b2cb2cb090acb2cb2c⟩
+
+private def p204 : Verified (S [210943,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253952) :=
+  ⟨j 262111 (b 262111 (j 338581 (b 338581 (c 8 0xa8e0564b2c) (j 524221 (b 524221 p198.result (j 524287 (b 524287 p199.result p200.result)))))) (j 262127 (b 262127 p201.result (j 338581 (b 338581 p202.result p203.result)))))⟩
+
+private def p205 : Verified (S [54001663,524221,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 54001664) :=
+  ⟨cached ⟨[54001663,524221,507901,131071,9343,127,43],1,0x6806eae219ff4c97ef312aa8000000000000000000000000000,0x6806eae3e865436e62eb08637a8521bc741440f0bfcc4ce4725⟩ 34 0x2d58ac1625658cd8e582c42c40bb2c9610ac16596596372c72cb08761b2cb1450d8acb2cb12964162160b058a596589ab2c06c76281cb2cb2c56581d92c02c3638e386cb2c0a592cb2c29592c06c9658ec⟩
+
+private def p206 : Verified (S [306151423,67108351,524221,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 306151424) :=
+  ⟨cached ⟨[306151423,67108351,524221,507901,127,103,43],1,0x937059f161d99cb29817cd254496300000000000000000000000000000,0x937059f4cf0c843f3a73fa24a42624b300ff3f130faed06d819e38eedb⟩ 32 0x5ab10b1cb14414b0b965965965814b10b2386cb2cb0b963904b1172cb1cb1588196592cb2cb140a580d965804b14b2c06cb0872596596372cb0096586c614b2cb0d86c⟩
+
+private def p207 : Verified (S [67108351,524221,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 306151424) :=
+  ⟨cached ⟨[67108351,524221,507901,9343,127,103,43],1,0x81467ade00b0c654dbd4c0b23a0000000000000000000000000,0x81467ae8176a055168e0137e135ea7ec3da1060639cfc749125⟩ 36 0xb42cb1582c360b18b0d962b1582c4ac5625658ac0ac0acb02b0296596056596136056056596586c41d96056596106cb2c0ac0a596036596056052cb00b2cb00b25962561b00b2580d92cb0ab0d90d960364b01b00b2c20d96592c⟩
+
+private def p208 : Verified (S [799014911,54001663,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 799014912) :=
+  ⟨c 15 0x5256272cb258d58ac70d8acb1b26cb2c8158a596592c⟩
+
+private def p209 : Verified (S [805304831,54001663,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 805304832) :=
+  ⟨cached ⟨[805304831,54001663,507901,262111,131071,9343,127,43],0,0x1381ea8a0a5166e011c63b07c0000000000000000000000000000000000,0x1381ea8a0d1ba2d486fc5501c2d000634c91c96ea5640b559da2f727d89⟩ 27 0x142c1639624e5961b0ab2c0ac962800b2c961b2cb1c719b2c8259619658e34ac681b2cb11b2cb2c4559632a5962b11b2cb2cb13b2c41cb259628acb0ab00965850b258a052cb25960561b2cb2c⟩
+
+private def p210 : Verified (S [54001663,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 805304832) :=
+  ⟨cached ⟨[54001663,524287,507901,262111,131071,9343,127,43],1,0x680a4536d503a9f629600000000000000000000000000000000,0x680a45390ec6a2214853f9c5654de2d81bae9a4483ac03ab877⟩ 31 0x14ac56256582c562162b058858acb1012cb2c42c20d96016596391cb2cb14b1c12cb2c490b2cb142149659658903659627658d4b0b9610ec96589032cb2c96585d92c025914b2cb2cb11962561b2cb12b10b058ec29d960b1d85592c40596386c26596596592cb1456586c⟩
+
+private def p211 : Verified (S [205695487,67108351,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 205695488) :=
+  ⟨c 19 0x1714b0d89589d9623658e59624acb23965888b2c82cb0072cb0396006cb2cb00365961221b2cb14b2cb11b2c⟩
+
+private def p212 : Verified (S [306151423,67108351,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 306151424) :=
+  ⟨cached ⟨[306151423,67108351,524287,507901,262111,127,103,43],1,0x93751a777c335d5a5a4135bf4000000000000000000000000000000000,0x93751a7b819847b90299889bfcfbf6ec70650c416e706b652affd0d989⟩ 39 0x169596376306cb11025964b2cb2c4ac510b0591872cb2596292cb2c4829659622a596012cb2c514b2cb0812cb2c51c4a136596036596586cb00965894b2c4a5960961b0d8ac50902cb2cb2c⟩
+
+private def p213 : Verified (S [67108351,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 306151424) :=
+  ⟨cached ⟨[67108351,524287,507901,262111,9343,127,103,43],1,0x814aa585d640edec86b41800000000000000000000000000000,0x814aa59072a6c298c5f56049175308d7d2b302ed51928b3a677⟩ 35 0x14ac360b0d82c70596382cb158ac562b05895855962b105658a5960560365961b085658059658559627622e596581d96052cb2c0ac0acb00b2cb02b02b2c02cb2c06c0acb00b2cb02b02b2c02cb2c325961361b00b2580592c4658c592cb2c70296592c⟩
+
+private def p214 : Verified (S [90166183,524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 90166184) :=
+  ⟨cached ⟨[90166183,524287,507901,131071,9343,127,103],1,0xadb70bf5d6e875f642610420000000000000000000000000000,0xadb70c0f33c1f809db8a60de939cba7ceec2d2cad083646955f⟩ 24 0xb160b158c582c1638ec361b0d962b158c0b08365964b2cb190acb14b2591b06cb2596588d880b20160b0d92c9620e4b2cb2c702b2cb2c⟩
+
+private def p215 : Verified (S [524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 90166184) :=
+  ⟨cached ⟨[524287,507901,262111,131071,9343,127,103,43],1,0x2052b98ad255a4a5f4000000000000000000000000000,0x2052b9958e22dd1b28c2333d9000599a2190380bd4789⟩ 19 0xb562b1ab14b2c46c162160b2c42c161b2c06c26c9601610acb259658a1b2cb1c32c60d96056052cb2c02c06cb2c96242cb0296588d91306cb2c702b2cb2c261b2cb2cb2c⟩
+
+private def p216 : Verified (S [524287,507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 54001663) :=
+  ⟨b 54001663 (j 798914327 (b 798914327 (c 8 0x41164b10b1d92c) (j 799013387 (b 799013387 (c 7 0x21c9638e592c) (j 799014911 (b 799014911 p208.result (j 805304831 (b 805304831 p209.result p210.result)))))))) (j 67108351 (b 67108351 (j 205695487 (b 205695487 p211.result (j 270532091 (b 270532091 (c 12 0x10e5841b2c3658cd964) (j 306151423 (b 306151423 p212.result p213.result)))))) (j 90166183 (b 90166183 p214.result p215.result))))⟩
+
+private def p217 : Verified (S [507901,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524288) :=
+  ⟨cached ⟨[507901,262111,131071,9343,127,103,43],1,0x40a57315a4ab494be80000000000000000000000,0x40a57b3fcbadb3ac07f9e77a5ceffed242fab877⟩ 29 0xa16449c401b2cb2596592c48592c962715964b14b125626059658ec42c20cb2c805888365964b2cb2cb2c5658958e4b2c21596052c0a592cb1c81581596342c525961b2cb2c20592cb2c⟩
+
+private def p218 : Verified (S [12855967,524287,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 12855968) :=
+  ⟨c 22 0x16ac56236036592c361b02b0d92c32c70196032cb2c361b2c0acb02b2c⟩
+
+private def p219 : Verified (S [54001663,16777183,524287,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 54001664) :=
+  ⟨cached ⟨[54001663,16777183,524221,253951,131071,9343,127,43],1,0x6b620901cd4dec0bdf9e1554000000000000000000000000000000000,0x6b62090724f8f78f714ac394a32d0eca7a3a8ef03c296157b612a3169⟩ 29 0x29586c26c3658ac36292c2809658d9b2cb1c52c51416096586cb04b2cb2c2a588a961b2cb1b1658d07659658e3701b0cb2cb2cb19b1036580d9659620ecb2c20592c66596036596072c965885901b2cb2c52c⟩
+
+private def p220 : Verified (S [205695487,67108351,16777183,524287,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 205695488) :=
+  ⟨c 15 0x29d80d96052cb0396580d8a4b0d96148d92c9658ac⟩
+
+private def p221 : Verified (S [67108351,16777183,524287,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 205695488) :=
+  ⟨cached ⟨[67108351,16777183,524221,253951,9343,127,103,43],1,0x85721cf984b930f4b4eec8b91d0000000000000000000000000000000,0x85721d0841372beea0639608bc629cdd84010aaabfc49779b0b850369⟩ 36 0x52b0582c62c360b1586cb08b11b259622ac364b2c2e4b00b259628058059610ecb2c96588d86c72c3630acb01b2c96296196236352c0acb2c6a306cb1096116116096592cb2cb2c4921658ac20d96596596212cb03b1c36372cb2cb0a0a596596096580d825962b2c⟩
+
+private def p222 : Verified (S [524287,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 16777184) :=
+  ⟨cached ⟨[524287,524221,253951,131071,9343,127,103,43],1,0x215c9c1840a7aae474000000000000000000000000000,0x215c9c45a3951cf6ce4db9088ca5216020aee247d2849⟩ 32 0x52b12b2c162b1116582cb1a42c1621658ac42cb2596251240d964b2c02c96596292cb02b2c4d4b0196206cb259659628e5892b2c41596580d960765895882b2c40d961b2c965965963241b2cb2cb10525961b2c⟩
+
+private def p223 : Verified (S [524287,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 16776191) :=
+  ⟨b 16776191 (c 12 0x5c44c96592c32c) (j 16777183 (b 16777183 (j 49938431 (b 49938431 (c 10 0x972c204b2cb02b2c) (j 54001663 (b 54001663 p219.result (j 67108351 (b 67108351 (j 205695487 (b 205695487 p220.result p221.result)) (c 7 0xb72588d92c))))))) p222.result))⟩
+
+private def p224 : Verified (S [528383,524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 528384) :=
+  ⟨c 24 0x500acb2c49136052c06cb2c88d90902c964b2cb2cb2c0ac24cb25965964⟩
+
+private def p225 : Verified (S [524221,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 528384) :=
+  ⟨cached ⟨[524221,253951,131071,9343,127,103,43],1,0x42b93830814f55c8e80000000000000000000000,0x42b940e26f4687d66d963fc3e142bee8993ad7b7⟩ 33 0xb164712b124e5815814b0d9659658a186596596592c4d1b2cb02b2c9631624acb12481b2cb2cb2c09076592cb2cb2585cb258db490b2cb02b25965883b2c0e58e3965841b08364b2c9658e132c965965961442b259658a1b0d965854b2cb10b1c49432c32cb2c68856596592cb022e5964b14b2cb2c⟩
+
+private def p226 : Verified (S [528383,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 528384) :=
+  ⟨c 25 0x539624259658e20e5960882b2c88d892964b14965965965884b1932c9659658d90a592cb2c65d92c96032cb0b92cb2c⟩
+
+private def p227 : Verified (S [566911,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 566912) :=
+  ⟨cached ⟨[566911,524287,262111,253951,131071,9343,127],1,0x24141d2eea2c586700000000000000000000000000000,0x24141db6f24524f210bfdd20b3651b00df52644974f03⟩ 36 0xa4e5960765895885893b2589d92cb12b1589a16596342cb10b0582c4a4b14b14b2cb2c882b2c9630a5960762514b2cb2c96596284196580cb0d96102c962b2cb01961965962400b2596590cb09b2596589296589430d96196596202cb00b1406cb2cb2102cb2cb2c08a96592c52cb2c⟩
+
+private def p228 : Verified (S [3145721,699007,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 3145722) :=
+  ⟨c 17 0x292764b1396440cb2c9659620a5964b0856592c⟩
+
+private def p229 : Verified (S [3587711,699007,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 3587712) :=
+  ⟨c 28 0x292404b020ac454b2cb25965964b2c494b2588996596596016020d92c965841b2cb2c⟩
+
+private def p230 : Verified (S [7698631,4194271,699007,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 7698632) :=
+  ⟨cached ⟨[7698631,4194271,699007,524287,262111,253951],1,0x51a6e13b0bd8b167a9c10ca990000000000000000000000000000000,0x51a6e23f0108d80803cfe9edb476c4e2235c6da4e68d69b6d7a2960b⟩ 20 0x1492164b1b160b2596596241596596052c0ec26c96596268596580d8e588592596246c26c02c96592cb0b20592cb25962561b2132c964b2c⟩
+
+private def p231 : Verified (S [4194271,699007,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 7698632) :=
+  ⟨cached ⟨[4194271,699007,524287,262111,253951,9343,103],1,0xb1f0867f1aac9cc7cf02000000000000000000000000000000,0xb1f08a3963f5e185d5eb703288e2129cd510b8315e96505c9d⟩ 28 0x52b1a72c62c685962160b10b0582cb2c5659658920a5965965890b1216582cb2c42c710b05960b2c42c16242cb2032596296252c96586c492b0592cb03b18b25961b10b03b2581592c56596596202cb04b2cb2c⟩
+
+private def p232 : Verified (S [786431,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 786432) :=
+  ⟨c 29 0x2d58d24a596596371b8e102592c02c86cb2596588808d92cb2cb0d9659658934e012c365965962065961965965964⟩
+
+private def p233 : Verified (S [803497,524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 803498) :=
+  ⟨c 29 0x14858d59658d3894b03b02b00364b2cb2242cb08b129659622a0365965965965909b25965960525964⟩
+
+private def p234 : Verified (S [524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 803498) :=
+  ⟨cached ⟨[524287,262111,253951,131071,9343,127,103,43],1,0x42bb5eba4ed06000000000000000000000000000,0x42bb676cc95950399c7df0afd90afc7c43ee7d7d⟩ 34 0x50b0586c62c163763b058ecb130a5965963b1336596389396249496596452cb2c48396592c0a58a22a5880b0196592cb2596590cb2cb2c96589bb2c6e58d252cb1272cb122a59658e032c12cb01b2016436596596206cb129609658a0965965963414b2c00596012cb2cb2386596596592c⟩
+
+private def p235 : Verified (S [524287,262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 699007) :=
+  ⟨b 699007 (j 3047411 (b 3047411 (c 6 0xb714b2c) (j 3145721 (b 3145721 p228.result (j 3587711 (b 3587711 p229.result (j 4194271 (b 4194271 (j 7698631 (b 7698631 p230.result p231.result)) (c 3 0x14ec))))))))) (j 780287 (b 780287 (c 9 0x14cb965964) (j 786431 (b 786431 p232.result (j 803497 (b 803497 p233.result p234.result))))))⟩
+
+private def p236 : Verified (S [262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524221) :=
+  ⟨b 524221 (j 524287 (b 524287 (j 12855967 (b 12855967 p218.result (j 13605887 (b 13605887 (c 3 0x2e4) (j 16776191 p223.result))))) (j 528383 (b 528383 p224.result p225.result)))) (j 524287 (b 524287 (j 528383 (b 528383 p226.result (j 566911 (b 566911 p227.result (j 699007 p235.result))))) (c 13 0x585658ec2ac52cb1396296296586c)))⟩
+
+private def p237 : Verified (S [262111,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507901) :=
+  ⟨b 507901 (j 524221 (b 524221 (j 54001663 (b 54001663 p205.result (j 67108351 (b 67108351 (j 306151423 (b 306151423 p206.result p207.result)) (c 9 0x5ab10b10b2c42cb2c))))) (j 524287 (b 524287 (j 54001663 p216.result) p217.result)))) (j 524221 p236.result)⟩
+
+private def p238 : Verified (S [507901,262127,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨c 23 0x212715964b2c41cb25843b1816252cb2596296580592cb2c45cb25889965865848365964b2c205964b2c⟩
+
+private def p239 : Verified (S [262127,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨cached ⟨[262127,253951,131071,9343,8191,103],0,0x8578d36042d060000000000000000000000,0x8578f57521a62dab02d707e1bb5404da053⟩ 28 0x43b039634ac49052cb2cb140a581c965865965894b210acb1b86cb0d96596592c45cb2c96589a4839659658a052c0e4b1c965840b20365965965964b120e596592c49cb2c243b2c0a58a5964b08164b2cb2cb2c⟩
+
+private def p240 : Verified (S [528383,524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 528384) :=
+  ⟨cached ⟨[528383,524287,507901,131071,9343,8191,127,103],0,0x4128c7420a04f00600000000000000000000000000000,0x4128cf8d7467e27b135804adb00a3cef0bf44b3336a69⟩ 41 0x852c492414b2cb25964b08765814b0b963894b0596592cb0bb2056242cb2c0ac414b2cb2c69582cb12b058158ac5142e072cb2cb01960565965962025841b2c06c56596582296596392c525965814b1472cb1432cb2cb2596220d964b2cb2c⟩
+
+private def p241 : Verified (S [566911,524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 566912) :=
+  ⟨cached ⟨[566911,524287,507901,131071,9343,8191,127],1,0x45e915c9856aa18670000000000000000000000000000,0x45e91f46a12373459bbc74b23879afb1c5e99b97cafe9⟩ 30 0x29c962360b13164b090acb2596052cb2c4a58e4b0392c69d82cb25885892b2c083b2cb2c76592cb124acb11b10962b2cb258458458a59638a5854b0cb2cb2596596289d9258a4b2c52c52c⟩
+
+private def p242 : Verified (S [896927,699007,524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 896928) :=
+  ⟨c 17 0xb7120a596592c4e590296596589a8a296596036096596272c80cb0cb2cb2c⟩
+
+private def p243 : Verified (S [1048573,1048447,699007,524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨cached ⟨[1048573,1048447,699007,507901,131071,9343,103],1,0x56308b39b85ba4c58ffb5f87f000000000000000000000000000000,0x56308e083e0bed1239ba828d71cb263695ded1e4ef6f3709595013b⟩ 30 0x52b1589d890365962962360562414b2cb2c89450cb02b2cb2c31436396596596596244296390196296596596592c4892a592cb2cb2596196388d86c1634e5962b1106cb2cb0cb2c0ac2e596052c501b04b2cb2c0ac4e596581cb1cb2c104b0d961b2cb1216589412cb2c0e58a596012c365814b14b2cb2c⟩
+
+private def p244 : Verified (S [524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 699008) :=
+  ⟨cached ⟨[524287,507901,131071,9343,8191,127,103,43],1,0x814ef0a2ce6d0600000000000000000000000000,0x814f112285e84528dd99f12c45aea54959de0597⟩ 29 0x1490b2c42c16262cb0d82c5659658dc49c402b2cb259658a2b1486cb12454b2cb2c46cb2cb2cb2c490b2c62c42c160b2c8958a58ac52c493b1032cb2596586cb2cb2cb1b8d3b1d9642a589072cb2596286cb2cb2c4a296589244592cb2c965965894503b14b2cb2c4a2965852214b2cb2cb2cb2c⟩
+
+private def p245 : Verified (S [524287,507901,253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 566912) :=
+  ⟨j 699007 (b 699007 (j 786431 (b 786431 (c 13 0x15198e4b2c06586596588296590c72cb2c) (j 896927 (b 896927 p242.result (j 1048447 (b 1048447 (j 1048573 (b 1048573 p243.result (c 7 0x2e2563b2c))) (c 3 0x14ec))))))) p244.result)⟩
+
+private def p246 : Verified (S [253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨cached ⟨[253951,131071,9343,8191,127,103,43],1,0x215eba52fa000000000000000000000,0x215ecb3027f63541230a96e570241dd⟩ 38 0xb56316582c4ac76345cb2cb2c48b9659658d24807659659659624920ecb2c9659659624e59624c052cb0252cb14b2cb2cb2c49a8a389220d96592cb1302c02596592c0a596592cb2cb2cb2c4918a24481659259658e202586cb2c3049602a591c8a5965965964b2cb2cb2cb1cb2c⟩
+
+private def p247 : Verified (S [253951,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨j 262127 (b 262127 (j 507901 (b 507901 p238.result p239.result)) (j 507901 (b 507901 (j 524287 (b 524287 (j 528383 (b 528383 p240.result (j 566911 (b 566911 p241.result p245.result)))) (c 11 0xa762b1ab2c6ec76586c))) p246.result)))⟩
+
+private def p248 : Verified (S [262127,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262128) :=
+  ⟨cached ⟨[262127,262111,131071,9343,103,31],0,0x89c2bd85d6825c600000000000000000000,0x89c2e1ce643519ecb641694e88e8a2b4ab3⟩ 26 0x869c46cb2580a06c06cb259658ac2ec96596581252c96589332cb1106cb2580d96596056372c86cb2c41cb2c96596042cb2c⟩
+
+private def p249 : Verified (S [338581,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 338582) :=
+  ⟨cached ⟨[338581,262111,131071,9343,103],1,0xb1f0df778a6861fc0000000000000000000,0xb1f11860f742bd8dc4977afc411dd6a6bc1⟩ 29 0x29268286cb2cb2596251286cb2c9659625625620e596240cb2596596445d92c69582c482b2cb1580592cb0836592c6e1b2c42c50d96582cb2c4e2b2c0acb1cb2cb2cb2c⟩
+
+private def p250 : Verified (S [699007,524287,524221,408703,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 699008) :=
+  ⟨c 20 0xa2da96592cb0865d84cb00b22b2cb2c965964⟩
+
+private def p251 : Verified (S [524287,524221,408703,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 699008) :=
+  ⟨cached ⟨[524287,524221,408703,131071,9343,127,43],1,0x35b10b37080dd707aab00000000000000000000000000,0x35b110bf2910c238fb9208b218f91fbbdd77524ecc7c9⟩ 32 0x28d89582c62c6a59629658a390d965892480b01b2c96596152c441b2cb20562b0d96586cb2cb2cb1348d96592c2e5814b087259659659628e202cb21b2cb01962564b1076592cb2c6ac80d8a380582586cb2cb12b2076012cb258d44a58a1b2cb2c3658acb2cb140ac52cb2c⟩
+
+private def p252 : Verified (S [408703,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 524222) :=
+  ⟨c 20 0xa163b0589d8ec70c2a586cb2cb1ab2c4a58a58a596052cb2c⟩
+
+private def p253 : Verified (S [566911,524287,524221,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 566912) :=
+  ⟨cached ⟨[566911,524287,524221,131071,9343,127,31],1,0x4a79b4b7b055430aa2700000000000000000000000000,0x4a79bfb92c21450ebddbae9f9748a4171c3de20ec8dc9⟩ 25 0x148592c51021596106cb2c9659658620acb12492b2596596402c06cb2596596189396590141596596202c0acb0d965841b2c96016012cb25804b0d9659658ac⟩
+
+private def p254 : Verified (S [524287,524221,262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 566912) :=
+  ⟨cached ⟨[524287,524221,131071,9343,127,103,43,31],1,0x89c074010af65e86000000000000000000000000,0x89c09848fc48fac3948c2a9a0da84b44bb67f7b7⟩ 30 0xb62cb1d8d0b1596585d85c0ecb259658cb0acb2596588296596216316296589c25d92cb0b50296596589240d86c36596592cb1c92cb2cb13081564b2cb2c5620a5964b2cb2c⟩
+
+private def p255 : Verified (S [262111,131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 408703) :=
+  ⟨b 408703 (j 524221 (b 524221 (j 524287 (b 524287 (j 699007 (b 699007 p250.result p251.result)) (c 11 0xa0acb02b2c0ec76586c))) p252.result)) (j 524221 (b 524221 (j 524287 (b 524287 (j 528383 (b 528383 (c 4 0x852c) (j 566911 (b 566911 p253.result p254.result)))) (c 11 0xb360b10b2c62c16582c))) (c 15 0x2dd82c6ac562b12b15963562b15961b2c)))⟩
+
+private def p256 : Verified (S [131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨c 17 0x2d8b1d88582cb059636ac4acb0d96581d9607606d056588d86cb2cb2cb2c⟩
+
+private def p257 : Verified (S [131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253951) :=
+  ⟨b 253951 (j 262111 (b 262111 (j 262127 (b 262127 (c 9 0x1483965964) (j 507901 p237.result))) p247.result)) (j 262111 (b 262111 (j 262127 (b 262127 p248.result (j 338581 (b 338581 p249.result (j 408703 p255.result))))) p256.result))⟩
+
+private def p258 : Verified (S [131071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 195071) :=
+  ⟨b 195071 (j 210943 (b 210943 p166.result (j 253951 (b 253951 p167.result p168.result)))) (j 196583 (b 196583 p179.result (j 210943 (b 210943 (j 253951 (b 253951 (j 507901 (b 507901 p180.result (j 524287 p197.result))) p204.result)) (j 253951 p257.result)))))⟩
+
+private def p259 : Verified (S [156971,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 156972) :=
+  ⟨c 24 0x2c876581cb1049016596592c205965965882960b2c02cb2cb2c⟩
+
+private def p260 : Verified (S [195071,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 195072) :=
+  ⟨cached ⟨[195071,9343,8191,103,43,31],0,0xcd1070bbd70000000000000000,0xcd112eed047d384c0f5bd73023⟩ 26 0x1482b2c215965962495965892b2c02c41c9658acb2c02c415961b2c5058a59659658839620e4b1596596169396596581d81589016584bb2c36592cb1d96581cb2cb2c⟩
+
+private def p261 : Verified (S [196583,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 196584) :=
+  ⟨c 19 0x5176262cb2cb19b138e59621610e592c210b2cb2c52cb2cb2c⟩
+
+private def p262 : Verified (S [507901,262111,253951,210943,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨cached ⟨[507901,262111,210943,9343,127,43],1,0x680a4536d503a9f6296000000000000000000000,0x680a660d213237eb1ef5bc06d7d87b8ea229b077⟩ 21 0x28d86c62cb058d0b2c0a5960162965804b15960361b2c46c66cb0856296596296585cb2cb10b1cb01b2c02cb00b039658acb0d8c58ac0ac41596592c45d96451cb14b00b0296580580d96592cb2cb2c⟩
+
+private def p263 : Verified (S [262111,253951,210943,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨cached ⟨[262111,253951,210943,9343,127,43],1,0xd6cb18e7adaeb5000000000000000000000,0xd6cb7869de8024699855bf270fde919da83⟩ 28 0x16ac162162b1d8ec6ac7658acb11b0d8c5960b10b1c16581cb2c46c42c96581cb1cb2c0258a5963363814b2586cb1c48852596596470d965962414b2c06c565964b2c2a0360161b2c02c36580592c02cb2cb2cb2c⟩
+
+private def p264 : Verified (S [253951,210943,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨c 17 0x2d8b1d82cb18b1ab158958acb1596581cb080a596052c44d961b2cb2cb2c⟩
+
+private def p265 : Verified (S [210943,9343,8191,127,103,73,43,37,31,19,13,11,7,5] 253952) :=
+  ⟨c 19 0x2d586c4c59636ac16216582cb2c2ec4958acb2cb08014b2cb2cb2c⟩
+
+private def p266 : Verified (S [9343,8191,127,103,73,43,37,31,19,13,11,7,5] 210944) :=
+  ⟨cached ⟨[9343,8191,127,103,43,31],1,0x44e4997180000000000000,0x44e4f07c4a3cfacdf4a1dd⟩ 23 0x146c49d9624ecb2c563b2c698b2cb15898b2c42c685960b2cb10b1a16582cb12b058d588d962562b2c165965843b2c0ec082b10361b2cb2cb2cb2cb2c⟩
+
+private def p267 : Verified (S [9343,8191,127,103,73,43,37,31,19,13,11,7,5] 195072) :=
+  ⟨j 196583 (b 196583 p261.result (j 210943 (b 210943 (j 253951 (b 253951 (j 262111 (b 262111 (j 262127 (b 262127 (c 13 0x1255842b2cb2c0acb00b2c) (j 507901 (b 507901 p262.result p263.result)))) p264.result)) p265.result)) p266.result)))⟩
+
+private def p268 : Verified (S [9343,8191,127,103,73,43,37,31,19,13,11,7,5] 79104) :=
+  ⟨j 95231 (b 95231 p163.result (j 131063 (b 131063 p164.result (j 131071 (b 131071 (j 156971 (b 156971 p165.result (j 195071 p258.result))) (j 156971 (b 156971 p259.result (j 195071 (b 195071 p260.result p267.result)))))))))⟩
+
+private def p269 : Verified (S [9343,8191,127,103,73,43,37,31,19,13,11,7,5] 53147) :=
+  ⟨b 53147 (c 1 0x8) (j 63487 (b 63487 (j 524287 (b 524287 (j 699007 p159.result) p160.result)) (j 66047 (b 66047 p161.result (j 76631 (b 76631 (c 13 0xb41d9600a596596442c762b2c) (j 79103 (b 79103 p162.result p268.result))))))))⟩
+
+private def p270 : Verified (S [63487,9887,8191,127,103,73,43,37,31,19,13,11,7,5] 63488) :=
+  ⟨cached ⟨[63487,9887,8191,127,73,43],0,0x46a02826d90000000000000000,0x46a053bb9aa9ecd46a9babbbc3⟩ 24 0x2e04acb1c4cd96392cb2cb0396052cb0ab2cb1a72c882b2c0a5963910364365960162961965965842b2cb2c69036596442cb2cb2c⟩
+
+private def p271 : Verified (S [74167,9887,8191,127,103,73,43,37,31,19,13,11,7,5] 74168) :=
+  ⟨cached ⟨[74167,9887,8191,43,31],0,0x52819d5b938100000000000000,0x5281dc88c779fb274dc77bcc9b⟩ 34 0x4a9610e596021d965882961b2cb12b059659624d4b2c6dc0a580d8e5961b2cb2c695914b2cb01b1436589cb12b13165915965895898b2c86cb10b0588582cb11b0d86c42c86cb2c882b2c5620ecb2c965964b2cb2c8e281d965889b2c7224a582cb2cb2cb1921592c0ac9624ecb2cb2cb2c⟩
+
+private def p272 : Verified (S [100447,9887,8191,127,103,73,43,37,31,19,13,11,7,5] 100448) :=
+  ⟨cached ⟨[100447,9887,8191,127,31],0,0x6fbda6c08f5400000000000000,0x6fbe16259a6b8e94576150a2a3⟩ 46 0x494403659659658600e5961b2c21c96072c89d8d206cb2cb129614ac40cb2c4a400cb2c8e596596592c7258e2162561b2c965960455964b0a92cb2cb2c2a58158d220592cb2cb25962564b2cb2cb030ac8d102c965964b2cb2cb2c⟩
+
+private def p273 : Verified (S [253951,149503,131071,9887,8191,127,103,73,43,37,31,19,13,11,7,5] 253952) :=
+  ⟨cached ⟨[253951,149503,131071,9887,8191,127,43],0,0x508eadcc4f8400000000000000000000000,0x508ed24892b310c79d10ba24738b7a22bc3⟩ 38 0x14c3b2cb00b1388392c96288592cb2cb0392c0e5903b0396156596596596580d8c852cb25814b1444812cb01b2cb2c20d964b2cb1a0ecb2276596151102cb2581589072c9659645659658a596306596052596142cb1b86cb2c06c00d96596440d962b2cb2cb2cb1392c96252cb2c⟩
+
+private def p274 : Verified (S [149503,131071,9887,8191,127,103,73,43,37,31,19,13,11,7,5] 253952) :=
+  ⟨c 21 0x166c0459637029659658029658439620e586cb2c82cb2cb2c⟩
+
+private def p275 : Verified (S [9887,8191,127,103,73,43,37,31,19,13,11,7,5] 63487) :=
+  ⟨b 63487 p270.result (j 74167 (b 74167 p271.result (j 100447 (b 100447 p272.result (j 131071 (b 131071 (j 149503 (b 149503 (j 253951 (b 253951 p273.result p274.result)) (c 13 0x168876581d852b2cb2cb2c))) (c 14 0x169241cb2cb2cb2c)))))))⟩
+
+private def p276 : Verified (S [48767,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 48768) :=
+  ⟨cached ⟨[48767,10663,8191,103,73],0,0x3a821d88e1ac00000000000000,0x3a824ba12fcf8fd8ab2b291e2b⟩ 24 0x2487659610a58005659659658600a5961b2cb0176590d8a59634e22acb1cb2cb1c66cb1c52c36596591156596396580d92c⟩
+
+private def p277 : Verified (S [131071,63977,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[131071,63977,8191,127,103,73],0,0x998320030d16600000000000000000,0x99837d3e20efa1199d6f861c9b13a3⟩ 38 0x2c07658429638a064d90036582cb2c96226cb02b00b2c44d960b2cb2256596581480d82cb2c44d86cb01b2c26c1659659659659610ec6887659628e596596590296596025cb2cb21b0b82cb2cb024c2b2596596452c52cb1c49d964b2c⟩
+
+private def p278 : Verified (S [63977,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨c 18 0x976324052cb2cb2cb190ac06cb2cb2c242b2cb02b20360b2cb0396416002cb2cb2c⟩
+
+private def p279 : Verified (S [85303,74167,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 85304) :=
+  ⟨cached ⟨[85303,74167,8191,103],1,0x73d23e41a2a51c4e00000000000000,0x73d275d380065b10865e33bcf519e5⟩ 24 0x14959604907659659658e216216442cb2c56396588d8acb159624ac52cb0001596596580596216296582cb036c836580d86cb2c06c00cb2cb1236582cb2cb2cb2c⟩
+
+private def p280 : Verified (S [74167,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 85304) :=
+  ⟨cached ⟨[74167,10663,8191,103],1,0x58fb379581e040000000000000,0x58fba6a38425a47fc1ab1f7fc3⟩ 32 0x1492b2cb158c2b135659605604a14a152c52cb2cb0cb2cb2cb2cb1a6859658ec72cb0b414b2c4ac765965963161b1c56072cb14b2c501b2c1658959659618acb2c⟩
+
+private def p281 : Verified (S [79103,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 79104) :=
+  ⟨c 18 0x876381272cb2c8acb2c21d814b2cb0205596456596589202cb25964b2c⟩
+
+private def p282 : Verified (S [149503,131071,85303,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 149504) :=
+  ⟨cached ⟨[149503,131071,85303,8191,127,103],1,0x1d2eed6b3f2796400000000000000000000,0x1d2ef9d2c52363750bc3b3762fcca8e1943⟩ 33 0xa44a9659610a596596466c6ec09592cb2589592cb02b12b1448d96002c96592c6ec965890b2c4a582c40196592c42c96316032c160b2c9659659639629658ac292b0bb01b2c0658acb2c965960614b2cb2c⟩
+
+private def p283 : Verified (S [195071,131071,85303,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 195072) :=
+  ⟨cached ⟨[195071,131071,85303,8191,103,73],0,0x26140670c1bf0cd00000000000000000000,0x26141a865af501b119f93ca9c96a6cd8343⟩ 31 0x170250a52cb2cb2c0ec69cb12565882965815880b21b2cb2cb2c4ac4ac4acb2c06c32c365884b0192cb14b0392cb2cb25965960692492965965964b1596590d96225b164b25962485963160160160564b2c2a2965965964b2cb2c⟩
+
+private def p284 : Verified (S [131071,85303,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 196584) :=
+  ⟨cached ⟨[131071,85303,8191,127,103,73],1,0xccaed55966c8800000000000000000,0xccaf8613383c3eed2473e21f110ebd⟩ 44 0x141d89bb2cb2c0ec8905658e596216289d89a4ec164b143659628acb258158e40ac02cb13801b2cb2c66cb2c60a9658a59600a5964b0d96000d96596596596141d960160b2c965962715965814b2cb2cb2c4cd96442c4959610a592cb0852cb2cb11b0d8e076591176592cb2cb2c⟩
+
+private def p285 : Verified (S [85303,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[85303,8191,127,103,73],1,0x66576aacb36440000000000000,0x6657f6359738eb1307c374f143⟩ 31 0x2cbb0a965961b0a96142cb224ac5658858458a2361b059658ac3659659610a592cb0901d96596048d96590d965842960514b2cb2cb2c⟩
+
+private def p286 : Verified (S [85303,10663,8191,127,103,73,43,37,31,19,13,11,7,5] 90227) :=
+  ⟨b 90227 (c 13 0x24d842965802b2c16596072c215964b2c) (j 131071 (b 131071 (j 149503 (b 149503 p282.result (j 156971 (b 156971 (c 21 0x1502602964b058a5965962b2c) (j 195071 (b 195071 p283.result (j 196583 (b 196583 (c 13 0x160296592c083b10b24b2cb2c) p284.result)))))))) p285.result))⟩
+
+private def p287 : Verified (S [10663,8191,127,103,73,43,37,31,19,13,11,7,5] 85304) :=
+  ⟨c 23 0x298b2c7058924859659658ec643b02965965963965961254b2cb2c⟩
+
+private def p288 : Verified (S [10663,8191,127,103,73,43,37,31,19,13,11,7,5] 63977) :=
+  ⟨b 63977 (j 74167 (b 74167 (c 14 0x40561705815960b2cb2c) (j 131071 (b 131071 p277.result p278.result)))) (j 74167 (b 74167 (j 79103 (b 79103 (c 7 0x2e0561b2c) (j 85303 (b 85303 p279.result p280.result)))) (j 79103 (b 79103 p281.result (j 85303 (b 85303 (j 90227 p286.result) p287.result))))))⟩
+
+private def p289 : Verified (S [11903,8191,127,103,73,43,37,31,19,13,11,7,5] 11904) :=
+  ⟨c 21 0x12ac0acb03b2c81a49592cb138a59601659659644e58059659638894a036016592cb2cb2cb2c⟩
+
+private def p290 : Verified (S [1048447,524287,131071,25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 9642624) :=
+  ⟨cached ⟨[1048447,524287,131071,25111,13183,127,31],1,0x253e0d9bc86fd720000000000000000000000000,0x253e0df2d39e93897f325884119145ebb42c42a5⟩ 26 0x5ab158ec162b0d88596376256582c4acb121658c5960b2c485964b1396006c96586596280cb2cb02960b059658958ac6c832cb085658acb2cb25853b0d92cb0a254b2588196592cb2cb18b19b229619658a40a59658a4365880b2c960364b12b158829658ac32cb2cb2c50a0ec52cb2cb2c⟩
+
+private def p291 : Verified (S [524287,131071,25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 1048448) :=
+  ⟨cached ⟨[524287,131071,25111,13183,8191,127,31],1,0x253f3795851c00000000000000000000000,0x253f3a409947675930716f16a137b9bcfdb⟩ 30 0x14ac40585d9659620ecb2c490b2c488b2cb2c963960565963560b0d88d961b1589581cb2c29220596592c20596016052cb2c96596596285402c025960b2cb2cb18215964b2c46c960525962b2c514b2c6a1b2cb2c⟩
+
+private def p292 : Verified (S [131071,25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 524288) :=
+  ⟨cached ⟨[131071,25111,13183,8191,127,31],1,0x4a7e6f2b0a38000000000000000000,0x4a7e7dd10248eefb7ec24e058c3025⟩ 27 0x1491b2c72cb1440585d96588816596056589052c96586c365960565965890560b1a44d965901b2cb14b2cb0596580805d92cb2cb2c⟩
+
+private def p293 : Verified (S [131071,25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨j 524287 (b 524287 (j 1048447 (b 1048447 (j 8126401 (b 8126401 (c 8 0xb8a132cb2c) (j 9341291 (b 9341291 (c 4 0x5432c) (j 9642623 (b 9642623 (c 16 0x5052cb00564b2c42c96032cb0d86c) p290.result)))))) p291.result)) p292.result)⟩
+
+private def p294 : Verified (S [262111,253951,25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨cached ⟨[262111,253951,25111,13183,127],1,0x24141d2eea2c58670000000000000000000,0x241423fc536b96cc96492fffe316c732b3b⟩ 35 0x142c41d962b2244396581d85472cb2cb08242b2cb2cb03b2c06cb2c51c8e1b2cb1452cb2cb2c241b2c06cb0d9658a596589592c52c⟩
+
+private def p295 : Verified (S [253951,25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨cached ⟨[253951,25111,13183,8191,127],1,0x9054f76363cc800000000000000000,0x905536b050dcf65149435c6b46d025⟩ 36 0x2900ecb2c76588589242cb18b0d8858ec0a596596596152c702b0d96596016006cb2cb2cb00361482b110acb21405805965805965965964b0952c965965965800b2cb2c2590ec1659658d8762960b2cb02965965802b2cb2c⟩
+
+private def p296 : Verified (S [25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 253952) :=
+  ⟨c 23 0xb763b12560b2c42c16272c4a0165965888b2cb1cb2cb0222cb2c56580296586cb2c⟩
+
+private def p297 : Verified (S [25111,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 95231) :=
+  ⟨b 95231 (c 2 0x5c) (j 131071 (b 131071 p293.result (j 195071 (b 195071 (c 14 0x424e596591580852c015964b2cb2c) (j 196583 (b 196583 (c 6 0x10ac8ac) (j 253951 (b 253951 (j 262111 (b 262111 p294.result p295.result)) p296.result))))))))⟩
+
+private def p298 : Verified (S [507901,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨c 15 0x16058d4b2c043b2592cb2c4ac8a296581582c0a590d965815894b2132c965814b2cb2c⟩
+
+private def p299 : Verified (S [3348481,1048447,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 3348482) :=
+  ⟨c 21 0x510658a0562862965964b2c26c86596596102c0a5964b2c⟩
+
+private def p300 : Verified (S [4194271,1048447,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272) :=
+  ⟨c 25 0x5002596588196596056330196456596586196582596052c52cb0a254b2596202c8ecb2c96221592cb0996596196586c⟩
+
+private def p301 : Verified (S [4534951,1048447,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 4534952) :=
+  ⟨c 23 0x5c505880b14b2c32cb1436296596072cb1c6059640ac7258e5892284b2cb2cb2206cb2cb2cb2c⟩
+
+private def p302 : Verified (S [1048447,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 4534952) :=
+  ⟨cached ⟨[1048447,524287,253951,131071,28031,13183,127,43],0,0xa11852adc24307c00000000000000000000000000000,0xa118565f24b7681396af2d4d96d008fd306d5a4f0a23⟩ 34 0x2d58939658829659622a5962814b2596588296589012cb25814b0a76428196592c20d964b0296596241cb2c960365965964b2c0a58e5882b0836596596596589276596052c4a59658e172591c4ac683b2cb01b1d96596000d9659628dcb0461d92cb0d960364361b2cb2cb2c32cb2c⟩
+
+private def p303 : Verified (S [3348481,1048573,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 3348482) :=
+  ⟨c 22 0x972c254b14815841b2cb1036580d86596592cb0a9640658acb2cb2c241b2c02585c965964b2c⟩
+
+private def p304 : Verified (S [4194271,1048573,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272) :=
+  ⟨cached ⟨[4194271,1048573,253951,28031,13183,8191,127,43],0,0x28473db993f69c95227c200000000000000000000000000000,0x28473e04e9eb8521f6755bbcc793c3bc64bae86b1a240298f7⟩ 30 0x4b96381d802205964b0836590d964b2cb2cb0836580d865965900b14b14b2c0ac49102cb2592cb1906cb210a596032cb2cb2c962415841b2cb2596180836592c0e592cb2cb1496586c⟩
+
+private def p305 : Verified (S [1048573,524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272) :=
+  ⟨cached ⟨[1048573,253951,131071,28031,13183,8191,127,43],0,0xa11d4774f394ec1f0000000000000000000000000000,0xa11d4b26c26e10c89a7cde9b81173d818ea26f3829e9⟩ 24 0x14ac4ac482b2cb2c414b2c0a58e59659620a592c70b92c814b1c2e580d92cb2c654b00b259659658a59658e072cb13962415965841b2c02c001b2cb2cb2c881b2c71226cb2cb1c36596392cb2cb2c⟩
+
+private def p306 : Verified (S [524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨cached ⟨[524287,253951,131071,28031,13183,8191,127,43],0,0xa11d5b989f08000000000000000000000000000,0xa11d695c462f5df17c1a25e06831510acdd475d⟩ 32 0xb42cb158dd8d3962480365965965963681b2cb1a8a246596196170996596396596596144cb2c9659659658e341d8a1b2cb2c41d960360865965841b24b2c101b0a92cb0d86cb2cb2cb2c⟩
+
+private def p307 : Verified (S [524287,253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 1048447) :=
+  ⟨b 1048447 (j 3348481 (b 3348481 p299.result (j 4194271 (b 4194271 p300.result (j 4534951 (b 4534951 p301.result p302.result)))))) (j 1048573 (b 1048573 (j 3348481 (b 3348481 p303.result (j 4194271 (b 4194271 p304.result p305.result)))) p306.result))⟩
+
+private def p308 : Verified (S [253951,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 524288) :=
+  ⟨c 30 0x2139658938903659620a4b2c0a20a5964b25882b2cb2cb25962414b2c40cb005624a596592cb2582cb2c014b2cb2cb2c⟩
+
+private def p309 : Verified (S [262111,131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨cached ⟨[262111,131071,28031,13183,127,43,31],0,0x14c954fda57401000000000000000000000,0x14c959882d1ad80e7f61d5f59d4c3716d03⟩ 30 0x29589589589596396245d9617638a2b2cb2c96241cb2cb25965892b2c482965965882960b2cb12b124059659659100a58d4b2c96596296588852596596380096586c0259658a58a596596256322cb1585152cb258a596592c280b058c1b25965961b2c⟩
+
+private def p310 : Verified (S [131071,28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 262112) :=
+  ⟨cached ⟨[131071,28031,13183,8191,127,43,31],0,0x5327ed35ff80000000000000000000,0x5328142b5ad10d76ac9a67d04da75d⟩ 26 0x14d272cb2cb1248392cb2cb1272cb11491b2cb2596248296596591402c965965850360b1402c0e4b2c9659658acb2cb2c⟩
+
+private def p311 : Verified (S [28031,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨c 27 0x252b2c21d96076268240d96072c165964b2cb2cb13214b2cb2c0ac4458acb12b2152cb12b2cb2cb2cb2c⟩
+
+private def p312 : Verified (S [31991,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 31992) :=
+  ⟨c 24 0x21cb0a96049300d965965965914b2cb03b20b2c⟩
+
+private def p313 : Verified (S [63487,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 63488) :=
+  ⟨c 24 0x1201b2580d84ab2cb144ac06580581596596252c965885900b0d92cb2cb2c8a156012c301b2cb2c2a592cb2c⟩
+
+private def p314 : Verified (S [74167,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 74168) :=
+  ⟨c 14 0x21d90036452cb00b2596000596580a964b2c06cb2c⟩
+
+private def p315 : Verified (S [149503,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 149504) :=
+  ⟨cached ⟨[149503,131071,33023,13183,8191,127,31],0,0xdf7b4d811ea80000000000000000000000,0xdf7ba338cf5bcc35bc80e4dba2b1845623⟩ 43 0x42482b2cb2cb238c58e01658a59620a596584d9658e2b08b2cb2c0ac8e34ac4409659610e592c12cb19454b2c20592c02c8a3b2cb0289c52cb2cb148a596452cb2cb1cb2cb2cb1380cb2c12cb2cb1a404b2589972c804b2cb2cb2cb0280d86cb2cb01b2cb2c100961b2cb2c⟩
+
+private def p316 : Verified (S [507901,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨cached ⟨[507901,262111,131071,33023,13183,127,73],0,0x2df68285d01407943398000000000000000000000000,0x2df68b04105d01e42526e07d0f8ff6b303886d8fb789⟩ 31 0x14a24959625620a59635140ac80d96596596596240cb2cb1c514b2c52cb2c96252c72072cb2c965963492b2c482b2cb2c96392cb2c⟩
+
+private def p317 : Verified (S [1048573,524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨c 17 0x5a162b142059658a580d80d964b2c205964b2c⟩
+
+private def p318 : Verified (S [3348481,2113471,524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 3348482) :=
+  ⟨cached ⟨[3348481,2113471,524287,524221,253951,131071,73],0,0x98abe04842410b9ec04d9635f45a0000000000000000000000000000000,0x98abe24ce9ba53c7dd24d8264c754aa24b19cff0b540fa4632b62374289⟩ 27 0x292204b2cb2cb2268226596496596591a26c265964b23802b2c365800b2c96032cb2cb1c92cb1926c96452cb0a364b2072c965864b2c00d80d962040b2cb2cb0072cb00165854b2cb2c80591006596206c365964b2cb2c26c02cb0836596446cb2cb2c⟩
+
+private def p319 : Verified (S [13393927,8126431,4194271,2113471,524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 13393928) :=
+  ⟨cached ⟨[13393927,8126431,4194271,2113471,524287,524221,73],0,0x49f30893ed47b75187055adf9138a1aa5345a0000000000000000000000000000000000,0x49f308e39853777bf96c65808f27ceba9a79fd6ac059cefd05e2caeafc77bb894e0b57f⟩ 37 0x2905259658e16c816596585d840b2cb00b00164b2c0ac3659658c302cb2cb0102cb2c700b0580d86cb2cb2c0a5815960361b2cb03814b2cb00b238a0361965965963902b25854b25961b2c214b2c96596589106c964b2c96585496072586596580cb000acb259658a446cb2c⟩
+
+private def p320 : Verified (S [16252861,8126431,4194271,2113471,524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 16252862) :=
+  ⟨c 16 0x5a0a4b2cb0832cb0a86cb2cb0cb0426c80592c2a5841b2cb21b2cb2c⟩
+
+private def p321 : Verified (S [8126431,4194271,2113471,524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 16252862) :=
+  ⟨cached ⟨[8126431,4194271,2113471,524287,524221,13183,127,73],0,0x5ca0fca0d42c1446f5ae70aa7fb3f8b4000000000000000000000000000000000,0x5ca0fd78a5d68fac35daf85d68941fc712c467380fb16e75a554cd4c2605830c9⟩ 32 0x53b1a225965802b2c109b01b00b2cb029605658c4b0d96592c0a580d96036580d96596596252c40cb2c294480b2cb2c964b0cb2cb1872c41596596081580d9600ecb2c0e588096096596006cb0d96006cb0d96588d96580d80596052c06cb2c42586c365963504b2c361b2cb2c71420d964b2cb2c⟩
+
+private def p322 : Verified (S [4194271,2113471,524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 8126432) :=
+  ⟨c 14 0x16d3b2cb129624e596202596012c52cb2cb2c⟩
+
+private def p323 : Verified (S [524287,524221,262111,253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 2113471) :=
+  ⟨b 2113471 (j 3348481 (b 3348481 p318.result (j 4194271 (b 4194271 (j 8126431 (b 8126431 (j 13393927 (b 13393927 p319.result (j 16252861 (b 16252861 p320.result p321.result)))) p322.result)) (c 5 0x29ab2c))))) (c 4 0xa72c)⟩
+
+private def p324 : Verified (S [253951,131071,33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 262111) :=
+  ⟨b 262111 (j 507901 (b 507901 p316.result (j 524221 (b 524221 (j 524287 (b 524287 (j 1048573 (b 1048573 p317.result (j 2097147 (j 2113471 p323.result)))) (c 1 0xa))) (c 8 0x208564b2c))))) (c 6 0x121cb2c)⟩
+
+private def p325 : Verified (S [33023,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨c 32 0x2558dc0ac0a271280ab24b2c32cb2cb25965814494b2cb2c52cb2cb2c⟩
+
+private def p326 : Verified (S [48767,13183,8191,127,103,73,43,37,31,19,13,11,7,5] 48768) :=
+  ⟨cached ⟨[48767,13183,8191,73,43,31],0,0x4855947a5e4000000000000000,0x485622716717d4cc3a72cc45a3⟩ 35 0x14ca4824e592cb2cb2cb2cb1b21596052c09a614b0896396596226132cb2cb2cb2cb2596041496592c215964b2cb2cb2c6a021cb25962b2cb03b2168d9625630a592c49d961364b2cb2c96202cb08b0ab1136592cb2c9659604a0565965901b2cb2c⟩
+
+private def p327 : Verified (S [13183,8191,127,103,73,43,37,31,19,13,11,7,5] 48768) :=
+  ⟨cached ⟨[13183,8191,127,73,43,31],1,0x6134845680000000000000,0x6135c5bfbb409693932edd⟩ 25 0x52b1d89596376589d80d96588bb2c6510ecb0296052cb2cb2cb2cb134cd960b1d96588396596248d960b029659658d9b1a42cb2c215965842b2cb2c36596072c2a58124a596596452cb2c0ac80d82cb2cb2c72c⟩
+
+private def p328 : Verified (S [13183,8191,127,103,73,43,37,31,19,13,11,7,5] 33023) :=
+  ⟨b 33023 (j 63487 (b 63487 p313.result (j 74167 (b 74167 p314.result (j 131071 (b 131071 (j 149503 (b 149503 p315.result (j 253951 (b 253951 (j 262111 p324.result) (c 15 0x90e58081600acb2cb2cb2c))))) p325.result)))))) (j 48767 (b 48767 p326.result p327.result))⟩
+
+private def p329 : Verified (S [13183,8191,127,103,73,43,37,31,19,13,11,7,5] 28031) :=
+  ⟨b 28031 (j 131071 (b 131071 (j 253951 (b 253951 (j 507901 (b 507901 p298.result (j 524287 (b 524287 (j 1048447 p307.result) p308.result)))) (j 262111 (b 262111 p309.result p310.result)))) p311.result)) (j 31991 (b 31991 p312.result (j 33023 p328.result)))⟩
+
+private def p330 : Verified (S [566911,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 566912) :=
+  ⟨cached ⟨[566911,524287,131071,18541,16381,31],1,0x1279c8c0486f7bb8e00000000000000000000000,0x1279c8c87759353bb66c42819c758ab8773a1cb5⟩ 30 0xa1624159658ec56582c4ec4ecb1c46c464b0c9658e460936596592c46c32cb2cb2c508164b180a592cb25965885854b0a06596596140d9659658e196002cb00b2c02cb2cb1a161161b2cb1c30d96586c365815802964b2c361b2c501b0cb2c965841b2cb2c4e10acb2cb2c⟩
+
+private def p331 : Verified (S [2373247,786431,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 2373248) :=
+  ⟨c 23 0x14e58d020592cb2cb2c49592c491b10165964b228259659628e0364b2c965841b2c06286012cb2cb2cb2c⟩
+
+private def p332 : Verified (S [2729983,786431,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 2729984) :=
+  ⟨cached ⟨[2729983,786431,524287,131071,18541,16381,103],0,0x42ba53ccd3e724be80000000000000000000000000000,0x42ba54778636aba0c136422240003031d9a43a6b6b2cb⟩ 28 0xa4ecb10565880454965964b2c01596471120d96596590406cb2c06c86c42c9659659658e236580d965882b2c02c20d96402c8a596596002cb1c362b2cb2c⟩
+
+private def p333 : Verified (S [786431,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 2729984) :=
+  ⟨cached ⟨[786431,524287,131071,18541,16381,103,43,31],0,0x19a141070a242900000000000000000000000000,0x19a141e61cef4fde16bd69a5c57716acf4b11535⟩ 24 0x53b1585cb1d9624acb1c4ecb1226596596585588052c965800964b143029658ecb2cb2c0a4b2cb12b1106cb2cb1052cb01963902b2016596036432cb2cb2c48d9610acb25964b2c⟩
+
+private def p334 : Verified (S [1226111,1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 1226112) :=
+  ⟨c 15 0x988876580580d96592cb1136588d8e102cb2596592c⟩
+
+private def p335 : Verified (S [2729983,2373247,1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 2729984) :=
+  ⟨cached ⟨[2729983,2373247,1048573,131071,16381,103],1,0xc95df0775218c598bc2fb3da00000000000000000000000000,0xc95df11cdd646d270b866a1fe9d5a3757bff07dee086d48e1f⟩ 22 0xa0a596246c36256102cb258059658a3965963489b2cb0cb2c2acb0d96584d864b1496072c70a96036592cb2580d86cb2c⟩
+
+private def p336 : Verified (S [4194271,2373247,1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272) :=
+  ⟨c 19 0xb760b158e0165961564b14b1052cb03965814b2cb1451c96016036592cb2c4a592c⟩
+
+private def p337 : Verified (S [2373247,1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 4226298) :=
+  ⟨cached ⟨[2373247,1048573,131071,16381,103,43,31],1,0x4d5820716e76fb6d8ec36400000000000000000000000,0x4d58228c56a22a159420f0f9a6d97dbf806cb2f3019e1⟩ 29 0xa3633622ac96596072cb092a592cb1c9658e2962b0d89cb1c0e4b0b964b2cb2052c52cb2c2ac895890b2c0a596072c36580d86c1659658acb107658da4a59659003658059659638c58e1b01b2cb1296316252cb1226cb2c965964b14b2cb2c412449b25965964b2c503b12165902965964b2cb2c⟩
+
+private def p338 : Verified (S [2373247,1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 2452224) :=
+  ⟨j 2729983 (b 2729983 p335.result (j 3047423 (b 3047423 (c 5 0x52964) (j 3401471 (b 3401471 (c 14 0x4ab11205815964b2cb2c) (j 4194271 (b 4194271 p336.result (j 4226297 (b 4226297 (c 8 0x856072c0acb2c) p337.result)))))))))⟩
+
+private def p339 : Verified (S [2729983,1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 2729984) :=
+  ⟨cached ⟨[2729983,1048573,131071,18541,16381,103],1,0x58f8649cb73cb85779e04000000000000000000000000,0x58f8675ad11d3f607152dbfc57220cda97360ec001861⟩ 32 0xa363b138e5963963888b2c4225620acb01b01b2cb2c20d964b259659610acb02b0a02c0a5964b2596592c36588836596000596580a52c96586cb004a592cb0596588d86c36596106596032c4d4451b2cb22564b2cb2c96589432cb2c52cb2c⟩
+
+private def p340 : Verified (S [1048573,524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 2729984) :=
+  ⟨c 21 0xb162b1d8dd963b1d89582c62cb10b2c4ec2e596585d96272cb2c7126a596592cb1385592cb2c⟩
+
+private def p341 : Verified (S [524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 1048574) :=
+  ⟨cached ⟨[524287,131071,18541,16381,103,43,31],1,0x222c56b40d858c000000000000000000000,0x222c5ab68378f57232c611183360cd2eacb⟩ 30 0xa160b1582c6ac562b1172cb2c56589048852cb2cb25962415962361b2cb0ab1126c02c06cb2c0158e1b2c96596584c28196588d960821b2c02c36586cb2cb2cb2cb2cb2c⟩
+
+private def p342 : Verified (S [524287,131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 1048573) :=
+  ⟨b 1048573 (j 1226111 (b 1226111 p334.result (j 2373247 (b 2373247 (j 2452223 (b 2452223 (c 1 0x9) p338.result)) (j 2452223 (b 2452223 (c 15 0x170a065964b0836592c0a586cb2c) (j 2729983 (b 2729983 p339.result p340.result)))))))) p341.result⟩
+
+private def p343 : Verified (S [131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 524288) :=
+  ⟨c 20 0x2d58d900d96581c96436584d901b2cb2cb2c52c⟩
+
+private def p344 : Verified (S [131071,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 408703) :=
+  ⟨b 408703 (c 8 0x29b765964) (j 524287 (b 524287 (j 566911 (b 566911 p330.result (j 786431 (b 786431 (j 2373247 (b 2373247 p331.result (j 2729983 (b 2729983 p332.result p333.result)))) (j 1048573 p342.result))))) p343.result))⟩
+
+private def p345 : Verified (S [210943,18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 210944) :=
+  ⟨cached ⟨[210943,18541,16381,43,31],1,0x6dfeb7138b85daa000000000000000,0x6dfee68e65afe3b3a5f09dbafc7d35⟩ 32 0x53563b2c05072cb259658058e581b900b25965963563b1872cb258a58d3b2c64a96596244cb2cb0996586cb2c4159625640e58e58a59620ac96296596152cb2c46cb09b259658e0b12b12853964b2596206592cb2c165962b2c⟩
+
+private def p346 : Verified (S [18541,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 210944) :=
+  ⟨cached ⟨[18541,16381,103,43,31],1,0x222c56b40d858c000000000000,0x222c701247619b0e0f38c0eacb⟩ 29 0x52b1d8d272cb1596216206596248589d81592c445960764b2cb2cb1036596584106c20d964b14b2cb2cb2cb1371036596596076390856052596592cb2cb2c⟩
+
+private def p347 : Verified (S [19157,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 19158) :=
+  ⟨c 25 0x83640ec70392cb2cb0272cb02b1370ab18b2cb2cb1c70180d965960b2cb10b0582c0a596596596006cb2c⟩
+
+private def p348 : Verified (S [50221,25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 50222) :=
+  ⟨c 19 0x16d58ac5658858925659659602a5960b2c2e4b1cb2c22c96392c⟩
+
+private def p349 : Verified (S [9642623,524287,131071,63487,25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 9642624) :=
+  ⟨c 23 0xa21596584196596012c161b2c02c44d96102c96592c32c361764b2c06c0ac204b2cb2006cb2cb01b2cb00b2c⟩
+
+private def p350 : Verified (S [12189503,524287,131071,63487,25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 12189504) :=
+  ⟨c 15 0xa4acb1076588a964b2cb12b01965960164720160b2cb2c⟩
+
+private def p351 : Verified (S [524287,131071,63487,25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 12189504) :=
+  ⟨cached ⟨[524287,131071,63487,25111,16381,127,103],1,0x2cd5e3a52cf4008000000000000000000000000,0x2cd5e415ec90348267d13389cfbb52b3729dcef⟩ 39 0xb160b0589582c5658ec2acb12b1d89216596242cb2cb158ac362b12165892b2cb02b2c42c4ac52cb12b15891205964b2cb2196596588b521b2cb2cb0296588036596596316216584586c1600acb0152c9658659659620a4b2c5659620acb01b2c0a58ec52cb2c502964b2c⟩
+
+private def p352 : Verified (S [131071,63487,25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨j 524287 (b 524287 (j 9642623 (b 9642623 p349.result (j 10046207 (b 10046207 (c 12 0x500a592cb1106cb20361b2cb2c) (j 10123457 (b 10123457 (c 8 0x141cb2c72c) (j 12189503 (b 12189503 p350.result p351.result)))))))) (c 6 0x10658ec))⟩
+
+private def p353 : Verified (S [63487,25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨c 19 0xa361b1c60d96396580d960b2c0ac96006cb2c⟩
+
+private def p354 : Verified (S [25111,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 63488) :=
+  ⟨cached ⟨[25111,16381,127,103,31],1,0x2e4824cb893df0000000000000,0x2e4871f3b9947c1a90fdb89b11⟩ 32 0x292165962b058d1b2c66c0ac485965843b2cb080659659659615610e585052cb10840965965965965965814b2cb11814b2cb2c703b23b2cb00564b2c⟩
+
+private def p355 : Verified (S [4194271,131071,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 4194272) :=
+  ⟨cached ⟨[4194271,52321,16381,73,43,31],1,0x133f52bcbcec8c15132ec6000000000000000000,0x133f52ceb3edeaad68526123fcdebcb3091926e7⟩ 33 0x58b1588586cb1bb0582c62cb1c441b25964b2c52c05d92cb14b2c46c00d92cb14b01b2c36588591496582c62c42cb0582c0e4b01b2596072580592cb0a20596592cb2c50cb2c048364b2cb2c⟩
+
+private def p356 : Verified (S [4226297,131071,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 4226298) :=
+  ⟨c 14 0x4b9604a1165964b2c409b2580592c06c02cb2cb2c⟩
+
+private def p357 : Verified (S [131071,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 4226298) :=
+  ⟨cached ⟨[131071,52321,16381,73,43,31],1,0x4cfd7171ac6b0689d00000000000000000,0x4cfd72ed7efa202e99e18be83f9eb399f9⟩ 28 0xb361b1a56589588852cb2cb2cb1c6ec48d965963560b058a59658cd895961b1d8dc40592cb2c96206cb2c64d888364b2cb1c502965960162b2c41cb25965962561b2cb129620059659659634ecb1052cb2c02cb0b965888764b2cb01b2cb1a05cb2366cb2cb2cb1cb2c⟩
+
+private def p358 : Verified (S [507901,253951,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 507902) :=
+  ⟨cached ⟨[507901,52321,16381,73,43],1,0x4840c7118c95e920e9de9fa0000000000000000,0x4840d09e5d5b62463f784721a7fd0aa47479215⟩ 28 0x29296589d92c6ec48036036172cb2cb2cb2c9637626e4b2cb111658059628ac64580586cb2c0ec5259659658e2164b0832cb02b2c52cb141658858894ec9658a59658e056360d96596592c72596026592cb2c512b2c02c29cb2cb2cb2c⟩
+
+private def p359 : Verified (S [528383,524287,253951,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 528384) :=
+  ⟨cached ⟨[528383,524287,253951,52321,16381,73],0,0x25955878f5a2ded91641800000000000000000000000,0x259558ee1db49ec99326095ec3dab8f00699f2d129f9⟩ 26 0x2d2565963481b2cb2c68192cb2cb1200d92cb2c68836592cb039659659642ec0a5801b259658a032cb1156592cb14160b2c45cb2cb0a96581cb1596585cb1232c44d9602ac06cb00b2cb2cb2586cb1056016582cb2c503961b2cb2c⟩
+
+private def p360 : Verified (S [524287,253951,52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 528384) :=
+  ⟨cached ⟨[524287,253951,52321,16381,73,43],1,0x4a9585e61f07ae5581800000000000000000000,0x4a95900ecfcb808b7f5ec51f22152bcb1c74607⟩ 28 0xa1631658c586c5637630e0b2cb2c72c72c2059659658e1764481b2cb00b0d801b2c32c265902961b2cb2c704b0d96588592cb00b0d965962642b2c02c60d9659659610ecb0396336588016592cb2cb21b2c⟩
+
+private def p361 : Verified (S [52321,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 149504) :=
+  ⟨j 253951 (b 253951 (j 393143 (b 393143 (c 1 0xb) (j 507901 (b 507901 p358.result (j 524287 (b 524287 (j 528383 (b 528383 p359.result p360.result)) (c 5 0x2958ac))))))) (c 11 0x291b0586cb02b2c))⟩
+
+private def p362 : Verified (S [63487,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 63488) :=
+  ⟨cached ⟨[63487,26161,16381,73,43],1,0x2eb5cf7f88666e6000000000000000,0x2eb5f20b39587a6a5814407ecbbc99⟩ 38 0x51b0d912065961b2c082164b2c165960b2c46c3634ac160b1ab12b2c362b2c9625630e59632ec4a09659659627638a1b2c46c2c2b2036596580590d96596596206cb0d86cb2cb1c72c365962b11205964b2cb2c040b2cb2c⟩
+
+private def p363 : Verified (S [66047,26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 66048) :=
+  ⟨c 21 0x10ec30596052c8917259638d1b2c965963414b2cb1a72cb09965964160164b2cb2c⟩
+
+private def p364 : Verified (S [26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 66048) :=
+  ⟨cached ⟨[26161,16381,73,43,31],1,0x30378bde7c48b4000000000000,0x3037e14d86dce88b9d8c400b67⟩ 30 0x149d96270d962363495965842965961014b2cb2cb2cb1236584d86c09d962492b2c96270a962825965883965804b2cb2cb2cb0248d865965962b2c0d3441b2cb2cb22701b259638e4b2cb2cb0392cb2cb2cb1109cb1d910525963961b2cb2cb0cb2c⟩
+
+private def p365 : Verified (S [26161,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 52321) :=
+  ⟨b 52321 (j 131071 (b 131071 (j 4194271 (b 4194271 p355.result (j 4226297 (b 4226297 p356.result p357.result)))) (j 149503 (b 149503 (c 8 0xb162b18b15964) p361.result)))) (j 54311 (b 54311 (c 3 0x12ec) (j 63487 (b 63487 p362.result (j 66047 (b 66047 p363.result p364.result))))))⟩
+
+private def p366 : Verified (S [26573,16381,8191,127,103,73,43,37,31,19,13,11,7,5] 26574) :=
+  ⟨c 17 0xa2e59610a596121d96580296592cb2c64392c565960564765960325814b25803b2cb2c⟩
+
+private def p367 : Verified (S [16381,8191,127,103,73,43,37,31,19,13,11,7,5] 28032) :=
+  ⟨cached ⟨[16381,127,103,73,43,31],1,0x78c8ac5c6a000000000000,0x78cab0f518f8cb1af46d17⟩ 27 0x29582c561b11b059627658c2b2c3623658e016596056152cb2cb0d89cb0ab090ac96596596272c454b2c20cb2cb2cb1c72c06cb0832cb019658412a5965965965893b2c4558429600ac814965965965965841b2c26c32c0e591cb2cb0c80592cb2cb02b0296592c⟩
+
+private def p368 : Verified (S [16381,8191,127,103,73,43,37,31,19,13,11,7,5] 25111) :=
+  ⟨b 25111 (j 39551 (b 39551 (c 6 0x142c164) (j 48767 (b 48767 (c 10 0x10ec0a5962b1032cb2c) (j 50221 (b 50221 p348.result (j 63487 (b 63487 (j 131071 (b 131071 p352.result p353.result)) p354.result)))))))) (j 26161 (b 26161 (j 52321 p365.result) (j 26573 (b 26573 p366.result (j 28031 (b 28031 (c 15 0x539642658d3b03b2cb2391406592cb2cb2c) p367.result))))))⟩
+
+private def p369 : Verified (S [16381,8191,127,103,73,43,37,31,19,13,11,7,5] 18541) :=
+  ⟨b 18541 (j 95231 (b 95231 (c 5 0x203b2c) (j 131071 (b 131071 (j 393143 (b 393143 (c 12 0x52b190acb2c0ac0ec965964) (j 408703 p344.result))) (j 210943 (b 210943 p345.result p346.result)))))) (j 19157 (b 19157 p347.result (j 25111 p368.result)))⟩
+
+private def p370 : Verified (S [18541,8191,127,103,73,43,37,31,19,13,11,7,5] 18542) :=
+  ⟨cached ⟨[18541,8191,103,43,31],1,0x88b5a07d3a000000000000,0x88b828eb088ad2ba1d9c67⟩ 32 0xa3625658ec2659632e592cb158c396580b965848250365964b2cb2c4912e596581580276596596580036592c52c2e5965963014b2c60d860165963501b2cb2596242cb21b2cb2c96596592c20d882b0261581596596596596592c⟩
+
+private def p371 : Verified (S [19157,8191,127,103,73,43,37,31,19,13,11,7,5] 19158) :=
+  ⟨c 19 0xa7095658a10a589c96596581296586cb2cb2c⟩
+
+private def p372 : Verified (S [1048447,131071,52321,50221,26161,25111,8191,127,103,73,43,37,31,19,13,11,7,5] 1674272) :=
+  ⟨cached ⟨[1048447,131071,52321,50221,31],1,0x5a6def8f7101c35584472c440000000000000000000,0x5a6df36a6d472883056a5c3a2aed24dfe27f007eb11⟩ 36 0x53b1056596220d964b2c4859629658c580d92c06cb11b2236272c06c06cb2c20d9617259659622658c1b2cb1206cb2c8a0b2cb2cb12960560564b2c40d96102cb19b2cb02964b1b562964b0052c964b10b0586c66cb19b2c160b2cb0b965962714b2cb2c96006c82cb2cb2c⟩
+
+private def p373 : Verified (S [52321,50221,26161,25111,8191,127,103,73,43,37,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[52321,50221,8191,31],1,0x2d38618ac4d70863053bc0000000000000,0x2d387ce82ddbe564660262d4c87ae8a291⟩ 29 0x14107659626e5894b1d80586c161b10161b0d96596581592cb2cb126dc365885894b0296590596596585cb03b123659610ac3658a596596588202cb2cb144ac82cb1056582580cb2cb0016592cb2c508560b2c52cb2cb0152cb2006c1658acb2c⟩
+
+private def p374 : Verified (S [50221,26161,25111,8191,127,103,73,43,37,31,19,13,11,7,5] 52322) :=
+  ⟨c 25 0x1492565961b2c24856596596244296596586c452495964b2cb02962441b2c0259659659658085659658acb2c⟩
+
+private def p375 : Verified (S [50221,26161,25111,8191,127,103,73,43,37,31,19,13,11,7,5] 50222) :=
+  ⟨j 52321 (b 52321 (j 131071 (b 131071 (j 786431 (b 786431 (c 8 0x10ac02cb0836592c) (j 1048447 (b 1048447 (j 1674271 (b 1674271 (c 16 0xb562b00764b05962961b012a5964b2c) p372.result)) (c 2 0x5c))))) p373.result)) p374.result)⟩
+
+private def p376 : Verified (S [26161,25111,8191,127,103,73,43,37,31,19,13,11,7,5] 50222) :=
+  ⟨cached ⟨[26161,25111,8191,31],1,0x49e9724cb42390000000000000,0x49ea5c0fff1eb0e9a65f2cee95⟩ 30 0x2cab258924acb2c3658090acb2cb2c48852cb2cb0d89269216592cb2cb1a0a5962854b2c565965960402b2cb2c4d20e4b2cb25964b2c4a2b2c42c4ac5659119638acb00164b2cb2c49596406589420d965960560560165965890b2cb2cb2cb1206c96586cb2cb2c⟩
+
+private def p377 : Verified (S [8191,127,103,73,43,37,31,19,13,11,7,5] 25112) :=
+  ⟨cached ⟨[8191,127,103,73,43,31],1,0x1e331cb000000000000,0x1e3416ae566a3fc1ba3⟩ 42 0x162c562b0586c76216236252cb059630ac89b0905659658924ac894b0296032cb2c96596072596296596596592cb2c0ecb18364242b024a58e2965965965964b2cb2c⟩
+
+private def p378 : Verified (S [8191,127,103,73,43,37,31,19,13,11,7,5] 16381) :=
+  ⟨b 16381 (j 18541 p369.result) (j 18541 (b 18541 p370.result (j 19157 (b 19157 p371.result (j 25111 (b 25111 (j 26161 (b 26161 (j 50221 (b 50221 p375.result p376.result)) (c 12 0x14d1b2cb120ac96596220d92cb2c))) p377.result))))))⟩
+
+private def p379 : Verified (S [8191,127,103,73,43,37,31,19,13,11,7,5] 10663) :=
+  ⟨b 10663 (j 39551 (b 39551 (c 16 0x26020bb2596586cb01b2c) (j 48767 (b 48767 p276.result (j 63977 p288.result))))) (j 11903 (b 11903 p289.result (j 13183 (b 13183 (j 25111 (b 25111 (j 95231 p297.result) (j 28031 p329.result))) (j 13577 (b 13577 (c 18 0x24b802b15902960b2cb1c564b2cb2c) (j 16381 p378.result)))))))⟩
+
+private def p380 : Verified (S [127,103,73,43,37,31,19,13,11,7,5] 8192) :=
+  ⟨cached ⟨[127,103,73,43,31],1,0xf198e5800000000,0xf1a842b4c8f845d⟩ 27 0xa562b058ac162562b059600ecb058419658659658cab2c562562960362083965960481b2cb2cb2cb09962b2cb2cb18b12b25962160b058c2b2c36582c42c46cb0ab2c20d92cb0cb25841b229659610acb0996580d92c06c44286cb2cb2cb00b084e4b2cb2cb11b22412b2cb258e596596106c964b2c⟩
+
+private def p381 : Verified (S [127,103,73,43,37,31,19,13,11,7,5] 7873) :=
+  ⟨b 7873 (j 9343 (b 9343 (j 79103 (b 79103 (c 5 0x4ab00b2c) (j 131071 (b 131071 (j 210943 (b 210943 p154.result p155.result)) (c 8 0x29316592c))))) p156.result)) (j 8191 (b 8191 (j 9343 (b 9343 (j 53147 p269.result) (j 9887 (b 9887 (j 63487 p275.result) (j 10663 p379.result))))) p380.result))⟩
+
+private def p382 : Verified (S [127,103,73,43,37,31,19,13,11,7,5] 5503) :=
+  ⟨b 5503 (j 18541 p142.result) (j 6143 (b 6143 (j 13183 p151.result) (j 6277 (b 6277 (j 11903 (b 11903 (c 6 0x54814b2c) (j 12553 (b 12553 p152.result p153.result)))) (j 7873 p381.result)))))⟩
+
+private def p383 : Verified (S [103,73,43,37,31,19,13,11,7,5] 128) :=
+  ⟨c 21 0xa562b1264002cb2cb2c40832cb2cb2c96592c⟩
+
+private def p384 : Verified (S [43,37,31,19,13,11,7,5] 62) :=
+  ⟨j 73 (b 73 (j 103 (b 103 (j 127 (b 127 (j 4127 (b 4127 p135.result (j 4943 (b 4943 p136.result (j 5503 p382.result))))) p383.result)) (c 9 0x53160b14b2c))) (c 9 0x14ac4c582cb2c))⟩
+
+private def p385 : Verified (S [751,487,73,61,47,37,31,19,13,11,7,5] 752) :=
+  ⟨cached ⟨[751,487,73,13,11],0,0x6dfa6bf51800000000,0x6dfbbf780bc4ab5f65⟩ 31 0x1502b11491961b000acb2c96588a56102cb2586036580d82cb01b0d96596596596596589192cb258480a596592c06cb2c⟩
+
+private def p386 : Verified (S [487,73,61,47,37,31,19,13,11,7,5] 752) :=
+  ⟨cached ⟨[487,73,47,13,11],0,0x25707be680000000,0x257db2c7c54a32eb⟩ 45 0x14ac41d80580d965892b2c7122a596590a0ecb2cb2cb138158d269205286cb2cb2cb2cb2cb210acb1c52c01cb2cb2c0ac36152cb2cb2cb2cb259658c0b02065865965962448565960564495960563b2cb2cb2c2485659658487659600a596152c362965965802965882b2cb2cb2596592c⟩
+
+private def p387 : Verified (S [73,61,47,37,31,19,13,11,7,5] 488) :=
+  ⟨cached ⟨[73,61,47,13,11],0,0x13a3ed10000000,0x13b532593e2e5d⟩ 36 0x16dcb258e149406c965965801b2589244876596596592cb2c40d84a56592cb258985604824a5964b2cb2cb2596100d960b2c600b1d965965815815964b2c0ec0e5962065814b2cb01b2c1658ecb2cb2c⟩
+
+private def p388 : Verified (S [13183,9343,8191,7933,6007,3967,751,127,103,73,47,37,31,19,13,11,7,5] 13184) :=
+  ⟨cached ⟨[13183,9343,8191,7933,6007,127,11],0,0x7a3e1a098b2619ace80000000000000000000,0x7a3e3c8dfabff3a33dd1dca013be5b23db74d⟩ 31 0x14859614acb2c62c42c5629658c8b0d96251996596589c9658458059258cd963854b258a5885911b14b2592c0e5885805960160b0d96256036596156296596596596216296240d9658a588396072cb2cb00b0bb259658e052cb12164b2072c565960160764b2cb2cb0036320d92cb2cb2c02c32c46cb2c⟩
+
+private def p389 : Verified (S [9343,8191,7933,6007,3967,751,127,103,73,47,37,31,19,13,11,7,5] 13184) :=
+  ⟨cached ⟨[9343,8191,7933,6007,127,103,11],0,0x25fa707a4415c75b000000000000000000,0x25fb380075adc3e203b6165ee7aa830b33⟩ 26 0x5106c961495965903b2245cb2c52cb1136592cb2cb2c0ec84806cb2cb037259659658458ec46c0acb127658019659659646e580586302c064b2cb2c701b2cb2c4e592c42c62cb20160b01965962b1b82c645960b2c0a5964b1036582c72cb2cb2cb2c⟩
+
+private def p390 : Verified (S [8191,7933,6007,3967,751,127,103,73,47,37,31,19,13,11,7,5] 9344) :=
+  ⟨c 15 0x29d85cb14b1c80cb21965965894962360560365964b2c⟩
+
+private def p391 : Verified (S [3967,751,127,103,73,47,37,31,19,13,11,7,5] 3968) :=
+  ⟨j 6007 (b 6007 (j 7933 (b 7933 (j 8191 (b 8191 (j 9343 (b 9343 (j 13183 (b 13183 p388.result p389.result)) p390.result)) (c 6 0x14e0b2c))) (c 11 0xa0ac0acb1a165804b2cb2c))) (c 13 0xa495880b2c06cb2cb2c))⟩
+
+private def p392 : Verified (S [823,127,103,73,47,37,31,19,13,11,7,5] 824) :=
+  ⟨c 19 0xa564405960160b2206cb00b2c6c5962961b1386cb2cb2cb2c⟩
+
+private def p393 : Verified (S [131071,13183,8191,1033,991,127,103,73,47,37,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[131071,13183,8191,1033,991,127,73],0,0xcf7675f21d700000000000000000000,0xcf769ba5d866fd0f87d39395badcd21⟩ 30 0x145d8c91658ecb2c21c965812b24b2cb2c48d96072cb13b22562414b2cb112e5965894065861b2cb2c64816592cb2cb2cb258d39658901659632a59628a58a076406cb2cb2cb1036581581592cb1cb2cb12240b25965960362963300965965962b2c70816590d96596248980580d964b2cb2cb23b2cb2c⟩
+
+private def p394 : Verified (S [13183,8191,1033,991,127,103,73,47,37,31,19,13,11,7,5] 131072) :=
+  ⟨c 19 0x4b29406cb2cb2cb125658a036584584d8a5965885894b02b2cb10564b130a5964b2cb2cb2c⟩
+
+private def p395 : Verified (S [8191,1033,991,127,103,73,47,37,31,19,13,11,7,5] 13184) :=
+  ⟨c 14 0x124bb25960564962443b2596581580b96592cb2c⟩
+
+private def p396 : Verified (S [1033,991,127,103,73,47,37,31,19,13,11,7,5] 8192) :=
+  ⟨cached ⟨[1033,991,127,103,73],0,0x101d15968880000000000,0x101df19d56aadf233af5f⟩ 27 0x21581cb0c96589c5029607644e1365964720b2cb2cb2cb122930a5882b2cb2cb2c965964b084e102cb2cb2c9624559622dcb258a596589252cb2c0a586c32cb10b1ab2102cb2596296296596592cb2c⟩
+
+private def p397 : Verified (S [127,103,73,47,37,31,19,13,11,7,5] 991) :=
+  ⟨b 991 (j 1033 (b 1033 (j 7927 (b 7927 (c 12 0x249564b2c72581d92c) (j 8191 (b 8191 (j 13183 (b 13183 (j 131071 (b 131071 p393.result p394.result)) p395.result)) p396.result)))) (c 1 0xa))) (c 3 0x10ec)⟩
+
+private def p398 : Verified (S [73,47,37,31,19,13,11,7,5] 103) :=
+  ⟨b 103 (j 127 (b 127 (j 751 (b 751 (j 2341 (j 3967 (b 3967 p391.result (c 2 0x5c)))) (j 823 (b 823 p392.result (j 991 p397.result))))) (c 1 0x9))) (c 3 0x106c)⟩
+
+private def p399 : Verified (S [47,37,31,19,13,11,7,5] 48) :=
+  ⟨j 61 (b 61 (j 73 (b 73 (j 487 (b 487 (j 751 (b 751 p385.result p386.result)) p387.result)) (c 6 0x852c72c))) (j 73 (b 73 (j 103 p398.result) (c 3 0x12ac))))⟩
+
+private def p400 : Verified (S [67231,1951,823,191,127,103,73,61,37,31,19,13,11,7,5] 120158) :=
+  ⟨cached ⟨[67231,1951,823,127,73],0,0x191c9606c00c160000000000000,0x191cacbf687581aaef53ccfb813⟩ 37 0x2e00807659659640d5960560164b2cb2c4924ec96585c96245cb2c4058acb2cb1c4858a2965962562b1c2a58a0360b2cb2cb14442b2c96592c710565815965882b2c0acb1012cb2cb01b1036592cb14b2cb2cb2596596441b02c02c52cb25964b2c493b2cb2072c8e390d96152cb2cb2cb2c⟩
+
+private def p401 : Verified (S [74167,1951,823,191,127,103,73,61,37,31,19,13,11,7,5] 74168) :=
+  ⟨cached ⟨[74167,1951,823,191,11],0,0x1bb3cac9f992448000000000000,0x1bb3e6613427fe9319696e3e84b⟩ 35 0x4872cb08564b2c21d8d8561b2cb0948906cb2cb0906cb2c46596596052c32cb2cb14b2cb2c0e106cb20760b22965965961764b2c0816a016022cb2cb2c45cb2c26cb18b2cb2cb2cb2c⟩
+
+private def p402 : Verified (S [1951,823,191,127,103,73,61,37,31,19,13,11,7,5] 74168) :=
+  ⟨cached ⟨[1951,823,191,127,73,11],0,0x187a6b01d3f000000000000,0x187a9904452f6caa72c5e0d⟩ 37 0xb4e59638cab0152cb2cb2c2e584cb2c2190ac96596580296581cb259659658990acb0a21c4140a588d964b25964481b2c365840b2c365880b2c36596596596596596585cb0b960764b0a20596250596592cb03b2cb2c2ac86cb2c⟩
+
+private def p403 : Verified (S [823,191,127,103,73,61,37,31,19,13,11,7,5] 1952) :=
+  ⟨cached ⟨[823,191,127,73,61,11],0,0x335d3479580000000000,0x336452701995085a2ad3⟩ 32 0x1014b2c49032cb2c0a596032c503b010ac963494b2cb25965843b0396596592cb0856060d86cb2cb2c70852cb0396580032cb1402c40d965901b0d965965965965965962362563964b2c⟩
+
+private def p404 : Verified (S [191,127,103,73,61,37,31,19,13,11,7,5] 823) :=
+  ⟨b 823 (j 1951 (b 1951 (j 67231 (b 67231 (j 74167 (b 74167 (c 4 0xb82c) (j 120157 (b 120157 (c 13 0x20072c32cb2c82c) p400.result)))) (j 74167 (b 74167 p401.result p402.result)))) p403.result)) (c 2 0x5c)⟩
+
+private def p405 : Verified (S [263,127,103,73,61,37,31,19,13,11,7,5] 264) :=
+  ⟨cached ⟨[263,127,103,73,61],0,0x15f122d7e000000000,0x16030a40208852e1dd⟩ 40 0x51252b2c92cb2c202b05960362364b2c041964b2c2159600a5960b2c45cb2592cb2c4ac89cb120ac0a596596001d96590d965914b2c61d81cb1072c06c96582cb2c68872cb10b1cb2cb2c6dc56580d8e00e4b2cb2596580d961965894b1c96596585016582cb1016592cb12b1cb2cb2cb2c⟩
+
+private def p406 : Verified (S [127,103,73,61,37,31,19,13,11,7,5] 264) :=
+  ⟨cached ⟨[127,103,73,61,11],1,0x1546eb7c00000000,0x156d0ed8370720fb⟩ 40 0x290b2c70c293b1056596590ab12b24725961361b09b204a596589448b964b2c06592c605964b2cb2cb149658e0560162161b2cb10b2cb12b058ac6ec52c46c36236591120d965848165965964b01965962562b258c582c26c06c96402cb00b2596596588592cb2cb2cb2c⟩
+
+private def p407 : Verified (S [61,37,31,19,13,11,7,5] 73) :=
+  ⟨b 73 (j 103 (b 103 (j 127 (b 127 (j 191 (b 191 (j 823 p404.result) (j 263 (b 263 p405.result p406.result)))) (c 5 0x166c72c))) (c 9 0xb42c362b2c))) (c 7 0xa56266cb2c)⟩
+
+private def p408 : Verified (S [37,31,19,13,11,7,5] 43) :=
+  ⟨b 43 (j 47 (b 47 (j 103 p71.result) (j 61 (b 61 (j 73 p134.result) p384.result)))) (j 47 (b 47 p399.result (j 61 (b 61 (j 73 p407.result) (c 7 0x524ecb2c)))))⟩
+
+private def p409 : Verified (S [5503,751,607,127,103,61,47,43,31,19,13,11,7,5] 5504) :=
+  ⟨c 22 0x2d496326cb12b2072c96076226c0a59659640a5965964b080a59610e580396592cb2c960b2c⟩
+
+private def p410 : Verified (S [131071,19423,6007,751,607,127,103,61,47,43,31,19,13,11,7,5] 131072) :=
+  ⟨cached ⟨[131071,19423,6007,127,103,61,43],0,0x60efe2c77096d000000000000000000,0x60f00900116a15675fa61dd350fd815⟩ 41 0x122c68225206cb2cb2cb2cb2c52cb03b0581cb1466c4c296229102cb2cb25965965914500b03965801b2580d92cb259659659639622ec01cb2cb0a76585a32cb2102cb1c244b2cb2cb2cb1b26580d965960161b2cb143259659659658894e596589cb2596588592c⟩
+
+private def p411 : Verified (S [19423,6007,751,607,127,103,61,47,43,31,19,13,11,7,5] 131072) :=
+  ⟨c 20 0xb3610ecb0d9632ac1658c58e381cb2cb01b2cb2c0401659659603627645658ecb2c⟩
+
+private def p412 : Verified (S [6007,751,607,127,103,61,47,43,31,19,13,11,7,5] 20984) :=
+  ⟨cached ⟨[6007,607,127,103,61,43],0,0xa388080fecc000000000000,0xa38ac217f31241ff1dbe575⟩ 37 0xa26596056461590d9659605642ec0acb0052c0ac805961b2cb14b2c702b2c6e052cb2c96156436588306c26cb08164b0586cb2c96585276361d962965965962b2c46c60cb2c61596596152c0a58a596596581596072c2c902cb25965964b2cb09b22415965801b2c1600e5965962b2cb2c⟩
+
+private def p413 : Verified (S [31231,13183,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 31232) :=
+  ⟨c 16 0x2d1b14b14165880b2c56149596592cb2c0ec0ec85cb08564b11b2cb2cb2c⟩
+
+private def p414 : Verified (S [262111,131071,52201,13183,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 262112) :=
+  ⟨cached ⟨[262111,131071,52201,13183,751,127,61],0,0x11dce8a03e130fe8e40000000000000000000000,0x11dcec346e0f1b7833bac7d1315659dfeaf05d8b⟩ 35 0x4216216336582cb0016582c02c0ec72cb05965913962b158e032c8e59609658a1b12b1906cb2cb24b2c50d96152c5105612a596592c0258acb2cb00b2390a964b2cb1a9658a4b2c02596596342c42cb0596216016256582cb2c96292c⟩
+
+private def p415 : Verified (S [131071,52201,13183,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 262112) :=
+  ⟨c 38 0x42b024e26c39600e596041596580b964b01b04b0d8acb2cb2cb03964b2596049272cb2cb258e1b1cb2cb2cb2cb2c⟩
+
+private def p416 : Verified (S [13183,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 52202) :=
+  ⟨c 24 0x2997659632e5882b0a4429658acb2cb2cb2cb2c⟩
+
+private def p417 : Verified (S [13183,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 31232) :=
+  ⟨j 52201 (b 52201 (j 91621 (b 91621 (c 12 0x1014b2c0a5899b2596382cb2c) (j 131071 (b 131071 (j 190753 (b 190753 (c 16 0x250b10b0d964414b0d9621658acb2c) (j 262111 (b 262111 p414.result p415.result)))) (c 17 0x12e584d84042c92cb2c00d960b2cb2c))))) p416.result)⟩
+
+private def p418 : Verified (S [499711,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 499712) :=
+  ⟨cached ⟨[499711,131071,26161,16381,751,607,43],0,0x15351d165258fe15f00000000000000000000000,0x15351defe2f80f599b401064dbdbc4fce2603f09⟩ 35 0xa7120e596321051142c965965965965965883b2c80006cb2cb0205d92cb2c00036596596581032cb2c00056596596016470d965964b2c01cb2c0ec0a58e272c92cb2cb1202c52cb2c2e5965965961692414b2cb2cb1248cb2cb2c4ac064b2cb2c964b0196186cb25964⟩
+
+private def p419 : Verified (S [4194271,3340927,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 4194272) :=
+  ⟨cached ⟨[4194271,3340927,524287,26161,16381,751,61],0,0x11b925f2662f6afd9d5376e4000000000000000000000000000,0x11b9262437a1d25a1b917482ce47e7a011b21e949dd640ea1a9⟩ 26 0x2c2b10365962b2c414b2c649960161b2c965962b14449b2cb2106cb01b2cb2c52584cb25841b2c965960725864b2c70d92c⟩
+
+private def p420 : Verified (S [3340927,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 4194272) :=
+  ⟨cached ⟨[3340927,524287,131071,26161,16381,751,61],0,0x46e4bb3bf65ba72448e00000000000000000000000000,0x46e4bd1ed00b2cae314fa3784969a45abf87451436f77⟩ 33 0x14d006cb2cb2c6c2b1a44812cb2cb2cb2c565960562203b2596585409402c86cb2cb2c9600a5964b2cb08025965802964b04b2cb1832c20d84cb0096596592cb000a596592cb2cb1076592c⟩
+
+private def p421 : Verified (S [8999383,7995391,6152191,4194271,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 8999384) :=
+  ⟨cached ⟨[8999383,7995391,6152191,4194271,524287,16381,607],0,0x857ca28f0fe99720b9e1008b46350000000000000000000000000000000000,0x857ca327a203e8b98335ec35b5d315bb20dadf86e674b1221a6930feb2c491⟩ 35 0x59712b1136584cb2c500b2c4a1b2c3658e28ecb1580584d961965961b2c66cb2c965960491b1402cb1451d962b2c365964b2c494b09b02b0096596056032cb02b14564b2cb01b2296232cb2cb2c44d9610ec96592cb2c5258c936056032cb2cb02b259628ecb2c514b10b0d89cb1100d965964b2cb2c⟩
+
+private def p422 : Verified (S [13363711,7995391,6152191,4194271,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 13363712) :=
+  ⟨c 19 0x140032cb2cb0012cb000a596592c01cb2c965814b14962965883964b2c⟩
+
+private def p423 : Verified (S [7995391,6152191,4194271,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 13363712) :=
+  ⟨cached ⟨[7995391,6152191,4194271,524287,26161,16381,607,43],0,0xf8dac4e44da34e63497b49e000000000000000000000000000000000,0xf8dac7d0aa60b552129d28d4a6c58e50b125794361b7779f267a1fd7⟩ 31 0x2d072cb0800b414b25965964b2cb2cb1072cb08065965963892964b2c425960725965963200764b2cb2c0ec51446cb2cb2c00156592cb017658924ecb12962361804b2cb2cb2c2ec88096590d8a596596592c002965964b2c014b2c4a296592c0a592cb2c⟩
+
+private def p424 : Verified (S [6152191,4194271,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 7995392) :=
+  ⟨cached ⟨[6152191,4194271,524287,26161,16381,607,61,43],0,0x20a2fc71e036fdb0b1817b00000000000000000000000000000,0x20a2fd18815653980fb76e66d5ba3a2fc7f8b7501f1ad0fe029⟩ 23 0x148d9625631620ecb2c41d96596589cb1976586c64072cb2cb080a59658009658a596584052cb2cb2cb2c6ec0ac4029659658ac0ec712881b2c964b2cb2c0e58e206cb2cb2cb2c⟩
+
+private def p425 : Verified (S [4194271,524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 6152192) :=
+  ⟨c 17 0x16d2765962763682b2cb2cb2c49c72cb2cb2c⟩
+
+private def p426 : Verified (S [524287,131071,26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 4194271) :=
+  ⟨b 4194271 (j 5863807 (b 5863807 (c 11 0x169076596589cb2c) (j 6152191 (b 6152191 (j 7995391 (b 7995391 (j 8999383 (b 8999383 p421.result (j 13363711 (b 13363711 p422.result p423.result)))) p424.result)) p425.result)))) (c 15 0x29369d9658e59658ac)⟩
+
+private def p427 : Verified (S [26161,16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 131071) :=
+  ⟨b 131071 (j 499711 (b 499711 p418.result (j 524287 (b 524287 (j 2835749 (j 3340927 (b 3340927 (j 4194271 (b 4194271 p419.result p420.result)) (j 4194271 p426.result)))) (c 1 0x9))))) (c 10 0x2a101596592c)⟩
+
+private def p428 : Verified (S [16381,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 26162) :=
+  ⟨cached ⟨[16381,751,607,127,103,61,43],0,0x37bcd1eac106000000000000000,0x37bd82f599083e3cfafb9dad859⟩ 22 0x53b1396221d92cb2cb1296421592c36596336132cb1432c3059658d3b059614ecb2c8e24ac96272c96592c40cb02964b2c960362414b2c72cb2c043b2c96596592c⟩
+
+private def p429 : Verified (S [20983,19423,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 20984) :=
+  ⟨cached ⟨[20983,19423,8191,751,127,103],0,0x15291dc123ad5d00000000000000000,0x15292c22b768d563fc3a0c8f670ef95⟩ 28 0x282b0a0acb2cb2c0e590d96072c82c16580d8928d4b00b02964b2cb2cb0d96452cb039630ac4ac9658acb22564b2c70a965892565964b2c⟩
+
+private def p430 : Verified (S [52321,26161,19423,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 52322) :=
+  ⟨c 29 0x2c876581d800480364b2c96592cb2cb2c564712b01b0d96592c⟩
+
+private def p431 : Verified (S [91621,26161,19423,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 91622) :=
+  ⟨c 17 0x160b96588252c9659658c282cb2c56589296202cb2cb2c⟩
+
+private def p432 : Verified (S [26161,19423,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 91622) :=
+  ⟨cached ⟨[26161,19423,8191,751,61,43],0,0x1a61d73cda08eac0000000000000000,0x1a61f979ea2c0b5aca6268d1e06f163⟩ 40 0xa455842b2cb2cb12214b2cb1028296592cb2cb2c003b2cb095258a241cb2c4d3814b09564b25965964b2cb0296032c21d841b2c96596582049056596592cb2cb2cb2cb1c52cb1216072cb20962562b11b02b02b2cb02b125659658158ccb2cb2c9658c581cb2c86cb2cb2c⟩
+
+private def p433 : Verified (S [19423,8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 26162) :=
+  ⟨cached ⟨[19423,8191,751,127,103,61,43],0,0x42166b912c60000000000000000,0x421766e4f1d23782ecbc7a567d3⟩ 40 0x14ec4ec9638dcb1921cb2cb2cb2c70b96585cb1852c0a4b2cb2cb1216591a72c1658c585588966cb2cb2c52cb2cb0272cb2036271c7200659628a386596282596596596592c514b2cb0c314b2cb2cb12243b2cb2cb205628a052cb1052c96016052cb25960814b14b2cb2cb0cb2c05cb2c71cb2596596592c⟩
+
+private def p434 : Verified (S [8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 19424) :=
+  ⟨cached ⟨[8191,751,607,127,103,61,43],0,0xdefa3f7d000000000000000,0xdf007fdc62759676f98228d⟩ 44 0x14ac2ec4c3b2cb2c51952c502483048165900961b2cb2cb25965965880b1c52cb2cb2cb2c96072c814b11b059659659624490a59659659024e5881b1c45592cb2cb0596596442cb2cb2c⟩
+
+private def p435 : Verified (S [8191,751,607,127,103,61,47,43,31,19,13,11,7,5] 16381) :=
+  ⟨b 16381 (j 20983 (b 20983 (c 10 0x48415964b2c) (j 26161 (b 26161 (j 131071 p427.result) p428.result)))) (j 19423 (b 19423 (j 20983 (b 20983 p429.result (j 26161 (b 26161 (j 52321 (b 52321 p430.result (j 91621 (b 91621 p431.result p432.result)))) p433.result)))) p434.result))⟩
+
+private def p436 : Verified (S [751,607,127,103,61,47,43,31,19,13,11,7,5] 6007) :=
+  ⟨b 6007 (j 15493 (b 15493 (c 9 0xa5601658ac4ec160b2c) (j 19423 (b 19423 (j 131071 (b 131071 p410.result p411.result)) (j 20983 (b 20983 (c 17 0x5132cb1c0ac9614a5894b15965815965964) p412.result)))))) (j 8191 (b 8191 (j 13183 (b 13183 (j 31231 (b 31231 p413.result p417.result)) (j 15493 (b 15493 (c 9 0x168bb2c964) (j 16381 p435.result))))) (c 11 0xa0ac56586c49596152cb2c)))⟩
+
+private def p437 : Verified (S [770047,524287,131071,31231,8191,5503,823,607,127,103,61,47,43,31,19,13,11,7,5] 770048) :=
+  ⟨c 17 0x4b96072c414b2c52cb2c51442c563362b2c92cb2c4cc4ec564b2cb2c⟩
+
+private def p438 : Verified (S [524287,131071,31231,8191,5503,823,607,127,103,61,47,43,31,19,13,11,7,5] 770048) :=
+  ⟨cached ⟨[524287,131071,31231,8191,5503,823,607,127,47],0,0x9c764431bcd8000000000000000000000000000,0x9c765ece694739bb79bd78ef46555e92bafa7e5⟩ 33 0x148b9659605624a588d881b2c365965885842b2c9659658920a5964b2c4a052c0ec86cb2cb12841b2c36596202c4e4b2c96596052c00596152c51852cb124e5963964b1406cb2cb2c2e58a58058a1b2c36036596596596596285cb2c72cb2c⟩
+
+private def p439 : Verified (S [31231,8191,5503,823,607,127,103,61,47,43,31,19,13,11,7,5] 131072) :=
+  ⟨c 22 0xa0e585201cb2cb2cb2cb1172c40052cb2cb0000596596286cb2cb2c80d805964b2c⟩
+
+private def p440 : Verified (S [8191,5503,823,607,127,103,61,47,43,31,19,13,11,7,5] 31231) :=
+  ⟨b 31231 (j 131071 (b 131071 (j 262111 (b 262111 (c 4 0x5452c) (j 524223 (j 524287 (b 524287 (j 770047 (b 770047 p437.result p438.result)) (c 17 0x21cb12214b2c042b2cb03b04b2cb2cb2c)))))) p439.result)) (c 5 0x4bb24)⟩
+
+private def p441 : Verified (S [607,127,103,61,47,43,31,19,13,11,7,5] 824) :=
+  ⟨cached ⟨[607,127,103,61,47,43],0,0x25f420980000000000,0x2603517c71b8311dbd⟩ 37 0x8562095965912b005658159224859634e58e591596596172c04d963825965960b10b03b2cb2cb0bb2448d92c06c50836596596596366c26c26cb09b2cb1c3637610ecb2cb2cb25963802b2c01cb2cb01b2cb2cb2c⟩
+
+private def p442 : Verified (S [607,127,103,61,47,43,31,19,13,11,7,5] 751) :=
+  ⟨b 751 (j 5503 (b 5503 p409.result (j 6007 p436.result))) (j 823 (b 823 (j 5503 (b 5503 (j 8191 (b 8191 (j 31231 p440.result) (c 8 0x5052cb00564b2c))) (c 16 0x5249596588a965962489365964b2cb2c))) p441.result))⟩
+
+private def p443 : Verified (S [127,103,61,47,43,31,19,13,11,7,5] 608) :=
+  ⟨cached ⟨[127,103,61,47,43,19],0,0xffb004000000000,0x100825bd8d2aad63⟩ 46 0x872c713801b01b2cb2cb20014b2cb1c48d96586c48d96126cb2cb12b19b11b2cb11b19b0ab2cb2c25d96589589d888291280b01b2c964b2cb2592cb2cb2cb11b085658158110acb2cb2cb03b02965965965964b2cb2c⟩
+
+private def p444 : Verified (S [103,61,47,43,31,19,13,11,7,5] 128) :=
+  ⟨c 26 0x2900ac965814b1269200596596596596496592c⟩
+
+private def p445 : Verified (S [47,43,31,19,13,11,7,5] 61) :=
+  ⟨b 61 (j 103 (b 103 (j 127 (b 127 (j 487 (b 487 (c 2 0x5c) (j 607 (b 607 (j 751 p442.result) p443.result)))) p444.result)) (c 12 0xa492165964b2c))) (c 5 0x242b2c)⟩
+
+private def p446 : Verified (S [19,13,11,7,5] 20) :=
+  ⟨j 31 (b 31 (j 37 (b 37 (j 43 p408.result) (j 43 (b 43 (j 47 (b 47 (j 61 p445.result) (c 9 0x148d89d8acb2c))) (c 3 0x14ec))))) (c 13 0x292240b2cb2cb2c))⟩
+
+theorem root : S [] 5 :=
+  b 5 (j 7 (b 7 (j 11 (b 11 (j 13 (b 13 (j 19 (b 19 p446.result (c 5 0x25d8ac))) (c 9 0xa49ab2cb2c))) (c 9 0x24d89d843b2cb2c))) (c 3 0x122c))) (c 7 0x92ec2ecb2c)
+
+end Search243.PricedProof
+
+end
+
+theorem OMA.solution
+    :
+    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R3_H3_R1_H3_R1.H1 := by
+  apply OMA.ShiftedCofactor.shifted_of_gap (H := 2^64) (by decide) SevenComponents.component_input
+  intro R N allowed divides lower upper
+  obtain ⟨ternary,ledger⟩ := OMA.ShiftedCofactor.residual_valuations
+    (fun p hp => ⟨(allowed p hp).1,(allowed p hp).2.1⟩) divides
+  have rules := Search243.residual_rules allowed ternary ledger (by exact_mod_cast lower) upper
+  have ok : ∀ p ∈ R, CombinedPrimeScreen.reject p = false := by
+    intro p hp
+    obtain ⟨h23,h137,h547⟩ := rules.clean p hp
+    exact CombinedPrimeScreen.reject_false (rules.prime p hp) h23 h137 h547
+  apply Search243.PricedProof.root R rules ok _ rules.start
+  intro tag xs n hn pref
+  by_cases z : tag=0
+  · rw [Search243.PricedProof.test,if_pos z,Search243.tightFlexHetero_eq,Search243.flexHetero_eq]
+    exact Search243.heteroDeficit rules.prime ternary ledger (by exact_mod_cast lower) ok hn (by omega) pref
+  · rw [Search243.PricedProof.test,if_neg z,Search243.OldPriced.fastCut_eq]
+    exact Search243.OldPriced.cut_false _ rules.prime ternary ledger (by exact_mod_cast lower) ok
+      (Search243.OldPriced.wheel_of_rules rules) hn pref
