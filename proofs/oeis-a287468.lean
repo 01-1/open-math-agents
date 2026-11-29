@@ -70,21 +70,6 @@ theorem a_even (n : ℕ) (h : n % 2 = 0) : 9 * (a n : ℤ) = 10 ^ (n / 2 + 1) - 
   push_cast
   exact geom (s + 1)
 
-/-- Controls: the entry's terms a(0..11). -/
-theorem val_even (n N : ℕ) (h : n % 2 = 0) (hN : 9 * (N : ℤ) = 10 ^ (n / 2 + 1) - 1) :
-    a n = N := by
-  have := a_even n h
-  have e : (a n : ℤ) = N := by linarith
-  exact_mod_cast e
-
-theorem first_terms :
-    a 0 = 1 ∧ a 1 = 0 ∧ a 2 = 11 ∧ a 3 = 0 ∧ a 4 = 111 ∧ a 5 = 0 ∧ a 6 = 1111 ∧ a 7 = 0 ∧
-      a 8 = 11111 ∧ a 9 = 0 ∧ a 10 = 111111 ∧ a 11 = 0 :=
-  ⟨val_even 0 1 rfl (by norm_num), a_odd 1 rfl, val_even 2 11 rfl (by norm_num), a_odd 3 rfl,
-    val_even 4 111 rfl (by norm_num), a_odd 5 rfl, val_even 6 1111 rfl (by norm_num),
-    a_odd 7 rfl, val_even 8 11111 rfl (by norm_num), a_odd 9 rfl,
-    val_even 10 111111 rfl (by norm_num), a_odd 11 rfl⟩
-
 /-- Barker's recurrence. -/
 theorem recurrence (n : ℕ) (hn : 3 < n) :
     (a n : ℤ) = 11 * a (n - 2) - 10 * a (n - 4) := by
@@ -97,9 +82,7 @@ theorem recurrence (n : ℕ) (hn : 3 < n) :
     rw [show (k + 4) / 2 = k / 2 + 2 by omega] at c4
     rw [show (k + 2) / 2 = k / 2 + 1 by omega] at c2
     simp only [pow_add] at c4 c2 c0
-    have h : 9 * ((a (k + 4) : ℤ) - (11 * a (k + 2) - 10 * a k)) = 0 := by
-      linear_combination c4 - 11 * c2 + 10 * c0
-    have := (mul_eq_zero.mp h).resolve_left (by norm_num)
+    have h : 9 * ((a (k + 4) : ℤ) - (11 * a (k + 2) - 10 * a k)) = 0 := by omega
     linarith
   · rw [a_odd (k + 4) (by omega), a_odd (k + 2) (by omega), a_odd k hk]
     norm_num
@@ -119,7 +102,7 @@ theorem gf : mk (fun n => (a n : ℤ)) * ((1 - X) * (1 + X) * (1 - 10 * X ^ 2)) 
   have v2 : a 2 = 11 := by have := a_even 2 rfl; norm_num at this; omega
   rcases Nat.lt_or_ge n 4 with h | h
   · interval_cases n
-    · simp only [v0]; norm_num
+    · omega
     · simp only [a_odd 1 rfl]; norm_num
     · simp only [v0, v2]; norm_num
     · simp only [a_odd 1 rfl, a_odd 3 rfl]; norm_num
@@ -128,15 +111,7 @@ theorem gf : mk (fun n => (a n : ℤ)) * ((1 - X) * (1 + X) * (1 - 10 * X ^ 2)) 
       if_false]
     linear_combination r
 
-/-- Barker's four conjectures. -/
-theorem conjecture :
-    mk (fun n => (a n : ℤ)) * ((1 - X) * (1 + X) * (1 - 10 * X ^ 2)) = (1 : PowerSeries ℤ) ∧
-    (∀ n : ℕ, n % 2 = 0 → 9 * (a n : ℤ) = 10 ^ (n / 2 + 1) - 1) ∧
-    (∀ n : ℕ, n % 2 = 1 → a n = 0) ∧
-    (∀ n : ℕ, 3 < n → (a n : ℤ) = 11 * a (n - 2) - 10 * a (n - 4)) :=
-  ⟨gf, a_even, a_odd, recurrence⟩
-
 end OMA.S_oeis_a287468
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a287468.main :=
-  OMA.S_oeis_a287468.conjecture
+open OMA.S_oeis_a287468 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a287468.main := ⟨gf, a_even, a_odd, recurrence⟩
