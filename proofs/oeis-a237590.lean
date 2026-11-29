@@ -121,3 +121,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a237590.main := by
   intro n _
   unfold a
   exact Finset.sum_congr rfl fun k _ => (OMA.A237590.all_n k).symm
+
+-- The statement statements/oeis-a237590.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
