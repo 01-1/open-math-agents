@@ -1,9 +1,5 @@
 import OMAStatements.S_oeis_a392943
-import Mathlib.Data.Rat.Lemmas
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
+import Mathlib
 
 namespace OMA.A392943
 
