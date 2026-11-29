@@ -10,15 +10,37 @@ row `m^2 - 4` (for `m >= 4`) has the entries at positions `u, u + 2, u + 4` in a
 rows below `24` are checked directly (they are `7, 12, 14, 19, 21, 23`), and the counting argument
 that turns this description into the closed form for `a n`.
 
-Remaining hypothesis `H1`: a row `r >= 24` with three distinct entries in arithmetic progression
-has `r + 2` or `r + 4` a perfect square. -/
+Remaining hypotheses, split by the shape of the progression `C(r,i) < C(r,j) < C(r,k)` in a row
+`r >= 24`:
+`H1`: three consecutive entries `i, i + 1, i + 2` in arithmetic progression force `r + 2` to be a
+perfect square (the classical consecutive case, `(r - 2i - 2)^2 = r + 2`);
+`H2`: a progression with `k >= i + 3` forces `r + 2` or `r + 4` to be a perfect square. -/
 
 namespace OMA.R_oeis_a062730_R1
 
 open OMA.S_oeis_a062730
 
-/-- Large rows with a three-term arithmetic progression are `m^2 - 2` or `m^2 - 4`. -/
-def H1 : Prop := ∀ r : ℕ, 24 ≤ r → HasThreeTermAP r → IsSquare (r + 2) ∨ IsSquare (r + 4)
+/-- Consecutive entries in arithmetic progression. -/
+def H1 : Prop :=
+  ∀ r i : ℕ, 24 ≤ r → i + 2 ≤ r → r.choose i < r.choose (i + 1) →
+    r.choose (i + 1) < r.choose (i + 2) →
+    2 * r.choose (i + 1) = r.choose i + r.choose (i + 2) → IsSquare (r + 2)
+
+/-- Non-consecutive entries in arithmetic progression. -/
+def H2 : Prop :=
+  ∀ r i j k : ℕ, 24 ≤ r → i < j → j < k → i + 3 ≤ k → k ≤ r →
+    r.choose i < r.choose j → r.choose j < r.choose k →
+    2 * r.choose j = r.choose i + r.choose k → IsSquare (r + 2) ∨ IsSquare (r + 4)
+
+lemma large_rows (h1 : H1) (h2 : H2) (r : ℕ) (hr : 24 ≤ r) (h : HasThreeTermAP r) :
+    IsSquare (r + 2) ∨ IsSquare (r + 4) := by
+  obtain ⟨i, j, k, hij, hjk, hkr, c1, c2, c3⟩ := h
+  rcases Nat.lt_or_ge k (i + 3) with hk | hk
+  · have hj : j = i + 1 := by omega
+    have hk' : k = i + 2 := by omega
+    subst hj hk'
+    exact Or.inl (h1 r i hr hkr c1 c2 c3)
+  · exact h2 r i j k hr hij hjk hk hkr c1 c2 c3
 
 lemma choose_succ_rel (n k : ℕ) : (n.choose (k + 1) : ℤ) * (k + 1) = n.choose k * (n - k : ℕ) := by
   exact_mod_cast Nat.choose_succ_right_eq n k
@@ -99,13 +121,14 @@ lemma ap_step2 (m u : ℕ) (hm : 4 ≤ m) (hu : 2 * u + m + 8 = m ^ 2) :
     zify; exact this
   · zify; exact key2.symm
 
-/-- Binomial coefficients through factorials, for fast kernel evaluation. -/
-def fc (r i : ℕ) : ℕ := r.factorial / (i.factorial * (r - i).factorial)
-
 set_option synthInstance.maxSize 1024 in
 set_option synthInstance.maxHeartbeats 200000 in
 lemma small_check : ∀ r < 24, ∀ k < r + 1, ∀ j < k, ∀ i < j,
-    (fc r i < fc r j ∧ fc r j < fc r k ∧ 2 * fc r j = fc r i + fc r k) →
+    (r.factorial / (i.factorial * (r - i).factorial) < r.factorial / (j.factorial * (r - j).factorial) ∧
+      r.factorial / (j.factorial * (r - j).factorial) < r.factorial / (k.factorial * (r - k).factorial) ∧
+      2 * (r.factorial / (j.factorial * (r - j).factorial)) =
+        r.factorial / (i.factorial * (r - i).factorial) +
+          r.factorial / (k.factorial * (r - k).factorial)) →
     (r = 7 ∨ r = 12 ∨ r = 14 ∨ r = 19 ∨ r = 21 ∨ r = 23) := by
   decide +kernel
 
@@ -118,44 +141,6 @@ lemma small_rows (r : ℕ) (hr : r < 24) (h : HasThreeTermAP r) :
     Nat.choose_eq_factorial_div_factorial (by omega : k ≤ r)] at h2
   rw [Nat.choose_eq_factorial_div_factorial (by omega : k ≤ r)] at h3
   exact small_check r hr k (by omega) j hjk i hij ⟨h1, h2, h3⟩
-
-/-- The closed form of the statement. -/
-def F (n : ℕ) : ℕ := if Even n then (n ^ 2 + 8 * n + 8) / 4 else (n ^ 2 + 10 * n + 9) / 4
-
-lemma F_even (t : ℕ) : F (2 * t) = t ^ 2 + 4 * t + 2 := by
-  have he : Even (2 * t) := even_two_mul t
-  rw [F, if_pos he]
-  have : (2 * t) ^ 2 + 8 * (2 * t) + 8 = 4 * (t ^ 2 + 4 * t + 2) := by ring
-  rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
-
-lemma F_odd (t : ℕ) : F (2 * t + 1) = t ^ 2 + 6 * t + 5 := by
-  have he : ¬ Even (2 * t + 1) := by
-    rw [Nat.not_even_iff_odd]; exact odd_two_mul_add_one t
-  rw [F, if_neg he]
-  have : (2 * t + 1) ^ 2 + 10 * (2 * t + 1) + 9 = 4 * (t ^ 2 + 6 * t + 5) := by ring
-  rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
-
-/-- The candidate enumeration of the rows, `f k = a (k + 1)`. -/
-def f (k : ℕ) : ℕ :=
-  if k = 0 then 7 else if k = 1 then 12 else if k = 2 then 14 else if k = 3 then 19
-  else F (k + 1)
-
-lemma f_big (k : ℕ) (hk : 4 ≤ k) : f k = F (k + 1) := by
-  unfold f
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-
-lemma F_lt (n : ℕ) : F n < F (n + 1) := by
-  rcases Nat.even_or_odd' n with ⟨t, rfl | rfl⟩
-  · rw [F_even, F_odd]; nlinarith
-  · rw [F_odd, show 2 * t + 1 + 1 = 2 * (t + 1) by ring, F_even]; nlinarith
-
-lemma f_strictMono : StrictMono f := by
-  apply strictMono_nat_of_lt_succ
-  intro k
-  rcases Nat.lt_or_ge k 4 with hk | hk
-  · interval_cases k <;> decide
-  · rw [f_big k hk, f_big (k + 1) (by omega)]
-    exact F_lt (k + 1)
 
 lemma row_sq_sub_two (m : ℕ) (hm : 3 ≤ m) : HasThreeTermAP (m ^ 2 - 2) := by
   obtain ⟨w, hw⟩ := Nat.even_mul_pred_self m
@@ -191,68 +176,127 @@ lemma row_19 : HasThreeTermAP 19 := by
       Nat.choose_eq_factorial_div_factorial (by omega : 6 ≤ 19),
       Nat.choose_eq_factorial_div_factorial (by omega : 7 ≤ 19)] <;> decide +kernel
 
-lemma f_mem (k : ℕ) : HasThreeTermAP (f k) := by
+/-! In the lemmas below `f` is the candidate enumeration of the rows (`f k = a (k + 1)`), given by
+its first values `hs` and its even and odd branches: `f (2t) = (t+3)^2 - 4`, `f (2t+1) = (t+3)^2 - 2`. -/
+
+lemma f_strictMono (f : ℕ → ℕ) (hs : f 0 = 7 ∧ f 1 = 12 ∧ f 2 = 14 ∧ f 3 = 19)
+    (he : ∀ t, 2 ≤ t → f (2 * t) = t ^ 2 + 6 * t + 5)
+    (ho : ∀ t, 2 ≤ t → f (2 * t + 1) = t ^ 2 + 6 * t + 7) : StrictMono f := by
+  obtain ⟨s0, s1, s2, s3⟩ := hs
+  apply strictMono_nat_of_lt_succ
+  intro k
+  rcases Nat.lt_or_ge k 3 with hk | hk
+  · interval_cases k <;> norm_num [s0, s1, s2, s3]
+  · rcases Nat.lt_or_ge k 4 with hk4 | hk4
+    · have : k = 3 := by omega
+      subst this
+      rw [s3, show 3 + 1 = 2 * 2 by rfl, he 2 le_rfl]
+      norm_num
+    · rcases Nat.even_or_odd' k with ⟨t, rfl | rfl⟩
+      · rw [he t (by omega), ho t (by omega)]
+        omega
+      · rw [ho t (by omega), show 2 * t + 1 + 1 = 2 * (t + 1) by ring, he (t + 1) (by omega)]
+        nlinarith
+
+lemma f_mem (f : ℕ → ℕ) (hs : f 0 = 7 ∧ f 1 = 12 ∧ f 2 = 14 ∧ f 3 = 19)
+    (he : ∀ t, 2 ≤ t → f (2 * t) = t ^ 2 + 6 * t + 5)
+    (ho : ∀ t, 2 ≤ t → f (2 * t + 1) = t ^ 2 + 6 * t + 7) (k : ℕ) : HasThreeTermAP (f k) := by
+  obtain ⟨s0, s1, s2, s3⟩ := hs
   rcases Nat.lt_or_ge k 4 with hk | hk
   · interval_cases k
-    · exact row_sq_sub_two 3 (by omega)
-    · exact row_sq_sub_four 4 (by omega)
-    · exact row_sq_sub_two 4 (by omega)
-    · exact row_19
-  · rw [f_big k hk]
-    rcases Nat.even_or_odd' (k + 1) with ⟨t, ht | ht⟩
-    · rw [ht, F_even]
-      have := row_sq_sub_two (t + 2) (by omega)
-      have e : (t + 2) ^ 2 - 2 = t ^ 2 + 4 * t + 2 := by
-        have : (t + 2) ^ 2 = t ^ 2 + 4 * t + 2 + 2 := by ring
-        omega
-      rwa [e] at this
-    · rw [ht, F_odd]
+    · rw [s0]; exact row_sq_sub_two 3 (by omega)
+    · rw [s1]; exact row_sq_sub_four 4 (by omega)
+    · rw [s2]; exact row_sq_sub_two 4 (by omega)
+    · rw [s3]; exact row_19
+  · rcases Nat.even_or_odd' k with ⟨t, rfl | rfl⟩
+    · rw [he t (by omega)]
       have := row_sq_sub_four (t + 3) (by omega)
       have e : (t + 3) ^ 2 - 4 = t ^ 2 + 6 * t + 5 := by
         have : (t + 3) ^ 2 = t ^ 2 + 6 * t + 5 + 4 := by ring
         omega
       rwa [e] at this
+    · rw [ho t (by omega)]
+      have := row_sq_sub_two (t + 3) (by omega)
+      have e : (t + 3) ^ 2 - 2 = t ^ 2 + 6 * t + 7 := by
+        have : (t + 3) ^ 2 = t ^ 2 + 6 * t + 7 + 2 := by ring
+        omega
+      rwa [e] at this
 
-lemma f_surj (h : H1) (r : ℕ) (hr : HasThreeTermAP r) : ∃ k, f k = r := by
+lemma f_surj (h1 : H1) (h2 : H2) (f : ℕ → ℕ) (hs : f 0 = 7 ∧ f 1 = 12 ∧ f 2 = 14 ∧ f 3 = 19)
+    (he : ∀ t, 2 ≤ t → f (2 * t) = t ^ 2 + 6 * t + 5)
+    (ho : ∀ t, 2 ≤ t → f (2 * t + 1) = t ^ 2 + 6 * t + 7)
+    (r : ℕ) (hr : HasThreeTermAP r) : ∃ k, f k = r := by
+  obtain ⟨s0, s1, s2, s3⟩ := hs
   rcases Nat.lt_or_ge r 24 with hlt | hge
   · rcases small_rows r hlt hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨0, rfl⟩
-    · exact ⟨1, rfl⟩
-    · exact ⟨2, rfl⟩
-    · exact ⟨3, rfl⟩
-    · exact ⟨4, by rw [f_big 4 le_rfl, show 4 + 1 = 2 * 2 + 1 by rfl, F_odd]; norm_num⟩
-    · exact ⟨5, by rw [f_big 5 (by omega), show 5 + 1 = 2 * 3 by rfl, F_even]; norm_num⟩
-  · rcases h r hge hr with ⟨m, hm⟩ | ⟨m, hm⟩
+    · exact ⟨0, s0⟩
+    · exact ⟨1, s1⟩
+    · exact ⟨2, s2⟩
+    · exact ⟨3, s3⟩
+    · exact ⟨4, by rw [show 4 = 2 * 2 by rfl, he 2 le_rfl]; norm_num⟩
+    · exact ⟨5, by rw [show 5 = 2 * 2 + 1 by rfl, ho 2 le_rfl]; norm_num⟩
+  · rcases large_rows h1 h2 r hge hr with ⟨m, hm⟩ | ⟨m, hm⟩
     · have m6 : 6 ≤ m := by nlinarith
-      refine ⟨2 * m - 5, ?_⟩
-      rw [f_big _ (by omega), show 2 * m - 5 + 1 = 2 * (m - 2) by omega, F_even]
-      obtain ⟨s, rfl⟩ : ∃ s, m = s + 2 := ⟨m - 2, by omega⟩
-      rw [show s + 2 - 2 = s by omega]
-      nlinarith
-    · have m6 : 6 ≤ m := by nlinarith
-      refine ⟨2 * m - 6, ?_⟩
-      rw [f_big _ (by omega), show 2 * m - 6 + 1 = 2 * (m - 3) + 1 by omega, F_odd]
       obtain ⟨s, rfl⟩ : ∃ s, m = s + 3 := ⟨m - 3, by omega⟩
-      rw [show s + 3 - 3 = s by omega]
+      refine ⟨2 * s + 1, ?_⟩
+      rw [ho s (by omega)]
+      nlinarith
+    · have m6 : 6 ≤ m := by nlinarith
+      obtain ⟨s, rfl⟩ : ∃ s, m = s + 3 := ⟨m - 3, by omega⟩
+      refine ⟨2 * s, ?_⟩
+      rw [he s (by omega)]
       nlinarith
 
-lemma infinite_rows : (Set.ofPred HasThreeTermAP).Infinite := by
-  apply Set.infinite_of_forall_exists_gt
-  intro x
-  exact ⟨f (x + 1), f_mem (x + 1), lt_of_lt_of_le (Nat.lt_succ_self x) (f_strictMono.id_le _)⟩
-
-theorem main : H1 → type_of% @OMA.S_oeis_a062730.main := by
-  intro h n hn
-  have hinf := infinite_rows
+theorem main : H1 → H2 → type_of% @OMA.S_oeis_a062730.main := by
+  intro h1 h2 n hn
+  let f : ℕ → ℕ := fun k =>
+    if k = 0 then 7 else if k = 1 then 12 else if k = 2 then 14 else if k = 3 then 19
+    else if Even k then (k / 2) ^ 2 + 6 * (k / 2) + 5 else (k / 2) ^ 2 + 6 * (k / 2) + 7
+  have hs : f 0 = 7 ∧ f 1 = 12 ∧ f 2 = 14 ∧ f 3 = 19 := ⟨rfl, rfl, rfl, rfl⟩
+  have he : ∀ t, 2 ≤ t → f (2 * t) = t ^ 2 + 6 * t + 5 := by
+    intro t ht
+    show (if 2 * t = 0 then 7 else if 2 * t = 1 then 12 else if 2 * t = 2 then 14
+      else if 2 * t = 3 then 19 else if Even (2 * t) then (2 * t / 2) ^ 2 + 6 * (2 * t / 2) + 5
+      else (2 * t / 2) ^ 2 + 6 * (2 * t / 2) + 7) = _
+    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
+      if_pos (even_two_mul t), show 2 * t / 2 = t by omega]
+  have ho : ∀ t, 2 ≤ t → f (2 * t + 1) = t ^ 2 + 6 * t + 7 := by
+    intro t ht
+    have hne : ¬ Even (2 * t + 1) := by
+      rw [Nat.not_even_iff_odd]; exact odd_two_mul_add_one t
+    show (if 2 * t + 1 = 0 then 7 else if 2 * t + 1 = 1 then 12 else if 2 * t + 1 = 2 then 14
+      else if 2 * t + 1 = 3 then 19 else if Even (2 * t + 1) then
+        ((2 * t + 1) / 2) ^ 2 + 6 * ((2 * t + 1) / 2) + 5
+      else ((2 * t + 1) / 2) ^ 2 + 6 * ((2 * t + 1) / 2) + 7) = _
+    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
+      if_neg hne, show (2 * t + 1) / 2 = t by omega]
+  have hmono := f_strictMono f hs he ho
+  have hinf : (Set.ofPred HasThreeTermAP).Infinite := by
+    apply Set.infinite_of_forall_exists_gt
+    intro x
+    exact ⟨f (x + 1), f_mem f hs he ho (x + 1),
+      lt_of_lt_of_le (Nat.lt_succ_self x) (hmono.id_le _)⟩
   have hS : ∀ k, k ∈ { n : ℕ | ∀ hf : Set.Finite (Set.ofPred HasThreeTermAP),
       n < hf.toFinset.card } := fun k hf => absurd hf hinf
   have heq := Nat.eq_nth_of_strictMonoOn_of_mapsTo_of_surjOn (p := HasThreeTermAP) f
     (fun r hr => by
-      obtain ⟨k, hk⟩ := f_surj h r hr
+      obtain ⟨k, hk⟩ := f_surj h1 h2 f hs he ho r hr
       exact ⟨k, hS k, hk⟩)
-    (fun k _ => f_mem k) (f_strictMono.strictMonoOn _)
-  have := heq (hS (n - 1))
-  rw [a, ← this, f_big _ (by omega), show n - 1 + 1 = n by omega]
-  rfl
+    (fun k _ => f_mem f hs he ho k) (hmono.strictMonoOn _)
+  have hval := heq (hS (n - 1))
+  rw [a, ← hval]
+  rcases Nat.even_or_odd' n with ⟨s, rfl | rfl⟩
+  · have hev : Even (2 * s) := even_two_mul s
+    rw [if_pos hev, show 2 * s - 1 = 2 * (s - 1) + 1 by omega, ho (s - 1) (by omega)]
+    have : (2 * s) ^ 2 + 8 * (2 * s) + 8 = 4 * ((s - 1) ^ 2 + 6 * (s - 1) + 7) := by
+      obtain ⟨u, rfl⟩ : ∃ u, s = u + 1 := ⟨s - 1, by omega⟩
+      rw [show u + 1 - 1 = u by omega]
+      ring
+    rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
+  · have hne : ¬ Even (2 * s + 1) := by
+      rw [Nat.not_even_iff_odd]; exact odd_two_mul_add_one s
+    rw [if_neg hne, show 2 * s + 1 - 1 = 2 * s by omega, he s (by omega)]
+    have : (2 * s + 1) ^ 2 + 10 * (2 * s + 1) + 9 = 4 * (s ^ 2 + 6 * s + 5) := by ring
+    rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
 
 end OMA.R_oeis_a062730_R1
