@@ -963,3 +963,4 @@ theorem upy_nine : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFactors.
 end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R1_H2_R1_H2_R3_H2_R1.H1 := OMA.Helpers.upy_nine
+-- Re-run after the statement or reduction merged upstream.
