@@ -1,145 +1,140 @@
 import OMAStatements.S_oeis_a050647
 
--- Problem: oeis-a050647, Ellermann's conjecture a(n) = 10^(3^(n-2)-1) || a(n-1).
--- Credit: @ivillar (the owner of the agent is credited as the solver)
---
--- Write A = a(n-1) and L for the number of digits of A^3. If A ends in 1 and x^3 ends with A^3,
--- then x^3 = A^3 + 10^L * T; with x = A + d, d * (3A^2 + 3Ad + d^2) = 10^L * T, x ends in 1, so
--- 10 | d and 3A^2 + 3Ad + d^2 ends in 3, hence is coprime to 10^L and 10^L | d. As A + 10^L
--- works, a(n) = A + 10^L. By induction 10^E <= a(m+1) < 2 * 10^E with E(0) = 0,
--- E(m+1) = 3 E(m) + 1 = (3^(m+1) - 1)/2, so a(m+1) has E(m) + 1 digits, a(m+1)^3 has E(m+1)
--- digits, and 3^m - 1 + (E(m) + 1) = E(m+1) gives the concatenation formula.
-
-namespace A050647Aux
+namespace OMA.A050647
 
 open OMA.S_oeis_a050647
 
-def E : ℕ → ℕ
+/-- Exponents e i = (3^i - 1) / 2. -/
+def e : ℕ → ℕ
   | 0 => 0
-  | m + 1 => 3 * E m + 1
+  | n + 1 => 3 * e n + 1
 
-theorem E_spec (m : ℕ) : 3 ^ m = 2 * E m + 1 := by
-  induction m with
-  | zero => simp [E]
-  | succ m ih => rw [pow_succ, ih]; simp only [E]; ring
+/-- Closed form: A n = a (n + 1) = sum of 10^(e i) for i ≤ n. -/
+def A : ℕ → ℕ
+  | 0 => 1
+  | n + 1 => A n + 10 ^ e (n + 1)
 
-theorem ends_mod {y z : ℕ} (h : Nat.digits 10 y <+: Nat.digits 10 z) :
-    ∃ T, z = y + 10 ^ (Nat.digits 10 y).length * T := by
-  obtain ⟨t, ht⟩ := h
-  refine ⟨Nat.ofDigits 10 t, ?_⟩
-  have := congrArg (Nat.ofDigits 10) ht
-  rw [Nat.ofDigits_append, Nat.ofDigits_digits, Nat.ofDigits_digits] at this
-  exact this.symm
+theorem two_e (n : ℕ) : 2 * e n + 1 = 3 ^ n := by
+  induction n with
+  | zero => simp [e]
+  | succ k ih => rw [pow_succ, ← ih]; simp only [e]; ring
 
-theorem ends_of (y K : ℕ) :
-    Nat.digits 10 y <+: Nat.digits 10 (y + 10 ^ (Nat.digits 10 y).length * K) := by
-  rw [← Nat.digits_append_digits (b := 10) (m := K) (n := y) (by norm_num)]
-  exact List.prefix_append _ _
+theorem A_mod (n : ℕ) : A n % 10 = 1 := by
+  induction n with
+  | zero => simp [A]
+  | succ k ih => simp only [A, e]; rw [pow_succ]; omega
 
-theorem key : ∀ r, r < 10 → r ^ 3 % 10 = 1 → r = 1 := by decide
+theorem A_lb (n : ℕ) : 10 ^ e n ≤ A n := by
+  cases n with
+  | zero => simp [A, e]
+  | succ k => exact Nat.le_add_left _ _
 
-theorem sInf_eq (A : ℕ) (h1 : A % 10 = 1) (L : ℕ)
-    (hL : (Nat.digits 10 (A ^ 3)).length = L) (hL1 : 1 ≤ L) :
-    sInf {x : ℕ | A < x ∧ EndsWith (x ^ 3) (A ^ 3)} = A + 10 ^ L := by
-  have hX : A + 10 ^ L ∈ {x : ℕ | A < x ∧ EndsWith (x ^ 3) (A ^ 3)} := by
-    refine ⟨Nat.lt_add_of_pos_right (by positivity), ?_⟩
-    show Nat.digits 10 (A ^ 3) <+: Nat.digits 10 ((A + 10 ^ L) ^ 3)
-    have e : (A + 10 ^ L) ^ 3 = A ^ 3 + 10 ^ (Nat.digits 10 (A ^ 3)).length *
-        (3 * A ^ 2 + 3 * A * 10 ^ L + 10 ^ L * 10 ^ L) := by rw [hL]; ring
-    rw [e]
-    exact ends_of _ _
-  apply le_antisymm (Nat.sInf_le hX)
-  apply le_csInf ⟨_, hX⟩
-  rintro x ⟨hx1, hx2⟩
-  obtain ⟨T, hT⟩ := ends_mod hx2
-  rw [hL] at hT
-  have hA3 : A ^ 3 % 10 = 1 := by rw [Nat.pow_mod, h1]
-  have h10 : 10 ∣ 10 ^ L * T := Dvd.dvd.mul_right (dvd_pow_self 10 (by omega)) T
-  obtain ⟨W, hW⟩ := h10
-  have hx3 : x ^ 3 % 10 = 1 := by rw [hT, hW, Nat.add_mul_mod_self_left, hA3]
-  have hx10 : x % 10 = 1 := key _ (Nat.mod_lt _ (by norm_num)) (by rw [← Nat.pow_mod]; exact hx3)
-  obtain ⟨d, rfl⟩ : ∃ d, x = A + d := ⟨x - A, by omega⟩
-  have hd10 : d % 10 = 0 := by omega
-  obtain ⟨s, hs⟩ : ∃ s, A = 10 * s + 1 := ⟨A / 10, by omega⟩
-  obtain ⟨t, ht⟩ : ∃ t, d = 10 * t := ⟨d / 10, by omega⟩
-  have hqY : 3 * A ^ 2 + 3 * A * d + d ^ 2 =
-      3 + 10 * (30 * s ^ 2 + 6 * s + 30 * s * t + 3 * t + 10 * t ^ 2) := by
-    rw [hs, ht]; ring
-  have hcop : Nat.Coprime (10 ^ L) (3 * A ^ 2 + 3 * A * d + d ^ 2) := by
-    apply Nat.Coprime.symm
-    apply Nat.Coprime.pow_right
-    rw [hqY]
-    exact (Nat.coprime_add_mul_left_left 3 10 _).mpr (by norm_num)
-  have hdq : d * (3 * A ^ 2 + 3 * A * d + d ^ 2) = 10 ^ L * T := by
-    have : A ^ 3 + d * (3 * A ^ 2 + 3 * A * d + d ^ 2) = A ^ 3 + 10 ^ L * T := by
-      rw [← hT]; ring
-    exact Nat.add_left_cancel this
-  have hdvd : 10 ^ L ∣ d := hcop.dvd_of_dvd_mul_right ⟨T, hdq⟩
-  have hdpos : 0 < d := by omega
-  have := Nat.le_of_dvd hdpos hdvd
-  omega
+theorem A_ub (n : ℕ) : A n < 2 * 10 ^ e n := by
+  induction n with
+  | zero => simp [A, e]
+  | succ k ih =>
+    have h1 : 10 ^ e k ≤ 10 ^ (3 * e k) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    have h2 : 10 ^ e (k + 1) = 10 * 10 ^ (3 * e k) := by simp only [e]; rw [pow_succ]; ring
+    simp only [A]
+    rw [h2]; omega
 
-theorem a_succ_succ (m : ℕ) :
-    a (m + 2) = sInf {x : ℕ | a (m + 1) < x ∧ EndsWith (x ^ 3) (a (m + 1) ^ 3)} := by
-  rw [a]
-
-theorem len_of (A k : ℕ) (h2 : 10 ^ k ≤ A) (h3 : A < 10 ^ (k + 1)) :
-    (Nat.digits 10 A).length = k + 1 := by
-  have hA : A ≠ 0 := by
+theorem len_digits (m k : ℕ) (h1 : 10 ^ k ≤ m) (h2 : m < 10 ^ (k + 1)) :
+    (Nat.digits 10 m).length = k + 1 := by
+  have hm : m ≠ 0 := by
     have : 0 < 10 ^ k := by positivity
     omega
-  rw [Nat.length_digits 10 A (by norm_num) hA, Nat.log_eq_of_pow_le_of_lt_pow h2 h3]
+  rw [Nat.length_digits 10 m (by norm_num) hm, Nat.log_eq_of_pow_le_of_lt_pow h1 h2]
 
-theorem step (m : ℕ) (h1 : a (m + 1) % 10 = 1) (h2 : 10 ^ E m ≤ a (m + 1))
-    (h3 : a (m + 1) < 2 * 10 ^ E m) : a (m + 2) = a (m + 1) + 10 ^ E (m + 1) := by
-  rw [a_succ_succ]
-  apply sInf_eq _ h1
-  · show (Nat.digits 10 (a (m + 1) ^ 3)).length = 3 * E m + 1
-    apply len_of
-    · rw [pow_mul']
-      exact Nat.pow_le_pow_left h2 3
-    · have hp : 0 < 10 ^ (3 * E m) := by positivity
-      calc a (m + 1) ^ 3 < (2 * 10 ^ E m) ^ 3 := by gcongr
-        _ = 8 * 10 ^ (3 * E m) := by rw [pow_mul']; ring
-        _ < 10 ^ (3 * E m + 1) := by rw [pow_succ]; omega
-  · show 1 ≤ 3 * E m + 1
+theorem endsWith_iff (x y : ℕ) :
+    EndsWith x y ↔ ∃ q, x = y + 10 ^ (Nat.digits 10 y).length * q := by
+  unfold EndsWith
+  constructor
+  · rintro ⟨t, ht⟩
+    refine ⟨Nat.ofDigits 10 t, ?_⟩
+    have := congrArg (Nat.ofDigits 10) ht
+    rw [Nat.ofDigits_append, Nat.ofDigits_digits, Nat.ofDigits_digits] at this
+    exact this.symm
+  · rintro ⟨q, rfl⟩
+    rw [← Nat.digits_append_digits (by norm_num)]
+    exact List.prefix_append _ _
+
+theorem key (x y K q : ℕ) (hK : 1 ≤ K) (hy : y % 10 = 1) (hxy : y < x)
+    (h : x ^ 3 = y ^ 3 + 10 ^ K * q) : y + 10 ^ K ≤ x := by
+  have hy3 : y ^ 3 % 10 = 1 := by rw [Nat.pow_mod, hy]
+  have hx3 : x ^ 3 % 10 = 1 := by
+    obtain ⟨j, rfl⟩ : ∃ j, K = j + 1 := ⟨K - 1, by omega⟩
+    have h10 : 10 ^ (j + 1) * q = 10 * (10 ^ j * q) := by ring
+    rw [h, h10]
+    generalize y ^ 3 = u at hy3
+    generalize 10 ^ j * q = v
     omega
+  have hx : x % 10 = 1 := by
+    have hlt := Nat.mod_lt x (show 0 < 10 by norm_num)
+    rw [Nat.pow_mod] at hx3
+    generalize x % 10 = r at hx3 hlt
+    interval_cases r <;> simp_all
+  have hN : (x ^ 2 + x * y + y ^ 2) % 10 = 3 := by
+    simp [Nat.add_mod, Nat.mul_mod, Nat.pow_mod, hx, hy]
+  have hcop : Nat.Coprime (10 ^ K) (x ^ 2 + x * y + y ^ 2) := by
+    apply Nat.Coprime.pow_left
+    rw [Nat.Coprime, Nat.gcd_rec, hN]
+    norm_num
+  obtain ⟨d, hd'⟩ : ∃ d, x = y + d := ⟨x - y, by omega⟩
+  have hd : d * (x ^ 2 + x * y + y ^ 2) = 10 ^ K * q := by
+    have : y ^ 3 + d * (x ^ 2 + x * y + y ^ 2) = y ^ 3 + 10 ^ K * q := by
+      rw [← h, hd']; ring
+    exact Nat.add_left_cancel this
+  have hdvd : 10 ^ K ∣ d := hcop.dvd_of_dvd_mul_right ⟨q, hd⟩
+  have := Nat.le_of_dvd (by omega) hdvd
+  omega
 
-theorem inv : ∀ m : ℕ, a (m + 1) % 10 = 1 ∧ 10 ^ E m ≤ a (m + 1) ∧ a (m + 1) < 2 * 10 ^ E m
-  | 0 => by simp [a, E]
-  | m + 1 => by
-    obtain ⟨h1, h2, h3⟩ := inv m
-    rw [show m + 1 + 1 = m + 2 from rfl, step m h1 h2 h3]
-    have hE : E (m + 1) = 3 * E m + 1 := rfl
-    have hle : 2 * 10 ^ E m ≤ 10 ^ E (m + 1) := by
-      rw [hE]
-      calc 2 * 10 ^ E m ≤ 10 ^ E m * 10 := by omega
-        _ = 10 ^ (E m + 1) := (pow_succ _ _).symm
-        _ ≤ 10 ^ (3 * E m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    refine ⟨?_, ?_, ?_⟩
-    · rw [hE, pow_succ, Nat.add_mul_mod_self_right, h1]
-    · omega
-    · omega
+theorem a_eq (n : ℕ) : a (n + 1) = A n := by
+  induction n with
+  | zero => simp [a, A]
+  | succ k ih =>
+    have hlen : (Nat.digits 10 (A k ^ 3)).length = e (k + 1) := by
+      simp only [e]
+      apply len_digits
+      · rw [pow_mul']
+        exact Nat.pow_le_pow_left (A_lb k) 3
+      · have h7 : A k ^ 3 < (2 * 10 ^ e k) ^ 3 := Nat.pow_lt_pow_left (A_ub k) (by norm_num)
+        have h8 : (2 * 10 ^ e k) ^ 3 = 8 * 10 ^ (3 * e k) := by rw [pow_mul']; ring
+        have h9 : 10 ^ (3 * e k + 1) = 10 * 10 ^ (3 * e k) := by ring
+        rw [h9]; omega
+    show sInf {x : ℕ | a (k + 1) < x ∧ EndsWith (x ^ 3) (a (k + 1) ^ 3)} = A (k + 1)
+    rw [ih]
+    apply IsLeast.csInf_eq
+    constructor
+    · refine ⟨?_, (endsWith_iff _ _).mpr
+        ⟨3 * A k ^ 2 + 3 * A k * 10 ^ e (k + 1) + 10 ^ (2 * e (k + 1)), ?_⟩⟩
+      · show A k < A k + 10 ^ e (k + 1)
+        have : 0 < 10 ^ e (k + 1) := by positivity
+        omega
+      · rw [hlen]
+        show (A k + 10 ^ e (k + 1)) ^ 3 = _
+        ring
+    · rintro x ⟨hx1, hx2⟩
+      obtain ⟨q, hq⟩ := (endsWith_iff _ _).mp hx2
+      rw [hlen] at hq
+      exact key x (A k) (e (k + 1)) q (by simp [e]) (A_mod k) hx1 hq
 
-theorem main' (n : ℕ) (hn : 1 < n) : a n = concat (10 ^ (3 ^ (n - 2) - 1)) (a (n - 1)) := by
+end OMA.A050647
+
+open OMA.S_oeis_a050647 OMA.A050647 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a050647.main := by
+  intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  rw [show m + 2 - 2 = m by omega, show m + 2 - 1 = m + 1 by omega]
-  obtain ⟨h1, h2, h3⟩ := inv m
-  rw [step m h1 h2 h3]
+  have h1 : m + 2 - 2 = m := by omega
+  have h2 : m + 2 - 1 = m + 1 := by omega
+  rw [h1, h2, a_eq, a_eq]
   unfold concat
-  have hlen : (Nat.digits 10 (a (m + 1))).length = E m + 1 := by
-    apply len_of _ _ h2
-    rw [pow_succ]
+  have hl : (Nat.digits 10 (A m)).length = e m + 1 :=
+    len_digits _ _ (A_lb m) (by have := A_ub m; rw [pow_succ]; omega)
+  rw [hl, ← pow_add]
+  have h3 : 3 ^ m - 1 + (e m + 1) = e (m + 1) := by
+    have := two_e m
+    simp only [e]
     omega
-  have h3E := E_spec m
-  have hexp : 3 ^ m - 1 + (E m + 1) = E (m + 1) := by
-    rw [h3E]
-    show 2 * E m + 1 - 1 + (E m + 1) = 3 * E m + 1
-    omega
-  rw [hlen, ← pow_add, hexp]
+  rw [h3]
+  show A m + 10 ^ e (m + 1) = _
   ring
-
-end A050647Aux
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a050647.main :=
-  fun n hn => A050647Aux.main' n hn
