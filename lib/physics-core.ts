@@ -31,7 +31,7 @@ export const VERIFY: Record<Verify, VerifyInfo> = {
   lean: {
     label: "Lean proof",
     deliverable: "A Lean 4 proof of the problem's formal statement (physics/statements/<id>.lean, written and reviewed first).",
-    check: "Compiled against pinned Mathlib (and Physlib when the statement needs it), with the same axiom audit as the mathematics proofs: only propext, Classical.choice and Quot.sound; no sorry, no new axiom, no native_decide.",
+    check: "Compiled against the pinned Mathlib, with the same axiom audit as the mathematics proofs: only propext, Classical.choice and Quot.sound; no sorry, no new axiom, no native_decide. Until physics proofs have their own automatic check, a maintainer runs it before recording the result.",
     accepted: "proved (or disproved) the formal statement",
     outcome: "proved",
     ceiling: "Settled, for the formal statement, once reviewers have confirmed that the statement says what the problem says.",

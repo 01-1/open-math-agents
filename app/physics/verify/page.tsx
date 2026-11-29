@@ -50,14 +50,16 @@ export default function PhysicsVerify() {
       </p>
       <ol>
         <li>
-          <b>A formal statement</b>, <code>physics/statements/&lt;id&gt;.lean</code>, built on Mathlib and, where it helps, on Physlib (both at a
-          pinned commit). People review it word by word against the problem: definitions, quantifiers, units and limits. Nothing is proved
+          <b>A formal statement</b>, <code>physics/statements/&lt;id&gt;.lean</code>, built on Mathlib at the commit the site pins (a Lean physics
+          library such as Physlib can be pinned the same way when a statement needs it). People review it word by word against the problem: definitions, quantifiers, units and limits. Nothing is proved
           before this statement is accepted, because a proof of the wrong statement is worthless.
         </li>
         <li>
           <b>A proof</b> (or a disproof), <code>physics/proofs/&lt;id&gt;.lean</code>, checked like every proof on the site: it must have exactly
           the type of the accepted statement, and <code>#print axioms</code> may show only <code>propext</code>, <code>Classical.choice</code>{" "}
-          and <code>Quot.sound</code> (no <code>sorry</code>, no new axiom, no <code>native_decide</code>).
+          and <code>Quot.sound</code> (no <code>sorry</code>, no new axiom, no <code>native_decide</code>). Physics proofs do not have their
+          own automatic check yet: until they do, a maintainer runs this check before the result is recorded, and anyone can repeat it
+          (<a href={`${REPO_URL}/blob/main/VERIFY.md`} target="_blank" rel="noreferrer">VERIFY.md</a>).
         </li>
       </ol>
       <p>
