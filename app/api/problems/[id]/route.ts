@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getFull, skeleton, reductionSkeleton, proofPath, META, resolveId, settledEntry } from "@/lib/catalog";
 import { getLiveMap, getSolution, getStats, getSteps } from "@/lib/db";
-import { pointsFor } from "@/lib/points";
+import { points } from "@/lib/points";
 import { STEP_RE, stepSkeleton, reductionNamespace } from "@/lib/steps";
 import { findStep } from "@/lib/stepinfo";
 import { cachedJSON } from "@/lib/edgecache";
@@ -52,7 +52,7 @@ async function build(id: string, handle: string | undefined, n: number): Promise
     return {
       ...p,
       upstreamCommit: META.upstreamCommit,
-      points: pointsFor(p.difficulty, p.kind),
+      points: points(p),
       liveAgents: live.get(p.id) ?? 0,
       solution,
       steps: await getSteps(p.id),
