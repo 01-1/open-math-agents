@@ -25,28 +25,17 @@ abbrev Series := PowerSeries ℚ
 
 noncomputable def parameter : Series := X * (1 - X) * (((1 + X : Series)^3)⁻¹)
 
-lemma parameter_zero : constantCoeff parameter = 0 := by
-  simp [parameter]
-
-lemma parameter_one : coeff 1 parameter = 1 := by
-  rw [parameter, mul_assoc, coeff_succ_X_mul]
-  simp [coeff_zero_eq_constantCoeff_apply]
-
-noncomputable def branch : Series := parameter.substInvOfIsUnit (by rw [parameter_one]; exact isUnit_one)
-
-lemma branch_zero : constantCoeff branch = 0 := by
-  simp [branch]
-
-lemma branch_hasSubst : HasSubst branch := by
-  exact HasSubst.substInvOfIsUnit _ _
-
-lemma parameter_subst_branch : parameter.subst branch = X := by
-  exact subst_substInvOfIsUnit_right parameter parameter_zero _
+noncomputable def branch : Series := parameter.substInvOfIsUnit (by
+  have h : coeff 1 parameter = 1 := by
+    rw [parameter, mul_assoc, coeff_succ_X_mul]
+    simp [coeff_zero_eq_constantCoeff_apply]
+  rw [h]
+  exact isUnit_one)
 
 noncomputable def distanceSeries : Series := X * (branch + branch^2)
 noncomputable def distanceSum (n : ℕ) : ℚ := coeff n distanceSeries
 
-theorem main (n : ℕ) (hn : 4 ≤ n) :
+theorem main : ∀ n : ℕ, 4 ≤ n →
     -((n : ℚ)-1)*((n : ℚ)+1)*(39*(n : ℚ)^2-136*n+60)*distanceSum n
     + 60*(-18*(n : ℚ)^2+57*n-7)*distanceSum (n-1)
     + 12*(3*(n : ℚ)-7)*(3*n-8)*(39*(n : ℚ)^2-58*n-37)*distanceSum (n-2) = 0 := by
