@@ -2,8 +2,8 @@ import OMAReductions.R_SumnerUniversalTournamentConjecture_sumner_conjecture_R1_
 
 /-!
 Step SumnerUniversalTournamentConjecture.sumner_conjecture.R1.H3.R1.H3.R2.H1:
-every path-heart oriented tree (a directed path heart of any length, every path vertex with a
-neighbour off the path) embeds in every tournament on 2n - 2 vertices. Proved in the reduction
+every oriented tree with a directed-path heart whose sink/source count satisfies
+s⁺ + s⁻ ≤ n + a + b (see the reduction) embeds in every tournament on 2n - 2 vertices. Proved in the reduction
 file itself (`embeds_path_heart`, median order + greedy interval embeddings).
 Credit: @Stefano299
 -/
