@@ -365,6 +365,12 @@ private theorem envelope_of_absence (P : Finset ℕ)
   · decide
   · exact (h602143 pP).elim
 
+private theorem unit_factor_ge_one (p : ℕ) : (1 : ℚ) ≤ 1 + 1 / (p : ℚ) :=
+  le_add_of_nonneg_right (by positivity)
+
+private theorem unit_factor_nonneg (p : ℕ) : (0 : ℚ) ≤ 1 + 1 / (p : ℚ) :=
+  zero_le_one.trans (unit_factor_ge_one p)
+
 /-- The table, two single-use successor factors, and the large-prime tail force the Mersenne prime 8191. -/
 theorem forced_8191 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hu : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=257)
@@ -414,7 +420,7 @@ theorem forced_8191 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   change 1-46/1000000 ≤ ∏ p ∈ Q, v p at loss
   have cap : (∏ p ∈ S, u p) ≤ 199989/100000 := calc
     _ ≤ ∏ p ∈ envelope, u p := Finset.prod_le_prod_of_subset_of_one_le cover
-      (fun p _ => by dsimp [u]; positivity) (fun p _ _ => by dsimp [u]; linarith [show (0:ℚ) ≤ 1/p by positivity])
+      (fun p _ => unit_factor_nonneg p) (fun p _ _ => unit_factor_ge_one p)
     _ ≤ _ := by decide +kernel
   have eq := balance_q hp (by positivity : 0 < 257^e) E
   have seed : ((1+257^e:ℕ):ℚ)/((257^e:ℕ):ℚ) = 1+1/(257:ℚ)^e := by
@@ -449,7 +455,7 @@ theorem forced_8191 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     · linarith only [one_div_le_one_div_of_le (by norm_num : (0:ℚ)<100000000) mcap]
     · linarith only [one_div_le_one_div_of_le (by norm_num : (0:ℚ)<100000000) ecap]
   have hi : t*(∏ p ∈ S,u p) ≤ (1+1/100000000:ℚ)^2*(199989/100000) :=
-    mul_le_mul tcap cap (Finset.prod_nonneg (fun p _ => by dsimp [u]; positivity)) (by norm_num)
+    mul_le_mul tcap cap (Finset.prod_nonneg (fun p _ => unit_factor_nonneg p)) (by norm_num)
   linarith only [loss,scaled,hi]
 
 /-- A small supplier of 8191, with both possible values listed explicitly. -/
