@@ -462,7 +462,7 @@ private theorem fibonacci_obstructions (F : Nat → Nat) (F0 : F 0 = 0) (F1 : F 
       obtain ⟨i,_,rfl⟩ := List.mem_map.mp hv
       exact inside i
     have bound := nd.length_le_of_subset subset
-    simp [indices,size] at bound
+    simp only [indices,List.length_map,List.length_range,size] at bound
     omega
 
   have earlier_hit {n r : Nat} (pos : 0 < r) (small : r≤n) (ret : Returns n r)
