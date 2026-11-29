@@ -2,8 +2,9 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H2_R1_H2_
 
 /-! The shared supplier of 613 and 967 is incompatible with unitary balance. -/
 
--- Credit: @Aryan-Poonacha. Builds on the Graham path lemmas of @adammcarter,
--- the finite-fiber estimate of @CBaquero and the shared-supplier split of @cbastean.
+-- Graham (1989) supplies the path-product method. We use the imported master_gen, facts,
+-- split_estimate and finite_fiber lemmas, z11_61_31 (desk notes 90767 and 94530),
+-- and the shared-supplier split and lower bound in #56292.
 namespace SharedDonor
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H2_R1_H2_R2 (split_estimate)
