@@ -2,13 +2,6 @@ import OMAStatements.S_oeis_a270130
 
 namespace OMA.S_oeis_a270130
 
-
-
-
-
-
-
-
 /-! ## A finite certificate: stages `0..6` on the window `[-6, 6]²` -/
 
 /-- The background (the state of every cell far from the origin). -/
@@ -115,8 +108,6 @@ def stages : List (Bool × List ℕ) :=
     (true, [8191, 8191, 8191, 8191, 8191, 8191, 8191, 8191, 8191, 8191, 8191, 8191, 8191]),
     (false, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])]
 
-
-
 /-! ## The periodic regime: the window border shows the background -/
 
 def borderOK (s : Bool × List ℕ) : Bool :=
@@ -155,7 +146,6 @@ lemma step_border (t : ℕ) (s s' : Bool × List ℕ) (hs : ∀ p, state t p = d
     rw [hs, show (fun q => state t q) = decode s from funext hs, hp, countP_const p _ s.1 hn]
     unfold decode
     rw [if_neg hw, hbg]
-
 
 lemma stages_ok : initOK (stages.getD 0 default) = true ∧
     (∀ t < 6, stepOK (stages.getD t default) (stages.getD (t + 1) default) = true) ∧
@@ -207,7 +197,6 @@ lemma state_eq (t : ℕ) : state t = sim t := by
   · exact (certified t (by omega)).2 p
   · obtain ⟨m, rfl⟩ : ∃ m, t = 4 + m := ⟨t - 4, by omega⟩
     rw [periodic_all m p, Nat.add_sub_cancel_left]
-
 
 /-- The background bit shown at time `t ≥ 4`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (4 + (t - 4) % 2) default).1
@@ -296,9 +285,6 @@ lemma cnt_eq (n : ℕ) (hn : 6 ≤ n) :
   push_cast
   ring
 
-
-
-
 lemma cntn1 (n : ℕ) (h1 : 6 ≤ n) (h2 : n % 2 = 1) :
     (cnt n : ℚ) = 1 * (2 * (n : ℚ) + 1) ^ 2 + (0 : ℚ) := by
   have hk : 4 + (n - 4) % 2 = 5 := by omega
@@ -316,7 +302,6 @@ lemma cntn1 (n : ℕ) (h1 : 6 ≤ n) (h2 : n % 2 = 1) :
   rw [hc, h]
   push_cast
   ring
-
 
 lemma cfn0 (n : ℕ) (h1 : 3 ≤ n) (h2 : n % 1 = 0) :
     (a n : ℚ) = 1 * (2 * (2 : ℚ) ^ n - 1) ^ 2 + (0 : ℚ) := by
@@ -363,7 +348,6 @@ theorem closed0 (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = ((((4 : ℚ) * ((4 : �
     push_cast at c0 ⊢
     linear_combination (1 / (1 : ℚ)) * c0
 
-
 /-- a(n) = 7*a(n-1)-14*a(n-2)+8*a(n-3) for n>5 -/
 theorem recurrence1 (n : ℕ) (hn : 6 ≤ n) : (a n : ℤ) = ((((7 : ℤ) * (a (n - 1) : ℤ)) - ((14 : ℤ) * (a (n - 2) : ℤ))) + ((8 : ℤ) * (a (n - 3) : ℤ))) := by
   rcases Nat.lt_or_ge n 6 with hlt | hge
@@ -380,7 +364,6 @@ theorem recurrence1 (n : ℕ) (hn : 6 ≤ n) : (a n : ℤ) = ((((7 : ℤ) * (a (
     try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c1 c2 c3 ⊢
     push_cast at c0 c1 c2 c3 ⊢
     linear_combination (1 / (1 : ℚ)) * c0 + (-((7 : ℚ)) / (1 : ℚ)) * c1 + (-((-14 : ℚ)) / (1 : ℚ)) * c2 + (-((8 : ℚ)) / (1 : ℚ)) * c3
-
 
 lemma gfrec2 (n : ℕ) (hn : 6 ≤ n) : (a n : ℚ) = ((7 : ℚ)) * (a (n - 1) : ℚ) + ((-14 : ℚ)) * (a (n - 2) : ℚ) + ((8 : ℚ)) * (a (n - 3) : ℚ) := by
   rcases Nat.lt_or_ge n 6 with hlt | hge
@@ -417,15 +400,9 @@ theorem gf2 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1-3*X+30*X ^ 2-35*X ^ 3-
       linear_combination ((1 : ℚ)) * hr
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
-
-open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-
-
 /-! ## The statement's definitions and the bridge -/
 
 open PowerSeries
-
 
 /-- The site's problem, as stated in `main`. -/
 theorem conj :
