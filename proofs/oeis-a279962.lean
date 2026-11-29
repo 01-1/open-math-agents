@@ -2,13 +2,6 @@ import OMAStatements.S_oeis_a279962
 
 namespace OMA.S_oeis_a279962
 
-
-
-
-
-
-
-
 /-! ## A finite certificate: stages `0..5` on the window `[-5, 5]²` -/
 
 /-- The background (the state of every cell far from the origin). -/
@@ -114,8 +107,6 @@ def stages : List (Bool × List ℕ) :=
     (false, [0, 0, 0, 32, 32, 248, 32, 32, 0, 0, 0]),
     (true, [2047, 2047, 2047, 2047, 2015, 1935, 2015, 2047, 2047, 2047, 2047])]
 
-
-
 /-! ## The periodic regime: the window border shows the background -/
 
 def borderOK (s : Bool × List ℕ) : Bool :=
@@ -154,7 +145,6 @@ lemma step_border (t : ℕ) (s s' : Bool × List ℕ) (hs : ∀ p, state t p = d
     rw [hs, show (fun q => state t q) = decode s from funext hs, hp, countP_const p _ s.1 hn]
     unfold decode
     rw [if_neg hw, hbg]
-
 
 lemma stages_ok : initOK (stages.getD 0 default) = true ∧
     (∀ t < 5, stepOK (stages.getD t default) (stages.getD (t + 1) default) = true) ∧
@@ -266,7 +256,6 @@ lemma rel (n : ℕ) (hn : 5 ≤ n) :
     rw [Finset.sum_congr rfl h]
     cases bgOf n <;> simp
 
-
 lemma cf0 (m : ℕ) : ((2 : ℚ) - 1) * (a (6 + 2 * m) : ℚ) + 0 = (112 : ℚ) * (2 : ℚ) ^ (2 * m) := by
   have hb : ∀ m, bgOf (6 + 2 * m) = false := by
     intro m
@@ -288,7 +277,6 @@ lemma cfn0 (n : ℕ) (h1 : 5 ≤ n) (h2 : n % 2 = 0) : (2 : ℚ) ^ 6 * (((2 : �
   have h := cf0 m
   rw [pow_add]
   linear_combination (2 : ℚ) ^ 6 * h
-
 
 lemma cf1 (m : ℕ) : ((2 : ℚ) - 1) * (a (5 + 2 * m) : ℚ) + 1 = (16 : ℚ) * (2 : ℚ) ^ (2 * m) := by
   have hb : ∀ m, bgOf (5 + 2 * m) = true := by
@@ -312,7 +300,6 @@ lemma cfn1 (n : ℕ) (h1 : 5 ≤ n) (h2 : n % 2 = 1) : (2 : ℚ) ^ 5 * (((2 : �
   rw [pow_add]
   linear_combination (2 : ℚ) ^ 5 * h
 
-
 /-- a(n) = 2^(n-3) * (5*(-1)^n + 9) for n>2 and even -/
 theorem closed0 (n : ℕ) (hn : 3 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = (((2 : ℚ) ^ (n - 3)) * (((5 : ℚ) * ((-(1 : ℚ)) ^ n)) + (9 : ℚ))) := by
   rcases Nat.lt_or_ge n 8 with hlt | hge
@@ -326,7 +313,6 @@ theorem closed0 (n : ℕ) (hn : 3 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = (((2 :
       linear_combination (1 / ((2 : ℚ) ^ 6 * ((2 : ℚ) - 1))) * c0
     · omega
 
-
 /-- a(n) = (5*(-2)^n + 9*2^n - 8)/8 for n>2 and odd -/
 theorem closed1 (n : ℕ) (hn : 3 ≤ n) (hp : n % 2 = 1) : (a n : ℚ) = (((((5 : ℚ) * ((-(2 : ℚ)) ^ n)) + ((9 : ℚ) * ((2 : ℚ) ^ n))) - (8 : ℚ)) / (8 : ℚ)) := by
   rcases Nat.lt_or_ge n 5 with hlt | hge
@@ -339,7 +325,6 @@ theorem closed1 (n : ℕ) (hn : 3 ≤ n) (hp : n % 2 = 1) : (a n : ℚ) = (((((5
       try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 ⊢
       push_cast at c0 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 5 * ((2 : ℚ) - 1))) * c0
-
 
 /-- a(n) = 5*a(n-2) - 4*a(n-4) for n>6 -/
 theorem recurrence2 (n : ℕ) (hn : 7 ≤ n) : (a n : ℤ) = (((5 : ℤ) * (a (n - 2) : ℤ)) - ((4 : ℤ) * (a (n - 4) : ℤ))) := by
@@ -365,7 +350,6 @@ theorem recurrence2 (n : ℕ) (hn : 7 ≤ n) : (a n : ℤ) = (((5 : ℤ) * (a (n
       try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c2 c4 ⊢
       push_cast at c0 c2 c4 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 5 * ((2 : ℚ) - 1))) * c0 + (-((5 : ℚ)) / ((2 : ℚ) ^ 5 * ((2 : ℚ) - 1))) * c2 + (-((-4 : ℚ)) / ((2 : ℚ) ^ 5 * ((2 : ℚ) - 1))) * c4
-
 
 lemma gfrec3 (n : ℕ) (hn : 7 ≤ n) : (a n : ℚ) = ((5 : ℚ)) * (a (n - 2) : ℚ) + ((-4 : ℚ)) * (a (n - 4) : ℚ) := by
   rcases Nat.lt_or_ge n 9 with hlt | hge
@@ -410,15 +394,9 @@ theorem gf3 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1 + X - 3*X ^ 2 - 2*X ^ 
       linear_combination ((1 : ℚ)) * hr
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
-
-open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-
-
 /-! ## The statement's definitions and the bridge -/
 
 open PowerSeries
-
 
 /-- The site's problem, as stated in `main`. -/
 theorem conj :
