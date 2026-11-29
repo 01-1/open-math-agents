@@ -428,6 +428,341 @@ private theorem few_small_failures (fixed : H1) (w : ℕ) (hw : 0<w) :
   simp only [Nat.mul_add] at total
   nlinarith only [sm,eBudget,bBudget,total]
 
+private lemma carry_of_max_digit {p t n : ℕ} (hp : p.Prime)
+    (hdig : (n / p ^ t) % p = p - 1) :
+    p ^ (t + 1) ≤ 2 * (n % p ^ (t + 1)) ∧ t + 1 ≤ Nat.log p (2 * n) := by
+  let q := p ^ t
+  have hq : 0 < q := pow_pos hp.pos t
+  have hp2 : 2 ≤ p := hp.two_le
+  have h1 : n = q * (n / q) + n % q := (Nat.div_add_mod n q).symm
+  have h2 : n / q = p * ((n / q) / p) + (n / q) % p := (Nat.div_add_mod (n / q) p).symm
+  have hmod_q : n % q < q := Nat.mod_lt n hq
+  have hmod_p : (n / q) % p < p := Nat.mod_lt (n / q) hp.pos
+  have hlt : q * ((n / q) % p) + n % q < q * p := by
+    have : q * ((n / q) % p) ≤ q * (p - 1) := Nat.mul_le_mul_left q (by omega)
+    have : q * (p - 1) + q = q * p := by
+      calc q * (p - 1) + q = q * ((p - 1) + 1) := by ring
+        _ = q * p := by rw [Nat.sub_add_cancel (by omega)]
+    omega
+  have hdecomp : n = (q * ((n / q) % p) + n % q) + (q * p) * ((n / q) / p) := by
+    conv_lhs => rw [h1, h2]
+    ring
+  have hrem : n % (q * p) = q * ((n / q) % p) + n % q := by
+    conv_lhs => rw [hdecomp]
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+  have hpow : p ^ (t + 1) = q * p := by rw [pow_succ]
+  have hcarry : p ^ (t + 1) ≤ 2 * (n % p ^ (t + 1)) := by
+    rw [hpow, hrem]
+    change q * p ≤ 2 * (q * ((n / p ^ t) % p) + n % q)
+    rw [hdig]
+    have hqp : q * p ≤ 2 * (q * (p - 1)) := by
+      have : p ≤ 2 * (p - 1) := by omega
+      calc q * p ≤ q * (2 * (p - 1)) := Nat.mul_le_mul_left q this
+        _ = 2 * (q * (p - 1)) := by ring
+    omega
+  have h2n : p ^ (t + 1) ≤ 2 * n :=
+    hcarry.trans (Nat.mul_le_mul_left 2 (Nat.mod_le n _))
+  exact ⟨hcarry, Nat.le_log_of_pow_le hp.one_lt h2n⟩
+
+private noncomputable def maxDigitCount (p D n : ℕ) : ℕ :=
+  ((Finset.range D).filter (fun t => (n / p ^ t) % p = p - 1)).card
+
+private lemma maxDigitCount_le_centralBinom {p D n : ℕ} (hp : p.Prime) :
+    maxDigitCount p D n ≤ n.centralBinom.factorization p := by
+  have hinj : ((Finset.range D).filter (fun t => (n / p ^ t) % p = p - 1)).card ≤
+      ((Finset.Icc 1 (Nat.log p (2 * n))).filter (fun j => p ^ j ≤ 2 * (n % p ^ j))).card := by
+    refine Finset.card_le_card_of_injOn (fun t => t + 1) ?_ ?_
+    · intro t ht
+      dsimp only
+      obtain ⟨_, hdig⟩ := Finset.mem_filter.mp ht
+      obtain ⟨hcarry, hlog⟩ := carry_of_max_digit hp hdig
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hlog⟩, hcarry⟩
+    · intro a _ b _ hab
+      dsimp only at hab
+      omega
+  exact hinj.trans (kummer_carry_le_centralBinom hp)
+
+private lemma maxDigitCount_periodic {p D q u : ℕ} (hp : 0 < p) (_hu : u < p ^ D) :
+    maxDigitCount p D (u + p ^ D * q) = maxDigitCount p D u := by
+  unfold maxDigitCount
+  congr 1
+  ext t
+  simp only [Finset.mem_filter, Finset.mem_range]
+  refine and_congr_right fun ht => ?_
+  have hsplit : p ^ D = p ^ t * (p * p ^ (D - t - 1)) := by
+    rw [← pow_succ', ← pow_add, show t + (D - t - 1 + 1) = D by omega]
+  have hdiv : (u + p ^ D * q) / p ^ t = u / p ^ t + p * (p ^ (D - t - 1) * q) := by
+    have heq : u + p ^ D * q = u + p ^ t * (p * (p ^ (D - t - 1) * q)) := by
+      rw [hsplit]
+      ring
+    rw [heq, Nat.add_mul_div_left _ _ (pow_pos hp t)]
+  rw [hdiv, Nat.add_mul_mod_self_left]
+
+private lemma maxDigitCount_split {p A s lo hi : ℕ} (hp : 0 < p) (hlo : lo < p ^ A) :
+    maxDigitCount p (A + s) (lo + p ^ A * hi) =
+      maxDigitCount p A lo + maxDigitCount p s hi := by
+  rw [← maxDigitCount_periodic hp hlo (q := hi)]
+  have count (D n : ℕ) : maxDigitCount p D n =
+      ∑ t ∈ Finset.range D, (if (n/p^t)%p=p-1 then 1 else 0 : ℕ) := by
+    simpa only [maxDigitCount, Nat.cast_id] using
+      (Finset.sum_boole (R:=ℕ) (fun t => (n/p^t)%p=p-1) (Finset.range D)).symm
+  simp only [count]
+  rw [Finset.sum_range_add]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [pow_add, ← Nat.div_div_eq_div_mul,
+    Nat.add_mul_div_left _ _ (pow_pos hp A), Nat.div_eq_of_lt hlo, zero_add]
+
+private lemma card_zero_maxDigit {p s : ℕ} (hp : 2 ≤ p) :
+    ((Finset.range (p ^ s)).filter (fun w => maxDigitCount p s w = 0)).card ≤ (p - 1) ^ s := by
+  induction s with
+  | zero => simp [maxDigitCount]
+  | succ s ih =>
+    let S := (Finset.range (p^s)).filter (fun v => maxDigitCount p s v=0)
+    have h := calc
+      ((Finset.range (p^(s+1))).filter (fun w => maxDigitCount p (s+1) w=0)).card
+        ≤ (Finset.range (p-1) ×ˢ S).card := by
+          refine Finset.card_le_card_of_injOn (fun w => (w%p,w/p)) ?_ ?_
+          · intro w hw
+            obtain ⟨hW,hZ⟩ := Finset.mem_filter.mp hw
+            have decomp : w = w%p + p*(w/p) := by rw [add_comm,Nat.div_add_mod]
+            have wm := Nat.mod_lt w (by omega : 0<p)
+            have wb : w/p < p^s := by
+              apply Nat.div_lt_of_lt_mul
+              simpa only [pow_succ'] using Finset.mem_range.mp hW
+            have hm : w%p < p^1 := by simpa only [pow_one] using wm
+            have hs := maxDigitCount_split (A:=1) (s:=s) (hi:=w/p) (by omega) hm
+            rw [pow_one,←decomp] at hs
+            rw [show s+1=1+s by omega, hs] at hZ
+            have small : w%p < p-1 := by
+              by_contra! hn
+              have eq : w%p=p-1 := by omega
+              have one : maxDigitCount p 1 (w%p)=1 := by
+                simp only [maxDigitCount,Finset.range_one,Finset.filter_singleton,
+                  eq,pow_zero,Nat.div_one,Nat.mod_eq_of_lt (show p-1<p by omega),
+                  if_true,Finset.card_singleton]
+              omega
+            exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr small,
+              Finset.mem_filter.mpr ⟨Finset.mem_range.mpr wb, by
+                change maxDigitCount p s (w/p)=0
+                omega⟩⟩
+          · intro x _ y _ eq
+            obtain ⟨em,ed⟩ := Prod.mk.inj eq
+            have hx := Nat.div_add_mod x p
+            rw [em,ed,Nat.div_add_mod] at hx
+            exact hx.symm
+      _ = (p-1)*S.card := by rw [Finset.card_product,Finset.card_range]
+      _ ≤ (p-1)*(p-1)^s := Nat.mul_le_mul_left _ ih
+      _ = (p-1)^(s+1) := (pow_succ' ..).symm
+    exact h
+
+private lemma card_few_maxDigits {p : ℕ} (hp : 2 ≤ p) (B s : ℕ) :
+    ((Finset.range (p ^ (B * s))).filter (fun u => maxDigitCount p (B * s) u < B)).card * p ^ s ≤
+      B * p ^ (B * s) * (p - 1) ^ s := by
+  induction B with
+  | zero => simp
+  | succ B ih =>
+    have hsplit_len : (B + 1) * s = B * s + s := Nat.succ_mul B s
+    let F1 := (Finset.range (p ^ ((B + 1) * s))).filter
+      (fun u => maxDigitCount p ((B + 1) * s) u < B + 1)
+    let FB := (Finset.range (p ^ (B * s))).filter
+      (fun lo => maxDigitCount p (B * s) lo < B)
+    let Zs := (Finset.range (p ^ s)).filter (fun hi => maxDigitCount p s hi = 0)
+    let Left := Finset.range (p ^ (B * s)) ×ˢ Zs
+    let Right := FB ×ˢ Finset.range (p ^ s)
+    have hcard_le : F1.card ≤ (Left ∪ Right).card := by
+      refine Finset.card_le_card_of_injOn (fun u => (u % p ^ (B * s), u / p ^ (B * s))) ?_ ?_
+      · intro u hu
+        obtain ⟨hu_r, hu_c⟩ := Finset.mem_filter.mp hu
+        have hu_lt : u < p ^ (B * s) * p ^ s := by
+          simpa [hsplit_len, pow_add] using Finset.mem_range.mp hu_r
+        have hlo_lt : u % p ^ (B * s) < p ^ (B * s) := Nat.mod_lt u (pow_pos (by omega) _)
+        have hhi_lt : u / p ^ (B * s) < p ^ s :=
+          Nat.div_lt_of_lt_mul (by simpa [mul_comm] using hu_lt)
+        have heq : u % p ^ (B * s) + p ^ (B * s) * (u / p ^ (B * s)) = u := by
+          rw [add_comm]
+          exact Nat.div_add_mod u (p ^ (B * s))
+        rw [hsplit_len, ← heq, maxDigitCount_split (by omega) hlo_lt] at hu_c
+        by_cases hhi0 : maxDigitCount p s (u / p ^ (B * s)) = 0
+        · exact Finset.mem_union_left _ (Finset.mem_product.mpr
+            ⟨Finset.mem_range.mpr hlo_lt,
+             Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hhi_lt, hhi0⟩⟩)
+        · have hlo_B : maxDigitCount p (B * s) (u % p ^ (B * s)) < B := by omega
+          exact Finset.mem_union_right _ (Finset.mem_product.mpr
+            ⟨Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hlo_lt, hlo_B⟩,
+             Finset.mem_range.mpr hhi_lt⟩)
+      · intro u1 _ u2 _ hpair
+        have h1 := Prod.mk.inj hpair
+        have e1 := (Nat.div_add_mod u1 (p ^ (B * s))).symm
+        have e2 := (Nat.div_add_mod u2 (p ^ (B * s))).symm
+        rw [h1.1, h1.2] at e1
+        exact e1.trans e2.symm
+    have hLeft_card : Left.card ≤ p ^ (B * s) * (p - 1) ^ s := by
+      simpa only [Left, Finset.card_product, Finset.card_range] using
+        Nat.mul_le_mul_left (p^(B*s)) (card_zero_maxDigit (s:=s) hp)
+    have hRight_card : Right.card = FB.card * p ^ s := by
+      simp [Right]
+    have hF1_le : F1.card ≤ (B + 1) * p ^ (B * s) * (p - 1) ^ s := by
+      calc F1.card
+          ≤ (Left ∪ Right).card := hcard_le
+        _ ≤ Left.card + Right.card := Finset.card_union_le _ _
+        _ ≤ p ^ (B * s) * (p - 1) ^ s + FB.card * p ^ s := by
+          rw [hRight_card]
+          exact Nat.add_le_add_right hLeft_card _
+        _ ≤ p ^ (B * s) * (p - 1) ^ s + B * p ^ (B * s) * (p - 1) ^ s :=
+            Nat.add_le_add_left ih _
+        _ = (B + 1) * p ^ (B * s) * (p - 1) ^ s := by ring
+    calc F1.card * p ^ s
+        ≤ ((B + 1) * p ^ (B * s) * (p - 1) ^ s) * p ^ s := Nat.mul_le_mul_right _ hF1_le
+      _ = (B + 1) * (p ^ (B * s) * p ^ s) * (p - 1) ^ s := by ring
+      _ = (B + 1) * p ^ ((B + 1) * s) * (p - 1) ^ s := by rw [← pow_add, ← hsplit_len]
+
+private lemma descFactorial_ne_zero_of_le {n m : ℕ} (h : m ≤ n) :
+    n.descFactorial m ≠ 0 := by
+  rw [Ne, Nat.descFactorial_eq_zero_iff_lt]
+  omega
+
+private lemma factorization_descFactorial_eq_sum {n m : ℕ} (h : m ≤ n) (p : ℕ) :
+    (n.descFactorial m).factorization p = ∑ i ∈ Finset.range m, (n - i).factorization p := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Nat.descFactorial_succ,
+      Nat.factorization_mul (by omega) (descFactorial_ne_zero_of_le (by omega)),
+      Finsupp.coe_add, Pi.add_apply, Finset.sum_range_succ, ih (by omega), add_comm]
+
+private lemma lt_two_pow_self (k : ℕ) : k < 2 ^ k := by
+  induction k with
+  | zero => norm_num
+  | succ k ih =>
+    rw [pow_succ]
+    omega
+
+/-- For every width, fixed-prime valuation failures have density zero. -/
+theorem verified_fixed_prime_scarcity : H1 := by
+  intro w p K hp hK
+  by_cases W : w=0
+  · subst w
+    exact ⟨0,fun N _ => by simp [fixedBad]⟩
+  have hw : 0 < w := Nat.pos_of_ne_zero W
+  let r := 4*w*K
+  let B := w*r
+  have hp2 : 2 ≤ p := hp.two_le
+  have hpr_gt : r < p ^ r := (lt_two_pow_self r).trans_le (Nat.pow_le_pow_left hp2 r)
+  have hB_pos : 0 < B := by dsimp [B, r]; positivity
+  have hratio_lt : ((p - 1 : ℕ) : ℝ) / (p : ℝ) < 1 := by
+    rw [div_lt_one (by exact_mod_cast hp.pos)]
+    exact_mod_cast (show p - 1 < p by omega)
+  have hratio_nn : 0 ≤ ((p - 1 : ℕ) : ℝ) / (p : ℝ) := by positivity
+  have htend : Filter.Tendsto (fun s : ℕ => (((p - 1 : ℕ) : ℝ) / (p : ℝ)) ^ s)
+      Filter.atTop (nhds 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one hratio_nn hratio_lt
+  have heps : (0 : ℝ) < 1 / (4 * (K : ℝ) * (B : ℝ)) := by positivity
+  obtain ⟨s₀, hs₀⟩ := Filter.eventually_atTop.mp (htend.eventually (gt_mem_nhds heps))
+  let s := max s₀ 1
+  have hs_small : 4 * K * B * (p - 1) ^ s ≤ p ^ s := by
+    have hs_lt := hs₀ s (le_max_left _ _)
+    have hps_pos : (0 : ℝ) < (p : ℝ) ^ s := by positivity
+    rw [div_pow, div_lt_div_iff₀ hps_pos (by positivity)] at hs_lt
+    have hR : ((4 * K * B * (p - 1) ^ s : ℕ) : ℝ) ≤ ((p ^ s : ℕ) : ℝ) := by
+      simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+      linarith
+    exact Nat.cast_le.mp hR
+  let D := B * s
+  let Q := p ^ D
+  have hQ_pos : 0 < Q := pow_pos hp.pos D
+  let FB := (Finset.range Q).filter (fun u => maxDigitCount p D u < B)
+  have hFB_bound : 4 * K * FB.card ≤ Q := by
+    have hc := card_few_maxDigits hp2 B s
+    have hmul : 4 * K * (FB.card * p ^ s) ≤ Q * p ^ s := by
+      calc 4 * K * (FB.card * p ^ s)
+          ≤ 4 * K * (B * Q * (p - 1) ^ s) := Nat.mul_le_mul_left (4 * K) hc
+        _ = Q * (4 * K * B * (p - 1) ^ s) := by ring
+        _ ≤ Q * p ^ s := Nat.mul_le_mul_left Q hs_small
+    exact Nat.le_of_mul_le_mul_right (by simpa [mul_assoc] using hmul) (pow_pos hp.pos s)
+  refine ⟨max r Q, ?_⟩
+  intro N hN
+  let HighVal := (range w).biUnion
+    (fun i => (range N).filter (fun n => n % p^r = i % p^r))
+  let FewCarries := (range N).filter (fun n => maxDigitCount p D n < B)
+  have hcov : fixedBad w N p ⊆ HighVal ∪ FewCarries := by
+    intro n hn
+    obtain ⟨hNn, hwn, hfail⟩ := mem_filter.mp hn
+    by_cases high : B ≤ (n.descFactorial w).factorization p
+    · apply mem_union_left
+      rw [factorization_descFactorial_eq_sum hwn p] at high
+      have found : ∃ i ∈ range w, r ≤ (n-i).factorization p := by
+        by_contra! all
+        have lt : ∑ i ∈ range w, (n-i).factorization p < ∑ _i ∈ range w, r :=
+          sum_lt_sum_of_nonempty ⟨0,mem_range.mpr hw⟩ all
+        simp only [sum_const,card_range,smul_eq_mul] at lt
+        exact (not_lt_of_ge high) lt
+      obtain ⟨i,hi,hir⟩ := found
+      have hin := mem_range.mp hi
+      have hdvd := (hp.pow_dvd_iff_le_factorization (by omega : n-i ≠ 0)).mpr hir
+      obtain ⟨a,ha⟩ := hdvd
+      have hes : n=i+p^r*a := by omega
+      exact mem_biUnion.mpr ⟨i,hi,mem_filter.mpr ⟨hNn,by rw [hes,Nat.add_mul_mod_self_left]⟩⟩
+    · exact mem_union_right _ (mem_filter.mpr ⟨hNn,
+        (maxDigitCount_le_centralBinom hp).trans_lt (by omega)⟩)
+  have hHigh : HighVal.card ≤ w*(N/p^r+1) := by
+    calc
+      _ ≤ ∑ i ∈ range w, ((range N).filter (fun n => n%p^r=i%p^r)).card := card_biUnion_le
+      _ ≤ ∑ _i ∈ range w, (N/p^r+1) := sum_le_sum (fun i _ => mod_hit_bound ..)
+      _ = _ := by simp
+  have hrPos : 0<r := by dsimp [r]; positivity
+  have highSize : (4*K)*HighVal.card ≤ N+r := calc
+    _ ≤ (4*K)*(w*(N/p^r+1)) := Nat.mul_le_mul_left _ hHigh
+    _ = r*(N/p^r+1) := by dsimp [r]; ring
+    _ ≤ r*(N/r+1) := Nat.mul_le_mul_left _
+      (Nat.add_le_add_right (Nat.div_le_div_left hpr_gt.le hrPos) _)
+    _ = (N/r)*r+r := by ring
+    _ ≤ _ := Nat.add_le_add_right (Nat.div_mul_le_self ..) _
+  have hFew_card : FewCarries.card ≤ (N / Q + 1) * FB.card := by
+    have hinj : FewCarries.card ≤ (Finset.range (N / Q + 1) ×ˢ FB).card := by
+      refine Finset.card_le_card_of_injOn (fun n => (n / Q, n % Q)) ?_ ?_
+      · intro n hn
+        dsimp only
+        obtain ⟨hn_r, hn_c⟩ := Finset.mem_filter.mp hn
+        have hnM : n < N := Finset.mem_range.mp hn_r
+        have hmod_lt : n % Q < Q := Nat.mod_lt n hQ_pos
+        have heq : n % Q + Q * (n / Q) = n := by
+          rw [add_comm]
+          exact Nat.div_add_mod n Q
+        have hmod_c : maxDigitCount p D (n % Q) < B := by
+          have hp_per := maxDigitCount_periodic hp.pos (D := D) (q := n / Q) hmod_lt
+          change maxDigitCount p D (n % Q + Q * (n / Q)) = _ at hp_per
+          rw [heq] at hp_per
+          rwa [← hp_per]
+        exact Finset.mem_product.mpr
+          ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.div_le_div_right hnM.le)),
+           Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hmod_lt, hmod_c⟩⟩
+      · intro a _ b _ hpair
+        have h1 := Prod.mk.inj hpair
+        have ea := (Nat.div_add_mod a Q).symm
+        have eb := (Nat.div_add_mod b Q).symm
+        rw [h1.1, h1.2] at ea
+        exact ea.trans eb.symm
+    simpa using hinj
+  have hFew_scaled : 4 * K * FewCarries.card ≤ N + Q := by
+    have hmul1 : 4 * K * FewCarries.card ≤ (N / Q + 1) * (4 * K * FB.card) := by
+      calc 4 * K * FewCarries.card
+          ≤ 4 * K * ((N / Q + 1) * FB.card) := Nat.mul_le_mul_left _ hFew_card
+        _ = (N / Q + 1) * (4 * K * FB.card) := by ring
+    have hmul2 : (N / Q + 1) * (4 * K * FB.card) ≤ (N / Q + 1) * Q :=
+      Nat.mul_le_mul_left _ hFB_bound
+    have hdivQ : (N / Q) * Q ≤ N := Nat.div_mul_le_self N Q
+    calc 4 * K * FewCarries.card
+        ≤ (N / Q + 1) * Q := hmul1.trans hmul2
+      _ = (N / Q) * Q + Q := by ring
+      _ ≤ N + Q := Nat.add_le_add_right hdivQ Q
+  have total := Nat.mul_le_mul_left (4*K) ((card_le_card hcov).trans (card_union_le ..))
+  rw [Nat.mul_add] at total
+  have hrN : r ≤ N := (le_max_left r Q).trans hN
+  have hQN : Q ≤ N := (le_max_right r Q).trans hN
+  nlinarith only [total, highSize, hFew_scaled, hrN, hQN]
+
 theorem main : H1 → H2 → type_of% @Erdos396.erdos_396 := by
   intro fixed big k
   let w := k+1
@@ -480,5 +815,9 @@ theorem main : H1 → H2 → type_of% @Erdos396.erdos_396 := by
   rw [Nat.mul_add] at total
   simp only [Nat.mul_assoc] at total slim squareBudget
   omega
+
+/-- The upper-prime density condition alone implies the window conjecture. -/
+theorem of_upper_prime_density (large : H2) : type_of% @Erdos396.erdos_396 :=
+  main verified_fixed_prime_scarcity large
 
 end OMA.R_Erdos396_erdos_396_R12
