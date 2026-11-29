@@ -44,16 +44,8 @@ theorem OMA.disproof : ¬ (type_of% @OeisA108864.conjecture) := by
     rw [ArithmeticFunction.sigma_one_apply, Nat.sum_divisors_eq_sum_properDivisors_add_self] at hσ
     omega
   have hn : A n := ⟨by decide, by rw [pdef _ (by omega) (by omega), hs]; decide⟩
-  let S : Finset ℕ :=
-    {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 18, 20, 21, 22, 24,
-      26, 28, 30, 32, 40, 42, 44, 50, 52, 60, 64, 68, 72, 110, 120, 126, 128, 130,
-      136, 144, 150, 152, 180, 184, 204, 228, 256, 315, 462, 496, 512, 528, 592,
-      656, 750, 884, 1012, 1024, 1155}
-  have hS : ∀ d ∈ S, d < n ∧ A d := by decide +kernel
-  have hc : 58 < Nat.count A n := by
-    rw [Nat.count_eq_card_filter_range]
-    exact lt_of_lt_of_le (by decide : 58 < S.card) <| Finset.card_le_card fun d hd =>
-      Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (hS d hd).1, (hS d hd).2⟩
+  have hsmall : 58 < Nat.count A 1156 := by decide +kernel
+  have hc := hsmall.trans_le (Nat.count_monotone A (by decide : 1156 ≤ n))
   have he := hall (Nat.count A n) hc
   rw [a, Nat.nth_count hn] at he
   exact (by decide : ¬Even n) he
