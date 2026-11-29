@@ -485,7 +485,7 @@ private theorem external_alternative {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect 
     apply Nat.dvd_of_mod_eq_zero
     calc f % 4096 = (f % 8192) % 4096 :=
            (Nat.mod_mod_of_dvd f (by decide : 4096 ∣ 8192)).symm
-         _ = 0 := by rw [residue]; decide
+         _ = 0 := by rw [residue]
   have joint : 4096*65537^4 ∣ f :=
     (by decide : Nat.Coprime 4096 (65537^4)).mul_dvd_of_dvd_of_dvd dblock tet
   have eqQ := split_balance hn pQ (by decide) h2 hF hQ
