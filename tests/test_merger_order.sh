@@ -41,6 +41,9 @@ echo 'use 1900000030' > "$control"; SPID[1]=$$
 review_order_mode; [[ $OMA_ORDER_MODE = observe ]]
 SLOT_TICKET[1]=$first; review_order_mode; [[ $OMA_ORDER_MODE = use ]]
 NOW=1900000030; review_order_mode; [[ $OMA_ORDER_MODE = off ]]
+declare -A SLOT_FAST=([1]=1)
+finish_trial_mode; [[ $OMA_ORDER_MODE = settle ]]
+unset 'SLOT_FAST[1]'; review_order_mode; finish_trial_mode; [[ $OMA_ORDER_MODE = off ]]
 
 # Recover the confirmed and provisional markers from an interrupted snapshot.
 ORDER_ROWS="$ROOT/review-rows"; mkdir "$ORDER_ROWS" "$ROOT/snapshot"

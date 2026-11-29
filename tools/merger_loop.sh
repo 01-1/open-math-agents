@@ -108,7 +108,7 @@ source "$ROOT/base/tools/merger_pick.sh" || exit 1
 ORDER_DIR=$(mktemp -d "$ROOT/merger-order.XXXXXXXX") || ORDER_DIR=""
 ORDER_ROWS="$ROOT/review-rows"; mkdir -p "$ORDER_ROWS" || ORDER_DIR=""
 ORDER_SEQ=0; ORDER_BROKEN=0; LAST_ORDER_RETRY=0
-declare -A SLOT_HEADS=() SLOT_TICKET=() SLOT_ROW=()
+declare -A SLOT_HEADS=() SLOT_TICKET=() SLOT_ROW=() SLOT_FAST=()
 wait_slots() { local i; for i in $(seq 1 "$SLOTS"); do [ -n "${SPID[$i]:-}" ] && wait "${SPID[$i]}" 2>/dev/null; SPID[$i]=""; done; }
 iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ; }
 nap() { local S=$1 L=$(( END - $(date -u +%s) )); [ "$S" -gt "$L" ] && S=$L; [ "$S" -gt 0 ] && sleep "$S"; return 0; }
@@ -252,7 +252,13 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
     mkdir -p "$W/artifact"; echo "$GREEN_PR" > "$W/artifact/pr.txt"; echo '{"verdict":"accepted","reason":""}' > "$W/artifact/verdict.json"
   elif [ "$MODE" = batch ]; then
     # a batch checker verdict, read from a trusted batch-check run by tools/batch_verdicts.sh (attempt 3: never re-run)
-    [ -s "$ROOT/batch/$ID/verdict.json" ] || return 0
+    if [ ! -s "$ROOT/batch/$ID/verdict.json" ]; then
+      # On a fresh runner the saved row can arrive before its trusted artifact.
+      # Let the ordinary batch poll hydrate the artifact and submit the row again.
+      rm -f "$ROOT/done/$ID.$ATT"
+      if [[ -n ${ORDER_ROW:-} ]]; then ORDER_RETRY=1; fi
+      return 0
+    fi
     cp -r "$ROOT/batch/$ID" "$W/artifact"
   elif ! gh run download "$ID" --repo "$REPO" -n verdict -D "$W/artifact" >/dev/null 2>&1; then
     # not finished yet (left the in-progress list for a re-run or a queue) or no artifact: look again later, twice at
@@ -299,6 +305,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   grep -qE 'REJECTED|already on main' "$W/log.txt" && echo "$PR" >> "$ROOT/rejected.txt"
   # A rejection: verdict_one.sh writes its reason to reason.txt (the grep above only sees what it prints; the verdict
   # itself goes to a comment). The pull request leaves the pending list and its reason is published (publish_pending).
+  if [ -e "$W/order_hold.flag" ]; then rm -f "$ROOT/done/$ID.$ATT"; return 0; fi
   if [ -s "$W/reason.txt" ]; then
     echo "$PR" >> "$ROOT/rejected.txt"
     jq -nc --argjson pr "$PR" --arg r "$(head -c 300 "$W/reason.txt")" '{pr: $pr, reason: $r}' >> "$ROOT/reasons.jsonl" 2>/dev/null || true
@@ -491,7 +498,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     [ "$DROPPED" -gt 0 ] && echo "$(date -u +%H:%M:%S) queue: dropped $DROPPED runs of closed pull requests, ${#QL[@]} left" >> "$ROOT/merger_out.txt"
   fi
   # every free slot takes the next item at once
-  review_order_mode
+  review_order_mode; finish_trial_mode
   if (( NOW - LAST_ORDER_RETRY >= 60 )) && [[ ! -e "$ROOT/budget_low" ]]; then
     LAST_ORDER_RETRY=$NOW
     if compgen -G "$ORDER_ROWS/[!.]*" >/dev/null; then
@@ -505,7 +512,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     if [[ -n ${SLOT_TICKET[$i]:-} ]]; then
       rm -f -- "${SLOT_TICKET[$i]}" "${SLOT_TICKET[$i]}.path" "${SLOT_TICKET[$i]}.path.tmp"
     fi
-    unset "SLOT_HEADS[$i]" "SLOT_TICKET[$i]" "SLOT_ROW[$i]"
+    unset "SLOT_HEADS[$i]" "SLOT_TICKET[$i]" "SLOT_ROW[$i]" "SLOT_FAST[$i]"
     [ "$QI" -lt "${#QL[@]}" ] && [ ! -e "$ROOT/budget_low" ] && [ "$BUSY" -lt "$(cat "$ROOT/slots_cap" 2>/dev/null || echo "$SLOTS")" ] || continue
     PICKED_HEAD=""
     if [[ "$OMA_ORDER_MODE" = use ]]; then pick_merger_row || continue; fi
@@ -528,6 +535,7 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     SLOT_ROW[$i]="$ID.$ATT"
     if [[ "$TRACK" = 1 ]]; then
       SLOT_TICKET[$i]=$OMA_ORDER_TICKET
+      if [[ "$OMA_ORDER_MODE" = use ]]; then SLOT_FAST[$i]=1; fi
       if [[ -n "$PICKED_HEAD" ]]; then SLOT_HEADS[$i]=$PICKED_HEAD; fi
       ordered_verdict "$ID" "$SHA" "$ATT" "$URL" "$OLD" "$i" "$CONC" "$TITLE" "${MODE:-}" & SPID[$i]=$!
       exec {ORDER_FD}>&-

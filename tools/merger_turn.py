@@ -2,8 +2,8 @@
 import fcntl
 import os
 import re
-import tempfile
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -108,7 +108,7 @@ if __name__ == "__main__":
         checkpoint(Path(sys.argv[2]), Path(sys.argv[3]))
     elif sys.argv[1] == "recover":
         recover(Path(sys.argv[2]), int(sys.argv[3]), set(sys.argv[4:]))
-    elif sys.argv[1] in ("observe", "use"):
+    elif sys.argv[1] in ("observe", "use", "settle"):
         wait_for_turn(sys.argv[1], Path(sys.argv[2]), sys.argv[3])
     else:
         raise SystemExit("unknown operation")

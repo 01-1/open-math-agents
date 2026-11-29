@@ -140,6 +140,12 @@ case "$VERDICT" in
       tick orderstart
       if ORDER_RESULT=$(python3 -I base/tools/merger_turn.py "$OMA_ORDER_MODE" "$OMA_ORDER_TICKET" "$FPATH"); then
         tick "order$ORDER_RESULT"
+        if [[ "$OMA_ORDER_MODE" != observe && "$ORDER_RESULT" != clear && -n ${GITHUB_WORKSPACE:-} ]]; then
+          HOLD="$GITHUB_WORKSPACE/base/tools/merger_hold.txt"
+          if [[ -s "$HOLD" ]] && grep -qx "$PR" <(sed 's/#.*//; s/[^0-9]//g' "$HOLD"); then
+            touch order_hold.flag; echo "held before merge"; exit 0
+          fi
+        fi
       elif [[ "$OMA_ORDER_MODE" = observe ]]; then tick orderunavailable
       else exit 1
       fi

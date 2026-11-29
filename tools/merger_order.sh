@@ -45,3 +45,16 @@ review_order_mode() {
     done
   fi
 }
+
+# New reviews stop coalescing on expiry. While a trial worker is still running,
+# continue to respect its turn on the same path without stopping other files.
+finish_trial_mode() {
+  if [[ "$OMA_ORDER_MODE" = off || "$OMA_ORDER_MODE" = observe ]]; then
+    local slot
+    for slot in "${!SLOT_FAST[@]}"; do
+      if [[ -n "${SPID[$slot]:-}" ]] && kill -0 "${SPID[$slot]}" 2>/dev/null; then
+        OMA_ORDER_MODE=settle; break
+      fi
+    done
+  fi
+}
