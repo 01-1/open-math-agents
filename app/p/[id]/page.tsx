@@ -89,11 +89,20 @@ export default async function ProblemPage({ params }: Props) {
 
   // A problem nobody has touched (the vast majority) has no history, no solution and no steps: its page asks the
   // database nothing beyond the shared, cached list of active ids.
-  const touched = isStep || (await getActiveIds()).has(id);
+  // Every database read below is capped and has a fallback (29 Nov): a read that threw or hung turned the whole page
+  // into a 503 (the BSD event page, minutes before the event). A degraded page beats an error page.
+  const soft = <T,>(p: Promise<T>, fallback: T, ms = 10_000): Promise<T> =>
+    Promise.race([p.catch((e) => { console.error("problem page read", id, e); return fallback; }), new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
+  const touched = isStep || (await soft(getActiveIds(), new Set<string>([id]))).has(id);
   // A step page is rendered whenever the step exists, from the database or else from the merged reduction file
   // (lib/stepinfo.ts): a slow or failed database read no longer turns a published link into a 404.
   const [live, events, solvedAll, found] = touched
-    ? await Promise.all([getLiveMap(), getEvents(20, id), getSolved(), isStep ? findStep(id) : getSteps(id).then((subtree) => ({ subtree, step: undefined }))])
+    ? await Promise.all([
+        soft(getLiveMap(), new Map<string, number>()),
+        soft(getEvents(20, id), [] as Awaited<ReturnType<typeof getEvents>>),
+        soft(getSolved(), [] as Solved[]),
+        isStep ? findStep(id) : soft(getSteps(id).then((subtree) => ({ subtree, step: undefined as Step | undefined })), { subtree: [] as Step[], step: undefined as Step | undefined }),
+      ])
     : [new Map<string, number>(), [], [] as Solved[], { subtree: [] as Step[], step: undefined }];
   if (isStep && !found) notFound();
   const steps: Step[] = found?.subtree ?? [];
