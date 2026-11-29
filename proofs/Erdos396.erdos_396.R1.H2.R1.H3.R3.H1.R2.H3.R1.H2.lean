@@ -1,15 +1,17 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1_H3_R3_H1_R2_H3_R1
 
-/-!
-# Bounded-prime failures in a consecutive run
 
-The single-prime digit count is due to @mijuny, commit
-f4bbf4a26a9d3aed5fa083a8292ce93629337ecd. The finite union over a run
-is from @kaleidoKurt's merged reduction #52826. Factorization at every
-nonprime is zero, so the bound permits all natural indices up to the cutoff.
+/-!
+# Weighted fixed-prime tests for finite families of affine forms
+
+The digit counts through the power bound are due to @mijuny, commit
+f4bbf4a26a9d3aed5fa083a8292ce93629337ecd. The fixed-prime run argument
+appears in @kaleidoKurt's merged reduction #52826. Here each row can use
+its own positive slope, offset, and required multiplicity. An arbitrary
+finite set of factorization indices may be tested simultaneously.
 -/
 
-namespace OMA.Erdos396FixedRun
+namespace OMA.Erdos396Affine
 open Finset
 open scoped Classical
 
@@ -308,12 +310,12 @@ private lemma lt_two_pow_self (k : ℕ) : k < 2 ^ k := by
     rw [pow_succ]
     omega
 
-private lemma single_prime_window_scarce {p L : ℕ} (hp : p.Prime) (hL : 0 < L) (K : ℕ) (hK : 0 < K) :
+private theorem single_prime_shift_scarce {p L u E : ℕ} (hp : p.Prime) (hL : 0 < L) (hu : u ≤ L) (hE : 0 < E) (K : ℕ) (hK : 0 < K) :
     ∃ M₀ : ℕ, ∀ N ≥ M₀,
       K * ((Finset.range N).filter (fun a =>
-        (a + L).centralBinom.factorization p < ((a + L).descFactorial L).factorization p)).card ≤ N := by
+        (a+u).centralBinom.factorization p < E * ((a + L).descFactorial L).factorization p)).card ≤ N := by
   let r := 4 * K * L
-  let B := L * r
+  let B := E * (L * r)
   have hp2 : 2 ≤ p := hp.two_le
   have hpr_gt : 4 * K * L < p ^ r :=
     (lt_two_pow_self r).trans_le (Nat.pow_le_pow_left hp2 r)
@@ -352,19 +354,19 @@ private lemma single_prime_window_scarce {p L : ℕ} (hp : p.Prime) (hL : 0 < L)
   intro N hN
   let M := N + L
   let Bad := (Finset.range N).filter (fun a =>
-    (a + L).centralBinom.factorization p < ((a + L).descFactorial L).factorization p)
+    (a+u).centralBinom.factorization p < E * ((a + L).descFactorial L).factorization p)
   let HighVal := (Finset.range L).biUnion
-    (fun i => (Finset.range M).filter (fun n => n % p ^ r = i % p ^ r))
+    (fun i => (Finset.range M).filter (fun n => n % p ^ r = (i+(p^r-(L-u))) % p ^ r))
   let FewCarries := (Finset.range M).filter (fun n => maxDigitCount p D n < B)
   have hBad_le : Bad.card ≤ HighVal.card + FewCarries.card := by
     have hinj : Bad.card ≤ (HighVal ∪ FewCarries).card := by
-      refine Finset.card_le_card_of_injOn (fun a => a + L) ?_ ?_
+      refine Finset.card_le_card_of_injOn (fun a => a+u) ?_ ?_
       · intro a ha
         dsimp only
         obtain ⟨ha_r, hlt_val⟩ := Finset.mem_filter.mp ha
         have haN : a < N := Finset.mem_range.mp ha_r
-        have hnM : a + L ∈ Finset.range M := Finset.mem_range.mpr (by dsimp [M]; omega)
-        by_cases hhigh : B ≤ ((a + L).descFactorial L).factorization p
+        have hnM : a+u ∈ Finset.range M := Finset.mem_range.mpr (by dsimp [M]; omega)
+        by_cases hhigh : B ≤ E*((a + L).descFactorial L).factorization p
         · rw [factorization_descFactorial_eq_sum (by omega) p] at hhigh
           have hex : ∃ i ∈ Finset.range L, r ≤ (a + L - i).factorization p := by
             by_contra! hall
@@ -373,18 +375,26 @@ private lemma single_prime_window_scarce {p L : ℕ} (hp : p.Prime) (hL : 0 < L)
               Finset.sum_lt_sum_of_nonempty (Finset.nonempty_range_iff.mpr hL.ne') fun i hi => hall i hi
             simp only [Finset.sum_const, Finset.card_range, smul_eq_mul] at hsum_lt
             dsimp [B] at hhigh
-            omega
+            exact (Nat.not_lt_of_ge hhigh) (Nat.mul_lt_mul_of_pos_left hsum_lt hE)
           obtain ⟨i, hiL, hir⟩ := hex
           have hi_lt : i < L := Finset.mem_range.mp hiL
           have hdvd : p ^ r ∣ a + L - i :=
             (hp.pow_dvd_iff_le_factorization (by omega)).mpr hir
           obtain ⟨c, hc⟩ := hdvd
           have hsum_eq : a + L = i + p ^ r * c := by omega
-          have hmod : (a + L) % p ^ r = i % p ^ r := by
+          have hq : L ≤ p^r := by
+            have := Nat.le_mul_of_pos_left L (show 0 < 4*K by positivity)
+            omega
+          have hmod₀ : (a+L) ≡ i [MOD p^r] := by
+            change (a+L) % p^r = i % p^r
             rw [hsum_eq, Nat.add_mul_mod_self_left]
+          have hmod := hmod₀.add_right (p^r-(L-u))
+          rw [show a+L+(p^r-(L-u))=a+u+p^r by omega] at hmod
+          change (a+u+p^r) % p^r = (i+(p^r-(L-u))) % p^r at hmod
+          rw [Nat.add_mod_right] at hmod
           exact Finset.mem_union_left _
             (Finset.mem_biUnion.mpr ⟨i, hiL, Finset.mem_filter.mpr ⟨hnM, hmod⟩⟩)
-        · have hfew : maxDigitCount p D (a + L) < B :=
+        · have hfew : maxDigitCount p D (a+u) < B :=
             (maxDigitCount_le_centralBinom hp).trans_lt (by omega)
           exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hnM, hfew⟩)
       · intro a _ b _ hab
@@ -395,10 +405,10 @@ private lemma single_prime_window_scarce {p L : ℕ} (hp : p.Prime) (hL : 0 < L)
     have h1 : HighVal.card ≤ L * (M / p ^ r + 1) := by
       calc HighVal.card
           ≤ ∑ i ∈ Finset.range L,
-              ((Finset.range M).filter (fun n => n % p ^ r = i % p ^ r)).card :=
+              ((Finset.range M).filter (fun n => n % p ^ r = (i+(p^r-(L-u))) % p ^ r)).card :=
             Finset.card_biUnion_le
         _ ≤ ∑ _i ∈ Finset.range L, (M / p ^ r + 1) :=
-            Finset.sum_le_sum fun i _ => mod_hit_bound M (p ^ r) (i % p ^ r)
+            Finset.sum_le_sum fun i _ => mod_hit_bound M (p ^ r) ((i+(p^r-(L-u))) % p ^ r)
         _ = L * (M / p ^ r + 1) := by simp
     have h2 : M / p ^ r ≤ M / (4 * K * L) :=
       Nat.div_le_div_left hpr_gt.le (by positivity)
@@ -457,74 +467,119 @@ private lemma single_prime_window_scarce {p L : ℕ} (hp : p.Prime) (hL : 0 < L)
     linarith [hmul_sum, hHigh_card, hFew_scaled, hN]
   exact Nat.le_of_mul_le_mul_left htotal4 (by decide : 0 < 4)
 
-private theorem fixed_run_rare : ∀ L d : ℕ, 0 < d → ∃ M : ℕ, ∀ N ≥ M,
-    d * ((Finset.range N).filter (fun a => ∃ i ∈ Finset.range L, ∃ p : ℕ, p.Prime ∧ p ≤ 2*L ∧
-      (a+i+1).centralBinom.factorization p < (a+i+1).factorization p)).card < N := by
-  classical
-  intro L d hd
-  let t := (Finset.range L) ×ˢ ((Finset.range (2*L+1)).filter Nat.Prime)
-  let K := 2 * (t.card+1) * d
-  have hK : 0 < K := by dsimp [K]; positivity
-  let bad (s : ℕ × ℕ) (N : ℕ) := (Finset.range N).filter (fun a =>
-    (a+s.1+1).centralBinom.factorization s.2 < (a+s.1+1).factorization s.2)
-  have rare (s : ℕ × ℕ) (hs : s ∈ t) : ∃ M, ∀ N ≥ M, K * (bad s N).card ≤ N := by
-    have hp := (Finset.mem_filter.mp (Finset.mem_product.mp hs).2).2
-    obtain ⟨M, hb⟩ := single_prime_window_scarce hp (L := s.1 + 1) (by omega) K hK
-    refine ⟨M, fun N hN => (Nat.mul_le_mul_left K (Finset.card_le_card ?_)).trans (hb N hN)⟩
-    intro a ha
-    obtain ⟨hN',h⟩ := Finset.mem_filter.mp ha
-    apply Finset.mem_filter.mpr
-    refine ⟨hN', ?_⟩
-    have hdvd : a+s.1+1 ∣ (a+s.1+1).descFactorial (s.1+1) := by
-      rw [Nat.succ_descFactorial_succ]
-      exact dvd_mul_right _ _
-    have hf := (Nat.factorization_le_iff_dvd (by omega : a+s.1+1 ≠ 0)
-      (Nat.descFactorial_pos.mpr (by omega : s.1+1 ≤ a+s.1+1)).ne').mpr hdvd s.2
-    simpa only [← Nat.add_assoc] using lt_of_lt_of_le h hf
-  let bound (s : ℕ × ℕ) := if h : s ∈ t then (rare s h).choose else 0
-  refine ⟨max 1 (t.sup bound), fun N hN => ?_⟩
-  let allbad := (Finset.range N).filter (fun a => ∃ i ∈ Finset.range L, ∃ p : ℕ, p.Prime ∧ p ≤ 2*L ∧
-    (a+i+1).centralBinom.factorization p < (a+i+1).factorization p)
-  have cover : allbad ⊆ t.biUnion (fun s => bad s N) := by
-    intro a ha
-    obtain ⟨han,i,hi,p,hp,hpl,hf⟩ := Finset.mem_filter.mp ha
-    exact Finset.mem_biUnion.mpr ⟨(i,p),Finset.mem_product.mpr ⟨hi,Finset.mem_filter.mpr
-      ⟨Finset.mem_range.mpr (by omega),hp⟩⟩,Finset.mem_filter.mpr ⟨han,hf⟩⟩
-  have sumle : ∑ s ∈ t, K * (bad s N).card ≤ ∑ _s ∈ t, N := by
-    apply Finset.sum_le_sum
-    intro s hs
-    have hM := (Finset.le_sup (f := bound) hs).trans ((le_max_right 1 _).trans hN)
-    simp only [bound, dif_pos hs] at hM
-    exact (rare s hs).choose_spec N hM
-  have total : K * allbad.card ≤ t.card*N := calc
-    _ ≤ K * (t.biUnion (fun s => bad s N)).card := Nat.mul_le_mul_left _ (Finset.card_le_card cover)
-    _ ≤ K * ∑ s ∈ t, (bad s N).card := Nat.mul_le_mul_left _ Finset.card_biUnion_le
-    _ = ∑ s ∈ t, K * (bad s N).card := Finset.mul_sum _ _ _
-    _ ≤ ∑ _s ∈ t, N := sumle
-    _ = t.card*N := by simp
-  have hscaled : (t.card+1) * (2 * (d * allbad.card)) ≤ (t.card+1)*N := calc
-    _ = K*allbad.card := by dsimp [K]; ring
-    _ ≤ t.card*N := total
-    _ ≤ _ := Nat.mul_le_mul_right _ (by omega)
-  have hhalf := Nat.le_of_mul_le_mul_left hscaled (by omega : 0 < t.card+1)
-  have hnpos := (le_max_left 1 (t.sup bound)).trans hN
-  change d * allbad.card < N
-  omega
+/-- The exceptional set has natural density zero, in integer counting form. -/
+def Scarce (P : ℕ → Prop) : Prop := ∀ D : ℕ, ∃ M : ℕ, ∀ N ≥ M,
+  D * ((range N).filter P).card ≤ N
 
-end OMA.Erdos396FixedRun
+private theorem scarce_mono {P Q : ℕ → Prop} (h : Scarce P) (sub : ∀ a, Q a → P a) :
+    Scarce Q := by
+  intro D
+  obtain ⟨M, hm⟩ := h D
+  refine ⟨M, fun N hN => (Nat.mul_le_mul_left _ (card_le_card ?_)).trans (hm N hN)⟩
+  intro a ha
+  simp only [mem_filter] at ha ⊢
+  exact ⟨ha.1,sub a ha.2⟩
+
+private theorem scarce_union {P Q : ℕ → Prop} (hp : Scarce P) (hq : Scarce Q) :
+    Scarce (fun a => P a ∨ Q a) := by
+  intro D
+  obtain ⟨M, hm⟩ := hp (2*D)
+  obtain ⟨T, ht⟩ := hq (2*D)
+  refine ⟨max M T, fun N hN => ?_⟩
+  have ha := hm N ((le_max_left ..).trans hN)
+  have hb := ht N ((le_max_right ..).trans hN)
+  have cover : (range N).filter (fun a => P a ∨ Q a) ⊆
+      (range N).filter P ∪ (range N).filter Q := by
+    intro a ha
+    simp only [mem_filter, mem_union] at ha ⊢
+    exact ha.2.elim (fun h => Or.inl ⟨ha.1,h⟩) (fun h => Or.inr ⟨ha.1,h⟩)
+  have hc := Nat.mul_le_mul_left D ((card_le_card cover).trans (card_union_le _ _))
+  rw [Nat.mul_add] at hc
+  rw [Nat.mul_assoc] at ha hb
+  have hh : D * ((range N).filter (fun a => P a ∨ Q a)).card ≤ N := by omega
+  convert hh using 1
+  congr 2
+  exact filter_congr_decidable _ _ _
+
+private theorem scarce_finset {ι : Type*} (s : Finset ι) (P : ι → ℕ → Prop)
+    (h : ∀ i ∈ s, Scarce (P i)) : Scarce (fun a => ∃ i ∈ s, P i a) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [Scarce]
+  | @insert i s hi ih =>
+    apply scarce_mono (scarce_union (h i (mem_insert_self ..)) (ih (fun j hj => h j (mem_insert_of_mem hj))))
+    rintro a ⟨j,hj,hP⟩
+    rcases mem_insert.mp hj with rfl | hj
+    · exact Or.inl hP
+    · exact Or.inr ⟨j,hj,hP⟩
+
+/-- Pullback under any fixed positive-slope affine map preserves density zero. -/
+theorem scarce_affine {P : ℕ → Prop} (h : Scarce P) (b r : ℕ) (hb : 0 < b) :
+    Scarce (fun a => P (b*a+r)) := by
+  intro D
+  let C := b+r+1
+  have hC : 0 < C := by dsimp [C]; omega
+  obtain ⟨M, hm⟩ := h (C*D)
+  refine ⟨max 1 M, fun N hN => ?_⟩
+  have hn : 1 ≤ N := (le_max_left ..).trans hN
+  have hM := (le_max_right 1 M).trans hN
+  have hv := hm (C*N) (hM.trans (Nat.le_mul_of_pos_left N hC))
+  have hin : ((range N).filter (fun a => P (b*a+r))).card ≤
+      ((range (C*N)).filter P).card := by
+    apply card_le_card_of_injOn (fun a => b*a+r)
+    · intro a ha
+      obtain ⟨ha, hh⟩ := mem_filter.mp ha
+      refine mem_filter.mpr ⟨mem_range.mpr ?_,hh⟩
+      dsimp [C]
+      have h₁ := Nat.mul_le_mul_left b (mem_range.mp ha).le
+      have h₂ := Nat.mul_le_mul_left (r+1) hn
+      nlinarith
+    · intro a _ a' _ he
+      dsimp only at he
+      exact Nat.eq_of_mul_eq_mul_left hb (Nat.add_right_cancel he)
+  have hscaled := (Nat.mul_le_mul_left (C*D) hin).trans hv
+  rw [Nat.mul_assoc] at hscaled
+  exact Nat.le_of_mul_le_mul_left hscaled hC
+
+private theorem weighted_prime (p E : ℕ) : Scarce (fun a =>
+    (a+1).centralBinom.factorization p < E*(a+1).factorization p) := by
+  by_cases hp : p.Prime
+  · intro D
+    obtain ⟨M, hm⟩ := single_prime_shift_scarce (L:=1) (u:=1) (E:=E+1)
+      hp (by decide) (by decide) (by omega) (D+1) (by omega)
+    refine ⟨M, fun N hN => le_trans ?_ (hm N hN)⟩
+    apply Nat.mul_le_mul (Nat.le_succ D)
+    apply card_le_card
+    intro a ha
+    simp only [mem_filter, Nat.descFactorial_one] at ha ⊢
+    exact ⟨ha.1, lt_of_lt_of_le ha.2 (Nat.mul_le_mul_right _ (Nat.le_succ E))⟩
+  · simp [Scarce, Nat.factorization_eq_zero_of_not_prime _ hp]
+
+/-- Simultaneous arbitrary finite affine forms, bounded factorization indices
+and independent exponent demands. Each slope is positive. -/
+theorem affine_weighted_fixed_primes {ι : Type*} (rows : Finset ι) (indices : Finset ℕ)
+    (slope offset weight : ι → ℕ) (hpos : ∀ i ∈ rows, 0 < slope i) :
+    Scarce (fun a => ∃ i ∈ rows, ∃ p ∈ indices,
+      (slope i*a+offset i+1).centralBinom.factorization p <
+        weight i * (slope i*a+offset i+1).factorization p) := by
+  apply scarce_finset
+  intro i hi
+  apply scarce_finset
+  intro p _
+  exact scarce_affine (weighted_prime p (weight i)) (slope i) (offset i) (hpos i hi)
+
+end OMA.Erdos396Affine
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H3_R3_H1_R2_H3_R1.H2 := by
   classical
   intro k D
-  obtain ⟨M, hm⟩ := OMA.Erdos396FixedRun.fixed_run_rare (k+2) (D+1) (by omega)
-  refine ⟨M, fun N hN => ?_⟩
-  apply le_trans _ (hm N hN).le
-  apply Nat.mul_le_mul (by omega : D ≤ D+1)
+  have h := OMA.Erdos396Affine.affine_weighted_fixed_primes (Finset.range (k+2))
+    (Finset.range (k+3)) (fun _ => 1) id (fun _ => 1) (by simp)
+  obtain ⟨M,hm⟩ := h D
+  refine ⟨M, fun N hN => le_trans ?_ (hm N hN)⟩
+  apply Nat.mul_le_mul_left
   apply Finset.card_le_card
   intro a ha
-  simp only [Finset.mem_filter] at ha ⊢
-  obtain ⟨haN, i, hi, p, hp, hf⟩ := ha
-  have hprime : p.Prime := by
-    by_contra h
-    simp only [Nat.factorization_eq_zero_of_not_prime _ h, lt_self_iff_false] at hf
-  exact ⟨haN, i, hi, p, hprime, by omega, hf⟩
+  simp only [Finset.mem_filter, Finset.mem_range, one_mul, id_eq] at ha ⊢
+  obtain ⟨haN,i,hi,p,hp,hf⟩ := ha
+  exact ⟨haN,i,hi,p,by omega,hf⟩
