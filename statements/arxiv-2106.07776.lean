@@ -14,6 +14,13 @@ k[A_m] tensor_{k[A_p]} k[A_n]. Its equivalence to the literal algebra-balanced
 tensor and its exterior actions belongs to the companion proof.
 All representatives below are data defined directly by finite tree recursion.
 No orbit-classification theorem is used in a definition.
+
+Author's disclaimer (Ian Xiao): Codex was used for ideation and Lean
+formalization. The companion proofs use machinery that I developed in
+Bimodule String Diagrams and the Generalized Mackey Decomposition:
+https://github.com/Alphabeta-Math/mackey-bimodule-diagrams-lean
+I take full responsibility for the correctness of the proofs and their
+formalization.
 -/
 
 noncomputable section
