@@ -1660,3 +1660,4 @@ theorem upq1052_main : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → 7 ≤ n.pri
 end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R2_H2_R3_H2_R2.H1 := OMA.Helpers.upq1052_main
+-- Re-run after the statement or reduction merged upstream.
