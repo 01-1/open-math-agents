@@ -154,21 +154,26 @@ private theorem R103_no823 {p : ℕ} (hp : p.Prime) (hd : 103 ∣ p + 1)
     rcases hp.eq_two_or_odd with h | h
     · exact absurd h hp2
     · omega
-  rcases child_cases (by omega) h2 (by norm_num) (by norm_num) hd hmin with ⟨i, hi⟩ | h
+  have hc := child_cases (by omega) h2 (by norm_num) (by norm_num) hd hmin
+  clear hd hmin
+  rcases hc with ⟨i, hi⟩ | h
   · have hi0 : 1 ≤ i := by
       by_contra hcon
       have hi_zero : i = 0 := by omega
       rw [hi_zero, pow_zero, mul_one] at hi
       omega
-    have hi7 : i < 7 := by
+    have hi_ub : i < 7 := by
       by_contra hcon
-      have : 2 ^ 7 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h1 : 2 ^ 7 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h2' : 103 * 2 ^ 7 ≤ 103 * 2 ^ i := Nat.mul_le_mul_left 103 h1
       omega
-    have hp_eq : p = 103 * 2 ^ i - 1 := by omega
-    subst hp_eq
-    interval_cases i <;> first | (norm_num at hne) | (norm_num at hp)
-  · omega
+    have hp_eq : p = 103 * 2 ^ i - 1 := by rw [← hi, Nat.add_sub_cancel]
+    clear hlt hi h2 hp2
+    interval_cases i
+    all_goals (rw [hp_eq] at hp hne; first | (norm_num at hne; done) | (norm_num at hp))
+  · clear h2 hp2; omega
 
+set_option maxHeartbeats 800000 in
 private theorem R823_ge131 {p z : ℕ} (hz : 131 ≤ z) (hp : p.Prime) (hd : 823 ∣ p + 1)
     (hmin : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ≠ z → c' ∣ p + 1 → 823 ≤ c') : 215625 ≤ p := by
   by_contra hlt
@@ -177,21 +182,25 @@ private theorem R823_ge131 {p z : ℕ} (hz : 131 ≤ z) (hp : p.Prime) (hd : 823
     rcases hp.eq_two_or_odd with h | h
     · exact absurd h hp2
     · omega
-  rcases child_cases_z (by omega) h2 (by norm_num) (by norm_num) hd hmin with ⟨i, hi⟩ | h | h
+  have hc := child_cases_z (by omega) h2 (by norm_num) (by norm_num) hd hmin
+  clear hd hmin
+  rcases hc with ⟨i, hi⟩ | h | h
   · have hi0 : 1 ≤ i := by
       by_contra hcon
       have hi_zero : i = 0 := by omega
       rw [hi_zero, pow_zero, mul_one] at hi
       omega
-    have hi9 : i < 9 := by
+    have hi_ub : i < 9 := by
       by_contra hcon
-      have : 2 ^ 9 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h1 : 2 ^ 9 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h2' : 823 * 2 ^ 9 ≤ 823 * 2 ^ i := Nat.mul_le_mul_left 823 h1
       omega
-    have hp_eq : p = 823 * 2 ^ i - 1 := by omega
-    subst hp_eq
-    interval_cases i <;> norm_num at hp
-  · omega
-  · omega
+    have hp_eq : p = 823 * 2 ^ i - 1 := by rw [← hi, Nat.add_sub_cancel]
+    clear hlt hi h2 hp2 hz
+    interval_cases i
+    all_goals (rw [hp_eq] at hp; norm_num at hp)
+  · clear h2 hp2; omega
+  · clear h2 hp2; omega
 
 theorem R397_199 {p : ℕ} (hp : p.Prime) (hd : 397 ∣ p + 1)
     (hmin : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ≠ 199 → c' ∣ p + 1 → 397 ≤ c') : 12703 ≤ p := by
@@ -201,21 +210,25 @@ theorem R397_199 {p : ℕ} (hp : p.Prime) (hd : 397 ∣ p + 1)
     rcases hp.eq_two_or_odd with h | h
     · exact absurd h hp2
     · omega
-  rcases child_cases_z (by omega) h2 (by norm_num) (by norm_num) hd hmin with ⟨i, hi⟩ | h | h
+  have hc := child_cases_z (by omega) h2 (by norm_num) (by norm_num) hd hmin
+  clear hd hmin
+  rcases hc with ⟨i, hi⟩ | h | h
   · have hi0 : 1 ≤ i := by
       by_contra hcon
       have hi_zero : i = 0 := by omega
       rw [hi_zero, pow_zero, mul_one] at hi
       omega
-    have hi5 : i < 5 := by
+    have hi_ub : i < 5 := by
       by_contra hcon
-      have : 2 ^ 5 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h1 : 2 ^ 5 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h2' : 397 * 2 ^ 5 ≤ 397 * 2 ^ i := Nat.mul_le_mul_left 397 h1
       omega
-    have hp_eq : p = 397 * 2 ^ i - 1 := by omega
-    subst hp_eq
-    interval_cases i <;> norm_num at hp
-  · omega
-  · omega
+    have hp_eq : p = 397 * 2 ^ i - 1 := by rw [← hi, Nat.add_sub_cancel]
+    clear hlt hi h2 hp2
+    interval_cases i
+    all_goals (rw [hp_eq] at hp; norm_num at hp)
+  · clear h2 hp2; omega
+  · clear h2 hp2; omega
 
 theorem R421_211 {p : ℕ} (hp : p.Prime) (hd : 421 ∣ p + 1)
     (hmin : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ≠ 211 → c' ∣ p + 1 → 421 ≤ c') : 53887 ≤ p := by
@@ -225,22 +238,27 @@ theorem R421_211 {p : ℕ} (hp : p.Prime) (hd : 421 ∣ p + 1)
     rcases hp.eq_two_or_odd with h | h
     · exact absurd h hp2
     · omega
-  rcases child_cases_z (by omega) h2 (by norm_num) (by norm_num) hd hmin with ⟨i, hi⟩ | h | h
+  have hc := child_cases_z (by omega) h2 (by norm_num) (by norm_num) hd hmin
+  clear hd hmin
+  rcases hc with ⟨i, hi⟩ | h | h
   · have hi0 : 1 ≤ i := by
       by_contra hcon
       have hi_zero : i = 0 := by omega
       rw [hi_zero, pow_zero, mul_one] at hi
       omega
-    have hi7 : i < 7 := by
+    have hi_ub : i < 7 := by
       by_contra hcon
-      have : 2 ^ 7 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h1 : 2 ^ 7 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h2' : 421 * 2 ^ 7 ≤ 421 * 2 ^ i := Nat.mul_le_mul_left 421 h1
       omega
-    have hp_eq : p = 421 * 2 ^ i - 1 := by omega
-    subst hp_eq
-    interval_cases i <;> norm_num at hp
-  · omega
-  · omega
+    have hp_eq : p = 421 * 2 ^ i - 1 := by rw [← hi, Nat.add_sub_cancel]
+    clear hlt hi h2 hp2
+    interval_cases i
+    all_goals (rw [hp_eq] at hp; norm_num at hp)
+  · clear h2 hp2; omega
+  · clear h2 hp2; omega
 
+set_option maxHeartbeats 800000 in
 theorem R457_229 {p : ℕ} (hp : p.Prime) (hd : 457 ∣ p + 1)
     (hmin : ∀ c' : ℕ, c'.Prime → c' ≠ 2 → c' ≠ 229 → c' ∣ p + 1 → 457 ≤ c') : 209305 ≤ p := by
   by_contra hlt
@@ -249,21 +267,25 @@ theorem R457_229 {p : ℕ} (hp : p.Prime) (hd : 457 ∣ p + 1)
     rcases hp.eq_two_or_odd with h | h
     · exact absurd h hp2
     · omega
-  rcases child_cases_z (by omega) h2 (by norm_num) (by norm_num) hd hmin with ⟨i, hi⟩ | h | h
+  have hc := child_cases_z (by omega) h2 (by norm_num) (by norm_num) hd hmin
+  clear hd hmin
+  rcases hc with ⟨i, hi⟩ | h | h
   · have hi0 : 1 ≤ i := by
       by_contra hcon
       have hi_zero : i = 0 := by omega
       rw [hi_zero, pow_zero, mul_one] at hi
       omega
-    have hi9 : i < 9 := by
+    have hi_ub : i < 9 := by
       by_contra hcon
-      have : 2 ^ 9 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h1 : 2 ^ 9 ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have h2' : 457 * 2 ^ 9 ≤ 457 * 2 ^ i := Nat.mul_le_mul_left 457 h1
       omega
-    have hp_eq : p = 457 * 2 ^ i - 1 := by omega
-    subst hp_eq
-    interval_cases i <;> norm_num at hp
-  · omega
-  · omega
+    have hp_eq : p = 457 * 2 ^ i - 1 := by rw [← hi, Nat.add_sub_cancel]
+    clear hlt hi h2 hp2
+    interval_cases i
+    all_goals (rw [hp_eq] at hp; norm_num at hp)
+  · clear h2 hp2; omega
+  · clear h2 hp2; omega
 
 private theorem master_leaf_q0 {m K K' q0 : ℕ} {N P : Finset ℕ} {R : ℚ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
@@ -545,7 +567,7 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
           by_cases e127 : p = 127
           · subst e127; exact absurd hp h127
           by_cases eq0 : p = q0
-          · subst eq0; rw [bq0e]; exact hbq0_B hp
+          · subst p; rw [bq0e]; exact hbq0_B hp
           rw [bd p e3 e5 e7 e13 e103 e823 e31 e127 eq0]; exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
         refine master_leaf_q0 hP hN hK hKK E hm β hB ?_ ?_ ?_
         · intro p hp c hc hd hmin hne
@@ -575,7 +597,7 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
           by_cases e127 : c = 127
           · subst e127; exact absurd hc h127
           by_cases eq0 : c = q0
-          · subst eq0; rw [bq0e]
+          · subst c; rw [bq0e]
             exact (mul_le_mul_of_nonneg_left (hB p hp).2 (by positivity)).trans (hbq0_step p hp hc hd hmin)
           exact absurd (bd c e3 e5 e7 e13 e103 e823 e31 e127 eq0) hne
         · refine ⟨by rw [b3]; norm_num, by rw [b7]; norm_num, by rw [b31]; norm_num,
@@ -629,7 +651,7 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
           by_cases e127 : p = 127
           · subst e127; exact absurd hp h127
           by_cases eq0 : p = q0
-          · subst eq0; rw [bq0e]; exact hbq0_B hp
+          · subst p; rw [bq0e]; exact hbq0_B hp
           rw [bd p e3 e5 e7 e13 e103 e31 e127 eq0]; exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
         refine master_leaf_q0 hP hN hK hKK E hm β hB ?_ ?_ ?_
         · intro p hp c hc hd hmin hne
@@ -657,7 +679,7 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
           by_cases e127 : c = 127
           · subst e127; exact absurd hc h127
           by_cases eq0 : c = q0
-          · subst eq0; rw [bq0e]
+          · subst c; rw [bq0e]
             exact (mul_le_mul_of_nonneg_left (hB p hp).2 (by positivity)).trans (hbq0_step p hp hc hd hmin)
           exact absurd (bd c e3 e5 e7 e13 e103 e31 e127 eq0) hne
         · refine ⟨by rw [b3]; norm_num, by rw [b7]; norm_num, by rw [b31]; norm_num,
@@ -709,7 +731,7 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
         by_cases e127 : p = 127
         · subst e127; rw [b127]; norm_num
         by_cases eq0 : p = q0
-        · subst eq0; rw [bq0e]; exact hbq0_B hp
+        · subst p; rw [bq0e]; exact hbq0_B hp
         rw [bd p e3 e5 e7 e13 e31 e127 eq0]; exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
       refine master_leaf_q0 hP hN hK hKK E hm β hB ?_ ?_ ?_
       · intro p hp c hc hd hmin hne
@@ -742,7 +764,7 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
               else hmin c' h1 h2 hcN h3)
           rw [b127]; exact step_ge (t := 32257) (by norm_num) hge (hB p hp).2 (by norm_num)
         by_cases eq0 : c = q0
-        · subst eq0; rw [bq0e]
+        · subst c; rw [bq0e]
           exact (mul_le_mul_of_nonneg_left (hB p hp).2 (by positivity)).trans (hbq0_step p hp hc hd hmin)
         exact absurd (bd c e3 e5 e7 e13 e31 e127 eq0) hne
       · refine ⟨by rw [b3]; norm_num, by rw [b7]; norm_num, by rw [b31]; norm_num,
@@ -783,7 +805,7 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
       by_cases e127 : p = 127
       · subst e127; rw [b127]; norm_num
       by_cases eq0 : p = q0
-      · subst eq0; rw [bq0e]; exact hbq0_B hp
+      · subst p; rw [bq0e]; exact hbq0_B hp
       rw [bd p e3 e5 e7 e127 eq0]; exact ⟨one_add_le_B (hP p hp).1.two_le, le_refl _⟩
     refine master_leaf_q0 hP hN hK hKK E hm β hB ?_ ?_ ?_
     · intro p hp c hc hd hmin hne
@@ -807,7 +829,7 @@ private theorem big_H1 {m K K' z q0 : ℕ} {P : Finset ℕ} {R bq0 : ℚ}
             else hmin c' h1 h2 hcN h3)
         rw [b127]; exact step_ge (t := 32257) (by norm_num) hge (hB p hp).2 (by norm_num)
       by_cases eq0 : c = q0
-      · subst eq0; rw [bq0e]
+      · subst c; rw [bq0e]
         exact (mul_le_mul_of_nonneg_left (hB p hp).2 (by positivity)).trans (hbq0_step p hp hc hd hmin)
       exact absurd (bd c e3 e5 e7 e127 eq0) hne
     · refine ⟨by rw [b3]; norm_num, by rw [b7]; norm_num, by rw [b31]; norm_num,
@@ -946,8 +968,7 @@ theorem le_nineteen_q0 {n z q0 t0 : ℕ} {R : ℚ} (h : Erdos1052.IsUnitaryPerfe
       have hge : t0 ≤ p := hRq0 p (hP p hp).1 hd
         (fun c' h1 h2 hne' h3 => hmin c' h1 h2 (fun hm => hne' (Finset.mem_singleton.mp hm)) h3)
       refine step_ge (t := t0) (by omega) hge (le_refl _) ?_
-      rw [he1]
-      exact le_refl _)
+      rw [he1])
     hBR
   have hLp : ∀ q ∈ L, q.Prime := fun q hq => (hP q (hLP hq)).1
   have hform : ∀ q ∈ L, ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ q + 1 = 2 ^ k * z ^ j := fun q hq =>
