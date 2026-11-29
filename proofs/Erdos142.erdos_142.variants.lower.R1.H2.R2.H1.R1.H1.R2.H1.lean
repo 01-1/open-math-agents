@@ -14,33 +14,33 @@ lemma af {A : Set ℕ} {k : ℕ} (hk : 1 < k) :
     A.IsAPOfLengthFree k ↔ ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ A := by
   have hk' : (1 : ℕ∞) < (k : ℕ∞) := by exact_mod_cast hk
   constructor
-  · rintro hA ⟨a, d, hd, hterms⟩
+  · rintro hA ⟨a, d, hd, tt⟩
     let f (i : ℕ) := a + i * d
     let T := (range k).image f
     have hf : Function.Injective f := fun i j hij =>
       Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel hij)
     have hT : ((T : Finset ℕ) : Set ℕ) = {a + n • d | (n : ℕ) (_ : n < (k : ℕ∞))} := by
       ext x; simp [T, f]
-    have hcard : T.card = k := by simp [T, card_image_of_injective _ hf]
-    have hsub : (T : Set ℕ) ⊆ A := by
+    have zc : T.card = k := by simp [T, card_image_of_injective _ hf]
+    have zs : (T : Set ℕ) ⊆ A := by
       intro x hx
       obtain ⟨i, hi, rfl⟩ := mem_image.1 hx
-      exact hterms i (mem_range.1 hi)
-    exact hk'.not_ge (hA _ hsub ⟨a, d, by simp [hcard], hT⟩)
-  · intro hno T hsub hT
-    obtain ⟨a, d, hcard, hterms⟩ := hT
-    have hmem (i : ℕ) (hi : i < k) : a + i * d ∈ T := by
-      rw [hterms]; exact ⟨i, by exact_mod_cast hi, by simp⟩
+      exact tt i (mem_range.1 hi)
+    exact hk'.not_ge (hA _ zs ⟨a, d, by simp [zc], hT⟩)
+  · intro hno T zs hT
+    obtain ⟨a, d, zc, tt⟩ := hT
+    have zm (i : ℕ) (hi : i < k) : a + i * d ∈ T := by
+      rw [tt]; exact ⟨i, by exact_mod_cast hi, by simp⟩
     have hd : 0 < d := by
       by_contra! h
       have he : d = 0 := Nat.eq_zero_of_le_zero h
       have hs : T = {a} := by
         apply Set.Subset.antisymm
-        · rw [hterms, he]; rintro _ ⟨i, -, rfl⟩; simp
-        · apply Set.singleton_subset_iff.2; simpa using hmem 0 (by omega)
-      rw [hs] at hcard
-      exact hk'.ne (by simpa using hcard)
-    exact (hno ⟨a, d, hd, fun i hi => hsub (hmem i hi)⟩).elim
+        · rw [tt, he]; rintro _ ⟨i, -, rfl⟩; simp
+        · apply Set.singleton_subset_iff.2; simpa using zm 0 (by omega)
+      rw [hs] at zc
+      exact hk'.ne (by simpa using zc)
+    exact (hno ⟨a, d, hd, fun i hi => zs (zm i hi)⟩).elim
 
 lemma em {k : ℕ} (hk : 1 < k) (N : ℕ) :
     ∃ S : Finset ℕ, S ⊆ Icc 1 N ∧ (S : Set ℕ).IsAPOfLengthFree k ∧
@@ -68,14 +68,14 @@ lemma cr {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Icc 1 N)
 
 lemma rm {k : ℕ} (hk : 1 < k) : Monotone (r k) := by
   intro M N hMN
-  obtain ⟨S, hS, hf, hcard⟩ := em hk M
-  rw [hcard]
+  obtain ⟨S, hS, hf, zc⟩ := em hk M
+  rw [zc]
   exact cr (hS.trans (Icc_subset_Icc_right hMN)) hf
 
 lemma ra {k : ℕ} (hk : 1 < k) (M N : ℕ) :
     r k (M + N) ≤ r k M + r k N := by
   classical
-  obtain ⟨S, hS, hf, hcard⟩ := em hk (M + N)
+  obtain ⟨S, hS, hf, zc⟩ := em hk (M + N)
   let L := S.filter (· ≤ M)
   let R := S.filter (fun x => ¬ x ≤ M)
   let U := (Icc 1 N).filter (fun x => M + x ∈ S)
@@ -108,26 +108,26 @@ lemma ra {k : ℕ} (hk : 1 < k) (M N : ℕ) :
     refine mem_filter.2 ⟨mem_Icc.2 ⟨by omega, by omega⟩, ?_⟩
     have hadd : M + (x - M) = x := by omega
     rwa [hadd]
-  have hpart : S.card = L.card + R.card :=
+  have zp : S.card = L.card + R.card :=
     (card_filter_add_card_filter_not (· ≤ M)).symm
   omega
 
 theorem rl {k q M N : ℕ} (hk : 2 ≤ k) (hN : N ≤ q * M) :
     r k N ≤ q * r k M := by
   have hk1 : 1 < k := by omega
-  have hmul : ∀ m : ℕ, r k (m * M) ≤ m * r k M := by
+  have zq : ∀ m : ℕ, r k (m * M) ≤ m * r k M := by
     intro m
     induction m with
     | zero =>
       simp
-      obtain ⟨S, hS, -, hcard⟩ := em hk1 0
+      obtain ⟨S, hS, -, zc⟩ := em hk1 0
       have hemp : S = ∅ := by
         ext x
         simp only [notMem_empty, iff_false]
         intro hx
         have := mem_Icc.1 (hS hx)
         omega
-      rw [hcard, hemp]
+      rw [zc, hemp]
       rfl
     | succ m ih =>
       calc
@@ -135,7 +135,7 @@ theorem rl {k q M N : ℕ} (hk : 2 ≤ k) (hN : N ≤ q * M) :
         _ ≤ r k (m * M) + r k M := ra hk1 (m * M) M
         _ ≤ m * r k M + r k M := Nat.add_le_add_right ih _
         _ = (m + 1) * r k M := by ring
-  exact (rm hk1 hN).trans (hmul q)
+  exact (rm hk1 hN).trans (zq q)
 
 end A
 
