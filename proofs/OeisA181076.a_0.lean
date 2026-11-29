@@ -1,7 +1,9 @@
 import FormalConjectures.OEIS.«181076»
 
+/-! The inner series has zero constant term, so only its zeroth power contributes. -/
+
 open PowerSeries OeisA181076
 
 theorem OMA.solution : type_of% @OeisA181076.a_0 := by
-  have h (f : ℕ → ℕ → ℤ) : constantCoeff (hannaLog f) = 0 := by simp [hannaLog]
-  rw [a, hannaExp, coeff_subst' (.of_constantCoeff_zero' (h _)), finsum_eq_single _ 0] <;> simp [h] <;> omega
+  rw [a, hannaExp, coeff_subst' ?_, finsum_eq_single _ 0] <;> simp_all [HasSubst, hannaLog]
+  rfl

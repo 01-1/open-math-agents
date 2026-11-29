@@ -58,10 +58,7 @@ lemma quad : (X - 2 * X ^ 2 + X ^ 3) * A ^ 2 + (2 * X - 1 - X ^ 2) * A +
       (1 + 6 * X - 16 * X ^ 2 + 8 * X ^ 3) =
       A ^ 2 * X ^ 1 - C (2 : ℤ) * (A ^ 2 * X ^ 2) + A ^ 2 * X ^ 3 + C (2 : ℤ) * (A * X ^ 1) - A -
         A * X ^ 2 + 1 + C (6 : ℤ) * X ^ 1 - C (16 : ℤ) * X ^ 2 + C (8 : ℤ) * X ^ 3 := by
-    rw [show (C (2 : ℤ) : ℤ⟦X⟧) = 2 from map_ofNat C 2,
-      show (C (6 : ℤ) : ℤ⟦X⟧) = 6 from map_ofNat C 6,
-      show (C (16 : ℤ) : ℤ⟦X⟧) = 16 from map_ofNat C 16,
-      show (C (8 : ℤ) : ℤ⟦X⟧) = 8 from map_ofNat C 8]
+    simp only [map_ofNat]
     ring
   rw [e]
   ext n
@@ -75,10 +72,7 @@ lemma quad : (X - 2 * X ^ 2 + X ^ 3) * A ^ 2 + (2 * X - 1 - X ^ 2) * A +
     have h2 := hr m
     rw [show m + 2 + 2 = m + 4 by omega, show m + 2 + 1 = m + 3 by omega] at h4
     rw [show m + 1 + 2 = m + 3 by omega, show m + 1 + 1 = m + 2 by omega] at h3
-    simp only [show 1 ≤ m + 4 by omega, show 2 ≤ m + 4 by omega, show 3 ≤ m + 4 by omega,
-      if_true, show m + 4 ≠ 0 by omega, if_false, show m + 4 - 1 = m + 3 by omega,
-      show m + 4 - 2 = m + 2 by omega, show m + 4 - 3 = m + 1 by omega,
-      show m + 3 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 1 ≠ 0 by omega]
+    simp only [if_true, if_false, Nat.reduceLeDiff, Nat.reduceEqDiff, Nat.reduceSubDiff]
     push_cast at h4 h3 h2
     linarith
 
@@ -137,46 +131,22 @@ theorem recurrence (n : ℕ) (hn : 5 ≤ n) :
         C (87 : ℤ) * (X * d⁄dX ℤ A * X ^ 3) - C (96 : ℤ) * (X * d⁄dX ℤ A * X ^ 4) +
         C (32 : ℤ) * (X * d⁄dX ℤ A * X ^ 5) + A - C (5 : ℤ) * (A * X ^ 1) +
         C (9 : ℤ) * (A * X ^ 2) - C (9 : ℤ) * (A * X ^ 3) := by
-    rw [show (C (7 : ℤ) : ℤ⟦X⟧) = 7 from map_ofNat C 7,
-      show (C (17 : ℤ) : ℤ⟦X⟧) = 17 from map_ofNat C 17,
-      show (C (87 : ℤ) : ℤ⟦X⟧) = 87 from map_ofNat C 87,
-      show (C (96 : ℤ) : ℤ⟦X⟧) = 96 from map_ofNat C 96,
-      show (C (32 : ℤ) : ℤ⟦X⟧) = 32 from map_ofNat C 32,
-      show (C (5 : ℤ) : ℤ⟦X⟧) = 5 from map_ofNat C 5,
-      show (C (9 : ℤ) : ℤ⟦X⟧) = 9 from map_ofNat C 9]
+    simp only [map_ofNat]
     ring
   have eB : (1 + 13 * X - 48 * X ^ 2 + 48 * X ^ 3 - 16 * X ^ 4 : ℤ⟦X⟧) =
       1 + C (13 : ℤ) * X ^ 1 - C (48 : ℤ) * X ^ 2 + C (48 : ℤ) * X ^ 3 - C (16 : ℤ) * X ^ 4 := by
-    rw [show (C (13 : ℤ) : ℤ⟦X⟧) = 13 from map_ofNat C 13,
-      show (C (48 : ℤ) : ℤ⟦X⟧) = 48 from map_ofNat C 48,
-      show (C (16 : ℤ) : ℤ⟦X⟧) = 16 from map_ofNat C 16]
+    simp only [map_ofNat]
     ring
   have h := congrArg (coeff (m + 5)) ode
   rw [e, eB] at h
   simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_C, coeff_one, coeff_A,
-    coeff_T, show 1 ≤ m + 5 by omega, show 2 ≤ m + 5 by omega, show 3 ≤ m + 5 by omega,
-    show 4 ≤ m + 5 by omega, show 5 ≤ m + 5 by omega, if_true, show m + 5 ≠ 0 by omega,
-    if_false, show m + 5 - 1 = m + 4 by omega,
-    show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega,
-    show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m by omega, show m + 4 ≠ 0 by omega,
-    show m + 3 ≠ 0 by omega, show m + 2 ≠ 0 by omega, show m + 1 ≠ 0 by omega] at h
+    coeff_T, if_true,
+    if_false, Nat.reduceLeDiff, Nat.reduceEqDiff, Nat.reduceSubDiff] at h
   rw [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
     show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega,
     show m + 5 - 5 = m by omega]
   push_cast at h ⊢
   linear_combination h
-
-/-- Controls: a(0..5) = 1, 9, 17, 113, 529, 3377 as in the entry's data. -/
-lemma controls : a 0 = 1 ∧ a 1 = 9 ∧ a 2 = 17 ∧ a 3 = 113 ∧ a 4 = 529 ∧ a 5 = 3377 := by
-  have h4 : a 4 = 529 := by
-    have h := a_rec 2
-    simp [Finset.sum_range_succ, a_zero, a_one, a_two, a_three] at h
-    linarith
-  have h5 : a 5 = 3377 := by
-    have h := a_rec 3
-    simp [Finset.sum_range_succ, a_zero, a_one, a_two, a_three, h4] at h
-    linarith
-  exact ⟨a_zero, a_one, a_two, a_three, h4, h5⟩
 
 /-- Mathar's conjecture: the recurrence holds for every n >= 5. -/
 theorem conjecture : ∀ n : ℕ, 5 ≤ n →
