@@ -71,3 +71,4 @@ theorem OMA.solution : OMA.R_OeisA234360_conjecture_3_R1.H1 := by
   · exact OMA.A234360c3.key 58 57 1 (by norm_num) (by norm_num) (by decide) (by norm_num)
   · exact OMA.A234360c3.key 59 57 1 (by norm_num) (by norm_num) (by decide) (by norm_num)
   · exact OMA.A234360c3.key 60 59 1 (by norm_num) (by norm_num) (by decide) (by norm_num)
+
