@@ -40,3 +40,4 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R1_H2_R2.H2 
   exact hA n hn (by omega)
 
 end OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R1_H2_R2_H2_R1
+-- Re-run after the statement or reduction merged upstream.
