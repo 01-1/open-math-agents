@@ -1,11 +1,16 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 
-/-! With 5 as the sole repeated odd prime and binary exponent 6q, four factors
-of 64^q+1 each force an ordinary prime congruent to 1 modulo 12q. Euler's
-criterion excludes prime 4q+1 and restricts prime 12q+1. Explicit successor
-chains finish the interval 3449 < q ≤ 4000. The two hypotheses retain the
-remaining prime cofactors and the composite cofactors of the parent target.
+/-! In the sole-repeated-five branch, every prime index q dividing a/6 yields
+four distinct ordinary primes in the binary seed, all congruent to 1 modulo
+12q. Their exact orders separate the roots for different indices. Each root
+has a smaller ordinary child, and unique supply separates all the children
+from each other and from the binary seed. This gives eight ordinary primes
+per distinct index, in addition to the five primes with fixed sources.
+
+Euler's criterion and explicit successor chains exclude 3449 < q ≤ 4200.
+For prime 12q+1, the half-successor 6q+1 also avoids ordinary prime squares
+and all five primes whose source is already fixed.
 
 The balance and supplier lemmas are from the ancestor reductions. The
 modulo-three parity argument follows the team's sole-five sieve, and the
@@ -54,7 +59,7 @@ private theorem fresh_prime {d : ℕ} (hd : 65 < d) (h5 : ¬25 ∣ d) (h13 : ¬1
 -- With q prime, -64 has order q modulo each fresh prime r.
 private theorem seed_order {q r : ℕ} (hq : q.Prime) (lo : 5 < q) (hr : r.Prime)
     (d : r ∣ 2^(6*q)+1) (h5 : r ≠ 5) (h13 : r ≠ 13) :
-    4*q ∣ r-1 := by
+    orderOf (-64 : ZMod r) = q ∧ 4*q ∣ r-1 := by
   let : Fact r.Prime := ⟨hr⟩
   have ho := hq.eq_two_or_odd.resolve_left (by omega)
   have nz : (2 : ZMod r) ≠ 0 := by
@@ -92,6 +97,7 @@ private theorem seed_order {q r : ℕ} (hq : q.Prime) (lo : 5 < q) (hr : r.Prime
   have r2 : r ≠ 2 := by
     intro h; apply nz; exact_mod_cast (ZMod.natCast_eq_zero_iff 2 r).2 (by simp [h])
   have := hr.eq_two_or_odd.resolve_left r2
+  refine ⟨ord, ?_⟩
   exact (Nat.Coprime.pow_left 2 (Nat.prime_two.coprime_iff_not_dvd.mpr (by omega : ¬2 ∣ q))).mul_dvd_of_dvd_of_dvd (by omega) hqdiv
 
 -- The four polynomial factors come from splitting both 4^q+1 and its
@@ -183,11 +189,16 @@ private theorem prime_half_power {r : ℕ} (hr : r.Prime) (h8 : r % 8 = 5) :
   push_cast
   rw [hn, neg_add_cancel]
 
+private theorem thirteen_dvd_index {q : ℕ} (oddq : Odd q) : 13 ∣ 2^(6*q)+1 := by
+  have h := oddq.nat_add_dvd_pow_add_pow (2^6) 1
+  simp only [one_pow, ←pow_mul] at h
+  exact (show 13 ∣ 2^6+1 by decide).trans h
+
 /-- Necessary conditions on any prime cofactor in the sole-repeated-five branch. -/
 theorem prime_cofactor_constraints {q n : ℕ} (hq : q.Prime) (lo : 3449 < q)
     (hn : Erdos1052.IsUnitaryPerfect n)
     (core : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) (he : n.factorization 5 = 4)
-    (ha : padicValNat 2 n = 6*q) :
+    (seed : 2^(6*q)+1 ∣ 2^(padicValNat 2 n)+1) :
     (q%8=1 ∨ q%8=3) ∧ (¬ (4*q+1).Prime) ∧
     ((12*q+1).Prime → ¬7 ∣ 6*q+1 ∧ ¬13 ∣ 6*q+1) ∧
     ∃ roots : Fin 4 → ℕ, Function.Injective roots ∧
@@ -195,12 +206,12 @@ theorem prime_cofactor_constraints {q n : ℕ} (hq : q.Prime) (lo : 3449 < q)
   let N := 2^(6*q)+1
   let P := (n.primeFactors.erase 2).filter (fun r => r ∉ ({5} : Finset ℕ))
   obtain ⟨ordinary, _, balance⟩ := setup hn core
-  rw [he, ha] at balance
+  rw [he] at balance
   obtain ⟨_, root, only, disjoint, square, _, _, _⟩ := facts ordinary (hK5 4) balance
   have mem {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h5 : p ≠ 5) (hd : p ∣ N) : p ∈ P :=
-    root p hp h2 (by simpa using h5) hd
+    root p hp h2 (by simpa using h5) (hd.trans seed)
   have sqfree (p : ℕ) (hp : p.Prime) (h2 : p ≠ 2) (h5 : p ≠ 5) : ¬p*p ∣ N :=
-    square p hp h2 (by simpa using h5)
+    fun d => square p hp h2 (by simpa using h5) (d.trans seed)
   have oddN : ¬2 ∣ N := by
     have h : 2 ∣ 2^(6*q) := dvd_pow_self _ (by omega)
     dsimp [N]; omega
@@ -220,7 +231,7 @@ theorem prime_cofactor_constraints {q n : ℕ} (hq : q.Prime) (lo : 3449 < q)
     have dc := seed_order hq (by omega) hr rd r5 r13
     have hco : Nat.Coprime 3 (4*q) := Nat.Coprime.mul_right (by decide)
       ((Nat.coprime_primes Nat.prime_three hq).mpr (by omega))
-    have d12 := hco.mul_dvd_of_dvd_of_dvd (show 3 ∣ r-1 by omega) dc
+    have d12 := hco.mul_dvd_of_dvd_of_dvd (show 3 ∣ r-1 by omega) dc.2
     refine ⟨Nat.dvd_of_mem_primeFactors (Finset.mem_erase.mp (Finset.mem_filter.mp (mem hr r2 r5 rd)).1).2, ?_⟩
     simpa only [← Nat.mul_assoc] using d12
   have oddq := hq.eq_two_or_odd.resolve_left (by omega)
@@ -235,10 +246,7 @@ theorem prime_cofactor_constraints {q n : ℕ} (hq : q.Prime) (lo : 3449 < q)
     have large := (allRoots pr (d.trans sub) (by omega) (by omega)).2
     have := Nat.le_of_dvd (show 0 < 4*q+1-1 by omega) large
     omega
-  have d13 : 13 ∣ N := by
-    have h := (show Odd q from Nat.odd_iff.mpr oddq).nat_add_dvd_pow_add_pow (2^6) 1
-    simp only [one_pow, ←pow_mul] at h
-    exact (show 13 ∣ 2^6+1 by decide).trans h
+  have d13 : 13 ∣ N := thirteen_dvd_index (Nat.odd_iff.mpr oddq)
   have cond : (12*q+1).Prime → ¬7 ∣ 6*q+1 ∧ ¬13 ∣ 6*q+1 := by
     intro pr
     have d := prime_half_power pr (by omega)
@@ -251,7 +259,7 @@ theorem prime_cofactor_constraints {q n : ℕ} (hq : q.Prime) (lo : 3449 < q)
         (show 7 ∣ 12*q+1+1 by omega) (by decide)
       omega
     · intro bad
-      exact disjoint 13 (by decide) (by decide) (by decide) d13 (12*q+1) pm (by omega)
+      exact disjoint 13 (by decide) (by decide) (by decide) (d13.trans seed) (12*q+1) pm (by omega)
   obtain ⟨F, large, product, mod5, mod7⟩ := four_factors hq lo
   have factor (i : Fin 4) : F i ∣ N := by rw [show N=∏ j, F j from product.symm]; exact Finset.dvd_prod_of_mem F (Finset.mem_univ i)
   have forbidden (i : Fin 4) (h : F i % 3 = 2) (h5 : ¬5 ∣ F i) : False := by
@@ -277,14 +285,13 @@ theorem prime_cofactor_constraints {q n : ℕ} (hq : q.Prime) (lo : 3449 < q)
   exact sqfree (g i) (prime i) ne2 (ne5 i)
     ((mul_dvd_mul (divides i) (same ▸ divides j)).trans pair)
 
-
 set_option maxRecDepth 8192 in
-private theorem finite_cover {q : ℕ} (lo : 3449 < q) (hi : q ≤ 4000) (hq : q.Prime)
+private theorem finite_cover {q : ℕ} (lo : 3449 < q) (hi : q ≤ 4200) (hq : q.Prime)
     (allowed : q%8=1 ∨ q%8=3) (no4 : ¬(4*q+1).Prime)
     (cond : (12*q+1).Prime → ¬7 ∣ 6*q+1 ∧ ¬13 ∣ 6*q+1) :
-    q ∈ ([3467, 3491, 3539, 3547, 3593, 3617, 3643, 3659, 3673, 3691, 3697, 3761, 3779, 3803, 3833, 3851, 3881, 3889, 3923, 3929, 3931, 3947] : List ℕ) := by
-  let candidates := (List.range' 3450 551).filter fun t =>
-    ((t%8 == 1) || (t%8 == 3)) && (List.range' 2 62).all fun k => t%k != 0
+    q ∈ ([3467, 3491, 3539, 3547, 3593, 3617, 3643, 3659, 3673, 3691, 3697, 3761, 3779, 3803, 3833, 3851, 3881, 3889, 3923, 3929, 3931, 3947, 4001, 4003, 4019, 4027, 4049, 4051, 4073, 4091, 4099, 4129, 4139, 4153, 4177] : List ℕ) := by
+  let candidates := (List.range' 3450 751).filter fun t =>
+    ((t%8 == 1) || (t%8 == 3)) && (List.range' 2 63).all fun k => t%k != 0
   have membership : q ∈ candidates := by
     apply List.mem_filter.mpr
     refine ⟨List.mem_range'_1.mpr ⟨by omega, by omega⟩, ?_⟩
@@ -296,10 +303,10 @@ private theorem finite_cover {q : ℕ} (lo : 3449 < q) (hi : q ≤ 4000) (hq : q
       intro d
       rcases (Nat.dvd_prime hq).mp d with h|h <;> omega
     simpa using (show q%k ≠ 0 by omega)
-  have table : candidates = [3457, 3467, 3491, 3499, 3529, 3539, 3547, 3571, 3593, 3617, 3643, 3659, 3673, 3691, 3697, 3739, 3761, 3769, 3779, 3793, 3803, 3833, 3851, 3881, 3889, 3907, 3923, 3929, 3931, 3947] := by decide +kernel
+  have table : candidates = [3457, 3467, 3491, 3499, 3529, 3539, 3547, 3571, 3593, 3617, 3643, 3659, 3673, 3691, 3697, 3739, 3761, 3769, 3779, 3793, 3803, 3833, 3851, 3881, 3889, 3907, 3923, 3929, 3931, 3947, 4001, 4003, 4019, 4027, 4049, 4051, 4057, 4073, 4091, 4099, 4129, 4139, 4153, 4177] := by decide +kernel
   rw [table] at membership
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact (no4 (by norm_num)).elim
   · decide
   · decide
@@ -326,23 +333,49 @@ private theorem finite_cover {q : ℕ} (lo : 3449 < q) (hi : q ≤ 4000) (hq : q
   · decide
   · decide
   · exact (no4 (by norm_num)).elim
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · exact (no4 (by norm_num)).elim
+  · decide
+  · decide
+  · decide
   · decide
   · decide
   · decide
   · decide
 
+-- Lucas certificate for the seed prime used at q = 4129.
+private theorem prime_475972655113 : Nat.Prime 475972655113 := by
+  refine lucas_primality _ (13 : ZMod 475972655113) (by norm_num; reduce_mod_char) ?_
+  intro q hq hd
+  rw [show 475972655113-1 = ([2,2,2,3,3,3,503,1061,4129] : List ℕ).prod by decide] at hd
+  obtain ⟨p,hp,dp⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hp
+  have pp : p.Prime := by rcases hp with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num
+  have eq := (Nat.prime_dvd_prime_iff_eq hq pp).mp dp
+  subst q
+  rcases hp with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num <;> reduce_mod_char <;> decide
+
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 5000000 in
 /-- All prime indices in the interval immediately following the parent sieve are impossible. -/
-theorem bounded_prime_exclusion {q n : ℕ} (hq : q.Prime) (lo : 3449 < q) (hi : q ≤ 4000)
+theorem bounded_prime_exclusion {q n : ℕ} (hq : q.Prime) (lo : 3449 < q) (hi : q ≤ 4200)
     (hn : Erdos1052.IsUnitaryPerfect n)
     (core : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) (he : n.factorization 5 = 4)
-    (ha : padicValNat 2 n = 6*q)
+    (seed : 2^(6*q)+1 ∣ 2^(padicValNat 2 n)+1)
     (known : ∀ p ∈ ({7,13,79,157,313} : Finset ℕ), p ∣ n) : False := by
-  obtain ⟨allowed, no4, cond, _⟩ := prime_cofactor_constraints hq lo hn core he ha
+  obtain ⟨allowed, no4, cond, _⟩ := prime_cofactor_constraints hq lo hn core he seed
   have membership := finite_cover lo hi hq allowed no4 cond
   obtain ⟨ordinary, _, balance⟩ := setup hn core
-  rw [he, ha] at balance
+  rw [he] at balance
   obtain ⟨child, root, unique, disjoint, _, square, _, _⟩ := facts ordinary (hK5 4) balance
   let P := (n.primeFactors.erase 2).filter (fun r => r ∉ ({5} : Finset ℕ))
   have away {p : ℕ} (h : p ≠ 5) : p ∉ ({5} : Finset ℕ) := by simpa using h
@@ -350,7 +383,7 @@ theorem bounded_prime_exclusion {q n : ℕ} (hq : q.Prime) (lo : 3449 < q) (hi :
     rw [←pow_mul, ←pow_add, Nat.div_add_mod]
   have start (p : ℕ) (hp : p.Prime) (large : 5 < p)
       (d : p ∣ (2^128)^((6*q)/128)*2^((6*q)%128)+1) : p ∈ P :=
-    root p hp (by omega) (away (by omega)) (blocks ▸ d)
+    root p hp (by omega) (away (by omega)) ((show p ∣ 2^(6*q)+1 from blocks ▸ d).trans seed)
   have step (r : ℕ) (hr : r.Prime) (large : 5 < r) {p : ℕ} (pm : p ∈ P) (d : r ∣ p+1) : r ∈ P :=
     child r hr (by omega) (away (by omega)) p pm d
   have member {r : ℕ} (hr : r.Prime) (large : 5 < r) (d : r ∣ n) : r ∈ P :=
@@ -361,15 +394,12 @@ theorem bounded_prime_exclusion {q n : ℕ} (hq : q.Prime) (lo : 3449 < q) (hi :
   have noSquare (r : ℕ) (hr : r.Prime) (r2 : r ≠ 2) (r5 : r ≠ 5) {p : ℕ} (pm : p ∈ P) (d : r*r ∣ p+1) : False :=
     square r hr r2 (away r5) p pm d
   have oddq : Odd q := Nat.odd_iff.mpr (hq.eq_two_or_odd.resolve_left (by omega))
-  have d13 : 13 ∣ 2^(6*q)+1 := by
-    have h := oddq.nat_add_dvd_pow_add_pow (2^6) 1
-    simp only [one_pow, ←pow_mul] at h
-    exact (show 13 ∣ 2^6+1 by decide).trans h
+  have d13 := (thirteen_dvd_index oddq).trans seed
   have m13 : 13 ∈ P := member (by norm_num) (by decide) (known 13 (by decide))
   have m157 : 157 ∈ P := member (by norm_num) (by decide) (known 157 (by decide))
   have m313 : 313 ∈ P := member (by norm_num) (by decide) (known 313 (by decide))
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · -- q = 3467
     have h0 := start 27737 (by norm_num) (by decide) (by decide)
     exact noSquare 3 (by norm_num) (by decide) (by decide) h0 (by decide)
@@ -445,19 +475,315 @@ theorem bounded_prime_exclusion {q n : ℕ} (hq : q.Prime) (lo : 3449 < q) (hi :
     have h0 := start 170368309 (by norm_num) (by decide) (by decide)
     exact collision 7 (by norm_num) (by decide) h0 m13 (by decide) (by decide) (by decide)
 
-/-- Prime cofactor after the explicit exclusions and the four-prime condition. -/
+  · -- q = 4001
+    have h0 := start 4113029 (by norm_num) (by decide) (by decide)
+    have h1 := step 71 (by norm_num) (by decide) h0 (by decide)
+    exact noSquare 3 (by norm_num) (by decide) (by decide) h1 (by decide)
+  · -- q = 4003
+    have h0 := start 624469 (by norm_num) (by decide) (by decide)
+    exact collision 7 (by norm_num) (by decide) h0 m13 (by decide) (by decide) (by decide)
+  · -- q = 4019
+    have h0 := start 96457 (by norm_num) (by decide) (by decide)
+    have h1 := step 17 (by norm_num) (by decide) h0 (by decide)
+    exact noSquare 3 (by norm_num) (by decide) (by decide) h1 (by decide)
+  · -- q = 4027
+    have h0 := start 11130629 (by norm_num) (by decide) (by decide)
+    exact collision 7 (by norm_num) (by decide) h0 m13 (by decide) (by decide) (by decide)
+  · -- q = 4049
+    have h0 := start 4081393 (by norm_num) (by decide) (by decide)
+    have h1 := step 17 (by norm_num) (by decide) h0 (by decide)
+    exact noSquare 3 (by norm_num) (by decide) (by decide) h1 (by decide)
+  · -- q = 4051
+    have h0 := start 388897 (by norm_num) (by decide) (by decide)
+    have h1 := step 337 (by norm_num) (by decide) h0 (by decide)
+    exact disjoint 13 (by decide) (by decide) (away (by decide)) d13 _ h1 (by decide)
+  · -- q = 4073
+    have h0 := start 305817133 (by norm_num) (by decide) (by decide)
+    exact collision 7 (by norm_num) (by decide) h0 m13 (by decide) (by decide) (by decide)
+  · -- q = 4091
+    have h0 := start 32842549 (by norm_num) (by decide) (by decide)
+    exact disjoint 13 (by decide) (by decide) (away (by decide)) d13 _ h0 (by decide)
+  · -- q = 4099
+    have h0 := start 98377 (by norm_num) (by decide) (by decide)
+    exact collision 7 (by norm_num) (by decide) h0 m13 (by decide) (by decide) (by decide)
+
+  · -- q = 4129
+    have h0 := start 475972655113 prime_475972655113 (by decide) (by decide)
+    have h1 := step 211 (by norm_num) (by decide) h0 (by decide)
+    have h2 := step 53 (by norm_num) (by decide) h1 (by decide)
+    exact noSquare 3 (by decide) (by decide) (by decide) h2 (by decide)
+  · -- q = 4139
+    have h0 := start 1589377 (by norm_num) (by decide) (by decide)
+    exact collision 7 (by decide) (by decide) h0 m13 (by decide) (by decide) (by decide)
+  · -- q = 4153. Two distinct successors would both supply the ordinary prime 3.
+    have h0 := start 50932393 (by norm_num) (by decide) (by decide)
+    have h1 := step 25466197 (by norm_num) (by decide) h0 (by decide)
+    have h23 := step 23 (by norm_num) (by decide) h1 (by decide)
+    have h47 := step 47 (by norm_num) (by decide) h1 (by decide)
+    exact (by decide : 23 ≠ 47) (unique 3 (by decide) (by decide) (by decide) 23 h23 47 h47 (by decide) (by decide))
+  · -- q = 4177
+    have h0 := start 150373 (by norm_num) (by decide) (by decide)
+    exact collision 7 (by decide) (by decide) h0 m13 (by decide) (by decide) (by decide)
+
+private theorem successor_restrictions {n r m : ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (core : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) (he : n.factorization 5 = 4)
+    (known : ∀ p ∈ ({7,13,79,157,313} : Finset ℕ), p ∣ n)
+    (d13 : 13 ∣ 2^padicValNat 2 n+1) (pr : r.Prime) (big : 313 < r)
+    (dr : r ∣ 2^padicValNat 2 n+1) (dm : m ∣ r+1) : ((∀ p ∈ ({7,13,79,157,313} : Finset ℕ), ¬p ∣ m) ∧
+      ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 5 → ¬p^2 ∣ m) := by
+  let P := (n.primeFactors.erase 2).filter (fun p => p ∉ ({5} : Finset ℕ))
+  obtain ⟨ordinary, _, balance⟩ := setup hn core
+  rw [he] at balance
+  obtain ⟨_,root,only,disjoint,_,square,_,kernel⟩ := facts ordinary (hK5 4) balance
+  have mem := root _ pr (by omega) (by simpa using (show r ≠ 5 by omega)) dr
+  have member (p : ℕ) (hp : p.Prime) (big : 5 < p) (hd : p ∣ n) : p ∈ P :=
+    Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨by omega,Nat.mem_primeFactors.mpr ⟨hp,hd,hn.2.ne'⟩⟩,
+      by simpa using (show p ≠ 5 by omega)⟩
+  have clash {s t : ℕ} (hs : s.Prime) (s2 : s ≠ 2) (s5 : s ≠ 5) (ht : t ∈ P)
+      (diff : r ≠ t) (st : s ∣ t+1) : ¬s ∣ m := fun bad =>
+    diff (only s hs s2 (by simpa using s5) _ mem t ht (bad.trans dm) st)
+  constructor
+  · intro p hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl|rfl|rfl|rfl|rfl
+    · exact clash (by decide) (by decide) (by decide)
+        (member 13 (by decide) (by decide) (known 13 (by decide))) (by omega) (by decide)
+    · exact fun bad => disjoint 13 (by decide) (by decide) (by decide) d13 _ mem (bad.trans dm)
+    · exact clash (by norm_num) (by decide) (by decide)
+        (member 157 (by norm_num) (by decide) (known 157 (by decide))) (by omega) (by decide)
+    · exact clash (by norm_num) (by decide) (by decide)
+        (member 313 (by norm_num) (by decide) (known 313 (by decide))) (by omega) (by decide)
+    · exact fun bad => kernel 313 (by norm_num) (by decide) (by decide) (by decide) _ mem (bad.trans dm)
+  · intro p hp p2 p5 bad
+    exact square p hp p2 (by simpa using p5) _ mem (by simpa only [pow_two] using bad.trans dm)
+
+
+private theorem euler_successor {q n : ℕ} (hq : q.Prime) (lo : 3449 < q)
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (core : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) (he : n.factorization 5 = 4)
+    (seed : 2^(6*q)+1 ∣ 2^padicValNat 2 n+1)
+    (known : ∀ p ∈ ({7,13,79,157,313} : Finset ℕ), p ∣ n)
+    (pr : (12*q+1).Prime) : ((∀ p ∈ ({7,13,79,157,313} : Finset ℕ), ¬p ∣ (6*q+1)) ∧
+      ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 5 → ¬p^2 ∣ (6*q+1)) := by
+  have oddq := hq.eq_two_or_odd.resolve_left (by omega)
+  have d := prime_half_power pr (by omega)
+  rw [show (12*q+1)/2=6*q by omega] at d
+  exact successor_restrictions hn core he known ((thirteen_dvd_index (Nat.odd_iff.mpr oddq)).trans seed)
+    pr (by omega) (d.trans seed) ⟨2, by ring⟩
+
+private theorem four_branches {q n : ℕ} (hq : q.Prime) (lo : 3449 < q)
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (core : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) (he : n.factorization 5 = 4)
+    (seed : 2^(6*q)+1 ∣ 2^padicValNat 2 n+1)
+    (known : ∀ p ∈ ({7,13,79,157,313} : Finset ℕ), p ∣ n)
+    (roots : ∃ r : Fin 4 → ℕ, Function.Injective r ∧
+      ∀ i, (r i).Prime ∧ r i ∣ 2^(6*q)+1 ∧ r i ∣ n ∧ 12*q ∣ r i-1) :
+    (∃ r s : Fin 4 → ℕ, Function.Injective r ∧ Function.Injective s ∧
+    ∀ i, (r i).Prime ∧ (r i) ∣ 2^(6*q)+1 ∧ (r i) ∣ 2^padicValNat 2 n+1 ∧
+      (r i) ∣ n ∧ 12*q ∣ (r i)-1 ∧ orderOf (-64 : ZMod (r i)) = q ∧
+      (s i).Prime ∧ (s i) ≠ 2 ∧ (s i) ≠ 5 ∧ (s i) ∣ ((r i)+1)/2 ∧
+      (s i) < (r i) ∧ (s i) ∣ n ∧ (¬(s i) ∣ 2^padicValNat 2 n+1) ∧
+      (∀ p ∈ ({7,13,79,157,313} : Finset ℕ), ¬p ∣ ((r i)+1)/2)) := by
+  obtain ⟨r, inj, spec⟩ := roots
+  let P := (n.primeFactors.erase 2).filter (fun p => p ∉ ({5} : Finset ℕ))
+  obtain ⟨ordinary, _, balance⟩ := setup hn core
+  rw [he] at balance
+  obtain ⟨_, _, unique, disjoint, _⟩ := facts ordinary (hK5 4) balance
+  have nz := hn.2.ne'
+  have size (i : Fin 4) : 1250 < r i := by
+    have h := Nat.le_of_dvd (show 0 < r i-1 by have := (spec i).1.two_le; omega) (spec i).2.2.2
+    omega
+  have mem (i : Fin 4) : r i ∈ P := by
+    have := size i
+    exact Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨by omega,
+      Nat.mem_primeFactors.mpr ⟨(spec i).1,(spec i).2.2.1,nz⟩⟩, by simpa using (show r i ≠ 5 by omega)⟩
+  have half (i : Fin 4) : 2*((r i+1)/2) = r i+1 ∧ ¬2 ∣ (r i+1)/2 := by
+    have d4 : 4 ∣ r i-1 := (show 4 ∣ 12*q from ⟨3*q, by ring⟩).trans (spec i).2.2.2
+    have := size i
+    omega
+  have fits (i : Fin 4) : (r i+1)/2 ∣ n := by
+    have hpr := (spec i).1
+    have hrd := (spec i).2.2.1
+    have hpos := hpr.factorization_pos_of_dvd nz hrd
+    have := size i
+    have hsmall : ¬2 ≤ n.factorization (r i) := by
+      intro d
+      exact (show r i ≠ 5 by omega) ((core _).mp
+        ⟨hpr, by omega, (hpr.pow_dvd_iff_le_factorization nz).mpr d⟩)
+    have e : n.factorization (r i) = 1 := by omega
+    have hprod := Finset.dvd_prod_of_mem (fun p => 1+p^n.factorization p)
+      (Nat.mem_primeFactors.mpr ⟨hpr,hrd,nz⟩)
+    rw [OMA.R_Erdos1052_erdos_1052_R1_H2_R1.prod_eq_two_mul hn, e, pow_one, Nat.add_comm 1,
+      ← (half i).1] at hprod
+    exact Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2) hprod
+  have pick (i : Fin 4) : ∃ s : ℕ, s.Prime ∧ s ≠ 2 ∧ s ≠ 5 ∧ s ∣ (r i+1)/2 := by
+    by_contra! onlyFive
+    have small : (r i+1)/2 ∣ 5^4 := by
+      apply (Nat.dvd_iff_prime_pow_dvd_dvd _ _).2
+      intro s k hs hsk
+      by_cases h : k=0
+      · simp [h]
+      have d := (dvd_pow_self s h).trans hsk
+      have h2 : s ≠ 2 := fun e => (half i).2 (e ▸ d)
+      have h5 : s = 5 := by by_contra ne; exact onlyFive s hs h2 ne d
+      subst s
+      apply pow_dvd_pow
+      have hle := (hs.pow_dvd_iff_le_factorization nz).mp (hsk.trans (fits i))
+      omega
+    have := Nat.le_of_dvd (by decide : 0 < 5^4) small
+    have := size i
+    omega
+  choose s prime ne2 ne5 divides using pick
+  have succD (i : Fin 4) : s i ∣ r i+1 := (half i).1 ▸ (divides i).trans (dvd_mul_left _ 2)
+  have away (i : Fin 4) : s i ∉ ({5} : Finset ℕ) := by simpa using ne5 i
+  refine ⟨r,s,inj,?_,?_⟩
+  · intro i j h
+    exact inj (unique _ (prime i) (ne2 i) (away i) _ (mem i) _ (mem j) (succD i) (h ▸ succD j))
+  · intro i
+    obtain ⟨pr, dr, dn, modq⟩ := spec i
+    have z := size i
+    have le := Nat.le_of_dvd (show 0 < (r i+1)/2 by omega) (divides i)
+    exact ⟨pr,dr,dr.trans seed,dn,modq,(seed_order hq (by omega) pr dr (by omega) (by omega)).1,
+      prime i,ne2 i,ne5 i,divides i,by omega,(divides i).trans (fits i),
+      fun e => disjoint _ (prime i) (ne2 i) (away i) e _ (mem i) (succD i),
+      (successor_restrictions hn core he known
+        ((thirteen_dvd_index (Nat.odd_iff.mpr (hq.eq_two_or_odd.resolve_left (by omega)))).trans seed)
+        pr (by omega) (dr.trans seed) (by exact ⟨2, by have h := (half i).1; omega⟩)).1⟩
+
+/-- The prime-index sieve holds throughout the odd cofactor, including for
+indices dividing a composite cofactor. -/
+theorem prime_index_constraints {n t q : ℕ} (hq : q.Prime) (lo : 3449 < q)
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (core : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) (he : n.factorization 5 = 4)
+    (ha : padicValNat 2 n = 6*t) (oddt : Odd t) (d : q ∣ t)
+    (known : ∀ p ∈ ({7,13,79,157,313} : Finset ℕ), p ∣ n) :
+    4200 < q ∧ (q%8=1 ∨ q%8=3) ∧ ¬(4*q+1).Prime ∧
+    ((12*q+1).Prime → ((∀ p ∈ ({7,13,79,157,313} : Finset ℕ), ¬p ∣ (6*q+1)) ∧
+      ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 5 → ¬p^2 ∣ (6*q+1))) ∧ (∃ r s : Fin 4 → ℕ, Function.Injective r ∧ Function.Injective s ∧
+    ∀ i, (r i).Prime ∧ (r i) ∣ 2^(6*q)+1 ∧ (r i) ∣ 2^padicValNat 2 n+1 ∧
+      (r i) ∣ n ∧ 12*q ∣ (r i)-1 ∧ orderOf (-64 : ZMod (r i)) = q ∧
+      (s i).Prime ∧ (s i) ≠ 2 ∧ (s i) ≠ 5 ∧ (s i) ∣ ((r i)+1)/2 ∧
+      (s i) < (r i) ∧ (s i) ∣ n ∧ (¬(s i) ∣ 2^padicValNat 2 n+1) ∧
+      (∀ p ∈ ({7,13,79,157,313} : Finset ℕ), ¬p ∣ ((r i)+1)/2)) := by
+  obtain ⟨k, hk⟩ := d
+  have oddk : Odd k := (Nat.odd_mul.mp (hk ▸ oddt : Odd (q*k))).2
+  have seed : 2^(6*q)+1 ∣ 2^padicValNat 2 n+1 := by
+    rw [ha,hk,←Nat.mul_assoc,pow_mul 2 (6*q) k]
+    simpa only [one_pow] using oddk.nat_add_dvd_pow_add_pow (2^(6*q)) 1
+  have cutoff : 4200 < q := by
+    by_contra! near
+    exact bounded_prime_exclusion hq lo near hn core he seed known
+  obtain ⟨mod8, no4, _, roots⟩ := prime_cofactor_constraints hq lo hn core he seed
+  exact ⟨cutoff,mod8,no4,euler_successor hq lo hn core he seed known,
+    four_branches hq lo hn core he seed known roots⟩
+
+/-- Each distinct prime factor of the cofactor contributes eight distinct
+ordinary primes beyond the five with fixed sources. -/
+theorem eight_per_index {n t : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (core : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) (he : n.factorization 5 = 4)
+    (known : ∀ p ∈ ({7,13,79,157,313} : Finset ℕ), p ∣ n)
+    (ha : padicValNat 2 n = 6*t) (oddt : Odd t)
+    (allLarge : ∀ q ∈ t.primeFactors, 3449 < q) :
+    8*t.primeFactors.card+5 ≤ ((n.primeFactors.erase 2).erase 5).card := by
+  classical
+  let I := ↥t.primeFactors × Fin 4
+  let P := (n.primeFactors.erase 2).filter (fun p => p ∉ ({5} : Finset ℕ))
+  obtain ⟨ordP,_,bal⟩ := setup hn core
+  rw [he] at bal
+  obtain ⟨_,_,unique,_⟩ := facts ordP (hK5 4) bal
+  have branches (q : ↥t.primeFactors) :=
+    prime_index_constraints (Nat.prime_of_mem_primeFactors q.2) (allLarge q q.2)
+      hn core he ha oddt (Nat.dvd_of_mem_primeFactors q.2) known
+  choose r s injR _ edges using fun q : ↥t.primeFactors => (branches q).2.2.2.2
+  let R (x : I) := r x.1 x.2
+  let S (x : I) := s x.1 x.2
+  have edge (x : I) : (R x).Prime ∧ (R x) ∣ 2^(6*x.1.val)+1 ∧ (R x) ∣ 2^padicValNat 2 n+1 ∧
+      (R x) ∣ n ∧ 12*x.1.val ∣ (R x)-1 ∧ orderOf (-64 : ZMod (R x)) = x.1.val ∧
+      (S x).Prime ∧ (S x) ≠ 2 ∧ (S x) ≠ 5 ∧ (S x) ∣ ((R x)+1)/2 ∧
+      (S x) < (R x) ∧ (S x) ∣ n ∧ (¬(S x) ∣ 2^padicValNat 2 n+1) ∧
+      (∀ p ∈ ({7,13,79,157,313} : Finset ℕ), ¬p ∣ ((R x)+1)/2) := edges x.1 x.2
+  choose rootPrime _ binarySeed rootDvd progression order childPrime childNeTwo childNeFive
+    half _ childDvd childOutside restricted using edge
+  have size (x : I) : 313 < R x := by
+    have pr := (rootPrime x).two_le
+    have := Nat.le_of_dvd (show 0 < R x-1 by omega) (progression x)
+    have := (branches x.1).1
+    omega
+  have ir : Function.Injective R := by
+    rintro ⟨q,i⟩ ⟨p,j⟩ eq
+    have qo := order (q,i)
+    have po := order (p,j)
+    have same : q = p := Subtype.ext (qo.symm.trans ((congrArg (fun d : ℕ => orderOf (-64 : ZMod d)) eq).trans po))
+    subst p
+    exact Prod.ext rfl (injR q eq)
+  have rm (x : I) : R x ∈ P := by
+    have := size x
+    exact Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨by omega,
+      Nat.mem_primeFactors.mpr ⟨(rootPrime x),(rootDvd x),hn.2.ne'⟩⟩,
+      by simpa using (show R x ≠ 5 by omega)⟩
+  have succD (x : I) : S x ∣ R x+1 := by
+    have := size x
+    have := (rootPrime x).eq_two_or_odd.resolve_left (by omega)
+    exact (show 2*((R x+1)/2)=R x+1 by omega) ▸ (half x).trans (dvd_mul_left _ 2)
+  have is' : Function.Injective S := by
+    intro x y eq
+    exact ir (unique _ (childPrime x) (childNeTwo x) (by simpa using (childNeFive x))
+      _ (rm x) _ (rm y) (succD x) (eq ▸ succD y))
+  have sep (x y : I) : R x ≠ S y := fun eq => (childOutside y) (eq ▸ (binarySeed x))
+  let A := (n.primeFactors.erase 2).erase 5
+  let B : Finset ℕ := {7,13,79,157,313}
+  have into {p : ℕ} (hp : p.Prime) (p2 : p ≠ 2) (p5 : p ≠ 5) (d : p ∣ n) : p ∈ A :=
+    Finset.mem_erase.mpr ⟨p5,Finset.mem_erase.mpr ⟨p2,Nat.mem_primeFactors.mpr ⟨hp,d,hn.2.ne'⟩⟩⟩
+  have outside (x : I) : R x ∉ B := by
+    have := size x
+    simp only [B,Finset.mem_insert,Finset.mem_singleton]
+    omega
+  let f : I ⊕ I → ↥(A \ B) := Sum.elim
+    (fun x => ⟨R x,Finset.mem_sdiff.mpr ⟨into (rootPrime x) (by have := size x; omega)
+      (by have := size x; omega) (rootDvd x), outside x⟩⟩)
+    (fun x => ⟨S x,Finset.mem_sdiff.mpr ⟨into (childPrime x) (childNeTwo x)
+      (childNeFive x) (childDvd x),fun h => (restricted x) _ h (half x)⟩⟩)
+  have fi : Function.Injective f := by
+    intro x y eq
+    have h := congrArg Subtype.val eq
+    rcases x with x|x <;> rcases y with y|y
+    · exact congrArg Sum.inl (ir h)
+    · exact (sep x y h).elim
+    · exact (sep y x h.symm).elim
+    · exact congrArg Sum.inr (is' h)
+  have card := Fintype.card_le_of_injective f fi
+  have incl : B ⊆ A := by
+    intro p hp
+    have prop : p.Prime ∧ p ≠ 2 ∧ p ≠ 5 := by
+      simp only [B,Finset.mem_insert,Finset.mem_singleton] at hp
+      rcases hp with rfl|rfl|rfl|rfl|rfl <;> norm_num
+    exact into prop.1 prop.2.1 prop.2.2 (known p hp)
+  have fixed := Finset.card_sdiff_add_card_eq_card incl
+  have cardB : B.card = 5 := by decide
+  simp only [I,Fintype.card_sum,Fintype.card_prod,Fintype.card_coe,Fintype.card_fin] at card
+  change 8*t.primeFactors.card+5 ≤ A.card
+  omega
+
+
+/-- Remaining prime cofactors carry four disjoint edges and at least thirteen ordinary primes. -/
 def H1 : Prop :=
   ∃ A : ℕ, ∀ n q : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) → n.factorization 5 = 4 →
     (∀ p ∈ ({7,13,79,157,313} : Finset ℕ), p ∣ n) →
-    q.Prime → 4000 < q → padicValNat 2 n = 6*q →
+    q.Prime → 4200 < q → padicValNat 2 n = 6*q →
     (q%8=1 ∨ q%8=3) → ¬(4*q+1).Prime →
-    ((12*q+1).Prime → ¬7 ∣ 6*q+1 ∧ ¬13 ∣ 6*q+1) →
-    (∃ roots : Fin 4 → ℕ, Function.Injective roots ∧
-      ∀ i, (roots i).Prime ∧ roots i ∣ 2^(6*q)+1 ∧ roots i ∣ n ∧ 12*q ∣ roots i-1) →
+    ((12*q+1).Prime → ((∀ p ∈ ({7,13,79,157,313} : Finset ℕ), ¬p ∣ (6*q+1)) ∧
+      ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 5 → ¬p^2 ∣ (6*q+1))) →
+    (∃ r s : Fin 4 → ℕ, Function.Injective r ∧ Function.Injective s ∧
+    ∀ i, (r i).Prime ∧ (r i) ∣ 2^(6*q)+1 ∧ (r i) ∣ 2^padicValNat 2 n+1 ∧
+      (r i) ∣ n ∧ 12*q ∣ (r i)-1 ∧ orderOf (-64 : ZMod (r i)) = q ∧
+      (s i).Prime ∧ (s i) ≠ 2 ∧ (s i) ≠ 5 ∧ (s i) ∣ ((r i)+1)/2 ∧
+      (s i) < (r i) ∧ (s i) ∣ n ∧ (¬(s i) ∣ 2^padicValNat 2 n+1) ∧
+      (∀ p ∈ ({7,13,79,157,313} : Finset ℕ), ¬p ∣ ((r i)+1)/2)) → 13 ≤ ((n.primeFactors.erase 2).erase 5).card →
     padicValNat 2 n ≤ A
 
-/-- Composite cofactor with its least prime factor and complementary factor both large. -/
+/-- In the composite case the sieve applies to every prime index simultaneously. -/
 def H2 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     (∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 5) → n.factorization 5 = 4 →
@@ -466,7 +792,12 @@ def H2 : Prop :=
     (∀ q : ℕ, q.Prime → q ∣ padicValNat 2 n → q=2 ∨ q=3 ∨ 601 ≤ q) →
     ¬15 ∣ padicValNat 2 n → ¬25 ∣ padicValNat 2 n → ¬27 ∣ padicValNat 2 n →
     (∀ q, q.Prime → 7 ≤ q → q ≤ 3449 → ¬q ∣ padicValNat 2 n) →
-    (∃ u v : ℕ, u.Prime ∧ 3449 < u ∧ u ≤ v ∧ padicValNat 2 n = 6*(u*v)) →
+    (∃ u v : ℕ, u.Prime ∧ 4200 < u ∧ u ≤ v ∧ padicValNat 2 n = 6*(u*v)) →
+    (∀ q, q.Prime → q ∣ padicValNat 2 n / 6 →
+      4200 < q ∧ (q%8=1 ∨ q%8=3) ∧ ¬(4*q+1).Prime ∧
+      ((12*q+1).Prime → ((∀ p ∈ ({7,13,79,157,313} : Finset ℕ), ¬p ∣ (6*q+1)) ∧
+      ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 5 → ¬p^2 ∣ (6*q+1)))) →
+    8*(padicValNat 2 n / 6).primeFactors.card+5 ≤ ((n.primeFactors.erase 2).erase 5).card →
     padicValNat 2 n ≤ A
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1.H2 := by
@@ -484,13 +815,15 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_
     · omega
     · by_contra! near
       exact sieve r hr (by omega) near da
+  have oddt : Odd t := Nat.odd_iff.mpr (by omega)
+  have restrict (q : ℕ) (hq : q.Prime) (d : q ∣ t) :=
+    prime_index_constraints hq (large hq d) hn core he ha oddt d known
+  have count := eight_per_index hn core he known ha oddt
+    (fun q hq => large (Nat.prime_of_mem_primeFactors hq) (Nat.dvd_of_mem_primeFactors hq))
   by_cases prime : t.Prime
-  · have lo := large prime (dvd_refl t)
-    have cutoff : 4000 < t := by
-      by_contra! h
-      exact bounded_prime_exclusion prime lo h hn core he ha known
-    obtain ⟨mod8, no4, cond, roots⟩ := prime_cofactor_constraints prime lo hn core he ha
-    exact (primeCase n t hn core he known prime cutoff ha mod8 no4 cond roots).trans (le_max_left A B)
+  · obtain ⟨cutoff, mod8, no4, cond, branches⟩ := restrict t prime (dvd_refl t)
+    exact (primeCase n t hn core he known prime cutoff ha mod8 no4 cond branches
+      (by simpa [prime.primeFactors] using count)).trans (le_max_left A B)
   · let u := t.minFac
     have pu : u.Prime := Nat.minFac_prime (by omega)
     have du : u ∣ t := Nat.minFac_dvd _
@@ -502,7 +835,8 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_
       · have := hv; rw [h, mul_one] at this; exact prime (this ▸ pu)
     have uv : u ≤ v := Nat.minFac_le_of_dvd v2 (hv ▸ dvd_mul_left v u)
     exact (compositeCase n hn core he h12 h36 lower known small h15 h25 h27 sieve
-      ⟨u,v,pu,large pu (Nat.minFac_dvd t),uv,ha.trans (congrArg (6*·) hv)⟩).trans (le_max_right A B)
-
+      ⟨u,v,pu,(restrict u pu (Nat.minFac_dvd t)).1,uv,ha.trans (congrArg (6*·) hv)⟩ (fun q hq d => by
+        obtain ⟨cutoff,mod8,no4,cond,_⟩ := restrict q hq d
+        exact ⟨cutoff,mod8,no4,cond⟩) count).trans (le_max_right A B)
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1
