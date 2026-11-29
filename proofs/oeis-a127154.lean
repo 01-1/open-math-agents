@@ -1,191 +1,32 @@
 import OMAStatements.S_oeis_a127154
 import Mathlib
+open PowerSeries OMA.S_oeis_a127154
 
-/-
-A127154: the coefficients a(n) of A = (U + V S) / W, where S is the square root of
-R = 1 - 4 * X with S(0) = 1, U = 1 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3, V = -1 - 2 * X - X ^ 2, W = 2 + 6 * X + 4 * X ^ 2 + 2 * X ^ 3,
-satisfy the stated recurrence with polynomial coefficients.
+noncomputable abbrev D := d⁄dX ℚ
 
-- sqrt_sq: S^2 = R, because the binomial series with exponent 1/2 squares to 1 + X and
-  substitution is a ring homomorphism.
-- ode: differentiating S^2 = R and multiplying by S gives 2 R S' = R' S.
-- odeA: with A W = U + V S this yields the first-order equation
-  2 R V W A' + (2 R V W' - (2 R V' + V R') W) A = 2 R V U' - (2 R V' + V R') U.
-- For the given polynomials this equation is written out, and comparing the coefficient of
-  X^m on both sides gives the recurrence, up to a rational factor.
--/
+lemma d (n : ℕ) [n.AtLeastTwo] : D (no_index (OfNat.ofNat n) : ℚ⟦X⟧) = 0 := by
+  rw [← map_ofNat C n, derivative_C]
 
-namespace OMA.P127154
+lemma o (S V T : ℚ⟦X⟧) (q : T = V * S) :
+    2 * S ^ 2 * V * D T = (2 * S ^ 2 * D V + V * D (S ^ 2)) * T := by
+  rw [q]; simp; ring
 
-open PowerSeries
-
-lemma sqrt_sq (R : PowerSeries ℚ) (hR : constantCoeff R = 1) :
-    ((PowerSeries.binomialSeries ℚ (1 / 2 : ℚ)).subst (R - 1)) ^ 2 = R := by
-  have ha : HasSubst (R - 1) := HasSubst.of_constantCoeff_zero' (by simp [hR])
-  have h1 : PowerSeries.binomialSeries ℚ (1 / 2 : ℚ) ^ 2 = 1 + X := by
-    have h := binomialSeries_add (A := ℚ) (1 / 2 : ℚ) (1 / 2 : ℚ)
-    have h2 := binomialSeries_nat (R := ℚ) (A := ℚ) 1
-    rw [pow_two, ← h, show (1 / 2 : ℚ) + 1 / 2 = ((1 : ℕ) : ℚ) by norm_num, h2, pow_one]
-  rw [← subst_pow ha, h1, subst_add ha, subst_X ha, ← coe_substAlgHom ha, map_one]
-  ring
-
-lemma ode (R S : PowerSeries ℚ) (hS : S ^ 2 = R) :
-    2 * R * d⁄dX ℚ S = d⁄dX ℚ R * S := by
-  have h := congrArg (d⁄dX ℚ) hS
-  rw [derivative_pow] at h
-  have h' : 2 * S * d⁄dX ℚ S = d⁄dX ℚ R := by simpa using h
-  calc 2 * R * d⁄dX ℚ S = S * (2 * S * d⁄dX ℚ S) := by
-        rw [← hS]
-        ring
-    _ = S * d⁄dX ℚ R := by rw [h']
-    _ = d⁄dX ℚ R * S := mul_comm _ _
-
-lemma odeA (R S U V W A : PowerSeries ℚ) (hS : S ^ 2 = R) (hA : A * W = U + V * S) :
-    2 * R * V * W * d⁄dX ℚ A +
-        (2 * R * V * d⁄dX ℚ W - (2 * R * d⁄dX ℚ V + V * d⁄dX ℚ R) * W) * A =
-      2 * R * V * d⁄dX ℚ U - (2 * R * d⁄dX ℚ V + V * d⁄dX ℚ R) * U := by
-  have h1 := ode R S hS
-  have h2 := congrArg (d⁄dX ℚ) hA
-  rw [Derivation.leibniz, map_add, Derivation.leibniz] at h2
-  simp only [smul_eq_mul] at h2
-  linear_combination (2 * R * V) * h2 + V ^ 2 * h1 - (2 * R * d⁄dX ℚ V + V * d⁄dX ℚ R) * hA
-
-lemma d_ofNat (n : ℕ) [n.AtLeastTwo] :
-    d⁄dX ℚ (no_index (OfNat.ofNat n) : ℚ⟦X⟧) = 0 := by
-  rw [← map_ofNat (C (R := ℚ)) n, derivative_C]
-
-
-lemma main' (R S : PowerSeries ℚ) (hR : R = 1 - 4 * X)
-    (hSdef : S = (PowerSeries.binomialSeries ℚ (1 / 2 : ℚ)).subst (R - 1))
-    (a : ℕ → ℚ)
-    (ha : ∀ n, a n =
-  coeff (n + 1)
-    ((1 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3 + (-1 - 2 * X - X ^ 2) * S)
-      * (2 + 6 * X + 4 * X ^ 2 + 2 * X ^ 3 : PowerSeries ℚ)⁻¹)) :
-    ∀ n : ℕ, 5 ≤ n →
-    ((n : ℚ) + 1) * a n + (3) * a (n - 1) + (-11 * (n : ℚ) + 16) * a (n - 2)
-      + (-17 * (n : ℚ) + 43) * a (n - 3) + (-11 * (n : ℚ) + 28) * a (n - 4)
-      + (-4 * (n : ℚ) + 14) * a (n - 5) = 0 := by
-  have hR1 : constantCoeff R = 1 := by
-    rw [hR]
-    simp [map_ofNat]
-  have hS : S ^ 2 = R := by
-    rw [hSdef]
-    exact sqrt_sq R hR1
-  obtain ⟨A, hAdef⟩ : ∃ A : PowerSeries ℚ, A = (1 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3 + (-1 - 2 * X - X ^ 2) * S) * (2 + 6 * X + 4 * X ^ 2 + 2 * X ^ 3 : PowerSeries ℚ)⁻¹ :=
-    ⟨_, rfl⟩
-  have ha' : ∀ n, a n = coeff (n + 1) A := fun n => by rw [ha, hAdef]
-  have hW0 : constantCoeff (2 + 6 * X + 4 * X ^ 2 + 2 * X ^ 3 : PowerSeries ℚ) ≠ 0 := by simp [map_ofNat]
-  have hA : A * (2 + 6 * X + 4 * X ^ 2 + 2 * X ^ 3) = (1 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3) + (-1 - 2 * X - X ^ 2) * S := by
-    rw [hAdef, mul_assoc, PowerSeries.inv_mul_cancel _ hW0]
+theorem OMA.solution : type_of% @OMA.S_oeis_a127154.main := by
+  have u : HasSubst (R - 1) := .of_constantCoeff_zero' (by simp [R])
+  have s : S ^ 2 = R := by
+    rw [S, ← subst_pow u, pow_two, ← binomialSeries_add, show (1 / 2 : ℚ) + 1 / 2 = (1 : ℕ) by norm_num,
+      binomialSeries_nat, pow_one, subst_add u, subst_X u, ← coe_substAlgHom u, map_one]
     ring
-  have hode := odeA R S (1 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3) (-1 - 2 * X - X ^ 2) (2 + 6 * X + 4 * X ^ 2 + 2 * X ^ 3) A hS hA
-  have dR : d⁄dX ℚ R = -4 := by
-    rw [hR]
-    simp [Derivation.leibniz, d_ofNat] <;> ring
-  have dU : d⁄dX ℚ (1 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3 : ℚ⟦X⟧) = 2 + 6 * X + 6 * X ^ 2 := by
-    simp [Derivation.leibniz, d_ofNat] <;> ring
-  have dV : d⁄dX ℚ (-1 - 2 * X - X ^ 2 : ℚ⟦X⟧) = -2 - 2 * X := by
-    simp [Derivation.leibniz, d_ofNat] <;> ring
-  have dW : d⁄dX ℚ (2 + 6 * X + 4 * X ^ 2 + 2 * X ^ 3 : ℚ⟦X⟧) = 6 + 8 * X + 6 * X ^ 2 := by
-    simp [Derivation.leibniz, d_ofNat] <;> ring
-  rw [dR] at hode
-  simp only [dU, dV, dW] at hode
-  rw [hR] at hode
-  have hg : (1 + X : ℚ⟦X⟧) ≠ 0 := by
-    intro hg0
-    have h0 := congrArg constantCoeff hg0
-    simp [map_ofNat] at h0
-  have red : (1 + X : ℚ⟦X⟧) * (C (-4 : ℚ) * (d⁄dX ℚ A * X ^ 0) +
-      C (44 : ℚ) * (d⁄dX ℚ A * X ^ 2) +
-      C (68 : ℚ) * (d⁄dX ℚ A * X ^ 3) +
-      C (44 : ℚ) * (d⁄dX ℚ A * X ^ 4) +
-      C (16 : ℚ) * (d⁄dX ℚ A * X ^ 5) +
-      C (-12 : ℚ) * (A * X ^ 0) +
-      C (-20 : ℚ) * (A * X ^ 1) +
-      C (-36 : ℚ) * (A * X ^ 2) +
-      C (20 : ℚ) * (A * X ^ 3) +
-      C (8 : ℚ) * (A * X ^ 4)) =
-      (1 + X : ℚ⟦X⟧) * (C (-4 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 0) +
-      C (-20 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 1) +
-      C (24 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 3) +
-      C (8 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 4)) := by
-    simp only [map_neg, map_ofNat, map_one, map_zero]
-    linear_combination (1 : ℚ⟦X⟧) * hode
-  have key := mul_left_cancel₀ hg red
   intro n hn
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
-  have tp0 : coeff (k + 5) (C (-4 : ℚ) * (d⁄dX ℚ A * X ^ 0)) =
-      (-4 : ℚ) * (coeff (k + 6) A * ((k : ℚ) + 6)) := by
-    have e : k + 5 = k + 5 + 0 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 5 + 1 = k + 6 by omega]; push_cast; ring)
-  have tp2 : coeff (k + 5) (C (44 : ℚ) * (d⁄dX ℚ A * X ^ 2)) =
-      (44 : ℚ) * (coeff (k + 4) A * ((k : ℚ) + 4)) := by
-    have e : k + 5 = k + 3 + 2 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 3 + 1 = k + 4 by omega]; push_cast; ring)
-  have tp3 : coeff (k + 5) (C (68 : ℚ) * (d⁄dX ℚ A * X ^ 3)) =
-      (68 : ℚ) * (coeff (k + 3) A * ((k : ℚ) + 3)) := by
-    have e : k + 5 = k + 2 + 3 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 2 + 1 = k + 3 by omega]; push_cast; ring)
-  have tp4 : coeff (k + 5) (C (44 : ℚ) * (d⁄dX ℚ A * X ^ 4)) =
-      (44 : ℚ) * (coeff (k + 2) A * ((k : ℚ) + 2)) := by
-    have e : k + 5 = k + 1 + 4 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 1 + 1 = k + 2 by omega]; push_cast; ring)
-  have tp5 : coeff (k + 5) (C (16 : ℚ) * (d⁄dX ℚ A * X ^ 5)) =
-      (16 : ℚ) * (coeff (k + 1) A * ((k : ℚ) + 1)) := by
-    have e : k + 5 = k + 5 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (push_cast; ring)
-  have tq0 : coeff (k + 5) (C (-12 : ℚ) * (A * X ^ 0)) = (-12 : ℚ) * coeff (k + 5) A := by
-    have e : k + 5 = k + 5 + 0 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have tq1 : coeff (k + 5) (C (-20 : ℚ) * (A * X ^ 1)) = (-20 : ℚ) * coeff (k + 4) A := by
-    have e : k + 5 = k + 4 + 1 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have tq2 : coeff (k + 5) (C (-36 : ℚ) * (A * X ^ 2)) = (-36 : ℚ) * coeff (k + 3) A := by
-    have e : k + 5 = k + 3 + 2 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have tq3 : coeff (k + 5) (C (20 : ℚ) * (A * X ^ 3)) = (20 : ℚ) * coeff (k + 2) A := by
-    have e : k + 5 = k + 2 + 3 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have tq4 : coeff (k + 5) (C (8 : ℚ) * (A * X ^ 4)) = (8 : ℚ) * coeff (k + 1) A := by
-    have e : k + 5 = k + 1 + 4 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have th0 : coeff (k + 5) (C (-4 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 0)) = 0 := by
-    have e : k + 5 = k + 5 + 0 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th1 : coeff (k + 5) (C (-20 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 1)) = 0 := by
-    have e : k + 5 = k + 4 + 1 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th3 : coeff (k + 5) (C (24 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 3)) = 0 := by
-    have e : k + 5 = k + 2 + 3 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th4 : coeff (k + 5) (C (8 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 4)) = 0 := by
-    have e : k + 5 = k + 1 + 4 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have hc := congrArg (coeff (k + 5)) key
-  simp only [map_add, map_zero, tp0, tp2, tp3, tp4, tp5, tq0, tq1, tq2, tq3, tq4, th0, th1, th3, th4] at hc
-  have g0 : a (k + 5) = coeff (k + 6) A := by
-    rw [ha', show k + 5 + 1 = k + 6 by omega]
-  have g1 : a (k + 5 - 1) = coeff (k + 5) A := by
-    rw [ha', show k + 5 - 1 + 1 = k + 5 by omega]
-  have g2 : a (k + 5 - 2) = coeff (k + 4) A := by
-    rw [ha', show k + 5 - 2 + 1 = k + 4 by omega]
-  have g3 : a (k + 5 - 3) = coeff (k + 3) A := by
-    rw [ha', show k + 5 - 3 + 1 = k + 3 by omega]
-  have g4 : a (k + 5 - 4) = coeff (k + 2) A := by
-    rw [ha', show k + 5 - 4 + 1 = k + 2 by omega]
-  have g5 : a (k + 5 - 5) = coeff (k + 1) A := by
-    rw [ha', show k + 5 - 5 + 1 = k + 1 by omega]
-  rw [g0, g1, g2, g3, g4, g5]
-  push_cast at hc ⊢
-  linear_combination (-1 / 4 : ℚ) * hc
-
-end OMA.P127154
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a127154.main :=
-  OMA.P127154.main' OMA.S_oeis_a127154.R OMA.S_oeis_a127154.S rfl rfl OMA.S_oeis_a127154.a (fun _ => rfl)
+  obtain ⟨k, rfl⟩ := le_iff_exists_add'.1 hn
+  unfold a
+  set A := (1 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3 + (-1 - 2 * X - X ^ 2) * S) * (2 + 6 * X + 4 * X ^ 2 + 2 * X ^ 3)⁻¹ with e
+  have q : -C 4 * D A + C 44 * D A * X ^ 2 + C 68 * D A * X ^ 3 + C 44 * D A * X ^ 4 + C 16 * D A * X ^ 5 - C 12 * A - C 20 * A * X - C 36 * A * X ^ 2 + C 20 * A * X ^ 3 + C 8 * A * X ^ 4 =
+      -C 4 - C 20 * X + C 24 * X ^ 3 + C 8 * X ^ 4 := mul_left_cancel₀ (a := (1 + X : ℚ⟦X⟧)) (fun z => by have := congrArg constantCoeff z; simp [map_ofNat] at this) (by
+    have h := o S (-1 - 2 * X - X ^ 2) (A * (2 + 6 * X + 4 * X ^ 2 + 2 * X ^ 3) - (1 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3)) (by rw [e, mul_assoc, PowerSeries.inv_mul_cancel]; ring; simp [map_ofNat])
+    simp [s, R, d] at h
+    simp only [map_ofNat, map_one]
+    linear_combination h)
+  have c := congrArg (coeff (k + 5)) q
+  simp [coeff_mul_X_pow', coeff_derivative] at c ⊢
+  linear_combination -1 / 4 * c
