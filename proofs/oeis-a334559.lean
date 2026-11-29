@@ -197,12 +197,12 @@ end OMA.Kings.Trace
 
 namespace OMA.Kings.Trace
 
-theorem ue_pattern0 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern0 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : downRight n r c = true) :
     capture n 1 r c = some ⟨(r, c),((r + 1), (c + 1)),((r + 1), (c + 1))⟩ ∧
     landing n 1 r (c+1) r c = ((r + 1), (c + 1)) := by
   have h := hg
-  simp only [downRight, inBoard, decide_eq_true_eq] at h hon
+  simp only [downRight, inBoard, decide_eq_true_eq] at h _hon
   have h1 : rightEdge n r c = false := by
     simp only [rightEdge, decide_eq_false_iff_not]
     omega
@@ -220,12 +220,12 @@ theorem ue_pattern0 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h1, h2, h3, h4, h5]
 
-theorem ue_pattern1 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern1 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : rightEdge n r c = true) :
     capture n 1 r c = some ⟨(r, c),((r + 1), c),(r, (c - 1))⟩ ∧
     landing n 1 r (c+1) r c = ((r + 1), c) := by
   have h := hg
-  simp only [rightEdge, inBoard, decide_eq_true_eq] at h hon
+  simp only [rightEdge, inBoard, decide_eq_true_eq] at h _hon
   have h0 : downRight n r c = false := by
     simp only [downRight, decide_eq_false_iff_not]
     omega
@@ -243,12 +243,12 @@ theorem ue_pattern1 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h0, h2, h3, h4, h5]
 
-theorem ue_pattern2 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern2 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : penultimateEdge n r c = true) :
     capture n 1 r c = some ⟨(r, c),((r + 1), (c - 1)),((r + 1), (c - 1))⟩ ∧
     landing n 1 r (c+1) r c = ((r + 1), (c - 1)) := by
   have h := hg
-  simp only [penultimateEdge, inBoard, decide_eq_true_eq] at h hon
+  simp only [penultimateEdge, inBoard, decide_eq_true_eq] at h _hon
   have h0 : downRight n r c = false := by
     simp only [downRight, decide_eq_false_iff_not]
     omega
@@ -266,12 +266,12 @@ theorem ue_pattern2 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h0, h1, h3, h4, h5]
 
-theorem ue_pattern3 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern3 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : bottomRight n r c = true) :
     capture n 1 r c = some ⟨(r, c),(r, (c + 1)),((r - 1), c)⟩ ∧
     landing n 1 r (c+1) r c = (r, (c + 1)) := by
   have h := hg
-  simp only [bottomRight, inBoard, decide_eq_true_eq] at h hon
+  simp only [bottomRight, inBoard, decide_eq_true_eq] at h _hon
   have h0 : downRight n r c = false := by
     simp only [downRight, decide_eq_false_iff_not]
     omega
@@ -289,12 +289,12 @@ theorem ue_pattern3 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h0, h1, h2, h4, h5]
 
-theorem ue_pattern4 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern4 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : bottomLeft n r c = true) :
     capture n 1 r c = some ⟨(r, c),(r, (c - 1)),(r, (c - 2))⟩ ∧
     landing n 1 r (c+1) r c = (r, (c - 1)) := by
   have h := hg
-  simp only [bottomLeft, inBoard, decide_eq_true_eq] at h hon
+  simp only [bottomLeft, inBoard, decide_eq_true_eq] at h _hon
   have h0 : downRight n r c = false := by
     simp only [downRight, decide_eq_false_iff_not]
     omega
@@ -312,12 +312,12 @@ theorem ue_pattern4 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h0, h1, h2, h3, h5]
 
-theorem ue_pattern5 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern5 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : bottomCorner n r c = true) :
     capture n 1 r c = some ⟨(r, c),(r, (c - 1)),((r - 1), (c - 2))⟩ ∧
     landing n 1 r (c+1) r c = (r, (c - 1)) := by
   have h := hg
-  simp only [bottomCorner, inBoard, decide_eq_true_eq] at h hon
+  simp only [bottomCorner, inBoard, decide_eq_true_eq] at h _hon
   have h0 : downRight n r c = false := by
     simp only [downRight, decide_eq_false_iff_not]
     omega
@@ -335,12 +335,12 @@ theorem ue_pattern5 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h0, h1, h2, h3, h4]
 
-theorem ue_pattern6 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern6 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : vertical n r c = true) :
     capture n 2 r c = some ⟨((r + 1), (c + 1)),((r + 2), (c + 1)),((r + 1), c)⟩ ∧
     landing n 2 r (c+1) r c = ((r + 2), (c + 1)) := by
   have h := hg
-  simp only [vertical, inBoard, decide_eq_true_eq] at h hon
+  simp only [vertical, inBoard, decide_eq_true_eq] at h _hon
   have h7 : bottomVertical n r c = false := by
     simp only [bottomVertical, decide_eq_false_iff_not]
     omega
@@ -376,12 +376,12 @@ theorem ue_pattern6 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17]
 
-theorem ue_pattern7 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern7 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : bottomVertical n r c = true) :
     capture n 2 r c = some ⟨((r + 1), (c + 1)),((r + 2), (c + 1)),((r + 2), (c + 2))⟩ ∧
     landing n 2 r (c+1) r c = ((r + 2), (c + 1)) := by
   have h := hg
-  simp only [bottomVertical, inBoard, decide_eq_true_eq] at h hon
+  simp only [bottomVertical, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -417,12 +417,12 @@ theorem ue_pattern7 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17]
 
-theorem ue_pattern8 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern8 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : horizontal n r c = true) :
     capture n 2 r c = some ⟨((r + 1), (c + 1)),((r + 1), (c + 2)),(r, (c + 1))⟩ ∧
     landing n 2 r (c+1) r c = ((r + 1), (c + 2)) := by
   have h := hg
-  simp only [horizontal, inBoard, decide_eq_true_eq] at h hon
+  simp only [horizontal, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -458,12 +458,12 @@ theorem ue_pattern8 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h7, h9, h10, h11, h12, h13, h14, h15, h16, h17]
 
-theorem ue_pattern9 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern9 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : horizontalEnd n r c = true) :
     capture n 2 r c = some ⟨((r + 1), (c + 1)),((r + 1), (c + 2)),(r, (c + 2))⟩ ∧
     landing n 2 r (c+1) r c = ((r + 1), (c + 2)) := by
   have h := hg
-  simp only [horizontalEnd, inBoard, decide_eq_true_eq] at h hon
+  simp only [horizontalEnd, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -499,12 +499,12 @@ theorem ue_pattern9 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h7, h8, h10, h11, h12, h13, h14, h15, h16, h17]
 
-theorem ue_pattern10 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern10 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : oddReturn n r c = true) :
     capture n 2 r c = some ⟨((r + 1), c),((r + 1), (c - 1)),(r, (c - 3))⟩ ∧
     landing n 2 r (c+1) r c = ((r + 1), (c - 1)) := by
   have h := hg
-  simp only [oddReturn, inBoard, decide_eq_true_eq] at h hon
+  simp only [oddReturn, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -540,12 +540,12 @@ theorem ue_pattern10 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h7, h8, h9, h11, h12, h13, h14, h15, h16, h17]
 
-theorem ue_pattern11 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern11 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : oddFinish n r c = true) :
     capture n 2 r c = some ⟨((r + 1), c),((r + 2), (c - 1)),(r, (c - 2))⟩ ∧
     landing n 2 r (c+1) r c = ((r + 2), (c - 1)) := by
   have h := hg
-  simp only [oddFinish, inBoard, decide_eq_true_eq] at h hon
+  simp only [oddFinish, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -581,12 +581,12 @@ theorem ue_pattern11 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h7, h8, h9, h10, h12, h13, h14, h15, h16, h17]
 
-theorem ue_pattern12 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern12 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : penultimateUp n r c = true) :
     capture n 2 r c = some ⟨((r + 1), (c + 1)),(r, (c + 1)),((r - 2), c)⟩ ∧
     landing n 2 r (c+1) r c = (r, (c + 1)) := by
   have h := hg
-  simp only [penultimateUp, inBoard, decide_eq_true_eq] at h hon
+  simp only [penultimateUp, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -622,12 +622,12 @@ theorem ue_pattern12 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h7, h8, h9, h10, h11, h13, h14, h15, h16, h17]
 
-theorem ue_pattern13 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern13 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : penultimateRight n r c = true) :
     capture n 2 r c = some ⟨((r + 1), (c + 1)),((r + 1), (c + 2)),(r, (c + 3))⟩ ∧
     landing n 2 r (c+1) r c = ((r + 1), (c + 2)) := by
   have h := hg
-  simp only [penultimateRight, inBoard, decide_eq_true_eq] at h hon
+  simp only [penultimateRight, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -663,12 +663,12 @@ theorem ue_pattern13 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h7, h8, h9, h10, h11, h12, h14, h15, h16, h17]
 
-theorem ue_pattern14 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern14 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : penultimateReturn n r c = true) :
     capture n 2 r c = some ⟨((r + 1), (c + 1)),((r + 1), c),(r, (c - 2))⟩ ∧
     landing n 2 r (c+1) r c = ((r + 1), c) := by
   have h := hg
-  simp only [penultimateReturn, inBoard, decide_eq_true_eq] at h hon
+  simp only [penultimateReturn, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -704,12 +704,12 @@ theorem ue_pattern14 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h7, h8, h9, h10, h11, h12, h13, h15, h16, h17]
 
-theorem ue_pattern15 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern15 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : penultimateLeft n r c = true) :
     capture n 2 r c = some ⟨((r + 1), (c + 1)),((r + 1), c),(r, (c + 1))⟩ ∧
     landing n 2 r (c+1) r c = ((r + 1), c) := by
   have h := hg
-  simp only [penultimateLeft, inBoard, decide_eq_true_eq] at h hon
+  simp only [penultimateLeft, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -745,12 +745,12 @@ theorem ue_pattern15 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h7, h8, h9, h10, h11, h12, h13, h14, h16, h17]
 
-theorem ue_pattern16 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern16 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : bottomUp n r c = true) :
     capture n 2 r c = some ⟨(r, (c - 1)),((r - 1), (c - 1)),((r - 3), (c - 2))⟩ ∧
     landing n 2 r (c+1) r c = ((r - 1), (c - 1)) := by
   have h := hg
-  simp only [bottomUp, inBoard, decide_eq_true_eq] at h hon
+  simp only [bottomUp, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -786,12 +786,12 @@ theorem ue_pattern16 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h17]
 
-theorem ue_pattern17 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern17 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : bottomAdvance n r c = true) :
     capture n 2 r c = some ⟨(r, (c + 1)),(r, (c + 2)),((r - 1), (c + 2))⟩ ∧
     landing n 2 r (c+1) r c = (r, (c + 2)) := by
   have h := hg
-  simp only [bottomAdvance, inBoard, decide_eq_true_eq] at h hon
+  simp only [bottomAdvance, inBoard, decide_eq_true_eq] at h _hon
   have h6 : vertical n r c = false := by
     simp only [vertical, decide_eq_false_iff_not]
     omega
@@ -827,23 +827,23 @@ theorem ue_pattern17 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
     omega
   simp [capture, landing, before, hg, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16]
 
-theorem ue_pattern18 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern18 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : evenFinishFour n r c = true) :
     capture n 3 r c = some ⟨((r + 2), (c + 1)),((r + 3), (c + 2)),((r + 3), c)⟩ ∧
     landing n 3 r (c+1) r c = ((r + 3), (c + 2)) := by
   have h := hg
-  simp only [evenFinishFour, inBoard, decide_eq_true_eq] at h hon
+  simp only [evenFinishFour, inBoard, decide_eq_true_eq] at h _hon
   have h19 : evenFinishTwo n r c = false := by
     simp only [evenFinishTwo, decide_eq_false_iff_not]
     omega
   simp [capture, landing, before, hg, h19]
 
-theorem ue_pattern19 {n r c : ℤ} (hn : 5 ≤ n) (hon : inBoard n r c = true)
+theorem ue_pattern19 {n r c : ℤ} (_hn : 5 ≤ n) (_hon : inBoard n r c = true)
     (hg : evenFinishTwo n r c = true) :
     capture n 3 r c = some ⟨((r + 2), (c + 1)),((r + 3), (c + 2)),((r + 2), (c + 2))⟩ ∧
     landing n 3 r (c+1) r c = ((r + 3), (c + 2)) := by
   have h := hg
-  simp only [evenFinishTwo, inBoard, decide_eq_true_eq] at h hon
+  simp only [evenFinishTwo, inBoard, decide_eq_true_eq] at h _hon
   have h18 : evenFinishFour n r c = false := by
     simp only [evenFinishFour, decide_eq_false_iff_not]
     omega
@@ -898,7 +898,8 @@ theorem ue_now_sound {n s r c x y : ℤ} (hn : 5 ≤ n) (h : ue_now n s r c x y 
   · rcases h1 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern1 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h2 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern2 hn hb hg).1,?_⟩
@@ -906,11 +907,13 @@ theorem ue_now_sound {n s r c x y : ℤ} (hn : 5 ≤ n) (h : ue_now n s r c x y 
   · rcases h3 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern3 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h4 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern4 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h5 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern5 hn hb hg).1,?_⟩
@@ -918,7 +921,8 @@ theorem ue_now_sound {n s r c x y : ℤ} (hn : 5 ≤ n) (h : ue_now n s r c x y 
   · rcases h6 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern6 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h7 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern7 hn hb hg).1,?_⟩
@@ -926,35 +930,43 @@ theorem ue_now_sound {n s r c x y : ℤ} (hn : 5 ≤ n) (h : ue_now n s r c x y 
   · rcases h8 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern8 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h9 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern9 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h10 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern10 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h11 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern11 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h12 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern12 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h13 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern13 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h14 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern14 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h15 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern15 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h16 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern16 hn hb hg).1,?_⟩
@@ -966,7 +978,8 @@ theorem ue_now_sound {n s r c x y : ℤ} (hn : 5 ≤ n) (h : ue_now n s r c x y 
   · rcases h18 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern18 hn hb hg).1,?_⟩
-    apply Prod.ext <;> dsimp <;> omega
+    apply Prod.ext <;> dsimp
+    all_goals omega
   · rcases h19 with ⟨⟨hb,hg⟩,hs,hr,hc⟩
     subst s r c
     refine ⟨_,(ue_pattern19 hn hb hg).1,?_⟩
@@ -1507,10 +1520,10 @@ end OMA.Kings.Trace
 namespace OMA.Kings.Trace
 
 set_option maxHeartbeats 2000000 in
-theorem downRightActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : downRight n r c = true) :
+theorem downRightActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : downRight n r c = true) :
     position n 1 r c r c = some (r, c) := by
   simp only [downRight, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 1 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -1521,19 +1534,18 @@ theorem downRightActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : downR
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 1 r c = false := by
-    simp [before] <;> omega
-  simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
+    simp [before]
+  simp only [landing,b1,b2,b3,Bool.false_eq_true,and_false,↓reduceIte]
 
 set_option maxHeartbeats 2000000 in
-theorem downRightVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : downRight n r c = true) :
+theorem downRightVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (_hg : downRight n r c = true) :
     position n 1 r c (r + 1) (c + 1) = some ((r + 1), (c + 1)) := by
-  simp only [downRight, decide_eq_true_eq] at hg
-  unfold onI at ho
+  simp only [downRight, decide_eq_true_eq] at _hg
+  unfold onI at _ho
   have hd : dead n 1 r c (r + 1) (c + 1) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -1544,19 +1556,18 @@ theorem downRightVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : down
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r + 1) (c + 1) 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r + 1) (c + 1) 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r + 1) (c + 1) 1 r c = false := by
-    simp [before] <;> omega
-  simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
+    simp [before]
+  simp only [landing,b1,b2,b3,Bool.false_eq_true,and_false,↓reduceIte]
 
 set_option maxHeartbeats 2000000 in
-theorem rightEdgeActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : rightEdge n r c = true) :
+theorem rightEdgeActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : rightEdge n r c = true) :
     position n 1 r c r c = some (r, c) := by
   simp only [rightEdge, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 1 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -1567,19 +1578,18 @@ theorem rightEdgeActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : right
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 1 r c = false := by
-    simp [before] <;> omega
-  simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
+    simp [before]
+  simp only [landing,b1,b2,b3,Bool.false_eq_true,and_false,↓reduceIte]
 
 set_option maxHeartbeats 2000000 in
-theorem rightEdgeVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : rightEdge n r c = true) :
+theorem rightEdgeVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : rightEdge n r c = true) :
     position n 1 r c r (c - 1) = some ((r + 1), c) := by
   simp only [rightEdge, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 1 r c r (c - 1) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -1590,11 +1600,11 @@ theorem rightEdgeVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : righ
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r (c - 1) 1 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r (c - 1) 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r (c - 1) 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r (c - 1) = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -1628,10 +1638,10 @@ theorem rightEdgeVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : righ
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem penultimateEdgeActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : penultimateEdge n r c = true) :
+theorem penultimateEdgeActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : penultimateEdge n r c = true) :
     position n 1 r c r c = some (r, c) := by
   simp only [penultimateEdge, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 1 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -1642,19 +1652,18 @@ theorem penultimateEdgeActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg :
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 1 r c = false := by
-    simp [before] <;> omega
-  simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
+    simp [before]
+  simp only [landing,b1,b2,b3,Bool.false_eq_true,and_false,↓reduceIte]
 
 set_option maxHeartbeats 2000000 in
-theorem penultimateEdgeVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : penultimateEdge n r c = true) :
+theorem penultimateEdgeVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : penultimateEdge n r c = true) :
     position n 1 r c (r + 1) (c - 1) = some ((r + 1), (c - 1)) := by
   simp only [penultimateEdge, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 1 r c (r + 1) (c - 1) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -1665,19 +1674,18 @@ theorem penultimateEdgeVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg 
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r + 1) (c - 1) 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r + 1) (c - 1) 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r + 1) (c - 1) 1 r c = false := by
-    simp [before] <;> omega
-  simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
+    simp [before]
+  simp only [landing,b1,b2,b3,Bool.false_eq_true,and_false,↓reduceIte]
 
 set_option maxHeartbeats 2000000 in
-theorem bottomRightActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomRight n r c = true) :
+theorem bottomRightActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : bottomRight n r c = true) :
     position n 1 r c r c = some (r, c) := by
   simp only [bottomRight, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 1 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -1688,19 +1696,18 @@ theorem bottomRightActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bot
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 1 r c = false := by
-    simp [before] <;> omega
-  simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
+    simp [before]
+  simp only [landing,b1,b2,b3,Bool.false_eq_true,and_false,↓reduceIte]
 
 set_option maxHeartbeats 2000000 in
-theorem bottomRightVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomRight n r c = true) :
+theorem bottomRightVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : bottomRight n r c = true) :
     position n 1 r c (r - 1) c = some (r, (c + 1)) := by
   simp only [bottomRight, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 1 r c (r - 1) c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -1711,11 +1718,11 @@ theorem bottomRightVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bo
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r - 1) c 1 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r - 1) c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r - 1) c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n (r - 1) c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -1749,7 +1756,7 @@ theorem bottomRightVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bo
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem bottomLeftActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomLeft n r c = true) :
+theorem bottomLeftActor {n r c : ℤ} (_hn : 5 ≤ n) (ho : onI n r c) (hg : bottomLeft n r c = true) :
     position n 1 r c r c = some (r, c) := by
   simp only [bottomLeft, decide_eq_true_eq] at hg
   unfold onI at ho
@@ -1763,16 +1770,15 @@ theorem bottomLeftActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bott
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 1 r c = false := by
-    simp [before] <;> omega
-  simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
+    simp [before]
+  simp only [landing,b1,b2,b3,Bool.false_eq_true,and_false,↓reduceIte]
 
 set_option maxHeartbeats 2000000 in
-theorem bottomLeftVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomLeft n r c = true) :
+theorem bottomLeftVictim {n r c : ℤ} (_hn : 5 ≤ n) (ho : onI n r c) (hg : bottomLeft n r c = true) :
     position n 1 r c r (c - 2) = some (r, (c - 1)) := by
   simp only [bottomLeft, decide_eq_true_eq] at hg
   unfold onI at ho
@@ -1786,11 +1792,11 @@ theorem bottomLeftVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bot
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r (c - 2) 1 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r (c - 2) 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r (c - 2) 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r (c - 2) = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -1809,10 +1815,10 @@ theorem bottomLeftVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bot
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem bottomCornerActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomCorner n r c = true) :
+theorem bottomCornerActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : bottomCorner n r c = true) :
     position n 1 r c r c = some (r, c) := by
   simp only [bottomCorner, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 1 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -1823,19 +1829,18 @@ theorem bottomCornerActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bo
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 1 r c = false := by
-    simp [before] <;> omega
-  simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
+    simp [before]
+  simp only [landing,b1,b2,b3,Bool.false_eq_true,and_false,↓reduceIte]
 
 set_option maxHeartbeats 2000000 in
-theorem bottomCornerVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomCorner n r c = true) :
+theorem bottomCornerVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : bottomCorner n r c = true) :
     position n 1 r c (r - 1) (c - 2) = some (r, (c - 1)) := by
   simp only [bottomCorner, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 1 r c (r - 1) (c - 2) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -1846,11 +1851,11 @@ theorem bottomCornerVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : b
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r - 1) (c - 2) 1 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r - 1) (c - 2) 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r - 1) (c - 2) 1 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n (r - 1) (c - 2) = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -1884,7 +1889,7 @@ theorem bottomCornerVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : b
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem verticalActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : vertical n r c = true) :
+theorem verticalActor {n r c : ℤ} (_hn : 5 ≤ n) (ho : onI n r c) (hg : vertical n r c = true) :
     position n 2 r c r c = some ((r + 1), (c + 1)) := by
   simp only [vertical, decide_eq_true_eq] at hg
   unfold onI at ho
@@ -1898,11 +1903,11 @@ theorem verticalActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : vertic
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -1933,10 +1938,9 @@ theorem verticalActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : vertic
     simp only [downRight,decide_eq_true_eq]
     omega
   rw [if_pos h0]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem verticalVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : vertical n r c = true) :
+theorem verticalVictim {n r c : ℤ} (_hn : 5 ≤ n) (ho : onI n r c) (hg : vertical n r c = true) :
     position n 2 r c (r + 1) c = some ((r + 2), (c + 1)) := by
   simp only [vertical, decide_eq_true_eq] at hg
   unfold onI at ho
@@ -1950,11 +1954,11 @@ theorem verticalVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : verti
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r + 1) c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r + 1) c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r + 1) c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n (r + 1) c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -1988,10 +1992,10 @@ theorem verticalVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : verti
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem bottomVerticalActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomVertical n r c = true) :
+theorem bottomVerticalActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : bottomVertical n r c = true) :
     position n 2 r c r c = some ((r + 1), (c + 1)) := by
   simp only [bottomVertical, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2002,11 +2006,11 @@ theorem bottomVerticalActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2037,13 +2041,12 @@ theorem bottomVerticalActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
     simp only [downRight,decide_eq_true_eq]
     omega
   rw [if_pos h0]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem bottomVerticalVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomVertical n r c = true) :
+theorem bottomVerticalVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : bottomVertical n r c = true) :
     position n 2 r c (r + 2) (c + 2) = some ((r + 2), (c + 1)) := by
   simp only [bottomVertical, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c (r + 2) (c + 2) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2054,11 +2057,11 @@ theorem bottomVerticalVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg :
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r + 2) (c + 2) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r + 2) (c + 2) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r + 2) (c + 2) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   by_cases h5 : bottomCorner n (r + 2) (c + 2) = true
   · rw [if_pos h5] <;> (first | rfl | (apply Prod.ext <;> dsimp <;> omega))
@@ -2071,10 +2074,10 @@ theorem bottomVerticalVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg :
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem horizontalActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : horizontal n r c = true) :
+theorem horizontalActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : horizontal n r c = true) :
     position n 2 r c r c = some ((r + 1), (c + 1)) := by
   simp only [horizontal, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2085,11 +2088,11 @@ theorem horizontalActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : hori
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2120,13 +2123,12 @@ theorem horizontalActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : hori
     simp only [downRight,decide_eq_true_eq]
     omega
   rw [if_pos h0]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem horizontalVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : horizontal n r c = true) :
+theorem horizontalVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : horizontal n r c = true) :
     position n 2 r c r (c + 1) = some ((r + 1), (c + 2)) := by
   simp only [horizontal, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r (c + 1) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2137,11 +2139,11 @@ theorem horizontalVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : hor
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r (c + 1) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r (c + 1) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r (c + 1) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r (c + 1) = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2175,10 +2177,10 @@ theorem horizontalVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : hor
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem horizontalEndActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : horizontalEnd n r c = true) :
+theorem horizontalEndActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : horizontalEnd n r c = true) :
     position n 2 r c r c = some ((r + 1), (c + 1)) := by
   simp only [horizontalEnd, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2189,11 +2191,11 @@ theorem horizontalEndActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : h
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2224,13 +2226,12 @@ theorem horizontalEndActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : h
     simp only [downRight,decide_eq_true_eq]
     omega
   rw [if_pos h0]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem horizontalEndVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : horizontalEnd n r c = true) :
+theorem horizontalEndVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : horizontalEnd n r c = true) :
     position n 2 r c r (c + 2) = some ((r + 1), (c + 2)) := by
   simp only [horizontalEnd, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r (c + 2) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2241,11 +2242,11 @@ theorem horizontalEndVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r (c + 2) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r (c + 2) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r (c + 2) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r (c + 2) = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2271,13 +2272,12 @@ theorem horizontalEndVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
     simp only [rightEdge,decide_eq_true_eq]
     omega
   rw [if_pos h1]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem oddReturnActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddReturn n r c = true) :
+theorem oddReturnActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : oddReturn n r c = true) :
     position n 2 r c r c = some ((r + 1), c) := by
   simp only [oddReturn, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2288,11 +2288,11 @@ theorem oddReturnActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddRe
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2318,13 +2318,12 @@ theorem oddReturnActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddRe
     simp only [rightEdge,decide_eq_true_eq]
     omega
   rw [if_pos h1]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem oddReturnVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddReturn n r c = true) :
+theorem oddReturnVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : oddReturn n r c = true) :
     position n 2 r c r (c - 3) = some ((r + 1), (c - 1)) := by
   simp only [oddReturn, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r (c - 3) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2335,11 +2334,11 @@ theorem oddReturnVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddR
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r (c - 3) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r (c - 3) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r (c - 3) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h17 : ¬ bottomAdvance n r (c - 3) = true := by
     simp only [bottomAdvance,decide_eq_true_eq]
@@ -2393,10 +2392,10 @@ theorem oddReturnVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddR
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem oddFinishActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddFinish n r c = true) :
+theorem oddFinishActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : oddFinish n r c = true) :
     position n 2 r c r c = some ((r + 1), c) := by
   simp only [oddFinish, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2407,11 +2406,11 @@ theorem oddFinishActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddFi
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2437,13 +2436,12 @@ theorem oddFinishActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddFi
     simp only [rightEdge,decide_eq_true_eq]
     omega
   rw [if_pos h1]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem oddFinishVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddFinish n r c = true) :
+theorem oddFinishVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : oddFinish n r c = true) :
     position n 2 r c r (c - 2) = some ((r + 2), (c - 1)) := by
   simp only [oddFinish, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r (c - 2) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2454,11 +2452,11 @@ theorem oddFinishVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddF
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r (c - 2) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r (c - 2) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r (c - 2) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h17 : ¬ bottomAdvance n r (c - 2) = true := by
     simp only [bottomAdvance,decide_eq_true_eq]
@@ -2517,10 +2515,10 @@ theorem oddFinishVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : oddF
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem penultimateUpActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : penultimateUp n r c = true) :
+theorem penultimateUpActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : penultimateUp n r c = true) :
     position n 2 r c r c = some ((r + 1), (c + 1)) := by
   simp only [penultimateUp, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2531,11 +2529,11 @@ theorem penultimateUpActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : p
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2566,13 +2564,12 @@ theorem penultimateUpActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : p
     simp only [downRight,decide_eq_true_eq]
     omega
   rw [if_pos h0]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem penultimateUpVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : penultimateUp n r c = true) :
+theorem penultimateUpVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : penultimateUp n r c = true) :
     position n 2 r c (r - 2) c = some (r, (c + 1)) := by
   simp only [penultimateUp, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c (r - 2) c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2583,11 +2580,11 @@ theorem penultimateUpVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r - 2) c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r - 2) c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r - 2) c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h17 : ¬ bottomAdvance n (r - 2) c = true := by
     simp only [bottomAdvance,decide_eq_true_eq]
@@ -2651,10 +2648,10 @@ theorem penultimateUpVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem penultimateRightActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : penultimateRight n r c = true) :
+theorem penultimateRightActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : penultimateRight n r c = true) :
     position n 2 r c r c = some ((r + 1), (c + 1)) := by
   simp only [penultimateRight, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2665,11 +2662,11 @@ theorem penultimateRightActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg 
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2700,13 +2697,12 @@ theorem penultimateRightActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg 
     simp only [downRight,decide_eq_true_eq]
     omega
   rw [if_pos h0]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem penultimateRightVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : penultimateRight n r c = true) :
+theorem penultimateRightVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : penultimateRight n r c = true) :
     position n 2 r c r (c + 3) = some ((r + 1), (c + 2)) := by
   simp only [penultimateRight, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r (c + 3) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2717,11 +2713,11 @@ theorem penultimateRightVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r (c + 3) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r (c + 3) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r (c + 3) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r (c + 3) = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2745,10 +2741,10 @@ theorem penultimateRightVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem penultimateReturnActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : penultimateReturn n r c = true) :
+theorem penultimateReturnActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : penultimateReturn n r c = true) :
     position n 2 r c r c = some ((r + 1), (c + 1)) := by
   simp only [penultimateReturn, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2759,11 +2755,11 @@ theorem penultimateReturnActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2794,13 +2790,12 @@ theorem penultimateReturnActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg
     simp only [downRight,decide_eq_true_eq]
     omega
   rw [if_pos h0]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem penultimateReturnVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : penultimateReturn n r c = true) :
+theorem penultimateReturnVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : penultimateReturn n r c = true) :
     position n 2 r c r (c - 2) = some ((r + 1), c) := by
   simp only [penultimateReturn, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r (c - 2) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2811,11 +2806,11 @@ theorem penultimateReturnVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (h
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r (c - 2) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r (c - 2) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r (c - 2) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h17 : ¬ bottomAdvance n r (c - 2) = true := by
     simp only [bottomAdvance,decide_eq_true_eq]
@@ -2844,10 +2839,10 @@ theorem penultimateReturnVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (h
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem penultimateLeftActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : penultimateLeft n r c = true) :
+theorem penultimateLeftActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : penultimateLeft n r c = true) :
     position n 2 r c r c = some ((r + 1), (c + 1)) := by
   simp only [penultimateLeft, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2858,11 +2853,11 @@ theorem penultimateLeftActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg :
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2893,13 +2888,12 @@ theorem penultimateLeftActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg :
     simp only [downRight,decide_eq_true_eq]
     omega
   rw [if_pos h0]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem penultimateLeftVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : penultimateLeft n r c = true) :
+theorem penultimateLeftVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : penultimateLeft n r c = true) :
     position n 2 r c r (c + 1) = some ((r + 1), c) := by
   simp only [penultimateLeft, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r (c + 1) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2910,11 +2904,11 @@ theorem penultimateLeftVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg 
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r (c + 1) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r (c + 1) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r (c + 1) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r (c + 1) = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2938,10 +2932,10 @@ theorem penultimateLeftVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg 
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem bottomUpActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomUp n r c = true) :
+theorem bottomUpActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : bottomUp n r c = true) :
     position n 2 r c r c = some (r, (c - 1)) := by
   simp only [bottomUp, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2952,11 +2946,11 @@ theorem bottomUpActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottom
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -2967,13 +2961,12 @@ theorem bottomUpActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottom
     simp only [bottomLeft,decide_eq_true_eq]
     omega
   rw [if_pos h4]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem bottomUpVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomUp n r c = true) :
+theorem bottomUpVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : bottomUp n r c = true) :
     position n 2 r c (r - 3) (c - 2) = some ((r - 1), (c - 1)) := by
   simp only [bottomUp, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c (r - 3) (c - 2) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -2984,11 +2977,11 @@ theorem bottomUpVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : botto
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r - 3) (c - 2) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r - 3) (c - 2) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r - 3) (c - 2) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h17 : ¬ bottomAdvance n (r - 3) (c - 2) = true := by
     simp only [bottomAdvance,decide_eq_true_eq]
@@ -3052,10 +3045,10 @@ theorem bottomUpVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : botto
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem bottomAdvanceActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomAdvance n r c = true) :
+theorem bottomAdvanceActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : bottomAdvance n r c = true) :
     position n 2 r c r c = some (r, (c + 1)) := by
   simp only [bottomAdvance, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -3066,11 +3059,11 @@ theorem bottomAdvanceActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : b
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h5 : ¬ bottomCorner n r c = true := by
     simp only [bottomCorner,decide_eq_true_eq]
@@ -3086,13 +3079,12 @@ theorem bottomAdvanceActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : b
     simp only [bottomRight,decide_eq_true_eq]
     omega
   rw [if_pos h3]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem bottomAdvanceVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : bottomAdvance n r c = true) :
+theorem bottomAdvanceVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : bottomAdvance n r c = true) :
     position n 2 r c (r - 1) (c + 2) = some (r, (c + 2)) := by
   simp only [bottomAdvance, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 2 r c (r - 1) (c + 2) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -3103,11 +3095,11 @@ theorem bottomAdvanceVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r - 1) (c + 2) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r - 1) (c + 2) 2 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r - 1) (c + 2) 2 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h17 : ¬ bottomAdvance n (r - 1) (c + 2) = true := by
     simp only [bottomAdvance,decide_eq_true_eq]
@@ -3126,10 +3118,10 @@ theorem bottomAdvanceVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
   all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem evenFinishFourActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : evenFinishFour n r c = true) :
+theorem evenFinishFourActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : evenFinishFour n r c = true) :
     position n 3 r c r c = some ((r + 2), (c + 1)) := by
   simp only [evenFinishFour, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 3 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -3140,11 +3132,11 @@ theorem evenFinishFourActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 3 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 3 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 3 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h17 : ¬ bottomAdvance n r c = true := by
     simp only [bottomAdvance,decide_eq_true_eq]
@@ -3205,13 +3197,12 @@ theorem evenFinishFourActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
     simp only [vertical,decide_eq_true_eq]
     omega
   rw [if_pos h6]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem evenFinishFourVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : evenFinishFour n r c = true) :
+theorem evenFinishFourVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : evenFinishFour n r c = true) :
     position n 3 r c (r + 3) c = some ((r + 3), (c + 2)) := by
   simp only [evenFinishFour, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 3 r c (r + 3) c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -3222,23 +3213,22 @@ theorem evenFinishFourVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg :
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r + 3) c 3 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r + 3) c 3 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r + 3) c 3 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h17 : bottomAdvance n (r + 3) c = true := by
     simp only [bottomAdvance,decide_eq_true_eq]
     omega
   rw [if_pos h17]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem evenFinishTwoActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : evenFinishTwo n r c = true) :
+theorem evenFinishTwoActor {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : evenFinishTwo n r c = true) :
     position n 3 r c r c = some ((r + 2), (c + 1)) := by
   simp only [evenFinishTwo, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 3 r c r c = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -3249,11 +3239,11 @@ theorem evenFinishTwoActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : e
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 r c 3 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 r c 3 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 r c 3 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h17 : ¬ bottomAdvance n r c = true := by
     simp only [bottomAdvance,decide_eq_true_eq]
@@ -3314,13 +3304,12 @@ theorem evenFinishTwoActor {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : e
     simp only [vertical,decide_eq_true_eq]
     omega
   rw [if_pos h6]
-  all_goals first | rfl | (apply Prod.ext <;> dsimp <;> omega)
 
 set_option maxHeartbeats 2000000 in
-theorem evenFinishTwoVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : evenFinishTwo n r c = true) :
+theorem evenFinishTwoVictim {n r c : ℤ} (_hn : 5 ≤ n) (_ho : onI n r c) (hg : evenFinishTwo n r c = true) :
     position n 3 r c (r + 2) (c + 2) = some ((r + 3), (c + 2)) := by
   simp only [evenFinishTwo, decide_eq_true_eq] at hg
-  unfold onI at ho
+  unfold onI at _ho
   have hd : dead n 3 r c (r + 2) (c + 2) = false := by
     rw [Bool.eq_false_iff]
     intro h
@@ -3331,11 +3320,11 @@ theorem evenFinishTwoVictim {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c) (hg : 
       omega
   simp only [position, hd, Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   have b1 : before 1 (r + 2) (c + 2) 3 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b2 : before 2 (r + 2) (c + 2) 3 r c = true := by
-    simp [before] <;> omega
+    simp [before]
   have b3 : before 3 (r + 2) (c + 2) 3 r c = false := by
-    simp [before] <;> omega
+    simp [before]
   simp only [landing,b1,b2,b3,Bool.false_eq_true, and_true,and_false,↓reduceIte]
   have h17 : ¬ bottomAdvance n (r + 2) (c + 2) = true := by
     simp only [bottomAdvance,decide_eq_true_eq]
@@ -3467,98 +3456,98 @@ theorem priorityLeaf0_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontal, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomVertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, vertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_6 (n r c x y : ℤ)
@@ -3566,7 +3555,7 @@ theorem priorityLeaf0_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, bottomCorner, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_5 (n r c x y : ℤ)
@@ -3574,7 +3563,7 @@ theorem priorityLeaf0_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, bottomLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_4 (n r c x y : ℤ)
@@ -3582,7 +3571,7 @@ theorem priorityLeaf0_4 (n r c x y : ℤ)
     (dist : touch (some (r, c)) (some (x, (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_3 (n r c x y : ℤ)
@@ -3590,7 +3579,7 @@ theorem priorityLeaf0_3 (n r c x y : ℤ)
     (dist : touch (some (r, c)) (some ((x + 1), (y - 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_2 (n r c x y : ℤ)
@@ -3598,7 +3587,7 @@ theorem priorityLeaf0_2 (n r c x y : ℤ)
     (dist : touch (some (r, c)) (some ((x + 1), y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_1 (n r c x y : ℤ)
@@ -3606,7 +3595,7 @@ theorem priorityLeaf0_1 (n r c x y : ℤ)
     (dist : touch (some (r, c)) (some ((x + 1), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf0_0 (n r c x y : ℤ)
@@ -3614,7 +3603,7 @@ theorem priorityLeaf0_0 (n r c x y : ℤ)
     (dist : touch (some (r, c)) (some (x, y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem downRightPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -3713,98 +3702,98 @@ theorem priorityLeaf1_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontal, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomVertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, vertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_6 (n r c x y : ℤ)
@@ -3812,7 +3801,7 @@ theorem priorityLeaf1_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, bottomCorner, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_5 (n r c x y : ℤ)
@@ -3820,7 +3809,7 @@ theorem priorityLeaf1_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, bottomLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_4 (n r c x y : ℤ)
@@ -3828,7 +3817,7 @@ theorem priorityLeaf1_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [before, rightEdge, bottomRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_3 (n r c x y : ℤ)
@@ -3836,7 +3825,7 @@ theorem priorityLeaf1_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, penultimateEdge, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_2 (n r c x y : ℤ)
@@ -3844,7 +3833,7 @@ theorem priorityLeaf1_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, rightEdge, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf1_1 (n r c x y : ℤ)
@@ -3964,98 +3953,98 @@ theorem priorityLeaf2_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontal, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomVertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, vertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_6 (n r c x y : ℤ)
@@ -4063,7 +4052,7 @@ theorem priorityLeaf2_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, bottomCorner, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_5 (n r c x y : ℤ)
@@ -4071,7 +4060,7 @@ theorem priorityLeaf2_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, bottomLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_4 (n r c x y : ℤ)
@@ -4079,7 +4068,7 @@ theorem priorityLeaf2_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, bottomRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_3 (n r c x y : ℤ)
@@ -4087,7 +4076,7 @@ theorem priorityLeaf2_3 (n r c x y : ℤ)
     (dist : touch (some (r, c)) (some ((x + 1), (y - 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_2 (n r c x y : ℤ)
@@ -4095,7 +4084,7 @@ theorem priorityLeaf2_2 (n r c x y : ℤ)
     (dist : touch (some (r, c)) (some ((x + 1), y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_1 (n r c x y : ℤ)
@@ -4103,7 +4092,7 @@ theorem priorityLeaf2_1 (n r c x y : ℤ)
     (dist : touch (some (r, c)) (some ((x + 1), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf2_0 (n r c x y : ℤ)
@@ -4212,98 +4201,98 @@ theorem priorityLeaf3_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontal, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomVertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, vertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_6 (n r c x y : ℤ)
@@ -4311,7 +4300,7 @@ theorem priorityLeaf3_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [onI, before, bottomCorner, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_5 (n r c x y : ℤ)
@@ -4320,7 +4309,7 @@ theorem priorityLeaf3_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [onI, touch, before, bottomLeft, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_4 (n r c x y : ℤ)
@@ -4329,7 +4318,7 @@ theorem priorityLeaf3_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [touch, before, bottomRight, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_3 (n r c x y : ℤ)
@@ -4338,7 +4327,7 @@ theorem priorityLeaf3_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [touch, before, penultimateEdge, bottomRight, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_2 (n r c x y : ℤ)
@@ -4347,7 +4336,7 @@ theorem priorityLeaf3_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, rightEdge, bottomRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_1 (n r c x y : ℤ)
@@ -4357,7 +4346,7 @@ theorem priorityLeaf3_1 (n r c x y : ℤ)
     (m0 : (downRight n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, touch, before, downRight, bottomRight, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf3_0 (n r c x y : ℤ)
@@ -4468,98 +4457,98 @@ theorem priorityLeaf4_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontal, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomVertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, vertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_6 (n r c x y : ℤ)
@@ -4568,7 +4557,7 @@ theorem priorityLeaf4_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, touch, before, bottomCorner, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_5 (n r c x y : ℤ)
@@ -4577,7 +4566,7 @@ theorem priorityLeaf4_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, touch, before, bottomLeft, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_4 (n r c x y : ℤ)
@@ -4586,7 +4575,7 @@ theorem priorityLeaf4_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, bottomRight, bottomLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_3 (n r c x y : ℤ)
@@ -4595,7 +4584,7 @@ theorem priorityLeaf4_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, touch, before, penultimateEdge, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_2 (n r c x y : ℤ)
@@ -4604,7 +4593,7 @@ theorem priorityLeaf4_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, rightEdge, bottomLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_1 (n r c x y : ℤ)
@@ -4613,7 +4602,7 @@ theorem priorityLeaf4_1 (n r c x y : ℤ)
     (m0 : (downRight n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, downRight, bottomLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf4_0 (n r c x y : ℤ)
@@ -4724,98 +4713,98 @@ theorem priorityLeaf5_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontal, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomVertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, vertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_6 (n r c x y : ℤ)
@@ -4823,7 +4812,7 @@ theorem priorityLeaf5_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [onI, before, bottomCorner, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_5 (n r c x y : ℤ)
@@ -4832,7 +4821,7 @@ theorem priorityLeaf5_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [onI, touch, before, bottomLeft, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_4 (n r c x y : ℤ)
@@ -4841,7 +4830,7 @@ theorem priorityLeaf5_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [touch, before, bottomRight, bottomCorner, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_3 (n r c x y : ℤ)
@@ -4849,7 +4838,7 @@ theorem priorityLeaf5_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [before, penultimateEdge, bottomCorner, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_2 (n r c x y : ℤ)
@@ -4858,7 +4847,7 @@ theorem priorityLeaf5_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, rightEdge, bottomCorner, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_1 (n r c x y : ℤ)
@@ -4867,7 +4856,7 @@ theorem priorityLeaf5_1 (n r c x y : ℤ)
     (m0 : (downRight n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
   simp only [lexI, before, downRight, bottomCorner, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf5_0 (n r c x y : ℤ)
@@ -4977,14 +4966,14 @@ theorem priorityLeaf6_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_18 (n r c x y : ℤ)
@@ -4992,7 +4981,7 @@ theorem priorityLeaf6_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_17 (n r c x y : ℤ)
@@ -5000,7 +4989,7 @@ theorem priorityLeaf6_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_16 (n r c x y : ℤ)
@@ -5008,7 +4997,7 @@ theorem priorityLeaf6_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_15 (n r c x y : ℤ)
@@ -5016,7 +5005,7 @@ theorem priorityLeaf6_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_14 (n r c x y : ℤ)
@@ -5024,7 +5013,7 @@ theorem priorityLeaf6_14 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_13 (n r c x y : ℤ)
@@ -5032,7 +5021,7 @@ theorem priorityLeaf6_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_12 (n r c x y : ℤ)
@@ -5040,7 +5029,7 @@ theorem priorityLeaf6_12 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y - 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_11 (n r c x y : ℤ)
@@ -5048,7 +5037,7 @@ theorem priorityLeaf6_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_10 (n r c x y : ℤ)
@@ -5056,7 +5045,7 @@ theorem priorityLeaf6_10 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_9 (n r c x y : ℤ)
@@ -5064,7 +5053,7 @@ theorem priorityLeaf6_9 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_8 (n r c x y : ℤ)
@@ -5072,7 +5061,7 @@ theorem priorityLeaf6_8 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_7 (n r c x y : ℤ)
@@ -5080,7 +5069,7 @@ theorem priorityLeaf6_7 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_6 (n r c x y : ℤ)
@@ -5089,7 +5078,7 @@ theorem priorityLeaf6_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomCorner, vertical, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_5 (n r c x y : ℤ)
@@ -5098,7 +5087,7 @@ theorem priorityLeaf6_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, vertical, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_4 (n r c x y : ℤ)
@@ -5107,7 +5096,7 @@ theorem priorityLeaf6_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomRight, vertical, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_3 (n r c x y : ℤ)
@@ -5116,7 +5105,7 @@ theorem priorityLeaf6_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateEdge, vertical, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_2 (n r c x y : ℤ)
@@ -5125,7 +5114,7 @@ theorem priorityLeaf6_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, rightEdge, vertical, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_1 (n r c x y : ℤ)
@@ -5135,7 +5124,7 @@ theorem priorityLeaf6_1 (n r c x y : ℤ)
     (m0 : (downRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, downRight, vertical, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf6_0 (n r c x y : ℤ)
@@ -5152,7 +5141,7 @@ theorem priorityLeaf6_0 (n r c x y : ℤ)
   have ex : x = r ∨ x = (r + 1) ∨ x = (r + 2) := by omega
   have ey : y = c ∨ y = (c + 1) ∨ y = (c + 2) := by omega
   rcases ex with ex | ex | ex <;> rcases ey with ey | ey | ey <;> subst x <;> subst y
-  all_goals first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  all_goals omega
 
 set_option maxRecDepth 6000 in
 theorem verticalPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -5251,14 +5240,14 @@ theorem priorityLeaf7_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_18 (n r c x y : ℤ)
@@ -5266,7 +5255,7 @@ theorem priorityLeaf7_18 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_17 (n r c x y : ℤ)
@@ -5274,7 +5263,7 @@ theorem priorityLeaf7_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, bottomVertical, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_16 (n r c x y : ℤ)
@@ -5282,7 +5271,7 @@ theorem priorityLeaf7_16 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_15 (n r c x y : ℤ)
@@ -5290,7 +5279,7 @@ theorem priorityLeaf7_15 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_14 (n r c x y : ℤ)
@@ -5298,7 +5287,7 @@ theorem priorityLeaf7_14 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_13 (n r c x y : ℤ)
@@ -5306,7 +5295,7 @@ theorem priorityLeaf7_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, bottomVertical, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_12 (n r c x y : ℤ)
@@ -5314,7 +5303,7 @@ theorem priorityLeaf7_12 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y - 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_11 (n r c x y : ℤ)
@@ -5322,7 +5311,7 @@ theorem priorityLeaf7_11 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y - 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_10 (n r c x y : ℤ)
@@ -5330,7 +5319,7 @@ theorem priorityLeaf7_10 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_9 (n r c x y : ℤ)
@@ -5338,7 +5327,7 @@ theorem priorityLeaf7_9 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_8 (n r c x y : ℤ)
@@ -5346,7 +5335,7 @@ theorem priorityLeaf7_8 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_7 (n r c x y : ℤ)
@@ -5354,7 +5343,7 @@ theorem priorityLeaf7_7 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_6 (n r c x y : ℤ)
@@ -5364,7 +5353,7 @@ theorem priorityLeaf7_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, bottomCorner, bottomVertical, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_5 (n r c x y : ℤ)
@@ -5374,7 +5363,7 @@ theorem priorityLeaf7_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, bottomLeft, bottomVertical, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_4 (n r c x y : ℤ)
@@ -5382,7 +5371,7 @@ theorem priorityLeaf7_4 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_3 (n r c x y : ℤ)
@@ -5390,7 +5379,7 @@ theorem priorityLeaf7_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [before, penultimateEdge, bottomVertical, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_2 (n r c x y : ℤ)
@@ -5398,7 +5387,7 @@ theorem priorityLeaf7_2 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_1 (n r c x y : ℤ)
@@ -5406,7 +5395,7 @@ theorem priorityLeaf7_1 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf7_0 (n r c x y : ℤ)
@@ -5414,7 +5403,7 @@ theorem priorityLeaf7_0 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem bottomVerticalPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -5513,14 +5502,14 @@ theorem priorityLeaf8_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_18 (n r c x y : ℤ)
@@ -5528,7 +5517,7 @@ theorem priorityLeaf8_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_17 (n r c x y : ℤ)
@@ -5536,7 +5525,7 @@ theorem priorityLeaf8_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_16 (n r c x y : ℤ)
@@ -5544,7 +5533,7 @@ theorem priorityLeaf8_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_15 (n r c x y : ℤ)
@@ -5552,7 +5541,7 @@ theorem priorityLeaf8_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_14 (n r c x y : ℤ)
@@ -5560,7 +5549,7 @@ theorem priorityLeaf8_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_13 (n r c x y : ℤ)
@@ -5568,7 +5557,7 @@ theorem priorityLeaf8_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_12 (n r c x y : ℤ)
@@ -5576,7 +5565,7 @@ theorem priorityLeaf8_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_11 (n r c x y : ℤ)
@@ -5584,7 +5573,7 @@ theorem priorityLeaf8_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_10 (n r c x y : ℤ)
@@ -5592,7 +5581,7 @@ theorem priorityLeaf8_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_9 (n r c x y : ℤ)
@@ -5600,7 +5589,7 @@ theorem priorityLeaf8_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, horizontal, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_8 (n r c x y : ℤ)
@@ -5608,7 +5597,7 @@ theorem priorityLeaf8_8 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_7 (n r c x y : ℤ)
@@ -5616,7 +5605,7 @@ theorem priorityLeaf8_7 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_6 (n r c x y : ℤ)
@@ -5625,7 +5614,7 @@ theorem priorityLeaf8_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomCorner, horizontal, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_5 (n r c x y : ℤ)
@@ -5634,7 +5623,7 @@ theorem priorityLeaf8_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, horizontal, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_4 (n r c x y : ℤ)
@@ -5643,7 +5632,7 @@ theorem priorityLeaf8_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomRight, horizontal, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_3 (n r c x y : ℤ)
@@ -5652,7 +5641,7 @@ theorem priorityLeaf8_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateEdge, horizontal, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_2 (n r c x y : ℤ)
@@ -5661,7 +5650,7 @@ theorem priorityLeaf8_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, rightEdge, horizontal, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf8_1 (n r c x y : ℤ)
@@ -5684,7 +5673,7 @@ theorem priorityLeaf8_0 (n r c x y : ℤ)
     (d0 : ¬ (inBoard n (x - 1) (y - 1) = true ∧ downRight n (x - 1) (y - 1) = true ∧ before 1 (x - 1) (y - 1) 2 r c = true))
     : False := by
   simp only [onI, touch, inBoard, before, downRight, horizontal, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem horizontalPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -5783,14 +5772,14 @@ theorem priorityLeaf9_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_18 (n r c x y : ℤ)
@@ -5798,7 +5787,7 @@ theorem priorityLeaf9_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_17 (n r c x y : ℤ)
@@ -5806,7 +5795,7 @@ theorem priorityLeaf9_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_16 (n r c x y : ℤ)
@@ -5814,7 +5803,7 @@ theorem priorityLeaf9_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_15 (n r c x y : ℤ)
@@ -5822,7 +5811,7 @@ theorem priorityLeaf9_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_14 (n r c x y : ℤ)
@@ -5830,7 +5819,7 @@ theorem priorityLeaf9_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_13 (n r c x y : ℤ)
@@ -5838,7 +5827,7 @@ theorem priorityLeaf9_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_12 (n r c x y : ℤ)
@@ -5846,7 +5835,7 @@ theorem priorityLeaf9_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_11 (n r c x y : ℤ)
@@ -5854,7 +5843,7 @@ theorem priorityLeaf9_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_10 (n r c x y : ℤ)
@@ -5862,7 +5851,7 @@ theorem priorityLeaf9_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_9 (n r c x y : ℤ)
@@ -5870,7 +5859,7 @@ theorem priorityLeaf9_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, horizontal, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_8 (n r c x y : ℤ)
@@ -5878,7 +5867,7 @@ theorem priorityLeaf9_8 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_7 (n r c x y : ℤ)
@@ -5886,7 +5875,7 @@ theorem priorityLeaf9_7 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_6 (n r c x y : ℤ)
@@ -5894,7 +5883,7 @@ theorem priorityLeaf9_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [before, bottomCorner, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_5 (n r c x y : ℤ)
@@ -5903,7 +5892,7 @@ theorem priorityLeaf9_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, horizontalEnd, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_4 (n r c x y : ℤ)
@@ -5912,7 +5901,7 @@ theorem priorityLeaf9_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomRight, horizontalEnd, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_3 (n r c x y : ℤ)
@@ -5921,7 +5910,7 @@ theorem priorityLeaf9_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateEdge, horizontalEnd, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_2 (n r c x y : ℤ)
@@ -5931,7 +5920,7 @@ theorem priorityLeaf9_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, rightEdge, horizontalEnd, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf9_1 (n r c x y : ℤ)
@@ -5956,7 +5945,7 @@ theorem priorityLeaf9_0 (n r c x y : ℤ)
     (d0 : ¬ (inBoard n (x - 1) (y - 1) = true ∧ downRight n (x - 1) (y - 1) = true ∧ before 1 (x - 1) (y - 1) 2 r c = true))
     : False := by
   simp only [onI, touch, inBoard, before, downRight, rightEdge, penultimateEdge, horizontalEnd, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem horizontalEndPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -6055,14 +6044,14 @@ theorem priorityLeaf10_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_18 (n r c x y : ℤ)
@@ -6070,7 +6059,7 @@ theorem priorityLeaf10_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddReturn, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_17 (n r c x y : ℤ)
@@ -6078,7 +6067,7 @@ theorem priorityLeaf10_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddReturn, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_16 (n r c x y : ℤ)
@@ -6086,7 +6075,7 @@ theorem priorityLeaf10_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddReturn, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_15 (n r c x y : ℤ)
@@ -6094,7 +6083,7 @@ theorem priorityLeaf10_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddReturn, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_14 (n r c x y : ℤ)
@@ -6102,7 +6091,7 @@ theorem priorityLeaf10_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddReturn, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_13 (n r c x y : ℤ)
@@ -6110,7 +6099,7 @@ theorem priorityLeaf10_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddReturn, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_12 (n r c x y : ℤ)
@@ -6119,7 +6108,7 @@ theorem priorityLeaf10_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, oddFinish, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_11 (n r c x y : ℤ)
@@ -6128,7 +6117,7 @@ theorem priorityLeaf10_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, oddReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_10 (n r c x y : ℤ)
@@ -6136,7 +6125,7 @@ theorem priorityLeaf10_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, horizontalEnd, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_9 (n r c x y : ℤ)
@@ -6145,7 +6134,7 @@ theorem priorityLeaf10_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, horizontal, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_8 (n r c x y : ℤ)
@@ -6153,7 +6142,7 @@ theorem priorityLeaf10_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, bottomVertical, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_7 (n r c x y : ℤ)
@@ -6162,7 +6151,7 @@ theorem priorityLeaf10_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, vertical, oddReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_6 (n r c x y : ℤ)
@@ -6171,7 +6160,7 @@ theorem priorityLeaf10_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomCorner, oddReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_5 (n r c x y : ℤ)
@@ -6180,7 +6169,7 @@ theorem priorityLeaf10_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, oddReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_4 (n r c x y : ℤ)
@@ -6189,7 +6178,7 @@ theorem priorityLeaf10_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomRight, oddReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_3 (n r c x y : ℤ)
@@ -6197,7 +6186,7 @@ theorem priorityLeaf10_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [before, penultimateEdge, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf10_2 (n r c x y : ℤ)
@@ -6231,7 +6220,7 @@ theorem priorityLeaf10_0 (n r c x y : ℤ)
     (d1 : ¬ (inBoard n x (y + 1) = true ∧ rightEdge n x (y + 1) = true ∧ before 1 x (y + 1) 2 r c = true))
     : False := by
   simp only [onI, touch, inBoard, before, downRight, rightEdge, oddReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem oddReturnPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -6330,14 +6319,14 @@ theorem priorityLeaf11_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_18 (n r c x y : ℤ)
@@ -6345,7 +6334,7 @@ theorem priorityLeaf11_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddFinish, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_17 (n r c x y : ℤ)
@@ -6353,7 +6342,7 @@ theorem priorityLeaf11_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddFinish, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_16 (n r c x y : ℤ)
@@ -6361,7 +6350,7 @@ theorem priorityLeaf11_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddFinish, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_15 (n r c x y : ℤ)
@@ -6369,7 +6358,7 @@ theorem priorityLeaf11_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddFinish, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_14 (n r c x y : ℤ)
@@ -6377,7 +6366,7 @@ theorem priorityLeaf11_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddFinish, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_13 (n r c x y : ℤ)
@@ -6385,7 +6374,7 @@ theorem priorityLeaf11_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddFinish, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_12 (n r c x y : ℤ)
@@ -6394,7 +6383,7 @@ theorem priorityLeaf11_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, oddFinish, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_11 (n r c x y : ℤ)
@@ -6403,7 +6392,7 @@ theorem priorityLeaf11_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, oddReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_10 (n r c x y : ℤ)
@@ -6411,7 +6400,7 @@ theorem priorityLeaf11_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, horizontalEnd, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_9 (n r c x y : ℤ)
@@ -6420,7 +6409,7 @@ theorem priorityLeaf11_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, horizontal, oddFinish, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_8 (n r c x y : ℤ)
@@ -6429,7 +6418,7 @@ theorem priorityLeaf11_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, bottomVertical, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_7 (n r c x y : ℤ)
@@ -6438,7 +6427,7 @@ theorem priorityLeaf11_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, vertical, oddFinish, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_6 (n r c x y : ℤ)
@@ -6468,7 +6457,7 @@ theorem priorityLeaf11_4 (n r c x y : ℤ)
     (d4 : ¬ (inBoard n x (y + 2) = true ∧ bottomLeft n x (y + 2) = true ∧ before 1 x (y + 2) 2 r c = true))
     : False := by
   simp only [onI, inBoard, before, bottomRight, bottomLeft, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_3 (n r c x y : ℤ)
@@ -6476,7 +6465,7 @@ theorem priorityLeaf11_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [before, penultimateEdge, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_2 (n r c x y : ℤ)
@@ -6500,7 +6489,7 @@ theorem priorityLeaf11_1 (n r c x y : ℤ)
     (d5 : ¬ (inBoard n (x + 1) (y + 2) = true ∧ bottomCorner n (x + 1) (y + 2) = true ∧ before 1 (x + 1) (y + 2) 2 r c = true))
     : False := by
   simp only [onI, lexI, touch, inBoard, before, downRight, rightEdge, bottomRight, bottomCorner, oddFinish, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf11_0 (n r c x y : ℤ)
@@ -6617,14 +6606,14 @@ theorem priorityLeaf12_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_18 (n r c x y : ℤ)
@@ -6632,7 +6621,7 @@ theorem priorityLeaf12_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateUp, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_17 (n r c x y : ℤ)
@@ -6640,7 +6629,7 @@ theorem priorityLeaf12_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_16 (n r c x y : ℤ)
@@ -6648,7 +6637,7 @@ theorem priorityLeaf12_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateUp, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_15 (n r c x y : ℤ)
@@ -6656,7 +6645,7 @@ theorem priorityLeaf12_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateUp, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_14 (n r c x y : ℤ)
@@ -6664,7 +6653,7 @@ theorem priorityLeaf12_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateUp, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_13 (n r c x y : ℤ)
@@ -6673,7 +6662,7 @@ theorem priorityLeaf12_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_12 (n r c x y : ℤ)
@@ -6681,7 +6670,7 @@ theorem priorityLeaf12_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddFinish, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_11 (n r c x y : ℤ)
@@ -6689,7 +6678,7 @@ theorem priorityLeaf12_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddReturn, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_10 (n r c x y : ℤ)
@@ -6698,7 +6687,7 @@ theorem priorityLeaf12_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, horizontalEnd, penultimateUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_9 (n r c x y : ℤ)
@@ -6707,7 +6696,7 @@ theorem priorityLeaf12_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, horizontal, penultimateUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_8 (n r c x y : ℤ)
@@ -6715,7 +6704,7 @@ theorem priorityLeaf12_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, bottomVertical, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_7 (n r c x y : ℤ)
@@ -6725,7 +6714,7 @@ theorem priorityLeaf12_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, vertical, penultimateUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_6 (n r c x y : ℤ)
@@ -6733,7 +6722,7 @@ theorem priorityLeaf12_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [before, bottomCorner, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_5 (n r c x y : ℤ)
@@ -6742,7 +6731,7 @@ theorem priorityLeaf12_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, penultimateUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_4 (n r c x y : ℤ)
@@ -6751,7 +6740,7 @@ theorem priorityLeaf12_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomRight, penultimateUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_3 (n r c x y : ℤ)
@@ -6760,7 +6749,7 @@ theorem priorityLeaf12_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateEdge, penultimateUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_2 (n r c x y : ℤ)
@@ -6769,7 +6758,7 @@ theorem priorityLeaf12_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, rightEdge, penultimateUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf12_1 (n r c x y : ℤ)
@@ -6794,7 +6783,7 @@ theorem priorityLeaf12_0 (n r c x y : ℤ)
     (d0 : ¬ (inBoard n (x - 1) (y - 1) = true ∧ downRight n (x - 1) (y - 1) = true ∧ before 1 (x - 1) (y - 1) 2 r c = true))
     : False := by
   simp only [onI, touch, inBoard, before, downRight, bottomRight, bottomLeft, penultimateUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem penultimateUpPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -6893,14 +6882,14 @@ theorem priorityLeaf13_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_18 (n r c x y : ℤ)
@@ -6908,7 +6897,7 @@ theorem priorityLeaf13_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateRight, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_17 (n r c x y : ℤ)
@@ -6916,7 +6905,7 @@ theorem priorityLeaf13_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_16 (n r c x y : ℤ)
@@ -6924,7 +6913,7 @@ theorem priorityLeaf13_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateRight, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_15 (n r c x y : ℤ)
@@ -6932,7 +6921,7 @@ theorem priorityLeaf13_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_14 (n r c x y : ℤ)
@@ -6940,7 +6929,7 @@ theorem priorityLeaf13_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_13 (n r c x y : ℤ)
@@ -6948,7 +6937,7 @@ theorem priorityLeaf13_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_12 (n r c x y : ℤ)
@@ -6956,7 +6945,7 @@ theorem priorityLeaf13_12 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y - 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_11 (n r c x y : ℤ)
@@ -6964,7 +6953,7 @@ theorem priorityLeaf13_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_10 (n r c x y : ℤ)
@@ -6972,7 +6961,7 @@ theorem priorityLeaf13_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_9 (n r c x y : ℤ)
@@ -6980,7 +6969,7 @@ theorem priorityLeaf13_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, horizontal, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_8 (n r c x y : ℤ)
@@ -6988,7 +6977,7 @@ theorem priorityLeaf13_8 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_7 (n r c x y : ℤ)
@@ -6996,7 +6985,7 @@ theorem priorityLeaf13_7 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_6 (n r c x y : ℤ)
@@ -7004,7 +6993,7 @@ theorem priorityLeaf13_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [before, bottomCorner, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_5 (n r c x y : ℤ)
@@ -7013,7 +7002,7 @@ theorem priorityLeaf13_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, penultimateRight, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_4 (n r c x y : ℤ)
@@ -7022,7 +7011,7 @@ theorem priorityLeaf13_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomRight, penultimateRight, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_3 (n r c x y : ℤ)
@@ -7031,7 +7020,7 @@ theorem priorityLeaf13_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateEdge, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_2 (n r c x y : ℤ)
@@ -7040,7 +7029,7 @@ theorem priorityLeaf13_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, rightEdge, penultimateRight, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_1 (n r c x y : ℤ)
@@ -7049,7 +7038,7 @@ theorem priorityLeaf13_1 (n r c x y : ℤ)
     (m0 : (downRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, before, downRight, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf13_0 (n r c x y : ℤ)
@@ -7062,7 +7051,7 @@ theorem priorityLeaf13_0 (n r c x y : ℤ)
     (d2 : ¬ (inBoard n (x - 1) (y + 1) = true ∧ penultimateEdge n (x - 1) (y + 1) = true ∧ before 1 (x - 1) (y + 1) 2 r c = true))
     : False := by
   simp only [onI, lexI, inBoard, before, downRight, penultimateEdge, bottomRight, bottomLeft, penultimateRight, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem penultimateRightPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -7161,14 +7150,14 @@ theorem priorityLeaf14_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_18 (n r c x y : ℤ)
@@ -7176,7 +7165,7 @@ theorem priorityLeaf14_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateReturn, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_17 (n r c x y : ℤ)
@@ -7184,7 +7173,7 @@ theorem priorityLeaf14_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_16 (n r c x y : ℤ)
@@ -7192,7 +7181,7 @@ theorem priorityLeaf14_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateReturn, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_15 (n r c x y : ℤ)
@@ -7201,7 +7190,7 @@ theorem priorityLeaf14_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, penultimateReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_14 (n r c x y : ℤ)
@@ -7210,7 +7199,7 @@ theorem priorityLeaf14_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateRight, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_13 (n r c x y : ℤ)
@@ -7219,7 +7208,7 @@ theorem priorityLeaf14_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateUp, penultimateReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_12 (n r c x y : ℤ)
@@ -7228,7 +7217,7 @@ theorem priorityLeaf14_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, oddFinish, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_11 (n r c x y : ℤ)
@@ -7237,7 +7226,7 @@ theorem priorityLeaf14_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, oddReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_10 (n r c x y : ℤ)
@@ -7246,7 +7235,7 @@ theorem priorityLeaf14_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, horizontalEnd, penultimateReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_9 (n r c x y : ℤ)
@@ -7255,7 +7244,7 @@ theorem priorityLeaf14_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, horizontal, penultimateReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_8 (n r c x y : ℤ)
@@ -7263,7 +7252,7 @@ theorem priorityLeaf14_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, bottomVertical, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_7 (n r c x y : ℤ)
@@ -7272,7 +7261,7 @@ theorem priorityLeaf14_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, vertical, penultimateReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_6 (n r c x y : ℤ)
@@ -7280,7 +7269,7 @@ theorem priorityLeaf14_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [before, bottomCorner, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_5 (n r c x y : ℤ)
@@ -7289,7 +7278,7 @@ theorem priorityLeaf14_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, penultimateReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_4 (n r c x y : ℤ)
@@ -7298,7 +7287,7 @@ theorem priorityLeaf14_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomRight, penultimateReturn, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_3 (n r c x y : ℤ)
@@ -7317,7 +7306,7 @@ theorem priorityLeaf14_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, before, rightEdge, penultimateReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf14_1 (n r c x y : ℤ)
@@ -7444,14 +7433,14 @@ theorem priorityLeaf15_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_18 (n r c x y : ℤ)
@@ -7459,7 +7448,7 @@ theorem priorityLeaf15_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_17 (n r c x y : ℤ)
@@ -7467,7 +7456,7 @@ theorem priorityLeaf15_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_16 (n r c x y : ℤ)
@@ -7475,7 +7464,7 @@ theorem priorityLeaf15_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_15 (n r c x y : ℤ)
@@ -7483,7 +7472,7 @@ theorem priorityLeaf15_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateReturn, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_14 (n r c x y : ℤ)
@@ -7491,7 +7480,7 @@ theorem priorityLeaf15_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateRight, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_13 (n r c x y : ℤ)
@@ -7499,7 +7488,7 @@ theorem priorityLeaf15_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_12 (n r c x y : ℤ)
@@ -7507,7 +7496,7 @@ theorem priorityLeaf15_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, oddFinish, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_11 (n r c x y : ℤ)
@@ -7515,7 +7504,7 @@ theorem priorityLeaf15_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, oddReturn, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_10 (n r c x y : ℤ)
@@ -7523,7 +7512,7 @@ theorem priorityLeaf15_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, horizontalEnd, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_9 (n r c x y : ℤ)
@@ -7531,7 +7520,7 @@ theorem priorityLeaf15_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, before, horizontal, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_8 (n r c x y : ℤ)
@@ -7539,7 +7528,7 @@ theorem priorityLeaf15_8 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_7 (n r c x y : ℤ)
@@ -7547,7 +7536,7 @@ theorem priorityLeaf15_7 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_6 (n r c x y : ℤ)
@@ -7555,7 +7544,7 @@ theorem priorityLeaf15_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [before, bottomCorner, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_5 (n r c x y : ℤ)
@@ -7564,7 +7553,7 @@ theorem priorityLeaf15_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, penultimateLeft, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_4 (n r c x y : ℤ)
@@ -7573,7 +7562,7 @@ theorem priorityLeaf15_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomRight, penultimateLeft, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_3 (n r c x y : ℤ)
@@ -7582,7 +7571,7 @@ theorem priorityLeaf15_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, before, penultimateEdge, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_2 (n r c x y : ℤ)
@@ -7591,7 +7580,7 @@ theorem priorityLeaf15_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, before, rightEdge, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_1 (n r c x y : ℤ)
@@ -7600,7 +7589,7 @@ theorem priorityLeaf15_1 (n r c x y : ℤ)
     (m0 : (downRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, before, downRight, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf15_0 (n r c x y : ℤ)
@@ -7613,7 +7602,7 @@ theorem priorityLeaf15_0 (n r c x y : ℤ)
     (d2 : ¬ (inBoard n (x - 1) (y + 1) = true ∧ penultimateEdge n (x - 1) (y + 1) = true ∧ before 1 (x - 1) (y + 1) 2 r c = true))
     : False := by
   simp only [onI, lexI, inBoard, before, downRight, penultimateEdge, bottomRight, bottomLeft, penultimateLeft, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem penultimateLeftPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -7712,14 +7701,14 @@ theorem priorityLeaf16_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_18 (n r c x y : ℤ)
@@ -7727,7 +7716,7 @@ theorem priorityLeaf16_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, bottomUp, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_17 (n r c x y : ℤ)
@@ -7736,7 +7725,7 @@ theorem priorityLeaf16_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_16 (n r c x y : ℤ)
@@ -7745,7 +7734,7 @@ theorem priorityLeaf16_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateLeft, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_15 (n r c x y : ℤ)
@@ -7754,7 +7743,7 @@ theorem priorityLeaf16_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateReturn, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_14 (n r c x y : ℤ)
@@ -7773,7 +7762,7 @@ theorem priorityLeaf16_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateUp, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_12 (n r c x y : ℤ)
@@ -7781,7 +7770,7 @@ theorem priorityLeaf16_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddFinish, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_11 (n r c x y : ℤ)
@@ -7789,7 +7778,7 @@ theorem priorityLeaf16_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddReturn, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_10 (n r c x y : ℤ)
@@ -7798,7 +7787,7 @@ theorem priorityLeaf16_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, horizontalEnd, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_9 (n r c x y : ℤ)
@@ -7807,7 +7796,7 @@ theorem priorityLeaf16_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, horizontal, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_8 (n r c x y : ℤ)
@@ -7815,7 +7804,7 @@ theorem priorityLeaf16_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, bottomVertical, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_7 (n r c x y : ℤ)
@@ -7825,7 +7814,7 @@ theorem priorityLeaf16_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, vertical, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_6 (n r c x y : ℤ)
@@ -7833,7 +7822,7 @@ theorem priorityLeaf16_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [before, bottomCorner, bottomUp, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_5 (n r c x y : ℤ)
@@ -7854,7 +7843,7 @@ theorem priorityLeaf16_4 (n r c x y : ℤ)
     (d4 : ¬ (inBoard n x (y + 2) = true ∧ bottomLeft n x (y + 2) = true ∧ before 1 x (y + 2) 2 r c = true))
     : False := by
   simp only [onI, touch, inBoard, before, bottomRight, bottomLeft, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_3 (n r c x y : ℤ)
@@ -7863,7 +7852,7 @@ theorem priorityLeaf16_3 (n r c x y : ℤ)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateEdge, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_2 (n r c x y : ℤ)
@@ -7872,7 +7861,7 @@ theorem priorityLeaf16_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, rightEdge, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf16_1 (n r c x y : ℤ)
@@ -7897,7 +7886,7 @@ theorem priorityLeaf16_0 (n r c x y : ℤ)
     (d0 : ¬ (inBoard n (x - 1) (y - 1) = true ∧ downRight n (x - 1) (y - 1) = true ∧ before 1 (x - 1) (y - 1) 2 r c = true))
     : False := by
   simp only [onI, touch, inBoard, before, downRight, bottomRight, bottomLeft, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem bottomUpPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -7996,14 +7985,14 @@ theorem priorityLeaf17_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_18 (n r c x y : ℤ)
@@ -8011,7 +8000,7 @@ theorem priorityLeaf17_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_17 (n r c x y : ℤ)
@@ -8019,7 +8008,7 @@ theorem priorityLeaf17_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_16 (n r c x y : ℤ)
@@ -8028,7 +8017,7 @@ theorem priorityLeaf17_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [lexI, touch, before, penultimateLeft, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_15 (n r c x y : ℤ)
@@ -8036,7 +8025,7 @@ theorem priorityLeaf17_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateReturn, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_14 (n r c x y : ℤ)
@@ -8044,7 +8033,7 @@ theorem priorityLeaf17_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, penultimateRight, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_13 (n r c x y : ℤ)
@@ -8053,7 +8042,7 @@ theorem priorityLeaf17_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, penultimateUp, bottomAdvance, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_12 (n r c x y : ℤ)
@@ -8061,7 +8050,7 @@ theorem priorityLeaf17_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddFinish, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_11 (n r c x y : ℤ)
@@ -8069,7 +8058,7 @@ theorem priorityLeaf17_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [before, oddReturn, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_10 (n r c x y : ℤ)
@@ -8078,7 +8067,7 @@ theorem priorityLeaf17_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, horizontalEnd, bottomAdvance, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_9 (n r c x y : ℤ)
@@ -8087,7 +8076,7 @@ theorem priorityLeaf17_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
   simp only [touch, before, horizontal, bottomAdvance, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_8 (n r c x y : ℤ)
@@ -8095,7 +8084,7 @@ theorem priorityLeaf17_8 (n r c x y : ℤ)
     (dist : touch (some (r, (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_7 (n r c x y : ℤ)
@@ -8103,7 +8092,7 @@ theorem priorityLeaf17_7 (n r c x y : ℤ)
     (dist : touch (some (r, (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_6 (n r c x y : ℤ)
@@ -8111,7 +8100,7 @@ theorem priorityLeaf17_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [before, bottomCorner, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_5 (n r c x y : ℤ)
@@ -8120,7 +8109,7 @@ theorem priorityLeaf17_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, bottomAdvance, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_4 (n r c x y : ℤ)
@@ -8149,7 +8138,7 @@ theorem priorityLeaf17_2 (n r c x y : ℤ)
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [touch, before, rightEdge, bottomAdvance, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_1 (n r c x y : ℤ)
@@ -8158,7 +8147,7 @@ theorem priorityLeaf17_1 (n r c x y : ℤ)
     (m0 : (downRight n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
   simp only [lexI, before, downRight, bottomAdvance, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf17_0 (n r c x y : ℤ)
@@ -8171,7 +8160,7 @@ theorem priorityLeaf17_0 (n r c x y : ℤ)
     (d2 : ¬ (inBoard n (x - 1) (y + 1) = true ∧ penultimateEdge n (x - 1) (y + 1) = true ∧ before 1 (x - 1) (y + 1) 2 r c = true))
     : False := by
   simp only [onI, lexI, touch, inBoard, before, downRight, penultimateEdge, bottomRight, bottomAdvance, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem bottomAdvancePriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -8271,7 +8260,7 @@ theorem priorityLeaf18_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 3 r c = true))
     : False := by
   simp only [before, evenFinishFour, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_19 (n r c x y : ℤ)
@@ -8279,7 +8268,7 @@ theorem priorityLeaf18_19 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 3), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_18 (n r c x y : ℤ)
@@ -8287,7 +8276,7 @@ theorem priorityLeaf18_18 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some (x, (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_17 (n r c x y : ℤ)
@@ -8296,7 +8285,7 @@ theorem priorityLeaf18_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
   simp only [touch, before, bottomUp, evenFinishFour, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_16 (n r c x y : ℤ)
@@ -8304,7 +8293,7 @@ theorem priorityLeaf18_16 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_15 (n r c x y : ℤ)
@@ -8312,7 +8301,7 @@ theorem priorityLeaf18_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
   simp only [before, penultimateReturn, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_14 (n r c x y : ℤ)
@@ -8320,7 +8309,7 @@ theorem priorityLeaf18_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
   simp only [before, penultimateRight, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_13 (n r c x y : ℤ)
@@ -8329,7 +8318,7 @@ theorem priorityLeaf18_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
   simp only [touch, before, penultimateUp, evenFinishFour, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_12 (n r c x y : ℤ)
@@ -8337,7 +8326,7 @@ theorem priorityLeaf18_12 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y - 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_11 (n r c x y : ℤ)
@@ -8345,7 +8334,7 @@ theorem priorityLeaf18_11 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y - 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_10 (n r c x y : ℤ)
@@ -8353,7 +8342,7 @@ theorem priorityLeaf18_10 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_9 (n r c x y : ℤ)
@@ -8361,7 +8350,7 @@ theorem priorityLeaf18_9 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_8 (n r c x y : ℤ)
@@ -8369,7 +8358,7 @@ theorem priorityLeaf18_8 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_7 (n r c x y : ℤ)
@@ -8377,7 +8366,7 @@ theorem priorityLeaf18_7 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_6 (n r c x y : ℤ)
@@ -8385,7 +8374,7 @@ theorem priorityLeaf18_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 3 r c = true))
     : False := by
   simp only [before, bottomCorner, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_5 (n r c x y : ℤ)
@@ -8394,7 +8383,7 @@ theorem priorityLeaf18_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 3 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, evenFinishFour, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_4 (n r c x y : ℤ)
@@ -8403,7 +8392,7 @@ theorem priorityLeaf18_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 3 r c = true))
     : False := by
   simp only [lexI, before, bottomRight, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_3 (n r c x y : ℤ)
@@ -8411,7 +8400,7 @@ theorem priorityLeaf18_3 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y - 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_2 (n r c x y : ℤ)
@@ -8419,7 +8408,7 @@ theorem priorityLeaf18_2 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_1 (n r c x y : ℤ)
@@ -8427,7 +8416,7 @@ theorem priorityLeaf18_1 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf18_0 (n r c x y : ℤ)
@@ -8438,7 +8427,7 @@ theorem priorityLeaf18_0 (n r c x y : ℤ)
     (d2 : ¬ (inBoard n (x - 1) (y + 1) = true ∧ penultimateEdge n (x - 1) (y + 1) = true ∧ before 1 (x - 1) (y + 1) 3 r c = true))
     : False := by
   simp only [onI, lexI, inBoard, before, downRight, penultimateEdge, evenFinishFour, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem evenFinishFourPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -8538,7 +8527,7 @@ theorem priorityLeaf19_20 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 3), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_19 (n r c x y : ℤ)
@@ -8546,7 +8535,7 @@ theorem priorityLeaf19_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 3 r c = true))
     : False := by
   simp only [before, evenFinishFour, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_18 (n r c x y : ℤ)
@@ -8554,7 +8543,7 @@ theorem priorityLeaf19_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
   simp only [before, bottomAdvance, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_17 (n r c x y : ℤ)
@@ -8563,7 +8552,7 @@ theorem priorityLeaf19_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
   simp only [touch, before, bottomUp, evenFinishTwo, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_16 (n r c x y : ℤ)
@@ -8571,7 +8560,7 @@ theorem priorityLeaf19_16 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_15 (n r c x y : ℤ)
@@ -8579,7 +8568,7 @@ theorem priorityLeaf19_15 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_14 (n r c x y : ℤ)
@@ -8587,7 +8576,7 @@ theorem priorityLeaf19_14 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_13 (n r c x y : ℤ)
@@ -8596,7 +8585,7 @@ theorem priorityLeaf19_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
   simp only [touch, before, penultimateUp, evenFinishTwo, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_12 (n r c x y : ℤ)
@@ -8604,7 +8593,7 @@ theorem priorityLeaf19_12 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y - 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_11 (n r c x y : ℤ)
@@ -8612,7 +8601,7 @@ theorem priorityLeaf19_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
   simp only [before, oddReturn, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_10 (n r c x y : ℤ)
@@ -8620,7 +8609,7 @@ theorem priorityLeaf19_10 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_9 (n r c x y : ℤ)
@@ -8628,7 +8617,7 @@ theorem priorityLeaf19_9 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_8 (n r c x y : ℤ)
@@ -8636,7 +8625,7 @@ theorem priorityLeaf19_8 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_7 (n r c x y : ℤ)
@@ -8644,7 +8633,7 @@ theorem priorityLeaf19_7 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_6 (n r c x y : ℤ)
@@ -8652,7 +8641,7 @@ theorem priorityLeaf19_6 (n r c x y : ℤ)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 3 r c = true))
     : False := by
   simp only [before, bottomCorner, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_5 (n r c x y : ℤ)
@@ -8661,7 +8650,7 @@ theorem priorityLeaf19_5 (n r c x y : ℤ)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 3 r c = true))
     : False := by
   simp only [touch, before, bottomLeft, evenFinishTwo, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_4 (n r c x y : ℤ)
@@ -8670,7 +8659,7 @@ theorem priorityLeaf19_4 (n r c x y : ℤ)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 3 r c = true))
     : False := by
   simp only [touch, before, bottomRight, evenFinishTwo, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_3 (n r c x y : ℤ)
@@ -8680,7 +8669,7 @@ theorem priorityLeaf19_3 (n r c x y : ℤ)
     (d13 : ¬ (inBoard n x (y - 3) = true ∧ penultimateRight n x (y - 3) = true ∧ before 2 x (y - 3) 3 r c = true))
     : False := by
   simp only [inBoard, before, penultimateEdge, penultimateRight, evenFinishTwo, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_2 (n r c x y : ℤ)
@@ -8688,7 +8677,7 @@ theorem priorityLeaf19_2 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), y)))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_1 (n r c x y : ℤ)
@@ -8696,7 +8685,7 @@ theorem priorityLeaf19_1 (n r c x y : ℤ)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 1))))
     : False := by
   simp only [lexI, touch, abs_le] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxHeartbeats 1500000 in
 theorem priorityLeaf19_0 (n r c x y : ℤ)
@@ -8709,7 +8698,7 @@ theorem priorityLeaf19_0 (n r c x y : ℤ)
     (d2 : ¬ (inBoard n (x - 1) (y + 1) = true ∧ penultimateEdge n (x - 1) (y + 1) = true ∧ before 1 (x - 1) (y + 1) 3 r c = true))
     : False := by
   simp only [onI, lexI, touch, inBoard, before, downRight, penultimateEdge, bottomLeft, evenFinishTwo, abs_le, decide_eq_true_eq] at *
-  first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
+  omega
 
 set_option maxRecDepth 6000 in
 theorem evenFinishTwoPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj : onI n x y)
@@ -8923,44 +8912,58 @@ theorem passDead1 {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c)
   by_cases h0 : c%2 = 0
   · by_cases h1 : c ≤ r + (0)
     · apply d0
-      simp [downRight, before, inBoard] <;> first | omega | grind
+      simp [downRight, before, inBoard]
+      omega
     · by_cases h2 : r%2 = 0
       · apply d0
-        simp [downRight, before, inBoard] <;> first | omega | grind
+        simp [downRight, before, inBoard]
+        omega
       · by_cases h3 : c = n - 0
         · by_cases h4 : c ≤ r + (1)
           · apply m2
-            simp [penultimateEdge, before, inBoard] <;> first | omega | grind
+            simp [penultimateEdge]
+            omega
           · apply m1
-            simp [rightEdge, before, inBoard] <;> first | omega | grind
+            simp [rightEdge]
+            omega
         · apply m0
-          simp [downRight, before, inBoard] <;> first | omega | grind
+          simp [downRight]
+          omega
   · by_cases h1 : c ≤ r + (0)
     · by_cases h2 : r = n - 0
       · by_cases h3 : c%4 = 1
         · by_cases h4 : c ≤ r + (-2)
           · apply m3
-            simp [bottomRight, before, inBoard] <;> first | omega | grind
+            simp [bottomRight]
+            omega
           · by_cases h5 : n%2 = 0
             · apply d2
-              simp [penultimateEdge, before, inBoard] <;> first | omega | grind
+              simp [penultimateEdge, before, inBoard]
+              omega
             · apply m5
-              simp [bottomCorner, before, inBoard] <;> first | omega | grind
+              simp [bottomCorner]
+              omega
         · by_cases h4 : c = r + (-1)
           · apply d2
-            simp [penultimateEdge, before, inBoard] <;> first | omega | grind
+            simp [penultimateEdge, before, inBoard]
+            omega
           · apply m4
-            simp [bottomLeft, before, inBoard] <;> first | omega | grind
+            simp [bottomLeft]
+            omega
       · apply m0
-        simp [downRight, before, inBoard] <;> first | omega | grind
+        simp [downRight]
+        omega
     · by_cases h2 : r%2 = 0
       · apply d0
-        simp [downRight, before, inBoard] <;> first | omega | grind
+        simp [downRight, before, inBoard]
+        omega
       · by_cases h3 : c = n - 0
         · apply m1
-          simp [rightEdge, before, inBoard] <;> first | omega | grind
+          simp [rightEdge]
+          omega
         · apply m0
-          simp [downRight, before, inBoard] <;> first | omega | grind
+          simp [downRight]
+          omega
 
 set_option maxHeartbeats 4000000 in
 theorem passDead2 {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c)
@@ -8974,104 +8977,138 @@ theorem passDead2 {n r c : ℤ} (hn : 5 ≤ n) (ho : onI n r c)
   by_cases h0 : c%2 = 0
   · by_cases h1 : c ≤ r + (0)
     · apply d0
-      simp [downRight, before, inBoard] <;> first | omega | grind
+      simp [downRight, before, inBoard]
+      omega
     · by_cases h2 : r%2 = 0
       · apply d0
-        simp [downRight, before, inBoard] <;> first | omega | grind
+        simp [downRight, before, inBoard]
+        omega
       · by_cases h3 : c ≤ n - 3
         · apply m8
-          simp [horizontal, before, inBoard] <;> first | omega | grind
+          simp [horizontal]
+          omega
         · by_cases h4 : n%2 = 0
           · by_cases h5 : c = n - 0
             · by_cases h6 : c ≤ r + (1)
               · by_cases h7 : n%4 = 0
                 · apply d15
-                  simp [penultimateLeft, before, inBoard] <;> first | omega | grind
+                  simp [penultimateLeft, before, inBoard]
+                  omega
                 · apply d13
-                  simp [penultimateRight, before, inBoard] <;> first | omega | grind
+                  simp [penultimateRight, before, inBoard]
+                  omega
               · apply d9
-                simp [horizontalEnd, before, inBoard] <;> first | omega | grind
+                simp [horizontalEnd, before, inBoard]
+                omega
             · apply m9
-              simp [horizontalEnd, before, inBoard] <;> first | omega | grind
+              simp [horizontalEnd]
+              omega
           · apply d1
-            simp [rightEdge, before, inBoard] <;> first | omega | grind
+            simp [rightEdge, before, inBoard]
+            omega
   · by_cases h1 : c ≤ r + (0)
     · by_cases h2 : r%2 = 0
       · by_cases h3 : r ≤ n - 2
         · apply d6
-          simp [vertical, before, inBoard] <;> first | omega | grind
+          simp [vertical, before, inBoard]
+          omega
         · by_cases h4 : n%2 = 0
           · by_cases h5 : c%4 = 1
             · by_cases h6 : c ≤ r + (-4)
               · apply d4
-                simp [bottomLeft, before, inBoard] <;> first | omega | grind
+                simp [bottomLeft, before, inBoard]
+                omega
               · by_cases h7 : n%4 = 0
                 · apply m17
-                  simp [bottomAdvance, before, inBoard] <;> first | omega | grind
+                  simp [bottomAdvance]
+                  omega
                 · apply d2
-                  simp [penultimateEdge, before, inBoard] <;> first | omega | grind
+                  simp [penultimateEdge, before, inBoard]
+                  omega
             · by_cases h6 : c ≤ r + (-3)
               · apply m16
-                simp [bottomUp, before, inBoard] <;> first | omega | grind
+                simp [bottomUp]
+                omega
               · apply d2
-                simp [penultimateEdge, before, inBoard] <;> first | omega | grind
+                simp [penultimateEdge, before, inBoard]
+                omega
           · by_cases h5 : c%4 = 1
             · apply d3
-              simp [bottomRight, before, inBoard] <;> first | omega | grind
+              simp [bottomRight, before, inBoard]
+              omega
             · by_cases h6 : c ≤ r + (-3)
               · apply d6
-                simp [vertical, before, inBoard] <;> first | omega | grind
+                simp [vertical, before, inBoard]
+                omega
               · apply d5
-                simp [bottomCorner, before, inBoard] <;> first | omega | grind
+                simp [bottomCorner, before, inBoard]
+                omega
       · by_cases h3 : r ≤ n - 2
         · by_cases h4 : r = n - 2
           · by_cases h5 : c%4 = 1
             · apply m7
-              simp [bottomVertical, before, inBoard] <;> first | omega | grind
+              simp [bottomVertical]
+              omega
             · by_cases h6 : c ≤ r + (-2)
               · apply m6
-                simp [vertical, before, inBoard] <;> first | omega | grind
+                simp [vertical]
+                omega
               · apply m7
-                simp [bottomVertical, before, inBoard] <;> first | omega | grind
+                simp [bottomVertical]
+                omega
           · apply m6
-            simp [vertical, before, inBoard] <;> first | omega | grind
+            simp [vertical]
+            omega
         · by_cases h4 : n%2 = 0
           · by_cases h5 : c%4 = 1
             · by_cases h6 : c ≤ r + (-2)
               · apply d3
-                simp [bottomRight, before, inBoard] <;> first | omega | grind
+                simp [bottomRight, before, inBoard]
+                omega
               · apply m14
-                simp [penultimateReturn, before, inBoard] <;> first | omega | grind
+                simp [penultimateReturn]
+                omega
             · by_cases h6 : c ≤ r + (-4)
               · apply m12
-                simp [penultimateUp, before, inBoard] <;> first | omega | grind
+                simp [penultimateUp]
+                omega
               · by_cases h7 : n%4 = 0
                 · apply m15
-                  simp [penultimateLeft, before, inBoard] <;> first | omega | grind
+                  simp [penultimateLeft]
+                  omega
                 · apply m13
-                  simp [penultimateRight, before, inBoard] <;> first | omega | grind
+                  simp [penultimateRight]
+                  omega
           · by_cases h5 : c%4 = 1
             · by_cases h6 : c ≤ r + (-2)
               · apply d4
-                simp [bottomLeft, before, inBoard] <;> first | omega | grind
+                simp [bottomLeft, before, inBoard]
+                omega
               · apply d7
-                simp [bottomVertical, before, inBoard] <;> first | omega | grind
+                simp [bottomVertical, before, inBoard]
+                omega
             · apply d7
-              simp [bottomVertical, before, inBoard] <;> first | omega | grind
+              simp [bottomVertical, before, inBoard]
+              omega
     · by_cases h2 : r%2 = 0
       · apply d0
-        simp [downRight, before, inBoard] <;> first | omega | grind
+        simp [downRight, before, inBoard]
+        omega
       · by_cases h3 : c ≤ n - 2
         · apply d8
-          simp [horizontal, before, inBoard] <;> first | omega | grind
+          simp [horizontal, before, inBoard]
+          omega
         · by_cases h4 : n%2 = 0
           · apply d1
-            simp [rightEdge, before, inBoard] <;> first | omega | grind
+            simp [rightEdge, before, inBoard]
+            omega
           · by_cases h5 : c ≤ r + (2)
             · apply m11
-              simp [oddFinish, before, inBoard] <;> first | omega | grind
+              simp [oddFinish]
+              omega
             · apply m10
-              simp [oddReturn, before, inBoard] <;> first | omega | grind
+              simp [oddReturn]
+              omega
 
 end OMA.Kings.Trace
 
@@ -9107,7 +9144,7 @@ theorem final_dead (n r c : ℤ) : dead n 4 1 1 r c = true ↔
     Int.reduceLT, or_assoc]
   
 
-theorem winning_label_live {n : ℤ} (hn : 5 ≤ n) :
+theorem winning_label_live {n : ℤ} (_hn : 5 ≤ n) :
     (position n 4 1 1 (W n).1 (W n).2).isSome = true := by
   rw [final_live, Bool.eq_false_iff]
   intro h
@@ -9117,7 +9154,7 @@ theorem winning_label_live {n : ℤ} (hn : 5 ≤ n) :
   all_goals
     rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
     all_goals
-      simp only [inBoard, before, downRight, rightEdge, penultimateEdge, bottomRight, bottomLeft, bottomCorner, vertical, bottomVertical, horizontal, horizontalEnd, oddReturn, oddFinish, penultimateUp, penultimateRight, penultimateReturn, penultimateLeft, bottomUp, bottomAdvance, evenFinishFour, evenFinishTwo, decide_eq_true_eq, Prod.fst, Prod.snd] at *
+      simp only [inBoard, downRight, rightEdge, penultimateEdge, bottomRight, bottomLeft, bottomCorner, vertical, bottomVertical, horizontal, horizontalEnd, oddReturn, oddFinish, penultimateUp, penultimateRight, penultimateReturn, penultimateLeft, bottomUp, bottomAdvance, evenFinishFour, evenFinishTwo, decide_eq_true_eq] at *
       omega
 
 theorem winner_no_larger {n x y : ℤ} (hn : 5 ≤ n) (hxy : onI n x y)
@@ -9130,7 +9167,7 @@ theorem winner_no_larger {n x y : ℤ} (hn : 5 ≤ n) (hxy : onI n x y)
   dsimp [onI] at hxy
   unfold lexI W
   by_cases hodd : n % 2 = 1
-  · simp only [hodd, if_true, Prod.fst, Prod.snd]
+  · simp only [hodd, if_true]
     by_contra hbad
     by_cases hw0 : y % 2 = 0
     · apply h0
@@ -9168,7 +9205,7 @@ theorem winner_no_larger {n x y : ℤ} (hn : 5 ≤ n) (hxy : onI n x y)
               simp only [inBoard, vertical, decide_eq_true_eq]
               omega
   · by_cases htwo : n % 4 = 2
-    · simp only [hodd, htwo, if_false, if_true, Prod.fst, Prod.snd]
+    · simp only [hodd, htwo, if_false, if_true]
       by_contra hbad
       by_cases hw0 : y = n - 1
       · apply h2
@@ -9177,7 +9214,7 @@ theorem winner_no_larger {n x y : ℤ} (hn : 5 ≤ n) (hxy : onI n x y)
       · apply h0
         simp only [inBoard, downRight, decide_eq_true_eq]
         omega
-    · simp only [hodd, htwo, if_false, Prod.fst, Prod.snd]
+    · simp only [hodd, htwo, if_false]
       by_contra hbad
       by_cases hw0 : y % 2 = 0
       · apply h0
@@ -9217,7 +9254,7 @@ def terminalShape (n r c : ℤ) : Prop :=
   onFinalSquare n p.1 p.2 ∧ birthOnFinalSquare n p.1 p.2 = (r,c)
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase0 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase0 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
     (z0 : c % 2 = 0) (z1 : c ≤ r) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9230,7 +9267,7 @@ theorem terminalCase0 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase1 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase1 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
     (z0 : c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : r % 2 = 0) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9243,7 +9280,7 @@ theorem terminalCase1 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase2 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase2 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
     (z0 : c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : c ≤ n - 4) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9285,7 +9322,7 @@ theorem terminalCase2 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
       simp only [horizontal, decide_eq_true_eq]
       omega
     simp [landing, before, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -9293,10 +9330,10 @@ theorem terminalCase2 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
     all_goals omega
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase3 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ c ≤ n - 4) (z4 : n % 2 = 0) (z5 : c = n - 0) (z6 : r = n - 1) (z7 : n % 4 = 0) :
+theorem terminalCase3 (n r c : ℤ) (hn : 5 ≤ n) (_hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+    (z0 : c % 2 = 0) (_z1 : ¬ c ≤ r) (_z2 : ¬ r % 2 = 0) (_z3 : ¬ c ≤ n - 4) (z4 : n % 2 = 0) (z5 : c = n - 0) (z6 : r = n - 1) (z7 : n % 4 = 0) :
     terminalShape n r c := by
-  dsimp [onI] at hxy
+  dsimp [onI] at _hxy
   exfalso
   have h : dead n 4 1 1 r c = true := by
     apply (final_dead _ _ _).2
@@ -9306,10 +9343,10 @@ theorem terminalCase3 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase4 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ c ≤ n - 4) (z4 : n % 2 = 0) (z5 : c = n - 0) (z6 : r = n - 1) (z7 : ¬ n % 4 = 0) :
+theorem terminalCase4 (n r c : ℤ) (hn : 5 ≤ n) (_hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+    (z0 : c % 2 = 0) (_z1 : ¬ c ≤ r) (_z2 : ¬ r % 2 = 0) (_z3 : ¬ c ≤ n - 4) (z4 : n % 2 = 0) (z5 : c = n - 0) (z6 : r = n - 1) (z7 : ¬ n % 4 = 0) :
     terminalShape n r c := by
-  dsimp [onI] at hxy
+  dsimp [onI] at _hxy
   exfalso
   have h : dead n 4 1 1 r c = true := by
     apply (final_dead _ _ _).2
@@ -9320,7 +9357,7 @@ theorem terminalCase4 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase5 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ c ≤ n - 4) (z4 : n % 2 = 0) (z5 : c = n - 0) (z6 : ¬ r = n - 1) :
+    (z0 : c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (_z3 : ¬ c ≤ n - 4) (z4 : n % 2 = 0) (z5 : c = n - 0) (z6 : ¬ r = n - 1) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9332,7 +9369,7 @@ theorem terminalCase5 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase6 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase6 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
     (z0 : c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ c ≤ n - 4) (z4 : n % 2 = 0) (z5 : ¬ c = n - 0) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9371,7 +9408,7 @@ theorem terminalCase6 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
       simp only [horizontalEnd, decide_eq_true_eq]
       omega
     simp [landing, before, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -9380,7 +9417,7 @@ theorem terminalCase6 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase7 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ c ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : c = n - 1) :
+    (z0 : c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (_z3 : ¬ c ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : c = n - 1) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9392,7 +9429,7 @@ theorem terminalCase7 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase8 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase8 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
     (z0 : c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ c ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : ¬ c = n - 1) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9405,7 +9442,7 @@ theorem terminalCase8 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase9 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase9 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
     (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : r ≤ n - 2) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9419,7 +9456,7 @@ theorem terminalCase9 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead 
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase10 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : c ≤ n - 4) :
+    (_z0 : ¬ c % 2 = 0) (_z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : c ≤ n - 4) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9432,7 +9469,7 @@ theorem terminalCase10 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase11 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : ¬ c ≤ n - 4) (z7 : n % 4 = 0) :
+    (_z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : ¬ c ≤ n - 4) (z7 : n % 4 = 0) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9445,7 +9482,7 @@ theorem terminalCase11 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase12 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : ¬ c ≤ n - 4) (z7 : ¬ n % 4 = 0) :
+    (_z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : ¬ c ≤ n - 4) (z7 : ¬ n % 4 = 0) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9458,7 +9495,7 @@ theorem terminalCase12 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase13 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : c = n - 1) :
+    (_z0 : ¬ c % 2 = 0) (_z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : n % 2 = 0) (_z5 : ¬ c % 4 = 1) (z6 : c = n - 1) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9470,7 +9507,7 @@ theorem terminalCase13 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase14 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase14 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
     (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : ¬ c = n - 1) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9488,7 +9525,7 @@ theorem terminalCase14 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
       simp only [bottomUp, decide_eq_true_eq]
       omega
     simp [landing, before, g0, g1, g2, g3]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -9496,8 +9533,8 @@ theorem terminalCase14 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
     all_goals omega
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase15 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : ¬ n % 2 = 0) (z5 : c % 4 = 1) :
+theorem terminalCase15 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+    (_z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : ¬ n % 2 = 0) (z5 : c % 4 = 1) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9510,7 +9547,7 @@ theorem terminalCase15 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase16 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : ¬ n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : c = n - 2) :
+    (_z0 : ¬ c % 2 = 0) (_z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : ¬ n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : c = n - 2) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9522,7 +9559,7 @@ theorem terminalCase16 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase17 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase17 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
     (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : r % 2 = 0) (z3 : ¬ r ≤ n - 2) (z4 : ¬ n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : ¬ c = n - 2) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9535,7 +9572,7 @@ theorem terminalCase17 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase18 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase18 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
     (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : r ≤ n - 4) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9583,7 +9620,7 @@ theorem terminalCase18 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
       simp only [vertical, decide_eq_true_eq]
       omega
     simp [landing, before, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -9591,10 +9628,10 @@ theorem terminalCase18 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
     all_goals omega
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase19 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : r = n - 1) (z7 : c = n - 1) :
+theorem terminalCase19 (n r c : ℤ) (hn : 5 ≤ n) (_hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+    (_z0 : ¬ c % 2 = 0) (_z1 : c ≤ r) (_z2 : ¬ r % 2 = 0) (_z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : r = n - 1) (z7 : c = n - 1) :
     terminalShape n r c := by
-  dsimp [onI] at hxy
+  dsimp [onI] at _hxy
   exfalso
   have h : dead n 4 1 1 r c = true := by
     apply (final_dead _ _ _).2
@@ -9605,7 +9642,7 @@ theorem terminalCase19 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase20 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : r = n - 1) (z7 : ¬ c = n - 1) :
+    (_z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (_z2 : ¬ r % 2 = 0) (_z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : r = n - 1) (z7 : ¬ c = n - 1) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9617,8 +9654,8 @@ theorem terminalCase20 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase21 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : ¬ r = n - 1) (z7 : c = n - 3) :
+theorem terminalCase21 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
+    (_z0 : ¬ c % 2 = 0) (_z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : ¬ r = n - 1) (z7 : c = n - 3) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   have he : landing n 4 1 1 r c = (r + 3, c + 2) := by
@@ -9629,7 +9666,7 @@ theorem terminalCase21 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
       simp only [evenFinishFour, decide_eq_true_eq]
       omega
     simp [landing, before, g0, g1]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -9637,8 +9674,8 @@ theorem terminalCase21 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
     all_goals omega
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase22 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : ¬ r = n - 1) (z7 : ¬ c = n - 3) :
+theorem terminalCase22 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+    (_z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : c % 4 = 1) (z6 : ¬ r = n - 1) (z7 : ¬ c = n - 3) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9650,8 +9687,8 @@ theorem terminalCase22 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase23 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : r = n - 1) (z7 : c ≤ n - 4) :
+theorem terminalCase23 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
+    (z0 : ¬ c % 2 = 0) (_z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (_z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : r = n - 1) (z7 : c ≤ n - 4) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   have he : landing n 4 1 1 r c = (r, c + 1) := by
@@ -9680,7 +9717,7 @@ theorem terminalCase23 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
       simp only [penultimateUp, decide_eq_true_eq]
       omega
     simp [landing, before, g0, g1, g2, g3, g4, g5, g6, g7]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -9689,7 +9726,7 @@ theorem terminalCase23 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase24 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : r = n - 1) (z7 : ¬ c ≤ n - 4) (z8 : n % 4 = 0) :
+    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (_z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : r = n - 1) (z7 : ¬ c ≤ n - 4) (z8 : n % 4 = 0) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9702,7 +9739,7 @@ theorem terminalCase24 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase25 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : r = n - 1) (z7 : ¬ c ≤ n - 4) (z8 : ¬ n % 4 = 0) :
+    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (_z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : r = n - 1) (z7 : ¬ c ≤ n - 4) (z8 : ¬ n % 4 = 0) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9714,8 +9751,8 @@ theorem terminalCase25 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase26 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : ¬ r = n - 1) (z7 : c = n - 3) :
+theorem terminalCase26 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
+    (_z0 : ¬ c % 2 = 0) (_z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : ¬ r = n - 1) (z7 : c = n - 3) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   have he : landing n 4 1 1 r c = (r + 3, c + 2) := by
@@ -9723,7 +9760,7 @@ theorem terminalCase26 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
       simp only [evenFinishTwo, decide_eq_true_eq]
       omega
     simp [landing, before, g0]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -9731,7 +9768,7 @@ theorem terminalCase26 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
     all_goals omega
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase27 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase27 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
     (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : n % 2 = 0) (z5 : ¬ c % 4 = 1) (z6 : ¬ r = n - 1) (z7 : ¬ c = n - 3) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9744,10 +9781,10 @@ theorem terminalCase27 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase28 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : r = n - 0) (z6 : c % 4 = 1) (z7 : c = n - 0) :
+theorem terminalCase28 (n r c : ℤ) (hn : 5 ≤ n) (_hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+    (_z0 : ¬ c % 2 = 0) (_z1 : c ≤ r) (_z2 : ¬ r % 2 = 0) (_z3 : ¬ r ≤ n - 4) (_z4 : ¬ n % 2 = 0) (z5 : r = n - 0) (z6 : c % 4 = 1) (z7 : c = n - 0) :
     terminalShape n r c := by
-  dsimp [onI] at hxy
+  dsimp [onI] at _hxy
   exfalso
   have h : dead n 4 1 1 r c = true := by
     apply (final_dead _ _ _).2
@@ -9758,7 +9795,7 @@ theorem terminalCase28 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase29 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : r = n - 0) (z6 : c % 4 = 1) (z7 : ¬ c = n - 0) :
+    (_z0 : ¬ c % 2 = 0) (_z1 : c ≤ r) (_z2 : ¬ r % 2 = 0) (_z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : r = n - 0) (z6 : c % 4 = 1) (z7 : ¬ c = n - 0) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9771,7 +9808,7 @@ theorem terminalCase29 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase30 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : r = n - 0) (z6 : ¬ c % 4 = 1) :
+    (z0 : ¬ c % 2 = 0) (_z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (_z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : r = n - 0) (z6 : ¬ c % 4 = 1) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9784,7 +9821,7 @@ theorem terminalCase30 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase31 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : ¬ r = n - 0) (z6 : c % 4 = 1) (z7 : c = n - 2) :
+    (_z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : ¬ r = n - 0) (z6 : c % 4 = 1) (z7 : c = n - 2) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9796,8 +9833,8 @@ theorem terminalCase31 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase32 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : ¬ r = n - 0) (z6 : c % 4 = 1) (z7 : ¬ c = n - 2) :
+theorem terminalCase32 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
+    (_z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : ¬ r = n - 0) (z6 : c % 4 = 1) (z7 : ¬ c = n - 2) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   have he : landing n 4 1 1 r c = (r + 2, c + 1) := by
@@ -9841,7 +9878,7 @@ theorem terminalCase32 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
       simp only [bottomVertical, decide_eq_true_eq]
       omega
     simp [landing, before, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -9850,7 +9887,7 @@ theorem terminalCase32 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
 
 set_option maxHeartbeats 1000000 in
 theorem terminalCase33 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : ¬ r = n - 0) (z6 : ¬ c % 4 = 1) (z7 : c = n - 2) :
+    (_z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : ¬ r = n - 0) (z6 : ¬ c % 4 = 1) (z7 : c = n - 2) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9862,7 +9899,7 @@ theorem terminalCase33 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase34 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase34 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
     (z0 : ¬ c % 2 = 0) (z1 : c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ r ≤ n - 4) (z4 : ¬ n % 2 = 0) (z5 : ¬ r = n - 0) (z6 : ¬ c % 4 = 1) (z7 : ¬ c = n - 2) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9910,7 +9947,7 @@ theorem terminalCase34 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
       simp only [vertical, decide_eq_true_eq]
       omega
     simp [landing, before, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -9918,8 +9955,8 @@ theorem terminalCase34 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
     all_goals omega
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase35 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : r % 2 = 0) :
+theorem terminalCase35 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+    (_z0 : ¬ c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : r % 2 = 0) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   exfalso
@@ -9931,7 +9968,7 @@ theorem terminalCase35 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase36 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase36 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
     (z0 : ¬ c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : c ≤ n - 2) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9944,7 +9981,7 @@ theorem terminalCase36 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase37 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase37 (n r c : ℤ) (_hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
     (z0 : ¬ c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ c ≤ n - 2) (z4 : n % 2 = 0) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -9957,8 +9994,8 @@ theorem terminalCase37 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
   simp [ha] at h
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase38 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
-    (z0 : ¬ c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ c ≤ n - 2) (z4 : ¬ n % 2 = 0) (z5 : r = n - 2) :
+theorem terminalCase38 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
+    (z0 : ¬ c % 2 = 0) (_z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ c ≤ n - 2) (z4 : ¬ n % 2 = 0) (z5 : r = n - 2) :
     terminalShape n r c := by
   dsimp [onI] at hxy
   have he : landing n 4 1 1 r c = (r + 2, c - 1) := by
@@ -9990,7 +10027,7 @@ theorem terminalCase38 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
       simp only [oddFinish, decide_eq_true_eq]
       omega
     simp [landing, before, g0, g1, g2, g3, g4, g5, g6, g7, g8]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -9998,7 +10035,7 @@ theorem terminalCase38 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
     all_goals omega
 
 set_option maxHeartbeats 1000000 in
-theorem terminalCase39 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead n 4 1 1 r c = false)
+theorem terminalCase39 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (_ha : dead n 4 1 1 r c = false)
     (z0 : ¬ c % 2 = 0) (z1 : ¬ c ≤ r) (z2 : ¬ r % 2 = 0) (z3 : ¬ c ≤ n - 2) (z4 : ¬ n % 2 = 0) (z5 : ¬ r = n - 2) :
     terminalShape n r c := by
   dsimp [onI] at hxy
@@ -10034,7 +10071,7 @@ theorem terminalCase39 (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dead
       simp only [oddReturn, decide_eq_true_eq]
       omega
     simp [landing, before, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9]
-  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare, Prod.mk.injEq]
+  simp only [terminalShape, he, onFinalSquare, birthOnFinalSquare]
   constructor
   · omega
   · repeat' split
@@ -10123,7 +10160,7 @@ theorem terminalCorrect (n r c : ℤ) (hn : 5 ≤ n) (hxy : onI n r c) (ha : dea
             · exact terminalCase38 n r c hn hxy ha z0 z1 z2 z3 z4 z5
             · exact terminalCase39 n r c hn hxy ha z0 z1 z2 z3 z4 z5
 
-theorem distinctFinalSquares {n u v a b : ℤ} (hn : 5 ≤ n)
+theorem distinctFinalSquares {n u v a b : ℤ} (_hn : 5 ≤ n)
     (h : onFinalSquare n u v) (h' : onFinalSquare n a b)
     (hy : |a-u| ≤ 1) (hx : |b-v| ≤ 1) : u = a ∧ v = b := by
   rw [abs_le] at hy hx
