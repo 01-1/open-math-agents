@@ -12,8 +12,8 @@ squares in the window. Both the width and the truncation are variable.
 The block-count and telescoping arguments extend the fixed-width square
 sieve in Erdos396.erdos_396.R1.H2.R1.H2.R1.H2.R1. The root cutoff U is
 specified by an integer power inequality so that rounding is explicit.
-The explicit endpoint 355740166065303179999999 handles k ≤ 6, including the
-small-prime congruences. The outstanding existence question is H2 for k ≥ 7.
+The explicit endpoint 255826687326528515399999999 handles k ≤ 7, including the
+small-prime congruences. The outstanding existence question is H2 for k ≥ 8.
 -/
 
 namespace OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R2_H2_R1
@@ -30,7 +30,7 @@ def H1 : Prop :=
         ¬ p ^ (s + 2) ∣ A * (u + 1) - 1 - i
 
 def H2 : Prop :=
-  ∀ k : ℕ, 7 ≤ k → ∃ B A s T U : ℕ, k + 1 ≤ B ∧ k + 2 ≤ A ∧
+  ∀ k : ℕ, 8 ≤ k → ∃ B A s T U : ℕ, k + 1 ≤ B ∧ k + 2 ≤ A ∧
     (∀ p : ℕ, p.Prime → (p ∣ A ↔ p ≤ B)) ∧
     (∀ p : ℕ, p.Prime → p ≤ k+1 → p^(k+1) ∣ A) ∧
     A * T < (U + 1) ^ (s + 2) ∧
@@ -210,144 +210,573 @@ lemma prime_of_cert (p a : ℕ) (L : List ℕ) :
     exact hall q hx (by simpa only [Nat.mod_eq_of_lt (power_lt _), Nat.mod_eq_of_lt hp] using hmod)
 
 set_option maxRecDepth 30000 in
-private lemma cert11027 : Nat.Prime 11027 := by
-  apply prime_of_cert 11027 2 [2, 37, 149] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert12829 : Nat.Prime 12829 := by
+  apply prime_of_cert 12829 2 [2, 2, 3, 1069] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 set_option maxRecDepth 30000 in
-private lemma cert15569 : Nat.Prime 15569 := by
-  apply prime_of_cert 15569 3 [2, 2, 2, 2, 7, 139] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert14249 : Nat.Prime 14249 := by
+  apply prime_of_cert 14249 3 [2, 2, 2, 13, 137] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 set_option maxRecDepth 30000 in
-private lemma cert19309 : Nat.Prime 19309 := by
-  apply prime_of_cert 19309 6 [2, 2, 3, 1609] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert28499 : Nat.Prime 28499 := by
+  apply prime_of_cert 28499 2 [2, 14249] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl
+  · decide +kernel
+  · exact cert14249
 
 set_option maxRecDepth 30000 in
-private lemma cert20233 : Nat.Prime 20233 := by
-  apply prime_of_cert 20233 5 [2, 2, 2, 3, 3, 281] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert56999 : Nat.Prime 56999 := by
+  apply prime_of_cert 56999 13 [2, 28499] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl
+  · decide +kernel
+  · exact cert28499
 
 set_option maxRecDepth 30000 in
-private lemma cert68053 : Nat.Prime 68053 := by
-  apply prime_of_cert 68053 5 [2, 2, 3, 53, 107] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert59771 : Nat.Prime 59771 := by
+  apply prime_of_cert 59771 2 [2, 5, 43, 139] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 set_option maxRecDepth 30000 in
-private lemma cert17011 : Nat.Prime 17011 := by
-  apply prime_of_cert 17011 2 [2, 3, 3, 3, 3, 3, 5, 7] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert799483 : Nat.Prime 799483 := by
+  apply prime_of_cert 799483 2 [2, 3, 19, 7013] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 set_option maxRecDepth 30000 in
-private lemma cert170111 : Nat.Prime 170111 := by
-  apply prime_of_cert 170111 13 [2, 5, 17011] (by decide +kernel)
-  norm_num [List.forall_mem_cons, cert17011]
+private lemma cert828829 : Nat.Prime 828829 := by
+  apply prime_of_cert 828829 2 [2, 2, 3, 3, 7, 11, 13, 23] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 set_option maxRecDepth 30000 in
-private lemma cert284857 : Nat.Prime 284857 := by
-  apply prime_of_cert 284857 10 [2, 2, 2, 3, 11, 13, 83] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert1839911 : Nat.Prime 1839911 := by
+  apply prime_of_cert 1839911 23 [2, 5, 17, 79, 137] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 set_option maxRecDepth 30000 in
-private lemma cert706523 : Nat.Prime 706523 := by
-  apply prime_of_cert 706523 2 [2, 457, 773] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert3491639 : Nat.Prime 3491639 := by
+  apply prime_of_cert 3491639 7 [2, 67, 71, 367] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 set_option maxRecDepth 30000 in
-private lemma cert872099 : Nat.Prime 872099 := by
-  apply prime_of_cert 872099 2 [2, 269, 1621] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert606811 : Nat.Prime 606811 := by
+  apply prime_of_cert 606811 22 [2, 3, 5, 113, 179] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 set_option maxRecDepth 30000 in
-private lemma cert2311531 : Nat.Prime 2311531 := by
-  apply prime_of_cert 2311531 2 [2, 3, 5, 13, 5927] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert3640867 : Nat.Prime 3640867 := by
+  apply prime_of_cert 3640867 2 [2, 3, 606811] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · exact cert606811
 
 set_option maxRecDepth 30000 in
-private lemma cert3258349 : Nat.Prime 3258349 := by
-  apply prime_of_cert 3258349 10 [2, 2, 3, 19, 31, 461] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert14563469 : Nat.Prime 14563469 := by
+  apply prime_of_cert 14563469 2 [2, 2, 3640867] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · exact cert3640867
 
 set_option maxRecDepth 30000 in
-private lemma cert10273 : Nat.Prime 10273 := by
-  apply prime_of_cert 10273 10 [2, 2, 2, 2, 2, 3, 107] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert29126939 : Nat.Prime 29126939 := by
+  apply prime_of_cert 29126939 2 [2, 14563469] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl
+  · decide +kernel
+  · exact cert14563469
 
 set_option maxRecDepth 30000 in
-private lemma cert21573301 : Nat.Prime 21573301 := by
-  apply prime_of_cert 21573301 2 [2, 2, 3, 5, 5, 7, 10273] (by decide +kernel)
-  norm_num [List.forall_mem_cons, cert10273]
+private lemma cert58253879 : Nat.Prime 58253879 := by
+  apply prime_of_cert 58253879 13 [2, 29126939] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl
+  · decide +kernel
+  · exact cert29126939
 
 set_option maxRecDepth 30000 in
-private lemma cert24001 : Nat.Prime 24001 := by
-  apply prime_of_cert 24001 14 [2, 2, 2, 2, 2, 2, 3, 5, 5, 5] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert116507759 : Nat.Prime 116507759 := by
+  apply prime_of_cert 116507759 7 [2, 58253879] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl
+  · decide +kernel
+  · exact cert58253879
 
 set_option maxRecDepth 30000 in
-private lemma cert21744907 : Nat.Prime 21744907 := by
-  apply prime_of_cert 21744907 7 [2, 3, 151, 24001] (by decide +kernel)
-  norm_num [List.forall_mem_cons, cert24001]
+private lemma cert23789 : Nat.Prime 23789 := by
+  apply prime_of_cert 23789 2 [2, 2, 19, 313] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 set_option maxRecDepth 30000 in
-private lemma cert117679 : Nat.Prime 117679 := by
-  apply prime_of_cert 117679 3 [2, 3, 11, 1783] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert761249 : Nat.Prime 761249 := by
+  apply prime_of_cert 761249 3 [2, 2, 2, 2, 2, 23789] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert23789
 
 set_option maxRecDepth 30000 in
-private lemma cert36715849 : Nat.Prime 36715849 := by
-  apply prime_of_cert 36715849 17 [2, 2, 2, 3, 13, 117679] (by decide +kernel)
-  norm_num [List.forall_mem_cons, cert117679]
+private lemma cert146159809 : Nat.Prime 146159809 := by
+  apply prime_of_cert 146159809 7 [2, 2, 2, 2, 2, 2, 3, 761249] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert761249
 
 set_option maxRecDepth 30000 in
-private lemma cert42163027 : Nat.Prime 42163027 := by
-  apply prime_of_cert 42163027 2 [2, 3, 17, 353, 1171] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert478169 : Nat.Prime 478169 := by
+  apply prime_of_cert 478169 3 [2, 2, 2, 59771] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert59771
 
 set_option maxRecDepth 30000 in
-private lemma cert51473047 : Nat.Prime 51473047 := by
-  apply prime_of_cert 51473047 3 [2, 3, 2281, 3761] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert166402813 : Nat.Prime 166402813 := by
+  apply prime_of_cert 166402813 2 [2, 2, 3, 29, 478169] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert478169
 
 set_option maxRecDepth 30000 in
-private lemma cert61491401 : Nat.Prime 61491401 := by
-  apply prime_of_cert 61491401 3 [2, 2, 2, 5, 5, 131, 2347] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert704833 : Nat.Prime 704833 := by
+  apply prime_of_cert 704833 10 [2, 2, 2, 2, 2, 2, 3, 3671] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 set_option maxRecDepth 30000 in
-private lemma cert353453 : Nat.Prime 353453 := by
-  apply prime_of_cert 353453 2 [2, 2, 11, 29, 277] (by decide +kernel)
-  norm_num [List.forall_mem_cons]
+private lemma cert535673081 : Nat.Prime 535673081 := by
+  apply prime_of_cert 535673081 3 [2, 2, 2, 5, 19, 704833] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert704833
 
 set_option maxRecDepth 30000 in
-private lemma cert128584080683 : Nat.Prime 128584080683 := by
-  apply prime_of_cert 128584080683 2 [2, 59, 3083, 353453] (by decide +kernel)
-  norm_num [List.forall_mem_cons, cert353453]
+private lemma cert27031 : Nat.Prime 27031 := by
+  apply prime_of_cert 27031 6 [2, 3, 5, 17, 53] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 30000 in
+private lemma cert486559 : Nat.Prime 486559 := by
+  apply prime_of_cert 486559 3 [2, 3, 3, 27031] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert27031
+
+set_option maxRecDepth 30000 in
+private lemma cert548838553 : Nat.Prime 548838553 := by
+  apply prime_of_cert 548838553 11 [2, 2, 2, 3, 47, 486559] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert486559
+
+set_option maxRecDepth 30000 in
+private lemma cert6246828481 : Nat.Prime 6246828481 := by
+  apply prime_of_cert 6246828481 7 [2, 2, 2, 2, 2, 2, 3, 5, 1061, 6133] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 30000 in
+private lemma cert2266921 : Nat.Prime 2266921 := by
+  apply prime_of_cert 2266921 7 [2, 2, 2, 3, 3, 3, 5, 2099] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 30000 in
+private lemma cert6252168119 : Nat.Prime 6252168119 := by
+  apply prime_of_cert 6252168119 7 [2, 7, 197, 2266921] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert2266921
+
+set_option maxRecDepth 30000 in
+private lemma cert17333 : Nat.Prime 17333 := by
+  apply prime_of_cert 17333 2 [2, 2, 7, 619] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 30000 in
+private lemma cert51737271701 : Nat.Prime 51737271701 := by
+  apply prime_of_cert 51737271701 3 [2, 2, 5, 5, 19, 1571, 17333] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert17333
+
+set_option maxRecDepth 30000 in
+private lemma cert1132477 : Nat.Prime 1132477 := by
+  apply prime_of_cert 1132477 13 [2, 2, 3, 19, 4967] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 30000 in
+private lemma cert6794863 : Nat.Prime 6794863 := by
+  apply prime_of_cert 6794863 5 [2, 3, 1132477] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · exact cert1132477
+
+set_option maxRecDepth 30000 in
+private lemma cert3302303419 : Nat.Prime 3302303419 := by
+  apply prime_of_cert 3302303419 2 [2, 3, 3, 3, 3, 3, 6794863] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert6794863
+
+set_option maxRecDepth 30000 in
+private lemma cert59441461543 : Nat.Prime 59441461543 := by
+  apply prime_of_cert 59441461543 6 [2, 3, 3, 3302303419] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert3302303419
+
+set_option maxRecDepth 30000 in
+private lemma cert210731 : Nat.Prime 210731 := by
+  apply prime_of_cert 210731 2 [2, 5, 13, 1621] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 30000 in
+private lemma cert250011258401 : Nat.Prime 250011258401 := by
+  apply prime_of_cert 250011258401 3 [2, 2, 2, 2, 2, 5, 5, 1483, 210731] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert210731
+
+set_option maxRecDepth 30000 in
+private lemma cert632321 : Nat.Prime 632321 := by
+  apply prime_of_cert 632321 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 13, 19] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 30000 in
+private lemma cert1264643 : Nat.Prime 1264643 := by
+  apply prime_of_cert 1264643 2 [2, 632321] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl
+  · decide +kernel
+  · exact cert632321
+
+set_option maxRecDepth 30000 in
+private lemma cert12245576108291 : Nat.Prime 12245576108291 := by
+  apply prime_of_cert 12245576108291 6 [2, 5, 7, 17, 79, 103, 1264643] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert1264643
+
+set_option maxRecDepth 30000 in
+private lemma cert2134439 : Nat.Prime 2134439 := by
+  apply prime_of_cert 2134439 13 [2, 109, 9791] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 30000 in
+private lemma cert16788818422399 : Nat.Prime 16788818422399 := by
+  apply prime_of_cert 16788818422399 6 [2, 3, 11, 37, 3221, 2134439] (by decide +kernel)
+  intro q hq
+  simp only [List.mem_cons,List.mem_nil_iff,or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact cert2134439
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
-theorem finite_windows : ∀ k ≤ 6, ∃ m : ℕ, k < m ∧
+theorem finite_windows : ∀ k ≤ 7, ∃ m : ℕ, k < m ∧
     (∀ p : ℕ, p.Prime → p ≤ k+1 → p^(k+1) ∣ m+1) ∧
     (∀ p : ℕ, p.Prime → k+1 < p → ∀ i ≤ k,
       padicValNat p (m-i) ≤ m.centralBinom.factorization p) := by
   let factors : List ℕ :=
-    [43, 499, 170111, 2311531, 42163027,
-     2, 103, 5849, 15569, 872099, 21744907,
-     3, 17, 17, 233, 1693, 2383, 20233, 21573301,
-     2, 2, 719, 919, 3697, 6619, 19309, 284857,
-     5, 13, 19, 1697, 3907, 706523, 61491401,
-     2, 3, 461, 68053, 36715849, 51473047,
-     7, 11, 11027, 3258349, 128584080683]
-  apply bounded_windows 6 355740166065303179999999 factors
+    [3989, 799483, 146159809, 548838553,
+     2, 109, 3631, 6246828481, 51737271701,
+     3, 59771, 116507759, 12245576108291,
+     2, 2, 73, 911, 5261, 5987, 56999, 535673081,
+     5, 11, 97, 251, 3083, 3691, 16788818422399,
+     2, 3, 43, 373, 12829, 828829, 250011258401,
+     7, 17, 2011, 1839911, 3491639, 166402813,
+     2, 2, 2, 13, 6619, 6252168119, 59441461543]
+  apply bounded_windows 7 255826687326528515399999999 factors
   · decide +kernel
   · decide +kernel
   · decide +kernel
-  · norm_num [factors, List.forall_mem_cons, cert11027, cert15569, cert19309, cert20233, cert68053, cert170111, cert284857, cert706523, cert872099, cert2311531, cert3258349, cert21573301, cert21744907, cert36715849, cert42163027, cert51473047, cert61491401, cert128584080683]
+  · intro q hq
+    simp only [factors,List.mem_cons,List.mem_nil_iff,or_false] at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · decide +kernel
+    · exact cert799483
+    · exact cert146159809
+    · exact cert548838553
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · exact cert6246828481
+    · exact cert51737271701
+    · decide +kernel
+    · exact cert59771
+    · exact cert116507759
+    · exact cert12245576108291
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · exact cert56999
+    · exact cert535673081
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · exact cert16788818422399
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · exact cert12829
+    · exact cert828829
+    · exact cert250011258401
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · exact cert1839911
+    · exact cert3491639
+    · exact cert166402813
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · exact cert6252168119
+    · exact cert59441461543
   · decide +kernel
 
 theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R2.H2 := by
   intro hsieve hfind k
-  by_cases hk : k ≤ 6
+  by_cases hk : k ≤ 7
   · exact finite_windows k hk
   obtain ⟨B,A,s,T,U,hB,hA,hpr,hpow,hU,G,hGT,hcard,htest⟩ := hfind k (by omega)
   obtain ⟨bad,hbad,hgood⟩ := hsieve k B A s T U hA (by omega)
