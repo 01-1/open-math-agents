@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos101_erdos_101_R3_H2_R1_H2_R3_H2_R1_H3_R1
 import Mathlib
 
+/-! Affine concentration on anchored four-point lines. -/
+
 namespace OMA.R_Erdos101_erdos_101_R3_H2_R1_H2_R3_H2_R1_H3_R1_H3_R1
 
 open EuclideanGeometry MvPolynomial Finset
@@ -15,7 +17,8 @@ private theorem affine_image_no_five (V : Finset ℝ²) (h : NonCollinearFor 5 (
     obtain ⟨z, hz, he⟩ := Finset.mem_image.mp (hA hq)
     change f z = q at he
     subst q
-    simpa only [AffineEquiv.symm_apply_apply] using hz
+    rw [AffineEquiv.symm_apply_apply]
+    exact Finset.mem_coe.mpr hz
   · rw [collinear_iff_exists_forall_eq_smul_vadd] at hcol ⊢
     obtain ⟨base, dir, hs⟩ := hcol
     refine ⟨f.symm base, f.symm.linear dir, ?_⟩
