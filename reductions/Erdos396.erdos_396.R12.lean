@@ -26,10 +26,10 @@ private noncomputable def largeGood (w N d : ℕ) := (range N).filter (fun n => 
 /-- Failures at a fixed prime have density zero, for each fixed width. -/
 def H1 : Prop := ∀ w p K : ℕ, p.Prime → 0 < K → ∃ L, ∀ N ≥ L, K*(fixedBad w N p).card ≤ N
 
-/-- For each width, one cutoff exponent d at least four suffices if the
+/-- For each width, one cutoff exponent d at least five suffices if the
 upper-prime density condition holds at arbitrarily large cutoffs. -/
-def H2 : Prop := ∀ w : ℕ, 0 < w → ∃ d ≥ 4, ∀ L : ℕ, ∃ N ≥ L,
-    (3*w+3)*N < 2^(d-1)*(largeGood w N d).card
+def H2 : Prop := ∀ w : ℕ, 0 < w → ∃ d ≥ 5, ∀ L : ℕ, ∃ N ≥ L,
+    (2*w+1)*N < 2^(d-1)*(largeGood w N d).card
 
 /-- The interval (N/(j+1), N/j] has enough space for all multiples of (j+1)^2. -/
 theorem square_step (N j : ℕ) (hj : 0 < j) :
@@ -195,25 +195,124 @@ private lemma in_box {p n : ℕ} (hp : 0 < p) (h : ∀ j : ℕ, 2*(n%p^(j+1)) < 
 
 private def hit (N p i : ℕ) := (range N).filter (fun n => n%p=i ∧ ¬ p ∣ n.centralBinom)
 
-private lemma hit_size {p N : ℕ} (hp : p.Prime) (s i : ℕ) (hcut : p^(s+1) ≤ N) :
-    (hit N p i).card ≤ (p/2+1)^s * (2*(N/p^(s+1))) := by
-  let Q := p^(s+1)
-  let residues := (smallDigitBox p s).image (fun u => i+p*u)
-  let fiber := fun c => (range N).filter (fun n => n%Q=c)
-  have cov : hit N p i ⊆ residues.biUnion fiber := by
-    intro n hn
-    obtain ⟨hnN,eq,nh⟩ := mem_filter.mp hn
-    have hb := in_box hp.pos (drop_digit hp.pos (no_carries hp nh)) s
-    apply mem_biUnion.mpr
-    refine ⟨i+p*(n/p%p^s),mem_image_of_mem _ hb,mem_filter.mpr ⟨hnN,?_⟩⟩
-    simp only [Q,pow_succ',Nat.mod_mul,eq]
-  have hres : residues.card ≤ (p/2+1)^s := card_image_le.trans (box_size p s)
-  have hq : 0 < N / Q := Nat.div_pos hcut (pow_pos hp.pos _)
+/-- A partial block with at most h+1 admissible top digits costs at most
+four thirds of its proportional share of a full block, with rounding. -/
+private theorem block_ratio (p c h blocks : ℕ) (hc : p ≤ 2*c) (hb : 1 ≤ blocks) :
+    3*p*(blocks*c + min c (h+1)) ≤ 4*c*(blocks*p+h) + 6*c := by
+  have contribution : p * min c (h+1) ≤ c*min p (2*h)+2*c := by
+    by_cases hh : 2*h ≤ p
+    · rw [min_eq_right hh]
+      calc
+        _ ≤ p*(h+1) := Nat.mul_le_mul_left _ (min_le_right _ _)
+        _ ≤ (2*c)*(h+1) := Nat.mul_le_mul_right _ hc
+        _ = _ := by ring
+    · rw [min_eq_left (by omega : p ≤ 2*h)]
+      calc
+        _ ≤ p*c := Nat.mul_le_mul_left _ (min_le_left _ _)
+        _ ≤ _ := by rw [mul_comm]; omega
+  have slope : 3*min p (2*h) ≤ p+4*h := by
+    by_cases hh : 2*h ≤ p
+    · rw [min_eq_right hh]
+      omega
+    · rw [min_eq_left (by omega : p ≤ 2*h)]
+      omega
   calc
-    _ ≤ ∑ c ∈ residues, (fiber c).card := (card_le_card cov).trans card_biUnion_le
-    _ ≤ ∑ _c ∈ residues, (2*(N/Q)) := sum_le_sum (fun c _ => (mod_hit_bound N Q c).trans (by omega))
-    _ = residues.card * (2*(N/Q)) := by simp
-    _ ≤ _ := Nat.mul_le_mul_right _ hres
+    _ = 3*(c*(blocks*p) + p*min c (h+1)) := by ring
+    _ ≤ 3*(c*(blocks*p) + (c*min p (2*h)+2*c)) :=
+      Nat.mul_le_mul_left _ (Nat.add_le_add_left contribution _)
+    _ = c*(3*(blocks*p)+3*min p (2*h))+6*c := by ring
+    _ ≤ c*(3*(blocks*p)+(p+4*h))+6*c :=
+      Nat.add_le_add_right (Nat.mul_le_mul_left _ (Nat.add_le_add_left slope _)) _
+    _ ≤ c*(4*(blocks*p+h))+6*c := by
+      gcongr
+      have hbp : p ≤ blocks*p := by
+        simpa only [one_mul] using Nat.mul_le_mul_right p hb
+      omega
+    _ = _ := by ring
+
+/-- Count endpoints with a prescribed units digit and s+1 low-half digits
+above it, including the incomplete final block in the interval. -/
+private theorem count_partial (p s N i : ℕ) (hp : 2 ≤ p) (hN : p^(s+2) ≤ N) :
+    let c := p/2+1
+    let W := p^(s+1)
+    let good := (range N).filter (fun n => n%p=i ∧
+      n/p%p^s ∈ smallDigitBox p s ∧ n/W%p<c)
+    3*p^(s+2)*good.card ≤ (4*N+6*W)*c^(s+1) := by
+  intro c W good
+  have hc : 0 < c := by dsimp [c]; omega
+  have hW : 0 < W := pow_pos (by omega) _
+  have hcp : p ≤ 2*c := by dsimp [c]; omega
+  have hpow : p^(s+2) = W*p := by dsimp [W]; rw [pow_succ]
+  let blocks := N/W/p
+  let last := N/W%p
+  let slots := blocks*c + min c (last+1)
+  let rank := fun n => (c*(n/W/p) + n/W%p, n/p%p^s)
+  have ndiv : N/W = p*blocks+last := by
+    exact (Nat.div_add_mod (N/W) p).symm
+  have hblocks : 1 ≤ blocks := by
+    change 0 < N/W/p
+    rw [Nat.div_div_eq_div_mul,←hpow]
+    exact Nat.div_pos hN (pow_pos (by omega) _)
+  have hpay : W*(blocks*p+last) ≤ N := by
+    rw [mul_comm blocks p,←ndiv,mul_comm]
+    exact Nat.div_mul_le_self ..
+  have hcard : good.card ≤ slots*c^s := by
+    refine le_trans (b := (range slots ×ˢ smallDigitBox p s).card) ?_ ?_
+    · apply Finset.card_le_card_of_injOn rank
+      · intro n hn
+        obtain ⟨hnN,_,hd,hTop⟩ := mem_filter.mp hn
+        refine mem_product.mpr ⟨mem_range.mpr ?_,hd⟩
+        dsimp [rank]
+        have hquot : n/W ≤ N/W := Nat.div_le_div_right (mem_range.mp hnN).le
+        have hsub : n/W/p ≤ blocks := Nat.div_le_div_right hquot
+        by_cases hlt : n/W/p < blocks
+        · have hl : c*(n/W/p+1) ≤ c*blocks := Nat.mul_le_mul_left c (by omega)
+          dsimp [slots]
+          rw [Nat.mul_add,Nat.mul_one] at hl
+          rw [mul_comm blocks c]
+          omega
+        · have he : n/W/p=blocks := le_antisymm hsub (by omega)
+          have left : p*blocks+n/W%p = n/W := by
+            rw [←he]
+            exact Nat.div_add_mod ..
+          have hdigit : n/W%p < min c (last+1) := lt_min hTop (by omega)
+          rw [he]
+          simpa only [slots,mul_comm blocks c,Nat.add_lt_add_iff_left] using
+            Nat.add_lt_add_left hdigit (c*blocks)
+      · intro x hx y hy eq
+        obtain ⟨_,xunit,xlow,xtop⟩ := mem_filter.mp hx
+        obtain ⟨_,yunit,ylow,ytop⟩ := mem_filter.mp hy
+        have eqFirst : c*(x/W/p)+x/W%p = c*(y/W/p)+y/W%p := congrArg Prod.fst eq
+        have hsameTop : x/W%p=y/W%p := by
+          have := congrArg (· % c) eqFirst
+          rwa [Nat.mul_add_mod, Nat.mul_add_mod, Nat.mod_eq_of_lt xtop, Nat.mod_eq_of_lt ytop] at this
+        have hsameBlock : x/W/p=y/W/p := by
+          have := congrArg (· / c) eqFirst
+          rwa [Nat.mul_add_div hc,Nat.mul_add_div hc,Nat.div_eq_of_lt xtop,
+            Nat.div_eq_of_lt ytop,Nat.add_zero,Nat.add_zero] at this
+        have hsameQuot : x/W=y/W := by
+          calc
+            _ = p*(x/W/p)+x/W%p := (Nat.div_add_mod _ _).symm
+            _ = p*(y/W/p)+y/W%p := by rw [hsameBlock,hsameTop]
+            _ = _ := Nat.div_add_mod _ _
+        have hsameLow : x%W=y%W := by
+          have h := congrArg Prod.snd eq
+          change x/p%p^s=y/p%p^s at h
+          change x%(p^(s+1))=y%(p^(s+1))
+          rw [pow_succ',Nat.mod_mul,Nat.mod_mul,xunit,yunit,h]
+        calc
+          _ = W*(x/W)+x%W := (Nat.div_add_mod _ _).symm
+          _ = W*(y/W)+y%W := by rw [hsameQuot,hsameLow]
+          _ = _ := Nat.div_add_mod _ _
+    · rw [card_product,card_range]
+      exact Nat.mul_le_mul_left _ (box_size p s)
+  calc
+    _ ≤ 3*p^(s+2)*(slots*c^s) := Nat.mul_le_mul_left _ hcard
+    _ = (3*p*slots)*(W*c^s) := by rw [hpow]; ring
+    _ ≤ (4*c*(blocks*p+last)+6*c)*(W*c^s) :=
+      Nat.mul_le_mul_right _ (block_ratio p c last blocks hcp hblocks)
+    _ = (4*(W*(blocks*p+last))+6*W)*c^(s+1) := by rw [pow_succ]; ring
+    _ ≤ _ := Nat.mul_le_mul_right _ (Nat.add_le_add_right (Nat.mul_le_mul_left _ hpay) _)
 
 /-- Legendre’s formula bounds the first-power contributions by the log of the factorial. -/
 private lemma prime_budget (N : ℕ) (_hN : 0 < N) (P : Finset ℕ) (hP : P ⊆ N.factorial.primeFactors) :
@@ -246,7 +345,7 @@ private lemma prime_budget (N : ℕ) (_hN : 0 < N) (P : Finset ℕ) (hP : P ⊆ 
 cutoff. The rounding and change of logarithm each cost a factor at most 17/16. -/
 private theorem cutoff_prime_budget (N d : ℕ) (hN : 2 ≤ N) (P : Finset ℕ)
     (hP : ∀ p ∈ P, p.Prime ∧ 16^16 ≤ p ∧ p^d ≤ N) :
-    256*(d:ℝ)*(∑ p ∈ P, ((N/p : ℕ):ℝ)*Real.log p) ≤ 289*(N:ℝ)*Real.log N := by
+    256*(d:ℝ)*(∑ p ∈ P, ((N:ℝ)/p)*Real.log p) ≤ 289*(N:ℝ)*Real.log N := by
   classical
   by_cases hempty : P = ∅
   · subst P
@@ -266,7 +365,7 @@ private theorem cutoff_prime_budget (N d : ℕ) (hN : 2 ≤ N) (P : Finset ℕ)
     exact Nat.mem_primeFactors.mpr ⟨(hP p hp).1,
       Nat.dvd_factorial (hP p hp).1.pos hpm, Nat.factorial_ne_zero _⟩
   have each (p : ℕ) (hp : p ∈ P) :
-      (16*(M:ℝ))*(((N/p : ℕ):ℝ)*Real.log p) ≤
+      (16*(M:ℝ))*(((N:ℝ)/p)*Real.log p) ≤
         (17*(N:ℝ))*(((M/p : ℕ):ℝ)*Real.log p) := by
     have hpp := (hP p hp).1
     have hpx : p ≤ X := le_max' P p hp
@@ -283,27 +382,24 @@ private theorem cutoff_prime_budget (N d : ℕ) (hN : 2 ≤ N) (P : Finset ℕ)
         _ = p*(16*(M/p)+16) := by ring
         _ ≤ p*(17*(M/p)) := Nat.mul_le_mul_left _ (by omega)
         _ = _ := by ring
-    have hfloor : p*(N/p) ≤ N := by
-      rw [mul_comm]
-      exact Nat.div_mul_le_self ..
-    have hcast : (16*(M:ℝ))*((N/p:ℕ):ℝ) ≤ (17*(N:ℝ))*((M/p:ℕ):ℝ) := by
+    have hcast : (16*(M:ℝ))*((N:ℝ)/p) ≤ (17*(N:ℝ))*((M/p:ℕ):ℝ) := by
+      rw [← mul_div_assoc]
+      apply (div_le_iff₀ (by exact_mod_cast hpp.pos : (0:ℝ)<p)).mpr
       exact_mod_cast (calc
-        (16*M)*(N/p) ≤ (17*(p*(M/p)))*(N/p) := Nat.mul_le_mul_right _ hround
-        _ = (17*(M/p))*(p*(N/p)) := by ring
-        _ ≤ (17*(M/p))*N := Nat.mul_le_mul_left _ hfloor
-        _ = _ := by ring)
+        (16*M)*N ≤ (17*(p*(M/p)))*N := Nat.mul_le_mul_right _ hround
+        _ = (17*N)*(M/p)*p := by ring)
     have hl : 0 ≤ Real.log p := Real.log_nonneg (by exact_mod_cast hpp.one_le)
     simpa only [mul_assoc] using mul_le_mul_of_nonneg_right hcast hl
-  have sums : (16*(M:ℝ))*(∑ p ∈ P, ((N/p:ℕ):ℝ)*Real.log p) ≤
+  have sums : (16*(M:ℝ))*(∑ p ∈ P, ((N:ℝ)/p)*Real.log p) ≤
       (17*(N:ℝ))*((M:ℝ)*Real.log M) := calc
-    _ = ∑ p ∈ P, (16*(M:ℝ))*(((N/p:ℕ):ℝ)*Real.log p) := mul_sum ..
+    _ = ∑ p ∈ P, (16*(M:ℝ))*(((N:ℝ)/p)*Real.log p) := mul_sum ..
     _ ≤ ∑ p ∈ P, (17*(N:ℝ))*(((M/p:ℕ):ℝ)*Real.log p) := sum_le_sum each
     _ = (17*(N:ℝ))*(∑ p ∈ P, ((M/p:ℕ):ℝ)*Real.log p) := (mul_sum ..).symm
     _ ≤ _ := mul_le_mul_of_nonneg_left (prime_budget M mpos P subset) (by positivity)
-  have cancel : 16*(∑ p ∈ P, ((N/p:ℕ):ℝ)*Real.log p) ≤ 17*(N:ℝ)*Real.log M := by
+  have cancel : 16*(∑ p ∈ P, ((N:ℝ)/p)*Real.log p) ≤ 17*(N:ℝ)*Real.log M := by
     apply le_of_mul_le_mul_right _ (by exact_mod_cast mpos : (0:ℝ) < M)
     calc
-      _ = (16*(M:ℝ))*(∑ p ∈ P, ((N/p:ℕ):ℝ)*Real.log p) := by ring
+      _ = (16*(M:ℝ))*(∑ p ∈ P, ((N:ℝ)/p)*Real.log p) := by ring
       _ ≤ (17*(N:ℝ))*((M:ℝ)*Real.log M) := sums
       _ = _ := by ring
   have hXReal : (0:ℝ) < X := by exact_mod_cast hXpos
@@ -319,7 +415,7 @@ private theorem cutoff_prime_budget (N d : ℕ) (hN : 2 ≤ N) (P : Finset ℕ)
     rw [← Real.log_pow]
     exact Real.log_le_log (pow_pos hXReal _) (by exact_mod_cast (hP X hXmem).2.2)
   calc
-    _ = (16*(d:ℝ))*(16*(∑ p ∈ P, ((N/p:ℕ):ℝ)*Real.log p)) := by ring
+    _ = (16*(d:ℝ))*(16*(∑ p ∈ P, ((N:ℝ)/p)*Real.log p)) := by ring
     _ ≤ (16*(d:ℝ))*(17*(N:ℝ)*Real.log M) := mul_le_mul_of_nonneg_left cancel (by positivity)
     _ = (17*(N:ℝ)*(d:ℝ))*(16*Real.log M) := by ring
     _ ≤ (17*(N:ℝ)*(d:ℝ))*(17*Real.log X) := mul_le_mul_of_nonneg_left logM (by positivity)
@@ -397,40 +493,81 @@ private theorem carry_decay {p d s : ℕ} (hd : 2 ≤ d) (hp : 64*d+6 ≤ p)
       17*((d:ℝ)+1)*(p:ℝ)^s := by linarith
   exact_mod_cast out
 
+private lemma hit_partial {p N : ℕ} (hp : p.Prime) (s i : ℕ) (hs : 1 ≤ s)
+    (hcut : p^(s+1) ≤ N) :
+    3*p^(s+1)*(hit N p i).card ≤ (4*N+6*p^s)*(p/2+1)^s := by
+  obtain ⟨l,hl⟩ : ∃ l, s=l+1 := ⟨s-1,by omega⟩
+  subst s
+  let low := (range N).filter (fun n =>
+    n%p=i ∧ n/p%p^l ∈ smallDigitBox p l ∧ n/p^(l+1)%p < p/2+1)
+  have cover : hit N p i ⊆ low := by
+    intro n hn
+    obtain ⟨hr,hu,hnd⟩ := mem_filter.mp hn
+    have hc := no_carries hp hnd
+    have top : n/p^(l+1)%p < p/2+1 := by
+      have h := hc (l+1)
+      rw [pow_succ, Nat.mod_mul] at h
+      have scaled : p^(l+1)*(2*(n/p^(l+1)%p)) < p^(l+1)*p := by
+        nlinarith only [h,Nat.zero_le (n%p^(l+1))]
+      have small := Nat.lt_of_mul_lt_mul_left scaled
+      omega
+    exact mem_filter.mpr ⟨hr,hu,in_box hp.pos (drop_digit hp.pos hc) l,top⟩
+  exact (Nat.mul_le_mul_left _ (card_le_card cover)).trans
+    (count_partial p l N i hp.two_le hcut)
+
 private theorem hit_scaled {p N d : ℕ} (hp : p.Prime) (hd : 2 ≤ d)
     (side : 64*d+6 ≤ p) (hcut : p^d ≤ N) (i : ℕ) :
-    (16:ℝ)*2^(d-1)*(hit N p i).card*Real.log N ≤
-      (34*(d+1):ℝ)*(N/p:ℕ)*Real.log p := by
+    (768:ℝ)*2^(d-1)*(hit N p i).card*Real.log N ≤
+      (1105*(d+1):ℝ)*((N:ℝ)/p)*Real.log p := by
   let s := Nat.log p N - 1
+  let K : ℕ := 2^(d-1)
+  let c := p/2+1
+  let A := (hit N p i).card
   have hdlog := Nat.le_log_of_pow_le hp.one_lt hcut
   have hslog : Nat.log p N = s+1 := by dsimp [s]; omega
+  have hs : 1 ≤ s := by dsimp [s]; omega
   have hNpos : 0 < N := (pow_pos hp.pos d).trans_le hcut
   have hpow : p^(s+1) ≤ N := hslog ▸ Nat.pow_log_le_self p hNpos.ne'
-  have hstep := carry_decay hd side (show d-1 ≤ s by dsimp [s]; omega)
-  have hcard : 16*2^(d-1)*(s+2)*(hit N p i).card ≤ 34*(d+1)*(N/p) := by
+  have hstep : 16*K*(s+2)*c^s ≤ 17*(d+1)*p^s :=
+    carry_decay hd side (show d-1 ≤ s by dsimp [s]; omega)
+  have count : 3*p^(s+1)*A ≤ (4*N+6*p^s)*c^s := hit_partial hp s i hs hpow
+  have sexp : 96*p^s ≤ N := by
     calc
-      _ ≤ _ := Nat.mul_le_mul_left (16*2^(d-1)*(s+2)) (hit_size hp s i hpow)
-      _ = 2*(16*2^(d-1)*(s+2)*(p/2+1)^s)*(N/p^(s+1)) := by ring
-      _ ≤ 34*(d+1)*p^s*(N/p^(s+1)) := by
-        have scaled := Nat.mul_le_mul_right (N/p^(s+1)) (Nat.mul_le_mul_left 2 hstep)
-        convert scaled using 1; ring
-      _ = 34*(d+1)*(p^s*(N/p^(s+1))) := by ring
-      _ ≤ _ := by
-        apply Nat.mul_le_mul_left
-        rw [pow_succ', ← Nat.div_div_eq_div_mul]
-        exact Nat.mul_div_le (N/p) (p^s)
+      _ ≤ p*p^s := Nat.mul_le_mul_right _ (by omega)
+      _ = p^(s+1) := by rw [pow_succ']
+      _ ≤ N := hpow
+  have rounded : 16*(4*N+6*p^s) ≤ 65*N := by omega
+  have sharp : 48*p^(s+1)*A ≤ 65*N*c^s := calc
+    _ = 16*(3*p^(s+1)*A) := by ring
+    _ ≤ 16*((4*N+6*p^s)*c^s) := Nat.mul_le_mul_left _ count
+    _ = (16*(4*N+6*p^s))*c^s := by ring
+    _ ≤ _ := Nat.mul_le_mul_right _ rounded
+  have scaled : 768*K*(s+2)*A*p ≤ 1105*(d+1)*N := by
+    apply Nat.le_of_mul_le_mul_right _ (pow_pos hp.pos s)
+    calc
+      _ = (16*K*(s+2))*(48*p^(s+1)*A) := by rw [pow_succ]; ring
+      _ ≤ (16*K*(s+2))*(65*N*c^s) := Nat.mul_le_mul_left _ sharp
+      _ = (65*N)*(16*K*(s+2)*c^s) := by ring
+      _ ≤ (65*N)*(17*(d+1)*p^s) := Nat.mul_le_mul_left _ hstep
+      _ = _ := by ring
   have hupper : N < p^(s+2) := by
     simpa [hslog] using (Nat.lt_pow_succ_log_self hp.one_lt N)
   have hlog : Real.log N ≤ ((s:ℝ)+2)*Real.log p := by
     have := Real.log_le_log (by exact_mod_cast hNpos)
       (show (N:ℝ) ≤ (p:ℝ)^(s+2) by exact_mod_cast hupper.le)
     simpa [Real.log_pow] using this
-  have hc : (16:ℝ)*2^(d-1)*((s:ℝ)+2)*(hit N p i).card ≤
-      (34*(d+1):ℝ)*(N/p:ℕ) := by exact_mod_cast hcard
+  have hc : (768:ℝ)*(K:ℝ)*((s:ℝ)+2)*(A:ℝ) ≤ (1105*(d+1):ℝ)*((N:ℝ)/p) := by
+    rw [← mul_div_assoc]
+    apply (le_div_iff₀ (by exact_mod_cast hp.pos : (0:ℝ)<p)).mpr
+    exact_mod_cast scaled
+  have hK : (K:ℝ) = (2:ℝ)^(d-1) := by dsimp [K]; push_cast; rfl
+  rw [← hK]
+  change (768:ℝ)*(K:ℝ)*(A:ℝ)*Real.log N ≤ _
   calc
-    _ ≤ (16:ℝ)*2^(d-1)*(hit N p i).card*(((s:ℝ)+2)*Real.log p) :=
-      mul_le_mul_of_nonneg_left hlog (mul_nonneg (by positivity) (Nat.cast_nonneg _))
-    _ = (16:ℝ)*2^(d-1)*((s:ℝ)+2)*(hit N p i).card*Real.log p := by ring
+    _ ≤ (768:ℝ)*(K:ℝ)*(A:ℝ)*(((s:ℝ)+2)*Real.log p) :=
+      mul_le_mul_of_nonneg_left hlog (mul_nonneg
+        (mul_nonneg (by norm_num : (0:ℝ) ≤ 768) (Nat.cast_nonneg K)) (Nat.cast_nonneg A))
+    _ = (768:ℝ)*(K:ℝ)*((s:ℝ)+2)*(A:ℝ)*Real.log p := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right hc (Real.log_nonneg (by exact_mod_cast hp.one_le))
 
 private noncomputable def below (w N T : ℕ) := (range N).filter (fun n => w ≤ n ∧ ∃ p : ℕ,
@@ -462,26 +599,26 @@ private theorem finite_cutoff (fixed : H1) (w T K : ℕ) (hK : 0 < K) :
     _ ≤ _ := Nat.mul_le_mul_left N ((card_filter_le ..).trans_eq (card_range ..))
   exact Nat.le_of_mul_le_mul_right total (by omega)
 
-private theorem few_small_failures (fixed : H1) (w d : ℕ) (hw : 0<w) (hd : 4≤d) :
-    ∃ L, ∀ N ≥ L, 2^(d-1)*(smallBad w N d).card ≤ (3*w+2)*N := by
+private theorem few_small_failures (fixed : H1) (w d : ℕ) (hw : 0<w) (hd : 5≤d) :
+    ∃ L, ∀ N ≥ L, 2*2^(d-1)*(smallBad w N d).card ≤ (4*w+1)*N := by
   let K : ℕ := 2^(d-1)
-  let T := max (64*d+6) (max (16^16) (K*w))
+  let T := max (64*d+6) (max (16^16) (4*K*w))
   have hK : 0<K := by dsimp [K]; positivity
   have twoK : 2 ≤ K := by
     change 2^1 ≤ 2^(d-1)
     exact Nat.pow_le_pow_right (by decide) (by omega)
   have hT : w < T := by
-    have hh : K*w ≤ T := (le_max_right _ _).trans (le_max_right _ _)
+    have hh : 4*K*w ≤ T := (le_max_right _ _).trans (le_max_right _ _)
     nlinarith
-  obtain ⟨L, hsmall⟩ := finite_cutoff fixed w T K hK
+  obtain ⟨L, hsmall⟩ := finite_cutoff fixed w T (4*K) (by omega)
   refine ⟨max L 2,?_⟩
   intro N hN
   have hN₂ : 2 ≤ N := by omega
   have logpos : 0 < Real.log N := Real.log_pos (by exact_mod_cast (show 1 < N by omega))
   obtain ⟨E,he,hE⟩ := square_cover N T w (by omega)
-  have eBudget : K*E.card ≤ N := calc
-    _ ≤ K*(w*(N/T)) := Nat.mul_le_mul_left _ he
-    _ = (N/T)*(K*w) := by ring
+  have eBudget : 4*K*E.card ≤ N := calc
+    _ ≤ (4*K)*(w*(N/T)) := Nat.mul_le_mul_left _ he
+    _ = (N/T)*(4*K*w) := by ring
     _ ≤ (N/T)*T := Nat.mul_le_mul_left _ ((le_max_right _ _).trans (le_max_right _ _))
     _ ≤ _ := Nat.div_mul_le_self ..
   let P := N.factorial.primeFactors.filter (fun p => T < p ∧ p^d ≤ N)
@@ -490,47 +627,47 @@ private theorem few_small_failures (fixed : H1) (w d : ℕ) (hw : 0<w) (hd : 4�
   have budget := cutoff_prime_budget N d hN₂ P (fun p hpP => by
     have bits := mem_filter.mp hpP
     exact ⟨Nat.prime_of_mem_primeFactors bits.1,
-      ((le_max_left _ _).trans (le_max_right (64*d+6) (max (16^16) (K*w)))).trans bits.2.1.le,
+      ((le_max_left _ _).trans (le_max_right (64*d+6) (max (16^16) (4*K*w)))).trans bits.2.1.le,
       bits.2.2⟩)
-  have per (i : ℕ) : K*(U i).card ≤ 3*N := by
+  have per (i : ℕ) : K*(U i).card ≤ 2*N := by
     have hcard : ((U i).card : ℝ) ≤ ∑ p ∈ P, ((hit N p i).card : ℝ) := by exact_mod_cast card_biUnion_le
     have each (p) (hpP : p ∈ P) :
-        (16:ℝ)*(K:ℝ)*(hit N p i).card*Real.log N ≤ (34*(d+1):ℝ)*(N/p:ℕ)*Real.log p := by
+        (768:ℝ)*(K:ℝ)*(hit N p i).card*Real.log N ≤ (1105*(d+1):ℝ)*((N:ℝ)/p)*Real.log p := by
       have hKcast : (K:ℝ) = (2:ℝ)^(d-1) := by dsimp [K]; push_cast; rfl
       rw [hKcast]
       exact hit_scaled (Nat.prime_of_mem_primeFactors (mem_filter.mp hpP).1) (by omega)
-        ((le_max_left (64*d+6) (max (16^16) (K*w))).trans (mem_filter.mp hpP).2.1.le)
+        ((le_max_left (64*d+6) (max (16^16) (4*K*w))).trans (mem_filter.mp hpP).2.1.le)
         (mem_filter.mp hpP).2.2 i
-    have raw : (16:ℝ)*(K:ℝ)*(U i).card*Real.log N ≤
-        (34*(d+1):ℝ)*(∑ p ∈ P, ((N/p:ℕ):ℝ)*Real.log p) := calc
-      _ ≤ (16:ℝ)*(K:ℝ)*(∑ p ∈ P, ((hit N p i).card:ℝ))*Real.log N :=
+    have raw : (768:ℝ)*(K:ℝ)*(U i).card*Real.log N ≤
+        (1105*(d+1):ℝ)*(∑ p ∈ P, ((N:ℝ)/p)*Real.log p) := calc
+      _ ≤ (768:ℝ)*(K:ℝ)*(∑ p ∈ P, ((hit N p i).card:ℝ))*Real.log N :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcard (by positivity)) logpos.le
-      _ = ∑ p ∈ P, (16:ℝ)*(K:ℝ)*(hit N p i).card*Real.log N := by rw [mul_sum,sum_mul]
-      _ ≤ ∑ p ∈ P, (34*(d+1):ℝ)*(N/p:ℕ)*Real.log p := sum_le_sum each
+      _ = ∑ p ∈ P, (768:ℝ)*(K:ℝ)*(hit N p i).card*Real.log N := by rw [mul_sum,sum_mul]
+      _ ≤ ∑ p ∈ P, (1105*(d+1):ℝ)*((N:ℝ)/p)*Real.log p := sum_le_sum each
       _ = _ := by simp only [mul_sum,mul_assoc]
-    have dc : (4:ℝ) ≤ d := by exact_mod_cast hd
-    have constant : (9826:ℝ)*((d:ℝ)+1) ≤ 12288*(d:ℝ) := by linarith
-    have hmul : (4096*(d:ℝ))*((K:ℝ)*(U i).card*Real.log N) ≤
-        (4096*(d:ℝ))*(3*(N:ℝ)*Real.log N) := calc
-      _ = (256*(d:ℝ))*((16:ℝ)*(K:ℝ)*(U i).card*Real.log N) := by ring
-      _ ≤ (256*(d:ℝ))*((34*(d+1):ℝ)*(∑ p ∈ P, ((N/p:ℕ):ℝ)*Real.log p)) :=
+    have dc : (5:ℝ) ≤ d := by exact_mod_cast hd
+    have constant : (319345:ℝ)*((d:ℝ)+1) ≤ 393216*(d:ℝ) := by linarith
+    have hmul : (196608*(d:ℝ))*((K:ℝ)*(U i).card*Real.log N) ≤
+        (196608*(d:ℝ))*(2*(N:ℝ)*Real.log N) := calc
+      _ = (256*(d:ℝ))*((768:ℝ)*(K:ℝ)*(U i).card*Real.log N) := by ring
+      _ ≤ (256*(d:ℝ))*((1105*(d+1):ℝ)*(∑ p ∈ P, ((N:ℝ)/p)*Real.log p)) :=
         mul_le_mul_of_nonneg_left raw (by positivity)
-      _ = (34*(d+1):ℝ)*(256*(d:ℝ)*(∑ p ∈ P, ((N/p:ℕ):ℝ)*Real.log p)) := by ring
-      _ ≤ (34*(d+1):ℝ)*(289*(N:ℝ)*Real.log N) :=
+      _ = (1105*(d+1):ℝ)*(256*(d:ℝ)*(∑ p ∈ P, ((N:ℝ)/p)*Real.log p)) := by ring
+      _ ≤ (1105*(d+1):ℝ)*(289*(N:ℝ)*Real.log N) :=
         mul_le_mul_of_nonneg_left budget (by positivity)
-      _ = (9826:ℝ)*((d:ℝ)+1)*((N:ℝ)*Real.log N) := by ring
-      _ ≤ 12288*(d:ℝ)*((N:ℝ)*Real.log N) :=
+      _ = (319345:ℝ)*((d:ℝ)+1)*((N:ℝ)*Real.log N) := by ring
+      _ ≤ 393216*(d:ℝ)*((N:ℝ)*Real.log N) :=
         mul_le_mul_of_nonneg_right constant (mul_nonneg (by positivity) logpos.le)
       _ = _ := by ring
-    have dpos : 0 < (4096*(d:ℝ)) := by positivity
+    have dpos : 0 < (196608*(d:ℝ)) := by positivity
     exact_mod_cast (le_of_mul_le_mul_right (le_of_mul_le_mul_left hmul dpos) logpos)
-  have bBudget : K*B.card ≤ 3*w*N := calc
+  have bBudget : K*B.card ≤ 2*w*N := calc
     _ ≤ K*(∑ i ∈ range w, (U i).card) := Nat.mul_le_mul_left _ card_biUnion_le
     _ = ∑ i ∈ range w, K*(U i).card := mul_sum ..
-    _ ≤ ∑ _i ∈ range w, 3*N := sum_le_sum (fun i _ => per i)
-    _ = w*(3*N) := by simp
+    _ ≤ ∑ _i ∈ range w, 2*N := sum_le_sum (fun i _ => per i)
+    _ = w*(2*N) := by simp
     _ = _ := by ring
-  change K*(smallBad w N d).card ≤ _
+  change 2*K*(smallBad w N d).card ≤ _
   have cov : smallBad w N d ⊆ below w N T ∪ E ∪ B := by
     intro n hn
     obtain ⟨hnN,hwn,p,hp,hcut,hlt⟩ := mem_filter.mp hn
@@ -558,7 +695,7 @@ private theorem few_small_failures (fixed : H1) (w d : ℕ) (hw : 0<w) (hd : 4�
   have bound := (card_le_card cov).trans ((card_union_le ..).trans
     (Nat.add_le_add_right (card_union_le ..) (B.card)))
   have sm := hsmall N (by omega)
-  have total := Nat.mul_le_mul_left K bound
+  have total := Nat.mul_le_mul_left (4*K) bound
   simp only [Nat.mul_add] at total
   nlinarith only [sm,eBudget,bBudget,total]
 
@@ -908,13 +1045,13 @@ theorem main : H1 → H2 → type_of% @Erdos396.erdos_396 := by
   have twoK : 2 ≤ K := by
     change 2^1 ≤ 2^(d-1)
     exact Nat.pow_le_pow_right (by decide) (by omega)
-  let T := K*w
+  let T := 4*K*w
   obtain ⟨N,hN,thick⟩ := many (max L (T^d))
-  have slim : K*(smallBad w N d).card ≤ (3*w+2)*N := thin N (by omega)
-  change (3*w+3)*N < K*(largeGood w N d).card at thick
+  have slim : 2*K*(smallBad w N d).card ≤ (4*w+1)*N := thin N (by omega)
+  change (2*w+1)*N < K*(largeGood w N d).card at thick
   obtain ⟨E,cap,exc⟩ := square_cover N T w (by dsimp [T,K]; positivity)
-  have squareBudget : K*E.card ≤ N := calc
-    _ ≤ K*(w*(N/T)) := Nat.mul_le_mul_left _ cap
+  have squareBudget : 4*K*E.card ≤ N := calc
+    _ ≤ (4*K)*(w*(N/T)) := Nat.mul_le_mul_left _ cap
     _ = N/T*T := by dsimp [T]; ring
     _ ≤ N := Nat.div_mul_le_self ..
   by_contra none
