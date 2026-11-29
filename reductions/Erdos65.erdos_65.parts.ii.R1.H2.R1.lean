@@ -61,10 +61,12 @@ private theorem short_lengths {V : Type} [Fintype V] (G : SimpleGraph V) (a : �
       · intros
         positivity
 
-private theorem remove_low_degree (a : ℕ) (ha : 2 ≤ a) (B : ℝ)
+private theorem reduce_induced (a : ℕ) (ha : 2 ≤ a) (B : ℝ)
     (terminal : ∀ (m : ℕ) (V : Type) [Fintype V] (G : SimpleGraph V),
       Fintype.card V = m → 2*a ≤ m → a*(m-a) ≤ G.edgeSet.ncard →
-      ((m-2*a)^2+5 < 2*m ∨ ∀ x, a < (G.neighborSet x).ncard) →
+      ((m-2*a)^2+5 < 2*m ∨ ((∀ x, a < (G.neighborSet x).ncard) ∧
+        ∀ S : Set V, 2*a ≤ S.ncard → S.ncard < m →
+          (G.induce S).edgeSet.ncard < a*(S.ncard-a))) →
       B ≤ ∑ᶠ c ∈ G.cycleLengths, (1 : ℝ)/c) :
     ∀ (n : ℕ) (V : Type) [Fintype V] (G : SimpleGraph V),
       Fintype.card V = n → 2*a ≤ n → a*(n-a) ≤ G.edgeSet.ncard →
@@ -77,7 +79,13 @@ private theorem remove_low_degree (a : ℕ) (ha : 2 ≤ a) (B : ℝ)
     by_cases band : (n-2*a)^2+5 < 2*n
     · exact terminal n V G hsize hbig he (Or.inl band)
     by_cases high : ∀ x, a < (G.neighborSet x).ncard
-    · exact terminal n V G hsize hbig he (Or.inr high)
+    · by_cases small : ∀ S : Set V, 2*a ≤ S.ncard → S.ncard < n →
+          (G.induce S).edgeSet.ncard < a*(S.ncard-a)
+      · exact terminal n V G hsize hbig he (Or.inr ⟨high, small⟩)
+      · push_neg at small
+        obtain ⟨S, horder, hlt, hEdges⟩ := small
+        exact (ih S.ncard hlt S (G.induce S) (Set.fintypeCard_eq_ncard S)
+          horder hEdges).trans (induced_sum_le G S)
     push_neg at high
     obtain ⟨x, hx⟩ := high
     have hgt : 2*a < n := by
@@ -120,11 +128,14 @@ def H2 : Prop :=
     ∀ j ∈ Finset.Icc 2 a, j+1 ∈ G.cycleLengths
 
 /-- It remains to treat graphs outside the dense band with minimum
-degree above a and no injection into cycles of lengths at most 2j. -/
+degree above a. Every smaller induced graph on at least 2a vertices
+falls below its edge threshold, and there is no short-cycle injection. -/
 def H3 : Prop :=
   ∀ (n a : ℕ) (V : Type) [Fintype V] (G : SimpleGraph V),
     Fintype.card V = n → 2 ≤ a → 2*a ≤ n → a*(n-a) ≤ G.edgeSet.ncard →
     2*n ≤ (n-2*a)^2+5 → (∀ x, a < (G.neighborSet x).ncard) →
+    (∀ S : Set V, 2*a ≤ S.ncard → S.ncard < n →
+      (G.induce S).edgeSet.ncard < a*(S.ncard-a)) →
     (¬ ∃ f : ℕ → ℕ, Set.InjOn f (↑(Finset.Icc 2 a) : Set ℕ) ∧
       ∀ j ∈ Finset.Icc 2 a, f j ∈ G.cycleLengths ∧ f j ≤ 2*j) →
     (∑ j ∈ Finset.Icc 2 a, (1 : ℝ)/(2*(j : ℝ))) ≤ ∑ᶠ c ∈ G.cycleLengths, (1 : ℝ)/c
@@ -140,7 +151,7 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos65_erdos_65_parts_ii_R1.H2 := by
     · have h' : v ≤ u := by omega
       simp [a, min_eq_right h', ← huv, Nat.mul_comm]
   by_cases ha : 2 ≤ a
-  · refine remove_low_degree a ha _ ?_ n (Fin n) G (Fintype.card_fin n) hbig hcount
+  · refine reduce_induced a ha _ ?_ n (Fin n) G (Fintype.card_fin n) hbig hcount
     intro m W hW J hm hlarge hE casesLeft
     by_cases near : (m-2*a)^2+5 < 2*m
     · by_cases bip : J.IsBipartite
@@ -158,7 +169,8 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos65_erdos_65_parts_ii_R1.H2 := by
           ∀ j ∈ Finset.Icc 2 a, f j ∈ J.cycleLengths ∧ f j ≤ 2*j
       · obtain ⟨f, hi, hf⟩ := cert
         exact short_lengths J a f hi hf
-      · exact hs m a W J hm ha hlarge hE (Nat.le_of_not_gt near) (casesLeft.resolve_left near) cert
+      · exact hs m a W J hm ha hlarge hE (Nat.le_of_not_gt near) (casesLeft.resolve_left near).1
+          (casesLeft.resolve_left near).2 cert
   · apply short_lengths G a id (Function.injective_id.injOn)
     intro j hj
     obtain ⟨h₁,h₂⟩ := Finset.mem_Icc.mp hj
