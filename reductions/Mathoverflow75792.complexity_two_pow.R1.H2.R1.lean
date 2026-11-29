@@ -68,7 +68,7 @@ theorem main : H1 → H2 → OMA.R_Mathoverflow75792_complexity_two_pow_R1.H2 :=
   · -- product: both factors are smaller powers of two
     obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (Dvd.intro _ hmul)
     have hm₂' : m₂ = 2 ^ (n - i) := by
-      apply Nat.eq_of_mul_eq_mul_left (Nat.pos_pow_of_pos i (by norm_num : 0 < 2))
+      apply Nat.eq_of_mul_eq_mul_left (by positivity : 0 < 2 ^ i)
       rw [hmul, ← pow_add]
       congr 1
       omega
