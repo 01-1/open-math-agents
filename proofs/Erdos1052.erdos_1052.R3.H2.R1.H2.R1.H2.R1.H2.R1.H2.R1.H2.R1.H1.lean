@@ -966,3 +966,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_
   rcases (show n.primeFactors.card = 8 \/ n.primeFactors.card = 9 by omega) with h | h
   · exact OMA.Helpers.upy_eight n hn h
   · exact OMA.Helpers.upy_nine n hn h
+-- Re-run after the statement or reduction merged upstream.
