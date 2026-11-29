@@ -2,6 +2,7 @@ import OMAStatements.S_mo_237999
 
 open Matrix
 
+-- In dimension two the proper block split makes D diagonal, so the congruence is symmetric.
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_237999.main) := by
   intro h
   let A : Matrix (Fin 2) (Fin 2) ℝ := !![1,-1;0,0]
