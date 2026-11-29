@@ -45,7 +45,7 @@ noncomputable def Count (n : ℕ) : ℕ := Fintype.card (SupportGraphs n)
 def Target (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n+1), (n+3).choose (k+3) * 3^k
 
-theorem main (n : ℕ) : Count (n+2) = Target n + 1 := by
+theorem main : ∀ n : ℕ, Count (n+2) = Target n + 1 := by
   sorry
 
 end OMA.S_oeis_a326294
