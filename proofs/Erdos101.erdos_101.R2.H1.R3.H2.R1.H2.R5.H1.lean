@@ -2,7 +2,7 @@ import OMAReductions.R_Erdos101_erdos_101_R2_H1_R3_H2_R1_H2_R5
 import Mathlib
 
 -- Step Erdos101.erdos_101.R2.H1.R3.H2.R1.H2.R5.H1: hypothesis H1 of reduction Erdos101.erdos_101.R2.H1.R3.H2.R1.H2.R5
--- Credit: @perturbedmuffin
+-- Source proof is linked in the pull request.
 -- The final three inequalities simplify the corresponding coordinate of the pruning bound.
 -- Minimum degree pruning by a least subfamily: removing all triples through a light (coordinate, vertex)
 -- pair loses fewer than (eta/6)|S| triples and kills that pair for good; there are 3|S| pairs.
