@@ -4,8 +4,6 @@ namespace OMA.S_oeis_a235890
 
 open PowerSeries Finset
 
-
-
 /-! ## The window condition, rows and the transfer -/
 
 /-- A row. -/
@@ -160,7 +158,6 @@ lemma sum_row (f : Row → ℕ) :
   refine Finset.sum_congr rfl (fun x5 _ => ?_)
   rw [Fintype.sum_unique]
   exact congrArg f (by funext j; fin_cases j <;> rfl)
-
 
 lemma rowOK_iff (r s : Row) : rowOK r s ↔ P (r 0) (r 1) (s 0) (s 1) ∧ P (r 1) (r 2) (s 1) (s 2) ∧ P (r 2) (r 3) (s 2) (s 3) ∧ P (r 3) (r 4) (s 3) (s 4) ∧ P (r 4) (r 5) (s 4) (s 5) := by
   constructor
@@ -428,7 +425,6 @@ lemma a_rec (k : ℕ) : (a (k + 3) : ℚ) + 14 * (a (k + 1) : ℚ) = 7 * (a (k +
   have h' : ((cnt (k + 3) : ℕ) : ℚ) + 14 * ((cnt (k + 1) : ℕ) : ℚ) = 7 * ((cnt (k + 2) : ℕ) : ℚ) + 8 * ((cnt (k + 0) : ℕ) : ℚ) := by exact_mod_cast h
   linear_combination h'
 
-
 lemma a1 : (a 1 : ℚ) = 4480 := by
   rw [a_cast, cnt1]
   norm_num
@@ -498,8 +494,6 @@ lemma closed_key (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = closed_Q n := by
       linear_combination hR' + (-(-7 : ℚ)) * h1 + (-(14 : ℚ)) * h2 + (-(-8 : ℚ)) * h3 + (-1 : ℚ) * hG
 
 theorem closed : ∀ n : ℕ, 1 ≤ n → (a n : ℚ) = 4 * (930 + 93 * 2 ^ n + 4 ^ n) := fun n hn => closed_key n hn
-
-/-- Controls: the entry's data. -/
 
 /-- The conjunction stated as `main`. -/
 theorem conjecture :
