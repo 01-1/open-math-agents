@@ -23,6 +23,12 @@ in PR #31338. At a cubic exceptional vertex a single edge meets every odd
 cycle and avoids every even cycle. Its deletion gives a bipartite graph
 whose two possible degree deficits are in the same color class.
 
+After deleting all degree-two vertices, the graph has at most 63 vertices.
+One colour class retains minimum degree three, and the total deficit from
+degree three on the other side is at most four. H3 isolates the girth
+estimate for this graph. It forces the hexagon in H2 to avoid every
+degree-two vertex while retaining its induced frame and attachment property.
+
 The cubic-apex branch has a further structural reduction. In a connected
 bipartite graph with at most two degree-two defects, a degree-four-or-higher
 vertex forces a cycle of length 4, 6, 8 or 16 through order 70, or through
@@ -1219,11 +1225,11 @@ private theorem uniqueCommonWithoutFour {V : Type*} {G : SimpleGraph V} (no4 : �
 
 /-- In a square-free bipartite graph every hexagon is induced. Each outside
 vertex has at most one neighbor on it, with no uniform-degree assumption. -/
-theorem cleanHexagonFrame {V : Type*} {G : SimpleGraph V} (c : G.Coloring Bool)
-    (no4 : ¬ cycleGraph 4 ⊑ G) (hex : cycleGraph 6 ⊑ G) :
-    ∃ f : cycleGraph 6 ↪g G, ∀ y, y ∉ Set.range f →
+theorem markedHexagonFrame {V : Type*} {G : SimpleGraph V} (c : G.Coloring Bool)
+    (no4 : ¬ cycleGraph 4 ⊑ G) (Q : V → Prop) (copy : Copy (cycleGraph 6) G)
+    (mark : ∀ i, Q (copy i)) :
+    ∃ f : cycleGraph 6 ↪g G, (∀ i, Q (f i)) ∧ ∀ y, y ∉ Set.range f →
       ∀ i j, G.Adj y (f i) → G.Adj y (f j) → i = j := by
-  obtain ⟨copy⟩ := hex
   let f := copy.toEmbedding
   have lift {i j : Fin 6} (e : (cycleGraph 6).Adj i j) : G.Adj (f i) (f j) := copy.toHom.map_rel' e
   have parity {a b z : V} (az : G.Adj a z) (bz : G.Adj b z) : c a = c b := by
@@ -1242,7 +1248,7 @@ theorem cleanHexagonFrame {V : Type*} {G : SimpleGraph V} (c : G.Coloring Bool)
     · exact kj (f.injective (uniqueCommonWithoutFour no4 (fun eq => il (f.injective eq))
         (lift ik) (lift kl).symm e (lift lj)))
   let embedding : cycleGraph 6 ↪g G := ⟨f, ⟨reflects, lift⟩⟩
-  refine ⟨embedding, ?_⟩
+  refine ⟨embedding, mark, ?_⟩
   intro y outside i j yi yj
   change G.Adj y (f i) at yi
   change G.Adj y (f j) at yj
@@ -1253,6 +1259,15 @@ theorem cleanHexagonFrame {V : Type*} {G : SimpleGraph V} (c : G.Coloring Bool)
   · apply outside
     exact ⟨k, uniqueCommonWithoutFour no4 (fun eq => ne (f.injective eq)) (lift ik) (lift jk) yi.symm yj.symm⟩
   · exact c.valid (lift lj) ((parity (lift ik) (lift kl).symm).symm.trans eqc)
+
+/-- Unmarked specialization of the induced-frame theorem. -/
+theorem cleanHexagonFrame {V : Type*} {G : SimpleGraph V} (c : G.Coloring Bool)
+    (no4 : ¬ cycleGraph 4 ⊑ G) (hex : cycleGraph 6 ⊑ G) :
+    ∃ f : cycleGraph 6 ↪g G, ∀ y, y ∉ Set.range f →
+      ∀ i j, G.Adj y (f i) → G.Adj y (f j) → i = j := by
+  obtain ⟨copy⟩ := hex
+  obtain ⟨f, _, attached⟩ := markedHexagonFrame c no4 (fun _ => True) copy (fun _ => trivial)
+  exact ⟨f, attached⟩
 
 /-- Once 4, 8 and 16 are absent on at most 64 vertices, the only admissible
 powers of two are 32 and 64. This also verifies the converse interpretation
@@ -1336,12 +1351,139 @@ def H2 : Prop :=
     (∀ v, v ≠ s → v ≠ t → 3 ≤ J.degree v) →
     (J.induce {i | i ≠ s}).Connected → (∃ c : J.Coloring Bool, c s = c t) →
     (¬ cycleGraph 4 ⊑ J) → (¬ cycleGraph 8 ⊑ J) → (¬ cycleGraph 16 ⊑ J) →
-    (∃ f : cycleGraph 6 ↪g J, ∀ y, y ∉ Set.range f →
+    (∃ f : cycleGraph 6 ↪g J, (∀ i, 3 ≤ J.degree (f i)) ∧ ∀ y, y ∉ Set.range f →
       ∀ i j, J.Adj y (f i) → J.Adj y (f j) → i = j) →
     cycleGraph 32 ⊑ J ∨ cycleGraph 64 ⊑ J
 
-theorem main : H1 → H2 → OMA.R_Erdos64_erdos_64_R3_H1_R2_H2_R1.H2 := by
-  intro high cubic V G finite dec a b C D
+/-- The girth problem after removing the defects. Isolated vertices are
+allowed and their degree deficit is counted. -/
+def H3 : Prop :=
+  ∀ (V : Type) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (c : G.Coloring Bool) (b : Bool),
+    2 ≤ Fintype.card V → Fintype.card V ≤ 68 → (∀ v, c v = b → 3 ≤ G.degree v) →
+    (Finset.univ.sum (fun v => 3 - G.degree v)) ≤ 4 →
+    (∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length) →
+    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16
+
+namespace SmallCycles
+open Finset
+
+/-- The total degree loss across an induced cut is at most the sum of the
+degrees of the removed vertices. All retained vertices initially meet the floor. -/
+theorem inducedDeficitBudget {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (S : Set V) [DecidablePred (· ∈ S)] (d : ℕ) (good : ∀ v ∈ S, d ≤ G.degree v) :
+    ∑ v : S, (d - (G.induce S).degree v) ≤ ∑ u ∈ Sᶜ.toFinset, G.degree u := by
+  classical
+  let D := Sᶜ.toFinset
+  have loss (v : S) : d - (G.induce S).degree v ≤ (D.filter (G.Adj v.val)).card := by
+    have keep := congrArg Finset.card (G.map_neighborFinset_induce v)
+    rw [card_map, card_neighborFinset_eq_degree] at keep
+    have split : (G.neighborFinset v.val ∩ S.toFinset) ∪ (D.filter (G.Adj v.val)) =
+        G.neighborFinset v.val := by ext z; simp [D]; tauto
+    have dis : Disjoint (G.neighborFinset v.val ∩ S.toFinset) (D.filter (G.Adj v.val)) := by
+      apply Finset.disjoint_left.mpr
+      intro z hz hz'
+      exact (Set.mem_toFinset.mp (mem_filter.mp hz').1) (Set.mem_toFinset.mp (mem_inter.mp hz).2)
+    have count := card_union_of_disjoint dis
+    rw [split, card_neighborFinset_eq_degree, ← keep] at count
+    have := good v v.property
+    omega
+  have flip := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
+    (s := (univ : Finset S)) (t := D) (fun (v : S) u => G.Adj v.val u)
+  have pay (u : V) (_ : u ∈ D) :
+      (univ.filter (fun v : S => G.Adj v.val u)).card ≤ G.degree u := by
+    rw [← card_neighborFinset_eq_degree]
+    apply Finset.card_le_card_of_injOn (fun (v : S) => v.val)
+    · intro v h
+      exact (G.mem_neighborFinset ..).mpr (mem_filter.mp h).2.symm
+    · exact fun _ _ _ _ eq => Subtype.ext eq
+  exact (sum_le_sum (fun v _ => loss v)).trans (flip.trans_le (sum_le_sum pay))
+
+/-- A hexagon chosen after removing the defects has all six original degrees
+at least three. The marked-frame argument keeps this very same hexagon. -/
+theorem healthyFrameOfGirth (girth : H3) {V : Type} [Fintype V] (J : SimpleGraph V)
+    [DecidableRel J.Adj] {s t : V} (cap : Fintype.card V ≤ 64)
+    (ds : J.degree s = 2) (rest : ∀ v, v ≠ s → v ≠ t → 3 ≤ J.degree v)
+    (c : J.Coloring Bool) (eqcolor : c s = c t)
+    (no4 : ¬ cycleGraph 4 ⊑ J) (no8 : ¬ cycleGraph 8 ⊑ J) (no16 : ¬ cycleGraph 16 ⊑ J) :
+    ∃ f : cycleGraph 6 ↪g J, (∀ i, 3 ≤ J.degree (f i)) ∧
+      ∀ y, y ∉ Set.range f → ∀ i j, J.Adj y (f i) → J.Adj y (f j) → i = j := by
+  classical
+  let S : Set V := {v | 3 ≤ J.degree v}
+  let K := J.induce S
+  let : DecidableRel K.Adj := inferInstanceAs (DecidableRel (J.induce S).Adj)
+  let inc : K →g J := ⟨Subtype.val, fun e => e⟩
+  have inj : Function.Injective inc := Subtype.val_injective
+  let ck : K.Coloring Bool := c.comp inc
+  have notS : s ∉ S := by simp [S, ds]
+  have smaller := Fintype.card_subtype_lt (p := fun v => v ∈ S) notS
+  change Fintype.card S < Fintype.card V at smaller
+  have colorDef {v : V} (bad : v ∉ S) : c v = c s := by
+    by_cases vs : v = s
+    · simp [vs]
+    · by_cases vt : v = t
+      · simpa [vt] using eqcolor.symm
+      · exact (bad (rest v vs vt)).elim
+  have floor (v : S) (cv : ck v = c s) : 3 ≤ K.degree v := by
+    have incl : J.neighborSet v.val ⊆ S := by
+      intro u hu
+      by_contra bad
+      exact c.valid hu (cv.trans (colorDef bad).symm)
+    change 3 ≤ (J.induce S).degree v
+    exact (J.degree_induce_of_neighborSet_subset incl).ge.trans' v.property
+  have two : 2 ≤ Fintype.card S := by
+    have incl : J.neighborFinset s ⊆ S.toFinset := by
+      intro v hv
+      apply Set.mem_toFinset.mpr
+      by_contra bad
+      exact c.valid ((J.mem_neighborFinset ..).mp hv) (colorDef bad).symm
+    have cnt := card_le_card incl
+    rw [card_neighborFinset_eq_degree, ds, Set.toFinset_card] at cnt
+    exact cnt
+  have bound := inducedDeficitBudget J S 3 (fun _ h => h)
+  have charge : (∑ u ∈ Sᶜ.toFinset, J.degree u) ≤ 4 := by
+    have low (u : V) (m : u ∈ Sᶜ.toFinset) : J.degree u ≤ 2 := by
+      have h : ¬3 ≤ J.degree u := Set.mem_toFinset.mp m
+      omega
+    have incl : Sᶜ.toFinset ⊆ {s,t} := by
+      intro u m
+      have l := low u m
+      by_contra no
+      simp only [mem_insert, mem_singleton, not_or] at no
+      have := rest u no.1 no.2
+      omega
+    have size := (card_le_card incl).trans (card_insert_le s {t})
+    have pay := sum_le_sum low
+    simp only [card_singleton, sum_const, smul_eq_mul] at size pay
+    omega
+  have budget : (∑ v, (3 - K.degree v)) ≤ 4 := by
+    exact bound.trans charge
+  have lift {v : S} {p : K.Walk v v} (hp : p.IsCycle) : (p.map inc).IsCycle :=
+    (Walk.isCycle_map_iff_of_injective inj).mpr hp
+  have transfer {v : S} (p : K.Walk v v) (hp : p.IsCycle) {n : ℕ} (gt : 2 < n) (len : p.length = n) :
+      cycleGraph n ⊑ J :=
+    (cycleGraph_isContained_iff gt).mpr ⟨v.val,p.map inc,lift hp,(p.length_map inc).trans len⟩
+  have within : cycleGraph 6 ⊑ K := by
+    by_contra no6
+    have short (v : S) (p : K.Walk v v) (hp : p.IsCycle) : 8 < p.length := by
+      have even : Even p.length := (ck.even_length_iff_congr p).mpr Iff.rfl
+      obtain ⟨m, hm⟩ := even
+      have lower := hp.three_le_length
+      by_contra! small
+      have options : p.length = 4 ∨ p.length = 6 ∨ p.length = 8 := by omega
+      rcases options with four | six | eight
+      · exact no4 (transfer p hp (by decide) four)
+      · exact no6 ((cycleGraph_isContained_iff (by decide : 2 < 6)).mpr ⟨v,p,hp,six⟩)
+      · exact no8 (transfer p hp (by decide) eight)
+    obtain ⟨v,p,hp,len⟩ := girth S K ck (c s) two (by omega) floor budget short
+    exact no16 (transfer p hp (by decide) len)
+  obtain ⟨copy⟩ := within
+  exact markedHexagonFrame c no4 (fun v => 3 ≤ J.degree v) ((inc.toCopy inj).comp copy)
+    (fun i => (copy i).property)
+
+end SmallCycles
+
+theorem main : H1 → H2 → H3 → OMA.R_Erdos64_erdos_64_R3_H1_R2_H2_R1.H2 := by
+  intro high cubic girth V G finite dec a b C D
   dsimp only
   intro floor block _ _ _ _ _ closed _ bip ux uy _ _ _ _ _ cap _ _ path
   obtain ⟨x, _, first⟩ := ux
@@ -1377,7 +1519,11 @@ theorem main : H1 → H2 → OMA.R_Erdos64_erdos_64_R3_H1_R2_H2_R1.H2 := by
   have rest (v : W) (vz : v ≠ z) (vt : v ≠ t) : 3 ≤ J.degree v :=
     (unchanged v vz vt).symm ▸ low.trans (K.minDegree_le_degree v)
   obtain ⟨k, v, q, hk, hq, lq⟩ := SmallCycles.reduceToHexagon J small zt.ne ds dt' rest
-    (same ▸ conn) mono (cubic W J z t small zt.ne ds dt' rest (same ▸ conn) mono)
+    (same ▸ conn) mono (by
+      intro no4 no8 no16 _
+      obtain ⟨c, eqc⟩ := mono
+      exact cubic W J z t small zt.ne ds dt' rest (same ▸ conn) ⟨c,eqc⟩ no4 no8 no16
+        (SmallCycles.healthyFrameOfGirth girth J small ds rest c eqc no4 no8 no16))
   let inc : J →g K := .ofLE sub
   exact ⟨k, v, q.map inc, hk, hq.map (f := inc) (fun _ _ e => e), (q.length_map inc).trans lq⟩
 
