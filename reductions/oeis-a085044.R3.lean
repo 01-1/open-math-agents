@@ -77,6 +77,112 @@ Every other prime has at most three forbidden residues. Dickson would
 therefore give three simultaneous large primes. Then k = SPQ satisfies
 n+k = (Rq)², τ(k) = 4(b+1), and τ(n+k) = 3(2b+1). Their difference is
 2b−1 as required. This last simultaneous primality assertion is open.
+
+## Unconditional constructions and obstructions for even squares
+
+Let n = a² with a even. Take distinct odd primes p,q such that 1+p² = 2q.
+Then k = p²n works exactly when q does not divide a and v_p(a) = v_2(a).
+Indeed, put A = 2v_2(a)+1, B = 2v_p(a)+1, C = 2v_q(a)+1. Dividing the
+required identity by τ(n) gives 2+2/B = (1+1/A)(1+1/C). If q divides a,
+the right side is at most 16/9. Otherwise the equation is equivalent to
+A = B. The sufficient direction, including positivity, is formalized by
+matched_exponents. In particular p=3 and q=5 give k=9n for every
+a=6^e m with e positive and m coprime to 30.
+
+On a pure power n = 4^e, for every odd u a witness k = u²n must satisfy
+2e+2 ∣ 1+τ(u²). Indeed 1+u² is twice an odd integer, so τ(n+k) is a
+multiple of 2e+2, while τ(n)+τ(k) = (2e+1)(1+τ(u²)). For e at least 2
+this rules out every odd prime u. The case u=2 fails by a difference of
+two. Both claims are formalized below. More generally, any positive
+solution pair (n,k) fails after both entries are multiplied by 2^d for
+d>0. The two equalities would force v_2(n+k) to be the weighted average
+of v_2(n) and v_2(k), with positive weights given by the divisor counts
+of their odd parts. For unequal valuations the valuation of the sum is
+the smaller one. For equal valuations the valuation of the sum is larger.
+
+For a pure power missed by the prime-square multipliers, take n = 4^100
+and k = 153534357². To find it, put k = (9t)² with t prime, t ≠ 3;
+then τ(k)=15. Prescribe n+81t² ≡ 0 modulo 5², 13² and 17² by CRT,
+and test the remaining factor for a product of three distinct fresh
+primes. At t=17059373 they are 53, 2521 and
+9849764828611601070290795849553941696063435165021. The divisor counts
+are 201+15=216. The theorem four_pow_hundred verifies the complete
+factorizations with Lucas primality certificates. By multiplicativity,
+multiplying both n and k by any square coprime to n*k*(n+k) gives
+another even-square input and witness.
+
+### Limits of formulas in the root (written proof)
+
+Fix e ≥ 1. Given any finite family of rational functions of a over the
+rationals, there is a positive lower density of roots a with v_2(a)=e
+on which none gives a positive integer witness. This statement concerns
+the proposed formulas, not the existence of other witnesses.
+
+First let P be a rational-coefficient polynomial other than a scalar
+multiple of x². Its success set has density zero among positive roots.
+Ignore eventually nonpositive P and restrict attention to points of
+integrality. Factor x², P(x) and x²+P(x) over the rationals using a
+single list of distinct primitive irreducible factors f_i. Give each
+polynomial F the vector with entries log(1+mult_{f_i} F).
+
+For a uniform integer a of size at most X, log τ(|F(a)|) differs from
+the scalar product of this vector with (ω(|f_i(a)|))_i by a quantity
+bounded in probability; ω counts distinct prime factors. Here and below
+omit the finitely many zeros. Clearing a fixed denominator changes log τ
+on integral values by at most a constant. To see the claim, remove
+finitely many primes (contents, discriminants, leading coefficients and
+pairwise resultants). At the remaining primes at most one factor can
+vanish and it has at most deg(f_i) simple roots modulo the prime. Thus
+the displayed expression is exact at primes of valuation one, by the
+divisor product formula. For Y < p ≤ X^(1/4) the probability of any
+repeated prime factor is O(∑_{p>Y} p^(-2) + X^(-3/4)), by counting the
+lifts of simple roots modulo p². The primes larger than X^(1/4) have
+bounded total multiplicity by the polynomial size bound. For each of the
+finitely many primes left after fixing Y, valuations are bounded in
+probability: the limiting probabilities of divisibility by p^j tend to
+zero as j grows, since a nonzero polynomial has only finitely many roots
+in the p-adic integers. This proves the claimed probabilistic bound.
+
+Corollary 1.9 of El-Baz, Loughran and Sofos, Multivariate normal
+distribution for integral points on varieties, https://arxiv.org/abs/2001.10970,
+gives independent standard normal limits for the coordinates ω(|f_i(a)|)
+after centering by log log X and dividing by its square root. For two
+different vectors the probability that the log-divisor counts are within
+log 2 therefore tends to zero. If the coordinate sums differ, the
+difference in means dominates; if they agree, the scaled difference
+has a continuous normal limit of positive variance. The statement for
+positive a follows also from the symmetric sampling in that corollary
+by bounding the number of exceptions by the two-sided count.
+
+The vector for x²+P is different from each of those for x² and P:
+equality would imply proportional polynomials and hence P proportional
+to x². The same argument includes constant positive P with its zero
+vector. A witness requires τ(x²+P) to be within a factor two of the
+larger of τ(x²) and τ(P). The two vanishing probability bounds prove
+the density-zero assertion. A rational function with a nonconstant
+denominator in lowest terms takes integral values at only finitely many
+positive integers. Polynomial division leaves a nonzero remainder term
+tending to zero, whereas the polynomial quotient has bounded denominator.
+
+It remains to exclude finitely many positive scalar multiples λa² together.
+Write v = v_2(λ), w = v_2(1+λ). Take a with v_2(a)=e and require it
+to be divisible by high powers of every odd prime in the numerators or
+denominators of all λ and 1+λ. For each scalar disregard nonintegral
+candidates. By multiplicativity the difference of the two ratios
+τ((1+λ)a²)/τ(a²) and τ(λa²)/τ(a²) tends uniformly to (w-v)/(2e+1)
+as the required odd valuations grow. Each odd local ratio is of the
+form 1+c/(2v_p(a)+1), and all other odd factors cancel.
+
+A witness requires this difference to equal one. If v<0 then w=v,
+and if v>0 then w=0. If v=0, parity of τ(a²) requires exactly one
+of λ and 1+λ to be a rational square. If λ is a square, odd squares
+are 1 modulo 8 and w=1. If 1+λ is a square, w is even. In all cases
+where a witness is possible the limit differs from one, since 2e+1 is
+odd and at least three. High enough odd valuations therefore defeat
+all the scalar candidates on an arithmetic progression of positive density.
+Removing the density-zero success sets of the other formulas completes
+the proof. This argument places no restriction on searches or on
+constructions that use the factorization of the input.
 -/
 
 namespace OMA.R_oeis_a085044_R3
@@ -97,6 +203,8 @@ def H1 : Prop :=
 def H2 : Prop :=
   ∀ (e m : ℕ), 0 < e → Odd m → ¬ 4 ∣ m.divisors.card →
     ¬ 8 ∣ (2^e*m).divisors.card → (e = 1 → ¬ 4 ∣ (2^e*m).divisors.card) →
+    (¬ ∃ p q u : ℕ, p.Prime ∧ q.Prime ∧ 2 ≠ p ∧ 2 ≠ q ∧ p ≠ q ∧
+      1+p^2 = 2*q ∧ 0 < u ∧ (2*p*q).Coprime u ∧ m = p^e*u) →
     ∃ k : ℕ, 1 ≤ k ∧ (2^e*m).divisors.card+k.divisors.card = (2^e*m+k).divisors.card
 
 /-- Divisor count after adjoining an exact power of two to an odd number. -/
@@ -229,6 +337,368 @@ theorem square_prime_triple {a b r s p q t : ℕ}
     card_prime_power hs, kp, kt]
   omega
 
+/-- If p²+1 = 2q and the input has equal exponents at 2 and p and is
+coprime to q, then k = p²n is an unconditional witness. For even squares,
+take e even and m square, e.g. p = 3, q = 5 at any positive even e. -/
+theorem matched_exponents {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp2 : 2 ≠ p) (hq2 : 2 ≠ q) (hpq : p ≠ q) (rel : 1+p^2 = 2*q)
+    (e m : ℕ) (hm : 0 < m) (hm2 : Nat.Coprime 2 m)
+    (hmp : Nat.Coprime p m) (hmq : Nat.Coprime q m) :
+    let n := 2^e*p^e*m
+    1 ≤ p^2*n ∧ n.divisors.card+(p^2*n).divisors.card = (n+p^2*n).divisors.card := by
+  intro n
+  have cop := (Nat.coprime_primes Nat.prime_two hp).mpr hp2
+  have two (i j : ℕ) :
+      (2^i*p^j*m).divisors.card = (i+1)*(j+1)*m.divisors.card := by
+    rw [((hm2.pow_left i).mul_left (hmp.pow_left j)).card_divisors_mul,
+      ((cop.pow_left i).pow_right j).card_divisors_mul,
+      card_prime_power Nat.prime_two, card_prime_power hp]
+  have cq : (2^(e+1)*p^e*m).Coprime q :=
+    ((((Nat.coprime_primes Nat.prime_two hq).mpr hq2).pow_left _).mul_left
+      (((Nat.coprime_primes hp hq).mpr hpq).pow_left e)).mul_left hmq.symm
+  have one := card_prime_power hq 1
+  simp only [pow_one] at one
+  have wo : p^2*n = 2^e*p^(e+2)*m := by dsimp [n]; ring
+  have so : n+p^2*n = 2^(e+1)*p^e*m*q := by
+    calc
+      _ = (1+p^2)*n := by ring
+      _ = _ := by rw [rel]; dsimp [n]; ring
+  constructor
+  · dsimp [n]
+    exact Nat.mul_pos (pow_pos hp.pos 2) (Nat.mul_pos (Nat.mul_pos (by positivity) (pow_pos hp.pos e)) hm)
+  rw [so, wo, cq.card_divisors_mul, one]
+  dsimp only [n]
+  rw [two, two, two]
+  ring
+
+private lemma odd_low {r s t a b c : ℕ} (ha : Odd a)
+    (sum : 2^r*a+2^s*b = 2^t*c) (hrs : r < s) : t ≤ r := by
+  by_contra! h
+  have d1 : 2^(r+1) ∣ 2^s*b := dvd_mul_of_dvd_left (pow_dvd_pow 2 hrs) b
+  have d2 : 2^(r+1) ∣ 2^r*a+2^s*b := sum ▸ dvd_mul_of_dvd_left (pow_dvd_pow 2 h) c
+  have dv := (Nat.dvd_add_iff_left d1).mpr d2
+  rw [pow_succ] at dv
+  exact ha.not_two_dvd_nat (Nat.dvd_of_mul_dvd_mul_left (by positivity) dv)
+
+/-- Multiplying both members of any positive solution by the same
+nontrivial power of two always destroys the divisor-count equality. -/
+theorem doubling_obstruction {n k d : ℕ} (hn : 0 < n) (hk : 0 < k) (hd : 0 < d)
+    (witness : n.divisors.card+k.divisors.card = (n+k).divisors.card) :
+    (2^d*n).divisors.card+(2^d*k).divisors.card ≠ (2^d*n+2^d*k).divisors.card := by
+  intro scaled
+  rw [← mul_add] at scaled
+  obtain ⟨r,a,ha,hn'⟩ := Nat.exists_eq_two_pow_mul_odd hn.ne'
+  obtain ⟨s,b,hb,hk'⟩ := Nat.exists_eq_two_pow_mul_odd hk.ne'
+  obtain ⟨t,c,hc,hc'⟩ := Nat.exists_eq_two_pow_mul_odd (by omega : n+k ≠ 0)
+  have sum : 2^r*a+2^s*b = 2^t*c := by simpa only [hn',hk'] using hc'
+  rw [hc', hn', hk', dyadic _ ha, dyadic _ hb, dyadic _ hc] at witness
+  rw [hc', hn', hk', ← mul_assoc, ← mul_assoc, ← mul_assoc,
+    ← pow_add, ← pow_add, ← pow_add, dyadic _ ha, dyadic _ hb, dyadic _ hc] at scaled
+  have coeff : a.divisors.card+b.divisors.card = c.divisors.card := by
+    apply Nat.eq_of_mul_eq_mul_left hd (m := a.divisors.card+b.divisors.card) (k := c.divisors.card)
+    nlinarith only [scaled,witness]
+  have tie : r*a.divisors.card+s*b.divisors.card = t*a.divisors.card+t*b.divisors.card := by
+    rw [← coeff] at witness
+    nlinarith only [witness]
+  have pos {z : ℕ} (hz : Odd z) : 0 < z.divisors.card := by
+    obtain ⟨i,hi⟩ := hz
+    exact Finset.card_pos.mpr ⟨1, Nat.mem_divisors.mpr ⟨one_dvd z, by omega⟩⟩
+  rcases lt_trichotomy r s with h | h | h
+  · have tl := odd_low ha sum h
+    have first := Nat.mul_le_mul_right a.divisors.card tl
+    have second := Nat.mul_lt_mul_of_pos_right (lt_of_le_of_lt tl h) (pos hb)
+    omega
+  · subst s
+    rw [← Nat.mul_add, ← Nat.mul_add] at tie
+    have rt := Nat.eq_of_mul_eq_mul_right (Nat.add_pos_left (pos ha) _) tie
+    subst t
+    rw [← mul_add] at sum
+    have eq := Nat.eq_of_mul_eq_mul_left (by positivity) sum
+    obtain ⟨i,hi⟩ := ha
+    obtain ⟨j,hj⟩ := hb
+    obtain ⟨l,hl⟩ := hc
+    omega
+  · have tl := odd_low hb (by simpa only [Nat.add_comm (2^s*b)] using sum) h
+    have first := Nat.mul_lt_mul_of_pos_right (lt_of_le_of_lt tl h) (pos ha)
+    have second := Nat.mul_le_mul_right b.divisors.card tl
+    omega
+
+/-- A necessary congruence for k = (2^e u)² when u is odd. -/
+theorem odd_square_multiplier {e u : ℕ} (hu : Odd u)
+    (witness : (2^(2*e)).divisors.card + (2^(2*e)*u^2).divisors.card =
+      (2^(2*e)+2^(2*e)*u^2).divisors.card) :
+    2*e+2 ∣ 1+(u^2).divisors.card := by
+  obtain ⟨l,hl⟩ := hu
+  let v := 2*(l^2+l)+1
+  have hv : Odd v := ⟨l^2+l, rfl⟩
+  have eq : 2^(2*e)+2^(2*e)*u^2 = 2^(2*e+1)*v := by
+    rw [hl, pow_succ]; dsimp [v]; ring
+  have hodd : Odd u := ⟨l,hl⟩
+  rw [eq, dyadic _ hv, dyadic _ (hodd.pow), card_prime_power Nat.prime_two] at witness
+  have co : (2*e+2).Coprime (2*e+1) :=
+    Nat.coprime_self_add_left.mpr (Nat.coprime_one_left _)
+  apply co.dvd_of_dvd_mul_left
+  exact ⟨v.divisors.card, by nlinarith only [witness]⟩
+
+/-- No prime p supplies k = p²n at any n = 4^e with e ≥ 2. -/
+theorem prime_square_obstruction {e p : ℕ} (he : 2 ≤ e) (hp : p.Prime) :
+    (2^(2*e)).divisors.card+(2^(2*e)*p^2).divisors.card ≠
+      (2^(2*e)+2^(2*e)*p^2).divisors.card := by
+  intro w
+  rcases hp.eq_two_or_odd with rfl | ho
+  · have sk : 2^(2*e)*2^2 = 2^(2*e+2) := (pow_add _ _ _).symm
+    have sum : 2^(2*e)+2^(2*e)*2^2 = 2^(2*e)*5 := by ring
+    rw [sum,sk,dyadic _ (by decide : Odd 5),card_prime_power Nat.prime_two,
+      card_prime_power Nat.prime_two] at w
+    have hf : (5 : ℕ).divisors.card = 2 := by decide
+    rw [hf] at w
+    omega
+  · have d := odd_square_multiplier (Nat.odd_iff.mpr ho) w
+    rw [card_prime_power hp] at d
+    have := Nat.le_of_dvd (by decide) d
+    omega
+
+
+private lemma prime_mem_product {p : ℕ} (hp : p.Prime) (L : List ℕ)
+    (pr : ∀ q ∈ L, q.Prime) (dv : p ∣ L.prod) : p ∈ L := by
+  induction L with
+  | nil => exact (hp.not_dvd_one dv).elim
+  | cons a L ih =>
+    rw [List.prod_cons] at dv
+    rcases hp.dvd_mul.mp dv with left | right
+    · exact List.mem_cons.mpr (.inl ((Nat.prime_dvd_prime_iff_eq hp (pr a (by simp))).mp left))
+    · exact List.mem_cons.mpr (.inr (ih (fun q hq => pr q (by simp [hq])) right))
+
+private lemma checked_lucas (n : ℕ) (g : ZMod n) (L : List ℕ)
+    (fact : n-1 = L.prod) (pr : ∀ q ∈ L, Nat.Prime q)
+    (one : g^(n-1) = 1) (rest : ∀ q ∈ L, g^((n-1)/q) ≠ 1) : n.Prime := by
+  apply lucas_primality n g one
+  intro q hq dv
+  exact rest q (prime_mem_product hq L pr (fact ▸ dv))
+
+private lemma cert2 : Nat.Prime 2 := by norm_num1
+
+private lemma cert11 : Nat.Prime 11 := by norm_num1
+
+private lemma cert109 : Nat.Prime 109 := by norm_num1
+
+private lemma cert3557 : Nat.Prime 3557 := by norm_num1
+
+private lemma cert17059373 : Nat.Prime 17059373 := by
+  apply checked_lucas 17059373 2 [2, 2, 11, 109, 3557]
+  · decide +kernel
+  · simp [cert2, cert11, cert109, cert3557]
+  · change (2 : ZMod 17059373)^17059372 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert53 : Nat.Prime 53 := by norm_num1
+
+private lemma cert2521 : Nat.Prime 2521 := by norm_num1
+
+private lemma cert5 : Nat.Prime 5 := by norm_num1
+
+private lemma cert4591 : Nat.Prime 4591 := by norm_num1
+
+private lemma cert3 : Nat.Prime 3 := by norm_num1
+
+private lemma cert131 : Nat.Prime 131 := by norm_num1
+
+private lemma cert25153 : Nat.Prime 25153 := by
+  apply checked_lucas 25153 10 [2, 2, 2, 2, 2, 2, 3, 131]
+  · decide +kernel
+  · simp [cert2, cert3, cert131]
+  · change (10 : ZMod 25153)^25152 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert100613 : Nat.Prime 100613 := by
+  apply checked_lucas 100613 2 [2, 2, 25153]
+  · decide +kernel
+  · simp [cert2, cert25153]
+  · change (2 : ZMod 100613)^100612 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert29 : Nat.Prime 29 := by norm_num1
+
+private lemma cert17 : Nat.Prime 17 := by norm_num1
+
+private lemma cert821 : Nat.Prime 821 := by norm_num1
+
+private lemma cert139571 : Nat.Prime 139571 := by
+  apply checked_lucas 139571 2 [2, 5, 17, 821]
+  · decide +kernel
+  · simp [cert2, cert5, cert17, cert821]
+  · change (2 : ZMod 139571)^139570 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert7 : Nat.Prime 7 := by norm_num1
+
+private lemma cert15391 : Nat.Prime 15391 := by norm_num1
+
+private lemma cert646423 : Nat.Prime 646423 := by
+  apply checked_lucas 646423 3 [2, 3, 7, 15391]
+  · decide +kernel
+  · simp [cert2, cert3, cert7, cert15391]
+  · change (3 : ZMod 646423)^646422 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert77570761 : Nat.Prime 77570761 := by
+  apply checked_lucas 77570761 13 [2, 2, 2, 3, 5, 646423]
+  · decide +kernel
+  · simp [cert2, cert3, cert5, cert646423]
+  · change (13 : ZMod 77570761)^77570760 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert1255888927289597 : Nat.Prime 1255888927289597 := by
+  apply checked_lucas 1255888927289597 2 [2, 2, 29, 139571, 77570761]
+  · decide +kernel
+  · simp [cert2, cert29, cert139571, cert77570761]
+  · change (2 : ZMod 1255888927289597)^1255888927289596 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert23 : Nat.Prime 23 := by norm_num1
+
+private lemma cert47 : Nat.Prime 47 := by norm_num1
+
+private lemma cert491 : Nat.Prime 491 := by norm_num1
+
+private lemma cert9553879 : Nat.Prime 9553879 := by
+  apply checked_lucas 9553879 3 [2, 3, 3, 23, 47, 491]
+  · decide +kernel
+  · simp [cert2, cert3, cert23, cert47, cert491]
+  · change (3 : ZMod 9553879)^9553878 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert8598491101 : Nat.Prime 8598491101 := by
+  apply checked_lucas 8598491101 6 [2, 2, 3, 3, 5, 5, 9553879]
+  · decide +kernel
+  · simp [cert2, cert3, cert5, cert9553879]
+  · change (6 : ZMod 8598491101)^8598491100 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert31 : Nat.Prime 31 := by norm_num1
+
+private lemma cert1993 : Nat.Prime 1993 := by norm_num1
+
+private lemma cert1219717 : Nat.Prime 1219717 := by
+  apply checked_lucas 1219717 2 [2, 2, 3, 3, 17, 1993]
+  · decide +kernel
+  · simp [cert2, cert3, cert17, cert1993]
+  · change (2 : ZMod 1219717)^1219716 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert4878869 : Nat.Prime 4878869 := by
+  apply checked_lucas 4878869 2 [2, 2, 1219717]
+  · decide +kernel
+  · simp [cert2, cert1219717]
+  · change (2 : ZMod 4878869)^4878868 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert987326961793 : Nat.Prime 987326961793 := by
+  apply checked_lucas 987326961793 10 [2, 2, 2, 2, 2, 2, 2, 3, 17, 31, 4878869]
+  · decide +kernel
+  · simp [cert2, cert3, cert17, cert31, cert4878869]
+  · change (10 : ZMod 987326961793)^987326961792 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert848952209475447750409301 : Nat.Prime 848952209475447750409301 := by
+  apply checked_lucas 848952209475447750409301 2 [2, 2, 5, 5, 8598491101, 987326961793]
+  · decide +kernel
+  · simp [cert2, cert5, cert8598491101, cert987326961793]
+  · change (2 : ZMod 848952209475447750409301)^848952209475447750409300 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert9849764828611601070290795849553941696063435165021 : Nat.Prime 9849764828611601070290795849553941696063435165021 := by
+  apply checked_lucas 9849764828611601070290795849553941696063435165021 2 [2, 2, 5, 4591, 100613, 1255888927289597, 848952209475447750409301]
+  · decide +kernel
+  · simp [cert2, cert5, cert4591, cert100613, cert1255888927289597, cert848952209475447750409301]
+  · change (2 : ZMod 9849764828611601070290795849553941696063435165021)^9849764828611601070290795849553941696063435165020 = 1
+    reduce_mod_char
+  · intro q mem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+    rcases mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide +kernel
+
+private lemma cert13 : Nat.Prime 13 := by norm_num1
+
+/-- Read the divisor count from a checked list of coprime prime powers. -/
+private lemma card_of_factors (L : List (ℕ × ℕ))
+    (primes : ∀ x ∈ L, x.1.Prime)
+    (cop : L.Pairwise (fun x y => Nat.Coprime x.1 y.1)) :
+    ((L.map (fun (x : ℕ × ℕ) => x.1 ^ x.2)).prod).divisors.card =
+      (L.map (fun (x : ℕ × ℕ) => x.2 + 1)).prod := by
+  induction L with
+  | nil => simp
+  | cons a L ih =>
+    have hp := primes a (by simp)
+    obtain ⟨head, tail⟩ := List.pairwise_cons.mp cop
+    have hcop : Nat.Coprime (a.1 ^ a.2) (L.map (fun (x : ℕ × ℕ) => x.1 ^ x.2)).prod := by
+      apply Nat.coprime_list_prod_right_iff.mpr
+      intro v hv
+      obtain ⟨b,hb,rfl⟩ := List.mem_map.mp hv
+      exact (head b hb).pow_left _ |>.pow_right _
+    simp only [List.map_cons, List.prod_cons]
+    rw [hcop.card_divisors_mul, card_prime_power hp, ih (fun b hb => primes b (by simp [hb])) tail]
+
+private lemma square_witness_card : (23572798779403449 : ℕ).divisors.card = 15 := by
+  let factors : List (ℕ × ℕ) := [(3, 4), (17059373, 2)]
+  have value : (factors.map (fun x => x.1^x.2)).prod = 23572798779403449 := by decide +kernel
+  have count : (factors.map (fun x => x.2+1)).prod = 15 := by decide +kernel
+  rw [← value, ← count]
+  exact card_of_factors factors (by simp [factors, cert3, cert17059373]) (by decide +kernel)
+
+private lemma square_sum_card : (4^100+23572798779403449 : ℕ).divisors.card = 216 := by
+  let factors : List (ℕ × ℕ) := [(5, 2), (13, 2), (17, 2), (53, 1), (2521, 1), (9849764828611601070290795849553941696063435165021, 1)]
+  have value : (factors.map (fun x => x.1^x.2)).prod = 4^100+23572798779403449 := by decide +kernel
+  have count : (factors.map (fun x => x.2+1)).prod = 216 := by decide +kernel
+  rw [← value, ← count]
+  exact card_of_factors factors (by simp [factors, cert5, cert13, cert17, cert53, cert2521, cert9849764828611601070290795849553941696063435165021]) (by decide +kernel)
+
+/-- The square of 153534357 supplies a witness even though all prime-square
+multipliers of this input fail. -/
+theorem four_pow_hundred :
+    (4^100 : ℕ).divisors.card + (23572798779403449 : ℕ).divisors.card =
+      (4^100+23572798779403449 : ℕ).divisors.card := by
+  rw [square_sum_card, square_witness_card, show (4^100 : ℕ) = 2^200 by decide +kernel,
+    card_prime_power cert2]
+
 theorem main : H1 → H2 → type_of% @OMA.S_oeis_a085044.main := by
   intro sieve residual n hn
   obtain ⟨e,m,hm,rfl⟩ := Nat.exists_eq_two_pow_mul_odd (by omega : n ≠ 0)
@@ -255,6 +725,14 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a085044.main := by
       subst e
       rw [hs]
       exact odd_half sieve m s 0 hm
-    exact residual _ m (by omega) hm four eight (by tauto)
+    by_cases matched : ∃ p q u : ℕ, p.Prime ∧ q.Prime ∧ 2 ≠ p ∧ 2 ≠ q ∧ p ≠ q ∧
+        1+p^2 = 2*q ∧ 0 < u ∧ (2*p*q).Coprime u ∧ m = p^(e+1)*u
+    · obtain ⟨p,q,u,hp,hq,hp2,hq2,hpq,rel,hu,co,rfl⟩ := matched
+      obtain ⟨cp,cq⟩ := Nat.coprime_mul_iff_left.mp co
+      obtain ⟨c2,cpp⟩ := Nat.coprime_mul_iff_left.mp cp
+      refine ⟨p^2*(2^(e+1)*(p^(e+1)*u)), ?_⟩
+      simpa only [← Nat.mul_assoc] using
+        matched_exponents hp hq hp2 hq2 hpq rel (e+1) u hu c2 cpp cq
+    exact residual _ m (by omega) hm four eight (by tauto) matched
 
 end OMA.R_oeis_a085044_R3
