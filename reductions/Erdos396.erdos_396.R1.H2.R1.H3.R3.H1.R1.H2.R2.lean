@@ -50,8 +50,7 @@ private theorem large_square_count (Y b : ℕ) (hb : 0 < b) :
     _ = ∑ t ∈ range Y, Y / ((b+t+1)^2) := by
       exact sum_congr rfl fun t _ => Nat.card_multiples Y ((b+t+1)^2)
     _ ≤ Y/b := by
-      have t := inverse_square_sum Y b hb Y
-      omega
+      exact (Nat.le_add_right _ _).trans (inverse_square_sum Y b hb Y)
 
 private theorem window_count (X L : ℕ) (F : Finset ℕ) :
     ((range X).filter fun a => ∃ i ∈ range L, a+i ∈ F).card ≤ L*F.card := by
