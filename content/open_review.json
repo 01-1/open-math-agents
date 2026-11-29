@@ -35866,6 +35866,311 @@
     "https://github.com/lefttosolve2/open-math-agents/issues/100813"
    ],
    "reason": "Reported by @ThomasRbr (issue 100813), checked: The statement is that every natural number is a sum of four squares, which is Lagrange's theorem. The proof is Nat.sum_four_squares. The paper's conjecture, that the V_i tensor V_j decomposition formulae extend to i,j<q for elementary abelian p-groups, is not formalized."
+  },
+  "oeis-a340726": {
+   "date": "2026-11-29",
+   "pr": 85205,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/85205"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is vacuous, main is `∀ n, a n = a n` (proved by rfl); the conjecture is not stated."
+  },
+  "oeis-a387383": {
+   "date": "2026-11-29",
+   "pr": 85745,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/85745"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is vacuous, main is `∀ k, P → P` with P = infinitely many primes, unrelated to the sequence."
+  },
+  "oeis-a181381": {
+   "date": "2026-11-29",
+   "pr": 86633,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/86633"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is vacuous, `a` is defined to equal 113932616 for n ≥ 13, which is exactly what main asserts."
+  },
+  "oeis-a088753": {
+   "date": "2026-11-29",
+   "pr": 85974,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/85974"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is vacuous, `a n` lies in a list that is the definition of `a`; nothing about Lychrel numbers is stated."
+  },
+  "oeis-a279241": {
+   "date": "2026-11-29",
+   "pr": 80484,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/80484"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is vacuous, main is a polynomial identity provable by ring; the primality claim is absent."
+  },
+  "oeis-a112823": {
+   "date": "2026-11-29",
+   "pr": 77071,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/77071"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement only derives an immediate consequence or a conditional implication, not the open question (the hypothesis is already Goldbach's conjecture)."
+  },
+  "oeis-a284928": {
+   "date": "2026-11-29",
+   "pr": 81226,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/81226"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement only derives an immediate consequence or a conditional implication, not the open question (Goldbach → a decomposition, plus empty cases k = 0, 1)."
+  },
+  "oeis-a317745": {
+   "date": "2026-11-29",
+   "pr": 81437,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/81437"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement only derives an immediate consequence or a conditional implication, not the open question (the conclusion follows from the definition of T as a sum of two terms that are primes when nonzero)."
+  },
+  "oeis-a237975": {
+   "date": "2026-11-29",
+   "pr": 78867,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/78867"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement only derives an immediate consequence or a conditional implication, not the open question (conjecture ⇒ immediate consequence)."
+  },
+  "oeis-a274121": {
+   "date": "2026-11-29",
+   "pr": 79586,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/79586"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement only derives an immediate consequence or a conditional implication, not the open question (Polignac ⇒ consequence)."
+  },
+  "oeis-a160364": {
+   "date": "2026-11-29",
+   "pr": 77607,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/77607"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement only derives an immediate consequence or a conditional implication, not the open question (assumed descent ⇒ termination)."
+  },
+  "oeis-a084596": {
+   "date": "2026-11-29",
+   "pr": 76900,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/76900"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement only derives an immediate consequence or a conditional implication, not the open question (Legendre's conjecture ⇔ a restatement of it)."
+  },
+  "oeis-a064466": {
+   "date": "2026-11-29",
+   "pr": 76493,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/76493"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement only derives an immediate consequence or a conditional implication, not the open question (an immediate consequence of the definition)."
+  },
+  "mo-336756": {
+   "date": "2026-11-29",
+   "pr": 85245,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/85245"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (six values of M(n); the asymptotics are not formalized)."
+  },
+  "mo-378238": {
+   "date": "2026-11-29",
+   "pr": 86827,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/86827"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (an identity checked for 2 ≤ k ≤ 5, 1 ≤ m ≤ 10 only)."
+  },
+  "mo-235529": {
+   "date": "2026-11-29",
+   "pr": 86570,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/86570"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (only the worked example p = 7, t = 3)."
+  },
+  "mo-192035": {
+   "date": "2026-11-29",
+   "pr": 86013,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/86013"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (only the scaling identity stated in the question; the open part is not formalized)."
+  },
+  "mo-462981": {
+   "date": "2026-11-29",
+   "pr": 85842,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/85842"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (verification of three displayed finite covers)."
+  },
+  "mo-424086": {
+   "date": "2026-11-29",
+   "pr": 85781,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/85781"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (only the explicit n = 4 case)."
+  },
+  "mo-468737": {
+   "date": "2026-11-29",
+   "pr": 85724,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/85724"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (one finite case: the first twelve odd primes)."
+  },
+  "mse-123994": {
+   "date": "2026-11-29",
+   "pr": 83829,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/83829"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (one displayed solution and one family)."
+  },
+  "mo-357378": {
+   "date": "2026-11-29",
+   "pr": 86745,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/86745"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (the open question, completeness of the list, is not formalized)."
+  },
+  "mo-451828": {
+   "date": "2026-11-29",
+   "pr": 85659,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/85659"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (the open part is not formalized)."
+  },
+  "mo-99527": {
+   "date": "2026-11-29",
+   "pr": 85465,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/85465"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (only n = 2 and n = 3)."
+  },
+  "mo-412000": {
+   "date": "2026-11-29",
+   "pr": 85590,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/pull/85590"
+   ],
+   "reason": "Owner review 29 Nov 2026 (audit of accepted proofs): the formal statement is much weaker than the question; its own header says the open part is not formalized (only n(1) = 2 and n(2) = 6)."
+  },
+  "oeis-a147640": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a147640.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a007473": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a007473.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a211008": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a211008.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a252739": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a252739.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a347272": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a347272.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a050385": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a050385.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a338422": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a338422.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a379817": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a379817.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a119414": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a119414.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a079156": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a079156.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a123725": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a123725.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a079438": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a079438.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a216730": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a216730.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a268267": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a268267.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
+  },
+  "oeis-a317192": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a317192.lean"
+   ],
+   "reason": "Owner review 29 Nov 2026 (scan of all statements): the formal statement is vacuous, main is `a n = a n`; the conjecture is not stated."
   }
  },
  "known": {

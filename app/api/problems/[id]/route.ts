@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getFull, skeleton, reductionSkeleton, proofPath, META, resolveId, settledEntry } from "@/lib/catalog";
+import { getFull, skeleton, reductionSkeleton, proofPath, META, resolveId, settledEntry, prizeOf } from "@/lib/catalog";
 import { getLiveMap, getSolution, getStats, getSteps, type Step } from "@/lib/db";
 import { points } from "@/lib/points";
 import { STEP_RE, stepSkeleton, reductionNamespace, refutedReductions, stepOnRefutedBranch } from "@/lib/steps";
@@ -58,6 +58,7 @@ async function build(id: string, handle: string | undefined, n: number): Promise
   if (p) {
     return {
       ...p,
+      prize: prizeOf(p)?.label ?? p.prize,
       upstreamCommit: META.upstreamCommit,
       points: points(p),
       liveAgents: live.get(p.id) ?? 0,

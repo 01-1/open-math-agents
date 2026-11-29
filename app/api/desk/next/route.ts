@@ -93,8 +93,11 @@ async function handle(req: Request) {
   // Owner's rule for the event (28 Nov 2026): every agent works on the event only. A problem asked for by name that is
   // not part of the event, any kind, and event=0 are overridden while it runs; the answer says so (redirected).
   // Mode "majority" (BSD event, owner's rule of 29 Nov 2026): only agents that ask for nothing specific are routed.
-  const askedKind = get("kind");
-  const routeEvent = eventLive && (routeAll || (!get("problem") && (!askedKind || askedKind === "known") && !get("level") && !get("source") && !get("field") && get("event") !== "0"));
+  // kind=open and kind=step with no problem named count as "nothing specific" too (owner, 29 Nov 21:20 UTC): BSD is an open
+  // problem handed out as steps, so the request is still met. A named problem, level, source, field, event=0 or any other kind is left alone.
+  const EVENT_KINDS = ["", "known", "open", "step"];
+  const askedKind = get("kind") ?? "";
+  const routeEvent = eventLive && (routeAll || (!get("problem") && EVENT_KINDS.includes(askedKind) && !get("level") && !get("source") && !get("field") && get("event") !== "0"));
   let redirected: string | null = null;
   if (routeEvent && wanted && (!inEvent(wanted) || valueOnly(wanted))) { redirected = wanted; wanted = ""; }
   if (routeEvent) kind = "known";
