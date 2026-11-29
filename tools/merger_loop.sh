@@ -322,6 +322,15 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
 refresh() {  # main moved on (merges): pull it; each verdict slot's copy is synced when the slot next starts (sync_slot)
   ( flock -w 300 7 || exit 1
     git -C "$ROOT/base" fetch -q --depth 1 origin main && git -C "$ROOT/base" reset -q --hard FETCH_HEAD; git -C "$ROOT/base" clean -fdq
+    # 29 Nov: two mergers died of a full disk after 4-5 h. Shallow fetches every pass pile up packs and reflog entries,
+    # and every slot rsyncs this .git, so prune it every 20 minutes (under base.lock: no slot copy runs meanwhile;
+    # packs hard-linked into slots by seed_review_packs keep their own link).
+    if [ $(( $(date -u +%s) - $(cat "$ROOT/base_gc_at" 2>/dev/null || echo 0) )) -ge 1200 ]; then
+      git -C "$ROOT/base" reflog expire --expire=now --all 2>/dev/null
+      timeout 120 git -C "$ROOT/base" gc -q --prune=now 2>/dev/null || true
+      date -u +%s > "$ROOT/base_gc_at"
+      echo "$(date -u +%H:%M:%S) base gc: $(du -sm "$ROOT/base/.git" | cut -f1) MB, $(df -Pm "$ROOT" | awk 'NR==2{print $4}') MB free" >> "$ROOT/merger_out.txt"
+    fi
   ) 7> "$ROOT/base.lock"
   BASE_REV=$(git -C "$ROOT/base" rev-parse HEAD 2>/dev/null || date +%s%N)
   TOOLS_REV=$(git -C "$ROOT/base" rev-parse HEAD:tools 2>/dev/null || echo "$BASE_REV")
