@@ -32,7 +32,7 @@ def logarithm : PowerSeries ℚ :=
 noncomputable def seq (n : ℕ) : ℚ :=
   coeff n (((exp ℚ).subst logarithm) ^ n)
 
-theorem main (p n r : ℕ) (hp : p.Prime) (hp3 : 3 ≤ p) (hn : 0 < n) (hr : 0 < r) :
+theorem main : ∀ p n r : ℕ, p.Prime → 3 ≤ p → 0 < n → 0 < r →
     ∃ m : ℤ, seq (n * p ^ r) - seq (n * p ^ (r - 1)) = (p : ℚ) ^ (3 * r) * (m : ℚ) := by
   sorry
 
