@@ -573,3 +573,4 @@ theorem OMA.solution : OMA.R_OeisA212496_conjecture_4_R1.H1 := by
   · rw [OMA.A212496c4.v78]; norm_num
   · rw [OMA.A212496c4.v79]; norm_num
   · rw [OMA.A212496c4.v80]; norm_num
+
