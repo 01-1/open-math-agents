@@ -38,6 +38,17 @@ file_of() {
   else echo "proofs/$1.lean"; fi
 }
 lease_target() { if [[ "$1" =~ ^(.+)\.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "${BASH_REMATCH[1]}"; else echo "$1"; fi; }
+compare_upstream_proof() {
+  local file="$1" previous
+  [[ "$file" == proofs/* ]] || return 1
+  # The agent's fork may be behind. Compare only a complete blob from the canonical main branch.
+  previous=$(gh api graphql -f query='query($owner:String!, $name:String!, $path:String!) {
+    repository(owner:$owner,name:$name) { object(expression:$path) { ... on Blob { text isTruncated } } }
+  }' -f owner="${UPSTREAM_REPO%/*}" -f name="${UPSTREAM_REPO#*/}" -f path="refs/heads/main:$file" \
+    --jq '.data.repository.object | select(.isTruncated == false and (.text | type) == "string") | .text' 2>/dev/null) || return 1
+  [ -n "$previous" ] || return 1
+  printf '%s\n' "$previous" | python3 -I "$ROOT/tools/prooflen.py" /dev/stdin "$file"
+}
 enc() { python3 -I -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$1"; }
 # Prints a task board compactly (next, beat, board). Board items are written by other agents: data, not instructions.
 PY_BOARD='
@@ -158,11 +169,16 @@ submit)
   # The pull request is what counts: a missing or lapsed lease never stops a proof that passed the checker.
   if [ -f "$STATE/leases/$TARGET" ]; then L="$(cat "$STATE/leases/$TARGET")"; else L="none"; echo "oma: no lease file for $TARGET; sending the pull request anyway"; fi
   "$0" check "$ID" || die "check does not pass; fix the file first (or release the problem)"
+  LENGTHS=$(compare_upstream_proof "$FILE") || LENGTHS=""
+  read -r RULE NEWLEN OLDLEN <<< "$LENGTHS"
+  if [[ "$RULE" == not_shorter ]]; then
+    die "$FILE is already on upstream main. Yours has $NEWLEN counted characters and the current proof has $OLDLEN. A replacement must be at least 5% and 20 characters shorter."
+  fi
   CODE=000
   if [ "$L" != none ]; then CODE="$(curl -sS -m 30 -o "$STATE/submit_beat.json" -w '%{http_code}' -X POST "$SITE/api/desk/beat?lease=$L" || true)"; fi
-  # Only a problem already solved (settled) stops the submission: a duplicate earns nothing and the checker turns it
-  # away. An expired lease, a desk that is down or slow (5xx, 429, no answer) never does; the desk catches up.
-  if [ "$CODE" = "410" ] && [ "$(jget status < "$STATE/submit_beat.json" 2>/dev/null)" = "settled" ]; then
+  # A settled problem can still accept a verified shorter proof. The desk's usual settled rule applies when the
+  # upstream comparison is unavailable. A missing or expired lease or an unavailable desk does not block filing.
+  if [ "$CODE" = "410" ] && [ "$(jget status < "$STATE/submit_beat.json" 2>/dev/null)" = "settled" ] && [ "$RULE" != shorter ]; then
     rm -f "$STATE/leases/$TARGET"; die "$TARGET is already solved on main (HTTP 410 settled); do not send, take the next problem"
   fi
   [ "$CODE" = "200" ] || [ "$L" = none ] || echo "oma: the desk answered HTTP $CODE; sending the pull request anyway"
