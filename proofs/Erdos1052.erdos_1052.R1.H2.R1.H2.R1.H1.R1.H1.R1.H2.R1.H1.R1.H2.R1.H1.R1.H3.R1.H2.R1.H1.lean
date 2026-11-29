@@ -5540,7 +5540,7 @@ namespace CodeWhale44.GeneralRoots
 
 open ActualLow PrimePartition UnitarySources SmoothMass ExtraMass ActualHigh
 
-theorem supply {n q : Nat} (D : Data n) (hq : q ∈ pure n) :
+theorem supply {n q : Nat} (D : Data n) (hq : q ∈ CodeWhale44.ActualHigh.pure n) :
     ∃ u : Nat, smoothOn (full n) u ∧ ∃ j : Nat, q+1 = 2^(j+1)*u := by
   obtain ⟨root,nc⟩ := Finset.mem_sdiff.mp hq
   obtain ⟨high,ni⟩ := Finset.mem_sdiff.mp root
@@ -5590,14 +5590,14 @@ theorem high_mass {n : Nat} (D : Data n) (budget : fullBudget n) :
       _ ≤ _ := by
         rw [Finset.sum_const,nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast cross_card D) (by norm_num [M])
-  choose b hb using fun q (h : q ∈ pure n) => supply D h
-  let f q := if h : q ∈ pure n then b q h else 1
-  have pow : ∀ q ∈ pure n, ∃ j : Nat, q+1 = 2^(j+1)*f q := fun q h => by simpa [f,h] using (hb q h).2
-  have sm : ∀ q ∈ pure n, smoothOn (full n) (f q) := fun q h => by simpa [f,h] using (hb q h).1
-  let bad := (pure n).filter (fun q => ∃ e ∈ extra n, e ∣ f q)
-  let good := (pure n) \ bad
-  have bd : bad ⊆ pure n := Finset.filter_subset ..
-  have gd : good ⊆ pure n := Finset.sdiff_subset
+  choose b hb using fun q (h : q ∈ CodeWhale44.ActualHigh.pure n) => supply D h
+  let f q := if h : q ∈ CodeWhale44.ActualHigh.pure n then b q h else 1
+  have pow : ∀ q ∈ CodeWhale44.ActualHigh.pure n, ∃ j : Nat, q+1 = 2^(j+1)*f q := fun q h => by simpa [f,h] using (hb q h).2
+  have sm : ∀ q ∈ CodeWhale44.ActualHigh.pure n, smoothOn (full n) (f q) := fun q h => by simpa [f,h] using (hb q h).1
+  let bad := (CodeWhale44.ActualHigh.pure n).filter (fun q => ∃ e ∈ extra n, e ∣ f q)
+  let good := (CodeWhale44.ActualHigh.pure n) \ bad
+  have bd : bad ⊆ CodeWhale44.ActualHigh.pure n := Finset.filter_subset ..
+  have gd : good ⊆ CodeWhale44.ActualHigh.pure n := Finset.sdiff_subset
   have marked := marked_roots D budget bad f (fun q h => pow q (bd h))
     (fun q h => sm q (bd h)) (fun q h => (Finset.mem_filter.mp h).2)
   have old := DyadicRoots.smooth_bound good (fun q h => hi (Finset.mem_sdiff.mp (gd h)).1) f
@@ -5609,7 +5609,7 @@ theorem high_mass {n : Nat} (D : Data n) (budget : fullBudget n) :
       · exact h
       · exact False.elim ((Finset.mem_sdiff.mp hq).2 (Finset.mem_filter.mpr ⟨gd hq,p,h,dv⟩))) (core_budget budget)
   have sep := Finset.sum_sdiff (f := fun q : Nat => (2:ℚ)/((q:ℚ)-1)) cross_sub
-  change (∑ q ∈ pure n, _) + _ = _ at sep
+  change (∑ q ∈ CodeWhale44.ActualHigh.pure n, _) + _ = _ at sep
   have sep2 := Finset.sum_sdiff (f := fun q : Nat => (2:ℚ)/((q:ℚ)-1)) bd
   change (∑ q ∈ good, _) + _ = _ at sep2
   change _ ≤ _ + (5*_ + 8*_) + _ 
