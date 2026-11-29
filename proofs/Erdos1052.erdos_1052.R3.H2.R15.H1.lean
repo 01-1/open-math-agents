@@ -158,3 +158,5 @@ end OMA.Timo1052EulerBounds
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R15.H1 :=
   ⟨OMA.Timo1052EulerBounds.part1, OMA.Timo1052EulerBounds.part2⟩
+
+-- Re-run after the reduction merged upstream.
