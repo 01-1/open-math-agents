@@ -4,6 +4,7 @@
 #   done.tsv        heads the batch checker already answered: the newest trusted artifact of every shard (bv-0 ..
 #                   bv-<MAX_SHARDS - 1>, whatever the shard count was) and the previous census
 #   reviewed.tsv    exact PR and head pairs already disposed of by the trusted merger in this snapshot
+#   green-queue.tsv  checkpoint time, then PR/head pairs with individual green checks waiting for the merger
 #   rej.tsv         heads check-proof.yml rejected (runs concluded "failure"): the previous census plus the runs created
 #                   since its cursor minus 6 hours (a run can finish hours after it was created); the first census
 #                   reads them all, in 6-hour slices (GitHub lists at most 1,000 runs per query)
@@ -42,9 +43,11 @@ if newest bcensus "$T/prev"; then
   cat "$T/prev/done.tsv" >> "$T/done.tsv" 2>/dev/null; cat "$T/prev/rej.tsv" >> "$T/rej.tsv" 2>/dev/null
   cat "$T/prev/verdicts.jsonl" >> "$T/verdicts.jsonl" 2>/dev/null; CURSOR=$(cat "$T/prev/cursor" 2>/dev/null)
 fi
+: > "$OUT/routes.tsv"
 for K in $(seq 0 $(( MAX_SHARDS - 1 ))); do
   if newest "bv-$K" "$T/s$K"; then
     cat "$T/s$K/done.tsv" >> "$T/done.tsv" 2>/dev/null; cat "$T/s$K/verdicts.jsonl" >> "$T/verdicts.jsonl" 2>/dev/null
+    if [[ -s "$T/s$K/routes.tsv" ]]; then cat "$T/s$K/routes.tsv" >> "$OUT/routes.tsv"; fi
   fi
 done
 # check-proof rejections, in 6-hour slices from the cursor minus 6 hours (the first time: from the start)
@@ -83,8 +86,9 @@ if [[ "$STATE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
 else
   : > "$OUT/reviewed.tsv"
 fi
+: > "$OUT/green-queue.tsv"
 export REJ_FROM
-python3 -I - "$T" "$OUT" <<'PY'
+CHECKPOINT_TIME="${SAVED:-0}" python3 -I - "$T" "$OUT" <<'PY'
 import json, os, re, sys, time
 t, out = sys.argv[1], sys.argv[2]
 done = {}
@@ -101,8 +105,22 @@ with open(os.path.join(out, "recheck.tsv"), "w") as recovery:
     if os.path.exists(os.path.join(t, "merger-queue")):
         markers = set(open(os.path.join(t, "merger-done")).read().splitlines())
         # An ambiguous queue title is enough reason to leave this head alone.
-        queued = {line.split("\t")[1] for line in open(os.path.join(t, "merger-queue"))
-                  if line.count("\t") >= 6}
+        queued = set()
+        green = set()
+        for line in open(os.path.join(t, "merger-queue")):
+            fields = line.rstrip("\n").split("\t")
+            if len(fields) < 7:
+                continue
+            run, head, attempt, url, _, conclusion, title = fields[:7]
+            queued.add(head)
+            pr = re.fullmatch(r"check-proof #([1-9][0-9]*)", title)
+            if (pr and conclusion == "success" and re.fullmatch(r"[1-9][0-9]*", run)
+                    and re.fullmatch(r"[1-9][0-9]*", attempt) and re.fullmatch(r"[0-9a-f]{40}", head)
+                    and url == f"https://github.com/{os.environ['REPO']}/actions/runs/{run}"):
+                green.add((pr[1], head))
+        with open(os.path.join(out, "green-queue.tsv"), "w") as hints:
+            hints.write(os.environ["CHECKPOINT_TIME"] + "\n")
+            hints.writelines(f"{pr}\t{head}\n" for pr, head in sorted(green))
         for (pr, head), when in done.items():
             if (0 < int(when) < time.time() - 6 * 3600 and head not in queued
                     and f"b{pr}-{head[:12]}.3" in markers and f"pr.{pr}.{head}" not in markers):
