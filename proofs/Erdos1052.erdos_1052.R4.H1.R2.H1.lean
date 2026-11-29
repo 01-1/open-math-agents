@@ -20,3 +20,5 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R4_H1_R2.H1 := by
     ring
   rw [← h2n]
   exact (padicValNat_dvd_iff_le (by omega)).mp hdvd
+
+-- re-run check now that the split has merged
