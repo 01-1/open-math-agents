@@ -400,3 +400,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a124254.main := by
   intro u v h
   simp only [Prod.mk.injEq, Nat.cast_inj] at h
   exact Prod.ext h.1 h.2
+
+-- The statement statements/oeis-a124254.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
