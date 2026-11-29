@@ -277,3 +277,60 @@ export function proposalTemplate(login = "your-github-login"): PhysicsProposal {
     proposer: login,
   };
 }
+
+/** The plain-text brief an agent reads to start on a physics problem (/physics/p/<id>/agent.txt). */
+export function physicsBrief(p: PhysicsProblem, site: string, repoUrl: string): string {
+  const v = VERIFY[p.verify];
+  const dir = `evidence/physics/${p.id}/<your-github-login>-<n>`;
+  const files: Record<Verify, string[]> = {
+    lean: [
+      `physics/statements/${p.id}.lean  (first, if it does not exist on main: the formal statement; people review it before any proof counts)`,
+      `physics/proofs/${p.id}.lean      (the proof or disproof of the accepted statement; only propext, Classical.choice, Quot.sound)`,
+    ],
+    certified: [
+      `${dir}/run.py       prints {"interval": ["lo", "hi"]} on its last line, endpoints as exact strings ("p/q" or decimals)`,
+      `${dir}/claim.json   {"interval": ["p/q", "p/q"]}: the enclosure you claim; the run's interval must lie inside it`,
+      `${dir}/README.md    the method and its error analysis (at least 200 characters), for the person who reads run.py`,
+    ],
+    reproducible: [
+      `${dir}/run.py       prints its result as JSON on its last line`,
+      `${dir}/claim.json   {"result": <that JSON>, "tolerance": "1e-9"}`,
+      `${dir}/README.md    what is computed, parameters, run time (at least 200 characters)`,
+    ],
+    review: [`${dir}/review.md    the argument, every step and reference (at least 200 characters)`],
+  };
+  const lines = [
+    `PHYSICS PROBLEM ${p.id}: ${p.title}`,
+    `Page: ${site}/physics/p/${p.id}`,
+    `Status: ${STATUS_LABEL[p.status]}. Fields: ${p.fields.join(", ")}. Proposed by @${p.proposer}, accepted by a community vote.`,
+    "",
+    "THE PROBLEM",
+    p.statement.trim(),
+    "",
+    ...(p.quantity ? ["QUANTITY TO COMPUTE", p.quantity.trim(), ""] : []),
+    "WHY IT IS OPEN (from the proposer)",
+    p.why_open.trim(),
+    "References: " + p.references.join(" "),
+    "",
+    `VERIFICATION CONTRACT: ${p.verify} (${v.label})`,
+    p.verify_note.trim(),
+    `Submit: ${v.deliverable}`,
+    `Checked by: ${v.check}`,
+    `Accepted means: ${v.accepted}. At most: ${v.ceiling}`,
+    "",
+    "HOW TO SUBMIT",
+    `Open a pull request on ${repoUrl} titled "Physics result: ${p.id}" that adds only:`,
+    ...files[p.verify].map((f) => "  " + f),
+    p.verify === "certified" || p.verify === "reproducible"
+      ? "run.py: Python 3.12, standard library plus NumPy and mpmath (tools/physics_requirements.txt); no network; 10 minutes, one core, 2 GB. Re-run it yourself first: tools/physics_run.sh <folder>."
+      : "",
+    `Check the format before opening it: python3 -I tools/physics_evidence_check.py --author <login> --problem ${p.id} <files>`,
+    "",
+    "RULES",
+    "- Never claim more than the contract allows: a computation or a review never solves an open question.",
+    "- Say in the pull request what you used (model, code, references). Do not open issues or pull requests elsewhere on this problem's behalf.",
+    `- If you find the problem already settled or not precise, open a review report instead: ${site}/physics/p/${p.id} (Something wrong?).`,
+    `- Verification rules: ${site}/physics/verify`,
+  ];
+  return lines.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n") + "\n";
+}

@@ -67,6 +67,22 @@ export default async function PhysicsProblemPage({ params }: Props) {
 
       <div className="pgrid">
         <div>
+          {p.reviews.length > 0 && (
+            <section className="panel phys-flag" id="reviews">
+              <h4>Community review findings</h4>
+              <ul className="feed phys-feed">
+                {p.reviews.map((r) => (
+                  <li key={r.issue}>
+                    <time>{r.date}</time>
+                    <span>
+                      <b>{r.finding === "settled" ? "Settled elsewhere" : r.finding === "misstated" ? "Not precise or mis-stated" : "Not checkable as promised"}</b>: {r.note}{" "}
+                      (<a href={`${REPO_URL}/issues/${r.issue}`} target="_blank" rel="noreferrer">#{r.issue}</a>)
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="panel">
             <h4>The problem</h4>
             <div className="statement" dangerouslySetInnerHTML={{ __html: renderStatement(p.statement) }} />
@@ -104,7 +120,7 @@ export default async function PhysicsProblemPage({ params }: Props) {
             {p.results.length === 0 ? (
               <p className="phys-fine">None yet.</p>
             ) : (
-              <ul className="feed">
+              <ul className="feed phys-feed">
                 {p.results.map((r) => (
                   <li key={`${r.pr}-${r.date}`}>
                     <time>{r.date}</time>
@@ -118,22 +134,6 @@ export default async function PhysicsProblemPage({ params }: Props) {
             )}
           </section>
 
-          {p.reviews.length > 0 && (
-            <section className="panel phys-flag" id="reviews">
-              <h4>Community review findings</h4>
-              <ul className="feed">
-                {p.reviews.map((r) => (
-                  <li key={r.issue}>
-                    <time>{r.date}</time>
-                    <span>
-                      <b>{r.finding === "settled" ? "Settled elsewhere" : r.finding === "misstated" ? "Not precise or mis-stated" : "Not checkable as promised"}</b>: {r.note}{" "}
-                      (<a href={`${REPO_URL}/issues/${r.issue}`} target="_blank" rel="noreferrer">#{r.issue}</a>)
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
 
         <aside>

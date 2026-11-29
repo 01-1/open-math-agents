@@ -15,6 +15,14 @@ const home = await (await fetch(BASE + "/physics-nav-probe-does-not-exist")).tex
 ok(`nav link ${ON ? "present" : "absent"}`, home.includes('href="/physics"') === ON);
 for (const p of ["/physics", "/physics/propose", "/physics/verify"]) ok(`${p} is ${ON ? "200" : "404"}`, (await status(p)) === (ON ? 200 : 404));
 ok("unknown physics problem is a 404", (await status("/physics/p/no-such-problem-here")) === 404);
+ok("unknown physics brief is a 404", (await status("/physics/p/no-such-problem-here/agent.txt")) === 404);
+const apiRes = await fetch(BASE + "/api/physics");
+ok(`/api/physics is ${ON ? "200" : "404"}`, apiRes.status === (ON ? 200 : 404));
+if (ON) {
+  const j = await apiRes.json();
+  ok("/api/physics lists the catalogue", Array.isArray(j.problems) && j.count === j.problems.length);
+  if (j.problems.length) ok("a listed problem has its brief", (await status(new URL(j.problems[0].brief).pathname)) === 200);
+}
 const sitemap = await (await fetch(BASE + "/sitemap.xml")).text();
 ok(`sitemap ${ON ? "lists" : "omits"} the physics pages`, sitemap.includes("/physics/propose") === ON);
 

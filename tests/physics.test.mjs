@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import {
-  checkProposal, normTitle, buildCatalogue, statusOf, filterProblems, proposalTemplate, VERIFY, VERIFY_KINDS, PHYSICS_FIELDS, ALLOWED_OUTCOMES,
+  checkProposal, normTitle, buildCatalogue, statusOf, filterProblems, proposalTemplate, physicsBrief, VERIFY, VERIFY_KINDS, PHYSICS_FIELDS, ALLOWED_OUTCOMES,
 } from "../lib/physics-core.ts";
 
 const fx = JSON.parse(readFileSync(new URL("./physics_fixtures.json", import.meta.url), "utf8"));
@@ -89,4 +89,18 @@ test("the repository's physics catalogue is valid and was not seeded", () => {
   const results = JSON.parse(readFileSync(new URL("../content/physics/results.json", import.meta.url), "utf8")).results;
   const reviews = JSON.parse(readFileSync(new URL("../content/physics/reviews.json", import.meta.url), "utf8")).reviews;
   assert.ok(Array.isArray(results) && Array.isArray(reviews));
+});
+
+test("agent brief: says what to submit for the contract, and never more than it allows", () => {
+  for (const verify of VERIFY_KINDS) {
+    const p = { ...example({ verify, ...(verify === "certified" || verify === "reproducible" ? { quantity: "EXAMPLE ONLY: placeholder quantity" } : {}) }), results: [], reviews: [], status: "open" };
+    const t = physicsBrief(p, "https://site.example", "https://github.com/o/r");
+    assert.ok(t.startsWith(`PHYSICS PROBLEM ${base.id}:`));
+    assert.ok(t.includes(`"Physics result: ${base.id}"`));
+    assert.ok(t.includes(`VERIFICATION CONTRACT: ${verify}`));
+    assert.ok(!/\n\n\n/.test(t), "no double blank lines");
+    if (verify === "lean") assert.ok(t.includes(`physics/statements/${base.id}.lean`));
+    else assert.ok(t.includes(`evidence/physics/${base.id}/`));
+    assert.equal(t.includes("QUANTITY TO COMPUTE"), verify === "certified" || verify === "reproducible");
+  }
 });

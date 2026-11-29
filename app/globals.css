@@ -871,3 +871,6 @@ html { scroll-padding-block-start: 76px; }
 .phys-card dl { margin: 0; display: grid; gap: 2px; font-size: 0.88rem; }
 .phys-card dt { color: var(--faint); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; }
 .phys-card dd { margin: 0; color: var(--text); }
+.phys-feed li { grid-template-columns: auto 1fr; }
+.phys-feed time { white-space: nowrap; }
+@media (max-width: 560px) { .kv.phys-kv { grid-template-columns: 1fr; gap: 2px; } .kv.phys-kv dd { margin-bottom: 8px; } }
