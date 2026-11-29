@@ -2,7 +2,9 @@ import OMAReductions.R_Erdos101_erdos_101_R1_H2_R1_H2_R3
 import Mathlib.RingTheory.Polynomial.Resultant.Basic
 import Mathlib.RingTheory.Polynomial.GaussLemma
 
-/-! Eliminate one variable with the Sylvester determinant, then repeat with the coordinates exchanged. -/
+/-! Eliminate one variable with the Sylvester determinant, then repeat with the coordinates exchanged.
+Credit: @mijuny for merged PR #46838 and @DPS0340 for the earlier resultant approach in #43775.
+Shortening: compose the existing MvPolynomial evaluation identities for the tower equivalence. -/
 open EuclideanGeometry MvPolynomial
 open scoped Classical
 
@@ -11,31 +13,18 @@ private noncomputable def towerEquiv :=
 
 private lemma tower_eval (Q : MvPolynomial (Fin 2) ℝ) (x y : ℝ) :
     ((towerEquiv Q).map (Polynomial.evalRingHom x)).eval y = eval (![y,x] : Fin 2 → ℝ) Q := by
-  let lhs := (Polynomial.evalRingHom y).comp
-    ((Polynomial.mapRingHom (Polynomial.evalRingHom x)).comp towerEquiv.toRingHom)
-  change lhs Q = eval _ Q
-  congr 1
-  apply MvPolynomial.ringHom_ext
-  · intro r
-    have h : towerEquiv (C r) = Polynomial.C (Polynomial.C r) := by
-      rw [← MvPolynomial.algebraMap_eq, AlgEquiv.commutes]; rfl
-    change Polynomial.eval y (Polynomial.map _ (towerEquiv (C r))) = eval _ (C r)
-    rw [h]; simp
-  · intro i
-    change Polynomial.eval y (Polynomial.map _ (towerEquiv (X i))) = eval _ (X i)
-    fin_cases i
-    · simp [towerEquiv,finSuccEquiv_X_zero]
-    · change Polynomial.eval y (Polynomial.map _ (towerEquiv (X (Fin.succ 0)))) = eval _ (X (Fin.succ 0))
-      have h : towerEquiv (X (Fin.succ 0)) = Polynomial.C Polynomial.X := by
-        dsimp [towerEquiv]
-        rw [show (1 : Fin 2) = Fin.succ 0 by rfl, finSuccEquiv_X_succ]
-        change Polynomial.map (uniqueAlgEquiv ℝ (Fin 1)).toRingHom (Polynomial.C (X 0)) = _
-        rw [Polynomial.map_C]
-        congr 1
-        change uniqueAlgEquiv ℝ (Fin 1) (monomial (Finsupp.single 0 1) 1) = Polynomial.X
-        rw [uniqueAlgEquiv_monomial]
-        ext k; simp [Polynomial.coeff_monomial,Polynomial.coeff_X,eq_comm]
-      rw [h]; simp
+  have h : (Polynomial.evalRingHom x).comp (uniqueAlgEquiv ℝ (Fin 1)).toRingHom =
+      eval (fun _ : Fin 1 => x) := by
+    apply RingHom.ext
+    intro f
+    exact eval₂_const_uniqueAlgEquiv
+  change Polynomial.eval y (Polynomial.map (Polynomial.evalRingHom x)
+    (Polynomial.map (uniqueAlgEquiv ℝ (Fin 1)).toRingHom (finSuccEquiv ℝ 1 Q))) = _
+  rw [Polynomial.map_map, h, ← eval_eq_eval_mv_eval']
+  have hv : (Fin.cons y (fun _ : Fin 1 => x) : Fin 2 → ℝ) = ![y,x] := by
+    funext i
+    fin_cases i <;> rfl
+  rw [hv]
 
 private lemma tower_bounds (Q : MvPolynomial (Fin 2) ℝ) :
     (towerEquiv Q).natDegree ≤ Q.totalDegree ∧
