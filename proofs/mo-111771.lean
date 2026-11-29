@@ -14,10 +14,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_111771.main := by
   refine ⟨fun k l => 2 ^ (k * l), ?_⟩
   intro G _ _ H k l _ _ hG
   rw [MulAction.index_stabilizer]
-  have h2 : Nat.card (Set G) = 2 ^ Nat.card G := by
+  have h : Nat.card (Set G) = 2 ^ Nat.card G := by
     classical
-    let _inst : Fintype G := Fintype.ofFinite G
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_set]
+    let _ : Fintype G := Fintype.ofFinite G
+    simp [Nat.card_eq_fintype_card, Fintype.card_set]
   calc (MulAction.orbit (MulAut G) (H : Set G)).ncard ≤ Nat.card (Set G) :=
         Set.ncard_le_card _
-    _ = 2 ^ (k * l) := by rw [h2, hG]
+    _ = 2 ^ (k * l) := by rw [h, hG]
