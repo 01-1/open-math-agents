@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a339210
 
+open OMA.S_oeis_a339210
+
 /-!
 Proof of the OEIS A339210 conjecture: for every prime `p > 5`, `a(p) = 2`.
 
@@ -34,8 +36,8 @@ lemma pent_abs_le {m : ℕ} {j : ℤ} (h : j * (3 * j - 1) = 2 * (m : ℤ)) :
   constructor <;> nlinarith
 
 lemma pentCoeff_eq_of_eq {m : ℕ} {j₀ : ℤ} (h : j₀ * (3 * j₀ - 1) = 2 * (m : ℤ)) :
-    OMA.S_oeis_a339210.pentCoeff m = (-1 : ℤ) ^ j₀.natAbs := by
-  unfold OMA.S_oeis_a339210.pentCoeff
+    pentCoeff m = (-1 : ℤ) ^ j₀.natAbs := by
+  unfold pentCoeff
   have hmem : j₀ ∈ Finset.Icc (-(m : ℤ)) (m : ℤ) := Finset.mem_Icc.mpr (pent_abs_le h)
   rw [Finset.sum_eq_single j₀]
   · simp [h]
@@ -47,8 +49,8 @@ lemma pentCoeff_eq_of_eq {m : ℕ} {j₀ : ℤ} (h : j₀ * (3 * j₀ - 1) = 2 *
 
 lemma pentCoeff_eq_zero_of_forall {m : ℕ}
     (h : ∀ j : ℤ, j * (3 * j - 1) ≠ 2 * (m : ℤ)) :
-    OMA.S_oeis_a339210.pentCoeff m = 0 := by
-  unfold OMA.S_oeis_a339210.pentCoeff
+    pentCoeff m = 0 := by
+  unfold pentCoeff
   apply Finset.sum_eq_zero
   intro j _
   rw [if_neg (h j)]
@@ -132,9 +134,9 @@ lemma neg_one_pow_even_natAbs {j : ℤ} (h : 2 ∣ j) : (-1 : ℤ) ^ j.natAbs = 
   have hev : Even (2 * m).natAbs := by simp
   exact hev.neg_one_pow
 
-theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 := by
+theorem solve : ∀ p : ℕ, p.Prime → 5 < p → a p = 2 := by
   intro p hp hp5
-  unfold OMA.S_oeis_a339210.a
+  unfold a
   have hp_odd : p % 2 = 1 := by
     have h2 : p ≠ 2 := by omega
     rcases hp.eq_two_or_odd with rfl | hodd
@@ -162,9 +164,9 @@ theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 :=
       have hk₁Z : 6 * (k₁ : ℤ) = (p : ℤ) - 1 := by omega
       omega⟩
     have hsum_split :
-        ∑ k ∈ Finset.range ((p + 1) / 2 + 1), OMA.S_oeis_a339210.pentCoeff (p * k) =
-        OMA.S_oeis_a339210.pentCoeff (p * 0) + OMA.S_oeis_a339210.pentCoeff (p * k₁) := by
-      rw [← Finset.sum_pair (f := fun k => OMA.S_oeis_a339210.pentCoeff (p * k)) (show (0 : ℕ) ≠ k₁ by omega)]
+        ∑ k ∈ Finset.range ((p + 1) / 2 + 1), pentCoeff (p * k) =
+        pentCoeff (p * 0) + pentCoeff (p * k₁) := by
+      rw [← Finset.sum_pair (f := fun k => pentCoeff (p * k)) (show (0 : ℕ) ≠ k₁ by omega)]
       symm
       apply Finset.sum_subset
       · intro x hx
@@ -183,10 +185,10 @@ theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 :=
         · omega
         · exact hnot.2 (by omega)
     rw [hsum_split]
-    have h0_val : OMA.S_oeis_a339210.pentCoeff (p * 0) = 1 := by
+    have h0_val : pentCoeff (p * 0) = 1 := by
       rw [pentCoeff_eq_of_eq (j₀ := 0) (by simp)]
       simp
-    have hk₁_val : OMA.S_oeis_a339210.pentCoeff (p * k₁) = 1 := by
+    have hk₁_val : pentCoeff (p * k₁) = 1 := by
       rw [pentCoeff_eq_of_eq hj₁_pent]
       exact neg_one_pow_even_natAbs hj₁_even
     rw [h0_val, hk₁_val]
@@ -208,9 +210,9 @@ theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 :=
       have hk₁Z : 6 * (k₁ : ℤ) = (p : ℤ) + 1 := by exact_mod_cast hk₁_eq
       omega⟩
     have hsum_split :
-        ∑ k ∈ Finset.range ((p + 1) / 2 + 1), OMA.S_oeis_a339210.pentCoeff (p * k) =
-        OMA.S_oeis_a339210.pentCoeff (p * 0) + OMA.S_oeis_a339210.pentCoeff (p * k₁) := by
-      rw [← Finset.sum_pair (f := fun k => OMA.S_oeis_a339210.pentCoeff (p * k)) (show (0 : ℕ) ≠ k₁ by omega)]
+        ∑ k ∈ Finset.range ((p + 1) / 2 + 1), pentCoeff (p * k) =
+        pentCoeff (p * 0) + pentCoeff (p * k₁) := by
+      rw [← Finset.sum_pair (f := fun k => pentCoeff (p * k)) (show (0 : ℕ) ≠ k₁ by omega)]
       symm
       apply Finset.sum_subset
       · intro x hx
@@ -229,10 +231,10 @@ theorem solve : ∀ p : ℕ, p.Prime → 5 < p → OMA.S_oeis_a339210.a p = 2 :=
         · exact hnot.2 (by omega)
         · omega
     rw [hsum_split]
-    have h0_val : OMA.S_oeis_a339210.pentCoeff (p * 0) = 1 := by
+    have h0_val : pentCoeff (p * 0) = 1 := by
       rw [pentCoeff_eq_of_eq (j₀ := 0) (by simp)]
       simp
-    have hk₁_val : OMA.S_oeis_a339210.pentCoeff (p * k₁) = 1 := by
+    have hk₁_val : pentCoeff (p * k₁) = 1 := by
       rw [pentCoeff_eq_of_eq hj₁_pent]
       exact neg_one_pow_even_natAbs hj₁_even
     rw [h0_val, hk₁_val]

@@ -1,12 +1,10 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H2_R1_H2_R1_H2_R1
 
+/-! Shorter direct proof of the simple-child collision step. -/
+
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H2.R1.H2.R1.H2.R1.H3: if a simple prime r > 11 divided 1+q and 1+s for two distinct simple primes q, s, then r^2 would divide sigma*(n) = 2n (prod_eq_two_mul of reduction Erdos1052.erdos_1052.R1), hence n, contradicting that r is simple.
 
-namespace OMA.P_Erdos1052_simplechild
-
-theorem step : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
-    let P := n.primeFactors.filter fun p => 11 < p ∧ n.factorization p = 1
-    ∀ r ∈ P, ∀ q ∈ P, ∀ s ∈ P, r ∣ 1+q → r ∣ 1+s → q = s := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H2_R1_H2_R1_H2_R1.H3 := by
   intro n hn P r hr q hq s hs hrq hrs
   obtain ⟨hrn, hr11, hr1⟩ := Finset.mem_filter.mp hr
   obtain ⟨hqn, _, hq1⟩ := Finset.mem_filter.mp hq
@@ -29,8 +27,3 @@ theorem step : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
   have h3 : r ^ 2 ∣ n := hcop.dvd_of_dvd_mul_left h2
   have h4 := (Nat.Prime.pow_dvd_iff_le_factorization hrp hn0).mp h3
   omega
-
-end OMA.P_Erdos1052_simplechild
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H2_R1_H2_R1_H2_R1.H3 :=
-  OMA.P_Erdos1052_simplechild.step
