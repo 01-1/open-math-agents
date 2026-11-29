@@ -47,3 +47,5 @@ end OMA.Timo1052Even
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R4.H1 :=
   OMA.Timo1052Even.main_lemma
+
+-- Re-run after the reduction merged upstream.
