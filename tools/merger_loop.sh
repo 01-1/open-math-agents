@@ -303,6 +303,15 @@ scan() {
   done
 }
 list_pending_pulls() {
+  if [[ -f "$ROOT/base/.github/pending-incremental" ]]; then
+    local rc=0
+    python3 -I "$ROOT/base/tools/pending_index.py" "$REPO" "$ROOT" open_all.jsonl || rc=$?
+    case $rc in
+      0) return 0 ;;
+      75) return 1 ;; # A budget pause or an unfinished cold census. Keep the last published feed.
+      *) echo "pending: index unavailable, using the full GitHub listing" >&2 ;;
+    esac
+  fi
   local started=$SECONDS cursor="" next query retry
   local -a page_args
   query='query($owner:String!, $repo:String!, $after:String) {
