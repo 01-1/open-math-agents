@@ -50,3 +50,4 @@ theorem OMA.solution : OMA.R_Andrica_andrica_conjecture_R2.H1 := by
   rw [OMA.AndR2H1.nth_eq (n + 1) (by omega), OMA.AndR2H1.nth_eq n (by omega)]
   obtain ⟨h1, h2⟩ := OMA.AndR2H1.gaps n hn
   exact OMA.AndR2H1.key _ _ h1 h2
+
