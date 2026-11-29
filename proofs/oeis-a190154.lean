@@ -122,48 +122,11 @@ lemma a_eq (n : ℕ) : a n = E (3 * n) := by
 
 lemma E_tri (N : ℕ) : E (N + 18) = 2 * E (N + 15) + 2 * E (N + 12) + 6 * E (N + 9)
     - 3 * E (N + 6) + E N := by
-  have p0 := E_rec N
-  have p1 := E_rec (N + 1)
-  have p2 := E_rec (N + 2)
-  have p3 := E_rec (N + 3)
-  have p4 := E_rec (N + 4)
-  have p5 := E_rec (N + 5)
-  have p6 := E_rec (N + 6)
-  have p7 := E_rec (N + 7)
-  have p8 := E_rec (N + 8)
-  have p9 := E_rec (N + 9)
-  have p10 := E_rec (N + 10)
-  have p11 := E_rec (N + 11)
-  have p12 := E_rec (N + 12)
-  have p13 := E_rec (N + 13)
-  have p14 := E_rec (N + 14)
-  have p15 := E_rec (N + 15)
-  have q0 := O_rec N
-  have q1 := O_rec (N + 1)
-  have q2 := O_rec (N + 2)
-  have q3 := O_rec (N + 3)
-  have q4 := O_rec (N + 4)
-  have q5 := O_rec (N + 5)
-  have q6 := O_rec (N + 6)
-  have q7 := O_rec (N + 7)
-  have q8 := O_rec (N + 8)
-  have q9 := O_rec (N + 9)
-  have q10 := O_rec (N + 10)
-  have q11 := O_rec (N + 11)
-  have q12 := O_rec (N + 12)
-  linarith
+  linarith [E_rec N, E_rec (N + 1), E_rec (N + 2), E_rec (N + 3), E_rec (N + 4), E_rec (N + 5), E_rec (N + 6), E_rec (N + 7), E_rec (N + 8), E_rec (N + 9), E_rec (N + 10), E_rec (N + 11), E_rec (N + 12), E_rec (N + 13), E_rec (N + 14), E_rec (N + 15), O_rec N, O_rec (N + 1), O_rec (N + 2), O_rec (N + 3), O_rec (N + 4), O_rec (N + 5), O_rec (N + 6), O_rec (N + 7), O_rec (N + 8), O_rec (N + 9), O_rec (N + 10), O_rec (N + 11), O_rec (N + 12)]
 
 lemma arec (n : ℕ) : a (n + 6) = 2 * a (n + 5) + 2 * a (n + 4) + 6 * a (n + 3)
     - 3 * a (n + 2) + a n := by
-  simp only [a_eq]
-  have h := E_tri (3 * n)
-  have e6 : 3 * (n + 6) = 3 * n + 18 := by ring
-  have e5 : 3 * (n + 5) = 3 * n + 15 := by ring
-  have e4 : 3 * (n + 4) = 3 * n + 12 := by ring
-  have e3 : 3 * (n + 3) = 3 * n + 9 := by ring
-  have e2 : 3 * (n + 2) = 3 * n + 6 := by ring
-  rw [e6, e5, e4, e3, e2]
-  exact h
+  simpa [a_eq, mul_add] using E_tri (3 * n)
 
 lemma a0 : a 0 = 1 := by decide
 lemma a1 : a 1 = 1 := by decide
