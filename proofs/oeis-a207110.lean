@@ -455,3 +455,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a207110.main := by
       show ¬ (j + 9 - 8 < 1) by omega]
     rw [hr]
     ring
+-- Re-run after the statement or reduction merged upstream.
