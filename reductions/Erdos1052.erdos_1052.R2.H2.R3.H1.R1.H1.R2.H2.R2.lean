@@ -1,5 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R1_H1_R2
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Tactic
 
 /-! For a twice-odd exponent a=2m, the norms of the Gaussian integers
@@ -32,7 +33,7 @@ private lemma norm_period {z : GaussianInt} (hz : z^8 = 16) (t : ℕ) :
     rw [factor]
     simpa [Zsqrtd.norm_def] using (re.mul re).add (im.mul im)
   have heq : ((z^t - 1).norm.natAbs : ℤ) % 3 = ((v-1).norm.natAbs : ℤ) % 3 := by
-    simpa only [GaussianInt.abs_natCast_norm] using congr
+    simpa only [Int.ModEq, GaussianInt.abs_natCast_norm] using congr
   exact_mod_cast heq
 
 private lemma norm_divides {u v : GaussianInt} (h : u ∣ v) :
@@ -56,8 +57,8 @@ theorem oriented_factors : ∃ A B : ℕ → ℕ,
   have nz8 : (-z)^8 = 16 := by decide
   refine ⟨A,B,by decide,by decide,?_,?_⟩
   · intro s t h
-    exact ⟨norm_divides (pow_sub_one_dvd_pow_sub_one (x := z) h),
-      norm_divides (pow_sub_one_dvd_pow_sub_one (x := -z) h)⟩
+    exact ⟨norm_divides (dvd_pow_sub_one_of_dvd (r := z) h),
+      norm_divides (dvd_pow_sub_one_of_dvd (r := -z) h)⟩
   intro t ht
   constructor
   · obtain ⟨n,hn⟩ := ht
