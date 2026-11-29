@@ -56,3 +56,4 @@ theorem leaf : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R2_H2_R4.H1 :
 end ODStep_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R2_H2_R4_H1
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R2_H2_R4.H1 := ODStep_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R2_H2_R4_H1.leaf
+
