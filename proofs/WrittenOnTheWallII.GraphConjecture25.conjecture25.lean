@@ -3,10 +3,9 @@ import Mathlib.Combinatorics.SimpleGraph.Prod
 
 open SimpleGraph Finset
 
-universe u in
-theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture25.conjecture25.{u} := by
+theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture25.conjecture25 := by
   intro h
-  let A := ULift.{u} (Fin 2)
+  let A := ULift (Fin 2)
   let G : SimpleGraph (A × Fin 7) := ⊤ □ ⊤
   let d := (univ.image (distEven G)).min' (univ_nonempty.image _)
   have hh : 2 * (⌈(1 + (d : ℝ)) / 3⌉ : ℝ) ≤ (b G : ℝ) :=
