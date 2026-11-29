@@ -151,7 +151,7 @@ lemma five_forced {a c u : ℕ} {S : Finset ℕ}
   have hqv := Nat.prime_five.factorization_pos_of_dvd (by omega : 1 + q ≠ 0)
     (show 5 ∣ 1 + q by omega)
   have hsum : (1 + q).factorization 5 ≤ ∑ p ∈ S, (1 + p).factorization 5 :=
-    Finset.single_le_sum (fun _ _ => Nat.zero_le _) hq
+    Finset.single_le_sum (f := fun p => (1 + p).factorization 5) (fun _ _ => Nat.zero_le _) hq
   omega
 
 lemma three_forced {a c u : ℕ} {S : Finset ℕ}
@@ -161,7 +161,13 @@ lemma three_forced {a c u : ℕ} {S : Finset ℕ}
     3 ∈ S ∧ ¬ 3 ∣ u ∧ (∀ q ∈ S, q ≠ 5 → q % 3 ≠ 2) := by
   have hbudget := valuation_budget hc hu Nat.prime_three (by decide) h3c hp hbal
   rw [← Finset.add_sum_erase S (fun q : ℕ => (1 + q).factorization 3) h5] at hbudget
-  have h6 : (1 + (5 : ℕ)).factorization 3 = 1 := by decide
+  have h6 : (1 + (5 : ℕ)).factorization 3 = 1 := by
+    have hlo := Nat.prime_three.factorization_pos_of_dvd
+      (by decide : 1 + (5 : ℕ) ≠ 0) (by decide : 3 ∣ 1 + (5 : ℕ))
+    have hhi : ¬ 2 ≤ (1 + (5 : ℕ)).factorization 3 := fun h =>
+      (by decide : ¬ 3 ^ 2 ∣ 1 + (5 : ℕ))
+        ((Nat.prime_three.pow_dvd_iff_le_factorization (by decide)).mpr h)
+    omega
   rw [h6] at hbudget
   have h3 : 3 ∈ S := by
     by_contra hn
@@ -176,7 +182,8 @@ lemma three_forced {a c u : ℕ} {S : Finset ℕ}
     have hqv := Nat.prime_three.factorization_pos_of_dvd (by omega : 1 + q ≠ 0)
       (show 3 ∣ 1 + q by omega)
     have hsum : (1 + q).factorization 3 ≤ ∑ p ∈ S.erase 5, (1 + p).factorization 3 :=
-      Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_erase.mpr ⟨hq5, hq⟩)
+      Finset.single_le_sum (f := fun p => (1 + p).factorization 3) (fun _ _ => Nat.zero_le _)
+        (Finset.mem_erase.mpr ⟨hq5, hq⟩)
     omega
 
 theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1_H1_R2_H2_R1.H2 := by
