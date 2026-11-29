@@ -5,8 +5,8 @@ import OMAStatements.S_oeis_a146126
 
 The source count is a polynomial of degree at most five from width thirteen.
 At high rank certain boundary rows are forced empty, so optional gaps restore
-polynomiality at the threshold. Widths four and five are computed in the
-kernel. Thirteen finite evaluations of the registered board count suffice
+polynomiality at the threshold. Widths four through six are computed in the
+kernel. Twelve finite evaluations of the registered board count suffice
 for both proposed infinite formulas.
 -/
 
@@ -14,8 +14,8 @@ for both proposed infinite formulas.
 # The window-sum-five arrays of Hardin
 
 This reduction uses bounded radius-two connected components of the occupied binary cells.
-Its two inputs are the polynomiality of the separated placement count from width thirteen and fourteen finite
-evaluations. A proof of both inputs with executable checks is available at
+The intermediate argument uses polynomiality from width thirteen and finite values.
+The complete written calculation with executable checks is available at
 https://github.com/Mapika/open-math-agents/tree/6623b45d87044837635cdaaac5919bac710692d3/research/nine-windows-sum-five.
 The earlier A146125 certificate by sobrien032 (upstream PR 44773) handles a related board
 with a different window and uses axis compression. This proof uses the nine windows
@@ -2560,12 +2560,809 @@ private theorem total235 : total = 235 := by decide +kernel
 theorem count_five : OMA.S_oeis_a146126.a 5 = 235 := source_five_total.trans total235
 end SquareWindows.Five
 
+
+
+namespace SquareWindows.Compression.Northwest
+open Finset
+
+private def near (r : ℕ) (j : Fin 2) : Fin (r+4) := ⟨j.val,by omega⟩
+private def far (r : ℕ) (j : Fin 2) : Fin (r+4) := ⟨r+2+j.val,by omega⟩
+
+private def cell {r c} (S : Grid r c) (i : Fin r) (j : Fin c) : ℤ :=
+  if (i,j) ∈ S then 1 else 0
+
+private def scan {r : ℕ} (u : Fin 3) (f : Fin (r+4) → ℤ) : ℤ :=
+  ∑ i, if keep u i then f i else 0
+
+private def block {r c} (S : Grid (r+4) (c+4)) (u v : Fin 3) : ℤ :=
+  scan u (fun i => scan v (cell S i))
+
+private theorem block_card {r c} (S : Grid (r+4) (c+4)) (u v : Fin 3) :
+    block S u v = ((S.filter (fun p => keep u p.1 ∧ keep v p.2)).card : ℤ) := by
+  classical
+  let P (p : Fin (r+4) × Fin (c+4)) := p ∈ S ∧ keep u p.1 ∧ keep v p.2
+  have he : univ.filter P = S.filter (fun p => keep u p.1 ∧ keep v p.2) := by ext p; simp [P]
+  rw [←he,←sum_boole,Fintype.sum_prod_type]
+  unfold block scan cell
+  apply sum_congr rfl
+  intro i _
+  by_cases hi : keep u i
+  · simp only [hi,if_true]
+    apply sum_congr rfl
+    intro j _
+    by_cases hj : keep v j <;> by_cases hm : (i,j)∈S <;> simp [hj,hm]
+  · simp [hi]
+
+private theorem scan_sub {r} (u : Fin 3) (f g : Fin (r+4) → ℤ) :
+    scan u f - scan u g = scan u (fun i => f i-g i) := by
+  unfold scan
+  rw [←sum_sub_distrib]
+  apply sum_congr rfl
+  intro i _
+  split <;> simp_all
+
+theorem scan_step {r} (v : Fin 2) (f : Fin (r+4) → ℤ) :
+    scan v.succ f - scan v.castSucc f = f (far r v) - f (near r v) := by
+  unfold scan
+  rw [←sum_sub_distrib]
+  calc
+    _ = ∑ i, ((if i = far r v then f i else 0) - (if i = near r v then f i else 0)) := by
+      apply sum_congr rfl
+      intro i _
+      simp only [keep,near,far,Fin.ext_iff,Fin.val_castSucc,Fin.val_succ]
+      split_ifs <;> omega
+    _ = _ := by simp [sum_sub_distrib]
+
+private def conditions {r c} (S : Grid (r+4) (c+4)) : Prop :=
+  block S 0 0 = 5 ∧
+  (∀ j : Fin 2, scan 0 (fun i => cell S i (far c j)) = scan 0 (fun i => cell S i (near c j))) ∧
+  (∀ i : Fin 2, scan 0 (cell S (far r i)) = scan 0 (cell S (near r i))) ∧
+  ∀ i j : Fin 2, cell S (far r i) (far c j) + cell S (near r i) (near c j) =
+    cell S (far r i) (near c j) + cell S (near r i) (far c j)
+
+private theorem col_step {r c} (S : Grid (r+4) (c+4)) (u : Fin 3) (j : Fin 2) :
+    block S u j.succ - block S u j.castSucc =
+      scan u (fun i => cell S i (far c j)) - scan u (fun i => cell S i (near c j)) := by
+  unfold block
+  rw [scan_sub,scan_sub]
+  simp only [scan_step]
+
+private theorem row_step {r c} (S : Grid (r+4) (c+4)) (v : Fin 3) (i : Fin 2) :
+    block S i.succ v - block S i.castSucc v =
+      scan v (cell S (far r i)) - scan v (cell S (near r i)) := scan_step i _
+
+private theorem mixed_step {r c} (S : Grid (r+4) (c+4)) (i j : Fin 2) :
+    (block S i.succ j.succ - block S i.succ j.castSucc) -
+      (block S i.castSucc j.succ - block S i.castSucc j.castSucc) =
+    (cell S (far r i) (far c j) - cell S (near r i) (far c j)) -
+      (cell S (far r i) (near c j) - cell S (near r i) (near c j)) := by
+  rw [col_step,col_step,sub_sub_sub_comm,scan_step,scan_step]
+
+theorem blocks_iff {r c} (S : Grid (r+4) (c+4)) : Blocks S ↔ conditions S := by
+  have hb : Blocks S ↔ ∀ u v, block S u v = 5 := by
+    unfold Blocks
+    simp only [block_card]
+    norm_cast
+  rw [hb]
+  constructor
+  · intro h
+    refine ⟨h 0 0, ?_, ?_, ?_⟩
+    · intro j
+      have ht := col_step S 0 j
+      rw [h,h] at ht
+      omega
+    · intro i
+      have ht := row_step S 0 i
+      rw [h,h] at ht
+      omega
+    · intro i j
+      have ht := mixed_step S i j
+      rw [h,h,h,h] at ht
+      omega
+  · rintro ⟨h0,hE,hS,hC⟩
+    have col0 (j : Fin 2) : block S 0 j.succ = block S 0 j.castSucc := by
+      have ht := col_step S 0 j
+      rw [hE] at ht
+      omega
+    have row0 (i : Fin 2) : block S i.succ 0 = block S i.castSucc 0 := by
+      have ht := row_step S 0 i
+      rw [hS] at ht
+      omega
+    have step (u : Fin 3) (j : Fin 2) : block S u j.succ = block S u j.castSucc := by
+      induction u using Fin.induction with
+      | zero => exact col0 j
+      | succ i ih =>
+        have ht := mixed_step S i j
+        have hc := hC i j
+        omega
+    intro u v
+    have root (i : Fin 3) : block S i 0 = 5 := by
+      induction i using Fin.induction with
+      | zero => exact h0
+      | succ i ih => exact (row0 i).trans ih
+    induction v using Fin.induction with
+    | zero => exact root u
+    | succ j ih => exact (step u j).trans ih
+
+
+private abbrev lead {r : ℕ} (i : Fin (r+2)) : Fin (r+4) := i.castAdd 2
+private abbrev headIndex (r : ℕ) (i : Fin 2) : Fin (r+2) := ⟨i.val,by omega⟩
+
+theorem scan_zero {r : ℕ} (f : Fin (r+4) → ℤ) : scan 0 f = ∑ i : Fin (r+2), f (lead i) := by
+  unfold scan
+  rw [Fin.sum_univ_add (a:=r+2) (b:=2)]
+  have hl (i : Fin (r+2)) : keep (0:Fin 3) (i.castAdd 2) := by
+    simp only [keep,Fin.val_zero,zero_le,Fin.val_castAdd,Nat.sub_zero,true_and]; omega
+  have hr (i : Fin 2) : ¬keep (0:Fin 3) (i.natAdd (r+2)) := by
+    simp only [keep,Fin.val_zero,zero_le,Fin.val_natAdd,Nat.sub_zero,true_and]; omega
+  simp [hl,hr]
+
+private structure Data (r c : ℕ) where
+  core : Grid (r+2) (c+2)
+  east : Fin 2 → Finset (Fin (r+2))
+  south : Fin 2 → Finset (Fin (c+2))
+  deriving DecidableEq
+
+private def encode {r c} (S : Grid (r+4) (c+4)) : Data r c where
+  core := univ.filter (fun p => (lead p.1,lead p.2) ∈ S)
+  east j := univ.filter (fun i => (lead i,far c j) ∈ S)
+  south i := univ.filter (fun j => (far r i,lead j) ∈ S)
+
+private def bit {α : Type*} [DecidableEq α] (s : Finset α) (i : α) : ℤ :=
+  if i ∈ s then 1 else 0
+
+private def corner {r c} (d : Data r c) (i j : Fin 2) : ℤ :=
+  bit (d.south i) (headIndex c j) + bit (d.east j) (headIndex r i) -
+    bit d.core (headIndex r i,headIndex c j)
+
+private def entry {r c} (d : Data r c) (i : Fin (r+4)) (j : Fin (c+4)) : ℤ :=
+  Fin.addCases (m:=r+2) (n:=2)
+    (fun i => Fin.addCases (m:=c+2) (n:=2) (fun j => bit d.core (i,j)) (fun j => bit (d.east j) i) j)
+    (fun i => Fin.addCases (m:=c+2) (n:=2) (bit (d.south i)) (corner d i) j) i
+
+private def decode {r c} (d : Data r c) : Grid (r+4) (c+4) :=
+  univ.filter (fun p => entry d p.1 p.2 = 1)
+
+private theorem far_natAdd {r} (i : Fin 2) : far r i = i.natAdd (r+2) := rfl
+private theorem near_lead {r} (i : Fin 2) : near r i = lead (headIndex r i) := rfl
+
+private theorem bit_eq_one {α : Type*} [DecidableEq α] (s : Finset α) (i : α) :
+    bit s i = 1 ↔ i ∈ s := by simp [bit]
+
+private theorem mem_decode {r c} (d : Data r c) (x : Fin (r+4)) (y : Fin (c+4)) :
+    (x,y) ∈ decode d ↔ entry d x y = 1 := by
+  exact mem_filter.trans (and_iff_right (mem_univ _))
+
+theorem encode_decode {r c} (d : Data r c) : encode (decode d) = d := by
+  cases d with
+  | mk core east south =>
+    unfold encode
+    congr 1
+    · apply Finset.ext
+      rintro ⟨x,y⟩
+      rw [mem_filter, and_iff_right (mem_univ _), mem_decode]
+      simpa only [entry,lead,Fin.addCases_left] using bit_eq_one core (x,y)
+    · funext j
+      apply Finset.ext
+      intro i
+      rw [mem_filter, and_iff_right (mem_univ _), mem_decode]
+      simpa only [entry,lead,far_natAdd,Fin.addCases_left,Fin.addCases_right] using bit_eq_one (east j) i
+    · funext i
+      apply Finset.ext
+      intro j
+      rw [mem_filter, and_iff_right (mem_univ _), mem_decode]
+      simpa only [entry,lead,far_natAdd,Fin.addCases_left,Fin.addCases_right] using bit_eq_one (south i) j
+
+private theorem read_core {r c} (S : Grid (r+4) (c+4)) (i : Fin (r+2)) (j : Fin (c+2)) :
+    bit (encode S).core (i,j) = cell S (lead i) (lead j) := by simp [encode,bit,cell]
+private theorem read_east {r c} (S : Grid (r+4) (c+4)) (i : Fin (r+2)) (j : Fin 2) :
+    bit ((encode S).east j) i = cell S (lead i) (far c j) := by simp [encode,bit,cell]
+private theorem read_south {r c} (S : Grid (r+4) (c+4)) (i : Fin 2) (j : Fin (c+2)) :
+    bit ((encode S).south i) j = cell S (far r i) (lead j) := by simp [encode,bit,cell]
+
+private theorem cell_binary {r c} (S : Grid r c) (i : Fin r) (j : Fin c) :
+    cell S i j = 0 ∨ cell S i j = 1 := by unfold cell; split <;> simp
+
+private theorem corner_spec {r c} (S : Grid (r+4) (c+4)) (h : Blocks S) (i j : Fin 2) :
+    corner (encode S) i j = cell S (far r i) (far c j) := by
+  have hc := ((blocks_iff S).mp h).2.2.2 i j
+  simp only [corner,read_east,read_south,read_core,←near_lead]
+  omega
+
+theorem decode_encode {r c} (S : Grid (r+4) (c+4)) (h : Blocks S) : decode (encode S) = S := by
+  ext ⟨x,y⟩
+  have eq : entry (encode S) x y = cell S x y := by
+    induction x using Fin.addCases (m:=r+2) (n:=2) with
+    | left i =>
+      induction y using Fin.addCases (m:=c+2) (n:=2) with
+      | left j => simpa only [entry,Fin.addCases_left] using read_core S i j
+      | right j => simpa only [entry,Fin.addCases_left,Fin.addCases_right] using (far_natAdd j ▸ read_east S i j)
+    | right i =>
+      induction y using Fin.addCases (m:=c+2) (n:=2) with
+      | left j => simpa only [entry,Fin.addCases_left,Fin.addCases_right] using (far_natAdd i ▸ read_south S i j)
+      | right j => simpa only [entry,Fin.addCases_right] using (by simpa only [far_natAdd] using corner_spec S h i j : corner (encode S) i j = cell S (i.natAdd (r+2)) (j.natAdd (c+2)))
+  simp [decode,eq,cell]
+
+private def coreColumn {r c} (d : Data r c) (j : Fin 2) : Finset (Fin (r+2)) :=
+  univ.filter (fun i => (i,headIndex c j) ∈ d.core)
+private def coreRow {r c} (d : Data r c) (i : Fin 2) : Finset (Fin (c+2)) :=
+  univ.filter (fun j => (headIndex r i,j) ∈ d.core)
+
+/-- The finite choices are a core of exactly five cells; each boundary strip
+is chosen among subsets with the prescribed popcount. Only the four forced
+corner values need to be checked after those choices. -/
+private def Admissible {r c} (d : Data r c) : Prop :=
+  d.core ∈ univ.powersetCard 5 ∧
+  (∀ j, d.east j ∈ univ.powersetCard (coreColumn d j).card) ∧
+  (∀ i, d.south i ∈ univ.powersetCard (coreRow d i).card) ∧
+  ∀ i j, corner d i j = 0 ∨ corner d i j = 1
+
+private theorem sum_bits {α : Type*} [Fintype α] [DecidableEq α] (s : Finset α) :
+    ∑ i, bit s i = (s.card:ℤ) := by simp [bit]
+
+private theorem nw_core {r c} (S : Grid (r+4) (c+4)) :
+    block S 0 0 = ((encode S).core.card:ℤ) := by
+  rw [block,scan_zero]
+  simp_rw [scan_zero,←read_core]
+  rw [← Fintype.sum_prod_type (fun p => bit (encode S).core p),sum_bits]
+
+private theorem east_edge {r c} (S : Grid (r+4) (c+4)) (j : Fin 2) :
+    scan 0 (fun i => cell S i (far c j)) = ((encode S).east j).card ∧
+    scan 0 (fun i => cell S i (near c j)) = (coreColumn (encode S) j).card := by
+  constructor
+  · rw [scan_zero]; simp_rw [←read_east]; exact sum_bits _
+  · rw [scan_zero,near_lead]; simp_rw [←read_core]
+    simp [bit,coreColumn]
+
+private theorem south_edge {r c} (S : Grid (r+4) (c+4)) (i : Fin 2) :
+    scan 0 (cell S (far r i)) = ((encode S).south i).card ∧
+    scan 0 (cell S (near r i)) = (coreRow (encode S) i).card := by
+  constructor
+  · rw [scan_zero]; simp_rw [←read_south]; exact sum_bits _
+  · rw [scan_zero,near_lead]; simp_rw [←read_core]
+    simp [bit,coreRow]
+
+theorem admissible_encode {r c} (S : Grid (r+4) (c+4)) (h : Blocks S) : Admissible (encode S) := by
+  obtain ⟨hn,he,hs,_⟩ := (blocks_iff S).mp h
+  refine ⟨mem_powersetCard.mpr ⟨subset_univ _,?_⟩, ?_, ?_, ?_⟩
+  · rw [nw_core] at hn
+    exact_mod_cast hn
+  · intro j
+    apply mem_powersetCard.mpr
+    refine ⟨subset_univ _,?_⟩
+    have hx := he j
+    rw [(east_edge S j).1,(east_edge S j).2] at hx
+    exact_mod_cast hx
+  · intro i
+    apply mem_powersetCard.mpr
+    refine ⟨subset_univ _,?_⟩
+    have hx := hs i
+    rw [(south_edge S i).1,(south_edge S i).2] at hx
+    exact_mod_cast hx
+  · intro i j
+    rw [corner_spec S h]
+    exact cell_binary _ _ _
+
+theorem blocks_decode {r c} (d : Data r c) (h : Admissible d) : Blocks (decode d) := by
+  obtain ⟨hn,he,hs,hc⟩ := h
+  apply (blocks_iff _).mpr
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [nw_core,encode_decode]
+    exact_mod_cast (mem_powersetCard.mp hn).2
+  · intro j
+    rw [(east_edge _ _).1,(east_edge _ _).2,encode_decode]
+    exact_mod_cast (mem_powersetCard.mp (he j)).2
+  · intro i
+    rw [(south_edge _ _).1,(south_edge _ _).2,encode_decode]
+    exact_mod_cast (mem_powersetCard.mp (hs i)).2
+  · intro i j
+    have hval : cell (decode d) (far r i) (far c j) = corner d i j := by
+      simp only [cell,mem_decode,far_natAdd]
+      simp only [entry,Fin.addCases_right]
+      rcases hc i j with h | h <;> simp [h]
+    have corner_read := congrArg (fun t => corner t i j) (encode_decode d)
+    change corner (encode (decode d)) i j = corner d i j at corner_read
+    simp only [corner,read_south,read_east,read_core,←near_lead] at corner_read
+    rw [hval]
+    unfold corner
+    linarith
+
+private def blocksEquiv (r c : ℕ) :
+    {S : Grid (r+4) (c+4) // Blocks S} ≃ {d : Data r c // Admissible d} where
+  toFun S := ⟨encode S.val,admissible_encode S.val S.prop⟩
+  invFun d := ⟨decode d.val,blocks_decode d.val d.prop⟩
+  left_inv S := Subtype.ext (decode_encode S.val S.prop)
+  right_inv d := Subtype.ext (encode_decode d.val)
+
+
+/-- Enumerate the five-element cores, then the two sets of independent
+equal-popcount boundary strips, with a final four-cell feasibility test. -/
+private def candidates (r c : ℕ) : Finset (Data r c) :=
+  (univ.powersetCard 5).biUnion fun core : Grid (r+2) (c+2) =>
+    let seed : Data r c := ⟨core,fun _ => ∅,fun _ => ∅⟩
+    let east := Fintype.piFinset (fun j : Fin 2 =>
+      univ.powersetCard (coreColumn seed j).card)
+    let south := Fintype.piFinset (fun i : Fin 2 =>
+      univ.powersetCard (coreRow seed i).card)
+    ((east ×ˢ south).image (fun p => (⟨core,p.1,p.2⟩: Data r c))).filter
+      (fun d => ∀ i j, corner d i j = 0 ∨ corner d i j = 1)
+
+theorem mem_candidates {r c} (d : Data r c) : d ∈ candidates r c ↔ Admissible d := by
+  unfold candidates
+  simp only [mem_biUnion,mem_filter,mem_image,mem_product,Fintype.mem_piFinset]
+  constructor
+  · rintro ⟨core,hCore,⟨⟨east,south⟩,⟨hE,hS⟩,rfl⟩,hC⟩
+    exact ⟨hCore,hE,hS,hC⟩
+  · rintro ⟨hCore,hE,hS,hC⟩
+    exact ⟨d.core,hCore,⟨(d.east,d.south),⟨hE,hS⟩,rfl⟩,hC⟩
+
+theorem shape_sum {M : Type*} [AddCommMonoid M] (r c : ℕ)
+    (w : Grid (r+4) (c+4) → M) :
+    ∑ S ∈ Shapes r c, w S =
+      ∑ d ∈ candidates r c, if FullInterior (decode d) then w (decode d) else 0 := by
+  let accepted := (candidates r c).filter (fun d => FullInterior (decode d))
+  rw [←sum_filter]
+  change _ = ∑ d ∈ accepted, w (decode d)
+  apply sum_bij' (fun S _ => encode S) (fun d _ => decode d)
+  · intro S hs
+    obtain ⟨hf,hb⟩ := (mem_filter.mp hs).2
+    exact mem_filter.mpr ⟨(mem_candidates _).mpr (admissible_encode S hb),by rwa [decode_encode S hb]⟩
+  · intro d hd
+    obtain ⟨hD,hF⟩ := mem_filter.mp hd
+    exact mem_filter.mpr ⟨mem_univ _,hF,blocks_decode d ((mem_candidates _).mp hD)⟩
+  · intro S hs
+    exact decode_encode S (mem_filter.mp hs).2.2
+  · intro d _
+    exact encode_decode d
+  · intro S hs
+    rw [decode_encode S (mem_filter.mp hs).2.2]
+
+end SquareWindows.Compression.Northwest
+
+namespace NWSix.Fast
+private abbrev Four := Fin 16
+private def one (v j : ℕ) : ℕ := (v >>> j) &&& 1
+private def line (a b j : ℕ) := one a j + 2*one b j
+private def weight (a : ℕ) := one a 0 + one a 1 + one a 2 + one a 3
+private def masks (k : ℕ) : List ℕ := (List.range 16).filter fun a => weight a == k
+private def badH (v : ℕ) := ((v ^^^ (v <<< 1)) ||| 1) &&& ((v ^^^ (v >>> 1)) ||| 32) &&& 63
+private def edgeOK (x y : ℕ) := (badH x &&& (x ^^^ y)) == 0
+private def middleOK (x y z : ℕ) := (badH y &&& (y ^^^ x) &&& (y ^^^ z)) == 0
+private def bottomOK (core east south : ℕ) :=
+  ((((east ^^^ south) ^^^ 3) &&& (south ^^^ core)) &&& 3) == 0
+private def lower (core east south : ℕ) := south + 16*((core ^^^ east ^^^ south) &&& 3)
+
+private def bottom (a b x2 x3 e0 e1 s0 s1 : ℕ) : ℕ :=
+  if bottomOK a e0 s0 && bottomOK b e1 s1 then
+    let y0 := lower a e0 s0
+    let y1 := lower b e1 s1
+    (middleOK x2 x3 y0 && middleOK x3 y0 y1 && edgeOK y1 y0).toNat
+  else 0
+
+private def top (a b c d e f : ℕ) : ℕ :=
+  let E := line e f
+  let x0 := a + 16*E 0
+  let x1 := b + 16*E 1
+  let x2 := c + 16*E 2
+  let x3 := d + 16*E 3
+  if edgeOK x0 x1 && middleOK x0 x1 x2 && middleOK x1 x2 x3 then
+    ((masks (weight a)).map fun s0 =>
+      ((masks (weight b)).map fun s1 => bottom a b x2 x3 (E 0) (E 1) s0 s1).sum).sum
+  else 0
+
+private def core (a b c d : ℕ) : ℕ :=
+  let col (j : ℕ) := one a j + one b j + one c j + one d j
+  ((masks (col 0)).map fun e =>
+    ((masks (col 1)).map fun f => top a b c d e f).sum).sum
+
+private def contrib (a b : ℕ) : ℕ :=
+  ((List.range 16).map fun c =>
+    ((List.range 16).map fun d =>
+      if weight a + weight b + weight c + weight d = 5 then core a b c d else 0).sum).sum
+
+private def total : ℕ := ((List.range 16).map (fun a => ((List.range 16).map (contrib a)).sum)).sum
+end NWSix.Fast
+
+namespace NWSix.Fast
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem total_eq : total = 9716 := by decide +kernel
+end NWSix.Fast
+
+namespace NWSix
+open Finset SquareWindows.Compression.Northwest
+open SquareWindows.Compression
+open Fast
+private abbrev Raw := Four × Four × Four × Four × Four × Four × Four × Four
+private def slice (x : Four) : Finset (Fin 4) := univ.filter (fun j => one x j = 1)
+private theorem slice_bij : Function.Bijective slice := by
+  constructor
+  · exact (by decide +kernel : ∀ x y : Four, slice x=slice y → x=y)
+  · exact (by decide +kernel : ∀ s : Finset (Fin 4), ∃ x : Four, slice x=s)
+private def pack (A : Fin 4 → Four) (e s : Fin 2 → Four) : Data 2 2 where
+  core := univ.filter (fun p => p.2 ∈ slice (A p.1))
+  east j := slice (e j)
+  south i := slice (s i)
+private def toData : Raw → Data 2 2
+  | (a,b,c,d,e,f,g,h) => pack ![a,b,c,d] ![e,f] ![g,h]
+
+private theorem pack_inj {A B : Fin 4 → Four} {e f g h : Fin 2 → Four}
+    (hp : pack A e g = pack B f h) : A=B ∧ e=f ∧ g=h := by
+  have hcore := congrArg Data.core hp
+  have he := congrArg Data.east hp
+  have hg := congrArg Data.south hp
+  refine ⟨?_,funext (fun i => slice_bij.1 (congrFun he i)),
+    funext (fun i => slice_bij.1 (congrFun hg i))⟩
+  funext i; apply slice_bij.1; ext j
+  have eq : (i,j) ∈ (pack A e g).core ↔ (i,j) ∈ (pack B f h).core := by rw [hcore]
+  simpa [pack] using eq
+
+theorem toData_bij : Function.Bijective toData := by
+  constructor
+  · rintro ⟨a,b,c,d,e,f,g,h⟩ ⟨a',b',c',d',e',f',g',h'⟩ he
+    obtain ⟨hA,hE,hS⟩ := pack_inj he
+    have l0 := congrFun hA 0
+    have l1 := congrFun hA 1
+    have l2 := congrFun hA 2
+    have l3 := congrFun hA 3
+    have q0 := congrFun hE 0
+    have q1 := congrFun hE 1
+    have t0 := congrFun hS 0
+    have t1 := congrFun hS 1
+    simp_all [Matrix.cons_val]
+  · intro D
+    let row (i : Fin 4) := univ.filter (fun j => (i,j) ∈ D.core)
+    choose A hA using (fun i => slice_bij.2 (row i))
+    choose E hE using (fun j => slice_bij.2 (D.east j))
+    choose S hS using (fun i => slice_bij.2 (D.south i))
+    refine ⟨(A 0,A 1,A 2,A 3,E 0,E 1,S 0,S 1), ?_⟩
+    have ha : ![A 0,A 1,A 2,A 3] = A := by funext i; fin_cases i <;> rfl
+    have he : ![E 0,E 1] = E := by funext i; fin_cases i <;> rfl
+    have hs : ![S 0,S 1] = S := by funext i; fin_cases i <;> rfl
+    change pack _ _ _ = D
+    rw [ha,he,hs]
+    cases D with
+    | mk core east south =>
+      unfold pack
+      congr 1
+      · ext p; simp [hA,row]
+      · exact funext hE
+      · exact funext hS
+
+private def win (X : Raw) := Admissible (toData X) ∧ SquareWindows.goodNeighbours (decode (toData X))
+
+theorem source_six_card : OMA.S_oeis_a146126.a 6 = Nat.card {X : Raw // win X} := by
+  rw [SquareWindows.source_binary_count (by decide : 4≤6)]
+  let equiv := Equiv.ofBijective toData toData_bij
+  let e : {d : Data 2 2 // Admissible d ∧ SquareWindows.goodNeighbours (decode d)} ≃
+      {S : Grid 6 6 // SquareWindows.validMask S} :=
+    { toFun := fun d => ⟨decode d.val,(block_iff (by decide) _).mp (blocks_decode _ d.prop.1),d.prop.2⟩
+      invFun := fun S =>
+        have hb : Blocks S.val := (block_iff (by decide) _).mpr S.prop.1
+        ⟨encode S.val,admissible_encode _ hb,by rw [decode_encode _ hb]; exact S.prop.2⟩
+      left_inv := fun d => Subtype.ext (encode_decode d.val)
+      right_inv := fun S => Subtype.ext (decode_encode _ ((block_iff (by decide) _).mpr S.prop.1)) }
+  exact Nat.card_congr (e.symm.trans ((equiv.subtypeEquiv (fun X => (Iff.rfl :
+    win X ↔ Admissible (toData X) ∧ SquareWindows.goodNeighbours (decode (toData X))))).symm))
+
+end NWSix
+
+namespace NWSix
+open SquareWindows OMA.S_oeis_a146126 Fast
+private def Horiz (x : ℕ) (j : Fin 6) : Prop :=
+  ∃ k : Fin 6, (k.val+1=j.val ∨ j.val+1=k.val) ∧ x.testBit k = x.testBit j
+private instance (x : ℕ) (j : Fin 6) : Decidable (Horiz x j) := by unfold Horiz; infer_instance
+private theorem badH_ok (x : Fin 64) (j : Fin 6) :
+    (badH x).testBit j = false ↔ Horiz x j :=
+  (by decide +kernel : ∀ (x : Fin 64) (j : Fin 6), (badH x).testBit j = false ↔ Horiz x j) x j
+private theorem small_zero (v : ℕ) (hv : v<64) : v=0 ↔ ∀ j : Fin 6, v.testBit j = false := by
+  constructor
+  · rintro rfl; simp
+  · intro h
+    apply Nat.eq_of_testBit_eq
+    intro j
+    rw [Nat.zero_testBit]
+    by_cases hj : j<6
+    · exact h ⟨j,hj⟩
+    · apply Nat.testBit_lt_two_pow
+      exact lt_of_lt_of_le hv (show 2^6 ≤ 2^j from Nat.pow_le_pow_right (by decide) (by omega))
+private theorem badH_lt (x : ℕ) : badH x < 64 := lt_of_le_of_lt Nat.and_le_right (by decide)
+
+private theorem middle_iff (x y z : Fin 64) : middleOK x y z = true ↔
+    ∀ j : Fin 6, Horiz y j ∨ y.val.testBit j = x.val.testBit j ∨ y.val.testBit j = z.val.testBit j := by
+  rw [middleOK,beq_iff_eq,small_zero _ ((lt_of_le_of_lt Nat.and_le_left
+    (lt_of_le_of_lt Nat.and_le_left (badH_lt y))))]
+  apply forall_congr'; intro j
+  rw [←badH_ok]
+  simp only [Nat.testBit_and,Nat.testBit_xor]
+  cases (badH y).testBit j <;> cases y.val.testBit j <;> cases x.val.testBit j <;>
+    cases z.val.testBit j <;> decide
+
+private theorem edge_iff (x y : Fin 64) : edgeOK x y = true ↔
+    ∀ j : Fin 6, Horiz x j ∨ x.val.testBit j = y.val.testBit j := by
+  rw [edgeOK,beq_iff_eq,small_zero _ (lt_of_le_of_lt Nat.and_le_left (badH_lt x))]
+  apply forall_congr'; intro j
+  rw [←badH_ok]
+  simp only [Nat.testBit_and,Nat.testBit_xor]
+  cases (badH x).testBit j <;> cases x.val.testBit j <;> cases y.val.testBit j <;> decide
+
+private def rowsOK (w : Fin 6 → Fin 64) : Bool :=
+  edgeOK (w 0) (w 1) && middleOK (w 0) (w 1) (w 2) && middleOK (w 1) (w 2) (w 3) &&
+  middleOK (w 2) (w 3) (w 4) && middleOK (w 3) (w 4) (w 5) && edgeOK (w 5) (w 4)
+
+theorem rowsOK_iff (w : Fin 6 → Fin 64) (S : Finset (Point 6))
+    (mem : ∀ i j, ((i,j)∈S) ↔ (w i).val.testBit j.val = true) :
+    rowsOK w = true ↔ goodNeighbours S := by
+  have eqv (i k : Fin 6) (j : Fin 6) :
+      ((w i).val.testBit j.val = (w k).val.testBit j.val) ↔ ((k,j)∈S ↔ (i,j)∈S) := by
+    rw [mem,mem]; cases (w i).val.testBit j.val <;> cases (w k).val.testBit j.val <;> decide
+  have row (i j : Fin 6) :
+      (∃ q, Adj (i,j) q ∧ (q∈S ↔ (i,j)∈S)) ↔
+        Horiz (w i) j ∨ (∃ k : Fin 6, (i.val+1=k.val ∨ k.val+1=i.val) ∧
+          (w i).val.testBit j.val=(w k).val.testBit j.val) := by
+    constructor
+    · rintro ⟨⟨u,v⟩,h,hh⟩
+      rcases h with ⟨rfl,ha⟩ | ⟨rfl,ha⟩
+      · left
+        refine ⟨v,ha.symm,?_⟩
+        rw [mem,mem] at hh
+        simpa using hh
+      · exact Or.inr ⟨u,ha,(eqv _ _ _).mpr hh⟩
+    · rintro (⟨v,ha,heq⟩ | ⟨k,ha,heq⟩)
+      · refine ⟨(i,v),Or.inl ⟨rfl,ha.symm⟩,?_⟩
+        rw [mem,mem,heq]
+      · exact ⟨(k,j),Or.inr ⟨rfl,ha⟩,(eqv _ _ _).mp heq⟩
+  change _ ↔ ∀ p : Point 6, _
+  simp only [rowsOK,Bool.and_eq_true,middle_iff,edge_iff,Prod.forall,row]
+  let W (i : Fin 6) := ∀ j : Fin 6, Horiz (w i) j ∨ ∃ k : Fin 6,
+    (i.val+1=k.val ∨ k.val+1=i.val) ∧ (w i).val.testBit j.val=(w k).val.testBit j.val
+  change _ ↔ ∀ i, W i
+  have all : (∀ i, W i) ↔ W 0 ∧ W 1 ∧ W 2 ∧ W 3 ∧ W 4 ∧ W 5 := by
+    constructor
+    · intro h; exact ⟨h _,h _,h _,h _,h _,h _⟩
+    · rintro ⟨h0,h1,h2,h3,h4,h5⟩ i; fin_cases i <;> assumption
+  rw [all]
+  unfold W
+  simp only [Fin.exists_fin_succ,Fin.val_zero,Fin.val_succ,Fin.isValue]
+  norm_num
+  tauto
+
+end NWSix
+
+namespace NWSix
+open Finset SquareWindows.Compression.Northwest SquareWindows.Compression Fast
+private theorem value4 (x : Four) (j : Fin 4) : bit (slice x) j = (one x j:ℤ) :=
+  (by decide : ∀ (x : Four) (j : Fin 4), bit (slice x) j = (one x j:ℤ)) x j
+private theorem card4 (x : Four) : (slice x).card = weight x :=
+  (by decide +kernel : ∀ x : Four, (slice x).card = weight x) x
+private theorem valCore (A) (E S : Fin 2 → Four) (i j : Fin 4) :
+    bit (pack A E S).core (i,j) = (one (A i) j:ℤ) := by
+  simpa [pack,bit] using value4 (A i) j
+private theorem core_card (A) (E S : Fin 2 → Four) :
+    (pack A E S).core.card = ∑ i, weight (A i) := by
+  change (univ.filter (fun p : Fin 4 × Fin 4 => p.2 ∈ slice (A p.1))).card = _
+  rw [card_filter,Fintype.sum_prod_type]
+  apply sum_congr rfl
+  intro i _
+  simp [card4]
+private theorem col_card (A) (E S : Fin 2 → Four) (j : Fin 2) :
+    (coreColumn (pack A E S) j).card = ∑ i, one (A i) j := by
+  unfold coreColumn
+  rw [card_filter]
+  apply sum_congr rfl
+  intro i _
+  have h : (if headIndex 2 j ∈ slice (A i) then 1 else 0 : ℤ) = (one (A i) j:ℤ) :=
+    value4 _ _
+  norm_cast at h
+  simpa [pack] using h
+private theorem row_card (A) (E S : Fin 2 → Four) (i : Fin 2) :
+    (coreRow (pack A E S) i).card = weight (A (headIndex 2 i)) := by
+  rw [← card4]
+  congr 1
+  ext j
+  simp [coreRow,pack]
+
+private def pairMask (e f : Four) (i : Fin 4) : Fin 4 :=
+  ⟨line e f i,(by decide : ∀ (a b : Four) (j : Fin 4), line a b j < 4) e f i⟩
+
+private theorem pair_bit (E : Fin 2 → Four) (i : Fin 4) (j : Fin 2) :
+    one (pairMask (E 0) (E 1) i) j = one (E j) i := by
+  have t : ∀ (e f : Four) (i : Fin 4) (j : Fin 2), one (pairMask e f i) j = one (![e,f] j) i := by decide +kernel
+  have he : ![E 0,E 1] = E := by funext j; fin_cases j <;> rfl
+  simpa only [he] using t (E 0) (E 1) i j
+
+private def cornerNum (a : Four) (e : Fin 4) (s : Four) (j : Fin 2) : ℤ :=
+  (one s j:ℤ) + one e j - one a j
+
+private theorem corner_num (A) (E S : Fin 2 → Four) (i j : Fin 2) :
+    corner (pack A E S) i j =
+      cornerNum (A (headIndex 2 i)) (pairMask (E 0) (E 1) (headIndex 2 i)) (S i) j := by
+  simp only [corner,cornerNum,pair_bit,valCore]
+  change bit (slice (S i)) _ + bit (slice (E j)) _ - _ = _
+  rw [value4,value4]
+
+private theorem bottom_iff (a s : Four) (e : Fin 4) :
+    bottomOK a e s = true ↔ ∀ j, cornerNum a e s j=0 ∨ cornerNum a e s j=1 :=
+  (by decide +kernel : ∀ (a s : Four) (e : Fin 4), bottomOK a e s = true ↔
+    ∀ j, cornerNum a e s j=0 ∨ cornerNum a e s j=1) a s e
+
+private def admissibleP (A : Fin 4 → Four) (E S : Fin 2 → Four) : Prop :=
+  (∑ i, weight (A i))=5 ∧ (∀ j, weight (E j) = ∑ i, one (A i) j) ∧
+  (∀ i, weight (S i) = weight (A (headIndex 2 i))) ∧
+  ∀ i, bottomOK (A (headIndex 2 i)) (pairMask (E 0) (E 1) (headIndex 2 i)) (S i) = true
+
+theorem admissible_iff (A) (E S : Fin 2 → Four) :
+    Admissible (pack A E S) ↔ admissibleP A E S := by
+  simp only [Admissible,admissibleP,mem_powersetCard,subset_univ,true_and,core_card,col_card,
+    row_card,corner_num,bottom_iff]
+  change (_ ∧ (∀ j, (slice (E j)).card=_) ∧ (∀ i, (slice (S i)).card=_) ∧ _) ↔ _
+  simp only [card4]
+
+private def upper (a : Four) (e : Fin 4) : Fin 64 := ⟨a.val+16*e.val,by omega⟩
+private def lowMask (a : Four) (e : Fin 4) (s : Four) : Fin 64 :=
+  ⟨lower a e s,(by decide +kernel : ∀ (a : Four) (e : Fin 4) (s : Four), lower a e s < 64) a e s⟩
+
+private theorem upper_left (a : Four) (e : Fin 4) (j : Fin 4) :
+    (upper a e).val.testBit j = true ↔ (one a j:ℤ)=1 :=
+  by revert a e j; decide +kernel
+private theorem upper_right (a : Four) (e : Fin 4) (j : Fin 2) :
+    (upper a e).val.testBit (4+j.val) = true ↔ (one e j:ℤ)=1 :=
+  by revert a e j; decide +kernel
+private theorem lower_left (a : Four) (e : Fin 4) (s : Four) (j : Fin 4) :
+    (lowMask a e s).val.testBit j = true ↔ (one s j:ℤ)=1 :=
+  by revert a e s j; decide +kernel
+private theorem lower_right (a : Four) (e : Fin 4) (s : Four) (j : Fin 2)
+    (h : bottomOK a e s = true) :
+    (lowMask a e s).val.testBit (4+j.val) = true ↔ cornerNum a e s j=1 :=
+  by revert a e s j; decide +kernel
+
+private def rowMasks (A : Fin 4 → Four) (E S : Fin 2 → Four) : Fin 6 → Fin 64 :=
+  fun k => Fin.addCases (motive:=fun _ => Fin 64) (fun i => upper (A i) (pairMask (E 0) (E 1) i))
+    (fun i => lowMask (A (headIndex 2 i)) (pairMask (E 0) (E 1) (headIndex 2 i)) (S i)) k
+
+theorem decode_rows (A) (E S : Fin 2 → Four) (h : admissibleP A E S) (i j : Fin 6) :
+    (i,j) ∈ decode (pack A E S) ↔ (rowMasks A E S i).val.testBit j.val = true := by
+  change (i,j) ∈ univ.filter _ ↔ _
+  rw [mem_filter,and_iff_right (mem_univ _)]
+  induction i using Fin.addCases (m:=4) (n:=2) with
+  | left i =>
+    induction j using Fin.addCases (m:=4) (n:=2) with
+    | left j =>
+      simpa only [entry,rowMasks,Fin.addCases_left,Fin.val_castAdd,valCore] using
+        (upper_left (A i) (pairMask (E 0) (E 1) i) j).symm
+    | right j =>
+      simp only [entry,rowMasks,Fin.addCases_left,Fin.addCases_right,Fin.val_natAdd,upper_right,pair_bit]
+      exact congrArg (· = 1) (value4 (E j) i) |> Iff.of_eq
+  | right i =>
+    induction j using Fin.addCases (m:=4) (n:=2) with
+    | left j =>
+      simp only [entry,rowMasks,Fin.addCases_left,Fin.addCases_right,Fin.val_castAdd,lower_left]
+      exact Iff.of_eq (congrArg (· = 1) (value4 (S i) j))
+    | right j =>
+      simp only [entry,rowMasks,Fin.addCases_right,Fin.val_natAdd,lower_right _ _ _ _ (h.2.2.2 i),corner_num]
+
+end NWSix
+
+namespace NWSix
+open Finset SquareWindows.Compression.Northwest Fast
+private def col (a b c d j : ℕ) := one a j + one b j + one c j + one d j
+private def startOK (a b c d e f : ℕ) : Bool :=
+  let E := line e f
+  let x0 := a + 16*E 0
+  let x1 := b + 16*E 1
+  let x2 := c + 16*E 2
+  let x3 := d + 16*E 3
+  edgeOK x0 x1 && middleOK x0 x1 x2 && middleOK x1 x2 x3
+private def endCount (a b c d e f g h : ℕ) : ℕ :=
+  bottom a b (c+16*line e f 2) (d+16*line e f 3) (line e f 0) (line e f 1) g h
+private def success (a b c d e f g h : ℕ) : Prop :=
+  weight a+weight b+weight c+weight d=5 ∧ weight e=col a b c d 0 ∧ weight f=col a b c d 1 ∧
+  startOK a b c d e f = true ∧ weight g=weight a ∧ weight h=weight b ∧ endCount a b c d e f g h = 1
+
+private theorem sum4 (f : Fin 4 → ℕ) : ∑ i, f i = f 0 + f 1 + f 2 + f 3 := by
+  simp [Fin.sum_univ_succ,add_assoc]
+private theorem all2 (p : Fin 2 → Prop) : (∀ i, p i) ↔ p 0 ∧ p 1 := by
+  constructor
+  · exact fun h => ⟨h _,h _⟩
+  · intro h i; fin_cases i; exact h.1; exact h.2
+
+theorem win_iff (a b c d e f g h : Four) :
+    win (a,b,c,d,e,f,g,h) ↔ success a b c d e f g h := by
+  let A := ![a,b,c,d]
+  let E := ![e,f]
+  let S := ![g,h]
+  have H : win (a,b,c,d,e,f,g,h) ↔
+      admissibleP A E S ∧ rowsOK (rowMasks A E S) = true := by
+    change (Admissible (pack A E S) ∧ _) ↔ _
+    rw [admissible_iff]
+    exact and_congr_right fun hd =>
+      (rowsOK_iff _ _ (decode_rows A E S hd)).symm
+  rw [H]
+  simp only [admissibleP,all2,sum4,success,col,startOK,endCount,bottom,Bool.and_eq_true]
+  let E0 := line e f 0
+  let E1 := line e f 1
+  let E2 := line e f 2
+  let E3 := line e f 3
+  let x0 := a.val+16*E0
+  let x1 := b.val+16*E1
+  let x2 := c.val+16*E2
+  let x3 := d.val+16*E3
+  let y0 := lower a E0 g
+  let y1 := lower b E1 h
+  change ((_ ∧ (_ ∧ _) ∧ (_ ∧ _) ∧ (bottomOK a E0 g = true ∧ bottomOK b E1 h = true)) ∧
+    (edgeOK x0 x1 && middleOK x0 x1 x2 && middleOK x1 x2 x3 && middleOK x2 x3 y0 &&
+      middleOK x3 y0 y1 && edgeOK y1 y0) = true) ↔
+    _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ (if _ then _ else _) = 1
+  split <;> simp_all only [Bool.and_eq_true,Bool.toNat_eq_one,zero_ne_one] <;> tauto
+
+private theorem list_all (f : ℕ → ℕ) : ((List.range 16).map f).sum = ∑ i : Four, f i := by
+  rw [Fin.sum_univ_eq_sum_range]
+  suffices ∀ n : ℕ, ((List.range n).map f).sum = ∑ i ∈ range n, f i from this 16
+  intro n; induction n with
+  | zero => simp
+  | succ n ih => simp [List.range_succ,sum_range_succ,ih]
+
+private theorem filtered (k : ℕ) (f : ℕ → ℕ) :
+    ((masks k).map f).sum = ∑ i : Four, if weight i = k then f i else 0 := by
+  rw [←list_all (fun i => if weight i = k then f i else 0)]
+  unfold masks
+  generalize List.range 16 = items
+  induction items with
+  | nil => simp
+  | cons i is ih => by_cases hi : weight i = k <;> simp [hi,ih]
+
+private theorem push {ι : Type*} [Fintype ι] (p : Prop) [Decidable p] (f : ι → ℕ) :
+    (if p then ∑ i, f i else 0) = ∑ i, if p then f i else 0 := by by_cases h : p <;> simp [h]
+
+private theorem native_form : total =
+    ∑ a : Four, ∑ b : Four, ∑ c : Four, ∑ d : Four, ∑ e : Four, ∑ f : Four, ∑ g : Four, ∑ h : Four,
+      if weight a+weight b+weight c+weight d = 5 then
+      if weight e=col a b c d 0 then if weight f=col a b c d 1 then
+      if startOK a b c d e f then if weight g=weight a then if weight h=weight b then
+        endCount a b c d e f g h else 0 else 0 else 0 else 0 else 0 else 0 := by
+  simp only [total,contrib,core,top,list_all,filtered,push, startOK,endCount,col]
+  rfl
+
+private theorem end_binary (a b c d e f g h : ℕ) :
+    endCount a b c d e f g h = 0 ∨ endCount a b c d e f g h = 1 := by
+  unfold endCount bottom
+  split
+  · exact (by decide : ∀ b : Bool, b.toNat=0 ∨ b.toNat=1) _
+  · simp
+
+private theorem zeroOne_gate (A B C D E F : Prop) [Decidable A] [Decidable B]
+    [Decidable C] [Decidable D] [Decidable E] [Decidable F]
+    (k : ℕ) (hk : k=0 ∨ k=1) :
+    (if A ∧ B ∧ C ∧ D ∧ E ∧ F ∧ k=1 then 1 else 0) =
+      (if A then if B then if C then if D then if E then if F then k else 0 else 0 else 0 else 0 else 0 else 0) := by
+  split_ifs <;> tauto
+
+open Classical in
+private theorem each_cell (a b c d e f g h : Four) :
+    (if win (a,b,c,d,e,f,g,h) then 1 else 0) =
+      (if weight a+weight b+weight c+weight d=5 then if weight e=col a b c d 0 then
+      if weight f=col a b c d 1 then if startOK a b c d e f then if weight g=weight a then
+      if weight h=weight b then endCount a b c d e f g h else 0 else 0 else 0 else 0 else 0 else 0) := by
+  simp only [win_iff,success]
+  exact zeroOne_gate _ _ _ _ _ _ _ (end_binary _ _ _ _ _ _ _ _)
+
+theorem width_six : OMA.S_oeis_a146126.a 6 = 9716 := by
+  classical
+  apply source_six_card.trans
+  refine Eq.trans ?_ total_eq
+  rw [native_form]
+  rw [Nat.card_eq_fintype_card,Fintype.card_subtype,Finset.card_filter]
+  simp only [Fintype.sum_prod_type]
+  iterate 8 (apply Finset.sum_congr rfl; intro _ _)
+  exact each_cell _ _ _ _ _ _ _ _
+end NWSix
+
 namespace OMA.R_oeis_a146126_R1
 open OMA.S_oeis_a146126
 
-/-- Counts at the seven initial widths below the unconditional polynomial range. -/
-def H1 : Prop := ∀ n : ℕ, 6 ≤ n → n ≤ 12 → a n =
-  ([9716,43201,125064,290427,583948,1060251,1783944] : List ℕ).getD (n-6) 0
+/-- Counts at the six initial widths below the unconditional polynomial range. -/
+def H1 : Prop := ∀ n : ℕ, 7 ≤ n → n ≤ 12 → a n =
+  ([43201,125064,290427,583948,1060251,1783944] : List ℕ).getD (n-7) 0
 
 /-- Six values of the canonical board count determine its polynomial. -/
 def H2 : Prop := ∀ n : ℕ, 13 ≤ n → n ≤ 18 → a n =
@@ -2579,9 +3376,12 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a146126.main := by
   by_cases h5 : n=5
   · subst n
     exact SquareWindows.Five.count_five
+  by_cases h6 : n=6
+  · subst n
+    exact NWSix.width_six
   by_cases hb : n ≤ 12
-  · have h6 : 6 ≤ n := by omega
-    rw [lo n h6 hb]
+  · have h7 : 7 ≤ n := by omega
+    rw [lo n h7 hb]
     interval_cases n <;> rfl
   · have h13 : 13 ≤ n := by omega
     rw [hi n h13 hu]
