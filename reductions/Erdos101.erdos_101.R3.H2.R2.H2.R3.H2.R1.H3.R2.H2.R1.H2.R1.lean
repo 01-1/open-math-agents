@@ -2,9 +2,12 @@ import OMAReductions.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2_H2_R1
 import Mathlib
 
 /-!
-Three collinear points represented by intersections of distinct pairs of anchor
-secants yield a nonzero rational polynomial relation on their twelve anchors.
-The common-endpoint count uses the argument of @bennybuoy in R3.H2.R11.H2.R1.
+Three collinear intersections of anchor secants yield a nonzero rational
+polynomial relation on their twelve anchors. Witness-set collisions account
+for at most 16 |B| |T| lines. A maximal disjoint family of dependent tuples
+controls the remaining lines.
+
+The shared-anchor count uses @bennybuoy's argument in R3.H2.R11.H2.R1.
 -/
 
 -- Credit: @kumagi
@@ -155,11 +158,7 @@ private theorem append_range {α : Type*} {m n : ℕ} (f : Fin m → α) (g : Fi
     · exact ⟨Fin.castAdd n i,Fin.append_left f g i⟩
     · exact ⟨Fin.natAdd m i,Fin.append_right f g i⟩
 
-private def independent (B : Finset ℝ²) : Prop :=
-  ∀ x : Fin 12 → ℝ², Function.Injective x → (∀ i, x i ∈ B) →
-    AlgebraicIndependent ℚ (fun ij : Fin 12 × Fin 2 => x ij.1 ij.2)
-
-private theorem pairwise_witnesses_depend (B : Finset ℝ²) (algebra : independent B)
+private theorem pairwise_witnesses_depend (B : Finset ℝ²)
     (f g h : Fin 4 → ℝ²)
     (fi : Function.Injective f) (gi : Function.Injective g) (hi : Function.Injective h)
     (fB : ∀ i, f i ∈ B) (gB : ∀ i, g i ∈ B) (hB : ∀ i, h i ∈ B)
@@ -168,7 +167,9 @@ private theorem pairwise_witnesses_depend (B : Finset ℝ²) (algebra : independ
     {p q r : ℝ²} (hp : p∈line[ℝ,f 0,f 1] ∧ p∈line[ℝ,f 2,f 3])
     (hq : q∈line[ℝ,g 0,g 1] ∧ q∈line[ℝ,g 2,g 3])
     (hr : r∈line[ℝ,h 0,h 1] ∧ r∈line[ℝ,h 2,h 3]) (col : r∈line[ℝ,p,q]) :
-    False := by
+    ∃ x : Fin 12 → ℝ², Function.Injective x ∧ (∀ i, x i ∈ B) ∧
+      ¬ AlgebraicIndependent ℚ (fun ij : Fin 12 × Fin 2 => x ij.1 ij.2) ∧
+      Set.range x = Set.range f ∪ (Set.range g ∪ Set.range h) := by
   let x : Fin 12 → ℝ² := Fin.append f (Fin.append g h)
   have d : Disjoint (Set.range f) (Set.range (Fin.append g h)) := by
     rw [append_range]
@@ -187,7 +188,9 @@ private theorem pairwise_witnesses_depend (B : Finset ℝ²) (algebra : independ
     · exact e ▸ fB i
     · exact e ▸ gB i
     · exact e ▸ hB i
-  exact collinear_intersections_dependent x hp hq hr col (algebra x inj xB)
+  exact ⟨x,inj,xB,collinear_intersections_dependent x hp hq hr col,by
+    change Set.range (Fin.append f (Fin.append g h)) = _
+    rw [append_range,append_range]⟩
 
 private theorem shared_anchor {p a b c d : ℝ²}
     (out : p ≠ a) (outb : p ≠ b)
@@ -223,15 +226,65 @@ private lemma secant_bound (T : Finset ℝ²) (cap : NonCollinearFor 5 (T : Set 
     exact ⟨r,by rw [← hr,AffineMap.lineMap_apply]⟩
   exact col.subset fun p hp => (mem_filter.mp (hS hp)).2
 
-/-- Four-point lines from a base whose twelve-anchor coordinate tuples are
-independent must have a collision between two chosen witness sets. -/
-theorem independent_anchor_bound (T B : Finset ℝ²)
+/-- A largest disjoint family hits all members of the original family. -/
+private theorem packing_bound {ι α : Type*} [DecidableEq ι] [DecidableEq α]
+    (I : Finset ι) (W : ι → Finset α) (k d : ℕ)
+    (width : ∀ i∈I, (W i).card ≤ k) (nonempty : ∀ i∈I,(W i).Nonempty)
+    (degree : ∀ a : α, (I.filter (fun i => a∈W i)).card ≤ d) :
+    ∃ J ⊆ I, (J : Set ι).PairwiseDisjoint W ∧ I.card ≤ J.card*(k*d) := by
+  classical
+  let options : Finset (Finset ι) := I.powerset.filter (fun J : Finset ι => (J:Set ι).PairwiseDisjoint W)
+  have has : options.Nonempty := ⟨∅,mem_filter.mpr ⟨by simp,by simp⟩⟩
+  obtain ⟨J,hJ,largest⟩ := Finset.exists_max_image options (fun J : Finset ι => J.card) has
+  have Jsub : J ⊆ I := mem_powerset.mp (mem_filter.mp hJ).1
+  have sep := (mem_filter.mp hJ).2
+  let near := fun a : α => I.filter (fun i => a∈W i)
+  let touching := fun j : ι => (W j).biUnion near
+  have sweep : I ⊆ J.biUnion touching := by
+    intro i hi
+    by_contra no
+    have notJ : i∉J := by
+      intro ij
+      obtain ⟨a,ha⟩ := nonempty i hi
+      exact no (mem_biUnion.mpr ⟨i,ij,mem_biUnion.mpr ⟨a,ha,mem_filter.mpr ⟨hi,ha⟩⟩⟩)
+    have ds : ∀ j∈J, Disjoint (W i) (W j) := by
+      intro j hj
+      apply Finset.disjoint_left.mpr
+      intro a ai aj
+      exact no (mem_biUnion.mpr ⟨j,hj,mem_biUnion.mpr ⟨a,aj,mem_filter.mpr ⟨hi,ai⟩⟩⟩)
+    have fits : insert i J ∈ options := by
+      apply mem_filter.mpr
+      refine ⟨mem_powerset.mpr (insert_subset_iff.mpr ⟨hi,Jsub⟩),?_⟩
+      rw [coe_insert]
+      exact sep.insert_of_notMem notJ ds
+    have hmax := largest (insert i J) fits
+    rw [card_insert_of_notMem notJ] at hmax
+    omega
+  refine ⟨J,Jsub,sep,?_⟩
+  calc
+    _ ≤ (J.biUnion touching).card := card_le_card sweep
+    _ ≤ J.card*(k*d) := by
+      apply union_bound
+      intro j hj
+      exact (union_bound (W j) near d (fun a _ => degree a)).trans
+        (Nat.mul_le_mul_right d (width j (Jsub hj)))
+
+
+/-- A family of disjoint dependent anchor tuples of the given size. -/
+private def blocks (B : Finset ℝ²) (m : ℕ) : Prop :=
+  ∃ x : Fin m → Fin 12 → ℝ²,
+    (∀ j, Function.Injective (x j) ∧ (∀ i, x j i ∈ B) ∧
+      ¬ AlgebraicIndependent ℚ (fun ij : Fin 12 × Fin 2 => x j ij.1 ij.2)) ∧
+    (Set.univ : Set (Fin m)).PairwiseDisjoint (fun j => Set.range (x j))
+
+/-- The four-point lines are counted by collisions and by the maximum number
+of disjoint dependent anchor tuples. -/
+theorem anchor_packing_bound (T B : Finset ℝ²)
     (A : Finset (AffineSubspace ℝ ℝ²)) (cap : NonCollinearFor 5 (T : Set ℝ²))
-    (algebra : independent B)
     (gen : ∀ p ∈ T, p∈B ∨ ∃ a∈B, ∃ b∈B, ∃ c∈B, ∃ d∈B,
       a≠b ∧ c≠d ∧ line[ℝ,a,b]≠line[ℝ,c,d] ∧ p∈line[ℝ,a,b] ∧ p∈line[ℝ,c,d])
     (rich : ∀ L∈A, L ∈ linesWithPointsFor 4 ((T \ B : Finset ℝ²) : Set ℝ²)) :
-    A.card ≤ 16*B.card*T.card := by
+    ∃ m, blocks B m ∧ A.card ≤ 16*B.card*T.card + 48*B.card*T.card*m := by
   classical
   let U := T \ B
   have pick (p : ℝ²) (hp : p∈U) :
@@ -279,9 +332,12 @@ theorem independent_anchor_bound (T B : Finset ℝ²)
   let collisions := U.biUnion (fun p => (nbr p).image (fun r => line[ℝ,p,r]))
   have count : collisions.card ≤ U.card*(16*B.card) :=
     union_bound _ _ _ (fun p _ => card_image_le.trans (nsize p))
-  have allbad : A ⊆ collisions := by
-    intro L hL
-    by_contra good
+  let I := A \ collisions
+  have witnessOfLine (L : AffineSubspace ℝ ℝ²) (hL : L∈I) :
+      ∃ x : Fin 12 → ℝ², Function.Injective x ∧ (∀ i, x i ∈ B) ∧
+        ¬ AlgebraicIndependent ℚ (fun ij : Fin 12 × Fin 2 => x ij.1 ij.2) ∧
+        (∀ a ∈ Set.range x, ∃ p∈U, p∈L ∧ a∈Set.range (witness p)) := by
+    obtain ⟨hL,good⟩ := mem_sdiff.mp hL
     obtain ⟨⟨p,hpu,q,hqu,pq,eqL⟩,cnt⟩ := rich L hL
     have pL : p∈L := eqL ▸ left_mem_affineSpan_pair ℝ p q
     have qL : q∈L := eqL ▸ right_mem_affineSpan_pair ℝ p q
@@ -313,20 +369,78 @@ theorem independent_anchor_bound (T B : Finset ℝ²)
       refine ⟨x,xu,mem_image.mpr ⟨y,yn,?_⟩⟩
       rw [← eqL] at xL yL ⊢
       exact affineSpan_pair_eq_of_mem_of_mem_of_ne xL yL ne
-    exact pairwise_witnesses_depend B algebra (witness p) (witness q) (witness r)
+    obtain ⟨x,xi,xB,dep,hx⟩ := pairwise_witnesses_depend B (witness p) (witness q) (witness r)
       (inject p hpu) (inject q hqu) (inject r hru) (anchor p hpu) (anchor q hqu) (anchor r hru)
       (sep hpu hqu pL qL pq) (sep hpu hru pL rL rP.symm) (sep hqu hru qL rL rQ.symm)
       (lines p hpu) (lines q hqu) (lines r hru) (eqL.symm ▸ rL)
+    refine ⟨x,xi,xB,dep,?_⟩
+    intro a ha
+    rw [hx] at ha
+    rcases ha with ap | (aq | ar)
+    · exact ⟨p,hpu,pL,ap⟩
+    · exact ⟨q,hqu,qL,aq⟩
+    · exact ⟨r,hru,rL,ar⟩
+  choose! x xi xB dep source using witnessOfLine
+  let F (L : AffineSubspace ℝ ℝ²) := (univ : Finset (Fin 12)).image (x L)
+  have fwidth : ∀ L∈I, (F L).card ≤ 12 := fun L _ => card_image_le.trans_eq (by simp)
+  have fne : ∀ L∈I, (F L).Nonempty := fun L _ => ⟨x L 0,mem_image.mpr ⟨0,mem_univ _,rfl⟩⟩
+  have degree (a : ℝ²) : (I.filter (fun L => a∈F L)).card ≤ B.card*4*T.card := by
+    let nearby := (near a).biUnion (fun p => T.image (fun q => line[ℝ,p,q]))
+    have incl : I.filter (fun L => a∈F L) ⊆ nearby := by
+      intro L hL
+      obtain ⟨LI,fa⟩ := mem_filter.mp hL
+      obtain ⟨i,_,eq⟩ := mem_image.mp fa
+      obtain ⟨p,pu,pL,hp⟩ := source L LI a ⟨i,eq⟩
+      obtain ⟨j,hj⟩ := hp
+      obtain ⟨b,bB,hpb⟩ := partner p pu j
+      have pnear : p∈near a := mem_biUnion.mpr
+        ⟨b,bB,mem_filter.mpr ⟨(mem_sdiff.mp pu).1,by rwa [← hj]⟩⟩
+      obtain ⟨⟨q,qu,r,ru,qr,eqL⟩,_⟩ := rich L (mem_sdiff.mp LI).1
+      have qL : q∈L := eqL ▸ left_mem_affineSpan_pair ℝ q r
+      have rL : r∈L := eqL ▸ right_mem_affineSpan_pair ℝ q r
+      have contained {w : ℝ²} (wu : w∈U) (wL : w∈L) (ne : p≠w) : L∈nearby := by
+        refine mem_biUnion.mpr ⟨p,pnear,mem_image.mpr ⟨w,(mem_sdiff.mp wu).1,?_⟩⟩
+        rw [← eqL] at pL wL ⊢
+        exact affineSpan_pair_eq_of_mem_of_mem_of_ne pL wL ne
+      by_cases pq : p=q
+      · exact contained ru rL (pq ▸ qr)
+      · exact contained qu qL pq
+    calc
+      _ ≤ nearby.card := card_le_card incl
+      _ ≤ (near a).card*T.card := union_bound _ _ _ (fun _ _ => card_image_le)
+      _ ≤ B.card*4*T.card := Nat.mul_le_mul_right _ (union_bound B _ 4 (fun b _ => secant_bound T cap a b))
+  obtain ⟨J,JI,sep,Jcount⟩ := packing_bound I F 12 (B.card*4*T.card) fwidth fne degree
+  let e : J ≃ Fin J.card := (Fintype.equivFin J).trans (finCongr (Fintype.card_coe J))
+  have pack : blocks B J.card := by
+    refine ⟨fun j => x (e.symm j),?_,?_⟩
+    · intro j
+      have inI := JI (e.symm j).property
+      exact ⟨xi _ inI,xB _ inI,dep _ inI⟩
+    · intro i hi j hj ij
+      apply Set.disjoint_left.mpr
+      rintro a ⟨u,hu⟩ ⟨v,hv⟩
+      have ne : (e.symm i).val ≠ (e.symm j).val :=
+        fun eq => ij (e.symm.injective (Subtype.ext eq))
+      exact Finset.disjoint_left.mp (sep (e.symm i).property (e.symm j).property ne)
+        (mem_image.mpr ⟨u,mem_univ _,hu⟩) (mem_image.mpr ⟨v,mem_univ _,hv⟩)
+  refine ⟨J.card,pack,?_⟩
+  have cover : A ⊆ I ∪ collisions := by
+    intro L hL
+    by_cases bad : L∈collisions
+    · exact mem_union_right _ bad
+    · exact mem_union_left _ (mem_sdiff.mpr ⟨hL,bad⟩)
+  have collBound : collisions.card ≤ T.card*(16*B.card) :=
+    count.trans (Nat.mul_le_mul_right _ (card_le_card sdiff_subset))
   calc
-    A.card ≤ collisions.card := card_le_card allbad
-    _ ≤ U.card*(16*B.card) := count
-    _ ≤ T.card*(16*B.card) := Nat.mul_le_mul_right _ (card_le_card sdiff_subset)
+    _ ≤ (I ∪ collisions).card := card_le_card cover
+    _ ≤ I.card+collisions.card := card_union_le _ _
+    _ ≤ J.card*(12*(B.card*4*T.card)) + T.card*(16*B.card) := Nat.add_le_add Jcount collBound
     _ = _ := by ring
 
 
-private def problemFor (extra : Finset ℝ² → Prop) : Prop :=
+private def problemFor (extra : ℕ → ℕ → Finset ℝ² → Prop) : Prop :=
   ∀ s C : ℕ, 4 ≤ s → 5 ≤ C → ∃ N : ℕ, ∀ T B : Finset ℝ², N ≤ T.card →
-    NonCollinearFor 5 (T : Set ℝ²) → B ⊆ T → 4 * T.card < B.card ^ 2 → B.card ^ 2 ≤ C * T.card → extra B →
+    NonCollinearFor 5 (T : Set ℝ²) → B ⊆ T → 4 * T.card < B.card ^ 2 → B.card ^ 2 ≤ C * T.card → extra s C B →
     (∀ p ∈ T, p ∈ B ∨ ∃ a ∈ B, ∃ b ∈ B, ∃ c ∈ B, ∃ d ∈ B,
         a ≠ b ∧ c ≠ d ∧ line[ℝ, a, b] ≠ line[ℝ, c, d] ∧
         p ∈ line[ℝ, a, b] ∧ p ∈ line[ℝ, c, d]) →
@@ -345,47 +459,62 @@ private def problemFor (extra : Finset ℝ² → Prop) : Prop :=
       3 * T.card ^ 2 ≤ s * ((T \ B).card * ((T \ B).card - 1)) →
       4 * s * A.card < T.card ^ 2
 
+/-- Disjoint dependent tuples account for the lines left after witness collisions. -/
+def H1 : Prop :=
+  ∀ (T B : Finset ℝ²) (A : Finset (AffineSubspace ℝ ℝ²)),
+    NonCollinearFor 5 (T : Set ℝ²) →
+    (∀ p ∈ T, p∈B ∨ ∃ a∈B, ∃ b∈B, ∃ c∈B, ∃ d∈B,
+      a≠b ∧ c≠d ∧ line[ℝ,a,b]≠line[ℝ,c,d] ∧ p∈line[ℝ,a,b] ∧ p∈line[ℝ,c,d]) →
+    (∀ L∈A, L ∈ linesWithPointsFor 4 ((T \ B : Finset ℝ²) : Set ℝ²)) →
+    ∃ m, blocks B m ∧ A.card ≤ 16*B.card*T.card + 48*B.card*T.card*m
 
-/-- The case in which all twelve distinct anchors have independent coordinates. -/
-def H1 : Prop := problemFor independent
+theorem packing_case : H1 := anchor_packing_bound
 
-/-- It remains to treat bases with a dependent twelve-anchor tuple. -/
-def H2 : Prop := problemFor (fun B =>
-  ∃ x : Fin 12 → ℝ², Function.Injective x ∧ (∀ i, x i ∈ B) ∧
-    ¬ AlgebraicIndependent ℚ (fun ij : Fin 12 × Fin 2 => x ij.1 ij.2))
-
-/-- Only collisions can occur when the anchor coordinates are independent. -/
-theorem independent_case : H1 := by
-  intro s C hs hC
-  let K : ℕ := 64*s
-  refine ⟨K^2*C+1,?_⟩
-  intro T B big cap sub low budget algebra gen expansion A rich doubles pairs
-  have count := independent_anchor_bound T B A cap algebra gen (fun L hL => (rich L hL).1)
-  have large : K^2*C < T.card := by omega
-  have pos : 0 < T.card := by omega
-  have squared : (K*B.card)^2 < T.card^2 := calc
-    _ = K^2*B.card^2 := by ring
-    _ ≤ K^2*(C*T.card) := Nat.mul_le_mul_left _ budget
-    _ = (K^2*C)*T.card := by ring
-    _ < T.card*T.card := Nat.mul_lt_mul_of_pos_right large pos
+private theorem large_packing {s C t b a m : ℕ} (large : (128*s)^2*C < t)
+    (bpos : 0 < b) (budget : b^2 ≤ C*t) (dense : t^2 ≤ 4*s*a)
+    (count : a ≤ 16*b*t + 48*b*t*m) : b ≤ 384*s*C*m := by
+  let K : ℕ := 128*s
+  have ht : 0<t := by omega
+  have sq : (K*b)^2 < t^2 := calc
+    _ = K^2*b^2 := by ring
+    _ ≤ K^2*(C*t) := Nat.mul_le_mul_left _ budget
+    _ = (K^2*C)*t := by ring
+    _ < t*t := Nat.mul_lt_mul_of_pos_right large ht
     _ = _ := by ring
-  have scale : K*B.card < T.card := by nlinarith only [squared]
-  calc
-    _ ≤ (4*s)*(16*B.card*T.card) := Nat.mul_le_mul_left _ count
-    _ = (K*B.card)*T.card := by dsimp [K]; ring
-    _ < T.card*T.card := Nat.mul_lt_mul_of_pos_right scale pos
+  have scale : K*b < t := by nlinarith only [sq]
+  have small : 2*((4*s)*(16*b*t)) ≤ t*t := calc
+    _ = (K*b)*t := by dsimp [K]; ring
+    _ ≤ t*t := Nat.mul_le_mul_right _ scale.le
+  have twice := Nat.mul_le_mul_left 2 (dense.trans (Nat.mul_le_mul_left (4*s) count))
+  have force : t*t ≤ (384*s*b*m)*t := by nlinarith only [twice,small]
+  have bound : t ≤ 384*s*b*m := Nat.le_of_mul_le_mul_right force ht
+  have forced : b*b ≤ (384*s*C*m)*b := calc
+    _ = b^2 := by ring
+    _ ≤ C*t := budget
+    _ ≤ C*(384*s*b*m) := Nat.mul_le_mul_left _ bound
     _ = _ := by ring
+  exact Nat.le_of_mul_le_mul_right forced bpos
+
+/-- The remaining case has linearly many disjoint dependent anchor tuples. -/
+def H2 : Prop := problemFor (fun s C B => ∃ m, blocks B m ∧ B.card ≤ 384*s*C*m)
 
 theorem main : H1 → H2 → OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2_H2_R1.H2 := by
-  intro yes no s C hs hC
-  obtain ⟨A,hA⟩ := yes s C hs hC
-  obtain ⟨B,hB⟩ := no s C hs hC
-  refine ⟨max A B,?_⟩
-  intro T F size cap sub low budget gen expansion D rich pairs enough
-  by_cases algebra : independent F
-  · exact hA T F ((le_max_left ..).trans size) cap sub low budget algebra gen expansion D rich pairs enough
-  · unfold independent at algebra
-    push Not at algebra
-    exact hB T F ((le_max_right ..).trans size) cap sub low budget algebra gen expansion D rich pairs enough
+  intro packing residual s C hs hC
+  obtain ⟨N,res⟩ := residual s C hs hC
+  refine ⟨max N ((128*s)^2*C+1),?_⟩
+  intro T B big cap sub low budget gen expansion A rich doubles pairs
+  by_contra! dense
+  obtain ⟨m,pack,count⟩ := packing T B A cap gen (fun L hL => (rich L hL).1)
+  have huge : (128*s)^2*C < T.card := by
+    have le := (le_max_right N ((128*s)^2*C+1)).trans big
+    omega
+  have bpos : 0<B.card := by
+    by_contra! zero
+    have e : B.card=0 := by omega
+    simp [e] at low
+  have mlarge := large_packing huge bpos budget dense count
+  exact (Nat.not_lt_of_ge dense)
+    (res T B ((le_max_left ..).trans big) cap sub low budget ⟨m,pack,mlarge⟩
+      gen expansion A rich doubles pairs)
 
 end OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R2_H2_R1_H2_R1
