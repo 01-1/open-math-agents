@@ -69,7 +69,10 @@ theorem main : H1 → H2 → H3 →
   rintro ⟨A, hBound⟩ hSmallDivisors hFactor59
   refine ⟨A, ?_⟩
   intro n hn hN S hS hFloor hProd hFour h3 h5 h7 h19 hEnlarge hSixteen hSixtyFour h31 hSmall h223 h607 h3967 h64le hMassHi h25000 hN8191 h7933 hN7933sq ha hD hMb hOr hCard h8e hE32 hE128
-  have h2n : 2 ∣ n := dvd_of_one_le_padicValNat (by omega)
+  -- Avoid asking `omega` to preprocess the entire large reduction context.
+  -- The existing lower bound on the binary exponent is already enough.
+  have h2n : 2 ∣ n :=
+    dvd_of_one_le_padicValNat (le_trans (by decide : 1 ≤ 64) h64le)
   have small := hSmallDivisors n S hn hS h25000 h2n h5 ha
   obtain ⟨hYes59, hNo59⟩ :=
     hBound n hn hN S hS hFloor hProd hFour h3 h5 h7 h19 hEnlarge hSixteen
