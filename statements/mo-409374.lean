@@ -33,8 +33,8 @@ The round weights come from two independent Bernoulli trials with probabilities 
 noncomputable def advantage (k : ℕ) (p q : ℝ) : ℝ :=
   ((advance (p * (1 - q)) ((1 - p) * q) (p * q + (1 - p) * (1 - q))) ^ k) score 0
 
-theorem main (p q : ℝ) (k : ℕ)
-    (hq : 0 ≤ q) (hpq : q ≤ p) (hp : p ≤ 1) (hk : 1 ≤ k) :
+theorem main :
+    ∀ (p q : ℝ) (k : ℕ), 0 ≤ q → q ≤ p → p ≤ 1 → 1 ≤ k →
     p - q ≤ advantage k p q := by
   sorry
 
