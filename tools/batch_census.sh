@@ -4,6 +4,7 @@
 #   done.tsv        heads the batch checker already answered: the newest trusted artifact of every shard (bv-0 ..
 #                   bv-<MAX_SHARDS - 1>, whatever the shard count was) and the previous census
 #   reviewed.tsv    exact PR and head pairs already disposed of by the trusted merger in this snapshot
+#   green-queue.tsv  checkpoint time, then PR/head pairs with individual green checks waiting for the merger
 #   rej.tsv         heads check-proof.yml rejected (runs concluded "failure"): the previous census plus the runs created
 #                   since its cursor minus 6 hours (a run can finish hours after it was created); the first census
 #                   reads them all, in 6-hour slices (GitHub lists at most 1,000 runs per query)
@@ -69,24 +70,53 @@ for PAGE in $(seq 1 10); do
 done
 # Run IDs are provisional. Only a PR + full head disposition can suppress a
 # redundant batch check. A failed read leaves the ordinary census in force.
-SNAP=$(gh api "repos/$REPO/branches/merger-state" --jq '[.commit.sha, .commit.commit.committer.date] | @tsv' 2>/dev/null) || SNAP=""
-IFS=$'\t' read -r STATE_SHA STATE_TIME <<< "$SNAP"
-if [[ "$STATE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
-    gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/done.list?ref=$STATE_SHA" > "$T/merger-done"; then
-  LC_ALL=C sed -nE 's/^pr\.([0-9]+)\.([0-9a-f]{40})$/\1	\2/p' "$T/merger-done" > "$OUT/reviewed.tsv"
-  # Only infer missing decisions from a recent, consistent checkpoint. A failed
-  # read can still suppress duplicate work from positive head receipts.
-  SAVED=$(date -u -d "$STATE_TIME" +%s 2>/dev/null) || SAVED=0
-  AGE=$(( $(date -u +%s) - SAVED ))
-  if (( AGE >= 0 && AGE < 1200 )); then
-    gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/queue.tsv?ref=$STATE_SHA" > "$T/merger-queue.tmp" &&
-      mv "$T/merger-queue.tmp" "$T/merger-queue"
+STATE_SHA=""
+CHECKPOINT_SAVED=0
+recent_checkpoint() {
+  local age=$(( $(date -u +%s) - CHECKPOINT_SAVED ))
+  (( age >= 0 && age < 1200 ))
+}
+read_api_checkpoint() {
+  local snap stamp
+  snap=$(gh api "repos/$REPO/branches/merger-state" --jq '[.commit.sha, .commit.commit.committer.date] | @tsv' 2>/dev/null) || return 1
+  IFS=$'\t' read -r STATE_SHA stamp <<< "$snap"
+  [[ "$STATE_SHA" =~ ^[0-9a-f]{40}$ ]] || { STATE_SHA=""; return 1; }
+  gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/done.list?ref=$STATE_SHA" > "$T/done.tmp" &&
+    mv "$T/done.tmp" "$T/merger-done" || return 1
+  CHECKPOINT_SAVED=$(date -u -d "$stamp" +%s 2>/dev/null) || CHECKPOINT_SAVED=0
+  if recent_checkpoint; then
+    gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/queue.tsv?ref=$STATE_SHA" > "$T/queue.tmp" &&
+      mv "$T/queue.tmp" "$T/merger-queue" || return 1
   fi
+}
+read_git_checkpoint() {
+  # Read the same commit if the branch API supplied it. If the branch lookup
+  # failed, the named ref in this single fetch pins both files and their age.
+  local store="$T/checkpoint.git" revision
+  git init -q --bare "$store" &&
+    GIT_TERMINAL_PROMPT=0 timeout 30 git -C "$store" fetch -q --no-tags --depth=1 \
+      "${GITHUB_SERVER_URL:-https://github.com}/$REPO.git" "${STATE_SHA:-refs/heads/merger-state}" || return 1
+  revision=$(git -C "$store" rev-parse --verify 'FETCH_HEAD^{commit}') || return 1
+  [[ -z "$STATE_SHA" || "$STATE_SHA" == "$revision" ]] || return 1
+  git -C "$store" cat-file blob "$revision:done.list" > "$T/done.tmp" &&
+    mv "$T/done.tmp" "$T/merger-done" || return 1
+  CHECKPOINT_SAVED=$(git -C "$store" show -s --format=%ct "$revision") || CHECKPOINT_SAVED=0
+  if recent_checkpoint; then
+    git -C "$store" cat-file blob "$revision:queue.tsv" > "$T/queue.tmp" &&
+      mv "$T/queue.tmp" "$T/merger-queue" || return 1
+  fi
+  echo "census: read merger checkpoint $revision through git"
+}
+rm -f "$T/merger-done" "$T/merger-queue"
+read_api_checkpoint || read_git_checkpoint || true
+if [[ -f "$T/merger-done" ]]; then
+  LC_ALL=C sed -nE 's/^pr\.([0-9]+)\.([0-9a-f]{40})$/\1\t\2/p' "$T/merger-done" > "$OUT/reviewed.tsv"
 else
   : > "$OUT/reviewed.tsv"
 fi
+: > "$OUT/green-queue.tsv"
 export REJ_FROM
-python3 -I - "$T" "$OUT" <<'PY'
+CHECKPOINT_TIME="${CHECKPOINT_SAVED:-0}" python3 -I - "$T" "$OUT" <<'PY'
 import json, os, re, sys, time
 t, out = sys.argv[1], sys.argv[2]
 done = {}
@@ -103,8 +133,22 @@ with open(os.path.join(out, "recheck.tsv"), "w") as recovery:
     if os.path.exists(os.path.join(t, "merger-queue")):
         markers = set(open(os.path.join(t, "merger-done")).read().splitlines())
         # An ambiguous queue title is enough reason to leave this head alone.
-        queued = {line.split("\t")[1] for line in open(os.path.join(t, "merger-queue"))
-                  if line.count("\t") >= 6}
+        queued = set()
+        green = set()
+        for line in open(os.path.join(t, "merger-queue")):
+            fields = line.rstrip("\n").split("\t")
+            if len(fields) < 7:
+                continue
+            run, head, attempt, url, _, conclusion, title = fields[:7]
+            queued.add(head)
+            pr = re.fullmatch(r"check-proof #([1-9][0-9]*)", title)
+            if (pr and conclusion == "success" and re.fullmatch(r"[1-9][0-9]*", run)
+                    and re.fullmatch(r"[1-9][0-9]*", attempt) and re.fullmatch(r"[0-9a-f]{40}", head)
+                    and url == f"https://github.com/{os.environ['REPO']}/actions/runs/{run}"):
+                green.add((pr[1], head))
+        with open(os.path.join(out, "green-queue.tsv"), "w") as hints:
+            hints.write(os.environ["CHECKPOINT_TIME"] + "\n")
+            hints.writelines(f"{pr}\t{head}\n" for pr, head in sorted(green))
         for (pr, head), when in done.items():
             if (0 < int(when) < time.time() - 6 * 3600 and head not in queued
                     and f"b{pr}-{head[:12]}.3" in markers and f"pr.{pr}.{head}" not in markers):
