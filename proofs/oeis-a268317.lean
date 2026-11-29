@@ -181,3 +181,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a268317.main := by
     rw [f3, f2] at q2
     rw [f2] at q1
     linear_combination q2 / 2 - q1 / 2
+
+-- The statement statements/oeis-a268317.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
