@@ -19,6 +19,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a002815.main := by
   simp only [c, coeff_mk]
   rcases n with _ | _ | n
   · simp [a, Nat.not_prime_zero]
-  · simp [a, Nat.primeCounting, Nat.primeCounting', Nat.count_succ]
+  · simp [a, Nat.primeCounting, Nat.primeCounting', Nat.count_succ,
+      Nat.not_prime_zero, Nat.not_prime_one]
   · simp (disch := omega) [ha, hp]
     split <;> omega
