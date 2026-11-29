@@ -638,3 +638,4 @@ theorem upw1052_seven : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFac
 end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H1 := OMA.Helpers.upw1052_seven
+-- Re-run after the statement or reduction merged upstream.
