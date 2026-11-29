@@ -13,7 +13,7 @@ lemma le_log_aux {p x y : ℕ} (hp : 2 ≤ p) (h : p ^ x ≤ y) : x ≤ Nat.log 
   have hy : y ≠ 0 := by
     have := pow_pos (show 0 < p by omega) x
     omega
-  exact (Nat.pow_le_iff_le_log (by omega) hy).mp h
+  exact Nat.le_log_of_pow_le (by omega) h
 
 end OMA396Dg
 
@@ -37,7 +37,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3_H2_R1_H2_R1_H3_R2.H1 :=
       simp at ht
     obtain ⟨t', rfl⟩ : ∃ t', t = t' + 1 := ⟨t - 1, by omega⟩
     have h1 : p * (t' + 1) = (p * t' + (p - 1)) + 1 := by rw [mul_add, mul_one]; omega
-    have h2 : n + 1 = E * (p * t' + (p - 1)) + E := by rw [ht, mul_assoc, h1, mul_add, mul_one]
+    have h2 : n + 1 = E * (p * t' + (p - 1)) + E := by rw [ht, mul_assoc, h1]; ring
     have hnE : n = E * (p * t' + (p - 1)) + (E - 1) := by omega
     have hdiv : n / E = p * t' + (p - 1) := by
       rw [hnE, Nat.mul_add_div hE, Nat.div_eq_of_lt (by omega), add_zero]
