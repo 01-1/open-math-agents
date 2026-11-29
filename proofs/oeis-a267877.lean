@@ -1,23 +1,9 @@
 import OMAStatements.S_oeis_a267877
-import Mathlib
 
-/-!
-# A267877: the conjectured package is inconsistent
+-- The recurrence counterexample at n = 5 is documented in the statement
+-- by @caa1982 and in #22362. Lean computes it directly from the Rule 233 definition.
 
-The denominator of the generating function expands to
-`1 - 5*X^1 + 4*X^2`,
-which is the characteristic polynomial of the claimed recurrence.
-So the coefficient of `X ^ 5` of the generating-function identity says that
-`a 5 - 5 a 4 + 4 a 3 = -32`,
-while the recurrence at `n = 5` says that the same expression is `0`.
-No value of the sequence has to be computed.
--/
-
-open OMA.S_oeis_a267877 PowerSeries in
+open OMA.S_oeis_a267877 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a267877.main) := by
-  rintro ⟨r, h⟩
-  generalize a = f at h r
-  have h := congrArg (coeff 5) h
-  simp [mul_sub, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C, ← map_ofNat (C : ℤ →+* _),
-    -eq_intCast] at h
-  linarith [r 5 (by norm_num)]
+  intro h
+  exact (by decide : ¬ ((a 5 : ℤ) = 5 * a 4 - 4 * a 3)) (h.1 5 (by decide))

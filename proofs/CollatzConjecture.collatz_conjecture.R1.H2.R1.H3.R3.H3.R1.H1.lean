@@ -43,83 +43,51 @@ private def checked (b q i : ℕ) : Bool :=
 private def checkedBatch (b : ℕ) : Bool :=
   (List.range 16).all fun q => (List.range 64).all fun i => checked b q i
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check6 : checkedBatch 6 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check7 : checkedBatch 7 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check8 : checkedBatch 8 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check9 : checkedBatch 9 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check10 : checkedBatch 10 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check11 : checkedBatch 11 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check12 : checkedBatch 12 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check13 : checkedBatch 13 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check14 : checkedBatch 14 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check15 : checkedBatch 15 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check16 : checkedBatch 16 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check17 : checkedBatch 17 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check18 : checkedBatch 18 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check19 : checkedBatch 19 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check20 : checkedBatch 20 = true := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 private theorem check21 : checkedBatch 21 = true := by
   decide +kernel
 
