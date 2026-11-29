@@ -50,3 +50,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H2_R1.H1 := by
   rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp, add_comm 1 (q ^ e),
     add_comm 1 (q ^ m)]
   exact hlte
+-- Re-run after the statement or reduction merged upstream.
