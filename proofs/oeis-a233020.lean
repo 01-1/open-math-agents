@@ -112,7 +112,7 @@ theorem F_succ (n : ℕ) (s : R) :
     rw [walk_cons, Fin.cons_zero]
     exact and_assoc.symm
   by_cases h : ok s ∧ compat s t
-  · rw [ite_eq_left h]
+  · rw [if_pos h]
     exact Finset.sum_congr rfl fun y _ =>
       ite_cond_congr (propext ((hw y).trans ⟨And.right, fun hy => ⟨h, hy⟩⟩))
   · simp only [hw, h, false_and, ite_false, Finset.sum_const_zero]
@@ -150,8 +150,8 @@ theorem F_eq (n : ℕ) : ∀ s : R, F n s = V n s := by
     rw [F_zero]
     unfold V
     by_cases h : ok s
-    · rw [ite_eq_left h, ite_eq_left h]; split_ifs <;> rfl
-    · rw [ite_eq_right h, ite_eq_right h]
+    · rw [if_pos h, if_pos h]; split_ifs <;> rfl
+    · rw [if_neg h, if_neg h]
   | succ n ih =>
     intro s
     rw [F_succ]
@@ -226,26 +226,29 @@ theorem binet (n : ℕ) : (b n : ℝ) * Real.sqrt 33 =
 
 end OMAA233020Helpers
 
-open OMA.S_oeis_a233020 OMAA233020Helpers
+open OMA.S_oeis_a233020 OMAA233020Helpers PowerSeries
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a233020.main := by
   refine ⟨fun n hn => ?_, ?_, fun n hn => ?_, fun n hn => ?_⟩
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
     exact a_rec k
-  · rw [G, PowerSeries.eq_mul_inv_iff_mul_eq (by simp)]
-    set F' := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ))
-    have e : F' * (1 - 5 * PowerSeries.X - 2 * PowerSeries.X ^ 2) =
-        F' - 5 * (PowerSeries.X ^ 1 * F') - 2 * (PowerSeries.X ^ 2 * F') := by ring
-    rw [e]
+  · rw [G, eq_mul_inv_iff_mul_eq (by simp)]
+    set F' := mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ))
+    have e : F' * (1 - 5 * X - 2 * X ^ 2) =
+        F' - 5 • (X ^ 1 * F') - 2 • (X ^ 2 * F') := by
+      simp only [nsmul_eq_mul]
+      ring
+    have eX : (3 * X : PowerSeries ℚ) = 3 • X := by
+      simp only [nsmul_eq_mul, Nat.cast_ofNat]
+    rw [e, eX]
     ext n
-    simp only [F', map_sub, PowerSeries.coeff_ofNat_mul, PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X]
+    simp only [F', map_sub, map_nsmul, coeff_mk, coeff_X_pow_mul', coeff_X]
     by_cases hn : n ≤ 2
-    · interval_cases n <;> norm_num [a_one, a_two]
+    · interval_cases n <;> norm_num [a_one, a_two, nsmul_eq_mul]
     · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (show 3 ≤ n by omega)
       have q := congrArg (fun x : ℕ => (x : ℚ)) (a_rec j)
       push_cast at q
-      simp
+      simp [nsmul_eq_mul]
       linear_combination q
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
     have h3 : (a (k + 1) : ℝ) = 3 * (b (k + 1) : ℝ) := by exact_mod_cast (ab k).1
