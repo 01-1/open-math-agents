@@ -868,11 +868,44 @@ def gadj (a b : ℕ) : Prop :=
 
 def wt (a b : ℕ) : ℕ := if cycRel a b then 1 else 2
 
-theorem chord_facts : ∀ a < 85, ∀ b < 85, isChord a b = true → a ≠ b ∧ a + 1 ≠ b ∧ b + 1 ≠ a := by
+-- Facts about the table, checked entry by entry.
+
+theorem table_ok :
+    chords.all (fun p => decide (p.1 + 1 < p.2) && decide (p.2 < 85)) = true := by
   decide +kernel
 
-theorem chord_exists : ∀ a < 85, ∃ b < 85, isChord a b = true := by
+theorem table_cover :
+    (List.range 85).all (fun a => chords.any (fun p => p.1 == a || p.2 == a)) = true := by
   decide +kernel
+
+theorem chord_pair {x y : ℕ} (hp : (x, y) ∈ chords) : x + 1 < y ∧ y < 85 := by
+  have h := List.all_eq_true.mp table_ok (x, y) hp
+  simpa using h
+
+theorem isChord_iff (a b : ℕ) : isChord a b = true ↔ (a, b) ∈ chords ∨ (b, a) ∈ chords := by
+  unfold isChord
+  simp
+
+theorem chord_facts (a b : ℕ) (h : isChord a b = true) : a + 1 < b ∨ b + 1 < a := by
+  rcases (isChord_iff a b).mp h with h | h
+  · have := chord_pair h
+    omega
+  · have := chord_pair h
+    omega
+
+theorem chord_exists : ∀ a < 85, ∃ b < 85, isChord a b = true := by
+  intro a ha
+  have h := List.all_eq_true.mp table_cover a (List.mem_range.mpr ha)
+  obtain ⟨⟨x, y⟩, hp, hpa⟩ := List.any_eq_true.mp h
+  have hxy := chord_pair hp
+  have hpa' : x = a ∨ y = a := by simpa using hpa
+  rcases hpa' with h1 | h1
+  · refine ⟨y, hxy.2, (isChord_iff a y).mpr (Or.inl ?_)⟩
+    rw [← h1]
+    exact hp
+  · refine ⟨x, by omega, (isChord_iff a x).mpr (Or.inr ?_)⟩
+    rw [← h1]
+    exact hp
 
 theorem isChord_comm (a b : ℕ) : isChord a b = isChord b a := by
   unfold isChord
@@ -891,9 +924,8 @@ theorem gadj_irrefl (a : ℕ) : ¬ gadj a a := by
   rintro (h | ⟨_, h2⟩)
   · unfold cycRel at h
     omega
-  · have := chord_facts (a % 85) (Nat.mod_lt _ (by norm_num)) (a % 85)
-      (Nat.mod_lt _ (by norm_num)) h2
-    exact this.1 rfl
+  · have := chord_facts (a % 85) (a % 85) h2
+    omega
 
 theorem wt_comm (a b : ℕ) : wt a b = wt b a := by
   unfold wt
@@ -1052,7 +1084,7 @@ theorem every_vertex_chord (v : Fin 170) : ∃ w, G.Adj v w ∧ s(v, w) ∉ C.ed
   have hv := v.isLt
   have hm : v.val % 85 < 85 := Nat.mod_lt _ (by norm_num)
   obtain ⟨b, hb, hab⟩ := chord_exists (v.val % 85) hm
-  have hf := chord_facts (v.val % 85) hm b hb hab
+  have hf := chord_facts (v.val % 85) b hab
   have e1 : (85 * (v.val / 85) + b) / 85 = v.val / 85 := by omega
   have e2 : (85 * (v.val / 85) + b) % 85 = b := by omega
   refine ⟨⟨85 * (v.val / 85) + b, by omega⟩, ?_, ?_⟩
