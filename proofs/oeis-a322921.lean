@@ -12,8 +12,6 @@ private def trialDivisors : List ℕ :=
    149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227,
    229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 5000000 in
 private theorem trial_spec : ∀ p : Fin 283, p.val.Prime ↔ p.val ∈ trialDivisors := by
   decide +kernel
 
@@ -89,78 +87,48 @@ private theorem countPow_eq (n start d : ℕ) : countPow n start d = block n sta
   | succ d ih =>
     rw [countPow, ih, ih, pow_succ, Nat.mul_two, block_add]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_0 : countPow 80080 0 12 = 130 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_4096 : countPow 80080 4096 12 = 102 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_8192 : countPow 80080 8192 12 = 107 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_12288 : countPow 80080 12288 12 = 103 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_16384 : countPow 80080 16384 12 = 95 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_20480 : countPow 80080 20480 12 = 103 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_24576 : countPow 80080 24576 12 = 98 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_28672 : countPow 80080 28672 12 = 93 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_32768 : countPow 80080 32768 12 = 101 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_36864 : countPow 80080 36864 11 = 49 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_38912 : countPow 80080 38912 10 = 24 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_39936 : countPow 80080 39936 6 = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_40000 : countPow 80080 40000 5 = 0 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_40032 : countPow 80080 40032 3 = 0 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80080_40040 : countPow 80080 40040 0 = 0 := by
   decide +kernel
 
@@ -268,78 +236,48 @@ private theorem pairs_80080 : decompositions 80080 = 1006 := by
   rw [show block 80080 40040 1 = countPow 80080 40040 0 by
     simpa only [show (2 : ℕ) ^ 0 = 1 by decide] using (countPow_eq 80080 40040 0).symm,
     count_80080_40040]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_0 : countPow 80082 0 12 = 128 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_4096 : countPow 80082 4096 12 = 101 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_8192 : countPow 80082 8192 12 = 104 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_12288 : countPow 80082 12288 12 = 103 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_16384 : countPow 80082 16384 12 = 101 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_20480 : countPow 80082 20480 12 = 100 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_24576 : countPow 80082 24576 12 = 95 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_28672 : countPow 80082 28672 12 = 98 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_32768 : countPow 80082 32768 12 = 89 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_36864 : countPow 80082 36864 11 = 58 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_38912 : countPow 80082 38912 10 = 24 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_39936 : countPow 80082 39936 6 = 4 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_40000 : countPow 80082 40000 5 = 0 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_40032 : countPow 80082 40032 3 = 0 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 120000000 in
 private theorem count_80082_40040 : countPow 80082 40040 1 = 0 := by
   decide +kernel
 
