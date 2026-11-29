@@ -169,11 +169,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267467.main := by
         b m - 19 * b (m - 1) + 145 * b (m - 2) - 565 * b (m - 3) + 1174 * b (m - 4) -
           1216 * b (m - 5) + 480 * b (m - 6) = 0 := by
       intro m hm
-      obtain ⟨k, rfl⟩ : ∃ k, m = k + 6 := ⟨m - 6, by omega⟩
-      rw [show k + 6 - 1 = k + 5 by omega, show k + 6 - 2 = k + 4 by omega,
-        show k + 6 - 3 = k + 3 by omega, show k + 6 - 4 = k + 2 by omega,
-        show k + 6 - 5 = k + 1 by omega, show k + 6 - 6 = k by omega,
-        hbq (k + 6), hbq (k + 5), hbq (k + 4), hbq (k + 3), hbq (k + 2), hbq (k + 1), hbq k]
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 6 ≤ m)
+      simp (disch := omega) only [hbq (k + 6), hbq (k + 5), hbq (k + 4), hbq (k + 3), hbq (k + 2), hbq (k + 1), hbq k, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
       push_cast
       ring
     have gfb : PowerSeries.mk b *
@@ -194,12 +191,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267467.main := by
               (PowerSeries.mk b * PowerSeries.X ^ 5)
             + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 480 *
               (PowerSeries.mk b * PowerSeries.X ^ 6) := by
-        rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 19,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 145,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 565,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1174,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1216,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 480]
+        simp only [map_ofNat]
         ring
       have e2 : (5 : PowerSeries ℚ) - 70 * PowerSeries.X + 365 * PowerSeries.X ^ 2 -
           870 * PowerSeries.X ^ 3 + 920 * PowerSeries.X ^ 4 - 326 * PowerSeries.X ^ 5 =
@@ -209,12 +201,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267467.main := by
             - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 870 * PowerSeries.X ^ 3
             + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 920 * PowerSeries.X ^ 4
             - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 326 * PowerSeries.X ^ 5 := by
-        rw [map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 5,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 70,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 365,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 870,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 920,
-          map_ofNat (PowerSeries.C : ℚ →+* PowerSeries ℚ) 326]
+        simp only [map_ofNat]
         ring
       rw [e, e2]
       ext m
@@ -242,7 +229,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267467.main := by
           870 * PowerSeries.X ^ 3 + 920 * PowerSeries.X ^ 4 - 326 * PowerSeries.X ^ 5) := by
           rw [gfb]
   · intro n hn
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ n)
     have hz : (4 : ℚ) ^ (-2 + ((m + 1 : ℕ) : ℤ)) = 4 ^ m / 4 := by
       rw [show -2 + ((m + 1 : ℕ) : ℤ) = (m : ℤ) - 1 by omega,
         zpow_sub₀ (by norm_num : (4 : ℚ) ≠ 0), zpow_natCast, zpow_one]

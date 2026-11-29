@@ -1,70 +1,26 @@
 import OMAStatements.S_oeis_a173644
-
-namespace OMA.S_oeis_a173644
-
-lemma exists_m (n : ℕ) : ∃ m, 0 < m ∧ IsSquare (n ^ 2 + 7 * m) :=
-  ⟨2 * n + 7, by omega, ⟨n + 7, by ring⟩⟩
-
-
-/-- The least `d ≥ 1` with `7 ∣ 2n + d`. -/
-def d (n : ℕ) : ℕ := if (2 * n) % 7 = 0 then 7 else 7 - (2 * n) % 7
-
-lemma d_dvd (n : ℕ) : 7 ∣ 2 * n + d n := by
-  unfold d; split_ifs <;> omega
-
-lemma d_pos (n : ℕ) : 1 ≤ d n := by unfold d; split_ifs <;> omega
-
-lemma lower (n m : ℕ) (hm : 0 < m) (hsq : IsSquare (n ^ 2 + 7 * m)) :
-    d n * (2 * n + d n) ≤ 7 * m := by
-  obtain ⟨s, hs⟩ := hsq
-  have hsn : n < s := by nlinarith
-  obtain ⟨e, rfl⟩ : ∃ e, s = n + e := ⟨s - n, by omega⟩
-  have h7 : 7 * m = e * (2 * n + e) := by nlinarith
-  have hdvd : 7 ∣ e * (2 * n + e) := ⟨m, h7.symm⟩
-  have hed : d n ≤ e := by
-    rcases (Nat.Prime.dvd_mul (by norm_num : Nat.Prime 7)).mp hdvd with h | h
-    · unfold d; split_ifs <;> omega
-    · unfold d; split_ifs <;> omega
-  rw [h7]
-  exact Nat.mul_le_mul hed (by omega)
-
-/-- The closed form `7 a(n) = d(n) (2n + d(n))`. -/
-lemma closed (n : ℕ) : 7 * a n = d n * (2 * n + d n) := by
-  obtain ⟨q, hq⟩ := d_dvd n
-  have hq0 : 0 < q := by have := d_pos n; omega
-  have hsq : IsSquare (n ^ 2 + 7 * (d n * q)) := ⟨n + d n, by nlinarith⟩
-  have hle : a n ≤ d n * q := Nat.find_min' (exists_m n) ⟨Nat.mul_pos (by have := d_pos n; omega) hq0, hsq⟩
-  have hspec := Nat.find_spec (exists_m n)
-  have hge := lower n (a n) hspec.1 hspec.2
-  rw [hq] at hge ⊢
-  have : 7 * a n ≤ 7 * (d n * q) := Nat.mul_le_mul_left 7 hle
-  nlinarith
-
-lemma d_periodic (N : ℕ) : d (N + 7) = d N ∧ d (N + 14) = d N := by
-  unfold d; constructor <;> split_ifs <;> omega
-
-/-- The conjectured recurrence, for every `n ≥ 15`. -/
-theorem conjecture (n : ℕ) (hn : 15 ≤ n) : (a n : ℤ) = 2 * a (n - 7) - a (n - 14) := by
+open OMA.S_oeis_a173644
+-- 7 a(n) = d (2n + d), where d = (5n + 6) % 7 + 1 is the least d >= 1 with 7 | 2n + d.
+theorem OMA.solution : type_of% @OMA.S_oeis_a173644.main := by
+  have c (n d : ℕ) (hd : d = (5 * n + 6) % 7 + 1) : 7 * a n = d * (2 * n + d) := by
+    obtain ⟨q, hq⟩ : 7 ∣ 2 * n + d := by omega
+    have E : ∃ m, 0 < m ∧ IsSquare (n ^ 2 + 7 * m) := ⟨2 * n + 7, by omega, ⟨n + 7, by ring⟩⟩
+    have h1 : a n ≤ d * q := Nat.find_min' E ⟨Nat.mul_pos (by omega) (by omega), n + d, by nlinarith⟩
+    obtain ⟨h0, s, hs⟩ : 0 < a n ∧ IsSquare (n ^ 2 + 7 * a n) := Nat.find_spec E
+    have : n < s := by nlinarith
+    obtain ⟨e, rfl⟩ : ∃ e, s = n + e := ⟨s - n, by omega⟩
+    have h7 : 7 * a n = e * (2 * n + e) := by nlinarith
+    have : e ≠ 0 := by rintro rfl; omega
+    have : d ≤ e := by
+      rcases (Nat.Prime.dvd_mul (by norm_num : Nat.Prime 7)).1 ⟨_, h7.symm⟩ with h | h <;> omega
+    have := Nat.mul_le_mul this (by omega : 2 * n + d ≤ 2 * n + e)
+    rw [hq] at this ⊢
+    linarith
+  intro n hn
   obtain ⟨N, rfl⟩ : ∃ N, n = N + 14 := ⟨n - 14, by omega⟩
+  obtain ⟨d, hd⟩ : ∃ d, d = (5 * N + 6) % 7 + 1 := ⟨_, rfl⟩
+  have := c N d hd
+  have := c (N + 7) d (by omega)
+  have := c (N + 14) d (by omega)
   simp only [show N + 14 - 7 = N + 7 by omega, Nat.add_sub_cancel]
-  have c0 := closed N
-  have c7 := closed (N + 7)
-  have c14 := closed (N + 14)
-  obtain ⟨p7, p14⟩ := d_periodic N
-  rw [p7] at c7
-  rw [p14] at c14
-  have c0' : (7 : ℤ) * a N = d N * (2 * N + d N) := by exact_mod_cast c0
-  have c7' : (7 : ℤ) * a (N + 7) = d N * (2 * (N + 7) + d N) := by exact_mod_cast c7
-  have c14' : (7 : ℤ) * a (N + 14) = d N * (2 * (N + 14) + d N) := by exact_mod_cast c14
   linarith
-
-/-- Controls: the first listed terms 5, 3, 1, 12, 8, 4, 21 (`7 a(n) = d (2n + d)`). -/
-example : d 1 * (2 * 1 + d 1) = 7 * 5 ∧ d 2 * (2 * 2 + d 2) = 7 * 3 ∧
-    d 3 * (2 * 3 + d 3) = 7 * 1 ∧ d 4 * (2 * 4 + d 4) = 7 * 12 ∧
-    d 7 * (2 * 7 + d 7) = 7 * 21 := by
-  decide
-
-end OMA.S_oeis_a173644
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a173644.main :=
-  fun n hn => OMA.S_oeis_a173644.conjecture n hn
