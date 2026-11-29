@@ -11,7 +11,7 @@ and area m exactly when m^2 has no divisor strictly between m/2 and m.
 Reducing the ratio of such a divisor to m identifies two divisors of m
 at ratio less than two. This yields exactly the root condition A244579.
 
-The interval count and part count come from A240062 (PR #70297, @xor2k)
+The interval count and part count come from A240062 (PR #70297)
 and the width and area transfers in the audit of A357581 and A386608.
 Höft gives the divisor-cluster part-count formula and the associated
 area formula in Theorems 3 and 4 of Solutions to conjectures:
@@ -80,7 +80,7 @@ end OMA.S_oeis_a386608
 
 
 /- Width and leg-length arguments adapted from the accepted A240062 proof,
-   PR #70297 (@xor2k), and the interval count used in A357581, PR #108577. -/
+   PR #70297, and the interval count used in A357581, PR #108577. -/
 
 namespace OMA.A240062Proof
 
