@@ -391,3 +391,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a161894.main := by
   have h02 := h0.1
   show InA161812 (Nat.nth IsRecord (n - 1))
   exact OMA.Aux161894.main_aux hmem (by omega)
+
+-- The statement statements/oeis-a161894.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
