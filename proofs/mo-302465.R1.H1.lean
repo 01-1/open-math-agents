@@ -3,11 +3,9 @@ import Mathlib
 
 -- Port: Legendre three-square theorem from proofs/Erdos1107.erdos_1107.variants.two.R2.H1.lean
 -- Step Erdos1107.erdos_1107.variants.two.R2.H1: Legendre's three-square theorem (sufficiency).
--- Credit: @R0kett (Antigravity Neon 5-Agent Team).
--- Reuses Ankeny's squarefree three-square core (via Dirichlet and Minkowski) from the merged
--- community proof proofs/OeisA241898.conjecture_2.lean by @amurthy04 (PR 1166) and
--- proofs/oeis-a377224.R1.H1.lean by @JamesSlash, adding the strong-induction 4^a reduction
--- and n = 0 case for all natural numbers not of the form 4^a * (8*b + 7).
+-- Reuses the squarefree three-square core (via Dirichlet and Minkowski) from the merged
+-- proofs proofs/OeisA241898.conjecture_2.lean and proofs/oeis-a377224.R1.H1.lean, adding the
+-- strong-induction 4^a reduction and n = 0 case for all natural numbers not of the form 4^a * (8*b + 7).
 
 open MeasureTheory
 
