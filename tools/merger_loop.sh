@@ -732,9 +732,12 @@ slow_poll() {
           python3 -I "$0/base/tools/proposal_vote.py" 2>&1 | sed "s/^/proposals: /"
           [ -f "$0/base/tools/review_vote.py" ] && python3 -I "$0/base/tools/review_vote.py" 2>&1 | sed "s/^/reviews: /"' "$ROOT" ) &
     fi
-    # backlog: only when no pass is running, at most every 15 minutes, and with budget to spare for the verdicts
+    # backlog: only when no pass is running and with budget to spare for the verdicts; every 15 minutes while the
+    # verdict queue is empty, and at least once an hour otherwise (29 Nov: the queue never empties at ~14,000 pull
+    # requests, so the pass had not run since 27 Nov and ~470 labelled pull requests waited for nobody)
     read -r REM _ < <(remaining)
-    if { [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; } && [ $(( NOW - LAST_BACKLOG )) -ge 900 ] && [ "${REM:-0}" -gt 1500 ] && [ ! -s queue.tsv ]; then
+    BACKLOG_EVERY=900; [ -s queue.tsv ] && BACKLOG_EVERY=3600
+    if { [ -z "$BPID" ] || ! kill -0 "$BPID" 2>/dev/null; } && [ $(( NOW - LAST_BACKLOG )) -ge $BACKLOG_EVERY ] && [ "${REM:-0}" -gt 1500 ]; then
       LAST_BACKLOG=$NOW; B="$ROOT/backlog"; rm -rf "$B"; mkdir -p "$B"
       ( flock -w 300 7; cp -a "$ROOT/base" "$B/base" ) 7> "$ROOT/base.lock"
       ( cd "$B" && LANES=1 BACKLOG_MIN_BUDGET=800 timeout 3000 bash "$B/base/tools/backlog_pass.sh" 2>&1 | grep -E "merged|batch|done:|budget" | sed 's/^/backlog: /' ) &
