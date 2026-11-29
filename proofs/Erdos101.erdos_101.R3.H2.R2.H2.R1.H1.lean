@@ -64,3 +64,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R1.H1 := by
   · rw [Finset.card_image_of_injOn hinj, ← Set.ncard_eq_toFinset_card _ hfin, Fintype.card_coe]
     push_cast
     exact hε
+
