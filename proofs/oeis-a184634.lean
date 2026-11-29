@@ -30,37 +30,13 @@ theorem bounds (n : ℕ) (hn : 1 ≤ n) :
     have h2 : y ^ ((4 : ℕ) : ℝ) = (10 + (n : ℝ) ^ 4) ^ ((1 : ℝ) / 4 * ((4 : ℕ) : ℝ)) := by
       rw [hy, Real.rpow_mul hB]
     rw [← h1, h2, show (1 : ℝ) / 4 * ((4 : ℕ) : ℝ) = 1 by norm_num, Real.rpow_one]
-  have hp1 : 0 ≤ (n : ℝ) ^ 3 + (n : ℝ) ^ 2 * y + (n : ℝ) * y ^ 2 + y ^ 3 := by
-    have h1 := pow_nonneg hN0.le 3
-    have h2 := mul_nonneg (pow_nonneg hN0.le 2) hy0
-    have h3 := mul_nonneg hN0.le (pow_nonneg hy0 2)
-    have h4 := pow_nonneg hy0 3
-    linarith [h1, h2, h3, h4]
-  have hlt : (n : ℝ) < y := by
-    by_contra h
-    have hle : y ≤ (n : ℝ) := not_lt.mp h
-    have hm := mul_nonneg (sub_nonneg.mpr hle) hp1
-    have e : ((n : ℝ) - y) * ((n : ℝ) ^ 3 + (n : ℝ) ^ 2 * y + (n : ℝ) * y ^ 2 + y ^ 3) = -10 := by
-      linear_combination (-1 : ℝ) * hy4
-    linarith [hm, e]
+  have hp1 : 0 ≤ (n : ℝ) ^ 3 + (n : ℝ) ^ 2 * y + (n : ℝ) * y ^ 2 + y ^ 3 := by nlinarith
+  have hlt : (n : ℝ) < y := by nlinarith
   have hM0 : (0 : ℝ) ≤ (n : ℝ) + 1 := by linarith [hN0]
-  have hp2 : 0 ≤ y ^ 3 + y ^ 2 * ((n : ℝ) + 1) + y * ((n : ℝ) + 1) ^ 2 + ((n : ℝ) + 1) ^ 3 := by
-    have h1 := pow_nonneg hy0 3
-    have h2 := mul_nonneg (pow_nonneg hy0 2) hM0
-    have h3 := mul_nonneg hy0 (pow_nonneg hM0 2)
-    have h4 := pow_nonneg hM0 3
-    linarith [h1, h2, h3, h4]
+  have hp2 : 0 ≤ y ^ 3 + y ^ 2 * ((n : ℝ) + 1) + y * ((n : ℝ) + 1) ^ 2 + ((n : ℝ) + 1) ^ 3 := by nlinarith
   have hN2 : (1 : ℝ) ≤ (n : ℝ) ^ 2 := one_le_pow₀ hN
   have hN3 : (1 : ℝ) ≤ (n : ℝ) ^ 3 := one_le_pow₀ hN
-  have hlt2 : y < (n : ℝ) + 1 := by
-    by_contra h
-    have hle : (n : ℝ) + 1 ≤ y := not_lt.mp h
-    have hm := mul_nonneg (sub_nonneg.mpr hle) hp2
-    have e : (y - ((n : ℝ) + 1)) *
-        (y ^ 3 + y ^ 2 * ((n : ℝ) + 1) + y * ((n : ℝ) + 1) ^ 2 + ((n : ℝ) + 1) ^ 3) =
-        9 - 4 * (n : ℝ) ^ 3 - 6 * (n : ℝ) ^ 2 - 4 * (n : ℝ) := by
-      linear_combination hy4
-    linarith [hm, e, hN, hN2, hN3]
+  have hlt2 : y < (n : ℝ) + 1 := by nlinarith
   have hfr : Int.fract y = y - (n : ℝ) := by
     rw [Int.fract_eq_iff]
     refine ⟨by linarith [hlt], by linarith [hlt2], n, ?_⟩
@@ -69,12 +45,8 @@ theorem bounds (n : ℕ) (hn : 1 ≤ n) :
   rw [hfr]
   obtain ⟨d, hdd⟩ : ∃ d : ℝ, d = y - (n : ℝ) := ⟨_, rfl⟩
   rw [← hdd]
-  have hd : 0 < d := by
-    rw [hdd]
-    linarith [hlt]
-  have hS : d * (4 * (n : ℝ) ^ 3 + 6 * (n : ℝ) ^ 2 * d + 4 * (n : ℝ) * d ^ 2 + d ^ 3) = 10 := by
-    rw [hdd]
-    linear_combination hy4
+  have hd : 0 < d := by grind
+  have hS : d * (4 * (n : ℝ) ^ 3 + 6 * (n : ℝ) ^ 2 * d + 4 * (n : ℝ) * d ^ 2 + d ^ 3) = 10 := by grind
   have hinv : 1 / d =
       (4 * (n : ℝ) ^ 3 + 6 * (n : ℝ) ^ 2 * d + 4 * (n : ℝ) * d ^ 2 + d ^ 3) / 10 := by
     rw [div_eq_div_iff hd.ne' (by norm_num)]
@@ -90,8 +62,7 @@ theorem bounds (n : ℕ) (hn : 1 ≤ n) :
     mul_pos (mul_pos (by norm_num) (pow_pos hN0 2)) (pow_pos hd 2)
   have r2 : 0 < 5 * (n : ℝ) * d ^ 3 := mul_pos (mul_pos (by norm_num) hN0) (pow_pos hd 3)
   have r3 : 0 < 3 / 2 * d ^ 4 := mul_pos (by norm_num) (pow_pos hd 4)
-  have hkey : (n : ℝ) * (6 * (n : ℝ) ^ 2 * d + 4 * (n : ℝ) * d ^ 2 + d ^ 3) < 15 := by
-    linarith [e, r1, r2, r3]
+  have hkey : (n : ℝ) * (6 * (n : ℝ) ^ 2 * d + 4 * (n : ℝ) * d ^ 2 + d ^ 3) < 15 := by grind
   have h3 : (6 * (n : ℝ) ^ 2 * d + 4 * (n : ℝ) * d ^ 2 + d ^ 3) / 10 < 3 / (2 * (n : ℝ)) := by
     rw [div_lt_div_iff₀ (by norm_num) (by linarith [hN0])]
     have e2 : (6 * (n : ℝ) ^ 2 * d + 4 * (n : ℝ) * d ^ 2 + d ^ 3) * (2 * (n : ℝ)) =
@@ -116,10 +87,8 @@ theorem f0 (k : ℕ) (hk : 1 ≤ k) : a (5 * k) = 50 * (k : ℤ) ^ 3 := by
     rw [div_le_iff₀ (by linarith [hK])]
     linarith [hK]
   apply floor_eq (5 * k) (by omega)
-  · push_cast
-    linarith [e]
-  · push_cast
-    linarith [e, hq]
+  · aesop
+  · aesop
 
 theorem f1 (k : ℕ) (hk : 1 ≤ k) :
     a (5 * k + 1) = 50 * (k : ℤ) ^ 3 + 30 * (k : ℤ) ^ 2 + 6 * (k : ℤ) := by
@@ -144,8 +113,7 @@ theorem f2 (k : ℕ) :
     rw [div_le_iff₀ (by linarith [hK])]
     linarith [hK]
   apply floor_eq (5 * k + 2) (by omega)
-  · push_cast
-    linarith [e]
+  · aesop
   · push_cast
     linarith [e, hq]
 
@@ -199,36 +167,48 @@ theorem closed (n : ℕ) (hn : 4 ≤ n) : 5 * a n = 2 * (n : ℤ) ^ 3 - c n := b
   · subst h
     have hc : c (5 * k + 1) = 2 := by
       unfold c
-      simp (disch := omega) only [if_neg, if_pos]
+      rw [if_neg (show ¬ ((5 * k + 1) % 5 = 0) by omega),
+        if_pos (show (5 * k + 1) % 5 = 1 by omega)]
     rw [f1 k (by omega), hc]
     push_cast
     ring
   · subst h
     have hc : c (5 * k + 2) = 1 := by
       unfold c
-      simp (disch := omega) only [if_neg, if_pos]
+      rw [if_neg (show ¬ ((5 * k + 2) % 5 = 0) by omega),
+        if_neg (show ¬ ((5 * k + 2) % 5 = 1) by omega),
+        if_pos (show (5 * k + 2) % 5 = 2 by omega)]
     rw [f2 k, hc]
     push_cast
     ring
   · subst h
     have hc : c (5 * k + 3) = 4 := by
       unfold c
-      simp (disch := omega) only [if_neg, if_pos]
+      rw [if_neg (show ¬ ((5 * k + 3) % 5 = 0) by omega),
+        if_neg (show ¬ ((5 * k + 3) % 5 = 1) by omega),
+        if_neg (show ¬ ((5 * k + 3) % 5 = 2) by omega),
+        if_pos (show (5 * k + 3) % 5 = 3 by omega)]
     rw [f3 k (by omega), hc]
     push_cast
     ring
   · subst h
     have hc : c (5 * k + 4) = 3 := by
       unfold c
-      simp (disch := omega) only [if_neg]
+      rw [if_neg (show ¬ ((5 * k + 4) % 5 = 0) by omega),
+        if_neg (show ¬ ((5 * k + 4) % 5 = 1) by omega),
+        if_neg (show ¬ ((5 * k + 4) % 5 = 2) by omega),
+        if_neg (show ¬ ((5 * k + 4) % 5 = 3) by omega)]
     rw [f4 k, hc]
     push_cast
     ring
 
 theorem recur (n : ℕ) (hn : 12 ≤ n) : a n = 3 * a (n - 1) - 3 * a (n - 2) + a (n - 3) +
     a (n - 5) - 3 * a (n - 6) + 3 * a (n - 7) - a (n - 8) := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 12 ≤ n)
-  simp (disch := omega) only [Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 12 := ⟨n - 12, by omega⟩
+  rw [show m + 12 - 1 = m + 11 by omega, show m + 12 - 2 = m + 10 by omega,
+    show m + 12 - 3 = m + 9 by omega, show m + 12 - 5 = m + 7 by omega,
+    show m + 12 - 6 = m + 6 by omega, show m + 12 - 7 = m + 5 by omega,
+    show m + 12 - 8 = m + 4 by omega]
   have h12 := closed (m + 12) (by omega)
   have h11 := closed (m + 11) (by omega)
   have h10 := closed (m + 10) (by omega)
