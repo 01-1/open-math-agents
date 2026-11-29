@@ -307,7 +307,6 @@ private lemma InI_add {p N : ℕ} {A B : PowerSeries ℤ} (hA : InI p N A) (hB :
   rw [map_add]
   exact ⟨dvd_add (hA j).1 (hB j).1, fun h => dvd_add ((hA j).2 h) ((hB j).2 h)⟩
 
-
 private lemma InI_mul {p N : ℕ} {A B : PowerSeries ℤ} (hA : InI p N A) (hB : InI p N B) :
     InI p N (A * B) := by
   have key : ∀ j, ((N : ℤ) ^ 2) ∣ PowerSeries.coeff j (A * B) := by
@@ -351,9 +350,6 @@ private lemma InI_mul_sub {p N : ℕ} {A A' B B' : PowerSeries ℤ} (hA : InI p 
   have h : A * B - A' * B' = (A - A') * (B - B') + (A - A') * B' + (B - B') * A' := by ring
   rw [h]
   exact InI_add (InI_add (InI_mul hA hB) (InI_mul_PS hA hB')) (InI_mul_PS hB hA')
-
-/-- Division by a series `U` with constant coefficient `1` whose coefficients off the multiples of
-`p` are divisible by `N`. -/
 
 /-- The binomial `1 + c * x ^ e`. -/
 private noncomputable def B (c : ℤ) (e : ℕ) : PowerSeries ℤ :=
@@ -440,7 +436,6 @@ private lemma expand_B (p : ℕ) (hp : p ≠ 0) (c : ℤ) (e : ℕ) :
   rw [map_add, map_one, map_mul, map_pow, PowerSeries.expand_C, PowerSeries.expand_X, ← pow_mul,
     mul_comm p e]
 
-
 /-! Graded Dwork classes for A270922. -/
 
 private def Gr (p M : ℕ) (D : PowerSeries ℤ) : Prop :=
@@ -454,7 +449,6 @@ private lemma Gr_add {p M : ℕ} {A B : PowerSeries ℤ} (hA : Gr p M A) (hB : G
   intro s j hs hj
   rw [map_add]
   exact dvd_add (hA s j hs hj) (hB s j hs hj)
-
 
 private lemma Gr_zero (p M : ℕ) : Gr p M 0 := by
   intro s j _ _
