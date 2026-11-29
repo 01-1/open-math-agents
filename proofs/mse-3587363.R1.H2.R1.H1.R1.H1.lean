@@ -31,3 +31,4 @@ theorem OMA.solution : OMA.R_mse_3587363_R1_H2_R1_H1_R1.H1 := by
         rw [← h,Nat.cast_mul]; exact (ih u hu (hu.trans hq)).mul (ih v hv (hv.trans hq))
   obtain ⟨z,hz⟩ := FiniteField.exists_nonsquare (F:=ZMod p) (by rw [ZMod.ringChar_zmod_n]; omega)
   exact hz (by simpa using hevery z.val z.val_lt)
+
