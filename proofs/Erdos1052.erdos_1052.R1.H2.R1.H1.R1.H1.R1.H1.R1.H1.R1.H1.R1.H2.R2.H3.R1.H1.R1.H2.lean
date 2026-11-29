@@ -2748,6 +2748,7 @@ theorem c0 : search [(x3, y3, 7)] 1024 x0 y0 3 (opens x0) (succProd x0) x0.prod 
 theorem d0 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) : St P x0 y0 3 → False :=
   chunk_sound C _ (by intro X Y N h; simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h; rcases h with ⟨rfl, rfl, rfl⟩ <;> first | exact d3 C) _ _ _ _ (by norm_num) c0
 
+set_option maxRecDepth 4096 in
 private theorem raw_bound (b : ℕ) (U : Finset ℕ)
     (hU : ∀ q ∈ U, q.Prime ∧ q ∉ ({2, 3, 5, 7, 11, 13, 19, 23, 31, 61, 367, 5503} : Finset ℕ))
     (hb : b % 2 = 0)
@@ -2775,7 +2776,7 @@ private theorem raw_bound (b : ℕ) (U : Finset ℕ)
   have hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2 := by
     intro q hq
     rcases Finset.mem_union.mp hq with hq | hq
-    · rcases expandF q hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    · rcases expandF q hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
     · exact ⟨(hU q hq).1, (exU q hq).1⟩
   have h3P : 3 ∉ P := by
     intro h
