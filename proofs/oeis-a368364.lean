@@ -558,3 +558,5 @@ end OMA.Aux_oeis_a368364
 open OMA.S_oeis_a368364 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a368364.main := by
   exact OMA.Aux_oeis_a368364.gf
+
+-- The statement statements/oeis-a368364.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
