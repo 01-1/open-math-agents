@@ -42,7 +42,10 @@ lemma path_7 {p : ℕ} (hp : admissible p) (hd : 7 ∣ p + 1) :
     by_contra! hlt
     obtain ⟨k, hk⟩ := hd
     have hk' : k < 42 := by omega
-    have table : ∀ j : Fin 42, admissible (7 * (j : ℕ) - 1) → (7 * (j : ℕ) - 1) ≠ 181 → (7 * (j : ℕ) - 1) ≠ 223 → False := by decide
+    have table : ∀ j : Fin 42, admissible (7 * (j : ℕ) - 1) → (7 * (j : ℕ) - 1) ≠ 181 → (7 * (j : ℕ) - 1) ≠ 223 → False := by
+      rintro ⟨j, hj⟩
+      change admissible (7 * j - 1) → (7 * j - 1) ≠ 181 → (7 * j - 1) ≠ 223 → False
+      interval_cases j <;> norm_num [admissible]
     have hh := table ⟨k, hk'⟩
     change admissible (7 * k - 1) → (7 * k - 1) ≠ 181 → (7 * k - 1) ≠ 223 → False at hh
     have heq : 7 * k - 1 = p := by omega
@@ -74,7 +77,10 @@ lemma path_61 {p : ℕ} (hp : admissible p) (hd : 61 ∣ p + 1) :
     by_contra! hlt
     obtain ⟨k, hk⟩ := hd
     have hk' : k < 14 := by omega
-    have table : ∀ j : Fin 14, admissible (61 * (j : ℕ) - 1) → (61 * (j : ℕ) - 1) ≠ 487 → False := by decide
+    have table : ∀ j : Fin 14, admissible (61 * (j : ℕ) - 1) → (61 * (j : ℕ) - 1) ≠ 487 → False := by
+      rintro ⟨j, hj⟩
+      change admissible (61 * j - 1) → (61 * j - 1) ≠ 487 → False
+      interval_cases j <;> norm_num [admissible]
     have hh := table ⟨k, hk'⟩
     change admissible (61 * k - 1) → (61 * k - 1) ≠ 487 → False at hh
     have heq : 61 * k - 1 = p := by omega
@@ -88,7 +94,10 @@ lemma path_103 {p : ℕ} (hp : admissible p) (hd : 103 ∣ p + 1) :
     by_contra! hlt
     obtain ⟨k, hk⟩ := hd
     have hk' : k < 8 := by omega
-    have table : ∀ j : Fin 8, admissible (103 * (j : ℕ) - 1) → False := by decide
+    have table : ∀ j : Fin 8, admissible (103 * (j : ℕ) - 1) → False := by
+      rintro ⟨j, hj⟩
+      change admissible (103 * j - 1) → False
+      interval_cases j <;> norm_num [admissible]
     have hh := table ⟨k, hk'⟩
     change admissible (103 * k - 1) → False at hh
     have heq : 103 * k - 1 = p := by omega
@@ -102,7 +111,10 @@ lemma path_127 {p : ℕ} (hp : admissible p) (hd : 127 ∣ p + 1) :
     by_contra! hlt
     obtain ⟨k, hk⟩ := hd
     have hk' : k < 14 := by omega
-    have table : ∀ j : Fin 14, admissible (127 * (j : ℕ) - 1) → False := by decide
+    have table : ∀ j : Fin 14, admissible (127 * (j : ℕ) - 1) → False := by
+      rintro ⟨j, hj⟩
+      change admissible (127 * j - 1) → False
+      interval_cases j <;> norm_num [admissible]
     have hh := table ⟨k, hk'⟩
     change admissible (127 * k - 1) → False at hh
     have heq : 127 * k - 1 = p := by omega
@@ -116,7 +128,10 @@ lemma path_181 {p : ℕ} (hp : admissible p) (hd : 181 ∣ p + 1) :
     by_contra! hlt
     obtain ⟨k, hk⟩ := hd
     have hk' : k < 8 := by omega
-    have table : ∀ j : Fin 8, admissible (181 * (j : ℕ) - 1) → False := by decide
+    have table : ∀ j : Fin 8, admissible (181 * (j : ℕ) - 1) → False := by
+      rintro ⟨j, hj⟩
+      change admissible (181 * j - 1) → False
+      interval_cases j <;> norm_num [admissible]
     have hh := table ⟨k, hk'⟩
     change admissible (181 * k - 1) → False at hh
     have heq : 181 * k - 1 = p := by omega
@@ -130,7 +145,10 @@ lemma path_223 {p : ℕ} (hp : admissible p) (hd : 223 ∣ p + 1) :
     by_contra! hlt
     obtain ⟨k, hk⟩ := hd
     have hk' : k < 8 := by omega
-    have table : ∀ j : Fin 8, admissible (223 * (j : ℕ) - 1) → False := by decide
+    have table : ∀ j : Fin 8, admissible (223 * (j : ℕ) - 1) → False := by
+      rintro ⟨j, hj⟩
+      change admissible (223 * j - 1) → False
+      interval_cases j <;> norm_num [admissible]
     have hh := table ⟨k, hk'⟩
     change admissible (223 * k - 1) → False at hh
     have heq : 223 * k - 1 = p := by omega
@@ -144,7 +162,10 @@ lemma path_487 {p : ℕ} (hp : admissible p) (hd : 487 ∣ p + 1) :
     by_contra! hlt
     obtain ⟨k, hk⟩ := hd
     have hk' : k < 20 := by omega
-    have table : ∀ j : Fin 20, admissible (487 * (j : ℕ) - 1) → False := by decide
+    have table : ∀ j : Fin 20, admissible (487 * (j : ℕ) - 1) → False := by
+      rintro ⟨j, hj⟩
+      change admissible (487 * j - 1) → False
+      interval_cases j <;> norm_num [admissible]
     have hh := table ⟨k, hk'⟩
     change admissible (487 * k - 1) → False at hh
     have heq : 487 * k - 1 = p := by omega
