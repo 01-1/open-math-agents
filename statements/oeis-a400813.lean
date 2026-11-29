@@ -3,92 +3,171 @@ import Mathlib
 /-!
 # Major star triples in a Spectre supertile (OEIS A400813)
 
-Source: https://oeis.org/A400813 and its edit history.
-Geometry: Smith, Myers, Kaplan and Goodman-Strauss, Fig. 2.2 (arXiv:2305.17743),
-and Kaplan's patch generator, https://cs.uwaterloo.ca/~csk/spectre/spectre.js.
+Source: https://oeis.org/A400813
 Credit: @darylmartis
+
+The nine marked hexagons encode the single-Spectre and Mystic substitution of
+Smith, Myers, Kaplan and Goodman-Strauss (arXiv:2305.17743, §§4–5, Figs. 5.1
+and 5.3). Side and child indices follow Simon Tatham's Spectre transition
+tables in the Portable Puzzle Collection, commit
+8291b0109dbc5d67042dea5b280dbb9905466bc1, file spectre-tables-auto.h.
+D, F, G, J, L, P, S, X, Y denote Delta, Phi, Gamma, Theta, Lambda, Pi, Sigma,
+Xi, Psi. A Gamma contains two physical tiles. The other types contain one.
+
+Face, edge and vertex subdivisions below enumerate the fine cells in the
+relative interior of a coarse cell. Thus a patch generated from one face
+contains precisely its complete, interior edges and vertices. The major
+star marks are at corner 3 of each ordinary physical tile in the marked
+hexagon representation. This is physical vertex 1 in Tatham's numbering,
+or vertex 5 in Kaplan's generator. Three such 120-degree corners fill the
+full turn. Their triple has squared circumradius 10 + 5√3, versus 10 + 3√3
+for the minor star. The two Gamma
+marks are internal to sides, and neither can occur in a threefold junction.
+See also https://oeis.org/history?seq=A400813 and Tatham's numbered diagrams:
+https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/aperiodic-spectre/
 -/
 
 namespace OMA.S_oeis_a400813
 
-/-- Coefficients of 1, ζ, ζ², ζ³ in the plane, with ζ = exp(πi/6). -/
-abbrev Point := ℤ × ℤ × ℤ × ℤ
+inductive Hex where
+  | D | F | G | J | L | P | S | X | Y
+  deriving DecidableEq, Repr
 
-/-- Multiplication by ζ uses ζ⁴ = ζ² − 1. -/
-def turn (p : Point) : Point :=
-  let (a, b, c, d) := p
-  (-d, a, b + d, c)
+abbrev Sector := Hex × ℕ
+abbrev HalfEdge := ℕ × ℕ
 
-def rotate (k : ℕ) (p : Point) : Point := turn^[k] p
+inductive Cell where
+  | face (tile : Hex)
+  | edge (left right : Sector)
+  | vertex (sectors : List Sector)
+  deriving DecidableEq, Repr
 
-/-- Reflection in the vertical axis, z ↦ −conj(z). -/
-def reflect (p : Point) : Point :=
-  let (a, b, c, d) := p
-  (-a - c, -b, c, b + d)
+def hexIndex : Hex → ℕ
+  | .D => 0 | .F => 1 | .G => 2 | .J => 3 | .L => 4
+  | .P => 5 | .S => 6 | .X => 7 | .Y => 8
 
-/-- Vertex i starts edge i in Kaplan's zero-based numbering. Each entry
-gives the direction of a unit edge in multiples of π/6. -/
-def vertex (i : ℕ) : Point :=
-  let directions : List ℕ := [0, 10, 1, 3, 0, 2, 5, 7, 4, 6, 6, 8, 11, 9]
-  ((directions.take i).map (fun k => rotate k (1, 0, 0, 0))).sum
+def sectorLE (a b : Sector) : Bool :=
+  hexIndex a.1 < hexIndex b.1 || (a.1 == b.1 && a.2 ≤ b.2)
 
-abbrev Quad := Fin 4 → Point
+def pairEdge (a b : Sector) : Cell :=
+  if sectorLE a b then .edge a b else .edge b a
 
-/-- A placement before the common reflection at the end of an inflation. -/
-structure Placement where
-  angle : ℕ
-  shift : Point
+def insertSector (a : Sector) : List Sector → List Sector
+  | [] => [a]
+  | b :: bs => if sectorLE a b then a :: b :: bs else b :: insertSector a bs
 
-def Placement.apply (t : Placement) (p : Point) : Point := t.shift + rotate t.angle p
+def joinVertex (sectors : List Sector) : Cell :=
+  .vertex (sectors.foldr insertSector [])
 
-/-- The new child attaches its anchor j to anchor i of the previous child. -/
-def attach (q : Quad) (previous : Placement) (angle : ℕ) (i j : Fin 4) : Placement :=
-  ⟨angle, previous.apply (q i) - rotate angle (q j)⟩
+/-- The child marks in Tatham's position order from 0 through 7. -/
+def children : Hex → List Hex
+  | .D => [.F,.P,.G,.S,.X,.D,.F,.X]
+  | .F => [.F,.P,.G,.S,.Y,.D,.F,.Y]
+  | .G => [.F,.X,.G,.S,.P,.D,.J]
+  | .J => [.F,.P,.G,.S,.Y,.D,.F,.P]
+  | .L => [.F,.P,.G,.S,.Y,.D,.F,.X]
+  | .P => [.F,.Y,.G,.S,.Y,.D,.F,.X]
+  | .S => [.L,.P,.G,.S,.X,.D,.F,.X]
+  | .X => [.F,.Y,.G,.S,.Y,.D,.F,.P]
+  | .Y => [.F,.Y,.G,.S,.Y,.D,.F,.Y]
 
-/-- Absolute child angles in units of π/6. The anchors are shared by both
-supertile types, including when the third child is omitted. -/
-def placements (q : Quad) : Fin 8 → Placement :=
-  let t0 : Placement := ⟨0, 0⟩
-  let t1 := attach q t0 2 3 1
-  let t2 := attach q t1 2 2 0
-  let t3 := attach q t2 4 3 1
-  let t4 := attach q t3 6 3 1
-  let t5 := attach q t4 6 2 0
-  let t6 := attach q t5 8 3 1
-  let t7 := attach q t6 4 3 3
-  ![t0, t1, t2, t3, t4, t5, t6, t7]
+/-- Paired sides between children, omitting the eighth position in Gamma. -/
+def adjacencies (t : Hex) : List (HalfEdge × HalfEdge) :=
+  let pairs : List (HalfEdge × HalfEdge) :=
+    [((0,0),(2,5)), ((0,1),(3,5)), ((0,2),(1,0)), ((1,1),(3,4)),
+     ((2,2),(4,1)), ((2,3),(5,1)), ((2,4),(3,0)), ((3,1),(5,0)),
+     ((3,2),(6,0)), ((4,0),(5,2)), ((5,4),(7,1)), ((5,5),(6,1)),
+     ((6,2),(7,0))]
+  pairs.filter (fun p => p.2.1 < (children t).length)
 
-/-- Each list has one marked corner (vertex 5) per constituent tile.
-The eight non-Gamma labels have the same uncoloured geometry. Gamma is
-the Mystic, whose level-zero patch consists of two Spectres. -/
-structure Patches where
-  quad : Quad
-  ordinary : List Point
-  mystic : List Point
+def across (t : Hex) (h : HalfEdge) : Option HalfEdge :=
+  (adjacencies t).findSome? fun (a,b) =>
+    if a == h then some b else if b == h then some a else none
 
-def base : Patches :=
-  ⟨![vertex 3, vertex 5, vertex 7, vertex 11], [vertex 5],
-    [vertex 5, vertex 8 + rotate 1 (vertex 5)]⟩
+def nextCorner (i : ℕ) := (i+1) % 6
+def prevSide (i : ℕ) := (i+5) % 6
 
-def inflate (p : Patches) : Patches :=
-  let ts := placements p.quad
-  let place (i : Fin 8) (z : Point) := reflect ((ts i).apply z)
-  let child (i : Fin 8) := (if i = 7 then p.mystic else p.ordinary).map (place i)
-  let slots := List.finRange 8
-  ⟨![place 6 (p.quad 2), place 5 (p.quad 1), place 3 (p.quad 2), place 0 (p.quad 1)],
-    slots.flatMap child, (slots.filter (fun i => i != 2)).flatMap child⟩
+/-- The vertex at corner v of child i and all its other sectors within the
+same coarse face. In a honeycomb vertex the other two incident hexagons
+lie across the two sides ending at that corner. -/
+def localVertex (t : Hex) (i v : ℕ) : List HalfEdge :=
+  [(i,v)] ++ (across t (i,prevSide v)).toList ++
+    ((across t (i,v)).map (fun (j,f) => (j,nextCorner f))).toList
 
-/-- All tiles in a patch have the same handedness. Three copies of the
-120-degree corner at a point fill the full turn, so they are related by
-120-degree rotations. At vertex 5 the squared circumradius of the triple
-is 10 + 5√3, versus 10 + 3√3 at vertex 7. Counting distinct marked points
-of multiplicity three therefore counts each major triple once. -/
-def a (n : ℕ) : ℕ :=
-  let marks := (inflate^[n] base).ordinary
-  (marks.toFinset.filter (fun p => marks.count p = 3)).card
+def mark (t : Hex) (h : HalfEdge) : Sector :=
+  ((children t)[h.1]?.getD .D, h.2)
 
-/-- Both conjectures in the OEIS entry. The denominator of the ordinary
-generating function has constant term one, so we can clear it in ℤ⟦X⟧. -/
+/-- Child half-edges along the boundary, oriented in the parent direction.
+The inflation reflects handedness. Cycles start at corner zero of the
+parent. Removing position 7 changes the boundary of Gamma. -/
+def boundary (t : Hex) : List HalfEdge :=
+  if t == .G then
+    [(4,2),(2,1),(2,0),(0,5),(0,4),(0,3),(1,5),(1,4),(1,3),(1,2),
+     (3,3),(6,5),(6,4),(6,3),(6,2),(5,4),(5,3),(4,5),(4,4),(4,3)]
+  else
+    let cycle : List HalfEdge :=
+      [(4,3),(4,2),(2,1),(2,0),(0,5),(0,4),(0,3),(1,5),(1,4),(1,3),(1,2),
+       (3,3),(6,5),(6,4),(6,3),(7,5),(7,4),(7,3),(7,2),(5,3),(4,5),(4,4)]
+    if t == .D || t == .S then cycle else cycle.drop 1 ++ cycle.take 1
+
+def sideLengths : Hex → List ℕ
+  | .D => [3,5,2,4,3,5] | .F => [2,5,2,4,4,5] | .G => [2,3,3,5,5,2]
+  | .J => [2,5,2,6,2,5] | .L => [2,5,2,4,3,6] | .P => [2,3,4,4,3,6]
+  | .S => [5,3,2,4,3,5] | .X => [2,3,4,6,2,5] | .Y => [2,3,4,4,4,5]
+
+def sides (t : Hex) (i : ℕ) : List HalfEdge :=
+  let lengths := sideLengths t
+  ((boundary t).drop (lengths.take i).sum).take (lengths[i]?.getD 0)
+
+/-- The sectors at the start of a child half-edge along a coarse boundary.
+The start of a reflected subedge is its local vertex e+1. -/
+def startSectors (t : Hex) (h : HalfEdge) : List Sector :=
+  (localVertex t h.1 (nextCorner h.2)).map (mark t)
+
+def cornerSectors (s : Sector) : List Sector :=
+  ((sides s.1 s.2).head?.map (startSectors s.1)).getD []
+
+def insideFace (t : Hex) : List Cell :=
+  let tiles := children t
+  let edges := (adjacencies t).map (fun (a,b) => pairEdge (mark t a) (mark t b))
+  let vertices := (List.range tiles.length).flatMap fun i =>
+    (List.range 6).filterMap fun v =>
+      let ss := localVertex t i v
+      -- The smallest child index contributes each complete vertex once.
+      if ss.length == 3 && ss.all (fun s => i ≤ s.1)
+      then some (joinVertex (ss.map (mark t))) else none
+  tiles.map Cell.face ++ edges ++ vertices
+
+def insideEdge (a b : Sector) : List Cell :=
+  let left := sides a.1 a.2
+  let right := sides b.1 b.2
+  let pairs := left.zip right.reverse
+  let edges := pairs.map (fun (u,v) => pairEdge (mark a.1 u) (mark b.1 v))
+  -- Omit both endpoints of the coarse edge from its vertex contribution.
+  let lp := left.tail.map (startSectors a.1)
+  let rp := (right.tail.map (startSectors b.1)).reverse
+  edges ++ (lp.zip rp).map (fun (x,y) => joinVertex (x ++ y))
+
+def expand : Cell → List Cell
+  | .face t => insideFace t
+  | .edge a b => insideEdge a b
+  | .vertex ss => [joinVertex (ss.flatMap cornerSectors)]
+
+/-- A vertex at which three ordinary hexagons meet at their major marked corners. -/
+def major : Cell → Bool
+  | .vertex ss => ss.length == 3 && ss.all (fun (t,i) => t != .G && i == 3)
+  | _ => false
+
+/-- Enumerate all relative-interior cells after n applications of the marked substitution. -/
+def descendants : ℕ → Cell → List Cell
+  | 0, c => [c]
+  | n+1, c => (expand c).flatMap (descendants n)
+
+/-- Number of major star triples in the n-fold inflation of one Delta Spectre. -/
+def a (n : ℕ) : ℕ := (descendants n (.face .D)).countP major
+
+/-- The OEIS recurrence and ordinary generating function, with the denominator
+cleared in the formal power series ring over the integers. -/
 theorem main :
     (∀ n : ℕ, 5 ≤ n →
       (a n : ℤ) = 13 * (a (n - 1) : ℤ) - 44 * (a (n - 2) : ℤ)
