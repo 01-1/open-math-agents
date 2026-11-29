@@ -4,12 +4,9 @@ import Mathlib
 namespace OMA.S_oeis_a285352
 
 lemma aval : a 3 = 5 := by
-  have hp : W (5 - 1) = 0 := by decide +kernel
-  have hc : Nat.count (fun i => W i = 0) (5 - 1) = 3 - 1 := by decide +kernel
-  have := Nat.nth_count (p := fun i => W i = 0) (n := 5 - 1) hp
-  rw [hc] at this
   unfold a
-  rw [this]
+  rw [← show Nat.count (fun i => W i = 0) (5 - 1) = 3 - 1 by decide +kernel,
+    Nat.nth_count (p := fun i => W i = 0) (show W (5 - 1) = 0 by decide +kernel)]
 
 end OMA.S_oeis_a285352
 
