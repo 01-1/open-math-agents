@@ -304,3 +304,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a284790.main := by
     abs_div, abs_of_pos (by linarith : (0 : ℝ) < 2 * N), div_le_div_iff₀ (by linarith) (by linarith)]
   have hm := mul_le_mul_of_nonneg_right hr (by linarith : (0 : ℝ) ≤ s)
   nlinarith [abs_nonneg (2 * X - 3 * N)]
+
+-- The statement statements/oeis-a284790.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
