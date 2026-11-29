@@ -2,8 +2,8 @@ import OMAReductions.R_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R1_H2_R3_H4_R3
 import Mathlib
 
 /-!
-This reduction proves the prime-power-aligned cases k=5,6,7 with one
-eight-term witness. For larger k the exact simultaneous modulus is the
+This reduction proves the prime-power-aligned cases k=5,6,7,8 with one
+nine-term witness. For larger k the exact simultaneous modulus is the
 product of p^(k+1) over primes p≤k+1. On that progression, if p divides
 m=n-i and p^4>2m, the full cofactor test is equivalent to excluding p²
 and checking just the first two carry levels of m/p. H1 asks for
@@ -12,12 +12,12 @@ relative loss within the same samples when the remaining primes are tested.
 -/
 
 
-/- Eight consecutive self-dividing values on the progression n+1=0 mod 210^8.
+/- 9 consecutive self-dividing values on the progression n+1=0 mod 210^9.
 The modular-exponentiation and Lucas verifier is from the accepted
 Erdős #396 witness by @Salofe. The factorization rows and numerical
 witness below are independently computed for this progression. -/
 
-namespace RadicalWindowEight396
+namespace RadicalWindowNine396
 
 -- Binary modular exponentiation with fuel: erdos396_pm m a f e = a ^ e % m when e < 2 ^ f.
 private def erdos396_pm (m a : ℕ) : ℕ → ℕ → ℕ
@@ -67,49 +67,55 @@ private lemma erdos396_lucas (p a : ℕ) (hp1 : 1 < p) (hp2 : p - 1 < 2 ^ 64)
     rw [ZMod.natCast_eq_natCast_iff', h1] at h3
     rw [erdos396_pm_eq p a 64 _ (lt_of_le_of_lt (Nat.div_le_self _ _) hp2), h3]
 
-private def smallPrimes : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 29, 31, 37, 41, 43, 47, 53, 59, 61, 83, 89, 101, 107, 199, 211, 229, 251, 281, 359, 379, 389, 619, 709, 823, 1249, 1279, 1291, 1327, 1459, 1667, 1669, 1993, 1997, 4391, 4409, 6359, 6803, 9419, 12919, 15061, 17489, 27487, 28603, 43223, 71707, 82889, 91079, 91513]
+private def smallPrimes : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 31, 37, 41, 43, 47, 53, 59, 73, 83, 89, 97, 101, 103, 113, 127, 137, 139, 149, 157, 167, 197, 239, 277, 313, 419, 557, 617, 757, 773, 881, 1249, 1321, 1381, 1399, 1427, 1579, 1597, 1619, 1997, 2423, 2789, 2953, 3089, 3767, 5381, 5701, 6977, 7757, 8017, 11681, 12781, 13063, 13679, 14633, 16631, 16691, 17569, 18637, 22027, 24317, 25097, 28393, 31891, 33893, 38767, 52147, 60733, 65707, 71671, 97103]
 private theorem smallPrimes_prime : ∀ p ∈ smallPrimes, p.Prime := by
   simp only [smallPrimes, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
   repeat' apply And.intro
   all_goals norm_num
 
 private def lucasRows : List (ℕ × ℕ × List (ℕ × ℕ)) :=
-  [(138181, 2, [(2, 2), (3, 1), (5, 1), (7, 2), (47, 1)]),
-   (150767, 5, [(2, 1), (7, 1), (11, 2), (89, 1)]),
-   (173713, 5, [(2, 4), (3, 1), (7, 1), (11, 1), (47, 1)]),
-   (182159, 19, [(2, 1), (91079, 1)]),
-   (183373, 2, [(2, 2), (3, 1), (7, 1), (37, 1), (59, 1)]),
-   (229799, 11, [(2, 1), (89, 1), (1291, 1)]),
-   (574433, 3, [(2, 5), (29, 1), (619, 1)]),
-   (874009, 7, [(2, 3), (3, 2), (61, 1), (199, 1)]),
-   (1457273, 3, [(2, 3), (182159, 1)]),
-   (1513727, 5, [(2, 1), (379, 1), (1997, 1)]),
-   (1641751, 3, [(2, 1), (3, 1), (5, 3), (11, 1), (199, 1)]),
-   (3361367, 5, [(2, 1), (19, 1), (53, 1), (1669, 1)]),
-   (5186761, 11, [(2, 3), (3, 1), (5, 1), (43223, 1)]),
-   (7663769, 3, [(2, 3), (7, 1), (107, 1), (1279, 1)]),
-   (8500703, 5, [(2, 1), (7, 1), (47, 1), (12919, 1)]),
-   (11715677, 2, [(2, 2), (7, 1), (251, 1), (1667, 1)]),
-   (17001407, 5, [(2, 1), (8500703, 1)]),
-   (23858587, 3, [(2, 1), (3, 2), (53, 1), (89, 1), (281, 1)]),
-   (32879321, 3, [(2, 3), (5, 1), (47, 1), (17489, 1)]),
-   (42879721, 7, [(2, 3), (3, 1), (5, 1), (13, 1), (27487, 1)]),
-   (65758643, 2, [(2, 1), (32879321, 1)]),
-   (93725417, 3, [(2, 3), (11715677, 1)]),
-   (160300031, 17, [(2, 1), (5, 1), (11, 1), (1457273, 1)]),
-   (165550513, 5, [(2, 4), (3, 1), (229, 1), (15061, 1)]),
-   (6774771797, 2, [(2, 2), (13, 1), (17, 1), (7663769, 1)]),
-   (13332589931, 6, [(2, 1), (5, 1), (11, 1), (211, 1), (574433, 1)]),
-   (18221375747, 2, [(2, 1), (7, 1), (9419, 1), (138181, 1)]),
-   (53170854041, 3, [(2, 3), (5, 1), (31, 1), (42879721, 1)]),
-   (949727059667, 2, [(2, 1), (7, 1), (11, 1), (29, 1), (41, 1), (5186761, 1)]),
-   (2739768101953, 5, [(2, 6), (3, 1), (7, 1), (31, 1), (65758643, 1)]),
-   (3146491223717, 2, [(2, 2), (59, 1), (13332589931, 1)]),
-   (53184715341353, 3, [(2, 3), (7, 1), (949727059667, 1)]),
-   (191251559840513, 3, [(2, 8), (41, 1), (18221375747, 1)]),
-   (200943426829091, 2, [(2, 1), (5, 1), (11, 1), (19, 1), (28603, 1), (3361367, 1)]),
-   (638364416451611, 6, [(2, 1), (5, 1), (37, 1), (47, 1), (229, 1), (160300031, 1)]),
-   (2978344059115769, 6, [(2, 3), (7, 1), (53184715341353, 1)])]
+  [(107621, 2, [(2, 2), (5, 1), (5381, 1)]),
+   (113011, 3, [(2, 1), (3, 1), (5, 1), (3767, 1)]),
+   (145903, 5, [(2, 1), (3, 1), (24317, 1)]),
+   (147779, 2, [(2, 1), (37, 1), (1997, 1)]),
+   (173431, 13, [(2, 1), (3, 2), (5, 1), (41, 1), (47, 1)]),
+   (187651, 2, [(2, 1), (3, 3), (5, 2), (139, 1)]),
+   (229247, 5, [(2, 1), (83, 1), (1381, 1)]),
+   (310861, 6, [(2, 2), (3, 2), (5, 1), (11, 1), (157, 1)]),
+   (451201, 19, [(2, 7), (3, 1), (5, 2), (47, 1)]),
+   (521471, 11, [(2, 1), (5, 1), (52147, 1)]),
+   (583613, 2, [(2, 2), (145903, 1)]),
+   (657071, 7, [(2, 1), (5, 1), (65707, 1)]),
+   (795661, 6, [(2, 2), (3, 1), (5, 1), (89, 1), (149, 1)]),
+   (862159, 6, [(2, 1), (3, 1), (11, 1), (13063, 1)]),
+   (1150631, 17, [(2, 1), (5, 1), (13, 1), (53, 1), (167, 1)]),
+   (1258469, 2, [(2, 2), (23, 1), (13679, 1)]),
+   (2196659, 2, [(2, 1), (137, 1), (8017, 1)]),
+   (3590501, 2, [(2, 2), (5, 3), (43, 1), (167, 1)]),
+   (16578301, 6, [(2, 2), (3, 1), (5, 2), (73, 1), (757, 1)]),
+   (20109707, 2, [(2, 1), (101, 1), (113, 1), (881, 1)]),
+   (21543007, 5, [(2, 1), (3, 1), (3590501, 1)]),
+   (24140453, 2, [(2, 2), (7, 1), (862159, 1)]),
+   (30344239, 3, [(2, 1), (3, 2), (101, 1), (16691, 1)]),
+   (32324671, 3, [(2, 1), (3, 4), (5, 1), (7, 1), (5701, 1)]),
+   (40271009, 3, [(2, 5), (1258469, 1)]),
+   (46380001, 11, [(2, 5), (3, 1), (5, 4), (773, 1)]),
+   (48280907, 2, [(2, 1), (24140453, 1)]),
+   (219773201, 3, [(2, 4), (5, 2), (197, 1), (2789, 1)]),
+   (227609071, 7, [(2, 1), (3, 1), (5, 1), (13, 1), (583613, 1)]),
+   (895769167, 5, [(2, 1), (3, 1), (11681, 1), (12781, 1)]),
+   (1270829311, 11, [(2, 1), (3, 1), (5, 1), (43, 1), (127, 1), (7757, 1)]),
+   (1419873193, 5, [(2, 3), (3, 3), (19, 1), (277, 1), (1249, 1)]),
+   (2948241287, 5, [(2, 1), (17, 1), (19, 1), (47, 1), (97103, 1)]),
+   (3092325589, 2, [(2, 2), (3, 2), (11, 1), (419, 1), (18637, 1)]),
+   (4354334339, 2, [(2, 1), (17, 1), (31, 1), (1399, 1), (2953, 1)]),
+   (22229596969, 7, [(2, 3), (3, 1), (23, 1), (40271009, 1)]),
+   (366485845619, 2, [(2, 1), (59, 1), (97, 1), (103, 1), (310861, 1)]),
+   (553353677803, 2, [(2, 1), (3, 2), (1427, 1), (21543007, 1)]),
+   (1046672846981, 7, [(2, 2), (5, 1), (1619, 1), (32324671, 1)]),
+   (1406168840639, 31, [(2, 1), (3089, 1), (227609071, 1)]),
+   (12068115007271, 7, [(2, 1), (5, 1), (7, 1), (23, 1), (41, 1), (47, 1), (137, 1), (28393, 1)]),
+   (119104952317673327, 5, [(2, 1), (107621, 1), (553353677803, 1)])]
 
 private def factorProduct (factors : List (ℕ × ℕ)) : ℕ :=
   (factors.map fun (p, e) => p^e).prod
@@ -152,16 +158,17 @@ private theorem extendPrimes_prime (rows : List (ℕ × ℕ × List (ℕ × ℕ)
     · exact hk
 
 private def rows : List (List (ℕ × ℕ)) :=
-  [[(11, 1), (709, 1), (183373, 1), (17001407, 1), (200943426829091, 1)],
-   [(2, 1), (1993, 1), (4391, 1), (93725417, 1), (2978344059115769, 1)],
-   [(3, 1), (83, 1), (6359, 1), (6803, 1), (165550513, 1), (2739768101953, 1)],
-   [(2, 2), (37, 1), (53, 1), (4409, 1), (874009, 1), (23858587, 1), (6774771797, 1)],
-   [(5, 1), (19, 1), (101, 1), (389, 1), (1249, 1), (1641751, 1), (638364416451611, 1)],
-   [(2, 1), (3, 1), (43, 1), (150767, 1), (173713, 1), (229799, 1), (3146491223717, 1)],
-   [(7, 1), (1459, 1), (71707, 1), (82889, 1), (1513727, 1), (53170854041, 1)],
-   [(2, 3), (89, 1), (359, 1), (823, 1), (1327, 1), (91513, 1), (191251559840513, 1)]]
+  [[(17, 1), (103, 1), (22027, 1), (60733, 1), (20109707, 1), (48280907, 1), (1270829311, 1)],
+   [(2, 1), (41, 1), (173431, 1), (657071, 1), (30344239, 1), (46380001, 1), (219773201, 1)],
+   [(3, 1), (11, 1), (17569, 1), (451201, 1), (795661, 1), (1150631, 1), (12068115007271, 1)],
+   [(2, 2), (313, 1), (1321, 1), (31891, 1), (38767, 1), (147779, 1), (2196659, 1), (4354334339, 1)],
+   [(5, 1), (59, 1), (521471, 1), (16578301, 1), (3092325589, 1), (366485845619, 1)],
+   [(2, 1), (3, 1), (2423, 1), (33893, 1), (187651, 1), (22229596969, 1), (1406168840639, 1)],
+   [(7, 1), (1597, 1), (25097, 1), (71671, 1), (113011, 1), (895769167, 1), (1419873193, 1)],
+   [(2, 3), (239, 1), (617, 1), (6977, 1), (2948241287, 1), (119104952317673327, 1)],
+   [(3, 2), (13, 2), (37, 1), (557, 1), (1579, 1), (14633, 1), (16631, 1), (229247, 1), (1046672846981, 1)]]
 
-private def witness : ℕ := 4885769555084003671814399999999
+private def witness : ℕ := 2890244731930958113748244809999999999
 
 private def carries (p m : ℕ) : ℕ :=
   ((Finset.Ico 1 32).filter fun j => p^j ≤ 2*(m % p^j)).card
@@ -208,18 +215,18 @@ private theorem row_valuations {i : ℕ} {f : List (ℕ × ℕ)} (hn : i < witne
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-theorem eight_terms : ∃ n : ℕ, 8 ≤ n ∧ 210^8 ∣ n+1 ∧
-    (∀ p : ℕ, p.Prime → p ≤ 8 → p^8 ∣ n+1) ∧ ∀ i ≤ 7, ∀ p : ℕ, p.Prime →
+theorem certified_terms : ∃ n : ℕ, 9 ≤ n ∧ 210^9 ∣ n+1 ∧
+    (∀ p : ℕ, p.Prime → p ≤ 9 → p^9 ∣ n+1) ∧ ∀ i ≤ 8, ∀ p : ℕ, p.Prime →
       (n-i).factorization p ≤ ((n-i)/p^((n-i).factorization p)).centralBinom.factorization p ∧
       (n-i).factorization p ≤ n.centralBinom.factorization p := by
   refine ⟨witness, by decide, by decide, ?_, ?_⟩
   · intro p hp bound
     interval_cases p <;> norm_num at hp <;> decide +kernel
-  · have dataset : ∀ i : Fin 8, rowGood i.val ((rows[i.val]?).getD []) = true := by decide +kernel
+  · have dataset : ∀ i : Fin 9, rowGood i.val ((rows[i.val]?).getD []) = true := by decide +kernel
     intro i hi p hp
     exact row_valuations (by dsimp [witness]; omega) (dataset ⟨i,by omega⟩) p hp
 
-end RadicalWindowEight396
+end RadicalWindowNine396
 
 
 
@@ -405,7 +412,7 @@ open scoped Classical
 
 /-- Enough candidates survive the two-level test at the large primes. -/
 def H1 : Prop :=
-  ∀ k : ℕ, 8 ≤ k → ∃ C : ℕ, 0 < C ∧ ∀ M : ℕ, ∃ T ≥ M,
+  ∀ k : ℕ, 9 ≤ k → ∃ C : ℕ, 0 < C ∧ ∀ M : ℕ, ∃ T ≥ M,
     T < C * ((range T).filter fun t =>
       let n := (∏ p ∈ (Icc 2 (k+1)).filter Nat.Prime, p^(k+1))*(t+1)-1
       k+1 ≤ n ∧ ∀ i ≤ k, ∀ p : ℕ, p.Prime → k+1 < p → p ∣ n-i →
@@ -415,7 +422,7 @@ def H1 : Prop :=
 /-- When the two-level candidates are numerous, a positive fraction
 also passes the complementary tests on the same interval. -/
 def H2 : Prop :=
-  ∀ k C : ℕ, 8 ≤ k → 0<C → ∃ D M : ℕ, 0<D ∧ ∀ T ≥ M,
+  ∀ k C : ℕ, 9 ≤ k → 0<C → ∃ D M : ℕ, 0<D ∧ ∀ T ≥ M,
     let S := (range T).filter fun t =>
       let n := (∏ p ∈ (Icc 2 (k+1)).filter Nat.Prime, p^(k+1))*(t+1)-1
       k+1 ≤ n ∧ ∀ i ≤ k, ∀ p : ℕ, p.Prime → k+1 < p → p ∣ n-i →
@@ -431,18 +438,18 @@ open RadicalSieve396
 
 theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R3_H2_R1_H2_R3_H4_R3.H2 := by
   intro high survive k hk
-  by_cases small : k ≤ 7
-  · obtain ⟨n,hn,_hrad,smallP,window⟩ := RadicalWindowEight396.eight_terms
+  by_cases small : k ≤ 8
+  · obtain ⟨n,hn,_hrad,smallP,window⟩ := RadicalWindowNine396.certified_terms
     refine ⟨n,by omega,?_,?_,?_⟩
     · intro p hp hpk
-      exact (pow_dvd_pow p (by omega : k+1 ≤ 8)).trans (smallP p hp (by omega))
+      exact (pow_dvd_pow p (by omega : k+1 ≤ 9)).trans (smallP p hp (by omega))
     · intro p hp _ _ i hi
       exact (window i (by omega) p hp).2
     · intro p hp _ i hi _
       exact (window i (by omega) p hp).1
-  · have hk8 : 8 ≤ k := by omega
-    obtain ⟨C,hC,often⟩ := high k hk8
-    obtain ⟨D,M,_hD,same⟩ := survive k C hk8 hC
+  · have hk9 : 9 ≤ k := by omega
+    obtain ⟨C,hC,often⟩ := high k hk9
+    obtain ⟨D,M,_hD,same⟩ := survive k C hk9 hC
     obtain ⟨T,hT,num⟩ := often M
     obtain ⟨t,hs,lower⟩ := survives num (same T hT num)
     obtain ⟨_,upper⟩ := mem_filter.mp hs
