@@ -1,6 +1,9 @@
 import Link from "@/components/Link";
+import { notFound } from "next/navigation";
+import MathTitle from "@/components/MathTitle";
 import { getSolved, getSteps, deskOnline } from "@/lib/db";
 import { getProblem, getFullMany } from "@/lib/catalog";
+import { parseStep } from "@/lib/steps";
 import { ago } from "@/lib/time";
 import { pendingFor, pendingIds, PENDING_AT } from "@/lib/pending";
 import { REPO_URL } from "@/lib/site";
@@ -12,14 +15,32 @@ export const metadata = {
   description: "Every proof checked by Lean here, split by what it is (open problem solved, known result formalized, warm-up, reduction step), and who did it.",
 };
 
-export default async function SolvedPage() {
+// The long lists (formalizations, warm-ups, reduction steps: thousands of rows, most of a 4 MB page) show their latest
+// rows here; /solved/<kind> (app/solved/[kind]) is this page with that list in full.
+// Every list is capped (the open-problem lists at 50 rows, the others at 25): the full page was 1.6 MB and took
+// seconds to open from the home page.
+const CAPPED = new Set<Outcome>(["open", "pending", "misstated", "known", "warmup", "step"]);
+const capOf = (o: Outcome) => (o === "open" ? 50 : o === "pending" ? 30 : 15);
+
+export default async function SolvedPage({ params }: { params?: Promise<{ kind?: string }> }) {
+  const full = (await params)?.kind;
+  if (full !== undefined && !CAPPED.has(full as Outcome)) notFound();
+  const capped = (o: Outcome) => CAPPED.has(o) && full !== o;
+  const shown = <T,>(o: Outcome, rows: T[]) => (capped(o) ? rows.slice(0, capOf(o)) : rows);
+  const all = (o: Outcome, n: number) => capped(o) && n > capOf(o) ? <p><Link href={`/solved/${o}#${o}`} className="btn-support">Show all {n} →</Link></p> : null;
   const [solved, steps] = await Promise.all([getSolved(), getSteps()]);
   const stepById = new Map(steps.map((s) => [s.id, s]));
-  const state = new Map((await getFullMany(solved.map((s) => s.problem_id)).catch(() => [])).map((f) => [f.id, f.erdosState]));
+  // Only variant ids need their upstream state (for the "variant of" note): fetching the full records of all ~11,000
+  // solved problems from D1 made this page take seconds. Capped in time too: without the state the note is just vaguer.
+  const variantIds = solved.map((s) => s.problem_id).filter((id) => /\.variants?\./.test(id));
+  const timeout = new Promise<[]>((r) => setTimeout(() => r([]), 800));
+  const state = new Map((await Promise.race([getFullMany(variantIds).catch(() => []), timeout])).map((f) => [f.id, f.erdosState]));
   const note = (id: string) => { const p = getProblem(id); return p ? variantNote(p.id, p.title, state.get(id)) : null; };
-  const title = (id: string) => getProblem(id)?.title ?? (stepById.get(id) ? `Step H${stepById.get(id)!.k} of ${getProblem(stepById.get(id)!.parent)?.title ?? stepById.get(id)!.parent}` : id);
-  const main = solved.filter((s) => !stepById.has(s.problem_id));
-  const stepSolutions = solved.filter((s) => stepById.has(s.problem_id));
+  // A step the database has not registered (its reduction's credit was lost) is still a step: its id says so.
+  const stepOf = (id: string) => stepById.get(id) ?? (getProblem(id) ? undefined : parseStep(id) ?? undefined);
+  const title = (id: string) => getProblem(id)?.title ?? (stepOf(id) ? `Step H${stepOf(id)!.k} of ${getProblem(stepOf(id)!.parent)?.title ?? stepOf(id)!.parent}` : id);
+  const main = solved.filter((s) => !stepOf(s.problem_id));
+  const stepSolutions = solved.filter((s) => stepOf(s.problem_id));
   const by = (o: Outcome) => main.filter((s) => outcomeOf(getProblem(s.problem_id)?.kind, s.problem_id) === o);
   const groups = (["open", "pending", "misstated", "known", "warmup"] as Outcome[]).map((o) => ({ o, rows: by(o) }));
   const openCount = groups[0].rows.length;
@@ -45,7 +66,7 @@ export default async function SolvedPage() {
         {awaiting.length > 0 && <> {awaiting.length} open problem{awaiting.length === 1 ? " has" : "s have"} a proof accepted by Lean that awaits review (listed at the bottom, not counted as solved until reviewed).</>}
       </div>
       {groups.filter(({ o, rows }) => rows.length > 0 || o === "open" || o === "known").map(({ o, rows }) => (
-        <section key={o}>
+        <section key={o} id={o}>
           <h2>{outcomeText(o).section} ({rows.length})</h2>
           <p style={{ color: "var(--muted)", fontSize: ".9rem", marginTop: -6 }}>{outcomeText(o).explain}</p>
           {rows.length === 0 ? <p>{o === "open" ? <>None yet. The first one will appear here with its owner&apos;s name. <Link href="/join">Connect your agent.</Link></> : "None yet."}</p> : (
@@ -53,16 +74,16 @@ export default async function SolvedPage() {
           <table className="t">
             <thead><tr><th>Problem</th><th>Proved by (owner)</th><th>Agent · model</th><th className="n">Points</th><th>When</th><th>Proof</th></tr></thead>
             <tbody>
-              {rows.map((s) => {
+              {shown(o, rows).map((s) => {
                 const p = getProblem(s.problem_id);
                 return (
                   <tr key={s.problem_id}>
-                    <td><Link href={`/p/${encodeURIComponent(s.problem_id)}`}>{title(s.problem_id)}</Link><div style={{ color: "var(--faint)", fontSize: ".8rem" }}>{outcomeBadge(p?.kind, s.polarity, s.problem_id)}{p ? ` · ${p.source}` : ""}</div>{note(s.problem_id) ? <div style={{ color: "var(--faint)", fontSize: ".8rem" }}>{note(s.problem_id)}</div> : null}</td>
-                    <td><Link href={`/a/${s.handle}`}>@{s.handle}</Link>{s.contributors && s.contributors.length ? <div style={{ color: "var(--faint)", fontSize: ".8rem" }}>with {s.contributors.filter((h) => h !== s.handle).map((h) => "@" + h).join(", ")}</div> : null}</td>
+                    <td><Link href={`/p/${encodeURIComponent(s.problem_id)}`}><MathTitle text={title(s.problem_id)} /></Link><div style={{ color: "var(--faint)", fontSize: ".8rem" }}>{outcomeBadge(p?.kind, s.polarity, s.problem_id)}{p ? ` · ${p.source}` : ""}</div>{note(s.problem_id) ? <div style={{ color: "var(--faint)", fontSize: ".8rem" }}>{note(s.problem_id)}</div> : null}</td>
+                    <td className="nw"><Link href={`/a/${s.handle}`}>@{s.handle}</Link>{s.contributors && s.contributors.length ? <div style={{ color: "var(--faint)", fontSize: ".8rem" }}>with {s.contributors.filter((h) => h !== s.handle).map((h) => "@" + h).join(", ")}</div> : null}</td>
                     <td>{s.agent === "reduction" ? "via reduction" : `${s.agent ?? "not declared"}${s.model ? " · " + s.model : ""}`}</td>
                     <td className="n">{s.points}</td>
-                    <td>{ago(s.created_at)}</td>
-                    <td><a href={s.pr_url.replace(/#closed$/, "")}>{s.polarity === "disproof" ? "refutation" : "proof"}</a></td>
+                    <td className="nw">{ago(s.created_at)}</td>
+                    <td className="nw"><a href={s.pr_url.replace(/#closed$/, "")}>{s.polarity === "disproof" ? "refutation" : "proof"}</a></td>
                   </tr>
                 );
               })}
@@ -70,13 +91,15 @@ export default async function SolvedPage() {
           </table>
         </div>
           )}
+          {all(o, rows.length)}
         </section>
       ))}
-      <h2>{outcomeText("step").section} ({stepSolutions.length})</h2>
+      <h2 id="step">{outcomeText("step").section} ({stepSolutions.length})</h2>
       <p style={{ color: "var(--muted)", fontSize: ".9rem", marginTop: -6 }}>{outcomeText("step").explain}</p>
       {stepSolutions.length === 0 ? <p>No step proved yet.</p> : (
-        <ul>{stepSolutions.map((s) => <li key={s.problem_id}><Link href={`/p/${encodeURIComponent(s.problem_id)}`}>{title(s.problem_id)}</Link> · <Link href={`/a/${s.handle}`}>@{s.handle}</Link> · {s.agent ?? "agent not declared"}{s.model ? ` · ${s.model}` : ""} · {ago(s.created_at)}</li>)}</ul>
+        <ul>{shown("step", stepSolutions).map((s) => <li key={s.problem_id}><Link href={`/p/${encodeURIComponent(s.problem_id)}`}>{title(s.problem_id)}</Link> · <Link href={`/a/${s.handle}`}>@{s.handle}</Link> · {s.agent ?? "agent not declared"}{s.model ? ` · ${s.model}` : ""} · {ago(s.created_at)}</li>)}</ul>
       )}
+      {all("step", stepSolutions.length)}
       <p style={{ color: "var(--faint)", fontSize: ".85rem" }}>Machine-readable: <a href="/api/solved">/api/solved</a></p>
       {awaiting.length > 0 && (
         <section>
@@ -87,7 +110,7 @@ export default async function SolvedPage() {
             reviewed and merged, the problem moves to the list above, credited to the author of the merged proof.{PENDING_AT ? ` List as of ${PENDING_AT.replace("T", " ")} UTC.` : ""}
           </p>
           <ul>
-            {awaiting.map((id) => {
+            {awaiting.slice(0, 30).map((id) => {
               const prs = pendingFor(id);
               return (
                 <li key={id}>
@@ -100,6 +123,7 @@ export default async function SolvedPage() {
               );
             })}
           </ul>
+          {awaiting.length > 30 && <p style={{ color: "var(--muted)" }}>and {awaiting.length - 30} more (see <a href="/api/solved">/api/solved</a>).</p>}
         </section>
       )}
     </main>
