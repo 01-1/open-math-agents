@@ -51,8 +51,27 @@ ls "$D"/cur.bv-* >/dev/null 2>&1 || exit 0
 # open pull requests and their heads (git, no API): a verdict for a closed pull request or an older head is dropped
 git ls-remote "https://github.com/$REPO" 'refs/pull/*/head' 'refs/pull/*/merge' > "$D/refs.txt" 2>/dev/null || : > "$D/refs.txt"
 python3 -I - "$D" "$ROOT" "${FLOOR:-0}" "${START:-0}" <<'PY'
-import datetime, glob, json, os, re, sys
+import datetime, glob, json, os, re, sys, tempfile
+from pathlib import Path
 d, root, floor, start = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+batch = Path(root) / "batch"
+
+def publish(path, data):
+    # Readers can copy a verdict while the next cumulative shard is being read.
+    # Stage outside the per-PR directory so a copy never sees a temporary file.
+    try:
+        if path.read_bytes() == data:
+            return
+    except FileNotFoundError:
+        pass
+    staged = tempfile.NamedTemporaryFile(dir=batch, delete=False)
+    try:
+        with staged:
+            staged.write(data)
+        os.replace(staged.name, path)
+    finally:
+        Path(staged.name).unlink(missing_ok=True)
+
 head, merge = {}, {}
 for line in open(os.path.join(d, "refs.txt")):
     m = re.fullmatch(r"([0-9a-f]{40})\trefs/pull/(\d+)/(head|merge)", line.strip())
@@ -82,9 +101,15 @@ for cur in sorted(glob.glob(os.path.join(d, "cur.bv-*"))):
             vid += "-r%d" % t
         if os.path.exists(os.path.join(root, "done", vid + ".3")):
             continue
-        w = os.path.join(root, "batch", vid); os.makedirs(w, exist_ok=True)
-        open(os.path.join(w, "pr.txt"), "w").write("%d\n" % pr)
-        json.dump({k: v.get(k) for k in ("verdict", "reason", "problem", "kind", "polarity")}, open(os.path.join(w, "verdict.json"), "w"))
+        w = batch / vid
+        w.mkdir(parents=True, exist_ok=True)
+        verdict_data = {k: v.get(k) for k in ("verdict", "reason", "problem", "kind", "polarity")}
+        publish(w / "pr.txt", f"{pr}\n".encode())
+        publish(w / "verdict.json", json.dumps(verdict_data).encode())
+        # A restored queue row can still need these files. Suppress a new row
+        # only after hydration and only for the same receipt verdict() checks.
+        if os.path.isfile(os.path.join(root, "done", f"pr.{pr}.{h}")):
+            continue
         when = datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         # attempt 3: a fault (published after 3 failed checks) is never answered by re-running the batch run.
         # The url names the pull request and head, so an earlier verdict of the same run for another head of the same
