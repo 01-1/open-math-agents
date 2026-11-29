@@ -33,36 +33,16 @@ theorem ode (S A : PowerSeries ℚ) (hS : S ^ 2 = 1 - 4 * X)
     (hL : (1 - 6 * X + 8 * X ^ 2) * A = (1 - 2 * X) + (-2 * X) * S) :
     (1 - 6 * X + 4 * X ^ 2 + 16 * X ^ 3) * (A) + (-1 + 10 * X - 32 * X ^ 2 + 32 * X ^ 3) * (X * d⁄dX ℚ A) = 1 - 6 * X + 4 * X ^ 2 := by
   have hdD : d⁄dX ℚ (1 - 4 * X : PowerSeries ℚ) = -4 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have hS1 := sq_step S _ hS
   rw [hdD] at hS1
   have L0 := hL
   have dP1 : d⁄dX ℚ (1 - 6 * X + 8 * X ^ 2 : PowerSeries ℚ) = -6 + 16 * X := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have dU1 : d⁄dX ℚ (1 - 2 * X : PowerSeries ℚ) = -2 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have dV1 : d⁄dX ℚ (-2 * X : PowerSeries ℚ) = -2 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+      simp [nC, Derivation.leibniz] <;> simp only [map_ofNat] <;> push_cast <;> ring
   have E1 := th_step _ _ _ _ _ L0
   simp only [dP1, dU1, dV1] at E1
   have L1 : (-1 + 12 * X - 52 * X ^ 2 + 96 * X ^ 3 - 64 * X ^ 4) * (X * d⁄dX ℚ A) = (-4 * X + 16 * X ^ 2 - 16 * X ^ 3) + (2 * X - 4 * X ^ 2 - 8 * X ^ 3) * S := by

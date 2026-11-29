@@ -211,9 +211,6 @@ theorem OMA.solution : type_of% @ComplexityTheory.P_subset_BPP := by
   set t := BitstringEncoding.bitEncode p.2
   have henc : (BitstringEncoding.toEncoding (α := List Bool × List Bool)).encode p =
       BitstringEncoding.delimit s ++ t := rfl
-  have hin : List.map ((Equiv.refl Bool : (N M.tm M.inputAlphabet).Γ (N M.tm M.inputAlphabet).k₀ ≃
-      Bool).invFun) ((BitstringEncoding.toEncoding (α := List Bool × List Bool)).encode p) =
-      BitstringEncoding.delimit s ++ t := by rw [henc]; exact List.map_id _
   have hinit : initList (N M.tm M.inputAlphabet) (BitstringEncoding.delimit s ++ t) =
       cfg .parse none (BitstringEncoding.delimit s ++ t) [] (fun _ => []) := by
     simp only [initList, cfg]; congr 1; funext k; rcases k with (_ | _) | k <;> rfl
@@ -225,8 +222,8 @@ theorem OMA.solution : type_of% @ComplexityTheory.P_subset_BPP := by
     · subst h; simp
     · rw [Function.update_of_ne h, dif_neg h]
   have h1 := parse_run (M := M.tm) (e := M.inputAlphabet) s t [] none (fun _ => [])
-  have h2 := erase_run (M := M.tm) (e := M.inputAlphabet) t (s.reverse ++ []) (some false) (fun _ => [])
-  have h3 := move_run (M := M.tm) (e := M.inputAlphabet) (s.reverse ++ []) none (fun _ => [])
+  have h2 := erase_run (M := M.tm) (e := M.inputAlphabet) t s.reverse (some false) (fun _ => [])
+  have h3 := move_run (M := M.tm) (e := M.inputAlphabet) s.reverse none (fun _ => [])
   have h4 := run_M M.tm M.inputAlphabet (M.outputsFun p.1)
   simp only [List.append_nil, List.map_reverse, List.reverse_reverse, List.length_reverse] at h1 h2 h3
   rw [hM] at h3
@@ -239,12 +236,6 @@ theorem OMA.solution : type_of% @ComplexityTheory.P_subset_BPP := by
     rw [hn]; simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_ofNat]
     have := eval_mono M.time (show s.length ≤ 2 * s.length + 1 + t.length by omega)
     omega
-  have key : ∀ l : List Bool, l = BitstringEncoding.delimit s ++ t →
-      TM2OutputsInTime (N M.tm M.inputAlphabet) l
-        (some (List.map M.outputAlphabet.invFun
-          ((BitstringEncoding.toEncoding (α := Bool)).encode (L p.1))))
-        ((Polynomial.X + 2 + M.time).eval
-          ((BitstringEncoding.toEncoding (α := List Bool × List Bool)).encode p).length) := by
-    rintro l rfl
-    exact Classical.choice (let ⟨n, hle, he⟩ := hrun.mono hb; ⟨⟨⟨n, he⟩, hle⟩⟩)
-  exact key _ hin
+  change TM2OutputsInTime _ (List.map id _) _ _
+  erw [List.map_id, henc]
+  exact Classical.choice (let ⟨n, hle, he⟩ := hrun.mono hb; ⟨⟨⟨n, he⟩, hle⟩⟩)
