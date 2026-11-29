@@ -12,4 +12,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a223906.main := by
     ring
   · rw [eq_mul_inv_iff_mul_eq (by simp)]
     ext (_ | _ | _ | _ | n) <;>
-    simp [pow_succ, mul_sub, sub_mul, ← mul_assoc, coeff_X, h] <;> ring
+    simp [pow_succ, mul_sub, sub_mul, ← mul_assoc, coeff_X, h,
+      ← map_ofNat (C : ℚ →+* _)] <;> ring
