@@ -14,19 +14,24 @@ congruent to {0,3,6} mod 8.
 Reading. G is a formal power series over the rationals with G(0) = 1; Integral is the
 formal antiderivative vanishing at 0 (intformal in the entry's PARI program); exp( ) is
 substitution into the exponential series; 1/G^n is the multiplicative inverse of G^n.
-A047399 has its OEIS offset 1, so A047399(1), A047399(2), A047399(3), ... = 0, 3, 6, 8, 11,
-14, 16, ... This is the indexing used by the refuting comment of Lien-Hung Su
-(Nov 25 2026) that the catalogue quotes: it gives a(430) < 0 and says this refutes the
-positivity conjecture since A(x) = G(x,3,8) and 8 >= A047399(3) = 6.
-The claim is stated for every n >= 1, every k >= A047399(n) and every power series G
-satisfying the equation (the equation determines the coefficients of G one by one).
 Consisting solely of positive coefficients means: the coefficient of x^m in G is
-positive for every m >= 0.
+positive for every m >= 0. The claim is stated for every power series G satisfying the
+equation (the equation determines the coefficients of G one by one).
 
-Status: refuted in the source (Su: coefficient 430 of G(x,3,8) is negative). With this
-indexing the case n = 3, k = 6 already fails at x^4:
-G(x,3,6) = 1 + x + x^2/2 + 5x^3/3 - 17x^4/24 + ...; the entry itself also remarks that
-G(x,3,7) has negative coefficients.
+Index of A047399. A047399 has OEIS offset 1: A047399(1), A047399(2), A047399(3), ... =
+0, 3, 6, 8, 11, 14, 16, ... Read with that offset the threshold would make the conjecture
+false at once (already n = 1, k = 0: G = exp(x/G) has coefficient -1/2 at x^2), and it
+would contradict Hanna's own remark in the entry that G(x) = exp(1/G(x)^3 * Integral
+G(x)^7 dx) has negative coefficients. The data support the shifted index: for n = 1, ..., 8
+the first 30 coefficients of G(x,n,k) are all positive for k = A047399(n+1), ...,
+A047399(n+1) + 5, while for k = A047399(n+1) - 2 one of them is negative. So the
+threshold for n is A047399(n+1), that is
+3, 6, 8, 11, 14, ... for n = 1, 2, 3, 4, 5, ...; the sequence itself, A232692 = G(x,3,8),
+sits exactly at the threshold for n = 3.
+
+Status: refuted in the source. Lien-Hung Su (Nov 25 2026) shows that the coefficient of
+x^430 of A232692's e.g.f. G(x,3,8) is negative (a(430) < 0, while a(m) > 0 for m <= 429),
+and 8 >= 8 = A047399(4), so the case n = 3, k = 8 is covered by the threshold used here.
 -/
 
 namespace OMA.S_oeis_a232692
@@ -34,7 +39,7 @@ namespace OMA.S_oeis_a232692
 open PowerSeries
 
 /-- A047399(i), offset 1: the i-th natural number congruent to 0, 3 or 6 mod 8, so
-A047399(1), A047399(2), A047399(3), ... = 0, 3, 6, 8, 11, 14, 16, ... -/
+A047399(1), A047399(2), A047399(3), A047399(4), ... = 0, 3, 6, 8, 11, 14, 16, ... -/
 noncomputable def A047399 (i : ℕ) : ℕ :=
   Nat.nth (fun m => m % 8 = 0 ∨ m % 8 = 3 ∨ m % 8 = 6) (i - 1)
 
@@ -47,7 +52,8 @@ noncomputable def integral (F : PowerSeries ℚ) : PowerSeries ℚ :=
 def SatisfiesEq (n k : ℕ) (G : PowerSeries ℚ) : Prop :=
   constantCoeff G = 1 ∧ G = (exp ℚ).subst ((G ^ n)⁻¹ * integral (G ^ k))
 
-theorem main : ∀ n : ℕ, 1 ≤ n → ∀ k : ℕ, A047399 n ≤ k →
+/-- Positivity for every n >= 1 and every k >= A047399(n+1). -/
+theorem main : ∀ n : ℕ, 1 ≤ n → ∀ k : ℕ, A047399 (n + 1) ≤ k →
     ∀ G : PowerSeries ℚ, SatisfiesEq n k G → ∀ m : ℕ, 0 < coeff m G := by
   sorry
 
