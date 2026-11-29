@@ -15,7 +15,7 @@ namespace OMA.TwoRepeatOrder
 
 theorem ramified_linear {q r : ℕ} (hr : r.Prime) (hrs : r ∣ 1 + q ^ r) :
     r ∣ 1 + q ∧ orderOf (-(q : ZMod r)) = 1 := by
-  haveI : Fact r.Prime := ⟨hr⟩
+  have : Fact r.Prime := ⟨hr⟩
   have h := (ZMod.natCast_eq_natCast_iff' (1 + q ^ r) 0 r).mpr
     (by simpa using Nat.mod_eq_zero_of_dvd hrs)
   push_cast at h
@@ -303,7 +303,7 @@ def H2 : Prop := ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
       (a % 8 = 4 → 17 ∈ S) ∧ (a % 32 = 16 → 65537 ∈ S) ∧
       (n.primeFactors.card % 2 = 0 ↔ (1 + q ^ e) % 9 = 3) ∧
       r % 3 = 2 ∧ n.factorization r % 2 = 0 ∧ r ∣ e ∧ r ∣ 1 + q ∧
-      6 * r - 1 ≤ q ∧ r ≤ 5237 ∧ (e % 3 = (2 ^ e.factorization r) % 3) ∧
+      6 * r ∣ 1 + q ∧ 6 * r - 1 ≤ q ∧ r ≤ 5237 ∧ (e % 3 = (2 ^ e.factorization r) % 3) ∧
       ∀ d, d.Prime → d ∣ e → d % 3 = 1 ∨ d = r) →
     (∀ z ∈ S, z ^ 2 ∣ 2 ^ padicValNat 2 n + 1 ∨
       ∃ p ∈ n.primeFactors, p ≠ 2 ∧ p ≠ z ∧ z ∣ 1 + p ^ n.factorization p) →
@@ -444,7 +444,7 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3
       apply (hB n hn S hS hsize hbad h3 ha ?_ hsrc).trans
         ((le_max_left B C).trans (le_max_right A (max B C)))
       exact ⟨q, r, hq, hpair, hrne.symm, hq3, he, hq9, he3, h5, hsmall, hmin.2, hx', hy', hu,
-        hc', hf', h17, h65537, hpar, hr3, hrEven hr3, hde, hlin, by omega, hrSmall, heMod, hall⟩
+        hc', hf', h17, h65537, hpar, hr3, hrEven hr3, hde, hlin, h6, by omega, hrSmall, heMod, hall⟩
     · obtain ⟨ho, hdrdiv, hnSq⟩ := nonramified_factor horder' hd hd3 hde hdr
       have he6 := nonramified_exponent_mod_six horder' hram hrp hod he3' hd hd3 hde hdr
       have hnoF := nonramified_partner_not_fermat horder' he3' hod hd hd3 hde hdr
