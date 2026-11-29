@@ -1,10 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R1_H1_R3_H2_R1
 
 /-! Disjoint binary-seed ancestors and the joint local capacity of three and five.
-Seed-root disjointness and the three-reach and core-hit root bounds are due to npnelson
-(#46665); the single-predecessor lemma is due to DPS0340. The parent and related
-child-demand estimates are due to tsik2011-dev and dguera; the odd-balance ancestor is due
-to Progren, building on witeg4 and ubuwaits. -/
+Reduction #46665 proves seed-tree disjointness and the three-reach and core-hit bounds.
+The single-predecessor lemma unique_shift_parent is in b4078633. See the parent
+#54648, the immediate-demand estimate #47825 and the odd-balance factorization c7a10285. -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R1_H1_R3_H2_R1_H1_R1
 
