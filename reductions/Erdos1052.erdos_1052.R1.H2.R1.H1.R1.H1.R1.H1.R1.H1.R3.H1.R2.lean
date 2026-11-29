@@ -232,47 +232,65 @@ theorem residue_endpoint_bound (P : Finset ℕ) (L : ℕ → ℕ → Prop)
 
 -- This estimate holds for every exponent of the unique repeated odd prime 3.
 -- In particular it requires none of the dyadic sieve conditions.
-set_option maxHeartbeats 1000000 in
+theorem seven_width_value : (7+1:ℕ) = 2^((7+1:ℕ).factorization 2) := by
+  change (2:ℕ)^3 = 2^(((2:ℕ)^3).factorization 2)
+  rw [Nat.factorization_pow_self Nat.prime_two]
+
+theorem wide_membership {V : Finset ℕ} :
+    V.filter (fun p => 4 ∣ p+1 ∧ p+1 ≠ 2^((p+1).factorization 2)) ⊆ V.erase 2 := by
+  intro p h
+  obtain ⟨m,h4,_⟩ := mem_filter.mp h
+  exact mem_erase.mpr ⟨fun e => (by decide : ¬ 4 ∣ 2+1) (e ▸ h4),m⟩
+
+theorem seven_excluded (V : Finset ℕ) :
+    7 ∉ V.filter (fun p => 4 ∣ p+1 ∧ p+1 ≠ 2^((p+1).factorization 2)) := by
+  exact fun h => (mem_filter.mp h).2.2 seven_width_value
+
+theorem abstract_endpoint {S U : Finset ℕ} {e : ℕ}
+    (sub : U ⊆ S) (not7 : 7 ∉ U)
+    (pr : ∀ p ∈ S, p.Prime ∧ p≠3)
+    (closed : ∀ q : ℕ, q.Prime → q≠2 → q≠3 → ∀ p ∈ S, q ∣ p+1 → q∈S)
+    (owner : ∀ q ∈ S, ∀ p ∈ S, ∀ r ∈ S, q ∣ p+1 → q ∣ r+1 → p=r)
+    (budget : (S.filter (fun p=>3∣p+1)).card ≤e) :
+    let P := U.filter (fun p => ¬Even ((p+1).factorization 2))
+    U.card ≤ 2*e+6*(P.filter (fun p => ¬ ∃ q ∈ P, q ∣ p+1 ∧ p % 7 < q % 7)).card := by
+  intro P
+  have ev := remove_even_width (P:=U) (e:=e) (S:=S) sub pr closed owner budget
+  have sP : P ⊆ S := (filter_subset _ U).trans sub
+  have nz (p : ℕ) (m : p∈P) : p%7≠0 := by
+    intro h
+    have eqp : 7=p := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 7) (pr p (sP m)).1).mp
+      (Nat.dvd_of_mod_eq_zero h)
+    exact not7 (eqp.symm ▸ (mem_filter.mp m).1)
+  have count := residue_endpoint_bound P (fun p q=>q∣p+1 ∧ p%7<q%7) nz
+    (fun _ _ _ _ edge=>edge.2) (fun p pm r rm q qm a b=>owner q (sP qm) p (sP pm) r (sP rm) a.1 b.1)
+  have count' : P.card ≤ 6 * (P.filter (fun p=>¬∃ q ∈ P, q∣p+1 ∧ p%7<q%7)).card := by
+    convert count using 1
+    congr 2
+    ext p
+    simp only [mem_filter]
+  have ev' : U.card ≤ 2*e+P.card := ev
+  exact Nat.le_trans ev' (Nat.add_le_add_left count' (2*e))
+
 theorem support_endpoint_estimate {n : ℕ} (hp : Erdos1052.IsUnitaryPerfect n)
     (hr : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 3) :
     let U := (n.primeFactors.erase 3).filter (fun p => 4 ∣ p+1 ∧ p+1 ≠ 2^((p+1).factorization 2))
     let P := U.filter (fun p => ¬Even ((p+1).factorization 2))
     let ends := P.filter (fun p => ¬ ∃ q ∈ P, q ∣ p+1 ∧ p % 7 < q % 7)
     U.card ≤ 2 * n.factorization 3 + 6 * ends.card := by
-  classical
-  let U := (n.primeFactors.erase 3).filter (fun p => 4 ∣ p+1 ∧ p+1 ≠ 2^((p+1).factorization 2))
-  let P := U.filter (fun p => ¬Even ((p+1).factorization 2))
+  intro U P ends
   let S := (n.primeFactors.erase 2).erase 3
-  have ins : U ⊆ S := by
-    intro p mem
-    obtain ⟨member, h4, _⟩ := mem_filter.mp mem
-    obtain ⟨h3, orig⟩ := mem_erase.mp member
-    have h2 : p ≠ 2 := by
-      intro eq
-      subst p
-      norm_num at h4
-    exact mem_erase.mpr ⟨h3, mem_erase.mpr ⟨h2, orig⟩⟩
-  have pr (p : ℕ) (mem : p ∈ S) : p.Prime ∧ p ≠ 3 :=
-    ⟨Nat.prime_of_mem_primeFactors (mem_of_mem_erase (mem_of_mem_erase mem)), (mem_erase.mp mem).1⟩
-  obtain ⟨cl, own, budget⟩ := support_ownership_general hp hr
-  have unique (q : ℕ) (qm : q ∈ S) := own q (pr q qm).1
-    (mem_erase.mp (mem_erase.mp qm).2).1 (pr q qm).2
-  have ev : U.card ≤ 2 * n.factorization 3 + P.card := remove_even_width ins pr cl unique budget
-  have ps : P ⊆ S := fun _ mem => ins (mem_filter.mp mem).1
-  have nonzero (p : ℕ) (mem : p ∈ P) : p % 7 ≠ 0 := by
-    intro zero
-    have divides : 7 ∣ p := Nat.dvd_of_mod_eq_zero zero
-    have eq7 := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 7) (pr _ (ps mem)).1).mp divides
-    subst p
-    have inU : 7 ∈ U := (mem_filter.mp mem).1
-    apply (mem_filter.mp inU).2.2
-    change (2:ℕ)^3 = 2^(((2:ℕ)^3).factorization 2)
-    rw [Nat.factorization_pow_self Nat.prime_two]
-  let L := fun p q : ℕ => q ∣ p+1 ∧ p % 7 < q % 7
-  have count := residue_endpoint_bound P L nonzero (fun _ _ _ _ edge => edge.2) (by
-    intro p pm r rm q qm eq1 eq2
-    exact unique q (ps qm) p (ps pm) r (ps rm) eq1.1 eq2.1)
-  exact ev.trans (Nat.add_le_add_left count _)
+  have sub : U ⊆ S := by
+    intro p m
+    have h := mem_erase.mp (wide_membership (V:=n.primeFactors.erase 3) m)
+    have hh := mem_erase.mp h.2
+    exact mem_erase.mpr ⟨hh.1,mem_erase.mpr ⟨h.1,hh.2⟩⟩
+  have pr (p : ℕ) (m : p∈S) : p.Prime ∧ p≠3 :=
+    ⟨Nat.prime_of_mem_primeFactors (mem_of_mem_erase (mem_of_mem_erase m)),(mem_erase.mp m).1⟩
+  obtain ⟨closed,owned,budget⟩ := support_ownership_general hp hr
+  apply abstract_endpoint (S:=S) (U:=U) (e:=n.factorization 3) sub (seven_excluded _) pr closed _ budget
+  intro q qm
+  exact owned q (pr q qm).1 (mem_erase.mp (mem_erase.mp qm).2).1 (pr q qm).2
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R3.H1 := by
   classical
