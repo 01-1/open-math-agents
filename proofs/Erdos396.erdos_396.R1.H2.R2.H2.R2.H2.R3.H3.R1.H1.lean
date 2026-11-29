@@ -39,7 +39,7 @@ lemma le_log_aux {p x y : ℕ} (hp : 2 ≤ p) (h : p ^ x ≤ y) : x ≤ Nat.log 
   have hy : y ≠ 0 := by
     have := pow_pos (show 0 < p by omega) x
     omega
-  exact (Nat.pow_le_iff_le_log (by omega) hy).mp h
+  exact Nat.le_log_of_pow_le (by omega) h
 
 end OMA396Kc
 
@@ -54,7 +54,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R2_H2_R3_H3_R1.H1 :=
   obtain ⟨V, hV⟩ : ∃ V, V = p ^ v := ⟨_, rfl⟩
   have hn' : n = c * V + i := by rw [hV]; exact hn
   have hpV : p ≤ V := by rw [hV]; exact hpv
-  refine count_aux (p ≤ 2 * i) ?_ ?_
+  refine count_aux (v := v) (p ≤ 2 * i) ?_ ?_
   · intro l hl
     obtain ⟨hl1, hcar⟩ := Finset.mem_filter.mp hl
     have hl1' := (Finset.mem_Ico.mp hl1).1
