@@ -95,7 +95,7 @@ private theorem shortfall {D : Finset ℕ} {f : ℕ → ℕ} (ne : D.Nonempty)
     have d := Finset.prod_dvd_prod_of_dvd (fun r => r^(f r)) (fun r => r^(P.factorization r))
       (fun r hr => pow_dvd_pow r (big r hr))
     have d2 := Finset.prod_dvd_prod_of_subset D P.primeFactors (fun r => r^(P.factorization r)) sub
-    rw [Nat.prod_primeFactors_pow_factorization pp.ne'] at d2
+    rw [← Nat.prod_primeFactors_pow_factorization pp.ne'] at d2
     exact (Nat.not_le_of_gt less) (Nat.le_of_dvd pp (d.trans d2))
   obtain ⟨q,hq,low⟩ := existsLow
   refine ⟨q,hq,?_⟩
