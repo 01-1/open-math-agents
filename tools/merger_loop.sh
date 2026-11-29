@@ -322,6 +322,7 @@ refresh() {  # main moved on (merges): pull it; each verdict slot's copy is sync
   BASE_REV=$(git -C "$ROOT/base" rev-parse HEAD 2>/dev/null || date +%s%N)
   TOOLS_REV=$(git -C "$ROOT/base" rev-parse HEAD:tools 2>/dev/null || echo "$BASE_REV")
   use_reviewed_checkout_revision
+  load_held_batch_rows
 }
 declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=() SYNC_PIDS=() SYNC_REVS=()
 COLD_SYNC=""
@@ -773,11 +774,17 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     unset "SLOT_HEADS[$i]" "SLOT_TICKET[$i]" "SLOT_ROW[$i]" "SLOT_FAST[$i]"
     (( QI < ${#QL[@]} )) && can_admit_review_slot "$i" || continue
     ready_review_slot "$i" || continue
-    PICKED_HEAD=""
-    if [[ "$OMA_ORDER_MODE" = use ]]; then pick_merger_row || continue; fi
+    PICKED_HEAD=""; PICKED_SETTLED=0
+    if [[ "$OMA_ORDER_MODE" = use ]] || (( ${#HELD_BATCH_ROWS[@]} )); then pick_merger_row || continue; fi
     ROW=${QL[$QI]}
     IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE <<< "$ROW"; QI=$((QI + 1))
     [ -e "done/$ID.$ATT" ] && continue
+    if (( PICKED_SETTLED )); then
+      # An independent worker has delivered this exact PR and head. The old
+      # run can retire even when its artifact is unavailable on a cold runner.
+      touch "done/$ID.$ATT" || { QI=$((QI - 1)); break; }
+      continue
+    fi
     if ! can_admit_review_slot "$i"; then QI=$(( QI - 1 )); break; fi
     TRACK=0
     if [[ "$OMA_ORDER_MODE" != off || ( "$ORDER_BROKEN" = 0 && -f "$ORDER_ROWS/$ID.$ATT" ) ]]; then TRACK=1; fi
