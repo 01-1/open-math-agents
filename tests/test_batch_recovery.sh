@@ -131,6 +131,23 @@ echo 'Only the lost decision was checked again, and the new receipt drained it.'
   describe; cmp "$BC/open.txt" "$BC/new.txt"
 )
 
+# A new cohort can use the same verified census without restarting a wave.
+(
+  export BC="$scratch/route-worker" BATCH_CENSUS="$scratch/route-census" SHARDS=64
+  mkdir -p "$BC" "$BATCH_CENSUS"
+  printf '%s\t%s\tproofs/a.lean\n' "$lost" "$reviewed" > "$BATCH_CENSUS/routes.tsv"
+  for SHARD in 24 31; do
+    load_worker_routes
+    python3 -I "$WS/tools/batch_routes.py" load "$BATCH_CENSUS/routes.tsv" "$BC/expected" "$SHARD" "$SHARDS"
+    cmp "$BC/expected" "$BC/other_routes.tsv"
+    rm "$BC/other_routes.tsv"
+  done
+  SHARD=32; load_worker_routes; [[ ! -e "$BC/other_routes.tsv" ]]
+  SHARD=24; SHARDS=48; load_worker_routes; [[ ! -e "$BC/other_routes.tsv" ]]
+  SHARDS=64; mv "$BATCH_CENSUS/routes.tsv" "$BATCH_CENSUS/saved"
+  load_worker_routes; [[ ! -e "$BC/other_routes.tsv" ]]
+)
+
 # A green individual check only changes the order of fresh picks on the trial shards.
 # Two filings for the same file still compete in filing order, even when the later one is new.
 (
