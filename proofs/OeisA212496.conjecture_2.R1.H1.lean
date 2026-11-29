@@ -3194,3 +3194,4 @@ theorem OMA.solution : OMA.R_OeisA212496_conjecture_2_R1.H1 := by
   · exact OMA.A212496c2.key 498 32 OMA.A212496c2.v498 (by norm_num) (by norm_num)
   · exact OMA.A212496c2.key 499 33 OMA.A212496c2.v499 (by norm_num) (by norm_num)
   · exact OMA.A212496c2.key 500 32 OMA.A212496c2.v500 (by norm_num) (by norm_num)
+
