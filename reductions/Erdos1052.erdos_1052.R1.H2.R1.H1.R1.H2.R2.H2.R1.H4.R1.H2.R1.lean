@@ -13,6 +13,20 @@ import Mathlib
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R2_H2_R1_H4_R1_H2_R1
 
+-- Same as simple_of_unique_repeated in reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1, restated here
+-- because this step's import chain (through R1.H2.R1.H1.R1.H2.R2) does not include that module.
+theorem simple_of_unique_repeated {n z : ℕ} (hn : n ≠ 0)
+    (hS : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z) :
+    z ∣ n ∧ ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ z → n.factorization r = 1 := by
+  refine ⟨(dvd_pow_self z two_ne_zero).trans ((hS z).mpr rfl).2.2, fun r hr hr2 hrz => ?_⟩
+  have hrp := Nat.prime_of_mem_primeFactors hr
+  have hrd := Nat.dvd_of_mem_primeFactors hr
+  have hpos : 0 < n.factorization r := hrp.factorization_pos_of_dvd hn hrd
+  by_contra hne
+  have h2 : 2 ≤ n.factorization r := by omega
+  have : r ^ 2 ∣ n := (hrp.pow_dvd_iff_le_factorization hn).mpr h2
+  exact hrz ((hS r).mp ⟨hrp, hr2, this⟩)
+
 theorem ud_one_add_dvd {n z : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (hz : z ∈ n.primeFactors) :
     1 + z ^ n.factorization z ∣ 2 * n := by
   rw [← OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul hn]
@@ -65,7 +79,7 @@ theorem ledger3_kill {n z d : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     rw [add_comm]
     exact h2d
   have h5n : 5 ∣ n := (by decide : Nat.Coprime 5 2).dvd_of_dvd_mul_left (h5a.trans h2d')
-  obtain ⟨-, hsimple⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated hn0 hS
+  obtain ⟨-, hsimple⟩ := simple_of_unique_repeated hn0 hS
   have h5mem : 5 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨by norm_num, h5n, hn0⟩
   have hrmem : r ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hr, hrn, hn0⟩
   have hv5 : n.factorization 5 = 1 := hsimple 5 h5mem (by norm_num) (fun h => hz5 h.symm)
@@ -110,7 +124,7 @@ theorem ledger5_kill {n z r : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have hfa : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
   have h5a : 5 ∣ 2 ^ padicValNat 2 n + 1 :=
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.five_dvd_two_pow_add_one ha
-  obtain ⟨-, hsimple⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated hn0 hS
+  obtain ⟨-, hsimple⟩ := simple_of_unique_repeated hn0 hS
   have hrmem : r ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hr, hrn, hn0⟩
   have hvr : n.factorization r = 1 := hsimple r hrmem hr2 hrz
   have hsub : ({2, r} : Finset ℕ) ⊆ n.primeFactors := by
@@ -158,7 +172,7 @@ theorem ledger3s_kill {n z s d : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have hrz : r ≠ z := by
     rintro rfl
     exact hdz hrd
-  obtain ⟨-, hsimple⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated hn0 hS
+  obtain ⟨-, hsimple⟩ := simple_of_unique_repeated hn0 hS
   have hsmem : s ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hs, hsn, hn0⟩
   have hrmem : r ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hr, hrn, hn0⟩
   have hvs : n.factorization s = 1 := hsimple s hsmem hs2 hsz
@@ -192,7 +206,7 @@ theorem split_two_adic {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have hn0 : n ≠ 0 := by
     rintro rfl
     simp at hprod
-  obtain ⟨hzn, -⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1.simple_of_unique_repeated hn0 hS
+  obtain ⟨hzn, -⟩ := simple_of_unique_repeated hn0 hS
   have hzmem : 17 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨by norm_num, hzn, hn0⟩
   have h128 : n.factorization 17 % 128 = 0 := by
     by_contra hne
