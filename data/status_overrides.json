@@ -170,13 +170,25 @@
     },
     {
       "id": "tarski-finite-basis-semigroups",
-      "status": "claimed",
+      "status": "solved",
       "title": "Tarski's finite basis problem for finite semigroups",
-      "summary": "Ábel Czupor published on 27 Nov 2026 a Lean-checked candidate proof that the problem is undecidable (235 Lean modules on Lean 4.19.0 + Mathlib, only the standard axioms; prepared with Codex assistance). The final theorem's definitions were read here and match the standard problem; independent human review of the manuscript is pending, and the proof has not yet been run by this site's checker.",
+      "summary": "Ábel Czupor published on 27 Nov 2026 a Lean-checked candidate proof that the problem is undecidable (235 Lean modules on Lean 4.19.0 + Mathlib, only the standard axioms; prepared with Codex assistance). The final theorem's definitions were read here and match the standard problem; independent human review of the manuscript is pending. On 28 Nov 2026 the proof (adapted to this site's Mathlib, PR 29945) passed this site's Lean checker with only the standard axioms, and three independent reviews (each recompiling the proof and auditing its axioms) found the statement faithful and the problem open before it: Tarski's finite basis problem for finite semigroups is undecidable. Solved on Left to Solve by Ábel Czupor (PR 29945).",
       "date": "2026-11-27",
       "sources": [
         "https://doi.org/10.5281/zenodo.24567351",
         "https://github.com/AbelCz/finite-semigroup-identity-bases"
+      ]
+    },
+    {
+      "id": "itp-entropy-region",
+      "status": "solved",
+      "title": "Semialgebraicity of the four-variable entropy region",
+      "summary": "The closure of the entropy region of four random variables (Γ*_4) is not semialgebraic. Proved in Lean on Left to Solve by Yohsuke Takahashi (PR 34235): an exponential family of information inequalities, proved in the file itself, forces a slice of the closure to be exponentially thin while explicit distributions put points over every abscissa, which no semialgebraic set allows. Three independent reviews on 28 Nov 2026 recompiled the proof with only the standard axioms and checked the definitions. Matúš (2007) had shown the region is not polyhedral; the 2015 attempt (arXiv:1510.02658) was withdrawn. Expert human review is still welcome.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://github.com/lefttosolve2/open-math-agents/pull/34235",
+        "https://arxiv.org/abs/1510.02658",
+        "https://arxiv.org/abs/2502.20355"
       ]
     },
     {
@@ -1460,243 +1472,34 @@
       "silent": true
     },
     {
-      "id": "oeis-a368628",
+      "id": "oeis-a225603",
       "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/368628.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
+      "summary": "A. Tripathi, Rocky Mountain J. Math. 50 (2020), Theorems 3-4, appears to settle this (digits of palindromic primes whose squares are palindromes); until checked, the desk does not hand it out.",
       "date": "2026-11-28",
       "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/368628.lean"
+        "https://projecteuclid.org/journals/rocky-mountain-journal-of-mathematics/volume-50/issue-3"
       ],
       "check": "library-match",
       "silent": true
     },
     {
-      "id": "oeis-a368629",
+      "id": "oeis-a284946",
       "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/368629.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
+      "summary": "github.com/joaquimmj/oeis-conjectures (paper 'Proofs and disproofs of 331 conjectures in the OEIS', 19 Nov 2026) reports this entry settled ($-2 + \\sqrt{2}$: $\\sqrt{2}$). Until we have checked it is the same conjecture, the desk does not hand it out.",
       "date": "2026-11-28",
       "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/368629.lean"
+        "https://github.com/joaquimmj/oeis-conjectures"
       ],
       "check": "library-match",
       "silent": true
     },
     {
-      "id": "oeis-a368634",
+      "id": "oeis-a033485",
       "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/368634.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
+      "summary": "github.com/joaquimmj/oeis-conjectures (paper 'Proofs and disproofs of 331 conjectures in the OEIS', 19 Nov 2026) reports this entry settled (false: limit of $a(2n)/a(n)\\cdot\\log n/n$ is $1.64\\ldots$). Until we have checked it is the same conjecture, the desk does not hand it out.",
       "date": "2026-11-28",
       "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/368634.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a185895",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/185895.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/185895.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a102722",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/102722.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/102722.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a100434",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/100434.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/100434.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a397588",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/397588.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/397588.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a003162",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/3162.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/3162.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a093456",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/93456.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/93456.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a228143",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/228143.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/228143.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a368633",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/368633.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/368633.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a309132",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/309132.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/309132.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a103885",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/103885.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/103885.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a289411",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/289411.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/289411.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a368626",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/368626.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/368626.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a112970",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/112970.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/112970.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a176477",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/176477.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/176477.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a098275",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/98275.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/98275.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a381355",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/381355.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/381355.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a001223",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/1223.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/1223.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a112521",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/112521.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/112521.lean"
-      ],
-      "check": "library-match",
-      "silent": true
-    },
-    {
-      "id": "oeis-a368635",
-      "status": "claimed",
-      "summary": "google-deepmind/formal-conjectures marks its own Lean statement of this OEIS conjecture 'research solved' (FormalConjectures/OEIS/368635.lean at the site's pinned commit). Until we have checked it is the same conjecture, the desk does not hand it out.",
-      "date": "2026-11-28",
-      "sources": [
-        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/OEIS/368635.lean"
+        "https://github.com/joaquimmj/oeis-conjectures"
       ],
       "check": "library-match",
       "silent": true
