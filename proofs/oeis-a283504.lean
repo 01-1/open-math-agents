@@ -2,13 +2,6 @@ import OMAStatements.S_oeis_a283504
 
 namespace OMA.S_oeis_a283504
 
-
-
-
-
-
-
-
 /-! ## A finite certificate: stages `0..4` on the window `[-4, 4]²` -/
 
 /-- The background (the state of every cell far from the origin). -/
@@ -113,8 +106,6 @@ def stages : List (Bool × List ℕ) :=
     (true, [511, 511, 511, 455, 455, 455, 511, 511, 511]),
     (true, [511, 511, 511, 455, 471, 455, 511, 511, 511])]
 
-
-
 /-! ## The periodic regime: the window border shows the background -/
 
 def borderOK (s : Bool × List ℕ) : Bool :=
@@ -153,7 +144,6 @@ lemma step_border (t : ℕ) (s s' : Bool × List ℕ) (hs : ∀ p, state t p = d
     rw [hs, show (fun q => state t q) = decode s from funext hs, hp, countP_const p _ s.1 hn]
     unfold decode
     rw [if_neg hw, hbg]
-
 
 lemma stages_ok : initOK (stages.getD 0 default) = true ∧
     (∀ t < 4, stepOK (stages.getD t default) (stages.getD (t + 1) default) = true) ∧
@@ -254,7 +244,6 @@ lemma low_form (n : ℕ) :
   push_cast [show d ≤ n by omega]
   ring
 
-
 lemma rel (n : ℕ) (hn : 4 ≤ n) :
     a (n + 2) = a n + (if bgOf n then ∑ j ∈ Finset.range 2, 10 ^ (n + 1 + j) else 0) := by
   rw [low_form, low_form, show n + 2 + 1 = (n + 1) + 2 by ring, Finset.sum_range_add,
@@ -267,7 +256,6 @@ lemma rel (n : ℕ) (hn : 4 ≤ n) :
     rw [outside n (by omega) _ (by unfold W; push_cast; omega)]
   rw [Finset.sum_congr rfl h]
   cases bgOf n <;> simp
-
 
 lemma cf0 (m : ℕ) : ((10 : ℚ) - 1) * (a (4 + 2 * m) : ℚ) = 1 * (10 : ℚ) ^ (4 + 2 * m + 1) + (-91 : ℚ) := by
   have hb : ∀ m, bgOf (4 + 2 * m) = true := by
@@ -289,7 +277,6 @@ lemma cfn0 (n : ℕ) (h1 : 4 ≤ n) (h2 : n % 2 = 0) : ((10 : ℚ) - 1) * (a n :
   obtain ⟨m, rfl⟩ : ∃ m, n = 4 + 2 * m := ⟨(n - 4) / 2, by omega⟩
   exact cf0 m
 
-
 lemma cf1 (m : ℕ) : ((10 : ℚ) - 1) * (a (5 + 2 * m) : ℚ) = 1 * (10 : ℚ) ^ (5 + 2 * m + 1) + (-100 : ℚ) := by
   have hb : ∀ m, bgOf (5 + 2 * m) = true := by
     intro m
@@ -309,7 +296,6 @@ lemma cf1 (m : ℕ) : ((10 : ℚ) - 1) * (a (5 + 2 * m) : ℚ) = 1 * (10 : ℚ) 
 lemma cfn1 (n : ℕ) (h1 : 4 ≤ n) (h2 : n % 2 = 1) : ((10 : ℚ) - 1) * (a n : ℚ) = 1 * (10 : ℚ) ^ (n + 1) + (-100 : ℚ) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = 5 + 2 * m := ⟨(n - 5) / 2, by omega⟩
   exact cf1 m
-
 
 lemma gfrec0 (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((10 : ℚ)) * (a (n - 1) : ℚ) + ((1 : ℚ)) * (a (n - 2) : ℚ) + ((-10 : ℚ)) * (a (n - 3) : ℚ) := by
   rcases Nat.lt_or_ge n 7 with hlt | hge
@@ -358,7 +344,6 @@ theorem gf0 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1 - 10*X + 100*X ^ 2 + 1
       linear_combination ((1 : ℚ)) * hr
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
-
 /-- a(n) = (10^(n+1) - 91) / 9 for n>0 and even -/
 theorem closed1 (n : ℕ) (hn : 1 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = ((((10 : ℚ) ^ (n + 1)) - (91 : ℚ)) / (9 : ℚ)) := by
   rcases Nat.lt_or_ge n 4 with hlt | hge
@@ -371,7 +356,6 @@ theorem closed1 (n : ℕ) (hn : 1 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = ((((10
       linear_combination (1 / ((10 : ℚ) - 1)) * c0
     · omega
 
-
 /-- a(n) = (10^(n+1) - 100) / 9 for n odd -/
 theorem closed2 (n : ℕ) (hp : n % 2 = 1) : (a n : ℚ) = ((((10 : ℚ) ^ (n + 1)) - (100 : ℚ)) / (9 : ℚ)) := by
   rcases Nat.lt_or_ge n 4 with hlt | hge
@@ -383,7 +367,6 @@ theorem closed2 (n : ℕ) (hp : n % 2 = 1) : (a n : ℚ) = ((((10 : ℚ) ^ (n + 
       simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 ⊢
       push_cast at c0 ⊢
       linear_combination (1 / ((10 : ℚ) - 1)) * c0
-
 
 /-- a(n) = 10*a(n-1) + a(n-2) - 10*a(n-3) for n>3 -/
 theorem recurrence3 (n : ℕ) (hn : 4 ≤ n) : (a n : ℤ) = ((((10 : ℤ) * (a (n - 1) : ℤ)) + (a (n - 2) : ℤ)) - ((10 : ℤ) * (a (n - 3) : ℤ))) := by
@@ -414,15 +397,9 @@ theorem recurrence3 (n : ℕ) (hn : 4 ≤ n) : (a n : ℤ) = ((((10 : ℤ) * (a 
       push_cast at c0 c1 c2 c3 ⊢
       linear_combination (1 / ((10 : ℚ) - 1)) * c0 + (-((10 : ℚ)) / ((10 : ℚ) - 1)) * c1 + (-((1 : ℚ)) / ((10 : ℚ) - 1)) * c2 + (-((-10 : ℚ)) / ((10 : ℚ) - 1)) * c3
 
-
-open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-
-
 /-! ## The statement's definitions and the bridge -/
 
 open PowerSeries
-
 
 /-- The site's problem, as stated in `main`. -/
 theorem conj :
