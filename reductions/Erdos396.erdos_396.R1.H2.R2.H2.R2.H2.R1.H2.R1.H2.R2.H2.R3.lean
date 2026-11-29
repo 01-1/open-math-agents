@@ -10,7 +10,7 @@ The admissible multipliers of that fixed window are exactly the multiples
 of D(a,L). The parent's multiplier d also determines the length r*d.
 At fixed a,r the *coupled* feasible multipliers are closed under gcd. If
 any exist there is a least one, it divides all the others, and it equals
-D(a,r*d) at its own window length. Starting with 1 and repeatedly replacing
+D(a,r*d) at its own window length. For r ≥ 3 a Bertrand prime also forces r*d < a, and every prime above a lies beyond a+r*d. Thus the test needs no external cap: a alone, or any specified prime to its right, supplies one. Starting with 1 and repeatedly replacing
 d by D(a,r*d) gives a decision criterion for the existence of a feasible
 multiplier at most B after floor(log₂ B)+1 iterations.
 
@@ -463,5 +463,122 @@ theorem bounded_multiplier_search (a r B : ℕ) :
     exact ⟨d,db,dp,(fixed ..).mp hit⟩
   · rintro ⟨d,db,hd⟩
     exact ⟨d,db,hd.1,(fixed ..).mpr hd.2⟩
+
+private lemma odd_prime_misses_own_binomial {p : ℕ} (hp : p.Prime) (odd : 2<p) :
+    ¬p ∣ p.centralBinom := by
+  intro hd
+  have hpos := hp.factorization_pos_of_dvd (Nat.centralBinom_pos p).ne' hd
+  rw [Nat.centralBinom_eq_two_mul_choose,two_mul,
+    Nat.factorization_choose' hp (Nat.lt_succ_self _),Finset.card_pos] at hpos
+  obtain ⟨j,hj⟩ := hpos
+  obtain ⟨jr,carry⟩ := mem_filter.mp hj
+  have one := (mem_Ico.mp jr).1
+  by_cases eq : j=1
+  · subst j
+    simp only [pow_one,Nat.mod_self,Nat.add_zero] at carry
+    omega
+  · have hsq : p^2 ≤ p^j := Nat.pow_le_pow_right hp.pos (by omega)
+    have hmax := Nat.mod_le p (p^j)
+    nlinarith
+
+/-- Bertrand's theorem prevents any coupled window of length r*d from
+reaching the double of its left endpoint when r ≥ 3. -/
+theorem bertrand_length_obstruction {a r d : ℕ} (hr : 3≤r) (dp : 0<d)
+    (hit : ∀ j < r*d, a+j+1 ∣ d*(a+j+1).centralBinom) :
+    r*d<a := by
+  by_contra! long
+  let b := max a d
+  have db : d≤b := le_max_right .. 
+  have ab : a≤b := le_max_left .. 
+  have bb : 0<b := lt_of_lt_of_le dp db
+  have three := Nat.mul_le_mul_right d hr
+  have ex : ∃ p : ℕ, p.Prime ∧ 2<p ∧ a<p ∧ d<p ∧ p≤a+r*d := by
+    by_cases small : b≤1
+    · exact ⟨3,by decide,by decide,by omega,by omega,by omega⟩
+    obtain ⟨p,hp,bp,hi⟩ := Nat.exists_prime_lt_and_le_two_mul b bb.ne'
+    refine ⟨p,hp,by omega,by omega,by omega,?_⟩
+    dsimp [b] at hi
+    rcases le_total a d with ge|ge
+    · rw [max_eq_right ge] at hi; omega
+    · rw [max_eq_left ge] at hi; omega
+  obtain ⟨p,prime,odd,ap,pd,hi⟩ := ex
+  have hh := hit (p-a-1) (by omega)
+  rw [show a+(p-a-1)+1=p by omega] at hh
+  rcases prime.dvd_mul.mp hh with h|h
+  · exact (not_le_of_gt pd) (Nat.le_of_dvd dp h)
+  · exact (odd_prime_misses_own_binomial prime odd) h
+
+/-- With r ≥ 3, feasibility at a *fixed start* has a finite decision
+bound that uses the start alone. No externally supplied cap is needed. -/
+theorem fixed_start_decision (a r : ℕ) (hr : 3≤r) :
+    (∃ d : ℕ, 0<d ∧ ∀ j < r*d, a+j+1 ∣ d*(a+j+1).centralBinom) ↔
+    let B := (a-1)/r
+    let F := fun d : ℕ => (Finset.range (r*d)).lcm
+      (fun j => (a+j+1)/((a+j+1).gcd (a+j+1).centralBinom))
+    F^[Nat.log 2 B+1] 1 ≤ B := by
+  rw [←bounded_multiplier_search]
+  constructor
+  · rintro ⟨d,dp,hit⟩
+    have lt := bertrand_length_obstruction hr dp hit
+    have bd : d≤(a-1)/r := by
+      apply (Nat.le_div_iff_mul_le (by omega)).2
+      rw [Nat.mul_comm]; omega
+    exact ⟨d,bd,dp,hit⟩
+  · rintro ⟨d,_,dp,hit⟩; exact ⟨d,dp,hit⟩
+
+/-- The unbounded parent is equivalent to searching only over a single
+starting index for each r > 18, with the test at every start finite. -/
+theorem single_start_criterion : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R2_H2_R1_H2_R1_H2_R2.H2 ↔
+    ∀ r : ℕ, 18<r → ∃ a : ℕ,
+      let B := (a-1)/r
+      let F := fun d : ℕ => (Finset.range (r*d)).lcm
+        (fun j => (a+j+1)/((a+j+1).gcd (a+j+1).centralBinom))
+      F^[Nat.log 2 B+1] 1 ≤ B := by
+  constructor
+  · intro all r hr
+    obtain ⟨a,d,dp,hit⟩ := all r
+    exact ⟨a,(fixed_start_decision a r (by omega)).mp ⟨d,dp,hit⟩⟩
+  · intro search r
+    by_cases low : r≤18
+    · refine ⟨firstIndex,1,by decide,?_⟩
+      simpa using fun j (hj : j<r) => eighteen j (hj.trans_le low)
+    obtain ⟨a,cert⟩ := search r (by omega)
+    obtain ⟨d,dp,hit⟩ := (fixed_start_decision a r (by omega)).mpr cert
+    exact ⟨a,d,dp,hit⟩
+
+/-- The whole feasible window is strictly to the left of every prime above
+a. Thus the distance to the next prime gives an effective local cap. -/
+theorem prime_gap_obstruction {a r d q : ℕ} (hr : 3≤r) (dp : 0<d)
+    (hit : ∀ j < r*d, a+j+1 ∣ d*(a+j+1).centralBinom)
+    (hq : q.Prime) (aq : a<q) : a+r*d<q := by
+  have small := bertrand_length_obstruction hr dp hit
+  have dsmall : d≤r*d := Nat.le_mul_of_pos_left d (by omega)
+  have odd : 2<q := by
+    have := Nat.mul_le_mul_left 3 dp
+    have := Nat.mul_le_mul_right d hr
+    omega
+  by_contra! inwin
+  have h := hit (q-a-1) (by omega)
+  rw [show a+(q-a-1)+1=q by omega] at h
+  rcases hq.dvd_mul.mp h with div|div
+  · have := Nat.le_of_dvd dp div; omega
+  · exact odd_prime_misses_own_binomial hq odd div
+
+theorem prime_gap_decision (a r q : ℕ) (hr : 3≤r) (hp : q.Prime) (aq : a<q) :
+    (∃ d : ℕ, 0<d ∧ ∀ j < r*d, a+j+1 ∣ d*(a+j+1).centralBinom) ↔
+    let B := (q-a-1)/r
+    let F := fun d : ℕ => (Finset.range (r*d)).lcm
+      (fun j => (a+j+1)/((a+j+1).gcd (a+j+1).centralBinom))
+    F^[Nat.log 2 B+1] 1 ≤ B := by
+  rw [←bounded_multiplier_search]
+  constructor
+  · rintro ⟨d,dp,hit⟩
+    have lt := prime_gap_obstruction hr dp hit hp aq
+    have bd : d≤(q-a-1)/r := by
+      apply (Nat.le_div_iff_mul_le (by omega)).2
+      rw [Nat.mul_comm]; omega
+    exact ⟨d,bd,dp,hit⟩
+  · rintro ⟨d,_,dp,hit⟩; exact ⟨d,dp,hit⟩
+
 
 end OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R2_H2_R1_H2_R1_H2_R2_H2_R3
