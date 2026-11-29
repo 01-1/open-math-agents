@@ -318,21 +318,32 @@ private theorem two_pow_succ_dvd_prime_sub_one {q b e t : ℕ} (hq : q.Prime) (h
   rw [← ho]
   exact orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one hz0)
 
-private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (pm : 926510094425921 ∈ n.primeFactors)
-    (sparse : ∀ t, t.Prime → 5 ≤ t → t ≤ 374857981681 → ¬ t ^ 2 ∣ n) :
+private theorem low_exclusions_at {n z : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (pm : z ∈ n.primeFactors)
+    (sparse : ∀ t, t.Prime → 5 ≤ t → t ≤ 374857981681 → ¬ t ^ 2 ∣ n)
+    (root_22434744889_0 : 22434744889 ∣ 1 + z ^ (2^0 : ℕ))
+    (root_29_1 : 29 ∣ 1 + z ^ (2^1 : ℕ))
+    (root_11969_1 : 11969 ∣ 1 + z ^ (2^1 : ℕ))
+    (root_97_3 : 97 ∣ 1 + z ^ (2^3 : ℕ))
+    (root_29569_4 : 29569 ∣ 1 + z ^ (2^4 : ℕ))
+    (root_353_4 : 353 ∣ 1 + z ^ (2^4 : ℕ))
+    (root_769_6 : 769 ∣ 1 + z ^ (2^6 : ℕ))
+    (root_118529_6 : 118529 ∣ 1 + z ^ (2^6 : ℕ))
+    (root_7937_7 : 7937 ∣ 1 + z ^ (2^7 : ℕ))
+    (root_13313_8 : 13313 ∣ 1 + z ^ (2^8 : ℕ))
+    (root_7681_8 : 7681 ∣ 1 + z ^ (2^8 : ℕ))
+    (root_12289_10 : 12289 ∣ 1 + z ^ (2^10 : ℕ))
+    (root_40961_11 : 40961 ∣ 1 + z ^ (2^11 : ℕ)) :
     ∀ k ∈ ({0,1,3,4,6,7,8,10,11} : Finset ℕ),
-      n.factorization 926510094425921 % (2 * 2 ^ k) ≠ 2 ^ k := by
+      n.factorization z % (2 * 2 ^ k) ≠ 2 ^ k := by
   intro k hk h
   simp only [mem_insert, mem_singleton] at hk
   rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · have seed0 : 22434744889 ∣ 1 + 926510094425921 ^ (2 ^ 0 : ℕ) :=
-      residue_div 22434744889 1 926510094425921 1 (by decide) (by decide +kernel) (by decide +kernel)
+  · have seed0 := root_22434744889_0
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 prime_22434744889
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 22434744889)
-    have seed1 : 22434744889 ∣ 1 + 926510094425921 ^ (2 ^ 0 : ℕ) :=
-      residue_div 22434744889 1 926510094425921 1 (by decide) (by decide +kernel) (by decide +kernel)
+    have seed1 := root_22434744889_0
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 prime_22434744889
       (by decide) (by decide) (by decide : (2243474489 : ℕ) ∣ 1 + 22434744889)
@@ -340,31 +351,26 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 2243474489)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_1 m1_2 d0_1 d1_2
-  · have seed0 : 29 ∣ 1 + 926510094425921 ^ (2 ^ 1 : ℕ) :=
-      residue_div 29 1 926510094425921 2 (by decide) (by decide +kernel) (by decide +kernel)
+  · have seed0 := root_29_1
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 29)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 29)
-    have seed1 : 11969 ∣ 1 + 926510094425921 ^ (2 ^ 1 : ℕ) :=
-      residue_div 11969 1 926510094425921 2 (by decide) (by decide +kernel) (by decide +kernel)
+    have seed1 := root_11969_1
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 11969)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 11969)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_1 m1_1 d0_1 d1_1
-  · have seed0 : 97 ∣ 1 + 926510094425921 ^ (2 ^ 3 : ℕ) :=
-      residue_div 97 1 926510094425921 8 (by decide) (by decide +kernel) (by decide +kernel)
+  · have seed0 := root_97_3
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 97)
       (by decide) (by decide) (by decide : (7 ^ 2 : ℕ) ∣ 1 + 97)
     exact single_shift_square hn sparse (by decide : Nat.Prime 7) (by decide) (by decide) m0_1 d0_1
-  · have seed0 : 29569 ∣ 1 + 926510094425921 ^ (2 ^ 4 : ℕ) :=
-      residue_div 29569 2 926510094425921 16 (by decide) (by decide +kernel) (by decide +kernel)
+  · have seed0 := root_29569_4
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 29569)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 29569)
-    have seed1 : 353 ∣ 1 + 926510094425921 ^ (2 ^ 4 : ℕ) :=
-      residue_div 353 2 926510094425921 16 (by decide) (by decide +kernel) (by decide +kernel)
+    have seed1 := root_353_4
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 353)
       (by decide) (by decide) (by decide : (59 : ℕ) ∣ 1 + 353)
@@ -372,31 +378,26 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 59)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_1 m1_2 d0_1 d1_2
-  · have seed0 : 769 ∣ 1 + 926510094425921 ^ (2 ^ 6 : ℕ) :=
-      residue_div 769 2 926510094425921 64 (by decide) (by decide +kernel) (by decide +kernel)
+  · have seed0 := root_769_6
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 769)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 769)
-    have seed1 : 118529 ∣ 1 + 926510094425921 ^ (2 ^ 6 : ℕ) :=
-      residue_div 118529 2 926510094425921 64 (by decide) (by decide +kernel) (by decide +kernel)
+    have seed1 := root_118529_6
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 118529)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 118529)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_1 m1_1 d0_1 d1_1
-  · have seed0 : 7937 ∣ 1 + 926510094425921 ^ (2 ^ 7 : ℕ) :=
-      residue_div 7937 2 926510094425921 128 (by decide) (by decide +kernel) (by decide +kernel)
+  · have seed0 := root_7937_7
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 7937)
       (by decide) (by decide) (by decide : (7 ^ 2 : ℕ) ∣ 1 + 7937)
     exact single_shift_square hn sparse (by decide : Nat.Prime 7) (by decide) (by decide) m0_1 d0_1
-  · have seed0 : 13313 ∣ 1 + 926510094425921 ^ (2 ^ 8 : ℕ) :=
-      residue_div 13313 3 926510094425921 256 (by decide) (by decide +kernel) (by decide +kernel)
+  · have seed0 := root_13313_8
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 13313)
       (by decide) (by decide) (by decide : (7 : ℕ) ∣ 1 + 13313)
-    have seed1 : 7681 ∣ 1 + 926510094425921 ^ (2 ^ 8 : ℕ) :=
-      residue_div 7681 3 926510094425921 256 (by decide) (by decide +kernel) (by decide +kernel)
+    have seed1 := root_7681_8
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 7681)
       (by decide) (by decide) (by decide : (167 : ℕ) ∣ 1 + 7681)
@@ -404,13 +405,11 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       (by decide) (by decide) (by decide : (7 : ℕ) ∣ 1 + 167)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 7) (by decide) (by decide)
       (by decide) m0_1 m1_2 d0_1 d1_2
-  · have seed0 : 12289 ∣ 1 + 926510094425921 ^ (2 ^ 10 : ℕ) :=
-      residue_div 12289 3 926510094425921 1024 (by decide) (by decide +kernel) (by decide +kernel)
+  · have seed0 := root_12289_10
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 12289)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 12289)
-    have seed1 : 12289 ∣ 1 + 926510094425921 ^ (2 ^ 10 : ℕ) :=
-      residue_div 12289 3 926510094425921 1024 (by decide) (by decide +kernel) (by decide +kernel)
+    have seed1 := root_12289_10
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 12289)
       (by decide) (by decide) (by decide : (1229 : ℕ) ∣ 1 + 12289)
@@ -418,8 +417,7 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 1229)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_1 m1_2 d0_1 d1_2
-  · have seed0 : 40961 ∣ 1 + 926510094425921 ^ (2 ^ 11 : ℕ) :=
-      residue_div 40961 3 926510094425921 2048 (by decide) (by decide +kernel) (by decide +kernel)
+  · have seed0 := root_40961_11
     have d0_0 := seed0.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m0_1, d0_1⟩ := forced_shift hn sparse pm d0_0 (by norm_num : Nat.Prime 40961)
       (by decide) (by decide) (by decide : (6827 : ℕ) ∣ 1 + 40961)
@@ -427,8 +425,7 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       (by decide) (by decide) (by decide : (569 : ℕ) ∣ 1 + 6827)
     obtain ⟨m0_3, d0_3⟩ := forced_shift hn sparse m0_2 d0_2 (by norm_num : Nat.Prime 569)
       (by decide) (by decide) (by decide : (5 : ℕ) ∣ 1 + 569)
-    have seed1 : 40961 ∣ 1 + 926510094425921 ^ (2 ^ 11 : ℕ) :=
-      residue_div 40961 3 926510094425921 2048 (by decide) (by decide +kernel) (by decide +kernel)
+    have seed1 := root_40961_11
     have d1_0 := seed1.trans (one_add_pow_dvd_of_odd_mul h)
     obtain ⟨m1_1, d1_1⟩ := forced_shift hn sparse pm d1_0 (by norm_num : Nat.Prime 40961)
       (by decide) (by decide) (by decide : (6827 : ℕ) ∣ 1 + 40961)
@@ -441,37 +438,67 @@ private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide) (by decide)
       (by decide) m0_3 m1_4 d0_3 d1_4
 
+private theorem low_exclusions {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (pm : 926510094425921 ∈ n.primeFactors)
+    (sparse : ∀ t, t.Prime → 5 ≤ t → t ≤ 374857981681 → ¬ t ^ 2 ∣ n) :
+    ∀ k ∈ ({0,1,3,4,6,7,8,10,11} : Finset ℕ),
+      n.factorization 926510094425921 % (2 * 2 ^ k) ≠ 2 ^ k :=
+  low_exclusions_at hn pm sparse
+    (residue_div 22434744889 1 926510094425921 1 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 29 1 926510094425921 2 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 11969 1 926510094425921 2 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 97 1 926510094425921 8 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 29569 2 926510094425921 16 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 353 2 926510094425921 16 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 769 2 926510094425921 64 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 118529 2 926510094425921 64 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 7937 2 926510094425921 128 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 13313 3 926510094425921 256 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 7681 3 926510094425921 256 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 12289 3 926510094425921 1024 (by decide) (by decide +kernel) (by decide +kernel))
+    (residue_div 40961 3 926510094425921 2048 (by decide) (by decide +kernel) (by decide +kernel))
+
+private theorem forced_companion_at {n z P R : ℕ} {S : Finset ℕ}
+    (hn : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (sparse : ∀ t, t.Prime → 5 ≤ t → t ≤ 374857981681 → ¬ t^2 ∣ n)
+    (pm : z ∈ n.primeFactors) (h : n.factorization z % 8 = 4)
+    (pP : P.Prime) (pR : R.Prime) (lo : 5 ≤ P) (hi : P ≤ 374857981681)
+    (rlo : 2 < R) (different : P ≠ R)
+    (p4 : P ∣ 1 + z^4) (r4 : R ∣ 1 + z^4) (p5 : 5 ∣ 1+P) (r5 : 5 ∣ 1+R) :
+    R ∈ S ∧ n.factorization R % 2 = 0 ∧ n.factorization P = 1 := by
+  have pp : P ∣ 1 + z ^ n.factorization z :=
+    p4.trans (one_add_pow_dvd_of_odd_mul (z := z) h)
+  have rp : R ∣ 1 + z ^ n.factorization z :=
+    r4.trans (one_add_pow_dvd_of_odd_mul (z := z) h)
+  obtain ⟨mp,five⟩ := forced_shift hn sparse pm pp pP lo hi p5
+  have div := rp.trans (dvd_prod_of_mem (fun t : ℕ => 1+t^n.factorization t) pm)
+  rw [prod_eq_two_mul hn] at div
+  have rd := (pR.dvd_mul.mp div).resolve_left (fun h2 => rlo.not_ge (Nat.le_of_dvd (by decide) h2))
+  have mr := Nat.mem_primeFactors.mpr ⟨pR,rd,hn.2.ne'⟩
+  have positive := pR.factorization_pos_of_dvd hn.2.ne' rd
+  have parity : n.factorization R % 2 = 0 := by
+    by_contra bad
+    have odd : n.factorization R % (2*1) = 1 := by clear * - bad; omega
+    have r5pow : 5 ∣ 1+R^(1:ℕ) := by simpa only [pow_one] using r5
+    have fiveR := r5pow.trans (one_add_pow_dvd_of_odd_mul (z := R) odd)
+    exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide)
+      (by decide) different mp mr five fiveR
+  have ppos := pP.factorization_pos_of_dvd hn.2.ne' (Nat.dvd_of_mem_primeFactors mp)
+  have pone : ¬ 2 ≤ n.factorization P := fun h2 =>
+    sparse P pP lo hi ((pP.pow_dvd_iff_le_factorization hn.2.ne').mpr h2)
+  have rtwo : 2 ≤ n.factorization R := by clear * - positive parity; omega
+  exact ⟨(hS _).mpr ⟨pR,rlo.ne',(pR.pow_dvd_iff_le_factorization hn.2.ne').mpr rtwo⟩,
+    parity,by clear * - ppos pone; omega⟩
+
 private theorem forced_companion {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
     (sparse : ∀ t, t.Prime → 5 ≤ t → t ≤ 374857981681 → ¬ t ^ 2 ∣ n)
     (pm : 926510094425921 ∈ n.primeFactors) (h : n.factorization 926510094425921 % 8 = 4) :
-    10325199365302686583452476800176680108279237050028369 ∈ S ∧ n.factorization 10325199365302686583452476800176680108279237050028369 % 2 = 0 ∧ n.factorization 35683889 = 1 := by
-  have pp : 35683889 ∣ 1 + 926510094425921 ^ n.factorization 926510094425921 :=
-    (by decide +kernel : 35683889 ∣ 1 + 926510094425921 ^ (4:ℕ)).trans
-      (one_add_pow_dvd_of_odd_mul (z := 926510094425921) h)
-  have rp : 10325199365302686583452476800176680108279237050028369 ∣ 1 + 926510094425921 ^ n.factorization 926510094425921 :=
-    (by decide +kernel : 10325199365302686583452476800176680108279237050028369 ∣ 1 + 926510094425921 ^ (4:ℕ)).trans
-      (one_add_pow_dvd_of_odd_mul (z := 926510094425921) h)
-  obtain ⟨mp, five⟩ := forced_shift hn sparse pm pp prime_35683889
-    (by decide) (by decide) (by decide : 5 ∣ 1 + 35683889)
-  have div := rp.trans (dvd_prod_of_mem (fun z : ℕ => 1 + z ^ n.factorization z) pm)
-  rw [prod_eq_two_mul hn] at div
-  have rd := (prime_10325199365302686583452476800176680108279237050028369.dvd_mul.mp div).resolve_left (by decide : ¬10325199365302686583452476800176680108279237050028369 ∣ 2)
-  have mr := Nat.mem_primeFactors.mpr ⟨prime_10325199365302686583452476800176680108279237050028369, rd, hn.2.ne'⟩
-  have positive := prime_10325199365302686583452476800176680108279237050028369.factorization_pos_of_dvd hn.2.ne' rd
-  have parity : n.factorization 10325199365302686583452476800176680108279237050028369 % 2 = 0 := by
-    by_contra hpar
-    have odd : n.factorization 10325199365302686583452476800176680108279237050028369 % (2 * 1) = 1 := by omega
-    have fiveR := (by decide +kernel : 5 ∣ 1 + 10325199365302686583452476800176680108279237050028369 ^ (1:ℕ)).trans
-      (one_add_pow_dvd_of_odd_mul (z := 10325199365302686583452476800176680108279237050028369) odd)
-    exact distinct_shifts_square hn sparse (by decide : Nat.Prime 5) (by decide)
-      (by decide) (by decide) mp mr five fiveR
-  have posP := prime_35683889.factorization_pos_of_dvd hn.2.ne' (Nat.dvd_of_mem_primeFactors mp)
-  have oneP : ¬2 ≤ n.factorization 35683889 := fun h2 =>
-    sparse _ prime_35683889 (by decide) (by decide)
-      ((prime_35683889.pow_dvd_iff_le_factorization hn.2.ne').mpr h2)
-  exact ⟨(hS _).mpr ⟨prime_10325199365302686583452476800176680108279237050028369, by decide,
-    (prime_10325199365302686583452476800176680108279237050028369.pow_dvd_iff_le_factorization hn.2.ne').mpr (by clear * - positive parity; omega)⟩, parity, by clear * - posP oneP; omega⟩
+    10325199365302686583452476800176680108279237050028369 ∈ S ∧ n.factorization 10325199365302686583452476800176680108279237050028369 % 2 = 0 ∧ n.factorization 35683889 = 1 :=
+  forced_companion_at hn hS sparse pm h prime_35683889 prime_10325199365302686583452476800176680108279237050028369
+    (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem level_cases (e : ℕ)
     (h0 : e % 2 ≠ 1)
@@ -504,6 +531,8 @@ private theorem level_cases (e : ℕ)
   have dv11 : 2048 ∣ e := next_divisor (by decide) dv10 h10
   have dv12 : 4096 ∣ e := next_divisor (by decide) dv11 h11
   exact dv12
+
+private theorem middle_divisor (e : ℕ) (h : e%64 = 32) : 32 ∣ e := by omega
 
 def H1 : Prop :=
   ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
@@ -569,7 +598,7 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3
   rcases cases with lo | med | high
   · obtain ⟨mem,ev,one⟩ := forced_companion hn hS sparse pm lo
     exact (ha n hn S hS three comp row large old lo mem ev one).trans (le_max_left _ _)
-  · have mid : 32 ∣ n.factorization 926510094425921 := by clear * - med; omega
+  · have mid : 32 ∣ n.factorization 926510094425921 := middle_divisor _ med
     have pr := fun (p : ℕ) (hp : p.Prime) (gt : 2 < p) (d : p ∣ 926510094425921 ^ n.factorization 926510094425921 + 1) =>
       two_pow_succ_dvd_prime_sub_one (t := 5) hp gt mid d
     exact (hb n hn S hS three comp row large old med pr).trans ((le_max_left _ _).trans (le_max_right _ _))
