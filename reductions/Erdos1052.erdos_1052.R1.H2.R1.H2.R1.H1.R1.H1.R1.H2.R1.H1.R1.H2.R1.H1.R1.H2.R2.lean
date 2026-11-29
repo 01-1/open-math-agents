@@ -417,7 +417,8 @@ private theorem split_balance {n r : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     ← Finset.sum_erase_add _ w memQ]
   dsimp only [w]
   rw [Nat.factorization_def n Nat.prime_two]
-  ac_rfl
+  have reorder (a b c d : ℕ) : d+c+b+a = a+b+c+d := by omega
+  exact reorder _ _ _ _
 
 private theorem self_zero {r e : ℕ} (hr : r.Prime) (h : 0 < e) :
     (1+r^e).factorization r = 0 := by
@@ -426,6 +427,12 @@ private theorem self_zero {r e : ℕ} (hr : r.Prime) (h : 0 < e) :
   have hpow : r ∣ r^e := dvd_pow_self r h.ne'
   exact hr.not_dvd_one ((Nat.dvd_add_iff_left hpow).mpr hd)
 
+private theorem majority_bound {e f v t s : ℕ} (hf : 4096 ≤ f)
+    (h1 : 1 + 65536*t ≤ f) (h2 : 1 + 14379237888*s ≤ e)
+    (h3 : e ≤ 121+2*t) (h4 : f=1+s+v) : f ≤ 2*v := by
+  omega
+
+set_option maxRecDepth 8192 in
 private theorem external_alternative {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (h2 : 2 ∈ n.primeFactors) (hF : 65537 ∈ n.primeFactors)
     (hQ : 14379237889 ∈ n.primeFactors) (hm : padicValNat 2 n % 32 = 16)
@@ -474,7 +481,11 @@ private theorem external_alternative {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect 
   have esmall : e ≤ 121+2*padicValNat F f := by omega
   have atLeast : 4 ≤ padicValNat F f := by omega
   have tet : 65537^4 ∣ f := (pow_dvd_pow 65537 atLeast).trans (pow_padicValNat_dvd)
-  have dblock : 4096 ∣ f := by omega
+  have dblock : 4096 ∣ f := by
+    apply Nat.dvd_of_mod_eq_zero
+    calc f % 4096 = (f % 8192) % 4096 :=
+           (Nat.mod_mod_of_dvd f (by decide : 4096 ∣ 8192)).symm
+         _ = 0 := by rw [residue]; decide
   have joint : 4096*65537^4 ∣ f :=
     (by decide : Nat.Coprime 4096 (65537^4)).mul_dvd_of_dvd_of_dvd dblock tet
   have eqQ := split_balance hn pQ (by decide) h2 hF hQ
@@ -499,7 +510,7 @@ private theorem external_alternative {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect 
     (Nat.le_of_dvd ep (pow_padicValNat_dvd : Q^padicValNat Q e ∣ e))
   have last : f ≤ 2*v := by
     change f = 1+padicValNat Q e+v at eqQ
-    omega
+    exact majority_bound (Nat.le_of_dvd fp dblock) boundF boundQ esmall eqQ
   exact ⟨residue,joint,esmall,eqQ,last⟩
 
 
