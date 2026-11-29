@@ -630,3 +630,5 @@ end OMA.A386656Proof
 theorem OMA.solution : type_of% @OMA.S_oeis_a386656.main := by
   intro n hn
   exact ⟨OMA.A386656Proof.z n, OMA.A386656Proof.a_eq_z n, OMA.A386656Proof.residue n hn⟩
+
+-- Re-checked against the statement now on main (tools/check.sh: accepted).
