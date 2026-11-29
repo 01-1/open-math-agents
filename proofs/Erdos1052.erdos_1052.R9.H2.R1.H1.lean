@@ -14,7 +14,7 @@ namespace OMA.Timo1052R9
 open Finset
 
 /-- `F c = ∏_{i < c} (1 + 1/(6 i + 7))`. -/
-def F (c : ℕ) : ℝ := ∏ i ∈ range c, (1 + 1 / ((6 * i + 7 : ℕ) : ℝ))
+noncomputable def F (c : ℕ) : ℝ := ∏ i ∈ range c, (1 + 1 / ((6 * i + 7 : ℕ) : ℝ))
 
 lemma prod_le_F (S : Finset ℕ) (hS : ∀ p ∈ S, 7 ≤ p ∧ p % 6 = 1) :
     ∏ p ∈ S, (1 + 1 / (p : ℝ)) ≤ F S.card := by
@@ -75,7 +75,7 @@ theorem main_lemma (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) (h3 : ¬ 3 ∣ 
   -- the odd prime powers
   have hinj : Set.InjOn (fun q => q ^ n.factorization q) (n.primeFactors.erase 2 : Set ℕ) := by
     intro q hq' q' hq'' h
-    simp only [coe_erase, Set.mem_diff, mem_coe, Set.mem_singleton_iff] at hq' hq''
+    simp only [coe_erase, Set.mem_sdiff, mem_coe, Set.mem_singleton_iff] at hq' hq''
     have hp := Nat.prime_of_mem_primeFactors hq'.1
     have hp' := Nat.prime_of_mem_primeFactors hq''.1
     have he : n.factorization q ≠ 0 :=
