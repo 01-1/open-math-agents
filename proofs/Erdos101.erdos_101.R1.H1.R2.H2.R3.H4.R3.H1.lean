@@ -15,3 +15,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R2_H2_R3_H4_R3.H1 := by
   congr 1
   ext p
   simp [and_comm]
+
