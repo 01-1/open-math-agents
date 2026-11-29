@@ -99,3 +99,5 @@ theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R1_H2_R1_H2_R2_H2_R2_H1_R1
   omega
 
 end OMA.R_Erdos396_erdos_396_R1_H2_R1_H2_R2_H2_R2_H1_R1_H1_R1_H1_R2
+
+-- Balog and Wooley, On strings of consecutive integers with no large prime factors (1998).
