@@ -21,6 +21,8 @@ the Chinese remainder theorem to count the reduced classes in which failures
 can occur. The example modulo 1155 has an explicit cutoff. Michael Stoll's
 formalization of the divergence of the prime reciprocal sum gives a limit of
 zero for the surviving class fraction as more odd primes are included.
+Grouping prime logarithms by residue gives a finite weighted bound for every
+cutoff. Modulo 1155, the only off-sieve failures are 5 and 13.
 -/
 
 namespace OMA.R_OeisA135508_conjecture_R1_H2_R1_H2_R1
@@ -476,5 +478,138 @@ theorem sieve_fraction_examples :
     show (∏ q ∈ S, (q-2)) = 22275 by decide] at counts
   rw [smallUnits, smallSurvivors, counts.1, counts.2]
   norm_num
+
+/-- A finite residue cover bounds the total prime weight at every X. Its constant
+counts just the exceptions outside the cover, with the strict cutoff p < B. -/
+theorem finite_weighted_bound (M B : ℕ) (R : Finset ℕ) (bad : ℕ → Prop) [DecidablePred bad]
+    (capture : ∀ p : ℕ, p.Prime → B ≤ p → bad p → p % M ∈ R) (X : ℕ) :
+    (∑ p ∈ (Nat.primesLE X).filter bad, Real.log p) ≤
+      (∑ p ∈ (Nat.primesBelow B).filter (fun p => bad p ∧ p % M ∉ R), Real.log p) +
+      ∑ r ∈ R, ∑ p ∈ (Nat.primesLE X).filter (fun p => p % M = r), Real.log p := by
+  let E := (Nat.primesBelow B).filter (fun p => bad p ∧ p % M ∉ R)
+  let G := (Nat.primesLE X).filter (fun p => p % M ∈ R)
+  have cover : (Nat.primesLE X).filter bad ⊆ E ∪ G := by
+    intro p h
+    obtain ⟨hX, hbad⟩ := Finset.mem_filter.mp h
+    by_cases inside : p % M ∈ R
+    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hX, inside⟩)
+    · have hp := Nat.prime_of_mem_primesLE hX
+      have early : p < B := lt_of_not_ge fun later => inside (capture p hp later hbad)
+      exact Finset.mem_union_left _ (Finset.mem_filter.mpr
+        ⟨Nat.mem_primesBelow.mpr ⟨early, hp⟩, hbad, inside⟩)
+  have disjoint : Disjoint E G := Finset.disjoint_left.mpr fun _ he hg =>
+    (Finset.mem_filter.mp he).2.2 (Finset.mem_filter.mp hg).2
+  rw [Finset.sum_fiberwise_eq_sum_filter (Nat.primesLE X) R (fun p => p % M)]
+  calc
+    _ ≤ ∑ p ∈ E ∪ G, Real.log p :=
+      Finset.sum_le_sum_of_subset_of_nonneg cover fun p _ _ => Real.log_natCast_nonneg p
+    _ = _ := Finset.sum_union disjoint
+
+open scoped Classical
+
+private theorem survivor_mem {M p : ℕ} (positive : 0 < M) :
+    p % M ∈ (Finset.range M).filter (fun r : ℕ =>
+      IsUnit (r : ZMod M) ∧ IsUnit ((r : ZMod M)-2)) ↔
+      IsUnit (p : ZMod M) ∧ IsUnit ((p : ZMod M)-2) := by
+  simp only [Finset.mem_filter, Finset.mem_range, ZMod.natCast_mod,
+    Nat.mod_lt p positive, true_and]
+
+/-- Every finite odd-prime sieve supplies one cutoff and one finite correction
+valid for all X. Each residue is indexed by its least natural representative. -/
+theorem finite_weighted_sieve (S : Finset ℕ) (primes : ∀ q ∈ S, q.Prime ∧ 2 < q) :
+    let M := ∏ q ∈ S, q
+    let R := (Finset.range M).filter (fun r : ℕ => IsUnit (r : ZMod M) ∧ IsUnit ((r : ZMod M)-2))
+    ∃ B : ℕ, ∀ X : ℕ, (∑ p ∈ (Nat.primesLE X).filter (fun p => a (p-1) ≠ p), Real.log p) ≤
+      (∑ p ∈ (Nat.primesBelow B).filter (fun p => a (p-1) ≠ p ∧ p % M ∉ R), Real.log p) +
+      ∑ r ∈ R, ∑ p ∈ (Nat.primesLE X).filter (fun p => p % M = r), Real.log p := by
+  obtain ⟨B, capture⟩ := finite_sieve_obstruction S primes
+  have positive : 0 < ∏ q ∈ S, q := Finset.prod_pos fun q hq => (primes q hq).1.pos
+  exact ⟨B, finite_weighted_bound _ B _ _ fun p hp later fail =>
+    (survivor_mem positive).mpr (capture p hp later fail)⟩
+
+/-- Among all primes, exactly 5 and 13 both fail the target and miss the 1155 sieve. -/
+theorem off_sieve_1155_iff {p : ℕ} (hp : p.Prime) :
+    (a (p-1) ≠ p ∧ ¬ (IsUnit (p : ZMod 1155) ∧ IsUnit ((p : ZMod 1155)-2))) ↔
+      p = 5 ∨ p = 13 := by
+  constructor
+  · rintro ⟨fail, outside⟩
+    have early : p < 56 := lt_of_not_ge fun later => outside (sieve_1155_obstruction hp later fail)
+    have factors := (sieve_units_iff 1155 p hp.two_le).not.mp outside
+    have table : ∀ k : Fin 56, k.val.Prime → ¬ (k.val.Coprime 1155 ∧ (k.val-2).Coprime 1155) →
+        k.val = 3 ∨ k.val = 5 ∨ k.val = 7 ∨ k.val = 13 ∨ k.val = 37 ∨
+        (k.val % 3 = 2 ∧ k.val ≠ 5) := by decide +kernel
+    rcases table ⟨p, early⟩ hp factors with h | h | h | h | h | ⟨row, other⟩
+    · change p = 3 at h
+      subst p
+      exact (fail (by decide +kernel)).elim
+    · exact Or.inl h
+    · change p = 7 at h
+      subst p
+      exact (fail (by decide +kernel)).elim
+    · exact Or.inr h
+    · change p = 37 at h
+      subst p
+      exact (fail (value_of_sieve_factor (M := 5) (n := 3) (by decide) (by decide)
+        hp (by decide) (by decide) (by decide))).elim
+    · exact (fail (OMA.R_OeisA135508_conjecture_R1.prime_mod_three_two
+        three_persists hp row other)).elim
+  · rintro (rfl | rfl)
+    · exact ⟨by decide +kernel, (sieve_units_iff 1155 5 (by decide)).not.mpr (by decide)⟩
+    · exact ⟨by decide +kernel, (sieve_units_iff 1155 13 (by decide)).not.mpr (by decide)⟩
+
+/-- The early failures outside the surviving classes give the exact correction log 65. -/
+theorem sieve_1155_correction :
+    let E := (Nat.primesBelow 56).filter (fun p => a (p-1) ≠ p ∧
+      ¬ (IsUnit (p : ZMod 1155) ∧ IsUnit ((p : ZMod 1155)-2)))
+    E = {5, 13} ∧ (∑ p ∈ E, Real.log p) = Real.log 65 := by
+  dsimp only
+  have exceptions : (Nat.primesBelow 56).filter (fun p => a (p-1) ≠ p ∧
+      ¬ (IsUnit (p : ZMod 1155) ∧ IsUnit ((p : ZMod 1155)-2))) = {5, 13} := by
+    ext p
+    simp only [Finset.mem_filter, Nat.mem_primesBelow, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨⟨_, hp⟩, he⟩
+      exact (off_sieve_1155_iff hp).mp he
+    · rintro (rfl | rfl)
+      · exact ⟨⟨by decide, by decide⟩, (off_sieve_1155_iff (by decide)).mpr (Or.inl rfl)⟩
+      · exact ⟨⟨by decide, by decide⟩, (off_sieve_1155_iff (by decide)).mpr (Or.inr rfl)⟩
+  refine ⟨exceptions, ?_⟩
+  rw [exceptions]
+  simp only [Finset.sum_insert (by decide : 5 ∉ ({13} : Finset ℕ)), Finset.sum_singleton,
+    Nat.cast_ofNat]
+  rw [← Real.log_mul (by norm_num) (by norm_num)]
+  norm_num
+
+/-- Modulo 1155, log 65 bounds the entire off-sieve contribution at every X.
+For failures satisfying McEachen’s nonprimality hypothesis the correction is zero. -/
+theorem weighted_sieve_1155 (X : ℕ) :
+    let R := (Finset.range 1155).filter (fun r : ℕ =>
+      IsUnit (r : ZMod 1155) ∧ IsUnit ((r : ZMod 1155)-2))
+    let W := ∑ r ∈ R, ∑ p ∈ (Nat.primesLE X).filter (fun p => p % 1155 = r), Real.log p
+    (∑ p ∈ (Nat.primesLE X).filter (fun p => a (p-1) ≠ p), Real.log p) ≤ Real.log 65 + W ∧
+      (∑ p ∈ (Nat.primesLE X).filter (fun p => a (p-1) ≠ p ∧ ¬ (p-2).Prime), Real.log p) ≤ W := by
+  let R := (Finset.range 1155).filter (fun r : ℕ =>
+    IsUnit (r : ZMod 1155) ∧ IsUnit ((r : ZMod 1155)-2))
+  have mem (p : ℕ) : p % 1155 ∈ R ↔ IsUnit (p : ZMod 1155) ∧ IsUnit ((p : ZMod 1155)-2) :=
+    by simp only [R, Finset.mem_filter, Finset.mem_range, ZMod.natCast_mod,
+          Nat.mod_lt p (by decide : 0 < 1155), true_and]
+  have capture (p : ℕ) (hp : p.Prime) (later : 56 ≤ p) (fail : a (p-1) ≠ p) : p % 1155 ∈ R :=
+    (mem p).mpr (sieve_1155_obstruction hp later fail)
+  constructor
+  · have h := finite_weighted_bound 1155 56 R (fun p => a (p-1) ≠ p) capture X
+    have same : (Nat.primesBelow 56).filter (fun p => a (p-1) ≠ p ∧ p % 1155 ∉ R) =
+        (Nat.primesBelow 56).filter (fun p => a (p-1) ≠ p ∧
+          ¬ (IsUnit (p : ZMod 1155) ∧ IsUnit ((p : ZMod 1155)-2))) :=
+      Finset.filter_congr fun p _ => and_congr_right fun _ => (mem p).not
+    rw [same, sieve_1155_correction.2] at h
+    exact h
+  · have all (p : ℕ) (hp : p.Prime) (_ : 0 ≤ p) (h : a (p-1) ≠ p ∧ ¬ (p-2).Prime) :
+        p % 1155 ∈ R := by
+      by_contra outside
+      rcases (off_sieve_1155_iff hp).mp ⟨h.1, (mem p).not.mp outside⟩ with rfl | rfl
+      · exact h.2 (by decide)
+      · exact h.2 (by decide)
+    simpa only [Nat.primesBelow_zero, Finset.filter_empty, Finset.sum_empty, zero_add] using
+      finite_weighted_bound 1155 0 R (fun p => a (p-1) ≠ p ∧ ¬ (p-2).Prime) all X
 
 end OMA.R_OeisA135508_conjecture_R1_H2_R1_H2_R1
