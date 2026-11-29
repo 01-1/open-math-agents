@@ -173,7 +173,7 @@ private theorem supplier_cases {n q : ℕ} {S : Finset ℕ}
       (by change q%204%3=1; rwa [Nat.mod_mod_of_dvd q (by decide : 3∣204)])
       (by change q%204%4=3; rwa [Nat.mod_mod_of_dvd q (by decide : 4∣204)])
       (by change q%204%17=16; rwa [Nat.mod_mod_of_dvd q (by decide : 17∣204)])
-    exact ⟨qm,Nat.odd_iff.mpr em,Nat.even_iff.mpr (by omega)⟩
+    exact ⟨qm,Nat.odd_iff.mpr em,Nat.even_iff.mpr (show x.factorization 2 % 2 = 0 by omega)⟩
 
 private theorem four_repeated {S : Finset ℕ} (h17 : 17∈S)
     (hx : 18913∈S ∨ 7∈S) (hy : 184417∈S ∨ (41∈S ∧ 173∈S))
