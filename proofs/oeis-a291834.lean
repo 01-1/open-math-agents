@@ -395,3 +395,5 @@ open OMA.S_oeis_a291834 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a291834.main := by
   intro m hrec
   exact ⟨A291834Aux.conj1 hrec, A291834Aux.conj2 hrec⟩
+
+-- The statement statements/oeis-a291834.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
