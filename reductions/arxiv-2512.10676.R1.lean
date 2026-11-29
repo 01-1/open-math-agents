@@ -1,0 +1,1 @@
+-- The checked reduction will be attached after the upstream draft opens.
