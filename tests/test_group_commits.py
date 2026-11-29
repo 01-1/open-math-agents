@@ -107,6 +107,7 @@ lead
             (4, "invalid-slot-limit", "group"),
             (3, "use-slot-objects", "index"),
             (4, "disabled", "group"),
+            (4, "refused-group", None),
             (4, "incomplete-pack", "group pack-retry"),
             (4, "missing-source", "group"),
             (3, "use", "index"),
@@ -162,6 +163,12 @@ lead
                     hook.write_text("#!/bin/sh\nrm -f hooks/pre-receive\n"
                                     "echo 'missing object from promisor remote; unpack failed' >&2\nexit 1\n")
                     hook.chmod(0o755)
+                if case == "refused-group":
+                    (root / "merger_out.txt").touch()
+                    hook = remote / "hooks/pre-receive"
+                    hook.write_text("#!/bin/sh\nrm -f hooks/pre-receive\n"
+                                    "echo 'remote detail that stays private' >&2\nexit 1\n")
+                    hook.chmod(0o755)
                 if case == "disabled":
                     switch.unlink()
                 for i, fields in enumerate(templates[:count]):
@@ -186,6 +193,15 @@ lead
                     target.rename(work)
                     (policy / "merger-group-build").write_text("use 1 4102444800\n")
                 self.assertEqual(run.returncode, 0, run.stderr)
+                if case == "refused-group":
+                    self.assertEqual(server("rev-parse", "main"), self.main)
+                    self.assertRegex((root / "merger_out.txt").read_text(),
+                                     r"^\d\d:\d\d:\d\d writer fallback: 4/4 individual, slot=1, builder=group, reason=other-refusal\n$")
+                    for i in range(count):
+                        receipt = spool / "res" / str(i)
+                        self.assertEqual(receipt.read_text(), "ALONE\t-\n")
+                        receipt.unlink()
+                    continue
                 self.assertIn("builder=" + builder, run.stderr)
                 parent = self.main
                 for i, (path, head) in enumerate(zip(self.paths[:count], self.heads[:count], strict=True)):
