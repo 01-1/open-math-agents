@@ -84,6 +84,31 @@ for item in "$bad" "$retry" "$legacy" "$wrong_batch" "$unknown"; do expect "$ite
 [[ $(checkpoint) == "$batch" ]]
 echo 'Passed merger queue selection, fallback and checkpoint checks.'
 
+# A standalone trial coalesces only concurrent green reviews for the same
+# revision. Expiry or a failed worker restores ordinary dispatch of the backup.
+(
+  ROOT=$(mktemp -d); trap 'rm -rf -- "$ROOT"' EXIT
+  mkdir -p "$ROOT/base/.github"
+  control="$ROOT/base/.github/merger-coalesce-reviews"
+  OMA_ORDER_MODE=off; NOW=1900000000
+  review_coalescing_mode; [[ $COALESCE_REVIEWS == 0 ]]
+  echo 'use 1900000030 extra' > "$control"
+  review_coalescing_mode; [[ $COALESCE_REVIEWS == 0 ]]
+  echo 'use 1900000030' > "$control"
+  review_coalescing_mode; [[ $COALESCE_REVIEWS == 1 ]]
+  QL=("$check" "$batch" "$bad" "$other"); QI=0; SLOT_HEADS=()
+  expect "$check" "10.$SHA_A"; SLOT_HEADS[1]=$PICKED_HEAD
+  expect "$bad" ""; expect "$other" "11.$SHA_A"
+  [[ $(checkpoint) == "$batch" ]]
+  if pick_merger_row; then exit 1; fi
+  unset 'SLOT_HEADS[1]'
+  expect "$batch" "10.$SHA_A"
+  NOW=1900000030
+  review_coalescing_mode; [[ $COALESCE_REVIEWS == 0 ]]
+  QL=("$batch"); QI=0; SLOT_HEADS=("10.$SHA_A")
+  expect "$batch" ""
+)
+
 # A diagnosed negative remains byte-for-byte checkpointable. Only an
 # independent terminal receipt for that PR and full SHA releases its old run.
 (
