@@ -285,206 +285,68 @@ lemma a_eq (n : ℕ) : a n = W n 0 0 := by
   · intro g _
     rfl
 
+/-- The all-zero vectors of arity 1..4, shared by the tables below. -/
+def z1 : Fin 4 → ℕ := ![0, 0, 0, 0]
+
+def z2 : Fin 4 → Fin 4 → ℕ := ![z1, z1, z1, z1]
+
+def z3 : Fin 4 → Fin 4 → Fin 4 → ℕ := ![z2, z2, z2, z2]
+
+def z4 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ := ![z3, z3, z3, z3]
+
+def b1 : Fin 4 → Bool := ![false, false, false, false]
+
+def b2 : Fin 4 → Fin 4 → Bool := ![b1, b1, b1, b1]
+
+def b3 : Fin 4 → Fin 4 → Fin 4 → Bool := ![b2, b2, b2, b2]
+
+def b4 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Bool := ![b3, b3, b3, b3]
+
 /-- The reachable states, by A 0, ..., A 2, D 1, ..., D 2 (D 0 = 0). -/
 def reach : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → Bool :=
-  ![![![![![true, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]]],
-    ![![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]]],
-    ![![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]]],
-    ![![![![false, false, true, true], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, true, true], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, true], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![true, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![true, true, false, true], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![true, true, false, true], ![false, false, false, false], ![false, false, false, false], ![false, true, false, false]]],
-      ![![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![false, false, false, false], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]],
-      ![![![true, true, false, true], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![true, true, false, true], ![false, false, false, false], ![false, false, false, false], ![false, false, false, true]], ![![true, false, false, true], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]], ![![true, true, false, true], ![false, false, false, false], ![false, false, false, false], ![false, false, false, false]]]]]
-abbrev u : Fin 4 → Fin 4 → ℕ := ![![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]
-
+  ![![![![![true,false,false,false],b1,b1,b1],b2,b2,b2],b3,b3,b3],b4,b4,![![![![false,false,true,true],b1,b1,b1],![![false,false,true,true],b1,b1,b1],b2,![![false,false,false,true],b1,b1,b1]],
+  ![![![true,false,false,false],b1,b1,b1],![![true,true,false,true],b1,b1,b1],b2,![![true,true,false,true],b1,b1,![false,true,false,false]]],b3,![![![true,true,false,true],b1,b1,b1],![![true,true,false,
+  true],b1,b1,![false,false,false,true]],![![true,false,false,true],b1,b1,b1],![![true,true,false,true],b1,b1,b1]]]]
 
 def T1 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![![![2, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![![![0, 0, 3, 2], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![0, 0, 2, 2], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![0, 0, 0, 1], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]],
-      ![![![3, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![3, 3, 0, 5], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![2, 4, 0, 3], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 7, 0, 0]]],
-      ![u, u, u, u],
-      ![![![1, 1, 0, 2], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![2, 2, 0, 3], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 5]], ![![2, 0, 0, 2], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![1, 2, 0, 2], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]]]]
+  ![![![![![2,0,0,0],z1,z1,z1],z2,z2,z2],z3,z3,z3],z4,z4,![![![![0,0,3,2],z1,z1,z1],![![0,0,2,2],z1,z1,z1],z2,![![0,0,0,1],z1,z1,z1]],![![![3,0,0,0],z1,z1,z1],![![3,3,0,5],z1,z1,z1],z2,![![2,4,0,3],z1,
+  z1,![0,7,0,0]]],z3,![![![1,1,0,2],z1,z1,z1],![![2,2,0,3],z1,z1,![0,0,0,5]],![![2,0,0,2],z1,z1,z1],![![1,2,0,2],z1,z1,z1]]]]
 
 def T2 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![![![12, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![![![0, 0, 7, 4], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![0, 0, 4, 4], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![0, 0, 0, 3], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]],
-      ![![![5, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![8, 6, 0, 11], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![4, 9, 0, 7], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 18, 0, 0]]],
-      ![u, u, u, u],
-      ![![![1, 2, 0, 3], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![3, 3, 0, 4], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 14]], ![![4, 0, 0, 4], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![1, 3, 0, 3], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]]]]
+  ![![![![![12,0,0,0],z1,z1,z1],z2,z2,z2],z3,z3,z3],z4,z4,![![![![0,0,7,4],z1,z1,z1],![![0,0,4,4],z1,z1,z1],z2,![![0,0,0,3],z1,z1,z1]],![![![5,0,0,0],z1,z1,z1],![![8,6,0,11],z1,z1,z1],z2,![![4,9,0,7],
+  z1,z1,![0,18,0,0]]],z3,![![![1,2,0,3],z1,z1,z1],![![3,3,0,4],z1,z1,![0,0,0,14]],![![4,0,0,4],z1,z1,z1],![![1,3,0,3],z1,z1,z1]]]]
 
 def T3 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![![![32, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![![![0, 0, 11, 7], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![0, 0, 6, 6], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![0, 0, 0, 4], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]],
-      ![![![11, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![17, 15, 0, 24], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![8, 20, 0, 16], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 37, 0, 0]]],
-      ![u, u, u, u],
-      ![![![1, 4, 0, 5], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![4, 4, 0, 5], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 25]], ![![7, 0, 0, 7], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![1, 4, 0, 4], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]]]]
+  ![![![![![32,0,0,0],z1,z1,z1],z2,z2,z2],z3,z3,z3],z4,z4,![![![![0,0,11,7],z1,z1,z1],![![0,0,6,6],z1,z1,z1],z2,![![0,0,0,4],z1,z1,z1]],![![![11,0,0,0],z1,z1,z1],![![17,15,0,24],z1,z1,z1],z2,![![8,20,0,
+  16],z1,z1,![0,37,0,0]]],z3,![![![1,4,0,5],z1,z1,z1],![![4,4,0,5],z1,z1,![0,0,0,25]],![![7,0,0,7],z1,z1,z1],![![1,4,0,4],z1,z1,z1]]]]
 
 def T4 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![![![62, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![![![0, 0, 16, 11], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![0, 0, 9, 9], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![0, 0, 0, 5], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]],
-      ![![![18, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![35, 29, 0, 47], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![15, 38, 0, 31], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 69, 0, 0]]],
-      ![u, u, u, u],
-      ![![![1, 7, 0, 8], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![5, 5, 0, 6], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 49]], ![![11, 0, 0, 11], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![1, 5, 0, 5], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]]]]
+  ![![![![![62,0,0,0],z1,z1,z1],z2,z2,z2],z3,z3,z3],z4,z4,![![![![0,0,16,11],z1,z1,z1],![![0,0,9,9],z1,z1,z1],z2,![![0,0,0,5],z1,z1,z1]],![![![18,0,0,0],z1,z1,z1],![![35,29,0,47],z1,z1,z1],z2,![![15,38,
+  0,31],z1,z1,![0,69,0,0]]],z3,![![![1,7,0,8],z1,z1,z1],![![5,5,0,6],z1,z1,![0,0,0,49]],![![11,0,0,11],z1,z1,z1],![![1,5,0,5],z1,z1,z1]]]]
 
 def T5 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![![![118, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![![![0, 0, 22, 16], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![0, 0, 13, 13], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![0, 0, 0, 6], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]],
-      ![![![29, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![64, 55, 0, 84], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![26, 70, 0, 59], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 120, 0, 0]]],
-      ![u, u, u, u],
-      ![![![1, 11, 0, 12], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![6, 6, 0, 7], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 86]], ![![16, 0, 0, 16], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![1, 6, 0, 6], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]]]]
+  ![![![![![118,0,0,0],z1,z1,z1],z2,z2,z2],z3,z3,z3],z4,z4,![![![![0,0,22,16],z1,z1,z1],![![0,0,13,13],z1,z1,z1],z2,![![0,0,0,6],z1,z1,z1]],![![![29,0,0,0],z1,z1,z1],![![64,55,0,84],z1,z1,z1],z2,![![26,
+  70,0,59],z1,z1,![0,120,0,0]]],z3,![![![1,11,0,12],z1,z1,z1],![![6,6,0,7],z1,z1,![0,0,0,86]],![![16,0,0,16],z1,z1,z1],![![1,6,0,6],z1,z1,z1]]]]
 
 def T6 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![![![206, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![![![0, 0, 29, 22], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![0, 0, 18, 18], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![0, 0, 0, 7], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]],
-      ![![![45, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![109, 96, 0, 141], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![42, 119, 0, 103], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 201, 0, 0]]],
-      ![u, u, u, u],
-      ![![![1, 16, 0, 17], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![7, 7, 0, 8], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 150]], ![![22, 0, 0, 22], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![1, 7, 0, 7], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]]]]
+  ![![![![![206,0,0,0],z1,z1,z1],z2,z2,z2],z3,z3,z3],z4,z4,![![![![0,0,29,22],z1,z1,z1],![![0,0,18,18],z1,z1,z1],z2,![![0,0,0,7],z1,z1,z1]],![![![45,0,0,0],z1,z1,z1],![![109,96,0,141],z1,z1,z1],z2,
+  ![![42,119,0,103],z1,z1,![0,201,0,0]]],z3,![![![1,16,0,17],z1,z1,z1],![![7,7,0,8],z1,z1,![0,0,0,150]],![![22,0,0,22],z1,z1,z1],![![1,7,0,7],z1,z1,z1]]]]
 
 def T7 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![![![351, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![![![0, 0, 37, 29], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![0, 0, 24, 24], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![0, 0, 0, 8], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]],
-      ![![![67, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![176, 158, 0, 225], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![64, 191, 0, 169], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 321, 0, 0]]],
-      ![u, u, u, u],
-      ![![![1, 22, 0, 23], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![8, 8, 0, 9], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 247]], ![![29, 0, 0, 29], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![1, 8, 0, 8], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]]]]
+  ![![![![![351,0,0,0],z1,z1,z1],z2,z2,z2],z3,z3,z3],z4,z4,![![![![0,0,37,29],z1,z1,z1],![![0,0,24,24],z1,z1,z1],z2,![![0,0,0,8],z1,z1,z1]],![![![67,0,0,0],z1,z1,z1],![![176,158,0,225],z1,z1,z1],z2,
+  ![![64,191,0,169],z1,z1,![0,321,0,0]]],z3,![![![1,22,0,23],z1,z1,z1],![![8,8,0,9],z1,z1,![0,0,0,247]],![![29,0,0,29],z1,z1,z1],![![1,8,0,8],z1,z1,z1]]]]
 
 def T8 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![![![568, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![![![0, 0, 46, 37], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![0, 0, 31, 31], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![0, 0, 0, 9], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]],
-      ![![![96, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![272, 248, 0, 344], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![93, 293, 0, 264], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 493, 0, 0]]],
-      ![u, u, u, u],
-      ![![![1, 29, 0, 30], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![9, 9, 0, 10], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 389]], ![![37, 0, 0, 37], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![1, 9, 0, 9], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]]]]
+  ![![![![![568,0,0,0],z1,z1,z1],z2,z2,z2],z3,z3,z3],z4,z4,![![![![0,0,46,37],z1,z1,z1],![![0,0,31,31],z1,z1,z1],z2,![![0,0,0,9],z1,z1,z1]],![![![96,0,0,0],z1,z1,z1],![![272,248,0,344],z1,z1,z1],z2,
+  ![![93,293,0,264],z1,z1,![0,493,0,0]]],z3,![![![1,29,0,30],z1,z1,z1],![![9,9,0,10],z1,z1,![0,0,0,389]],![![37,0,0,37],z1,z1,z1],![![1,9,0,9],z1,z1,z1]]]]
 
 def T9 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![![![882, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![![![0, 0, 56, 46], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![0, 0, 39, 39], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![0, 0, 0, 10], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]],
-      ![![![133, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![405, 374, 0, 507], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![130, 433, 0, 396], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 732, 0, 0]]],
-      ![u, u, u, u],
-      ![![![1, 37, 0, 38], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![10, 10, 0, 11], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 590]], ![![46, 0, 0, 46], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![1, 10, 0, 10], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]]]]
+  ![![![![![882,0,0,0],z1,z1,z1],z2,z2,z2],z3,z3,z3],z4,z4,![![![![0,0,56,46],z1,z1,z1],![![0,0,39,39],z1,z1,z1],z2,![![0,0,0,10],z1,z1,z1]],![![![133,0,0,0],z1,z1,z1],![![405,374,0,507],z1,z1,z1],z2,
+  ![![130,433,0,396],z1,z1,![0,732,0,0]]],z3,![![![1,37,0,38],z1,z1,z1],![![10,10,0,11],z1,z1,![0,0,0,590]],![![46,0,0,46],z1,z1,z1],![![1,10,0,10],z1,z1,z1]]]]
 
 def T10 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![![![![![1322, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u],
-      ![u, u, u, u]],
-    ![![![![0, 0, 67, 56], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![0, 0, 48, 48], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![0, 0, 0, 11], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]],
-      ![![![179, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![584, 545, 0, 724], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], u, ![![176, 620, 0, 574], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 1055, 0, 0]]],
-      ![u, u, u, u],
-      ![![![1, 46, 0, 47], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![11, 11, 0, 12], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 866]], ![![56, 0, 0, 56], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]], ![![1, 11, 0, 11], ![0, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]]]]]
+  ![![![![![1322,0,0,0],z1,z1,z1],z2,z2,z2],z3,z3,z3],z4,z4,![![![![0,0,67,56],z1,z1,z1],![![0,0,48,48],z1,z1,z1],z2,![![0,0,0,11],z1,z1,z1]],![![![179,0,0,0],z1,z1,z1],![![584,545,0,724],z1,z1,z1],z2,
+  ![![176,620,0,574],z1,z1,![0,1055,0,0]]],z3,![![![1,46,0,47],z1,z1,z1],![![11,11,0,12],z1,z1,![0,0,0,866]],![![56,0,0,56],z1,z1,z1],![![1,11,0,11],z1,z1,z1]]]]
 
 set_option maxHeartbeats 4000000 in
 lemma closure : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →

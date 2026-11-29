@@ -1,7 +1,5 @@
 import OMAStatements.S_oeis_a152020
 
-namespace OMA.P_a152020
-
 open OMA.S_oeis_a152020
 
 /-- If `a, b` are coprime integers with `b > 0`, the denominator of `a / b` is `b`. -/
@@ -12,7 +10,7 @@ lemma den_eq (a b : ℤ) (hb : 0 < b) (h : IsCoprime a b) : (((a : ℚ) / b).den
 
 lemma two_cop (m : ℤ) : IsCoprime 2 (2 * m + 1) := ⟨-m, 1, by ring⟩
 
-theorem main : ∀ n : ℕ, 1 ≤ n → a n = (((((n : ℚ) - 2) ^ 3) / (n : ℚ) ^ 2).den : ℚ) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a152020.main := by
   intro n hn
   rcases Nat.even_or_odd' n with ⟨m, rfl | rfl⟩
   · have hm : 0 < m := by omega
@@ -72,6 +70,3 @@ theorem main : ∀ n : ℕ, 1 ≤ n → a n = (((((n : ℚ) - 2) ^ 3) / (n : ℚ
     rw [e1, e2, den_eq _ _ (by positivity) c1, den_eq _ _ (by positivity) c2]
     push_cast; ring
 
-end OMA.P_a152020
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a152020.main := OMA.P_a152020.main
