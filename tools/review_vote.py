@@ -2,10 +2,12 @@
 """Community vote on review reports (issues opened with the "Review report" form). Trusted stage: run from main by the
 merger (tools/merger_loop.sh, every 30 minutes) and by .github/workflows/proposals.yml on demand.
 
-It only ever records findings that LOWER a claim: a formal statement that does not say what the problem says, a proof
-that only exploits a loophole, a problem already settled elsewhere. It never marks anything solved or confirmed (that
-stays with a maintainer). It writes only two small files:
-  content/community_review.json                     {"flagged": {...}, "known": {...}} (read with open_review.json)
+It records findings that LOWER a claim (a formal statement that does not say what the problem says, a proof that only
+exploits a loophole, a problem already settled elsewhere) and community CHECKS of an accepted result (the statement is
+faithful and the result is new). A check never marks anything solved or confirmed: it is listed as "checked by the
+community, awaiting maintainer sign-off" (lib/outcome.ts keeps the result pending), so a maintainer only has to sign off.
+Nobody who authored the proof file counts for a check. It writes only two small files:
+  content/community_review.json                     {"flagged": {...}, "known": {...}, "checked": {...}}
   data/settled_elsewhere/community_reports.json     problems without a proof here that were settled elsewhere
 
 An issue titled "Review: ..." made with the form is applied when
@@ -96,6 +98,16 @@ def exists_on_main(path):
         return False
 
 
+def proof_authors(pid):
+    """GitHub logins of every commit author of proofs/<pid>.lean on main (the solver and anyone who replaced the proof).
+    None when it cannot be read: a check is then not recorded this time."""
+    try:
+        cs = api(f"repos/{REPO}/commits?sha=main&path={urllib.parse.quote('proofs/' + pid + '.lean')}&per_page=100") or []
+    except RuntimeError:
+        return None
+    return {(c.get("author") or {}).get("login", "").lower() for c in cs} - {""}
+
+
 def maintainer_reviewed():
     try:
         r = json.load(open(os.path.join(ROOT, "content", "open_review.json"), encoding="utf-8"))
@@ -133,7 +145,8 @@ def process(issue, ids, reviewed):
     how = ("How it works: established contributors (GitHub account at least 60 days old with a merged pull request here, "
            "other than the reporter) check the evidence and post a comment line `/confirm`, or `/object` with a reason. "
            f"With {CONFIRMS} confirmations, no objection and {MIN_OPEN_HOURS} h open, the finding is recorded and credited "
-           "automatically. Only findings that lower a claim are automatic; nothing is ever marked solved this way.")
+           "automatically. A confirmation that a result is new is recorded as *checked by the community, awaiting maintainer "
+           "sign-off*: nothing is ever marked solved by this vote, and authors of the proof are not counted.")
     if not sec:
         comment(num, "\n".join(head + ["This issue was not made with the Review report form, so it cannot be checked automatically. "
                                        "A maintainer will read it. Form: https://github.com/" + REPO + "/issues/new?template=review-report.yml"]))
@@ -143,12 +156,14 @@ def process(issue, ids, reviewed):
                                        f"(`proofs/{pid}.lean` proving `OMA.disproof : ¬ (type_of% @...)`). The checker accepts it "
                                        "like any proof and credits you, and the reduction is then known to be dead."]))
         return
-    if KIND_CONFIRM in finding:
-        comment(num, "\n".join(head + ["Thank you. Confirming that a result is new is decided by a maintainer (it can mark an open "
-                                       "problem as solved), so this report is kept for one."]))
-        return
-    if not any(k in finding for k in (KIND_MISSTATED, KIND_LOOPHOLE, KIND_SETTLED)):
+    check = KIND_CONFIRM in finding
+    if not any(k in finding for k in (KIND_MISSTATED, KIND_LOOPHOLE, KIND_SETTLED, KIND_CONFIRM)):
         comment(num, "\n".join(head + ["The Finding field is missing or unknown; please edit the issue with the form's options."]))
+        return
+    if pid not in ids and re.search(r"\.R\d+\.H\d+$", pid):
+        comment(num, "\n".join(head + [f"`{pid}` is a reduction step, not a catalogue problem. A false step is settled in Lean: "
+                                       f"send `proofs/{pid}.lean` proving `OMA.disproof`. A step proof that only exploits a "
+                                       "loophole is read by a maintainer; report the problem it belongs to if its statement is wrong."]))
         return
     if pid not in ids:
         comment(num, "\n".join(head + [f"`{pid or '?'}` is not a problem id of the catalogue (use the id from lefttosolve.com/p/<id>). "
@@ -158,6 +173,21 @@ def process(issue, ids, reviewed):
         if pid in s:
             comment(num, "\n".join(head + [f"`{pid}` already has a maintainer review ({state}). Disagreements with an existing "
                                            "review are decided by a maintainer, who will read this report."]))
+            return
+
+    authors = set()
+    if check:
+        if not exists_on_main(f"proofs/{pid}.lean"):
+            comment(num, "\n".join(head + [f"`{pid}` has no accepted proof on main, so there is no result to confirm yet. "
+                                           "A statement that is wrong can be reported with the first option of the form."]))
+            return
+        authors = proof_authors(pid)
+        if authors is None:
+            print(f"#{num}: proof authors unreadable, retry later")
+            return
+        if reporter.lower() in authors:
+            comment(num, "\n".join(head + ["You authored this proof: a check of your own result is not counted. "
+                                           "Ask someone else to open the report."]))
             return
 
     cmds = {}
@@ -172,6 +202,9 @@ def process(issue, ids, reviewed):
     confirms, objections, ignored = [], [], []
     for login, cmd in sorted(cmds.items()):
         if login.lower() == reporter.lower():
+            continue
+        if login.lower() in authors:
+            ignored.append(f"@{login} (authored the proof)")
             continue
         ok, why = pv.qualifies(login)
         if not ok:
@@ -207,8 +240,20 @@ def process(issue, ids, reviewed):
     reason = (f"Community review (issue {num}): " + clean(evidence, 1200))
     entry = {"date": pv.NOW.date().isoformat(), "evidence": links + [issue_url], "reason": reason,
              "reporter": reporter, "confirmed_by": confirms, "issue": num}
-    has_proof = exists_on_main(f"proofs/{pid}.lean")
-    if KIND_SETTLED in finding and not has_proof:
+    has_proof = check or exists_on_main(f"proofs/{pid}.lean")
+    if check:
+        path, data, sha = CR_PATH, *get_file(CR_PATH)
+        data.setdefault("checked", {})
+        if pid in data.get("flagged", {}) or pid in data.get("known", {}):
+            comment(num, "\n".join(lines + [f"`{pid}` already has a community finding against it; a maintainer decides."]))
+            return
+        if pid in data["checked"]:
+            comment(num, "\n".join(lines + ["Already recorded."]))
+            return
+        state = "checked"
+        data["checked"][pid] = entry
+        what = "checked by the community (statement faithful, result new), awaiting maintainer sign-off"
+    elif KIND_SETTLED in finding and not has_proof:
         path, data, sha = SE_PATH, *get_file(SE_PATH)
         data.setdefault("about", "Problems reported as already settled, checked by maintainers or by a community vote (tools/review_vote.py).")
         data.setdefault("entries", {})
