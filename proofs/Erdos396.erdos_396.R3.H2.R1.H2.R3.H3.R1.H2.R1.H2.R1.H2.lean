@@ -15,3 +15,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R1_H2_R3_H3_R1_H2_R1_H2_R1
   intro hd
   have := Nat.le_of_dvd (by omega) hd
   omega
+
