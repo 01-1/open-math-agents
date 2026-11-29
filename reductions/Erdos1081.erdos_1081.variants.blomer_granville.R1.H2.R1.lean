@@ -134,7 +134,8 @@ private lemma inv_mul_sqrt_le_two_sub {k : ℕ} (hk : 1 ≤ k) :
   have hbound : a * (b + a) ≤ 2 * ((k + 1 : ℕ) : ℝ) := by nlinarith
   have hmain : a ≤ 2 * ((k + 1 : ℕ) : ℝ) * (b - a) := by
     have hba : 0 ≤ b - a := sub_nonneg.mpr hab
-    nlinarith
+    calc a = (a * (b + a)) * (b - a) := by linear_combination -a * hdiff
+      _ ≤ 2 * ((k + 1 : ℕ) : ℝ) * (b - a) := mul_le_mul_of_nonneg_right hbound hba
   rw [← sub_nonneg]
   have hrewrite :
       2 / a - 2 / b - 1 / (((k + 1 : ℕ) : ℝ) * b) =
@@ -235,6 +236,7 @@ private lemma exists_finset_cube_gt (x : ℝ) (hx : 0 ≤ x) (a b : ℕ) (ha : 1
         (2 / Real.sqrt (k : ℝ) - 2 / Real.sqrt ((k + 1 : ℕ) : ℝ)) =
         2 / Real.sqrt (a : ℝ) - 2 / Real.sqrt (b : ℝ) :=
       sum_Ico_sub_succ (fun k => 2 / Real.sqrt (k : ℝ)) a b hab
+    rw [h4] at h3
     have hbnonneg : 0 ≤ 2 / Real.sqrt (b : ℝ) := by positivity
     calc (F.card : ℝ)
         ≤ Real.sqrt x * (2 / Real.sqrt (a : ℝ) - 2 / Real.sqrt (b : ℝ)) := by linarith
