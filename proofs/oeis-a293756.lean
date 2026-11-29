@@ -208,3 +208,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a293756.main := by
         exact step hK k (t + 1) hk hsq h2 hn hg
     obtain ⟨k, -, -, -, hk, hg⟩ := key n'
     exact ⟨k, hk, hg⟩
+
+-- The statement statements/oeis-a293756.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
