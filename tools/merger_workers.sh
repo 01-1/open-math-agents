@@ -68,6 +68,26 @@ can_admit_review_slot() {
   [[ "$grant" =~ ^[1-9][0-9]{9}$ ]] && (( now < grant && now < TRIAL_END && now < ORDER_END ))
 }
 
+# An idle slot can keep its own directory entry for the source's immutable
+# Git pack data. Repacking or removing either repo cannot remove the other's
+# link. All indexes, refs, config, working files and new objects stay private.
+seed_review_packs() {
+  local slot=$1 source=$2 dest=$3 mode limit expiry rest pack name
+  local control="$source/.github/merger-pack-slots"
+  [[ -r $control ]] && read -r mode limit expiry rest < "$control" || return 0
+  [[ $mode == use && -z $rest && $limit =~ ^[1-9][0-9]?$ &&
+      $expiry =~ ^[1-9][0-9]{9}$ ]] && (( slot <= limit && ${EPOCHSECONDS:-$(date +%s)} < expiry )) || return 0
+  [[ -d $source/.git/objects/pack ]] || return 0
+  mkdir -p "$dest/.git/objects/pack" || return 0
+  for pack in "$source"/.git/objects/pack/pack-*.pack; do
+    name=${pack##*/}
+    [[ $name =~ ^pack-[0-9a-f]{40}\.pack$ && -f $pack && ! -L $pack &&
+        ! -e "$dest/.git/objects/pack/$name" ]] || continue
+    # A missing source, different filesystem or refused link uses normal rsync.
+    ln -- "$pack" "$dest/.git/objects/pack/$name" 2>/dev/null || true
+  done
+}
+
 # Each slot reads historical proofs from Git and writes out the submitted blob
 # before lint or credit. A sparse checkout keeps the index and all Git objects
 # while omitting those unrelated proof files from the private working tree.
@@ -75,6 +95,7 @@ copy_review_checkout() {
   local slot=$1 source="$ROOT/base" dest="$ROOT/base_$1"
   local policy="$source/.github/merger-sparse-slots" mode="" limit="" expiry="" rest=""
   if ! command -v rsync >/dev/null; then rm -rf "$dest" && cp -a "$source" "$dest"; return; fi
+  seed_review_packs "$slot" "$source" "$dest"
   if [[ -r "$policy" && -d "$source/.git" ]] &&
       read -r mode limit expiry rest < "$policy" &&
       [[ $mode == use && -z $rest && $limit =~ ^[1-9][0-9]?$ && $expiry =~ ^[1-9][0-9]{9}$ ]] &&
@@ -88,6 +109,28 @@ copy_review_checkout() {
     echo "merger: sparse checkout failed for slot $slot, refreshing the full copy" >&2
   fi
   rsync -a --delete "$source/" "$dest/"
+}
+
+# These three programs run on batch-check runners. A maintainer can pin the
+# complete tools tree whose review dependencies they inspected. Any other
+# change, even a new tool, keeps the ordinary full-tree refresh. Each slot
+# still uses its own creation time for the 15-minute refresh.
+use_reviewed_checkout_revision() {
+  local base="$ROOT/base" control="$ROOT/base/.github/merger-checkout-revision"
+  local mode pinned expiry extra
+  [[ -r $control ]] && read -r mode pinned expiry extra < "$control" || return 0
+  [[ $mode == batch-only && -z $extra && $pinned =~ ^[0-9a-f]{40}$ &&
+      $TOOLS_REV =~ ^[0-9a-f]{40}$ && $expiry =~ ^[1-9][0-9]{9}$ ]] || return 0
+  (( ${EPOCHSECONDS:-$(date -u +%s)} < expiry )) || return 0
+  [[ $pinned != "$TOOLS_REV" ]] || return 0
+  # A shallow checkout may lack the pinned tree. Never fetch it for this hint.
+  if [[ $(git --no-lazy-fetch -C "$base" cat-file -t "$pinned" 2>/dev/null) == tree &&
+        $(git --no-lazy-fetch -C "$base" cat-file -t "$TOOLS_REV" 2>/dev/null) == tree ]] &&
+      git --no-lazy-fetch -C "$base" diff-tree --quiet --no-renames --ignore-submodules=none \
+        "$pinned" "$TOOLS_REV" -- . ':(top,exclude,literal)batch_census.sh' \
+        ':(top,exclude,literal)batch_check.sh' ':(top,exclude,literal)batch_check_yml.py'; then
+    TOOLS_REV=$pinned
+  fi
 }
 
 # Allocate at most one new checkout per pass. A long series of full copies in
