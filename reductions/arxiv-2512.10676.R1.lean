@@ -2,79 +2,89 @@ import OMAStatements.S_arxiv_2512_10676
 import Mathlib
 
 /-!
-Neutrality of internal edges for a near-spanning forest with many isolated
-edges, and for two four-vertex paths plus one edge on eleven vertices.
-The two remaining cases concern smaller positive counts of isolated edges and
-the previously studied large-host range.
+Neutrality of middle edges for a range of near-spanning linear forests.
+Write s = 2k+t and h = n-2s. The proved region contains all instances with
+h ≤ 4k and s+4h+16k² < 2s², as well as the eleven-vertex forest 2P₄ ∪ P₂.
+When t > k this covers the interval up to the published large-host theorem.
 -/
 
 open OMA.S_arxiv_2512_10676
 namespace OMA.R_arxiv_2512_10676_R1
 
 def H1 : Prop :=
-  ∀ n k t : ℕ, 1 ≤ k → 1 ≤ t → t < 12*k → 4*k+2*t ≤ n →
+  ∀ n k t : ℕ, 1 ≤ k → 1 ≤ t → t ≤ k → 4*k+2*t ≤ n →
     (n ≠ 11 ∨ k ≠ 2 ∨ t ≠ 1) →
+    (8*k+2*t < n ∨ 2*(2*k+t)^2 ≤ (2*k+t)+4*(n-(4*k+2*t))+16*k^2) →
     ∀ S : Finset (Fin k), antiRamsey n k t S = antiRamsey n k t ∅
 
 def H2 : Prop :=
-  ∀ n k t : ℕ, 1 ≤ k → 12*k ≤ t → 8*k+2*t < n →
+  ∀ n k t : ℕ, 1 ≤ k → k < t → 4*k+2*t ≤ n → 8*k+2*t < n+4 →
+    (8*k+2*t < n ∨ 2*(2*k+t)^2 ≤ (2*k+t)+4*(n-(4*k+2*t))+16*k^2) →
     ∀ S : Finset (Fin k), antiRamsey n k t S = antiRamsey n k t ∅
 
-section CheckedFamilies
+theorem rainbow_of_more_deletions {n k t : ℕ} {S T : Finset (Fin k)}
+    {c : Coloring n} (hST : S ⊆ T) (h : HasRainbow (t := t) c S) :
+    HasRainbow (t := t) c T := by
+  obtain ⟨f, hf⟩ := h
+  have keep (e : ForestEdge k t) : Retained T e → Retained S e := by
+    cases e with
+    | inl p =>
+      rintro (hpos | habsent)
+      · exact Or.inl hpos
+      · exact Or.inr (fun hi => habsent (hST hi))
+    | inr i => exact id
+  exact ⟨f, fun e e' he he' hne => hf e e' (keep e he) (keep e' he') hne⟩
 
+theorem antiRamsey_antitone (n k t : ℕ) : Antitone (antiRamsey n k t) := by
+  intro S T hST
+  unfold antiRamsey
+  apply csSup_le_csSup'
+  · refine ⟨n.choose 2 + 1, ?_⟩
+    rintro _ ⟨c, rfl, _⟩
+    simpa [usedColors] using
+      (Finite.card_subtype_le (fun a : Fin (n.choose 2 + 1) =>
+        ∃ u v : Fin n, u ≠ v ∧ c s(u, v) = a))
+  · rintro _ ⟨c, rfl, hc⟩
+    exact ⟨c, rfl, fun h => hc (rainbow_of_more_deletions hST h)⟩
 
+theorem neutrality_iff_endpoints (n k t : ℕ) :
+    (∀ S : Finset (Fin k), antiRamsey n k t S = antiRamsey n k t ∅) ↔
+      antiRamsey n k t Finset.univ = antiRamsey n k t ∅ := by
+  constructor
+  · exact fun h => h Finset.univ
+  · intro h S
+    have htop := antiRamsey_antitone n k t (Finset.subset_univ S)
+    rw [h] at htop
+    exact le_antisymm (antiRamsey_antitone n k t (Finset.empty_subset S)) htop
+
+theorem rainbow_above_sup {n k t : ℕ} (c : Coloring n) (S : Finset (Fin k))
+    (h : antiRamsey n k t S < usedColors c) : HasRainbow (t := t) c S := by
+  by_contra free
+  apply (not_le_of_gt h)
+  unfold antiRamsey
+  apply le_csSup
+  · refine ⟨n.choose 2 + 1, ?_⟩
+    rintro _ ⟨d, rfl, _⟩
+    simpa [usedColors] using (Finite.card_subtype_le (fun a : Fin (n.choose 2 + 1) =>
+      ∃ u v : Fin n, u ≠ v ∧ d s(u,v) = a))
+  · exact ⟨c, rfl, free⟩
 
 set_option maxHeartbeats 1800000 in
-set_option maxRecDepth 12000 in
-theorem many_case :
-    ∀ (n k t : ℕ), 1 ≤ k → 12*k ≤ t →
-      4*k+2*t ≤ n → n ≤ 8*k+2*t →
-      ∀ S : Finset (Fin k), antiRamsey n k t S = antiRamsey n k t ∅ := by
-  classical
-  have rainbow_of_more_deletions {n k t : ℕ} {S T : Finset (Fin k)}
-      {c : Coloring n} (hST : S ⊆ T) (h : HasRainbow (t := t) c S) :
-      HasRainbow (t := t) c T := by
-    obtain ⟨f, hf⟩ := h
-    have keep (e : ForestEdge k t) : Retained T e → Retained S e := by
-      cases e with
-      | inl p =>
-        rintro (hpos | habsent)
-        · exact Or.inl hpos
-        · exact Or.inr (fun hi => habsent (hST hi))
-      | inr i => exact id
-    exact ⟨f, fun e e' he he' hne => hf e e' (keep e he) (keep e' he') hne⟩
-
-  have antiRamsey_antitone (n k t : ℕ) : Antitone (antiRamsey n k t) := by
-    intro S T hST
-    unfold antiRamsey
-    apply csSup_le_csSup'
-    · refine ⟨n.choose 2 + 1, ?_⟩
-      rintro _ ⟨c, rfl, _⟩
-      simpa [usedColors] using
-        (Finite.card_subtype_le (fun a : Fin (n.choose 2 + 1) =>
-          ∃ u v : Fin n, u ≠ v ∧ c s(u, v) = a))
-    · rintro _ ⟨c, rfl, hc⟩
-      exact ⟨c, rfl, fun h => hc (rainbow_of_more_deletions hST h)⟩
-
-  have neutrality_iff_endpoints (n k t : ℕ) :
-      (∀ S : Finset (Fin k), antiRamsey n k t S = antiRamsey n k t ∅) ↔
-        antiRamsey n k t Finset.univ = antiRamsey n k t ∅ := by
-    constructor
-    · exact fun h => h Finset.univ
-    · intro h S
-      have htop := antiRamsey_antitone n k t (Finset.subset_univ S)
-      rw [h] at htop
-      exact le_antisymm (antiRamsey_antitone n k t (Finset.empty_subset S)) htop
-
+set_option maxRecDepth 100000 in
+theorem canonical_graph_bound :
+    ∀ {n k t : ℕ}, 1 ≤ k → ∀ c : Coloring n,
+      HasRainbow (t:=t) c (Finset.univ : Finset (Fin k)) →
+      ¬ HasRainbow (t:=t) c (∅ : Finset (Fin k)) →
+      ∃ m, 2*k+t ≤ m ∧ 2*m ≤ n ∧ usedColors c ≤ m*(n-2*m+4*k-2) := by
   let PairIndex (k t : ℕ) := (Fin k × Fin 2) ⊕ Fin t
 
   let blockFour : Fin 2 × Fin 2 ≃ Fin 4 := @finProdFinEquiv 2 2
 
   let pairVertices (k t : ℕ) : (PairIndex k t × Fin 2) ≃ ForestVertex k t := {
-    toFun := fun
+    toFun
       | (.inl (i, p), q) => .inl (i, blockFour (p, q))
       | (.inr i, q) => .inr (i, q)
-    invFun := fun
+    invFun
       | .inl (i, r) => (.inl (i, (blockFour.symm r).1), (blockFour.symm r).2)
       | .inr (i, q) => (.inr i, q)
     left_inv := by
@@ -85,10 +95,9 @@ theorem many_case :
     right_inv := by
       rintro (⟨i, r⟩ | ⟨i, q⟩)
       · fin_cases r <;> rfl
-      · rfl
-  }
+      · rfl }
 
-  let pairEdge {k t : ℕ} : PairIndex k t → ForestEdge k t := fun
+  let pairEdge {k t : ℕ} : PairIndex k t → ForestEdge k t
     | .inl (i, p) => .inl (i, if p = 0 then 0 else 2)
     | .inr i => .inr i
 
@@ -245,8 +254,7 @@ theorem many_case :
     inj' := by
       rintro ⟨i,x⟩ ⟨j,y⟩ h
       obtain rfl : i=j := congrArg Prod.fst h
-      exact Prod.ext rfl ((r i).injective (congrArg Prod.snd h))
-  }
+      exact Prod.ext rfl ((r i).injective (congrArg Prod.snd h)) }
 
   have rainbow_of_disjoint_pair_bridges {n k t : ℕ} (c : Coloring n)
       (R : SimpleGraph (Fin n)) (rainbow : Set.InjOn c R.edgeSet)
@@ -284,8 +292,7 @@ theorem many_case :
       constructor
       rintro i j ⟨hne,a,b,hab⟩
       exact ⟨hne.symm,b,a,hab.symm⟩
-    loopless := ⟨fun i h => h.1 rfl⟩
-  }
+    loopless := ⟨fun i h => h.1 rfl⟩ }
 
   have rainbow_of_contracted_matching {n k t : ℕ} {I : Type} (c : Coloring n)
       (R : SimpleGraph (Fin n)) (rainbow : Set.InjOn c R.edgeSet)
@@ -298,117 +305,194 @@ theorem many_case :
     exact rainbow_of_disjoint_pair_bridges c R rainbow p (fun i => pair (g i))
       (fun i => (selected i).2)
 
-  have bad_coloring_has_contracted_obstruction {n k t : ℕ} (c : Coloring n)
-      (matching : HasRainbow (t:=t) c (Finset.univ : Finset (Fin k)))
-      (free : ¬ HasRainbow (t:=t) c (∅ : Finset (Fin k))) :
-      ∃ (R : SimpleGraph (Fin n)) (f : (PairIndex k t × Fin 2) ↪ Fin n),
-        (∀ i, R.Adj (f (i,0)) (f (i,1))) ∧ Set.InjOn c R.edgeSet ∧
-        Nat.card R.edgeSet = usedColors c ∧
-        ¬ ∃ g : PairIndex k t ↪ PairIndex k t,
-          ∀ i : Fin k, (contractedGraph R f).Adj (g (.inl (i,0))) (g (.inl (i,1))) := by
-    obtain ⟨R,f,pair,rainbow,card⟩ := representative_with_matching c
-      ((rainbow_univ_iff_matching c).mp matching)
-    refine ⟨R,f,pair,rainbow,card,?_⟩
-    rintro ⟨g,selected⟩
-    exact free (rainbow_of_contracted_matching c R rainbow f pair g selected)
-
-  have edge_outside {I P : Type} [Finite P] [Finite I] (H : SimpleGraph I)
-      (f : P ↪ I) (h : Nat.card P * Nat.card I < Nat.card H.edgeSet) :
-      ∃ x y, H.Adj x y ∧ x ∉ Set.range f ∧ y ∉ Set.range f := by
+  have edge_bound_by_cyclic_colors {m k : ℕ} (hm : 0 < m) (hk : 0 < k)
+      (H : SimpleGraph (Fin m))
+      (blocked : ¬ ∃ f : (Fin k × Fin 2) ↪ Fin m,
+        ∀ i, H.Adj (f (i,0)) (f (i,1))) : Nat.card H.edgeSet ≤ m*(k-1) := by
     classical
-    by_contra! noedge
-    let touch (p : P × I) : Sym2 I := s(f p.1, p.2)
-    have sub : H.edgeSet ⊆ Set.range touch := by
-      intro e
-      induction e using Sym2.inductionOn with
-      | _ x y =>
-        intro hxy
-        change H.Adj x y at hxy
-        by_cases hx : x ∈ Set.range f
-        · obtain ⟨v,rfl⟩ := hx
-          exact ⟨(v,y),rfl⟩
-        · obtain ⟨v,rfl⟩ := noedge x y hxy hx
-          exact ⟨(v,x), Sym2.eq_swap⟩
-    have le : Nat.card H.edgeSet ≤ Nat.card (P × I) := by
-      rw [Nat.card_coe_set_eq]
-      apply (Set.ncard_le_ncard sub).trans
-      simpa using Set.ncard_image_le (s := Set.univ) (f := touch)
-    rw [Nat.card_prod] at le
-    omega
+    letI : NeZero m := ⟨by omega⟩
+    let ends (e : H.edgeSet) (b : Fin 2) := if b=0 then e.val.out.1 else e.val.out.2
+    let color (e : H.edgeSet) := e.val.out.1 + e.val.out.2
+    have repr (e : H.edgeSet) : s(e.val.out.1, e.val.out.2)=e.val := by
+      rw [Sym2.mk, Quot.out_eq]
+    have adj (e : H.edgeSet) : H.Adj e.val.out.1 e.val.out.2 := by
+      change s(e.val.out.1,e.val.out.2)∈H.edgeSet
+      rw [repr]
+      exact e.property
+    have edge (e : H.edgeSet) (b : Fin 2) : s(ends e b, ends e (1-b))=e.val := by
+      fin_cases b
+      · exact repr e
+      · exact Sym2.eq_swap.trans (repr e)
+    have total (e : H.edgeSet) (b : Fin 2) : ends e b + ends e (1-b)=color e := by
+      fin_cases b
+      · rfl
+      · exact add_comm _ _
+    let Fiber (a : Fin m) := {e : H.edgeSet // color e = a}
+    have few (a : Fin m) : Fintype.card (Fiber a) ≤ k-1 := by
+      by_contra! h
+      obtain ⟨g⟩ := Function.Embedding.nonempty_of_card_le
+        (show Fintype.card (Fin k) ≤ Fintype.card (Fiber a) by simp; omega)
+      let sel (p : Fin k × Fin 2) := ends (g p.1).val p.2
+      have inj : Function.Injective sel := by
+        rintro ⟨i,b⟩ ⟨j,c⟩ eq
+        change ends (g i).val b = ends (g j).val c at eq
+        have base : color (g i).val = color (g j).val := (g i).property.trans (g j).property.symm
+        rw [← total (g i).val b, ← total (g j).val c, eq] at base
+        have mate := add_left_cancel base
+        have same : i=j := by
+          apply g.injective
+          apply Subtype.ext
+          apply Subtype.ext
+          rw [← edge (g i).val b,← edge (g j).val c,eq,mate]
+        subst j
+        have sides : b=c := by
+          fin_cases b <;> fin_cases c <;> first | rfl | exact ((adj (g i).val).ne eq).elim | exact ((adj (g i).val).ne eq.symm).elim
+        rw [sides]
+      exact blocked ⟨⟨sel,inj⟩, fun i => by exact adj (g i).val⟩
+    have totalCard := Fintype.card_congr (Equiv.sigmaFiberEquiv color)
+    rw [Fintype.card_sigma] at totalCard
+    have le := Finset.sum_le_sum (s:=Finset.univ) (fun a _ => few a)
+    rw [Nat.card_eq_fintype_card, ← totalCard]
+    simpa [Fiber] using le
 
-  have pack_of_edge_count {I : Type} [Finite I] (H : SimpleGraph I) (k : ℕ)
-      (enough : ∀ j < k, (j*2)*Nat.card I < Nat.card H.edgeSet) :
-      ∃ f : (Fin k × Fin 2) ↪ I, ∀ i, H.Adj (f (i,0)) (f (i,1)) := by
+  have extend_labels_to_larger {k t m : ℕ} (hm : 2*k+t ≤ m)
+      (f : (Fin k × Fin 2) ↪ Fin m) :
+      ∃ g : PairIndex k t ↪ Fin m, ∀ x, g (.inl x) = f x := by
     classical
-    induction k with
-    | zero =>
-      exact ⟨⟨fun x => x.1.elim0, fun x => x.1.elim0⟩, fun i => i.elim0⟩
-    | succ k ih =>
-      obtain ⟨f, hf⟩ := ih (fun j hj => enough j (Nat.lt_succ_of_lt hj))
-      obtain ⟨x,y,hxy,hx,hy⟩ := edge_outside H f (by simpa [Nat.card_prod] using enough k (by omega))
-      let edge (a : Fin 2) := if a = 0 then x else y
-      have einj : Function.Injective edge := by
-        intro a b
-        fin_cases a <;> fin_cases b <;> simp [edge,hxy.ne,hxy.ne.symm]
-      have outside (a : Fin 2) : edge a ∉ Set.range f := by fin_cases a <;> simp [edge,hx,hy]
-      let g (i : Fin (k+1)) : Fin 2 → I := Fin.cases edge (fun j a => f (j,a)) i
-      have inj : Function.Injective (fun p : Fin (k+1) × Fin 2 => g p.1 p.2) := by
-        rintro ⟨i,a⟩ ⟨j,b⟩
-        induction i using Fin.cases <;> induction j using Fin.cases
-        · intro eq
-          exact Prod.ext rfl (einj eq)
-        · rename_i j
-          intro eq
-          exact (outside a ⟨(j,b),eq.symm⟩).elim
-        · rename_i i
-          intro eq
-          exact (outside b ⟨(i,a),eq⟩).elim
-        · rename_i i j
-          intro eq
-          have he : (i,a) = (j,b) := f.injective eq
-          exact Prod.ext (congrArg Fin.succ (congrArg Prod.fst he))
-            (congrArg (fun p : Fin k × Fin 2 => p.2) he)
+    obtain ⟨src⟩ := Function.Embedding.nonempty_of_card_le
+      (show Fintype.card (PairIndex k t) ≤ Fintype.card (Fin m) by simpa [PairIndex,Nat.mul_comm] using hm)
+    let left : (Fin k × Fin 2) ↪ Fin m := (⟨Sum.inl, Sum.inl_injective⟩ : _ ↪ PairIndex k t).trans src
+    let e := left.toEquivRange.symm.trans f.toEquivRange
+    refine ⟨src.trans e.extendSubtype.toEmbedding, fun x => ?_⟩
+    change e.extendSubtype (left x) = f x
+    rw [e.extendSubtype_apply_of_mem _ ⟨x,rfl⟩]
+    change f (left.toEquivRange.symm (left.toEquivRange x)) = f x
+    simp
+
+  let PairPacking {n : ℕ} (R : SimpleGraph (Fin n)) (m : ℕ) : Prop :=
+    ∃ f : (Fin m × Fin 2) ↪ Fin n, ∀ i, R.Adj (f (i,0)) (f (i,1))
+
+  have largest_pair_packing {n s : ℕ} (R : SimpleGraph (Fin n)) (seed : PairPacking R s) :
+      ∃ m, s ≤ m ∧ PairPacking R m ∧ ∀ j, PairPacking R j → j ≤ m := by
+    classical
+    let good := (Finset.range (n+1)).filter (PairPacking R)
+    have mem (j : ℕ) : j ∈ good ↔ PairPacking R j := by
+      refine ⟨fun h => (Finset.mem_filter.mp h).2,fun h => Finset.mem_filter.mpr ⟨?_,h⟩⟩
+      obtain ⟨f,_⟩ := h
+      have size := Fintype.card_le_of_embedding f
+      simp at size
+      apply Finset.mem_range.mpr
+      omega
+    have ne : good.Nonempty := ⟨s,(mem s).mpr seed⟩
+    exact ⟨good.max' ne,Finset.le_max' _ _ ((mem s).mpr seed),(mem _).mp (good.max'_mem ne),
+      fun j hj => Finset.le_max' _ _ ((mem j).mpr hj)⟩
+
+  have outside_nonadjacent {n m : ℕ} (R : SimpleGraph (Fin n))
+      (largest : ∀ j, PairPacking R j → j ≤ m)
+      (f : (Fin m × Fin 2) ↪ Fin n) (pair : ∀ i, R.Adj (f (i,0)) (f (i,1)))
+      {x y : Fin n} (hx : x ∉ Set.range f) (hy : y ∉ Set.range f) : ¬ R.Adj x y := by
+    intro hxy
+    let edge (a : Fin 2) := if a=0 then x else y
+    have einj : Function.Injective edge := by
+      intro a b
+      fin_cases a <;> fin_cases b <;> simp [edge,hxy.ne,hxy.ne.symm]
+    have outside (a : Fin 2) : edge a ∉ Set.range f := by fin_cases a <;> simp [edge,hx,hy]
+    let g (i : Fin (m+1)) : Fin 2 → Fin n := Fin.cases edge (fun j a => f (j,a)) i
+    have inj : Function.Injective (fun p : Fin (m+1) × Fin 2 => g p.1 p.2) := by
+      rintro ⟨i,a⟩ ⟨j,b⟩
+      induction i using Fin.cases <;> induction j using Fin.cases
+      · intro eq
+        exact Prod.ext rfl (einj eq)
+      · rename_i j
+        intro eq
+        exact (outside a ⟨(j,b),eq.symm⟩).elim
+      · rename_i i
+        intro eq
+        exact (outside b ⟨(i,a),eq⟩).elim
+      · rename_i i j
+        intro eq
+        have he : (i,a) = (j,b) := f.injective eq
+        exact Prod.ext (congrArg Fin.succ (congrArg Prod.fst he))
+          (congrArg (fun p : Fin m × Fin 2 => p.2) he)
+    have bigger : PairPacking R (m+1) := by
       refine ⟨⟨_,inj⟩, ?_⟩
       intro i
       induction i using Fin.cases with
       | zero => simpa [g,edge] using hxy
-      | succ j => exact hf j
+      | succ j => exact pair j
+    have := largest _ bigger
+    omega
 
-  have extend_pair_labels {k t : ℕ}
-      (f : (Fin k × Fin 2) ↪ PairIndex k t) :
-      ∃ g : PairIndex k t ↪ PairIndex k t, ∀ x, g (.inl x) = f x := by
+  have no_pair_augmentation {n m : ℕ} (R : SimpleGraph (Fin n))
+      (largest : ∀ j, PairPacking R j → j ≤ m)
+      (f : (Fin m × Fin 2) ↪ Fin n) (pair : ∀ i, R.Adj (f (i,0)) (f (i,1)))
+      (i : Fin m) {x y : Fin n} (hx : x ∉ Set.range f) (hy : y ∉ Set.range f)
+      (h0 : R.Adj (f (i,0)) x) (h1 : R.Adj (f (i,1)) y) : x=y := by
     classical
-    let src : (Fin k × Fin 2) ↪ PairIndex k t := ⟨Sum.inl, Sum.inl_injective⟩
-    let e := src.toEquivRange.symm.trans f.toEquivRange
-    refine ⟨e.extendSubtype.toEmbedding, fun x => ?_⟩
-    change e.extendSubtype (src x) = f x
-    rw [e.extendSubtype_apply_of_mem _ ⟨x,rfl⟩]
-    change f (src.toEquivRange.symm (src.toEquivRange x)) = f x
-    simp
+    by_contra hne
+    let τ := Equiv.swap (f (i,1)) x
+    let g := f.trans τ.toEmbedding
+    have fixed {p : Fin m × Fin 2} (hp : p ≠ (i,1)) : g p = f p := by
+      exact Equiv.swap_apply_of_ne_of_ne (fun h => hp (f.injective h)) (fun h => hx ⟨p,h⟩)
+    have moved : g (i,1) = x := Equiv.swap_apply_left _ _
+    have pg (j : Fin m) : R.Adj (g (j,0)) (g (j,1)) := by
+      by_cases hj : j=i
+      · subst j
+        rw [fixed (by simp),moved]
+        exact h0
+      · rw [fixed (by simp [hj]),fixed (by simp [hj])]
+        exact pair j
+    have left : f (i,1) ∉ Set.range g := by
+      rintro ⟨p,h⟩
+      by_cases hp : p=(i,1)
+      · subst p
+        rw [moved] at h
+        exact hx ⟨(i,1),h.symm⟩
+      · rw [fixed hp] at h
+        exact hp (f.injective h)
+    have right : y ∉ Set.range g := by
+      rintro ⟨p,h⟩
+      by_cases hp : p=(i,1)
+      · subst p
+        exact hne (moved.symm.trans h)
+      · exact hy ⟨p,(fixed hp).symm.trans h⟩
+    exact outside_nonadjacent R largest g pg left right h1
 
-  have contracted_sparse {k t : ℕ} (hk : 1 ≤ k) (H : SimpleGraph (PairIndex k t))
-      (blocked : ¬ ∃ g : PairIndex k t ↪ PairIndex k t,
-          ∀ i : Fin k, H.Adj (g (.inl (i,0))) (g (.inl (i,1)))) :
-      Nat.card H.edgeSet ≤ ((k-1)*2) * Nat.card (PairIndex k t) := by
-    by_contra! h
-    have enough (j : ℕ) (hj : j < k) : (j*2)*Nat.card (PairIndex k t) < Nat.card H.edgeSet :=
-      lt_of_le_of_lt (Nat.mul_le_mul_right _ (by omega)) h
-    obtain ⟨f,hf⟩ := pack_of_edge_count H k enough
-    obtain ⟨g,hg⟩ := extend_pair_labels f
-    exact blocked ⟨g,fun i => by simpa only [hg] using hf i⟩
-
-  have count_surplus_edges {I V : Type} [Fintype I] [Fintype V]
-      (R : SimpleGraph V) (f : (I × Fin 2) ↪ V) :
-      Nat.card R.edgeSet ≤ Nat.card I + 4*Nat.card (contractedGraph R f).edgeSet +
-        (Nat.card V - 2*Nat.card I)*Nat.card V := by
+  have exposed_spoke_cover {n m : ℕ} (R : SimpleGraph (Fin n))
+      (largest : ∀ j, PairPacking R j → j ≤ m)
+      (f : (Fin m × Fin 2) ↪ Fin n) (pair : ∀ i, R.Adj (f (i,0)) (f (i,1))) (i : Fin m) :
+      ∃ gen : ({v : Fin n // v ∉ Set.range f} ⊕ Unit) → Sym2 (Fin n),
+      ∀ z : {v : Fin n // v ∉ Set.range f}, ∀ a : Fin 2, R.Adj (f (i,a)) z.val →
+        s(f (i,a), z.val) ∈ Set.range gen := by
     classical
+    let U := {v : Fin n // v ∉ Set.range f}
+    let side (z : U) : Fin 2 := if R.Adj (f (i,0)) z.val then 0 else 1
+    let double (z : U) := R.Adj (f (i,0)) z.val ∧ R.Adj (f (i,1)) z.val
+    let extra : Sym2 (Fin n) := if h : ∃ z, double z then s(f (i,1),h.choose.val) else s(f (i,0),f (i,1))
+    let gen : U ⊕ Unit → Sym2 (Fin n) := Sum.elim (fun z => s(f (i,side z),z.val)) (fun _ => extra)
+    refine ⟨gen,fun z a haz => ?_⟩
+    fin_cases a
+    · change R.Adj (f (i,0)) z.val at haz
+      exact ⟨.inl z,by simp [gen,side,haz]⟩
+    · by_cases hz : R.Adj (f (i,0)) z.val
+      · have h : ∃ w, double w := ⟨z,hz,haz⟩
+        have same := no_pair_augmentation R largest f pair i z.property h.choose.property hz h.choose_spec.2
+        exact ⟨.inr (),by simp [gen,extra,h,same]⟩
+      · exact ⟨.inl z,by simp [gen,side,hz]⟩
+
+  have largest_edge_cover {n m : ℕ} (R : SimpleGraph (Fin n))
+      (largest : ∀ j, PairPacking R j → j ≤ m)
+      (f : (Fin m × Fin 2) ↪ Fin n) (pair : ∀ i, R.Adj (f (i,0)) (f (i,1))) :
+      Nat.card R.edgeSet ≤ m + 4*Nat.card (contractedGraph R f).edgeSet + m*(n-2*m+1) := by
+    classical
+    let U := {v : Fin n // v ∉ Set.range f}
     let H := contractedGraph R f
-    let U := {v : V // v ∉ Set.range f}
-    let D := (I ⊕ (H.edgeSet × (Fin 2 × Fin 2))) ⊕ (U × V)
-    let gen : D → Sym2 V
+    choose spoke hs using exposed_spoke_cover R largest f pair
+    let D := (Fin m ⊕ (H.edgeSet × (Fin 2 × Fin 2))) ⊕ (Fin m × (U ⊕ Unit))
+    let gen : D → Sym2 (Fin n)
       | .inl (.inl i) => s(f (i,0), f (i,1))
       | .inl (.inr (e,a,b)) => s(f (e.val.out.1,a), f (e.val.out.2,b))
-      | .inr (z,v) => s(z.val,v)
+      | .inr (i,z) => spoke i z
     have sub : R.edgeSet ⊆ Set.range gen := by
       intro e
       induction e using Sym2.inductionOn with
@@ -424,73 +508,165 @@ theorem many_case :
               refine ⟨.inl (.inl i), ?_⟩
               fin_cases a <;> fin_cases b <;> first | exact (hxy.ne rfl).elim | rfl | exact Sym2.eq_swap
             · let e' : H.edgeSet := ⟨s(i,j),hij,a,b,hxy⟩
-              have he : s(e'.val.out.1,e'.val.out.2) = s(i,j) := by
-                change s(e'.val.out.1,e'.val.out.2) = e'.val
-                rw [Sym2.mk, Quot.out_eq]
-              rcases Sym2.eq_iff.mp he with h | h
-              · refine ⟨.inl (.inr (e',a,b)), ?_⟩
-                change s(f (e'.val.out.1,a),f (e'.val.out.2,b)) = _
+              have he : s(e'.val.out.1,e'.val.out.2)=s(i,j) := by
+                change s(e'.val.out.1,e'.val.out.2)=e'.val
+                rw [Sym2.mk,Quot.out_eq]
+              rcases Sym2.eq_iff.mp he with h|h
+              · refine ⟨.inl (.inr (e',a,b)),?_⟩
+                change s(f (e'.val.out.1,a),f (e'.val.out.2,b))=_
                 rw [h.1,h.2]
-              · refine ⟨.inl (.inr (e',b,a)), ?_⟩
-                change s(f (e'.val.out.1,b),f (e'.val.out.2,a)) = _
+              · refine ⟨.inl (.inr (e',b,a)),?_⟩
+                change s(f (e'.val.out.1,b),f (e'.val.out.2,a))=_
                 rw [h.1,h.2]
                 exact Sym2.eq_swap
-          · exact ⟨.inr (⟨y,hy⟩,x),Sym2.eq_swap⟩
-        · exact ⟨.inr (⟨x,hx⟩,y),rfl⟩
+          · obtain ⟨⟨i,a⟩,rfl⟩ := hx
+            obtain ⟨u,hu⟩ := hs i ⟨y,hy⟩ a hxy
+            exact ⟨.inr (i,u),hu⟩
+        · by_cases hy : y ∈ Set.range f
+          · obtain ⟨⟨i,a⟩,rfl⟩ := hy
+            obtain ⟨u,hu⟩ := hs i ⟨x,hx⟩ a hxy.symm
+            exact ⟨.inr (i,u),hu.trans Sym2.eq_swap⟩
+          · exact (outside_nonadjacent R largest f pair hx hy hxy).elim
     have card : Nat.card R.edgeSet ≤ Nat.card D := by
       rw [Nat.card_coe_set_eq]
       apply (Set.ncard_le_ncard sub).trans
       simpa using Set.ncard_image_le (s := Set.univ) (f := gen)
-    have hU : Nat.card U = Nat.card V - 2*Nat.card I := by
+    have hu : Nat.card U = n-2*m := by
       change Nat.card (↥((Set.range f)ᶜ)) = _
       simp only [Nat.card_eq_fintype_card]
-      rw [Fintype.card_compl_set, Fintype.card_range]
+      rw [Fintype.card_compl_set,Fintype.card_range]
       simp [Nat.mul_comm]
-    simp only [D,Nat.card_sum,Nat.card_prod,Nat.card_fin] at card
-    rw [hU] at card
+    simp only [D,Nat.card_sum,Nat.card_prod,Nat.card_fin,hu] at card
     simpa [H,Nat.mul_comm] using card
 
-  let crossValue {a b n : ℕ} (size : a*b ≤ n.choose 2) (x y : Fin n) :
-      Fin (n.choose 2 + 1) :=
-    let lo := min x.val y.val
-    let hi := max x.val y.val
-    if h : lo < a ∧ a ≤ hi ∧ hi < a+b then
-      ((finProdFinEquiv ((⟨lo,h.1⟩ : Fin a), (⟨hi-a,by omega⟩ : Fin b))).succ).castLE (by omega)
-    else 0
-
-  let crossColor {a b n : ℕ} (size : a*b ≤ n.choose 2) : Coloring n :=
-    Sym2.lift ⟨crossValue size, fun x y => by
-      simp only [crossValue, min_comm x.val y.val, max_comm x.val y.val]⟩
-
-  have cross_used {a b n : ℕ} (cap : a+b ≤ n) (size : a*b ≤ n.choose 2) :
-      a*b ≤ usedColors (crossColor size) := by
-    let c := crossColor size
-    let tag (p : Fin a × Fin b) : Fin (n.choose 2 + 1) :=
-      (finProdFinEquiv p).succ.castLE (by omega)
-    let Used := {z : Fin (n.choose 2+1) // ∃ x y : Fin n, x ≠ y ∧ c s(x,y) = z}
-    have uses (p : Fin a × Fin b) : ∃ x y : Fin n, x ≠ y ∧ c s(x,y) = tag p := by
-      let x : Fin n := ⟨p.1.val,by have := p.1.isLt; omega⟩
-      let y : Fin n := ⟨a+p.2.val,by have := p.2.isLt; omega⟩
-      have hxy : x.val < y.val := by dsimp [x,y]; have := p.1.isLt; omega
-      refine ⟨x,y, fun eq => hxy.ne (congrArg Fin.val eq), ?_⟩
-      have ha : x.val < a := p.1.isLt
-      have hb : a ≤ y.val := Nat.le_add_right _ _
-      have hc : y.val < a+b := Nat.add_lt_add_left p.2.isLt _
-      simp [c,crossColor,crossValue,min_eq_left hxy.le,max_eq_right hxy.le,ha,hb,hc,tag,x,y] <;> omega
-    let encode (p : Fin a × Fin b) : Used := ⟨tag p, uses p⟩
-    have inj : Function.Injective encode := by
-      intro p q e
-      apply finProdFinEquiv.injective
-      apply Fin.ext
-      have h := congrArg (fun u : Used => u.val.val) e
-      change (finProdFinEquiv p).val + 1 = (finProdFinEquiv q).val + 1 at h
-      omega
-    simpa [Used,c,usedColors,Nat.card_prod] using (Nat.card_le_card_of_injective encode inj)
-
-  have cross_no_matching {a b n k t : ℕ} (size : a*b ≤ n.choose 2)
-      (few : a + 1 < 2*k+t) : ¬ HasRainbowMatching n k t (crossColor size) := by
+  have largest_representative_bound {n k t : ℕ} (hk : 1 ≤ k) (c : Coloring n)
+      (matching : HasRainbow (t:=t) c (Finset.univ : Finset (Fin k)))
+      (free : ¬ HasRainbow (t:=t) c (∅ : Finset (Fin k))) :
+      ∃ m, 2*k+t ≤ m ∧ 2*m ≤ n ∧ usedColors c ≤ m*(n-2*m+4*k-2) := by
     classical
-    rintro ⟨f, hf⟩
+    obtain ⟨R,seed,sp,rainbow,colors⟩ := representative_with_matching c
+      ((rainbow_univ_iff_matching c).mp matching)
+    let e := (Fintype.equivFinOfCardEq (show Fintype.card (PairIndex k t)=2*k+t by
+      simp [PairIndex,Nat.mul_comm])).symm
+    let seed' := (e.toEmbedding.prodMap (Function.Embedding.refl (Fin 2))).trans seed
+    have start : PairPacking R (2*k+t) := ⟨seed',fun i => sp (e i)⟩
+    obtain ⟨m,hm,⟨f,pair⟩,largest⟩ := largest_pair_packing R start
+    have fits : 2*m ≤ n := by simpa [Nat.mul_comm] using Fintype.card_le_of_embedding f
+    let H := contractedGraph R f
+    have impossible : ¬∃ pack : (Fin k × Fin 2) ↪ Fin m, ∀ i, H.Adj (pack (i,0)) (pack (i,1)) := by
+      rintro ⟨pack,hpack⟩
+      obtain ⟨g,hg⟩ := extend_labels_to_larger hm pack
+      apply free (rainbow_of_contracted_matching c R rainbow f pair g ?_)
+      intro i
+      simpa only [hg] using hpack i
+    have hmpos : 0 < m := by omega
+    have sparse := edge_bound_by_cyclic_colors hmpos hk H impossible
+    have count := largest_edge_cover R largest f pair
+    rw [colors] at count
+    change Nat.card H.edgeSet ≤ _ at sparse
+    change usedColors c ≤ m+4*Nat.card H.edgeSet+m*(n-2*m+1) at count
+    refine ⟨m,hm,fits,count.trans ?_⟩
+    calc
+      _ ≤ m+4*(m*(k-1))+m*(n-2*m+1) := by omega
+      _ = m*(n-2*m+4*k-2) := by
+        have e1 : k-1+1=k := by omega
+        have e2 : n-2*m+4*k-2+2=n-2*m+4*k := by omega
+        nlinarith only [congrArg (fun x : ℕ => m*x) e1,congrArg (fun x : ℕ => m*x) e2]
+
+  exact @largest_representative_bound
+
+set_option maxHeartbeats 1800000 in
+set_option maxRecDepth 100000 in
+theorem canonical_split_lower :
+    ∀ {n k t : ℕ}, 1 ≤ k → 1 ≤ t → 4*k+2*t ≤ n →
+    (2*k+t-2)*(2*n-(2*k+t)+1)+2 ≤ 2*antiRamsey n k t Finset.univ := by
+  let PairIndex (k t : ℕ) := (Fin k × Fin 2) ⊕ Fin t
+
+  let blockFour : Fin 2 × Fin 2 ≃ Fin 4 := @finProdFinEquiv 2 2
+
+  let pairVertices (k t : ℕ) : (PairIndex k t × Fin 2) ≃ ForestVertex k t := {
+    toFun
+      | (.inl (i, p), q) => .inl (i, blockFour (p, q))
+      | (.inr i, q) => .inr (i, q)
+    invFun
+      | .inl (i, r) => (.inl (i, (blockFour.symm r).1), (blockFour.symm r).2)
+      | .inr (i, q) => (.inr i, q)
+    left_inv := by
+      rintro ⟨⟨i, p⟩ | i, q⟩
+      · change (Sum.inl (i, (blockFour.symm (blockFour (p,q))).1), (blockFour.symm (blockFour (p,q))).2) = _
+        rw [blockFour.symm_apply_apply]
+      · rfl
+    right_inv := by
+      rintro (⟨i, r⟩ | ⟨i, q⟩)
+      · fin_cases r <;> rfl
+      · rfl }
+
+  let pairEdge {k t : ℕ} : PairIndex k t → ForestEdge k t
+    | .inl (i, p) => .inl (i, if p = 0 then 0 else 2)
+    | .inr i => .inr i
+
+  have pairEdge_injective {k t : ℕ} : Function.Injective (@pairEdge k t) := by
+    let index : ForestEdge k t → PairIndex k t
+      | .inl (i, j) => .inl (i, if j = 0 then 0 else 1)
+      | .inr i => .inr i
+    apply Function.LeftInverse.injective (g := index)
+    rintro (⟨i, p⟩ | i)
+    · fin_cases p <;> rfl
+    · rfl
+
+  have retained_pairEdge {k t : ℕ} (i : PairIndex k t) :
+      Retained Finset.univ (pairEdge i) := by
+    rcases i with ⟨i, p⟩ | i
+    · fin_cases p <;> exact Or.inl (by decide)
+    · trivial
+
+  have pairEdge_range {k t : ℕ} (e : ForestEdge k t) (h : Retained Finset.univ e) :
+      ∃ i, pairEdge i = e := by
+    rcases e with ⟨i, j⟩ | i
+    · fin_cases j
+      · exact ⟨.inl (i, 0), rfl⟩
+      · simp [Retained] at h
+      · exact ⟨.inl (i, 1), rfl⟩
+    · exact ⟨.inr i, rfl⟩
+
+  have endpoints_pairEdge {k t : ℕ} (i : PairIndex k t) :
+      endpoints (pairEdge i) = (pairVertices k t (i, 0), pairVertices k t (i, 1)) := by
+    rcases i with ⟨i, p⟩ | i
+    · fin_cases p <;> rfl
+    · rfl
+
+  let HasRainbowMatching (n k t : ℕ) (c : Coloring n) : Prop :=
+    ∃ f : (PairIndex k t × Fin 2) ↪ Fin n,
+      Function.Injective (fun i => c s(f (i, 0), f (i, 1)))
+
+  have rainbow_univ_iff_matching {n k t : ℕ} (c : Coloring n) :
+      HasRainbow (k := k) (t := t) c Finset.univ ↔ HasRainbowMatching n k t c := by
+    constructor
+    · rintro ⟨f, hf⟩
+      refine ⟨(pairVertices k t).toEmbedding.trans f, ?_⟩
+      intro i j h
+      by_contra hij
+      have hne := hf (pairEdge i) (pairEdge j) (retained_pairEdge i) (retained_pairEdge j)
+        (fun eq => hij (pairEdge_injective eq))
+      apply hne
+      simpa [endpoints_pairEdge] using h
+    · rintro ⟨f, hf⟩
+      refine ⟨(pairVertices k t).symm.toEmbedding.trans f, ?_⟩
+      dsimp only
+      intro e e' he he' hne heq
+      obtain ⟨i, rfl⟩ := pairEdge_range e he
+      obtain ⟨j, rfl⟩ := pairEdge_range e' he'
+      apply hne
+      apply congrArg pairEdge
+      apply hf
+      simpa [endpoints_pairEdge] using heq
+
+  have no_matching_outside {n a k t : ℕ} {c : Coloring n}
+      (few : a+1 < 2*k+t)
+      (outside : ∀ x y : Fin n, x ≠ y → a ≤ x.val → a ≤ y.val → c s(x,y) = 0) :
+      ¬ HasRainbowMatching n k t c := by
+    classical
+    rintro ⟨f,hf⟩
     let I := PairIndex k t
     let side (i : I) : Fin 2 := if (f (i,0)).val < a then 0 else 1
     let small := Finset.univ.filter (fun i : I => (f (i,side i)).val < a)
@@ -502,14 +678,15 @@ theorem many_case :
         Fin.ext (congrArg (fun z : Fin a => z.val) h)
       exact Subtype.ext (congrArg Prod.fst (f.injective he))
     have hs : small.card ≤ a := by simpa using Fintype.card_le_of_injective center inj
-    have zer {i : I} (hi : i ∉ small) : crossColor size s(f (i,0),f (i,1)) = 0 := by
+    have zer {i : I} (hi : i ∉ small) : c s(f (i,0),f (i,1)) = 0 := by
       have hx : ¬ (f (i,0)).val < a := by
         intro hx
         exact hi (sm.mpr (by simp [side,hx]))
       have hy : ¬ (f (i,1)).val < a := by
         intro hy
         exact hi (sm.mpr (by simpa [side,hx] using hy))
-      simp [crossColor,crossValue,hx,hy]
+      exact outside _ _ (fun e => (by decide : (0 : Fin 2) ≠ 1)
+        (congrArg Prod.snd (f.injective e))) (by omega) (by omega)
     have hr : (Finset.univ \ small).card ≤ 1 := by
       apply Finset.card_le_one.mpr
       intro i hi j hj
@@ -518,79 +695,163 @@ theorem many_case :
     have hi : (Finset.univ : Finset I).card = 2*k+t := by simp [I,PairIndex,Nat.mul_comm]
     omega
 
-  have cross_lower {a b n k t : ℕ} (cap : a+b ≤ n) (size : a*b ≤ n.choose 2)
-      (few : a+1 < 2*k+t) : a*b ≤ antiRamsey n k t Finset.univ := by
-    apply (cross_used cap size).trans
-    unfold antiRamsey
-    apply le_csSup
-    · refine ⟨n.choose 2 + 1, ?_⟩
-      rintro _ ⟨d,rfl,_⟩
-      simpa [usedColors] using (Finite.card_subtype_le (fun z : Fin (n.choose 2 + 1) =>
-        ∃ x y : Fin n, x ≠ y ∧ d s(x,y) = z))
-    · exact ⟨crossColor size,rfl,fun h =>
-        cross_no_matching size few ((rainbow_univ_iff_matching _).mp h)⟩
+  have sharp_split_lower {n k t : ℕ} (hk : 1 ≤ k) (ht : 1 ≤ t) (hn : 4*k+2*t ≤ n) :
+      (2*k+t-2) * (2*n-(2*k+t)+1) + 2 ≤ 2 * antiRamsey n k t Finset.univ := by
+    classical
+    let a := 2*k+t-2
+    have ha : a+2 ≤ n := by dsimp [a]; omega
+    let z : Fin n := ⟨a,by omega⟩
+    let U := Finset.Ici z
+    let edges (v : Finset (Fin n)) := v.offDiag.image Sym2.mk.uncurry
+    let allE := edges Finset.univ
+    let Q := allE \ edges U
+    have mono : edges U ⊆ allE :=
+      Finset.image_mono _ (Finset.offDiag_mono (Finset.subset_univ U))
+    have allcard : allE.card = n.choose 2 := by simp [allE,edges,Sym2.card_image_offDiag]
+    have ucard : (edges U).card = (n-a).choose 2 := by simp [edges,U,z,Sym2.card_image_offDiag]
+    have count := Finset.card_sdiff_add_card_eq_card mono
+    change Q.card + (edges U).card = allE.card at count
+    rw [allcard,ucard] at count
+    have lim : Q.card ≤ n.choose 2 := by omega
+    let tag (q : Q) : Fin (n.choose 2 + 1) := (Q.equivFin q).succ.castLE (by omega)
+    let c (e : Sym2 (Fin n)) : Fin (n.choose 2 + 1) := if h : e ∈ Q then tag ⟨e,h⟩ else 0
+    have outside (x y : Fin n) (hxy : x ≠ y) (hx : a ≤ x.val) (hy : a ≤ y.val) : c s(x,y) = 0 := by
+      have hx' : x ∈ U := Finset.mem_Ici.mpr hx
+      have hy' : y ∈ U := Finset.mem_Ici.mpr hy
+      have hu : s(x,y) ∈ edges U := Finset.mem_image.mpr
+        ⟨(x,y), Finset.mem_offDiag.mpr ⟨hx',hy',hxy⟩,rfl⟩
+      have hq : s(x,y) ∉ Q := fun h => (Finset.mem_sdiff.mp h).2 hu
+      simp [c,hq]
+    have noMatch := no_matching_outside (k:=k) (t:=t) (c:=c) (a:=a) (by dsimp [a]; omega) outside
+    let Used := {b : Fin (n.choose 2 + 1) // ∃ x y : Fin n, x ≠ y ∧ c s(x,y) = b}
+    have hzero : ∃ x y : Fin n, x ≠ y ∧ c s(x,y) = 0 := by
+      let w : Fin n := ⟨a+1,by omega⟩
+      have hw : z ≠ w := fun e => (by omega : a ≠ a+1) (congrArg Fin.val e)
+      exact ⟨z,w,hw,outside z w hw (by rfl) (by dsimp [w]; omega)⟩
+    have witness (q : Q) : ∃ x y : Fin n, x ≠ y ∧ c s(x,y) = tag q := by
+      obtain ⟨⟨x,y⟩,hxy,he⟩ := Finset.mem_image.mp (Finset.mem_sdiff.mp q.property).1
+      change s(x,y) = q.val at he
+      exact ⟨x,y,(Finset.mem_offDiag.mp hxy).2.2,by rw [he]; simp [c,q.property]⟩
+    let enc : Option (↥Q) → Used
+      | none => ⟨0,hzero⟩
+      | some q => ⟨tag q,witness q⟩
+    have inj : Function.Injective enc := by
+      rintro (_|q) (_|r) he <;> try rfl
+      · have h := congrArg (fun v : Used => v.val.val) he
+        change 0 = (Q.equivFin r).val + 1 at h
+        omega
+      · have h := congrArg (fun v : Used => v.val.val) he
+        change (Q.equivFin q).val + 1 = 0 at h
+        omega
+      · apply congrArg some
+        apply Q.equivFin.injective
+        apply Fin.ext
+        exact Nat.add_right_cancel (congrArg (fun v : Used => v.val.val) he)
+    have used : Q.card + 1 ≤ usedColors c := by simpa [Used,usedColors] using Fintype.card_le_of_injective enc inj
+    have below : usedColors c ≤ antiRamsey n k t Finset.univ := by
+      unfold antiRamsey
+      apply le_csSup
+      · refine ⟨n.choose 2 + 1, ?_⟩
+        rintro _ ⟨d,rfl,_⟩
+        simpa [usedColors] using (Finite.card_subtype_le (fun z : Fin (n.choose 2 + 1) =>
+          ∃ x y : Fin n, x ≠ y ∧ d s(x,y) = z))
+      · exact ⟨c,rfl,fun m => noMatch ((rainbow_univ_iff_matching c).mp m)⟩
+    have hchoose (m : ℕ) : m.choose 2 * 2 = m*(m-1) := by
+      rw [Nat.choose_two_right, Nat.div_mul_cancel (Nat.even_mul_pred_self m).two_dvd]
+    have base := congrArg (fun x : ℕ => x*2) count
+    simp only [Nat.add_mul,hchoose] at base
+    have ha2 : a+2 = 2*k+t := by dsimp [a]; omega
+    have hp1 : n-1+1 = n := by omega
+    have hp2 : n-a-1+1 = n-a := by omega
+    have hp3 : n-a+a=n := by omega
+    have hp4 : 2*n-(2*k+t)+1+a+1=2*n := by omega
+    change a * (2*n-(2*k+t)+1) + 2 ≤ _
+    nlinarith only [base,used,below,congrArg (fun x : ℕ => x*n) hp1,
+      congrArg (fun x : ℕ => x*(n-a)) hp2,congrArg (fun x : ℕ => x*(n-a)) hp3,
+      congrArg (fun x : ℕ => x*n) hp3,congrArg (fun x : ℕ => x*a) hp3,
+      congrArg (fun x : ℕ => x*a) hp4]
 
-  have rainbow_above_sup {n k t : ℕ} (c : Coloring n) (S : Finset (Fin k))
-      (h : antiRamsey n k t S < usedColors c) : HasRainbow (t := t) c S := by
-    by_contra free
-    apply (not_le_of_gt h)
-    unfold antiRamsey
-    apply le_csSup
-    · refine ⟨n.choose 2 + 1, ?_⟩
-      rintro _ ⟨d, rfl, _⟩
-      simpa [usedColors] using (Finite.card_subtype_le (fun a : Fin (n.choose 2 + 1) =>
-        ∃ u v : Fin n, u ≠ v ∧ d s(u,v) = a))
-    · exact ⟨c, rfl, free⟩
+  exact @sharp_split_lower
 
-  have neutral_of_count_comparison {n k t a b : ℕ} (hk : 1 ≤ k)
-      (cap : a+b ≤ n) (size : a*b ≤ n.choose 2) (few : a+1 < 2*k+t)
-      (budget : let s := 2*k+t
-        s + 4 * (((k-1)*2)*s) + (n-2*s)*n ≤ a*b) :
-      ∀ S : Finset (Fin k), antiRamsey n k t S = antiRamsey n k t ∅ := by
-    apply (neutrality_iff_endpoints n k t).mpr
-    apply le_antisymm (antiRamsey_antitone n k t (Finset.empty_subset Finset.univ))
-    change sSup _ ≤ antiRamsey n k t Finset.univ
-    apply csSup_le'
-    rintro _ ⟨c,rfl,free⟩
-    by_contra! h
-    have matching := rainbow_above_sup c Finset.univ h
-    obtain ⟨R,f,_,_,colors,blocked⟩ := bad_coloring_has_contracted_obstruction c matching free
-    have sparse := contracted_sparse hk _ blocked
-    have bound := count_surplus_edges R f
-    have hi : Nat.card (PairIndex k t) = 2*k+t := by simp [PairIndex,Nat.mul_comm]
-    rw [hi] at sparse
-    rw [colors,hi,Nat.card_fin] at bound
-    have witness := cross_lower cap size few
-    dsimp only at budget
-    omega
-  intro n k t hk hm hlo hhi
-  let s := 2*k+t
-  let h := n-2*s
-  have sn : 2*s+h=n := by dsimp [s,h]; omega
-  have hs : 14*k ≤ s := by dsimp [s]; omega
-  have hh : h ≤ 4*k := by omega
-  have ha : s-2+2=s := by omega
-  have hp : n-1+1=n := by omega
-  have hk' : k-1+1=k := by omega
-  let a := s-2
-  let b := s+h
-  have cap : a+b ≤ n := by dsimp [a,b]; omega
-  have size : a*b ≤ n.choose 2 := by
-    rw [Nat.choose_two_right, Nat.le_div_iff_mul_le (by decide : 0 < 2)]
-    dsimp [a,b]
-    nlinarith [Nat.mul_le_mul (show s-2 ≤ s by omega) (show s+h ≤ n-1 by omega),
-      Nat.mul_le_mul_right (n-1) (show 2*s ≤ n by omega)]
-  refine neutral_of_count_comparison (a:=a) (b:=b) hk cap size ?_ ?_
-  · change s-2+1 < s
-    omega
-  · change s + 4*(((k-1)*2)*s) + h*n ≤ (s-2)*(s+h)
-    have hs1 := Nat.mul_le_mul_right s hs
-    have hs2 := Nat.mul_le_mul_right s hh
-    have hs3 := Nat.mul_le_mul hh hh
-    have hs4 := Nat.mul_le_mul_right k hs
-    nlinarith only [hs1,hs2,hs3,hs4,hh,hs, sn, ha, hk',
-      congrArg (fun x : ℕ => x*h) sn, congrArg (fun x : ℕ => x*(s+h)) ha,
-      congrArg (fun x : ℕ => x*s) hk']
+theorem quadratic_comparison {n s k m q h : ℕ} (hk : 1 ≤ k) (hs : 2 ≤ s)
+    (hosts : n = 2*s+h) (nearby : h ≤ 4*k)
+    (region : s+4*h+16*k^2 < 2*s^2) (hm : s ≤ m) (fits : 2*m ≤ n)
+    (count : q ≤ m*(n-2*m+4*k-2)) :
+    2*q < (s-2)*(2*n-s+1)+2 := by
+  let j := m-s
+  have mj : s+j=m := by dsimp [j]; omega
+  have fac : n-2*m+4*k-2+2+2*j = h+4*k := by omega
+  have eqm : (m:ℤ) = s+j := by exact_mod_cast mj.symm
+  have eqf : ((n-2*m+4*k-2:ℕ):ℤ) + 2 + 2*j = h+4*k := by exact_mod_cast fac
+  have qmax : (q:ℤ) ≤ (m:ℤ)*((n-2*m+4*k-2:ℕ):ℤ) := by exact_mod_cast count
+  have fac' : ((n-2*m+4*k-2:ℕ):ℤ) = (h:ℤ)+4*k-2-2*j := by linarith only [eqf]
+  rw [eqm,fac'] at qmax
+  have hr : (h:ℤ) ≤ 4*k := by exact_mod_cast nearby
+  have hplus : (0:ℤ) ≤ 4*(k:ℤ)-h+2 := by linarith only [hr]
+  have jpos : (0:ℤ) ≤ j := by positivity
+  have ub : 2*(q:ℤ) ≤ 2*s*((h:ℤ)+4*k-2)+(4*(k:ℤ)-s)^2 := by
+    nlinarith only [qmax, mul_nonneg jpos hplus, sq_nonneg (2*(j:ℤ)-(4*k-s))]
+  have reg : (s:ℤ)+4*h+16*(k:ℤ)^2 < 2*(s:ℤ)^2 := by exact_mod_cast region
+  have final : 2*(q:ℤ) < ((s:ℤ)-2)*(3*s+2*h+1)+2 := by nlinarith only [ub,reg]
+  have av : ((s-2:ℕ):ℤ) = (s:ℤ)-2 := by rw [Nat.cast_sub hs]; norm_num
+  have bv : 2*n-s+1=3*s+2*h+1 := by omega
+  have bv' : ((2*n-s+1:ℕ):ℤ)=3*(s:ℤ)+2*h+1 := by exact_mod_cast bv
+  rw [← av,← bv'] at final
+  exact_mod_cast final
+
+theorem quadratic_neutrality {n k t : ℕ} (hk : 1 ≤ k) (ht : 1 ≤ t)
+    (fits : 4*k+2*t ≤ n) (upper : n ≤ 8*k+2*t)
+    (region : (2*k+t)+4*(n-(4*k+2*t))+16*k^2 < 2*(2*k+t)^2) :
+    ∀ S : Finset (Fin k), antiRamsey n k t S = antiRamsey n k t ∅ := by
+  apply (neutrality_iff_endpoints n k t).mpr
+  apply le_antisymm (antiRamsey_antitone n k t (Finset.empty_subset Finset.univ))
+  change sSup _ ≤ antiRamsey n k t Finset.univ
+  apply csSup_le'
+  rintro _ ⟨c,rfl,free⟩
+  by_contra! h
+  have matching := rainbow_above_sup c Finset.univ h
+  obtain ⟨m,hm,bnd,count⟩ := canonical_graph_bound hk c matching free
+  have strict := quadratic_comparison (s:=2*k+t) (h:=n-(4*k+2*t))
+    hk (by omega) (by omega) (by omega) region hm bnd count
+  have bound := canonical_split_lower hk ht fits
+  omega
+
+theorem more_isolates_region {k t h : ℕ} (ht : k+1 ≤ t) (hh : h+4 ≤ 4*k) :
+    (2*k+t)+4*h+16*k^2 < 2*(2*k+t)^2 := by
+  have h1 : (0:ℤ) ≤ (t:ℤ)-k-1 := by omega
+  have h2 : (0:ℤ) ≤ 2*(2*(k:ℤ)+t+(3*k+1))-1 := by omega
+  have h3 : (h:ℤ)+4 ≤ 4*k := by exact_mod_cast hh
+  zify
+  nlinarith only [mul_nonneg h1 h2,h3,sq_nonneg (4*(k:ℤ)-7)]
+
+theorem as_many_region {k t h : ℕ} (hk : 10 ≤ k) (ht : k ≤ t) (hh : h ≤ 4*k) :
+    (2*k+t)+4*h+16*k^2 < 2*(2*k+t)^2 := by
+  have h1 : (0:ℤ) ≤ (t:ℤ)-k := by omega
+  have h2 : (0:ℤ) ≤ 2*(5*(k:ℤ)+t)-1 := by omega
+  have h3 : (h:ℤ) ≤ 4*k := by exact_mod_cast hh
+  have h4 : (0:ℤ) < k := by omega
+  have h5 : (0:ℤ) < 2*(k:ℤ)-19 := by omega
+  zify
+  nlinarith only [mul_nonneg h1 h2,h3,mul_pos h4 h5]
+
+theorem five_sixths_region {k t h : ℕ} (hk : 340 ≤ k) (ht : 5*k ≤ 6*t) (hh : h ≤ 4*k) :
+    (2*k+t)+4*h+16*k^2 < 2*(2*k+t)^2 := by
+  have h1 : (0:ℤ) ≤ 6*(t:ℤ)-5*k := by omega
+  have h2 : (0:ℤ) ≤ 2*(6*(2*(k:ℤ)+t)+17*k)-6 := by omega
+  have h3 : (h:ℤ) ≤ 4*k := by exact_mod_cast hh
+  have h4 : (0:ℤ) < k := by omega
+  have h5 : (0:ℤ) < (k:ℤ)-339 := by omega
+  zify
+  nlinarith only [mul_nonneg h1 h2,h3,mul_pos h4 h5]
+
+theorem one_fewer_region {k : ℕ} (hk : 10 ≤ k) :
+    (2*k+(k-1))+4*k+16*k^2 < 2*(2*k+(k-1))^2 := by
+  have hsub : ((k-1:ℕ):ℤ) = (k:ℤ)-1 := by rw [Nat.cast_sub (by omega : 1 ≤ k)]; norm_num
+  have h1 : (0:ℤ) < k := by omega
+  have h2 : (0:ℤ) < 2*(k:ℤ)-19 := by omega
+  zify
+  nlinarith only [hsub,mul_pos h1 h2,congrArg (fun x : ℤ => x*x) hsub,
+    congrArg (fun x : ℤ => x*k) hsub]
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -1277,17 +1538,28 @@ theorem eleven_case :
   exact eleven_neutrality_of_extension (fun c many matching =>
     eleven_rainbow_of_matching_and_29 c ((rainbow_univ_iff_matching c).mpr matching) many)
 
-end CheckedFamilies
+theorem one_fewer_case {k : ℕ} (hk : 10 ≤ k) :
+    ∀ S : Finset (Fin k),
+      antiRamsey (7*k-2) k (k-1) S = antiRamsey (7*k-2) k (k-1) ∅ := by
+  apply quadratic_neutrality (by omega) (by omega) (by omega) (by omega)
+  have excess : 7*k-2-(4*k+2*(k-1))=k := by omega
+  rw [excess]
+  exact one_fewer_region hk
 
 theorem main : H1 → H2 → type_of% @OMA.S_arxiv_2512_10676.main := by
   intro hsmall hlarge n k t hk ht hn S
-  by_cases small : t < 12*k
-  · by_cases exc : n = 11 ∧ k = 2 ∧ t = 1
-    · obtain ⟨rfl,rfl,rfl⟩ := exc
-      exact eleven_case S
-    · exact hsmall n k t hk ht small hn (by omega) S
-  · by_cases upper : n ≤ 8*k+2*t
-    · exact many_case n k t hk (by omega) hn upper S
-    · exact hlarge n k t hk (by omega) (by omega) S
+  by_cases eleven : n=11 ∧ k=2 ∧ t=1
+  · obtain ⟨rfl,rfl,rfl⟩ := eleven
+    exact eleven_case S
+  by_cases region : n ≤ 8*k+2*t ∧ (2*k+t)+4*(n-(4*k+2*t))+16*k^2 < 2*(2*k+t)^2
+  · exact quadratic_neutrality hk ht hn region.1 region.2 S
+  have outside : 8*k+2*t < n ∨ 2*(2*k+t)^2 ≤ (2*k+t)+4*(n-(4*k+2*t))+16*k^2 := by omega
+  by_cases few : t ≤ k
+  · exact hsmall n k t hk ht few hn (by omega) outside S
+  · have large : 8*k+2*t < n+4 := by
+      by_contra! lo
+      have surplus : n-(4*k+2*t)+4 ≤ 4*k := by omega
+      exact region ⟨by omega,more_isolates_region (by omega) surplus⟩
+    exact hlarge n k t hk (by omega) hn large outside S
 
 end OMA.R_arxiv_2512_10676_R1
