@@ -1,26 +1,20 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R3
 
 -- Step Erdos1052.erdos_1052.R3.H2.R3.H2: hypothesis H2 of reduction Erdos1052.erdos_1052.R3.H2.R3
--- Credit: @jaredwilder
--- H2 := ∀ p e : ℕ, p.Prime → p ≠ 2 → (Even e ∨ p % 4 = 1) →     (1 + p ^ e).factorization 2 = 1
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- p is odd, so p^e = 1 mod 4 (p = 1 mod 4, or e = 2 r and p^2 = 1 mod 4); hence 2 divides 1 + p^e but 4 does not, so its 2-adic exponent is 1 (Nat.Prime.pow_dvd_iff_le_factorization).
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R3.H2 := by
-  intro p e hp hp2 h
-  have hodd := hp.odd_of_ne_two hp2
-  have hpow : p^e % 4 = 1 := by
-    rcases h with ⟨k,rfl⟩ | h
-    · rw [← two_mul, pow_mul, Nat.pow_mod]
-      have hp' : p^2 % 4 = 1 := by
-        rw [Nat.pow_mod]
-        obtain ⟨j,hj⟩ := hodd
-        have hh : p % 4 = 1 ∨ p % 4 = 3 := by omega
-        rcases hh with hh | hh <;> rw [hh]
-      rw [hp']; simp
-    · rw [Nat.pow_mod,h]; simp
-  have hmod : (1+p^e)%4=2 := by omega
-  have h2 : 2 ∣ 1+p^e := by omega
-  have h4 : ¬ 2^2 ∣ 1+p^e := by omega
-  have hpos : 1+p^e ≠ 0 := by positivity
-  have hlow := (Nat.prime_two.dvd_iff_one_le_factorization hpos).mp h2
-  have hhigh := mt (Nat.prime_two.pow_dvd_iff_le_factorization hpos).mpr h4
+  intro p e hp h2 h
+  have h4 : p ^ e % 4 = 1 := by
+    have := Nat.odd_iff.1 (hp.odd_of_ne_two h2)
+    rcases h with ⟨r, rfl⟩ | h1
+    · rw [← two_mul, pow_mul, Nat.pow_mod, Nat.pow_mod p]
+      rcases (by omega : p % 4 = 1 ∨ p % 4 = 3) with h | h <;> simp [h]
+    · rw [Nat.pow_mod, h1]; simp
+  have z : 1 + p ^ e ≠ 0 := by omega
+  have e1 := Nat.prime_two.pow_dvd_iff_le_factorization (k := 1) z
+  have e2 := Nat.prime_two.pow_dvd_iff_le_factorization (k := 2) z
+  simp only [pow_one] at e1
+  norm_num at e2
   omega
