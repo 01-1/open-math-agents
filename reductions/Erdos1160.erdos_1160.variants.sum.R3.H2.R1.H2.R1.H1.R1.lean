@@ -45,17 +45,18 @@ def H2 : Prop := ∀ t : ℕ, ∃ C : ℕ, ∀ b : ℕ,
       (Fin t → MulAut (Quotient.out x.1.1 : FiniteGrp.{0}))) ^ 27 * 2 ^ (8 * b ^ 2) ≤
     2 ^ (2 * b ^ 3 + 6 * t * b ^ 2 + C * (b + 1))
 
-open Classical in
 /-- A `Σ`-type splits along a predicate on its base. -/
-noncomputable def splitEquiv {S : Type*} (P : S → Prop) (F : S → Type*) :
-    (Σ x, F x) ≃ (Σ x : {x // P x}, F x.1) ⊕ (Σ x : {x // ¬P x}, F x.1) where
-  toFun p := if h : P p.1 then Sum.inl ⟨⟨p.1, h⟩, p.2⟩ else Sum.inr ⟨⟨p.1, h⟩, p.2⟩
-  invFun := Sum.elim (fun p => ⟨p.1.1, p.2⟩) (fun p => ⟨p.1.1, p.2⟩)
-  left_inv := by
-    rintro ⟨x, f⟩
-    by_cases h : P x <;> simp [h]
-  right_inv := by
-    rintro (⟨⟨x, h⟩, f⟩ | ⟨⟨x, h⟩, f⟩) <;> simp [h]
+lemma split_nonempty {S : Type*} (P : S → Prop) (F : S → Type*) :
+    Nonempty ((Σ x, F x) ≃ (Σ x : {x // P x}, F x.1) ⊕ (Σ x : {x // ¬P x}, F x.1)) := by
+  classical
+  exact ⟨{
+    toFun := fun p => if h : P p.1 then Sum.inl ⟨⟨p.1, h⟩, p.2⟩ else Sum.inr ⟨⟨p.1, h⟩, p.2⟩
+    invFun := Sum.elim (fun p => ⟨p.1.1, p.2⟩) (fun p => ⟨p.1.1, p.2⟩)
+    left_inv := by
+      rintro ⟨x, f⟩
+      by_cases h : P x <;> simp [h]
+    right_inv := by
+      rintro (⟨⟨x, h⟩, f⟩ | ⟨⟨x, h⟩, f⟩) <;> simp [h] }⟩
 
 /-- Either the `Σ`-type is infinite (so `Nat.card = 0`) or its cardinality is the sum of the two
 parts. -/
@@ -63,7 +64,7 @@ lemma card_split {S : Type*} (P : S → Prop) (F : S → Type*) :
     Nat.card (Σ x, F x) = 0 ∨
       Nat.card (Σ x, F x) =
         Nat.card (Σ x : {x // P x}, F x.1) + Nat.card (Σ x : {x // ¬P x}, F x.1) := by
-  rw [Nat.card_congr (splitEquiv P F)]
+  rw [Nat.card_congr (split_nonempty P F).some]
   by_cases hf : Finite ((Σ x : {x // P x}, F x.1) ⊕ (Σ x : {x // ¬P x}, F x.1))
   · right
     have : Finite (Σ x : {x // P x}, F x.1) :=
