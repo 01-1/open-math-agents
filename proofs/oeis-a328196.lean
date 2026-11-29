@@ -312,3 +312,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a328196.main := by
     unfold OMA.P_oeis_a328196.T at this
     rw [show 4 * t + 3 + 1 = 4 * t + 4 by ring] at this
     exact this
+
+-- The statement statements/oeis-a328196.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
