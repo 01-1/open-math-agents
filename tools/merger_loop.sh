@@ -204,7 +204,7 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
   # reset (all of them while the budget lasts at the current pace; fewer, down to 2, when it would run out first).
   local WINDOW_KEY="" policy="$ROOT/base/.github/merger-budget-windows" mode="" until="" extra="" generation=""
   if (( TARGET_SLOTS > SLOTS )) && [[ -r "$policy" ]] &&
-      read -r mode until extra < "$policy" && [[ $mode == use && -z $extra && $until =~ ^[1-9][0-9]{9}$ ]] &&
+      read -r mode until extra < "$policy" && [[ ( $mode == use || $mode == warm ) && -z $extra && $until =~ ^[1-9][0-9]{9}$ ]] &&
       (( NOWB < until )); then
     # Never use an older credential's readings or keep a grant across an API error.
     if [[ -s "$OMA_TOKEN_FILE" ]]; then generation=$(stat -c %i "$OMA_TOKEN_FILE" 2>/dev/null) || generation=""; fi
@@ -232,11 +232,24 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
       # Pollers spend requests even while checkouts warm. Charging all that
       # traffic to the first few workers can keep the queue at two workers.
       # Use ordinary budget pacing until a sample shows baseline occupancy.
-      local occupied=""
+      local occupied="" warm_key="$generation.$TRIAL_END.$until"
       if [[ -s "$ROOT/busy" ]] && read -r occupied < "$ROOT/busy" &&
-          [[ "$occupied" =~ ^[1-9][0-9]*$ ]] && (( occupied >= SLOTS )); then
-        measured=$(( occupied < TARGET_SLOTS ? occupied : TARGET_SLOTS ))
-        CAP=$TARGET_SLOTS
+          [[ "$occupied" =~ ^[1-9][0-9]*$ ]]; then
+        if (( occupied >= SLOTS )); then
+          measured=$(( occupied < TARGET_SLOTS ? occupied : TARGET_SLOTS ))
+          CAP=$TARGET_SLOTS
+          if [[ $mode == warm && -n $WINDOW_KEY ]]; then
+            WARM_POOL=$warm_key; WARM_SEEN=$NOWB
+          fi
+        elif [[ $mode == warm && -n $WINDOW_KEY && ${WARM_POOL:-} == "$warm_key" ]] &&
+            (( NOWB - WARM_SEEN <= 120 && 4 * occupied >= 3 * SLOTS && raw_burn > 0 )); then
+          # A completed group frees several workers together. Only extend from
+          # their lower actual occupancy if both burn rates fund the full target.
+          local high_burn=$(( raw_burn > BURN ? raw_burn : BURN ))
+          if (( occupied * (rem - 500) >= TARGET_SLOTS * high_burn * MINS )); then
+            measured=$occupied; CAP=$TARGET_SLOTS
+          fi
+        fi
       fi
     fi
     # A nonadjacent pair may authorize more work only on a measured decrement.

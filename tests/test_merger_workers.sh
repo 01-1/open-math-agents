@@ -125,6 +125,34 @@ mv "$OMA_TOKEN_FILE" old-generation; echo replacement > "$OMA_TOKEN_FILE"
 observe "$a" 13968 2
 rm "$ROOT/base/.github/merger-budget-windows" "$OMA_TOKEN_FILE"
 )
+# Replay the 06:44-06:46 production shape: a group finishes and the latest
+# occupied count is below 32. Only the opt-in mode can extend at that point.
+(
+  ROOT="$ROOT/warm-pool"; mkdir -p "$ROOT/base/.github"; cd "$ROOT"
+  touch queue.tsv verdicts.log; control="$ROOT/base/.github/merger-workers"
+  SLOTS=32; MAXS=48; expiry=$(( NOW + 1200 )); echo "use 40 $expiry" > "$control"
+  echo "warm $expiry" > "$ROOT/base/.github/merger-budget-windows"
+  echo token > "$OMA_TOKEN_FILE"
+  clock=$NOW; reset_value=$(( clock + 600 ))
+  date() { if [[ "${!#}" == +%s ]]; then echo "$clock"; else command date "$@"; fi; }
+  df() { printf 'heading\nvolume 1 2 9000 4 /\n'; }
+  observe() {
+    echo "$1" > busy; clock=$(( clock + 15 )); rem_value=$2; budget
+    [[ $(cat slots_cap) == "$3" ]]
+  }
+  observe 31 5800 32; observe 31 5760 32
+  observe 32 5720 40; observe 31 5680 40; observe 24 5640 40
+  observe 23 5600 32; observe 31 5600 32
+  # A high immediate rate forbids the extra grant even with a lower moving average.
+  observe 31 5300 32
+  clock=$(( clock + 121 )); observe 30 5260 32; observe 30 5220 32
+  observe 32 5180 40
+  mv "$OMA_TOKEN_FILE" first-token; echo replacement > "$OMA_TOKEN_FILE"
+  observe 30 5140 32; observe 30 5100 32
+  observe 32 5060 40
+  echo "use $expiry" > "$ROOT/base/.github/merger-budget-windows"
+  observe 30 5020 32
+)
 rem_value=13995; sample 14000; [[ $(cat slots_cap) = 12 ]]
 # Run the actual dispatch loop with ordinary workers held open on a local signal.
 declare -A SPID=() SLOT_TICKET=() SLOT_HEADS=() SLOT_ROW=() SLOT_FAST=()
