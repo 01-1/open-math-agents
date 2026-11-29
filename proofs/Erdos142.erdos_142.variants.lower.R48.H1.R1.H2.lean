@@ -56,6 +56,5 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R48_H1_R1.H2 := b
   have hring : (U.card : ℝ) * (1 - (S.card : ℝ) / (2 * N))
       = U.card - (U.card : ℝ) * S.card / (2 * N) := by ring
   rw [hring]
-  simp only at ht
   show ((U.filter (fun x => ¬ x + N ∈ S.image (fun b => t + b))).card : ℝ) ≤ _
   linarith
