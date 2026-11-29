@@ -49,6 +49,34 @@ private lemma exclude_small_1899 {n p q : ℕ} (h : Erdos1052.IsUnitaryPerfect n
   have hqn : q ∣ n := (Nat.Coprime.dvd_mul_left hcop).mp (hd.trans hcomp)
   exact hother (sm q hq hqn hsmall)
 
+private lemma prime_4365089 : (4365089 : ℕ).Prime := by norm_num
+
+private lemma prime_65537 : (65537 : ℕ).Prime := by norm_num
+
+private lemma big_ne {x : ℕ} (hx : x < 140000) : (4365089 : ℕ) ≠ x := by omega
+
+private lemma ge_eighty {a : ℕ} (h48 : 48 ≤ a) (hr : a % 32 = 16) (h3 : ¬ 3 ∣ a) : 80 ≤ a := by
+  omega
+
+private lemma strata {e : ℕ} (h2 : e % 2 = 0) (h8 : e % 16 ≠ 8) (h16 : e % 32 ≠ 16)
+    (h32 : e % 64 ≠ 32) (h128 : e % 256 ≠ 128) :
+    e % 4 = 2 ∨ e % 8 = 4 ∨ e % 128 = 64 ∨ 256 ∣ e := by
+  omega
+
+private lemma cert97 : (4365089 : ZMod 97) ^ 8 + 1 = 0 := by decide
+
+private lemma cert193 : (4365089 : ZMod 193) ^ 16 + 1 = 0 := by decide
+
+private lemma cert769 : (4365089 : ZMod 769) ^ 32 + 1 = 0 := by
+  rw [show (32 : ℕ) = 16 * 2 by rfl, pow_mul]; decide
+
+private lemma cert257 : (4365089 : ZMod 257) ^ 128 + 1 = 0 := by
+  rw [show (128 : ℕ) = 16 * 8 by rfl, pow_mul]; decide
+
+private lemma half_two : 2 * ((4365089 ^ 2 + 1) / 2) = 4365089 ^ 2 + 1 := by decide +kernel
+
+private lemma half_four : 2 * ((4365089 ^ 4 + 1) / 2) = 4365089 ^ 4 + 1 := by decide +kernel
+
 private lemma forced_4365089_in_S {n : ℕ} {S : Finset ℕ}
     (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ r, r ∈ S ↔ r.Prime ∧ r ≠ 2 ∧ r ^ 2 ∣ n)
@@ -56,7 +84,7 @@ private lemma forced_4365089_in_S {n : ℕ} {S : Finset ℕ}
       q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨ q = 223 ∨ q = 991 ∨ q = 1783)
     (hdiv16 : (65537 ^ 16 + 1) / 2 ∣ n) :
     4365089 ∈ S ∧ 4365089 ∣ n := by
-  have hp : (4365089 : ℕ).Prime := by norm_num
+  have hp : (4365089 : ℕ).Prime := prime_4365089
   have hseed2 : 4365089 ∣ 65537 ^ 16 + 1 := dvd_pow_add_one_of_zmod (by decide)
   have h2eq : 2 * ((65537 ^ 16 + 1) / 2) = 65537 ^ 16 + 1 := by decide +kernel
   have hseed : 4365089 ∣ (65537 ^ 16 + 1) / 2 :=
@@ -159,6 +187,7 @@ def H4 : Prop :=
     ¬3 ∣ a → ¬7 ∣ a → n.factorization 65537 % 32 = 16 → (65537 ^ 16 + 1) / 2 ∣ n →
     4365089 ∈ S → 256 ∣ n.factorization 4365089 → a ≤ A
 
+set_option maxHeartbeats 1000000 in
 theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R3_H1_R1.H1 := by
   intro h1 h2 h3 h4 z
   obtain ⟨A₁, hA₁⟩ := h1 z
@@ -169,21 +198,20 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H
   intro n a h sq S hS adm prod h3 h5 h7 h19 h31 univCond sm h223 h991 h1783 ha thick
     k2 res hF no43 _pair m8191 k10 k7 hz ne least no3 no7 low hdiv16
   obtain ⟨h43S, h43n⟩ := forced_4365089_in_S h hS sm hdiv16
-  have hp43 : (4365089 : ℕ).Prime := by norm_num
-  have h65S : 65537 ∈ S := (hS 65537).mpr ⟨by norm_num, by decide, hF⟩
+  have hp43 : (4365089 : ℕ).Prime := prime_4365089
+  have h65S : 65537 ∈ S := (hS 65537).mpr ⟨prime_65537, by decide, hF⟩
   have hsub3 : ({4365089, 65537, (z : ℕ)} : Finset ℕ) ⊆ S :=
     insert_subset h43S (insert_subset h65S (singleton_subset_iff.mpr hz))
   have h43not : (4365089 : ℕ) ∉ ({65537, (z : ℕ)} : Finset ℕ) := by
-    have hzlt := z.isLt
-    simp only [mem_insert, mem_singleton]
-    omega
+    rw [mem_insert, mem_singleton, not_or]
+    exact ⟨by decide, big_ne z.isLt⟩
   have h65not : (65537 : ℕ) ∉ ({(z : ℕ)} : Finset ℕ) := by
     simp only [mem_singleton]
     exact ne.symm
   have hcard3_eq : ({4365089, 65537, (z : ℕ)} : Finset ℕ).card = 3 := by
     rw [card_insert_of_notMem h43not, card_insert_of_notMem h65not, card_singleton]
   have hk3 : 3 ≤ S.card := hcard3_eq ▸ card_le_card hsub3
-  have ha80 : 80 ≤ a := by omega
+  have ha80 : 80 ≤ a := ge_eighty ha res no3
   have hS_adm : ∀ p ∈ S, p.Prime ∧ 128 ≤ p ∧ S.card + 3 ≤ p :=
     fun p hp => ⟨((hS p).mp hp).1, adm p hp⟩
   have heven : Even (n.factorization 4365089) :=
@@ -202,34 +230,28 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H
     exact exclude_small_1899 h hp43 h43n sm hq hcop hsmall hout
       ((dvd_pow_add_one_of_zmod hcert).trans (odd_mult_dvd hmod))
   have hb8 : e % 16 ≠ 8 :=
-    no_res 8 97 (by norm_num) (by decide) (by decide) (by decide) (by decide)
+    no_res 8 97 (by norm_num) (by decide) (by decide) (by decide) cert97
   have hb16 : e % 32 ≠ 16 :=
-    no_res 16 193 (by norm_num) (by decide) (by decide) (by decide) (by decide)
+    no_res 16 193 (by norm_num) (by decide) (by decide) (by decide) cert193
   have hb32 : e % 64 ≠ 32 :=
-    no_res 32 769 (by norm_num) (by decide) (by decide) (by decide) (by
-      rw [show (32 : ℕ) = 16 * 2 by rfl, pow_mul]; decide)
+    no_res 32 769 (by norm_num) (by decide) (by decide) (by decide) cert769
   have hb128 : e % 256 ≠ 128 :=
-    no_res 128 257 (by norm_num) (by decide) (by decide) (by decide) (by
-      rw [show (128 : ℕ) = 16 * 8 by rfl, pow_mul]; decide)
-  have he_even_mod : e % 2 = 0 := by
-    obtain ⟨m, hm⟩ := heven
-    change e = m + m at hm
-    omega
-  have hstrata : e % 4 = 2 ∨ e % 8 = 4 ∨ e % 128 = 64 ∨ 256 ∣ e := by
-    change 1 ≤ e at he_pos
-    omega
+    no_res 128 257 (by norm_num) (by decide) (by decide) (by decide) cert257
+  have he_even_mod : e % 2 = 0 := Nat.even_iff.mp heven
+  have hstrata : e % 4 = 2 ∨ e % 8 = 4 ∨ e % 128 = 64 ∨ 256 ∣ e :=
+    strata he_even_mod hb8 hb16 hb32 hb128
   rcases hstrata with hmod2 | hmod4 | hmod64 | hdiv256
   · have hblk : 4365089 ^ 2 + 1 ∣ 2 * n := (odd_mult_dvd hmod2).trans hcomp43
     have hhalf : (4365089 ^ 2 + 1) / 2 ∣ n := by
       apply Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2)
-      exact (show 2 * ((4365089 ^ 2 + 1) / 2) = 4365089 ^ 2 + 1 by decide) ▸ hblk
+      exact half_two ▸ hblk
     exact (hA₁ n h sq S hS adm prod h3 h5 h7 h19 h31 univCond sm h223 h991 h1783 ha80 thick
       hk3 res hF no43 m8191 k10 k7 hz ne least no3 no7 low hdiv16 h43S hmod2 hhalf).trans
       (le_max_left _ _)
   · have hblk : 4365089 ^ 4 + 1 ∣ 2 * n := (odd_mult_dvd hmod4).trans hcomp43
     have hhalf : (4365089 ^ 4 + 1) / 2 ∣ n := by
       apply Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2)
-      exact (show 2 * ((4365089 ^ 4 + 1) / 2) = 4365089 ^ 4 + 1 by decide +kernel) ▸ hblk
+      exact half_four ▸ hblk
     exact (hA₂ n h sq S hS adm prod h3 h5 h7 h19 h31 univCond sm h223 h991 h1783 ha80 thick
       hk3 res hF no43 m8191 k10 k7 hz ne least no3 no7 low hdiv16 h43S hmod4 hhalf).trans
       ((le_max_left _ _).trans (le_max_right _ _))
