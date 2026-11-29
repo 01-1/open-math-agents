@@ -186,7 +186,7 @@ rem_value=13995; sample 14000; [[ $(cat slots_cap) = 12 ]]
 declare -A SPID=() SLOT_TICKET=() SLOT_HEADS=() SLOT_ROW=() SLOT_FAST=()
 ORDER_DIR="$ROOT/order"; mkdir -p "$ORDER_DIR"
 echo "use $expiry" > "$ROOT/base/.github/merger-review-order"
-ORDER_SEQ=0; ORDER_ROWS="$ROOT/review-rows"; ORDER_BROKEN=0; LAST_ORDER_RETRY=$NOW
+ORDER_SEQ=0; ORDER_ROWS="$ROOT/review-rows"; ORDER_ADMIT_AFTER=0; LAST_ORDER_RETRY=$NOW
 QI=0; LAST_QSAVE=$NOW; START=0; QL=()
 for (( n=1; n<=25; n++ )); do
   printf -v row '%s\t%040d\t1\turl\t2026-01-01T00:00:00Z\tsuccess\tcheck-proof #%s\t' "$n" "$n" "$n"
@@ -224,6 +224,21 @@ wait "${SPID[1]}" || true; wait "${SPID[2]}" || true
 step; [[ "$QI" = 5 && "$BUSY" = 2 ]]
 touch finish; wait
 step; finish_slot_sync wait; step; [[ "$QI" -ge 6 ]]
+wait
+# With ordering off, a failed journal write leaves the row at the cursor.
+# Restore the journal and prove an ordinary active worker has a saved row.
+rm -f "$ROOT/base/.github/merger-review-order" finish
+failed_row=$QI; normal_rows=$ORDER_ROWS
+ORDER_ROWS="$ROOT/not-a-directory/rows"; touch "$ROOT/not-a-directory"
+step
+[[ $OMA_ORDER_MODE == off && $QI == "$failed_row" && $ORDER_ADMIT_AFTER -gt "$NOW" ]]
+ORDER_ROWS=$normal_rows; NOW=$ORDER_ADMIT_AFTER; LAST_ORDER_RETRY=$NOW
+# The dispatcher runs without errexit, including when reaping a killed worker.
+source ./admit.sh || exit $?
+[[ $OMA_ORDER_MODE == off && $QI -gt "$failed_row" && $BUSY -gt 0 ]]
+IFS=$'\t' read -r queued_id _ queued_attempt _ <<< "${QL[$failed_row]}"
+[[ -s "$ORDER_ROWS/$queued_id.$queued_attempt" && -e "done/$queued_id.$queued_attempt" ]]
+touch finish; wait
 echo 'Timed worker capacity, disk limit, budget pause, expiry, and checkout retry passed.'
 
 # Two existing, idle destinations can copy at once under the timed trial.
