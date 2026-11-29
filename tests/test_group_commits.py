@@ -87,6 +87,7 @@ class GroupCommitsTest(unittest.TestCase):
         # remote and the spool redirected to this private fixture.
         functions = (ROOT / "tools/git_merge.sh").read_text().split("try_group_build() {", 1)[1]
         functions = "try_group_build() {" + functions.split("\nfor ROUND in ", 1)[0]
+        functions = functions.replace("/tmp/oma-last-group-push", '"$GITHUB_WORKSPACE/last-group-push"')
         work = root / "work_1"
         work.mkdir()
         (work / "base").symlink_to(writer, target_is_directory=True)
@@ -200,7 +201,8 @@ lead
                     hook.write_text("#!/bin/sh\nrm -f hooks/pre-receive\n"
                                     "echo 'remote detail that stays private' >&2\nexit 1\n")
                     hook.chmod(0o755)
-                env = dict(os.environ, GITHUB_WORKSPACE=str(root), Q=str(spool))
+                # These are independent pushes to a local fixture repository.
+                env = dict(os.environ, GITHUB_WORKSPACE=str(root), Q=str(spool), OMA_PUSH_GAP="0")
                 retry_marker = policy / "merger-transport-retry"
                 retry_marker.unlink(missing_ok=True)
                 if case in ("complete-pilot", "expired-pilot"):
