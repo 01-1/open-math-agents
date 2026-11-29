@@ -1,7 +1,8 @@
 import FormalConjectures.ErdosProblems.«1171»
 
 /-! # Monotonicity in the number of colors for Erdős 1171 -/
--- Credit: @steveDOTdigital
+-- Credit: @science-prince (shorter proof)
+-- The previous proof and its original credit remain in upstream history.
 
 open Ordinal Cardinal
 
@@ -12,8 +13,7 @@ lemma OMA.fewer {j k : ℕ} (hjk : j ≤ k)
     OrdinalMultiColorRamsey.{u} (ω_ 1 ^ 2) (ω_ 1 * ω) 3 j := by
   classical
   intro col
-  let embed (c : Fin (j + 1)) : Fin (k + 1) :=
-    ⟨c.val, c.isLt.trans_le (Nat.succ_le_succ hjk)⟩
+  let embed := Fin.castLE (Nat.succ_le_succ hjk)
   obtain ⟨A, hmono, htype⟩ | ⟨i, A, hmono, hcard⟩ :=
     hk fun e => embed (col e)
   · refine Or.inl ⟨A, ?_, htype⟩
@@ -27,12 +27,11 @@ lemma OMA.fewer {j k : ℕ} (hjk : j ≤ k)
         intro x hx y hy
         by_contra hxy
         have he := congrArg Fin.val (hmono x hx y hy hxy)
-        change (col s(x, y)).val = i.val + 1 at he
+        simp [embed] at he
         have hb := (col s(x, y)).isLt
         omega
-      have hsmall := hs.cardinalMk_le_one
-      rw [hcard] at hsmall
-      exact (by exact_mod_cast (by decide : ¬ (3 : ℕ) ≤ 1) : ¬ (3 : Cardinal) ≤ 1) hsmall
+      have hsmall := hcard ▸ hs.cardinalMk_le_one
+      norm_num at hsmall
     refine Or.inr ⟨⟨i.val, hi⟩, A, ?_, hcard⟩
     intro x hx y hy hxy
     have he := congrArg Fin.val (hmono x hx y hy hxy)
@@ -44,11 +43,9 @@ lemma OMA.transfer {j : ℕ} (h : OrdinalMultiColorRamsey.{u} (ω_ 1 ^ 2) (ω_ 1
   classical
   let X := ((ω_ 1 ^ 2 : Ordinal.{u})).ToType
   let Y := ((ω_ 1 ^ 2 : Ordinal.{v})).ToType
-  have hXY : Ordinal.lift.{v} (typeLT X) = Ordinal.lift.{u} (typeLT Y) := by
-    simp [X, Y, Ordinal.type_toType, pow_two]
-  obtain ⟨r⟩ : Nonempty (((· < ·) : X → X → Prop) ≃r ((· < ·) : Y → Y → Prop)) :=
-    Ordinal.lift_type_eq.{u,v,0}.mp hXY
-  let e : X ≃o Y := OrderIso.ofRelIsoLT r
+  let e : X ≃o Y := OrderIso.ofRelIsoLT <|
+    (Ordinal.lift_type_eq.{u,v,0}.mp
+      (by simp [X, Y, Ordinal.type_toType, pow_two])).some
   let img (A : Set X) : A ≃o (e '' A) :=
     { toEquiv := Equiv.Set.imageOfInjOn e A e.injective.injOn
       map_rel_iff' := e.le_iff_le }
