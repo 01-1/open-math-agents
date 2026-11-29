@@ -100,3 +100,4 @@ theorem OMA.solution : OMA.R_CramerConjecture_cramer_conjecture_variants_strict_
   · exact OMA.CraSB.key 223 227 8 (by norm_num) (by norm_num) (by norm_num) e0 e1
   · exact OMA.CraSB.key 227 229 6 (by norm_num) (by norm_num) (by norm_num) e0 e1
   · exact OMA.CraSB.key 229 233 8 (by norm_num) (by norm_num) (by norm_num) e0 e1
+
