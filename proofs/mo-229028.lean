@@ -2,6 +2,7 @@ import OMAStatements.S_mo_229028
 
 open Polynomial
 
+-- At 0 and 1/2, the geometric mean is sqrt (7/4), which exceeds p(1/4) = 21/16.
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_229028.main) := by
   intro h
   let p : ℝ[X] := 1 + X + X ^ 2
