@@ -283,3 +283,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a329512.main := by
   · rw [PowerSeries.coeff_succ_X_mul, hg, hg]
     simp only [OMA.A329512Aux.G]
     split_ifs <;> (try contradiction) <;> push_cast [Nat.cast_sub (by omega : 1 ≤ 5*n)] <;> omega
+
+-- The statement statements/oeis-a329512.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
