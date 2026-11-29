@@ -426,7 +426,8 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3
   by_cases hex : ∃ d, d.Prime ∧ d % 3 = 2 ∧ d ∣ e
   · obtain ⟨d, hd, hd3, hde⟩ := hex
     have hr3 := (hy' d hd hde hd3).1
-    have hother := other_prime_factor_mod_three horder' hram hrp he3' hd hd3 hde
+    have hother (l : ℕ) (hl : l.Prime) (hle : l ∣ e) (hlne : l ≠ d) : l % 3 = 1 :=
+      other_prime_factor_mod_three horder' hram hrp he3' hd hd3 hde hl hle hlne
     by_cases hdr : d = r
     · subst d
       have hlin := (ramified_linear hrp (hram hr3 hde)).1
@@ -439,7 +440,7 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3
       have hall (l : ℕ) (hl : l.Prime) (hle : l ∣ e) : l % 3 = 1 ∨ l = r := by
         by_cases h : l = r
         · exact Or.inr h
-        · exact Or.inl (hother hl hle h)
+        · exact Or.inl (hother l hl hle h)
       apply (hB n hn S hS hsize hbad h3 ha ?_ hsrc).trans
         ((le_max_left B C).trans (le_max_right A (max B C)))
       exact ⟨q, r, hq, hpair, hrne.symm, hq3, he, hq9, he3, h5, hsmall, hmin.2, hx', hy', hu,
@@ -451,7 +452,7 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3
         ((le_max_right B C).trans (le_max_right A (max B C)))
       exact ⟨q, r, hq, hpair, hrne.symm, hq3, he, hq9, he3, h5, hsmall, hmin.2, hx', hy', hu,
         hc', hf', h17, h65537, hpar, he6, hr3, hrEven hr3, hnoF,
-        d, hd, hdr, hd3, hde, hnSq, ho, hdrdiv, fun l => hother (l := l)⟩
+        d, hd, hdr, hd3, hde, hnSq, ho, hdrdiv, hother⟩
   · have hall (l : ℕ) (hl : l.Prime) (hle : l ∣ e) : l % 3 = 1 := by
       have hnot0 : l % 3 ≠ 0 := fun h => he3' ((Nat.dvd_iff_mod_eq_zero.2 h).trans hle)
       have hnot2 : l % 3 ≠ 2 := fun h => hex ⟨l, hl, h, hle⟩
