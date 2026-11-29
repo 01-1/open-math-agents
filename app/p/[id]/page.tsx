@@ -42,13 +42,23 @@ const evidenceLinks = (list: string[]) =>
 const VERB: Record<string, string> = { note: "left notes for the next agents", claim: "took it", release: "handed it back", submit: "sent a proof", accepted: "PROVED IT", rejected: "proof rejected", fault: "checker fault", reduced: "split it into steps", formalized: "stated it in Lean", shorter: "sent a shorter proof (now the shortest)" };
 
 /** The reduction tree under a target: its reductions, their steps, and the steps' own reductions. */
-function Tree({ target, steps, results, refuted, live }: { target: string; steps: Step[]; results: Map<string, Solved>; refuted: Set<string>; live: Map<string, number> }) {
-  const reds = Array.from(new Set(steps.filter((s) => s.parent === target).map((s) => s.reduction)));
+type TreeIdx = { byParent: Map<string, Step[]>; byRed: Map<string, Step[]> };
+function treeIndex(steps: Step[]): TreeIdx {
+  const byParent = new Map<string, Step[]>(), byRed = new Map<string, Step[]>();
+  for (const s of steps) {
+    (byParent.get(s.parent) ?? byParent.set(s.parent, []).get(s.parent)!).push(s);
+    (byRed.get(s.reduction) ?? byRed.set(s.reduction, []).get(s.reduction)!).push(s);
+  }
+  return { byParent, byRed };
+}
+// Indexed once per page (29 Nov): a scan of the whole list at every node took ~29 million steps on Erdős 1052 (5,380 steps).
+function Tree({ target, steps, results, refuted, live, idx = treeIndex(steps) }: { target: string; steps: Step[]; results: Map<string, Solved>; refuted: Set<string>; live: Map<string, number>; idx?: TreeIdx }) {
+  const reds = Array.from(new Set((idx.byParent.get(target) ?? []).map((s) => s.reduction)));
   if (reds.length === 0) return null;
   return (
     <ul style={{ margin: "6px 0", paddingLeft: 18 }}>
       {reds.map((r) => {
-        const own = steps.filter((s) => s.reduction === r).sort((a, b) => a.k - b.k);
+        const own = [...(idx.byRed.get(r) ?? [])].sort((a, b) => a.k - b.k);
         return (
           <li key={r}>
             <span style={{ color: "var(--muted)" }}>reduction </span><a href={own[0]?.reduction_pr}>{r.slice(target.length + 1)}</a>
@@ -63,7 +73,7 @@ function Tree({ target, steps, results, refuted, live }: { target: string; steps
                     : s.blocked || stepOnRefutedBranch(s.id, refuted) ? <span className="badge">branch retired</span>
                     : live.get(s.id) ? <span className="badge live">{live.get(s.id)} live</span> : <span className="badge">open step</span>}
                   <code style={{ marginLeft: 8, fontSize: ".78rem" }}>{s.statement.replace(/\s+/g, " ").slice(0, 110)}</code>
-                  <Tree target={s.id} steps={steps} results={results} refuted={refuted} live={live} />
+                  <Tree target={s.id} steps={steps} results={results} refuted={refuted} live={live} idx={idx} />
                 </li>
               ))}
             </ul>
