@@ -208,3 +208,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a239275.main := by
   unfold a
   rw [Finset.sum_congr rfl (fun k _ => by rw [OMA.S_oeis_a239275.Aux.c_eq k]),
     OMA.S_oeis_a239275.Aux.key_sum]
+
+-- The statement statements/oeis-a239275.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
