@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1
 
+/-! Forces a repeated large prime and splits the remaining exponent bound into two branches. -/
+
 -- Reduction Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H3.R1: one of the two large primes must be repeated.
 -- Credit: @jjbaloo2023. Arithmetic observation: team note #247328.
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H3_R1
@@ -65,10 +67,10 @@ theorem forced_repeated_pair {n : ℕ} {S : Finset ℕ}
   by_contra hqS
   have hp1 := simple_of_not_repeated h.2.ne' prime_123827985096961 (by decide) hP hS hpS
   have hQ : 61913992548481 ∣ n := dvd_n_of_pow_add_one (d := 1) h
-    prime_123827985096961 hP prime_Q (by decide) (by rw [hp1]; decide) (by norm_num)
+    prime_123827985096961 hP prime_Q (by decide) (by simp [hp1]) (by norm_num)
   have hq1 := simple_of_not_repeated h.2.ne' prime_Q (by decide) hQ hS hqS
   have h5471 : 5471 ∣ n := dvd_n_of_pow_add_one (d := 1) h
-    prime_Q hQ (by norm_num) (by decide) (by rw [hq1]; decide) (by norm_num)
+    prime_Q hQ (by norm_num) (by decide) (by simp [hq1]) (by norm_num)
   have hbad := (hmod 5471 (by norm_num) (by decide) (by decide) (by decide) h5471).2.2
   omega
 
