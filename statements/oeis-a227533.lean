@@ -17,6 +17,7 @@ Conventions.
 - The offset of the entry is `1`, so `n ≥ 1`.
 - Examples from the entry: `a(1) = 2` because `φ(5) = 2^2`, and `a(11) = 3` because
   `φ(13315) = 22^3` while `22^2` is not a totient.
+Re-pushed unchanged on 2026-11-29 to re-run the check that was cancelled during the repository transfer.
 -/
 
 namespace OMA.S_oeis_a227533
