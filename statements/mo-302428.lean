@@ -16,14 +16,14 @@ open Polynomial
 
 namespace OMA.S_mo_302428
 
-variable {K V ι : Type*} [Field K] [AddCommGroup V] [Module K V]
+variable {K V ι : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype ι]
 
 noncomputable local instance statementFieldDecEq : DecidableEq K := Classical.decEq K
 
-theorem main [Fintype ι]
-    (T : Module.End K V) (b : Module.Basis ι K V) (p : ι → K[X])
-    (hp : ∀ i, (p i).Monic)
-    (hlocal : ∀ i q, p i ∣ q ↔ aeval T q (b i) = 0) :
+theorem main :
+    ∀ (T : Module.End K V) (b : Module.Basis ι K V) (p : ι → K[X]),
+    (∀ i, (p i).Monic) →
+    (∀ i q, p i ∣ q ↔ aeval T q (b i) = 0) →
     minpoly K T = Finset.univ.lcm p ∧
       ((⨆ μ : K, T.eigenspace μ) = ⊤ ↔ ∀ i, (p i).Splits ∧ Squarefree (p i)) := by
   sorry
