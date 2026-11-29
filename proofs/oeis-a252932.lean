@@ -4,9 +4,6 @@ namespace OMA.S_oeis_a252932
 
 open PowerSeries
 
-
-
-
 /-- The conditions of the entry on one row v with row index i. -/
 def RA (i : ℕ) (v : Fin 2 → ℕ) : Prop :=
   (∀ j : Fin 2, i = 0 → j.val = 0 → v j = 0) ∧
@@ -572,8 +569,6 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
       if_false]
     rw [h]
     ring
-
-/-- Controls: the entry's data a(1..40). -/
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :
