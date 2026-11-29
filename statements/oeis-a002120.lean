@@ -8,9 +8,12 @@ Credit: @JensFred
 
 The source sequence has offset 1, with a(1) = 0 and a(2) = -2. To make
 the sequence a unique function on all of ℕ, this statement explicitly extends
-it by a(0) = 0. For n > 2, a(n) + a(n-2) subtracts a(n-q) for every odd prime
-q < n. This is the listed terms a(n-3), a(n-5), ..., through the largest
-prime below n. The result is (-1)^(n+1) * n when n is prime and 0 otherwise.
+it by a(0) = 0. For n > 2 the left side is
+a(n) + a(n-2) - sum_{q odd prime, q < n} a(n-q).
+It equals (-1)^(n+1) * n when n is prime and 0 otherwise.
+Every index inside the sum is positive, so the padding does not affect
+the recurrence. With the stated initial terms this recurrence reproduces
+the published values for indices 1 through 1000 (OEIS b002120.txt).
 -/
 
 namespace OMA.S_oeis_a002120
