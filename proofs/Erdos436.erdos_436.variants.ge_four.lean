@@ -1,10 +1,9 @@
 import FormalConjectures.ErdosProblems.«436»
 import Mathlib
 
--- FULL THEOREM PROOF: mathematical subproofs reused verbatim from previously merged bank.
+-- Credit: @MrSeizy
 
--- VERIFIED REDUCTION Erdos436.erdos_436.variants.ge_four.R1
-
+-- Four-term obstruction and limsup argument: Marcus Buffett, reduction R1 (f7954b5a).
 /-! Each interval of length four contains a number twice an odd integer. To
 exclude such a number choose a prime modulo which 2 is a nonpower but the
 small odd primes are powers. It suffices to use a prime divisor of the exponent.
@@ -84,9 +83,7 @@ theorem main : H1 → H2 → type_of% @Erdos436.erdos_436.variants.ge_four := by
   omega
 end OMA.R_Erdos436_erdos_436_variants_ge_four_R1
 
-
--- MERGED VERIFIED STEP Erdos436.erdos_436.variants.ge_four.R1.H1
-
+-- Quadratic prescription: OrangeHeadz, sibling R1.H1 (e30923e3).
 -- Step Erdos436.erdos_436.variants.ge_four.R1.H1: hypothesis H1 of reduction Erdos436.erdos_436.variants.ge_four.R1
 
 /-!
@@ -96,7 +93,7 @@ and `p ≡ 1 (mod q)` for every odd prime `q ≤ M`, so by quadratic reciprocity
 each such `q` is a square modulo `p`.
 -/
 
-theorem OMA.msl_closed_H1 : OMA.R_Erdos436_erdos_436_variants_ge_four_R1.H1 := by
+theorem OMA.geFourH1 : OMA.R_Erdos436_erdos_436_variants_ge_four_R1.H1 := by
   unfold OMA.R_Erdos436_erdos_436_variants_ge_four_R1.H1
   intro M B
   have hPodd : Odd (∏ q ∈ (Finset.range (M + 1)).filter (fun q => q.Prime ∧ Odd q), q) :=
@@ -154,9 +151,7 @@ theorem OMA.msl_closed_H1 : OMA.R_Erdos436_erdos_436_variants_ge_four_R1.H1 := b
       (ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega : p % 4 = 1) hq2).mpr hsq
     exact ⟨r, by rw [sq, ← hr]⟩
 
-
--- MERGED VERIFIED STEP Erdos436.erdos_436.variants.ge_four.R1.H2
-
+-- Odd prime prescription: Marcus Buffett, sibling R1.H2 (b4688a0e).
 /-! Prime-ideal Dirichlet sums from the Dedekind zeta pole and Euler product.
 Adapted from Chris Birkbeck, Riccardo Brasca and the contributors to
 CBirkbeck/chebotarev-density, revision
@@ -409,27 +404,6 @@ lemma norm_absNorm_cpow_neg_lt_one {s : ℂ} (hs : 1 < s.re)
   have h2 : 2 ≤ Ideal.absNorm 𝔭.1 := by lia
   rw [Complex.norm_natCast_cpow_of_pos (by lia), Complex.neg_re]
   exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast h2.trans_lt' one_lt_two) (by linarith)
-
-theorem prod_eulerFactor_eq_tsum_exponentVector {s : ℂ} (hs : 1 < s.re)
-    (S : Finset {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥}) :
-    (∏ 𝔭 ∈ S, (1 - (Ideal.absNorm 𝔭.1 : ℂ) ^ (-s))⁻¹) =
-      ∑' e : S →₀ ℕ, ∏ 𝔭 ∈ S.attach, (Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-(e 𝔭 : ℂ) * s) := by
-  classical
-  have hg : ∀ 𝔭 : {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥},
-      ‖(Ideal.absNorm 𝔭.1 : ℂ) ^ (-s)‖ < 1 := norm_absNorm_cpow_neg_lt_one L hs
-  have hHS := (finsetGeometricProd_summable_and_hasSum
-    (fun 𝔭 : {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} ↦ (Ideal.absNorm 𝔭.1 : ℂ) ^ (-s)) hg S).2
-  have hrw : ∀ e : S → ℕ,
-      (∏ 𝔭 ∈ S.attach, ((Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-s)) ^ e 𝔭) =
-        ∏ 𝔭 ∈ S.attach, (Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-(e 𝔭 : ℂ) * s) := fun e ↦
-    Finset.prod_congr rfl fun 𝔭 _ ↦ by
-      rw [← Complex.cpow_nat_mul]
-      ring_nf
-  rw [← hHS.tsum_eq, ← (Finsupp.equivFunOnFinite (α := S) (M := ℕ)).tsum_eq
-    (fun e : S → ℕ ↦ ∏ 𝔭 ∈ S.attach, ((Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-s)) ^ e 𝔭)]
-  refine tsum_congr fun e ↦ ?_
-  simp only [Finsupp.equivFunOnFinite_apply]
-  rw [hrw]
 
 theorem absNorm_prod_pow_of_primeIdeal
     (S : Finset {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥}) (e : S → ℕ) :
@@ -745,34 +719,6 @@ theorem dedekindZeta_eq_tprod_primeIdeal {s : ℂ} (hs : 1 < s.re) :
   simp only [one_mul] at hw
   exact (hw.trans (hasSum_nonzeroIdeal_absNorm_cpow L hs).tsum_eq).symm
 
-theorem dedekindZeta_re_pos_of_one_lt (s : ℝ) (hs : 1 < s) :
-    0 < (NumberField.dedekindZeta L (s : ℂ)).re := by
-  have hs' : (1 : ℝ) < ((s : ℂ)).re := by simpa using hs
-  set g : ℕ → ℝ := fun n ↦ (idealNormMultiplicity L n : ℝ) * (n : ℝ) ^ (-s) with hg
-  have key : ∀ n : ℕ,
-      (idealNormMultiplicity L n : ℂ) * (n : ℂ) ^ (-(s : ℂ)) = ((g n : ℝ) : ℂ) := by
-    intro n
-    have hcast : ((n : ℝ) ^ (-s) : ℝ) = ((n : ℂ) ^ (-(s : ℂ))) := by
-      rw [Complex.ofReal_cpow (Nat.cast_nonneg n) (-s)]
-      norm_cast
-    rw [hg]
-    push_cast [hcast]
-    ring
-  have hsumC : Summable
-      fun n : ℕ ↦ (idealNormMultiplicity L n : ℂ) * (n : ℂ) ^ (-(s : ℂ)) :=
-    (summable_idealNormMultiplicity_mul_cpow_neg L hs').of_norm
-  have hsumR : Summable g := Complex.summable_ofReal.mp (by simpa only [key] using hsumC)
-  have hre : (NumberField.dedekindZeta L (s : ℂ)).re = ∑' n : ℕ, g n := by
-    rw [dedekindZeta_eq_tsum_idealNormMultiplicity L hs']
-    simp_rw [key]
-    rw [Complex.re_tsum (by simpa only [key] using hsumC)]
-    simp
-  rw [hre]
-  refine hsumR.tsum_pos (fun n ↦ ?_) 1 ?_
-  · exact mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-  · rw [hg]
-    simp [idealNormMultiplicity_one]
-
 end NumberFieldEulerProduct
 
 end Chebotarev
@@ -810,28 +756,6 @@ theorem summable_prime_absNorm_rpow (S : Set (Ideal (𝓞 K))) {s : ℝ} (hs : 1
     fun a b hab ↦ Subtype.ext (Subtype.mk_eq_mk.mp hab)
   exact ((summable_nonzeroIdeal_absNorm_rpow hs).comp_injective hi).congr fun _ ↦ rfl
 
-private theorem primeIdealZetaSum_nonneg (S : Set (Ideal (𝓞 K))) (s : ℝ) :
-    0 ≤ primeIdealZetaSum S s :=
-  tsum_nonneg fun _ ↦ by positivity
-
-private theorem primeIdealZetaSum_le_univ {s : ℝ} (hs : 1 < s) :
-    primeIdealZetaSum S s ≤ primeIdealZetaSum (univ : Set (Ideal (𝓞 K))) s := by
-  rw [primeIdealZetaSum_def, primeIdealZetaSum_def]
-  refine (summable_prime_absNorm_rpow S hs).tsum_le_tsum_of_inj
-    (fun 𝔭 ↦ ⟨𝔭.1, ⟨mem_univ _, 𝔭.2.2.1, 𝔭.2.2.2⟩⟩)
-    (fun a b hab ↦ Subtype.ext (Subtype.mk_eq_mk.mp hab))
-    (fun c _ ↦ Real.rpow_nonneg (Nat.cast_nonneg _) _)
-    (fun 𝔭 ↦ le_of_eq rfl) (summable_prime_absNorm_rpow (univ : Set (Ideal (𝓞 K))) hs)
-
-theorem primeIdealZetaSum_le_of_subset {T : Set (Ideal (𝓞 K))} (hST : S ⊆ T) {s : ℝ} (hs : 1 < s) :
-    primeIdealZetaSum S s ≤ primeIdealZetaSum T s := by
-  rw [primeIdealZetaSum_def, primeIdealZetaSum_def]
-  refine (summable_prime_absNorm_rpow S hs).tsum_le_tsum_of_inj
-    (fun 𝔭 ↦ ⟨𝔭.1, hST 𝔭.2.1, 𝔭.2.2.1, 𝔭.2.2.2⟩)
-    (fun a b hab ↦ Subtype.ext (Subtype.mk_eq_mk.mp hab))
-    (fun c _ ↦ Real.rpow_nonneg (Nat.cast_nonneg _) _)
-    (fun _ ↦ le_rfl) (summable_prime_absNorm_rpow T hs)
-
 theorem primeIdealZetaSum_union_of_disjoint {T : Set (Ideal (𝓞 K))} (hDisj : Disjoint S T) {s : ℝ}
     (hs : 1 < s) :
     primeIdealZetaSum (S ∪ T) s = primeIdealZetaSum S s + primeIdealZetaSum T s := by
@@ -859,31 +783,6 @@ theorem primeIdealZetaSum_empty (s : ℝ) : primeIdealZetaSum (∅ : Set (Ideal 
   have : IsEmpty {𝔭 : Ideal (𝓞 K) // 𝔭 ∈ (∅ : Set (Ideal (𝓞 K))) ∧ 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} :=
     ⟨fun x ↦ x.2.1⟩
   rw [primeIdealZetaSum_def, tsum_empty]
-
-theorem primeIdealZetaSum_biUnion_of_pairwiseDisjoint {ι : Type*} (t : Finset ι)
-    (g : ι → Set (Ideal (𝓞 K))) (hg : (t : Set ι).PairwiseDisjoint g) {s : ℝ} (hs : 1 < s) :
-    primeIdealZetaSum (⋃ i ∈ t, g i) s = ∑ i ∈ t, primeIdealZetaSum (g i) s := by
-  classical
-  induction t using Finset.induction with
-  | empty => simp [primeIdealZetaSum_empty]
-  | insert a t ha ih =>
-      have hdisj : Disjoint (g a) (⋃ i ∈ t, g i) :=
-        disjoint_iUnion₂_right.2 fun i hi ↦
-          hg (Finset.mem_insert_self a t) (Finset.mem_insert_of_mem hi)
-            (fun h ↦ ha (h ▸ hi))
-      rw [Finset.set_biUnion_insert, primeIdealZetaSum_union_of_disjoint hdisj hs,
-        Finset.sum_insert ha, ih (hg.subset (Finset.coe_subset.mpr (Finset.subset_insert a t)))]
-
-theorem primeIdealZetaSum_eq_univ_of_forall_prime_mem
-    (hS : ∀ 𝔭 : Ideal (𝓞 K), 𝔭.IsPrime → 𝔭 ≠ ⊥ → 𝔭 ∈ S) (s : ℝ) :
-    primeIdealZetaSum S s = primeIdealZetaSum (univ : Set (Ideal (𝓞 K))) s := by
-  let e : {𝔭 : Ideal (𝓞 K) // 𝔭 ∈ S ∧ 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} ≃
-      {𝔭 : Ideal (𝓞 K) // 𝔭 ∈ (univ : Set (Ideal (𝓞 K))) ∧ 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} :=
-    Equiv.subtypeEquivRight fun 𝔭 ↦
-      ⟨fun h ↦ ⟨mem_univ _, h.2⟩, fun h ↦ ⟨hS 𝔭 h.2.1 h.2.2, h.2⟩⟩
-  rw [primeIdealZetaSum_def, primeIdealZetaSum_def,
-    ← e.tsum_eq (fun 𝔭 ↦ (Ideal.absNorm (𝔭.1 : Ideal (𝓞 K)) : ℝ) ^ (-s))]
-  rfl
 
 variable (K)
 
@@ -1108,16 +1007,6 @@ theorem primeIdealZetaSum_univ_tendsto_log :
     (primeIdealZetaSum (univ : Set (Ideal (𝓞 K))))
     (primeIdealZetaSum_le_log_plus_bounded K)
     (log_minus_bounded_le_primeIdealZetaSum K)
-
-theorem primeIdealZetaSum_univ_tendsto_atTop :
-    Tendsto (primeIdealZetaSum (univ : Set (Ideal (𝓞 K)))) (𝓝[>] 1) atTop := by
-  have hL := tendsto_log_one_div_sub_one_atTop
-  have hhalf : Tendsto (fun s : ℝ ↦ (1 / 2 : ℝ) * Real.log (1 / (s - 1))) (𝓝[>] 1) atTop :=
-    hL.const_mul_atTop (by norm_num)
-  refine tendsto_atTop_mono' _ ?_ hhalf
-  filter_upwards [(primeIdealZetaSum_univ_tendsto_log K).eventually
-      (Ioi_mem_nhds (show (1 / 2 : ℝ) < 1 by norm_num)), hL.eventually_gt_atTop 0] with s hs hpos
-  exact ((lt_div_iff₀ hpos).mp (mem_Ioi.mp hs)).le
 
 end Chebotarev
 end
@@ -1975,7 +1864,7 @@ lemma criterion (p k : ℕ) (hp : p.Prime) (hk : k ∣ p-1) (hk0 : 0<k)
     exact congrArg (fun x : (ZMod p)ˣ => (x : ZMod p)) he
 
 
-theorem OMA.msl_closed_H2 : OMA.R_Erdos436_erdos_436_variants_ge_four_R1.H2 := by
+theorem OMA.geFourH2 : OMA.R_Erdos436_erdos_436_variants_ge_four_R1.H2 := by
   classical
   intro k hk _ M B
   let v (q:ℕ) := if q=2 then 1 else 0
@@ -1996,7 +1885,5 @@ theorem OMA.msl_closed_H2 : OMA.R_Erdos436_erdos_436_variants_ge_four_R1.H2 := b
     have qne : q≠2 := by rintro rfl; norm_num at oddq
     simpa [v,qne] using f
 
-
-
-theorem OMA.solution : type_of% @Erdos436.erdos_436.variants.ge_four := by
-  exact OMA.R_Erdos436_erdos_436_variants_ge_four_R1.main OMA.msl_closed_H1 OMA.msl_closed_H2
+theorem OMA.solution : type_of% @Erdos436.erdos_436.variants.ge_four :=
+  OMA.R_Erdos436_erdos_436_variants_ge_four_R1.main OMA.geFourH1 OMA.geFourH2

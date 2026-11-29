@@ -76,30 +76,25 @@ lemma exists_tree {α : Type*} (G : SimpleGraph α) (hconn : G.Connected) (u v w
     intro x y hxy hr
     rw [SimpleGraph.fromRel_adj] at hxy
     have huu : ¬ G.Adj u u := G.irrefl
-    have hvv : ¬ G.Adj v v := G.irrefl
     have hvu : ¬ G.Adj v u := fun h => huv h.symm
     obtain ⟨hne, (⟨rfl, h1⟩ | ⟨rfl, h1, h2⟩) | (⟨rfl, h1⟩ | ⟨rfl, h1, h2⟩)⟩ := hxy
-    · have hyx : y ≠ x := fun h => hne h.symm
-      simp [hyx, h1] at hr
+    · simp [hne.symm, h1] at hr
     · by_cases hxu : x = u
       · subst hxu
-        have hyx : y ≠ x := fun h => hne h.symm
-        simp [hyx, h1] at hr
+        simp [hne.symm, h1] at hr
       · by_cases hy : G.Adj u y
         · rcases h2 with h2 | h2
           · exact absurd hy h2
           · simp [huv, h2]
         · have hyu : y ≠ u := by rintro rfl; exact hvu h1
-          have hyx : y ≠ x := fun h => hne h.symm
-          simp [hxu, huv, hy, hyu, hyx] at hr
+          simp [hxu, huv, hy, hyu, hne.symm] at hr
     · simp [h1]
     · by_cases hx : G.Adj u x
       · have hxu : x ≠ u := by rintro rfl; exact huu hx
         by_cases hyu : y = u
         · simp [hx, hyu]
         · simp [hx, hxu, hyu, huv] at hr
-      · have hxy : x ≠ y := hne
-        simp [hx, hxy]
+      · simp [hx, hne]
   obtain ⟨T, hHT, hTG, hT⟩ := hconn.exists_isTree_le_of_le_of_isAcyclic hHG hHac
   refine ⟨T, hTG, hT, fun y hy => hHT ?_, fun y hy hy' => hHT ?_⟩
   · rw [SimpleGraph.fromRel_adj]
@@ -113,6 +108,9 @@ lemma sum_degree_le_leaves {α : Type*} [Fintype α] [DecidableEq α] [Nontrivia
     (T : SimpleGraph α) [DecidableRel T.Adj] (hT : T.IsTree) (S : Finset α) :
     (∑ x ∈ S, ((T.degree x : ℤ) - 2)) + 2 ≤
       ((Finset.univ.filter fun x => T.degree x = 1).card : ℤ) := by
+  let f (x : α) : ℤ := (T.degree x : ℤ) - 2
+  let g (x : α) : ℤ := if T.degree x = 1 then 1 else 0
+  change (∑ x ∈ S, f x) + 2 ≤ _
   have hsum : (∑ x, (T.degree x : ℤ)) = 2 * (Fintype.card α : ℤ) - 2 := by
     have h1 := T.sum_degrees_eq_twice_card_edges
     have h2 := hT.card_edgeFinset
@@ -120,30 +118,24 @@ lemma sum_degree_le_leaves {α : Type*} [Fintype α] [DecidableEq α] [Nontrivia
     have h4 : ((∑ x, T.degree x : ℕ) : ℤ) + 2 = 2 * (Fintype.card α : ℤ) := by exact_mod_cast h3
     rw [Nat.cast_sum] at h4
     linarith
-  have hpos : ∀ x, 1 ≤ T.degree x := fun x =>
-    hT.connected.preconnected.degree_pos_of_nontrivial x
-  have hcard : ((Finset.univ.filter fun x => T.degree x = 1).card : ℤ) =
-      ∑ x, (if T.degree x = 1 then (1 : ℤ) else 0) := by
+  have htotal : ∑ x, f x = -2 := by
+    simp [f, Finset.sum_sub_distrib, hsum, Finset.sum_const]
+    omega
+  have hcard : ((Finset.univ.filter fun x => T.degree x = 1).card : ℤ) = ∑ x, g x := by
     rw [Finset.card_filter]
     push_cast
     rfl
-  have hnn : ∀ x, 0 ≤ ((T.degree x : ℤ) - 2) + (if T.degree x = 1 then (1 : ℤ) else 0) := by
-    intro x
-    have := hpos x
-    split_ifs with h <;> omega
-  have h4 : ∑ x ∈ S, (((T.degree x : ℤ) - 2) + (if T.degree x = 1 then (1 : ℤ) else 0)) ≤
-      ∑ x, (((T.degree x : ℤ) - 2) + (if T.degree x = 1 then (1 : ℤ) else 0)) :=
+  have hnn (x : α) : 0 ≤ f x + g x := by
+    have := hT.connected.preconnected.degree_pos_of_nontrivial x
+    simp only [f, g]
+    split_ifs <;> omega
+  have hsub : (∑ x ∈ S, (f x + g x)) ≤ ∑ x, (f x + g x) :=
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ S) (fun x _ _ => hnn x)
-  have h5 : ∑ x ∈ S, ((T.degree x : ℤ) - 2) ≤
-      ∑ x ∈ S, (((T.degree x : ℤ) - 2) + (if T.degree x = 1 then (1 : ℤ) else 0)) :=
-    Finset.sum_le_sum (fun x _ => by split_ifs <;> omega)
-  have h6 : ∑ x, (((T.degree x : ℤ) - 2) + (if T.degree x = 1 then (1 : ℤ) else 0)) =
-      (2 * (Fintype.card α : ℤ) - 2) - 2 * Fintype.card α +
-        ((Finset.univ.filter fun x => T.degree x = 1).card : ℤ) := by
-    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, hsum, hcard]
-    simp [Finset.sum_const, Finset.card_univ]
-    ring
-  linarith
+  have hsmall : (∑ x ∈ S, f x) ≤ ∑ x ∈ S, (f x + g x) :=
+    Finset.sum_le_sum (fun x _ => by simp only [g]; split_ifs <;> omega)
+  have h := hsmall.trans hsub
+  simp only [Finset.sum_add_distrib, htotal, ← hcard] at h
+  omega
 
 /-- The number of leaves of a spanning tree of `G` is at most `Ls G`. -/
 lemma leaves_le_Ls {α : Type*} [Fintype α] [DecidableEq α] (G : SimpleGraph α)
@@ -161,24 +153,7 @@ lemma leaves_le_Ls {α : Type*} [Fintype α] [DecidableEq α] (G : SimpleGraph �
         { toEquiv := Equiv.Set.univ α
           map_rel_iff' := Iff.rfl }
       exact e.isTree_iff.2 hT
-    · show ((Finset.filter (fun v => (SimpleGraph.toSubgraph T hTG).degree v = 1)
-        (SimpleGraph.toSubgraph T hTG).verts.toFinset).card : ℝ) = _
-      congr 1
-      apply Finset.card_bij (fun x _ => x)
-      · intro x hx
-        rw [Finset.mem_filter] at hx ⊢
-        refine ⟨Finset.mem_univ x, ?_⟩
-        rw [← hx.2]
-        exact (SimpleGraph.degree_toSubgraph G T hTG).symm
-      · intro x _ y _ h
-        exact h
-      · intro x hx
-        rw [Finset.mem_filter] at hx
-        refine ⟨x, ?_, rfl⟩
-        rw [Finset.mem_filter]
-        refine ⟨Set.mem_toFinset.2 (Set.mem_univ x), ?_⟩
-        rw [← hx.2]
-        exact SimpleGraph.degree_toSubgraph G T hTG
+    · simp [SimpleGraph.degree_toSubgraph]
 
 end OMAConjecture4
 
@@ -213,8 +188,7 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture4.conjecture4
     rw [Finset.card_insert_of_notMem (by simp [huw])] at c2
     have c3 := Finset.card_sdiff_add_card (G.neighborFinset v) (G.neighborFinset u)
     rw [Finset.union_comm] at c3
-    rw [T.card_neighborFinset_eq_degree u] at c1
-    rw [T.card_neighborFinset_eq_degree v] at c2
+    simp only [T.card_neighborFinset_eq_degree] at c1 c2
     have hNG : NG G ≤ ((G.neighborFinset u ∪ G.neighborFinset v).card : ℝ) := by
       have hmem : s(u, v) ∈ (Gᶜ).edgeFinset := by
         rw [mem_edgeFinset, mem_edgeSet, compl_adj]
@@ -246,10 +220,7 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.GraphConjecture4.conjecture4
     have c1 := Finset.card_le_card hu'
     rw [Finset.card_erase_of_mem (Finset.mem_univ u), Finset.card_univ,
       T.card_neighborFinset_eq_degree u] at c1
-    have hNG : NG G = (Fintype.card α : ℝ) := by
-      unfold NG
-      simp only
-      rw [dif_neg hne]
+    have hNG : NG G = (Fintype.card α : ℝ) := by simp [NG, hne]
     have hk : (Fintype.card α : ℤ) - 1 ≤
         ((Finset.univ.filter fun x => T.degree x = 1).card : ℤ) := by
       omega
