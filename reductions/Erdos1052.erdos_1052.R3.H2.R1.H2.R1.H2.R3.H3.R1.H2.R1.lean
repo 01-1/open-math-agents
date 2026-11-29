@@ -691,7 +691,8 @@ private theorem four_simple_roster {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have hForm : (1 + 1 / (2 : ℚ) ^ padicValNat 2 n) * (896 / 455 : ℚ) *
       (∏ p ∈ P, (1 + 1 / (p : ℚ) ^ n.factorization p)) = 2 := by
     rw [← hSplit, mul_comm (∏ p ∈ P, w p) (∏ p ∈ D, w p), hDprod, ← mul_assoc] at hTwo
-    simpa only [w, h2e] using hTwo
+    have hcast : ((2 : ℕ) : ℚ) = 2 := by norm_num
+    simpa only [w, h2e, hcast] using hTwo
   have hEleven := eleven_exponent_two odd_prime_square_product_le ha hP hForm
     (Nat.even_iff.mpr he11) (Nat.even_iff.mpr he17) (Nat.even_iff.mpr he23) hC
   have h61 : n.factorization 61 ≠ 1 := by
