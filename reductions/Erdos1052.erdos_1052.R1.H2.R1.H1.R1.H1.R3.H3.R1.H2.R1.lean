@@ -937,18 +937,18 @@ private theorem balance_above_three {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n
   have hthree : p ≠ 3 := by simpa using (Finset.mem_filter.mp hp).2
   exact ⟨pr, by have := pr.two_le; omega⟩
 
-section
-variable {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+private theorem exclude64 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
       (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
       (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
-      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1))
-
-private theorem exclude64 (hm : e % (2*64) = 64) : False := by
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*64) = 64) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h1716841910146256242328924544641 := start 1716841910146256242328924544641 64 primeCert1716841910146256242328924544641 (by decide) (residue_div 1716841910146256242328924544641 2 3 64 (by decide) (by decide +kernel) (by decide +kernel)) hm
   exact square 1716841910146256242328924544641 7 (by norm_num : Nat.Prime 7) (by decide) h1716841910146256242328924544641 (by decide)
 
-private theorem exclude128 (hm : e % (2*128) = 128) : False := by
+private theorem exclude128 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*128) = 128) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h275201 := start 275201 128 primeCert275201 (by decide) (residue_div 275201 2 3 128 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h15289 := step 275201 15289 (by norm_num : Nat.Prime 15289) (by decide) h275201 (by decide)
@@ -956,13 +956,19 @@ private theorem exclude128 (hm : e % (2*128) = 128) : False := by
   have h43 := step 257 43 (by norm_num : Nat.Prime 43) (by decide) h257 (by decide)
   exact collide 15289 43 11 (by norm_num : Nat.Prime 11) (by decide) h15289 h43 (by decide) (by decide) (by decide)
 
-private theorem exclude256 (hm : e % (2*256) = 256) : False := by
+private theorem exclude256 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*256) = 256) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h12289 := start 12289 256 (by norm_num : Nat.Prime 12289) (by decide) (residue_div 12289 3 3 256 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h1229 := step 12289 1229 (by norm_num : Nat.Prime 1229) (by decide) h12289 (by decide)
   exact collide 12289 1229 5 (by norm_num : Nat.Prime 5) (by decide) h12289 h1229 (by decide) (by decide) (by decide)
 
-private theorem exclude512 (hm : e % (2*512) = 512) : False := by
+private theorem exclude512 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*512) = 512) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h22320686081 := start 22320686081 512 primeCert22320686081 (by decide) (residue_div 22320686081 3 3 512 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h134382593 := start 134382593 512 primeCert134382593 (by decide) (residue_div 134382593 3 3 512 (by decide) (by decide +kernel) (by decide +kernel)) hm
@@ -971,7 +977,10 @@ private theorem exclude512 (hm : e % (2*512) = 512) : False := by
   have h173 := step 134382593 173 (by norm_num : Nat.Prime 173) (by decide) h134382593 (by decide)
   exact collide 6959 173 29 (by norm_num : Nat.Prime 29) (by decide) h6959 h173 (by decide) (by decide) (by decide)
 
-private theorem exclude1024 (hm : e % (2*1024) = 1024) : False := by
+private theorem exclude1024 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*1024) = 1024) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h59393 := start 59393 1024 (by norm_num : Nat.Prime 59393) (by decide) (residue_div 59393 3 3 1024 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h521 := step 59393 521 (by norm_num : Nat.Prime 521) (by decide) h59393 (by decide)
@@ -979,34 +988,49 @@ private theorem exclude1024 (hm : e % (2*1024) = 1024) : False := by
   have h19 := step 59393 19 (by norm_num : Nat.Prime 19) (by decide) h59393 (by decide)
   exact collide 29 19 5 (by norm_num : Nat.Prime 5) (by decide) h29 h19 (by decide) (by decide) (by decide)
 
-private theorem exclude2048 (hm : e % (2*2048) = 2048) : False := by
+private theorem exclude2048 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*2048) = 2048) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h790529 := start 790529 2048 primeCert790529 (by decide) (residue_div 790529 3 3 2048 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h2027 := step 790529 2027 (by norm_num : Nat.Prime 2027) (by decide) h790529 (by decide)
   exact square 2027 13 (by norm_num : Nat.Prime 13) (by decide) h2027 (by decide)
 
-private theorem exclude8192 (hm : e % (2*8192) = 8192) : False := by
+private theorem exclude8192 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*8192) = 8192) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h8468256208273409 := start 8468256208273409 8192 primeCert8468256208273409 (by decide) (residue_div 8468256208273409 4 3 8192 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h141481 := step 8468256208273409 141481 (by norm_num : Nat.Prime 141481) (by decide) h8468256208273409 (by decide)
   have h109 := step 141481 109 (by norm_num : Nat.Prime 109) (by decide) h141481 (by decide)
   exact collide 8468256208273409 109 5 (by norm_num : Nat.Prime 5) (by decide) h8468256208273409 h109 (by decide) (by decide) (by decide)
 
-private theorem exclude12288 (hm : e % (2*12288) = 12288) : False := by
+private theorem exclude12288 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*12288) = 12288) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h32686081 := start 32686081 12288 primeCert32686081 (by decide) (residue_div 32686081 4 3 12288 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h4969 := step 32686081 4969 (by norm_num : Nat.Prime 4969) (by decide) h32686081 (by decide)
   have h13 := step 32686081 13 (by norm_num : Nat.Prime 13) (by decide) h32686081 (by decide)
   exact collide 4969 13 7 (by norm_num : Nat.Prime 7) (by decide) h4969 h13 (by decide) (by decide) (by decide)
 
-private theorem exclude16384 (hm : e % (2*16384) = 16384) : False := by
+private theorem exclude16384 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*16384) = 16384) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h7814629721992554719390301061121 := start 7814629721992554719390301061121 16384 primeCert7814629721992554719390301061121 (by decide) (residue_div 7814629721992554719390301061121 4 3 16384 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h395610960829107138569 := step 7814629721992554719390301061121 395610960829107138569 primeCert395610960829107138569 (by decide) h7814629721992554719390301061121 (by decide)
   have h4049471 := step 7814629721992554719390301061121 4049471 primeCert4049471 (by decide) h7814629721992554719390301061121 (by decide)
   exact collide 395610960829107138569 4049471 7 (by norm_num : Nat.Prime 7) (by decide) h395610960829107138569 h4049471 (by decide) (by decide) (by decide)
 
-private theorem exclude20480 (hm : e % (2*20480) = 20480) : False := by
+private theorem exclude20480 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*20480) = 20480) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h40961 := start 40961 20480 (by norm_num : Nat.Prime 40961) (by decide) (residue_div 40961 4 3 20480 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h6827 := step 40961 6827 (by norm_num : Nat.Prime 6827) (by decide) h40961 (by decide)
@@ -1014,83 +1038,122 @@ private theorem exclude20480 (hm : e % (2*20480) = 20480) : False := by
   have h19 := step 569 19 (by norm_num : Nat.Prime 19) (by decide) h569 (by decide)
   exact collide 569 19 5 (by norm_num : Nat.Prime 5) (by decide) h569 h19 (by decide) (by decide) (by decide)
 
-private theorem exclude28672 (hm : e % (2*28672) = 28672) : False := by
+private theorem exclude28672 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*28672) = 28672) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h1376257 := start 1376257 28672 primeCert1376257 (by decide) (residue_div 1376257 4 3 28672 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h1231 := step 1376257 1231 (by norm_num : Nat.Prime 1231) (by decide) h1376257 (by decide)
   have h43 := step 1376257 43 (by norm_num : Nat.Prime 43) (by decide) h1376257 (by decide)
   exact collide 1231 43 11 (by norm_num : Nat.Prime 11) (by decide) h1231 h43 (by decide) (by decide) (by decide)
 
-private theorem exclude32768 (hm : e % (2*32768) = 32768) : False := by
+private theorem exclude32768 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*32768) = 32768) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h786433 := start 786433 32768 primeCert786433 (by decide) (residue_div 786433 4 3 32768 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h65537 := start 65537 32768 (by norm_num : Nat.Prime 65537) (by decide) (residue_div 65537 4 3 32768 (by decide) (by decide +kernel) (by decide +kernel)) hm
   exact collide 786433 65537 11 (by norm_num : Nat.Prime 11) (by decide) h786433 h65537 (by decide) (by decide) (by decide)
 
-private theorem exclude77824 (hm : e % (2*77824) = 77824) : False := by
+private theorem exclude77824 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*77824) = 77824) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h57901057 := start 57901057 77824 primeCert57901057 (by decide) (residue_div 57901057 5 3 77824 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h659 := step 57901057 659 (by norm_num : Nat.Prime 659) (by decide) h57901057 (by decide)
   have h197 := step 57901057 197 (by norm_num : Nat.Prime 197) (by decide) h57901057 (by decide)
   exact collide 659 197 11 (by norm_num : Nat.Prime 11) (by decide) h659 h197 (by decide) (by decide) (by decide)
 
-private theorem exclude94208 (hm : e % (2*94208) = 94208) : False := by
+private theorem exclude94208 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*94208) = 94208) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h188417 := start 188417 94208 primeCert188417 (by decide) (residue_div 188417 5 3 94208 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h1013 := step 188417 1013 (by norm_num : Nat.Prime 1013) (by decide) h188417 (by decide)
   exact square 1013 13 (by norm_num : Nat.Prime 13) (by decide) h1013 (by decide)
 
-private theorem exclude126976 (hm : e % (2*126976) = 126976) : False := by
+private theorem exclude126976 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*126976) = 126976) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h45457409 := start 45457409 126976 primeCert45457409 (by decide) (residue_div 45457409 5 3 126976 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h569 := step 45457409 569 (by norm_num : Nat.Prime 569) (by decide) h45457409 (by decide)
   exact collide 45457409 569 5 (by norm_num : Nat.Prime 5) (by decide) h45457409 h569 (by decide) (by decide) (by decide)
 
-private theorem exclude151552 (hm : e % (2*151552) = 151552) : False := by
+private theorem exclude151552 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*151552) = 151552) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h150945793 := start 150945793 151552 primeCert150945793 (by decide) (residue_div 150945793 5 3 151552 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h75472897 := step 150945793 75472897 primeCert75472897 (by decide) h150945793 (by decide)
   exact square 75472897 6143 (by norm_num : Nat.Prime 6143) (by decide) h75472897 (by decide)
 
-private theorem exclude176128 (hm : e % (2*176128) = 176128) : False := by
+private theorem exclude176128 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*176128) = 176128) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h31703041 := start 31703041 176128 primeCert31703041 (by decide) (residue_div 31703041 5 3 176128 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h37123 := step 31703041 37123 (by norm_num : Nat.Prime 37123) (by decide) h31703041 (by decide)
   have h9281 := step 37123 9281 (by norm_num : Nat.Prime 9281) (by decide) h37123 (by decide)
   exact collide 31703041 9281 7 (by norm_num : Nat.Prime 7) (by decide) h31703041 h9281 (by decide) (by decide) (by decide)
 
-private theorem exclude192512 (hm : e % (2*192512) = 192512) : False := by
+private theorem exclude192512 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*192512) = 192512) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h87785473 := start 87785473 192512 primeCert87785473 (by decide) (residue_div 87785473 5 3 192512 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h6270391 := step 87785473 6270391 primeCert6270391 (by decide) h87785473 (by decide)
   have h783799 := step 6270391 783799 primeCert783799 (by decide) h6270391 (by decide)
   exact square 783799 5 (by norm_num : Nat.Prime 5) (by decide) h783799 (by decide)
 
-private theorem exclude438272 (hm : e % (2*438272) = 438272) : False := by
+private theorem exclude438272 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*438272) = 438272) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h21913601 := start 21913601 438272 primeCert21913601 (by decide) (residue_div 21913601 5 3 438272 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h13477 := step 21913601 13477 (by norm_num : Nat.Prime 13477) (by decide) h21913601 (by decide)
   have h293 := step 13477 293 (by norm_num : Nat.Prime 293) (by decide) h13477 (by decide)
   exact square 293 7 (by norm_num : Nat.Prime 7) (by decide) h293 (by decide)
 
-private theorem exclude446464 (hm : e % (2*446464) = 446464) : False := by
+private theorem exclude446464 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*446464) = 446464) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h4464641 := start 4464641 446464 primeCert4464641 (by decide) (residue_div 4464641 5 3 446464 (by decide) (by decide +kernel) (by decide +kernel)) hm
   exact square 4464641 13 (by norm_num : Nat.Prime 13) (by decide) h4464641 (by decide)
 
-private theorem exclude495616 (hm : e % (2*495616) = 495616) : False := by
+private theorem exclude495616 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*495616) = 495616) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h28745729 := start 28745729 495616 primeCert28745729 (by decide) (residue_div 28745729 5 3 495616 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h311 := step 28745729 311 (by norm_num : Nat.Prime 311) (by decide) h28745729 (by decide)
   exact collide 28745729 311 13 (by norm_num : Nat.Prime 13) (by decide) h28745729 h311 (by decide) (by decide) (by decide)
 
-private theorem exclude524288 (hm : e % (2*524288) = 524288) : False := by
+private theorem exclude524288 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*524288) = 524288) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h13631489 := start 13631489 524288 primeCert13631489 (by decide) (residue_div 13631489 5 3 524288 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h16829 := step 13631489 16829 (by norm_num : Nat.Prime 16829) (by decide) h13631489 (by decide)
   exact collide 13631489 16829 5 (by norm_num : Nat.Prime 5) (by decide) h13631489 h16829 (by decide) (by decide) (by decide)
 
-private theorem exclude585728 (hm : e % (2*585728) = 585728) : False := by
+private theorem exclude585728 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*585728) = 585728) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h84344833 := start 84344833 585728 primeCert84344833 (by decide) (residue_div 84344833 5 3 585728 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h13183 := step 84344833 13183 (by norm_num : Nat.Prime 13183) (by decide) h84344833 (by decide)
@@ -1098,19 +1161,28 @@ private theorem exclude585728 (hm : e % (2*585728) = 585728) : False := by
   have h13 := step 103 13 (by norm_num : Nat.Prime 13) (by decide) h103 (by decide)
   exact collide 84344833 13 7 (by norm_num : Nat.Prime 7) (by decide) h84344833 h13 (by decide) (by decide) (by decide)
 
-private theorem exclude708608 (hm : e % (2*708608) = 708608) : False := by
+private theorem exclude708608 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*708608) = 708608) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h1417217 := start 1417217 708608 primeCert1417217 (by decide) (residue_div 1417217 5 3 708608 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h197 := step 1417217 197 (by norm_num : Nat.Prime 197) (by decide) h1417217 (by decide)
   exact collide 1417217 197 11 (by norm_num : Nat.Prime 11) (by decide) h1417217 h197 (by decide) (by decide) (by decide)
 
-private theorem exclude1273856 (hm : e % (2*1273856) = 1273856) : False := by
+private theorem exclude1273856 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*1273856) = 1273856) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h48406529 := start 48406529 1273856 primeCert48406529 (by decide) (residue_div 48406529 6 3 1273856 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h293 := step 48406529 293 (by norm_num : Nat.Prime 293) (by decide) h48406529 (by decide)
   exact square 293 7 (by norm_num : Nat.Prime 7) (by decide) h293 (by decide)
 
-private theorem exclude1355776 (hm : e % (2*1355776) = 1355776) : False := by
+private theorem exclude1355776 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*1355776) = 1355776) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h16269313 := start 16269313 1355776 primeCert16269313 (by decide) (residue_div 16269313 6 3 1355776 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h8134657 := step 16269313 8134657 primeCert8134657 (by decide) h16269313 (by decide)
@@ -1118,49 +1190,73 @@ private theorem exclude1355776 (hm : e % (2*1355776) = 1355776) : False := by
   have h13 := step 581047 13 (by norm_num : Nat.Prime 13) (by decide) h581047 (by decide)
   exact collide 8134657 13 7 (by norm_num : Nat.Prime 7) (by decide) h8134657 h13 (by decide) (by decide) (by decide)
 
-private theorem exclude1445888 (hm : e % (2*1445888) = 1445888) : False := by
+private theorem exclude1445888 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*1445888) = 1445888) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h20242433 := start 20242433 1445888 primeCert20242433 (by decide) (residue_div 20242433 6 3 1445888 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h6761 := step 20242433 6761 (by norm_num : Nat.Prime 6761) (by decide) h20242433 (by decide)
   exact square 6761 7 (by norm_num : Nat.Prime 7) (by decide) h6761 (by decide)
 
-private theorem exclude1568768 (hm : e % (2*1568768) = 1568768) : False := by
+private theorem exclude1568768 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*1568768) = 1568768) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h18825217 := start 18825217 1568768 primeCert18825217 (by decide) (residue_div 18825217 6 3 1568768 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h21839 := step 18825217 21839 (by norm_num : Nat.Prime 21839) (by decide) h18825217 (by decide)
   have h13 := step 21839 13 (by norm_num : Nat.Prime 13) (by decide) h21839 (by decide)
   exact collide 21839 13 7 (by norm_num : Nat.Prime 7) (by decide) h21839 h13 (by decide) (by decide) (by decide)
 
-private theorem exclude1798144 (hm : e % (2*1798144) = 1798144) : False := by
+private theorem exclude1798144 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*1798144) = 1798144) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h21577729 := start 21577729 1798144 primeCert21577729 (by decide) (residue_div 21577729 6 3 1798144 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h113567 := step 21577729 113567 (by norm_num : Nat.Prime 113567) (by decide) h21577729 (by decide)
   exact square 113567 13 (by norm_num : Nat.Prime 13) (by decide) h113567 (by decide)
 
-private theorem exclude1896448 (hm : e % (2*1896448) = 1896448) : False := by
+private theorem exclude1896448 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*1896448) = 1896448) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h18964481 := start 18964481 1896448 primeCert18964481 (by decide) (residue_div 18964481 6 3 1896448 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h3160747 := step 18964481 3160747 primeCert3160747 (by decide) h18964481 (by decide)
   exact square 3160747 59 (by norm_num : Nat.Prime 59) (by decide) h3160747 (by decide)
 
-private theorem exclude2043904 (hm : e % (2*2043904) = 2043904) : False := by
+private theorem exclude2043904 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*2043904) = 2043904) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h24526849 := start 24526849 2043904 primeCert24526849 (by decide) (residue_div 24526849 6 3 2043904 (by decide) (by decide +kernel) (by decide +kernel)) hm
   exact square 24526849 5 (by norm_num : Nat.Prime 5) (by decide) h24526849 (by decide)
 
-private theorem exclude2084864 (hm : e % (2*2084864) = 2084864) : False := by
+private theorem exclude2084864 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*2084864) = 2084864) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h4169729 := start 4169729 2084864 primeCert4169729 (by decide) (residue_div 4169729 6 3 2084864 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h1061 := step 4169729 1061 (by norm_num : Nat.Prime 1061) (by decide) h4169729 (by decide)
   have h59 := step 1061 59 (by norm_num : Nat.Prime 59) (by decide) h1061 (by decide)
   exact collide 4169729 59 5 (by norm_num : Nat.Prime 5) (by decide) h4169729 h59 (by decide) (by decide) (by decide)
 
-private theorem exclude2097152 (hm : e % (2*2097152) = 2097152) : False := by
+private theorem exclude2097152 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*2097152) = 2097152) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h155189249 := start 155189249 2097152 primeCert155189249 (by decide) (residue_div 155189249 6 3 2097152 (by decide) (by decide +kernel) (by decide +kernel)) hm
   exact square 155189249 5 (by norm_num : Nat.Prime 5) (by decide) h155189249 (by decide)
 
-private theorem exclude2428928 (hm : e % (2*2428928) = 2428928) : False := by
+private theorem exclude2428928 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*2428928) = 2428928) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h29147137 := start 29147137 2428928 primeCert29147137 (by decide) (residue_div 29147137 6 3 2428928 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h274973 := step 29147137 274973 primeCert274973 (by decide) h29147137 (by decide)
@@ -1168,33 +1264,48 @@ private theorem exclude2428928 (hm : e % (2*2428928) = 2428928) : False := by
   have h1637 := step 6547 1637 (by norm_num : Nat.Prime 1637) (by decide) h6547 (by decide)
   exact collide 274973 1637 7 (by norm_num : Nat.Prime 7) (by decide) h274973 h1637 (by decide) (by decide) (by decide)
 
-private theorem exclude2650112 (hm : e % (2*2650112) = 2650112) : False := by
+private theorem exclude2650112 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*2650112) = 2650112) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h68902913 := start 68902913 2650112 primeCert68902913 (by decide) (residue_div 68902913 6 3 2650112 (by decide) (by decide +kernel) (by decide +kernel)) hm
   exact square 68902913 59 (by norm_num : Nat.Prime 59) (by decide) h68902913 (by decide)
 
-private theorem exclude2797568 (hm : e % (2*2797568) = 2797568) : False := by
+private theorem exclude2797568 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*2797568) = 2797568) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h39165953 := start 39165953 2797568 primeCert39165953 (by decide) (residue_div 39165953 6 3 2797568 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h343561 := step 39165953 343561 primeCert343561 (by decide) h39165953 (by decide)
   have h607 := step 343561 607 (by norm_num : Nat.Prime 607) (by decide) h343561 (by decide)
   exact collide 39165953 607 19 (by norm_num : Nat.Prime 19) (by decide) h39165953 h607 (by decide) (by decide) (by decide)
 
-private theorem exclude2830336 (hm : e % (2*2830336) = 2830336) : False := by
+private theorem exclude2830336 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*2830336) = 2830336) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h28303361 := start 28303361 2830336 primeCert28303361 (by decide) (residue_div 28303361 6 3 2830336 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h919 := step 28303361 919 (by norm_num : Nat.Prime 919) (by decide) h28303361 (by decide)
   have h59 := step 28303361 59 (by norm_num : Nat.Prime 59) (by decide) h28303361 (by decide)
   exact collide 919 59 5 (by norm_num : Nat.Prime 5) (by decide) h919 h59 (by decide) (by decide) (by decide)
 
-private theorem exclude2904064 (hm : e % (2*2904064) = 2904064) : False := by
+private theorem exclude2904064 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*2904064) = 2904064) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h34848769 := start 34848769 2904064 primeCert34848769 (by decide) (residue_div 34848769 6 3 2904064 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h7727 := step 34848769 7727 (by norm_num : Nat.Prime 7727) (by decide) h34848769 (by decide)
   have h41 := step 34848769 41 (by norm_num : Nat.Prime 41) (by decide) h34848769 (by decide)
   exact collide 7727 41 7 (by norm_num : Nat.Prime 7) (by decide) h7727 h41 (by decide) (by decide) (by decide)
 
-private theorem exclude3043328 (hm : e % (2*3043328) = 3043328) : False := by
+private theorem exclude3043328 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*3043328) = 3043328) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h6086657 := start 6086657 3043328 primeCert6086657 (by decide) (residue_div 6086657 6 3 3043328 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h1289 := step 6086657 1289 (by norm_num : Nat.Prime 1289) (by decide) h6086657 (by decide)
@@ -1203,7 +1314,10 @@ private theorem exclude3043328 (hm : e % (2*3043328) = 3043328) : False := by
   have h43 := step 1289 43 (by norm_num : Nat.Prime 43) (by decide) h1289 (by decide)
   exact collide 197 43 11 (by norm_num : Nat.Prime 11) (by decide) h197 h43 (by decide) (by decide) (by decide)
 
-private theorem exclude3117056 (hm : e % (2*3117056) = 3117056) : False := by
+private theorem exclude3117056 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*3117056) = 3117056) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h6234113 := start 6234113 3117056 primeCert6234113 (by decide) (residue_div 6234113 6 3 3117056 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h2671 := step 6234113 2671 (by norm_num : Nat.Prime 2671) (by decide) h6234113 (by decide)
@@ -1212,7 +1326,10 @@ private theorem exclude3117056 (hm : e % (2*3117056) = 3117056) : False := by
   have h13 := step 389 13 (by norm_num : Nat.Prime 13) (by decide) h389 (by decide)
   exact collide 167 13 7 (by norm_num : Nat.Prime 7) (by decide) h167 h13 (by decide) (by decide) (by decide)
 
-private theorem exclude3362816 (hm : e % (2*3362816) = 3362816) : False := by
+private theorem exclude3362816 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*3362816) = 3362816) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h6725633 := start 6725633 3362816 primeCert6725633 (by decide) (residue_div 6725633 6 3 3362816 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h1120939 := step 6725633 1120939 primeCert1120939 (by decide) h6725633 (by decide)
@@ -1220,21 +1337,30 @@ private theorem exclude3362816 (hm : e % (2*3362816) = 3362816) : False := by
   have h19 := step 1367 19 (by norm_num : Nat.Prime 19) (by decide) h1367 (by decide)
   exact collide 1120939 19 5 (by norm_num : Nat.Prime 5) (by decide) h1120939 h19 (by decide) (by decide) (by decide)
 
-private theorem exclude3436544 (hm : e % (2*3436544) = 3436544) : False := by
+private theorem exclude3436544 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*3436544) = 3436544) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h6873089 := start 6873089 3436544 primeCert6873089 (by decide) (residue_div 6873089 6 3 3436544 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h1423 := step 6873089 1423 (by norm_num : Nat.Prime 1423) (by decide) h6873089 (by decide)
   have h89 := step 1423 89 (by norm_num : Nat.Prime 89) (by decide) h1423 (by decide)
   exact collide 6873089 89 5 (by norm_num : Nat.Prime 5) (by decide) h6873089 h89 (by decide) (by decide) (by decide)
 
-private theorem exclude3731456 (hm : e % (2*3731456) = 3731456) : False := by
+private theorem exclude3731456 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*3731456) = 3731456) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h7462913 := start 7462913 3731456 primeCert7462913 (by decide) (residue_div 7462913 6 3 3731456 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h1243819 := step 7462913 1243819 primeCert1243819 (by decide) h7462913 (by decide)
   have h62191 := step 1243819 62191 (by norm_num : Nat.Prime 62191) (by decide) h1243819 (by decide)
   exact square 62191 13 (by norm_num : Nat.Prime 13) (by decide) h62191 (by decide)
 
-private theorem exclude3903488 (hm : e % (2*3903488) = 3903488) : False := by
+private theorem exclude3903488 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*3903488) = 3903488) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h54648833 := start 54648833 3903488 primeCert54648833 (by decide) (residue_div 54648833 6 3 3903488 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h80603 := step 54648833 80603 (by norm_num : Nat.Prime 80603) (by decide) h54648833 (by decide)
@@ -1243,63 +1369,93 @@ private theorem exclude3903488 (hm : e % (2*3903488) = 3903488) : False := by
   have h19 := step 113 19 (by norm_num : Nat.Prime 19) (by decide) h113 (by decide)
   exact collide 2239 19 5 (by norm_num : Nat.Prime 5) (by decide) h2239 h19 (by decide) (by decide) (by decide)
 
-private theorem exclude4083712 (hm : e % (2*4083712) = 4083712) : False := by
+private theorem exclude4083712 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*4083712) = 4083712) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h138846209 := start 138846209 4083712 primeCert138846209 (by decide) (residue_div 138846209 6 3 4083712 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h149297 := step 138846209 149297 (by norm_num : Nat.Prime 149297) (by decide) h138846209 (by decide)
   have h149 := step 149297 149 (by norm_num : Nat.Prime 149) (by decide) h149297 (by decide)
   exact square 149 5 (by norm_num : Nat.Prime 5) (by decide) h149 (by decide)
 
-private theorem exclude4378624 (hm : e % (2*4378624) = 4378624) : False := by
+private theorem exclude4378624 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*4378624) = 4378624) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h52543489 := start 52543489 4378624 primeCert52543489 (by decide) (residue_div 52543489 6 3 4378624 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h5254349 := step 52543489 5254349 primeCert5254349 (by decide) h52543489 (by decide)
   exact square 5254349 5 (by norm_num : Nat.Prime 5) (by decide) h5254349 (by decide)
 
-private theorem exclude4640768 (hm : e % (2*4640768) = 4640768) : False := by
+private theorem exclude4640768 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*4640768) = 4640768) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h120659969 := start 120659969 4640768 primeCert120659969 (by decide) (residue_div 120659969 6 3 4640768 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h89 := step 120659969 89 (by norm_num : Nat.Prime 89) (by decide) h120659969 (by decide)
   exact collide 120659969 89 5 (by norm_num : Nat.Prime 5) (by decide) h120659969 h89 (by decide) (by decide) (by decide)
 
-private theorem exclude4665344 (hm : e % (2*4665344) = 4665344) : False := by
+private theorem exclude4665344 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*4665344) = 4665344) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h9330689 := start 9330689 4665344 primeCert9330689 (by decide) (residue_div 9330689 6 3 4665344 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h79 := step 9330689 79 (by norm_num : Nat.Prime 79) (by decide) h9330689 (by decide)
   exact collide 9330689 79 5 (by norm_num : Nat.Prime 5) (by decide) h9330689 h79 (by decide) (by decide) (by decide)
 
-private theorem exclude4722688 (hm : e % (2*4722688) = 4722688) : False := by
+private theorem exclude4722688 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*4722688) = 4722688) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h160571393 := start 160571393 4722688 primeCert160571393 (by decide) (residue_div 160571393 6 3 4722688 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h719 := step 160571393 719 (by norm_num : Nat.Prime 719) (by decide) h160571393 (by decide)
   have h19 := step 160571393 19 (by norm_num : Nat.Prime 19) (by decide) h160571393 (by decide)
   exact collide 719 19 5 (by norm_num : Nat.Prime 5) (by decide) h719 h19 (by decide) (by decide) (by decide)
 
-private theorem exclude4943872 (hm : e % (2*4943872) = 4943872) : False := by
+private theorem exclude4943872 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*4943872) = 4943872) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h49438721 := start 49438721 4943872 primeCert49438721 (by decide) (residue_div 49438721 6 3 4943872 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h1810433 := start 1810433 4943872 primeCert1810433 (by decide) (residue_div 1810433 6 3 4943872 (by decide) (by decide +kernel) (by decide +kernel)) hm
   exact collide 49438721 1810433 19 (by norm_num : Nat.Prime 19) (by decide) h49438721 h1810433 (by decide) (by decide) (by decide)
 
-private theorem exclude5033984 (hm : e % (2*5033984) = 5033984) : False := by
+private theorem exclude5033984 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*5033984) = 5033984) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h10067969 := start 10067969 5033984 primeCert10067969 (by decide) (residue_div 10067969 6 3 5033984 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h30509 := step 10067969 30509 (by norm_num : Nat.Prime 30509) (by decide) h10067969 (by decide)
   exact collide 10067969 30509 5 (by norm_num : Nat.Prime 5) (by decide) h10067969 h30509 (by decide) (by decide) (by decide)
 
-private theorem exclude5279744 (hm : e % (2*5279744) = 5279744) : False := by
+private theorem exclude5279744 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*5279744) = 5279744) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h10559489 := start 10559489 5279744 primeCert10559489 (by decide) (residue_div 10559489 6 3 5279744 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h7489 := step 10559489 7489 (by norm_num : Nat.Prime 7489) (by decide) h10559489 (by decide)
   exact collide 10559489 7489 5 (by norm_num : Nat.Prime 5) (by decide) h10559489 h7489 (by decide) (by decide) (by decide)
 
-private theorem exclude5943296 (hm : e % (2*5943296) = 5943296) : False := by
+private theorem exclude5943296 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*5943296) = 5943296) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h11886593 := start 11886593 5943296 primeCert11886593 (by decide) (residue_div 11886593 6 3 5943296 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h1981099 := step 11886593 1981099 primeCert1981099 (by decide) h11886593 (by decide)
   exact square 1981099 5 (by norm_num : Nat.Prime 5) (by decide) h1981099 (by decide)
 
-private theorem exclude6115328 (hm : e % (2*6115328) = 6115328) : False := by
+private theorem exclude6115328 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*6115328) = 6115328) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h12230657 := start 12230657 6115328 primeCert12230657 (by decide) (residue_div 12230657 6 3 6115328 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h277 := step 12230657 277 (by norm_num : Nat.Prime 277) (by decide) h12230657 (by decide)
@@ -1307,13 +1463,15 @@ private theorem exclude6115328 (hm : e % (2*6115328) = 6115328) : False := by
   have h139 := step 277 139 (by norm_num : Nat.Prime 139) (by decide) h277 (by decide)
   exact collide 223 139 7 (by norm_num : Nat.Prime 7) (by decide) h223 h139 (by decide) (by decide) (by decide)
 
-private theorem exclude6139904 (hm : e % (2*6139904) = 6139904) : False := by
+private theorem exclude6139904 {e : ℕ} {P : Finset ℕ} (C : (∀ p d : ℕ, p.Prime → 3 < p → p ∣ 1+3^d → e%(2*d)=d → p ∈ P) ∧
+      (∀ p r : ℕ, r.Prime → 3<r → p∈P → r∣p+1 → r∈P) ∧
+      (∀ x y r : ℕ, r.Prime → 3<r → x∈P → y∈P → r∣x+1 → r∣y+1 → x≠y → False) ∧
+      (∀ x r : ℕ, r.Prime → 3<r → x∈P → ¬r*r∣x+1)) (hm : e % (2*6139904) = 6139904) : False := by
   obtain ⟨start,step,collide,square⟩ := C
   have h147357697 := start 147357697 6139904 primeCert147357697 (by decide) (residue_div 147357697 6 3 6139904 (by decide) (by decide +kernel) (by decide +kernel)) hm
   have h73678849 := step 147357697 73678849 primeCert73678849 (by decide) h147357697 (by decide)
   exact square 73678849 5 (by norm_num : Nat.Prime 5) (by decide) h73678849 (by decide)
 
-end
 
 private theorem low_cofactor {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hs : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3)
