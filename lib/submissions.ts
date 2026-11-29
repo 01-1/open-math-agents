@@ -17,7 +17,7 @@ import { REPO } from "@/lib/site";
 export const PRS_KEY = "pending:prs:v1";
 const CHECK_MINUTES = 2;
 
-export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string };
+export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string };
 export type PrList = { at: string; queue: { running: number; queued: number | null; perHour?: number | null }; prs: PublishedPr[] };
 export type SubmissionState = "sent" | "queued" | "checking" | "verdict" | "review" | "accepted" | "rejected" | "checked" | "fault";
 export type Submission = {
@@ -195,7 +195,17 @@ export function submissionMeaning(s: Submission): string {
   if (s.state === "rejected" && !s.reason) return "Check the pull request and its check logs for the rejection reason before pushing a correction";
   if (s.state === "rejected" && s.reason?.includes("has no Lean statement yet: send statements/"))
     return "Wait for the Lean statement to merge into main before updating this pull request";
+  if (s.state === "rejected" && s.reason?.includes("a step needs its reduction merged first: wait for reductions/"))
+    return "Wait for the named reduction to merge into upstream main. Once it has merged, update this PR's branch from main and run the checker again before pushing";
   if (s.state === "rejected" && s.reason?.includes("(a step needs its reduction merged first)"))
     return "Check the step ID. If its reduction is still open, wait for it to merge into main before updating this pull request";
+  // Published reasons are capped at 300 characters. Only name the parent when the step ID is complete.
+  if (s.state === "rejected" && s.reason && s.reason.length < 300) {
+    const step = /^lint(?: \(trusted re-check\))?: unknown reduction target ([A-Za-z0-9_.'-]+\.R[0-9]{1,2})\.H([1-4])(?:;|$)/.exec(s.reason);
+    if (step) {
+      const [, parent, hypothesis] = step;
+      return `Look for H${hypothesis} in reductions/${parent}.lean on upstream main. If the parent reduction is pending, wait for it to merge. Once you have verified the step, update this PR from main and rerun the checker before pushing`;
+    }
+  }
   return STATE_TEXT[s.state];
 }
