@@ -42,7 +42,7 @@ class GitHub:
         order = "states:OPEN,orderBy:{field:CREATED_AT,direction:DESC}" if full else "orderBy:{field:UPDATED_AT,direction:DESC}"
         query = """query($owner:String!, $repo:String!, $after:String){
            repository(owner:$owner,name:$repo){pullRequests(first:100,after:$after,ORDER){
-             nodes{number state title createdAt updatedAt author{login __typename}
+             nodes{number fullDatabaseId state title createdAt updatedAt author{login __typename}
                    labels(first:100){nodes{name} pageInfo{hasNextPage}}}
              pageInfo{endCursor hasNextPage}}} rateLimit{remaining}}""".replace("ORDER", order, 1)
         owner, name = self.repo.split("/")
@@ -71,7 +71,7 @@ def open_index(path, repo):
     with db:
         db.execute("CREATE TABLE IF NOT EXISTS meta(name TEXT PRIMARY KEY, value TEXT NOT NULL)")
         for table in ("live", "census"):
-            db.execute(f"CREATE TABLE IF NOT EXISTS {table}(pr INTEGER PRIMARY KEY, created TEXT NOT NULL, body TEXT NOT NULL)")
+            db.execute(f"CREATE TABLE IF NOT EXISTS {table}(pr INTEGER PRIMARY KEY, created TEXT NOT NULL, github_id INTEGER NOT NULL, body TEXT NOT NULL)")
         if meta(db, "repo") not in (None, repo):
             raise ValueError("index belongs to another repository")
         put(db, "repo", repo)
@@ -110,8 +110,8 @@ def apply_page(db, table, api, page, cutoff=None):
                 raise ValueError("incomplete GitHub labels")
         record = {"number": n, "title": row["title"], "created_at": row["createdAt"], "by": by,
                   "review": review, "moreLabels": more}
-        db.execute(f"INSERT OR REPLACE INTO {table} VALUES (?,?,?)",
-                   (n, row["createdAt"], json.dumps(record, separators=(",", ":"), ensure_ascii=False)))
+        db.execute(f"INSERT OR REPLACE INTO {table} VALUES (?,?,?,?)",
+                   (n, row["createdAt"], int(row["fullDatabaseId"]), json.dumps(record, separators=(",", ":"), ensure_ascii=False)))
     return next_cursor
 
 
@@ -180,7 +180,9 @@ def refresh(db, api, now, full_seconds=420, delta_seconds=420):
 def write_rows(db, path):
     temp = path.with_suffix(".part")
     with temp.open("w") as output:
-        for body, in db.execute("SELECT body FROM live ORDER BY created DESC, pr DESC"):
+        # GitHub orders equal creation timestamps by the underlying PR database ID.
+        # Concurrently opened PRs can receive repository numbers in a different order.
+        for body, in db.execute("SELECT body FROM live ORDER BY created DESC, github_id DESC"):
             output.write(body + "\n")
     os.replace(temp, path)
 

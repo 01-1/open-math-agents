@@ -15,7 +15,7 @@ NOW = 1795934400
 
 
 def pr(n, *, at=NOW, state="OPEN", by="solver", kind="User", labels=(), more=False):
-    return {"number": n, "state": state, "title": f"proof: p-{n}", "createdAt": index.utc(NOW - 300),
+    return {"number": n, "fullDatabaseId": 5000000000+n, "state": state, "title": f"proof: p-{n}", "createdAt": index.utc(NOW - 300),
             "updatedAt": index.utc(at), "author": {"login": by, "__typename": kind} if by else None,
             "labels": {"nodes": [{"name": name} for name in labels], "pageInfo": {"hasNextPage": more}}}
 
@@ -117,6 +117,12 @@ class PendingIndexTest(unittest.TestCase):
         index.refresh(self.db, api, later+60)
         self.assertEqual([r["number"] for r in self.rows()], [3, 2, 1])
         self.assertFalse(api.expected)
+
+    def test_simultaneous_openings_keep_github_order(self):
+        first = dict(pr(1), fullDatabaseId=5000000002)
+        second = dict(pr(2), fullDatabaseId=5000000001)
+        index.refresh(self.db, Pages((True, None, page([first, second])), (False, None, page([]))), NOW)
+        self.assertEqual([r["number"] for r in self.rows()], [1, 2])
 
     def test_unfinished_cursor_does_not_advance(self):
         index.refresh(self.db, Pages((True, None, page([pr(1)])), (False, None, page([]))), NOW)
