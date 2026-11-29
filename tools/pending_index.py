@@ -123,12 +123,14 @@ def advance_census(db, api, now, deadline):
             put(db, "census_start", now)
             put(db, "census_cursor", "")
     cursor = meta(db, "census_cursor")
+    seen = {cursor}
     while cursor != "complete" and time.monotonic() < deadline:
         page = api.page(True, cursor or None)
         with db:
             after = apply_page(db, "census", api, page)
-            if after == cursor:
+            if after is not None and after in seen:
                 raise ValueError("repeated GitHub cursor")
+            seen.add(after)
             cursor = after or "complete"
             put(db, "census_cursor", cursor)
     return cursor == "complete"
@@ -196,12 +198,20 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise Deferred("another publisher owns the index") from None
-        db = open_index(root / "pending-index-v1.sqlite", repo)
+        path = root / "pending-index-v1.sqlite"
         try:
-            refresh(db, GitHub(repo, root), int(time.time()))
-            write_rows(db, Path(output))
-        finally:
-            db.close()
+            db = open_index(path, repo)
+            try:
+                refresh(db, GitHub(repo, root), int(time.time()))
+                write_rows(db, Path(output))
+            finally:
+                db.close()
+        except sqlite3.DatabaseError as exc:
+            if getattr(exc, "sqlite_errorname", "").startswith(("SQLITE_CORRUPT", "SQLITE_NOTADB")):
+                # This is a rebuildable cache. Preserve the broken file for diagnosis
+                # and let the next index pass start a new complete census.
+                path.replace(path.with_suffix(".damaged"))
+            raise
 
 
 if __name__ == "__main__":
