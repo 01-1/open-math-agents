@@ -45,23 +45,13 @@ theorem Qs_rec (k : ℕ) : Qs k = 1 + X * (2 * Qs (k + 1) + 2 ^ k) := by
   unfold Qs
   linear_combination h2 + (2 ^ k * X) * h4
 
-theorem pf_4374 : Nat.primeFactors 4374 = {2} ∪ {3} := by
-  rw [show (4374 : ℕ) = 2 * 3 ^ 7 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.primeFactors_pow _ (by norm_num), Nat.prime_two.primeFactors, Nat.prime_three.primeFactors]
+theorem pf_4374 : Nat.primeFactors 4374 = {2} ∪ {3} := by decide +kernel
 
-theorem pf_36 : Nat.primeFactors 36 = {2} ∪ {3} := by
-  rw [show (36 : ℕ) = 2 ^ 2 * 3 ^ 2 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.primeFactors_pow _ (by norm_num), Nat.primeFactors_pow _ (by norm_num),
-    Nat.prime_two.primeFactors, Nat.prime_three.primeFactors]
+theorem pf_36 : Nat.primeFactors 36 = {2} ∪ {3} := by decide +kernel
 
-theorem pf_35 : Nat.primeFactors 35 = {5} ∪ {7} := by
-  rw [show (35 : ℕ) = 5 * 7 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),
-    (by norm_num : Nat.Prime 5).primeFactors, (by norm_num : Nat.Prime 7).primeFactors]
+theorem pf_35 : Nat.primeFactors 35 = {5} ∪ {7} := by decide +kernel
 
-theorem pf_4375 : Nat.primeFactors 4375 = {5} ∪ {7} := by
-  rw [show (4375 : ℕ) = 5 ^ 4 * 7 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.primeFactors_pow _ (by norm_num),
-    (by norm_num : Nat.Prime 5).primeFactors, (by norm_num : Nat.Prime 7).primeFactors]
+theorem pf_4375 : Nat.primeFactors 4375 = {5} ∪ {7} := by decide +kernel
 
 theorem P4374 : P 4374 := by
   refine ⟨35, by norm_num, by norm_num, ?_, ?_⟩
