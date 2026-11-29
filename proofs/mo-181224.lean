@@ -9,15 +9,7 @@ private def edges {n k : ℕ} (w : Fin (k+1) → Fin n) :=
 private lemma edges_cons {n k : ℕ} (i : Fin n) (w : Fin (k+1) → Fin n) :
     edges (Fin.cons i w) = insert (i, w 0) (edges w) := by
   ext e
-  simp only [edges, Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_insert]
-  constructor
-  · rintro ⟨j, hj⟩
-    refine Fin.cases ?_ (fun t => ?_) j hj
-    · intro h; exact Or.inl h.symm
-    · intro h; exact Or.inr ⟨t, h⟩
-  · rintro (rfl | ⟨j,rfl⟩)
-    · exact ⟨0,rfl⟩
-    · exact ⟨j.succ,rfl⟩
+  simp [edges, adjacentPair, Fin.exists_fin_succ, Fin.castSucc_succ, eq_comm]
 
 -- Matrix powers count words whose adjacent pairs all lie in E. Weighting the first
 -- letter lets us prepend one letter and apply the induction hypothesis to the tail.
@@ -57,13 +49,7 @@ private lemma cancel {α : Type*} [DecidableEq α] (S T : Finset α) :
   by_cases h : S ⊆ T
   · have hfilter : T.powerset.filter (fun D => S ⊆ T \ D) = (T \ S).powerset := by
       ext D
-      simp only [Finset.mem_filter, Finset.mem_powerset]
-      constructor
-      · rintro ⟨hDT,hSD⟩ i hi
-        exact Finset.mem_sdiff.mpr ⟨hDT hi, fun hs => (Finset.mem_sdiff.mp (hSD hs)).2 hi⟩
-      · intro hd
-        exact ⟨fun i hi => (Finset.mem_sdiff.mp (hd hi)).1, fun i hi =>
-          Finset.mem_sdiff.mpr ⟨h hi, fun hm => (Finset.mem_sdiff.mp (hd hm)).2 hi⟩⟩
+      simp [Finset.subset_sdiff, h, disjoint_comm]
     rw [← Finset.sum_filter, hfilter, Finset.sum_powerset_neg_one_pow_card]
     by_cases he : S = T
     · simp [he]
@@ -89,7 +75,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_181224.main := by
   intro n
   unfold wordCount
   push_cast
-  apply congrArg (1 + ·)
+  congr 1
   rw [Finset.sum_powerset]
   simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin]
   apply Finset.sum_congr rfl
