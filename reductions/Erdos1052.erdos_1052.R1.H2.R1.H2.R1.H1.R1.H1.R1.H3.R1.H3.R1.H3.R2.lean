@@ -112,6 +112,11 @@ theorem witness_for_successor {z e : ℕ}
   · intro b k hdec hk
     exact upper_dyadic_certificate hq h4 ho hNeg hdz hdec hk
 
+theorem other_residues {z : ℕ} (ho : Odd z) (hc : ¬ (z % 8 = 3 ∨ z % 8 = 5)) :
+    z % 8 = 1 ∨ z % 8 = 7 := by
+  have := Nat.odd_iff.mp ho
+  omega
+
 def H1 : Prop := ∀ z : ℕ, ∃ A : ℕ, ∀ n : ℕ, z.Prime → 2622 ≤ z → z < 250100 →
     Erdos1052.IsUnitaryPerfect n → ¬ Squarefree (n / 2 ^ padicValNat 2 n) →
     ∀ S : Finset ℕ, (∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n) →
@@ -154,21 +159,21 @@ def H2 : Prop := ∀ z : ℕ, ∃ A : ℕ, ∀ n : ℕ, z.Prime → 2622 ≤ z �
       Odd (((z^(n.factorization z)+1)/2).factorization q) ∧ jacobiSym (z : ℤ) q = -1 ∧
       ∀ b k : ℕ, n.factorization z = 2^b*k → Odd k → ¬ 2^(b+2) ∣ q-1) → padicValNat 2 n ≤ A
 
+set_option maxHeartbeats 1200000 in
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H3_R1.H3 := by
   intro h1 h2 z
   obtain ⟨A, hA⟩ := h1 z
   obtain ⟨B, hB⟩ := h2 z
   refine ⟨max A B, ?_⟩
   intro n hnPrime hzlo hzhi hn hns S hS hfloor hprod h4 h3 h5 h7 h19 hN h16 hmod h31 hsmall h223 h991 h1783 h48 hmass h2card h128 h20 hzS hmin he256 hallowed
-  have hzodd : Odd z := hnPrime.odd_of_ne_two (by omega)
+  have hzodd : Odd z := hnPrime.odd_of_ne_two (ne_of_gt (lt_of_lt_of_le (by decide : 2 < 2622) hzlo))
   by_cases hc : z % 8 = 3 ∨ z % 8 = 5
   · have hexp : 2 ≤ n.factorization z :=
       (hnPrime.pow_dvd_iff_le_factorization hn.2.ne').mp ((hS z).mp hzS).2.2
     have heven : Even (n.factorization z) := even_iff_two_dvd.mpr (dvd_trans (by decide : 2 ∣ 256) he256)
-    have hw := witness_for_successor (by omega : 0 < n.factorization z) heven hc
+    have hw := witness_for_successor (lt_of_lt_of_le (by decide : 0 < 2) hexp) heven hc
       (fun q hq hq2 hd => (hallowed q hq hq2 hd).2.2)
     exact (hB n hnPrime hzlo hzhi hn hns S hS hfloor hprod h4 h3 h5 h7 h19 hN h16 hmod h31 hsmall h223 h991 h1783 h48 hmass h2card h128 h20 hzS hmin he256 hallowed hc hw).trans (le_max_right _ _)
-  · have ho := Nat.odd_iff.mp hzodd
-    exact (hA n hnPrime hzlo hzhi hn hns S hS hfloor hprod h4 h3 h5 h7 h19 hN h16 hmod h31 hsmall h223 h991 h1783 h48 hmass h2card h128 h20 hzS hmin he256 hallowed (by omega)).trans (le_max_left _ _)
+  · exact (hA n hnPrime hzlo hzhi hn hns S hS hfloor hprod h4 h3 h5 h7 h19 hN h16 hmod h31 hsmall h223 h991 h1783 h48 hmass h2card h128 h20 hzS hmin he256 hallowed (other_residues hzodd hc)).trans (le_max_left _ _)
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H3_R1_H3_R2
