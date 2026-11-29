@@ -38,7 +38,7 @@ set_option maxRecDepth 8000 in
 private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     (step : ∀ i, F (i+2)=F i+F (i+1)) :
     (∀ n, n%2=0 → n≠26 → n∣F (n+7)+8 → ∃ i, 0 < i ∧ i < n+7 ∧ n∣F i+8) ∧
-    (∀ n, 8≤n → n%2=0 → n≠10 → n∣F (n-7)+8 → ∃ i, 0 < i ∧ i < n-7 ∧ n∣F i+8) := by
+    (∀ n, 8 ≤ n → n%2=0 → n≠10 → n∣F (n-7)+8 → ∃ i, 0 < i ∧ i < n-7 ∧ n∣F i+8) := by
   let power : Nat → Nat × Nat := Nat.rec (1,0) (fun _ (a,b) => (b,a+b))
   have power0 : power 0=(1,0) := rfl
   have powerS (n : Nat) : power (n+1)=((power n).2,(power n).1+(power n).2) := by
@@ -277,7 +277,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
   clear algebra fib_succ fib_seven
   have twice_prime {p : Nat} (hp : PrimeFactor p) (hit : 2*p∣fib (2*p+7)+8) : p=13 := by
-    have upper : p≤42 := by
+    have upper : p ≤ 42 := by
       rcases possible hp hit with h|h|h
       · have := Nat.le_of_dvd (by decide : 0 < 5) h; omega
       · have := Nat.le_of_dvd (by decide : 0 < 13) h; omega
@@ -483,7 +483,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
           rcases hp.2 3 7 rest with three|seven
           · exact Or.inr (Or.inl three)
           · exact Or.inr (Or.inr (Or.inr (Or.inl seven)))
-        have upper : p≤13 := by
+        have upper : p ≤ 13 := by
           rcases picks with h|h|h|h|h <;> have := Nat.le_of_dvd (by decide) h <;> omega
         have table : ∀ i : Fin 14, 1 < i.val →
             (i.val∣2 ∨ i.val∣3 ∨ i.val∣5 ∨ i.val∣7 ∨ i.val∣13) →
@@ -515,7 +515,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
   clear ph_add odd_det
   have even_cofactor {p : Nat} (hp : PrimeFactor p) (c e : Nat)
       (hit : p∣fib ((2*c)*p^e+7)+8) :
-      p∣5 ∨ p∣fib (2*c+7)+8 ∨ p∣fib (if 2*c≤7 then 7-2*c else 2*c-7)+8 := by
+      p∣5 ∨ p∣fib (2*c+7)+8 ∨ p∣fib (if 2*c ≤ 7 then 7-2*c else 2*c-7)+8 := by
     have pos:=hp.1
     letI : NeZero p := ⟨by omega⟩
     let i:=(2*c)*p^e+7
@@ -537,7 +537,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
       · have idx : i=(2*(p+1))*(c*u)+(2*c+7) := by dsimp [i];rw [hu];grobner
         exact Or.inr (Or.inl (lift (2*c+7) (by rw [idx];exact congrArg Prod.snd (period (m:=p) (T:=2*(p+1)) ret (c*u) (2*c+7)))))
       · apply Or.inr;apply Or.inr
-        by_cases short : 2*c≤7
+        by_cases short : 2*c ≤ 7
         · rw [if_pos short]
           have diff : 7-2*c+2*c=7 := by omega
           have idx : i=(2*(p+1))*(c*u+c)+(7-2*c) := by dsimp [i];rw [hu];grobner
@@ -562,14 +562,14 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
       · simp [zero] at hj;omega
       · omega
     have a : cut < i.val := by
-      by_cases small : i.val≤cut
+      by_cases small : i.val ≤ cut
       · exact False.elim (trial ⟨i.val,Nat.lt_succ_of_le small⟩ hi ⟨j,hj⟩)
       · omega
     have b : cut < j := by
-      by_cases small : j≤cut
+      by_cases small : j ≤ cut
       · exact False.elim (trial ⟨j,Nat.lt_succ_of_le small⟩ pos ⟨i.val,hj.trans (Nat.mul_comm _ _)⟩)
       · omega
-    have lower:=Nat.mul_le_mul (show cut+1≤i.val by omega) (show cut+1≤j by omega)
+    have lower:=Nat.mul_le_mul (show cut+1 ≤ i.val by omega) (show cut+1 ≤ j by omega)
     rw [hj,Nat.pow_two] at big
     omega
 
@@ -590,7 +590,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
       (left right : List Nat) (ltab : primeTable left) (rtab : primeTable right)
       (positive : ∀ q∈left++right, 0 < q)
       (lprod : fib (2*c+7)+8=left.prod)
-      (rprod : fib (if 2*c≤7 then 7-2*c else 2*c-7)+8=right.prod)
+      (rprod : fib (if 2*c ≤ 7 then 7-2*c else 2*c-7)+8=right.prod)
       (hit : (2*c)*p^(j+1) ∣ fib ((2*c)*p^(j+1)+7)+8) : p=5 ∨ p∈left ∨ p∈right := by
     have pd : p∣(2*c)*p^(j+1) := ⟨(2*c)*p^j,by rw [Nat.pow_succ]; grobner⟩
     rcases even_cofactor hp c (j+1) (Nat.dvd_trans pd hit) with h|h|h
@@ -763,10 +763,10 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
       fun h=>ok.2.2 (Nat.dvd_trans h d)⟩
 
   have large_period {p : Nat} (prime : IsPrimeN p) (ok : Clean p) :
-      ∃ h, 0 < h ∧ ReturnsN p (4*h) ∧ 7*h≤4*p := by
+      ∃ h, 0 < h ∧ ReturnsN p (4*h) ∧ 7*h ≤ 4*p := by
     have pos:=prime.1
     obtain ⟨two,three,five⟩:=ok
-    have large : 7≤p := by
+    have large : 7 ≤ p := by
       by_cases sm : p < 7
       · have tab : ∀ i : Fin 7, 1 < i.val → 2∣i.val ∨ 3∣i.val ∨ 5∣i.val := by decide +kernel
         rcases tab ⟨p,sm⟩ pos with h|h|h <;> contradiction
@@ -782,7 +782,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
       exact ret_of_phase (m:=p) (t:=2*(p+1)) pos (inert_period inert)
 
   have pp_period {p : Nat} (prime : IsPrimeN p) (ok : Clean p) (e : Nat) :
-      ∃ h, 0 < h ∧ ReturnsN (p^(e+1)) (4*h) ∧ 7*h≤4*p^(e+1) := by
+      ∃ h, 0 < h ∧ ReturnsN (p^(e+1)) (4*h) ∧ 7*h ≤ 4*p^(e+1) := by
     induction e with
     | zero => simpa using large_period prime ok
     | succ e ih =>
@@ -798,8 +798,8 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
   clear lift large_period
   have clean_period (m : Nat) (hm : 1 < m) (ok : Clean m) :
-      ∃ h, 0 < h ∧ ReturnsN m (4*h) ∧ 7*h≤4*m ∧
-        ((∃ p e, PrimeFactor p ∧ m=p^(e+1)) ∨ 49*h≤16*m) := by
+      ∃ h, 0 < h ∧ ReturnsN m (4*h) ∧ 7*h ≤ 4*m ∧
+        ((∃ p e, PrimeFactor p ∧ m=p^(e+1)) ∨ 49*h ≤ 16*m) := by
     induction m using Nat.strongRecOn with
     | ind m ih =>
       obtain ⟨p,prime,div⟩:=choose_prime m hm
@@ -812,14 +812,14 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
         have ph:=prime.1
         have qbig : 1 < q := by
           have a:=Nat.pow_pos (show 0 < p by omega) (n:=e)
-          change 1 < p^(e+1);rw [Nat.pow_succ];have b:=Nat.mul_le_mul_right p (show 1≤p^e by omega);omega
+          change 1 < p^(e+1);rw [Nat.pow_succ];have b:=Nat.mul_le_mul_right p (show 1 ≤ p^e by omega);omega
         have rpos : 0 < r := by
           by_cases z:r=0
           · rw [z,Nat.mul_zero] at eq;omega
           · omega
         obtain ⟨u,pu,ru,bu⟩:=pp_period prime (clean_div ok div) e
         change ReturnsN q (4*u) at ru
-        change 7*u≤4*q at bu
+        change 7*u ≤ 4*q at bu
         by_cases one : r=1
         · have mq : m=q := by simpa [one] using eq
           rw [mq]
@@ -834,7 +834,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
           rw [show 4*v*u=4*(u*v) by grobner] at rrv
           have joined:= coprime_ret cop rqu rrv
           have product:=Nat.mul_le_mul bu bv
-          have strong : 49*(u*v)≤16*m := by
+          have strong : 49*(u*v) ≤ 16*m := by
             rw [eq]; simpa only [Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm] using product
           refine ⟨u*v,Nat.mul_pos pu pv,eq ▸ joined,by omega,Or.inr strong⟩
 
@@ -858,7 +858,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
   have even_shape (base m : Nat) (b : base=2 ∨ base=10) (hm : 0 < m) (ok : Clean m) :
       m=1 ∨ (∃ p j, PrimeFactor p ∧ m=p^(j+1)) ∨
-        ∃ T, 0 < T ∧ T%2=0 ∧ ReturnsN (base*m) T ∧ 49*T≤96*(base*m) := by
+        ∃ T, 0 < T ∧ T%2=0 ∧ ReturnsN (base*m) T ∧ 49*T ≤ 96*(base*m) := by
     clear fib0 fib1 fibS fib_power cast_zero divides_cast period index_mod roots split_period inert_period split_index inert_index twice_prime_power inverse_odd cofactor10 phase_of_ret
     by_cases one : m=1
     · exact Or.inl one
@@ -898,7 +898,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     clear fib0 fib1 fibS fib_power cast_zero period roots split_period inert_period split_index inert_index twice_prime_power cofactor10 even_shape
     letI : NeZero n := ⟨by omega⟩
     have rt:=phase_of_ret ret
-    by_cases small : P≤t
+    by_cases small : P ≤ t
     · have pos : 0 < t%P := by
         by_cases z : t%P=0
         · have d:=Nat.dvd_of_mod_eq_zero z
@@ -971,7 +971,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     rwa [index_mod (m:=m) (T:=T) ret t] at z
 
   clear cast_zero index_mod
-  have minus_shape {n : Nat} (hn : 8≤n) (even : n%2=0) (hit : n∣fib (n-7)+8) :
+  have minus_shape {n : Nat} (hn : 8 ≤ n) (even : n%2=0) (hit : n∣fib (n-7)+8) :
       n%3=1 ∧ ∃ b m, (b=2 ∨ b=10) ∧ 0 < m ∧ Clean m ∧ n=b*m := by
     clear fib0 fib1 fibS fib_power period roots split_period inert_period split_index inert_index inverse_odd even_shape residue_transfer earlier_of_period even_earlier
     have h2:=hit_mod (n:=n) (m:=2) (t:=n-7) (T:=3) (Nat.dvd_of_mod_eq_zero even) (show phase 2 3=(1,0) by decide +kernel) hit
@@ -993,17 +993,17 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     · exact ⟨10,n/10,Or.inr rfl,by omega,⟨by omega,by omega,by omega⟩,by omega⟩
     · exact ⟨2,n/2,Or.inl rfl,by omega,⟨by omega,by omega,by omega⟩,by omega⟩
 
-  have minus_cofactor {p : Nat} (hp : PrimeFactor p) (c e : Nat) (big : 7≤2*c*p^e)
+  have minus_cofactor {p : Nat} (hp : PrimeFactor p) (c e : Nat) (big : 7 ≤ 2*c*p^e)
       (hit : p∣fib (2*c*p^e-7)+8) :
-      p∣5 ∨ p∣fib (2*c+7)+8 ∨ p∣fib (if 2*c≤7 then 7-2*c else 2*c-7)+8 := by
+      p∣5 ∨ p∣fib (2*c+7)+8 ∨ p∣fib (if 2*c ≤ 7 then 7-2*c else 2*c-7)+8 := by
     clear fib0 fib1 fibS fib_power even_shape earlier_of_period even_earlier hit_mod minus_shape
     have pos:=hp.1
     letI : NeZero p := ⟨by omega⟩
     let i:=2*c*p^e-7
     have hi : i+7=2*c*p^e := by dsimp [i];omega
     have atpos (T u : Nat) (ret : phase p T=(1,0)) (eq : 2*c*p^e=T*u+2*c) :
-        p∣fib (if 2*c≤7 then 7-2*c else 2*c-7)+8 := by
-      by_cases short : 2*c≤7
+        p∣fib (if 2*c ≤ 7 then 7-2*c else 2*c-7)+8 := by
+      by_cases short : 2*c ≤ 7
       · rw [if_pos short]
         have idx : i+(7-2*c)=T*u+0 := by omega
         exact residue_transfer (n:=p) (t:=i) (i:=7-2*c) hit (inverse_odd i (7-2*c) (by omega)
@@ -1029,7 +1029,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     | zero => rfl
     | succ j ih => rw [Nat.pow_succ,Nat.mul_mod,ih,h]
 
-  have exceptional107 (j : Nat) (big : 7≤10*107^(j+1)) :
+  have exceptional107 (j : Nat) (big : 7 ≤ 10*107^(j+1)) :
       ¬10*107^(j+1)∣fib (10*107^(j+1)-7)+8 := by
     clear fib0 fib1 fibS fib_power even_shape earlier_of_period even_earlier minus_shape minus_cofactor pow_one_mod3
     intro hit
@@ -1042,7 +1042,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
         rw [Nat.pow_succ,Nat.mul_mod]
         rcases ih with a|a <;> rw [a] <;> decide
     have mods := r j
-    have residues (u : Nat) (lo : 7≤10*u) (mods : u%72=35 ∨ u%72=1) : (10*u-7)%72=55 ∨ (10*u-7)%72=3 := by omega
+    have residues (u : Nat) (lo : 7 ≤ 10*u) (mods : u%72=35 ∨ u%72=1) : (10*u-7)%72=55 ∨ (10*u-7)%72=3 := by omega
     have rem := residues (107^(j+1)) big mods
     rcases rem with k|k <;> rw [k] at h
     · exact (by decide +kernel : (phase 214 55).2+8≠0) h
@@ -1050,7 +1050,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
 
   clear hit_mod
   have smallprime_shape (b p j : Nat) (base : b=2 ∨ b=10) (hp : PrimeFactor p)
-      (ok : Clean (p^(j+1))) (hn : 8≤b*p^(j+1)) (mod3 : (b*p^(j+1))%3=1)
+      (ok : Clean (p^(j+1))) (hn : 8 ≤ b*p^(j+1)) (mod3 : (b*p^(j+1))%3=1)
       (hit : b*p^(j+1)∣fib (b*p^(j+1)-7)+8) : False := by
     clear fib0 fib1 fibS fib_power even_shape earlier_of_period even_earlier minus_shape
     have pd : p∣p^(j+1) := ⟨p^j,by rw [Nat.pow_succ,Nat.mul_comm]⟩
@@ -1060,7 +1060,7 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
     rcases base with h|h <;> subst b
     · have opts:=minus_cofactor hp 1 (j+1) (by omega) div
       change p∣5 ∨ p∣42 ∨ p∣13 at opts
-      have le : p≤42 := by rcases opts with h|h|h <;> have :=Nat.le_of_dvd (by decide) h <;> omega
+      have le : p ≤ 42 := by rcases opts with h|h|h <;> have :=Nat.le_of_dvd (by decide) h <;> omega
       have tbl : ∀ i : Fin 43, 1 < i.val → ¬2∣i.val → ¬3∣i.val → ¬5∣i.val →
           (i.val∣5 ∨ i.val∣42 ∨ i.val∣13) → i.val%3=1 := by decide +kernel
       have pr:=tbl ⟨p,by omega⟩ hp.1 cp.1 cp.2.1 cp.2.2 opts
@@ -1079,20 +1079,20 @@ private theorem even_first_hits (F : Nat→Nat) (F0 : F 0=0) (F1 : F 1=1)
         · rcases hp.2 2 5 y with two|five
           · exact Or.inl two
           · exact Or.inr (Or.inr (Or.inl five))
-      have le : p≤107 := by rcases sel with h|h|h|h <;> have :=Nat.le_of_dvd (by decide) h <;> omega
+      have le : p ≤ 107 := by rcases sel with h|h|h|h <;> have :=Nat.le_of_dvd (by decide) h <;> omega
       have tbl : ∀ i : Fin 108, 1 < i.val → ¬2∣i.val → ¬3∣i.val → ¬5∣i.val →
           (i.val∣2 ∨ i.val∣3 ∨ i.val∣5 ∨ i.val∣107) → i.val=107 := by decide +kernel
       have fin:=tbl ⟨p,by omega⟩ hp.1 cp.1 cp.2.1 cp.2.2 sel
       change p=107 at fin
       subst p
-      exact exceptional107 j (Nat.le_trans (by decide : 7≤8) hn) hit
+      exact exceptional107 j (Nat.le_trans (by decide : 7 ≤ 8) hn) hit
 
 
   clear minus_cofactor pow_one_mod3 exceptional107
-  have minus_even_earlier (n : Nat) (start : 8≤n) (even : n%2=0) (neq : n≠10)
+  have minus_even_earlier (n : Nat) (start : 8 ≤ n) (even : n%2=0) (neq : n≠10)
       (hit : n∣fib (n-7)+8) : ∃ i, 0 < i ∧ i < n-7 ∧ n∣fib i+8 := by
-    by_cases small : n≤343
-    · have tab : ∀ i : Fin 344, 8≤i.val → i.val%2=0 →
+    by_cases small : n ≤ 343
+    · have tab : ∀ i : Fin 344, 8 ≤ i.val → i.val%2=0 →
           i.val∣(power (i.val-7)).2+8 → i.val=10 := by decide +kernel
       have eq:=tab ⟨n,by omega⟩ start even (by simpa only [fib_power] using hit)
       exact False.elim (neq eq)
@@ -1134,7 +1134,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a214792.main := by
   rcases side with minus|plus
   · have lo:=minus.1.1
     have orig:=minus.1.2
-    change 2≤n-6 at lo
+    change 2 ≤ n-6 at lo
     change n∣Nat.fib (n-6-1)+8 at orig
     rw [show n-6-1=n-7 by omega] at orig
     by_cases ten : n=10
