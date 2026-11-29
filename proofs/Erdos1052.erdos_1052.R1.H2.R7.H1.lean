@@ -201,3 +201,5 @@ end OMA.Timo1052EulerBoundsR7
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R7.H1 :=
   ⟨OMA.Timo1052EulerBoundsR7.part1, fun S hS =>
     ⟨OMA.Timo1052EulerBoundsR7.part2a S hS, OMA.Timo1052EulerBoundsR7.part2b S hS⟩⟩
+
+-- Re-run after the reduction merged upstream.
