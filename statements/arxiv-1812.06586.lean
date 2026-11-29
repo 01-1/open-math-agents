@@ -57,12 +57,12 @@ theorem main :
     ∀ φ f : Circle → ℂ, MemLp φ ∞ circleMeasure →
     ¬ (∀ᵐ t ∂circleMeasure, φ t = 0) →
     InToeplitzKernel φ f → eLpNorm f 2 circleMeasure = 1 →
-    (∃ f₁ f₂ : Circle → ℂ,
-      InToeplitzKernel φ f₁ ∧ InToeplitzKernel φ f₂ ∧
-      eLpNorm f₁ 2 circleMeasure = 1 ∧ eLpNorm f₂ 2 circleMeasure = 1 ∧
-      (∀ᵐ t ∂circleMeasure, ‖f t‖ ^ 2 = (‖f₁ t‖ ^ 2 + ‖f₂ t‖ ^ 2) / 2) ∧
-      ¬ (∀ᵐ t ∂circleMeasure, ‖f₁ t‖ = ‖f₂ t‖)) ↔
-      HasNonconstantInnerFactor f ∨ HasNonconstantInnerFactor (companion φ f) := by
+    ((∃ f₁ f₂ : Circle → ℂ,
+        InToeplitzKernel φ f₁ ∧ InToeplitzKernel φ f₂ ∧
+        eLpNorm f₁ 2 circleMeasure = 1 ∧ eLpNorm f₂ 2 circleMeasure = 1 ∧
+        (∀ᵐ t ∂circleMeasure, ‖f t‖ ^ 2 = (‖f₁ t‖ ^ 2 + ‖f₂ t‖ ^ 2) / 2) ∧
+        ¬ (∀ᵐ t ∂circleMeasure, ‖f₁ t‖ = ‖f₂ t‖)) ↔
+      HasNonconstantInnerFactor f ∨ HasNonconstantInnerFactor (companion φ f)) := by
   sorry
 
 end
