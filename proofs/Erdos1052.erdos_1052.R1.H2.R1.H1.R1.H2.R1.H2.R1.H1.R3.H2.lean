@@ -5,7 +5,7 @@ The forced prime 13 consumes its own seed valuation. Its successor forces 7.
 The search starts with both primes and rejects all successors divisible by 13.
 The divisibility, tail estimates and finite-search soundness adapt @Dolcruz's
 PR 45761. The factor witnesses and complete subtree certificates are recalculated
-for the five-prime starting set.
+for the five-prime starting set. The 534 subtree certificates cover 18,697 search states.
 
 The window, divisibility, and path-tail lemmas below adapt the public proof by
 @aroth01 (lefttosolve2/open-math-agents PR 35099) from odd core 25 to 625.
@@ -30,19 +30,6 @@ def opens (X : List ℕ) : List ℕ :=
 
 /-- The product of the `x + 1`. -/
 def succProd (X : List ℕ) : ℕ := (X.map (fun x => x + 1)).prod
-
-/-- A candidate `v` is harmless: above the window, known, excluded, or with a proper factor in `F`. -/
-def candOk (X Y F : List ℕ) (N' v : ℕ) : Bool :=
-  decide (N' ≤ v) || decide (v ∈ X) || decide (v ∈ Y) ||
-    F.any (fun f => decide (1 < f) && decide (f < v) && v % f == 0)
-
-/-- The window check: for `d` a product of distinct open members of `X` and `5 ^ j` allowed by the ledger, the
-only number `2 ^ i * 5 ^ j * d - 1` in `[N, 2 * N)` is harmless. -/
-def winOk (X Y F : List ℕ) (N N' : ℕ) : Bool :=
-  decide (N' < 2 * N) &&
-    (subProds (opens X)).all (fun d => (List.range 4).all (fun j =>
-      (5 ^ j * succProd X) % 5 ^ 4 == 0 || decide (N < 5 ^ j * d) ||
-        candOk X Y F N' (2 ^ (Nat.log2 (N / (5 ^ j * d)) + 1) * (5 ^ j * d) - 1)))
 
 /-- The weight of `X` alone is already too large. -/
 def upOk (X : List ℕ) : Bool := decide (2 * 625 * X.prod ≤ 626 * succProd X)
@@ -85,13 +72,6 @@ theorem incl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy 
   rcases List.mem_cons.mp hx with rfl | hx
   · exact hy
   · exact hXP x hx
-
-theorem excl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy : y ∉ P) : St P X (y :: Y) N := by
-  obtain ⟨hXP, hXn, hY, hcl⟩ := h
-  refine ⟨hXP, hXn, fun x hx => ?_, hcl⟩
-  rcases List.mem_cons.mp hx with rfl | hx
-  · exact hy
-  · exact hY x hx
 
 -- Section 3. Elementary lemmas.
 
@@ -147,103 +127,6 @@ theorem prod_mul_dvd {P : Finset ℕ} {X : List ℕ} (hXP : ∀ x ∈ X, x ∈ P
 
 theorem pow_mul_dvd {a b s : ℕ} (hab : a ≤ b) (h : 5 ^ 4 ∣ 5 ^ a * s) : 5 ^ 4 ∣ 5 ^ b * s :=
   h.trans (Nat.mul_dvd_mul_right (pow_dvd_pow 5 hab) s)
-
-/-- The only `2 ^ i * w` in `(N, 2 * N)` is the one given by the binary logarithm of `N / w`. -/
-theorem pow_window {N w i t : ℕ} (hw : 0 < w) (hwN : w ≤ N) (ht : t = 2 ^ i * w) (h1 : N < t) (h2 : t < 2 * N) :
-    2 ^ (Nat.log2 (N / w) + 1) * w = t := by
-  have hq0 : N / w ≠ 0 := Nat.pos_iff_ne_zero.mp (Nat.div_pos hwN hw)
-  have hk1 : 2 ^ Nat.log2 (N / w) * w ≤ N :=
-    (Nat.mul_le_mul_right _ (Nat.log2_self_le hq0)).trans (Nat.div_mul_le_self _ _)
-  have hk2 : N < 2 ^ (Nat.log2 (N / w) + 1) * w := (Nat.div_lt_iff_lt_mul hw).mp Nat.lt_log2_self
-  have hgt : Nat.log2 (N / w) < i := by
-    by_contra hle
-    have h3 := Nat.mul_le_mul_right w (Nat.pow_le_pow_right (by norm_num : 0 < 2) (not_lt.mp hle))
-    omega
-  have hlt : i < Nat.log2 (N / w) + 2 := by
-    by_contra hge
-    have h3 := Nat.mul_le_mul_right w (Nat.pow_le_pow_right (by norm_num : 0 < 2) (not_lt.mp hge))
-    have e : 2 ^ (Nat.log2 (N / w) + 2) * w = 2 * (2 ^ (Nat.log2 (N / w) + 1) * w) := by ring
-    omega
-  have hi : i = Nat.log2 (N / w) + 1 := by omega
-  rw [ht, hi]
-
--- Section 4. The window lemma: the closure of the known set moves from `N` to `N'`.
-
-theorem extend {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y F : List ℕ} {N N' : ℕ}
-    (h : St P X Y N) (hchk : winOk X Y F N N' = true) : St P X Y N' := by
-  obtain ⟨hXP, hXn, hY, hcl⟩ := h
-  refine ⟨hXP, hXn, hY, fun p hp hpN' => ?_⟩
-  by_cases hpN : p < N
-  · exact hcl p hp hpN
-  by_contra hpX
-  simp only [winOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hchk
-  obtain ⟨hN2, hall⟩ := hchk
-  have hpp := (C.hP p hp).1
-  have hp2 := (C.hP p hp).2
-  have hpodd : p % 2 = 1 := by
-    rcases hpp.eq_two_or_odd with h2 | h2
-    · exact absurd h2 hp2
-    · exact h2
-  obtain ⟨i, u, hu, hiu⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n := p + 1) (by omega) 2 (by norm_num)
-  have hu0 : u ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hiu
-    omega
-  obtain ⟨j, d, hd, hjd⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n := u) hu0 5 (by norm_num)
-  have hdvd : d ∣ p + 1 := ⟨2 ^ i * 5 ^ j, by rw [hiu, hjd]; ring⟩
-  have hprime : ∀ c : ℕ, c.Prime → c ∣ d → c ≠ 2 ∧ c ≠ 5 := fun c _ hcd =>
-    ⟨fun h2 => hu (by rw [hjd]; exact (h2 ▸ hcd).mul_left _), fun hz => hd (hz ▸ hcd)⟩
-  have hopen : ∀ c : ℕ, c.Prime → c ∣ d → c ∈ opens X := fun c hc hcd => by
-    obtain ⟨hc2, hcz⟩ := hprime c hc hcd
-    have hcp : c ∣ p + 1 := hcd.trans hdvd
-    have hcP : c ∈ P := C.s1 c hc hc2 hcz p hp hcp
-    have h2c := two_mul_le hc hc2 hpp hp2 hcp
-    have hcX : c ∈ X := hcl c hcP (by omega)
-    refine mem_opens hcX (fun e => C.hc313 p hp (e ▸ hcp)) fun x hx hcx => ?_
-    exact hpX ((C.s3 c hc hc2 hcz p hp x (hXP x hx) hcp hcx) ▸ hx)
-  have hdD : d ∣ (opens X).prod := dvd_of_primes
-    (fun c hc hcc => by
-      obtain ⟨hc2, hcz⟩ := hprime c hc ((Dvd.intro c rfl : c ∣ c * c).trans hcc)
-      exact C.s6 c hc hc2 hcz p hp (hcc.trans hdvd))
-    (fun c hc hcd => List.dvd_prod (hopen c hc hcd))
-  have hmem : d ∈ subProds (opens X) := mem_subProds _
-    (fun c hc => (C.hP c (hXP c (List.mem_filter.mp hc).1)).1) d hdD
-  have hjdvd : 5 ^ j ∣ p + 1 := ⟨2 ^ i * d, by rw [hiu, hjd]; ring⟩
-  have hjL : j < 4 := by
-    by_contra hj
-    exact C.led (((pow_dvd_pow 5 (by omega : 4 ≤ j)).trans hjdvd).trans
-      (Finset.dvd_prod_of_mem (fun q => q + 1) hp))
-  have hi1 : 1 ≤ i := by
-    by_contra hi
-    have hi0 : i = 0 := by omega
-    rw [hi0, pow_zero, one_mul] at hiu
-    exact hu ⟨(p + 1) / 2, by omega⟩
-  have hw0 : 0 < 5 ^ j * d := Nat.pos_of_ne_zero (by rw [← hjd]; exact hu0)
-  have hpw : p + 1 = 2 ^ i * (5 ^ j * d) := by rw [hiu, hjd]
-  have hwN : 5 ^ j * d ≤ N := by
-    by_contra hNw
-    have h2 : 2 ^ 1 * (5 ^ j * d) ≤ 2 ^ i * (5 ^ j * d) :=
-      Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) hi1)
-    omega
-  have h1 := hall d hmem j (List.mem_range.mpr hjL)
-  rw [Bool.or_eq_true, Bool.or_eq_true] at h1
-  rcases h1 with (h1 | h1) | h1
-  · have h2 : 5 ^ 4 ∣ 5 ^ j * succProd X := Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h1)
-    have h3 : 5 ^ j * succProd X ∣ (p + 1) * succProd X := Nat.mul_dvd_mul_right hjdvd _
-    have h4 := prod_mul_dvd hXP hXn (T := {p}) (Finset.singleton_subset_iff.mpr hp)
-      (fun q hq => (Finset.mem_singleton.mp hq) ▸ hpX)
-    rw [Finset.prod_singleton] at h4
-    exact C.led (h2.trans (h3.trans h4))
-  · exact absurd (of_decide_eq_true h1) (not_lt.mpr hwN)
-  · have hv : 2 ^ (Nat.log2 (N / (5 ^ j * d)) + 1) * (5 ^ j * d) - 1 = p := by
-      rw [pow_window hw0 hwN hpw (by omega) (by omega), Nat.add_sub_cancel]
-    rw [hv] at h1
-    simp only [candOk, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at h1
-    rcases h1 with ((h1 | h1) | h1) | ⟨f, -, ⟨hf1, hfp⟩, hmod⟩
-    · omega
-    · exact hpX h1
-    · exact hY p h1 hp
-    · rcases (Nat.dvd_prime hpp).mp (Nat.dvd_of_mod_eq_zero hmod) with h | h <;> omega
 
 -- Section 5. The two contradictions.
 
@@ -609,26 +492,6 @@ theorem mem_powerCandidates {w N B i p : ℕ} (hw : 0 < w) (hi : 1 ≤ i)
   rw [Nat.add_sub_of_le hlo]
   omega
 
-def pool (f : ℕ → ℕ) (X : List ℕ) (N B : ℕ) : List ℕ :=
-  (subProds (opens X)).flatMap fun d =>
-    (List.range 4).flatMap fun j =>
-      if (5 ^ j * succProd X) % (5 ^ 4) == 0 then []
-      else (powerCandidates (5 ^ j * d) N B).filter fun p =>
-        decide (N ≤ p ∧ p < B ∧ p ∉ X ∧ p ≠ 5) && !composite f p
-
-theorem least_mem_pool {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X : List ℕ} {N B p : ℕ}
-    (f : ℕ → ℕ) (hXP : ∀ x ∈ X, x ∈ P) (hXn : X.Nodup) (hp : p ∈ P) (hpX : p ∉ X)
-    (hmin : ∀ c ∈ P, c < p → c ∈ X) (hN : N ≤ p) (hB : p < B) (hp5 : p ≠ 5) :
-    p ∈ pool f X N B := by
-  obtain ⟨d, hd, j, hj, hledger, i, hi, h⟩ := least_shape C hXP hXn hp hpX hmin
-  have hn : (5^j * succProd X) % (5^4) ≠ 0 := fun he => hledger (Nat.dvd_of_mod_eq_zero he)
-  apply List.mem_flatMap.mpr
-  refine ⟨d, hd, List.mem_flatMap.mpr ⟨j, List.mem_range.mpr hj, ?_⟩⟩
-  simp only [hn, beq_iff_eq, if_false, List.mem_filter, Bool.and_eq_true, decide_eq_true_eq,
-    Bool.not_eq_true', prime_passes (C.hP p hp).1, and_true]
-  exact ⟨mem_powerCandidates (by by_contra! hz; rw [Nat.eq_zero_of_le_zero hz, mul_zero] at h; omega)
-    hi hN hB h, hN, hB, hpX, hp5⟩
-
 end Seed13Certificate
 
 /-! Soundness of a bounded-height certificate with unbounded prime tails. -/
@@ -668,56 +531,6 @@ def cutoff (X : List ℕ) (N : ℕ) : ℕ :=
   let current := (2 ^ 128 + 1) * 626 * succProd X
   let t := (opens X).length + ledgerLeft X
   max 5 (max N ((2 * t + 4) * target / (target - current) + 1))
-
-def audit (f : ℕ → ℕ) : ℕ → List ℕ → ℕ → Bool
-  | 0, X, N => upOk X || lowOk X N
-  | k + 1, X, N =>
-    let J := jump X N
-    let B := cutoff X J
-    upOk X || lowOk X J ||
-      (lowOk X B && (pool f X J B).all (fun p => lowOk X p || audit f k (p :: X) (p + 1)))
-
-theorem audit_sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m) (h5 : 5 ∉ P) (f : ℕ → ℕ) :
-    ∀ k X N, audit f k X N = true → St P X [] N → False
-  | 0, X, N, hg, h => by
-    simp only [audit, Bool.or_eq_true] at hg
-    rcases hg with hu | hl
-    · exact up_kill C h hu
-    · exact low_kill C h hl
-  | k + 1, X, N, hg, h => by
-    simp only [audit, Bool.or_eq_true, Bool.and_eq_true, List.all_eq_true] at hg
-    have hj := jump_sound C h
-    rcases hg with (hu | hl) | ⟨hcut, hall⟩
-    · exact up_kill C h hu
-    · exact low_kill C hj hl
-    let B := cutoff X (jump X N)
-    by_cases hb : ∀ p ∈ P, p < B → p ∈ X
-    · exact low_kill C ⟨h.1, h.2.1, h.2.2.1, hb⟩ hcut
-    push Not at hb
-    obtain ⟨q, hqP, hqB, hqX⟩ := hb
-    let Q := P.filter (fun p => p ∉ X)
-    have hq : q ∈ Q := Finset.mem_filter.mpr ⟨hqP, hqX⟩
-    have hne : Q.Nonempty := ⟨q, hq⟩
-    let p := Q.min' hne
-    have hpQ : p ∈ Q := Finset.min'_mem Q hne
-    obtain ⟨hpP, hpX⟩ := Finset.mem_filter.mp hpQ
-    have hmin : ∀ c ∈ P, c < p → c ∈ X := by
-      intro c hc hcp
-      by_contra hcX
-      exact (not_le_of_gt hcp) (Finset.min'_le Q c (Finset.mem_filter.mpr ⟨hc, hcX⟩))
-    have hpB : p < B := (Finset.min'_le Q q hq).trans_lt hqB
-    have hJ : jump X N ≤ p := by by_contra! hh; exact hpX (hj.2.2.2 p hpP hh)
-    have hp5 : p ≠ 5 := fun he => h5 (he ▸ hpP)
-    have hpIn := least_mem_pool C f h.1 h.2.1 hpP hpX hmin hJ hpB hp5
-    have hsp : St P X [] p := ⟨h.1, h.2.1, h.2.2.1, hmin⟩
-    rcases hall p hpIn with hl | ht
-    · exact low_kill C hsp hl
-    · apply audit_sound C h5 f k (p :: X) (p + 1) ht
-      have hin := incl hsp hpP hpX
-      refine ⟨hin.1, hin.2.1, hin.2.2.1, fun x hx hxp => ?_⟩
-      by_cases hxp' : x = p
-      · simp [hxp']
-      · exact List.mem_cons_of_mem _ (hmin x hx (by omega))
 
 end Seed13Certificate
 
@@ -1072,30 +885,6 @@ theorem valuePossibilities_eq (r : Totals) (N B : Nat) :
     valuePossibilities r N B = possibilities r N B := by
   unfold valuePossibilities possibilities
   rw [cappedSubProds_flatMap]
-
-def valueFast : Nat → Totals → Nat → Bool
-  | 0, r, N => withTotals r fun r => tooLarge r || smallTail r (r.free.length + r.ledger) N
-  | k+1, r, N => withTotals r fun r =>
-    withNat (r.free.length + r.ledger) fun t => withNat (nextThreshold r N) fun J =>
-    tooLarge r || smallTail r t J || (withNat (lastThreshold r t J) fun B =>
-      smallTail r t B && (valuePossibilities r J B).all (fun p => withNat p fun p =>
-        smallTail r t p || valueFast k (r.add p) (p+1)))
-
-theorem valueFast_eq (k : Nat) (r : Totals) (N : Nat) : valueFast k r N = fastAudit k r N := by
-  induction k generalizing r N with
-  | zero => simp only [valueFast, withTotals_eq, fastAudit]
-  | succ k ih => simp only [valueFast, withTotals_eq, withNat_eq, valuePossibilities_eq, ih, fastAudit]
-
-def valueCut (k : Nat) (r : Totals) (N : Nat) (heavy : List Nat) : Bool :=
-  withTotals r fun r => withNat (r.free.length + r.ledger) fun t =>
-    withNat (nextThreshold r N) fun J => tooLarge r || smallTail r t J ||
-      (withNat (lastThreshold r t J) fun B => smallTail r t B &&
-        (valuePossibilities r J B).all fun p => withNat p fun p =>
-          smallTail r t p || heavy.contains p || valueFast k (r.add p) (p+1))
-
-theorem valueCut_eq (k : Nat) (r : Totals) (N : Nat) (heavy : List Nat) :
-    valueCut k r N heavy = cutAudit k r N heavy := by
-  simp only [valueCut, withTotals_eq, withNat_eq, valuePossibilities_eq, valueFast_eq, cutAudit]
 
 end Seed13Certificate
 
