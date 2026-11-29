@@ -504,7 +504,7 @@ private theorem dyadic_classes (j : ℕ) : (2:ℕ)^(j+2)%60=4 ∨
       rw [show j+1+2=(j+2)+1 by omega, pow_succ, Nat.mul_mod]
     rcases ih with h|h|h|h <;> rw [next,h] <;> decide
 
-private theorem prime_class {s : ℕ} (hs : 3≤s) (pr : ((2:ℕ)^s+1).Prime) :
+private theorem prime_class {s : ℕ} (hs : 3 ≤ s) (pr : ((2:ℕ)^s+1).Prime) :
     (2:ℕ)^s%60=16 := by
   have H := dyadic_classes (s-2)
   rw [show s-2+2=s by omega] at H
@@ -551,7 +551,7 @@ private theorem closed_of_normalization {b u c : ℕ} {T : Finset ℕ}
 exponent-eleven branch of the sole repeated odd prime 3 has no odd multiplier. -/
 theorem high_geometric_absent {n s u : ℕ} (hn : IsUnitaryPerfect n)
     (hr : ∀q : ℕ,q.Prime ∧ q≠2 ∧ q^2∣n ↔ q=3) (he : n.factorization 3=11)
-    (s20 : 20≤s) (su : Odd u) (hu : 1<u) (shape : padicValNat 2 n=2^s*u) : False := by
+    (s20 : 20 ≤ s) (su : Odd u) (hu : 1<u) (shape : padicValNat 2 n=2^s*u) : False := by
   have multi : 2^20 ∣ 2^s := pow_dvd_pow 2 s20
   have big : 55≤2^s := (by decide : 55≤2^20).trans (Nat.pow_le_pow_right (by decide : 0<2) s20)
   have pup : 3≤u := by have := Nat.odd_iff.mp su; omega
@@ -567,7 +567,7 @@ theorem high_geometric_absent {n s u : ℕ} (hn : IsUnitaryPerfect n)
   swap
   · exact Or.inl mr
   have mp : (mersenne (2^s+1)).Prime := by simpa only [mersenne] using (val _ (sub mr)).1
-  have res := prime_class (by omega : 3≤s) (Nat.Prime.of_mersenne mp)
+  have res := prime_class (by omega : 3 ≤ s) (Nat.Prime.of_mersenne mp)
   right; right; intro A
   apply Witness.impossible T pup (by omega : 8≤2^s) (fun z hz => pair z (sub hz))
     (closed_of_normalization hc (fun z hz => (val z (sub hz)).1) A)
@@ -582,7 +582,7 @@ end E11MixedMod60
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H4_R1_H3_R1.H2 := by
   refine ⟨0,?_⟩
   intro n s k p e hn hr he hk hs hp p2 _ ep shape _ _ _
-  have high : 20≤s := by
+  have high : 20 ≤ s := by
     rw [hs]
     exact (by decide : 20≤2^5).trans (Nat.pow_le_pow_right (by decide : 0<2) (by omega))
   have odd : Odd (p^e) := (hp.odd_of_ne_two p2).pow
