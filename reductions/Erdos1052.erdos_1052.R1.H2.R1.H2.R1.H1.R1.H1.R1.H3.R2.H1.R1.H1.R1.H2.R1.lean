@@ -242,6 +242,106 @@ private theorem binary_F_valuation {a : ℕ} (h32 : a % 32 = 16) :
     padicValNat.eq_zero_of_not_dvd (by decide : ¬65537 ∣ 16), zero_add]
   simpa only [one_pow, show 2 ^ 16 + 1 = 65537 by decide, padicValNat_self, Nat.add_comm 1] using hv
 
+-- The two Lucas certificates and the explicit binary divisor are taken from
+-- Erdos1052H4Seeds.prime_seed_big in the merged H1.R3.H1.R1.H4.R1 branch.
+private theorem prime_seed_aux : Nat.Prime 2044886627599 := by
+  apply lucas_primality _ (6 : ZMod 2044886627599)
+  · reduce_mod_char
+  · intro q hq hd
+    have hf : (2044886627599 : ℕ)-1=2*3*211*1103*1464401 := by decide
+    rw [hf] at hd
+    simp only [hq.dvd_mul] at hd
+    rcases hd with (((hd|hd)|hd)|hd)|hd
+    · obtain rfl := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 2)).mp hd
+      reduce_mod_char
+      decide
+    · obtain rfl := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 3)).mp hd
+      reduce_mod_char
+      decide
+    · obtain rfl := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 211)).mp hd
+      reduce_mod_char
+      decide
+    · obtain rfl := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 1103)).mp hd
+      reduce_mod_char
+      decide
+    · obtain rfl := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 1464401)).mp hd
+      reduce_mod_char
+      decide
+
+private lemma prime_seed_big : Nat.Prime 654471389407226137454356677313 := by
+  apply lucas_primality _ (11 : ZMod 654471389407226137454356677313)
+  · reduce_mod_char
+  · intro q hq hd
+    have hf : (654471389407226137454356677313 : ℕ)-1=2^6*3*331*1499*51263*65537*2044886627599 := by decide
+    rw [hf] at hd
+    simp only [hq.dvd_mul] at hd
+    obtain ((((((hd|hd)|hd)|hd)|hd)|hd)|hd) := hd
+    · have he := (Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow hd)
+      subst q
+      reduce_mod_char
+      decide
+    · have he := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 3)).mp hd
+      subst q
+      reduce_mod_char
+      decide
+    · have he := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 331)).mp hd
+      subst q
+      reduce_mod_char
+      decide
+    · have he := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 1499)).mp hd
+      subst q
+      reduce_mod_char
+      decide
+    · have he := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 51263)).mp hd
+      subst q
+      reduce_mod_char
+      decide
+    · have he := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 65537)).mp hd
+      subst q
+      reduce_mod_char
+      decide
+    · have he := (Nat.prime_dvd_prime_iff_eq hq prime_seed_aux).mp hd
+      subst q
+      reduce_mod_char
+      decide
+
+/-- A prime outside every tower layer is forced by 11 dividing its successor. -/
+theorem extra_repeated {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
+    (hm : ∀ z ∈ S, 128 ≤ z) (h11 : ¬11 ∣ n) (h32 : padicValNat 2 n % 32 = 16)
+    (hF : 65537 ∣ padicValNat 2 n) : 654471389407226137454356677313 ∈ S := by
+  let P₀ : ℕ := 654471389407226137454356677313
+  have hp : P₀.Prime := prime_seed_big
+  have hd : P₀ ∣ 2^(padicValNat 2 n)+1 := by
+    apply OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R2_H1_R1.Erdos1052H3R2H1.lift_odd_dvd (d := 1048592)
+    · clear * - h32 hF
+      omega
+    · decide +kernel
+  have htwo : 2 ∣ n := dvd_of_one_le_padicValNat (show 1 ≤ padicValNat 2 n from by clear * - h32; omega)
+  obtain ⟨K, K', P, hP, hK, _, _, E, hmem⟩ := setup7 h hS htwo
+  obtain ⟨forward, seed, _, _, _, _, _, _⟩ := facts hP hK E
+  have h11out : 11 ∉ S := fun h => (by decide : ¬128 ≤ 11) (hm 11 h)
+  by_contra hout
+  have hmemP := seed P₀ hp (by decide) hout hd
+  exact h11 ((hmem 11).mp (forward 11 (by decide) (by decide) h11out P₀ hmemP (by decide))).2.2.1
+
+theorem larger_support {a : ℕ} {S T : Finset ℕ} (hs : T ⊆ S) (hF : 65537 ∈ T)
+    (hT : ∀ q ∈ T, q.Prime ∧ q % 3 = 2 ∧ q ∣ 2^a+1 ∧ (q = 65537 ∨ 2097184 ∣ q-1))
+    (hbig : 654471389407226137454356677313 ∈ S) (hlim : S.card ≤ 20)
+    (hthick : 2501 / 2500 < ∏ q ∈ S, (1+5/(q : ℚ))) : T.card + 2 ≤ S.card := by
+  let p : ℕ := 654471389407226137454356677313
+  have hout : p ∉ T := fun hp => (by decide : ¬p % 3 = 2) (hT p hp).2.1
+  have hs' : insert p T ⊆ S := Finset.insert_subset hbig hs
+  have hlt := tower_proper hs' (Finset.mem_insert_of_mem hF) hlim (fun q hq hn => by
+    rcases Finset.mem_insert.mp hq with rfl | hm
+    · decide
+    · have hh := (hT q hm).2.2.2.resolve_left hn
+      have hb := (hT q hm).1.two_le
+      clear * - hh hb
+      omega) hthick
+  rw [Finset.card_insert_of_notMem hout] at hlt
+  omega
+
 /-- Bound the exponent when the binary factor supplies a single copy of 65537. -/
 def H1 : Prop :=
   ∀ r : ℕ, r < 250100 → 1899 ≤ r → r % 32 = 1 →
@@ -302,7 +402,7 @@ def H2 : Prop :=
       (∀ d ∈ [2480, 21328, 54352, 58480], a % (2 * d) ≠ d) → 2 ≤ S.card →
       (a % 37600 = 18800 → 7 ≤ S.card) →
       128 ∣ e → let k := padicValNat 65537 a
-      0 < k → k + 2 ≤ S.card →
+      0 < k → k + 3 ≤ S.card →
       (∃ T : Finset ℕ, T ⊆ S ∧ 65537 ∈ T ∧ T.card = k + 1 ∧
         ∀ q ∈ T, q.Prime ∧ q % 3 = 2 ∧ q ∣ 2^a+1 ∧ (q = 65537 ∨ 2097184 ∣ q-1)) →
       a / 65537^k ≤ A
@@ -311,7 +411,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
   intro hOne hTwo r hrmax hrmin hrmod hrord hno64 hn3 hn7
   obtain ⟨A, b₁⟩ := hOne r hrmax hrmin hrmod hrord hno64 hn3 hn7
   obtain ⟨B, b₂⟩ := hTwo r hrmax hrmin hrmod hrord hno64 hn3 hn7
-  refine ⟨max A (B * 65537^18), ?_⟩
+  refine ⟨max A (B * 65537^17), ?_⟩
   intro n hn hnsq S hS hSmin hcap h4 h3 h5 h7 h19 hN h16 h64 h31 hsmall
         h223 h991 h1783 ha80 hthick hcard hrS hseed hmod hna3 hna7 hF hF16 hF32 hF64
         hrout hres htwo hseven h128
@@ -332,15 +432,26 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
         hrout hres htwo hseven h128 hnd hv).trans (le_max_left _ _)
   · obtain ⟨hkc, hT⟩ := unitary_tower hn hS (fun z hz => (hSmin z hz).1) h5 hmod hcard hthick
     change k+2 ≤ S.card at hkc
+    have h11 : ¬11 ∣ n := by
+      intro hd
+      have hh := hsmall 11 (by decide) hd (by decide)
+      clear * - hh
+      omega
+    have hFdiv : 65537 ∣ a := dvd_of_one_le_padicValNat (show 1 ≤ k from Nat.pos_of_ne_zero hz)
+    have hbig := extra_repeated hn hS (fun z hz => (hSmin z hz).1) h11 hmod hFdiv
+    obtain ⟨T, hsT, hFT, hcT, hpT⟩ := hT
+    have hstrong := larger_support hsT hFT hpT hbig hcard hthick
+    change T.card = k+1 at hcT
+    rw [hcT] at hstrong
     have hq := b₂ n hn hnsq S hS hSmin hcap h4 h3 h5 h7 h19 hN h16 h64 h31 hsmall
         h223 h991 h1783 ha80 hthick hcard hrS hseed hmod hna3 hna7 hF hF16 hF32 hF64
-        hrout hres htwo hseven h128 (Nat.pos_of_ne_zero hz) hkc hT
+        hrout hres htwo hseven h128 (Nat.pos_of_ne_zero hz) hstrong ⟨T, hsT, hFT, hcT, hpT⟩
     change a / 65537^k ≤ B at hq
-    have hpow := Nat.pow_le_pow_right (by decide : 0 < 65537) (show k ≤ 18 by clear * - hkc hcard; omega)
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < 65537) (show k ≤ 17 by clear * - hstrong hcard; omega)
     have hd : 65537^k ∣ a := pow_padicValNat_dvd
     change a ≤ _
     exact (calc
       a = (a / 65537^k) * 65537^k := (Nat.div_mul_cancel hd).symm
-      _ ≤ B * 65537^18 := Nat.mul_le_mul hq hpow).trans (le_max_right _ _)
+      _ ≤ B * 65537^17 := Nat.mul_le_mul hq hpow).trans (le_max_right _ _)
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R2_H1_R1_H1_R1_H2_R1
