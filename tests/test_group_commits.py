@@ -325,5 +325,77 @@ exec "$REAL_GIT" "$@"
             self.assertEqual(result.stdout, "")
 
 
+
+class WriterHeadTest(unittest.TestCase):
+    def test_packet_and_fallback_through_writer(self):
+        # Deliberately stop at the next writer check. This exercises admission
+        # and its ordinary fallback without needing a pushable repository.
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            slot = root / "work_2"
+            slot.mkdir()
+            (slot / "base").symlink_to(ROOT, target_is_directory=True)
+            control = root / "base/.github/merger-head-reads"
+            control.parent.mkdir(parents=True)
+            commands = root / "commands"
+            commands.mkdir()
+            git = commands / "git"
+            git.write_text("""#!/bin/sh
+case "$3" in
+  remote) printf '%s\\n' "$ORIGIN" ;;
+  ls-remote) echo ordinary >> "$CALLS"; printf '%s\\trefs/pull/10/head\\n' "$LIVE" ;;
+  *) exit 1 ;;
+esac
+""")
+            curl = commands / "curl"
+            curl.write_text("""#!/bin/sh
+cat > "$REQUEST"
+echo limited >> "$CALLS"
+cat "$RESPONSE"
+exit "$HTTP_RC"
+""")
+            git.chmod(0o755)
+            curl.chmod(0o755)
+            calls, request, response = [root / name for name in ("calls", "request", "response")]
+            sha, moved = "a" * 40, "b" * 40
+            repo = "fixture/repository"
+            origin = "https://github.com/" + repo + ".git"
+            env = dict(os.environ, PATH=str(commands) + ":" + os.environ["PATH"], CALLS=str(calls), REQUEST=str(request),
+                       RESPONSE=str(response), GITHUB_WORKSPACE=str(root), PR="10", FPATH="proofs/q.lean",
+                       MODE="new", REPO=repo, HEAD_SHA=sha)
+            # The lengths include the four hexadecimal digits and final newline.
+            positive = b"003f" + sha.encode() + b" refs/pull/10/head\n0000\n200 application/x-git-upload-pack-result"
+            use = "use 2 4102444800"
+            for policy, url, reply, rc, live, reads, admitted in [
+                (use, origin, positive, 0, sha, ["limited"], True),
+                ("shadow 2 4102444800", origin, positive, 0, moved, ["limited", "ordinary"], False),
+                (use, origin, positive.replace(sha.encode(), moved.encode()), 0, moved, ["limited", "ordinary"], False),
+                (use, origin, positive.replace(b"10/head", b"11/head"), 0, moved, ["limited", "ordinary"], False),
+                (use, origin, positive.replace(b"0000\n", b""), 0, sha, ["limited", "ordinary"], True),
+                (use, origin, positive + b"\x00", 0, moved, ["limited", "ordinary"], False),
+                (use, origin, positive.replace(b"200", b"302"), 0, moved, ["limited", "ordinary"], False),
+                (use, origin, positive, 28, sha, ["limited", "ordinary"], True),
+                (use, origin + ".other", positive, 0, moved, ["ordinary"], False),
+                ("use 1 4102444800", origin, positive, 0, moved, ["ordinary"], False),
+                ("use 2 1000000000", origin, positive, 0, moved, ["ordinary"], False),
+                ("", origin, positive, 0, sha, ["ordinary"], True),
+            ]:
+                with self.subTest(policy=policy, reads=reads, admitted=admitted, reply=reply):
+                    calls.write_bytes(b"")
+                    response.write_bytes(reply)
+                    if policy:
+                        control.write_text(policy + "\n")
+                    else:
+                        control.unlink(missing_ok=True)
+                    result = subprocess.run(["bash", ROOT / "tools/git_merge.sh"], cwd=slot, capture_output=True,
+                                            text=True, env=dict(env, ORIGIN=url, LIVE=live, HTTP_RC=str(rc)))
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("cannot fetch the head" if admitted else "head moved", result.stderr)
+                    self.assertEqual(calls.read_text().splitlines(), reads)
+                    if "limited" in reads:
+                        self.assertEqual(request.read_bytes(), b"0014command=ls-refs\n00010021ref-prefix refs/pull/10/head\n0000")
+            self.assertIn("shadow disagreement", (root / "merger_out.txt").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()
