@@ -8,7 +8,8 @@ odd part divides the fixed core. More generally the product of these odd parts
 over distinct parents divides the core, so m exceptional parents need 3^m ≤ c.
 Split the path at its last exceptional edge. Either the whole path is dyadic,
 or the terminal dyadic segment starts just after a nontrivial divisor of c
-was spent. A full prime seed has no dyadic child (modulo 3 and 4), while
+was spent. At a full seed a terminal child q satisfies q+1 ≤ 4c,
+so a remaining unbounded pair must consist of two continuing children. A full prime seed has no dyadic child (modulo 3 and 4), while
 a proper seed divisor is at most one third of the binary seed. A repeated-square fork at a support prime is impossible.
 
 This builds on Jiho Lee’s terminal-fork reduction and Fable’s work on its
@@ -18,7 +19,7 @@ seed-side argument and the crew’s shift-side lemma.
 
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H2_R2_H1_R3_H3_R1
 
-/-- A fork at the full prime seed itself. -/
+/-- A fork at the full prime seed where both children have a further support child. -/
 def H1 : Prop :=
   ∀ c : ℕ, Odd c → (∀ p ∈ c.primeFactors, 2 ≤ c.factorization p) →
     ∃ B : ℕ, ∀ a : ℕ, ∀ S : Finset ℕ,
@@ -27,7 +28,8 @@ def H1 : Prop :=
       5 ≤ a → 4 ≤ S.card → S ⊆ Finset.Icc 3 u →
       (∀ p ∈ S, p.Prime ∧ ¬ p ∣ b) →
       u * (∏ p ∈ S, (1 + p)) = (2 * b) * (∏ p ∈ S, p) →
-      2^a+1 ∈ S → ∀ p ∈ S, ∀ r ∈ S, p ≠ r → p*r ∣ 1+(2^a+1) → min p r ≤ B
+      2^a+1 ∈ S → ∀ p ∈ S, ∀ r ∈ S, p ≠ r → p*r ∣ 1+(2^a+1) →
+      (∃ z ∈ S, z ∣ 1+p) → (∃ z ∈ S, z ∣ 1+r) → min p r ≤ B
 
 /-- A proper seed divisor followed only by dyadic edges. -/
 def H2 : Prop :=
@@ -163,12 +165,66 @@ theorem full_seed_no_dyadic_child {a y e : ℕ} (ha : 5 ≤ a) (ht : (2^a+1).Pri
       dvd_mul_of_dvd_left (pow_dvd_pow (2 : ℕ) (show 2 ≤ k+2 by omega)) 3
     omega
 
+private theorem odd_previous {a : ℕ} (ha : 5 ≤ a) (prime : (2^a+1).Prime) :
+    Odd (a-1) := by
+  have even : Even a := by
+    by_contra hn
+    have odd := Nat.not_even_iff_odd.mp hn
+    have hd : 3 ∣ 2^a+1 := by simpa using odd.nat_add_dvd_pow_add_pow 2 1
+    have eq := (Nat.prime_dvd_prime_iff_eq Nat.prime_three prime).mp hd
+    have big := Nat.pow_le_pow_right (by decide : 0 < 2) ha
+    omega
+  obtain ⟨k,hk⟩ := even
+  exact ⟨k-1, by omega⟩
+
+/-- A prime child of the full seed lies in one of two residue classes modulo eight. -/
+theorem child_mod_eight {a q : ℕ} (ha : 5 ≤ a) (seedPrime : (2^a+1).Prime)
+    (hq : q.Prime) (oddPrime : q ≠ 2) (child : q ∣ 1+(2^a+1)) :
+    q%8=1 ∨ q%8=3 := by
+  obtain ⟨k,hk⟩ := odd_previous ha seedPrime
+  have expo : a = (k+1)+(k+1) := by omega
+  let : Fact q.Prime := ⟨hq⟩
+  apply (ZMod.exists_sq_eq_neg_two_iff oddPrime).mp
+  use (2 : ZMod q)^(k+1)
+  have congr := (ZMod.natCast_eq_zero_iff (1+(2^a+1)) q).mpr child
+  push_cast at congr
+  rw [expo, pow_add] at congr
+  linear_combination -congr
+
+/-- If a full-seed child has no further support child, its shift is at most
+four times the fixed core. Applies also when the core is divisible by three. -/
+theorem terminal_child_bound {a c u q : ℕ} {S : Finset ℕ}
+    (ha : 5 ≤ a) (hc : 0<c) (primes : ∀ s ∈ S, s.Prime)
+    (ht : 2^a+1 ∈ S) (hq : q ∈ S) (hq2 : q ≠ 2) (child : q ∣ 1+(2^a+1))
+    (terminal : ∀ s ∈ S, ¬s ∣ 1+q)
+    (bal : u * (∏ s ∈ S, (1+s)) = (2*(2^a*c))*(∏ s ∈ S, s)) :
+    1+q ≤ 4*c := by
+  have classes := child_mod_eight ha (primes _ ht) (primes _ hq) hq2 child
+  have strip : ∃ d, Odd d ∧ d ∣ 1+q ∧ 1+q ≤ 4*d := by
+    rcases classes with res | res
+    · use 4*(q/8)+1
+      exact ⟨⟨2*(q/8),by omega⟩, ⟨2,by omega⟩,by omega⟩
+    · use 2*(q/8)+1
+      exact ⟨⟨q/8,rfl⟩,⟨4,by omega⟩,by omega⟩
+  obtain ⟨d,odd,hd,le⟩ := strip
+  have copS : d.Coprime (∏ s ∈ S,s) := Nat.coprime_prod_right_iff.mpr fun s hs =>
+    ((primes s hs).coprime_iff_not_dvd.mpr (fun h => terminal s hs (h.trans hd))).symm
+  have cop2 : d.Coprime 2 := Nat.coprime_two_right.mpr odd
+  have big := (hd.trans (Finset.dvd_prod_of_mem (fun s : ℕ => 1+s) hq)).mul_left u
+  rw [bal] at big
+  have rearranged : d ∣ ((2*2^a)*(∏ s ∈ S,s))*c := by
+    simpa only [mul_assoc, mul_left_comm, mul_comm] using big
+  have paid := ((cop2.mul_right (cop2.pow_right a)).mul_right copS).dvd_of_dvd_mul_left rearranged
+  have dle := Nat.le_of_dvd hc paid
+  omega
+
 theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H2_R2_H1_R3.H3 := by
   intro seedBound pureBound exceptionalBound c hc hcPow
   obtain ⟨A, hA⟩ := seedBound c hc hcPow
   obtain ⟨B, hB⟩ := pureBound c hc hcPow
   obtain ⟨C, hC⟩ := exceptionalBound c hc hcPow
-  refine ⟨max A (max B C), ?_⟩
+  let D := max A (4*c)
+  refine ⟨max D (max B C), ?_⟩
   intro a S b u ha hcard hsub hs bal edge sole t ht htdiv q hq path _ _ _ p r hp hr hpr fork
   let dyadic := fun x y : ℕ => y ∈ S ∧ ∃ e : ℕ, 1+x = 2^e*y
   have noSq (x y : ℕ) (hx : x ∈ S) (hy : y ∈ S) : ¬y^2 ∣ 1+x := by
@@ -206,8 +262,19 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H2_R2_H1
             rw [ih, full] at h
             exact False.elim (full_seed_no_dyadic_child ha (full ▸ (hs t ht).1) (hs y hy).1 h)
         have eq := (same pure).trans full
-        exact (hA a S ha hcard hsub hs bal (full ▸ ht) p ep.1 r er.1 ne (eq ▸ hpr)).trans
-          (le_max_left _ _)
+        have leaf (w : ℕ) (hw : w ∈ S) (div : w ∣ 1+q)
+            (ends : ¬∃ z ∈ S, z ∣ 1+w) : w ≤ D := by
+          have w2 : w ≠ 2 := by have := (Finset.mem_Icc.mp (hsub hw)).1; omega
+          have bound := terminal_child_bound ha hc.pos (fun s h => (hs s h).1)
+            (full ▸ ht) hw w2 (eq ▸ div) (fun z hz hd => ends ⟨z,hz,hd⟩) bal
+          exact (show w ≤ 4*c by omega).trans (le_max_right A _)
+        refine le_trans (b := D) ?_ (le_max_left D _)
+        by_cases leftContinues : ∃ z ∈ S, z ∣ 1+p
+        · by_cases rightContinues : ∃ z ∈ S, z ∣ 1+r
+          · exact (hA a S ha hcard hsub hs bal (full ▸ ht) p ep.1 r er.1 ne
+              (eq ▸ hpr) leftContinues rightContinues).trans (le_max_left A _)
+          · exact (min_le_right p r).trans (leaf r er.1 er.2 rightContinues)
+        · exact (min_le_left p r).trans (leaf p ep.1 ep.2 leftContinues)
       · obtain ⟨d, hd⟩ := htdiv
         have even : 2 ∣ 2^a := dvd_pow_self 2 (by omega)
         have hd3 : 3 ≤ d := by
@@ -219,9 +286,9 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H2_R2_H1
           rw [hd, Nat.mul_comm 3 t]
           exact Nat.mul_le_mul_left t hd3
         exact (hB a S ha hcard hsub hs bal t ht ⟨d,hd⟩ bound q hq pure p ep.1 r er.1 ne hpr).trans
-          ((le_max_left B C).trans (le_max_right A _))
+          ((le_max_left B C).trans (le_max_right D _))
     · exact (hC a S ha hcard hsub hs bal t ht htdiv x hx pre y hy ex e d hd h3 hcD eq
-        q hq suffix p ep.1 r er.1 ne hpr).trans ((le_max_right B C).trans (le_max_right A _))
+        q hq suffix p ep.1 r er.1 ne hpr).trans ((le_max_right B C).trans (le_max_right D _))
   · exact False.elim (noSq q p hq ep.1 ((dvd_mul_left (p^2) 2).trans squared))
 
 end OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H2_R2_H1_R3_H3_R1
