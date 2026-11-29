@@ -14,7 +14,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (setup hK5 mod_of_dvd_two_m
 
 private def eligible (z : ℕ) : Prop := z % 3 = 2 ∧ z % 2 = 1 ∧ z % 5 ≠ 0
 
-set_option exponentiation.threshold 6000 in
 set_option maxRecDepth 8192 in
 private theorem certificates (q : ℕ) (hq : q = 1871 ∨ q = 2557) :
     ∃ x y : ℕ, eligible x ∧ eligible y ∧ x.Coprime y ∧ x*y*5 = 2^(2*q)+1 := by
