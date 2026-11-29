@@ -606,3 +606,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R3_H2_R1_H3_R3.H2 := by
     Finset.sum_le_sum_of_subset (Finset.erase_subset _ _)
   rw [← key, hid, rhs] at sub
   omega
+
