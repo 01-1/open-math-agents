@@ -67,24 +67,52 @@ private theorem period_dvd {q : ℕ} (hp : q.Prime) (hq : q ∣ core) : 1528 ∣
   rw [← exact_order hp hq]
   exact orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one nz)
 
-theorem successor_prime {q : ℕ} (hp : q.Prime) (hq : q ∣ core) :
-    ∃ s : ℕ, s.Prime ∧ s ≠ 2 ∧ s ≠ 3 ∧ s ∣ q+1 := by
-  have hq2 : q ≠ 2 := (core_excludes hq).1
-  have ht : 2 < q := lt_of_le_of_ne hp.two_le hq2.symm
+/-- A prime divisor of the seed at exponent 4 times an odd index has a successor
+outside the primes 2 and z, whenever the prime base z is 3 modulo 4. -/
+theorem successor_of_odd_index {z q m : ℕ} (hz : z.Prime) (hz4 : z % 4 = 3)
+    (hp : q.Prime) (h2 : q ≠ 2) (oddIndex : Odd m) (hdiv : q ∣ 1 + z^(4*m)) :
+    ∃ s : ℕ, s.Prime ∧ s ≠ 2 ∧ s ≠ z ∧ s ∣ q+1 := by
+  have ht : 2 < q := lt_of_le_of_ne hp.two_le h2.symm
   let _ : Fact q.Prime := ⟨hp⟩
   let _ : Fact (2 < q) := ⟨ht⟩
-  let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k,hk⟩ := period_dvd hp hq
+  let _ : Fact z.Prime := ⟨hz⟩
+  have hz2 : z ≠ 2 := by omega
+  have hzodd : Odd z := Nat.odd_iff.mpr (by omega)
+  let w := (z : ZMod q)^m
+  have minus : w^4 = -1 := by
+    have zero := (ZMod.natCast_eq_zero_iff _ _).mpr hdiv
+    push_cast at zero
+    rw [show 4*m = m*4 by omega, pow_mul] at zero
+    exact eq_neg_of_add_eq_zero_right zero
+  have one : w^8 = 1 := by
+    rw [show (8:ℕ) = 4*2 by decide, pow_mul, minus]
+    norm_num
+  have ord : orderOf w = 8 := by
+    refine orderOf_eq_of_pow_and_pow_div_prime (by decide) one ?_
+    intro r hr dr
+    rw [show (8:ℕ) = 2^3 by decide] at dr
+    have hr2 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow dr)
+    subst r
+    rw [show (8:ℕ)/2 = 4 by decide, minus]
+    exact ZMod.neg_one_ne_one
+  have nonzero : w ≠ 0 := by
+    intro hz
+    rw [hz, zero_pow (by decide : (8:ℕ) ≠ 0)] at one
+    exact zero_ne_one one
+  have card : 8 ∣ q - 1 := by
+    rw [← ord]
+    exact orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one nonzero)
+  obtain ⟨k,hk⟩ := card
   have mod8 : q % 8 = 1 := by omega
   have mod4 : q % 4 = 1 := by omega
   by_contra! smooth
-  obtain ⟨a,b,hab⟩ := two_pow_mul_pow_of_odd_primes_eq (M := q+1) (z := 3) (by omega)
+  obtain ⟨a,b,hab⟩ := two_pow_mul_pow_of_odd_primes_eq (M := q+1) (z := z) (by omega)
     (fun s hs hs2 hd => by by_contra hh; exact smooth s hs hs2 hh hd)
   have ha : a = 1 := by
     have lower : a ≠ 0 := by
       intro zero
       rw [zero, pow_zero, one_mul] at hab
-      have odd : Odd ((3:ℕ)^b) := (by decide : Odd (3:ℕ)).pow
+      have odd : Odd (z^b) := hzodd.pow
       have := Nat.odd_iff.mp odd
       omega
     by_contra upper
@@ -97,43 +125,59 @@ theorem successor_prime {q : ℕ} (hp : q.Prime) (hq : q ∣ core) :
     intro zero
     rw [zero, pow_zero, mul_one] at hab
     omega
-  have mod3 : q % 3 = 2 := by
-    have d3 : 3 ∣ q+1 := by
-      rw [hab]
-      exact (dvd_pow_self 3 hb).mul_left _
-    omega
+  have dz : z ∣ q+1 := by
+    rw [hab]
+    exact (dvd_pow_self z hb).mul_left _
   have even : Even b := by
     by_contra h
     have odd : Odd b := Nat.not_even_iff_odd.mp h
-    have modpow : (3:ℕ)^b % 4 = 3 := by
-      have hbase : (3 : ZMod 4) = -1 := by decide
-      have cast : (((3:ℕ)^b : ℕ) : ZMod 4) = ((3:ℕ) : ZMod 4) := by
-        push_cast
-        rw [hbase, odd.neg_one_pow]
+    have modpow : z^b % 4 = 3 := by
+      have hzcast : (z : ZMod 4) = ((3:ℕ) : ZMod 4) :=
+        (ZMod.natCast_eq_natCast_iff' _ _ _).mpr hz4
+      have hbase : ((3:ℕ) : ZMod 4) = -1 := by decide
+      have cast : ((z^b : ℕ) : ZMod 4) = ((3:ℕ) : ZMod 4) := by
+        rw [Nat.cast_pow, hzcast, hbase, odd.neg_one_pow]
       exact (ZMod.natCast_eq_natCast_iff' _ _ _).mp cast
     omega
   obtain ⟨l,hl⟩ := even
-  have modpow : (3:ℕ)^b % 8 = 1 := by
-    have cast : (((3:ℕ)^b : ℕ) : ZMod 8) = ((1:ℕ) : ZMod 8) := by
-      push_cast
-      rw [hl, ← two_mul, pow_mul, show (3:ZMod 8)^2 = 1 by decide, one_pow]
+  have square : (z : ZMod 8)^2 = 1 := by
+    rw [← Nat.cast_pow, ← Nat.cast_one]
+    apply (ZMod.natCast_eq_natCast_iff' _ _ _).mpr
+    rw [Nat.pow_mod]
+    have cases : z % 8 = 3 ∨ z % 8 = 7 := by omega
+    rcases cases with hcase | hcase <;> rw [hcase] <;> decide
+  have modpow : z^b % 8 = 1 := by
+    have cast : ((z^b : ℕ) : ZMod 8) = ((1:ℕ) : ZMod 8) := by
+      rw [Nat.cast_pow, hl, ← two_mul, pow_mul, square, one_pow]
+      simp
     exact (ZMod.natCast_eq_natCast_iff' _ _ _).mp cast
   have q16 : q % 16 = 1 := by omega
-  have half : q / 2 = 1528 * (k/2) := by omega
-  have recip := legendreSym.quadratic_reciprocity_one_mod_four (p := q) (q := 3) mod4 (by decide)
-  have qcast : (q : ℤ) % (3:ℤ) = 2 := by exact_mod_cast mod3
-  have three : legendreSym 3 (q : ℤ) = -1 := by
-    rw [legendreSym.mod 3 (q : ℤ)]
-    change legendreSym 3 ((q : ℤ) % (3 : ℤ)) = -1
-    rw [qcast]
-    decide +kernel
-  have neg : legendreSym q (3 : ℤ) = -1 := recip.symm.trans three
-  have euler := legendreSym.eq_pow q (3:ℤ)
+  have half : q / 2 = 8 * (k/2) := by omega
+  have recip := legendreSym.quadratic_reciprocity_one_mod_four (p := q) (q := z) mod4 hz2
+  obtain ⟨j,hj⟩ := dz
+  have hj' : (q:ℤ) + 1 = (z:ℤ) * (j:ℤ) := by exact_mod_cast hj
+  have eq : (q:ℤ) = -1 + (z:ℤ)*(j:ℤ) := by omega
+  have zsym : legendreSym z (q : ℤ) = -1 := calc
+    legendreSym z (q : ℤ) = legendreSym z ((q : ℤ) % (z : ℤ)) := legendreSym.mod z _
+    _ = legendreSym z ((-1 : ℤ) % (z : ℤ)) := by rw [eq, Int.add_mul_emod_self_left]
+    _ = legendreSym z (-1) := (legendreSym.mod z (-1)).symm
+    _ = -1 := (legendreSym.eq_neg_one_iff z).mpr
+      (fun h => ZMod.exists_sq_eq_neg_one_iff.mp (by simpa using h) hz4)
+  have neg : legendreSym q (z : ℤ) = -1 := recip.symm.trans zsym
+  have euler := legendreSym.eq_pow q (z:ℤ)
   rw [neg] at euler
-  have hpower : (3 : ZMod q)^(q/2) = 1 := by
-    rw [half, pow_mul, ← exact_order hp hq, pow_orderOf_eq_one, one_pow]
+  have hpower : w^(q/2) = 1 := by rw [half, pow_mul, one, one_pow]
+  change ((z : ZMod q)^m)^(q/2) = 1 at hpower
+  rw [← pow_mul, mul_comm m (q/2), pow_mul] at hpower
   push_cast at euler
-  exact ZMod.neg_one_ne_one (euler.trans hpower)
+  rw [← euler, oddIndex.neg_one_pow] at hpower
+  exact ZMod.neg_one_ne_one hpower
+
+set_option maxRecDepth 4000 in
+theorem successor_prime {q : ℕ} (hp : q.Prime) (hq : q ∣ core) :
+    ∃ s : ℕ, s.Prime ∧ s ≠ 2 ∧ s ≠ 3 ∧ s ∣ q+1 :=
+  successor_of_odd_index (m := 191) Nat.prime_three (by decide) hp (core_excludes hq).1 (by decide)
+    (hq.trans core_dvd)
 
 private def modSquare (m x : ℕ) : ℕ := x*x % m
 
@@ -198,12 +242,36 @@ set_option maxRecDepth 18000 in
 private theorem core_composite : ¬ core.Prime := by
   exact composite_of_residue (f := 302) core_big (by decide +kernel) (by decide +kernel)
 
+-- uses note #376371
+set_option maxRecDepth 18000 in
+private theorem small_root_checks :
+    (List.range 655).all (fun k =>
+      if k = 0 then true else
+        (modPower (1528*k+1) 3 3 764 + 1) % (1528*k+1) != 0) = true := by
+  decide +kernel
+
+set_option maxRecDepth 5000 in
+/-- The checked small-root sieve leaves both roots above one million. -/
+theorem root_large {q : ℕ} (hp : q.Prime) (hq : q ∣ core) : 1000000 < q := by
+  obtain ⟨k,hk⟩ := period_dvd hp hq
+  have hq2 := hp.two_le
+  have hqk : q = 1528*k+1 := by omega
+  have hk0 : k ≠ 0 := by omega
+  by_contra! small
+  have hk655 : k ∈ List.range 655 := List.mem_range.mpr (by omega)
+  have check := List.all_eq_true.mp small_root_checks k hk655
+  simp only [if_neg hk0, bne_iff_ne] at check
+  have hb := modPower_eq (1528*k+1) 3 3 764 (by decide)
+  rw [hb, Nat.mod_add_mod, ← hqk, Nat.add_comm] at check
+  exact check (Nat.mod_eq_zero_of_dvd (hq.trans core_dvd))
+
 /-- The values form two disjoint successor chains, besides the seed 41 and its successor 7. -/
 private def support (n : ℕ) : Prop :=
   ∃ q r s t : ℕ, [7,41,q,r,s,t].Nodup ∧
     (∀ p ∈ [7,41,q,r,s,t], p.Prime ∧ p ≠ 2 ∧ p ≠ 3 ∧ p ∣ n) ∧
-    q ∣ core ∧ r ∣ core ∧ 1528 ∣ q-1 ∧ 1528 ∣ r-1 ∧
-    q % (191^2) ≠ 1 ∧ s ∣ q+1 ∧ t ∣ r+1
+    q ∣ core ∧ r ∣ core ∧ 1000000 < q ∧ 1000000 < r ∧ 1528 ∣ q-1 ∧ 1528 ∣ r-1 ∧
+    q % (191^2) ≠ 1 ∧ s ∣ q+1 ∧ t ∣ r+1 ∧
+    (∀ p : ℕ, p.Prime → p ∣ core → ¬ p ∣ 2^(padicValNat 2 n)+1)
 
 /-- The multiplicative balance gives a squarefree core. Its prime divisors have order
 1528 for base 3. If q + 1 were 2 times a power of 3, quadratic reciprocity would
@@ -238,6 +306,12 @@ theorem forced_support {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     have dvd : c ∣ core := (dvd_mul_right c c).trans sq
     obtain ⟨c2,c3,_⟩ := core_excludes dvd
     exact S_sq hP hK E hc c2 (no3 c3) (((sq.trans core_dvd).mul_left _).mul_right _)
+  have no_binary (c : ℕ) (hc : c.Prime) (hd : c ∣ core) :
+      ¬ c ∣ 2^(padicValNat 2 n)+1 := by
+    rw [← Nat.factorization_def n Nat.prime_two]
+    intro hb
+    obtain ⟨c2,c3,_⟩ := core_excludes hd
+    exact S_sq hP hK E hc c2 (no3 c3) ((mul_dvd_mul hb (hd.trans core_dvd)).mul_right _)
   have special : ∃ q ∈ core.primeFactors, q % 191^2 ≠ 1 := by
     by_contra! all
     have eq : core ≡ 1 [MOD (191^2)] := by
@@ -285,7 +359,7 @@ theorem forced_support {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   have dsr : s ≠ r := fun eq => seed_disjoint r rp r2 (no3 r3) ur q mq (eq ▸ sd)
   have dtq : t ≠ q := fun eq => seed_disjoint q qp q2 (no3 q3) uq r mr (eq ▸ td)
   have dtr : t ≠ r := fun eq => seed_disjoint r rp r2 (no3 r3) ur r mr (eq ▸ td)
-  refine ⟨q,r,s,t,?_,?_,qd,rd,qperiod,rperiod,qspecial,sd,td⟩
+  refine ⟨q,r,s,t,?_,?_,qd,rd,root_large qp qd,root_large rp rd,qperiod,rperiod,qspecial,sd,td,no_binary⟩
   · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, List.nodup_nil, and_true]
     push Not
     exact ⟨⟨by decide, by omega, by omega, Ne.symm ds7, Ne.symm dt7⟩,
