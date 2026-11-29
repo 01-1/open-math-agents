@@ -20,6 +20,12 @@ Choosing one such divisor for every n dividing m also yields τ(m) ≤ Ω(c)+5.
 At most Ω(c) components can receive a nontrivial core divisor. Each remaining
 pure component has abundance at least 8/7, and (8/7)^6 exceeds 2.
 
+The multiplicity inequality below uses the local allocation from @itsrainingmani
+(PR 80713) and the Mersenne exponent threshold of @CBaquero. For large excess
+y, the packet pays at least y² log(y)/6 binary digits. Each omitted prime of
+the same exact order consumes at least floor(log₂(4n+1)) more. The combined
+budget is at most φ(4n)+1, regardless of the ambient exponent.
+
 The two remaining hypotheses ask for counts in a single fixed order,
 uniformly in n, according to the parity of the number of its distinct
 prime factors. They retain the free cutoff on the Cunningham cofactor,
@@ -1770,6 +1776,409 @@ theorem fixed_best_order_bound {m c U K : ℕ} {S Q : Finset ℕ}
   · rw [min_eq_left cmp];exact fixed_one_class_reduction mo hc cu pr bal roots each
   · rw [min_eq_right cmp];exact fixed_linear_order_bound mo hc cu pr bal roots each
 end Erdos1052.FurtherTree
+/-! Localized Mersenne-exponent counting. The allocation estimates of
+@itsrainingmani (#80713) and the threshold argument of @CBaquero
+are combined at the actual root product of an arbitrary packet. -/
+
+namespace Erdos1052.ClassThreshold
+open Finset ArithmeticFunction
+
+lemma omega_finset_prod {ι : Type*} (S : Finset ι) (f : ι → ℕ)
+    (hf : ∀ i ∈ S, f i ≠ 0) :
+    cardFactors (∏ i ∈ S, f i) = ∑ i ∈ S, cardFactors (f i) := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp
+  | insert b S hb ih =>
+    have hn : ∀ i ∈ S, f i ≠ 0 := fun i hi => hf i (Finset.mem_insert_of_mem hi)
+    rw [prod_insert hb, sum_insert hb, cardFactors_mul (hf b (mem_insert_self b S))
+      (prod_ne_zero_iff.mpr hn), ih hn]
+
+theorem cap_subset {S L : Finset ℕ} (sub : L ⊆ S)
+    (cap : (∏ p ∈ S, (p+1)) < 2*(∏ p ∈ S, p)) :
+    (∏ p ∈ L, (p+1)) < 2*(∏ p ∈ L, p) := by
+  classical
+  let R := S \ L
+  have dis : Disjoint L R := Finset.disjoint_left.mpr (fun _ hl hr => (mem_sdiff.mp hr).2 hl)
+  have union : L∪R=S := union_sdiff_of_subset sub
+  have inc : (∏ p ∈ R, p) ≤ ∏ p ∈ R, (p+1) := prod_le_prod' fun _ _ => by omega
+  rw [← union,prod_union dis,prod_union dis] at cap
+  have less := (Nat.mul_le_mul_left (∏ p ∈ L, (p+1)) inc).trans_lt cap
+  rw [← Nat.mul_assoc 2] at less
+  exact Nat.lt_of_mul_lt_mul_right less
+
+theorem shifts_two {F M : ℕ} {U : Finset ℕ} (fp : 0<F) (mp : 0<M)
+    (pr : ∀ p∈U, p.Prime ∧ 2<p)
+    (bal : F*(∏ p∈U,(p+1))=M*(∏ p∈U,p)) :
+    (∑ p∈U,(p+1).factorization 2) ≤ M.factorization 2 := by
+  have pu := Finset.prod_pos (f:=fun p : ℕ => p) (fun p h => (pr p h).1.pos)
+  have oddp : Odd (∏ p∈U,p) := U.prod_induction _ Odd (fun _ _ => Odd.mul) odd_one
+    (fun p h => (pr p h).1.odd_of_ne_two (pr p h).2.ne')
+  have z : (∏ p∈U,p).factorization 2=0 := Nat.factorization_eq_zero_of_not_dvd oddp.not_two_dvd_nat
+  have eq := congrArg (fun x : ℕ => x.factorization 2) bal
+  simp only [Nat.factorization_mul fp.ne' (Finset.prod_pos (fun p (_ : p∈U) => Nat.succ_pos p)).ne',
+    Nat.factorization_mul mp.ne' pu.ne', Finsupp.add_apply, z, Nat.add_zero,
+    Nat.factorization_prod (fun p (_ : p∈U) => (Nat.succ_pos p).ne'), Finsupp.finsetSum_apply] at eq
+  change F.factorization 2 + (∑ p∈U,(p+1).factorization 2) = M.factorization 2 at eq
+  omega
+
+/-- The two-adic spend is local to the source factor and to its odd payout.
+In particular its upper bound is independent of the exponent of the full seed. -/
+theorem local_price {F M : ℕ} {U : Finset ℕ} (fp : 0<F) (mp : 0<M)
+    (pr : ∀ p∈U, p.Prime ∧ 2<p) (cap : (∏ p∈U,(p+1)) < 2*(∏ p∈U,p))
+    (bal : F*(∏ p∈U,(p+1))=M*(∏ p∈U,p)) :
+    M < 2*F ∧ (∑ p∈U,(p+1).factorization 2) ≤ Nat.clog 2 F := by
+  have pay : M < 2*F := by
+    apply Nat.lt_of_mul_lt_mul_right (a:=∏ p∈U,p)
+    rw [←bal]
+    simpa [Nat.mul_left_comm,Nat.mul_assoc] using Nat.mul_lt_mul_of_pos_left cap fp
+  have div := Nat.ordProj_dvd M 2
+  have bd := Nat.le_of_dvd mp div
+  change 2^M.factorization 2 ≤ M at bd
+  have ceil := Nat.le_pow_clog (by decide : 1<2) F
+  have small : M.factorization 2 ≤ Nat.clog 2 F := by
+    by_contra! h
+    have he := Nat.pow_le_pow_right (by decide : 0<(2:ℕ)) (show Nat.clog 2 F+1≤M.factorization 2 by omega)
+    rw [pow_succ] at he
+    omega
+  exact ⟨pay,(shifts_two fp mp pr bal).trans small⟩
+
+theorem local_leaves {R U : Finset ℕ} {M : ℕ} (mp : 0<M)
+    (pr : ∀ p∈U, p.Prime ∧ 2<p) (rr : ∀ p∈R, p.Prime ∧ 2<p)
+    (bal : (∏ p∈R,p)*(∏ p∈U,(p+1))=M*(∏ p∈U,p)) :
+    R.card ≤ cardFactors (ordCompl[2] M) + (U.filter (fun p => ordCompl[2] (p+1)=1)).card := by
+  classical
+  have oddSet (T : Finset ℕ) (ts : ∀ p∈T,p.Prime ∧ 2<p) :
+      ordCompl[2] (∏ p∈T,p) = ∏ p∈T,p := by
+    apply (Nat.ordCompl_eq_self_iff_zero_or_not_dvd _ Nat.prime_two).mpr
+    right
+    exact (T.prod_induction _ Odd (fun _ _ => Odd.mul) odd_one
+      (fun p h => (ts p h).1.odd_of_ne_two (ts p h).2.ne')).not_two_dvd_nat
+  have count (T : Finset ℕ) (ts : ∀ p∈T,p.Prime ∧ 2<p) :
+      cardFactors (∏ p∈T,p)=T.card := by
+    rw [omega_finset_prod T (fun p => p) (fun _ h => (ts _ h).1.ne_zero)]
+    rw [Finset.sum_congr rfl (fun p hp => cardFactors_apply_prime (ts p hp).1)]
+    simp
+  have hrp := Finset.prod_pos (f:=fun p : ℕ => p) (fun p h => (rr p h).1.pos)
+  have hup := Finset.prod_pos (f:=fun p : ℕ => p) (fun p h => (pr p h).1.pos)
+  have nz (p : ℕ) := (Nat.ordCompl_pos 2 (Nat.succ_pos p).ne').ne'
+  have oddEq := congrArg (fun n : ℕ => ordCompl[2] n) bal
+  simp only [Nat.ordCompl_mul,oddSet R rr,oddSet U pr] at oddEq
+  have dist (A : Finset ℕ) : ordCompl[2] (∏ p∈A,(p+1)) = ∏ p∈A,ordCompl[2] (p+1) := by
+    induction A using Finset.induction_on with
+    | empty => simp
+    | insert x T hx ih => rw [prod_insert hx,prod_insert hx,Nat.ordCompl_mul,ih]
+  rw [dist] at oddEq
+  have eq := congrArg cardFactors oddEq
+  rw [cardFactors_mul hrp.ne' (prod_ne_zero_iff.mpr (fun p _ => nz p)),
+    cardFactors_mul (Nat.ordCompl_pos 2 mp.ne').ne' hup.ne',count R rr,count U pr,
+    omega_finset_prod U _ (fun p _ => nz p)] at eq
+  have lo : U.card ≤ (U.filter (fun p => ordCompl[2] (p+1)=1)).card +
+      ∑ p∈U,cardFactors (ordCompl[2] (p+1)) := by
+    rw [Finset.card_filter,←Finset.sum_add_distrib]
+    calc U.card = ∑ _ ∈ U,1 := by simp
+         _ ≤ _ := Finset.sum_le_sum (fun p h => by
+              by_cases one : ordCompl[2] (p+1)=1
+              · simp [one]
+              · simp only [one,if_false,zero_add]
+                exact Nat.one_le_iff_ne_zero.mpr (fun z =>
+                  (cardFactors_eq_zero_iff_eq_zero_or_one.mp z).elim (nz p) one))
+  change R.card + (∑ p∈U,cardFactors (ordCompl[2] (p+1))) = cardFactors (ordCompl[2] M)+U.card at eq
+  omega
+theorem mersenne_threshold {S : Finset ℕ} {N : ℕ} (hp : ∀q∈S,q.Prime)
+    (budget : (∑q∈S,(1+q).factorization 2)≤N) (X : ℕ) :
+    (S.filter (fun q=>ordCompl[2] (1+q)=1)).card≤Nat.primeCounting X + N/(X+1) := by
+  classical
+  let M := S.filter (fun q => ordCompl[2] (1+q)=1)
+  let v := fun q : ℕ => (1+q).factorization 2
+  let small := M.filter (fun q => v q ≤ X)
+  let large := M.filter (fun q => ¬ v q ≤ X)
+  have form {q : ℕ} (hq : q ∈ M) : 2^(v q) = 1+q := by
+    have h := Nat.ordProj_mul_ordCompl_eq_self (1+q) 2
+    simpa only [(Finset.mem_filter.mp hq).2,Nat.mul_one] using h
+  have smallLe : small.card ≤ Nat.primeCounting X := by
+    rw [← Nat.primesLE_card_eq_primeCounting]
+    apply Finset.card_le_card_of_injOn v
+    · intro q hq
+      obtain ⟨hM,hb⟩ := Finset.mem_filter.mp hq
+      have eqm : q = mersenne (v q) := by unfold mersenne; have := form hM; omega
+      have qp := (hp q (Finset.mem_filter.mp hM).1)
+      exact Nat.mem_primesLE.mpr ⟨hb,Nat.Prime.of_mersenne (eqm ▸ qp)⟩
+    · intro q hq p hp' eqv
+      have qform := form (Finset.mem_filter.mp hq).1
+      have pform := form (Finset.mem_filter.mp hp').1
+      rw [eqv] at qform
+      omega
+  have largeSum : large.card*(X+1) ≤ N := by
+    calc large.card*(X+1) = ∑ _q ∈ large, (X+1) := by simp
+         _ ≤ ∑ q ∈ large, v q := Finset.sum_le_sum (fun q hq => by
+           have h := (Finset.mem_filter.mp hq).2
+           change ¬v q ≤ X at h
+           omega)
+         _ ≤ ∑ q ∈ S, v q := Finset.sum_le_sum_of_subset_of_nonneg
+           (fun q h => (Finset.mem_filter.mp (Finset.mem_filter.mp h).1).1) (fun _ _ _ => Nat.zero_le _)
+         _ ≤ N := budget
+  have hl := (Nat.le_div_iff_mul_le (by omega : 0<X+1)).mpr largeSum
+  have split : small.card+large.card=M.card := Finset.card_filter_add_card_filter_not _
+  change M.card ≤ _
+  omega
+theorem count_logarithmic : ∃ K : ℕ, ∀ y N : ℕ,
+    (∀ X : ℕ, y≤Nat.primeCounting X+N/(X+1)) → K≤y →
+    (y:ℝ)^2*Real.log y≤6*(N:ℝ) := by
+  obtain ⟨u,hu⟩ := Filter.eventually_atTop.mp (Chebyshev.eventually_primeCounting_le (ε := (1/10:ℝ)) (by norm_num))
+  obtain ⟨v,hv⟩ := Filter.eventually_atTop.mp (Real.tendsto_log_atTop.eventually_ge_atTop (3:ℝ))
+  refine ⟨max 2 ⌈max u v⌉₊,?_⟩
+  intro y N threshold hy
+  have y2 : 2 ≤ y := (le_max_left _ _).trans hy
+  have hr : max u v ≤ (y:ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right _ _).trans hy)
+  have ly : 3 ≤ Real.log y := hv _ ((le_max_right _ _).trans hr)
+  let z := (y:ℝ)*Real.log y/3
+  let X := ⌊z⌋₊
+  have yz : (y:ℝ) ≤ z := by dsimp [z]; nlinarith [mul_nonneg (Nat.cast_nonneg y) (sub_nonneg.mpr ly)]
+  have yX : y ≤ X := Nat.le_floor yz
+  have xlo : (y:ℝ) ≤ X := by exact_mod_cast yX
+  have xhi : (X:ℝ) ≤ z := Nat.floor_le ((Nat.cast_nonneg y).trans yz)
+  have zhi : z ≤ (X:ℝ)+1 := (Nat.lt_floor_add_one z).le
+  have lx := Real.log_le_log (show 0 < (y:ℝ) by exact_mod_cast (show 0<y by omega)) xlo
+  have h := hu (X:ℝ) (((le_max_left _ _).trans hr).trans xlo)
+  rw [Nat.floor_natCast] at h
+  have h' := (le_div_iff₀ (by linarith : 0 < Real.log X)).mp h
+  have C : Real.log 4+1/10 ≤ 3/2 := by
+    rw [show (4:ℝ)=2*2 by norm_num,Real.log_mul (by norm_num) (by norm_num)]
+    linarith [Real.log_two_lt_d9]
+  have pcount : 2*X.primeCounting ≤ y := by
+    have ub : (X.primeCounting:ℝ)*Real.log y ≤ (3/2)*X :=
+      (mul_le_mul_of_nonneg_left lx (by positivity)).trans (h'.trans (mul_le_mul_of_nonneg_right C (by positivity)))
+    have rh : (2:ℝ)*X.primeCounting ≤ y := by
+      by_contra! bad
+      dsimp [z] at xhi
+      nlinarith [mul_pos (sub_pos.mpr bad) (show 0<Real.log y by linarith)]
+    exact_mod_cast rh
+  have th := threshold X
+  have gap : y - X.primeCounting ≤ (N)/(X+1) := by omega
+  have mass := (Nat.le_div_iff_mul_le (by omega : 0<X+1)).mp gap
+  have hyhalf : y ≤ 2*(y-X.primeCounting) := by omega
+  have halfReal : (y:ℝ) ≤ 2*((y-X.primeCounting : ℕ):ℝ) := by exact_mod_cast hyhalf
+  have massReal : ((y-X.primeCounting : ℕ):ℝ)*((X:ℝ)+1) ≤ ((N : ℕ):ℝ) := by exact_mod_cast mass
+  calc (y:ℝ)^2*Real.log y = 3*((y:ℝ)*z) := by dsimp [z]; ring
+       _ ≤ 3*((2*((y-X.primeCounting : ℕ):ℝ))*((X:ℝ)+1)) := by
+         gcongr
+       _ ≤ 6*((N : ℕ):ℝ) := by linarith
+/-- The bound uses only the product of the roots involved in the packet.
+In particular packets belonging to a common order need not spend against
+the ambient exponent of a possibly imprimitive seed. -/
+theorem packet_logarithmic : ∃ K : ℕ, ∀ {S R : Finset ℕ} {k c G : ℕ},
+    Odd c → (∀ p∈S,p.Prime ∧ p≠2 ∧ ¬p∣c) → (∀ p∈R,p.Prime ∧ 2<p) →
+    (∏q∈S,(q+1)) < 2*(∏q∈S,q) →
+    (∏q∈R,q)*G*(∏q∈S,(q+1))=2^k*c*(∏q∈S,q) →
+    let y:=R.card-cardFactors c
+    K≤y → (y:ℝ)^2*Real.log y≤6*(Nat.clog 2 (∏q∈R,q):ℝ) := by
+  obtain ⟨K,analytic⟩:=count_logarithmic
+  refine ⟨K,?_⟩
+  intro S R k c G hc hp rr cap flat y hy
+  obtain ⟨T,sub,i,_,e,ed,bal,_⟩:=OMA.ResidualGaussian.split hc hp flat
+  have pr (q : ℕ) (hq : q∈T) : q.Prime ∧ 2<q :=
+    ⟨(hp q (sub hq)).1,lt_of_le_of_ne (hp q (sub hq)).1.two_le (hp q (sub hq)).2.1.symm⟩
+  have ep:=Nat.pos_of_dvd_of_pos ed hc.pos
+  have po:=hc.of_dvd_nat ed
+  have mp : 0<2^i*e:=Nat.mul_pos (by positivity) ep
+  have prod:=Finset.prod_pos (f:=fun q : ℕ=>q) (fun q h=>(rr q h).1.pos)
+  have price:=(local_price prod mp pr (cap_subset sub cap) bal).2
+  have count:=local_leaves mp pr rr bal
+  rw [Nat.ordCompl_self_pow_mul _ _ Nat.prime_two,
+      (Nat.ordCompl_eq_self_iff_zero_or_not_dvd _ Nat.prime_two).mpr (Or.inr po.not_two_dvd_nat)] at count
+  have factor : cardFactors e≤cardFactors c := by
+    obtain ⟨z,ez⟩:=ed
+    have z0 : z≠0 := by rintro rfl;simp_all
+    rw [ez,cardFactors_mul ep.ne' z0];omega
+  apply analytic y _ ?_ hy
+  intro X
+  have threshold:=mersenne_threshold (fun q h=>(pr q h).1) (by simpa only [add_comm 1] using price) X
+  simp only [Nat.add_comm 1] at threshold
+  dsimp [y]
+  omega
+
+end Erdos1052.ClassThreshold
+
+namespace Erdos1052.FurtherTree
+open Finset Polynomial ArithmeticFunction
+open scoped Classical ArithmeticFunction.Moebius
+
+/-- A uniform constant in the cyclotomic estimate at two. For non-squarefree
+indices the first Möbius term vanishes, saving an additional binary digit. -/
+theorem cyclotomic_degree_cap {o : ℕ} (op : 0<o) :
+    ((cyclotomic o ℤ).eval 2).natAbs ≤ 2^(o.totient+(if Squarefree o then 2 else 1)) := by
+  classical
+  let f:=fun i : ℕ=>1-(1/2:ℚ)^i
+  let e:=fun i : ℕ=>μ (o/i)
+  let T:=o.divisors.erase 1
+  have incl (i : ℕ) (h : i∈T) : i∈o.divisors := (mem_erase.mp h).2
+  have low (i : ℕ) (h : i∈T) : 2 ≤ i := by
+    have := Nat.pos_of_mem_divisors (incl i h)
+    have := (mem_erase.mp h).1
+    omega
+  have ratio:=cyclotomic_ratio o op
+  have one : 1∈o.divisors:=Nat.mem_divisors.mpr ⟨one_dvd _,op.ne'⟩
+  have comb : (∏i∈T,f i^e i)*f 1^e 1=∏i∈o.divisors,f i^e i := Finset.prod_erase_mul _ _ one
+  have den : (1/2:ℚ)≤∏i∈T,f i := by
+    have pr:=product_lower (fun i=>(1/2:ℚ)^i) (fun i h=>by positivity : ∀i∈T,0≤(1/2:ℚ)^i)
+      (fun i h=>pow_le_one₀ (by norm_num) (by norm_num : (1/2:ℚ)≤1))
+    have sm:=half_tail T 2 low
+    norm_num at sm
+    change (1/2:ℚ)≤∏i∈T,(1-(1/2:ℚ)^i)
+    linarith
+  have le_one (i : ℕ) (h : i∈T) : f i*(f i^e i)≤1 := by
+    have fe:0<f i:=sub_pos.mpr (pow_lt_one₀ (by norm_num : (0:ℚ)≤1/2) (by norm_num) (by have:=low i h;omega))
+    have fu:f i≤1:=sub_le_self _ (by positivity : (0:ℚ)≤(1/2:ℚ)^i)
+    have wt : |e i|≤1:=by dsimp [e];rw [abs_moebius];split <;> decide
+    have w:=abs_le.mp wt
+    rcases (by omega : e i= -1 ∨ e i=0 ∨ e i=1) with n|z|p
+    · rw [n,zpow_neg_one,mul_inv_cancel₀ fe.ne']
+    · simpa [z] using fu
+    · rw [p,zpow_one];exact (mul_le_mul_of_nonneg_left fu fe.le).trans (by simpa)
+  have pos (i : ℕ) (h : i∈T) : 0 < f i := sub_pos.mpr
+    (pow_lt_one₀ (by norm_num : (0:ℚ)≤1/2) (by norm_num) (by have:=low i h;omega))
+  have dp := Finset.prod_le_one (fun i h=>mul_nonneg (pos i h).le (zpow_pos (pos i h) _).le) le_one
+  rw [Finset.prod_mul_distrib] at dp
+  have pp : 0≤∏i∈T,f i^e i:=prod_nonneg (fun i h=>(zpow_pos (pos i h) _).le)
+  have upper : (∏i∈T,f i^e i)≤2:=by nlinarith only [dp,mul_le_mul_of_nonneg_right den pp]
+  have fc : f 1=1/2:=by norm_num [f]
+  have final : (∏i∈o.divisors,f i^e i)≤(2:ℚ)^(if Squarefree o then 2 else 1) := by
+    rw [←comb,fc]
+    by_cases so : Squarefree o
+    · rw [if_pos so]
+      have wi : |e 1|≤1:=by dsimp [e];rw [abs_moebius];split <;> decide
+      have w:=abs_le.mp wi
+      rcases (by omega : e 1= -1 ∨ e 1=0 ∨ e 1=1) with n|z|p
+      · rw [n,zpow_neg_one];norm_num;linarith
+      · rw [z,zpow_zero,mul_one];norm_num;linarith
+      · rw [p,zpow_one];norm_num;linarith
+    · have zero : e 1=0 := by simpa [e] using moebius_eq_zero_of_not_squarefree so
+      rw [if_neg so,zero,zpow_zero,mul_one,pow_one];exact upper
+  change (cyclotomic o ℚ).eval 2/2^o.totient=∏i∈o.divisors,f i^e i at ratio
+  rw [←ratio] at final
+  have bound := (div_le_iff₀ (by positivity : (0:ℚ)<2^o.totient)).mp final
+  have evalue:=cyclotomic.eval_apply (2:ℤ) o (Int.castRingHom ℚ)
+  have value : (cyclotomic o ℚ).eval 2=(((cyclotomic o ℤ).eval 2).natAbs:ℚ) := by
+    rw [←Int.cast_natCast,Int.natAbs_of_nonneg (cyclotomic_pos' _ (by decide : (1:ℤ)<2)).le]
+    simpa using evalue
+  rw [value,mul_comm,←pow_add] at bound
+  exact_mod_cast bound
+
+
+theorem exact_order_packet_dvd {o : ℕ} (op : 0<o) {R : Finset ℕ}
+    (pr : ∀p∈R,p.Prime ∧ orderOf (2:ZMod p)=o) :
+    (∏p∈R,p)∣((cyclotomic o ℤ).eval 2).natAbs := by
+  let C:=((cyclotomic o ℤ).eval 2).natAbs
+  have pos : 0<(cyclotomic o ℤ).eval 2:=cyclotomic_pos' _ (by decide : (1:ℤ)<2)
+  have cp : C≠0:=Int.natAbs_ne_zero.mpr pos.ne'
+  have sub : R⊆C.primeFactors := by
+    intro p h
+    obtain ⟨pp,ord⟩:=pr p h
+    let : Fact p.Prime:=⟨pp⟩
+    have root : (cyclotomic o (ZMod p)).IsRoot 2 :=
+      (IsPrimitiveRoot.iff_orderOf.mpr ord).isRoot_cyclotomic op
+    have idn:=cyclotomic.eval_apply (2:ℤ) o (Int.castRingHom (ZMod p))
+    have red : (Int.castRingHom (ZMod p)) ((cyclotomic o ℤ).eval 2)=(C:ZMod p) := by
+      dsimp [C];rw [←Int.cast_natCast,Int.natAbs_of_nonneg pos.le]
+    have zero : (C:ZMod p)=0 := by
+      rw [←red,←idn];simpa using root
+    exact Nat.mem_primeFactors.mpr ⟨pp,(ZMod.natCast_eq_zero_iff C p).mp zero,cp⟩
+  exact (Finset.prod_dvd_prod_of_subset R C.primeFactors _ sub).trans (Nat.prod_primeFactors_dvd _)
+
+
+theorem exact_order_missing_degree {R W : Finset ℕ} {o : ℕ}
+    (op : 0<o) (dis : Disjoint R W)
+    (pr : ∀p∈R∪W,p.Prime ∧ 2<p ∧ orderOf (2:ZMod p)=o) :
+    Nat.clog 2 (∏q∈R,q)+Nat.log 2 (o+1)*W.card ≤
+      o.totient+(if Squarefree o then 2 else 1) := by
+  let N:=o.totient+(if Squarefree o then 2 else 1)
+  let k:=Nat.log 2 (o+1)*W.card
+  let Z:=∏q∈R,q
+  have zp : 0<Z := prod_pos (fun q h=>(pr q (mem_union_left W h)).1.pos)
+  have degree:=cyclotomic_degree_cap op
+  have n0:=Int.natAbs_ne_zero.mpr (cyclotomic_pos' o (by decide : (1:ℤ)<2)).ne'
+  have dv:=exact_order_packet_dvd op (fun p h=>⟨(pr p h).1,(pr p h).2.2⟩)
+  have cap:=(Nat.le_of_dvd (Nat.pos_of_ne_zero n0) dv).trans degree
+  rw [prod_union dis] at cap
+  have minimum (q : ℕ) (h : q∈W) : o+1≤q := by
+    obtain ⟨qp,q2,order⟩:=pr q (mem_union_right R h)
+    let : Fact q.Prime:=⟨qp⟩
+    have nz : (2:ZMod q)≠0 := by
+      intro z
+      have div:=(ZMod.natCast_eq_zero_iff 2 q).mp (by simpa using z)
+      exact (not_le_of_gt q2) (Nat.le_of_dvd (by decide) div)
+    have div:=ZMod.orderOf_dvd_card_sub_one nz
+    rw [order] at div
+    have lim:=Nat.le_of_dvd (by omega : 0<q-1) div
+    omega
+  have lo : 2^k ≤ ∏q∈W,q := by
+    calc 2^k=(2^Nat.log 2 (o+1))^W.card := by dsimp only [k];rw [pow_mul]
+         _ = ∏_q∈W,2^Nat.log 2 (o+1) := by simp
+         _ ≤ ∏q∈W,q := Finset.prod_le_prod' (fun q h=>(Nat.pow_log_le_self 2 (by omega : o+1≠0)).trans (minimum q h))
+  have ap : 2^k*Z≤2^N := by
+    change Z*(∏q∈W,q)≤2^N at cap
+    rw [mul_comm];exact (Nat.mul_le_mul_left Z lo).trans cap
+  have pk : 2^k≤2^N:= (Nat.le_mul_of_pos_right _ zp).trans ap
+  have kn: k≤N:=(Nat.pow_le_pow_iff_right (by decide : 1<2)).mp pk
+  have zle : Z≤2^(N-k) := by
+    apply Nat.le_of_mul_le_mul_left (c:=2^k) _ (by positivity)
+    rw [←pow_add,show k+(N-k)=N by omega];exact ap
+  have c:=Nat.clog_le_of_le_pow zle
+  change Nat.clog 2 Z+k≤N
+  omega
+
+
+/-- An order class pays both for the Mersenne exponents used by its retained
+roots and for every support prime in the same order outside the packet. -/
+theorem direct_order_degree_budget : ∃K : ℕ, ∀{c m U n : ℕ} {S R : Finset ℕ},
+    0<n → Odd c → c≤U → (∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c) →
+    (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q) →
+    (∀q∈R,q∈S ∧ q∣4^m+1 ∧ orderOf (2:ZMod q)=4*n) →
+    let y:=R.card-c.primeFactorsList.length
+    let W:=(S\R).filter (fun w=>orderOf (2:ZMod w)=4*n)
+    K≤y → (y:ℝ)^2*Real.log y+6*((Nat.log 2 (4*n+1)*W.card:ℕ):ℝ)≤6*(((4*n).totient+1:ℕ):ℝ) := by
+  obtain ⟨K,price⟩:=Erdos1052.ClassThreshold.packet_logarithmic
+  refine ⟨K,?_⟩
+  intro c m U n S R np oc cu pr flat rr y W hy
+  let Z:=∏p∈R,p
+  have allp (q : ℕ) (h : q∈S) : q.Prime ∧ 2<q :=
+    ⟨(pr q h).1,lt_of_le_of_ne (pr q h).1.two_le (pr q h).2.1.symm⟩
+  have qp (p : ℕ) (hp : p∈R) := allp p (rr p hp).1
+  have sd : Z∣4^m+1 := by
+    have sub : R⊆(4^m+1).primeFactors := fun p h=>Nat.mem_primeFactors.mpr
+      ⟨(qp p h).1,(rr p h).2.1,by positivity⟩
+    exact (Finset.prod_dvd_prod_of_subset R _ _ sub).trans (Nat.prod_primeFactors_dvd _)
+  obtain ⟨g,eqg⟩:=sd
+  have ess : 4^m*c<(4^m+1)*U := (by nlinarith only [oc.pos] : 4^m*c<(4^m+1)*c).trans_le
+    (Nat.mul_le_mul_left _ cu)
+  have tw : 2^(2*m+1)=2*4^m := by rw [pow_succ,pow_mul];ring
+  have cap : (∏q∈S,(q+1))<2*(∏q∈S,q) := by
+    have ps:=Finset.prod_pos (f:=fun q:ℕ=>q) (fun q h=>(pr q h).1.pos)
+    by_contra! bad
+    have z:=Nat.mul_le_mul_left ((4^m+1)*U) bad
+    have e:=Nat.mul_lt_mul_of_pos_right ess (show 0<2*(∏q∈S,q) by positivity)
+    rw [tw] at flat
+    nlinarith only [flat,z,e]
+  have base : Z*(g*U)*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q) := by
+    rw [←mul_assoc Z g U,←eqg];exact flat
+  have pay:=price oc pr qp cap base hy
+  change (y:ℝ)^2*Real.log y≤6*(Nat.clog 2 Z:ℝ) at pay
+  have dis : Disjoint R W:=Finset.disjoint_left.mpr (fun q hr hw=>(mem_sdiff.mp (mem_filter.mp hw).1).2 hr)
+  have whole (q : ℕ) (h : q∈R∪W) : q.Prime ∧ 2<q ∧ orderOf (2:ZMod q)=4*n := by
+    rcases mem_union.mp h with hr|hw
+    · exact ⟨(qp q hr).1,(qp q hr).2,(rr q hr).2.2⟩
+    · obtain ⟨hs,o⟩:=mem_filter.mp hw
+      have qq:=allp q (mem_sdiff.mp hs).1
+      exact ⟨qq.1,qq.2,o⟩
+  have non : ¬Squarefree (4*n) := fun sf=>(Nat.squarefree_iff_prime_squarefree.mp sf) 2 Nat.prime_two
+    (show 2*2∣4*n from dvd_mul_right ..)
+  have deg:=exact_order_missing_degree (o:=4*n) (by positivity) dis whole
+  rw [if_neg non] at deg
+  have mass : (Nat.clog 2 Z:ℝ)+((Nat.log 2 (4*n+1)*W.card:ℕ):ℝ)≤(((4*n).totient+1:ℕ):ℝ) := by exact_mod_cast deg
+  linarith
+end Erdos1052.FurtherTree
+
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1
 open Finset
 open scoped Classical
@@ -1811,6 +2220,8 @@ def H1 : Prop :=
     (∃w∈S,w∉Z ∧ w∣D n ∧ orderOf (2:ZMod w)=4*n ∧ c<w) →
     (∀r j : ℕ, r.Prime → 7≤r → (j≠0 ∨ r%8=3 ∨ r%8=5) → n=r^(j+1) →
       (if j=0 then 2 else 1)≤(((c.primeFactors∪S)\Z).filter (fun w=>orderOf (2:ZMod w)=4*n)).card) →
+    (let y:=Q.card-c.primeFactorsList.length; let E:=(S\Z).filter (fun w=>orderOf (2:ZMod w)=4*n)
+     (y:ℝ)^2*Real.log y+6*((Nat.log 2 (4*n+1)*E.card:ℕ):ℝ)≤6*(((4*n).totient+1:ℕ):ℝ)) →
     (∀u k : ℕ, Odd u → 7≤u → Odd k → D (u*k)∣D m → k.primeFactorsList.length≤
       c.primeFactorsList.length+(S.filter (fun w=>w∣D (u*k)/D u ∧ ¬w∣D u ∧ w∉Z)).card) → Q.card≤K
 
@@ -1841,6 +2252,8 @@ def H2 : Prop :=
     (∀A⊆Q,∀f : ℕ→ℕ,(∀q∈A,f q∈S ∧ R (f q) (t q)) →
       (∏q∈A,((2:ℚ)^(J (f q))/(f q:ℚ)))≤4*(2:ℚ)^(2*B+3)/(4*(2:ℚ)^(2*B+3)-3)) →
     (∃w∈S,w∉Z ∧ w∣D n ∧ orderOf (2:ZMod w)=4*n ∧ c<w) →
+    (let y:=Q.card-c.primeFactorsList.length; let E:=(S\Z).filter (fun w=>orderOf (2:ZMod w)=4*n)
+     (y:ℝ)^2*Real.log y+6*((Nat.log 2 (4*n+1)*E.card:ℕ):ℝ)≤6*(((4*n).totient+1:ℕ):ℝ)) →
     (∀u k : ℕ, Odd u → 7≤u → Odd k → D (u*k)∣D m → k.primeFactorsList.length≤
       c.primeFactorsList.length+(S.filter (fun w=>w∣D (u*k)/D u ∧ ¬w∣D u ∧ w∉Z)).card) → Q.card≤K
 
@@ -1851,8 +2264,9 @@ theorem main : H1 → H2 →
   intro c hc square
   obtain ⟨Bo,Ko,oddBound⟩ := oddPart c hc square
   obtain ⟨Be,Ke,evenBound⟩ := evenPart c hc square
+  obtain ⟨K0,price⟩:=Erdos1052.FurtherTree.direct_order_degree_budget
   let B:=max Bo Be
-  let K:=max (4^c+2) (max Ko Ke)
+  let K:=max (max (4^c+2) (K0+c.primeFactorsList.length)) (max Ko Ke)
   refine ⟨B,2*B+3,(min (2^(c.primeFactorsList.length+1)-1) (c.primeFactorsList.length+4))*K,⟨B+1,by omega⟩,by omega,?_⟩
   intro a S b u T P D N R ha hsize hsub hp balance val Q qP Z W entries collect initial chain
   by_cases empty : Q=∅
@@ -1906,6 +2320,8 @@ theorem main : H1 → H2 →
   have subV : V⊆Q := Finset.filter_subset ..
   have ord q (v : q∈V) := (Finset.mem_filter.mp v).2
   change V.card ≤ K
+  by_cases few : V.card≤K0+c.primeFactorsList.length
+  · exact few.trans ((Nat.le_max_right ..).trans (Nat.le_max_left ..))
   by_cases small : n ≤ c
   · have sub : V⊆Finset.range (4^c+2) := by
       intro q h
@@ -1913,10 +2329,19 @@ theorem main : H1 → H2 →
       have lim := Nat.le_of_dvd (by positivity : 0 < 4^n+1) dv
       have cap := Nat.pow_le_pow_right (by decide : 0 < 4) small
       exact Finset.mem_range.mpr (by omega)
-    exact (by simpa using Finset.card_le_card sub : V.card ≤ 4^c+2).trans (Nat.le_max_left ..)
+    exact (by simpa using Finset.card_le_card sub : V.card ≤ 4^c+2).trans ((Nat.le_max_left ..).trans (Nat.le_max_left ..))
   have cn : c < n := by omega
   let ZV:=V.image t
   have zsub : ZV⊆Z := Finset.image_subset_image subV
+  have zcard : ZV.card=V.card := Finset.card_image_of_injOn (by
+    intro q _ p _ equal
+    change 2*q-1=2*p-1 at equal
+    omega)
+  have each (v : ℕ) (hv : v∈ZV) : v∈S ∧ v∣4^m+1 ∧ orderOf (2:ZMod v)=4*n := by
+    obtain ⟨q,h,rfl⟩:=Finset.mem_image.mp hv
+    exact ⟨(source q (subV h)).2.1,(all q (subV h)).2.2,ord q h⟩
+  have scale:=price np hc cu hpr form each (by rw [zcard];omega)
+  rw [zcard] at scale
   have common (J0 : ℕ) (leB : J0 ≤ B) : (∀q∈V, let v:=t q
       let r:=ordCompl[2] (1+q)
       let d:=2^(Nat.clog 2 v)-v
@@ -1965,7 +2390,7 @@ theorem main : H1 → H2 →
   rcases Nat.even_or_odd n.primeFactors.card with ev|od
   · obtain ⟨data,profile⟩ := common Be (Nat.le_max_right ..)
     have res := evenBound m n S V mo (by omega) cn nm ev hsize (un ▸ hsub) hypP eqn val data profile
-      ⟨w,ws,absent,wd,order,hi⟩ chains
+      ⟨w,ws,absent,wd,order,hi⟩ scale chains
     exact res.trans ((Nat.le_max_right ..).trans (Nat.le_max_right ..))
   · obtain ⟨data,profile⟩ := common Bo (Nat.le_max_left ..)
     have localPr (r j : ℕ) (rp : r.Prime) (r7 : 7 ≤ r) (qual : j≠0 ∨ r%8=3 ∨ r%8=5) (e : n=r^(j+1)) :
@@ -1977,7 +2402,7 @@ theorem main : H1 → H2 →
       obtain ⟨room,wo⟩ := Finset.mem_filter.mp h
       obtain ⟨belongs,miss⟩ := Finset.mem_sdiff.mp room
       exact Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨belongs,fun h=>miss (zsub h)⟩,wo⟩
-    have res := oddBound m n S V mo (by omega) cn nm od hsize (un ▸ hsub) hypP eqn val data profile ⟨w,ws,absent,wd,order,hi⟩ localPr chains
+    have res := oddBound m n S V mo (by omega) cn nm od hsize (un ▸ hsub) hypP eqn val data profile ⟨w,ws,absent,wd,order,hi⟩ localPr scale chains
     exact res.trans ((Nat.le_max_left ..).trans (Nat.le_max_right ..))
 
 end OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1
