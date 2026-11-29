@@ -53,7 +53,7 @@ lemma OMA.four_eval_canonical (a b z : ℝ) (ha : -1 < a) (hab : a < b) (hb : b 
   have hsqB : 1 - b ^ 2 ≠ 0 := by nlinarith [mul_pos hb₁ hb₂]
   have hE : Finset.univ.erase i = Finset.univ.filter (· ≠ i) := by ext; simp
   rw [hE, Finset.prod_filter, Fin.prod_univ_four]
-  fin_cases i <;> norm_num [OMA.four_values, Fin.ext_iff] <;>
+  fin_cases i <;> norm_num [OMA.four_values, Fin.ext_iff, Matrix.cons_val_two, Matrix.cons_val_three] <;>
     field_simp (disch := first | assumption | positivity | linarith) <;> ring
 
 lemma OMA.four_canonical_abs (a b z : ℝ) (ha : -1 < a) (hab : a < b) (hb : b < 1) :
